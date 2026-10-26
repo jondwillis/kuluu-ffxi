@@ -4,3 +4,11 @@
 *.db
 .beads-credential-key
 .beads/proxieddb/
+/artifacts/
+/generated/
+/build/
+/target/
+/game-files/
+/.env
+/.env.*
+.DS_Store
