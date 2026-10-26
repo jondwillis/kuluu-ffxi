@@ -1,0 +1,6 @@
+{
+  "skills": [
+    "../.agents/skills/beads"
+  ],
+  "enableSkillCommands": true
+}
