@@ -1,0 +1,10 @@
+[package]
+name = "ffxi-zone"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Server-derived FFXI zone names and transition metadata."
+
+[build-dependencies]
+anyhow.workspace = true
+lsb-scrape = { path = "../lsb-scrape" }

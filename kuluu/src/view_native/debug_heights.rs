@@ -5,7 +5,7 @@ use kuluu_render::dat_mzb::{MzbCollisionGeometry, FLOOR_NORMAL_MIN};
 use kuluu_render::scene::BakedActor;
 use kuluu_render::snapshot::SceneState;
 
-use super::navmesh_overlay::NavmeshState;
+use super::navmesh::NavmeshState;
 
 #[derive(Message, Debug, Clone, Copy)]
 pub struct DebugHeightsRequest;

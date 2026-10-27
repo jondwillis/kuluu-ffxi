@@ -404,7 +404,7 @@ pub fn update_stair_debug_snapshot_system(
         zone_cache.zone_id = snap_ref.zone_id.unwrap_or(0);
         zone_cache.zone_name = snap_ref
             .zone_id
-            .and_then(kuluu_nav::zone_name)
+            .and_then(ffxi_zone::zone_name)
             .unwrap_or("")
             .to_string();
         zone_cache.dat_path = match (

@@ -1746,7 +1746,7 @@ fn resolve_position_needle(
     zone_id: Option<u16>,
 ) -> Option<(WireVec3, String)> {
     if let Some(z) = zone_id {
-        let lines = kuluu_nav::zone_lines_for(z);
+        let lines = ffxi_zone::zone_lines_for(z);
         if !lines.is_empty() {
             let by_id = needle.parse::<u16>().ok().filter(|n| *n <= MAX_ZONE_ID);
             let needle_lower = needle.to_ascii_lowercase();
@@ -1754,7 +1754,7 @@ fn resolve_position_needle(
                 if Some(line.to_zone) == by_id {
                     return true;
                 }
-                kuluu_nav::zone_name(line.to_zone)
+                ffxi_zone::zone_name(line.to_zone)
                     .map(|n| n.to_ascii_lowercase().starts_with(&needle_lower))
                     .unwrap_or(false)
             });
@@ -1764,7 +1764,7 @@ fn resolve_position_needle(
                     y: line.from_pos[1],
                     z: line.from_pos[2],
                 };
-                let label = kuluu_nav::zone_name(line.to_zone)
+                let label = ffxi_zone::zone_name(line.to_zone)
                     .map(|n| format!("zone-line -> {n} ({})", line.to_zone))
                     .unwrap_or_else(|| format!("zone-line -> zone {}", line.to_zone));
                 return Some((pos, label));
@@ -2282,7 +2282,7 @@ fn parse_zones(zone_id: Option<u16>) -> SlashOutcome {
     let Some(z) = zone_id else {
         return SlashOutcome::SystemMessage("/zones: not in a zone yet".into());
     };
-    let lines = kuluu_nav::zone_lines_for(z);
+    let lines = ffxi_zone::zone_lines_for(z);
     if lines.is_empty() {
         return SlashOutcome::SystemMessage(format!(
             "/zones: no zone-lines from zone {z} (instance / GM zone?)"
@@ -2290,10 +2290,10 @@ fn parse_zones(zone_id: Option<u16>) -> SlashOutcome {
     }
     let mut msg = format!(
         "/zones from {} ({z}):",
-        kuluu_nav::zone_name(z).unwrap_or("?")
+        ffxi_zone::zone_name(z).unwrap_or("?")
     );
     for line in lines {
-        let to_name = kuluu_nav::zone_name(line.to_zone).unwrap_or("?");
+        let to_name = ffxi_zone::zone_name(line.to_zone).unwrap_or("?");
         msg.push_str(&format!(
             "\n  -> {} ({}) at ({:.0}, {:.0}, {:.0})",
             to_name, line.to_zone, line.from_pos[0], line.from_pos[1], line.from_pos[2],

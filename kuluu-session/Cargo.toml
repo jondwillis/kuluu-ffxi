@@ -11,6 +11,7 @@ description = "The Tokio FFXI session runtime for LSB/Phoenix servers: superviso
 relay = ["dep:tokio-tungstenite", "dep:postcard", "dep:futures-util"]
 
 [dependencies]
+ffxi-zone = { path = "../ffxi-zone" }
 ffxi-proto = { path = "../ffxi-proto" }
 ffxi-vocab = { path = "../ffxi-vocab" }
 kuluu-nav = { path = "../kuluu-nav" }
@@ -53,15 +54,6 @@ futures-util = { version = "0.3", optional = true }
 mysql_async.workspace = true
 tempfile = "3"
 tracing-subscriber.workspace = true
-
-[[example]]
-# Live relay probe for verification sessions (.agents/skills/verify): attaches
-# to a running client's WebSocket relay (`--relay-listen`) and either streams
-# the frame feed as compact per-entity update lines (snapshot diffs — the
-# cross-platform replacement for the unix-socket agent-probe) or sends one
-# viewer command (chat / screenshot).
-name = "relay-probe"
-required-features = ["relay"]
 
 # Only the in-house PlayOnline login draws randomness, and it runs on blocking
 # TCP sockets, so it exists only where those do. Declaring the system source

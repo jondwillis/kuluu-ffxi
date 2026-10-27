@@ -353,7 +353,7 @@ pub async fn run(
                 via_zoneline,
             } => {
                 spawn_fallback = via_zoneline
-                    .and_then(kuluu_nav::to_pos_for_line)
+                    .and_then(ffxi_zone::to_pos_for_line)
                     .map(|p| Vec3 {
                         x: p[0],
                         y: p[1],

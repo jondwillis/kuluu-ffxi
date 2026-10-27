@@ -737,7 +737,7 @@ fn door_menu_picks_encode_zmrq_maprect_pairs() {
 
 #[test]
 fn baked_zoneline_resolves_bastok_mines_destination() {
-    let to_pos = kuluu_nav::to_pos_for_line(813314682)
+    let to_pos = ffxi_zone::to_pos_for_line(813314682)
         .expect("line 813314682 (S. Gustaberg → Bastok Mines) must exist");
     let dest = v(to_pos[0], to_pos[1], to_pos[2]);
     assert!(

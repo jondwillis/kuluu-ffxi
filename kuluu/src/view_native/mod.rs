@@ -14,6 +14,7 @@ pub mod engage;
 pub mod entity_list_hud;
 pub mod exit_watchdog;
 mod gamepad_input;
+mod grounding;
 pub mod input;
 pub mod key_drive;
 pub mod key_items;
@@ -22,6 +23,7 @@ pub mod launcher_ui;
 pub mod locked_camera;
 pub mod model_viewer;
 pub mod nameplate_occlude;
+mod navmesh;
 pub mod navmesh_overlay;
 pub mod perf_hud;
 pub mod qos;
@@ -33,6 +35,7 @@ pub mod target_list_hud;
 pub mod text_input;
 pub mod walker;
 pub mod widgets;
+mod world_plugins;
 pub mod zone_transition;
 
 use std::sync::Arc;
@@ -438,7 +441,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     }
     app.add_plugins(plugin_group);
     app_icon::install(&mut app);
-    app.add_plugins(walker::WalkerPlugin);
+    app.add_plugins(world_plugins::WorldPlugins);
     app.add_systems(
         Update,
         walker::debug::sync_field_debug_enabled.run_if(in_state(AppPhase::InGame)),
@@ -743,13 +746,12 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         ViewerCorePlugin::<NativeSource>::default(),
         HudPlugin,
         MousePlugin,
-        navmesh_overlay::NavmeshOverlayPlugin,
         launcher_backdrop::LauncherBackdropPlugin,
         zone_transition::ZoneTransitionOverlayPlugin,
     ))
-    .insert_resource(ZoneNameResolver::new(kuluu_nav::zone_name))
+    .insert_resource(ZoneNameResolver::new(ffxi_zone::zone_name))
     .insert_resource(ZoneLineResolver::new(|zone_id| {
-        kuluu_nav::zone_lines_for(zone_id)
+        ffxi_zone::zone_lines_for(zone_id)
             .iter()
             .map(|z| ZoneLineDescriptor {
                 line_id: z.line_id,

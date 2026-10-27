@@ -3,7 +3,7 @@ use kuluu_nav::glam;
 
 use kuluu_render::components::{IsSelf, Nameplate, WorldEntity};
 
-use super::navmesh_overlay::NavmeshState;
+use super::navmesh::NavmeshState;
 
 const REACHED_TOLERANCE_YALMS: f32 = 1.0;
 

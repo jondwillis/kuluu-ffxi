@@ -205,7 +205,7 @@ pub struct KeyEventStreams<'w, 's> {
 #[derive(SystemParam)]
 pub struct NavmeshOverlay<'w> {
     pub visible: ResMut<'w, super::navmesh_overlay::NavmeshOverlayVisible>,
-    pub state: Res<'w, super::navmesh_overlay::NavmeshState>,
+    pub state: Res<'w, super::navmesh::NavmeshState>,
 }
 
 /// The two optional session-gate resources ride in together: bevy_ecs's
@@ -917,7 +917,7 @@ fn apply_chat_action(
     scene_state: &mut SceneState,
     exit: &mut MessageWriter<AppExit>,
     navmesh_visible: &mut super::navmesh_overlay::NavmeshOverlayVisible,
-    navmesh_state: &super::navmesh_overlay::NavmeshState,
+    navmesh_state: &super::navmesh::NavmeshState,
     bindings: &mut Bindings,
     keybinds_state: &mut KeybindsStateRes,
     #[cfg(unix)] agent_paused: Option<&super::AgentPaused>,
@@ -2875,7 +2875,7 @@ mod cs_input_lock_tests {
         app.insert_resource(SceneState::default());
         app.insert_resource(kuluu_render::cutscene::CutsceneMode::default());
         app.insert_resource(crate::view_native::navmesh_overlay::NavmeshOverlayVisible::default());
-        app.insert_resource(crate::view_native::navmesh_overlay::NavmeshState::default());
+        app.insert_resource(crate::view_native::navmesh::NavmeshState::default());
         app.insert_resource(bevy_framepace::FramepaceSettings::default());
         app.insert_resource(CaptureMode::default());
         app.insert_resource(kuluu_render::EventLog::default());

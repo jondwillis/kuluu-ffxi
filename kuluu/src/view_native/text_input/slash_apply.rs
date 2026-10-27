@@ -37,7 +37,7 @@ pub(super) fn apply_slash_outcome(
     scene_state: &mut SceneState,
     exit: &mut MessageWriter<AppExit>,
     navmesh_visible: &mut crate::view_native::navmesh_overlay::NavmeshOverlayVisible,
-    navmesh_state: &crate::view_native::navmesh_overlay::NavmeshState,
+    navmesh_state: &crate::view_native::navmesh::NavmeshState,
     self_pos: kuluu_snapshot::Vec3,
     bindings: &mut Bindings,
     keybinds_state: &mut KeybindsStateRes,
@@ -1008,7 +1008,7 @@ fn apply_agent_control(
 }
 
 fn report_nav_info(
-    navmesh_state: &crate::view_native::navmesh_overlay::NavmeshState,
+    navmesh_state: &crate::view_native::navmesh::NavmeshState,
     self_pos: kuluu_snapshot::Vec3,
     scene_state: &mut SceneState,
 ) {
@@ -1060,7 +1060,7 @@ fn report_nav_info(
     }
 
     if let Some(z) = zone_id {
-        let lines = kuluu_nav::zone_lines_for(z);
+        let lines = ffxi_zone::zone_lines_for(z);
         if lines.is_empty() {
             push_system_chat_line(scene_state, format!("navinfo: zone {z} has no zone-lines"));
             return;
@@ -1077,7 +1077,7 @@ fn report_nav_info(
                 Some(p) => format!("path={}wp", p.len()),
                 None => "path=NONE".into(),
             };
-            let name = kuluu_nav::zone_name(line.to_zone).unwrap_or("?");
+            let name = ffxi_zone::zone_name(line.to_zone).unwrap_or("?");
             push_system_chat_line(
                 scene_state,
                 format!(

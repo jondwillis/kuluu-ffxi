@@ -1533,8 +1533,8 @@ fn mog_house_prefix_sets_agree_across_crates() {
             ffxi_dat::zone_interaction::MOG_HOUSE_PREFIX_WOTG.as_bytes(),
         ],
         [
-            kuluu_nav::zonelines::MOG_HOUSE_TAG_PREFIXES[0].as_slice(),
-            kuluu_nav::zonelines::MOG_HOUSE_TAG_PREFIXES[1].as_slice(),
+            ffxi_zone::zonelines::MOG_HOUSE_TAG_PREFIXES[0].as_slice(),
+            ffxi_zone::zonelines::MOG_HOUSE_TAG_PREFIXES[1].as_slice(),
         ]
     );
 }

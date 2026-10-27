@@ -1,3 +1,4 @@
+#[cfg(feature = "asset-loading")]
 pub mod fetch;
 
 use std::path::{Path, PathBuf};
@@ -9,10 +10,12 @@ use recastnavigation_rs::detour::{
 };
 use thiserror::Error;
 
+#[cfg(feature = "asset-loading")]
 pub use fetch::{cache_dir, fetch, FetchError};
 
 #[derive(Debug, Error)]
 pub enum LoadError {
+    #[cfg(feature = "asset-loading")]
     #[error("fetch failed: {0}")]
     Fetch(#[from] FetchError),
     #[error("no upstream navmesh for zone {0}")]
@@ -68,6 +71,7 @@ impl RecastNavMesh {
         Ok(Self { _mesh: mesh, query })
     }
 
+    #[cfg(feature = "asset-loading")]
     pub fn for_zone(zone_id: u16) -> Result<Self, LoadError> {
         let path = fetch(zone_id)?.ok_or(LoadError::NotAvailable(zone_id))?;
         Self::from_path(&path)

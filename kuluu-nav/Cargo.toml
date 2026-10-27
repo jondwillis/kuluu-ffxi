@@ -3,20 +3,19 @@ name = "kuluu-nav"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "2D/3D navigation and pathfinding for FFXI agent harness."
-build = "build.rs"
+description = "Navigation interfaces and optional grid pathfinding for FFXI."
+
+[features]
+default = ["grid"]
+grid = ["dep:pathfinding", "dep:serde", "dep:bincode", "dep:image"]
 
 [dependencies]
-pathfinding = "4"
-serde = { workspace = true }
-bincode = "1"
-image = { version = "0.25", default-features = false, features = ["png"] }
+pathfinding = { version = "4", optional = true }
+serde = { workspace = true, optional = true }
+bincode = { version = "1", optional = true }
+image = { version = "0.25", default-features = false, features = ["png"], optional = true }
 glam = { workspace = true }
 thiserror = { workspace = true }
-
-[build-dependencies]
-anyhow.workspace = true
-lsb-scrape = { path = "../lsb-scrape" }
 
 [dev-dependencies]
 tempfile = "3"

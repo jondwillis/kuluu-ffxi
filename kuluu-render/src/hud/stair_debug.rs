@@ -284,7 +284,7 @@ pub struct StairDebugSnapshot {
     pub player_xz: Vec2,
     /// Player feet height in y-up (bevy) at snapshot time.
     pub player_y: f32,
-    /// Zone name (from kuluu_nav::zone_name), or empty if unknown.
+    /// Zone name (from ffxi_zone::zone_name), or empty if unknown.
     pub zone_name: String,
     /// Live server zone id (SceneState.snapshot.zone_id), 0 if none yet.
     pub zone_id: u16,

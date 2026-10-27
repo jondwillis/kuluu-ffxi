@@ -918,7 +918,7 @@ impl Reactor {
                 .find(|r: &&ffxi_dat::zone_interaction::ZoneInteraction| r.crossed_by(from, to))
                 .map(|r| r.rect_id());
         }
-        kuluu_nav::zone_lines_for(zone_id)
+        ffxi_zone::zone_lines_for(zone_id)
             .iter()
             .find(|line| is_inside_lsb_trigger_box(cur, line))
             .map(|line| line.line_id)
@@ -1247,7 +1247,7 @@ fn to_native(p: Vec3) -> [f32; 3] {
 /// undersizes the real gate and carries no vertical extent at all. See
 /// .agents/skills/retail-observe/references/2026-09-18-zone-line-crossing.md
 /// "What LSB's zonelines table is worth".
-fn is_inside_lsb_trigger_box(player: Vec3, line: &kuluu_nav::ZoneLine) -> bool {
+fn is_inside_lsb_trigger_box(player: Vec3, line: &ffxi_zone::ZoneLine) -> bool {
     let dx = player.x - line.from_pos[0];
     let dy = player.y - line.from_pos[1];
     let cos_r = line.rotation.cos();
@@ -1314,7 +1314,7 @@ fn detour_navmesh_path(zone_id: u16) -> Option<PathBuf> {
         let cwd = std::env::current_dir().ok()?;
         find_navmesh_dir(&cwd)?
     };
-    if let Some(name) = kuluu_nav::zone_name(zone_id) {
+    if let Some(name) = ffxi_zone::zone_name(zone_id) {
         let by_name = base.join(format!("{name}.nav"));
         if by_name.exists() {
             return Some(by_name);
