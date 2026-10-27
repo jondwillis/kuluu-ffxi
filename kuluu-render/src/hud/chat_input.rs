@@ -56,7 +56,8 @@ pub fn update_chat_input(
         InputMode::Chat(buffer) => {
             node.display = Display::Flex;
 
-            let want = format!("> {}_", buffer.text);
+            let (before, after) = buffer.text.split_at(buffer.cursor());
+            let want = format!("> {before}_{after}");
             if **text != want {
                 **text = want;
             }
@@ -65,6 +66,144 @@ pub fn update_chat_input(
             if node.display != Display::None {
                 node.display = Display::None;
             }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::input_mode::ChatBuffer;
+
+    #[test]
+    fn moving_only_the_caret_updates_the_visible_input() {
+        let mut app = App::new();
+        app.insert_resource(InputMode::Chat(ChatBuffer::with_prefix("abcd")))
+            .add_systems(Startup, spawn_chat_input)
+            .add_systems(Update, update_chat_input);
+        app.update();
+        let text = app
+            .world_mut()
+            .query_filtered::<Entity, With<ChatInputText>>()
+            .single(app.world())
+            .unwrap();
+        assert_eq!(app.world().get::<Text>(text).unwrap().0, "> abcd_");
+        if let InputMode::Chat(buffer) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            buffer.move_left();
+            buffer.move_left();
+        }
+        app.update();
+        assert_eq!(app.world().get::<Text>(text).unwrap().0, "> ab_cd");
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.update();
+        let mut bars = app
+            .world_mut()
+            .query_filtered::<&Node, With<ChatInputBar>>();
+        assert_eq!(bars.single(app.world()).unwrap().display, Display::None);
+    }
+
+    /// Render the real HUD without a server or desktop input driver.
+    #[test]
+    #[ignore = "Requires GPU access; saves caret verification images under /tmp"]
+    fn capture_chat_caret_rendering() {
+        use bevy::app::ScheduleRunnerPlugin;
+        use bevy::asset::RenderAssetUsages;
+        use bevy::camera::RenderTarget;
+        use bevy::render::render_resource::{
+            Extent3d, TextureDimension, TextureFormat, TextureUsages,
+        };
+        use bevy::render::view::screenshot::{save_to_disk, Capturing, Screenshot};
+        use bevy::winit::WinitPlugin;
+        use std::time::Duration;
+
+        #[derive(Resource)]
+        struct CaptureTarget(Handle<Image>);
+
+        fn capture_directory() -> std::path::PathBuf {
+            std::path::Path::new("/tmp/kuluu-chat-caret-render")
+                .join(std::process::id().to_string())
+        }
+
+        fn setup(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
+            let mut image = Image::new_fill(
+                Extent3d {
+                    width: 640,
+                    height: 160,
+                    depth_or_array_layers: 1,
+                },
+                TextureDimension::D2,
+                &[0, 0, 0, 255],
+                TextureFormat::Rgba8UnormSrgb,
+                RenderAssetUsages::default(),
+            );
+            image.texture_descriptor.usage = TextureUsages::TEXTURE_BINDING
+                | TextureUsages::COPY_SRC
+                | TextureUsages::RENDER_ATTACHMENT;
+            let image = images.add(image);
+            commands.spawn((
+                Camera2d,
+                IsDefaultUiCamera,
+                RenderTarget::Image(image.clone().into()),
+            ));
+            commands.insert_resource(CaptureTarget(image));
+        }
+
+        fn capture(
+            mut commands: Commands,
+            mut frame: Local<u32>,
+            target: Res<CaptureTarget>,
+            mut mode: ResMut<InputMode>,
+            capturing: Query<(), With<Capturing>>,
+            mut exit: MessageWriter<AppExit>,
+        ) {
+            *frame += 1;
+            if let InputMode::Chat(buffer) = &mut *mode {
+                match *frame {
+                    60 => {
+                        buffer.move_left();
+                        buffer.move_left();
+                    }
+                    90 => buffer.insert_text("x"),
+                    _ => {}
+                }
+            }
+            let name = match *frame {
+                45 => Some("end"),
+                75 => Some("middle"),
+                105 => Some("inserted"),
+                _ => None,
+            };
+            if let Some(name) = name {
+                let directory = capture_directory();
+                std::fs::create_dir_all(&directory).unwrap();
+                commands
+                    .spawn(Screenshot::image(target.0.clone()))
+                    .observe(save_to_disk(directory.join(format!("{name}.png"))));
+            }
+            if *frame >= 130 && capturing.is_empty() {
+                exit.write(AppExit::Success);
+            }
+        }
+
+        App::new()
+            .add_plugins(
+                DefaultPlugins
+                    .set(WindowPlugin {
+                        primary_window: None,
+                        exit_condition: bevy::window::ExitCondition::DontExit,
+                        ..default()
+                    })
+                    .disable::<WinitPlugin>(),
+            )
+            .add_plugins(ScheduleRunnerPlugin::run_loop(Duration::from_secs_f64(
+                1.0 / 60.0,
+            )))
+            .insert_resource(InputMode::Chat(ChatBuffer::with_prefix("/abcd")))
+            .add_systems(Startup, (setup, spawn_chat_input))
+            .add_systems(Update, (capture, update_chat_input).chain())
+            .run();
+        for name in ["end", "middle", "inserted"] {
+            assert!(capture_directory().join(format!("{name}.png")).exists());
         }
     }
 }

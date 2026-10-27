@@ -886,20 +886,36 @@ fn handle_chat_key(
         return ChatAction::Stay;
     }
     if bindings.matches_logical(Action::ChatBackspace, key) {
-        buffer.text.pop();
+        buffer.backspace();
         return ChatAction::Stay;
     }
     match key {
+        Key::ArrowLeft => {
+            buffer.move_left();
+            ChatAction::Stay
+        }
+        Key::ArrowRight => {
+            buffer.move_right();
+            ChatAction::Stay
+        }
+        Key::Home => {
+            buffer.move_home();
+            ChatAction::Stay
+        }
+        Key::End => {
+            buffer.move_end();
+            ChatAction::Stay
+        }
+        Key::Delete => {
+            buffer.delete();
+            ChatAction::Stay
+        }
         Key::Space => {
-            buffer.text.push(' ');
+            buffer.insert_text(" ");
             ChatAction::Stay
         }
         Key::Character(s) => {
-            for c in s.chars() {
-                if !c.is_control() {
-                    buffer.text.push(c);
-                }
-            }
+            buffer.insert_text(s);
             ChatAction::Stay
         }
         _ => ChatAction::Stay,
@@ -2687,6 +2703,70 @@ mod quick_action_tests {
 #[cfg(test)]
 mod chat_history_tests {
     use super::*;
+
+    #[test]
+    fn chat_caret_keys_match_the_observed_reference_sequence() {
+        let bindings = Bindings::default();
+        let history = ChatHistory::default();
+        let mut buffer = ChatBuffer::with_prefix("/abcd");
+        for (keys, expected, cursor) in [
+            (
+                vec![Key::ArrowLeft, Key::ArrowLeft, Key::Character("x".into())],
+                "/abxcd",
+                4,
+            ),
+            (vec![Key::Backspace], "/abcd", 3),
+            (vec![Key::Delete], "/abd", 3),
+            (
+                vec![
+                    Key::Home,
+                    Key::ArrowLeft,
+                    Key::Backspace,
+                    Key::Character("x".into()),
+                ],
+                "x/abd",
+                1,
+            ),
+            (
+                vec![Key::ArrowRight, Key::Character("y".into())],
+                "x/yabd",
+                3,
+            ),
+            (
+                vec![
+                    Key::End,
+                    Key::ArrowRight,
+                    Key::Delete,
+                    Key::Character("z".into()),
+                ],
+                "x/yabdz",
+                7,
+            ),
+        ] {
+            for key in keys {
+                assert!(matches!(
+                    handle_chat_key(&key, &bindings, &mut buffer, &history),
+                    ChatAction::Stay
+                ));
+            }
+            assert_eq!(buffer.text, expected);
+            assert_eq!(buffer.cursor(), cursor);
+        }
+        assert!(matches!(
+            handle_chat_key(&Key::Enter, &bindings, &mut buffer, &history),
+            ChatAction::Submit
+        ));
+        assert!(matches!(
+            handle_chat_key(&Key::Escape, &bindings, &mut buffer, &history),
+            ChatAction::Stay
+        ));
+        assert_eq!(buffer.cursor(), 0);
+        assert!(buffer.text.is_empty());
+        assert!(matches!(
+            handle_chat_key(&Key::Escape, &bindings, &mut buffer, &history),
+            ChatAction::Exit
+        ));
+    }
 
     #[test]
     fn chat_arrows_page_the_submitted_line_history() {

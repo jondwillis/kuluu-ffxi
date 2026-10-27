@@ -125,6 +125,9 @@ pub struct DialogCursor {
 pub struct ChatBuffer {
     pub text: String,
 
+    /// UTF-8 byte offset of the insertion point.
+    cursor: usize,
+
     /// How far back in [`ChatHistory`] Up/Down has paged. `None` is the fresh
     /// line being typed; `Some(0)` is the most recent submission.
     pub history_pos: Option<usize>,
@@ -142,7 +145,58 @@ impl ChatBuffer {
     pub fn with_prefix(prefix: &str) -> Self {
         Self {
             text: prefix.to_string(),
+            cursor: prefix.len(),
             ..Self::default()
+        }
+    }
+
+    pub fn cursor(&self) -> usize {
+        let mut cursor = self.cursor.min(self.text.len());
+        while !self.text.is_char_boundary(cursor) {
+            cursor -= 1;
+        }
+        cursor
+    }
+
+    pub fn move_left(&mut self) {
+        self.cursor = self.text[..self.cursor()]
+            .char_indices()
+            .next_back()
+            .map_or(0, |(index, _)| index);
+    }
+
+    pub fn move_right(&mut self) {
+        let cursor = self.cursor();
+        self.cursor = cursor + self.text[cursor..].chars().next().map_or(0, char::len_utf8);
+    }
+
+    pub fn move_home(&mut self) {
+        self.cursor = 0;
+    }
+
+    pub fn move_end(&mut self) {
+        self.cursor = self.text.len();
+    }
+
+    pub fn insert_text(&mut self, text: &str) {
+        for c in text.chars().filter(|c| !c.is_control()) {
+            let cursor = self.cursor();
+            self.text.insert(cursor, c);
+            self.cursor = cursor + c.len_utf8();
+        }
+    }
+
+    pub fn backspace(&mut self) {
+        let end = self.cursor();
+        self.move_left();
+        let start = self.cursor();
+        self.text.drain(start..end);
+    }
+
+    pub fn delete(&mut self) {
+        self.cursor = self.cursor();
+        if self.cursor < self.text.len() {
+            self.text.remove(self.cursor);
         }
     }
 
@@ -160,6 +214,7 @@ impl ChatBuffer {
             self.draft = Some(std::mem::take(&mut self.text));
         }
         self.text = entry.to_string();
+        self.move_end();
         self.history_pos = Some(next);
     }
 
@@ -182,6 +237,7 @@ impl ChatBuffer {
                 self.history_pos = None;
             }
         }
+        self.move_end();
     }
 }
 
@@ -545,6 +601,46 @@ mod tests {
             history.push(line);
         }
         history
+    }
+
+    #[test]
+    fn chat_editing_preserves_utf8_boundaries() {
+        let mut buffer = ChatBuffer::with_prefix("é猫🙂");
+        buffer.move_left();
+        buffer.backspace();
+        assert_eq!(buffer.text, "é🙂");
+        assert_eq!(buffer.cursor(), "é".len());
+        buffer.insert_text("界\n");
+        buffer.delete();
+        assert_eq!(buffer.text, "é界");
+        buffer.move_home();
+        buffer.move_left();
+        buffer.backspace();
+        assert_eq!(buffer.cursor(), 0);
+        buffer.move_right();
+        assert_eq!(buffer.cursor(), "é".len());
+        buffer.move_end();
+        buffer.move_right();
+        buffer.delete();
+        assert_eq!(buffer.text, "é界");
+        assert_eq!(buffer.cursor(), buffer.text.len());
+    }
+
+    #[test]
+    fn history_recall_and_draft_restoration_place_the_caret_at_the_end() {
+        let history = history_of(&["caret"]);
+        let mut buffer = ChatBuffer::with_prefix("/draft");
+        buffer.move_left();
+        buffer.move_left();
+        buffer.recall_older(&history);
+        buffer.insert_text("x");
+        assert_eq!(buffer.text, "caretx");
+        buffer.recall_newer(&history);
+        assert_eq!(buffer.text, "/draft");
+        assert_eq!(buffer.cursor(), buffer.text.len());
+        buffer.insert_text("x");
+        assert_eq!(buffer.text, "/draftx");
+        assert_eq!(history.get(0), Some("caret"));
     }
 
     #[test]
