@@ -1682,6 +1682,10 @@ impl SessionState {
                 // The AH counter is likewise zone-local (sendMenu from the NPC;
                 // GP_CLI_COMMAND_AUC::validate gates on the zone's MISC_AH).
                 self.auction = AuctionState::default();
+                // The delivery session restarts with each map connection
+                // (`keepalive_loop` owns a fresh `DeliveryBoxSession`), so an
+                // open box, its parcels, and the recipient cannot carry over.
+                self.delivery_box = DeliveryBoxState::default();
                 self.self_casting = None;
                 self.self_server_status = 0;
                 self.cs_mount_armed = false;
@@ -1951,8 +1955,10 @@ impl SessionState {
                     || self.logout_countdown.is_some()
                     || self.voyage.is_some()
                     || self.widescan != WidescanList::default()
+                    || self.delivery_box != DeliveryBoxState::default()
                     || self.cs_mount_armed;
                 self.cs_mount_armed = false;
+                self.delivery_box = DeliveryBoxState::default();
                 self.stage = Stage::Disconnected;
                 self.diagnostics.stage = Some(Stage::Disconnected);
 

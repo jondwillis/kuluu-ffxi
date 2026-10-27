@@ -6,6 +6,8 @@
 //! item chains Accept → Get. The session owns the sends — this machine only
 //! turns decoded [`PbxResult`]s into follow-up ops and state updates.
 
+use std::time::{Duration, Instant};
+
 use ffxi_proto::decode::PbxResult;
 use ffxi_proto::map::pbx;
 
@@ -25,13 +27,41 @@ pub struct PbxOutcome {
     pub settled: bool,
 }
 
+/// How long one Take may wait for its Accept → Get acknowledgements before a
+/// new Take can replace it. A lost reply would otherwise block takes until the
+/// box is reopened.
+pub const TAKE_REPLY_TIMEOUT: Duration = Duration::from_secs(10);
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum TakeStage {
+    Accept,
+    Get,
+}
+
+/// The one Take in flight. Accept and Get acknowledgements are matched to it
+/// by slot, so a stray or duplicate ack cannot dispatch Get for another slot.
+#[derive(Debug, Clone, Copy)]
+struct PendingTake {
+    slot: u8,
+    stage: TakeStage,
+    requested_at: Instant,
+}
+
+impl PendingTake {
+    /// LSB's short PBX_RESULT form leaves `PostWorkNo` at -1
+    /// (0x04b_pbx_result.cpp); only a named slot can contradict the take.
+    fn answers(&self, r: &PbxResult) -> bool {
+        r.post_work_no < 0 || r.post_work_no as u8 == self.slot
+    }
+}
+
 #[derive(Debug, Default)]
 pub struct DeliveryBoxSession {
     open: Option<DeliveryBoxNo>,
     menu_driven: bool,
     slots: [Option<DeliveryItem>; pbx::SLOT_COUNT],
     /// Inbox slot awaiting the Accept → Get chain.
-    pending_take: Option<u8>,
+    pending_take: Option<PendingTake>,
     /// An open request is outstanding. The in-window Receive/Send switch closes
     /// one box and opens the other, so a PostClose ack alone does not mean the
     /// player left the delivery screen.
@@ -52,10 +82,21 @@ impl DeliveryBoxSession {
     }
 
     /// Retail's take: Accept first, Get on its ack (dboxutils.cpp
-    /// UpdateDeliveryCellBeforeRemoving → TakeItemFromCell).
-    pub fn request_take(&mut self, slot: u8) -> DeliveryBoxOp {
-        self.pending_take = Some(slot);
-        DeliveryBoxOp::Accept { slot }
+    /// UpdateDeliveryCellBeforeRemoving → TakeItemFromCell). Takes are
+    /// serialized: `None` while another take awaits its acknowledgements and
+    /// is younger than [`TAKE_REPLY_TIMEOUT`].
+    pub fn request_take(&mut self, slot: u8, now: Instant) -> Option<DeliveryBoxOp> {
+        if let Some(p) = self.pending_take {
+            if now.saturating_duration_since(p.requested_at) < TAKE_REPLY_TIMEOUT {
+                return None;
+            }
+        }
+        self.pending_take = Some(PendingTake {
+            slot,
+            stage: TakeStage::Accept,
+            requested_at: now,
+        });
+        Some(DeliveryBoxOp::Accept { slot })
     }
 
     /// Whether the box that just closed is being swapped for the other one
@@ -155,11 +196,25 @@ impl DeliveryBoxSession {
                 self.set_slot(box_no, slot, None, &mut out);
                 out.sends.push(DeliveryBoxOp::Check { box_no });
             }
-            pbx::command::ACCEPT => match self.pending_take.take() {
-                Some(slot) => out.sends.push(DeliveryBoxOp::Get { box_no, slot }),
+            pbx::command::ACCEPT => match &mut self.pending_take {
+                Some(p) if p.stage == TakeStage::Accept && p.answers(r) => {
+                    p.stage = TakeStage::Get;
+                    out.sends.push(DeliveryBoxOp::Get {
+                        box_no,
+                        slot: p.slot,
+                    });
+                }
+                // A duplicate or stray ack must not disturb the take in flight.
+                Some(_) => {}
                 None => out.settled = true,
             },
             pbx::command::GET => {
+                if self
+                    .pending_take
+                    .is_some_and(|p| p.stage == TakeStage::Get && p.answers(r))
+                {
+                    self.pending_take = None;
+                }
                 let slot = r.post_work_no.max(0) as u8;
                 if let Some(item) = item_of(r).or_else(|| self.cached_slot(slot)) {
                     // Retail wording, observed on HorizonXI 2026-07-18: "You
@@ -223,7 +278,13 @@ impl DeliveryBoxSession {
     }
 
     fn on_error(&mut self, r: &PbxResult, box_no: DeliveryBoxNo, out: &mut PbxOutcome) {
-        self.pending_take = None;
+        // Only a rejected Accept or Get ends the take; an unrelated failure
+        // (e.g. a Check) leaves its Get still due.
+        if matches!(r.command, pbx::command::ACCEPT | pbx::command::GET)
+            && self.pending_take.is_some_and(|p| p.answers(r))
+        {
+            self.pending_take = None;
+        }
         if r.command == pbx::command::QUERY {
             out.updates.push((
                 box_no,
@@ -449,7 +510,10 @@ mod tests {
             stat: pbx::stat::INCOMING,
         });
 
-        assert_eq!(s.request_take(3), DeliveryBoxOp::Accept { slot: 3 });
+        assert_eq!(
+            s.request_take(3, Instant::now()),
+            Some(DeliveryBoxOp::Accept { slot: 3 })
+        );
 
         let mut accept = result(
             pbx::command::ACCEPT,
@@ -720,5 +784,147 @@ mod tests {
         ));
         assert!(out.settled);
         assert!(!s.reopening());
+    }
+
+    fn take_ack(command: u8, slot: i8, code: u8) -> PbxResult {
+        let mut r = result(command, DeliveryBoxNo::Incoming, code);
+        r.post_work_no = slot;
+        r
+    }
+
+    fn opened_incoming() -> DeliveryBoxSession {
+        let mut s = DeliveryBoxSession::default();
+        s.open = Some(DeliveryBoxNo::Incoming);
+        s
+    }
+
+    fn get(slot: u8) -> DeliveryBoxOp {
+        DeliveryBoxOp::Get {
+            box_no: DeliveryBoxNo::Incoming,
+            slot,
+        }
+    }
+
+    /// A second Take while the first awaits its acks is refused, so the slot-1
+    /// Accept ack can only dispatch Get for slot 1.
+    #[test]
+    fn overlapping_take_is_refused_until_the_first_completes() {
+        let now = Instant::now();
+        let mut s = opened_incoming();
+        assert!(s.request_take(1, now).is_some());
+        assert_eq!(s.request_take(6, now), None);
+
+        let out = s.on_result(&take_ack(pbx::command::ACCEPT, 1, pbx::result::OK));
+        assert_eq!(out.sends, vec![get(1)]);
+        assert_eq!(s.request_take(6, now), None, "Get is still due");
+
+        s.on_result(&take_ack(pbx::command::GET, 1, pbx::result::OK));
+        assert_eq!(
+            s.request_take(6, now),
+            Some(DeliveryBoxOp::Accept { slot: 6 })
+        );
+    }
+
+    /// An Accept ack naming another slot cannot drive this take's Get.
+    #[test]
+    fn accept_ack_for_another_slot_dispatches_nothing() {
+        let mut s = opened_incoming();
+        s.request_take(1, Instant::now());
+        let out = s.on_result(&take_ack(pbx::command::ACCEPT, 6, pbx::result::OK));
+        assert!(out.sends.is_empty());
+
+        let out = s.on_result(&take_ack(pbx::command::ACCEPT, 1, pbx::result::OK));
+        assert_eq!(out.sends, vec![get(1)]);
+    }
+
+    /// LSB's short result form carries `PostWorkNo` -1; it still answers the
+    /// one take in flight.
+    #[test]
+    fn accept_ack_without_a_slot_answers_the_pending_take() {
+        let mut s = opened_incoming();
+        s.request_take(4, Instant::now());
+        let out = s.on_result(&take_ack(pbx::command::ACCEPT, -1, pbx::result::OK));
+        assert_eq!(out.sends, vec![get(4)]);
+    }
+
+    /// A repeated Accept ack sends Get once; a repeated Get ack sends nothing.
+    #[test]
+    fn duplicate_take_acks_send_get_once() {
+        let mut s = opened_incoming();
+        s.request_take(2, Instant::now());
+        let first = s.on_result(&take_ack(pbx::command::ACCEPT, 2, pbx::result::OK));
+        let second = s.on_result(&take_ack(pbx::command::ACCEPT, 2, pbx::result::OK));
+        assert_eq!(first.sends, vec![get(2)]);
+        assert!(second.sends.is_empty());
+
+        s.on_result(&take_ack(pbx::command::GET, 2, pbx::result::OK));
+        let again = s.on_result(&take_ack(pbx::command::GET, 2, pbx::result::OK));
+        assert!(again.sends.is_empty());
+        let late = s.on_result(&take_ack(pbx::command::ACCEPT, 2, pbx::result::OK));
+        assert!(late.sends.is_empty(), "no take is pending");
+    }
+
+    /// A rejected Accept or Get ends the take; an unrelated failure does not.
+    #[test]
+    fn rejected_take_frees_the_next_take() {
+        let now = Instant::now();
+        for command in [pbx::command::ACCEPT, pbx::command::GET] {
+            let mut s = opened_incoming();
+            s.request_take(3, now);
+            if command == pbx::command::GET {
+                s.on_result(&take_ack(pbx::command::ACCEPT, 3, pbx::result::OK));
+            }
+            s.on_result(&result(
+                pbx::command::CHECK,
+                DeliveryBoxNo::Incoming,
+                pbx::result::BACKLOGGED,
+            ));
+            assert_eq!(s.request_take(5, now), None, "Check failure keeps the take");
+
+            s.on_result(&take_ack(command, 3, pbx::result::INVENTORY_FULL));
+            assert_eq!(
+                s.request_take(5, now),
+                Some(DeliveryBoxOp::Accept { slot: 5 }),
+                "command 0x{command:02X}"
+            );
+        }
+    }
+
+    /// A take with no reply blocks others only until the timeout. A late ack
+    /// for the abandoned slot then cannot drive the replacement's Get.
+    #[test]
+    fn missing_take_reply_expires() {
+        let now = Instant::now();
+        let mut s = opened_incoming();
+        s.request_take(1, now);
+        let almost = now + TAKE_REPLY_TIMEOUT - Duration::from_millis(1);
+        assert_eq!(s.request_take(6, almost), None);
+
+        let expired = now + TAKE_REPLY_TIMEOUT;
+        assert_eq!(
+            s.request_take(6, expired),
+            Some(DeliveryBoxOp::Accept { slot: 6 })
+        );
+        let late = s.on_result(&take_ack(pbx::command::ACCEPT, 1, pbx::result::OK));
+        assert!(late.sends.is_empty());
+        let out = s.on_result(&take_ack(pbx::command::ACCEPT, 6, pbx::result::OK));
+        assert_eq!(out.sends, vec![get(6)]);
+    }
+
+    /// Reopening or closing the box abandons the take.
+    #[test]
+    fn open_and_close_abandon_the_take() {
+        let now = Instant::now();
+        let mut s = opened_incoming();
+        s.request_take(1, now);
+        s.request_open(DeliveryBoxNo::Incoming, false);
+        assert!(s.request_take(2, now).is_some());
+
+        s.on_result(&result(
+            pbx::command::POST_CLOSE,
+            DeliveryBoxNo::Incoming,
+            pbx::result::OK,
+        ));
+        assert!(s.request_take(3, now).is_some());
     }
 }

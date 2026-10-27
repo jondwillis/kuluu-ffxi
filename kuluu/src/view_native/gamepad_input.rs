@@ -19,8 +19,13 @@ use kuluu_render::{Action, Bindings, InputMode, PadAction, PadBindings};
 /// in-game frame after a screen transition (e.g. login's character-select
 /// confirm bleeding into an in-game target-action confirm). Latching to the
 /// first-ever-connected entity and holding it across screens closes that gap.
+/// Disconnecting it hands control to the earliest-connected pad still present.
 #[derive(Resource, Default)]
-pub(super) struct PrimaryGamepad(Option<Entity>);
+pub(super) struct PrimaryGamepad {
+    primary: Option<Entity>,
+    /// Connected pads in connection order, primary included.
+    connected: Vec<Entity>,
+}
 
 pub(super) fn track_primary_gamepad_system(
     mut primary: ResMut<PrimaryGamepad>,
@@ -28,11 +33,17 @@ pub(super) fn track_primary_gamepad_system(
 ) {
     for ev in connections.read() {
         if ev.connected() {
-            if primary.0.is_none() {
-                primary.0 = Some(ev.gamepad);
+            if !primary.connected.contains(&ev.gamepad) {
+                primary.connected.push(ev.gamepad);
             }
-        } else if primary.0 == Some(ev.gamepad) {
-            primary.0 = None;
+            if primary.primary.is_none() {
+                primary.primary = Some(ev.gamepad);
+            }
+        } else {
+            primary.connected.retain(|&e| e != ev.gamepad);
+            if primary.primary == Some(ev.gamepad) {
+                primary.primary = primary.connected.first().copied();
+            }
         }
     }
 }
@@ -41,7 +52,7 @@ fn primary_gamepad<'a>(
     primary: &PrimaryGamepad,
     gamepads: &'a Query<&Gamepad>,
 ) -> Option<&'a Gamepad> {
-    primary.0.and_then(|e| gamepads.get(e).ok())
+    primary.primary.and_then(|e| gamepads.get(e).ok())
 }
 
 /// Deadzone-processed stick state, refreshed every render frame and consumed
@@ -682,5 +693,81 @@ mod tests {
             Some(Action::OpenChat)
         );
         assert_eq!(pad_action_effect(PadAction::OpenChat, false).key, None);
+    }
+
+    fn connection_app() -> App {
+        let mut app = App::new();
+        app.add_message::<GamepadConnectionEvent>()
+            .init_resource::<PrimaryGamepad>()
+            .add_systems(Update, track_primary_gamepad_system);
+        app
+    }
+
+    fn connect(app: &mut App, pad: Entity) {
+        app.world_mut().write_message(GamepadConnectionEvent::new(
+            pad,
+            bevy::input::gamepad::GamepadConnection::Connected {
+                name: "test pad".into(),
+                vendor_id: None,
+                product_id: None,
+            },
+        ));
+        app.update();
+    }
+
+    fn disconnect(app: &mut App, pad: Entity) {
+        app.world_mut().write_message(GamepadConnectionEvent::new(
+            pad,
+            bevy::input::gamepad::GamepadConnection::Disconnected,
+        ));
+        app.update();
+    }
+
+    fn primary(app: &App) -> Option<Entity> {
+        app.world().resource::<PrimaryGamepad>().primary
+    }
+
+    #[test]
+    fn primary_disconnect_hands_control_to_a_remaining_pad() {
+        let mut app = connection_app();
+        let a = app.world_mut().spawn_empty().id();
+        let b = app.world_mut().spawn_empty().id();
+        let c = app.world_mut().spawn_empty().id();
+        connect(&mut app, a);
+        connect(&mut app, b);
+        connect(&mut app, c);
+        assert_eq!(primary(&app), Some(a));
+
+        disconnect(&mut app, a);
+        assert_eq!(
+            primary(&app),
+            Some(b),
+            "earliest remaining pad, no reconnect"
+        );
+
+        disconnect(&mut app, b);
+        assert_eq!(primary(&app), Some(c));
+        disconnect(&mut app, c);
+        assert_eq!(primary(&app), None);
+    }
+
+    /// The latch holds while other pads come and go, so screen transitions keep
+    /// reading one device.
+    #[test]
+    fn secondary_changes_keep_the_primary() {
+        let mut app = connection_app();
+        let a = app.world_mut().spawn_empty().id();
+        let b = app.world_mut().spawn_empty().id();
+        connect(&mut app, a);
+        connect(&mut app, b);
+        disconnect(&mut app, b);
+        connect(&mut app, b);
+        connect(&mut app, a);
+        assert_eq!(primary(&app), Some(a));
+
+        disconnect(&mut app, a);
+        assert_eq!(primary(&app), Some(b));
+        connect(&mut app, a);
+        assert_eq!(primary(&app), Some(b), "a returning pad does not take over");
     }
 }

@@ -3056,8 +3056,10 @@ async fn keepalive_loop(
                                 }
                                 crate::local_menu::Advance::DeliveryTake { box_no: _, slot } => {
                                     let _ = event_tx.send(AgentEvent::EventEnded);
-                                    let op = dbox.request_take(slot);
-                                    send_pbx(map, &op, &mut sub_seq, server_last_seq, &event_tx).await;
+                                    match dbox.request_take(slot, std::time::Instant::now()) {
+                                        Some(op) => send_pbx(map, &op, &mut sub_seq, server_last_seq, &event_tx).await,
+                                        None => tracing::debug!(slot, "delivery take refused: another take is in flight"),
+                                    }
                                 }
                                 crate::local_menu::Advance::Delivery { op } => {
                                     let _ = event_tx.send(AgentEvent::EventEnded);
@@ -4125,8 +4127,10 @@ async fn keepalive_loop(
                     }
                     Some(AgentCommand::DeliveryTake { slot }) => {
                         // Accept→Get chain (Get depends on the Accept ack).
-                        let op = dbox.request_take(slot);
-                        send_pbx(map, &op, &mut sub_seq, server_last_seq, &event_tx).await;
+                        match dbox.request_take(slot, std::time::Instant::now()) {
+                            Some(op) => send_pbx(map, &op, &mut sub_seq, server_last_seq, &event_tx).await,
+                            None => tracing::debug!(slot, "delivery take refused: another take is in flight"),
+                        }
                     }
                     Some(AgentCommand::DebugDrive { .. })
                     | Some(AgentCommand::DebugHeights)

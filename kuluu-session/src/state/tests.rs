@@ -2873,3 +2873,64 @@ fn legacy_clock_hold_event_uses_hour_only_defaults() {
         }
     ));
 }
+
+/// An open delivery box, its parcels, and the recipient belong to one map
+/// connection. Zoning or disconnecting must not hand them to the next one.
+#[test]
+fn delivery_box_clears_on_zone_change_and_disconnect() {
+    fn opened_with_parcel() -> SessionState {
+        let mut state = SessionState::default();
+        state.apply_event(&AgentEvent::DeliveryBoxUpdated {
+            box_no: DeliveryBoxNo::Incoming,
+            update: DeliveryBoxUpdate::Opened,
+        });
+        state.apply_event(&AgentEvent::DeliveryBoxUpdated {
+            box_no: DeliveryBoxNo::Incoming,
+            update: DeliveryBoxUpdate::SlotChanged {
+                slot: 2,
+                item: Some(DeliveryItem {
+                    item_no: 4869,
+                    quantity: 1,
+                    counterpart: Some("Atti".into()),
+                    stat: ffxi_proto::map::pbx::stat::INCOMING,
+                }),
+            },
+        });
+        state.apply_event(&AgentEvent::DeliveryBoxUpdated {
+            box_no: DeliveryBoxNo::Incoming,
+            update: DeliveryBoxUpdate::RecipientPending {
+                name: "Atti".into(),
+            },
+        });
+        assert!(crate::wire_translate::state_to_snapshot(&state)
+            .delivery_box
+            .is_some());
+        state
+    }
+
+    let boundaries = [
+        AgentEvent::ZoneChanged {
+            from: Some(230),
+            to: 234,
+            myroom: None,
+            mog_zone_flag: false,
+        },
+        AgentEvent::Disconnected {
+            reason: "test".into(),
+        },
+    ];
+    for boundary in boundaries {
+        let mut state = opened_with_parcel();
+        assert!(state.apply_event(&boundary), "{boundary:?}");
+        assert_eq!(
+            state.delivery_box,
+            DeliveryBoxState::default(),
+            "{boundary:?}"
+        );
+        assert_eq!(
+            crate::wire_translate::state_to_snapshot(&state).delivery_box,
+            None,
+            "{boundary:?}"
+        );
+    }
+}
