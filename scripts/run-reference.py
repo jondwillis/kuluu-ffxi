@@ -13,14 +13,24 @@ DATA = REF / 'build/milestone-evidence'
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--credentials', type=Path, default=DATA / 'local-login.json')
+    ap.add_argument('--credentials', type=Path, default=Path(os.environ.get('FFXI_CREDENTIALS_FILE') or DATA / 'local-login.json'))
     ap.add_argument('--game', type=Path, default=Path.home() / 'Library/Application Support/kuluu/installs/retail/SquareEnix/FINAL FANTASY XI')
     ap.add_argument('--sound', action='store_true', help='Use normal audio output instead of silent output.')
-    ap.add_argument('--accept-agreement', action='store_true', help='Accept the known agreement once; use only after accepting its terms.')
+    ap.add_argument('--accept-agreement', '--skip-agreement', action=argparse.BooleanOptionalAction,
+                    default=os.environ.get('FFXI_ACCEPT_AGREEMENT') == '1',
+                    help='Accept the known agreement once (default: FFXI_ACCEPT_AGREEMENT=1).')
+    ap.add_argument('--character', default=os.environ.get('FFXI_CHARACTER') or None, help='Select this exact character name (default: FFXI_CHARACTER); does not accept the agreement.')
     args = ap.parse_args()
+    if args.character is not None and not args.character.isalpha():
+        ap.error('Character must be a nonempty alphabetic name.')
     if stat.S_IMODE(args.credentials.stat().st_mode) & 0o077:
         ap.error('Credential file must be private (chmod 600).')
-    credentials = json.loads(args.credentials.read_text())
+    try:
+        credentials = json.loads(args.credentials.read_text())
+        if not all(isinstance(credentials[k], str) and credentials[k] for k in ('user', 'password')):
+            raise ValueError()
+    except (ValueError, KeyError, TypeError):
+        ap.error('Invalid private credential file.')
     runtime = DATA / 'local-runtime'
     runtime.mkdir(parents=True, exist_ok=True)
     registry = DATA / 'windowed.reg'
@@ -28,7 +38,10 @@ def main():
         f'"{key}"=dword:{value:08x}\n' for key, value in [('0001',1280),('0002',720),('0003',1280),('0004',720),('0034',1),('0037',1280),('0038',720)]))
     os.environ.update(FFXI_PASSWORD=credentials['password'], FFXI_DISCORD='0',
                       FFXI_AUDIO='1' if args.sound else '0', FFXI_CONTROL=os.environ.get('XI_CONTROL_PORT', '54300'),
-                      FFXI_ACCEPT_AGREEMENT='1' if args.accept_agreement else '0', FFXI_CACHE_DIR=str(DATA / 'cache'))
+                      FFXI_ACCEPT_AGREEMENT='1' if args.accept_agreement else '0',
+                      FFXI_CHARACTER=args.character or '', FFXI_CACHE_DIR=str(DATA / 'cache'))
+    # Load the workspace adapter sources even when the app predates this patch.
+    os.environ['FFXI_ADDONS_LUA'] = str(REF / 'host/addons/lua')
     exe = REF / 'build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI'
     os.chdir(REF)
     os.execv(str(exe), [str(exe), '--game', str(args.game), '--server', '127.0.0.1', '--authport', '58431',

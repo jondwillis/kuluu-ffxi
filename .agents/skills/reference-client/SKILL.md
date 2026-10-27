@@ -8,14 +8,27 @@ description: Build, launch, inspect, and drive the pinned xi-on-anything referen
 Use `reference/xi-on-anything` as the executable reference. Preserve its pin.
 Use Beads for work and evidence. Keep `/Users/jon/src/ffxi` files unchanged.
 
+## Coordinate sessions
+
+Treat each account on each server as exclusive to one active client.
+Concurrent native and reference clients on the same server require different accounts, not merely different characters or control ports.
+Before login, inspect active Beads work and running clients for an existing session on that server.
+Do not infer account availability from an unused reference control port or a closed reference window.
+Record session ownership and the server in Beads. Keep credential values in private files.
+When ownership is unclear, stop before character login and resolve the conflict with the user.
+Reuse an existing reference process only when its driver is available and its owner permits the observation.
+Do not terminate another client's process, clear server sessions, or restart shared containers to obtain an account.
+Release account ownership after normal logout or shutdown. A forced exit can leave a server reservation until timeout.
+
 ## Launch
 
 The project MCP server is `xi_reference`, configured in `.codex/config.toml`.
 Its stdio executable is `reference/xi-on-anything/tools/xi_mcp.py`; Python's standard library is sufficient.
 Restart the MCP connection after configuration changes. Verify the tools are available before claiming connection success.
 
-`game_launch` uses `scripts/run-reference.py` with the local trial defaults.
-Alternatively, run `python3 scripts/run-reference.py --accept-agreement` from the repository root.
+Launch with `python3 scripts/run-reference.py --accept-agreement` from the repository root.
+The user authorizes agreement auto-accept for this workspace's local trial reference sessions. Do not request confirmation again.
+For MCP, call `game_launch` with `args: ["--accept-agreement"]`; its configured executable is `scripts/run-reference.py`.
 Check for an existing client first. Keep one driver per process.
 
 The launcher uses the retail install, loopback trial server, and private credentials under the ignored reference build directory.
@@ -23,6 +36,10 @@ The credential file is `build/milestone-evidence/local-login.json`, relative to 
 Its fields are `user` and `password`; permissions must be `0600`.
 Never print credentials, put passwords in command arguments, or copy them into tracked configuration.
 Authentication uses `--user` and `FFXI_PASSWORD`. Authentication alone does not prove lobby or zone entry.
+
+For a separate account, pass `--credentials /absolute/path/to/private-login.json` together with `--accept-agreement`.
+For MCP, supply `args: ["--accept-agreement", "--credentials", "/absolute/path/to/private-login.json"]`.
+Use an already provisioned account. Do not copy or overwrite another session's credential file.
 
 Trial ports: auth TCP 58431, data TCP 58430, view TCP 58001, map UDP 58430.
 Inspect running containers before assuming these mappings still apply.
@@ -34,10 +51,34 @@ It mutes audio by default. Pass `--sound` for normal audio.
 `XI_CONTROL_PORT` must match the client's control port.
 Control starts on the first game frame, after authentication; it cannot operate the host sign-in form.
 
-`--accept-agreement` enables the requested `FFXI_ACCEPT_AGREEMENT=1` option.
-Use it only with authorization to accept the agreement.
+Include `--accept-agreement` by default for local trial sessions. It sets `FFXI_ACCEPT_AGREEMENT=1`.
+For direct executable launches, set `FFXI_ACCEPT_AGREEMENT=1` and enable control.
 It requires control and sends one Enter after the observed agreement menu remains stable for 30 frames.
-Unknown menus remain interactive. It does not select a character automatically.
+Unknown menus remain interactive. Without `--character`, it does not select a character automatically.
+
+### Named character launch
+
+Pass `--character Example` to select an exact character without manual menu input:
+
+```sh
+python3 scripts/run-reference.py --credentials /absolute/path/private-login.json --character Example --skip-agreement
+```
+
+`--skip-agreement` aliases `--accept-agreement`; it accepts the observed agreement once.
+Character selection alone never accepts the agreement.
+The environment route is `FFXI_CREDENTIALS_FILE=/absolute/path/private-login.json FFXI_CHARACTER=Example`.
+Explicit flags override these environment defaults.
+Use `FFXI_ACCEPT_AGREEMENT=1` for explicit agreement consent through the environment.
+Use `--no-accept-agreement` or `--no-skip-agreement` to override environment consent and keep the screen interactive.
+Direct executable launches can use `FFXI_ACCEPT_AGREEMENT=1` with `FFXI_CHARACTER` and control enabled.
+The wrapper loads local adapter sources through `FFXI_ADDONS_LUA`; direct launches need those sources or a rebuilt app.
+For MCP, include `--character`, the name, and agreement flags in `game_launch.args`.
+Keep credentials in the private file. Character names do not replace account usernames.
+Automation uses observed menus, bounded input, and an exact name check before confirmation.
+Inspect `game_state.character_launch` for its phase or stopping reason.
+Missing names and unexpected dialogs stop automation without selecting a fallback.
+Inspect a fresh screenshot after zone readiness before claiming rendered success.
+Manual screenshot checks below apply when named launch automation is disabled.
 
 ## Observe and drive
 
@@ -50,7 +91,7 @@ Observed on build 2026-09-03 with local account `cleanup1022`:
 
 | Menu | Observed screen | Action after inspecting pixels |
 | --- | --- | --- |
-| `ptc8lice` | User Agreement | Authorized Enter accepts; optional auto-accept handles this once. |
+| `ptc8lice` | User Agreement | Default auto-accept handles this once; inspect the screen if it remains. |
 | `loby2win` | Main lobby | Enter opens Select Character when highlighted. |
 | `dbnamese` | Character list | Verify the selected name, then Enter. |
 | `ptc6yesn` | Login confirmation | Verify the named character and highlighted Yes, then Enter. |
@@ -76,6 +117,10 @@ Do not use arbitrary native FFI as a diagnostic shortcut; a native fault can sto
 The loopback port permits Lua execution. Keep it local and disabled when unnecessary.
 
 ## Failures and evidence
+
+`FFXI-3201` reports that the character is already logged in. An active session or stale reservation can cause it.
+Stop login attempts on this error. Preserve the other session and record the inspected dialog in Beads.
+Continue with a separate account, or wait for a coordinated normal logout and reservation expiry before retrying.
 
 A macOS menu can block the SDL game loop. A stack sample identified `NSMenuTrackingSession` during a reported freeze.
 Windowed restart and internal control recovered that session; the underlying menu behavior was not fixed.

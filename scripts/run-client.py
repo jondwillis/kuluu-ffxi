@@ -12,11 +12,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--credentials', type=Path, help='Optional private JSON file with user and password; otherwise enter them in the window.')
+    parser.add_argument('--credentials', type=Path, default=Path(os.environ['KULUU_CREDENTIALS_FILE']) if os.environ.get('KULUU_CREDENTIALS_FILE') else None, help='Optional private JSON file with user and password (default: KULUU_CREDENTIALS_FILE).')
     parser.add_argument('--certificate', type=Path, default=ROOT / 'artifacts/network/login.cert')
     parser.add_argument('--executable', type=Path, default=ROOT / 'target/debug/kuluu')
     parser.add_argument('--game', type=Path, default=Path.home() / 'Library/Application Support/kuluu/installs/retail/SquareEnix/FINAL FANTASY XI', help='Local game install, matching the reference by default.')
     parser.add_argument('--sound', action='store_true', help='Enable game audio; muted by default.')
+    parser.add_argument('--character', default=os.environ.get('KULUU_CHARACTER') or None, help='Select this exact character name (default: KULUU_CHARACTER); combine with --credentials for automatic login.')
     args = parser.parse_args()
     try:
         der = ssl.PEM_cert_to_DER_cert(args.certificate.read_text())
@@ -40,6 +41,8 @@ def main():
     command = [str(exe), '--server', '127.0.0.1', '--auth-port', '58431', '--data-port', '58430', '--view-port', '58001', 'play']
     if not args.sound:
         command.append('--mute')
+    if args.character:
+        command.extend(['--character', args.character])
     os.execve(exe, command, env)
 
 if __name__ == '__main__':

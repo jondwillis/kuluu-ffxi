@@ -88,6 +88,10 @@ enum Command {
         password: Option<String>,
         char_name: Option<String>,
 
+        /// Select this exact character, including when credentials come from a private file.
+        #[arg(long, conflicts_with = "char_name")]
+        character: Option<String>,
+
         #[arg(long)]
         headless: bool,
 
@@ -148,6 +152,7 @@ fn main() -> Result<()> {
         cli_args
     };
     let mut args = Args::parse_from(cli_args);
+    apply_character(&mut args, std::env::var("KULUU_CHARACTER").ok());
     apply_local_credentials(&mut args)?;
 
     let env_filter = tracing_subscriber::EnvFilter::try_from_default_env()
@@ -630,6 +635,21 @@ fn run_model_viewer_main_thread(args: Args) -> Result<()> {
     .context("model viewer")
 }
 
+fn apply_character(args: &mut Args, env_name: Option<String>) {
+    if let Command::Play {
+        char_name,
+        character,
+        ..
+    } = &mut args.command
+    {
+        if let Some(name) = character.take() {
+            *char_name = Some(name);
+        } else if char_name.is_none() {
+            *char_name = env_name.filter(|s| !s.is_empty());
+        }
+    }
+}
+
 /// Reuse the local launcher's private credential file without exposing secrets in argv.
 fn apply_local_credentials(args: &mut Args) -> Result<()> {
     let Some(path) = std::env::var_os("KULUU_CREDENTIALS_FILE") else {
@@ -654,7 +674,71 @@ fn apply_local_credentials(args: &mut Args) -> Result<()> {
     }
     let credentials: Credentials = serde_json::from_reader(file)
         .map_err(|_| anyhow::anyhow!("Invalid private credential file"))?;
+    anyhow::ensure!(
+        user.as_ref().is_none_or(|u| u == &credentials.user) || password.is_some(),
+        "Explicit username conflicts with private credential account"
+    );
     user.get_or_insert(credentials.user);
     password.get_or_insert(credentials.password);
     Ok(())
+}
+
+#[cfg(test)]
+mod character_launch_tests {
+    use super::*;
+
+    #[test]
+    fn named_character_needs_no_positional_credentials() {
+        let mut args = Args::try_parse_from(["kuluu", "play", "--character", "Example"]).unwrap();
+        apply_character(&mut args, Some("Environment".into()));
+        let Command::Play {
+            user,
+            password,
+            char_name,
+            ..
+        } = args.command
+        else {
+            panic!()
+        };
+        assert_eq!(char_name.as_deref(), Some("Example"));
+        assert!(user.is_none() && password.is_none());
+    }
+
+    #[test]
+    fn positional_character_overrides_environment() {
+        let mut args =
+            Args::try_parse_from(["kuluu", "play", "account", "secret", "Legacy"]).unwrap();
+        apply_character(&mut args, Some("Environment".into()));
+        let Command::Play { char_name, .. } = args.command else {
+            panic!()
+        };
+        assert_eq!(char_name.as_deref(), Some("Legacy"));
+        assert!(Args::try_parse_from([
+            "kuluu",
+            "play",
+            "u",
+            "p",
+            "Legacy",
+            "--character",
+            "Named"
+        ])
+        .is_err());
+    }
+
+    #[test]
+    fn environment_character_does_not_become_an_account_name() {
+        let mut args = Args::try_parse_from(["kuluu", "play"]).unwrap();
+        apply_character(&mut args, Some("Environment".into()));
+        let Command::Play {
+            user,
+            password,
+            char_name,
+            ..
+        } = args.command
+        else {
+            panic!()
+        };
+        assert_eq!(char_name.as_deref(), Some("Environment"));
+        assert!(user.is_none() && password.is_none());
+    }
 }

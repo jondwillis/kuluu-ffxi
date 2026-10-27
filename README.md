@@ -57,15 +57,24 @@ Reference setup instructions do not establish runtime or service compatibility.
 Use the [reference-client skill](.agents/skills/reference-client/SKILL.md) for the local server and control workflow.
 The project configures the `xi_reference` stdio MCP server from the pinned reference.
 Its tools provide state, frame capture, input, and launch control.
-Character selection uses observed menus and bounded key commands.
+Character selection supports an exact launch name through observed menus and bounded key commands.
 
 ```sh
 python3 scripts/run-reference.py --accept-agreement
+# Automatically enter an exact character on the selected account:
+python3 scripts/run-reference.py --character Example --skip-agreement
 ```
 
 This local launcher uses private credentials, windowed output, muted audio, and the loopback control port.
-Use `--sound` to restore audio. Omit `--accept-agreement` to keep the agreement interactive.
+Use `--sound` to restore audio. Use `--no-accept-agreement` to keep the agreement interactive.
+`FFXI_CHARACTER`, `FFXI_CREDENTIALS_FILE`, and `FFXI_ACCEPT_AGREEMENT=1` provide environment defaults.
+Explicit arguments override environment defaults. Character targeting does not imply agreement consent.
 Read the skill for installation paths, credential storage, trial ports, and verification limits.
+
+Native Kuluu supports `python3 scripts/run-client.py --credentials /absolute/path/private-login.json --character Example`.
+Environment defaults are `KULUU_CREDENTIALS_FILE` and `KULUU_CHARACTER`.
+The executable supports `play --character Example` with those same variables.
+See the [verify skill](.agents/skills/verify/SKILL.md) for session isolation and evidence requirements.
 
 ## Harness
 
@@ -80,6 +89,9 @@ Run `bd prime` when task context is missing or stale.
 No custom Stop hooks or legacy Kuluu skills are installed.
 
 Open this directory as a separate Codex project or chat.
+Automatic Beads context injection is disabled in `.codex/hooks.json`.
+Beads task tracking remains available through its CLI and skill.
+Reinstalling `bd setup codex` can restore its lifecycle hooks.
 Review loaded hooks through `/hooks`.
 User-level configuration can still apply.
 
