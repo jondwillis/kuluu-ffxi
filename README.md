@@ -1,8 +1,28 @@
 # Kuluu
 
-A new development workspace for a modern FFXI client.
-The pinned `xi-on-anything` reference supports observation, comparison, and selected runtime integration.
-This repository does not yet contain a player application.
+A modern FFXI client based on the existing Kuluu application.
+The pinned `xi-on-anything` reference supports observation and comparison.
+Application behavior still requires verification against that reference.
+
+## Native client
+
+```sh
+cargo build --locked
+python3 scripts/run-client.py
+```
+
+Development builds optimize application code at level 1 and dependencies at level 3.
+The local launcher uses the reference retail install (`--game` overrides it), the trial server ports and starts muted. Pass `--sound` to enable audio.
+Use `--credentials /absolute/private/file.json` to prefill credentials without putting passwords in process arguments.
+The file must contain `user` and `password` fields and have mode `0600`.
+The launcher requires the trusted certificate at `artifacts/network/login.cert`.
+
+A direct `cargo run --locked` opens the existing application launcher with its saved server settings.
+The application retains its Feathers UI, renderer, asset readers, and session implementation.
+This import does not establish gameplay or retail-service compatibility.
+
+See [baseline provenance and scope](docs/baseline-import.md).
+The [minimal networking verification](docs/network-import.md) records the superseded prototype's successful login and character selection.
 
 ## Reference
 
@@ -31,6 +51,21 @@ git -C reference/xi-on-anything status --short
 Follow the pinned upstream platform guide for game preparation and builds.
 Use a local game install. Generated game code and assets must remain untracked.
 Reference setup instructions do not establish runtime or service compatibility.
+
+## Local reference session
+
+Use the [reference-client skill](.agents/skills/reference-client/SKILL.md) for the local server and control workflow.
+The project configures the `xi_reference` stdio MCP server from the pinned reference.
+Its tools provide state, frame capture, input, and launch control.
+Character selection uses observed menus and bounded key commands.
+
+```sh
+python3 scripts/run-reference.py --accept-agreement
+```
+
+This local launcher uses private credentials, windowed output, muted audio, and the loopback control port.
+Use `--sound` to restore audio. Omit `--accept-agreement` to keep the agreement interactive.
+Read the skill for installation paths, credential storage, trial ports, and verification limits.
 
 ## Harness
 

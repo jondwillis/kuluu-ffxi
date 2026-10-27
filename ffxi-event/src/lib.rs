@@ -1,0 +1,37 @@
+//! FFXI client event/cutscene **bytecode VM**.
+//!
+//! FFXI cutscenes and NPC dialog are compiled bytecode shipped in per-zone event
+//! DATs ([`ffxi_dat::event_dat`]); the server only sends a trigger (map packet
+//! 0x32) and the client runs the local bytecode. This crate is the interpreter:
+//! it reproduces the `XiEvent` VM (atom0s/XiEvents) as a steppable coroutine so
+//! the async session can drive it, satisfying each yield (show a message, wait
+//! for the player, …) against real dialog strings ([`ffxi_dat::dmsg`]).
+//!
+//! Opcode semantics are ported from `research/XiEvents/OpCodes/*.md` and the VM
+//! function docs (a studied reference, not a build input). The implemented set
+//! is the minimal dialog flow; unimplemented opcodes are skipped by their
+//! documented size when safe, or stop the VM ([`StepResult::Unimplemented`])
+//! when they would otherwise desync the exec pointer. The staging opcodes that
+//! do not yield (fade, actor motion, camera lock, …) report through
+//! [`EventCue`] instead; see [`cue`]. Mid-event server round-trips (the
+//! send-tag and position-tag opcode pairs) hold execution on their case-1 poll
+//! opcode until the host acks via [`EventVm::ack_server`], carrying the c2s
+//! payload in [`PendingTag`].
+
+pub mod cue;
+pub mod opcode_meta;
+pub mod runner;
+pub mod vm;
+
+pub use cue::{
+    dat_id_helper, event_motion_dat_id, tpc_b_for_waist, tpc_motion_packages, ActorLookup,
+    EventCue, ExtSchedulerMotion, FourCc, TpcMotionPackages, EMOTE_ANIMATION_KEY, MUSIC_VOLUME_MAX,
+    NO_ACTION_KEY, SCHEDULER_DAT_ID_BASE, SCHEDULER_DURATION_FROM_DAT, SCHEDULER_FADE_DAT_ID,
+    SCHEDULER_TAG_FADE_IN, SCHEDULER_TAG_FADE_OUT, SOUND_TYPE_EFFECT, SOUND_TYPE_MASTER,
+    SOUND_TYPE_SPECIAL_CHAT, SOUND_TYPE_SYSTEM, SOUND_TYPE_ZONE, STATUS_EVENT_CHOCOBO,
+    STATUS_EVENT_IDLE, STATUS_EVENT_MOUNT, TPC_PACKAGE_OUT_OF_RANGE,
+};
+pub use runner::{clean_display, DialogFrame, DialogRunner, DialogStep, EVENT_CANCELLED_END_PARA};
+pub use vm::{
+    EventChoice, EventMessage, EventVm, Park, PendingTag, StepResult, OPCODE_BUDGET_PER_STEP,
+};

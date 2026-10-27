@@ -1,0 +1,319 @@
+use crate::{DatError, Result};
+
+pub const CIB_LEN: usize = 15;
+
+/// Entries in the `GraphSize`-indexed scale table (the field is two bits wide
+/// in vendor/server/src/map/packets/entity_update.cpp `flags1_t`).
+pub const SCALE_COUNT: usize = 4;
+
+/// The Info byte value every field treats as "not set" (research/xim resource/InfoSection.kt
+/// nullIf0xFF).
+pub const CIB_UNSET: u8 = 0xFF;
+
+/// The movement byte of the Cib Info chunk (vekien/xi-model-viewer ui/js/dat/inspect.js
+/// MOVEMENT_TYPE). A byte outside the table is kept as `Unknown` so it stays distinguishable
+/// from a shipped `CIB_UNSET`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MovementType {
+    Walking,
+    Sliding,
+    Large,
+    Flying,
+    Unset,
+    Unknown(u8),
+}
+
+impl std::fmt::Display for MovementType {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let name = match self {
+            Self::Walking => "Walking",
+            Self::Sliding => "Sliding",
+            Self::Large => "Large",
+            Self::Flying => "Flying",
+            Self::Unset => "Unset",
+            Self::Unknown(b) => return write!(f, "Unknown({b:#04x})"),
+        };
+        f.write_str(name)
+    }
+}
+
+impl MovementType {
+    pub fn from_u8(b: u8) -> Self {
+        match b {
+            0 => Self::Walking,
+            1 => Self::Sliding,
+            2 => Self::Large,
+            3 => Self::Flying,
+            CIB_UNSET => Self::Unset,
+            other => Self::Unknown(other),
+        }
+    }
+}
+
+/// The range-type byte of the Cib Info chunk (vekien/xi-model-viewer ui/js/dat/inspect.js
+/// RANGE_TYPE). xim documents the gaps explicitly ("no 0x07 / no 0x08 / no 0x09",
+/// research/xim resource/InfoSection.kt) and reads them as Unset; retail does ship 0x08 CIBs,
+/// so an out-of-table byte is kept as `Unknown` rather than folded into Unset.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RangeType {
+    None,
+    Wind,
+    String,
+    Marksmanship,
+    ThrowingWeapon,
+    ThrowingAmmo,
+    Archery,
+    HandbellIndi,
+    HandbellGeo,
+    Unset,
+    Unknown(u8),
+}
+
+impl RangeType {
+    pub fn from_u8(b: u8) -> Self {
+        match b {
+            0x00 => Self::None,
+            0x01 => Self::Wind,
+            0x02 => Self::String,
+            0x03 => Self::Marksmanship,
+            0x04 => Self::ThrowingWeapon,
+            0x05 => Self::ThrowingAmmo,
+            0x06 => Self::Archery,
+            0x0a => Self::HandbellIndi,
+            0x0b => Self::HandbellGeo,
+            CIB_UNSET => Self::Unset,
+            other => Self::Unknown(other),
+        }
+    }
+}
+
+/// The weapon-anim-style byte of the Cib Info chunk (viewer WEAPON_ANIM_STYLE).
+/// Interpretation only: the loader still reads the raw `motion_index` byte as a DAT offset.
+#[repr(u8)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WeaponAnimStyle {
+    ClubStaff = 0,
+    Sword = 1,
+    HandToHand = 2,
+    Dagger = 3,
+    GreatSword = 4,
+    AxeScythe = 5,
+    Katana = 6,
+    Kunai = 7,
+    Polearm = 8,
+}
+
+impl WeaponAnimStyle {
+    pub fn from_u8(b: u8) -> Option<Self> {
+        Some(match b {
+            0 => Self::ClubStaff,
+            1 => Self::Sword,
+            2 => Self::HandToHand,
+            3 => Self::Dagger,
+            4 => Self::GreatSword,
+            5 => Self::AxeScythe,
+            6 => Self::Katana,
+            7 => Self::Kunai,
+            8 => Self::Polearm,
+            _ => return None,
+        })
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Cib {
+    pub name: [u8; 4],
+
+    /// The Info movement byte (viewer parseInspectInfo b[0]). Flying/Sliding mobs have no
+    /// ground stride to match, so their locomotion clips play at the authored rate.
+    pub movement_type: MovementType,
+
+    pub footstep_material: u8,
+
+    pub footstep_size: u8,
+    pub motion_index: u8,
+    pub motion_option: u8,
+
+    /// `is_shield` — read from the SUB slot's CIB. Selects the upper-body motion
+    /// DAT as `base + is_shield + 1` (research/XIClient/src/XIClient/source/
+    /// World/Actor/SkeletalMeshActor.cpp SkeletalMeshActor::GetUpperBodyDatIndex), so a shield swaps in a variant
+    /// with its own joint count.
+    pub is_shield: u8,
+
+    /// The Info standard-joint byte (`research/xim resource/InfoSection.kt readInfoDefinition`,
+    /// `nullIf0xFF`): a reference slot in the actor's own skeleton naming this model's
+    /// weapon-handle joint. Measured on the retail install, Hume references 112..125 name bones
+    /// 3,4,6,7,9,... - one per weapon animation type - and each main-hand model's mesh binds to that
+    /// joint's child: a dagger (`motion_index` 3, byte `0x74`) names reference 116 = joint 9 and
+    /// binds to joint 10. While the actor is display-engaged retail re-parents this joint onto the
+    /// holding hand (`research/xim resource/SkeletonInstance.kt computeJointParentOverrides`).
+    pub standard_joint: Option<u8>,
+    pub unknown2: u8,
+    pub weapon_unknown3: u8,
+
+    /// `waist_type` — read from the BODY slot's CIB. Selects the waist/skirt
+    /// motion DAT as `base + max(waist_type, 1) + 2` (SkeletalMeshActor.cpp SkeletalMeshActor::GetWaistDatIndex,
+    /// via `ReadStdMotionRes` at :3014), which is how a robe gets skirt motion
+    /// where plate legs get trousers.
+    pub body_armour_waist: u8,
+
+    /// Four authored model scales in percent, selected by the entity's
+    /// `GraphSize` (research/XIClient/src/XIClient/include/CYy/Model/KzCib.h
+    /// `KzCib::scale`; the index comes from
+    /// research/XIClient/src/XIClient/source/World/Actor/SkeletalMeshActor.cpp
+    /// `SkeletalMeshActor::GetCibScaleIndex`). Index 1 is the reference size a
+    /// mounted rider normalises against
+    /// (`SkeletalMeshActor::VirtActor209`'s `scale / GetScale(1)`), which is
+    /// why xim reads that entry alone as a static-NPC scale
+    /// (research/xim poc/Actor.kt getScale).
+    pub scale: [u8; SCALE_COUNT],
+
+    /// The Info range byte (viewer parseInspectInfo b[14]).
+    pub range_type: RangeType,
+}
+
+impl Cib {
+    pub fn parse(name: [u8; 4], body: &[u8]) -> Result<Self> {
+        if body.len() < CIB_LEN {
+            return Err(DatError::TruncatedChunk {
+                offset: 0,
+                needed: CIB_LEN,
+                available: body.len(),
+            });
+        }
+        Ok(Self {
+            name,
+            movement_type: MovementType::from_u8(body[0x00]),
+            footstep_material: body[0x01],
+            footstep_size: body[0x02],
+            motion_index: body[0x03],
+            motion_option: body[0x04],
+            is_shield: body[0x05],
+            standard_joint: (body[0x06] != CIB_UNSET).then_some(body[0x06]),
+            unknown2: body[0x07],
+            weapon_unknown3: body[0x08],
+            body_armour_waist: body[0x09],
+            scale: [body[0x0A], body[0x0B], body[0x0C], body[0x0D]],
+            range_type: RangeType::from_u8(body[0x0E]),
+        })
+    }
+
+    /// The model multiplier for one `GraphSize`, per
+    /// research/XIClient/src/XIClient/source/CYy/Model/KzCibCollect.cpp
+    /// `KzCibCollect::GetScale`: an out-of-range index falls back to 0,
+    /// `CIB_UNSET` means "no scale authored" and yields 1.0, and every other
+    /// byte is a percentage. 100 therefore lands on 1.0 by the division
+    /// itself, and a shipped 0 renders at zero size exactly as retail would.
+    pub fn scale_factor(&self, graph_size: u8) -> f32 {
+        let byte = self
+            .scale
+            .get(usize::from(graph_size))
+            .copied()
+            .unwrap_or(self.scale[0]);
+        if byte == CIB_UNSET {
+            1.0
+        } else {
+            f32::from(byte) / 100.0
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_all_fields() {
+        let body: [u8; CIB_LEN] = [
+            0x10, 0x02, 0x01, 0x05, 0x00, 0x11, 0x12, 0x13, 0x14, 0x15, 0x80, 0x81, 0x82, 0x83,
+            0x07,
+        ];
+        let c = Cib::parse(*b"cib0", &body).unwrap();
+        assert_eq!(c.footstep_material, 0x02);
+        assert_eq!(c.footstep_size, 0x01);
+        assert_eq!(c.motion_index, 0x05);
+        assert_eq!(c.scale, [0x80, 0x81, 0x82, 0x83]);
+        // The movement byte is outside the viewer's MOVEMENT_TYPE table; xim would throw, we keep it.
+        assert_eq!(c.movement_type, MovementType::Unknown(0x10));
+        // The range byte is one of xim's documented gaps; xim reads it as Unset.
+        assert_eq!(c.range_type, RangeType::Unknown(0x07));
+    }
+
+    #[test]
+    fn scale_factor_matches_getscale() {
+        let mut body = [0u8; CIB_LEN];
+        body[0x0A] = 100;
+        body[0x0B] = 85;
+        body[0x0C] = CIB_UNSET;
+        body[0x0D] = 0;
+        let c = Cib::parse(*b"scal", &body).unwrap();
+
+        assert_eq!(c.scale_factor(0), 1.0);
+        assert_eq!(c.scale_factor(1), 0.85);
+        assert_eq!(c.scale_factor(2), 1.0, "CIB_UNSET is 'no scale authored'");
+        assert_eq!(c.scale_factor(3), 0.0, "a shipped 0 really is zero-size");
+        assert_eq!(c.scale_factor(4), c.scale_factor(0), "out of range -> 0");
+    }
+
+    #[test]
+    fn rejects_short_body() {
+        let body = vec![0u8; CIB_LEN - 1];
+        assert!(matches!(
+            Cib::parse(*b"shrt", &body),
+            Err(DatError::TruncatedChunk {
+                needed: 15,
+                available: 14,
+                ..
+            })
+        ));
+    }
+
+    #[test]
+    fn extra_trailing_bytes_are_ignored() {
+        let mut body = vec![0u8; CIB_LEN];
+        body[0x01] = 0x42;
+        body.extend_from_slice(&[0xFF; 8]);
+        let c = Cib::parse(*b"long", &body).unwrap();
+        assert_eq!(c.footstep_material, 0x42);
+    }
+
+    /// The bat's raw Info body as the viewer reads it (ROM/4/106.DAT, file id 1564; its
+    /// variants 1556/1561/1563/1565 carry the same bytes). All sixteen on-disk bytes are
+    /// fed in: CIB_LEN is 15 and the uninterpreted sixteenth is ignored by design.
+    #[test]
+    fn bat_info_chunk() {
+        let body = [
+            0x03, 0x06, 0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x55, 0x64, 0x73, 0x8C,
+            0xFF, 0xFF,
+        ];
+        let c = Cib::parse(*b"cib0", &body).unwrap();
+        assert_eq!(c.movement_type, MovementType::Flying);
+        assert_eq!(c.scale, [85, 100, 115, 140]);
+        assert_eq!(c.range_type, RangeType::Unset);
+        assert!((c.scale_factor(0) - 0.85).abs() < f32::EPSILON);
+        assert!((c.scale_factor(3) - 1.40).abs() < f32::EPSILON);
+    }
+
+    #[test]
+    fn enums_cover_the_viewer_tables() {
+        assert_eq!(MovementType::from_u8(0), MovementType::Walking);
+        assert_eq!(MovementType::from_u8(1), MovementType::Sliding);
+        assert_eq!(MovementType::from_u8(2), MovementType::Large);
+        assert_eq!(MovementType::from_u8(3), MovementType::Flying);
+        assert_eq!(MovementType::from_u8(0xFF), MovementType::Unset);
+        assert_eq!(MovementType::from_u8(4), MovementType::Unknown(4));
+
+        assert_eq!(RangeType::from_u8(0x06), RangeType::Archery);
+        assert_eq!(RangeType::from_u8(0x0a), RangeType::HandbellIndi);
+        assert_eq!(RangeType::from_u8(0x0b), RangeType::HandbellGeo);
+        assert_eq!(RangeType::from_u8(0x07), RangeType::Unknown(0x07));
+        assert_eq!(RangeType::from_u8(0x08), RangeType::Unknown(0x08));
+
+        assert_eq!(
+            WeaponAnimStyle::from_u8(0),
+            Some(WeaponAnimStyle::ClubStaff)
+        );
+        assert_eq!(WeaponAnimStyle::from_u8(8), Some(WeaponAnimStyle::Polearm));
+        assert_eq!(WeaponAnimStyle::from_u8(9), None);
+    }
+}

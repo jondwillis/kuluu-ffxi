@@ -1,0 +1,112 @@
+use std::path::{Path, PathBuf};
+
+/// File that proves a directory is the FFXI client DAT root.
+pub const VTABLE_MARKER: &str = "VTABLE.DAT";
+
+/// How deep to descend under each detection root looking for the marker.
+pub const DEFAULT_SEARCH_DEPTH: usize = 6;
+
+/// A directory is the FFXI DAT root if it holds VTABLE.DAT and a ROM/ tree.
+pub fn is_ffxi_root(dir: &Path) -> bool {
+    dir.join(VTABLE_MARKER).is_file() && dir.join("ROM").is_dir()
+}
+
+fn is_symlink(p: &Path) -> bool {
+    std::fs::symlink_metadata(p)
+        .map(|m| m.file_type().is_symlink())
+        .unwrap_or(false)
+}
+
+/// Search `start` (and descendants up to `depth`) for an FFXI DAT root.
+/// Returns the first match, preferring a dir literally named "FINAL FANTASY XI".
+/// BFS so shallow matches win; the visited-dir cap keeps big trees snappy.
+pub fn find_ffxi_root(start: &Path, depth: usize) -> Option<PathBuf> {
+    if is_ffxi_root(start) {
+        return Some(start.to_path_buf());
+    }
+    let mut queue: Vec<(PathBuf, usize)> = vec![(start.to_path_buf(), 0)];
+    let mut visited = 0usize;
+    while let Some((dir, d)) = queue.pop() {
+        if d > depth || visited > 20_000 {
+            continue;
+        }
+        let Ok(entries) = std::fs::read_dir(&dir) else {
+            continue;
+        };
+        for e in entries.flatten() {
+            let p = e.path();
+            if !p.is_dir() || is_symlink(&p) {
+                continue;
+            }
+            visited += 1;
+            if is_ffxi_root(&p) {
+                return Some(p);
+            }
+            queue.push((p, d + 1));
+        }
+    }
+    None
+}
+
+/// Parallels Desktop mounts a guest's drives as `/Volumes/[C] <VM name>`; the
+/// retail PlayOnline tree inside one is the usual way a macOS host reaches a
+/// current retail client.
+fn parallels_shared_drives() -> Vec<PathBuf> {
+    let Ok(rd) = std::fs::read_dir("/Volumes") else {
+        return Vec::new();
+    };
+    rd.flatten()
+        .map(|e| e.path())
+        .filter(|p| {
+            p.file_name()
+                .is_some_and(|n| n.to_string_lossy().starts_with('['))
+        })
+        .flat_map(|p| {
+            [
+                p.join("Program Files (x86)/PlayOnline"),
+                p.join("Program Files (x86)/HorizonXI"),
+                p.join("Program Files (x86)/SquareEnix"),
+            ]
+        })
+        .collect()
+}
+
+/// Platform-specific likely install locations that actually exist on disk.
+pub fn detect() -> Vec<PathBuf> {
+    let mut roots: Vec<PathBuf> = Vec::new();
+    let home = std::env::var_os("HOME").map(PathBuf::from);
+
+    if cfg!(target_os = "windows") {
+        for drive in ["C:\\", "D:\\"] {
+            roots.push(PathBuf::from(format!(
+                "{drive}Program Files (x86)\\PlayOnline"
+            )));
+            roots.push(PathBuf::from(format!(
+                "{drive}Program Files (x86)\\HorizonXI"
+            )));
+        }
+        if let Some(p) = std::env::var_os("LOCALAPPDATA") {
+            roots.push(PathBuf::from(p).join("HorizonXI"));
+        }
+        if let Some(p) = std::env::var_os("USERPROFILE") {
+            roots.push(PathBuf::from(p).join("Games"));
+        }
+    } else if let Some(home) = home {
+        roots.push(home.join("Library/Application Support/CrossOver/Bottles"));
+        roots.push(home.join("Games"));
+        roots.push(home.join(".wine"));
+        roots.push(home.join(".local/share/lutris"));
+        roots.push(home.join("Library/Application Support/HorizonXI"));
+    }
+    roots.extend(parallels_shared_drives());
+
+    let mut hits = Vec::new();
+    for r in roots {
+        if r.is_dir() {
+            if let Some(found) = find_ffxi_root(&r, DEFAULT_SEARCH_DEPTH) {
+                hits.push(found);
+            }
+        }
+    }
+    hits
+}

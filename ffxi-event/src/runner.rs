@@ -1,0 +1,1350 @@
+//! Drives an [`EventVm`] against a zone's dialog strings to produce renderable
+//! dialog frames — the bridge the session holds across player interactions.
+
+use ffxi_dat::dmsg::{
+    DialogPrompt, StringDat, AUTO_MARKER_PREFIX, CHOICE_MARKER_PREFIX, SET_COLOR_MARKER_PREFIX,
+};
+use ffxi_dat::event_dat::EventBlock;
+
+use crate::cue::{ActorLookup, EventCue, FourCc};
+use crate::vm::{EventVm, PendingTag, StepResult};
+
+/// 0x05B `EndPara` the client returns for a cancelled event in place of
+/// `Work_Zone[1]` (research/XiPackets/world/client/0x005B); LSB scripts match
+/// it as `utils.EVENT_CANCELLED_OPTION` (vendor/server/scripts/utils/utils.lua).
+pub const EVENT_CANCELLED_END_PARA: u32 = 1 << 30;
+
+/// One renderable dialog frame: NPC speech (and, for a menu, the selectable
+/// `choices`). `text` is already decoded from the dialog DAT.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DialogFrame {
+    /// Speaking entity's target index, `None` for a line the bytecode prints
+    /// with no speaker ([`ffxi_event::EventMessage::speaker_index`]).
+    ///
+    /// [`ffxi_event::EventMessage::speaker_index`]: crate::EventMessage::speaker_index
+    pub speaker_index: Option<u16>,
+    pub text: String,
+    pub choices: Vec<String>,
+    /// Event numeric parameters from the trigger packet (0x33/0x34 `num[8]`);
+    /// the render layer substitutes `{Num:N}` with `params[N]`. Empty for a
+    /// 0x32 trigger.
+    pub params: Vec<i32>,
+    /// How the retail message box waits past this frame's text — the
+    /// continue-prompt code ending the entry (research/cexi-docs/dialog/
+    /// format.md). Choice frames are always [`DialogPrompt::Manual`]: a menu
+    /// is a branch the player must pick, and the zone-235 census found no
+    /// auto-prompt menu among its 560.
+    pub prompt: DialogPrompt,
+}
+
+/// Result of advancing the dialog one step. Not `Eq`: [`PendingTag::SendXzy`]
+/// carries floats.
+#[derive(Debug, Clone, PartialEq)]
+pub enum DialogStep {
+    /// Show this frame and wait for the player; pass their response to the next
+    /// [`DialogRunner::advance`].
+    Frame(DialogFrame),
+    /// The event finished — the session sends EVENT_END with `end_para`, the
+    /// value the client returns in the 0x05B `EndPara`: `Work_Zone[1]` for a
+    /// normal end, [`EVENT_CANCELLED_END_PARA`] for a cancel
+    /// (research/XiPackets/world/client/0x005B).
+    Ended { end_para: u32 },
+    /// Hit an opcode the VM can't run; the session falls back (EVENT_END) rather
+    /// than render a wrong frame. `op` is the opcode value.
+    Stopped(u8),
+    /// The scene is holding on a timed wait. The host keeps the event open and
+    /// drives [`DialogRunner::tick`] until it yields something else; there is no
+    /// frame to show and nothing for the player to answer.
+    Waiting,
+    /// A mid-event tag was sent to the server (the send-tag or position-tag
+    /// opcode) and execution is held on its case-1 poll. The host
+    /// sends the matching c2s packet, then calls [`DialogRunner::ack_server`]
+    /// when the s2c ack (PENDINGNUM/PENDINGSTR) arrives.
+    AwaitServerAck(PendingTag),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Pending {
+    Start,
+    Message,
+    Choice,
+}
+
+/// Long-lived per-event driver. The `StringDat` is passed to [`advance`] rather
+/// than owned so the session can keep one zone string table cached and shared.
+///
+/// [`advance`]: Self::advance
+pub struct DialogRunner {
+    vm: EventVm,
+    pending: Pending,
+}
+
+impl DialogRunner {
+    /// Start `event_id` from `block` with `speaker_index` (the NPC's target
+    /// index) and `params` the trigger packet's numeric parameters (empty for
+    /// a 0x32 trigger). `None` if the block has no such event.
+    pub fn start(
+        block: &EventBlock,
+        event_id: u16,
+        speaker_index: u16,
+        params: Vec<i32>,
+    ) -> Option<Self> {
+        Some(Self {
+            vm: EventVm::start(block, event_id, speaker_index, params)?,
+            pending: Pending::Start,
+        })
+    }
+
+    pub fn attach_scene(
+        &mut self,
+        dat: std::sync::Arc<ffxi_dat::event_dat::EventDat>,
+        actor: u32,
+        player: crate::vm::scene::EventPosition,
+    ) {
+        self.vm.attach_scene(dat, actor, player);
+    }
+
+    /// Spawn an owner-block child onto the scene's request stacks so a
+    /// multi-owner event runs every owner's program in parallel from event
+    /// start (retail's per-entity event instances, research/XiEvents/Event VM
+    /// Functions.md InitEvent2/XiEventInit); see [`EventVm::spawn_owner`].
+    pub fn spawn_owner(&mut self, block: &ffxi_dat::event_dat::EventBlock, entry: usize) {
+        self.vm.spawn_owner(block, entry);
+    }
+
+    pub fn controls_player_position(&self) -> bool {
+        self.vm.controls_player_position()
+    }
+
+    pub fn controlled_position(&self) -> Option<crate::vm::scene::EventPosition> {
+        self.vm.controlled_position()
+    }
+
+    pub fn take_scene_actions(&mut self) -> Vec<crate::vm::scene::SceneAction> {
+        self.vm.take_scene_actions()
+    }
+
+    pub fn acknowledge_position(&mut self, position: crate::vm::scene::EventPosition) {
+        self.vm.acknowledge_position(position);
+    }
+
+    pub fn reject_position(&mut self) {
+        self.vm.reject_position();
+    }
+
+    pub fn acknowledge_event(&mut self) {
+        self.vm.acknowledge_event();
+    }
+
+    /// Apply the player's response to the previous frame and run to the next one.
+    /// `choice` is the selected option index for a menu frame (`None` cancels);
+    /// it is ignored for a message frame and on the first call.
+    pub fn advance(&mut self, choice: Option<u32>, strings: &StringDat) -> DialogStep {
+        match self.pending {
+            Pending::Message => self.vm.dismiss_message(),
+            Pending::Choice => self.vm.select_choice(choice),
+            Pending::Start => {}
+        }
+        self.run(strings)
+    }
+
+    /// Drain the choreography cues the last [`advance`](Self::advance) /
+    /// [`cancel`](Self::cancel) produced, in execution order — the staging half
+    /// of a step, which [`DialogStep`] (the dialog half) cannot carry because
+    /// one step emits any number of them.
+    pub fn take_cues(&mut self) -> Vec<EventCue> {
+        self.vm.take_cues()
+    }
+
+    /// Arm a host-armed action hold the WAIT* family parks on; see
+    /// [`EventVm::hold_action`]. The session calls this from the DAT-authored
+    /// routine length when it publishes a motion cue.
+    pub fn hold_action(&mut self, actor: ActorLookup, key: FourCc, units: f32) {
+        self.vm.hold_action(actor, key, units);
+    }
+
+    pub fn set_entity_positions(
+        &mut self,
+        positions: &std::collections::HashMap<u32, crate::vm::scene::EventPosition>,
+    ) {
+        self.vm.set_entity_positions(positions);
+    }
+
+    /// Replace the entity Type table the LOADEXTSCHEDULER/LOADEXTSCHEDULER2 gate
+    /// reads; see [`EventVm::set_actor_types`]. The session calls this with its
+    /// current map before every drive.
+    pub fn set_actor_types(&mut self, types: &std::collections::HashMap<u32, u8>) {
+        self.vm.set_actor_types(types);
+    }
+
+    /// Install the global weather forecast table 0x72 GETWEATHER reads
+    /// (research/XiEvents/OpCodes/0x0072.md); see
+    /// [`EventVm::set_weather_forecast`]. The session loads it once and shares
+    /// the same `Arc` across every runner it drives.
+    pub fn set_weather_forecast(
+        &mut self,
+        forecast: std::sync::Arc<ffxi_dat::weather::WeatherForecast>,
+    ) {
+        self.vm.set_weather_forecast(forecast);
+    }
+
+    /// Install the zone's range rects 0x82 RANGE_RECT hit-tests against
+    /// (research/XiEvents/OpCodes/0x0082.md); see [`EventVm::set_zone_rects`].
+    /// The session loads the event zone's RID table once and shares the same
+    /// `Arc` across every runner it drives.
+    pub fn set_zone_rects(
+        &mut self,
+        rects: std::sync::Arc<Vec<ffxi_dat::zone_interaction::ZoneInteraction>>,
+    ) {
+        self.vm.set_zone_rects(rects);
+    }
+
+    /// Install the zone number 0xD4 case 0 opens the map on
+    /// (research/XiEvents/OpCodes/0x00D4.md); see [`EventVm::set_current_zone`].
+    /// The session injects the event zone before driving.
+    pub fn set_current_zone(&mut self, zone: i32) {
+        self.vm.set_current_zone(zone);
+    }
+
+    /// Install the install's DAT root the VM resolves motion DATs against to
+    /// read authored routine lengths; see [`EventVm::set_dat_root`]. The
+    /// session shares its `Arc<DatRoot>` across every runner it drives so the
+    /// VM reads the same install the event DAT came from.
+    pub fn set_dat_root(&mut self, root: Option<std::sync::Arc<ffxi_dat::DatRoot>>) {
+        self.vm.set_dat_root(root);
+    }
+
+    /// The authored length of scheduler `tag` in DAT file `dat_id`, in WAIT*
+    /// hold units (1/60 s); see [`EventVm::routine_length`]. This is the event
+    /// system reading the motion DATs itself: the session no longer measures
+    /// routine lengths on the VM's behalf.
+    pub fn routine_length(
+        &mut self,
+        dat_id: u32,
+        tag: FourCc,
+        duration_override: u16,
+    ) -> Option<u32> {
+        self.vm.routine_length(dat_id, tag, duration_override)
+    }
+
+    /// Arm the SCHEDULOR hold the WAIT* family parks on until the renderer
+    /// reports the routine finished; see [`EventVm::hold_action_pending`]. The
+    /// session calls this when it publishes a SCHEDULOR motion cue, whose
+    /// routine this host does not read.
+    pub fn hold_action_pending(&mut self, actor: ActorLookup, key: FourCc) {
+        self.vm.hold_action_pending(actor, key);
+    }
+
+    /// Release the SCHEDULOR hold the renderer's finish report names; see
+    /// [`EventVm::release_action_hold`].
+    pub fn release_action_hold(&mut self, actor: ActorLookup, key: FourCc) {
+        self.vm.release_action_hold(actor, key);
+    }
+
+    /// Arm a host-armed move hold a non-player MOVE case 1 parks on; see
+    /// [`EventVm::hold_move`]. The session calls this from its own entity
+    /// distance and speed when it publishes an [`EventCue::ActorMove`].
+    pub fn hold_move(&mut self, actor: ActorLookup, units: f32) {
+        self.vm.hold_move(actor, units);
+    }
+
+    /// Advance a held wait by `dt_secs` of host clock and run on if it expired.
+    /// Cheap to call every tick: it is a no-op unless a wait is actually held.
+    pub fn tick(&mut self, dt_secs: f32, strings: &StringDat) -> DialogStep {
+        if !self.vm.is_waiting() {
+            return DialogStep::Waiting;
+        }
+        self.vm.tick(dt_secs);
+        self.run(strings)
+    }
+
+    /// The server acknowledged the pending tag (s2c PENDINGNUM/PENDINGSTR):
+    /// release the VM's hold and run on to the next frame. No-op advance if
+    /// nothing is pending.
+    pub fn ack_server(&mut self, strings: &StringDat) -> DialogStep {
+        self.vm.ack_server();
+        self.run(strings)
+    }
+
+    /// s2c PENDINGNUM's num[8] into the VM's Work_Zone from index 2; lands
+    /// before the next step even while a tag is held.
+    pub fn apply_pending_num(&mut self, num: &[i32; 8]) {
+        self.vm.apply_pending_num(num);
+    }
+
+    /// s2c PENDINGSTR's four strings into the VM's event string table; lands
+    /// before the next step even while a tag is held, like
+    /// [`Self::apply_pending_num`].
+    pub fn apply_pending_str(&mut self, strings: &[[u8; 16]; 4]) {
+        self.vm.apply_pending_str(strings);
+    }
+
+    pub fn set_registration_result(&mut self, result: u16) {
+        self.vm.set_registration_result(result);
+    }
+
+    /// s2c 0x10E REQSUBMAPNUM's MapNum into the VM's 0xA6 result slot
+    /// (research/XiEvents/OpCodes/0x00A6.md); lands before the next step even
+    /// while the SubMapNum tag is held, like [`Self::apply_pending_num`].
+    pub fn set_submap_num(&mut self, num: u32) {
+        self.vm.set_submap_num(num);
+    }
+
+    /// The pending tag the VM holds on its case-1 poll, if any.
+    pub fn pending_tag(&self) -> Option<&PendingTag> {
+        self.vm.pending_tag()
+    }
+
+    pub fn progress_stamp(&self) -> u64 {
+        self.vm.progress_stamp()
+    }
+
+    /// Why the VM is not advancing right now, for the host's liveness check;
+    /// see [`EventVm::park`].
+    pub fn park(&self) -> crate::vm::Park {
+        self.vm.park()
+    }
+
+    /// The opcode byte the VM is parked on (0 past the end of the bytecode),
+    /// for the host's stall diagnostics.
+    pub fn current_opcode(&self) -> u8 {
+        self.vm.current_opcode()
+    }
+
+    /// The VM's exec pointer, for the host's stall diagnostics.
+    pub fn exec_pointer(&self) -> usize {
+        self.vm.exec_pointer()
+    }
+
+    /// The timed wait's remaining units, 0 when no wait is held: the host's
+    /// liveness check watches it move on every tick.
+    pub fn wait_units_remaining(&self) -> f32 {
+        self.vm.wait_units_remaining()
+    }
+
+    /// The remaining units of the move this event is parked on; see
+    /// [`EventVm::move_units_remaining`].
+    pub fn move_units_remaining(&self) -> f32 {
+        self.vm.move_units_remaining()
+    }
+
+    /// Force-cancel the event from the host side (the liveness stall): the
+    /// next step reports Cancelled, which [`Self::run`] maps to
+    /// [`DialogStep::Ended`] with [`EVENT_CANCELLED_END_PARA`].
+    pub fn force_cancel(&mut self) {
+        self.vm.force_cancel();
+    }
+
+    /// Whether ESC may cancel this event right now (retail's `CliEventCancelFlag`;
+    /// armed at start, flipped by the CANCEL_ARM/CANCEL_DISARM opcodes).
+    pub fn cancel_armed(&self) -> bool {
+        self.vm.cancel_armed()
+    }
+
+    /// True while a dialog frame (message or choice menu) is displayed and parked
+    /// on its wait — retail's CliEventMessOpenFlag up. The host shows the box for
+    /// exactly this span; dismissal clears it, so the box hides until the next
+    /// message opcode reopens it.
+    pub fn frame_displayed(&self) -> bool {
+        self.vm.frame_displayed()
+    }
+
+    /// Cancel out of the current frame (the Esc path): a menu reports the
+    /// cancel selection, a message invalidates the open dialog; either way the
+    /// VM ends the event with [`EVENT_CANCELLED_END_PARA`].
+    pub fn cancel(&mut self, strings: &StringDat) -> DialogStep {
+        if self.vm.controls_player_position() && self.vm.is_waiting() {
+            self.vm.cancel_message();
+            return self.run(strings);
+        }
+        match self.pending {
+            Pending::Message | Pending::Start => self.vm.cancel_message(),
+            Pending::Choice => self.vm.select_choice(None),
+        }
+        self.run(strings)
+    }
+
+    fn run(&mut self, strings: &StringDat) -> DialogStep {
+        loop {
+            match self.vm.step() {
+                StepResult::AwaitMessage(m) => {
+                    self.pending = Pending::Message;
+                    return DialogStep::Frame(DialogFrame {
+                        speaker_index: m.speaker_index,
+                        text: message_text(strings, m.message_id, &m.params),
+                        choices: Vec::new(),
+                        params: m.params,
+                        prompt: strings
+                            .prompt(m.message_id as usize)
+                            .unwrap_or(DialogPrompt::Manual),
+                    });
+                }
+                StepResult::AwaitMessageAck => self.vm.dismiss_message(),
+                StepResult::AwaitChoice(c) => {
+                    self.pending = Pending::Choice;
+                    let (text, choices) = choice_text(strings, c.message_id, &c.params);
+                    return DialogStep::Frame(DialogFrame {
+                        speaker_index: Some(c.speaker_index),
+                        text,
+                        choices,
+                        params: c.params,
+                        prompt: DialogPrompt::Manual,
+                    });
+                }
+                StepResult::Done => {
+                    return DialogStep::Ended {
+                        end_para: self.vm.work_zone(1) as u32,
+                    }
+                }
+                StepResult::Cancelled => {
+                    return DialogStep::Ended {
+                        end_para: EVENT_CANCELLED_END_PARA,
+                    }
+                }
+                StepResult::Unimplemented(op) | StepResult::Spun(op) => {
+                    return DialogStep::Stopped(op)
+                }
+                StepResult::Waiting => return DialogStep::Waiting,
+                StepResult::AwaitServerAck(tag) => {
+                    return DialogStep::AwaitServerAck(tag);
+                }
+            }
+        }
+    }
+}
+
+fn message_text(strings: &StringDat, message_id: u32, params: &[i32]) -> String {
+    clean_display(
+        &strings.text(message_id as usize).unwrap_or_default(),
+        params,
+    )
+}
+
+/// Split a menu entry into its prompt and selectable options via the faithful
+/// Selection marker (`StringDat::menu`); falls back to the first-line-is-prompt
+/// heuristic for entries that lack it.
+fn choice_text(strings: &StringDat, message_id: u32, params: &[i32]) -> (String, Vec<String>) {
+    if let Some((prompt, options)) = strings.menu(message_id as usize) {
+        let options: Vec<String> = options
+            .iter()
+            .map(|o| clean_display(o, params))
+            .filter(|o| !o.is_empty())
+            .collect();
+        return (clean_display(&prompt, params), options);
+    }
+    let raw = clean_display(
+        &strings.text(message_id as usize).unwrap_or_default(),
+        params,
+    );
+    let mut lines = raw.split('\n').filter(|l| !l.trim().is_empty());
+    let prompt = lines.next().unwrap_or_default().to_string();
+    let choices: Vec<String> = lines.map(str::to_string).collect();
+    (prompt, choices)
+}
+
+/// Strip the formatting markers the dmsg decoder emits (`{Auto:N}` layout
+/// terminators, `{SetColor:N}` text-color codes) and resolve `{Choice:N}[a/b/…]`
+/// alternatives (see [`resolve_choice_brackets`]). The remaining substitution
+/// placeholders (`{PlayerName}`, `{SpeakerName}`, `{Num:N}`, …) are left for the
+/// caller, which has the runtime names/parameters they need.
+pub fn clean_display(s: &str, params: &[i32]) -> String {
+    let stripped = strip_marker(s, AUTO_MARKER_PREFIX);
+    let stripped = strip_marker(&stripped, SET_COLOR_MARKER_PREFIX);
+    resolve_choice_brackets(&stripped, params)
+        .trim()
+        .to_string()
+}
+
+/// Remove every `prefix…}` run — a formatting marker with no visible text.
+fn strip_marker(s: &str, prefix: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    let mut rest = s;
+    while let Some(start) = rest.find(prefix) {
+        out.push_str(&rest[..start]);
+        match rest[start..].find('}') {
+            Some(end) => rest = &rest[start + end + 1..],
+            None => {
+                rest = "";
+                break;
+            }
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
+/// Alternative picked for a `{Choice:N}[a/b/…]` run when the selecting message
+/// parameter isn't available (`params[N]` missing or negative). Retail reads
+/// message parameter `N` and shows that alternative; without it we take the
+/// first alternative, which is correct for the common case where a
+/// nation/gender variant simply lists its default first.
+const UNRESOLVED_CHOICE_ALT: usize = 0;
+
+/// Collapse `{Choice:N}[opt0/opt1/…]` runs to a single alternative — the dmsg
+/// decoder emits the `{Choice:N}` marker from control code 0x0C and leaves the
+/// following `[a/b]` bracket as literal text. `N` indexes `params` (the trigger
+/// packet's numeric parameters) and `params[N]` selects the alternative; when
+/// that parameter is unavailable we take [`UNRESOLVED_CHOICE_ALT`]. A
+/// `{Choice:N}` with no immediately-following bracket is left verbatim.
+fn resolve_choice_brackets(s: &str, params: &[i32]) -> String {
+    let mut out = String::with_capacity(s.len());
+    let mut rest = s;
+    while let Some(pos) = rest.find(CHOICE_MARKER_PREFIX) {
+        let after_tag = &rest[pos + CHOICE_MARKER_PREFIX.len()..];
+        let Some(close) = after_tag.find('}') else {
+            break;
+        };
+        let tail = &after_tag[close + 1..];
+        match tail
+            .strip_prefix('[')
+            .and_then(|b| b.find(']').map(|e| (b, e)))
+        {
+            Some((inner, end)) => {
+                out.push_str(&rest[..pos]);
+                let alts: Vec<&str> = inner[..end].split('/').collect();
+                let selected = after_tag[..close]
+                    .parse::<usize>()
+                    .ok()
+                    .and_then(|n| params.get(n))
+                    .and_then(|&v| usize::try_from(v).ok())
+                    .unwrap_or(UNRESOLVED_CHOICE_ALT);
+                let chosen = alts
+                    .get(selected)
+                    .or_else(|| alts.first())
+                    .copied()
+                    .unwrap_or("");
+                out.push_str(chosen);
+                rest = &inner[end + 1..];
+            }
+            None => {
+                let consumed = pos + CHOICE_MARKER_PREFIX.len() + close + 1;
+                out.push_str(&rest[..consumed]);
+                rest = &rest[consumed..];
+            }
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ffxi_dat::event_dat::{EventDat, ZONE_PLAYER_ACTOR};
+    use ffxi_dat::DatRoot;
+
+    /// The session ticks the runner unconditionally every 100ms, including
+    /// while a frame is displayed awaiting the player. That tick must be a
+    /// no-op — a `tick` that re-runs the VM would auto-answer every dialog.
+    #[test]
+    fn ticking_a_displayed_frame_neither_advances_nor_re_emits() {
+        let strings = empty_strings();
+        let data = vec![OP_MESSAGE, 0x00, 0x80, OP_MESWAIT, OP_END];
+        let mut runner = DialogRunner::start(&one_event_block(data, vec![10]), 1, 0, vec![])
+            .expect("synthetic block has event 1");
+        assert!(matches!(
+            runner.advance(None, &strings),
+            DialogStep::Frame(_)
+        ));
+        for _ in 0..5 {
+            assert_eq!(runner.tick(10.0, &strings), DialogStep::Waiting);
+        }
+        assert!(matches!(
+            runner.advance(None, &strings),
+            DialogStep::Ended { .. }
+        ));
+    }
+
+    /// A message frame carries the continue-prompt code of its entry: the
+    /// Bastok narration's `7F 34 NN` auto-advances after NN seconds, while a
+    /// `7F 31` line and a line with no prompt code wait for a key press
+    /// (research/cexi-docs/dialog/format.md).
+    #[test]
+    fn message_frames_carry_the_entry_prompt() {
+        let strings = strings_with(&[
+            b"The year is 1156.\x7f\x34\x05\x00",
+            b"Will you come with me?\x7f\x31\x00",
+            b"no prompt code at all\x00",
+        ]);
+        let data = vec![
+            OP_MESSAGE, 0x00, 0x80, OP_MESWAIT, OP_MESSAGE, 0x01, 0x80, OP_MESWAIT, OP_MESSAGE,
+            0x02, 0x80, OP_MESWAIT, OP_END,
+        ];
+        let mut r =
+            DialogRunner::start(&one_event_block(data, vec![0, 1, 2]), 1, 0, vec![]).unwrap();
+        let DialogStep::Frame(frame) = r.advance(None, &strings) else {
+            panic!("the auto-prompt line should be a frame");
+        };
+        assert_eq!(frame.prompt, DialogPrompt::Auto { seconds: 5 });
+        let DialogStep::Frame(frame) = r.advance(None, &strings) else {
+            panic!("the manual line should be a frame");
+        };
+        assert_eq!(frame.prompt, DialogPrompt::Manual);
+        let DialogStep::Frame(frame) = r.advance(None, &strings) else {
+            panic!("the prompt-less line should be a frame");
+        };
+        assert_eq!(frame.prompt, DialogPrompt::Manual);
+        assert!(matches!(
+            r.advance(None, &strings),
+            DialogStep::Ended { .. }
+        ));
+    }
+
+    /// A choice frame is a branch the player must pick: even when the menu
+    /// entry carries an auto-prompt code, the frame waits manually (the
+    /// zone-235 census found no auto-prompt menu among its 560).
+    #[test]
+    fn choice_frames_wait_manually_even_with_an_auto_prompt_entry() {
+        let strings = strings_with(&[b"Choose?\x0bYes\x07No\x7f\x34\x05\x00"]);
+        let data = vec![
+            OP_QUERY,
+            0x00,
+            0x80,
+            0x01,
+            0x80,
+            0x00,
+            0x00,
+            OP_QUERYWAIT,
+            OP_END,
+        ];
+        let mut r = DialogRunner::start(&one_event_block(data, vec![0, 0]), 1, 0, vec![]).unwrap();
+        let DialogStep::Frame(frame) = r.advance(None, &strings) else {
+            panic!("the menu should be a frame");
+        };
+        assert_eq!(frame.prompt, DialogPrompt::Manual);
+        assert_eq!(frame.choices, vec!["Yes".to_string(), "No".to_string()]);
+    }
+
+    /// A scene that opens on a fade: `advance` yields `Waiting`, the host
+    /// clock carries it to the frame, and the player's answer ends it. Pins
+    /// the runner plumbing between [`EventVm::tick`] and the session.
+    #[test]
+    fn a_scene_opening_on_a_wait_carries_to_its_frame_and_end() {
+        use crate::vm::OP_WAIT;
+        let strings = empty_strings();
+        let data = vec![
+            OP_WAIT, 0x01, 0x80, OP_MESSAGE, 0x00, 0x80, OP_MESWAIT, OP_END,
+        ];
+        let mut runner = DialogRunner::start(&one_event_block(data, vec![10, 30]), 1, 0, vec![])
+            .expect("synthetic block has event 1");
+        assert_eq!(runner.advance(None, &strings), DialogStep::Waiting);
+        assert_eq!(
+            runner.tick(0.1, &strings),
+            DialogStep::Waiting,
+            "0.5s authored, 0.1s elapsed"
+        );
+        assert!(matches!(runner.tick(1.0, &strings), DialogStep::Frame(_)));
+        assert!(matches!(
+            runner.advance(None, &strings),
+            DialogStep::Ended { .. }
+        ));
+    }
+
+    /// Advance, running any timed wait to expiry — the tests have no host
+    /// clock, so an authored fade is skipped rather than slept through. Pending
+    /// tags are answered immediately the way the server would (a unit test has
+    /// no c2s/s2c round-trip).
+    fn advance_past_waits(
+        runner: &mut DialogRunner,
+        choice: Option<u32>,
+        strings: &StringDat,
+    ) -> DialogStep {
+        const WAIT_SKIP_SECS: f32 = 3600.0;
+        let mut step = runner.advance(choice, strings);
+        const MAX_PARK_STEPS: usize = 100;
+        for _ in 0..MAX_PARK_STEPS {
+            if !matches!(step, DialogStep::Waiting | DialogStep::AwaitServerAck(_)) {
+                return step;
+            }
+            step = if matches!(step, DialogStep::Waiting) {
+                runner.tick(WAIT_SKIP_SECS, strings)
+            } else {
+                runner.ack_server(strings)
+            };
+        }
+        panic!(
+            "runner stalled: {step:?}, park={:?}, opcode={:#x}, pc={}",
+            runner.park(),
+            runner.current_opcode(),
+            runner.exec_pointer(),
+        )
+    }
+
+    #[test]
+    fn clean_display_strips_formatting_but_keeps_substitutions() {
+        assert_eq!(clean_display("Nothing.{Auto:49}", &[]), "Nothing.");
+        assert_eq!(clean_display("a{Auto:1}b{Auto:2}c", &[]), "abc");
+        // {SetColor:N} is a text-color code, not visible text.
+        assert_eq!(clean_display("red{SetColor:5}text", &[]), "redtext");
+        // Name substitutions are the caller's job (runtime names); left intact.
+        assert_eq!(
+            clean_display("Hello, {PlayerName}.", &[]),
+            "Hello, {PlayerName}."
+        );
+        // A {Choice:N} with no following bracket has nothing to resolve.
+        assert_eq!(
+            clean_display("Good luck, {Choice:0}!", &[]),
+            "Good luck, {Choice:0}!"
+        );
+    }
+
+    #[test]
+    fn clean_display_resolves_choice_alternatives() {
+        assert_eq!(
+            clean_display("Good luck, {Choice:0}[citizen/comrade]. See you.", &[]),
+            "Good luck, citizen. See you."
+        );
+    }
+
+    #[test]
+    fn resolve_choice_brackets_takes_first_alternative_without_params() {
+        // The baked N is the parameter index, not the alternative; without the
+        // parameter we take the first alternative.
+        assert_eq!(
+            resolve_choice_brackets("a {Choice:3}[x/y/z] b", &[]),
+            "a x b"
+        );
+        assert_eq!(resolve_choice_brackets("{Choice:0}[only]", &[]), "only");
+    }
+
+    #[test]
+    fn resolve_choice_brackets_selects_by_param() {
+        // params[N] picks the alternative.
+        assert_eq!(
+            resolve_choice_brackets("a {Choice:1}[x/y/z] b", &[9, 2]),
+            "a z b"
+        );
+        assert_eq!(
+            resolve_choice_brackets("{Choice:0}[he/she] told {Choice:0}[him/her]", &[1]),
+            "she told her"
+        );
+        // Out-of-range or negative param falls back to the first alternative.
+        assert_eq!(resolve_choice_brackets("{Choice:0}[x/y]", &[5]), "x");
+        assert_eq!(resolve_choice_brackets("{Choice:0}[x/y]", &[-1]), "x");
+    }
+
+    #[test]
+    fn resolve_choice_brackets_handles_multiple_and_bare_markers() {
+        assert_eq!(
+            resolve_choice_brackets("{Choice:0}[he/she] told {Choice:0}[him/her]", &[]),
+            "he told him"
+        );
+        // No bracket -> marker left verbatim.
+        assert_eq!(
+            resolve_choice_brackets("plain {Choice:1} end", &[]),
+            "plain {Choice:1} end"
+        );
+    }
+
+    use crate::vm::{OP_END, OP_MESSAGE, OP_MESWAIT, OP_QUERY, OP_QUERYWAIT};
+
+    fn one_event_block(
+        event_data: Vec<u8>,
+        references: Vec<u32>,
+    ) -> ffxi_dat::event_dat::EventBlock {
+        ffxi_dat::event_dat::EventBlock {
+            actor: ZONE_PLAYER_ACTOR,
+            event_ids: vec![1],
+            event_offsets: vec![0],
+            references,
+            event_data,
+        }
+    }
+
+    /// Minimal valid DialogTable with a single zero-length entry, in the dmsg
+    /// header layout ([`StringDat::parse`] validating it pins the format —
+    /// magic = 0x1000_0000 + data_len, offsets XOR 0x8080_8080).
+    fn empty_strings() -> StringDat {
+        const DMSG_MAGIC_BASE: u32 = 0x1000_0000;
+        let data_len = 4u32;
+        let mut buf = Vec::new();
+        buf.extend_from_slice(&(DMSG_MAGIC_BASE + data_len).to_le_bytes());
+        buf.extend_from_slice(&(4u32 ^ ffxi_dat::dmsg::OFFSET_XOR).to_le_bytes());
+        StringDat::parse(&buf).expect("synthetic DialogTable")
+    }
+
+    /// A synthetic DialogTable with per-entry plain text bytes, same header
+    /// layout as [`empty_strings`] plus the text XOR 0x80.
+    fn strings_with(entries: &[&[u8]]) -> StringDat {
+        const DMSG_MAGIC_BASE: u32 = 0x1000_0000;
+        const DMSG_TEXT_XOR: u8 = 0x80;
+        let table_size = 4 * entries.len();
+        let data_len = table_size as u32 + entries.iter().map(|e| e.len() as u32).sum::<u32>();
+        let mut buf = Vec::new();
+        buf.extend_from_slice(&(DMSG_MAGIC_BASE + data_len).to_le_bytes());
+        let mut running = table_size as u32;
+        for e in entries {
+            buf.extend_from_slice(&((running ^ ffxi_dat::dmsg::OFFSET_XOR).to_le_bytes()));
+            running += e.len() as u32;
+        }
+        for e in entries {
+            buf.extend(e.iter().map(|b| b ^ DMSG_TEXT_XOR));
+        }
+        StringDat::parse(&buf).expect("synthetic DialogTable")
+    }
+
+    /// Regression: Esc on a message frame must genuinely cancel — advance would
+    /// dismiss and surface the second message frame (Esc == Enter, kuluu-76z).
+    #[test]
+    fn cancel_on_message_frame_ends_cancelled_not_next_frame() {
+        let data = vec![
+            OP_MESSAGE, 0x00, 0x80, OP_MESWAIT, OP_MESSAGE, 0x01, 0x80, OP_MESWAIT, OP_END,
+        ];
+        let strings = empty_strings();
+        let mut r =
+            DialogRunner::start(&one_event_block(data, vec![10, 11]), 1, 0, vec![]).unwrap();
+        assert!(matches!(r.advance(None, &strings), DialogStep::Frame(_)));
+        assert_eq!(
+            r.cancel(&strings),
+            DialogStep::Ended {
+                end_para: EVENT_CANCELLED_END_PARA,
+            }
+        );
+    }
+
+    /// Regression: a bare QUERYWAIT used to yield AwaitMessageAck without moving
+    /// EP, and this loop answered it with dismiss_message and stepped onto the
+    /// same opcode forever (8700's favorites branch). It now ends.
+    #[test]
+    fn bare_querywait_does_not_spin_the_runner() {
+        let strings = empty_strings();
+        let mut r = DialogRunner::start(
+            &one_event_block(vec![OP_QUERYWAIT, OP_END], vec![]),
+            1,
+            0,
+            vec![],
+        )
+        .unwrap();
+        assert_eq!(r.advance(None, &strings), DialogStep::Ended { end_para: 0 });
+    }
+
+    #[test]
+    fn cancel_on_choice_frame_ends_cancelled() {
+        let data = vec![
+            OP_QUERY,
+            0x00,
+            0x80,
+            0x01,
+            0x80,
+            0x00,
+            0x00,
+            OP_QUERYWAIT,
+            OP_END,
+        ];
+        let strings = empty_strings();
+        let mut r =
+            DialogRunner::start(&one_event_block(data, vec![500, 0]), 1, 0, vec![]).unwrap();
+        assert!(matches!(r.advance(None, &strings), DialogStep::Frame(_)));
+        assert_eq!(
+            r.cancel(&strings),
+            DialogStep::Ended {
+                end_para: EVENT_CANCELLED_END_PARA,
+            }
+        );
+    }
+
+    /// Guard: the cancel sentinel is the exact value LSB scripts branch on
+    /// (utils.EVENT_CANCELLED_OPTION = bit.lshift(1, 30),
+    /// vendor/server/scripts/utils/utils.lua utils.EVENT_CANCELLED_OPTION).
+    #[test]
+    fn cancel_sentinel_is_lsb_event_cancelled_option() {
+        assert_eq!(EVENT_CANCELLED_END_PARA, 0x4000_0000);
+    }
+
+    fn install() -> Option<DatRoot> {
+        ffxi_dat::archive::open_test_install()
+    }
+
+    /// Run real event bytecode from the install through the VM + dialog DAT and
+    /// confirm the pipeline drives without panicking, reporting how far the
+    /// implemented opcode subset gets. Self-skips without an install.
+    #[test]
+    fn drives_real_zone_events() {
+        let Some(root) = install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+
+        // Walk a handful of early zones; for each, run the zone/player block's
+        // events (and the first NPC block's) and tally outcomes.
+        let mut frames = 0usize;
+        let mut ended = 0usize;
+        let mut stopped: std::collections::BTreeMap<u8, usize> = Default::default();
+
+        for zone in 1u16..60 {
+            let Ok(eloc) = root.resolve(ffxi_dat::event_locate::event_dat_file_id(zone)) else {
+                continue;
+            };
+            let Ok(ebytes) = std::fs::read(eloc.path_under(&root)) else {
+                continue;
+            };
+            let Ok(edat) = EventDat::parse(&ebytes) else {
+                continue;
+            };
+            let Ok(sloc) = root.resolve(ffxi_dat::zone_dat::string_dat_file_id(zone)) else {
+                continue;
+            };
+            let Ok(sbytes) = std::fs::read(sloc.path_under(&root)) else {
+                continue;
+            };
+            let Ok(strings) = StringDat::parse(&sbytes) else {
+                continue;
+            };
+
+            for block in edat
+                .blocks
+                .iter()
+                .filter(|b| b.actor != ZONE_PLAYER_ACTOR)
+                .take(2)
+            {
+                for &eid in block.event_ids.iter().take(2) {
+                    let Some(mut runner) = DialogRunner::start(block, eid, 0, vec![]) else {
+                        continue;
+                    };
+                    // Bound the interaction loop; auto-pick option 0 for menus.
+                    for _ in 0..16 {
+                        match advance_past_waits(&mut runner, Some(0), &strings) {
+                            DialogStep::Frame(_) => frames += 1,
+                            DialogStep::Ended { .. } => {
+                                ended += 1;
+                                break;
+                            }
+                            DialogStep::Stopped(op) => {
+                                *stopped.entry(op).or_default() += 1;
+                                break;
+                            }
+                            DialogStep::Waiting | DialogStep::AwaitServerAck(_) => {
+                                unreachable!("consumed by advance_past_waits")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        eprintln!(
+            "real-event drive: {frames} frames, {ended} ended cleanly, stopped on opcodes {stopped:?}"
+        );
+        // The pipeline must at least produce real dialog frames from real bytecode.
+        assert!(frames > 0, "no dialog frames produced from real event DATs");
+    }
+
+    /// Regression for the trigger-field + opcode fixes: a known live talk NPC —
+    /// Harara, W.W. in Windurst Woods (zone 241, server id 0x010F10BF, a Conquest
+    /// Overseer whose talk event is `EventPara` = 32759, not the zone-valued
+    /// `EventNum`). The VM must drive event 32759 to real, non-empty dialog text
+    /// and end cleanly (no `Stopped`). Self-skips without an install.
+    #[test]
+    fn drives_harara_windurst_woods() {
+        let Some(root) = install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        const ZONE: u16 = 241;
+        const HARARA: u32 = 17_764_543; // 0x010F10BF
+        const TALK_EVENT: u16 = 32759; // guardEvent (Harara_WW.lua), sent as EventPara
+        const ACT_INDEX: u16 = 0xBF;
+
+        let eloc = root
+            .resolve(ffxi_dat::event_locate::event_dat_file_id(ZONE))
+            .expect("resolve event DAT");
+        let ebytes = std::fs::read(eloc.path_under(&root)).expect("read event dat");
+        let edat = EventDat::parse(&ebytes).expect("parse event dat");
+        let sfid = ffxi_dat::zone_dat::string_dat_file_id(ZONE);
+        let sloc = root.resolve(sfid).expect("resolve string dat");
+        let sbytes = std::fs::read(sloc.path_under(&root)).expect("read string dat");
+        let strings = StringDat::parse(&sbytes).expect("parse string dat");
+
+        let block = edat
+            .block_for_actor(HARARA)
+            .unwrap_or_else(|| panic!("no event block for Harara 0x{HARARA:08X}"));
+        let mut runner = DialogRunner::start(block, TALK_EVENT, ACT_INDEX, vec![])
+            .expect("Harara has talk event 32759");
+
+        let mut frames = Vec::new();
+        let mut ended = false;
+        for _ in 0..16 {
+            match advance_past_waits(&mut runner, Some(0), &strings) {
+                DialogStep::Frame(f) => frames.push(f.text),
+                DialogStep::Ended { .. } => {
+                    ended = true;
+                    break;
+                }
+                DialogStep::Stopped(op) => panic!("event 32759 stopped on opcode 0x{op:02X}"),
+                DialogStep::Waiting | DialogStep::AwaitServerAck(_) => {
+                    unreachable!("consumed by advance_past_waits")
+                }
+            }
+        }
+        assert!(ended, "event 32759 did not end cleanly within 16 steps");
+        assert!(
+            frames.iter().any(|f| !f.trim().is_empty()),
+            "event 32759 produced no real dialog text: {frames:?}"
+        );
+        assert!(
+            frames.iter().all(|f| !f.contains(CHOICE_MARKER_PREFIX)),
+            "unresolved {{Choice:N}} marker leaked into Harara's dialog: {frames:?}"
+        );
+    }
+
+    /// Picking the first option of Harara's menu ("Would you cast Signet on me?")
+    /// must end the event with `end_para == 1` — the `Work_Zone[1]` the client
+    /// returns in the 0x05B `EndPara`, which is the exact value
+    /// vendor/server/scripts/globals/conquest.lua (overseerOnEventFinish:
+    /// `if option == 1`) requires to grant Signet. Self-skips without an install.
+    #[test]
+    fn harara_signet_pick_returns_option_1() {
+        let Some(root) = install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        const ZONE: u16 = 241;
+        const HARARA: u32 = 17_764_543;
+        const TALK_EVENT: u16 = 32759;
+        const ACT_INDEX: u16 = 0xBF;
+
+        let eloc = root
+            .resolve(ffxi_dat::event_locate::event_dat_file_id(ZONE))
+            .expect("resolve event DAT");
+        let edat = EventDat::parse(&std::fs::read(eloc.path_under(&root)).expect("read"))
+            .expect("parse event dat");
+        let sfid = ffxi_dat::zone_dat::string_dat_file_id(ZONE);
+        let sloc = root.resolve(sfid).expect("resolve string dat");
+        let strings =
+            StringDat::parse(&std::fs::read(sloc.path_under(&root)).expect("read string dat"))
+                .expect("parse string dat");
+
+        let block = edat.block_for_actor(HARARA).expect("harara block");
+        let mut runner =
+            DialogRunner::start(block, TALK_EVENT, ACT_INDEX, vec![]).expect("event 32759");
+
+        let mut end_para = None;
+        for _ in 0..32 {
+            match advance_past_waits(&mut runner, Some(0), &strings) {
+                DialogStep::Frame(_) => {}
+                DialogStep::Ended { end_para: ep } => {
+                    end_para = Some(ep);
+                    break;
+                }
+                DialogStep::Stopped(op) => panic!("event 32759 stopped on opcode 0x{op:02X}"),
+                DialogStep::Waiting | DialogStep::AwaitServerAck(_) => {
+                    unreachable!("consumed by advance_past_waits")
+                }
+            }
+        }
+        assert_eq!(end_para, Some(1), "Signet pick must return EndPara == 1");
+    }
+
+    /// The chocobo rental in Southern San d'Oria (zone 230, event 599) is the
+    /// reference staged cutscene: the renter sits the player down, the screen
+    /// fades out, the renter is hidden, the player is put on a chocobo, and the
+    /// screen fades back in. Every one of those beats is a cue, and none of
+    /// them is a dialog frame. Self-skips without an install.
+    #[test]
+    fn chocobo_rental_emits_its_staging_cues() {
+        use crate::cue::{
+            ActorLookup, EventCue, SCHEDULER_DURATION_FROM_DAT, SCHEDULER_FADE_DAT_ID,
+            SCHEDULER_TAG_FADE_IN, SCHEDULER_TAG_FADE_OUT, STATUS_EVENT_CHOCOBO,
+        };
+
+        let Some(root) = install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        const ZONE: u16 = 230;
+        const RENTAL_EVENT: u16 = 599;
+        /// The chocobo renter (Southern San d'Oria stables), who owns event 599.
+        const RENTER: u32 = 0x010E_602F;
+        /// The entity the renter poses and then hides as the player mounts.
+        const POSED_ACTOR: u32 = 0x010E_6032;
+        /// The rental's "yes" menu option.
+        const RENT_OPTION: u32 = 0;
+
+        let eloc = root
+            .resolve(ffxi_dat::event_locate::event_dat_file_id(ZONE))
+            .expect("resolve event DAT");
+        let edat = EventDat::parse(&std::fs::read(eloc.path_under(&root)).expect("read"))
+            .expect("parse event dat");
+        let sfid = ffxi_dat::zone_dat::string_dat_file_id(ZONE);
+        let sloc = root.resolve(sfid).expect("resolve string dat");
+        let strings =
+            StringDat::parse(&std::fs::read(sloc.path_under(&root)).expect("read string dat"))
+                .expect("parse string dat");
+
+        let block = edat.block_for_actor(RENTER).expect("renter block");
+        let mut runner =
+            DialogRunner::start(block, RENTAL_EVENT, 0, vec![]).expect("rental event 599");
+
+        let mut cues = Vec::new();
+        for _ in 0..32 {
+            let step = advance_past_waits(&mut runner, Some(RENT_OPTION), &strings);
+            cues.extend(runner.take_cues());
+            match step {
+                DialogStep::Frame(_) => {}
+                DialogStep::Ended { .. } => break,
+                DialogStep::Stopped(op) => panic!("rental stopped on opcode 0x{op:02X}"),
+                DialogStep::Waiting | DialogStep::AwaitServerAck(_) => {
+                    unreachable!("consumed by advance_past_waits")
+                }
+            }
+        }
+
+        let fade = |tag| EventCue::Scheduler {
+            dat_id: SCHEDULER_FADE_DAT_ID,
+            actor1: ActorLookup::EVENT_ENTITY,
+            actor2: ActorLookup::EVENT_ENTITY,
+            tag,
+            duration: SCHEDULER_DURATION_FROM_DAT,
+        };
+        let staging = [
+            fade(SCHEDULER_TAG_FADE_OUT),
+            EventCue::ActorHide {
+                target: ActorLookup(POSED_ACTOR),
+                hide: true,
+            },
+            EventCue::Mount {
+                target: ActorLookup::LOCAL_PLAYER,
+                status_event: STATUS_EVENT_CHOCOBO,
+                mount_id: None,
+            },
+            fade(SCHEDULER_TAG_FADE_IN),
+        ];
+        let observed: Vec<EventCue> = cues
+            .iter()
+            .copied()
+            .filter(|c| staging.contains(c))
+            .collect();
+        assert_eq!(
+            observed, staging,
+            "rental staging cues\nall cues: {cues:#?}"
+        );
+
+        // The renter also poses the player: "kue0" (kneel) before the menu,
+        // "sit0" once the rental is agreed.
+        let motion_keys: Vec<[u8; 4]> = cues
+            .iter()
+            .filter_map(|c| match c {
+                EventCue::ActorMotion { key, .. } => Some(*key),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(motion_keys, [*b"kue0", *b"sit0"], "rental actor motions");
+
+        assert!(
+            cues.contains(&EventCue::CameraLock { lock: true }),
+            "the rental takes the camera: {cues:#?}"
+        );
+
+        // The authored duck-under: volume table index 32 eased over 120 frames.
+        assert!(
+            cues.contains(&EventCue::MusicVolume {
+                volume: 32,
+                fade_frames: 120,
+            }),
+            "the rental ducks the music: {cues:#?}"
+        );
+    }
+
+    /// The Upper Jeuno rental (Mairee, event 10002) with a live scene: the
+    /// player walks the authored approach to the chocobo and the mount cue
+    /// fires. A y/z slip between the session and the scene turns that
+    /// four-yalm walk into a hundred-yalm jog, so the final position is
+    /// pinned to the authored goal.
+    #[test]
+    fn upper_jeuno_rental_walks_the_authored_approach() {
+        let Some(root) = install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        const ZONE: u16 = 244;
+        const EVENT: u16 = 10002;
+        const MAIREE: u32 = 0x010F_4048;
+
+        let eloc = root
+            .resolve(ffxi_dat::event_locate::event_dat_file_id(ZONE))
+            .expect("resolve event DAT");
+        let edat = EventDat::parse(&std::fs::read(eloc.path_under(&root)).expect("read"))
+            .expect("parse event dat");
+        let sfid = ffxi_dat::zone_dat::string_dat_file_id(ZONE);
+        let sloc = root.resolve(sfid).expect("resolve string dat");
+        let strings =
+            StringDat::parse(&std::fs::read(sloc.path_under(&root)).expect("read string dat"))
+                .expect("parse string dat");
+
+        let block = edat.block_for_actor(MAIREE).expect("mairee block");
+        let mut runner =
+            DialogRunner::start(block, EVENT, 0, vec![160, 10000, 0]).expect("rental event 10002");
+        // Mairee stands at wire (-56.308, 109.080 ground, 7.999 height);
+        // the event VM is (x, y = height, z = ground), so the start position
+        // carries height in y and ground in z (event units = coords * 1000).
+        use crate::cue::STATUS_EVENT_CHOCOBO;
+        use crate::vm::scene::EventPosition;
+        let start = EventPosition {
+            x: -56308,
+            y: 7999,
+            z: 109080,
+            heading: 0,
+        };
+        runner.attach_scene(std::sync::Arc::new(edat.clone()), MAIREE, start);
+
+        const DT: f32 = 1.0 / 30.0;
+        let mut response = None;
+        let mut cues = Vec::new();
+        let mut last_player = start;
+        let mut furthest = 0.0_f32;
+        let mut ended: Option<u32> = None;
+        let mut ticks = 0u32;
+        let mut track = |p: EventPosition| {
+            let dx = (p.x - start.x) as f32;
+            let dz = (p.z - start.z) as f32;
+            furthest = furthest.max(dx.hypot(dz) / 1000.0);
+            p
+        };
+        while ended.is_none() && ticks < 6000 {
+            let step = runner.advance(response.take(), &strings);
+            cues.extend(runner.take_cues());
+            for action in runner.take_scene_actions() {
+                if let crate::vm::scene::SceneAction::PlayerPosition(p) = action {
+                    last_player = track(p);
+                }
+            }
+            match step {
+                DialogStep::Frame(f) => {
+                    response = if f.choices.is_empty() { None } else { Some(0) };
+                    ticks += 1;
+                }
+                DialogStep::Ended { end_para } => {
+                    ended = Some(end_para);
+                }
+                DialogStep::Stopped(op) => {
+                    panic!("event 10002 stopped on opcode 0x{op:02X}");
+                }
+                DialogStep::Waiting => {
+                    ticks += 1;
+                    let step = runner.tick(DT, &strings);
+                    cues.extend(runner.take_cues());
+                    for action in runner.take_scene_actions() {
+                        if let crate::vm::scene::SceneAction::PlayerPosition(p) = action {
+                            last_player = track(p);
+                        }
+                    }
+                    match step {
+                        DialogStep::Frame(f) => {
+                            response = if f.choices.is_empty() { None } else { Some(0) };
+                        }
+                        DialogStep::Ended { end_para } => {
+                            ended = Some(end_para);
+                        }
+                        DialogStep::Stopped(op) => {
+                            panic!("event 10002 stopped on opcode 0x{op:02X}");
+                        }
+                        DialogStep::Waiting => {}
+                        DialogStep::AwaitServerAck(_) => {
+                            let _ = runner.ack_server(&strings);
+                        }
+                    }
+                }
+                DialogStep::AwaitServerAck(_) => {
+                    let _ = runner.ack_server(&strings);
+                }
+            }
+        }
+        assert!(
+            ended.is_some(),
+            "event 10002 did not end within {ticks} ticks"
+        );
+        assert_eq!(
+            ended,
+            Some(0),
+            "the rental's \"yes\" choice must end with EndPara 0"
+        );
+        assert!(
+            cues.iter().any(|c| matches!(
+                c,
+                EventCue::Mount {
+                    target: ActorLookup(ZONE_PLAYER_ACTOR),
+                    status_event: STATUS_EVENT_CHOCOBO,
+                    mount_id: None
+                }
+            )),
+            "the rental must mount the player: {cues:#?}"
+        );
+        // The authored end of the rental: the mount position the tag-24
+        // program writes after the SMOVE approach to the chocobo (the player
+        // block's refs 415..417, right after the SMOVE goal's 412..414).
+        let goal = EventPosition {
+            x: -72299,
+            y: 7999,
+            z: 120506,
+            heading: 0,
+        };
+        let dx = (last_player.x - goal.x) as f32;
+        let dz = (last_player.z - goal.z) as f32;
+        assert!(
+            dx.hypot(dz) < 100.0,
+            "the player must finish at the authored mount position, got {:?}",
+            last_player
+        );
+        assert!(
+            furthest < 25.0,
+            "the rental is a short approach to the stable, the player wandered {furthest} yalms"
+        );
+    }
+
+    /// The event system reads the motion DATs itself: the authored routine
+    /// lengths of the rental cutscene's scheduler chunks as this install lays
+    /// them out, the 0x45 duration-operand semantics (0/1 play the authored
+    /// timing, anything else IS the total frame count), and the fall-through
+    /// on a tag or file the install does not carry. Self-skips without an
+    /// install. research/XiEvents/OpCodes/0x0045.md
+    #[test]
+    fn routine_length_reads_the_authored_end_frame_from_the_install() {
+        use crate::cue::SCHEDULER_FADE_DAT_ID;
+
+        let Some(root) = install() else {
+            eprintln!("skipping: no FFXI install");
+            return;
+        };
+        let block = ffxi_dat::event_dat::EventBlock {
+            actor: 1,
+            event_ids: vec![7],
+            event_offsets: vec![0],
+            references: vec![],
+            event_data: vec![0x21], // END
+        };
+        let mut runner = DialogRunner::start(&block, 7, 0, vec![]).expect("END block");
+        runner.set_dat_root(Some(std::sync::Arc::new(root)));
+
+        // The rental's motion DATs and the frame counts their schedulers
+        // author (the 0x45 cues of zone 230's rental, event 599).
+        for (dat_id, tag, frames) in [
+            (30_834u32, *b"s082", 5u32),
+            (30_834, *b"s026", 180),
+            (30_906, *b"c00i", 60),
+            (SCHEDULER_FADE_DAT_ID, *b"fdo1", 60),
+            (SCHEDULER_FADE_DAT_ID, *b"fdi0", 30),
+            (SCHEDULER_FADE_DAT_ID, *b"fdo0", 30),
+            (30_905, *b"chco", 40),
+        ] {
+            assert_eq!(
+                runner.routine_length(dat_id, tag, 0),
+                Some(frames),
+                "dat {dat_id} tag {tag:?}"
+            );
+            assert_eq!(
+                runner.routine_length(dat_id, tag, 1),
+                Some(frames),
+                "duration 1 also plays the authored timing: dat {dat_id} tag {tag:?}"
+            );
+        }
+
+        // A duration operand past 1 IS the total frame count the host
+        // overrides; it does not re-measure the routine.
+        assert_eq!(runner.routine_length(30_834, *b"s082", 120), Some(120));
+
+        // A tag no scheduler in the file carries, and a file id the install
+        // does not carry, measure nothing: the WAIT* hold falls through.
+        assert_eq!(runner.routine_length(30_834, *b"zzzz", 0), None);
+        assert_eq!(runner.routine_length(0xDEAD_0001, *b"s082", 0), None);
+    }
+}

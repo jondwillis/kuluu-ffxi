@@ -1,0 +1,64 @@
+{
+  "source_repository": "https://github.com/jondwillis/kuluu-ffxi",
+  "baseline_commit": "277aaa1e509d49fc517db96c194d389cc0d0f4f4",
+  "server_repository": "https://github.com/LandSandBoat/server",
+  "server_commit": "73e015192696e3208d0e3af46215db8fc79fb49c",
+  "note": "Working-tree snapshots identified by source hashes. Adaptations documented separately.",
+  "files": {
+    "kuluu-session/src/auth_client.rs": {
+      "sha256": "001368086995a01c87805951f4975ef2eeef5540765469b978d696d339269ba3",
+      "destination": "src/net/auth_client.rs",
+      "imported_sha256": "0f489d1b25ca45013d43ff9bead629f11905af7f5a56654d3cbc695447e49ffe"
+    },
+    "kuluu-session/src/lobby_client.rs": {
+      "sha256": "75c77bd8ac00a19b0395f2650f108f8dfe93c93b3d354fcf0d0c10c03b9470b0",
+      "destination": "src/net/lobby_client.rs",
+      "imported_sha256": "f9c3284fe3fb393f48638043b832fe986342e404248bd09d359d5503772391a4"
+    },
+    "kuluu-session/src/lobby_wire.rs": {
+      "sha256": "e1907775307cd3f0d03dec6b5fa74e8488accfbe83e274f40f4c9a70c8677311",
+      "destination": "src/net/lobby_wire.rs",
+      "imported_sha256": "c9cec7779397258f435750d9978d01c77761abed0205e660ae37527ab62b64a2"
+    },
+    "ffxi-proto/src/md5.rs": {
+      "sha256": "c3e8e7e4fe86a7e5f0e61a6684c24a482b148a869155002d8bb6c37e2b7e0e4c",
+      "destination": "src/net/protocol/md5.rs",
+      "imported_sha256": "c3e8e7e4fe86a7e5f0e61a6684c24a482b148a869155002d8bb6c37e2b7e0e4c"
+    },
+    "ffxi-proto/src/login.rs": {
+      "sha256": "16af7965dd076cc72d73b97a8a2c8325bc8eff13bb5751de0f13872b40d76f06",
+      "destination": "src/net/protocol/login.rs",
+      "imported_sha256": "cd43dd60a7eebfccad8fe2922479811489ce32008876184c00b01ef389fa5040"
+    },
+    "vendor/server/src/login/auth_session.h": {
+      "sha256": "9c322b79f736bb27af484ed93a0aec0b22971adff529910d3fcbdb9330632ca1",
+      "destination": "src/net/protocol/constants.rs",
+      "imported_sha256": "873d4687da663c965c411a715cd08404c6bb12b988ae48fc97f975b631f66386"
+    },
+    "vendor/server/src/login/login_helpers.h": {
+      "sha256": "f1f7cacb59dd0c3da607af7bedd8348d951e64b3de7b020f54a9b75169dfc5f2",
+      "destination": "src/net/protocol/constants.rs",
+      "imported_sha256": "873d4687da663c965c411a715cd08404c6bb12b988ae48fc97f975b631f66386"
+    },
+    "vendor/server/src/login/login_errors.h": {
+      "sha256": "92f8526899c117cf758b6cd977a05a0698bd58b8e29dc711c9b320aaac11b07b",
+      "destination": "src/net/protocol/constants.rs",
+      "imported_sha256": "873d4687da663c965c411a715cd08404c6bb12b988ae48fc97f975b631f66386"
+    },
+    "vendor/server/settings/default/login.lua": {
+      "sha256": "e490df9e1d5374614f797a93e07056ae328c8dbd0759ee68e5db6a622a36c5ad",
+      "destination": "src/net/protocol/constants.rs",
+      "imported_sha256": "873d4687da663c965c411a715cd08404c6bb12b988ae48fc97f975b631f66386"
+    },
+    "vendor/server/settings/default/network.lua": {
+      "sha256": "9820b5ca9eee1154ec5282f27e12bcc3b2b5b3491db7729195d853bc00a02c31",
+      "destination": "src/net/protocol/constants.rs",
+      "imported_sha256": "873d4687da663c965c411a715cd08404c6bb12b988ae48fc97f975b631f66386"
+    },
+    "vendor/server/LICENSE": {
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+      "destination": "docs/licenses/land-sand-boat.txt",
+      "imported_sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    }
+  }
+}

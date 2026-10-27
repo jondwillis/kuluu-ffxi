@@ -1,0 +1,257 @@
+use web_time::{SystemTime, UNIX_EPOCH};
+
+use kuluu_snapshot::{InventoryItem, SceneSnapshot};
+
+#[derive(Debug, Clone, Default)]
+pub struct ItemStatic {
+    pub name: String,
+    pub description: String,
+
+    pub slot_mask: u32,
+
+    pub jobs_mask: u32,
+
+    pub races_mask: u16,
+    pub level: u16,
+
+    pub flags: u16,
+
+    pub max_charges: Option<u8>,
+
+    pub recast_base: Option<u32>,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct ItemDetail {
+    pub static_: Option<ItemStatic>,
+
+    pub charges_remaining: Option<u8>,
+
+    /// `(remaining_secs, base_secs)` recast: live countdown over the static
+    /// reuse delay. Both in whole seconds (a 24h enchant is 86400 > u16).
+    pub recast: Option<(u32, u32)>,
+
+    pub quantity: u32,
+}
+
+/// Current Vana'diel timestamp (Earth seconds since the vanadiel epoch) from
+/// wall-clock, matching the server's `next_use_vana_ts` frame.
+pub fn now_vana_ts() -> u32 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
+        .saturating_sub(ffxi_vocab::vana_time::VANA_EPOCH_UNIX) as u32
+}
+
+/// A charged item is unusable when it has no charges left or its recast has not
+/// elapsed. Non-charged items (`charges_remaining` is `None`) are never greyed
+/// by this predicate. Job/level/zone/status gating is server-side and
+/// deliberately not reproduced here (see kuluu-ng3o notes).
+///
+/// The NoSelect lock outranks both, and covers the several seconds between a use starting and
+/// the recast arriving: without it a one-charge item reads ready again the moment its "uses a"
+/// line prints, and stays that way until the item state exits.
+pub fn item_unusable(item: &InventoryItem, now_vana: u32) -> bool {
+    if item.unselectable {
+        return true;
+    }
+    match item.charges_remaining {
+        None => false,
+        Some(0) => true,
+        Some(_) => {
+            item.ready == Some(false)
+                || latest_ready_timestamp(item).is_some_and(|ts| ts > now_vana)
+        }
+    }
+}
+
+fn latest_ready_timestamp(item: &InventoryItem) -> Option<u32> {
+    item.next_use_vana_ts
+        .into_iter()
+        .chain(item.use_delay_end_vana_ts)
+        .max()
+}
+
+fn recast_remaining(item: &InventoryItem, now_vana: u32) -> u32 {
+    latest_ready_timestamp(item)
+        .map(|ts| ts.saturating_sub(now_vana))
+        .unwrap_or(0)
+}
+
+/// The exact inventory instance at `(container, index)`. Charges/recast are
+/// per-instance, so callers with a focused slot resolve it here rather than by
+/// item id (two copies of a charged item can be in different states).
+pub fn find_slot(snapshot: &SceneSnapshot, container: u8, index: u8) -> Option<&InventoryItem> {
+    snapshot
+        .containers
+        .iter()
+        .flat_map(|c| c.items.iter())
+        .find(|it| it.container == container && it.index == index)
+}
+
+pub fn compose_item_detail(
+    item_no: u16,
+    focused_slot: Option<(u8, u8)>,
+    snapshot: &SceneSnapshot,
+    dat: Option<ItemStatic>,
+) -> ItemDetail {
+    let quantity = snapshot
+        .containers
+        .iter()
+        .flat_map(|c| c.items.iter())
+        .filter(|s| s.item_no == item_no)
+        .map(|s| s.quantity)
+        .sum();
+
+    let slot = focused_slot
+        .and_then(|(container, index)| find_slot(snapshot, container, index))
+        .or_else(|| {
+            snapshot
+                .containers
+                .iter()
+                .flat_map(|c| c.items.iter())
+                .find(|s| s.item_no == item_no)
+        });
+
+    let charges_remaining = slot.and_then(|s| s.charges_remaining);
+    let recast = dat.as_ref().and_then(|d| d.recast_base).map(|base| {
+        let now_vana = now_vana_ts();
+        let remaining = slot
+            .map(|item| recast_remaining(item, now_vana))
+            .unwrap_or(0);
+        (remaining, base)
+    });
+
+    ItemDetail {
+        static_: dat,
+
+        charges_remaining,
+        recast,
+        quantity,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn charged(
+        charges: Option<u8>,
+        next_use: Option<u32>,
+        use_delay_end: Option<u32>,
+        ready: Option<bool>,
+    ) -> InventoryItem {
+        InventoryItem {
+            container: 0,
+            index: 0,
+            item_no: 4096,
+            quantity: 1,
+            locked: false,
+            unselectable: false,
+            charges_remaining: charges,
+            next_use_vana_ts: next_use,
+            use_delay_end_vana_ts: use_delay_end,
+            ready,
+        }
+    }
+
+    #[test]
+    fn non_charged_item_is_never_unusable() {
+        assert!(!item_unusable(&charged(None, None, None, None), 1000));
+    }
+
+    #[test]
+    fn empty_charges_is_unusable() {
+        assert!(item_unusable(
+            &charged(Some(0), Some(0), Some(0), Some(true)),
+            1000
+        ));
+    }
+
+    #[test]
+    fn charged_item_on_cooldown_is_unusable() {
+        assert!(item_unusable(
+            &charged(Some(1), Some(2000), None, Some(false)),
+            1000
+        ));
+    }
+
+    #[test]
+    fn charged_item_ready_is_usable() {
+        assert!(!item_unusable(
+            &charged(Some(1), Some(0), Some(0), Some(true)),
+            1000
+        ));
+        assert!(!item_unusable(
+            &charged(Some(1), Some(500), Some(700), Some(true)),
+            1000
+        ));
+    }
+
+    /// The seconds between a use starting and its recast arriving: the server has already
+    /// restated the slot with no charge info and the NoSelect lock, which is all the client has
+    /// to go on until the item state exits.
+    #[test]
+    fn a_slot_an_action_owns_is_unusable_without_any_charge_info() {
+        let mut in_use = charged(None, None, None, None);
+        in_use.unselectable = true;
+        assert!(item_unusable(&in_use, 1000));
+
+        in_use.unselectable = false;
+        assert!(!item_unusable(&in_use, 1000));
+    }
+
+    #[test]
+    fn clear_ready_bit_blocks_use_with_past_recast_timestamp() {
+        let item = charged(Some(1), Some(500), Some(2000), Some(false));
+        assert!(item_unusable(&item, 1000));
+        assert_eq!(recast_remaining(&item, 1000), 1000);
+    }
+
+    #[test]
+    fn compose_resolves_the_focused_instance_not_the_first_of_the_id() {
+        // Two copies of the same charged item_no in different recast states: a
+        // ready one at index 0 and an on-cooldown one at index 1. Focusing the
+        // cooldown slot must read ITS charges/recast, not the ready copy's.
+        let ready = InventoryItem {
+            container: 0,
+            index: 0,
+            item_no: 4096,
+            quantity: 1,
+            locked: false,
+            unselectable: false,
+            charges_remaining: Some(1),
+            next_use_vana_ts: Some(0),
+            use_delay_end_vana_ts: Some(0),
+            ready: Some(true),
+        };
+        let cooling = InventoryItem {
+            container: 0,
+            index: 1,
+            charges_remaining: Some(0),
+            next_use_vana_ts: Some(u32::MAX),
+            ..ready
+        };
+        let snap = SceneSnapshot {
+            containers: vec![kuluu_snapshot::ContainerView {
+                id: 0,
+                capacity: 30,
+                items: vec![ready, cooling],
+            }],
+            ..Default::default()
+        };
+        let dat = Some(ItemStatic {
+            max_charges: Some(1),
+            recast_base: Some(3600),
+            ..Default::default()
+        });
+
+        let focused = compose_item_detail(4096, Some((0, 1)), &snap, dat.clone());
+        assert_eq!(focused.charges_remaining, Some(0));
+
+        // Without a focused slot it falls back to the first copy of the id.
+        let fallback = compose_item_detail(4096, None, &snap, dat);
+        assert_eq!(fallback.charges_remaining, Some(1));
+    }
+}

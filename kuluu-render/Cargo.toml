@@ -1,0 +1,165 @@
+[package]
+name = "kuluu-render"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+# Ships dev-only bins (dump-motion-dat, dump-skybox, ffxi-skin-probe), so dist
+# would otherwise package it — only kuluu is a shipped artifact.
+[package.metadata.dist]
+dist = false
+
+[features]
+default = []
+# SDK/toolchain setup: CONTRIBUTING.md#optional-dlss-and-neural-uplift-builds.
+dlss = ["bevy/dlss"]
+# Experimental Windows NR requires SR's NGX static library in the link graph.
+enhanced-neural-uplift = ["dlss", "dep:kuluu-dlss-nr"]
+# Enhanced (non-retail) mouse-over tooltips on the status-effect ribbon showing
+# each buff's name. Retail has no such tooltip; the info comes from the scraped
+# status-effect name table.
+enhanced-buff-tooltips = []
+
+# Enhanced (non-retail) countdown text under each status-ribbon chip, plus the
+# wider chip pitch the label needs. Retail's ribbon is icons only, with no
+# remaining-time readout.
+enhanced-buff-timers = []
+
+# Enhanced (non-retail) spell cast bar: an addon-style filling progress bar
+# shown while the player casts. Retail's classic client has no built-in cast
+# bar (players get one via Windower/Ashita); this reproduces it from the
+# scraped spell castTime.
+enhanced-cast-bar = []
+
+# Enhanced (non-retail) mob/pet HP readout on nameplates: the green bar under
+# the billboard plate plus the "{name} {pct}%" suffix in the UI plates. Retail
+# shows no mob HP; without this feature a persisted `mob_hp_under` can never
+# light either, and the Debug -> Retail+ row does not exist.
+enhanced-mob-hp-under = []
+
+# Enhanced (non-retail): lifts every particle's final alpha by 20% (clamped to 1.0) — a
+# brightness tuning for the hit flashes retail authors at ~50%. Applied once, at the end of
+# particle_draw's alpha chain.
+enhanced-particle-alpha-20 = []
+
+# Enhanced (non-retail) numeric KO countdown: the "Home Point in M:SS" line on
+# the death prompt. The call rests on the dated 2026-06-12 HorizonXI
+# observation in .agents/skills/retail-observe/references/death-ko-behavior.md:
+# retail surfaces the home-point menu and no visible clock, so the readout is an
+# addon-style addition. The XIClient decompile parks the same server deadline in
+# zone state (GC_ZONE field_40D6C) but leaves its one read site an undecompiled
+# stub, so it is corroborating context only and settles nothing either way.
+enhanced-death-countdown = []
+
+# Enhanced (non-retail) party-frame Job column: L1 rows gain a job-icon column.
+# Retail's party frame shows no jobs; without this feature a persisted
+# `job_display` can never light it, and the Debug -> Retail+ row does not exist.
+enhanced-job-display = []
+
+# Enhanced (non-retail) on-screen shutdown/logout countdown banner: the centered
+# "Logout in Xs" / "Shutdown in Xs" panel driven by the 0x053 ticks. Retail's
+# client shows only the system chat lines for those same ticks; without this
+# feature no banner node spawns and no countdown system runs (the chat lines
+# are unaffected - they come from kuluu-session).
+enhanced-shutdown-counter = []
+
+# Enhanced (non-retail): the movement hold retail applies while the weapon is
+# drawn or sheathed is off by default, with a Debug-menu row (Engage_anim_lock)
+# that forces it back on. Without this feature the hold always applies and the
+# row does not exist.
+enhanced-engage-move-lock-off = []
+
+# Enhanced (non-retail): the player character ignores knockback travel (the
+# flinch, facing and movement lock still play). Retail knocks players back;
+# without this feature a persisted `ignore_knockback_self` can never take effect,
+# and the Debug -> Retail+ Knockback row does not exist.
+enhanced-ignore-knockback-self = []
+
+# DEV-ONLY: renders the "Debug" entry (and its Retail+ section) on page 2 of
+# the Command menu. Shipped release builds never enable this, so retail parity
+# holds by construction; dev/test builds pass `--features debug-menu` explicitly.
+debug-menu = []
+
+# Bevy ECS plugins, world model, camera, and HUD shared by both the native
+# windowed viewer (kuluu/src/view_native/) and the browser viewer
+# (kuluu-viewer-wasm/). No tokio, no I/O — state arrives through the
+# `SceneSource` trait, implemented separately by each front-end.
+#
+# Stage-3 wasm build will need to override `bevy` to use webgl2 features
+# and drop platform backends that are linux-only — this Cargo.toml uses
+# the workspace bevy (full default features) for the native build.
+
+[dependencies]
+web-time = "1"
+# `serialize` enables serde derives on `KeyCode`, `Modifiers` modifiers, and
+# the rest of `bevy_input` — needed by `keybinds::KeyBind` so the on-disk
+# `keybinds.json` can name keys (`"KeyW"`, `"Numpad8"`, etc.) without a
+# hand-rolled match table covering every variant.
+# `bevy_audio` is explicit because 0.19 stopped implying audio from the
+# ui/2d/3d feature collections and audio.rs implements rodio's traits directly.
+bevy = { workspace = true, features = ["serialize", "bevy_audio"] }
+kuluu-snapshot = { path = "../kuluu-snapshot" }
+ffxi-dat = { path = "../ffxi-dat" }
+# The cutscene staging contracts (`cutscene.rs`): the fade scheduler's DAT id and
+# FourCC tags are the event VM's, matched here rather than re-typed.
+ffxi-event = { path = "../ffxi-event" }
+# Phase 3 faithful character render path: pure-Rust XIM port of per-joint
+# world pose (`skeleton_instance`), the 8-slot animation coordinator
+# (`animation`), and animation *selection* (`actor_state`). Glam-only, no
+# Bevy — `ffxi_actor_render` adapts its glam `Mat4` pose into the custom
+# skinned material's bone uniform.
+ffxi-actor = { path = "../ffxi-actor" }
+# Compile-time name tables (spell / ability / item id → English name)
+# scraped from LSB SQL. The HUD's menu modules — Equipment (Stage 1),
+# Magic / Abilities (Stage 2), Items (Stage 3) — look up display
+# strings here so SceneSnapshot stays small (carries u16 ids only).
+ffxi-proto = { path = "../ffxi-proto" }
+ffxi-vocab = { path = "../ffxi-vocab" }
+serde = { workspace = true }
+# Diagnostic lines (target "mob_hp") in the nameplate billboard system.
+tracing = { workspace = true }
+# Local-timezone civil date for the Current Time menu's Earth-time chat line
+# (hud/vana_clock.rs). `clock` only — no serde/oldtime; on wasm (no wasmbind)
+# chrono's Local stubs to UTC, which is acceptable for the browser viewer.
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+# Glyph rasterizer for the 3D nameplate billboards. Bevy's text path is
+# locked to the 2D pipeline (UI / Text2d), which doesn't depth-test
+# against 3D meshes — so for true world-space occluded labels we
+# rasterize text → Image ourselves and stamp it onto a 3D quad. ab_glyph
+# is already a transitive dep (bevy_text pulls it in); declaring it
+# directly keeps that path stable across future Bevy version bumps.
+ab_glyph = "0.2"
+
+# Native-only: ADPCM/PCM decoders for `.bgw` / `.spw`. The audio plugin
+# (see `audio.rs`) reads BGM tracks from the local install in response
+# to LSB's 0x05F music-change packets. wasm has no local install to
+# read from; a browser viewer would have to receive pre-decoded PCM
+# over the websocket if/when that's wanted.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+ffxi-audio = { path = "../ffxi-audio" }
+# Share Bevy's wgpu version.
+# graphics/dlss_nr.rs names a few raw wgpu types that bevy does not re-export
+# (TextureTransition/TextureUses). Native-only; wasm never sees it.
+wgpu = { version = "30", default-features = false, features = ["std"] }
+# Stable id for the synthetic picking pointer that bridges window-space mouse
+# input onto the off-screen render-scale target (graphics::render_scale, which
+# is itself native-only). from_u128 only — no getrandom needed.
+uuid = { version = "1", default-features = false }
+# We bypass rodio's format detection entirely (see audio.rs ::
+# `RawPcmSource`) because Bevy 0.17 builds rodio without any
+# decoder features. So no hound dep needed — we feed rodio
+# pre-decoded f32 samples directly.
+
+[dev-dependencies]
+# JSON round-trip test for `GraphicsSettings`. Not in the runtime deps:
+# the resource itself only needs `serde` derives; serialization is the
+# `kuluu::graphics_store` layer's concern.
+serde_json = { workspace = true }
+# The rabbit tester (tests/rabbit_tester.rs) hand-packs BATTLE2 bytes and runs them through
+# the real session decoder. No cycle: kuluu-session does not depend on kuluu-render.
+kuluu-session = { path = "../kuluu-session" }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+# The optional Neural Uplift FFI loads Windows DLLs.
+kuluu-dlss-nr = { path = "../kuluu-dlss-nr", optional = true }

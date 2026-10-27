@@ -1,0 +1,5293 @@
+use std::collections::VecDeque;
+use std::time::{Duration, Instant};
+
+use bevy::ecs::system::SystemParam;
+use bevy::input::ButtonInput;
+use bevy::prelude::*;
+use bevy::window::WindowCloseRequested;
+
+#[derive(SystemParam)]
+pub struct StanceParams<'w> {
+    pub rest_stance: ResMut<'w, kuluu_render::combat_stance::RestStance>,
+    pub walk_mode: Res<'w, kuluu_render::combat_stance::WalkMode>,
+    pub move_intent: ResMut<'w, kuluu_render::combat_stance::SelfMoveIntent>,
+}
+
+#[derive(SystemParam)]
+pub struct MoveEnvParams<'w, 's> {
+    // Player movement grounds height on the retail MZB zone collision (the real
+    // .dat floor, which has the stairs). The coarse LSB Recast navmesh is a
+    // mob-pathing mesh that flattens stairs, so it is NOT used here — only for
+    // /pathto and minimap culling (kuluu-oe8y; see AGENTS.md).
+    pub collision: Res<'w, kuluu_render::dat_mzb::MzbCollisionGeometry>,
+    pub floor_gate: kuluu_render::scene::ZoneFloorGate<'w>,
+    /// Dynamic obstacles rebuilt every fixed tick before dispatch:
+    /// closed door leaves (walls + floors) and mob circles. Bundled here — this
+    /// fn sits at bevy's 16-param SystemParam ceiling.
+    pub obstacles: Res<'w, super::walker::obstacles::ObstacleSet>,
+    /// Lift platforms: a rider's height follows the platform, not the floor
+    /// the walker's column probe finds under the shaft.
+    pub elevators: Res<'w, kuluu_render::elevators::ZoneElevators>,
+    /// Debug noclip: when on, the wall clamp in dispatch_movement is bypassed
+    /// (grounding stays on). Toggled from the Debug menu NoClip row or /noclip.
+    pub hud_panels: Res<'w, kuluu_render::hud::HudPanels>,
+    pub minimap_hover: Res<'w, kuluu_render::minimap::input::MinimapHoverGate>,
+    pub pointer: Res<'w, kuluu_render::MousePointer>,
+    pub pad: Res<'w, super::gamepad_input::PadStickIntent>,
+    // Focus-less GUI driving (kuluu-0pof): remote movement injection.
+    pub(crate) debug_ctrl: Option<Res<'w, super::DebugControlHandle>>,
+    /// Stair-capture drive channel (FFXI_STAIR_DRIVE): forward/strafe holds plus
+    /// a Q/E-style turn axis for the external driver. None unless wired at connect.
+    pub stair_drive: Option<Res<'w, StairDriveHandle>>,
+    // The scene's tracked entities: the engage gate resolves the self char id
+    // to its wire entity here.
+    pub tracked: Res<'w, kuluu_render::scene::TrackedEntities>,
+    /// The wire entity's link to its actor root: FfxiRenderActor lives on the
+    /// root (ffxi_actor_render.rs spawn_live_actor), not on the tracked entity.
+    pub roots: Query<'w, 's, &'static kuluu_render::ffxi_actor_render::FfxiRenderRoot>,
+    /// The self actor's engage machine: the weapon draw/sheathe hold gate.
+    pub actors: Query<'w, 's, &'static kuluu_render::ffxi_actor_render::FfxiRenderActor>,
+    /// The self actor's knockback: its lock and the shove the walker owes it.
+    pub self_knockback: ResMut<'w, kuluu_render::ffxi_actor_render::SelfKnockback>,
+    pub cutscene: Res<'w, kuluu_render::cutscene::CutsceneMode>,
+    pub mzb_in_flight: Res<'w, kuluu_render::dat_mzb::LoadMzbInFlight>,
+    /// View-window zoom (held PgUp/PgDn, `.`, `,`): these integrate the projection focal length,
+    /// which camera.rs converts and pushes each frame. The mouse wheel joins here too, not in
+    /// `mouse_camera_system` — retail's camera update spends keys first and the owed wheel frames
+    /// second, in one block (`FFXiMain.dll retail-2026-09` RVA 0x1F7DE..0x1F968, M34).
+    pub view_fov: ResMut<'w, kuluu_render::ViewFov>,
+    /// The mouse wheel's frames of zoom owed to spend here (retail's `[0x1067A298]` counter,
+    /// `FFXiMain.dll retail-2026-09`).
+    pub wheel_zoom: ResMut<'w, kuluu_render::WheelZoom>,
+    /// The facing one of kuluu-render's authored-turn integrators published for this player on its last
+    /// frame. Bundled here because this fn is at bevy's system-parameter ceiling.
+    pub authored_heading: ResMut<'w, kuluu_render::rotation_drives::SelfAuthoredHeading>,
+}
+
+/// Rising-edge memory for the pad stick, standing in for `just_pressed` where
+/// held keys have one (rest-break and autorun-cancel).
+#[derive(Default)]
+pub struct PadEdges {
+    move_active: bool,
+    back_active: bool,
+}
+
+#[derive(Resource, Default)]
+pub struct DispatchLocals {
+    /// Latched world-space run direction for a pure W/S run: (forward sign,
+    /// facing yaw), sampled from the camera frame when the key state changes
+    /// and held fixed afterwards, so the camera swinging round behind the body
+    /// never drags the run direction with it. A held Q/E turns it; it is kept
+    /// unquantized so the per-tick turn is not rounded to whole heading units.
+    pub steer_latch: Option<(i32, f32)>,
+    /// Rising-edge memory for pad stick just_pressed emulation.
+    pub pad_edges: PadEdges,
+    pub walker: super::walker::Walker,
+    /// Continuous body facing (radians) while a standing Q/E turn is held. The
+    /// body's wire heading is a u8, and re-deriving the facing from last tick's
+    /// quantized heading would round the 1.15-unit-per-tick turn down to a
+    /// 1-unit step; it reseeds from the server heading when no turn key is
+    /// held.
+    qe_facing: Option<f32>,
+    identity: Option<(Option<u32>, Option<u16>, Option<u32>, u64)>,
+    /// Retail's both-zoom-keys flag (`FFXiMain.dll retail-2026-09`: `[0x10456D84]`, set at RVA
+    /// 0x1F806): while it stands the focal eases toward neutral instead of taking any zoom arm, and it
+    /// clears when that ease closes to under one focal unit (M34).
+    zoom_neutral_latch: bool,
+}
+
+#[derive(SystemParam)]
+pub struct HudCaptureParams<'w> {
+    pub hud_hidden: ResMut<'w, kuluu_render::hud_hide::HudHidden>,
+    pub screenshot: MessageWriter<'w, super::screenshot::ScreenshotRequest>,
+}
+
+#[derive(SystemParam)]
+pub struct KeyActionSources<'w> {
+    pub keys: Res<'w, ButtonInput<KeyCode>>,
+    pub bindings: Res<'w, Bindings>,
+    pub pad: Res<'w, super::gamepad_input::PadPressed>,
+}
+
+#[derive(SystemParam)]
+pub struct CameraInputParams<'w> {
+    pub mode: ResMut<'w, CameraMode>,
+    pub chase: ResMut<'w, ChaseCamera>,
+    pub cursor_lock: ResMut<'w, CursorLockRequest>,
+    pub lock_on: ResMut<'w, LockOn>,
+    pub transition: ResMut<'w, CameraTransition>,
+}
+use kuluu_render::{
+    heading_for_yaw, yaw_for_heading, Action, Bindings, CameraMode, CameraTransition, ChaseCamera,
+    ChatBuffer, CursorLockRequest, InputMode, IsSelf, LockOn, LockOnToggle, MenuStack,
+    OperatorCamera, PassiveCursorState, SceneState, Target, ViewFov, WorldEntity, ZoomArm,
+};
+use kuluu_snapshot::{Entity as WireEntity, EntityKind, Vec3 as WireVec3};
+use tokio::sync::mpsc;
+
+use kuluu_session::state::{ActionKind, AgentCommand, FishingInput};
+
+// Matches the retail first-person A/D view-rotate rate (HorizonXI video
+// 2026-07-20: ~71 heading-units over a 2s hold ≈ 0.87 rad/s).
+pub const HEADING_TURN_RATE: f32 = 0.86;
+
+// First-person Q/E (and A/D) view-rotate rate: retail's character-yaw rate of
+// two degrees per movement tick
+// (research/XIClient/src/XIClient/source/World/Actor/ControllableActor.cpp,
+// ControllableActor::HandleThirdPersonControl, is_auto_running branch). Behind
+// the player Q/E turn at the camera orbit law's rate instead ([`qe_sweep`]).
+const RETAIL_AUTORUN_STEER_DEG_PER_TICK: f32 = 2.0;
+pub const ROTATE_KEY_RATE_RAD_PER_SEC: f32 =
+    RETAIL_AUTORUN_STEER_DEG_PER_TICK * (std::f32::consts::PI / 180.0) * RETAIL_MOVE_TICKS_PER_SEC;
+
+// The aim laws (Q/E orbit, arrow keys and mouse position alike) are single-
+// sourced in kuluu_render::mouse. A held axis is digital ±1 here; how much a retail
+// keyboard key contributes to its action axis is unresolved (FFXiMain.dll
+// retail-2026-09 `GetAnalogKey` RVA 0x123970 dispatches per-action getters), so the
+// rate carries that unknown rather than an extra tuning factor.
+use kuluu_render::mouse::{
+    camera_height_pitch_rate_rad_per_sec, camera_orbit_yaw_rate_rad_per_sec,
+    FOLLOW_ACTOR_FREE_RUN_DEFAULT,
+};
+
+// Both pitch keys held eases toward vertical (0 rad); retail has no both-keys
+// tilt snap at all, this is a product choice mirroring zoom's neutral focal.
+const PITCH_BOTH_KEYS_TARGET: f32 = 0.0;
+const PITCH_BOTH_KEYS_DECAY: f32 = 0.25;
+
+const STRAFE_CANCEL_MS: u64 = 300;
+
+use kuluu_session::state::{
+    ground_correction_matches, move_speed_yps, walk_speed_yps, GROUND_CORRECTION_XY_EPSILON_YALMS,
+};
+
+// Retail's movement tick: StepControl turns the actor's yalms/second speed into
+// a per-tick step by dividing by 60, and the locked-on side-step lengths are
+// per-tick constants in that same unit
+// (research/XIClient/src/XIClient/source/World/Actor/ControllableActor.cpp,
+// ControllableActor::StepControl, ControllableActor::ChangeVectorLengthByDirection).
+// GameManager::SmoothedTimeDeltaScale = 60 / EffectiveFramerate puts every other
+// retail "tick" countdown in this same unit, so the walker's contact budget
+// (walker::consts) imports it rather than re-typing the rate.
+pub(crate) const RETAIL_MOVE_TICKS_PER_SEC: f32 = 60.0;
+const LOCKED_SIDE_STEP_DIVISOR: f32 = 16.0;
+const LOCKED_SIDE_STEP_DIVISOR_MOUNTED: f32 = 8.0;
+/// The backward step is the walk speed over the tick rate, and mounted it is the
+/// same walk speed over half of it - the only place the mount doubling comes
+/// from, since BaseActor::GetWalkSpeed() is neither doubled nor clamped the way
+/// StepControl's run speed is.
+const LOCKED_BACK_STEP_DIVISOR: f32 = 60.0;
+const LOCKED_BACK_STEP_DIVISOR_MOUNTED: f32 = 30.0;
+
+// A stick pulled this far toward the camera cancels autorun, like a tapped S;
+// gentler deflections only carve (retail autorun is steerable).
+const PAD_BACK_CANCEL_DEFLECTION: f32 = 0.5;
+
+const PREDICTION_RESYNC_YALMS: f32 = 5.0;
+
+// A pure exponential barely moves out of a wide gap, so the camera released
+// from a lock reads as a snap then a long glide on its way back behind the
+// body: turn at a constant max rate until the gap is this small, then let the
+// exponential settle in.
+pub(crate) const LOCK_CAM_MAX_TURN_RAD_PER_SEC: f32 = 4.5;
+pub(crate) const LOCK_CAM_ARRIVAL_GAP_RAD: f32 = 0.35;
+
+const DIALOG_FLOOR_SNAP_EPSILON: f32 = 1e-3;
+
+#[derive(Resource, Clone)]
+pub struct CommandTx(pub mpsc::Sender<AgentCommand>);
+
+#[derive(Resource, Default)]
+pub struct AutoRun {
+    pub phantom_forward: bool,
+    pub strafe_held_since: Option<Instant>,
+}
+
+#[derive(Resource, Default)]
+pub struct HeadingTurnAccum {
+    pub units: f32,
+}
+
+pub fn reset_interaction_flags_on_zone_change(
+    state: Res<SceneState>,
+    mut prev_zone: Local<Option<Option<u16>>>,
+    mut autorun: ResMut<AutoRun>,
+    mut lock_on: ResMut<LockOn>,
+    mut target: ResMut<Target>,
+    mut rest: ResMut<kuluu_render::combat_stance::RestStance>,
+    mut chase: ResMut<ChaseCamera>,
+) {
+    let zone = state.snapshot.zone_id;
+    let changed = matches!(*prev_zone, Some(p) if p != zone);
+    *prev_zone = Some(zone);
+    if !changed {
+        return;
+    }
+    *autorun = AutoRun::default();
+    lock_on.target_id = None;
+    target.id = None;
+    *rest = kuluu_render::combat_stance::RestStance::default();
+    // Swing the camera behind the character's new facing on every zone-in,
+    // in both chase and first person (retail resets the view to look ahead).
+    // Snap rather than smooth: the player teleported, so a lerp would smear
+    // the eye across the two zones' coordinates.
+    chase.yaw = kuluu_render::yaw_for_heading(state.snapshot.self_pos.heading);
+    chase.snap_to_anchor = true;
+}
+
+pub fn advance_heading_turn(
+    accum_units: &mut f32,
+    rate_rad_per_sec: f32,
+    dt_secs: f32,
+) -> (i32, f32) {
+    let float_delta = rate_rad_per_sec * (256.0 / std::f32::consts::TAU) * dt_secs;
+    if rate_rad_per_sec == 0.0 {
+        *accum_units = 0.0;
+        return (0, 0.0);
+    }
+    *accum_units += float_delta;
+    let whole = accum_units.trunc();
+    *accum_units -= whole;
+    (whole as i32, float_delta)
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ResolvedMoveInputs {
+    pub forward: i32,
+    pub strafe: i32,
+    pub steer: i32,
+    pub rotate_dir: i32,
+}
+
+/// Retail 3rd-person movement is camera-relative (HorizonXI video, 2026-07-20):
+/// W/A/S/D pick a run direction in the camera frame and the character turns
+/// into it at full speed — S runs toward the camera, A/D never rotate in place
+/// (that's Q/E, and A/D only in first person), and there is no unlocked
+/// backpedal. Locked on, the character faces the target: A/D strafe and S
+/// backpedals instead, and Q/E do nothing.
+#[allow(clippy::too_many_arguments)]
+pub fn resolve_move_inputs(
+    forward_held: bool,
+    backward_held: bool,
+    turn_left: bool,
+    turn_right: bool,
+    strafe_left: bool,
+    strafe_right: bool,
+    rotate_left: bool,
+    rotate_right: bool,
+    autorun_forward: bool,
+    locked: bool,
+) -> ResolvedMoveInputs {
+    let mut forward = i32::from(forward_held) - i32::from(backward_held);
+    if autorun_forward {
+        forward = forward.max(1);
+    }
+    let mut strafe = i32::from(strafe_right) - i32::from(strafe_left);
+    let rotate_dir = qe_dir(rotate_left, rotate_right, locked);
+    let mut steer = 0;
+    let turn = i32::from(turn_right) - i32::from(turn_left);
+    if locked {
+        strafe = (strafe + turn).clamp(-1, 1);
+    } else {
+        steer = turn;
+    }
+    ResolvedMoveInputs {
+        forward,
+        strafe,
+        steer,
+        rotate_dir,
+    }
+}
+
+/// Q/E's turn direction, Q negative; locked on they do nothing.
+fn qe_dir(rotate_left: bool, rotate_right: bool, locked: bool) -> i32 {
+    if locked {
+        0
+    } else {
+        i32::from(rotate_right) - i32::from(rotate_left)
+    }
+}
+
+/// The chase-yaw turn Q/E make over `dt` for a `rotate_dir` (Q negative): behind the player the camera
+/// orbit law's rate, which the body turns and a run steers at too; in first person, where the view is
+/// the facing, the view-rotate rate.
+fn qe_sweep(rotate_dir: i32, first_person: bool, distance: f32, dt: f32) -> f32 {
+    let axis = -rotate_dir as f32;
+    let rate = if first_person {
+        axis * ROTATE_KEY_RATE_RAD_PER_SEC
+    } else {
+        camera_orbit_yaw_rate_rad_per_sec(axis, FOLLOW_ACTOR_FREE_RUN_DEFAULT, Some(distance))
+    };
+    rate * dt
+}
+
+/// A Q/E `sweep` the player cannot take, so the camera turns alone: behind the player it follows round
+/// at the catch ([`ChaseCamera::turn_owed`]), in first person the view turns at once.
+fn turn_camera_alone(chase: &mut ChaseCamera, first_person: bool, sweep: f32) {
+    if first_person {
+        chase.yaw += sweep;
+    } else {
+        chase.turn_owed += sweep;
+    }
+}
+
+/// Which quadrant, relative to the direction the actor is aimed at, a movement
+/// vector falls in. Retail rotates the aim direction by +/-45 degrees and reads
+/// the two dot-product signs; its two side ids (2 and 4) take the same step
+/// length, so they share one variant here
+/// (research/XIClient/src/XIClient/source/World/Actor/ControllableActor.cpp,
+/// ControllableActor::GetMoveVecDirId).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MoveDirId {
+    Forward,
+    Side,
+    Backward,
+}
+
+const MOVE_DIR_MIN_MAGNITUDE: f32 = 0.001;
+
+/// `forward`/`strafe` are the movement vector in the actor's own frame, the
+/// frame retail buckets in: `forward` along the aim, `strafe` along body-right.
+/// There the two rotated dot products reduce exactly to `forward - strafe` and
+/// `forward + strafe` (up to the positive `cos 45` both share), which keeps an
+/// exact 45-degree diagonal on retail's `>= 0` side of the tie instead of
+/// letting it fall out of float noise in an aim that round-tripped through a u8
+/// heading. Retail's id 0 (a vector too short to classify) falls through to the
+/// forward case, so a standstill returns [`MoveDirId::Forward`].
+pub fn move_vec_dir_id(forward: f32, strafe: f32) -> MoveDirId {
+    if (forward * forward + strafe * strafe).sqrt() < MOVE_DIR_MIN_MAGNITUDE {
+        return MoveDirId::Forward;
+    }
+    match (forward - strafe >= 0.0, forward + strafe >= 0.0) {
+        (true, true) => MoveDirId::Forward,
+        (false, false) => MoveDirId::Backward,
+        _ => MoveDirId::Side,
+    }
+}
+
+/// Speed for this tick's step, in yalms/second. Retail scales movement by
+/// direction only while locked on ("parallel move"), so free-running is full
+/// speed in every direction; `locked_dir` is `None` when not locked on.
+/// `walk_scale` is the walk-lock analog multiplier, which retail normalizes
+/// away for the side and backward buckets: those take absolute lengths (a
+/// sixteenth of a yalm per tick, an eighth mounted, and the walk speed
+/// backwards, doubled mounted). The forward bucket keeps the mounted and
+/// clamped run speed the vector arrived with - the backward one is
+/// `GetWalkSpeed()`, a third of the raw packet speed with neither the mount
+/// doubling nor the 30 y/s cap
+/// (research/XIClient/src/XIClient/source/World/Actor/ControllableActor.cpp,
+/// ControllableActor::HandleThirdPersonControl gate on IsParallelMove,
+/// ControllableActor::ChangeVectorLengthByDirection;
+/// research/XIClient/src/XIClient/source/World/Actor/BaseActor.cpp,
+/// BaseActor::GetWalkSpeed).
+///
+/// Forward is an inference, not a literal read: the decompiled forward case
+/// normalizes the vector and re-multiplies by its now-unit magnitude, which
+/// would make every locked-on forward step a whole yalm per tick (60 y/s). It
+/// is read as the length-preserving save/normalize/restore the same file spells
+/// out explicitly a few blocks up (ControllableActor.cpp ControllableActor::HandleThirdPersonControl), which is
+/// also what retail plays: locked-on forward is the ordinary run speed.
+///
+/// A held-in-place actor (speed 0) has a zero movement vector, and retail's
+/// direction lengths are a multiply or a divide on it, so it stays zero: the
+/// absolute side step must not conjure movement out of a bind.
+pub fn move_step_speed_yps(
+    locked_dir: Option<MoveDirId>,
+    packet_speed: u8,
+    walk_scale: f32,
+    mounted: bool,
+) -> f32 {
+    if packet_speed == 0 {
+        return 0.0;
+    }
+    match locked_dir {
+        None | Some(MoveDirId::Forward) => move_speed_yps(packet_speed, mounted) * walk_scale,
+        Some(MoveDirId::Side) => {
+            let divisor = if mounted {
+                LOCKED_SIDE_STEP_DIVISOR_MOUNTED
+            } else {
+                LOCKED_SIDE_STEP_DIVISOR
+            };
+            RETAIL_MOVE_TICKS_PER_SEC / divisor
+        }
+        Some(MoveDirId::Backward) => {
+            let divisor = if mounted {
+                LOCKED_BACK_STEP_DIVISOR_MOUNTED
+            } else {
+                LOCKED_BACK_STEP_DIVISOR
+            };
+            walk_speed_yps(packet_speed) * RETAIL_MOVE_TICKS_PER_SEC / divisor
+        }
+    }
+}
+
+/// Rate the walker paces its vertical merge with, in yalms/second. It is
+/// normally the run/walk speed, but the locked-on side and backward steps are
+/// absolute lengths that can exceed it (walk-locked strafing is 3.75 y/s of
+/// feet against a 1.67 y/s merge), and a merge slower than the feet travel
+/// leaves them behind the floor on a staircase.
+pub fn ground_merge_pace_yps(move_yps: f32, step_yps: f32) -> f32 {
+    move_yps.max(step_yps)
+}
+
+/// The pose intent handed to animation selection. research/xim Actor.kt getMovementDirection
+/// buckets the live velocity into Forward/Left/Right/Backward against a state-dependent reference:
+/// the target direction when locked, else the camera view while strafing (thresholds cos +0.25 /
+/// −0.75; no reference ⇒ forward run). kuluu reaches the same buckets structurally: the free
+/// walker turns the body onto travel each tick (camera_relative_motion_heading), so free motion is
+/// always the Forward bucket — run clip, never a side strafe — and once the locked body has
+/// squared to the target its input axes are already target-relative, which is what the buckets see.
+pub fn pose_intent(locked: bool, moving: bool, forward: i32, strafe: i32) -> (f32, f32) {
+    if locked {
+        (forward as f32, strafe as f32)
+    } else if moving {
+        (1.0, 0.0)
+    } else {
+        (0.0, 0.0)
+    }
+}
+
+/// World-space run heading for a camera-relative move: `forward` along the
+/// camera's forward axis, `steer` along camera-right. Components are analog
+/// (a stick preserves its direction ratio; keyboard passes -1/0/1). Callers
+/// guarantee at least one component is non-zero (steer_in_chase requires it).
+pub fn camera_relative_motion_heading(camera_forward_h: u8, forward: f32, steer: f32) -> u8 {
+    let (cf_x, cf_y) = heading_to_forward(camera_forward_h);
+    let (cr_x, cr_y) = heading_to_forward(camera_forward_h.wrapping_add(64));
+    let mx = cf_x * forward + cr_x * steer;
+    let my = cf_y * forward + cr_y * steer;
+    let motion_radians = my.atan2(mx);
+    let motion_raw = motion_radians * -(128.0 / std::f32::consts::PI);
+    (motion_raw.round() as i32).rem_euclid(256) as u8
+}
+
+/// Retail resolves pad-vs-keyboard analog input by magnitude: whichever
+/// source deflects further wins, ties to the keyboard
+/// (research/XIClient InputManager::GetAnalogKey).
+pub fn pick_mag(keyboard: f32, pad: f32) -> f32 {
+    if pad.abs() > keyboard.abs() {
+        pad
+    } else {
+        keyboard
+    }
+}
+
+/// [`pick_mag`] quantized for the digital movement paths (locked-on strafe /
+/// backpedal and first-person forward), which step at full speed per
+/// direction like held keys.
+pub fn merge_dir(keyboard: i32, pad: f32) -> i32 {
+    if pad.abs() > keyboard.abs() as f32 {
+        if pad > 0.0 {
+            1
+        } else {
+            -1
+        }
+    } else {
+        keyboard
+    }
+}
+
+/// Modes that plant the character: an NPC dialog or a shop/box/counter screen
+/// owns them until it closes. `Chat` is deliberately absent -- retail keeps
+/// auto-run going while the input line is focused.
+pub fn mode_cancels_autorun(mode: &InputMode) -> bool {
+    matches!(
+        mode,
+        InputMode::Dialog(_)
+            | InputMode::DeliveryBox
+            | InputMode::Check
+            | InputMode::Bazaar
+            | InputMode::Auction
+            | InputMode::Shop
+    )
+}
+
+/// Modes whose keystrokes belong to a text buffer, not to movement or camera.
+/// Auto-run survives on `phantom_forward` alone.
+pub fn mode_swallows_keys(mode: &InputMode) -> bool {
+    matches!(mode, InputMode::Chat(_))
+}
+
+pub fn autorun_after_toggle(phantom_forward: bool, toggle_just_pressed: bool) -> bool {
+    if toggle_just_pressed {
+        !phantom_forward
+    } else {
+        phantom_forward
+    }
+}
+
+#[derive(Resource, Default)]
+pub struct LocalPlayerPrediction {
+    pub pos: Vec3,
+    pub initialized: bool,
+    snapshot_driven: bool,
+    dialog_walk: Option<DialogWalk>,
+}
+
+#[derive(Clone, Copy)]
+struct DialogWalk {
+    from: Vec3,
+    target: Vec3,
+    elapsed: f32,
+}
+
+impl DialogWalk {
+    fn new(position: Vec3) -> Self {
+        Self {
+            from: position,
+            target: position,
+            elapsed: 0.0,
+        }
+    }
+
+    // research/XiEvents/OpCodes/0x001F.md CodeMOVE advances with frame delay.
+    fn advance(&mut self, current: Vec3, target: Vec3, dt: f32) -> (Vec3, f32) {
+        if current.distance(target) > PREDICTION_RESYNC_YALMS {
+            *self = Self::new(target);
+            return (target, 0.0);
+        }
+        if self.target != target {
+            self.from = current;
+            self.target = target;
+            self.elapsed = 0.0;
+        }
+        let period = kuluu_session::session::SESSION_TICK_PERIOD.as_secs_f32();
+        self.elapsed = (self.elapsed + dt).min(period);
+        let position = self.from.lerp(self.target, self.elapsed / period);
+        let horizontal = (position - current).truncate().length();
+        let speed = if dt > 0.0 && horizontal > f32::EPSILON {
+            horizontal / dt
+        } else {
+            0.0
+        };
+        (position, speed)
+    }
+}
+
+/// Lift the dialog-driven (CS) feet to the MZB floor when it sits above them
+/// (wire z grows down); a floor at or below the feet is left alone, since the
+/// script's height is authoritative there and a downward snap reads as a fall.
+fn ground_dialog_feet_wire_z(
+    collision: &kuluu_render::dat_mzb::MzbCollisionGeometry,
+    position: Vec3,
+) -> f32 {
+    collision
+        .ground_or_recover_wire_z(position.x, position.y, position.z)
+        .filter(|floor_z| *floor_z < position.z - DIALOG_FLOOR_SNAP_EPSILON)
+        .unwrap_or(position.z)
+}
+
+pub fn handle_input_system(
+    input_src: KeyActionSources,
+    mut window_close: MessageReader<WindowCloseRequested>,
+    mut state: ResMut<SceneState>,
+    cmd_tx: Res<CommandTx>,
+    mut mode: ResMut<InputMode>,
+    mut target: ResMut<Target>,
+    mut autorun: ResMut<AutoRun>,
+    mut camera: CameraInputParams,
+    cam_q: Query<(&Camera, &Transform), With<OperatorCamera>>,
+    mut exit: MessageWriter<AppExit>,
+    mut rest_stance: ResMut<kuluu_render::combat_stance::RestStance>,
+    mut walk_mode: ResMut<kuluu_render::combat_stance::WalkMode>,
+    mut tab_stack: ResMut<TabCycleStack>,
+    mut hud_capture: HudCaptureParams,
+) {
+    let camera_mode = &mut camera.mode;
+    let chase = &mut camera.chase;
+    let cursor_lock = &mut camera.cursor_lock;
+    let lock_on = &mut camera.lock_on;
+    let camera_transition = &mut camera.transition;
+
+    let keys = &input_src.keys;
+    let bindings = &input_src.bindings;
+    // Keyboard and pad are merged per action: the pad dispatches `Action`s
+    // directly (gamepad_input::PadPressed) rather than pulsing synthetic keys.
+    let just = |a: Action| bindings.just_pressed(a, keys) || input_src.pad.just_pressed(a);
+
+    let cmd_held = keys.pressed(KeyCode::SuperLeft) || keys.pressed(KeyCode::SuperRight);
+    let close_shortcut =
+        cmd_held && (keys.just_pressed(KeyCode::KeyQ) || keys.just_pressed(KeyCode::KeyW));
+    let os_close = window_close.read().next().is_some();
+    if close_shortcut || os_close {
+        let _ = cmd_tx.0.try_send(AgentCommand::Disconnect);
+        exit.write_default();
+        return;
+    }
+
+    if !matches!(*mode, InputMode::Chat(_)) && just(Action::ToggleFirstPerson) {
+        chase.yaw = kuluu_render::yaw_for_heading(state.snapshot.self_pos.heading);
+        camera_transition.begin(**camera_mode, chase.distance);
+        cursor_lock.locked = false;
+    }
+
+    if !matches!(*mode, InputMode::Chat(_)) {
+        if just(Action::ToggleHud) {
+            hud_capture.hud_hidden.manual = !hud_capture.hud_hidden.manual;
+        }
+        if just(Action::Screenshot) {
+            hud_capture
+                .screenshot
+                .write(super::screenshot::ScreenshotRequest {
+                    path: super::screenshot::next_default_path(),
+                });
+        }
+    }
+
+    if just(Action::TogglePassiveCursor) {
+        match *mode {
+            InputMode::World => {
+                *mode = InputMode::PassiveCursor(PassiveCursorState::fresh_chat());
+                return;
+            }
+            InputMode::PassiveCursor(_) => {
+                *mode = InputMode::World;
+                return;
+            }
+            _ => {}
+        }
+    }
+
+    if !matches!(*mode, InputMode::World) {
+        return;
+    }
+
+    // Fishing inputs are modal: while a cast is live they take priority over
+    // chat/menu/targeting so Enter sets the hook instead of acquiring a target
+    // (retail consumes these keys for the mini-game while the rod is out).
+    if state.snapshot.self_fishing.is_some() {
+        let fishing_input = if just(Action::FishingHook) {
+            Some(FishingInput::Hook)
+        } else if just(Action::FishingReelLeft) {
+            Some(FishingInput::Left)
+        } else if just(Action::FishingReelRight) {
+            Some(FishingInput::Right)
+        } else if just(Action::FishingCancel) {
+            Some(FishingInput::Cancel)
+        } else {
+            None
+        };
+        if let Some(input) = fishing_input {
+            let _ = cmd_tx.0.try_send(AgentCommand::FishingInput { input });
+            return;
+        }
+    }
+
+    if bindings.just_pressed(Action::OpenChatCommand, keys) {
+        *mode = InputMode::Chat(ChatBuffer::empty());
+        return;
+    }
+    if just(Action::OpenMenu) {
+        *mode = InputMode::Menu(MenuStack::root());
+        return;
+    }
+
+    let engaged = matches!(
+        state.snapshot.current_goal,
+        Some(kuluu_snapshot::ReactorGoal::Engaged { .. })
+    );
+    let target_pinned = kuluu_render::suppresses_retarget(engaged, lock_on);
+
+    if !target_pinned && just(Action::ClearTarget) {
+        target.id = None;
+    }
+
+    let tab = just(Action::CycleTarget);
+
+    let enter_acquire = just(Action::ConfirmAction)
+        && target.id.is_none()
+        && !kuluu_render::hud::death_prompt::is_dead(&state);
+    if (tab || enter_acquire) && !target_pinned {
+        if let Ok((camera, cam_t)) = cam_q.single() {
+            let cam_global = GlobalTransform::from(*cam_t);
+
+            let party_ids: Vec<u32> = state.snapshot.party.iter().map(|p| p.id).collect();
+            let owner = state.snapshot.self_char_id.unwrap_or(0);
+            let owned_pet_ids: Vec<u32> = state
+                .snapshot
+                .entities
+                .iter()
+                .filter(|e| matches!(e.kind, EntityKind::Pet) && e.claim_id == owner)
+                .map(|e| e.id)
+                .collect();
+
+            if let Some(next) = tab_cycle_next(
+                &mut tab_stack,
+                &state.snapshot.entities,
+                state.snapshot.self_pos.pos,
+                target.id,
+                state.snapshot.self_char_id,
+                &party_ids,
+                &owned_pet_ids,
+                |world_pos| camera.world_to_ndc(&cam_global, world_pos),
+            ) {
+                target.id = Some(next);
+            }
+        }
+    }
+
+    let party_slot = if bindings.just_pressed(Action::TargetSelf, keys) {
+        Some(1)
+    } else if bindings.just_pressed(Action::TargetParty2, keys) {
+        Some(2)
+    } else if bindings.just_pressed(Action::TargetParty3, keys) {
+        Some(3)
+    } else if bindings.just_pressed(Action::TargetParty4, keys) {
+        Some(4)
+    } else if bindings.just_pressed(Action::TargetParty5, keys) {
+        Some(5)
+    } else if bindings.just_pressed(Action::TargetParty6, keys) {
+        Some(6)
+    } else {
+        None
+    };
+    if let Some(slot) = party_slot.filter(|_| !target_pinned) {
+        let id = if slot == 1 {
+            state.snapshot.self_char_id
+        } else {
+            state.snapshot.party.get((slot - 1) as usize).map(|p| p.id)
+        };
+        if let Some(id) = id {
+            target.id = Some(id);
+        }
+    }
+    autorun.phantom_forward =
+        autorun_after_toggle(autorun.phantom_forward, just(Action::ToggleAutorun));
+    if bindings.just_pressed(Action::ToggleWalk, keys) {
+        walk_mode.walking = !walk_mode.walking;
+    }
+    // Retail's "Select active window" action toggles lock-on / focuses the
+    // active window; it never engages. The old engage/disengage toggle that
+    // lived on this action pre-rename has been removed — engaging goes through
+    // the Attack action menu entry.
+
+    if bindings.just_pressed(Action::Sit, keys) {
+        use kuluu_render::combat_stance::RestKind;
+        let next = match rest_stance.kind {
+            RestKind::Sit => RestKind::None,
+
+            RestKind::Heal => {
+                let _ = cmd_tx.0.try_send(AgentCommand::Heal {
+                    mode: kuluu_session::state::HealMode::Off,
+                });
+                RestKind::None
+            }
+            RestKind::None => RestKind::Sit,
+        };
+        rest_stance.kind = next;
+    }
+    if bindings.just_pressed(Action::Heal, keys) {
+        toggle_heal(&mut rest_stance, &cmd_tx);
+    }
+
+    if just(Action::ToggleLockOn) {
+        let result = lock_on.toggle(target.id);
+        let toast = match result {
+            LockOnToggle::Locked(id) => {
+                let name = state
+                    .snapshot
+                    .entities
+                    .iter()
+                    .find(|e| e.id == id)
+                    .and_then(|e| e.name.clone())
+                    .unwrap_or_else(|| format!("#{id:08X}"));
+                Some(format!("lock-on: {name}"))
+            }
+            LockOnToggle::Cleared => Some("lock-on cleared".into()),
+            // Retail's lock key is contextual: with nothing targeted (and no
+            // lock to release) it toggles resting instead
+            // (research/xim MainTool.kt::handleKeyEvents).
+            LockOnToggle::NoTarget => {
+                toggle_heal(&mut rest_stance, &cmd_tx);
+                None
+            }
+        };
+        if let Some(text) = toast {
+            state.push_local_toast(kuluu_snapshot::ChatLine {
+                spans: Vec::new(),
+                channel: kuluu_snapshot::ChatChannel::Debug,
+                sender: "client".into(),
+                text,
+                server_ts: 0,
+                local_seq: 0,
+            });
+        }
+    }
+
+    if let Some(id) = lock_on.target_id {
+        let still_visible = state.snapshot.entities.iter().any(|e| e.id == id);
+        // A lock with no main target under it would pin targeting against a
+        // target that isn't there, so a /target that drops the selection
+        // releases the lock with it.
+        if !still_visible || target.id.is_none() {
+            lock_on.target_id = None;
+        }
+    }
+}
+
+fn toggle_heal(rest_stance: &mut kuluu_render::combat_stance::RestStance, cmd_tx: &CommandTx) {
+    use kuluu_render::combat_stance::RestKind;
+    let (next_kind, wire_mode) = match rest_stance.kind {
+        RestKind::Heal => (RestKind::None, kuluu_session::state::HealMode::Off),
+
+        _ => (RestKind::Heal, kuluu_session::state::HealMode::On),
+    };
+    let _ = cmd_tx.0.try_send(AgentCommand::Heal { mode: wire_mode });
+    rest_stance.kind = next_kind;
+}
+
+pub fn dispatch_target_change_system(
+    target: Res<Target>,
+    state: Res<SceneState>,
+    cmd_tx: Res<CommandTx>,
+    mode: Res<InputMode>,
+) {
+    if !target.is_changed() {
+        return;
+    }
+
+    if !matches!(
+        *mode,
+        InputMode::World
+            | InputMode::Menu(_)
+            | InputMode::QuickAction(_)
+            | InputMode::TargetAction(_)
+            | InputMode::PassiveCursor(_)
+    ) {
+        return;
+    }
+
+    let (target_id, target_index) = match target.id {
+        Some(id) => match state.snapshot.entities.iter().find(|e| e.id == id) {
+            Some(ent) => (id, ent.act_index),
+
+            None => return,
+        },
+        None => (0, 0),
+    };
+
+    let _ = cmd_tx.0.try_send(AgentCommand::Action {
+        target_id,
+        target_index,
+        kind: ActionKind::ChangeTarget,
+    });
+}
+
+/// /attack locks the camera the moment the server accepts the engage — a
+/// purely client-side effect: the server keeps no camera-lock state (0x058
+/// only moves the target, vendor/server/src/map/packets/s2c/0x058_assist.cpp).
+/// The acceptance is the server's own animation byte flipping to ATTACK (the
+/// 0x058 battle-target push; the server never sends its own 0x0E), so a
+/// "wait longer" rejection never locks. Re-engaging on a different target
+/// moves the lock, which is what makes Switch Target commit the camera at
+/// once, with no swing-delay validation: the swing delay only gates the
+/// weapon-draw transition (idle -> battle stance), and a switch happens with
+/// the weapon already out. H stays the in-fight release — leaving Engaged
+/// never clears the lock, and a repeat for the same target re-applies nothing.
+pub fn engage_locks_target_system(
+    state: Res<SceneState>,
+    mut lock_on: ResMut<LockOn>,
+    mut last_engaged: Local<Option<u32>>,
+) {
+    let server_engaged = state.snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK;
+    let engaged_target = if server_engaged {
+        match &state.snapshot.current_goal {
+            Some(kuluu_snapshot::ReactorGoal::Engaged { target_id, .. }) => Some(*target_id),
+            _ => None,
+        }
+    } else {
+        None
+    };
+    if engaged_target != *last_engaged {
+        *last_engaged = engaged_target;
+        if let Some(target_id) = engaged_target {
+            lock_on.target_id = Some(target_id);
+        }
+    }
+}
+
+/// The human owns the player's facing: the camera lock never squares the
+/// body up (the first move after it engages does, in the movement system), so
+/// the reactor's per-tick auto-aim stays off for the whole session. Headless
+/// agents never run this system and keep the reactor's default facing, so
+/// their auto-attack still lands.
+pub fn sync_target_lock_system(cmd_tx: Res<CommandTx>, mut sent: Local<bool>) {
+    if *sent {
+        return;
+    }
+    if cmd_tx
+        .0
+        .try_send(AgentCommand::SetTargetLock { locked: false })
+        .is_ok()
+    {
+        *sent = true;
+    }
+}
+
+pub fn reset_local_movement(
+    mut prediction: ResMut<LocalPlayerPrediction>,
+    mut locals: ResMut<DispatchLocals>,
+    mut move_intent: ResMut<kuluu_render::combat_stance::SelfMoveIntent>,
+) {
+    *prediction = LocalPlayerPrediction::default();
+    *locals = DispatchLocals::default();
+    *move_intent = kuluu_render::combat_stance::SelfMoveIntent::default();
+}
+
+fn snapshot_drives_movement(goal: Option<&kuluu_snapshot::ReactorGoal>) -> bool {
+    matches!(
+        goal,
+        Some(
+            kuluu_snapshot::ReactorGoal::Following { .. }
+                | kuluu_snapshot::ReactorGoal::Pathing { .. }
+                | kuluu_snapshot::ReactorGoal::Banking { .. }
+        )
+    )
+}
+
+/// Fold the live input — keys, pad, and the remote drive channels — into this
+/// tick's movement command and camera update, and hand the horizontal intent
+/// to the walker for its vertical authority.
+///
+/// The stair-capture drive channel (FFXI_STAIR_DRIVE) folds into the real
+/// input pipeline exactly like held WASD/Q/E keys — steer-latch, heading carve
+/// and re-ground all see them as normal movement; its camera axes pan at the
+/// key yaw rate plus a one-shot exact warp (snap instead of timed presses
+/// fighting latency), applied in the yaw section before the idle early-return
+/// so aiming works while stopped.
+///
+/// Q/E do nothing locked on. Standing they turn the player in place and leave
+/// the camera owing the same turn (ChaseCamera::turn_owed), so it follows
+/// round from wherever it sits; a player who cannot move (dead, resting or
+/// standing up, the weapon draw or sheathe, a knockback) turns the camera
+/// alone. Travelling they steer the player and the camera owes the same turn,
+/// paired as it is standing: the run holds its world direction and Q/E turn
+/// it, so neither the camera frame nor a camera pan re-aims it while they are
+/// held. A/D carve and camera panning recompute the run direction against the
+/// live camera every frame; anything else holds the latch.
+///
+/// The one speed variable (yalms/s) paces the horizontal step and every
+/// vertical move inside the step band (walk mode merges slower than run).
+///
+/// The locked target's bearing is kept unquantized in heading-angle space
+/// (the `heading_to_forward` convention: forward is (cos a, -sin a)) so the
+/// damped look-at integrates smoothly instead of re-aiming on every
+/// heading-unit the bearing crosses: while stopped the camera keeps turning
+/// toward the target and a heading-only Move goes out only on the ticks the
+/// quantized facing actually changes; while moving the body turns toward the
+/// target and moves along its own (smoothly turning) facing — forward closes
+/// the gap, strafe orbits it.
+///
+/// Idle ticks send no horizontal move, but the walker still runs its vertical
+/// step (settle onto the floor under the feet); a Move goes out only when z
+/// actually changed — the session emits POS on its own 100 ms cadence anyway.
+///
+/// Holding both axes adds two body-aligned components, so each takes
+/// 1/sqrt(2) of the direction's speed to leave the resultant at that speed.
+///
+/// In first person the view is the facing: rotation (Q/E and A/D alike)
+/// moves the camera rigidly and forward motion follows the view (mouse-look
+/// included).
+///
+/// The walker owns this tick's horizontal clamp and vertical authority: wall
+/// sweep + slide, then the mode-driven vertical step (MZB collision is in
+/// Bevy space, bevy.x = ffxi.x, bevy.z = -ffxi.y, bevy.y = -ffxi.z). No floor
+/// within one step of reach means airborne; a PERSISTENT wedge (a column with
+/// floors but none within MAX_GROUND_STEP_UP) is broken by
+/// `recover_self_ground_system`, which runs right after this one — the server
+/// does not correct a bad z, it persists and echoes back whatever c2s 0x015
+/// sends.
+/// vendor/server/src/map/packets/c2s/0x015_pos.cpp
+///
+/// The `field_dbg` param records this tick's walker::step outcome for the
+/// ramp-field gizmo and the stair debug snapshot; at bevy's 16-param ceiling
+/// a new param here must bundle into an existing SystemParam struct.
+pub fn dispatch_movement_system(
+    keys: Res<ButtonInput<KeyCode>>,
+    bindings: Res<Bindings>,
+    time: Res<Time<Fixed>>,
+    state: Res<SceneState>,
+    cmd_tx: Res<CommandTx>,
+    mode: Res<InputMode>,
+    camera_mode: Res<CameraMode>,
+    lock_on: Res<LockOn>,
+    mut autorun: ResMut<AutoRun>,
+    mut chase: ResMut<ChaseCamera>,
+    mut turn_accum: ResMut<HeadingTurnAccum>,
+    mut locals: ResMut<DispatchLocals>,
+    mut prediction: ResMut<LocalPlayerPrediction>,
+    mut env: MoveEnvParams,
+    mut stance: StanceParams,
+    mut field_dbg: ResMut<super::walker::debug::FieldDebug>,
+) {
+    let rest_stance = &mut stance.rest_stance;
+    let walk_mode = &stance.walk_mode;
+    let move_intent = &mut stance.move_intent;
+    // Default to stopped so every early return below reports no movement.
+    **move_intent = kuluu_render::combat_stance::SelfMoveIntent::default();
+    // The authored heading is taken on every tick this system runs, acting or not, because that
+    // consumption is what bounds its life to one walker tick: a turn published just as a menu takes the
+    // keys, or just before a zone change, cannot resurface behind them.
+    let authored_facing = env
+        .authored_heading
+        .take()
+        .map(kuluu_render::combat_stance::heading_byte_for_rad);
+
+    let identity = (
+        state.snapshot.self_char_id,
+        state.snapshot.zone_id,
+        kuluu_render::snapshot::effective_zone_file_id(&state.snapshot),
+        state.snapshot.zone_generation,
+    );
+    if locals.identity != Some(identity) {
+        *locals = DispatchLocals {
+            identity: Some(identity),
+            ..default()
+        };
+        *prediction = LocalPlayerPrediction::default();
+    }
+    if !env.floor_gate.ready() {
+        *prediction = LocalPlayerPrediction::default();
+        locals.walker = super::walker::Walker::default();
+        return;
+    }
+
+    let dialog_driven = matches!(*mode, InputMode::Dialog(_))
+        || (env.cutscene.active && !env.cutscene.player_released);
+    let snapshot_driven =
+        snapshot_drives_movement(state.snapshot.current_goal.as_ref()) || dialog_driven;
+    if snapshot_driven || prediction.snapshot_driven {
+        let target = Vec3::new(
+            state.snapshot.self_pos.pos.x,
+            state.snapshot.self_pos.pos.y,
+            state.snapshot.self_pos.pos.z,
+        );
+        if dialog_driven && prediction.initialized {
+            let current = prediction.pos;
+            let walk = prediction
+                .dialog_walk
+                .get_or_insert_with(|| DialogWalk::new(current));
+            let (position, speed) = walk.advance(current, target, time.delta_secs());
+            let zone_ready = kuluu_render::snapshot::effective_zone_file_id(&state.snapshot)
+                .is_some_and(|file| env.collision.source_file_id() == Some(file))
+                && !(env
+                    .mzb_in_flight
+                    .pending_in_slot(kuluu_render::dat_mzb::ZONE_SLOT_SUB_AREA)
+                    && env
+                        .collision
+                        .ground_step(
+                            bevy::math::Vec2::new(position.x, -position.y),
+                            -position.z,
+                            kuluu_render::dat_mzb::MAX_GROUND_STEP_UP,
+                        )
+                        .is_none());
+            let grounded_z = if zone_ready {
+                ground_dialog_feet_wire_z(&env.collision, position)
+            } else {
+                position.z
+            };
+            prediction.pos = Vec3::new(position.x, position.y, grounded_z);
+            **move_intent = kuluu_render::combat_stance::SelfMoveIntent {
+                moving: speed > f32::EPSILON,
+                forward: 1.0,
+                scripted_speed: Some(speed),
+                ..default()
+            };
+        } else {
+            prediction.pos = target;
+            prediction.dialog_walk = None;
+        }
+        prediction.initialized = true;
+        locals.walker = super::walker::Walker::default();
+    }
+    prediction.snapshot_driven = snapshot_driven;
+
+    if mode_cancels_autorun(&mode) {
+        autorun.phantom_forward = false;
+        autorun.strafe_held_since = None;
+        return;
+    }
+
+    // Retail's StepControl returns before reading any input while the player
+    // is locked (CliEventUcFlag or the event status a dialog frame carries),
+    // so a dialog frame or a running event mutes the keys the way chat does.
+    // research/XIClient ControllableActor::StepControl, ActorTelemetry::CanIMove
+    let no_keys = ButtonInput::<KeyCode>::default();
+    let keys: &ButtonInput<KeyCode> = if mode_swallows_keys(&mode) || dialog_driven {
+        &no_keys
+    } else {
+        &keys
+    };
+
+    let in_picker = matches!(
+        *mode,
+        InputMode::Menu(_)
+            | InputMode::QuickAction(_)
+            | InputMode::TargetAction(_)
+            | InputMode::PassiveCursor(_)
+    );
+
+    // Pad sticks stay live where keyboard is muted or repurposed: retail keeps
+    // the pad moving the character while the chat line has focus and while a
+    // menu is open (menus are the d-pad's domain, not the sticks'). A locked
+    // player (dialog frame or running event) reads no analog input at all
+    // (research/XIClient ControllableActor::StepControl).
+    let pad_move = if dialog_driven {
+        Vec2::ZERO
+    } else {
+        env.pad.movement
+    };
+    let pad_cam = if dialog_driven {
+        Vec2::ZERO
+    } else {
+        env.pad.camera
+    };
+    let pad_move_started = pad_move != Vec2::ZERO && !locals.pad_edges.move_active;
+    locals.pad_edges.move_active = pad_move != Vec2::ZERO;
+    let pad_back = pad_move.y < -PAD_BACK_CANCEL_DEFLECTION;
+    let pad_back_started = pad_back && !locals.pad_edges.back_active;
+    locals.pad_edges.back_active = pad_back;
+
+    let (pitch_lo, pitch_hi) = match *camera_mode {
+        CameraMode::Chase => (ChaseCamera::PITCH_MIN, ChaseCamera::PITCH_MAX),
+        CameraMode::FirstPerson => (ChaseCamera::FP_PITCH_MIN, ChaseCamera::FP_PITCH_MAX),
+    };
+    // Retail turns the camera from its camera keys only while the actor runs free, which every lock
+    // handler clears: the key yaw (`FFXiMain.dll retail-2026-09` RVA 0x25E100 / 0x25E170) is taken only
+    // when the actor's free-run byte holds (RVA 0x1EFC8), and no key reaches the tilt. The analog axes,
+    // pad stick and mouse, keep turning a locked camera.
+    let camera_keys = !in_picker && lock_on.target_id.is_none();
+    let pitch_up = camera_keys && bindings.pressed(Action::CameraPitchUp, keys);
+    let pitch_down = camera_keys && bindings.pressed(Action::CameraPitchDown, keys);
+    let aim_rig = matches!(*camera_mode, CameraMode::Chase).then_some(chase.distance);
+    if pitch_up && pitch_down {
+        // Both pitch keys held: ease toward vertical — kuluu's product mirror of zoom's
+        // both-keys neutral snap (retail's own snap is focal, not tilt).
+        chase.pitch = (chase.pitch
+            + (PITCH_BOTH_KEYS_TARGET - chase.pitch) * PITCH_BOTH_KEYS_DECAY)
+            .clamp(pitch_lo, pitch_hi);
+    } else {
+        let height_axis = (i32::from(pitch_up) - i32::from(pitch_down)) as f32 + pad_cam.y;
+        let height_d = camera_height_pitch_rate_rad_per_sec(height_axis, chase.pitch, aim_rig);
+        if height_d != 0.0 {
+            chase.pitch = (chase.pitch + height_d * time.delta_secs()).clamp(pitch_lo, pitch_hi);
+        }
+    }
+
+    let mut yaw_d = 0.0;
+    let yaw_step = camera_orbit_yaw_rate_rad_per_sec(1.0, FOLLOW_ACTOR_FREE_RUN_DEFAULT, aim_rig)
+        * time.delta_secs();
+    if camera_keys && bindings.pressed(Action::CameraYawLeft, keys) {
+        yaw_d -= yaw_step;
+    }
+    if camera_keys && bindings.pressed(Action::CameraYawRight, keys) {
+        yaw_d += yaw_step;
+    }
+    yaw_d += pad_cam.x * yaw_step;
+    if yaw_d != 0.0 {
+        chase.yaw += yaw_d;
+    }
+
+    if matches!(*camera_mode, CameraMode::Chase) && !in_picker && !env.minimap_hover.hovered {
+        // Retail's whole zoom block in one place: two keys (`0x4F` lengthens the focal toward 900,
+        // `0x50` shortens it toward 242), then — only if neither key ran — the frames the mouse wheel
+        // owes. Both arms apply the identical `tick × 6.0`, and a key frame throws the owed frames
+        // away; hitting a band end does too (`FFXiMain.dll retail-2026-09` RVA 0x1F7DE..0x1F968, M34).
+        // PgUp/PgDn drive the same pair: Action::PageUp/PageDown are bound to those keys in every
+        // preset and were previously unconsumed.
+        let zoom_in =
+            bindings.pressed(Action::CameraZoomIn, keys) || bindings.pressed(Action::PageUp, keys);
+        let zoom_out = bindings.pressed(Action::CameraZoomOut, keys)
+            || bindings.pressed(Action::PageDown, keys);
+        let trace_zoom = zoom_in || zoom_out || env.wheel_zoom.armed().is_some();
+        let focal_before = env.view_fov.focal_length;
+        let owed_before = env.wheel_zoom.frames_owed();
+        let owed_arm = env.wheel_zoom.armed();
+        // Retail's tick: the 1/60 s frames elapsed since the last update (M29), so the focal moves at
+        // 360/s whatever rate the fixed step runs at.
+        let tick_frames = time.delta_secs() * kuluu_render::scheduler_runtime::ROUTINE_FPS;
+        if zoom_in && zoom_out {
+            // Both keys: raise retail's neutral flag and skip every arm this frame.
+            locals.zoom_neutral_latch = true;
+        } else if locals.zoom_neutral_latch {
+            let (focal, settled) = ViewFov::ease_to_neutral(env.view_fov.focal_length);
+            env.view_fov.focal_length = focal;
+            if settled {
+                locals.zoom_neutral_latch = false;
+            }
+        } else if zoom_in || zoom_out {
+            let (focal, _clamped) = ViewFov::step(
+                env.view_fov.focal_length,
+                tick_frames,
+                if zoom_in { ZoomArm::In } else { ZoomArm::Out },
+            );
+            env.view_fov.focal_length = focal;
+            // Every key frame discards the wheel backlog, clamped or not: both paths out of retail's
+            // key arm land on its clear-to-zero call.
+            env.wheel_zoom.clear();
+        } else if let Some(arm) = env.wheel_zoom.armed() {
+            let (focal, hit_band_end) = ViewFov::step(env.view_fov.focal_length, tick_frames, arm);
+            env.view_fov.focal_length = focal;
+            if hit_band_end {
+                // Reaching a band end discards the rest of the owed frames too.
+                env.wheel_zoom.clear();
+            }
+        }
+        if trace_zoom {
+            tracing::trace!(target: "input_trace", delta_secs = time.delta_secs(), tick_frames, focal_before, focal_after = env.view_fov.focal_length, owed_before, owed_after = env.wheel_zoom.frames_owed(), ?owed_arm, zoom_in, zoom_out, "Fixed camera zoom");
+        }
+    }
+
+    let locked = lock_on.target_id.is_some();
+    let first_person = matches!(*camera_mode, CameraMode::FirstPerson);
+    let rotate_left = bindings.pressed(Action::RotateLeft, keys);
+    let rotate_right = bindings.pressed(Action::RotateRight, keys);
+
+    let held_in_place = if kuluu_render::hud::death_prompt::is_dead(&state) {
+        true
+    } else if rest_stance.is_resting() {
+        use kuluu_render::combat_stance::RestKind;
+        let move_actions = [
+            Action::MoveForward,
+            Action::MoveBackward,
+            Action::StrafeLeft,
+            Action::StrafeRight,
+            Action::TurnLeft,
+            Action::TurnRight,
+        ];
+        let pressed_move =
+            move_actions.iter().any(|a| bindings.just_pressed(*a, keys)) || pad_move_started;
+        if pressed_move {
+            if matches!(rest_stance.kind, RestKind::Heal) {
+                let _ = cmd_tx.0.try_send(AgentCommand::Heal {
+                    mode: kuluu_session::state::HealMode::Off,
+                });
+            }
+            rest_stance.begin_exit();
+        }
+        true
+    } else {
+        // The stand-up clip runs before the character moves (retail's cost for
+        // breaking a rest); movement only starts if the keys are still held when it
+        // ends, so this gate reads `pressed` state fresh on the frame it lifts.
+        rest_stance.exit_blocks_movement(time.delta_secs())
+    };
+    if held_in_place {
+        let sweep = qe_sweep(
+            qe_dir(rotate_left, rotate_right, locked),
+            first_person,
+            chase.distance,
+            time.delta_secs(),
+        );
+        turn_camera_alone(&mut chase, first_person, sweep);
+        autorun.phantom_forward = false;
+        autorun.strafe_held_since = None;
+        return;
+    }
+
+    let backward_just_pressed =
+        bindings.just_pressed(Action::MoveBackward, keys) || pad_back_started;
+    if backward_just_pressed {
+        autorun.phantom_forward = false;
+    }
+
+    // Retail autorun is steerable, and neither turn family cancels it: A/D
+    // carve in the camera frame, Q/E turn the body. A held strafe or stick
+    // deflection leaves the aimed run behind, so that cancels after a grace.
+    // Retail's only character-yaw rate is the autorun steer: with autorun
+    // engaged, CharacterMovementX rotates the stored run direction 2 degrees
+    // per movement tick and the body faces it, the camera untouched
+    // (research/XIClient/src/XIClient/source/World/Actor/ControllableActor.cpp
+    // ControllableActor::HandleThirdPersonControl, is_auto_running branch).
+    // A/D keeps the camera-relative carve instead: it reproduces the observed
+    // retail behavior — the body turn plus the lazy camera swing — as measured
+    // from video (HorizonXI 2026-07-20), and the stored-vector steer would
+    // retune the carve circle and the camera follow, which need in-game
+    // verification and the numpad-character key layout before they are worth
+    // taking.
+    let any_strafe = bindings.pressed(Action::StrafeLeft, keys)
+        || bindings.pressed(Action::StrafeRight, keys)
+        || pad_move.x != 0.0;
+    if any_strafe {
+        let now = Instant::now();
+        let started = *autorun.strafe_held_since.get_or_insert(now);
+        if autorun.phantom_forward
+            && now.duration_since(started) >= Duration::from_millis(STRAFE_CANCEL_MS)
+        {
+            autorun.phantom_forward = false;
+        }
+    } else {
+        autorun.strafe_held_since = None;
+    }
+
+    let turn_left = bindings.pressed(Action::TurnLeft, keys);
+    let turn_right = bindings.pressed(Action::TurnRight, keys);
+    let pad_steer_x = pad_move.x;
+
+    let mut resolved = resolve_move_inputs(
+        bindings.pressed(Action::MoveForward, keys),
+        bindings.pressed(Action::MoveBackward, keys),
+        turn_left,
+        turn_right,
+        bindings.pressed(Action::StrafeLeft, keys),
+        bindings.pressed(Action::StrafeRight, keys),
+        rotate_left,
+        rotate_right,
+        autorun.phantom_forward,
+        locked,
+    );
+    let mut forward = resolved.forward;
+    let mut strafe = resolved.strafe;
+    // Focus-less GUI driving (kuluu-0pof): a socket `debug_drive` overrides the
+    // key-derived axes, so a remote driver walks the real input path (heading,
+    // wall-slide, re-ground) exactly as WASD would.
+    if let Some(handle) = env.debug_ctrl.as_ref() {
+        if let Ok(ctrl) = handle.0.lock() {
+            if let Some((f, s)) = ctrl.active_drive(std::time::Instant::now()) {
+                forward = f;
+                strafe = s;
+            }
+        }
+    }
+    let drive_axes = env
+        .stair_drive
+        .as_ref()
+        .and_then(|h| h.0.lock().ok())
+        .and_then(|d| d.active());
+    let drive_c = drive_axes.map(|a| a.3).unwrap_or(0);
+    if let Some((df, ds, dt, _dc)) = drive_axes {
+        forward = df;
+        strafe = ds;
+        resolved.rotate_dir += dt;
+    }
+    // Pad-vs-keyboard analog resolution is retail's larger-magnitude rule
+    // (pick_mag). `pf`/`ps` keep the stick's direction ratio for the
+    // camera-relative run; the locked and first-person paths step digitally,
+    // so the stick quantizes to a direction there (merge_dir).
+    let pf = pick_mag(forward as f32, pad_move.y);
+    let ps = if first_person || locked {
+        0.0
+    } else {
+        pick_mag(resolved.steer as f32, pad_steer_x)
+    };
+    if locked {
+        forward = merge_dir(forward, pad_move.y);
+        strafe = merge_dir(strafe, pad_steer_x);
+    } else if first_person {
+        forward = merge_dir(forward, pad_move.y);
+    }
+    // In chase mode steer is always a camera-relative run component (solo A/D
+    // runs sideways); only first person keeps the arrow-turn pivot.
+    // In first person A/D (and the stick's x axis) rotate the view like Q/E.
+    let fp_rotate = if first_person {
+        pick_mag(resolved.steer as f32, pad_steer_x)
+    } else {
+        0.0
+    };
+    // The body-rotate accumulator serves first person only; behind the player
+    // Q/E turn through `qe` below.
+    let fp_turn = (resolved.rotate_dir as f32 + fp_rotate) * f32::from(first_person);
+    let (player_rotate_u8, heading_delta_units) = advance_heading_turn(
+        &mut turn_accum.units,
+        ROTATE_KEY_RATE_RAD_PER_SEC * fp_turn,
+        time.delta_secs(),
+    );
+    // Retail holds the player for the weapon draw and the sheathe (record:
+    // .agents/skills/retail-observe/references/2026-09-21-action-confirm-and-locks.md,
+    // "The one real player lock is the weapon draw and sheathe"). The
+    // enhanced build lifts it unless the Debug row forces it back on.
+    #[cfg(feature = "enhanced-engage-move-lock-off")]
+    let hold_applies = env.hud_panels.engage_anim_lock;
+    #[cfg(not(feature = "enhanced-engage-move-lock-off"))]
+    let hold_applies = true;
+    let engage_transition = hold_applies
+        && state
+            .snapshot
+            .self_char_id
+            .and_then(|id| env.tracked.by_id.get(&id).copied())
+            .and_then(|wire| env.roots.get(wire).ok())
+            .and_then(|root| env.actors.get(root.0).ok())
+            .is_some_and(|actor| actor.engage_transition_in_progress());
+    if engage_transition {
+        forward = 0;
+        strafe = 0;
+    }
+    // A knockback (research/xim EffectRoutineInterpolatedEffects.kt
+    // KnockBackInstance: lockMovement for the whole run) beats the keys and
+    // the draw hold alike. Its shove is added to the walker step below, under
+    // collision, whatever the keys say; the server forced move (the reactor
+    // override) still outranks both, it returns before this system moves.
+    let knockback = *env.self_knockback;
+    env.self_knockback.pending = bevy::math::Vec2::ZERO;
+    env.self_knockback.face_toward = None;
+    if knockback.active {
+        forward = 0;
+        strafe = 0;
+    }
+    let shove = knockback.pending;
+    let shoved = shove != bevy::math::Vec2::ZERO;
+    let steer_in_chase = (!first_person && !locked && (pf != 0.0 || ps != 0.0))
+        && !engage_transition
+        && !knockback.active;
+    // Q/E's turn this tick behind the player; the draw hold and a knockback
+    // leave it to the camera alone.
+    let qe = if first_person {
+        0.0
+    } else {
+        qe_sweep(
+            resolved.rotate_dir,
+            false,
+            chase.distance,
+            time.delta_secs(),
+        )
+    };
+    let move_held = engage_transition || knockback.active;
+    if move_held {
+        turn_camera_alone(&mut chase, first_person, qe);
+    }
+    // A deliberate camera turn re-aims a pure W/S run in the live camera
+    // frame: the yaw keys and the mouse drag steer the body with the eye. The
+    // latch holds the run only against an idle camera, not against the player
+    // actively turning it, and a held Q/E keeps it, since they steer the run
+    // itself.
+    let camera_panning = bindings.pressed(Action::CameraYawLeft, keys)
+        || bindings.pressed(Action::CameraYawRight, keys)
+        || pad_cam.x != 0.0
+        || env.pointer.left
+        || env.pointer.right
+        || drive_c != 0;
+    if !steer_in_chase || ((ps != 0.0 || camera_panning) && qe == 0.0) {
+        locals.steer_latch = None;
+    }
+    let self_pos = state.snapshot.self_pos;
+
+    let mounted = state.snapshot.self_mount.is_some();
+    let run_yps = move_speed_yps(self_pos.speed, mounted);
+    let speed_yps = run_yps * walk_mode.scale();
+
+    let self_present = state
+        .snapshot
+        .self_char_id
+        .is_some_and(|id| state.snapshot.entities.iter().any(|e| e.id == id));
+    if !self_present {
+        prediction.initialized = false;
+        return;
+    }
+
+    let snap_pos = Vec3::new(self_pos.pos.x, self_pos.pos.y, self_pos.pos.z);
+    let basis_pos = if !prediction.initialized
+        || (snap_pos - prediction.pos).length() > PREDICTION_RESYNC_YALMS
+    {
+        prediction.pos = snap_pos;
+        prediction.initialized = true;
+        locals.walker = super::walker::Walker::default();
+        snap_pos
+    } else {
+        prediction.pos
+    };
+
+    // z-hold gate for the first-load fall (kuluu-mo4q class): the walker's
+    // vertical authority only runs against a collision set that belongs to THIS
+    // zone. Until the main-zone MZB block lands, `MzbCollisionGeometry` is empty
+    // or still the previous zone's — every column query misses, the idle tick
+    // reads "no floor in reach" and integrates gravity from the server seed.
+    // Each fallen z then goes back out via Move (the session mirrors our own
+    // commands into self_pos), so the 5-yalm resync never fires; once we have
+    // passed through the floor the landing band can't catch it, and under-floor
+    // recovery's debounce resets every tick because the reported z keeps moving.
+    // Hold wire z at the server value instead — the same fact scene.rs holds
+    // actor spawns behind and the loading overlay lifts on. A zone with no DAT
+    // mapping (effective id None) also holds: with no geometry there is nothing
+    // to fall onto, so standing at the server's z is the retail answer.
+    let geometry_ready = kuluu_render::snapshot::effective_zone_file_id(&state.snapshot)
+        .is_some_and(|file| env.collision.source_file_id() == Some(file));
+
+    let locked_bearing: Option<f32> = lock_on.target_id.and_then(|id| {
+        state
+            .snapshot
+            .entities
+            .iter()
+            .find(|e| e.id == id)
+            .and_then(|ent| {
+                let dx = ent.pos.x - basis_pos.x;
+                let dy = ent.pos.y - basis_pos.y;
+                if dx.abs() <= 0.001 && dy.abs() <= 0.001 {
+                    None
+                } else {
+                    Some((-dy).atan2(dx))
+                }
+            })
+    });
+
+    let lock_forward_allowance: Option<f32> = lock_on.target_id.and_then(|id| {
+        state
+            .snapshot
+            .entities
+            .iter()
+            .find(|e| e.id == id)
+            .map(|ent| {
+                let stop = kuluu_session::state::MODEL_RADIUS_PC
+                    + radius_for_wire_kind(ent.kind)
+                    + kuluu_session::state::CONTACT_GAP;
+                forward_allowance((basis_pos.x, basis_pos.y), (ent.pos.x, ent.pos.y), stop)
+            })
+    });
+
+    if player_rotate_u8 != 0 {
+        chase.yaw -= heading_delta_units * std::f32::consts::TAU / 256.0;
+    }
+
+    let drive_axis = drive_c as f32;
+    if drive_axis != 0.0 {
+        chase.yaw += camera_orbit_yaw_rate_rad_per_sec(
+            drive_axis,
+            FOLLOW_ACTOR_FREE_RUN_DEFAULT,
+            (!first_person).then_some(chase.distance),
+        ) * time.delta_secs();
+    }
+    if let Some(handle) = env.stair_drive.as_ref() {
+        if let Ok(mut d) = handle.0.lock() {
+            if let Some(target) = d.take_warp() {
+                chase.yaw += wrap_signed_pi(target - chase.yaw);
+            }
+        }
+    }
+
+    if forward == 0 && strafe == 0 && player_rotate_u8 == 0 && !steer_in_chase && !shoved {
+        // Standing Q/E turns the body in place and the camera owes the same
+        // turn, so it follows round from wherever it sits instead of resetting
+        // behind the body.
+        let standing_qe_heading = if qe != 0.0 && !move_held {
+            let facing = locals
+                .qe_facing
+                .unwrap_or_else(|| yaw_for_heading(self_pos.heading))
+                + qe;
+            locals.qe_facing = Some(facing);
+            chase.turn_owed += qe;
+            Some(heading_for_yaw(facing))
+        } else {
+            locals.qe_facing = None;
+            None
+        };
+        // A routine turns a standing actor too, so an authored heading reaches the wire on its own: this
+        // gate answers to the keys alone and left every face-the-target routine with no path out.
+        let standing_heading = authored_facing.or(standing_qe_heading);
+        if snapshot_driven && standing_heading.is_none() {
+            return;
+        }
+        let resolved_heading = standing_heading.unwrap_or(self_pos.heading);
+        if resolved_heading != self_pos.heading {
+            let _ = cmd_tx.0.try_send(AgentCommand::Move {
+                x: basis_pos.x,
+                y: basis_pos.y,
+                z: basis_pos.z,
+                heading: resolved_heading,
+            });
+        }
+        let res = super::walker::step(
+            &env.collision,
+            &env.obstacles,
+            &mut locals.walker,
+            basis_pos.x,
+            basis_pos.y,
+            basis_pos.z,
+            0.0,
+            0.0,
+            speed_yps,
+            time.delta_secs(),
+            env.hud_panels.noclip,
+            geometry_ready,
+        );
+        super::walker::debug::record_tick(
+            &mut field_dbg,
+            &env.collision,
+            basis_pos.x,
+            basis_pos.y,
+            res.feet_z,
+            resolved_heading,
+            speed_yps,
+            &res,
+        );
+        let feet_z = ride_lift(
+            &env.elevators,
+            &mut locals.walker,
+            [basis_pos.x, basis_pos.y, res.feet_z],
+        );
+        if (feet_z - basis_pos.z).abs() > 1e-3 {
+            let _ = cmd_tx.0.try_send(AgentCommand::Move {
+                x: basis_pos.x,
+                y: basis_pos.y,
+                z: feet_z,
+                heading: resolved_heading,
+            });
+        }
+        prediction.pos = Vec3::new(basis_pos.x, basis_pos.y, feet_z);
+        return;
+    }
+
+    let moving = forward != 0 || strafe != 0 || steer_in_chase;
+    let (intent_forward, intent_strafe) = pose_intent(locked, moving, forward, strafe);
+    // The lock flag travels with the intent: it is what arms the locked look-at downstream
+    // (kuluu-render's `locked_on`), so a tick where this fell back to its default left the head and
+    // chest off the target through the crossfade.
+    **move_intent = kuluu_render::combat_stance::SelfMoveIntent {
+        moving,
+        forward: intent_forward,
+        strafe: intent_strafe,
+        locked,
+        ..default()
+    };
+
+    // An authored turn or rotation drive owns this tick's base facing, and every travel assignment below
+    // re-aims over it on a tick where the player travels. The heading then leaves through the Move
+    // command, which is how an authored self-turn reaches the wire (`kuluu-render`'s
+    // SchedulerRuntimePlugin documents why these integrators publish one schedule before this system runs).
+    let mut heading = match authored_facing {
+        Some(byte) => byte,
+        None => self_pos.heading,
+    };
+    if player_rotate_u8 != 0 {
+        let delta = player_rotate_u8.rem_euclid(256) as u8;
+        heading = heading.wrapping_add(delta);
+    }
+    if forward != 0 && first_person {
+        heading = heading_for_yaw(chase.yaw);
+    }
+
+    let raw_step = speed_yps * time.delta_secs();
+
+    let mut turn_dx: f32 = 0.0;
+    let mut turn_dy: f32 = 0.0;
+    if steer_in_chase {
+        // A pure W/S run keeps its latched run direction and a held Q/E turns
+        // it, the camera owing the same turn; a held A/D or a deliberate camera
+        // pan re-aims the run in the live camera frame.
+        let camera_forward_h = heading_for_yaw(chase.yaw);
+        let pf_sign = if pf > 0.0 { 1 } else { -1 };
+        let latched = match locals.steer_latch {
+            Some((f, yaw)) if f == pf_sign => Some(yaw),
+            _ => None,
+        };
+        let motion_h = if qe != 0.0 {
+            let yaw = latched.unwrap_or_else(|| {
+                yaw_for_heading(camera_relative_motion_heading(camera_forward_h, pf, ps))
+            }) + qe;
+            locals.steer_latch = Some((pf_sign, yaw));
+            chase.turn_owed += qe;
+            heading_for_yaw(yaw)
+        } else if ps != 0.0 || camera_panning {
+            camera_relative_motion_heading(camera_forward_h, pf, ps)
+        } else {
+            heading_for_yaw(latched.unwrap_or_else(|| {
+                let yaw = yaw_for_heading(camera_relative_motion_heading(
+                    camera_forward_h,
+                    pf_sign as f32,
+                    0.0,
+                ));
+                locals.steer_latch = Some((pf_sign, yaw));
+                yaw
+            }))
+        };
+
+        if raw_step > 0.0 {
+            // The player has no turn rate: heading and position are logical,
+            // so facing is the travel direction on the tick it changes and
+            // the step goes the new way at once - the turn that shows is the
+            // animation's, not the walker's.
+            heading = motion_h;
+
+            let (mv_x, mv_y) = heading_to_forward(heading);
+            turn_dx = mv_x * raw_step;
+            turn_dy = mv_y * raw_step;
+        }
+        forward = 0;
+        strafe = 0;
+    }
+
+    // Locked on, the walker re-aims at the target on every tick it moves; standing still changes
+    // nothing (lock-on itself never turns the body — that is the difference between `Target` and
+    // `Target locked`, and this function already returns above for a stationary player). Retail's
+    // facing while locked comes from target-tracking feeding the walker each frame
+    // (FFXiMain.dll retail-2026-09 target-track 0xA7B80, consumed by the steer branch that owns the
+    // heading and the camera spring reference — movement.md M32), so A/D circle the target instead
+    // of sliding along whatever axis the first move happened to pick. The previous rule here squared
+    // the body once per target and froze that heading (the play-test report for this row is P2).
+    if let Some(bearing) = locked_bearing {
+        heading = heading_for_angle(bearing);
+    }
+
+    // Retail buckets the movement vector against the actor's own resolved
+    // rotation - a point one unit ahead of itself, never the target's position
+    // (research/XIClient/src/XIClient/source/World/Actor/ControllableActor.cpp,
+    // ControllableActor::HandleThirdPersonControl) - behind the IsParallelMove
+    // flag alone. `forward`/`strafe` are that vector in the actor frame, which
+    // lock-on has aimed at the target, so the flag that picks the strafe pose
+    // above picks the scaling here; a target the snapshot has dropped leaves
+    // the last aimed heading, still the frame we move along.
+    let locked_dir = locked.then(|| move_vec_dir_id(forward as f32, strafe as f32));
+    let diagonal_scale = if forward != 0 && strafe != 0 {
+        std::f32::consts::FRAC_1_SQRT_2
+    } else {
+        1.0
+    };
+    let step_yps = move_step_speed_yps(locked_dir, self_pos.speed, walk_mode.scale(), mounted);
+    let step = step_yps * time.delta_secs() * diagonal_scale;
+    let ground_pace_yps = ground_merge_pace_yps(speed_yps, step_yps);
+    let mut x = basis_pos.x;
+    let mut y = basis_pos.y;
+
+    x += turn_dx;
+    y += turn_dy;
+    // The shove rides the same step as a run so the walker's wall slide and
+    // grounding apply to it; the victim faces the attacker once as it lands
+    // (KnockBackInstance init `faceToward(source)`).
+    x += shove.x;
+    y += shove.y;
+    if let Some(source) = knockback.face_toward {
+        let dx = source.x - basis_pos.x;
+        let dy = source.y - basis_pos.y;
+        if dx.abs() > 0.001 || dy.abs() > 0.001 {
+            heading = heading_for_angle((-dy).atan2(dx));
+        }
+    }
+    if forward != 0 && step > 0.0 {
+        let (fwd_x, fwd_y) = heading_to_forward(heading);
+
+        let fwd_step = match (forward > 0, lock_forward_allowance) {
+            (true, Some(allowed)) => step.min(allowed),
+            _ => step,
+        };
+        x += fwd_x * fwd_step * forward as f32;
+        y += fwd_y * fwd_step * forward as f32;
+    }
+    if strafe != 0 && step > 0.0 {
+        let right_heading = heading.wrapping_add(64);
+        let (right_x, right_y) = heading_to_forward(right_heading);
+        x += right_x * step * strafe as f32;
+        y += right_y * step * strafe as f32;
+    }
+
+    let wall_dx = x - basis_pos.x;
+    let wall_dy = y - basis_pos.y;
+    let res = super::walker::step(
+        &env.collision,
+        &env.obstacles,
+        &mut locals.walker,
+        basis_pos.x,
+        basis_pos.y,
+        basis_pos.z,
+        wall_dx,
+        wall_dy,
+        ground_pace_yps,
+        time.delta_secs(),
+        env.hud_panels.noclip,
+        geometry_ready,
+    );
+
+    let final_x = basis_pos.x + res.dx;
+    let final_y = basis_pos.y + res.dy;
+    let final_z = ride_lift(
+        &env.elevators,
+        &mut locals.walker,
+        [final_x, final_y, res.feet_z],
+    );
+
+    super::walker::debug::record_tick(
+        &mut field_dbg,
+        &env.collision,
+        final_x,
+        final_y,
+        final_z,
+        heading,
+        ground_pace_yps,
+        &res,
+    );
+
+    let _ = cmd_tx.0.try_send(AgentCommand::Move {
+        x: final_x,
+        y: final_y,
+        z: final_z,
+        heading,
+    });
+
+    prediction.pos = Vec3::new(final_x, final_y, final_z);
+}
+
+/// A rider's feet sit on the lift platform, whatever the walker's column probe
+/// found under the shaft. Landing on the platform also ends any fall the probe
+/// started, so a descending platform is not integrated as a drop every tick
+/// (research/xim/src/jsMain/kotlin/xim/poc/Scene.kt checkElevatorInteraction
+/// snaps the rider's y to the platform actor's).
+fn ride_lift(
+    elevators: &kuluu_render::elevators::ZoneElevators,
+    walker: &mut super::walker::Walker,
+    wire: [f32; 3],
+) -> f32 {
+    match elevators.ride_height(wire) {
+        Some(platform_z) => {
+            walker.mode = super::walker::WalkMode::Stopped;
+            platform_z
+        }
+        None => wire[2],
+    }
+}
+
+/// How long the player must be under every floor in their column before the
+/// wedge recovery fires. A stray floorless column is crossed in a tick or two at
+/// run speed; a wedge lasts forever, so the delay separates them and keeps a
+/// residual collision hole from launching the player onto a roof the way
+/// kuluu-0nnl did.
+const UNDER_FLOOR_RECOVERY_SECS: f32 = 0.5;
+
+#[derive(Debug, Clone, Copy)]
+struct GroundRecoveryCandidate {
+    zone_id: u16,
+    self_id: u32,
+    reported_pos: Vec3,
+    recovered_z: f32,
+}
+
+impl GroundRecoveryCandidate {
+    fn matches(self, other: Self) -> bool {
+        self.zone_id == other.zone_id
+            && self.self_id == other.self_id
+            && ground_correction_matches(
+                self.reported_pos.x,
+                self.reported_pos.y,
+                other.reported_pos.x,
+                other.reported_pos.y,
+            )
+            && (self.reported_pos.z - other.reported_pos.z).abs()
+                <= GROUND_CORRECTION_XY_EPSILON_YALMS
+            && (self.recovered_z - other.recovered_z).abs() <= GROUND_CORRECTION_XY_EPSILON_YALMS
+    }
+}
+
+#[derive(Default)]
+pub(crate) struct GroundRecoveryTracker {
+    candidate: Option<GroundRecoveryCandidate>,
+    stable_secs: f32,
+    queued: bool,
+}
+
+impl GroundRecoveryTracker {
+    fn observe(&mut self, candidate: Option<GroundRecoveryCandidate>, dt: f32) -> bool {
+        let Some(candidate) = candidate else {
+            *self = Self::default();
+            return false;
+        };
+        if !self.candidate.is_some_and(|prior| prior.matches(candidate)) {
+            self.candidate = Some(candidate);
+            self.stable_secs = 0.0;
+            self.queued = false;
+        }
+        self.stable_secs += dt;
+        !self.queued && self.stable_secs >= UNDER_FLOOR_RECOVERY_SECS
+    }
+
+    fn mark_queued(&mut self) {
+        self.queued = true;
+    }
+}
+
+/// Breaks the wire-z wedge (kuluu-mo4q). `dispatch_movement_system` holds height
+/// whenever `ground_step` finds no floor within reach. LSB ordinarily accepts
+/// all three client coordinates without terrain validation; forced-position
+/// and charm states are the exceptions
+/// (`vendor/server/src/map/packets/c2s/0x015_pos.cpp`).
+/// Being under every floor in the column is unreachable by walking, so it is
+/// always a wedge and always safe to recover upward.
+///
+/// `pub(crate)` rather than `pub`: view_native is library-public now (the
+/// walker's headless examples), so a bare `pub` would expose the crate-private
+/// GroundRecoveryTracker through this signature.
+pub(crate) fn recover_self_ground_system(
+    time: Res<Time<Fixed>>,
+    state: Res<SceneState>,
+    cmd_tx: Res<CommandTx>,
+    collision: Res<kuluu_render::dat_mzb::MzbCollisionGeometry>,
+    mzb_in_flight: Res<kuluu_render::dat_mzb::LoadMzbInFlight>,
+    elevators: Res<kuluu_render::elevators::ZoneElevators>,
+    mut tracker: Local<GroundRecoveryTracker>,
+) {
+    let self_pos = state.snapshot.self_pos;
+    let self_id = state.snapshot.self_char_id.filter(|id| {
+        state
+            .snapshot
+            .entities
+            .iter()
+            .any(|entity| entity.id == *id)
+    });
+    let reported_pos = Vec3::new(self_pos.pos.x, self_pos.pos.y, self_pos.pos.z);
+    let candidate = ground_recovery_candidate(
+        &collision,
+        &mzb_in_flight,
+        &elevators,
+        state.snapshot.zone_id,
+        self_id,
+        reported_pos,
+    );
+    if !tracker.observe(candidate, time.delta_secs()) {
+        return;
+    }
+    let Some(candidate) = candidate else {
+        return;
+    };
+    let cmd = ground_recovery_command(
+        candidate.zone_id,
+        candidate.self_id,
+        candidate.reported_pos.x,
+        candidate.reported_pos.y,
+        candidate.recovered_z,
+        self_pos.heading,
+    );
+    if cmd_tx.0.try_send(cmd).is_ok() {
+        tracker.mark_queued();
+    }
+}
+
+/// The corrective command [`recover_self_ground_system`] emits. It is
+/// deliberately not an [`AgentCommand::Move`]: the reactor treats a Move as
+/// player intent and would cancel a Following/Pathing goal for it, or drop it
+/// outright under a forced-move override (kuluu-mo4q).
+pub fn ground_recovery_command(
+    zone_id: u16,
+    self_id: u32,
+    x: f32,
+    y: f32,
+    z: f32,
+    heading: u8,
+) -> AgentCommand {
+    AgentCommand::GroundCorrection {
+        zone_id,
+        self_id,
+        x,
+        y,
+        z,
+        heading,
+    }
+}
+
+/// Inert while a zone/interior load is in flight: the "under every floor is
+/// unreachable by walking" argument holds only over a *complete* collision set,
+/// and `sub_area_activation` swaps an interior in behind the exterior shell
+/// asynchronously — mid-swap an indoor player's column holds only the shell
+/// above them, and recovering onto it is the kuluu-0nnl roof snap. The load
+/// outlasts [`UNDER_FLOOR_RECOVERY_SECS`], so the debounce alone cannot cover
+/// this.
+fn ground_recovery_candidate(
+    collision: &kuluu_render::dat_mzb::MzbCollisionGeometry,
+    mzb_in_flight: &kuluu_render::dat_mzb::LoadMzbInFlight,
+    elevators: &kuluu_render::elevators::ZoneElevators,
+    zone_id: Option<u16>,
+    self_id: Option<u32>,
+    pos: Vec3,
+) -> Option<GroundRecoveryCandidate> {
+    let zone_id = zone_id?;
+    let self_id = self_id?;
+    if mzb_in_flight.any_pending() {
+        return None;
+    }
+    // A rider mid-shaft has no floor within reach by design: the platform is
+    // the floor, and it is not in the MZB collision set.
+    if elevators.ride_height([pos.x, pos.y, pos.z]).is_some() {
+        return None;
+    }
+    let column = bevy::math::Vec2::new(pos.x, -pos.y);
+    let feet_y = -pos.z;
+
+    if collision
+        .ground_step(column, feet_y, kuluu_render::dat_mzb::MAX_GROUND_STEP_UP)
+        .is_some()
+    {
+        return None;
+    }
+    let recovered_z = collision.ground_or_recover_wire_z(pos.x, pos.y, pos.z)?;
+    if (recovered_z - pos.z).abs() <= f32::EPSILON {
+        return None;
+    }
+    Some(GroundRecoveryCandidate {
+        zone_id,
+        self_id,
+        reported_pos: pos,
+        recovered_z,
+    })
+}
+
+/// Publish the tick's authoritative render position to the interpolation
+/// buffer. Runs in FixedUpdate right after `dispatch_movement_system` so the
+/// rendered player follows the walker deterministically at 60 Hz;
+/// interpolate_self_transform_system (RunFixedMainLoop) lerps
+/// Transform.translation between prev and curr every render frame, so the
+/// chase camera sees smooth motion instead of stair-stepped 60Hz updates.
+/// Render Y == wire Y: no vertical smoothing here — the walker's stop settle
+/// owns the "don't dip when we stop mid-step" job.
+///
+/// `prediction.pos` is in wire (ffxi) space; the Transform is Bevy space.
+/// Rotation is preserved: self_visual_yaw_system owns it. When both buffer
+/// slots are still the placeholder ZERO (the frame before scene sync seeds
+/// the spawn Transform), seed to this tick's target so the first render
+/// does not warp from origin.
+pub fn apply_self_prediction_system(
+    prediction: Res<LocalPlayerPrediction>,
+    mut q_self: Query<
+        (
+            &mut kuluu_render::PrevRenderPos,
+            &mut kuluu_render::CurrRenderPos,
+        ),
+        (With<IsSelf>, Without<OperatorCamera>),
+    >,
+) {
+    if !prediction.initialized {
+        return;
+    }
+    let Ok((mut prev, mut curr)) = q_self.single_mut() else {
+        return;
+    };
+    let wire = kuluu_snapshot::Vec3 {
+        x: prediction.pos.x,
+        y: prediction.pos.y,
+        z: prediction.pos.z,
+    };
+    let target = kuluu_render::ffxi_to_bevy(wire);
+
+    if prev.0 == bevy::math::Vec3::ZERO && curr.0 == bevy::math::Vec3::ZERO {
+        prev.0 = target;
+        curr.0 = target;
+    } else {
+        prev.0 = curr.0;
+        curr.0 = target;
+    }
+}
+
+pub(super) fn heading_to_forward(heading: u8) -> (f32, f32) {
+    let angle = (heading as f32) * std::f32::consts::TAU / 256.0;
+    (angle.cos(), -angle.sin())
+}
+
+/// Quantize a heading-angle (radians, `heading_to_forward` convention) to the
+/// u8 heading the wire carries.
+fn heading_for_angle(angle: f32) -> u8 {
+    let normalized = angle.rem_euclid(std::f32::consts::TAU);
+    (normalized * 128.0 / std::f32::consts::PI).round() as u32 as u8
+}
+
+fn radius_for_wire_kind(kind: EntityKind) -> f32 {
+    match kind {
+        EntityKind::Pc => kuluu_session::state::MODEL_RADIUS_PC,
+        EntityKind::Npc => kuluu_session::state::MODEL_RADIUS_NPC,
+        EntityKind::Mob => kuluu_session::state::MODEL_RADIUS_MOB,
+        EntityKind::Pet => kuluu_session::state::MODEL_RADIUS_PET,
+        EntityKind::Other => kuluu_session::state::MODEL_RADIUS_OTHER,
+    }
+}
+
+fn forward_allowance(from_xy: (f32, f32), target_xy: (f32, f32), stop: f32) -> f32 {
+    let dx = target_xy.0 - from_xy.0;
+    let dy = target_xy.1 - from_xy.1;
+    let dist = (dx * dx + dy * dy).sqrt();
+    (dist - stop).max(0.0)
+}
+
+#[inline]
+fn wrap_signed_pi(x: f32) -> f32 {
+    use std::f32::consts::{PI, TAU};
+    (x + PI).rem_euclid(TAU) - PI
+}
+
+#[derive(Resource, Default)]
+pub struct TabCycleStack {
+    ids: VecDeque<u32>,
+
+    idle_secs: f32,
+
+    last_emitted: Option<u32>,
+}
+
+impl TabCycleStack {
+    pub fn pending_len(&self) -> usize {
+        self.ids.len()
+    }
+
+    pub fn idle_secs(&self) -> f32 {
+        self.idle_secs
+    }
+}
+
+pub fn build_tab_candidates<F>(
+    entities: &[WireEntity],
+    from: WireVec3,
+    self_id: Option<u32>,
+    party_ids: &[u32],
+    owned_pet_ids: &[u32],
+    project: F,
+) -> Vec<u32>
+where
+    F: Fn(Vec3) -> Option<Vec3>,
+{
+    struct Cand {
+        id: u32,
+        tier: u8,
+        score: f32,
+    }
+
+    let mut candidates: Vec<Cand> = entities
+        .iter()
+        .filter(|e| Some(e.id) != self_id)
+        .filter(|e| e.is_cycle_candidate())
+        .filter_map(|e| {
+            let ground = kuluu_render::ffxi_to_bevy(e.pos);
+            let mut center_off: Option<f32> = None;
+            for h in TAB_SAMPLE_HEIGHTS {
+                let Some(ndc) = project(ground + Vec3::Y * h) else {
+                    continue;
+                };
+                if ndc.z < 0.0 || ndc.z > 1.0 {
+                    continue;
+                }
+                if ndc.x.abs() > CYCLE_NDC_X_LIMIT || ndc.y.abs() > CYCLE_NDC_Y_LIMIT {
+                    continue;
+                }
+                let off = ndc.x.abs();
+                if center_off.is_none_or(|m| off < m) {
+                    center_off = Some(off);
+                }
+            }
+            let center_off = center_off?;
+
+            let dx = e.pos.x - from.x;
+            let dy = e.pos.y - from.y;
+            let dz = e.pos.z - from.z;
+            let dist = (dx * dx + dy * dy + dz * dz).sqrt();
+            let tier = u8::from(party_ids.contains(&e.id) || owned_pet_ids.contains(&e.id));
+            Some(Cand {
+                id: e.id,
+                tier,
+                score: dist + NDC_PENALTY_YALMS * center_off,
+            })
+        })
+        .collect();
+
+    candidates.sort_by(|a, b| {
+        a.tier.cmp(&b.tier).then_with(|| {
+            a.score
+                .partial_cmp(&b.score)
+                .unwrap_or(std::cmp::Ordering::Equal)
+        })
+    });
+    candidates.into_iter().map(|c| c.id).collect()
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn tab_cycle_next<F>(
+    stack: &mut TabCycleStack,
+    entities: &[WireEntity],
+    from: WireVec3,
+    current: Option<u32>,
+    self_id: Option<u32>,
+    party_ids: &[u32],
+    owned_pet_ids: &[u32],
+    project: F,
+) -> Option<u32>
+where
+    F: Fn(Vec3) -> Option<Vec3>,
+{
+    stack
+        .ids
+        .retain(|id| Some(*id) != current && entities.iter().any(|e| e.id == *id));
+
+    if stack.ids.is_empty() {
+        let order =
+            build_tab_candidates(entities, from, self_id, party_ids, owned_pet_ids, &project);
+        stack.ids = order
+            .into_iter()
+            .filter(|id| Some(*id) != current)
+            .collect();
+    }
+    let next = stack.ids.pop_front()?;
+    stack.idle_secs = 0.0;
+    stack.last_emitted = Some(next);
+    Some(next)
+}
+
+pub fn tab_cycle_invalidate_system(
+    target: Res<Target>,
+    time: Res<Time>,
+    mut stack: ResMut<TabCycleStack>,
+) {
+    stack.idle_secs += time.delta_secs();
+    if stack.idle_secs > TAB_CYCLE_IDLE_RESET_SECS {
+        stack.ids.clear();
+    }
+    if target.is_changed() && target.id != stack.last_emitted {
+        stack.ids.clear();
+        stack.last_emitted = target.id;
+    }
+}
+
+const FP_LOCK_PITCH_RATE: f32 = 3.0;
+
+const TARGET_HEAD_OFFSET_Y: f32 = 1.5;
+
+/// First-person lock-on pitch polish: the eye levels onto the target's head at
+/// a capped rate. The chase camera gets no polish - it is free and is never
+/// pulled toward the character's heading.
+pub fn camera_polish_system(
+    time: Res<Time>,
+    mode: Res<InputMode>,
+    camera_mode: Res<CameraMode>,
+    lock_on: Res<LockOn>,
+    mut chase: ResMut<ChaseCamera>,
+    self_q: Query<&Transform, (With<IsSelf>, Without<OperatorCamera>)>,
+    target_q: Query<(&WorldEntity, &Transform), Without<OperatorCamera>>,
+) {
+    if !matches!(*mode, InputMode::World) || !matches!(*camera_mode, CameraMode::FirstPerson) {
+        return;
+    }
+    let Some(target_id) = lock_on.target_id else {
+        return;
+    };
+    let Ok(self_t) = self_q.single() else {
+        return;
+    };
+    let mut target_pos: Option<Vec3> = None;
+    for (we, t) in target_q.iter() {
+        if we.id == target_id {
+            target_pos = Some(t.translation);
+            break;
+        }
+    }
+    let Some(target_pos) = target_pos else {
+        return;
+    };
+
+    let eye = self_t.translation + Vec3::Y * kuluu_render::first_person_eye_y(None);
+    let head = target_pos + Vec3::Y * TARGET_HEAD_OFFSET_Y;
+    let to_head = head - eye;
+
+    let horiz = (to_head.x * to_head.x + to_head.z * to_head.z).sqrt();
+    if horiz < 1e-4 && to_head.y.abs() < 1e-4 {
+        return;
+    }
+
+    let desired_pitch = to_head
+        .y
+        .atan2(horiz)
+        .clamp(ChaseCamera::FP_PITCH_MIN, ChaseCamera::FP_PITCH_MAX);
+    let max_step = FP_LOCK_PITCH_RATE * time.delta_secs();
+    let diff = desired_pitch - chase.pitch;
+    let step = diff.clamp(-max_step, max_step);
+    chase.pitch += step;
+}
+
+const CYCLE_NDC_X_LIMIT: f32 = 1.1;
+
+const CYCLE_NDC_Y_LIMIT: f32 = 1.6;
+
+const TAB_CYCLE_IDLE_RESET_SECS: f32 = 2.0;
+
+const NDC_PENALTY_YALMS: f32 = 10.0;
+
+const TAB_SAMPLE_HEIGHTS: [f32; 5] = [0.0, 0.5, 1.0, 1.5, 2.0];
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use kuluu_render::KeyBind;
+    use kuluu_snapshot::{Entity as WireEntity, EntityKind, Vec3 as WireVec3};
+
+    fn movement_app() -> (App, mpsc::Receiver<AgentCommand>) {
+        movement_app_with_schedule(Update)
+    }
+
+    fn movement_app_with_schedule(
+        schedule: impl bevy::ecs::schedule::ScheduleLabel,
+    ) -> (App, mpsc::Receiver<AgentCommand>) {
+        let mut app = App::new();
+        let (tx, rx) = mpsc::channel(32);
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<Bindings>()
+            .init_resource::<SceneState>()
+            .insert_resource(CommandTx(tx))
+            .init_resource::<InputMode>()
+            .init_resource::<CameraMode>()
+            .init_resource::<LockOn>()
+            .init_resource::<AutoRun>()
+            .init_resource::<ChaseCamera>()
+            .init_resource::<HeadingTurnAccum>()
+            .init_resource::<DispatchLocals>()
+            .init_resource::<LocalPlayerPrediction>()
+            .init_resource::<kuluu_render::dat_mzb::MzbCollisionGeometry>()
+            .init_resource::<kuluu_render::dat_mzb::LastAutoLoadedZone>()
+            .init_resource::<kuluu_render::dat_mzb::LoadMzbInFlight>()
+            .init_resource::<kuluu_render::ViewFov>()
+            .init_resource::<kuluu_render::WheelZoom>()
+            .init_resource::<super::super::walker::obstacles::ObstacleSet>()
+            .init_resource::<kuluu_render::elevators::ZoneElevators>()
+            .init_resource::<kuluu_render::hud::HudPanels>()
+            .init_resource::<kuluu_render::minimap::input::MinimapHoverGate>()
+            .init_resource::<kuluu_render::MousePointer>()
+            .init_resource::<super::super::gamepad_input::PadStickIntent>()
+            .init_resource::<kuluu_render::combat_stance::RestStance>()
+            .init_resource::<kuluu_render::combat_stance::WalkMode>()
+            .init_resource::<kuluu_render::combat_stance::SelfMoveIntent>()
+            .init_resource::<kuluu_render::scene::TrackedEntities>()
+            .init_resource::<kuluu_render::ffxi_actor_render::SelfKnockback>()
+            .init_resource::<kuluu_render::cutscene::CutsceneMode>()
+            .init_resource::<kuluu_render::rotation_drives::SelfAuthoredHeading>()
+            .init_resource::<super::super::walker::debug::FieldDebug>()
+            .add_systems(
+                schedule,
+                (dispatch_movement_system, engage_locks_target_system),
+            );
+        let mut scene = app.world_mut().resource_mut::<SceneState>();
+        scene.snapshot.self_char_id = Some(1);
+        scene.snapshot.entities.push(ent(1, 0.0, 0.0));
+        (app, rx)
+    }
+    #[test]
+    fn wheel_zoom_preserves_fractional_input_across_render_rates() {
+        use bevy::input::mouse::{MouseButtonInput, MouseMotion, MouseScrollUnit, MouseWheel};
+        const RENDER_RATES: [u32; 4] = [30, 60, 120, 240];
+        const SCROLL_EVENTS: u32 = 12;
+        const SCROLL_DELTA: f32 = 0.25;
+        const EPSILON: f32 = 0.001;
+        for fps in RENDER_RATES {
+            let (mut app, _commands) = movement_app_with_schedule(FixedUpdate);
+            app.add_message::<MouseMotion>()
+                .add_message::<MouseButtonInput>()
+                .add_message::<MouseWheel>()
+                .add_message::<CursorMoved>()
+                .add_plugins(kuluu_render::MousePlugin);
+            app.insert_resource(Time::<Fixed>::from_hz(RETAIL_MOVE_TICKS_PER_SEC as f64));
+            app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+                Duration::from_secs_f64(1.0 / f64::from(fps)),
+            ));
+            app.insert_resource(slab_collision(0.0));
+            let file_id = {
+                let mut scene = app.world_mut().resource_mut::<SceneState>();
+                scene.snapshot.zone_id = Some(100);
+                kuluu_render::snapshot::effective_zone_file_id(&scene.snapshot)
+            };
+            app.world_mut()
+                .resource_mut::<kuluu_render::dat_mzb::LastAutoLoadedZone>()
+                .file_id = file_id;
+            app.update();
+            let initial = app.world().resource::<kuluu_render::ViewFov>().focal_length;
+            for frame in 0..fps + SCROLL_EVENTS {
+                if frame < SCROLL_EVENTS {
+                    app.world_mut().write_message(MouseWheel {
+                        unit: MouseScrollUnit::Pixel,
+                        x: 0.0,
+                        y: SCROLL_DELTA,
+                        window: Entity::PLACEHOLDER,
+                        phase: bevy::input::touch::TouchPhase::Moved,
+                    });
+                }
+                app.update();
+            }
+            let expected = initial
+                + SCROLL_EVENTS as f32
+                    * SCROLL_DELTA
+                    * kuluu_render::ViewFov::WHEEL_FRAMES_PER_NOTCH as f32
+                    * kuluu_render::ViewFov::FOCAL_STEP_PER_TICK;
+            let actual = app.world().resource::<kuluu_render::ViewFov>().focal_length;
+            assert!(
+                (actual - expected).abs() < EPSILON,
+                "{fps} FPS: {actual} != {expected}"
+            );
+            assert_eq!(
+                app.world()
+                    .resource::<kuluu_render::WheelZoom>()
+                    .frames_owed(),
+                0
+            );
+        }
+    }
+
+    #[test]
+    fn movement_waits_for_current_zone_floor_before_sending_positions() {
+        let (mut app, mut commands) = movement_app();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .zone_id = Some(100);
+        for _ in 0..120 {
+            app.world_mut()
+                .resource_mut::<Time<Fixed>>()
+                .advance_by(Duration::from_secs_f32(1.0 / 60.0));
+            app.update();
+        }
+        assert!(!app.world().resource::<LocalPlayerPrediction>().initialized);
+        assert!(commands.try_recv().is_err());
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::KeyW);
+        app.update();
+        assert!(!app.world().resource::<LocalPlayerPrediction>().initialized);
+        assert!(commands.try_recv().is_err());
+    }
+
+    /// Engage lock lifecycle: the goal flipping to Engaged on send does not
+    /// lock (the server has not accepted, so its animation byte is still
+    /// NONE); the acceptance — the animation byte flipping to ATTACK — fires
+    /// the lock; the in-fight H release is not re-applied while the goal
+    /// stays Engaged; a re-engage onto a different target moves the lock at
+    /// once (the Switch Target commit, with no swing-delay validation); the
+    /// goal leaving Engaged does not clear the lock — H is the release.
+    #[test]
+    fn engage_locks_on_server_accept() {
+        let (mut app, _rx) = movement_app();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .current_goal = Some(kuluu_snapshot::ReactorGoal::Engaged {
+            target_id: 2,
+            attack_issued: false,
+        });
+        app.update();
+        assert!(
+            app.world().resource::<LockOn>().target_id.is_none(),
+            "a send-time engage must not lock before the server accepts"
+        );
+
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_server_status = ffxi_proto::decode::animation::ATTACK;
+        app.update();
+        assert_eq!(
+            app.world().resource::<LockOn>().target_id,
+            Some(2),
+            "the server's accepted engage must lock the target"
+        );
+
+        app.world_mut().resource_mut::<LockOn>().target_id = None;
+        app.update();
+        assert!(
+            app.world().resource::<LockOn>().target_id.is_none(),
+            "the in-fight H release must not be re-applied while the goal stays Engaged"
+        );
+
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .current_goal = Some(kuluu_snapshot::ReactorGoal::Engaged {
+            target_id: 3,
+            attack_issued: false,
+        });
+        app.update();
+        assert_eq!(app.world().resource::<LockOn>().target_id, Some(3));
+
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .current_goal = Some(kuluu_snapshot::ReactorGoal::Idle);
+        app.update();
+        assert_eq!(app.world().resource::<LockOn>().target_id, Some(3));
+    }
+
+    #[test]
+    fn autonomous_movement_tracks_small_snapshot_steps_without_manual_commands() {
+        let goals = [
+            kuluu_snapshot::ReactorGoal::Following {
+                target_id: 2,
+                distance: 1.0,
+            },
+            kuluu_snapshot::ReactorGoal::Pathing {
+                x: 3.0,
+                y: 0.0,
+                z: 0.0,
+                waypoints_remaining: 1,
+            },
+        ];
+        for goal in goals {
+            let (mut app, mut commands) = movement_app();
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .current_goal = Some(goal);
+            for x in [0.0, 0.25, 0.5] {
+                app.world_mut()
+                    .resource_mut::<SceneState>()
+                    .snapshot
+                    .self_pos
+                    .pos
+                    .x = x;
+                app.update();
+                assert_eq!(app.world().resource::<LocalPlayerPrediction>().pos.x, x);
+                assert!(commands.try_recv().is_err());
+            }
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.current_goal = Some(kuluu_snapshot::ReactorGoal::Idle);
+            scene.snapshot.self_pos.pos.x = 0.75;
+            app.update();
+            assert_eq!(app.world().resource::<LocalPlayerPrediction>().pos.x, 0.75);
+        }
+    }
+
+    /// Spawns the self actor (world id 1, matching self_char_id) the way the
+    /// game lays it out: the render actor on its own root, the tracked wire
+    /// entity linked to it through FfxiRenderRoot. The weapon starts mid-draw.
+    /// Returns the root, which carries the engage machine.
+    fn spawn_drawing_self_actor(app: &mut App) -> Entity {
+        let root = app
+            .world_mut()
+            .spawn(kuluu_render::ffxi_actor_render::render_actor_stub(1))
+            .id();
+        let wire = app
+            .world_mut()
+            .spawn(kuluu_render::ffxi_actor_render::FfxiRenderRoot(root))
+            .id();
+        app.world_mut()
+            .resource_mut::<kuluu_render::scene::TrackedEntities>()
+            .by_id
+            .insert(1, wire);
+        let mut actor = app.world_mut().entity_mut(root);
+        actor
+            .get_mut::<kuluu_render::ffxi_actor_render::FfxiRenderActor>()
+            .expect("the self actor stub was just spawned")
+            .set_engage_for_test(true);
+        root
+    }
+
+    /// A knockback shove moves the player through the walker on a tick where
+    /// the keys are held and the draw hold is on: the lock zeroes the keys, the
+    /// shove still lands, and the walker takes it exactly once.
+    #[cfg(not(feature = "enhanced-engage-move-lock-off"))]
+    #[test]
+    fn knockback_shove_moves_the_held_player_once() {
+        let mut drive = MoveDrive::new();
+        spawn_drawing_self_actor(&mut drive.app);
+        let (_, start) = drive.tick();
+        drive.press(KeyCode::KeyW);
+        {
+            let mut kb = drive
+                .app
+                .world_mut()
+                .resource_mut::<kuluu_render::ffxi_actor_render::SelfKnockback>();
+            kb.pending = bevy::math::Vec2::new(1.5, 0.0);
+            kb.active = true;
+        }
+        let (_, shoved) = drive.tick();
+        assert!(
+            (shoved.x - start.x - 1.5).abs() < 0.05 && (shoved.y - start.y).abs() < 0.05,
+            "the shove must move the held player by itself: {start:?} -> {shoved:?}"
+        );
+        let taken = drive
+            .app
+            .world()
+            .resource::<kuluu_render::ffxi_actor_render::SelfKnockback>()
+            .pending;
+        assert_eq!(
+            taken,
+            bevy::math::Vec2::ZERO,
+            "the walker takes the shove once"
+        );
+        let (_, held) = drive.tick();
+        assert!(
+            (held - shoved).length() < 1e-3,
+            "with the shove spent and the lock on, W moves nothing: {shoved:?} -> {held:?}"
+        );
+    }
+
+    /// The knockback lock alone, no shove, holds the player like the draw does
+    /// and releases with the run.
+    #[test]
+    fn knockback_lock_holds_and_releases() {
+        let mut drive = MoveDrive::new();
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<kuluu_render::ffxi_actor_render::SelfKnockback>()
+            .active = true;
+        drive.press(KeyCode::KeyW);
+        let locked = drive.run(SETTLE_TICKS);
+        assert_eq!(
+            locked.last().expect("ticks").1,
+            locked.first().expect("ticks").1,
+            "the knockback lock must hold the player"
+        );
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<kuluu_render::ffxi_actor_render::SelfKnockback>()
+            .active = false;
+        let free = drive.run(SETTLE_TICKS);
+        assert_ne!(
+            free.last().expect("ticks").1,
+            locked.last().expect("ticks").1,
+            "the run over, the same key moves"
+        );
+    }
+
+    /// The gate must reach the actor through the wire entity's root link; a
+    /// render actor sitting on the tracked entity itself is not the game's
+    /// layout and must not satisfy it.
+    #[cfg(not(feature = "enhanced-engage-move-lock-off"))]
+    #[test]
+    fn hold_resolves_the_actor_through_the_root_link_only() {
+        let mut drive = MoveDrive::new();
+        let wire = drive
+            .app
+            .world_mut()
+            .spawn(kuluu_render::ffxi_actor_render::render_actor_stub(1))
+            .id();
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<kuluu_render::scene::TrackedEntities>()
+            .by_id
+            .insert(1, wire);
+        drive
+            .app
+            .world_mut()
+            .entity_mut(wire)
+            .get_mut::<kuluu_render::ffxi_actor_render::FfxiRenderActor>()
+            .expect("the stub was just spawned")
+            .set_engage_for_test(true);
+        drive.press(KeyCode::KeyW);
+        let ticks = drive.run(SETTLE_TICKS);
+        assert_ne!(
+            ticks.last().expect("ticks").1,
+            ticks.first().expect("ticks").1,
+            "an actor on the wire entity is not the self actor; nothing holds"
+        );
+    }
+
+    #[test]
+    fn running_event_holds_the_player_between_frames() {
+        let mut drive = MoveDrive::new();
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<kuluu_render::cutscene::CutsceneMode>()
+            .active = true;
+        drive.press(KeyCode::KeyW);
+        let held = drive.run(SETTLE_TICKS);
+        assert_eq!(
+            held.last().expect("ticks").1,
+            held.first().expect("ticks").1,
+            "the event must hold the player through its waits"
+        );
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<kuluu_render::cutscene::CutsceneMode>()
+            .active = false;
+        let free = drive.run(SETTLE_TICKS);
+        assert_ne!(
+            free.last().expect("ticks").1,
+            held.last().expect("ticks").1,
+            "the event over, the same key moves"
+        );
+    }
+
+    /// Retail's one real player lock: the weapon draw holds the player in
+    /// place, and once the weapon is fully out (Engaged) the same input moves.
+    /// The gated build lifts this hold by default, so it pins the retail side
+    /// only.
+    #[cfg(not(feature = "enhanced-engage-move-lock-off"))]
+    #[test]
+    fn draw_and_sheathe_hold_the_player() {
+        let mut drive = MoveDrive::new();
+        let ent = spawn_drawing_self_actor(&mut drive.app);
+
+        drive.press(KeyCode::KeyW);
+        let held = drive.run(SETTLE_TICKS);
+        let start = held.first().expect("ticks");
+        assert_eq!(
+            held.last().expect("ticks").1,
+            start.1,
+            "the draw must hold the player in place"
+        );
+
+        let mut actor = drive.app.world_mut().entity_mut(ent);
+        actor
+            .get_mut::<kuluu_render::ffxi_actor_render::FfxiRenderActor>()
+            .expect("the self actor stub was just spawned")
+            .set_engage_for_test(false);
+        let free = drive.run(SETTLE_TICKS);
+        assert_ne!(
+            free.last().expect("ticks").1,
+            start.1,
+            "an out weapon must move on the same input"
+        );
+    }
+
+    #[cfg(feature = "enhanced-engage-move-lock-off")]
+    #[test]
+    fn gated_build_moves_freely_during_the_draw() {
+        let mut drive = MoveDrive::new();
+        spawn_drawing_self_actor(&mut drive.app);
+        // engage_anim_lock defaults to false: the gated build lifts the hold.
+        drive.press(KeyCode::KeyW);
+        let ticks = drive.run(SETTLE_TICKS);
+        assert_ne!(
+            ticks.last().expect("ticks").1,
+            ticks.first().expect("ticks").1,
+            "the gated build must move during the draw"
+        );
+    }
+
+    #[cfg(feature = "enhanced-engage-move-lock-off")]
+    #[test]
+    fn engage_anim_lock_forces_the_hold() {
+        let mut drive = MoveDrive::new();
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<kuluu_render::hud::HudPanels>()
+            .engage_anim_lock = true;
+        spawn_drawing_self_actor(&mut drive.app);
+        drive.press(KeyCode::KeyW);
+        let ticks = drive.run(SETTLE_TICKS);
+        assert_eq!(
+            ticks.last().expect("ticks").1,
+            ticks.first().expect("ticks").1,
+            "the Debug row must force the retail hold back on"
+        );
+    }
+
+    #[test]
+    fn scripted_walk_render_contract() {
+        use kuluu_render::combat_stance::SelfMoveIntent;
+        use kuluu_render::{CurrRenderPos, PrevRenderPos};
+        const FIXED_HZ: f32 = 60.0;
+        const SPEED: f32 = 1.3;
+        const STEPS: usize = 60;
+        const EPSILON: f32 = 0.00001;
+        let dt = Duration::from_secs_f32(1.0 / FIXED_HZ);
+        let source_period = kuluu_session::session::SESSION_TICK_PERIOD.as_secs_f32();
+        let frames_per_sample = (source_period * FIXED_HZ).round() as usize;
+        let (mut app, mut commands) = movement_app();
+        app.insert_resource(Time::<Fixed>::from_hz(FIXED_HZ as f64));
+        let actor = app
+            .world_mut()
+            .spawn((IsSelf, PrevRenderPos(Vec3::ZERO), CurrRenderPos(Vec3::ZERO)))
+            .id();
+        app.add_systems(
+            Update,
+            apply_self_prediction_system.after(dispatch_movement_system),
+        );
+        app.update();
+        app.insert_resource(InputMode::Dialog(kuluu_render::DialogCursor::default()));
+        let mut previous = 0.0;
+        let mut target = 0.0;
+        for frame in 0..STEPS {
+            if frame % frames_per_sample == 0 {
+                target += SPEED * source_period;
+                app.world_mut()
+                    .resource_mut::<SceneState>()
+                    .snapshot
+                    .self_pos
+                    .pos
+                    .x = target;
+            }
+            app.world_mut().resource_mut::<Time<Fixed>>().advance_by(dt);
+            app.world_mut().run_schedule(Update);
+            let rendered = app.world().get::<CurrRenderPos>(actor).unwrap().0.x;
+            let delta = rendered - previous;
+            assert!(
+                (delta - SPEED / FIXED_HZ).abs() < EPSILON,
+                "frame {frame}: scripted movement must advance every render tick, delta={delta}"
+            );
+            assert!(rendered <= target + EPSILON);
+            assert_eq!(
+                app.world().resource::<SceneState>().snapshot.self_pos.pos.x,
+                target
+            );
+            let intent = app.world().resource::<SelfMoveIntent>();
+            assert!(
+                intent.moving,
+                "frame {frame}: scripted movement must animate"
+            );
+            assert!(
+                intent.walking(false),
+                "event speed must select walk even with the run toggle"
+            );
+            assert_eq!(intent.strafe, 0.0);
+            assert!(
+                commands.try_recv().is_err(),
+                "render interpolation must not send player movement"
+            );
+            previous = rendered;
+        }
+        for _ in 0..frames_per_sample {
+            app.world_mut().resource_mut::<Time<Fixed>>().advance_by(dt);
+            app.world_mut().run_schedule(Update);
+        }
+        assert!(!app.world().resource::<SelfMoveIntent>().moving);
+        assert!(!app.world().resource::<SelfMoveIntent>().walking(true));
+        assert!((app.world().get::<CurrRenderPos>(actor).unwrap().0.x - target).abs() < EPSILON);
+
+        target += SPEED * source_period;
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_pos
+            .pos
+            .x = target;
+        app.world_mut().resource_mut::<Time<Fixed>>().advance_by(dt);
+        app.world_mut().run_schedule(Update);
+        assert!(app.world().resource::<LocalPlayerPrediction>().pos.x < target);
+        app.insert_resource(InputMode::World);
+        app.world_mut().run_schedule(Update);
+        let prediction = app.world().resource::<LocalPlayerPrediction>();
+        assert_eq!(
+            prediction.pos.x, target,
+            "event exit preserves the authoritative terminal position"
+        );
+        assert!(prediction.dialog_walk.is_none());
+        assert_eq!(
+            app.world().resource::<SelfMoveIntent>().scripted_speed,
+            None
+        );
+        assert!(commands.try_recv().is_err());
+
+        app.insert_resource(InputMode::Dialog(kuluu_render::DialogCursor::default()));
+        let discontinuity = target + PREDICTION_RESYNC_YALMS * 2.0;
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_pos
+            .pos
+            .x = discontinuity;
+        app.world_mut().run_schedule(Update);
+        assert_eq!(
+            app.world().resource::<LocalPlayerPrediction>().pos.x,
+            discontinuity
+        );
+        assert!(!app.world().resource::<SelfMoveIntent>().moving);
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.zone_generation += 1;
+            scene.snapshot.self_pos.pos.x = target;
+        }
+        app.world_mut().run_schedule(Update);
+        assert_eq!(
+            app.world().resource::<LocalPlayerPrediction>().pos.x,
+            target
+        );
+        assert!(app
+            .world()
+            .resource::<LocalPlayerPrediction>()
+            .dialog_walk
+            .is_none());
+        assert!(commands.try_recv().is_err());
+    }
+
+    #[test]
+    fn same_zone_generation_change_resets_short_warp_and_fall_state() {
+        let (mut app, _) = movement_app();
+        app.insert_resource(slab_collision(0.0));
+        let file_id = {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.zone_id = Some(100);
+            kuluu_render::snapshot::effective_zone_file_id(&scene.snapshot)
+        };
+        app.world_mut()
+            .resource_mut::<kuluu_render::dat_mzb::LastAutoLoadedZone>()
+            .file_id = file_id;
+        app.update();
+        assert!(app.world().resource::<LocalPlayerPrediction>().initialized);
+        {
+            let mut locals = app.world_mut().resource_mut::<DispatchLocals>();
+            locals.walker.mode = super::super::walker::WalkMode::Airborne { vy: -20.0 };
+            locals.walker.grad = Vec2::ONE;
+        }
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.zone_generation += 1;
+            scene.snapshot.self_pos.pos.x = 1.0;
+        }
+        app.update();
+        let prediction = app.world().resource::<LocalPlayerPrediction>();
+        assert_eq!(prediction.pos, Vec3::X);
+        let locals = app.world().resource::<DispatchLocals>();
+        assert!(matches!(
+            locals.walker.mode,
+            super::super::walker::WalkMode::Stopped
+        ));
+        assert_eq!(locals.walker.grad, Vec2::ZERO);
+    }
+
+    #[test]
+    fn movement_exit_clears_prediction_and_walker_state() {
+        let mut app = App::new();
+        app.init_resource::<DispatchLocals>()
+            .insert_resource(kuluu_render::combat_stance::SelfMoveIntent {
+                moving: true,
+                scripted_speed: Some(1.3),
+                ..default()
+            })
+            .insert_resource(LocalPlayerPrediction {
+                pos: Vec3::ONE,
+                initialized: true,
+                snapshot_driven: true,
+                dialog_walk: Some(DialogWalk::new(Vec3::ONE)),
+            })
+            .add_systems(Update, reset_local_movement);
+        app.world_mut().resource_mut::<DispatchLocals>().walker.mode =
+            super::super::walker::WalkMode::Airborne { vy: -20.0 };
+        app.update();
+        assert!(!app.world().resource::<LocalPlayerPrediction>().initialized);
+        assert!(app
+            .world()
+            .resource::<LocalPlayerPrediction>()
+            .dialog_walk
+            .is_none());
+        assert_eq!(
+            *app.world()
+                .resource::<kuluu_render::combat_stance::SelfMoveIntent>(),
+            default()
+        );
+        assert!(matches!(
+            app.world().resource::<DispatchLocals>().walker.mode,
+            super::super::walker::WalkMode::Stopped
+        ));
+    }
+
+    #[test]
+    fn recovery_tracker_waits_then_latches_until_the_report_changes() {
+        const TICK: f32 = 1.0 / 60.0;
+        let candidate = GroundRecoveryCandidate {
+            zone_id: 100,
+            self_id: 7,
+            reported_pos: Vec3::ZERO,
+            recovered_z: -5.319,
+        };
+        let mut tracker = GroundRecoveryTracker::default();
+        let mut ticks = 0;
+        while !tracker.observe(Some(candidate), TICK) {
+            ticks += 1;
+            assert!(ticks < 1000, "debounce never fired while under the floor");
+        }
+        assert!(
+            (ticks as f32 * TICK - UNDER_FLOOR_RECOVERY_SECS).abs() < TICK,
+            "fired after {ticks} ticks, expected ~{UNDER_FLOOR_RECOVERY_SECS}s"
+        );
+        tracker.mark_queued();
+        assert!(
+            !tracker.observe(Some(candidate), UNDER_FLOOR_RECOVERY_SECS * 2.0),
+            "one bad reported pose must enqueue at most one correction"
+        );
+        assert!(!tracker.observe(None, 0.0));
+        assert!(!tracker.observe(Some(candidate), TICK));
+    }
+
+    #[test]
+    fn recovery_tracker_does_not_accumulate_across_columns() {
+        let first = GroundRecoveryCandidate {
+            zone_id: 100,
+            self_id: 7,
+            reported_pos: Vec3::ZERO,
+            recovered_z: -5.319,
+        };
+        let second = GroundRecoveryCandidate {
+            reported_pos: Vec3::new(GROUND_CORRECTION_XY_EPSILON_YALMS * 2.0, 0.0, 0.0),
+            ..first
+        };
+        let mut tracker = GroundRecoveryTracker::default();
+        assert!(!tracker.observe(Some(first), UNDER_FLOOR_RECOVERY_SECS * 0.9));
+        assert!(
+            !tracker.observe(Some(second), UNDER_FLOOR_RECOVERY_SECS * 0.2),
+            "time from another collision column must not satisfy the debounce"
+        );
+    }
+
+    /// A single up-facing slab at bevy y = `floor_y` spanning the origin
+    /// column, enough for `ground_step`/`ground_nearest` to resolve.
+    fn slab_collision(floor_y: f32) -> kuluu_render::dat_mzb::MzbCollisionGeometry {
+        use kuluu_render::dat_mzb::{
+            build_collision_geometry, MzbCollisionGeometry, MzbInstance, MzbSubMesh,
+        };
+        const HALF: f32 = 10.0;
+        let sub = MzbSubMesh {
+            positions: vec![
+                [-HALF, floor_y, -HALF],
+                [HALF, floor_y, -HALF],
+                [HALF, floor_y, HALF],
+                [-HALF, floor_y, HALF],
+            ],
+            indices: vec![0, 1, 2, 0, 2, 3],
+            tri_terrain: vec![0, 0],
+            tri_normal: vec![[0.0, 1.0, 0.0], [0.0, 1.0, 0.0]],
+            tri_camera_transparent: vec![false, false],
+            flags: 0,
+        };
+        let inst = MzbInstance {
+            submesh_idx: 0,
+            bevy_transform: bevy::prelude::Transform::IDENTITY,
+            water_height_bevy: None,
+            lighting: None,
+            sub_area_link: 0,
+        };
+        MzbCollisionGeometry::from_block(build_collision_geometry(&[sub], &[inst], None))
+    }
+
+    /// A [`LoadMzbInFlight`] holding one outstanding zone-geometry load, as the
+    /// window where `sub_area_activation` has retired a block and its
+    /// replacement has not installed yet.
+    fn one_load_in_flight() -> kuluu_render::dat_mzb::LoadMzbInFlight {
+        use kuluu_render::dat_mzb::{LoadMzbInFlight, LoadedZoneGeom};
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(bevy::tasks::TaskPool::new);
+        let task = bevy::tasks::AsyncComputeTaskPool::get().spawn(async {
+            LoadedZoneGeom {
+                submeshes: std::sync::Arc::new(Vec::new()),
+                instances: std::sync::Arc::new(Vec::new()),
+                mmb_spawns: Err(String::from("test stub")),
+            }
+        });
+        let mut in_flight = LoadMzbInFlight::default();
+        in_flight.tasks.insert((0, None, None), (Vec::new(), task));
+        in_flight
+    }
+
+    /// The CS (dialog-driven) feet lift to the MZB floor when the scripted
+    /// height sits below it, and hold the scripted height when the floor is at
+    /// or below the feet (a downward snap would read as a fall the script did
+    /// not author).
+    #[test]
+    fn dialog_feet_lift_to_the_floor_when_the_scripted_height_sits_below_it() {
+        // Floor at bevy y = 10.0 (wire z = -10.0).
+        const FLOOR_BEVY_Y: f32 = 10.0;
+        let collision = slab_collision(FLOOR_BEVY_Y);
+
+        // Feet 0.2 yalms in the floor: wire z = -9.8 (bevy y = 9.8), within
+        // MAX_GROUND_STEP_UP of the floor, so ground_step resolves it.
+        let in_floor = Vec3::new(0.0, 0.0, -9.8);
+        let lifted = ground_dialog_feet_wire_z(&collision, in_floor);
+        assert!(
+            (lifted - (-FLOOR_BEVY_Y)).abs() < 1e-3,
+            "feet below the floor must lift to it, got {lifted}"
+        );
+
+        // Feet already on the floor: wire z = -10.0 (bevy y = 10.0).
+        let on_floor = Vec3::new(0.0, 0.0, -FLOOR_BEVY_Y);
+        let held = ground_dialog_feet_wire_z(&collision, on_floor);
+        assert!(
+            (held - on_floor.z).abs() < 1e-3,
+            "feet already on the floor must not re-snap, got {held}"
+        );
+
+        // Feet above the floor: wire z = -10.5 (bevy y = 10.5), floating. The
+        // floor is below the feet, so a downward snap is refused.
+        let above = Vec3::new(0.0, 0.0, -10.5);
+        let floating = ground_dialog_feet_wire_z(&collision, above);
+        assert!(
+            (floating - above.z).abs() < 1e-3,
+            "feet above the floor must not snap down, got {floating}"
+        );
+    }
+
+    /// The wedge repro: feet at wire z = 0 (bevy y = 0) with the only floor a
+    /// full body above, past `MAX_GROUND_STEP_UP`.
+    const WEDGE_FLOOR_BEVY_Y: f32 = 5.0;
+    const WEDGE_POS: Vec3 = Vec3::new(0.0, 0.0, 0.0);
+
+    #[test]
+    fn wedged_candidate_repairs_the_reported_column() {
+        const ASSERT_EPSILON: f32 = 1e-3;
+        let collision = slab_collision(WEDGE_FLOOR_BEVY_Y);
+        let candidate = ground_recovery_candidate(
+            &collision,
+            &kuluu_render::dat_mzb::LoadMzbInFlight::default(),
+            &kuluu_render::elevators::ZoneElevators::default(),
+            Some(103),
+            Some(7),
+            WEDGE_POS,
+        )
+        .expect("the reported wire position is still wedged");
+        let cmd = ground_recovery_command(
+            candidate.zone_id,
+            candidate.self_id,
+            candidate.reported_pos.x,
+            candidate.reported_pos.y,
+            candidate.recovered_z,
+            7,
+        );
+
+        assert!(matches!(
+            cmd,
+            AgentCommand::GroundCorrection { x, y, z, heading, .. }
+                if x.abs() < ASSERT_EPSILON
+                    && y.abs() < ASSERT_EPSILON
+                    && (z + WEDGE_FLOOR_BEVY_Y).abs() < ASSERT_EPSILON
+                    && heading == 7
+        ));
+        assert!(
+            ground_recovery_candidate(
+                &collision,
+                &kuluu_render::dat_mzb::LoadMzbInFlight::default(),
+                &kuluu_render::elevators::ZoneElevators::default(),
+                Some(103),
+                Some(7),
+                Vec3::new(20.0, 0.0, 0.0),
+            )
+            .is_none(),
+            "a diagnosis from the origin column must not select another column's floor"
+        );
+    }
+
+    /// A rider mid-shaft is above every floor in the column, which is the wedge
+    /// signature exactly; the platform under the feet is what makes it not one.
+    #[test]
+    fn recovery_leaves_a_lift_rider_on_the_platform() {
+        use ffxi_dat::zone_interaction::ZoneInteraction;
+        use kuluu_render::elevators::{Shaft, ShaftDir, ZoneElevators};
+        const SHAFT: [u8; 4] = *b"@6l0";
+        const PLATFORM_HEIGHT: f32 = 12.0;
+        let collision = slab_collision(WEDGE_FLOOR_BEVY_Y);
+        let idle = kuluu_render::dat_mzb::LoadMzbInFlight::default();
+        let mut lifts = ZoneElevators::default();
+        lifts.insert_shaft(Shaft {
+            rect: ZoneInteraction {
+                position: [0.0, 0.0, 0.0],
+                rect_class: 0,
+                orientation: [0.0; 3],
+                size: [4.0, 40.0, 4.0],
+                source_id: ffxi_dat::datid::DatId(SHAFT),
+                dest_id: None,
+                param: 0,
+                terrain_flags: 0,
+                map_id: 0,
+                elevator_bottom_y: 0.0,
+                elevator_top_y: -PLATFORM_HEIGHT,
+            },
+            dir: ShaftDir::default(),
+        });
+        // WEDGE_POS is a proven wedge: feet a body below the only floor.
+        let rider = WEDGE_POS;
+        assert!(
+            ground_recovery_candidate(&collision, &idle, &lifts, Some(103), Some(7), rider)
+                .is_some(),
+            "no platform under the feet: the wedge recovery still fires"
+        );
+        lifts.set_height(u32::from_le_bytes(SHAFT), rider.z);
+        assert!(
+            ground_recovery_candidate(&collision, &idle, &lifts, Some(103), Some(7), rider)
+                .is_none(),
+            "carried by the platform: not a wedge"
+        );
+        lifts.set_height(u32::from_le_bytes(SHAFT), -PLATFORM_HEIGHT);
+        assert!(
+            ground_recovery_candidate(&collision, &idle, &lifts, Some(103), Some(7), rider)
+                .is_some(),
+            "the platform at the far floor carries nobody here"
+        );
+    }
+
+    #[test]
+    fn recovery_is_gated_while_zone_collision_is_still_loading() {
+        const TICK: f32 = 1.0 / 60.0;
+        let collision = slab_collision(WEDGE_FLOOR_BEVY_Y);
+        let loading = one_load_in_flight();
+        let idle = kuluu_render::dat_mzb::LoadMzbInFlight::default();
+        let mut tracker = GroundRecoveryTracker::default();
+
+        // Well past the debounce: an interior swap outlasts
+        // UNDER_FLOOR_RECOVERY_SECS, which is exactly why the debounce alone is
+        // not the gate.
+        let loading_ticks = (UNDER_FLOOR_RECOVERY_SECS * 4.0 / TICK) as u32;
+        for _ in 0..loading_ticks {
+            let candidate = ground_recovery_candidate(
+                &collision,
+                &loading,
+                &kuluu_render::elevators::ZoneElevators::default(),
+                Some(103),
+                Some(7),
+                WEDGE_POS,
+            );
+            assert!(
+                candidate.is_none(),
+                "recovered onto the shell while the collision set was incomplete"
+            );
+            assert!(!tracker.observe(candidate, TICK));
+        }
+
+        let mut fired = None;
+        for _ in 0..loading_ticks {
+            let candidate = ground_recovery_candidate(
+                &collision,
+                &idle,
+                &kuluu_render::elevators::ZoneElevators::default(),
+                Some(103),
+                Some(7),
+                WEDGE_POS,
+            );
+            if tracker.observe(candidate, TICK) {
+                fired = candidate;
+                break;
+            }
+        }
+        match fired {
+            Some(GroundRecoveryCandidate { recovered_z, .. }) => {
+                assert!(
+                    (recovered_z + WEDGE_FLOOR_BEVY_Y).abs() < 1e-3,
+                    "recovered to wire z {recovered_z}, expected the slab"
+                );
+            }
+            other => panic!("recovery must still fire on a real wedge once loaded, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn recovery_command_keeps_the_goal_and_only_rebases_its_own_override_column() {
+        use kuluu_session::reactor::{Goal, Reactor, ReactorConfig};
+        use kuluu_session::state::{AgentEvent, Position, Vec3 as WireVec3};
+
+        let collision = slab_collision(WEDGE_FLOOR_BEVY_Y);
+        let candidate = ground_recovery_candidate(
+            &collision,
+            &kuluu_render::dat_mzb::LoadMzbInFlight::default(),
+            &kuluu_render::elevators::ZoneElevators::default(),
+            Some(103),
+            Some(7),
+            WEDGE_POS,
+        )
+        .expect("the wedge column must produce a recovery");
+        let recovered_z = candidate.recovered_z;
+        let cmd = ground_recovery_command(103, 7, 0.0, 0.0, recovered_z, 0);
+
+        let mut r = Reactor::new(ReactorConfig::default());
+        r.observe_event(&AgentEvent::Connected {
+            account_id: 1,
+            char_id: 7,
+            character: "Tester".into(),
+            zone_id: 103,
+        });
+        r.handle_command(AgentCommand::Follow {
+            target_id: 7,
+            distance: 3.0,
+        });
+        let routing = r.handle_command(cmd.clone());
+        assert!(
+            routing.forward.is_some(),
+            "recovery never reached the wire: {routing:?}"
+        );
+        assert!(
+            matches!(r.current_goal(), Goal::Following { target_id: 7, .. }),
+            "recovery cancelled the player's follow: {:?}",
+            r.current_goal()
+        );
+
+        const OVERRIDE_TTL_MS: u32 = 5_000;
+        let forced_target = Position {
+            pos: WireVec3 {
+                x: 10.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            ..Position::default()
+        };
+        r.observe_event(&AgentEvent::ForcedMove {
+            mode: 0,
+            target: forced_target,
+            duration_ms: OVERRIDE_TTL_MS,
+        });
+        let routing = r.handle_command(cmd.clone());
+        assert!(
+            routing.forward.is_none(),
+            "a correction diagnosed in another column must not affect forced movement"
+        );
+        assert!(
+            matches!(r.current_override(), Some(ov) if ov.target.z.abs() < f32::EPSILON),
+            "a different forced-move column must keep its own height"
+        );
+
+        let matching = ground_recovery_command(103, 7, 10.0, 0.0, recovered_z, 0);
+        let routing = r.handle_command(matching);
+        assert!(
+            routing.forward.is_some(),
+            "a correction at the forced target may repair that target"
+        );
+        assert!(
+            matches!(r.current_override(), Some(ov) if (ov.target.z - recovered_z).abs() < 1e-6),
+            "the override's own column should retain the corrected height"
+        );
+    }
+
+    #[test]
+    fn recovery_debounce_restarts_after_the_load_gate_clears() {
+        let collision = slab_collision(WEDGE_FLOOR_BEVY_Y);
+        let loading = one_load_in_flight();
+        let idle = kuluu_render::dat_mzb::LoadMzbInFlight::default();
+        let mut tracker = GroundRecoveryTracker::default();
+        let candidate = ground_recovery_candidate(
+            &collision,
+            &loading,
+            &kuluu_render::elevators::ZoneElevators::default(),
+            Some(103),
+            Some(7),
+            WEDGE_POS,
+        );
+        assert!(candidate.is_none());
+        assert!(!tracker.observe(candidate, UNDER_FLOOR_RECOVERY_SECS * 10.0));
+        let candidate = ground_recovery_candidate(
+            &collision,
+            &idle,
+            &kuluu_render::elevators::ZoneElevators::default(),
+            Some(103),
+            Some(7),
+            WEDGE_POS,
+        );
+        assert!(
+            !tracker.observe(candidate, UNDER_FLOOR_RECOVERY_SECS * 0.5),
+            "gated time must not count toward the debounce"
+        );
+    }
+
+    #[test]
+    fn heal_toggle_alternates_stance_and_wire_mode() {
+        use kuluu_render::combat_stance::{RestKind, RestStance};
+        use kuluu_session::state::HealMode;
+
+        let (tx, mut rx) = mpsc::channel(4);
+        let cmd_tx = CommandTx(tx);
+        let mut stance = RestStance::default();
+
+        toggle_heal(&mut stance, &cmd_tx);
+        assert_eq!(stance.kind, RestKind::Heal);
+        assert!(matches!(
+            rx.try_recv(),
+            Ok(AgentCommand::Heal { mode: HealMode::On })
+        ));
+
+        toggle_heal(&mut stance, &cmd_tx);
+        assert_eq!(stance.kind, RestKind::None);
+        assert!(matches!(
+            rx.try_recv(),
+            Ok(AgentCommand::Heal {
+                mode: HealMode::Off
+            })
+        ));
+
+        stance.kind = RestKind::Sit;
+        toggle_heal(&mut stance, &cmd_tx);
+        assert_eq!(stance.kind, RestKind::Heal);
+    }
+
+    #[test]
+    fn forward_allowance_caps_at_contact() {
+        let a = forward_allowance((0.0, 0.0), (5.0, 0.0), 0.7);
+        assert!((a - 4.3).abs() < 1e-3, "got {a}");
+    }
+
+    #[test]
+    fn forward_allowance_zero_at_or_inside_contact() {
+        assert!(forward_allowance((0.0, 0.0), (0.7, 0.0), 0.7).abs() < 1e-6);
+
+        assert_eq!(forward_allowance((0.0, 0.0), (0.4, 0.0), 0.7), 0.0);
+    }
+
+    #[test]
+    fn radius_for_wire_kind_matches_state_source() {
+        assert_eq!(
+            radius_for_wire_kind(EntityKind::Pc),
+            kuluu_session::state::MODEL_RADIUS_PC
+        );
+        assert_eq!(
+            radius_for_wire_kind(EntityKind::Mob),
+            kuluu_session::state::MODEL_RADIUS_MOB
+        );
+        assert_eq!(
+            radius_for_wire_kind(EntityKind::Pet),
+            kuluu_session::state::MODEL_RADIUS_PET
+        );
+    }
+
+    fn target_dispatch_app() -> (App, mpsc::Receiver<AgentCommand>) {
+        let mut app = App::new();
+        let (tx, rx) = mpsc::channel(32);
+        app.init_resource::<kuluu_render::EventLog>()
+            .init_resource::<SceneState>()
+            .init_resource::<Target>()
+            .init_resource::<LockOn>()
+            .init_resource::<InputMode>()
+            .insert_resource(CommandTx(tx))
+            .add_systems(
+                Update,
+                (
+                    kuluu_render::scene::apply_server_retarget_system,
+                    dispatch_target_change_system,
+                )
+                    .chain(),
+            );
+        let mut state = app.world_mut().resource_mut::<SceneState>();
+        state.snapshot.entities = vec![ent(11, 0.0, 0.0), ent(22, 0.0, 0.0)];
+        state.dirty = true;
+        (app, rx)
+    }
+
+    /// `/assist` is the case that needs the round trip: `battleutils::
+    /// assistTarget` pushes s2c 0x058 without touching `m_battleTarget`
+    /// (vendor/server/src/map/utils/battleutils.cpp assistTarget), so the c2s 0x01A
+    /// ChangeTarget this dispatch sends back is what actually moves the server's
+    /// battle target (vendor/server/src/map/ai/ai_container.cpp CAIContainer::Internal_ChangeTarget calls
+    /// `SetBattleTargetID` for an engaged player). Swallowing it would leave
+    /// `CAttackState` swinging at the old mob.
+    #[test]
+    fn a_server_retarget_is_forwarded_as_change_target() {
+        let (mut app, mut commands) = target_dispatch_app();
+        app.world_mut().resource_mut::<Target>().id = Some(11);
+        app.update();
+        while commands.try_recv().is_ok() {}
+
+        app.world_mut()
+            .resource_mut::<kuluu_render::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::TargetChanged {
+                target_id: Some(22),
+            });
+        app.update();
+
+        assert_eq!(app.world().resource::<Target>().id, Some(22));
+        assert!(matches!(
+            commands.try_recv(),
+            Ok(AgentCommand::Action {
+                target_id: 22,
+                kind: ActionKind::ChangeTarget,
+                ..
+            })
+        ));
+    }
+
+    /// A repeat 0x058 for the target we already have must not deref `Target` at
+    /// all: LSB pushes one per `CPlayerController::Engage` and one per
+    /// `CAttackState::UpdateTarget` auto-target, and every change-detection tick
+    /// costs a c2s ChangeTarget.
+    #[test]
+    fn a_repeat_server_retarget_sends_nothing() {
+        let (mut app, mut commands) = target_dispatch_app();
+        app.world_mut().resource_mut::<Target>().id = Some(22);
+        app.update();
+        while commands.try_recv().is_ok() {}
+
+        app.world_mut()
+            .resource_mut::<kuluu_render::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::TargetChanged {
+                target_id: Some(22),
+            });
+        app.update();
+
+        assert!(
+            commands.try_recv().is_err(),
+            "a retarget onto the current target must not resend ChangeTarget"
+        );
+    }
+
+    /// Player targeting input after a server retarget still reaches the wire.
+    #[test]
+    fn a_local_retarget_after_a_server_retarget_is_still_sent() {
+        let (mut app, mut commands) = target_dispatch_app();
+        app.world_mut()
+            .resource_mut::<kuluu_render::EventLog>()
+            .push(kuluu_snapshot::ViewerEvent::TargetChanged {
+                target_id: Some(22),
+            });
+        app.update();
+        while commands.try_recv().is_ok() {}
+
+        app.world_mut().resource_mut::<Target>().id = Some(11);
+        app.update();
+        assert!(matches!(
+            commands.try_recv(),
+            Ok(AgentCommand::Action {
+                target_id: 11,
+                kind: ActionKind::ChangeTarget,
+                ..
+            })
+        ));
+    }
+
+    fn ent(id: u32, x: f32, y: f32) -> WireEntity {
+        ent_xyz(id, x, y, 0.0)
+    }
+
+    fn ent_xyz(id: u32, x: f32, y: f32, z: f32) -> WireEntity {
+        WireEntity {
+            id,
+            act_index: 0,
+            kind: EntityKind::Mob,
+            name: None,
+            pos: WireVec3 { x, y, z },
+            heading: 0,
+            hp_pct: None,
+            bt_target_id: 0,
+            name_vis: None,
+            face_target: 0,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: None,
+            animation: 0,
+            animationsub: 0,
+            mount: None,
+            status: 0,
+            char_flags: Default::default(),
+            monstrosity: false,
+        }
+    }
+
+    fn fake_proj(p: Vec3) -> Option<Vec3> {
+        Some(Vec3::new(p.x / 100.0, 0.0, 0.5))
+    }
+
+    fn culled_proj(p: Vec3) -> Option<Vec3> {
+        if p.x > 50.0 {
+            None
+        } else {
+            Some(Vec3::new(p.x / 100.0, 0.0, 0.5))
+        }
+    }
+
+    #[derive(Default)]
+    struct MoveKeys {
+        forward: bool,
+        backward: bool,
+        turn_left: bool,
+        turn_right: bool,
+        rotate_left: bool,
+        autorun: bool,
+        locked: bool,
+    }
+
+    fn resolve(k: MoveKeys) -> ResolvedMoveInputs {
+        resolve_move_inputs(
+            k.forward,
+            k.backward,
+            k.turn_left,
+            k.turn_right,
+            false,
+            false,
+            k.rotate_left,
+            false,
+            k.autorun,
+            k.locked,
+        )
+    }
+
+    /// The movement vector `deg` degrees off the aim, in the actor's own frame.
+    fn move_at(deg: f32) -> (f32, f32) {
+        let (sin, cos) = deg.to_radians().sin_cos();
+        (cos, sin)
+    }
+
+    #[test]
+    fn move_dir_buckets_split_at_the_retail_45_degree_quadrants() {
+        for deg in [0.0, 20.0, -20.0, 44.0, -44.0] {
+            let (f, s) = move_at(deg);
+            assert_eq!(
+                move_vec_dir_id(f, s),
+                MoveDirId::Forward,
+                "{deg} degrees off the aim is the forward quadrant"
+            );
+        }
+        for deg in [46.0, 90.0, 134.0, -46.0, -90.0, -134.0] {
+            let (f, s) = move_at(deg);
+            assert_eq!(
+                move_vec_dir_id(f, s),
+                MoveDirId::Side,
+                "{deg} degrees off the aim is a side quadrant"
+            );
+        }
+        for deg in [136.0, 180.0, -136.0] {
+            let (f, s) = move_at(deg);
+            assert_eq!(
+                move_vec_dir_id(f, s),
+                MoveDirId::Backward,
+                "{deg} degrees off the aim is the backward quadrant"
+            );
+        }
+        assert_eq!(move_vec_dir_id(0.0, 0.0), MoveDirId::Forward);
+    }
+
+    /// Both keyboard diagonals sit exactly on retail's `>= 0` tie-break, so
+    /// the bucket is decided by the sign pair, not by float noise: the
+    /// forward ones take the run speed, the backward ones the side step.
+    #[test]
+    fn diagonal_holds_land_on_retail_side_of_the_bucket_tie() {
+        for strafe in [1.0, -1.0] {
+            assert_eq!(
+                move_vec_dir_id(1.0, strafe),
+                MoveDirId::Forward,
+                "an exact 45-degree diagonal is retail's id 1"
+            );
+            assert_eq!(
+                move_vec_dir_id(-1.0, strafe),
+                MoveDirId::Side,
+                "an exact 135-degree diagonal is retail's id 2 or 4"
+            );
+        }
+    }
+
+    /// The wire speed LSB sends an unmounted PC: a 5 y/s run.
+    const BASE_SPEED: u8 = kuluu_session::state::BASE_PACKET_SPEED;
+    const BASE_RUN_YPS: f32 = 5.0;
+
+    fn close(got: f32, want: f32) -> bool {
+        (got - want).abs() < 1e-4
+    }
+
+    #[test]
+    fn free_run_is_full_speed_in_every_direction() {
+        assert_eq!(move_speed_yps(BASE_SPEED, false), BASE_RUN_YPS);
+        assert_eq!(move_step_speed_yps(None, BASE_SPEED, 1.0, false), 5.0);
+        assert_eq!(move_step_speed_yps(None, BASE_SPEED, 1.0, true), 10.0);
+        for dir in [MoveDirId::Side, MoveDirId::Backward] {
+            assert!(
+                move_step_speed_yps(Some(dir), BASE_SPEED, 1.0, false) < BASE_RUN_YPS,
+                "the locked-on {dir:?} step is the only one retail slows"
+            );
+        }
+        let walk = WALK_LOCK.scale();
+        assert!(close(
+            move_step_speed_yps(None, BASE_SPEED, walk, false),
+            BASE_RUN_YPS / 3.0
+        ));
+    }
+
+    const WALK_LOCK: kuluu_render::combat_stance::WalkMode =
+        kuluu_render::combat_stance::WalkMode { walking: true };
+
+    /// The forward walk-lock and the locked-on backpedal are both retail's
+    /// GetWalkSpeed, a third of the raw packet speed; the two paths through
+    /// `move_step_speed_yps` must not drift into two walk speeds.
+    #[test]
+    fn walk_lock_forward_and_locked_backpedal_share_one_walk_speed() {
+        for speed in [BASE_SPEED, 80, 255] {
+            let forward = move_step_speed_yps(None, speed, WALK_LOCK.scale(), false);
+            let backpedal = move_step_speed_yps(Some(MoveDirId::Backward), speed, 1.0, false);
+            let want = move_speed_yps(speed, false) / 3.0;
+            assert!(
+                close(forward, backpedal) && close(forward, want),
+                "speed {speed}: forward walk {forward}, backpedal {backpedal}, want {want}"
+            );
+        }
+    }
+
+    /// The side step paces the vertical merge when it outruns the walk; a
+    /// free run does not lose its own pace to a slower step.
+    #[test]
+    fn locked_steps_pace_the_vertical_merge_when_they_outrun_the_walk() {
+        let walk = WALK_LOCK.scale();
+        let merge = BASE_RUN_YPS * walk;
+        let side = move_step_speed_yps(Some(MoveDirId::Side), BASE_SPEED, walk, false);
+        assert!(
+            side > merge,
+            "the absolute side step outruns the walk-locked merge: {side} vs {merge}"
+        );
+        assert_eq!(ground_merge_pace_yps(merge, side), side);
+        assert_eq!(
+            ground_merge_pace_yps(
+                BASE_RUN_YPS,
+                move_step_speed_yps(None, BASE_SPEED, 1.0, false)
+            ),
+            BASE_RUN_YPS
+        );
+    }
+
+    /// The locked-on side step is a sixteenth of a yalm per 1/60 s tick
+    /// (3.75 y/s, three quarters of the 5 y/s base run); backwards is
+    /// GetWalkSpeed(), a third of the run (1.667 y/s). Mounted doubles the
+    /// run and halves the side divisor, so the side step keeps the same
+    /// three-quarter ratio; the backward step doubles out of its /30 tick
+    /// divisor. The side step is an absolute per-tick length, so a speed buff
+    /// does not widen it the way it widens the run. Bound sets speed 0: the
+    /// absolute side step must not walk out of it.
+    #[test]
+    fn locked_on_directional_speeds_match_retail() {
+        assert_eq!(
+            move_step_speed_yps(Some(MoveDirId::Forward), BASE_SPEED, 1.0, false),
+            BASE_RUN_YPS
+        );
+        assert_eq!(
+            move_step_speed_yps(Some(MoveDirId::Side), BASE_SPEED, 1.0, false),
+            3.75
+        );
+        let back = move_step_speed_yps(Some(MoveDirId::Backward), BASE_SPEED, 1.0, false);
+        assert!(
+            close(back, 1.666_666_7),
+            "locked backpedal is 1.667 y/s, got {back}"
+        );
+
+        assert_eq!(move_speed_yps(BASE_SPEED, true), 10.0);
+        assert_eq!(
+            move_step_speed_yps(Some(MoveDirId::Forward), BASE_SPEED, 1.0, true),
+            10.0
+        );
+        assert_eq!(
+            move_step_speed_yps(Some(MoveDirId::Side), BASE_SPEED, 1.0, true),
+            7.5
+        );
+        let back_mounted = move_step_speed_yps(Some(MoveDirId::Backward), BASE_SPEED, 1.0, true);
+        assert!(
+            close(back_mounted, 3.333_333_3),
+            "mounted backpedal is 3.333 y/s, got {back_mounted}"
+        );
+
+        const BUFFED_SPEED: u8 = 80;
+        assert_eq!(move_speed_yps(BUFFED_SPEED, false), 8.0);
+        assert_eq!(
+            move_step_speed_yps(Some(MoveDirId::Side), BUFFED_SPEED, 1.0, false),
+            3.75
+        );
+
+        for dir in [MoveDirId::Forward, MoveDirId::Side, MoveDirId::Backward] {
+            assert_eq!(move_step_speed_yps(Some(dir), 0, 1.0, false), 0.0);
+        }
+    }
+
+    /// StepControl doubles the run and clamps it at 30 y/s, but the backward
+    /// case reads GetWalkSpeed(), which neither the doubling nor the clamp
+    /// touches - only its /30 mounted tick divisor doubles it. A wire speed
+    /// whose mounted run clamps therefore still backpedals at 2 * 25.5/3.
+    #[test]
+    fn mounted_backpedal_is_the_uncapped_walk_speed() {
+        const CLAMPING_SPEED: u8 = 255;
+        assert_eq!(
+            move_speed_yps(CLAMPING_SPEED, true),
+            kuluu_session::state::MAX_MOVE_SPEED_YPS
+        );
+        let back = move_step_speed_yps(Some(MoveDirId::Backward), CLAMPING_SPEED, 1.0, true);
+        assert!(close(back, 17.0), "mounted backpedal is 17 y/s, got {back}");
+    }
+
+    /// Retail's per-tick lengths, restated independently of the constants under
+    /// test: a 5 y/s run over a 60 Hz movement tick is a twelfth of a yalm, and
+    /// a locked-on side step is a flat sixteenth.
+    const RUN_STEP: f32 = 5.0 / 60.0;
+    const LOCKED_SIDE_STEP: f32 = 1.0 / 16.0;
+    /// The locked-on backpedal is the walk speed, a third of the run.
+    const LOCKED_BACK_STEP: f32 = (5.0 / 3.0) / 60.0;
+
+    /// Far enough that `lock_forward_allowance` does not clamp the step under test.
+    const DRIVE_TARGET_DIST: f32 = 30.0;
+    /// Strafe has no default binding; the drive harness gives it a free key.
+    const DRIVE_STRAFE_LEFT: KeyCode = KeyCode::KeyX;
+
+    fn held_tick_yalms(locked: bool, keys: &[KeyCode]) -> f32 {
+        held_tick_yalms_toward(locked, keys, 0)
+    }
+
+    /// Yalms the real movement system advances the player over one retail tick
+    /// with `keys` held, standing on a flat floor at the base run speed, with
+    /// the lock-on target `DRIVE_TARGET_DIST` away along `target_heading`. The
+    /// fixed clock is pinned to the tick this harness advances by: bevy's own
+    /// 64 Hz default otherwise overwrites the delta whenever wall-clock time
+    /// lets a fixed step run inside `app.update()`. The first held tick turns
+    /// the body onto the run heading; the measured step is the settled one
+    /// after it.
+    fn held_tick_yalms_toward(locked: bool, keys: &[KeyCode], target_heading: u8) -> f32 {
+        let (mut app, _rx) = movement_app();
+        app.insert_resource(slab_collision(0.0));
+        app.insert_resource(Time::<Fixed>::from_hz(RETAIL_MOVE_TICKS_PER_SEC as f64));
+        app.world_mut()
+            .resource_mut::<Bindings>()
+            .insert(Action::StrafeLeft, KeyBind::new(DRIVE_STRAFE_LEFT));
+        let file_id = {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.zone_id = Some(100);
+            scene.snapshot.self_pos.speed = kuluu_session::state::BASE_PACKET_SPEED;
+            let (tx, ty) = heading_to_forward(target_heading);
+            scene
+                .snapshot
+                .entities
+                .push(ent(2, tx * DRIVE_TARGET_DIST, ty * DRIVE_TARGET_DIST));
+            kuluu_render::snapshot::effective_zone_file_id(&scene.snapshot)
+        };
+        app.world_mut()
+            .resource_mut::<kuluu_render::dat_mzb::LastAutoLoadedZone>()
+            .file_id = file_id;
+        if locked {
+            app.world_mut().resource_mut::<LockOn>().target_id = Some(2);
+        }
+        fn tick(app: &mut App) {
+            app.world_mut()
+                .resource_mut::<Time<Fixed>>()
+                .advance_by(Duration::from_secs_f32(1.0 / RETAIL_MOVE_TICKS_PER_SEC));
+            app.update();
+        }
+        tick(&mut app);
+        for key in keys {
+            app.world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .press(*key);
+        }
+        tick(&mut app);
+        let before = app.world().resource::<LocalPlayerPrediction>().pos;
+        tick(&mut app);
+        let after = app.world().resource::<LocalPlayerPrediction>().pos;
+        Vec2::new(after.x - before.x, after.y - before.y).length()
+    }
+
+    #[test]
+    fn directional_scaling_applies_only_while_locked_on() {
+        for keys in [
+            vec![KeyCode::KeyW],
+            vec![KeyCode::KeyS],
+            vec![DRIVE_STRAFE_LEFT],
+        ] {
+            let got = held_tick_yalms(false, &keys);
+            assert!(
+                close(got, RUN_STEP),
+                "free run is full speed in every direction: {keys:?} moved {got}, want {RUN_STEP}"
+            );
+        }
+
+        let forward = held_tick_yalms(true, &[KeyCode::KeyW]);
+        assert!(
+            close(forward, RUN_STEP),
+            "locked forward keeps the run speed, got {forward}"
+        );
+        let side = held_tick_yalms(true, &[KeyCode::KeyA]);
+        assert!(
+            close(side, LOCKED_SIDE_STEP),
+            "locked side-step is a sixteenth of a yalm per tick, got {side}"
+        );
+        let back = held_tick_yalms(true, &[KeyCode::KeyS]);
+        assert!(
+            close(back, LOCKED_BACK_STEP),
+            "locked backpedal is the walk speed, got {back}"
+        );
+    }
+
+    /// Both keyboard diagonals sit exactly on retail's bucket tie-break, so
+    /// the travel must not depend on where the target - and with it the body
+    /// heading the movement vector is built from - happens to sit: W+A is the
+    /// forward bucket at the full run, S+A a side one at the flat sixteenth.
+    /// A heading-dependent answer here is the float-noise bug.
+    #[test]
+    fn locked_diagonals_keep_one_speed_whatever_the_heading() {
+        for heading in [0u8, 37, 96, 200] {
+            let ahead = held_tick_yalms_toward(true, &[KeyCode::KeyW, KeyCode::KeyA], heading);
+            assert!(
+                close(ahead, RUN_STEP),
+                "locked W+A is the run step from heading {heading}, got {ahead}"
+            );
+            let behind = held_tick_yalms_toward(true, &[KeyCode::KeyS, KeyCode::KeyA], heading);
+            assert!(
+                close(behind, LOCKED_SIDE_STEP),
+                "locked S+A is the side step from heading {heading}, got {behind}"
+            );
+        }
+    }
+
+    /// Retail gates the bucket on the IsParallelMove flag and measures the
+    /// move vector against the actor's own resolved rotation, not the target's
+    /// position, so a lock on an entity the snapshot has dropped still
+    /// backpedals at the walk speed off the last aimed heading.
+    #[test]
+    fn directional_scaling_follows_the_lock_flag_not_the_snapshot_target() {
+        let (mut app, _rx) = movement_app();
+        app.insert_resource(slab_collision(0.0));
+        app.insert_resource(Time::<Fixed>::from_hz(RETAIL_MOVE_TICKS_PER_SEC as f64));
+        let file_id = {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.zone_id = Some(100);
+            scene.snapshot.self_pos.speed = kuluu_session::state::BASE_PACKET_SPEED;
+            kuluu_render::snapshot::effective_zone_file_id(&scene.snapshot)
+        };
+        app.world_mut()
+            .resource_mut::<kuluu_render::dat_mzb::LastAutoLoadedZone>()
+            .file_id = file_id;
+        app.world_mut().resource_mut::<LockOn>().target_id = Some(2);
+        let tick = |app: &mut App| {
+            app.world_mut()
+                .resource_mut::<Time<Fixed>>()
+                .advance_by(Duration::from_secs_f32(1.0 / RETAIL_MOVE_TICKS_PER_SEC));
+            app.update();
+        };
+        tick(&mut app);
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::KeyS);
+        tick(&mut app);
+        let before = app.world().resource::<LocalPlayerPrediction>().pos;
+        tick(&mut app);
+        let after = app.world().resource::<LocalPlayerPrediction>().pos;
+        let got = Vec2::new(after.x - before.x, after.y - before.y).length();
+        assert!(
+            close(got, LOCKED_BACK_STEP),
+            "a lock on a missing entity still scales the step, got {got}"
+        );
+    }
+
+    #[test]
+    fn unlocked_turn_steers_not_strafes_not_rotates() {
+        let r = resolve(MoveKeys {
+            turn_left: true,
+            ..Default::default()
+        });
+        assert_eq!(r.steer, -1);
+        assert_eq!(r.strafe, 0);
+        assert_eq!(r.rotate_dir, 0);
+        assert_eq!(r.forward, 0);
+    }
+
+    #[test]
+    fn mounted_speed_doubles_and_clamps_like_retail() {
+        // LSB defaults: 50 on foot, 40 mounted. Without the client-side doubling
+        // the mount would be the slower of the two.
+        assert_eq!(move_speed_yps(50, false), 5.0);
+        assert_eq!(move_speed_yps(40, true), 8.0);
+        assert!(move_speed_yps(40, true) > move_speed_yps(50, false));
+
+        // ControllableActor.cpp clamps after doubling, so the cap is only ever
+        // reachable mounted (an unmounted u8 tops out at 25.5).
+        assert_eq!(move_speed_yps(u8::MAX, false), 25.5);
+        assert_eq!(
+            move_speed_yps(u8::MAX, true),
+            kuluu_session::state::MAX_MOVE_SPEED_YPS
+        );
+
+        // Bound sets speed 0; doubling must not conjure movement.
+        assert_eq!(move_speed_yps(0, true), 0.0);
+    }
+
+    #[test]
+    fn unlocked_forward_plus_turn_steers_at_full_speed() {
+        let r = resolve(MoveKeys {
+            forward: true,
+            turn_left: true,
+            ..Default::default()
+        });
+        assert_eq!(r.forward, 1);
+        assert_eq!(r.steer, -1);
+        assert_eq!(r.strafe, 0, "unlocked W+A must not strafe");
+    }
+
+    #[test]
+    fn unlocked_backward_steers_toward_camera_full_speed() {
+        let r = resolve(MoveKeys {
+            backward: true,
+            ..Default::default()
+        });
+        assert_eq!(r.forward, -1, "S feeds the camera-relative steer, no flip");
+        assert_eq!(r.strafe, 0);
+    }
+
+    #[test]
+    fn locked_backward_backpedals() {
+        let r = resolve(MoveKeys {
+            backward: true,
+            locked: true,
+            ..Default::default()
+        });
+        assert_eq!(r.forward, -1);
+        assert_eq!(r.steer, 0);
+    }
+
+    #[test]
+    fn locked_turn_strafes_not_steers() {
+        let r = resolve(MoveKeys {
+            turn_right: true,
+            locked: true,
+            ..Default::default()
+        });
+        assert_eq!(r.strafe, 1);
+        assert_eq!(r.steer, 0);
+    }
+
+    /// The lock flag must reach animation selection through the pose intent: it alone arms the
+    /// locked look-at in the pose pass, which keeps the head and chest on the target through a side
+    /// step. Without it a walker that squares correctly on the target still leaves them off it.
+    #[test]
+    fn locked_side_step_reports_the_lock_in_pose_intent() {
+        use kuluu_render::combat_stance::SelfMoveIntent;
+        let mut drive = MoveDrive::new();
+        // The latch state the toggle system would leave behind; this harness drives dispatch directly.
+        *drive.app.world_mut().resource_mut::<LockOn>() = LockOn { target_id: Some(1) };
+        drive.press(KeyCode::KeyD);
+        for _ in 0..SETTLE_TICKS {
+            drive.tick();
+            let intent = *drive.app.world().resource::<SelfMoveIntent>();
+            assert!(intent.moving, "held D keeps the actor moving");
+            assert_ne!(
+                intent.strafe, 0.0,
+                "locked turn-right travels on the strafe axis"
+            );
+            assert!(
+                intent.locked,
+                "a locked-on side step must arm the locked look-at in pose intent"
+            );
+        }
+
+        drive.release(KeyCode::KeyD);
+        drive.tick();
+        *drive.app.world_mut().resource_mut::<LockOn>() = LockOn::default();
+        drive.press(KeyCode::KeyD);
+        for _ in 0..3 {
+            drive.tick();
+            assert!(
+                !drive.app.world().resource::<SelfMoveIntent>().locked,
+                "free motion never arms the locked look-at"
+            );
+        }
+    }
+
+    /// A lock takes the camera keys away, as retail's does: the arrows neither turn nor tilt a locked
+    /// camera, while the pad stick, one of the analog axes retail keeps reading, still turns it. Unlocked,
+    /// the arrows turn and tilt it again.
+    #[test]
+    fn camera_keys_leave_a_locked_camera_alone() {
+        const ARROWS: [KeyCode; 4] = [
+            KeyCode::ArrowLeft,
+            KeyCode::ArrowRight,
+            KeyCode::ArrowUp,
+            KeyCode::ArrowDown,
+        ];
+        let mut drive = MoveDrive::new();
+        let aim = |drive: &MoveDrive| {
+            let chase = drive.app.world().resource::<ChaseCamera>();
+            (chase.yaw, chase.pitch)
+        };
+        let hold = |drive: &mut MoveDrive, key: KeyCode| {
+            drive.press(key);
+            drive.tick();
+            drive.tick();
+            drive.release(key);
+            drive.tick();
+        };
+
+        *drive.app.world_mut().resource_mut::<LockOn>() = LockOn { target_id: Some(1) };
+        let locked = aim(&drive);
+        for key in ARROWS {
+            hold(&mut drive, key);
+            assert_eq!(aim(&drive), locked, "{key:?} moved the locked camera");
+        }
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<super::super::gamepad_input::PadStickIntent>()
+            .camera = Vec2::X;
+        drive.tick();
+        assert_ne!(
+            drive.camera_yaw(),
+            locked.0,
+            "the stick turns a locked camera"
+        );
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<super::super::gamepad_input::PadStickIntent>()
+            .camera = Vec2::ZERO;
+        drive.tick();
+
+        *drive.app.world_mut().resource_mut::<LockOn>() = LockOn::default();
+        for key in ARROWS {
+            let before = aim(&drive);
+            hold(&mut drive, key);
+            assert_ne!(aim(&drive), before, "{key:?} turns a free camera");
+        }
+    }
+
+    #[test]
+    fn locked_rotate_keys_decode_to_nothing() {
+        let r = resolve(MoveKeys {
+            rotate_left: true,
+            locked: true,
+            ..Default::default()
+        });
+        assert_eq!(r.rotate_dir, 0);
+    }
+
+    #[test]
+    fn rotate_and_steer_decode_to_separate_axes() {
+        let r = resolve(MoveKeys {
+            rotate_left: true,
+            turn_right: true,
+            ..Default::default()
+        });
+        assert_eq!(r.rotate_dir, -1);
+        assert_eq!(r.steer, 1);
+    }
+
+    /// Drives the real movement system one retail tick at a time, mirroring each
+    /// emitted Move back into the snapshot the way the session mirrors our own
+    /// commands, and reporting the resulting heading and position per tick.
+    struct MoveDrive {
+        app: App,
+        commands: mpsc::Receiver<AgentCommand>,
+    }
+
+    impl MoveDrive {
+        fn new() -> Self {
+            let (mut app, commands) = movement_app();
+            app.insert_resource(slab_collision(0.0));
+            app.insert_resource(Time::<Fixed>::from_hz(RETAIL_MOVE_TICKS_PER_SEC as f64));
+            let file_id = {
+                let mut scene = app.world_mut().resource_mut::<SceneState>();
+                scene.snapshot.zone_id = Some(100);
+                scene.snapshot.self_pos.speed = kuluu_session::state::BASE_PACKET_SPEED;
+                kuluu_render::snapshot::effective_zone_file_id(&scene.snapshot)
+            };
+            app.world_mut()
+                .resource_mut::<kuluu_render::dat_mzb::LastAutoLoadedZone>()
+                .file_id = file_id;
+            let mut drive = Self { app, commands };
+            drive.tick();
+            drive
+        }
+
+        fn press(&mut self, key: KeyCode) {
+            self.app
+                .world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .press(key);
+        }
+
+        fn release(&mut self, key: KeyCode) {
+            self.app
+                .world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .release(key);
+        }
+
+        /// The toggle itself lives in the key-action system, which this harness
+        /// does not run; engage the latch the way that system would.
+        fn engage_autorun(&mut self) {
+            self.app
+                .world_mut()
+                .resource_mut::<AutoRun>()
+                .phantom_forward = true;
+        }
+
+        fn autorun_engaged(&self) -> bool {
+            self.app.world().resource::<AutoRun>().phantom_forward
+        }
+
+        /// Publishes an authored facing the way `kuluu-render`'s rotation integrators do, so what the
+        /// test measures is the walker's own consumption of it.
+        fn publish_authored(&mut self, heading: u8) {
+            let mut authored =
+                self.app
+                    .world_mut()
+                    .resource_mut::<kuluu_render::rotation_drives::SelfAuthoredHeading>();
+            authored.publish(kuluu_render::combat_stance::heading_to_rad(heading));
+        }
+
+        /// The facing still waiting to be taken, if any.
+        fn authored_residue(&self) -> Option<u8> {
+            self.app
+                .world()
+                .resource::<kuluu_render::rotation_drives::SelfAuthoredHeading>()
+                .0
+                .map(kuluu_render::combat_stance::heading_byte_for_rad)
+        }
+
+        fn camera_yaw(&self) -> f32 {
+            self.app.world().resource::<ChaseCamera>().yaw
+        }
+
+        fn turn_owed(&self) -> f32 {
+            self.app.world().resource::<ChaseCamera>().turn_owed
+        }
+
+        fn tick(&mut self) -> (u8, Vec2) {
+            self.app
+                .world_mut()
+                .resource_mut::<Time<Fixed>>()
+                .advance_by(Duration::from_secs_f32(1.0 / RETAIL_MOVE_TICKS_PER_SEC));
+            self.app.update();
+            let mut echo = None;
+            while let Ok(cmd) = self.commands.try_recv() {
+                if let AgentCommand::Move { x, y, z, heading } = cmd {
+                    echo = Some((x, y, z, heading));
+                }
+            }
+            let mut scene = self.app.world_mut().resource_mut::<SceneState>();
+            if let Some((x, y, z, heading)) = echo {
+                scene.snapshot.self_pos.pos = WireVec3 { x, y, z };
+                scene.snapshot.self_pos.heading = heading;
+            }
+            let pos = scene.snapshot.self_pos.pos;
+            (scene.snapshot.self_pos.heading, Vec2::new(pos.x, pos.y))
+        }
+
+        fn run(&mut self, ticks: usize) -> Vec<(u8, Vec2)> {
+            (0..ticks).map(|_| self.tick()).collect()
+        }
+    }
+
+    /// Long enough for the body to settle onto its run heading before the
+    /// rotate key joins it.
+    const SETTLE_TICKS: usize = 10;
+    /// Half a second of held rotate.
+    const ROTATE_TICKS: usize = 30;
+
+    /// Orbit radians the eye sweeps over `ROTATE_TICKS` of held Q, at the rig
+    /// radius this harness runs with.
+    fn orbit_radians() -> f32 {
+        let rig = Some(ChaseCamera::default().distance);
+        camera_orbit_yaw_rate_rad_per_sec(1.0, FOLLOW_ACTOR_FREE_RUN_DEFAULT, rig)
+            * ROTATE_TICKS as f32
+            / RETAIL_MOVE_TICKS_PER_SEC
+    }
+
+    /// One wire heading unit in radians: the most the u8 heading rounds a turn's two ends by together.
+    const HEADING_UNIT_RAD: f32 = std::f32::consts::TAU / 256.0;
+
+    /// The turn from one wire heading to another, in facing-yaw radians.
+    fn turned(from: u8, to: u8) -> f32 {
+        wrap_signed_pi(yaw_for_heading(to) - yaw_for_heading(from))
+    }
+
+    /// A W/S run keeps going once it starts, and a held Q steers it: the run
+    /// turns left by the key sweep every tick while every tick still travels a
+    /// full run step in the current heading direction, and the camera owes the
+    /// same turn, paired with it.
+    fn assert_steering_run(move_key: KeyCode) {
+        let mut drive = MoveDrive::new();
+        drive.press(move_key);
+        let settled = drive.run(SETTLE_TICKS);
+        let (start_heading, start_pos) = *settled.last().expect("settle ticks");
+        let yaw_start = drive.camera_yaw();
+        drive.press(KeyCode::KeyQ);
+        let ticks = drive.run(ROTATE_TICKS);
+
+        let mut prev = start_pos;
+        for (heading, pos) in &ticks {
+            let step = *pos - prev;
+            prev = *pos;
+            assert!(
+                close(step.length(), RUN_STEP),
+                "{move_key:?}+Q must keep the full run step, got {}",
+                step.length()
+            );
+            let (fx, fy) = heading_to_forward(*heading);
+            let along = step.normalize().dot(Vec2::new(fx, fy));
+            assert!(
+                along > 0.999,
+                "{move_key:?}+Q must travel in its current heading direction, got {along}"
+            );
+        }
+
+        let (end_heading, _) = *ticks.last().expect("ticks");
+        let body_turned = turned(start_heading, end_heading);
+        assert!(
+            (body_turned - orbit_radians()).abs() < HEADING_UNIT_RAD,
+            "{move_key:?}+Q steered the run {body_turned} rad, want {} rad",
+            orbit_radians()
+        );
+        assert_eq!(drive.camera_yaw(), yaw_start);
+        assert!(
+            (drive.turn_owed() - orbit_radians()).abs() < 1e-4,
+            "{move_key:?}+Q left the camera owing {} rad, want {} rad",
+            drive.turn_owed(),
+            orbit_radians()
+        );
+    }
+
+    #[test]
+    fn rotate_key_steers_a_forward_run() {
+        assert_steering_run(KeyCode::KeyW);
+    }
+
+    #[test]
+    fn rotate_key_steers_a_backward_run() {
+        assert_steering_run(KeyCode::KeyS);
+    }
+
+    /// Standing, a held Q turns the body left in place by the key sweep each
+    /// tick and leaves the camera owing the same turn, for the chase camera to
+    /// follow round with; the camera yaw itself is not set here, so nothing
+    /// resets it behind the body.
+    #[test]
+    fn a_held_rotate_key_turns_a_standing_body_and_the_camera_owes_the_turn() {
+        let mut drive = MoveDrive::new();
+        drive.run(SETTLE_TICKS);
+        let (start_heading, _) = drive.tick();
+        let yaw_start = drive.camera_yaw();
+        drive.press(KeyCode::KeyQ);
+        let ticks = drive.run(ROTATE_TICKS);
+        let (end_heading, _) = *ticks.last().expect("ticks");
+        let body_turned = turned(start_heading, end_heading);
+        assert!(
+            (body_turned - orbit_radians()).abs() < HEADING_UNIT_RAD,
+            "the body turned {body_turned} rad, want {} rad",
+            orbit_radians()
+        );
+        assert_eq!(drive.camera_yaw(), yaw_start);
+        assert!(
+            (drive.turn_owed() - orbit_radians()).abs() < 1e-4,
+            "the camera owes {} rad, want {} rad",
+            drive.turn_owed(),
+            orbit_radians()
+        );
+    }
+
+    /// Locked on, Q/E do nothing: the body keeps its heading and the camera
+    /// neither turns nor owes a turn.
+    #[test]
+    fn rotate_keys_do_nothing_locked_on() {
+        const TARGET_ID: u32 = 2;
+        const TARGET_DIST: f32 = 10.0;
+        let mut drive = MoveDrive::new();
+        drive
+            .app
+            .world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .entities
+            .push(ent(TARGET_ID, 0.0, TARGET_DIST));
+        *drive.app.world_mut().resource_mut::<LockOn>() = LockOn {
+            target_id: Some(TARGET_ID),
+        };
+        let (start_heading, _) = drive.tick();
+        let yaw_start = drive.camera_yaw();
+        for key in [KeyCode::KeyQ, KeyCode::KeyE] {
+            drive.press(key);
+            let ticks = drive.run(ROTATE_TICKS);
+            drive.release(key);
+            assert!(
+                ticks.iter().all(|(heading, _)| *heading == start_heading),
+                "{key:?} turned a locked-on body"
+            );
+        }
+        assert_eq!(drive.camera_yaw(), yaw_start, "Q/E turned a locked camera");
+        assert_eq!(drive.turn_owed(), 0.0);
+    }
+
+    /// Resting, Q turns the camera alone: the player stays down, facing where
+    /// it faced, and the camera owes the key sweep.
+    #[test]
+    fn a_rotate_key_turns_only_the_camera_while_resting() {
+        use kuluu_render::combat_stance::{RestKind, RestStance};
+        let mut drive = MoveDrive::new();
+        let (start_heading, _) = drive.tick();
+        drive.app.world_mut().resource_mut::<RestStance>().kind = RestKind::Sit;
+        drive.press(KeyCode::KeyQ);
+        let ticks = drive.run(ROTATE_TICKS);
+        assert!(
+            drive.app.world().resource::<RestStance>().is_resting(),
+            "Q stood the player up"
+        );
+        assert!(
+            ticks.iter().all(|(heading, _)| *heading == start_heading),
+            "Q turned a resting body"
+        );
+        assert!(
+            (drive.turn_owed() - orbit_radians()).abs() < 1e-4,
+            "the camera owes {} rad, want {} rad",
+            drive.turn_owed(),
+            orbit_radians()
+        );
+    }
+
+    /// A mid-run re-aim (A joining a W run) is instant: the player has no
+    /// turn rate, so the heading is the new run direction on the very first
+    /// tick - no carved arc, no settle.
+    #[test]
+    fn a_mid_run_reaim_is_instant_not_carved() {
+        let mut drive = MoveDrive::new();
+        drive.press(KeyCode::KeyW);
+        drive.run(SETTLE_TICKS);
+        let (pre_heading, _) = drive.tick();
+        drive.press(KeyCode::KeyA);
+        let first = drive.tick();
+        let first_turn =
+            wrap_signed_pi(yaw_for_heading(first.0) - yaw_for_heading(pre_heading)).abs();
+        assert!(
+            (first_turn - std::f32::consts::FRAC_PI_4).abs() < std::f32::consts::TAU / 256.0,
+            "the re-aim must be complete on the first tick, turned {first_turn} rad"
+        );
+    }
+
+    /// The cancel grace is wall-clock, not tick-driven, so the held Q has to
+    /// outlast it in real time.
+    #[test]
+    fn rotate_keeps_an_autorun_running_instead_of_cancelling_it() {
+        let mut drive = MoveDrive::new();
+        drive.engage_autorun();
+        drive.run(SETTLE_TICKS);
+        let (start_heading, _) = drive.tick();
+        let yaw_start = drive.camera_yaw();
+        drive.press(KeyCode::KeyQ);
+        let mut turning = drive.run(ROTATE_TICKS / 2);
+        std::thread::sleep(Duration::from_millis(STRAFE_CANCEL_MS * 2));
+        turning.extend(drive.run(ROTATE_TICKS / 2));
+        drive.release(KeyCode::KeyQ);
+        let after = drive.run(ROTATE_TICKS);
+
+        assert!(
+            drive.autorun_engaged(),
+            "a held Q must keep the autorun running, not cancel it"
+        );
+        // `turning` is every Q-hold tick (both halves): the held Q steers the
+        // autorun by the key sweep and the camera owes the same turn.
+        let (end_turning, _) = *turning.last().expect("ticks");
+        let body_turned = turned(start_heading, end_turning);
+        assert!(
+            (body_turned - orbit_radians()).abs() < HEADING_UNIT_RAD,
+            "the autorun steered {body_turned} rad, want {} rad",
+            orbit_radians()
+        );
+        assert_eq!(drive.camera_yaw(), yaw_start);
+        assert!((drive.turn_owed() - orbit_radians()).abs() < 1e-4);
+        let (_, before_release) = *turning.last().expect("ticks");
+        let (_, settled) = *after.last().expect("ticks");
+        assert!(
+            (settled - before_release).length() > 1.0,
+            "the autorun must keep running once Q comes up"
+        );
+    }
+
+    #[test]
+    fn forward_and_backward_cancel() {
+        let r = resolve(MoveKeys {
+            forward: true,
+            backward: true,
+            ..Default::default()
+        });
+        assert_eq!(r.forward, 0);
+    }
+
+    #[test]
+    fn autorun_keeps_running_while_steering() {
+        let r = resolve(MoveKeys {
+            autorun: true,
+            turn_left: true,
+            ..Default::default()
+        });
+        assert_eq!(r.forward, 1);
+        assert_eq!(r.steer, -1);
+    }
+
+    #[test]
+    fn backward_motion_heading_is_toward_camera() {
+        // S runs at the camera: motion heading = camera forward + 180° (128 units).
+        for cam in [0u8, 64, 128, 200] {
+            assert_eq!(
+                camera_relative_motion_heading(cam, -1.0, 0.0),
+                cam.wrapping_add(128),
+                "cam={cam}"
+            );
+        }
+    }
+
+    #[test]
+    fn forward_motion_heading_matches_camera_forward() {
+        for cam in [0u8, 33, 100, 250] {
+            assert_eq!(
+                camera_relative_motion_heading(cam, 1.0, 0.0),
+                cam,
+                "cam={cam}"
+            );
+        }
+    }
+
+    #[test]
+    fn steer_motion_heading_is_camera_right() {
+        // D alone runs along camera-right (+64 heading units); A camera-left.
+        assert_eq!(camera_relative_motion_heading(0, 0.0, 1.0), 64);
+        assert_eq!(camera_relative_motion_heading(0, 0.0, -1.0), 192);
+    }
+
+    #[test]
+    fn forward_steer_motion_heading_is_diagonal() {
+        assert_eq!(camera_relative_motion_heading(0, 1.0, 1.0), 32);
+        assert_eq!(camera_relative_motion_heading(0, -1.0, 1.0), 96);
+    }
+
+    #[test]
+    fn analog_motion_heading_preserves_stick_direction_ratio() {
+        // A stick at 30° off camera-forward must not collapse to the 45°
+        // digital diagonal: atan(0.5/0.866) = 30° = ~21 heading units.
+        let h = camera_relative_motion_heading(0, 0.866, 0.5);
+        assert!((21i32 - i32::from(h)).abs() <= 1, "got {h}");
+    }
+
+    #[test]
+    fn pick_mag_larger_deflection_wins_ties_to_keyboard() {
+        assert_eq!(pick_mag(1.0, 0.4), 1.0);
+        assert_eq!(pick_mag(0.0, -0.7), -0.7);
+        assert_eq!(pick_mag(-1.0, 0.9), -1.0);
+        assert_eq!(pick_mag(1.0, -1.0), 1.0);
+        assert_eq!(pick_mag(0.0, 0.0), 0.0);
+    }
+
+    #[test]
+    fn merge_dir_quantizes_a_winning_stick() {
+        assert_eq!(merge_dir(0, 0.8), 1);
+        assert_eq!(merge_dir(0, -0.3), -1);
+        assert_eq!(merge_dir(1, -0.4), 1);
+        assert_eq!(merge_dir(-1, 0.9), -1);
+        assert_eq!(merge_dir(0, 0.0), 0);
+    }
+
+    /// The H key toggles the lock while A/D stay held: the reference frame is
+    /// the target bearing when locked, but the free walker turns the body onto
+    /// the travel direction, so a held A is a left strafe (mvl) when locked and
+    /// a forward run when free. The frames follow the movement semantics, not a
+    /// shared camera frame (research/xim Actor.kt getMovementDirection).
+    #[test]
+    fn pose_intent_frames_locked_movement_in_the_target_frame() {
+        // Locked: input is the target frame — W runs toward, A strafes left,
+        // S backpedals, D strafes right.
+        assert_eq!(pose_intent(true, true, 1, 0), (1.0, 0.0));
+        assert_eq!(pose_intent(true, true, 0, -1), (0.0, -1.0));
+        assert_eq!(pose_intent(true, true, -1, 0), (-1.0, 0.0));
+        assert_eq!(pose_intent(true, true, 0, 1), (0.0, 1.0));
+    }
+
+    #[test]
+    fn pose_intent_frames_free_movement_in_the_heading_frame() {
+        // Free: the walker turns the body onto the travel direction
+        // (camera_relative_motion_heading), so whatever the camera-relative
+        // axes are, the body travels forward of its heading — the run clip,
+        // never a side strafe.
+        assert_eq!(pose_intent(false, true, 1, 0), (1.0, 0.0));
+        assert_eq!(pose_intent(false, true, 0, -1), (1.0, 0.0));
+        assert_eq!(pose_intent(false, true, -1, 0), (1.0, 0.0));
+        assert_eq!(pose_intent(false, true, 1, 1), (1.0, 0.0));
+        // Not moving is always the standstill: the keys are zero, and the
+        // free branch never reports travel without it.
+        assert_eq!(pose_intent(true, false, 0, 0), (0.0, 0.0));
+        assert_eq!(pose_intent(false, false, 1, -1), (0.0, 0.0));
+    }
+
+    #[test]
+    fn autorun_toggle_engages_from_standstill() {
+        assert!(autorun_after_toggle(false, true));
+    }
+
+    #[test]
+    fn autorun_toggle_disengages_when_active() {
+        assert!(!autorun_after_toggle(true, true));
+    }
+
+    #[test]
+    fn autorun_unchanged_without_toggle_press() {
+        assert!(!autorun_after_toggle(false, false));
+        assert!(autorun_after_toggle(true, false));
+    }
+
+    #[test]
+    fn focused_chat_input_keeps_autorun_running() {
+        let chat = InputMode::Chat(ChatBuffer::empty());
+        assert!(!mode_cancels_autorun(&chat));
+        assert!(mode_swallows_keys(&chat));
+    }
+
+    #[test]
+    fn npc_and_shop_screens_cancel_autorun() {
+        for mode in [
+            InputMode::Dialog(kuluu_render::DialogCursor::default()),
+            InputMode::DeliveryBox,
+            InputMode::Check,
+            InputMode::Bazaar,
+            InputMode::Auction,
+            InputMode::Shop,
+        ] {
+            assert!(mode_cancels_autorun(&mode), "{mode:?}");
+            assert!(!mode_swallows_keys(&mode), "{mode:?}");
+        }
+    }
+
+    #[test]
+    fn world_mode_neither_cancels_autorun_nor_swallows_keys() {
+        assert!(!mode_cancels_autorun(&InputMode::World));
+        assert!(!mode_swallows_keys(&InputMode::World));
+    }
+
+    #[test]
+    fn heading_turn_accumulates_to_finite_rate_over_one_second() {
+        let mut accum = 0.0_f32;
+        let dt = 1.0 / 60.0;
+        let mut total_u8: i32 = 0;
+        for _ in 0..60 {
+            let (whole, _f) = advance_heading_turn(&mut accum, HEADING_TURN_RATE, dt);
+            total_u8 += whole;
+        }
+        let expected = (HEADING_TURN_RATE * 256.0 / std::f32::consts::TAU).round() as i32;
+
+        assert!(
+            (total_u8 - expected).abs() <= 1,
+            "1s of held turn produced {total_u8} u8 (expected ~{expected})",
+        );
+
+        let degrees = total_u8 as f32 * 360.0 / 256.0;
+        assert!(
+            (degrees - 49.0).abs() < 3.0,
+            "1s of held turn = {degrees:.1}°, expected ~49°",
+        );
+    }
+
+    #[test]
+    fn heading_turn_does_not_round_to_zero_per_tick() {
+        let mut accum = 0.0_f32;
+        let dt = 1.0 / 60.0;
+
+        let (whole_1, float_1) = advance_heading_turn(&mut accum, HEADING_TURN_RATE, dt);
+        assert_eq!(whole_1, 0, "first 60Hz tick must not yet flip a u8");
+        assert!(float_1 > 0.0 && float_1 < 1.0);
+        assert!(accum > 0.0, "fractional units must carry over");
+
+        let mut flipped = false;
+        for _ in 0..10 {
+            let (w, _) = advance_heading_turn(&mut accum, HEADING_TURN_RATE, dt);
+            if w != 0 {
+                flipped = true;
+                break;
+            }
+        }
+        assert!(flipped, "accumulator never produced a whole-unit step");
+    }
+
+    #[test]
+    fn heading_turn_release_clears_fraction() {
+        let mut accum = 0.0_f32;
+        let dt = 1.0 / 60.0;
+
+        let _ = advance_heading_turn(&mut accum, HEADING_TURN_RATE, dt);
+        assert!(accum > 0.0);
+
+        let (whole, fdelta) = advance_heading_turn(&mut accum, 0.0, dt);
+        assert_eq!(whole, 0);
+        assert_eq!(fdelta, 0.0);
+        assert_eq!(accum, 0.0);
+    }
+
+    #[test]
+    fn heading_turn_is_symmetric() {
+        let dt = 1.0 / 60.0;
+        let mut accum_l = 0.0_f32;
+        let mut accum_r = 0.0_f32;
+        let mut total_l: i32 = 0;
+        let mut total_r: i32 = 0;
+        for _ in 0..30 {
+            total_l += advance_heading_turn(&mut accum_l, -HEADING_TURN_RATE, dt).0;
+            total_r += advance_heading_turn(&mut accum_r, HEADING_TURN_RATE, dt).0;
+        }
+        assert_eq!(total_l, -total_r);
+    }
+
+    fn wide_proj(p: Vec3) -> Option<Vec3> {
+        Some(Vec3::new(p.x / 50.0, 0.0, 0.5))
+    }
+
+    fn xy_proj(p: Vec3) -> Option<Vec3> {
+        Some(Vec3::new(p.x / 100.0, p.y / 100.0, 0.5))
+    }
+
+    fn grounded_only_proj(p: Vec3) -> Option<Vec3> {
+        if (-11.0..=-7.0).contains(&p.y) {
+            Some(Vec3::new(p.x / 100.0, 0.0, 0.5))
+        } else {
+            None
+        }
+    }
+
+    fn from0() -> WireVec3 {
+        WireVec3 {
+            x: 0.0,
+            y: 0.0,
+            z: 0.0,
+        }
+    }
+
+    fn ent_k(id: u32, x: f32, kind: EntityKind) -> WireEntity {
+        let mut e = ent(id, x, 0.0);
+        e.kind = kind;
+        e
+    }
+
+    fn first_pick<F: Fn(Vec3) -> Option<Vec3>>(
+        entities: &[WireEntity],
+        self_id: Option<u32>,
+        project: F,
+    ) -> Option<u32> {
+        build_tab_candidates(entities, from0(), self_id, &[], &[], project)
+            .first()
+            .copied()
+    }
+
+    fn drive<F: Fn(Vec3) -> Option<Vec3> + Copy>(
+        entities: &[WireEntity],
+        self_id: Option<u32>,
+        n: usize,
+        project: F,
+    ) -> Vec<u32> {
+        let mut stack = TabCycleStack::default();
+        let mut current = None;
+        let mut out = Vec::new();
+        for _ in 0..n {
+            current = tab_cycle_next(
+                &mut stack,
+                entities,
+                from0(),
+                current,
+                self_id,
+                &[],
+                &[],
+                project,
+            );
+            out.push(current.expect("cycle should yield a target"));
+        }
+        out
+    }
+
+    #[test]
+    fn first_press_picks_nearest_on_screen() {
+        let entities = vec![ent(1, 30.0, 0.0), ent(2, 10.0, 0.0), ent(3, 20.0, 0.0)];
+        assert_eq!(first_pick(&entities, None, fake_proj), Some(2));
+    }
+
+    #[test]
+    fn cycle_excludes_self() {
+        let entities = vec![ent(99, 0.0, 0.0), ent(1, 10.0, 0.0), ent(2, 20.0, 0.0)];
+        assert_eq!(first_pick(&entities, Some(99), fake_proj), Some(1));
+
+        assert_eq!(drive(&entities, Some(99), 4, fake_proj), vec![1, 2, 1, 2]);
+    }
+
+    #[test]
+    fn cycle_excludes_dead() {
+        let mut dead_mob = ent(2, 10.0, 0.0);
+        dead_mob.hp_pct = Some(0);
+
+        let mut dead_pc = ent(4, 5.0, 0.0);
+        dead_pc.kind = EntityKind::Pc;
+        dead_pc.hp_pct = Some(0);
+
+        let entities = vec![ent(1, 30.0, 0.0), dead_mob, ent(3, 20.0, 0.0), dead_pc];
+
+        assert_eq!(first_pick(&entities, None, fake_proj), Some(3));
+        assert_eq!(drive(&entities, None, 4, fake_proj), vec![3, 1, 3, 1]);
+    }
+
+    #[test]
+    fn first_press_3d_distance_includes_altitude() {
+        let entities = vec![ent_xyz(1, 0.0, 0.0, 5.0), ent_xyz(2, 0.0, 0.0, 50.0)];
+        assert_eq!(first_pick(&entities, None, fake_proj), Some(1));
+    }
+
+    #[test]
+    fn first_press_close_off_center_beats_far_centered() {
+        let entities = vec![ent(1, 5.0, 30.0), ent(2, 20.0, 5.0)];
+        assert_eq!(first_pick(&entities, None, fake_proj), Some(2));
+    }
+
+    #[test]
+    fn first_press_combined_ndc_and_world_distance() {
+        let entities = vec![ent_xyz(1, 0.0, 0.0, 80.0), ent_xyz(2, 15.0, 0.0, 15.0)];
+        assert_eq!(first_pick(&entities, None, xy_proj), Some(2));
+    }
+
+    #[test]
+    fn candidate_projects_at_canonical_grounded_height() {
+        let entities = vec![ent_xyz(1, 5.0, 0.0, 10.0)];
+        let order = build_tab_candidates(&entities, from0(), None, &[], &[], grounded_only_proj);
+        assert_eq!(
+            order,
+            vec![1],
+            "elevated entity must project at scene::ffxi_to_bevy height (-z), not the mirror (+z)"
+        );
+    }
+
+    #[test]
+    fn cycle_walks_nearest_to_farthest_then_wraps() {
+        let entities = vec![ent(1, 30.0, 0.0), ent(2, 5.0, 0.0), ent(3, 15.0, 0.0)];
+        assert_eq!(drive(&entities, None, 4, fake_proj), vec![2, 3, 1, 2]);
+    }
+
+    #[test]
+    fn cycle_is_stable_under_position_jitter() {
+        let mut entities = vec![
+            ent(1, 5.0, 0.0),
+            ent(2, 10.0, 0.0),
+            ent(3, 15.0, 0.0),
+            ent(4, 20.0, 0.0),
+            ent(5, 25.0, 0.0),
+        ];
+        let mut stack = TabCycleStack::default();
+        let mut current = None;
+        let mut visited = Vec::new();
+        for i in 0..5 {
+            for e in entities.iter_mut() {
+                e.pos.x += if i % 2 == 0 { 3.0 } else { -2.0 };
+            }
+            current = tab_cycle_next(
+                &mut stack,
+                &entities,
+                from0(),
+                current,
+                None,
+                &[],
+                &[],
+                fake_proj,
+            );
+            visited.push(current.unwrap());
+        }
+        let mut sorted = visited.clone();
+        sorted.sort_unstable();
+        assert_eq!(
+            sorted,
+            vec![1, 2, 3, 4, 5],
+            "no repeats in a round: {visited:?}"
+        );
+    }
+
+    #[test]
+    fn cycle_refills_after_exhaustion() {
+        let entities = vec![ent(1, 5.0, 0.0), ent(2, 10.0, 0.0), ent(3, 15.0, 0.0)];
+        let seq = drive(&entities, None, 6, fake_proj);
+        assert_eq!(seq.len(), 6);
+        assert!(seq.iter().all(|&x| (1..=3).contains(&x)));
+        let mut round1 = seq[0..3].to_vec();
+        round1.sort_unstable();
+        assert_eq!(round1, vec![1, 2, 3], "first round visits every candidate");
+    }
+
+    #[test]
+    fn party_and_own_pet_sort_last() {
+        let entities = vec![
+            ent(1, 10.0, 0.0),
+            ent_k(2, 5.0, EntityKind::Pc),
+            ent_k(3, 15.0, EntityKind::Pet),
+            ent_k(4, 20.0, EntityKind::Npc),
+        ];
+        let order = build_tab_candidates(&entities, from0(), None, &[2], &[3], fake_proj);
+
+        assert_eq!(order, vec![1, 4, 2, 3]);
+    }
+
+    #[test]
+    fn tab_keeps_current_when_it_is_the_only_candidate() {
+        let entities = vec![ent(1, 10.0, 0.0)];
+        let mut stack = TabCycleStack::default();
+        assert_eq!(
+            tab_cycle_next(
+                &mut stack,
+                &entities,
+                from0(),
+                Some(1),
+                None,
+                &[],
+                &[],
+                fake_proj
+            ),
+            None
+        );
+    }
+
+    fn feet_below_screen_proj(p: Vec3) -> Option<Vec3> {
+        Some(Vec3::new(p.x / 100.0, p.y - 1.5, 0.5))
+    }
+
+    #[test]
+    fn near_mob_with_feet_off_bottom_is_still_cyclable() {
+        let entities = vec![ent_xyz(1, 0.0, 0.0, 0.0)];
+        assert_eq!(
+            first_pick(&entities, None, feet_below_screen_proj),
+            Some(1),
+            "near mob with off-screen feet but on-screen body must be cyclable",
+        );
+    }
+
+    #[test]
+    fn fully_off_screen_mob_is_still_excluded() {
+        fn all_below_proj(p: Vec3) -> Option<Vec3> {
+            Some(Vec3::new(p.x / 100.0, p.y - 10.0, 0.5))
+        }
+        let entities = vec![ent_xyz(1, 0.0, 0.0, 0.0)];
+        assert_eq!(first_pick(&entities, None, all_below_proj), None);
+    }
+
+    #[test]
+    fn other_kind_is_never_a_candidate() {
+        let entities = vec![ent_k(1, 10.0, EntityKind::Other), ent(2, 20.0, 0.0)];
+        assert_eq!(first_pick(&entities, None, fake_proj), Some(2));
+    }
+
+    #[test]
+    fn advance_records_last_emitted_and_resets_idle() {
+        let entities = vec![ent(1, 10.0, 0.0), ent(2, 20.0, 0.0)];
+        let mut stack = TabCycleStack {
+            idle_secs: 99.0,
+            ..Default::default()
+        };
+        let next = tab_cycle_next(
+            &mut stack,
+            &entities,
+            from0(),
+            None,
+            None,
+            &[],
+            &[],
+            fake_proj,
+        );
+        assert_eq!(next, Some(1));
+        assert_eq!(stack.last_emitted, Some(1));
+        assert_eq!(stack.idle_secs, 0.0);
+    }
+
+    #[test]
+    fn cycle_includes_slightly_out_of_view_entities() {
+        let entities = vec![ent(1, -25.0, 0.0), ent(2, 52.0, 0.0), ent(3, 70.0, 0.0)];
+        let order = build_tab_candidates(&entities, from0(), None, &[], &[], wide_proj);
+        assert_eq!(order, vec![1, 2]);
+    }
+
+    #[test]
+    fn first_press_prefers_strictly_in_frustum() {
+        let entities = vec![ent(1, 45.0, 0.0), ent(2, 52.0, 0.0)];
+        assert_eq!(first_pick(&entities, None, wide_proj), Some(1));
+    }
+
+    fn first_person_proj(p: Vec3) -> Option<Vec3> {
+        let eye = Vec3::new(0.0, 1.5, 0.0);
+        let r = p - eye;
+        let depth = -r.z;
+        if depth <= 0.05 {
+            return None;
+        }
+        let span = depth * 0.4;
+        Some(Vec3::new(r.x / span, r.y / span, 0.5))
+    }
+
+    #[test]
+    fn near_centered_mob_beats_far_mob_at_close_range() {
+        let near = ent_xyz(1, 0.0, 1.2, 0.0);
+        let far = ent_xyz(2, 0.0, 4.0, 0.0);
+        assert_eq!(
+            first_pick(&[near, far], None, first_person_proj),
+            Some(1),
+            "the closest horizontally-centered mob must win even when its body \
+             spans the screen vertically",
+        );
+    }
+
+    #[test]
+    fn first_press_falls_back_to_relaxed_when_none_in_frustum() {
+        let entities = vec![ent(1, 55.0, 0.0), ent(2, 52.0, 0.0)];
+        assert_eq!(first_pick(&entities, None, wide_proj), Some(2));
+    }
+
+    #[test]
+    fn off_screen_entities_are_skipped() {
+        let entities = vec![ent(1, 0.0, 0.0), ent(4, 100.0, 0.0)];
+        assert_eq!(first_pick(&entities, None, culled_proj), Some(1));
+
+        let mut stack = TabCycleStack::default();
+        assert_eq!(
+            tab_cycle_next(
+                &mut stack,
+                &entities,
+                from0(),
+                Some(4),
+                None,
+                &[],
+                &[],
+                culled_proj
+            ),
+            Some(1)
+        );
+    }
+
+    #[test]
+    fn empty_or_all_off_screen_returns_none() {
+        let none: Vec<WireEntity> = vec![];
+        assert_eq!(first_pick(&none, None, fake_proj), None);
+        let mut stack = TabCycleStack::default();
+        assert_eq!(
+            tab_cycle_next(&mut stack, &none, from0(), None, None, &[], &[], fake_proj),
+            None
+        );
+
+        let entities = vec![ent(1, 100.0, 0.0), ent(2, 200.0, 0.0)];
+        assert_eq!(first_pick(&entities, None, culled_proj), None);
+    }
+
+    /// Most authored turns fire on a player who is not travelling, so an authored facing has to reach the
+    /// wire command with no key held — and it is owed exactly one tick, because the walker takes it.
+    #[test]
+    fn an_authored_facing_turns_a_standing_player_once() {
+        const AUTHORED_BYTE: u8 = 64;
+        let mut drive = MoveDrive::new();
+        let start = drive.tick().0;
+        assert_eq!(
+            drive.authored_residue(),
+            None,
+            "nothing pending before the routine fires"
+        );
+
+        drive.publish_authored(AUTHORED_BYTE);
+        let (heading, pos) = drive.tick();
+        assert_eq!(
+            heading, AUTHORED_BYTE,
+            "an authored facing turns the standing body and goes out on the wire"
+        );
+        assert_eq!(drive.authored_residue(), None, "the tick consumed it");
+        assert_eq!(
+            drive.tick().1,
+            pos,
+            "a turn in place moves nobody: the facing is not a step"
+        );
+        assert_ne!(
+            heading, start,
+            "and it really did turn from where the player stood"
+        );
+    }
+
+    #[test]
+    fn grounding_a_standing_turn_keeps_the_authored_heading() {
+        const AUTHORED_BYTE: u8 = 64;
+        const FLOOR_RISE: f32 = 0.2;
+        const FLOOR_SETTLE_TICKS: usize = 3;
+        let mut drive = MoveDrive::new();
+        drive.app.insert_resource(slab_collision(FLOOR_RISE));
+        drive.publish_authored(AUTHORED_BYTE);
+        let (heading, _) = drive.tick();
+        assert_eq!(
+            heading, AUTHORED_BYTE,
+            "the floor correction must preserve the turn"
+        );
+        assert!(drive
+            .run(FLOOR_SETTLE_TICKS)
+            .iter()
+            .all(|(h, _)| *h == AUTHORED_BYTE));
+        let feet = drive
+            .app
+            .world()
+            .resource::<SceneState>()
+            .snapshot
+            .self_pos
+            .pos
+            .z;
+        assert!(
+            (feet + FLOOR_RISE).abs() < DIALOG_FLOOR_SNAP_EPSILON,
+            "grounding must also apply: {feet}"
+        );
+    }
+
+    /// Travelling owns its own heading: an authored turn that lands on a tick where the player is moving
+    /// publishes a facing, and the travel assignment re-aims over it rather than fighting the step.
+    #[test]
+    fn travel_re_aims_over_an_authored_facing() {
+        let mut drive = MoveDrive::new();
+        drive.press(KeyCode::KeyW);
+        let ticks = drive.run(SETTLE_TICKS + 2);
+        let (travelled, travelled_pos) = *ticks.last().expect("a settled run has ticks");
+
+        // A settled run holds its heading tick after tick, so this one answers for itself: the authored
+        // byte is half a turn off the run and none of it reaches the wire.
+        drive.publish_authored(travelled.wrapping_add(128));
+        let (heading, pos) = drive.tick();
+        assert_eq!(
+            heading, travelled,
+            "the run keeps its facing whatever the routine published"
+        );
+        assert_eq!(
+            drive.authored_residue(),
+            None,
+            "taken even though it was not used"
+        );
+        let step = pos - travelled_pos;
+        assert!(
+            step.length() > 0.0,
+            "and the run is still travelling its own way"
+        );
+    }
+}
+
+/// Remote drive state: axis holds from the external driver. Same {-1,0,1}
+/// forward/strafe semantics as held keys, plus a Q/E-style turn axis (folded
+/// into rotate_dir) and a chase-camera pan axis; `yaw_warp` is a one-shot exact
+/// camera-aim target consumed on the next dispatch tick.
+#[derive(Default)]
+pub struct StairDrive {
+    pub f: i32,
+    pub s: i32,
+    pub t: i32,
+    /// Chase-camera yaw pan axis (a standing `f` is camera-relative in chase
+    /// mode; holding `t` with it carves the run like Q/E).
+    pub c: i32,
+    /// Hold expiry; `None` means no armed hold (a fresh handle has none).
+    until: Option<Instant>,
+    /// One-shot exact chase.yaw target (radians); applied once, then cleared.
+    yaw_warp: Option<f32>,
+}
+
+impl StairDrive {
+    /// Live override axes (f, s, t, c), or `None` once the hold expired.
+    pub fn active(&self) -> Option<(i32, i32, i32, i32)> {
+        match self.until {
+            Some(u) if Instant::now() < u => Some((self.f, self.s, self.t, self.c)),
+            _ => None,
+        }
+    }
+
+    /// Consume the pending one-shot camera warp, if any.
+    pub fn take_warp(&mut self) -> Option<f32> {
+        self.yaw_warp.take()
+    }
+}
+
+/// Shared with the `FFXI_STAIR_DRIVE` TCP listener so driver holds reach the Bevy
+/// input path without OS keystrokes. Inserted unconditionally; only listened on
+/// when the env var names an address.
+#[derive(Resource)]
+pub struct StairDriveHandle(pub std::sync::Arc<std::sync::Mutex<StairDrive>>);
+
+/// One TCP line per hold: `{"f":1,"s":0,"t":0,"c":0,"ms":8000}`. `f`/`s` are the
+/// run axes (W/S, A/D), `t` is Q/E-style rotate-in-place, `c` pans the chase
+/// camera at the key yaw rate; optional `"w"` sets a one-shot exact yaw target.
+/// Replaces any prior hold; all-zero with `ms == 0` clears.
+pub async fn serve_stair_drive(
+    addr: std::net::SocketAddr,
+    drive: std::sync::Arc<std::sync::Mutex<StairDrive>>,
+) {
+    let Ok(listener) = tokio::net::TcpListener::bind(addr).await else {
+        tracing::warn!(%addr, "FFXI_STAIR_DRIVE bind failed");
+        return;
+    };
+    tracing::info!(%addr, "FFXI_STAIR_DRIVE listening");
+    loop {
+        let Ok((sock, _)) = listener.accept().await else {
+            break;
+        };
+        use tokio::io::{AsyncBufReadExt, BufReader};
+        let mut lines = BufReader::new(tokio::io::BufWriter::new(sock)).lines();
+        while let Ok(Some(line)) = lines.next_line().await {
+            let Ok(v) = serde_json::from_str::<serde_json::Value>(&line) else {
+                continue;
+            };
+            let f = v.get("f").and_then(|x| x.as_i64()).unwrap_or(0);
+            let s = v.get("s").and_then(|x| x.as_i64()).unwrap_or(0);
+            let t = v.get("t").and_then(|x| x.as_i64()).unwrap_or(0);
+            let c = v.get("c").and_then(|x| x.as_i64()).unwrap_or(0);
+            let ms = v.get("ms").and_then(|x| x.as_u64()).unwrap_or(0);
+            let w = v.get("w").and_then(|x| x.as_f64());
+            if (f, s, t, c) == (0, 0, 0, 0) && ms == 0 {
+                if let Ok(mut d) = drive.lock() {
+                    d.until = None;
+                }
+            } else {
+                if let Ok(mut d) = drive.lock() {
+                    d.f = f as i32;
+                    d.s = s as i32;
+                    d.t = t as i32;
+                    d.c = c as i32;
+                    d.until = Some(Instant::now() + Duration::from_millis(ms));
+                }
+            }
+            if let Some(target) = w {
+                if let Ok(mut d) = drive.lock() {
+                    d.yaw_warp = Some(target as f32);
+                }
+            }
+        }
+    }
+}
+
+/// Per-tick capture state: tick counter + direction hysteresis memory.
+#[derive(Default)]
+pub struct CaptureState {
+    tick: u64,
+    last_z: Option<f32>,
+    dir: &'static str,
+}
+
+/// One JSON position sample per FixedUpdate tick while FFXI_STAIR_CAPTURE names
+/// an output file. Emits rendered transform, wire (FFXI-space) prediction +
+/// heading, derived up/down direction,
+/// and gate diagnostics (active drive axes + dispatch early-return conditions)
+/// so a frozen run can be diagnosed from the stream itself. Before the self is
+/// rendered (zone transition, not logged in) or the self char id is missing,
+/// the system emits nothing. Direction hysteresis: |dwz| above 0.015/tick
+/// flips dir, otherwise hold last. pslope/pslope_up emit JSON null: the
+/// purple-march slopes had no detector, and the fields stay null until the
+/// walker's field debug feeds real values. rx/ry/rz are the per-tick
+/// authoritative render position (pre-interpolation): Transform.translation is
+/// what the camera sees (lerped between ticks); CurrRenderPos.0 is what
+/// apply_self_prediction wrote this tick. lock/slope/streak are constants
+/// (false, 0.0, 0u8): the values were removed but the harness JSON schema is
+/// kept for tool compat.
+pub fn stair_capture_system(
+    state: Res<SceneState>,
+    prediction: Res<LocalPlayerPrediction>,
+    mode: Res<InputMode>,
+    rest: Res<kuluu_render::combat_stance::RestStance>,
+    camera: Res<ChaseCamera>,
+    drive: Option<Res<'_, StairDriveHandle>>,
+    q_self: Query<&kuluu_render::CurrRenderPos, (With<IsSelf>, Without<OperatorCamera>)>,
+    mut cap: Local<CaptureState>,
+) {
+    static PATH: std::sync::OnceLock<Option<String>> = std::sync::OnceLock::new();
+    let Some(path) = PATH.get_or_init(|| std::env::var("FFXI_STAIR_CAPTURE").ok()) else {
+        return;
+    };
+    let Some(curr_pos) = q_self.single().ok() else {
+        return;
+    };
+    if state.snapshot.self_char_id.is_none() {
+        return;
+    }
+    let wire = prediction.pos;
+    cap.tick += 1;
+
+    let dz = match cap.last_z {
+        Some(last) => wire.z - last,
+        None => 0.0,
+    };
+    if dz.abs() > 0.015 {
+        cap.dir = if dz < 0.0 { "up" } else { "down" };
+    }
+    cap.last_z = Some(wire.z);
+
+    let axes = drive
+        .as_ref()
+        .and_then(|h| h.0.lock().ok())
+        .and_then(|d| d.active())
+        .unwrap_or((0, 0, 0, 0));
+    let rest_on = !matches!(rest.kind, kuluu_render::combat_stance::RestKind::None);
+    let pslope_json = String::from("null");
+    let pslope_up_json = String::from("null");
+
+    let line = format!(
+        "{{\"tick\":{},\"t_ms\":{},\"cyaw\":{:.9e},\"wx\":{:.9e},\"wy\":{:.9e},\"wz\":{:.9e},\
+         \"rx\":{:.9e},\"ry\":{:.9e},\"rz\":{:.9e},\"heading\":{},\
+         \"lock\":{},\"slope\":{},\"streak\":{},\
+         \"pslope\":{},\"pslope_up\":{},\"dir\":\"{}\",\
+         \"cancel\":{},\"swallow\":{},\"rest\":{},\
+         \"df\":{},\"ds\":{},\"dt\":{},\"dc\":{}}}",
+        cap.tick,
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_millis() as u64)
+            .unwrap_or(0),
+        camera.yaw,
+        wire.x,
+        wire.y,
+        wire.z,
+        curr_pos.0.x,
+        curr_pos.0.y,
+        curr_pos.0.z,
+        state.snapshot.self_pos.heading,
+        false,
+        0.0,
+        0u8,
+        pslope_json,
+        pslope_up_json,
+        cap.dir,
+        mode_cancels_autorun(&mode),
+        mode_swallows_keys(&mode),
+        rest_on,
+        axes.0,
+        axes.1,
+        axes.2,
+        axes.3,
+    );
+
+    use std::io::Write;
+    if let Ok(mut f) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(path)
+    {
+        let _ = writeln!(f, "{line}");
+    }
+}
