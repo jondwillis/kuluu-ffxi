@@ -116,6 +116,22 @@ For actions, call `GAME.call("keys", {"keys": ["enter"]})` after observing the r
 Do not use arbitrary native FFI as a diagnostic shortcut; a native fault can stop the control addon.
 The loopback port permits Lua execution. Keep it local and disabled when unnecessary.
 
+## Shut down owned clients
+
+Shut down each client you launched when its required checks finish, including failed or interrupted checks.
+Plan cleanup before launch and run it before reporting completion or switching to unrelated work.
+Release held input before shutdown.
+Use `game_quit` for normal in-zone shutdown through `/shutdown`.
+For lobby sessions, use the normal application exit.
+A logout to the lobby or a closed control connection does not establish process exit.
+Verify that the exact owned process exits; wait for normal shutdown to finish.
+If normal shutdown fails, inspect diagnostics before terminating only the owned process.
+Record any forced exit and possible stale server reservation in Beads.
+Never terminate another session's client or restart shared containers for cleanup.
+Leave a client running only for a concrete remaining check or an explicit user request.
+Record its owner, process identity, purpose, and shutdown responsibility in Beads before handing it off.
+Report unresolved cleanup once, with its cause. Release the account reservation only after confirmed logout or shutdown.
+
 ## Failures and evidence
 
 `FFXI-3201` reports that the character is already logged in. An active session or stale reservation can cause it.

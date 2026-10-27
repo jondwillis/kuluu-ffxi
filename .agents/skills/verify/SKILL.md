@@ -45,6 +45,22 @@ Use `--sound`, `--game`, or `--executable` when the case requires another settin
 Inspect `docs/network-import.md` for certificate setup and stable native application identity.
 Do not replace a running application's executable.
 
+## Shut down owned clients
+
+Shut down each client you launched when its required checks finish, including failed or interrupted checks.
+Plan cleanup before launch and run it before reporting completion or switching to unrelated work.
+Release held input before shutdown.
+Use the in-game `/shutdown` command or the supported normal shutdown action.
+For lobby sessions, use the normal application exit.
+A logout to the lobby or a closed control connection does not establish process exit.
+Verify that the exact owned process exits; wait for normal shutdown to finish.
+If normal shutdown fails, inspect diagnostics before terminating only the owned process.
+Record any forced exit and possible stale server reservation in Beads.
+Never terminate another session's client or restart shared containers for cleanup.
+Leave a client running only for a concrete remaining check or an explicit user request.
+Record its owner, process identity, purpose, and shutdown responsibility in Beads before handing it off.
+Report unresolved cleanup once, with its cause. Release the account reservation only after confirmed logout or shutdown.
+
 ## Observe and record
 
 Define the expected character, zone, input, and visible outcome before launch.
