@@ -36,6 +36,11 @@ Custom LSB servers and the retail service are goals, not verified capabilities.
 - Scope evidence to source versions and affected dependencies.
 - Keep incomplete acceptance criteria open. Report blocked verification once with its cause.
 - Add hooks only for a demonstrated need. Do not force conversational or commit behavior through Stop hooks.
+- Reuse existing executables, app bundles, and application identities during verification, including CUA.
+- Do not rename binaries or create binary copies solely to make CUA discover or target an application.
+- Build or copy binaries only for a concrete source, build, packaging, or verification requirement. Record the reason in Beads.
+- Preserve executable names and application identities unless the requested change requires different ones.
+- Resolve CUA discovery failures through existing application identifiers, process ownership, and window inspection before changing artifacts.
 
 ## Authority and writing
 
