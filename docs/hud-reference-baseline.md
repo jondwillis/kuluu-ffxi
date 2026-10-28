@@ -2,6 +2,11 @@
 
 Bead: kuluu-next-q7y.1. Observation only. No implementation came from binary research.
 
+Settings provenance warning (2026-10-28): the reference port has non-original graphics and replacement font textures.
+The launcher previously inherited enabled scene/HDR/FXAA/fog settings, 120 FPS, and bundled replacement textures.
+These captures did not record those effective settings and must be revalidated before treating their typography or appearance as retail-faithful.
+Keep the measurements as build-specific evidence. Use the launcher's `--reference-profile baseline` for new comparisons.
+
 ## Identity
 
 | Item | Value |
@@ -145,9 +150,33 @@ The score stays low for three measured reasons:
 
 The target-over-solo score is 0 because these offsets leave no overlap between projected and actual boxes.
 
+## Revalidation with reference enhancements disabled
+
+Bead: kuluu-next-q7y.7. Captures are in `artifacts/hud-baseline-20261028/reference-baseline-profile/`.
+The earlier reference captures used the port's `local-runtime` settings.
+These use `scripts/run-reference.py --reference-profile baseline` (the default): FX and modern settings off, no bundled textures, and empty texture and DAT override directories.
+`baseline-runtime/reference-profile.json` records the effective environment and arguments.
+
+Config > Advanced > Graphics shows the Legacy renderer, anti-aliasing off, texture filtering off, HDR off, and neutral tone mapping.
+Advanced > Interface shows Stretched nameplates, which its help text describes as the game behavior.
+The HUD font is the same outlined italic face in both profiles, so the font was not replaced.
+
+| Measurement | Result |
+| --- | --- |
+| Rules, panel edges, column grid, top row | unchanged within 1 px |
+| Glyph rows (titles, names, HP value) | unchanged within 1 px |
+| HP bar, MP bar, and fill colors | unchanged |
+| HP bar end caps | changed: rounded caps without bundled textures, square caps with green tips before |
+| Full chat log | changed: 148 px (top rule 555) instead of 164 px (539) |
+
+The native full-log height follows the baseline value.
+Against the baseline-profile captures, the offscreen harness scores 1.000 on all three scenarios with all gates passing.
+
 ## Unresolved
 
 - The name-over-bar treatment is measured only by geometry. The reference name also touches the bar top by about 3 px.
 - Font face. The reference uses an outlined bitmap-style font. The native face is not matched (kuluu-next-q7y.5).
 - The windowed native capture defect (kuluu-next-hn1) blocks a matched 1280x720 native capture.
 - The reference character changed between sessions (level 1 HP 34, then level 2 HP 49).
+- Bar end-cap art and panel rule/scanline chrome are not drawn natively (kuluu-next-q7y.6).
+- The native root Commands list has 8 entries; the reference has 12 per page.

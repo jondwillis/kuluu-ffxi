@@ -21,9 +21,9 @@ pub const VISIBLE_ROWS: usize = 12;
 /// simply clipped until an expand reveals them.
 pub const EXPANDED_ROWS: usize = 24;
 
-/// Full chat log height: the reference log frame spans 164 px at 1:1 UI
-/// pixels, ten 16 px lines plus insets (kuluu-next-q7y.5).
-pub const PANEL_MAX_HEIGHT_PX: f32 = 164.0;
+/// Full chat log height: the reference log frame spans 148 px at 1:1 UI
+/// pixels with port enhancements disabled (kuluu-next-q7y.7).
+pub const PANEL_MAX_HEIGHT_PX: f32 = 148.0;
 pub const PANEL_EXPANDED_HEIGHT_PX: f32 = 440.0;
 pub const PANEL_MIN_HEIGHT_PX: f32 = 60.0;
 pub const FULL_HOLD_SECS: f32 = 10.0;
