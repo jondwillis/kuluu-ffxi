@@ -9,35 +9,49 @@ pub struct ChatInputBar;
 #[derive(Component)]
 pub struct ChatInputText;
 
+/// The input line is the bottom row of the chat stack, as the reference draws
+/// input inside the chat frame (kuluu-next-q7y.4). Its top border overlaps the
+/// chat frame's bottom border, so one rule separates log and input.
+fn chat_input_bar() -> (ChatInputBar, Node, BackgroundColor, BorderColor) {
+    (
+        ChatInputBar,
+        Node {
+            width: Val::Percent(100.0),
+            height: Val::Px(INPUT_HEIGHT_PX),
+            margin: UiRect::top(Val::Px(-(super::BOTTOM_LEFT_ROW_GAP_PX + 1.0))),
+            padding: UiRect::axes(Val::Px(8.0), Val::Px(4.0)),
+            border: UiRect::all(Val::Px(1.0)),
+            align_items: AlignItems::Center,
+            display: Display::None,
+            ..default()
+        },
+        BackgroundColor(theme::FRAME_BG),
+        BorderColor::all(theme::FRAME_EDGE),
+    )
+}
+
+pub const INPUT_HEIGHT_PX: f32 = 24.0;
+
+fn spawn_input_text(p: &mut ChildSpawnerCommands) {
+    p.spawn((
+        ChatInputText,
+        Text::new("> _"),
+        style::text_font(13.0),
+        TextColor(theme::TEXT),
+    ));
+}
+
+/// Spawns the input line as the first (bottom) child of the chat stack.
+pub fn spawn_chat_input_as_child(p: &mut ChildSpawnerCommands) {
+    p.spawn(chat_input_bar()).with_children(spawn_input_text);
+}
+
+/// Standalone input line for tests that render it without the chat stack.
+#[cfg(test)]
 pub fn spawn_chat_input(mut commands: Commands) {
     commands
-        .spawn((
-            crate::components::InGameEntity,
-            ChatInputBar,
-            Node {
-                position_type: PositionType::Absolute,
-
-                bottom: Val::Px(28.0),
-                left: Val::Px(0.0),
-                width: Val::Percent(60.0),
-                height: Val::Px(24.0),
-                padding: UiRect::axes(Val::Px(8.0), Val::Px(4.0)),
-                border: UiRect::all(Val::Px(1.0)),
-                align_items: AlignItems::Center,
-                display: Display::None,
-                ..default()
-            },
-            BackgroundColor(theme::FRAME_BG),
-            BorderColor::all(theme::FRAME_EDGE),
-        ))
-        .with_children(|p| {
-            p.spawn((
-                ChatInputText,
-                Text::new("> _"),
-                style::text_font(13.0),
-                TextColor(theme::TEXT),
-            ));
-        });
+        .spawn((crate::components::InGameEntity, chat_input_bar()))
+        .with_children(spawn_input_text);
 }
 
 pub fn update_chat_input(
@@ -100,6 +114,34 @@ mod tests {
             .world_mut()
             .query_filtered::<&Node, With<ChatInputBar>>();
         assert_eq!(bars.single(app.world()).unwrap().display, Display::None);
+    }
+
+    #[test]
+    fn input_row_is_the_bottom_row_of_the_chat_stack() {
+        use bevy::ecs::system::RunSystemOnce;
+        let mut app = App::new();
+        app.init_resource::<Assets<bevy::image::Image>>();
+        app.world_mut()
+            .run_system_once(crate::hud::spawn_bottom_left_stack)
+            .unwrap();
+        let world = app.world_mut();
+        let stack = world
+            .query_filtered::<&Children, With<crate::hud::BottomLeftStack>>()
+            .single(world)
+            .unwrap();
+        let first = stack[0];
+        assert!(
+            world.get::<ChatInputBar>(first).is_some(),
+            "ColumnReverse puts the first child at the bottom"
+        );
+        let node = world.get::<Node>(first).unwrap();
+        assert_eq!(node.position_type, PositionType::Relative);
+        assert_eq!(node.width, Val::Percent(100.0));
+        assert_eq!(
+            node.margin.top,
+            Val::Px(-(crate::hud::BOTTOM_LEFT_ROW_GAP_PX + 1.0)),
+            "the input top border overlaps the chat frame bottom border"
+        );
     }
 
     /// Render the real HUD without a server or desktop input driver.

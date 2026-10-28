@@ -821,6 +821,7 @@ pub fn apply_chat_layout(
         )>,
     >,
     tools: Query<&ComputedNode, With<super::ChatTools>>,
+    input: Query<&ComputedNode, With<super::chat_input::ChatInputBar>>,
     mut nodes: Query<
         (&mut Node, Option<&mut ChatArea>, Has<ChatTabBar>),
         (
@@ -858,6 +859,12 @@ pub fn apply_chat_layout(
         .iter()
         .map(|node| node.size().y * node.inverse_scale_factor())
         .fold(0.0_f32, f32::max);
+    // A shown input row sits inside the stack under the log (kuluu-next-q7y.4).
+    let tools_height = tools_height
+        + input
+            .iter()
+            .map(|node| node.size().y * node.inverse_scale_factor())
+            .fold(0.0_f32, f32::max);
     let tabbed = graphics.chat_layout == ChatLayout::Tabbed;
     let window_count =
         ChatKind::available_in_layout(graphics.chat_layout, graphics.debug_chat).len();

@@ -1,6 +1,8 @@
 pub mod action_model;
 pub mod auction;
 pub mod bazaar_view;
+#[cfg(test)]
+mod capture_harness;
 #[cfg(feature = "enhanced-cast-bar")]
 pub mod cast_bar;
 pub mod chat_input;
@@ -148,6 +150,7 @@ pub struct BottomLeftStack;
 pub struct ChatTools;
 
 pub const BOTTOM_LEFT_INSET_PX: f32 = style::HUD_BOTTOM_PX;
+pub const BOTTOM_LEFT_ROW_GAP_PX: f32 = 4.0;
 
 pub fn spawn_bottom_left_stack(
     mut commands: Commands,
@@ -169,11 +172,13 @@ pub fn spawn_bottom_left_stack(
                 flex_direction: FlexDirection::ColumnReverse,
 
                 align_items: AlignItems::FlexStart,
-                row_gap: Val::Px(4.0),
+                row_gap: Val::Px(BOTTOM_LEFT_ROW_GAP_PX),
                 ..default()
             },
         ))
         .with_children(|p| {
+            // ColumnReverse: the first child is the bottom row.
+            chat_input::spawn_chat_input_as_child(p);
             chat_panel::spawn_chat_panels_as_children(p);
             chat_panel::spawn_chat_tab_bar_as_child(p);
 
@@ -561,7 +566,6 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
         (
             spawn_bottom_left_stack,
             diagnostics::spawn_diagnostics,
-            chat_input::spawn_chat_input,
             menu::spawn_main_menu,
             menu_help_bar::spawn_menu_help_bar,
             quick_action::spawn_quick_action,

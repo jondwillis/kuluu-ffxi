@@ -17,9 +17,10 @@ pub const WINDOW_Z: i32 = 20;
 /// their anchors from here instead of tuning insets independently.
 pub const HUD_MARGIN_PX: f32 = 16.0;
 pub const HUD_GUTTER_PX: f32 = 2.0;
-/// Shared bottom edge of the chat stack and the right column. It sits above
-/// the margin by the chat input line, which still draws under the chat stack.
-pub const HUD_BOTTOM_PX: f32 = 54.0;
+/// Shared bottom edge of the chat stack and the right column. The reference
+/// draws chat input inside the chat frame, so both end 17 px above the
+/// viewport bottom (bottom rule at row 702 of 720).
+pub const HUD_BOTTOM_PX: f32 = 17.0;
 /// Top row: the menu help bar and the network panel share this height, as the
 /// reference Help and Network frames do (28 px at 1280x720).
 pub const HUD_TOP_ROW_HEIGHT_PX: f32 = 28.0;
