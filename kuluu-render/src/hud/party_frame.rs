@@ -224,7 +224,8 @@ fn layout_for(party_no: u8, s: &PartyFrameSettings) -> RowLayout {
 fn window_padding(layout: RowLayout) -> UiRect {
     let (x, top, bottom) = match layout {
         RowLayout::Reference => (REF_PAD_X, REF_PAD_TOP, REF_PAD_BOTTOM),
-        RowLayout::L1 => (10.0, TITLE_OVERHANG_PX + 3.0, 6.0),
+        // 3 px sides keep the XIUI L1 rows inside the reference column.
+        RowLayout::L1 => (3.0, TITLE_OVERHANG_PX + 3.0, 6.0),
         RowLayout::L2 => (3.0, 8.0, 6.0),
     };
     UiRect {
@@ -1110,6 +1111,23 @@ fn spawn_row_ref(
         .with_children(|hp| {
             fill_or_block(hp, out_of_zone, m.hp_pct as f32, hp_ramp(m.hp_pct), "", 0.0);
         });
+        // A one-digit TP overlaps only the MP bar end, as on the reference,
+        // without adding height. Wider TP values follow the MP bar inline so
+        // they never cover either bar (kuluu-next-q7y.2).
+        let tp = format!("{}", m.tp);
+        let tp_inline = s.show_tp
+            && tp.chars().count() as f32 * style::text_size::VALUE * sc * style::MONO_ADVANCE_EM
+                > REF_TP_COLUMN * sc;
+        let tp_text = |node: Node| {
+            (
+                Text::new(tp.clone()),
+                style::text_font(style::text_size::VALUE * sc),
+                TextColor(if m.tp >= 1000 { TP_FULL } else { theme::TEXT }),
+                style::text_outline(),
+                TextLayout::no_wrap(),
+                node,
+            )
+        };
         row.spawn(Node {
             flex_direction: FlexDirection::Row,
             align_items: AlignItems::Center,
@@ -1124,23 +1142,17 @@ fn spawn_row_ref(
             .with_children(|mp| {
                 fill_or_block(mp, out_of_zone, m.mp_pct as f32, MP_COLOR, "", 0.0);
             });
+            if tp_inline {
+                line.spawn(tp_text(Node::default()));
+            }
         });
-        // TP sits at the right end over the MP bar row, as on the reference,
-        // without adding a text line of height.
-        if s.show_tp {
-            row.spawn((
-                Text::new(format!("{}", m.tp)),
-                style::text_font(style::text_size::VALUE * sc),
-                TextColor(if m.tp >= 1000 { TP_FULL } else { theme::TEXT }),
-                style::text_outline(),
-                TextLayout::no_wrap(),
-                Node {
-                    position_type: PositionType::Absolute,
-                    right: Val::Px(0.0),
-                    bottom: Val::Px(-REF_TP_DROP_PX * sc),
-                    ..default()
-                },
-            ));
+        if s.show_tp && !tp_inline {
+            row.spawn(tp_text(Node {
+                position_type: PositionType::Absolute,
+                right: Val::Px(0.0),
+                bottom: Val::Px(-REF_TP_DROP_PX * sc),
+                ..default()
+            }));
         }
     });
 }

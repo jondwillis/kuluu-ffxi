@@ -711,10 +711,26 @@ pub const GRAPHICS_PANE_WIDTH: f32 = 320.0;
 
 fn pane_width_for(kind: MenuKind) -> f32 {
     match kind {
+        // The reference Commands list sits in the right column (kuluu-next-q7y.5).
+        MenuKind::Root => style::PANEL_WIDTH_PX,
         MenuKind::Config | MenuKind::Graphics | MenuKind::GraphicsDlss => GRAPHICS_PANE_WIDTH,
         _ => MENU_PANE_WIDTH,
     }
 }
+
+/// Pane padding and text size per menu kind. The root Commands list uses the
+/// reference column metrics; other menus keep the wider window frame.
+fn pane_style_for(kind: MenuKind) -> (UiRect, f32) {
+    match kind {
+        MenuKind::Root => (
+            UiRect::axes(Val::Px(4.0), Val::Px(4.0)),
+            style::text_size::VALUE,
+        ),
+        _ => (style::window_frame().0.padding, MENU_TEXT_PX),
+    }
+}
+
+const MENU_TEXT_PX: f32 = 14.0;
 
 /// Single-line rows: a wrapped row silently occupies two lines, which breaks
 /// the `DYNAMIC_VISIBLE_ROWS` viewport math (22 logical rows must be 22 drawn
@@ -757,7 +773,7 @@ fn spawn_pane_column(parent: &mut ChildSpawnerCommands) {
                 MainMenuTitle,
                 Text::new(""),
                 text_nowrap(),
-                style::text_font(14.0),
+                style::text_font(MENU_TEXT_PX),
                 TextColor(theme::TITLE),
             ));
 
@@ -768,7 +784,7 @@ fn spawn_pane_column(parent: &mut ChildSpawnerCommands) {
                     Hovered::default(),
                     Text::new(""),
                     text_nowrap(),
-                    style::text_font(14.0),
+                    style::text_font(MENU_TEXT_PX),
                     TextColor(theme::TEXT),
                     BackgroundColor(Color::NONE),
                 ));
@@ -1269,6 +1285,7 @@ pub fn update_main_menu(
         Without<MainMenuTitle>,
     >,
     mut title_q: Query<(&MainMenuTitle, &mut Text), Without<MainMenuRow>>,
+    mut pane_fonts: Query<&mut TextFont, Or<(With<MainMenuRow>, With<MainMenuTitle>)>>,
 ) {
     let Ok(mut node) = menu_q.single_mut() else {
         return;
@@ -1301,9 +1318,18 @@ pub fn update_main_menu(
         node.display = Display::Flex;
     }
     let want_width = Val::Px(pane_width_for(top_kind));
+    let (want_padding, want_text) = pane_style_for(top_kind);
     for mut pane_node in pane_q.iter_mut() {
         if pane_node.width != want_width {
             pane_node.width = want_width;
+        }
+        if pane_node.padding != want_padding {
+            pane_node.padding = want_padding;
+        }
+    }
+    for mut font in pane_fonts.iter_mut() {
+        if font.font_size != want_text.into() {
+            font.font_size = want_text.into();
         }
     }
 
@@ -1733,7 +1759,7 @@ mod tests {
                 .next()
                 .expect("pane exists")
         };
-        assert_eq!(pane_width(&mut app), Val::Px(MENU_PANE_WIDTH));
+        assert_eq!(pane_width(&mut app), Val::Px(style::PANEL_WIDTH_PX));
 
         // Push Graphics on top: the pane retargets to the wide width.
         let mut stack = MenuStack::root();
@@ -1742,10 +1768,10 @@ mod tests {
         app.update();
         assert_eq!(pane_width(&mut app), Val::Px(GRAPHICS_PANE_WIDTH));
 
-        // Back on the root, it narrows again.
+        // Back on the root, it narrows to the column again.
         app.insert_resource(InputMode::Menu(MenuStack::root()));
         app.update();
-        assert_eq!(pane_width(&mut app), Val::Px(MENU_PANE_WIDTH));
+        assert_eq!(pane_width(&mut app), Val::Px(style::PANEL_WIDTH_PX));
 
         // Rows and title must never wrap: a wrapped row breaks the
         // DYNAMIC_VISIBLE_ROWS viewport math.

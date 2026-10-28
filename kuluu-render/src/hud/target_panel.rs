@@ -49,6 +49,10 @@ const NAME_TO_BAR_PX: f32 = -3.0;
 #[derive(Component)]
 pub struct TargetTitle;
 
+/// Line holding the optional target details.
+#[derive(Component)]
+pub struct TargetDetailsRow;
+
 pub fn spawn_target_panel(mut commands: Commands) {
     commands
         .spawn((
@@ -149,6 +153,23 @@ pub fn spawn_target_panel(mut commands: Commands) {
                         BackgroundColor(hp_color(100)),
                     ));
                 });
+            });
+
+            // Target details (kind, HP percent, distance) on their own line,
+            // so the reference-width panel never overflows. Hidden in the
+            // baseline, which shows only the name and bar.
+            p.spawn((
+                TargetDetailsRow,
+                Node {
+                    flex_direction: FlexDirection::Row,
+                    justify_content: JustifyContent::FlexEnd,
+                    column_gap: Val::Px(4.0),
+                    padding: UiRect::right(Val::Px(HP_BAR_RIGHT_INSET_PX)),
+                    display: Display::None,
+                    ..default()
+                },
+            ))
+            .with_children(|row| {
                 row.spawn((
                     TargetHpText,
                     Text::new("—"),
@@ -174,6 +195,14 @@ pub fn update_target_panel_system(
     lock_on: Res<LockOn>,
     settings: Res<crate::hud::party_frame::PartyFrameSettings>,
     mut panel_q: Query<(&mut Node, &mut BorderColor), (With<TargetPanel>, Without<TargetHpFill>)>,
+    mut details_row_q: Query<
+        &mut Node,
+        (
+            With<TargetDetailsRow>,
+            Without<TargetPanel>,
+            Without<TargetHpFill>,
+        ),
+    >,
     mut header_q: Query<
         &mut Text,
         (
@@ -302,7 +331,7 @@ pub fn update_target_panel_system(
     }
 
     if let Ok(mut text) = header_q.single_mut() {
-        let want = format_header(ent, settings.show_target_details);
+        let want = format_header(ent);
         if **text != want {
             **text = want;
         }
@@ -321,11 +350,21 @@ pub fn update_target_panel_system(
     }
 
     let details = settings.show_target_details;
+    if let Ok(mut row) = details_row_q.single_mut() {
+        let want = if details {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if row.display != want {
+            row.display = want;
+        }
+    }
     if let Ok((mut text, _tc)) = hp_text_q.single_mut() {
         let want = match ent.hp_pct {
             _ if !details => String::new(),
-            Some(p) => format!("{p}%"),
-            None => "—".into(),
+            Some(p) => format!("[{}] {p}%", kind_tag(ent.kind)),
+            None => format!("[{}] —", kind_tag(ent.kind)),
         };
         if **text != want {
             **text = want;
@@ -385,13 +424,10 @@ pub fn pulse_engaged_badge_color_system(
     }
 }
 
-fn format_header(ent: &WireEntity, details: bool) -> String {
-    let name = ent.name.as_deref().unwrap_or("?");
-    if details {
-        format!("{name}    [{}]", kind_tag(ent.kind))
-    } else {
-        name.to_string()
-    }
+/// The header is the name alone, as on the reference; the kind tag moves to
+/// the optional details line.
+fn format_header(ent: &WireEntity) -> String {
+    ent.name.as_deref().unwrap_or("?").to_string()
 }
 
 fn kind_tag(kind: EntityKind) -> &'static str {
@@ -443,20 +479,12 @@ mod tests {
     }
 
     #[test]
-    fn header_shows_kind_only_with_target_details() {
+    fn header_is_the_name_alone() {
         assert_eq!(
-            format_header(&ent("Mandy", EntityKind::Mob, Some(50), 0.0), true),
-            "Mandy    [mob]"
+            format_header(&ent("Mandy", EntityKind::Mob, Some(50), 0.0)),
+            "Mandy"
         );
-        assert_eq!(
-            format_header(&ent("Selh", EntityKind::Npc, None, 0.0), true),
-            "Selh    [npc]"
-        );
-        assert_eq!(
-            format_header(&ent("Selh", EntityKind::Npc, None, 0.0), false),
-            "Selh",
-            "the baseline header is the name alone, like the reference"
-        );
+        assert_eq!(kind_tag(EntityKind::Npc), "npc");
     }
 
     #[test]

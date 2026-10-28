@@ -10,6 +10,12 @@
 //! HUD_CAPTURE_DIR=/tmp/hud cargo test -p kuluu-render --lib \
 //!     hud::capture_harness -- --ignored --nocapture
 //! ```
+//!
+//! `HUD_CAPTURE_SIZE=WxH` changes the viewport (default 1280x720).
+//! `HUD_CAPTURE_PROFILE=enhanced` turns on Target details and the XIUI L1
+//! Party A layout, to verify the enhanced selections separately.
+//! `HUD_CAPTURE_PARTY=N` adds N-1 synthetic party members (long names, zero
+//! and full values) to check party growth without a second account.
 
 use std::time::Duration;
 
@@ -24,14 +30,26 @@ use bevy::winit::WinitPlugin;
 use kuluu_snapshot::{ChatChannel, ChatLine, PartyMember, SceneSnapshot};
 
 use crate::hud::{
-    chat_input, chat_panel, menu_help_bar, network_status, panel_column, party_frame, target_panel,
+    chat_input, chat_panel, menu, menu_help_bar, network_status, panel_column, party_frame,
+    target_panel,
 };
-use crate::input_mode::{ChatBuffer, InputMode};
+use crate::input_mode::{ChatBuffer, InputMode, MenuStack};
 use crate::scene::Target;
 use crate::snapshot::SceneState;
 
-const WIDTH: u32 = 1280;
-const HEIGHT: u32 = 720;
+fn capture_size() -> (u32, u32) {
+    std::env::var("HUD_CAPTURE_SIZE")
+        .ok()
+        .and_then(|s| {
+            let (w, h) = s.split_once('x')?;
+            Some((w.parse().ok()?, h.parse().ok()?))
+        })
+        .unwrap_or((1280, 720))
+}
+
+fn enhanced_profile() -> bool {
+    std::env::var("HUD_CAPTURE_PROFILE").as_deref() == Ok("enhanced")
+}
 const SELF_ID: u32 = 5;
 const TARGET_ID: u32 = 17_000_100;
 
@@ -101,6 +119,32 @@ fn snapshot() -> SceneSnapshot {
         party_no: 0,
         in_mog_house: false,
     }];
+    let extra: usize = std::env::var("HUD_CAPTURE_PARTY")
+        .ok()
+        .and_then(|n| n.parse::<usize>().ok())
+        .unwrap_or(1)
+        .saturating_sub(1);
+    let names = ["Abcdefghijklmnop", "Mo", "Zeroeshp", "Fullvalues", "Qq"];
+    for (i, name) in names.iter().enumerate().take(extra) {
+        let template = snap.party[0].clone();
+        snap.party.push(PartyMember {
+            id: 100 + i as u32,
+            act_index: 1100 + i as u16,
+            name: Some((*name).into()),
+            hp: if i == 2 { 0 } else { 1234 },
+            mp: if i == 3 { 999 } else { 0 },
+            tp: if i == 3 { 3000 } else { 0 },
+            hp_pct: if i == 2 { 0 } else { 100 },
+            mp_pct: if i == 3 { 100 } else { 0 },
+            ..template
+        });
+    }
+    for member in &mut snap.party {
+        if extra > 0 {
+            member.party_no = 0;
+            member.is_party_leader = member.id == SELF_ID;
+        }
+    }
     snap.entities = vec![
         entity(serde_json::json!({
             "id": SELF_ID, "act_index": 1024, "kind": "pc", "name": "Launchtwo",
@@ -130,10 +174,11 @@ fn snapshot() -> SceneSnapshot {
 }
 
 fn setup(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
+    let (width, height) = capture_size();
     let mut image = Image::new_fill(
         Extent3d {
-            width: WIDTH,
-            height: HEIGHT,
+            width,
+            height,
             depth_or_array_layers: 1,
         },
         TextureDimension::D2,
@@ -157,7 +202,7 @@ fn setup(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     // apply_chat_layout reads the primary window size; no OS window is made.
     commands.spawn((
         Window {
-            resolution: WindowResolution::new(WIDTH, HEIGHT).with_scale_factor_override(1.0),
+            resolution: WindowResolution::new(width, height).with_scale_factor_override(1.0),
             ..default()
         },
         PrimaryWindow,
@@ -229,6 +274,7 @@ fn drive(
         target.id = matches!(scenario, Scenario::TargetOverSolo).then_some(TARGET_ID);
         *mode = match scenario {
             Scenario::ChatEditing => InputMode::Chat(ChatBuffer::with_prefix("/abxcd")),
+            Scenario::MenuHelp => InputMode::Menu(MenuStack::root()),
             _ => InputMode::World,
         };
         show_help_bar(matches!(scenario, Scenario::MenuHelp), &mut bar, &mut texts);
@@ -251,6 +297,15 @@ fn capture_reference_scenarios() {
         snapshot: snapshot(),
         ..default()
     };
+    let party_settings = if enhanced_profile() {
+        party_frame::PartyFrameSettings {
+            show_target_details: true,
+            layout_a: 1,
+            ..default()
+        }
+    } else {
+        default()
+    };
     App::new()
         .add_plugins(
             DefaultPlugins
@@ -272,11 +327,15 @@ fn capture_reference_scenarios() {
         .init_resource::<crate::lock_on::LockOn>()
         .init_resource::<crate::graphics_settings::GraphicsSettings>()
         .init_resource::<crate::nameplate_color::NameColorTable>()
-        .init_resource::<party_frame::PartyFrameSettings>()
+        .insert_resource(party_settings)
         .init_resource::<chat_panel::ActiveChatTab>()
         .init_resource::<chat_panel::ChatScroll>()
         .init_resource::<chat_panel::BattleScroll>()
         .init_resource::<chat_panel::DebugScroll>()
+        .init_resource::<crate::hud::HudPanels>()
+        .init_resource::<network_status::NetStatusVisible>()
+        .init_resource::<menu::DynamicMenu>()
+        .init_resource::<crate::audio::AudioMuteState>()
         .add_systems(
             Startup,
             (
@@ -286,6 +345,7 @@ fn capture_reference_scenarios() {
                 target_panel::spawn_target_panel,
                 network_status::spawn_network_status,
                 menu_help_bar::spawn_menu_help_bar,
+                menu::spawn_main_menu,
             ),
         )
         .add_systems(
@@ -298,6 +358,7 @@ fn capture_reference_scenarios() {
                 network_status::update_network_status,
                 chat_panel::update_chat_panel,
                 chat_input::update_chat_input,
+                menu::update_main_menu,
                 chat_panel::apply_chat_layout,
                 panel_column::layout_panel_column_system,
             )
