@@ -16,3 +16,4 @@
 # Python bytecode caches
 __pycache__/
 *.py[cod]
+/kuluu-viewer-wasm/dist/

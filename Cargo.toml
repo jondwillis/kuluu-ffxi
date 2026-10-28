@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["ffxi-actor", "ffxi-audio", "ffxi-dat", "ffxi-event", "ffxi-install", "ffxi-nav-recast", "ffxi-pol", "ffxi-proto", "ffxi-vocab", "ffxi-zone", "kuluu", "kuluu-dlss-nr", "kuluu-nav", "kuluu-render", "kuluu-session", "kuluu-snapshot", "lsb-scrape"]
+members = ["ffxi-actor", "ffxi-audio", "ffxi-dat", "ffxi-event", "ffxi-install", "ffxi-nav-recast", "ffxi-pol", "ffxi-proto", "ffxi-vocab", "ffxi-zone", "kuluu", "kuluu-dlss-nr", "kuluu-nav", "kuluu-render", "kuluu-session", "kuluu-snapshot", "kuluu-viewer-wasm", "lsb-scrape"]
 default-members = ["kuluu"]
 
 [patch.crates-io]
@@ -69,8 +69,9 @@ bevy = { version = "0.20", default-features = false, features = [
 mysql_async = { version = "0.37", default-features = false, features = ["minimal-rust"] }
 
 
-# Native release packaging for the existing jondwillis/kuluu-ffxi repository.
-# The full CI/WASM workflow migration is tracked separately in Beads.
+# Release packaging for the existing jondwillis/kuluu-ffxi repository. The
+# hand-rolled .github/workflows/release.yml is the release path; this config
+# keeps dist's installers and attaches the trunk WASM bundle via release-wasm.
 [workspace.metadata.dist]
 cargo-dist-version = "0.32.0"
 ci = ["github"]
@@ -79,7 +80,12 @@ targets = ["x86_64-unknown-linux-gnu", "aarch64-apple-darwin", "x86_64-pc-window
 features = ["native-window"]
 default-features = false
 github-build-setup = "../build-setup.yml"
+# dist cannot build the trunk/wasm bundle; this custom job produces it.
+global-artifacts-jobs = ["./release-wasm"]
 pr-run-mode = "plan"
+# .github/workflows/release.yml is hand-rolled (extra Linux/Windows ARM legs,
+# tag resolver, CI gate), so dist must not treat it as its generated file.
+allow-dirty = ["ci"]
 
 [profile.dist]
 inherits = "release"

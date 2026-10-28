@@ -261,6 +261,8 @@ fn inside_edge(normal: [f32; 3], edge: [f32; 3], offset: [f32; 3]) -> bool {
     (0..3).all(|i| c[i] * normal[i] >= WINDING_TOLERANCE)
 }
 
+// Range::contains would reject a NaN factor that these comparisons let through.
+#[allow(clippy::manual_range_contains)]
 fn face_crossed(verts: &[usize; 4], normal: &[f32; 3], start: [f32; 3], dir: [f32; 3]) -> bool {
     let normal = *normal;
     let direction_projection = dot(normal, dir);

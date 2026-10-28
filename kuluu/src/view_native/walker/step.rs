@@ -136,6 +136,8 @@ fn doors_in_column_slab(doors: &[DoorObstacle], xz: Vec2, lo_y: f32, hi_y: f32) 
 
 /// Downward vertical ray at `xz` against triangle `v`: the hit height, or None
 /// when the face is parallel to the column (vertical faces do not cross it).
+// Range::contains would reject a NaN barycentric that these comparisons let through.
+#[allow(clippy::manual_range_contains)]
 fn tri_hits_column(v: [Vec3; 3], xz: Vec2) -> Option<f32> {
     let (a, b, c) = (v[0], v[1], v[2]);
     let e1 = b - a;

@@ -318,7 +318,10 @@ mod tests {
             (&[0x15, 0x04], 0),
             (&[0x15, 0x08, 0x42, 0x00, 0, 0, 0, 0], 0),
             (&[0x15, 0xFE, 0x42, 0x00], 0),
-            (&[&valid[..], &[0, 0, 0, 0, 0x15, 0x04, 0x43, 0x00]].concat(), 1),
+            (
+                &[&valid[..], &[0, 0, 0, 0, 0x15, 0x04, 0x43, 0x00]].concat(),
+                1,
+            ),
         ];
         for (payload, valid_prefix) in cases {
             let mut walker = walk_sub_packets(payload);
