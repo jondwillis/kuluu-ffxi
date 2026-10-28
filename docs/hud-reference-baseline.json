@@ -1,89 +1,408 @@
 {
   "about": "Measured HUD panel geometry, logical pixels, inclusive border boxes. kuluu-next-q7y.1. See docs/hud-reference-baseline.md.",
   "pairs": [
-    {"scenario": "solo-chat-idle", "reference": "ref-01-solo-idle", "candidate": "nat-01-solo-idle"},
-    {"scenario": "target-over-solo", "reference": "ref-03-target-over-solo", "candidate": "nat-03-target-over-solo"},
-    {"scenario": "menu-help-network", "reference": "ref-05-menu-help", "candidate": "nat-05-menu-help"}
+    {
+      "scenario": "solo-chat-idle",
+      "reference": "ref-01-solo-idle",
+      "candidate": "nat-01-solo-idle"
+    },
+    {
+      "scenario": "target-over-solo",
+      "reference": "ref-03-target-over-solo",
+      "candidate": "nat-03-target-over-solo"
+    },
+    {
+      "scenario": "menu-help-network",
+      "reference": "ref-05-menu-help",
+      "candidate": "nat-05-menu-help"
+    },
+    {
+      "scenario": "target-over-solo-q7y2",
+      "reference": "ref-03-target-over-solo",
+      "candidate": "nat-03-target-over-solo-q7y2"
+    }
   ],
   "captures": {
     "ref-01-solo-idle": {
-      "viewport": [1280, 720],
+      "viewport": [
+        1280,
+        720
+      ],
       "pixel_scale": 1.0,
       "panels": {
-        "chat": [16, 539, 1149, 702],
-        "solo": [1152, 671, 1263, 702]
+        "chat": [
+          16,
+          539,
+          1149,
+          702
+        ],
+        "solo": [
+          1152,
+          671,
+          1263,
+          702
+        ]
       },
       "texts": {
-        "solo-name": {"panel": "solo", "box": [1156, 676, 1199, 687]},
-        "solo-hp": {"panel": "solo", "box": [1225, 676, 1241, 687]}
+        "solo-name": {
+          "panel": "solo",
+          "box": [
+            1156,
+            676,
+            1199,
+            687
+          ]
+        },
+        "solo-hp": {
+          "panel": "solo",
+          "box": [
+            1225,
+            676,
+            1241,
+            687
+          ]
+        }
       }
     },
     "ref-03-target-over-solo": {
-      "viewport": [1280, 720],
+      "viewport": [
+        1280,
+        720
+      ],
       "pixel_scale": 1.0,
       "panels": {
-        "target": [1152, 625, 1263, 666],
-        "solo": [1152, 671, 1263, 702]
+        "target": [
+          1152,
+          625,
+          1263,
+          666
+        ],
+        "solo": [
+          1152,
+          671,
+          1263,
+          702
+        ]
       },
       "texts": {
-        "target-name": {"panel": "target", "box": [1158, 637, 1215, 648]},
-        "solo-title": {"panel": "solo", "box": [1196, 668, 1219, 675]},
-        "solo-name": {"panel": "solo", "box": [1156, 676, 1199, 687]},
-        "solo-hp": {"panel": "solo", "box": [1225, 676, 1241, 687]}
+        "target-name": {
+          "panel": "target",
+          "box": [
+            1158,
+            637,
+            1215,
+            648
+          ]
+        },
+        "solo-title": {
+          "panel": "solo",
+          "box": [
+            1196,
+            668,
+            1219,
+            675
+          ]
+        },
+        "solo-name": {
+          "panel": "solo",
+          "box": [
+            1156,
+            676,
+            1199,
+            687
+          ]
+        },
+        "solo-hp": {
+          "panel": "solo",
+          "box": [
+            1225,
+            676,
+            1241,
+            687
+          ]
+        }
       }
     },
     "ref-05-menu-help": {
-      "viewport": [1280, 720],
+      "viewport": [
+        1280,
+        720
+      ],
       "pixel_scale": 1.0,
       "panels": {
-        "help": [16, 16, 1149, 44],
-        "network": [1152, 16, 1263, 44],
-        "solo": [1152, 671, 1263, 702]
+        "help": [
+          16,
+          16,
+          1149,
+          44
+        ],
+        "network": [
+          1152,
+          16,
+          1263,
+          44
+        ],
+        "solo": [
+          1152,
+          671,
+          1263,
+          702
+        ]
       }
     },
     "nat-01-solo-idle": {
-      "viewport": [1728, 1084.5],
+      "viewport": [
+        1728,
+        1084.5
+      ],
       "pixel_scale": 2.0,
       "panels": {
-        "chat": [0, 982, 1609, 1035.5],
-        "solo": [1613, 1004, 1720.5, 1059]
+        "chat": [
+          0,
+          982,
+          1609,
+          1035.5
+        ],
+        "solo": [
+          1613,
+          1004,
+          1720.5,
+          1059
+        ]
       },
       "zones": {
-        "solo-top-border": [1613, 1003.5, 1720.5, 1004.5]
+        "solo-top-border": [
+          1613,
+          1003.5,
+          1720.5,
+          1004.5
+        ]
       },
       "texts": {
-        "solo-dist": {"panel": "solo", "box": [1683.5, 998, 1716, 1006], "must_not_cover": ["solo-top-border"]},
-        "solo-name": {"panel": "solo", "box": [1623, 1014, 1681, 1022]},
-        "solo-hp": {"panel": "solo", "box": [1696.5, 1021, 1709, 1029]},
-        "solo-mp": {"panel": "solo", "box": [1652, 1041, 1657, 1048]}
+        "solo-dist": {
+          "panel": "solo",
+          "box": [
+            1683.5,
+            998,
+            1716,
+            1006
+          ],
+          "must_not_cover": [
+            "solo-top-border"
+          ]
+        },
+        "solo-name": {
+          "panel": "solo",
+          "box": [
+            1623,
+            1014,
+            1681,
+            1022
+          ]
+        },
+        "solo-hp": {
+          "panel": "solo",
+          "box": [
+            1696.5,
+            1021,
+            1709,
+            1029
+          ]
+        },
+        "solo-mp": {
+          "panel": "solo",
+          "box": [
+            1652,
+            1041,
+            1657,
+            1048
+          ]
+        }
       }
     },
     "nat-03-target-over-solo": {
-      "viewport": [1728, 1084.5],
+      "viewport": [
+        1728,
+        1084.5
+      ],
       "pixel_scale": 2.0,
       "panels": {
-        "target": [1523, 952, 1720.5, 996],
-        "solo": [1613, 1004, 1720.5, 1059],
-        "chat": [0, 838, 1519, 1035.5]
+        "target": [
+          1523,
+          952,
+          1720.5,
+          996
+        ],
+        "solo": [
+          1613,
+          1004,
+          1720.5,
+          1059
+        ],
+        "chat": [
+          0,
+          838,
+          1519,
+          1035.5
+        ]
       },
       "zones": {
-        "solo-top-border": [1613, 1003.5, 1720.5, 1004.5]
+        "solo-top-border": [
+          1613,
+          1003.5,
+          1720.5,
+          1004.5
+        ]
       },
       "texts": {
-        "solo-title": {"panel": "solo", "box": [1651.5, 997, 1681, 1007]},
-        "solo-dist": {"panel": "solo", "box": [1683.5, 998, 1716, 1006], "must_not_cover": ["solo-top-border"]},
-        "solo-name": {"panel": "solo", "box": [1623, 1014, 1681, 1022]},
-        "solo-hp": {"panel": "solo", "box": [1696.5, 1021, 1709, 1029]},
-        "solo-mp": {"panel": "solo", "box": [1652, 1041, 1657, 1048]}
+        "solo-title": {
+          "panel": "solo",
+          "box": [
+            1651.5,
+            997,
+            1681,
+            1007
+          ]
+        },
+        "solo-dist": {
+          "panel": "solo",
+          "box": [
+            1683.5,
+            998,
+            1716,
+            1006
+          ],
+          "must_not_cover": [
+            "solo-top-border"
+          ]
+        },
+        "solo-name": {
+          "panel": "solo",
+          "box": [
+            1623,
+            1014,
+            1681,
+            1022
+          ]
+        },
+        "solo-hp": {
+          "panel": "solo",
+          "box": [
+            1696.5,
+            1021,
+            1709,
+            1029
+          ]
+        },
+        "solo-mp": {
+          "panel": "solo",
+          "box": [
+            1652,
+            1041,
+            1657,
+            1048
+          ]
+        }
       }
     },
     "nat-05-menu-help": {
-      "viewport": [1728, 1084.5],
+      "viewport": [
+        1728,
+        1084.5
+      ],
       "pixel_scale": 2.0,
       "panels": {
-        "help": [0, 0, 1618, 23],
-        "network": [1618, 0, 1727.5, 28],
-        "solo": [1613, 1004, 1720.5, 1059]
+        "help": [
+          0,
+          0,
+          1618,
+          23
+        ],
+        "network": [
+          1618,
+          0,
+          1727.5,
+          28
+        ],
+        "solo": [
+          1613,
+          1004,
+          1720.5,
+          1059
+        ]
+      }
+    },
+    "nat-03-target-over-solo-q7y2": {
+      "viewport": [
+        1708,
+        1031
+      ],
+      "pixel_scale": 2.0,
+      "panels": {
+        "target": [
+          1505.25,
+          882.75,
+          1700.75,
+          926.25
+        ],
+        "solo": [
+          1595,
+          943.25,
+          1700.75,
+          1005.25
+        ]
+      },
+      "zones": {
+        "solo-top-border": [
+          1595,
+          942.75,
+          1700.75,
+          943.75
+        ],
+        "solo-hp-bar": [
+          1606.5,
+          963.5,
+          1694.5,
+          981
+        ]
+      },
+      "texts": {
+        "solo-title": {
+          "panel": "solo",
+          "box": [
+            1633,
+            936,
+            1662.5,
+            946.5
+          ]
+        },
+        "solo-name": {
+          "panel": "solo",
+          "box": [
+            1605,
+            957.25,
+            1662,
+            966
+          ]
+        },
+        "solo-hp": {
+          "panel": "solo",
+          "box": [
+            1677.5,
+            968.5,
+            1690.5,
+            976.75
+          ]
+        },
+        "solo-tp": {
+          "panel": "solo",
+          "box": [
+            1633,
+            988,
+            1637.5,
+            994
+          ]
+        }
       }
     }
   }

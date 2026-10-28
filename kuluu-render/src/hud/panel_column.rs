@@ -21,6 +21,14 @@ impl ColumnPanel {
     pub const TARGET: Self = Self { order: 2 };
 }
 
+/// Logical pixels that a panel's content draws above its own top edge, such as
+/// a title straddling the top border. `ComputedNode` does not include it, so
+/// the column reserves it before the gap to the next panel (kuluu-next-q7y.2).
+#[derive(Component, Clone, Copy, PartialEq, Debug, Default)]
+pub struct ColumnOverhang {
+    pub top: f32,
+}
+
 /// `ComputedNode::size` is physical pixels; `Node::bottom` is logical.
 fn logical_height(computed: &ComputedNode) -> f32 {
     computed.size().y * computed.inverse_scale_factor()
@@ -35,14 +43,20 @@ fn logical_height(computed: &ComputedNode) -> f32 {
 /// it; a genuine content change lands one frame late, which is invisible,
 /// and a flip-flopping reading does not move anything.
 pub fn layout_panel_column_system(
-    mut panels: Query<(Entity, &ColumnPanel, &mut Node, &ComputedNode)>,
+    mut panels: Query<(
+        Entity,
+        &ColumnPanel,
+        &mut Node,
+        &ComputedNode,
+        Option<&ColumnOverhang>,
+    )>,
     mut last_seen: Local<std::collections::HashMap<Entity, f32>>,
 ) {
     let mut stack: Vec<_> = panels.iter_mut().collect();
-    stack.sort_by_key(|(_, slot, _, _)| **slot);
+    stack.sort_by_key(|(_, slot, _, _, _)| **slot);
 
     let mut heights: Vec<f32> = Vec::with_capacity(stack.len());
-    for (e, _, node, computed) in stack.iter() {
+    for (e, _, node, computed, _) in stack.iter() {
         if node.display == Display::None {
             heights.push(0.0);
             continue;
@@ -62,7 +76,7 @@ pub fn layout_panel_column_system(
     }
 
     let mut bottom = style::PANEL_COLUMN_BOTTOM_PX;
-    for (i, (_, _, node, _)) in stack.iter_mut().enumerate() {
+    for (i, (_, _, node, _, overhang)) in stack.iter_mut().enumerate() {
         if node.display == Display::None {
             continue;
         }
@@ -70,7 +84,8 @@ pub fn layout_panel_column_system(
         if node.bottom != want {
             node.bottom = want;
         }
-        bottom += heights[i] + style::PANEL_COLUMN_GAP_PX;
+        let overhang = overhang.map_or(0.0, |o| o.top.max(0.0));
+        bottom += heights[i] + overhang + style::PANEL_COLUMN_GAP_PX;
     }
 }
 
@@ -139,6 +154,24 @@ mod tests {
         assert_eq!(
             bottom_of(&app, target),
             Val::Px(base + 90.0 + gap + 100.0 + gap)
+        );
+    }
+
+    #[test]
+    fn title_overhang_is_reserved_below_the_next_panel() {
+        let mut app = column_app();
+        let self_hud = spawn_panel(&mut app, ColumnPanel::SELF_HUD, 90.0, Display::Flex);
+        app.world_mut()
+            .entity_mut(self_hud)
+            .insert(ColumnOverhang { top: 10.5 });
+        let target = spawn_panel(&mut app, ColumnPanel::TARGET, 60.0, Display::Flex);
+        app.update();
+
+        let base = style::PANEL_COLUMN_BOTTOM_PX;
+        assert_eq!(
+            bottom_of(&app, target),
+            Val::Px(base + 90.0 + 10.5 + style::PANEL_COLUMN_GAP_PX),
+            "a title drawn above the self panel must not reach the target panel"
         );
     }
 

@@ -65,6 +65,16 @@ pub fn text_font(size: f32) -> TextFont {
     }
 }
 
+/// Dark one-pixel edge under HUD text. The reference draws status text with a
+/// dark outline, which keeps values readable over bright bars and scenes
+/// (docs/hud-reference-baseline.md, kuluu-next-q7y.2).
+pub fn text_outline() -> TextShadow {
+    TextShadow {
+        offset: Vec2::splat(1.0),
+        color: Color::srgba(0.0, 0.0, 0.0, 0.9),
+    }
+}
+
 /// A framed window panel: translucent navy fill, steel-blue 1px border,
 /// column layout. Every game window's outer chrome goes through this.
 pub fn window_frame() -> (Node, BackgroundColor, BorderColor) {

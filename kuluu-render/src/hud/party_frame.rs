@@ -22,7 +22,7 @@ use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 
-use crate::hud::panel_column::ColumnPanel;
+use crate::hud::panel_column::{ColumnOverhang, ColumnPanel};
 use crate::hud::status_panel::job_abbrev;
 use crate::hud::style::{self, theme};
 use crate::hud::HudPanels;
@@ -39,6 +39,7 @@ const L1_MP_BASE_W: f32 = 100.0;
 const L1_BAR_H: f32 = 20.0;
 const L1_ICON_SIZE: f32 = 28.0;
 const L1_BAR_INSET: f32 = 4.0;
+const L1_ROW_BORDER_PX: f32 = 1.0;
 // display.lua HX_BAR_WIDTH_MULT: HP/MP bar length in layout 1 only.
 const L1_HP_W_MULT: f32 = 0.82;
 // display.lua: the MP bar takes an extra 10% trim on top of HX_BAR_WIDTH_MULT.
@@ -58,10 +59,17 @@ const L2_MP_OVERLAP: f32 = 2.0;
 const NAME_PX: f32 = 12.0;
 const JOB_PX: f32 = 10.0;
 const TITLE_PX: f32 = 14.0;
+/// The title straddles the top border; this much of its line box sits above
+/// the frame and is reserved by the panel column.
+const TITLE_OVERHANG_PX: f32 = TITLE_PX * 0.75;
+/// L1 name line top, in name-font ems above the row's padding box. The
+/// reference name sits on the HP bar and touches only its top edge
+/// (docs/hud-reference-baseline.md); the earlier 0.45 em overlapped half the
+/// glyph height with the bar (kuluu-next-q7y.2).
+const L1_NAME_LINE_RISE_EM: f32 = 0.85;
 
 const MP_COLOR: Color = Color::srgb(0.30, 0.50, 0.90);
 const TP_FULL: Color = Color::srgb(1.00, 0.80, 0.20);
-const TP_DIM: Color = Color::srgb(0.55, 0.55, 0.55);
 const OUT_OF_ZONE_BLOCK: Color = Color::srgb(0.02, 0.02, 0.02);
 const LEADER_DOT: Color = Color::srgb(1.00, 0.82, 0.25);
 const TARGET_BG: Color = Color::srgba(0.35, 0.55, 0.95, 0.30);
@@ -99,7 +107,9 @@ pub struct PartyFrameSettings {
     pub show_tp: bool,
     /// Per-member distance to self (L1 name line).
     pub show_member_distance: bool,
-    /// Distance-to-target on the Party A title row (right side).
+    /// Distance-to-target on the Party A title row (right side). Off in the
+    /// baseline: the reference Solo frame has none, and the target panel
+    /// already shows it.
     pub show_target_distance: bool,
     /// Alternating dark-red band on odd L1 rows.
     pub alternating_bands: bool,
@@ -123,7 +133,7 @@ impl Default for PartyFrameSettings {
             always_show_mp_bar: true,
             show_tp: true,
             show_member_distance: true,
-            show_target_distance: true,
+            show_target_distance: false,
             alternating_bands: true,
             selection_box: true,
             hp_display_mode: 0,
@@ -383,7 +393,7 @@ pub fn spawn_party_frames(mut commands: Commands) {
         let is_l1_default = party_no == 0;
         let pad_x = if is_l1_default { 10.0 } else { 3.0 };
         let top_pad = if is_l1_default {
-            TITLE_PX * 0.75 + 3.0
+            TITLE_OVERHANG_PX + 3.0
         } else {
             8.0
         };
@@ -392,6 +402,9 @@ pub fn spawn_party_frames(mut commands: Commands) {
                 crate::components::InGameEntity,
                 PartyFrameRoot { party_no },
                 ColumnPanel::ROSTER,
+                ColumnOverhang {
+                    top: TITLE_OVERHANG_PX,
+                },
                 Node {
                     position_type: PositionType::Absolute,
                     bottom: Val::Px(style::PANEL_COLUMN_BOTTOM_PX),
@@ -422,9 +435,10 @@ pub fn spawn_party_frames(mut commands: Commands) {
                     Text::new(if party_no == 0 { "Solo" } else { "" }),
                     style::text_font(TITLE_PX),
                     TextColor(theme::TEXT),
+                    style::text_outline(),
                     Node {
                         position_type: PositionType::Absolute,
-                        top: Val::Px(-TITLE_PX * 0.75),
+                        top: Val::Px(-TITLE_OVERHANG_PX),
                         left: Val::Px(4.0),
                         right: Val::Px(4.0),
                         ..default()
@@ -955,6 +969,11 @@ fn spawn_row_l1(
     let icon_size = if job_display { L1_ICON_SIZE * sc } else { 0.0 };
     let inset = if job_display { L1_BAR_INSET * sc } else { 0.0 };
     let entry_h = bar_h + 1.0 + bar_h;
+    let name_px = NAME_PX * sc.max(0.75);
+    let name_top = -name_px * L1_NAME_LINE_RISE_EM;
+    // The name line rises above the row border by this much; the margin keeps
+    // it clear of the row or title above.
+    let name_rise = (-(L1_ROW_BORDER_PX + name_top)).max(0.0);
 
     let mut row = parent.spawn((
         Node {
@@ -964,8 +983,9 @@ fn spawn_row_l1(
             column_gap: Val::Px(inset),
             width: Val::Px(icon_size + inset + hp_w),
             height: Val::Px(entry_h),
+            margin: UiRect::top(Val::Px(name_rise)),
             padding: UiRect::all(Val::Px(2.0)),
-            border: UiRect::all(Val::Px(1.0)),
+            border: UiRect::all(Val::Px(L1_ROW_BORDER_PX)),
             ..default()
         },
         PartyRowTarget(m.id),
@@ -1029,7 +1049,8 @@ fn spawn_row_l1(
                             line.spawn((
                                 Text::new(format!("{}", m.tp)),
                                 style::text_font(JOB_PX * sc.max(0.75)),
-                                TextColor(if m.tp >= 1000 { TP_FULL } else { TP_DIM }),
+                                TextColor(if m.tp >= 1000 { TP_FULL } else { theme::TEXT }),
+                                style::text_outline(),
                             ));
                         }
                         if show_mp {
@@ -1052,10 +1073,11 @@ fn spawn_row_l1(
             position_type: PositionType::Absolute,
             left: Val::Px(0.0),
             right: Val::Px(0.0),
-            top: Val::Px(-NAME_PX * 0.45),
+            top: Val::Px(name_top),
             flex_direction: FlexDirection::Row,
             align_items: AlignItems::Center,
             column_gap: Val::Px(4.0),
+            overflow: Overflow::clip_x(),
             ..default()
         },))
             .with_children(|line| {
@@ -1067,8 +1089,10 @@ fn spawn_row_l1(
                 }
                 line.spawn((
                     Text::new(name_label),
-                    style::text_font(NAME_PX * s.scale.max(0.75)),
+                    style::text_font(name_px),
                     TextColor(name_color),
+                    style::text_outline(),
+                    TextLayout::no_wrap(),
                 ));
                 if let Some((label, color)) = flag {
                     line.spawn((
@@ -1165,6 +1189,8 @@ fn spawn_row_l2(
                     Text::new(name_label),
                     style::text_font(NAME_PX * sc.max(0.75)),
                     TextColor(name_color),
+                    style::text_outline(),
+                    TextLayout::no_wrap(),
                 ));
                 if let Some((label, color)) = flag {
                     line.spawn((
@@ -1182,6 +1208,7 @@ fn spawn_row_l2(
                         Text::new(hp_value_text(m, s.hp_display_mode)),
                         style::text_font(JOB_PX * sc.max(0.75)),
                         TextColor(Color::WHITE),
+                        style::text_outline(),
                     ));
                 }
             });
@@ -1220,7 +1247,8 @@ fn spawn_row_l2(
             row.spawn((
                 Text::new(format!("TP {}", m.tp)),
                 style::text_font(JOB_PX * 0.9 * sc.max(0.75)),
-                TextColor(if m.tp >= 1000 { TP_FULL } else { TP_DIM }),
+                TextColor(if m.tp >= 1000 { TP_FULL } else { theme::TEXT }),
+                style::text_outline(),
                 Node {
                     position_type: PositionType::Absolute,
                     left: Val::Px(4.0),
@@ -1321,6 +1349,7 @@ fn fill_or_block(
                     Text::new(value.to_string()),
                     style::text_font(value_font_px),
                     TextColor(Color::WHITE),
+                    style::text_outline(),
                 ));
             });
     }
@@ -1469,6 +1498,174 @@ mod tests {
         let lo = hp_ramp(5).to_srgba();
         assert!(hi.green > hi.red, "high hp should be green-dominant");
         assert!(lo.red > lo.green, "low hp should be red-dominant");
+    }
+
+    #[test]
+    fn baseline_solo_frame_has_no_target_distance() {
+        assert!(
+            !PartyFrameSettings::default().show_target_distance,
+            "the reference Solo frame shows no distance; the target panel owns it"
+        );
+    }
+
+    #[test]
+    fn party_title_overhang_is_declared_to_the_column() {
+        let mut app = App::new();
+        app.add_systems(Startup, spawn_party_frames);
+        app.update();
+        let world = app.world_mut();
+        let overhangs: Vec<f32> = world
+            .query_filtered::<&ColumnOverhang, With<PartyFrameRoot>>()
+            .iter(world)
+            .map(|o| o.top)
+            .collect();
+        assert_eq!(overhangs, vec![TITLE_OVERHANG_PX; 3]);
+        for node in world
+            .query_filtered::<&Node, With<PartyTitle>>()
+            .iter(world)
+        {
+            assert_eq!(node.top, Val::Px(-TITLE_OVERHANG_PX));
+        }
+    }
+
+    fn test_member(name: &str) -> kuluu_snapshot::PartyMember {
+        kuluu_snapshot::PartyMember {
+            id: 5,
+            act_index: 0,
+            name: Some(name.into()),
+            hp: 34,
+            mp: 0,
+            tp: 0,
+            hp_pct: 100,
+            mp_pct: 0,
+            zone_no: 230,
+            main_job: 1,
+            main_job_lv: 1,
+            sub_job: 0,
+            sub_job_lv: 0,
+            is_party_leader: false,
+            is_alliance_leader: false,
+            party_no: 0,
+            in_mog_house: false,
+        }
+    }
+
+    /// Spawns one L1 row under a host and returns (row node, name line node).
+    fn spawn_l1_row(name: &str, scale: f32) -> (Node, Node) {
+        let mut app = App::new();
+        let settings = PartyFrameSettings { scale, ..default() };
+        let member = test_member(name);
+        app.add_systems(Startup, move |mut commands: Commands| {
+            commands.spawn(Node::default()).with_children(|host| {
+                spawn_row_l1(
+                    host,
+                    &member,
+                    &settings,
+                    member.name.clone().unwrap(),
+                    Color::WHITE,
+                    None,
+                    None,
+                    false,
+                    false,
+                    false,
+                );
+            });
+        });
+        app.update();
+        let world = app.world_mut();
+        let row = world
+            .query_filtered::<&Node, With<PartyRowTarget>>()
+            .single(world)
+            .unwrap()
+            .clone();
+        let name_text = world
+            .query::<(&Text, &ChildOf)>()
+            .iter(world)
+            .find(|(t, _)| t.0 == name)
+            .map(|(_, parent)| parent.parent())
+            .unwrap();
+        let line = world.get::<Node>(name_text).unwrap().clone();
+        (row, line)
+    }
+
+    #[test]
+    fn l1_name_line_sits_above_the_bar_and_reserves_its_rise() {
+        for scale in [0.75, 1.0, 1.5] {
+            let (row, line) = spawn_l1_row("Launchtwo", scale);
+            let name_px = NAME_PX * scale.max(0.75);
+            let top = -name_px * L1_NAME_LINE_RISE_EM;
+            assert_eq!(line.top, Val::Px(top), "scale {scale}");
+            assert_eq!(
+                row.margin.top,
+                Val::Px(-(L1_ROW_BORDER_PX + top)),
+                "the row reserves the name rise at scale {scale}"
+            );
+            assert_eq!(line.overflow.x, OverflowAxis::Clip);
+        }
+    }
+
+    #[test]
+    fn l2_row_spawns_with_outlined_unwrapped_text() {
+        let mut app = App::new();
+        let member = test_member("Launchtwo");
+        app.add_systems(Startup, move |mut commands: Commands| {
+            commands.spawn(Node::default()).with_children(|host| {
+                spawn_row_l2(
+                    host,
+                    &member,
+                    &PartyFrameSettings::default(),
+                    member.name.clone().unwrap(),
+                    Color::WHITE,
+                    None,
+                    false,
+                    false,
+                );
+            });
+        });
+        app.update();
+        let world = app.world_mut();
+        let texts: Vec<(String, bool)> = world
+            .query::<(&Text, Has<TextShadow>)>()
+            .iter(world)
+            .map(|(t, shadow)| (t.0.clone(), shadow))
+            .collect();
+        for want in ["Launchtwo", "34"] {
+            assert!(
+                texts.iter().any(|(t, shadow)| t == want && *shadow),
+                "{want} is outlined: {texts:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn l1_long_name_does_not_wrap() {
+        let mut app = App::new();
+        let member = test_member("Abcdefghijklmnop");
+        app.add_systems(Startup, move |mut commands: Commands| {
+            commands.spawn(Node::default()).with_children(|host| {
+                spawn_row_l1(
+                    host,
+                    &member,
+                    &PartyFrameSettings::default(),
+                    member.name.clone().unwrap(),
+                    Color::WHITE,
+                    Some("12.3".into()),
+                    None,
+                    false,
+                    false,
+                    false,
+                );
+            });
+        });
+        app.update();
+        let world = app.world_mut();
+        let layout = world
+            .query::<(&Text, &TextLayout)>()
+            .iter(world)
+            .find(|(t, _)| t.0 == "Abcdefghijklmnop")
+            .map(|(_, l)| *l)
+            .expect("name text has an explicit layout");
+        assert_eq!(layout.linebreak, bevy::text::LineBreak::NoWrap);
     }
 
     #[test]
