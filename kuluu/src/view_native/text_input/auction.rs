@@ -84,7 +84,9 @@ fn promote_awaited_quote(
         sell,
         stack,
         price,
-        cursor: YesNo::Yes,
+        // The reference fee prompt opens on No (kuluu-next-dth,
+        // ah-sell-20261028 r15/r19).
+        cursor: YesNo::No,
     };
 }
 
@@ -560,9 +562,9 @@ pub(super) fn auction_confirm(
                     sell,
                     stack,
                     price,
-                    // Provisional default (record open question 1): Yes, like
-                    // the fee confirm.
-                    cursor: YesNo::Yes,
+                    // The reference placement prompt opens on No
+                    // (kuluu-next-dth, ah-sell-20261028 r20).
+                    cursor: YesNo::No,
                 };
             }
             YesNo::No => {
@@ -615,9 +617,11 @@ pub(super) fn auction_confirm(
                 .and_then(|s| s.as_ref())
                 .is_some()
             {
+                // The reference Stop Sale prompt opens on No
+                // (kuluu-next-dth, ah-sell-20261028 r26).
                 screen.screen = AhScreen::CancelConfirm {
                     slot: cursor,
-                    cursor: YesNo::Yes,
+                    cursor: YesNo::No,
                 };
             }
         }
@@ -835,15 +839,14 @@ mod tests {
             cursor: YesNo::Yes,
         };
 
-        // Fee Yes → placement confirm (default Yes, provisional); Yes → LotIn.
+        // Fee Yes → placement confirm, which opens on No like the reference;
+        // the player moves to Yes, then LotIn.
         auction_confirm(&mut screen, &mut scene, &inv, &tx);
-        assert!(matches!(
-            screen.screen,
-            AhScreen::PlaceConfirm {
-                cursor: YesNo::Yes,
-                ..
-            }
-        ));
+        let AhScreen::PlaceConfirm { cursor, .. } = &mut screen.screen else {
+            panic!("expected placement confirm");
+        };
+        assert_eq!(*cursor, YesNo::No);
+        *cursor = YesNo::Yes;
         auction_confirm(&mut screen, &mut scene, &inv, &tx);
         assert!(matches!(rx.try_recv(), Ok(AgentCommand::AhSellConfirm)));
         let pending = screen.pending_listing.expect("echo payload recorded");
@@ -902,6 +905,7 @@ mod tests {
             AhScreen::FeeConfirm {
                 stack: true,
                 price: 500,
+                cursor: YesNo::No,
                 ..
             }
         ));
