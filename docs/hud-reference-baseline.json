@@ -65,6 +65,61 @@
       "scenario": "menu-help-network-baseline-ref",
       "reference": "refb-05-menu-help",
       "candidate": "harness-05-menu-help-q7y7"
+    },
+    {
+      "scenario": "target-over-solo-bright-x1",
+      "reference": "refb-03-target-over-solo",
+      "candidate": "harness-03-bright-x1"
+    },
+    {
+      "scenario": "target-over-solo-bright-x2",
+      "reference": "refb-03-target-over-solo",
+      "candidate": "harness-03-bright-x2"
+    },
+    {
+      "scenario": "target-over-solo-dark-x1",
+      "reference": "refb-03-target-over-solo",
+      "candidate": "harness-03-dark-x1"
+    },
+    {
+      "scenario": "target-over-solo-dark-x2",
+      "reference": "refb-03-target-over-solo",
+      "candidate": "harness-03-dark-x2"
+    },
+    {
+      "scenario": "solo-chat-idle-layout",
+      "reference": "refb-01-solo-idle",
+      "candidate": "layout-01-solo-idle"
+    },
+    {
+      "scenario": "target-over-solo-layout",
+      "reference": "refb-03-target-over-solo",
+      "candidate": "layout-03-target-over-solo"
+    },
+    {
+      "scenario": "menu-help-network-layout",
+      "reference": "refb-05-menu-help",
+      "candidate": "layout-05-menu-help"
+    },
+    {
+      "scenario": "target-over-solo-layout-bright-x1",
+      "reference": "refb-03-target-over-solo",
+      "candidate": "layout-03-bright-x1"
+    },
+    {
+      "scenario": "target-over-solo-layout-bright-x2",
+      "reference": "refb-03-target-over-solo",
+      "candidate": "layout-03-bright-x2"
+    },
+    {
+      "scenario": "target-over-solo-layout-dark-x1",
+      "reference": "refb-03-target-over-solo",
+      "candidate": "layout-03-dark-x1"
+    },
+    {
+      "scenario": "target-over-solo-layout-dark-x2",
+      "reference": "refb-03-target-over-solo",
+      "candidate": "layout-03-dark-x2"
     }
   ],
   "captures": {
@@ -1033,6 +1088,381 @@
           702
         ]
       }
+    },
+    "harness-03-bright-x1": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "pixel_scale": 1.0,
+      "panels": {
+        "target": [
+          1152,
+          625,
+          1263,
+          666
+        ],
+        "solo": [
+          1152,
+          671,
+          1263,
+          702
+        ]
+      },
+      "texts": {
+        "target-title": {
+          "panel": "target",
+          "box": [
+            1191,
+            621,
+            1224,
+            630
+          ]
+        },
+        "target-name": {
+          "panel": "target",
+          "box": [
+            1158,
+            630,
+            1217,
+            644
+          ]
+        },
+        "solo-title": {
+          "panel": "solo",
+          "box": [
+            1197,
+            667,
+            1218,
+            674
+          ]
+        },
+        "solo-name": {
+          "panel": "solo",
+          "box": [
+            1159,
+            676,
+            1202,
+            684
+          ]
+        },
+        "solo-hp": {
+          "panel": "solo",
+          "box": [
+            1220,
+            678,
+            1246,
+            686
+          ]
+        },
+        "solo-tp": {
+          "panel": "solo",
+          "box": [
+            1252,
+            689,
+            1256,
+            697
+          ]
+        }
+      },
+      "background": "bright"
+    },
+    "harness-03-bright-x2": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "pixel_scale": 2.0,
+      "panels": {
+        "target": [
+          1152,
+          625,
+          1263,
+          666
+        ],
+        "solo": [
+          1152,
+          671,
+          1263,
+          702
+        ]
+      },
+      "texts": {
+        "target-title": {
+          "panel": "target",
+          "box": [
+            1191,
+            621,
+            1224,
+            630
+          ]
+        },
+        "target-name": {
+          "panel": "target",
+          "box": [
+            1158,
+            630,
+            1217,
+            644
+          ]
+        },
+        "solo-title": {
+          "panel": "solo",
+          "box": [
+            1197,
+            667,
+            1218,
+            674
+          ]
+        },
+        "solo-name": {
+          "panel": "solo",
+          "box": [
+            1159,
+            676,
+            1202,
+            684
+          ]
+        },
+        "solo-hp": {
+          "panel": "solo",
+          "box": [
+            1220,
+            678,
+            1246,
+            686
+          ]
+        },
+        "solo-tp": {
+          "panel": "solo",
+          "box": [
+            1252,
+            689,
+            1256,
+            697
+          ]
+        }
+      },
+      "background": "bright"
+    },
+    "harness-03-dark-x1": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "pixel_scale": 1.0,
+      "panels": {
+        "target": [
+          1152,
+          625,
+          1263,
+          666
+        ],
+        "solo": [
+          1152,
+          671,
+          1263,
+          702
+        ]
+      },
+      "texts": {
+        "target-title": {
+          "panel": "target",
+          "box": [
+            1191,
+            621,
+            1224,
+            630
+          ]
+        },
+        "target-name": {
+          "panel": "target",
+          "box": [
+            1158,
+            630,
+            1217,
+            644
+          ]
+        },
+        "solo-title": {
+          "panel": "solo",
+          "box": [
+            1197,
+            667,
+            1218,
+            674
+          ]
+        },
+        "solo-name": {
+          "panel": "solo",
+          "box": [
+            1159,
+            676,
+            1202,
+            684
+          ]
+        },
+        "solo-hp": {
+          "panel": "solo",
+          "box": [
+            1220,
+            678,
+            1246,
+            686
+          ]
+        },
+        "solo-tp": {
+          "panel": "solo",
+          "box": [
+            1252,
+            689,
+            1256,
+            697
+          ]
+        }
+      },
+      "background": "dark"
+    },
+    "harness-03-dark-x2": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "pixel_scale": 2.0,
+      "panels": {
+        "target": [
+          1152,
+          625,
+          1263,
+          666
+        ],
+        "solo": [
+          1152,
+          671,
+          1263,
+          702
+        ]
+      },
+      "texts": {
+        "target-title": {
+          "panel": "target",
+          "box": [
+            1191,
+            621,
+            1224,
+            630
+          ]
+        },
+        "target-name": {
+          "panel": "target",
+          "box": [
+            1158,
+            630,
+            1217,
+            644
+          ]
+        },
+        "solo-title": {
+          "panel": "solo",
+          "box": [
+            1197,
+            667,
+            1218,
+            674
+          ]
+        },
+        "solo-name": {
+          "panel": "solo",
+          "box": [
+            1159,
+            676,
+            1202,
+            684
+          ]
+        },
+        "solo-hp": {
+          "panel": "solo",
+          "box": [
+            1220,
+            678,
+            1246,
+            686
+          ]
+        },
+        "solo-tp": {
+          "panel": "solo",
+          "box": [
+            1252,
+            689,
+            1256,
+            697
+          ]
+        }
+      },
+      "background": "dark"
+    },
+    "layout-01-solo-idle": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "pixel_scale": 1.0,
+      "panels": {},
+      "note": "replace with --candidate-file from capture_harness"
+    },
+    "layout-03-target-over-solo": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "pixel_scale": 1.0,
+      "panels": {},
+      "note": "replace with --candidate-file from capture_harness"
+    },
+    "layout-05-menu-help": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "pixel_scale": 1.0,
+      "panels": {},
+      "note": "replace with --candidate-file from capture_harness"
+    },
+    "layout-03-bright-x1": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "pixel_scale": 1.0,
+      "panels": {},
+      "note": "replace with --candidate-file from capture_harness"
+    },
+    "layout-03-bright-x2": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "pixel_scale": 2.0,
+      "panels": {},
+      "note": "replace with --candidate-file from capture_harness"
+    },
+    "layout-03-dark-x1": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "pixel_scale": 1.0,
+      "panels": {},
+      "note": "replace with --candidate-file from capture_harness"
+    },
+    "layout-03-dark-x2": {
+      "viewport": [
+        1280,
+        720
+      ],
+      "pixel_scale": 2.0,
+      "panels": {},
+      "note": "replace with --candidate-file from capture_harness"
     }
   }
 }

@@ -15,6 +15,11 @@
 //! `HUD_CAPTURE_PROFILE=enhanced` turns on Target details, the XIUI L1
 //! Party A layout, and box chrome, to verify the enhanced selections
 //! separately.
+//! `HUD_CAPTURE_SCALE=F` emulates display scale factor F: the image is F
+//! times larger and UiScale is F, so layout and text rasterize as on a
+//! scale-F display. (An image target scale factor other than 1 renders black
+//! in Bevy 0.20 here.) `HUD_CAPTURE_BG=bright|dark|R,G,B`
+//! sets the scene stand-in color for readability checks.
 //! `HUD_CAPTURE_PARTY=N` adds N-1 synthetic party members (long names, zero
 //! and full values) to check party growth without a second account.
 
@@ -46,6 +51,30 @@ fn capture_size() -> (u32, u32) {
             Some((w.parse().ok()?, h.parse().ok()?))
         })
         .unwrap_or((1280, 720))
+}
+
+fn scale_factor() -> f32 {
+    std::env::var("HUD_CAPTURE_SCALE")
+        .ok()
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(1.0)
+}
+
+/// Scene stand-in color. The default is close to the reference street tiles.
+fn background() -> [u8; 3] {
+    match std::env::var("HUD_CAPTURE_BG").as_deref() {
+        Ok("bright") => [235, 232, 220],
+        Ok("dark") => [8, 8, 12],
+        Ok(rgb) => {
+            let v: Vec<u8> = rgb.split(',').filter_map(|c| c.parse().ok()).collect();
+            if v.len() == 3 {
+                [v[0], v[1], v[2]]
+            } else {
+                [110, 106, 96]
+            }
+        }
+        Err(_) => [110, 106, 96],
+    }
 }
 
 fn enhanced_profile() -> bool {
@@ -176,15 +205,16 @@ fn snapshot() -> SceneSnapshot {
 
 fn setup(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     let (width, height) = capture_size();
+    let scale = scale_factor();
+    let [r, g, b] = background();
     let mut image = Image::new_fill(
         Extent3d {
-            width,
-            height,
+            width: (width as f32 * scale) as u32,
+            height: (height as f32 * scale) as u32,
             depth_or_array_layers: 1,
         },
         TextureDimension::D2,
-        // Mid-gray scene stand-in, close to the reference street tiles.
-        &[110, 106, 96, 255],
+        &[r, g, b, 255],
         TextureFormat::Rgba8UnormSrgb,
         RenderAssetUsages::default(),
     );
@@ -194,7 +224,7 @@ fn setup(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     commands.spawn((
         Camera2d,
         Camera {
-            clear_color: ClearColorConfig::Custom(Color::srgb_u8(110, 106, 96)),
+            clear_color: ClearColorConfig::Custom(Color::srgb_u8(r, g, b)),
             ..default()
         },
         IsDefaultUiCamera,
@@ -203,7 +233,11 @@ fn setup(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     // apply_chat_layout reads the primary window size; no OS window is made.
     commands.spawn((
         Window {
-            resolution: WindowResolution::new(width, height).with_scale_factor_override(1.0),
+            resolution: WindowResolution::new(
+                (width as f32 * scale) as u32,
+                (height as f32 * scale) as u32,
+            )
+            .with_scale_factor_override(1.0),
             ..default()
         },
         PrimaryWindow,
@@ -236,6 +270,106 @@ fn show_help_bar(
             **text = "View status.".into();
         }
     }
+}
+
+/// Layout rectangle in logical pixels, inclusive border box like the
+/// hand-measured reference boxes: [x0, y0, x1, y1].
+fn logical_rect(node: &ComputedNode, transform: &UiGlobalTransform, scale: f32) -> [f32; 4] {
+    let size = node.size();
+    let center = transform.translation;
+    let min = (center - size / 2.0) / scale;
+    let max = (center + size / 2.0) / scale - Vec2::ONE;
+    [min.x, min.y, max.x, max.y]
+}
+
+/// Writes the computed layout of the compared panels and texts next to each
+/// frame, so candidate geometry comes from the layout itself, not from hand
+/// measurement (kuluu-next-q7y.1 measure, scripts/hud_fidelity.py).
+#[allow(clippy::type_complexity)]
+fn export_geometry(
+    mut frame: Local<u32>,
+    dir: Res<CaptureDir>,
+    nodes: Query<(
+        &ComputedNode,
+        &UiGlobalTransform,
+        &InheritedVisibility,
+        &Node,
+        Option<&party_frame::PartyFrameRoot>,
+        Option<&chat_panel::ChatPanel>,
+        Has<target_panel::TargetPanel>,
+        Has<network_status::NetworkStatusPanel>,
+        Has<menu_help_bar::MenuHelpBar>,
+        Has<menu::MainMenuPane>,
+    )>,
+    texts: Query<(
+        &ComputedNode,
+        &UiGlobalTransform,
+        &InheritedVisibility,
+        &Text,
+        Option<&party_frame::RefRowText>,
+        Option<&party_frame::PartyTitle>,
+        Has<target_panel::TargetHeader>,
+        Has<target_panel::TargetTitle>,
+    )>,
+) {
+    *frame += 1;
+    let step = (*frame / SETTLE_FRAMES) as usize;
+    if *frame % SETTLE_FRAMES != SETTLE_FRAMES - 1 || step >= Scenario::ALL.len() {
+        return;
+    }
+    let scale = scale_factor();
+    let (width, height) = capture_size();
+    let mut panels = serde_json::Map::new();
+    for (node, transform, visible, style, party, chat, target, net, help, pane) in &nodes {
+        if style.display == Display::None || !visible.get() || node.size().min_element() <= 0.0 {
+            continue;
+        }
+        let name = match (party, chat) {
+            (Some(root), _) if root.party_no == 0 => "solo",
+            (_, Some(panel)) if panel.kind == chat_panel::ChatKind::Social => "chat",
+            _ if target => "target",
+            _ if net => "network",
+            _ if help => "help",
+            _ if pane => "menu",
+            _ => continue,
+        };
+        panels.insert(
+            name.into(),
+            serde_json::json!(logical_rect(node, transform, scale)),
+        );
+    }
+    let mut boxes = serde_json::Map::new();
+    for (node, transform, visible, text, role, title, header, target_title) in &texts {
+        if !visible.get() || text.0.is_empty() || node.size().min_element() <= 0.0 {
+            continue;
+        }
+        let (name, panel) = match (role, title) {
+            (Some(party_frame::RefRowText::Name), _) => ("solo-name", "solo"),
+            (Some(party_frame::RefRowText::Hp), _) => ("solo-hp", "solo"),
+            (Some(party_frame::RefRowText::Tp), _) => ("solo-tp", "solo"),
+            (_, Some(t)) if t.party_no == 0 => ("solo-title", "solo"),
+            _ if header => ("target-name", "target"),
+            _ if target_title => ("target-title", "target"),
+            _ => continue,
+        };
+        boxes.insert(
+            name.into(),
+            serde_json::json!({"panel": panel, "box": logical_rect(node, transform, scale)}),
+        );
+    }
+    let capture = serde_json::json!({
+        "viewport": [width, height],
+        "pixel_scale": scale,
+        "source": "capture_harness computed layout",
+        "panels": panels,
+        "texts": boxes,
+    });
+    let path = dir
+        .0
+        .join(Scenario::ALL[step].file())
+        .with_extension("json");
+    std::fs::create_dir_all(&dir.0).unwrap();
+    std::fs::write(path, serde_json::to_string_pretty(&capture).unwrap()).unwrap();
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -321,7 +455,7 @@ fn capture_reference_scenarios() {
         .add_plugins(ScheduleRunnerPlugin::run_loop(Duration::from_secs_f64(
             1.0 / 60.0,
         )))
-        .insert_resource(UiScale(1.0))
+        .insert_resource(UiScale(scale_factor()))
         .insert_resource(state)
         .insert_resource(CaptureDir(dir.clone()))
         .insert_resource(InputMode::World)
@@ -355,6 +489,7 @@ fn capture_reference_scenarios() {
             Update,
             (
                 drive,
+                export_geometry,
                 party_frame::update_party_frame_system,
                 party_frame::update_party_dist_text_system,
                 target_panel::update_target_panel_system,
@@ -364,6 +499,7 @@ fn capture_reference_scenarios() {
                 menu::update_main_menu,
                 chat_panel::apply_chat_layout,
                 crate::hud::chrome::apply_panel_chrome,
+                crate::hud::style::sync_title_strokes,
                 panel_column::layout_panel_column_system,
             )
                 .chain(),

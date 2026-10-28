@@ -45,6 +45,108 @@ pub const TITLE_RULE_OFFSET_PX: f32 = text_size::TITLE * 0.6;
 /// Title glyph height above the rule. Stacked panels reserve this much.
 pub const TITLE_PROTRUSION_PX: f32 = text_size::TITLE * 0.35;
 
+/// Dark stroke around HUD status text. The reference outlines its status
+/// glyphs; panel titles straddle the top rule over the scene and names sit on
+/// a translucent fill, so the stroke keeps them readable over bright scenes
+/// (kuluu-next-q7y.2).
+pub const OUTLINE_STROKE: Color = Color::srgb(0.04, 0.04, 0.10);
+/// Stroke copies: a solid 1 px ring in eight directions.
+const OUTLINE_OFFSETS: [(f32, f32); 8] = [
+    (-1.0, 0.0),
+    (1.0, 0.0),
+    (0.0, -1.0),
+    (0.0, 1.0),
+    (-1.0, -1.0),
+    (1.0, -1.0),
+    (-1.0, 1.0),
+    (1.0, 1.0),
+];
+
+/// Dark copy of outlined text, drawn under it at a 1 px offset.
+/// `sync_title_strokes` keeps its text equal to the main text's.
+#[derive(Component)]
+pub struct OutlineStroke;
+
+/// Spawns outlined text: `container` takes part in layout, eight absolute
+/// stroke copies draw first, and the main text carries `main`.
+pub fn spawn_outlined(
+    parent: &mut ChildSpawnerCommands,
+    container: Node,
+    main: impl Bundle,
+    text: &str,
+    size: f32,
+    color: Color,
+) {
+    parent.spawn(container).with_children(|outlined| {
+        for (dx, dy) in OUTLINE_OFFSETS {
+            outlined.spawn((
+                OutlineStroke,
+                Text::new(text),
+                text_font(size),
+                TextColor(OUTLINE_STROKE),
+                TextLayout::no_wrap(),
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: Val::Px(dx),
+                    top: Val::Px(dy),
+                    ..default()
+                },
+            ));
+        }
+        outlined.spawn((
+            main,
+            Text::new(text),
+            text_font(size),
+            TextColor(color),
+            TextLayout::no_wrap(),
+        ));
+    });
+}
+
+/// Full-width, centered holder for a panel title on the top rule.
+pub fn title_holder() -> Node {
+    Node {
+        position_type: PositionType::Absolute,
+        top: Val::Px(-TITLE_RULE_OFFSET_PX),
+        left: Val::Px(0.0),
+        right: Val::Px(0.0),
+        justify_content: JustifyContent::Center,
+        ..default()
+    }
+}
+
+/// Spawns an outlined panel title inside a [`title_holder`].
+pub fn spawn_title(holder: &mut ChildSpawnerCommands, marker: impl Bundle, text: &str) {
+    spawn_outlined(
+        holder,
+        Node::default(),
+        marker,
+        text,
+        text_size::TITLE,
+        theme::TEXT,
+    );
+}
+
+/// Copies outlined text to its stroke siblings when it changes.
+pub fn sync_title_strokes(
+    titles: Query<(&Text, &ChildOf), (Changed<Text>, Without<OutlineStroke>)>,
+    children: Query<&Children>,
+    mut strokes: Query<&mut Text, With<OutlineStroke>>,
+) {
+    for (text, parent) in &titles {
+        let Ok(siblings) = children.get(parent.parent()) else {
+            continue;
+        };
+        for sibling in siblings.iter() {
+            if let Ok(mut stroke) = strokes.get_mut(sibling) {
+                if stroke.0 != text.0 {
+                    stroke.0 = text.0.clone();
+                }
+            }
+        }
+    }
+}
+
 /// Glyph advance of the HUD font (Bevy's default monospaced face), in ems.
 /// Width budgets for truncated labels use it.
 pub const MONO_ADVANCE_EM: f32 = 0.6;
@@ -134,4 +236,38 @@ pub fn window_frame() -> (Node, BackgroundColor, BorderColor) {
         BackgroundColor(theme::FRAME_BG),
         BorderColor::all(theme::FRAME_EDGE),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[derive(Component)]
+    struct Title;
+
+    #[test]
+    fn title_strokes_follow_the_title_text() {
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            commands
+                .spawn(title_holder())
+                .with_children(|holder| spawn_title(holder, Title, "Solo"));
+        })
+        .add_systems(Update, sync_title_strokes);
+        app.update();
+        let world = app.world_mut();
+        let title = world
+            .query_filtered::<Entity, With<Title>>()
+            .single(world)
+            .unwrap();
+        world.get_mut::<Text>(title).unwrap().0 = "Party".into();
+        app.update();
+        let world = app.world_mut();
+        let strokes: Vec<String> = world
+            .query_filtered::<&Text, With<OutlineStroke>>()
+            .iter(world)
+            .map(|t| t.0.clone())
+            .collect();
+        assert_eq!(strokes, vec!["Party"; OUTLINE_OFFSETS.len()]);
+    }
 }

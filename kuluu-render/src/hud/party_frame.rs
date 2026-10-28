@@ -492,21 +492,13 @@ pub fn spawn_party_frames(mut commands: Commands) {
                 BorderColor::all(theme::FRAME_EDGE),
             ))
             .with_children(|root| {
-                root.spawn((
-                    PartyTitle { party_no },
-                    Text::new(if party_no == 0 { "Solo" } else { "" }),
-                    style::text_font(TITLE_PX),
-                    TextColor(theme::TEXT),
-                    style::text_outline(),
-                    Node {
-                        position_type: PositionType::Absolute,
-                        top: Val::Px(-TITLE_OVERHANG_PX),
-                        left: Val::Px(4.0),
-                        right: Val::Px(4.0),
-                        ..default()
-                    },
-                    TextLayout::justify(Justify::Center),
-                ));
+                root.spawn(style::title_holder()).with_children(|holder| {
+                    style::spawn_title(
+                        holder,
+                        PartyTitle { party_no },
+                        if party_no == 0 { "Solo" } else { "" },
+                    );
+                });
                 if party_no == 0 {
                     root.spawn((
                         PartyTreasureFlag,
@@ -1010,6 +1002,14 @@ fn spawn_member_row(
     }
 }
 
+/// Text roles in the reference row, for layout checks and captures.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RefRowText {
+    Name,
+    Hp,
+    Tp,
+}
+
 /// Name truncated to `max_chars` with trailing dots, as the reference Solo
 /// frame shows long names ("Launcht...").
 fn reference_name(name: &str, max_chars: usize) -> String {
@@ -1076,32 +1076,24 @@ fn spawn_row_ref(
             } else {
                 hp_value_text(m, s.hp_display_mode)
             };
-            line.spawn((
-                Text::new(reference_name(
-                    &name_label,
-                    reference_name_budget(&value, sc),
-                )),
-                style::text_font(style::text_size::NAME * sc),
-                TextColor(name_color),
-                style::text_outline(),
-                TextLayout::no_wrap(),
+            style::spawn_outlined(
+                line,
                 Node {
                     flex_shrink: 1.0,
-                    overflow: Overflow::clip_x(),
                     ..default()
                 },
-            ));
+                RefRowText::Name,
+                &reference_name(&name_label, reference_name_budget(&value, sc)),
+                style::text_size::NAME * sc,
+                name_color,
+            );
             line.spawn(Node {
                 flex_grow: 1.0,
                 ..default()
             });
             if !out_of_zone {
-                line.spawn((
-                    Text::new(value),
-                    style::text_font(style::text_size::VALUE * sc),
-                    TextColor(Color::WHITE),
-                    style::text_outline(),
-                    TextLayout::no_wrap(),
+                style::spawn_outlined(
+                    line,
                     Node {
                         margin: UiRect {
                             right: Val::Px(REF_TP_COLUMN * sc),
@@ -1110,7 +1102,11 @@ fn spawn_row_ref(
                         },
                         ..default()
                     },
-                ));
+                    RefRowText::Hp,
+                    &value,
+                    style::text_size::VALUE * sc,
+                    Color::WHITE,
+                );
             }
         });
         row.spawn((
@@ -1130,16 +1126,8 @@ fn spawn_row_ref(
         let tp_inline = s.show_tp
             && tp.chars().count() as f32 * style::text_size::VALUE * sc * style::MONO_ADVANCE_EM
                 > REF_TP_COLUMN * sc;
-        let tp_text = |node: Node| {
-            (
-                Text::new(tp.clone()),
-                style::text_font(style::text_size::VALUE * sc),
-                TextColor(if m.tp >= 1000 { TP_FULL } else { theme::TEXT }),
-                style::text_outline(),
-                TextLayout::no_wrap(),
-                node,
-            )
-        };
+        let tp_color = if m.tp >= 1000 { TP_FULL } else { theme::TEXT };
+        let tp_size = style::text_size::VALUE * sc;
         row.spawn(Node {
             flex_direction: FlexDirection::Row,
             align_items: AlignItems::Center,
@@ -1155,16 +1143,30 @@ fn spawn_row_ref(
                 fill_or_block(mp, out_of_zone, m.mp_pct as f32, MP_COLOR, "", 0.0);
             });
             if tp_inline {
-                line.spawn(tp_text(Node::default()));
+                style::spawn_outlined(
+                    line,
+                    Node::default(),
+                    RefRowText::Tp,
+                    &tp,
+                    tp_size,
+                    tp_color,
+                );
             }
         });
         if s.show_tp && !tp_inline {
-            row.spawn(tp_text(Node {
-                position_type: PositionType::Absolute,
-                right: Val::Px(0.0),
-                bottom: Val::Px(-REF_TP_DROP_PX * sc),
-                ..default()
-            }));
+            style::spawn_outlined(
+                row,
+                Node {
+                    position_type: PositionType::Absolute,
+                    right: Val::Px(0.0),
+                    bottom: Val::Px(-REF_TP_DROP_PX * sc),
+                    ..default()
+                },
+                RefRowText::Tp,
+                &tp,
+                tp_size,
+                tp_color,
+            );
         }
     });
 }
@@ -1773,11 +1775,24 @@ mod tests {
             .map(|o| o.top)
             .collect();
         assert_eq!(overhangs, vec![style::TITLE_PROTRUSION_PX; 3]);
-        for node in world
-            .query_filtered::<&Node, With<PartyTitle>>()
+        let titles: Vec<Entity> = world
+            .query_filtered::<&ChildOf, With<PartyTitle>>()
             .iter(world)
-        {
-            assert_eq!(node.top, Val::Px(-TITLE_OVERHANG_PX));
+            .map(|c| c.parent())
+            .collect();
+        assert_eq!(titles.len(), 3);
+        for title in titles {
+            let holder = world.get::<ChildOf>(title).unwrap().parent();
+            let node = world.get::<Node>(holder).unwrap();
+            assert_eq!(node.top, Val::Px(-style::TITLE_RULE_OFFSET_PX));
+            assert_eq!(node.justify_content, JustifyContent::Center);
+            let strokes = world
+                .get::<Children>(title)
+                .unwrap()
+                .iter()
+                .filter(|c| world.get::<style::OutlineStroke>(*c).is_some())
+                .count();
+            assert_eq!(strokes, 8, "titles are outlined like the reference");
         }
     }
 
@@ -1996,12 +2011,24 @@ mod tests {
         });
         app.update();
         let world = app.world_mut();
-        let texts: Vec<String> = world
-            .query_filtered::<&Text, With<TextShadow>>()
+        let texts: Vec<(RefRowText, String)> = world
+            .query::<(&RefRowText, &Text)>()
             .iter(world)
-            .map(|t| t.0.clone())
+            .map(|(role, t)| (*role, t.0.clone()))
             .collect();
-        assert_eq!(texts, ["Launchtwo", "34", "0"]);
+        assert_eq!(
+            texts,
+            [
+                (RefRowText::Name, "Launchtwo".into()),
+                (RefRowText::Hp, "34".into()),
+                (RefRowText::Tp, "0".into())
+            ]
+        );
+        let strokes = world
+            .query_filtered::<(), With<style::OutlineStroke>>()
+            .iter(world)
+            .count();
+        assert_eq!(strokes, 24, "name, HP, and TP are outlined");
         let bars: Vec<(Val, Val)> = world
             .query::<&Node>()
             .iter(world)

@@ -40,7 +40,6 @@ const PULSE_DECAY_SECS: f32 = 0.25;
 const HP_BAR_WIDTH_PX: f32 = 59.0;
 const HP_BAR_HEIGHT_PX: f32 = 5.0;
 const HP_BAR_RIGHT_INSET_PX: f32 = 9.0;
-const TITLE_OVERHANG_PX: f32 = style::TITLE_RULE_OFFSET_PX;
 /// Bar top relative to the name line box bottom; the reference bar sits
 /// 6 px under the name glyphs, inside the line's descent.
 const NAME_TO_BAR_PX: f32 = -3.0;
@@ -85,29 +84,17 @@ pub fn spawn_target_panel(mut commands: Commands) {
             BorderColor::all(theme::FRAME_EDGE),
         ))
         .with_children(|p| {
-            p.spawn((
-                TargetTitle,
-                Text::new("Target"),
-                style::text_font(style::text_size::TITLE),
-                TextColor(theme::TEXT),
-                style::text_outline(),
-                TextLayout::justify(Justify::Center),
-                Node {
-                    position_type: PositionType::Absolute,
-                    top: Val::Px(-TITLE_OVERHANG_PX),
-                    left: Val::Px(4.0),
-                    right: Val::Px(4.0),
-                    ..default()
-                },
-            ));
-            p.spawn((
+            p.spawn(style::title_holder()).with_children(|holder| {
+                style::spawn_title(holder, TargetTitle, "Target");
+            });
+            style::spawn_outlined(
+                p,
+                Node::default(),
                 TargetHeader,
-                Text::new(""),
-                style::text_font(style::text_size::NAME),
-                TextColor(theme::TEXT),
-                style::text_outline(),
-                TextLayout::no_wrap(),
-            ));
+                "",
+                style::text_size::NAME,
+                theme::TEXT,
+            );
 
             p.spawn((
                 TargetLockBadge,

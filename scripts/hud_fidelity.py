@@ -21,6 +21,9 @@ from pathlib import Path
 REFERENCE_HEIGHT = 720.0
 SCORE_TARGET = 0.90
 CONTRAST_MIN = 4.5
+# Glyph against the pixels touching it: WCAG large-text level.
+SURROUND_MIN = 3.0
+SURROUND_RING_PX = 2
 # Two panels may share a border column or row without overlapping.
 OVERLAP_TOLERANCE_PX = 0.5
 
@@ -98,6 +101,84 @@ def text_contrast(image, box, pixel_scale):
     return (hi + 0.05) / (lo + 0.05)
 
 
+def surround_contrast(image, box, pixel_scale):
+    """WCAG ratio between glyph pixels and the pixels that touch them.
+
+    Glyph pixels are the bright ones: above the midpoint between the box median
+    (the background, for thin text) and the 98th percentile luminance. Their 4-neighbors that are not glyph pixels form the
+    edge; its median is the background the eye separates the glyph from. An
+    outline passes only where it actually surrounds the glyph; a glyph on a
+    similar background fails, which a 5th-percentile shadow cannot hide.
+    """
+    x0, y0, x1, y1 = (int(round(v * pixel_scale)) for v in box)
+    rgb = image.convert('RGB')
+    width, height = rgb.size
+    lum = {}
+    for y in range(max(0, y0 - 1), min(height, y1 + 2)):
+        for x in range(max(0, x0 - 1), min(width, x1 + 2)):
+            lum[(x, y)] = relative_luminance(rgb.getpixel((x, y)))
+    inside = sorted(v for (x, y), v in lum.items() if x0 <= x <= x1 and y0 <= y <= y1)
+    if not inside:
+        return None
+    peak = inside[int(0.98 * (len(inside) - 1))]
+    median = inside[len(inside) // 2]
+    threshold = median + 0.5 * (peak - median)
+    glyph = {k for k, v in lum.items() if v >= threshold and x0 <= k[0] <= x1 and y0 <= k[1] <= y1}
+    edge = [lum[n] for (x, y) in glyph for n in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))
+            if n in lum and n not in glyph]
+    if not glyph or not edge:
+        return None
+    edge.sort()
+    background = edge[len(edge) // 2]
+    glyph_lum = sorted(lum[k] for k in glyph)[len(glyph) // 2]
+    hi, lo = max(glyph_lum, background), min(glyph_lum, background)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def gray(image, box, pixel_scale, size=None):
+    """Luminance rows of a panel crop, optionally resampled to `size`."""
+    x0, y0, x1, y1 = (int(round(v * pixel_scale)) for v in box)
+    crop = image.convert('L').crop((x0, y0, x1 + 1, y1 + 1))
+    if size and crop.size != size:
+        from PIL import Image
+        crop = crop.resize(size, Image.BILINEAR)
+    w, h = crop.size
+    data = crop.tobytes()
+    return [list(data[r * w:(r + 1) * w]) for r in range(h)]
+
+
+def ssim(a, b, window=8, step=4):
+    """Mean structural similarity of two equal-size luminance grids."""
+    c1, c2 = (0.01 * 255) ** 2, (0.03 * 255) ** 2
+    h, w = len(a), len(a[0])
+    scores = []
+    for y in range(0, max(1, h - window + 1), step):
+        for x in range(0, max(1, w - window + 1), step):
+            pa = [a[j][i] for j in range(y, min(h, y + window)) for i in range(x, min(w, x + window))]
+            pb = [b[j][i] for j in range(y, min(h, y + window)) for i in range(x, min(w, x + window))]
+            n = len(pa)
+            ma, mb = sum(pa) / n, sum(pb) / n
+            va = sum((v - ma) ** 2 for v in pa) / n
+            vb = sum((v - mb) ** 2 for v in pb) / n
+            cov = sum((u - ma) * (v - mb) for u, v in zip(pa, pb)) / n
+            scores.append(((2 * ma * mb + c1) * (2 * cov + c2)) / ((ma * ma + mb * mb + c1) * (va + vb + c2)))
+    return sum(scores) / len(scores)
+
+
+def similarity(reference, ref_image, candidate, cand_image):
+    """Per-panel SSIM between reference and candidate panel crops."""
+    rows = []
+    for name, ref_box in reference['panels'].items():
+        box = candidate['panels'].get(name)
+        if box is None:
+            continue
+        a = gray(ref_image, ref_box, reference.get('pixel_scale', 1.0))
+        size = (len(a[0]), len(a))
+        b = gray(cand_image, box, candidate.get('pixel_scale', 1.0), size)
+        rows.append((name, ssim(a, b)))
+    return rows
+
+
 def gates(capture, image=None):
     failures = []
     panels = capture.get('panels', {})
@@ -119,6 +200,9 @@ def gates(capture, image=None):
             ratio = text_contrast(image, text['box'], capture.get('pixel_scale', 1.0))
             if ratio is not None and ratio < CONTRAST_MIN:
                 failures.append(f'text {name} contrast {ratio:.2f} < {CONTRAST_MIN}')
+            around = surround_contrast(image, text['box'], capture.get('pixel_scale', 1.0))
+            if around is not None and around < SURROUND_MIN:
+                failures.append(f'text {name} surround contrast {around:.2f} < {SURROUND_MIN}')
     return failures
 
 
@@ -144,10 +228,15 @@ def main():
     # the window (docs/hud-reference-baseline.md), which native ui_scale 1.0 mirrors.
     parser.add_argument('--scale', choices=['fixed', 'height'], default='fixed')
     parser.add_argument('--image', action='append', default=[], help='CAPTURE=PATH for contrast gates.')
+    parser.add_argument('--candidate-file', action='append', default=[],
+                        help='CAPTURE=PATH: load a capture exported by capture_harness instead of the stored boxes.')
     args = parser.parse_args()
 
     data = json.loads(args.geometry.read_text())
     captures = data['captures']
+    for spec in args.candidate_file:
+        name, path = spec.split('=', 1)
+        captures[name] = json.loads(Path(path).read_text())
     images = {}
     for spec in args.image:
         from PIL import Image
@@ -166,6 +255,10 @@ def main():
         verdict = 'pass' if total >= SCORE_TARGET else 'FAIL'
         print(f'  geometry score {total:.3f} (target {SCORE_TARGET}, scale={args.scale}) {verdict}')
         failed |= total < SCORE_TARGET
+        if pair['reference'] in images and pair['candidate'] in images:
+            for panel, value in similarity(reference, images[pair['reference']],
+                                           candidate, images[pair['candidate']]):
+                print(f'  ssim {panel:<10} {value:.3f}')
         for side in ('reference', 'candidate'):
             problems = gates(captures[pair[side]], images.get(pair[side]))
             for problem in problems:

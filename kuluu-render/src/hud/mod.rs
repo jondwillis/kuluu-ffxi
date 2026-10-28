@@ -282,7 +282,10 @@ impl Plugin for HudPlugin {
         app.init_resource::<chat_panel::ChatActivityTracker>();
         // One owner for panel fill, frame, and chrome layers (kuluu-next-q7y.6).
         app.init_resource::<chrome::ScanlineTexture>();
-        app.add_systems(Update, chrome::apply_panel_chrome);
+        app.add_systems(
+            Update,
+            (chrome::apply_panel_chrome, style::sync_title_strokes),
+        );
         app.init_resource::<mesh_debug::MeshHoverDebug>();
         app.init_resource::<stair_debug::StairDebugSnapshot>();
         app.init_resource::<graphics_debug::GraphicsDebugState>();
