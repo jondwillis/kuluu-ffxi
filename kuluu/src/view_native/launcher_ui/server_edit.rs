@@ -372,11 +372,9 @@ fn save_form(form: &mut ServerEditForm, next: &mut NextState<LauncherState>) {
         }
     };
     let mut store = launcher_store::load();
-    let terms_acknowledged = form
-        .editing_index
-        .and_then(|idx| store.servers.get(idx))
-        .is_some_and(|existing| existing.terms_acknowledged);
-    let profile = ServerProfile {
+    let existing = form.editing_index.and_then(|idx| store.servers.get(idx));
+    let terms_acknowledged = existing.is_some_and(|existing| existing.terms_acknowledged);
+    let mut profile = ServerProfile {
         name: form.name.clone(),
         host: form.host.clone(),
         auth_port,
@@ -389,7 +387,11 @@ fn save_form(form: &mut ServerEditForm, next: &mut NextState<LauncherState>) {
         ver_lock: form.ver_lock,
         preferred_client: form.preferred_client.clone(),
         terms_acknowledged,
+        cert_sha256: None,
     };
+    if let Some(existing) = existing {
+        profile.inherit_certificate_pin(existing);
+    }
     match form.editing_index {
         Some(idx) if idx < store.servers.len() => store.servers[idx] = profile,
         _ => store.servers.push(profile),

@@ -3,9 +3,10 @@ use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
 use std::time::Duration;
 
+use crate::event_bus::EventSender;
 use anyhow::{Context, Result};
 use tokio::net::{UnixListener, UnixStream};
-use tokio::sync::{broadcast, mpsc, watch};
+use tokio::sync::{mpsc, watch};
 
 use crate::agent_codec;
 use crate::state::{AgentCommand, AgentEvent};
@@ -45,7 +46,7 @@ pub struct ResolvedListen {
 #[derive(Clone)]
 pub struct SessionChannels {
     pub cmd_tx: mpsc::Sender<AgentCommand>,
-    pub event_tx: broadcast::Sender<AgentEvent>,
+    pub event_tx: EventSender,
     pub pause: Option<Arc<AtomicBool>>,
     pub debug_ctrl: Option<crate::debug_control::SharedDebugControl>,
 }
@@ -53,7 +54,7 @@ pub struct SessionChannels {
 pub async fn serve(
     listen: ResolvedListen,
     cmd_tx: mpsc::Sender<AgentCommand>,
-    event_tx: broadcast::Sender<AgentEvent>,
+    event_tx: EventSender,
     pause: Option<Arc<AtomicBool>>,
     debug_ctrl: Option<crate::debug_control::SharedDebugControl>,
 ) -> Result<()> {
@@ -240,7 +241,7 @@ mod tests {
     async fn serve_rebinds_when_socket_path_vanishes() {
         let sock = temp_path("rebind", "sock");
         let (cmd_tx, _cmd_rx) = mpsc::channel::<AgentCommand>(8);
-        let (event_tx, _keep_alive) = broadcast::channel::<AgentEvent>(8);
+        let (event_tx, _keep_alive) = crate::event_bus::EventSender::channel(8);
         let listen = ResolvedListen {
             sock: sock.clone(),
             pidfile: None,
@@ -291,9 +292,9 @@ mod tests {
 
         let sock = temp_path("swap", "sock");
         let (cmd_tx_a, mut cmd_rx_a) = mpsc::channel::<AgentCommand>(8);
-        let (event_tx_a, _keep_a) = broadcast::channel::<AgentEvent>(8);
+        let (event_tx_a, _keep_a) = crate::event_bus::EventSender::channel(8);
         let (cmd_tx_b, mut cmd_rx_b) = mpsc::channel::<AgentCommand>(8);
-        let (event_tx_b, _keep_b) = broadcast::channel::<AgentEvent>(8);
+        let (event_tx_b, _keep_b) = crate::event_bus::EventSender::channel(8);
 
         let channels = |cmd_tx, event_tx| {
             Some(SessionChannels {

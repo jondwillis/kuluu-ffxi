@@ -35,7 +35,7 @@ struct Capture {
 fn main() {
     let runtime = tokio::runtime::Runtime::new().unwrap();
     let (_state_tx, state_rx) = tokio::sync::watch::channel(Default::default());
-    let (_event_tx, event_rx) = tokio::sync::broadcast::channel(1);
+    let (_event_tx, event_rx) = kuluu_session::event_bus::EventSender::channel(1);
     let (_changes_tx, changes_rx) = tokio::sync::mpsc::unbounded_channel();
     let source = NativeSource::new(runtime.handle(), state_rx, event_rx, changes_rx);
     App::new()

@@ -157,7 +157,7 @@ mod tests {
         let (codec_reader, codec_writer) = tokio::io::split(codec_io);
 
         let (cmd_tx, mut cmd_rx) = mpsc::channel::<AgentCommand>(8);
-        let (event_tx, _) = broadcast::channel::<AgentEvent>(8);
+        let (event_tx, _) = crate::event_bus::EventSender::channel(8);
         let event_rx = event_tx.subscribe();
 
         let codec_task = tokio::spawn(run(
@@ -211,7 +211,7 @@ mod tests {
         let (codec_reader, codec_writer) = tokio::io::split(codec_io);
 
         let (cmd_tx, mut cmd_rx) = mpsc::channel::<AgentCommand>(8);
-        let (event_tx, _) = broadcast::channel::<AgentEvent>(8);
+        let (event_tx, _) = crate::event_bus::EventSender::channel(8);
         let event_rx = event_tx.subscribe();
         let pause = Arc::new(AtomicBool::new(true));
 
@@ -254,7 +254,7 @@ mod tests {
         let (codec_reader, codec_writer) = tokio::io::split(codec_io);
 
         let (cmd_tx, _cmd_rx) = mpsc::channel::<AgentCommand>(8);
-        let (event_tx, _) = broadcast::channel::<AgentEvent>(8);
+        let (event_tx, _) = crate::event_bus::EventSender::channel(8);
         let event_rx = event_tx.subscribe();
 
         let _codec_task = tokio::spawn(run(

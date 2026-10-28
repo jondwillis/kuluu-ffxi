@@ -941,6 +941,7 @@ mod era_tests {
             ver_lock,
             preferred_client: None,
             terms_acknowledged: false,
+            cert_sha256: None,
         }
     }
 

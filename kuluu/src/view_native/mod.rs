@@ -1851,9 +1851,7 @@ fn bridge_connecting(
 }
 
 #[derive(Resource)]
-pub(crate) struct SessionEventTx(
-    #[allow(dead_code)] pub tokio::sync::broadcast::Sender<kuluu_session::state::AgentEvent>,
-);
+pub(crate) struct SessionEventTx(#[allow(dead_code)] pub kuluu_session::event_bus::EventSender);
 
 // scripts/cap-window.ps1 parks and captures from the same spot; keep them in step.
 const HIDDEN_WINDOW_PARK: i32 = -32_000;

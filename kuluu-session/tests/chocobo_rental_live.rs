@@ -339,7 +339,7 @@ async fn chocobo_rental_npc_completes_server_handoff() {
     };
 
     let (cmd_tx, cmd_rx) = mpsc::channel::<AgentCommand>(32);
-    let (event_tx, mut event_rx) = broadcast::channel::<AgentEvent>(512);
+    let (event_tx, mut event_rx) = kuluu_session::event_bus::EventSender::channel(512);
 
     let session_task = tokio::spawn(session::run(cfg, cmd_rx, event_tx));
 

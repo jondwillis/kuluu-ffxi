@@ -114,7 +114,7 @@ fn sub_packet_events_with_names(
     body: &[u8],
     names: &ffxi_dat::autotranslate_names::InstalledNames,
 ) -> Vec<AgentEvent> {
-    let (tx, mut rx) = broadcast::channel(64);
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(64);
     handle_sub_packet(
         &framing::SubPacket {
             opcode,
@@ -1567,7 +1567,7 @@ fn self_cast_bar_starts_on_magic_start_not_on_send() {
     const SPBK: u32 = 0x6B627073;
     const POISON_CAST_MS: u32 = 1000;
 
-    let (tx, mut rx) = broadcast::channel(8);
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(8);
     let mut cast = armed_cast(POISON_CAST_MS);
     assert!(
         rx.try_recv().is_err(),
@@ -1615,7 +1615,7 @@ fn self_cast_bar_starts_on_magic_start_not_on_send() {
 fn self_cast_bar_ends_on_magic_finish() {
     const CAWH: u32 = 0x68776163;
 
-    let (tx, mut rx) = broadcast::channel(8);
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(8);
     let mut cast = armed_cast(1000);
     apply_self_battle2_to_cast(
         &battle2_self(ffxi_vocab::magic::CATEGORY_MAGIC_START, CAWH),
@@ -1641,7 +1641,7 @@ fn self_cast_bar_ends_on_magic_finish() {
 #[test]
 fn buffered_flood_talknumwork_replays_as_chat_line() {
     let mut ds = crate::event_dialog::DialogSession::new(None, "Tester".into());
-    let (tx, mut rx) = broadcast::channel(4);
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(4);
     let mut body = vec![0u8; decode::TalkNumWork::SIZE];
     body[22..24].copy_from_slice(&42u16.to_le_bytes());
     emit_zone_message_chat(
@@ -1682,7 +1682,7 @@ fn every_zone_message_opcode_emits_a_chat_line() {
             "{opcode:#05X} is not routed to the zone-message handler"
         );
         let mut ds = crate::event_dialog::DialogSession::new(None, "Tester".into());
-        let (tx, mut rx) = broadcast::channel(4);
+        let (tx, mut rx) = crate::event_bus::EventSender::channel(4);
         let mut body = vec![0u8; size];
         body[mes_num_off..mes_num_off + 2].copy_from_slice(&MES_NUM.to_le_bytes());
         emit_zone_message_chat(opcode, &body, &mut ds, 230, "Tester", &tx);
@@ -1758,7 +1758,7 @@ fn ferry_fishing_chat_replays_reported_catches_with_installed_dat() {
     };
     let root = std::sync::Arc::new(root);
     let mut dialog = crate::event_dialog::DialogSession::new(Some(root), "Observer".into());
-    let (tx, mut rx) = broadcast::channel(16);
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(16);
     for (item, name) in [(4451i32, "Silver Shark"), (5128, "Cone Calamary")] {
         let mut body = vec![0; decode::TalkNumWork2::SIZE];
         body[MESNUM_START..MESNUM_START + 2].copy_from_slice(
@@ -1838,7 +1838,7 @@ fn eventucoff_mode_strips_packed_event_id() {
 
 #[test]
 fn eventucoff_cancel_event_clears_pending_and_emits_event_ended() {
-    let (tx, mut rx) = broadcast::channel(8);
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(8);
     let mut pending = vec![(0xDEADBEEFu32, 7u16, 535u16)];
     let packed = ffxi_proto::map::eventucoff_mode::CANCEL_EVENT | (535u32 << 8);
     // Locked by 0x46 case 1 and never unlocked, the retail-common shape.
@@ -1874,7 +1874,7 @@ fn eventucoff_cancel_event_clears_pending_and_emits_event_ended() {
 
 #[test]
 fn eventucoff_fishing_emits_fishing_ended_and_keeps_pending() {
-    let (tx, mut rx) = broadcast::channel(8);
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(8);
     let mut pending = vec![(1u32, 2u16, 3u16)];
     handle_eventucoff(
         &ffxi_proto::map::eventucoff_mode::FISHING.to_le_bytes(),
@@ -1892,7 +1892,7 @@ fn eventucoff_fishing_emits_fishing_ended_and_keeps_pending() {
 #[test]
 fn eventucoff_recv_pending_ack_is_inert() {
     const EVENT_RECV_PENDING: u32 = 1;
-    let (tx, mut rx) = broadcast::channel(8);
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(8);
     let mut pending = vec![(1u32, 2u16, 3u16)];
     handle_eventucoff(
         &EVENT_RECV_PENDING.to_le_bytes(),
@@ -3635,7 +3635,7 @@ fn shop_session_events_from(
     mut shop: ShopSession,
     packets: &[(u16, Vec<u8>)],
 ) -> (ShopSession, Vec<AgentEvent>) {
-    let (tx, mut rx) = broadcast::channel(64);
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(64);
     for (opcode, body) in packets {
         handle_sub_packet(
             &framing::SubPacket {
@@ -4779,7 +4779,7 @@ async fn bootstrap_scenario(scenario: BootstrapReply) {
     let bootstrap = fixture_bootstrap();
     let (commands, mut command_rx) = mpsc::channel(1);
     commands.send(AgentCommand::Disconnect).await.unwrap();
-    let (events, mut event_rx) = broadcast::channel(256);
+    let (events, mut event_rx) = crate::event_bus::EventSender::channel(256);
     let outcome = tokio::time::timeout(
         CASE_TIMEOUT,
         run_map_session(
@@ -4931,7 +4931,7 @@ async fn enterzone_in_gameok_reply() {
         auth_code: crate::auth_client::LobbyAuthCode::NONE,
     };
     let bootstrap = fixture_bootstrap();
-    let (events, _event_rx) = broadcast::channel(256);
+    let (events, _event_rx) = crate::event_bus::EventSender::channel(256);
     let outcome = tokio::time::timeout(
         FIXTURE_CASE_TIMEOUT,
         run_map_session(
@@ -5017,7 +5017,7 @@ fn party_moghouse_flag_never_announces_a_mog_house_transition() {
 
 #[test]
 fn mog_transition_lines_are_devhud_only() {
-    let (tx, mut rx) = broadcast::channel(4);
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(4);
     let mut was = false;
     note_mog_transition(true, &mut was, &tx);
     note_mog_transition(true, &mut was, &tx);
@@ -5272,4 +5272,104 @@ fn battle2_knockbacks_are_none_without_a_level() {
     w.write(0, 1);
     w.write(0, 1);
     assert!(super::decode_battle2_knockbacks(&w.into_bytes()).is_none());
+}
+
+/// kuluu-next-r6z: the audit replay started InZone at 230, overflowed a
+/// one-slot broadcast, lost ZoneChanged(234), and published 230 as live. The
+/// real folder must see every zone, self-seed, inventory, and modal mutation
+/// even when every observer subscription lags.
+#[tokio::test]
+async fn event_folder_applies_every_event_when_observers_overflow() {
+    use crate::state::{
+        DeliveryBoxNo, DeliveryBoxUpdate, Entity, EntityKind, InventoryUpdate, Position,
+        SessionState, Stage, Vec3,
+    };
+
+    const SELF_ID: u32 = 7;
+    let initial = SessionState {
+        char_id: Some(SELF_ID),
+        zone_id: Some(230),
+        stage: Stage::InZone,
+        ..SessionState::default()
+    };
+    let (state_tx, state_rx) = tokio::sync::watch::channel(initial);
+    let (events_tx, mut observer) = EventSender::channel(1);
+    let fold_rx = events_tx.subscribe_fold();
+    let (changes_tx, _changes_rx) = mpsc::unbounded_channel();
+
+    let seed = Position {
+        pos: Vec3 {
+            x: 12.5,
+            y: -3.0,
+            z: 40.0,
+        },
+        heading: 64,
+        ..Position::default()
+    };
+    for event in [
+        AgentEvent::DeliveryBoxUpdated {
+            box_no: DeliveryBoxNo::Incoming,
+            update: DeliveryBoxUpdate::Opened,
+        },
+        AgentEvent::ZoneChanged {
+            from: Some(230),
+            to: 234,
+            myroom: None,
+            mog_zone_flag: false,
+        },
+        AgentEvent::EntityUpserted {
+            entity: Entity {
+                id: SELF_ID,
+                act_index: 1,
+                kind: EntityKind::Pc,
+                name: Some("Self".into()),
+                pos: Vec3::default(),
+                heading: 0,
+                hp_pct: Some(100),
+                bt_target_id: 0,
+                face_target: 0,
+                name_vis: None,
+                claim_id: 0,
+                speed: 0,
+                speed_base: 0,
+                look: None,
+                npc_state: None,
+                status: 0,
+                char_flags: Default::default(),
+                mount_id: None,
+                monstrosity: None,
+                job_master_display: None,
+            },
+            pos_present: true,
+        },
+        AgentEvent::PositionChanged { pos: seed },
+        AgentEvent::InventoryUpdated {
+            container: 0,
+            update: InventoryUpdate::Capacities {
+                capacities: vec![80, 200],
+            },
+        },
+        AgentEvent::StageChanged {
+            stage: Stage::InZone,
+        },
+        AgentEvent::SetFps { max: 60 },
+    ] {
+        let _ = events_tx.send(event);
+    }
+    drop(events_tx);
+
+    run_event_folder(fold_rx, state_tx, changes_tx).await;
+
+    assert!(matches!(
+        observer.try_recv(),
+        Err(tokio::sync::broadcast::error::TryRecvError::Lagged(6))
+    ));
+    let state = state_rx.borrow();
+    assert_eq!(state.zone_id, Some(234));
+    assert_eq!(state.stage, Stage::InZone);
+    let self_entity = &state.entities[state.entity_index[&SELF_ID]];
+    assert_eq!((self_entity.pos.x, self_entity.heading), (12.5, 64));
+    assert_eq!(state.inventory.containers[&1].capacity, 200);
+    assert_eq!(state.delivery_box.open, None, "zone change closes the box");
+    assert_eq!(state.target_fps, 60);
 }

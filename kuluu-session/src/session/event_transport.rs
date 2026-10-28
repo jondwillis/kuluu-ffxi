@@ -1,5 +1,5 @@
+use crate::event_bus::EventSender;
 use ffxi_event::vm::scene::{EventPosition, SceneAction, EVENT_COORD_UNITS, EVENT_HEADING_UNITS};
-use tokio::sync::broadcast;
 
 use super::codec::{build_subpacket_event_position, build_subpacket_pos};
 use crate::event_dialog::{Advance, DialogSession, ResolvedCue};
@@ -84,7 +84,7 @@ pub(super) fn server_ack_matches(
 pub(super) fn finish_server_ack(
     error: Option<String>,
     scope: &mut crate::event_dialog::CutsceneScope,
-    events: &broadcast::Sender<AgentEvent>,
+    events: &EventSender,
 ) {
     let exit = if let Some(message) = error {
         let _ = events.send(AgentEvent::Error { message });
@@ -103,7 +103,7 @@ pub(super) fn prepare(
     pending: &mut Vec<(u32, u16, u16)>,
     sequence: &mut u16,
     position: &mut Position,
-    events: &broadcast::Sender<AgentEvent>,
+    events: &EventSender,
 ) -> Option<PreparedStep> {
     let (actor, index, event) = dialog.active_end()?;
     let advance = dialog.step(drive, &DrivePermit(()));
@@ -260,7 +260,7 @@ fn encode_scene_actions(
     zone: u16,
     sequence: &mut u16,
     position: &mut Position,
-    events: &broadcast::Sender<AgentEvent>,
+    events: &EventSender,
 ) -> Vec<u8> {
     let mut payload = Vec::new();
     for action in actions {

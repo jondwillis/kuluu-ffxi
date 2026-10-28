@@ -1,6 +1,7 @@
 use std::net::SocketAddr;
 use std::sync::Arc;
 
+use crate::event_bus::EventSender;
 use anyhow::{Context, Result};
 use futures_util::{SinkExt, StreamExt};
 use kuluu_snapshot::{self as wire, ClientFrame, Frame, PROTOCOL_VERSION};
@@ -38,7 +39,7 @@ pub fn preflight_bind(addr: SocketAddr) -> Result<()> {
 pub async fn serve(
     addr: SocketAddr,
     state_rx: watch::Receiver<SessionState>,
-    event_tx: broadcast::Sender<AgentEvent>,
+    event_tx: EventSender,
     cmd_tx: mpsc::Sender<AgentCommand>,
     debug_ctrl: Option<crate::debug_control::SharedDebugControl>,
 ) -> Result<()> {

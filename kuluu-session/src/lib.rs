@@ -10,6 +10,7 @@ pub mod auth_client;
 pub mod config_dir;
 pub mod debug_control;
 pub mod delivery_box;
+pub mod event_bus;
 pub mod event_dialog;
 pub mod fishing;
 pub mod goal_store;
@@ -33,13 +34,13 @@ pub mod wire_translate;
 #[cfg(feature = "relay")]
 pub mod relay;
 
-use tokio::sync::{broadcast, mpsc, watch};
+use tokio::sync::{mpsc, watch};
 use tokio::task::JoinHandle;
 
 pub struct SessionHandle {
     pub state_rx: watch::Receiver<state::SessionState>,
     pub cmd_tx: mpsc::Sender<state::AgentCommand>,
-    pub event_tx: broadcast::Sender<state::AgentEvent>,
+    pub event_tx: event_bus::EventSender,
     /// Drained entity-change batches for the translator's delta path: one
     /// batch per state-mutating event, in fold order. The native viewer hands
     /// this to NativeSource; unused here.
@@ -50,11 +51,11 @@ pub struct SessionHandle {
 
 pub fn spawn_session(cfg: session::Config) -> SessionHandle {
     let (cmd_tx, cmd_rx) = mpsc::channel(64);
-    let (event_tx, _) = broadcast::channel(1024);
+    let event_tx = event_bus::EventSender::new(1024);
     let (state_tx, state_rx) = watch::channel(state::SessionState::default());
     let (changes_tx, entity_changes_rx) = mpsc::unbounded_channel();
 
-    let event_rx_for_folder = event_tx.subscribe();
+    let event_rx_for_folder = event_tx.subscribe_fold();
     let session_task = tokio::spawn(session::run(cfg, cmd_rx, event_tx.clone()));
     let folder_task = tokio::spawn(session::run_event_folder(
         event_rx_for_folder,
@@ -77,11 +78,11 @@ pub fn spawn_session_with_reactor(
     reactor_cfg: reactor::ReactorConfig,
 ) -> SessionHandle {
     let (cmd_tx, cmd_rx) = mpsc::channel(64);
-    let (event_tx, _) = broadcast::channel(1024);
+    let event_tx = event_bus::EventSender::new(1024);
     let (state_tx, state_rx) = watch::channel(state::SessionState::default());
     let (changes_tx, entity_changes_rx) = mpsc::unbounded_channel();
 
-    let event_rx_for_folder = event_tx.subscribe();
+    let event_rx_for_folder = event_tx.subscribe_fold();
     let session_task = tokio::spawn(reactor::run(cfg, cmd_rx, event_tx.clone(), reactor_cfg));
     let folder_task = tokio::spawn(session::run_event_folder(
         event_rx_for_folder,

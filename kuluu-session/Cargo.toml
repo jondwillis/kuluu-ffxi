@@ -36,6 +36,10 @@ dirs = "7"
 hex.workspace = true
 rustls.workspace = true
 rustls-pki-types.workspace = true
+# Raw-key handshake signature checks for X.509 v1 server certificates, which
+# webpki's end-entity parser rejects (kuluu-next-ybj). Already in the rustls
+# dependency tree; the features match rustls's ring build.
+webpki = { package = "rustls-webpki", version = "0.103", default-features = false, features = ["std", "ring"] }
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true

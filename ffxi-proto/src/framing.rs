@@ -116,6 +116,16 @@ pub enum WalkError {
     ZeroSize,
 }
 
+impl SubPacketWalker<'_> {
+    /// Drops the unparseable suffix so the error is terminal and the next call returns `None`.
+    fn fail(&mut self, error: WalkError) -> WalkError {
+        self.rest = &[];
+        error
+    }
+}
+
+impl std::iter::FusedIterator for SubPacketWalker<'_> {}
+
 impl<'a> Iterator for SubPacketWalker<'a> {
     type Item = Result<SubPacket<'a>, WalkError>;
 
@@ -124,10 +134,10 @@ impl<'a> Iterator for SubPacketWalker<'a> {
             return if self.rest.is_empty() {
                 None
             } else {
-                Some(Err(WalkError::Truncated {
+                Some(Err(self.fail(WalkError::Truncated {
                     have: self.rest.len(),
                     want: SUBPACKET_HEADER_SIZE,
-                }))
+                })))
             };
         }
 
@@ -135,13 +145,13 @@ impl<'a> Iterator for SubPacketWalker<'a> {
         let opcode = subpacket_opcode(header_word);
         let size_bytes = subpacket_size_bytes(header_word);
         if size_bytes == 0 {
-            return Some(Err(WalkError::ZeroSize));
+            return Some(Err(self.fail(WalkError::ZeroSize)));
         }
         if size_bytes > self.rest.len() {
-            return Some(Err(WalkError::Truncated {
+            return Some(Err(self.fail(WalkError::Truncated {
                 have: self.rest.len(),
                 want: size_bytes,
-            }));
+            })));
         }
         let sequence = u16::from_le_bytes([self.rest[2], self.rest[3]]);
         let sub = SubPacket {
@@ -298,6 +308,34 @@ mod tests {
         let mut walker = walk_sub_packets(&payload);
         let first = walker.next().unwrap();
         assert!(matches!(first, Err(WalkError::Truncated { .. })));
+    }
+
+    #[test]
+    fn sub_packet_walker_malformed_input_yields_one_terminal_error() {
+        let valid = [0x15, 0x04, 0x42, 0x00, 0xAA, 0xBB, 0xCC, 0xDD];
+        let cases: [(&[u8], usize); 5] = [
+            (&[0, 0, 0, 0], 0),
+            (&[0x15, 0x04], 0),
+            (&[0x15, 0x08, 0x42, 0x00, 0, 0, 0, 0], 0),
+            (&[0x15, 0xFE, 0x42, 0x00], 0),
+            (&[&valid[..], &[0, 0, 0, 0, 0x15, 0x04, 0x43, 0x00]].concat(), 1),
+        ];
+        for (payload, valid_prefix) in cases {
+            let mut walker = walk_sub_packets(payload);
+            for _ in 0..valid_prefix {
+                assert!(matches!(walker.next(), Some(Ok(_))));
+            }
+            assert!(matches!(walker.next(), Some(Err(_))), "{payload:02x?}");
+            assert_eq!(walker.next(), None, "{payload:02x?}");
+            assert_eq!(walker.next(), None, "{payload:02x?}");
+
+            let flattened = walk_sub_packets(payload).flatten().count();
+            assert_eq!(flattened, valid_prefix);
+            let filtered = walk_sub_packets(payload).filter_map(Result::ok).count();
+            assert_eq!(filtered, valid_prefix);
+            let collected: Vec<_> = walk_sub_packets(payload).collect();
+            assert_eq!(collected.len(), valid_prefix + 1);
+        }
     }
 
     #[test]

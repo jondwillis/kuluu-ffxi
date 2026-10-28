@@ -362,6 +362,14 @@ impl AuthClient {
         }
     }
 
+    /// Replaces the trust policy with a saved profile pin (see
+    /// [`TofuVerifier::from_saved_pin`]).
+    pub fn with_saved_certificate_pin(mut self, saved: Option<&str>) -> Self {
+        self.verifier = TofuVerifier::from_saved_pin(saved);
+        self.config = crate::tls::make_client_config(self.verifier.clone());
+        self
+    }
+
     fn binary_builder(&self) -> Result<&PayloadBuilder> {
         let res = self
             .binary_builder

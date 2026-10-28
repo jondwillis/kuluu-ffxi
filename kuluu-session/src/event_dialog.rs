@@ -8,6 +8,7 @@
 
 use std::sync::Arc;
 
+use crate::event_bus::EventSender;
 use ffxi_dat::dmsg::{
     plain_marker, StringDat, MARKER_CHOCOBO_NAME, MARKER_ITEM, MARKER_KEY_ITEM, MARKER_NUM,
     MARKER_PLAYER_NAME, MARKER_SPEAKER_NAME,
@@ -15,7 +16,6 @@ use ffxi_dat::dmsg::{
 use ffxi_dat::event_dat::{EventBlockSource, EventDat};
 use ffxi_dat::DatRoot;
 use ffxi_event::{ActorLookup, DialogRunner, DialogStep, EventCue, FourCc, PendingTag};
-use tokio::sync::broadcast;
 
 use crate::state::{AgentEvent, CutsceneActor, CutsceneCue, DialogState};
 
@@ -1436,7 +1436,7 @@ pub struct CutsceneScope {
 
 impl CutsceneScope {
     /// Open the session. Idempotent while one is already open.
-    pub fn start(&mut self, event_id: u32, event_tx: &broadcast::Sender<AgentEvent>) {
+    pub fn start(&mut self, event_id: u32, event_tx: &EventSender) {
         if self.open {
             return;
         }
@@ -1449,7 +1449,7 @@ impl CutsceneScope {
     }
 
     /// Publish one resolved cue, recording the scope-owned state it takes.
-    pub fn push(&mut self, cue: ResolvedCue, event_tx: &broadcast::Sender<AgentEvent>) {
+    pub fn push(&mut self, cue: ResolvedCue, event_tx: &EventSender) {
         self.published = true;
         match cue {
             ResolvedCue::Scene(cue) => {
@@ -1540,7 +1540,7 @@ impl CutsceneScope {
 
     /// Close the session, releasing everything it still owns. Idempotent, and
     /// safe to call on a path that had no event running.
-    pub fn end(&mut self, exit: EventSessionExit, event_tx: &broadcast::Sender<AgentEvent>) {
+    pub fn end(&mut self, exit: EventSessionExit, event_tx: &EventSender) {
         if self.camera_locked {
             self.camera_locked = false;
             let _ = event_tx.send(AgentEvent::CutsceneCue {
@@ -3923,7 +3923,7 @@ pub(crate) mod tests {
         assert!(dialog.cancel_armed, "the VM's cancel flag rides the frame");
     }
 
-    fn drain(rx: &mut broadcast::Receiver<AgentEvent>) -> Vec<AgentEvent> {
+    fn drain(rx: &mut tokio::sync::broadcast::Receiver<AgentEvent>) -> Vec<AgentEvent> {
         let mut out = Vec::new();
         while let Ok(ev) = rx.try_recv() {
             out.push(ev);
@@ -3957,7 +3957,7 @@ pub(crate) mod tests {
             EventSessionExit::ZoneChanged,
             EventSessionExit::Disconnected,
         ] {
-            let (tx, mut rx) = broadcast::channel(16);
+            let (tx, mut rx) = crate::event_bus::EventSender::channel(16);
             let mut scope = CutsceneScope::default();
             scope.start(EVENT_ID, &tx);
             scope.push(
@@ -3987,7 +3987,7 @@ pub(crate) mod tests {
     /// already-sent 0x05B) must not re-announce anything.
     #[test]
     fn ending_an_already_closed_session_is_silent() {
-        let (tx, mut rx) = broadcast::channel(16);
+        let (tx, mut rx) = crate::event_bus::EventSender::channel(16);
         let mut scope = CutsceneScope::default();
         scope.start(1, &tx);
         scope.push(
@@ -4005,7 +4005,7 @@ pub(crate) mod tests {
     /// second release for a lock nobody holds.
     #[test]
     fn a_mid_event_case_zero_releases_early_and_only_once() {
-        let (tx, mut rx) = broadcast::channel(16);
+        let (tx, mut rx) = crate::event_bus::EventSender::channel(16);
         let mut scope = CutsceneScope::default();
         scope.start(1, &tx);
         for lock in [true, false] {
@@ -4035,7 +4035,7 @@ pub(crate) mod tests {
     #[test]
     fn music_volume_rides_the_music_event_on_every_slot() {
         const VOLUME: u8 = 40;
-        let (tx, mut rx) = broadcast::channel(32);
+        let (tx, mut rx) = crate::event_bus::EventSender::channel(32);
         let mut scope = CutsceneScope::default();
         scope.start(1, &tx);
         scope.push(
@@ -4063,7 +4063,7 @@ pub(crate) mod tests {
 
     #[test]
     fn unsupported_sound_volume_does_not_apply_partial_music_changes() {
-        let (tx, mut rx) = broadcast::channel(16);
+        let (tx, mut rx) = crate::event_bus::EventSender::channel(16);
         let mut scope = CutsceneScope::default();
         scope.push(
             ResolvedCue::SoundVolume {

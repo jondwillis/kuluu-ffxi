@@ -1,4 +1,5 @@
 use super::*;
+use crate::event_bus::EventSender;
 use crate::map_client::MapClient;
 use crate::state::ActionKind;
 use ffxi_dat::event_dat::{EventBlock, EventDat, ZONE_PLAYER_ACTOR};
@@ -159,15 +160,15 @@ struct Host {
     pending: Vec<(u32, u16, u16)>,
     sequence: u16,
     position: Position,
-    events: broadcast::Sender<AgentEvent>,
-    receiver: broadcast::Receiver<AgentEvent>,
+    events: EventSender,
+    receiver: tokio::sync::broadcast::Receiver<AgentEvent>,
     map: MapClient,
 }
 impl Host {
     /// Offline fixture socket: an ephemeral UDP bind with no server behind
     /// it; a tag send from Begin::AwaitServerAck just drops.
     async fn new(dat: EventDat, gil: i32) -> Self {
-        let (events, receiver) = broadcast::channel(64);
+        let (events, receiver) = crate::event_bus::EventSender::channel(64);
         let map = MapClient::connect_with_local_sync(
             std::net::SocketAddr::from(([127, 0, 0, 1], 9)),
             [0u8; 20],
@@ -692,7 +693,7 @@ async fn submap_reply_cancellation_diagnostic_contract() {
         panic!("unsupported reply continuation did not cancel")
     };
     assert!(error.is_some());
-    let (events, mut receiver) = broadcast::channel(16);
+    let (events, mut receiver) = crate::event_bus::EventSender::channel(16);
     let mut scope = crate::event_dialog::CutsceneScope::default();
     super::finish_server_ack(error, &mut scope, &events);
     assert!(matches!(receiver.try_recv(), Ok(AgentEvent::Error { .. })));

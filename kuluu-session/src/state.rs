@@ -2707,13 +2707,9 @@ impl SessionState {
                 self.auction.fee_quote = *quote;
                 changed
             }
-            AgentEvent::AuctionSellResult { ok, .. } => {
-                let changed = *ok && self.auction.fee_quote.is_some();
-                if *ok {
-                    self.auction.fee_quote = None;
-                }
-                changed
-            }
+            // A LotIn result spends the quote whether or not the listing
+            // succeeded; a retry needs a fresh AskCommit (kuluu-next-uiy).
+            AgentEvent::AuctionSellResult { .. } => self.auction.fee_quote.take().is_some(),
             AgentEvent::AuctionBidResult { .. } => {
                 let changed = self.auction.busy.is_some();
                 self.auction.busy = None;

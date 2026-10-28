@@ -5,6 +5,8 @@
 //! [`AgentEvent`]s and follow-up sends, and sequences the two-phase sell
 //! (AskCommit fee quote → LotIn confirm).
 
+use std::time::{Duration, Instant};
+
 use ffxi_proto::decode::{
     Auction, AuctionCommand, AuctionParam, AUCTION_RESULT_OPEN, AUCTION_SLOT_COUNT,
     AUCTION_STACKS_SINGLE, AUCTION_STACKS_STACK,
@@ -19,6 +21,11 @@ pub const AUCTION_CANCEL_OK: u8 = 0;
 /// GP_CLI_COMMAND_AUC::validate ranges Bid's AucWorkIndex 0..=6 but
 /// PurchasingItems never reads it, so any in-range value is equivalent.
 pub const AUCTION_BID_WORK_INDEX: i8 = 0;
+
+/// Bound on a lost AskCommit or LotIn reply. Until it elapses, a new sell
+/// request is refused rather than racing the outstanding reply
+/// (kuluu-next-uiy); the same bound as delivery Take.
+pub const SELL_REPLY_TIMEOUT: Duration = Duration::from_secs(10);
 
 /// GP_AUC_PARAM ItemStacks wire form for a single-vs-stack flag.
 pub fn stacks_wire(stack: bool) -> u32 {
@@ -37,10 +44,48 @@ pub struct PendingSell {
     pub price: u32,
 }
 
+impl PendingSell {
+    /// LSB's AskCommit reply echoes ItemWorkIndex, ItemNo, and ItemStacks
+    /// (0x04c_auc.cpp); the price is not echoed.
+    fn matches_quote(&self, slot: u16, item_no: u16, stacks: u32) -> bool {
+        u16::from(self.inventory_slot) == slot
+            && self.item_no == item_no
+            && stacks_wire(self.stack) == stacks
+    }
+}
+
+/// Where the one sell intent stands. Each stage accepts only its own reply.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum SellStage {
+    /// AskCommit sent; awaiting the fee quote.
+    Quoting { requested_at: Instant },
+    /// Quote accepted; one confirmation may send LotIn.
+    Quoted,
+    /// LotIn sent; awaiting its result.
+    Listing { requested_at: Instant },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct SellIntent {
+    sell: PendingSell,
+    stage: SellStage,
+}
+
+/// Why a sell request or confirmation sent nothing.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SellRefusal {
+    /// An AskCommit or LotIn reply is outstanding and younger than
+    /// [`SELL_REPLY_TIMEOUT`].
+    InFlight,
+    /// No accepted quote awaits confirmation.
+    NoQuote,
+    /// The quoted inventory slot no longer holds the quoted item.
+    InventoryChanged,
+}
+
 #[derive(Debug, Default)]
 pub struct AuctionFlow {
-    pending_sell: Option<PendingSell>,
-    quoted: bool,
+    intent: Option<SellIntent>,
     sales_filled: [bool; AUCTION_SLOTS],
 }
 
@@ -54,34 +99,65 @@ pub struct AucOutcome {
 }
 
 impl AuctionFlow {
-    /// Record the sell intent whose AskCommit is about to go out. Any prior
-    /// un-confirmed quote is superseded.
+    /// Record the sell intent whose AskCommit is about to go out. A quoted but
+    /// unconfirmed intent is superseded. An intent still awaiting a reply
+    /// refuses the request until [`SELL_REPLY_TIMEOUT`] elapses, so a late
+    /// reply cannot apply to the newer intent.
     pub fn request_sell(
         &mut self,
         inventory_slot: u8,
         item_no: u16,
         stack: bool,
         price: u32,
-    ) -> PendingSell {
+        now: Instant,
+    ) -> Result<PendingSell, SellRefusal> {
+        if let Some(SellIntent {
+            stage: SellStage::Quoting { requested_at } | SellStage::Listing { requested_at },
+            ..
+        }) = self.intent
+        {
+            if now.saturating_duration_since(requested_at) < SELL_REPLY_TIMEOUT {
+                return Err(SellRefusal::InFlight);
+            }
+        }
         let sell = PendingSell {
             inventory_slot,
             item_no,
             stack,
             price,
         };
-        self.quoted = false;
-        self.pending_sell = Some(sell);
-        sell
+        self.intent = Some(SellIntent {
+            sell,
+            stage: SellStage::Quoting { requested_at: now },
+        });
+        Ok(sell)
     }
 
-    /// The LotIn parameters — the recorded sell plus the target sale slot —
-    /// once the AskCommit quote has landed; `None` before that.
-    pub fn confirm_sell(&mut self) -> Option<(PendingSell, i8)> {
-        if !self.quoted {
-            return None;
+    /// The LotIn parameters — the quoted sell plus the target sale slot. Each
+    /// accepted quote yields one confirmation; the intent then waits for the
+    /// LotIn result. `item_in_slot` reports the item an inventory slot holds
+    /// now; a mismatch with the quote drops the stale quote.
+    pub fn confirm_sell(
+        &mut self,
+        item_in_slot: impl FnOnce(u8) -> Option<u16>,
+        now: Instant,
+    ) -> Result<(PendingSell, i8), SellRefusal> {
+        let Some(intent) = self.intent.as_mut() else {
+            return Err(SellRefusal::NoQuote);
+        };
+        match intent.stage {
+            SellStage::Quoted => {}
+            SellStage::Quoting { .. } | SellStage::Listing { .. } => {
+                return Err(SellRefusal::NoQuote);
+            }
         }
-        let sell = self.pending_sell?;
-        Some((sell, self.first_free_slot()))
+        if item_in_slot(intent.sell.inventory_slot) != Some(intent.sell.item_no) {
+            self.intent = None;
+            return Err(SellRefusal::InventoryChanged);
+        }
+        intent.stage = SellStage::Listing { requested_at: now };
+        let sell = intent.sell;
+        Ok((sell, self.first_free_slot()))
     }
 
     // ProofOfPurchase ignores the c2s AucWorkIndex (validate only ranges it
@@ -95,40 +171,26 @@ impl AuctionFlow {
         let mut out = AucOutcome::default();
         match a.command {
             AuctionCommand::Open => {
+                // A new AH session starts with no sell in progress.
+                self.intent = None;
                 out.events.push(AgentEvent::AuctionMenuOpened);
                 out.send_work_check = true;
             }
-            AuctionCommand::AskCommit => {
-                let quote = match (&a.param, self.pending_sell) {
-                    (AuctionParam::AskCommit(q), Some(sell)) if a.result == AUCTION_RESULT_OPEN => {
-                        self.quoted = true;
-                        Some(AhFeeQuote {
-                            fee: q.commission,
-                            inventory_slot: q.item_work_index as u8,
-                            item_no: q.item_no,
-                            stack: q.item_stacks == AUCTION_STACKS_STACK,
-                            asking_price: sell.price,
-                        })
-                    }
-                    _ => {
-                        self.pending_sell = None;
-                        self.quoted = false;
-                        None
-                    }
-                };
-                out.events.push(AgentEvent::AuctionSellQuote {
-                    quote,
-                    result: a.result,
-                });
-            }
+            AuctionCommand::AskCommit => self.on_quote(a, &mut out),
             AuctionCommand::LotIn => {
-                let ok = a.result == AUCTION_RESULT_OPEN;
-                if ok {
-                    self.pending_sell = None;
-                    self.quoted = false;
-                }
+                let Some(SellIntent {
+                    stage: SellStage::Listing { .. },
+                    ..
+                }) = self.intent
+                else {
+                    tracing::debug!(result = a.result, "stray LotIn reply ignored");
+                    return out;
+                };
+                // Success or failure, the confirmation is spent; a retry
+                // needs a fresh AskCommit quote.
+                self.intent = None;
                 out.events.push(AgentEvent::AuctionSellResult {
-                    ok,
+                    ok: a.result == AUCTION_RESULT_OPEN,
                     result: a.result,
                 });
             }
@@ -189,6 +251,54 @@ impl AuctionFlow {
         out
     }
 
+    /// Applies an AskCommit reply only to an intent awaiting its quote. A
+    /// success must echo the intent's slot, item, and stack mode; anything
+    /// else is a stale or stray reply and changes nothing.
+    fn on_quote(&mut self, a: &Auction, out: &mut AucOutcome) {
+        let Some(intent) = self.intent.as_mut() else {
+            tracing::debug!(result = a.result, "stray AskCommit reply ignored");
+            return;
+        };
+        if !matches!(intent.stage, SellStage::Quoting { .. }) {
+            tracing::debug!(result = a.result, "AskCommit reply outside quoting ignored");
+            return;
+        }
+        if a.result != AUCTION_RESULT_OPEN {
+            self.intent = None;
+            out.events.push(AgentEvent::AuctionSellQuote {
+                quote: None,
+                result: a.result,
+            });
+            return;
+        }
+        let AuctionParam::AskCommit(q) = &a.param else {
+            tracing::debug!("AskCommit success without quote parameters ignored");
+            return;
+        };
+        if !intent
+            .sell
+            .matches_quote(q.item_work_index, q.item_no, q.item_stacks)
+        {
+            tracing::debug!(
+                slot = q.item_work_index,
+                item_no = q.item_no,
+                "AskCommit quote for another sell intent ignored"
+            );
+            return;
+        }
+        intent.stage = SellStage::Quoted;
+        out.events.push(AgentEvent::AuctionSellQuote {
+            quote: Some(AhFeeQuote {
+                fee: q.commission,
+                inventory_slot: intent.sell.inventory_slot,
+                item_no: q.item_no,
+                stack: intent.sell.stack,
+                asking_price: intent.sell.price,
+            }),
+            result: a.result,
+        });
+    }
+
     fn sales_row(&mut self, a: &Auction, out: &mut AucOutcome) {
         let Some(slot) = slot_of(a) else {
             return;
@@ -239,6 +349,30 @@ mod tests {
         }
     }
 
+    fn holds(item_no: u16) -> impl FnOnce(u8) -> Option<u16> {
+        move |_| Some(item_no)
+    }
+
+    fn quote(slot: u16, item_no: u16, stacks: u32) -> Auction {
+        let mut a = push(
+            AuctionCommand::AskCommit,
+            AUCTION_WORK_INDEX_NONE,
+            AUCTION_RESULT_OPEN,
+        );
+        a.result_status = AUCTION_RESULT_STATUS_FEE;
+        a.param = AuctionParam::AskCommit(AuctionAskCommit {
+            commission: 9,
+            item_work_index: slot,
+            item_no,
+            item_stacks: stacks,
+        });
+        a
+    }
+
+    fn lot_in(result: u8) -> Auction {
+        push(AuctionCommand::LotIn, AUCTION_WORK_INDEX_NONE, result)
+    }
+
     /// auctionutils SellingItems rejection code (partially used / bad item).
     const SELL_REJECTED: u8 = 197;
     /// auctionutils PurchasingItems failed-bid code.
@@ -263,10 +397,15 @@ mod tests {
     #[test]
     fn sell_two_phase_quote_confirm_lot_in_then_sales_row() {
         let mut f = AuctionFlow::default();
-        assert!(f.confirm_sell().is_none(), "nothing pending");
+        let now = Instant::now();
+        assert_eq!(f.confirm_sell(holds(4570), now), Err(SellRefusal::NoQuote));
 
-        let sell = f.request_sell(5, 4570, true, 1180);
-        assert!(f.confirm_sell().is_none(), "no quote yet");
+        let sell = f.request_sell(5, 4570, true, 1180, now).unwrap();
+        assert_eq!(
+            f.confirm_sell(holds(4570), now),
+            Err(SellRefusal::NoQuote),
+            "no quote yet"
+        );
 
         let mut quote = push(
             AuctionCommand::AskCommit,
@@ -296,7 +435,7 @@ mod tests {
             other => panic!("unexpected events {other:?}"),
         }
 
-        let (confirmed, work_index) = f.confirm_sell().expect("quoted");
+        let (confirmed, work_index) = f.confirm_sell(holds(4570), now).expect("quoted");
         assert_eq!(confirmed, sell);
         assert_eq!(work_index, 0, "no known sales yet");
 
@@ -309,7 +448,11 @@ mod tests {
             out.events[..],
             [AgentEvent::AuctionSellResult { ok: true, .. }]
         ));
-        assert!(f.confirm_sell().is_none(), "LotIn ok consumes the intent");
+        assert_eq!(
+            f.confirm_sell(holds(4570), now),
+            Err(SellRefusal::NoQuote),
+            "LotIn ok consumes the intent"
+        );
 
         let mut row = push(AuctionCommand::LotCancel, 0, AUCTION_RESULT_OPEN);
         row.sale = Some(sale_slot(4570, 12, 1180));
@@ -330,7 +473,8 @@ mod tests {
     #[test]
     fn ask_commit_rejection_clears_pending_sell() {
         let mut f = AuctionFlow::default();
-        f.request_sell(3, 4509, false, 100);
+        let now = Instant::now();
+        f.request_sell(3, 4509, false, 100, now).unwrap();
         let out = f.on_packet(&push(
             AuctionCommand::AskCommit,
             AUCTION_WORK_INDEX_NONE,
@@ -343,7 +487,11 @@ mod tests {
                 result: SELL_REJECTED,
             }]
         ));
-        assert!(f.confirm_sell().is_none());
+        assert_eq!(f.confirm_sell(holds(4509), now), Err(SellRefusal::NoQuote));
+        assert!(
+            f.request_sell(3, 4509, false, 100, now).is_ok(),
+            "a rejection ends the in-flight wait"
+        );
     }
 
     #[test]
@@ -441,6 +589,187 @@ mod tests {
             AUCTION_RESULT_OPEN,
         ));
         assert_eq!(f.first_free_slot(), 0, "ok Info restarts the stream");
+    }
+
+    /// kuluu-next-uiy audit: listing A at slot 1, then listing B at slot 2;
+    /// A's quote authorized B at B's price. B is now refused while A awaits
+    /// its quote, and once B supersedes a quoted A, a late A quote cannot
+    /// authorize B.
+    #[test]
+    fn overlapping_sell_is_refused_and_old_quote_cannot_authorize_new_listing() {
+        let mut f = AuctionFlow::default();
+        let now = Instant::now();
+        f.request_sell(1, 4570, false, 100, now).unwrap();
+        assert_eq!(
+            f.request_sell(2, 4869, false, 900, now),
+            Err(SellRefusal::InFlight)
+        );
+
+        f.on_packet(&quote(1, 4570, AUCTION_STACKS_SINGLE));
+        let b = f.request_sell(2, 4869, false, 900, now).unwrap();
+        let out = f.on_packet(&quote(1, 4570, AUCTION_STACKS_SINGLE));
+        assert!(
+            out.events.is_empty(),
+            "late A quote ignored: {:?}",
+            out.events
+        );
+        assert_eq!(f.confirm_sell(holds(4869), now), Err(SellRefusal::NoQuote));
+
+        let out = f.on_packet(&quote(2, 4869, AUCTION_STACKS_SINGLE));
+        assert!(matches!(
+            out.events[..],
+            [AgentEvent::AuctionSellQuote {
+                quote: Some(AhFeeQuote {
+                    inventory_slot: 2,
+                    item_no: 4869,
+                    asking_price: 900,
+                    ..
+                }),
+                ..
+            }]
+        ));
+        assert_eq!(f.confirm_sell(holds(4869), now).map(|(s, _)| s), Ok(b));
+    }
+
+    #[test]
+    fn quote_must_match_slot_item_and_stack_mode() {
+        let mut f = AuctionFlow::default();
+        let now = Instant::now();
+        f.request_sell(4, 4570, true, 1180, now).unwrap();
+        for wrong in [
+            quote(5, 4570, AUCTION_STACKS_STACK),
+            quote(4, 4571, AUCTION_STACKS_STACK),
+            quote(4, 4570, AUCTION_STACKS_SINGLE),
+        ] {
+            assert!(f.on_packet(&wrong).events.is_empty());
+        }
+        assert_eq!(f.confirm_sell(holds(4570), now), Err(SellRefusal::NoQuote));
+        assert_eq!(
+            f.on_packet(&quote(4, 4570, AUCTION_STACKS_STACK))
+                .events
+                .len(),
+            1
+        );
+        assert!(f.confirm_sell(holds(4570), now).is_ok());
+    }
+
+    #[test]
+    fn confirmation_is_consumed_before_the_lot_in_reply() {
+        let mut f = AuctionFlow::default();
+        let now = Instant::now();
+        f.request_sell(1, 4570, false, 100, now).unwrap();
+        f.on_packet(&quote(1, 4570, AUCTION_STACKS_SINGLE));
+        assert!(f.confirm_sell(holds(4570), now).is_ok());
+        assert_eq!(
+            f.confirm_sell(holds(4570), now),
+            Err(SellRefusal::NoQuote),
+            "one LotIn per accepted quote"
+        );
+        let out = f.on_packet(&quote(1, 4570, AUCTION_STACKS_SINGLE));
+        assert!(
+            out.events.is_empty(),
+            "duplicate quote while listing ignored"
+        );
+        assert_eq!(
+            f.request_sell(1, 4570, false, 100, now),
+            Err(SellRefusal::InFlight),
+            "LotIn reply outstanding"
+        );
+
+        assert_eq!(f.on_packet(&lot_in(AUCTION_RESULT_OPEN)).events.len(), 1);
+        let out = f.on_packet(&lot_in(AUCTION_RESULT_OPEN));
+        assert!(out.events.is_empty(), "duplicate LotIn reply ignored");
+    }
+
+    #[test]
+    fn lot_in_failure_spends_the_quote() {
+        let mut f = AuctionFlow::default();
+        let now = Instant::now();
+        f.request_sell(1, 4570, false, 100, now).unwrap();
+        f.on_packet(&quote(1, 4570, AUCTION_STACKS_SINGLE));
+        f.confirm_sell(holds(4570), now).unwrap();
+        let out = f.on_packet(&lot_in(SELL_REJECTED));
+        assert!(matches!(
+            out.events[..],
+            [AgentEvent::AuctionSellResult {
+                ok: false,
+                result: SELL_REJECTED,
+            }]
+        ));
+        assert_eq!(f.confirm_sell(holds(4570), now), Err(SellRefusal::NoQuote));
+        assert!(f.request_sell(1, 4570, false, 100, now).is_ok());
+    }
+
+    #[test]
+    fn lost_replies_block_new_sells_only_until_the_timeout() {
+        let mut f = AuctionFlow::default();
+        let now = Instant::now();
+        let almost = now + SELL_REPLY_TIMEOUT - Duration::from_millis(1);
+        let expired = now + SELL_REPLY_TIMEOUT;
+
+        f.request_sell(1, 4570, false, 100, now).unwrap();
+        assert_eq!(
+            f.request_sell(2, 4869, false, 900, almost),
+            Err(SellRefusal::InFlight)
+        );
+        f.request_sell(2, 4869, false, 900, expired).unwrap();
+
+        f.on_packet(&quote(2, 4869, AUCTION_STACKS_SINGLE));
+        f.confirm_sell(holds(4869), expired).unwrap();
+        assert_eq!(
+            f.request_sell(3, 4509, false, 50, expired + SELL_REPLY_TIMEOUT / 2),
+            Err(SellRefusal::InFlight)
+        );
+        assert!(f
+            .request_sell(3, 4509, false, 50, expired + SELL_REPLY_TIMEOUT)
+            .is_ok());
+    }
+
+    #[test]
+    fn inventory_change_after_quote_drops_the_quote() {
+        let mut f = AuctionFlow::default();
+        let now = Instant::now();
+        f.request_sell(1, 4570, false, 100, now).unwrap();
+        f.on_packet(&quote(1, 4570, AUCTION_STACKS_SINGLE));
+        assert_eq!(
+            f.confirm_sell(|_| None, now),
+            Err(SellRefusal::InventoryChanged)
+        );
+        assert_eq!(f.confirm_sell(holds(4570), now), Err(SellRefusal::NoQuote));
+
+        f.request_sell(1, 4570, false, 100, now).unwrap();
+        f.on_packet(&quote(1, 4570, AUCTION_STACKS_SINGLE));
+        assert_eq!(
+            f.confirm_sell(holds(4869), now),
+            Err(SellRefusal::InventoryChanged)
+        );
+    }
+
+    #[test]
+    fn stray_replies_without_an_intent_change_nothing() {
+        let mut f = AuctionFlow::default();
+        assert!(f
+            .on_packet(&quote(1, 4570, AUCTION_STACKS_SINGLE))
+            .events
+            .is_empty());
+        assert!(f.on_packet(&lot_in(AUCTION_RESULT_OPEN)).events.is_empty());
+    }
+
+    #[test]
+    fn menu_open_abandons_the_sell_intent() {
+        let mut f = AuctionFlow::default();
+        let now = Instant::now();
+        f.request_sell(1, 4570, false, 100, now).unwrap();
+        f.on_packet(&push(
+            AuctionCommand::Open,
+            AUCTION_WORK_INDEX_NONE,
+            AUCTION_RESULT_OPEN,
+        ));
+        assert!(f
+            .on_packet(&quote(1, 4570, AUCTION_STACKS_SINGLE))
+            .events
+            .is_empty());
+        assert!(f.request_sell(2, 4869, false, 900, now).is_ok());
     }
 
     #[test]

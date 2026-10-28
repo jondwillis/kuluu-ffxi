@@ -317,7 +317,7 @@ async fn bastok_intro_auto_advances_and_event7_stays_manual() {
     };
 
     let (cmd_tx, cmd_rx) = mpsc::channel::<AgentCommand>(32);
-    let (event_tx, mut event_rx) = broadcast::channel::<AgentEvent>(512);
+    let (event_tx, mut event_rx) = kuluu_session::event_bus::EventSender::channel(512);
 
     let session_task = tokio::spawn(session::run(cfg, cmd_rx, event_tx));
 

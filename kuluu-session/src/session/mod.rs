@@ -1,10 +1,11 @@
 #![deny(unused_must_use)]
 
 pub(crate) mod event_transport;
+use crate::event_bus::EventSender;
 use anyhow::{anyhow, Context, Result};
 use ffxi_event::PendingTag;
 use ffxi_proto::{decode, framing};
-use tokio::sync::{broadcast, mpsc};
+use tokio::sync::mpsc;
 
 use crate::auth_client::AuthClient;
 use crate::event_dialog::EventTrigger;
@@ -162,14 +163,14 @@ impl ShopSession {
             .filter(|request| request.item_index == item_index)
     }
 
-    fn close(&mut self, event_tx: &broadcast::Sender<AgentEvent>) {
+    fn close(&mut self, event_tx: &EventSender) {
         self.pending_sell = None;
         if self.open.take().is_some() {
             let _ = event_tx.send(AgentEvent::ShopClosed);
         }
     }
 
-    fn publish(&self, event_tx: &broadcast::Sender<AgentEvent>) {
+    fn publish(&self, event_tx: &EventSender) {
         if let Some(shop) = self.open.as_ref() {
             let _ = event_tx.send(AgentEvent::ShopUpdated { shop: shop.clone() });
         }
@@ -227,7 +228,7 @@ pub struct InitialState {
 pub async fn run(
     cfg: Config,
     mut cmd_rx: mpsc::Receiver<AgentCommand>,
-    event_tx: broadcast::Sender<AgentEvent>,
+    event_tx: EventSender,
 ) -> Result<()> {
     let auth = AuthClient::new(cfg.server.clone(), cfg.auth_port);
     let cert_sha256 = auth.verifier.fingerprint_hex();
@@ -399,7 +400,7 @@ async fn run_map_session(
 
     spawn_fallback: Option<Vec3>,
     cmd_rx: &mut mpsc::Receiver<AgentCommand>,
-    event_tx: &broadcast::Sender<AgentEvent>,
+    event_tx: &EventSender,
     spell_table: Option<std::sync::Arc<ffxi_dat::spell_info::SpellTable>>,
 ) -> Result<MapOutcome> {
     map.send_bootstrap(bootstrap).await?;
@@ -751,7 +752,7 @@ async fn drain_zone_flood(
     total_subs: &mut usize,
     self_pos_seeded: &mut bool,
     enterzone_seen: &mut bool,
-    event_tx: &broadcast::Sender<AgentEvent>,
+    event_tx: &EventSender,
     pending_event_end: &mut Vec<(u32, u16, u16)>,
     cutscene: &mut crate::event_dialog::CutsceneScope,
     self_char_id: u32,
@@ -947,7 +948,7 @@ fn slot_unselectable(lock_flg: u8) -> bool {
 
 fn handle_sub_packet(
     sub: &framing::SubPacket<'_>,
-    event_tx: &broadcast::Sender<AgentEvent>,
+    event_tx: &EventSender,
     pending_event_end: &mut Vec<(u32, u16, u16)>,
     cutscene: &mut crate::event_dialog::CutsceneScope,
     self_char_id: u32,
@@ -2320,7 +2321,7 @@ fn record_name_miss(
         (u32, crate::state::NameMissKind),
         std::time::Instant,
     >,
-    event_tx: &broadcast::Sender<AgentEvent>,
+    event_tx: &EventSender,
 ) {
     use crate::state::NameMissKind;
     let send_flag = body.get(6).copied().unwrap_or(0);
@@ -2473,7 +2474,7 @@ async fn begin_server_event(
     current_zone_id: u16,
     dialog_session: &mut crate::event_dialog::DialogSession,
     trigger: EventTrigger,
-    event_tx: &broadcast::Sender<AgentEvent>,
+    event_tx: &EventSender,
     cutscene: &mut crate::event_dialog::CutsceneScope,
     pending_event_end: &mut Vec<(u32, u16, u16)>,
     auto_event_end: &mut Vec<(u32, u16, u16, u32)>,
@@ -2636,7 +2637,7 @@ struct CastBar {
 fn apply_self_battle2_to_cast(
     header: &Battle2Header,
     cast_in_flight: &mut Option<CastInFlight>,
-    event_tx: &broadcast::Sender<AgentEvent>,
+    event_tx: &EventSender,
 ) {
     let now = std::time::Instant::now();
     let mut clear = false;
@@ -2695,7 +2696,7 @@ async fn keepalive_loop(
     mut current_zone_id: u16,
     mut self_act_index: Option<u16>,
     cmd_rx: &mut mpsc::Receiver<AgentCommand>,
-    event_tx: broadcast::Sender<AgentEvent>,
+    event_tx: EventSender,
     user_driven_events: bool,
     mut name_cache: std::collections::HashMap<u32, String>,
     mut target_cache: std::collections::HashMap<u16, u32>,
@@ -3841,30 +3842,44 @@ async fn keepalive_loop(
                     }) => match inv_mirror.get(&inventory_slot) {
                         // Commission shares BidPrice's validator range; see AhBid.
                         Some(_) if !auc_price_valid(price, &event_tx) => {}
-                        Some(&(item_no, _, _)) => {
-                            let sell = auction.request_sell(inventory_slot, item_no, stack, price);
-                            let payload = build_subpacket_auc_ask_commit(
-                                sub_seq,
-                                sell.price,
-                                sell.inventory_slot as u16,
-                                sell.item_no,
-                                crate::auction::stacks_wire(sell.stack),
-                            );
-                            sub_seq = sub_seq.wrapping_add(1);
-                            if let Err(e) = map
-                                .send_encrypted(
-                                    &payload,
-                                    datagram_header_id(sub_seq),
-                                    server_last_seq,
-                                )
-                                .await
-                            {
-                                tracing::warn!(error = %e, "auc ask_commit send failed");
+                        Some(&(item_no, _, _)) => match auction.request_sell(
+                            inventory_slot,
+                            item_no,
+                            stack,
+                            price,
+                            std::time::Instant::now(),
+                        ) {
+                            Ok(sell) => {
+                                let payload = build_subpacket_auc_ask_commit(
+                                    sub_seq,
+                                    sell.price,
+                                    sell.inventory_slot as u16,
+                                    sell.item_no,
+                                    crate::auction::stacks_wire(sell.stack),
+                                );
+                                sub_seq = sub_seq.wrapping_add(1);
+                                if let Err(e) = map
+                                    .send_encrypted(
+                                        &payload,
+                                        datagram_header_id(sub_seq),
+                                        server_last_seq,
+                                    )
+                                    .await
+                                {
+                                    tracing::warn!(error = %e, "auc ask_commit send failed");
+                                    let _ = event_tx.send(AgentEvent::Error {
+                                        message: format!("auction sell send: {e}"),
+                                    });
+                                }
+                            }
+                            Err(refusal) => {
+                                tracing::debug!(?refusal, inventory_slot, "auction sell refused");
                                 let _ = event_tx.send(AgentEvent::Error {
-                                    message: format!("auction sell send: {e}"),
+                                    message: "auction sell: another sale is awaiting the server"
+                                        .into(),
                                 });
                             }
-                        }
+                        },
                         None => {
                             let _ = event_tx.send(AgentEvent::Error {
                                 message: format!(
@@ -3873,8 +3888,11 @@ async fn keepalive_loop(
                             });
                         }
                     },
-                    Some(AgentCommand::AhSellConfirm) => match auction.confirm_sell() {
-                        Some((sell, work_index)) => {
+                    Some(AgentCommand::AhSellConfirm) => match auction.confirm_sell(
+                        |slot| inv_mirror.get(&slot).map(|&(item_no, _, _)| item_no),
+                        std::time::Instant::now(),
+                    ) {
+                        Ok((sell, work_index)) => {
                             let payload = build_subpacket_auc_lot_in(
                                 sub_seq,
                                 sell.price,
@@ -3897,9 +3915,15 @@ async fn keepalive_loop(
                                 });
                             }
                         }
-                        None => {
+                        Err(refusal) => {
                             let _ = event_tx.send(AgentEvent::Error {
-                                message: "auction sell confirm: no fee quote pending".into(),
+                                message: match refusal {
+                                    crate::auction::SellRefusal::InventoryChanged => {
+                                        "auction sell confirm: the quoted item moved; request a new quote"
+                                    }
+                                    _ => "auction sell confirm: no fee quote pending",
+                                }
+                                .into(),
                             });
                         }
                     },
@@ -5284,69 +5308,56 @@ fn parse_logout_addr(
     candidate
 }
 
-fn emit_stage(tx: &broadcast::Sender<AgentEvent>, stage: Stage) {
+fn emit_stage(tx: &EventSender, stage: Stage) {
     let _ = tx.send(AgentEvent::StageChanged { stage });
 }
 
+/// Folds every session event into the authoritative state. `event_rx` must be
+/// a lossless [`EventSender::subscribe_fold`] stream: a dropped event would
+/// leave stale state labeled valid (kuluu-next-r6z).
 pub async fn run_event_folder(
-    mut event_rx: broadcast::Receiver<AgentEvent>,
+    mut event_rx: crate::event_bus::FoldReceiver,
     state_tx: tokio::sync::watch::Sender<crate::state::SessionState>,
     changes_tx: tokio::sync::mpsc::UnboundedSender<crate::state::EntityChanges>,
 ) {
-    use tokio::sync::broadcast::error::RecvError;
-    let mut total_dropped: u64 = 0;
-    loop {
-        match event_rx.recv().await {
-            // send_if_modified: only signal watch receivers when the event
-            // actually mutated the folded state, so per-frame no-op events
-            // (e.g. identical PositionChanged / EntityUpserted resends) do not
-            // trigger downstream scene rebuilds (kuluu-p09).
-            Ok(event) => {
-                // Entity-only events stamp the pending sets inside apply_event;
-                // drain them here into a batch for the translator's delta path.
-                // Anything else that mutates state flags other_changed so the
-                // translator falls back to a full snapshot (SceneDelta cannot
-                // express clears/evictions of non-entity fields). The send runs
-                // inside the fold closure — before watch bumps its version — so
-                // a translator that observes this event's state is certain to
-                // find its batch already in the channel.
-                // kuluu-snapshot/src/lib.rs
-                let entity_only = matches!(
-                    event,
-                    AgentEvent::EntityUpserted { .. }
-                        | AgentEvent::EntityRemoved { .. }
-                        | AgentEvent::PositionChanged { .. }
-                        | AgentEvent::ForcedMove { .. }
-                        | AgentEvent::SelfLookUpdated { .. }
-                        | AgentEvent::EntityPatched { .. }
-                );
-                let changes_tx = &changes_tx;
-                state_tx.send_if_modified(|s| {
-                    let changed = s.apply_event(&event);
-                    if changed {
-                        let (upserts, removals) = s.take_pending_entities();
-                        if !upserts.is_empty() || !removals.is_empty() || !entity_only {
-                            let _ = changes_tx.send(crate::state::EntityChanges {
-                                upserts,
-                                removals,
-                                other_changed: !entity_only,
-                            });
-                        }
-                    }
-                    changed
-                });
+    while let Some(event) = event_rx.recv().await {
+        // send_if_modified: only signal watch receivers when the event
+        // actually mutated the folded state, so per-frame no-op events
+        // (e.g. identical PositionChanged / EntityUpserted resends) do not
+        // trigger downstream scene rebuilds (kuluu-p09).
+        // Entity-only events stamp the pending sets inside apply_event;
+        // drain them here into a batch for the translator's delta path.
+        // Anything else that mutates state flags other_changed so the
+        // translator falls back to a full snapshot (SceneDelta cannot
+        // express clears/evictions of non-entity fields). The send runs
+        // inside the fold closure — before watch bumps its version — so
+        // a translator that observes this event's state is certain to
+        // find its batch already in the channel.
+        // kuluu-snapshot/src/lib.rs
+        let entity_only = matches!(
+            event,
+            AgentEvent::EntityUpserted { .. }
+                | AgentEvent::EntityRemoved { .. }
+                | AgentEvent::PositionChanged { .. }
+                | AgentEvent::ForcedMove { .. }
+                | AgentEvent::SelfLookUpdated { .. }
+                | AgentEvent::EntityPatched { .. }
+        );
+        let changes_tx = &changes_tx;
+        state_tx.send_if_modified(|s| {
+            let changed = s.apply_event(&event);
+            if changed {
+                let (upserts, removals) = s.take_pending_entities();
+                if !upserts.is_empty() || !removals.is_empty() || !entity_only {
+                    let _ = changes_tx.send(crate::state::EntityChanges {
+                        upserts,
+                        removals,
+                        other_changed: !entity_only,
+                    });
+                }
             }
-            Err(RecvError::Lagged(n)) => {
-                total_dropped += n;
-                tracing::warn!(
-                    dropped = n,
-                    total_dropped,
-                    "run_event_folder lagged — dropped events (folded state now \
-                     stale; a lost zone-in self-seed shows up as /pos 0,0,0)"
-                );
-            }
-            Err(RecvError::Closed) => break,
-        }
+            changed
+        });
     }
 }
 
@@ -5385,7 +5396,7 @@ fn emit_zone_message_chat(
     dialog_session: &mut crate::event_dialog::DialogSession,
     zone_id: u16,
     character_name: &str,
-    event_tx: &broadcast::Sender<AgentEvent>,
+    event_tx: &EventSender,
 ) {
     use ffxi_proto::map::s2c;
 
@@ -5574,11 +5585,7 @@ fn substitute_system_placeholders(raw: &str, para: u32, para2: u32) -> String {
     s
 }
 
-fn emit_battle_message_audio_event(
-    data: &[u8],
-    is_029: bool,
-    event_tx: &tokio::sync::broadcast::Sender<AgentEvent>,
-) {
+fn emit_battle_message_audio_event(data: &[u8], is_029: bool, event_tx: &EventSender) {
     if data.len() < 24 {
         return;
     }
@@ -5629,11 +5636,7 @@ const ENGAGE_REFUSAL_IDS: [u16; 5] = [
 
 /// A 0x029 from CPlayerController::Engage carries cas = self; the refusal
 /// events of other casters are theirs, not ours.
-fn emit_engage_refusal_event(
-    data: &[u8],
-    self_char_id: u32,
-    event_tx: &tokio::sync::broadcast::Sender<AgentEvent>,
-) {
+fn emit_engage_refusal_event(data: &[u8], self_char_id: u32, event_tx: &EventSender) {
     if data.len() < 24 {
         return;
     }
@@ -7130,10 +7133,7 @@ fn attribute_event_speaker(
 /// Copy an NPC's event *speech* (a VM message frame — `prompt` set, no `choices`)
 /// into the chat log, the way retail mirrors event dialogue there. Menus (which
 /// carry `choices`) are interactive-only and not logged.
-fn emit_event_speech_to_chat(
-    event_tx: &broadcast::Sender<AgentEvent>,
-    dialog: &crate::state::DialogState,
-) {
+fn emit_event_speech_to_chat(event_tx: &EventSender, dialog: &crate::state::DialogState) {
     if !dialog.choices.is_empty() {
         return;
     }
@@ -7172,7 +7172,7 @@ fn handle_eventucoff(
     data: &[u8],
     pending_event_end: &mut Vec<(u32, u16, u16)>,
     cutscene: &mut crate::event_dialog::CutsceneScope,
-    event_tx: &broadcast::Sender<AgentEvent>,
+    event_tx: &EventSender,
 ) {
     match eventucoff_mode_of(data) {
         Some(ffxi_proto::map::eventucoff_mode::FISHING) => {
@@ -7188,7 +7188,7 @@ fn handle_eventucoff(
 }
 
 fn emit_event_dialog(
-    event_tx: &broadcast::Sender<AgentEvent>,
+    event_tx: &EventSender,
     dialog: &crate::state::DialogState,
     pending_event_end: &mut Vec<(u32, u16, u16)>,
     name_cache: &std::collections::HashMap<u32, String>,
@@ -7311,7 +7311,7 @@ fn trim_nul_string(bytes: &[u8]) -> String {
 
 /// GP_CLI_COMMAND_AUC::validate ranges Commission/BidPrice/LimitPrice
 /// 1..=AUCTION_PRICE_MAX (vendor/server/src/map/packets/c2s/0x04e_auc.cpp).
-fn auc_price_valid(price: u32, event_tx: &broadcast::Sender<AgentEvent>) -> bool {
+fn auc_price_valid(price: u32, event_tx: &EventSender) -> bool {
     let valid = (1..=ffxi_proto::decode::AUCTION_PRICE_MAX).contains(&price);
     if !valid {
         let _ = event_tx.send(AgentEvent::Error {
@@ -7335,7 +7335,7 @@ enum AhSearchQuery {
 /// clears it before publishing so the result event is the reopen signal.
 fn spawn_ah_search(
     inflight: &std::sync::Arc<std::sync::atomic::AtomicBool>,
-    event_tx: &broadcast::Sender<AgentEvent>,
+    event_tx: &EventSender,
     host: String,
     query: AhSearchQuery,
 ) {
@@ -7386,7 +7386,7 @@ async fn send_pbx(
     op: &crate::state::DeliveryBoxOp,
     sub_seq: &mut u16,
     server_last_seq: u16,
-    event_tx: &broadcast::Sender<AgentEvent>,
+    event_tx: &EventSender,
 ) {
     let payload = build_subpacket_pbx(*sub_seq, op);
     tracing::info!(?op, "sending 0x04D PBX");
@@ -7425,7 +7425,7 @@ fn item_stack_allowed(
 
 /// Retail prints nothing when you step in or out of a Mog House, so both lines
 /// go to the dev-HUD-only debug channel.
-fn note_mog_transition(now_in_mog: bool, was: &mut bool, event_tx: &broadcast::Sender<AgentEvent>) {
+fn note_mog_transition(now_in_mog: bool, was: &mut bool, event_tx: &EventSender) {
     let text = if now_in_mog && !*was {
         "Entered a Mog House: the zone id stays the surrounding city's and the \
          entity stream is filtered server-side. /mhexit leaves."
@@ -7483,7 +7483,7 @@ async fn send_mog_house_exit(
     sub_seq: &mut u16,
     server_last_seq: u16,
     pending_maprect: &mut Option<(std::time::Instant, u32)>,
-    event_tx: &broadcast::Sender<AgentEvent>,
+    event_tx: &EventSender,
 ) {
     let Some(act_index) = self_act_index else {
         let _ = event_tx.send(AgentEvent::Error {
@@ -7531,7 +7531,7 @@ async fn send_myroom_job(
     sub_job: Option<u8>,
     sub_seq: &mut u16,
     server_last_seq: u16,
-    event_tx: &broadcast::Sender<AgentEvent>,
+    event_tx: &EventSender,
 ) {
     let payload = build_subpacket_myroom_job(*sub_seq, main_job, sub_job);
     tracing::info!(?main_job, ?sub_job, "sending 0x100 MYROOM_JOB");

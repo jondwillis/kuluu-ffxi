@@ -45,23 +45,47 @@ pub fn auction_mode_sync_system(
         }
     }
 
-    if screen.awaiting_quote && state.snapshot.auction.fee_quote.is_some() {
-        if let AhScreen::SellPrice {
+    promote_awaited_quote(&mut screen, state.snapshot.auction.fee_quote.as_ref());
+}
+
+/// Advances Price Set to Fee Confirm once the quote for this exact listing
+/// lands. An earlier quote for another slot, item, stack mode, or price
+/// leaves the screen waiting (kuluu-next-uiy).
+fn promote_awaited_quote(
+    screen: &mut kuluu_render::hud::auction::AuctionScreenState,
+    quote: Option<&kuluu_snapshot::AhFeeQuote>,
+) {
+    if !screen.awaiting_quote {
+        return;
+    }
+    let (
+        AhScreen::SellPrice {
             sell,
             stack,
             spinner,
-        } = &screen.screen
-        {
-            let (sell, stack, price) = (*sell, *stack, spinner.value);
-            screen.awaiting_quote = false;
-            screen.screen = AhScreen::FeeConfirm {
-                sell,
-                stack,
-                price,
-                cursor: YesNo::Yes,
-            };
-        }
+        },
+        Some(quote),
+    ) = (&screen.screen, quote)
+    else {
+        return;
+    };
+    let (sell, stack, price) = (*sell, *stack, spinner.value);
+    if (
+        quote.inventory_slot,
+        quote.item_no,
+        quote.stack,
+        quote.asking_price,
+    ) != (sell.inv_slot, sell.item_no, stack, price)
+    {
+        return;
     }
+    screen.awaiting_quote = false;
+    screen.screen = AhScreen::FeeConfirm {
+        sell,
+        stack,
+        price,
+        cursor: YesNo::Yes,
+    };
 }
 
 /// The sell-list index of a pick, for restoring the cursor on back-out.
@@ -826,6 +850,61 @@ mod tests {
         assert_eq!(pending.fee, 9);
         assert_eq!(pending.stack_quantity, Some(12));
         assert!(matches!(screen.screen, AhScreen::SellList { cursor: 0 }));
+    }
+
+    #[test]
+    fn only_the_matching_quote_promotes_price_set_to_fee_confirm() {
+        let (mut screen, _scene, _inv, _tx, _rx) = fixture();
+        let sell = SellPick {
+            inv_slot: 1,
+            item_no: 4570,
+            quantity: 12,
+        };
+        screen.screen = AhScreen::SellPrice {
+            sell,
+            stack: true,
+            spinner: DigitSpinner::with_value(auction::PRICE_CAP, 500),
+        };
+        screen.awaiting_quote = true;
+        let matching = kuluu_snapshot::AhFeeQuote {
+            fee: 9,
+            inventory_slot: 1,
+            item_no: 4570,
+            stack: true,
+            asking_price: 500,
+        };
+        for stale in [
+            kuluu_snapshot::AhFeeQuote {
+                inventory_slot: 2,
+                ..matching
+            },
+            kuluu_snapshot::AhFeeQuote {
+                item_no: 4869,
+                ..matching
+            },
+            kuluu_snapshot::AhFeeQuote {
+                stack: false,
+                ..matching
+            },
+            kuluu_snapshot::AhFeeQuote {
+                asking_price: 100,
+                ..matching
+            },
+        ] {
+            promote_awaited_quote(&mut screen, Some(&stale));
+            assert!(screen.awaiting_quote, "stale quote promoted: {stale:?}");
+            assert!(matches!(screen.screen, AhScreen::SellPrice { .. }));
+        }
+        promote_awaited_quote(&mut screen, Some(&matching));
+        assert!(!screen.awaiting_quote);
+        assert!(matches!(
+            screen.screen,
+            AhScreen::FeeConfirm {
+                stack: true,
+                price: 500,
+                ..
+            }
+        ));
     }
 
     #[test]

@@ -70,6 +70,40 @@ pub struct ServerProfile {
     /// The player has read this profile's third-party-client terms notice.
     #[serde(default)]
     pub terms_acknowledged: bool,
+
+    /// Hex SHA-256 of the auth server certificate this profile trusts
+    /// (kuluu-next-ybj). Unset trusts the first certificate whose handshake
+    /// signature verifies, and the first successful sign-in records it. A
+    /// different certificate is then rejected until this field is removed or
+    /// the profile's host or auth port changes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cert_sha256: Option<String>,
+}
+
+impl ServerProfile {
+    /// Keeps the saved certificate pin only while `self` still names the
+    /// same auth endpoint as `previous`.
+    pub fn inherit_certificate_pin(&mut self, previous: &ServerProfile) {
+        self.cert_sha256 = (self.host == previous.host && self.auth_port == previous.auth_port)
+            .then(|| previous.cert_sha256.clone())
+            .flatten();
+    }
+}
+
+/// Records the certificate a first successful sign-in to `profile_name`
+/// verified. An existing pin is never replaced here.
+pub fn record_certificate_pin(
+    store: &mut LauncherStore,
+    profile_name: &str,
+    fingerprint: &str,
+) -> bool {
+    match store.servers.iter_mut().find(|p| p.name == profile_name) {
+        Some(profile) if profile.cert_sha256.is_none() => {
+            profile.cert_sha256 = Some(fingerprint.to_string());
+            true
+        }
+        _ => false,
+    }
 }
 
 pub const HORIZONXI_HOST: &str = "play.horizonxi.com";
@@ -134,6 +168,7 @@ impl ServerProfile {
             ver_lock: None,
             preferred_client: None,
             terms_acknowledged: false,
+            cert_sha256: None,
         }
     }
 
@@ -543,6 +578,65 @@ mod tests {
         assert_eq!(pol.profile.view_port, ffxi_proto::login::LOGIN_VIEW_PORT);
         assert_eq!(pol.profile.data_port, ffxi_proto::login::LOGIN_DATA_PORT);
         assert!(!pol.profile.terms_acknowledged);
+    }
+
+    #[test]
+    fn certificate_pins_round_trip_and_older_profiles_load_without_one() {
+        let pinned = ServerProfile {
+            cert_sha256: Some("ab".repeat(32)),
+            ..ServerProfile::lsb_defaults("local", "127.0.0.1")
+        };
+        let text = serde_json::to_string(&pinned).unwrap();
+        let back: ServerProfile = serde_json::from_str(&text).unwrap();
+        assert_eq!(back.cert_sha256, pinned.cert_sha256);
+
+        let unpinned =
+            serde_json::to_string(&ServerProfile::lsb_defaults("local", "127.0.0.1")).unwrap();
+        assert!(!unpinned.contains("cert_sha256"), "{unpinned}");
+        let back: ServerProfile = serde_json::from_str(&unpinned).unwrap();
+        assert_eq!(back.cert_sha256, None);
+    }
+
+    #[test]
+    fn first_sign_in_records_a_pin_and_never_replaces_one() {
+        let mut store = LauncherStore {
+            servers: vec![ServerProfile::lsb_defaults("local", "127.0.0.1")],
+            ..LauncherStore::default()
+        };
+        let first = "11".repeat(32);
+        assert!(record_certificate_pin(&mut store, "local", &first));
+        assert!(!record_certificate_pin(
+            &mut store,
+            "local",
+            &"22".repeat(32)
+        ));
+        assert!(!record_certificate_pin(&mut store, "missing", &first));
+        assert_eq!(
+            store.servers[0].cert_sha256.as_deref(),
+            Some(first.as_str())
+        );
+    }
+
+    #[test]
+    fn editing_keeps_the_pin_only_for_the_same_auth_endpoint() {
+        let previous = ServerProfile {
+            cert_sha256: Some("11".repeat(32)),
+            ..ServerProfile::lsb_defaults("local", "127.0.0.1")
+        };
+        let mut renamed = ServerProfile::lsb_defaults("renamed", "127.0.0.1");
+        renamed.inherit_certificate_pin(&previous);
+        assert_eq!(renamed.cert_sha256, previous.cert_sha256);
+
+        let mut moved = ServerProfile::lsb_defaults("local", "10.0.0.2");
+        moved.inherit_certificate_pin(&previous);
+        assert_eq!(moved.cert_sha256, None);
+
+        let mut new_port = ServerProfile {
+            auth_port: 1,
+            ..ServerProfile::lsb_defaults("local", "127.0.0.1")
+        };
+        new_port.inherit_certificate_pin(&previous);
+        assert_eq!(new_port.cert_sha256, None);
     }
 
     #[test]

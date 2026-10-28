@@ -1695,7 +1695,7 @@ mod tests {
             "choreography-only script runs to completion: {step:?}"
         );
 
-        let (tx, mut rx) = tokio::sync::broadcast::channel(32);
+        let (tx, mut rx) = crate::event_bus::EventSender::channel(32);
         let mut scope = CutsceneScope::default();
         scope.start(crate::event_dialog::agent_event_id(NPC_ID, EVENT_ID), &tx);
         for cue in runner.take_cues() {

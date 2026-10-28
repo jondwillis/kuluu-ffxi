@@ -433,7 +433,7 @@ async fn run_command_async(args: Args, auth: auth_client::AuthClient) -> Result<
                 dat_root: dat_root.clone(),
             };
             let (cmd_tx, cmd_rx) = tokio::sync::mpsc::channel(64);
-            let (event_tx, event_rx) = tokio::sync::broadcast::channel(1024);
+            let (event_tx, event_rx) = kuluu_session::event_bus::EventSender::channel(1024);
             let session_task = tokio::spawn(reactor::run(
                 cfg,
                 cmd_rx,
@@ -480,7 +480,7 @@ async fn run_command_async(args: Args, auth: auth_client::AuthClient) -> Result<
             let _relay_keepalive = if let Some(addr) = args.relay_listen {
                 let (state_tx, state_rx) =
                     tokio::sync::watch::channel(state::SessionState::default());
-                let folder_rx = event_tx.subscribe();
+                let folder_rx = event_tx.subscribe_fold();
                 let (changes_tx, _entity_changes_rx) = tokio::sync::mpsc::unbounded_channel();
                 let _folder =
                     tokio::spawn(session::run_event_folder(folder_rx, state_tx, changes_tx));

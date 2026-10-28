@@ -66,7 +66,7 @@ async fn zone_change_reconnects_with_rotated_key() {
     };
 
     let (cmd_tx, cmd_rx) = mpsc::channel::<AgentCommand>(32);
-    let (event_tx, mut event_rx) = broadcast::channel::<AgentEvent>(1024);
+    let (event_tx, mut event_rx) = kuluu_session::event_bus::EventSender::channel(1024);
     let session_task = tokio::spawn(session::run(cfg, cmd_rx, event_tx));
 
     let mut in_zone_count = 0u32;

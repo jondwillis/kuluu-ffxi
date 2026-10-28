@@ -196,6 +196,18 @@ pub(super) fn poll_auth_system(
                     },
                 );
             }
+            if let (Some(profile_name), Some(fingerprint)) = (
+                server_info.profile_name.as_deref(),
+                clients.auth.verifier.fingerprint_hex(),
+            ) {
+                let mut store = launcher_store::load();
+                if launcher_store::record_certificate_pin(&mut store, profile_name, &fingerprint) {
+                    tracing::info!(profile_name, cert_sha256 = %fingerprint, "recorded server certificate pin");
+                    if let Err(e) = launcher_store::save(&store) {
+                        tracing::warn!(error = %e, "launcher_store: save failed");
+                    }
+                }
+            }
             creds.user = ok.user;
             creds.pass = ok.pass;
             creds.pol_id = ok.pol.0;

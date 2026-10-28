@@ -5,8 +5,8 @@
 //! system-message table (`ffxi_dat::sysmes`), which is also what makes the item
 //! name its own coloured span.
 
+use crate::event_bus::EventSender;
 use ffxi_proto::decode::{TrophyEntryKind, TrophyJudge, TrophyList, TrophySolution};
-use tokio::sync::broadcast;
 
 use crate::state::{
     AgentEvent, ChatChannel, ChatLine, ChatSpan, ChatSpanKind, TreasureEntry, TreasurePoolSlot,
@@ -83,7 +83,7 @@ impl TreasurePool {
 
 pub(super) fn handle_trophy_list(
     data: &[u8],
-    event_tx: &broadcast::Sender<AgentEvent>,
+    event_tx: &EventSender,
     sysmes: &mut SysMesResolver,
     pool: &mut TreasurePool,
     name_cache: &std::collections::HashMap<u32, String>,
@@ -158,7 +158,7 @@ pub(super) fn handle_trophy_list(
 
 pub(super) fn handle_trophy_solution(
     data: &[u8],
-    event_tx: &broadcast::Sender<AgentEvent>,
+    event_tx: &EventSender,
     sysmes: &mut SysMesResolver,
     pool: &mut TreasurePool,
 ) {
@@ -229,7 +229,7 @@ pub(super) fn handle_trophy_solution(
 /// EntryUniqueNo is a message selector too, with 0 meaning the local player.
 fn announce_lot(
     t: &TrophySolution,
-    event_tx: &broadcast::Sender<AgentEvent>,
+    event_tx: &EventSender,
     sysmes: &mut SysMesResolver,
     log_name: &str,
 ) {
@@ -248,12 +248,7 @@ fn announce_lot(
     emit(event_tx, sysmes, sysmes::treasure::LOT, &params);
 }
 
-fn emit(
-    event_tx: &broadcast::Sender<AgentEvent>,
-    sysmes: &mut SysMesResolver,
-    index: usize,
-    params: &SysMesParams,
-) {
+fn emit(event_tx: &EventSender, sysmes: &mut SysMesResolver, index: usize, params: &SysMesParams) {
     let Some(line) = sysmes.table().and_then(|d| d.message(index, params)) else {
         return;
     };

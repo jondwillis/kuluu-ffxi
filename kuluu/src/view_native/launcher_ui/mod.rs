@@ -34,12 +34,15 @@ use super::AppPhase;
 
 pub(crate) fn apply_server_profile(commands: &mut Commands, profile: &ServerProfile) {
     let flavor = profile.flavor.auth_flavor();
-    let auth = Arc::new(AuthClient::with_flavor_and_version(
-        profile.host.clone(),
-        profile.auth_port,
-        flavor,
-        profile.xiloader_version.as_deref(),
-    ));
+    let auth = Arc::new(
+        AuthClient::with_flavor_and_version(
+            profile.host.clone(),
+            profile.auth_port,
+            flavor,
+            profile.xiloader_version.as_deref(),
+        )
+        .with_saved_certificate_pin(profile.cert_sha256.as_deref()),
+    );
     let lobby = Arc::new(LobbyClient::new(
         profile.host.clone(),
         profile.data_port,

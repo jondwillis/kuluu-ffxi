@@ -28,6 +28,7 @@ impl LoadedNav {
         }
     }
 }
+use crate::event_bus::EventSender;
 use tokio::sync::{broadcast, mpsc};
 
 use crate::fishing::{FishingMachine, FishingOut};
@@ -1429,7 +1430,7 @@ fn default_load_navmesh(zone_id: u16) -> Option<LoadedNav> {
 pub async fn run(
     cfg: crate::session::Config,
     mut external_cmd_rx: mpsc::Receiver<AgentCommand>,
-    event_tx: broadcast::Sender<AgentEvent>,
+    event_tx: EventSender,
     reactor_cfg: ReactorConfig,
 ) -> Result<()> {
     let (internal_cmd_tx, internal_cmd_rx) = mpsc::channel(64);

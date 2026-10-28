@@ -1,7 +1,8 @@
 use std::time::{Duration, Instant};
 
+use crate::event_bus::EventSender;
 use anyhow::{anyhow, Result};
-use tokio::sync::{broadcast, mpsc};
+use tokio::sync::mpsc;
 
 use crate::goal_store::{is_persistable_goal, GoalStore};
 use crate::reactor::{self, ReactorConfig};
@@ -35,7 +36,7 @@ impl Default for SupervisorConfig {
 pub async fn run(
     cfg: session::Config,
     mut external_cmd_rx: mpsc::Receiver<AgentCommand>,
-    event_tx: broadcast::Sender<AgentEvent>,
+    event_tx: EventSender,
     sup_cfg: SupervisorConfig,
     reactor_cfg: ReactorConfig,
 ) -> Result<()> {
