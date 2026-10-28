@@ -178,5 +178,6 @@ Against the baseline-profile captures, the offscreen harness scores 1.000 on all
 - Font face. The reference uses an outlined bitmap-style font. The native face is not matched (kuluu-next-q7y.5).
 - The windowed native capture defect (kuluu-next-hn1) blocks a matched 1280x720 native capture.
 - The reference character changed between sessions (level 1 HP 34, then level 2 HP 49).
-- Bar end-cap art and panel rule/scanline chrome are not drawn natively (kuluu-next-q7y.6).
+- Panel chrome (kuluu-next-q7y.6, `hud/chrome.rs`): fill, scanlines, rules, and the idle unframed Network follow the reference. Lower fill means match within 1 level (Solo (40,36,75) vs (40,36,76)). Bar end-cap art is not drawn.
+- The reference full-HP bar is pink (255,155,155); native keeps its green HP ramp. Only the 100% color is observed.
 - The native root Commands list has 8 entries; the reference has 12 per page.
