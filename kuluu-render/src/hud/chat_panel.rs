@@ -921,17 +921,20 @@ fn available_chat_region(
     let top = (bottom - wanted_height)
         .max(CHAT_TOP_CLEARANCE_PX)
         .min(bottom);
-    let widths = std::iter::once(viewport.x).chain(
+    // The stack starts at the left margin and stops one gutter short of the
+    // right column or the right margin (style.rs HUD grid, kuluu-next-q7y.3).
+    let left = style::HUD_MARGIN_PX.min(viewport.x);
+    let widths = std::iter::once((viewport.x - style::HUD_MARGIN_PX).max(left)).chain(
         obstacles
             .iter()
-            .map(|rect| (rect.min.x - CHAT_WINDOW_GAP_PX).clamp(0.0, viewport.x)),
+            .map(|rect| (rect.min.x - style::HUD_GUTTER_PX).clamp(left, viewport.x)),
     );
     widths
         .map(|width| {
             let mut candidate_top = top;
             for obstacle in obstacles {
                 if obstacle.min.x < width
-                    && obstacle.max.x > 0.0
+                    && obstacle.max.x > left
                     && obstacle.min.y < bottom
                     && obstacle.max.y > candidate_top
                 {
@@ -940,7 +943,7 @@ fn available_chat_region(
                         .min(bottom);
                 }
             }
-            Rect::from_corners(Vec2::new(0.0, candidate_top), Vec2::new(width, bottom))
+            Rect::from_corners(Vec2::new(left, candidate_top), Vec2::new(width, bottom))
         })
         .max_by(|a, b| {
             let usable = |rect: &Rect| rect.width() * (rect.height() - reserved).max(0.0);
@@ -1185,12 +1188,12 @@ mod tests {
     fn chat_fills_the_viewport_until_a_visible_hud_obstructs_it() {
         let viewport = Vec2::new(1920.0, 1080.0);
         let clear = available_chat_region(viewport, 220.0, 0.0, &[]);
-        assert_eq!(clear.width(), viewport.x);
         let party = Rect::from_corners(Vec2::new(1600.0, 800.0), Vec2::new(1912.0, 1072.0));
         let region = available_chat_region(viewport, 220.0, 0.0, &[party]);
-        assert!(region.max.x < party.min.x);
+        assert_eq!(region.max.x, party.min.x - style::HUD_GUTTER_PX);
         assert_eq!(region.height(), clear.height());
-        assert_eq!(region.min.x, 0.0);
+        assert_eq!(region.min.x, style::HUD_MARGIN_PX);
+        assert_eq!(clear.width(), viewport.x - 2.0 * style::HUD_MARGIN_PX);
     }
 
     #[test]
@@ -1198,7 +1201,7 @@ mod tests {
         let viewport = Vec2::new(1920.0, 1080.0);
         let menu = Rect::from_corners(Vec2::new(1200.0, 48.0), Vec2::new(1912.0, 700.0));
         let compact = available_chat_region(viewport, 220.0, 0.0, &[menu]);
-        assert_eq!(compact.width(), viewport.x);
+        assert_eq!(compact.width(), viewport.x - 2.0 * style::HUD_MARGIN_PX);
         let expanded = available_chat_region(viewport, 700.0, 100.0, &[menu]);
         assert!(expanded.max.x <= menu.min.x || expanded.min.y >= menu.max.y);
         assert!(expanded.height() > 100.0);

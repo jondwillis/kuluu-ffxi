@@ -34,16 +34,25 @@ def anchor_of(box, viewport):
 
 
 def project(box, src_viewport, dst_viewport, scale):
-    """Moves a reference box into the candidate viewport, keeping its corner anchor."""
+    """Moves a reference box into the candidate viewport, keeping its anchors.
+
+    A box that crosses the viewport center on an axis is anchored to both
+    edges and stretches, as the reference chat and help bar do. Other boxes
+    keep their nearest-corner anchor.
+    """
     ax, ay = anchor_of(box, src_viewport)
     sw, sh = src_viewport
     dw, dh = dst_viewport
     x0, y0, x1, y1 = box
-    if ax == 'right':
+    if x0 < sw / 2 < x1:
+        x0, x1 = x0 * scale, dw - (sw - x1) * scale
+    elif ax == 'right':
         x0, x1 = dw - (sw - x0) * scale, dw - (sw - x1) * scale
     else:
         x0, x1 = x0 * scale, x1 * scale
-    if ay == 'bottom':
+    if y0 < sh / 2 < y1:
+        y0, y1 = y0 * scale, dh - (sh - y1) * scale
+    elif ay == 'bottom':
         y0, y1 = dh - (sh - y0) * scale, dh - (sh - y1) * scale
     else:
         y0, y1 = y0 * scale, y1 * scale
@@ -131,7 +140,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('geometry', type=Path)
     parser.add_argument('--scenario', action='append', help='Scenario names (default: all).')
-    parser.add_argument('--scale', choices=['height', 'fixed'], default='height')
+    # The reference keeps fixed pixel geometry when its UI resolution matches
+    # the window (docs/hud-reference-baseline.md), which native ui_scale 1.0 mirrors.
+    parser.add_argument('--scale', choices=['fixed', 'height'], default='fixed')
     parser.add_argument('--image', action='append', default=[], help='CAPTURE=PATH for contrast gates.')
     args = parser.parse_args()
 

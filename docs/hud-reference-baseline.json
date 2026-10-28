@@ -20,6 +20,21 @@
       "scenario": "target-over-solo-q7y2",
       "reference": "ref-03-target-over-solo",
       "candidate": "nat-03-target-over-solo-q7y2"
+    },
+    {
+      "scenario": "solo-chat-idle-q7y3",
+      "reference": "ref-01-solo-idle",
+      "candidate": "nat-01-solo-idle-q7y3"
+    },
+    {
+      "scenario": "target-over-solo-q7y3",
+      "reference": "ref-03-target-over-solo",
+      "candidate": "nat-03-target-over-solo-q7y3"
+    },
+    {
+      "scenario": "menu-help-network-q7y3",
+      "reference": "ref-05-menu-help",
+      "candidate": "nat-05-menu-help-q7y3"
     }
   ],
   "captures": {
@@ -403,6 +418,134 @@
             994
           ]
         }
+      }
+    },
+    "nat-01-solo-idle-q7y3": {
+      "viewport": [
+        1728,
+        1084.5
+      ],
+      "pixel_scale": 2.0,
+      "panels": {
+        "chat": [
+          14.5,
+          889,
+          1513,
+          1035.5
+        ],
+        "solo": [
+          1515.5,
+          972,
+          1713,
+          1035.5
+        ]
+      }
+    },
+    "nat-03-target-over-solo-q7y3": {
+      "viewport": [
+        1728,
+        1084.5
+      ],
+      "pixel_scale": 2.0,
+      "panels": {
+        "target": [
+          1515.5,
+          914,
+          1713,
+          958.5
+        ],
+        "solo": [
+          1515.5,
+          972,
+          1713,
+          1035.5
+        ],
+        "chat": [
+          14.5,
+          838,
+          1513,
+          1035.5
+        ]
+      },
+      "texts": {
+        "target-name": {
+          "panel": "target",
+          "box": [
+            1523,
+            919.5,
+            1584,
+            930.5
+          ]
+        },
+        "solo-title": {
+          "panel": "solo",
+          "box": [
+            1599,
+            964.5,
+            1629,
+            975.5
+          ]
+        },
+        "solo-name": {
+          "panel": "solo",
+          "box": [
+            1525.5,
+            985.5,
+            1584,
+            995.5
+          ]
+        },
+        "solo-hp": {
+          "panel": "solo",
+          "box": [
+            1684,
+            996,
+            1698,
+            1006.5
+          ]
+        },
+        "solo-tp": {
+          "panel": "solo",
+          "box": [
+            1639,
+            1017,
+            1645,
+            1024.5
+          ]
+        }
+      }
+    },
+    "nat-05-menu-help-q7y3": {
+      "viewport": [
+        1728,
+        1084.5
+      ],
+      "pixel_scale": 2.0,
+      "panels": {
+        "help": [
+          14.5,
+          14.5,
+          1513.5,
+          39
+        ],
+        "network": [
+          1515.5,
+          14.5,
+          1713,
+          39
+        ],
+        "menu": [
+          1515.5,
+          41.5,
+          1713,
+          210
+        ],
+        "solo": [
+          1515.5,
+          972,
+          1713,
+          1035.5
+        ]
       }
     }
   }

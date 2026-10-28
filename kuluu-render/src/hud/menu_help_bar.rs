@@ -36,7 +36,7 @@ const PANE_SWITCH_HINT: &str = "- : page";
 const BAZAAR_TITLE: &str = "Bazaar";
 const BAZAAR_HINT: &str = "Purchase merchandise.";
 
-pub const BAR_HEIGHT: f32 = 26.0;
+pub const BAR_HEIGHT: f32 = style::HUD_TOP_ROW_HEIGHT_PX;
 /// Retail frames the active menu title in its own boxed segment, flush left.
 const TITLE_BOX_W: f32 = 118.0;
 
@@ -55,11 +55,15 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
             MenuHelpBar,
             Node {
                 position_type: PositionType::Absolute,
-                top: Val::Px(0.0),
-                left: Val::Px(0.0),
-                right: Val::Px(0.0),
+                // Left column, top row; Network holds the right column
+                // (kuluu-next-q7y.3).
+                top: Val::Px(style::HUD_MARGIN_PX),
+                left: Val::Px(style::HUD_MARGIN_PX),
+                right: Val::Px(
+                    style::PANEL_COLUMN_RIGHT_PX + style::PANEL_WIDTH_PX + style::HUD_GUTTER_PX,
+                ),
                 height: Val::Px(BAR_HEIGHT),
-                border: UiRect::bottom(Val::Px(1.0)),
+                border: UiRect::all(Val::Px(1.0)),
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::Stretch,
                 display: Display::None,
@@ -137,12 +141,11 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
                     TextColor(theme::MUTED),
                 ));
             });
-            // "Help" sits just left of the network S/R panel (fixed width,
-            // pinned at top-right), so reserve exactly that much space.
+            // "Help" closes the bar; the network panel no longer overlaps it.
             p.spawn(Node {
                 flex_shrink: 0.0,
                 align_items: AlignItems::Center,
-                margin: UiRect::right(Val::Px(crate::hud::network_status::NET_PANEL_W + 8.0)),
+                margin: UiRect::right(Val::Px(8.0)),
                 ..default()
             })
             .with_children(|seg| {

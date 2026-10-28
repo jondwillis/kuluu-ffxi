@@ -81,7 +81,8 @@ scripts/hud_fidelity.py docs/hud-reference-baseline.json \
 ```
 
 The geometry score is the mean intersection over union of each reference panel against the candidate panel.
-Each reference box keeps its nearest-corner anchor. It scales by viewport height over 720 (`--scale height`) or not at all (`--scale fixed`).
+Each reference box keeps its nearest-corner anchor. A box that crosses the viewport center on an axis stretches between both edges.
+Boxes keep their pixel size (`--scale fixed`, the default) or scale by viewport height over 720 (`--scale height`).
 The target is 0.90 or higher.
 
 Gates are separate and do not average into the score:
@@ -92,19 +93,44 @@ Gates are separate and do not average into the score:
 
 The reference passes every gate.
 
-Results on 2026-10-28:
+## Scaling law
 
-| Scenario | Score, height | Score, fixed | Native gate failures |
+`scripts/run-reference.py --window WxH --ui WxH` sets the reference window and UI resolution.
+Captures are in `artifacts/hud-baseline-20261028/scaling/`.
+
+- UI resolution equal to the window (1728x1080): rules, margins, and right-column panels keep their 1280x720 pixel positions from the nearest edges. The left column stretches to fill the width.
+- UI resolution 1280x720 in a 1728x1080 window: the UI canvas stretches non-uniformly, by about 1.35 horizontally and 1.5 vertically.
+
+Native `ui_scale` 1.0 draws logical pixels at a fixed size, so `--scale fixed` is the matching comparison.
+Native applies a UI scale of 0.9 at `ui_scale` 1.0; a 16 px margin renders as 14.4 logical pixels.
+
+## Results
+
+Scores use `--scale fixed`. Gate results used contrast images where text boxes were measured.
+
+| Scenario | Native build | Score | Native gate failures |
 | --- | --- | --- | --- |
-| solo-chat-idle | 0.320 | 0.308 | distance text covers the Solo border; HP value contrast 2.11 |
-| target-over-solo | 0.534 | 0.192 | the same two failures |
-| menu-help-network | 0.157 | 0.226 | none; the shared Help/Network edge is a geometry difference |
+| solo-chat-idle | `862aa3a` | 0.326 | distance text covers the Solo border; HP value contrast 2.11 |
+| target-over-solo | `862aa3a` | 0.192 | the same two failures |
+| menu-help-network | `862aa3a` | 0.235 | none; Network overlaps the help bar row and shares its edge |
+| target-over-solo-q7y2 | `eed0b70` | 0.144 | none |
+| solo-chat-idle-q7y3 | q7y.3 grid | 0.353 | none |
+| target-over-solo-q7y3 | q7y.3 grid | 0.000 | none |
+| menu-help-network-q7y3 | q7y.3 grid | 0.404 | none |
+
+After q7y.3, the panels share one grid: 16 px margins (14.4 rendered), a 2 px gutter, one column width, one bottom edge, and one top row.
+The score stays low for three measured reasons:
+
+- The native column is 198 rendered pixels wide; the reference column is 112.
+- The native bottom edge is 54 px up, because the chat input line draws under the chat stack. The reference draws input inside the chat frame, 18 px from the bottom.
+- Native fonts (12 to 14 px) make every panel taller than the reference.
+
+The target-over-solo score is 0 because these offsets leave no overlap between projected and actual boxes.
 
 ## Unresolved
 
-- Scaling law. A reference capture at a second resolution must show whether panels scale with viewport height or keep fixed pixels.
-- Chat width. The reference chat fills the left column. The score's corner anchoring overestimates its width under height scaling.
 - The name-over-bar treatment is measured only by geometry. The reference name also touches the bar top by about 3 px.
 - Font metrics. The reference uses an outlined bitmap-style font. The native font face and its glyph baselines are not matched.
 - Opacity values and scanline period are observed visually, not yet measured.
-- The windowed native capture defect blocks a matched 1280x720 native capture.
+- The windowed native capture defect (kuluu-next-hn1) blocks a matched 1280x720 native capture.
+- The reference character changed between sessions (level 1 HP 34, then level 2 HP 49).

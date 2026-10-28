@@ -738,8 +738,8 @@ pub fn spawn_main_menu(mut commands: Commands) {
             MainMenu,
             Node {
                 position_type: PositionType::Absolute,
-                top: Val::Px(48.0),
-                right: Val::Px(8.0),
+                top: Val::Px(crate::hud::style::HUD_TOP_ROW_BOTTOM_PX),
+                right: Val::Px(crate::hud::style::PANEL_COLUMN_RIGHT_PX),
                 display: Display::None,
                 ..default()
             },

@@ -12,10 +12,6 @@ impl Default for NetStatusVisible {
     }
 }
 
-/// Fixed panel width so the menu help bar can reserve space for it exactly
-/// (retail pins the S/R readout at top-right, overlapping the bar's frame).
-pub const NET_PANEL_W: f32 = 122.0;
-
 #[derive(Component)]
 pub struct NetworkStatusPanel;
 
@@ -41,10 +37,14 @@ pub fn spawn_network_status(mut commands: Commands) {
             NetworkStatusPanel,
             Node {
                 position_type: PositionType::Absolute,
-                top: Val::Px(0.0),
-                right: Val::Px(0.0),
-                width: Val::Px(NET_PANEL_W),
-                padding: UiRect::axes(Val::Px(6.0), Val::Px(2.0)),
+                // Right column, top row: the reference frames Network beside
+                // Help with one gutter between them (kuluu-next-q7y.3).
+                top: Val::Px(style::HUD_MARGIN_PX),
+                right: Val::Px(style::PANEL_COLUMN_RIGHT_PX),
+                width: Val::Px(style::PANEL_WIDTH_PX),
+                height: Val::Px(style::HUD_TOP_ROW_HEIGHT_PX),
+                padding: UiRect::axes(Val::Px(6.0), Val::Px(0.0)),
+                overflow: Overflow::clip(),
                 border: UiRect::all(Val::Px(1.0)),
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::Center,
@@ -54,7 +54,6 @@ pub fn spawn_network_status(mut commands: Commands) {
             },
             BackgroundColor(theme::FRAME_BG),
             BorderColor::all(theme::FRAME_EDGE),
-            // Above the menu help bar so the panel frames over it, as retail does.
             GlobalZIndex(style::WINDOW_Z + 1),
         ))
         .with_children(|p| {
@@ -286,5 +285,43 @@ mod tests {
             let a = animated_arrow_color(100, t).to_srgba().alpha;
             assert!((0.44..=1.01).contains(&a), "alpha out of band: {a}");
         }
+    }
+
+    /// Help and Network share the top row on one grid: same top and height,
+    /// Network in the right column, and one gutter between them
+    /// (docs/hud-reference-baseline.md, kuluu-next-q7y.3).
+    #[test]
+    fn help_bar_and_network_share_the_top_row_without_overlap() {
+        let mut app = App::new();
+        app.add_systems(
+            Startup,
+            (
+                spawn_network_status,
+                crate::hud::menu_help_bar::spawn_menu_help_bar,
+            ),
+        );
+        app.update();
+        let world = app.world_mut();
+        let net = world
+            .query_filtered::<&Node, With<NetworkStatusPanel>>()
+            .single(world)
+            .unwrap()
+            .clone();
+        let help = world
+            .query_filtered::<&Node, With<crate::hud::menu_help_bar::MenuHelpBar>>()
+            .single(world)
+            .unwrap()
+            .clone();
+        assert_eq!(net.top, Val::Px(style::HUD_MARGIN_PX));
+        assert_eq!(help.top, net.top);
+        assert_eq!(help.height, net.height);
+        assert_eq!(help.left, Val::Px(style::HUD_MARGIN_PX));
+        assert_eq!(net.right, Val::Px(style::PANEL_COLUMN_RIGHT_PX));
+        assert_eq!(net.width, Val::Px(style::PANEL_WIDTH_PX));
+        assert_eq!(
+            help.right,
+            Val::Px(style::PANEL_COLUMN_RIGHT_PX + style::PANEL_WIDTH_PX + style::HUD_GUTTER_PX),
+            "the help bar stops one gutter short of the network panel"
+        );
     }
 }

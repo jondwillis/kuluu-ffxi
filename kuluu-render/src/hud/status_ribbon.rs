@@ -164,9 +164,9 @@ pub fn spawn_status_ribbon(mut commands: Commands, mut images: ResMut<Assets<Ima
             Node {
                 position_type: PositionType::Absolute,
 
-                // Below the menu help bar so chips never overlap it when open.
-                top: Val::Px(crate::hud::menu_help_bar::BAR_HEIGHT + 6.0),
-                left: Val::Px(8.0),
+                // Below the top row so chips never overlap the help bar.
+                top: Val::Px(crate::hud::style::HUD_TOP_ROW_BOTTOM_PX),
+                left: Val::Px(crate::hud::style::HUD_MARGIN_PX),
                 width: Val::Px(row_width),
                 flex_direction: FlexDirection::Row,
                 flex_wrap: FlexWrap::Wrap,

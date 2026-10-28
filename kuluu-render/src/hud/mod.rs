@@ -147,7 +147,7 @@ pub struct BottomLeftStack;
 #[derive(Component)]
 pub struct ChatTools;
 
-pub const BOTTOM_LEFT_INSET_PX: f32 = 54.0;
+pub const BOTTOM_LEFT_INSET_PX: f32 = style::HUD_BOTTOM_PX;
 
 pub fn spawn_bottom_left_stack(
     mut commands: Commands,
@@ -162,7 +162,7 @@ pub fn spawn_bottom_left_stack(
                 position_type: PositionType::Absolute,
 
                 bottom: Val::Px(BOTTOM_LEFT_INSET_PX),
-                left: Val::Px(0.0),
+                left: Val::Px(style::HUD_MARGIN_PX),
                 width: Val::Percent(50.0),
 
                 height: Val::Auto,

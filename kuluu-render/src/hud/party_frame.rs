@@ -409,6 +409,8 @@ pub fn spawn_party_frames(mut commands: Commands) {
                     position_type: PositionType::Absolute,
                     bottom: Val::Px(style::PANEL_COLUMN_BOTTOM_PX),
                     right: Val::Px(style::PANEL_COLUMN_RIGHT_PX),
+                    // One column width with the target panel (kuluu-next-q7y.3).
+                    width: Val::Px(style::PANEL_WIDTH_PX),
                     flex_direction: FlexDirection::Column,
                     padding: UiRect {
                         left: Val::Px(pad_x),
@@ -477,6 +479,8 @@ pub fn spawn_party_frames(mut commands: Commands) {
                     PartyRowsHost { party_no },
                     Node {
                         flex_direction: FlexDirection::Column,
+                        // Bars keep the column's right edge, like the reference.
+                        align_items: AlignItems::FlexEnd,
                         row_gap: Val::Px(3.0),
                         ..default()
                     },
@@ -981,7 +985,11 @@ fn spawn_row_l1(
             flex_direction: FlexDirection::Row,
             align_items: AlignItems::Center,
             column_gap: Val::Px(inset),
-            width: Val::Px(icon_size + inset + hp_w),
+            // The row spans the panel: the name line starts at its left edge
+            // and the bars sit at its right edge, as on the reference.
+            width: Val::Percent(100.0),
+            min_width: Val::Px(icon_size + inset + hp_w),
+            justify_content: JustifyContent::FlexEnd,
             height: Val::Px(entry_h),
             margin: UiRect::top(Val::Px(name_rise)),
             padding: UiRect::all(Val::Px(2.0)),

@@ -10,15 +10,32 @@ use bevy::prelude::*;
 /// the other pop-up windows (target-action / quick-action at 20, trade at 25).
 pub const WINDOW_Z: i32 = 20;
 
+/// The baseline HUD grid (kuluu-next-q7y.3). The reference lays every panel on
+/// one grid: a left column (chat, help bar) and a right column (target, party,
+/// network, commands), separated by a narrow gutter and inset from the
+/// viewport edges by one margin (docs/hud-reference-baseline.md). Panels take
+/// their anchors from here instead of tuning insets independently.
+pub const HUD_MARGIN_PX: f32 = 16.0;
+pub const HUD_GUTTER_PX: f32 = 2.0;
+/// Shared bottom edge of the chat stack and the right column. It sits above
+/// the margin by the chat input line, which still draws under the chat stack.
+pub const HUD_BOTTOM_PX: f32 = 54.0;
+/// Top row: the menu help bar and the network panel share this height, as the
+/// reference Help and Network frames do (28 px at 1280x720).
+pub const HUD_TOP_ROW_HEIGHT_PX: f32 = 28.0;
+/// First free row below the top row, for windows anchored under it.
+pub const HUD_TOP_ROW_BOTTOM_PX: f32 = HUD_MARGIN_PX + HUD_TOP_ROW_HEIGHT_PX + HUD_GUTTER_PX;
+
 /// Retail stacks the self, target, and party panels in one right-hand column, so
 /// their width, inset, and gap are a shared contract, not independent tunings.
 /// `hud::panel_column` owns the stacking; panels never position themselves
 /// relative to each other.
 pub const PANEL_WIDTH_PX: f32 = 220.0;
-pub const PANEL_COLUMN_RIGHT_PX: f32 = 8.0;
-/// Clearance under the column, leaving the chat stack's top edge visible.
-pub const PANEL_COLUMN_BOTTOM_PX: f32 = 28.0;
-pub const PANEL_COLUMN_GAP_PX: f32 = 8.0;
+pub const PANEL_COLUMN_RIGHT_PX: f32 = HUD_MARGIN_PX;
+pub const PANEL_COLUMN_BOTTOM_PX: f32 = HUD_BOTTOM_PX;
+/// Gap between stacked panels, after any declared title overhang. The
+/// reference leaves 4 px between stacked frames.
+pub const PANEL_COLUMN_GAP_PX: f32 = 4.0;
 
 /// Our "blue" window theme: a translucent navy frame with a light steel-blue
 /// edge, pale-blue title text, near-white body text, and a golden cursor

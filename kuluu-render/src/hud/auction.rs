@@ -1118,10 +1118,10 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
             AuctionScreenRoot,
             Node {
                 position_type: PositionType::Absolute,
-                top: Val::Px(crate::hud::menu_help_bar::BAR_HEIGHT + 8.0),
-                left: Val::Px(8.0),
-                right: Val::Px(8.0),
-                bottom: Val::Px(54.0),
+                top: Val::Px(crate::hud::style::HUD_TOP_ROW_BOTTOM_PX),
+                left: Val::Px(crate::hud::style::HUD_MARGIN_PX),
+                right: Val::Px(crate::hud::style::HUD_MARGIN_PX),
+                bottom: Val::Px(crate::hud::style::HUD_BOTTOM_PX),
                 display: Display::None,
                 ..default()
             },

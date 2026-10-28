@@ -46,6 +46,21 @@ class LaunchParameters(unittest.TestCase):
         self.assertNotIn('secret-value', argv)
         self.assertEqual(env['FFXI_ACCEPT_AGREEMENT'], '0')
 
+    def test_reference_window_and_ui_resolution_registry(self):
+        def registry():
+            return (self.root / 'windowed.reg').read_text()
+        self.reference()
+        self.assertIn('"0001"=dword:00000500\n"0002"=dword:000002d0', registry())
+        self.assertIn('"0037"=dword:00000500\n"0038"=dword:000002d0', registry())
+        self.reference(['--window', '1728x1080'])
+        self.assertIn('"0003"=dword:000006c0\n"0004"=dword:00000438', registry())
+        self.assertIn('"0037"=dword:000006c0\n"0038"=dword:00000438', registry())
+        self.reference(['--window', '1728x1080', '--ui', '1280x720'])
+        self.assertIn('"0001"=dword:000006c0', registry())
+        self.assertIn('"0037"=dword:00000500\n"0038"=dword:000002d0', registry())
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            self.reference(['--window', '0x720'])
+
     def test_reference_environment_and_explicit_precedence(self):
         _, env = self.reference(['--character', 'Launchone', '--no-skip-agreement'],
                                 {'FFXI_CHARACTER': 'Launchtwo', 'FFXI_ACCEPT_AGREEMENT': '1'})
