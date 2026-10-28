@@ -285,6 +285,11 @@ impl DeliveryBoxSession {
         {
             self.pending_take = None;
         }
+        // The reference answers a rejected Get by re-listing the box with
+        // Work (kuluu-next-vyf, delivery-take-20261027 observation 4).
+        if r.command == pbx::command::GET {
+            out.sends.push(DeliveryBoxOp::Work { box_no });
+        }
         if r.command == pbx::command::QUERY {
             out.updates.push((
                 box_no,
@@ -303,6 +308,11 @@ impl DeliveryBoxSession {
         ));
         let text = match r.result {
             pbx::result::INVENTORY_FULL => "Your inventory is full.".to_string(),
+            // Reference text for a Get of an owned Rare item, which LSB fails
+            // with TAKE_FAILED (delivery-take-20261027 observation 4).
+            pbx::result::TAKE_FAILED if r.command == pbx::command::GET => {
+                "You can only hold one item of that type.".to_string()
+            }
             pbx::result::NO_SUCH_CHAR => "That character does not exist.".to_string(),
             pbx::result::RECIPIENT_FULL => {
                 "The recipient's delivery box is at capacity.".to_string()
@@ -586,6 +596,33 @@ mod tests {
         assert!(s.slots()[0].is_some(), "error keeps the item in the box");
         assert!(out.notices.iter().any(|n| n.contains("inventory is full")));
         assert!(out.settled);
+        assert_eq!(
+            out.sends,
+            vec![DeliveryBoxOp::Work {
+                box_no: DeliveryBoxNo::Incoming
+            }],
+            "a rejected Get re-lists the box like the reference"
+        );
+    }
+
+    /// Reference observation 4 (delivery-take-20261027): a Get of an owned
+    /// Rare coupon failed with 0xBA, printed the one-item notice, and re-listed.
+    #[test]
+    fn rare_duplicate_get_prints_reference_notice_and_relists() {
+        let mut s = DeliveryBoxSession::default();
+        s.open = Some(DeliveryBoxNo::Incoming);
+        let mut get = result(
+            pbx::command::GET,
+            DeliveryBoxNo::Incoming,
+            pbx::result::TAKE_FAILED,
+        );
+        get.post_work_no = 1;
+        let out = s.on_result(&get);
+        assert_eq!(
+            out.notices,
+            vec!["You can only hold one item of that type.".to_string()]
+        );
+        assert!(matches!(out.sends[..], [DeliveryBoxOp::Work { .. }]));
     }
 
     /// A positive outbox Check auto-Confirms delivered items (retail clears
