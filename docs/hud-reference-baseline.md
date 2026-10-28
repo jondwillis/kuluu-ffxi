@@ -58,6 +58,24 @@ Panel chrome:
 - The chat log hides after idle time. Space toggles its visibility. Space does not open input.
 - With a menu open, Network gets a titled frame beside the Help bar. Without one, it is unframed text.
 
+## Reference text and fill measurements
+
+Measured at 1280x720 with UI resolution equal to the window. Heights include the dark outline.
+
+| Item | Measurement |
+| --- | --- |
+| Panel title ("Solo") | glyph rows 668 to 674, 7 px; centered on the top rule at 671 |
+| Target title | 9 px glyph rows (622 to 630) on the rule at 625 |
+| Solo name ("Launcht...") | rows 673 to 685; truncated with an ellipsis |
+| Solo HP value ("34") | rows 678 to 686, 9 px; on the name line |
+| HP bar | x 1185 to 1251, y 684 to 688 (67x5) |
+| Chat lines | 16 px pitch; glyph rows span 10 to 13 px |
+| Chat fill | about 0.5 alpha under the top rule, near opaque at the bottom |
+| Scanlines | 2 px period; bottom rows alternate about (49,49,89) and (33,24,74) |
+
+Opacity comes from a regression of inside pixels on adjacent outside pixels (`inside = a*fill + (1-a)*background`).
+It is an estimate; the bottom rows have little background variation.
+
 ## Native layout observed
 
 - Solo: x 1613 to 1720.5, y 1004 to 1059. Box border on all sides.
@@ -130,7 +148,6 @@ The target-over-solo score is 0 because these offsets leave no overlap between p
 ## Unresolved
 
 - The name-over-bar treatment is measured only by geometry. The reference name also touches the bar top by about 3 px.
-- Font metrics. The reference uses an outlined bitmap-style font. The native font face and its glyph baselines are not matched.
-- Opacity values and scanline period are observed visually, not yet measured.
+- Font face. The reference uses an outlined bitmap-style font. The native face is not matched (kuluu-next-q7y.5).
 - The windowed native capture defect (kuluu-next-hn1) blocks a matched 1280x720 native capture.
 - The reference character changed between sessions (level 1 HP 34, then level 2 HP 49).
