@@ -40,6 +40,24 @@ const L1_BAR_H: f32 = 20.0;
 const L1_ICON_SIZE: f32 = 28.0;
 const L1_BAR_INSET: f32 = 4.0;
 const L1_ROW_BORDER_PX: f32 = 1.0;
+
+// Reference row (docs/hud-reference-baseline.md, 1:1 UI pixels).
+const REF_HP_BAR_W: f32 = 67.0;
+const REF_MP_BAR_W: f32 = 52.0;
+const REF_BAR_H: f32 = 5.0;
+const REF_BAR_GAP: f32 = 1.0;
+/// Right inset of the bars; TP draws in this column.
+const REF_TP_COLUMN: f32 = 10.0;
+/// The reference name glyphs touch the HP bar top by about 3 px.
+const REF_NAME_BAR_TOUCH_PX: f32 = 2.0;
+const REF_NAME_VALUE_GAP_PX: f32 = 4.0;
+/// The reference HP value sits about 2 px lower than the name glyphs.
+const REF_VALUE_DROP_PX: f32 = 2.0;
+/// The reference TP digit hangs about 3 px below the MP bar.
+const REF_TP_DROP_PX: f32 = 3.0;
+const REF_PAD_X: f32 = 4.0;
+const REF_PAD_TOP: f32 = 1.0;
+const REF_PAD_BOTTOM: f32 = 3.0;
 // display.lua HX_BAR_WIDTH_MULT: HP/MP bar length in layout 1 only.
 const L1_HP_W_MULT: f32 = 0.82;
 // display.lua: the MP bar takes an extra 10% trim on top of HX_BAR_WIDTH_MULT.
@@ -58,10 +76,10 @@ const L2_MP_OVERLAP: f32 = 2.0;
 
 const NAME_PX: f32 = 12.0;
 const JOB_PX: f32 = 10.0;
-const TITLE_PX: f32 = 14.0;
+const TITLE_PX: f32 = style::text_size::TITLE;
 /// The title straddles the top border; this much of its line box sits above
 /// the frame and is reserved by the panel column.
-const TITLE_OVERHANG_PX: f32 = TITLE_PX * 0.75;
+const TITLE_OVERHANG_PX: f32 = style::TITLE_RULE_OFFSET_PX;
 /// L1 name line top, in name-font ems above the row's padding box. The
 /// reference name sits on the HP bar and touches only its top edge
 /// (docs/hud-reference-baseline.md); the earlier 0.45 em overlapped half the
@@ -111,6 +129,9 @@ pub struct PartyFrameSettings {
     /// baseline: the reference Solo frame has none, and the target panel
     /// already shows it.
     pub show_target_distance: bool,
+    /// Target panel kind tag, HP percent, and distance. Off in the baseline:
+    /// the reference target panel shows only its name and HP bar.
+    pub show_target_details: bool,
     /// Alternating dark-red band on odd L1 rows.
     pub alternating_bands: bool,
     /// Target/subtarget selection box around rows.
@@ -134,6 +155,7 @@ impl Default for PartyFrameSettings {
             show_tp: true,
             show_member_distance: true,
             show_target_distance: false,
+            show_target_details: false,
             alternating_bands: true,
             selection_box: true,
             hp_display_mode: 0,
@@ -169,16 +191,47 @@ fn activity_marker(flags: &kuluu_snapshot::CharFlags) -> Option<(&'static str, C
 }
 
 /// Returns true for L1, false for L2; window A defaults to L1, B/C to L2.
-fn layout_for(party_no: u8, s: &PartyFrameSettings) -> bool {
+/// Member row layout. `Reference` is the baseline Party A layout observed on
+/// the executable reference (kuluu-next-q7y.5). L1 and L2 are the XIUI
+/// compact layouts, kept as explicit selections.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum RowLayout {
+    Reference,
+    L1,
+    L2,
+}
+
+/// Layout setting values: 0 default (A reference, B/C L2), 1 L1, 2 L2,
+/// 3 reference.
+const LAYOUT_CHOICES: u8 = 4;
+
+fn layout_for(party_no: u8, s: &PartyFrameSettings) -> RowLayout {
     let forced = match party_no {
         0 => s.layout_a,
         1 => s.layout_b,
         _ => s.layout_c,
     };
     match forced {
-        1 => true,
-        2 => false,
-        _ => party_no == 0,
+        1 => RowLayout::L1,
+        2 => RowLayout::L2,
+        3 => RowLayout::Reference,
+        _ if party_no == 0 => RowLayout::Reference,
+        _ => RowLayout::L2,
+    }
+}
+
+/// Window padding per layout: (left/right, top, bottom).
+fn window_padding(layout: RowLayout) -> UiRect {
+    let (x, top, bottom) = match layout {
+        RowLayout::Reference => (REF_PAD_X, REF_PAD_TOP, REF_PAD_BOTTOM),
+        RowLayout::L1 => (10.0, TITLE_OVERHANG_PX + 3.0, 6.0),
+        RowLayout::L2 => (3.0, 8.0, 6.0),
+    };
+    UiRect {
+        left: Val::Px(x),
+        right: Val::Px(x),
+        top: Val::Px(top),
+        bottom: Val::Px(bottom),
     }
 }
 
@@ -234,6 +287,7 @@ pub enum UiSettingKey {
     ShowTp,
     ShowMemberDistance,
     ShowTargetDistance,
+    TargetDetails,
     AlternatingBands,
     SelectionBox,
     HpDisplayMode,
@@ -250,7 +304,8 @@ fn setting_label(key: UiSettingKey, s: &PartyFrameSettings) -> String {
     let layout = |v: u8| match v {
         0 => "default",
         1 => "L1 compact",
-        _ => "L2 super",
+        2 => "L2 super",
+        _ => "reference",
     };
     let onoff = |b: bool| if b { "on" } else { "off" };
     match key {
@@ -265,6 +320,9 @@ fn setting_label(key: UiSettingKey, s: &PartyFrameSettings) -> String {
         }
         UiSettingKey::ShowTargetDistance => {
             format!("Target distance [{}]", onoff(s.show_target_distance))
+        }
+        UiSettingKey::TargetDetails => {
+            format!("Target details [{}]", onoff(s.show_target_details))
         }
         UiSettingKey::AlternatingBands => format!("Alt bands [{}]", onoff(s.alternating_bands)),
         UiSettingKey::SelectionBox => format!("Sel box [{}]", onoff(s.selection_box)),
@@ -285,14 +343,15 @@ fn setting_label(key: UiSettingKey, s: &PartyFrameSettings) -> String {
 /// 0..=6.
 fn cycle_setting(key: UiSettingKey, s: &mut PartyFrameSettings) {
     match key {
-        UiSettingKey::LayoutA => s.layout_a = (s.layout_a + 1) % 3,
-        UiSettingKey::LayoutB => s.layout_b = (s.layout_b + 1) % 3,
-        UiSettingKey::LayoutC => s.layout_c = (s.layout_c + 1) % 3,
+        UiSettingKey::LayoutA => s.layout_a = (s.layout_a + 1) % LAYOUT_CHOICES,
+        UiSettingKey::LayoutB => s.layout_b = (s.layout_b + 1) % LAYOUT_CHOICES,
+        UiSettingKey::LayoutC => s.layout_c = (s.layout_c + 1) % LAYOUT_CHOICES,
         UiSettingKey::ShowWhenSolo => s.show_when_solo = !s.show_when_solo,
         UiSettingKey::AlwaysShowMpBar => s.always_show_mp_bar = !s.always_show_mp_bar,
         UiSettingKey::ShowTp => s.show_tp = !s.show_tp,
         UiSettingKey::ShowMemberDistance => s.show_member_distance = !s.show_member_distance,
         UiSettingKey::ShowTargetDistance => s.show_target_distance = !s.show_target_distance,
+        UiSettingKey::TargetDetails => s.show_target_details = !s.show_target_details,
         UiSettingKey::AlternatingBands => s.alternating_bands = !s.alternating_bands,
         UiSettingKey::SelectionBox => s.selection_box = !s.selection_box,
         UiSettingKey::HpDisplayMode => s.hp_display_mode = (s.hp_display_mode + 1) % 3,
@@ -390,20 +449,14 @@ fn max_from_pct(m: &kuluu_snapshot::PartyMember) -> u32 {
 /// (re)builds member entries each dirty frame.
 pub fn spawn_party_frames(mut commands: Commands) {
     for party_no in 0u8..3 {
-        let is_l1_default = party_no == 0;
-        let pad_x = if is_l1_default { 10.0 } else { 3.0 };
-        let top_pad = if is_l1_default {
-            TITLE_OVERHANG_PX + 3.0
-        } else {
-            8.0
-        };
+        let padding = window_padding(layout_for(party_no, &PartyFrameSettings::default()));
         commands
             .spawn((
                 crate::components::InGameEntity,
                 PartyFrameRoot { party_no },
                 ColumnPanel::ROSTER,
                 ColumnOverhang {
-                    top: TITLE_OVERHANG_PX,
+                    top: style::TITLE_PROTRUSION_PX,
                 },
                 Node {
                     position_type: PositionType::Absolute,
@@ -412,12 +465,7 @@ pub fn spawn_party_frames(mut commands: Commands) {
                     // One column width with the target panel (kuluu-next-q7y.3).
                     width: Val::Px(style::PANEL_WIDTH_PX),
                     flex_direction: FlexDirection::Column,
-                    padding: UiRect {
-                        left: Val::Px(pad_x),
-                        right: Val::Px(pad_x),
-                        top: Val::Px(top_pad),
-                        bottom: Val::Px(6.0),
-                    },
+                    padding,
                     border: UiRect::all(Val::Px(1.0)),
                     row_gap: Val::Px(2.0),
                     overflow: Overflow::visible(),
@@ -501,6 +549,7 @@ fn spawn_ui_settings_panel(mut commands: Commands) {
         UiSettingKey::ShowTp,
         UiSettingKey::ShowMemberDistance,
         UiSettingKey::ShowTargetDistance,
+        UiSettingKey::TargetDetails,
         UiSettingKey::AlternatingBands,
         UiSettingKey::SelectionBox,
         UiSettingKey::HpDisplayMode,
@@ -648,6 +697,10 @@ pub fn update_party_frame_system(
             !windows[root.party_no as usize].is_empty()
         };
         node.display = if show { Display::Flex } else { Display::None };
+        let padding = window_padding(layout_for(root.party_no, &settings));
+        if node.padding != padding {
+            node.padding = padding;
+        }
     }
 
     for (mut text, title, treasure) in title_q.iter_mut() {
@@ -684,7 +737,7 @@ pub fn update_party_frame_system(
                 commands.entity(c).despawn();
             }
         }
-        let is_l1 = layout_for(host.party_no, &settings);
+        let layout = layout_for(host.party_no, &settings);
 
         let synthetic_self;
         let members: Vec<&kuluu_snapshot::PartyMember> =
@@ -721,7 +774,7 @@ pub fn update_party_frame_system(
                         spawn_member_row(
                             host_cb,
                             m,
-                            is_l1,
+                            layout,
                             &settings,
                             &colors,
                             zone_names.as_deref(),
@@ -733,7 +786,7 @@ pub fn update_party_frame_system(
                             job_on,
                         );
                     }
-                    None => spawn_placeholder_row(host_cb, is_l1, &settings),
+                    None => spawn_placeholder_row(host_cb, layout, &settings),
                 }
             }
         });
@@ -868,7 +921,7 @@ pub fn update_party_dist_text_system(
 fn spawn_member_row(
     parent: &mut ChildSpawnerCommands,
     m: &kuluu_snapshot::PartyMember,
-    is_l1: bool,
+    layout: RowLayout,
     s: &PartyFrameSettings,
     colors: &NameColorTable,
     zone_names: Option<&crate::hud::zone_flash::ZoneNameResolver>,
@@ -915,8 +968,11 @@ fn spawn_member_row(
         .find(|e| e.id == m.id)
         .and_then(|e| activity_marker(&e.char_flags));
 
-    if is_l1 {
-        spawn_row_l1(
+    match layout {
+        RowLayout::Reference => {
+            spawn_row_ref(parent, m, s, name_label, name_color, out_of_zone, is_target)
+        }
+        RowLayout::L1 => spawn_row_l1(
             parent,
             m,
             s,
@@ -927,9 +983,8 @@ fn spawn_member_row(
             out_of_zone,
             is_target,
             job_display,
-        );
-    } else {
-        spawn_row_l2(
+        ),
+        RowLayout::L2 => spawn_row_l2(
             parent,
             m,
             s,
@@ -938,8 +993,156 @@ fn spawn_member_row(
             flag,
             out_of_zone,
             is_target,
-        );
+        ),
     }
+}
+
+/// Name truncated to `max_chars` with trailing dots, as the reference Solo
+/// frame shows long names ("Launcht...").
+fn reference_name(name: &str, max_chars: usize) -> String {
+    if name.chars().count() <= max_chars {
+        name.to_string()
+    } else {
+        // Three ASCII dots: the HUD font has no ellipsis glyph, and the
+        // reference draws three dots.
+        let head: String = name.chars().take(max_chars.saturating_sub(3)).collect();
+        format!("{head}...")
+    }
+}
+
+/// Characters of name that fit beside the HP value on the reference name
+/// line, so the two never touch (kuluu-next-q7y.2). The HUD font is
+/// monospaced.
+fn reference_name_budget(value: &str, scale: f32) -> usize {
+    let advance = |size: f32| size * scale * style::MONO_ADVANCE_EM;
+    let content = style::PANEL_WIDTH_PX - 2.0 - 2.0 * REF_PAD_X;
+    let value_w = value.chars().count() as f32 * advance(style::text_size::VALUE);
+    let room = content - REF_TP_COLUMN * scale - value_w - REF_NAME_VALUE_GAP_PX;
+    (room / advance(style::text_size::NAME)).floor().max(4.0) as usize
+}
+
+/// Reference row (kuluu-next-q7y.5): a name line with the HP value at its
+/// right, a thin HP bar under it, and a dim MP bar with the TP value at the
+/// right end. Bars keep the panel's right edge, inset by the TP column.
+fn spawn_row_ref(
+    parent: &mut ChildSpawnerCommands,
+    m: &kuluu_snapshot::PartyMember,
+    s: &PartyFrameSettings,
+    name_label: String,
+    name_color: Color,
+    out_of_zone: bool,
+    is_target: bool,
+) {
+    let sc = s.scale;
+    let mut row = parent.spawn((
+        Node {
+            position_type: PositionType::Relative,
+            width: Val::Percent(100.0),
+            flex_direction: FlexDirection::Column,
+            align_items: AlignItems::FlexEnd,
+            row_gap: Val::Px(REF_BAR_GAP * sc),
+            ..default()
+        },
+        PartyRowTarget(m.id),
+        Hovered::default(),
+    ));
+    if s.selection_box && is_target {
+        row.insert(BackgroundColor(TARGET_BG));
+    }
+    row.with_children(|row| {
+        row.spawn(Node {
+            width: Val::Percent(100.0),
+            flex_direction: FlexDirection::Row,
+            align_items: AlignItems::FlexEnd,
+            margin: UiRect::bottom(Val::Px(-REF_NAME_BAR_TOUCH_PX * sc)),
+            ..default()
+        })
+        .with_children(|line| {
+            let value = if out_of_zone {
+                String::new()
+            } else {
+                hp_value_text(m, s.hp_display_mode)
+            };
+            line.spawn((
+                Text::new(reference_name(
+                    &name_label,
+                    reference_name_budget(&value, sc),
+                )),
+                style::text_font(style::text_size::NAME * sc),
+                TextColor(name_color),
+                style::text_outline(),
+                TextLayout::no_wrap(),
+                Node {
+                    flex_shrink: 1.0,
+                    overflow: Overflow::clip_x(),
+                    ..default()
+                },
+            ));
+            line.spawn(Node {
+                flex_grow: 1.0,
+                ..default()
+            });
+            if !out_of_zone {
+                line.spawn((
+                    Text::new(value),
+                    style::text_font(style::text_size::VALUE * sc),
+                    TextColor(Color::WHITE),
+                    style::text_outline(),
+                    TextLayout::no_wrap(),
+                    Node {
+                        margin: UiRect {
+                            right: Val::Px(REF_TP_COLUMN * sc),
+                            bottom: Val::Px(-REF_VALUE_DROP_PX * sc),
+                            ..default()
+                        },
+                        ..default()
+                    },
+                ));
+            }
+        });
+        row.spawn((
+            Node {
+                margin: UiRect::right(Val::Px(REF_TP_COLUMN * sc)),
+                ..bar_track(REF_HP_BAR_W * sc, REF_BAR_H * sc)
+            },
+            BackgroundColor(theme::CELL_BG),
+        ))
+        .with_children(|hp| {
+            fill_or_block(hp, out_of_zone, m.hp_pct as f32, hp_ramp(m.hp_pct), "", 0.0);
+        });
+        row.spawn(Node {
+            flex_direction: FlexDirection::Row,
+            align_items: AlignItems::Center,
+            column_gap: Val::Px(2.0 * sc),
+            ..default()
+        })
+        .with_children(|line| {
+            line.spawn((
+                bar_track(REF_MP_BAR_W * sc, REF_BAR_H * sc),
+                BackgroundColor(theme::CELL_BG),
+            ))
+            .with_children(|mp| {
+                fill_or_block(mp, out_of_zone, m.mp_pct as f32, MP_COLOR, "", 0.0);
+            });
+        });
+        // TP sits at the right end over the MP bar row, as on the reference,
+        // without adding a text line of height.
+        if s.show_tp {
+            row.spawn((
+                Text::new(format!("{}", m.tp)),
+                style::text_font(style::text_size::VALUE * sc),
+                TextColor(if m.tp >= 1000 { TP_FULL } else { theme::TEXT }),
+                style::text_outline(),
+                TextLayout::no_wrap(),
+                Node {
+                    position_type: PositionType::Absolute,
+                    right: Val::Px(0.0),
+                    bottom: Val::Px(-REF_TP_DROP_PX * sc),
+                    ..default()
+                },
+            ));
+        }
+    });
 }
 
 /// L1 compact vertical (Party A): [icon slot | HP bar / MP bar], with the
@@ -1271,8 +1474,26 @@ fn spawn_row_l2(
 /// Dimmed empty row (min_rows floor). An empty track (no fill) reads as a
 /// dimmed empty slot; Bevy's Node has no per-node opacity in 0.19, so the
 /// dimming is the track's own colors, not an overlay.
-fn spawn_placeholder_row(parent: &mut ChildSpawnerCommands, is_l1: bool, s: &PartyFrameSettings) {
+fn spawn_placeholder_row(
+    parent: &mut ChildSpawnerCommands,
+    layout: RowLayout,
+    s: &PartyFrameSettings,
+) {
     let sc = s.scale;
+    if layout == RowLayout::Reference {
+        parent
+            .spawn(Node {
+                width: Val::Percent(100.0),
+                justify_content: JustifyContent::FlexEnd,
+                padding: UiRect::right(Val::Px(REF_TP_COLUMN * sc)),
+                ..default()
+            })
+            .with_children(|row| {
+                row.spawn(bar_track(REF_HP_BAR_W * sc, REF_BAR_H * sc));
+            });
+        return;
+    }
+    let is_l1 = layout == RowLayout::L1;
     let hp_w = if is_l1 {
         L1_HP_BASE_W * BASE_MULT * L1_HP_W_MULT * sc
     } else {
@@ -1527,7 +1748,7 @@ mod tests {
             .iter(world)
             .map(|o| o.top)
             .collect();
-        assert_eq!(overhangs, vec![TITLE_OVERHANG_PX; 3]);
+        assert_eq!(overhangs, vec![style::TITLE_PROTRUSION_PX; 3]);
         for node in world
             .query_filtered::<&Node, With<PartyTitle>>()
             .iter(world)
@@ -1677,20 +1898,94 @@ mod tests {
     }
 
     #[test]
-    fn layout_defaults_a_l1_bc_l2() {
+    fn layout_defaults_a_reference_bc_l2() {
         let s = PartyFrameSettings::default();
-        assert!(layout_for(0, &s));
-        assert!(!layout_for(1, &s));
-        assert!(!layout_for(2, &s));
+        assert_eq!(layout_for(0, &s), RowLayout::Reference);
+        assert_eq!(layout_for(1, &s), RowLayout::L2);
+        assert_eq!(layout_for(2, &s), RowLayout::L2);
     }
 
     #[test]
-    fn layout_override_cycles() {
+    fn layout_override_cycles_through_every_layout() {
         let mut s = PartyFrameSettings::default();
-        cycle_setting(UiSettingKey::LayoutA, &mut s);
-        assert!(layout_for(0, &s), "forced L1");
+        let mut seen = vec![];
+        for _ in 0..LAYOUT_CHOICES {
+            cycle_setting(UiSettingKey::LayoutA, &mut s);
+            seen.push(layout_for(0, &s));
+        }
+        assert_eq!(
+            seen,
+            [
+                RowLayout::L1,
+                RowLayout::L2,
+                RowLayout::Reference,
+                RowLayout::Reference
+            ]
+        );
+        assert_eq!(s.layout_a, 0, "a full cycle returns to the default");
         cycle_setting(UiSettingKey::LayoutB, &mut s);
-        assert!(layout_for(1, &s), "forced L1 on B");
+        assert_eq!(layout_for(1, &s), RowLayout::L1, "forced L1 on B");
+    }
+
+    #[test]
+    fn reference_name_truncates_with_dots() {
+        assert_eq!(reference_name("Launchtwo", 10), "Launchtwo");
+        assert_eq!(reference_name("Launchtwo", 9), "Launchtwo");
+        assert_eq!(reference_name("Launchtwo", 8), "Launc...");
+    }
+
+    #[test]
+    fn reference_name_and_value_fit_the_panel_without_touching() {
+        let advance = |size: f32| size * style::MONO_ADVANCE_EM;
+        let content = style::PANEL_WIDTH_PX - 2.0 - 2.0 * REF_PAD_X;
+        for value in ["0", "34", "1234", "9999/9999"] {
+            for name in ["Launchtwo", "Abcdefghijklmnop"] {
+                let shown = reference_name(name, reference_name_budget(value, 1.0));
+                let used = shown.chars().count() as f32 * advance(style::text_size::NAME)
+                    + REF_NAME_VALUE_GAP_PX
+                    + value.chars().count() as f32 * advance(style::text_size::VALUE)
+                    + REF_TP_COLUMN;
+                assert!(
+                    used <= content || shown.chars().count() <= 4,
+                    "{shown} + {value} needs {used} of {content}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn reference_row_spawns_name_value_and_bars() {
+        let mut app = App::new();
+        let member = test_member("Launchtwo");
+        app.add_systems(Startup, move |mut commands: Commands| {
+            commands.spawn(Node::default()).with_children(|host| {
+                spawn_row_ref(
+                    host,
+                    &member,
+                    &PartyFrameSettings::default(),
+                    member.name.clone().unwrap(),
+                    Color::WHITE,
+                    false,
+                    false,
+                );
+            });
+        });
+        app.update();
+        let world = app.world_mut();
+        let texts: Vec<String> = world
+            .query_filtered::<&Text, With<TextShadow>>()
+            .iter(world)
+            .map(|t| t.0.clone())
+            .collect();
+        assert_eq!(texts, ["Launchtwo", "34", "0"]);
+        let bars: Vec<(Val, Val)> = world
+            .query::<&Node>()
+            .iter(world)
+            .filter(|n| n.height == Val::Px(REF_BAR_H))
+            .map(|n| (n.width, n.height))
+            .collect();
+        assert!(bars.contains(&(Val::Px(REF_HP_BAR_W), Val::Px(REF_BAR_H))));
+        assert!(bars.contains(&(Val::Px(REF_MP_BAR_W), Val::Px(REF_BAR_H))));
     }
 
     #[test]

@@ -22,8 +22,8 @@ pub const HUD_GUTTER_PX: f32 = 2.0;
 /// viewport bottom (bottom rule at row 702 of 720).
 pub const HUD_BOTTOM_PX: f32 = 17.0;
 /// Top row: the menu help bar and the network panel share this height, as the
-/// reference Help and Network frames do (28 px at 1280x720).
-pub const HUD_TOP_ROW_HEIGHT_PX: f32 = 28.0;
+/// reference Help and Network frames do (rows 16 to 44 at 1:1 UI pixels).
+pub const HUD_TOP_ROW_HEIGHT_PX: f32 = 29.0;
 /// First free row below the top row, for windows anchored under it.
 pub const HUD_TOP_ROW_BOTTOM_PX: f32 = HUD_MARGIN_PX + HUD_TOP_ROW_HEIGHT_PX + HUD_GUTTER_PX;
 
@@ -31,12 +31,39 @@ pub const HUD_TOP_ROW_BOTTOM_PX: f32 = HUD_MARGIN_PX + HUD_TOP_ROW_HEIGHT_PX + H
 /// their width, inset, and gap are a shared contract, not independent tunings.
 /// `hud::panel_column` owns the stacking; panels never position themselves
 /// relative to each other.
-pub const PANEL_WIDTH_PX: f32 = 220.0;
+/// Reference right-column width at 1:1 UI pixels (kuluu-next-q7y.5).
+pub const PANEL_WIDTH_PX: f32 = 112.0;
 pub const PANEL_COLUMN_RIGHT_PX: f32 = HUD_MARGIN_PX;
 pub const PANEL_COLUMN_BOTTOM_PX: f32 = HUD_BOTTOM_PX;
-/// Gap between stacked panels, after any declared title overhang. The
-/// reference leaves 4 px between stacked frames.
-pub const PANEL_COLUMN_GAP_PX: f32 = 4.0;
+/// Gap between stacked panels, after any declared title protrusion. With
+/// the protrusion this leaves the reference 4 px between stacked rules.
+pub const PANEL_COLUMN_GAP_PX: f32 = 1.0;
+
+/// Panel titles sit centered on the top rule (kuluu-next-q7y.5). A title
+/// node starts this far above the frame, which centers its glyphs on the rule.
+pub const TITLE_RULE_OFFSET_PX: f32 = text_size::TITLE * 0.6;
+/// Title glyph height above the rule. Stacked panels reserve this much.
+pub const TITLE_PROTRUSION_PX: f32 = text_size::TITLE * 0.35;
+
+/// Glyph advance of the HUD font (Bevy's default monospaced face), in ems.
+/// Width budgets for truncated labels use it.
+pub const MONO_ADVANCE_EM: f32 = 0.6;
+
+/// Shared HUD text roles, sized to reference glyph heights at 1:1 UI pixels
+/// (docs/hud-reference-baseline.md, kuluu-next-q7y.5). Panels use these roles
+/// instead of picking sizes independently.
+pub mod text_size {
+    /// Panel titles on the top rule ("Solo", "Target", "Help").
+    pub const TITLE: f32 = 10.0;
+    /// Character names in status panels.
+    pub const NAME: f32 = 13.0;
+    /// HP, MP, and TP values.
+    pub const VALUE: f32 = 12.0;
+    /// Secondary labels and readouts.
+    pub const SMALL: f32 = 9.0;
+    /// Chat log and chat input lines (16 px reference pitch).
+    pub const BODY: f32 = 13.0;
+}
 
 /// Our "blue" window theme: a translucent navy frame with a light steel-blue
 /// edge, pale-blue title text, near-white body text, and a golden cursor

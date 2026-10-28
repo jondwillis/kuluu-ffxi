@@ -19,7 +19,7 @@ fn chat_input_bar() -> (ChatInputBar, Node, BackgroundColor, BorderColor) {
             width: Val::Percent(100.0),
             height: Val::Px(INPUT_HEIGHT_PX),
             margin: UiRect::top(Val::Px(-(super::BOTTOM_LEFT_ROW_GAP_PX + 1.0))),
-            padding: UiRect::axes(Val::Px(8.0), Val::Px(4.0)),
+            padding: UiRect::axes(Val::Px(4.0), Val::Px(4.0)),
             border: UiRect::all(Val::Px(1.0)),
             align_items: AlignItems::Center,
             display: Display::None,
@@ -36,7 +36,7 @@ fn spawn_input_text(p: &mut ChildSpawnerCommands) {
     p.spawn((
         ChatInputText,
         Text::new("> _"),
-        style::text_font(13.0),
+        style::text_font(style::text_size::BODY),
         TextColor(theme::TEXT),
     ));
 }

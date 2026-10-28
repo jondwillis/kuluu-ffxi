@@ -21,7 +21,9 @@ pub const VISIBLE_ROWS: usize = 12;
 /// simply clipped until an expand reveals them.
 pub const EXPANDED_ROWS: usize = 24;
 
-pub const PANEL_MAX_HEIGHT_PX: f32 = 220.0;
+/// Full chat log height: the reference log frame spans 164 px at 1:1 UI
+/// pixels, ten 16 px lines plus insets (kuluu-next-q7y.5).
+pub const PANEL_MAX_HEIGHT_PX: f32 = 164.0;
 pub const PANEL_EXPANDED_HEIGHT_PX: f32 = 440.0;
 pub const PANEL_MIN_HEIGHT_PX: f32 = 60.0;
 pub const FULL_HOLD_SECS: f32 = 10.0;
@@ -374,11 +376,12 @@ fn spawn_panel(parent: &mut ChildSpawnerCommands, kind: ChatKind, initial_displa
                 flex_grow: 0.0,
                 flex_shrink: 1.0,
                 height: Val::Px(PANEL_MIN_HEIGHT_PX),
-                padding: UiRect::axes(Val::Px(8.0), Val::Px(4.0)),
+                padding: UiRect::axes(Val::Px(4.0), Val::Px(4.0)),
                 border: UiRect::all(Val::Px(1.0)),
                 flex_direction: FlexDirection::Column,
                 justify_content: JustifyContent::FlexEnd,
-                row_gap: Val::Px(2.0),
+                // Lines stack at the reference 16 px pitch.
+                row_gap: Val::Px(0.0),
                 display: initial_display,
 
                 overflow: Overflow::clip(),
@@ -411,7 +414,7 @@ fn spawn_panel(parent: &mut ChildSpawnerCommands, kind: ChatKind, initial_displa
                             max_width: Val::Percent(100.0),
                             ..default()
                         },
-                        style::text_font(13.0),
+                        style::text_font(style::text_size::BODY),
                         TextColor(theme::TEXT),
                     ));
                 });
@@ -589,7 +592,7 @@ pub fn update_chat_panel(
                             body.spawn((
                                 ChatRowSpan,
                                 TextSpan::new(text.clone()),
-                                style::text_font(13.0),
+                                style::text_font(style::text_size::BODY),
                                 TextColor(*color),
                             ));
                         }

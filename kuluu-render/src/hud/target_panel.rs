@@ -35,8 +35,19 @@ pub struct SwingPulse {
 
 const PULSE_DECAY_SECS: f32 = 0.25;
 
-const HP_BAR_WIDTH_PX: f32 = 100.0;
-const HP_BAR_HEIGHT_PX: f32 = 6.0;
+// Reference target panel at 1:1 UI pixels (docs/hud-reference-baseline.md):
+// a title on the top rule, the name, and a thin HP bar right-aligned.
+const HP_BAR_WIDTH_PX: f32 = 59.0;
+const HP_BAR_HEIGHT_PX: f32 = 5.0;
+const HP_BAR_RIGHT_INSET_PX: f32 = 9.0;
+const TITLE_OVERHANG_PX: f32 = style::TITLE_RULE_OFFSET_PX;
+/// Bar top relative to the name line box bottom; the reference bar sits
+/// 6 px under the name glyphs, inside the line's descent.
+const NAME_TO_BAR_PX: f32 = -3.0;
+
+/// "Target" title straddling the top rule, as on the reference.
+#[derive(Component)]
+pub struct TargetTitle;
 
 pub fn spawn_target_panel(mut commands: Commands) {
     commands
@@ -44,15 +55,24 @@ pub fn spawn_target_panel(mut commands: Commands) {
             crate::components::InGameEntity,
             TargetPanel,
             crate::hud::panel_column::ColumnPanel::TARGET,
+            crate::hud::panel_column::ColumnOverhang {
+                top: style::TITLE_PROTRUSION_PX,
+            },
             Node {
                 position_type: PositionType::Absolute,
 
                 right: Val::Px(style::PANEL_COLUMN_RIGHT_PX),
                 width: Val::Px(style::PANEL_WIDTH_PX),
-                padding: UiRect::axes(Val::Px(8.0), Val::Px(4.0)),
+                padding: UiRect {
+                    left: Val::Px(4.0),
+                    right: Val::Px(4.0),
+                    top: Val::Px(7.0),
+                    bottom: Val::Px(8.0),
+                },
                 border: UiRect::all(Val::Px(1.0)),
                 flex_direction: FlexDirection::Column,
                 row_gap: Val::Px(3.0),
+                overflow: Overflow::visible(),
                 display: Display::None,
                 ..default()
             },
@@ -61,30 +81,50 @@ pub fn spawn_target_panel(mut commands: Commands) {
         ))
         .with_children(|p| {
             p.spawn((
+                TargetTitle,
+                Text::new("Target"),
+                style::text_font(style::text_size::TITLE),
+                TextColor(theme::TEXT),
+                style::text_outline(),
+                TextLayout::justify(Justify::Center),
+                Node {
+                    position_type: PositionType::Absolute,
+                    top: Val::Px(-TITLE_OVERHANG_PX),
+                    left: Val::Px(4.0),
+                    right: Val::Px(4.0),
+                    ..default()
+                },
+            ));
+            p.spawn((
                 TargetHeader,
                 Text::new(""),
-                style::text_font(14.0),
+                style::text_font(style::text_size::NAME),
                 TextColor(theme::TEXT),
+                style::text_outline(),
+                TextLayout::no_wrap(),
             ));
 
             p.spawn((
                 TargetLockBadge,
                 Text::new(""),
-                style::text_font(12.0),
+                style::text_font(style::text_size::SMALL),
                 TextColor(theme::CURSOR),
             ));
 
             p.spawn((
                 TargetEngagedBadge,
                 Text::new(""),
-                style::text_font(12.0),
+                style::text_font(style::text_size::SMALL),
                 TextColor(theme::DANGER),
             ));
 
             p.spawn(Node {
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::Center,
-                column_gap: Val::Px(8.0),
+                justify_content: JustifyContent::FlexEnd,
+                column_gap: Val::Px(4.0),
+                margin: UiRect::top(Val::Px(NAME_TO_BAR_PX - 3.0)),
+                padding: UiRect::right(Val::Px(HP_BAR_RIGHT_INSET_PX)),
                 ..default()
             })
             .with_children(|row| {
@@ -112,13 +152,13 @@ pub fn spawn_target_panel(mut commands: Commands) {
                 row.spawn((
                     TargetHpText,
                     Text::new("—"),
-                    style::text_font(12.0),
+                    style::text_font(style::text_size::SMALL),
                     TextColor(theme::MUTED),
                 ));
                 row.spawn((
                     TargetDistText,
                     Text::new(""),
-                    style::text_font(12.0),
+                    style::text_font(style::text_size::SMALL),
                     TextColor(theme::MUTED),
                 ));
             });
@@ -132,6 +172,7 @@ pub fn update_target_panel_system(
     mode: Res<crate::InputMode>,
     state: Res<SceneState>,
     lock_on: Res<LockOn>,
+    settings: Res<crate::hud::party_frame::PartyFrameSettings>,
     mut panel_q: Query<(&mut Node, &mut BorderColor), (With<TargetPanel>, Without<TargetHpFill>)>,
     mut header_q: Query<
         &mut Text,
@@ -188,7 +229,12 @@ pub fn update_target_panel_system(
         ),
     >,
 ) {
-    if !state.is_changed() && !target.is_changed() && !mode.is_changed() && !lock_on.is_changed() {
+    if !state.is_changed()
+        && !target.is_changed()
+        && !mode.is_changed()
+        && !lock_on.is_changed()
+        && !settings.is_changed()
+    {
         return;
     }
 
@@ -256,7 +302,7 @@ pub fn update_target_panel_system(
     }
 
     if let Ok(mut text) = header_q.single_mut() {
-        let want = format_header(ent);
+        let want = format_header(ent, settings.show_target_details);
         if **text != want {
             **text = want;
         }
@@ -274,8 +320,10 @@ pub fn update_target_panel_system(
         }
     }
 
+    let details = settings.show_target_details;
     if let Ok((mut text, _tc)) = hp_text_q.single_mut() {
         let want = match ent.hp_pct {
+            _ if !details => String::new(),
             Some(p) => format!("{p}%"),
             None => "—".into(),
         };
@@ -289,7 +337,11 @@ pub fn update_target_panel_system(
         let dy = snap.self_pos.pos.y - ent.pos.y;
         let dz = snap.self_pos.pos.z - ent.pos.z;
         let d = (dx * dx + dy * dy + dz * dz).sqrt();
-        let want = format!("d={d:.1}y");
+        let want = if details {
+            format!("d={d:.1}y")
+        } else {
+            String::new()
+        };
         if **text != want {
             **text = want;
         }
@@ -333,9 +385,13 @@ pub fn pulse_engaged_badge_color_system(
     }
 }
 
-fn format_header(ent: &WireEntity) -> String {
+fn format_header(ent: &WireEntity, details: bool) -> String {
     let name = ent.name.as_deref().unwrap_or("?");
-    format!("{name}    [{}]", kind_tag(ent.kind))
+    if details {
+        format!("{name}    [{}]", kind_tag(ent.kind))
+    } else {
+        name.to_string()
+    }
 }
 
 fn kind_tag(kind: EntityKind) -> &'static str {
@@ -387,14 +443,19 @@ mod tests {
     }
 
     #[test]
-    fn header_format_includes_kind() {
+    fn header_shows_kind_only_with_target_details() {
         assert_eq!(
-            format_header(&ent("Mandy", EntityKind::Mob, Some(50), 0.0)),
+            format_header(&ent("Mandy", EntityKind::Mob, Some(50), 0.0), true),
             "Mandy    [mob]"
         );
         assert_eq!(
-            format_header(&ent("Selh", EntityKind::Npc, None, 0.0)),
+            format_header(&ent("Selh", EntityKind::Npc, None, 0.0), true),
             "Selh    [npc]"
+        );
+        assert_eq!(
+            format_header(&ent("Selh", EntityKind::Npc, None, 0.0), false),
+            "Selh",
+            "the baseline header is the name alone, like the reference"
         );
     }
 
