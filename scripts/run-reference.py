@@ -10,6 +10,55 @@ ROOT = Path(__file__).resolve().parents[1]
 REF = ROOT / 'reference/xi-on-anything'
 DATA = REF / 'build/milestone-evidence'
 
+# The port's defaults include non-original rendering and font replacements.
+# Some fixed controls (including fx/filter) ignore fx.txt and require environment overrides.
+BASELINE_FX = dict.fromkeys((
+    'fx', 'filter', 'rt', 'scene', 'scene_hdr', 'tonemap', 'aa', 'sharpen', 'grade',
+    'contrast', 'light', 'sun', 'ao', 'gi', 'shadow', 'rays', 'bloom', 'water',
+    'water_lift', 'scene_shadows', 'scene_lamps', 'scene_lamp_shadows', 'scene_gi',
+    'scene_ao', 'scene_spec', 'post_bloom', 'post_dof', 'post_shafts', 'fog_modern',
+    'fps', 'debug', 'gameshadows',
+), 0)
+BASELINE_FX.update(aniso=1, sat=1, draw=1, draw_entities=1)
+BASELINE_MODERN = ('fps_divisor=2\nfps_limit=0\nui_aspect=0\nhide=0\n'
+                   'nameplates=0\nnameplate_scale=1x1\n')
+
+
+def prepare_profile(data, profile):
+    """Select isolated baseline settings, or explicitly retain the port's enhanced settings."""
+    if profile == 'enhanced':
+        runtime = data / 'local-runtime'
+        runtime.mkdir(parents=True, exist_ok=True)
+        return runtime, []
+
+    runtime = data / 'baseline-runtime'
+    runtime.mkdir(parents=True, exist_ok=True)
+    empty = runtime / 'empty-overrides'
+    empty.mkdir(exist_ok=True)
+    if any(empty.iterdir()):
+        raise ValueError(f'Baseline override directory must remain empty: {empty}')
+    fx_file = runtime / 'fx.txt'
+    fx_file.write_text(''.join(f'{key}={value}\n' for key, value in BASELINE_FX.items()))
+    (runtime / 'modern.cfg').write_text(BASELINE_MODERN)
+    (runtime / 'addons.cfg').write_text('')
+    for key in list(os.environ):
+        if key == 'FFXI_FX' or key.startswith('FFXI_FX_'):
+            del os.environ[key]
+    overrides = {('FFXI_FX' if key == 'fx' else f'FFXI_FX_{key.upper()}'): str(value)
+                 for key, value in BASELINE_FX.items()}
+    overrides.update(FFXI_FX_FILE=str(fx_file), FFXI_BUNDLED_TEXTURES='0', FFXI_FPS_LIMIT='0')
+    os.environ.update(overrides)
+    os.environ.pop('FFXI_PROBE', None)
+    flags = ['--fps-divisor', '2', '--nameplates', 'off', '--nameplate-scale', '1',
+             '--ui-aspect', 'off', '--draw-distance', '1x1', '--lod', 'game', '--cexi', 'off',
+             '--textures', str(empty), '--dats', str(empty)]
+    # No credentials or arbitrary inherited environment enters this evidence file.
+    (runtime / 'reference-profile.json').write_text(json.dumps({
+        'profile': 'baseline', 'environment': overrides, 'arguments': flags,
+        'runtime': str(runtime), 'live_verified': False,
+    }, indent=2) + '\n')
+    return runtime, flags
+
 
 def size(text):
     """Parse WIDTHxHEIGHT."""
@@ -27,6 +76,8 @@ def main():
     ap.add_argument('--credentials', type=Path, default=Path(os.environ.get('FFXI_CREDENTIALS_FILE') or DATA / 'local-login.json'))
     ap.add_argument('--game', type=Path, default=Path.home() / 'Library/Application Support/kuluu/installs/retail/SquareEnix/FINAL FANTASY XI')
     ap.add_argument('--sound', action='store_true', help='Use normal audio output instead of silent output.')
+    ap.add_argument('--reference-profile', choices=('baseline', 'enhanced'), default='baseline',
+                    help='Baseline disables port enhancements and replacement textures/fonts; enhanced retains port settings.')
     ap.add_argument('--accept-agreement', '--skip-agreement', action=argparse.BooleanOptionalAction,
                     default=os.environ.get('FFXI_ACCEPT_AGREEMENT') == '1',
                     help='Accept the known agreement once (default: FFXI_ACCEPT_AGREEMENT=1).')
@@ -46,8 +97,10 @@ def main():
             raise ValueError()
     except (ValueError, KeyError, TypeError):
         ap.error('Invalid private credential file.')
-    runtime = DATA / 'local-runtime'
-    runtime.mkdir(parents=True, exist_ok=True)
+    try:
+        runtime, profile_flags = prepare_profile(DATA, args.reference_profile)
+    except ValueError as error:
+        ap.error(str(error))
     registry = DATA / 'windowed.reg'
     registry.write_text('REGEDIT4\n\n[HKEY_LOCAL_MACHINE\\SOFTWARE\\PlayOnlineUS\\SquareEnix\\FinalFantasyXI]\n' + ''.join(
         f'"{key}"=dword:{value:08x}\n' for key, value in [
@@ -63,7 +116,7 @@ def main():
     os.chdir(REF)
     os.execv(str(exe), [str(exe), '--game', str(args.game), '--server', '127.0.0.1', '--authport', '58431',
                        '--dataport', '58430', '--viewport', '58001', '--user', credentials['user'],
-                       '--data-dir', str(runtime), '--reg-final', str(registry)])
+                       '--data-dir', str(runtime), '--reg-final', str(registry), *profile_flags])
 
 
 if __name__ == '__main__':

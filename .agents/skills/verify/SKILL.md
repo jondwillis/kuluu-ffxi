@@ -8,6 +8,33 @@ description: Verify this workspace's native Kuluu client against the local trial
 Use Beads for acceptance cases, session ownership, evidence, and unresolved checks.
 Keep the legacy checkout unchanged. Do not import its harness or account defaults.
 
+## Compare against the observed specification
+
+Apply these checks even when the implementation Bead omits comparison or asks only for tests.
+Before implementation, follow [the reference evidence gate](../reference-client/SKILL.md#before-changing-client-behavior).
+Carry that specification and its tolerances into verification; do not redefine expected behavior to fit the implementation.
+Confirm the reference used the baseline profile and recorded effective enhancement, font, texture, addon, and overlay settings.
+The port's Config > Advanced additions and replacement fonts are not automatically faithful retail behavior.
+Revalidate appearance/timing evidence with unknown or enhanced settings before making the native baseline match it.
+
+Replay the affected scenarios in the reference and native clients with matched prerequisites, inputs, and settings.
+Coordinate account ownership before either login; sequential trials can reuse one released account.
+Record both build identities and compare resulting state, visible output, timing, and packets where relevant.
+For visible changes, inspect matched frames or crops at controlled viewport, DPI, UI scale, font, and skin settings.
+For interactive behavior, compare action order, cancellation, failures, and relevant zone/disconnect cleanup.
+For structural extraction, compare native before/after behavior as well as the reference baseline.
+For enhancements, verify intended differences separately and rerun affected baseline scenarios without those enhancements.
+
+Record each scenario as matched, intentionally different, failed, or unverified, with supporting artifact paths.
+Image similarity cannot excuse overlapping text, clipped values, unreadable output, or incorrect interaction.
+Use the feature's predefined tolerance; do not claim numerical fidelity without a defined and measured method.
+Headless tests and composition checks supplement paired observations; they do not replace them.
+
+If a required comparison is blocked, record its cause and leave that behavior acceptance open.
+Do not close affected behavior work as verified while required reference comparisons remain failed or unverified.
+Host-only capabilities use their specified contracts and unaffected-baseline checks instead of inventing a reference equivalent.
+Report the evidence scope and remaining gaps explicitly; do not turn a partial match into a whole-client parity claim.
+
 ## Session ownership
 
 Inspect active Beads work, running clients, and container ports before login.

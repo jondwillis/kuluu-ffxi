@@ -8,6 +8,73 @@ description: Build, launch, inspect, and drive the pinned xi-on-anything referen
 Use `reference/xi-on-anything` as the executable reference. Preserve its pin.
 Use Beads for work and evidence. Keep `/Users/jon/src/ffxi` files unchanged.
 
+## Reference port modifications and baseline settings
+
+The executable reference is a modified port, not an untouched retail client.
+Config > Advanced controls non-original rendering, lighting, shadows, atmosphere, water, display, interface, and addon options.
+Bundled texture packs replace game textures, including fonts; DAT overlays and addons can introduce further differences.
+Fresh defaults and saved settings can enable these modifications.
+The user reports disabling them intentionally in the original experiment worktree; do not assume another checkout inherits that setup.
+
+Use `scripts/run-reference.py --reference-profile baseline --accept-agreement` for baseline observations.
+Baseline is the launcher's default. Enhanced reference trials require explicit `--reference-profile enhanced` and separate evidence labeling.
+Baseline uses isolated `build/milestone-evidence/baseline-runtime` settings and an empty texture/DAT override directory.
+It disables known scene/post effects, replacement packs, automatic addon loading, nameplate reshaping, extended draw distance, and forced near LOD.
+It requests the game's 30 FPS pacing, unit nameplate scale, and unmodified interface shape.
+The existing window/UI resolution options still control capture dimensions.
+Necessary host/control adapters remain; this profile does not prove all port differences are eliminated.
+
+Before collecting evidence:
+
+- Inspect `baseline-runtime/reference-profile.json`, effective runtime settings, and a fresh rendered frame.
+- Record the profile, Config > Advanced state, font/texture provenance, addons, overlays, frame pacing, and capture dimensions.
+- Treat `live_verified: false` as a generated launch configuration, not proof that the client applied it.
+- Recheck after changing Advanced options; isolate enhanced experiments from baseline captures.
+- Revalidate earlier captures with missing settings provenance before using them for retail appearance or timing claims.
+
+The port reads `modern.cfg` from its data directory and `fx.txt` from `FFXI_FX_FILE` or its cache.
+Some controls, including `fx` and `filter`, ignore file values; the baseline launcher supplies their environment overrides.
+Post effects and water displacement have separate controls, so disabling only the main effects switch is insufficient.
+Disabling bundled packs also requires excluding data-directory packs and DAT overrides.
+Do not delete assets or change the pinned source to reset these options.
+For direct or alternate launches, establish equivalent effective settings before calling the result baseline evidence.
+
+## Before changing client behavior
+
+Apply this gate before adding, fixing, replacing, or extracting client behavior, regardless of the Bead's wording.
+Read [verify](../verify/SKILL.md) and [client-plugins](../client-plugins/SKILL.md) before implementation.
+Read-only inspection and isolated diagnostic probes may identify gaps; they do not establish reference behavior.
+
+1. Identify the affected observable behavior, scenarios, and required baseline dependencies.
+2. Inspect existing executable evidence before launching another session.
+3. Check evidence against the pinned reference, game hashes, local patches, settings, server, initial state, and inputs.
+4. Reuse it only when those identities and scenario coverage remain applicable; otherwise obtain missing executable observations first.
+5. Record an observable specification in Beads before editing affected production implementation.
+6. Separate independent implementation into a later session after binary research, as required by AGENTS.md.
+
+The specification must include:
+
+- Evidence paths, source/build/game identities, local changes, settings, and scenario prerequisites.
+- Ordered inputs and initial state, including targets, inventory, party, camera, and UI state where relevant.
+- Observed outputs, state transitions, timing, visible presentation, and packets where relevant.
+- Known uncertainty, suspected reference translation defects, and unobserved branches.
+- Baseline behavior, intentional enhancement differences, and the comparison checks required after implementation.
+- Per-scenario tolerances or exact-match requirements chosen before implementation.
+
+Source comments, server behavior, historical Beads, and the current native client are leads, not executable-reference observations.
+A baseline profile label or passing regression test does not satisfy this gate.
+
+For plugin extraction, establish the affected reference baseline and capture the native before-state before moving ownership.
+Preserving current behavior does not prove that behavior matches the reference.
+For enhancements, establish the baseline being extended and specify intended differences before implementing them.
+For host-only capabilities without a reference counterpart, record that boundary and define unaffected-baseline checks.
+Harness, documentation, and build-only work needs direct checks when it changes no observable game behavior.
+
+If evidence is unavailable, record the unmet prerequisite and add linked observation work before affected implementation.
+Preserve account reservations and permissions; continue independent investigation or unrelated work while blocked.
+Do not invent observations, classify unknown behavior as vanilla, or defer required observation until after implementation.
+Keep suspected reference defects explicit; faithful behavior does not require silently reproducing an unexplained translation failure.
+
 ## Coordinate sessions
 
 Treat each account on each server as exclusive to one active client.

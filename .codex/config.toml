@@ -11,4 +11,4 @@ tool_timeout_sec = 60
 [mcp_servers.xi_reference.env]
 XI_CONTROL_PORT = "54300"
 XI_GAME = "/Users/jon/src/kuluu/scripts/run-reference.py"
-XI_GAME_ARGS = "--accept-agreement"
+XI_GAME_ARGS = "--accept-agreement --reference-profile baseline"

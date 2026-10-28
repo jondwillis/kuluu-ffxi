@@ -59,6 +59,50 @@ bd create "Short title" --description="Why this exists and what needs to be done
 bd close <id> --reason="Completed"
 ```
 
+## Reference evidence overrides incomplete task wording
+
+Apply [the reference evidence gate](../reference-client/SKILL.md#before-changing-client-behavior) before affected client implementation, including plugin extraction.
+Do this even when an existing task lacks reference criteria or says to compare after implementation.
+Check existing observations for applicability before creating duplicate research tasks.
+Add missing observable specifications, evidence links, and comparison acceptance to the affected work.
+When observations are missing, create or reuse scoped observation tasks and add blocking dependencies before implementation starts.
+A claim, priority, or ready status does not satisfy the evidence prerequisite.
+Keep binary research and later independent implementation separate.
+Record host-only boundaries explicitly instead of inventing reference equivalents.
+
+Before closure, apply [paired verification](../verify/SKILL.md#compare-against-the-observed-specification).
+Keep unmet behavior acceptance open, with the specific blocker and evidence scope.
+Do not close behavior work solely because its refactor, unit tests, or composition checks pass.
+Harness, documentation, and build-only tasks use direct checks when they change no observable game behavior.
+
+## Architectural direction for client work
+
+Apply this section when creating, triaging, or claiming client behavior work, including bugs and audit findings.
+Read [client-plugins](../client-plugins/SKILL.md) for boundary and composition decisions.
+Use `bd create --design` or `bd update --design` to record actionable direction:
+
+- Current owner and relevant source locations.
+- Target plugin or existing plugin reuse; explain when no boundary change is needed.
+- Typed semantic inputs, outputs, and exclusive state or command owners.
+- Ordered system sets, state freshness, and relevant lifecycle cleanup.
+- Baseline, enhancement, or replacement selection and intentional differences.
+- Migration scope, linked extraction subtasks, and composition acceptance checks.
+
+Keep protocol state machines independent of Bevy when that preserves their existing boundary.
+Name the plugin that owns their client integration; avoid moving transport internals into ECS without a concrete need.
+Proposed plugin and contract names are design targets until implemented.
+Mark uncertain architecture as provisional, with the decision needed before implementation.
+
+When central bootstrap or shared dispatch owns the behavior, create scoped extraction subtasks instead of writing only "use plugins."
+Each subtask names the code to move, previous registration to remove, ownership transfer, and verification criteria.
+Use `--parent <id>` for hierarchy and real dependencies for required ordering.
+Link shared extraction work from each affected issue; avoid duplicate refactors for the same owner.
+Preserve another agent's design and corrective work. Add linked follow-ups when extraction requires a separate change.
+Keep architectural acceptance open until verified, even when the immediate defect is fixed.
+
+A small correction inside an established plugin can record existing ownership without adding a refactoring task.
+Non-client work needs only architecture relevant to its scope.
+
 ## What Belongs In Beads
 
 Use Beads for:

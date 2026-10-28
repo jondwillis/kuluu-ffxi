@@ -17,6 +17,24 @@ Custom LSB servers and the retail service are goals, not verified capabilities.
 - Import existing components only for a concrete requirement. Preserve attribution, licenses, tests, and source commit identities.
 - Do not import the old backlog, harness, or dependencies as a group.
 
+## Reference behavior gates
+
+- Apply these gates even when a Bead omits them or says to compare only after implementation.
+- Before client implementation, read the reference-client, verify, and client-plugins skills.
+- The reference port includes non-original graphics, fonts, and Config > Advanced options; its defaults are not a retail baseline.
+- Use the launcher's baseline profile and verify effective settings before collecting reference evidence.
+- Record enhancement, font, texture-pack, addon, and overlay provenance; revalidate observations captured with unknown or modified settings.
+- Follow [the reference evidence gate](.agents/skills/reference-client/SKILL.md#before-changing-client-behavior) before changing affected behavior or extracting its plugin owner.
+- Reuse applicable executable observations only after checking their identities, settings, scenarios, and coverage.
+- Record the observed baseline, unresolved questions, and intended enhancements before editing affected implementation.
+- Missing reference evidence blocks that implementation; continue independent investigation or unrelated work.
+- Preserve account ownership and permissions while obtaining evidence. A blocked login does not waive these gates.
+- Implement independent behavior from the observable specification in a later session, separate from binary research.
+- Verify matched scenarios in both clients before closing affected behavior acceptance.
+- Keep unverified comparisons open. Passing tests, source similarity, and plugin composition do not establish reference fidelity.
+- For host-only capabilities, document the absent reference counterpart and verify their contracts and unaffected baseline behavior.
+- Harness, documentation, and build-only changes use their direct checks when they change no observable game behavior.
+
 ## Development
 
 - Use Beads for current work. Consult historical tasks only when relevant.
@@ -27,6 +45,26 @@ Custom LSB servers and the retail service are goals, not verified capabilities.
 - Keep generated game code, game assets, credentials, and raw binary dumps out of Git.
 - Keep submodule updates explicit. Do not advance the pin during routine builds.
 - Keep reference changes small and suitable for upstream review.
+
+## Client feature architecture
+
+- Implement client features through Bevy `Plugin`s. Compose related features and selectable client profiles through `PluginGroup`s.
+- Read [the client-plugins skill](.agents/skills/client-plugins/SKILL.md) when adding, composing, or replacing client behavior.
+- Keep a reference baseline profile, scoped to observed behavior from the pinned executable reference.
+- Make enhancements, quality-of-life features, and comprehensive behavior replacements explicit plugin selections.
+- Expose semantic contracts and ordered system sets. Keep reference execution behind adapters.
+- Give each exclusive behavior one active owner. Disable the previous owner before activating its replacement.
+- Keep baseline and enhanced compositions independently verifiable. Preserve unrelated features during progressive replacement.
+
+## Architecture in Beads
+
+- Include architectural direction in `design` for client behavior tasks, including bugs and audit findings.
+- Name the current owner, target plugin boundary, semantic contracts, system ordering, lifecycle cleanup, and profile selection where relevant.
+- Identify existing plugin reuse or explain why no boundary change is needed.
+- When behavior remains in central bootstrap or shared dispatch code, create scoped plugin extraction subtasks with concrete acceptance checks.
+- Link those subtasks from the affected findings. Preserve current corrective work and record any deferred architectural acceptance separately.
+- Require composition checks for exclusive ownership, optional feature omission, and preserved unrelated behavior.
+- Use [the Beads skill](.agents/skills/beads/SKILL.md) for the task-writing workflow.
 
 ## Verification
 

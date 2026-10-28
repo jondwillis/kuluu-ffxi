@@ -1,6 +1,9 @@
 {
   "skills": [
-    "../.agents/skills/beads"
+    "../.agents/skills/beads",
+    "../.agents/skills/reference-client",
+    "../.agents/skills/verify",
+    "../.agents/skills/client-plugins"
   ],
   "enableSkillCommands": true
 }
