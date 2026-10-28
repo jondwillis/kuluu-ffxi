@@ -8,6 +8,7 @@ pub mod cast_bar;
 pub mod chat_input;
 pub mod chat_panel;
 pub mod check_view;
+pub mod chrome;
 pub mod compass;
 #[cfg(feature = "enhanced-death-countdown")]
 pub mod death_countdown;
@@ -279,6 +280,9 @@ impl Plugin for HudPlugin {
         app.init_resource::<chat_panel::ChatAutoSwitch>();
         app.init_resource::<chat_panel::ChatUnread>();
         app.init_resource::<chat_panel::ChatActivityTracker>();
+        // One owner for panel fill, frame, and chrome layers (kuluu-next-q7y.6).
+        app.init_resource::<chrome::ScanlineTexture>();
+        app.add_systems(Update, chrome::apply_panel_chrome);
         app.init_resource::<mesh_debug::MeshHoverDebug>();
         app.init_resource::<stair_debug::StairDebugSnapshot>();
         app.init_resource::<graphics_debug::GraphicsDebugState>();

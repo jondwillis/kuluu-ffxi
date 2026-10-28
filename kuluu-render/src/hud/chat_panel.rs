@@ -366,6 +366,7 @@ fn spawn_panel(parent: &mut ChildSpawnerCommands, kind: ChatKind, initial_displa
     parent
         .spawn((
             ChatPanel { kind },
+            crate::hud::chrome::PanelChrome::PLAIN,
             ChatPanelDecay::default(),
             RelativeCursorPosition::default(),
             Node {
@@ -431,6 +432,7 @@ pub fn update_chat_panel(
     scroll: Res<ChatScroll>,
     battle_scroll: Res<BattleScroll>,
     debug_scroll: Res<DebugScroll>,
+    hud_settings: Res<crate::hud::party_frame::PartyFrameSettings>,
     mut panel_q: Query<(
         &ChatPanel,
         &mut BorderColor,
@@ -497,7 +499,7 @@ pub fn update_chat_panel(
         let want_border = if chat_focused {
             theme::CURSOR
         } else {
-            theme::FRAME_EDGE
+            crate::hud::chrome::panel_edge(&hud_settings)
         };
         if border.left != want_border {
             *border = BorderColor::all(want_border);

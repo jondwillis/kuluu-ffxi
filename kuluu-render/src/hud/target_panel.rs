@@ -59,6 +59,7 @@ pub fn spawn_target_panel(mut commands: Commands) {
             crate::components::InGameEntity,
             TargetPanel,
             crate::hud::panel_column::ColumnPanel::TARGET,
+            crate::hud::chrome::PanelChrome::TITLED,
             crate::hud::panel_column::ColumnOverhang {
                 top: style::TITLE_PROTRUSION_PX,
             },
@@ -307,7 +308,7 @@ pub fn update_target_panel_system(
     let want_border = if engaged_on_this {
         theme::DANGER
     } else {
-        theme::FRAME_EDGE
+        crate::hud::chrome::panel_edge(&settings)
     };
     if panel_border.left != want_border {
         *panel_border = BorderColor::all(want_border);

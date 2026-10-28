@@ -132,6 +132,9 @@ pub struct PartyFrameSettings {
     /// Target panel kind tag, HP percent, and distance. Off in the baseline:
     /// the reference target panel shows only its name and HP bar.
     pub show_target_details: bool,
+    /// Box chrome (1 px frame, flat fill) instead of the reference panel
+    /// chrome (hud::chrome, kuluu-next-q7y.6).
+    pub box_chrome: bool,
     /// Alternating dark-red band on odd L1 rows.
     pub alternating_bands: bool,
     /// Target/subtarget selection box around rows.
@@ -156,6 +159,7 @@ impl Default for PartyFrameSettings {
             show_member_distance: true,
             show_target_distance: false,
             show_target_details: false,
+            box_chrome: false,
             alternating_bands: true,
             selection_box: true,
             hp_display_mode: 0,
@@ -289,6 +293,7 @@ pub enum UiSettingKey {
     ShowMemberDistance,
     ShowTargetDistance,
     TargetDetails,
+    PanelChrome,
     AlternatingBands,
     SelectionBox,
     HpDisplayMode,
@@ -325,6 +330,10 @@ fn setting_label(key: UiSettingKey, s: &PartyFrameSettings) -> String {
         UiSettingKey::TargetDetails => {
             format!("Target details [{}]", onoff(s.show_target_details))
         }
+        UiSettingKey::PanelChrome => format!(
+            "Panel chrome [{}]",
+            if s.box_chrome { "box" } else { "reference" }
+        ),
         UiSettingKey::AlternatingBands => format!("Alt bands [{}]", onoff(s.alternating_bands)),
         UiSettingKey::SelectionBox => format!("Sel box [{}]", onoff(s.selection_box)),
         UiSettingKey::HpDisplayMode => {
@@ -353,6 +362,7 @@ fn cycle_setting(key: UiSettingKey, s: &mut PartyFrameSettings) {
         UiSettingKey::ShowMemberDistance => s.show_member_distance = !s.show_member_distance,
         UiSettingKey::ShowTargetDistance => s.show_target_distance = !s.show_target_distance,
         UiSettingKey::TargetDetails => s.show_target_details = !s.show_target_details,
+        UiSettingKey::PanelChrome => s.box_chrome = !s.box_chrome,
         UiSettingKey::AlternatingBands => s.alternating_bands = !s.alternating_bands,
         UiSettingKey::SelectionBox => s.selection_box = !s.selection_box,
         UiSettingKey::HpDisplayMode => s.hp_display_mode = (s.hp_display_mode + 1) % 3,
@@ -456,6 +466,7 @@ pub fn spawn_party_frames(mut commands: Commands) {
                 crate::components::InGameEntity,
                 PartyFrameRoot { party_no },
                 ColumnPanel::ROSTER,
+                crate::hud::chrome::PanelChrome::TITLED,
                 ColumnOverhang {
                     top: style::TITLE_PROTRUSION_PX,
                 },
@@ -551,6 +562,7 @@ fn spawn_ui_settings_panel(mut commands: Commands) {
         UiSettingKey::ShowMemberDistance,
         UiSettingKey::ShowTargetDistance,
         UiSettingKey::TargetDetails,
+        UiSettingKey::PanelChrome,
         UiSettingKey::AlternatingBands,
         UiSettingKey::SelectionBox,
         UiSettingKey::HpDisplayMode,

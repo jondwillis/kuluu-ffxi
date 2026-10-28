@@ -767,7 +767,13 @@ fn spawn_pane_column(parent: &mut ChildSpawnerCommands) {
     let (mut node, bg, border) = style::window_frame();
     node.width = Val::Px(MENU_PANE_WIDTH);
     parent
-        .spawn((MainMenuPane, node, bg, border))
+        .spawn((
+            MainMenuPane,
+            crate::hud::chrome::PanelChrome::PLAIN,
+            node,
+            bg,
+            border,
+        ))
         .with_children(|c| {
             c.spawn((
                 MainMenuTitle,

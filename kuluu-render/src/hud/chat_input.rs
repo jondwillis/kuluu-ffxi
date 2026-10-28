@@ -12,9 +12,16 @@ pub struct ChatInputText;
 /// The input line is the bottom row of the chat stack, as the reference draws
 /// input inside the chat frame (kuluu-next-q7y.4). Its top border overlaps the
 /// chat frame's bottom border, so one rule separates log and input.
-fn chat_input_bar() -> (ChatInputBar, Node, BackgroundColor, BorderColor) {
+fn chat_input_bar() -> (
+    ChatInputBar,
+    crate::hud::chrome::PanelChrome,
+    Node,
+    BackgroundColor,
+    BorderColor,
+) {
     (
         ChatInputBar,
+        crate::hud::chrome::PanelChrome::PLAIN,
         Node {
             width: Val::Percent(100.0),
             height: Val::Px(INPUT_HEIGHT_PX),

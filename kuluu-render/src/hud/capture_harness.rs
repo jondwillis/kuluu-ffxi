@@ -12,8 +12,9 @@
 //! ```
 //!
 //! `HUD_CAPTURE_SIZE=WxH` changes the viewport (default 1280x720).
-//! `HUD_CAPTURE_PROFILE=enhanced` turns on Target details and the XIUI L1
-//! Party A layout, to verify the enhanced selections separately.
+//! `HUD_CAPTURE_PROFILE=enhanced` turns on Target details, the XIUI L1
+//! Party A layout, and box chrome, to verify the enhanced selections
+//! separately.
 //! `HUD_CAPTURE_PARTY=N` adds N-1 synthetic party members (long names, zero
 //! and full values) to check party growth without a second account.
 
@@ -301,6 +302,7 @@ fn capture_reference_scenarios() {
         party_frame::PartyFrameSettings {
             show_target_details: true,
             layout_a: 1,
+            box_chrome: true,
             ..default()
         }
     } else {
@@ -328,6 +330,7 @@ fn capture_reference_scenarios() {
         .init_resource::<crate::graphics_settings::GraphicsSettings>()
         .init_resource::<crate::nameplate_color::NameColorTable>()
         .insert_resource(party_settings)
+        .init_resource::<crate::hud::chrome::ScanlineTexture>()
         .init_resource::<chat_panel::ActiveChatTab>()
         .init_resource::<chat_panel::ChatScroll>()
         .init_resource::<chat_panel::BattleScroll>()
@@ -360,6 +363,7 @@ fn capture_reference_scenarios() {
                 chat_input::update_chat_input,
                 menu::update_main_menu,
                 chat_panel::apply_chat_layout,
+                crate::hud::chrome::apply_panel_chrome,
                 panel_column::layout_panel_column_system,
             )
                 .chain(),

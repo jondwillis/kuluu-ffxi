@@ -35,6 +35,7 @@ pub fn spawn_network_status(mut commands: Commands) {
         .spawn((
             crate::components::InGameEntity,
             NetworkStatusPanel,
+            crate::hud::chrome::PanelChrome::FOLLOWS_HELP_BAR,
             Node {
                 position_type: PositionType::Absolute,
                 // Right column, top row: the reference frames Network beside
