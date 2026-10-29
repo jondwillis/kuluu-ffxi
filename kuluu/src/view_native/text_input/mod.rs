@@ -761,6 +761,8 @@ fn default_grid_choice(dialog: &kuluu_snapshot::DialogState) -> Option<u32> {
     dialog.grid.as_ref()?.cells.iter().find_map(|c| c.choice)
 }
 
+const TRADE_SUBMIT_UNSUPPORTED: &str = "[trade] Trade submission is not supported yet; nothing was sent";
+
 fn handle_trade_key(
     key: &Key,
     bindings: &Bindings,
@@ -812,15 +814,10 @@ fn handle_trade_key(
                 None
             }
             TradeFocus::Ok => {
-                trade_intent.write(trade::TradeIntent::Confirm {
-                    target_id: trade_state.target_id,
-                });
-                push_system_chat_line(
-                    scene_state,
-                    "[trade] Trade sent (gil only; outbound 0x036 pending consumer)".into(),
-                );
-                trade_state.reset();
-                Some(InputMode::World)
+                // No session consumer submits trades yet (kuluu-next-2lr). Report that
+                // nothing was sent and keep the offer open, so Cancel stays the only exit.
+                push_system_chat_line(scene_state, TRADE_SUBMIT_UNSUPPORTED.into());
+                None
             }
             TradeFocus::Cancel => {
                 trade_intent.write(trade::TradeIntent::Cancel);
@@ -3748,5 +3745,56 @@ mod dialog_boundary_tests {
                 );
             }
         }
+    }
+}
+
+/// Trade OK with no outbound consumer (kuluu-next-2lr): the client must not claim a
+/// submission it cannot make.
+#[cfg(test)]
+mod trade_submit_tests {
+    use super::*;
+    use kuluu_render::hud::trade::{TradeFocus, TradeIntent, TradeState};
+
+    #[test]
+    fn ok_reports_unsupported_and_keeps_the_offer_open() {
+        let (cmd_tx, mut cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+        let mut app = cs_input_lock_tests::gate_app(cmd_tx);
+        app.insert_resource(InputMode::TargetAction(Default::default()));
+        app.insert_resource(TradeState {
+            open: true,
+            target_id: 0x0100_0001,
+            gil: 50,
+            focus: TradeFocus::Ok,
+            ..Default::default()
+        });
+        app.world_mut()
+            .resource_mut::<Messages<KeyboardInput>>()
+            .write(KeyboardInput {
+                key_code: bevy::input::keyboard::KeyCode::Enter,
+                logical_key: Key::Enter,
+                state: ButtonState::Pressed,
+                text: None,
+                repeat: false,
+                window: Entity::PLACEHOLDER,
+            });
+        app.update();
+
+        let trade = app.world().resource::<TradeState>();
+        assert!(trade.open, "the offer must stay open after an unsupported submit");
+        assert_eq!((trade.gil, trade.focus), (50, TradeFocus::Ok));
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::TargetAction(_)
+        ));
+        assert!(app.world().resource::<Messages<TradeIntent>>().is_empty());
+        assert!(dialog_esc_gate_tests::drain(&mut cmd_rx).is_empty());
+        let toasts: Vec<_> = app
+            .world()
+            .resource::<SceneState>()
+            .local_toasts
+            .iter()
+            .map(|l| l.text.clone())
+            .collect();
+        assert_eq!(toasts, vec![TRADE_SUBMIT_UNSUPPORTED.to_string()]);
     }
 }
