@@ -1,3 +1,4 @@
+use bevy::prelude::{App, Plugin, Resource};
 use kuluu_render::{MenuKind, Preset};
 use kuluu_snapshot::{Entity as WireEntity, Vec3 as WireVec3};
 
@@ -80,6 +81,7 @@ const UNRESOLVED_TARGET_TOKENS: &[&str] =
 struct SlashCtx<'a> {
     cmd: &'a str,
     surface: &'a CommandSurface,
+    registry: &'a SlashCommandRegistry,
 
     rest: &'a str,
     entities: &'a [WireEntity],
@@ -97,7 +99,7 @@ struct SlashCtx<'a> {
     self_pet_targid: Option<u16>,
 }
 
-struct Command {
+pub(crate) struct Command {
     /// A [`CommandSet::Retail`] entry names the long form of every retail
     /// command it answers, and the install's table supplies their aliases.
     /// Every other set owns its whole list, because nothing else names them.
@@ -118,8 +120,79 @@ impl Command {
     }
 }
 
-fn commands() -> impl Iterator<Item = &'static Command> {
-    COMMANDS.iter().flat_map(|(_, cmds)| cmds.iter())
+/// Built-in commands, then the groups selected plugins registered.
+fn commands<'a>(registry: &'a SlashCommandRegistry) -> impl Iterator<Item = &'a Command> {
+    COMMANDS
+        .iter()
+        .chain(registry.groups.iter())
+        .flat_map(|(_, cmds)| cmds.iter())
+}
+
+/// Command groups added by selectable plugins (kuluu-next-5te.2). Each name
+/// has one owner: a group whose name a built-in or earlier group already
+/// claims is rejected.
+#[derive(Resource, Default)]
+pub struct SlashCommandRegistry {
+    groups: Vec<(&'static str, &'static [Command])>,
+}
+
+impl SlashCommandRegistry {
+    pub(crate) fn register(
+        &mut self,
+        title: &'static str,
+        group: &'static [Command],
+    ) -> Result<(), String> {
+        for command in group {
+            for name in command.names {
+                if commands(self).any(|c| c.names.contains(name)) {
+                    return Err(format!("slash command /{name} already has an owner"));
+                }
+            }
+        }
+        self.groups.push((title, group));
+        Ok(())
+    }
+}
+
+/// Party invite, join, decline, leave, and breakup (kuluu-next-5te). Omitting
+/// the plugin leaves these words unclaimed; transport and authoritative party
+/// state stay in kuluu-session.
+pub(crate) const PARTY_COMMANDS: &[Command] = &[
+            Command {
+                names: &["partycmd"],
+                set: CommandSet::Retail,
+                usage: "add <name> | leave | breakup",
+                summary: "invite a player, leave, or disband the party",
+                handler: |c| parse_party_command(c.rest),
+            },
+            Command {
+                names: &["join"],
+                set: CommandSet::Retail,
+                usage: "",
+                summary: "accept a party invitation",
+                handler: |c| parse_party_response(c.rest, true),
+            },
+            Command {
+                names: &["decline"],
+                set: CommandSet::Retail,
+                usage: "",
+                summary: "decline a party invitation",
+                handler: |c| parse_party_response(c.rest, false),
+            },
+        ];
+
+/// Owns party slash input: registers [`PARTY_COMMANDS`] with the shared
+/// dispatcher. Submission order is the dispatcher's: one command per line.
+pub struct PartyInteractionPlugin;
+
+impl Plugin for PartyInteractionPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<SlashCommandRegistry>();
+        app.world_mut()
+            .resource_mut::<SlashCommandRegistry>()
+            .register("Party", PARTY_COMMANDS)
+            .unwrap_or_else(|e| panic!("PartyInteractionPlugin: {e}"));
+    }
 }
 
 const NPC_TARGET_KINDS: [kuluu_snapshot::EntityKind; 3] = [
@@ -185,7 +258,7 @@ const COMMANDS: &[(&str, &[Command])] = &[
                 usage: "",
                 summary: "list the retail commands this client answers",
                 handler: |c| {
-                    SlashOutcome::SystemMessage(render_help(c.surface, Surface::Retail))
+                    SlashOutcome::SystemMessage(render_help_with(c.surface, c.registry, Surface::Retail))
                 },
             },
             Command {
@@ -194,7 +267,7 @@ const COMMANDS: &[(&str, &[Command])] = &[
                 usage: "",
                 summary: "list Kuluu's own commands",
                 handler: |c| {
-                    SlashOutcome::SystemMessage(render_help(c.surface, Surface::Extension))
+                    SlashOutcome::SystemMessage(render_help_with(c.surface, c.registry, Surface::Extension))
                 },
             },
         ],
@@ -548,32 +621,6 @@ const COMMANDS: &[(&str, &[Command])] = &[
                 summary: "low-level Action packet (bypasses reactor)",
 
                 handler: |c| parse_raw(c.rest, c.entities, c.self_pos, c.current_target),
-            },
-        ],
-    ),
-    (
-        "Party",
-        &[
-            Command {
-                names: &["partycmd"],
-                set: CommandSet::Retail,
-                usage: "add <name> | leave | breakup",
-                summary: "invite a player, leave, or disband the party",
-                handler: |c| parse_party_command(c.rest),
-            },
-            Command {
-                names: &["join"],
-                set: CommandSet::Retail,
-                usage: "",
-                summary: "accept a party invitation",
-                handler: |c| parse_party_response(c.rest, true),
-            },
-            Command {
-                names: &["decline"],
-                set: CommandSet::Retail,
-                usage: "",
-                summary: "decline a party invitation",
-                handler: |c| parse_party_response(c.rest, false),
             },
         ],
     ),
@@ -1037,12 +1084,21 @@ const COMMANDS: &[(&str, &[Command])] = &[
 /// installed, and says where the rest lives. Retail entries also list their
 /// other spellings, which come from the install's table: a retail command's
 /// other spellings are the install's answer, not ours.
+#[cfg(test)]
 fn render_help(surface: &CommandSurface, which: Surface) -> String {
+    render_help_with(surface, &SlashCommandRegistry::default(), which)
+}
+
+fn render_help_with(
+    surface: &CommandSurface,
+    registry: &SlashCommandRegistry,
+    which: Surface,
+) -> String {
     let mut out = String::from(match which {
         Surface::Retail => "=== Retail commands ===",
         Surface::Extension => "=== Kuluu commands ===",
     });
-    for (category, entries) in COMMANDS {
+    for (category, entries) in COMMANDS.iter().chain(registry.groups.iter()) {
         let listed: Vec<&Command> = entries
             .iter()
             .filter(|e| listed_on(e, surface, which))
@@ -1332,8 +1388,49 @@ pub enum KeybindUpdate {
 /// command id, so a handler is reached by the long form whichever alias was
 /// typed; with no table the typed word stands in, which still reaches every
 /// long form.
+/// Every plugin-provided group, for tests of the full command set.
+#[cfg(test)]
+pub(crate) fn all_plugin_commands() -> SlashCommandRegistry {
+    let mut registry = SlashCommandRegistry::default();
+    registry.register("Party", PARTY_COMMANDS).unwrap();
+    registry
+}
+
+#[cfg(test)]
+#[allow(clippy::too_many_arguments)]
 pub fn parse_slash(
     buffer: &str,
+    surface: &CommandSurface,
+    entities: &[WireEntity],
+    self_pos: WireVec3,
+    current_target: Option<u32>,
+    zone_id: Option<u16>,
+    self_char_id: Option<u32>,
+    party: &[kuluu_snapshot::PartyMember],
+    fishing: kuluu_render::fishing_spot::FishingGate,
+    battle_target: Option<u32>,
+    self_pet_targid: Option<u16>,
+) -> SlashOutcome {
+    parse_slash_with(
+        buffer,
+        &all_plugin_commands(),
+        surface,
+        entities,
+        self_pos,
+        current_target,
+        zone_id,
+        self_char_id,
+        party,
+        fishing,
+        battle_target,
+        self_pet_targid,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn parse_slash_with(
+    buffer: &str,
+    registry: &SlashCommandRegistry,
     surface: &CommandSurface,
     entities: &[WireEntity],
     self_pos: WireVec3,
@@ -1357,6 +1454,7 @@ pub fn parse_slash(
     let ctx = SlashCtx {
         cmd: &word,
         surface,
+        registry,
         rest: typed.rest,
         entities,
         self_pos,
@@ -1406,7 +1504,9 @@ fn parse_party_response(rest: &str, accept: bool) -> SlashOutcome {
 }
 
 fn dispatch_retail(surface: &CommandSurface, word: &str, ctx: &SlashCtx) -> SlashOutcome {
-    if let Some(command) = commands().find(|c| c.set.is_retail() && c.names.contains(&word)) {
+    if let Some(command) =
+        commands(ctx.registry).find(|c| c.set.is_retail() && c.names.contains(&word))
+    {
         return (command.handler)(ctx);
     }
     // Every emote is a command of its own (/wave, /bow, ...). The scraped names
@@ -1416,17 +1516,21 @@ fn dispatch_retail(surface: &CommandSurface, word: &str, ctx: &SlashCtx) -> Slas
     if let Some(outcome) = canned_emote(surface, word, ctx) {
         return outcome;
     }
-    retail_miss(surface, word)
+    retail_miss(surface, ctx.registry, word)
 }
 
 /// A `/word` no handler claimed. Saying which of the three reasons it was is
 /// the difference between "this client has no such command", "Kuluu has not
 /// built it yet" and "you wanted the extension surface".
-fn retail_miss(surface: &CommandSurface, word: &str) -> SlashOutcome {
+fn retail_miss(
+    surface: &CommandSurface,
+    registry: &SlashCommandRegistry,
+    word: &str,
+) -> SlashOutcome {
     if surface.id_for(word).is_some() {
         return SlashOutcome::SystemMessage(format!("/{word}: not supported yet"));
     }
-    match commands().find(|c| !c.set.is_retail() && c.names.contains(&word)) {
+    match commands(registry).find(|c| !c.set.is_retail() && c.names.contains(&word)) {
         Some(_) => SlashOutcome::SystemMessage(format!(
             "unknown command: /{word} -- did you mean {EXTENSION_PREFIX}{word}?"
         )),
@@ -1443,7 +1547,7 @@ fn dispatch_extension(
     if let Some(owner) = owner.filter(|o| !o.eq_ignore_ascii_case(FIRST_PARTY_OWNER)) {
         return SlashOutcome::SystemMessage(format!("{EXTENSION_PREFIX}{owner}: no such owner"));
     }
-    match commands().find(|c| !c.set.is_retail() && c.names.contains(&word)) {
+    match commands(ctx.registry).find(|c| !c.set.is_retail() && c.names.contains(&word)) {
         Some(command) if is_extension_help(command) || surface.enabled.is_enabled(command.set) => {
             (command.handler)(ctx)
         }
@@ -3468,6 +3572,63 @@ mod tests {
             None,
             None,
         )
+    }
+
+    fn parse_with_registry(buffer: &str, registry: &SlashCommandRegistry) -> SlashOutcome {
+        parse_slash_with(
+            buffer,
+            registry,
+            &test_surface(),
+            &empty_entities(),
+            origin(),
+            None,
+            None,
+            None,
+            &[],
+            kuluu_render::fishing_spot::FishingGate::Ready,
+            None,
+            None,
+        )
+    }
+
+    /// Omitting PartyInteractionPlugin leaves party words unclaimed while chat
+    /// and other commands still dispatch (kuluu-next-5te.2).
+    #[test]
+    fn party_input_is_owned_by_its_plugin() {
+        let without = SlashCommandRegistry::default();
+        for line in ["/pcmd add Readability", "/join", "/decline"] {
+            assert!(
+                !matches!(parse_with_registry(line, &without), SlashOutcome::Command(_)),
+                "{line} must not submit without the party plugin"
+            );
+        }
+        assert!(matches!(
+            parse_with_registry("/s hello", &without),
+            SlashOutcome::Command(AgentCommand::Chat { .. })
+        ));
+
+        let mut app = App::new();
+        app.add_plugins(PartyInteractionPlugin);
+        let registry = app.world().resource::<SlashCommandRegistry>();
+        assert!(matches!(
+            parse_with_registry("/join", registry),
+            SlashOutcome::Command(AgentCommand::PartyRespond { accept: true })
+        ));
+        assert!(render_help_with(&test_surface(), registry, Surface::Retail).contains("[Party]"));
+    }
+
+    /// A second owner for the same party words is rejected.
+    #[test]
+    fn duplicate_party_command_owner_is_rejected() {
+        let mut registry = SlashCommandRegistry::default();
+        registry.register("Party", PARTY_COMMANDS).unwrap();
+        assert!(registry.register("Party again", PARTY_COMMANDS).is_err());
+        let mut app = App::new();
+        app.add_plugins(PartyInteractionPlugin);
+        let second = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            PartyInteractionPlugin.build(&mut app);
+        }));
+        assert!(second.is_err(), "a second PartyInteractionPlugin must not register");
     }
 
     #[test]
@@ -5529,7 +5690,7 @@ mod tests {
                     {
                         continue;
                     }
-                    if commands()
+                    if commands(&all_plugin_commands())
                         .any(|o| o.set.is_retail() != cmd.set.is_retail() && o.names.contains(name))
                     {
                         continue;

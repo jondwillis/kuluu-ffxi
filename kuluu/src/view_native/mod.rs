@@ -751,6 +751,10 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     });
     app.insert_resource(crate::marker_store::load_or_default());
 
+    // The dispatcher's plugin command groups; party input is selectable
+    // (kuluu-next-5te.2) and present in every native profile.
+    app.init_resource::<slash_commands::SlashCommandRegistry>()
+        .add_plugins(slash_commands::PartyInteractionPlugin);
     app.add_plugins(CommandMenuPlugins.build().set(CommandMenuModelPlugin {
         profile: menu_profile,
     }));

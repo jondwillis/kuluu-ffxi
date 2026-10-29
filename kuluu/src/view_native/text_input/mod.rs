@@ -80,6 +80,7 @@ pub struct CaptureMode {
 #[derive(SystemParam)]
 pub struct SlashWriters<'w, 's> {
     pub command_surface: Res<'w, crate::view_native::command_surface::CommandSurface>,
+    pub slash_registry: Res<'w, crate::view_native::slash_commands::SlashCommandRegistry>,
     pub load_mmb: MessageWriter<'w, LoadMmbRequest>,
     pub load_mzb: MessageWriter<'w, LoadMzbRequest>,
     pub set_sub_area: MessageWriter<'w, kuluu_render::sub_area_activation::SetSubArea>,
@@ -236,7 +237,7 @@ use tokio::sync::mpsc::Sender;
 use crate::keybinds_store::KeybindsStateRes;
 use crate::view_native::input::CommandTx;
 use crate::view_native::slash_commands::{
-    parse_slash, system_chat_line, KeybindUpdate, SlashOutcome, SubAreaOp,
+    parse_slash_with, system_chat_line, KeybindUpdate, SlashOutcome, SubAreaOp,
 };
 #[cfg(unix)]
 use kuluu_session::state::AgentEvent;
@@ -959,8 +960,9 @@ fn apply_chat_action(
             }
             slash_writers.chat_history.push(trimmed);
             if trimmed.starts_with('/') {
-                let outcome = parse_slash(
+                let outcome = parse_slash_with(
                     trimmed,
+                    &slash_writers.slash_registry,
                     &slash_writers.command_surface,
                     entities,
                     self_pos,
@@ -2987,6 +2989,7 @@ mod cs_input_lock_tests {
         app.insert_resource(kuluu_render::hud::auction::AuctionScreenState::default());
         app.insert_resource(kuluu_render::hud::auction::AuctionSellInventory::default());
         app.insert_resource(crate::view_native::command_surface::CommandSurface::default());
+        app.insert_resource(crate::view_native::slash_commands::all_plugin_commands());
         app.insert_resource(kuluu_render::fishing_spot::FishingSpot::default());
         app.insert_resource(ActiveChatTab::default());
         app.insert_resource(ChatHistory::default());
