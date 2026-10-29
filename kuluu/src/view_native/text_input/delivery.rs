@@ -1,5 +1,79 @@
 use super::*;
 
+/// Owns the delivery screen's mode synchronization, key routing, and logout
+/// cleanup (kuluu-next-7m8.1). The session keeps box state and packet
+/// sequencing; the HUD keeps presentation. Without this plugin the client
+/// never enters `InputMode::DeliveryBox`.
+pub struct DeliveryUiPlugin;
+
+impl Plugin for DeliveryUiPlugin {
+    fn build(&self, app: &mut App) {
+        use crate::view_native::AppPhase;
+        app.init_resource::<kuluu_render::hud::delivery::DeliveryScreenState>()
+            .init_resource::<kuluu_render::hud::delivery::DeliveryInventory>()
+            .add_systems(
+                Update,
+                (
+                    delivery_mode_sync_system
+                        .after(super::dialog_mode_sync_system)
+                        .before(super::bazaar_mode_sync_system),
+                    delivery_input_system
+                        .after(crate::view_native::input::handle_input_system)
+                        .before(super::text_input_system),
+                )
+                    .run_if(in_state(AppPhase::InGame)),
+            )
+            .add_systems(OnExit(AppPhase::InGame), close_delivery_screen);
+    }
+}
+
+/// Routes keys to the delivery screen while its mode is active. The cutscene
+/// input lock keeps priority: those keys belong to `text_input_system`'s
+/// dialog gate.
+#[allow(clippy::too_many_arguments)]
+fn delivery_input_system(
+    mut events: KeyEventStreams,
+    mode: Res<InputMode>,
+    cutscene_mode: Res<kuluu_render::cutscene::CutsceneMode>,
+    bindings: Res<Bindings>,
+    cmd_tx: Res<CommandTx>,
+    mut scene_state: ResMut<SceneState>,
+    mut screen: ResMut<kuluu_render::hud::delivery::DeliveryScreenState>,
+    inv: Res<kuluu_render::hud::delivery::DeliveryInventory>,
+) {
+    let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
+    let keys = events.keyboard.read().chain(pad_synth.iter());
+    if !matches!(*mode, InputMode::DeliveryBox)
+        || (cutscene_mode.active && scene_state.snapshot.dialog.is_some())
+    {
+        return;
+    }
+    for ev in keys {
+        if ev.state != ButtonState::Pressed {
+            continue;
+        }
+        handle_delivery_key(
+            &ev.logical_key,
+            &bindings,
+            &mut screen,
+            &mut scene_state,
+            &inv,
+            &cmd_tx.0,
+        );
+    }
+}
+
+/// A box left open across logout must not carry its screen into the next session.
+fn close_delivery_screen(
+    mut mode: ResMut<InputMode>,
+    mut screen: ResMut<kuluu_render::hud::delivery::DeliveryScreenState>,
+) {
+    if matches!(*mode, InputMode::DeliveryBox) {
+        *mode = InputMode::World;
+    }
+    screen.close();
+}
+
 /// Drive `InputMode` in lock-step with the server-owned delivery box: enter
 /// `DeliveryBox` once the box is open (and no dialog is mid-transition), leave
 /// on PostClose ack. Resets the transient screen state on each edge. A
@@ -316,5 +390,138 @@ pub(super) fn handle_delivery_key(
             });
             screen.leave_parcel_actions();
         }
+    }
+}
+
+#[cfg(test)]
+mod plugin_tests {
+    use super::*;
+    use crate::view_native::AppPhase;
+    use kuluu_render::hud::delivery::DeliveryScreenState;
+
+    fn app(with_plugin: bool) -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
+        let (cmd_tx, cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(8);
+        let mut app = super::super::cs_input_lock_tests::gate_app(cmd_tx);
+        app.insert_resource(InputMode::World);
+        app.add_plugins(bevy::state::app::StatesPlugin)
+            .init_state::<AppPhase>();
+        if with_plugin {
+            app.add_plugins(DeliveryUiPlugin);
+        }
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::InGame);
+        app.update();
+        (app, cmd_rx)
+    }
+
+    fn open_outgoing_box(app: &mut App) {
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .delivery_box = Some(kuluu_snapshot::DeliveryBoxState {
+            box_no: kuluu_snapshot::DeliveryBoxNo::Outgoing,
+            ..Default::default()
+        });
+        app.update();
+    }
+
+    fn press(app: &mut App, key: Key) {
+        app.world_mut()
+            .resource_mut::<Messages<KeyboardInput>>()
+            .write(KeyboardInput {
+                key_code: bevy::input::keyboard::KeyCode::KeyA,
+                logical_key: key,
+                state: ButtonState::Pressed,
+                text: None,
+                repeat: false,
+                window: Entity::PLACEHOLDER,
+            });
+        app.update();
+    }
+
+    fn drain(rx: &mut tokio::sync::mpsc::Receiver<AgentCommand>) -> Vec<AgentCommand> {
+        std::iter::from_fn(|| rx.try_recv().ok()).collect()
+    }
+
+    /// One key reaches the delivery screen once: the plugin's system handles it
+    /// and the shared text input dispatcher leaves it alone.
+    #[test]
+    fn plugin_is_the_single_delivery_key_owner() {
+        let (mut app, mut rx) = app(true);
+        open_outgoing_box(&mut app);
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::DeliveryBox
+        ));
+        app.world_mut()
+            .resource_mut::<DeliveryScreenState>()
+            .recipient_buf = Some(String::new());
+
+        press(&mut app, Key::Character("a".into()));
+        assert_eq!(
+            app.world()
+                .resource::<DeliveryScreenState>()
+                .recipient_buf
+                .as_deref(),
+            Some("a")
+        );
+        press(&mut app, Key::Enter);
+        let sent = drain(&mut rx);
+        assert_eq!(sent.len(), 1, "one recipient query, got {sent:?}");
+        assert!(matches!(
+            &sent[0],
+            AgentCommand::DeliveryBox {
+                op: kuluu_session::state::DeliveryBoxOp::Query { recipient }
+            } if recipient == "a"
+        ));
+    }
+
+    #[test]
+    fn closing_the_box_and_logout_release_the_mode() {
+        let (mut app, _rx) = app(true);
+        open_outgoing_box(&mut app);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .delivery_box = None;
+        app.update();
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        assert_eq!(app.world().resource::<DeliveryScreenState>().box_no, None);
+
+        open_outgoing_box(&mut app);
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::Launcher);
+        app.update();
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        assert_eq!(app.world().resource::<DeliveryScreenState>().box_no, None);
+    }
+
+    /// Without the plugin an open box neither captures input nor sends delivery
+    /// commands; input stays in world mode.
+    #[test]
+    fn omitting_the_plugin_leaves_world_input_in_control() {
+        let (mut app, mut rx) = app(false);
+        open_outgoing_box(&mut app);
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        press(&mut app, Key::Character("a".into()));
+        press(&mut app, Key::Enter);
+        assert!(!drain(&mut rx)
+            .iter()
+            .any(|c| matches!(c, AgentCommand::DeliveryBox { .. })));
+        assert!(!matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::DeliveryBox
+        ));
     }
 }

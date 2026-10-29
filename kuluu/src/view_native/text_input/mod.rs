@@ -22,8 +22,7 @@ pub use auction::auction_mode_sync_system;
 use auction::{auction_click, handle_auction_key};
 
 mod delivery;
-pub use delivery::delivery_mode_sync_system;
-use delivery::handle_delivery_key;
+pub use delivery::DeliveryUiPlugin;
 
 mod event_map;
 pub use event_map::event_map_sync_system;
@@ -155,10 +154,6 @@ pub struct SlashWriters<'w, 's> {
     pub trade_state: ResMut<'w, kuluu_render::hud::trade::TradeState>,
 
     pub trade_intent: MessageWriter<'w, kuluu_render::hud::trade::TradeIntent>,
-
-    pub delivery_state: ResMut<'w, kuluu_render::hud::delivery::DeliveryScreenState>,
-
-    pub delivery_inv: Res<'w, kuluu_render::hud::delivery::DeliveryInventory>,
 
     pub auction_state: ResMut<'w, kuluu_render::hud::auction::AuctionScreenState>,
 
@@ -565,16 +560,8 @@ pub(crate) fn text_input_system(
                     *mode = next;
                 }
             }
-            InputMode::DeliveryBox => {
-                handle_delivery_key(
-                    &ev.logical_key,
-                    &bindings,
-                    &mut slash_writers.delivery_state,
-                    &mut scene_state,
-                    &slash_writers.delivery_inv,
-                    &cmd_tx.0,
-                );
-            }
+            // DeliveryUiPlugin's delivery_input_system owns these keys.
+            InputMode::DeliveryBox => {}
             InputMode::Check => {
                 if let Some(next) = handle_check_key(
                     &ev.logical_key,

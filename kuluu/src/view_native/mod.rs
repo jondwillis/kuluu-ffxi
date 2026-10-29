@@ -567,7 +567,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     // (kuluu-next-5te.2) and present in every native profile.
     app.init_resource::<slash_commands::SlashCommandRegistry>()
         .add_plugins(slash_commands::PartyInteractionPlugin);
-    app.add_plugins(key_items::KeyItemsUiPlugin);
+    app.add_plugins((key_items::KeyItemsUiPlugin, text_input::DeliveryUiPlugin));
     app.add_plugins(CommandMenuPlugins.build().set(CommandMenuModelPlugin {
         profile: menu_profile,
     }));
@@ -634,7 +634,6 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         Update,
         (
             text_input::dialog_mode_sync_system,
-            text_input::delivery_mode_sync_system,
             text_input::bazaar_mode_sync_system,
             text_input::auction_mode_sync_system,
             text_input::event_map_sync_system,
