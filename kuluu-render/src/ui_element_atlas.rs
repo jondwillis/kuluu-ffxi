@@ -71,7 +71,8 @@ impl UiElementAtlas {
         if let Some(slot) = self.elements.get(&key) {
             return slot.clone();
         }
-        let quads = self.ensure_dats(dat_root).iter().find_map(|bytes| {
+        let dats = self.ensure_dats(dat_root);
+        let quads = dats.iter().find_map(|bytes| {
             let resource = find_ui_element_group(bytes, group)?;
             resource
                 .elements
@@ -79,7 +80,12 @@ impl UiElementAtlas {
                 .components
                 .iter()
                 .map(|component| {
-                    let texture = find_texture(bytes, &component.texture_ref)?;
+                    // An element may name a texture stored in another UI DAT
+                    // ("menu    keytops3" in 39542 draws "menu    ustats" from 13).
+                    let texture = find_texture(bytes, &component.texture_ref).or_else(|| {
+                        dats.iter()
+                            .find_map(|other| find_texture(other, &component.texture_ref))
+                    })?;
                     let mut sprite = crop_sprite(
                         &texture,
                         component.uv_offset_x,
@@ -249,6 +255,29 @@ mod tests {
         // Second lookup is served from the cache (same handle).
         let again = atlas.ensure(FRAMES_JP, 106, &dat_root, &mut images);
         assert_eq!(again.as_ref(), Some(&handle));
+    }
+
+    // Gated on a retail install (self-skips). The party invitation icon is
+    // "menu    keytops3" 69 (DAT 39542), whose texture "menu    ustats" lives
+    // in DAT 13; pin the cross-DAT texture lookup and its 12x12 placement.
+    #[test]
+    fn real_dat_invite_icon_resolves_its_texture_from_another_dat() {
+        let Some(dat_root) = test_dat_root() else {
+            return;
+        };
+        let mut images = Assets::<Image>::default();
+        let mut atlas = UiElementAtlas::default();
+
+        let quads = atlas
+            .ensure_element("menu    keytops3", 69, &dat_root, &mut images)
+            .expect("keytops3 69 resolves through the ustats texture");
+        assert_eq!(quads.len(), 1);
+        assert_eq!(
+            quads[0].rect,
+            Rect::from_corners(Vec2::new(2.0, 0.0), Vec2::new(14.0, 12.0))
+        );
+        let image = images.get(&quads[0].image).expect("uploaded image present");
+        assert_eq!((image.width(), image.height()), (16, 16));
     }
 
     // Gated on a retail install (self-skips). The weather-icon widget resolves

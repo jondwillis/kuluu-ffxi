@@ -398,7 +398,10 @@ impl Plugin for HudPlugin {
                 vana_clock::update_vana_clock,
                 zone_flash::update_zone_flash,
                 party_frame::update_party_frame_system,
-                party_frame::update_ui_settings_system,
+                (
+                    party_frame::update_ui_settings_system,
+                    party_frame::update_party_invite_icon_system,
+                ),
                 self_fishing::update_fishing_hud,
                 (
                     status_ribbon::update_status_ribbon,

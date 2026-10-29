@@ -29,6 +29,15 @@ use crate::hud::HudPanels;
 use crate::nameplate_color::{ncol, NameColorTable};
 use crate::scene::Target;
 use crate::snapshot::SceneState;
+use crate::ui_element_atlas::{UiElementAtlas, UiElementDatRoot};
+
+/// Pending-invitation icon: `menu    keytops3` element 69, one 12x12 quad
+/// cropping the `menu    ustats` invitation cell. The reference party window
+/// draws it centred on its top-left corner while an invitation is pending
+/// (kuluu-next-5te.4; artifacts/invite-drawlog-20261029/findings.md).
+const INVITE_ICON_GROUP: &str = "menu    keytops3";
+const INVITE_ICON_ELEMENT: usize = 69;
+const INVITE_ICON_PX: f32 = 12.0;
 
 /// XIUI PARTY_BAR_BASE_WIDTH_MULT: applied to every template width.
 const BASE_MULT: f32 = 0.8;
@@ -544,6 +553,23 @@ pub fn spawn_party_frames(mut commands: Commands) {
                         },
                     ));
                 }
+                if party_no == 0 {
+                    // Centred on the frame's outer corner (the 1 px border included).
+                    let corner = -(INVITE_ICON_PX / 2.0 + 1.0);
+                    root.spawn((
+                        PartyInviteIcon,
+                        Node {
+                            position_type: PositionType::Absolute,
+                            left: Val::Px(corner),
+                            top: Val::Px(corner),
+                            width: Val::Px(INVITE_ICON_PX),
+                            height: Val::Px(INVITE_ICON_PX),
+                            display: Display::None,
+                            ..default()
+                        },
+                        bevy::picking::Pickable::IGNORE,
+                    ));
+                }
                 root.spawn((
                     PartyRowsHost { party_no },
                     Node {
@@ -655,6 +681,51 @@ fn spawn_ui_settings_panel(mut commands: Commands) {
 /// rebuild per window by clear-and-respawn (row counts are tiny); window A
 /// with no group data yet shows a synthetic self row, name + 0/0, instead of
 /// hiding, and min_rows keeps dimmed placeholder rows under the live members.
+/// The Solo frame's pending-invitation icon.
+#[derive(Component)]
+pub struct PartyInviteIcon;
+
+/// Shows the invitation icon while `party_invite` is set. The session clears
+/// it when /join or /decline is sent, when a roster includes self, and on zone
+/// change or disconnect. Without the UI DATs the icon stays hidden.
+pub fn update_party_invite_icon_system(
+    mut commands: Commands,
+    state: Res<SceneState>,
+    mut atlas: ResMut<UiElementAtlas>,
+    dat_root: Res<UiElementDatRoot>,
+    mut images: ResMut<Assets<Image>>,
+    mut icons: Query<(Entity, &mut Node, Has<ImageNode>), With<PartyInviteIcon>>,
+) {
+    let pending = state.snapshot.party_invite.is_some();
+    for (entity, mut node, mut loaded) in &mut icons {
+        if pending && !loaded {
+            if let Some(quad) = atlas
+                .ensure_element(
+                    INVITE_ICON_GROUP,
+                    INVITE_ICON_ELEMENT,
+                    &dat_root,
+                    &mut images,
+                )
+                .and_then(|quads| quads.into_iter().next())
+            {
+                commands.entity(entity).insert(ImageNode {
+                    color: quad.color,
+                    ..ImageNode::new(quad.image)
+                });
+                loaded = true;
+            }
+        }
+        let display = if pending && loaded {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != display {
+            node.display = display;
+        }
+    }
+}
+
 pub fn update_party_frame_system(
     mut commands: Commands,
     state: Res<SceneState>,
@@ -1860,6 +1931,89 @@ pub fn ui_settings_click_system(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn invite_icon_app() -> App {
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .init_resource::<UiElementAtlas>()
+            .init_resource::<UiElementDatRoot>()
+            .init_resource::<Assets<Image>>()
+            .add_systems(Update, update_party_invite_icon_system);
+        app
+    }
+
+    fn icon_display(app: &mut App) -> Display {
+        let mut q = app
+            .world_mut()
+            .query_filtered::<&Node, With<PartyInviteIcon>>();
+        q.single(app.world()).unwrap().display
+    }
+
+    #[test]
+    fn invite_icon_shows_only_while_an_invitation_is_pending() {
+        let mut app = invite_icon_app();
+        app.world_mut().spawn((
+            PartyInviteIcon,
+            Node {
+                display: Display::None,
+                ..default()
+            },
+            ImageNode::default(),
+        ));
+        app.update();
+        assert_eq!(icon_display(&mut app), Display::None);
+
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .party_invite = Some("Cleanup".into());
+        app.update();
+        assert_eq!(icon_display(&mut app), Display::Flex);
+
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .party_invite = None;
+        app.update();
+        assert_eq!(icon_display(&mut app), Display::None);
+    }
+
+    /// Without the UI DATs there is no art to draw, so nothing appears.
+    #[test]
+    fn invite_icon_stays_hidden_without_art() {
+        let mut app = invite_icon_app();
+        app.world_mut().spawn((
+            PartyInviteIcon,
+            Node {
+                display: Display::None,
+                ..default()
+            },
+        ));
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .party_invite = Some("Cleanup".into());
+        app.update();
+        assert_eq!(icon_display(&mut app), Display::None);
+    }
+
+    #[test]
+    fn the_solo_frame_carries_one_invite_icon_on_its_corner() {
+        let mut app = App::new();
+        app.add_systems(Startup, spawn_party_frames);
+        app.update();
+        let mut q = app
+            .world_mut()
+            .query_filtered::<(&Node, &ChildOf), With<PartyInviteIcon>>();
+        let icons: Vec<_> = q.iter(app.world()).collect();
+        assert_eq!(icons.len(), 1);
+        let (node, parent) = icons[0];
+        let root = app.world().get::<PartyFrameRoot>(parent.parent()).unwrap();
+        assert_eq!(root.party_no, 0);
+        assert_eq!(node.left, Val::Px(-7.0));
+        assert_eq!(node.top, Val::Px(-7.0));
+        assert_eq!(node.width, Val::Px(INVITE_ICON_PX));
+    }
 
     #[test]
     fn party_title_survives_member_departure_until_breakup() {
