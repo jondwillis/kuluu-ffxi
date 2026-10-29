@@ -37,16 +37,38 @@ const PULSE_DECAY_SECS: f32 = 0.25;
 
 // Reference target panel at 1:1 UI pixels (docs/hud-reference-baseline.md):
 // a title on the top rule, the name, and a thin HP bar right-aligned.
-const HP_BAR_WIDTH_PX: f32 = 59.0;
-const HP_BAR_HEIGHT_PX: f32 = 5.0;
-const HP_BAR_RIGHT_INSET_PX: f32 = 9.0;
+// Bar spans x 1181-1250 with caps and rows 653-660 on the reference
+// (kuluu-next-vty).
+const HP_BAR_WIDTH_PX: f32 = 70.0;
+const HP_BAR_HEIGHT_PX: f32 = 8.0;
+const HP_BAR_RIGHT_INSET_PX: f32 = 8.0;
 /// Bar top relative to the name line box bottom; the reference bar sits
 /// 6 px under the name glyphs, inside the line's descent.
-const NAME_TO_BAR_PX: f32 = -3.0;
+const NAME_TO_BAR_PX: f32 = -2.0;
 
 /// "Target" title straddling the top rule, as on the reference.
 #[derive(Component)]
 pub struct TargetTitle;
+
+/// Target HP bar track; its color follows the HP colors selection.
+#[derive(Component)]
+pub struct TargetHpTrack;
+
+/// Measured per-row shading on the target bar; hidden under the ramp
+/// selection.
+#[derive(Component)]
+pub struct TargetBarBands;
+
+fn bands_node() -> Node {
+    Node {
+        position_type: PositionType::Absolute,
+        left: Val::Px(0.0),
+        right: Val::Px(0.0),
+        top: Val::Px(0.0),
+        bottom: Val::Px(0.0),
+        ..default()
+    }
+}
 
 /// Line holding the optional target details.
 #[derive(Component)]
@@ -71,7 +93,7 @@ pub fn spawn_target_panel(mut commands: Commands) {
                     left: Val::Px(4.0),
                     right: Val::Px(4.0),
                     top: Val::Px(7.0),
-                    bottom: Val::Px(8.0),
+                    bottom: Val::Px(5.0),
                 },
                 border: UiRect::all(Val::Px(1.0)),
                 flex_direction: FlexDirection::Column,
@@ -127,19 +149,34 @@ pub fn spawn_target_panel(mut commands: Commands) {
                         flex_shrink: 0.0,
                         ..default()
                     },
-                    BackgroundColor(theme::CELL_BG),
+                    BackgroundColor(Color::NONE),
+                    TargetHpTrack,
                 ))
                 .with_children(|track| {
                     track.spawn((
-                        TargetHpFill,
-                        Node {
-                            width: Val::Percent(0.0),
-                            height: Val::Px(HP_BAR_HEIGHT_PX),
-                            flex_shrink: 0.0,
-                            ..default()
-                        },
-                        BackgroundColor(hp_color(100)),
+                        TargetBarBands,
+                        bands_node(),
+                        style::bar::row_bands(&style::bar::TARGET_TRACK_ROWS),
                     ));
+                    track
+                        .spawn((
+                            TargetHpFill,
+                            Node {
+                                width: Val::Percent(0.0),
+                                height: Val::Px(HP_BAR_HEIGHT_PX),
+                                flex_shrink: 0.0,
+                                ..default()
+                            },
+                            BackgroundColor(Color::NONE),
+                        ))
+                        .with_children(|fill| {
+                            fill.spawn((
+                                TargetBarBands,
+                                bands_node(),
+                                style::bar::row_bands(&style::bar::TARGET_FILL_ROWS),
+                            ));
+                        });
+                    style::spawn_bar_caps(track, 1.0);
                 });
             });
 
@@ -199,6 +236,16 @@ pub fn update_target_panel_system(
             Without<TargetDistText>,
             Without<TargetEngagedBadge>,
             Without<TargetLockBadge>,
+        ),
+    >,
+    mut track_q: Query<&mut BackgroundColor, (With<TargetHpTrack>, Without<TargetHpFill>)>,
+    mut bands_q: Query<
+        &mut Node,
+        (
+            With<TargetBarBands>,
+            Without<TargetPanel>,
+            Without<TargetHpFill>,
+            Without<TargetDetailsRow>,
         ),
     >,
     mut hp_fill_q: Query<
@@ -326,12 +373,36 @@ pub fn update_target_panel_system(
     }
 
     let pct = ent.hp_pct.unwrap_or(0);
+    let bands = if settings.hp_ramp_colors {
+        Display::None
+    } else {
+        Display::Flex
+    };
+    for mut node in bands_q.iter_mut() {
+        if node.display != bands {
+            node.display = bands;
+        }
+    }
+    if let Ok(mut track) = track_q.single_mut() {
+        let want = if settings.hp_ramp_colors {
+            theme::CELL_BG
+        } else {
+            Color::NONE
+        };
+        if track.0 != want {
+            track.0 = want;
+        }
+    }
     if let Ok((mut fill, mut bg)) = hp_fill_q.single_mut() {
         let want_w = Val::Percent((pct as f32).clamp(0.0, 100.0));
         if fill.width != want_w {
             fill.width = want_w;
         }
-        let want_color = hp_color(pct);
+        let want_color = if settings.hp_ramp_colors {
+            hp_color(pct)
+        } else {
+            Color::NONE
+        };
         if bg.0 != want_color {
             bg.0 = want_color;
         }

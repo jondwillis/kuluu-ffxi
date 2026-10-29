@@ -23,6 +23,8 @@
 //! `HUD_CAPTURE_MENU_PAGE=2` captures the second Commands page.
 //! `HUD_CAPTURE_CONTENT=refb` matches the baseline-profile reference captures
 //! (Launchtwo HP 49, target Gondebaud) for image-similarity comparison.
+//! `HUD_CAPTURE_HP_PCT=N` sets the self HP percent (HP value scales from 49
+//! with `HUD_CAPTURE_CONTENT=refb`, else 34).
 //! `HUD_CAPTURE_PARTY=N` adds N-1 synthetic party members (long names, zero
 //! and full values) to check party growth without a second account.
 
@@ -78,6 +80,21 @@ fn background() -> [u8; 3] {
         }
         Err(_) => [110, 106, 96],
     }
+}
+
+fn max_hp() -> u32 {
+    if reference_content() {
+        49
+    } else {
+        34
+    }
+}
+
+fn hp_pct() -> u8 {
+    std::env::var("HUD_CAPTURE_HP_PCT")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(100)
 }
 
 fn reference_content() -> bool {
@@ -141,10 +158,10 @@ fn snapshot() -> SceneSnapshot {
         id: SELF_ID,
         act_index: 1024,
         name: Some("Launchtwo".into()),
-        hp: if reference_content() { 49 } else { 34 },
+        hp: (max_hp() * u32::from(hp_pct()) + 50) / 100,
         mp: 0,
         tp: 0,
-        hp_pct: 100,
+        hp_pct: hp_pct(),
         mp_pct: 0,
         zone_no: 230,
         main_job: 1,

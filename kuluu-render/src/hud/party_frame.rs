@@ -48,8 +48,11 @@ const REF_BAR_H: f32 = 5.0;
 const REF_BAR_GAP: f32 = 1.0;
 /// Right inset of the bars; TP draws in this column.
 const REF_TP_COLUMN: f32 = 10.0;
-/// The reference name glyphs touch the HP bar top by about 3 px.
-const REF_NAME_BAR_TOUCH_PX: f32 = 2.0;
+/// The reference HP bar ends one pixel left of the TP column.
+const REF_BAR_NUDGE_PX: f32 = 1.0;
+/// The reference name line overlaps the HP bar top; measured against the
+/// baseline-profile fight frames (kuluu-next-vty).
+const REF_NAME_BAR_TOUCH_PX: f32 = 5.0;
 const REF_NAME_VALUE_GAP_PX: f32 = 4.0;
 /// The reference HP value sits about 2 px lower than the name glyphs.
 const REF_VALUE_DROP_PX: f32 = 2.0;
@@ -57,7 +60,7 @@ const REF_VALUE_DROP_PX: f32 = 2.0;
 const REF_TP_DROP_PX: f32 = 3.0;
 const REF_PAD_X: f32 = 4.0;
 const REF_PAD_TOP: f32 = 1.0;
-const REF_PAD_BOTTOM: f32 = 3.0;
+const REF_PAD_BOTTOM: f32 = 5.0;
 // display.lua HX_BAR_WIDTH_MULT: HP/MP bar length in layout 1 only.
 const L1_HP_W_MULT: f32 = 0.82;
 // display.lua: the MP bar takes an extra 10% trim on top of HX_BAR_WIDTH_MULT.
@@ -132,6 +135,9 @@ pub struct PartyFrameSettings {
     /// Target panel kind tag, HP percent, and distance. Off in the baseline:
     /// the reference target panel shows only its name and HP bar.
     pub show_target_details: bool,
+    /// Green-to-red HP ramp instead of the reference constant pink fill and
+    /// stepped value colors (kuluu-next-vty).
+    pub hp_ramp_colors: bool,
     /// Box chrome (1 px frame, flat fill) instead of the reference panel
     /// chrome (hud::chrome, kuluu-next-q7y.6).
     pub box_chrome: bool,
@@ -160,6 +166,7 @@ impl Default for PartyFrameSettings {
             show_target_distance: false,
             show_target_details: false,
             box_chrome: false,
+            hp_ramp_colors: false,
             alternating_bands: true,
             selection_box: true,
             hp_display_mode: 0,
@@ -294,6 +301,7 @@ pub enum UiSettingKey {
     ShowTargetDistance,
     TargetDetails,
     PanelChrome,
+    HpColors,
     AlternatingBands,
     SelectionBox,
     HpDisplayMode,
@@ -330,6 +338,14 @@ fn setting_label(key: UiSettingKey, s: &PartyFrameSettings) -> String {
         UiSettingKey::TargetDetails => {
             format!("Target details [{}]", onoff(s.show_target_details))
         }
+        UiSettingKey::HpColors => format!(
+            "HP colors [{}]",
+            if s.hp_ramp_colors {
+                "ramp"
+            } else {
+                "reference"
+            }
+        ),
         UiSettingKey::PanelChrome => format!(
             "Panel chrome [{}]",
             if s.box_chrome { "box" } else { "reference" }
@@ -363,6 +379,7 @@ fn cycle_setting(key: UiSettingKey, s: &mut PartyFrameSettings) {
         UiSettingKey::ShowTargetDistance => s.show_target_distance = !s.show_target_distance,
         UiSettingKey::TargetDetails => s.show_target_details = !s.show_target_details,
         UiSettingKey::PanelChrome => s.box_chrome = !s.box_chrome,
+        UiSettingKey::HpColors => s.hp_ramp_colors = !s.hp_ramp_colors,
         UiSettingKey::AlternatingBands => s.alternating_bands = !s.alternating_bands,
         UiSettingKey::SelectionBox => s.selection_box = !s.selection_box,
         UiSettingKey::HpDisplayMode => s.hp_display_mode = (s.hp_display_mode + 1) % 3,
@@ -555,6 +572,7 @@ fn spawn_ui_settings_panel(mut commands: Commands) {
         UiSettingKey::ShowTargetDistance,
         UiSettingKey::TargetDetails,
         UiSettingKey::PanelChrome,
+        UiSettingKey::HpColors,
         UiSettingKey::AlternatingBands,
         UiSettingKey::SelectionBox,
         UiSettingKey::HpDisplayMode,
@@ -1063,13 +1081,17 @@ fn spawn_row_ref(
         row.insert(BackgroundColor(TARGET_BG));
     }
     row.with_children(|row| {
-        row.spawn(Node {
-            width: Val::Percent(100.0),
-            flex_direction: FlexDirection::Row,
-            align_items: AlignItems::FlexEnd,
-            margin: UiRect::bottom(Val::Px(-REF_NAME_BAR_TOUCH_PX * sc)),
-            ..default()
-        })
+        // The name line draws over the HP bar it overlaps, as on the reference.
+        row.spawn((
+            Node {
+                width: Val::Percent(100.0),
+                flex_direction: FlexDirection::Row,
+                align_items: AlignItems::FlexEnd,
+                margin: UiRect::bottom(Val::Px(-REF_NAME_BAR_TOUCH_PX * sc)),
+                ..default()
+            },
+            ZIndex(1),
+        ))
         .with_children(|line| {
             let value = if out_of_zone {
                 String::new()
@@ -1105,19 +1127,56 @@ fn spawn_row_ref(
                     RefRowText::Hp,
                     &value,
                     style::text_size::VALUE * sc,
-                    Color::WHITE,
+                    if s.hp_ramp_colors {
+                        Color::WHITE
+                    } else {
+                        style::bar::hp_value_color(m.hp_pct)
+                    },
                 );
             }
         });
+        // The reference HP bar has a sixth, lighter edge row; the ramp
+        // selection keeps the plain 5-row bar.
+        let hp_bar_h = if s.hp_ramp_colors {
+            REF_BAR_H
+        } else {
+            style::bar::HP_FILL_ROWS.len() as f32
+        };
+        let (hp_fill, hp_track) = if s.hp_ramp_colors {
+            (hp_ramp(m.hp_pct), theme::CELL_BG)
+        } else {
+            (style::bar::HP_FILL, style::bar::HP_TRACK)
+        };
         row.spawn((
             Node {
-                margin: UiRect::right(Val::Px(REF_TP_COLUMN * sc)),
-                ..bar_track(REF_HP_BAR_W * sc, REF_BAR_H * sc)
+                margin: UiRect::right(Val::Px((REF_TP_COLUMN + REF_BAR_NUDGE_PX) * sc)),
+                ..bar_track(REF_HP_BAR_W * sc, hp_bar_h * sc)
             },
-            BackgroundColor(theme::CELL_BG),
+            BackgroundColor(hp_track),
         ))
+        .insert_if(style::bar::row_bands(&style::bar::HP_TRACK_ROWS), || {
+            !s.hp_ramp_colors
+        })
         .with_children(|hp| {
-            fill_or_block(hp, out_of_zone, m.hp_pct as f32, hp_ramp(m.hp_pct), "", 0.0);
+            if s.hp_ramp_colors || out_of_zone {
+                fill_or_block(hp, out_of_zone, m.hp_pct as f32, hp_fill, "", 0.0);
+            } else {
+                // Reference shading: one measured color per bar row.
+                hp.spawn((
+                    Node {
+                        position_type: PositionType::Absolute,
+                        left: Val::Px(0.0),
+                        top: Val::Px(0.0),
+                        bottom: Val::Px(0.0),
+                        width: Val::Percent((m.hp_pct as f32).clamp(0.0, 100.0)),
+                        ..default()
+                    },
+                    style::bar::row_bands(&style::bar::HP_FILL_ROWS),
+                ));
+            }
+            if !s.hp_ramp_colors {
+                style::spawn_bar_caps(hp, sc);
+            }
         });
         // A one-digit TP overlaps only the MP bar end, as on the reference,
         // without adding height. Wider TP values follow the MP bar inline so
@@ -1137,7 +1196,11 @@ fn spawn_row_ref(
         .with_children(|line| {
             line.spawn((
                 bar_track(REF_MP_BAR_W * sc, REF_BAR_H * sc),
-                BackgroundColor(theme::CELL_BG),
+                BackgroundColor(if s.hp_ramp_colors {
+                    theme::CELL_BG
+                } else {
+                    style::bar::MP_TRACK
+                }),
             ))
             .with_children(|mp| {
                 fill_or_block(mp, out_of_zone, m.mp_pct as f32, MP_COLOR, "", 0.0);
@@ -2035,7 +2098,11 @@ mod tests {
             .filter(|n| n.height == Val::Px(REF_BAR_H))
             .map(|n| (n.width, n.height))
             .collect();
-        assert!(bars.contains(&(Val::Px(REF_HP_BAR_W), Val::Px(REF_BAR_H))));
+        let hp_h = style::bar::HP_FILL_ROWS.len() as f32;
+        assert!(world
+            .query::<&Node>()
+            .iter(world)
+            .any(|n| n.width == Val::Px(REF_HP_BAR_W) && n.height == Val::Px(hp_h)));
         assert!(bars.contains(&(Val::Px(REF_MP_BAR_W), Val::Px(REF_BAR_H))));
     }
 

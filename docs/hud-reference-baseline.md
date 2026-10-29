@@ -191,7 +191,8 @@ Results on 2026-10-29 (geometry 1.000 in all three scenarios):
 The opaque-band SSIM does not meet the target yet. Measured causes:
 
 - Scanlines: fixed in kuluu-next-tzx (4 px, panel-anchored); opaque-band SSIM after the fix: Help 0.790, chat 0.603, Target 0.461, Solo 0.416, Network 0.227.
-- HP bars: the reference fill is constant pink with blue-gray remainder and rounded caps; native draws a green ramp (kuluu-next-vty).
+- HP bars: implemented in kuluu-next-vty. Solo fill ends match the reference within 2 px across stable-HP frames (the reference's own scatter around a linear fill), main fill rows within 2 levels, value colors step at 75/50/25%. Target fill extent matches exactly (x 1184-1247); its edge rows differ by up to 47 where the reference shades a capsule highlight along x.
+- Opaque-band SSIM after scanlines and bars: Target 0.860, Help 0.790, chat 0.603, Solo 0.602, Network 0.227.
 - Glyphs: FiraMono is an intended difference (kuluu-next-q7y.9).
 - Chat lines differ in content between the captures.
 
