@@ -1362,16 +1362,16 @@ pub fn update_main_menu(
 
         let is_cursor = view.cursor == list_idx;
         let disabled = view.kind == MenuKind::Root && root_entry_disabled(&label_owned);
+        // The narrow root column has room for one cursor cell, so its longest
+        // label ("Communication") stays inside the pane (kuluu-next-q7y.12).
+        let gap = if view.kind == MenuKind::Root { "" } else { " " };
+        let marker = if is_cursor { ">" } else { " " };
         let (want, want_color, want_bg) = if disabled {
-            (
-                format!("{} {body}", if is_cursor { ">" } else { " " }),
-                theme::MUTED,
-                Color::NONE,
-            )
+            (format!("{marker}{gap}{body}"), theme::MUTED, Color::NONE)
         } else if is_cursor {
-            (format!("> {body}"), theme::CURSOR, Color::NONE)
+            (format!("{marker}{gap}{body}"), theme::CURSOR, Color::NONE)
         } else {
-            (format!("  {body}"), theme::TEXT, Color::NONE)
+            (format!("{marker}{gap}{body}"), theme::TEXT, Color::NONE)
         };
         if **text != want {
             **text = want;
@@ -1385,16 +1385,14 @@ pub fn update_main_menu(
     }
 }
 
-/// The pane title, with a `‹1/2›` page marker appended for the Root Command
-/// menu so the two-page flip (retail's "-") is discoverable.
+/// The pane title, with a `1/2` page marker appended for the Root Command
+/// menu so the two-page flip (retail's "-") is discoverable. ASCII only: the
+/// HUD font has no angle-quote glyphs (kuluu-next-q7y.12).
 fn root_aware_title(view: &PaneView, dynamic: &DynamicMenu) -> String {
     let title = menu_title(view.kind);
     if view.kind == MenuKind::Root {
         let page = dynamic.root.page_number(view.cursor);
-        format!(
-            "{title}  \u{2039}{page}/{}\u{203a}",
-            dynamic.root.page_count()
-        )
+        format!("{title} {page}/{}", dynamic.root.page_count())
     } else {
         title.to_string()
     }
@@ -1733,9 +1731,9 @@ mod tests {
         });
         app.update();
         let rows = visible_rows(&mut app);
-        assert_eq!(rows[10].1, "  Shut Down");
-        assert_eq!(rows[11].1, "  Log Out");
-        assert_eq!(rows[12].1, "> Graphics");
+        assert_eq!(rows[10].1, " Shut Down");
+        assert_eq!(rows[11].1, " Log Out");
+        assert_eq!(rows[12].1, ">Graphics");
         let dynamic = app.world().resource::<DynamicMenu>();
         assert_eq!(entry_label(MenuKind::Root, 24, dynamic), "Graphics");
         assert_eq!(entries_for(MenuKind::Root, false, dynamic)[24], "Graphics");
@@ -1798,7 +1796,7 @@ mod tests {
                 query
                     .iter(app.world())
                     .any(|(text, color, node)| node.display != Display::None
-                        && text.0 == format!("> {label}")
+                        && text.0 == format!(">{label}")
                         && color.0 == theme::MUTED),
                 "{label}"
             );
@@ -1851,16 +1849,38 @@ mod tests {
             .all(|l| l.linebreak == LineBreak::NoWrap));
     }
 
+    /// Every root label, with its one-cell cursor, fits the root pane's text
+    /// area in both profiles, and the title uses only ASCII (kuluu-next-q7y.12).
+    #[test]
+    fn root_labels_and_title_fit_the_reference_column() {
+        use super::super::command_menu::{CommandMenuModelPlugin, CommandMenuProfile};
+        let (padding, text_px) = pane_style_for(MenuKind::Root);
+        let Val::Px(pad) = padding.left else { panic!("px padding") };
+        let room = pane_width_for(MenuKind::Root) - 2.0 * pad;
+        for profile in [CommandMenuProfile::Baseline, CommandMenuProfile::Enhanced] {
+            let mut app = root_menu_app(0);
+            app.add_plugins(CommandMenuModelPlugin { profile });
+            app.update();
+            let dynamic = app.world().resource::<DynamicMenu>().clone();
+            for label in dynamic.root.entries() {
+                let width = (label.chars().count() + 1) as f32 * text_px * style::MONO_ADVANCE_EM;
+                assert!(width <= room, "{profile:?} {label}: {width} > {room}");
+            }
+            let title = title_text(&mut app);
+            assert!(title.is_ascii(), "{title}");
+        }
+    }
+
     #[test]
     fn single_pane_shows_only_the_cursors_root_page() {
         // Cursor on page 1 (Status at index 0): only page-1 entries render, and
-        // the title carries the ‹1/2› marker.
+        // the title carries the 1/2 marker.
         let mut app = root_menu_app(0);
         assert!(title_text(&mut app).contains("Commands"));
         assert!(title_text(&mut app).contains("1/2"));
         let rows = visible_rows(&mut app);
         assert_eq!(rows.len(), ROOT_PAGE_1_LEN, "only page 1 rows: {rows:?}");
-        assert_eq!(rows[0].1, "> Status");
+        assert_eq!(rows[0].1, ">Status");
         assert!(rows.iter().any(|(_, t)| t.contains("Map")));
         assert!(
             !rows.iter().any(|(_, t)| t.contains("Config")),
