@@ -18,8 +18,7 @@ pub use check::bazaar_mode_sync_system;
 use check::{handle_bazaar_key, handle_check_key};
 
 mod auction;
-pub use auction::auction_mode_sync_system;
-use auction::{auction_click, handle_auction_key};
+pub use auction::AuctionUiPlugin;
 
 mod delivery;
 pub use delivery::DeliveryUiPlugin;
@@ -153,10 +152,6 @@ pub struct SlashWriters<'w, 's> {
     pub trade_state: ResMut<'w, kuluu_render::hud::trade::TradeState>,
 
     pub trade_intent: MessageWriter<'w, kuluu_render::hud::trade::TradeIntent>,
-
-    pub auction_state: ResMut<'w, kuluu_render::hud::auction::AuctionScreenState>,
-
-    pub auction_inv: Res<'w, kuluu_render::hud::auction::AuctionSellInventory>,
 
     pub fishing_spot: Res<'w, kuluu_render::fishing_spot::FishingSpot>,
 
@@ -584,18 +579,8 @@ pub(crate) fn text_input_system(
             }
             // ShopUiPlugin's shop_input_system owns these keys.
             InputMode::Shop => {}
-            InputMode::Auction => {
-                if let Some(next) = handle_auction_key(
-                    &ev.logical_key,
-                    &bindings,
-                    &mut slash_writers.auction_state,
-                    &mut scene_state,
-                    &slash_writers.auction_inv,
-                    &cmd_tx.0,
-                ) {
-                    *mode = next;
-                }
-            }
+            // AuctionUiPlugin's auction_input_system owns these keys.
+            InputMode::Auction => {}
         }
     }
 }
@@ -1784,14 +1769,11 @@ pub struct MouseNavEvents<'w, 's> {
     pub target_action:
         MessageReader<'w, 's, kuluu_render::hud::target_action_menu::TargetActionActivated>,
     pub sort_req: MessageReader<'w, 's, kuluu_render::hud::item_detail::InventorySortRequested>,
-    pub auction: MessageReader<'w, 's, kuluu_render::hud::auction::AuctionRowActivated>,
 }
 
 #[allow(clippy::too_many_arguments)]
 pub fn mouse_nav_dispatch_system(
     mut events: MouseNavEvents,
-    mut auction_screen: ResMut<kuluu_render::hud::auction::AuctionScreenState>,
-    auction_inv: Res<kuluu_render::hud::auction::AuctionSellInventory>,
     cmd_tx: Res<CommandTx>,
     mut bindings: ResMut<Bindings>,
     mut keybinds_state: ResMut<KeybindsStateRes>,
@@ -1914,21 +1896,6 @@ pub fn mouse_nav_dispatch_system(
             container: ev.container,
         }) {
             push_system_chat_line(&mut scene_state, format!("sort dropped (channel): {e}"));
-        }
-    }
-
-    for ev in events.auction.read() {
-        if matches!(*mode, InputMode::Auction) {
-            if let Some(next) = auction_click(
-                ev.region,
-                ev.slot,
-                &mut auction_screen,
-                &mut scene_state,
-                &auction_inv,
-                &cmd_tx.0,
-            ) {
-                *mode = next;
-            }
         }
     }
 }

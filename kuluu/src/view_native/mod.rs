@@ -571,6 +571,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         key_items::KeyItemsUiPlugin,
         text_input::DeliveryUiPlugin,
         text_input::ShopUiPlugin,
+        text_input::AuctionUiPlugin,
     ));
     app.add_plugins(CommandMenuPlugins.build().set(CommandMenuModelPlugin {
         profile: menu_profile,
@@ -639,7 +640,6 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         (
             text_input::dialog_mode_sync_system,
             text_input::bazaar_mode_sync_system,
-            text_input::auction_mode_sync_system,
             text_input::event_map_sync_system,
             input::handle_input_system,
             text_input::text_input_system,

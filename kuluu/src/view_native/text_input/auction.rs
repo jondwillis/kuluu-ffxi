@@ -6,6 +6,125 @@ use kuluu_render::hud::auction::{
 };
 use kuluu_render::hud::digit_spinner::DigitSpinner;
 
+/// Owns the auction screen's open/close reconciliation, fee-quote promotion,
+/// key and pointer routing, and logout cleanup (kuluu-next-7m8.2). The
+/// session keeps AuctionFlow and search transport; the HUD keeps
+/// presentation. Without this plugin the client never enters
+/// `InputMode::Auction`.
+pub struct AuctionUiPlugin;
+
+impl Plugin for AuctionUiPlugin {
+    fn build(&self, app: &mut App) {
+        use crate::view_native::{input, AppPhase};
+        app.init_resource::<AuctionScreenState>()
+            .init_resource::<AuctionSellInventory>()
+            .init_resource::<AuctionSyncCursor>()
+            .add_message::<auction::AuctionRowActivated>()
+            .add_systems(
+                Update,
+                (
+                    auction_mode_sync_system
+                        .after(super::bazaar_mode_sync_system)
+                        .before(super::event_map_sync_system),
+                    // After the shared dispatcher, which ignores Auction mode: a key
+                    // that closes the screen must not reach world handling.
+                    (auction_input_system, auction_mouse_system)
+                        .chain()
+                        .after(super::text_input_system)
+                        .after(super::mouse_nav_dispatch_system)
+                        .before(input::dispatch_target_change_system),
+                )
+                    .run_if(in_state(AppPhase::InGame)),
+            )
+            .add_systems(OnExit(AppPhase::InGame), reset_auction_screen);
+    }
+}
+
+/// The open-edge cursor and the last activated server generation. Reset on
+/// logout so the next session's first open activates the screen.
+#[derive(Resource, Default)]
+pub struct AuctionSyncCursor {
+    event_cursor: u64,
+    seen_generation: u32,
+}
+
+/// Routes keys to the auction screen while its mode is active. Keys after the
+/// one that closes the screen are dropped for that frame. The cutscene input
+/// lock keeps priority.
+#[allow(clippy::too_many_arguments)]
+fn auction_input_system(
+    mut events: KeyEventStreams,
+    mut mode: ResMut<InputMode>,
+    cutscene_mode: Res<kuluu_render::cutscene::CutsceneMode>,
+    bindings: Res<Bindings>,
+    cmd_tx: Res<CommandTx>,
+    mut scene_state: ResMut<SceneState>,
+    mut screen: ResMut<AuctionScreenState>,
+    inv: Res<AuctionSellInventory>,
+) {
+    let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
+    let keys = events.keyboard.read().chain(pad_synth.iter());
+    if cutscene_mode.active && scene_state.snapshot.dialog.is_some() {
+        return;
+    }
+    for ev in keys {
+        if !matches!(*mode, InputMode::Auction) {
+            return;
+        }
+        if ev.state != ButtonState::Pressed {
+            continue;
+        }
+        if let Some(next) = handle_auction_key(
+            &ev.logical_key,
+            &bindings,
+            &mut screen,
+            &mut scene_state,
+            &inv,
+            &cmd_tx.0,
+        ) {
+            *mode = next;
+        }
+    }
+}
+
+/// A clicked row answers as Enter would on it.
+fn auction_mouse_system(
+    mut activated: MessageReader<auction::AuctionRowActivated>,
+    mut mode: ResMut<InputMode>,
+    cmd_tx: Res<CommandTx>,
+    mut scene_state: ResMut<SceneState>,
+    mut screen: ResMut<AuctionScreenState>,
+    inv: Res<AuctionSellInventory>,
+) {
+    for ev in activated.read() {
+        if matches!(*mode, InputMode::Auction) {
+            if let Some(next) = auction_click(
+                ev.region,
+                ev.slot,
+                &mut screen,
+                &mut scene_state,
+                &inv,
+                &cmd_tx.0,
+            ) {
+                *mode = next;
+            }
+        }
+    }
+}
+
+/// A screen left open across logout does not carry into the next session.
+fn reset_auction_screen(
+    mut mode: ResMut<InputMode>,
+    mut screen: ResMut<AuctionScreenState>,
+    mut cursor: ResMut<AuctionSyncCursor>,
+) {
+    if matches!(*mode, InputMode::Auction) {
+        *mode = InputMode::World;
+    }
+    screen.close();
+    cursor.seen_generation = 0;
+}
+
 /// Drive `InputMode` in lock-step with the AH counter:
 /// - the s2c Open push arrives as an edge-triggered `ViewerEvent` (the
 ///   snapshot's `open` flag stays true until zone change, so a repeat visit is
@@ -15,8 +134,7 @@ use kuluu_render::hud::digit_spinner::DigitSpinner;
 pub fn auction_mode_sync_system(
     state: Res<SceneState>,
     events: Res<kuluu_render::EventLog>,
-    mut cursor: Local<u64>,
-    mut seen_generation: Local<u32>,
+    mut sync: ResMut<AuctionSyncCursor>,
     mut mode: ResMut<InputMode>,
     mut screen: ResMut<kuluu_render::hud::auction::AuctionScreenState>,
 ) {
@@ -24,7 +142,7 @@ pub fn auction_mode_sync_system(
     let len = events.recent.len() as u64;
     let first_global = total - len;
     let mut opened = false;
-    for i in (*cursor).max(first_global)..total {
+    for i in sync.event_cursor.max(first_global)..total {
         if matches!(
             events.recent[(i - first_global) as usize],
             kuluu_snapshot::ViewerEvent::AuctionMenuOpened
@@ -32,12 +150,12 @@ pub fn auction_mode_sync_system(
             opened = true;
         }
     }
-    *cursor = total;
+    sync.event_cursor = total;
     // A lagged event stream can drop the Open edge; the snapshot generation
     // still records it, so each server open activates the screen exactly once.
     let generation = state.snapshot.auction.open_generation;
-    if generation != *seen_generation {
-        *seen_generation = generation;
+    if generation != sync.seen_generation {
+        sync.seen_generation = generation;
         opened |= state.snapshot.auction.open;
     }
 
@@ -138,7 +256,7 @@ fn browse(
 /// root closes the UI client-side (retail keeps no server-side "closed"
 /// notion).
 #[allow(clippy::too_many_arguments)]
-pub(super) fn handle_auction_key(
+fn handle_auction_key(
     key: &Key,
     bindings: &Bindings,
     screen: &mut AuctionScreenState,
@@ -709,7 +827,7 @@ fn open_sell_price(
 }
 
 /// Mouse click on an AH row: land the cursor there, then confirm.
-pub(super) fn auction_click(
+fn auction_click(
     region: AhRegion,
     slot: usize,
     screen: &mut AuctionScreenState,
@@ -1099,6 +1217,7 @@ mod tests {
                 .init_resource::<SceneState>()
                 .insert_resource(InputMode::World)
                 .init_resource::<kuluu_render::hud::auction::AuctionScreenState>()
+                .init_resource::<AuctionSyncCursor>()
                 .add_systems(Update, auction_mode_sync_system);
             Self {
                 _runtime: runtime,
@@ -1205,5 +1324,97 @@ mod tests {
         assert!(!h.in_auction(), "zone change closes the auction screen");
         h.deliver(&[Ev::AuctionMenuOpened], 2);
         assert!(h.in_auction());
+    }
+}
+
+#[cfg(test)]
+mod plugin_tests {
+    use super::*;
+    use crate::view_native::AppPhase;
+
+    fn app(with_plugin: bool) -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
+        let (cmd_tx, cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(8);
+        let mut app = super::super::cs_input_lock_tests::gate_app(cmd_tx);
+        app.insert_resource(InputMode::World);
+        app.add_plugins(bevy::state::app::StatesPlugin)
+            .init_state::<AppPhase>();
+        if with_plugin {
+            app.add_plugins(AuctionUiPlugin);
+        }
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::InGame);
+        app.update();
+        (app, cmd_rx)
+    }
+
+    fn server_open(app: &mut App, generation: u32) {
+        let mut scene = app.world_mut().resource_mut::<SceneState>();
+        scene.snapshot.auction.open = true;
+        scene.snapshot.auction.open_generation = generation;
+        app.update();
+    }
+
+    fn press(app: &mut App, key: Key) {
+        app.world_mut()
+            .resource_mut::<Messages<KeyboardInput>>()
+            .write(KeyboardInput {
+                key_code: bevy::input::keyboard::KeyCode::Escape,
+                logical_key: key,
+                state: ButtonState::Pressed,
+                text: None,
+                repeat: false,
+                window: Entity::PLACEHOLDER,
+            });
+        app.update();
+    }
+
+    fn mode(app: &App) -> InputMode {
+        app.world().resource::<InputMode>().clone()
+    }
+
+    /// Escape at the root closes the screen once; the shared dispatcher does not
+    /// also see it as a world key.
+    #[test]
+    fn plugin_owns_auction_keys() {
+        let (mut app, mut rx) = app(true);
+        server_open(&mut app, 1);
+        assert!(matches!(mode(&app), InputMode::Auction));
+        press(&mut app, Key::Escape);
+        assert!(matches!(mode(&app), InputMode::World));
+        assert!(!app.world().resource::<AuctionScreenState>().active);
+        assert!(std::iter::from_fn(|| rx.try_recv().ok()).next().is_none());
+    }
+
+    /// The next session's first open activates the screen even when its
+    /// generation matches the one the previous session ended on.
+    #[test]
+    fn logout_resets_activation_for_the_next_session() {
+        let (mut app, _rx) = app(true);
+        server_open(&mut app, 1);
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::Launcher);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .auction = Default::default();
+        app.update();
+        assert!(matches!(mode(&app), InputMode::World));
+        assert!(!app.world().resource::<AuctionScreenState>().active);
+
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::InGame);
+        app.update();
+        server_open(&mut app, 1);
+        assert!(matches!(mode(&app), InputMode::Auction));
+    }
+
+    #[test]
+    fn omitting_the_plugin_never_enters_auction_mode() {
+        let (mut app, _rx) = app(false);
+        server_open(&mut app, 1);
+        assert!(matches!(mode(&app), InputMode::World));
     }
 }
