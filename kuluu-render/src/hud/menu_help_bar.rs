@@ -164,6 +164,10 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
 /// are retail-confirmed (kuluu-5ndh capture); the rest are provisional
 /// retail-style phrasing pending captures (tracked on kuluu-5ndh).
 fn root_entry_help(label: &str) -> &'static str {
+    if menu::root_entry_disabled(label) {
+        return "This command is not available yet.";
+    }
+
     match label {
         "Magic" => "Cast magic.",
         "Abilities" => "Use abilities.",

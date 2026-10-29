@@ -175,9 +175,63 @@ Against the baseline-profile captures, the offscreen harness scores 1.000 on all
 ## Unresolved
 
 - The name-over-bar treatment is measured only by geometry. The reference name also touches the bar top by about 3 px.
-- Font face. The reference uses an outlined bitmap-style font. The native face is not matched (kuluu-next-q7y.5).
+- Font face: FiraMono is an intended difference, approved on 2026-10-28 (kuluu-next-q7y.9).
 - The windowed native capture defect (kuluu-next-hn1) blocks a matched 1280x720 native capture.
 - The reference character changed between sessions (level 1 HP 34, then level 2 HP 49).
 - Panel chrome (kuluu-next-q7y.6, `hud/chrome.rs`): fill, scanlines, rules, and the idle unframed Network follow the reference. Lower fill means match within 1 level (Solo (40,36,75) vs (40,36,76)). Bar end-cap art is not drawn.
 - The reference full-HP bar is pink (255,155,155); native keeps its green HP ramp. Only the 100% color is observed.
-- The native root Commands list has 8 entries; the reference has 12 per page.
+- Commands now preserves both reference page orders. Nine unavailable screens render muted and ignore confirmation (kuluu-next-q7y.10).
+  Graphics and optional Debug remain native additions after Communication.
+  Inspected captures: `artifacts/hud-baseline-20261028/p1-continuation/menu1/` and `menu2/nat-05-menu-help.png`.
+- Fidelity requires geometry and image similarity, per the 2026-10-28 user decision.
+  Measure SSIM only on opaque regions or matched fixed scenes.
+  The provisional controlled-region SSIM threshold is 0.85, recorded before future measurements.
+  Prior translucent-scene SSIM values do not establish acceptance.
+
+
+## P1 continuation on 2026-10-28
+
+Commands preserves both reference page orders. Nine unavailable entries are muted and inert.
+The baseline FiraMono selection remains intentional.
+
+The harness exports computed text foreground colors alongside layout bounds.
+The edge-contrast check uses those colors to exclude unrelated colored bars from its glyph mask.
+Older captures retain the luminance-only fallback. Thresholds remain unchanged.
+Ten measurement controls pass, including colored bars, missing glyphs, and unoutlined text.
+This measurement correction does not establish readability acceptance.
+
+Fresh bright-scene results use the original production stroke, after experimental changes were reverted:
+
+| Display scale | Geometry | Remaining edge-contrast failures |
+| --- | --- | --- |
+| 1 | 1.000 | Solo name 2.77 |
+| 2 | 0.988 | Solo name 2.90; Solo title 2.53 |
+
+Evidence: `artifacts/hud-baseline-20261028/p1-continuation/measured-bright-x1/` and `measured-bright-x2/`.
+The edge-contrast threshold remains 3.0. Readability acceptance remains open.
+
+A private local test account and character, Readability, were created for party checks.
+Two reference clients formed a party using `/pcmd add Readability` and `/join`.
+The reference displayed the remote member's name and zone instead of resource bars.
+Captures: `ref-party-leader.png` and `ref-party-member.png` under the continuation evidence directory.
+Native invite/join controls are absent; `kuluu-next-5te` tracks that prerequisite.
+Live native party comparison remains unverified. All owned reference clients exited after checks.
+
+
+## Native readability correction: kuluu-next-cwp
+
+Outlined status text now uses opaque rasterization for glyphs and stroke copies.
+FiraMono, font sizes, stroke offsets, layout, and HudPlugin ownership remain unchanged.
+This native readability choice produces sharper pixel edges. Reference appearance acceptance remains open.
+
+Twenty-four rendered scenarios pass the unchanged overlap and contrast gates.
+Coverage includes bright and dark scenes at display scales 1 and 2.
+Six-member bright-scene captures cover truncated long names, zero resources, and full values.
+The minimum edge ratio is 9.93; the threshold remains 3.0.
+Solo computed-layout exports are identical before and after this correction at both scales.
+Inspected full frames and enlarged status crops confirm legible glyphs and separated rows.
+
+Evidence: `artifacts/hud-baseline-20261028/opaque-outline/`, including `results.json`.
+The `crisp-x1`, `crisp-x2`, `dark-x1`, `dark-x2`, and `party-x1/x2` directories contain retained results.
+Earlier dense-sample and stroke-only experiments failed and are excluded from acceptance.
+Live native party verification, controlled SSIM, and reference bar palette acceptance remain open.

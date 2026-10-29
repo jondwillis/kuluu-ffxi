@@ -21,30 +21,31 @@ pub const ROOT_CURRENT_TIME: &str = "Current Time";
 pub const ROOT_COMMUNICATION: &str = "Communication";
 pub const COMM_EMOTE_LIST: &str = "Emote List";
 
-/// Retail's Command menu is a single pane with two pages, flipped with "-" (or
-/// the Left/Right arrows). ROOT_ENTRIES is page 1 followed by page 2; the page a
-/// cursor is on is derived from its index (root_page_bounds), so no separate page
-/// state is needed. Order mirrors retail HorizonXI for the commands we implement
-/// (Synthesis/Trade/Linkshell/Region Info/Missions/Quests/View House/Bazaar/Help
-/// Desk are dropped; Graphics/Debug are ours, grouped with the page-2 config-like
-/// commands). The Debug entry renders only when built with `--features
-/// debug-menu` — opt-in and off by default, so retail parity holds as long as
-/// shipped builds do not enable the flag; local test batches (build_cowland.bat)
-/// pass it on RELEASE builds on purpose.
+/// Commands uses two pages in the observed reference order.
+/// Missing screens remain visible and inert. Graphics and Debug are native additions.
 const ROOT_ENTRIES: &[&str] = &[
     // Page 1
     "Status",
     "Equipment",
     "Magic",
     "Items",
+    "Synthesis",
     "Abilities",
     "Party",
+    "Trade",
     "Search",
+    "Linkshell",
+    "Region Info",
     "Map",
     // Page 2
+    "Missions",
+    "Quests",
     "Key Items",
+    "View House",
+    "Bazaar",
     "Macros",
     "Config",
+    "Help Desk",
     ROOT_CURRENT_TIME,
     ROOT_COMMUNICATION,
     "Graphics",
@@ -54,7 +55,24 @@ const ROOT_ENTRIES: &[&str] = &[
     ROOT_LOG_OUT,
 ];
 
-const ROOT_PAGE_1_LEN: usize = 8;
+const ROOT_PAGE_1_LEN: usize = 12;
+
+/// Reference entries whose native screens are unavailable.
+/// Confirmation leaves the current menu and session state unchanged.
+pub fn root_entry_disabled(label: &str) -> bool {
+    matches!(
+        label,
+        "Synthesis"
+            | "Trade"
+            | "Linkshell"
+            | "Region Info"
+            | "Missions"
+            | "Quests"
+            | "View House"
+            | "Bazaar"
+            | "Help Desk"
+    )
+}
 
 /// The half-open `[start, end)` range of `ROOT_ENTRIES` the page containing
 /// `cursor` occupies. The Command menu shows one page at a time; "-" and the
@@ -1399,7 +1417,14 @@ pub fn update_main_menu(
         );
 
         let is_cursor = view.cursor == list_idx;
-        let (want, want_color, want_bg) = if is_cursor {
+        let disabled = view.kind == MenuKind::Root && root_entry_disabled(&label_owned);
+        let (want, want_color, want_bg) = if disabled {
+            (
+                format!("{} {body}", if is_cursor { ">" } else { " " }),
+                theme::MUTED,
+                Color::NONE,
+            )
+        } else if is_cursor {
             (format!("> {body}"), theme::CURSOR, Color::NONE)
         } else {
             (format!("  {body}"), theme::TEXT, Color::NONE)
@@ -1750,6 +1775,69 @@ mod tests {
             .collect();
         rows.sort_by_key(|(slot, _)| *slot);
         rows
+    }
+
+    #[test]
+    fn reference_root_entries_keep_order_and_missing_screens_are_muted() {
+        assert_eq!(
+            &ROOT_ENTRIES[..ROOT_PAGE_1_LEN],
+            &[
+                "Status",
+                "Equipment",
+                "Magic",
+                "Items",
+                "Synthesis",
+                "Abilities",
+                "Party",
+                "Trade",
+                "Search",
+                "Linkshell",
+                "Region Info",
+                "Map",
+            ]
+        );
+        let reference_page_two = ROOT_ENTRIES[ROOT_PAGE_1_LEN..]
+            .iter()
+            .copied()
+            .filter(|entry| !matches!(*entry, "Graphics" | "Debug"))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            reference_page_two,
+            [
+                "Missions",
+                "Quests",
+                "Key Items",
+                "View House",
+                "Bazaar",
+                "Macros",
+                "Config",
+                "Help Desk",
+                "Current Time",
+                "Communication",
+                "Shut Down",
+                "Log Out"
+            ]
+        );
+        for label in ROOT_ENTRIES
+            .iter()
+            .copied()
+            .filter(|label| root_entry_disabled(label))
+        {
+            let cursor = ROOT_ENTRIES
+                .iter()
+                .position(|entry| *entry == label)
+                .unwrap();
+            let mut app = root_menu_app(cursor);
+            let mut query = app.world_mut().query::<(&Text, &TextColor, &Node)>();
+            assert!(
+                query
+                    .iter(app.world())
+                    .any(|(text, color, node)| node.display != Display::None
+                        && text.0 == format!("> {label}")
+                        && color.0 == theme::MUTED),
+                "{label}"
+            );
+        }
     }
 
     #[test]

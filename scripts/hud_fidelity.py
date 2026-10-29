@@ -101,7 +101,7 @@ def text_contrast(image, box, pixel_scale):
     return (hi + 0.05) / (lo + 0.05)
 
 
-def surround_contrast(image, box, pixel_scale):
+def surround_contrast(image, box, pixel_scale, foreground=None):
     """WCAG ratio between glyph pixels and the pixels that touch them.
 
     Glyph pixels are the bright ones: above the midpoint between the box median
@@ -109,6 +109,7 @@ def surround_contrast(image, box, pixel_scale):
     edge; its median is the background the eye separates the glyph from. An
     outline passes only where it actually surrounds the glyph; a glyph on a
     similar background fails, which a 5th-percentile shadow cannot hide.
+    Optional foreground RGB comes from TextColor and excludes unrelated bars.
     """
     x0, y0, x1, y1 = (int(round(v * pixel_scale)) for v in box)
     rgb = image.convert('RGB')
@@ -124,10 +125,14 @@ def surround_contrast(image, box, pixel_scale):
     median = inside[len(inside) // 2]
     threshold = median + 0.5 * (peak - median)
     glyph = {k for k, v in lum.items() if v >= threshold and x0 <= k[0] <= x1 and y0 <= k[1] <= y1}
+    if foreground is not None:
+        # Exclude bright bars or scene pixels inside an overlapping text box.
+        glyph = {k for k in glyph if max(abs(rgb.getpixel(k)[i] - foreground[i])
+                                         for i in range(3)) <= 48}
     edge = [lum[n] for (x, y) in glyph for n in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))
             if n in lum and n not in glyph]
     if not glyph or not edge:
-        return None
+        return 0.0 if foreground is not None else None
     edge.sort()
     background = edge[len(edge) // 2]
     glyph_lum = sorted(lum[k] for k in glyph)[len(glyph) // 2]
@@ -200,7 +205,8 @@ def gates(capture, image=None):
             ratio = text_contrast(image, text['box'], capture.get('pixel_scale', 1.0))
             if ratio is not None and ratio < CONTRAST_MIN:
                 failures.append(f'text {name} contrast {ratio:.2f} < {CONTRAST_MIN}')
-            around = surround_contrast(image, text['box'], capture.get('pixel_scale', 1.0))
+            around = surround_contrast(image, text['box'], capture.get('pixel_scale', 1.0),
+                                       text.get('foreground'))
             if around is not None and around < SURROUND_MIN:
                 failures.append(f'text {name} surround contrast {around:.2f} < {SURROUND_MIN}')
     return failures

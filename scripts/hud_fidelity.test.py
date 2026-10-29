@@ -46,6 +46,24 @@ class EdgeContrast(unittest.TestCase):
             hf.surround_contrast(label((200, 200, 200), True), self.BOX, 1.0),
         )
 
+    def test_foreground_mask_ignores_a_bright_colored_bar(self):
+        image = label((200, 200, 200), True)
+        ImageDraw.Draw(image).rectangle((5, 15, 41, 17), fill=(50, 255, 50))
+        self.assertGreater(hf.surround_contrast(image, self.BOX, 1.0, [255, 255, 255]), hf.SURROUND_MIN)
+
+    def test_expected_color_does_not_excuse_unoutlined_text(self):
+        self.assertLess(hf.surround_contrast(label((200, 200, 200), False), self.BOX, 1.0,
+                                            [255, 255, 255]), hf.SURROUND_MIN)
+
+    def test_absent_expected_glyphs_fail(self):
+        image = Image.new('RGB', (60, 20), (50, 255, 50))
+        self.assertEqual(hf.surround_contrast(image, self.BOX, 1.0, [255, 255, 255]), 0.0)
+
+    def test_colored_foreground_is_supported(self):
+        image = Image.new('RGB', (60, 20), (30, 30, 30))
+        ImageDraw.Draw(image).text((5, 4), 'Solo', fill=(255, 255, 0))
+        self.assertGreater(hf.surround_contrast(image, self.BOX, 1.0, [255, 255, 0]), hf.SURROUND_MIN)
+
 
 class Similarity(unittest.TestCase):
     def test_identical_crops_score_one_and_different_crops_lower(self):

@@ -20,6 +20,7 @@
 //! scale-F display. (An image target scale factor other than 1 renders black
 //! in Bevy 0.20 here.) `HUD_CAPTURE_BG=bright|dark|R,G,B`
 //! sets the scene stand-in color for readability checks.
+//! `HUD_CAPTURE_MENU_PAGE=2` captures the second Commands page.
 //! `HUD_CAPTURE_PARTY=N` adds N-1 synthetic party members (long names, zero
 //! and full values) to check party growth without a second account.
 
@@ -306,6 +307,7 @@ fn export_geometry(
         &UiGlobalTransform,
         &InheritedVisibility,
         &Text,
+        &TextColor,
         Option<&party_frame::RefRowText>,
         Option<&party_frame::PartyTitle>,
         Has<target_panel::TargetHeader>,
@@ -339,7 +341,7 @@ fn export_geometry(
         );
     }
     let mut boxes = serde_json::Map::new();
-    for (node, transform, visible, text, role, title, header, target_title) in &texts {
+    for (node, transform, visible, text, color, role, title, header, target_title) in &texts {
         if !visible.get() || text.0.is_empty() || node.size().min_element() <= 0.0 {
             continue;
         }
@@ -354,7 +356,8 @@ fn export_geometry(
         };
         boxes.insert(
             name.into(),
-            serde_json::json!({"panel": panel, "box": logical_rect(node, transform, scale)}),
+            serde_json::json!({"panel": panel, "box": logical_rect(node, transform, scale),
+                "foreground": color.0.to_srgba().to_u8_array()[..3]}),
         );
     }
     let capture = serde_json::json!({
@@ -409,7 +412,13 @@ fn drive(
         target.id = matches!(scenario, Scenario::TargetOverSolo).then_some(TARGET_ID);
         *mode = match scenario {
             Scenario::ChatEditing => InputMode::Chat(ChatBuffer::with_prefix("/abxcd")),
-            Scenario::MenuHelp => InputMode::Menu(MenuStack::root()),
+            Scenario::MenuHelp => {
+                let mut stack = MenuStack::root();
+                if std::env::var("HUD_CAPTURE_MENU_PAGE").as_deref() == Ok("2") {
+                    stack.current_mut().unwrap().cursor = menu::root_other_page_cursor(0);
+                }
+                InputMode::Menu(stack)
+            }
             _ => InputMode::World,
         };
         show_help_bar(matches!(scenario, Scenario::MenuHelp), &mut bar, &mut texts);

@@ -149,6 +149,14 @@ pub(super) fn confirm_menu_at_cursor(
         return None;
     }
 
+    if kind == MenuKind::Root
+        && kuluu_render::hud::menu::root_entry_disabled(kuluu_render::hud::menu::entry_label(
+            kind, cursor, dynamic,
+        ))
+    {
+        return None;
+    }
+
     if matches!(kind, MenuKind::Root)
         && kuluu_render::hud::menu::entry_label(kind, cursor, dynamic)
             == kuluu_render::hud::menu::ROOT_CURRENT_TIME
@@ -1084,6 +1092,30 @@ mod menu_key_tests {
         world.insert_resource(MapMarkers::default());
         world.clear_trackers();
         world
+    }
+
+    #[test]
+    fn disabled_root_entries_leave_menu_and_commands_unchanged() {
+        use kuluu_render::hud::menu::{root_entries, root_entry_disabled};
+        for (cursor, label) in root_entries().iter().enumerate() {
+            if !root_entry_disabled(label) {
+                continue;
+            }
+            let mut harness = Harness::new();
+            let mut world = marker_world();
+            let mut stack = MenuStack::root();
+            stack.current_mut().unwrap().cursor = cursor;
+            let result = harness.key(
+                &Key::Enter,
+                KeyCode::Enter,
+                &mut stack,
+                world.resource_mut::<MapMarkers>(),
+            );
+            assert!(result.is_none(), "{label}");
+            assert_eq!(stack.levels.len(), 1, "{label}");
+            assert_eq!(stack.current().unwrap().cursor, cursor, "{label}");
+            assert!(harness._cmd_rx.try_recv().is_err(), "{label}");
+        }
     }
 
     /// Row 0 of Config is the "Interface" section header, so the cursor

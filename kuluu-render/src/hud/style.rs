@@ -69,6 +69,8 @@ pub struct OutlineStroke;
 
 /// Spawns outlined text: `container` takes part in layout, eight absolute
 /// stroke copies draw first, and the main text carries `main`.
+/// Rasterize both layers without smoothing so small status glyphs retain
+/// opaque edges against their outline (kuluu-next-cwp).
 pub fn spawn_outlined(
     parent: &mut ChildSpawnerCommands,
     container: Node,
@@ -82,7 +84,7 @@ pub fn spawn_outlined(
             outlined.spawn((
                 OutlineStroke,
                 Text::new(text),
-                text_font(size),
+                text_font(size).with_font_smoothing(bevy::text::FontSmoothing::None),
                 TextColor(OUTLINE_STROKE),
                 TextLayout::no_wrap(),
                 Node {
@@ -96,7 +98,7 @@ pub fn spawn_outlined(
         outlined.spawn((
             main,
             Text::new(text),
-            text_font(size),
+            text_font(size).with_font_smoothing(bevy::text::FontSmoothing::None),
             TextColor(color),
             TextLayout::no_wrap(),
         ));
