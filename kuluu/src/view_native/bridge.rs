@@ -260,7 +260,12 @@ impl SceneSource for NativeSource {
                     }
                 }
                 Err(broadcast::error::TryRecvError::Empty) => break,
-                Err(broadcast::error::TryRecvError::Lagged(_)) => continue,
+                Err(broadcast::error::TryRecvError::Lagged(skipped)) => {
+                    // Critical UI transitions recover from snapshot generations;
+                    // the skipped events themselves are gone.
+                    tracing::warn!(skipped, "native event stream lagged; events dropped");
+                    continue;
+                }
                 Err(broadcast::error::TryRecvError::Closed) => break,
             }
         }

@@ -16,6 +16,7 @@ pub fn auction_mode_sync_system(
     state: Res<SceneState>,
     events: Res<kuluu_render::EventLog>,
     mut cursor: Local<u64>,
+    mut seen_generation: Local<u32>,
     mut mode: ResMut<InputMode>,
     mut screen: ResMut<kuluu_render::hud::auction::AuctionScreenState>,
 ) {
@@ -32,6 +33,13 @@ pub fn auction_mode_sync_system(
         }
     }
     *cursor = total;
+    // A lagged event stream can drop the Open edge; the snapshot generation
+    // still records it, so each server open activates the screen exactly once.
+    let generation = state.snapshot.auction.open_generation;
+    if generation != *seen_generation {
+        *seen_generation = generation;
+        opened |= state.snapshot.auction.open;
+    }
 
     if opened && !screen.active {
         screen.open();
@@ -936,5 +944,137 @@ mod tests {
                 overlay: None
             }
         ));
+    }
+
+    /// Real NativeSource over a capacity-one bus, so a second event overflows it.
+    struct LagHarness {
+        _runtime: tokio::runtime::Runtime,
+        state: kuluu_session::state::SessionState,
+        state_tx: tokio::sync::watch::Sender<kuluu_session::state::SessionState>,
+        bus: tokio::sync::broadcast::Sender<kuluu_session::state::AgentEvent>,
+        source: crate::view_native::bridge::NativeSource,
+        app: App,
+    }
+
+    impl LagHarness {
+        fn new() -> Self {
+            use kuluu_render::SceneSource as _;
+            let runtime = tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()
+                .unwrap();
+            let state = kuluu_session::state::SessionState::default();
+            let (state_tx, state_rx) = tokio::sync::watch::channel(state.clone());
+            let (bus, rx) = tokio::sync::broadcast::channel(1);
+            let (_changes_tx, changes_rx) = tokio::sync::mpsc::unbounded_channel();
+            let mut source = crate::view_native::bridge::NativeSource::new(
+                runtime.handle(),
+                state_rx,
+                rx,
+                changes_rx,
+            );
+            let _ = source.drain_events();
+            let mut app = App::new();
+            app.init_resource::<kuluu_render::EventLog>()
+                .init_resource::<SceneState>()
+                .insert_resource(InputMode::World)
+                .init_resource::<kuluu_render::hud::auction::AuctionScreenState>()
+                .add_systems(Update, auction_mode_sync_system);
+            Self {
+                _runtime: runtime,
+                state,
+                state_tx,
+                bus,
+                source,
+                app,
+            }
+        }
+
+        /// Apply `events` to authoritative state and publish them; `noise`
+        /// cosmetic events follow on the bus to overflow it.
+        fn deliver(&mut self, events: &[kuluu_session::state::AgentEvent], noise: usize) {
+            use kuluu_render::SceneSource as _;
+            for ev in events {
+                self.state.apply_event(ev);
+                let _ = self.bus.send(ev.clone());
+            }
+            for _ in 0..noise {
+                let _ = self
+                    .bus
+                    .send(kuluu_session::state::AgentEvent::SetFps { max: 60 });
+            }
+            let _ = self.state_tx.send(self.state.clone());
+            for ev in self.source.drain_events() {
+                self.app.world_mut().resource_mut::<kuluu_render::EventLog>().push(ev);
+            }
+            self.app.world_mut().resource_mut::<SceneState>().snapshot =
+                kuluu_session::wire_translate::state_to_snapshot(&self.state);
+            self.app.update();
+        }
+
+        fn in_auction(&self) -> bool {
+            matches!(*self.app.world().resource::<InputMode>(), InputMode::Auction)
+        }
+
+        /// Esc: the screen closes locally; the server never sends a close.
+        fn close_locally(&mut self) {
+            self.app
+                .world_mut()
+                .resource_mut::<kuluu_render::hud::auction::AuctionScreenState>()
+                .close();
+            *self.app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        }
+    }
+
+    use kuluu_session::state::AgentEvent as Ev;
+
+    fn zone() -> Ev {
+        Ev::ZoneChanged {
+            from: Some(230),
+            to: 231,
+            myroom: None,
+            mog_zone_flag: false,
+        }
+    }
+
+    #[test]
+    fn auction_opens_without_lag() {
+        let mut h = LagHarness::new();
+        h.deliver(&[Ev::AuctionMenuOpened], 0);
+        assert!(h.in_auction());
+    }
+
+    #[test]
+    fn lagged_event_stream_still_opens_auction_exactly_once() {
+        let mut h = LagHarness::new();
+        h.deliver(&[Ev::AuctionMenuOpened], 3);
+        assert!(h.in_auction(), "lag erased the only activation edge");
+        h.close_locally();
+        for _ in 0..3 {
+            h.deliver(&[], 2);
+            assert!(!h.in_auction(), "one open must not reactivate after a local close");
+        }
+    }
+
+    #[test]
+    fn repeat_visits_reopen_with_and_without_lag() {
+        let mut h = LagHarness::new();
+        h.deliver(&[Ev::AuctionMenuOpened], 0);
+        h.close_locally();
+        h.deliver(&[Ev::AuctionMenuOpened], 2);
+        assert!(h.in_auction(), "second visit under lag");
+        h.close_locally();
+        h.deliver(&[Ev::AuctionMenuOpened], 0);
+        assert!(h.in_auction(), "third visit without lag");
+    }
+
+    #[test]
+    fn zone_transition_closes_and_a_later_lagged_open_recovers() {
+        let mut h = LagHarness::new();
+        h.deliver(&[Ev::AuctionMenuOpened], 0);
+        h.deliver(&[zone()], 2);
+        assert!(!h.in_auction(), "zone change closes the auction screen");
+        h.deliver(&[Ev::AuctionMenuOpened], 2);
+        assert!(h.in_auction());
     }
 }

@@ -168,6 +168,7 @@ fn bazaar_to_wire(b: &crate::state::BazaarView) -> wire::BazaarView {
 fn auction_to_wire(a: &crate::state::AuctionState) -> wire::AuctionUi {
     wire::AuctionUi {
         open: a.open,
+        open_generation: a.open_generation,
         browse: a.browse.as_ref().map(|b| wire::AhCatalogView {
             category: b.category,
             total: b.total,
@@ -1461,6 +1462,7 @@ mod tests {
         });
         s.auction = AuctionState {
             open: true,
+            open_generation: 3,
             browse: Some(AhCatalogView {
                 category: 7,
                 total: 2,

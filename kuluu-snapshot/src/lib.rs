@@ -1283,6 +1283,9 @@ pub const AH_SALES_SLOT_COUNT: usize = 7;
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AuctionUi {
     pub open: bool,
+    /// Server Open pushes so far; advances on every open, including repeats.
+    #[serde(default)]
+    pub open_generation: u32,
     pub browse: Option<AhCatalogView>,
     pub history: Option<AhHistoryView>,
     pub sales_status: [Option<AhSaleStatus>; AH_SALES_SLOT_COUNT],
@@ -2142,6 +2145,7 @@ mod tests {
         });
         AuctionUi {
             open: true,
+            open_generation: 3,
             browse: Some(AhCatalogView {
                 category: 7,
                 total: 2,
@@ -2861,7 +2865,7 @@ mod tests {
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     /// Postcard is positional, not self-describing: field ORDER and TYPES are
     /// the wire format. Any reorder/retype (and any append) changes these

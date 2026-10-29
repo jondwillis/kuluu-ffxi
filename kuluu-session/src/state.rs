@@ -696,6 +696,9 @@ pub struct AuctionState {
     /// Set by the s2c Open push; the close is client-local, so it only clears
     /// on zone change (the counter NPC is zone-local, like a bazaar seller).
     pub open: bool,
+    /// Counts server Open pushes. Consumers that miss the event edge still see
+    /// each open exactly once by comparing generations (kuluu-next-q86).
+    pub open_generation: u32,
     pub browse: Option<AhCatalogView>,
     pub history: Option<AhHistoryView>,
     pub sales_status: [Option<AhSaleStatus>; AUCTION_SLOTS],
@@ -2669,10 +2672,10 @@ impl SessionState {
                 changed
             }
             AgentEvent::AuctionMenuOpened => {
-                let changed = !self.auction.open || self.auction.busy.is_some();
                 self.auction.open = true;
+                self.auction.open_generation = self.auction.open_generation.wrapping_add(1);
                 self.auction.busy = None;
-                changed
+                true
             }
             AgentEvent::AuctionOpStarted { op } => {
                 let changed = self.auction.busy != Some(*op);
