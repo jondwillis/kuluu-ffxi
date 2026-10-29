@@ -3691,3 +3691,59 @@ mod sub_target_pick_tests {
         );
     }
 }
+#[cfg(test)]
+mod dialog_boundary_tests {
+    use super::*;
+    use kuluu_session::state::{AgentEvent, DialogState, SessionState};
+
+    /// An NPC frame open when the player zones or disconnects must release
+    /// input: the reducer drops it and mode sync returns to World
+    /// (kuluu-next-8ig).
+    #[test]
+    fn dialog_mode_returns_to_world_after_zone_change_and_disconnect() {
+        let boundaries = [
+            AgentEvent::ZoneChanged {
+                from: Some(230),
+                to: 231,
+                myroom: None,
+                mog_zone_flag: false,
+            },
+            AgentEvent::Disconnected {
+                reason: "test".into(),
+            },
+        ];
+        for boundary in boundaries {
+            let mut state = SessionState::default();
+            state.apply_event(&AgentEvent::EventDialog {
+                dialog: DialogState {
+                    event_id: 503,
+                    prompt: Some("Choose".into()),
+                    ..Default::default()
+                },
+            });
+            let mut app = App::new();
+            app.insert_resource(InputMode::World)
+                .insert_resource(SceneState {
+                    snapshot: kuluu_session::wire_translate::state_to_snapshot(&state),
+                    ..Default::default()
+                })
+                .add_systems(Update, dialog_mode_sync_system);
+            app.update();
+            assert!(matches!(
+                *app.world().resource::<InputMode>(),
+                InputMode::Dialog(_)
+            ));
+
+            state.apply_event(&boundary);
+            app.world_mut().resource_mut::<SceneState>().snapshot =
+                kuluu_session::wire_translate::state_to_snapshot(&state);
+            for _ in 0..3 {
+                app.update();
+                assert!(
+                    matches!(*app.world().resource::<InputMode>(), InputMode::World),
+                    "{boundary:?}: stale NPC frame kept input"
+                );
+            }
+        }
+    }
+}

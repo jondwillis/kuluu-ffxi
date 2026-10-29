@@ -1625,6 +1625,17 @@ impl SessionState {
     /// actually mutated. Paired with `watch::Sender::send_if_modified` in the
     /// session loop so the watch channel only signals real changes and
     /// downstream consumers (NativeSource scene rebuilds) skip no-op events.
+    /// NPC dialogue, vendor stock, and the owned pet's target index belong to
+    /// one map connection; a zone change or disconnect ends them. The pet
+    /// returns with the next authoritative owner sync.
+    fn clear_zone_scoped_interactions(&mut self) -> bool {
+        let changed = self.dialog.is_some() || self.shop.is_some() || self.self_pet_targid.is_some();
+        self.dialog = None;
+        self.shop = None;
+        self.self_pet_targid = None;
+        changed
+    }
+
     pub fn apply_event(&mut self, event: &AgentEvent) -> bool {
         match event {
             AgentEvent::Connected {
@@ -1692,6 +1703,7 @@ impl SessionState {
                 self.self_casting = None;
                 self.self_server_status = 0;
                 self.cs_mount_armed = false;
+                self.clear_zone_scoped_interactions();
 
                 // Wide-scan is per-zone (server rebuilds it from the new zone's
                 // entities); drop stale entries/track on any zone change or
@@ -1953,6 +1965,7 @@ impl SessionState {
                 changed
             }
             AgentEvent::Disconnected { .. } => {
+                let cleared = self.clear_zone_scoped_interactions();
                 let changed = self.stage != Stage::Disconnected
                     || self.diagnostics.stage != Some(Stage::Disconnected)
                     || self.logout_countdown.is_some()
@@ -1968,7 +1981,7 @@ impl SessionState {
                 self.logout_countdown = None;
                 self.voyage = None;
                 self.widescan = WidescanList::default();
-                changed
+                changed || cleared
             }
 
             AgentEvent::Error { message } => {

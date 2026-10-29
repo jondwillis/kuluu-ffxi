@@ -2874,6 +2874,65 @@ fn legacy_clock_hold_event_uses_hour_only_defaults() {
     ));
 }
 
+/// A session holding an NPC frame, vendor stock, and an owned pet index.
+fn session_with_zone_scoped_interactions() -> SessionState {
+    let mut s = SessionState::default();
+    s.apply_event(&AgentEvent::EventDialog {
+        dialog: DialogState {
+            event_id: 503,
+            prompt: Some("Choose".into()),
+            ..Default::default()
+        },
+    });
+    s.apply_event(&AgentEvent::ShopUpdated {
+        shop: ShopState {
+            opened: true,
+            ..Default::default()
+        },
+    });
+    s.apply_event(&AgentEvent::OwnPetSynced { targid: Some(17) });
+    s
+}
+
+/// Dialogue, vendor stock, and the pet's target index end with their map
+/// connection (kuluu-next-8ig, kuluu-next-7m7, kuluu-next-a7m).
+#[test]
+fn zone_scoped_interactions_clear_on_zone_change_and_disconnect() {
+    let zone = AgentEvent::ZoneChanged {
+        from: Some(230),
+        to: 231,
+        myroom: None,
+        mog_zone_flag: false,
+    };
+    let disconnect = AgentEvent::Disconnected {
+        reason: "test".into(),
+    };
+    for boundary in [zone, disconnect] {
+        let mut s = session_with_zone_scoped_interactions();
+        assert!(s.apply_event(&boundary), "{boundary:?} must report the change");
+        assert!(s.dialog.is_none(), "{boundary:?} kept the NPC frame");
+        assert!(s.shop.is_none(), "{boundary:?} kept the vendor stock");
+        assert!(s.self_pet_targid.is_none(), "{boundary:?} kept the pet index");
+        let snap = crate::wire_translate::state_to_snapshot(&s);
+        assert!(snap.dialog.is_none() && snap.shop.is_none() && snap.self_pet_targid.is_none());
+    }
+}
+
+/// After zoning, the pet returns only through a fresh owner sync.
+#[test]
+fn pet_index_returns_with_the_next_owner_sync() {
+    let mut s = session_with_zone_scoped_interactions();
+    s.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(230),
+        to: 231,
+        myroom: None,
+        mog_zone_flag: false,
+    });
+    assert!(s.self_pet_targid.is_none());
+    assert!(s.apply_event(&AgentEvent::OwnPetSynced { targid: Some(23) }));
+    assert_eq!(s.self_pet_targid, Some(23));
+}
+
 /// An open delivery box, its parcels, and the recipient belong to one map
 /// connection. Zoning or disconnecting must not hand them to the next one.
 #[test]

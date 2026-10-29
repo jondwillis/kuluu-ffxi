@@ -12,7 +12,10 @@ use kuluu_render::hud::shop::{
 /// - the window opens when the stock arrives and closes when it goes away;
 /// - a zone change takes the vendor with it (the retail shop table lives in
 ///   GC_ZONE — research/XIClient GC_ZONE::gcShop), and a zone change is not an
-///   `AppPhase` transition, so no state-exit cleanup fires for us (kuluu-oe8y);
+///   `AppPhase` transition, so no state-exit cleanup fires for us (kuluu-oe8y).
+///   The session reducer drops the old stock at the boundary, so a shop seen
+///   after a zone change is a new vendor: the old window and its dismissal
+///   latch retire, and the new stock opens normally (kuluu-next-7m7);
 /// - walking out of the vendor's trigger range ends the conversation, at the
 ///   same distance LSB requires to start one
 ///   (vendor/server/src/map/packets/c2s/0x01a_action.cpp Trigger).
@@ -32,6 +35,13 @@ pub fn shop_mode_sync_system(
         *last_zone = zone;
     }
 
+    if zoned {
+        screen.reset();
+        if matches!(*mode, InputMode::Shop) {
+            *mode = InputMode::World;
+        }
+    }
+
     let Some(shop) = state.snapshot.shop.as_ref() else {
         if screen.dismissed || matches!(*mode, InputMode::Shop) {
             screen.reset();
@@ -46,11 +56,6 @@ pub fn shop_mode_sync_system(
         if matches!(*mode, InputMode::Shop) {
             *mode = InputMode::World;
         }
-        return;
-    }
-
-    if zoned {
-        close_shop(&cmd_tx, &mut mode, &mut screen);
         return;
     }
 
@@ -559,5 +564,63 @@ mod tests {
         app.world_mut().resource_mut::<SceneState>().snapshot.shop = None;
         app.update();
         assert!(!app.world().resource::<ShopScreenState>().dismissed);
+    }
+
+    fn shop_scene(zone: u16, vendor_id: Option<u32>) -> SceneState {
+        SceneState {
+            snapshot: SceneSnapshot {
+                zone_id: Some(zone),
+                shop: vendor_id.map(|vendor_id| kuluu_snapshot::ShopState {
+                    opened: true,
+                    vendor_id,
+                    ..Default::default()
+                }),
+                ..Default::default()
+            },
+            ..Default::default()
+        }
+    }
+
+    /// Vendor A is dismissed, the player zones, and vendor B's stock arrives
+    /// (in the same frame or after an empty one). B opens normally, with no
+    /// state inherited from A and no close sent into the new zone.
+    #[test]
+    fn a_new_vendor_after_zoning_opens_despite_the_old_dismissal() {
+        for empty_frame_between in [false, true] {
+            let (tx, mut rx) = tokio::sync::mpsc::channel(8);
+            let mut app = App::new();
+            app.init_resource::<InputMode>()
+                .init_resource::<ShopScreenState>()
+                .insert_resource(CommandTx(tx))
+                .insert_resource(shop_scene(245, Some(0)));
+            app.add_systems(Update, shop_mode_sync_system);
+            app.update();
+            assert!(matches!(*app.world().resource::<InputMode>(), InputMode::Shop));
+
+            {
+                let mut screen = app.world_mut().resource_mut::<ShopScreenState>();
+                screen.cursor = 3;
+                screen.dismiss();
+            }
+            *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+            app.update();
+            assert!(matches!(*app.world().resource::<InputMode>(), InputMode::World));
+
+            if empty_frame_between {
+                app.insert_resource(shop_scene(246, None));
+                app.update();
+                assert!(matches!(*app.world().resource::<InputMode>(), InputMode::World));
+            }
+            app.insert_resource(shop_scene(246, Some(0)));
+            app.update();
+            assert!(
+                matches!(*app.world().resource::<InputMode>(), InputMode::Shop),
+                "vendor B stayed hidden behind A's dismissal (empty frame: {empty_frame_between})"
+            );
+            let screen = app.world().resource::<ShopScreenState>();
+            assert!(!screen.dismissed);
+            assert_eq!(screen.cursor, 0, "B must not inherit A's cursor");
+            assert!(rx.try_recv().is_err(), "no close is sent into the new zone");
+        }
     }
 }
