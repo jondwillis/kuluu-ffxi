@@ -382,6 +382,97 @@ fn parcel_name(item: &DeliveryItem) -> String {
     }
 }
 
+/// How long a recipient Query may wait for its PBX_RESULT before the check
+/// fails and any queued name is sent.
+pub const RECIPIENT_REPLY_TIMEOUT: Duration = Duration::from_secs(5);
+
+/// One owner for delivery recipient checks (kuluu-next-2b4). The reply to a
+/// Query carries no name, so at most one Query is in flight; a newer name
+/// waits behind it and replaces any older waiting name. A reply settles only
+/// the in-flight name, and only when no newer name superseded it.
+#[derive(Debug, Default)]
+pub struct RecipientLookup {
+    in_flight: Option<(String, Instant)>,
+    queued: Option<String>,
+}
+
+/// What a Query reply means for the current lookup.
+#[derive(Debug, PartialEq, Eq)]
+pub enum RecipientReply {
+    /// The reply answers this name, which is still wanted.
+    Current(String),
+    /// A newer name superseded the answered one; send this Query next.
+    Superseded { next: String },
+    /// No Query is in flight; the reply is stale or stray.
+    Stray,
+}
+
+impl RecipientLookup {
+    /// Ask for `name`. Returns the name to send now, or `None` when it waits
+    /// behind an in-flight Query.
+    pub fn request(&mut self, name: String, now: Instant) -> Option<String> {
+        if self.in_flight.is_some() {
+            self.queued = Some(name);
+            return None;
+        }
+        self.in_flight = Some((name.clone(), now));
+        Some(name)
+    }
+
+    /// Classify a Query reply and advance to any waiting name.
+    pub fn on_reply(&mut self, now: Instant) -> RecipientReply {
+        let Some((name, _)) = self.in_flight.take() else {
+            return RecipientReply::Stray;
+        };
+        match self.queued.take() {
+            Some(next) => {
+                self.in_flight = Some((next.clone(), now));
+                RecipientReply::Superseded { next }
+            }
+            None => RecipientReply::Current(name),
+        }
+    }
+
+    /// Expire a Query whose reply never came. Returns the expired name, if it
+    /// was still wanted, and the waiting name to send next.
+    pub fn expire(&mut self, now: Instant) -> (Option<String>, Option<String>) {
+        let expired = matches!(
+            &self.in_flight,
+            Some((_, sent)) if now.saturating_duration_since(*sent) >= RECIPIENT_REPLY_TIMEOUT
+        );
+        if !expired {
+            return (None, None);
+        }
+        let (name, _) = self.in_flight.take().expect("checked above");
+        match self.queued.take() {
+            Some(next) => {
+                self.in_flight = Some((next.clone(), now));
+                (None, Some(next))
+            }
+            None => (Some(name), None),
+        }
+    }
+
+    /// A Query send failed: forget it and send any waiting name next.
+    pub fn send_failed(&mut self, now: Instant) -> Option<String> {
+        self.in_flight = None;
+        let next = self.queued.take()?;
+        self.in_flight = Some((next.clone(), now));
+        Some(next)
+    }
+
+    /// Whether a name is still being checked.
+    pub fn pending(&self) -> bool {
+        self.in_flight.is_some()
+    }
+
+    /// Box close or reopen: no earlier lookup may settle the next one.
+    pub fn cancel(&mut self) {
+        self.in_flight = None;
+        self.queued = None;
+    }
+}
+
 #[cfg(test)]
 #[allow(clippy::field_reassign_with_default)]
 mod tests {
@@ -963,5 +1054,86 @@ mod tests {
             pbx::result::OK,
         ));
         assert!(s.request_take(3, now).is_some());
+    }
+
+    #[test]
+    fn a_reply_for_a_cannot_settle_a_later_b() {
+        let t0 = Instant::now();
+        let mut l = RecipientLookup::default();
+        assert_eq!(l.request("Alice".into(), t0), Some("Alice".into()));
+        assert_eq!(l.request("Bob".into(), t0), None, "B waits behind A");
+        assert_eq!(
+            l.on_reply(t0),
+            RecipientReply::Superseded { next: "Bob".into() },
+            "A's reply is discarded and B is sent"
+        );
+        assert_eq!(l.on_reply(t0), RecipientReply::Current("Bob".into()));
+        assert_eq!(
+            l.on_reply(t0),
+            RecipientReply::Stray,
+            "a duplicate reply is stray"
+        );
+    }
+
+    #[test]
+    fn duplicate_input_keeps_only_the_newest_waiting_name() {
+        let t0 = Instant::now();
+        let mut l = RecipientLookup::default();
+        l.request("Alice".into(), t0);
+        l.request("Bob".into(), t0);
+        l.request("Carol".into(), t0);
+        assert_eq!(
+            l.on_reply(t0),
+            RecipientReply::Superseded {
+                next: "Carol".into()
+            }
+        );
+        assert_eq!(l.on_reply(t0), RecipientReply::Current("Carol".into()));
+    }
+
+    #[test]
+    fn a_lost_reply_expires_within_the_timeout() {
+        let t0 = Instant::now();
+        let mut l = RecipientLookup::default();
+        l.request("Alice".into(), t0);
+        assert_eq!(l.expire(t0 + Duration::from_secs(1)), (None, None));
+        assert_eq!(
+            l.expire(t0 + RECIPIENT_REPLY_TIMEOUT),
+            (Some("Alice".into()), None)
+        );
+        assert_eq!(
+            l.on_reply(t0),
+            RecipientReply::Stray,
+            "a late reply is stray"
+        );
+
+        l.request("Bob".into(), t0);
+        l.request("Carol".into(), t0);
+        let later = t0 + RECIPIENT_REPLY_TIMEOUT;
+        assert_eq!(l.expire(later), (None, Some("Carol".into())));
+        assert_eq!(l.on_reply(later), RecipientReply::Current("Carol".into()));
+    }
+
+    #[test]
+    fn close_reopen_and_failed_sends_clear_old_lookups() {
+        let t0 = Instant::now();
+        let mut l = RecipientLookup::default();
+        l.request("Alice".into(), t0);
+        l.request("Bob".into(), t0);
+        l.cancel();
+        assert_eq!(
+            l.on_reply(t0),
+            RecipientReply::Stray,
+            "pre-close reply is stray"
+        );
+        assert_eq!(l.request("Dave".into(), t0), Some("Dave".into()));
+
+        l.request("Erin".into(), t0);
+        assert_eq!(l.send_failed(t0), Some("Erin".into()));
+        assert_eq!(l.send_failed(t0), None);
+        assert_eq!(l.request("Finn".into(), t0), Some("Finn".into()));
+        assert!(l.pending());
+        l.on_reply(t0);
+        assert!(!l.pending());
     }
 }

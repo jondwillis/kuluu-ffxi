@@ -2800,10 +2800,10 @@ async fn keepalive_loop(
 
     // Delivery-box recipient entry: `awaiting_recipient` is set while the
     // name-entry frame is up (the next TextInput answers it);
-    // `pending_recipient` holds the name sent in a 0x04D Query until its
-    // PBX_RESULT RecipientCheck settles.
+    // `recipient_lookup` serializes 0x04D Queries so each PBX_RESULT
+    // RecipientCheck settles only the name it answers (kuluu-next-2b4).
     let mut awaiting_recipient = false;
-    let mut pending_recipient: Option<String> = None;
+    let mut recipient_lookup = crate::delivery_box::RecipientLookup::default();
     // The recipient locked by a successful Query; the session injects it into
     // outgoing `Set` so the dedicated screen (and relay) never re-send it.
     let mut locked_recipient: Option<String> = None;
@@ -3068,7 +3068,9 @@ async fn keepalive_loop(
                                 crate::local_menu::Advance::DeliveryTake { box_no: _, slot } => {
                                     let _ = event_tx.send(AgentEvent::EventEnded);
                                     match dbox.request_take(slot, std::time::Instant::now()) {
-                                        Some(op) => send_pbx(map, &op, &mut sub_seq, server_last_seq, &event_tx).await,
+                                        Some(op) => {
+                                send_pbx(map, &op, &mut sub_seq, server_last_seq, &event_tx).await;
+                            }
                                         None => tracing::debug!(slot, "delivery take refused: another take is in flight"),
                                     }
                                 }
@@ -4119,9 +4121,20 @@ async fn keepalive_loop(
                             } else {
                                 // Verify the name server-side (0x04D Query)
                                 // before locking it; PBX_RESULT settles it.
-                                pending_recipient = Some(name.clone());
-                                let op = crate::state::DeliveryBoxOp::Query { recipient: name };
-                                send_pbx(map, &op, &mut sub_seq, server_last_seq, &event_tx).await;
+                                locked_recipient = None;
+                                if let Some(name) =
+                                    recipient_lookup.request(name, std::time::Instant::now())
+                                {
+                                    send_recipient_query(
+                                        map,
+                                        &mut recipient_lookup,
+                                        name,
+                                        &mut sub_seq,
+                                        server_last_seq,
+                                        &event_tx,
+                                    )
+                                    .await;
+                                }
                             }
                         }
                     }
@@ -4133,13 +4146,16 @@ async fn keepalive_loop(
                             crate::state::DeliveryBoxOp::PostOpen => {
                                 dbox.request_open(crate::state::DeliveryBoxNo::Incoming, false);
                                 locked_recipient = None;
+                                recipient_lookup.cancel();
                             }
                             crate::state::DeliveryBoxOp::DeliOpen => {
                                 dbox.request_open(crate::state::DeliveryBoxNo::Outgoing, false);
                                 locked_recipient = None;
+                                recipient_lookup.cancel();
                             }
                             crate::state::DeliveryBoxOp::PostClose { .. } => {
                                 locked_recipient = None;
+                                recipient_lookup.cancel();
                             }
                             _ => {}
                         }
@@ -4147,17 +4163,39 @@ async fn keepalive_loop(
                         // settles it, and projects "(checking…)" to the screen.
                         if let crate::state::DeliveryBoxOp::Query { recipient } = &op {
                             let name = recipient.clone();
-                            pending_recipient = Some(name.clone());
+                            locked_recipient = None;
                             let _ = event_tx.send(AgentEvent::DeliveryBoxUpdated {
                                 box_no: crate::state::DeliveryBoxNo::Outgoing,
-                                update: crate::state::DeliveryBoxUpdate::RecipientPending { name },
+                                update: crate::state::DeliveryBoxUpdate::RecipientPending {
+                                    name: name.clone(),
+                                },
                             });
+                            if let Some(name) =
+                                recipient_lookup.request(name, std::time::Instant::now())
+                            {
+                                send_recipient_query(
+                                    map,
+                                    &mut recipient_lookup,
+                                    name,
+                                    &mut sub_seq,
+                                    server_last_seq,
+                                    &event_tx,
+                                )
+                                .await;
+                            }
+                            continue;
                         }
                         // Inject the session-authoritative locked recipient so the
                         // viewer never has to re-supply it on Set.
                         if let crate::state::DeliveryBoxOp::Set { recipient, .. } = &mut op {
                             if let Some(locked) = &locked_recipient {
                                 *recipient = locked.clone();
+                            } else if recipient_lookup.pending() {
+                                // An unverified name cannot address a parcel.
+                                let _ = event_tx.send(AgentEvent::Error {
+                                    message: "[delivery] Recipient check still pending.".into(),
+                                });
+                                continue;
                             }
                         }
                         send_pbx(map, &op, &mut sub_seq, server_last_seq, &event_tx).await;
@@ -4165,7 +4203,9 @@ async fn keepalive_loop(
                     Some(AgentCommand::DeliveryTake { slot }) => {
                         // Accept→Get chain (Get depends on the Accept ack).
                         match dbox.request_take(slot, std::time::Instant::now()) {
-                            Some(op) => send_pbx(map, &op, &mut sub_seq, server_last_seq, &event_tx).await,
+                            Some(op) => {
+                                send_pbx(map, &op, &mut sub_seq, server_last_seq, &event_tx).await;
+                            }
                             None => tracing::debug!(slot, "delivery take refused: another take is in flight"),
                         }
                     }
@@ -4419,6 +4459,31 @@ async fn keepalive_loop(
                 }
             }
             _ = tick.tick() => {
+                // A Query without a reply fails visibly instead of pending forever.
+                let (expired, next) = recipient_lookup.expire(std::time::Instant::now());
+                if let Some(name) = expired {
+                    let _ = event_tx.send(AgentEvent::DeliveryBoxUpdated {
+                        box_no: crate::state::DeliveryBoxNo::Outgoing,
+                        update: crate::state::DeliveryBoxUpdate::RecipientCheck {
+                            ok: false,
+                            same_account: false,
+                        },
+                    });
+                    let _ = event_tx.send(AgentEvent::Error {
+                        message: format!("[delivery] No reply while checking {name}; try again."),
+                    });
+                }
+                if let Some(next) = next {
+                    send_recipient_query(
+                        map,
+                        &mut recipient_lookup,
+                        next,
+                        &mut sub_seq,
+                        server_last_seq,
+                        &event_tx,
+                    )
+                    .await;
+                }
 
                 // Carry a scene holding on a timed wait (0x1C/0x6F). Without
                 // this the VM runs a cutscene to its end in the tick the player
@@ -4920,6 +4985,28 @@ async fn keepalive_loop(
                             if sub.opcode == ffxi_proto::map::s2c::PBX_RESULT {
                                 match decode::PbxResult::decode(sub.data) {
                                     Ok(r) => {
+                                        // A Query reply settles only the in-flight,
+                                        // still-wanted name (kuluu-next-2b4).
+                                        let mut answered = None;
+                                        if r.command == ffxi_proto::map::pbx::command::QUERY {
+                                            use crate::delivery_box::RecipientReply;
+                                            match recipient_lookup.on_reply(std::time::Instant::now()) {
+                                                RecipientReply::Current(name) => answered = Some(name),
+                                                RecipientReply::Superseded { next } => {
+                                                    send_recipient_query(
+                                                        map,
+                                                        &mut recipient_lookup,
+                                                        next,
+                                                        &mut sub_seq,
+                                                        server_last_seq,
+                                                        &event_tx,
+                                                    )
+                                                    .await;
+                                                    continue;
+                                                }
+                                                RecipientReply::Stray => continue,
+                                            }
+                                        }
                                         let out = dbox.on_result(&r);
                                         // Settle a pending recipient Query: an OK
                                         // check locks the name into the Send panel
@@ -4931,7 +5018,7 @@ async fn keepalive_loop(
                                                 ..
                                             } = update
                                             {
-                                                if let Some(name) = pending_recipient.take() {
+                                                if let Some(name) = answered.take() {
                                                     // Authoritative locked recipient the
                                                     // session injects into Set (so neither
                                                     // viewer nor relay must re-send it).
@@ -7411,13 +7498,14 @@ fn spawn_ah_search(
     });
 }
 
+/// Returns whether the datagram left; a failure is reported.
 async fn send_pbx(
     map: &mut MapClient,
     op: &crate::state::DeliveryBoxOp,
     sub_seq: &mut u16,
     server_last_seq: u16,
     event_tx: &EventSender,
-) {
+) -> bool {
     let payload = build_subpacket_pbx(*sub_seq, op);
     tracing::info!(?op, "sending 0x04D PBX");
     *sub_seq = sub_seq.wrapping_add(1);
@@ -7429,6 +7517,39 @@ async fn send_pbx(
         let _ = event_tx.send(AgentEvent::Error {
             message: format!("delivery box send: {e}"),
         });
+        return false;
+    }
+    true
+}
+
+/// Send the lookup's in-flight Query. A failed send moves on to any waiting
+/// name; with none left, the check fails instead of pending forever.
+async fn send_recipient_query(
+    map: &mut MapClient,
+    lookup: &mut crate::delivery_box::RecipientLookup,
+    mut name: String,
+    sub_seq: &mut u16,
+    server_last_seq: u16,
+    event_tx: &EventSender,
+) {
+    loop {
+        let op = crate::state::DeliveryBoxOp::Query { recipient: name };
+        if send_pbx(map, &op, sub_seq, server_last_seq, event_tx).await {
+            return;
+        }
+        match lookup.send_failed(std::time::Instant::now()) {
+            Some(next) => name = next,
+            None => {
+                let _ = event_tx.send(AgentEvent::DeliveryBoxUpdated {
+                    box_no: crate::state::DeliveryBoxNo::Outgoing,
+                    update: crate::state::DeliveryBoxUpdate::RecipientCheck {
+                        ok: false,
+                        same_account: false,
+                    },
+                });
+                return;
+            }
+        }
     }
 }
 

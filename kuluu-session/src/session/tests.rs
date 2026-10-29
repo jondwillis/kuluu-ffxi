@@ -1962,8 +1962,14 @@ fn wire_text(buf: &[u8], start: usize) -> &[u8] {
 fn chat_and_tell_keep_ascii_at_the_byte_limit() {
     let exact = "a".repeat(127);
     let over = "a".repeat(140);
-    assert_eq!(wire_text(&build_subpacket_chat(0, 0, &exact), 6), exact.as_bytes());
-    assert_eq!(wire_text(&build_subpacket_chat(0, 0, &over), 6), &over.as_bytes()[..127]);
+    assert_eq!(
+        wire_text(&build_subpacket_chat(0, 0, &exact), 6),
+        exact.as_bytes()
+    );
+    assert_eq!(
+        wire_text(&build_subpacket_chat(0, 0, &over), 6),
+        &over.as_bytes()[..127]
+    );
     let tell = build_subpacket_tell(0, "Vanari", &over);
     assert_eq!(wire_text(&tell, 21), &over.as_bytes()[..127]);
 }
@@ -1983,7 +1989,10 @@ fn chat_and_tell_never_split_a_multibyte_character() {
     // A character ending exactly on the limit is kept whole.
     let text = format!("{}あb", "a".repeat(124));
     let sent = build_subpacket_chat(0, 0, &text);
-    assert_eq!(wire_text(&sent, 6), format!("{}あ", "a".repeat(124)).as_bytes());
+    assert_eq!(
+        wire_text(&sent, 6),
+        format!("{}あ", "a".repeat(124)).as_bytes()
+    );
 }
 
 #[test]
