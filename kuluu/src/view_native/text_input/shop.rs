@@ -40,7 +40,7 @@ impl Plugin for ShopUiPlugin {
 
 /// Routes keys to the shop while its mode is active. Keys after the one that
 /// closes the shop are dropped for that frame. The cutscene input lock keeps
-/// priority: those keys belong to `text_input_system`'s dialog gate.
+/// priority: those keys belong to `DialogUiPlugin`.
 fn shop_input_system(
     mut events: KeyEventStreams,
     mut mode: ResMut<InputMode>,

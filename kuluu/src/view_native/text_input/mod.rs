@@ -23,6 +23,9 @@ pub use auction::AuctionUiPlugin;
 mod delivery;
 pub use delivery::DeliveryUiPlugin;
 
+mod dialog;
+pub use dialog::{dialog_mode_sync_system, DialogUiPlugin};
+
 mod event_map;
 pub use event_map::event_map_sync_system;
 
@@ -217,7 +220,6 @@ pub struct MenuConfirmWriters<'w> {
     /// the clock at confirm time.
     pub vana_clock: ResMut<'w, kuluu_render::vana_time::VanaClock>,
     pub vana_clock_visible: ResMut<'w, kuluu_render::hud::vana_clock::VanaClockVisible>,
-    pub item_screen_container: ResMut<'w, kuluu_render::hud::item_screen::ItemScreenContainer>,
 }
 use tokio::sync::mpsc::Sender;
 
@@ -302,35 +304,9 @@ pub(crate) fn text_input_system(
         if ev.state != ButtonState::Pressed {
             continue;
         }
-        // CS input lock: while a VM-driven event frame is up, retail's DEFCAMERA has taken the
-        // camera and disabled menu drawing (research/XiEvents/OpCodes/0x0046.md), so every key
-        // routes through the dialog handler — Enter advances the event even with the map open in
-        // Menu(Map) mode, and ESC respects cancel_armed instead of closing whatever window is up.
-        if cutscene_mode.active && scene_state.snapshot.dialog.is_some() {
-            let next = match &mut *mode {
-                InputMode::Dialog(cursor) => handle_dialog_key(
-                    &ev.logical_key,
-                    &bindings,
-                    cursor,
-                    &mut scene_state,
-                    &cmd_tx.0,
-                    &mut slash_writers.item_screen_container,
-                ),
-                _ => {
-                    let mut cursor = DialogCursor::default();
-                    handle_dialog_key(
-                        &ev.logical_key,
-                        &bindings,
-                        &mut cursor,
-                        &mut scene_state,
-                        &cmd_tx.0,
-                        &mut slash_writers.item_screen_container,
-                    )
-                }
-            };
-            if let Some(next) = next {
-                *mode = next;
-            }
+        // Under the cutscene input lock every key belongs to DialogUiPlugin's
+        // dialog_input_system, whatever window is up.
+        if dialog::cutscene_input_locked(&cutscene_mode, &scene_state) {
             continue;
         }
         match &mut *mode {
@@ -490,18 +466,8 @@ pub(crate) fn text_input_system(
                     *mode = next;
                 }
             }
-            InputMode::Dialog(cursor) => {
-                if let Some(next) = handle_dialog_key(
-                    &ev.logical_key,
-                    &bindings,
-                    cursor,
-                    &mut scene_state,
-                    &cmd_tx.0,
-                    &mut slash_writers.item_screen_container,
-                ) {
-                    *mode = next;
-                }
-            }
+            // DialogUiPlugin's dialog_input_system owns these keys.
+            InputMode::Dialog(_) => {}
             InputMode::PassiveCursor(state) => {
                 use kuluu_render::hud::chat_panel::ChatKind;
                 let scroll_rows = match slash_writers.active_chat_tab.0 {
@@ -632,36 +598,13 @@ mod death_menu_tests {
     }
 }
 
-pub fn dialog_mode_sync_system(
-    state: Res<SceneState>,
-    mut mode: ResMut<InputMode>,
-    mut cursors: Local<DialogCursors>,
-) {
-    let dialog = state.snapshot.dialog.as_ref();
-    match (&*mode, dialog.is_some()) {
-        (InputMode::World, true) => *mode = InputMode::Dialog(DialogCursor::default()),
-        (InputMode::Dialog(c), false) => {
-            cursors.closed(c.cursor);
-            *mode = InputMode::World;
-        }
-        _ => {}
-    }
-    let InputMode::Dialog(cursor) = &mut *mode else {
-        return;
-    };
-    let first_row = dialog.and_then(default_grid_choice).unwrap_or_default();
-    if let Some(row) = cursors.switch(dialog.map(frame_id), cursor.cursor, first_row) {
-        cursor.cursor = row;
-    }
-}
-
 /// Per-menu cursor memory. A submenu replaces the dialog frame in place while
 /// Dialog mode stays active (the Mog Menu's Delivery Box row, the delivery
 /// grid), so without this the cursor keeps the parent row's index — which is
 /// why "Delivery Box" (row 2) opened onto "Send" (row 2) instead of "Receive".
 /// Retail opens each menu on its first row and restores the row a menu was left
 /// on when Esc backs out (.agents/skills/retail-observe/references/2026-07-17-moghouse-menu.md).
-#[derive(Default)]
+#[derive(Resource, Default)]
 pub struct DialogCursors {
     open: Option<u64>,
     seen: std::collections::HashMap<u64, u32>,
@@ -669,7 +612,7 @@ pub struct DialogCursors {
 
 /// Rows remembered across closes before the map is dropped. The memory is a
 /// convenience; a session's server-driven event frames are unbounded and this
-/// map is a `Local` that outlives every one of them.
+/// map is a resource that outlives every one of them.
 const CURSOR_MEMORY_FRAMES: usize = 64;
 
 impl DialogCursors {
@@ -1764,7 +1707,6 @@ fn confirm_quick_action_at_cursor(
 #[derive(SystemParam)]
 pub struct MouseNavEvents<'w, 's> {
     pub menu: MessageReader<'w, 's, kuluu_render::hud::menu::MenuRowActivated>,
-    pub dialog: MessageReader<'w, 's, kuluu_render::hud::dialog::DialogChoiceActivated>,
     pub quick_action: MessageReader<'w, 's, kuluu_render::hud::quick_action::QuickActionActivated>,
     pub target_action:
         MessageReader<'w, 's, kuluu_render::hud::target_action_menu::TargetActionActivated>,
@@ -1815,24 +1757,6 @@ pub fn mouse_nav_dispatch_system(
                 self_pos,
             ) {
                 *mode = next;
-            }
-        }
-    }
-
-    for ev in events.dialog.read() {
-        if let InputMode::Dialog(cursor) = &mut *mode {
-            // Text-entry frames have no clickable choices; typing owns the frame.
-            if scene_state
-                .snapshot
-                .dialog
-                .as_ref()
-                .is_some_and(|d| d.text_entry)
-            {
-                continue;
-            }
-            cursor.cursor = ev.choice;
-            if let Some(container) = confirm_dialog_choice(ev.choice, &mut scene_state, &cmd_tx.0) {
-                *mode = open_items_on_bag(container, &mut menu_writers.item_screen_container);
             }
         }
     }
@@ -2948,6 +2872,14 @@ mod cs_input_lock_tests {
         app
     }
 
+    /// The gate app plus the lock's key owner, ordered as DialogUiPlugin
+    /// orders it.
+    fn locked_app(cmd_tx: tokio::sync::mpsc::Sender<AgentCommand>) -> App {
+        let mut app = gate_app(cmd_tx);
+        app.add_systems(Update, dialog::dialog_input_system.after(text_input_system));
+        app
+    }
+
     fn press(app: &mut App, key: Key) {
         app.world_mut()
             .resource_mut::<Messages<KeyboardInput>>()
@@ -2967,7 +2899,7 @@ mod cs_input_lock_tests {
     #[test]
     fn enter_advances_the_event_with_the_map_open() {
         let (cmd_tx, mut cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
-        let mut app = gate_app(cmd_tx);
+        let mut app = locked_app(cmd_tx);
         app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(DialogState {
             cancel_armed: false,
             ..Default::default()
@@ -2995,7 +2927,7 @@ mod cs_input_lock_tests {
     #[test]
     fn esc_cannot_close_the_map_while_disarmed() {
         let (cmd_tx, mut cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
-        let mut app = gate_app(cmd_tx);
+        let mut app = locked_app(cmd_tx);
         app.world_mut().resource_mut::<SceneState>().snapshot.dialog = Some(DialogState {
             cancel_armed: false,
             ..Default::default()
@@ -3670,6 +3602,7 @@ mod dialog_boundary_tests {
                     snapshot: kuluu_session::wire_translate::state_to_snapshot(&state),
                     ..Default::default()
                 })
+                .init_resource::<DialogCursors>()
                 .add_systems(Update, dialog_mode_sync_system);
             app.update();
             assert!(matches!(

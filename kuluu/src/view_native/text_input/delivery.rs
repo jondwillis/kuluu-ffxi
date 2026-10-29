@@ -28,8 +28,7 @@ impl Plugin for DeliveryUiPlugin {
 }
 
 /// Routes keys to the delivery screen while its mode is active. The cutscene
-/// input lock keeps priority: those keys belong to `text_input_system`'s
-/// dialog gate.
+/// input lock keeps priority: those keys belong to `DialogUiPlugin`.
 #[allow(clippy::too_many_arguments)]
 fn delivery_input_system(
     mut events: KeyEventStreams,

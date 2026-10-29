@@ -570,6 +570,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         .add_plugins(slash_commands::PartyInteractionPlugin);
     app.add_plugins((
         key_items::KeyItemsUiPlugin,
+        text_input::DialogUiPlugin,
         text_input::DeliveryUiPlugin,
         text_input::ShopUiPlugin,
         text_input::AuctionUiPlugin,
@@ -641,12 +642,10 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     app.add_systems(
         Update,
         (
-            text_input::dialog_mode_sync_system,
             text_input::bazaar_mode_sync_system,
             text_input::event_map_sync_system,
             input::handle_input_system,
             text_input::text_input_system,
-            text_input::auto_enter_cs_system,
             text_input::mouse_nav_dispatch_system,
             input::dispatch_target_change_system,
             input::engage_locks_target_system,
