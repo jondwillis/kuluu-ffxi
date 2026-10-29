@@ -931,10 +931,12 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         );
 
     app.add_message::<screenshot::ScreenshotRequest>()
+        .init_resource::<screenshot::OccludedCapture>()
         .add_systems(
             Update,
             (
                 screenshot::trigger_screenshot_from_socket,
+                screenshot::track_window_occlusion,
                 screenshot::process_screenshot_requests,
             )
                 .chain(),

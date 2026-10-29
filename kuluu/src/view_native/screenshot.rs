@@ -1,8 +1,12 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 
+use bevy::asset::RenderAssetUsages;
+use bevy::camera::{ImageRenderTarget, RenderTarget};
 use bevy::prelude::*;
+use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat, TextureUsages};
 use bevy::render::view::screenshot::{save_to_disk, Screenshot};
+use bevy::window::{PrimaryWindow, WindowOccluded, WindowRef};
 
 use kuluu_render::snapshot::ToastEvent;
 
@@ -41,26 +45,225 @@ pub(crate) fn trigger_screenshot_from_socket(
     }
 }
 
+/// Offscreen capture for an occluded primary window (kuluu-next-hn1). An
+/// occluded macOS window yields no swapchain texture, so Bevy skips its views
+/// and a window screenshot reads back black. While occluded, a capture moves
+/// the window's cameras to `image`, captures it on the next frame (after a view
+/// has rendered there), and restores their targets on the frame after that.
+#[derive(Resource, Default)]
+pub struct OccludedCapture {
+    occluded: bool,
+    image: Option<Handle<Image>>,
+    /// Requests waiting for the retargeted cameras to render one frame.
+    waiting: Vec<PathBuf>,
+    /// Original targets, restored once the capture frame has been extracted.
+    restore: Vec<(Entity, RenderTarget)>,
+    captured: bool,
+    /// The cameras' image target. A screenshot must name the same target,
+    /// including its scale factor, to receive their output.
+    target: Option<RenderTarget>,
+}
+
+/// Track the primary window's occlusion and keep a ready capture image while it
+/// lasts; a freshly added image is not prepared in time for the same frame.
+pub fn track_window_occlusion(
+    mut events: MessageReader<WindowOccluded>,
+    primary: Query<(Entity, &Window), With<PrimaryWindow>>,
+    mut capture: ResMut<OccludedCapture>,
+    mut images: ResMut<Assets<Image>>,
+) {
+    let Ok((primary_entity, window)) = primary.single() else {
+        return;
+    };
+    for ev in events.read() {
+        if ev.window == primary_entity {
+            capture.occluded = ev.occluded;
+        }
+    }
+    if !capture.occluded {
+        capture.image = None;
+        return;
+    }
+    let size = Extent3d {
+        width: window.physical_width().max(1),
+        height: window.physical_height().max(1),
+        depth_or_array_layers: 1,
+    };
+    let current = capture.image.as_ref().and_then(|h| images.get(h));
+    if current.is_some_and(|img| img.texture_descriptor.size == size) {
+        return;
+    }
+    let mut image = Image::new_fill(
+        size,
+        TextureDimension::D2,
+        &[0, 0, 0, 255],
+        TextureFormat::Bgra8UnormSrgb,
+        RenderAssetUsages::default(),
+    );
+    image.texture_descriptor.usage =
+        TextureUsages::TEXTURE_BINDING | TextureUsages::COPY_SRC | TextureUsages::RENDER_ATTACHMENT;
+    capture.image = Some(images.add(image));
+}
+
 pub fn process_screenshot_requests(
     mut events: MessageReader<ScreenshotRequest>,
     mut commands: Commands,
     mut toasts: MessageWriter<ToastEvent>,
+    mut capture: ResMut<OccludedCapture>,
+    primary: Query<(Entity, &Window), With<PrimaryWindow>>,
+    mut cameras: Query<(Entity, &mut RenderTarget), With<Camera>>,
 ) {
+    // Phase 3: the capture frame was extracted last frame; return the cameras.
+    if capture.captured {
+        for (entity, target) in std::mem::take(&mut capture.restore) {
+            if let Ok((_, mut current)) = cameras.get_mut(entity) {
+                *current = target;
+            }
+        }
+        capture.captured = false;
+    }
+    // Phase 2: the cameras rendered into the image last frame; read it back.
+    if !capture.restore.is_empty() && !capture.captured {
+        if let Some(target) = capture.target.clone() {
+            for path in std::mem::take(&mut capture.waiting) {
+                commands
+                    .spawn(Screenshot(target.clone()))
+                    .observe(save_to_disk(path));
+            }
+        }
+        capture.captured = true;
+    }
+    let offscreen = capture
+        .occluded
+        .then(|| capture.image.clone())
+        .flatten()
+        .zip(primary.single().ok());
     for req in events.read() {
         let path = req.path.clone();
         let display = path.display().to_string();
-        commands
-            .spawn(Screenshot::primary_window())
-            .observe(save_to_disk(path));
+        let has_window_camera = || {
+            cameras
+                .iter()
+                .any(|(_, t)| matches!(t, RenderTarget::Window(_)))
+        };
+        let retargeted = !capture.restore.is_empty();
+        let Some((handle, (primary_entity, window))) = offscreen
+            .clone()
+            .filter(|_| retargeted || has_window_camera())
+        else {
+            commands
+                .spawn(Screenshot::primary_window())
+                .observe(save_to_disk(path));
+            toasts.write(ToastEvent::system(format!(
+                "/screenshot: capturing -> {display}"
+            )));
+            continue;
+        };
+        // Phase 1: move the window's cameras to the image for the next frame.
+        let target = RenderTarget::Image(ImageRenderTarget {
+            handle,
+            scale_factor: window.scale_factor(),
+        });
+        if capture.restore.is_empty() {
+            for (entity, mut current) in &mut cameras {
+                let to_primary = match &*current {
+                    RenderTarget::Window(WindowRef::Primary) => true,
+                    RenderTarget::Window(WindowRef::Entity(e)) => *e == primary_entity,
+                    _ => false,
+                };
+                if to_primary {
+                    capture.restore.push((entity, current.clone()));
+                    *current = target.clone();
+                }
+            }
+            capture.target = Some(target.clone());
+            capture.captured = false;
+        }
+        if capture.captured {
+            // The cameras still target the image for this frame's extraction.
+            commands
+                .spawn(Screenshot(target))
+                .observe(save_to_disk(path));
+        } else {
+            capture.waiting.push(path);
+        }
         toasts.write(ToastEvent::system(format!(
-            "/screenshot: capturing -> {display}"
+            "/screenshot: capturing offscreen (window occluded) -> {display}"
         )));
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::next_default_path;
+    use super::*;
+
+    #[test]
+    fn occluded_capture_retargets_for_one_frame_then_restores() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .add_message::<ScreenshotRequest>()
+            .add_message::<ToastEvent>()
+            .add_message::<WindowOccluded>()
+            .init_resource::<OccludedCapture>()
+            .add_systems(
+                Update,
+                (track_window_occlusion, process_screenshot_requests).chain(),
+            );
+        let window = app
+            .world_mut()
+            .spawn((
+                Window {
+                    // A Retina scale exposes a capture that names the image at 1.0.
+                    resolution: bevy::window::WindowResolution::new(640, 400)
+                        .with_scale_factor_override(2.0),
+                    ..default()
+                },
+                PrimaryWindow,
+            ))
+            .id();
+        let camera = app
+            .world_mut()
+            .spawn((Camera::default(), RenderTarget::Window(WindowRef::Primary)))
+            .id();
+        app.world_mut().write_message(WindowOccluded {
+            window,
+            occluded: true,
+        });
+        app.update();
+        let target = |app: &App| app.world().get::<RenderTarget>(camera).unwrap().clone();
+        assert!(matches!(target(&app), RenderTarget::Window(_)));
+
+        app.world_mut().write_message(ScreenshotRequest {
+            path: "unused.png".into(),
+        });
+        app.update();
+        assert!(
+            matches!(target(&app), RenderTarget::Image(ref i) if i.scale_factor == 2.0),
+            "phase 1 retargets at the window scale"
+        );
+        app.update();
+        let image_target = |t: &RenderTarget| t.as_image().cloned().zip(match t {
+            RenderTarget::Image(i) => Some(i.scale_factor),
+            _ => None,
+        });
+        let shots: Vec<_> = app
+            .world_mut()
+            .query::<&Screenshot>()
+            .iter(app.world())
+            .map(|s| image_target(&s.0))
+            .collect();
+        assert_eq!(
+            shots,
+            [image_target(&target(&app))],
+            "capture names the camera's exact image and scale factor"
+        );
+        app.update();
+        assert!(
+            matches!(target(&app), RenderTarget::Window(WindowRef::Primary)),
+            "phase 3 restores the window target"
+        );
+    }
 
     #[test]
     fn default_paths_never_repeat() {
