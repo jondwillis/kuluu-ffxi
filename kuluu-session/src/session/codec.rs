@@ -668,9 +668,22 @@ pub(crate) fn build_subpacket_zone_transition(sync: u16) -> Vec<u8> {
     buf
 }
 
+/// Byte budget for outgoing chat and tell text, before the NUL terminator.
+pub(crate) const CHAT_TEXT_MAX_BYTES: usize = 127;
+
+/// Longest prefix of `text` within `max` bytes that ends on a whole character.
+/// Outgoing text is UTF-8, matching `decode_chat_text` for incoming lines.
+pub(crate) fn utf8_prefix_within(text: &str, max: usize) -> &str {
+    let mut end = text.len().min(max);
+    while !text.is_char_boundary(end) {
+        end -= 1;
+    }
+    &text[..end]
+}
+
 pub(crate) fn build_subpacket_chat(sync: u16, kind: u8, text: &str) -> Vec<u8> {
-    let str_bytes = text.as_bytes();
-    let str_len = str_bytes.len().min(127);
+    let str_bytes = utf8_prefix_within(text, CHAT_TEXT_MAX_BYTES).as_bytes();
+    let str_len = str_bytes.len();
     let body_unpadded = 2 + str_len + 1;
     let body_padded = (body_unpadded + 3) & !3;
     let total = 4 + body_padded;
@@ -697,10 +710,10 @@ pub(crate) const CHAT_NAME_SNAME_LEN: usize = 15;
 const CHAT_NAME_MESSAGE_OFFSET: usize = 4 + 1 + 1 + CHAT_NAME_SNAME_LEN;
 
 pub(crate) fn build_subpacket_tell(sync: u16, recipient: &str, text: &str) -> Vec<u8> {
-    let r_bytes = recipient.as_bytes();
-    let r_len = r_bytes.len().min(CHAT_NAME_SNAME_LEN);
-    let t_bytes = text.as_bytes();
-    let t_len = t_bytes.len().min(127);
+    let r_bytes = utf8_prefix_within(recipient, CHAT_NAME_SNAME_LEN).as_bytes();
+    let r_len = r_bytes.len();
+    let t_bytes = utf8_prefix_within(text, CHAT_TEXT_MAX_BYTES).as_bytes();
+    let t_len = t_bytes.len();
 
     let body_unpadded = 1 + 1 + CHAT_NAME_SNAME_LEN + t_len + 1;
     let body_padded = (body_unpadded + 3) & !3;

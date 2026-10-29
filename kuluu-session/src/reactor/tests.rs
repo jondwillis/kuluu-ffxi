@@ -2380,3 +2380,45 @@ fn engage_while_engaged_reaims_without_going_pending() {
         }
     ));
 }
+
+#[test]
+fn non_finite_commands_are_rejected_before_goal_or_forward() {
+    let mut r = Reactor::new(ReactorConfig::default());
+    for cmd in [
+        AgentCommand::PathTo {
+            x: f32::NAN,
+            y: 0.0,
+            z: 0.0,
+            force: false,
+        },
+        AgentCommand::Move {
+            x: 0.0,
+            y: f32::INFINITY,
+            z: 0.0,
+            heading: 0,
+        },
+        AgentCommand::Follow {
+            target_id: 1,
+            distance: f32::NEG_INFINITY,
+        },
+        AgentCommand::Action {
+            target_id: 1,
+            target_index: 1,
+            kind: ActionKind::CastMagic {
+                spell_id: 1,
+                pos_x: 0.0,
+                pos_y: 0.0,
+                pos_z: f32::NAN,
+            },
+        },
+    ] {
+        let routing = r.handle_command(cmd.clone());
+        assert!(routing.forward.is_none(), "{cmd:?} was forwarded");
+        assert!(
+            matches!(routing.derived_events.as_slice(), [AgentEvent::Error { message }] if message.contains("finite")),
+            "{cmd:?}: {:?}",
+            routing.derived_events
+        );
+        assert!(matches!(r.current_goal(), Goal::Idle), "{cmd:?} set a goal");
+    }
+}

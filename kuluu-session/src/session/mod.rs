@@ -2855,6 +2855,11 @@ async fn keepalive_loop(
                 }
                 match cmd {
                     None => break,
+                    // Direct session callers bypass the reactor's boundary check.
+                    Some(c) if c.non_finite_field().is_some() => {
+                        let field = c.non_finite_field().unwrap_or_default();
+                        let _ = event_tx.send(crate::reactor::non_finite_rejection(field));
+                    }
                     Some(AgentCommand::GroundCorrection { zone_id, self_id, x, y, z, .. }) => {
                         if zone_id == current_zone_id
                             && self_id == self_char_id
@@ -3230,6 +3235,7 @@ async fn keepalive_loop(
                         });
                     }
                     Some(AgentCommand::Chat { kind, text }) => {
+                        report_chat_truncation(&text, &event_tx);
                         let payload = build_subpacket_chat(sub_seq, kind, &text);
                         tracing::info!(
                             kind,
@@ -3247,6 +3253,7 @@ async fn keepalive_loop(
                         }
                     }
                     Some(AgentCommand::Tell { to, text }) => {
+                        report_chat_truncation(&text, &event_tx);
                         let payload = build_subpacket_tell(sub_seq, &to, &text);
                         sub_seq = sub_seq.wrapping_add(1);
                         if let Err(e) = map
@@ -7300,6 +7307,20 @@ fn parse_quoted_concat(s: &str) -> Vec<String> {
 fn custom_menu_reply(player: &str, title: &str, option: Option<&str>) -> String {
     let result = option.unwrap_or(CUSTOM_MENU_CANCEL);
     format!("GMTELL({player}): Question({title}){CUSTOM_MENU_RESULT_MARKER}{result})")
+}
+
+/// Tells the player when outgoing text exceeds the wire budget; only whole characters are sent.
+fn report_chat_truncation(text: &str, event_tx: &EventSender) {
+    let sent = utf8_prefix_within(text, CHAT_TEXT_MAX_BYTES);
+    if sent.len() < text.len() {
+        let _ = event_tx.send(AgentEvent::Error {
+            message: format!(
+                "message truncated to {} of {} characters ({CHAT_TEXT_MAX_BYTES}-byte limit)",
+                sent.chars().count(),
+                text.chars().count()
+            ),
+        });
+    }
 }
 
 fn decode_chat_text(bytes: &[u8], names: &impl ffxi_proto::autotranslate::NameResolver) -> String {

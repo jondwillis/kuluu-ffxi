@@ -198,6 +198,13 @@ pub struct CommandRouting {
     pub derived_events: Vec<AgentEvent>,
 }
 
+/// Feedback for a command rejected at the reactor boundary for a NaN or infinite field.
+pub fn non_finite_rejection(field: &str) -> AgentEvent {
+    AgentEvent::Error {
+        message: format!("command rejected: {field} must be a finite number"),
+    }
+}
+
 impl CommandRouting {
     fn absorbed_with_goal(goal: ReactorGoalSnapshot) -> Self {
         Self {
@@ -616,6 +623,12 @@ impl Reactor {
     }
 
     pub fn handle_command(&mut self, cmd: AgentCommand) -> CommandRouting {
+        if let Some(field) = cmd.non_finite_field() {
+            return CommandRouting {
+                forward: None,
+                derived_events: vec![non_finite_rejection(field)],
+            };
+        }
         match cmd {
             AgentCommand::Follow {
                 target_id,

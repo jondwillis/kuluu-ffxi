@@ -3887,6 +3887,31 @@ pub enum AgentCommand {
     },
 }
 
+impl AgentCommand {
+    /// Names the first NaN or infinite position or distance field. Command
+    /// boundaries reject these before planning, persistence, or transport.
+    pub fn non_finite_field(&self) -> Option<&'static str> {
+        let fields: &[(&'static str, f32)] = match self {
+            AgentCommand::Move { x, y, z, .. }
+            | AgentCommand::GroundCorrection { x, y, z, .. }
+            | AgentCommand::PathTo { x, y, z, .. } => &[("x", *x), ("y", *y), ("z", *z)],
+            AgentCommand::Follow { distance, .. } => &[("distance", *distance)],
+            AgentCommand::Action {
+                kind:
+                    ActionKind::CastMagic {
+                        pos_x, pos_y, pos_z, ..
+                    },
+                ..
+            } => &[("pos_x", *pos_x), ("pos_y", *pos_y), ("pos_z", *pos_z)],
+            _ => &[],
+        };
+        fields
+            .iter()
+            .find(|(_, v)| !v.is_finite())
+            .map(|(name, _)| *name)
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CheckKind {

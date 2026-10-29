@@ -74,11 +74,12 @@ impl GoalStore {
     }
 }
 
+/// Non-finite goals are rejected at the reactor boundary and never replayed.
 pub fn is_persistable_goal(cmd: &AgentCommand) -> bool {
     matches!(
         cmd,
         AgentCommand::Follow { .. } | AgentCommand::Engage { .. } | AgentCommand::PathTo { .. }
-    )
+    ) && cmd.non_finite_field().is_none()
 }
 
 #[cfg(test)]
@@ -177,6 +178,16 @@ mod tests {
             y: 0.0,
             z: 0.0,
             force: false
+        }));
+        assert!(!is_persistable_goal(&AgentCommand::PathTo {
+            x: f32::NAN,
+            y: 0.0,
+            z: 0.0,
+            force: false,
+        }));
+        assert!(!is_persistable_goal(&AgentCommand::Follow {
+            target_id: 1,
+            distance: f32::INFINITY,
         }));
         assert!(!is_persistable_goal(&AgentCommand::Cancel));
         assert!(!is_persistable_goal(&AgentCommand::Snapshot));

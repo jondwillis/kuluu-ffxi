@@ -1952,6 +1952,62 @@ fn tell_packet_carries_full_fifteen_char_name() {
     assert_eq!(buf[23], 0, "trailing NUL");
 }
 
+/// Text bytes between `start` and the first NUL of a chat or tell sub-packet.
+fn wire_text(buf: &[u8], start: usize) -> &[u8] {
+    let end = buf[start..].iter().position(|&b| b == 0).unwrap() + start;
+    &buf[start..end]
+}
+
+#[test]
+fn chat_and_tell_keep_ascii_at_the_byte_limit() {
+    let exact = "a".repeat(127);
+    let over = "a".repeat(140);
+    assert_eq!(wire_text(&build_subpacket_chat(0, 0, &exact), 6), exact.as_bytes());
+    assert_eq!(wire_text(&build_subpacket_chat(0, 0, &over), 6), &over.as_bytes()[..127]);
+    let tell = build_subpacket_tell(0, "Vanari", &over);
+    assert_eq!(wire_text(&tell, 21), &over.as_bytes()[..127]);
+}
+
+#[test]
+fn chat_and_tell_never_split_a_multibyte_character() {
+    // 126 ASCII bytes leave one byte for a two-, three-, or four-byte character.
+    for ch in ["é", "あ", "😀"] {
+        let text = format!("{}{ch}tail", "a".repeat(126));
+        let chat = build_subpacket_chat(0, 0, &text);
+        let tell = build_subpacket_tell(0, "Vanari", &text);
+        for sent in [wire_text(&chat, 6), wire_text(&tell, 21)] {
+            assert_eq!(sent, "a".repeat(126).as_bytes(), "{ch}");
+            assert!(std::str::from_utf8(sent).is_ok());
+        }
+    }
+    // A character ending exactly on the limit is kept whole.
+    let text = format!("{}あb", "a".repeat(124));
+    let sent = build_subpacket_chat(0, 0, &text);
+    assert_eq!(wire_text(&sent, 6), format!("{}あ", "a".repeat(124)).as_bytes());
+}
+
+#[test]
+fn tell_recipient_never_splits_a_multibyte_character() {
+    let name = format!("{}é", "a".repeat(14));
+    let buf = build_subpacket_tell(0, &name, "hi");
+    assert_eq!(&buf[6..20], "a".repeat(14).as_bytes());
+    assert_eq!(buf[20], 0, "partial character is not written");
+}
+
+#[test]
+fn chat_truncation_reports_sent_and_total_characters() {
+    let (tx, mut rx) = crate::event_bus::EventSender::channel(8);
+    report_chat_truncation("short", &tx);
+    assert!(rx.try_recv().is_err(), "no notice within the limit");
+    report_chat_truncation(&format!("{}あいう", "a".repeat(126)), &tx);
+    match rx.try_recv() {
+        Ok(AgentEvent::Error { message }) => {
+            assert!(message.contains("126 of 129"), "{message}")
+        }
+        other => panic!("expected truncation notice, got {other:?}"),
+    }
+}
+
 #[test]
 fn item_use_packet_layout_matches_phoenix_struct() {
     let buf = build_subpacket_item_use(0xBEEF, 0x12345678, 0x0042, 0x00, 7);

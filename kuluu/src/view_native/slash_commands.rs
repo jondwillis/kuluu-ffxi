@@ -1718,6 +1718,9 @@ fn parse_goto_target(
 
     if (parts.len() == 2 || parts.len() == 3) && parts.iter().all(|p| p.parse::<f32>().is_ok()) {
         let v: Vec<f32> = parts.iter().map(|p| p.parse::<f32>().unwrap()).collect();
+        if v.iter().any(|c| !c.is_finite()) {
+            return Err(format!("{cmd_label}: coordinates must be finite numbers"));
+        }
         let z = if v.len() == 3 { v[2] } else { self_pos.z };
         return Ok(WireVec3 {
             x: v[0],
@@ -1967,8 +1970,11 @@ fn parse_ground_target(args: &[String]) -> Result<[f32; 3], String> {
         [] => Ok([0.0, 0.0, 0.0]),
         [x, y, z] => {
             let xyz: Result<Vec<f32>, _> = [x, y, z].iter().map(|p| p.parse::<f32>()).collect();
-            xyz.map(|v| [v[0], v[1], v[2]])
-                .map_err(|_| "bad ground-target coords (expected three floats)".to_string())
+            match xyz {
+                Ok(v) if v.iter().all(|c| c.is_finite()) => Ok([v[0], v[1], v[2]]),
+                Ok(_) => Err("ground-target coords must be finite numbers".to_string()),
+                Err(_) => Err("bad ground-target coords (expected three floats)".to_string()),
+            }
         }
         _ => Err("bad ground-target coords (expected three floats)".to_string()),
     }
@@ -4560,6 +4566,40 @@ mod tests {
                 assert_eq!(pos_z, 2.0);
             }
             other => panic!("expected CastMagic, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn coordinate_commands_reject_non_finite_values() {
+        for bad in ["NaN", "inf", "-inf", "infinity"] {
+            for slot in 0..3 {
+                let mut xyz = ["1", "2", "3"];
+                xyz[slot] = bad;
+                let [x, y, z] = xyz;
+                for line in [
+                    format!("//warp {x} {y} {z}"),
+                    format!("//pathto {x} {y} {z}"),
+                    format!("//pathtoforce {x} {y} {z}"),
+                    format!("/magic 257 99 7 {x} {y} {z}"),
+                ] {
+                    match parse_slash_t(&line, &empty_entities(), origin(), None, None) {
+                        SlashOutcome::SystemMessage(msg) => {
+                            assert!(msg.contains("finite"), "{line}: {msg}")
+                        }
+                        other => panic!("{line}: expected rejection, got {other:?}"),
+                    }
+                }
+            }
+            match parse_slash_t(
+                &format!("//warp {bad} 2"),
+                &empty_entities(),
+                origin(),
+                None,
+                None,
+            ) {
+                SlashOutcome::SystemMessage(msg) => assert!(msg.contains("finite"), "{msg}"),
+                other => panic!("two-axis {bad}: expected rejection, got {other:?}"),
+            }
         }
     }
 
