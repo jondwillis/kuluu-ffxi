@@ -269,6 +269,9 @@ const AUTOTRANSLATE_CLOSE_COLOR: Color = Color::srgb(1.00, 0.35, 0.35);
 const LOG_TEXT_COLOR: Color = Color::srgb(0.95, 0.95, 0.55);
 const ACTION_TEXT_COLOR: Color = Color::srgb(1.00, 1.00, 0.20);
 const YELL_TEXT_COLOR: Color = Color::srgb(1.00, 0.50, 0.50);
+// Baseline reference /echo glyph cores measured (255,255,227..243)
+// (kuluu-next-55j, artifacts/chat-keys-ref-20261029/echo.png).
+const ECHO_TEXT_COLOR: Color = Color::srgb_u8(255, 255, 235);
 
 pub fn spawn_chat_panels_as_children(p: &mut ChildSpawnerCommands) {
     p.spawn((
@@ -634,7 +637,8 @@ pub fn format_chat_line(channel: ChatChannel, sender: &str, text: &str) -> Strin
 
         ChatChannel::Yell => format!("[{sender}] : {text}"),
 
-        ChatChannel::System | ChatChannel::Battle => text.to_string(),
+        // The reference prints an echo as bare text (kuluu-next-55j).
+        ChatChannel::System | ChatChannel::Battle | ChatChannel::Echo => text.to_string(),
 
         // Canned emotes arrive fully composed (empty sender); /em free text
         // arrives as (sender, body) and retail renders "Name body".
@@ -728,6 +732,8 @@ pub fn channel_color(c: ChatChannel) -> Color {
         // Retail's channel-8 emote color is unverified (bead kuluu-d4u
         // retail_unknowns); reuse the say color until captured.
         ChatChannel::Emote => theme::TEXT,
+
+        ChatChannel::Echo => ECHO_TEXT_COLOR,
     }
 }
 

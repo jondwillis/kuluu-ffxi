@@ -555,6 +555,13 @@ const COMMANDS: &[(&str, &[Command])] = &[
         "Chat",
         &[
             Command {
+                names: &["echo"],
+                set: CommandSet::Retail,
+                usage: "<text>",
+                summary: "print text to your own chat log (nothing is sent)",
+                handler: |c| SlashOutcome::Echo(c.rest.trim().to_string()),
+            },
+            Command {
                 names: &["say"],
                 set: CommandSet::Retail,
                 usage: "<text>",
@@ -1077,6 +1084,8 @@ pub enum SlashOutcome {
 
     Quit,
     SystemMessage(String),
+    /// A `/echo` line for the local chat log; no command leaves the client.
+    Echo(String),
     PlayBgm {
         track_id: u16,
     },
@@ -4567,6 +4576,18 @@ mod tests {
             }
             other => panic!("expected CastMagic, got {other:?}"),
         }
+    }
+
+    #[test]
+    fn echo_prints_locally_and_sends_nothing() {
+        match parse_slash_t("/echo  HUD baseline line ", &empty_entities(), origin(), None, None) {
+            SlashOutcome::Echo(text) => assert_eq!(text, "HUD baseline line"),
+            other => panic!("expected a local echo, got {other:?}"),
+        }
+        assert!(matches!(
+            parse_slash_t("/echo", &empty_entities(), origin(), None, None),
+            SlashOutcome::Echo(ref t) if t.is_empty()
+        ));
     }
 
     #[test]

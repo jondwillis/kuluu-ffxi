@@ -705,6 +705,9 @@ pub enum ChatChannel {
     /// embedded in `text`, `sender` empty) and free-form /em (`sender` set,
     /// `text` is the raw emote body).
     Emote,
+
+    /// A `/echo` line: local to this client, never sent (kuluu-next-55j).
+    Echo,
 }
 
 /// Which retail colour a run of a chat line takes. Retail renders some

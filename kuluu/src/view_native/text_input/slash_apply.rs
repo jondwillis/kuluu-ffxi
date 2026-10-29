@@ -104,6 +104,15 @@ pub(super) fn apply_slash_outcome(
                 push_system_chat_line(scene_state, line.to_string());
             }
         }
+        // An empty /echo is unobserved in the reference; it prints nothing.
+        SlashOutcome::Echo(text) if text.is_empty() => {}
+        SlashOutcome::Echo(text) => {
+            scene_state.push_local_toast(kuluu_snapshot::ChatLine {
+                channel: kuluu_snapshot::ChatChannel::Echo,
+                text,
+                ..Default::default()
+            });
+        }
         SlashOutcome::SetWeatherClient(w) => {
             scene_state.snapshot.weather = Some(w);
             push_system_chat_line(scene_state, format!("weather override: {w:?}"));

@@ -374,6 +374,11 @@ fn write_typed_release(events: &mut MessageWriter<KeyboardInput>, window: Entity
 fn typed_key_parts(c: char) -> (KeyCode, Key) {
     let name = c.to_string();
     match KeyMsg::resolve(&name) {
+        // Key names resolve case-insensitively; a typed capital keeps its case,
+        // as a shifted physical key would.
+        Some((kc, Key::Character(_))) if c.is_uppercase() => {
+            (kc, Key::Character(name.chars().collect()))
+        }
         Some(pair) => pair,
         None => (KeyCode::Backquote, Key::Character(name.chars().collect())),
     }
@@ -500,6 +505,13 @@ mod tests {
             KeyMsg::from_json_line(r#"{"key":"w","up":true}"#),
             Some(KeyMsg::Release(k)) if k == "w"
         ));
+    }
+
+    #[test]
+    fn typed_capitals_keep_their_case() {
+        assert_eq!(typed_key_parts('E').1, Key::Character("E".into()));
+        assert_eq!(typed_key_parts('e').1, Key::Character("e".into()));
+        assert_eq!(typed_key_parts('E').0, typed_key_parts('e').0);
     }
 
     #[test]
