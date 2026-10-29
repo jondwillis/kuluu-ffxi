@@ -1847,6 +1847,15 @@ fn auction_sell_quote_sales_slots_and_zone_reset() {
     });
     assert_eq!(s.auction.fee_quote, None, "listed sale consumes the quote");
 
+    // A new AskCommit retires an earlier quote, even one naming the same
+    // listing, so it cannot promote the new request (kuluu-next-ed7).
+    s.apply_event(&AgentEvent::AuctionSellQuote {
+        quote: Some(quote),
+        result: ffxi_proto::decode::AUCTION_RESULT_OPEN,
+    });
+    assert!(s.apply_event(&AgentEvent::AuctionSellRequested));
+    assert_eq!(s.auction.fee_quote, None, "a new request retires the old quote");
+
     let sale = AhSaleStatus {
         stat: ffxi_proto::decode::AUCTION_SALE_STAT_LISTED,
         item_no: 4570,
@@ -2675,6 +2684,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::AuctionHistoryResults { .. } => (),
         AgentEvent::AuctionSearchFailed { .. } => (),
         AgentEvent::AuctionSellQuote { .. } => (),
+        AgentEvent::AuctionSellRequested => (),
         AgentEvent::AuctionSellResult { .. } => (),
         AgentEvent::AuctionBidResult { .. } => (),
         AgentEvent::AuctionSalesStatusReset { .. } => (),

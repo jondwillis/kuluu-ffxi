@@ -2723,6 +2723,7 @@ impl SessionState {
                 self.auction.fee_quote = *quote;
                 changed
             }
+            AgentEvent::AuctionSellRequested => self.auction.fee_quote.take().is_some(),
             // A LotIn result spends the quote whether or not the listing
             // succeeded; a retry needs a fresh AskCommit (kuluu-next-uiy).
             AgentEvent::AuctionSellResult { .. } => self.auction.fee_quote.take().is_some(),
@@ -3406,6 +3407,10 @@ pub enum AgentEvent {
         quote: Option<AhFeeQuote>,
         result: u8,
     },
+
+    /// A new AskCommit left for the server, so any earlier quote is obsolete
+    /// even when it names the same listing (kuluu-next-ed7).
+    AuctionSellRequested,
 
     /// s2c LotIn: `ok` on Result 1 ("Merchandise put up on auction"), else the
     /// raw LSB message code in `result`.

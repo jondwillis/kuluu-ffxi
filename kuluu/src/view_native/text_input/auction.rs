@@ -106,9 +106,14 @@ fn sell_row_index(inv: &AuctionSellInventory, sell: &SellPick) -> usize {
         .unwrap_or(0)
 }
 
-fn send(cmd_tx: &Sender<AgentCommand>, scene: &mut SceneState, cmd: AgentCommand) {
-    if let Err(e) = cmd_tx.try_send(cmd) {
-        push_system_chat_line(scene, format!("[auction] command dropped: {e}"));
+/// Returns whether the command was accepted; a dropped one is reported.
+fn send(cmd_tx: &Sender<AgentCommand>, scene: &mut SceneState, cmd: AgentCommand) -> bool {
+    match cmd_tx.try_send(cmd) {
+        Ok(()) => true,
+        Err(e) => {
+            push_system_chat_line(scene, format!("[auction] command dropped: {e}"));
+            false
+        }
     }
 }
 
@@ -548,8 +553,8 @@ pub(super) fn auction_confirm(
             if spinner.value == 0 {
                 return None;
             }
-            screen.awaiting_quote = true;
-            send(
+            // A dropped request leaves nothing to wait for; Enter retries it.
+            screen.awaiting_quote = send(
                 cmd_tx,
                 scene_state,
                 AgentCommand::AhSell {
@@ -944,6 +949,30 @@ mod tests {
                 overlay: None
             }
         ));
+    }
+
+    /// A dropped AhSell must not leave Price Set waiting for a quote that was
+    /// never requested (kuluu-next-ed7).
+    #[test]
+    fn dropped_sell_request_does_not_await_a_quote() {
+        let (mut screen, mut scene, inv, tx, rx) = fixture();
+        drop(rx);
+        screen.screen = AhScreen::SellPrice {
+            sell: SellPick {
+                inv_slot: 1,
+                item_no: 4570,
+                quantity: 12,
+            },
+            stack: false,
+            spinner: DigitSpinner::with_value(auction::PRICE_CAP, 500),
+        };
+        auction_confirm(&mut screen, &mut scene, &inv, &tx);
+        assert!(!screen.awaiting_quote);
+        assert!(matches!(screen.screen, AhScreen::SellPrice { .. }));
+        assert!(scene
+            .local_toasts
+            .iter()
+            .any(|l| l.text.contains("command dropped")));
     }
 
     /// Real NativeSource over a capacity-one bus, so a second event overflows it.

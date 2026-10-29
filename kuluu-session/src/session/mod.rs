@@ -3862,6 +3862,7 @@ async fn keepalive_loop(
                             std::time::Instant::now(),
                         ) {
                             Ok(sell) => {
+                                let _ = event_tx.send(AgentEvent::AuctionSellRequested);
                                 let payload = build_subpacket_auc_ask_commit(
                                     sub_seq,
                                     sell.price,
