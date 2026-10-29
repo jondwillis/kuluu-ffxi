@@ -1894,9 +1894,35 @@ fn handle_sub_packet(
                 emit_event_dialog(event_tx, &dialog, pending_event_end, name_cache);
             }
         }
+        s2c::GROUP_SOLICIT_REQ => {
+            if let Some(inviter) = decode_party_invitation(sub.data) {
+                let _ = event_tx.send(AgentEvent::ChatLine {
+                    line: ChatLine {
+                        spans: Vec::new(),
+                        channel: ChatChannel::System,
+                        sender: "<server>".into(),
+                        text: format!("{inviter} invites you to join a party."),
+                        server_ts: 0,
+                    },
+                });
+                let _ = event_tx.send(AgentEvent::PartyInvitation {
+                    from: Some(inviter),
+                });
+            }
+        }
         s2c::MESSAGE => {
             if let Some(line) = decode_std_message_examine(sub.data, name_cache) {
                 let _ = event_tx.send(AgentEvent::ChatLine { line });
+            } else if let Some(text) = std_message_party_text(sub.data) {
+                let _ = event_tx.send(AgentEvent::ChatLine {
+                    line: ChatLine {
+                        spans: Vec::new(),
+                        channel: ChatChannel::System,
+                        sender: "<server>".into(),
+                        text: text.into(),
+                        server_ts: 0,
+                    },
+                });
             } else if let Ok(text) =
                 std::str::from_utf8(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
             {
@@ -3975,6 +4001,45 @@ async fn keepalive_loop(
                                 let _ = event_tx.send(AgentEvent::Error {
                                     message: format!("auction cancel send: {e}"),
                                 });
+                            }
+                        }
+                    }
+                    Some(
+                        command @ (AgentCommand::PartyInvite { .. }
+                        | AgentCommand::PartyRespond { .. }
+                        | AgentCommand::PartyLeave
+                        | AgentCommand::PartyBreakup),
+                    ) => {
+                        // Party commands (kuluu-next-5te). The wire layouts and the
+                        // silent unknown-name case follow the reference capture.
+                        let payload = match &command {
+                            AgentCommand::PartyInvite { name } => {
+                                match party_invite_target(name, &name_cache, Some(self_char_id)) {
+                                    Some(id) => Some(build_subpacket_group_invite(sub_seq, id)),
+                                    None => {
+                                        tracing::info!(%name, "party invite: name not known; nothing sent");
+                                        None
+                                    }
+                                }
+                            }
+                            AgentCommand::PartyRespond { accept } => {
+                                Some(build_subpacket_group_response(sub_seq, *accept))
+                            }
+                            AgentCommand::PartyLeave => Some(build_subpacket_group_leave(sub_seq)),
+                            _ => Some(build_subpacket_group_breakup(sub_seq)),
+                        };
+                        if let Some(payload) = payload {
+                            sub_seq = sub_seq.wrapping_add(1);
+                            if let Err(e) = map
+                                .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
+                                .await
+                            {
+                                tracing::warn!(error = %e, "party command send failed");
+                                let _ = event_tx.send(AgentEvent::Error {
+                                    message: format!("party command send: {e}"),
+                                });
+                            } else if matches!(command, AgentCommand::PartyRespond { .. }) {
+                                let _ = event_tx.send(AgentEvent::PartyInvitation { from: None });
                             }
                         }
                     }
@@ -6408,6 +6473,53 @@ fn fallback_template(message_num: u16) -> Option<std::borrow::Cow<'static, str>>
         }
     }
     ffxi_vocab::msg_basic::lookup(message_num).map(std::borrow::Cow::Borrowed)
+}
+
+/// Inviter name from s2c 0x0DC GROUP_SOLICIT_REQ (sName[16] at body offset 8).
+fn decode_party_invitation(data: &[u8]) -> Option<String> {
+    const NAME_OFFSET: usize = 8;
+    const NAME_LEN: usize = 16;
+    let raw = data.get(NAME_OFFSET..NAME_OFFSET + NAME_LEN)?;
+    let end = raw.iter().position(|b| *b == 0).unwrap_or(NAME_LEN);
+    let name = std::str::from_utf8(&raw[..end]).ok()?.trim().to_string();
+    (!name.is_empty()).then_some(name)
+}
+
+/// Party-related MsgStd texts carried by s2c 0x009
+/// (vendor/server/src/map/enums/msg_std.h).
+fn std_message_party_text(data: &[u8]) -> Option<&'static str> {
+    const MES_NO_OFFSET: usize = 6;
+    let mes_no = u16::from_le_bytes(
+        data.get(MES_NO_OFFSET..MES_NO_OFFSET + 2)?
+            .try_into()
+            .ok()?,
+    );
+    Some(match mes_no {
+        11 => "Your invitation was declined.",
+        12 => "That person is a party member.",
+        21 => "You are not the party leader.",
+        23 => "You cannot invite that person at this time.",
+        36 => "There are no party members.",
+        _ => return None,
+    })
+}
+
+/// Character id for a `/pcmd add` name: a case-insensitive match among
+/// known entity and party names, never the player.
+fn party_invite_target(
+    name: &str,
+    name_cache: &std::collections::HashMap<u32, String>,
+    self_char_id: Option<u32>,
+) -> Option<u32> {
+    let wanted = name.trim();
+    let mut matches: Vec<u32> = name_cache
+        .iter()
+        .filter(|(id, known)| Some(**id) != self_char_id && known.eq_ignore_ascii_case(wanted))
+        .map(|(id, _)| *id)
+        .collect();
+    // Player character ids are small; NPC ids carry the zone in high bits.
+    matches.sort_unstable();
+    matches.first().copied()
 }
 
 // vendor/server/src/map/enums/msg_std.h MsgStd Examine — "<name> examines you.", sent to

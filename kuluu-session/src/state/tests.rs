@@ -2434,6 +2434,10 @@ fn apply_event_dedupes_identical_self_position() {
 fn _agentcommand_is_additive_only(x: &AgentCommand) {
     match x {
         AgentCommand::Move { .. } => (),
+        AgentCommand::PartyInvite { .. } => (),
+        AgentCommand::PartyRespond { .. } => (),
+        AgentCommand::PartyLeave { .. } => (),
+        AgentCommand::PartyBreakup { .. } => (),
         AgentCommand::StopMove { .. } => (),
         AgentCommand::GroundCorrection { .. } => (),
         AgentCommand::TextInput { .. } => (),
@@ -2582,6 +2586,7 @@ fn ground_height_correction_is_same_column_and_height_only() {
 fn _agentevent_is_additive_only(x: &AgentEvent) {
     match x {
         AgentEvent::Connected { .. } => (),
+        AgentEvent::PartyInvitation { .. } => (),
         AgentEvent::StageChanged { .. } => (),
         AgentEvent::ZoneChanged { .. } => (),
         AgentEvent::SubAreaSynced { .. } => (),
@@ -3002,4 +3007,90 @@ fn delivery_box_clears_on_zone_change_and_disconnect() {
             "{boundary:?}"
         );
     }
+}
+
+#[test]
+fn party_invitation_is_set_answered_and_cleared_by_a_formed_party() {
+    let mut s = SessionState::default();
+    assert!(s.apply_event(&AgentEvent::PartyInvitation {
+        from: Some("Launchtwo".into())
+    }));
+    assert_eq!(s.party_invite.as_deref(), Some("Launchtwo"));
+    assert!(s.apply_event(&AgentEvent::PartyInvitation { from: None }));
+    assert_eq!(s.party_invite, None);
+    s.apply_event(&AgentEvent::PartyInvitation {
+        from: Some("Launchtwo".into()),
+    });
+    s.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(230),
+        to: 231,
+        myroom: None,
+        mog_zone_flag: false,
+    });
+    assert_eq!(s.party_invite, None, "zone change drops the invitation");
+}
+
+#[test]
+fn party_commands_use_snake_case_wire_names() {
+    let invite: AgentCommand =
+        serde_json::from_str(r#"{"cmd":"party_invite","name":"Readability"}"#).unwrap();
+    assert_eq!(
+        invite,
+        AgentCommand::PartyInvite {
+            name: "Readability".into()
+        }
+    );
+    let join: AgentCommand =
+        serde_json::from_str(r#"{"cmd":"party_respond","accept":true}"#).unwrap();
+    assert_eq!(join, AgentCommand::PartyRespond { accept: true });
+    let leave: AgentCommand = serde_json::from_str(r#"{"cmd":"party_leave"}"#).unwrap();
+    assert_eq!(leave, AgentCommand::PartyLeave);
+    let breakup: AgentCommand = serde_json::from_str(r#"{"cmd":"party_breakup"}"#).unwrap();
+    assert_eq!(breakup, AgentCommand::PartyBreakup);
+}
+
+#[test]
+fn party_invitation_clears_on_disconnect_and_reports_a_state_change() {
+    let mut state = SessionState::default();
+    let disconnect = AgentEvent::Disconnected {
+        reason: "test".into(),
+    };
+    state.apply_event(&disconnect);
+    state.apply_event(&AgentEvent::PartyInvitation {
+        from: Some("Leader".into()),
+    });
+    assert!(state.apply_event(&disconnect));
+    assert!(state.party_invite.is_none());
+    assert!(crate::wire_translate::state_to_snapshot(&state)
+        .party_invite
+        .is_none());
+    assert!(!state.apply_event(&disconnect));
+}
+
+#[test]
+fn party_invitation_clears_when_an_unchanged_roster_confirms_self_membership() {
+    let mut state = SessionState {
+        char_id: Some(42),
+        ..Default::default()
+    };
+    let roster = AgentEvent::PartyTableReset {
+        members: vec![ffxi_proto::decode::GroupTblEntry {
+            unique_no: 42,
+            act_index: 3,
+            party_no: 0,
+            is_party_leader: true,
+            is_alliance_leader: false,
+            zone_no: 230,
+        }],
+    };
+    state.apply_event(&roster);
+    state.apply_event(&AgentEvent::PartyInvitation {
+        from: Some("Leader".into()),
+    });
+    assert!(
+        state.apply_event(&roster),
+        "invitation-only changes must reach the renderer"
+    );
+    assert!(state.party_invite.is_none());
+    assert!(!state.apply_event(&roster));
 }

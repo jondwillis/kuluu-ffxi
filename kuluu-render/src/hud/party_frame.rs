@@ -730,7 +730,9 @@ pub fn update_party_frame_system(
         let want = if let Some(title) = title {
             match title.party_no {
                 0 => {
-                    if self_in_party && !solo {
+                    if self_in_party
+                        && (!solo || self_member.is_some_and(|member| member.is_party_leader))
+                    {
                         "Party".to_string()
                     } else {
                         "Solo".to_string()
@@ -1778,6 +1780,54 @@ pub fn ui_settings_click_system(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn party_title_survives_member_departure_until_breakup() {
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .init_resource::<Target>()
+            .init_resource::<crate::graphics_settings::GraphicsSettings>()
+            .init_resource::<PartyFrameSettings>()
+            .init_resource::<NameColorTable>()
+            .add_systems(Startup, spawn_party_frames)
+            .add_systems(Update, update_party_frame_system);
+        let mut leader = test_member("Leader");
+        leader.party_no = ffxi_proto::decode::NO_PARTY;
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.self_char_id = Some(leader.id);
+            scene.snapshot.party = vec![leader.clone()];
+        }
+        fn title(app: &mut App) -> String {
+            app.update();
+            let world = app.world_mut();
+            world
+                .query::<(&PartyTitle, &Text)>()
+                .iter(world)
+                .find(|(title, _)| title.party_no == 0)
+                .unwrap()
+                .1
+                 .0
+                .clone()
+        }
+        assert_eq!(title(&mut app), "Solo");
+        leader.party_no = 0;
+        leader.is_party_leader = true;
+        let mut member = test_member("Member");
+        member.id = leader.id + 1;
+        app.world_mut().resource_mut::<SceneState>().snapshot.party = vec![leader.clone(), member];
+        assert_eq!(title(&mut app), "Party");
+        app.world_mut().resource_mut::<SceneState>().snapshot.party = vec![leader.clone()];
+        assert_eq!(
+            title(&mut app),
+            "Party",
+            "a remaining leader still owns a party"
+        );
+        leader.is_party_leader = false;
+        leader.party_no = ffxi_proto::decode::NO_PARTY;
+        app.world_mut().resource_mut::<SceneState>().snapshot.party = vec![leader];
+        assert_eq!(title(&mut app), "Solo");
+    }
 
     /// The retail colour table can land after the first party draw; its content
     /// version has to be part of the key or late-loaded colours sit stale until

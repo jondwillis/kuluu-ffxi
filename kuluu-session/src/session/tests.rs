@@ -5439,3 +5439,45 @@ async fn event_folder_applies_every_event_when_observers_overflow() {
     assert_eq!(state.delivery_box.open, None, "zone change closes the box");
     assert_eq!(state.target_fps, 60);
 }
+
+/// s2c 0x0DC body from the reference capture
+/// (artifacts/hud-baseline-20261028/party-packets/member.log, kuluu-next-5te).
+fn party_invitation_body() -> Vec<u8> {
+    let mut body = vec![0x06, 0, 0, 0, 0, 0, 0, 0];
+    let mut name = [0u8; 16];
+    name[..9].copy_from_slice(b"Launchtwo");
+    body.extend_from_slice(&name);
+    body.extend_from_slice(&[0u8; 4]);
+    body
+}
+
+#[test]
+fn party_invitation_decodes_the_inviter_name() {
+    assert_eq!(
+        decode_party_invitation(&party_invitation_body()).as_deref(),
+        Some("Launchtwo")
+    );
+    assert_eq!(decode_party_invitation(&[0u8; 8]), None, "truncated body");
+}
+
+#[test]
+fn party_standard_messages_use_reference_text() {
+    // s2c 0x009 body from the leader capture: UniqueNo 5, ActIndex 1024, MesNo 11.
+    let declined = [5, 0, 0, 0, 0x00, 0x04, 0x0B, 0x00, 0];
+    assert_eq!(
+        std_message_party_text(&declined),
+        Some("Your invitation was declined.")
+    );
+    assert_eq!(std_message_party_text(&[5, 0, 0, 0, 0, 4, 89, 0, 0]), None);
+}
+
+#[test]
+fn party_invite_target_matches_known_names_but_never_self() {
+    let mut names = std::collections::HashMap::new();
+    names.insert(5, "Launchtwo".to_string());
+    names.insert(6, "Readability".to_string());
+    names.insert(17_191_506, "Readability".to_string());
+    assert_eq!(party_invite_target("readability", &names, Some(5)), Some(6));
+    assert_eq!(party_invite_target("Launchtwo", &names, Some(5)), None);
+    assert_eq!(party_invite_target("Nobodyhere", &names, Some(5)), None);
+}

@@ -608,6 +608,11 @@ pub mod s2c {
     // subsequent GROUP_LIST (0x0DD) packets.
     pub const GROUP_TBL: u16 = 0x0C8;
 
+    // GP_SERV_COMMAND_GROUP_SOLICIT_REQ, vendor/server/src/map/packets/s2c/0x0dc_group_solicit_req.h.
+    // A party invitation: UniqueNo u32, ActIndex u16, AnonFlag u8, Kind u8,
+    // sName[16] (the inviter's name) at body offset 8.
+    pub const GROUP_SOLICIT_REQ: u16 = 0x0DC;
+
     pub const GROUP_LIST: u16 = 0x0DD;
 
     pub const GROUP_ATTR: u16 = 0x0DF;

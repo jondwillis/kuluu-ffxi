@@ -552,6 +552,32 @@ const COMMANDS: &[(&str, &[Command])] = &[
         ],
     ),
     (
+        "Party",
+        &[
+            Command {
+                names: &["partycmd"],
+                set: CommandSet::Retail,
+                usage: "add <name> | leave | breakup",
+                summary: "invite a player, leave, or disband the party",
+                handler: |c| parse_party_command(c.rest),
+            },
+            Command {
+                names: &["join"],
+                set: CommandSet::Retail,
+                usage: "",
+                summary: "accept a party invitation",
+                handler: |c| parse_party_response(c.rest, true),
+            },
+            Command {
+                names: &["decline"],
+                set: CommandSet::Retail,
+                usage: "",
+                summary: "decline a party invitation",
+                handler: |c| parse_party_response(c.rest, false),
+            },
+        ],
+    ),
+    (
         "Chat",
         &[
             Command {
@@ -1346,6 +1372,36 @@ pub fn parse_slash(
     match typed.surface {
         Surface::Retail => dispatch_retail(surface, &word, &ctx),
         Surface::Extension => dispatch_extension(surface, typed.owner, &word, &ctx),
+    }
+}
+
+fn parse_party_command(rest: &str) -> SlashOutcome {
+    let mut args = rest.split_whitespace();
+    let operation = args.next().unwrap_or_default();
+    let name = args.next();
+    if args.next().is_none() {
+        if operation.eq_ignore_ascii_case("add") {
+            if let Some(name) = name {
+                return SlashOutcome::Command(AgentCommand::PartyInvite { name: name.into() });
+            }
+        } else if name.is_none() {
+            if operation.eq_ignore_ascii_case("leave") {
+                return SlashOutcome::Command(AgentCommand::PartyLeave);
+            }
+            if operation.eq_ignore_ascii_case("breakup") {
+                return SlashOutcome::Command(AgentCommand::PartyBreakup);
+            }
+        }
+    }
+    SlashOutcome::SystemMessage("/partycmd: usage: /partycmd add <name> | leave | breakup".into())
+}
+
+fn parse_party_response(rest: &str, accept: bool) -> SlashOutcome {
+    if rest.trim().is_empty() {
+        SlashOutcome::Command(AgentCommand::PartyRespond { accept })
+    } else {
+        let command = if accept { "join" } else { "decline" };
+        SlashOutcome::SystemMessage(format!("/{command}: usage: /{command}"))
     }
 }
 
@@ -3338,6 +3394,9 @@ mod tests {
             (&["shout", "sh"], 0x0002),
             (&["tell", "t"], 0x0004),
             (&["party", "p"], 0x0005),
+            (&["partycmd", "pcmd"], 0x0056),
+            (&["join"], 0x0058),
+            (&["decline"], 0x0059),
             (&["linkshell", "l"], 0x0006),
             (&["emote", "em"], 0x000b),
             (&["attack", "a"], 0x001d),
@@ -3409,6 +3468,52 @@ mod tests {
             None,
             None,
         )
+    }
+
+    #[test]
+    fn party_commands_dispatch_observed_operations_and_install_alias() {
+        for input in ["/pcmd add Readability", "/partycmd add Readability"] {
+            assert!(matches!(
+                parse_slash_t(input, &[], origin(), None, None),
+                SlashOutcome::Command(AgentCommand::PartyInvite { name }) if name == "Readability"
+            ));
+        }
+        for (input, accept) in [("/join", true), ("/decline", false)] {
+            assert!(matches!(
+                parse_slash_t(input, &[], origin(), None, None),
+                SlashOutcome::Command(AgentCommand::PartyRespond { accept: value }) if value == accept
+            ));
+        }
+        assert!(matches!(
+            parse_slash_t("/pcmd leave", &[], origin(), None, None),
+            SlashOutcome::Command(AgentCommand::PartyLeave)
+        ));
+        assert!(matches!(
+            parse_slash_t("/pcmd breakup", &[], origin(), None, None),
+            SlashOutcome::Command(AgentCommand::PartyBreakup)
+        ));
+    }
+
+    #[test]
+    fn malformed_party_commands_cannot_send_a_different_operation() {
+        for input in [
+            "/pcmd",
+            "/pcmd add",
+            "/pcmd add One Two",
+            "/pcmd leave One",
+            "/pcmd breakup One",
+            "/pcmd kick One",
+            "/join One",
+            "/decline One",
+        ] {
+            assert!(
+                matches!(
+                    parse_slash_t(input, &[], origin(), None, None),
+                    SlashOutcome::SystemMessage(_)
+                ),
+                "{input}"
+            );
+        }
     }
     #[test]
     fn targetnpc_cycles_non_pc_forward() {

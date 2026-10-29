@@ -1054,6 +1054,11 @@ pub struct SceneSnapshot {
     /// `None` is the ordinary home-point-only menu.
     #[serde(default)]
     pub death_menu_offer: Option<DeathMenuOffer>,
+
+    /// Inviter of a pending party invitation; the Solo frame shows an
+    /// invitation icon while it is set (kuluu-next-5te).
+    #[serde(default)]
+    pub party_invite: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -2242,6 +2247,7 @@ mod tests {
             }],
             chat_base_seq: 0,
             treasure_pool: vec![],
+            party_invite: Some("Readability".into()),
             diagnostics: Diagnostics {
                 stage: Some(Stage::InZone),
                 blowfish_status: Some(BlowfishStatus::Accepted),
@@ -2863,12 +2869,13 @@ mod tests {
             "check_message",
             "widescan",
             "death_menu_offer",
+            "party_invite",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     /// Postcard is positional, not self-describing: field ORDER and TYPES are
     /// the wire format. Any reorder/retype (and any append) changes these

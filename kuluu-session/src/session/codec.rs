@@ -6,6 +6,49 @@ pub(crate) const CHAT_NAME: u16 = 0x0B6;
 pub(crate) const EQUIP_INSPECT: u16 = 0x0DD;
 pub(crate) const CAMP: u16 = 0x0E8;
 pub(crate) const BUFFCANCEL: u16 = 0x0F1;
+pub(crate) const GROUP_SOLICIT_REQ: u16 = 0x06E;
+pub(crate) const GROUP_LEAVE: u16 = 0x06F;
+pub(crate) const GROUP_BREAKUP: u16 = 0x070;
+pub(crate) const GROUP_SOLICIT_RES: u16 = 0x074;
+/// vendor/server/src/map/enums/party_kind.h PartyKind::Party.
+const PARTY_KIND_PARTY: u8 = 0;
+
+// GP_CLI_COMMAND_GROUP_SOLICIT_REQ (0x06E): UniqueNo u32, ActIndex u16,
+// Kind u8, padding u8. The reference sends ActIndex 0 and the invitee's
+// character id even in the same zone; the server then resolves the invitee
+// by id across zones (0x06e_group_solicit_req.cpp; reference capture,
+// kuluu-next-5te).
+pub fn build_subpacket_group_invite(sync: u16, unique_no: u32) -> Vec<u8> {
+    let mut buf = vec![0u8; 12];
+    buf[0..4].copy_from_slice(&build_subpacket_header(GROUP_SOLICIT_REQ, 3, sync));
+    buf[4..8].copy_from_slice(&unique_no.to_le_bytes());
+    buf[10] = PARTY_KIND_PARTY;
+    buf
+}
+
+// GP_CLI_COMMAND_GROUP_SOLICIT_RES (0x074): Res u8 (0 decline, 1 accept),
+// padding u8[3].
+pub fn build_subpacket_group_response(sync: u16, accept: bool) -> Vec<u8> {
+    let mut buf = vec![0u8; 8];
+    buf[0..4].copy_from_slice(&build_subpacket_header(GROUP_SOLICIT_RES, 2, sync));
+    buf[4] = u8::from(accept);
+    buf
+}
+
+// GP_CLI_COMMAND_GROUP_LEAVE (0x06F) and GROUP_BREAKUP (0x070): Kind u8.
+pub fn build_subpacket_group_leave(sync: u16) -> Vec<u8> {
+    let mut buf = vec![0u8; 8];
+    buf[0..4].copy_from_slice(&build_subpacket_header(GROUP_LEAVE, 2, sync));
+    buf[4] = PARTY_KIND_PARTY;
+    buf
+}
+
+pub fn build_subpacket_group_breakup(sync: u16) -> Vec<u8> {
+    let mut buf = vec![0u8; 8];
+    buf[0..4].copy_from_slice(&build_subpacket_header(GROUP_BREAKUP, 2, sync));
+    buf[4] = PARTY_KIND_PARTY;
+    buf
+}
 
 // GP_CLI_COMMAND_BUFFCANCEL, vendor/server/src/map/packets/c2s/0x0f1_buffcancel.h:
 // BuffNo u16 (the status icon id), padding u16. The server runs
@@ -1027,6 +1070,31 @@ pub(crate) fn build_subpacket_pos(
 
 #[cfg(test)]
 mod tests {
+
+    /// Body bytes after the 4-byte header, from the reference capture
+    /// (artifacts/hud-baseline-20261028/party-packets, kuluu-next-5te).
+    fn body(packet: &[u8]) -> &[u8] {
+        &packet[4..]
+    }
+
+    #[test]
+    fn party_packets_match_the_reference_capture() {
+        let invite = build_subpacket_group_invite(0x26, 6);
+        assert_eq!(&invite[0..2], &[0x6E, 0x06]);
+        assert_eq!(body(&invite), &[6, 0, 0, 0, 0, 0, 0, 0]);
+        let decline = build_subpacket_group_response(0x29, false);
+        assert_eq!(&decline[0..2], &[0x74, 0x04]);
+        assert_eq!(body(&decline), &[0, 0, 0, 0]);
+        let accept = build_subpacket_group_response(0x39, true);
+        assert_eq!(body(&accept), &[1, 0, 0, 0]);
+        let leave = build_subpacket_group_leave(0x41);
+        assert_eq!(&leave[0..2], &[0x6F, 0x04]);
+        assert_eq!(body(&leave), &[0, 0, 0, 0]);
+        let breakup = build_subpacket_group_breakup(0x60);
+        assert_eq!(&breakup[0..2], &[0x70, 0x04]);
+        assert_eq!(body(&breakup), &[0, 0, 0, 0]);
+    }
+
     use super::*;
     use ffxi_proto::decode::{
         AUCTION_STACKS_SINGLE, AUCTION_STACKS_STACK, AUCTION_WORK_INDEX_NONE,

@@ -490,6 +490,11 @@ pub struct SessionState {
     #[serde(default)]
     pub treasure_pool: Vec<Option<TreasurePoolSlot>>,
 
+    /// Name of the character whose party invitation is pending (s2c 0x0DC).
+    /// Cleared when the player answers, joins, or changes zone.
+    #[serde(default)]
+    pub party_invite: Option<String>,
+
     pub diagnostics: Diagnostics,
 
     #[serde(default)]
@@ -1714,7 +1719,13 @@ impl SessionState {
                 // party; the server replays the pool on zone-in
                 // (research/XiPackets/world/server/0x00D2).
                 self.treasure_pool.clear();
+                self.party_invite = None;
                 true
+            }
+            AgentEvent::PartyInvitation { from } => {
+                let changed = self.party_invite != *from;
+                self.party_invite = from.clone();
+                changed
             }
             AgentEvent::VoyageSynced { voyage } => {
                 self.voyage = Some(*voyage);
@@ -1972,8 +1983,10 @@ impl SessionState {
                     || self.voyage.is_some()
                     || self.widescan != WidescanList::default()
                     || self.delivery_box != DeliveryBoxState::default()
+                    || self.party_invite.is_some()
                     || self.cs_mount_armed;
                 self.cs_mount_armed = false;
+                self.party_invite = None;
                 self.delivery_box = DeliveryBoxState::default();
                 self.stage = Stage::Disconnected;
                 self.diagnostics.stage = Some(Stage::Disconnected);
@@ -1995,6 +2008,15 @@ impl SessionState {
                 true
             }
             AgentEvent::PartyTableReset { members } => {
+                // An authoritative roster containing self answers the invitation.
+                let invitation_answered = self.party_invite.is_some()
+                    && members.iter().any(|member| {
+                        Some(member.unique_no) == self.char_id
+                            && member.party_no != ffxi_proto::decode::NO_PARTY
+                    });
+                if invitation_answered {
+                    self.party_invite = None;
+                }
                 // GROUP_TBL arrived. Two shapes matter:
                 //  - solo: LSB answers 0x076 with GROUP_TBL(nullptr) — Kind 0,
                 //    no entries. Self is NOT in the table, and self's only
@@ -2040,7 +2062,7 @@ impl SessionState {
                         });
                     }
                 }
-                before != self.party
+                invitation_answered || before != self.party
             }
             AgentEvent::PartyMemberUpdated { member } => {
                 if let Some(existing) = self.party.iter_mut().find(|m| m.id == member.id) {
@@ -2791,6 +2813,11 @@ pub struct KnockbackHit {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum AgentEvent {
+    /// A party invitation arrived (`Some(inviter)`) or was answered (`None`).
+    PartyInvitation {
+        from: Option<String>,
+    },
+
     Connected {
         account_id: u32,
         char_id: u32,
@@ -3828,6 +3855,24 @@ pub enum AgentCommand {
     Heal {
         mode: HealMode,
     },
+
+    /// Invite a character by name to the party (c2s 0x06E). The name resolves
+    /// to a character id from known entities and party members; an unknown
+    /// name sends nothing, as on the reference (kuluu-next-5te.1).
+    PartyInvite {
+        name: String,
+    },
+
+    /// Answer the pending party invitation (c2s 0x074): `/join` or `/decline`.
+    PartyRespond {
+        accept: bool,
+    },
+
+    /// Leave the party (c2s 0x06F).
+    PartyLeave,
+
+    /// Dissolve the party as its leader (c2s 0x070).
+    PartyBreakup,
 
     /// Begin fishing (`/fish`). The reactor casts and then drives the mini-game protocol.
     Fish,
