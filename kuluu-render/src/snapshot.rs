@@ -37,6 +37,10 @@ pub struct SceneState {
     /// each local toast as the point in the server stream it follows.
     pub server_chat_seen: u64,
 
+    /// Local toasts pushed so far, including those evicted by
+    /// [`LOCAL_TOAST_CAP`]; the chat log counts new lines from it.
+    pub local_toasts_pushed: u64,
+
     /// When the player answered a dialog frame manually (Enter, or a click on a
     /// choice row). The auto-enter clock (view_native text_input
     /// auto_enter_cs_system) holds its fire while this timestamp is inside its
@@ -75,6 +79,7 @@ impl SceneState {
     pub fn push_local_toast(&mut self, mut line: ChatLine) {
         line.local_seq = self.server_chat_seen;
         self.local_toasts.push(line);
+        self.local_toasts_pushed += 1;
         if self.local_toasts.len() > LOCAL_TOAST_CAP {
             let drop_n = self.local_toasts.len() - LOCAL_TOAST_CAP;
             self.local_toasts.drain(0..drop_n);
