@@ -14,6 +14,15 @@ use ffxi_proto::search::{self, AhHistory, AhListing, SearchCrypto};
 /// vendor/server/settings/default/network.lua SEARCH_PORT.
 pub const SEARCH_PORT: u16 = 54002;
 
+/// Where the session sends search-server requests. The host is the server
+/// address (`session::Config::server`); the port follows the server's
+/// configuration, since a containerized trial can expose it elsewhere.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SearchEndpoint {
+    pub host: String,
+    pub port: u16,
+}
+
 pub const SEARCH_TIMEOUT: Duration = Duration::from_secs(5);
 
 // The server only echoes the client key back (SearchHandler::encrypt); any
@@ -42,14 +51,14 @@ pub struct AhCatalog {
     pub listings: Vec<AhListing>,
 }
 
-pub async fn ah_list(host: &str, category: u8, sorts: &[u32]) -> Result<AhCatalog> {
-    tokio::time::timeout(SEARCH_TIMEOUT, ah_list_inner(host, category, sorts))
+pub async fn ah_list(endpoint: &SearchEndpoint, category: u8, sorts: &[u32]) -> Result<AhCatalog> {
+    tokio::time::timeout(SEARCH_TIMEOUT, ah_list_inner(endpoint, category, sorts))
         .await
         .context("AH list request timed out")?
 }
 
-async fn ah_list_inner(host: &str, category: u8, sorts: &[u32]) -> Result<AhCatalog> {
-    let mut stream = connect(host).await?;
+async fn ah_list_inner(endpoint: &SearchEndpoint, category: u8, sorts: &[u32]) -> Result<AhCatalog> {
+    let mut stream = connect(endpoint).await?;
     drain_ah_list(&mut stream, category, sorts, next_client_key()).await
 }
 
@@ -89,16 +98,16 @@ async fn drain_ah_list<S: AsyncRead + AsyncWrite + Unpin>(
     Ok(AhCatalog { total, listings })
 }
 
-pub async fn ah_history(host: &str, item_id: u16, stack: bool) -> Result<AhHistory> {
-    tokio::time::timeout(SEARCH_TIMEOUT, ah_history_inner(host, item_id, stack))
+pub async fn ah_history(endpoint: &SearchEndpoint, item_id: u16, stack: bool) -> Result<AhHistory> {
+    tokio::time::timeout(SEARCH_TIMEOUT, ah_history_inner(endpoint, item_id, stack))
         .await
         .context("AH history request timed out")?
 }
 
-async fn ah_history_inner(host: &str, item_id: u16, stack: bool) -> Result<AhHistory> {
+async fn ah_history_inner(endpoint: &SearchEndpoint, item_id: u16, stack: bool) -> Result<AhHistory> {
     let mut crypto = SearchCrypto::new();
     let request = crypto.encode_ah_history_request(item_id, stack, next_client_key());
-    let mut stream = connect(host).await?;
+    let mut stream = connect(endpoint).await?;
     stream
         .write_all(&request)
         .await
@@ -109,10 +118,11 @@ async fn ah_history_inner(host: &str, item_id: u16, stack: bool) -> Result<AhHis
     Ok(search::parse_ah_history(&body)?)
 }
 
-async fn connect(host: &str) -> Result<TcpStream> {
-    TcpStream::connect((host, SEARCH_PORT))
+async fn connect(endpoint: &SearchEndpoint) -> Result<TcpStream> {
+    let SearchEndpoint { host, port } = endpoint;
+    TcpStream::connect((host.as_str(), *port))
         .await
-        .with_context(|| format!("connecting to search server {host}:{SEARCH_PORT}"))
+        .with_context(|| format!("connecting to search server {host}:{port}"))
 }
 
 async fn read_frame<R: AsyncRead + Unpin>(stream: &mut R) -> Result<Vec<u8>> {
@@ -336,5 +346,26 @@ mod tests {
         assert_ne!(a, 0);
         assert_ne!(b, 0);
         assert_ne!(a, b);
+    }
+
+    /// The request goes to the configured port, not the compiled default.
+    #[tokio::test]
+    async fn requests_use_the_configured_search_port() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        assert_ne!(port, SEARCH_PORT);
+        let accepted = tokio::spawn(async move {
+            let (mut sock, _) = listener.accept().await.unwrap();
+            let mut first = [0u8; 4];
+            sock.read_exact(&mut first).await.unwrap();
+            // Close without answering; the client reports the failure.
+        });
+        let endpoint = SearchEndpoint {
+            host: "127.0.0.1".into(),
+            port,
+        };
+        let result = ah_list(&endpoint, 1, &[]).await;
+        accepted.await.expect("the fixture on the configured port received the request");
+        assert!(result.is_err(), "a closed fixture yields an error, not a catalog");
     }
 }

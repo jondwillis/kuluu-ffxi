@@ -32,6 +32,10 @@ struct Args {
     #[arg(long, default_value_t = ffxi_proto::login::LOGIN_VIEW_PORT)]
     view_port: u16,
 
+    /// Search-server port for auction browse and history.
+    #[arg(long, default_value_t = kuluu_session::search_client::SEARCH_PORT)]
+    search_port: u16,
+
     #[arg(long)]
     map_host_override: Option<String>,
 
@@ -423,6 +427,7 @@ async fn run_command_async(args: Args, auth: auth_client::AuthClient) -> Result<
                 auth_port: args.auth_port,
                 data_port: args.data_port,
                 view_port: args.view_port,
+                search_port: args.search_port,
                 user,
                 password,
                 char_selection: session::CharSelection::Id(char_id),
@@ -546,6 +551,7 @@ fn run_gui_main_thread(
         auth_port,
         data_port,
         view_port,
+        search_port,
         map_host_override,
         command,
         ..
@@ -580,6 +586,7 @@ fn run_gui_main_thread(
             auth_port,
             data_port,
             view_port,
+            search_port,
             map_host_override,
         },
         auth: std::sync::Arc::new(auth),

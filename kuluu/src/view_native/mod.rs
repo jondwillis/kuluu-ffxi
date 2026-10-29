@@ -198,6 +198,7 @@ pub struct SessionPorts {
     pub auth_port: u16,
     pub data_port: u16,
     pub view_port: u16,
+    pub search_port: u16,
     pub map_host_override: Option<String>,
 }
 
@@ -1744,6 +1745,7 @@ fn bridge_connecting(
         auth_port: ports.auth_port,
         data_port: ports.data_port,
         view_port: ports.view_port,
+        search_port: ports.search_port,
         user: selection.user,
         password: selection.password,
         char_selection: kuluu_session::session::CharSelection::Id(selection.char_id),

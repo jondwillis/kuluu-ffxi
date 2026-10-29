@@ -4680,6 +4680,7 @@ fn login_fixture_body(player: u32, position: [f32; 3]) -> Vec<u8> {
 
 fn fixture_config() -> Config {
     Config {
+        search_port: crate::search_client::SEARCH_PORT,
         server: "127.0.0.1".into(),
         map_host_override: None,
         auth_port: 0,

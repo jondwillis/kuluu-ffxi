@@ -38,7 +38,7 @@ def main():
         env['KULUU_CREDENTIALS_FILE'] = str(args.credentials.resolve())
     exe = args.executable.resolve()
     os.chdir(ROOT)
-    command = [str(exe), '--server', '127.0.0.1', '--auth-port', '58431', '--data-port', '58430', '--view-port', '58001', 'play']
+    command = [str(exe), '--server', '127.0.0.1', '--auth-port', '58431', '--data-port', '58430', '--view-port', '58001', '--search-port', '58002', 'play']
     if not args.sound:
         command.append('--mute')
     if args.character:

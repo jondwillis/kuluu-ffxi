@@ -5,7 +5,7 @@
 
 use std::time::Duration;
 
-use kuluu_session::search_client::{self, SEARCH_PORT};
+use kuluu_session::search_client::{self, SearchEndpoint, SEARCH_PORT};
 
 // vendor/server/docs/Auction Categories.txt (item_basic.aH).
 const AH_CATEGORY_CRYSTALS: u8 = 35;
@@ -57,15 +57,24 @@ where
 #[tokio::test]
 async fn auction_browse_and_history_against_live_lsb() {
     let server_host = std::env::var("SERVER_HOST").unwrap_or_else(|_| "127.0.0.1".to_string());
-    if !is_reachable(&server_host, SEARCH_PORT).await {
+    // A containerized trial can publish the search port elsewhere (local trial: 58002).
+    let port = std::env::var("SEARCH_PORT")
+        .ok()
+        .and_then(|p| p.parse().ok())
+        .unwrap_or(SEARCH_PORT);
+    if !is_reachable(&server_host, port).await {
         eprintln!(
-            "skipping: no LSB search server reachable at {server_host}:{SEARCH_PORT}. \
+            "skipping: no LSB search server reachable at {server_host}:{port}. \
              Start the stack to run this test."
         );
         return;
     }
+    let endpoint = SearchEndpoint {
+        host: server_host,
+        port,
+    };
 
-    let catalog = with_retry(|| search_client::ah_list(&server_host, AH_CATEGORY_CRYSTALS, &[]))
+    let catalog = with_retry(|| search_client::ah_list(&endpoint, AH_CATEGORY_CRYSTALS, &[]))
         .await
         .expect("AH category browse against live search server");
     assert_eq!(
@@ -80,7 +89,7 @@ async fn auction_browse_and_history_against_live_lsb() {
     // The regression that made every equipment category time out: only the
     // first page ever arrived, because the follow-up pages were never asked
     // for. A single-page category (Crystals, above) cannot catch it.
-    let body = with_retry(|| search_client::ah_list(&server_host, AH_CATEGORY_BODY, &[]))
+    let body = with_retry(|| search_client::ah_list(&endpoint, AH_CATEGORY_BODY, &[]))
         .await
         .expect("multi-page AH category browse");
     assert!(
@@ -94,7 +103,7 @@ async fn auction_browse_and_history_against_live_lsb() {
         "every page merged, not just the first"
     );
 
-    let history = with_retry(|| search_client::ah_history(&server_host, FIRE_CRYSTAL, true))
+    let history = with_retry(|| search_client::ah_history(&endpoint, FIRE_CRYSTAL, true))
         .await
         .expect("AH history against live search server");
     assert_eq!(history.item_id, FIRE_CRYSTAL);

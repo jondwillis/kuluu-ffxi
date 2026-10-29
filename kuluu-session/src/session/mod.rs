@@ -204,6 +204,8 @@ pub struct Config {
     pub auth_port: u16,
     pub data_port: u16,
     pub view_port: u16,
+    /// Search-server port on `server` (auction browse and history).
+    pub search_port: u16,
     pub user: String,
     pub password: String,
     pub char_selection: CharSelection,
@@ -711,7 +713,10 @@ async fn run_map_session(
         mog,
         flood_zone_messages,
         spell_table,
-        cfg.server.clone(),
+        crate::search_client::SearchEndpoint {
+            host: cfg.server.clone(),
+            port: cfg.search_port,
+        },
     )
     .await
 }
@@ -2719,9 +2724,9 @@ async fn keepalive_loop(
     mut mog: SelfMogState,
     flood_zone_messages: Vec<(u16, Vec<u8>)>,
     spell_table: Option<std::sync::Arc<ffxi_dat::spell_info::SpellTable>>,
-    // FFXI_SERVER host (session::Config::server); the search server listens
-    // beside the auth/lobby ports there, not on the per-zone map address.
-    server_host: String,
+    // The search server listens beside the auth/lobby ports on
+    // session::Config::server, not on the per-zone map address.
+    search_endpoint: crate::search_client::SearchEndpoint,
 ) -> Result<MapOutcome> {
     let mut last_recv = std::time::Instant::now();
 
@@ -3794,7 +3799,7 @@ async fn keepalive_loop(
                         spawn_ah_search(
                             &ah_search_inflight,
                             &event_tx,
-                            server_host.clone(),
+                            search_endpoint.clone(),
                             AhSearchQuery::Browse { category, sorts },
                         );
                     }
@@ -3802,7 +3807,7 @@ async fn keepalive_loop(
                         spawn_ah_search(
                             &ah_search_inflight,
                             &event_tx,
-                            server_host.clone(),
+                            search_endpoint.clone(),
                             AhSearchQuery::History { item_id, stack },
                         );
                     }
@@ -7360,7 +7365,7 @@ enum AhSearchQuery {
 fn spawn_ah_search(
     inflight: &std::sync::Arc<std::sync::atomic::AtomicBool>,
     event_tx: &EventSender,
-    host: String,
+    endpoint: crate::search_client::SearchEndpoint,
     query: AhSearchQuery,
 ) {
     use std::sync::atomic::Ordering;
@@ -7378,7 +7383,7 @@ fn spawn_ah_search(
     tokio::spawn(async move {
         let event = match query {
             AhSearchQuery::Browse { category, sorts } => {
-                match crate::search_client::ah_list(&host, category, &sorts).await {
+                match crate::search_client::ah_list(&endpoint, category, &sorts).await {
                     Ok(catalog) => AgentEvent::AuctionBrowseResults {
                         category,
                         total: catalog.total,
@@ -7390,7 +7395,7 @@ fn spawn_ah_search(
                 }
             }
             AhSearchQuery::History { item_id, stack } => {
-                match crate::search_client::ah_history(&host, item_id, stack).await {
+                match crate::search_client::ah_history(&endpoint, item_id, stack).await {
                     Ok(h) => AgentEvent::AuctionHistoryResults {
                         history: crate::state::AhHistoryView::from_wire(h, stack),
                     },
