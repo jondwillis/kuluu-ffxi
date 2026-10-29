@@ -10,6 +10,7 @@ pub mod command_surface;
 pub mod cutscene_motion_done;
 pub mod debug_heights;
 pub mod dev_diagnostics;
+pub mod diagnostics_plugins;
 pub mod engage;
 pub mod entity_list_hud;
 pub mod exit_watchdog;
@@ -75,82 +76,6 @@ fn drive_feathers_cursor(
     let want = bevy::picking::cursor::EntityCursor::System(system_cursor_icon(*style));
     if default_cursor.0 != want {
         default_cursor.0 = want;
-    }
-}
-
-// RenderDiagnosticsPlugin only records elapsed_gpu render-graph spans when the
-// device has wgpu timestamp queries, so without this the perf HUD can only show
-// CPU encode time and a frame spike's GPU cost is invisible. Gated by env var
-// because requesting a feature the adapter lacks aborts device creation.
-// Metal recompiles a shader on first draw of each pipeline variant, on the render thread, invisible
-// to the perf HUD's pass timings. Logging when new pipelines reach Ok lets those timestamps be
-// correlated against `perf: frame spike` lines to confirm/deny first-use compilation as the cause.
-fn log_pipeline_compiles(
-    cache: Res<bevy::render::render_resource::PipelineCache>,
-    mut prev_ready: Local<usize>,
-) {
-    use bevy::render::render_resource::CachedPipelineState;
-    let ready = cache
-        .pipelines()
-        .filter(|p| matches!(p.state, CachedPipelineState::Ok(_)))
-        .count();
-    if ready > *prev_ready {
-        warn!(target: "perf", "pipeline: +{} compiled (total {ready})", ready - *prev_ready);
-    }
-    *prev_ready = ready;
-}
-
-// The perf HUD's cpu/late marks stop at the main app's Last schedule; these three fences split the
-// remaining render-sub-app time into prep (extract→pre-graph, includes swapchain acquire), graph
-// (encode+submit+present), and total (through PostCleanup; total−prep−graph ≈ framepace sleep,
-// which bevy_framepace runs in RenderSystems::Cleanup).
-#[derive(Resource, Default)]
-struct RenderSpanStamp {
-    begin: Option<std::time::Instant>,
-    prep_done: Option<std::time::Instant>,
-    /// Rolling mark for the rprep sub-span fences (xtr/ast/vws/que/prp).
-    last: Option<std::time::Instant>,
-}
-
-fn stamp_render_begin(mut s: ResMut<RenderSpanStamp>) {
-    let now = std::time::Instant::now();
-    s.begin = Some(now);
-    s.prep_done = None;
-    s.last = Some(now);
-}
-
-/// Fence between two RenderSystems sets: attributes time since the previous
-/// mark to rprep sub-span `I` (labels in `perf_probe::RPREP_SPAN_LABELS`).
-fn stamp_rprep_span<const I: usize>(mut s: ResMut<RenderSpanStamp>) {
-    let now = std::time::Instant::now();
-    if let Some(last) = s.last {
-        kuluu_render::perf_probe::note_rprep_span(I, now - last);
-    }
-    s.last = Some(now);
-}
-
-fn stamp_render_prep_done(mut s: ResMut<RenderSpanStamp>) {
-    if let Some(begin) = s.begin {
-        let now = std::time::Instant::now();
-        kuluu_render::perf_probe::note_render_prep(now - begin);
-        if let Some(last) = s.last {
-            // Final rprep sub-span: the Prepare set itself.
-            kuluu_render::perf_probe::note_rprep_span(4, now - last);
-        }
-        s.prep_done = Some(now);
-        s.last = Some(now);
-    }
-}
-
-fn stamp_render_graph_done(s: Res<RenderSpanStamp>) {
-    if let Some(prep_done) = s.prep_done {
-        kuluu_render::perf_probe::note_render_graph(prep_done.elapsed());
-    }
-}
-
-fn stamp_render_total(s: Res<RenderSpanStamp>) {
-    if let Some(begin) = s.begin {
-        kuluu_render::perf_probe::note_render_total(begin.elapsed());
     }
 }
 
@@ -505,49 +430,8 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         }
     }
 
-    if std::env::var_os("FFXI_GPU_TIMING").is_some() {
-        if let Some(render_app) = app.get_sub_app_mut(bevy::render::RenderApp) {
-            render_app.add_systems(bevy::render::ExtractSchedule, log_pipeline_compiles);
-        }
-    }
-
     if let Some(render_app) = app.get_sub_app_mut(bevy::render::RenderApp) {
-        use bevy::render::{Render, RenderSystems};
-        render_app.init_resource::<RenderSpanStamp>();
-        render_app.add_systems(Render, qos::promote_render_thread);
-        render_app.add_systems(bevy::render::ExtractSchedule, stamp_render_begin);
-        render_app.add_systems(
-            Render,
-            (
-                // rprep sub-span fences (order confirmed by bevy_render's
-                // configure_sets chain: ExtractCommands → PrepareAssets/
-                // PrepareMeshes → CreateViews → Specialize → PrepareViews →
-                // Queue → PhaseSort → Prepare).
-                stamp_rprep_span::<0>
-                    .after(RenderSystems::ExtractCommands)
-                    .before(RenderSystems::PrepareAssets)
-                    .before(RenderSystems::PrepareMeshes),
-                stamp_rprep_span::<1>
-                    .after(RenderSystems::PrepareAssets)
-                    .after(RenderSystems::PrepareMeshes)
-                    .before(RenderSystems::CreateViews),
-                stamp_rprep_span::<2>
-                    .after(RenderSystems::PrepareViews)
-                    .before(RenderSystems::Queue),
-                stamp_rprep_span::<3>
-                    .after(RenderSystems::PhaseSort)
-                    .before(RenderSystems::Prepare),
-                stamp_render_prep_done
-                    .after(RenderSystems::Prepare)
-                    .before(RenderSystems::Render),
-                stamp_render_graph_done
-                    .after(RenderSystems::Render)
-                    .before(RenderSystems::Cleanup),
-                stamp_render_total
-                    .in_set(RenderSystems::PostCleanup)
-                    .after(RenderSystems::Cleanup),
-            ),
-        );
+        render_app.add_systems(bevy::render::Render, qos::promote_render_thread);
     }
 
     app.add_systems(Startup, configure_gizmo_render_layer);
@@ -556,8 +440,6 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     // gets no presented frames on this render stack, so cap-window.ps1's PrintWindow readback
     // comes back all black; shown offscreen the swapchain is live and the capture works.
     app.add_systems(Startup, park_hidden_window_offscreen);
-
-    app.add_plugins(bevy::render::diagnostic::RenderDiagnosticsPlugin);
 
     // FFXI_NO_FRAMEPACE bisects pacing-induced stutter: if a periodic hitch vanishes without the
     // limiter, the cause is framepace's sleep interacting with vsync, not render work.
@@ -593,7 +475,6 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         .init_resource::<AutoRun>()
         .init_resource::<HeadingTurnAccum>()
         .init_resource::<LocalPlayerPrediction>()
-        .init_resource::<entity_list_hud::EntityListScroll>()
         .init_resource::<input::DispatchLocals>()
         .init_resource::<text_input::CaptureMode>()
         .init_resource::<collision_bvh::ZoneCollisionBvh>()
@@ -638,74 +519,6 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         (setup_world, spawn_camera, setup_zone_line_assets),
     );
     add_hud_spawners(&mut app, OnEnter(AppPhase::InGame));
-    app.init_resource::<perf_hud::PerfMonitor>();
-    app.init_resource::<perf_hud::AssetChurn>();
-    app.add_plugins((
-        bevy::diagnostic::SystemInformationDiagnosticsPlugin,
-        bevy::render::diagnostic::MeshAllocatorDiagnosticPlugin,
-        bevy::render::diagnostic::RenderAssetDiagnosticPlugin::<
-            bevy::render::texture::GpuImage,
-        >::new(" images"),
-    ));
-    // Ungated: fires ~15s in regardless of app phase so the dump can't be
-    // silently skipped if InGame is late (or never) entered.
-    app.add_systems(Update, perf_hud::dump_render_diagnostics);
-    app.add_systems(
-        Update,
-        perf_hud::track_asset_churn
-            .before(perf_hud::update_perf_monitor)
-            .run_if(in_state(AppPhase::InGame)),
-    );
-    app.add_systems(
-        OnEnter(AppPhase::InGame),
-        (
-            target_list_hud::spawn_target_list_hud,
-            perf_hud::spawn_perf_hud,
-            entity_list_hud::spawn_entity_list_hud,
-        ),
-    );
-    app.add_systems(
-        First,
-        perf_hud::mark_frame_start.run_if(in_state(AppPhase::InGame)),
-    );
-    app.add_systems(
-        PostUpdate,
-        perf_hud::mark_frame_end.run_if(in_state(AppPhase::InGame)),
-    );
-    app.add_systems(
-        Last,
-        perf_hud::mark_last_end.run_if(in_state(AppPhase::InGame)),
-    );
-    app.add_systems(
-        Update,
-        (
-            perf_hud::update_perf_monitor,
-            perf_hud::update_perf_graph,
-            dev_diagnostics::update_summary,
-            target_list_hud::update_target_list_hud,
-            entity_list_hud::update_entity_list_hud,
-        )
-            .chain()
-            .run_if(in_state(AppPhase::InGame)),
-    );
-    app.add_systems(
-        Update,
-        (
-            perf_hud::apply_perf_visibility,
-            target_list_hud::apply_target_list_visibility,
-            entity_list_hud::apply_entity_list_visibility,
-            entity_list_hud::entity_list_wheel_system,
-        )
-            .run_if(in_state(AppPhase::InGame)),
-    );
-    app.add_systems(
-        PreUpdate,
-        perf_hud::scroll_perf_panel
-            .after(bevy::ui::UiSystems::Focus)
-            .after(kuluu_render::mouse::collect_mouse_system)
-            .before(kuluu_render::mouse::wheel_zoom_accumulate_system)
-            .run_if(in_state(AppPhase::InGame)),
-    );
     app.add_systems(
         Update,
         discard_distortion_on_zone_change.run_if(in_state(AppPhase::InGame)),
@@ -926,35 +739,11 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             .run_if(in_state(AppPhase::InGame)),
     );
 
-    app.add_systems(
-        Last,
-        camera_trace::report
-            .run_if(camera_trace::enabled)
-            .run_if(in_state(AppPhase::InGame)),
-    );
-
+    // Request contracts stay registered so input, slash, and key-drive writers
+    // work when CaptureFacilitiesPlugin is omitted.
     app.add_message::<debug_heights::DebugHeightsRequest>()
-        .add_systems(
-            Update,
-            (
-                debug_heights::trigger_debug_heights_from_socket,
-                debug_heights::process_debug_heights,
-            )
-                .chain()
-                .run_if(in_state(AppPhase::InGame)),
-        );
-
-    app.add_message::<screenshot::ScreenshotRequest>()
-        .init_resource::<screenshot::OccludedCapture>()
-        .add_systems(
-            Update,
-            (
-                screenshot::trigger_screenshot_from_socket,
-                screenshot::track_window_occlusion,
-                screenshot::process_screenshot_requests,
-            )
-                .chain(),
-        );
+        .add_message::<screenshot::ScreenshotRequest>();
+    app.add_plugins(diagnostics_plugins::ClientDiagnosticsPlugins);
 
     app.init_resource::<kuluu_render::hud_hide::HudHidden>()
         .init_resource::<kuluu_render::hud_hide::HudHideStash>()
@@ -1036,11 +825,9 @@ fn discard_distortion_on_zone_change(
 
 fn despawn_ingame_entities(
     mut commands: Commands,
-    (q, mut shop, mut perf, mut churn): (
+    (q, mut shop): (
         Query<Entity, With<InGameEntity>>,
         ResMut<kuluu_render::hud::shop::ShopScreenState>,
-        ResMut<perf_hud::PerfMonitor>,
-        ResMut<perf_hud::AssetChurn>,
     ),
     mut scene: ResMut<SceneState>,
     mut events: ResMut<EventLog>,
@@ -1083,8 +870,6 @@ fn despawn_ingame_entities(
     }
 
     shop.reset();
-    *perf = default();
-    *churn = default();
     tracked.by_id.clear();
     // Whole-resource reset, not a field-by-field clear: the parallel per-triangle
     // arrays and `cell_index` must go together, or a stale cell index will hand
@@ -1518,8 +1303,6 @@ mod zone_teardown_tests {
         world.init_resource::<kuluu_render::ffxi_actor_render::SelfKnockback>();
         world.init_resource::<kuluu_render::scheduler_runtime::PendingKnockbacks>();
         world.init_resource::<kuluu_render::hud::shop::ShopScreenState>();
-        world.init_resource::<super::perf_hud::PerfMonitor>();
-        world.init_resource::<super::perf_hud::AssetChurn>();
         world.init_resource::<super::EventLog>();
         world.init_resource::<super::TrackedEntities>();
         world.init_resource::<super::MzbCollisionGeometry>();
