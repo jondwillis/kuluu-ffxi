@@ -424,6 +424,13 @@ impl Reactor {
         }
         self.state.apply_event(ev);
 
+        if matches!(
+            ev,
+            AgentEvent::ZoneChanged { .. } | AgentEvent::Disconnected { .. }
+        ) {
+            out.extend(self.revoke_session_bound_work());
+        }
+
         // The accept: vendor/server/src/map/ai/controllers/player_controller.cpp
         // CPlayerController::Engage pushes 0x058 only after its checks and
         // CController::Engage pass, so the pending goal becomes Engaged on it.
@@ -857,6 +864,18 @@ impl Reactor {
             forward,
             derived_events,
         }
+    }
+
+    /// A zone or session boundary ends the previous map connection's forced
+    /// movement and fishing. Queued requests are dropped so nothing addressed to
+    /// the old connection reaches the new one; the idle phase is published so
+    /// presentation and input return to the world.
+    fn revoke_session_bound_work(&mut self) -> Vec<AgentEvent> {
+        self.reactor_override = None;
+        self.fishing.abort();
+        self.fishing_pending.clear();
+        let (_, events) = self.translate_fishing(Vec::new());
+        events
     }
 
     fn tick_override(&mut self) -> Option<TickOutput> {

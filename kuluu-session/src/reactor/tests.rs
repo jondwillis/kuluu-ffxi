@@ -1,5 +1,5 @@
 use super::*;
-use crate::state::{Entity, EntityKind, FishParams, FishingInput, PartyMember};
+use crate::state::{Entity, EntityKind, FishParams, FishingInput, PartyMember, Position};
 
 fn step_test_cfg() -> ReactorConfig {
     ReactorConfig {
@@ -2420,5 +2420,122 @@ fn non_finite_commands_are_rejected_before_goal_or_forward() {
             routing.derived_events
         );
         assert!(matches!(r.current_goal(), Goal::Idle), "{cmd:?} set a goal");
+    }
+}
+
+fn boundaries() -> [AgentEvent; 2] {
+    [
+        AgentEvent::ZoneChanged {
+            from: Some(230),
+            to: 234,
+            myroom: None,
+            mog_zone_flag: false,
+        },
+        AgentEvent::Disconnected {
+            reason: "boundary test".into(),
+        },
+    ]
+}
+
+fn forced_move(r: &mut Reactor, x: f32) {
+    r.observe_event(&AgentEvent::ForcedMove {
+        mode: 0,
+        target: Position {
+            pos: Vec3 { x, y: 0.0, z: 0.0 },
+            heading: 64,
+            speed: 0,
+            speed_base: 0,
+        },
+        duration_ms: 60_000,
+    });
+}
+
+#[test]
+fn zone_and_disconnect_revoke_forced_movement_in_both_profiles() {
+    for cfg in [ReactorConfig::player(), ReactorConfig::agent()] {
+        for boundary in boundaries() {
+            let mut r = Reactor::new(cfg);
+            forced_move(&mut r, 50.0);
+            r.observe_event(&boundary);
+            assert!(r.current_override().is_none(), "{boundary:?} kept the override");
+            let out = r.tick();
+            assert!(
+                !out.commands
+                    .iter()
+                    .any(|c| matches!(c, AgentCommand::Move { .. })),
+                "{boundary:?}: previous-zone move {:?}",
+                out.commands
+            );
+            // A fresh current-zone forced move still drives movement.
+            forced_move(&mut r, 5.0);
+            assert!(r
+                .tick()
+                .commands
+                .iter()
+                .any(|c| matches!(c, AgentCommand::Move { x, .. } if *x > 0.0)));
+        }
+    }
+}
+
+/// Drive a reactor into each fishing state the boundary must abort.
+fn fishing_in(state: &str, cfg: ReactorConfig) -> Reactor {
+    if state == "fighting" {
+        let mut r = hooked_reactor(cfg);
+        r.handle_command(AgentCommand::FishingInput {
+            input: FishingInput::Hook,
+        });
+        return r;
+    }
+    let mut r = Reactor::new(cfg);
+    r.handle_command(AgentCommand::Fish);
+    let hook_delay = if state == "waiting" { 60 } else { 0 };
+    r.observe_event(&AgentEvent::FishingCast { hook_delay });
+    if state != "waiting" {
+        // The zero hook delay sends CheckHook on this tick.
+        r.tick();
+    }
+    if state == "finishing" {
+        r.observe_event(&AgentEvent::FishingServerPhase { phase: Some(2) });
+    }
+    r
+}
+
+#[test]
+fn zone_and_disconnect_reset_fishing_and_queued_requests() {
+    for cfg in [ReactorConfig::player(), ReactorConfig::agent()] {
+        for state in ["waiting", "checking_hook", "fighting", "finishing"] {
+            for boundary in boundaries() {
+                let mut r = fishing_in(state, cfg);
+                let published = r.observe_event(&boundary);
+                assert!(
+                    published
+                        .iter()
+                        .any(|e| matches!(e, AgentEvent::FishingPhaseChanged { phase: None })),
+                    "{state} {boundary:?}: idle phase not published: {published:?}"
+                );
+                for _ in 0..80 {
+                    let out = r.tick();
+                    assert!(
+                        !out.commands.iter().any(|c| matches!(
+                            c,
+                            AgentCommand::FishingRequest { .. } | AgentCommand::Action { .. }
+                        )),
+                        "{state} {boundary:?}: stale request {:?}",
+                        out.commands
+                    );
+                    assert!(
+                        !out.derived_events
+                            .iter()
+                            .any(|e| matches!(e, AgentEvent::FishingProgress { .. })),
+                        "{state} {boundary:?}: stale progress"
+                    );
+                }
+                let fresh = r.handle_command(AgentCommand::Fish);
+                assert!(
+                    matches!(fresh.forward, Some(AgentCommand::Action { .. })),
+                    "{state} {boundary:?}: fresh cast suppressed: {fresh:?}"
+                );
+            }
+        }
     }
 }
