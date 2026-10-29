@@ -329,6 +329,7 @@ async fn chocobo_rental_npc_completes_server_handoff() {
         auth_port,
         data_port,
         view_port,
+        search_port: kuluu_session::search_client::SEARCH_PORT,
         user: fixture.username.clone(),
         password: fixture.password.clone(),
         char_selection: CharSelection::Name(fixture.charname.clone()),

@@ -307,6 +307,7 @@ async fn bastok_intro_auto_advances_and_event7_stays_manual() {
         auth_port,
         data_port,
         view_port,
+        search_port: kuluu_session::search_client::SEARCH_PORT,
         user: fixture.username.clone(),
         password: fixture.password.clone(),
         char_selection: CharSelection::Name(fixture.charname.clone()),

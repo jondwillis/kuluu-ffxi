@@ -305,6 +305,7 @@ async fn event_503_full_playback_against_live_lsb() {
         auth_port,
         data_port: ffxi_proto::login::LOGIN_DATA_PORT,
         view_port: ffxi_proto::login::LOGIN_VIEW_PORT,
+        search_port: kuluu_session::search_client::SEARCH_PORT,
         user: fixture.username.clone(),
         password: fixture.password.clone(),
         char_selection: CharSelection::Name(fixture.charname.clone()),

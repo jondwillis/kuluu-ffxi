@@ -69,6 +69,7 @@ async fn play_lifecycle_against_live_lsb() {
         auth_port,
         data_port,
         view_port,
+        search_port: kuluu_session::search_client::SEARCH_PORT,
         user: fixture.username.clone(),
         password: fixture.password.clone(),
         char_selection: CharSelection::Name(fixture.charname.clone()),
