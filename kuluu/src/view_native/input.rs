@@ -125,7 +125,19 @@ use kuluu_render::{
 use kuluu_snapshot::{Entity as WireEntity, EntityKind, Vec3 as WireVec3};
 use tokio::sync::mpsc;
 
-use kuluu_session::state::{ActionKind, AgentCommand, FishingInput};
+use kuluu_session::state::{ActionKind, AgentCommand};
+
+/// Set by a modal world-input owner (e.g. `FishingInputPlugin`) that ran
+/// before [`handle_input_system`] and consumed this frame's world keys.
+/// `handle_input_system` clears it every frame and skips world actions.
+#[derive(Resource, Default)]
+pub struct WorldInputClaim(bool);
+
+impl WorldInputClaim {
+    pub fn claim(&mut self) {
+        self.0 = true;
+    }
+}
 
 // Matches the retail first-person A/D view-rotate rate (HorizonXI video
 // 2026-07-20: ~71 heading-units over a 2s hold ≈ 0.87 rad/s).
@@ -592,7 +604,10 @@ pub fn handle_input_system(
     mut walk_mode: ResMut<kuluu_render::combat_stance::WalkMode>,
     mut tab_stack: ResMut<TabCycleStack>,
     mut hud_capture: HudCaptureParams,
+    mut world_claim: ResMut<WorldInputClaim>,
 ) {
+    // Taken first so a claim never outlives its frame.
+    let world_claimed = std::mem::take(&mut world_claim.0);
     let camera_mode = &mut camera.mode;
     let chase = &mut camera.chase;
     let cursor_lock = &mut camera.cursor_lock;
@@ -652,25 +667,10 @@ pub fn handle_input_system(
         return;
     }
 
-    // Fishing inputs are modal: while a cast is live they take priority over
-    // chat/menu/targeting so Enter sets the hook instead of acquiring a target
-    // (retail consumes these keys for the mini-game while the rod is out).
-    if state.snapshot.self_fishing.is_some() {
-        let fishing_input = if just(Action::FishingHook) {
-            Some(FishingInput::Hook)
-        } else if just(Action::FishingReelLeft) {
-            Some(FishingInput::Left)
-        } else if just(Action::FishingReelRight) {
-            Some(FishingInput::Right)
-        } else if just(Action::FishingCancel) {
-            Some(FishingInput::Cancel)
-        } else {
-            None
-        };
-        if let Some(input) = fishing_input {
-            let _ = cmd_tx.0.try_send(AgentCommand::FishingInput { input });
-            return;
-        }
+    // A modal world consumer (fishing) took this frame's keys: they take
+    // priority over chat/menu/targeting.
+    if world_claimed {
+        return;
     }
 
     if bindings.just_pressed(Action::OpenChatCommand, keys) {

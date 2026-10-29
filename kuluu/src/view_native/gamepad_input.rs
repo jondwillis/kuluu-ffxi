@@ -296,9 +296,9 @@ pub(super) fn gamepad_stick_system(
 /// into [`PadPressed`] for `handle_input_system`'s `ButtonInput`-style
 /// readers, and at most one action synthesized as a raw key event for
 /// `text_input_system`'s modal router. Fishing actions ride along with their
-/// world equivalents because `handle_input_system` consumes the fishing set
-/// first (and returns) while a cast is live, exactly like the shared
-/// Enter/arrow keybinds.
+/// world equivalents because `FishingInputPlugin` consumes the fishing set
+/// first (claiming the frame's world input) while a cast is live, exactly
+/// like the shared Enter/arrow keybinds.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub(super) struct PadEffect {
     pub presses: &'static [Action],

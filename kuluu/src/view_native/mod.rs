@@ -14,6 +14,7 @@ pub mod diagnostics_plugins;
 pub mod engage;
 pub mod entity_list_hud;
 pub mod exit_watchdog;
+pub mod fishing;
 mod gamepad_input;
 mod grounding;
 pub mod input;
@@ -572,6 +573,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         text_input::DeliveryUiPlugin,
         text_input::ShopUiPlugin,
         text_input::AuctionUiPlugin,
+        fishing::FishingInputPlugin,
     ));
     app.add_plugins(CommandMenuPlugins.build().set(CommandMenuModelPlugin {
         profile: menu_profile,
@@ -608,6 +610,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     }
 
     app.init_resource::<input::TabCycleStack>();
+    app.init_resource::<input::WorldInputClaim>();
     app.init_resource::<auto_target::AutoAttack>();
 
     app.insert_resource(crate::padbinds_store::load_or_default());
