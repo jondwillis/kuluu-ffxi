@@ -18,6 +18,7 @@ def main():
     parser.add_argument('--game', type=Path, default=Path.home() / 'Library/Application Support/kuluu/installs/retail/SquareEnix/FINAL FANTASY XI', help='Local game install, matching the reference by default.')
     parser.add_argument('--sound', action='store_true', help='Enable game audio; muted by default.')
     parser.add_argument('--character', default=os.environ.get('KULUU_CHARACTER') or None, help='Select this exact character name (default: KULUU_CHARACTER); combine with --credentials for automatic login.')
+    parser.add_argument('--menu-profile', choices=['baseline', 'enhanced'], default=os.environ.get('KULUU_MENU_PROFILE', 'enhanced'), help='Command menu composition; enhanced retains native Graphics/Debug access.')
     args = parser.parse_args()
     try:
         der = ssl.PEM_cert_to_DER_cert(args.certificate.read_text())
@@ -28,6 +29,7 @@ def main():
     if not args.game.is_dir():
         parser.error('Game install not found; supply --game with your local FFXI directory.')
     env = os.environ.copy()
+    env['KULUU_MENU_PROFILE'] = args.menu_profile
     env['FFXI_DAT_PATH'] = str(args.game.resolve())
     env['KULUU_CERT_SPKI'] = spki.hex()
     env['KULUU_CERT_SHA256'] = hashlib.sha256(der).hexdigest()

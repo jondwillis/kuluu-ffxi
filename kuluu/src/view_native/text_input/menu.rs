@@ -707,7 +707,7 @@ pub(super) fn handle_menu_key(
     if key_code == KeyCode::Minus {
         if kind == MenuKind::Root {
             if let Some(level) = stack.current_mut() {
-                level.cursor = kuluu_render::hud::menu::root_other_page_cursor(level.cursor);
+                level.cursor = dynamic.root_other_page_cursor(level.cursor);
             }
         }
         return None;
@@ -716,12 +716,12 @@ pub(super) fn handle_menu_key(
     // Root Command menu paging: Left/Right flip pages (like "-"); Up/Down wrap
     // within the current page so navigation never crosses a page boundary.
     if kind == MenuKind::Root {
-        let (start, end) = kuluu_render::hud::menu::root_page_bounds(cursor);
+        let (start, end) = dynamic.root_page_bounds(cursor);
         if bindings.matches_logical(Action::NavLeft, key)
             || bindings.matches_logical(Action::NavRight, key)
         {
             if let Some(level) = stack.current_mut() {
-                level.cursor = kuluu_render::hud::menu::root_other_page_cursor(level.cursor);
+                level.cursor = dynamic.root_other_page_cursor(level.cursor);
             }
             return None;
         }
@@ -1092,6 +1092,63 @@ mod menu_key_tests {
         world.insert_resource(MapMarkers::default());
         world.clear_trackers();
         world
+    }
+
+    #[test]
+    fn root_input_uses_selected_model_for_paging_and_enhanced_activation() {
+        use kuluu_render::hud::command_menu::{
+            CommandMenuModelPlugin, CommandMenuPlugins, CommandMenuProfile,
+        };
+        for profile in [CommandMenuProfile::Baseline, CommandMenuProfile::Enhanced] {
+            let mut app = App::new();
+            app.add_plugins(
+                CommandMenuPlugins
+                    .build()
+                    .set(CommandMenuModelPlugin { profile }),
+            );
+            let mut harness = Harness::new();
+            harness.dynamic = app
+                .world()
+                .resource::<kuluu_render::hud::menu::DynamicMenu>()
+                .clone();
+            let mut world = marker_world();
+            let mut stack = MenuStack::root();
+            stack.current_mut().unwrap().cursor = 8;
+            harness.key(
+                &Key::ArrowRight,
+                KeyCode::ArrowRight,
+                &mut stack,
+                world.resource_mut::<MapMarkers>(),
+            );
+            assert_eq!(stack.current().unwrap().cursor, 20);
+            assert_eq!(
+                kuluu_render::hud::menu::entry_label(MenuKind::Root, 20, &harness.dynamic),
+                "Current Time"
+            );
+            harness.key(
+                &Key::ArrowLeft,
+                KeyCode::ArrowLeft,
+                &mut stack,
+                world.resource_mut::<MapMarkers>(),
+            );
+            assert_eq!(stack.current().unwrap().cursor, 8);
+            if profile == CommandMenuProfile::Enhanced {
+                stack.current_mut().unwrap().cursor = 24;
+                harness.key(
+                    &Key::Enter,
+                    KeyCode::Enter,
+                    &mut stack,
+                    world.resource_mut::<MapMarkers>(),
+                );
+                assert_eq!(stack.current().unwrap().kind, MenuKind::Graphics);
+            } else {
+                assert_eq!(
+                    kuluu_render::hud::menu::entry_count(MenuKind::Root, &harness.dynamic, false),
+                    24
+                );
+            }
+            assert!(harness._cmd_rx.try_recv().is_err());
+        }
     }
 
     #[test]

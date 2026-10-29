@@ -504,7 +504,16 @@ fn capture_reference_scenarios() {
         .init_resource::<chat_panel::DebugScroll>()
         .init_resource::<crate::hud::HudPanels>()
         .init_resource::<network_status::NetStatusVisible>()
-        .init_resource::<menu::DynamicMenu>()
+        .add_plugins(
+            super::command_menu::CommandMenuPlugins.build().set(
+                super::command_menu::CommandMenuModelPlugin {
+                    profile: std::env::var("HUD_CAPTURE_MENU_PROFILE")
+                        .unwrap_or_else(|_| "baseline".into())
+                        .parse()
+                        .expect("valid menu profile"),
+                },
+            ),
+        )
         .init_resource::<crate::audio::AudioMuteState>()
         .add_systems(
             Startup,

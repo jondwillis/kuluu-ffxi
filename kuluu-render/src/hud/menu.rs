@@ -12,93 +12,16 @@ use crate::input_mode::{InputMode, MenuKind, MenuStack};
 
 pub const ROOT_LOG_OUT: &str = "Log Out";
 pub const ROOT_SHUT_DOWN: &str = "Shut Down";
-// Label and position are provisional pending a retail main-menu capture
-// (bead kuluu-y5hq retail_unknowns).
 pub const ROOT_CURRENT_TIME: &str = "Current Time";
-
-// "Communication" position is provisional pending a retail main-menu capture
-// (bead kuluu-d4u retail_unknowns).
 pub const ROOT_COMMUNICATION: &str = "Communication";
 pub const COMM_EMOTE_LIST: &str = "Emote List";
 
-/// Commands uses two pages in the observed reference order.
-/// Missing screens remain visible and inert. Graphics and Debug are native additions.
-const ROOT_ENTRIES: &[&str] = &[
-    // Page 1
-    "Status",
-    "Equipment",
-    "Magic",
-    "Items",
-    "Synthesis",
-    "Abilities",
-    "Party",
-    "Trade",
-    "Search",
-    "Linkshell",
-    "Region Info",
-    "Map",
-    // Page 2
-    "Missions",
-    "Quests",
-    "Key Items",
-    "View House",
-    "Bazaar",
-    "Macros",
-    "Config",
-    "Help Desk",
-    ROOT_CURRENT_TIME,
-    ROOT_COMMUNICATION,
-    "Graphics",
-    #[cfg(feature = "debug-menu")]
-    "Debug",
-    ROOT_SHUT_DOWN,
-    ROOT_LOG_OUT,
-];
-
-const ROOT_PAGE_1_LEN: usize = 12;
-
-/// Reference entries whose native screens are unavailable.
-/// Confirmation leaves the current menu and session state unchanged.
-pub fn root_entry_disabled(label: &str) -> bool {
-    matches!(
-        label,
-        "Synthesis"
-            | "Trade"
-            | "Linkshell"
-            | "Region Info"
-            | "Missions"
-            | "Quests"
-            | "View House"
-            | "Bazaar"
-            | "Help Desk"
-    )
-}
-
-/// The half-open `[start, end)` range of `ROOT_ENTRIES` the page containing
-/// `cursor` occupies. The Command menu shows one page at a time; "-" and the
-/// Left/Right arrows flip between them, Up/Down wrap within the current page.
-pub fn root_page_bounds(cursor: usize) -> (usize, usize) {
-    if cursor < ROOT_PAGE_1_LEN {
-        (0, ROOT_PAGE_1_LEN)
-    } else {
-        (ROOT_PAGE_1_LEN, ROOT_ENTRIES.len())
-    }
-}
-
-/// The cursor index that flips to the other Root page, landing on its first row.
-pub fn root_other_page_cursor(cursor: usize) -> usize {
-    if cursor < ROOT_PAGE_1_LEN {
-        ROOT_PAGE_1_LEN
-    } else {
-        0
-    }
-}
-
-/// The Root command list, for callers that enumerate the top-level entries
-/// (e.g. the drill parity guard) without matching each label.
-pub fn root_entries() -> &'static [&'static str] {
-    ROOT_ENTRIES
-}
+#[cfg(test)]
+use super::command_menu::ROOT_PAGE_1_LEN;
+pub use super::command_menu::{
+    root_entries, root_entry_disabled, root_other_page_cursor, root_page_bounds,
+};
+use super::command_menu::{RootMenuModel, ROOT_ENTRIES};
 
 const COMMUNICATION_ENTRIES: &[&str] = &[COMM_EMOTE_LIST];
 
@@ -274,6 +197,7 @@ pub fn key_item_row_label(id: u16, seen: bool) -> String {
 #[derive(bevy::prelude::Resource, Debug, Clone, Default)]
 pub struct DynamicMenu {
     pub rows: Vec<DynamicMenuRow>,
+    pub(crate) root: RootMenuModel,
 }
 
 pub const DYNAMIC_VISIBLE_ROWS: usize = 22;
@@ -502,10 +426,12 @@ pub fn is_dynamic(kind: MenuKind) -> bool {
 }
 
 pub fn entry_count(kind: MenuKind, dynamic: &DynamicMenu, dlss_supported: bool) -> usize {
-    if is_dynamic(kind) {
+    if kind == MenuKind::Root {
+        dynamic.root.entries().len()
+    } else if is_dynamic(kind) {
         dynamic.rows.len().max(1)
     } else {
-        entries_for(kind, dlss_supported).len()
+        entries_for(kind, dlss_supported, dynamic).len()
     }
 }
 
@@ -536,6 +462,14 @@ pub fn page_cursor(cursor: usize, entry_count: usize, rows: usize, forward: bool
 /// (Config/Graphics/GraphicsDlss) — callers that need those rows use
 /// `entries_for`, which resolves them through `settings_rows`.
 pub fn entry_label(kind: MenuKind, idx: usize, dynamic: &DynamicMenu) -> &str {
+    if kind == MenuKind::Root {
+        return dynamic
+            .root
+            .entries()
+            .get(idx)
+            .copied()
+            .unwrap_or("<unknown>");
+    }
     if is_dynamic(kind) {
         if dynamic.rows.is_empty() {
             return empty_dynamic_hint(kind);
@@ -603,7 +537,14 @@ fn empty_dynamic_hint(kind: MenuKind) -> &'static str {
 }
 
 /// Every row label of a page, whichever model backs it.
-pub fn entries_for(kind: MenuKind, dlss_supported: bool) -> Vec<&'static str> {
+pub fn entries_for(
+    kind: MenuKind,
+    dlss_supported: bool,
+    dynamic: &DynamicMenu,
+) -> Vec<&'static str> {
+    if kind == MenuKind::Root {
+        return dynamic.root.entries().to_vec();
+    }
     match settings_rows(kind, dlss_supported) {
         Some(rows) => rows.iter().map(|r| r.label()).collect(),
         None => static_entries(kind).to_vec(),
@@ -1360,7 +1301,10 @@ pub fn update_main_menu(
     let view = current_view(stack);
 
     for (_, mut text) in title_q.iter_mut() {
-        let want = view.as_ref().map(root_aware_title).unwrap_or_default();
+        let want = view
+            .as_ref()
+            .map(|view| root_aware_title(view, &dynamic))
+            .unwrap_or_default();
         if **text != want {
             **text = want;
         }
@@ -1390,10 +1334,10 @@ pub fn update_main_menu(
             row_node.display = Display::Flex;
         }
 
-        let label_owned: String = if is_dynamic(view.kind) {
+        let label_owned: String = if view.kind == MenuKind::Root || is_dynamic(view.kind) {
             entry_label(view.kind, list_idx, &dynamic).to_string()
         } else {
-            entries_for(view.kind, settings.dlss_supported)
+            entries_for(view.kind, settings.dlss_supported, &dynamic)
                 .get(list_idx)
                 .copied()
                 .unwrap_or("<unknown>")
@@ -1443,11 +1387,14 @@ pub fn update_main_menu(
 
 /// The pane title, with a `‹1/2›` page marker appended for the Root Command
 /// menu so the two-page flip (retail's "-") is discoverable.
-fn root_aware_title(view: &PaneView) -> String {
+fn root_aware_title(view: &PaneView, dynamic: &DynamicMenu) -> String {
     let title = menu_title(view.kind);
     if view.kind == MenuKind::Root {
-        let page = if view.cursor < ROOT_PAGE_1_LEN { 1 } else { 2 };
-        format!("{title}  \u{2039}{page}/2\u{203a}")
+        let page = dynamic.root.page_number(view.cursor);
+        format!(
+            "{title}  \u{2039}{page}/{}\u{203a}",
+            dynamic.root.page_count()
+        )
     } else {
         title.to_string()
     }
@@ -1469,7 +1416,7 @@ fn resolve_viewport(
 ) -> (usize, usize) {
     if kind == MenuKind::Root {
         // Show only the page the cursor is on: rows [start, end).
-        let (start, end) = root_page_bounds(cursor);
+        let (start, end) = dynamic.root.page_bounds(cursor);
         return (end, start);
     }
     let total = entry_count(kind, dynamic, dlss_supported);
@@ -1775,6 +1722,24 @@ mod tests {
             .collect();
         rows.sort_by_key(|(slot, _)| *slot);
         rows
+    }
+
+    #[test]
+    fn enhanced_rendering_uses_the_same_rows_as_labels_and_mouse_viewport() {
+        use super::super::command_menu::{CommandMenuModelPlugin, CommandMenuProfile};
+        let mut app = root_menu_app(24);
+        app.add_plugins(CommandMenuModelPlugin {
+            profile: CommandMenuProfile::Enhanced,
+        });
+        app.update();
+        let rows = visible_rows(&mut app);
+        assert_eq!(rows[10].1, "  Shut Down");
+        assert_eq!(rows[11].1, "  Log Out");
+        assert_eq!(rows[12].1, "> Graphics");
+        let dynamic = app.world().resource::<DynamicMenu>();
+        assert_eq!(entry_label(MenuKind::Root, 24, dynamic), "Graphics");
+        assert_eq!(entries_for(MenuKind::Root, false, dynamic)[24], "Graphics");
+        assert_eq!(resolve_viewport(MenuKind::Root, 24, dynamic, false).1, 12);
     }
 
     #[test]

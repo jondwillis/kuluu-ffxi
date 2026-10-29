@@ -53,6 +53,7 @@ pub fn run() {
     }))
     .insert_resource(WasmSource::connect(&ws_url))
     .add_systems(Startup, (setup_world, spawn_camera))
+    .add_plugins(kuluu_render::hud::command_menu::CommandMenuPlugins)
     .add_plugins((
         ViewerCorePlugin::<WasmSource>::default(),
         HudPlugin,

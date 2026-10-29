@@ -345,6 +345,14 @@ pub struct NativeRunArgs {
 /// runs after `resolve_camera` so its transform and focal writes win any
 /// same-frame collision push while the cutscene owns the operator camera.
 pub fn run(args: NativeRunArgs) -> Result<()> {
+    use kuluu_render::hud::command_menu::{
+        CommandMenuModelPlugin, CommandMenuPlugins, CommandMenuProfile,
+    };
+    // Preserve native settings access by default. Baseline omits host menu extensions.
+    let menu_profile = std::env::var("KULUU_MENU_PROFILE")
+        .unwrap_or_else(|_| "enhanced".into())
+        .parse::<CommandMenuProfile>()
+        .map_err(anyhow::Error::msg)?;
     let NativeRunArgs {
         server,
         ports,
@@ -743,6 +751,9 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     });
     app.insert_resource(crate::marker_store::load_or_default());
 
+    app.add_plugins(CommandMenuPlugins.build().set(CommandMenuModelPlugin {
+        profile: menu_profile,
+    }));
     app.add_plugins((
         ViewerCorePlugin::<NativeSource>::default(),
         HudPlugin,

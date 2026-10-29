@@ -9,6 +9,7 @@ pub mod chat_input;
 pub mod chat_panel;
 pub mod check_view;
 pub mod chrome;
+pub mod command_menu;
 pub mod compass;
 #[cfg(feature = "enhanced-death-countdown")]
 pub mod death_countdown;
