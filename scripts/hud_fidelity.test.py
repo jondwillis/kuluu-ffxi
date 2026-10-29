@@ -73,6 +73,11 @@ class Similarity(unittest.TestCase):
         self.assertLess(hf.ssim(a, b), 0.5)
 
 
+class OpaqueBand(unittest.TestCase):
+    def test_band_keeps_the_lower_forty_percent_of_a_panel(self):
+        self.assertEqual(hf.opaque_band([0, 100, 50, 200]), [0, 160.0, 50, 200])
+
+
 class Geometry(unittest.TestCase):
     def test_center_spanning_box_stretches_and_corner_box_keeps_size(self):
         chat = hf.project([16, 539, 1149, 702], (1280, 720), (1920, 1080), 1.0)

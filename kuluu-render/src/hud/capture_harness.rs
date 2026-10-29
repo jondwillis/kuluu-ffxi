@@ -21,6 +21,8 @@
 //! in Bevy 0.20 here.) `HUD_CAPTURE_BG=bright|dark|R,G,B`
 //! sets the scene stand-in color for readability checks.
 //! `HUD_CAPTURE_MENU_PAGE=2` captures the second Commands page.
+//! `HUD_CAPTURE_CONTENT=refb` matches the baseline-profile reference captures
+//! (Launchtwo HP 49, target Gondebaud) for image-similarity comparison.
 //! `HUD_CAPTURE_PARTY=N` adds N-1 synthetic party members (long names, zero
 //! and full values) to check party growth without a second account.
 
@@ -76,6 +78,10 @@ fn background() -> [u8; 3] {
         }
         Err(_) => [110, 106, 96],
     }
+}
+
+fn reference_content() -> bool {
+    std::env::var("HUD_CAPTURE_CONTENT").as_deref() == Ok("refb")
 }
 
 fn enhanced_profile() -> bool {
@@ -135,7 +141,7 @@ fn snapshot() -> SceneSnapshot {
         id: SELF_ID,
         act_index: 1024,
         name: Some("Launchtwo".into()),
-        hp: 34,
+        hp: if reference_content() { 49 } else { 34 },
         mp: 0,
         tp: 0,
         hp_pct: 100,
@@ -183,7 +189,8 @@ fn snapshot() -> SceneSnapshot {
             "bt_target_id": 0
         })),
         entity(serde_json::json!({
-            "id": TARGET_ID, "act_index": 100, "kind": "npc", "name": "Blendare",
+            "id": TARGET_ID, "act_index": 100, "kind": "npc",
+            "name": if reference_content() { "Gondebaud" } else { "Blendare" },
             "pos": {"x": 3.0, "y": 0.0, "z": 0.0}, "heading": 0, "hp_pct": 100,
             "bt_target_id": 0
         })),

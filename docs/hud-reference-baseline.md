@@ -76,7 +76,7 @@ Measured at 1280x720 with UI resolution equal to the window. Heights include the
 | HP bar | x 1185 to 1251, y 684 to 688 (67x5) |
 | Chat lines | 16 px pitch; glyph rows span 10 to 13 px |
 | Chat fill | about 0.5 alpha under the top rule, near opaque at the bottom |
-| Scanlines | 2 px period; bottom rows alternate about (49,49,89) and (33,24,74) |
+| Scanlines | 4 px period, screen-anchored: 2 bright rows then 2 dark rows (dark at y mod 4 in {0,1}); corrected 2026-10-29 from an earlier 2 px reading |
 
 Opacity comes from a regression of inside pixels on adjacent outside pixels (`inside = a*fill + (1-a)*background`).
 It is an estimate; the bottom rows have little background variation.
@@ -171,6 +171,31 @@ The HUD font is the same outlined italic face in both profiles, so the font was 
 
 The native full-log height follows the baseline value.
 Against the baseline-profile captures, the offscreen harness scores 1.000 on all three scenarios with all gates passing.
+
+## Controlled image similarity
+
+User decision (2026-10-28): fidelity needs both geometry >= 0.90 and SSIM, with SSIM taken only on opaque or fixed-scene regions; its threshold may sit somewhat below 0.90.
+`HUD_CAPTURE_CONTENT=refb` makes the harness match the baseline-profile captures (Launchtwo HP 49, target Gondebaud).
+`scripts/hud_fidelity.py --ssim-region opaque` scores only the lower 40% of each panel, where the reference fill is opaque.
+
+Results on 2026-10-29 (geometry 1.000 in all three scenarios):
+
+| Panel | SSIM, whole panel | SSIM, opaque band |
+| --- | --- | --- |
+| Solo | 0.189 | 0.325 |
+| Target | 0.204 | 0.326 |
+| Chat | 0.309 | 0.230 |
+| Help | 0.410 | 0.551 |
+| Network | 0.157 | 0.222 |
+
+The opaque-band SSIM does not meet the target yet. Measured causes:
+
+- Scanlines: the reference uses a 4 px screen-anchored period; native draws 2 px per panel (kuluu-next-tzx).
+- HP bars: the reference fill is constant pink with blue-gray remainder and rounded caps; native draws a green ramp (kuluu-next-vty).
+- Glyphs: FiraMono is an intended difference (kuluu-next-q7y.9).
+- Chat lines differ in content between the captures.
+
+Both native corrections follow their observations in a later session, as AGENTS.md requires.
 
 ## Unresolved
 

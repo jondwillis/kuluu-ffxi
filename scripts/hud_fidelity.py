@@ -170,13 +170,29 @@ def ssim(a, b, window=8, step=4):
     return sum(scores) / len(scores)
 
 
-def similarity(reference, ref_image, candidate, cand_image):
-    """Per-panel SSIM between reference and candidate panel crops."""
+# The reference fill is near opaque from 60% of a panel's height down
+# (docs/hud-reference-baseline.md), so that band does not depend on the scene.
+OPAQUE_FROM = 0.6
+
+
+def opaque_band(box):
+    x0, y0, x1, y1 = box
+    return [x0, y0 + OPAQUE_FROM * (y1 - y0), x1, y1]
+
+
+def similarity(reference, ref_image, candidate, cand_image, region='panel'):
+    """Per-panel SSIM between reference and candidate crops.
+
+    `region='opaque'` compares only the opaque lower band of each panel, so
+    the scene behind the translucent upper fill does not enter the score.
+    """
     rows = []
     for name, ref_box in reference['panels'].items():
         box = candidate['panels'].get(name)
         if box is None:
             continue
+        if region == 'opaque':
+            ref_box, box = opaque_band(ref_box), opaque_band(box)
         a = gray(ref_image, ref_box, reference.get('pixel_scale', 1.0))
         size = (len(a[0]), len(a))
         b = gray(cand_image, box, candidate.get('pixel_scale', 1.0), size)
@@ -234,6 +250,8 @@ def main():
     # the window (docs/hud-reference-baseline.md), which native ui_scale 1.0 mirrors.
     parser.add_argument('--scale', choices=['fixed', 'height'], default='fixed')
     parser.add_argument('--image', action='append', default=[], help='CAPTURE=PATH for contrast gates.')
+    parser.add_argument('--ssim-region', choices=['panel', 'opaque'], default='panel',
+                        help='Whole panel crops, or only their opaque lower band.')
     parser.add_argument('--candidate-file', action='append', default=[],
                         help='CAPTURE=PATH: load a capture exported by capture_harness instead of the stored boxes.')
     args = parser.parse_args()
@@ -263,8 +281,9 @@ def main():
         failed |= total < SCORE_TARGET
         if pair['reference'] in images and pair['candidate'] in images:
             for panel, value in similarity(reference, images[pair['reference']],
-                                           candidate, images[pair['candidate']]):
-                print(f'  ssim {panel:<10} {value:.3f}')
+                                           candidate, images[pair['candidate']],
+                                           args.ssim_region):
+                print(f'  ssim {args.ssim_region} {panel:<10} {value:.3f}')
         for side in ('reference', 'candidate'):
             problems = gates(captures[pair[side]], images.get(pair[side]))
             for problem in problems:
