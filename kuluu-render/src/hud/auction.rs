@@ -244,6 +244,11 @@ pub const HELP_SALES_STATUS: &str = "Check your items currently placed on auctio
 
 pub const HELP_SELECT_ITEM: &str = "Select an item.";
 pub const HELP_PRICE_SET: &str = "Specify the price.";
+/// Sell/Cancel prompt help lines (kuluu-next-7c0, ah-sell-20261028 r13/r14).
+pub const HELP_SELL_CONFIRM: &str = "Sell this merchandise?";
+pub const HELP_SELL_CANCEL: &str = "Cancel search.";
+pub const SELL_CONFIRM_SELL: &str = "Sell";
+pub const SELL_CONFIRM_CANCEL: &str = "Cancel";
 pub const HELP_HISTORY_TABLE: &str =
     "Sales data for the last ten transactions of selected merchandise.";
 
@@ -295,12 +300,14 @@ pub fn chat_sales_count(n: usize) -> String {
     format!("You have {n} items listed for sale.")
 }
 
+/// Single-item wording from the baseline reference prompt (kuluu-next-ed7,
+/// ah-sell-20261028 r15). The stack wording is still unobserved there.
 pub fn fee_confirm_text(stack_quantity: Option<u32>, fee: u32) -> String {
     match stack_quantity {
         Some(qty) => {
             format!("The total transaction fee for a set of {qty} items is {fee} gil.")
         }
-        None => format!("The total transaction fee for this item is {fee} gil."),
+        None => format!("You have to pay a transaction fee of {fee} gil."),
     }
 }
 
@@ -312,6 +319,8 @@ pub fn place_confirm_text(item: &str, price: u32) -> String {
 }
 
 pub const CONFIRM_YES: &str = "Yes";
+/// Confirm box bottom edge, as a percentage of the HUD height.
+const CONFIRM_BOTTOM_PCT: f32 = 21.4;
 pub const CONFIRM_NO: &str = "No";
 
 /// Top-level category help follows the observed "View weapons on auction."
@@ -508,6 +517,14 @@ pub enum AhScreen {
         sell: SellPick,
         stack: bool,
         spinner: DigitSpinner,
+    },
+    /// The reference Sell/Cancel prompt after Price Set; AskCommit leaves
+    /// only on Sell (`Yes`). Opens on Cancel (`No`) (kuluu-next-7c0).
+    SellConfirm {
+        sell: SellPick,
+        stack: bool,
+        price: u32,
+        cursor: YesNo,
     },
     FeeConfirm {
         sell: SellPick,
@@ -792,7 +809,8 @@ pub fn dock_view(state: &AuctionScreenState) -> Option<DockView> {
                 active_tab: Some(state.browse_leaf),
             })
         }
-        AhScreen::SellList { .. } | AhScreen::SellPrice { .. } => Some(DockView {
+        AhScreen::SellList { .. } | AhScreen::SellPrice { .. } | AhScreen::SellConfirm { .. } => {
+            Some(DockView {
             title: AH_ROOT_TITLE.to_string(),
             rows: vec![
                 ROOT_BID.to_string(),
@@ -801,7 +819,8 @@ pub fn dock_view(state: &AuctionScreenState) -> Option<DockView> {
             ],
             cursor: None,
             active_tab: Some(1),
-        }),
+            })
+        }
         AhScreen::SellStack { sell, cursor } => Some(DockView {
             title: item_name(sell.item_no),
             rows: vec![sell_single_label(), sell_stack_label(sell.quantity)],
@@ -893,6 +912,11 @@ pub fn help_bar_content(
         AhScreen::SalesStatus { .. } | AhScreen::CancelConfirm { .. } => String::new(),
         // The bar dims while a modal Yes/No has focus.
         AhScreen::FeeConfirm { .. } | AhScreen::PlaceConfirm { .. } => String::new(),
+        // The Sell/Cancel prompt explains its cursor row in the bar instead.
+        AhScreen::SellConfirm { cursor, .. } => match cursor {
+            YesNo::Yes => HELP_SELL_CONFIRM.to_string(),
+            YesNo::No => HELP_SELL_CANCEL.to_string(),
+        },
     };
     (mode_label(state).to_string(), hint)
 }
@@ -917,6 +941,8 @@ pub fn mode_label(state: &AuctionScreenState) -> &'static str {
         AhScreen::SellList { .. } | AhScreen::SellStack { .. } => "Items",
         AhScreen::SalesStatus { .. } | AhScreen::CancelConfirm { .. } => "Sales Status",
         AhScreen::FeeConfirm { .. } | AhScreen::PlaceConfirm { .. } => "Auction",
+        // The reference prompt leaves the mode label empty (ah-sell-20261028 r13).
+        AhScreen::SellConfirm { .. } => "",
     }
 }
 
@@ -1269,10 +1295,12 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
                     }
                 });
 
-            // Yes/No confirm (lower-left, retail's fee/placement dialogs).
+            // Yes/No confirm (lower-left, retail's fee/placement dialogs). The
+            // reference box clears the chat log: its bottom edge sits about
+            // 21% of the screen height up (ah-sell-20261028 r13, kuluu-next-7c0).
             let (mut n, bg, bd) = window_frame();
             n.position_type = PositionType::Absolute;
-            n.bottom = Val::Px(40.0);
+            n.bottom = Val::Percent(CONFIRM_BOTTOM_PCT);
             n.left = Val::Px(0.0);
             n.min_width = Val::Px(280.0);
             root.spawn((AhFrame(FrameId::Confirm), n, bg, bd))
@@ -1393,7 +1421,10 @@ struct PriceModel {
 struct ConfirmModel {
     text: String,
     cursor: YesNo,
+    labels: [&'static str; 2],
 }
+
+const YES_NO_LABELS: [&str; 2] = [CONFIRM_YES, CONFIRM_NO];
 
 fn frame_model(
     state: &AuctionScreenState,
@@ -1458,12 +1489,12 @@ fn frame_model(
                 spinner: spinner.clone(),
             });
         }
-        AhScreen::SellList { .. } | AhScreen::SellStack { .. } => {
-            // The chooser keeps the picked row selected; the list itself only
-            // holds the cursor on the SellList screen.
+        AhScreen::SellList { .. } | AhScreen::SellStack { .. } | AhScreen::SellConfirm { .. } => {
+            // The chooser and the Sell/Cancel prompt keep the picked row
+            // selected; the list itself only holds the cursor on SellList.
             let (sel, focused_list) = match &state.screen {
                 AhScreen::SellList { cursor } => (*cursor, true),
-                AhScreen::SellStack { sell, .. } => (
+                AhScreen::SellStack { sell, .. } | AhScreen::SellConfirm { sell, .. } => (
                     inv.rows
                         .iter()
                         .position(|r| r.inv_slot == sell.inv_slot)
@@ -1495,6 +1526,14 @@ fn frame_model(
                 })
                 .collect();
             model.detail = inv.rows.get(sel).map(|r| r.item_no);
+            if let AhScreen::SellConfirm { cursor, .. } = &state.screen {
+                // The question is in the help bar; the box holds only the rows.
+                model.confirm = Some(ConfirmModel {
+                    text: String::new(),
+                    cursor: *cursor,
+                    labels: [SELL_CONFIRM_SELL, SELL_CONFIRM_CANCEL],
+                });
+            }
         }
         AhScreen::SellPrice {
             sell,
@@ -1517,6 +1556,7 @@ fn frame_model(
                 model.confirm = Some(ConfirmModel {
                     text: fee_confirm_text(stack_qty, q.fee),
                     cursor: *cursor,
+                    labels: YES_NO_LABELS,
                 });
             }
         }
@@ -1529,6 +1569,7 @@ fn frame_model(
             model.confirm = Some(ConfirmModel {
                 text: place_confirm_text(&item_name(sell.item_no), *price),
                 cursor: *cursor,
+                labels: YES_NO_LABELS,
             });
         }
         AhScreen::SalesStatus { cursor } | AhScreen::CancelConfirm { slot: cursor, .. } => {
@@ -1572,6 +1613,7 @@ fn frame_model(
                     model.confirm = Some(ConfirmModel {
                         text: cancel_confirm_text(&item_name(s.item_no)),
                         cursor: *cursor,
+                        labels: YES_NO_LABELS,
                     });
                 }
             }
@@ -1875,8 +1917,8 @@ fn text_value(
             Some(c) => {
                 let is_cursor = c.cursor == choice;
                 let label = match choice {
-                    YesNo::Yes => CONFIRM_YES,
-                    YesNo::No => CONFIRM_NO,
+                    YesNo::Yes => c.labels[0],
+                    YesNo::No => c.labels[1],
                 };
                 let color = if is_cursor {
                     theme::CURSOR
@@ -1978,6 +2020,7 @@ pub fn apply_hover(
             *cursor = row.slot
         }
         (AhRegion::Confirm, AhScreen::FeeConfirm { cursor, .. })
+        | (AhRegion::Confirm, AhScreen::SellConfirm { cursor, .. })
         | (AhRegion::Confirm, AhScreen::PlaceConfirm { cursor, .. })
         | (AhRegion::Confirm, AhScreen::CancelConfirm { cursor, .. }) => {
             *cursor = if row.slot == 0 { YesNo::Yes } else { YesNo::No };
@@ -2120,7 +2163,7 @@ mod tests {
         );
         assert_eq!(
             fee_confirm_text(None, 17),
-            "The total transaction fee for this item is 17 gil."
+            "You have to pay a transaction fee of 17 gil."
         );
         assert_eq!(
             place_confirm_text("bird eggs", 1180),

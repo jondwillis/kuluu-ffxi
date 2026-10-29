@@ -227,6 +227,7 @@ fn nav_vertical(
         AhScreen::SellList { cursor } => *cursor = wrap(*cursor, inv.rows.len()),
         AhScreen::SellStack { cursor, .. } => *cursor = wrap(*cursor, 2),
         AhScreen::FeeConfirm { cursor, .. }
+        | AhScreen::SellConfirm { cursor, .. }
         | AhScreen::PlaceConfirm { cursor, .. }
         | AhScreen::CancelConfirm { cursor, .. } => *cursor = cursor.toggled(),
         AhScreen::SalesStatus { cursor } => *cursor = wrap(*cursor, auction::SALES_SLOTS),
@@ -260,6 +261,7 @@ fn nav_horizontal(
             }
         }
         AhScreen::FeeConfirm { cursor, .. }
+        | AhScreen::SellConfirm { cursor, .. }
         | AhScreen::PlaceConfirm { cursor, .. }
         | AhScreen::CancelConfirm { cursor, .. } => *cursor = cursor.toggled(),
         _ => {}
@@ -336,6 +338,9 @@ fn cancel(screen: &mut AuctionScreenState, inv: &AuctionSellInventory) -> Option
             };
         }
         AhScreen::FeeConfirm {
+            sell, stack, price, ..
+        }
+        | AhScreen::SellConfirm {
             sell, stack, price, ..
         } => {
             screen.screen = AhScreen::SellPrice {
@@ -553,16 +558,40 @@ pub(super) fn auction_confirm(
             if spinner.value == 0 {
                 return None;
             }
-            // A dropped request leaves nothing to wait for; Enter retries it.
-            screen.awaiting_quote = send(
-                cmd_tx,
-                scene_state,
-                AgentCommand::AhSell {
-                    inventory_slot: sell.inv_slot,
-                    stack,
-                    price: spinner.value,
-                },
-            );
+            // The reference asks Sell/Cancel first, on Cancel; no packet yet
+            // (kuluu-next-7c0, ah-sell-20261028 r13).
+            screen.screen = AhScreen::SellConfirm {
+                sell,
+                stack,
+                price: spinner.value,
+                cursor: YesNo::No,
+            };
+        }
+        AhScreen::SellConfirm {
+            sell,
+            stack,
+            price,
+            cursor,
+        } => {
+            // Price Set holds the request while the quote is awaited, so quote
+            // promotion is unchanged; Cancel simply returns there.
+            screen.screen = AhScreen::SellPrice {
+                sell,
+                stack,
+                spinner: DigitSpinner::with_value(auction::PRICE_CAP, price),
+            };
+            if cursor == YesNo::Yes {
+                // A dropped request leaves nothing to wait for; Enter retries it.
+                screen.awaiting_quote = send(
+                    cmd_tx,
+                    scene_state,
+                    AgentCommand::AhSell {
+                        inventory_slot: sell.inv_slot,
+                        stack,
+                        price,
+                    },
+                );
+            }
         }
         AhScreen::FeeConfirm {
             sell,
@@ -820,7 +849,12 @@ mod tests {
         };
         spinner.up(); // 1 gil — enough to confirm
 
-        // Confirm sends the quote request and arms the fee-confirm promotion.
+        // Price Set opens Sell/Cancel; Sell sends the quote request and arms
+        // the fee-confirm promotion.
+        auction_confirm(&mut screen, &mut scene, &inv, &tx);
+        if let AhScreen::SellConfirm { cursor, .. } = &mut screen.screen {
+            *cursor = YesNo::Yes;
+        }
         auction_confirm(&mut screen, &mut scene, &inv, &tx);
         assert!(screen.awaiting_quote);
         assert!(matches!(
@@ -951,6 +985,49 @@ mod tests {
         ));
     }
 
+    /// Price Set Enter asks Sell/Cancel on Cancel and sends nothing; Cancel
+    /// and Esc return to Price Set; only Sell sends AskCommit (kuluu-next-7c0).
+    #[test]
+    fn price_set_asks_sell_or_cancel_before_any_quote_request() {
+        let (mut screen, mut scene, inv, tx, mut rx) = fixture();
+        let sell = SellPick {
+            inv_slot: 1,
+            item_no: 4570,
+            quantity: 12,
+        };
+        let price_set = || AhScreen::SellPrice {
+            sell,
+            stack: false,
+            spinner: DigitSpinner::with_value(auction::PRICE_CAP, 500),
+        };
+        screen.screen = price_set();
+        auction_confirm(&mut screen, &mut scene, &inv, &tx);
+        assert!(matches!(
+            screen.screen,
+            AhScreen::SellConfirm { price: 500, cursor: YesNo::No, .. }
+        ));
+        assert!(rx.try_recv().is_err(), "no packet before Sell");
+        assert!(!screen.awaiting_quote);
+
+        // Enter on the default Cancel row returns to Price Set, sending nothing.
+        auction_confirm(&mut screen, &mut scene, &inv, &tx);
+        assert!(matches!(screen.screen, AhScreen::SellPrice { ref spinner, .. } if spinner.value == 500));
+        assert!(rx.try_recv().is_err());
+
+        // Sell sends exactly one AskCommit for the chosen price.
+        auction_confirm(&mut screen, &mut scene, &inv, &tx);
+        if let AhScreen::SellConfirm { cursor, .. } = &mut screen.screen {
+            *cursor = YesNo::Yes;
+        }
+        auction_confirm(&mut screen, &mut scene, &inv, &tx);
+        assert!(matches!(
+            rx.try_recv(),
+            Ok(AgentCommand::AhSell { inventory_slot: 1, stack: false, price: 500 })
+        ));
+        assert!(rx.try_recv().is_err());
+        assert!(screen.awaiting_quote);
+    }
+
     /// A dropped AhSell must not leave Price Set waiting for a quote that was
     /// never requested (kuluu-next-ed7).
     #[test]
@@ -966,6 +1043,10 @@ mod tests {
             stack: false,
             spinner: DigitSpinner::with_value(auction::PRICE_CAP, 500),
         };
+        auction_confirm(&mut screen, &mut scene, &inv, &tx);
+        if let AhScreen::SellConfirm { cursor, .. } = &mut screen.screen {
+            *cursor = YesNo::Yes;
+        }
         auction_confirm(&mut screen, &mut scene, &inv, &tx);
         assert!(!screen.awaiting_quote);
         assert!(matches!(screen.screen, AhScreen::SellPrice { .. }));
