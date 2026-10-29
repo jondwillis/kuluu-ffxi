@@ -2702,7 +2702,7 @@ fn spawn_mzb_overlay(
     area_map: &mut ResMut<ZoneAreaMap>,
     chunk_light_map: &mut ResMut<ZoneChunkLightMap>,
     load_mmb_tx: &mut MessageWriter<crate::dat_mmb::LoadMmbRequest>,
-    pending_water: &mut PendingWaterSpawns,
+    _pending_water: &mut PendingWaterSpawns,
     activation: &mut ResMut<crate::sub_area_activation::SubAreaActivation>,
     init_vis: (Visibility, Visibility),
     _from_cache: bool,
@@ -2941,96 +2941,16 @@ fn spawn_mzb_overlay(
     let total_verts = collision_verts + noncollision_verts;
     let total_tris = collision_tris + noncollision_tris;
     push_system_msg(
-            toasts,
-            format!(
-                "/load_mzb {}: {n_submeshes} submeshes, {n_instances} placements → merged {total_verts} verts / {total_tris} tris ({collision_verts}v {collision_tris}t collision, {noncollision_verts}v {noncollision_tris}t non-collision)",
-                req.file_id,
-            ),
-        );
+        toasts,
+        format!(
+            "/load_mzb {}: {n_submeshes} submeshes, {n_instances} placements → merged {total_verts} verts / {total_tris} tris ({collision_verts}v {collision_tris}t collision, {noncollision_verts}v {noncollision_tris}t non-collision)",
+            req.file_id,
+        ),
+    );
 
-    // One localized footprint per water-material placement (NOT merged by height),
-    // so spawn_zone_water can distance-gate each like an MMB placement. Merging the
-    // whole zone's water into one mesh would make it un-streamable.
-    //
-    // Footprints already covered by a generator water sheet are dropped: the
-    // sheet IS the retail water visual there, and the placeholder plane
-    // double-drawing under it reads as a darker rectangle with hard seams.
-    // The Y window absorbs the collision-vs-visual gap (Lower Jeuno: collision
-    // water_height 24 vs sheet surface 17.5, a 6.5-unit offset) without eating
-    // genuinely separate ponds high above a sheet.
-    const GEN_SHEET_SUPPRESS_Y: f32 = 10.0;
-    let sheets: Vec<(Vec3, Vec3)> = geom
-        .mmb_spawns
-        .as_ref()
-        .map(|build| {
-            build
-                .spawns
-                .iter()
-                .filter_map(|s| s.water.map(|w| (w.world_min, w.world_max)))
-                .collect()
-        })
-        .unwrap_or_default();
-    let mut water_added = 0usize;
-    let mut water_suppressed = 0usize;
-    for inst in instances.iter() {
-        let Some(h_bevy) = inst.water_height_bevy else {
-            continue;
-        };
-        let sub = &submeshes[inst.submesh_idx];
-        if sub.positions.is_empty() || sub.indices.is_empty() {
-            continue;
-        }
-
-        let mut positions: Vec<[f32; 3]> = Vec::with_capacity(sub.positions.len());
-        let mut min = Vec3::splat(f32::INFINITY);
-        let mut max = Vec3::splat(f32::NEG_INFINITY);
-        for v in &sub.positions {
-            let p = inst
-                .bevy_transform
-                .transform_point(Vec3::new(v[0], v[1], v[2]));
-            // Flatten to the flat water surface; keep world XZ to follow the
-            // actual shoreline rather than a bounding box.
-            let flat = [p.x, h_bevy, p.z];
-            min = min.min(Vec3::from_array(flat));
-            max = max.max(Vec3::from_array(flat));
-            positions.push(flat);
-        }
-        let center = 0.5 * (min + max);
-        let covered = sheets.iter().any(|(smin, smax)| {
-            center.x >= smin.x
-                && center.x <= smax.x
-                && center.z >= smin.z
-                && center.z <= smax.z
-                && h_bevy >= smin.y - GEN_SHEET_SUPPRESS_Y
-                && h_bevy <= smax.y + GEN_SHEET_SUPPRESS_Y
-        });
-        if covered {
-            water_suppressed += 1;
-            continue;
-        }
-        pending_water.specs.push_back(WaterSpec {
-            positions,
-            indices: sub.indices.clone(),
-            min,
-            max,
-            parent,
-            auto_loaded: req.auto_loaded,
-            slot: req.slot,
-        });
-        water_added += 1;
-    }
-    if water_added > 0 || water_suppressed > 0 {
-        push_system_msg(
-            toasts,
-            format!(
-                "/load_mzb {}: {} water surface{} queued ({} under generator sheets)",
-                req.file_id,
-                water_added,
-                if water_added == 1 { "" } else { "s" },
-                water_suppressed,
-            ),
-        );
-    }
+    // Collision water heights describe physical terrain, not an additional visual layer.
+    // Authored MMB placements and generator sheets already own the rendered water.
+    // Projecting collision geometry here double-draws canals and exposes tile seams.
 
     match &geom.mmb_spawns {
         Ok(build) => {
@@ -3263,7 +3183,13 @@ pub fn main_zone_floor_ready(
 /// and then hands the device whichever of the h/m/l variants the squared distance
 /// falls into.
 pub fn select_zone_mmb_lod(
-    camera_q: Query<&GlobalTransform, With<crate::camera::OperatorCamera>>,
+    camera_q: Query<
+        &GlobalTransform,
+        Or<(
+            With<crate::camera::OperatorCamera>,
+            With<crate::weather::ZoneViewCamera>,
+        )>,
+    >,
     active: Res<crate::sub_area_activation::SubAreaActivation>,
     draw: Res<DrawDistance>,
     settings: Res<crate::graphics::GraphicsSettings>,
@@ -3572,13 +3498,13 @@ pub(crate) mod ground_tests {
     }
 
     #[test]
-    fn collision_block_uses_the_render_parent_translation() {
+    fn collision_water_keeps_its_parent_transform_without_synthesizing_visual_planes() {
         const OFFSET: Vec3 = Vec3::new(40.0, 7.0, -30.0);
         let (positions, indices) = floor_at(0.0);
         let submeshes = [MzbSubMesh {
             positions: positions.iter().map(|v| v.to_array()).collect(),
             indices: indices.to_vec(),
-            tri_terrain: vec![0; 2],
+            tri_terrain: vec![9; 2],
             tri_normal: vec![Vec3::Y.to_array(); 2],
             tri_camera_transparent: vec![false; 2],
             flags: 0,
@@ -3586,7 +3512,7 @@ pub(crate) mod ground_tests {
         let instances = [MzbInstance {
             submesh_idx: 0,
             bevy_transform: Transform::IDENTITY,
-            water_height_bevy: None,
+            water_height_bevy: Some(1.0),
             lighting: None,
             sub_area_link: 0,
         }];
@@ -3641,6 +3567,18 @@ pub(crate) mod ground_tests {
                     );
                 });
             app.update();
+            assert!(app
+                .world()
+                .resource::<PendingWaterSpawns>()
+                .specs
+                .is_empty());
+            assert_eq!(
+                app.world_mut()
+                    .query::<&WaterPlane>()
+                    .iter(app.world())
+                    .count(),
+                0
+            );
             let expected: Vec<_> = positions.iter().map(|p| *p + offset).collect();
             let geometry = app.world().resource::<MzbCollisionGeometry>();
             assert_eq!(geometry.block(ZONE_SLOT_MAIN).positions, expected);
@@ -4111,6 +4049,64 @@ mod lod_tests {
         draw_distance_sq: f32::INFINITY,
         draw_scale: mzb::RETAIL_DRAW_DISTANCE_SCALE,
     };
+
+    #[test]
+    fn launcher_and_game_cameras_each_select_one_zone_lod() {
+        for launcher in [true, false] {
+            let mut app = App::new();
+            app.init_resource::<crate::sub_area_activation::SubAreaActivation>()
+                .init_resource::<crate::graphics::GraphicsSettings>()
+                .insert_resource(DrawDistance {
+                    world: 1000.0,
+                    ..default()
+                })
+                .add_systems(Update, select_zone_mmb_lod);
+            let camera = app.world_mut().spawn(GlobalTransform::IDENTITY).id();
+            if launcher {
+                app.world_mut()
+                    .entity_mut(camera)
+                    .insert(crate::weather::ZoneViewCamera);
+            } else {
+                app.world_mut()
+                    .entity_mut(camera)
+                    .insert(crate::camera::OperatorCamera);
+            }
+            // An unrelated preview camera must not participate in world LOD selection.
+            app.world_mut()
+                .spawn((Camera3d::default(), GlobalTransform::IDENTITY));
+            let variants = [
+                mzb::MmbLodLevel::High,
+                mzb::MmbLodLevel::Medium,
+                mzb::MmbLodLevel::Low,
+            ]
+            .map(|level| {
+                app.world_mut()
+                    .spawn((
+                        GlobalTransform::IDENTITY,
+                        lod(level, false),
+                        Visibility::Inherited,
+                    ))
+                    .id()
+            });
+            for (distance, expected) in [(5.0, 0), (50.0, 1), (200.0, 2)] {
+                app.world_mut()
+                    .entity_mut(camera)
+                    .insert(GlobalTransform::from_translation(Vec3::X * distance));
+                app.update();
+                for (index, entity) in variants.into_iter().enumerate() {
+                    assert_eq!(
+                        *app.world().get::<Visibility>(entity).unwrap(),
+                        if index == expected {
+                            Visibility::Inherited
+                        } else {
+                            Visibility::Hidden
+                        },
+                        "launcher={launcher}, distance={distance}, variant={index}",
+                    );
+                }
+            }
+        }
+    }
 
     // The three spawned variants of one placement partition the distance line, so
     // exactly one is ever drawn.

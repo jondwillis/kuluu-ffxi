@@ -276,7 +276,6 @@ impl Plugin for DatOverlayPlugin {
                     crate::dat_mzb::auto_load_zone_geometry_system,
                     zone_load_dispatch_systems(),
                     crate::dat_mzb::poll_load_mzb_tasks,
-                    crate::dat_mzb::spawn_zone_water,
                     process_load_mmb_requests,
                     crate::ffxi_actor_render::kick_load_actor_tasks,
                     crate::ffxi_actor_render::poll_load_actor_tasks,
@@ -292,7 +291,6 @@ impl Plugin for DatOverlayPlugin {
                     crate::dat_mzb::select_zone_mmb_lod,
                     crate::dat_mzb::apply_sub_area_shell_visibility,
                     crate::dat_mzb::apply_zone_geom_visibility,
-                    crate::dat_mzb::scroll_water_uv,
                     scroll_gen_water_uv,
                 ),
             )
