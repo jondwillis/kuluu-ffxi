@@ -729,7 +729,6 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             drain_cutscene_state,
             kuluu_render::hud::death_prompt::drain_death_prompt_selection,
             kuluu_render::hud::item_detail::drain_auto_sorted_inventory,
-            key_items::drain_key_items_viewed,
         ),
     );
 
@@ -755,6 +754,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     // (kuluu-next-5te.2) and present in every native profile.
     app.init_resource::<slash_commands::SlashCommandRegistry>()
         .add_plugins(slash_commands::PartyInteractionPlugin);
+    app.add_plugins(key_items::KeyItemsUiPlugin);
     app.add_plugins(CommandMenuPlugins.build().set(CommandMenuModelPlugin {
         profile: menu_profile,
     }));
@@ -790,7 +790,6 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     }
 
     app.init_resource::<input::TabCycleStack>();
-    app.init_resource::<key_items::KeyItemsViewed>();
     app.init_resource::<auto_target::AutoAttack>();
 
     app.insert_resource(crate::padbinds_store::load_or_default());
@@ -836,7 +835,6 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             input::engage_locks_target_system,
             input::sync_target_lock_system,
             input::tab_cycle_invalidate_system,
-            key_items::key_items_mark_seen_system,
             sub_area_report::report_sub_area_system,
             cutscene_motion_done::report_cutscene_motion_done_system,
         )

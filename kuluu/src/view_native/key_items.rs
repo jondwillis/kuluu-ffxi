@@ -9,7 +9,25 @@ use kuluu_render::input_mode::{InputMode, MenuKind};
 use kuluu_render::snapshot::SceneState;
 
 use super::input::CommandTx;
+use super::AppPhase;
 use kuluu_session::state::{AgentCommand, KEY_ITEMS_PER_TABLE};
+
+/// Owns viewed-row tracking, mark-seen submission and retry, and logout cleanup.
+/// Omitting it leaves the Key Items menu browsable without sending 0x064.
+pub struct KeyItemsUiPlugin;
+
+impl Plugin for KeyItemsUiPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<KeyItemsViewed>()
+            .add_systems(
+                Update,
+                key_items_mark_seen_system
+                    .after(super::text_input::text_input_system)
+                    .run_if(in_state(AppPhase::InGame)),
+            )
+            .add_systems(OnExit(AppPhase::InGame), drain_key_items_viewed);
+    }
+}
 
 #[derive(Resource, Default)]
 pub struct KeyItemsViewed(pub std::collections::BTreeSet<u16>);
@@ -176,5 +194,63 @@ mod tests {
         app.update();
         assert_eq!(sent(&mut rx), [(0, vec![6])]);
         assert!(pending(&app).is_empty());
+    }
+
+    fn phased_app(with_plugin: bool) -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
+        let (tx, rx) = tokio::sync::mpsc::channel(4);
+        let mut app = App::new();
+        app.add_plugins(bevy::state::app::StatesPlugin)
+            .init_state::<AppPhase>()
+            .insert_resource(InputMode::default())
+            .insert_resource(DynamicMenu::default())
+            .insert_resource(SceneState::default())
+            .insert_resource(CommandTx(tx));
+        if with_plugin {
+            app.add_plugins(KeyItemsUiPlugin);
+        }
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::InGame);
+        app.update();
+        (app, rx)
+    }
+
+    #[test]
+    fn plugin_flushes_in_game_and_drains_on_logout() {
+        let (mut app, mut rx) = phased_app(true);
+        view(&mut app, &[5]);
+        app.update();
+        assert_eq!(sent(&mut rx), [(0, vec![5])]);
+
+        drop(rx);
+        view(&mut app, &[6]);
+        app.update();
+        assert_eq!(pending(&app), [6], "closed session keeps ids");
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::Launcher);
+        app.update();
+        assert!(pending(&app).is_empty(), "leaving InGame drains the previous character's ids");
+    }
+
+    #[test]
+    fn plugin_is_idle_outside_the_game() {
+        let (mut app, mut rx) = phased_app(true);
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::Launcher);
+        app.update();
+        view(&mut app, &[5]);
+        app.update();
+        assert!(sent(&mut rx).is_empty());
+        assert_eq!(pending(&app), [5]);
+    }
+
+    #[test]
+    fn omitting_the_plugin_sends_nothing() {
+        let (mut app, mut rx) = phased_app(false);
+        app.update();
+        assert!(app.world().get_resource::<KeyItemsViewed>().is_none());
+        assert!(sent(&mut rx).is_empty());
     }
 }
