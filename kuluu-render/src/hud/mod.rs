@@ -498,8 +498,6 @@ impl Plugin for HudPlugin {
         app.add_systems(Update, status_ribbon::tooltip::update_buff_tooltip);
         #[cfg(feature = "enhanced-cast-bar")]
         app.add_systems(Update, cast_bar::update_cast_bar);
-        #[cfg(feature = "enhanced-death-countdown")]
-        app.add_systems(Update, death_countdown::update_death_countdown_system);
 
         app.add_systems(Update, chat_panel::chat_tab_click_system);
         app.add_systems(Update, chat_panel::chat_auto_switch_click_system);

@@ -20,6 +20,9 @@ use check::{handle_bazaar_key, handle_check_key};
 mod auction;
 pub use auction::AuctionUiPlugin;
 
+mod death;
+pub use death::DeathUiPlugin;
+
 mod delivery;
 pub use delivery::DeliveryUiPlugin;
 
@@ -172,8 +175,6 @@ pub struct SlashWriters<'w, 's> {
 
     pub change_map_catalog: Res<'w, kuluu_render::hud::map_screen::ChangeMapCatalog>,
 
-    pub death_prompt: ResMut<'w, kuluu_render::hud::death_prompt::DeathPromptSelection>,
-
     pub(crate) dat_root: Res<'w, super::DatRootRes>,
 
     /// Absent when no config dir resolved, which makes `//overlay` read-only.
@@ -246,6 +247,18 @@ use kuluu_session::state::{ActionKind, AgentCommand, CheckKind, ReqLogoutKind};
 /// flight keeps waiting for its 0x058 even if the old target dies first (the
 /// commit lands the new one); only a picker with no pending switch closes on
 /// the main target going away.
+/// Keys a modal world owner that ran before [`text_input_system`] consumed
+/// this frame (e.g. `DeathUiPlugin`'s KO prompt). The World handler skips
+/// them; `text_input_system` clears the set every frame.
+#[derive(Resource, Default)]
+pub struct WorldKeyClaims(Vec<Key>);
+
+impl WorldKeyClaims {
+    pub fn claim(&mut self, key: &Key) {
+        self.0.push(key.clone());
+    }
+}
+
 pub(crate) fn text_input_system(
     mut events: KeyEventStreams,
     cmd_tx: Res<CommandTx>,
@@ -268,7 +281,11 @@ pub(crate) fn text_input_system(
     dynamic_menu: Res<kuluu_render::hud::menu::DynamicMenu>,
 
     cutscene_mode: Res<kuluu_render::cutscene::CutsceneMode>,
+
+    mut world_key_claims: ResMut<WorldKeyClaims>,
 ) {
+    // Taken first so claims never outlive their frame.
+    let claimed = std::mem::take(&mut world_key_claims.0);
     let entities = scene_state.snapshot.entities.clone();
     let self_pos = scene_state.snapshot.self_pos.pos;
     let current_target = target.id;
@@ -311,45 +328,9 @@ pub(crate) fn text_input_system(
         }
         match &mut *mode {
             InputMode::World => {
-                if kuluu_render::hud::death_prompt::is_dead(&scene_state) {
-                    let offer = scene_state.snapshot.death_menu_offer;
-                    slash_writers.death_prompt.sync(offer);
-                    if let Some(offer) = offer {
-                        if bindings.matches_logical(Action::NavUp, &ev.logical_key)
-                            || bindings.matches_logical(Action::NavDown, &ev.logical_key)
-                        {
-                            slash_writers.death_prompt.toggle();
-                            continue;
-                        }
-                        let accept =
-                            if bindings.matches_logical(Action::NavConfirm, &ev.logical_key) {
-                                Some(slash_writers.death_prompt.accepts_offer())
-                            } else if bindings.matches_logical(Action::NavCancel, &ev.logical_key) {
-                                Some(false)
-                            } else {
-                                None
-                            };
-                        if let Some(accept) = accept {
-                            if let Err(e) = cmd_tx
-                                .0
-                                .try_send(death_menu_response_command(offer, accept))
-                            {
-                                push_system_chat_line(
-                                    &mut scene_state,
-                                    format!("death-menu response dropped (channel issue): {e}"),
-                                );
-                            }
-                            continue;
-                        }
-                    } else if bindings.matches_logical(Action::ConfirmAction, &ev.logical_key) {
-                        if let Err(e) = cmd_tx.0.try_send(AgentCommand::ReturnToHomePoint) {
-                            push_system_chat_line(
-                                &mut scene_state,
-                                format!("/return dropped (channel issue): {e}"),
-                            );
-                        }
-                        continue;
-                    }
+                // A modal world owner (DeathUiPlugin) already acted on this key.
+                if claimed.contains(&ev.logical_key) {
+                    continue;
                 }
                 if bindings.matches_logical(Action::SelectActiveWindow, &ev.logical_key) {
                     if slash_writers.graphics.chat_layout
@@ -2862,6 +2843,7 @@ mod cs_input_lock_tests {
         app.insert_resource(kuluu_render::hud::map_screen::MapView::default());
         app.insert_resource(kuluu_render::hud::map_screen::ChangeMapCatalog::default());
         app.insert_resource(kuluu_render::hud::death_prompt::DeathPromptSelection::default());
+        app.insert_resource(WorldKeyClaims::default());
         app.insert_resource(crate::view_native::DatRootRes(None));
         app.insert_resource(kuluu_render::dat_mzb::DrawDistance::default());
         app.insert_resource(ChatScroll::default());

@@ -1,0 +1,242 @@
+use super::*;
+
+use kuluu_render::hud::death_prompt::{is_dead, DeathPromptSelection};
+
+/// Owns the KO decision flow (kuluu-next-7m8.28): the selection for the
+/// current Raise/Tractor offer, its keys, one response per answer, the
+/// homepoint request when no offer is up, and logout cleanup. The session
+/// keeps offer and timer state; the HUD keeps the prompt panel. An optional
+/// countdown (`DeathCountdownPlugin`) only observes the server timer.
+pub struct DeathUiPlugin;
+
+impl Plugin for DeathUiPlugin {
+    fn build(&self, app: &mut App) {
+        use crate::view_native::{input::handle_input_system, AppPhase};
+        app.init_resource::<DeathPromptSelection>()
+            .add_systems(
+                Update,
+                death_input_system
+                    .after(handle_input_system)
+                    .before(super::text_input_system)
+                    .run_if(in_state(AppPhase::InGame)),
+            )
+            .add_systems(
+                OnExit(AppPhase::InGame),
+                kuluu_render::hud::death_prompt::drain_death_prompt_selection,
+            );
+    }
+}
+
+/// While the player is KO'd in world input, answers the offer on screen (or
+/// requests the homepoint when none is up) and claims each key it uses, so
+/// the shared world handler does not also act on it. The cutscene input lock
+/// keeps priority.
+fn death_input_system(
+    mut events: KeyEventStreams,
+    mode: Res<InputMode>,
+    cutscene_mode: Res<kuluu_render::cutscene::CutsceneMode>,
+    bindings: Res<Bindings>,
+    cmd_tx: Res<CommandTx>,
+    mut scene_state: ResMut<SceneState>,
+    mut selection: ResMut<DeathPromptSelection>,
+    mut claims: ResMut<WorldKeyClaims>,
+) {
+    let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
+    let keys = events.keyboard.read().chain(pad_synth.iter());
+    if !matches!(*mode, InputMode::World)
+        || dialog::cutscene_input_locked(&cutscene_mode, &scene_state)
+        || !is_dead(&scene_state)
+    {
+        return;
+    }
+    for ev in keys {
+        if ev.state != ButtonState::Pressed {
+            continue;
+        }
+        let key = &ev.logical_key;
+        let offer = scene_state.snapshot.death_menu_offer;
+        selection.sync(offer);
+        let Some(offer) = offer else {
+            if bindings.matches_logical(Action::ConfirmAction, key) {
+                if let Err(e) = cmd_tx.0.try_send(AgentCommand::ReturnToHomePoint) {
+                    push_system_chat_line(
+                        &mut scene_state,
+                        format!("/return dropped (channel issue): {e}"),
+                    );
+                }
+                claims.claim(key);
+            }
+            continue;
+        };
+        if bindings.matches_logical(Action::NavUp, key)
+            || bindings.matches_logical(Action::NavDown, key)
+        {
+            selection.toggle();
+            claims.claim(key);
+            continue;
+        }
+        let accept = if bindings.matches_logical(Action::NavConfirm, key) {
+            Some(selection.accepts_offer())
+        } else if bindings.matches_logical(Action::NavCancel, key) {
+            Some(false)
+        } else {
+            None
+        };
+        if let Some(accept) = accept {
+            if let Err(e) = cmd_tx
+                .0
+                .try_send(death_menu_response_command(offer, accept))
+            {
+                push_system_chat_line(
+                    &mut scene_state,
+                    format!("death-menu response dropped (channel issue): {e}"),
+                );
+            }
+            claims.claim(key);
+        }
+    }
+}
+
+#[cfg(test)]
+mod plugin_tests {
+    use super::*;
+    use crate::view_native::AppPhase;
+    use kuluu_snapshot::{DeathMenuOffer, PartyMember};
+
+    const SELF_ID: u32 = 0x0100_0001;
+
+    fn app(with_plugin: bool) -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
+        let (cmd_tx, cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(8);
+        let mut app = super::super::cs_input_lock_tests::gate_app(cmd_tx);
+        app.insert_resource(InputMode::World);
+        app.add_plugins(bevy::state::app::StatesPlugin)
+            .init_state::<AppPhase>();
+        if with_plugin {
+            app.add_plugins(DeathUiPlugin);
+        }
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::InGame);
+        app.update();
+        let mut scene = app.world_mut().resource_mut::<SceneState>();
+        scene.snapshot.self_char_id = Some(SELF_ID);
+        scene.snapshot.party = vec![PartyMember {
+            id: SELF_ID,
+            act_index: 0,
+            name: None,
+            hp: 0,
+            mp: 0,
+            tp: 0,
+            hp_pct: 0,
+            mp_pct: 0,
+            zone_no: 0,
+            main_job: 0,
+            main_job_lv: 0,
+            sub_job: 0,
+            sub_job_lv: 0,
+            is_party_leader: false,
+            is_alliance_leader: false,
+            party_no: 0,
+            in_mog_house: false,
+        }];
+        (app, cmd_rx)
+    }
+
+    fn offer(app: &mut App, offer: Option<DeathMenuOffer>) {
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .death_menu_offer = offer;
+    }
+
+    fn press(app: &mut App, key: Key) {
+        app.world_mut()
+            .resource_mut::<Messages<KeyboardInput>>()
+            .write(KeyboardInput {
+                key_code: bevy::input::keyboard::KeyCode::Enter,
+                logical_key: key,
+                state: ButtonState::Pressed,
+                text: None,
+                repeat: false,
+                window: Entity::PLACEHOLDER,
+            });
+        app.update();
+    }
+
+    fn sent(rx: &mut tokio::sync::mpsc::Receiver<AgentCommand>) -> Vec<AgentCommand> {
+        std::iter::from_fn(|| rx.try_recv().ok()).collect()
+    }
+
+    /// Down selects Yes, Enter answers once; the world handler sees neither key.
+    #[test]
+    fn plugin_answers_the_offer_once() {
+        let (mut app, mut rx) = app(true);
+        offer(&mut app, Some(DeathMenuOffer::Raise));
+        press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::Enter);
+        assert_eq!(
+            sent(&mut rx),
+            [death_menu_response_command(DeathMenuOffer::Raise, true)]
+        );
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+    }
+
+    /// A replacement offer starts on No: a Raise selection does not carry
+    /// over to Tractor.
+    #[test]
+    fn a_new_offer_does_not_inherit_the_old_selection() {
+        let (mut app, mut rx) = app(true);
+        offer(&mut app, Some(DeathMenuOffer::Raise));
+        press(&mut app, Key::ArrowDown);
+        offer(&mut app, Some(DeathMenuOffer::Tractor));
+        press(&mut app, Key::Enter);
+        assert_eq!(
+            sent(&mut rx),
+            [death_menu_response_command(DeathMenuOffer::Tractor, false)]
+        );
+    }
+
+    #[test]
+    fn enter_without_an_offer_requests_the_homepoint() {
+        let (mut app, mut rx) = app(true);
+        press(&mut app, Key::Enter);
+        assert_eq!(sent(&mut rx), [AgentCommand::ReturnToHomePoint]);
+    }
+
+    #[test]
+    fn logout_clears_the_selection() {
+        let (mut app, mut rx) = app(true);
+        offer(&mut app, Some(DeathMenuOffer::Raise));
+        press(&mut app, Key::ArrowDown);
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::Launcher);
+        app.update();
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::InGame);
+        app.update();
+        press(&mut app, Key::Enter);
+        assert_eq!(
+            sent(&mut rx),
+            [death_menu_response_command(DeathMenuOffer::Raise, false)]
+        );
+    }
+
+    #[test]
+    fn omitting_the_plugin_sends_no_death_response() {
+        let (mut app, mut rx) = app(false);
+        offer(&mut app, Some(DeathMenuOffer::Raise));
+        press(&mut app, Key::Enter);
+        assert!(!sent(&mut rx).iter().any(|c| matches!(
+            c,
+            AgentCommand::Action {
+                kind: ActionKind::RaiseMenu { .. },
+                ..
+            } | AgentCommand::ReturnToHomePoint
+        )));
+    }
+}

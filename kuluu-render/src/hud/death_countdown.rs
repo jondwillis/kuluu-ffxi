@@ -14,6 +14,16 @@ use crate::hud::death_prompt::is_dead;
 use crate::hud::style::{self, theme};
 use crate::snapshot::SceneState;
 
+/// Optional KO countdown readout. It only observes the server's homepoint
+/// timer and never answers the death prompt (kuluu-next-7m8.28).
+pub struct DeathCountdownPlugin;
+
+impl Plugin for DeathCountdownPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(Update, update_death_countdown_system);
+    }
+}
+
 #[derive(Component)]
 pub struct DeathCountdownText;
 

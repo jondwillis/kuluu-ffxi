@@ -541,7 +541,6 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             drain_zone_sfx,
             drain_weather_particles,
             drain_cutscene_state,
-            kuluu_render::hud::death_prompt::drain_death_prompt_selection,
             kuluu_render::hud::item_detail::drain_auto_sorted_inventory,
         ),
     );
@@ -571,6 +570,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     app.add_plugins((
         key_items::KeyItemsUiPlugin,
         text_input::DialogUiPlugin,
+        text_input::DeathUiPlugin,
         text_input::DeliveryUiPlugin,
         text_input::ShopUiPlugin,
         text_input::AuctionUiPlugin,
@@ -579,6 +579,10 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     app.add_plugins(CommandMenuPlugins.build().set(CommandMenuModelPlugin {
         profile: menu_profile,
     }));
+    // Enhanced KO countdown: an observer only; selection by build feature
+    // until client profiles exist (kuluu-next-7m8.11).
+    #[cfg(feature = "enhanced-death-countdown")]
+    app.add_plugins(kuluu_render::hud::death_countdown::DeathCountdownPlugin);
     app.add_plugins((
         ViewerCorePlugin::<NativeSource>::default(),
         HudPlugin,
@@ -612,6 +616,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
 
     app.init_resource::<input::TabCycleStack>();
     app.init_resource::<input::WorldInputClaim>();
+    app.init_resource::<text_input::WorldKeyClaims>();
     app.init_resource::<auto_target::AutoAttack>();
 
     app.insert_resource(crate::padbinds_store::load_or_default());
