@@ -37,13 +37,15 @@ const BOTTOM_RULE: Color = Color::srgb(206.0 / 255.0, 206.0 / 255.0, 247.0 / 255
 const TITLE_GAP: f32 = 0.30;
 
 /// Chrome for one HUD panel root.
-#[derive(Component, Clone, Copy, Debug, Default)]
+#[derive(Component, Clone, Copy, Debug)]
 pub struct PanelChrome {
     /// Break the top rule behind a centered title.
     pub title_gap: bool,
     /// Draw no chrome while the menu help bar is hidden, as the reference
     /// network readout does.
     pub follows_help_bar: bool,
+    /// Tile shift above the top rule, in UI pixels (see `SCANLINE_SHIFT`).
+    pub scanline_shift: f32,
     applied: Option<ChromeState>,
 }
 
@@ -51,7 +53,14 @@ impl PanelChrome {
     pub const PLAIN: Self = Self {
         title_gap: false,
         follows_help_bar: false,
+        scanline_shift: SCANLINE_SHIFT,
         applied: None,
+    };
+    /// The help bar's reference top rule is two rows tall, so its scanline
+    /// period starts one row later than on other panels.
+    pub const HELP_BAR: Self = Self {
+        scanline_shift: 0.0,
+        ..Self::PLAIN
     };
     pub const TITLED: Self = Self {
         title_gap: true,
@@ -79,12 +88,14 @@ pub struct ScanlineTexture(Handle<Image>);
 
 impl FromWorld for ScanlineTexture {
     fn from_world(world: &mut World) -> Self {
-        let mut data = vec![0u8; 4];
+        // Two clear rows, then two overlay rows: the reference 4 px period.
+        let mut data = vec![0u8; 8];
+        data.extend_from_slice(&SCANLINE);
         data.extend_from_slice(&SCANLINE);
         let mut image = Image::new(
             Extent3d {
                 width: 1,
-                height: 2,
+                height: SCANLINE_PERIOD as u32,
                 depth_or_array_layers: 1,
             },
             TextureDimension::D2,
@@ -92,7 +103,7 @@ impl FromWorld for ScanlineTexture {
             TextureFormat::Rgba8UnormSrgb,
             RenderAssetUsages::default(),
         );
-        // Whole-pixel rows: linear filtering would blur the 2 px period.
+        // Whole-pixel rows: linear filtering would blur the period.
         image.sampler = bevy::image::ImageSampler::nearest();
         Self(world.resource_mut::<Assets<Image>>().add(image))
     }
@@ -141,6 +152,13 @@ fn rule(color: Color, gap: bool) -> BackgroundGradient {
     };
     LinearGradient::to_right(stops).into()
 }
+
+/// Reference scanline period in UI pixels: two bright rows, two dark rows.
+const SCANLINE_PERIOD: f32 = 4.0;
+/// Shift of the tile above the panel's top rule. Tile rows 2 and 3 are dark,
+/// so dark rows fall 1 and 2 rows (mod 4) below the top rule, as on every
+/// reference panel (docs/hud-reference-baseline.md, kuluu-next-tzx).
+const SCANLINE_SHIFT: f32 = 1.0;
 
 /// Chrome children are inserted first, so they draw beneath panel content.
 fn layer(node: Node) -> (ChromeLayer, Node) {
@@ -205,25 +223,36 @@ pub fn apply_panel_chrome(
                     ))
                     .id();
                 let scan = commands
-                    .spawn((
-                        layer(Node {
-                            position_type: PositionType::Absolute,
-                            left: Val::Px(-1.0),
-                            right: Val::Px(-1.0),
-                            top: Val::Px(-1.0),
-                            bottom: Val::Px(-1.0),
-                            ..default()
-                        }),
-                        ImageNode {
-                            image: scanlines.0.clone(),
-                            image_mode: NodeImageMode::Tiled {
-                                tile_x: true,
-                                tile_y: true,
-                                stretch_value: 1.0,
+                    .spawn((layer(Node {
+                        position_type: PositionType::Absolute,
+                        left: Val::Px(-1.0),
+                        right: Val::Px(-1.0),
+                        top: Val::Px(-1.0),
+                        bottom: Val::Px(-1.0),
+                        overflow: Overflow::clip(),
+                        ..default()
+                    }),))
+                    .with_children(|wrapper| {
+                        wrapper.spawn((
+                            Node {
+                                position_type: PositionType::Absolute,
+                                left: Val::Px(0.0),
+                                right: Val::Px(0.0),
+                                top: Val::Px(-chrome.scanline_shift),
+                                bottom: Val::Px(0.0),
+                                ..default()
                             },
-                            ..default()
-                        },
-                    ))
+                            ImageNode {
+                                image: scanlines.0.clone(),
+                                image_mode: NodeImageMode::Tiled {
+                                    tile_x: true,
+                                    tile_y: true,
+                                    stretch_value: 1.0,
+                                },
+                                ..default()
+                            },
+                        ));
+                    })
                     .id();
                 let top = commands
                     .spawn((
@@ -366,6 +395,16 @@ mod tests {
         app.update();
         app.update();
         assert_eq!(layer_count(&mut app, net), 4, "framed while a menu is open");
+    }
+
+    #[test]
+    fn scanline_dark_rows_sit_one_and_two_rows_below_the_top_rule() {
+        // The wrapper starts on the top rule; tile row r draws at r - shift.
+        let dark: Vec<f32> = [2.0, 3.0]
+            .iter()
+            .map(|r| (r - SCANLINE_SHIFT).rem_euclid(SCANLINE_PERIOD))
+            .collect();
+        assert_eq!(dark, [1.0, 2.0]);
     }
 
     #[test]

@@ -53,7 +53,7 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
         .spawn((
             crate::components::InGameEntity,
             MenuHelpBar,
-            crate::hud::chrome::PanelChrome::PLAIN,
+            crate::hud::chrome::PanelChrome::HELP_BAR,
             Node {
                 position_type: PositionType::Absolute,
                 // Left column, top row; Network holds the right column

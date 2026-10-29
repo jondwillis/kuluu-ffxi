@@ -76,7 +76,7 @@ Measured at 1280x720 with UI resolution equal to the window. Heights include the
 | HP bar | x 1185 to 1251, y 684 to 688 (67x5) |
 | Chat lines | 16 px pitch; glyph rows span 10 to 13 px |
 | Chat fill | about 0.5 alpha under the top rule, near opaque at the bottom |
-| Scanlines | 4 px period, screen-anchored: 2 bright rows then 2 dark rows (dark at y mod 4 in {0,1}); corrected 2026-10-29 from an earlier 2 px reading |
+| Scanlines | 4 px period, panel-anchored: dark rows 1 and 2 (mod 4) below each panel's top rule, one row later on the help bar's 2-row rule; corrected 2026-10-29 from an earlier 2 px reading |
 
 Opacity comes from a regression of inside pixels on adjacent outside pixels (`inside = a*fill + (1-a)*background`).
 It is an estimate; the bottom rows have little background variation.
@@ -190,7 +190,7 @@ Results on 2026-10-29 (geometry 1.000 in all three scenarios):
 
 The opaque-band SSIM does not meet the target yet. Measured causes:
 
-- Scanlines: the reference uses a 4 px screen-anchored period; native draws 2 px per panel (kuluu-next-tzx).
+- Scanlines: fixed in kuluu-next-tzx (4 px, panel-anchored); opaque-band SSIM after the fix: Help 0.790, chat 0.603, Target 0.461, Solo 0.416, Network 0.227.
 - HP bars: the reference fill is constant pink with blue-gray remainder and rounded caps; native draws a green ramp (kuluu-next-vty).
 - Glyphs: FiraMono is an intended difference (kuluu-next-q7y.9).
 - Chat lines differ in content between the captures.
