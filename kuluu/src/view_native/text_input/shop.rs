@@ -1,5 +1,7 @@
 use super::*;
 
+use tokio::sync::mpsc::error::TrySendError;
+
 use kuluu_render::hud::digit_spinner::DigitSpinner;
 use kuluu_render::hud::shop::{
     self, ShopFocus, ShopMode, ShopRegion, ShopRow, ShopRowActivated, ShopScreenState, SHOP_NO,
@@ -76,10 +78,26 @@ pub fn shop_mode_sync_system(
     screen.clamp(len);
 }
 
+/// A full queue leaves the window up so the next frame retries the close; a
+/// closed queue means the session is gone and there is no vendor to tell.
 fn close_shop(cmd_tx: &CommandTx, mode: &mut InputMode, screen: &mut ShopScreenState) {
-    let _ = cmd_tx.0.try_send(AgentCommand::CloseShop);
+    if let Err(TrySendError::Full(_)) = cmd_tx.0.try_send(AgentCommand::CloseShop) {
+        return;
+    }
     screen.dismiss();
     *mode = InputMode::World;
+}
+
+/// Submit one shop intent. A rejected submission is reported, and the caller
+/// keeps the state that lets the player retry it (kuluu-next-v41).
+fn submit(cmd_tx: &Sender<AgentCommand>, scene_state: &mut SceneState, cmd: AgentCommand) -> bool {
+    let reason = match cmd_tx.try_send(cmd) {
+        Ok(()) => return true,
+        Err(TrySendError::Full(_)) => "the client is busy; try again",
+        Err(TrySendError::Closed(_)) => "not connected",
+    };
+    push_system_chat_line(scene_state, format!("Shop request not sent: {reason}."));
+    false
 }
 
 /// Whether the vendor has left the player's reach. A shop with no resolved
@@ -144,7 +162,7 @@ pub(super) fn handle_shop_key(
     let rows = shop::rows_for(screen.mode, &scene_state.snapshot);
 
     match screen.focus {
-        ShopFocus::Menu => handle_menu_key(key, bindings, screen, cmd_tx),
+        ShopFocus::Menu => handle_menu_key(key, bindings, screen, scene_state, cmd_tx),
         ShopFocus::List => {
             handle_list_key(key, bindings, screen, scene_state, cmd_tx, &rows);
             None
@@ -164,6 +182,7 @@ fn handle_menu_key(
     key: &Key,
     bindings: &Bindings,
     screen: &mut ShopScreenState,
+    scene_state: &mut SceneState,
     cmd_tx: &Sender<AgentCommand>,
 ) -> Option<InputMode> {
     if bindings.matches_logical(Action::NavUp, key) {
@@ -175,7 +194,9 @@ fn handle_menu_key(
         return None;
     }
     if bindings.matches_logical(Action::NavCancel, key) {
-        let _ = cmd_tx.try_send(AgentCommand::CloseShop);
+        if !submit(cmd_tx, scene_state, AgentCommand::CloseShop) {
+            return None;
+        }
         screen.dismiss();
         return Some(InputMode::World);
     }
@@ -238,7 +259,9 @@ fn activate_row(
         Some(spinner) => {
             if matches!(screen.mode, ShopMode::Sell) {
                 clear_appraisal(scene_state);
-                request_appraisal(cmd_tx, &row, 1);
+                if !request_appraisal(cmd_tx, scene_state, &row, 1) {
+                    return;
+                }
             }
             screen.quantity = Some(spinner);
             screen.focus = ShopFocus::Quantity;
@@ -253,12 +276,21 @@ fn clear_appraisal(scene_state: &mut SceneState) {
     }
 }
 
-fn request_appraisal(cmd_tx: &Sender<AgentCommand>, row: &ShopRow, qty: u32) {
-    let _ = cmd_tx.try_send(AgentCommand::ShopSellReq {
-        qty,
-        item_no: row.item_no,
-        item_index: row.index,
-    });
+fn request_appraisal(
+    cmd_tx: &Sender<AgentCommand>,
+    scene_state: &mut SceneState,
+    row: &ShopRow,
+    qty: u32,
+) -> bool {
+    submit(
+        cmd_tx,
+        scene_state,
+        AgentCommand::ShopSellReq {
+            qty,
+            item_no: row.item_no,
+            item_index: row.index,
+        },
+    )
 }
 
 fn handle_quantity_key(
@@ -285,8 +317,10 @@ fn handle_quantity_key(
         return;
     }
     if bindings.matches_logical(Action::NavCancel, key) {
-        if matches!(screen.mode, ShopMode::Sell) {
-            let _ = cmd_tx.try_send(AgentCommand::ShopSellCancel);
+        if matches!(screen.mode, ShopMode::Sell)
+            && !submit(cmd_tx, scene_state, AgentCommand::ShopSellCancel)
+        {
+            return;
         }
         screen.quantity = None;
         screen.focus = ShopFocus::List;
@@ -305,7 +339,7 @@ fn handle_confirm_key(
     cmd_tx: &Sender<AgentCommand>,
 ) {
     if bindings.matches_logical(Action::NavCancel, key) {
-        decline(screen, cmd_tx);
+        decline(screen, scene_state, cmd_tx);
         return;
     }
     for action in [
@@ -333,37 +367,52 @@ fn answer_confirm(
     cmd_tx: &Sender<AgentCommand>,
 ) {
     if !screen.confirm_yes {
-        decline(screen, cmd_tx);
+        decline(screen, scene_state, cmd_tx);
         return;
     }
     match screen.mode {
         ShopMode::Buy => {
-            let Some(buy) = screen.pending_buy.take() else {
+            let Some(buy) = screen.pending_buy.clone() else {
                 screen.focus = ShopFocus::List;
                 return;
             };
-            let _ = cmd_tx.try_send(AgentCommand::ShopBuy {
-                shop_no: SHOP_NO,
-                shop_index: buy.shop_index,
-                qty: buy.quantity,
-            });
-            screen.focus = ShopFocus::List;
+            let sent = submit(
+                cmd_tx,
+                scene_state,
+                AgentCommand::ShopBuy {
+                    shop_no: SHOP_NO,
+                    shop_index: buy.shop_index,
+                    qty: buy.quantity,
+                },
+            );
+            // Only an accepted purchase leaves the box; a retry repeats it once.
+            if sent {
+                screen.pending_buy = None;
+                screen.focus = ShopFocus::List;
+            }
         }
         ShopMode::Sell => {
             if shop::confirmed_sale(screen, &scene_state.snapshot).is_none() {
                 return;
             }
-            let _ = cmd_tx.try_send(AgentCommand::ShopSellConfirm);
-            screen.focus = ShopFocus::List;
+            if submit(cmd_tx, scene_state, AgentCommand::ShopSellConfirm) {
+                screen.focus = ShopFocus::List;
+            }
         }
     }
 }
 
 /// Answer the confirm box with No: drop the quote the server parked for a sale
 /// and fall back to the list.
-fn decline(screen: &mut ShopScreenState, cmd_tx: &Sender<AgentCommand>) {
-    if matches!(screen.mode, ShopMode::Sell) {
-        let _ = cmd_tx.try_send(AgentCommand::ShopSellCancel);
+fn decline(
+    screen: &mut ShopScreenState,
+    scene_state: &mut SceneState,
+    cmd_tx: &Sender<AgentCommand>,
+) {
+    if matches!(screen.mode, ShopMode::Sell)
+        && !submit(cmd_tx, scene_state, AgentCommand::ShopSellCancel)
+    {
+        return;
     }
     screen.pending_buy = None;
     screen.focus = ShopFocus::List;
@@ -406,11 +455,13 @@ fn commit_quantity(
             );
         }
         ShopMode::Sell => {
+            clear_appraisal(scene_state);
+            if !request_appraisal(cmd_tx, scene_state, row, quantity) {
+                return;
+            }
             screen.quantity = None;
             screen.pending_sell = Some((row.index, row.item_no, quantity));
             screen.enter_confirm();
-            clear_appraisal(scene_state);
-            request_appraisal(cmd_tx, row, quantity);
         }
     }
 }
@@ -622,5 +673,130 @@ mod tests {
             assert_eq!(screen.cursor, 0, "B must not inherit A's cursor");
             assert!(rx.try_recv().is_err(), "no close is sent into the new zone");
         }
+    }
+
+    fn notices(scene: &SceneState) -> usize {
+        scene
+            .local_toasts
+            .iter()
+            .filter(|l| l.text.starts_with("Shop request not sent"))
+            .count()
+    }
+
+    /// A full queue must neither lose a close nor latch the window shut.
+    #[test]
+    fn automatic_close_retries_on_a_full_queue_and_closes_once_accepted() {
+        let (tx, mut rx) = tokio::sync::mpsc::channel(1);
+        tx.try_send(AgentCommand::Cancel).unwrap();
+        let mut app = App::new();
+        app.init_resource::<InputMode>()
+            .init_resource::<ShopScreenState>()
+            .insert_resource(CommandTx(tx))
+            .insert_resource(shop_scene(245, Some(0)));
+        app.add_systems(Update, shop_mode_sync_system);
+        app.update();
+        assert!(matches!(*app.world().resource::<InputMode>(), InputMode::Shop));
+
+        // The vendor leaves reach (id 7 is not spawned) while the queue is full.
+        app.insert_resource(shop_scene(245, Some(7)));
+        app.update();
+        assert!(matches!(*app.world().resource::<InputMode>(), InputMode::Shop));
+        assert!(!app.world().resource::<ShopScreenState>().dismissed);
+
+        assert!(matches!(rx.try_recv(), Ok(AgentCommand::Cancel)));
+        app.update();
+        assert!(matches!(rx.try_recv(), Ok(AgentCommand::CloseShop)));
+        assert!(matches!(*app.world().resource::<InputMode>(), InputMode::World));
+        assert!(rx.try_recv().is_err(), "exactly one close");
+    }
+
+    #[test]
+    fn rejected_esc_close_reports_and_keeps_the_window() {
+        let bindings = Bindings::default();
+        for closed in [false, true] {
+            let (tx, rx) = tokio::sync::mpsc::channel(1);
+            if closed {
+                drop(rx);
+            } else {
+                tx.try_send(AgentCommand::Cancel).unwrap();
+                std::mem::forget(rx);
+            }
+            let mut screen = ShopScreenState::default();
+            let mut scene = shop_scene(245, Some(0));
+            let next = handle_shop_key(&Key::Escape, &bindings, &mut screen, &mut scene, &tx);
+            assert!(next.is_none(), "closed={closed}: window must stay up");
+            assert!(!screen.dismissed);
+            assert_eq!(notices(&scene), 1);
+        }
+    }
+
+    /// A rejected purchase keeps its confirmation; the retry sends it once.
+    #[test]
+    fn rejected_buy_is_retryable_and_never_duplicated() {
+        let bindings = Bindings::default();
+        let (tx, mut rx) = tokio::sync::mpsc::channel(1);
+        tx.try_send(AgentCommand::Cancel).unwrap();
+        let mut screen = ShopScreenState {
+            mode: ShopMode::Buy,
+            ..Default::default()
+        };
+        let row = ShopRow {
+            index: 4,
+            item_no: 4096,
+            quantity: 1,
+            price: 10,
+        };
+        screen.pending_buy = Some(screen.stage_buy(&row, 2));
+        screen.enter_confirm();
+        screen.confirm_yes = true;
+        let mut scene = shop_scene(245, Some(0));
+
+        handle_shop_key(&Key::Enter, &bindings, &mut screen, &mut scene, &tx);
+        assert!(screen.pending_buy.is_some(), "rejected intent is kept");
+        assert!(matches!(screen.focus, ShopFocus::Confirm));
+        assert_eq!(notices(&scene), 1);
+
+        assert!(matches!(rx.try_recv(), Ok(AgentCommand::Cancel)));
+        handle_shop_key(&Key::Enter, &bindings, &mut screen, &mut scene, &tx);
+        assert!(matches!(
+            rx.try_recv(),
+            Ok(AgentCommand::ShopBuy { shop_index: 4, qty: 2, .. })
+        ));
+        assert!(matches!(screen.focus, ShopFocus::List));
+        handle_shop_key(&Key::Enter, &bindings, &mut screen, &mut scene, &tx);
+        assert!(
+            !matches!(rx.try_recv(), Ok(AgentCommand::ShopBuy { .. })),
+            "an accepted purchase is not repeated"
+        );
+    }
+
+    /// Sell appraisal, confirm, and cancel keep their step when rejected.
+    #[test]
+    fn rejected_sell_steps_keep_their_state() {
+        let bindings = Bindings::default();
+        let (tx, rx) = tokio::sync::mpsc::channel::<AgentCommand>(1);
+        drop(rx);
+        let row = ShopRow {
+            index: 2,
+            item_no: 4096,
+            quantity: 10,
+            price: 0,
+        };
+        let mut scene = shop_scene(245, Some(0));
+
+        let mut screen = ShopScreenState {
+            mode: ShopMode::Sell,
+            focus: ShopFocus::Quantity,
+            quantity: begin_quantity(ShopMode::Sell, &row),
+            ..Default::default()
+        };
+        commit_quantity(&mut screen, &mut scene, &tx, &row, 3);
+        assert!(matches!(screen.focus, ShopFocus::Quantity), "appraisal not sent");
+        assert!(screen.pending_sell.is_none());
+
+        screen.focus = ShopFocus::Confirm;
+        handle_shop_key(&Key::Escape, &bindings, &mut screen, &mut scene, &tx);
+        assert!(matches!(screen.focus, ShopFocus::Confirm), "cancel not sent");
+        assert_eq!(notices(&scene), 2);
     }
 }
