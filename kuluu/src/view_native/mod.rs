@@ -567,7 +567,11 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     // (kuluu-next-5te.2) and present in every native profile.
     app.init_resource::<slash_commands::SlashCommandRegistry>()
         .add_plugins(slash_commands::PartyInteractionPlugin);
-    app.add_plugins((key_items::KeyItemsUiPlugin, text_input::DeliveryUiPlugin));
+    app.add_plugins((
+        key_items::KeyItemsUiPlugin,
+        text_input::DeliveryUiPlugin,
+        text_input::ShopUiPlugin,
+    ));
     app.add_plugins(CommandMenuPlugins.build().set(CommandMenuModelPlugin {
         profile: menu_profile,
     }));
@@ -637,8 +641,6 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             text_input::bazaar_mode_sync_system,
             text_input::auction_mode_sync_system,
             text_input::event_map_sync_system,
-            text_input::shop_mode_sync_system,
-            text_input::shop_mouse_activate_system,
             input::handle_input_system,
             text_input::text_input_system,
             text_input::auto_enter_cs_system,
@@ -824,10 +826,7 @@ fn discard_distortion_on_zone_change(
 
 fn despawn_ingame_entities(
     mut commands: Commands,
-    (q, mut shop): (
-        Query<Entity, With<InGameEntity>>,
-        ResMut<kuluu_render::hud::shop::ShopScreenState>,
-    ),
+    q: Query<Entity, With<InGameEntity>>,
     mut scene: ResMut<SceneState>,
     mut events: ResMut<EventLog>,
     mut tracked: ResMut<TrackedEntities>,
@@ -868,7 +867,6 @@ fn despawn_ingame_entities(
         count += 1;
     }
 
-    shop.reset();
     tracked.by_id.clear();
     // Whole-resource reset, not a field-by-field clear: the parallel per-triangle
     // arrays and `cell_index` must go together, or a stale cell index will hand
@@ -1301,7 +1299,6 @@ mod zone_teardown_tests {
         world.init_resource::<super::SceneState>();
         world.init_resource::<kuluu_render::ffxi_actor_render::SelfKnockback>();
         world.init_resource::<kuluu_render::scheduler_runtime::PendingKnockbacks>();
-        world.init_resource::<kuluu_render::hud::shop::ShopScreenState>();
         world.init_resource::<super::EventLog>();
         world.init_resource::<super::TrackedEntities>();
         world.init_resource::<super::MzbCollisionGeometry>();

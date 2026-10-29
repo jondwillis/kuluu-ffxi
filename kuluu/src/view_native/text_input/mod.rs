@@ -31,8 +31,7 @@ mod auto_enter;
 pub use auto_enter::auto_enter_cs_system;
 
 mod shop;
-use shop::handle_shop_key;
-pub use shop::{shop_mode_sync_system, shop_mouse_activate_system};
+pub use shop::ShopUiPlugin;
 
 mod map_screen;
 
@@ -158,8 +157,6 @@ pub struct SlashWriters<'w, 's> {
     pub auction_state: ResMut<'w, kuluu_render::hud::auction::AuctionScreenState>,
 
     pub auction_inv: Res<'w, kuluu_render::hud::auction::AuctionSellInventory>,
-
-    pub shop_state: ResMut<'w, kuluu_render::hud::shop::ShopScreenState>,
 
     pub fishing_spot: Res<'w, kuluu_render::fishing_spot::FishingSpot>,
 
@@ -585,17 +582,8 @@ pub(crate) fn text_input_system(
                     *mode = next;
                 }
             }
-            InputMode::Shop => {
-                if let Some(next) = handle_shop_key(
-                    &ev.logical_key,
-                    &bindings,
-                    &mut slash_writers.shop_state,
-                    &mut scene_state,
-                    &cmd_tx.0,
-                ) {
-                    *mode = next;
-                }
-            }
+            // ShopUiPlugin's shop_input_system owns these keys.
+            InputMode::Shop => {}
             InputMode::Auction => {
                 if let Some(next) = handle_auction_key(
                     &ev.logical_key,

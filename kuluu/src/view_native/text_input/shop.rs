@@ -8,6 +8,80 @@ use kuluu_render::hud::shop::{
     VENDOR_RANGE_YALMS,
 };
 
+/// Owns the vendor shop window's mode reconciliation, key and pointer
+/// actions, and logout cleanup (kuluu-next-7m8.5). The session keeps
+/// appraisal and vendor packet state; the HUD keeps presentation. Without
+/// this plugin the client never enters `InputMode::Shop`.
+pub struct ShopUiPlugin;
+
+impl Plugin for ShopUiPlugin {
+    fn build(&self, app: &mut App) {
+        use crate::view_native::{input::handle_input_system, AppPhase};
+        app.init_resource::<ShopScreenState>()
+            .add_message::<ShopRowActivated>()
+            .add_systems(
+                Update,
+                (
+                    (shop_mode_sync_system, shop_mouse_activate_system)
+                        .chain()
+                        .after(super::event_map_sync_system)
+                        .before(handle_input_system),
+                    // After the shared dispatcher, which ignores Shop mode: a key that
+                    // closes the shop must not reach world handling in the same frame.
+                    shop_input_system
+                        .after(super::text_input_system)
+                        .before(super::auto_enter_cs_system),
+                )
+                    .run_if(in_state(AppPhase::InGame)),
+            )
+            .add_systems(OnExit(AppPhase::InGame), reset_shop_screen);
+    }
+}
+
+/// Routes keys to the shop while its mode is active. Keys after the one that
+/// closes the shop are dropped for that frame. The cutscene input lock keeps
+/// priority: those keys belong to `text_input_system`'s dialog gate.
+fn shop_input_system(
+    mut events: KeyEventStreams,
+    mut mode: ResMut<InputMode>,
+    cutscene_mode: Res<kuluu_render::cutscene::CutsceneMode>,
+    bindings: Res<Bindings>,
+    cmd_tx: Res<CommandTx>,
+    mut scene_state: ResMut<SceneState>,
+    mut screen: ResMut<ShopScreenState>,
+) {
+    let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
+    let keys = events.keyboard.read().chain(pad_synth.iter());
+    if cutscene_mode.active && scene_state.snapshot.dialog.is_some() {
+        return;
+    }
+    for ev in keys {
+        if !matches!(*mode, InputMode::Shop) {
+            return;
+        }
+        if ev.state != ButtonState::Pressed {
+            continue;
+        }
+        if let Some(next) = handle_shop_key(
+            &ev.logical_key,
+            &bindings,
+            &mut screen,
+            &mut scene_state,
+            &cmd_tx.0,
+        ) {
+            *mode = next;
+        }
+    }
+}
+
+/// The shop window and its dismissal latch do not survive logout.
+fn reset_shop_screen(mut mode: ResMut<InputMode>, mut screen: ResMut<ShopScreenState>) {
+    if matches!(*mode, InputMode::Shop) {
+        *mode = InputMode::World;
+    }
+    screen.reset();
+}
+
 /// Keeps the shop window in step with the world around it. The shop has no
 /// close packet (research/XiPackets client 0x0082 is deprecated and GM-only),
 /// so every exit is decided here:
@@ -149,7 +223,7 @@ pub fn shop_mouse_activate_system(
 /// Keyboard handling for the shop window. Cancel unwinds exactly one level per
 /// press — confirm box -> list -> Buy/Sell picker -> closed — matching how the
 /// retail primitives nest (`shopmain` over `shopbuy`/`shopsell`).
-pub(super) fn handle_shop_key(
+fn handle_shop_key(
     key: &Key,
     bindings: &Bindings,
     screen: &mut ShopScreenState,
@@ -826,5 +900,97 @@ mod tests {
             "cancel not sent"
         );
         assert_eq!(notices(&scene), 2);
+    }
+}
+
+#[cfg(test)]
+mod plugin_tests {
+    use super::*;
+    use crate::view_native::AppPhase;
+
+    fn app(with_plugin: bool) -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
+        let (cmd_tx, cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(8);
+        let mut app = super::super::cs_input_lock_tests::gate_app(cmd_tx);
+        app.insert_resource(InputMode::World);
+        app.add_plugins(bevy::state::app::StatesPlugin)
+            .init_state::<AppPhase>();
+        if with_plugin {
+            app.add_plugins(ShopUiPlugin);
+        }
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::InGame);
+        app.update();
+        app.world_mut().resource_mut::<SceneState>().snapshot.shop =
+            Some(kuluu_snapshot::ShopState {
+                opened: true,
+                ..Default::default()
+            });
+        app.update();
+        (app, cmd_rx)
+    }
+
+    fn press(app: &mut App, key: Key) {
+        app.world_mut()
+            .resource_mut::<Messages<KeyboardInput>>()
+            .write(KeyboardInput {
+                key_code: bevy::input::keyboard::KeyCode::Escape,
+                logical_key: key,
+                state: ButtonState::Pressed,
+                text: None,
+                repeat: false,
+                window: Entity::PLACEHOLDER,
+            });
+        app.update();
+    }
+
+    fn drain(rx: &mut tokio::sync::mpsc::Receiver<AgentCommand>) -> Vec<AgentCommand> {
+        std::iter::from_fn(|| rx.try_recv().ok()).collect()
+    }
+
+    /// Escape closes the shop once, and the same key does not also reach world
+    /// handling after the mode returns to World.
+    #[test]
+    fn escape_closes_the_shop_once() {
+        let (mut app, mut rx) = app(true);
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::Shop
+        ));
+        press(&mut app, Key::Escape);
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        assert_eq!(drain(&mut rx), vec![AgentCommand::CloseShop]);
+        assert!(app.world().resource::<ShopScreenState>().dismissed);
+    }
+
+    #[test]
+    fn logout_releases_the_mode_and_the_dismissal_latch() {
+        let (mut app, _rx) = app(true);
+        app.world_mut().resource_mut::<ShopScreenState>().dismiss();
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::Launcher);
+        app.update();
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        assert!(!app.world().resource::<ShopScreenState>().dismissed);
+    }
+
+    #[test]
+    fn omitting_the_plugin_leaves_world_input_in_control() {
+        let (mut app, mut rx) = app(false);
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        press(&mut app, Key::Escape);
+        assert!(!drain(&mut rx)
+            .iter()
+            .any(|c| matches!(c, AgentCommand::CloseShop)));
     }
 }
