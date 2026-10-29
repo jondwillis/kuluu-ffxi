@@ -646,7 +646,10 @@ mod tests {
                 .insert_resource(shop_scene(245, Some(0)));
             app.add_systems(Update, shop_mode_sync_system);
             app.update();
-            assert!(matches!(*app.world().resource::<InputMode>(), InputMode::Shop));
+            assert!(matches!(
+                *app.world().resource::<InputMode>(),
+                InputMode::Shop
+            ));
 
             {
                 let mut screen = app.world_mut().resource_mut::<ShopScreenState>();
@@ -655,12 +658,18 @@ mod tests {
             }
             *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
             app.update();
-            assert!(matches!(*app.world().resource::<InputMode>(), InputMode::World));
+            assert!(matches!(
+                *app.world().resource::<InputMode>(),
+                InputMode::World
+            ));
 
             if empty_frame_between {
                 app.insert_resource(shop_scene(246, None));
                 app.update();
-                assert!(matches!(*app.world().resource::<InputMode>(), InputMode::World));
+                assert!(matches!(
+                    *app.world().resource::<InputMode>(),
+                    InputMode::World
+                ));
             }
             app.insert_resource(shop_scene(246, Some(0)));
             app.update();
@@ -695,18 +704,27 @@ mod tests {
             .insert_resource(shop_scene(245, Some(0)));
         app.add_systems(Update, shop_mode_sync_system);
         app.update();
-        assert!(matches!(*app.world().resource::<InputMode>(), InputMode::Shop));
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::Shop
+        ));
 
         // The vendor leaves reach (id 7 is not spawned) while the queue is full.
         app.insert_resource(shop_scene(245, Some(7)));
         app.update();
-        assert!(matches!(*app.world().resource::<InputMode>(), InputMode::Shop));
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::Shop
+        ));
         assert!(!app.world().resource::<ShopScreenState>().dismissed);
 
         assert!(matches!(rx.try_recv(), Ok(AgentCommand::Cancel)));
         app.update();
         assert!(matches!(rx.try_recv(), Ok(AgentCommand::CloseShop)));
-        assert!(matches!(*app.world().resource::<InputMode>(), InputMode::World));
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
         assert!(rx.try_recv().is_err(), "exactly one close");
     }
 
@@ -760,7 +778,11 @@ mod tests {
         handle_shop_key(&Key::Enter, &bindings, &mut screen, &mut scene, &tx);
         assert!(matches!(
             rx.try_recv(),
-            Ok(AgentCommand::ShopBuy { shop_index: 4, qty: 2, .. })
+            Ok(AgentCommand::ShopBuy {
+                shop_index: 4,
+                qty: 2,
+                ..
+            })
         ));
         assert!(matches!(screen.focus, ShopFocus::List));
         handle_shop_key(&Key::Enter, &bindings, &mut screen, &mut scene, &tx);
@@ -791,12 +813,18 @@ mod tests {
             ..Default::default()
         };
         commit_quantity(&mut screen, &mut scene, &tx, &row, 3);
-        assert!(matches!(screen.focus, ShopFocus::Quantity), "appraisal not sent");
+        assert!(
+            matches!(screen.focus, ShopFocus::Quantity),
+            "appraisal not sent"
+        );
         assert!(screen.pending_sell.is_none());
 
         screen.focus = ShopFocus::Confirm;
         handle_shop_key(&Key::Escape, &bindings, &mut screen, &mut scene, &tx);
-        assert!(matches!(screen.focus, ShopFocus::Confirm), "cancel not sent");
+        assert!(
+            matches!(screen.focus, ShopFocus::Confirm),
+            "cancel not sent"
+        );
         assert_eq!(notices(&scene), 2);
     }
 }

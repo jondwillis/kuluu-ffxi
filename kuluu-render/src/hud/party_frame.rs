@@ -683,8 +683,7 @@ pub fn update_party_frame_system(
                 && snap.stage == last.stage
                 && snap.zone_generation == last.zone_generation
                 && colors.generation() == last.name_color_generation
-                && short_names.as_ref().map_or(0, |t| t.generation)
-                    == last.zone_short_generation
+                && short_names.as_ref().map_or(0, |t| t.generation) == last.zone_short_generation
                 && (!snap.treasure_pool.is_empty()) == last.treasure_nonempty
                 && snap.party == last.party
                 && snap.char_name.as_deref() == last.char_name.as_deref()
@@ -1009,7 +1008,9 @@ fn spawn_member_row(
 
     match layout {
         // The reference puts the zone on its own line instead of the bars.
-        RowLayout::Reference => spawn_row_ref(parent, m, s, name, name_color, zone_label, is_target),
+        RowLayout::Reference => {
+            spawn_row_ref(parent, m, s, name, name_color, zone_label, is_target)
+        }
         RowLayout::L1 => spawn_row_l1(
             parent,
             m,
@@ -2252,9 +2253,13 @@ mod tests {
         let mut away = test_member("Readability");
         away.zone_no = 230;
         let rows = reference_rows(away, 231);
-        assert!(rows.contains(&(RefRowText::Zone, "(SSandOria)".into())), "{rows:?}");
         assert!(
-            rows.iter().all(|(role, _)| !matches!(role, RefRowText::Hp | RefRowText::Tp)),
+            rows.contains(&(RefRowText::Zone, "(SSandOria)".into())),
+            "{rows:?}"
+        );
+        assert!(
+            rows.iter()
+                .all(|(role, _)| !matches!(role, RefRowText::Hp | RefRowText::Tp)),
             "no values for an absent member: {rows:?}"
         );
         let name_of = |rows: &[(RefRowText, String)]| {
@@ -2270,7 +2275,10 @@ mod tests {
             name_of(&reference_rows(present, 231)),
             "absent and present rows truncate a name alike"
         );
-        assert!(!name_of(&rows).contains('('), "the zone is not appended to the name");
+        assert!(
+            !name_of(&rows).contains('('),
+            "the zone is not appended to the name"
+        );
     }
 
     #[test]

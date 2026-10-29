@@ -57,7 +57,11 @@ pub async fn ah_list(endpoint: &SearchEndpoint, category: u8, sorts: &[u32]) -> 
         .context("AH list request timed out")?
 }
 
-async fn ah_list_inner(endpoint: &SearchEndpoint, category: u8, sorts: &[u32]) -> Result<AhCatalog> {
+async fn ah_list_inner(
+    endpoint: &SearchEndpoint,
+    category: u8,
+    sorts: &[u32],
+) -> Result<AhCatalog> {
     let mut stream = connect(endpoint).await?;
     drain_ah_list(&mut stream, category, sorts, next_client_key()).await
 }
@@ -104,7 +108,11 @@ pub async fn ah_history(endpoint: &SearchEndpoint, item_id: u16, stack: bool) ->
         .context("AH history request timed out")?
 }
 
-async fn ah_history_inner(endpoint: &SearchEndpoint, item_id: u16, stack: bool) -> Result<AhHistory> {
+async fn ah_history_inner(
+    endpoint: &SearchEndpoint,
+    item_id: u16,
+    stack: bool,
+) -> Result<AhHistory> {
     let mut crypto = SearchCrypto::new();
     let request = crypto.encode_ah_history_request(item_id, stack, next_client_key());
     let mut stream = connect(endpoint).await?;
@@ -365,7 +373,12 @@ mod tests {
             port,
         };
         let result = ah_list(&endpoint, 1, &[]).await;
-        accepted.await.expect("the fixture on the configured port received the request");
-        assert!(result.is_err(), "a closed fixture yields an error, not a catalog");
+        accepted
+            .await
+            .expect("the fixture on the configured port received the request");
+        assert!(
+            result.is_err(),
+            "a closed fixture yields an error, not a catalog"
+        );
     }
 }

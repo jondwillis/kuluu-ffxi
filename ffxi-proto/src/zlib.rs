@@ -167,7 +167,10 @@ mod tests {
     fn declared_bits_without_data_are_truncated() {
         let dec = DecompressTable::new().unwrap();
         assert!(matches!(dec.decompress(&[1], 1), Err(ZlibError::Truncated)));
-        assert!(matches!(dec.decompress(&[1, 0], 9), Err(ZlibError::Truncated)));
+        assert!(matches!(
+            dec.decompress(&[1, 0], 9),
+            Err(ZlibError::Truncated)
+        ));
     }
 
     #[test]
@@ -177,7 +180,10 @@ mod tests {
         let (bits, encoded) = comp.compress(b"hello world, truncated").unwrap();
         for len in 1..encoded.len() {
             assert!(
-                matches!(dec.decompress(&encoded[..len], bits - 8), Err(ZlibError::Truncated)),
+                matches!(
+                    dec.decompress(&encoded[..len], bits - 8),
+                    Err(ZlibError::Truncated)
+                ),
                 "buffer length {len} of {} was accepted",
                 encoded.len()
             );
@@ -197,7 +203,10 @@ mod tests {
             match cut {
                 0 => assert_eq!(result.unwrap(), b""),
                 c if c == a_bits - 8 => assert_eq!(result.unwrap(), b"A"),
-                _ => assert!(matches!(result, Err(ZlibError::Truncated)), "cut {cut} accepted"),
+                _ => assert!(
+                    matches!(result, Err(ZlibError::Truncated)),
+                    "cut {cut} accepted"
+                ),
             }
         }
     }

@@ -761,7 +761,8 @@ fn default_grid_choice(dialog: &kuluu_snapshot::DialogState) -> Option<u32> {
     dialog.grid.as_ref()?.cells.iter().find_map(|c| c.choice)
 }
 
-const TRADE_SUBMIT_UNSUPPORTED: &str = "[trade] Trade submission is not supported yet; nothing was sent";
+const TRADE_SUBMIT_UNSUPPORTED: &str =
+    "[trade] Trade submission is not supported yet; nothing was sent";
 
 fn handle_trade_key(
     key: &Key,
@@ -3780,7 +3781,10 @@ mod trade_submit_tests {
         app.update();
 
         let trade = app.world().resource::<TradeState>();
-        assert!(trade.open, "the offer must stay open after an unsupported submit");
+        assert!(
+            trade.open,
+            "the offer must stay open after an unsupported submit"
+        );
         assert_eq!((trade.gil, trade.focus), (50, TradeFocus::Ok));
         assert!(matches!(
             app.world().resource::<InputMode>(),

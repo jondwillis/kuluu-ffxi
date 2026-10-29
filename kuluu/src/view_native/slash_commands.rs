@@ -158,28 +158,28 @@ impl SlashCommandRegistry {
 /// the plugin leaves these words unclaimed; transport and authoritative party
 /// state stay in kuluu-session.
 pub(crate) const PARTY_COMMANDS: &[Command] = &[
-            Command {
-                names: &["partycmd"],
-                set: CommandSet::Retail,
-                usage: "add <name> | leave | breakup",
-                summary: "invite a player, leave, or disband the party",
-                handler: |c| parse_party_command(c.rest),
-            },
-            Command {
-                names: &["join"],
-                set: CommandSet::Retail,
-                usage: "",
-                summary: "accept a party invitation",
-                handler: |c| parse_party_response(c.rest, true),
-            },
-            Command {
-                names: &["decline"],
-                set: CommandSet::Retail,
-                usage: "",
-                summary: "decline a party invitation",
-                handler: |c| parse_party_response(c.rest, false),
-            },
-        ];
+    Command {
+        names: &["partycmd"],
+        set: CommandSet::Retail,
+        usage: "add <name> | leave | breakup",
+        summary: "invite a player, leave, or disband the party",
+        handler: |c| parse_party_command(c.rest),
+    },
+    Command {
+        names: &["join"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "accept a party invitation",
+        handler: |c| parse_party_response(c.rest, true),
+    },
+    Command {
+        names: &["decline"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "decline a party invitation",
+        handler: |c| parse_party_response(c.rest, false),
+    },
+];
 
 /// Owns party slash input: registers [`PARTY_COMMANDS`] with the shared
 /// dispatcher. Submission order is the dispatcher's: one command per line.
@@ -3598,7 +3598,10 @@ mod tests {
         let without = SlashCommandRegistry::default();
         for line in ["/pcmd add Readability", "/join", "/decline"] {
             assert!(
-                !matches!(parse_with_registry(line, &without), SlashOutcome::Command(_)),
+                !matches!(
+                    parse_with_registry(line, &without),
+                    SlashOutcome::Command(_)
+                ),
                 "{line} must not submit without the party plugin"
             );
         }
@@ -3628,7 +3631,10 @@ mod tests {
         let second = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             PartyInteractionPlugin.build(&mut app);
         }));
-        assert!(second.is_err(), "a second PartyInteractionPlugin must not register");
+        assert!(
+            second.is_err(),
+            "a second PartyInteractionPlugin must not register"
+        );
     }
 
     #[test]
@@ -4846,7 +4852,13 @@ mod tests {
 
     #[test]
     fn echo_prints_locally_and_sends_nothing() {
-        match parse_slash_t("/echo  HUD baseline line ", &empty_entities(), origin(), None, None) {
+        match parse_slash_t(
+            "/echo  HUD baseline line ",
+            &empty_entities(),
+            origin(),
+            None,
+            None,
+        ) {
             SlashOutcome::Echo(text) => assert_eq!(text, "HUD baseline line"),
             other => panic!("expected a local echo, got {other:?}"),
         }

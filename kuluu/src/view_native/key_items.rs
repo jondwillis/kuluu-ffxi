@@ -127,7 +127,12 @@ mod tests {
     }
 
     fn pending(app: &App) -> Vec<u16> {
-        app.world().resource::<KeyItemsViewed>().0.iter().copied().collect()
+        app.world()
+            .resource::<KeyItemsViewed>()
+            .0
+            .iter()
+            .copied()
+            .collect()
     }
 
     fn sent(rx: &mut tokio::sync::mpsc::Receiver<AgentCommand>) -> Vec<(u16, Vec<u16>)> {
@@ -180,7 +185,10 @@ mod tests {
         let (tx, mut next_rx) = tokio::sync::mpsc::channel(4);
         app.insert_resource(CommandTx(tx));
         app.update();
-        assert!(sent(&mut next_rx).is_empty(), "prior character ids never replay");
+        assert!(
+            sent(&mut next_rx).is_empty(),
+            "prior character ids never replay"
+        );
     }
 
     #[test]
@@ -230,7 +238,10 @@ mod tests {
             .resource_mut::<NextState<AppPhase>>()
             .set(AppPhase::Launcher);
         app.update();
-        assert!(pending(&app).is_empty(), "leaving InGame drains the previous character's ids");
+        assert!(
+            pending(&app).is_empty(),
+            "leaving InGame drains the previous character's ids"
+        );
     }
 
     #[test]

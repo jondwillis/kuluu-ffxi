@@ -243,10 +243,12 @@ mod tests {
             "phase 1 retargets at the window scale"
         );
         app.update();
-        let image_target = |t: &RenderTarget| t.as_image().cloned().zip(match t {
-            RenderTarget::Image(i) => Some(i.scale_factor),
-            _ => None,
-        });
+        let image_target = |t: &RenderTarget| {
+            t.as_image().cloned().zip(match t {
+                RenderTarget::Image(i) => Some(i.scale_factor),
+                _ => None,
+            })
+        };
         let shots: Vec<_> = app
             .world_mut()
             .query::<&Screenshot>()

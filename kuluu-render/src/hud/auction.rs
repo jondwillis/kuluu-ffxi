@@ -811,14 +811,14 @@ pub fn dock_view(state: &AuctionScreenState) -> Option<DockView> {
         }
         AhScreen::SellList { .. } | AhScreen::SellPrice { .. } | AhScreen::SellConfirm { .. } => {
             Some(DockView {
-            title: AH_ROOT_TITLE.to_string(),
-            rows: vec![
-                ROOT_BID.to_string(),
-                ROOT_SELL.to_string(),
-                ROOT_SALES_STATUS.to_string(),
-            ],
-            cursor: None,
-            active_tab: Some(1),
+                title: AH_ROOT_TITLE.to_string(),
+                rows: vec![
+                    ROOT_BID.to_string(),
+                    ROOT_SELL.to_string(),
+                    ROOT_SALES_STATUS.to_string(),
+                ],
+                cursor: None,
+                active_tab: Some(1),
             })
         }
         AhScreen::SellStack { sell, cursor } => Some(DockView {

@@ -1004,14 +1004,20 @@ mod tests {
         auction_confirm(&mut screen, &mut scene, &inv, &tx);
         assert!(matches!(
             screen.screen,
-            AhScreen::SellConfirm { price: 500, cursor: YesNo::No, .. }
+            AhScreen::SellConfirm {
+                price: 500,
+                cursor: YesNo::No,
+                ..
+            }
         ));
         assert!(rx.try_recv().is_err(), "no packet before Sell");
         assert!(!screen.awaiting_quote);
 
         // Enter on the default Cancel row returns to Price Set, sending nothing.
         auction_confirm(&mut screen, &mut scene, &inv, &tx);
-        assert!(matches!(screen.screen, AhScreen::SellPrice { ref spinner, .. } if spinner.value == 500));
+        assert!(
+            matches!(screen.screen, AhScreen::SellPrice { ref spinner, .. } if spinner.value == 500)
+        );
         assert!(rx.try_recv().is_err());
 
         // Sell sends exactly one AskCommit for the chosen price.
@@ -1022,7 +1028,11 @@ mod tests {
         auction_confirm(&mut screen, &mut scene, &inv, &tx);
         assert!(matches!(
             rx.try_recv(),
-            Ok(AgentCommand::AhSell { inventory_slot: 1, stack: false, price: 500 })
+            Ok(AgentCommand::AhSell {
+                inventory_slot: 1,
+                stack: false,
+                price: 500
+            })
         ));
         assert!(rx.try_recv().is_err());
         assert!(screen.awaiting_quote);
@@ -1115,7 +1125,10 @@ mod tests {
             }
             let _ = self.state_tx.send(self.state.clone());
             for ev in self.source.drain_events() {
-                self.app.world_mut().resource_mut::<kuluu_render::EventLog>().push(ev);
+                self.app
+                    .world_mut()
+                    .resource_mut::<kuluu_render::EventLog>()
+                    .push(ev);
             }
             self.app.world_mut().resource_mut::<SceneState>().snapshot =
                 kuluu_session::wire_translate::state_to_snapshot(&self.state);
@@ -1123,7 +1136,10 @@ mod tests {
         }
 
         fn in_auction(&self) -> bool {
-            matches!(*self.app.world().resource::<InputMode>(), InputMode::Auction)
+            matches!(
+                *self.app.world().resource::<InputMode>(),
+                InputMode::Auction
+            )
         }
 
         /// Esc: the screen closes locally; the server never sends a close.
@@ -1162,7 +1178,10 @@ mod tests {
         h.close_locally();
         for _ in 0..3 {
             h.deliver(&[], 2);
-            assert!(!h.in_auction(), "one open must not reactivate after a local close");
+            assert!(
+                !h.in_auction(),
+                "one open must not reactivate after a local close"
+            );
         }
     }
 

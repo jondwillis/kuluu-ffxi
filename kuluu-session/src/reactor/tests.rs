@@ -2457,7 +2457,10 @@ fn zone_and_disconnect_revoke_forced_movement_in_both_profiles() {
             let mut r = Reactor::new(cfg);
             forced_move(&mut r, 50.0);
             r.observe_event(&boundary);
-            assert!(r.current_override().is_none(), "{boundary:?} kept the override");
+            assert!(
+                r.current_override().is_none(),
+                "{boundary:?} kept the override"
+            );
             let out = r.tick();
             assert!(
                 !out.commands

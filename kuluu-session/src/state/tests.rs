@@ -1854,7 +1854,10 @@ fn auction_sell_quote_sales_slots_and_zone_reset() {
         result: ffxi_proto::decode::AUCTION_RESULT_OPEN,
     });
     assert!(s.apply_event(&AgentEvent::AuctionSellRequested));
-    assert_eq!(s.auction.fee_quote, None, "a new request retires the old quote");
+    assert_eq!(
+        s.auction.fee_quote, None,
+        "a new request retires the old quote"
+    );
 
     let sale = AhSaleStatus {
         stat: ffxi_proto::decode::AUCTION_SALE_STAT_LISTED,
@@ -2924,10 +2927,16 @@ fn zone_scoped_interactions_clear_on_zone_change_and_disconnect() {
     };
     for boundary in [zone, disconnect] {
         let mut s = session_with_zone_scoped_interactions();
-        assert!(s.apply_event(&boundary), "{boundary:?} must report the change");
+        assert!(
+            s.apply_event(&boundary),
+            "{boundary:?} must report the change"
+        );
         assert!(s.dialog.is_none(), "{boundary:?} kept the NPC frame");
         assert!(s.shop.is_none(), "{boundary:?} kept the vendor stock");
-        assert!(s.self_pet_targid.is_none(), "{boundary:?} kept the pet index");
+        assert!(
+            s.self_pet_targid.is_none(),
+            "{boundary:?} kept the pet index"
+        );
         let snap = crate::wire_translate::state_to_snapshot(&s);
         assert!(snap.dialog.is_none() && snap.shop.is_none() && snap.self_pet_targid.is_none());
     }

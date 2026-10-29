@@ -1855,7 +1855,9 @@ mod tests {
     fn root_labels_and_title_fit_the_reference_column() {
         use super::super::command_menu::{CommandMenuModelPlugin, CommandMenuProfile};
         let (padding, text_px) = pane_style_for(MenuKind::Root);
-        let Val::Px(pad) = padding.left else { panic!("px padding") };
+        let Val::Px(pad) = padding.left else {
+            panic!("px padding")
+        };
         let room = pane_width_for(MenuKind::Root) - 2.0 * pad;
         for profile in [CommandMenuProfile::Baseline, CommandMenuProfile::Enhanced] {
             let mut app = root_menu_app(0);

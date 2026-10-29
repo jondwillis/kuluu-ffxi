@@ -1634,7 +1634,8 @@ impl SessionState {
     /// one map connection; a zone change or disconnect ends them. The pet
     /// returns with the next authoritative owner sync.
     fn clear_zone_scoped_interactions(&mut self) -> bool {
-        let changed = self.dialog.is_some() || self.shop.is_some() || self.self_pet_targid.is_some();
+        let changed =
+            self.dialog.is_some() || self.shop.is_some() || self.self_pet_targid.is_some();
         self.dialog = None;
         self.shop = None;
         self.self_pet_targid = None;
@@ -3965,7 +3966,10 @@ impl AgentCommand {
             AgentCommand::Action {
                 kind:
                     ActionKind::CastMagic {
-                        pos_x, pos_y, pos_z, ..
+                        pos_x,
+                        pos_y,
+                        pos_z,
+                        ..
                     },
                 ..
             } => &[("pos_x", *pos_x), ("pos_y", *pos_y), ("pos_z", *pos_z)],
