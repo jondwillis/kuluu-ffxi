@@ -663,6 +663,7 @@ pub fn update_party_frame_system(
     settings: Res<PartyFrameSettings>,
     colors: Res<NameColorTable>,
     zone_names: Option<Res<crate::hud::zone_flash::ZoneNameResolver>>,
+    short_names: Option<Res<ZoneShortNames>>,
     mut root_q: Query<(&PartyFrameRoot, &mut Node), Without<PartyRowsHost>>,
     mut title_q: Query<(&mut Text, Option<&PartyTitle>, Option<&PartyTreasureFlag>)>,
     host_q: Query<(Entity, &PartyRowsHost, Option<&Children>)>,
@@ -682,6 +683,8 @@ pub fn update_party_frame_system(
                 && snap.stage == last.stage
                 && snap.zone_generation == last.zone_generation
                 && colors.generation() == last.name_color_generation
+                && short_names.as_ref().map_or(0, |t| t.generation)
+                    == last.zone_short_generation
                 && (!snap.treasure_pool.is_empty()) == last.treasure_nonempty
                 && snap.party == last.party
                 && snap.char_name.as_deref() == last.char_name.as_deref()
@@ -692,14 +695,14 @@ pub fn update_party_frame_system(
             }
         }
     }
-    let key = party_content_key(snap, colors.generation(), job_on);
+    let short_generation = short_names.as_ref().map_or(0, |t| t.generation);
+    let key = party_content_key(snap, colors.generation(), short_generation, job_on);
     if !target.is_changed() && !settings.is_changed() && Some(&key) == last_key.as_ref() {
         return;
     }
     *last_key = Some(key);
 
     let self_member = crate::snapshot::resolve_self(&snap.party, snap.self_char_id);
-    let self_zone = self_member.map(|m| m.zone_no);
     let self_id = snap.self_char_id.or(self_member.map(|m| m.id));
     let self_pos = snap.self_pos.pos;
 
@@ -803,7 +806,7 @@ pub fn update_party_frame_system(
                             &settings,
                             &colors,
                             zone_names.as_deref(),
-                            self_zone,
+                            short_names.as_deref(),
                             self_id,
                             target.id,
                             snap,
@@ -842,6 +845,7 @@ pub struct PartyContentKey {
     /// name tint — without it in the key, late-loaded colours would sit stale
     /// until some unrelated field happened to change.
     name_color_generation: u64,
+    zone_short_generation: u64,
     /// Retail+ gate (GraphicsSettings.job_display): toggling it must rebuild
     /// the L1 rows with/without the job-icon column even when nothing else in
     /// the snapshot changed.
@@ -851,6 +855,7 @@ pub struct PartyContentKey {
 fn party_content_key(
     snap: &kuluu_snapshot::SceneSnapshot,
     name_color_generation: u64,
+    zone_short_generation: u64,
     job_display: bool,
 ) -> PartyContentKey {
     let mut flags = snap
@@ -874,6 +879,7 @@ fn party_content_key(
         stage: snap.stage,
         zone_generation: snap.zone_generation,
         name_color_generation,
+        zone_short_generation,
         job_display,
     }
 }
@@ -950,14 +956,17 @@ fn spawn_member_row(
     s: &PartyFrameSettings,
     colors: &NameColorTable,
     zone_names: Option<&crate::hud::zone_flash::ZoneNameResolver>,
-    self_zone: Option<u16>,
+    short_names: Option<&ZoneShortNames>,
     self_id: Option<u32>,
     target_id: Option<u32>,
     snap: &kuluu_snapshot::SceneSnapshot,
     self_pos: kuluu_snapshot::Vec3,
     job_display: bool,
 ) {
-    let out_of_zone = matches!((self_zone, Some(m.zone_no)), (Some(sz), Some(mz)) if sz != mz);
+    // GROUP_LIST/GROUP_ATTR send ZoneNo 0 for a member in the recipient's zone
+    // and GROUP_TBL sends the absolute zone (0x0dd_group_list.cpp,
+    // 0x0c8_group_tbl.cpp), so only a nonzero zone other than ours is away.
+    let out_of_zone = m.zone_no != 0 && Some(m.zone_no) != snap.zone_id;
     let is_target = target_id == Some(m.id);
 
     let name = if Some(m.id) == self_id {
@@ -969,10 +978,15 @@ fn spawn_member_row(
     } else {
         m.name.clone().unwrap_or_default()
     };
-    let name_label = if out_of_zone {
-        format!("{} ({})", name, short_zone(m.zone_no, zone_names))
-    } else {
-        name.clone()
+    let zone_label = out_of_zone.then(|| {
+        short_names
+            .and_then(|t| t.get(m.zone_no))
+            .map(str::to_string)
+            .unwrap_or_else(|| short_zone(m.zone_no, zone_names))
+    });
+    let name_label = match &zone_label {
+        Some(zone) => format!("{name} ({zone})"),
+        None => name.clone(),
     };
 
     let is_self = Some(m.id) == self_id;
@@ -994,9 +1008,8 @@ fn spawn_member_row(
         .and_then(|e| activity_marker(&e.char_flags));
 
     match layout {
-        RowLayout::Reference => {
-            spawn_row_ref(parent, m, s, name_label, name_color, out_of_zone, is_target)
-        }
+        // The reference puts the zone on its own line instead of the bars.
+        RowLayout::Reference => spawn_row_ref(parent, m, s, name, name_color, zone_label, is_target),
         RowLayout::L1 => spawn_row_l1(
             parent,
             m,
@@ -1028,6 +1041,53 @@ pub enum RefRowText {
     Name,
     Hp,
     Tp,
+    /// "(NSandOria)" under an out-of-zone member's name.
+    Zone,
+}
+
+/// Retail zone short names (DAT file id 66), by zone id. Empty until the DAT
+/// root lands; rows then fall back to a name-derived abbreviation.
+#[derive(Resource, Default)]
+pub struct ZoneShortNames {
+    names: Vec<String>,
+    generation: u64,
+}
+
+impl ZoneShortNames {
+    fn get(&self, zone_no: u16) -> Option<&str> {
+        self.names
+            .get(zone_no as usize)
+            .map(String::as_str)
+            .filter(|n| !n.is_empty())
+    }
+}
+
+pub fn load_zone_short_names_system(
+    mut table: ResMut<ZoneShortNames>,
+    dat_root: Res<crate::ui_element_atlas::UiElementDatRoot>,
+    mut tried: Local<bool>,
+) {
+    if *tried {
+        return;
+    }
+    let Some(root) = dat_root.0.as_ref() else {
+        return;
+    };
+    *tried = true;
+    use ffxi_dat::zone_short_names::{parse_zone_short_names, ZONE_SHORT_NAMES_FILE_ID};
+    let names = root
+        .resolve(ZONE_SHORT_NAMES_FILE_ID)
+        .ok()
+        .and_then(|loc| std::fs::read(loc.path_under(root)).ok())
+        .and_then(|bytes| parse_zone_short_names(&bytes));
+    match names {
+        Some(names) => {
+            info!(zones = names.len(), "loaded retail zone short names");
+            table.names = names;
+            table.generation += 1;
+        }
+        None => warn!("zone short-name table unavailable; party rows abbreviate zone names"),
+    }
 }
 
 /// Name truncated to `max_chars` with trailing dots, as the reference Solo
@@ -1063,10 +1123,11 @@ fn spawn_row_ref(
     s: &PartyFrameSettings,
     name_label: String,
     name_color: Color,
-    out_of_zone: bool,
+    zone_label: Option<String>,
     is_target: bool,
 ) {
     let sc = s.scale;
+    let out_of_zone = zone_label.is_some();
     let mut row = parent.spawn((
         Node {
             position_type: PositionType::Relative,
@@ -1107,7 +1168,12 @@ fn spawn_row_ref(
                     ..default()
                 },
                 RefRowText::Name,
-                &reference_name(&name_label, reference_name_budget(&value, sc)),
+                // An absent member keeps the in-zone name budget, as on the
+                // reference, so its row truncates like the others.
+                &reference_name(
+                    &name_label,
+                    reference_name_budget(&hp_value_text(m, s.hp_display_mode), sc),
+                ),
                 style::text_size::NAME * sc,
                 name_color,
             );
@@ -1137,6 +1203,19 @@ fn spawn_row_ref(
                 );
             }
         });
+        // An out-of-zone member shows its zone, right-aligned, instead of
+        // bars and values (kuluu-next-5te, party-layout-20261029 r-02).
+        if let Some(zone) = zone_label {
+            style::spawn_outlined(
+                row,
+                Node::default(),
+                RefRowText::Zone,
+                &format!("({zone})"),
+                style::text_size::NAME * sc,
+                theme::TEXT,
+            );
+            return;
+        }
         // The reference HP bar has a sixth, lighter edge row; the ramp
         // selection keeps the plain 5-row bar.
         let hp_bar_h = if s.hp_ramp_colors {
@@ -1835,8 +1914,8 @@ mod tests {
     #[test]
     fn content_key_tracks_name_color_table_generation() {
         let snap = kuluu_snapshot::SceneSnapshot::default();
-        let a = party_content_key(&snap, 0, false);
-        let b = party_content_key(&snap, 1, false);
+        let a = party_content_key(&snap, 0, 0, false);
+        let b = party_content_key(&snap, 1, 0, false);
         assert_eq!(a.party, b.party, "same scene, only the table moved");
         assert_ne!(a.name_color_generation, b.name_color_generation);
         assert_ne!(a, b, "late table load must force a rebuild");
@@ -1845,16 +1924,16 @@ mod tests {
     #[test]
     fn content_key_tracks_self_identity_for_alliance_grouping() {
         let mut snap = kuluu_snapshot::SceneSnapshot::default();
-        let unknown = party_content_key(&snap, 0, false);
+        let unknown = party_content_key(&snap, 0, 0, false);
         snap.self_char_id = Some(42);
-        assert_ne!(unknown, party_content_key(&snap, 0, false));
+        assert_ne!(unknown, party_content_key(&snap, 0, 0, false));
     }
 
     #[test]
     fn content_key_tracks_job_display_gate() {
         let snap = kuluu_snapshot::SceneSnapshot::default();
-        let a = party_content_key(&snap, 0, false);
-        let b = party_content_key(&snap, 0, true);
+        let a = party_content_key(&snap, 0, 0, false);
+        let b = party_content_key(&snap, 0, 0, true);
         assert_eq!(a.name_color_generation, b.name_color_generation);
         assert_ne!(a.job_display, b.job_display);
         assert_ne!(a, b, "job gate toggle must force a rebuild");
@@ -2106,6 +2185,95 @@ mod tests {
     }
 
     #[test]
+    fn content_key_tracks_zone_short_name_generation() {
+        let snap = kuluu_snapshot::SceneSnapshot::default();
+        assert_ne!(
+            party_content_key(&snap, 0, 0, false),
+            party_content_key(&snap, 0, 1, false),
+            "a late short-name table load must force a rebuild"
+        );
+    }
+
+    /// Rows for `member` seen from a player in `self_zone`, as (role, text).
+    fn reference_rows(
+        member: kuluu_snapshot::PartyMember,
+        self_zone: u16,
+    ) -> Vec<(RefRowText, String)> {
+        let mut app = App::new();
+        app.add_systems(Startup, move |mut commands: Commands| {
+            let snap = kuluu_snapshot::SceneSnapshot {
+                zone_id: Some(self_zone),
+                ..Default::default()
+            };
+            let mut short = ZoneShortNames::default();
+            short.names = vec![String::new(); 232];
+            short.names[230] = "SSandOria".into();
+            short.names[231] = "NSandOria".into();
+            commands.spawn(Node::default()).with_children(|host| {
+                spawn_member_row(
+                    host,
+                    &member,
+                    RowLayout::Reference,
+                    &PartyFrameSettings::default(),
+                    &NameColorTable::default(),
+                    None,
+                    Some(&short),
+                    None,
+                    None,
+                    &snap,
+                    snap.self_pos.pos,
+                    false,
+                );
+            });
+        });
+        app.update();
+        let world = app.world_mut();
+        world
+            .query::<(&RefRowText, &Text)>()
+            .iter(world)
+            .map(|(role, t)| (*role, t.0.clone()))
+            .collect()
+    }
+
+    /// GROUP_LIST/ATTR zone 0 and GROUP_TBL's own zone both mean "here";
+    /// another nonzero zone puts the zone under the name instead of bars.
+    #[test]
+    fn out_of_zone_rows_follow_server_zone_semantics() {
+        let mut here = test_member("Readability");
+        here.zone_no = 0;
+        assert!(reference_rows(here.clone(), 231)
+            .iter()
+            .any(|(role, _)| *role == RefRowText::Hp));
+        here.zone_no = 231;
+        assert!(reference_rows(here.clone(), 231)
+            .iter()
+            .all(|(role, _)| *role != RefRowText::Zone));
+
+        let mut away = test_member("Readability");
+        away.zone_no = 230;
+        let rows = reference_rows(away, 231);
+        assert!(rows.contains(&(RefRowText::Zone, "(SSandOria)".into())), "{rows:?}");
+        assert!(
+            rows.iter().all(|(role, _)| !matches!(role, RefRowText::Hp | RefRowText::Tp)),
+            "no values for an absent member: {rows:?}"
+        );
+        let name_of = |rows: &[(RefRowText, String)]| {
+            rows.iter()
+                .find(|(role, _)| *role == RefRowText::Name)
+                .map(|(_, t)| t.clone())
+                .unwrap()
+        };
+        let mut present = test_member("Readability");
+        present.zone_no = 0;
+        assert_eq!(
+            name_of(&rows),
+            name_of(&reference_rows(present, 231)),
+            "absent and present rows truncate a name alike"
+        );
+        assert!(!name_of(&rows).contains('('), "the zone is not appended to the name");
+    }
+
+    #[test]
     fn reference_row_spawns_name_value_and_bars() {
         let mut app = App::new();
         let member = test_member("Launchtwo");
@@ -2117,7 +2285,7 @@ mod tests {
                     &PartyFrameSettings::default(),
                     member.name.clone().unwrap(),
                     Color::WHITE,
-                    false,
+                    None,
                     false,
                 );
             });

@@ -419,6 +419,12 @@ impl Plugin for HudPlugin {
                 .after(party_frame::update_party_frame_system),
         );
 
+        app.init_resource::<party_frame::ZoneShortNames>().add_systems(
+            Update,
+            party_frame::load_zone_short_names_system
+                .before(party_frame::update_party_frame_system),
+        );
+
         app.add_systems(
             Update,
             menu::refresh_dynamic_menu_rows.before(menu::update_main_menu),
