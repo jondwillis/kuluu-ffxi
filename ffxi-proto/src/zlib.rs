@@ -59,13 +59,14 @@ impl DecompressTable {
             return Err(ZlibError::BadMagic(input[0]));
         }
         let data = &input[1..];
+        // Every declared bit must be present; unused bits in the final byte are padding.
+        if bit_count.div_ceil(8) > data.len() {
+            return Err(ZlibError::Truncated);
+        }
         let mut out: Vec<u8> = Vec::with_capacity(bit_count);
         let mut node = self.root_idx;
         for i in 0..bit_count {
             let byte_off = i / 8;
-            if byte_off >= data.len() {
-                break;
-            }
             let bit = ((data[byte_off] >> (i & 7)) & 1) as usize;
 
             node = self.nodes[node + bit] as usize;
@@ -80,6 +81,10 @@ impl DecompressTable {
                 out.push(data_byte);
                 node = self.root_idx;
             }
+        }
+        // A declared stream that ends inside a code is a truncated symbol, not a prefix.
+        if node != self.root_idx {
+            return Err(ZlibError::Truncated);
         }
         Ok(out)
     }
@@ -156,5 +161,56 @@ mod tests {
             let out = dec.decompress(&encoded, payload_bits).unwrap();
             assert_eq!(&out, input, "roundtrip failed for {input:?}");
         }
+    }
+
+    #[test]
+    fn declared_bits_without_data_are_truncated() {
+        let dec = DecompressTable::new().unwrap();
+        assert!(matches!(dec.decompress(&[1], 1), Err(ZlibError::Truncated)));
+        assert!(matches!(dec.decompress(&[1, 0], 9), Err(ZlibError::Truncated)));
+    }
+
+    #[test]
+    fn shorter_buffers_never_return_a_prefix() {
+        let comp = CompressTable::new().unwrap();
+        let dec = DecompressTable::new().unwrap();
+        let (bits, encoded) = comp.compress(b"hello world, truncated").unwrap();
+        for len in 1..encoded.len() {
+            assert!(
+                matches!(dec.decompress(&encoded[..len], bits - 8), Err(ZlibError::Truncated)),
+                "buffer length {len} of {} was accepted",
+                encoded.len()
+            );
+        }
+    }
+
+    #[test]
+    fn stream_ending_inside_a_symbol_is_truncated() {
+        let comp = CompressTable::new().unwrap();
+        let dec = DecompressTable::new().unwrap();
+        let (bits, encoded) = comp.compress(b"AB").unwrap();
+        let (a_bits, _) = comp.compress(b"A").unwrap();
+        let payload_bits = bits - 8;
+        // Every cut that is not a symbol boundary must fail; boundaries decode whole symbols.
+        for cut in 0..payload_bits {
+            let result = dec.decompress(&encoded, cut);
+            match cut {
+                0 => assert_eq!(result.unwrap(), b""),
+                c if c == a_bits - 8 => assert_eq!(result.unwrap(), b"A"),
+                _ => assert!(matches!(result, Err(ZlibError::Truncated)), "cut {cut} accepted"),
+            }
+        }
+    }
+
+    #[test]
+    fn padding_after_declared_bits_is_ignored() {
+        let comp = CompressTable::new().unwrap();
+        let dec = DecompressTable::new().unwrap();
+        let (bits, mut encoded) = comp.compress(b"pad").unwrap();
+        if (bits - 8) % 8 != 0 {
+            *encoded.last_mut().unwrap() |= 0xFF << ((bits - 8) % 8);
+        }
+        encoded.push(0xAA);
+        assert_eq!(dec.decompress(&encoded, bits - 8).unwrap(), b"pad");
     }
 }

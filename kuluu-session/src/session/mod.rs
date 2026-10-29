@@ -5245,6 +5245,9 @@ async fn keepalive_loop(
                             }
                         }
                     }
+                } else if let Ok(Err(e)) = res {
+                    // The whole datagram is dropped; no partial bundle reaches semantic state.
+                    tracing::warn!(error = %e, "discarding malformed map datagram");
                 }
             }
         }
