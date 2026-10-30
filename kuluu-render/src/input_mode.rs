@@ -325,6 +325,18 @@ pub enum MenuKind {
         quantity: u32,
     },
 
+    /// Yes/No step pushed from a Key Items row: "Examine <name>?", cursor on
+    /// Yes. Yes replaces it with [`MenuKind::KeyItemDetail`] (kuluu-next-zdd.3).
+    KeyItemExamine {
+        id: u16,
+    },
+
+    /// Read-only key-item detail pane: bullet + name, then the description
+    /// lines. Escape returns to the Key Items list with its cursor kept.
+    KeyItemDetail {
+        id: u16,
+    },
+
     Equipment,
 
     Status,

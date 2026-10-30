@@ -1,32 +1,83 @@
-//! Key Items menu mark-seen tracking: rows the cursor visits while the menu is
-//! open accumulate here, and closing the menu flushes them as one
-//! [`AgentCommand::MarkKeyItemsSeen`] per 512-id table (c2s 0x064; the exact
-//! retail send moment is unverified, bead kuluu-h7x retail_unknowns).
+//! Key Items examine ownership (kuluu-next-zdd.3): the retail key-item text
+//! table behind [`KeyItemDescriptions`], and mark-seen tracking. A row becomes
+//! seen only when its detail pane opens (Examine -> Yes); hovering and No leave
+//! it unseen, as in the reference (artifacts/zdd-menus-20261029 frames 44-47).
+//! Leaving the detail pane flushes one [`AgentCommand::MarkKeyItemsSeen`] per
+//! 512-id table (c2s 0x064).
 
 use bevy::prelude::*;
-use kuluu_render::hud::menu::{entry_action, DynamicMenu, DynamicMenuAction};
+use kuluu_render::hud::key_item_detail::KeyItemDescriptions;
 use kuluu_render::input_mode::{InputMode, MenuKind};
 use kuluu_render::snapshot::SceneState;
 
 use super::input::CommandTx;
-use super::AppPhase;
+use super::{AppPhase, DatRootRes};
 use kuluu_session::state::{AgentCommand, KEY_ITEMS_PER_TABLE};
 
-/// Owns viewed-row tracking, mark-seen submission and retry, and logout cleanup.
-/// Omitting it leaves the Key Items menu browsable without sending 0x064.
+/// Owns the key-item text table, viewed-row tracking, mark-seen submission and
+/// retry, and logout cleanup. Omitting it leaves the Key Items list, confirm
+/// and detail pane usable (names from the LSB table, empty bodies) without
+/// sending 0x064.
 pub struct KeyItemsUiPlugin;
 
 impl Plugin for KeyItemsUiPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<KeyItemsViewed>()
+            .init_resource::<KeyItemDescriptions>()
+            .add_systems(
+                Update,
+                load_key_item_descriptions.run_if(resource_exists_and_changed::<DatRootRes>),
+            )
             .add_systems(
                 Update,
                 key_items_mark_seen_system
                     .after(super::text_input::text_input_system)
                     .run_if(in_state(AppPhase::InGame)),
             )
-            .add_systems(OnExit(AppPhase::InGame), drain_key_items_viewed);
+            .add_systems(
+                Update,
+                close_key_item_panes_on_zone_change.run_if(in_state(AppPhase::InGame)),
+            )
+            .add_systems(
+                OnExit(AppPhase::InGame),
+                (drain_key_items_viewed, close_key_item_panes),
+            );
     }
+}
+
+fn is_key_item_pane(kind: MenuKind) -> bool {
+    matches!(
+        kind,
+        MenuKind::KeyItemExamine { .. } | MenuKind::KeyItemDetail { .. }
+    )
+}
+
+/// Drops an open examine confirm or detail pane; the list level below stays.
+pub fn close_key_item_panes(mut mode: ResMut<InputMode>) {
+    if let InputMode::Menu(stack) = &mut *mode {
+        if stack.levels.iter().any(|l| is_key_item_pane(l.kind)) {
+            stack.levels.retain(|l| !is_key_item_pane(l.kind));
+        }
+    }
+}
+
+fn close_key_item_panes_on_zone_change(
+    scene: Res<SceneState>,
+    mut generation: Local<Option<u64>>,
+    mode: ResMut<InputMode>,
+) {
+    let now = scene.snapshot.zone_generation;
+    if generation.replace(now).is_some_and(|before| before != now) {
+        close_key_item_panes(mode);
+    }
+}
+
+/// Re-reads the table whenever the launcher swaps the install.
+fn load_key_item_descriptions(root: Res<DatRootRes>, mut texts: ResMut<KeyItemDescriptions>) {
+    texts.0 = match root.get() {
+        Some(root) => ffxi_dat::KeyItemTextTable::open_from_root(root),
+        None => Default::default(),
+    };
 }
 
 #[derive(Resource, Default)]
@@ -34,26 +85,27 @@ pub struct KeyItemsViewed(pub std::collections::BTreeSet<u16>);
 
 pub fn key_items_mark_seen_system(
     mode: Res<InputMode>,
-    dynamic: Res<DynamicMenu>,
     scene: Res<SceneState>,
     cmd_tx: Res<CommandTx>,
+    texts: Option<Res<KeyItemDescriptions>>,
     mut viewed: ResMut<KeyItemsViewed>,
+    mut logged_missing: Local<std::collections::BTreeSet<u16>>,
 ) {
-    let cursor_in_key_items = match &*mode {
-        InputMode::Menu(stack) => stack
-            .current()
-            .filter(|l| l.kind == MenuKind::KeyItems)
-            .map(|l| l.cursor),
+    let examined = match &*mode {
+        InputMode::Menu(stack) => stack.current().and_then(|l| match l.kind {
+            MenuKind::KeyItemDetail { id } => Some(id),
+            _ => None,
+        }),
         _ => None,
     };
-    match cursor_in_key_items {
-        Some(cursor) => {
-            if let Some(DynamicMenuAction::KeyItem { id }) =
-                entry_action(MenuKind::KeyItems, cursor, &dynamic)
-            {
-                if scene.snapshot.key_items_seen.binary_search(&id).is_err() {
-                    viewed.0.insert(id);
-                }
+    match examined {
+        Some(id) => {
+            let missing = texts.is_some_and(|t| t.0.get(id).is_none_or(|t| t.description.is_empty()));
+            if missing && logged_missing.insert(id) {
+                tracing::info!(id, "key item has no retail description; showing the name only");
+            }
+            if scene.snapshot.key_items_seen.binary_search(&id).is_err() {
+                viewed.0.insert(id);
             }
         }
         None => {
@@ -111,7 +163,6 @@ mod tests {
         let (tx, rx) = tokio::sync::mpsc::channel(capacity);
         let mut app = App::new();
         app.insert_resource(InputMode::default())
-            .insert_resource(DynamicMenu::default())
             .insert_resource(SceneState::default())
             .insert_resource(CommandTx(tx))
             .init_resource::<KeyItemsViewed>()
@@ -210,7 +261,6 @@ mod tests {
         app.add_plugins(bevy::state::app::StatesPlugin)
             .init_state::<AppPhase>()
             .insert_resource(InputMode::default())
-            .insert_resource(DynamicMenu::default())
             .insert_resource(SceneState::default())
             .insert_resource(CommandTx(tx));
         if with_plugin {
@@ -221,6 +271,82 @@ mod tests {
             .set(AppPhase::InGame);
         app.update();
         (app, rx)
+    }
+
+    fn set_menu(app: &mut App, kinds: &[MenuKind]) {
+        let mut stack = kuluu_render::input_mode::MenuStack::default();
+        for &kind in kinds {
+            stack.push(kind);
+        }
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+    }
+
+    #[test]
+    fn hovering_or_declining_does_not_mark_seen() {
+        let (mut app, mut rx) = app_with_queue(4);
+        set_menu(&mut app, &[MenuKind::Root, MenuKind::KeyItems]);
+        app.update();
+        set_menu(
+            &mut app,
+            &[MenuKind::Root, MenuKind::KeyItems, MenuKind::KeyItemExamine { id: 5 }],
+        );
+        app.update();
+        set_menu(&mut app, &[MenuKind::Root, MenuKind::KeyItems]);
+        app.update();
+        assert!(pending(&app).is_empty());
+        assert!(sent(&mut rx).is_empty());
+    }
+
+    #[test]
+    fn opening_the_detail_marks_seen_when_it_closes() {
+        let (mut app, mut rx) = app_with_queue(4);
+        set_menu(
+            &mut app,
+            &[MenuKind::Root, MenuKind::KeyItems, MenuKind::KeyItemDetail { id: 5 }],
+        );
+        app.update();
+        assert_eq!(pending(&app), [5]);
+        assert!(sent(&mut rx).is_empty(), "held while the detail is open");
+        set_menu(&mut app, &[MenuKind::Root, MenuKind::KeyItems]);
+        app.update();
+        assert_eq!(sent(&mut rx), [(0, vec![5])]);
+    }
+
+    #[test]
+    fn zone_change_and_logout_close_the_examine_panes() {
+        let (mut app, _rx) = phased_app(true);
+        let detail = [MenuKind::Root, MenuKind::KeyItems, MenuKind::KeyItemDetail { id: 5 }];
+        let kinds = |app: &App| match app.world().resource::<InputMode>() {
+            InputMode::Menu(stack) => stack.levels.iter().map(|l| l.kind).collect::<Vec<_>>(),
+            _ => Vec::new(),
+        };
+        set_menu(&mut app, &detail);
+        app.update();
+        assert_eq!(kinds(&app), detail, "no zone change keeps the pane");
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .zone_generation += 1;
+        app.update();
+        assert_eq!(kinds(&app), [MenuKind::Root, MenuKind::KeyItems]);
+
+        set_menu(
+            &mut app,
+            &[MenuKind::Root, MenuKind::KeyItems, MenuKind::KeyItemExamine { id: 5 }],
+        );
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::Launcher);
+        app.update();
+        assert_eq!(kinds(&app), [MenuKind::Root, MenuKind::KeyItems]);
+    }
+
+    #[test]
+    fn plugin_loads_no_text_without_an_install() {
+        let (mut app, _rx) = phased_app(true);
+        app.insert_resource(DatRootRes(None));
+        app.update();
+        assert!(app.world().resource::<KeyItemDescriptions>().0.is_empty());
     }
 
     #[test]

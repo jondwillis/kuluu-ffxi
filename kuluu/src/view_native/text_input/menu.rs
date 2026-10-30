@@ -281,17 +281,10 @@ pub(super) fn confirm_menu_at_cursor(
                     return None;
                 }
             }
-            // Retail's key-item detail pane needs a description DAT not yet
-            // identified (bead kuluu-h7x retail_unknowns); echo the name and
-            // keep the list open.
+            // The reference asks "Examine <name>?" with the cursor on Yes
+            // (kuluu-next-zdd.3, artifacts/zdd-menus-20261029 frame 40).
             if let A::KeyItem { id } = action {
-                push_system_chat_line(
-                    scene_state,
-                    format!(
-                        "Key item: {}.",
-                        kuluu_render::hud::menu::key_item_row_label(id, true)
-                    ),
-                );
+                stack.push(MenuKind::KeyItemExamine { id });
                 return None;
             }
             if let Some(sub_action) = sub_target_action_for(action) {
@@ -331,6 +324,18 @@ pub(super) fn confirm_menu_at_cursor(
         return None;
     }
     let label = kuluu_render::hud::menu::entry_label(kind, cursor, dynamic);
+    // Yes replaces the confirm with the detail pane, so Escape from the detail
+    // lands on the list with its cursor kept; No returns to the list.
+    if let MenuKind::KeyItemExamine { id } = kind {
+        stack.pop();
+        if label == kuluu_render::hud::menu::DROP_CONFIRM_YES {
+            stack.push(MenuKind::KeyItemDetail { id });
+        }
+        return None;
+    }
+    if let MenuKind::KeyItemDetail { .. } = kind {
+        return None;
+    }
     if let MenuKind::ItemDropConfirm {
         container,
         index,
@@ -1092,6 +1097,53 @@ mod menu_key_tests {
         world.insert_resource(MapMarkers::default());
         world.clear_trackers();
         world
+    }
+
+    /// Reference frames 40-47: Enter -> Examine (cursor on Yes); Yes replaces
+    /// the confirm with the detail; Escape and No return to the list cursor.
+    #[test]
+    fn key_item_examine_flow_keeps_the_list_cursor() {
+        use kuluu_render::hud::menu::{DynamicMenuAction, DynamicMenuRow};
+        let mut harness = Harness::new();
+        harness.dynamic.rows = [1736u16, 1738]
+            .into_iter()
+            .map(|id| DynamicMenuRow {
+                label: format!("#{id}"),
+                action: DynamicMenuAction::KeyItem { id },
+            })
+            .collect();
+        let mut world = marker_world();
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::KeyItems);
+        stack.current_mut().unwrap().cursor = 1;
+        let mut press = |harness: &mut Harness, stack: &mut MenuStack, key: Key, code| {
+            harness.key(&key, code, stack, world.resource_mut::<MapMarkers>())
+        };
+        let kinds = |stack: &MenuStack| stack.levels.iter().map(|l| l.kind).collect::<Vec<_>>();
+
+        assert!(press(&mut harness, &mut stack, Key::Enter, KeyCode::Enter).is_none());
+        assert_eq!(stack.current().unwrap().kind, MenuKind::KeyItemExamine { id: 1738 });
+        assert_eq!(stack.current().unwrap().cursor, 0, "cursor opens on Yes");
+
+        press(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
+        assert_eq!(
+            kinds(&stack),
+            [MenuKind::Root, MenuKind::KeyItems, MenuKind::KeyItemDetail { id: 1738 }]
+        );
+        press(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
+        assert_eq!(stack.current().unwrap().kind, MenuKind::KeyItemDetail { id: 1738 });
+
+        press(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
+        assert_eq!(kinds(&stack), [MenuKind::Root, MenuKind::KeyItems]);
+        assert_eq!(stack.current().unwrap().cursor, 1, "list cursor kept");
+
+        press(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
+        press(&mut harness, &mut stack, Key::ArrowDown, KeyCode::ArrowDown);
+        press(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
+        assert_eq!(kinds(&stack), [MenuKind::Root, MenuKind::KeyItems], "No returns");
+        assert_eq!(stack.current().unwrap().cursor, 1);
+        assert!(harness._cmd_rx.try_recv().is_err(), "the router sends nothing");
+        assert!(harness.scene_state.local_toasts.is_empty(), "no chat echo");
     }
 
     #[test]

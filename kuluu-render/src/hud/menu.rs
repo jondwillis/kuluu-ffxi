@@ -571,6 +571,9 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
 
         MenuKind::ItemAction { .. } => &[],
         MenuKind::ItemDropConfirm { .. } => DROP_CONFIRM_ENTRIES,
+        MenuKind::KeyItemExamine { .. } => DROP_CONFIRM_ENTRIES,
+        // Rendered from `key_item_detail_lines`; the pane has no cursor rows.
+        MenuKind::KeyItemDetail { .. } => &[],
         MenuKind::EquipSlot(_) => &["(loading equippable items…)"],
 
         MenuKind::Communication => COMMUNICATION_ENTRIES,
@@ -596,6 +599,7 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         MenuKind::UsableItems => "Items",
         MenuKind::ItemAction { .. } => "Item",
         MenuKind::ItemDropConfirm { .. } => "Drop",
+        MenuKind::KeyItemExamine { .. } | MenuKind::KeyItemDetail { .. } => "Key Items",
         MenuKind::Status => "Status",
         MenuKind::EquipSlot(_) => "Equip",
         MenuKind::Communication => "Communication",
@@ -673,6 +677,11 @@ fn pane_width_for(kind: MenuKind) -> f32 {
         // The reference Commands list sits in the right column (kuluu-next-q7y.5).
         MenuKind::Root => style::PANEL_WIDTH_PX,
         MenuKind::Config | MenuKind::Graphics | MenuKind::GraphicsDlss => GRAPHICS_PANE_WIDTH,
+        // Retail pre-wraps key-item descriptions at about 32 columns and the
+        // examine prompt carries the full in-text name; 220px clipped both.
+        MenuKind::KeyItems | MenuKind::KeyItemExamine { .. } | MenuKind::KeyItemDetail { .. } => {
+            GRAPHICS_PANE_WIDTH
+        }
         _ => MENU_PANE_WIDTH,
     }
 }
@@ -1237,6 +1246,7 @@ pub fn update_main_menu(
 
     scene: Res<crate::snapshot::SceneState>,
     dynamic: Res<DynamicMenu>,
+    key_item_texts: Option<Res<super::key_item_detail::KeyItemDescriptions>>,
     mut menu_q: Query<&mut Node, (With<MainMenu>, Without<MainMenuRow>, Without<MainMenuPane>)>,
     mut pane_q: Query<&mut Node, (With<MainMenuPane>, Without<MainMenuRow>)>,
     mut row_q: Query<
@@ -1300,11 +1310,16 @@ pub fn update_main_menu(
 
     let view = current_view(stack);
 
+    let key_item_texts = key_item_texts.as_deref();
     for (_, mut text) in title_q.iter_mut() {
-        let want = view
-            .as_ref()
-            .map(|view| root_aware_title(view, &dynamic))
-            .unwrap_or_default();
+        let want = match view.as_ref() {
+            Some(PaneView {
+                kind: MenuKind::KeyItemExamine { id },
+                ..
+            }) => super::key_item_detail::key_item_examine_prompt(*id, key_item_texts),
+            Some(view) => root_aware_title(view, &dynamic),
+            None => String::new(),
+        };
         if **text != want {
             **text = want;
         }
@@ -1316,6 +1331,12 @@ pub fn update_main_menu(
         }
         return;
     };
+
+    if let MenuKind::KeyItemDetail { id } = view.kind {
+        let lines = super::key_item_detail::key_item_detail_lines(id, key_item_texts);
+        render_key_item_detail(&lines, &mut row_q);
+        return;
+    }
 
     let (total, viewport_start) =
         resolve_viewport(view.kind, view.cursor, &dynamic, settings.dlss_supported);
@@ -1381,6 +1402,49 @@ pub fn update_main_menu(
         }
         if bg.0 != want_bg {
             bg.0 = want_bg;
+        }
+    }
+}
+
+/// The detail pane has no cursor: the bullet + name row starts at the marker
+/// column and the description rows align under the name.
+#[allow(clippy::type_complexity)]
+fn render_key_item_detail(
+    lines: &[String],
+    row_q: &mut Query<
+        (
+            &MainMenuRow,
+            &mut Node,
+            &mut Text,
+            &mut TextColor,
+            &mut BackgroundColor,
+        ),
+        Without<MainMenuTitle>,
+    >,
+) {
+    for (row, mut row_node, mut text, mut color, mut bg) in row_q.iter_mut() {
+        let Some(line) = lines.get(row.slot).filter(|_| row.slot < DYNAMIC_VISIBLE_ROWS) else {
+            if row_node.display != Display::None {
+                row_node.display = Display::None;
+            }
+            continue;
+        };
+        if row_node.display != Display::Flex {
+            row_node.display = Display::Flex;
+        }
+        let want = if row.slot == 0 {
+            line.clone()
+        } else {
+            format!("  {line}")
+        };
+        if **text != want {
+            **text = want;
+        }
+        if color.0 != theme::TEXT {
+            color.0 = theme::TEXT;
+        }
+        if bg.0 != Color::NONE {
+            bg.0 = Color::NONE;
         }
     }
 }

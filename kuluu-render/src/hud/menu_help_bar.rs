@@ -207,6 +207,9 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
             _ => "Select an action.".to_string(),
         },
         MenuKind::ItemDropConfirm { .. } => ITEM_DROP_CONFIRM_HELP.to_string(),
+        // The reference help bar is blank on the examine confirm and detail
+        // (artifacts/zdd-menus-20261029 frames 40 and 42).
+        MenuKind::KeyItemExamine { .. } | MenuKind::KeyItemDetail { .. } => String::new(),
         MenuKind::EmoteList => "Select an emote.".to_string(),
         MenuKind::Status => "Select a category.".to_string(),
         _ => "Select an option.".to_string(),

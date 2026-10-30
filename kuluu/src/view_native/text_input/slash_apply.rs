@@ -802,6 +802,12 @@ pub(super) fn apply_slash_outcome(
                 kuluu_render::MenuKind::ItemDropConfirm { item_no, .. } => {
                     format!("ItemDropConfirm({item_no})").into()
                 }
+                kuluu_render::MenuKind::KeyItemExamine { id } => {
+                    format!("KeyItemExamine({id})").into()
+                }
+                kuluu_render::MenuKind::KeyItemDetail { id } => {
+                    format!("KeyItemDetail({id})").into()
+                }
                 kuluu_render::MenuKind::EquipSlot(slot) => format!("EquipSlot({slot})").into(),
                 kuluu_render::MenuKind::Map => "Map".into(),
             };

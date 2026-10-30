@@ -16,10 +16,10 @@ const KEY_ITEM_DMSG_ERA_ROM_PATH: &str = "ROM/175/35.DAT";
 const MAGIC: &[u8; 8] = b"d_msg\0\0\0";
 
 const ENCRYPTED_FLAG_OFFSET: usize = 0x0A;
-const HEADER_SIZE_OFFSET: usize = 0x14;
-const INDEX_SIZE_OFFSET: usize = 0x18;
-const ENTRY_SIZE_OFFSET: usize = 0x1C;
-const ENTRY_COUNT_OFFSET: usize = 0x24;
+const HEADER_SIZE_OFFSET: usize = 0x18;
+const INDEX_SIZE_OFFSET: usize = 0x1C;
+const ENTRY_SIZE_OFFSET: usize = 0x20;
+const ENTRY_COUNT_OFFSET: usize = 0x28;
 
 /// Encrypted tables store every body byte inverted.
 const TEXT_XOR: u8 = 0xFF;
@@ -284,12 +284,12 @@ mod tests {
         h[0x08..0x0A].copy_from_slice(&1u16.to_le_bytes());
         h[ENCRYPTED_FLAG_OFFSET..ENCRYPTED_FLAG_OFFSET + 2]
             .copy_from_slice(&u16::from(encrypted).to_le_bytes());
-        h[0x10..0x14].copy_from_slice(&((HEADER_LEN + body.len()) as u32).to_le_bytes());
+        h[0x14..0x18].copy_from_slice(&((HEADER_LEN + body.len()) as u32).to_le_bytes());
         h[HEADER_SIZE_OFFSET..HEADER_SIZE_OFFSET + 4]
             .copy_from_slice(&(HEADER_LEN as u32).to_le_bytes());
         h[ENTRY_SIZE_OFFSET..ENTRY_SIZE_OFFSET + 4]
             .copy_from_slice(&(entry_size as u32).to_le_bytes());
-        h[0x20..0x24].copy_from_slice(&(body.len() as u32).to_le_bytes());
+        h[0x24..0x28].copy_from_slice(&(body.len() as u32).to_le_bytes());
         h[ENTRY_COUNT_OFFSET..ENTRY_COUNT_OFFSET + 4]
             .copy_from_slice(&(rows.len() as u32).to_le_bytes());
         h.extend(body);
@@ -348,6 +348,7 @@ mod tests {
             return;
         };
         let table = KeyItemTextTable::open_from_root(&root);
+        assert!(!table.is_empty(), "a usable install must yield key-item text");
         let Some(row) = table.get(1738) else {
             eprintln!("SKIP: install has no key item 1738");
             return;

@@ -26,6 +26,7 @@ pub mod item_grid;
 pub mod item_meta;
 pub mod item_screen;
 pub mod item_ui;
+pub mod key_item_detail;
 pub mod list_view;
 #[cfg(feature = "enhanced-shutdown-counter")]
 pub mod logout_countdown;
