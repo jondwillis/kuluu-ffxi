@@ -192,6 +192,10 @@ pub enum StatusPageOpen {
     /// Opened by Enter on Job Levels; the Status list keeps the cursor and
     /// Escape closes only this panel (kuluu-next-vgn).
     JobLevels,
+    /// Opened by Enter on Combat Skl. or Craft Skl. like Job Levels
+    /// (kuluu-next-zdd.9.1). Escape closing only the panel is unobserved.
+    CombatSkills,
+    CraftSkills,
 }
 
 /// A Status page cannot outlive the Status list: closing or replacing the
@@ -402,26 +406,31 @@ pub fn job_level_rows(overlay: &ActiveOverlay, levels: &[(u8, u8)]) -> Vec<JobLe
         .collect()
 }
 
-/// Most jobs a JOB_INFO table can list, two per panel row.
-const JOB_PANEL_ROWS: usize = 11;
+/// Most rows a Status page lists: 22 jobs or 19 combat skills two per row.
+const STATUS_PAGE_ROWS: usize = 11;
+/// Cells per row: (name, value) twice, or (name, -, rank, level) for crafts.
+const STATUS_PAGE_SLOTS: usize = 4;
 
 #[derive(Component)]
-pub struct JobLevelsPanel;
+pub struct StatusPagePanel;
 
-/// One panel row; rows past the listed jobs are hidden so the frame's row
+#[derive(Component)]
+pub struct StatusPageTitle;
+
+/// One panel row; rows past the listed entries are hidden so the frame's row
 /// gap does not pad the bottom.
 #[derive(Component)]
-pub struct JobLevelsRow(pub usize);
+pub struct StatusPageRow(pub usize);
 
 #[derive(Component)]
-pub struct JobLevelsCell {
-    pub index: usize,
-    pub level: bool,
+pub struct StatusPageCell {
+    pub row: usize,
+    pub slot: usize,
 }
 
-/// Reference frame 07: a "Job Levels" panel under the help bar, aligned with
-/// its text segment, listing (job, level) pairs two per row.
-pub fn spawn_job_levels_panel(mut commands: Commands) {
+/// Reference frames: a titled panel under the help bar, aligned with its
+/// text segment, beside the Status list (vgn 07; zdd9 03, 13).
+pub fn spawn_status_page_panel(mut commands: Commands) {
     let (mut node, bg, border) = style::window_frame();
     node.position_type = PositionType::Absolute;
     node.top = Val::Px(style::HUD_TOP_ROW_BOTTOM_PX);
@@ -431,7 +440,7 @@ pub fn spawn_job_levels_panel(mut commands: Commands) {
     commands
         .spawn((
             crate::components::InGameEntity,
-            JobLevelsPanel,
+            StatusPagePanel,
             crate::hud::chrome::PanelChrome::PLAIN,
             node,
             bg,
@@ -440,13 +449,14 @@ pub fn spawn_job_levels_panel(mut commands: Commands) {
         ))
         .with_children(|p| {
             p.spawn((
-                Text::new("Job Levels"),
+                StatusPageTitle,
+                Text::new(""),
                 style::text_font(14.0),
                 TextColor(theme::TITLE),
             ));
-            for row in 0..JOB_PANEL_ROWS {
+            for row in 0..STATUS_PAGE_ROWS {
                 p.spawn((
-                    JobLevelsRow(row),
+                    StatusPageRow(row),
                     Node {
                         flex_direction: FlexDirection::Row,
                         column_gap: Val::Px(12.0),
@@ -454,24 +464,20 @@ pub fn spawn_job_levels_panel(mut commands: Commands) {
                     },
                 ))
                 .with_children(|r| {
-                    for col in 0..2 {
-                        let index = row * 2 + col;
-                        for (level, width, justify) in [
-                            (false, 110.0, Justify::Left),
-                            (true, 24.0, Justify::Right),
-                        ] {
-                            r.spawn((
-                                JobLevelsCell { index, level },
-                                Node {
-                                    width: Val::Px(width),
-                                    ..default()
-                                },
-                                Text::new(""),
-                                TextLayout::justify(justify),
-                                style::text_font(13.0),
-                                TextColor(theme::TEXT),
-                            ));
-                        }
+                    for slot in 0..STATUS_PAGE_SLOTS {
+                        let justify = if slot % 2 == 1 {
+                            Justify::Right
+                        } else {
+                            Justify::Left
+                        };
+                        r.spawn((
+                            StatusPageCell { row, slot },
+                            Node::default(),
+                            Text::new(""),
+                            TextLayout::justify(justify),
+                            style::text_font(13.0),
+                            TextColor(theme::TEXT),
+                        ));
                     }
                 });
             }
@@ -492,31 +498,154 @@ pub fn job_level_entries(snap: &kuluu_snapshot::SceneSnapshot, overlay: &ActiveO
     job_level_rows(overlay, &levels)
 }
 
-pub fn update_job_levels_panel(
+/// Combat skill ids in the order the reference lists them (skill id order).
+const COMBAT_SKILL_IDS: [u8; 19] = [
+    1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 25, 26, 27, 28, 29, 30, 31,
+];
+/// Fishing through Synergy.
+const CRAFT_SKILL_IDS: std::ops::RangeInclusive<u8> = 48..=57;
+/// CLISTATUS2 bit 15: capped; alone, the job cannot use the skill.
+const SKILL_CAPPED: u16 = 0x8000;
+/// xi.craftRank (vendor/server/scripts/enum/craft_rank.lua). Only Amateur is
+/// observed on screen (zdd9 frame 13).
+const CRAFT_RANKS: [&str; 16] = [
+    "Amateur", "Recruit", "Initiate", "Novice", "Apprentice", "Journeyman", "Craftsman",
+    "Artisan", "Adept", "Veteran", "Expert", "Authority", "Luminary", "Master",
+    "Grandmaster", "Legend",
+];
+
+/// (name, level) for each combat skill the job can use. The reference lists
+/// 16 for a WAR, omitting Katana, Great Katana and Guard (zdd9 frame 03),
+/// which CLISTATUS2 sends as a bare capped bit.
+pub fn combat_skill_entries(snap: &kuluu_snapshot::SceneSnapshot) -> Vec<(&'static str, u16)> {
+    COMBAT_SKILL_IDS
+        .iter()
+        .filter_map(|&id| {
+            let raw = *snap.skill_base.get(id as usize)?;
+            if raw == SKILL_CAPPED {
+                return None;
+            }
+            Some((ffxi_vocab::skill_names::lookup(id)?, raw & !SKILL_CAPPED))
+        })
+        .collect()
+}
+
+/// (name, rank, level) for each craft (zdd9 frame 13: "Amateur (0)").
+pub fn craft_skill_entries(
+    snap: &kuluu_snapshot::SceneSnapshot,
+) -> Vec<(&'static str, &'static str, u16)> {
+    CRAFT_SKILL_IDS
+        .filter_map(|id| {
+            let raw = *snap.skill_base.get(id as usize)?;
+            let rank = CRAFT_RANKS.get(usize::from(raw & 0x1F))?;
+            let level = (raw & !SKILL_CAPPED) >> 5;
+            Some((ffxi_vocab::skill_names::lookup(id)?, *rank, level))
+        })
+        .collect()
+}
+
+/// What the Status page panel draws: a title, slot widths, and rows of four
+/// (text, highlighted) cells.
+pub struct StatusPageGrid {
+    pub title: &'static str,
+    pub widths: [f32; STATUS_PAGE_SLOTS],
+    pub rows: Vec<[(String, bool); STATUS_PAGE_SLOTS]>,
+}
+
+const PAIR_WIDTHS: [f32; STATUS_PAGE_SLOTS] = [110.0, 24.0, 110.0, 24.0];
+const CRAFT_WIDTHS: [f32; STATUS_PAGE_SLOTS] = [100.0, 0.0, 110.0, 40.0];
+
+fn pair_rows(pairs: Vec<(String, String, bool)>) -> Vec<[(String, bool); STATUS_PAGE_SLOTS]> {
+    pairs
+        .chunks(2)
+        .map(|chunk| {
+            let mut row: [(String, bool); STATUS_PAGE_SLOTS] = Default::default();
+            for (col, (name, value, highlight)) in chunk.iter().enumerate() {
+                row[col * 2] = (name.clone(), *highlight);
+                row[col * 2 + 1] = (value.clone(), false);
+            }
+            row
+        })
+        .collect()
+}
+
+pub fn status_page_grid(
+    open: StatusPageOpen,
+    snap: &kuluu_snapshot::SceneSnapshot,
+    overlay: &ActiveOverlay,
+) -> Option<StatusPageGrid> {
+    match open {
+        StatusPageOpen::None | StatusPageOpen::Profile => None,
+        StatusPageOpen::JobLevels => Some(StatusPageGrid {
+            title: "Job Levels",
+            widths: PAIR_WIDTHS,
+            rows: pair_rows(
+                job_level_entries(snap, overlay)
+                    .into_iter()
+                    .map(|r| (r.name.to_string(), r.level.to_string(), r.job_id == snap.main_job))
+                    .collect(),
+            ),
+        }),
+        StatusPageOpen::CombatSkills => Some(StatusPageGrid {
+            title: "Combat Skills",
+            widths: PAIR_WIDTHS,
+            rows: pair_rows(
+                combat_skill_entries(snap)
+                    .into_iter()
+                    .map(|(name, level)| (name.to_string(), level.to_string(), false))
+                    .collect(),
+            ),
+        }),
+        StatusPageOpen::CraftSkills => Some(StatusPageGrid {
+            title: "Craft Skills",
+            widths: CRAFT_WIDTHS,
+            rows: craft_skill_entries(snap)
+                .into_iter()
+                .map(|(name, rank, level)| {
+                    [
+                        (name.to_string(), false),
+                        (String::new(), false),
+                        (rank.to_string(), false),
+                        (format!("({level})"), false),
+                    ]
+                })
+                .collect(),
+        }),
+    }
+}
+
+pub fn update_status_page_panel(
     open: Res<StatusPageOpen>,
     state: Res<SceneState>,
     overlay: Res<ActiveOverlay>,
-    mut panel_q: Query<&mut Node, (With<JobLevelsPanel>, Without<JobLevelsRow>)>,
-    mut row_q: Query<(&JobLevelsRow, &mut Node), Without<JobLevelsPanel>>,
-    mut cell_q: Query<(&JobLevelsCell, &mut Text, &mut TextColor)>,
+    mut panel_q: Query<&mut Node, (With<StatusPagePanel>, Without<StatusPageRow>, Without<StatusPageCell>)>,
+    mut title_q: Query<&mut Text, (With<StatusPageTitle>, Without<StatusPageCell>)>,
+    mut row_q: Query<(&StatusPageRow, &mut Node), (Without<StatusPagePanel>, Without<StatusPageCell>)>,
+    mut cell_q: Query<(&StatusPageCell, &mut Node, &mut Text, &mut TextColor), (Without<StatusPagePanel>, Without<StatusPageRow>)>,
 ) {
     let Ok(mut panel) = panel_q.single_mut() else {
         return;
     };
-    let shown = *open == StatusPageOpen::JobLevels;
-    let want = if shown { Display::Flex } else { Display::None };
+    let grid = status_page_grid(*open, &state.snapshot, &overlay);
+    let want = if grid.is_some() {
+        Display::Flex
+    } else {
+        Display::None
+    };
     if panel.display != want {
         panel.display = want;
     }
-    if !shown {
+    let Some(grid) = grid else {
         return;
+    };
+    if let Ok(mut title) = title_q.single_mut() {
+        if **title != *grid.title {
+            **title = grid.title.to_string();
+        }
     }
-    let snap = &state.snapshot;
-    let rows = job_level_entries(snap, &overlay);
-    // Hide whole empty rows so the frame hugs the listed jobs.
-    let used_rows = rows.len().div_ceil(2);
+    // Hide whole empty rows so the frame hugs the listed entries.
     for (row, mut node) in row_q.iter_mut() {
-        let display = if row.0 < used_rows {
+        let display = if row.0 < grid.rows.len() {
             Display::Flex
         } else {
             Display::None
@@ -525,22 +654,28 @@ pub fn update_job_levels_panel(
             node.display = display;
         }
     }
-    for (cell, mut text, mut color) in cell_q.iter_mut() {
-        let entry = rows.get(cell.index);
-        let want_text = match entry {
-            Some(row) if cell.level => row.level.to_string(),
-            Some(row) => row.name.to_string(),
-            None => String::new(),
+    for (cell, mut node, mut text, mut color) in cell_q.iter_mut() {
+        let width = grid.widths[cell.slot];
+        let display = if width > 0.0 {
+            Display::Flex
+        } else {
+            Display::None
         };
+        if node.display != display {
+            node.display = display;
+        }
+        if node.width != Val::Px(width) {
+            node.width = Val::Px(width);
+        }
+        let (want_text, highlight) = grid
+            .rows
+            .get(cell.row)
+            .map(|r| r[cell.slot].clone())
+            .unwrap_or_default();
         if **text != want_text {
             **text = want_text;
         }
-        let main = entry.is_some_and(|row| row.job_id == snap.main_job);
-        let want_color = if main && !cell.level {
-            theme::CURSOR
-        } else {
-            theme::TEXT
-        };
+        let want_color = if highlight { theme::CURSOR } else { theme::TEXT };
         if color.0 != want_color {
             color.0 = want_color;
         }
@@ -565,6 +700,93 @@ mod tests {
         );
         snap.job_levels.clear();
         assert!(job_level_entries(&snap, &ActiveOverlay::default()).is_empty());
+    }
+
+    /// A level-1 WAR skill table as LSB builds it: unusable skills and all
+    /// magic are a bare capped bit, crafts are Amateur 0.
+    fn warrior_skills() -> Vec<u16> {
+        let mut t = vec![0u16; 64];
+        for id in [9, 10, 28].into_iter().chain(13..=21).chain(32..=47) {
+            t[id] = 0x8000;
+        }
+        for v in &mut t[58..] {
+            *v = 0xFFFF;
+        }
+        t
+    }
+
+    /// zdd9 frame 03: 16 skills, row-major pairs, Katana/Great Katana/Guard
+    /// omitted, all 0.
+    #[test]
+    fn combat_skills_grid_matches_the_reference_warrior() {
+        let snap = kuluu_snapshot::SceneSnapshot {
+            skill_base: warrior_skills(),
+            ..Default::default()
+        };
+        let grid =
+            status_page_grid(StatusPageOpen::CombatSkills, &snap, &ActiveOverlay::default()).unwrap();
+        assert_eq!(grid.title, "Combat Skills");
+        let rows: Vec<[&str; 4]> = grid
+            .rows
+            .iter()
+            .map(|r| [r[0].0.as_str(), r[1].0.as_str(), r[2].0.as_str(), r[3].0.as_str()])
+            .collect();
+        assert_eq!(
+            rows,
+            [
+                ["Hand-to-Hand", "0", "Dagger", "0"],
+                ["Sword", "0", "Great Sword", "0"],
+                ["Axe", "0", "Great Axe", "0"],
+                ["Scythe", "0", "Polearm", "0"],
+                ["Club", "0", "Staff", "0"],
+                ["Archery", "0", "Marksmanship", "0"],
+                ["Throwing", "0", "Evasion", "0"],
+                ["Shield", "0", "Parrying", "0"],
+            ]
+        );
+    }
+
+    /// Capped skills keep their level; the capped bit is not shown as a value.
+    #[test]
+    fn capped_combat_skill_shows_its_level() {
+        let mut skill_base = warrior_skills();
+        skill_base[3] = 0x8000 | 5;
+        let snap = kuluu_snapshot::SceneSnapshot {
+            skill_base,
+            ..Default::default()
+        };
+        assert!(combat_skill_entries(&snap).contains(&("Sword", 5)));
+    }
+
+    /// zdd9 frame 13: ten crafts, each "Amateur (0)".
+    #[test]
+    fn craft_skills_grid_matches_the_reference() {
+        let mut skill_base = warrior_skills();
+        let snap0 = kuluu_snapshot::SceneSnapshot {
+            skill_base: skill_base.clone(),
+            ..Default::default()
+        };
+        let grid =
+            status_page_grid(StatusPageOpen::CraftSkills, &snap0, &ActiveOverlay::default()).unwrap();
+        assert_eq!(grid.title, "Craft Skills");
+        assert_eq!(grid.rows.len(), 10);
+        assert_eq!(grid.rows[0][0].0, "Fishing");
+        assert_eq!(grid.rows[9][0].0, "Synergy");
+        assert!(grid.rows.iter().all(|r| r[2].0 == "Amateur" && r[3].0 == "(0)"));
+        skill_base[49] = 0x8000 | (20 << 5) | 2;
+        let snap = kuluu_snapshot::SceneSnapshot {
+            skill_base,
+            ..Default::default()
+        };
+        assert_eq!(craft_skill_entries(&snap)[1], ("Woodworking", "Initiate", 20));
+    }
+
+    /// No CLISTATUS2 yet: the skill panels list nothing rather than zeros.
+    #[test]
+    fn skill_panels_are_empty_before_the_skill_table_arrives() {
+        let snap = kuluu_snapshot::SceneSnapshot::default();
+        assert!(combat_skill_entries(&snap).is_empty());
+        assert!(craft_skill_entries(&snap).is_empty());
     }
 
     #[test]

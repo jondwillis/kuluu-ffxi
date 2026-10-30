@@ -205,6 +205,35 @@ impl CliStatus {
     }
 }
 
+/// s2c 0x062 GP_SERV_COMMAND_CLISTATUS2 — the self-character skill table.
+/// `skill_base` follows `CommandRecast[31]` in
+/// vendor/server/src/map/packets/s2c/0x062_clistatus2.h (research/XiPackets/world/server/0x0062).
+/// Index = skill id. Encoding per vendor/server/src/map/utils/charutils.cpp
+/// BuildingCharSkillsTable: ids below 48 carry the level in bits 0-14; ids 48-57 (crafts)
+/// carry `level << 5 | rank`. Bit 15 marks a capped skill; alone it marks an unusable one.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CliStatus2 {
+    pub skill_base: [u16; Self::SKILL_COUNT],
+}
+
+impl CliStatus2 {
+    const SKILL_BASE_OFFSET: usize = 31 * 4;
+    pub const SKILL_COUNT: usize = 64;
+    const NEEDED: usize = Self::SKILL_BASE_OFFSET + Self::SKILL_COUNT * 2;
+
+    pub fn decode(body: &[u8]) -> Result<Self, DecodeError> {
+        if body.len() < Self::NEEDED {
+            return Err(DecodeError::Truncated(Self::NEEDED, body.len()));
+        }
+        let mut skill_base = [0u16; Self::SKILL_COUNT];
+        for (i, v) in skill_base.iter_mut().enumerate() {
+            let o = Self::SKILL_BASE_OFFSET + i * 2;
+            *v = u16::from_le_bytes([body[o], body[o + 1]]);
+        }
+        Ok(Self { skill_base })
+    }
+}
+
 /// s2c 0x01B GP_SERV_COMMAND_JOB_INFO — per-job levels + unlocked-jobs bitmask for
 /// the self character. Body offsets follow the GP_MYROOM_DANCER struct in
 /// vendor/server/src/map/packets/s2c/0x01b_job_info.h GP_MYROOM_DANCER (filled in 0x01b_job_info.cpp).
@@ -380,6 +409,29 @@ mod cli_status_tests {
             CliStatus::decode(&buf[..80]).is_err(),
             "truncation rejected"
         );
+    }
+}
+
+#[cfg(test)]
+mod cli_status2_tests {
+    use super::*;
+
+    #[test]
+    fn clistatus2_reads_skill_base_after_command_recasts() {
+        let mut buf = vec![0xAAu8; 252];
+        let put = |buf: &mut Vec<u8>, id: usize, v: u16| {
+            buf[124 + id * 2..126 + id * 2].copy_from_slice(&v.to_le_bytes());
+        };
+        put(&mut buf, 1, 5); // Hand-to-Hand 5
+        put(&mut buf, 9, 0x8000); // Katana unusable
+        put(&mut buf, 48, (12 << 5) | 1); // Fishing 12, rank 1
+        put(&mut buf, 63, 0xFFFF);
+        let cs = CliStatus2::decode(&buf).expect("decodes");
+        assert_eq!(cs.skill_base[1], 5);
+        assert_eq!(cs.skill_base[9], 0x8000);
+        assert_eq!(cs.skill_base[48], (12 << 5) | 1);
+        assert_eq!(cs.skill_base[63], 0xFFFF);
+        assert!(CliStatus2::decode(&buf[..251]).is_err(), "truncation rejected");
     }
 }
 

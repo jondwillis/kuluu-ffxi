@@ -1762,6 +1762,15 @@ fn handle_sub_packet(
                 });
             }
         }
+        s2c::CLISTATUS2 => {
+            if let Ok(cs) =
+                decode::CliStatus2::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let _ = event_tx.send(AgentEvent::SkillsUpdated {
+                    skill_base: cs.skill_base.to_vec(),
+                });
+            }
+        }
         s2c::EVENTUCOFF => {
             handle_eventucoff(sub.data, pending_event_end, cutscene, event_tx);
         }

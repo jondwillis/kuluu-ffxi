@@ -965,6 +965,10 @@ pub struct SceneSnapshot {
     pub job_levels: Vec<u8>,
     #[serde(default)]
     pub main_job: u8,
+    /// Raw skill table from s2c 0x062 CLISTATUS2 (index = skill id). Empty until
+    /// the first CLISTATUS2. See ffxi_proto::decode::CliStatus2 for the encoding.
+    #[serde(default)]
+    pub skill_base: Vec<u16>,
 
     /// Every known item container (main bag + Mog House/global storage), sorted
     /// by container id. Ids are LSB CONTAINER_ID (`ffxi_proto::map::container`).
@@ -2298,6 +2302,7 @@ mod tests {
             key_items_seen: Vec::new(),
             job_levels: Vec::new(),
             main_job: 0,
+            skill_base: Vec::new(),
             containers: Vec::new(),
             stats: None,
             bazaar: None,

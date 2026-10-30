@@ -551,6 +551,10 @@ pub struct SessionState {
     #[serde(default)]
     pub char_stats: Option<CharStatsRaw>,
 
+    /// Raw s2c 0x062 CLISTATUS2 skill table (index = skill id); empty until received.
+    #[serde(default)]
+    pub skill_base: Vec<u16>,
+
     #[serde(default)]
     pub spells_known: Vec<u16>,
 
@@ -1762,6 +1766,11 @@ impl SessionState {
                 self.char_stats = Some(*stats);
                 changed
             }
+            AgentEvent::SkillsUpdated { skill_base } => {
+                let changed = self.skill_base != *skill_base;
+                self.skill_base.clone_from(skill_base);
+                changed
+            }
             AgentEvent::EntityUpserted {
                 entity,
                 pos_present,
@@ -2851,6 +2860,9 @@ pub enum AgentEvent {
     },
     CharStatsUpdated {
         stats: CharStatsRaw,
+    },
+    SkillsUpdated {
+        skill_base: Vec<u16>,
     },
     EntityUpserted {
         entity: Entity,

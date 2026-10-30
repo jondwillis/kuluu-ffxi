@@ -2596,6 +2596,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::VoyageSynced { .. } => (),
         AgentEvent::PositionChanged { .. } => (),
         AgentEvent::CharStatsUpdated { .. } => (),
+        AgentEvent::SkillsUpdated { .. } => (),
         AgentEvent::EntityUpserted { .. } => (),
         AgentEvent::EntityRemoved { .. } => (),
         AgentEvent::OwnPetSynced { .. } => (),
@@ -3102,4 +3103,18 @@ fn party_invitation_clears_when_an_unchanged_roster_confirms_self_membership() {
     );
     assert!(state.party_invite.is_none());
     assert!(!state.apply_event(&roster));
+}
+
+/// kuluu-next-zdd.9.1: CLISTATUS2 skills reach the snapshot; a repeat is unchanged.
+#[test]
+fn skills_update_reaches_the_snapshot() {
+    let mut state = SessionState::default();
+    assert!(crate::wire_translate::state_to_snapshot(&state).skill_base.is_empty());
+    let mut skill_base = vec![0u16; 64];
+    skill_base[1] = 5;
+    skill_base[9] = 0x8000;
+    let event = AgentEvent::SkillsUpdated { skill_base: skill_base.clone() };
+    assert!(state.apply_event(&event));
+    assert!(!state.apply_event(&event), "repeat is unchanged");
+    assert_eq!(crate::wire_translate::state_to_snapshot(&state).skill_base, skill_base);
 }

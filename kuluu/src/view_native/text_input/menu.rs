@@ -209,6 +209,13 @@ pub(super) fn confirm_menu_at_cursor(
             StatusEntryKind::JobLevels => {
                 *status_page = kuluu_render::hud::status_panel::StatusPageOpen::JobLevels;
             }
+            // zdd9 frames 02-03, 12-13: the skill panels open like Job Levels.
+            StatusEntryKind::CombatSkill => {
+                *status_page = kuluu_render::hud::status_panel::StatusPageOpen::CombatSkills;
+            }
+            StatusEntryKind::CraftSkill => {
+                *status_page = kuluu_render::hud::status_panel::StatusPageOpen::CraftSkills;
+            }
             StatusEntryKind::PlayTime => {
                 let line =
                     kuluu_render::hud::status_panel::play_time_chat_line(&scene_state.snapshot);
@@ -221,9 +228,7 @@ pub(super) fn confirm_menu_at_cursor(
             | StatusEntryKind::JobPoints
             | StatusEntryKind::AlterEgoPoints => {}
 
-            StatusEntryKind::CombatSkill
-            | StatusEntryKind::MagicSkill
-            | StatusEntryKind::CraftSkill
+            StatusEntryKind::MagicSkill
             | StatusEntryKind::Currencies
             | StatusEntryKind::Currencies2
             | StatusEntryKind::Unity => {
@@ -1046,8 +1051,12 @@ pub(super) fn handle_menu_key(
     if bindings.matches_logical(Action::NavCancel, key) {
         if matches!(kind, MenuKind::Status) {
             use kuluu_render::hud::status_panel::StatusPageOpen;
-            // Escape closes only the Job Levels panel (frames 12-13).
-            if std::mem::take(status_page) == StatusPageOpen::JobLevels {
+            // Escape closes only the Job Levels panel (frames 12-13); the skill
+            // panels follow it (unobserved, kuluu-next-zdd.9.1).
+            if matches!(
+                std::mem::take(status_page),
+                StatusPageOpen::JobLevels | StatusPageOpen::CombatSkills | StatusPageOpen::CraftSkills
+            ) {
                 return None;
             }
         }
@@ -1304,6 +1313,31 @@ mod menu_key_tests {
         key(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
         assert_eq!(stack.current().unwrap().kind, MenuKind::Root);
         assert!(harness._cmd_rx.try_recv().is_err(), "nothing is sent");
+    }
+
+    /// kuluu-next-zdd.9.1 (zdd9 frames 02-03, 12-13): Combat Skl. and Craft
+    /// Skl. open their panels beside the list; Escape closes the panel first.
+    #[test]
+    fn skill_rows_open_their_panels_and_escape_closes_them_first() {
+        use kuluu_render::hud::status_panel::{StatusEntryKind, StatusPageOpen, STATUS_ENTRIES};
+        let mut harness = Harness::new();
+        let mut world = marker_world();
+        for (kind, page) in [
+            (StatusEntryKind::CombatSkill, StatusPageOpen::CombatSkills),
+            (StatusEntryKind::CraftSkill, StatusPageOpen::CraftSkills),
+        ] {
+            let row = STATUS_ENTRIES.iter().position(|e| e.kind == kind).unwrap();
+            let mut stack = MenuStack::root();
+            stack.push(MenuKind::Status);
+            stack.current_mut().unwrap().cursor = row;
+            harness.key(&Key::Enter, KeyCode::Enter, &mut stack, world.resource_mut::<MapMarkers>());
+            assert_eq!(harness.status_page, page);
+            assert_eq!(stack.current().unwrap().kind, MenuKind::Status);
+            harness.key(&Key::Escape, KeyCode::Escape, &mut stack, world.resource_mut::<MapMarkers>());
+            assert_eq!(harness.status_page, StatusPageOpen::None);
+            assert_eq!(stack.current().unwrap().kind, MenuKind::Status, "list stays");
+        }
+        assert!(harness.scene_state.local_toasts.is_empty(), "no chat line");
     }
 
     /// kuluu-next-zdd.9 (artifacts/zdd9-status-20261030 29-31): Enter on a
