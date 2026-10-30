@@ -3,28 +3,61 @@
 //! [`LogoutFlowPlugin`] owns the [`LogoutRequested`] intent and the disconnect
 //! outcome: a clean `/logout` resumes the character list, `/shutdown` writes the
 //! single `AppExit`, and a forced disconnect returns to the launcher front with an
-//! error toast. Optional observers such as the enhanced countdown banner read the
-//! intent and never send commands or exit the app.
+//! error toast. `/exit` writes [`ExitNowRequested`]; the plugin sends the final
+//! ReqLogout and Disconnect, then the `AppExit`. Optional observers such as the
+//! enhanced countdown banner read the intent and never send commands or exit the app.
 //!
 //! [`LogoutRequested`]: kuluu_render::logout_flow::LogoutRequested
 use bevy::prelude::*;
 use kuluu_render::{EventLog, SceneState};
+use kuluu_session::state::{AgentCommand, ReqLogoutKind};
 use kuluu_snapshot::{Stage as WireStage, ViewerEvent};
 
+use super::input::CommandTx;
 use super::launcher_ui::LoginErrorMsg;
 use super::AppPhase;
 
-/// Registers the logout intent and the InGame disconnect watcher.
+/// Registers the logout intents, the `/exit` handler, and the InGame disconnect watcher.
 pub struct LogoutFlowPlugin;
 
 impl Plugin for LogoutFlowPlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<kuluu_render::logout_flow::LogoutRequested>()
+            .add_message::<ExitNowRequested>()
             .add_systems(
                 Update,
-                return_to_launcher_on_disconnect.run_if(in_state(AppPhase::InGame)),
+                (
+                    exit_now,
+                    return_to_launcher_on_disconnect.run_if(in_state(AppPhase::InGame)),
+                ),
             );
     }
+}
+
+/// `/exit`: request shutdown and close the window now, without the server countdown.
+#[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ExitNowRequested;
+
+/// Sends ReqLogout and Disconnect over the one command channel, then writes
+/// `AppExit`. The session transmits before it reads again, so the server learns
+/// we are leaving rather than seeing a dropped link. A full or absent channel
+/// still exits: the server then sees the link drop. The run loop arms the exit
+/// watchdog when it observes the `AppExit`.
+fn exit_now(
+    mut requests: MessageReader<ExitNowRequested>,
+    cmd_tx: Option<Res<CommandTx>>,
+    mut exit: MessageWriter<AppExit>,
+) {
+    if requests.read().count() == 0 {
+        return;
+    }
+    if let Some(cmd_tx) = cmd_tx {
+        let _ = cmd_tx.0.try_send(AgentCommand::ReqLogout {
+            kind: ReqLogoutKind::ShutdownOn,
+        });
+        let _ = cmd_tx.0.try_send(AgentCommand::Disconnect);
+    }
+    exit.write_default();
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -334,6 +367,75 @@ mod tests {
 
             disconnect(&mut app, "server shutdown state=1");
             assert_eq!(app.world().resource::<Messages<AppExit>>().len(), 1);
+        }
+    }
+
+    /// `/exit` sends its final requests before the exit, and still exits
+    /// when the command channel is full or absent.
+    mod exit_now {
+        use super::super::{exit_now, ExitNowRequested};
+        use crate::view_native::input::CommandTx;
+        use bevy::ecs::system::RunSystemOnce;
+        use bevy::prelude::*;
+        use kuluu_session::state::{AgentCommand, ReqLogoutKind};
+
+        fn exit_app(cmd_tx: Option<CommandTx>) -> App {
+            let mut app = App::new();
+            app.add_message::<ExitNowRequested>();
+            if let Some(cmd_tx) = cmd_tx {
+                app.insert_resource(cmd_tx);
+            }
+            app
+        }
+
+        fn exits(app: &App) -> usize {
+            app.world().resource::<Messages<AppExit>>().len()
+        }
+
+        #[test]
+        fn no_request_sends_nothing() {
+            let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+            let mut app = exit_app(Some(CommandTx(tx)));
+            app.world_mut().run_system_once(exit_now).unwrap();
+            assert!(rx.try_recv().is_err());
+            assert_eq!(exits(&app), 0);
+        }
+
+        #[test]
+        fn final_requests_precede_the_exit() {
+            let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+            let mut app = exit_app(Some(CommandTx(tx)));
+            app.world_mut().write_message(ExitNowRequested);
+            app.world_mut().run_system_once(exit_now).unwrap();
+            assert!(matches!(
+                rx.try_recv(),
+                Ok(AgentCommand::ReqLogout {
+                    kind: ReqLogoutKind::ShutdownOn
+                })
+            ));
+            assert!(matches!(rx.try_recv(), Ok(AgentCommand::Disconnect)));
+            assert!(rx.try_recv().is_err(), "exactly two final requests");
+            assert_eq!(exits(&app), 1, "one exit");
+        }
+
+        #[test]
+        fn full_queue_still_exits() {
+            let (tx, mut rx) = tokio::sync::mpsc::channel(1);
+            tx.try_send(AgentCommand::Cancel).unwrap();
+            let mut app = exit_app(Some(CommandTx(tx)));
+            app.world_mut().write_message(ExitNowRequested);
+            app.world_mut().run_system_once(exit_now).unwrap();
+            assert!(matches!(rx.try_recv(), Ok(AgentCommand::Cancel)));
+            assert!(rx.try_recv().is_err(), "dropped requests are not retried");
+            assert_eq!(exits(&app), 1);
+        }
+
+        #[test]
+        fn absent_session_still_exits() {
+            let mut app = exit_app(None);
+            app.world_mut().write_message(ExitNowRequested);
+            app.world_mut().run_system_once(exit_now).unwrap();
+            assert_eq!(exits(&app), 1);
         }
     }
 }

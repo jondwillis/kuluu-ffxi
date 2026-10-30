@@ -26,16 +26,14 @@ fn minimap_retail_desc(state: &kuluu_render::minimap::MinimapState, zone: Option
 
 /// Apply a parsed slash-command outcome. Disengage (/disengage, /cancel)
 /// releases the camera lock like the H toggle; the lock is a client-side
-/// latch the wire cancel does not touch. Quit sends ReqLogout and Disconnect
-/// over the one command channel; the session transmits before it reads again,
-/// so the server learns we are leaving rather than seeing a dropped link.
+/// latch the wire cancel does not touch. Quit hands `/exit` to the logout flow,
+/// which sends the final requests and owns the exit.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn apply_slash_outcome(
     outcome: SlashOutcome,
     target: &mut Target,
     cmd_tx: &Sender<AgentCommand>,
     scene_state: &mut SceneState,
-    exit: &mut MessageWriter<AppExit>,
     navmesh_visible: &mut crate::view_native::navmesh_overlay::NavmeshOverlayVisible,
     navmesh_state: &crate::view_native::navmesh::NavmeshState,
     self_pos: kuluu_snapshot::Vec3,
@@ -86,12 +84,9 @@ pub(super) fn apply_slash_outcome(
             target.id = id;
         }
         SlashOutcome::Quit => {
-            let _ = cmd_tx.try_send(AgentCommand::ReqLogout {
-                kind: kuluu_session::state::ReqLogoutKind::ShutdownOn,
-            });
-            let _ = cmd_tx.try_send(AgentCommand::Disconnect);
-            exit.write_default();
-            crate::view_native::exit_watchdog::arm();
+            slash_writers
+                .exit_now
+                .write(crate::view_native::logout_flow::ExitNowRequested);
         }
         SlashOutcome::SystemMessage(text) => {
             for line in text.split('\n') {

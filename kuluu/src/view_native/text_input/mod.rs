@@ -93,6 +93,7 @@ pub struct SlashWriters<'w, 's> {
     pub debug_heights: MessageWriter<'w, DebugHeightsRequest>,
 
     pub logout_requested: MessageWriter<'w, kuluu_render::logout_flow::LogoutRequested>,
+    pub exit_now: MessageWriter<'w, crate::view_native::logout_flow::ExitNowRequested>,
 
     pub framepace: ResMut<'w, bevy_framepace::FramepaceSettings>,
 
@@ -798,7 +799,6 @@ fn apply_chat_action(
     target: &mut Target,
     cmd_tx: &Sender<AgentCommand>,
     scene_state: &mut SceneState,
-    exit: &mut MessageWriter<AppExit>,
     navmesh_visible: &mut super::navmesh_overlay::NavmeshOverlayVisible,
     navmesh_state: &super::navmesh::NavmeshState,
     bindings: &mut Bindings,
@@ -897,7 +897,6 @@ fn apply_chat_action(
                     target,
                     cmd_tx,
                     scene_state,
-                    exit,
                     navmesh_visible,
                     navmesh_state,
                     self_pos,
@@ -2751,7 +2750,7 @@ mod cs_input_lock_tests {
     /// The full resource set text_input_system's parameters fetch, so the gate
     /// can be driven on a bare app exactly like cutscene.rs's tests do.
     /// Message storage covers every reader/writer the system carries,
-    /// including the slash writer for LogoutRequested. CutsceneMode is
+    /// including the slash writers for LogoutRequested and ExitNowRequested. CutsceneMode is
     /// initialized by the plugin in production; the gate reads it
     /// unconditionally, so the bare app carries a default.
     pub(super) fn gate_app(cmd_tx: tokio::sync::mpsc::Sender<AgentCommand>) -> App {
@@ -2766,7 +2765,8 @@ mod cs_input_lock_tests {
             .add_message::<kuluu_render::audio::SfxEvent>()
             .add_message::<crate::view_native::screenshot::ScreenshotRequest>()
             .add_message::<kuluu_render::hud::trade::TradeIntent>()
-            .add_message::<kuluu_render::logout_flow::LogoutRequested>();
+            .add_message::<kuluu_render::logout_flow::LogoutRequested>()
+            .add_message::<crate::view_native::logout_flow::ExitNowRequested>();
         app.insert_resource(CommandTx(cmd_tx));
         app.insert_resource(Bindings::default());
         app.insert_resource(KeybindsStateRes {
