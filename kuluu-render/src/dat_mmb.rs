@@ -23,6 +23,10 @@ use crate::zone_texture::{decoded_texture_to_image, TextureQuality};
 #[derive(Component)]
 pub struct MmbOverlay;
 
+/// Source DAT for a streamed zone placement, retained for scene provenance.
+#[derive(Component, Debug, Clone, Copy)]
+pub struct ZoneModelSource(pub u32);
+
 #[derive(Resource, Default)]
 pub struct MmbHandleCache {
     pub mesh: std::collections::HashMap<(u32, usize, usize), bevy::asset::Handle<Mesh>>,
@@ -714,6 +718,7 @@ pub fn process_load_mmb_requests(
                             e.insert((
                                 crate::dat_mzb::AutoMzbOverlay,
                                 crate::dat_mzb::ZoneBlockSlot(req.slot),
+                                ZoneModelSource(req.file_id),
                             ));
                             if req.sub_area_link != 0 {
                                 e.insert(crate::dat_mzb::ZoneSubAreaLink(req.sub_area_link));
@@ -756,10 +761,7 @@ pub fn process_load_mmb_requests(
                         .clone();
 
                     let variant_trimmed = sub.variant_name.trim();
-                    let sub_texture = tex_by_name
-                        .get(variant_trimmed)
-                        .cloned()
-                        .or_else(|| first_texture.clone());
+                    let sub_texture = submesh_texture(variant_trimmed, tex_by_name, &first_texture);
 
                     let (alpha_mode, discard_threshold) = submesh_alpha_mode(
                         &loaded.zone_mesh_name,
@@ -1001,6 +1003,21 @@ pub fn process_load_mmb_requests(
     }
 }
 
+/// The texture an MMB submesh samples. A submesh with no texture name draws
+/// with no texture bound in the reference (kuluu-next-39d: the N San d'Oria
+/// canal), so it gets none; only a named but unmatched one borrows the file's
+/// first texture.
+fn submesh_texture(
+    name: &str,
+    by_name: &std::collections::HashMap<String, Handle<Image>>,
+    first: &Option<Handle<Image>>,
+) -> Option<Handle<Image>> {
+    if name.is_empty() {
+        return None;
+    }
+    by_name.get(name).cloned().or_else(|| first.clone())
+}
+
 /// Choose an MMB submesh's render mode, per XIM (`research/xim` ·
 /// `ZoneMeshSection.kt`). The model name (header bytes 16..32, our
 /// `zone_mesh_name`) starting with '_' selects an alpha-tested cutout at
@@ -1079,11 +1096,11 @@ fn mesh_debug_bundle(
 mod tests {
     use super::{
         drop_pooled_textures, mmb_dist_sq_xz, mmb_load_order_key, mmb_repass_needed,
-        submesh_alpha_mode, LoadMmbRequest, LoadedMmb, MmbParseCache, NamedTexture,
-        MMB_REEVAL_MOVE_YALMS,
+        submesh_alpha_mode, submesh_texture, LoadMmbRequest, LoadedMmb, MmbParseCache,
+        NamedTexture, MMB_REEVAL_MOVE_YALMS,
     };
     use crate::zone_texture::ffxi_alpha_remap;
-    use bevy::prelude::{AlphaMode, Mat4, Vec3};
+    use bevy::prelude::{default, AlphaMode, Handle, Image, Mat4, Vec3};
     use ffxi_dat::mzb::NO_SUB_AREA_LINK;
     use ffxi_dat::texture::{DecodedTexture, TexFormat};
 
@@ -1208,6 +1225,25 @@ mod tests {
     fn textureless_submesh_is_opaque_even_if_underscore() {
         let (mode, _) = submesh_alpha_mode("_yashi", 0x8000, false);
         assert_eq!(mode, AlphaMode::Opaque);
+    }
+
+    /// kuluu-next-39d: an unnamed submesh (the N San d'Oria canal) draws
+    /// untextured, as in the reference; a named miss still borrows the first.
+    #[test]
+    fn unnamed_submesh_takes_no_fallback_texture() {
+        let first = Handle::<Image>::default();
+        let named = Handle::<Image>::Uuid(bevy::asset::uuid::Uuid::from_u128(7), default());
+        let by_name = std::collections::HashMap::from([("san_kab0".to_string(), named.clone())]);
+        let some_first = Some(first.clone());
+        assert_eq!(submesh_texture("", &by_name, &some_first), None);
+        assert_eq!(
+            submesh_texture("san_kab0", &by_name, &some_first),
+            Some(named)
+        );
+        assert_eq!(
+            submesh_texture("missing", &by_name, &some_first),
+            Some(first)
+        );
     }
 
     #[test]

@@ -65,6 +65,10 @@ const FOG_BLACK: f32 = 2.0;
 const PATH_D3M_TEXTURED: f32 = 0.0;
 const PATH_D3M_UNTEXTURED: f32 = 1.0;
 const PATH_MMB_TEXTURED: f32 = 2.0;
+// DoD3mDraw's untextured table is the shared one above. For alpha-blended sheets its
+// gamma-space output is linearised before fog and blending (kuluu-next-39d: the
+// N San d'Oria canal sheets wt00..wt12 and the fountain surface funs).
+const PATH_MMB_UNTEXTURED: f32 = 3.0;
 
 // d3d8types.h D3DTOP_MODULATE2X / MODULATE4X — the per-stage gains of every table above.
 const STAGE_MODULATE_2X: f32 = 2.0;
@@ -189,6 +193,11 @@ fn stage1(s0: vec4<f32>, d: vec4<f32>, f: vec4<f32>) -> vec4<f32> {
     );
 }
 
+// D3D blends the fixed-function result as stored bytes; the view target is linear.
+fn srgb_to_linear(c: vec3<f32>) -> vec3<f32> {
+    return select(pow((c + 0.055) / 1.055, vec3<f32>(2.4)), c / 12.92, c <= vec3<f32>(0.04045));
+}
+
 @fragment
 fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     // CMoD3m.cpp PrepDX clamps the doubled upload byte at 0xFF; D3m templates use byte/128.
@@ -202,7 +211,10 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     }
     let staged = stage1(stage0(d, texel, in.factor), d, in.factor);
 
-    let core = clamp(staged, vec4<f32>(0.0), vec4<f32>(1.0));
+    var core = clamp(staged, vec4<f32>(0.0), vec4<f32>(1.0));
+    if (data.params.w == PATH_MMB_UNTEXTURED) {
+        core = vec4<f32>(srgb_to_linear(core.rgb), core.a);
+    }
 
     let color = apply_element_fog(core, in.world_position.xyz, data.params.y);
 

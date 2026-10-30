@@ -39,6 +39,7 @@ const FOG_BLACK_BLEND_BYTE: u8 = 0x48;
 const PATH_D3M_TEXTURED: f32 = 0.0;
 const PATH_D3M_UNTEXTURED: f32 = 1.0;
 const PATH_MMB_TEXTURED: f32 = 2.0;
+const PATH_MMB_UNTEXTURED: f32 = 3.0;
 
 // Forward depth bias for every particle element. Wash volumes like South Gustaberg's
 // ghu1 are copies of the wall geometry drawn additively on top of it; without a bias
@@ -61,6 +62,18 @@ impl D3mDrawPath {
             Self::D3m => PATH_D3M_TEXTURED,
             Self::D3mUntextured | Self::MmbUntextured => PATH_D3M_UNTEXTURED,
             Self::Mmb => PATH_MMB_TEXTURED,
+        }
+    }
+
+    /// The untextured MMB table linearises its gamma-space output only for
+    /// alpha-blended sheets, the case matched against the reference
+    /// (kuluu-next-39d: N San d'Oria canal WT00 and fountain funs). Additive and
+    /// subtractive sheets (lamp cut-outs) keep the shared table.
+    fn stage_selector(self, blend: D3mBlendMode) -> f32 {
+        if self == Self::MmbUntextured && blend == D3mBlendMode::Blended {
+            PATH_MMB_UNTEXTURED
+        } else {
+            self.selector()
         }
     }
 }
@@ -183,7 +196,7 @@ impl FfxiParticleMaterial {
                     premultiply,
                     fog.selector(),
                     f32::from(ignore_texture_alpha),
-                    path.selector(),
+                    path.stage_selector(blend),
                 ),
             },
             texture,
@@ -416,6 +429,40 @@ mod tests {
         assert_eq!(m.sort_bias, transparent_sort_bias(&def, 0));
         assert!(m.depth_write);
         assert!(FfxiParticleMaterialKey::from(&m).depth_write);
+    }
+
+    /// kuluu-next-39d: only an alpha-blended untextured MMB sheet linearises its
+    /// output; additive ones and the untextured D3m table keep the shared table.
+    #[test]
+    fn only_blended_untextured_mmb_linearises() {
+        let mut def = ParticleGeneratorDef {
+            blend: ParticleBlend::Blend,
+            ..Default::default()
+        };
+        let selector = |def: &ParticleGeneratorDef, path| {
+            FfxiParticleMaterial::for_def(def, None, 0, path)
+                .data
+                .params
+                .w
+        };
+        assert_eq!(
+            selector(&def, D3mDrawPath::MmbUntextured),
+            PATH_MMB_UNTEXTURED
+        );
+        assert_eq!(
+            selector(&def, D3mDrawPath::D3mUntextured),
+            PATH_D3M_UNTEXTURED
+        );
+        def.blend = ParticleBlend::Additive;
+        assert_eq!(
+            selector(&def, D3mDrawPath::MmbUntextured),
+            PATH_D3M_UNTEXTURED
+        );
+        def.blend = ParticleBlend::Subtract;
+        assert_eq!(
+            selector(&def, D3mDrawPath::MmbUntextured),
+            PATH_D3M_UNTEXTURED
+        );
     }
 
     #[test]
