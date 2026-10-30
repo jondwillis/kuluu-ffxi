@@ -693,7 +693,25 @@ fn root_trade_confirm(
 }
 
 const TRADE_SUBMIT_UNSUPPORTED: &str =
-    "[trade] Trade submission is not supported yet; nothing was sent";
+    "[trade] Player trade is not supported yet; nothing was sent";
+
+const TRADE_SUBMIT_NOT_QUEUED: &str = "[trade] The offer could not be sent; nothing was traded";
+
+/// Closes the pane; from root Trade the root reopens on Trade (17f frame 80, zdd.10).
+fn close_trade_pane(trade_state: &mut kuluu_render::hud::trade::TradeState) -> InputMode {
+    let root_cursor = trade_state.return_root_cursor;
+    trade_state.reset();
+    match root_cursor {
+        Some(cursor) => {
+            let mut stack = MenuStack::root();
+            if let Some(level) = stack.current_mut() {
+                level.cursor = cursor;
+            }
+            InputMode::Menu(stack)
+        }
+        None => InputMode::World,
+    }
+}
 
 fn handle_trade_key(
     key: &Key,
@@ -701,6 +719,8 @@ fn handle_trade_key(
     trade_state: &mut kuluu_render::hud::trade::TradeState,
     trade_intent: &mut MessageWriter<kuluu_render::hud::trade::TradeIntent>,
     scene_state: &mut SceneState,
+    entities: &[kuluu_snapshot::Entity],
+    cmd_tx: &Sender<AgentCommand>,
 ) -> Option<InputMode> {
     use kuluu_render::hud::trade::{self, TradeFocus};
 
@@ -765,26 +785,32 @@ fn handle_trade_key(
             // The reference ignores OK on an empty offer (17f).
             TradeFocus::Ok if trade_state.is_empty_offer() => None,
             TradeFocus::Ok => {
-                // No session consumer submits trades yet (kuluu-next-2lr). Report that
-                // nothing was sent and keep the offer open, so Cancel stays the only exit.
-                push_system_chat_line(scene_state, TRADE_SUBMIT_UNSUPPORTED.into());
-                None
+                let npc = entities.iter().find(|e| {
+                    e.id == trade_state.target_id
+                        && matches!(e.kind, kuluu_snapshot::EntityKind::Npc)
+                });
+                let Some(npc) = npc else {
+                    // Player exchange is unobserved (kuluu-next-zdd.10); keep the offer open.
+                    push_system_chat_line(scene_state, TRADE_SUBMIT_UNSUPPORTED.into());
+                    return None;
+                };
+                let command = AgentCommand::NpcTrade {
+                    target_id: npc.id,
+                    target_index: npc.act_index,
+                    offer: trade::npc_offer_entries(trade_state),
+                };
+                if let Err(err) = cmd_tx.try_send(command) {
+                    tracing::warn!(error = %err, "npc trade not queued");
+                    push_system_chat_line(scene_state, TRADE_SUBMIT_NOT_QUEUED.into());
+                    return None;
+                }
+                // The reference closes the pane at once, with no pending state or
+                // chat line; any result arrives as server events (zdd.10).
+                Some(close_trade_pane(trade_state))
             }
             TradeFocus::Cancel => {
                 trade_intent.write(trade::TradeIntent::Cancel);
-                let root_cursor = trade_state.return_root_cursor;
-                trade_state.reset();
-                // From root Trade, Cancel reopens the root on Trade (17f frame 80).
-                Some(match root_cursor {
-                    Some(cursor) => {
-                        let mut stack = MenuStack::root();
-                        if let Some(level) = stack.current_mut() {
-                            level.cursor = cursor;
-                        }
-                        InputMode::Menu(stack)
-                    }
-                    None => InputMode::World,
-                })
+                Some(close_trade_pane(trade_state))
             }
         }
     } else if bindings.matches_logical(Action::NavCancel, key) {
@@ -3680,18 +3706,21 @@ mod dialog_boundary_tests {
     }
 }
 
-/// Trade OK with no outbound consumer (kuluu-next-2lr): the client must not claim a
-/// submission it cannot make.
+/// Trade OK (kuluu-next-2lr): NPC offers go out as one 0x036 command; the client
+/// never claims a submission it cannot make.
 #[cfg(test)]
 mod trade_submit_tests {
     use super::*;
-    use kuluu_render::hud::trade::{TradeFocus, TradeIntent, TradeState};
+    use kuluu_render::hud::trade::{TradeFocus, TradeIntent, TradeSlotItem, TradeState};
 
     #[test]
-    fn ok_reports_unsupported_and_keeps_the_offer_open() {
+    fn ok_on_a_player_target_reports_unsupported_and_keeps_the_offer_open() {
         let (cmd_tx, mut cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
         let mut app = cs_input_lock_tests::gate_app(cmd_tx);
         app.insert_resource(InputMode::TargetAction(Default::default()));
+        app.world_mut().resource_mut::<SceneState>().snapshot.entities = vec![
+            sub_target_pick_tests::ent(0x0100_0001, kuluu_snapshot::EntityKind::Pc, 1.0),
+        ];
         app.insert_resource(TradeState {
             open: true,
             target_id: 0x0100_0001,
@@ -3731,6 +3760,79 @@ mod trade_submit_tests {
             .map(|l| l.text.clone())
             .collect();
         assert_eq!(toasts, vec![TRADE_SUBMIT_UNSUPPORTED.to_string()]);
+    }
+
+    fn npc_offer_pane(cmd_tx: tokio::sync::mpsc::Sender<AgentCommand>) -> App {
+        let mut app = cs_input_lock_tests::gate_app(cmd_tx);
+        app.insert_resource(InputMode::TargetAction(Default::default()));
+        let mut npc = npc_at(0x0100_0001, 3.97);
+        npc.act_index = 0x45;
+        app.world_mut().resource_mut::<SceneState>().snapshot.entities = vec![npc];
+        let mut slots = [None; kuluu_render::hud::trade::TRADE_SLOTS];
+        slots[0] = Some(TradeSlotItem {
+            item_no: 16_531,
+            count: 1,
+            inv_slot: 5,
+        });
+        app.insert_resource(TradeState {
+            open: true,
+            target_id: 0x0100_0001,
+            gil: 3,
+            slots,
+            focus: TradeFocus::Ok,
+            return_root_cursor: Some(7),
+            ..Default::default()
+        });
+        app
+    }
+
+    /// zdd.10: OK sends the offer and closes the pane to root Trade, with no
+    /// chat line and no pending state.
+    #[test]
+    fn ok_sends_the_npc_offer_and_reopens_the_root_on_trade() {
+        let (cmd_tx, mut cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+        let mut app = npc_offer_pane(cmd_tx);
+        press(&mut app, bevy::input::keyboard::KeyCode::Enter, Key::Enter);
+
+        let sent = dialog_esc_gate_tests::drain(&mut cmd_rx);
+        assert_eq!(
+            sent,
+            vec![AgentCommand::NpcTrade {
+                target_id: 0x0100_0001,
+                target_index: 0x45,
+                offer: vec![(0, 3), (5, 1)],
+            }]
+        );
+        assert!(!app.world().resource::<TradeState>().open);
+        match app.world().resource::<InputMode>() {
+            InputMode::Menu(stack) => {
+                let level = stack.current().unwrap();
+                assert_eq!((level.kind, level.cursor), (MenuKind::Root, 7));
+            }
+            other => panic!("expected the root menu, got {other:?}"),
+        }
+        assert!(app.world().resource::<SceneState>().local_toasts.is_empty());
+    }
+
+    /// A command that cannot be queued is reported and the offer stays open.
+    #[test]
+    fn ok_keeps_the_offer_open_when_the_command_cannot_be_queued() {
+        let (cmd_tx, cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+        drop(cmd_rx);
+        let mut app = npc_offer_pane(cmd_tx);
+        press(&mut app, bevy::input::keyboard::KeyCode::Enter, Key::Enter);
+
+        let trade = app.world().resource::<TradeState>();
+        assert!(trade.open);
+        assert_eq!((trade.gil, trade.focus), (3, TradeFocus::Ok));
+        let toasts: Vec<_> = app
+            .world()
+            .resource::<SceneState>()
+            .local_toasts
+            .iter()
+            .map(|l| l.text.clone())
+            .collect();
+        assert_eq!(toasts, vec![TRADE_SUBMIT_NOT_QUEUED.to_string()]);
     }
 
     fn open_pane(focus: TradeFocus, gil: u32) -> App {

@@ -28,6 +28,10 @@ pub mod c2s {
     pub const POS: u16 = 0x015;
 
     pub const ACTION: u16 = 0x01A;
+
+    // GP_CLI_COMMAND_ITEM_TRANSFER, vendor/server/src/map/packets/c2s/0x036_item_transfer.h.
+    // Submits an NPC trade offer: up to nine inventory slots (index 0 is gil).
+    pub const ITEM_TRANSFER: u16 = 0x036;
     pub const EVENT_END: u16 = 0x05B;
 
     // GP_CLI_COMMAND_EVENTENDXZY, vendor/server/src/map/packets/c2s/

@@ -3908,6 +3908,14 @@ pub enum AgentCommand {
     /// Dissolve the party as its leader (c2s 0x070).
     PartyBreakup,
 
+    /// Submit an NPC trade offer (c2s 0x036). Each entry is a main-inventory
+    /// slot and count; slot 0 carries gil.
+    NpcTrade {
+        target_id: u32,
+        target_index: u16,
+        offer: Vec<(u8, u32)>,
+    },
+
     /// Request the Currencies (page 1, c2s 0x10F) or Currencies 2 (page 2,
     /// c2s 0x115) totals.
     RequestCurrencies {

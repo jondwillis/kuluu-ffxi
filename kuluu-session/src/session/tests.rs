@@ -5500,3 +5500,24 @@ fn currencies_requests_are_header_only() {
         assert_eq!(u16::from_le_bytes([buf[2], buf[3]]), 0x1234);
     }
 }
+
+/// kuluu-next-2lr: 0x036 layout per LSB 0x036_item_transfer.h; gil is index 0.
+#[test]
+fn item_transfer_packs_the_offer() {
+    let buf = build_subpacket_item_transfer(0x1234, 0x0100_2233, 0x0045, &[(0, 7), (5, 1)]).unwrap();
+    assert_eq!(buf.len(), 64);
+    let hdr_word = u16::from_le_bytes([buf[0], buf[1]]);
+    assert_eq!(hdr_word & framing::SUBPACKET_OPCODE_MASK, ffxi_proto::map::c2s::ITEM_TRANSFER);
+    assert_eq!(
+        (hdr_word >> framing::SUBPACKET_SIZE_WORDS_SHIFT) & framing::SUBPACKET_SIZE_WORDS_MASK,
+        16
+    );
+    assert_eq!(u32::from_le_bytes(buf[4..8].try_into().unwrap()), 0x0100_2233);
+    assert_eq!(u32::from_le_bytes(buf[8..12].try_into().unwrap()), 7);
+    assert_eq!(u32::from_le_bytes(buf[12..16].try_into().unwrap()), 1);
+    assert_eq!(&buf[48..50], &[0, 5]);
+    assert_eq!(u16::from_le_bytes([buf[58], buf[59]]), 0x0045);
+    assert_eq!(buf[60], 2);
+    assert!(build_subpacket_item_transfer(0, 1, 1, &[]).is_err());
+    assert!(build_subpacket_item_transfer(0, 1, 1, &[(1, 1); 10]).is_err());
+}

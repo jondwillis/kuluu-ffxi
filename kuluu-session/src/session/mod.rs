@@ -4059,6 +4059,36 @@ async fn keepalive_loop(
                             }
                         }
                     }
+                    Some(AgentCommand::NpcTrade {
+                        target_id,
+                        target_index,
+                        offer,
+                    }) => {
+                        let payload = match build_subpacket_item_transfer(
+                            sub_seq,
+                            target_id,
+                            target_index,
+                            &offer,
+                        ) {
+                            Ok(payload) => payload,
+                            Err(reason) => {
+                                let _ = event_tx.send(AgentEvent::Error {
+                                    message: format!("npc trade: {reason}"),
+                                });
+                                continue;
+                            }
+                        };
+                        sub_seq = sub_seq.wrapping_add(1);
+                        if let Err(e) = map
+                            .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
+                            .await
+                        {
+                            tracing::warn!(error = %e, target_id, "npc trade send failed");
+                            let _ = event_tx.send(AgentEvent::Error {
+                                message: format!("npc trade send: {e}"),
+                            });
+                        }
+                    }
                     Some(AgentCommand::RequestCurrencies { page }) => {
                         let payload = build_subpacket_currencies(sub_seq, page);
                         sub_seq = sub_seq.wrapping_add(1);

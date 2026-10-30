@@ -135,6 +135,36 @@ pub fn build_subpacket_action(
     Ok(buf)
 }
 
+// c2s 0x036 GP_CLI_COMMAND_ITEM_TRANSFER: UniqueNo u32 @4, ItemNumTbl u32[10] @8,
+// PropertyItemIndexTbl u8[10] @48, ActIndex u16 @58, ItemNum u8 @60, pad @61..64
+// (vendor/server/src/map/packets/c2s/0x036_item_transfer.h). The validator accepts
+// 1..=9 entries; gil travels as inventory index 0 with the amount as its count.
+pub fn build_subpacket_item_transfer(
+    sync: u16,
+    unique_no: u32,
+    act_index: u16,
+    offer: &[(u8, u32)],
+) -> Result<Vec<u8>, &'static str> {
+    const MAX_ENTRIES: usize = 9;
+    if offer.is_empty() || offer.len() > MAX_ENTRIES {
+        return Err("trade offer must hold 1 to 9 entries");
+    }
+    let mut buf = vec![0u8; 64];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::ITEM_TRANSFER,
+        16,
+        sync,
+    ));
+    buf[4..8].copy_from_slice(&unique_no.to_le_bytes());
+    for (i, &(inv_slot, count)) in offer.iter().enumerate() {
+        buf[8 + i * 4..12 + i * 4].copy_from_slice(&count.to_le_bytes());
+        buf[48 + i] = inv_slot;
+    }
+    buf[58..60].copy_from_slice(&act_index.to_le_bytes());
+    buf[60] = offer.len() as u8;
+    Ok(buf)
+}
+
 pub const C2S_ACTION_LOG_TARGET: &str = "c2s_action";
 
 /// Call only after the transport reports the datagram written, so the line is

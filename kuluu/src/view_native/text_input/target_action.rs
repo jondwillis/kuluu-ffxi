@@ -155,7 +155,15 @@ pub(super) fn handle_target_action_key(
     use kuluu_render::input_mode::SubAction;
 
     if trade_state.open {
-        return handle_trade_key(key, bindings, trade_state, trade_intent, scene_state);
+        return handle_trade_key(
+            key,
+            bindings,
+            trade_state,
+            trade_intent,
+            scene_state,
+            entities,
+            cmd_tx,
+        );
     }
 
     if let Some(SubAction::AbilitiesGroup(group)) = state.sub.as_ref().and_then(|s| s.current()) {

@@ -2442,6 +2442,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::PartyLeave { .. } => (),
         AgentCommand::PartyBreakup { .. } => (),
         AgentCommand::RequestCurrencies { .. } => (),
+        AgentCommand::NpcTrade { .. } => (),
         AgentCommand::StopMove { .. } => (),
         AgentCommand::GroundCorrection { .. } => (),
         AgentCommand::TextInput { .. } => (),

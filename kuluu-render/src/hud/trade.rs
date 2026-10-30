@@ -96,6 +96,21 @@ impl TradeState {
     }
 }
 
+/// The 0x036 entries for an NPC offer: gil first as inventory slot 0, then the
+/// placed slots in grid order.
+pub fn npc_offer_entries(state: &TradeState) -> Vec<(u8, u32)> {
+    let gil = (state.gil > 0).then_some((0, state.gil));
+    gil.into_iter()
+        .chain(
+            state
+                .slots
+                .iter()
+                .flatten()
+                .map(|s| (s.inv_slot, u32::from(s.count))),
+        )
+        .collect()
+}
+
 pub fn is_tradeable(item_no: u16, dat: Option<&ItemStatic>, snapshot: &SceneSnapshot) -> bool {
     if snapshot.equipped.contains(&Some(item_no)) {
         return false;
