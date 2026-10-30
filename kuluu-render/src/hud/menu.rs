@@ -943,6 +943,16 @@ fn order_dynamic_rows(kind: MenuKind, auto_sort: bool, rows: &mut [DynamicMenuRo
     }
 }
 
+/// A key-item pane title: the category name, else "Key Items".
+fn key_item_section_title(
+    texts: Option<&super::key_item_detail::KeyItemDescriptions>,
+    section: Option<u8>,
+) -> String {
+    section
+        .and_then(|s| texts?.0.sections().get(usize::from(s)).cloned())
+        .unwrap_or_else(|| menu_title(MenuKind::KeyItemCategories).to_string())
+}
+
 /// Empty category text (kuluu-next-zdd.4, reference frames 36 and 12).
 pub const KEY_ITEMS_EMPTY: &str = "You do not possess any key items.";
 
@@ -1382,9 +1392,15 @@ pub fn update_main_menu(
             Some(PaneView {
                 kind: MenuKind::KeyItems { section: Some(s) },
                 ..
-            }) => key_item_texts
-                .and_then(|t| t.0.sections().get(usize::from(*s)).cloned())
-                .unwrap_or_else(|| menu_title(MenuKind::KeyItems { section: None }).to_string()),
+            }) => key_item_section_title(key_item_texts, Some(*s)),
+            // The reference header keeps the item's category on the detail.
+            Some(PaneView {
+                kind: MenuKind::KeyItemDetail { id },
+                ..
+            }) => key_item_section_title(
+                key_item_texts,
+                key_item_texts.and_then(|t| t.0.get(*id)).and_then(|t| t.section),
+            ),
             Some(view) => root_aware_title(view, &dynamic),
             None => String::new(),
         };
@@ -2544,6 +2560,14 @@ mod tests {
             entries,
             vec!["Temporary Key Items".into(), "Permanent Key Items".into()],
         ))
+    }
+
+    #[test]
+    fn key_item_titles_name_the_category() {
+        let texts = sectioned_texts();
+        assert_eq!(key_item_section_title(Some(&texts), Some(1)), "Permanent Key Items");
+        assert_eq!(key_item_section_title(Some(&texts), Some(9)), "Key Items");
+        assert_eq!(key_item_section_title(None, Some(1)), "Key Items");
     }
 
     #[test]

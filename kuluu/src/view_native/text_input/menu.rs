@@ -281,10 +281,16 @@ pub(super) fn confirm_menu_at_cursor(
                     return None;
                 }
             }
-            // The reference asks "Examine <name>?" with the cursor on Yes
-            // (kuluu-next-zdd.3, artifacts/zdd-menus-20261029 frame 40).
+            // An unseen item asks "Examine <name>?" with the cursor on Yes;
+            // a seen one opens its detail directly (kuluu-next-zdd.3/zdd.5,
+            // artifacts/zdd-menus-20261029 frame 40, dif-root-20261030 20/26).
             if let A::KeyItem { id } = action {
-                stack.push(MenuKind::KeyItemExamine { id });
+                let seen = scene_state.snapshot.key_items_seen.binary_search(&id).is_ok();
+                stack.push(if seen {
+                    MenuKind::KeyItemDetail { id }
+                } else {
+                    MenuKind::KeyItemExamine { id }
+                });
                 return None;
             }
             if let A::KeyItemCategory { section } = action {
@@ -1156,6 +1162,16 @@ mod menu_key_tests {
         assert_eq!(stack.current().unwrap().cursor, 1);
         assert!(harness._cmd_rx.try_recv().is_err(), "the router sends nothing");
         assert!(harness.scene_state.local_toasts.is_empty(), "no chat echo");
+
+        harness.scene_state.snapshot.key_items_seen = vec![1738];
+        press(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
+        assert_eq!(
+            stack.current().unwrap().kind,
+            MenuKind::KeyItemDetail { id: 1738 },
+            "a seen item skips the confirm"
+        );
+        press(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
+        assert_eq!(stack.current().unwrap().cursor, 1);
     }
 
     /// kuluu-next-zdd.4: a category row opens its section; Escape returns to
