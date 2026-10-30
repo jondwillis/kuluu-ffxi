@@ -25,6 +25,17 @@ use super::command_menu::{RootMenuModel, ROOT_ENTRIES};
 
 const COMMUNICATION_ENTRIES: &[&str] = &[COMM_EMOTE_LIST];
 
+/// Reference prty1 rows (kuluu-next-yxy, artifacts/yxy-party-20261030).
+pub const PARTY_ENTRIES: &[&str] = &[
+    "Seek Party",
+    "Find Member",
+    "Request",
+    "View Request",
+    "Autogroup",
+    "Languages",
+    "Alarm Type",
+];
+
 const ITEMS_ENTRIES_STUB: &[&str] = &["(Items — Stage 3: pending inventory submenu)"];
 
 pub const DROP_CONFIRM_YES: &str = "Yes";
@@ -583,6 +594,7 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
         MenuKind::EquipSlot(_) => &["(loading equippable items…)"],
 
         MenuKind::Communication => COMMUNICATION_ENTRIES,
+        MenuKind::Party => PARTY_ENTRIES,
         MenuKind::EmoteList => &[],
         MenuKind::GraphicsDlss => &[],
         // The Map screen renders its own bespoke panes; it has no generic list.
@@ -609,6 +621,7 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         MenuKind::Status => "Status",
         MenuKind::EquipSlot(_) => "Equip",
         MenuKind::Communication => "Communication",
+        MenuKind::Party => "Party",
         MenuKind::EmoteList => "Emote List",
         MenuKind::GraphicsDlss => "DLSS Config",
         MenuKind::Map => "Map",
@@ -630,6 +643,7 @@ pub fn root_child_kind(label: &str) -> Option<MenuKind> {
         "Key Items" => MenuKind::KeyItemCategories,
         "Equipment" => MenuKind::Equipment,
         "Status" => MenuKind::Status,
+        "Party" => MenuKind::Party,
         ROOT_COMMUNICATION => MenuKind::Communication,
         "Graphics" => MenuKind::Graphics,
         "Config" => MenuKind::Config,
@@ -680,8 +694,9 @@ pub const GRAPHICS_PANE_WIDTH: f32 = 320.0;
 
 fn pane_width_for(kind: MenuKind) -> f32 {
     match kind {
-        // The reference Commands list sits in the right column (kuluu-next-q7y.5).
-        MenuKind::Root => style::PANEL_WIDTH_PX,
+        // The reference Commands list sits in the right column (kuluu-next-q7y.5);
+        // Party replaces it in the same column (kuluu-next-yxy).
+        MenuKind::Root | MenuKind::Party => style::PANEL_WIDTH_PX,
         MenuKind::Config | MenuKind::Graphics | MenuKind::GraphicsDlss => GRAPHICS_PANE_WIDTH,
         // Retail pre-wraps key-item descriptions at about 32 columns and the
         // examine prompt carries the full in-text name; 220px clipped both.
@@ -697,7 +712,7 @@ fn pane_width_for(kind: MenuKind) -> f32 {
 /// reference column metrics; other menus keep the wider window frame.
 fn pane_style_for(kind: MenuKind) -> (UiRect, f32) {
     match kind {
-        MenuKind::Root => (
+        MenuKind::Root | MenuKind::Party => (
             UiRect::axes(Val::Px(4.0), Val::Px(4.0)),
             style::text_size::VALUE,
         ),

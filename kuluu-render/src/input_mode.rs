@@ -354,6 +354,10 @@ pub enum MenuKind {
 
     Communication,
 
+    /// Party submenu (reference prty1): the observed rows and help; actions
+    /// stay unavailable until specified (kuluu-next-yxy).
+    Party,
+
     /// Browsable canned-emote list under Communication; rows come from the
     /// scraped LSB emote table, Job gated on the s2c 0x11A bits.
     EmoteList,

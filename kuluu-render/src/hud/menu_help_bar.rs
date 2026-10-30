@@ -175,7 +175,7 @@ fn root_entry_help(label: &str) -> &'static str {
         "Key Items" => "View list of key items. Key items cannot be traded or dropped.",
         "Equipment" => "Change equipment.",
         "Status" => "Check current status.",
-        "Party" => "Organize your party.",
+        "Party" => "Organize party settings.",
         "Search" => "Search for players.",
         "Map" => "Display the map.",
         menu::ROOT_COMMUNICATION => "Communicate with other players.",
@@ -212,6 +212,7 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
         // The reference help bar is blank on the examine confirm and detail
         // (artifacts/zdd-menus-20261029 frames 40 and 42).
         MenuKind::KeyItemExamine { .. } | MenuKind::KeyItemDetail { .. } => String::new(),
+        MenuKind::Party => party_entry_help(menu::entry_label(kind, cursor, dynamic)).to_string(),
         MenuKind::EmoteList => "Select an emote.".to_string(),
         MenuKind::Status => "Select a category.".to_string(),
         _ => "Select an option.".to_string(),
@@ -236,6 +237,30 @@ pub fn option_help(id: SortOptionId) -> (&'static str, &'static str) {
             "Display thrown-away items. They will disappear for good when you change \
              areas, log out, or disconnect.",
         ),
+    }
+}
+
+/// Settled reference help for the Party rows (kuluu-next-yxy).
+fn party_entry_help(label: &str) -> &'static str {
+    match label {
+        "Seek Party" => "Toggle party flag.",
+        "Find Member" => "Search current region for characters who are seeking parties.",
+        "Request" => "Enter request acceptance mode.",
+        "View Request" => "Display players currently requesting to join.",
+        "Autogroup" => "Make yourself available for automatic party formation.",
+        "Languages" => "Set party language.",
+        "Alarm Type" => "Set audio alert for when you have been invited to a party.",
+        _ => "",
+    }
+}
+
+/// At Root the reference titles the bar with the highlighted row ("Party",
+/// "Key Items"; Bazaar reads "Set Bazaar"), artifacts/dif-root-20261030 and
+/// artifacts/yxy-party-20261030. Other rows follow the same rule unobserved.
+fn root_help_title(label: &str) -> &str {
+    match label {
+        "Bazaar" => "Set Bazaar",
+        label => label,
     }
 }
 
@@ -328,7 +353,12 @@ pub fn update_menu_help_bar(
                         }
                     }
                     None => BarContent {
-                        title: help_bar_title(l.kind).to_string(),
+                        title: if l.kind == MenuKind::Root {
+                            root_help_title(menu::entry_label(l.kind, l.cursor, &dynamic))
+                                .to_string()
+                        } else {
+                            help_bar_title(l.kind).to_string()
+                        },
                         counter: match bag_counter(l.kind, &scene.snapshot, active_bag.0) {
                             Some((used, capacity)) => format!("{used}/{capacity}"),
                             None => String::new(),

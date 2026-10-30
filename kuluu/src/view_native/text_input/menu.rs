@@ -66,6 +66,10 @@ fn resolve_menu_entry(kind: MenuKind, label: &str) -> MenuDispatch {
             None => MenuDispatch::NotImplemented(label.to_string()),
         },
 
+        // Party actions stay unavailable until their reference behavior is
+        // observed (kuluu-next-yxy); nothing is sent or reported as done.
+        (MenuKind::Party, label) => MenuDispatch::NotImplemented(label.to_string()),
+
         (MenuKind::Magic, _) => {
             MenuDispatch::NotImplemented("Magic — pending Stage 2 (learned-spell decoder)".into())
         }
@@ -1174,6 +1178,27 @@ mod menu_key_tests {
         assert_eq!(stack.current().unwrap().cursor, 1);
     }
 
+    #[test]
+    fn party_opens_the_observed_rows_and_sends_nothing() {
+        let mut harness = Harness::new();
+        let mut world = marker_world();
+        let mut stack = MenuStack::root();
+        stack.current_mut().unwrap().cursor = 6;
+        harness.key(&Key::Enter, KeyCode::Enter, &mut stack, world.resource_mut::<MapMarkers>());
+        assert_eq!(stack.current().unwrap().kind, MenuKind::Party);
+        assert_eq!(stack.current().unwrap().cursor, 0, "opens on Seek Party");
+        for _ in 0..kuluu_render::hud::menu::PARTY_ENTRIES.len() {
+            harness.key(&Key::Enter, KeyCode::Enter, &mut stack, world.resource_mut::<MapMarkers>());
+            assert_eq!(stack.current().unwrap().kind, MenuKind::Party, "rows stay inert");
+            harness.key(&Key::ArrowDown, KeyCode::ArrowDown, &mut stack, world.resource_mut::<MapMarkers>());
+        }
+        assert_eq!(stack.current().unwrap().cursor, 0, "Down wraps to Seek Party");
+        assert!(harness._cmd_rx.try_recv().is_err(), "no party command is sent");
+        harness.key(&Key::Escape, KeyCode::Escape, &mut stack, world.resource_mut::<MapMarkers>());
+        assert_eq!(stack.current().unwrap().kind, MenuKind::Root);
+        assert_eq!(stack.current().unwrap().cursor, 6, "back on Party");
+    }
+
     /// kuluu-next-zdd.4: a category row opens its section; Escape returns to
     /// the categories with the cursor kept.
     #[test]
@@ -1620,7 +1645,7 @@ mod menu_dispatch_tests {
 
     #[test]
     fn unwired_root_entries_stay_not_implemented() {
-        for label in ["Party", "Search", "Macros"] {
+        for label in ["Search", "Macros"] {
             assert_eq!(
                 resolve_menu_entry(MenuKind::Root, label),
                 MenuDispatch::NotImplemented(label.into()),
