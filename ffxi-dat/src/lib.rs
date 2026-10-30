@@ -25,6 +25,7 @@ pub mod install;
 pub mod install_detect;
 pub mod item_dat;
 pub mod key_item;
+pub mod key_item_text;
 pub mod kind;
 pub mod main_dll;
 pub mod map_image;
@@ -58,6 +59,7 @@ pub use chunk::{walk, walk_tree, Chunk, ChunkNode, ChunkWalker};
 pub use client_profile::{ClientProfile, ItemBlockLayout};
 pub use item_dat::ItemStatic;
 pub use key_item::KeyItemTable;
+pub use key_item_text::{KeyItemText, KeyItemTextTable};
 pub use kind::ChunkKind;
 pub use npc_names::{compose_id, split_id, NpcNameTable, NPC_LIST_FILE_ID_BASE};
 
