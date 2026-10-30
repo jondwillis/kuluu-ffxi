@@ -57,6 +57,27 @@ pub const SEARCH_ENTRIES: &[&str] = &[
     "Edit Comment",
 ];
 
+/// Reference Config categories in order (artifacts/rmo-config-20261030 frame 06).
+/// Advanced is the port's addition; it holds the native settings page.
+pub const CONFIG_CATEGORY_ENTRIES: &[&str] = &[
+    "Gameplay",
+    "Chat Filters",
+    "Font Colors",
+    "Windows",
+    "Log",
+    "Misc.",
+    "Misc. 2",
+    "Misc. 3",
+    "Misc. 4",
+    "Effects",
+    "Mouse/Cam.",
+    "Global",
+    "Gamepad",
+    CONFIG_ADVANCED,
+];
+
+pub const CONFIG_ADVANCED: &str = "Advanced";
+
 /// Search rows the reference draws dimmed for a solo character without
 /// friends or linkshells; the cursor still lands on them.
 pub fn search_entry_dimmed(label: &str) -> bool {
@@ -623,6 +644,7 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
         MenuKind::Communication => COMMUNICATION_ENTRIES,
         MenuKind::Party => PARTY_ENTRIES,
         MenuKind::Search => SEARCH_ENTRIES,
+        MenuKind::ConfigCategories => CONFIG_CATEGORY_ENTRIES,
         MenuKind::Macros
         | MenuKind::MacroBooks { .. }
         | MenuKind::MacroBookOptions { .. }
@@ -656,6 +678,7 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         MenuKind::Communication => "Communication",
         MenuKind::Party => "Party",
         MenuKind::Search => "Search",
+        MenuKind::ConfigCategories => "Config",
         MenuKind::Macros
         | MenuKind::MacroBooks { .. }
         | MenuKind::MacroBookOptions { .. }
@@ -689,7 +712,7 @@ pub fn root_child_kind(label: &str) -> Option<MenuKind> {
         "Macros" => MenuKind::Macros,
         ROOT_COMMUNICATION => MenuKind::Communication,
         "Graphics" => MenuKind::Graphics,
-        "Config" => MenuKind::Config,
+        "Config" => MenuKind::ConfigCategories,
         "Debug" => MenuKind::Debug,
         _ => return None,
     })
@@ -743,6 +766,7 @@ fn is_root_column(kind: MenuKind) -> bool {
         MenuKind::Root
             | MenuKind::Party
             | MenuKind::Search
+            | MenuKind::ConfigCategories
             | MenuKind::Macros
             | MenuKind::MacroBooks { .. }
             | MenuKind::MacroBookOptions { .. }
@@ -2758,7 +2782,7 @@ mod tests {
             "Controls must stay the last row of Config"
         );
         assert!(matches!(rows.first(), Some(MenuRow::Header(_))));
-        assert_eq!(root_child_kind("Config"), Some(MenuKind::Config));
+        assert_eq!(root_child_kind("Config"), Some(MenuKind::ConfigCategories));
         assert!(static_entries(MenuKind::Controls).contains(&"Standard"));
         assert_eq!(pane_width_for(MenuKind::Config), GRAPHICS_PANE_WIDTH);
     }

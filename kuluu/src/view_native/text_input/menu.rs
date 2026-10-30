@@ -71,6 +71,12 @@ fn resolve_menu_entry(kind: MenuKind, label: &str) -> MenuDispatch {
         (MenuKind::Party, label) => MenuDispatch::NotImplemented(label.to_string()),
         // Search queries and comment editing are unobserved (kuluu-next-cfv).
         (MenuKind::Search, label) => MenuDispatch::NotImplemented(label.to_string()),
+        // The port's Advanced row holds the native settings page; original
+        // categories wait for observed field semantics (kuluu-next-rmo).
+        (MenuKind::ConfigCategories, kuluu_render::hud::menu::CONFIG_ADVANCED) => {
+            MenuDispatch::OpenSubmenu(MenuKind::Config)
+        }
+        (MenuKind::ConfigCategories, label) => MenuDispatch::NotImplemented(label.to_string()),
         // Macros shell (kuluu-next-awa): the lists open; book and set options
         // stay unavailable until editing and execution are specified.
         (MenuKind::Macros, "Edit Macro") => {
@@ -1293,6 +1299,56 @@ mod menu_key_tests {
         key(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
         assert_eq!(stack.current().unwrap().kind, MenuKind::Root);
         assert!(harness._cmd_rx.try_recv().is_err(), "nothing is sent");
+    }
+
+    /// kuluu-next-rmo.1: root Config opens the observed category list, which
+    /// wraps; original categories stay inert, Advanced opens the native
+    /// settings page, and Escape walks back to root on Config.
+    #[test]
+    fn config_opens_the_observed_categories_and_advanced_holds_settings() {
+        let mut harness = Harness::new();
+        let mut world = marker_world();
+        let mut stack = MenuStack::root();
+        let dynamic = kuluu_render::hud::menu::DynamicMenu::default();
+        let config_row = (0..kuluu_render::hud::menu::entry_count(MenuKind::Root, &dynamic, false))
+            .find(|&i| {
+                kuluu_render::hud::menu::entry_label(MenuKind::Root, i, &dynamic) == "Config"
+            })
+            .unwrap();
+        stack.current_mut().unwrap().cursor = config_row;
+        let mut key = |harness: &mut Harness, stack: &mut MenuStack, k: Key, code: KeyCode| {
+            harness.key(&k, code, stack, world.resource_mut::<MapMarkers>());
+        };
+        let top = |stack: &MenuStack| {
+            let level = stack.current().unwrap();
+            (level.kind, level.cursor)
+        };
+        key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
+        assert_eq!(top(&stack), (MenuKind::ConfigCategories, 0));
+        key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
+        assert_eq!(
+            top(&stack),
+            (MenuKind::ConfigCategories, 0),
+            "Gameplay is inert"
+        );
+        key(&mut harness, &mut stack, Key::ArrowUp, KeyCode::ArrowUp);
+        assert_eq!(
+            top(&stack),
+            (MenuKind::ConfigCategories, 13),
+            "Up wraps to Advanced"
+        );
+        key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
+        assert_eq!(top(&stack).0, MenuKind::Config);
+        key(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
+        assert_eq!(top(&stack), (MenuKind::ConfigCategories, 13));
+        key(&mut harness, &mut stack, Key::ArrowDown, KeyCode::ArrowDown);
+        assert_eq!(
+            top(&stack),
+            (MenuKind::ConfigCategories, 0),
+            "Down wraps to Gameplay"
+        );
+        key(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
+        assert_eq!(top(&stack), (MenuKind::Root, config_row));
     }
 
     /// kuluu-next-awa (artifacts/awa-macros-20261030): Macros opens the

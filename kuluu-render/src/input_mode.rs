@@ -362,6 +362,10 @@ pub enum MenuKind {
     /// help; queries stay unavailable until specified (kuluu-next-cfv).
     Search,
 
+    /// Original Config categories (reference configwi, kuluu-next-rmo.1);
+    /// Advanced opens the native settings page (`Config`).
+    ConfigCategories,
+
     /// Macros submenu (reference mcrmenu): Edit Macro, Edit Equip. Set
     /// (kuluu-next-awa).
     Macros,

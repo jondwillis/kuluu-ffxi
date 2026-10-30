@@ -183,7 +183,8 @@ fn root_entry_help(label: &str) -> &'static str {
         menu::ROOT_COMMUNICATION => "Communicate with other players.",
         "Macros" => crate::hud::macro_menu::MACROS_ROOT_HELP,
         "Graphics" => "Adjust graphics settings.",
-        "Config" => "Change the configuration.",
+        // artifacts/rmo-config-20261030 frame 04.
+        "Config" => "Change the game's options.",
         menu::ROOT_CURRENT_TIME => "Check the current time.",
         "Debug" => "Toggle debug panels.",
         menu::ROOT_LOG_OUT => "Log out of the game.",
@@ -216,6 +217,9 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
         MenuKind::KeyItemExamine { .. } | MenuKind::KeyItemDetail { .. } => String::new(),
         MenuKind::Party => party_entry_help(menu::entry_label(kind, cursor, dynamic)).to_string(),
         MenuKind::Search => search_entry_help(menu::entry_label(kind, cursor, dynamic)).to_string(),
+        MenuKind::ConfigCategories => {
+            config_category_help(menu::entry_label(kind, cursor, dynamic)).to_string()
+        }
         MenuKind::EmoteList => "Select an emote.".to_string(),
         MenuKind::Status => status_entry_help(menu::entry_label(kind, cursor, dynamic)).to_string(),
         _ => "Select an option.".to_string(),
@@ -281,6 +285,33 @@ fn party_entry_help(label: &str) -> &'static str {
 }
 
 /// Settled reference help for the Search rows (kuluu-next-cfv).
+/// Settled reference help for the Config categories (kuluu-next-rmo.1,
+/// artifacts/rmo-config-20261030 frames 06 and 101-113).
+fn config_category_help(label: &str) -> &'static str {
+    match label {
+        "Gameplay" => "Adjust in-game settings exclusive to FINAL FANTASY XI.",
+        "Chat Filters" => "Adjust the filter settings for text in the log window.",
+        "Font Colors" => "Adjust the color of different types of text in the log window.",
+        "Windows" => "Adjust log window settings.",
+        "Log" => {
+            "Designate which messages appear in which window. Only active when multiple log \
+             windows are displayed."
+        }
+        "Misc." => "Adjust miscellaneous settings for FINAL FANTASY XI.",
+        "Misc. 2" => "Adjust other miscellaneous settings for FINAL FANTASY XI.",
+        "Misc. 3" => "Adjust further miscellaneous settings for FINAL FANTASY XI.",
+        "Misc. 4" => "Adjust yet more miscellaneous settings for FINAL FANTASY XI.",
+        "Effects" => "Remove onscreen battle effects to improve frame rate.",
+        "Mouse/Cam." => "Adjust the mouse and camera settings.",
+        "Global" => "Adjust global options that affect all of PlayOnline.",
+        "Gamepad" => "Boots up the FINAL FANTASY XI GAMEPAD Config program.",
+        menu::CONFIG_ADVANCED => {
+            "Display, graphics, shadows, lighting, atmosphere, water, the interface and addons."
+        }
+        _ => "",
+    }
+}
+
 fn search_entry_help(label: &str) -> &'static str {
     match label {
         "Area" => "Search for people by area.",
@@ -547,6 +578,19 @@ fn buff_bar_content(snap: &kuluu_snapshot::SceneSnapshot, cursor: usize) -> Opti
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// kuluu-next-rmo.1: every observed Config category has its settled help.
+    #[test]
+    fn every_config_category_has_reference_help() {
+        for label in menu::CONFIG_CATEGORY_ENTRIES {
+            assert!(!config_category_help(label).is_empty(), "{label}");
+        }
+        assert_eq!(
+            config_category_help("Windows"),
+            "Adjust log window settings."
+        );
+        assert_eq!(root_entry_help("Config"), "Change the game's options.");
+    }
 
     #[test]
     fn root_help_covers_every_root_entry() {

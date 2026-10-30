@@ -786,6 +786,7 @@ pub(super) fn apply_slash_outcome(
                 kuluu_render::MenuKind::Party => "Party".into(),
                 kuluu_render::MenuKind::Search => "Search".into(),
                 kuluu_render::MenuKind::Macros => "Macros".into(),
+                kuluu_render::MenuKind::ConfigCategories => "Config".into(),
                 kuluu_render::MenuKind::MacroBooks { page } => format!("MacroBooks({page})").into(),
                 kuluu_render::MenuKind::MacroBookOptions { book } => {
                     format!("MacroBookOptions({book})").into()
