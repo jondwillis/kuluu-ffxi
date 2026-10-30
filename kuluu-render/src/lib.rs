@@ -122,7 +122,7 @@ pub use components::{
     PrevRenderPos, WorldEntity,
 };
 pub use cursor::{system_cursor_icon, CursorPlugin, CursorRequests, CursorStyle};
-pub use cutscene::{CutsceneMode, CutscenePlugin, ScreenFade};
+pub use cutscene::{CutsceneMode, CutscenePlugins, ScreenFade};
 #[cfg(not(target_arch = "wasm32"))]
 pub use cutscene_camera::{advance_cutscene_camera_task, CutsceneCameraTasks};
 pub use entity_table::{EntityRecord, EntityTable};
@@ -264,7 +264,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         #[cfg(not(target_arch = "wasm32"))]
         app.add_plugins(zone_clouds::ZoneCloudsPlugin);
 
-        app.add_plugins(cutscene::CutscenePlugin);
+        app.add_plugins(cutscene::CutscenePlugins);
 
         app.add_plugins(debug_chat::DebugChatPlugin);
         app.init_resource::<SceneState>()

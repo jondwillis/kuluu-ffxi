@@ -309,7 +309,7 @@ pub struct ScreenFadeOverlay;
 
 /// Spawned for the process, not for the session (so no `InGameEntity`): a cue must never find
 /// the overlay missing, and the session-scoped half is [`ScreenFade`], which
-/// `view_native::drain_cutscene_state` resets at `OnExit(InGame)`.
+/// [`release_cutscene_control`] resets at the session boundary.
 pub fn spawn_screen_fade_overlay(mut commands: Commands) {
     commands.spawn((
         ScreenFadeOverlay,
@@ -597,27 +597,52 @@ pub fn fade_programs_in(dat: &[u8]) -> Vec<(FourCc, FadeProgram)> {
         .collect()
 }
 
-pub struct CutscenePlugin;
+/// Cutscene handling stages. Event control settles mode, the latched fade, and the clock
+/// before any presentation reads them.
+#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
+pub enum CutsceneSet {
+    Control,
+    Presentation,
+}
 
-impl Plugin for CutscenePlugin {
+/// The cutscene stack: one event-control owner and its optional presentation adapters.
+pub struct CutscenePlugins;
+
+impl PluginGroup for CutscenePlugins {
+    fn build(self) -> bevy::app::PluginGroupBuilder {
+        bevy::app::PluginGroupBuilder::start::<Self>()
+            .add(CutsceneEventPlugin)
+            .add(ScreenFadePresentationPlugin)
+            .add(CutsceneHudSuppressionPlugin)
+    }
+}
+
+/// Event control (kuluu-next-7m8.25): cue intake, [`CutsceneMode`], the latched
+/// [`ScreenFade`] and its timing, event name overrides, and the cutscene clock hold.
+/// Events complete and release input with no presentation plugin; the session
+/// boundary calls [`release_cutscene_control`].
+pub struct CutsceneEventPlugin;
+
+impl Plugin for CutsceneEventPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<CutsceneMode>()
             .init_resource::<ScreenFade>()
             .init_resource::<FadePrograms>()
             .init_resource::<CutsceneFadeDatRoot>()
             .init_resource::<EventNameOverrides>()
-            .init_resource::<HudHidden>()
-            .add_systems(Startup, spawn_screen_fade_overlay)
+            .configure_sets(
+                Update,
+                (CutsceneSet::Control, CutsceneSet::Presentation).chain(),
+            )
             .add_systems(
                 Update,
                 (
                     drain_cutscene_events,
-                    apply_cutscene_hud_hide,
                     tick_screen_fade,
-                    apply_screen_fade,
                     drain_cutscene_clock,
                 )
-                    .chain(),
+                    .chain()
+                    .in_set(CutsceneSet::Control),
             );
 
         #[cfg(not(target_arch = "wasm32"))]
@@ -625,6 +650,45 @@ impl Plugin for CutscenePlugin {
             Update,
             load_fade_programs.run_if(resource_exists_and_changed::<CutsceneFadeDatRoot>),
         );
+    }
+}
+
+/// Draws [`ScreenFade`] as a full-screen overlay. Reads the fade; never drives it.
+pub struct ScreenFadePresentationPlugin;
+
+impl Plugin for ScreenFadePresentationPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(Startup, spawn_screen_fade_overlay)
+            .add_systems(Update, apply_screen_fade.in_set(CutsceneSet::Presentation));
+    }
+}
+
+/// Mirrors cutscene mode into [`HudHidden::cutscene`] only, so the player's manual
+/// hide keeps its own reason.
+pub struct CutsceneHudSuppressionPlugin;
+
+impl Plugin for CutsceneHudSuppressionPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<HudHidden>().add_systems(
+            Update,
+            apply_cutscene_hud_hide.in_set(CutsceneSet::Presentation),
+        );
+    }
+}
+
+/// The session boundary's release. The fade latches by design, so a black screen
+/// with no driver left must stay unreachable after logout or a dropped session.
+pub fn release_cutscene_control(
+    mut mode: ResMut<CutsceneMode>,
+    mut fade: ResMut<ScreenFade>,
+    mut names: ResMut<EventNameOverrides>,
+    hud_hidden: Option<ResMut<HudHidden>>,
+) {
+    *mode = CutsceneMode::default();
+    fade.clear();
+    names.clear();
+    if let Some(mut hidden) = hud_hidden {
+        hidden.cutscene = false;
     }
 }
 
@@ -1321,5 +1385,146 @@ mod tests {
         fade.start(programs.get(&SCHEDULER_TAG_FADE_IN).unwrap());
         fade.tick(FADE_FRAMES as f32 / ROUTINE_FPS);
         assert!(fade.is_clear(), "fdi0 ends clear");
+    }
+
+    /// kuluu-next-7m8.25: the composition the client builds, minus whichever
+    /// adapters a profile omits.
+    fn plugin_app(fade: bool, hud: bool) -> App {
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .init_resource::<EventLog>()
+            .init_resource::<crate::entity_table::EntityTable>()
+            .add_plugins(CutsceneEventPlugin);
+        if fade {
+            app.add_plugins(ScreenFadePresentationPlugin);
+        }
+        if hud {
+            app.add_plugins(CutsceneHudSuppressionPlugin);
+        }
+        settle_programs(&mut app);
+        app
+    }
+
+    /// The plugin's DAT loader runs on the first frame; the synthetic programs go in after it.
+    fn settle_programs(app: &mut App) {
+        step(app, 0.0);
+        app.insert_resource(synthetic_programs());
+    }
+
+    fn lock(app: &mut App, lock: bool) {
+        push(
+            app,
+            ViewerEvent::Cutscene {
+                cue: CutsceneCue::CameraLock { lock },
+            },
+        );
+    }
+
+    #[test]
+    fn events_complete_and_release_with_no_presentation() {
+        let mut app = plugin_app(false, false);
+        push(&mut app, ViewerEvent::CutsceneStarted { event_id: 599 });
+        lock(&mut app, true);
+        push(&mut app, fade_cue(SCHEDULER_TAG_FADE_OUT));
+        step(&mut app, FADE_FRAMES as f32);
+        assert!(app.world().resource::<CutsceneMode>().camera_locked);
+        assert_eq!(app.world().resource::<ScreenFade>().opacity(), 1.0);
+
+        push(&mut app, ViewerEvent::CutsceneEnded);
+        step(&mut app, FADE_FRAMES as f32);
+        let mode = app.world().resource::<CutsceneMode>();
+        assert!(!mode.active && !mode.camera_locked, "input released");
+        assert!(app.world().resource::<ScreenFade>().is_clear());
+        let mut overlays = app
+            .world_mut()
+            .query_filtered::<(), With<ScreenFadeOverlay>>();
+        assert_eq!(overlays.iter(app.world()).count(), 0);
+        assert!(app.world().get_resource::<HudHidden>().is_none());
+    }
+
+    #[test]
+    fn the_full_group_draws_the_fade_the_frame_control_settles_it() {
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .init_resource::<EventLog>()
+            .init_resource::<crate::entity_table::EntityTable>()
+            .add_plugins(CutscenePlugins);
+        settle_programs(&mut app);
+        push(&mut app, ViewerEvent::CutsceneStarted { event_id: 599 });
+        push(&mut app, fade_cue(SCHEDULER_TAG_FADE_OUT));
+        step(&mut app, FADE_FRAMES as f32);
+        assert_eq!(overlay_alpha(&mut app), 1.0);
+        let mut overlays = app
+            .world_mut()
+            .query_filtered::<(), With<ScreenFadeOverlay>>();
+        assert_eq!(overlays.iter(app.world()).count(), 1, "one overlay");
+    }
+
+    #[test]
+    fn cutscene_suppression_leaves_a_manual_hide_in_place() {
+        let mut app = plugin_app(false, true);
+        app.world_mut().resource_mut::<HudHidden>().manual = true;
+        push(&mut app, ViewerEvent::CutsceneStarted { event_id: 599 });
+        lock(&mut app, true);
+        step(&mut app, 1.0);
+        assert!(app.world().resource::<HudHidden>().cutscene);
+        push(&mut app, ViewerEvent::CutsceneEnded);
+        step(&mut app, 1.0);
+        let hidden = app.world().resource::<HudHidden>();
+        assert!(!hidden.cutscene);
+        assert!(hidden.manual, "the player's hide survives the event");
+    }
+
+    #[test]
+    fn back_to_back_events_each_lock_and_release() {
+        let mut app = plugin_app(false, true);
+        for event_id in [599, 600] {
+            push(&mut app, ViewerEvent::CutsceneStarted { event_id });
+            lock(&mut app, true);
+            step(&mut app, 1.0);
+            assert!(app.world().resource::<HudHidden>().cutscene);
+            push(&mut app, ViewerEvent::CutsceneEnded);
+            step(&mut app, 1.0);
+            assert!(!app.world().resource::<CutsceneMode>().camera_locked);
+            assert!(!app.world().resource::<HudHidden>().cutscene);
+        }
+    }
+
+    #[test]
+    fn the_session_boundary_release_clears_control_but_not_a_manual_hide() {
+        let mut app = plugin_app(true, true);
+        app.world_mut().resource_mut::<HudHidden>().manual = true;
+        push(&mut app, ViewerEvent::CutsceneStarted { event_id: 599 });
+        lock(&mut app, true);
+        push(&mut app, fade_cue(SCHEDULER_TAG_FADE_OUT));
+        step(&mut app, FADE_FRAMES as f32);
+        app.world_mut()
+            .resource_mut::<EventNameOverrides>()
+            .set(7, "Name".into());
+
+        app.world_mut()
+            .run_system_cached(release_cutscene_control)
+            .unwrap();
+        let mode = app.world().resource::<CutsceneMode>();
+        assert!(!mode.active && !mode.camera_locked);
+        assert!(app.world().resource::<ScreenFade>().is_clear());
+        assert!(app
+            .world()
+            .resource::<EventNameOverrides>()
+            .get(7)
+            .is_none());
+        let hidden = app.world().resource::<HudHidden>();
+        assert!(!hidden.cutscene && hidden.manual);
+        step(&mut app, 1.0);
+        assert_eq!(overlay_alpha(&mut app), 0.0);
+    }
+
+    #[test]
+    fn the_release_runs_without_the_hud_adapter() {
+        let mut app = plugin_app(false, false);
+        app.world_mut()
+            .run_system_cached(release_cutscene_control)
+            .unwrap();
+        assert!(!app.world().resource::<CutsceneMode>().active);
     }
 }

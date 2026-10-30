@@ -540,7 +540,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             drain_particle_simulator,
             drain_zone_sfx,
             drain_weather_particles,
-            drain_cutscene_state,
+            kuluu_render::cutscene::release_cutscene_control,
             kuluu_render::hud::item_detail::drain_auto_sorted_inventory,
         ),
     );
@@ -927,19 +927,6 @@ fn despawn_ingame_entities(
     animation_blends.by_id.clear();
 
     tracing::info!(count, "OnExit(InGame): despawned scoped entities");
-}
-
-/// The cutscene fade latches by design, so its release has to be reachable from the session
-/// boundary too — a black screen with no driver left is the one failure this feature must
-/// not be able to reach.
-fn drain_cutscene_state(
-    mut mode: ResMut<kuluu_render::CutsceneMode>,
-    mut fade: ResMut<kuluu_render::ScreenFade>,
-    mut hud_hidden: ResMut<kuluu_render::hud_hide::HudHidden>,
-) {
-    *mode = kuluu_render::CutsceneMode::default();
-    fade.clear();
-    hud_hidden.cutscene = false;
 }
 
 fn drain_entity_table(mut table: ResMut<kuluu_render::entity_table::EntityTable>) {
