@@ -284,14 +284,14 @@ mod tests {
     #[test]
     fn hovering_or_declining_does_not_mark_seen() {
         let (mut app, mut rx) = app_with_queue(4);
-        set_menu(&mut app, &[MenuKind::Root, MenuKind::KeyItems]);
+        set_menu(&mut app, &[MenuKind::Root, MenuKind::KeyItems { section: None }]);
         app.update();
         set_menu(
             &mut app,
-            &[MenuKind::Root, MenuKind::KeyItems, MenuKind::KeyItemExamine { id: 5 }],
+            &[MenuKind::Root, MenuKind::KeyItems { section: None }, MenuKind::KeyItemExamine { id: 5 }],
         );
         app.update();
-        set_menu(&mut app, &[MenuKind::Root, MenuKind::KeyItems]);
+        set_menu(&mut app, &[MenuKind::Root, MenuKind::KeyItems { section: None }]);
         app.update();
         assert!(pending(&app).is_empty());
         assert!(sent(&mut rx).is_empty());
@@ -302,12 +302,12 @@ mod tests {
         let (mut app, mut rx) = app_with_queue(4);
         set_menu(
             &mut app,
-            &[MenuKind::Root, MenuKind::KeyItems, MenuKind::KeyItemDetail { id: 5 }],
+            &[MenuKind::Root, MenuKind::KeyItems { section: None }, MenuKind::KeyItemDetail { id: 5 }],
         );
         app.update();
         assert_eq!(pending(&app), [5]);
         assert!(sent(&mut rx).is_empty(), "held while the detail is open");
-        set_menu(&mut app, &[MenuKind::Root, MenuKind::KeyItems]);
+        set_menu(&mut app, &[MenuKind::Root, MenuKind::KeyItems { section: None }]);
         app.update();
         assert_eq!(sent(&mut rx), [(0, vec![5])]);
     }
@@ -315,7 +315,7 @@ mod tests {
     #[test]
     fn zone_change_and_logout_close_the_examine_panes() {
         let (mut app, _rx) = phased_app(true);
-        let detail = [MenuKind::Root, MenuKind::KeyItems, MenuKind::KeyItemDetail { id: 5 }];
+        let detail = [MenuKind::Root, MenuKind::KeyItems { section: None }, MenuKind::KeyItemDetail { id: 5 }];
         let kinds = |app: &App| match app.world().resource::<InputMode>() {
             InputMode::Menu(stack) => stack.levels.iter().map(|l| l.kind).collect::<Vec<_>>(),
             _ => Vec::new(),
@@ -328,17 +328,17 @@ mod tests {
             .snapshot
             .zone_generation += 1;
         app.update();
-        assert_eq!(kinds(&app), [MenuKind::Root, MenuKind::KeyItems]);
+        assert_eq!(kinds(&app), [MenuKind::Root, MenuKind::KeyItems { section: None }]);
 
         set_menu(
             &mut app,
-            &[MenuKind::Root, MenuKind::KeyItems, MenuKind::KeyItemExamine { id: 5 }],
+            &[MenuKind::Root, MenuKind::KeyItems { section: None }, MenuKind::KeyItemExamine { id: 5 }],
         );
         app.world_mut()
             .resource_mut::<NextState<AppPhase>>()
             .set(AppPhase::Launcher);
         app.update();
-        assert_eq!(kinds(&app), [MenuKind::Root, MenuKind::KeyItems]);
+        assert_eq!(kinds(&app), [MenuKind::Root, MenuKind::KeyItems { section: None }]);
     }
 
     #[test]

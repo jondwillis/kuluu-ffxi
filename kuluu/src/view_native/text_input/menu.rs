@@ -287,6 +287,10 @@ pub(super) fn confirm_menu_at_cursor(
                 stack.push(MenuKind::KeyItemExamine { id });
                 return None;
             }
+            if let A::KeyItemCategory { section } = action {
+                stack.push(MenuKind::KeyItems { section });
+                return None;
+            }
             if let Some(sub_action) = sub_target_action_for(action) {
                 // Retail's sub-target confirm step: the cursor always shows,
                 // seeded on the current target when it passes the mask, else
@@ -1114,7 +1118,7 @@ mod menu_key_tests {
             .collect();
         let mut world = marker_world();
         let mut stack = MenuStack::root();
-        stack.push(MenuKind::KeyItems);
+        stack.push(MenuKind::KeyItems { section: Some(1) });
         stack.current_mut().unwrap().cursor = 1;
         let mut press = |harness: &mut Harness, stack: &mut MenuStack, key: Key, code| {
             harness.key(&key, code, stack, world.resource_mut::<MapMarkers>())
@@ -1128,22 +1132,60 @@ mod menu_key_tests {
         press(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
         assert_eq!(
             kinds(&stack),
-            [MenuKind::Root, MenuKind::KeyItems, MenuKind::KeyItemDetail { id: 1738 }]
+            [
+                MenuKind::Root,
+                MenuKind::KeyItems { section: Some(1) },
+                MenuKind::KeyItemDetail { id: 1738 }
+            ]
         );
         press(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
         assert_eq!(stack.current().unwrap().kind, MenuKind::KeyItemDetail { id: 1738 });
 
         press(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
-        assert_eq!(kinds(&stack), [MenuKind::Root, MenuKind::KeyItems]);
+        assert_eq!(kinds(&stack), [MenuKind::Root, MenuKind::KeyItems { section: Some(1) }]);
         assert_eq!(stack.current().unwrap().cursor, 1, "list cursor kept");
 
         press(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
         press(&mut harness, &mut stack, Key::ArrowDown, KeyCode::ArrowDown);
         press(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
-        assert_eq!(kinds(&stack), [MenuKind::Root, MenuKind::KeyItems], "No returns");
+        assert_eq!(
+            kinds(&stack),
+            [MenuKind::Root, MenuKind::KeyItems { section: Some(1) }],
+            "No returns"
+        );
         assert_eq!(stack.current().unwrap().cursor, 1);
         assert!(harness._cmd_rx.try_recv().is_err(), "the router sends nothing");
         assert!(harness.scene_state.local_toasts.is_empty(), "no chat echo");
+    }
+
+    /// kuluu-next-zdd.4: a category row opens its section; Escape returns to
+    /// the categories with the cursor kept.
+    #[test]
+    fn key_item_category_opens_its_section() {
+        use kuluu_render::hud::menu::{DynamicMenuAction, DynamicMenuRow};
+        let mut harness = Harness::new();
+        harness.dynamic.rows = ["Temporary Key Items", "Permanent Key Items"]
+            .into_iter()
+            .enumerate()
+            .map(|(i, label)| DynamicMenuRow {
+                label: label.into(),
+                action: DynamicMenuAction::KeyItemCategory {
+                    section: Some(i as u8),
+                },
+            })
+            .collect();
+        let mut world = marker_world();
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::KeyItemCategories);
+        stack.current_mut().unwrap().cursor = 1;
+        harness.key(&Key::Enter, KeyCode::Enter, &mut stack, world.resource_mut::<MapMarkers>());
+        assert_eq!(
+            stack.current().unwrap().kind,
+            MenuKind::KeyItems { section: Some(1) }
+        );
+        harness.key(&Key::Escape, KeyCode::Escape, &mut stack, world.resource_mut::<MapMarkers>());
+        assert_eq!(stack.current().unwrap().kind, MenuKind::KeyItemCategories);
+        assert_eq!(stack.current().unwrap().cursor, 1);
     }
 
     #[test]

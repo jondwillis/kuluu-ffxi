@@ -300,7 +300,16 @@ pub enum MenuKind {
 
     Items,
 
-    KeyItems,
+    /// Key Items category page (Temporary, Permanent, ... from the install's
+    /// key-item table); each row opens [`MenuKind::KeyItems`] for its section.
+    KeyItemCategories,
+
+    /// Owned key items of one category (`section` indexes the table's
+    /// sections). `None` lists every owned key item: the fallback when the
+    /// install's table has no sections.
+    KeyItems {
+        section: Option<u8>,
+    },
 
     /// Retail Command Menu "Items": only items that can actually be used
     /// right now (LSB 0x037 semantics — see `hud::menu::item_usable_now`),

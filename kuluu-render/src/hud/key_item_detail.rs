@@ -25,6 +25,12 @@ pub fn key_item_in_text_name(id: u16, texts: Option<&KeyItemDescriptions>) -> St
         .unwrap_or_else(|| super::menu::key_item_row_label(id, true))
 }
 
+/// List rows and the detail heading: the in-text name with its first letter
+/// capitalised ("Job gesture: warrior", reference frame 39).
+pub fn key_item_display_name(id: u16, texts: Option<&KeyItemDescriptions>) -> String {
+    capitalise_first(&key_item_in_text_name(id, texts))
+}
+
 /// Frame 40: `Examine job gesture: warrior?`.
 pub fn key_item_examine_prompt(id: u16, texts: Option<&KeyItemDescriptions>) -> String {
     format!("Examine {}?", key_item_in_text_name(id, texts))
@@ -34,7 +40,7 @@ pub fn key_item_examine_prompt(id: u16, texts: Option<&KeyItemDescriptions>) -> 
 /// description lines as stored. A leading empty description line (older story
 /// items) is kept. An id without a description yields only the name line.
 pub fn key_item_detail_lines(id: u16, texts: Option<&KeyItemDescriptions>) -> Vec<String> {
-    let name = capitalise_first(&key_item_in_text_name(id, texts));
+    let name = key_item_display_name(id, texts);
     let mut lines = vec![format!("\u{2022} {name}")];
     let description = texts
         .and_then(|t| t.0.get(id))
@@ -67,6 +73,7 @@ mod tests {
             1738,
             KeyItemText {
                 category: 2,
+                section: Some(1),
                 name: "job gesture: warrior".into(),
                 description: vec!["Strike a pose befitting a mighty".into(), "warrior.".into()],
             },

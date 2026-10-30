@@ -782,7 +782,10 @@ pub(super) fn apply_slash_outcome(
                 kuluu_render::MenuKind::Magic => "Magic".into(),
                 kuluu_render::MenuKind::Abilities => "Abilities".into(),
                 kuluu_render::MenuKind::Items => "Items".into(),
-                kuluu_render::MenuKind::KeyItems => "Key Items".into(),
+                kuluu_render::MenuKind::KeyItemCategories => "Key Items".into(),
+                kuluu_render::MenuKind::KeyItems { section } => {
+                    format!("KeyItems({section:?})").into()
+                }
                 kuluu_render::MenuKind::UsableItems => "Items (usable)".into(),
                 kuluu_render::MenuKind::Equipment => "Equipment".into(),
                 kuluu_render::MenuKind::Root => "Root".into(),

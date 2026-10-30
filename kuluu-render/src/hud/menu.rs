@@ -115,8 +115,13 @@ pub enum DynamicMenuAction {
         item_no: u16,
     },
 
-    /// Terminal Key Items row; selecting it echoes the name to chat, and
-    /// cursoring over it marks the key item seen on menu close (c2s 0x064).
+    /// Key Items category row: opens that section's item list.
+    KeyItemCategory {
+        section: Option<u8>,
+    },
+
+    /// Terminal Key Items row; selecting it opens the examine confirm
+    /// (kuluu-next-zdd.3).
     KeyItem {
         id: u16,
     },
@@ -417,7 +422,8 @@ pub fn is_dynamic(kind: MenuKind) -> bool {
         MenuKind::Magic
             | MenuKind::Abilities
             | MenuKind::Items
-            | MenuKind::KeyItems
+            | MenuKind::KeyItemCategories
+            | MenuKind::KeyItems { .. }
             | MenuKind::UsableItems
             | MenuKind::ItemAction { .. }
             | MenuKind::EquipSlot(_)
@@ -527,7 +533,7 @@ fn empty_dynamic_hint(kind: MenuKind) -> &'static str {
         MenuKind::Magic => "(no spells learned yet)",
         MenuKind::Abilities => "(no abilities available — wrong job?)",
         MenuKind::Items => "(bag empty)",
-        MenuKind::KeyItems => "(no key items)",
+        MenuKind::KeyItems { .. } => KEY_ITEMS_EMPTY,
         MenuKind::UsableItems => "(no usable items)",
         MenuKind::ItemAction { .. } => "(item no longer in this bag)",
         MenuKind::EquipSlot(_) => "(no equippable items for this slot)",
@@ -562,7 +568,7 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
         MenuKind::Magic => &["(Magic — data pending)"],
         MenuKind::Abilities => &["(Abilities — data pending)"],
         MenuKind::Items => ITEMS_ENTRIES_STUB,
-        MenuKind::KeyItems => &[],
+        MenuKind::KeyItemCategories | MenuKind::KeyItems { .. } => &[],
         MenuKind::UsableItems => &[],
 
         MenuKind::Equipment => EQUIPMENT_ENTRIES,
@@ -595,7 +601,7 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         MenuKind::Magic => "Magic",
         MenuKind::Abilities => "Abilities",
         MenuKind::Items => "Items",
-        MenuKind::KeyItems => "Key Items",
+        MenuKind::KeyItemCategories | MenuKind::KeyItems { .. } => "Key Items",
         MenuKind::UsableItems => "Items",
         MenuKind::ItemAction { .. } => "Item",
         MenuKind::ItemDropConfirm { .. } => "Drop",
@@ -621,7 +627,7 @@ pub fn root_child_kind(label: &str) -> Option<MenuKind> {
         "Magic" => MenuKind::Magic,
         "Abilities" => MenuKind::Abilities,
         "Items" => MenuKind::Items,
-        "Key Items" => MenuKind::KeyItems,
+        "Key Items" => MenuKind::KeyItemCategories,
         "Equipment" => MenuKind::Equipment,
         "Status" => MenuKind::Status,
         ROOT_COMMUNICATION => MenuKind::Communication,
@@ -679,9 +685,10 @@ fn pane_width_for(kind: MenuKind) -> f32 {
         MenuKind::Config | MenuKind::Graphics | MenuKind::GraphicsDlss => GRAPHICS_PANE_WIDTH,
         // Retail pre-wraps key-item descriptions at about 32 columns and the
         // examine prompt carries the full in-text name; 220px clipped both.
-        MenuKind::KeyItems | MenuKind::KeyItemExamine { .. } | MenuKind::KeyItemDetail { .. } => {
-            GRAPHICS_PANE_WIDTH
-        }
+        MenuKind::KeyItemCategories
+        | MenuKind::KeyItems { .. }
+        | MenuKind::KeyItemExamine { .. }
+        | MenuKind::KeyItemDetail { .. } => GRAPHICS_PANE_WIDTH,
         _ => MENU_PANE_WIDTH,
     }
 }
@@ -771,6 +778,7 @@ pub fn refresh_dynamic_menu_rows(
     scene: Res<crate::snapshot::SceneState>,
     sort: Res<crate::hud::item_detail::SortOptions>,
     active_bag: Res<crate::hud::item_screen::ItemScreenContainer>,
+    key_item_texts: Option<Res<super::key_item_detail::KeyItemDescriptions>>,
     mut dynamic: ResMut<DynamicMenu>,
 ) {
     let active_kind = match &*mode {
@@ -823,7 +831,8 @@ pub fn refresh_dynamic_menu_rows(
             out
         }
         MenuKind::Items => inventory_rows(snap, active_bag.0, sort.auto),
-        MenuKind::KeyItems => key_item_rows(snap),
+        MenuKind::KeyItemCategories => key_item_category_rows(key_item_texts.as_deref()),
+        MenuKind::KeyItems { section } => key_item_rows(snap, key_item_texts.as_deref(), section),
         MenuKind::EmoteList => emote_rows(snap),
         MenuKind::UsableItems => usable_item_rows(snap),
         MenuKind::ItemAction {
@@ -926,20 +935,73 @@ fn order_dynamic_rows(kind: MenuKind, auto_sort: bool, rows: &mut [DynamicMenuRo
         // tables together (whether retail sections match the tables is an
         // open question, bead kuluu-h7x retail_unknowns). Emotes keep the
         // scraped-table (id) order.
-        MenuKind::ItemAction { .. } | MenuKind::KeyItems | MenuKind::EmoteList => {}
+        MenuKind::ItemAction { .. }
+        | MenuKind::KeyItemCategories
+        | MenuKind::KeyItems { .. }
+        | MenuKind::EmoteList => {}
         _ => rows.sort_by(|a, b| a.label.cmp(&b.label)),
     }
 }
 
-/// One row per owned key item, ascending global id, name from the scraped LSB
-/// table, unseen ids suffixed with [`KEY_ITEM_UNSEEN_SUFFIX`].
-pub fn key_item_rows(snap: &kuluu_snapshot::SceneSnapshot) -> Vec<DynamicMenuRow> {
-    let mut ids: Vec<u16> = snap.key_items.clone();
+/// Empty category text (kuluu-next-zdd.4, reference frames 36 and 12).
+pub const KEY_ITEMS_EMPTY: &str = "You do not possess any key items.";
+
+/// Every category of the install's key-item table, owned or not, in table
+/// order (kuluu-next-zdd.4). Without sections, one row opens the flat list.
+pub fn key_item_category_rows(
+    texts: Option<&super::key_item_detail::KeyItemDescriptions>,
+) -> Vec<DynamicMenuRow> {
+    let sections = texts.map(|t| t.0.sections()).unwrap_or_default();
+    if sections.is_empty() {
+        return vec![DynamicMenuRow {
+            label: "Key Items".to_string(),
+            action: DynamicMenuAction::KeyItemCategory { section: None },
+        }];
+    }
+    sections
+        .iter()
+        .enumerate()
+        .filter_map(|(i, name)| {
+            Some(DynamicMenuRow {
+                label: name.clone(),
+                action: DynamicMenuAction::KeyItemCategory {
+                    section: Some(u8::try_from(i).ok()?),
+                },
+            })
+        })
+        .collect()
+}
+
+/// Owned key items of one section (every owned id for `None`), ascending
+/// global id. Names are the retail in-text names with the first letter
+/// capitalised, else the scraped LSB names; unseen ids carry
+/// [`KEY_ITEM_UNSEEN_SUFFIX`].
+pub fn key_item_rows(
+    snap: &kuluu_snapshot::SceneSnapshot,
+    texts: Option<&super::key_item_detail::KeyItemDescriptions>,
+    section: Option<u8>,
+) -> Vec<DynamicMenuRow> {
+    let mut ids: Vec<u16> = snap
+        .key_items
+        .iter()
+        .copied()
+        .filter(|&id| {
+            section.is_none() || texts.and_then(|t| t.0.get(id)).and_then(|t| t.section) == section
+        })
+        .collect();
     ids.sort_unstable();
     ids.into_iter()
-        .map(|id| DynamicMenuRow {
-            label: key_item_row_label(id, snap.key_items_seen.binary_search(&id).is_ok()),
-            action: DynamicMenuAction::KeyItem { id },
+        .map(|id| {
+            let name = super::key_item_detail::key_item_display_name(id, texts);
+            let seen = snap.key_items_seen.binary_search(&id).is_ok();
+            DynamicMenuRow {
+                label: if seen {
+                    name
+                } else {
+                    format!("{name}{KEY_ITEM_UNSEEN_SUFFIX}")
+                },
+                action: DynamicMenuAction::KeyItem { id },
+            }
         })
         .collect()
 }
@@ -1317,6 +1379,12 @@ pub fn update_main_menu(
                 kind: MenuKind::KeyItemExamine { id },
                 ..
             }) => super::key_item_detail::key_item_examine_prompt(*id, key_item_texts),
+            Some(PaneView {
+                kind: MenuKind::KeyItems { section: Some(s) },
+                ..
+            }) => key_item_texts
+                .and_then(|t| t.0.sections().get(usize::from(*s)).cloned())
+                .unwrap_or_else(|| menu_title(MenuKind::KeyItems { section: None }).to_string()),
             Some(view) => root_aware_title(view, &dynamic),
             None => String::new(),
         };
@@ -1381,7 +1449,10 @@ pub fn update_main_menu(
             &scene.snapshot,
         );
 
-        let is_cursor = view.cursor == list_idx;
+        // The reference empty-category text has no cursor (frame 36).
+        let empty_key_items =
+            matches!(view.kind, MenuKind::KeyItems { .. }) && dynamic.rows.is_empty();
+        let is_cursor = view.cursor == list_idx && !empty_key_items;
         let disabled = view.kind == MenuKind::Root && root_entry_disabled(&label_owned);
         // The narrow root column has room for one cursor cell, so its longest
         // label ("Communication") stays inside the pane (kuluu-next-q7y.12).
@@ -1974,7 +2045,10 @@ mod tests {
             crate::hud::item_screen::ITEM_LIST_ROWS
         );
         assert_eq!(list_page_rows(MenuKind::Magic), DYNAMIC_VISIBLE_ROWS);
-        assert_eq!(list_page_rows(MenuKind::KeyItems), DYNAMIC_VISIBLE_ROWS);
+        assert_eq!(
+            list_page_rows(MenuKind::KeyItems { section: None }),
+            DYNAMIC_VISIBLE_ROWS
+        );
     }
 
     #[test]
@@ -2432,7 +2506,7 @@ mod tests {
             key_items_seen: vec![8],
             ..Default::default()
         };
-        let rows = key_item_rows(&snap);
+        let rows = key_item_rows(&snap, None, None);
         assert_eq!(
             labels(&rows),
             [
@@ -2443,11 +2517,80 @@ mod tests {
         assert_eq!(rows[0].action, DynamicMenuAction::KeyItem { id: 1 });
 
         let mut rows = rows;
-        order_dynamic_rows(MenuKind::KeyItems, true, &mut rows);
+        order_dynamic_rows(MenuKind::KeyItems { section: None }, true, &mut rows);
         assert_eq!(
             rows[0].action,
             DynamicMenuAction::KeyItem { id: 1 },
             "key items keep id order, never alphabetical"
+        );
+    }
+
+    fn sectioned_texts() -> crate::hud::key_item_detail::KeyItemDescriptions {
+        use ffxi_dat::{KeyItemText, KeyItemTextTable};
+        let row = |section, name: &str| KeyItemText {
+            category: 2,
+            section: Some(section),
+            name: name.into(),
+            description: Vec::new(),
+        };
+        let entries = [
+            (1, row(0, "Zeruhn report")),
+            (1738, row(1, "job gesture: warrior")),
+            (1739, row(1, "job gesture: monk")),
+        ]
+        .into_iter()
+        .collect();
+        crate::hud::key_item_detail::KeyItemDescriptions(KeyItemTextTable::from_parts(
+            entries,
+            vec!["Temporary Key Items".into(), "Permanent Key Items".into()],
+        ))
+    }
+
+    #[test]
+    fn key_item_categories_list_every_section_owned_or_not() {
+        let texts = sectioned_texts();
+        let rows = key_item_category_rows(Some(&texts));
+        assert_eq!(labels(&rows), ["Temporary Key Items", "Permanent Key Items"]);
+        assert_eq!(
+            rows[1].action,
+            DynamicMenuAction::KeyItemCategory { section: Some(1) }
+        );
+        let fallback = key_item_category_rows(None);
+        assert_eq!(
+            fallback[0].action,
+            DynamicMenuAction::KeyItemCategory { section: None },
+            "without sections one row opens the flat list"
+        );
+    }
+
+    #[test]
+    fn key_item_rows_filter_by_section_with_retail_names() {
+        let texts = sectioned_texts();
+        let snap = kuluu_snapshot::SceneSnapshot {
+            key_items: vec![1739, 1, 1738],
+            key_items_seen: vec![1738],
+            ..Default::default()
+        };
+        let rows = key_item_rows(&snap, Some(&texts), Some(1));
+        assert_eq!(
+            labels(&rows),
+            [
+                "Job gesture: warrior",
+                format!("Job gesture: monk{KEY_ITEM_UNSEEN_SUFFIX}").as_str()
+            ]
+        );
+        let temporary = key_item_rows(&snap, Some(&texts), Some(0));
+        assert_eq!(temporary.len(), 1);
+        let empty = sectioned_texts();
+        let none_owned = key_item_rows(&Default::default(), Some(&empty), Some(1));
+        assert!(none_owned.is_empty());
+        assert_eq!(
+            entry_label(
+                MenuKind::KeyItems { section: Some(1) },
+                0,
+                &DynamicMenu::default()
+            ),
+            KEY_ITEMS_EMPTY
         );
     }
 

@@ -57,6 +57,9 @@ pub enum KeyItemTextError {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct KeyItemText {
     pub category: u32,
+    /// Index into [`KeyItemTextTable::sections`]: the menu category whose
+    /// header row follows this row. `None` after the last header.
+    pub section: Option<u8>,
     /// The in-text name, as the game writes it mid-sentence ("job gesture: warrior").
     pub name: String,
     /// Lines split at the table's explicit newlines; a leading empty line is kept.
@@ -112,9 +115,11 @@ fn text(entry: &[u8], index: usize) -> Option<String> {
     }
 }
 
-pub fn parse_key_item_text(
-    dat_bytes: &[u8],
-) -> Result<BTreeMap<u16, KeyItemText>, KeyItemTextError> {
+/// Section header rows carry id 0 and a `-` name prefix ("-Permanent Key
+/// Items"); each header closes the rows since the previous header.
+const SECTION_PREFIX: char = '-';
+
+pub fn parse_key_item_text(dat_bytes: &[u8]) -> Result<KeyItemTextTable, KeyItemTextError> {
     if dat_bytes.get(..MAGIC.len()) != Some(MAGIC.as_slice()) {
         return Err(KeyItemTextError::NotDmsg);
     }
@@ -147,12 +152,27 @@ pub fn parse_key_item_text(
         body.to_vec()
     };
 
-    let mut table = BTreeMap::new();
+    let mut table: BTreeMap<u16, KeyItemText> = BTreeMap::new();
+    let mut sections: Vec<String> = Vec::new();
+    let mut open_section: Vec<u16> = Vec::new();
     for entry in body.chunks_exact(entry_size as usize).take(count as usize) {
         let Some(id) = integer(entry, FIELD_ID) else {
             continue;
         };
-        if id == HEADER_ROW_ID || id > u32::from(u16::MAX) {
+        if id == HEADER_ROW_ID {
+            let header = text(entry, FIELD_NAME).unwrap_or_default();
+            if let Some(name) = header.strip_prefix(SECTION_PREFIX) {
+                let index = u8::try_from(sections.len()).ok();
+                for id in open_section.drain(..) {
+                    if let Some(row) = table.get_mut(&id) {
+                        row.section = index;
+                    }
+                }
+                sections.push(name.to_string());
+            }
+            continue;
+        }
+        if id > u32::from(u16::MAX) {
             continue;
         }
         let (Some(category), Some(name), Some(description)) = (
@@ -166,25 +186,40 @@ pub fn parse_key_item_text(
             id as u16,
             KeyItemText {
                 category,
+                section: None,
                 name,
                 description: description.split('\n').map(str::to_string).collect(),
             },
         );
+        open_section.push(id as u16);
     }
-    Ok(table)
+    Ok(KeyItemTextTable {
+        entries: table,
+        sections,
+    })
 }
 
 /// The installed client's key-item names and descriptions, keyed by the id
 /// `vendor/server/data/enums/key_item.yaml` uses. Empty when the DAT is
 /// missing or malformed.
-#[derive(Debug, Default, Clone)]
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct KeyItemTextTable {
     entries: BTreeMap<u16, KeyItemText>,
+    sections: Vec<String>,
 }
 
 impl KeyItemTextTable {
     pub fn from_entries(entries: BTreeMap<u16, KeyItemText>) -> Self {
-        Self { entries }
+        Self::from_parts(entries, Vec::new())
+    }
+
+    pub fn from_parts(entries: BTreeMap<u16, KeyItemText>, sections: Vec<String>) -> Self {
+        Self { entries, sections }
+    }
+
+    /// Menu category names in table order, without the `-` header prefix.
+    pub fn sections(&self) -> &[String] {
+        &self.sections
     }
 
     pub fn open_from_root(root: &DatRoot) -> KeyItemTextTable {
@@ -212,7 +247,7 @@ impl KeyItemTextTable {
             }
         };
         match parse_key_item_text(&bytes) {
-            Ok(entries) => KeyItemTextTable { entries },
+            Ok(table) => table,
             Err(e) => {
                 eprintln!("key item text: {} rejected ({e})", path.display());
                 KeyItemTextTable::default()
@@ -312,7 +347,7 @@ mod tests {
         );
         let table = parse_key_item_text(&bytes).unwrap();
         assert_eq!(table.len(), 1, "the id-0 header row is skipped");
-        let row = &table[&1738];
+        let row = table.get(1738).unwrap();
         assert_eq!(row.category, 2);
         assert_eq!(row.name, "job gesture: warrior");
         assert_eq!(
@@ -325,7 +360,30 @@ mod tests {
     fn leading_empty_line_is_kept() {
         let bytes = synth_table(false, &[(1, 1, "Zeruhn report", "\n\"The Galka,")]);
         let table = parse_key_item_text(&bytes).unwrap();
-        assert_eq!(table[&1].description, ["", "\"The Galka,"]);
+        assert_eq!(table.get(1).unwrap().description, ["", "\"The Galka,"]);
+    }
+
+    #[test]
+    fn each_section_header_closes_the_rows_before_it() {
+        let bytes = synth_table(
+            true,
+            &[
+                (0, 3, "in-text name", "English Description"),
+                (1, 1, "Zeruhn report", "a"),
+                (0, 2, "-Temporary Key Items", ""),
+                (8, 3, "airship pass", "b"),
+                (1738, 2, "job gesture: warrior", "c"),
+                (0, 2, "-Permanent Key Items", ""),
+                (9, 2, "trailing row", "d"),
+            ],
+        );
+        let table = parse_key_item_text(&bytes).unwrap();
+        assert_eq!(table.sections(), ["Temporary Key Items", "Permanent Key Items"]);
+        let section = |id| table.get(id).unwrap().section;
+        assert_eq!(section(1), Some(0));
+        assert_eq!(section(8), Some(1));
+        assert_eq!(section(1738), Some(1));
+        assert_eq!(section(9), None, "no header follows the last row");
     }
 
     #[test]
@@ -358,5 +416,9 @@ mod tests {
             row.description.first().map(String::as_str),
             Some("Strike a pose befitting a mighty")
         );
+        let sections = table.sections();
+        assert_eq!(sections.first().map(String::as_str), Some("Temporary Key Items"));
+        let permanent = sections.iter().position(|s| s == "Permanent Key Items");
+        assert_eq!(row.section.map(usize::from), permanent);
     }
 }

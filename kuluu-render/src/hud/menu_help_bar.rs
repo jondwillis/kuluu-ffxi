@@ -172,7 +172,7 @@ fn root_entry_help(label: &str) -> &'static str {
         "Magic" => "Cast magic.",
         "Abilities" => "Use abilities.",
         "Items" => "Use an item.",
-        "Key Items" => "Check key items.",
+        "Key Items" => "View list of key items. Key items cannot be traded or dropped.",
         "Equipment" => "Change equipment.",
         "Status" => "Check current status.",
         "Party" => "Organize your party.",
@@ -196,7 +196,9 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
         MenuKind::Items | MenuKind::UsableItems => "Select an item.".to_string(),
         MenuKind::Magic => "Select a spell.".to_string(),
         MenuKind::Abilities => "Select an ability.".to_string(),
-        MenuKind::KeyItems => "Select a key item.".to_string(),
+        // Blank on the category page and item lists (kuluu-next-zdd.4 frames
+        // 04-12), as on the examine panes below.
+        MenuKind::KeyItemCategories | MenuKind::KeyItems { .. } => String::new(),
         MenuKind::Equipment | MenuKind::EquipSlot(_) => "Select equipment.".to_string(),
         // Use / Drop wording per .agents/skills/retail-observe/references/2026-09-11-items-window.md;
         // the move rows have no retail counterpart in that capture's bag layout.
