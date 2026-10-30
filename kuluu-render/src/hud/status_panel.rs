@@ -25,6 +25,7 @@ pub enum StatusEntryKind {
     PlayTime,
     MeritPoints,
     JobPoints,
+    AlterEgoPoints,
 }
 
 pub const STATUS_ENTRIES: &[StatusEntry] = &[
@@ -45,17 +46,17 @@ pub const STATUS_ENTRIES: &[StatusEntry] = &[
     },
     StatusEntry {
         kind: StatusEntryKind::CombatSkill,
-        label: "Combat Skill",
+        label: "Combat Skl.",
         enabled: true,
     },
     StatusEntry {
         kind: StatusEntryKind::MagicSkill,
-        label: "Magic Skill",
+        label: "Magic Skl.",
         enabled: true,
     },
     StatusEntry {
         kind: StatusEntryKind::CraftSkill,
-        label: "Craft Skill",
+        label: "Craft Skl.",
         enabled: true,
     },
     StatusEntry {
@@ -86,9 +87,26 @@ pub const STATUS_ENTRIES: &[StatusEntry] = &[
     StatusEntry {
         kind: StatusEntryKind::JobPoints,
         label: "Job Points",
-        enabled: true,
+        enabled: false,
+    },
+    StatusEntry {
+        kind: StatusEntryKind::AlterEgoPoints,
+        label: "Alter Ego Points",
+        enabled: false,
     },
 ];
+
+/// Main jobs without a magic skill (JOBTYPE ids): WAR, MNK, THF, BST, RNG,
+/// SAM, DRG, COR, PUP, DNC.
+const NO_MAGIC_JOBS: &[u8] = &[1, 2, 6, 9, 11, 12, 14, 17, 18, 19];
+
+/// Rows the reference draws dim (artifacts/vgn-status-20261030): the
+/// disabled screens, and Magic Skl. for a main job without magic. Only a WAR
+/// main was observed; the sub-job case is unobserved.
+pub fn status_entry_dimmed(entry: &StatusEntry, snap: &kuluu_snapshot::SceneSnapshot) -> bool {
+    !entry.enabled
+        || (entry.kind == StatusEntryKind::MagicSkill && NO_MAGIC_JOBS.contains(&snap.main_job))
+}
 
 pub fn status_entry_count() -> usize {
     STATUS_ENTRIES.len()
@@ -535,8 +553,10 @@ mod tests {
 
     #[test]
     fn job_level_entries_list_levelled_jobs_in_job_order() {
-        let mut snap = kuluu_snapshot::SceneSnapshot::default();
-        snap.job_levels = vec![0, 2, 1, 1, 0, 1];
+        let mut snap = kuluu_snapshot::SceneSnapshot {
+            job_levels: vec![0, 2, 1, 1, 0, 1],
+            ..Default::default()
+        };
         let rows = job_level_entries(&snap, &ActiveOverlay::default());
         let got: Vec<_> = rows.iter().map(|r| (r.name, r.level)).collect();
         assert_eq!(
@@ -561,14 +581,48 @@ mod tests {
         assert!(!mp.enabled, "Merit Points disabled");
     }
 
+    /// vgn frames s00-s13: Master Levels, Magic Skl. (WAR main), Merit Points,
+    /// Job Points and Alter Ego Points draw dim; the rest do not.
+    #[test]
+    fn reference_dims_match_a_warrior() {
+        let mut snap = kuluu_snapshot::SceneSnapshot {
+            main_job: 1,
+            ..Default::default()
+        };
+        let dim: Vec<&str> = STATUS_ENTRIES
+            .iter()
+            .filter(|e| status_entry_dimmed(e, &snap))
+            .map(|e| e.label)
+            .collect();
+        assert_eq!(
+            dim,
+            [
+                "Master Levels",
+                "Magic Skl.",
+                "Merit Points",
+                "Job Points",
+                "Alter Ego Points"
+            ]
+        );
+        snap.main_job = 4;
+        let magic = STATUS_ENTRIES
+            .iter()
+            .find(|e| e.kind == StatusEntryKind::MagicSkill)
+            .unwrap();
+        assert!(
+            !status_entry_dimmed(magic, &snap),
+            "BLM main keeps Magic Skl."
+        );
+    }
+
     #[test]
     fn status_entry_order_matches_retail() {
         assert_eq!(STATUS_ENTRIES[0].kind, StatusEntryKind::Profile);
         assert_eq!(STATUS_ENTRIES[1].kind, StatusEntryKind::JobLevels);
-        assert_eq!(status_entry_count(), 12);
+        assert_eq!(status_entry_count(), 13);
         assert_eq!(
             STATUS_ENTRIES.last().unwrap().kind,
-            StatusEntryKind::JobPoints
+            StatusEntryKind::AlterEgoPoints
         );
     }
 

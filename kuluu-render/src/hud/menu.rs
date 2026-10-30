@@ -275,15 +275,16 @@ const STATUS_LABELS: &[&str] = &[
     "Profile",
     "Job Levels",
     "Master Levels",
-    "Combat Skill",
-    "Magic Skill",
-    "Craft Skill",
+    "Combat Skl.",
+    "Magic Skl.",
+    "Craft Skl.",
     "Currencies",
     "Currencies 2",
     "Unity",
     "Play Time",
     "Merit Points",
     "Job Points",
+    "Alter Ego Points",
 ];
 
 const CONTROLS_ENTRIES: &[&str] = &[
@@ -1571,7 +1572,11 @@ pub fn update_main_menu(
         let is_cursor = view.cursor == list_idx && !empty_key_items;
         let disabled = (view.kind == MenuKind::Root && root_entry_disabled(&label_owned))
             || (view.kind == MenuKind::Search && search_entry_dimmed(&label_owned))
-            || super::macro_menu::macro_entry_dimmed(view.kind, &label_owned);
+            || super::macro_menu::macro_entry_dimmed(view.kind, &label_owned)
+            || (view.kind == MenuKind::Status
+                && super::status_panel::STATUS_ENTRIES
+                    .get(list_idx)
+                    .is_some_and(|e| super::status_panel::status_entry_dimmed(e, &scene.snapshot)));
         // The narrow root column has room for one cursor cell, so its longest
         // label ("Communication") stays inside the pane (kuluu-next-q7y.12);
         // "Edit Equip. Set" clipped its last letter with the gap

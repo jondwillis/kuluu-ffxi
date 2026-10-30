@@ -191,8 +191,15 @@ pub(super) fn confirm_menu_at_cursor(
     }
 
     if matches!(kind, MenuKind::Status) {
-        use kuluu_render::hud::status_panel::{StatusEntryKind, STATUS_ENTRIES};
+        use kuluu_render::hud::status_panel::{
+            status_entry_dimmed, StatusEntryKind, STATUS_ENTRIES,
+        };
         let entry = STATUS_ENTRIES.get(cursor)?;
+        // Enter on a dim row does nothing and logs nothing; the cursor stays
+        // (kuluu-next-zdd.9, artifacts/zdd9-status-20261030 frames 29-31).
+        if status_entry_dimmed(entry, &scene_state.snapshot) {
+            return None;
+        }
         match entry.kind {
             StatusEntryKind::Profile => {
                 *status_page = kuluu_render::hud::status_panel::StatusPageOpen::Profile;
@@ -208,20 +215,18 @@ pub(super) fn confirm_menu_at_cursor(
                 push_system_chat_line(scene_state, line);
             }
 
-            StatusEntryKind::MasterLevels | StatusEntryKind::MeritPoints => {
-                push_system_chat_line(
-                    scene_state,
-                    format!("[menu] {} — not available", entry.label),
-                );
-            }
+            // Always dim; handled above.
+            StatusEntryKind::MasterLevels
+            | StatusEntryKind::MeritPoints
+            | StatusEntryKind::JobPoints
+            | StatusEntryKind::AlterEgoPoints => {}
 
             StatusEntryKind::CombatSkill
             | StatusEntryKind::MagicSkill
             | StatusEntryKind::CraftSkill
             | StatusEntryKind::Currencies
             | StatusEntryKind::Currencies2
-            | StatusEntryKind::Unity
-            | StatusEntryKind::JobPoints => {
+            | StatusEntryKind::Unity => {
                 push_system_chat_line(
                     scene_state,
                     format!("[menu] {} — not yet decoded", entry.label),
@@ -1298,6 +1303,32 @@ mod menu_key_tests {
         assert_eq!(stack.current().unwrap().cursor, 1, "cursor kept");
         key(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
         assert_eq!(stack.current().unwrap().kind, MenuKind::Root);
+        assert!(harness._cmd_rx.try_recv().is_err(), "nothing is sent");
+    }
+
+    /// kuluu-next-zdd.9 (artifacts/zdd9-status-20261030 29-31): Enter on a
+    /// dim Status row does nothing; no panel, chat line, or command.
+    #[test]
+    fn dim_status_rows_are_inert_on_enter() {
+        use kuluu_render::hud::status_panel::{StatusEntryKind, StatusPageOpen, STATUS_ENTRIES};
+        let mut harness = Harness::new();
+        let mut world = marker_world();
+        for kind in [
+            StatusEntryKind::MasterLevels,
+            StatusEntryKind::MeritPoints,
+            StatusEntryKind::JobPoints,
+            StatusEntryKind::AlterEgoPoints,
+        ] {
+            let row = STATUS_ENTRIES.iter().position(|e| e.kind == kind).unwrap();
+            let mut stack = MenuStack::root();
+            stack.push(MenuKind::Status);
+            stack.current_mut().unwrap().cursor = row;
+            harness.key(&Key::Enter, KeyCode::Enter, &mut stack, world.resource_mut::<MapMarkers>());
+            assert_eq!(stack.current().unwrap().kind, MenuKind::Status, "{kind:?}");
+            assert_eq!(stack.current().unwrap().cursor, row, "{kind:?}");
+            assert_eq!(harness.status_page, StatusPageOpen::None, "{kind:?}");
+        }
+        assert!(harness.scene_state.local_toasts.is_empty(), "no chat line");
         assert!(harness._cmd_rx.try_recv().is_err(), "nothing is sent");
     }
 

@@ -254,9 +254,9 @@ fn status_entry_help(label: &str) -> &'static str {
         "Profile" => "View your profile including current allegiance and title.",
         "Job Levels" => "View all job levels achieved so far.",
         "Master Levels" => "View all master levels achieved so far.",
-        "Combat Skill" => "View current combat skills.",
-        "Magic Skill" => "View current magic skills.",
-        "Craft Skill" => "View current craft skills.",
+        "Combat Skl." => "View current combat skills.",
+        "Magic Skl." => "View current magic skills.",
+        "Craft Skl." => "View current craft skills.",
         "Currencies" | "Currencies 2" => {
             "Displays the currencies earned from various pieces of content."
         }
@@ -266,6 +266,9 @@ fn status_entry_help(label: &str) -> &'static str {
             "Specialize your character by trading merit points for various skill and attribute adjustments."
         }
         "Job Points" => "Displays the list of jobs to which you may apply job points.",
+        "Alter Ego Points" => {
+            "Displays Categories for which alter ego points may be spent to increase attributes."
+        }
         _ => "",
     }
 }
