@@ -58,7 +58,7 @@ All command actions still route through `kuluu/src/view_native/text_input/menu.r
 | 2 / 3 | Key Items | Implemented category page, retail names, examine confirm, detail pane, and seen-on-examine | `menu.rs`, `key_item_detail.rs`, `key_items.rs`; `7m8.6`, `7m8.9` |
 | 2 / 4 | View House | Missing; visible inert root row; house-context variants unobserved | `zdd.2` |
 | 2 / 5 | Bazaar | Missing own-bazaar management; browsing another player exists separately | `bazaar_view.rs`; `zdd.2` |
-| 2 / 6 | Macros | Missing book/editor/equipment-set menu and macro execution | `awa` |
+| 2 / 6 | Macros | Partial: observed shell, book and set lists, Options rows, help, paging, and memory; options are inert | `macro_menu.rs`; `zdd.8` |
 | 2 / 7 | Config | Partial: custom section list replaces original categories | graphics settings module; `rmo`, `7m8.14`, `7m8.16` |
 | 2 / 8 | Help Desk | Missing; visible inert root row | `zdd.2` |
 | 2 / 9 | Current Time | Implemented local time lines and clock toggle; matched activation trial remains open | `vana_clock.rs`, native dispatch |
@@ -67,7 +67,7 @@ All command actions still route through `kuluu/src/view_native/text_input/menu.r
 | 2 / 12 | Log Out | Implemented session request and optional enhanced countdown | session bridge; `7m8.29` |
 
 Issue identifiers in tables omit the common `kuluu-next-` prefix.
-Nine absent root screens are deliberately inert. Macros and the Party and Search rows produce unsupported responses.
+Nine absent root screens are deliberately inert. Party, Search, and Macros option rows produce unsupported responses.
 Do not count a visible row as a working capability.
 
 ## Submenus and editors
@@ -77,7 +77,7 @@ Do not count a visible row as a working capability.
 | Status categories | `03-status.png`; Job Levels content in `05-job-levels.png` | Profile implemented. Play Time prints a line. Job Levels, Combat/Magic/Craft Skill, Currencies, Currencies 2, Unity, and Job Points print placeholders. Master Levels and Merit Points are unavailable. Alter Ego Points is absent. `vgn` retains detailed-page acceptance. |
 | Party | `09-party.png`, `artifacts/yxy-party-20261030` | Native submenu matches rows, help, initial row, wrap, and cancel. Row activation is unobserved and inert (`zdd.6`). |
 | Player Search | `12-search.png`, `artifacts/cfv-search-20261030` | Native menu matches the 17 rows, help, dimmed rows, row memory, wrap, and cancel. Editors, queries, results, and failures are unobserved and inert (`zdd.7`). |
-| Macros | `16-macros.png`, `17-macro-books.png` | Edit Macro, Edit Equip. Set, and Book01–Book20 observed. Editing, bars, saving, execution, and failure branches remain unobserved. |
+| Macros | `16-macros.png`, `17-macro-books.png`, `artifacts/awa-macros-20261030` | Native matches Edit Macro/Edit Equip. Set, Book01–Book40, Set001–Set200, both Options lists, help, paging, wrap, memory, and cancel. Options draw in the list column, not beside it. Option activation, editor, bars, saving, and execution are unobserved and inert (`zdd.8`). |
 | Original Config | `21-config.png` | Gameplay, Chat Filters, Font Colors, Windows, Log, Misc., Misc. 2, Misc. 3, Misc. 4, Effects, House Cam., Global, and Gamepad observed. Native custom settings are not their functional replacements. Category controls and persistence need individual specifications. |
 | Advanced Config | Earlier q7y.7 settings readback | Reference-port addition. Exclude from original behavior claims. Native Graphics/Debug are separately selected extensions. |
 | Native Controls | Native source only for this inventory | Standard, Compact 1, Compact 2, reset, and binding display. Launcher/gamepad hardware coverage remains separate. |
@@ -91,7 +91,7 @@ Do not count a visible row as a working capability.
 
 | Surface | Native owner | Coverage and architecture tracking |
 | --- | --- | --- |
-| Untargeted quick actions | `quick_action.rs` | Magic, Abilities, Items, Macros. Macros is unsupported. Presentation remains centrally installed. |
+| Untargeted quick actions | `quick_action.rs` | Magic, Abilities, Items, Macros. The Macros quick action is unsupported. Presentation remains centrally installed. |
 | Target action menu | `target_action_menu.rs`, `action_model.rs` | Context-dependent actions and submenus, dismount confirmation, scrolling. `7m8.13` owns targeting extraction. |
 | Passive/subtarget cursor | `input_mode.rs`, native targeting input | Owns pending action and return context; cancellation and target loss require matched cases. `7m8.12/.13`. |
 | NPC dialog and choice grids | `dialog.rs`, native dialog input | Text, choices, grid cells, quantity, modal suppression. `7m8.4`, `8ig`; cutscene coordination in `7m8.25`. |
