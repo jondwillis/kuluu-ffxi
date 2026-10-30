@@ -47,15 +47,15 @@ All command actions still route through `kuluu/src/view_native/text_input/menu.r
 | 1 / 4 | Items | Implemented inventory, item context, quantity, use, move, and drop surfaces | `item_screen.rs`, `item_detail.rs`; `7m8.26` |
 | 1 / 5 | Synthesis | Missing; visible inert root row | `zdd.2` |
 | 1 / 6 | Abilities | Implemented dynamic job, weapon, pet, ranged, and mount actions; coverage depends on state | `action_model.rs`, `menu.rs`; `7m8.13` |
-| 1 / 7 | Party | Missing root submenu; slash invite/join work is separate and concurrent | `yxy`, `5te`, `5te.2` |
+| 1 / 7 | Party | Partial: observed submenu rows and help; rows are inert | `menu.rs`; `zdd.6`, `5te`, `5te.2` |
 | 1 / 8 | Trade | Inert root row; separate target Trade pane has incomplete submission | `trade.rs`; `2lr`, `17f` |
-| 1 / 9 | Search | Missing player-search criteria/results; auction search is a separate feature | `cfv` |
+| 1 / 9 | Search | Partial: observed criteria rows, help, and row memory; queries are inert | `menu.rs`; `zdd.7` |
 | 1 / 10 | Linkshell | Missing; visible inert root row | `zdd.2` |
 | 1 / 11 | Region Info | Missing; visible inert root row | `zdd.2` |
 | 1 / 12 | Map | Implemented bespoke map with commands, markers, Wide Scan, and Change Map | `map_screen.rs`; `7m8.20` |
 | 2 / 1 | Missions | Missing; visible inert root row | `zdd.2` |
 | 2 / 2 | Quests | Missing; visible inert root row | `zdd.2` |
-| 2 / 3 | Key Items | Partial: categorized rows and seen tracking; selection lacks detail pane | `menu.rs`; `sel`, `eex`, `7m8.6` |
+| 2 / 3 | Key Items | Implemented category page, retail names, examine confirm, detail pane, and seen-on-examine | `menu.rs`, `key_item_detail.rs`, `key_items.rs`; `7m8.6`, `7m8.9` |
 | 2 / 4 | View House | Missing; visible inert root row; house-context variants unobserved | `zdd.2` |
 | 2 / 5 | Bazaar | Missing own-bazaar management; browsing another player exists separately | `bazaar_view.rs`; `zdd.2` |
 | 2 / 6 | Macros | Missing book/editor/equipment-set menu and macro execution | `awa` |
@@ -67,7 +67,7 @@ All command actions still route through `kuluu/src/view_native/text_input/menu.r
 | 2 / 12 | Log Out | Implemented session request and optional enhanced countdown | session bridge; `7m8.29` |
 
 Issue identifiers in tables omit the common `kuluu-next-` prefix.
-Nine absent root screens are deliberately inert. Party, Search, and Macros currently produce unsupported responses.
+Nine absent root screens are deliberately inert. Macros and the Party and Search rows produce unsupported responses.
 Do not count a visible row as a working capability.
 
 ## Submenus and editors
@@ -75,8 +75,8 @@ Do not count a visible row as a working capability.
 | Surface | Executable evidence | Native coverage / remaining gap |
 | --- | --- | --- |
 | Status categories | `03-status.png`; Job Levels content in `05-job-levels.png` | Profile implemented. Play Time prints a line. Job Levels, Combat/Magic/Craft Skill, Currencies, Currencies 2, Unity, and Job Points print placeholders. Master Levels and Merit Points are unavailable. Alter Ego Points is absent. `vgn` retains detailed-page acceptance. |
-| Party | `09-party.png` | Observed Seek Party, Find Member, Request, View Request, Autogroup, Languages, Alarm Type. No native submenu. Individual activation contracts remain incomplete. |
-| Player Search | `12-search.png` | Area, Name, Job, Country, Race, Level, Master Level, Rank, Request, Unity, Friend, Linkshell, Linkshell2, Ballista, Monstrosity, Comment, and Edit Comment observed. Editors, queries, results, cancellation, and failures need observation. |
+| Party | `09-party.png`, `artifacts/yxy-party-20261030` | Native submenu matches rows, help, initial row, wrap, and cancel. Row activation is unobserved and inert (`zdd.6`). |
+| Player Search | `12-search.png`, `artifacts/cfv-search-20261030` | Native menu matches the 17 rows, help, dimmed rows, row memory, wrap, and cancel. Editors, queries, results, and failures are unobserved and inert (`zdd.7`). |
 | Macros | `16-macros.png`, `17-macro-books.png` | Edit Macro, Edit Equip. Set, and Book01–Book20 observed. Editing, bars, saving, execution, and failure branches remain unobserved. |
 | Original Config | `21-config.png` | Gameplay, Chat Filters, Font Colors, Windows, Log, Misc., Misc. 2, Misc. 3, Misc. 4, Effects, House Cam., Global, and Gamepad observed. Native custom settings are not their functional replacements. Category controls and persistence need individual specifications. |
 | Advanced Config | Earlier q7y.7 settings readback | Reference-port addition. Exclude from original behavior claims. Native Graphics/Debug are separately selected extensions. |
@@ -172,7 +172,7 @@ This profile selects command rows only. It does not certify baseline behavior ac
 
 Keyboard, mouse viewport mapping, labels, and help read the same selected model.
 Search at row nine switches to Current Time at row nine, as observed in `14-page2.png`.
-Reverse switching and other rows use symmetric native navigation, pending executable comparisons.
+Reverse switching, per-page wrap, the minus flip, and reopen row restoration match `artifacts/dif-root-20261030`.
 Enhanced extension rows return to the last row on page one. This is an intentional bounded native policy.
 
 Per-scenario checks require exact row order, label identity, and Search-to-Current-Time mapping.
@@ -191,4 +191,4 @@ Communication clipping and unsupported page-marker glyphs are tracked in `kuluu-
 
 Existing native and reference clients were left untouched.
 The executable rebuild was stopped before replacement; validation used the native library and offscreen rendering.
-Strict fresh before/after and paired live acceptance remain open under `dif` and `7m8.30`.
+Paired live page acceptance closed under `dif` (2026-10-30). Broader routing extraction remains `7m8.30`.
