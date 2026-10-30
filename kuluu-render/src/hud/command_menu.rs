@@ -6,6 +6,7 @@ use bevy::app::PluginGroupBuilder;
 use bevy::prelude::*;
 
 use super::menu::DynamicMenu;
+use crate::input_mode::{InputMode, MenuKind};
 
 pub(crate) const ROOT_PAGE_1_LEN: usize = 12;
 pub(crate) const ROOT_ENTRIES: &[&str] = &[
@@ -61,8 +62,62 @@ pub struct CommandMenuPlugins;
 
 impl PluginGroup for CommandMenuPlugins {
     fn build(self) -> PluginGroupBuilder {
-        PluginGroupBuilder::start::<Self>().add(CommandMenuModelPlugin::default())
+        PluginGroupBuilder::start::<Self>()
+            .add(CommandMenuModelPlugin::default())
+            .add(CommandMenuMemoryPlugin)
     }
+}
+
+/// Reopening the Commands menu restores the last root row on page one
+/// (kuluu-next-dif, artifacts/dif-root-20261030 frames 09-13). Hosts order
+/// [`CommandMenuMemorySet`] after the menu opens and before menu keys run.
+pub struct CommandMenuMemoryPlugin;
+
+#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
+pub struct CommandMenuMemorySet;
+
+/// Page-relative row of the root cursor when the root level was last on top.
+#[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RootMenuMemory {
+    pub row: usize,
+}
+
+impl Plugin for CommandMenuMemoryPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<RootMenuMemory>()
+            .add_systems(Update, remember_root_row.in_set(CommandMenuMemorySet));
+    }
+}
+
+fn remember_root_row(
+    mut mode: ResMut<InputMode>,
+    dynamic: Res<DynamicMenu>,
+    mut memory: ResMut<RootMenuMemory>,
+    mut was_open: Local<bool>,
+) {
+    let opened = !*was_open;
+    let InputMode::Menu(stack) = mode.bypass_change_detection() else {
+        *was_open = false;
+        return;
+    };
+    *was_open = true;
+    if stack.levels.len() != 1 || stack.levels[0].kind != MenuKind::Root {
+        return;
+    }
+    let cursor = stack.levels[0].cursor;
+    if opened && cursor == 0 {
+        let (start, end) = dynamic.root.page_bounds(0);
+        let restored = start + memory.row.min(end - start - 1);
+        if restored != cursor {
+            mode.set_changed();
+            if let InputMode::Menu(stack) = &mut *mode {
+                stack.levels[0].cursor = restored;
+            }
+        }
+        return;
+    }
+    let (start, _) = dynamic.root.page_bounds(cursor);
+    memory.row = cursor - start;
 }
 
 /// Installs one immutable root model before startup; runtime switching is unsupported.
@@ -233,6 +288,85 @@ mod tests {
         for cursor in 24..enhanced.entries().len() {
             assert_eq!(enhanced.other_page_cursor(cursor), 11);
         }
+    }
+
+    fn memory_app() -> App {
+        let mut app = App::new();
+        app.insert_resource(InputMode::World)
+            .add_plugins(CommandMenuPlugins);
+        app
+    }
+
+    fn open(app: &mut App) {
+        *app.world_mut().resource_mut::<InputMode>() =
+            InputMode::Menu(crate::input_mode::MenuStack::root());
+        app.update();
+    }
+
+    fn root_cursor(app: &App) -> Option<usize> {
+        match app.world().resource::<InputMode>() {
+            InputMode::Menu(stack) => stack.levels.first().map(|l| l.cursor),
+            _ => None,
+        }
+    }
+
+    fn set_root_cursor(app: &mut App, cursor: usize) {
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.levels[0].cursor = cursor;
+        }
+        app.update();
+    }
+
+    fn close(app: &mut App) {
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.update();
+    }
+
+    #[test]
+    fn reopening_restores_the_row_on_page_one() {
+        let mut app = memory_app();
+        open(&mut app);
+        assert_eq!(root_cursor(&app), Some(0), "first open starts on Status");
+        set_root_cursor(&mut app, 2);
+        close(&mut app);
+        open(&mut app);
+        assert_eq!(root_cursor(&app), Some(2), "Magic restored");
+        // Closed on page two at Bazaar (row 4) -> page one Synthesis (row 4).
+        set_root_cursor(&mut app, 16);
+        close(&mut app);
+        open(&mut app);
+        assert_eq!(root_cursor(&app), Some(4));
+    }
+
+    #[test]
+    fn submenu_levels_do_not_overwrite_the_root_row() {
+        let mut app = memory_app();
+        open(&mut app);
+        set_root_cursor(&mut app, 3);
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.levels[0].cursor = 0;
+            stack.push(MenuKind::Items);
+        }
+        app.update();
+        close(&mut app);
+        open(&mut app);
+        assert_eq!(root_cursor(&app), Some(3));
+    }
+
+    #[test]
+    fn omitting_memory_keeps_the_first_row() {
+        let mut app = App::new();
+        app.insert_resource(InputMode::World).add_plugins(
+            CommandMenuPlugins
+                .build()
+                .disable::<CommandMenuMemoryPlugin>(),
+        );
+        open(&mut app);
+        set_root_cursor(&mut app, 2);
+        close(&mut app);
+        open(&mut app);
+        assert_eq!(root_cursor(&app), Some(0));
+        assert!(app.world().get_resource::<RootMenuMemory>().is_none());
     }
 
     #[test]

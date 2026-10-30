@@ -580,6 +580,12 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     app.add_plugins(CommandMenuPlugins.build().set(CommandMenuModelPlugin {
         profile: menu_profile,
     }));
+    app.configure_sets(
+        Update,
+        kuluu_render::hud::command_menu::CommandMenuMemorySet
+            .after(input::handle_input_system)
+            .before(text_input::text_input_system),
+    );
     // Enhanced KO countdown: an observer only; selection by build feature
     // until client profiles exist (kuluu-next-7m8.11).
     #[cfg(feature = "enhanced-death-countdown")]
