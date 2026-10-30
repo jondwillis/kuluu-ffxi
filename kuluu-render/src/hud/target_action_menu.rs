@@ -132,6 +132,7 @@ pub fn update_target_action_menu(
     overlay: Res<ActiveOverlay>,
 
     scene: Res<crate::snapshot::SceneState>,
+    trade: Res<crate::hud::trade::TradeState>,
     mut panel_q: Query<&mut Node, With<TargetActionMenu>>,
     mut row_q: Query<
         (&TargetActionRow, &mut Node, &mut Text, &mut TextColor),
@@ -155,12 +156,19 @@ pub fn update_target_action_menu(
         *mode = InputMode::World;
     }
 
+    // The trade pane replaces the command list while it is open (17f).
     let InputMode::TargetAction(state) = &*mode else {
         if panel.display != Display::None {
             panel.display = Display::None;
         }
         return;
     };
+    if trade.open {
+        if panel.display != Display::None {
+            panel.display = Display::None;
+        }
+        return;
+    }
 
     panel.display = Display::Flex;
 
@@ -428,6 +436,7 @@ mod tests {
         let mut app = App::new();
         app.init_resource::<crate::snapshot::SceneState>()
             .init_resource::<ActiveOverlay>()
+            .init_resource::<crate::hud::trade::TradeState>()
             .insert_resource(InputMode::TargetAction(TargetActionState::open(
                 TargetActionContext {
                     modern_mount: true,
@@ -458,6 +467,34 @@ mod tests {
             .world_mut()
             .query_filtered::<&Node, With<TargetActionMenu>>();
         assert_eq!(panel.single(app.world()).unwrap().display, Display::None);
+    }
+
+    /// 17f: the open trade pane replaces the command list instead of stacking on it.
+    #[test]
+    fn open_trade_pane_hides_the_command_list() {
+        let mut app = App::new();
+        app.init_resource::<crate::snapshot::SceneState>()
+            .init_resource::<ActiveOverlay>()
+            .insert_resource(crate::hud::trade::TradeState::open(7))
+            .insert_resource(InputMode::TargetAction(TargetActionState::open(pc_ctx(
+                true,
+            ))))
+            .add_systems(Update, update_target_action_menu);
+        app.world_mut().spawn((TargetActionMenu, Node::default()));
+        app.update();
+        let mut panel = app
+            .world_mut()
+            .query_filtered::<&Node, With<TargetActionMenu>>();
+        assert_eq!(panel.single(app.world()).unwrap().display, Display::None);
+
+        app.world_mut()
+            .resource_mut::<crate::hud::trade::TradeState>()
+            .reset();
+        app.update();
+        let mut panel = app
+            .world_mut()
+            .query_filtered::<&Node, With<TargetActionMenu>>();
+        assert_eq!(panel.single(app.world()).unwrap().display, Display::Flex);
     }
 
     #[test]

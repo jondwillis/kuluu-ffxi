@@ -257,7 +257,6 @@ pub fn root_entry_disabled(label: &str) -> bool {
     matches!(
         label,
         "Synthesis"
-            | "Trade"
             | "Linkshell"
             | "Region Info"
             | "Missions"

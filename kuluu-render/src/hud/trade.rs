@@ -78,6 +78,11 @@ impl TradeState {
     pub fn first_free_slot(&self) -> Option<usize> {
         self.slots.iter().position(|s| s.is_none())
     }
+
+    /// No item and no gil offered; the reference ignores OK on such an offer.
+    pub fn is_empty_offer(&self) -> bool {
+        self.gil == 0 && self.placed_count() == 0
+    }
 }
 
 pub fn is_tradeable(item_no: u16, dat: Option<&ItemStatic>, snapshot: &SceneSnapshot) -> bool {
@@ -132,7 +137,7 @@ pub fn focus_up(state: &mut TradeState) {
 
 pub fn focus_down(state: &mut TradeState) {
     state.focus = match state.focus {
-        TradeFocus::Gil => TradeFocus::Slot(0),
+        TradeFocus::Gil => TradeFocus::Ok,
         TradeFocus::Slot(i) if i + TRADE_COLS < TRADE_SLOTS => TradeFocus::Slot(i + TRADE_COLS),
         TradeFocus::Slot(i) => TradeFocus::Slot(i),
         TradeFocus::Ok => TradeFocus::Cancel,
@@ -157,6 +162,11 @@ pub fn focus_right(state: &mut TradeState) {
         TradeFocus::Slot(_) => TradeFocus::Cancel,
         other => other,
     };
+}
+
+/// Escape never closes the reference pane; it only parks the cursor on Cancel.
+pub fn cancel_focus(state: &mut TradeState) {
+    state.focus = TradeFocus::Cancel;
 }
 
 pub fn begin_gil_entry(state: &mut TradeState, snapshot_gil: u32) {
@@ -208,6 +218,34 @@ pub fn focused_tooltip(
         snapshot,
         dat_lookup(item.item_no),
     ))
+}
+
+/// Drops an open offer whose zone or counterpart is gone, so no stale pane
+/// outlives the session state it was built against.
+pub fn close_trade_on_lifecycle_loss(
+    state: Res<SceneState>,
+    mut trade: ResMut<TradeState>,
+    mut mode: ResMut<crate::input_mode::InputMode>,
+    mut last_generation: Local<Option<u64>>,
+) {
+    let generation = state.snapshot.zone_generation;
+    let zoned = last_generation
+        .replace(generation)
+        .is_some_and(|g| g != generation);
+    if !trade.open {
+        return;
+    }
+    let target_gone = !state
+        .snapshot
+        .entities
+        .iter()
+        .any(|e| e.id == trade.target_id);
+    if zoned || target_gone {
+        trade.reset();
+        if matches!(*mode, crate::input_mode::InputMode::TargetAction(_)) {
+            *mode = crate::input_mode::InputMode::World;
+        }
+    }
 }
 
 #[derive(Component)]
@@ -521,12 +559,99 @@ mod tests {
         assert_eq!(s.focus, TradeFocus::Slot(1));
     }
 
+    /// 17f: Down from the gil field lands on OK, not on the first slot.
     #[test]
-    fn gil_down_returns_to_grid() {
+    fn gil_down_moves_to_ok() {
         let mut s = TradeState::open(1);
         s.focus = TradeFocus::Gil;
         focus_down(&mut s);
-        assert_eq!(s.focus, TradeFocus::Slot(0));
+        assert_eq!(s.focus, TradeFocus::Ok);
+    }
+
+    #[test]
+    fn empty_offer_means_no_items_and_no_gil() {
+        let mut s = TradeState::open(1);
+        assert!(s.is_empty_offer());
+        s.gil = 2;
+        assert!(!s.is_empty_offer());
+        s.gil = 0;
+        s.slots[3] = Some(TradeSlotItem {
+            item_no: 1,
+            count: 1,
+        });
+        assert!(!s.is_empty_offer());
+    }
+
+    fn lifecycle_app(target_id: u32) -> App {
+        use crate::input_mode::InputMode;
+        let mut app = App::new();
+        let mut scene = SceneState::default();
+        scene.snapshot.entities.push(kuluu_snapshot::Entity {
+            id: target_id,
+            act_index: 0,
+            kind: kuluu_snapshot::EntityKind::Npc,
+            name: None,
+            pos: kuluu_snapshot::Vec3::default(),
+            heading: 0,
+            hp_pct: Some(100),
+            bt_target_id: 0,
+            face_target: 0,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: None,
+            animation: 0,
+            animationsub: 0,
+            mount: None,
+            status: 0,
+            char_flags: Default::default(),
+            monstrosity: false,
+            name_vis: None,
+        });
+        app.insert_resource(scene)
+            .insert_resource(TradeState::open(target_id))
+            .insert_resource(InputMode::TargetAction(Default::default()))
+            .add_systems(Update, close_trade_on_lifecycle_loss);
+        app.update();
+        app
+    }
+
+    fn assert_closed_to_world(app: &App) {
+        assert!(!app.world().resource::<TradeState>().open);
+        assert!(matches!(
+            app.world().resource::<crate::input_mode::InputMode>(),
+            crate::input_mode::InputMode::World
+        ));
+    }
+
+    #[test]
+    fn pane_survives_while_zone_and_target_remain() {
+        let mut app = lifecycle_app(7);
+        app.update();
+        assert!(app.world().resource::<TradeState>().open);
+    }
+
+    #[test]
+    fn zone_change_closes_the_pane() {
+        let mut app = lifecycle_app(7);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .zone_generation += 1;
+        app.update();
+        assert_closed_to_world(&app);
+    }
+
+    #[test]
+    fn target_despawn_closes_the_pane() {
+        let mut app = lifecycle_app(7);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .entities
+            .clear();
+        app.update();
+        assert_closed_to_world(&app);
     }
 
     #[test]

@@ -176,6 +176,8 @@ fn root_entry_help(label: &str) -> &'static str {
         "Equipment" => "Change equipment.",
         "Status" => "Check current status.",
         "Party" => "Organize party settings.",
+        // 17f frame 03.
+        "Trade" => "Trade items or money with current target.",
         "Search" => "Search for other players according to various conditions.",
         "Map" => "Display the map.",
         menu::ROOT_COMMUNICATION => "Communicate with other players.",

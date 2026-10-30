@@ -383,6 +383,20 @@ pub(crate) fn text_input_system(
             // Skipped above: ChatInputPlugin's chat_input_system owns these keys.
             InputMode::Chat(_) => {}
             InputMode::Menu(stack) => {
+                if let Some(next) = root_trade_confirm(
+                    &ev.logical_key,
+                    &bindings,
+                    stack,
+                    &dynamic_menu,
+                    current_target,
+                    &entities,
+                    self_pos,
+                    &mut slash_writers.trade_state,
+                    &mut scene_state,
+                ) {
+                    *mode = next;
+                    continue;
+                }
                 if let Some(next) = handle_menu_key(
                     &ev.logical_key,
                     ev.key_code,
@@ -630,6 +644,51 @@ fn default_grid_choice(dialog: &kuluu_snapshot::DialogState) -> Option<u32> {
     dialog.grid.as_ref()?.cells.iter().find_map(|c| c.choice)
 }
 
+/// The reference's out-of-range refusal line for Trade (17f).
+const TRADE_OUT_OF_RANGE: &str = "Target out of range.";
+
+/// Root Command menu "Trade" with a current target (17f): in range opens the pane
+/// directly, out of range keeps the root open with the refusal line. `None` leaves
+/// the key to the menu, so a missing or non-tradeable target keeps its stub.
+#[allow(clippy::too_many_arguments)]
+fn root_trade_confirm(
+    key: &Key,
+    bindings: &Bindings,
+    stack: &MenuStack,
+    dynamic: &kuluu_render::hud::menu::DynamicMenu,
+    current_target: Option<u32>,
+    entities: &[kuluu_snapshot::Entity],
+    self_pos: kuluu_snapshot::Vec3,
+    trade_state: &mut kuluu_render::hud::trade::TradeState,
+    scene_state: &mut SceneState,
+) -> Option<InputMode> {
+    use kuluu_snapshot::EntityKind;
+    if !bindings.matches_logical(Action::NavConfirm, key) {
+        return None;
+    }
+    let level = stack.current()?;
+    if level.kind != MenuKind::Root
+        || kuluu_render::hud::menu::entry_label(MenuKind::Root, level.cursor, dynamic) != "Trade"
+    {
+        return None;
+    }
+    let target = entities.iter().find(|e| {
+        Some(e.id) == current_target && matches!(e.kind, EntityKind::Npc | EntityKind::Pc)
+    })?;
+    let (dx, dy, dz) = (
+        target.pos.x - self_pos.x,
+        target.pos.y - self_pos.y,
+        target.pos.z - self_pos.z,
+    );
+    let r = kuluu_render::hud::action_model::NPC_INTERACT_YALMS;
+    if dx * dx + dy * dy + dz * dz > r * r {
+        push_system_chat_line(scene_state, TRADE_OUT_OF_RANGE.into());
+        return Some(InputMode::Menu(stack.clone()));
+    }
+    *trade_state = kuluu_render::hud::trade::TradeState::open(target.id);
+    Some(InputMode::TargetAction(Default::default()))
+}
+
 const TRADE_SUBMIT_UNSUPPORTED: &str =
     "[trade] Trade submission is not supported yet; nothing was sent";
 
@@ -683,6 +742,8 @@ fn handle_trade_key(
                 );
                 None
             }
+            // The reference ignores OK on an empty offer (17f).
+            TradeFocus::Ok if trade_state.is_empty_offer() => None,
             TradeFocus::Ok => {
                 // No session consumer submits trades yet (kuluu-next-2lr). Report that
                 // nothing was sent and keep the offer open, so Cancel stays the only exit.
@@ -696,9 +757,9 @@ fn handle_trade_key(
             }
         }
     } else if bindings.matches_logical(Action::NavCancel, key) {
-        trade_intent.write(trade::TradeIntent::Cancel);
-        trade_state.reset();
-        Some(InputMode::World)
+        // Escape parks on Cancel and never closes the pane (17f); Enter on Cancel closes.
+        trade::cancel_focus(trade_state);
+        None
     } else {
         None
     }
@@ -3073,7 +3134,7 @@ mod sub_target_pick_tests {
     use kuluu_render::input_mode::SubTargetAction;
     use kuluu_snapshot::{Entity, EntityKind, PartyMember, Vec3};
 
-    fn ent(id: u32, kind: EntityKind, x: f32) -> Entity {
+    pub(super) fn ent(id: u32, kind: EntityKind, x: f32) -> Entity {
         Entity {
             id,
             act_index: 0,
@@ -3639,5 +3700,141 @@ mod trade_submit_tests {
             .map(|l| l.text.clone())
             .collect();
         assert_eq!(toasts, vec![TRADE_SUBMIT_UNSUPPORTED.to_string()]);
+    }
+
+    fn open_pane(focus: TradeFocus, gil: u32) -> App {
+        let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+        let mut app = cs_input_lock_tests::gate_app(cmd_tx);
+        app.insert_resource(InputMode::TargetAction(Default::default()));
+        app.insert_resource(TradeState {
+            open: true,
+            target_id: 0x0100_0001,
+            gil,
+            focus,
+            ..Default::default()
+        });
+        app
+    }
+
+    fn press(app: &mut App, key_code: bevy::input::keyboard::KeyCode, logical_key: Key) {
+        app.world_mut()
+            .resource_mut::<Messages<KeyboardInput>>()
+            .write(KeyboardInput {
+                key_code,
+                logical_key,
+                state: ButtonState::Pressed,
+                text: None,
+                repeat: false,
+                window: Entity::PLACEHOLDER,
+            });
+        app.update();
+    }
+
+    fn root_on_trade(dynamic: &kuluu_render::hud::menu::DynamicMenu) -> MenuStack {
+        let mut stack = MenuStack::root();
+        let row = (0..kuluu_render::hud::menu::entry_count(MenuKind::Root, dynamic, false))
+            .find(|&i| kuluu_render::hud::menu::entry_label(MenuKind::Root, i, dynamic) == "Trade")
+            .expect("root lists Trade");
+        stack.current_mut().unwrap().cursor = row;
+        stack
+    }
+
+    fn npc_at(id: u32, x: f32) -> kuluu_snapshot::Entity {
+        sub_target_pick_tests::ent(id, kuluu_snapshot::EntityKind::Npc, x)
+    }
+
+    fn confirm_root_trade(
+        target: Option<u32>,
+        entities: &[kuluu_snapshot::Entity],
+    ) -> (Option<InputMode>, TradeState, Vec<String>) {
+        let dynamic = kuluu_render::hud::menu::DynamicMenu::default();
+        let stack = root_on_trade(&dynamic);
+        let mut trade = TradeState::default();
+        let mut scene = SceneState::default();
+        let next = root_trade_confirm(
+            &Key::Enter,
+            &Bindings::default(),
+            &stack,
+            &dynamic,
+            target,
+            entities,
+            kuluu_snapshot::Vec3::default(),
+            &mut trade,
+            &mut scene,
+        );
+        let toasts = scene.local_toasts.iter().map(|l| l.text.clone()).collect();
+        (next, trade, toasts)
+    }
+
+    /// 17f: root Trade on an in-range current target opens the pane directly.
+    #[test]
+    fn root_trade_opens_the_pane_for_an_in_range_target() {
+        let (next, trade, toasts) = confirm_root_trade(Some(9), &[npc_at(9, 4.67)]);
+        assert!(matches!(next, Some(InputMode::TargetAction(_))));
+        assert!(trade.open);
+        assert_eq!((trade.target_id, trade.focus), (9, TradeFocus::Slot(0)));
+        assert!(toasts.is_empty());
+    }
+
+    /// 17f: out of range refuses with the reference line and keeps the root.
+    #[test]
+    fn root_trade_refuses_an_out_of_range_target() {
+        let (next, trade, toasts) = confirm_root_trade(Some(9), &[npc_at(9, 8.94)]);
+        assert!(matches!(next, Some(InputMode::Menu(_))));
+        assert!(!trade.open);
+        assert_eq!(toasts, vec![TRADE_OUT_OF_RANGE.to_string()]);
+    }
+
+    /// Target selection without a current target is unimplemented; the menu keeps
+    /// the key and its stub.
+    #[test]
+    fn root_trade_without_a_target_leaves_the_key_to_the_menu() {
+        let (next, trade, toasts) = confirm_root_trade(None, &[npc_at(9, 1.0)]);
+        assert!(next.is_none());
+        assert!(!trade.open);
+        assert!(toasts.is_empty());
+    }
+
+    /// 17f: OK on an empty offer is ignored silently; the pane stays on OK.
+    #[test]
+    fn ok_on_an_empty_offer_does_nothing() {
+        let mut app = open_pane(TradeFocus::Ok, 0);
+        press(&mut app, bevy::input::keyboard::KeyCode::Enter, Key::Enter);
+
+        let trade = app.world().resource::<TradeState>();
+        assert!(trade.open);
+        assert_eq!(trade.focus, TradeFocus::Ok);
+        assert!(app.world().resource::<Messages<TradeIntent>>().is_empty());
+        assert!(app.world().resource::<SceneState>().local_toasts.is_empty());
+    }
+
+    /// 17f: Escape parks on Cancel, a second Escape changes nothing, and only
+    /// Enter on Cancel closes the pane.
+    #[test]
+    fn escape_parks_on_cancel_and_enter_closes() {
+        let mut app = open_pane(TradeFocus::Slot(0), 2);
+        press(
+            &mut app,
+            bevy::input::keyboard::KeyCode::Escape,
+            Key::Escape,
+        );
+        let trade = app.world().resource::<TradeState>();
+        assert!(trade.open);
+        assert_eq!((trade.focus, trade.gil), (TradeFocus::Cancel, 2));
+
+        press(
+            &mut app,
+            bevy::input::keyboard::KeyCode::Escape,
+            Key::Escape,
+        );
+        assert!(app.world().resource::<TradeState>().open);
+        assert!(app.world().resource::<Messages<TradeIntent>>().is_empty());
+
+        press(&mut app, bevy::input::keyboard::KeyCode::Enter, Key::Enter);
+        assert!(!app.world().resource::<TradeState>().open);
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
     }
 }

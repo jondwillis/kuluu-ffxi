@@ -445,6 +445,11 @@ impl Plugin for HudPlugin {
 
         app.add_systems(
             Update,
+            trade::close_trade_on_lifecycle_loss.before(trade::update_trade_window),
+        );
+
+        app.add_systems(
+            Update,
             (
                 target_action_menu::update_target_action_menu,
                 target_action_menu::target_action_mouse_hover_system,
