@@ -128,7 +128,7 @@ pub(super) fn confirm_menu_at_cursor(
     cmd_tx: &Sender<AgentCommand>,
     keybinds_state: &mut KeybindsStateRes,
     graphics: &mut kuluu_render::GraphicsSettings,
-    status_profile_open: &mut kuluu_render::hud::status_panel::StatusProfileOpen,
+    status_page: &mut kuluu_render::hud::status_panel::StatusPageOpen,
     hud_panels: &mut kuluu_render::hud::HudPanels,
     net_status: &mut kuluu_render::hud::network_status::NetStatusVisible,
     audio_mute: &mut kuluu_render::audio::AudioMuteState,
@@ -189,7 +189,12 @@ pub(super) fn confirm_menu_at_cursor(
         let entry = STATUS_ENTRIES.get(cursor)?;
         match entry.kind {
             StatusEntryKind::Profile => {
-                status_profile_open.0 = true;
+                *status_page = kuluu_render::hud::status_panel::StatusPageOpen::Profile;
+            }
+            // The panel opens beside the list; Status keeps the cursor
+            // (kuluu-next-vgn, artifacts/vgn-status-20261030 frames 07-11).
+            StatusEntryKind::JobLevels => {
+                *status_page = kuluu_render::hud::status_panel::StatusPageOpen::JobLevels;
             }
             StatusEntryKind::PlayTime => {
                 let line =
@@ -204,8 +209,7 @@ pub(super) fn confirm_menu_at_cursor(
                 );
             }
 
-            StatusEntryKind::JobLevels
-            | StatusEntryKind::CombatSkill
+            StatusEntryKind::CombatSkill
             | StatusEntryKind::MagicSkill
             | StatusEntryKind::CraftSkill
             | StatusEntryKind::Currencies
@@ -691,7 +695,7 @@ pub(super) fn handle_menu_key(
     cmd_tx: &Sender<AgentCommand>,
     keybinds_state: &mut KeybindsStateRes,
     graphics: &mut kuluu_render::GraphicsSettings,
-    status_profile_open: &mut kuluu_render::hud::status_panel::StatusProfileOpen,
+    status_page: &mut kuluu_render::hud::status_panel::StatusPageOpen,
     hud_panels: &mut kuluu_render::hud::HudPanels,
     net_status: &mut kuluu_render::hud::network_status::NetStatusVisible,
     audio_mute: &mut kuluu_render::audio::AudioMuteState,
@@ -1013,7 +1017,7 @@ pub(super) fn handle_menu_key(
             cmd_tx,
             keybinds_state,
             graphics,
-            status_profile_open,
+            status_page,
             hud_panels,
             net_status,
             audio_mute,
@@ -1030,7 +1034,11 @@ pub(super) fn handle_menu_key(
     }
     if bindings.matches_logical(Action::NavCancel, key) {
         if matches!(kind, MenuKind::Status) {
-            status_profile_open.0 = false;
+            use kuluu_render::hud::status_panel::StatusPageOpen;
+            // Escape closes only the Job Levels panel (frames 12-13).
+            if std::mem::take(status_page) == StatusPageOpen::JobLevels {
+                return None;
+            }
         }
         // Cancel pops one level; from Root it closes back to the world.
         return if !stack.pop() {
@@ -1058,7 +1066,7 @@ mod menu_key_tests {
         scene_state: SceneState,
         keybinds_state: KeybindsStateRes,
         graphics: kuluu_render::GraphicsSettings,
-        status_profile_open: kuluu_render::hud::status_panel::StatusProfileOpen,
+        status_page: kuluu_render::hud::status_panel::StatusPageOpen,
         hud_panels: kuluu_render::hud::HudPanels,
         net_status: kuluu_render::hud::network_status::NetStatusVisible,
         audio_mute: kuluu_render::audio::AudioMuteState,
@@ -1090,7 +1098,7 @@ mod menu_key_tests {
                     persisted: Default::default(),
                 },
                 graphics: Default::default(),
-                status_profile_open: Default::default(),
+                status_page: Default::default(),
                 hud_panels: Default::default(),
                 net_status: Default::default(),
                 audio_mute: Default::default(),
@@ -1126,7 +1134,7 @@ mod menu_key_tests {
                 &self.cmd_tx,
                 &mut self.keybinds_state,
                 &mut self.graphics,
-                &mut self.status_profile_open,
+                &mut self.status_page,
                 &mut self.hud_panels,
                 &mut self.net_status,
                 &mut self.audio_mute,
@@ -1256,6 +1264,35 @@ mod menu_key_tests {
         assert!(harness._cmd_rx.try_recv().is_err(), "no search request is sent");
         harness.key(&Key::Escape, KeyCode::Escape, &mut stack, world.resource_mut::<MapMarkers>());
         assert_eq!(stack.current().unwrap().cursor, 8, "back on Search");
+    }
+
+    /// kuluu-next-vgn (artifacts/vgn-status-20261030 07-13): Job Levels opens
+    /// a panel while Status keeps the cursor; Escape closes only the panel.
+    #[test]
+    fn job_levels_panel_stays_with_status_and_escape_closes_it_first() {
+        use kuluu_render::hud::status_panel::StatusPageOpen;
+        let mut harness = Harness::new();
+        let mut world = marker_world();
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Status);
+        stack.current_mut().unwrap().cursor = 1;
+        let mut key = |harness: &mut Harness, stack: &mut MenuStack, k: Key, code: KeyCode| {
+            harness.key(&k, code, stack, world.resource_mut::<MapMarkers>());
+        };
+        key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
+        assert_eq!(harness.status_page, StatusPageOpen::JobLevels);
+        assert_eq!(stack.current().unwrap().kind, MenuKind::Status);
+        key(&mut harness, &mut stack, Key::ArrowDown, KeyCode::ArrowDown);
+        key(&mut harness, &mut stack, Key::ArrowUp, KeyCode::ArrowUp);
+        key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
+        assert_eq!(harness.status_page, StatusPageOpen::JobLevels, "no toggle");
+        key(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
+        assert_eq!(harness.status_page, StatusPageOpen::None);
+        assert_eq!(stack.current().unwrap().kind, MenuKind::Status);
+        assert_eq!(stack.current().unwrap().cursor, 1, "cursor kept");
+        key(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
+        assert_eq!(stack.current().unwrap().kind, MenuKind::Root);
+        assert!(harness._cmd_rx.try_recv().is_err(), "nothing is sent");
     }
 
     /// kuluu-next-awa (artifacts/awa-macros-20261030): Macros opens the

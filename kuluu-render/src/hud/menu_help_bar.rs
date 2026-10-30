@@ -38,7 +38,7 @@ const BAZAAR_HINT: &str = "Purchase merchandise.";
 
 pub const BAR_HEIGHT: f32 = style::HUD_TOP_ROW_HEIGHT_PX;
 /// Retail frames the active menu title in its own boxed segment, flush left.
-const TITLE_BOX_W: f32 = 118.0;
+pub const TITLE_BOX_W: f32 = 118.0;
 
 /// Single-line text that truncates instead of wrapping when the bar is narrow.
 fn text_nowrap() -> TextLayout {
@@ -215,7 +215,7 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
         MenuKind::Party => party_entry_help(menu::entry_label(kind, cursor, dynamic)).to_string(),
         MenuKind::Search => search_entry_help(menu::entry_label(kind, cursor, dynamic)).to_string(),
         MenuKind::EmoteList => "Select an emote.".to_string(),
-        MenuKind::Status => "Select a category.".to_string(),
+        MenuKind::Status => status_entry_help(menu::entry_label(kind, cursor, dynamic)).to_string(),
         _ => "Select an option.".to_string(),
     }
 }
@@ -238,6 +238,29 @@ pub fn option_help(id: SortOptionId) -> (&'static str, &'static str) {
             "Display thrown-away items. They will disappear for good when you change \
              areas, log out, or disconnect.",
         ),
+    }
+}
+
+/// Settled reference help for the Status rows (kuluu-next-vgn,
+/// artifacts/vgn-status-20261030 s00-s13).
+fn status_entry_help(label: &str) -> &'static str {
+    match label {
+        "Profile" => "View your profile including current allegiance and title.",
+        "Job Levels" => "View all job levels achieved so far.",
+        "Master Levels" => "View all master levels achieved so far.",
+        "Combat Skill" => "View current combat skills.",
+        "Magic Skill" => "View current magic skills.",
+        "Craft Skill" => "View current craft skills.",
+        "Currencies" | "Currencies 2" => {
+            "Displays the currencies earned from various pieces of content."
+        }
+        "Unity" => "Display a list of items related to Unity Concord.",
+        "Play Time" => "Display total time spent in Vana'diel.",
+        "Merit Points" => {
+            "Specialize your character by trading merit points for various skill and attribute adjustments."
+        }
+        "Job Points" => "Displays the list of jobs to which you may apply job points.",
+        _ => "",
     }
 }
 

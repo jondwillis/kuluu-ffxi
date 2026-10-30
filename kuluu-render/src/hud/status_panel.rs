@@ -165,11 +165,37 @@ pub fn spawn_status_panel(mut commands: Commands) {
         });
 }
 
-#[derive(Resource, Debug, Clone, Copy, Default)]
-pub struct StatusProfileOpen(pub bool);
+/// The Status page shown beside the Status list, if any.
+#[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum StatusPageOpen {
+    #[default]
+    None,
+    Profile,
+    /// Opened by Enter on Job Levels; the Status list keeps the cursor and
+    /// Escape closes only this panel (kuluu-next-vgn).
+    JobLevels,
+}
+
+/// A Status page cannot outlive the Status list: closing or replacing the
+/// menu by any route clears it.
+pub fn close_status_page_outside_status(
+    mode: Res<crate::input_mode::InputMode>,
+    mut page: ResMut<StatusPageOpen>,
+) {
+    let status_open = match &*mode {
+        crate::input_mode::InputMode::Menu(stack) => stack
+            .levels
+            .iter()
+            .any(|l| l.kind == crate::input_mode::MenuKind::Status),
+        _ => false,
+    };
+    if !status_open && *page != StatusPageOpen::None {
+        *page = StatusPageOpen::None;
+    }
+}
 
 pub fn update_status_panel(
-    open: Res<StatusProfileOpen>,
+    open: Res<StatusPageOpen>,
     state: Res<SceneState>,
     mut panel_q: Query<&mut Node, With<StatusPanel>>,
     mut header_q: Query<
@@ -211,7 +237,7 @@ pub fn update_status_panel(
     let Ok(mut panel_node) = panel_q.single_mut() else {
         return;
     };
-    if !open.0 {
+    if *open != StatusPageOpen::Profile {
         if panel_node.display != Display::None {
             panel_node.display = Display::None;
         }
@@ -358,9 +384,168 @@ pub fn job_level_rows(overlay: &ActiveOverlay, levels: &[(u8, u8)]) -> Vec<JobLe
         .collect()
 }
 
+/// Most jobs a JOB_INFO table can list, two per panel row.
+const JOB_PANEL_ROWS: usize = 11;
+
+#[derive(Component)]
+pub struct JobLevelsPanel;
+
+/// One panel row; rows past the listed jobs are hidden so the frame's row
+/// gap does not pad the bottom.
+#[derive(Component)]
+pub struct JobLevelsRow(pub usize);
+
+#[derive(Component)]
+pub struct JobLevelsCell {
+    pub index: usize,
+    pub level: bool,
+}
+
+/// Reference frame 07: a "Job Levels" panel under the help bar, aligned with
+/// its text segment, listing (job, level) pairs two per row.
+pub fn spawn_job_levels_panel(mut commands: Commands) {
+    let (mut node, bg, border) = style::window_frame();
+    node.position_type = PositionType::Absolute;
+    node.top = Val::Px(style::HUD_TOP_ROW_BOTTOM_PX);
+    node.left = Val::Px(style::HUD_MARGIN_PX + super::menu_help_bar::TITLE_BOX_W);
+    node.flex_direction = FlexDirection::Column;
+    node.display = Display::None;
+    commands
+        .spawn((
+            crate::components::InGameEntity,
+            JobLevelsPanel,
+            crate::hud::chrome::PanelChrome::PLAIN,
+            node,
+            bg,
+            border,
+            GlobalZIndex(style::WINDOW_Z),
+        ))
+        .with_children(|p| {
+            p.spawn((
+                Text::new("Job Levels"),
+                style::text_font(14.0),
+                TextColor(theme::TITLE),
+            ));
+            for row in 0..JOB_PANEL_ROWS {
+                p.spawn((
+                    JobLevelsRow(row),
+                    Node {
+                        flex_direction: FlexDirection::Row,
+                        column_gap: Val::Px(12.0),
+                        ..default()
+                    },
+                ))
+                .with_children(|r| {
+                    for col in 0..2 {
+                        let index = row * 2 + col;
+                        for (level, width, justify) in [
+                            (false, 110.0, Justify::Left),
+                            (true, 24.0, Justify::Right),
+                        ] {
+                            r.spawn((
+                                JobLevelsCell { index, level },
+                                Node {
+                                    width: Val::Px(width),
+                                    ..default()
+                                },
+                                Text::new(""),
+                                TextLayout::justify(justify),
+                                style::text_font(13.0),
+                                TextColor(theme::TEXT),
+                            ));
+                        }
+                    }
+                });
+            }
+        });
+}
+
+/// Jobs with a level, in job-id order. The reference lists the six starter
+/// jobs at level 1; how locked jobs appear is unobserved.
+pub fn job_level_entries(snap: &kuluu_snapshot::SceneSnapshot, overlay: &ActiveOverlay) -> Vec<JobLevelRow> {
+    let levels: Vec<(u8, u8)> = snap
+        .job_levels
+        .iter()
+        .enumerate()
+        .skip(1)
+        .filter(|&(_, &level)| level > 0)
+        .map(|(job, &level)| (job as u8, level))
+        .collect();
+    job_level_rows(overlay, &levels)
+}
+
+pub fn update_job_levels_panel(
+    open: Res<StatusPageOpen>,
+    state: Res<SceneState>,
+    overlay: Res<ActiveOverlay>,
+    mut panel_q: Query<&mut Node, (With<JobLevelsPanel>, Without<JobLevelsRow>)>,
+    mut row_q: Query<(&JobLevelsRow, &mut Node), Without<JobLevelsPanel>>,
+    mut cell_q: Query<(&JobLevelsCell, &mut Text, &mut TextColor)>,
+) {
+    let Ok(mut panel) = panel_q.single_mut() else {
+        return;
+    };
+    let shown = *open == StatusPageOpen::JobLevels;
+    let want = if shown { Display::Flex } else { Display::None };
+    if panel.display != want {
+        panel.display = want;
+    }
+    if !shown {
+        return;
+    }
+    let snap = &state.snapshot;
+    let rows = job_level_entries(snap, &overlay);
+    // Hide whole empty rows so the frame hugs the listed jobs.
+    let used_rows = rows.len().div_ceil(2);
+    for (row, mut node) in row_q.iter_mut() {
+        let display = if row.0 < used_rows {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != display {
+            node.display = display;
+        }
+    }
+    for (cell, mut text, mut color) in cell_q.iter_mut() {
+        let entry = rows.get(cell.index);
+        let want_text = match entry {
+            Some(row) if cell.level => row.level.to_string(),
+            Some(row) => row.name.to_string(),
+            None => String::new(),
+        };
+        if **text != want_text {
+            **text = want_text;
+        }
+        let main = entry.is_some_and(|row| row.job_id == snap.main_job);
+        let want_color = if main && !cell.level {
+            theme::CURSOR
+        } else {
+            theme::TEXT
+        };
+        if color.0 != want_color {
+            color.0 = want_color;
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn job_level_entries_list_levelled_jobs_in_job_order() {
+        let mut snap = kuluu_snapshot::SceneSnapshot::default();
+        snap.job_levels = vec![0, 2, 1, 1, 0, 1];
+        let rows = job_level_entries(&snap, &ActiveOverlay::default());
+        let got: Vec<_> = rows.iter().map(|r| (r.name, r.level)).collect();
+        assert_eq!(
+            got,
+            [("Warrior", 2), ("Monk", 1), ("White Mage", 1), ("Red Mage", 1)]
+        );
+        snap.job_levels.clear();
+        assert!(job_level_entries(&snap, &ActiveOverlay::default()).is_empty());
+    }
 
     #[test]
     fn status_entries_have_disabled_post_classic_screens() {

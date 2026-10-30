@@ -959,6 +959,13 @@ pub struct SceneSnapshot {
     #[serde(default)]
     pub key_items_seen: Vec<u16>,
 
+    /// Level per job id (index = JOBTYPE; 0 = locked or never levelled) and the
+    /// main job, from s2c 0x01B JOB_INFO. Empty until the first JOB_INFO.
+    #[serde(default)]
+    pub job_levels: Vec<u8>,
+    #[serde(default)]
+    pub main_job: u8,
+
     /// Every known item container (main bag + Mog House/global storage), sorted
     /// by container id. Ids are LSB CONTAINER_ID (`ffxi_proto::map::container`).
     #[serde(default)]
@@ -2289,6 +2296,8 @@ mod tests {
             pet_abilities_known: Vec::new(),
             key_items: Vec::new(),
             key_items_seen: Vec::new(),
+            job_levels: Vec::new(),
+            main_job: 0,
             containers: Vec::new(),
             stats: None,
             bazaar: None,
@@ -2850,6 +2859,8 @@ mod tests {
             "pet_abilities_known",
             "key_items",
             "key_items_seen",
+            "job_levels",
+            "main_job",
             "containers",
             "stats",
             "bazaar",
@@ -2875,7 +2886,7 @@ mod tests {
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     /// Postcard is positional, not self-describing: field ORDER and TYPES are
     /// the wire format. Any reorder/retype (and any append) changes these

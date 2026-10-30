@@ -324,7 +324,7 @@ impl Plugin for HudPlugin {
 
         app.init_resource::<check_view::CheckTarget>();
         app.init_resource::<bazaar_view::BazaarScreenState>();
-        app.init_resource::<status_panel::StatusProfileOpen>();
+        app.init_resource::<status_panel::StatusPageOpen>();
         app.init_resource::<party_frame::PartyFrameSettings>();
 
         app.init_resource::<trade::TradeState>();
@@ -458,6 +458,8 @@ impl Plugin for HudPlugin {
                 bazaar_view::update_bazaar_view,
                 bazaar_view::update_bazaar_scrollbar.after(bazaar_view::update_bazaar_view),
                 status_panel::update_status_panel,
+                status_panel::update_job_levels_panel,
+                status_panel::close_status_page_outside_status,
                 equipment_screen::update_equipment_screen.after(menu::refresh_dynamic_menu_rows),
                 delivery::rebuild_delivery_inventory,
                 delivery::update_delivery_screen.after(delivery::rebuild_delivery_inventory),
@@ -610,6 +612,7 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
             check_view::spawn_check_view,
             bazaar_view::spawn_bazaar_view,
             status_panel::spawn_status_panel,
+            status_panel::spawn_job_levels_panel,
             equipment_screen::spawn_equipment_screen,
             delivery::spawn_delivery_screen,
             auction::spawn_auction_screen,

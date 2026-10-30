@@ -67,6 +67,8 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         pet_abilities_known: s.pet_abilities_known.clone(),
         key_items: s.key_items.clone(),
         key_items_seen: s.key_items_seen.clone(),
+        job_levels: s.job_info.map(|j| j.job_levels.to_vec()).unwrap_or_default(),
+        main_job: s.job_info.map_or(0, |j| j.mjob_no),
 
         containers: project_containers(s),
 
@@ -1146,6 +1148,27 @@ mod tests {
 
     /// Every populated container crosses the wire (sorted by id, real
     /// capacities), not just the main bag — the Mog House storage UI reads them.
+    /// Status > Job Levels reads JOB_INFO levels and the main job
+    /// (kuluu-next-vgn); a session without JOB_INFO projects none.
+    #[test]
+    fn job_levels_project_from_job_info() {
+        let mut s = SessionState::default();
+        assert!(state_to_snapshot(&s).job_levels.is_empty());
+        let mut job_levels = [0u8; ffxi_proto::decode::JobInfo::MAX_JOBTYPE];
+        job_levels[1] = 2;
+        job_levels[2] = 1;
+        s.job_info = Some(crate::state::JobInfoState {
+            mjob_no: 1,
+            sjob_no: 0,
+            unlocked: 0,
+            sub_job_unlocked: false,
+            job_levels,
+        });
+        let snap = state_to_snapshot(&s);
+        assert_eq!((snap.main_job, snap.job_levels[1], snap.job_levels[2]), (1, 2, 1));
+        assert_eq!(snap.job_levels.len(), job_levels.len());
+    }
+
     #[test]
     fn containers_project_sorted_with_capacities() {
         use crate::state::{ContainerInfo, ItemSlot};
