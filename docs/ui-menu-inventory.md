@@ -41,7 +41,7 @@ All command actions still route through `kuluu/src/view_native/text_input/menu.r
 
 | Page / row | Reference label | Native surface and gap | Tracking / owner |
 | --- | --- | --- | --- |
-| 1 / 1 | Status | Partial: Profile panel and Play Time line; most other pages are placeholders | `status_panel.rs`; `vgn` |
+| 1 / 1 | Status | Partial: Profile panel, observed Job Levels panel and row help, Play Time line; other pages are placeholders | `status_panel.rs`; `zdd.9` |
 | 1 / 2 | Equipment | Implemented equipment grid, slot selection, equippable list | `equipment_screen.rs`, `item_ui.rs`; `7m8.26` |
 | 1 / 3 | Magic | Implemented dynamic spell lists and subtarget dispatch; full reference coverage unverified | `menu.rs`, `action_model.rs`; `7m8.13`, `7m8.26` |
 | 1 / 4 | Items | Implemented inventory, item context, quantity, use, move, and drop surfaces | `item_screen.rs`, `item_detail.rs`; `7m8.26` |
@@ -74,7 +74,7 @@ Do not count a visible row as a working capability.
 
 | Surface | Executable evidence | Native coverage / remaining gap |
 | --- | --- | --- |
-| Status categories | `03-status.png`; Job Levels content in `05-job-levels.png` | Profile implemented. Play Time prints a line. Job Levels, Combat/Magic/Craft Skill, Currencies, Currencies 2, Unity, and Job Points print placeholders. Master Levels and Merit Points are unavailable. Alter Ego Points is absent. `vgn` retains detailed-page acceptance. |
+| Status categories | `03-status.png`, `05-job-levels.png`, `artifacts/vgn-status-20261030` | Profile implemented. Job Levels matches the observed panel, help, navigation, and panel-first Escape. Play Time prints a line. Combat/Magic/Craft Skill, Currencies, Currencies 2, Unity, and Job Points print placeholders. Master Levels and Merit Points are unavailable. Alter Ego Points and abbreviated labels are absent (`zdd.9`). |
 | Party | `09-party.png`, `artifacts/yxy-party-20261030` | Native submenu matches rows, help, initial row, wrap, and cancel. Row activation is unobserved and inert (`zdd.6`). |
 | Player Search | `12-search.png`, `artifacts/cfv-search-20261030` | Native menu matches the 17 rows, help, dimmed rows, row memory, wrap, and cancel. Editors, queries, results, and failures are unobserved and inert (`zdd.7`). |
 | Macros | `16-macros.png`, `17-macro-books.png`, `artifacts/awa-macros-20261030` | Native matches Edit Macro/Edit Equip. Set, Book01–Book40, Set001–Set200, both Options lists, help, paging, wrap, memory, and cancel. Options draw in the list column, not beside it. Option activation, editor, bars, saving, and execution are unobserved and inert (`zdd.8`). |
