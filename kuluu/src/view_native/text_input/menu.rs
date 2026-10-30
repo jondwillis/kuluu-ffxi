@@ -69,6 +69,8 @@ fn resolve_menu_entry(kind: MenuKind, label: &str) -> MenuDispatch {
         // Party actions stay unavailable until their reference behavior is
         // observed (kuluu-next-yxy); nothing is sent or reported as done.
         (MenuKind::Party, label) => MenuDispatch::NotImplemented(label.to_string()),
+        // Search queries and comment editing are unobserved (kuluu-next-cfv).
+        (MenuKind::Search, label) => MenuDispatch::NotImplemented(label.to_string()),
 
         (MenuKind::Magic, _) => {
             MenuDispatch::NotImplemented("Magic — pending Stage 2 (learned-spell decoder)".into())
@@ -1199,6 +1201,23 @@ mod menu_key_tests {
         assert_eq!(stack.current().unwrap().cursor, 6, "back on Party");
     }
 
+    #[test]
+    fn search_opens_the_observed_rows_and_sends_nothing() {
+        let mut harness = Harness::new();
+        let mut world = marker_world();
+        let mut stack = MenuStack::root();
+        stack.current_mut().unwrap().cursor = 8;
+        harness.key(&Key::Enter, KeyCode::Enter, &mut stack, world.resource_mut::<MapMarkers>());
+        assert_eq!(stack.current().unwrap().kind, MenuKind::Search);
+        harness.key(&Key::ArrowUp, KeyCode::ArrowUp, &mut stack, world.resource_mut::<MapMarkers>());
+        assert_eq!(stack.current().unwrap().cursor, 16, "Up wraps to Edit Comment");
+        harness.key(&Key::Enter, KeyCode::Enter, &mut stack, world.resource_mut::<MapMarkers>());
+        assert_eq!(stack.current().unwrap().kind, MenuKind::Search, "rows stay inert");
+        assert!(harness._cmd_rx.try_recv().is_err(), "no search request is sent");
+        harness.key(&Key::Escape, KeyCode::Escape, &mut stack, world.resource_mut::<MapMarkers>());
+        assert_eq!(stack.current().unwrap().cursor, 8, "back on Search");
+    }
+
     /// kuluu-next-zdd.4: a category row opens its section; Escape returns to
     /// the categories with the cursor kept.
     #[test]
@@ -1645,13 +1664,11 @@ mod menu_dispatch_tests {
 
     #[test]
     fn unwired_root_entries_stay_not_implemented() {
-        for label in ["Search", "Macros"] {
-            assert_eq!(
-                resolve_menu_entry(MenuKind::Root, label),
-                MenuDispatch::NotImplemented(label.into()),
-                "{label} should still be a stub"
-            );
-        }
+        assert_eq!(
+            resolve_menu_entry(MenuKind::Root, "Macros"),
+            MenuDispatch::NotImplemented("Macros".into()),
+            "Macros should still be a stub"
+        );
     }
 
     /// The right-pane preview (`menu::root_child_kind`) and the drill dispatch

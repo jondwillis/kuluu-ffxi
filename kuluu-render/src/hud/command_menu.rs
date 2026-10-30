@@ -69,7 +69,8 @@ impl PluginGroup for CommandMenuPlugins {
 }
 
 /// Reopening the Commands menu restores the last root row on page one
-/// (kuluu-next-dif, artifacts/dif-root-20261030 frames 09-13). Hosts order
+/// (kuluu-next-dif, artifacts/dif-root-20261030 frames 09-13), and reopening
+/// Search restores its row (kuluu-next-cfv, cfv-search-20261030 28-29). Hosts order
 /// [`CommandMenuMemorySet`] after the menu opens and before menu keys run.
 pub struct CommandMenuMemoryPlugin;
 
@@ -80,12 +81,17 @@ pub struct CommandMenuMemorySet;
 #[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RootMenuMemory {
     pub row: usize,
+    /// Last Search row while Search was on top.
+    pub search_row: usize,
 }
 
 impl Plugin for CommandMenuMemoryPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<RootMenuMemory>()
-            .add_systems(Update, remember_root_row.in_set(CommandMenuMemorySet));
+            .add_systems(
+                Update,
+                (remember_root_row, remember_search_row).in_set(CommandMenuMemorySet),
+            );
     }
 }
 
@@ -118,6 +124,36 @@ fn remember_root_row(
     }
     let (start, _) = dynamic.root.page_bounds(cursor);
     memory.row = cursor - start;
+}
+
+fn remember_search_row(
+    mut mode: ResMut<InputMode>,
+    mut memory: ResMut<RootMenuMemory>,
+    mut was_on_top: Local<bool>,
+) {
+    let opened = !*was_on_top;
+    let on_top = match mode.bypass_change_detection() {
+        InputMode::Menu(stack) => stack.current().filter(|l| l.kind == MenuKind::Search),
+        _ => None,
+    };
+    let Some(level) = on_top else {
+        *was_on_top = false;
+        return;
+    };
+    *was_on_top = true;
+    let cursor = level.cursor;
+    if opened && cursor == 0 {
+        let restored = memory.search_row.min(super::menu::SEARCH_ENTRIES.len() - 1);
+        if restored != 0 {
+            if let InputMode::Menu(stack) = &mut *mode {
+                if let Some(level) = stack.current_mut() {
+                    level.cursor = restored;
+                }
+            }
+        }
+        return;
+    }
+    memory.search_row = cursor;
 }
 
 /// Installs one immutable root model before startup; runtime switching is unsupported.
@@ -351,6 +387,34 @@ mod tests {
         close(&mut app);
         open(&mut app);
         assert_eq!(root_cursor(&app), Some(3));
+    }
+
+    #[test]
+    fn reopening_search_restores_its_row() {
+        let mut app = memory_app();
+        open(&mut app);
+        let push_search = |app: &mut App| {
+            if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+                stack.push(MenuKind::Search);
+            }
+            app.update();
+        };
+        let search_cursor = |app: &App| match app.world().resource::<InputMode>() {
+            InputMode::Menu(stack) => stack.current().map(|l| (l.kind, l.cursor)),
+            _ => None,
+        };
+        push_search(&mut app);
+        assert_eq!(search_cursor(&app), Some((MenuKind::Search, 0)));
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.current_mut().unwrap().cursor = 16;
+        }
+        app.update();
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.pop();
+        }
+        app.update();
+        push_search(&mut app);
+        assert_eq!(search_cursor(&app), Some((MenuKind::Search, 16)), "Edit Comment");
     }
 
     #[test]

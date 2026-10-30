@@ -176,7 +176,7 @@ fn root_entry_help(label: &str) -> &'static str {
         "Equipment" => "Change equipment.",
         "Status" => "Check current status.",
         "Party" => "Organize party settings.",
-        "Search" => "Search for players.",
+        "Search" => "Search for other players according to various conditions.",
         "Map" => "Display the map.",
         menu::ROOT_COMMUNICATION => "Communicate with other players.",
         "Macros" => "Edit macros.",
@@ -213,6 +213,7 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
         // (artifacts/zdd-menus-20261029 frames 40 and 42).
         MenuKind::KeyItemExamine { .. } | MenuKind::KeyItemDetail { .. } => String::new(),
         MenuKind::Party => party_entry_help(menu::entry_label(kind, cursor, dynamic)).to_string(),
+        MenuKind::Search => search_entry_help(menu::entry_label(kind, cursor, dynamic)).to_string(),
         MenuKind::EmoteList => "Select an emote.".to_string(),
         MenuKind::Status => "Select a category.".to_string(),
         _ => "Select an option.".to_string(),
@@ -250,6 +251,32 @@ fn party_entry_help(label: &str) -> &'static str {
         "Autogroup" => "Make yourself available for automatic party formation.",
         "Languages" => "Set party language.",
         "Alarm Type" => "Set audio alert for when you have been invited to a party.",
+        _ => "",
+    }
+}
+
+/// Settled reference help for the Search rows (kuluu-next-cfv).
+fn search_entry_help(label: &str) -> &'static str {
+    match label {
+        "Area" => "Search for people by area.",
+        "Name" => "Search for people by name.",
+        "Job" => "Search for people by job.",
+        "Country" => "Search for people by allegiance.",
+        "Race" => "Search for people by race.",
+        "Level" => "Search for people by level.",
+        "Master Level" => "Search for people by master level.",
+        "Rank" => "Search for people by mission rank.",
+        "Request" => "Search for players currently requesting to join.",
+        "Unity" => "Designate a Unity and perform a search.",
+        "Friend" => "Search for people on your Friend List.",
+        "Linkshell" => "Search for people in your current linkshell group.",
+        "Linkshell 2" => "Search for people in your current linkshell 2 group.",
+        "Ballista" => {
+            "Search for people who have entered, or are currently participating in Ballista."
+        }
+        "Monstrosity" => "Search for monipulators ready to be engaged in belligerency.",
+        "Comment" => "Search for people by comment.",
+        "Edit Comment" => "Edit your search comment.",
         _ => "",
     }
 }

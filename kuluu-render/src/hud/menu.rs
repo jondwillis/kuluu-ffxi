@@ -36,6 +36,33 @@ pub const PARTY_ENTRIES: &[&str] = &[
     "Alarm Type",
 ];
 
+/// Reference searchma rows (kuluu-next-cfv, artifacts/cfv-search-20261030).
+pub const SEARCH_ENTRIES: &[&str] = &[
+    "Area",
+    "Name",
+    "Job",
+    "Country",
+    "Race",
+    "Level",
+    "Master Level",
+    "Rank",
+    "Request",
+    "Unity",
+    "Friend",
+    "Linkshell",
+    "Linkshell 2",
+    "Ballista",
+    "Monstrosity",
+    "Comment",
+    "Edit Comment",
+];
+
+/// Search rows the reference draws dimmed for a solo character without
+/// friends or linkshells; the cursor still lands on them.
+pub fn search_entry_dimmed(label: &str) -> bool {
+    matches!(label, "Friend" | "Linkshell" | "Linkshell 2" | "Ballista")
+}
+
 const ITEMS_ENTRIES_STUB: &[&str] = &["(Items — Stage 3: pending inventory submenu)"];
 
 pub const DROP_CONFIRM_YES: &str = "Yes";
@@ -595,6 +622,7 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
 
         MenuKind::Communication => COMMUNICATION_ENTRIES,
         MenuKind::Party => PARTY_ENTRIES,
+        MenuKind::Search => SEARCH_ENTRIES,
         MenuKind::EmoteList => &[],
         MenuKind::GraphicsDlss => &[],
         // The Map screen renders its own bespoke panes; it has no generic list.
@@ -622,6 +650,7 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         MenuKind::EquipSlot(_) => "Equip",
         MenuKind::Communication => "Communication",
         MenuKind::Party => "Party",
+        MenuKind::Search => "Search",
         MenuKind::EmoteList => "Emote List",
         MenuKind::GraphicsDlss => "DLSS Config",
         MenuKind::Map => "Map",
@@ -644,6 +673,7 @@ pub fn root_child_kind(label: &str) -> Option<MenuKind> {
         "Equipment" => MenuKind::Equipment,
         "Status" => MenuKind::Status,
         "Party" => MenuKind::Party,
+        "Search" => MenuKind::Search,
         ROOT_COMMUNICATION => MenuKind::Communication,
         "Graphics" => MenuKind::Graphics,
         "Config" => MenuKind::Config,
@@ -696,7 +726,7 @@ fn pane_width_for(kind: MenuKind) -> f32 {
     match kind {
         // The reference Commands list sits in the right column (kuluu-next-q7y.5);
         // Party replaces it in the same column (kuluu-next-yxy).
-        MenuKind::Root | MenuKind::Party => style::PANEL_WIDTH_PX,
+        MenuKind::Root | MenuKind::Party | MenuKind::Search => style::PANEL_WIDTH_PX,
         MenuKind::Config | MenuKind::Graphics | MenuKind::GraphicsDlss => GRAPHICS_PANE_WIDTH,
         // Retail pre-wraps key-item descriptions at about 32 columns and the
         // examine prompt carries the full in-text name; 220px clipped both.
@@ -712,7 +742,7 @@ fn pane_width_for(kind: MenuKind) -> f32 {
 /// reference column metrics; other menus keep the wider window frame.
 fn pane_style_for(kind: MenuKind) -> (UiRect, f32) {
     match kind {
-        MenuKind::Root | MenuKind::Party => (
+        MenuKind::Root | MenuKind::Party | MenuKind::Search => (
             UiRect::axes(Val::Px(4.0), Val::Px(4.0)),
             style::text_size::VALUE,
         ),
@@ -1484,7 +1514,8 @@ pub fn update_main_menu(
         let empty_key_items =
             matches!(view.kind, MenuKind::KeyItems { .. }) && dynamic.rows.is_empty();
         let is_cursor = view.cursor == list_idx && !empty_key_items;
-        let disabled = view.kind == MenuKind::Root && root_entry_disabled(&label_owned);
+        let disabled = (view.kind == MenuKind::Root && root_entry_disabled(&label_owned))
+            || (view.kind == MenuKind::Search && search_entry_dimmed(&label_owned));
         // The narrow root column has room for one cursor cell, so its longest
         // label ("Communication") stays inside the pane (kuluu-next-q7y.12).
         let gap = if view.kind == MenuKind::Root { "" } else { " " };

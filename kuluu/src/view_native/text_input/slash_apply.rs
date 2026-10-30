@@ -784,6 +784,7 @@ pub(super) fn apply_slash_outcome(
                 kuluu_render::MenuKind::Items => "Items".into(),
                 kuluu_render::MenuKind::KeyItemCategories => "Key Items".into(),
                 kuluu_render::MenuKind::Party => "Party".into(),
+                kuluu_render::MenuKind::Search => "Search".into(),
                 kuluu_render::MenuKind::KeyItems { section } => {
                     format!("KeyItems({section:?})").into()
                 }

@@ -358,6 +358,10 @@ pub enum MenuKind {
     /// stay unavailable until specified (kuluu-next-yxy).
     Party,
 
+    /// Player Search criteria menu (reference searchma): observed rows and
+    /// help; queries stay unavailable until specified (kuluu-next-cfv).
+    Search,
+
     /// Browsable canned-emote list under Communication; rows come from the
     /// scraped LSB emote table, Job gated on the s2c 0x11A bits.
     EmoteList,
