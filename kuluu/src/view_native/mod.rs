@@ -570,6 +570,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     app.add_plugins((
         key_items::KeyItemsUiPlugin,
         text_input::DialogUiPlugin,
+        text_input::ChatInputPlugin,
         text_input::DeathUiPlugin,
         text_input::DeliveryUiPlugin,
         text_input::ShopUiPlugin,

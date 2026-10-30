@@ -13,6 +13,9 @@ use kuluu_render::{
 
 use super::debug_heights::DebugHeightsRequest;
 
+mod chat;
+pub use chat::ChatInputPlugin;
+
 mod check;
 pub use check::bazaar_mode_sync_system;
 use check::{handle_bazaar_key, handle_check_key};
@@ -167,6 +170,9 @@ pub struct SlashWriters<'w, 's> {
 
     pub chat_history: ResMut<'w, ChatHistory>,
 
+    /// Absent without ChatInputPlugin.
+    pub chat_handoff: Option<ResMut<'w, chat::ChatKeyHandoff>>,
+
     pub map_screen_state: ResMut<'w, kuluu_render::hud::map_screen::MapScreenState>,
 
     pub map_markers: ResMut<'w, kuluu_render::hud::map_screen::MapMarkers>,
@@ -191,9 +197,9 @@ pub struct KeyEventStreams<'w, 's> {
 }
 
 /// The navmesh overlay's visibility latch and cached mesh as one parameter:
-/// bevy_ecs's `impl_system_function` tops out at 16 parameters and
-/// `text_input_system` sits at that cap on unix (its `AgentPaused` parameter
-/// is unix-only), so the two overlay resources ride in together.
+/// bevy_ecs's `impl_system_function` tops out at 16 parameters and the slash
+/// dispatch path (`chat_input_system`) runs near that cap, so the two overlay
+/// resources ride in together.
 #[derive(SystemParam)]
 pub struct NavmeshOverlay<'w> {
     pub visible: ResMut<'w, super::navmesh_overlay::NavmeshOverlayVisible>,
@@ -201,8 +207,8 @@ pub struct NavmeshOverlay<'w> {
 }
 
 /// The two optional session-gate resources ride in together: bevy_ecs's
-/// `impl_system_function` tops out at 16 parameters and `text_input_system`
-/// sits at that cap on unix, so the pair cannot both take a slot.
+/// `impl_system_function` tops out at 16 parameters and the slash dispatch
+/// path (`chat_input_system`) runs near that cap.
 #[derive(SystemParam)]
 pub(crate) struct SessionGates<'w> {
     #[cfg(unix)]
@@ -265,16 +271,10 @@ pub(crate) fn text_input_system(
     mut bindings: ResMut<Bindings>,
     mut keybinds_state: ResMut<KeybindsStateRes>,
     mut mode: ResMut<InputMode>,
-    mut target: ResMut<Target>,
+    target: ResMut<Target>,
     mut scene_state: ResMut<SceneState>,
-    mut exit: MessageWriter<AppExit>,
-    mut navmesh: NavmeshOverlay,
-
-    session_gates: SessionGates,
 
     mut slash_writers: SlashWriters,
-
-    mut draw_distance: ResMut<kuluu_render::dat_mzb::DrawDistance>,
 
     mut chat_scroll: ResMut<ChatScroll>,
 
@@ -317,7 +317,15 @@ pub(crate) fn text_input_system(
     }
 
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
-    for ev in events.keyboard.read().chain(pad_synth.iter()) {
+    // ChatInputPlugin takes the keys from the first one seen in chat mode.
+    let mut chat_from: Option<usize> = None;
+    let mut seen = 0;
+    for (index, ev) in events.keyboard.read().chain(pad_synth.iter()).enumerate() {
+        seen = index + 1;
+        if matches!(*mode, InputMode::Chat(_)) {
+            chat_from.get_or_insert(index);
+            continue;
+        }
         if ev.state != ButtonState::Pressed {
             continue;
         }
@@ -372,36 +380,8 @@ pub(crate) fn text_input_system(
                     *mode = next;
                 }
             }
-            InputMode::Chat(buffer) => {
-                let action = handle_chat_key(
-                    &ev.logical_key,
-                    &bindings,
-                    buffer,
-                    &slash_writers.chat_history,
-                );
-                let fishing_gate = slash_writers.fishing_spot.0;
-                apply_chat_action(
-                    action,
-                    &mut mode,
-                    &entities,
-                    self_pos,
-                    current_target,
-                    &mut target,
-                    &cmd_tx.0,
-                    &mut scene_state,
-                    &mut exit,
-                    &mut navmesh.visible,
-                    &navmesh.state,
-                    &mut bindings,
-                    &mut keybinds_state,
-                    #[cfg(unix)]
-                    session_gates.agent_paused.as_deref(),
-                    session_gates.session_event_tx.as_deref(),
-                    fishing_gate,
-                    &mut slash_writers,
-                    &mut draw_distance,
-                );
-            }
+            // Skipped above: ChatInputPlugin's chat_input_system owns these keys.
+            InputMode::Chat(_) => {}
             InputMode::Menu(stack) => {
                 if let Some(next) = handle_menu_key(
                     &ev.logical_key,
@@ -528,6 +508,11 @@ pub(crate) fn text_input_system(
             InputMode::Shop => {}
             // AuctionUiPlugin's auction_input_system owns these keys.
             InputMode::Auction => {}
+        }
+    }
+    if matches!(*mode, InputMode::Chat(_)) {
+        if let Some(handoff) = slash_writers.chat_handoff.as_mut() {
+            handoff.consumed = Some(chat_from.unwrap_or(seen));
         }
     }
 }
