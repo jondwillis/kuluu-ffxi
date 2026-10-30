@@ -785,6 +785,15 @@ pub(super) fn apply_slash_outcome(
                 kuluu_render::MenuKind::KeyItemCategories => "Key Items".into(),
                 kuluu_render::MenuKind::Party => "Party".into(),
                 kuluu_render::MenuKind::Search => "Search".into(),
+                kuluu_render::MenuKind::Macros => "Macros".into(),
+                kuluu_render::MenuKind::MacroBooks { page } => format!("MacroBooks({page})").into(),
+                kuluu_render::MenuKind::MacroBookOptions { book } => {
+                    format!("MacroBookOptions({book})").into()
+                }
+                kuluu_render::MenuKind::EquipSets { page } => format!("EquipSets({page})").into(),
+                kuluu_render::MenuKind::EquipSetOptions { set } => {
+                    format!("EquipSetOptions({set})").into()
+                }
                 kuluu_render::MenuKind::KeyItems { section } => {
                     format!("KeyItems({section:?})").into()
                 }

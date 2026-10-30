@@ -1,0 +1,335 @@
+//! Macros command-menu shell (kuluu-next-awa).
+//!
+//! Observed in artifacts/awa-macros-20261030: Macros opens Edit Macro and
+//! Edit Equip. Set. Books are 2 pages of 20 and equipment sets 10 pages of 20.
+//! Up/Down wrap inside a page; Left/Right turn the page, keep the row, and
+//! wrap. Each list opens an Options level whose rows stay inert here: macro
+//! data, editing, and execution have no owner yet.
+use std::sync::LazyLock;
+
+use bevy::prelude::*;
+
+use crate::input_mode::{InputMode, MenuKind};
+
+pub const MACRO_ENTRIES: &[&str] = &["Edit Macro", "Edit Equip. Set"];
+pub const MACRO_BOOK_OPTIONS: &[&str] = &["Confirm", "Change Name", "Copy", "Paste", "Delete"];
+pub const EQUIP_SET_OPTIONS: &[&str] = &[
+    "Edit",
+    "Change Name",
+    "Copy",
+    "Paste",
+    "Delete",
+    "Use Current",
+    "Equip",
+    "Style Lock",
+];
+
+pub const PAGE_ROWS: usize = 20;
+pub const BOOK_PAGES: u8 = 2;
+pub const SET_PAGES: u8 = 10;
+
+/// The reference help-bar title for the Macros row and its option levels.
+pub const MACRO_HELP_TITLE: &str = "MacroPalette";
+pub const MACROS_ROOT_HELP: &str =
+    "Edit equipment sets and the user-defined macros in your macro palettes.";
+
+fn leak_labels(count: usize, label: impl Fn(usize) -> String) -> Vec<&'static str> {
+    (1..=count)
+        .map(|n| &*Box::leak(label(n).into_boxed_str()))
+        .collect()
+}
+
+static BOOK_LABELS: LazyLock<Vec<&'static str>> =
+    LazyLock::new(|| leak_labels(BOOK_PAGES as usize * PAGE_ROWS, |n| format!("Book{n:02}")));
+static SET_LABELS: LazyLock<Vec<&'static str>> =
+    LazyLock::new(|| leak_labels(SET_PAGES as usize * PAGE_ROWS, |n| format!("Set{n:03}")));
+
+fn page_slice(labels: &'static [&'static str], page: u8) -> &'static [&'static str] {
+    let start = page as usize * PAGE_ROWS;
+    labels.get(start..start + PAGE_ROWS).unwrap_or(&[])
+}
+
+/// Rows of the macro kinds; `None` for other kinds.
+pub fn macro_entries(kind: MenuKind) -> Option<&'static [&'static str]> {
+    Some(match kind {
+        MenuKind::Macros => MACRO_ENTRIES,
+        MenuKind::MacroBooks { page } => page_slice(&BOOK_LABELS, page),
+        MenuKind::MacroBookOptions { .. } => MACRO_BOOK_OPTIONS,
+        MenuKind::EquipSets { page } => page_slice(&SET_LABELS, page),
+        MenuKind::EquipSetOptions { .. } => EQUIP_SET_OPTIONS,
+        _ => return None,
+    })
+}
+
+pub fn macro_title(kind: MenuKind) -> Option<&'static str> {
+    Some(match kind {
+        MenuKind::Macros | MenuKind::MacroBooks { .. } => "Macro",
+        MenuKind::EquipSets { .. } => "Equipment",
+        MenuKind::MacroBookOptions { .. } | MenuKind::EquipSetOptions { .. } => "Options",
+        _ => return None,
+    })
+}
+
+/// Paste is drawn dim with an empty clipboard but the cursor still lands on it.
+pub fn macro_entry_dimmed(kind: MenuKind, label: &str) -> bool {
+    matches!(
+        kind,
+        MenuKind::MacroBookOptions { .. } | MenuKind::EquipSetOptions { .. }
+    ) && label == "Paste"
+}
+
+/// The same list kind on the next or previous page, wrapping.
+pub fn turn_page(kind: MenuKind, forward: bool) -> Option<MenuKind> {
+    let step = |page: u8, pages: u8| {
+        if forward {
+            (page + 1) % pages
+        } else {
+            (page + pages - 1) % pages
+        }
+    };
+    Some(match kind {
+        MenuKind::MacroBooks { page } => MenuKind::MacroBooks {
+            page: step(page, BOOK_PAGES),
+        },
+        MenuKind::EquipSets { page } => MenuKind::EquipSets {
+            page: step(page, SET_PAGES),
+        },
+        _ => return None,
+    })
+}
+
+/// Zero-based book or set index under a list cursor.
+pub fn list_index(page: u8, cursor: usize) -> u8 {
+    (page as usize * PAGE_ROWS + cursor) as u8
+}
+
+fn set_label(set: u8) -> String {
+    format!("Set{:03}", set as usize + 1)
+}
+
+/// Settled reference help-bar (title, text) for the macro kinds.
+pub fn macro_help(kind: MenuKind, cursor: usize) -> Option<(String, String)> {
+    let label = macro_entries(kind)
+        .and_then(|rows| rows.get(cursor))
+        .copied()
+        .unwrap_or("");
+    let titled = |title: &str, text: &str| Some((title.to_string(), text.to_string()));
+    match kind {
+        MenuKind::Macros => titled(
+            MACRO_HELP_TITLE,
+            match label {
+                "Edit Macro" => "Edit the user-defined macros in your macro palettes.",
+                "Edit Equip. Set" => "Edit equipment sets.",
+                _ => "",
+            },
+        ),
+        MenuKind::MacroBooks { page } => Some((
+            label.to_string(),
+            format!("Macro Book (#{})", list_index(page, cursor) as usize + 1),
+        )),
+        MenuKind::EquipSets { page } => Some((
+            label.to_string(),
+            format!(
+                "Equipment Set (#{})",
+                page as usize * PAGE_ROWS + cursor + 1
+            ),
+        )),
+        MenuKind::MacroBookOptions { .. } => titled(
+            MACRO_HELP_TITLE,
+            match label {
+                "Confirm" => "Edit macro book.",
+                "Change Name" => "Edit name of macro book.",
+                "Copy" => "Copy macro book.",
+                "Paste" => "Paste macro book.",
+                "Delete" => "Delete macro book.",
+                _ => "",
+            },
+        ),
+        MenuKind::EquipSetOptions { set } => titled(
+            &set_label(set),
+            match label {
+                "Edit" => "Edit this equipment set.",
+                "Change Name" => "Name this equipment set.",
+                "Copy" => "Temporarily copy set.",
+                "Paste" => "Paste copied set.",
+                "Delete" => "Delete set.",
+                "Use Current" => "Overwrite this set with the equipment you are currently wearing.",
+                "Equip" => "Equip this set.",
+                "Style Lock" => "Set appearance of own equipment to that of this item set.",
+                _ => "",
+            },
+        ),
+        _ => None,
+    }
+}
+
+/// Reopening Edit Macro or Edit Equip. Set returns to the last book or set
+/// (frames 23 and 37). Hosts order it in
+/// [`super::command_menu::CommandMenuMemorySet`].
+pub struct MacroMenuMemoryPlugin;
+
+/// Last (page, row) of each list while it was on top.
+#[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MacroMenuMemory {
+    pub book: (u8, usize),
+    pub set: (u8, usize),
+}
+
+impl Plugin for MacroMenuMemoryPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<MacroMenuMemory>().add_systems(
+            Update,
+            remember_macro_lists.in_set(super::command_menu::CommandMenuMemorySet),
+        );
+    }
+}
+
+fn remember_macro_lists(
+    mut mode: ResMut<InputMode>,
+    mut memory: ResMut<MacroMenuMemory>,
+    mut was_on_top: Local<Option<MenuKind>>,
+) {
+    let top = match mode.bypass_change_detection() {
+        InputMode::Menu(stack) => stack
+            .current()
+            .filter(|l| {
+                matches!(
+                    l.kind,
+                    MenuKind::MacroBooks { .. } | MenuKind::EquipSets { .. }
+                )
+            })
+            .map(|l| (l.kind, l.cursor)),
+        _ => None,
+    };
+    let Some((kind, cursor)) = top else {
+        *was_on_top = None;
+        return;
+    };
+    let same_list =
+        |a: MenuKind, b: MenuKind| std::mem::discriminant(&a) == std::mem::discriminant(&b);
+    let opened = !was_on_top.is_some_and(|prev| same_list(prev, kind));
+    *was_on_top = Some(kind);
+    let (page, slot) = match kind {
+        MenuKind::MacroBooks { page } => (page, &mut memory.book),
+        MenuKind::EquipSets { page } => (page, &mut memory.set),
+        _ => return,
+    };
+    if opened && page == 0 && cursor == 0 {
+        let (page, row) = *slot;
+        if (page, row) != (0, 0) {
+            let restored = match kind {
+                MenuKind::MacroBooks { .. } => MenuKind::MacroBooks { page },
+                _ => MenuKind::EquipSets { page },
+            };
+            *was_on_top = Some(restored);
+            if let InputMode::Menu(stack) = &mut *mode {
+                if let Some(level) = stack.current_mut() {
+                    level.kind = restored;
+                    level.cursor = row;
+                }
+            }
+        }
+        return;
+    }
+    *slot = (page, cursor);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn pages_hold_twenty_numbered_rows() {
+        let books = macro_entries(MenuKind::MacroBooks { page: 1 }).unwrap();
+        assert_eq!((books.len(), books[0], books[19]), (20, "Book21", "Book40"));
+        let sets = macro_entries(MenuKind::EquipSets { page: 9 }).unwrap();
+        assert_eq!((sets[0], sets[19]), ("Set181", "Set200"));
+    }
+
+    #[test]
+    fn pages_wrap_both_ways() {
+        let books = |page| MenuKind::MacroBooks { page };
+        assert_eq!(turn_page(books(1), true), Some(books(0)));
+        assert_eq!(turn_page(books(0), false), Some(books(1)));
+        let sets = |page| MenuKind::EquipSets { page };
+        assert_eq!(turn_page(sets(0), false), Some(sets(9)));
+        assert_eq!(turn_page(MenuKind::Macros, true), None);
+    }
+
+    #[test]
+    fn help_matches_the_settled_reference_bar() {
+        assert_eq!(
+            macro_help(MenuKind::MacroBooks { page: 0 }, 19),
+            Some(("Book20".into(), "Macro Book (#20)".into()))
+        );
+        assert_eq!(
+            macro_help(MenuKind::EquipSets { page: 9 }, 19),
+            Some(("Set200".into(), "Equipment Set (#200)".into()))
+        );
+        assert_eq!(
+            macro_help(MenuKind::EquipSetOptions { set: 199 }, 5),
+            Some((
+                "Set200".into(),
+                "Overwrite this set with the equipment you are currently wearing.".into()
+            ))
+        );
+        assert_eq!(
+            macro_help(MenuKind::Macros, 1),
+            Some((MACRO_HELP_TITLE.into(), "Edit equipment sets.".into()))
+        );
+    }
+
+    fn app() -> App {
+        let mut app = App::new();
+        app.insert_resource(InputMode::World)
+            .add_plugins(MacroMenuMemoryPlugin);
+        app
+    }
+
+    fn top(app: &App) -> (MenuKind, usize) {
+        match app.world().resource::<InputMode>() {
+            InputMode::Menu(stack) => {
+                let level = stack.current().unwrap();
+                (level.kind, level.cursor)
+            }
+            _ => panic!("menu closed"),
+        }
+    }
+
+    fn with_stack(app: &mut App, f: impl FnOnce(&mut crate::input_mode::MenuStack)) {
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            f(stack);
+        }
+    }
+
+    #[test]
+    fn reopening_a_list_restores_its_page_and_row() {
+        let mut app = app();
+        *app.world_mut().resource_mut::<InputMode>() =
+            InputMode::Menu(crate::input_mode::MenuStack::root());
+        with_stack(&mut app, |s| s.push(MenuKind::Macros));
+        with_stack(&mut app, |s| s.push(MenuKind::MacroBooks { page: 0 }));
+        app.update();
+        assert_eq!(top(&app), (MenuKind::MacroBooks { page: 0 }, 0));
+        with_stack(&mut app, |s| {
+            let level = s.current_mut().unwrap();
+            level.kind = MenuKind::MacroBooks { page: 1 };
+            level.cursor = 19;
+        });
+        app.update();
+        with_stack(&mut app, |s| {
+            s.pop();
+        });
+        app.update();
+        with_stack(&mut app, |s| s.push(MenuKind::MacroBooks { page: 0 }));
+        app.update();
+        assert_eq!(top(&app), (MenuKind::MacroBooks { page: 1 }, 19));
+        // Equipment sets keep their own memory.
+        with_stack(&mut app, |s| {
+            s.pop();
+            s.push(MenuKind::EquipSets { page: 0 });
+        });
+        app.update();
+        assert_eq!(top(&app), (MenuKind::EquipSets { page: 0 }, 0));
+    }
+}

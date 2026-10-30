@@ -179,7 +179,7 @@ fn root_entry_help(label: &str) -> &'static str {
         "Search" => "Search for other players according to various conditions.",
         "Map" => "Display the map.",
         menu::ROOT_COMMUNICATION => "Communicate with other players.",
-        "Macros" => "Edit macros.",
+        "Macros" => crate::hud::macro_menu::MACROS_ROOT_HELP,
         "Graphics" => "Adjust graphics settings.",
         "Config" => "Change the configuration.",
         menu::ROOT_CURRENT_TIME => "Check the current time.",
@@ -287,6 +287,7 @@ fn search_entry_help(label: &str) -> &'static str {
 fn root_help_title(label: &str) -> &str {
     match label {
         "Bazaar" => "Set Bazaar",
+        "Macros" => crate::hud::macro_menu::MACRO_HELP_TITLE,
         label => label,
     }
 }
@@ -379,18 +380,25 @@ pub fn update_menu_help_bar(
                             hint: hint.to_string(),
                         }
                     }
-                    None => BarContent {
-                        title: if l.kind == MenuKind::Root {
-                            root_help_title(menu::entry_label(l.kind, l.cursor, &dynamic))
-                                .to_string()
-                        } else {
-                            help_bar_title(l.kind).to_string()
+                    None => match crate::hud::macro_menu::macro_help(l.kind, l.cursor) {
+                        Some((title, hint)) => BarContent {
+                            title,
+                            counter: String::new(),
+                            hint,
                         },
-                        counter: match bag_counter(l.kind, &scene.snapshot, active_bag.0) {
-                            Some((used, capacity)) => format!("{used}/{capacity}"),
-                            None => String::new(),
+                        None => BarContent {
+                            title: if l.kind == MenuKind::Root {
+                                root_help_title(menu::entry_label(l.kind, l.cursor, &dynamic))
+                                    .to_string()
+                            } else {
+                                help_bar_title(l.kind).to_string()
+                            },
+                            counter: match bag_counter(l.kind, &scene.snapshot, active_bag.0) {
+                                Some((used, capacity)) => format!("{used}/{capacity}"),
+                                None => String::new(),
+                            },
+                            hint: entry_help(l.kind, l.cursor, &dynamic),
                         },
-                        hint: entry_help(l.kind, l.cursor, &dynamic),
                     },
                 }
             }),

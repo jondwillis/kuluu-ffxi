@@ -65,6 +65,7 @@ impl PluginGroup for CommandMenuPlugins {
         PluginGroupBuilder::start::<Self>()
             .add(CommandMenuModelPlugin::default())
             .add(CommandMenuMemoryPlugin)
+            .add(super::macro_menu::MacroMenuMemoryPlugin)
     }
 }
 
@@ -87,11 +88,10 @@ pub struct RootMenuMemory {
 
 impl Plugin for CommandMenuMemoryPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<RootMenuMemory>()
-            .add_systems(
-                Update,
-                (remember_root_row, remember_search_row).in_set(CommandMenuMemorySet),
-            );
+        app.init_resource::<RootMenuMemory>().add_systems(
+            Update,
+            (remember_root_row, remember_search_row).in_set(CommandMenuMemorySet),
+        );
     }
 }
 
@@ -414,7 +414,11 @@ mod tests {
         }
         app.update();
         push_search(&mut app);
-        assert_eq!(search_cursor(&app), Some((MenuKind::Search, 16)), "Edit Comment");
+        assert_eq!(
+            search_cursor(&app),
+            Some((MenuKind::Search, 16)),
+            "Edit Comment"
+        );
     }
 
     #[test]

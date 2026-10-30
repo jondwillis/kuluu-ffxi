@@ -623,6 +623,11 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
         MenuKind::Communication => COMMUNICATION_ENTRIES,
         MenuKind::Party => PARTY_ENTRIES,
         MenuKind::Search => SEARCH_ENTRIES,
+        MenuKind::Macros
+        | MenuKind::MacroBooks { .. }
+        | MenuKind::MacroBookOptions { .. }
+        | MenuKind::EquipSets { .. }
+        | MenuKind::EquipSetOptions { .. } => super::macro_menu::macro_entries(kind).unwrap_or(&[]),
         MenuKind::EmoteList => &[],
         MenuKind::GraphicsDlss => &[],
         // The Map screen renders its own bespoke panes; it has no generic list.
@@ -651,6 +656,13 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         MenuKind::Communication => "Communication",
         MenuKind::Party => "Party",
         MenuKind::Search => "Search",
+        MenuKind::Macros
+        | MenuKind::MacroBooks { .. }
+        | MenuKind::MacroBookOptions { .. }
+        | MenuKind::EquipSets { .. }
+        | MenuKind::EquipSetOptions { .. } => {
+            super::macro_menu::macro_title(kind).unwrap_or("Macro")
+        }
         MenuKind::EmoteList => "Emote List",
         MenuKind::GraphicsDlss => "DLSS Config",
         MenuKind::Map => "Map",
@@ -674,6 +686,7 @@ pub fn root_child_kind(label: &str) -> Option<MenuKind> {
         "Status" => MenuKind::Status,
         "Party" => MenuKind::Party,
         "Search" => MenuKind::Search,
+        "Macros" => MenuKind::Macros,
         ROOT_COMMUNICATION => MenuKind::Communication,
         "Graphics" => MenuKind::Graphics,
         "Config" => MenuKind::Config,
@@ -722,11 +735,27 @@ pub const MENU_PANE_WIDTH: f32 = 220.0;
 /// pushing the pane past the window bottom.
 pub const GRAPHICS_PANE_WIDTH: f32 = 320.0;
 
+/// Kinds drawn in the reference Commands column with its row metrics: the
+/// root list and the submenus that replace it (Party, Search, Macros).
+fn is_root_column(kind: MenuKind) -> bool {
+    matches!(
+        kind,
+        MenuKind::Root
+            | MenuKind::Party
+            | MenuKind::Search
+            | MenuKind::Macros
+            | MenuKind::MacroBooks { .. }
+            | MenuKind::MacroBookOptions { .. }
+            | MenuKind::EquipSets { .. }
+            | MenuKind::EquipSetOptions { .. }
+    )
+}
+
 fn pane_width_for(kind: MenuKind) -> f32 {
     match kind {
         // The reference Commands list sits in the right column (kuluu-next-q7y.5);
         // Party replaces it in the same column (kuluu-next-yxy).
-        MenuKind::Root | MenuKind::Party | MenuKind::Search => style::PANEL_WIDTH_PX,
+        kind if is_root_column(kind) => style::PANEL_WIDTH_PX,
         MenuKind::Config | MenuKind::Graphics | MenuKind::GraphicsDlss => GRAPHICS_PANE_WIDTH,
         // Retail pre-wraps key-item descriptions at about 32 columns and the
         // examine prompt carries the full in-text name; 220px clipped both.
@@ -742,7 +771,7 @@ fn pane_width_for(kind: MenuKind) -> f32 {
 /// reference column metrics; other menus keep the wider window frame.
 fn pane_style_for(kind: MenuKind) -> (UiRect, f32) {
     match kind {
-        MenuKind::Root | MenuKind::Party | MenuKind::Search => (
+        kind if is_root_column(kind) => (
             UiRect::axes(Val::Px(4.0), Val::Px(4.0)),
             style::text_size::VALUE,
         ),
@@ -1444,7 +1473,9 @@ pub fn update_main_menu(
                 ..
             }) => key_item_section_title(
                 key_item_texts,
-                key_item_texts.and_then(|t| t.0.get(*id)).and_then(|t| t.section),
+                key_item_texts
+                    .and_then(|t| t.0.get(*id))
+                    .and_then(|t| t.section),
             ),
             Some(view) => root_aware_title(view, &dynamic),
             None => String::new(),
@@ -1515,10 +1546,17 @@ pub fn update_main_menu(
             matches!(view.kind, MenuKind::KeyItems { .. }) && dynamic.rows.is_empty();
         let is_cursor = view.cursor == list_idx && !empty_key_items;
         let disabled = (view.kind == MenuKind::Root && root_entry_disabled(&label_owned))
-            || (view.kind == MenuKind::Search && search_entry_dimmed(&label_owned));
+            || (view.kind == MenuKind::Search && search_entry_dimmed(&label_owned))
+            || super::macro_menu::macro_entry_dimmed(view.kind, &label_owned);
         // The narrow root column has room for one cursor cell, so its longest
-        // label ("Communication") stays inside the pane (kuluu-next-q7y.12).
-        let gap = if view.kind == MenuKind::Root { "" } else { " " };
+        // label ("Communication") stays inside the pane (kuluu-next-q7y.12);
+        // "Edit Equip. Set" clipped its last letter with the gap
+        // (artifacts/awa-native-20261030 frame 03).
+        let gap = if matches!(view.kind, MenuKind::Root | MenuKind::Macros) {
+            ""
+        } else {
+            " "
+        };
         let marker = if is_cursor { ">" } else { " " };
         let (want, want_color, want_bg) = if disabled {
             (format!("{marker}{gap}{body}"), theme::MUTED, Color::NONE)
@@ -1556,7 +1594,10 @@ fn render_key_item_detail(
     >,
 ) {
     for (row, mut row_node, mut text, mut color, mut bg) in row_q.iter_mut() {
-        let Some(line) = lines.get(row.slot).filter(|_| row.slot < DYNAMIC_VISIBLE_ROWS) else {
+        let Some(line) = lines
+            .get(row.slot)
+            .filter(|_| row.slot < DYNAMIC_VISIBLE_ROWS)
+        else {
             if row_node.display != Display::None {
                 row_node.display = Display::None;
             }
@@ -2611,7 +2652,10 @@ mod tests {
     #[test]
     fn key_item_titles_name_the_category() {
         let texts = sectioned_texts();
-        assert_eq!(key_item_section_title(Some(&texts), Some(1)), "Permanent Key Items");
+        assert_eq!(
+            key_item_section_title(Some(&texts), Some(1)),
+            "Permanent Key Items"
+        );
         assert_eq!(key_item_section_title(Some(&texts), Some(9)), "Key Items");
         assert_eq!(key_item_section_title(None, Some(1)), "Key Items");
     }
@@ -2620,7 +2664,10 @@ mod tests {
     fn key_item_categories_list_every_section_owned_or_not() {
         let texts = sectioned_texts();
         let rows = key_item_category_rows(Some(&texts));
-        assert_eq!(labels(&rows), ["Temporary Key Items", "Permanent Key Items"]);
+        assert_eq!(
+            labels(&rows),
+            ["Temporary Key Items", "Permanent Key Items"]
+        );
         assert_eq!(
             rows[1].action,
             DynamicMenuAction::KeyItemCategory { section: Some(1) }

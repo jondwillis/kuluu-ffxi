@@ -362,6 +362,30 @@ pub enum MenuKind {
     /// help; queries stay unavailable until specified (kuluu-next-cfv).
     Search,
 
+    /// Macros submenu (reference mcrmenu): Edit Macro, Edit Equip. Set
+    /// (kuluu-next-awa).
+    Macros,
+
+    /// Macro book list (mcrselec), 20 books per page.
+    MacroBooks {
+        page: u8,
+    },
+
+    /// Inert Options for one zero-based macro book (mcrselop).
+    MacroBookOptions {
+        book: u8,
+    },
+
+    /// Equipment set list (mcres20), 20 sets per page.
+    EquipSets {
+        page: u8,
+    },
+
+    /// Inert Options for one zero-based equipment set (mcresmn).
+    EquipSetOptions {
+        set: u8,
+    },
+
     /// Browsable canned-emote list under Communication; rows come from the
     /// scraped LSB emote table, Job gated on the s2c 0x11A bits.
     EmoteList,

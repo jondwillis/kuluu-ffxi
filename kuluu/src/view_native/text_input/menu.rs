@@ -71,6 +71,17 @@ fn resolve_menu_entry(kind: MenuKind, label: &str) -> MenuDispatch {
         (MenuKind::Party, label) => MenuDispatch::NotImplemented(label.to_string()),
         // Search queries and comment editing are unobserved (kuluu-next-cfv).
         (MenuKind::Search, label) => MenuDispatch::NotImplemented(label.to_string()),
+        // Macros shell (kuluu-next-awa): the lists open; book and set options
+        // stay unavailable until editing and execution are specified.
+        (MenuKind::Macros, "Edit Macro") => {
+            MenuDispatch::OpenSubmenu(MenuKind::MacroBooks { page: 0 })
+        }
+        (MenuKind::Macros, "Edit Equip. Set") => {
+            MenuDispatch::OpenSubmenu(MenuKind::EquipSets { page: 0 })
+        }
+        (MenuKind::MacroBookOptions { .. } | MenuKind::EquipSetOptions { .. }, label) => {
+            MenuDispatch::NotImplemented(label.to_string())
+        }
 
         (MenuKind::Magic, _) => {
             MenuDispatch::NotImplemented("Magic — pending Stage 2 (learned-spell decoder)".into())
@@ -228,6 +239,21 @@ pub(super) fn confirm_menu_at_cursor(
             _ => apply_settings_cycle(kind, cursor, 1, graphics),
         }
         return None;
+    }
+
+    // A book or set row opens its Options for that zero-based index.
+    match kind {
+        MenuKind::MacroBooks { page } => {
+            let book = kuluu_render::hud::macro_menu::list_index(page, cursor);
+            stack.push(MenuKind::MacroBookOptions { book });
+            return None;
+        }
+        MenuKind::EquipSets { page } => {
+            let set = kuluu_render::hud::macro_menu::list_index(page, cursor);
+            stack.push(MenuKind::EquipSetOptions { set });
+            return None;
+        }
+        _ => {}
     }
 
     if matches!(kind, MenuKind::Equipment) {
@@ -759,6 +785,20 @@ pub(super) fn handle_menu_key(
         }
     }
 
+    // Macro books and equipment sets: Left/Right turn the page, keep the row,
+    // and wrap; Up/Down wrap inside the page below (kuluu-next-awa).
+    let page_turn = if bindings.matches_logical(Action::NavLeft, key) {
+        kuluu_render::hud::macro_menu::turn_page(kind, false)
+    } else if bindings.matches_logical(Action::NavRight, key) {
+        kuluu_render::hud::macro_menu::turn_page(kind, true)
+    } else {
+        None
+    };
+    if let Some(turned) = page_turn {
+        stack.current_mut()?.kind = turned;
+        return None;
+    }
+
     // The Items window is a stack of panes: one per accessible bag plus the
     // Options box. Retail's "Select active window" key (Numpad + on the full
     // keyboard) steps focus through them; Up/Down clamp at both ends and
@@ -1218,6 +1258,74 @@ mod menu_key_tests {
         assert_eq!(stack.current().unwrap().cursor, 8, "back on Search");
     }
 
+    /// kuluu-next-awa (artifacts/awa-macros-20261030): Macros opens the
+    /// shell, the book list pages and wraps, a book opens its inert Options,
+    /// and Escape walks back one level at a time.
+    #[test]
+    fn macros_open_the_observed_book_shell_and_send_nothing() {
+        let mut harness = Harness::new();
+        let mut world = marker_world();
+        let mut stack = MenuStack::root();
+        stack.current_mut().unwrap().cursor = 17;
+        let mut key = |harness: &mut Harness, stack: &mut MenuStack, k: Key, code: KeyCode| {
+            harness.key(&k, code, stack, world.resource_mut::<MapMarkers>());
+        };
+        let top = |stack: &MenuStack| {
+            let level = stack.current().unwrap();
+            (level.kind, level.cursor)
+        };
+        key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
+        assert_eq!(top(&stack), (MenuKind::Macros, 0));
+        key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
+        assert_eq!(top(&stack), (MenuKind::MacroBooks { page: 0 }, 0));
+        key(&mut harness, &mut stack, Key::ArrowUp, KeyCode::ArrowUp);
+        assert_eq!(top(&stack), (MenuKind::MacroBooks { page: 0 }, 19), "Up wraps in the page");
+        key(&mut harness, &mut stack, Key::ArrowRight, KeyCode::ArrowRight);
+        assert_eq!(top(&stack), (MenuKind::MacroBooks { page: 1 }, 19), "Right keeps the row");
+        key(&mut harness, &mut stack, Key::ArrowRight, KeyCode::ArrowRight);
+        assert_eq!(top(&stack), (MenuKind::MacroBooks { page: 0 }, 19), "pages wrap");
+        key(&mut harness, &mut stack, Key::ArrowLeft, KeyCode::ArrowLeft);
+        key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
+        assert_eq!(top(&stack), (MenuKind::MacroBookOptions { book: 39 }, 0));
+        for _ in 0..5 {
+            key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
+            assert_eq!(top(&stack).0, MenuKind::MacroBookOptions { book: 39 }, "inert");
+            key(&mut harness, &mut stack, Key::ArrowDown, KeyCode::ArrowDown);
+        }
+        assert_eq!(top(&stack).1, 0, "five options wrap");
+        assert!(harness._cmd_rx.try_recv().is_err(), "nothing is sent");
+        key(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
+        assert_eq!(top(&stack), (MenuKind::MacroBooks { page: 1 }, 19));
+        key(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
+        assert_eq!(top(&stack), (MenuKind::Macros, 0));
+        key(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
+        assert_eq!(top(&stack), (MenuKind::Root, 17), "back on Macros");
+    }
+
+    /// Edit Equip. Set: ten pages wrap both ways; a set opens its Options.
+    #[test]
+    fn equip_sets_page_through_ten_pages_and_stay_inert() {
+        let mut harness = Harness::new();
+        let mut world = marker_world();
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Macros);
+        stack.current_mut().unwrap().cursor = 1;
+        let mut key = |harness: &mut Harness, stack: &mut MenuStack, k: Key, code: KeyCode| {
+            harness.key(&k, code, stack, world.resource_mut::<MapMarkers>());
+        };
+        key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
+        assert_eq!(stack.current().unwrap().kind, MenuKind::EquipSets { page: 0 });
+        key(&mut harness, &mut stack, Key::ArrowLeft, KeyCode::ArrowLeft);
+        assert_eq!(stack.current().unwrap().kind, MenuKind::EquipSets { page: 9 });
+        key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
+        assert_eq!(
+            stack.current().unwrap().kind,
+            MenuKind::EquipSetOptions { set: 180 }
+        );
+        key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
+        assert!(harness._cmd_rx.try_recv().is_err(), "Edit sends nothing");
+    }
+
     /// kuluu-next-zdd.4: a category row opens its section; Escape returns to
     /// the categories with the cursor kept.
     #[test]
@@ -1665,9 +1773,9 @@ mod menu_dispatch_tests {
     #[test]
     fn unwired_root_entries_stay_not_implemented() {
         assert_eq!(
-            resolve_menu_entry(MenuKind::Root, "Macros"),
-            MenuDispatch::NotImplemented("Macros".into()),
-            "Macros should still be a stub"
+            resolve_menu_entry(MenuKind::Root, "Trade"),
+            MenuDispatch::NotImplemented("Trade".into()),
+            "Trade should still be a stub"
         );
     }
 
