@@ -20,6 +20,8 @@ pub const PLACED_TINT: Color = Color::srgb(0.85, 0.35, 0.10);
 pub struct TradeSlotItem {
     pub item_no: u16,
     pub count: u16,
+    /// Main-inventory slot the item came from; marks its list row as placed.
+    pub inv_slot: u8,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -53,6 +55,13 @@ pub struct TradeState {
 
     /// The shared amount picker, open while a gil amount is being sized.
     pub selector: Option<DigitSpinner>,
+
+    /// Root Command menu row to reopen on Cancel when the pane came from root
+    /// Trade (17f); `None` when it came from the target command list.
+    pub return_root_cursor: Option<usize>,
+
+    /// Inventory list cursor while an item is being chosen for the focused slot.
+    pub picker: Option<usize>,
 }
 
 impl TradeState {
@@ -64,6 +73,8 @@ impl TradeState {
             gil: 0,
             focus: TradeFocus::default(),
             selector: None,
+            return_root_cursor: None,
+            picker: None,
         }
     }
 
@@ -164,6 +175,84 @@ pub fn focus_right(state: &mut TradeState) {
     };
 }
 
+/// One main-inventory row of the trade item list.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TradeItemRow {
+    pub inv_slot: u8,
+    pub item_no: u16,
+    pub quantity: u32,
+    /// Locked rows (equipped or reserved) are dim and ignore Enter (17f frame 67).
+    /// Rare/Ex items stay selectable: the reference listed Adventurer Cpn. bright.
+    pub selectable: bool,
+}
+
+pub fn trade_item_rows(snap: &SceneSnapshot) -> Vec<TradeItemRow> {
+    snap.inventory_main()
+        .iter()
+        .filter(|it| it.index != 0 && it.item_no != 0 && it.item_no != ffxi_proto::map::GIL_ITEM_NO)
+        .map(|it| TradeItemRow {
+            inv_slot: it.index,
+            item_no: it.item_no,
+            quantity: it.quantity,
+            selectable: !it.locked,
+        })
+        .collect()
+}
+
+pub fn is_placed(state: &TradeState, inv_slot: u8) -> bool {
+    state.slots.iter().flatten().any(|s| s.inv_slot == inv_slot)
+}
+
+/// Enter on a slot opens the list (17f frames 64, 71): on the slot's item when
+/// filled, otherwise on the first row.
+pub fn open_picker(state: &mut TradeState, rows: &[TradeItemRow]) {
+    let TradeFocus::Slot(slot) = state.focus else {
+        return;
+    };
+    let cursor = state.slots[slot]
+        .and_then(|placed| rows.iter().position(|r| r.inv_slot == placed.inv_slot))
+        .unwrap_or(0);
+    state.picker = Some(cursor);
+}
+
+pub fn picker_up(state: &mut TradeState) {
+    if let Some(c) = state.picker.as_mut() {
+        *c = c.saturating_sub(1);
+    }
+}
+
+pub fn picker_down(state: &mut TradeState, rows: &[TradeItemRow]) {
+    if let Some(c) = state.picker.as_mut() {
+        *c = (*c + 1).min(rows.len().saturating_sub(1));
+    }
+}
+
+/// Enter in the list: a selectable row not already placed in another slot goes
+/// into the focused slot and focus returns to it (17f frame 70). Stack quantity
+/// entry is unobserved, so a stack is offered as one.
+pub fn picker_confirm(state: &mut TradeState, rows: &[TradeItemRow]) {
+    let (Some(cursor), TradeFocus::Slot(slot)) = (state.picker, state.focus) else {
+        return;
+    };
+    let Some(row) = rows.get(cursor) else {
+        return;
+    };
+    let elsewhere = state
+        .slots
+        .iter()
+        .enumerate()
+        .any(|(i, s)| i != slot && s.is_some_and(|s| s.inv_slot == row.inv_slot));
+    if !row.selectable || elsewhere {
+        return;
+    }
+    state.slots[slot] = Some(TradeSlotItem {
+        item_no: row.item_no,
+        count: 1,
+        inv_slot: row.inv_slot,
+    });
+    state.picker = None;
+}
+
 /// Escape never closes the reference pane; it only parks the cursor on Cancel.
 pub fn cancel_focus(state: &mut TradeState) {
     state.focus = TradeFocus::Cancel;
@@ -171,6 +260,24 @@ pub fn cancel_focus(state: &mut TradeState) {
 
 pub fn begin_gil_entry(state: &mut TradeState, snapshot_gil: u32) {
     state.selector = Some(DigitSpinner::new(snapshot_gil));
+}
+
+/// Gil counter Left/Right (17f): past the widest digit takes All, past the
+/// ones digit resets to 0; otherwise they move the digit cursor.
+pub fn gil_left(spinner: &mut DigitSpinner) {
+    if spinner.at_widest_place() {
+        spinner.set_all();
+    } else {
+        spinner.left();
+    }
+}
+
+pub fn gil_right(spinner: &mut DigitSpinner) {
+    if spinner.at_ones_place() {
+        spinner.set_min();
+    } else {
+        spinner.right();
+    }
 }
 
 pub fn gil_confirm(state: &mut TradeState) -> Option<u32> {
@@ -193,6 +300,7 @@ pub fn place_item(
     state.slots[slot] = Some(TradeSlotItem {
         item_no,
         count: count.max(1),
+        inv_slot: 0,
     });
     true
 }
@@ -262,6 +370,17 @@ pub struct TradeCell {
 #[derive(Component)]
 pub struct TradeStatusLine;
 
+/// One visible row of the inventory list.
+#[derive(Component, Clone, Copy)]
+pub struct TradeListRow(pub usize);
+
+pub const TRADE_LIST_ROWS: usize = 10;
+
+/// First list row to draw so the picker cursor stays visible.
+pub fn list_window_start(cursor: Option<usize>) -> usize {
+    cursor.map_or(0, |c| c.saturating_sub(TRADE_LIST_ROWS - 1))
+}
+
 const PANEL_WIDTH_PX: f32 = 300.0;
 
 pub fn spawn_trade_window(mut commands: Commands) {
@@ -319,6 +438,15 @@ pub fn spawn_trade_window(mut commands: Commands) {
                 });
             }
 
+            for row in 0..TRADE_LIST_ROWS {
+                p.spawn((
+                    TradeListRow(row),
+                    Text::new(""),
+                    style::text_font(12.0),
+                    TextColor(theme::TEXT),
+                ));
+            }
+
             p.spawn((
                 TradeStatusLine,
                 Text::new(""),
@@ -363,8 +491,9 @@ pub fn update_trade_window(
         ),
         Without<TradePanel>,
     >,
-    mut text_q: Query<&mut Text, Without<TradeStatusLine>>,
-    mut status_q: Query<&mut Text, With<TradeStatusLine>>,
+    mut text_q: Query<&mut Text, (Without<TradeStatusLine>, Without<TradeListRow>)>,
+    mut status_q: Query<&mut Text, (With<TradeStatusLine>, Without<TradeListRow>)>,
+    mut list_q: Query<(&TradeListRow, &mut Text, &mut TextColor), Without<TradeStatusLine>>,
 ) {
     let Ok(mut panel) = panel_q.single_mut() else {
         return;
@@ -410,6 +539,38 @@ pub fn update_trade_window(
         }
     }
 
+    let rows = trade_item_rows(&state.snapshot);
+    let start = list_window_start(trade.picker);
+    for (row, mut text, mut color) in list_q.iter_mut() {
+        let index = start + row.0;
+        let (want_text, want_color) = match rows.get(index) {
+            Some(item) => {
+                let cursor = trade.picker == Some(index);
+                let color = if is_placed(&trade, item.inv_slot) {
+                    PLACED_TINT
+                } else if !item.selectable {
+                    theme::MUTED
+                } else if cursor {
+                    theme::CURSOR
+                } else {
+                    theme::TEXT
+                };
+                let mark = if cursor { ">" } else { " " };
+                (
+                    format!("{mark}{}", crate::hud::auction::item_name(item.item_no)),
+                    color,
+                )
+            }
+            None => (String::new(), theme::TEXT),
+        };
+        if **text != want_text {
+            **text = want_text;
+        }
+        if color.0 != want_color {
+            color.0 = want_color;
+        }
+    }
+
     if let Ok(mut status) = status_q.single_mut() {
         let want = status_text(&trade, &state.snapshot);
         if **status != want {
@@ -432,13 +593,16 @@ fn cell_text(trade: &TradeState, focus: TradeFocus) -> String {
 }
 
 fn status_text(trade: &TradeState, _snapshot: &SceneSnapshot) -> String {
+    if trade.picker.is_some() {
+        return "Select an item.".to_string();
+    }
     match &trade.selector {
         Some(spinner) => digit_spinner::slots()
             .map(|slot| digit_spinner::slot_style(spinner, slot, SpinnerUnit::Gil).0)
             .collect(),
         None => match trade.focus {
             TradeFocus::Slot(i) => match trade.slots[i] {
-                Some(item) => format!("#{}", item.item_no),
+                Some(item) => crate::hud::auction::item_name(item.item_no),
                 None => "Empty slot".to_string(),
             },
             TradeFocus::Gil => "Enter to edit gil".to_string(),
@@ -501,6 +665,98 @@ mod tests {
         }
 
         assert_eq!(gil_confirm(&mut s), Some(1500));
+    }
+
+    /// 17f frames 36-52 with 10 G: digit edits clamp to 0..10, Left past the
+    /// tens takes All, Right past the ones resets to 0.
+    #[test]
+    fn gil_counter_edges_match_the_reference() {
+        let mut s = TradeState::open(1);
+        begin_gil_entry(&mut s, 10);
+        let sp = s.selector.as_mut().unwrap();
+        assert_eq!(sp.confirm(), 0);
+        sp.up();
+        sp.up();
+        sp.down();
+        assert_eq!(sp.confirm(), 1);
+        gil_left(sp);
+        sp.up();
+        assert_eq!(sp.confirm(), 10);
+        sp.down();
+        sp.down();
+        assert_eq!(sp.confirm(), 0);
+        gil_left(sp);
+        assert_eq!(sp.confirm(), 10);
+        gil_right(sp);
+        assert_eq!(sp.confirm(), 10);
+        gil_right(sp);
+        assert_eq!(sp.confirm(), 0);
+        sp.down();
+        assert_eq!(sp.confirm(), 0);
+    }
+
+    fn rows() -> Vec<TradeItemRow> {
+        let row = |inv_slot, item_no, selectable| TradeItemRow {
+            inv_slot,
+            item_no,
+            quantity: 1,
+            selectable,
+        };
+        vec![
+            row(1, 12505, false),
+            row(5, 16534, true),
+            row(6, 1001, true),
+        ]
+    }
+
+    /// 17f frames 64-74: Enter opens the list, a dim row is inert, a bright row
+    /// lands in the slot, Enter on the filled slot reopens on it, Escape keeps it.
+    #[test]
+    fn item_list_places_and_reopens_on_the_placed_item() {
+        let rows = rows();
+        let mut s = TradeState::open(1);
+        open_picker(&mut s, &rows);
+        assert_eq!(s.picker, Some(0));
+        picker_confirm(&mut s, &rows);
+        assert_eq!(
+            (s.picker, s.slots[0]),
+            (Some(0), None),
+            "locked row is inert"
+        );
+        picker_down(&mut s, &rows);
+        picker_confirm(&mut s, &rows);
+        assert_eq!(s.picker, None);
+        assert_eq!(s.focus, TradeFocus::Slot(0));
+        assert_eq!(
+            s.slots[0].map(|i| (i.item_no, i.inv_slot)),
+            Some((16534, 5))
+        );
+        assert!(is_placed(&s, 5));
+
+        open_picker(&mut s, &rows);
+        assert_eq!(s.picker, Some(1), "reopens on the placed item");
+        s.picker = None;
+        assert!(s.slots[0].is_some());
+    }
+
+    #[test]
+    fn an_item_cannot_fill_two_slots() {
+        let rows = rows();
+        let mut s = TradeState::open(1);
+        s.slots[0] = Some(TradeSlotItem {
+            item_no: 16534,
+            count: 1,
+            inv_slot: 5,
+        });
+        s.focus = TradeFocus::Slot(1);
+        open_picker(&mut s, &rows);
+        picker_down(&mut s, &rows);
+        picker_confirm(&mut s, &rows);
+        assert!(s.slots[1].is_none());
+        picker_down(&mut s, &rows);
+        picker_down(&mut s, &rows);
+        picker_confirm(&mut s, &rows);
+        assert_eq!(s.slots[1].map(|i| i.inv_slot), Some(6));
     }
 
     #[test]
@@ -578,6 +834,7 @@ mod tests {
         s.slots[3] = Some(TradeSlotItem {
             item_no: 1,
             count: 1,
+            inv_slot: 0,
         });
         assert!(!s.is_empty_offer());
     }
@@ -680,6 +937,7 @@ mod tests {
         s.slots[0] = Some(TradeSlotItem {
             item_no: 1,
             count: 1,
+            inv_slot: 0,
         });
         s.reset();
         assert!(!s.open);

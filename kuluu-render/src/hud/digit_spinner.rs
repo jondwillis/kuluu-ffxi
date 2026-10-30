@@ -207,6 +207,16 @@ impl DigitSpinner {
         self.place = (self.place + 1).min(self.max_power());
     }
 
+    /// The active column is the widest the cap allows.
+    pub fn at_widest_place(&self) -> bool {
+        self.place == self.max_power()
+    }
+
+    /// The active column is the ones digit.
+    pub fn at_ones_place(&self) -> bool {
+        self.place == 0
+    }
+
     /// Toward the ones digit.
     pub fn right(&mut self) {
         self.place = self.place.saturating_sub(1);

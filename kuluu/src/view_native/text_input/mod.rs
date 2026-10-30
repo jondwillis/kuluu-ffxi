@@ -685,7 +685,10 @@ fn root_trade_confirm(
         push_system_chat_line(scene_state, TRADE_OUT_OF_RANGE.into());
         return Some(InputMode::Menu(stack.clone()));
     }
-    *trade_state = kuluu_render::hud::trade::TradeState::open(target.id);
+    *trade_state = kuluu_render::hud::trade::TradeState {
+        return_root_cursor: Some(level.cursor),
+        ..kuluu_render::hud::trade::TradeState::open(target.id)
+    };
     Some(InputMode::TargetAction(Default::default()))
 }
 
@@ -706,8 +709,27 @@ fn handle_trade_key(
             trade::gil_confirm(trade_state);
         } else if bindings.matches_logical(Action::NavCancel, key) {
             trade_state.selector = None;
+        } else if bindings.matches_logical(Action::NavLeft, key) {
+            trade::gil_left(spinner);
+        } else if bindings.matches_logical(Action::NavRight, key) {
+            trade::gil_right(spinner);
         } else {
             spinner_nav(spinner, key, bindings);
+        }
+        return None;
+    }
+
+    if trade_state.picker.is_some() {
+        let rows = trade::trade_item_rows(&scene_state.snapshot);
+        if bindings.matches_logical(Action::NavUp, key) {
+            trade::picker_up(trade_state);
+        } else if bindings.matches_logical(Action::NavDown, key) {
+            trade::picker_down(trade_state, &rows);
+        } else if bindings.matches_logical(Action::NavConfirm, key) {
+            trade::picker_confirm(trade_state, &rows);
+        } else if bindings.matches_logical(Action::NavCancel, key) {
+            // Escape leaves the list; the slot keeps its item (17f frame 74).
+            trade_state.picker = None;
         }
         return None;
     }
@@ -736,10 +758,8 @@ fn handle_trade_key(
                 None
             }
             TradeFocus::Slot(_) => {
-                push_system_chat_line(
-                    scene_state,
-                    "[trade] Item placement not wired yet — gil-only for now".into(),
-                );
+                let rows = trade::trade_item_rows(&scene_state.snapshot);
+                trade::open_picker(trade_state, &rows);
                 None
             }
             // The reference ignores OK on an empty offer (17f).
@@ -752,8 +772,19 @@ fn handle_trade_key(
             }
             TradeFocus::Cancel => {
                 trade_intent.write(trade::TradeIntent::Cancel);
+                let root_cursor = trade_state.return_root_cursor;
                 trade_state.reset();
-                Some(InputMode::World)
+                // From root Trade, Cancel reopens the root on Trade (17f frame 80).
+                Some(match root_cursor {
+                    Some(cursor) => {
+                        let mut stack = MenuStack::root();
+                        if let Some(level) = stack.current_mut() {
+                            level.cursor = cursor;
+                        }
+                        InputMode::Menu(stack)
+                    }
+                    None => InputMode::World,
+                })
             }
         }
     } else if bindings.matches_logical(Action::NavCancel, key) {
@@ -3773,7 +3804,26 @@ mod trade_submit_tests {
         assert!(matches!(next, Some(InputMode::TargetAction(_))));
         assert!(trade.open);
         assert_eq!((trade.target_id, trade.focus), (9, TradeFocus::Slot(0)));
+        assert!(trade.return_root_cursor.is_some());
         assert!(toasts.is_empty());
+    }
+
+    /// 17f frame 80: Cancel on a pane opened from root Trade reopens the root on Trade.
+    #[test]
+    fn cancel_from_root_trade_reopens_the_root_on_trade() {
+        let mut app = open_pane(TradeFocus::Cancel, 0);
+        app.world_mut()
+            .resource_mut::<TradeState>()
+            .return_root_cursor = Some(7);
+        press(&mut app, bevy::input::keyboard::KeyCode::Enter, Key::Enter);
+        assert!(!app.world().resource::<TradeState>().open);
+        match app.world().resource::<InputMode>() {
+            InputMode::Menu(stack) => {
+                let level = stack.current().unwrap();
+                assert_eq!((level.kind, level.cursor), (MenuKind::Root, 7));
+            }
+            other => panic!("expected the root menu, got {other:?}"),
+        }
     }
 
     /// 17f: out of range refuses with the reference line and keeps the root.
