@@ -27,6 +27,7 @@ pub mod item_dat;
 pub mod key_item;
 pub mod key_item_text;
 pub mod kind;
+pub mod menu_text;
 pub mod main_dll;
 pub mod map_image;
 pub mod mmb;
@@ -61,6 +62,7 @@ pub use item_dat::ItemStatic;
 pub use key_item::KeyItemTable;
 pub use key_item_text::{KeyItemText, KeyItemTextTable};
 pub use kind::ChunkKind;
+pub use menu_text::MenuTextTable;
 pub use npc_names::{compose_id, split_id, NpcNameTable, NPC_LIST_FILE_ID_BASE};
 
 use std::path::PathBuf;

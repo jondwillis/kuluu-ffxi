@@ -2441,6 +2441,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::PartyRespond { .. } => (),
         AgentCommand::PartyLeave { .. } => (),
         AgentCommand::PartyBreakup { .. } => (),
+        AgentCommand::RequestCurrencies { .. } => (),
         AgentCommand::StopMove { .. } => (),
         AgentCommand::GroundCorrection { .. } => (),
         AgentCommand::TextInput { .. } => (),
@@ -2597,6 +2598,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::PositionChanged { .. } => (),
         AgentEvent::CharStatsUpdated { .. } => (),
         AgentEvent::SkillsUpdated { .. } => (),
+        AgentEvent::CurrenciesUpdated { .. } => (),
         AgentEvent::EntityUpserted { .. } => (),
         AgentEvent::EntityRemoved { .. } => (),
         AgentEvent::OwnPetSynced { .. } => (),
@@ -3117,4 +3119,16 @@ fn skills_update_reaches_the_snapshot() {
     assert!(state.apply_event(&event));
     assert!(!state.apply_event(&event), "repeat is unchanged");
     assert_eq!(crate::wire_translate::state_to_snapshot(&state).skill_base, skill_base);
+}
+
+/// kuluu-next-zdd.9.2: each CURRENCIES page lands in its own snapshot slot.
+#[test]
+fn currencies_update_fills_the_page_slot() {
+    let mut state = SessionState::default();
+    let body = vec![7u8; 240];
+    assert!(state.apply_event(&AgentEvent::CurrenciesUpdated { page: 2, body: body.clone() }));
+    assert!(!state.apply_event(&AgentEvent::CurrenciesUpdated { page: 2, body: body.clone() }));
+    let snap = crate::wire_translate::state_to_snapshot(&state);
+    assert_eq!(snap.currencies_2, body);
+    assert!(snap.currencies_1.is_empty());
 }

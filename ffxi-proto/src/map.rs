@@ -16,6 +16,12 @@ pub mod c2s {
     // zone-in/login: LSB pushes no 0x0DD/0x0DF to players without a party.
     pub const CLISTATUS: u16 = 0x061;
 
+    // GP_CLI_COMMAND_CURRENCIES_1 / _2, vendor/server/src/map/packets/c2s/0x10f_currencies_1.h
+    // and 0x115_currencies_2.h. Header-only requests sent when the Currencies or
+    // Currencies 2 window opens; the server answers with s2c CURRENCIES_1 / _2.
+    pub const CURRENCIES_1: u16 = 0x10F;
+    pub const CURRENCIES_2: u16 = 0x115;
+
     pub const GAMEOK: u16 = 0x00C;
     pub const NETEND: u16 = 0x00D;
     pub const ZONE_TRANSITION: u16 = 0x011;
@@ -478,6 +484,11 @@ pub mod s2c {
     // GP_SERV_COMMAND_CLISTATUS2, vendor/server/src/map/packets/s2c/0x062_clistatus2.h.
     // Self-character skill table: combat, magic, and craft skill levels.
     pub const CLISTATUS2: u16 = 0x062;
+
+    // GP_SERV_COMMAND_CURRENCIES_1 / _2, vendor/server/src/map/packets/s2c/0x113_currencies_1.h
+    // and 0x118_currencies_2.h. Currency totals for the Currencies windows.
+    pub const CURRENCIES_1: u16 = 0x113;
+    pub const CURRENCIES_2: u16 = 0x118;
 
     // GP_SERV_COMMAND_FISH, vendor/server/src/map/enums/packet_s2c.h. Sent to start
     // the fishing mini-game with the hooked fish's stats.

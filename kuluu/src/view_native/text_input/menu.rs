@@ -190,6 +190,11 @@ pub(super) fn confirm_menu_at_cursor(
         return None;
     }
 
+    // Currency rows are read-only (zdd92 frames c000-c105).
+    if matches!(kind, MenuKind::Currencies { .. }) {
+        return None;
+    }
+
     if matches!(kind, MenuKind::Status) {
         use kuluu_render::hud::status_panel::{
             status_entry_dimmed, StatusEntryKind, STATUS_ENTRIES,
@@ -216,6 +221,13 @@ pub(super) fn confirm_menu_at_cursor(
             StatusEntryKind::CraftSkill => {
                 *status_page = kuluu_render::hud::status_panel::StatusPageOpen::CraftSkills;
             }
+            // zdd92 frames c000, d000: the lists open over the left panel; any
+            // Status page closes (zdd9 frame 15).
+            StatusEntryKind::Currencies | StatusEntryKind::Currencies2 => {
+                let page = if entry.kind == StatusEntryKind::Currencies2 { 2 } else { 1 };
+                *status_page = kuluu_render::hud::status_panel::StatusPageOpen::None;
+                stack.push(MenuKind::Currencies { page });
+            }
             StatusEntryKind::PlayTime => {
                 let line =
                     kuluu_render::hud::status_panel::play_time_chat_line(&scene_state.snapshot);
@@ -228,10 +240,7 @@ pub(super) fn confirm_menu_at_cursor(
             | StatusEntryKind::JobPoints
             | StatusEntryKind::AlterEgoPoints => {}
 
-            StatusEntryKind::MagicSkill
-            | StatusEntryKind::Currencies
-            | StatusEntryKind::Currencies2
-            | StatusEntryKind::Unity => {
+            StatusEntryKind::MagicSkill | StatusEntryKind::Unity => {
                 push_system_chat_line(
                     scene_state,
                     format!("[menu] {} — not yet decoded", entry.label),
@@ -1336,6 +1345,38 @@ mod menu_key_tests {
             harness.key(&Key::Escape, KeyCode::Escape, &mut stack, world.resource_mut::<MapMarkers>());
             assert_eq!(harness.status_page, StatusPageOpen::None);
             assert_eq!(stack.current().unwrap().kind, MenuKind::Status, "list stays");
+        }
+        assert!(harness.scene_state.local_toasts.is_empty(), "no chat line");
+    }
+
+    /// kuluu-next-zdd.9.2 (zdd92 frames c000-c105, d000): Currencies and
+    /// Currencies 2 open their lists; Down wraps; Enter is inert; Escape
+    /// returns to Status on the opened row.
+    #[test]
+    fn currency_rows_open_their_lists_and_escape_returns_to_status() {
+        use kuluu_render::hud::status_panel::{StatusEntryKind, STATUS_ENTRIES};
+        let mut harness = Harness::new();
+        let mut world = marker_world();
+        for (kind, page, rows) in [
+            (StatusEntryKind::Currencies, 1, 99),
+            (StatusEntryKind::Currencies2, 2, 97),
+        ] {
+            let row = STATUS_ENTRIES.iter().position(|e| e.kind == kind).unwrap();
+            let mut stack = MenuStack::root();
+            stack.push(MenuKind::Status);
+            stack.current_mut().unwrap().cursor = row;
+            harness.key(&Key::Enter, KeyCode::Enter, &mut stack, world.resource_mut::<MapMarkers>());
+            assert_eq!(stack.current().unwrap().kind, MenuKind::Currencies { page });
+            assert_eq!(stack.current().unwrap().cursor, 0);
+            harness.key(&Key::ArrowUp, KeyCode::ArrowUp, &mut stack, world.resource_mut::<MapMarkers>());
+            assert_eq!(stack.current().unwrap().cursor, rows - 1, "Up wraps to the last row");
+            harness.key(&Key::ArrowDown, KeyCode::ArrowDown, &mut stack, world.resource_mut::<MapMarkers>());
+            assert_eq!(stack.current().unwrap().cursor, 0, "Down wraps to the top");
+            harness.key(&Key::Enter, KeyCode::Enter, &mut stack, world.resource_mut::<MapMarkers>());
+            assert_eq!(stack.current().unwrap().kind, MenuKind::Currencies { page }, "inert");
+            harness.key(&Key::Escape, KeyCode::Escape, &mut stack, world.resource_mut::<MapMarkers>());
+            assert_eq!(stack.current().unwrap().kind, MenuKind::Status);
+            assert_eq!(stack.current().unwrap().cursor, row);
         }
         assert!(harness.scene_state.local_toasts.is_empty(), "no chat line");
     }

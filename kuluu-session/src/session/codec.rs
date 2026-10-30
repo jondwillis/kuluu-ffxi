@@ -682,6 +682,19 @@ pub(crate) fn build_subpacket_clistatus(sync: u16) -> Vec<u8> {
     buf
 }
 
+// c2s 0x10F / 0x115 GP_CLI_COMMAND_CURRENCIES_1 / _2: header only
+// (vendor/server/src/map/packets/c2s/0x10f_currencies_1.h, 0x115_currencies_2.h).
+pub(crate) fn build_subpacket_currencies(sync: u16, page: u8) -> Vec<u8> {
+    let opcode = if page == 2 {
+        ffxi_proto::map::c2s::CURRENCIES_2
+    } else {
+        ffxi_proto::map::c2s::CURRENCIES_1
+    };
+    let mut buf = vec![0u8; 4];
+    buf[0..4].copy_from_slice(&build_subpacket_header(opcode, 1, sync));
+    buf
+}
+
 // c2s 0x076 GP_CLI_COMMAND_GROUP_LIST_REQ: Kind u8 @4 (validated == 0).
 // Requests the full party table; the server answers with GROUP_TBL (0x0C8) +
 // GROUP_LIST (0x0DD) for every member.

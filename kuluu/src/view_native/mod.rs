@@ -19,6 +19,7 @@ mod gamepad_input;
 mod grounding;
 pub mod input;
 pub mod key_drive;
+pub mod currencies;
 pub mod key_items;
 pub mod launcher_backdrop;
 pub mod launcher_ui;
@@ -569,6 +570,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         .add_plugins(slash_commands::PartyInteractionPlugin);
     app.add_plugins((
         key_items::KeyItemsUiPlugin,
+        currencies::CurrenciesUiPlugin,
         text_input::DialogUiPlugin,
         text_input::ChatInputPlugin,
         text_input::DeathUiPlugin,

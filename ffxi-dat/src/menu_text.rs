@@ -1,0 +1,196 @@
+//! Menu label and help text from the installed client's `d_msg` tables
+//! (kuluu-next-zdd.9.2). Unlike the key-item table these use an index of
+//! `(offset, length)` pairs, so entries vary in size. Each entry's first string
+//! field is the text the menu draws.
+
+use std::path::Path;
+
+use crate::archive::DatRoot;
+use crate::key_item_text::{
+    read_u16_le, read_u32_le, text, KeyItemTextError, ENCRYPTED_FLAG_OFFSET, ENTRY_COUNT_OFFSET,
+    ENTRY_SIZE_OFFSET, HEADER_SIZE_OFFSET, INDEX_SIZE_OFFSET, MAGIC, TEXT_XOR,
+};
+
+/// VTABLE/FTABLE file id of the menu help table (`ROM/165/75.DAT` on the
+/// retail-2026-09 install): the help-bar text for Status pages and lists.
+pub const MENU_HELP_FILE_ID: u32 = 55651;
+
+/// VTABLE/FTABLE file id of the menu label table (`ROM/165/77.DAT` on the
+/// retail-2026-09 install): Currencies row labels among others.
+pub const MENU_LABEL_FILE_ID: u32 = 55653;
+
+/// The client the entry indices were read from (artifacts/zdd92-currencies-20261030).
+/// Other eras number their entries differently, so their tables load empty.
+pub const MENU_TEXT_CLIENT: &str = "retail-2026-09";
+
+/// Shift-JIS full-width colon, used before quoted NPC names in some help.
+const SJIS_COLON: &str = "\u{81}F";
+
+/// Entry text by index; an empty string where an entry has no string field.
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct MenuTextTable {
+    entries: Vec<String>,
+}
+
+pub fn parse_menu_text(dat_bytes: &[u8]) -> Result<MenuTextTable, KeyItemTextError> {
+    if dat_bytes.get(..MAGIC.len()) != Some(MAGIC.as_slice()) {
+        return Err(KeyItemTextError::NotDmsg);
+    }
+    let encrypted = read_u16_le(dat_bytes, ENCRYPTED_FLAG_OFFSET).unwrap_or(0) != 0;
+    let field = |off| read_u32_le(dat_bytes, off).ok_or(KeyItemTextError::NotDmsg);
+    let header_size = field(HEADER_SIZE_OFFSET)? as usize;
+    let index_size = field(INDEX_SIZE_OFFSET)? as usize;
+    let entry_size = field(ENTRY_SIZE_OFFSET)? as usize;
+    let count = field(ENTRY_COUNT_OFFSET)?;
+    let body: Vec<u8> = dat_bytes
+        .get(header_size..)
+        .ok_or(KeyItemTextError::NotDmsg)?
+        .iter()
+        .map(|&b| if encrypted { b ^ TEXT_XOR } else { b })
+        .collect();
+    let out_of_range = || KeyItemTextError::EntriesOutOfRange {
+        count,
+        entry_size: entry_size as u32,
+        len: body.len(),
+    };
+    let ranges: Vec<(usize, usize)> = if index_size == 0 {
+        if entry_size == 0 {
+            return Err(out_of_range());
+        }
+        (0..count as usize).map(|i| (i * entry_size, entry_size)).collect()
+    } else {
+        (0..count as usize)
+            .map(|i| {
+                let offset = read_u32_le(&body, i * 8)? as usize;
+                let len = read_u32_le(&body, i * 8 + 4)? as usize;
+                Some((index_size + offset, len))
+            })
+            .collect::<Option<_>>()
+            .ok_or_else(out_of_range)?
+    };
+    let entries = ranges
+        .into_iter()
+        .map(|(start, len)| {
+            let entry = body.get(start..start + len).ok_or_else(out_of_range)?;
+            Ok(text(entry, 0).unwrap_or_default().replace(SJIS_COLON, ":"))
+        })
+        .collect::<Result<_, _>>()?;
+    Ok(MenuTextTable { entries })
+}
+
+impl MenuTextTable {
+    pub fn from_entries(entries: Vec<String>) -> Self {
+        Self { entries }
+    }
+
+    /// Empty when the install is not [`MENU_TEXT_CLIENT`], the file id does not
+    /// resolve, or the table is malformed.
+    pub fn open_from_root(root: &DatRoot, file_id: u32) -> MenuTextTable {
+        if root.profile().name() != MENU_TEXT_CLIENT {
+            eprintln!(
+                "menu text: client {} has unobserved entry indices; expected {MENU_TEXT_CLIENT}",
+                root.profile().name()
+            );
+            return MenuTextTable::default();
+        }
+        match root.resolve(file_id) {
+            Ok(loc) => Self::open_path(&loc.path_under(root)),
+            Err(e) => {
+                eprintln!("menu text: file id {file_id} unresolved ({e})");
+                MenuTextTable::default()
+            }
+        }
+    }
+
+    fn open_path(path: &Path) -> MenuTextTable {
+        let parsed = std::fs::read(path)
+            .map_err(|e| e.to_string())
+            .and_then(|bytes| parse_menu_text(&bytes).map_err(|e| e.to_string()));
+        parsed.unwrap_or_else(|e| {
+            eprintln!("menu text: {} rejected ({e})", path.display());
+            MenuTextTable::default()
+        })
+    }
+
+    pub fn get(&self, index: u16) -> Option<&str> {
+        self.entries.get(usize::from(index)).map(String::as_str)
+    }
+
+    pub fn len(&self) -> usize {
+        self.entries.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.entries.is_empty()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const HEADER_LEN: usize = 0x40;
+    const STRING_PREFIX_LEN: usize = 28;
+
+    /// One string field: count, (offset 12, type string), prefix, text.
+    fn entry(text: &[u8]) -> Vec<u8> {
+        let mut e = Vec::new();
+        e.extend(1u32.to_le_bytes());
+        e.extend(12u32.to_le_bytes());
+        e.extend(0u32.to_le_bytes());
+        e.extend([0u8; STRING_PREFIX_LEN]);
+        e.extend(text);
+        e.push(0);
+        while e.len() % 4 != 0 {
+            e.push(0);
+        }
+        e
+    }
+
+    fn indexed_table(texts: &[&[u8]]) -> Vec<u8> {
+        let entries: Vec<Vec<u8>> = texts.iter().map(|t| entry(t)).collect();
+        let index_size = texts.len() * 8;
+        let mut index = Vec::new();
+        let mut offset = 0u32;
+        for e in &entries {
+            index.extend(offset.to_le_bytes());
+            index.extend((e.len() as u32).to_le_bytes());
+            offset += e.len() as u32;
+        }
+        let mut body = index;
+        for e in entries {
+            body.extend(e);
+        }
+        let mut out = vec![0u8; HEADER_LEN];
+        out[..8].copy_from_slice(MAGIC);
+        out[ENCRYPTED_FLAG_OFFSET..ENCRYPTED_FLAG_OFFSET + 2].copy_from_slice(&1u16.to_le_bytes());
+        out[HEADER_SIZE_OFFSET..HEADER_SIZE_OFFSET + 4]
+            .copy_from_slice(&(HEADER_LEN as u32).to_le_bytes());
+        out[INDEX_SIZE_OFFSET..INDEX_SIZE_OFFSET + 4]
+            .copy_from_slice(&(index_size as u32).to_le_bytes());
+        out[ENTRY_COUNT_OFFSET..ENTRY_COUNT_OFFSET + 4]
+            .copy_from_slice(&(texts.len() as u32).to_le_bytes());
+        out.extend(body.iter().map(|b| b ^ TEXT_XOR));
+        out
+    }
+
+    #[test]
+    fn indexed_table_reads_each_entry_text() {
+        let table =
+            parse_menu_text(&indexed_table(&[b"Currencies", b"Bayld", b"NPCs\x81F\"Zurim.\""]))
+                .unwrap();
+        assert_eq!(table.len(), 3);
+        assert_eq!(table.get(0), Some("Currencies"));
+        assert_eq!(table.get(1), Some("Bayld"));
+        assert_eq!(table.get(2), Some("NPCs:\"Zurim.\""), "SJIS colon");
+        assert_eq!(table.get(3), None);
+    }
+
+    #[test]
+    fn rejects_non_dmsg_and_truncated_tables() {
+        assert_eq!(parse_menu_text(b"nope"), Err(KeyItemTextError::NotDmsg));
+        let mut bytes = indexed_table(&[b"Bayld"]);
+        bytes.truncate(bytes.len() - 8);
+        assert!(parse_menu_text(&bytes).is_err());
+    }
+}

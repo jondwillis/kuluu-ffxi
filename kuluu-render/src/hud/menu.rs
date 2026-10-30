@@ -646,6 +646,10 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
         MenuKind::Party => PARTY_ENTRIES,
         MenuKind::Search => SEARCH_ENTRIES,
         MenuKind::ConfigCategories => CONFIG_CATEGORY_ENTRIES,
+        // One blank per row: the currency panel draws the install's labels.
+        MenuKind::Currencies { page } => {
+            &CURRENCY_ROW_SLOTS[..super::currencies::currency_rows(page).len()]
+        }
         MenuKind::Macros
         | MenuKind::MacroBooks { .. }
         | MenuKind::MacroBookOptions { .. }
@@ -657,6 +661,8 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
         MenuKind::Map => &[],
     }
 }
+
+const CURRENCY_ROW_SLOTS: [&str; 128] = [""; 128];
 
 pub fn menu_title(kind: MenuKind) -> &'static str {
     match kind {
@@ -680,6 +686,7 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         MenuKind::Party => "Party",
         MenuKind::Search => "Search",
         MenuKind::ConfigCategories => "Config",
+        MenuKind::Currencies { .. } => "Currencies",
         MenuKind::Macros
         | MenuKind::MacroBooks { .. }
         | MenuKind::MacroBookOptions { .. }
@@ -730,6 +737,7 @@ pub fn renders_bespoke_screen(kind: MenuKind) -> bool {
             | MenuKind::Items
             | MenuKind::UsableItems
             | MenuKind::Map
+            | MenuKind::Currencies { .. }
     )
 }
 

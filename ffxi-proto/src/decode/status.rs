@@ -234,6 +234,41 @@ impl CliStatus2 {
     }
 }
 
+/// One total in an s2c 0x113 / 0x118 CURRENCIES body. Offsets and widths follow
+/// the `PacketData` structs in vendor/server/src/map/packets/s2c/0x113_currencies_1.h
+/// and 0x118_currencies_2.h. Four-byte fields are signed there; narrower ones unsigned.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CurrencyField {
+    pub offset: u16,
+    pub width: u8,
+}
+
+impl CurrencyField {
+    pub const fn u8(offset: u16) -> Self {
+        Self { offset, width: 1 }
+    }
+
+    pub const fn u16(offset: u16) -> Self {
+        Self { offset, width: 2 }
+    }
+
+    pub const fn i32(offset: u16) -> Self {
+        Self { offset, width: 4 }
+    }
+
+    /// `None` when the body is too short for the field.
+    pub fn read(self, body: &[u8]) -> Option<i64> {
+        let at = usize::from(self.offset);
+        let b = body.get(at..at + usize::from(self.width))?;
+        Some(match b {
+            [v] => i64::from(*v),
+            [a, c] => i64::from(u16::from_le_bytes([*a, *c])),
+            [a, c, d, e] => i64::from(i32::from_le_bytes([*a, *c, *d, *e])),
+            _ => return None,
+        })
+    }
+}
+
 /// s2c 0x01B GP_SERV_COMMAND_JOB_INFO — per-job levels + unlocked-jobs bitmask for
 /// the self character. Body offsets follow the GP_MYROOM_DANCER struct in
 /// vendor/server/src/map/packets/s2c/0x01b_job_info.h GP_MYROOM_DANCER (filled in 0x01b_job_info.cpp).
@@ -432,6 +467,23 @@ mod cli_status2_tests {
         assert_eq!(cs.skill_base[48], (12 << 5) | 1);
         assert_eq!(cs.skill_base[63], 0xFFFF);
         assert!(CliStatus2::decode(&buf[..251]).is_err(), "truncation rejected");
+    }
+}
+
+#[cfg(test)]
+mod currency_field_tests {
+    use super::*;
+
+    #[test]
+    fn reads_each_width_little_endian_and_rejects_short_bodies() {
+        let mut body = vec![0u8; 16];
+        body[0..4].copy_from_slice(&(-5i32).to_le_bytes());
+        body[4..6].copy_from_slice(&65000u16.to_le_bytes());
+        body[6] = 200;
+        assert_eq!(CurrencyField::i32(0).read(&body), Some(-5));
+        assert_eq!(CurrencyField::u16(4).read(&body), Some(65000));
+        assert_eq!(CurrencyField::u8(6).read(&body), Some(200));
+        assert_eq!(CurrencyField::i32(14).read(&body), None);
     }
 }
 

@@ -555,6 +555,12 @@ pub struct SessionState {
     #[serde(default)]
     pub skill_base: Vec<u16>,
 
+    /// Raw s2c 0x113 / 0x118 CURRENCIES bodies; empty until requested and received.
+    #[serde(default)]
+    pub currencies_1: Vec<u8>,
+    #[serde(default)]
+    pub currencies_2: Vec<u8>,
+
     #[serde(default)]
     pub spells_known: Vec<u16>,
 
@@ -1771,6 +1777,16 @@ impl SessionState {
                 self.skill_base.clone_from(skill_base);
                 changed
             }
+            AgentEvent::CurrenciesUpdated { page, body } => {
+                let slot = if *page == 2 {
+                    &mut self.currencies_2
+                } else {
+                    &mut self.currencies_1
+                };
+                let changed = slot != body;
+                slot.clone_from(body);
+                changed
+            }
             AgentEvent::EntityUpserted {
                 entity,
                 pos_present,
@@ -2864,6 +2880,11 @@ pub enum AgentEvent {
     SkillsUpdated {
         skill_base: Vec<u16>,
     },
+    /// Raw s2c 0x113 (page 1) or 0x118 (page 2) CURRENCIES body.
+    CurrenciesUpdated {
+        page: u8,
+        body: Vec<u8>,
+    },
     EntityUpserted {
         entity: Entity,
 
@@ -3886,6 +3907,12 @@ pub enum AgentCommand {
 
     /// Dissolve the party as its leader (c2s 0x070).
     PartyBreakup,
+
+    /// Request the Currencies (page 1, c2s 0x10F) or Currencies 2 (page 2,
+    /// c2s 0x115) totals.
+    RequestCurrencies {
+        page: u8,
+    },
 
     /// Begin fishing (`/fish`). The reactor casts and then drives the mini-game protocol.
     Fish,

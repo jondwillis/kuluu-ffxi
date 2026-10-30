@@ -5481,3 +5481,22 @@ fn party_invite_target_matches_known_names_but_never_self() {
     assert_eq!(party_invite_target("Launchtwo", &names, Some(5)), None);
     assert_eq!(party_invite_target("Nobodyhere", &names, Some(5)), None);
 }
+
+/// kuluu-next-zdd.9.2: the Currencies requests are header-only (one word).
+#[test]
+fn currencies_requests_are_header_only() {
+    for (page, opcode) in [
+        (1, ffxi_proto::map::c2s::CURRENCIES_1),
+        (2, ffxi_proto::map::c2s::CURRENCIES_2),
+    ] {
+        let buf = build_subpacket_currencies(0x1234, page);
+        assert_eq!(buf.len(), 4);
+        let hdr_word = u16::from_le_bytes([buf[0], buf[1]]);
+        assert_eq!(hdr_word & framing::SUBPACKET_OPCODE_MASK, opcode);
+        assert_eq!(
+            (hdr_word >> framing::SUBPACKET_SIZE_WORDS_SHIFT) & framing::SUBPACKET_SIZE_WORDS_MASK,
+            1
+        );
+        assert_eq!(u16::from_le_bytes([buf[2], buf[3]]), 0x1234);
+    }
+}

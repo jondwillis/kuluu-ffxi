@@ -70,6 +70,8 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         job_levels: s.job_info.map(|j| j.job_levels.to_vec()).unwrap_or_default(),
         main_job: s.job_info.map_or(0, |j| j.mjob_no),
         skill_base: s.skill_base.clone(),
+        currencies_1: s.currencies_1.clone(),
+        currencies_2: s.currencies_2.clone(),
 
         containers: project_containers(s),
 

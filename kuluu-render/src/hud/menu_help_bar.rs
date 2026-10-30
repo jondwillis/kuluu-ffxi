@@ -391,6 +391,7 @@ pub fn update_menu_help_bar(
     auction_screen: Res<crate::hud::auction::AuctionScreenState>,
     shop_screen: Res<crate::hud::shop::ShopScreenState>,
     auction_inv: Res<crate::hud::auction::AuctionSellInventory>,
+    currency_text: Option<Res<crate::hud::currencies::CurrencyText>>,
     mut bar_q: Query<&mut Node, With<MenuHelpBar>>,
     mut title_q: Query<
         &mut Text,
@@ -456,7 +457,13 @@ pub fn update_menu_help_bar(
                                 Some((used, capacity)) => format!("{used}/{capacity}"),
                                 None => String::new(),
                             },
-                            hint: entry_help(l.kind, l.cursor, &dynamic),
+                            hint: match l.kind {
+                                MenuKind::Currencies { page } => currency_text
+                                    .as_deref()
+                                    .map(|t| crate::hud::currencies::currency_help(t, page, l.cursor))
+                                    .unwrap_or_default(),
+                                _ => entry_help(l.kind, l.cursor, &dynamic),
+                            },
                         },
                     },
                 }

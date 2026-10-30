@@ -366,6 +366,12 @@ pub enum MenuKind {
     /// Advanced opens the native settings page (`Config`).
     ConfigCategories,
 
+    /// Status > Currencies (page 1) or Currencies 2 (page 2), reference
+    /// `evitem` (kuluu-next-zdd.9.2). Drawn by `hud::currencies`.
+    Currencies {
+        page: u8,
+    },
+
     /// Macros submenu (reference mcrmenu): Edit Macro, Edit Equip. Set
     /// (kuluu-next-awa).
     Macros,

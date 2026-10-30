@@ -1762,6 +1762,13 @@ fn handle_sub_packet(
                 });
             }
         }
+        s2c::CURRENCIES_1 | s2c::CURRENCIES_2 => {
+            let page = if sub.opcode == s2c::CURRENCIES_2 { 2 } else { 1 };
+            let _ = event_tx.send(AgentEvent::CurrenciesUpdated {
+                page,
+                body: sub.data.to_vec(),
+            });
+        }
         s2c::CLISTATUS2 => {
             if let Ok(cs) =
                 decode::CliStatus2::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
@@ -4050,6 +4057,19 @@ async fn keepalive_loop(
                             } else if matches!(command, AgentCommand::PartyRespond { .. }) {
                                 let _ = event_tx.send(AgentEvent::PartyInvitation { from: None });
                             }
+                        }
+                    }
+                    Some(AgentCommand::RequestCurrencies { page }) => {
+                        let payload = build_subpacket_currencies(sub_seq, page);
+                        sub_seq = sub_seq.wrapping_add(1);
+                        if let Err(e) = map
+                            .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
+                            .await
+                        {
+                            tracing::warn!(error = %e, page, "currencies request send failed");
+                            let _ = event_tx.send(AgentEvent::Error {
+                                message: format!("currencies request send: {e}"),
+                            });
                         }
                     }
                     Some(AgentCommand::Heal { mode }) => {

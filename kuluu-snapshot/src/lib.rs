@@ -969,6 +969,12 @@ pub struct SceneSnapshot {
     /// the first CLISTATUS2. See ffxi_proto::decode::CliStatus2 for the encoding.
     #[serde(default)]
     pub skill_base: Vec<u16>,
+    /// Raw s2c 0x113 / 0x118 CURRENCIES bodies; empty until received. See
+    /// ffxi_proto::decode::CurrencyField.
+    #[serde(default)]
+    pub currencies_1: Vec<u8>,
+    #[serde(default)]
+    pub currencies_2: Vec<u8>,
 
     /// Every known item container (main bag + Mog House/global storage), sorted
     /// by container id. Ids are LSB CONTAINER_ID (`ffxi_proto::map::container`).
@@ -2303,6 +2309,8 @@ mod tests {
             job_levels: Vec::new(),
             main_job: 0,
             skill_base: Vec::new(),
+            currencies_1: Vec::new(),
+            currencies_2: Vec::new(),
             containers: Vec::new(),
             stats: None,
             bazaar: None,
@@ -2866,6 +2874,9 @@ mod tests {
             "key_items_seen",
             "job_levels",
             "main_job",
+            "skill_base",
+            "currencies_1",
+            "currencies_2",
             "containers",
             "stats",
             "bazaar",
@@ -2891,7 +2902,7 @@ mod tests {
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     /// Postcard is positional, not self-describing: field ORDER and TYPES are
     /// the wire format. Any reorder/retype (and any append) changes these

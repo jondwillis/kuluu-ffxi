@@ -13,16 +13,16 @@ pub const KEY_ITEM_DMSG_FILE_ID: u32 = 55695;
 
 const KEY_ITEM_DMSG_ERA_ROM_PATH: &str = "ROM/175/35.DAT";
 
-const MAGIC: &[u8; 8] = b"d_msg\0\0\0";
+pub(crate) const MAGIC: &[u8; 8] = b"d_msg\0\0\0";
 
-const ENCRYPTED_FLAG_OFFSET: usize = 0x0A;
-const HEADER_SIZE_OFFSET: usize = 0x18;
-const INDEX_SIZE_OFFSET: usize = 0x1C;
-const ENTRY_SIZE_OFFSET: usize = 0x20;
-const ENTRY_COUNT_OFFSET: usize = 0x28;
+pub(crate) const ENCRYPTED_FLAG_OFFSET: usize = 0x0A;
+pub(crate) const HEADER_SIZE_OFFSET: usize = 0x18;
+pub(crate) const INDEX_SIZE_OFFSET: usize = 0x1C;
+pub(crate) const ENTRY_SIZE_OFFSET: usize = 0x20;
+pub(crate) const ENTRY_COUNT_OFFSET: usize = 0x28;
 
 /// Encrypted tables store every body byte inverted.
-const TEXT_XOR: u8 = 0xFF;
+pub(crate) const TEXT_XOR: u8 = 0xFF;
 
 const FIELD_TYPE_STRING: u32 = 0;
 const FIELD_TYPE_INTEGER: u32 = 1;
@@ -66,12 +66,12 @@ pub struct KeyItemText {
     pub description: Vec<String>,
 }
 
-fn read_u16_le(b: &[u8], off: usize) -> Option<u16> {
+pub(crate) fn read_u16_le(b: &[u8], off: usize) -> Option<u16> {
     let w = b.get(off..off + size_of::<u16>())?;
     Some(u16::from_le_bytes([w[0], w[1]]))
 }
 
-fn read_u32_le(b: &[u8], off: usize) -> Option<u32> {
+pub(crate) fn read_u32_le(b: &[u8], off: usize) -> Option<u32> {
     let w = b.get(off..off + size_of::<u32>())?;
     Some(u32::from_le_bytes([w[0], w[1], w[2], w[3]]))
 }
@@ -108,7 +108,7 @@ fn integer(entry: &[u8], index: usize) -> Option<u32> {
     }
 }
 
-fn text(entry: &[u8], index: usize) -> Option<String> {
+pub(crate) fn text(entry: &[u8], index: usize) -> Option<String> {
     match read_field(entry, index)? {
         Field::Text(s) => Some(s),
         Field::Integer(_) => None,

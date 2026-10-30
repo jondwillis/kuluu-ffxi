@@ -48,6 +48,7 @@ pub mod party_frame;
 pub mod self_fishing;
 pub mod shop;
 pub mod stage_bar;
+pub mod currencies;
 pub mod status_panel;
 pub mod status_ribbon;
 pub mod style;
@@ -325,6 +326,7 @@ impl Plugin for HudPlugin {
         app.init_resource::<check_view::CheckTarget>();
         app.init_resource::<bazaar_view::BazaarScreenState>();
         app.init_resource::<status_panel::StatusPageOpen>();
+        app.init_resource::<currencies::CurrencyText>();
         app.init_resource::<party_frame::PartyFrameSettings>();
 
         app.init_resource::<trade::TradeState>();
@@ -447,6 +449,7 @@ impl Plugin for HudPlugin {
             Update,
             trade::close_trade_on_lifecycle_loss.before(trade::update_trade_window),
         );
+        app.add_systems(Update, currencies::update_currency_panel);
 
         app.add_systems(
             Update,
@@ -618,6 +621,7 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
             bazaar_view::spawn_bazaar_view,
             status_panel::spawn_status_panel,
             status_panel::spawn_status_page_panel,
+            currencies::spawn_currency_panel,
             equipment_screen::spawn_equipment_screen,
             delivery::spawn_delivery_screen,
             auction::spawn_auction_screen,
