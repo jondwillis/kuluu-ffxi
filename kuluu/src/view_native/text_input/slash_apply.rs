@@ -53,11 +53,8 @@ pub(super) fn apply_slash_outcome(
             if let Some(toast) = reqlogout_ack_text(&cmd) {
                 push_system_chat_line(scene_state, toast.into());
             }
-            #[cfg(feature = "enhanced-shutdown-counter")]
-            if let Some(shutdown) = reqlogout_starts_countdown(&cmd) {
-                slash_writers
-                    .logout_requested
-                    .write(kuluu_render::hud::logout_countdown::LogoutRequested { shutdown });
+            if let Some(request) = logout_request(&cmd) {
+                slash_writers.logout_requested.write(request);
             }
             mirror_heal_stance(&cmd, &mut slash_writers.rest_stance);
             if matches!(cmd, AgentCommand::Cancel) {
@@ -74,11 +71,8 @@ pub(super) fn apply_slash_outcome(
                     push_system_chat_line(scene_state, toast.into());
                 }
                 mirror_heal_stance(&cmd, &mut slash_writers.rest_stance);
-                #[cfg(feature = "enhanced-shutdown-counter")]
-                if let Some(shutdown) = reqlogout_starts_countdown(&cmd) {
-                    slash_writers
-                        .logout_requested
-                        .write(kuluu_render::hud::logout_countdown::LogoutRequested { shutdown });
+                if let Some(request) = logout_request(&cmd) {
+                    slash_writers.logout_requested.write(request);
                 }
                 if let Err(e) = cmd_tx.try_send(cmd) {
                     push_system_chat_line(
@@ -1164,16 +1158,17 @@ fn format_zoom_status(zoom: &kuluu_render::minimap::MinimapZoom) -> String {
     }
 }
 
-#[cfg(feature = "enhanced-shutdown-counter")]
-fn reqlogout_starts_countdown(cmd: &AgentCommand) -> Option<bool> {
+/// The logout-flow intent for a `/logout` or `/shutdown` start; cancels carry none.
+fn logout_request(cmd: &AgentCommand) -> Option<kuluu_render::logout_flow::LogoutRequested> {
     let AgentCommand::ReqLogout { kind } = cmd else {
         return None;
     };
-    match kind {
-        ReqLogoutKind::LogoutToggle | ReqLogoutKind::LogoutOn => Some(false),
-        ReqLogoutKind::ShutdownToggle | ReqLogoutKind::ShutdownOn => Some(true),
-        ReqLogoutKind::LogoutOff | ReqLogoutKind::ShutdownOff => None,
-    }
+    let shutdown = match kind {
+        ReqLogoutKind::LogoutToggle | ReqLogoutKind::LogoutOn => false,
+        ReqLogoutKind::ShutdownToggle | ReqLogoutKind::ShutdownOn => true,
+        ReqLogoutKind::LogoutOff | ReqLogoutKind::ShutdownOff => return None,
+    };
+    Some(kuluu_render::logout_flow::LogoutRequested { shutdown })
 }
 
 fn reqlogout_ack_text(cmd: &AgentCommand) -> Option<&'static str> {
@@ -1229,6 +1224,32 @@ mod reqlogout_ack_tests {
                 .unwrap_or_else(|| panic!("no toast for {kind:?}"));
             assert!(!text.is_empty(), "empty toast for {kind:?}");
         }
+    }
+
+    /// Starts write one logout-flow intent with their flavor; cancels and
+    /// unrelated commands write none.
+    #[test]
+    fn only_starts_write_a_logout_intent() {
+        use kuluu_render::logout_flow::LogoutRequested;
+        let req = |kind| logout_request(&AgentCommand::ReqLogout { kind });
+        assert_eq!(
+            req(ReqLogoutKind::LogoutToggle),
+            Some(LogoutRequested { shutdown: false })
+        );
+        assert_eq!(
+            req(ReqLogoutKind::LogoutOn),
+            Some(LogoutRequested { shutdown: false })
+        );
+        assert_eq!(
+            req(ReqLogoutKind::ShutdownToggle),
+            Some(LogoutRequested { shutdown: true })
+        );
+        assert_eq!(
+            req(ReqLogoutKind::ShutdownOn),
+            Some(LogoutRequested { shutdown: true })
+        );
+        assert_eq!(req(ReqLogoutKind::LogoutOff), None);
+        assert_eq!(req(ReqLogoutKind::ShutdownOff), None);
     }
 
     #[test]

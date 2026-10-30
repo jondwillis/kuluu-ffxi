@@ -92,8 +92,7 @@ pub struct SlashWriters<'w, 's> {
     pub set_sub_area: MessageWriter<'w, kuluu_render::sub_area_activation::SetSubArea>,
     pub debug_heights: MessageWriter<'w, DebugHeightsRequest>,
 
-    #[cfg(feature = "enhanced-shutdown-counter")]
-    pub logout_requested: MessageWriter<'w, kuluu_render::hud::logout_countdown::LogoutRequested>,
+    pub logout_requested: MessageWriter<'w, kuluu_render::logout_flow::LogoutRequested>,
 
     pub framepace: ResMut<'w, bevy_framepace::FramepaceSettings>,
 
@@ -2751,9 +2750,8 @@ mod cs_input_lock_tests {
 
     /// The full resource set text_input_system's parameters fetch, so the gate
     /// can be driven on a bare app exactly like cutscene.rs's tests do.
-    /// Message storage covers every reader/writer the system carries. The
-    /// shutdown-counter feature adds a slash writer for LogoutRequested; the
-    /// bare app registers it or the gate's fetch panics. CutsceneMode is
+    /// Message storage covers every reader/writer the system carries,
+    /// including the slash writer for LogoutRequested. CutsceneMode is
     /// initialized by the plugin in production; the gate reads it
     /// unconditionally, so the bare app carries a default.
     pub(super) fn gate_app(cmd_tx: tokio::sync::mpsc::Sender<AgentCommand>) -> App {
@@ -2767,9 +2765,8 @@ mod cs_input_lock_tests {
             .add_message::<DebugHeightsRequest>()
             .add_message::<kuluu_render::audio::SfxEvent>()
             .add_message::<crate::view_native::screenshot::ScreenshotRequest>()
-            .add_message::<kuluu_render::hud::trade::TradeIntent>();
-        #[cfg(feature = "enhanced-shutdown-counter")]
-        app.add_message::<kuluu_render::hud::logout_countdown::LogoutRequested>();
+            .add_message::<kuluu_render::hud::trade::TradeIntent>()
+            .add_message::<kuluu_render::logout_flow::LogoutRequested>();
         app.insert_resource(CommandTx(cmd_tx));
         app.insert_resource(Bindings::default());
         app.insert_resource(KeybindsStateRes {

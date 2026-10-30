@@ -1,0 +1,339 @@
+//! Logout and shutdown flow (kuluu-next-7m8.29).
+//!
+//! [`LogoutFlowPlugin`] owns the [`LogoutRequested`] intent and the disconnect
+//! outcome: a clean `/logout` resumes the character list, `/shutdown` writes the
+//! single `AppExit`, and a forced disconnect returns to the launcher front with an
+//! error toast. Optional observers such as the enhanced countdown banner read the
+//! intent and never send commands or exit the app.
+//!
+//! [`LogoutRequested`]: kuluu_render::logout_flow::LogoutRequested
+use bevy::prelude::*;
+use kuluu_render::{EventLog, SceneState};
+use kuluu_snapshot::{Stage as WireStage, ViewerEvent};
+
+use super::launcher_ui::LoginErrorMsg;
+use super::AppPhase;
+
+/// Registers the logout intent and the InGame disconnect watcher.
+pub struct LogoutFlowPlugin;
+
+impl Plugin for LogoutFlowPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_message::<kuluu_render::logout_flow::LogoutRequested>()
+            .add_systems(
+                Update,
+                return_to_launcher_on_disconnect.run_if(in_state(AppPhase::InGame)),
+            );
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum DisconnectKind {
+    /// A clean `/logout`: the account session is retained, so the launcher
+    /// resumes the character list.
+    Clean,
+
+    /// A clean `/shutdown`: the client closes rather than returning to the
+    /// launcher front (issue #156 differentiated the destinations; Kuluu's
+    /// launcher front is a login screen, so shutdown exits the app instead).
+    Shutdown,
+
+    /// A forced / unexpected disconnect: the launcher front with an error toast.
+    Forced,
+}
+
+/// Marker inserted on a clean `/logout` so the launcher re-auths and returns
+/// to the character list instead of the login/server-select screen.
+#[derive(Resource)]
+pub(crate) struct ResumeCharListAfterLogout;
+
+fn classify_disconnect_reason(reason: &str) -> DisconnectKind {
+    if reason.starts_with("server logout state=") {
+        DisconnectKind::Clean
+    } else if reason.starts_with("server shutdown state=") {
+        DisconnectKind::Shutdown
+    } else {
+        DisconnectKind::Forced
+    }
+}
+
+/// Disconnect watcher: returns the app to the launcher once the wire reports
+/// Disconnected. A Clean logout re-arms the character-list resume. A
+/// Shutdown (/shutdown) still runs the state transition so the OnExit(InGame)
+/// teardown fires, then the AppExit the winit loop observes after this frame
+/// ends the process.
+fn return_to_launcher_on_disconnect(
+    mut commands: Commands,
+    scene: Option<Res<SceneState>>,
+    events: Option<Res<EventLog>>,
+    mut err: ResMut<LoginErrorMsg>,
+    mut next_phase: ResMut<NextState<AppPhase>>,
+    mut exit: MessageWriter<AppExit>,
+) {
+    let Some(scene) = scene else { return };
+    if scene.snapshot.stage != WireStage::Disconnected {
+        return;
+    }
+
+    let kind = events
+        .as_ref()
+        .and_then(|log| {
+            log.recent.iter().rev().find_map(|e| match e {
+                ViewerEvent::Disconnected { reason } => Some(classify_disconnect_reason(reason)),
+                _ => None,
+            })
+        })
+        .unwrap_or(DisconnectKind::Forced);
+
+    if matches!(kind, DisconnectKind::Forced) && err.0.is_empty() {
+        err.0 = "Disconnected from server. Press Esc to return to login.".into();
+    }
+    match kind {
+        DisconnectKind::Clean => {
+            commands.insert_resource(ResumeCharListAfterLogout);
+        }
+        DisconnectKind::Shutdown => {
+            exit.write_default();
+        }
+        DisconnectKind::Forced => {}
+    }
+    tracing::info!(?kind, "disconnect-watcher: returning AppPhase to Launcher");
+    next_phase.set(AppPhase::Launcher);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{classify_disconnect_reason, DisconnectKind};
+
+    #[test]
+    fn server_logout_classified_clean() {
+        assert_eq!(
+            classify_disconnect_reason("server logout state=1"),
+            DisconnectKind::Clean
+        );
+        assert_eq!(
+            classify_disconnect_reason("server logout state=2"),
+            DisconnectKind::Clean
+        );
+    }
+
+    /// The /shutdown flavor must classify as Shutdown, distinct from Clean:
+    /// the watcher closes the client on Shutdown and resumes the character
+    /// list only on Clean.
+    #[test]
+    fn server_shutdown_classified_shutdown() {
+        assert_eq!(
+            classify_disconnect_reason("server shutdown state=1"),
+            DisconnectKind::Shutdown
+        );
+        assert_eq!(
+            classify_disconnect_reason("server shutdown state=2"),
+            DisconnectKind::Shutdown
+        );
+    }
+
+    #[test]
+    fn timeout_kick_agent_classified_forced() {
+        assert_eq!(
+            classify_disconnect_reason("no server packets for 60s"),
+            DisconnectKind::Forced
+        );
+        assert_eq!(
+            classify_disconnect_reason("agent requested disconnect"),
+            DisconnectKind::Forced
+        );
+        assert_eq!(classify_disconnect_reason(""), DisconnectKind::Forced);
+    }
+
+    #[cfg(test)]
+    mod watcher {
+        use super::super::{
+            return_to_launcher_on_disconnect, AppPhase, LoginErrorMsg, ResumeCharListAfterLogout,
+        };
+        use bevy::ecs::system::RunSystemOnce;
+        use bevy::prelude::*;
+        use kuluu_render::{EventLog, SceneState};
+        use kuluu_snapshot::{Stage, ViewerEvent};
+
+        fn watcher_app(reason: &str) -> App {
+            let mut app = App::new();
+            let mut scene = SceneState::default();
+            scene.snapshot.stage = Stage::Disconnected;
+            app.insert_resource(scene);
+            let mut log = EventLog::default();
+            log.recent.push_back(ViewerEvent::Disconnected {
+                reason: reason.into(),
+            });
+            app.insert_resource(log);
+            app.init_resource::<LoginErrorMsg>();
+            app.insert_resource(NextState::<AppPhase>::default());
+            app
+        }
+
+        #[test]
+        fn shutdown_disconnect_closes_the_client() {
+            let mut app = watcher_app("server shutdown state=1");
+            app.world_mut()
+                .run_system_once(return_to_launcher_on_disconnect)
+                .unwrap();
+            assert_eq!(
+                app.world().resource::<Messages<AppExit>>().len(),
+                1,
+                "/shutdown must close the client"
+            );
+            assert!(
+                app.world()
+                    .get_resource::<ResumeCharListAfterLogout>()
+                    .is_none(),
+                "/shutdown must not resume the character list"
+            );
+        }
+
+        #[test]
+        fn logout_disconnect_resumes_the_character_list() {
+            let mut app = watcher_app("server logout state=1");
+            app.world_mut()
+                .run_system_once(return_to_launcher_on_disconnect)
+                .unwrap();
+            assert_eq!(
+                app.world().resource::<Messages<AppExit>>().len(),
+                0,
+                "/logout must keep the app open"
+            );
+            assert!(
+                app.world()
+                    .get_resource::<ResumeCharListAfterLogout>()
+                    .is_some(),
+                "/logout must resume the character list"
+            );
+        }
+
+        #[test]
+        fn forced_disconnect_stays_on_the_launcher_front() {
+            let mut app = watcher_app("no server packets for 60s");
+            app.world_mut()
+                .run_system_once(return_to_launcher_on_disconnect)
+                .unwrap();
+            assert_eq!(
+                app.world().resource::<Messages<AppExit>>().len(),
+                0,
+                "a forced disconnect must not close the client"
+            );
+            assert!(
+                app.world()
+                    .get_resource::<ResumeCharListAfterLogout>()
+                    .is_none(),
+                "a forced disconnect must not resume the character list"
+            );
+            assert!(
+                !app.world().resource::<LoginErrorMsg>().0.is_empty(),
+                "a forced disconnect must keep its error toast"
+            );
+        }
+    }
+
+    /// The flow plugin composes with and without the optional countdown observer.
+    mod composition {
+        use super::super::{AppPhase, LoginErrorMsg, LogoutFlowPlugin};
+        use bevy::prelude::*;
+        use kuluu_render::logout_flow::LogoutRequested;
+        use kuluu_render::{EventLog, SceneState};
+        use kuluu_snapshot::{Stage, ViewerEvent};
+
+        fn flow_app() -> App {
+            let mut app = App::new();
+            app.add_plugins(bevy::state::app::StatesPlugin)
+                .init_state::<AppPhase>()
+                .init_resource::<Time>()
+                .init_resource::<SceneState>()
+                .init_resource::<EventLog>()
+                .init_resource::<LoginErrorMsg>()
+                .add_plugins(LogoutFlowPlugin);
+            app.world_mut()
+                .resource_mut::<NextState<AppPhase>>()
+                .set(AppPhase::InGame);
+            app.update();
+            app
+        }
+
+        fn disconnect(app: &mut App, reason: &str) {
+            app.world_mut().resource_mut::<SceneState>().snapshot.stage = Stage::Disconnected;
+            app.world_mut().resource_mut::<EventLog>().recent.push_back(
+                ViewerEvent::Disconnected {
+                    reason: reason.into(),
+                },
+            );
+            app.update();
+        }
+
+        #[test]
+        fn shutdown_exits_without_the_countdown_plugin() {
+            let mut app = flow_app();
+            app.world_mut()
+                .write_message(LogoutRequested { shutdown: true });
+            app.update();
+            assert_eq!(app.world().resource::<Messages<AppExit>>().len(), 0);
+            disconnect(&mut app, "server shutdown state=1");
+            assert_eq!(
+                app.world().resource::<Messages<AppExit>>().len(),
+                1,
+                "the flow plugin alone owns the shutdown exit"
+            );
+            #[cfg(feature = "enhanced-shutdown-counter")]
+            assert!(
+                app.world()
+                    .get_resource::<kuluu_render::hud::logout_countdown::PendingLogoutRequest>()
+                    .is_none(),
+                "omitting the countdown plugin leaves no banner state"
+            );
+        }
+
+        #[cfg(feature = "enhanced-shutdown-counter")]
+        #[test]
+        fn countdown_observes_one_request_and_never_exits() {
+            use kuluu_render::hud::logout_countdown::{
+                LogoutCountdownBanner, LogoutCountdownPlugin, LogoutRequestState,
+                PendingLogoutRequest,
+            };
+            let mut app = App::new();
+            app.add_plugins(bevy::state::app::StatesPlugin)
+                .init_state::<AppPhase>()
+                .init_resource::<Time>()
+                .init_resource::<SceneState>()
+                .init_resource::<EventLog>()
+                .init_resource::<LoginErrorMsg>()
+                .init_resource::<kuluu_render::combat_stance::RestStance>()
+                .add_message::<kuluu_render::ToastEvent>()
+                .add_plugins(LogoutFlowPlugin)
+                .add_plugins(LogoutCountdownPlugin {
+                    spawn_schedule: OnEnter(AppPhase::InGame),
+                });
+            app.world_mut()
+                .resource_mut::<NextState<AppPhase>>()
+                .set(AppPhase::InGame);
+            app.update();
+
+            app.world_mut()
+                .write_message(LogoutRequested { shutdown: true });
+            app.update();
+            assert!(matches!(
+                app.world().resource::<PendingLogoutRequest>().state,
+                LogoutRequestState::AwaitingTick { shutdown: true, .. }
+            ));
+            let banners = app
+                .world_mut()
+                .query_filtered::<(), With<LogoutCountdownBanner>>()
+                .iter(app.world())
+                .count();
+            assert_eq!(banners, 1, "OnEnter(InGame) spawns one banner");
+            assert_eq!(
+                app.world().resource::<Messages<AppExit>>().len(),
+                0,
+                "the countdown observer never exits the app"
+            );
+
+            disconnect(&mut app, "server shutdown state=1");
+            assert_eq!(app.world().resource::<Messages<AppExit>>().len(), 1);
+        }
+    }
+}

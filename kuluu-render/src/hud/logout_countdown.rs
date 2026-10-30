@@ -60,9 +60,24 @@ const BLOCKED_DISPLAY_SECS: f64 = 5.0;
 /// onEffectGain.
 const RESYNC_TOLERANCE_SECS: f64 = 2.0;
 
-#[derive(Message, Debug, Clone, Copy)]
-pub struct LogoutRequested {
-    pub shutdown: bool,
+pub use crate::logout_flow::LogoutRequested;
+
+/// Enhanced countdown banner (kuluu-next-7m8.29). It observes
+/// [`LogoutRequested`] and the snapshot countdown only: the logout flow owns
+/// the request, the server command, and the exit. `spawn_schedule` is where the
+/// HUD spawns its in-game nodes.
+pub struct LogoutCountdownPlugin<L> {
+    pub spawn_schedule: L,
+}
+
+impl<L: bevy::ecs::schedule::ScheduleLabel + Clone> Plugin for LogoutCountdownPlugin<L> {
+    fn build(&self, app: &mut App) {
+        app.add_message::<LogoutRequested>()
+            .init_resource::<LogoutCountdownAnchor>()
+            .init_resource::<PendingLogoutRequest>()
+            .add_systems(Update, update_logout_countdown)
+            .add_systems(self.spawn_schedule.clone(), spawn_logout_countdown);
+    }
 }
 
 /// Lifecycle of a locally-sent /logout or /shutdown request until (and unless)

@@ -1160,7 +1160,7 @@ fn restore_login_error_on_reentry(
 /// by this point, so a fresh auth + lobby open is required regardless.
 fn resume_char_list_after_logout(
     mut commands: Commands,
-    resume: Option<Res<super::ResumeCharListAfterLogout>>,
+    resume: Option<Res<super::logout_flow::ResumeCharListAfterLogout>>,
     err: Res<LoginErrorMsg>,
     creds: Res<Credentials>,
     mut form: ResMut<LoginForm>,
@@ -1169,7 +1169,7 @@ fn resume_char_list_after_logout(
     if resume.is_none() {
         return;
     }
-    commands.remove_resource::<super::ResumeCharListAfterLogout>();
+    commands.remove_resource::<super::logout_flow::ResumeCharListAfterLogout>();
     if !err.0.is_empty() || creds.user.is_empty() || creds.pass.is_empty() {
         return;
     }

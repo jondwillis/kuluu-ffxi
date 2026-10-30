@@ -23,6 +23,7 @@ pub mod key_items;
 pub mod launcher_backdrop;
 pub mod launcher_ui;
 pub mod locked_camera;
+pub mod logout_flow;
 pub mod model_viewer;
 pub mod nameplate_occlude;
 mod navmesh;
@@ -61,7 +62,6 @@ use kuluu_session::auth_client::AuthClient;
 use kuluu_session::lobby_client::LobbyClient;
 use kuluu_session::reactor::ReactorConfig;
 use kuluu_session::{spawn_session_with_reactor, SessionHandle};
-use kuluu_snapshot::{Stage as WireStage, ViewerEvent};
 use tokio::runtime::Handle as RtHandle;
 
 use crate::launcher::Defaults;
@@ -763,10 +763,11 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
                 .run_if(in_state(AppPhase::InGame)),
         );
 
-    app.add_systems(
-        Update,
-        return_to_launcher_on_disconnect.run_if(in_state(AppPhase::InGame)),
-    );
+    app.add_plugins(logout_flow::LogoutFlowPlugin);
+    #[cfg(feature = "enhanced-shutdown-counter")]
+    app.add_plugins(kuluu_render::hud::logout_countdown::LogoutCountdownPlugin {
+        spawn_schedule: OnEnter(AppPhase::InGame),
+    });
 
     app.add_systems(Update, arm_exit_watchdog_on_appexit);
 
@@ -778,36 +779,6 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
 fn arm_exit_watchdog_on_appexit(mut exits: MessageReader<AppExit>) {
     if exits.read().next().is_some() {
         exit_watchdog::arm();
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum DisconnectKind {
-    /// A clean `/logout`: the account session is retained, so the launcher
-    /// resumes the character list.
-    Clean,
-
-    /// A clean `/shutdown`: the client closes rather than returning to the
-    /// launcher front (issue #156 differentiated the destinations; Kuluu's
-    /// launcher front is a login screen, so shutdown exits the app instead).
-    Shutdown,
-
-    /// A forced / unexpected disconnect: the launcher front with an error toast.
-    Forced,
-}
-
-/// Marker inserted on a clean `/logout` so the launcher re-auths and returns
-/// to the character list instead of the login/server-select screen.
-#[derive(Resource)]
-pub(crate) struct ResumeCharListAfterLogout;
-
-fn classify_disconnect_reason(reason: &str) -> DisconnectKind {
-    if reason.starts_with("server logout state=") {
-        DisconnectKind::Clean
-    } else if reason.starts_with("server shutdown state=") {
-        DisconnectKind::Shutdown
-    } else {
-        DisconnectKind::Forced
     }
 }
 
@@ -1005,50 +976,6 @@ fn drain_weather_particles(
     weather_particles.clear();
 }
 
-/// Disconnect watcher: returns the app to the launcher once the wire reports
-/// Disconnected. A Clean logout re-arms the character-list resume. A
-/// Shutdown (/shutdown) still runs the state transition so the OnExit(InGame)
-/// teardown fires, then the AppExit the winit loop observes after this frame
-/// ends the process.
-fn return_to_launcher_on_disconnect(
-    mut commands: Commands,
-    scene: Option<Res<SceneState>>,
-    events: Option<Res<EventLog>>,
-    mut err: ResMut<LoginErrorMsg>,
-    mut next_phase: ResMut<NextState<AppPhase>>,
-    mut exit: MessageWriter<AppExit>,
-) {
-    let Some(scene) = scene else { return };
-    if scene.snapshot.stage != WireStage::Disconnected {
-        return;
-    }
-
-    let kind = events
-        .as_ref()
-        .and_then(|log| {
-            log.recent.iter().rev().find_map(|e| match e {
-                ViewerEvent::Disconnected { reason } => Some(classify_disconnect_reason(reason)),
-                _ => None,
-            })
-        })
-        .unwrap_or(DisconnectKind::Forced);
-
-    if matches!(kind, DisconnectKind::Forced) && err.0.is_empty() {
-        err.0 = "Disconnected from server. Press Esc to return to login.".into();
-    }
-    match kind {
-        DisconnectKind::Clean => {
-            commands.insert_resource(ResumeCharListAfterLogout);
-        }
-        DisconnectKind::Shutdown => {
-            exit.write_default();
-        }
-        DisconnectKind::Forced => {}
-    }
-    tracing::info!(?kind, "disconnect-watcher: returning AppPhase to Launcher");
-    next_phase.set(AppPhase::Launcher);
-}
-
 /// `insert_dat_roots` is the one place a consumer's root is wired; a consumer that is missing
 /// from it silently keeps reading whatever it opened for itself. The scheduler runtime's root
 /// is the load-bearing case: without it every action/emote DAT read falls back to re-opening
@@ -1126,138 +1053,6 @@ mod dat_root_wiring_tests {
             Arc::ptr_eq(&actor_root, &root),
             "load_pc/load_npc must share the launcher's root, not open their own"
         );
-    }
-}
-
-#[cfg(test)]
-mod disconnect_tests {
-    use super::{classify_disconnect_reason, DisconnectKind};
-
-    #[test]
-    fn server_logout_classified_clean() {
-        assert_eq!(
-            classify_disconnect_reason("server logout state=1"),
-            DisconnectKind::Clean
-        );
-        assert_eq!(
-            classify_disconnect_reason("server logout state=2"),
-            DisconnectKind::Clean
-        );
-    }
-
-    /// The /shutdown flavor must classify as Shutdown, distinct from Clean:
-    /// the watcher closes the client on Shutdown and resumes the character
-    /// list only on Clean.
-    #[test]
-    fn server_shutdown_classified_shutdown() {
-        assert_eq!(
-            classify_disconnect_reason("server shutdown state=1"),
-            DisconnectKind::Shutdown
-        );
-        assert_eq!(
-            classify_disconnect_reason("server shutdown state=2"),
-            DisconnectKind::Shutdown
-        );
-    }
-
-    #[test]
-    fn timeout_kick_agent_classified_forced() {
-        assert_eq!(
-            classify_disconnect_reason("no server packets for 60s"),
-            DisconnectKind::Forced
-        );
-        assert_eq!(
-            classify_disconnect_reason("agent requested disconnect"),
-            DisconnectKind::Forced
-        );
-        assert_eq!(classify_disconnect_reason(""), DisconnectKind::Forced);
-    }
-
-    #[cfg(test)]
-    mod watcher {
-        use super::super::{
-            return_to_launcher_on_disconnect, AppPhase, LoginErrorMsg, ResumeCharListAfterLogout,
-        };
-        use bevy::ecs::system::RunSystemOnce;
-        use bevy::prelude::*;
-        use kuluu_render::{EventLog, SceneState};
-        use kuluu_snapshot::{Stage, ViewerEvent};
-
-        fn watcher_app(reason: &str) -> App {
-            let mut app = App::new();
-            let mut scene = SceneState::default();
-            scene.snapshot.stage = Stage::Disconnected;
-            app.insert_resource(scene);
-            let mut log = EventLog::default();
-            log.recent.push_back(ViewerEvent::Disconnected {
-                reason: reason.into(),
-            });
-            app.insert_resource(log);
-            app.init_resource::<LoginErrorMsg>();
-            app.insert_resource(NextState::<AppPhase>::default());
-            app
-        }
-
-        #[test]
-        fn shutdown_disconnect_closes_the_client() {
-            let mut app = watcher_app("server shutdown state=1");
-            app.world_mut()
-                .run_system_once(return_to_launcher_on_disconnect)
-                .unwrap();
-            assert_eq!(
-                app.world().resource::<Messages<AppExit>>().len(),
-                1,
-                "/shutdown must close the client"
-            );
-            assert!(
-                app.world()
-                    .get_resource::<ResumeCharListAfterLogout>()
-                    .is_none(),
-                "/shutdown must not resume the character list"
-            );
-        }
-
-        #[test]
-        fn logout_disconnect_resumes_the_character_list() {
-            let mut app = watcher_app("server logout state=1");
-            app.world_mut()
-                .run_system_once(return_to_launcher_on_disconnect)
-                .unwrap();
-            assert_eq!(
-                app.world().resource::<Messages<AppExit>>().len(),
-                0,
-                "/logout must keep the app open"
-            );
-            assert!(
-                app.world()
-                    .get_resource::<ResumeCharListAfterLogout>()
-                    .is_some(),
-                "/logout must resume the character list"
-            );
-        }
-
-        #[test]
-        fn forced_disconnect_stays_on_the_launcher_front() {
-            let mut app = watcher_app("no server packets for 60s");
-            app.world_mut()
-                .run_system_once(return_to_launcher_on_disconnect)
-                .unwrap();
-            assert_eq!(
-                app.world().resource::<Messages<AppExit>>().len(),
-                0,
-                "a forced disconnect must not close the client"
-            );
-            assert!(
-                app.world()
-                    .get_resource::<ResumeCharListAfterLogout>()
-                    .is_none(),
-                "a forced disconnect must not resume the character list"
-            );
-            assert!(
-                !app.world().resource::<LoginErrorMsg>().0.is_empty(),
-                "a forced disconnect must keep its error toast"
-            );
-        }
     }
 }
 
