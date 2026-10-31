@@ -186,9 +186,13 @@ fn format_races(races_mask: u16) -> String {
 
 /// Defaults to Manual: the baseline reference (Config Inventory Sort OFF) lists
 /// the bag in slot order and never sorts on its own (zdd15-detail frame 04).
+/// `auto` turns on once the Auto prompt is answered Yes. `cursor` is the
+/// Options row the box reopens on: Auto first, then the last row used
+/// (artifacts/zdd16-sort-20261031 frames 12, 33, 57, 60).
 #[derive(Resource, Debug, Clone, Copy, Default)]
 pub struct SortOptions {
     pub auto: bool,
+    pub cursor: SortOptionId,
 }
 
 /// Which pane of the Items window has keyboard focus. The item list owns focus
@@ -204,18 +208,25 @@ pub enum ItemMenuFocus {
     #[default]
     List,
     Sort(SortOptionId),
+    /// The "Sort items?" prompt Auto opens; `yes` is the Commands cursor.
+    SortConfirm {
+        yes: bool,
+    },
+    /// Manual's move mode: the list owns the cursor ("Select item to move.").
+    Move,
 }
 
 impl ItemMenuFocus {
+    /// Whether the Options box (or its Auto prompt) owns the keys.
     pub fn sort_focused(&self) -> bool {
-        matches!(self, Self::Sort(_))
+        matches!(self, Self::Sort(_) | Self::SortConfirm { .. })
     }
 
     /// The sort option under the cursor, if the sort box has focus.
     pub fn sort_selection(&self) -> Option<SortOptionId> {
         match *self {
             Self::Sort(id) => Some(id),
-            Self::List => None,
+            _ => None,
         }
     }
 
@@ -235,8 +246,9 @@ impl ItemMenuFocus {
 /// Rows of the Items window's Options box, in retail order (Auto, Manual,
 /// Recycle Bin). Recycle Bin is not a sort mode: confirming it browses the
 /// recycle-bin container.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum SortOptionId {
+    #[default]
     Auto,
     Manual,
     RecycleBin,
@@ -259,10 +271,9 @@ impl SortOptions {
     }
 }
 
-/// Apply a sort choice. Auto keeps the list ordered by item id and consolidates
-/// partial stacks (see the ITEM_STACK request); Manual shows raw inventory order
-/// (see `menu::inventory_rows`). Returns whether a sort mode changed hands;
-/// Recycle Bin leaves the mode alone.
+/// Apply a sort choice (mouse path). Auto orders the list by category and id
+/// (see `menu::inventory_rows`); Manual shows raw inventory order. Returns
+/// whether a sort mode changed hands; Recycle Bin leaves the mode alone.
 pub fn apply_sort_option(sort: &mut SortOptions, id: SortOptionId) -> bool {
     match id {
         SortOptionId::Auto => {
@@ -289,37 +300,60 @@ pub enum SortPaneKey {
     Other,
 }
 
-/// Handle one keypress while the sort box has focus: Up/Down step the cursor
-/// through [`SORT_OPTIONS`] with wrap-around, Confirm applies the option under
-/// the cursor, and Exit returns focus to the item list. Returns the confirmed
-/// option, if any — the caller sends the server ITEM_STACK request for a sort
-/// mode or opens the recycle bin. No-op when the list has focus.
+/// Handle one keypress while the Options box or its Auto prompt has focus
+/// (artifacts/zdd16-sort-20261031). Options: Up/Down wrap through
+/// [`SORT_OPTIONS`]; Confirm on Auto opens the prompt on No, on Manual enters
+/// move mode, on Recycle Bin is reported for the caller to open the bin; Exit
+/// returns to the list. Prompt: Up/Down toggle Yes/No; Yes sorts and returns
+/// to the list, No or Exit return to Options on Auto. Returns the option that
+/// took effect: `Auto` after Yes, `Manual` on entering move mode, `RecycleBin`.
 pub fn sort_pane_key(
     focus: &mut ItemMenuFocus,
     sort: &mut SortOptions,
     key: SortPaneKey,
 ) -> Option<SortOptionId> {
-    let ItemMenuFocus::Sort(cursor) = *focus else {
-        return None;
-    };
-    match key {
-        SortPaneKey::Up => {
-            focus.enter_sort(step_sort_option(cursor, -1));
-            None
-        }
-        SortPaneKey::Down => {
-            focus.enter_sort(step_sort_option(cursor, 1));
-            None
-        }
-        SortPaneKey::Confirm => {
-            apply_sort_option(sort, cursor);
-            Some(cursor)
-        }
-        SortPaneKey::Exit => {
-            focus.exit_sort();
-            None
-        }
-        SortPaneKey::Other => None,
+    match *focus {
+        ItemMenuFocus::Sort(cursor) => match key {
+            SortPaneKey::Up | SortPaneKey::Down => {
+                let next = step_sort_option(cursor, if key == SortPaneKey::Up { -1 } else { 1 });
+                sort.cursor = next;
+                focus.enter_sort(next);
+                None
+            }
+            SortPaneKey::Confirm => match cursor {
+                SortOptionId::Auto => {
+                    *focus = ItemMenuFocus::SortConfirm { yes: false };
+                    None
+                }
+                SortOptionId::Manual => {
+                    *focus = ItemMenuFocus::Move;
+                    Some(SortOptionId::Manual)
+                }
+                SortOptionId::RecycleBin => Some(SortOptionId::RecycleBin),
+            },
+            SortPaneKey::Exit => {
+                focus.exit_sort();
+                None
+            }
+            SortPaneKey::Other => None,
+        },
+        ItemMenuFocus::SortConfirm { yes } => match key {
+            SortPaneKey::Up | SortPaneKey::Down => {
+                *focus = ItemMenuFocus::SortConfirm { yes: !yes };
+                None
+            }
+            SortPaneKey::Confirm if yes => {
+                sort.auto = true;
+                focus.exit_sort();
+                Some(SortOptionId::Auto)
+            }
+            SortPaneKey::Confirm | SortPaneKey::Exit => {
+                focus.enter_sort(SortOptionId::Auto);
+                None
+            }
+            SortPaneKey::Other => None,
+        },
+        ItemMenuFocus::List | ItemMenuFocus::Move => None,
     }
 }
 
@@ -685,7 +719,10 @@ mod tests {
 
     #[test]
     fn apply_sort_option_selects_mode() {
-        let mut s = SortOptions { auto: true };
+        let mut s = SortOptions {
+            auto: true,
+            ..Default::default()
+        };
         assert!(apply_sort_option(&mut s, SortOptionId::Manual));
         assert!(!s.auto);
         assert!(apply_sort_option(&mut s, SortOptionId::Auto));
@@ -715,7 +752,10 @@ mod tests {
     #[test]
     fn sort_pane_up_down_wrap_through_options() {
         let mut focus = ItemMenuFocus::Sort(SortOptionId::Auto);
-        let mut sort = SortOptions { auto: true };
+        let mut sort = SortOptions {
+            auto: true,
+            ..Default::default()
+        };
         // Up from the first row wraps to the last.
         assert_eq!(sort_pane_key(&mut focus, &mut sort, SortPaneKey::Up), None);
         assert_eq!(focus.sort_selection(), Some(SortOptionId::RecycleBin));
@@ -735,22 +775,81 @@ mod tests {
     }
 
     #[test]
-    fn sort_pane_confirm_applies_and_reports_choice() {
+    fn auto_asks_first_and_yes_sorts_back_to_the_list() {
+        let mut focus = ItemMenuFocus::Sort(SortOptionId::Auto);
+        let mut sort = SortOptions::default();
+        assert_eq!(
+            sort_pane_key(&mut focus, &mut sort, SortPaneKey::Confirm),
+            None
+        );
+        // The prompt opens on No (zdd16-sort frame 20).
+        assert_eq!(focus, ItemMenuFocus::SortConfirm { yes: false });
+        assert!(!sort.auto);
+        assert_eq!(sort_pane_key(&mut focus, &mut sort, SortPaneKey::Up), None);
+        assert_eq!(focus, ItemMenuFocus::SortConfirm { yes: true });
+        assert_eq!(
+            sort_pane_key(&mut focus, &mut sort, SortPaneKey::Confirm),
+            Some(SortOptionId::Auto)
+        );
+        assert!(sort.auto);
+        assert_eq!(focus, ItemMenuFocus::List);
+    }
+
+    #[test]
+    fn no_or_escape_on_the_prompt_returns_to_auto_unchanged() {
+        for key in [SortPaneKey::Confirm, SortPaneKey::Exit] {
+            let mut focus = ItemMenuFocus::SortConfirm { yes: false };
+            let mut sort = SortOptions::default();
+            assert_eq!(sort_pane_key(&mut focus, &mut sort, key), None);
+            assert_eq!(focus, ItemMenuFocus::Sort(SortOptionId::Auto));
+            assert!(!sort.auto);
+        }
+        let mut focus = ItemMenuFocus::SortConfirm { yes: true };
+        let mut sort = SortOptions::default();
+        sort_pane_key(&mut focus, &mut sort, SortPaneKey::Exit);
+        assert_eq!(focus, ItemMenuFocus::Sort(SortOptionId::Auto));
+        assert!(!sort.auto);
+    }
+
+    #[test]
+    fn manual_enters_move_mode_and_bin_is_reported() {
         let mut focus = ItemMenuFocus::Sort(SortOptionId::Manual);
-        let mut sort = SortOptions { auto: true };
+        let mut sort = SortOptions {
+            auto: true,
+            ..Default::default()
+        };
         assert_eq!(
             sort_pane_key(&mut focus, &mut sort, SortPaneKey::Confirm),
             Some(SortOptionId::Manual)
         );
-        assert!(!sort.auto);
-        // Confirm keeps the sort box focused, matching retail.
-        assert_eq!(focus.sort_selection(), Some(SortOptionId::Manual));
+        assert_eq!(focus, ItemMenuFocus::Move);
+        assert!(sort.auto, "move mode leaves the display order alone");
+        let mut focus = ItemMenuFocus::Sort(SortOptionId::RecycleBin);
+        assert_eq!(
+            sort_pane_key(&mut focus, &mut sort, SortPaneKey::Confirm),
+            Some(SortOptionId::RecycleBin)
+        );
+    }
+
+    #[test]
+    fn options_cursor_is_remembered() {
+        let mut focus = ItemMenuFocus::Sort(SortOptionId::Auto);
+        let mut sort = SortOptions::default();
+        assert_eq!(sort.cursor, SortOptionId::Auto);
+        sort_pane_key(&mut focus, &mut sort, SortPaneKey::Down);
+        sort_pane_key(&mut focus, &mut sort, SortPaneKey::Down);
+        assert_eq!(sort.cursor, SortOptionId::RecycleBin);
+        sort_pane_key(&mut focus, &mut sort, SortPaneKey::Exit);
+        assert_eq!(sort.cursor, SortOptionId::RecycleBin);
     }
 
     #[test]
     fn sort_pane_exit_returns_focus_to_list() {
         let mut focus = ItemMenuFocus::Sort(SortOptionId::Auto);
-        let mut sort = SortOptions { auto: true };
+        let mut sort = SortOptions {
+            auto: true,
+            ..Default::default()
+        };
         assert_eq!(
             sort_pane_key(&mut focus, &mut sort, SortPaneKey::Exit),
             None
@@ -761,7 +860,10 @@ mod tests {
     #[test]
     fn sort_pane_swallows_unbound_keys() {
         let mut focus = ItemMenuFocus::Sort(SortOptionId::Auto);
-        let mut sort = SortOptions { auto: true };
+        let mut sort = SortOptions {
+            auto: true,
+            ..Default::default()
+        };
         assert_eq!(
             sort_pane_key(&mut focus, &mut sort, SortPaneKey::Other),
             None
@@ -773,7 +875,10 @@ mod tests {
     #[test]
     fn sort_pane_is_noop_while_list_focused() {
         let mut focus = ItemMenuFocus::List;
-        let mut sort = SortOptions { auto: true };
+        let mut sort = SortOptions {
+            auto: true,
+            ..Default::default()
+        };
         for key in [
             SortPaneKey::Up,
             SortPaneKey::Down,
@@ -789,7 +894,21 @@ mod tests {
 
     #[test]
     fn sort_options_active_mirrors_auto_flag() {
-        assert_eq!(SortOptions { auto: true }.active(), SortOptionId::Auto);
-        assert_eq!(SortOptions { auto: false }.active(), SortOptionId::Manual);
+        assert_eq!(
+            SortOptions {
+                auto: true,
+                ..Default::default()
+            }
+            .active(),
+            SortOptionId::Auto
+        );
+        assert_eq!(
+            SortOptions {
+                auto: false,
+                ..Default::default()
+            }
+            .active(),
+            SortOptionId::Manual
+        );
     }
 }

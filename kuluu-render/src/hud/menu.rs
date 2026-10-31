@@ -1026,16 +1026,15 @@ pub fn inventory_rows(
     rows
 }
 
-/// Order the freshly built rows for one dynamic menu. Retail's Items window
-/// sorts by item id when "Auto" is on (grouping usable items, then weapons,
-/// then armor by their DAT id ranges) and otherwise shows raw inventory-slot
-/// order. The item context submenu keeps its built order; other dynamic menus
-/// stay alphabetical.
+/// Order the freshly built rows for one dynamic menu. The Items window shows
+/// raw inventory-slot order until Options Auto is confirmed, then
+/// [`items_auto_sort_key`] order. The item context submenu keeps its built
+/// order; other dynamic menus stay alphabetical.
 fn order_dynamic_rows(kind: MenuKind, auto_sort: bool, rows: &mut [DynamicMenuRow]) {
     match kind {
         MenuKind::Items => {
             if auto_sort {
-                rows.sort_by_key(item_row_sort_key);
+                rows.sort_by_key(items_auto_sort_key);
             }
         }
         // Retail's Command Menu Items list is always id-sorted.
@@ -1161,6 +1160,20 @@ pub fn emote_command_word(id: u8) -> String {
     ffxi_vocab::emote_names::lookup(id)
         .map(str::to_lowercase)
         .unwrap_or_else(|| format!("emote{id}"))
+}
+
+/// Items Auto order: weapons, then armor, then everything else, each by item
+/// id (artifacts/zdd16-sort-20261031 frame 29: Onion Sword, armor ascending,
+/// Adventurer Cpn.). Groups follow the item DAT id ranges; the order among
+/// other categories (usable items, crystals, ...) is unobserved and stays by id.
+fn items_auto_sort_key(row: &DynamicMenuRow) -> (u8, u16) {
+    let id = item_row_sort_key(row);
+    let group = match id {
+        0x4000..=0x59FF => 0,
+        0x2800..=0x3FFF | 0x5A00..=0x6FFF => 1,
+        _ => 2,
+    };
+    (group, id)
 }
 
 fn item_row_sort_key(row: &DynamicMenuRow) -> u16 {
@@ -2251,6 +2264,27 @@ mod tests {
             })
             .collect();
         assert_eq!(slots, [1]);
+    }
+
+    #[test]
+    fn items_auto_orders_weapons_then_armor_then_items() {
+        // zdd16-sort inventory: slots 1-6 Boots, Slacks, Tunic, Gloves,
+        // Onion Sword, Adventurer Cpn.; frame 29 is the Auto order.
+        let mut rows: Vec<DynamicMenuRow> = [13005u16, 12883, 12631, 12754, 16534, 536]
+            .into_iter()
+            .enumerate()
+            .map(|(i, item_no)| DynamicMenuRow {
+                label: String::new(),
+                action: DynamicMenuAction::OpenItemAction {
+                    container: 0,
+                    index: i as u8 + 1,
+                    item_no,
+                },
+            })
+            .collect();
+        order_dynamic_rows(MenuKind::Items, true, &mut rows);
+        let ids: Vec<u16> = rows.iter().map(item_row_sort_key).collect();
+        assert_eq!(ids, [16534, 12631, 12754, 12883, 13005, 536]);
     }
 
     fn mh_snapshot() -> kuluu_snapshot::SceneSnapshot {

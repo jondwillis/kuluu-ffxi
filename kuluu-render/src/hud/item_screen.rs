@@ -163,8 +163,8 @@ pub fn select_active_window(
                 Some(next)
             }
             None => {
-                // Keyboard entry lands the cursor on the active sort mode.
-                focus.enter_sort(sort.active());
+                // The box reopens on its last row (zdd16-sort frames 57, 60).
+                focus.enter_sort(sort.cursor);
                 None
             }
         }
@@ -200,6 +200,9 @@ enum ItemRole {
     OptionsTitle,
     OptionsSortLabel,
     OptionsRow(usize),
+    /// The Auto prompt's "Commands" box below the options (Yes, No).
+    ConfirmTitle,
+    ConfirmRow(usize),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -541,8 +544,22 @@ fn spawn_options_box(root: &mut ChildSpawnerCommands) {
                 TextColor(theme::TEXT),
             ));
         }
+        spawn_text(p, ItemRole::ConfirmTitle, 13.0, theme::TITLE);
+        for i in 0..CONFIRM_ROWS.len() {
+            p.spawn((
+                ItemText(ItemRole::ConfirmRow(i)),
+                Button,
+                Text::new(""),
+                text_font(12.0),
+                TextColor(theme::TEXT),
+            ));
+        }
     });
 }
+
+/// The Auto prompt's rows; the prompt opens on No (zdd16-sort frame 20).
+const CONFIRM_ROWS: [&str; 2] = ["Yes", "No"];
+const CONFIRM_TITLE: &str = "Commands";
 
 fn spawn_text(p: &mut ChildSpawnerCommands, role: ItemRole, size: f32, color: Color) {
     p.spawn((
@@ -635,7 +652,7 @@ pub(crate) fn update_item_screen_layout(
     if let Ok(mut node) = options_q.single_mut() {
         set_display(&mut node, options_visible);
     }
-    if !options_visible && focus.sort_focused() {
+    if !options_visible && *focus != ItemMenuFocus::List {
         focus.exit_sort();
     }
 }
@@ -893,6 +910,22 @@ fn role_value(
             }
             None => hidden(),
         },
+        ItemRole::ConfirmTitle => match *focus {
+            ItemMenuFocus::SortConfirm { .. } => plain(CONFIRM_TITLE.to_string(), theme::TITLE),
+            _ => hidden(),
+        },
+        ItemRole::ConfirmRow(i) => match (*focus, CONFIRM_ROWS.get(i)) {
+            (ItemMenuFocus::SortConfirm { yes }, Some(label)) => {
+                let is_cursor = (i == 0) == yes;
+                let color = if is_cursor {
+                    theme::CURSOR
+                } else {
+                    theme::TEXT
+                };
+                plain(format!("{}{label}", cursor_prefix(is_cursor)), color)
+            }
+            _ => hidden(),
+        },
     }
 }
 
@@ -942,6 +975,7 @@ pub(crate) fn item_row_mouse_click_system(
     viewport: Res<ItemListViewport>,
     state: Res<SceneState>,
     sort: Res<SortOptions>,
+    focus: Res<ItemMenuFocus>,
     active_bag: Res<ItemScreenContainer>,
     rows: Query<&ItemListRow>,
     mut out: MessageWriter<MenuRowActivated>,
@@ -952,7 +986,8 @@ pub(crate) fn item_row_mouse_click_system(
     let Some(screen_mode) = item_screen_mode(&mode) else {
         return;
     };
-    if submenu_open(&mode) {
+    // Picking an item in Manual move mode is unobserved; do not open its menu.
+    if submenu_open(&mode) || *focus == ItemMenuFocus::Move {
         return;
     }
     let total = list_rows(&state.snapshot, screen_mode, active_bag.0, &sort).len();
@@ -1067,6 +1102,8 @@ pub(crate) fn sort_option_mouse_system(
     if !items_open(&mode) || submenu_open(&mode) {
         return;
     }
+    // The open Auto prompt keeps the pointer off the option rows.
+    let prompt_open = matches!(*focus, ItemMenuFocus::SortConfirm { .. });
     for (interaction, tag) in &rows {
         let ItemRole::OptionsRow(i) = tag.0 else {
             continue;
@@ -1074,30 +1111,49 @@ pub(crate) fn sort_option_mouse_system(
         let Some(&id) = SORT_OPTIONS.get(i) else {
             continue;
         };
-        if interaction.0 {
+        if interaction.0 && !prompt_open {
+            sort.cursor = id;
             focus.enter_sort(id);
         }
     }
     for tag in pressed_rows {
-        let ItemRole::OptionsRow(i) = tag.0 else {
-            continue;
+        // Mouse activation follows the keyboard path (unobserved for the mouse).
+        let key = match tag.0 {
+            ItemRole::OptionsRow(i) if !prompt_open => {
+                let Some(&id) = SORT_OPTIONS.get(i) else {
+                    continue;
+                };
+                sort.cursor = id;
+                focus.enter_sort(id);
+                item_detail::SortPaneKey::Confirm
+            }
+            ItemRole::ConfirmRow(i) if prompt_open => {
+                *focus = ItemMenuFocus::SortConfirm { yes: i == 0 };
+                item_detail::SortPaneKey::Confirm
+            }
+            _ => continue,
         };
-        let Some(&id) = SORT_OPTIONS.get(i) else {
-            continue;
-        };
-        focus.enter_sort(id);
-        if id == SortOptionId::RecycleBin {
-            if open_recycle_bin(&state.snapshot, &mut active_bag, &mut focus) {
-                if let InputMode::Menu(stack) = &mut *mode {
-                    if let Some(level) = stack.current_mut() {
-                        level.cursor = 0;
-                    }
+        match item_detail::sort_pane_key(&mut focus, &mut sort, key) {
+            Some(SortOptionId::RecycleBin) => {
+                if open_recycle_bin(&state.snapshot, &mut active_bag, &mut focus) {
+                    reset_list_cursor(&mut mode);
                 }
             }
-        } else if item_detail::apply_sort_option(&mut sort, id) {
-            sort_req.write(item_detail::InventorySortRequested {
-                container: ffxi_proto::map::container::LOC_INVENTORY,
-            });
+            Some(SortOptionId::Manual) => reset_list_cursor(&mut mode),
+            Some(SortOptionId::Auto) => {
+                sort_req.write(item_detail::InventorySortRequested {
+                    container: ffxi_proto::map::container::LOC_INVENTORY,
+                });
+            }
+            None => {}
+        }
+    }
+}
+
+fn reset_list_cursor(mode: &mut InputMode) {
+    if let InputMode::Menu(stack) = mode {
+        if let Some(level) = stack.current_mut() {
+            level.cursor = 0;
         }
     }
 }
@@ -1222,7 +1278,7 @@ mod tests {
         ]);
         let mut active = ItemScreenContainer(c::LOC_INVENTORY);
         let mut focus = ItemMenuFocus::default();
-        let sort = SortOptions { auto: true };
+        let sort = SortOptions::default();
         assert_eq!(
             select_active_window(&snap, &mut active, &mut focus, &sort),
             Some(c::LOC_MOGCASE)
@@ -1252,12 +1308,15 @@ mod tests {
         let snap = snapshot_with_bags(&[(c::LOC_INVENTORY, 30)]);
         let mut active = ItemScreenContainer(c::LOC_INVENTORY);
         let mut focus = ItemMenuFocus::default();
-        let sort = SortOptions { auto: false };
+        let sort = SortOptions {
+            auto: true,
+            cursor: SortOptionId::Manual,
+        };
         assert_eq!(
             select_active_window(&snap, &mut active, &mut focus, &sort),
             None
         );
-        // Cursor starts on the current sort mode (Manual here).
+        // The box reopens on its remembered row, not the active mode.
         assert_eq!(focus.sort_selection(), Some(SortOptionId::Manual));
         assert_eq!(
             select_active_window(&snap, &mut active, &mut focus, &sort),

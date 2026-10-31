@@ -834,7 +834,9 @@ pub(super) fn handle_menu_key(
     // Left/Right shift cursor and page together by a full row count
     // (.agents/skills/retail-observe/references/2026-09-11-items-window.md).
     if matches!(kind, MenuKind::Items | MenuKind::UsableItems) {
-        use kuluu_render::hud::item_detail::{sort_pane_key, SortOptionId, SortPaneKey};
+        use kuluu_render::hud::item_detail::{
+            sort_pane_key, ItemMenuFocus, SortOptionId, SortPaneKey,
+        };
         use kuluu_render::hud::item_screen::{page_cursor, step_cursor};
         if kind == MenuKind::Items {
             if bindings.matches_logical(Action::SelectActiveWindow, key) {
@@ -878,7 +880,15 @@ pub(super) fn handle_menu_key(
                             }
                         }
                     }
-                    Some(_) => {
+                    // Move mode starts on row 1 (zdd16-sort frame 36).
+                    Some(SortOptionId::Manual) => {
+                        if let Some(level) = stack.current_mut() {
+                            level.cursor = 0;
+                        }
+                    }
+                    // Auto answered Yes. Whether the reference sends ITEM_STACK
+                    // is unobserved; the request is kept (kuluu-next-zdd.17).
+                    Some(SortOptionId::Auto) => {
                         if let Err(e) = cmd_tx.try_send(AgentCommand::StackInventory {
                             container: ffxi_proto::map::container::LOC_INVENTORY,
                         }) {
@@ -891,6 +901,17 @@ pub(super) fn handle_menu_key(
                     None => {}
                 }
                 return None;
+            }
+            // Manual move mode: Escape returns to Options on Manual; picking
+            // an item is unobserved, so Confirm does nothing yet.
+            if *item_menu_focus == ItemMenuFocus::Move {
+                if bindings.matches_logical(Action::NavCancel, key) {
+                    item_menu_focus.enter_sort(SortOptionId::Manual);
+                    return None;
+                }
+                if bindings.matches_logical(Action::NavConfirm, key) {
+                    return None;
+                }
             }
         }
         let page = if bindings.matches_logical(Action::NavLeft, key) {

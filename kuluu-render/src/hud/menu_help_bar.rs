@@ -235,6 +235,9 @@ pub const ITEM_DROP_CONFIRM_HELP: &str = "Drop this item?";
 
 /// Help-bar title and hint while the Items window's Options box has focus
 /// (.agents/skills/retail-observe/references/2026-09-11-items-window.md).
+const SORT_CONFIRM_HINT: &str = "Sort items?";
+const MOVE_ITEM_HINT: &str = "Select item to move.";
+
 pub fn option_help(id: SortOptionId) -> (&'static str, &'static str) {
     match id {
         SortOptionId::Auto => ("Auto-sort", "Automatically rearrange items."),
@@ -436,9 +439,8 @@ pub fn update_menu_help_bar(
     let (content, is_menu) = match &*mode {
         InputMode::Menu(stack) => (
             stack.active_level().map(|l| {
-                let option = (l.kind == MenuKind::Items)
-                    .then(|| item_focus.sort_selection())
-                    .flatten();
+                let items = l.kind == MenuKind::Items;
+                let option = items.then(|| item_focus.sort_selection()).flatten();
                 match option {
                     Some(id) => {
                         let (title, hint) = option_help(id);
@@ -446,6 +448,14 @@ pub fn update_menu_help_bar(
                             title: title.to_string(),
                             counter: String::new(),
                             hint: hint.to_string(),
+                        }
+                    }
+                    // zdd16-sort frame 20.
+                    None if items && matches!(*item_focus, ItemMenuFocus::SortConfirm { .. }) => {
+                        BarContent {
+                            title: help_bar_title(l.kind).to_string(),
+                            counter: String::new(),
+                            hint: SORT_CONFIRM_HINT.to_string(),
                         }
                     }
                     None => match crate::hud::macro_menu::macro_help(l.kind, l.cursor) {
@@ -470,6 +480,10 @@ pub fn update_menu_help_bar(
                                     .as_deref()
                                     .map(|t| crate::hud::currencies::currency_help(t, page, l.cursor))
                                     .unwrap_or_default(),
+                                // zdd16-sort frame 36.
+                                MenuKind::Items if *item_focus == ItemMenuFocus::Move => {
+                                    MOVE_ITEM_HINT.to_string()
+                                }
                                 _ => entry_help(l.kind, l.cursor, &dynamic),
                             },
                         },
