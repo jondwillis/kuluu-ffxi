@@ -564,6 +564,10 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     });
     app.insert_resource(crate::marker_store::load_or_default());
     app.add_plugins(crate::item_order_store::ItemOrderStorePlugin);
+    app.add_plugins((
+        crate::macro_store::MacroStorePlugin,
+        kuluu_render::hud::macro_bar::MacroBarPlugin,
+    ));
 
     // The dispatcher's plugin command groups; party input is selectable
     // (kuluu-next-5te.2) and present in every native profile.
@@ -576,6 +580,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         text_input::ChatInputPlugin,
         text_input::DeathUiPlugin,
         text_input::DeliveryUiPlugin,
+        text_input::MacroInputPlugin,
         text_input::ShopUiPlugin,
         text_input::AuctionUiPlugin,
         text_input::TradeUiPlugin,

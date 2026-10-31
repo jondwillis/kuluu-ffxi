@@ -29,6 +29,9 @@ pub use death::DeathUiPlugin;
 mod delivery;
 pub use delivery::DeliveryUiPlugin;
 
+mod macros;
+pub use macros::MacroInputPlugin;
+
 mod dialog;
 pub use dialog::{dialog_mode_sync_system, DialogUiPlugin};
 

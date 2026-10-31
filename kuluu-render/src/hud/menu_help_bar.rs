@@ -401,8 +401,7 @@ pub fn update_menu_help_bar(
     auction_screen: Res<crate::hud::auction::AuctionScreenState>,
     shop_screen: Res<crate::hud::shop::ShopScreenState>,
     auction_inv: Res<crate::hud::auction::AuctionSellInventory>,
-    currency_text: Option<Res<crate::hud::currencies::CurrencyText>>,
-    trade: Option<Res<crate::hud::trade::TradeState>>,
+    sources: HelpSources,
     mut bar_q: Query<&mut Node, With<MenuHelpBar>>,
     mut title_q: Query<
         &mut Text,
@@ -476,7 +475,8 @@ pub fn update_menu_help_bar(
                                 None => String::new(),
                             },
                             hint: match l.kind {
-                                MenuKind::Currencies { page } => currency_text
+                                MenuKind::Currencies { page } => sources
+                                    .currency_text
                                     .as_deref()
                                     .map(|t| crate::hud::currencies::currency_help(t, page, l.cursor))
                                     .unwrap_or_default(),
@@ -507,11 +507,12 @@ pub fn update_menu_help_bar(
             }),
             false,
         ),
-        InputMode::TargetAction(_) if trade.as_ref().is_some_and(|t| t.open) => (
+        InputMode::TargetAction(_) if sources.trade.as_ref().is_some_and(|t| t.open) => (
             Some(BarContent {
                 title: "Trade".to_string(),
                 counter: String::new(),
-                hint: trade
+                hint: sources
+                    .trade
                     .as_ref()
                     .map_or("", |t| crate::hud::trade::help_hint(t))
                     .to_string(),
@@ -564,6 +565,19 @@ pub fn update_menu_help_bar(
                 false,
             )
         }
+        // zdd8-macros frames 58-60: the held Ctrl/Alt bar.
+        InputMode::World => (
+            sources
+                .macro_bar
+                .as_ref()
+                .and_then(|help| help.0.clone())
+                .map(|(title, hint)| BarContent {
+                    title,
+                    counter: String::new(),
+                    hint,
+                }),
+            false,
+        ),
         _ => (None, false),
     };
 
@@ -605,6 +619,15 @@ pub fn update_menu_help_bar(
             **text = content.hint;
         }
     }
+}
+
+/// Optional help providers, grouped to keep the system under Bevy's
+/// parameter limit.
+#[derive(bevy::ecs::system::SystemParam)]
+pub struct HelpSources<'w> {
+    currency_text: Option<Res<'w, crate::hud::currencies::CurrencyText>>,
+    trade: Option<Res<'w, crate::hud::trade::TradeState>>,
+    macro_bar: Option<Res<'w, crate::hud::macro_bar::MacroBarHelp>>,
 }
 
 struct BarContent {
