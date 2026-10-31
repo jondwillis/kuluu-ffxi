@@ -1,7 +1,7 @@
 use bevy::prelude::*;
 use kuluu_snapshot::SceneSnapshot;
 
-use crate::hud::digit_spinner::{self, DigitSpinner, SpinnerUnit};
+use crate::hud::digit_spinner::{self, DigitSpinner, SpinnerSlot, SpinnerUnit};
 use crate::hud::item_meta::{self, ItemDetail, ItemStatic};
 use crate::hud::style::{self, theme};
 use crate::snapshot::SceneState;
@@ -448,6 +448,10 @@ pub(crate) struct TradeDetailCard;
 #[derive(Component)]
 pub(crate) struct TradeSpinnerRow;
 
+/// The list cursor's bar behind row `i`.
+#[derive(Component, Clone, Copy)]
+pub(crate) struct TradeRowBar(usize);
+
 pub const TRADE_LIST_ROWS: usize = crate::hud::list_view::LIST_ROWS;
 
 /// First list row to draw so the picker cursor stays visible.
@@ -463,6 +467,20 @@ const GIL_BOX_PX: f32 = 112.0;
 const BOX_GAP_PX: f32 = 4.0;
 /// The reference's rose gil bar above the grid (17f frame 15).
 const GIL_FIELD_BG: Color = Color::srgba(0.62, 0.30, 0.40, 0.9);
+/// The Current Gil box's height, also the detail box's minimum: the empty
+/// plate and the gil counter fit it, and an item card grows the detail box
+/// (17f frames 15, 35, 68).
+const GIL_BOX_HEIGHT_PX: f32 = 56.0;
+/// The detail box reaches past the list box's right edge (17f frame 68).
+const DETAIL_BOX_PX: f32 = 364.0;
+/// The list cursor's plum bar, pink at the left edge (17f frame 68).
+const ROW_BAR_EDGE: Color = Color::srgb(171.0 / 255.0, 131.0 / 255.0, 175.0 / 255.0);
+const ROW_BAR_BODY: Color = Color::srgb(90.0 / 255.0, 55.0 / 255.0, 100.0 / 255.0);
+const ROW_BAR_TAIL: Color = Color::srgb(55.0 / 255.0, 38.0 / 255.0, 80.0 / 255.0);
+/// The gil counter's step arrows (17f frame 35).
+const GIL_ARROW: Color = Color::srgb(0.86, 0.48, 0.68);
+/// Puts the step arrows over the digits, past `All <`.
+const GIL_ARROW_INSET_PX: f32 = 44.0;
 
 pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     use crate::hud::item_ui::{framed_box, transparent_placeholder};
@@ -548,6 +566,23 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                     for i in 0..TRADE_LIST_ROWS {
                         list.spawn(list_view::row_node()).with_children(|row| {
                             row.spawn((
+                                TradeRowBar(i),
+                                Node {
+                                    position_type: PositionType::Absolute,
+                                    left: Val::Px(0.0),
+                                    right: Val::Px(0.0),
+                                    top: Val::Px(0.0),
+                                    bottom: Val::Px(0.0),
+                                    ..default()
+                                },
+                                BackgroundGradient::from(LinearGradient::to_right(vec![
+                                    ColorStop::percent(ROW_BAR_EDGE, 0.0),
+                                    ColorStop::percent(ROW_BAR_BODY, 8.0),
+                                    ColorStop::percent(ROW_BAR_TAIL, 100.0),
+                                ])),
+                                Visibility::Hidden,
+                            ));
+                            row.spawn((
                                 TradeRowIcon(i),
                                 Node {
                                     width: Val::Px(ROW_ICON_PX),
@@ -581,6 +616,7 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
             .with_children(|under| {
                 let (mut n, bg, bd) = framed_box();
                 n.width = Val::Px(GIL_BOX_PX);
+                n.height = Val::Px(GIL_BOX_HEIGHT_PX);
                 n.flex_direction = FlexDirection::Column;
                 under.spawn((n, bg, bd)).with_children(|g| {
                     g.spawn((
@@ -605,7 +641,8 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                 });
 
                 let (mut n, bg, bd) = framed_box();
-                n.width = Val::Px(GRID_BOX_PX + LIST_BOX_PX + BOX_GAP_PX - GIL_BOX_PX - BOX_GAP_PX);
+                n.width = Val::Px(DETAIL_BOX_PX);
+                n.min_height = Val::Px(GIL_BOX_HEIGHT_PX);
                 n.flex_direction = FlexDirection::Column;
                 under.spawn((n, bg, bd)).with_children(|d| {
                     d.spawn((
@@ -647,16 +684,54 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                             ));
                         });
                     });
+                    // Three lines (17f frame 35): `+` above the digits,
+                    // `All < digits G > 0`, then `-` with the cap at the right.
+                    let mark = |s| TradeText(TradeRole::Spinner(s));
+                    let arrow = |col: &mut ChildSpawnerCommands, text: &str| {
+                        col.spawn((
+                            Text::new(text),
+                            style::text_font(12.0),
+                            TextColor(GIL_ARROW),
+                            Node {
+                                margin: UiRect::left(Val::Px(GIL_ARROW_INSET_PX)),
+                                ..default()
+                            },
+                        ));
+                    };
                     d.spawn((
                         TradeSpinnerRow,
                         Node {
                             display: Display::None,
+                            flex_direction: FlexDirection::Column,
+                            // As wide as its middle line, so the cap sits under `G > 0`.
+                            align_self: AlignSelf::FlexStart,
                             ..default()
                         },
                     ))
-                    .with_children(|row| {
-                        digit_spinner::spawn_row(row, digit_spinner::slots(), |s| {
-                            TradeText(TradeRole::Spinner(s))
+                    .with_children(|col| {
+                        arrow(col, "\u{25b2} +");
+                        col.spawn(Node {
+                            flex_direction: FlexDirection::Row,
+                            align_items: AlignItems::Center,
+                            ..default()
+                        })
+                        .with_children(|row| {
+                            digit_spinner::spawn_row(row, digit_spinner::slots_without_cap(), mark);
+                            row.spawn((
+                                Text::new(" 0"),
+                                style::text_font(12.0),
+                                TextColor(theme::TEXT),
+                            ));
+                        });
+                        col.spawn(Node {
+                            flex_direction: FlexDirection::Row,
+                            justify_content: JustifyContent::SpaceBetween,
+                            align_items: AlignItems::Center,
+                            ..default()
+                        })
+                        .with_children(|row| {
+                            arrow(row, "\u{25bc} \u{2013}");
+                            digit_spinner::spawn_row(row, [SpinnerSlot::Cap].into_iter(), mark);
                         });
                     });
                 });
@@ -724,6 +799,16 @@ pub fn help_hint(trade: &TradeState) -> &'static str {
     }
 }
 
+/// The detail box titles an item by its log name with a capital first letter
+/// ("onion sword" reads "Onion sword"; 17f frame 68).
+pub fn detail_title(log_name: &str) -> String {
+    let mut chars = log_name.chars();
+    match chars.next() {
+        Some(first) => first.to_uppercase().chain(chars).collect(),
+        None => String::new(),
+    }
+}
+
 /// The item the detail box describes: the list's highlighted row, else the
 /// focused grid slot's item.
 fn detail_item(trade: &TradeState, rows: &[TradeItemRow]) -> Option<u16> {
@@ -755,6 +840,7 @@ pub(crate) fn update_trade_window(
         Query<(&TradeRowIcon, &mut ImageNode)>,
         Query<&mut ImageNode, With<TradeDetailIcon>>,
     )>,
+    mut bars: Query<(&TradeRowBar, &mut Visibility)>,
 ) {
     use crate::hud::item_ui::set_icon;
     let want_display = if trade.open { Display::Flex } else { Display::None };
@@ -812,10 +898,28 @@ pub(crate) fn update_trade_window(
         )
     };
     let shown = detail_item(&trade, &rows);
-    let (detail_name, detail_rows) = match shown {
+    let (mut detail_name, detail_rows) = match shown {
         Some(_) => crate::hud::item_ui::focus_detail(shown, None, snap, &dat_root, &mut icon_cache),
         None => (String::new(), Vec::new()),
     };
+    if let Some(log_name) = shown
+        .and_then(|item_no| table.as_ref()?.lookup(item_no))
+        .map(|s| s.log_name)
+        .filter(|n| !n.is_empty())
+    {
+        detail_name = detail_title(&log_name);
+    }
+
+    for (bar, mut visibility) in bars.iter_mut() {
+        let want = if trade.picker == Some(start + bar.0) && start + bar.0 < rows.len() {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        };
+        if *visibility != want {
+            *visibility = want;
+        }
+    }
 
     for (tag, mut text, mut color, background) in text_q.iter_mut() {
         if let (Some(mut background), TradeRole::Spinner(slot)) = (background, tag.0) {
@@ -841,9 +945,8 @@ pub(crate) fn update_trade_window(
                         PLACED_TINT
                     } else if !item.selectable {
                         theme::MUTED
-                    } else if trade.picker == Some(start + i) {
-                        theme::CURSOR
                     } else {
+                        // The cursor row keeps its colour over the bar (17f frame 68).
                         theme::TEXT
                     };
                     (name_of(item.item_no), color)
@@ -857,6 +960,11 @@ pub(crate) fn update_trade_window(
             TradeRole::DetailName => (detail_name.clone(), theme::TITLE),
             TradeRole::DetailBody => (detail_rows.join("\n"), theme::TEXT),
             TradeRole::Spinner(slot) => match trade.selector.as_ref() {
+                // The cap line reads `/10 G` (17f frame 35).
+                Some(spin) if slot == SpinnerSlot::Cap => {
+                    let (s, c, _) = digit_spinner::slot_style(spin, slot, SpinnerUnit::Gil);
+                    (format!("{s}{}", SpinnerUnit::Gil.suffix()), c)
+                }
                 Some(spin) => {
                     let (s, c, _) = digit_spinner::slot_style(spin, slot, SpinnerUnit::Gil);
                     (s, c)
@@ -1074,6 +1182,13 @@ mod tests {
         assert!(s.slots[0].is_none());
         assert!(place_item(&mut s, 0, 1, 1, Some(&rare_ex(0)), &sn));
         assert_eq!(s.slots[0].unwrap().item_no, 1);
+    }
+
+    #[test]
+    fn detail_title_capitalizes_the_log_name() {
+        assert_eq!(detail_title("onion sword"), "Onion sword");
+        assert_eq!(detail_title("Hume M boots"), "Hume M boots");
+        assert_eq!(detail_title(""), "");
     }
 
     #[test]
