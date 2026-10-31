@@ -1008,6 +1008,8 @@ pub fn inventory_rows(
         .map(|c| c.items.as_slice())
         .unwrap_or(&[])
         .iter()
+        // The reference lists no gil row (zdd15-detail frame 04).
+        .filter(|slot| slot.item_no != ffxi_proto::map::GIL_ITEM_NO)
         .filter_map(|slot| {
             let name = ffxi_vocab::item_names::lookup(slot.item_no)?;
             Some(DynamicMenuRow {
@@ -2231,6 +2233,24 @@ mod tests {
         assert_eq!(open.item_no(), Some(4096));
         assert_eq!(DynamicMenuAction::KeyItem { id: 5 }.item_no(), None);
         assert_eq!(DynamicMenuAction::CastSpell { spell_id: 1 }.item_no(), None);
+    }
+
+    /// zdd15-detail frame 04: the Items list skips the gil slot and keeps slot order.
+    #[test]
+    fn items_list_skips_gil_in_slot_order() {
+        let rows = inventory_rows(
+            &mh_snapshot(),
+            ffxi_proto::map::container::LOC_INVENTORY,
+            false,
+        );
+        let slots: Vec<u8> = rows
+            .iter()
+            .map(|r| match r.action {
+                DynamicMenuAction::OpenItemAction { index, .. } => index,
+                _ => panic!("unexpected row action"),
+            })
+            .collect();
+        assert_eq!(slots, [1]);
     }
 
     fn mh_snapshot() -> kuluu_snapshot::SceneSnapshot {

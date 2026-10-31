@@ -184,16 +184,11 @@ fn format_races(races_mask: u16) -> String {
     }
 }
 
-#[derive(Resource, Debug, Clone, Copy)]
+/// Defaults to Manual: the baseline reference (Config Inventory Sort OFF) lists
+/// the bag in slot order and never sorts on its own (zdd15-detail frame 04).
+#[derive(Resource, Debug, Clone, Copy, Default)]
 pub struct SortOptions {
     pub auto: bool,
-}
-
-impl Default for SortOptions {
-    fn default() -> Self {
-        // Retail defaults the Items window to auto-sort on.
-        Self { auto: true }
-    }
 }
 
 /// Which pane of the Items window has keyboard focus. The item list owns focus
@@ -672,8 +667,8 @@ mod tests {
     }
 
     #[test]
-    fn sort_defaults_to_auto() {
-        assert!(SortOptions::default().auto);
+    fn sort_defaults_to_manual() {
+        assert!(!SortOptions::default().auto);
     }
 
     #[test]
@@ -720,7 +715,7 @@ mod tests {
     #[test]
     fn sort_pane_up_down_wrap_through_options() {
         let mut focus = ItemMenuFocus::Sort(SortOptionId::Auto);
-        let mut sort = SortOptions::default();
+        let mut sort = SortOptions { auto: true };
         // Up from the first row wraps to the last.
         assert_eq!(sort_pane_key(&mut focus, &mut sort, SortPaneKey::Up), None);
         assert_eq!(focus.sort_selection(), Some(SortOptionId::RecycleBin));
@@ -742,7 +737,7 @@ mod tests {
     #[test]
     fn sort_pane_confirm_applies_and_reports_choice() {
         let mut focus = ItemMenuFocus::Sort(SortOptionId::Manual);
-        let mut sort = SortOptions::default();
+        let mut sort = SortOptions { auto: true };
         assert_eq!(
             sort_pane_key(&mut focus, &mut sort, SortPaneKey::Confirm),
             Some(SortOptionId::Manual)
@@ -755,7 +750,7 @@ mod tests {
     #[test]
     fn sort_pane_exit_returns_focus_to_list() {
         let mut focus = ItemMenuFocus::Sort(SortOptionId::Auto);
-        let mut sort = SortOptions::default();
+        let mut sort = SortOptions { auto: true };
         assert_eq!(
             sort_pane_key(&mut focus, &mut sort, SortPaneKey::Exit),
             None
@@ -766,7 +761,7 @@ mod tests {
     #[test]
     fn sort_pane_swallows_unbound_keys() {
         let mut focus = ItemMenuFocus::Sort(SortOptionId::Auto);
-        let mut sort = SortOptions::default();
+        let mut sort = SortOptions { auto: true };
         assert_eq!(
             sort_pane_key(&mut focus, &mut sort, SortPaneKey::Other),
             None
@@ -778,7 +773,7 @@ mod tests {
     #[test]
     fn sort_pane_is_noop_while_list_focused() {
         let mut focus = ItemMenuFocus::List;
-        let mut sort = SortOptions::default();
+        let mut sort = SortOptions { auto: true };
         for key in [
             SortPaneKey::Up,
             SortPaneKey::Down,

@@ -374,8 +374,15 @@ fn bag_counter(
         MenuKind::UsableItems => ffxi_proto::map::container::LOC_INVENTORY,
         _ => return None,
     };
-    snap.container(container)
-        .map(|c| (c.items.len(), c.capacity))
+    // Gil rides slot 0 but is not an item: 6 items read "6/30" (zdd15-detail frame 04).
+    snap.container(container).map(|c| {
+        let used = c
+            .items
+            .iter()
+            .filter(|i| i.item_no != ffxi_proto::map::GIL_ITEM_NO)
+            .count();
+        (used, c.capacity)
+    })
 }
 
 /// The /check window is titled with the target's name and their jobs in
@@ -660,7 +667,12 @@ mod tests {
             containers: vec![ContainerView {
                 id: inv,
                 capacity: 58,
-                items: vec![item(1, 4096), item(2, 4097)],
+                // Gil in slot 0 is not counted (zdd15-detail frame 04).
+                items: vec![
+                    item(0, ffxi_proto::map::GIL_ITEM_NO),
+                    item(1, 4096),
+                    item(2, 4097),
+                ],
             }],
             ..Default::default()
         };
