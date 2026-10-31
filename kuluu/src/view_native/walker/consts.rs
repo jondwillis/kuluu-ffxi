@@ -53,7 +53,7 @@ pub const BODY_HEIGHT: f32 = 1.8;
 /// sphere bottoms out exactly at the step band).
 pub const LOWER_CENTER_OFFSET: f32 = STEP_MAX + BODY_RADIUS;
 
-/// Upper body-sphere center, above the feet: the pair covers 0.4 to 1.7.
+/// Upper body-sphere center, above the feet: the pair covers STEP_MAX to 1.7.
 pub const UPPER_CENTER_OFFSET: f32 = 1.3;
 
 /// Per-tick slew limit on the envelope gradient components: a wobbly estimate

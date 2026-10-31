@@ -869,14 +869,33 @@ pub fn ensure_self_render_pos_system(
 /// motion from the fixed-tick cadence so the chase camera, which reads
 /// Transform every render frame, does not see stair-step Y jitter as the
 /// display frame rate races ahead of FixedUpdate.
+/// Optional presentation cadence supplied by the active player terrain owner.
+#[derive(Resource, Default)]
+pub struct SelfMotionCadence {
+    pub enabled: bool,
+    pub advanced: bool,
+    pub elapsed: f32,
+    pub period: f32,
+}
+
 pub fn interpolate_self_transform_system(
     fixed_time: Res<Time<Fixed>>,
+    cadence: Option<Res<SelfMotionCadence>>,
     mut q: Query<(&mut Transform, &PrevRenderPos, &CurrRenderPos), With<IsSelf>>,
 ) {
     let Ok((mut t, prev, curr)) = q.single_mut() else {
         return;
     };
-    let alpha = fixed_time.overstep_fraction();
+    let alpha = cadence
+        .as_ref()
+        .filter(|cadence| cadence.enabled)
+        .map_or_else(
+            || fixed_time.overstep_fraction(),
+            |cadence| {
+                ((cadence.elapsed + fixed_time.overstep().as_secs_f32()) / cadence.period)
+                    .clamp(0.0, 1.0)
+            },
+        );
     t.translation = prev.0.lerp(curr.0, alpha);
 }
 

@@ -11,6 +11,7 @@ impl PluginGroup for WorldPlugins {
     fn build(self) -> PluginGroupBuilder {
         PluginGroupBuilder::start::<Self>()
             .add(WalkerPlugin)
+            .add(super::walker::terrain_policy::ReferenceTerrainCollisionPlugin)
             .add(EntityGroundingPlugin)
             .add(NavmeshPlugin)
             .add(NavmeshOverlayPlugin)

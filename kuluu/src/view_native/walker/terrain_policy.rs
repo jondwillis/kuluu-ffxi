@@ -1,0 +1,314 @@
+//! Exclusive terrain-policy selection. Shared obstacles remain in WalkerPlugin.
+use super::obstacles::ObstacleSet;
+use super::{
+    reference_contact::ContactSource, HorizontalOutcome, StepResult, VerticalDecision, WalkMode,
+    Walker,
+};
+use bevy::prelude::*;
+use kuluu_render::dat_mzb::MzbCollisionGeometry;
+
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum TerrainPolicy {
+    Reference,
+    #[default]
+    Smoothed,
+}
+
+pub struct ReferenceTerrainCollisionPlugin;
+pub struct SmoothedTerrainCollisionPlugin;
+fn install(app: &mut App, policy: TerrainPolicy) {
+    assert!(
+        !app.world().contains_resource::<TerrainPolicy>(),
+        "terrain collision requires exactly one policy owner"
+    );
+    app.insert_resource(policy);
+}
+impl Plugin for ReferenceTerrainCollisionPlugin {
+    fn build(&self, app: &mut App) {
+        install(app, TerrainPolicy::Reference);
+        app.init_resource::<kuluu_render::scene::SelfMotionCadence>();
+        app.add_systems(
+            FixedUpdate,
+            publish_cadence
+                .after(super::super::input::dispatch_movement_system)
+                .before(super::super::input::apply_self_prediction_system),
+        );
+    }
+}
+impl Plugin for SmoothedTerrainCollisionPlugin {
+    fn build(&self, app: &mut App) {
+        install(app, TerrainPolicy::Smoothed);
+    }
+}
+
+fn publish_cadence(
+    locals: Option<ResMut<super::super::input::DispatchLocals>>,
+    mut cadence: ResMut<kuluu_render::scene::SelfMotionCadence>,
+) {
+    let Some(mut locals) = locals else {
+        *cadence = default();
+        return;
+    };
+    if !locals.walker.reference.active {
+        locals.walker.reference.reset();
+    }
+    cadence.enabled = locals.walker.reference.active;
+    cadence.advanced = locals.walker.reference.advanced;
+    cadence.elapsed = locals.walker.reference.elapsed as f32;
+    cadence.period = super::reference_motion::FRAME_SECONDS as f32;
+}
+
+/// Resolve through one selected owner; compatibility cases reset queued motion.
+#[allow(clippy::too_many_arguments)]
+pub fn step(
+    policy: TerrainPolicy,
+    geom: &MzbCollisionGeometry,
+    obstacles: &ObstacleSet,
+    state: &mut Walker,
+    x: f32,
+    y: f32,
+    z: f32,
+    dx: f32,
+    dy: f32,
+    speed: f32,
+    dt: f32,
+    noclip: bool,
+    geometry_ready: bool,
+) -> StepResult {
+    let feet = Vec3::new(x, -z, -y);
+    let displacement = Vec3::new(dx, 0.0, -dy);
+    let near_door = obstacles.doors.iter().any(|door| {
+        let margin = 1.0 + displacement.length();
+        feet.x >= door.min.x - margin
+            && feet.x <= door.max.x + margin
+            && feet.z >= door.min.z - margin
+            && feet.z <= door.max.z + margin
+            && feet.y >= door.min.y - margin
+            && feet.y <= door.max.y + margin
+    });
+    if policy == TerrainPolicy::Smoothed
+        || noclip
+        || near_door
+        || (geometry_ready
+            && geom
+                .candidates(feet + Vec3::Y * 0.5, feet + displacement + Vec3::Y * 0.5)
+                .is_none())
+    {
+        state.reference.reset();
+        return super::step::step(
+            geom,
+            obstacles,
+            state,
+            x,
+            y,
+            z,
+            dx,
+            dy,
+            speed,
+            dt,
+            noclip,
+            geometry_ready,
+        );
+    }
+    let actor_blocked = super::step::contact_blocks(
+        &obstacles.mobs,
+        Vec2::new(x + dx, -y - dy),
+        dt,
+        &mut state.contact,
+    );
+    let displacement = if actor_blocked {
+        Vec3::ZERO
+    } else {
+        displacement
+    };
+    if !geometry_ready {
+        state.reference.reset();
+        state.mode = WalkMode::Stopped;
+        return StepResult {
+            dx: displacement.x,
+            dy: -displacement.z,
+            feet_z: z,
+            mode: state.mode,
+            decision: VerticalDecision::NoGeometry,
+            outcome: if actor_blocked {
+                actor_outcome(state)
+            } else {
+                HorizontalOutcome::Moved
+            },
+        };
+    }
+    let (resolved, grounded, wall) = state.reference.advance(geom, feet, displacement, dt);
+    state.mode = if grounded {
+        if displacement == Vec3::ZERO {
+            WalkMode::Stopped
+        } else {
+            WalkMode::Walking
+        }
+    } else {
+        WalkMode::Airborne {
+            vy: (resolved.y - feet.y) / dt,
+        }
+    };
+    StepResult {
+        dx: resolved.x - feet.x,
+        dy: feet.z - resolved.z,
+        feet_z: -resolved.y,
+        mode: state.mode,
+        decision: if !grounded {
+            VerticalDecision::Airborne {
+                vy: (resolved.y - feet.y) / dt,
+            }
+        } else if (resolved.y - feet.y).abs() > 0.0001 {
+            VerticalDecision::SingleStep {
+                up: resolved.y > feet.y,
+            }
+        } else {
+            VerticalDecision::Flat
+        },
+        outcome: if actor_blocked {
+            actor_outcome(state)
+        } else if wall {
+            HorizontalOutcome::Slid {
+                ratio: Vec2::new(resolved.x - feet.x, resolved.z - feet.z).length()
+                    / displacement.length().max(1e-6),
+            }
+        } else if displacement == Vec3::ZERO {
+            HorizontalOutcome::NoInput
+        } else {
+            HorizontalOutcome::Moved
+        },
+    }
+}
+fn actor_outcome(state: &Walker) -> HorizontalOutcome {
+    HorizontalOutcome::ActorContact {
+        mob: state.contact.target().unwrap_or(0),
+        contact: None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn presentation_retains_endpoints_between_terrain_frames() {
+        use super::super::super::input::{apply_self_prediction_system, LocalPlayerPrediction};
+        use kuluu_render::{CurrRenderPos, PrevRenderPos};
+        let mut app = App::new();
+        app.init_resource::<LocalPlayerPrediction>();
+        app.insert_resource(kuluu_render::scene::SelfMotionCadence {
+            enabled: true,
+            advanced: false,
+            elapsed: 0.01,
+            period: 1.0 / 30.0,
+        });
+        let actor = app
+            .world_mut()
+            .spawn((
+                kuluu_render::IsSelf,
+                PrevRenderPos(Vec3::X),
+                CurrRenderPos(Vec3::X * 2.0),
+            ))
+            .id();
+        {
+            let mut prediction = app.world_mut().resource_mut::<LocalPlayerPrediction>();
+            prediction.initialized = true;
+            prediction.pos = Vec3::X * 3.0;
+        }
+        app.add_systems(Update, apply_self_prediction_system);
+        app.update();
+        assert_eq!(app.world().get::<PrevRenderPos>(actor).unwrap().0, Vec3::X);
+        assert_eq!(
+            app.world().get::<CurrRenderPos>(actor).unwrap().0,
+            Vec3::X * 2.0
+        );
+        app.world_mut()
+            .resource_mut::<kuluu_render::scene::SelfMotionCadence>()
+            .advanced = true;
+        app.update();
+        assert_eq!(
+            app.world().get::<PrevRenderPos>(actor).unwrap().0,
+            Vec3::X * 2.0
+        );
+        assert_eq!(
+            app.world().get::<CurrRenderPos>(actor).unwrap().0,
+            Vec3::X * 3.0
+        );
+    }
+    #[test]
+    fn unavailable_geometry_holds_height_and_clears_pending_motion() {
+        let mut walker = Walker::default();
+        let result = step(
+            TerrainPolicy::Reference,
+            &MzbCollisionGeometry::default(),
+            &ObstacleSet::default(),
+            &mut walker,
+            1.0,
+            2.0,
+            3.0,
+            0.1,
+            0.2,
+            5.1,
+            1.0 / 60.0,
+            false,
+            false,
+        );
+        assert_eq!(result.feet_z, 3.0);
+        assert_eq!(result.dx, 0.1);
+        assert!(!walker.reference.active);
+        assert!(matches!(result.decision, VerticalDecision::NoGeometry));
+    }
+    #[test]
+    fn inactive_dispatch_clears_pending_motion_and_cadence() {
+        let mut app = App::new();
+        app.add_plugins(ReferenceTerrainCollisionPlugin);
+        app.init_resource::<super::super::super::input::DispatchLocals>();
+        app.world_mut()
+            .resource_mut::<super::super::super::input::DispatchLocals>()
+            .walker
+            .reference
+            .elapsed = 0.02;
+        app.world_mut().run_schedule(FixedUpdate);
+        assert_eq!(
+            app.world()
+                .resource::<super::super::super::input::DispatchLocals>()
+                .walker
+                .reference
+                .elapsed,
+            0.0
+        );
+        assert!(
+            !app.world()
+                .resource::<kuluu_render::scene::SelfMotionCadence>()
+                .enabled
+        );
+    }
+    #[test]
+    fn selecting_smoothed_omits_reference_cadence() {
+        let mut app = App::new();
+        app.add_plugins(SmoothedTerrainCollisionPlugin);
+        assert_eq!(
+            *app.world().resource::<TerrainPolicy>(),
+            TerrainPolicy::Smoothed
+        );
+        assert!(!app
+            .world()
+            .contains_resource::<kuluu_render::scene::SelfMotionCadence>());
+    }
+    #[test]
+    fn reference_installs_one_owner() {
+        let mut app = App::new();
+        app.add_plugins(ReferenceTerrainCollisionPlugin);
+        assert_eq!(
+            *app.world().resource::<TerrainPolicy>(),
+            TerrainPolicy::Reference
+        );
+    }
+    #[test]
+    #[should_panic(expected = "exactly one policy owner")]
+    fn conflicting_owners_are_rejected() {
+        App::new().add_plugins((
+            ReferenceTerrainCollisionPlugin,
+            SmoothedTerrainCollisionPlugin,
+        ));
+    }
+}

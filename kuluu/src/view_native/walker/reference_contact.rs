@@ -1,0 +1,497 @@
+//! Terrain contact query specified by kuluu-next-0cy.1.1.
+//!
+//! Inputs use Bevy coordinates and authored face orientation. The kernel has no
+//! guest layouts, ECS state, input ownership, or internal clock. Its registration
+//! as the active terrain policy remains separate from query verification.
+
+use bevy::math::{Vec2, Vec3};
+use kuluu_render::dat_mzb::MzbCollisionGeometry;
+
+const RADIUS: f32 = 0.5;
+const DISTANCE_SQUARED_LIMIT: f32 = 0.249;
+const WALL_NORMAL_Y: f32 = 0.708;
+const MARCH_DISTANCE: f32 = 0.15;
+const MAX_CANDIDATES: usize = 1020;
+
+#[derive(Clone, Copy, Debug)]
+pub struct ContactFace {
+    pub vertices: [Vec3; 3],
+    pub normal: Vec3,
+}
+
+/// Supplies authored faces in contact order. `None` means geometry is unavailable.
+pub trait ContactSource {
+    fn candidates(&self, start_center: Vec3, end_center: Vec3) -> Option<Vec<ContactFace>>;
+}
+
+impl ContactSource for MzbCollisionGeometry {
+    fn candidates(&self, start: Vec3, end: Vec3) -> Option<Vec<ContactFace>> {
+        self.terrain_contact_candidates(start, end).map(|faces| {
+            faces
+                .into_iter()
+                .map(|face| {
+                    let mut vertices = face.vertices;
+                    if face.reverse_winding {
+                        vertices.swap(1, 2);
+                    }
+                    ContactFace {
+                        vertices,
+                        normal: face.normal,
+                    }
+                })
+                .collect()
+        })
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ContactStatus {
+    Resolved,
+    CorrectionFailed,
+    GeometryUnavailable,
+    InvalidInput,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct ContactResult {
+    pub feet: Vec3,
+    pub grounded: bool,
+    pub touched_wall: bool,
+    pub status: ContactStatus,
+}
+
+struct Pass {
+    output: Vec3,
+    wall: bool,
+    floor: bool,
+    grounded: bool,
+    touched_wall: bool,
+    wall_distance: f32,
+    floor_distance: f32,
+}
+
+impl Pass {
+    fn reset_distances(&mut self) {
+        self.wall_distance = 9_999_999.0;
+        self.floor_distance = 9_999_999.0;
+    }
+}
+
+fn contains_projection(face: ContactFace, point: Vec3) -> bool {
+    (0..3).all(|edge| {
+        let start = face.vertices[edge];
+        let end = face.vertices[(edge + 1) % 3];
+        let signs = (end - start).cross(point - start) * face.normal;
+        signs.cmple(Vec3::splat(0.0001)).all()
+    })
+}
+
+fn edge_intersects(start: Vec3, end: Vec3, center: Vec3) -> bool {
+    let edge = end - start;
+    let length = edge.length();
+    if length == 0.0 {
+        return false;
+    }
+    let offset = center - start;
+    let along = offset.dot(edge / length);
+    along >= 0.0 && along <= length && offset.length_squared() - along * along <= RADIUS * RADIUS
+}
+
+fn correct(face: ContactFace, point: Vec3, direction: Option<Vec3>, pass: &mut Pass) {
+    if direction.is_some_and(|direction| face.normal.dot(direction) > 0.0) {
+        return;
+    }
+    let normal_length = face.normal.length_squared();
+    if normal_length == 0.0 {
+        return;
+    }
+    let normal = face.normal.as_dvec3();
+    let projection = (point.as_dvec3()
+        + normal
+            * ((face.vertices[0].as_dvec3() - point.as_dvec3()).dot(normal)
+                / normal.length_squared()))
+    .as_vec3();
+    if !contains_projection(face, projection)
+        && !(0..3)
+            .any(|edge| edge_intersects(face.vertices[edge], face.vertices[(edge + 1) % 3], point))
+    {
+        return;
+    }
+    let distance = (projection - point).length_squared();
+    if distance > DISTANCE_SQUARED_LIMIT {
+        return;
+    }
+    if face.normal.y.abs() <= WALL_NORMAL_Y {
+        if pass.wall_distance <= distance
+            || face
+                .vertices
+                .iter()
+                .all(|vertex| vertex.y <= point.y + 0.002)
+        {
+            return;
+        }
+        let away = point - projection;
+        let length = away.length();
+        if length == 0.0 {
+            return;
+        }
+        let away = away / length;
+        if away.dot(face.normal) < 0.0 {
+            return;
+        }
+        pass.output = point + away * (RADIUS * RADIUS - distance).sqrt() * Vec3::new(1.0, 0.2, 1.0);
+        pass.wall = true;
+        pass.touched_wall = true;
+        pass.wall_distance = distance;
+    } else {
+        if pass.floor_distance <= distance
+            || face.vertices.iter().all(|vertex| vertex.y >= point.y + 0.3)
+        {
+            return;
+        }
+        if face.normal.y > 0.0 {
+            pass.grounded = true;
+            pass.floor = true;
+            pass.output.y = projection.y + RADIUS;
+        }
+        pass.floor_distance = distance;
+    }
+}
+
+/// Movement coordinates retain their stored precision, including the origin
+/// round trip. Boundary contacts can select another face if this is simplified.
+struct MovementRay {
+    origin: Vec3,
+    right: Vec3,
+    up: Vec3,
+    direction: Vec3,
+    length: f32,
+}
+
+impl MovementRay {
+    fn new(start: Vec3, end: Vec3) -> Self {
+        let delta = end - start;
+        let precise_direction = delta.as_dvec3().normalize();
+        let direction = precise_direction.as_vec3();
+        let raw_right = if delta.x == 0.0 && delta.z == 0.0 {
+            Vec3::X
+        } else {
+            Vec3::new(delta.z, 0.0, -delta.x)
+        };
+        let right_scale = (1.0 / raw_right.as_dvec3().length()) as f32;
+        let right = raw_right * right_scale;
+        let mut direction_for_up = direction.as_dvec3();
+        direction_for_up.z = precise_direction.z;
+        let mut right_for_up = right.as_dvec3();
+        right_for_up.z = raw_right.z as f64 * right_scale as f64;
+        let up = direction_for_up.cross(right_for_up).as_vec3();
+        let translation =
+            [right, up, direction].map(|axis| -axis.as_dvec3().dot(start.as_dvec3()) as f32);
+        let origin = (-(right.as_dvec3() * translation[0] as f64
+            + up.as_dvec3() * translation[1] as f64
+            + direction.as_dvec3() * translation[2] as f64))
+            .as_vec3();
+        Self {
+            origin,
+            right,
+            up,
+            direction,
+            length: delta.as_dvec3().length() as f32,
+        }
+    }
+
+    fn point(&self, distance: f32) -> Vec3 {
+        (self.origin.as_dvec3() + self.direction.as_dvec3() * distance as f64).as_vec3()
+    }
+
+    fn intersects(&self, face: ContactFace, start: Vec3) -> bool {
+        [
+            (self.right, -RADIUS, RADIUS),
+            (self.up, -RADIUS, RADIUS),
+            (self.direction, -RADIUS, self.length + RADIUS),
+        ]
+        .into_iter()
+        .all(|(axis, low, high)| {
+            let mut minimum = f32::INFINITY;
+            let mut maximum = f32::NEG_INFINITY;
+            for vertex in face.vertices {
+                let projected = (vertex - start).dot(axis);
+                minimum = minimum.min(projected);
+                maximum = maximum.max(projected);
+            }
+            minimum < high && maximum > low
+        })
+    }
+}
+
+fn segment(source: &impl ContactSource, feet: Vec3, requested: Vec3) -> ContactResult {
+    let start = feet + Vec3::Y * RADIUS;
+    let mut end = requested + Vec3::Y * RADIUS;
+    if start.y == end.y {
+        end.y -= 0.001;
+    }
+    let ray = MovementRay::new(start, end);
+    let length = ray.length;
+    let direction = ray.direction;
+    let Some(faces) = source.candidates(start, end) else {
+        return ContactResult {
+            feet,
+            grounded: false,
+            touched_wall: false,
+            status: ContactStatus::GeometryUnavailable,
+        };
+    };
+    let faces: Vec<_> = faces
+        .into_iter()
+        .filter(|face| ray.intersects(*face, start))
+        .take(MAX_CANDIDATES)
+        .collect();
+    let mut pass = Pass {
+        output: start,
+        wall: false,
+        floor: false,
+        grounded: false,
+        touched_wall: false,
+        wall_distance: 0.0,
+        floor_distance: 0.0,
+    };
+    let mut progress = 0.0f32;
+    loop {
+        let point = ray.point(progress);
+        pass.output.x = point.x;
+        pass.output.z = point.z;
+        if !pass.floor {
+            pass.output.y = point.y;
+        }
+        pass.reset_distances();
+        for &face in &faces {
+            correct(face, point, Some(direction), &mut pass);
+        }
+        if progress >= length || pass.wall {
+            break;
+        }
+        progress = (progress + MARCH_DISTANCE).min(length);
+    }
+    for _ in 0..4 {
+        pass.wall = false;
+        pass.floor = false;
+        pass.reset_distances();
+        let point = pass.output;
+        for &face in &faces {
+            correct(face, point, None, &mut pass);
+        }
+        if !pass.wall && !pass.floor {
+            return ContactResult {
+                feet: pass.output - Vec3::Y * RADIUS,
+                grounded: pass.grounded,
+                touched_wall: pass.touched_wall,
+                status: ContactStatus::Resolved,
+            };
+        }
+    }
+    ContactResult {
+        feet,
+        grounded: pass.grounded,
+        touched_wall: pass.touched_wall,
+        status: ContactStatus::CorrectionFailed,
+    }
+}
+
+/// Resolve one requested displacement, including long-segment subdivision.
+pub fn resolve_contact(source: &impl ContactSource, feet: Vec3, requested: Vec3) -> ContactResult {
+    if !feet.is_finite() || !requested.is_finite() {
+        return ContactResult {
+            feet,
+            grounded: false,
+            touched_wall: false,
+            status: ContactStatus::InvalidInput,
+        };
+    }
+    let delta = requested - feet;
+    let count = 1 + (Vec2::new(delta.x, delta.z).length() * 0.25) as u32;
+    if count < 2 {
+        return segment(source, feet, requested);
+    }
+    let fraction = 1.0 / count as f32;
+    let step = delta * fraction;
+    let mut progress = fraction;
+    let mut start = feet;
+    while progress < 1.0 {
+        let end = start + step;
+        let result = segment(source, start, end);
+        if result.grounded || result.status == ContactStatus::GeometryUnavailable {
+            return result;
+        }
+        start = end;
+        progress += fraction;
+    }
+    segment(source, start, requested)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use kuluu_render::dat_mzb::{build_collision_geometry, load_mzb_placed};
+    use sha2::{Digest, Sha256};
+
+    struct Faces(Vec<ContactFace>);
+    impl ContactSource for Faces {
+        fn candidates(&self, _: Vec3, _: Vec3) -> Option<Vec<ContactFace>> {
+            Some(self.0.clone())
+        }
+    }
+
+    fn floor(height: f32) -> Faces {
+        Faces(vec![ContactFace {
+            vertices: [
+                Vec3::new(-20.0, height, -20.0),
+                Vec3::new(20.0, height, -20.0),
+                Vec3::new(0.0, height, 20.0),
+            ],
+            normal: Vec3::Y,
+        }])
+    }
+
+    #[test]
+    fn a_downward_ground_probe_returns_the_authored_floor() {
+        let result = resolve_contact(&floor(0.0), Vec3::ZERO, Vec3::NEG_Y * 0.08166667);
+        assert!(result.grounded);
+        assert_eq!(result.status, ContactStatus::Resolved);
+        assert!(result.feet.length() < 1e-6);
+    }
+
+    #[test]
+    fn no_faces_preserve_the_request_and_report_no_support() {
+        let requested = Vec3::new(0.1, -0.2, 0.3);
+        let result = resolve_contact(&Faces(vec![]), Vec3::ZERO, requested);
+        assert!(!result.grounded);
+        assert!(result.feet.distance(requested) < 1e-6);
+    }
+
+    #[test]
+    fn invalid_input_cannot_start_an_unbounded_march() {
+        let result = resolve_contact(&floor(0.0), Vec3::ZERO, Vec3::NAN);
+        assert_eq!(result.status, ContactStatus::InvalidInput);
+        assert_eq!(result.feet, Vec3::ZERO);
+    }
+
+    fn low_riser(x: f32) -> ContactFace {
+        ContactFace {
+            vertices: [
+                Vec3::new(x, -1.0, -1.0),
+                Vec3::new(x, 0.2, -1.0),
+                Vec3::new(x, 0.2, 1.0),
+            ],
+            normal: Vec3::NEG_X,
+        }
+    }
+
+    #[test]
+    fn candidate_limit_applies_after_prism_filtering_in_source_order() {
+        let start = Vec3::new(-0.1, 0.0, 0.0);
+        let requested = start - Vec3::Y * 0.1;
+        let ground = floor(0.0).0[0];
+        let mut faces = vec![low_riser(0.0); MAX_CANDIDATES];
+        faces.push(ground);
+        assert!(!resolve_contact(&Faces(faces.clone()), start, requested).grounded);
+        faces.remove(0);
+        assert!(resolve_contact(&Faces(faces), start, requested).grounded);
+
+        let mut outside = vec![low_riser(100.0); MAX_CANDIDATES];
+        outside.push(ground);
+        assert!(resolve_contact(&Faces(outside), start, requested).grounded);
+    }
+
+    #[test]
+    fn real_dat_matches_recorded_reference_contact_queries() {
+        let fixture: serde_json::Value =
+            serde_json::from_str(include_str!("../testdata/reference_terrain_contact.json"))
+                .unwrap();
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let root = root.with_overlays(vec![]);
+        let file_id = fixture["dat_file_id"].as_u64().unwrap() as u32;
+        let bytes = std::fs::read(root.resolve(file_id).unwrap().path_under(&root)).unwrap();
+        let digest: String = Sha256::digest(&bytes)
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect();
+        if digest != fixture["asset_sha256"].as_str().unwrap() {
+            eprintln!("SKIP reference-contact fixture: installed DAT hash differs ({digest})");
+            return;
+        }
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(bevy::tasks::TaskPool::new);
+        let (meshes, instances) = load_mzb_placed(&root, file_id, None).unwrap();
+        let geometry = MzbCollisionGeometry::from_block(build_collision_geometry(
+            &meshes,
+            &instances,
+            Some(file_id),
+        ));
+        let vector = |value: &serde_json::Value| {
+            Vec3::new(
+                value[0].as_f64().unwrap() as f32,
+                value[1].as_f64().unwrap() as f32,
+                value[2].as_f64().unwrap() as f32,
+            )
+        };
+        let tolerance = fixture["tolerance_yalms"].as_f64().unwrap() as f32;
+        let mut maximum_error = 0.0f32;
+        for case in fixture["cases"].as_array().unwrap() {
+            let result = resolve_contact(
+                &geometry,
+                vector(&case["start"]),
+                vector(&case["requested"]),
+            );
+            assert!(
+                matches!(
+                    result.status,
+                    ContactStatus::Resolved | ContactStatus::CorrectionFailed
+                ),
+                "{}: geometry or input unavailable",
+                case["name"]
+            );
+            assert_eq!(
+                result.grounded,
+                case["grounded"].as_bool().unwrap(),
+                "{}",
+                case["name"]
+            );
+            if let Some(failed) = case["correction_failed"].as_bool() {
+                assert_eq!(
+                    result.status == ContactStatus::CorrectionFailed,
+                    failed,
+                    "{}",
+                    case["name"]
+                );
+            }
+            let error = result.feet.distance(vector(&case["expected"]));
+            maximum_error = maximum_error.max(error);
+            assert!(
+                error <= tolerance,
+                "{}: error={error}, result={result:?}",
+                case["name"]
+            );
+        }
+        eprintln!(
+            "{} reference contact cases: maximum error {maximum_error} yalms",
+            fixture["cases"].as_array().unwrap().len()
+        );
+        for trace in fixture["traces"].as_array().unwrap() {
+            let positions = trace["positions"].as_array().unwrap();
+            let mut position = vector(&positions[0]);
+            let mut motion = super::super::reference_motion::ReferenceMotion::default();
+            for pair in positions.windows(2) {
+                let before = vector(&pair[0]);
+                let expected = vector(&pair[1]);
+                let request = Vec3::new(expected.x - before.x, 0.0, expected.z - before.z);
+                position = motion.advance(&geometry, position, request, 1.0 / 30.0).0;
+                assert!(
+                    position.distance(expected) <= tolerance,
+                    "{}: position={position:?}, expected={expected:?}",
+                    trace["name"]
+                );
+            }
+        }
+    }
+}

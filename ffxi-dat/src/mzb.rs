@@ -623,6 +623,18 @@ pub struct CollisionLighting {
 }
 
 #[derive(Debug, Clone, Copy)]
+pub struct CollisionContact {
+    /// The flattened reader preserves contact order for this cell.
+    pub source_order_supported: bool,
+    /// Authored contact flags; bit 0 reverses winding and bit 1 defers candidates.
+    pub flags: u32,
+    /// Authored column-major normal transform, independent of the world matrix.
+    pub normal_transform: [f32; 9],
+    /// Authored vertical culling interval in game coordinates.
+    pub vertical_bounds: [f32; 2],
+}
+
+#[derive(Debug, Clone, Copy)]
 pub struct MzbPlacement {
     pub geometry_offset: u32,
 
@@ -631,6 +643,9 @@ pub struct MzbPlacement {
     pub doesnt_block_los: bool,
 
     pub flip_winding: bool,
+
+    /// Contact metadata is absent in legacy short object records.
+    pub contact: Option<CollisionContact>,
 
     pub grid_x: u16,
     pub grid_y: u16,
@@ -775,6 +790,15 @@ pub fn parse_placements(body: &[u8], header: &MzbHeader) -> Result<Vec<MzbPlacem
                 continue;
             }
 
+            // This reader flattens cells. Contact order is established only
+            // for one unskipped section with a validated terminator.
+            let section = entries[0];
+            let count = (section & 0x7ff) as usize;
+            let terminator = entry_off.saturating_add(4 + count * 8);
+            let contact_section = section & 0x2000 == 0
+                && entries.len() == 1 + count * 2
+                && terminator + 4 <= body.len()
+                && dword(body, terminator) == 0;
             let mut i = 1usize;
             while i + 1 < entries.len() {
                 let mat_off = entries[i] as usize;
@@ -846,6 +870,18 @@ pub fn parse_placements(body: &[u8], header: &MzbHeader) -> Result<Vec<MzbPlacem
                     transform: m,
                     doesnt_block_los: (flags & 1) != 0,
                     flip_winding: det < 0.0,
+                    contact: has_tail.then(|| CollisionContact {
+                        source_order_supported: contact_section,
+                        flags: dword(body, mat_off + COLL_OBJECT_FLAGS),
+                        normal_transform: std::array::from_fn(|i| {
+                            let o = mat_off + 2 * COLL_OBJECT_MATRIX_LEN + i * 4;
+                            f32::from_le_bytes(body[o..o + 4].try_into().unwrap())
+                        }),
+                        vertical_bounds: std::array::from_fn(|i| {
+                            let o = mat_off + COLL_OBJECT_FLAGS + 0x10 + i * 4;
+                            f32::from_le_bytes(body[o..o + 4].try_into().unwrap())
+                        }),
+                    }),
                     grid_x: x as u16,
                     grid_y: y as u16,
                     water_height,
@@ -2098,6 +2134,44 @@ mod tests {
         body[3] = LEGACY_COLLISION_OBJECT_MAX_VERSION;
         let header = MzbHeader::parse(&body).unwrap();
         assert_eq!(parse_placements(&body, &header).unwrap()[0].lighting, None);
+    }
+
+    #[test]
+    fn contact_flags_and_normal_matrix_are_independent_of_world_transform() {
+        const MAT: usize = 0x220;
+        let mut body = synth_mzb_with_placement();
+        body[0x210..0x214].copy_from_slice(&1u32.to_le_bytes());
+        body.resize(MAT + COLL_OBJECT_RECORD_LEN, 0);
+        body[3] = LEGACY_COLLISION_OBJECT_MAX_VERSION + 1;
+        body[MAT + COLL_OBJECT_FLAGS..MAT + COLL_OBJECT_FLAGS + 4]
+            .copy_from_slice(&3u32.to_le_bytes());
+        let normal_transform = [2.0f32, 0.0, 0.0, 0.0, 3.0, 0.0, 0.0, 0.0, 4.0];
+        for (i, value) in normal_transform.iter().enumerate() {
+            let offset = MAT + 2 * COLL_OBJECT_MATRIX_LEN + i * 4;
+            body[offset..offset + 4].copy_from_slice(&value.to_le_bytes());
+        }
+        let header = MzbHeader::parse(&body).unwrap();
+        let placement = parse_placements(&body, &header).unwrap()[0];
+        assert!(
+            !placement.flip_winding,
+            "world matrix has positive determinant"
+        );
+        let contact = placement.contact.unwrap();
+        assert_eq!(contact.flags, 3, "authored contact winding still reverses");
+        assert_eq!(contact.normal_transform, normal_transform);
+        assert!(contact.source_order_supported);
+        body[0x210..0x214].copy_from_slice(&0x2001u32.to_le_bytes());
+        let unsupported = parse_placements(&body, &header).unwrap()[0]
+            .contact
+            .unwrap();
+        assert!(!unsupported.source_order_supported);
+        assert_eq!(unsupported.normal_transform, normal_transform);
+
+        body[3] = LEGACY_COLLISION_OBJECT_MAX_VERSION;
+        let header = MzbHeader::parse(&body).unwrap();
+        assert!(parse_placements(&body, &header).unwrap()[0]
+            .contact
+            .is_none());
     }
 
     #[test]

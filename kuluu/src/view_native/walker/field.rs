@@ -1003,11 +1003,11 @@ mod tests {
         assert_eq!(field_target(&f), Some(0.0));
     }
 
-    /// A riser of 0.5 ahead: the chain ceiling caps at STEP_MAX, so it
+    /// A riser above STEP_MAX: the chain ceiling caps its reach, so it
     /// reads as WallAhead — not a climbable step.
     #[test]
-    fn half_yalm_riser_ahead_is_wall_ahead() {
-        let s = sampler(|xz, _| Some(if xz.x < 0.45 { 0.0 } else { 0.5 }));
+    fn above_step_limit_riser_ahead_is_wall_ahead() {
+        let s = sampler(|xz, _| Some(if xz.x < 0.45 { 0.0 } else { STEP_MAX + 0.1 }));
         let f = sample_field(&s, Vec2::ZERO, 0.0, Vec2::X);
         assert!(
             f.samples

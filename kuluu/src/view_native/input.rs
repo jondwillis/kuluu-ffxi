@@ -20,6 +20,7 @@ pub struct MoveEnvParams<'w, 's> {
     // mob-pathing mesh that flattens stairs, so it is NOT used here — only for
     // /pathto and minimap culling (kuluu-oe8y; see AGENTS.md).
     pub collision: Res<'w, kuluu_render::dat_mzb::MzbCollisionGeometry>,
+    pub terrain_policy: Res<'w, super::walker::terrain_policy::TerrainPolicy>,
     pub floor_gate: kuluu_render::scene::ZoneFloorGate<'w>,
     /// Dynamic obstacles rebuilt every fixed tick before dispatch:
     /// closed door leaves (walls + floors) and mob circles. Bundled here — this
@@ -1020,6 +1021,8 @@ pub fn dispatch_movement_system(
     mut stance: StanceParams,
     mut field_dbg: ResMut<super::walker::debug::FieldDebug>,
 ) {
+    locals.walker.reference.active = false;
+    locals.walker.reference.advanced = false;
     let rest_stance = &mut stance.rest_stance;
     let walk_mode = &stance.walk_mode;
     let move_intent = &mut stance.move_intent;
@@ -1584,7 +1587,8 @@ pub fn dispatch_movement_system(
                 heading: resolved_heading,
             });
         }
-        let res = super::walker::step(
+        let res = super::walker::terrain_policy::step(
+            *env.terrain_policy,
             &env.collision,
             &env.obstacles,
             &mut locals.walker,
@@ -1608,20 +1612,22 @@ pub fn dispatch_movement_system(
             speed_yps,
             &res,
         );
+        let final_x = basis_pos.x + res.dx;
+        let final_y = basis_pos.y + res.dy;
         let feet_z = ride_lift(
             &env.elevators,
             &mut locals.walker,
-            [basis_pos.x, basis_pos.y, res.feet_z],
+            [final_x, final_y, res.feet_z],
         );
-        if (feet_z - basis_pos.z).abs() > 1e-3 {
+        if (feet_z - basis_pos.z).abs() > 1e-3 || res.dx.abs() > 1e-3 || res.dy.abs() > 1e-3 {
             let _ = cmd_tx.0.try_send(AgentCommand::Move {
-                x: basis_pos.x,
-                y: basis_pos.y,
+                x: final_x,
+                y: final_y,
                 z: feet_z,
                 heading: resolved_heading,
             });
         }
-        prediction.pos = Vec3::new(basis_pos.x, basis_pos.y, feet_z);
+        prediction.pos = Vec3::new(final_x, final_y, feet_z);
         return;
     }
 
@@ -1769,7 +1775,8 @@ pub fn dispatch_movement_system(
 
     let wall_dx = x - basis_pos.x;
     let wall_dy = y - basis_pos.y;
-    let res = super::walker::step(
+    let res = super::walker::terrain_policy::step(
+        *env.terrain_policy,
         &env.collision,
         &env.obstacles,
         &mut locals.walker,
@@ -1826,6 +1833,7 @@ fn ride_lift(
     match elevators.ride_height(wire) {
         Some(platform_z) => {
             walker.mode = super::walker::WalkMode::Stopped;
+            walker.reference.reset();
             platform_z
         }
         None => wire[2],
@@ -2030,6 +2038,7 @@ fn ground_recovery_candidate(
 /// does not warp from origin.
 pub fn apply_self_prediction_system(
     prediction: Res<LocalPlayerPrediction>,
+    cadence: Option<Res<kuluu_render::scene::SelfMotionCadence>>,
     mut q_self: Query<
         (
             &mut kuluu_render::PrevRenderPos,
@@ -2054,7 +2063,10 @@ pub fn apply_self_prediction_system(
     if prev.0 == bevy::math::Vec3::ZERO && curr.0 == bevy::math::Vec3::ZERO {
         prev.0 = target;
         curr.0 = target;
-    } else {
+    } else if cadence
+        .as_ref()
+        .is_none_or(|cadence| !cadence.enabled || cadence.advanced)
+    {
         prev.0 = curr.0;
         curr.0 = target;
     }
@@ -2317,6 +2329,7 @@ mod tests {
             .init_resource::<ChaseCamera>()
             .init_resource::<HeadingTurnAccum>()
             .init_resource::<DispatchLocals>()
+            .init_resource::<crate::view_native::walker::terrain_policy::TerrainPolicy>()
             .init_resource::<LocalPlayerPrediction>()
             .init_resource::<kuluu_render::dat_mzb::MzbCollisionGeometry>()
             .init_resource::<kuluu_render::dat_mzb::LastAutoLoadedZone>()
@@ -2917,6 +2930,7 @@ mod tests {
     fn movement_exit_clears_prediction_and_walker_state() {
         let mut app = App::new();
         app.init_resource::<DispatchLocals>()
+            .init_resource::<crate::view_native::walker::terrain_policy::TerrainPolicy>()
             .insert_resource(kuluu_render::combat_stance::SelfMoveIntent {
                 moving: true,
                 scripted_speed: Some(1.3),
@@ -3015,6 +3029,7 @@ mod tests {
             tri_terrain: vec![0, 0],
             tri_normal: vec![[0.0, 1.0, 0.0], [0.0, 1.0, 0.0]],
             tri_camera_transparent: vec![false, false],
+            tri_contact_valid: Vec::new(),
             flags: 0,
         };
         let inst = MzbInstance {
@@ -3023,6 +3038,7 @@ mod tests {
             water_height_bevy: None,
             lighting: None,
             sub_area_link: 0,
+            contact: None,
         };
         MzbCollisionGeometry::from_block(build_collision_geometry(&[sub], &[inst], None))
     }

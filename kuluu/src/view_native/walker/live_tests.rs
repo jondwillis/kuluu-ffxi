@@ -735,7 +735,7 @@ fn stairs_descend_matrix() {
 /// at the foot of the first riser and does not gain height.
 #[test]
 fn riser_above_step_height_blocks_ascent() {
-    let g = staircase(12, 0.5, 0.5, false);
+    let g = staircase(12, 0.5, 0.6, false);
     let t = walk(
         &g,
         &ObstacleSet::default(),
@@ -748,7 +748,7 @@ fn riser_above_step_height_blocks_ascent() {
     let (x, _y, z) = t.last().unwrap().0;
     assert!(
         x < -0.2 && z.abs() < 0.05,
-        "blocked at the foot of the 0.5-riser flight: x={x:.3} h={z:.3}"
+        "blocked at the foot of the 0.6-riser flight: x={x:.3} h={z:.3}"
     );
 }
 
@@ -877,22 +877,24 @@ fn parapet_lip_fronting_platform_blocks() {
 /// A flush riser at or below STEP_MAX is a step: climb it.
 #[test]
 fn flush_step_onto_platform_works() {
-    let g = parapet_platform(2.0, 0.35, 0.35);
-    let t = walk(
-        &g,
-        &ObstacleSet::default(),
-        (-2.0, 0.0, 0.0),
-        (1.0, 0.0),
-        8.0,
-        60.0,
-        RUN,
-    );
-    let (x, _y, z) = t.last().unwrap().0;
-    assert!(
-        x > 3.0 && (-z - 0.35).abs() < 0.05,
-        "stepped up: x={x:.2} h={:.2}",
-        -z
-    );
+    for rise in [0.35, 0.5] {
+        let g = parapet_platform(2.0, rise, rise);
+        let t = walk(
+            &g,
+            &ObstacleSet::default(),
+            (-2.0, 0.0, 0.0),
+            (1.0, 0.0),
+            8.0,
+            60.0,
+            RUN,
+        );
+        let (x, _y, z) = t.last().unwrap().0;
+        assert!(
+            x > 3.0 && (-z - rise).abs() < 0.05,
+            "stepped up: x={x:.2} h={:.2}",
+            -z
+        );
+    }
 }
 
 /// A flush riser ABOVE STEP_MAX is a wall, not a step: standoff, no climb.
@@ -1260,7 +1262,7 @@ fn walk_off_a_ledge_falls_and_lands() {
 /// speed — pinned live, not just on the probe rule.
 #[test]
 fn ledge_just_past_step_band_falls_just_under_steps() {
-    let g = ledge(2.0, 0.41);
+    let g = ledge(2.0, STEP_MAX + 0.01);
     let t = walk(
         &g,
         &ObstacleSet::default(),
@@ -1273,10 +1275,10 @@ fn ledge_just_past_step_band_falls_just_under_steps() {
     assert!(
         t.iter()
             .any(|(_, d)| matches!(d, VerticalDecision::Airborne { .. })),
-        "0.41 drop must go airborne"
+        "drop above STEP_MAX must go airborne"
     );
 
-    let g = ledge(2.0, 0.39);
+    let g = ledge(2.0, STEP_MAX - 0.01);
     let t = walk(
         &g,
         &ObstacleSet::default(),
@@ -1289,11 +1291,11 @@ fn ledge_just_past_step_band_falls_just_under_steps() {
     assert!(
         !t.iter()
             .any(|(_, d)| matches!(d, VerticalDecision::Airborne { .. })),
-        "0.39 drop must stay grounded"
+        "drop below STEP_MAX must stay grounded"
     );
     let (x, _y, z) = t.last().unwrap().0;
     assert!(
-        x > 4.0 && (-z + 0.39).abs() < 0.05,
+        x > 4.0 && (-z + STEP_MAX - 0.01).abs() < 0.05,
         "stepped down: x={x:.2} h={:.2}",
         -z
     );
@@ -1885,5 +1887,61 @@ fn horizontal_outcome_actor_contact_carries_the_mob() {
             assert!(res.dx.abs() < 1e-6, "withheld: dx={:.6}", res.dx);
         }
         other => panic!("mob overlap must be ActorContact, got {other:?}"),
+    }
+}
+
+/// The plaza curb near Ailbeche rises from -0.5 to 0.0 in Bevy space.
+/// The former 0.4-yalm limit stopped ascent at wire y=24.264 forever.
+#[test]
+fn north_san_doria_plaza_curb() {
+    use kuluu_render::dat_mzb::{build_collision_geometry, load_mzb_placed};
+    let Some(root) = ffxi_dat::archive::open_test_install() else {
+        return;
+    };
+    bevy::tasks::AsyncComputeTaskPool::get_or_init(bevy::tasks::TaskPool::new);
+    let file = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(231), None).unwrap();
+    let (meshes, instances) = load_mzb_placed(&root, file, None).unwrap();
+    let geom =
+        MzbCollisionGeometry::from_block(build_collision_geometry(&meshes, &instances, Some(file)));
+    let lower = geom.ground_nearest(Vec2::new(0.0, -27.0), -0.5).unwrap();
+    let upper = geom.ground_nearest(Vec2::new(0.0, -21.0), 0.0).unwrap();
+    assert!((upper - lower - 0.5).abs() < 0.001);
+    for hz in [30.0, 60.0, 120.0] {
+        for dir in [(0.0, -1.0), (0.6, -0.8), (-0.6, -0.8)] {
+            let trace = walk(
+                &geom,
+                &ObstacleSet::default(),
+                (0.0, 27.0, -lower),
+                dir,
+                1.5,
+                hz,
+                RUN,
+            );
+            let (x, y, z) = trace.last().unwrap().0;
+            assert!(
+                y < 23.0 && (z + upper).abs() < 0.001,
+                "curb ascent failed at {hz} Hz, dir={dir:?}: ({x}, {y}, {z})"
+            );
+            assert!(
+                trace
+                    .iter()
+                    .all(|(_, decision)| !matches!(decision, VerticalDecision::Airborne { .. })),
+                "curb ascent lost support at {hz} Hz"
+            );
+            let back = walk(
+                &geom,
+                &ObstacleSet::default(),
+                (x, y, z),
+                (-dir.0, -dir.1),
+                1.5,
+                hz,
+                RUN,
+            );
+            let (_, return_y, return_z) = back.last().unwrap().0;
+            assert!(
+                return_y > 26.0 && (return_z + lower).abs() < 0.001,
+                "curb descent failed at {hz} Hz: {return_y}, {return_z}"
+            );
+        }
     }
 }

@@ -15,8 +15,11 @@ pub mod consts;
 pub mod debug;
 pub mod field;
 pub mod obstacles;
+pub mod reference_contact;
+pub mod reference_motion;
 pub mod step;
 pub mod sweep;
+pub mod terrain_policy;
 
 #[cfg(test)]
 mod live_tests;
@@ -92,6 +95,7 @@ pub enum WalkMode {
 #[derive(Default)]
 pub struct Walker {
     pub mode: WalkMode,
+    pub reference: reference_motion::ReferenceMotion,
     /// Retail's contact block against the actor currently being walked into.
     pub contact: ActorContact,
     pub fall: consts::FallModel,

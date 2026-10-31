@@ -184,6 +184,11 @@ pub struct MzbCollisionBlock {
     /// [`MzbSubMesh::tri_normal`].
     pub tri_normals: Vec<Vec3>,
 
+    /// Authored contact inputs, separate from the existing grounding normals.
+    pub tri_contacts: Vec<Option<TerrainContactFace>>,
+    pub contact_grid: Option<TerrainContactGrid>,
+    contact_cells: std::collections::HashMap<(u16, u16), Vec<usize>>,
+
     /// Per triangle, parallel to `indices.chunks(3)`: retail's
     /// `DoubleSidedSkipPolicy` verdict. Only [`Self::camera_triangles`] reads it
     /// — grounding deliberately does not, because retail's movement query uses
@@ -222,6 +227,40 @@ pub struct MzbCollisionBlock {
     pub(crate) suppressed: Option<u32>,
 }
 
+/// Semantic contact metadata retained for a reference-derived terrain resolver.
+#[derive(Clone, Copy, Debug)]
+pub struct TerrainContactFace {
+    pub source_order_supported: bool,
+    pub vertices: [Vec3; 3],
+    pub normal: Vec3,
+    pub valid: bool,
+    pub reverse_winding: bool,
+    pub deferred: bool,
+    pub object_index: Option<u32>,
+    pub source_cell: (u16, u16),
+    pub vertical_bounds: [f32; 2],
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct TerrainContactGrid {
+    pub width: u16,
+    pub depth: u16,
+    pub extended: bool,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct TerrainContactPlacement {
+    pub source_order_supported: bool,
+    pub world_transform: Mat4,
+    pub normal_transform: Mat3,
+    pub reverse_winding: bool,
+    pub deferred: bool,
+    pub object_index: Option<u32>,
+    pub source_cell: (u16, u16),
+    pub vertical_bounds: [f32; 2],
+    pub grid: TerrainContactGrid,
+}
+
 /// Every loaded zone block's collision, queried as one surface.
 ///
 /// A sub-area interior does not floor its own doorway: measured over the
@@ -236,6 +275,56 @@ pub struct MzbCollisionGeometry {
 }
 
 impl MzbCollisionGeometry {
+    /// Ordered authored contacts around a sphere-center motion segment.
+    /// Missing metadata or an out-of-grid origin returns `None`.
+    pub fn terrain_contact_candidates(
+        &self,
+        start: Vec3,
+        end: Vec3,
+    ) -> Option<Vec<TerrainContactFace>> {
+        let mut result = Vec::new();
+        let mut loaded = false;
+        for block in &self.slots {
+            if block.indices.is_empty() {
+                continue;
+            }
+            loaded = true;
+            let grid = block.contact_grid?;
+            let width = i32::from(grid.width);
+            let depth = i32::from(grid.depth);
+            let column = ((start.x + width as f32 * 2.0) * 0.25) as i32;
+            let row = ((-start.z + depth as f32 * 2.0) * 0.25) as i32;
+            if column < 0 || column >= width || row < 0 || row >= depth {
+                return None;
+            }
+            let reach = if grid.extended { 2 } else { 1 };
+            for row in (row - reach).max(0)..=(row + reach).min(depth - 1) {
+                for column in (column - reach).max(0)..=(column + reach).min(width - 1) {
+                    let Some(indices) = block.contact_cells.get(&(column as u16, row as u16))
+                    else {
+                        continue;
+                    };
+                    for &index in indices {
+                        if block.is_suppressed(index) {
+                            continue;
+                        }
+                        let contact = block.tri_contacts[index]?;
+                        if !contact.source_order_supported {
+                            return None;
+                        }
+                        if contact.valid
+                            && contact.vertical_bounds[0] <= start.y.max(end.y) + 0.5
+                            && contact.vertical_bounds[1] >= start.y.min(end.y) - 0.5
+                        {
+                            result.push(contact);
+                        }
+                    }
+                }
+            }
+        }
+        loaded.then_some(result)
+    }
+
     /// Merged triangle soup of every loaded block (suppressed slot skipped),
     /// already in Bevy space, for mirroring the zone into an external physics
     /// trimesh (avian3d bridge). Suppressed shell triangles are walk-through in
@@ -339,13 +428,11 @@ const NORMAL_MATRIX_MIN_DET: f32 = 1e-6;
 
 /// Tallest rise [`MzbCollisionGeometry::ground_step`] will climb in one tick.
 ///
-/// Sized from the rise distribution over 120 lattice walks across Lower Jeuno
-/// (`zz-ground-walk` with `KULUU_RISE_HIST`): stairs and ramps are 77% of rises
-/// and all fall under 0.5, structural jumps between separate surfaces cluster at
-/// 1.75 and above, and 0.5..1.5 is a sparse trough. Set AT the top of the stair
-/// band: 1.0 (the old "double the riser" margin) let the walker climb flower
-/// pots and other sub-yalm props, which retail rejects.
-pub const MAX_GROUND_STEP_UP: f32 = 0.4;
+/// Accepts the authored half-yalm plaza curb in North San d'Oria (DAT 331).
+/// The former 0.4-yalm limit blocked that curb. Larger structural rises remain
+/// outside the step band. The walker derives its sweep clearance from this
+/// same limit, so floor reach and horizontal clearance agree.
+pub const MAX_GROUND_STEP_UP: f32 = 0.5;
 
 /// f32 slack on the step-up reach boundary. The column ray is cast from a fixed
 /// high origin, so reported hit heights carry ~1e-4-yalm numerical noise at zone
@@ -719,10 +806,21 @@ fn build_collision_geometry_at(
                 translation: instance.bevy_transform.translation + world_pos,
                 ..instance.bevy_transform
             },
+            contact: instance.contact.map(|contact| TerrainContactPlacement {
+                world_transform: Mat4::from_translation(world_pos) * contact.world_transform,
+                vertical_bounds: contact.vertical_bounds.map(|height| height + world_pos.y),
+                ..contact
+            }),
             ..*instance
         })
         .collect();
-    build_collision_geometry(submeshes, &placed, file_id)
+    let mut block = build_collision_geometry(submeshes, &placed, file_id);
+    // Source-grid traversal for translated area blocks needs a separate adapter.
+    // Preserve the existing resolver until that mapping has executable evidence.
+    if world_pos != Vec3::ZERO {
+        block.contact_grid = None;
+    }
+    block
 }
 
 /// Bakes placed submeshes into the geometry the player grounds on. The client
@@ -741,6 +839,7 @@ pub fn build_collision_geometry(
     let mut positions: Vec<Vec3> = Vec::new();
     let mut indices: Vec<u32> = Vec::new();
     let mut tri_normals: Vec<Vec3> = Vec::new();
+    let mut tri_contacts = Vec::new();
     let mut camera_skip: Vec<bool> = Vec::new();
     let mut tri_terrain: Vec<u8> = Vec::new();
     let mut tri_sub_area: Vec<u32> = Vec::new();
@@ -766,6 +865,23 @@ pub fn build_collision_geometry(
         );
         indices.extend(sub.indices.iter().map(|i| i + base));
         for t in 0..sub.indices.len() / 3 {
+            tri_contacts.push(inst.contact.and_then(|contact| {
+                sub.tri_normal.get(t).map(|normal| TerrainContactFace {
+                    source_order_supported: contact.source_order_supported,
+                    vertices: std::array::from_fn(|corner| {
+                        contact.world_transform.transform_point3(Vec3::from_array(
+                            sub.positions[sub.indices[t * 3 + corner] as usize],
+                        ))
+                    }),
+                    normal: contact.normal_transform * Vec3::from_array(*normal),
+                    valid: sub.tri_contact_valid.get(t).copied().unwrap_or(true),
+                    reverse_winding: contact.reverse_winding,
+                    deferred: contact.deferred,
+                    object_index: contact.object_index,
+                    source_cell: contact.source_cell,
+                    vertical_bounds: contact.vertical_bounds,
+                })
+            }));
             match sub.tri_normal.get(t) {
                 Some(n) => tri_normals.push((n_mat * Vec3::from_array(*n)).normalize_or_zero()),
                 None => {
@@ -793,11 +909,34 @@ pub fn build_collision_geometry(
         );
     }
 
+    let mut contact_cells: std::collections::HashMap<_, Vec<usize>> =
+        std::collections::HashMap::new();
+    for (index, contact) in tri_contacts.iter().enumerate() {
+        if let Some(contact) = contact {
+            contact_cells
+                .entry(contact.source_cell)
+                .or_default()
+                .push(index);
+        }
+    }
+    for indices in contact_cells.values_mut() {
+        indices.sort_by_key(|index| tri_contacts[*index].unwrap().deferred);
+    }
+    let contact_grid = if tri_contacts.iter().any(Option::is_none) {
+        None
+    } else {
+        instances
+            .iter()
+            .find_map(|instance| instance.contact.map(|c| c.grid))
+    };
     MzbCollisionBlock {
         cell_index: build_cell_index(&positions, &indices),
         positions,
         indices,
         tri_normals,
+        tri_contacts,
+        contact_grid,
+        contact_cells,
         camera_skip,
         tri_terrain,
         tri_sub_area,
@@ -1027,6 +1166,9 @@ pub struct MzbSubMesh {
     /// so probes can inspect both inputs to `double_sided_skip` independently.
     pub tri_camera_transparent: Vec<bool>,
 
+    /// Authored contact eligibility; camera and legacy grounding remain separate.
+    pub tri_contact_valid: Vec<bool>,
+
     pub flags: u16,
 }
 
@@ -1046,6 +1188,7 @@ pub struct MzbInstance {
     /// `ffxi_dat::mzb::MzbPlacement::sub_area_link` — the interior whose shell
     /// this is, `NO_SUB_AREA_LINK` for ordinary zone surface.
     pub sub_area_link: u32,
+    pub contact: Option<TerrainContactPlacement>,
 }
 
 /// A zero CollisionDataOffset is a legal state, not a degraded parse: the
@@ -1103,6 +1246,7 @@ pub fn load_mzb_placed(
                 water_height_bevy: None,
                 lighting: None,
                 sub_area_link: 0,
+                contact: None,
             });
         }
         return Ok((submeshes, instances));
@@ -1173,6 +1317,22 @@ pub fn load_mzb_placed(
                 lights: mzb::resolve_actor_lights(&lighting.light_references, &bindings),
             }),
             sub_area_link: p.sub_area_link,
+            contact: p.contact.map(|contact| TerrainContactPlacement {
+                source_order_supported: contact.source_order_supported,
+                world_transform: m_bevy,
+                normal_transform: Mat3::from_diagonal(Vec3::new(1.0, -1.0, -1.0))
+                    * Mat3::from_cols_array(&contact.normal_transform),
+                reverse_winding: contact.flags & 1 != 0,
+                deferred: contact.flags & 2 != 0,
+                object_index: p.object_index,
+                source_cell: (p.grid_x, p.grid_y),
+                vertical_bounds: [-contact.vertical_bounds[1], -contact.vertical_bounds[0]],
+                grid: TerrainContactGrid {
+                    width: header.grid_cells_x() as u16,
+                    depth: header.grid_cells_z() as u16,
+                    extended: header.collision_flags & 4 != 0,
+                },
+            }),
         });
     }
 
@@ -1194,12 +1354,25 @@ fn bake_submesh(m: &mzb::MzbMesh) -> MzbSubMesh {
         .collect();
     let tri_camera_transparent: Vec<bool> =
         m.tri_info.iter().map(|t| t.camera_transparent).collect();
+    let tri_contact_valid = m
+        .triangles
+        .iter()
+        .zip(&m.tri_info)
+        .map(|(indices, triangle)| {
+            !triangle.is_invalid
+                && (0..3).all(|edge| {
+                    m.vertices[indices[edge] as usize].pos
+                        != m.vertices[indices[(edge + 1) % 3] as usize].pos
+                })
+        })
+        .collect();
     MzbSubMesh {
         positions,
         indices,
         tri_terrain,
         tri_normal,
         tri_camera_transparent,
+        tri_contact_valid,
         flags: m.flags,
     }
 }
@@ -3384,6 +3557,9 @@ pub(crate) mod ground_tests {
             positions,
             indices,
             tri_normals,
+            tri_contacts: Vec::new(),
+            contact_grid: None,
+            contact_cells: std::collections::HashMap::new(),
             camera_skip: Vec::new(),
             tri_terrain: Vec::new(),
             tri_sub_area: Vec::new(),
@@ -3507,6 +3683,7 @@ pub(crate) mod ground_tests {
             tri_terrain: vec![9; 2],
             tri_normal: vec![Vec3::Y.to_array(); 2],
             tri_camera_transparent: vec![false; 2],
+            tri_contact_valid: Vec::new(),
             flags: 0,
         }];
         let instances = [MzbInstance {
@@ -3515,6 +3692,7 @@ pub(crate) mod ground_tests {
             water_height_bevy: Some(1.0),
             lighting: None,
             sub_area_link: 0,
+            contact: None,
         }];
         for offset in [Vec3::ZERO, OFFSET] {
             let geom = LoadedZoneGeom {
@@ -3524,6 +3702,7 @@ pub(crate) mod ground_tests {
                     tri_terrain: submeshes[0].tri_terrain.clone(),
                     tri_normal: submeshes[0].tri_normal.clone(),
                     tri_camera_transparent: submeshes[0].tri_camera_transparent.clone(),
+                    tri_contact_valid: Vec::new(),
                     flags: submeshes[0].flags,
                 }]),
                 instances: Arc::new(vec![MzbInstance { ..instances[0] }]),
@@ -3623,6 +3802,7 @@ pub(crate) mod ground_tests {
             tri_terrain: vec![0; 2],
             tri_normal: vec![[0.0, 1.0, 0.0]; 2],
             tri_camera_transparent: vec![false; 2],
+            tri_contact_valid: Vec::new(),
             flags: 0,
         }];
         let instances = vec![
@@ -3632,6 +3812,7 @@ pub(crate) mod ground_tests {
                 water_height_bevy: None,
                 lighting: None,
                 sub_area_link: SHELL,
+                contact: None,
             },
             MzbInstance {
                 submesh_idx: 0,
@@ -3639,6 +3820,7 @@ pub(crate) mod ground_tests {
                 water_height_bevy: None,
                 lighting: None,
                 sub_area_link: 0,
+                contact: None,
             },
         ];
         let block = build_collision_geometry(&submeshes, &instances, None);
@@ -3681,6 +3863,7 @@ pub(crate) mod ground_tests {
             tri_terrain: vec![0; 2],
             tri_normal: vec![[0.0, 1.0, 0.0]; 2],
             tri_camera_transparent: transparent.to_vec(),
+            tri_contact_valid: Vec::new(),
             flags,
         };
         // Submesh 0 is camera-transparent on its second triangle; submesh 1 has
@@ -3693,6 +3876,7 @@ pub(crate) mod ground_tests {
                 water_height_bevy: None,
                 lighting: None,
                 sub_area_link: 0,
+                contact: None,
             },
             MzbInstance {
                 submesh_idx: 0,
@@ -3700,6 +3884,7 @@ pub(crate) mod ground_tests {
                 water_height_bevy: None,
                 lighting: None,
                 sub_area_link: 0,
+                contact: None,
             },
             MzbInstance {
                 submesh_idx: 1,
@@ -3707,6 +3892,7 @@ pub(crate) mod ground_tests {
                 water_height_bevy: None,
                 lighting: None,
                 sub_area_link: 0,
+                contact: None,
             },
         ];
         let geom = build_collision_geometry(&submeshes, &instances, None);
@@ -4955,5 +5141,75 @@ mod poll_change_detection_tests {
             vec![true, false],
             "first frame observes the insertion; an idle poll must not re-tick"
         );
+    }
+}
+
+#[cfg(test)]
+mod terrain_contact_metadata_tests {
+    use super::*;
+
+    #[test]
+    fn authored_contact_inputs_do_not_replace_existing_grounding_inputs() {
+        let sub = MzbSubMesh {
+            positions: vec![[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]],
+            indices: vec![0, 1, 2],
+            tri_terrain: vec![0],
+            tri_normal: vec![[0.0, 1.0, 0.0]],
+            tri_camera_transparent: vec![false],
+            tri_contact_valid: Vec::new(),
+            flags: 0,
+        };
+        let mut authored_transform = Mat4::IDENTITY;
+        authored_transform.z_axis.x = 0.25;
+        authored_transform.w_axis.x = 3.0;
+        let instance = MzbInstance {
+            submesh_idx: 0,
+            bevy_transform: Transform::IDENTITY,
+            water_height_bevy: None,
+            lighting: None,
+            sub_area_link: 0,
+            contact: Some(TerrainContactPlacement {
+                source_order_supported: true,
+                world_transform: authored_transform,
+                normal_transform: Mat3::from_diagonal(Vec3::new(2.0, 3.0, 4.0)),
+                reverse_winding: true,
+                deferred: true,
+                object_index: Some(17),
+                source_cell: (8, 9),
+                vertical_bounds: [-1.0, 1.0],
+                grid: TerrainContactGrid {
+                    width: 32,
+                    depth: 32,
+                    extended: false,
+                },
+            }),
+        };
+        let block = build_collision_geometry(&[sub], &[instance], None);
+        assert_eq!(block.indices, vec![0, 1, 2]);
+        assert_eq!(block.tri_normals, vec![Vec3::Y]);
+        let contact = block.tri_contacts[0].unwrap();
+        assert_eq!(
+            contact.vertices,
+            [Vec3::X * 3.0, Vec3::X * 4.0, Vec3::new(3.25, 0.0, 1.0)]
+        );
+        assert_eq!(contact.normal, Vec3::Y * 3.0);
+        assert!(contact.reverse_winding);
+        assert!(contact.deferred);
+        assert_eq!(contact.object_index, Some(17));
+        assert_eq!(contact.source_cell, (8, 9));
+        let mut geometry = MzbCollisionGeometry::from_block(block);
+        assert_eq!(geometry.ground_nearest(Vec2::splat(0.2), 0.0), Some(0.0));
+        let center = Vec3::new(-32.0, 0.5, 28.0);
+        assert!(geometry
+            .terrain_contact_candidates(center, center)
+            .is_some());
+        geometry.slots[0].tri_contacts[0]
+            .as_mut()
+            .unwrap()
+            .source_order_supported = false;
+        assert!(geometry
+            .terrain_contact_candidates(center, center)
+            .is_none());
+        assert_eq!(geometry.ground_nearest(Vec2::splat(0.2), 0.0), Some(0.0));
     }
 }

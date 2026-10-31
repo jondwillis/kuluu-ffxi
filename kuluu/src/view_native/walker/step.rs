@@ -231,7 +231,7 @@ fn landing_floor(sampler: &impl Sampler, xz: Vec2, y_lo: f32, y_hi: f32) -> Opti
 /// steering away from an actor releases the contact on the same tick it would
 /// otherwise have hit. Only the nearest candidate is considered; a farther
 /// actor the move also overlaps does not block.
-fn contact_blocks(
+pub(super) fn contact_blocks(
     mobs: &[MobObstacle],
     projected: Vec2,
     dt: f32,
@@ -659,7 +659,7 @@ mod tests {
     #[test]
     fn just_past_step_band_is_a_fall_just_under_is_a_step() {
         let dt = 1.0 / 60.0;
-        for (drop, is_fall) in [(0.41f32, true), (0.39f32, false)] {
+        for (drop, is_fall) in [(STEP_MAX + 0.01, true), (STEP_MAX - 0.01, false)] {
             let accepted = drop <= STEP_MAX + 1e-6;
             assert_eq!(accepted, !is_fall, "drop {drop}");
         }
