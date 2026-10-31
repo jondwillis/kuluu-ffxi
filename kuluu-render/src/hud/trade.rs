@@ -343,10 +343,41 @@ pub fn focused_tooltip(
     ))
 }
 
+pub const TRADE_OUT_OF_RANGE: &str = "Target out of range.";
+
+/// Help bar while root Trade picks its target (17f frame 05).
+pub const TRADE_PICK_HINT: &str = "Select target to trade with.";
+
+/// The open and stay-open range for the pane; LSB's 0x036 accepts 6.0 too.
+pub fn within_trade_range(me: kuluu_snapshot::Vec3, other: kuluu_snapshot::Vec3) -> bool {
+    let (dx, dy, dz) = (other.x - me.x, other.y - me.y, other.z - me.z);
+    let r = crate::hud::action_model::NPC_INTERACT_YALMS;
+    dx * dx + dy * dy + dz * dz <= r * r
+}
+
+/// Closes the pane and returns the mode to restore: the root on Trade when the
+/// pane came from root Trade (17f frame 80, zdd.10), otherwise the world.
+pub fn close_to_return_mode(state: &mut TradeState) -> crate::input_mode::InputMode {
+    use crate::input_mode::{InputMode, MenuStack};
+    let root_cursor = state.return_root_cursor;
+    state.reset();
+    match root_cursor {
+        Some(cursor) => {
+            let mut stack = MenuStack::root();
+            if let Some(level) = stack.current_mut() {
+                level.cursor = cursor;
+            }
+            InputMode::Menu(stack)
+        }
+        None => InputMode::World,
+    }
+}
+
 /// Drops an open offer whose zone or counterpart is gone, so no stale pane
-/// outlives the session state it was built against.
+/// outlives the session state it was built against. Leaving the open range
+/// closes it with the reference refusal line (17f frame 87).
 pub fn close_trade_on_lifecycle_loss(
-    state: Res<SceneState>,
+    mut state: ResMut<SceneState>,
     mut trade: ResMut<TradeState>,
     mut mode: ResMut<crate::input_mode::InputMode>,
     mut last_generation: Local<Option<u64>>,
@@ -358,16 +389,24 @@ pub fn close_trade_on_lifecycle_loss(
     if !trade.open {
         return;
     }
-    let target_gone = !state
+    let target = state
         .snapshot
         .entities
         .iter()
-        .any(|e| e.id == trade.target_id);
-    if zoned || target_gone {
+        .find(|e| e.id == trade.target_id);
+    let Some(target) = target.filter(|_| !zoned) else {
         trade.reset();
         if matches!(*mode, crate::input_mode::InputMode::TargetAction(_)) {
             *mode = crate::input_mode::InputMode::World;
         }
+        return;
+    };
+    if !within_trade_range(state.snapshot.self_pos.pos, target.pos) {
+        let next = close_to_return_mode(&mut trade);
+        if matches!(*mode, crate::input_mode::InputMode::TargetAction(_)) {
+            *mode = next;
+        }
+        state.push_local_toast(crate::snapshot::system_chat_line(TRADE_OUT_OF_RANGE.into()));
     }
 }
 
@@ -912,6 +951,37 @@ mod tests {
             .zone_generation += 1;
         app.update();
         assert_closed_to_world(&app);
+    }
+
+    /// 17f frame 87: walking out of range closes the pane with the refusal
+    /// line and reopens the root on Trade.
+    #[test]
+    fn range_loss_closes_to_root_trade_with_the_refusal_line() {
+        let mut app = lifecycle_app(7);
+        app.world_mut().resource_mut::<TradeState>().return_root_cursor = Some(7);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .entities[0]
+            .pos
+            .x = 6.5;
+        app.update();
+        assert!(!app.world().resource::<TradeState>().open);
+        match app.world().resource::<crate::input_mode::InputMode>() {
+            crate::input_mode::InputMode::Menu(stack) => {
+                let level = stack.current().unwrap();
+                assert_eq!((level.kind, level.cursor), (crate::input_mode::MenuKind::Root, 7));
+            }
+            other => panic!("expected the root menu, got {other:?}"),
+        }
+        let lines: Vec<_> = app
+            .world()
+            .resource::<SceneState>()
+            .local_toasts
+            .iter()
+            .map(|l| l.text.clone())
+            .collect();
+        assert_eq!(lines, vec![TRADE_OUT_OF_RANGE.to_string()]);
     }
 
     #[test]

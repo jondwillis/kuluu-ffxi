@@ -271,7 +271,7 @@ pub(crate) fn text_input_system(
     mut bindings: ResMut<Bindings>,
     mut keybinds_state: ResMut<KeybindsStateRes>,
     mut mode: ResMut<InputMode>,
-    target: ResMut<Target>,
+    mut target: ResMut<Target>,
     mut scene_state: ResMut<SceneState>,
 
     mut slash_writers: SlashWriters,
@@ -481,6 +481,25 @@ pub(crate) fn text_input_system(
                     *mode = next;
                 }
             }
+            InputMode::SubTarget(state)
+                if matches!(
+                    state.action,
+                    kuluu_render::input_mode::SubTargetAction::Trade { .. }
+                ) =>
+            {
+                if let Some(next) = handle_trade_pick_key(
+                    &ev.logical_key,
+                    &bindings,
+                    state,
+                    &mut scene_state,
+                    &entities,
+                    self_pos,
+                    &mut target,
+                    &mut slash_writers.trade_state,
+                ) {
+                    *mode = next;
+                }
+            }
             InputMode::SubTarget(state) => {
                 if let Some(next) = handle_sub_target_key(
                     &ev.logical_key,
@@ -645,11 +664,12 @@ fn default_grid_choice(dialog: &kuluu_snapshot::DialogState) -> Option<u32> {
 }
 
 /// The reference's out-of-range refusal line for Trade (17f).
-const TRADE_OUT_OF_RANGE: &str = "Target out of range.";
+use kuluu_render::hud::trade::TRADE_OUT_OF_RANGE;
 
-/// Root Command menu "Trade" with a current target (17f): in range opens the pane
-/// directly, out of range keeps the root open with the refusal line. `None` leaves
-/// the key to the menu, so a missing or non-tradeable target keeps its stub.
+/// Root Command menu "Trade" (17f): with a current target, in range opens the pane
+/// directly and out of range keeps the root open with the refusal line. Without a
+/// target it opens sub-target selection on the nearest NPC (zdd12-subtarget).
+/// `None` leaves the key to the menu, so a non-tradeable target keeps its stub.
 #[allow(clippy::too_many_arguments)]
 fn root_trade_confirm(
     key: &Key,
@@ -672,16 +692,21 @@ fn root_trade_confirm(
     {
         return None;
     }
+    if current_target.is_none() {
+        return open_sub_target(
+            kuluu_render::input_mode::SubTargetAction::Trade {
+                return_root_cursor: level.cursor,
+            },
+            None,
+            scene_state,
+            InputMode::Menu(stack.clone()),
+        )
+        .or_else(|| Some(InputMode::Menu(stack.clone())));
+    }
     let target = entities.iter().find(|e| {
         Some(e.id) == current_target && matches!(e.kind, EntityKind::Npc | EntityKind::Pc)
     })?;
-    let (dx, dy, dz) = (
-        target.pos.x - self_pos.x,
-        target.pos.y - self_pos.y,
-        target.pos.z - self_pos.z,
-    );
-    let r = kuluu_render::hud::action_model::NPC_INTERACT_YALMS;
-    if dx * dx + dy * dy + dz * dz > r * r {
+    if !kuluu_render::hud::trade::within_trade_range(self_pos, target.pos) {
         push_system_chat_line(scene_state, TRADE_OUT_OF_RANGE.into());
         return Some(InputMode::Menu(stack.clone()));
     }
@@ -692,26 +717,76 @@ fn root_trade_confirm(
     Some(InputMode::TargetAction(Default::default()))
 }
 
+/// Root Trade's target pick (zdd12-subtarget-20261030): Tab cycles while the
+/// arrows stay with the camera; Enter makes the pick the current target and opens
+/// the pane in range, or refuses with the root back on Trade; Escape returns there.
+#[allow(clippy::too_many_arguments)]
+fn handle_trade_pick_key(
+    key: &Key,
+    bindings: &Bindings,
+    state: &mut kuluu_render::input_mode::SubTargetState,
+    scene_state: &mut SceneState,
+    entities: &[kuluu_snapshot::Entity],
+    self_pos: kuluu_snapshot::Vec3,
+    target: &mut Target,
+    trade_state: &mut kuluu_render::hud::trade::TradeState,
+) -> Option<InputMode> {
+    use ffxi_vocab::valid_target::TargetFlags;
+    use kuluu_render::input_mode::SubTargetAction;
+    use kuluu_render::sub_target;
+
+    let SubTargetAction::Trade { return_root_cursor } = state.action else {
+        return None;
+    };
+    let flags = TargetFlags(state.flags);
+    let ents = gather_filtered_sub_targets(scene_state, state.candidate_filter);
+    if let Some(id) = state.candidate {
+        if !ents
+            .iter()
+            .any(|e| e.id == id && sub_target::entity_valid(flags, e))
+        {
+            state.candidate = sub_target::initial_candidate(flags, None, &ents);
+        }
+    }
+    if bindings.matches_logical(Action::CycleTarget, key) {
+        state.candidate = sub_target::cycle_candidate(flags, state.candidate, &ents, false);
+        return None;
+    }
+    if bindings.matches_logical(Action::NavCancel, key) {
+        return Some((*state.return_to).clone());
+    }
+    if !(bindings.matches_logical(Action::NavConfirm, key)
+        || bindings.matches_logical(Action::ConfirmAction, key))
+    {
+        return None;
+    }
+    let Some(ent) = state
+        .candidate
+        .and_then(|id| entities.iter().find(|e| e.id == id))
+    else {
+        push_system_chat_line(scene_state, "Unable to see any qualified targets.".into());
+        return None;
+    };
+    target.id = Some(ent.id);
+    if !kuluu_render::hud::trade::within_trade_range(self_pos, ent.pos) {
+        push_system_chat_line(scene_state, TRADE_OUT_OF_RANGE.into());
+        let mut stack = MenuStack::root();
+        if let Some(level) = stack.current_mut() {
+            level.cursor = return_root_cursor;
+        }
+        return Some(InputMode::Menu(stack));
+    }
+    *trade_state = kuluu_render::hud::trade::TradeState {
+        return_root_cursor: Some(return_root_cursor),
+        ..kuluu_render::hud::trade::TradeState::open(ent.id)
+    };
+    Some(InputMode::TargetAction(Default::default()))
+}
+
 const TRADE_SUBMIT_UNSUPPORTED: &str =
     "[trade] Player trade is not supported yet; nothing was sent";
 
 const TRADE_SUBMIT_NOT_QUEUED: &str = "[trade] The offer could not be sent; nothing was traded";
-
-/// Closes the pane; from root Trade the root reopens on Trade (17f frame 80, zdd.10).
-fn close_trade_pane(trade_state: &mut kuluu_render::hud::trade::TradeState) -> InputMode {
-    let root_cursor = trade_state.return_root_cursor;
-    trade_state.reset();
-    match root_cursor {
-        Some(cursor) => {
-            let mut stack = MenuStack::root();
-            if let Some(level) = stack.current_mut() {
-                level.cursor = cursor;
-            }
-            InputMode::Menu(stack)
-        }
-        None => InputMode::World,
-    }
-}
 
 fn handle_trade_key(
     key: &Key,
@@ -806,11 +881,11 @@ fn handle_trade_key(
                 }
                 // The reference closes the pane at once, with no pending state or
                 // chat line; any result arrives as server events (zdd.10).
-                Some(close_trade_pane(trade_state))
+                Some(trade::close_to_return_mode(trade_state))
             }
             TradeFocus::Cancel => {
                 trade_intent.write(trade::TradeIntent::Cancel);
-                Some(close_trade_pane(trade_state))
+                Some(trade::close_to_return_mode(trade_state))
             }
         }
     } else if bindings.matches_logical(Action::NavCancel, key) {
@@ -1153,6 +1228,7 @@ fn dynamic_action_for(
             item_no,
         },
         S::PickSub => unreachable!("PickSub is resolved before dispatch"),
+        S::Trade { .. } => unreachable!("Trade is resolved by handle_trade_pick_key"),
     }
 }
 
@@ -3937,14 +4013,118 @@ mod trade_submit_tests {
         assert_eq!(toasts, vec![TRADE_OUT_OF_RANGE.to_string()]);
     }
 
-    /// Target selection without a current target is unimplemented; the menu keeps
-    /// the key and its stub.
+    /// zdd12 frame 02: root Trade without a target picks the nearest NPC.
     #[test]
-    fn root_trade_without_a_target_leaves_the_key_to_the_menu() {
-        let (next, trade, toasts) = confirm_root_trade(None, &[npc_at(9, 1.0)]);
-        assert!(next.is_none());
+    fn root_trade_without_a_target_enters_sub_target_selection() {
+        let dynamic = kuluu_render::hud::menu::DynamicMenu::default();
+        let stack = root_on_trade(&dynamic);
+        let row = stack.current().unwrap().cursor;
+        let mut scene = SceneState::default();
+        scene.snapshot.entities = vec![npc_at(9, 4.0), npc_at(8, 2.0)];
+        let mut trade = TradeState::default();
+        let next = root_trade_confirm(
+            &Key::Enter,
+            &Bindings::default(),
+            &stack,
+            &dynamic,
+            None,
+            &scene.snapshot.entities.clone(),
+            kuluu_snapshot::Vec3::default(),
+            &mut trade,
+            &mut scene,
+        );
+        let Some(InputMode::SubTarget(st)) = next else {
+            panic!("expected sub-target selection, got {next:?}");
+        };
+        assert_eq!(
+            st.action,
+            kuluu_render::input_mode::SubTargetAction::Trade {
+                return_root_cursor: row
+            }
+        );
+        assert_eq!(st.candidate, Some(8));
         assert!(!trade.open);
+    }
+
+    fn pick_state(candidate: u32) -> kuluu_render::input_mode::SubTargetState {
+        let action = kuluu_render::input_mode::SubTargetAction::Trade {
+            return_root_cursor: 7,
+        };
+        let flags = kuluu_render::sub_target::action_flags(action);
+        let mut st = kuluu_render::input_mode::SubTargetState::open(
+            action,
+            flags.0,
+            InputMode::Menu(MenuStack::root()),
+        );
+        st.candidate = Some(candidate);
+        st
+    }
+
+    fn pick(
+        key: Key,
+        st: &mut kuluu_render::input_mode::SubTargetState,
+        ents: Vec<kuluu_snapshot::Entity>,
+    ) -> (Option<InputMode>, Target, TradeState, Vec<String>) {
+        let mut scene = SceneState::default();
+        scene.snapshot.entities = ents.clone();
+        let mut target = Target::default();
+        let mut trade = TradeState::default();
+        let next = handle_trade_pick_key(
+            &key,
+            &Bindings::default(),
+            st,
+            &mut scene,
+            &ents,
+            kuluu_snapshot::Vec3::default(),
+            &mut target,
+            &mut trade,
+        );
+        let toasts = scene.local_toasts.iter().map(|l| l.text.clone()).collect();
+        (next, target, trade, toasts)
+    }
+
+    /// zdd12 frames 03-04: an in-range pick becomes the target and opens the pane.
+    #[test]
+    fn in_range_pick_targets_and_opens_the_pane() {
+        let mut st = pick_state(9);
+        let (next, target, trade, toasts) = pick(Key::Enter, &mut st, vec![npc_at(9, 3.8)]);
+        assert!(matches!(next, Some(InputMode::TargetAction(_))));
+        assert_eq!(target.id, Some(9));
+        assert!(trade.open);
+        assert_eq!((trade.target_id, trade.return_root_cursor), (9, Some(7)));
         assert!(toasts.is_empty());
+    }
+
+    /// 17f frames 10-12: an out-of-range pick becomes the target, refuses, and
+    /// reopens the root on Trade.
+    #[test]
+    fn out_of_range_pick_refuses_with_the_root_on_trade() {
+        let mut st = pick_state(9);
+        let (next, target, trade, toasts) = pick(Key::Enter, &mut st, vec![npc_at(9, 8.9)]);
+        let Some(InputMode::Menu(stack)) = next else {
+            panic!("expected the root menu, got {next:?}");
+        };
+        let level = stack.current().unwrap();
+        assert_eq!((level.kind, level.cursor), (MenuKind::Root, 7));
+        assert_eq!(target.id, Some(9));
+        assert!(!trade.open);
+        assert_eq!(toasts, vec![TRADE_OUT_OF_RANGE.to_string()]);
+    }
+
+    /// zdd12 frames 10-12: arrows leave the candidate; Tab cycles; Escape returns.
+    #[test]
+    fn tab_cycles_arrows_do_not_and_escape_returns() {
+        let ents = vec![npc_at(9, 3.8), npc_at(8, 20.0)];
+        let mut st = pick_state(9);
+        let (next, ..) = pick(Key::ArrowDown, &mut st, ents.clone());
+        assert!(next.is_none());
+        assert_eq!(st.candidate, Some(9));
+        let (next, ..) = pick(Key::Tab, &mut st, ents.clone());
+        assert!(next.is_none());
+        assert_eq!(st.candidate, Some(8));
+        let (next, target, ..) = pick(Key::Escape, &mut st, ents);
+        assert!(matches!(next, Some(InputMode::Menu(_))));
+        assert_eq!(target.id, None);
     }
 
     /// 17f: OK on an empty offer is ignored silently; the pane stays on OK.

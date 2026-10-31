@@ -483,6 +483,18 @@ pub fn update_menu_help_bar(
             }),
             false,
         ),
+        InputMode::SubTarget(st)
+            if matches!(st.action, crate::input_mode::SubTargetAction::Trade { .. }) =>
+        {
+            (
+                Some(BarContent {
+                    title: "Trade".to_string(),
+                    counter: String::new(),
+                    hint: crate::hud::trade::TRADE_PICK_HINT.to_string(),
+                }),
+                false,
+            )
+        }
         InputMode::Bazaar => (
             Some(BarContent {
                 title: BAZAAR_TITLE.to_string(),

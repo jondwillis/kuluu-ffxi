@@ -67,6 +67,11 @@ pub enum SubTargetAction {
     /// the battle target and it becomes the main target when the 0x058 lands.
     /// research/XiPackets/world/server/0x0058/README.md
     PickSub,
+    /// Root "Trade" with no current target: confirm makes the pick the target
+    /// and opens the pane, or refuses out of range (zdd12-subtarget-20261030).
+    Trade {
+        return_root_cursor: usize,
+    },
 }
 
 #[derive(Debug, Clone)]
