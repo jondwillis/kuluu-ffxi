@@ -392,6 +392,7 @@ pub fn update_menu_help_bar(
     shop_screen: Res<crate::hud::shop::ShopScreenState>,
     auction_inv: Res<crate::hud::auction::AuctionSellInventory>,
     currency_text: Option<Res<crate::hud::currencies::CurrencyText>>,
+    trade: Option<Res<crate::hud::trade::TradeState>>,
     mut bar_q: Query<&mut Node, With<MenuHelpBar>>,
     mut title_q: Query<
         &mut Text,
@@ -480,6 +481,17 @@ pub fn update_menu_help_bar(
                 hint: crate::hud::check_view::job_ribbon(
                     scene.snapshot.check.as_ref().filter(|c| c.target_id == id),
                 ),
+            }),
+            false,
+        ),
+        InputMode::TargetAction(_) if trade.as_ref().is_some_and(|t| t.open) => (
+            Some(BarContent {
+                title: "Trade".to_string(),
+                counter: String::new(),
+                hint: trade
+                    .as_ref()
+                    .map_or("", |t| crate::hud::trade::help_hint(t))
+                    .to_string(),
             }),
             false,
         ),

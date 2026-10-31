@@ -413,160 +413,375 @@ pub fn close_trade_on_lifecycle_loss(
 #[derive(Component)]
 pub struct TradePanel;
 
-#[derive(Component)]
-pub struct TradeTitle;
-
+/// A grid, gil, OK, or Cancel cell; grid cells hold an icon plate and a count.
 #[derive(Component, Clone, Copy)]
 pub struct TradeCell {
     pub focus: TradeFocus,
 }
 
-#[derive(Component)]
-pub struct TradeStatusLine;
-
-/// One visible row of the inventory list.
 #[derive(Component, Clone, Copy)]
-pub struct TradeListRow(pub usize);
+pub(crate) struct TradeCellIcon(usize);
 
-pub const TRADE_LIST_ROWS: usize = 10;
+#[derive(Component, Clone, Copy, PartialEq, Eq)]
+enum TradeRole {
+    CellLabel(TradeFocus),
+    RowName(usize),
+    CurrentGil,
+    DetailName,
+    DetailBody,
+    Spinner(digit_spinner::SpinnerSlot),
+}
+
+#[derive(Component, Clone, Copy)]
+pub(crate) struct TradeText(TradeRole);
+
+#[derive(Component, Clone, Copy)]
+pub(crate) struct TradeRowIcon(usize);
+
+#[derive(Component)]
+pub(crate) struct TradeDetailIcon;
+
+/// The detail box's item card, hidden while the gil counter fills the box.
+#[derive(Component)]
+pub(crate) struct TradeDetailCard;
+
+#[derive(Component)]
+pub(crate) struct TradeSpinnerRow;
+
+pub const TRADE_LIST_ROWS: usize = crate::hud::list_view::LIST_ROWS;
 
 /// First list row to draw so the picker cursor stays visible.
 pub fn list_window_start(cursor: Option<usize>) -> usize {
     cursor.map_or(0, |c| c.saturating_sub(TRADE_LIST_ROWS - 1))
 }
 
-const PANEL_WIDTH_PX: f32 = 300.0;
+// Reference proportions at 1280x720 (17f frame 15).
+const CELL_PX: f32 = 32.0;
+const GRID_BOX_PX: f32 = 180.0;
+const LIST_BOX_PX: f32 = 180.0;
+const GIL_BOX_PX: f32 = 112.0;
+const BOX_GAP_PX: f32 = 4.0;
+/// The reference's rose gil bar above the grid (17f frame 15).
+const GIL_FIELD_BG: Color = Color::srgba(0.62, 0.30, 0.40, 0.9);
 
-pub fn spawn_trade_window(mut commands: Commands) {
+pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
+    use crate::hud::item_ui::{framed_box, transparent_placeholder};
+    use crate::hud::list_view::{self, ROW_ICON_PX};
+    let placeholder = transparent_placeholder(&mut images);
+
     commands
         .spawn((
             crate::components::InGameEntity,
             TradePanel,
             Node {
                 position_type: PositionType::Absolute,
-                top: Val::Percent(30.0),
-                left: Val::Percent(40.0),
-                width: Val::Px(PANEL_WIDTH_PX),
-                padding: UiRect::axes(Val::Px(10.0), Val::Px(8.0)),
-                border: UiRect::all(Val::Px(1.0)),
+                top: Val::Px(48.0),
+                left: Val::Px(8.0),
                 flex_direction: FlexDirection::Column,
-                row_gap: Val::Px(4.0),
+                row_gap: Val::Px(BOX_GAP_PX),
                 display: Display::None,
                 ..default()
             },
             ZIndex(25),
-            BackgroundColor(theme::FRAME_BG),
-            BorderColor::all(theme::FRAME_EDGE),
         ))
-        .with_children(|p| {
-            p.spawn((
-                TradeTitle,
-                Text::new("Trade"),
-                style::text_font(15.0),
-                TextColor(theme::TITLE),
-            ));
-
-            spawn_cell(p, TradeFocus::Gil, "Gil: 0");
-
-            for row in 0..TRADE_ROWS {
-                p.spawn((
-                    Node {
+        .with_children(|root| {
+            root.spawn(Node {
+                flex_direction: FlexDirection::Row,
+                align_items: AlignItems::FlexStart,
+                column_gap: Val::Px(BOX_GAP_PX),
+                ..default()
+            })
+            .with_children(|top| {
+                let (mut n, bg, bd) = framed_box();
+                n.width = Val::Px(GRID_BOX_PX);
+                n.flex_direction = FlexDirection::Column;
+                n.row_gap = Val::Px(2.0);
+                top.spawn((n, bg, bd)).with_children(|g| {
+                    g.spawn(Node {
                         flex_direction: FlexDirection::Row,
-                        column_gap: Val::Px(6.0),
+                        justify_content: JustifyContent::FlexEnd,
                         ..default()
-                    },
-                    BackgroundColor(Color::NONE),
-                ))
-                .with_children(|r| {
-                    for col in 0..TRADE_COLS {
-                        let slot = row * TRADE_COLS + col;
-                        spawn_cell(r, TradeFocus::Slot(slot), "·");
-                    }
-
-                    let ctrl = if row == 0 {
-                        (TradeFocus::Ok, "OK")
-                    } else {
-                        (TradeFocus::Cancel, "Cancel")
-                    };
-                    spawn_cell(r, ctrl.0, ctrl.1);
+                    })
+                    .with_children(|r| spawn_cell(r, TradeFocus::Gil, None, 100.0));
+                    g.spawn(Node {
+                        flex_direction: FlexDirection::Row,
+                        column_gap: Val::Px(2.0),
+                        ..default()
+                    })
+                    .with_children(|r| {
+                        r.spawn(Node {
+                            display: Display::Grid,
+                            grid_template_columns: RepeatedGridTrack::px(
+                                TRADE_COLS as u16,
+                                CELL_PX,
+                            ),
+                            column_gap: Val::Px(2.0),
+                            row_gap: Val::Px(2.0),
+                            ..default()
+                        })
+                        .with_children(|grid| {
+                            for slot in 0..TRADE_SLOTS {
+                                spawn_cell(
+                                    grid,
+                                    TradeFocus::Slot(slot),
+                                    Some(placeholder.clone()),
+                                    CELL_PX,
+                                );
+                            }
+                        });
+                        r.spawn(Node {
+                            flex_direction: FlexDirection::Column,
+                            row_gap: Val::Px(2.0),
+                            ..default()
+                        })
+                        .with_children(|c| {
+                            spawn_cell(c, TradeFocus::Ok, None, CELL_PX + 4.0);
+                            spawn_cell(c, TradeFocus::Cancel, None, CELL_PX + 4.0);
+                        });
+                    });
                 });
-            }
 
-            for row in 0..TRADE_LIST_ROWS {
-                p.spawn((
-                    TradeListRow(row),
-                    Text::new(""),
-                    style::text_font(12.0),
-                    TextColor(theme::TEXT),
-                ));
-            }
+                let (mut n, bg, bd) = framed_box();
+                n.width = Val::Px(LIST_BOX_PX);
+                n.flex_direction = FlexDirection::Column;
+                top.spawn((n, bg, bd)).with_children(|list| {
+                    for i in 0..TRADE_LIST_ROWS {
+                        list.spawn(list_view::row_node()).with_children(|row| {
+                            row.spawn((
+                                TradeRowIcon(i),
+                                Node {
+                                    width: Val::Px(ROW_ICON_PX),
+                                    height: Val::Px(ROW_ICON_PX),
+                                    flex_shrink: 0.0,
+                                    ..default()
+                                },
+                                ImageNode::new(placeholder.clone()),
+                                BackgroundColor(theme::CELL_BG),
+                            ));
+                            row.spawn(list_view::row_label_clip()).with_children(|col| {
+                                col.spawn((
+                                    TradeText(TradeRole::RowName(i)),
+                                    Text::new(""),
+                                    style::text_font(13.0),
+                                    TextColor(theme::TEXT),
+                                    list_view::row_label_layout(),
+                                ));
+                            });
+                        });
+                    }
+                });
+            });
 
-            p.spawn((
-                TradeStatusLine,
-                Text::new(""),
-                style::text_font(12.0),
-                TextColor(theme::MUTED),
-            ));
+            root.spawn(Node {
+                flex_direction: FlexDirection::Row,
+                align_items: AlignItems::FlexStart,
+                column_gap: Val::Px(BOX_GAP_PX),
+                ..default()
+            })
+            .with_children(|under| {
+                let (mut n, bg, bd) = framed_box();
+                n.width = Val::Px(GIL_BOX_PX);
+                n.flex_direction = FlexDirection::Column;
+                under.spawn((n, bg, bd)).with_children(|g| {
+                    g.spawn((
+                        Text::new("Current Gil"),
+                        style::text_font(12.0),
+                        TextColor(theme::MUTED),
+                    ));
+                    g.spawn(Node {
+                        flex_direction: FlexDirection::Row,
+                        justify_content: JustifyContent::FlexEnd,
+                        align_self: AlignSelf::Stretch,
+                        ..default()
+                    })
+                    .with_children(|r| {
+                        r.spawn((
+                            TradeText(TradeRole::CurrentGil),
+                            Text::new(""),
+                            style::text_font(13.0),
+                            TextColor(theme::TEXT),
+                        ));
+                    });
+                });
+
+                let (mut n, bg, bd) = framed_box();
+                n.width = Val::Px(GRID_BOX_PX + LIST_BOX_PX + BOX_GAP_PX - GIL_BOX_PX - BOX_GAP_PX);
+                n.flex_direction = FlexDirection::Column;
+                under.spawn((n, bg, bd)).with_children(|d| {
+                    d.spawn((
+                        TradeDetailCard,
+                        Node {
+                            flex_direction: FlexDirection::Row,
+                            column_gap: Val::Px(6.0),
+                            ..default()
+                        },
+                    ))
+                    .with_children(|card| {
+                        card.spawn((
+                            TradeDetailIcon,
+                            Node {
+                                width: Val::Px(CELL_PX),
+                                height: Val::Px(CELL_PX),
+                                flex_shrink: 0.0,
+                                ..default()
+                            },
+                            ImageNode::new(placeholder.clone()),
+                            BackgroundColor(theme::CELL_BG),
+                        ));
+                        card.spawn(Node {
+                            flex_direction: FlexDirection::Column,
+                            ..default()
+                        })
+                        .with_children(|t| {
+                            t.spawn((
+                                TradeText(TradeRole::DetailName),
+                                Text::new(""),
+                                style::text_font(13.0),
+                                TextColor(theme::TITLE),
+                            ));
+                            t.spawn((
+                                TradeText(TradeRole::DetailBody),
+                                Text::new(""),
+                                style::text_font(12.0),
+                                TextColor(theme::TEXT),
+                            ));
+                        });
+                    });
+                    d.spawn((
+                        TradeSpinnerRow,
+                        Node {
+                            display: Display::None,
+                            ..default()
+                        },
+                    ))
+                    .with_children(|row| {
+                        digit_spinner::spawn_row(row, digit_spinner::slots(), |s| {
+                            TradeText(TradeRole::Spinner(s))
+                        });
+                    });
+                });
+            });
         });
 }
 
-fn spawn_cell(p: &mut ChildSpawnerCommands, focus: TradeFocus, label: &str) {
+fn spawn_cell(
+    p: &mut ChildSpawnerCommands,
+    focus: TradeFocus,
+    icon: Option<Handle<Image>>,
+    width: f32,
+) {
     p.spawn((
         TradeCell { focus },
         Node {
-            min_width: Val::Px(40.0),
-            padding: UiRect::axes(Val::Px(4.0), Val::Px(2.0)),
+            width: Val::Px(width),
+            height: Val::Px(match focus {
+                TradeFocus::Gil => 18.0,
+                _ => CELL_PX,
+            }),
             border: UiRect::all(Val::Px(1.0)),
+            justify_content: JustifyContent::Center,
+            align_items: AlignItems::Center,
             ..default()
         },
         BorderColor::all(theme::CELL_EDGE),
-        BackgroundColor(Color::NONE),
+        BackgroundColor(theme::CELL_BG),
     ))
     .with_children(|c| {
+        if let (Some(handle), TradeFocus::Slot(slot)) = (icon, focus) {
+            c.spawn((
+                TradeCellIcon(slot),
+                Node {
+                    position_type: PositionType::Absolute,
+                    width: Val::Px(CELL_PX - 4.0),
+                    height: Val::Px(CELL_PX - 4.0),
+                    ..default()
+                },
+                ImageNode::new(handle),
+            ));
+        }
+        // The reference's OK/Cancel buttons carry small captions (17f frame 15).
+        let size = match focus {
+            TradeFocus::Ok | TradeFocus::Cancel => 10.0,
+            _ => 12.0,
+        };
         c.spawn((
-            Text::new(label.to_string()),
-            style::text_font(12.0),
+            TradeText(TradeRole::CellLabel(focus)),
+            Text::new(""),
+            style::text_font(size),
             TextColor(theme::TEXT),
         ));
     });
 }
 
-#[allow(clippy::type_complexity)]
-pub fn update_trade_window(
+/// The help line while the pane is open (17f frames 15, 34, 64).
+pub fn help_hint(trade: &TradeState) -> &'static str {
+    if trade.selector.is_some() {
+        "Specify the price."
+    } else if trade.picker.is_some() {
+        crate::hud::item_ui::NO_ITEM_PROMPT
+    } else {
+        ""
+    }
+}
+
+/// The item the detail box describes: the list's highlighted row, else the
+/// focused grid slot's item.
+fn detail_item(trade: &TradeState, rows: &[TradeItemRow]) -> Option<u16> {
+    match trade.picker {
+        Some(i) => rows.get(i).map(|r| r.item_no),
+        None => match trade.focus {
+            TradeFocus::Slot(i) => trade.slots[i].map(|s| s.item_no),
+            _ => None,
+        },
+    }
+}
+
+#[allow(clippy::type_complexity, clippy::too_many_arguments)]
+pub(crate) fn update_trade_window(
     state: Res<SceneState>,
     trade: Res<TradeState>,
-    mut panel_q: Query<&mut Node, With<TradePanel>>,
-    mut cell_q: Query<
-        (
-            &TradeCell,
-            &mut BorderColor,
-            &mut BackgroundColor,
-            &Children,
-        ),
-        Without<TradePanel>,
-    >,
-    mut text_q: Query<&mut Text, (Without<TradeStatusLine>, Without<TradeListRow>)>,
-    mut status_q: Query<&mut Text, (With<TradeStatusLine>, Without<TradeListRow>)>,
-    mut list_q: Query<(&TradeListRow, &mut Text, &mut TextColor), Without<TradeStatusLine>>,
+    dat_root: Res<crate::hud::item_dat_root::ItemDatRoot>,
+    mut icon_cache: ResMut<crate::hud::item_dat_root::ItemIconCache>,
+    mut images: ResMut<Assets<Image>>,
+    mut nodes: ParamSet<(
+        Query<&mut Node, With<TradePanel>>,
+        Query<&mut Node, With<TradeDetailCard>>,
+        Query<&mut Node, With<TradeSpinnerRow>>,
+    )>,
+    mut cell_q: Query<(&TradeCell, &mut BorderColor, &mut BackgroundColor), Without<TradeText>>,
+    mut text_q: Query<(&TradeText, &mut Text, &mut TextColor, Option<&mut BackgroundColor>)>,
+    mut icons: ParamSet<(
+        Query<(&TradeCellIcon, &mut ImageNode)>,
+        Query<(&TradeRowIcon, &mut ImageNode)>,
+        Query<&mut ImageNode, With<TradeDetailIcon>>,
+    )>,
 ) {
-    let Ok(mut panel) = panel_q.single_mut() else {
-        return;
-    };
-
-    if !trade.open {
-        if panel.display != Display::None {
-            panel.display = Display::None;
+    use crate::hud::item_ui::set_icon;
+    let want_display = if trade.open { Display::Flex } else { Display::None };
+    if let Ok(mut panel) = nodes.p0().single_mut() {
+        if panel.display != want_display {
+            panel.display = want_display;
         }
+    }
+    if !trade.open {
         return;
     }
-    if panel.display == Display::None {
-        panel.display = Display::Flex;
+    // The gil counter takes the detail box while a gil amount is being sized (17f 40).
+    let spinning = trade.selector.is_some();
+    let show = |on: bool| if on { Display::Flex } else { Display::None };
+    if let Ok(mut card) = nodes.p1().single_mut() {
+        if card.display != show(!spinning) {
+            card.display = show(!spinning);
+        }
+    }
+    if let Ok(mut row) = nodes.p2().single_mut() {
+        if row.display != show(spinning) {
+            row.display = show(spinning);
+        }
     }
 
-    for (cell, mut border, mut bg, children) in cell_q.iter_mut() {
-        let focused = cell.focus == trade.focus;
-
-        let want_border = if focused {
+    for (cell, mut border, mut bg) in cell_q.iter_mut() {
+        let want_border = if cell.focus == trade.focus && trade.picker.is_none() && !spinning {
             theme::CURSOR
         } else {
             theme::CELL_EDGE
@@ -574,95 +789,103 @@ pub fn update_trade_window(
         if border.left != want_border {
             *border = BorderColor::all(want_border);
         }
-
         let want_bg = match cell.focus {
-            TradeFocus::Slot(i) if trade.slots[i].is_some() => PLACED_TINT,
-            _ => Color::NONE,
+            TradeFocus::Gil => GIL_FIELD_BG,
+            _ => theme::CELL_BG,
         };
         if bg.0 != want_bg {
             bg.0 = want_bg;
         }
-
-        let want_text = cell_text(&trade, cell.focus);
-        if let Some(child) = children.first() {
-            if let Ok(mut text) = text_q.get_mut(*child) {
-                if **text != want_text {
-                    **text = want_text;
-                }
-            }
-        }
     }
 
-    let rows = trade_item_rows(&state.snapshot);
+    let snap: &SceneSnapshot = &state.snapshot;
+    let rows = trade_item_rows(snap);
     let start = list_window_start(trade.picker);
-    for (row, mut text, mut color) in list_q.iter_mut() {
-        let index = start + row.0;
-        let (want_text, want_color) = match rows.get(index) {
-            Some(item) => {
-                let cursor = trade.picker == Some(index);
-                let color = if is_placed(&trade, item.inv_slot) {
-                    PLACED_TINT
-                } else if !item.selectable {
-                    theme::MUTED
-                } else if cursor {
-                    theme::CURSOR
-                } else {
-                    theme::TEXT
-                };
-                let mark = if cursor { ">" } else { " " };
-                (
-                    format!("{mark}{}", crate::hud::auction::item_name(item.item_no)),
-                    color,
-                )
+    let table = icon_cache.table(&dat_root);
+    let name_of = |item_no: u16| {
+        crate::hud::bazaar_view::item_name(
+            item_no,
+            table
+                .as_ref()
+                .and_then(|t| crate::hud::item_detail::lookup_static(t, item_no))
+                .map(|s| s.name),
+        )
+    };
+    let shown = detail_item(&trade, &rows);
+    let (detail_name, detail_rows) = match shown {
+        Some(_) => crate::hud::item_ui::focus_detail(shown, None, snap, &dat_root, &mut icon_cache),
+        None => (String::new(), Vec::new()),
+    };
+
+    for (tag, mut text, mut color, background) in text_q.iter_mut() {
+        if let (Some(mut background), TradeRole::Spinner(slot)) = (background, tag.0) {
+            let want = match trade.selector.as_ref() {
+                Some(spin) => digit_spinner::slot_style(spin, slot, SpinnerUnit::Gil).2,
+                None => Color::NONE,
+            };
+            if background.0 != want {
+                background.0 = want;
             }
-            None => (String::new(), theme::TEXT),
+        }
+        let (want, want_color) = match tag.0 {
+            TradeRole::CellLabel(TradeFocus::Gil) => (format!("{} G", trade.gil), theme::TEXT),
+            TradeRole::CellLabel(TradeFocus::Ok) => ("OK".to_string(), theme::TEXT),
+            TradeRole::CellLabel(TradeFocus::Cancel) => ("Cancel".to_string(), theme::TEXT),
+            TradeRole::CellLabel(TradeFocus::Slot(i)) => match trade.slots[i] {
+                Some(item) if item.count > 1 => (item.count.to_string(), theme::TEXT),
+                _ => (String::new(), theme::TEXT),
+            },
+            TradeRole::RowName(i) => match rows.get(start + i) {
+                Some(item) => {
+                    let color = if is_placed(&trade, item.inv_slot) {
+                        PLACED_TINT
+                    } else if !item.selectable {
+                        theme::MUTED
+                    } else if trade.picker == Some(start + i) {
+                        theme::CURSOR
+                    } else {
+                        theme::TEXT
+                    };
+                    (name_of(item.item_no), color)
+                }
+                None => (String::new(), theme::TEXT),
+            },
+            TradeRole::CurrentGil => (
+                format!("{} G", crate::hud::delivery::current_gil(snap)),
+                theme::TEXT,
+            ),
+            TradeRole::DetailName => (detail_name.clone(), theme::TITLE),
+            TradeRole::DetailBody => (detail_rows.join("\n"), theme::TEXT),
+            TradeRole::Spinner(slot) => match trade.selector.as_ref() {
+                Some(spin) => {
+                    let (s, c, _) = digit_spinner::slot_style(spin, slot, SpinnerUnit::Gil);
+                    (s, c)
+                }
+                None => (String::new(), theme::TEXT),
+            },
         };
-        if **text != want_text {
-            **text = want_text;
+        if **text != want {
+            **text = want;
         }
         if color.0 != want_color {
             color.0 = want_color;
         }
     }
 
-    if let Ok(mut status) = status_q.single_mut() {
-        let want = status_text(&trade, &state.snapshot);
-        if **status != want {
-            **status = want;
-        }
+    for (icon, mut image) in icons.p0().iter_mut() {
+        let handle = trade.slots[icon.0]
+            .and_then(|s| icon_cache.ensure(s.item_no, &dat_root, &mut images));
+        set_icon(&mut image, handle);
     }
-}
-
-fn cell_text(trade: &TradeState, focus: TradeFocus) -> String {
-    match focus {
-        TradeFocus::Gil => format!("Gil: {}", trade.gil),
-        TradeFocus::Ok => "OK".to_string(),
-        TradeFocus::Cancel => "Cancel".to_string(),
-        TradeFocus::Slot(i) => match trade.slots[i] {
-            Some(item) if item.count > 1 => format!("#{} x{}", item.item_no, item.count),
-            Some(item) => format!("#{}", item.item_no),
-            None => "·".to_string(),
-        },
+    for (icon, mut image) in icons.p1().iter_mut() {
+        let handle = rows
+            .get(start + icon.0)
+            .and_then(|r| icon_cache.ensure(r.item_no, &dat_root, &mut images));
+        set_icon(&mut image, handle);
     }
-}
-
-fn status_text(trade: &TradeState, _snapshot: &SceneSnapshot) -> String {
-    if trade.picker.is_some() {
-        return "Select an item.".to_string();
-    }
-    match &trade.selector {
-        Some(spinner) => digit_spinner::slots()
-            .map(|slot| digit_spinner::slot_style(spinner, slot, SpinnerUnit::Gil).0)
-            .collect(),
-        None => match trade.focus {
-            TradeFocus::Slot(i) => match trade.slots[i] {
-                Some(item) => crate::hud::auction::item_name(item.item_no),
-                None => "Empty slot".to_string(),
-            },
-            TradeFocus::Gil => "Enter to edit gil".to_string(),
-            TradeFocus::Ok => "Confirm trade".to_string(),
-            TradeFocus::Cancel => "Cancel trade".to_string(),
-        },
+    if let Ok(mut image) = icons.p2().single_mut() {
+        let handle = shown.and_then(|item_no| icon_cache.ensure(item_no, &dat_root, &mut images));
+        set_icon(&mut image, handle);
     }
 }
 
@@ -1013,6 +1236,34 @@ mod tests {
         s.focus = TradeFocus::Ok;
         focus_down(&mut s);
         assert_eq!(s.focus, TradeFocus::Cancel);
+    }
+
+    /// 17f frames 15, 34, 64: the help line follows the pane's sub-state.
+    #[test]
+    fn help_hint_follows_the_pane_state() {
+        let mut s = TradeState::open(1);
+        assert_eq!(help_hint(&s), "");
+        s.picker = Some(0);
+        assert_eq!(help_hint(&s), "Select an item.");
+        s.picker = None;
+        begin_gil_entry(&mut s, 10);
+        assert_eq!(help_hint(&s), "Specify the price.");
+    }
+
+    /// The detail box shows the highlighted list row, else the focused slot's item.
+    #[test]
+    fn detail_item_prefers_the_list_row_then_the_slot() {
+        let rows = rows();
+        let mut s = TradeState::open(1);
+        assert_eq!(detail_item(&s, &rows), None);
+        s.slots[0] = Some(TradeSlotItem {
+            item_no: 77,
+            count: 1,
+            inv_slot: 9,
+        });
+        assert_eq!(detail_item(&s, &rows), Some(77));
+        s.picker = Some(0);
+        assert_eq!(detail_item(&s, &rows), Some(rows[0].item_no));
     }
 
     #[test]
