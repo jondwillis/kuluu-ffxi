@@ -2254,7 +2254,11 @@ impl SessionState {
                                 existing.ready = ready;
                             }
                         } else {
-                            entry.slots.push(slot.clone());
+                            // Keep slot order: the Items (Manual) and Trade
+                            // lists show the bag by ascending slot index
+                            // (artifacts/zdd13-order-20261030).
+                            let at = entry.slots.partition_point(|s| s.index < slot.index);
+                            entry.slots.insert(at, slot.clone());
                         }
                     }
                     InventoryUpdate::QuantityChanged {

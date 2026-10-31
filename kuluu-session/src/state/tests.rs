@@ -1584,6 +1584,45 @@ fn inventory_fold_slot_changed_inserts_then_updates_then_removes() {
 }
 
 #[test]
+fn inventory_fold_keeps_slots_in_index_order() {
+    // LSB's zone-in flood sends equipped items first; the bag lists by slot
+    // (artifacts/zdd13-order-20261030).
+    let mut s = SessionState::default();
+    for (index, item_no) in [
+        (3u8, 12631u16),
+        (4, 12754),
+        (2, 12883),
+        (1, 13005),
+        (6, 536),
+        (5, 16534),
+    ] {
+        s.apply_event(&AgentEvent::InventoryUpdated {
+            container: 0,
+            update: InventoryUpdate::SlotChanged {
+                slot: ItemSlot {
+                    index,
+                    item_no,
+                    quantity: 1,
+                    locked: false,
+                    unselectable: false,
+                    price: 0,
+                    charges_remaining: None,
+                    next_use_vana_ts: None,
+                    use_delay_end_vana_ts: None,
+                    ready: None,
+                },
+            },
+        });
+    }
+    let order: Vec<u8> = s.inventory.containers[&0]
+        .slots
+        .iter()
+        .map(|s| s.index)
+        .collect();
+    assert_eq!(order, [1, 2, 3, 4, 5, 6]);
+}
+
+#[test]
 fn inventory_fold_item_list_after_item_attr_keeps_charge_state() {
     let mut s = SessionState::default();
     let charged = ItemSlot {
