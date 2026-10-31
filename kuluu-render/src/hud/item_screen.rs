@@ -678,7 +678,23 @@ pub(crate) fn update_item_screen(
         active_bag.0 = ffxi_proto::map::container::LOC_INVENTORY;
     }
 
-    let rows = list_rows(snap, screen_mode, active_bag.0, &sort);
+    let mut rows = list_rows(snap, screen_mode, active_bag.0, &sort);
+    // The bag lists items by their DAT menu name ("Adventurer Cpn.";
+    // zdd15-detail frame 04). The Usable list is unobserved.
+    if matches!(screen_mode, ItemScreenMode::Inventory) {
+        if let Some(table) = icon_cache.table(&dat_root) {
+            for row in &mut rows {
+                let dat_name = row
+                    .action
+                    .item_no()
+                    .and_then(|n| table.lookup(n))
+                    .map(|s| s.name);
+                if let Some(name) = dat_name.filter(|n| !n.is_empty()) {
+                    row.label = name;
+                }
+            }
+        }
+    }
     let total = rows.len();
     let cursor = items_cursor(&mode);
     viewport.follow(cursor, total);
