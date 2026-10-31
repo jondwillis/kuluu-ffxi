@@ -270,6 +270,19 @@ pub(super) fn confirm_menu_at_cursor(
         return None;
     }
 
+    // Book Options Confirm replaces Options with the editor grid, so Escape
+    // returns to the book list (zdd8-macros frames 07, 57). The editor sync
+    // picks the active set and the remembered slot.
+    if let MenuKind::MacroBookOptions { book } = kind {
+        if cursor == 0 {
+            if let Some(level) = stack.current_mut() {
+                level.kind = MenuKind::MacroEditor { book, set: 0 };
+                level.cursor = 0;
+            }
+            return None;
+        }
+    }
+
     // A book or set row opens its Options for that zero-based index.
     match kind {
         MenuKind::MacroBooks { page } => {
@@ -810,6 +823,32 @@ pub(super) fn handle_menu_key(
             let level = stack.current_mut()?;
             let next = cursor + 1;
             level.cursor = if next >= end { start } else { next };
+            return None;
+        }
+    }
+
+    // Macro editor grid (zdd8-macros frames 09-20): arrows move the slot and
+    // page sets; PageUp/PageDown and Confirm do nothing yet; Escape falls
+    // through to the generic pop.
+    if let MenuKind::MacroEditor { book, set } = kind {
+        use kuluu_render::hud::macro_editor::{editor_step, GridKey};
+        let grid_key = [
+            (Action::NavUp, GridKey::Up),
+            (Action::NavDown, GridKey::Down),
+            (Action::NavLeft, GridKey::Left),
+            (Action::NavRight, GridKey::Right),
+        ]
+        .into_iter()
+        .find(|(action, _)| bindings.matches_logical(*action, key))
+        .map(|(_, grid_key)| grid_key);
+        if let Some(grid_key) = grid_key {
+            let (set, cursor) = editor_step(set, cursor, grid_key);
+            let level = stack.current_mut()?;
+            level.kind = MenuKind::MacroEditor { book, set };
+            level.cursor = cursor;
+            return None;
+        }
+        if !bindings.matches_logical(Action::NavCancel, key) {
             return None;
         }
     }
@@ -1568,12 +1607,23 @@ mod menu_key_tests {
         key(&mut harness, &mut stack, Key::ArrowLeft, KeyCode::ArrowLeft);
         key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
         assert_eq!(top(&stack), (MenuKind::MacroBookOptions { book: 39 }, 0));
-        for _ in 0..5 {
+        key(&mut harness, &mut stack, Key::ArrowDown, KeyCode::ArrowDown);
+        for _ in 1..5 {
             key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
             assert_eq!(top(&stack).0, MenuKind::MacroBookOptions { book: 39 }, "inert");
             key(&mut harness, &mut stack, Key::ArrowDown, KeyCode::ArrowDown);
         }
         assert_eq!(top(&stack).1, 0, "five options wrap");
+        // Confirm opens the editor in place of Options (zdd8-macros 07, 09-20).
+        key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
+        assert_eq!(top(&stack), (MenuKind::MacroEditor { book: 39, set: 0 }, 0));
+        key(&mut harness, &mut stack, Key::ArrowUp, KeyCode::ArrowUp);
+        assert_eq!(top(&stack), (MenuKind::MacroEditor { book: 39, set: 9 }, 10));
+        key(&mut harness, &mut stack, Key::ArrowLeft, KeyCode::ArrowLeft);
+        assert_eq!(top(&stack), (MenuKind::MacroEditor { book: 39, set: 9 }, 19));
+        key(&mut harness, &mut stack, Key::PageDown, KeyCode::PageDown);
+        key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
+        assert_eq!(top(&stack), (MenuKind::MacroEditor { book: 39, set: 9 }, 19));
         assert!(harness._cmd_rx.try_recv().is_err(), "nothing is sent");
         key(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
         assert_eq!(top(&stack), (MenuKind::MacroBooks { page: 1 }, 19));

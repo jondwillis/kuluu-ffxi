@@ -567,7 +567,12 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     app.add_plugins((
         crate::macro_store::MacroStorePlugin,
         kuluu_render::hud::macro_bar::MacroBarPlugin,
+        kuluu_render::hud::macro_editor::MacroEditorPlugin,
     ));
+    app.configure_sets(
+        Update,
+        kuluu_render::hud::macro_editor::MacroEditorSyncSet.after(text_input::text_input_system),
+    );
 
     // The dispatcher's plugin command groups; party input is selectable
     // (kuluu-next-5te.2) and present in every native profile.

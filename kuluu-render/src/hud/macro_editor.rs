@@ -1,0 +1,370 @@
+//! Macro book editor grid (kuluu-next-zdd.8.2).
+//!
+//! Observed in artifacts/zdd8-macros-20261031 frames 07-20 and 64-68: book
+//! Options Confirm opens two rows of ten buttons at the top, Ctrl1-0 over
+//! Alt1-0. Left/Right wrap within a row. Down from Ctrl goes to Alt; Down from
+//! Alt goes to the next set's Ctrl row. Up mirrors it through the previous
+//! set's Alt row. Sets wrap 1..10. The set shown becomes the active set, and
+//! the editor reopens on it with the last slot. Escape returns to the book
+//! list. The help names the cursor macro ("Edit Macros" when empty) and the
+//! set. An Options box ("+ : Button Edit": Copy, Paste, Delete) sits at the
+//! right; its actions belong to kuluu-next-zdd.8.4.
+use bevy::prelude::*;
+
+use crate::hud::item_ui::{framed_box, text_font, theme};
+use crate::hud::macro_bar::{MacroLibrary, MacroRow, SETS_PER_BOOK, SLOTS_PER_ROW};
+use crate::input_mode::{InputMode, MenuKind};
+
+pub const EDITOR_EMPTY_TITLE: &str = "Edit Macros";
+pub const BUTTON_EDIT_LABEL: &str = "+ : Button Edit";
+pub const BUTTON_EDIT_OPTIONS: &[&str] = &["Copy", "Paste", "Delete"];
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GridKey {
+    Up,
+    Down,
+    Left,
+    Right,
+}
+
+/// One grid move: the new set and cursor (`row * 10 + column`).
+pub fn editor_step(set: u8, cursor: usize, key: GridKey) -> (u8, usize) {
+    let cols = usize::from(SLOTS_PER_ROW);
+    let (row, col) = (cursor / cols % 2, cursor % cols);
+    let prev_set = (set + SETS_PER_BOOK - 1) % SETS_PER_BOOK;
+    let next_set = (set + 1) % SETS_PER_BOOK;
+    match key {
+        GridKey::Left => (set, row * cols + (col + cols - 1) % cols),
+        GridKey::Right => (set, row * cols + (col + 1) % cols),
+        GridKey::Down if row == 0 => (set, cols + col),
+        GridKey::Down => (next_set, col),
+        GridKey::Up if row == 1 => (set, col),
+        GridKey::Up => (prev_set, cols + col),
+    }
+}
+
+/// The editor's help title and text while it is on top.
+#[derive(Resource, Debug, Clone, Default, PartialEq, Eq)]
+pub struct MacroEditorHelp(pub Option<(String, String)>);
+
+/// The last grid slot, restored when the editor reopens (frames 64-68).
+#[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct MacroEditorMemory {
+    pub slot: usize,
+}
+
+/// Hosts order this after the menu keys run, so a freshly opened editor and
+/// a set change show the right set in the same frame.
+#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
+pub struct MacroEditorSyncSet;
+
+#[derive(Component)]
+struct MacroGridRoot;
+
+#[derive(Component)]
+struct MacroGridOptions;
+
+#[derive(Component, Clone, Copy)]
+struct GridCell(usize);
+
+#[derive(Component, Clone, Copy)]
+struct GridName(usize);
+
+#[derive(Component, Clone, Copy)]
+struct GridKeyLabel(usize);
+
+const CELL_W: f32 = 84.0;
+const CELL_H: f32 = 36.0;
+
+/// Presents the editor grid over [`MacroLibrary`] and keeps the library's
+/// active set and the slot memory in step with the editor level.
+pub struct MacroEditorPlugin;
+
+impl Plugin for MacroEditorPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<MacroLibrary>()
+            .init_resource::<MacroEditorHelp>()
+            .init_resource::<MacroEditorMemory>()
+            .add_systems(Startup, spawn_macro_grid)
+            .add_systems(
+                Update,
+                (sync_macro_editor, update_macro_grid)
+                    .chain()
+                    .in_set(MacroEditorSyncSet),
+            );
+    }
+}
+
+/// The editor level on top: (book, set, cursor).
+fn editor_on_top(mode: &InputMode) -> Option<(u8, u8, usize)> {
+    match mode {
+        InputMode::Menu(stack) => stack.current().and_then(|l| match l.kind {
+            MenuKind::MacroEditor { book, set } => Some((book, set, l.cursor)),
+            _ => None,
+        }),
+        _ => None,
+    }
+}
+
+fn sync_macro_editor(
+    mut mode: ResMut<InputMode>,
+    mut library: ResMut<MacroLibrary>,
+    mut memory: ResMut<MacroEditorMemory>,
+    mut help: ResMut<MacroEditorHelp>,
+    mut was_open: Local<bool>,
+) {
+    let Some((book, set, cursor)) = editor_on_top(mode.bypass_change_detection()) else {
+        *was_open = false;
+        if help.0.is_some() {
+            help.0 = None;
+        }
+        return;
+    };
+    let (set, cursor) = if *was_open {
+        (set, cursor)
+    } else {
+        // A fresh editor opens on the active set and the remembered slot.
+        *was_open = true;
+        let (set, slot) = (library.set, memory.slot);
+        if let InputMode::Menu(stack) = &mut *mode {
+            if let Some(level) = stack.current_mut() {
+                level.kind = MenuKind::MacroEditor { book, set };
+                level.cursor = slot;
+            }
+        }
+        (set, slot)
+    };
+    if library.book != book || library.set != set {
+        library.book = book;
+        library.set = set;
+    }
+    memory.slot = cursor;
+    let title = library
+        .active_macro(cursor)
+        .map(|m| m.name.clone())
+        .filter(|n| !n.is_empty())
+        .unwrap_or_else(|| EDITOR_EMPTY_TITLE.to_string());
+    let next = Some((title, library.set_caption()));
+    if help.0 != next {
+        help.0 = next;
+    }
+}
+
+fn spawn_macro_grid(mut commands: Commands) {
+    commands
+        .spawn((
+            crate::components::InGameEntity,
+            MacroGridRoot,
+            Node {
+                position_type: PositionType::Absolute,
+                top: Val::Px(48.0),
+                left: Val::Px(8.0),
+                flex_direction: FlexDirection::Column,
+                row_gap: Val::Px(2.0),
+                display: Display::None,
+                ..default()
+            },
+            ZIndex(crate::hud::item_ui::WINDOW_Z),
+        ))
+        .with_children(|grid| {
+            for row in [MacroRow::Ctrl, MacroRow::Alt] {
+                grid.spawn(Node {
+                    flex_direction: FlexDirection::Row,
+                    column_gap: Val::Px(2.0),
+                    ..default()
+                })
+                .with_children(|cells| {
+                    for col in 0..SLOTS_PER_ROW {
+                        let slot = row.base() + usize::from(col);
+                        let (mut node, bg, border) = framed_box();
+                        node.width = Val::Px(CELL_W);
+                        node.height = Val::Px(CELL_H);
+                        node.flex_direction = FlexDirection::Column;
+                        node.justify_content = JustifyContent::SpaceBetween;
+                        cells
+                            .spawn((GridCell(slot), node, bg, border))
+                            .with_children(|cell| {
+                                cell.spawn((
+                                    GridName(slot),
+                                    Text::new(""),
+                                    text_font(12.0),
+                                    TextColor(theme::TEXT),
+                                    TextLayout::no_wrap(),
+                                ));
+                                cell.spawn((
+                                    GridKeyLabel(slot),
+                                    Text::new(row.slot_label(col)),
+                                    text_font(10.0),
+                                    TextColor(theme::MUTED),
+                                    Node {
+                                        align_self: AlignSelf::FlexEnd,
+                                        ..default()
+                                    },
+                                ));
+                            });
+                    }
+                });
+            }
+        });
+
+    let (mut node, bg, border) = framed_box();
+    node.position_type = PositionType::Absolute;
+    node.top = Val::Px(120.0);
+    node.right = Val::Px(8.0);
+    node.flex_direction = FlexDirection::Column;
+    node.display = Display::None;
+    commands
+        .spawn((
+            crate::components::InGameEntity,
+            MacroGridOptions,
+            node,
+            bg,
+            border,
+            ZIndex(crate::hud::item_ui::WINDOW_Z),
+        ))
+        .with_children(|p| {
+            p.spawn((
+                Text::new("Options"),
+                text_font(13.0),
+                TextColor(theme::TITLE),
+            ));
+            p.spawn((
+                Text::new(BUTTON_EDIT_LABEL),
+                text_font(12.0),
+                TextColor(theme::MUTED),
+            ));
+            for label in BUTTON_EDIT_OPTIONS {
+                p.spawn((
+                    Text::new(format!("  {label}")),
+                    text_font(12.0),
+                    TextColor(theme::TEXT),
+                ));
+            }
+        });
+}
+
+#[allow(clippy::type_complexity)]
+fn update_macro_grid(
+    mode: Res<InputMode>,
+    library: Res<MacroLibrary>,
+    mut root_q: Query<&mut Node, (With<MacroGridRoot>, Without<MacroGridOptions>)>,
+    mut options_q: Query<&mut Node, (With<MacroGridOptions>, Without<MacroGridRoot>)>,
+    mut cell_q: Query<(&GridCell, &mut BackgroundColor)>,
+    mut name_q: Query<(&GridName, &mut Text), Without<GridKeyLabel>>,
+    mut key_q: Query<(&GridKeyLabel, &mut TextColor), Without<GridName>>,
+) {
+    let open = editor_on_top(&mode);
+    let display = if open.is_some() {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    for mut node in root_q.iter_mut().chain(options_q.iter_mut()) {
+        if node.display != display {
+            node.display = display;
+        }
+    }
+    let Some((_, _, cursor)) = open else {
+        return;
+    };
+    if !mode.is_changed() && !library.is_changed() {
+        return;
+    }
+    for (cell, mut bg) in &mut cell_q {
+        bg.0 = if cell.0 == cursor {
+            theme::CURSOR_BG
+        } else {
+            theme::CELL_BG
+        };
+    }
+    for (name, mut text) in &mut name_q {
+        let label = library
+            .active_macro(name.0)
+            .map(|m| m.name.clone())
+            .unwrap_or_default();
+        if **text != label {
+            **text = label;
+        }
+    }
+    for (key, mut color) in &mut key_q {
+        color.0 = if key.0 == cursor {
+            theme::CURSOR
+        } else {
+            theme::MUTED
+        };
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::input_mode::MenuStack;
+
+    /// Frames 09-20: row wrap, row changes, and set paging through the edges.
+    #[test]
+    fn grid_moves_wrap_rows_and_page_sets() {
+        assert_eq!(editor_step(0, 0, GridKey::Right), (0, 1));
+        assert_eq!(editor_step(0, 1, GridKey::Down), (0, 11));
+        assert_eq!(editor_step(0, 11, GridKey::Left), (0, 10));
+        assert_eq!(editor_step(0, 10, GridKey::Left), (0, 19));
+        assert_eq!(editor_step(0, 19, GridKey::Up), (0, 9));
+        assert_eq!(editor_step(0, 9, GridKey::Up), (9, 19));
+        assert_eq!(editor_step(9, 19, GridKey::Down), (0, 9));
+        assert_eq!(editor_step(0, 9, GridKey::Right), (0, 0));
+    }
+
+    fn app() -> App {
+        let mut app = App::new();
+        app.insert_resource(InputMode::World);
+        app.add_plugins(MacroEditorPlugin);
+        app
+    }
+
+    fn open(app: &mut App, book: u8) {
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::MacroBooks { page: 0 });
+        stack.push(MenuKind::MacroEditor { book, set: 0 });
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+    }
+
+    fn top(app: &App) -> (MenuKind, usize) {
+        match app.world().resource::<InputMode>() {
+            InputMode::Menu(stack) => stack.current().map(|l| (l.kind, l.cursor)).unwrap(),
+            _ => panic!("menu closed"),
+        }
+    }
+
+    /// Frames 64-68: the editor reopens on the active set with the last slot,
+    /// and the set shown becomes the active set.
+    #[test]
+    fn editor_reopens_on_the_active_set_and_last_slot() {
+        let mut app = app();
+        app.world_mut().resource_mut::<MacroLibrary>().set = 9;
+        app.world_mut().resource_mut::<MacroEditorMemory>().slot = 14;
+        open(&mut app, 2);
+        app.update();
+        assert_eq!(top(&app), (MenuKind::MacroEditor { book: 2, set: 9 }, 14));
+        let library = app.world().resource::<MacroLibrary>();
+        assert_eq!((library.book, library.set), (2, 9));
+        assert_eq!(
+            app.world().resource::<MacroEditorHelp>().0,
+            Some((
+                "Edit Macros".to_string(),
+                "Macro Set Book03 (#10)".to_string()
+            ))
+        );
+
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            let level = stack.current_mut().unwrap();
+            level.kind = MenuKind::MacroEditor { book: 2, set: 0 };
+            level.cursor = 3;
+        }
+        app.update();
+        assert_eq!(app.world().resource::<MacroLibrary>().set, 0);
+        assert_eq!(app.world().resource::<MacroEditorMemory>().slot, 3);
+
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.update();
+        assert_eq!(app.world().resource::<MacroEditorHelp>().0, None);
+    }
+}

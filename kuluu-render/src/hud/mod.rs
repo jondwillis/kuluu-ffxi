@@ -31,6 +31,7 @@ pub mod list_view;
 #[cfg(feature = "enhanced-shutdown-counter")]
 pub mod logout_countdown;
 pub mod macro_bar;
+pub mod macro_editor;
 pub mod macro_menu;
 // Depends on `crate::minimap`, which is itself gated off wasm (lib.rs).
 pub mod graphics_debug;

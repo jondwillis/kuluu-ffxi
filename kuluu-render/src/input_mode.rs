@@ -391,6 +391,13 @@ pub enum MenuKind {
         book: u8,
     },
 
+    /// Macro editor grid (mcr1edlo/mcr2edlo) for a zero-based book and set;
+    /// the cursor is the slot, Ctrl1-0 then Alt1-0 (kuluu-next-zdd.8.2).
+    MacroEditor {
+        book: u8,
+        set: u8,
+    },
+
     /// Equipment set list (mcres20), 20 sets per page.
     EquipSets {
         page: u8,

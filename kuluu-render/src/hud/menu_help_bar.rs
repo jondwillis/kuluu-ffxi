@@ -457,6 +457,19 @@ pub fn update_menu_help_bar(
                             hint: SORT_CONFIRM_HINT.to_string(),
                         }
                     }
+                    // zdd8-macros frames 08-20.
+                    None if matches!(l.kind, MenuKind::MacroEditor { .. }) => {
+                        let (title, hint) = sources
+                            .macro_editor
+                            .as_ref()
+                            .and_then(|help| help.0.clone())
+                            .unwrap_or_default();
+                        BarContent {
+                            title,
+                            counter: String::new(),
+                            hint,
+                        }
+                    }
                     None => match crate::hud::macro_menu::macro_help(l.kind, l.cursor) {
                         Some((title, hint)) => BarContent {
                             title,
@@ -628,6 +641,7 @@ pub struct HelpSources<'w> {
     currency_text: Option<Res<'w, crate::hud::currencies::CurrencyText>>,
     trade: Option<Res<'w, crate::hud::trade::TradeState>>,
     macro_bar: Option<Res<'w, crate::hud::macro_bar::MacroBarHelp>>,
+    macro_editor: Option<Res<'w, crate::hud::macro_editor::MacroEditorHelp>>,
 }
 
 struct BarContent {
