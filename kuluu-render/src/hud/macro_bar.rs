@@ -68,6 +68,8 @@ pub struct MacroLibrary {
     pub book_names: Vec<String>,
     pub book: u8,
     pub set: u8,
+    /// Set indices edited since the host last saved them.
+    pub dirty: Vec<u16>,
 }
 
 impl MacroLibrary {
@@ -81,6 +83,21 @@ impl MacroLibrary {
             .get(&Self::set_index(self.book, self.set))?
             .get(slot)
             .filter(|m| !m.is_empty())
+    }
+
+    /// Replace one macro and mark its set for saving.
+    pub fn store_macro(&mut self, book: u8, set: u8, slot: usize, value: Macro) {
+        let index = Self::set_index(book, set);
+        let macros = self
+            .sets
+            .entry(index)
+            .or_insert_with(|| vec![Macro::default(); MACROS_PER_SET]);
+        if let Some(target) = macros.get_mut(slot) {
+            *target = value;
+        }
+        if !self.dirty.contains(&index) {
+            self.dirty.push(index);
+        }
     }
 
     pub fn book_name(&self, book: u8) -> String {

@@ -795,6 +795,9 @@ pub(super) fn apply_slash_outcome(
                 kuluu_render::MenuKind::MacroEditor { book, set } => {
                     format!("MacroEditor({book}, {set})").into()
                 }
+                kuluu_render::MenuKind::MacroEdit { book, set, slot } => {
+                    format!("MacroEdit({book}, {set}, {slot})").into()
+                }
                 kuluu_render::MenuKind::EquipSets { page } => format!("EquipSets({page})").into(),
                 kuluu_render::MenuKind::EquipSetOptions { set } => {
                     format!("EquipSetOptions({set})").into()

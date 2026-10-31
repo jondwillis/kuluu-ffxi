@@ -828,8 +828,8 @@ pub(super) fn handle_menu_key(
     }
 
     // Macro editor grid (zdd8-macros frames 09-20): arrows move the slot and
-    // page sets; PageUp/PageDown and Confirm do nothing yet; Escape falls
-    // through to the generic pop.
+    // page sets; PageUp/PageDown do nothing; Escape falls through to the
+    // generic pop.
     if let MenuKind::MacroEditor { book, set } = kind {
         use kuluu_render::hud::macro_editor::{editor_step, GridKey};
         let grid_key = [
@@ -846,6 +846,16 @@ pub(super) fn handle_menu_key(
             let level = stack.current_mut()?;
             level.kind = MenuKind::MacroEditor { book, set };
             level.cursor = cursor;
+            return None;
+        }
+        // Enter opens the slot's edit window on Prev (frames 21-22);
+        // MacroInputPlugin owns its keys.
+        if bindings.matches_logical(Action::NavConfirm, key) {
+            stack.push(MenuKind::MacroEdit {
+                book,
+                set,
+                slot: cursor as u8,
+            });
             return None;
         }
         if !bindings.matches_logical(Action::NavCancel, key) {
@@ -1622,8 +1632,21 @@ mod menu_key_tests {
         key(&mut harness, &mut stack, Key::ArrowLeft, KeyCode::ArrowLeft);
         assert_eq!(top(&stack), (MenuKind::MacroEditor { book: 39, set: 9 }, 19));
         key(&mut harness, &mut stack, Key::PageDown, KeyCode::PageDown);
-        key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
         assert_eq!(top(&stack), (MenuKind::MacroEditor { book: 39, set: 9 }, 19));
+        // Enter opens the slot's edit window on Prev (frames 21-22).
+        key(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
+        assert_eq!(
+            top(&stack),
+            (
+                MenuKind::MacroEdit {
+                    book: 39,
+                    set: 9,
+                    slot: 19
+                },
+                0
+            )
+        );
+        stack.pop();
         assert!(harness._cmd_rx.try_recv().is_err(), "nothing is sent");
         key(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
         assert_eq!(top(&stack), (MenuKind::MacroBooks { page: 1 }, 19));

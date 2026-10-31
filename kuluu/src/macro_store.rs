@@ -52,6 +52,45 @@ pub fn decode_set(bytes: &[u8]) -> Result<Vec<Macro>> {
         .collect())
 }
 
+/// Header bytes 4..8 differ between files the reference writes, even in one
+/// save (artifacts/zdd83-ref-20261031). The reference loaded a set with this
+/// value; their meaning is unobserved.
+const HEADER_TAG: [u8; 4] = [0x5b, 0x84, 0xa8, 0xc4];
+
+fn latin1_bytes(text: &str, field_len: usize) -> Vec<u8> {
+    let mut bytes: Vec<u8> = text
+        .chars()
+        .filter_map(|c| u8::try_from(u32::from(c)).ok())
+        .take(field_len - 1)
+        .collect();
+    bytes.resize(field_len, 0);
+    bytes
+}
+
+fn md5_of(bytes: &[u8]) -> [u8; 16] {
+    use md5::{Digest, Md5};
+    Md5::digest(bytes).into()
+}
+
+/// Encode one set the way the reference writes `mcr{n}.dat`.
+pub fn encode_set(macros: &[Macro]) -> Vec<u8> {
+    let mut body = Vec::with_capacity(SET_FILE_LEN - HEADER_LEN);
+    for slot in 0..MACROS_PER_SET {
+        let m = macros.get(slot).cloned().unwrap_or_default();
+        body.extend_from_slice(&[0; 4]);
+        for line in &m.lines {
+            body.extend(latin1_bytes(line, LINE_LEN));
+        }
+        body.extend(latin1_bytes(&m.name, NAME_LEN));
+    }
+    let mut bytes = Vec::with_capacity(SET_FILE_LEN);
+    bytes.extend_from_slice(&1u32.to_le_bytes());
+    bytes.extend_from_slice(&HEADER_TAG);
+    bytes.extend_from_slice(&md5_of(&body));
+    bytes.extend(body);
+    bytes
+}
+
 /// Decode `mcr.ttl` or `mcr_2.ttl`: 20 book names.
 pub fn decode_book_names(bytes: &[u8]) -> Result<Vec<String>> {
     let body = body(bytes, HEADER_LEN + BOOKS_PER_TITLE_FILE * BOOK_NAME_LEN)?;
@@ -130,14 +169,40 @@ pub fn sync_macro_library(
     };
 }
 
+/// Write the sets the editor changed, atomically, to the character's folder.
+pub fn save_dirty_sets(dat_root: Res<ItemDatRoot>, mut library: ResMut<MacroLibrary>) {
+    if library.dirty.is_empty() {
+        return;
+    }
+    let (Some(root), Some(id)) = (dat_root.0.as_deref(), library.char_id) else {
+        return;
+    };
+    let dir = user_dir(root.root(), id);
+    for index in std::mem::take(&mut library.dirty) {
+        let Some(set) = library.sets.get(&index) else {
+            continue;
+        };
+        let path = dir.join(set_file_name(index));
+        let tmp = path.with_extension("dat.tmp");
+        let written = std::fs::create_dir_all(&dir)
+            .and_then(|()| std::fs::write(&tmp, encode_set(set)))
+            .and_then(|()| std::fs::rename(&tmp, &path));
+        if let Err(e) = written {
+            tracing::warn!(path = %path.display(), error = %e, "macros: save failed");
+        }
+    }
+}
+
 /// Host storage for the macro palette: the retail files in the install's
 /// USER folder, shared with the reference as retail shares them.
 pub struct MacroStorePlugin;
 
 impl Plugin for MacroStorePlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<MacroLibrary>()
-            .add_systems(Update, sync_macro_library.run_if(has_dat_root));
+        app.init_resource::<MacroLibrary>().add_systems(
+            Update,
+            (sync_macro_library, save_dirty_sets).run_if(has_dat_root),
+        );
     }
 }
 
@@ -177,6 +242,19 @@ mod tests {
         assert_eq!(set[0].lines[0], "/party <t> sighted!");
         assert_eq!(set[14].lines[1], "/wait 3");
         assert!(set[4].is_empty());
+    }
+
+    /// A saved set decodes to what was stored, with a valid MD5 header.
+    #[test]
+    fn encoded_sets_round_trip_with_md5() {
+        let mut set = vec![Macro::default(); MACROS_PER_SET];
+        set[14].name = "KTé".to_string();
+        set[14].lines[0] = "/echo kuluu macro".to_string();
+        let bytes = encode_set(&set);
+        assert_eq!(bytes.len(), SET_FILE_LEN);
+        assert_eq!(&bytes[..8], &[1, 0, 0, 0, 0x5b, 0x84, 0xa8, 0xc4]);
+        assert_eq!(&bytes[8..24], &md5_of(&bytes[24..]));
+        assert_eq!(decode_set(&bytes).unwrap(), set);
     }
 
     #[test]

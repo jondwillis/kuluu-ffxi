@@ -656,7 +656,7 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
         | MenuKind::EquipSets { .. }
         | MenuKind::EquipSetOptions { .. } => super::macro_menu::macro_entries(kind).unwrap_or(&[]),
         // Drawn by `hud::macro_editor`; the keys move a 2x10 grid.
-        MenuKind::MacroEditor { .. } => &[],
+        MenuKind::MacroEditor { .. } | MenuKind::MacroEdit { .. } => &[],
         MenuKind::EmoteList => &[],
         MenuKind::GraphicsDlss => &[],
         // The Map screen renders its own bespoke panes; it has no generic list.
@@ -696,7 +696,7 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         | MenuKind::EquipSetOptions { .. } => {
             super::macro_menu::macro_title(kind).unwrap_or("Macro")
         }
-        MenuKind::MacroEditor { .. } => "Macro",
+        MenuKind::MacroEditor { .. } | MenuKind::MacroEdit { .. } => "Macro",
         MenuKind::EmoteList => "Emote List",
         MenuKind::GraphicsDlss => "DLSS Config",
         MenuKind::Map => "Map",
@@ -742,6 +742,7 @@ pub fn renders_bespoke_screen(kind: MenuKind) -> bool {
             | MenuKind::Map
             | MenuKind::Currencies { .. }
             | MenuKind::MacroEditor { .. }
+            | MenuKind::MacroEdit { .. }
     )
 }
 

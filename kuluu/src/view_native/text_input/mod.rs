@@ -260,8 +260,8 @@ use kuluu_session::state::{ActionKind, AgentCommand, CheckKind, ReqLogoutKind};
 /// commit lands the new one); only a picker with no pending switch closes on
 /// the main target going away.
 /// Keys a modal world owner that ran before [`text_input_system`] consumed
-/// this frame (e.g. `DeathUiPlugin`'s KO prompt). The World handler skips
-/// them; `text_input_system` clears the set every frame.
+/// this frame (e.g. `DeathUiPlugin`'s KO prompt). The World and Menu handlers
+/// skip them; `text_input_system` clears the set every frame.
 #[derive(Resource, Default)]
 pub struct WorldKeyClaims(Vec<Key>);
 
@@ -390,6 +390,14 @@ pub(crate) fn text_input_system(
             // Skipped above: ChatInputPlugin's chat_input_system owns these keys.
             InputMode::Chat(_) => {}
             InputMode::Menu(stack) => {
+                // MacroInputPlugin's edit window owns these keys.
+                if claimed.contains(&ev.logical_key)
+                    || stack
+                        .current()
+                        .is_some_and(|l| matches!(l.kind, MenuKind::MacroEdit { .. }))
+                {
+                    continue;
+                }
                 if root_trade_request(
                     &ev.logical_key,
                     &bindings,

@@ -458,7 +458,11 @@ pub fn update_menu_help_bar(
                         }
                     }
                     // zdd8-macros frames 08-20.
-                    None if matches!(l.kind, MenuKind::MacroEditor { .. }) => {
+                    None if matches!(
+                        l.kind,
+                        MenuKind::MacroEditor { .. } | MenuKind::MacroEdit { .. }
+                    ) =>
+                    {
                         let (title, hint) = sources
                             .macro_editor
                             .as_ref()

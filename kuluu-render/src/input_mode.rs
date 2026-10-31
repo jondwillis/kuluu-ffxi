@@ -398,6 +398,14 @@ pub enum MenuKind {
         set: u8,
     },
 
+    /// Macro edit window (`macro`) for one slot of a book's set; the cursor
+    /// is the field: Prev, Next, Name, Lines 1-6 (kuluu-next-zdd.8.3).
+    MacroEdit {
+        book: u8,
+        set: u8,
+        slot: u8,
+    },
+
     /// Equipment set list (mcres20), 20 sets per page.
     EquipSets {
         page: u8,

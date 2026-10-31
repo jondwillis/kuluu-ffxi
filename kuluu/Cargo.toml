@@ -134,6 +134,7 @@ kuluu-session = { path = "../kuluu-session" }
 ffxi-pol = { path = "../ffxi-pol" }
 ffxi-proto = { path = "../ffxi-proto" }
 ffxi-vocab = { path = "../ffxi-vocab" }
+md-5.workspace = true
 kuluu-nav = { path = "../kuluu-nav" }
 ffxi-nav-recast = { path = "../ffxi-nav-recast" }
 ffxi-dat = { path = "../ffxi-dat" }

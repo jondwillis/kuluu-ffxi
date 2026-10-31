@@ -12,12 +12,99 @@
 use bevy::prelude::*;
 
 use crate::hud::item_ui::{framed_box, text_font, theme};
-use crate::hud::macro_bar::{MacroLibrary, MacroRow, SETS_PER_BOOK, SLOTS_PER_ROW};
-use crate::input_mode::{InputMode, MenuKind};
+use crate::hud::macro_bar::{
+    Macro, MacroLibrary, MacroRow, MACRO_LINES, SETS_PER_BOOK, SLOTS_PER_ROW,
+};
+use crate::input_mode::{ChatBuffer, InputMode, MenuKind};
 
 pub const EDITOR_EMPTY_TITLE: &str = "Edit Macros";
 pub const BUTTON_EDIT_LABEL: &str = "+ : Button Edit";
 pub const BUTTON_EDIT_OPTIONS: &[&str] = &["Copy", "Paste", "Delete"];
+pub const LINE_EDIT_LABEL: &str = "+ : Line Edit";
+pub const LINE_EDIT_OPTIONS: &[&str] = &["Copy Line", "Paste Line", "Delete Line"];
+/// Unobserved limits (kuluu-next-zdd.8.3): the retail name and line fields.
+pub const NAME_MAX: usize = 8;
+pub const LINE_MAX: usize = 60;
+
+/// Edit window fields (frames 22-30): Prev, Next, the name, then six lines.
+pub const FIELD_PREV: usize = 0;
+pub const FIELD_NEXT: usize = 1;
+pub const FIELD_NAME: usize = 2;
+pub const FIELD_LINE1: usize = 3;
+pub const FIELD_LAST: usize = FIELD_LINE1 + MACRO_LINES - 1;
+
+/// One edit window move (frames 23-30). Down from Next and Down on line 6
+/// are unobserved: Name and stay.
+pub fn edit_field_step(field: usize, key: GridKey) -> usize {
+    match key {
+        GridKey::Down => match field {
+            FIELD_PREV | FIELD_NEXT => FIELD_NAME,
+            f if f < FIELD_LAST => f + 1,
+            f => f,
+        },
+        GridKey::Up => match field {
+            FIELD_NAME => FIELD_PREV,
+            f if f > FIELD_NAME => f - 1,
+            f => f,
+        },
+        GridKey::Right => FIELD_NEXT,
+        GridKey::Left if field == FIELD_NEXT => FIELD_PREV,
+        GridKey::Left => field,
+    }
+}
+
+/// The macro being edited and the field text under edit, if any.
+#[derive(Resource, Debug, Clone, Default)]
+pub struct MacroEditDraft {
+    /// (book, set, slot) the draft belongs to.
+    pub target: Option<(u8, u8, usize)>,
+    pub draft: Macro,
+    pub editing: Option<ChatBuffer>,
+}
+
+impl MacroEditDraft {
+    pub fn field_text(&self, field: usize) -> &str {
+        match field {
+            FIELD_NAME => &self.draft.name,
+            f if (FIELD_LINE1..=FIELD_LAST).contains(&f) => &self.draft.lines[f - FIELD_LINE1],
+            _ => "",
+        }
+    }
+
+    pub fn set_field(&mut self, field: usize, text: String) {
+        match field {
+            FIELD_NAME => self.draft.name = text,
+            f if (FIELD_LINE1..=FIELD_LAST).contains(&f) => {
+                self.draft.lines[f - FIELD_LINE1] = text
+            }
+            _ => {}
+        }
+    }
+}
+
+/// The help while the edit window is on top (frames 32-54): "Edit Macros"
+/// while editing or with no name, else the name; no text.
+pub fn edit_window_help(draft: &MacroEditDraft) -> (String, String) {
+    let title = if draft.editing.is_some() || draft.draft.name.is_empty() {
+        EDITOR_EMPTY_TITLE.to_string()
+    } else {
+        draft.draft.name.clone()
+    };
+    (title, String::new())
+}
+
+/// The edit window level on top: (book, set, slot, field).
+pub fn edit_window_on_top(mode: &InputMode) -> Option<(u8, u8, usize, usize)> {
+    match mode {
+        InputMode::Menu(stack) => stack.current().and_then(|l| match l.kind {
+            MenuKind::MacroEdit { book, set, slot } => {
+                Some((book, set, usize::from(slot), l.cursor))
+            }
+            _ => None,
+        }),
+        _ => None,
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum GridKey {
@@ -85,10 +172,16 @@ impl Plugin for MacroEditorPlugin {
         app.init_resource::<MacroLibrary>()
             .init_resource::<MacroEditorHelp>()
             .init_resource::<MacroEditorMemory>()
-            .add_systems(Startup, spawn_macro_grid)
+            .init_resource::<MacroEditDraft>()
+            .add_systems(Startup, (spawn_macro_grid, spawn_edit_window))
             .add_systems(
                 Update,
-                (sync_macro_editor, update_macro_grid)
+                (
+                    sync_macro_editor,
+                    sync_edit_window,
+                    update_macro_grid,
+                    update_edit_window,
+                )
                     .chain()
                     .in_set(MacroEditorSyncSet),
             );
@@ -115,7 +208,7 @@ fn sync_macro_editor(
 ) {
     let Some((book, set, cursor)) = editor_on_top(mode.bypass_change_detection()) else {
         *was_open = false;
-        if help.0.is_some() {
+        if help.0.is_some() && edit_window_on_top(&mode).is_none() {
             help.0 = None;
         }
         return;
@@ -243,6 +336,244 @@ fn spawn_macro_grid(mut commands: Commands) {
         });
 }
 
+/// Opens a draft for a fresh edit window, and publishes its help.
+fn sync_edit_window(
+    mode: Res<InputMode>,
+    library: Res<MacroLibrary>,
+    mut draft: ResMut<MacroEditDraft>,
+    mut help: ResMut<MacroEditorHelp>,
+) {
+    let Some((book, set, slot, _)) = edit_window_on_top(&mode) else {
+        if draft.target.is_some() {
+            *draft = MacroEditDraft::default();
+        }
+        return;
+    };
+    if draft.target != Some((book, set, slot)) {
+        *draft = MacroEditDraft {
+            target: Some((book, set, slot)),
+            draft: library
+                .sets
+                .get(&MacroLibrary::set_index(book, set))
+                .and_then(|s| s.get(slot))
+                .cloned()
+                .unwrap_or_default(),
+            editing: None,
+        };
+    }
+    let next = Some(edit_window_help(&draft));
+    if help.0 != next {
+        help.0 = next;
+    }
+}
+
+#[derive(Component)]
+struct EditWindowRoot;
+
+#[derive(Component)]
+struct EditWindowOptions;
+
+#[derive(Component, Clone, Copy)]
+struct EditField(usize);
+
+#[derive(Component, Clone, Copy)]
+struct EditFieldText(usize);
+
+#[derive(Component)]
+struct EditKeyLabel;
+
+fn spawn_edit_window(mut commands: Commands) {
+    let (mut node, bg, border) = framed_box();
+    node.position_type = PositionType::Absolute;
+    node.top = Val::Px(48.0);
+    node.left = Val::Px(8.0);
+    node.width = Val::Px(360.0);
+    node.flex_direction = FlexDirection::Column;
+    node.row_gap = Val::Px(4.0);
+    node.display = Display::None;
+    let field_box = |width: Val| {
+        let (mut node, bg, border) = framed_box();
+        node.width = width;
+        node.height = Val::Px(24.0);
+        node.padding = UiRect::horizontal(Val::Px(4.0));
+        // The frame stacks in a column: text sits left, centered vertically.
+        node.justify_content = JustifyContent::Center;
+        (node, bg, border)
+    };
+    let text = |field: usize| {
+        (
+            EditFieldText(field),
+            Text::new(""),
+            text_font(13.0),
+            TextColor(theme::TEXT),
+            TextLayout::no_wrap(),
+        )
+    };
+    commands
+        .spawn((
+            crate::components::InGameEntity,
+            EditWindowRoot,
+            node,
+            bg,
+            border,
+            ZIndex(crate::hud::item_ui::WINDOW_Z),
+        ))
+        .with_children(|w| {
+            w.spawn(Node {
+                justify_content: JustifyContent::SpaceBetween,
+                ..default()
+            })
+            .with_children(|row| {
+                for (field, label) in [(FIELD_PREV, "Prev"), (FIELD_NEXT, "Next")] {
+                    row.spawn((
+                        EditField(field),
+                        EditFieldText(field),
+                        Text::new(label),
+                        text_font(13.0),
+                        TextColor(theme::TEXT),
+                        BackgroundColor(Color::NONE),
+                    ));
+                }
+            });
+            w.spawn(Node {
+                column_gap: Val::Px(8.0),
+                ..default()
+            })
+            .with_children(|row| {
+                // The key label has its own centered box (frame 22).
+                let (mut node, bg, border) = field_box(Val::Px(64.0));
+                node.align_items = AlignItems::Center;
+                row.spawn((node, bg, border)).with_children(|b| {
+                    b.spawn((
+                        EditKeyLabel,
+                        Text::new(""),
+                        text_font(13.0),
+                        TextColor(theme::TITLE),
+                    ));
+                });
+                row.spawn((EditField(FIELD_NAME), field_box(Val::Px(120.0))))
+                    .with_children(|f| {
+                        f.spawn(text(FIELD_NAME));
+                    });
+            });
+            for field in FIELD_LINE1..=FIELD_LAST {
+                w.spawn((EditField(field), field_box(Val::Percent(100.0))))
+                    .with_children(|f| {
+                        f.spawn(text(field));
+                    });
+            }
+        });
+
+    let (mut node, bg, border) = framed_box();
+    node.position_type = PositionType::Absolute;
+    node.top = Val::Px(48.0);
+    node.right = Val::Px(8.0);
+    node.flex_direction = FlexDirection::Column;
+    node.display = Display::None;
+    commands
+        .spawn((
+            crate::components::InGameEntity,
+            EditWindowOptions,
+            node,
+            bg,
+            border,
+            ZIndex(crate::hud::item_ui::WINDOW_Z),
+        ))
+        .with_children(|p| {
+            p.spawn((
+                Text::new("Options"),
+                text_font(13.0),
+                TextColor(theme::TITLE),
+            ));
+            p.spawn((
+                Text::new(LINE_EDIT_LABEL),
+                text_font(12.0),
+                TextColor(theme::MUTED),
+            ));
+            for label in LINE_EDIT_OPTIONS {
+                p.spawn((
+                    Text::new(format!("  {label}")),
+                    text_font(12.0),
+                    TextColor(theme::TEXT),
+                ));
+            }
+        });
+}
+
+/// The shown text of a field: the edit buffer with a caret while editing.
+fn field_display(draft: &MacroEditDraft, field: usize, cursor: usize) -> String {
+    match (&draft.editing, field == cursor) {
+        (Some(buffer), true) => {
+            let at = buffer.cursor();
+            format!("{}|{}", &buffer.text[..at], &buffer.text[at..])
+        }
+        _ => draft.field_text(field).to_string(),
+    }
+}
+
+#[allow(clippy::type_complexity)]
+fn update_edit_window(
+    mode: Res<InputMode>,
+    draft: Res<MacroEditDraft>,
+    mut root_q: Query<&mut Node, (With<EditWindowRoot>, Without<EditWindowOptions>)>,
+    mut options_q: Query<&mut Node, (With<EditWindowOptions>, Without<EditWindowRoot>)>,
+    mut field_q: Query<(&EditField, &mut BackgroundColor)>,
+    mut text_q: Query<(&EditFieldText, &mut Text, &mut TextColor), Without<EditKeyLabel>>,
+    mut key_q: Query<&mut Text, (With<EditKeyLabel>, Without<EditFieldText>)>,
+) {
+    let open = edit_window_on_top(&mode);
+    let display = if open.is_some() {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    for mut node in root_q.iter_mut().chain(options_q.iter_mut()) {
+        if node.display != display {
+            node.display = display;
+        }
+    }
+    let Some((_, _, slot, cursor)) = open else {
+        return;
+    };
+    if !mode.is_changed() && !draft.is_changed() {
+        return;
+    }
+    for (field, mut bg) in &mut field_q {
+        let lit = field.0 == cursor && field.0 >= FIELD_NAME;
+        bg.0 = match (lit, field.0 >= FIELD_NAME) {
+            (true, _) => theme::CURSOR_BG,
+            (false, true) => theme::CELL_BG,
+            (false, false) => Color::NONE,
+        };
+    }
+    for (field, mut text, mut color) in &mut text_q {
+        if field.0 >= FIELD_NAME {
+            let shown = field_display(&draft, field.0, cursor);
+            if **text != shown {
+                **text = shown;
+            }
+        }
+        color.0 = if field.0 == cursor && field.0 < FIELD_NAME {
+            theme::CURSOR
+        } else {
+            theme::TEXT
+        };
+    }
+    let row = if slot < usize::from(SLOTS_PER_ROW) {
+        MacroRow::Ctrl
+    } else {
+        MacroRow::Alt
+    };
+    let label = row.slot_label((slot % usize::from(SLOTS_PER_ROW)) as u8);
+    // The window writes "Ctrl 1"/"Alt 5" with a space (frame 22).
+    let label = label.replacen("Ctrl", "Ctrl ", 1);
+    for mut text in &mut key_q {
+        if **text != label {
+            **text = label.clone();
+        }
+    }
+}
+
 #[allow(clippy::type_complexity)]
 fn update_macro_grid(
     mode: Res<InputMode>,
@@ -311,6 +642,55 @@ mod tests {
         assert_eq!(editor_step(0, 9, GridKey::Up), (9, 19));
         assert_eq!(editor_step(9, 19, GridKey::Down), (0, 9));
         assert_eq!(editor_step(0, 9, GridKey::Right), (0, 0));
+    }
+
+    /// Frames 23-30: Prev -> Name -> Line 1; Right -> Next; Left -> Prev.
+    #[test]
+    fn edit_fields_follow_the_reference_moves() {
+        assert_eq!(edit_field_step(FIELD_PREV, GridKey::Down), FIELD_NAME);
+        assert_eq!(edit_field_step(FIELD_NAME, GridKey::Down), FIELD_LINE1);
+        assert_eq!(edit_field_step(FIELD_LINE1, GridKey::Right), FIELD_NEXT);
+        assert_eq!(edit_field_step(FIELD_NEXT, GridKey::Left), FIELD_PREV);
+        assert_eq!(edit_field_step(FIELD_LINE1, GridKey::Up), FIELD_NAME);
+        assert_eq!(edit_field_step(FIELD_NAME, GridKey::Up), FIELD_PREV);
+        assert_eq!(edit_field_step(FIELD_LAST, GridKey::Down), FIELD_LAST);
+    }
+
+    #[test]
+    fn edit_help_names_the_macro_unless_editing() {
+        let mut draft = MacroEditDraft::default();
+        assert_eq!(edit_window_help(&draft).0, "Edit Macros");
+        draft.draft.name = "KT".to_string();
+        assert_eq!(edit_window_help(&draft), ("KT".to_string(), String::new()));
+        draft.editing = Some(ChatBuffer::with_prefix("KT"));
+        assert_eq!(edit_window_help(&draft).0, "Edit Macros");
+    }
+
+    #[test]
+    fn opening_the_edit_window_copies_the_slot_into_a_draft() {
+        let mut app = app();
+        let mut set = vec![Macro::default(); 20];
+        set[14].name = "KT".to_string();
+        app.world_mut()
+            .resource_mut::<MacroLibrary>()
+            .sets
+            .insert(MacroLibrary::set_index(0, 9), set);
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::MacroEditor { book: 0, set: 9 });
+        stack.push(MenuKind::MacroEdit {
+            book: 0,
+            set: 9,
+            slot: 14,
+        });
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+        app.update();
+        let draft = app.world().resource::<MacroEditDraft>();
+        assert_eq!(draft.target, Some((0, 9, 14)));
+        assert_eq!(draft.draft.name, "KT");
+        assert_eq!(
+            app.world().resource::<MacroEditorHelp>().0,
+            Some(("KT".to_string(), String::new()))
+        );
     }
 
     fn app() -> App {
