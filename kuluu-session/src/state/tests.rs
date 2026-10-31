@@ -2482,6 +2482,9 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::PartyBreakup { .. } => (),
         AgentCommand::RequestCurrencies { .. } => (),
         AgentCommand::NpcTrade { .. } => (),
+        AgentCommand::TradeRequest { .. } => (),
+        AgentCommand::TradeRespond { .. } => (),
+        AgentCommand::TradeSetSlot { .. } => (),
         AgentCommand::StopMove { .. } => (),
         AgentCommand::GroundCorrection { .. } => (),
         AgentCommand::TextInput { .. } => (),
@@ -2638,6 +2641,10 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::PositionChanged { .. } => (),
         AgentEvent::CharStatsUpdated { .. } => (),
         AgentEvent::SkillsUpdated { .. } => (),
+        AgentEvent::TradeRequested { .. } => (),
+        AgentEvent::TradeResult { .. } => (),
+        AgentEvent::TradeLeft => (),
+        AgentEvent::TradeSlot { .. } => (),
         AgentEvent::CurrenciesUpdated { .. } => (),
         AgentEvent::EntityUpserted { .. } => (),
         AgentEvent::EntityRemoved { .. } => (),
@@ -3171,4 +3178,71 @@ fn currencies_update_fills_the_page_slot() {
     let snap = crate::wire_translate::state_to_snapshot(&state);
     assert_eq!(snap.currencies_2, body);
     assert!(snap.currencies_1.is_empty());
+}
+
+/// kuluu-next-zdd.21: start opens, slots clear the partner lock, own cancel
+/// and server closes reset the trade with the close recorded.
+#[test]
+fn apply_event_follows_player_trade() {
+    use kuluu_snapshot::{TradeClose, TradeParty};
+    let mut state = SessionState::default();
+    let party = TradeParty {
+        id: 3,
+        act_index: 0x403,
+    };
+    state.apply_event(&AgentEvent::TradeRequested {
+        id: 3,
+        act_index: 0x403,
+    });
+    assert_eq!(state.player_trade.request_from, Some(party));
+    state.apply_event(&AgentEvent::TradeResult {
+        id: 3,
+        act_index: 0x403,
+        kind: 0,
+    });
+    assert_eq!(state.player_trade.partner, Some(party));
+    assert_eq!(state.player_trade.request_from, None);
+    state.apply_event(&AgentEvent::TradeResult {
+        id: 3,
+        act_index: 0x403,
+        kind: 2,
+    });
+    assert!(state.player_trade.their_lock);
+    state.apply_event(&AgentEvent::TradeSlot {
+        mine: false,
+        trade_index: 0,
+        item_no: 0xFFFF,
+        count: 1,
+        inv_index: 0,
+    });
+    assert!(!state.player_trade.their_lock);
+    assert_eq!(state.player_trade.theirs[0].count, 1);
+    let seq = state.player_trade.slot_seq;
+    state.apply_event(&AgentEvent::TradeResult {
+        id: 3,
+        act_index: 0x403,
+        kind: 9,
+    });
+    let trade = &state.player_trade;
+    assert_eq!(
+        (trade.partner, trade.close_seq, trade.slot_seq),
+        (None, 1, seq)
+    );
+    assert_eq!(trade.last_close, Some((party, TradeClose::Completed)));
+    state.apply_event(&AgentEvent::TradeResult {
+        id: 3,
+        act_index: 0x403,
+        kind: 7,
+    });
+    assert_eq!(
+        state.player_trade.last_close,
+        Some((party, TradeClose::Cancelled))
+    );
+    state.apply_event(&AgentEvent::TradeLeft);
+    assert_eq!(
+        (state.player_trade.last_close, state.player_trade.close_seq),
+        (None, 3)
+    );
+    let snap = crate::wire_translate::state_to_snapshot(&state);
+    assert_eq!(snap.player_trade.close_seq, 3);
 }

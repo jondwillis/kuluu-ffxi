@@ -19,6 +19,8 @@ pub mod animation;
 
 mod death_menu;
 pub use death_menu::*;
+mod trade;
+pub use trade::*;
 
 mod widescan;
 pub use widescan::*;

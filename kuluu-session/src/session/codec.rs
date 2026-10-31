@@ -165,6 +165,55 @@ pub fn build_subpacket_item_transfer(
     Ok(buf)
 }
 
+// c2s 0x032 GP_CLI_COMMAND_TRADE_REQ: UniqueNo u32 @4, ActIndex u16 @8, pad
+// @10..12 (LSB packets/c2s/0x032_trade_req.h).
+pub(crate) fn build_subpacket_trade_req(sync: u16, unique_no: u32, act_index: u16) -> Vec<u8> {
+    let mut buf = vec![0u8; 12];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::TRADE_REQ,
+        3,
+        sync,
+    ));
+    buf[4..8].copy_from_slice(&unique_no.to_le_bytes());
+    buf[8..10].copy_from_slice(&act_index.to_le_bytes());
+    buf
+}
+
+// c2s 0x033 GP_CLI_COMMAND_TRADE_RES: Kind u32 @4, TradeCounter u16 @8, pad
+// @10..12 (LSB packets/c2s/0x033_trade_res.h; LSB ignores TradeCounter).
+pub(crate) fn build_subpacket_trade_res(sync: u16, kind: u32) -> Vec<u8> {
+    let mut buf = vec![0u8; 12];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::TRADE_RES,
+        3,
+        sync,
+    ));
+    buf[4..8].copy_from_slice(&kind.to_le_bytes());
+    buf
+}
+
+// c2s 0x034 GP_CLI_COMMAND_TRADE_LIST: ItemNum u32 @4, ItemNo u16 @8,
+// ItemIndex u8 @10, TradeIndex u8 @11 (LSB packets/c2s/0x034_trade_list.h).
+pub(crate) fn build_subpacket_trade_list(
+    sync: u16,
+    trade_index: u8,
+    inv_index: u8,
+    item_no: u16,
+    count: u32,
+) -> Vec<u8> {
+    let mut buf = vec![0u8; 12];
+    buf[0..4].copy_from_slice(&build_subpacket_header(
+        ffxi_proto::map::c2s::TRADE_LIST,
+        3,
+        sync,
+    ));
+    buf[4..8].copy_from_slice(&count.to_le_bytes());
+    buf[8..10].copy_from_slice(&item_no.to_le_bytes());
+    buf[10] = inv_index;
+    buf[11] = trade_index;
+    buf
+}
+
 pub const C2S_ACTION_LOG_TARGET: &str = "c2s_action";
 
 /// Call only after the transport reports the datagram written, so the line is
@@ -1118,6 +1167,22 @@ mod tests {
     /// (artifacts/hud-baseline-20261028/party-packets, kuluu-next-5te).
     fn body(packet: &[u8]) -> &[u8] {
         &packet[4..]
+    }
+
+    /// LSB c2s 0x032/0x033/0x034 layouts (kuluu-next-zdd.21).
+    #[test]
+    fn player_trade_packets_follow_the_lsb_layouts() {
+        let req = build_subpacket_trade_req(1, 3, 0x403);
+        assert_eq!((req[0], req[1], req.len()), (0x32, 0x06, 12));
+        assert_eq!(body(&req), &[3, 0, 0, 0, 0x03, 0x04, 0, 0]);
+        let res = build_subpacket_trade_res(1, 2);
+        assert_eq!((res[0], res[1]), (0x33, 0x06));
+        assert_eq!(body(&res), &[2, 0, 0, 0, 0, 0, 0, 0]);
+        let list = build_subpacket_trade_list(1, 0, 0, 0xFFFF, 10);
+        assert_eq!((list[0], list[1]), (0x34, 0x06));
+        assert_eq!(body(&list), &[10, 0, 0, 0, 0xFF, 0xFF, 0, 0]);
+        let item = build_subpacket_trade_list(1, 2, 5, 16_534, 1);
+        assert_eq!(&body(&item)[4..], &[0x96, 0x40, 5, 2]);
     }
 
     #[test]

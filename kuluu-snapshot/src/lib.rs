@@ -2,6 +2,9 @@
 
 use serde::{Deserialize, Serialize};
 
+// v47: SceneSnapshot.player_trade - player-to-player trade from s2c
+// 0x021-0x025: the pending request, the partner, both offers, the partner's
+// OK lock, and counters for slot updates and closes (kuluu-next-zdd.21).
 // v45: CutsceneCue::ClockHold gains `minute` and `day_from_epoch` (0xA9
 // SET_CLOCK_DATE jumps the whole date to Vana day 7*work[1] at 00:30; 0xC9
 // ENABLE_TIMER releases the hold), so the 0x77/0x78 hour-only shape now carries
@@ -111,7 +114,7 @@ use serde::{Deserialize, Serialize};
 // v5: InventoryItem.charges_remaining + next_use_vana_ts (item recast/charges).
 // v4: SceneSnapshot.delivery_box (dedicated delivery screen) + ViewerCommand::DeliveryBox
 // (postcard frames are not self-describing, so any shape change bumps this).
-pub const PROTOCOL_VERSION: u32 = 46;
+pub const PROTOCOL_VERSION: u32 = 47;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1076,6 +1079,57 @@ pub struct SceneSnapshot {
     /// invitation icon while it is set (kuluu-next-5te).
     #[serde(default)]
     pub party_invite: Option<String>,
+
+    /// Player-to-player trade state (s2c 0x021-0x025).
+    #[serde(default)]
+    pub player_trade: PlayerTrade,
+}
+
+/// The other player in a trade: server id and act index.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TradeParty {
+    pub id: u32,
+    pub act_index: u16,
+}
+
+/// One player-trade offer slot. Slot 0 is gil (`count` is the amount); slots
+/// 1..=8 are items. A zero count is empty.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PlayerTradeSlot {
+    pub item_no: u16,
+    pub count: u32,
+    /// Own inventory slot (own side only).
+    pub inv_index: u8,
+}
+
+pub const PLAYER_TRADE_SLOTS: usize = 9;
+
+/// How a trade pane or pending request ended.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum TradeClose {
+    /// Either side cancelled, the partner left, or the server refused.
+    Cancelled,
+    Completed,
+}
+
+/// Player-to-player trade from s2c 0x021 (request), 0x022 (state), 0x023
+/// (partner slots) and 0x025 (own slots).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PlayerTrade {
+    /// The player whose request is unanswered.
+    pub request_from: Option<TradeParty>,
+    /// The partner while the pane is open (after 0x022 Start).
+    pub partner: Option<TradeParty>,
+    pub mine: [PlayerTradeSlot; PLAYER_TRADE_SLOTS],
+    pub theirs: [PlayerTradeSlot; PLAYER_TRADE_SLOTS],
+    /// The partner pressed OK since the last slot change.
+    pub their_lock: bool,
+    /// Bumps on every slot update; any update clears both OK locks.
+    pub slot_seq: u32,
+    /// The last close and a counter that changes with each one.
+    pub last_close: Option<(TradeParty, TradeClose)>,
+    pub close_seq: u32,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -2265,6 +2319,7 @@ mod tests {
             chat_base_seq: 0,
             treasure_pool: vec![],
             party_invite: Some("Readability".into()),
+            player_trade: PlayerTrade::default(),
             diagnostics: Diagnostics {
                 stage: Some(Stage::InZone),
                 blowfish_status: Some(BlowfishStatus::Accepted),
@@ -2537,7 +2592,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 46;
+        const VERSION: u32 = 47;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -2897,12 +2952,13 @@ mod tests {
             "widescan",
             "death_menu_offer",
             "party_invite",
+            "player_trade",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     /// Postcard is positional, not self-describing: field ORDER and TYPES are
     /// the wire format. Any reorder/retype (and any append) changes these

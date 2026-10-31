@@ -45,6 +45,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         status_icons: s.status_icons.clone(),
 
         party_invite: s.party_invite.clone(),
+        player_trade: s.player_trade.clone(),
 
         status_icon_expiries: s.status_icon_expiries.clone(),
 

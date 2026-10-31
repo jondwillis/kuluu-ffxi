@@ -495,7 +495,9 @@ pub fn update_menu_help_bar(
                                 MenuKind::Currencies { page } => sources
                                     .currency_text
                                     .as_deref()
-                                    .map(|t| crate::hud::currencies::currency_help(t, page, l.cursor))
+                                    .map(|t| {
+                                        crate::hud::currencies::currency_help(t, page, l.cursor)
+                                    })
                                     .unwrap_or_default(),
                                 // zdd16-sort frame 36.
                                 MenuKind::Items
@@ -524,10 +526,21 @@ pub fn update_menu_help_bar(
             }),
             false,
         ),
+        // The player pane is titled like the Items window, with its bag fill
+        // (zdd10-player-trade a/10); the NPC pane reads "Trade" (17f frame 15).
         InputMode::TargetAction(_) if sources.trade.as_ref().is_some_and(|t| t.open) => (
             Some(BarContent {
-                title: "Trade".to_string(),
-                counter: String::new(),
+                title: if sources.trade.as_ref().is_some_and(|t| t.player) {
+                    "Items".to_string()
+                } else {
+                    "Trade".to_string()
+                },
+                counter: match bag_counter(MenuKind::UsableItems, &scene.snapshot, 0) {
+                    Some((used, capacity)) if sources.trade.as_ref().is_some_and(|t| t.player) => {
+                        format!("{used}/{capacity}")
+                    }
+                    _ => String::new(),
+                },
                 hint: sources
                     .trade
                     .as_ref()

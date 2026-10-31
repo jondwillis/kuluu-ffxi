@@ -29,6 +29,13 @@ pub mod c2s {
 
     pub const ACTION: u16 = 0x01A;
 
+    // GP_CLI_COMMAND_TRADE_REQ / _RES / _LIST (LSB c2s 0x032_trade_req.h,
+    // 0x033_trade_res.h, 0x034_trade_list.h). Player trade: ask a player,
+    // answer (Start, Cancel, Make), and set one offer slot (0 is gil).
+    pub const TRADE_REQ: u16 = 0x032;
+    pub const TRADE_RES: u16 = 0x033;
+    pub const TRADE_LIST: u16 = 0x034;
+
     // GP_CLI_COMMAND_ITEM_TRANSFER, vendor/server/src/map/packets/c2s/0x036_item_transfer.h.
     // Submits an NPC trade offer: up to nine inventory slots (index 0 is gil).
     pub const ITEM_TRANSFER: u16 = 0x036;
@@ -488,6 +495,14 @@ pub mod s2c {
     // GP_SERV_COMMAND_CLISTATUS2, vendor/server/src/map/packets/s2c/0x062_clistatus2.h.
     // Self-character skill table: combat, magic, and craft skill levels.
     pub const CLISTATUS2: u16 = 0x062;
+
+    // GP_SERV_COMMAND_ITEM_TRADE_REQ / _RES / _LIST / _MYLIST,
+    // vendor/server/src/map/packets/s2c/0x021-0x025. Player trade: a request,
+    // a state change, and partner (0x023) or own (0x025) slot updates.
+    pub const ITEM_TRADE_REQ: u16 = 0x021;
+    pub const ITEM_TRADE_RES: u16 = 0x022;
+    pub const ITEM_TRADE_LIST: u16 = 0x023;
+    pub const ITEM_TRADE_MYLIST: u16 = 0x025;
 
     // GP_SERV_COMMAND_CURRENCIES_1 / _2, vendor/server/src/map/packets/s2c/0x113_currencies_1.h
     // and 0x118_currencies_2.h. Currency totals for the Currencies windows.

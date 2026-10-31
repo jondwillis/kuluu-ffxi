@@ -1762,6 +1762,53 @@ fn handle_sub_packet(
                 });
             }
         }
+        s2c::ITEM_TRADE_REQ => {
+            if let Ok(req) = decode::TradeRequest::decode(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let _ = event_tx.send(AgentEvent::TradeRequested {
+                    id: req.unique_no,
+                    act_index: req.act_index,
+                });
+            }
+        }
+        s2c::ITEM_TRADE_RES => {
+            if let Ok(res) = decode::TradeResult::decode(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                use decode::TradeResultKind as K;
+                let kind = match res.kind {
+                    K::Start => 0,
+                    K::Cancel => 1,
+                    K::Make => 2,
+                    K::MakeCancel => 3,
+                    K::End => 9,
+                    K::Error(raw) => raw,
+                };
+                let _ = event_tx.send(AgentEvent::TradeResult {
+                    id: res.unique_no,
+                    act_index: res.act_index,
+                    kind,
+                });
+            }
+        }
+        s2c::ITEM_TRADE_LIST | s2c::ITEM_TRADE_MYLIST => {
+            let mine = sub.opcode == s2c::ITEM_TRADE_MYLIST;
+            let slot = if mine {
+                decode::TradeSlot::decode_mine(sub.data)
+            } else {
+                decode::TradeSlot::decode_theirs(sub.data)
+            };
+            if let Ok(slot) = slot.inspect_err(|e| warn_decode_err(sub.opcode, e)) {
+                let _ = event_tx.send(AgentEvent::TradeSlot {
+                    mine,
+                    trade_index: slot.trade_index,
+                    item_no: slot.item_no,
+                    count: slot.count,
+                    inv_index: slot.inv_index,
+                });
+            }
+        }
         s2c::CURRENCIES_1 | s2c::CURRENCIES_2 => {
             let page = if sub.opcode == s2c::CURRENCIES_2 { 2 } else { 1 };
             let _ = event_tx.send(AgentEvent::CurrenciesUpdated {
@@ -4087,6 +4134,52 @@ async fn keepalive_loop(
                             let _ = event_tx.send(AgentEvent::Error {
                                 message: format!("npc trade send: {e}"),
                             });
+                        }
+                    }
+                    Some(
+                        command @ (AgentCommand::TradeRequest { .. }
+                        | AgentCommand::TradeRespond { .. }
+                        | AgentCommand::TradeSetSlot { .. }),
+                    ) => {
+                        let left = matches!(
+                            command,
+                            AgentCommand::TradeRespond {
+                                response: crate::state::TradeResponse::Cancel
+                            }
+                        );
+                        let payload = match command {
+                            AgentCommand::TradeRequest {
+                                target_id,
+                                target_index,
+                            } => build_subpacket_trade_req(sub_seq, target_id, target_index),
+                            AgentCommand::TradeRespond { response } => {
+                                build_subpacket_trade_res(sub_seq, response.kind())
+                            }
+                            AgentCommand::TradeSetSlot {
+                                trade_index,
+                                inv_index,
+                                item_no,
+                                count,
+                            } => build_subpacket_trade_list(
+                                sub_seq,
+                                trade_index,
+                                inv_index,
+                                item_no,
+                                count,
+                            ),
+                            _ => unreachable!("matched trade commands only"),
+                        };
+                        sub_seq = sub_seq.wrapping_add(1);
+                        if let Err(e) = map
+                            .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
+                            .await
+                        {
+                            tracing::warn!(error = %e, "player trade send failed");
+                            let _ = event_tx.send(AgentEvent::Error {
+                                message: format!("player trade send: {e}"),
+                            });
+                        } else if left {
+                            let _ = event_tx.send(AgentEvent::TradeLeft);
                         }
                     }
                     Some(AgentCommand::RequestCurrencies { page }) => {

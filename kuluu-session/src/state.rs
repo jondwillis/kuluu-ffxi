@@ -495,6 +495,10 @@ pub struct SessionState {
     #[serde(default)]
     pub party_invite: Option<String>,
 
+    /// Player-to-player trade (s2c 0x021-0x025); cleared on zone change.
+    #[serde(default)]
+    pub player_trade: kuluu_snapshot::PlayerTrade,
+
     pub diagnostics: Diagnostics,
 
     #[serde(default)]
@@ -1644,11 +1648,23 @@ impl SessionState {
     /// one map connection; a zone change or disconnect ends them. The pet
     /// returns with the next authoritative owner sync.
     fn clear_zone_scoped_interactions(&mut self) -> bool {
-        let changed =
-            self.dialog.is_some() || self.shop.is_some() || self.self_pet_targid.is_some();
+        let trade = &self.player_trade;
+        let changed = self.dialog.is_some()
+            || self.shop.is_some()
+            || self.self_pet_targid.is_some()
+            || trade.partner.is_some()
+            || trade.request_from.is_some();
         self.dialog = None;
         self.shop = None;
         self.self_pet_targid = None;
+        // A trade cannot survive a zone change; the counters stay so
+        // presentation never mistakes the reset for a new close.
+        self.player_trade = kuluu_snapshot::PlayerTrade {
+            slot_seq: self.player_trade.slot_seq,
+            last_close: self.player_trade.last_close,
+            close_seq: self.player_trade.close_seq,
+            ..Default::default()
+        };
         changed
     }
 
@@ -1731,6 +1747,56 @@ impl SessionState {
                 // (research/XiPackets/world/server/0x00D2).
                 self.treasure_pool.clear();
                 self.party_invite = None;
+                true
+            }
+            AgentEvent::TradeRequested { id, act_index } => {
+                self.player_trade.request_from = Some(kuluu_snapshot::TradeParty {
+                    id: *id,
+                    act_index: *act_index,
+                });
+                true
+            }
+            AgentEvent::TradeResult {
+                id,
+                act_index,
+                kind,
+            } => {
+                apply_trade_result(&mut self.player_trade, *id, *act_index, *kind);
+                true
+            }
+            AgentEvent::TradeLeft => {
+                let trade = &mut self.player_trade;
+                *trade = kuluu_snapshot::PlayerTrade {
+                    slot_seq: trade.slot_seq,
+                    close_seq: trade.close_seq.wrapping_add(1),
+                    ..Default::default()
+                };
+                true
+            }
+            AgentEvent::TradeSlot {
+                mine,
+                trade_index,
+                item_no,
+                count,
+                inv_index,
+            } => {
+                let trade = &mut self.player_trade;
+                let side = if *mine {
+                    &mut trade.mine
+                } else {
+                    &mut trade.theirs
+                };
+                if let Some(slot) = side.get_mut(usize::from(*trade_index)) {
+                    *slot = kuluu_snapshot::PlayerTradeSlot {
+                        item_no: *item_no,
+                        count: *count,
+                        inv_index: *inv_index,
+                    };
+                }
+                // LSB clears both sides' Make on any slot change
+                // (player_trade.cpp PlayerTradeTransaction::setSlot).
+                trade.their_lock = false;
+                trade.slot_seq = trade.slot_seq.wrapping_add(1);
                 true
             }
             AgentEvent::PartyInvitation { from } => {
@@ -2884,6 +2950,30 @@ pub enum AgentEvent {
     SkillsUpdated {
         skill_base: Vec<u16>,
     },
+    /// s2c 0x021: player `id` asks to trade.
+    TradeRequested {
+        id: u32,
+        act_index: u16,
+    },
+    /// s2c 0x022: a trade state change about player `id`. `kind` is LSB's
+    /// GP_ITEM_TRADE_RES_KIND: 0 Start, 1 Cancel, 2 Make, 3 MakeCancel, 9 End,
+    /// 4-8 errors.
+    TradeResult {
+        id: u32,
+        act_index: u16,
+        kind: u32,
+    },
+    /// This client sent trade Cancel. LSB tells only the partner, so the
+    /// session clears its own trade state.
+    TradeLeft,
+    /// s2c 0x025 (`mine`) or 0x023 (partner) slot update; slot 0 is gil.
+    TradeSlot {
+        mine: bool,
+        trade_index: u8,
+        item_no: u16,
+        count: u32,
+        inv_index: u8,
+    },
     /// Raw s2c 0x113 (page 1) or 0x118 (page 2) CURRENCIES body.
     CurrenciesUpdated {
         page: u8,
@@ -3543,6 +3633,60 @@ pub fn apply_ground_height_correction(
     true
 }
 
+/// c2s 0x033 `GP_CLI_COMMAND_TRADE_RES_KIND`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum TradeResponse {
+    /// Accept a pending request.
+    Start,
+    Cancel,
+    /// OK on the open offer.
+    Make,
+}
+
+impl TradeResponse {
+    pub fn kind(self) -> u32 {
+        match self {
+            TradeResponse::Start => 0,
+            TradeResponse::Cancel => 1,
+            TradeResponse::Make => 2,
+        }
+    }
+}
+
+/// Fold one s2c 0x022 into the trade state.
+fn apply_trade_result(trade: &mut kuluu_snapshot::PlayerTrade, id: u32, act_index: u16, kind: u32) {
+    use kuluu_snapshot::{PlayerTrade, TradeClose, TradeParty};
+    let party = TradeParty { id, act_index };
+    let close = match kind {
+        0 => {
+            *trade = PlayerTrade {
+                partner: Some(party),
+                slot_seq: trade.slot_seq,
+                last_close: trade.last_close,
+                close_seq: trade.close_seq,
+                ..Default::default()
+            };
+            return;
+        }
+        2 => {
+            if trade.partner.map(|p| p.id) == Some(id) {
+                trade.their_lock = true;
+            }
+            return;
+        }
+        // MakeCancell: LSB never sends it.
+        3 => return,
+        9 => TradeClose::Completed,
+        _ => TradeClose::Cancelled,
+    };
+    *trade = PlayerTrade {
+        slot_seq: trade.slot_seq,
+        last_close: Some((party, close)),
+        close_seq: trade.close_seq.wrapping_add(1),
+        ..Default::default()
+    };
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "cmd", rename_all = "snake_case")]
 pub enum AgentCommand {
@@ -3911,6 +4055,24 @@ pub enum AgentCommand {
 
     /// Dissolve the party as its leader (c2s 0x070).
     PartyBreakup,
+
+    /// Ask a player to trade (c2s 0x032).
+    TradeRequest {
+        target_id: u32,
+        target_index: u16,
+    },
+    /// Answer the open or pending player trade (c2s 0x033).
+    TradeRespond {
+        response: TradeResponse,
+    },
+    /// Set one player-trade offer slot (c2s 0x034). Slot 0 is gil (item 65535,
+    /// inventory slot 0); a zero count empties the slot.
+    TradeSetSlot {
+        trade_index: u8,
+        inv_index: u8,
+        item_no: u16,
+        count: u32,
+    },
 
     /// Submit an NPC trade offer (c2s 0x036). Each entry is a main-inventory
     /// slot and count; slot 0 carries gil.
