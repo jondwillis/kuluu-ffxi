@@ -132,7 +132,8 @@ pub fn update_target_action_menu(
     overlay: Res<ActiveOverlay>,
 
     scene: Res<crate::snapshot::SceneState>,
-    trade: Res<crate::hud::trade::TradeState>,
+    // Absent without the client's Trade plugin.
+    trade: Option<Res<crate::hud::trade::TradeState>>,
     mut panel_q: Query<&mut Node, With<TargetActionMenu>>,
     mut row_q: Query<
         (&TargetActionRow, &mut Node, &mut Text, &mut TextColor),
@@ -163,7 +164,7 @@ pub fn update_target_action_menu(
         }
         return;
     };
-    if trade.open {
+    if trade.is_some_and(|t| t.open) {
         if panel.display != Display::None {
             panel.display = Display::None;
         }

@@ -577,6 +577,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         text_input::DeliveryUiPlugin,
         text_input::ShopUiPlugin,
         text_input::AuctionUiPlugin,
+        text_input::TradeUiPlugin,
         fishing::FishingInputPlugin,
     ));
     app.add_plugins(CommandMenuPlugins.build().set(CommandMenuModelPlugin {

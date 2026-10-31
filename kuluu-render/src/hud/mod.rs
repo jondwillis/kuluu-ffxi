@@ -329,8 +329,6 @@ impl Plugin for HudPlugin {
         app.init_resource::<currencies::CurrencyText>();
         app.init_resource::<party_frame::PartyFrameSettings>();
 
-        app.init_resource::<trade::TradeState>();
-
         app.init_resource::<delivery::DeliveryScreenState>();
         app.init_resource::<delivery::DeliveryInventory>();
 
@@ -347,7 +345,6 @@ impl Plugin for HudPlugin {
         app.add_message::<auction::AuctionRowActivated>();
 
         app.add_message::<target_action_menu::TargetActionActivated>();
-        app.add_message::<trade::TradeIntent>();
         app.init_resource::<target_panel::SwingPulse>();
         app.init_resource::<death_prompt::DeathPromptSelection>();
 
@@ -445,10 +442,6 @@ impl Plugin for HudPlugin {
 
         app.add_systems(Update, treasure_pool::update_treasure_pool);
 
-        app.add_systems(
-            Update,
-            trade::close_trade_on_lifecycle_loss.before(trade::update_trade_window),
-        );
         app.add_systems(Update, currencies::update_currency_panel);
 
         app.add_systems(
@@ -461,7 +454,6 @@ impl Plugin for HudPlugin {
                 item_screen::update_item_screen.after(menu::refresh_dynamic_menu_rows),
                 item_screen::update_item_scrollbar.after(item_screen::update_item_screen),
                 item_screen::update_bag_tabs.after(item_screen::update_item_screen),
-                trade::update_trade_window,
                 check_view::update_check_view,
                 bazaar_view::update_bazaar_view,
                 bazaar_view::update_bazaar_scrollbar.after(bazaar_view::update_bazaar_view),
@@ -616,7 +608,6 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
         schedule.clone(),
         (
             item_screen::spawn_item_screen,
-            trade::spawn_trade_window,
             check_view::spawn_check_view,
             bazaar_view::spawn_bazaar_view,
             status_panel::spawn_status_panel,

@@ -407,7 +407,7 @@ pub(super) fn gamepad_action_system(
     bindings: Res<Bindings>,
     pad_bindings: Res<PadBindings>,
     mode: Res<InputMode>,
-    trade_state: Res<kuluu_render::hud::trade::TradeState>,
+    trade_state: Option<Res<kuluu_render::hud::trade::TradeState>>,
     mut pad_pressed: ResMut<PadPressed>,
     mut pad_key_writer: MessageWriter<PadKeyEvent>,
     windows: Query<Entity, With<PrimaryWindow>>,
@@ -423,7 +423,7 @@ pub(super) fn gamepad_action_system(
     // trade_state.open ahead of the InputMode match), so without this it's
     // treated as World and D-pad/Confirm/Cancel go to combat/target actions
     // instead of navigating trade slots.
-    let in_world = matches!(*mode, InputMode::World) && !trade_state.open;
+    let in_world = matches!(*mode, InputMode::World) && !trade_state.is_some_and(|t| t.open);
 
     for (pad_action, button) in pad_bindings.iter() {
         if !gamepad.just_pressed(button) {

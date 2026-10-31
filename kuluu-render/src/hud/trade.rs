@@ -132,23 +132,31 @@ pub fn stack_size_of(dat: Option<&ItemStatic>) -> u16 {
     1
 }
 
-#[derive(Message, Debug, Clone, PartialEq, Eq)]
-pub enum TradeIntent {
-    Placement {
-        slot: usize,
-        item_no: Option<u16>,
-        count: u16,
-    },
+/// A request to start a Trade. Menu and target-action dispatch write it;
+/// `TradeUiPlugin` answers with the range check, target selection, or the pane.
+#[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TradeRequest {
+    /// Root Command menu Trade, returning to `return_root_cursor` (17f).
+    Root { return_root_cursor: usize },
+    /// The target-action menu's Trade row on `target_id`.
+    TargetAction { target_id: u32 },
+}
 
-    Gil {
-        amount: u32,
-    },
+/// The Trade pane's state and drawing. `spawn_schedule` is where the HUD spawns
+/// its in-game nodes. Input and requests belong to the client's `TradeUiPlugin`.
+pub struct TradePanelPlugin<L> {
+    pub spawn_schedule: L,
+}
 
-    Confirm {
-        target_id: u32,
-    },
-
-    Cancel,
+impl<L: bevy::ecs::schedule::ScheduleLabel + Clone> Plugin for TradePanelPlugin<L> {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<TradeState>()
+            .add_systems(
+                Update,
+                (close_trade_on_lifecycle_loss, update_trade_window).chain(),
+            )
+            .add_systems(self.spawn_schedule.clone(), spawn_trade_window);
+    }
 }
 
 pub fn focus_up(state: &mut TradeState) {

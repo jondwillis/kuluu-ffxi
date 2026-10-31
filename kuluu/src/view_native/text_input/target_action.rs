@@ -16,7 +16,7 @@ pub(super) fn handle_world_key(
     cmd_tx: &Sender<AgentCommand>,
     scene_state: &mut SceneState,
     check_target: &mut kuluu_render::hud::check_view::CheckTarget,
-    trade_state: &mut kuluu_render::hud::trade::TradeState,
+    trade_requests: TradeRequests<'_>,
     lock_on: &mut kuluu_render::LockOn,
 ) -> Option<InputMode> {
     if bindings.matches_logical(Action::OpenChat, key) {
@@ -57,7 +57,7 @@ pub(super) fn handle_world_key(
                         cmd_tx,
                         scene_state,
                         check_target,
-                        trade_state,
+                        trade_requests,
                         lock_on,
                     )
                 }
@@ -78,7 +78,7 @@ pub(super) fn handle_world_key(
                 cmd_tx,
                 scene_state,
                 check_target,
-                trade_state,
+                trade_requests,
                 lock_on,
             ),
         };
@@ -102,7 +102,7 @@ fn open_target_action_menu(
     cmd_tx: &Sender<AgentCommand>,
     scene_state: &mut SceneState,
     check_target: &mut kuluu_render::hud::check_view::CheckTarget,
-    trade_state: &mut kuluu_render::hud::trade::TradeState,
+    trade_requests: TradeRequests<'_>,
     lock_on: &mut kuluu_render::LockOn,
 ) -> Option<InputMode> {
     use kuluu_render::hud::action_model;
@@ -130,7 +130,7 @@ fn open_target_action_menu(
             entities,
             cmd_tx,
             check_target,
-            trade_state,
+            trade_requests,
             lock_on,
         );
     }
@@ -147,24 +147,11 @@ pub(super) fn handle_target_action_key(
     entities: &[kuluu_snapshot::Entity],
     cmd_tx: &Sender<AgentCommand>,
     check_target: &mut kuluu_render::hud::check_view::CheckTarget,
-    trade_state: &mut kuluu_render::hud::trade::TradeState,
-    trade_intent: &mut MessageWriter<kuluu_render::hud::trade::TradeIntent>,
+    trade_requests: TradeRequests<'_>,
     lock_on: &mut kuluu_render::LockOn,
 ) -> Option<InputMode> {
     use kuluu_render::hud::action_model::{ActionEntryKind, TargetActionId};
     use kuluu_render::input_mode::SubAction;
-
-    if trade_state.open {
-        return handle_trade_key(
-            key,
-            bindings,
-            trade_state,
-            trade_intent,
-            scene_state,
-            entities,
-            cmd_tx,
-        );
-    }
 
     if let Some(SubAction::AbilitiesGroup(group)) = state.sub.as_ref().and_then(|s| s.current()) {
         return handle_abilities_group_key(
@@ -254,7 +241,7 @@ pub(super) fn handle_target_action_key(
             entities,
             cmd_tx,
             check_target,
-            trade_state,
+            trade_requests,
             lock_on,
         );
     }
@@ -275,7 +262,7 @@ pub(super) fn confirm_target_action_at_cursor(
     entities: &[kuluu_snapshot::Entity],
     cmd_tx: &Sender<AgentCommand>,
     check_target: &mut kuluu_render::hud::check_view::CheckTarget,
-    trade_state: &mut kuluu_render::hud::trade::TradeState,
+    trade_requests: TradeRequests<'_>,
     lock_on: &mut kuluu_render::LockOn,
 ) -> Option<InputMode> {
     use kuluu_render::hud::action_model::TargetActionId;
@@ -390,12 +377,19 @@ pub(super) fn confirm_target_action_at_cursor(
                 }
             }
         }
-        TargetActionId::Trade => match target_ent {
-            Some(e) => {
-                *trade_state = kuluu_render::hud::trade::TradeState::open(e.id);
+        TargetActionId::Trade => match (target_ent, trade_requests) {
+            // TradeUiPlugin opens the pane over this menu.
+            (Some(e), Some(requests)) => {
+                requests.write(kuluu_render::hud::trade::TradeRequest::TargetAction {
+                    target_id: e.id,
+                });
                 None
             }
-            None => {
+            (Some(_), None) => {
+                push_system_chat_line(scene_state, "[menu] Trade is not available".into());
+                Some(InputMode::World)
+            }
+            (None, _) => {
                 push_system_chat_line(scene_state, "[menu] Trade: no target".into());
                 Some(InputMode::World)
             }
@@ -609,7 +603,7 @@ mod mounted_tests {
             &[],
             &tx,
             &mut Default::default(),
-            &mut Default::default(),
+            None,
             &mut Default::default(),
         )
         .is_none());
