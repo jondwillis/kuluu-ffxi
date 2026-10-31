@@ -7,8 +7,12 @@ use bevy::input::ButtonState;
 use bevy::input_focus::tab_navigation::TabIndex;
 use bevy::input_focus::{FocusedInput, InputFocus};
 use bevy::prelude::*;
-use bevy::ui_widgets::ValueChange;
+use bevy::text::{EditableText, FontCx, LayoutCx, TextCursorStyle, TextEdit, TextEditChange};
+use bevy::ui_widgets::{TextInput, ValueChange};
 
+/// Launcher text entry contract. Unmasked fields edit through Bevy's
+/// [`TextInput`] on the same entity; `value` mirrors its buffer both ways.
+/// Masked fields keep the custom editor below, since Bevy has no masking.
 #[derive(Component, Default, Debug, Clone)]
 pub struct TextField {
     pub value: String,
@@ -91,21 +95,133 @@ pub struct TextFieldPlugin;
 impl Plugin for TextFieldPlugin {
     fn build(&self, app: &mut App) {
         app.add_observer(text_field_on_key)
-            .add_systems(Update, (sync_display, sync_focus_border));
+            .add_observer(attach_text_input)
+            .add_observer(pull_text_input_value)
+            .add_systems(
+                Update,
+                (push_text_field_value, sync_display, sync_focus_border),
+            );
     }
+}
+
+const FIELD_TEXT: Color = Color::srgb(0.92, 0.92, 0.95);
+
+fn attach_text_input(ev: On<Add<TextField>>, q: Query<&TextField>, mut commands: Commands) {
+    let Ok(field) = q.get(ev.entity) else {
+        return;
+    };
+    if field.mask {
+        return;
+    }
+    commands.entity(ev.entity).insert((
+        TextInput,
+        EditableText::new(&field.value),
+        TextLayout::no_wrap(),
+        TextColor(FIELD_TEXT),
+        TextCursorStyle {
+            color: FIELD_TEXT,
+            selection_color: Color::srgba(0.36, 0.62, 1.0, 0.45),
+            unfocused_selection_color: Color::NONE,
+            ..default()
+        },
+    ));
+}
+
+/// Bevy edits flow into the contract. Control characters are stripped here:
+/// Bevy would insert a pasted newline into a single-line field.
+fn pull_text_input_value(
+    ev: On<TextEditChange>,
+    mut q: Query<(&mut TextField, &mut EditableText)>,
+    mut font_cx: ResMut<FontCx>,
+    mut layout_cx: ResMut<LayoutCx>,
+    mut commands: Commands,
+) {
+    let entity = ev.event_target();
+    let Ok((mut field, mut editable)) = q.get_mut(entity) else {
+        return;
+    };
+    if editable.is_composing() {
+        return;
+    }
+    let raw = editable.value().to_string();
+    let value = if raw.chars().any(char::is_control) {
+        let caret = editable
+            .editor()
+            .raw_selection()
+            .focus()
+            .index()
+            .min(raw.len());
+        let (clean, clean_caret) = strip_control(&raw, caret);
+        let editor = editable.editor_mut();
+        editor.set_text(&clean);
+        editor
+            .driver(&mut font_cx.context, &mut layout_cx.0)
+            .move_to_byte(clean_caret);
+        clean
+    } else {
+        raw
+    };
+    if field.value != value {
+        field.value = value.clone();
+        commands.trigger(ValueChange {
+            source: entity,
+            value,
+            is_final: false,
+        });
+    }
+}
+
+/// Programmatic writes (for example the login form's Escape clear) flow back
+/// into the Bevy buffer.
+fn push_text_field_value(mut q: Query<(&TextField, &mut EditableText), Changed<TextField>>) {
+    for (field, mut editable) in &mut q {
+        if editable.is_composing() || editable.value().to_string() == field.value {
+            continue;
+        }
+        editable.editor_mut().set_text(&field.value);
+        editable.queue_edit(TextEdit::TextEnd(false));
+    }
+}
+
+fn strip_control(raw: &str, caret: usize) -> (String, usize) {
+    let mut clean = String::with_capacity(raw.len());
+    let mut clean_caret = 0;
+    for (i, c) in raw.char_indices() {
+        if c.is_control() {
+            continue;
+        }
+        clean.push(c);
+        if i < caret {
+            clean_caret = clean.len();
+        }
+    }
+    (clean, clean_caret)
 }
 
 fn text_field_on_key(
     mut ev: On<FocusedInput<KeyboardInput>>,
-    mut q: Query<&mut TextField>,
+    mut q: Query<(&mut TextField, Has<TextInput>)>,
     keys: Res<ButtonInput<KeyCode>>,
     mut commands: Commands,
 ) {
-    let Ok(mut field) = q.get_mut(ev.focused_entity) else {
+    let Ok((mut field, bevy_input)) = q.get_mut(ev.focused_entity) else {
         return;
     };
     let input = &ev.event().input;
     if input.state != ButtonState::Pressed {
+        return;
+    }
+
+    // TextInput owns editing and lets Enter bubble for form submission.
+    if bevy_input {
+        if matches!(input.key_code, KeyCode::Enter | KeyCode::NumpadEnter) {
+            if field.submit_on_enter {
+                commands.trigger(TextFieldSubmitted {
+                    entity: ev.focused_entity,
+                });
+            }
+            ev.propagate(false);
+        }
         return;
     }
 
@@ -151,7 +267,8 @@ fn text_field_on_key(
                 ev.propagate(false);
                 return;
             }
-            _ => {}
+            // Other shortcuts (and Copy on a masked field) must not type their letter.
+            _ => return,
         }
     }
 
@@ -233,21 +350,27 @@ fn text_field_on_key(
 fn sync_display(
     time: Res<Time<Real>>,
     focus: Option<Res<InputFocus>>,
-    q_fields: Query<&TextField>,
+    q_fields: Query<(&TextField, Has<TextInput>)>,
     mut q_display: Query<(&TextFieldDisplay, &mut Text, &mut TextColor)>,
 ) {
     let caret_on = time.elapsed_secs().rem_euclid(1.0) < 0.5;
     let focused = focus.and_then(|f| f.get());
     for (display, mut text, mut color) in q_display.iter_mut() {
-        let Ok(field) = q_fields.get(display.owner) else {
+        let Ok((field, bevy_input)) = q_fields.get(display.owner) else {
             continue;
         };
         let is_focused = focused == Some(display.owner);
         let raw = if field.value.is_empty() && !is_focused {
             color.0 = Color::srgb(0.5, 0.5, 0.55);
             field.placeholder.clone()
+        } else if bevy_input {
+            // The owner draws its own text and caret.
+            if !text.0.is_empty() {
+                text.0.clear();
+            }
+            continue;
         } else {
-            color.0 = Color::srgb(0.92, 0.92, 0.95);
+            color.0 = FIELD_TEXT;
             if field.mask {
                 "*".repeat(field.value.chars().count())
             } else {
@@ -347,6 +470,40 @@ mod input_tests {
     }
 
     #[test]
+    fn masked_field_shortcuts_do_not_type_letters() {
+        let mut app = App::new();
+        let mut keys = ButtonInput::<KeyCode>::default();
+        keys.press(KeyCode::SuperLeft);
+        app.insert_resource(keys).add_observer(text_field_on_key);
+        let window = app.world_mut().spawn_empty().id();
+        let entity = app
+            .world_mut()
+            .spawn(TextField {
+                value: "pw".into(),
+                cursor: 2,
+                mask: true,
+                ..default()
+            })
+            .id();
+        for (key_code, c) in [(KeyCode::KeyC, "c"), (KeyCode::KeyA, "a")] {
+            app.world_mut().trigger(FocusedInput::new(
+                entity,
+                KeyboardInput {
+                    key_code,
+                    logical_key: Key::Character(c.into()),
+                    state: ButtonState::Pressed,
+                    text: Some(c.into()),
+                    repeat: false,
+                    window,
+                },
+                window,
+            ));
+            app.world_mut().flush();
+        }
+        assert_eq!(app.world().get::<TextField>(entity).unwrap().value, "pw");
+    }
+
+    #[test]
     fn focused_input_edits_unicode_and_emits_submit() {
         #[derive(Resource, Default)]
         struct Submits(usize);
@@ -359,6 +516,7 @@ mod input_tests {
         let entity = app
             .world_mut()
             .spawn(TextField {
+                mask: true,
                 submit_on_enter: true,
                 ..default()
             })
@@ -386,6 +544,145 @@ mod input_tests {
         let field = app.world().get::<TextField>(entity).unwrap();
         assert_eq!(field.value, "é");
         assert_eq!(field.cursor, 2);
+        assert_eq!(app.world().resource::<Submits>().0, 1);
+    }
+}
+
+#[cfg(test)]
+mod bevy_input_tests {
+    use super::*;
+    use bevy::clipboard::Clipboard;
+    use bevy::text::apply_text_edits;
+
+    #[derive(Resource, Default)]
+    struct Changes(Vec<String>);
+
+    fn app() -> App {
+        let mut app = App::new();
+        app.init_resource::<FontCx>()
+            .init_resource::<LayoutCx>()
+            .init_resource::<Clipboard>()
+            .init_resource::<Changes>()
+            .add_observer(attach_text_input)
+            .add_observer(pull_text_input_value)
+            .add_observer(|ev: On<ValueChange<String>>, mut seen: ResMut<Changes>| {
+                seen.0.push(ev.value.clone());
+            })
+            .add_systems(Update, (push_text_field_value, apply_text_edits).chain());
+        app
+    }
+
+    #[test]
+    fn only_unmasked_fields_use_bevy_text_input() {
+        let mut app = app();
+        let plain = app
+            .world_mut()
+            .spawn(TextField {
+                value: "é界".into(),
+                ..default()
+            })
+            .id();
+        let masked = app
+            .world_mut()
+            .spawn(TextField {
+                mask: true,
+                ..default()
+            })
+            .id();
+        app.update();
+        let editable = app.world().get::<EditableText>(plain).unwrap();
+        assert_eq!(editable.value().to_string(), "é界");
+        assert!(app.world().get::<TextInput>(plain).is_some());
+        assert!(app.world().get::<TextInput>(masked).is_none());
+        assert!(app.world().get::<EditableText>(masked).is_none());
+    }
+
+    #[test]
+    fn bevy_edits_update_value_and_strip_control_characters() {
+        let mut app = app();
+        let entity = app.world_mut().spawn(TextField::default()).id();
+        app.update();
+        app.world_mut()
+            .get_mut::<EditableText>(entity)
+            .unwrap()
+            .queue_edit(TextEdit::Insert("ab\r\ncé".into()));
+        app.update();
+        assert_eq!(app.world().get::<TextField>(entity).unwrap().value, "abcé");
+        let editable = app.world().get::<EditableText>(entity).unwrap();
+        assert_eq!(editable.value().to_string(), "abcé");
+        assert_eq!(editable.editor().raw_selection().focus().index(), 5);
+        assert_eq!(app.world().resource::<Changes>().0, ["abcé"]);
+    }
+
+    #[test]
+    fn programmatic_value_writes_reach_the_bevy_buffer() {
+        let mut app = app();
+        let entity = app
+            .world_mut()
+            .spawn(TextField {
+                value: "user".into(),
+                ..default()
+            })
+            .id();
+        app.update();
+        app.world_mut()
+            .get_mut::<TextField>(entity)
+            .unwrap()
+            .value
+            .clear();
+        app.update();
+        let editable = app.world().get::<EditableText>(entity).unwrap();
+        assert_eq!(editable.value().to_string(), "");
+    }
+
+    #[test]
+    fn strip_control_keeps_the_caret_after_kept_text() {
+        assert_eq!(strip_control("a\nb", 3), ("ab".into(), 2));
+        assert_eq!(strip_control("a\nb", 1), ("ab".into(), 1));
+        assert_eq!(strip_control("\té", 3), ("é".into(), 2));
+    }
+
+    #[test]
+    fn enter_submits_bevy_backed_fields() {
+        #[derive(Resource, Default)]
+        struct Submits(usize);
+        let mut app = App::new();
+        app.init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<Submits>()
+            .add_observer(text_field_on_key)
+            .add_observer(|_: On<TextFieldSubmitted>, mut n: ResMut<Submits>| n.0 += 1);
+        let window = app.world_mut().spawn_empty().id();
+        let entity = app
+            .world_mut()
+            .spawn((
+                TextField {
+                    value: "x".into(),
+                    submit_on_enter: true,
+                    ..default()
+                },
+                TextInput,
+            ))
+            .id();
+        for (key_code, logical_key) in [
+            (KeyCode::Backspace, Key::Backspace),
+            (KeyCode::Enter, Key::Enter),
+        ] {
+            app.world_mut().trigger(FocusedInput::new(
+                entity,
+                KeyboardInput {
+                    key_code,
+                    logical_key,
+                    state: ButtonState::Pressed,
+                    text: None,
+                    repeat: false,
+                    window,
+                },
+                window,
+            ));
+            app.world_mut().flush();
+        }
+        // Backspace belongs to TextInput; the custom editor leaves the value alone.
+        assert_eq!(app.world().get::<TextField>(entity).unwrap().value, "x");
         assert_eq!(app.world().resource::<Submits>().0, 1);
     }
 }
