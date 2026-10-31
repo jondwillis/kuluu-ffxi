@@ -136,6 +136,38 @@ pub fn accessible_containers(snap: &kuluu_snapshot::SceneSnapshot) -> Vec<u8> {
         .collect()
 }
 
+/// Whether the Items window offers `id` as a pane. Outside the Mog House the
+/// reference shows no Mog Case, Wardrobe or Temporary pane even when the
+/// server grants them (artifacts/zdd19-items-20261031 frame 23). Mog House
+/// panes are unobserved and keep the server rule.
+pub fn items_window_shows(snap: &kuluu_snapshot::SceneSnapshot, id: u8) -> bool {
+    use ffxi_proto::map::container as c;
+    let hidden_outside = matches!(
+        id,
+        c::LOC_MOGCASE
+            | c::LOC_WARDROBE
+            | c::LOC_WARDROBE2
+            | c::LOC_WARDROBE3
+            | c::LOC_WARDROBE4
+            | c::LOC_WARDROBE5
+            | c::LOC_WARDROBE6
+            | c::LOC_WARDROBE7
+            | c::LOC_WARDROBE8
+            | c::LOC_TEMPITEMS
+    );
+    id == c::LOC_INVENTORY
+        || (container_accessible(snap, id) && (snap.myroom.is_some() || !hidden_outside))
+}
+
+/// The Items window panes in display order (see [`items_window_shows`]).
+pub fn items_window_bags(snap: &kuluu_snapshot::SceneSnapshot) -> Vec<u8> {
+    BAG_DISPLAY_ORDER
+        .iter()
+        .copied()
+        .filter(|&id| items_window_shows(snap, id))
+        .collect()
+}
+
 /// Retail's "Select active window" key (Numpad + on the full keyboard) inside
 /// the Items window: each press steps focus along the window's panes — every
 /// accessible bag in display order, then the Options box, then back to the
@@ -147,7 +179,7 @@ pub fn select_active_window(
     focus: &mut ItemMenuFocus,
     sort: &SortOptions,
 ) -> Option<u8> {
-    let bags = accessible_containers(snap);
+    let bags = items_window_bags(snap);
     if focus.sort_focused() {
         focus.exit_sort();
         let first = *bags.first()?;
@@ -688,10 +720,8 @@ pub(crate) fn update_item_screen(
     let snap = &state.snapshot;
 
     // Leaving the Mog House (or losing a bag) snaps the view back to the
-    // inventory rather than showing a bag the server would reject.
-    if active_bag.0 != ffxi_proto::map::container::LOC_INVENTORY
-        && !container_accessible(snap, active_bag.0)
-    {
+    // inventory rather than showing a pane the window no longer offers.
+    if !items_window_shows(snap, active_bag.0) {
         active_bag.0 = ffxi_proto::map::container::LOC_INVENTORY;
     }
 
@@ -1017,7 +1047,7 @@ pub(crate) fn update_bag_tabs(
     // Bag tabs belong to the full inventory browser; the action-ring Usable list
     // is a flat cross-container list with no bags to flip.
     let inventory = item_screen_mode(&mode) == Some(ItemScreenMode::Inventory);
-    let bags = accessible_containers(&state.snapshot);
+    let bags = items_window_bags(&state.snapshot);
     let strip_visible = inventory && bags.len() > 1;
     if let Ok(mut node) = strip_q.single_mut() {
         set_display(&mut node, strip_visible);
@@ -1071,7 +1101,7 @@ pub(crate) fn bag_tab_mouse_system(
         return;
     }
     for tab in pressed_rows {
-        let bags = accessible_containers(&state.snapshot);
+        let bags = items_window_bags(&state.snapshot);
         let Some(&id) = bags.get(tab.0) else {
             continue;
         };
@@ -1273,19 +1303,19 @@ mod tests {
         use ffxi_proto::map::container as c;
         let snap = snapshot_with_bags(&[
             (c::LOC_INVENTORY, 30),
-            (c::LOC_MOGCASE, 80),
-            (c::LOC_WARDROBE, 80),
+            (c::LOC_MOGSATCHEL, 30),
+            (c::LOC_MOGSACK, 30),
         ]);
         let mut active = ItemScreenContainer(c::LOC_INVENTORY);
         let mut focus = ItemMenuFocus::default();
         let sort = SortOptions::default();
         assert_eq!(
             select_active_window(&snap, &mut active, &mut focus, &sort),
-            Some(c::LOC_MOGCASE)
+            Some(c::LOC_MOGSATCHEL)
         );
         assert_eq!(
             select_active_window(&snap, &mut active, &mut focus, &sort),
-            Some(c::LOC_WARDROBE)
+            Some(c::LOC_MOGSACK)
         );
         // Past the last bag: focus moves into the sort box, bag unchanged.
         assert_eq!(
@@ -1293,13 +1323,34 @@ mod tests {
             None
         );
         assert_eq!(focus.sort_selection(), Some(SortOptionId::Auto));
-        assert_eq!(active.0, c::LOC_WARDROBE);
+        assert_eq!(active.0, c::LOC_MOGSACK);
         // Next press wraps back to the first bag and leaves the sort box.
         assert_eq!(
             select_active_window(&snap, &mut active, &mut focus, &sort),
             Some(c::LOC_INVENTORY)
         );
         assert!(!focus.sort_focused());
+    }
+
+    #[test]
+    fn items_window_hides_case_wardrobes_and_temp_outside_the_mog_house() {
+        use ffxi_proto::map::container as c;
+        // Readability's grant (zdd19-items): case and wardrobes 80, no satchel.
+        let mut snap = snapshot_with_bags(&[
+            (c::LOC_INVENTORY, 30),
+            (c::LOC_MOGCASE, 80),
+            (c::LOC_WARDROBE, 80),
+            (c::LOC_WARDROBE8, 80),
+            (c::LOC_TEMPITEMS, 80),
+        ]);
+        assert_eq!(items_window_bags(&snap), [c::LOC_INVENTORY]);
+        // Move destinations keep the server rule.
+        assert!(accessible_containers(&snap).contains(&c::LOC_WARDROBE));
+        snap.myroom = Some(kuluu_snapshot::MyRoom {
+            model: 289,
+            sub_map: 0,
+        });
+        assert!(items_window_bags(&snap).contains(&c::LOC_MOGCASE));
     }
 
     #[test]
