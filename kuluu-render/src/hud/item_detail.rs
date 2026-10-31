@@ -189,10 +189,16 @@ fn format_races(races_mask: u16) -> String {
 /// `auto` turns on once the Auto prompt is answered Yes. `cursor` is the
 /// Options row the box reopens on: Auto first, then the last row used
 /// (artifacts/zdd16-sort-20261031 frames 12, 33, 57, 60).
-#[derive(Resource, Debug, Clone, Copy, Default)]
+///
+/// `order` is the Inventory display order as slot indices. The reference
+/// keeps it client-side and per character across relogs; Auto Yes rewrites
+/// it and Manual moves edit it (artifacts/zdd19-items-20261031). Empty means
+/// slot order. The kuluu crate loads and saves it per character.
+#[derive(Resource, Debug, Clone, Default)]
 pub struct SortOptions {
     pub auto: bool,
     pub cursor: SortOptionId,
+    pub order: Vec<u8>,
 }
 
 /// Which pane of the Items window has keyboard focus. The item list owns focus
@@ -213,7 +219,11 @@ pub enum ItemMenuFocus {
         yes: bool,
     },
     /// Manual's move mode: the list owns the cursor ("Select item to move.").
-    Move,
+    /// `picked` is the inventory slot Enter picked; the next Enter inserts it
+    /// at the cursor row (artifacts/zdd19-items-20261031 frames 12-17).
+    Move {
+        picked: Option<u8>,
+    },
 }
 
 impl ItemMenuFocus {
@@ -326,7 +336,7 @@ pub fn sort_pane_key(
                     None
                 }
                 SortOptionId::Manual => {
-                    *focus = ItemMenuFocus::Move;
+                    *focus = ItemMenuFocus::Move { picked: None };
                     Some(SortOptionId::Manual)
                 }
                 SortOptionId::RecycleBin => Some(SortOptionId::RecycleBin),
@@ -353,7 +363,7 @@ pub fn sort_pane_key(
             }
             SortPaneKey::Other => None,
         },
-        ItemMenuFocus::List | ItemMenuFocus::Move => None,
+        ItemMenuFocus::List | ItemMenuFocus::Move { .. } => None,
     }
 }
 
@@ -822,7 +832,7 @@ mod tests {
             sort_pane_key(&mut focus, &mut sort, SortPaneKey::Confirm),
             Some(SortOptionId::Manual)
         );
-        assert_eq!(focus, ItemMenuFocus::Move);
+        assert_eq!(focus, ItemMenuFocus::Move { picked: None });
         assert!(sort.auto, "move mode leaves the display order alone");
         let mut focus = ItemMenuFocus::Sort(SortOptionId::RecycleBin);
         assert_eq!(

@@ -563,6 +563,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         store: graphics_store_obj,
     });
     app.insert_resource(crate::marker_store::load_or_default());
+    app.add_plugins(crate::item_order_store::ItemOrderStorePlugin);
 
     // The dispatcher's plugin command groups; party input is selectable
     // (kuluu-next-5te.2) and present in every native profile.

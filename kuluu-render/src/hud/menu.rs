@@ -937,7 +937,7 @@ pub fn refresh_dynamic_menu_rows(
             }));
             out
         }
-        MenuKind::Items => inventory_rows(snap, active_bag.0, sort.auto),
+        MenuKind::Items => inventory_rows(snap, active_bag.0, &sort.order),
         MenuKind::KeyItemCategories => key_item_category_rows(key_item_texts.as_deref()),
         MenuKind::KeyItems { section } => key_item_rows(snap, key_item_texts.as_deref(), section),
         MenuKind::EmoteList => emote_rows(snap),
@@ -988,20 +988,20 @@ pub fn refresh_dynamic_menu_rows(
     };
 
     let mut rows = rows;
-    order_dynamic_rows(kind, sort.auto, &mut rows);
+    order_dynamic_rows(kind, &mut rows);
     if rows != dynamic.rows {
         dynamic.rows = rows;
     }
 }
 
 /// One row per slot of `container`, labelled with the bare item name (the item
-/// window draws the stack count as an icon badge). Auto-sort orders by item id
-/// (usables, then weapons, then armor by their DAT id ranges); Manual keeps the
-/// raw slot order.
+/// window draws the stack count as an icon badge). Inventory rows follow the
+/// stored display `order` (slot indices, see `SortOptions::order`); other bags
+/// and an empty order keep the raw slot order.
 pub fn inventory_rows(
     snap: &kuluu_snapshot::SceneSnapshot,
     container: u8,
-    auto_sort: bool,
+    order: &[u8],
 ) -> Vec<DynamicMenuRow> {
     let mut rows: Vec<DynamicMenuRow> = snap
         .container(container)
@@ -1022,28 +1022,66 @@ pub fn inventory_rows(
             })
         })
         .collect();
-    order_dynamic_rows(MenuKind::Items, auto_sort, &mut rows);
+    if container == ffxi_proto::map::container::LOC_INVENTORY {
+        apply_display_order(order, &mut rows);
+    }
     rows
 }
 
-/// Order the freshly built rows for one dynamic menu. The Items window shows
-/// raw inventory-slot order until Options Auto is confirmed, then
-/// [`items_auto_sort_key`] order. The item context submenu keeps its built
-/// order; other dynamic menus stay alphabetical.
-fn order_dynamic_rows(kind: MenuKind, auto_sort: bool, rows: &mut [DynamicMenuRow]) {
+/// The inventory slot an Items row lists.
+pub fn item_row_slot(row: &DynamicMenuRow) -> Option<u8> {
+    match row.action {
+        DynamicMenuAction::OpenItemAction { index, .. } => Some(index),
+        _ => None,
+    }
+}
+
+/// Sort item rows by their slot's position in `order`. Slots missing from it
+/// follow in slot order (unobserved, kuluu-next-zdd.19).
+fn apply_display_order(order: &[u8], rows: &mut [DynamicMenuRow]) {
+    if order.is_empty() {
+        return;
+    }
+    rows.sort_by_key(|row| {
+        item_row_slot(row)
+            .and_then(|slot| order.iter().position(|&o| o == slot))
+            .unwrap_or(usize::MAX)
+    });
+}
+
+/// The display order Options Auto writes on Yes: the Inventory's rows in
+/// [`items_auto_sort_key`] order.
+pub fn items_auto_order(snap: &kuluu_snapshot::SceneSnapshot) -> Vec<u8> {
+    let mut rows = inventory_rows(snap, ffxi_proto::map::container::LOC_INVENTORY, &[]);
+    rows.sort_by_key(items_auto_sort_key);
+    rows.iter().filter_map(item_row_slot).collect()
+}
+
+/// The display order after a Manual move: the shown `rows` with the `picked`
+/// slot reinserted at row `to`, shifting the rows between by one
+/// (artifacts/zdd19-items-20261031 frames 12-17).
+pub fn items_moved_order(rows: &[DynamicMenuRow], picked: u8, to: usize) -> Vec<u8> {
+    let mut slots: Vec<u8> = rows.iter().filter_map(item_row_slot).collect();
+    if let Some(from) = slots.iter().position(|&s| s == picked) {
+        let slot = slots.remove(from);
+        slots.insert(to.min(slots.len()), slot);
+    }
+    slots
+}
+
+/// Order the freshly built rows for one dynamic menu. The Items window and the
+/// item context submenu keep their built order; other dynamic menus stay
+/// alphabetical.
+fn order_dynamic_rows(kind: MenuKind, rows: &mut [DynamicMenuRow]) {
     match kind {
-        MenuKind::Items => {
-            if auto_sort {
-                rows.sort_by_key(items_auto_sort_key);
-            }
-        }
         // Retail's Command Menu Items list is always id-sorted.
         MenuKind::UsableItems => rows.sort_by_key(item_row_sort_key),
         // Key items keep id order: ascending global id groups the 512-id
         // tables together (whether retail sections match the tables is an
         // open question, bead kuluu-h7x retail_unknowns). Emotes keep the
         // scraped-table (id) order.
-        MenuKind::ItemAction { .. }
+        MenuKind::Items
+        | MenuKind::ItemAction { .. }
         | MenuKind::KeyItemCategories
         | MenuKind::KeyItems { .. }
         | MenuKind::EmoteList => {}
@@ -1237,7 +1275,7 @@ pub fn usable_item_rows(snap: &kuluu_snapshot::SceneSnapshot) -> Vec<DynamicMenu
             })
         })
         .collect();
-    order_dynamic_rows(MenuKind::UsableItems, true, &mut rows);
+    order_dynamic_rows(MenuKind::UsableItems, &mut rows);
     rows
 }
 
@@ -2254,7 +2292,7 @@ mod tests {
         let rows = inventory_rows(
             &mh_snapshot(),
             ffxi_proto::map::container::LOC_INVENTORY,
-            false,
+            &[],
         );
         let slots: Vec<u8> = rows
             .iter()
@@ -2282,9 +2320,54 @@ mod tests {
                 },
             })
             .collect();
-        order_dynamic_rows(MenuKind::Items, true, &mut rows);
+        rows.sort_by_key(items_auto_sort_key);
         let ids: Vec<u16> = rows.iter().map(item_row_sort_key).collect();
         assert_eq!(ids, [16534, 12631, 12754, 12883, 13005, 536]);
+    }
+
+    fn slot_rows(slots: &[u8]) -> Vec<DynamicMenuRow> {
+        slots
+            .iter()
+            .map(|&index| DynamicMenuRow {
+                label: String::new(),
+                action: DynamicMenuAction::OpenItemAction {
+                    container: 0,
+                    index,
+                    item_no: 4096,
+                },
+            })
+            .collect()
+    }
+
+    fn row_slots(rows: &[DynamicMenuRow]) -> Vec<u8> {
+        rows.iter().filter_map(item_row_slot).collect()
+    }
+
+    #[test]
+    fn display_order_leads_and_unlisted_slots_follow_in_slot_order() {
+        let mut rows = slot_rows(&[1, 2, 3, 4, 5]);
+        apply_display_order(&[4, 2, 9], &mut rows);
+        assert_eq!(row_slots(&rows), [4, 2, 1, 3, 5]);
+        let mut rows = slot_rows(&[1, 2, 3]);
+        apply_display_order(&[], &mut rows);
+        assert_eq!(row_slots(&rows), [1, 2, 3]);
+    }
+
+    /// zdd19-items frames 12-17: Onion Sword picked on row 1 and dropped on
+    /// row 3 (Hume M Gloves) lands on row 3; Tunic and Gloves shift up.
+    #[test]
+    fn manual_move_inserts_the_picked_slot_at_the_target_row() {
+        // Auto order: Onion Sword 5, Tunic 3, Gloves 4, Slacks 2, Boots 1, Cpn. 6.
+        let rows = slot_rows(&[5, 3, 4, 2, 1, 6]);
+        assert_eq!(items_moved_order(&rows, 5, 2), [3, 4, 5, 2, 1, 6]);
+        assert_eq!(items_moved_order(&rows, 6, 0), [6, 5, 3, 4, 2, 1]);
+        assert_eq!(items_moved_order(&rows, 5, 0), [5, 3, 4, 2, 1, 6]);
+    }
+
+    #[test]
+    fn auto_order_lists_the_inventory_in_auto_key_order() {
+        let order = items_auto_order(&mh_snapshot());
+        assert_eq!(order, [1]);
     }
 
     fn mh_snapshot() -> kuluu_snapshot::SceneSnapshot {
@@ -2711,7 +2794,7 @@ mod tests {
         assert_eq!(rows[0].action, DynamicMenuAction::KeyItem { id: 1 });
 
         let mut rows = rows;
-        order_dynamic_rows(MenuKind::KeyItems { section: None }, true, &mut rows);
+        order_dynamic_rows(MenuKind::KeyItems { section: None }, &mut rows);
         assert_eq!(
             rows[0].action,
             DynamicMenuAction::KeyItem { id: 1 },
@@ -2803,16 +2886,9 @@ mod tests {
     }
 
     #[test]
-    fn item_rows_sort_by_id_when_auto() {
+    fn item_rows_keep_built_order() {
         let mut rows = conflicting_item_rows();
-        order_dynamic_rows(MenuKind::Items, true, &mut rows);
-        assert_eq!(labels(&rows), ["Zeta", "Apple"]);
-    }
-
-    #[test]
-    fn item_rows_keep_slot_order_when_manual() {
-        let mut rows = conflicting_item_rows();
-        order_dynamic_rows(MenuKind::Items, false, &mut rows);
+        order_dynamic_rows(MenuKind::Items, &mut rows);
         assert_eq!(labels(&rows), ["Apple", "Zeta"]);
     }
 
@@ -2825,7 +2901,6 @@ mod tests {
                 index: 0,
                 item_no: 50,
             },
-            true,
             &mut rows,
         );
         assert_eq!(labels(&rows), ["Apple", "Zeta"]);
@@ -2835,7 +2910,7 @@ mod tests {
     fn other_dynamic_menus_sort_alphabetically() {
         let mut rows = conflicting_item_rows();
         rows.swap(0, 1); // start Zeta-first so the sort has work to do
-        order_dynamic_rows(MenuKind::Magic, true, &mut rows);
+        order_dynamic_rows(MenuKind::Magic, &mut rows);
         assert_eq!(labels(&rows), ["Apple", "Zeta"]);
     }
 

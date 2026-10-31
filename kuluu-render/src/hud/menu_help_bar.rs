@@ -481,7 +481,9 @@ pub fn update_menu_help_bar(
                                     .map(|t| crate::hud::currencies::currency_help(t, page, l.cursor))
                                     .unwrap_or_default(),
                                 // zdd16-sort frame 36.
-                                MenuKind::Items if *item_focus == ItemMenuFocus::Move => {
+                                MenuKind::Items
+                                    if matches!(*item_focus, ItemMenuFocus::Move { .. }) =>
+                                {
                                     MOVE_ITEM_HINT.to_string()
                                 }
                                 _ => entry_help(l.kind, l.cursor, &dynamic),

@@ -886,9 +886,11 @@ pub(super) fn handle_menu_key(
                             level.cursor = 0;
                         }
                     }
-                    // Auto answered Yes. Whether the reference sends ITEM_STACK
-                    // is unobserved; the request is kept (kuluu-next-zdd.17).
+                    // Auto answered Yes: rewrite the display order and send
+                    // ITEM_STACK as the reference does (zdd19-items).
                     Some(SortOptionId::Auto) => {
+                        sort_options.order =
+                            kuluu_render::hud::menu::items_auto_order(&scene_state.snapshot);
                         if let Err(e) = cmd_tx.try_send(AgentCommand::StackInventory {
                             container: ffxi_proto::map::container::LOC_INVENTORY,
                         }) {
@@ -902,14 +904,27 @@ pub(super) fn handle_menu_key(
                 }
                 return None;
             }
-            // Manual move mode: Escape returns to Options on Manual; picking
-            // an item is unobserved, so Confirm does nothing yet.
-            if *item_menu_focus == ItemMenuFocus::Move {
+            // Manual move mode (zdd19-items frames 12-18): Enter picks the
+            // row's item, Enter again inserts it at the cursor row and keeps
+            // move mode. Escape returns to Options on Manual; with an item
+            // picked that is unobserved and drops the pick too.
+            if let ItemMenuFocus::Move { picked } = *item_menu_focus {
                 if bindings.matches_logical(Action::NavCancel, key) {
                     item_menu_focus.enter_sort(SortOptionId::Manual);
                     return None;
                 }
                 if bindings.matches_logical(Action::NavConfirm, key) {
+                    let rows = &dynamic.rows;
+                    let picked = match (picked, rows.get(cursor)) {
+                        (None, Some(row)) => kuluu_render::hud::menu::item_row_slot(row),
+                        (Some(slot), Some(_)) => {
+                            sort_options.order =
+                                kuluu_render::hud::menu::items_moved_order(rows, slot, cursor);
+                            None
+                        }
+                        (_, None) => None,
+                    };
+                    *item_menu_focus = ItemMenuFocus::Move { picked };
                     return None;
                 }
             }
@@ -1211,6 +1226,52 @@ mod menu_key_tests {
         world.insert_resource(MapMarkers::default());
         world.clear_trackers();
         world
+    }
+
+    /// zdd19-items frames 12-18: Manual move picks with Enter, drops at the
+    /// cursor row with Enter, stays in move mode and sends nothing.
+    #[test]
+    fn items_manual_move_picks_and_inserts_at_the_cursor_row() {
+        use kuluu_render::hud::item_detail::{ItemMenuFocus, SortOptionId};
+        use kuluu_render::hud::menu::{DynamicMenuAction, DynamicMenuRow};
+        let mut harness = Harness::new();
+        harness.dynamic.rows = [5u8, 3, 4, 2]
+            .into_iter()
+            .map(|index| DynamicMenuRow {
+                label: format!("#{index}"),
+                action: DynamicMenuAction::OpenItemAction {
+                    container: 0,
+                    index,
+                    item_no: 4096,
+                },
+            })
+            .collect();
+        harness.item_menu_focus = ItemMenuFocus::Move { picked: None };
+        let mut world = marker_world();
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Items);
+        let mut press = |harness: &mut Harness, stack: &mut MenuStack, key: Key, code| {
+            harness.key(&key, code, stack, world.resource_mut::<MapMarkers>())
+        };
+
+        press(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
+        assert_eq!(
+            harness.item_menu_focus,
+            ItemMenuFocus::Move { picked: Some(5) }
+        );
+        press(&mut harness, &mut stack, Key::ArrowDown, KeyCode::ArrowDown);
+        press(&mut harness, &mut stack, Key::ArrowDown, KeyCode::ArrowDown);
+        press(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
+        assert_eq!(harness.sort_options.order, [3, 4, 5, 2]);
+        assert_eq!(
+            harness.item_menu_focus,
+            ItemMenuFocus::Move { picked: None }
+        );
+        assert_eq!(stack.current().unwrap().cursor, 2);
+        assert!(harness._cmd_rx.try_recv().is_err(), "a move sends nothing");
+
+        press(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
+        assert_eq!(harness.item_menu_focus, ItemMenuFocus::Sort(SortOptionId::Manual));
     }
 
     /// Reference frames 40-47: Enter -> Examine (cursor on Yes); Yes replaces

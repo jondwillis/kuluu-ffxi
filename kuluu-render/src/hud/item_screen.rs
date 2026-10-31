@@ -15,6 +15,8 @@ use crate::snapshot::SceneState;
 pub use crate::hud::list_view::{page_cursor, step_cursor, LIST_ROWS as ITEM_LIST_ROWS};
 
 const DETAIL_ROWS: usize = 10;
+/// The label colour of the item Manual move picked (zdd19-items frame 15).
+const PICKED: Color = Color::srgb(1.0, 0.55, 0.40);
 
 use crate::hud::list_view::ROW_ICON_PX;
 
@@ -360,7 +362,7 @@ pub(crate) fn list_rows(
     sort: &SortOptions,
 ) -> Vec<DynamicMenuRow> {
     match mode {
-        ItemScreenMode::Inventory => menu::inventory_rows(snap, bag, sort.auto),
+        ItemScreenMode::Inventory => menu::inventory_rows(snap, bag, &sort.order),
         ItemScreenMode::Usable => menu::usable_item_rows(snap),
     }
 }
@@ -894,7 +896,15 @@ fn role_value(
             match rows.get(list_idx) {
                 Some(entry) => {
                     let is_cursor = list_idx == cursor;
-                    let color = if is_cursor {
+                    let picked = match *focus {
+                        ItemMenuFocus::Move { picked: Some(slot) } => {
+                            menu::item_row_slot(entry) == Some(slot)
+                        }
+                        _ => false,
+                    };
+                    let color = if picked {
+                        PICKED
+                    } else if is_cursor {
                         theme::CURSOR
                     } else if unusable.get(list_idx) == Some(&true) {
                         theme::MUTED
@@ -1017,7 +1027,7 @@ pub(crate) fn item_row_mouse_click_system(
         return;
     };
     // Picking an item in Manual move mode is unobserved; do not open its menu.
-    if submenu_open(&mode) || *focus == ItemMenuFocus::Move {
+    if submenu_open(&mode) || matches!(*focus, ItemMenuFocus::Move { .. }) {
         return;
     }
     let total = list_rows(&state.snapshot, screen_mode, active_bag.0, &sort).len();
@@ -1362,6 +1372,7 @@ mod tests {
         let sort = SortOptions {
             auto: true,
             cursor: SortOptionId::Manual,
+            ..Default::default()
         };
         assert_eq!(
             select_active_window(&snap, &mut active, &mut focus, &sort),
