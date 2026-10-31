@@ -53,12 +53,14 @@ pub(crate) fn lookup_static(
     let s = table.lookup(item_no)?;
     Some(ItemStatic {
         name: s.name,
+        log_name: s.log_name,
         description: s.description,
 
         slot_mask: s.slot_mask as u32,
         jobs_mask: s.jobs_mask,
         races_mask: s.races_mask,
         level: s.level as u16,
+        skill: s.skill,
         flags: s.flags,
         max_charges: (s.max_charges != 0).then_some(s.max_charges),
         recast_base: (s.recast_base != 0).then_some(s.recast_base),
@@ -80,7 +82,11 @@ pub(crate) fn detail_rows(detail: &ItemDetail) -> Vec<String> {
     // (.agents/skills/retail-observe/references/2026-09-11-items-window.md).
     let equipment = s.slot_mask != 0;
     if equipment {
-        rows.push(format_races(s.races_mask));
+        rows.push(format!(
+            "{}{}",
+            equipment_tag(s),
+            format_races(s.races_mask)
+        ));
     }
     rows.extend(s.description.lines().map(str::to_string));
     if equipment {
@@ -121,6 +127,30 @@ const ALL_JOBS: &str = "All Jobs";
 
 const ALL_RACES: &str = "All Races";
 
+/// What the race line starts with: a weapon's skill in parentheses, else the
+/// armor slot in brackets ("(Sword)All Races", "[Feet]H♂"; zdd15 frames 04-08).
+fn equipment_tag(s: &ItemStatic) -> String {
+    if let Some(skill) = (s.skill != 0)
+        .then(|| ffxi_vocab::skill_names::lookup(s.skill))
+        .flatten()
+    {
+        return format!("({skill})");
+    }
+    observed_slot_tag(s.slot_mask).map_or_else(String::new, |slot| format!("[{slot}]"))
+}
+
+/// The armor slots the reference has shown (zdd15 frames 04-07). Other slots
+/// and multi-slot items are unobserved and keep a bare race line.
+fn observed_slot_tag(slot_mask: u32) -> Option<&'static str> {
+    match slot_mask {
+        0x0020 => Some("Body"),
+        0x0040 => Some("Hands"),
+        0x0080 => Some("Legs"),
+        0x0100 => Some("Feet"),
+        _ => None,
+    }
+}
+
 fn format_races(races_mask: u16) -> String {
     // The item DAT races field is 1-indexed by race id (bit 0 = race None):
     // Hume M/F = bits 1/2, Elvaan M/F = 3/4, Taru M/F = 5/6, Mithra = 7, Galka = 8.
@@ -129,6 +159,10 @@ fn format_races(races_mask: u16) -> String {
     const ALL_RACE_BITS: u16 = 0x01FE;
     if races_mask == 0 || races_mask & ALL_RACE_BITS == ALL_RACE_BITS {
         return ALL_RACES.to_string();
+    }
+    // Hume male gear (zdd15 frames 04-07). Other single-race marks are unobserved.
+    if races_mask == 0x0002 {
+        return "H\u{2642}".to_string();
     }
 
     const RACES: &[(u16, &str)] = &[
@@ -567,6 +601,56 @@ mod tests {
         assert_eq!(format_jobs((1 << 1) | (1 << 4)), "WAR/BLM");
     }
 
+    fn detail_of(s: ItemStatic) -> Vec<String> {
+        detail_rows(&ItemDetail {
+            static_: Some(s),
+            ..Default::default()
+        })
+    }
+
+    /// zdd15 frames 04 and 08, 17f frame 68: the observed Items/Trade rows.
+    #[test]
+    fn equipment_rows_match_the_reference() {
+        let boots = ItemStatic {
+            description: "DEF:1".into(),
+            slot_mask: 0x0100,
+            jobs_mask: 0,
+            races_mask: 0x0002,
+            level: 1,
+            ..Default::default()
+        };
+        assert_eq!(
+            detail_of(boots),
+            ["[Feet]H\u{2642}", "DEF:1", "Lv.1 All Jobs"]
+        );
+        let sword = ItemStatic {
+            description: "DMG:5 Delay:228".into(),
+            slot_mask: 0x0003,
+            races_mask: 0x01FE,
+            level: 1,
+            skill: 3,
+            ..Default::default()
+        };
+        assert_eq!(
+            detail_of(sword)[..2],
+            ["(Sword)All Races", "DMG:5 Delay:228"]
+        );
+        let unobserved_slot = ItemStatic {
+            slot_mask: 0x0010,
+            races_mask: 0x01FE,
+            ..Default::default()
+        };
+        assert_eq!(detail_of(unobserved_slot)[0], "All Races");
+    }
+
+    #[test]
+    fn detail_title_capitalizes_the_log_name() {
+        use crate::hud::item_ui::detail_title;
+        assert_eq!(detail_title("onion sword"), "Onion sword");
+        assert_eq!(detail_title("Hume M boots"), "Hume M boots");
+        assert_eq!(detail_title(""), "");
+    }
+
     #[test]
     fn races_collapse_per_gender_bits() {
         assert_eq!(format_races(0), "All Races");
@@ -575,7 +659,8 @@ mod tests {
             "All Races",
             "all 8 race bits set; 1-indexed race ids: Hume M = bit 1, Mithra = bit 7, Galka = bit 8"
         );
-        assert_eq!(format_races(0x0002), "Hume");
+        assert_eq!(format_races(0x0002), "H\u{2642}");
+        assert_eq!(format_races(0x0006), "Hume");
         assert_eq!(format_races(0x0080), "Mithra"); // Mithran Gaiters, not Galka
         assert_eq!(format_races(0x0100), "Galka");
     }

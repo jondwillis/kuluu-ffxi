@@ -67,11 +67,23 @@ pub fn focus_detail(
         .table(dat_root)
         .and_then(|table| item_detail::lookup_static(&table, item_no));
     let detail = item_meta::compose_item_detail(item_no, focused_slot, snap, dat.clone());
+    // The detail box titles an item by its log name, which the DAT reader fills
+    // from the menu name when absent (zdd15 frames 04-09).
     let name = dat
         .as_ref()
-        .map(|s| s.name.clone())
+        .map(|s| detail_title(&s.log_name))
         .filter(|n| !n.is_empty())
         .or_else(|| ffxi_vocab::item_names::lookup(item_no).map(|s| s.to_string()))
         .unwrap_or_else(|| format!("Item #{item_no}"));
     (name, item_detail::detail_rows(&detail))
+}
+
+/// A log name with a capital first letter: "onion sword" reads "Onion sword"
+/// (17f frame 68, zdd15 frames 04-09).
+pub fn detail_title(log_name: &str) -> String {
+    let mut chars = log_name.chars();
+    match chars.next() {
+        Some(first) => first.to_uppercase().chain(chars).collect(),
+        None => String::new(),
+    }
 }

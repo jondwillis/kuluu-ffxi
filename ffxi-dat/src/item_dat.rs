@@ -135,6 +135,9 @@ pub struct ItemStatic {
 
     pub level: u8,
 
+    /// A weapon's combat skill id (3 = Sword); 0 for everything else.
+    pub skill: u8,
+
     pub flags: u16,
 
     pub max_charges: u8,
@@ -173,7 +176,7 @@ fn decode_item_static(block: &[u8], layout: ItemBlockLayout) -> Option<ItemStati
     let type_off = ITEM_TYPE_OFFSET + layout.header_shift();
     let item_type = read_u16_le(block.get(type_off..type_off + 2)?);
 
-    let (slot_mask, races_mask, jobs_mask, level, max_charges, recast_base) =
+    let (slot_mask, races_mask, jobs_mask, level, skill, max_charges, recast_base) =
         if is_equipment(stored_id) {
             let mut off = ITEM_EQUIPMENT_TAIL_OFFSET + layout.header_shift();
             let level = read_u16_le(block.get(off..off + 2)?);
@@ -188,7 +191,11 @@ fn decode_item_static(block: &[u8], layout: ItemBlockLayout) -> Option<ItemStati
 
             off += 4;
 
+            // Damage, delay and DPS (u16 each), then the skill byte, the jug
+            // size and four unknown bytes.
+            let mut skill = 0;
             if is_weapon(stored_id) {
+                skill = *block.get(off + 6)?;
                 off += 6 + 1 + 1 + 4;
             }
             let max_charges = *block.get(off)?;
@@ -201,11 +208,12 @@ fn decode_item_static(block: &[u8], layout: ItemBlockLayout) -> Option<ItemStati
                 races,
                 jobs,
                 (level.min(u8::MAX as u16)) as u8,
+                skill,
                 max_charges,
                 reuse_delay,
             )
         } else {
-            (0, 0, 0, 0, 0, 0)
+            (0, 0, 0, 0, 0, 0, 0)
         };
 
     let strings = read_item_strings(block).unwrap_or_default();
@@ -220,6 +228,7 @@ fn decode_item_static(block: &[u8], layout: ItemBlockLayout) -> Option<ItemStati
         jobs_mask,
         races_mask,
         level,
+        skill,
         flags,
         max_charges,
         recast_base,

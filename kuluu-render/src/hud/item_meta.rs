@@ -5,6 +5,8 @@ use kuluu_snapshot::{InventoryItem, SceneSnapshot};
 #[derive(Debug, Clone, Default)]
 pub struct ItemStatic {
     pub name: String,
+    /// The DAT log name ("onion sword"); the detail box titles items with it.
+    pub log_name: String,
     pub description: String,
 
     pub slot_mask: u32,
@@ -13,6 +15,8 @@ pub struct ItemStatic {
 
     pub races_mask: u16,
     pub level: u16,
+    /// A weapon's combat skill id; 0 for everything else.
+    pub skill: u8,
 
     pub flags: u16,
 

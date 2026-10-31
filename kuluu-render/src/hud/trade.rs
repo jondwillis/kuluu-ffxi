@@ -807,16 +807,6 @@ pub fn help_hint(trade: &TradeState) -> &'static str {
     }
 }
 
-/// The detail box titles an item by its log name with a capital first letter
-/// ("onion sword" reads "Onion sword"; 17f frame 68).
-pub fn detail_title(log_name: &str) -> String {
-    let mut chars = log_name.chars();
-    match chars.next() {
-        Some(first) => first.to_uppercase().chain(chars).collect(),
-        None => String::new(),
-    }
-}
-
 /// The item the detail box describes: the list's highlighted row, else the
 /// focused grid slot's item.
 fn detail_item(trade: &TradeState, rows: &[TradeItemRow]) -> Option<u16> {
@@ -906,17 +896,10 @@ pub(crate) fn update_trade_window(
         )
     };
     let shown = detail_item(&trade, &rows);
-    let (mut detail_name, detail_rows) = match shown {
+    let (detail_name, detail_rows) = match shown {
         Some(_) => crate::hud::item_ui::focus_detail(shown, None, snap, &dat_root, &mut icon_cache),
         None => (String::new(), Vec::new()),
     };
-    if let Some(log_name) = shown
-        .and_then(|item_no| table.as_ref()?.lookup(item_no))
-        .map(|s| s.log_name)
-        .filter(|n| !n.is_empty())
-    {
-        detail_name = detail_title(&log_name);
-    }
 
     for (bar, mut visibility) in bars.iter_mut() {
         let want = if trade.picker == Some(start + bar.0) && start + bar.0 < rows.len() {
@@ -1190,13 +1173,6 @@ mod tests {
         assert!(s.slots[0].is_none());
         assert!(place_item(&mut s, 0, 1, 1, Some(&rare_ex(0)), &sn));
         assert_eq!(s.slots[0].unwrap().item_no, 1);
-    }
-
-    #[test]
-    fn detail_title_capitalizes_the_log_name() {
-        assert_eq!(detail_title("onion sword"), "Onion sword");
-        assert_eq!(detail_title("Hume M boots"), "Hume M boots");
-        assert_eq!(detail_title(""), "");
     }
 
     #[test]
