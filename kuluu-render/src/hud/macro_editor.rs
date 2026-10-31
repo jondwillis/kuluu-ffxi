@@ -8,10 +8,10 @@
 //! the editor reopens on it with the last slot. Escape returns to the book
 //! list. The help names the cursor macro ("Edit Macros" when empty) and the
 //! set. An Options box ("+ : Button Edit": Copy, Paste, Delete) sits at the
-//! right; its actions belong to kuluu-next-zdd.8.4.
+//! right; the edit window has "+ : Line Edit" (artifacts/zdd84-ref-20261031).
 use bevy::prelude::*;
 
-use crate::hud::item_ui::{framed_box, text_font, theme};
+use crate::hud::item_ui::{cursor_prefix, framed_box, text_font, theme};
 use crate::hud::macro_bar::{
     Macro, MacroLibrary, MacroRow, MACRO_LINES, SETS_PER_BOOK, SLOTS_PER_ROW,
 };
@@ -22,6 +22,20 @@ pub const BUTTON_EDIT_LABEL: &str = "+ : Button Edit";
 pub const BUTTON_EDIT_OPTIONS: &[&str] = &["Copy", "Paste", "Delete"];
 pub const LINE_EDIT_LABEL: &str = "+ : Line Edit";
 pub const LINE_EDIT_OPTIONS: &[&str] = &["Copy Line", "Paste Line", "Delete Line"];
+/// Help text per option (zdd8 frames 75-80, zdd84 frames 07-24).
+pub const BUTTON_EDIT_HELP: &[&str] = &[
+    "Copy macro button content into temporary memory.",
+    "Paste macro button content from temporary memory.",
+    "Delete macro button content.",
+];
+pub const LINE_EDIT_HELP: &[&str] = &[
+    "Copy current command line into temporary memory.",
+    "Paste command line from temporary memory.",
+    "Delete current command line.",
+];
+pub const OPTION_COPY: usize = 0;
+pub const OPTION_PASTE: usize = 1;
+pub const OPTION_DELETE: usize = 2;
 /// Unobserved limits (kuluu-next-zdd.8.3): the retail name and line fields.
 pub const NAME_MAX: usize = 8;
 pub const LINE_MAX: usize = 60;
@@ -50,6 +64,33 @@ pub fn edit_field_step(field: usize, key: GridKey) -> usize {
         GridKey::Right => FIELD_NEXT,
         GridKey::Left if field == FIELD_NEXT => FIELD_PREV,
         GridKey::Left => field,
+    }
+}
+
+/// Copy/Paste memory for buttons and lines. It lasts for the client session
+/// (its lifetime is unobserved); button and line memories are separate.
+#[derive(Resource, Debug, Clone, Default)]
+pub struct MacroClipboard {
+    pub button: Option<Macro>,
+    pub line: Option<String>,
+}
+
+/// Options box focus: the option row while a box has the cursor, and the row
+/// each box reopens on (zdd84 frames 15, 28, 37, 40).
+#[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct MacroOptionsFocus {
+    pub button: Option<usize>,
+    pub button_last: usize,
+    pub line: Option<usize>,
+    pub line_last: usize,
+}
+
+/// One Options cursor move; the row clamps at both ends (unobserved).
+pub fn option_step(row: usize, down: bool) -> usize {
+    if down {
+        (row + 1).min(OPTION_DELETE)
+    } else {
+        row.saturating_sub(1)
     }
 }
 
@@ -83,14 +124,19 @@ impl MacroEditDraft {
 }
 
 /// The help while the edit window is on top (frames 32-54): "Edit Macros"
-/// while editing or with no name, else the name; no text.
-pub fn edit_window_help(draft: &MacroEditDraft) -> (String, String) {
+/// while editing or with no name, else the name. The text is empty, or the
+/// focused Line Edit option's help (zdd84 frames 19-24).
+pub fn edit_window_help(draft: &MacroEditDraft, line_option: Option<usize>) -> (String, String) {
     let title = if draft.editing.is_some() || draft.draft.name.is_empty() {
         EDITOR_EMPTY_TITLE.to_string()
     } else {
         draft.draft.name.clone()
     };
-    (title, String::new())
+    let text = line_option
+        .and_then(|row| LINE_EDIT_HELP.get(row))
+        .map(|t| t.to_string())
+        .unwrap_or_default();
+    (title, text)
 }
 
 /// The edit window level on top: (book, set, slot, field).
@@ -173,6 +219,8 @@ impl Plugin for MacroEditorPlugin {
             .init_resource::<MacroEditorHelp>()
             .init_resource::<MacroEditorMemory>()
             .init_resource::<MacroEditDraft>()
+            .init_resource::<MacroClipboard>()
+            .init_resource::<MacroOptionsFocus>()
             .add_systems(Startup, (spawn_macro_grid, spawn_edit_window))
             .add_systems(
                 Update,
@@ -188,8 +236,8 @@ impl Plugin for MacroEditorPlugin {
     }
 }
 
-/// The editor level on top: (book, set, cursor).
-fn editor_on_top(mode: &InputMode) -> Option<(u8, u8, usize)> {
+/// The editor grid level on top: (book, set, cursor).
+pub fn editor_on_top(mode: &InputMode) -> Option<(u8, u8, usize)> {
     match mode {
         InputMode::Menu(stack) => stack.current().and_then(|l| match l.kind {
             MenuKind::MacroEditor { book, set } => Some((book, set, l.cursor)),
@@ -204,10 +252,14 @@ fn sync_macro_editor(
     mut library: ResMut<MacroLibrary>,
     mut memory: ResMut<MacroEditorMemory>,
     mut help: ResMut<MacroEditorHelp>,
+    mut focus: ResMut<MacroOptionsFocus>,
     mut was_open: Local<bool>,
 ) {
     let Some((book, set, cursor)) = editor_on_top(mode.bypass_change_detection()) else {
         *was_open = false;
+        if focus.button.is_some() {
+            focus.button = None;
+        }
         if help.0.is_some() && edit_window_on_top(&mode).is_none() {
             help.0 = None;
         }
@@ -237,7 +289,13 @@ fn sync_macro_editor(
         .map(|m| m.name.clone())
         .filter(|n| !n.is_empty())
         .unwrap_or_else(|| EDITOR_EMPTY_TITLE.to_string());
-    let next = Some((title, library.set_caption()));
+    // A focused option replaces the set caption with its help (frame 07).
+    let text = focus
+        .button
+        .and_then(|row| BUTTON_EDIT_HELP.get(row))
+        .map(|t| t.to_string())
+        .unwrap_or_else(|| library.set_caption());
+    let next = Some((title, text));
     if help.0 != next {
         help.0 = next;
     }
@@ -326,8 +384,9 @@ fn spawn_macro_grid(mut commands: Commands) {
                 text_font(12.0),
                 TextColor(theme::MUTED),
             ));
-            for label in BUTTON_EDIT_OPTIONS {
+            for (row, label) in BUTTON_EDIT_OPTIONS.iter().enumerate() {
                 p.spawn((
+                    ButtonOptionRow(row),
                     Text::new(format!("  {label}")),
                     text_font(12.0),
                     TextColor(theme::TEXT),
@@ -342,14 +401,21 @@ fn sync_edit_window(
     library: Res<MacroLibrary>,
     mut draft: ResMut<MacroEditDraft>,
     mut help: ResMut<MacroEditorHelp>,
+    mut focus: ResMut<MacroOptionsFocus>,
 ) {
     let Some((book, set, slot, _)) = edit_window_on_top(&mode) else {
         if draft.target.is_some() {
             *draft = MacroEditDraft::default();
         }
+        if focus.line.is_some() {
+            focus.line = None;
+        }
         return;
     };
     if draft.target != Some((book, set, slot)) {
+        // The grid's Options reopen on Copy after the window (frame 37).
+        focus.button_last = OPTION_COPY;
+        focus.line = None;
         *draft = MacroEditDraft {
             target: Some((book, set, slot)),
             draft: library
@@ -361,7 +427,7 @@ fn sync_edit_window(
             editing: None,
         };
     }
-    let next = Some(edit_window_help(&draft));
+    let next = Some(edit_window_help(&draft, focus.line));
     if help.0 != next {
         help.0 = next;
     }
@@ -381,6 +447,19 @@ struct EditFieldText(usize);
 
 #[derive(Component)]
 struct EditKeyLabel;
+
+#[derive(Component, Clone, Copy)]
+struct ButtonOptionRow(usize);
+
+#[derive(Component, Clone, Copy)]
+struct LineOptionRow(usize);
+
+/// One Options row: a cursor while focused, the reopen row lit (frame 13).
+fn option_row(label: &str, row: usize, focused: Option<usize>, last: usize) -> (String, Color) {
+    let text = format!("{}{label}", cursor_prefix(focused == Some(row)));
+    let lit = focused.unwrap_or(last) == row;
+    (text, if lit { theme::CURSOR } else { theme::TEXT })
+}
 
 fn spawn_edit_window(mut commands: Commands) {
     let (mut node, bg, border) = framed_box();
@@ -490,8 +569,9 @@ fn spawn_edit_window(mut commands: Commands) {
                 text_font(12.0),
                 TextColor(theme::MUTED),
             ));
-            for label in LINE_EDIT_OPTIONS {
+            for (row, label) in LINE_EDIT_OPTIONS.iter().enumerate() {
                 p.spawn((
+                    LineOptionRow(row),
                     Text::new(format!("  {label}")),
                     text_font(12.0),
                     TextColor(theme::TEXT),
@@ -520,6 +600,11 @@ fn update_edit_window(
     mut field_q: Query<(&EditField, &mut BackgroundColor)>,
     mut text_q: Query<(&EditFieldText, &mut Text, &mut TextColor), Without<EditKeyLabel>>,
     mut key_q: Query<&mut Text, (With<EditKeyLabel>, Without<EditFieldText>)>,
+    focus: Res<MacroOptionsFocus>,
+    mut option_q: Query<
+        (&LineOptionRow, &mut Text, &mut TextColor),
+        (Without<EditFieldText>, Without<EditKeyLabel>),
+    >,
 ) {
     let open = edit_window_on_top(&mode);
     let display = if open.is_some() {
@@ -535,8 +620,16 @@ fn update_edit_window(
     let Some((_, _, slot, cursor)) = open else {
         return;
     };
-    if !mode.is_changed() && !draft.is_changed() {
+    if !mode.is_changed() && !draft.is_changed() && !focus.is_changed() {
         return;
+    }
+    for (row, mut text, mut color) in &mut option_q {
+        let (shown, tint) =
+            option_row(LINE_EDIT_OPTIONS[row.0], row.0, focus.line, focus.line_last);
+        if **text != shown {
+            **text = shown;
+        }
+        color.0 = tint;
     }
     for (field, mut bg) in &mut field_q {
         let lit = field.0 == cursor && field.0 >= FIELD_NAME;
@@ -583,6 +676,11 @@ fn update_macro_grid(
     mut cell_q: Query<(&GridCell, &mut BackgroundColor)>,
     mut name_q: Query<(&GridName, &mut Text), Without<GridKeyLabel>>,
     mut key_q: Query<(&GridKeyLabel, &mut TextColor), Without<GridName>>,
+    focus: Res<MacroOptionsFocus>,
+    mut option_q: Query<
+        (&ButtonOptionRow, &mut Text, &mut TextColor),
+        (Without<GridName>, Without<GridKeyLabel>),
+    >,
 ) {
     let open = editor_on_top(&mode);
     let display = if open.is_some() {
@@ -598,8 +696,20 @@ fn update_macro_grid(
     let Some((_, _, cursor)) = open else {
         return;
     };
-    if !mode.is_changed() && !library.is_changed() {
+    if !mode.is_changed() && !library.is_changed() && !focus.is_changed() {
         return;
+    }
+    for (row, mut text, mut color) in &mut option_q {
+        let (shown, tint) = option_row(
+            BUTTON_EDIT_OPTIONS[row.0],
+            row.0,
+            focus.button,
+            focus.button_last,
+        );
+        if **text != shown {
+            **text = shown;
+        }
+        color.0 = tint;
     }
     for (cell, mut bg) in &mut cell_q {
         bg.0 = if cell.0 == cursor {
@@ -659,11 +769,18 @@ mod tests {
     #[test]
     fn edit_help_names_the_macro_unless_editing() {
         let mut draft = MacroEditDraft::default();
-        assert_eq!(edit_window_help(&draft).0, "Edit Macros");
+        assert_eq!(edit_window_help(&draft, None).0, "Edit Macros");
         draft.draft.name = "KT".to_string();
-        assert_eq!(edit_window_help(&draft), ("KT".to_string(), String::new()));
+        assert_eq!(
+            edit_window_help(&draft, None),
+            ("KT".to_string(), String::new())
+        );
+        assert_eq!(
+            edit_window_help(&draft, Some(OPTION_DELETE)).1,
+            "Delete current command line."
+        );
         draft.editing = Some(ChatBuffer::with_prefix("KT"));
-        assert_eq!(edit_window_help(&draft).0, "Edit Macros");
+        assert_eq!(edit_window_help(&draft, None).0, "Edit Macros");
     }
 
     #[test]
@@ -690,6 +807,41 @@ mod tests {
         assert_eq!(
             app.world().resource::<MacroEditorHelp>().0,
             Some(("KT".to_string(), String::new()))
+        );
+    }
+
+    /// zdd84 frames 07, 15, 37: a focused option's help replaces the set
+    /// caption, and the box reopens on Copy after the edit window.
+    #[test]
+    fn button_options_help_and_reopen_row() {
+        let mut app = app();
+        open(&mut app, 0);
+        app.update();
+        app.world_mut().resource_mut::<MacroOptionsFocus>().button = Some(OPTION_PASTE);
+        app.update();
+        assert_eq!(
+            app.world().resource::<MacroEditorHelp>().0,
+            Some((
+                "Edit Macros".to_string(),
+                "Paste macro button content from temporary memory.".to_string()
+            ))
+        );
+        {
+            let mut focus = app.world_mut().resource_mut::<MacroOptionsFocus>();
+            focus.button = None;
+            focus.button_last = OPTION_PASTE;
+        }
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.push(MenuKind::MacroEdit {
+                book: 0,
+                set: 0,
+                slot: 0,
+            });
+        }
+        app.update();
+        assert_eq!(
+            app.world().resource::<MacroOptionsFocus>().button_last,
+            OPTION_COPY
         );
     }
 

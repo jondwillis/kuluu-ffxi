@@ -3,10 +3,11 @@ use super::*;
 use std::collections::VecDeque;
 use std::time::{Duration, Instant};
 
-use kuluu_render::hud::macro_bar::{MacroBarState, MacroLibrary, MacroRow};
+use kuluu_render::hud::macro_bar::{Macro, MacroBarState, MacroLibrary, MacroRow};
 use kuluu_render::hud::macro_editor::{
-    edit_field_step, edit_window_on_top, GridKey, MacroEditDraft, FIELD_LAST, FIELD_NAME, LINE_MAX,
-    NAME_MAX,
+    edit_field_step, edit_window_on_top, editor_on_top, option_step, GridKey, MacroClipboard,
+    MacroEditDraft, MacroOptionsFocus, FIELD_LAST, FIELD_LINE1, FIELD_NAME, LINE_MAX, NAME_MAX,
+    OPTION_COPY, OPTION_PASTE,
 };
 
 /// Owns the Ctrl/Alt macro bar keys and macro execution (kuluu-next-zdd.8.1,
@@ -32,6 +33,15 @@ impl Plugin for MacroInputPlugin {
                     .run_if(in_state(AppPhase::InGame)),
             )
             .init_resource::<MacroEditDraft>()
+            .init_resource::<MacroClipboard>()
+            .init_resource::<MacroOptionsFocus>()
+            .add_systems(
+                Update,
+                macro_grid_options_system
+                    .after(handle_input_system)
+                    .before(super::text_input_system)
+                    .run_if(in_state(AppPhase::InGame)),
+            )
             .add_systems(
                 Update,
                 macro_edit_input_system
@@ -244,6 +254,8 @@ fn macro_edit_input_system(
     mut draft: ResMut<MacroEditDraft>,
     mut library: ResMut<MacroLibrary>,
     mut claims: ResMut<WorldKeyClaims>,
+    mut focus: ResMut<MacroOptionsFocus>,
+    mut clipboard: ResMut<MacroClipboard>,
 ) {
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
     let keys: Vec<Key> = events
@@ -271,6 +283,14 @@ fn macro_edit_input_system(
                 }
             }
         };
+        if focus.line.is_some() {
+            let focus = &mut *focus;
+            if let Some(option) = option_key(&key, &bindings, &mut focus.line, &mut focus.line_last)
+            {
+                run_line_option(option, field, &mut draft, &mut clipboard);
+            }
+            continue;
+        }
         if draft.editing.is_some() {
             edit_field_key(&key, &bindings, &mut draft, field, |next| {
                 move_to(&mut mode, next)
@@ -285,7 +305,13 @@ fn macro_edit_input_system(
         ]
         .into_iter()
         .find(|(action, _)| bindings.matches_logical(*action, &key));
-        if let Some((_, grid_key)) = grid_key {
+        if bindings.matches_logical(Action::SelectActiveWindow, &key) {
+            // Only a line opens Line Edit; the name and arrows ignore it
+            // (zdd84 frame 32).
+            if field >= FIELD_LINE1 {
+                focus.line = Some(focus.line_last);
+            }
+        } else if let Some((_, grid_key)) = grid_key {
             move_to(&mut mode, edit_field_step(field, grid_key));
         } else if bindings.matches_logical(Action::NavConfirm, &key) {
             if field >= FIELD_NAME {
@@ -307,6 +333,125 @@ fn macro_edit_input_system(
             }
             return;
         }
+    }
+}
+
+/// Owns the grid's "+ : Button Edit" Options (kuluu-next-zdd.8.4,
+/// artifacts/zdd84-ref-20261031). The Select active window key (Numpad +)
+/// focuses the box on its reopen row; Enter runs the option and returns to
+/// the grid. Keys are claimed while the box has the cursor.
+fn macro_grid_options_system(
+    mut events: KeyEventStreams,
+    bindings: Res<Bindings>,
+    mode: Res<InputMode>,
+    mut focus: ResMut<MacroOptionsFocus>,
+    mut clipboard: ResMut<MacroClipboard>,
+    mut library: ResMut<MacroLibrary>,
+    mut claims: ResMut<WorldKeyClaims>,
+) {
+    let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
+    let keys: Vec<Key> = events
+        .keyboard
+        .read()
+        .chain(pad_synth.iter())
+        .filter(|ev| ev.state == ButtonState::Pressed)
+        .map(|ev| ev.logical_key.clone())
+        .collect();
+    for key in keys {
+        let Some((book, set, cursor)) = editor_on_top(&mode) else {
+            return;
+        };
+        if focus.button.is_none() {
+            if bindings.matches_logical(Action::SelectActiveWindow, &key) {
+                focus.button = Some(focus.button_last);
+                claims.claim(&key);
+            }
+            continue;
+        }
+        claims.claim(&key);
+        let focus = &mut *focus;
+        if let Some(option) = option_key(&key, &bindings, &mut focus.button, &mut focus.button_last)
+        {
+            run_button_option(option, book, set, cursor, &mut library, &mut clipboard);
+        }
+    }
+}
+
+/// One key while an Options box has the cursor; returns the option Enter
+/// ran. Escape returns focus with no change (zdd84 frame 35); the Select
+/// active window key does the same (unobserved).
+fn option_key(
+    key: &Key,
+    bindings: &Bindings,
+    row: &mut Option<usize>,
+    last: &mut usize,
+) -> Option<usize> {
+    let current = (*row)?;
+    if bindings.matches_logical(Action::NavUp, key) {
+        *row = Some(option_step(current, false));
+    } else if bindings.matches_logical(Action::NavDown, key) {
+        *row = Some(option_step(current, true));
+    } else if bindings.matches_logical(Action::NavConfirm, key) {
+        *row = None;
+        *last = current;
+        return Some(current);
+    } else if bindings.matches_logical(Action::NavCancel, key)
+        || bindings.matches_logical(Action::SelectActiveWindow, key)
+    {
+        *row = None;
+    }
+    None
+}
+
+/// Copy keeps the slot in memory; Paste writes memory to the slot (empty
+/// memory does nothing, unobserved); Delete clears it at once (frames 79-82).
+/// A changed slot is saved with its set.
+fn run_button_option(
+    option: usize,
+    book: u8,
+    set: u8,
+    slot: usize,
+    library: &mut MacroLibrary,
+    clipboard: &mut MacroClipboard,
+) {
+    let current = library
+        .sets
+        .get(&MacroLibrary::set_index(book, set))
+        .and_then(|s| s.get(slot))
+        .cloned()
+        .unwrap_or_default();
+    let next = match option {
+        OPTION_COPY => {
+            clipboard.button = Some(current);
+            return;
+        }
+        OPTION_PASTE => match &clipboard.button {
+            Some(copied) => copied.clone(),
+            None => return,
+        },
+        _ => Macro::default(),
+    };
+    if next != current {
+        library.store_macro(book, set, slot, next);
+    }
+}
+
+/// Copy Line keeps the cursor line; Paste Line writes it there; Delete Line
+/// blanks it in place (zdd84 frames 20-30). The window saves on exit.
+fn run_line_option(
+    option: usize,
+    field: usize,
+    draft: &mut MacroEditDraft,
+    clipboard: &mut MacroClipboard,
+) {
+    match option {
+        OPTION_COPY => clipboard.line = Some(draft.field_text(field).to_string()),
+        OPTION_PASTE => {
+            if let Some(line) = clipboard.line.clone() {
+                draft.set_field(field, line);
+            }
+        }
+        _ => draft.set_field(field, String::new()),
     }
 }
 
@@ -453,6 +598,8 @@ mod tests {
         let mut app = super::super::cs_input_lock_tests::gate_app(cmd_tx);
         app.insert_resource(WorldKeyClaims::default());
         app.init_resource::<MacroLibrary>();
+        app.init_resource::<MacroOptionsFocus>();
+        app.init_resource::<MacroClipboard>();
         let mut draft = MacroEditDraft {
             target: Some((0, 9, 14)),
             ..Default::default()
@@ -491,6 +638,138 @@ mod tests {
         let library = app.world().resource::<MacroLibrary>();
         assert_eq!(library.sets[&9][14].name, "KT");
         assert_eq!(library.dirty, vec![9]);
+    }
+
+    fn grid_app(cursor: usize) -> App {
+        use kuluu_render::input_mode::MenuStack;
+        let (cmd_tx, _cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(4);
+        let mut app = super::super::cs_input_lock_tests::gate_app(cmd_tx);
+        app.insert_resource(WorldKeyClaims::default());
+        app.init_resource::<MacroLibrary>();
+        app.init_resource::<MacroOptionsFocus>();
+        app.init_resource::<MacroClipboard>();
+        let mut set = vec![Macro::default(); 20];
+        set[0].name = "Find".to_string();
+        set[0].lines[0] = "/party <t> sighted!".to_string();
+        app.world_mut()
+            .resource_mut::<MacroLibrary>()
+            .sets
+            .insert(0, set);
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::MacroEditor { book: 0, set: 0 });
+        stack.current_mut().unwrap().cursor = cursor;
+        app.insert_resource(InputMode::Menu(stack));
+        app.add_systems(Update, macro_grid_options_system.before(text_input_system));
+        app
+    }
+
+    fn tap(app: &mut App, key: Key) {
+        app.world_mut()
+            .resource_mut::<Messages<KeyboardInput>>()
+            .write(KeyboardInput {
+                key_code: KeyCode::Enter,
+                logical_key: key,
+                state: ButtonState::Pressed,
+                text: None,
+                repeat: false,
+                window: Entity::PLACEHOLDER,
+            });
+        app.update();
+    }
+
+    fn grid_cursor(app: &mut App, cursor: usize) {
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.current_mut().unwrap().cursor = cursor;
+        }
+    }
+
+    fn top_kind(app: &App) -> MenuKind {
+        match app.world().resource::<InputMode>() {
+            InputMode::Menu(stack) => stack.current().unwrap().kind,
+            _ => panic!("menu closed"),
+        }
+    }
+
+    /// zdd84 frames 07-16, 38-41: Copy, Paste twice, Delete; each returns to
+    /// the grid, and the box reopens on the last option.
+    #[test]
+    fn button_options_copy_paste_and_delete() {
+        let plus = Key::Character("+".into());
+        let mut app = grid_app(0);
+        app.world_mut().resource_mut::<Bindings>().insert(
+            Action::SelectActiveWindow,
+            kuluu_render::keybinds::KeyBind::new(KeyCode::NumpadAdd),
+        );
+        tap(&mut app, plus.clone());
+        assert_eq!(app.world().resource::<MacroOptionsFocus>().button, Some(0));
+        tap(&mut app, Key::Enter);
+        assert_eq!(app.world().resource::<MacroOptionsFocus>().button, None);
+        assert_eq!(top_kind(&app), MenuKind::MacroEditor { book: 0, set: 0 });
+        for slot in [14, 15] {
+            grid_cursor(&mut app, slot);
+            tap(&mut app, plus.clone());
+            if slot == 14 {
+                tap(&mut app, Key::ArrowDown);
+            }
+            assert_eq!(
+                app.world().resource::<MacroOptionsFocus>().button,
+                Some(OPTION_PASTE)
+            );
+            tap(&mut app, Key::Enter);
+        }
+        let library = app.world().resource::<MacroLibrary>();
+        assert_eq!(library.sets[&0][14].name, "Find");
+        assert_eq!(library.sets[&0][15].lines[0], "/party <t> sighted!");
+        assert_eq!(library.dirty, vec![0]);
+        tap(&mut app, plus.clone());
+        tap(&mut app, Key::ArrowDown);
+        tap(&mut app, Key::Enter);
+        assert!(app.world().resource::<MacroLibrary>().sets[&0][15].is_empty());
+        // Escape in the box returns to the grid and leaves the grid open.
+        tap(&mut app, plus);
+        tap(&mut app, Key::Escape);
+        assert_eq!(app.world().resource::<MacroOptionsFocus>().button, None);
+        assert_eq!(top_kind(&app), MenuKind::MacroEditor { book: 0, set: 0 });
+    }
+
+    /// zdd84 frames 20-30: Copy Line, Paste Line onto another line, and
+    /// Delete Line blanking in place.
+    #[test]
+    fn line_options_copy_paste_and_delete_in_place() {
+        let mut draft = MacroEditDraft::default();
+        draft.draft.lines[0] = "/party <t> sighted!".to_string();
+        let mut clipboard = MacroClipboard::default();
+        run_line_option(OPTION_PASTE, FIELD_LINE1 + 1, &mut draft, &mut clipboard);
+        assert_eq!(draft.draft.lines[1], "", "empty memory pastes nothing");
+        run_line_option(OPTION_COPY, FIELD_LINE1, &mut draft, &mut clipboard);
+        run_line_option(OPTION_PASTE, FIELD_LINE1 + 1, &mut draft, &mut clipboard);
+        assert_eq!(draft.draft.lines[1], "/party <t> sighted!");
+        run_line_option(2, FIELD_LINE1, &mut draft, &mut clipboard);
+        assert_eq!(draft.draft.lines[0], "");
+        assert_eq!(draft.draft.lines[1], "/party <t> sighted!");
+    }
+
+    #[test]
+    fn option_keys_clamp_run_and_cancel() {
+        let bindings = Bindings::default();
+        let (mut row, mut last) = (Some(0), 0);
+        option_key(&Key::ArrowUp, &bindings, &mut row, &mut last);
+        assert_eq!(row, Some(0));
+        for _ in 0..3 {
+            option_key(&Key::ArrowDown, &bindings, &mut row, &mut last);
+        }
+        assert_eq!(row, Some(2));
+        assert_eq!(
+            option_key(&Key::Enter, &bindings, &mut row, &mut last),
+            Some(2)
+        );
+        assert_eq!((row, last), (None, 2));
+        row = Some(1);
+        assert_eq!(
+            option_key(&Key::Escape, &bindings, &mut row, &mut last),
+            None
+        );
+        assert_eq!((row, last), (None, 2));
     }
 
     #[test]
