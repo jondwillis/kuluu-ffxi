@@ -50,9 +50,14 @@ pub(crate) fn trigger_screenshot_from_socket(
 /// and a window screenshot reads back black. While occluded, a capture moves
 /// the window's cameras to `image`, captures it on the next frame (after a view
 /// has rendered there), and restores their targets on the frame after that.
-#[derive(Resource, Default)]
+#[derive(Resource)]
 pub struct OccludedCapture {
     occluded: bool,
+    /// `KULUU_WINDOW_HIDDEN` parks the window past every monitor
+    /// (mod.rs `park_hidden_window_offscreen`), so it stays occluded even when
+    /// no event says so: a window created while the session is locked never
+    /// receives one (kuluu-next-j2a).
+    parked: bool,
     image: Option<Handle<Image>>,
     /// Requests waiting for the retargeted cameras to render one frame.
     waiting: Vec<PathBuf>,
@@ -62,6 +67,20 @@ pub struct OccludedCapture {
     /// The cameras' image target. A screenshot must name the same target,
     /// including its scale factor, to receive their output.
     target: Option<RenderTarget>,
+}
+
+impl Default for OccludedCapture {
+    fn default() -> Self {
+        Self {
+            occluded: false,
+            parked: std::env::var_os("KULUU_WINDOW_HIDDEN").is_some(),
+            image: None,
+            waiting: Vec::new(),
+            restore: Vec::new(),
+            captured: false,
+            target: None,
+        }
+    }
 }
 
 /// Track the primary window's occlusion and keep a ready capture image while it
@@ -80,6 +99,7 @@ pub fn track_window_occlusion(
             capture.occluded = ev.occluded;
         }
     }
+    capture.occluded |= capture.parked;
     if !capture.occluded {
         capture.image = None;
         return;
@@ -196,6 +216,38 @@ pub fn process_screenshot_requests(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_parked_window_captures_offscreen_without_an_occlusion_event() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .add_message::<WindowOccluded>()
+            .insert_resource(OccludedCapture {
+                parked: true,
+                ..default()
+            })
+            .add_systems(Update, track_window_occlusion);
+        let window = app
+            .world_mut()
+            .spawn((Window::default(), PrimaryWindow))
+            .id();
+        app.update();
+        let ready = |app: &App| {
+            let capture = app.world().resource::<OccludedCapture>();
+            capture.occluded && capture.image.is_some()
+        };
+        assert!(ready(&app));
+        app.world_mut().write_message(WindowOccluded {
+            window,
+            occluded: false,
+        });
+        app.update();
+        assert!(
+            ready(&app),
+            "an unlock event does not bring a parked window back"
+        );
+    }
 
     #[test]
     fn occluded_capture_retargets_for_one_frame_then_restores() {
