@@ -107,6 +107,8 @@ fn quad_layout(points: [Vec2; 4]) -> (Rect, Rot2) {
 /// which XIClient's MenuShapeFormat.h names `Zero`) render this way in the
 /// reference: Trade cells over the blue frame read as lavender, and the
 /// rose gil field as pink (kuluu-next-zdd.14, 2026-11-01 measurements).
+/// The reference adds gamma-encoded values; the shader reproduces that over
+/// the menu window body (kuluu-next-swr).
 #[derive(Asset, AsBindGroup, TypePath, Debug, Clone)]
 pub struct UiAdditiveMaterial {
     #[uniform(0)]
@@ -136,8 +138,9 @@ impl UiMaterial for UiAdditiveMaterial {
         };
         for target in fragment.targets.iter_mut().flatten() {
             target.blend = Some(BlendState {
+                // The shader applies alpha itself (ui_additive.wesl).
                 color: BlendComponent {
-                    src_factor: BlendFactor::SrcAlpha,
+                    src_factor: BlendFactor::One,
                     dst_factor: BlendFactor::One,
                     operation: BlendOperation::Add,
                 },
