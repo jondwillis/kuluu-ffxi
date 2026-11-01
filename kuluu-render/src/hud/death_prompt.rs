@@ -192,6 +192,10 @@ pub fn update_death_prompt_system(
     let dead = is_dead(&state);
     let offer = dead.then_some(snap.death_menu_offer).flatten();
     selection.sync(offer);
+    // A revive or home-point zone-in ends the KO; the next one starts closed.
+    if !dead && selection.confirming() {
+        selection.close_confirm();
+    }
     let boxed = dead && (offer.is_some() || selection.confirming());
 
     set_display(panel_q.single_mut().ok(), dead);
@@ -430,6 +434,11 @@ mod tests {
             world.resource::<DeathPromptHelp>().0,
             Some((String::new(), String::new()))
         );
+
+        world.resource_mut::<SceneState>().snapshot.party = vec![member(7, 100)];
+        world.run_system_once(update_death_prompt_system).unwrap();
+        assert!(!world.resource::<DeathPromptSelection>().confirming());
+        assert_eq!(world.resource::<DeathPromptHelp>().0, None);
     }
 
     #[test]
