@@ -61,16 +61,22 @@ bd close <id> --reason="Completed"
 
 ## Reference evidence overrides incomplete task wording
 
-Apply [the reference evidence gate](../reference-client/SKILL.md#before-changing-client-behavior) before affected client implementation, including plugin extraction.
+Classify native defects using [the reference evidence gate](../reference-client/SKILL.md#before-changing-client-behavior).
+For native-only corrections, record reproduction evidence, independent expectations, architecture, and native acceptance checks before implementation.
+Do not create blocking reference prerequisites for these corrections.
+Reference execution and disassembly can inform diagnosis without blocking implementation or verified native-bug closure.
+Track unresolved reference comparisons separately and preserve their evidence limitations.
+Apply the remaining reference workflow to reference-derived behavior, fidelity acceptance, and extractions that require that baseline.
 Do this even when an existing task lacks reference criteria or says to compare after implementation.
 Check existing observations for applicability before creating duplicate research tasks.
 Add missing observable specifications, evidence links, and comparison acceptance to the affected work.
 When observations are missing, create or reuse scoped observation tasks and add blocking dependencies before implementation starts.
 A claim, priority, or ready status does not satisfy the evidence prerequisite.
-Keep binary research and later independent implementation separate.
+Keep binary-derived implementation separate from binary research. Independently specified native corrections can proceed in the current session.
 Record host-only boundaries explicitly instead of inventing reference equivalents.
 
-Before closure, apply [paired verification](../verify/SKILL.md#compare-against-the-observed-specification).
+Before closing reference-fidelity acceptance, apply [paired verification](../verify/SKILL.md#compare-against-the-observed-specification).
+Close proven native corrections using their native acceptance checks, without claiming unverified reference fidelity.
 Keep unmet behavior acceptance open, with the specific blocker and evidence scope.
 Do not close behavior work solely because its refactor, unit tests, or composition checks pass.
 Harness, documentation, and build-only tasks use direct checks when they change no observable game behavior.

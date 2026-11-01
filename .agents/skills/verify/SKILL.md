@@ -8,9 +8,18 @@ description: Verify this workspace's native Kuluu client against the local trial
 Use Beads for acceptance cases, session ownership, evidence, and unresolved checks.
 Keep the legacy checkout unchanged. Do not import its harness or account defaults.
 
+## Verify native bug corrections
+
+For native-only bugs, reproduce the failure and define expected behavior independently of binary research.
+Run targeted native checks and inspect rendered before/after output for visible changes.
+Check affected dependencies and regressions, including lifecycle and composition contracts when relevant.
+Reference execution and disassembly can help diagnosis but must not block implementation or verified native-bug closure.
+Record unresolved reference comparisons separately. Native success does not establish reference fidelity.
+
 ## Compare against the observed specification
 
-Apply these checks even when the implementation Bead omits comparison or asks only for tests.
+Apply these checks to reference-derived behavior and reference-fidelity acceptance, including extractions that require that baseline.
+Apply them even when the implementation Bead omits comparison or asks only for tests.
 Before implementation, follow [the reference evidence gate](../reference-client/SKILL.md#before-changing-client-behavior).
 Carry that specification and its tolerances into verification; do not redefine expected behavior to fit the implementation.
 Confirm the reference used the baseline profile and recorded effective enhancement, font, texture, addon, and overlay settings.

@@ -41,7 +41,16 @@ For direct or alternate launches, establish equivalent effective settings before
 
 ## Before changing client behavior
 
-Apply this gate before adding, fixing, replacing, or extracting client behavior, regardless of the Bead's wording.
+Classify native defects separately from reference-derived behavior changes before applying this gate.
+For native-only bugs, record the reproduction, expected behavior, implementation owner, and acceptance checks in Beads.
+Use targeted native checks and rendered before/after evidence when relevant.
+Reference execution and disassembly are useful diagnostics, not prerequisites for these corrections.
+Missing reference observations must not block their implementation or verified native-bug closure.
+Keep unresolved fidelity comparisons separate; native checks do not prove reference parity.
+These corrections can proceed in the current session when their specification does not depend on binary research.
+
+Apply the remaining gate to reference-derived behavior, fidelity acceptance, and extractions that require a reference baseline.
+Apply it regardless of the Bead's wording.
 Read [verify](../verify/SKILL.md) and [client-plugins](../client-plugins/SKILL.md) before implementation.
 Read-only inspection and isolated diagnostic probes may identify gaps; they do not establish reference behavior.
 
@@ -50,7 +59,7 @@ Read-only inspection and isolated diagnostic probes may identify gaps; they do n
 3. Check evidence against the pinned reference, game hashes, local patches, settings, server, initial state, and inputs.
 4. Reuse it only when those identities and scenario coverage remain applicable; otherwise obtain missing executable observations first.
 5. Record an observable specification in Beads before editing affected production implementation.
-6. Separate independent implementation into a later session after binary research, as required by AGENTS.md.
+6. Implement independently from the recorded specification after binary research, as required by AGENTS.md. The same session is allowed.
 
 The specification must include:
 
@@ -70,7 +79,8 @@ For enhancements, establish the baseline being extended and specify intended dif
 For host-only capabilities without a reference counterpart, record that boundary and define unaffected-baseline checks.
 Harness, documentation, and build-only work needs direct checks when it changes no observable game behavior.
 
-If evidence is unavailable, record the unmet prerequisite and add linked observation work before affected implementation.
+If required reference evidence is unavailable, add linked observation work before reference-dependent implementation.
+Do not add blocking reference dependencies to independently specified native bug corrections.
 Preserve account reservations and permissions; continue independent investigation or unrelated work while blocked.
 Do not invent observations, classify unknown behavior as vanilla, or defer required observation until after implementation.
 Keep suspected reference defects explicit; faithful behavior does not require silently reproducing an unexplained translation failure.

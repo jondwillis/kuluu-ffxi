@@ -11,17 +11,22 @@ This skill defines architecture; it does not authorize importing historical code
 
 ## Establish the behavior
 
-Follow [the reference evidence gate](../reference-client/SKILL.md#before-changing-client-behavior) before implementation, including structural plugin extraction.
+Classify native defects using [the reference evidence gate](../reference-client/SKILL.md#before-changing-client-behavior).
+Native-only corrections can proceed from reproduction evidence and independently specified acceptance checks in the current session.
+Reference execution and disassembly can inform diagnosis but must not block those corrections.
+Preserve plugin ownership, composition checks, lifecycle cleanup, and rendered verification when relevant.
+Apply the remaining reference requirements to reference-derived behavior and extractions that require that baseline.
 This requirement applies even when a Bead says to observe only before claiming fidelity.
 Establish the affected reference baseline before moving existing owners or choosing baseline/enhanced policies.
 Record the intended behavior, dependencies, ownership, profile selection, and acceptance checks in Beads before implementation.
-Missing reference evidence blocks the affected implementation; source inspection and unrelated work can continue.
+Missing reference evidence blocks reference-dependent implementation, not independently specified native bug corrections.
 Reuse applicable observations rather than repeating covered scenarios without a concrete reason.
-Use [paired verification](../verify/SKILL.md#compare-against-the-observed-specification) before closing behavior acceptance.
+Use [paired verification](../verify/SKILL.md#compare-against-the-observed-specification) before closing reference-fidelity acceptance.
+Close proven native corrections using their native acceptance checks; record unresolved reference comparisons separately.
 Composition success and unchanged native behavior alone do not establish reference fidelity.
 Identify whether the change preserves observed reference behavior, adds an enhancement, or replaces existing behavior.
 Use [reference-client](../reference-client/SKILL.md) for executable observation and [verify](../verify/SKILL.md) for native verification.
-Keep binary research separate from later independent implementation, as required by `AGENTS.md`.
+Keep binary-derived implementation separate from binary research, as required by `AGENTS.md`.
 
 The reference baseline targets observed behavior from `reference/xi-on-anything`, including documented uncertainty and suspected translation defects.
 The profile name alone does not establish parity, retail compatibility, or complete feature coverage.
