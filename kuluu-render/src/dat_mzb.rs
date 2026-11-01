@@ -1425,18 +1425,13 @@ pub struct ZoneMmbSpawn {
     pub voyage_backdrop: bool,
     pub chunk_idx: usize,
     pub bevy_transform: Mat4,
-    // Set for generator-driven water sheets (sea1/sea2): translucent tint +
-    // per-layer UV-scroll. None for ordinary object-placed models.
-    pub water: Option<crate::dat_mmb::GenWater>,
-
     // None when the placement resolved to a single mesh for all three LOD bands
     // (the majority), which needs no per-frame variant pick.
     pub lod: Option<ZoneMeshLod>,
 
     // Set only for a member of a `_`/`@` FourCC group — the placements a door's
     // Scheduler routines address by subchunk slot. None for every other
-    // placement, including the generator water sheets, which carry no MZB
-    // record and so belong to no group.
+    // placement.
     pub door: Option<crate::zone_doors::ZoneDoorLeaf>,
 
     /// `MmbPlacement::sub_area_link` — the interior this placement is the
@@ -1690,56 +1685,6 @@ pub fn placement_bevy_transform(scale: Vec3, rot: Vec3, trans: Vec3) -> Mat4 {
             Quat::from_euler(EulerRot::XYZEx, rot.x, rot.y, rot.z),
             trans,
         )
-}
-
-pub(crate) fn water_generator_model(
-    body: &[u8],
-) -> Option<(
-    ffxi_dat::generator::ModelSpawnDef,
-    ffxi_dat::particle_gen::ParticleGeneratorDef,
-)> {
-    let def = ffxi_dat::particle_gen::ParticleGeneratorDef::parse(body).ok()??;
-    if def.camera_relative || def.max_life_frames != 0.0 {
-        return None;
-    }
-    let model = ffxi_dat::generator::Generator::parse_model_spawn(body).ok()??;
-    (model.uv_scroll != [0.0, 0.0]).then_some((model, def))
-}
-
-pub(crate) fn water_generator_offsets(bytes: &[u8]) -> std::collections::HashSet<usize> {
-    let chunks: Vec<_> = walk(bytes).flatten().collect();
-    let mut ids = std::collections::HashSet::new();
-    let mut names = Vec::new();
-    for c in &chunks {
-        if c.kind != ChunkKind::Mmb as u8 {
-            continue;
-        }
-        ids.insert(
-            String::from_utf8_lossy(&c.name)
-                .trim_end_matches('\0')
-                .trim_end()
-                .to_owned(),
-        );
-        if let Some(name) = mmb::decrypt(c.data)
-            .ok()
-            .and_then(|d| MmbHeader::parse(&d).ok().map(|h| h.zone_mesh_name()))
-        {
-            names.push(name);
-        }
-    }
-    let prefix = mzb::infer_zone_prefix(&names);
-    chunks
-        .iter()
-        .filter_map(|c| {
-            if c.kind != ChunkKind::Generator as u8 {
-                return None;
-            }
-            let (model, _) = water_generator_model(c.data)?;
-            let name = model.model_name_str().trim_end();
-            (ids.contains(name) || mzb::resolve_mmb_index(name, &prefix, &names).is_some())
-                .then_some(c.offset)
-        })
-        .collect()
 }
 
 pub fn build_zone_mmb_spawns(
@@ -2011,7 +1956,6 @@ pub fn build_zone_mmb_spawns(
                 area_id,
                 chunk_idx: mmb_indices[local],
                 bevy_transform,
-                water: None,
                 door,
                 sub_area_link: p.sub_area_link,
                 lod: Some(ZoneMeshLod {
@@ -2032,82 +1976,6 @@ pub fn build_zone_mmb_spawns(
             placements.len(),
             out.len()
         );
-    }
-
-    // Generator-driven water sheets: FFXI instances the broad canal/harbor water
-    // (e.g. Port Windurst tshimonosea1/2) via zone Generator chunks whose linked
-    // model name resolves to an MMB zone-mesh — NOT via the object list above.
-    // Each carries a translucent tint (alpha < 1) and per-layer UV-scroll. See
-    // ffxi-dat Generator::parse_model_spawn.
-    let zone_prefix = mzb::infer_zone_prefix(&mmb_names);
-    for c in &chunks {
-        if voyage_layout.is_some_and(|v| chunk_idx == Some(v.ship_mzb)) {
-            break;
-        }
-        if c.kind != ChunkKind::Generator as u8 {
-            continue;
-        }
-        let Some((ms, gen_def)) = water_generator_model(c.data) else {
-            continue;
-        };
-        let name = ms.model_name_str().trim_end();
-        // Resolve by the MMB DatId first (the generator's own linkage), then fall
-        // back to the header zone_mesh_name path. Only names that resolve to an MMB
-        // zone-mesh are water sheets; other 0x0B generators link D3M billboards.
-        let Some(chunk_idx) = datid_to_chunk_idx.get(name).copied().or_else(|| {
-            mzb::resolve_mmb_index(name, &zone_prefix, &mmb_names).map(|local| mmb_indices[local])
-        }) else {
-            continue;
-        };
-        let b = ms.base_position;
-        // Same basis as object placements: to_bevy * (FFXI model-local -> world),
-        // with the generator's 0x0F scale / 0x09 rotation applied — the sea
-        // sheets are tiny tiles (lowsea AABB ±1.4) the generator blows up 500×,
-        // so a translation-only transform renders the sea as a speck. A
-        // pre-flipped translation would move the origin correctly but leave the
-        // model geometry unflipped (mirrored/sunk out of view).
-        let to_bevy = Mat4::from_cols(
-            Vec4::new(1.0, 0.0, 0.0, 0.0),
-            Vec4::new(0.0, -1.0, 0.0, 0.0),
-            Vec4::new(0.0, 0.0, -1.0, 0.0),
-            Vec4::new(0.0, 0.0, 0.0, 1.0),
-        );
-        let m_ffxi = Mat4::from_scale_rotation_translation(
-            Vec3::from_array(ms.scale),
-            Quat::from_euler(
-                EulerRot::XYZ,
-                ms.rotation[0],
-                ms.rotation[1],
-                ms.rotation[2],
-            ),
-            Vec3::new(b[0], b[1], b[2]),
-        );
-        let bevy_transform = to_bevy * m_ffxi;
-        let (local_min, local_max) = chunks
-            .get(chunk_idx)
-            .and_then(|c| mmb::decrypt(c.data).ok())
-            .and_then(|d| MmbHeader::parse(&d).ok().and_then(|h| h.local_bounds()))
-            .unwrap_or(([0.0; 3], [0.0; 3]));
-        let (world_min, world_max) = world_bounds_from_local(bevy_transform, local_min, local_max);
-        out.push(ZoneMmbSpawn {
-            light_bindings: [None; mzb::LIGHT_REFERENCE_COUNT],
-            area_id: 0,
-            chunk_idx,
-            bevy_transform,
-            water: Some(crate::dat_mmb::GenWater {
-                tint: Vec4::from_array(ms.tint),
-                uv_scroll: Vec2::new(ms.uv_scroll[0], ms.uv_scroll[1]),
-                world_min,
-                world_max,
-                sort_bias: crate::element_sort::transparent_sort_bias(&gen_def, c.offset),
-            }),
-            // Generator sheets carry no placement record, so no LOD triple, no
-            // `_`/`@` group membership and no sub-area shell role.
-            lod: None,
-            door: None,
-            sub_area_link: 0,
-            voyage_backdrop: false,
-        });
     }
 
     let diag_enabled = match std::env::var("FFXI_DIAG_ZONE_GEOM") {
@@ -3136,7 +3004,7 @@ fn spawn_mzb_overlay(
                     world_pos: Vec3::ZERO,
                     entity_id: None,
                     world_transform: Some(offset * s.bevy_transform),
-                    water: s.water,
+                    water: None,
                     light_bindings: s.light_bindings,
                     area_id: s.area_id,
                     lod: s.lod,

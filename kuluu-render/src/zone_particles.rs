@@ -39,7 +39,6 @@ pub(crate) struct ZoneStaticDef {
 fn zone_static_defs(bytes: &[u8]) -> Vec<ZoneStaticDef> {
     fn walk(
         node: &ffxi_dat::chunk::ChunkNode<'_>,
-        water: &HashSet<usize>,
         seen: &mut HashSet<([u8; 4], [u8; 4], [u32; 3])>,
         out: &mut Vec<ZoneStaticDef>,
     ) {
@@ -47,7 +46,7 @@ fn zone_static_defs(bytes: &[u8]) -> Vec<ZoneStaticDef> {
             let c = &child.chunk;
             if !child.children.is_empty() || c.kind == ChunkKind::Rmp as u8 {
                 if c.name != crate::weather_particles::WEAT_DIR {
-                    walk(child, water, seen, out);
+                    walk(child, seen, out);
                 }
                 continue;
             }
@@ -57,7 +56,7 @@ fn zone_static_defs(bytes: &[u8]) -> Vec<ZoneStaticDef> {
             let Ok(Some(def)) = ParticleGeneratorDef::parse(c.data) else {
                 continue;
             };
-            if !is_zone_static(&def) || water.contains(&c.offset) {
+            if !is_zone_static(&def) {
                 continue;
             }
             if seen.insert((c.name, def.mesh_id, def.base_position.map(f32::to_bits))) {
@@ -72,7 +71,6 @@ fn zone_static_defs(bytes: &[u8]) -> Vec<ZoneStaticDef> {
     let mut out = Vec::new();
     walk(
         &ffxi_dat::chunk::walk_tree(bytes),
-        &crate::dat_mzb::water_generator_offsets(bytes),
         &mut HashSet::new(),
         &mut out,
     );
@@ -290,9 +288,12 @@ mod tests {
         ] {
             assert!(names.iter().any(|x| x == n), "{n} missing: {names:?}");
         }
-        for n in ["sea1", "sea2", "scol", "se01"] {
-            assert!(!names.iter().any(|x| x == n), "{n} claimed here");
+        // Model-spawn water sheets draw here too, through the MMB generator table
+        // (kuluu-next-39d.2).
+        for n in ["sea1", "sea2", "scol"] {
+            assert!(names.iter().any(|x| x == n), "{n} missing: {names:?}");
         }
+        assert!(!names.iter().any(|x| x == "se01"), "se01 claimed here");
     }
 
     #[test]

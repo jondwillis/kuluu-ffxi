@@ -1610,8 +1610,7 @@ mod tests {
         assert_eq!(sounds.len(), 1, "opening plays one cue: {sounds:?}");
     }
 
-    /// The tagging site: only `_`/`@` group members may carry a leaf tag, and the
-    /// generator water sheets — the other `ZoneMmbSpawn` constructor — may not.
+    /// The tagging site: only `_`/`@` group members may carry a leaf tag.
     #[test]
     fn real_dat_zone_build_tags_exactly_the_group_members() {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
@@ -1628,14 +1627,6 @@ mod tests {
             .filter(|d| d.four_cc == u32::from_le_bytes(SSANDY_STABLES_DOOR))
             .count();
         assert_eq!(stables, 2, "both stables leaves reach the renderer tagged");
-        assert!(
-            build
-                .spawns
-                .iter()
-                .filter(|s| s.water.is_some())
-                .all(|s| s.door.is_none()),
-            "a generator water sheet has no placement record to belong to a group"
-        );
         assert!(
             build
                 .spawns
