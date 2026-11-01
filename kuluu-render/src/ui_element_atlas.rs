@@ -65,6 +65,41 @@ pub struct UiElementQuad {
     pub color: Color,
     /// Draw with [`UiAdditiveMaterial`] instead of an alpha-blended `ImageNode`.
     pub additive: bool,
+    /// Clockwise turn of a quad whose corners are not axis-aligned; `rect`
+    /// is then the unturned quad around its centre. Spawn it with
+    /// [`UiElementQuad::transform`].
+    pub rotation: Rot2,
+}
+
+impl UiElementQuad {
+    pub fn transform(&self) -> UiTransform {
+        UiTransform {
+            rotation: self.rotation,
+            ..default()
+        }
+    }
+}
+
+/// Layout of a shape quad from its corners (top-left, top-right,
+/// bottom-left, bottom-right). Axis-aligned quads keep their bounds; a turned
+/// quad, such as the `anc_equi` cursor arrow, keeps its edge lengths and
+/// turns about its centre.
+fn quad_layout(points: [Vec2; 4]) -> (Rect, Rot2) {
+    let (u, v) = (points[1] - points[0], points[2] - points[0]);
+    if u.y == 0.0 && v.x == 0.0 {
+        let min = points
+            .into_iter()
+            .fold(Vec2::splat(f32::INFINITY), Vec2::min);
+        let max = points
+            .into_iter()
+            .fold(Vec2::splat(f32::NEG_INFINITY), Vec2::max);
+        return (Rect::from_corners(min, max), Rot2::IDENTITY);
+    }
+    let centre = points.into_iter().sum::<Vec2>() / 4.0;
+    (
+        Rect::from_center_size(centre, Vec2::new(u.length(), v.length())),
+        Rot2::radians(u.y.atan2(u.x)),
+    )
 }
 
 /// A shape quad added over the frame: destination plus texel times colour,
@@ -158,21 +193,17 @@ impl UiElementAtlas {
                     }
                     let additive = component.alpha_blend_enabled
                         && component.dest_blend_factor == ShapeBlend::Zero;
-                    let points = component
-                        .positions
-                        .map(|(x, y)| Vec2::new(f32::from(x), f32::from(y)));
+                    let (rect, rotation) = quad_layout(
+                        component
+                            .positions
+                            .map(|(x, y)| Vec2::new(f32::from(x), f32::from(y))),
+                    );
                     Some(UiElementQuad {
                         image: upload_sprite(sprite, images),
-                        rect: Rect::from_corners(
-                            points
-                                .into_iter()
-                                .fold(Vec2::splat(f32::INFINITY), Vec2::min),
-                            points
-                                .into_iter()
-                                .fold(Vec2::splat(f32::NEG_INFINITY), Vec2::max),
-                        ),
+                        rect,
                         color,
                         additive,
+                        rotation,
                     })
                 })
                 .collect::<Option<Vec<_>>>()
@@ -280,6 +311,8 @@ pub fn merge_flush_quads(
                 && unscaled(last)
                 && last.color == quad.color
                 && last.additive == quad.additive
+                && last.rotation == Rot2::IDENTITY
+                && quad.rotation == Rot2::IDENTITY
                 && run.iter().all(|q| q.rect.intersect(quad.rect).is_empty())
         });
         match runs.last_mut() {
@@ -321,6 +354,7 @@ pub fn merge_flush_quads(
                 rect: bounds,
                 color: run[0].color,
                 additive: run[0].additive,
+                rotation: Rot2::IDENTITY,
             }
         })
         .collect()
@@ -357,7 +391,26 @@ mod tests {
             rect,
             color,
             additive: true,
+            rotation: Rot2::IDENTITY,
         }
+    }
+
+    #[test]
+    fn turned_quads_keep_their_edge_lengths_about_the_centre() {
+        // `anc_equi` g0 q4: the cursor arrow at a cell's lower right.
+        let corners = [(38.0, 45.0), (27.0, 34.0), (45.0, 38.0), (34.0, 27.0)].map(Vec2::from);
+        let (rect, rotation) = quad_layout(corners);
+        assert_eq!(rect.center(), Vec2::new(36.0, 36.0));
+        assert!((rect.width() - 11.0 * 2f32.sqrt()).abs() < 1e-4);
+        assert!((rect.height() - 7.0 * 2f32.sqrt()).abs() < 1e-4);
+        // The source arrow points right; turned, it points up and left.
+        let tip = rotation * Vec2::X;
+        assert!(tip.x < 0.0 && tip.y < 0.0);
+        let square = [(0.0, 0.0), (8.0, 0.0), (0.0, 4.0), (8.0, 4.0)].map(Vec2::from);
+        assert_eq!(
+            quad_layout(square),
+            (Rect::new(0.0, 0.0, 8.0, 4.0), Rot2::IDENTITY)
+        );
     }
 
     #[test]

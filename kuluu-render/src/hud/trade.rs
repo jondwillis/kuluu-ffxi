@@ -73,6 +73,11 @@ pub struct TradeState {
 }
 
 impl TradeState {
+    /// The pane cursor shows unless the item list or the amount picker has it.
+    pub fn cursor_shown(&self) -> bool {
+        self.picker.is_none() && self.selector.is_none()
+    }
+
     pub fn open(target_id: u32) -> Self {
         Self {
             open: true,
@@ -177,6 +182,7 @@ impl<L: bevy::ecs::schedule::ScheduleLabel + Clone> Plugin for TradePanelPlugin<
                     close_trade_on_lifecycle_loss,
                     load_trade_art,
                     update_trade_window,
+                    update_trade_pointer,
                 )
                     .chain(),
             )
@@ -493,6 +499,17 @@ pub(crate) struct TradeArtVariant {
     focused: bool,
 }
 
+/// One of the two cursor pointers; it moves under the focused cell's art.
+#[derive(Component)]
+pub(crate) struct TradePointer {
+    /// `anc_s`, beside the gil field, rather than the framed `anc_equi`.
+    side: bool,
+}
+
+/// One animation group of a pointer.
+#[derive(Component)]
+pub(crate) struct TradePointerFrame(usize);
+
 /// The gold coin after a gil amount; hidden until its sprite loads.
 #[derive(Component)]
 pub(crate) struct TradeCoin;
@@ -516,8 +533,14 @@ const GIL_FIELD_PX: f32 = 84.0;
 /// cell (123,82,83) against (123,120,159), gil field (155,62,65) against
 /// (155,88,115) (17f frame 15, artifacts/zdd14-4-nav-20261101).
 const FOCUS_TINT: Color = Color::srgb(1.0, 0.62, 0.38);
-/// The focused item cell's edge, measured (240,130,85) in 17f frame 15.
-const FOCUS_EDGE: Color = Color::srgb(0.94, 0.51, 0.33);
+/// The cursor over a cell or button: an orange frame and an arrow at its
+/// lower right; over the gil field, an arrow at its left (zdd.14.2).
+const POINTER_FRAMED: &str = "anc     anc_equi";
+const POINTER_SIDE: &str = "anc     anc_s   ";
+const POINTER_FRAMES: usize = 6;
+/// The reference steps the arrow forward one group every ~68 ms: two ticks
+/// of its 30 fps loop (artifacts/zdd14-2-pointer-20261101).
+const POINTER_FRAME_SECS: f32 = 1.0 / 15.0;
 
 #[derive(Component, Clone, Copy, PartialEq, Eq)]
 enum TradeRole {
@@ -1082,6 +1105,7 @@ pub(crate) fn load_trade_art(
     mut additive: Option<ResMut<Assets<crate::ui_element_atlas::UiAdditiveMaterial>>>,
     arts: Query<(Entity, &TradeArt, &ChildOf)>,
     loaded: Query<(), With<TradeArtLoaded>>,
+    pointers: Query<(), With<TradePointer>>,
     mut coins: Query<(&mut ImageNode, &mut Node), (With<TradeCoin>, Without<TradeArt>)>,
 ) {
     let (Some(mut atlas), Some(dat_root)) = (atlas, dat_root) else {
@@ -1141,39 +1165,47 @@ pub(crate) fn load_trade_art(
                         },
                         Visibility::Inherited,
                     ))
-                    .with_children(|v| {
-                        for quad in quads {
-                            let node = Node {
-                                position_type: PositionType::Absolute,
-                                left: Val::Px(quad.rect.min.x),
-                                top: Val::Px(quad.rect.min.y),
-                                width: Val::Px(quad.rect.width()),
-                                height: Val::Px(quad.rect.height()),
-                                ..default()
-                            };
-                            match additive.as_deref_mut() {
-                                Some(materials) if quad.additive => {
-                                    let material = materials.add(
-                                        crate::ui_element_atlas::UiAdditiveMaterial::for_quad(
-                                            &quad,
-                                        ),
-                                    );
-                                    v.spawn((node, MaterialNode(material)));
-                                }
-                                _ => {
-                                    v.spawn((
-                                        node,
-                                        ImageNode {
-                                            color: quad.color,
-                                            ..ImageNode::new(quad.image)
-                                        },
-                                    ));
-                                }
-                            }
+                    .with_children(|v| spawn_quads(v, quads, additive.as_deref_mut()));
+            }
+        });
+    }
+    if pointers.is_empty() {
+        if let Some((layer, ..)) = arts.iter().next() {
+            for (list, side) in [(POINTER_FRAMED, false), (POINTER_SIDE, true)] {
+                let groups: Option<Vec<_>> = (0..POINTER_FRAMES)
+                    .map(|i| atlas.ensure_element(list, i, &dat_root, &mut images))
+                    .collect();
+                let Some(groups) = groups else {
+                    continue;
+                };
+                commands
+                    .spawn((
+                        TradePointer { side },
+                        Node {
+                            position_type: PositionType::Absolute,
+                            ..default()
+                        },
+                        // The arrow overhangs the next cell, which draws later.
+                        GlobalZIndex(crate::hud::item_ui::WINDOW_Z + 1),
+                        Visibility::Hidden,
+                        ChildOf(layer),
+                    ))
+                    .with_children(|pointer| {
+                        for (i, quads) in groups.into_iter().enumerate() {
+                            pointer
+                                .spawn((
+                                    TradePointerFrame(i),
+                                    Node {
+                                        position_type: PositionType::Absolute,
+                                        ..default()
+                                    },
+                                    Visibility::Hidden,
+                                ))
+                                .with_children(|f| spawn_quads(f, quads, additive.as_deref_mut()));
                         }
                     });
             }
-        });
+        }
     }
     if let Some(coin) = atlas
         .ensure_element(KEYTOPS, COIN_ART, &dat_root, &mut images)
@@ -1187,6 +1219,85 @@ pub(crate) fn load_trade_art(
                 };
                 node.display = Display::Flex;
             }
+        }
+    }
+}
+
+fn spawn_quads(
+    parent: &mut ChildSpawnerCommands,
+    quads: Vec<crate::ui_element_atlas::UiElementQuad>,
+    mut additive: Option<&mut Assets<crate::ui_element_atlas::UiAdditiveMaterial>>,
+) {
+    for quad in quads {
+        let node = (
+            Node {
+                position_type: PositionType::Absolute,
+                left: Val::Px(quad.rect.min.x),
+                top: Val::Px(quad.rect.min.y),
+                width: Val::Px(quad.rect.width()),
+                height: Val::Px(quad.rect.height()),
+                ..default()
+            },
+            quad.transform(),
+        );
+        match additive.as_deref_mut() {
+            Some(materials) if quad.additive => {
+                let material =
+                    materials.add(crate::ui_element_atlas::UiAdditiveMaterial::for_quad(&quad));
+                parent.spawn((node, MaterialNode(material)));
+            }
+            _ => {
+                parent.spawn((
+                    node,
+                    ImageNode {
+                        color: quad.color,
+                        ..ImageNode::new(quad.image)
+                    },
+                ));
+            }
+        }
+    }
+}
+
+/// Moves the pointer that fits the focused cell under that cell's art and
+/// steps its animation; the other pointer hides.
+pub(crate) fn update_trade_pointer(
+    mut commands: Commands,
+    time: Res<Time>,
+    trade: Res<TradeState>,
+    arts: Query<(Entity, &TradeArt)>,
+    mut pointers: Query<(Entity, &TradePointer, &ChildOf, &mut Visibility)>,
+    mut frames: Query<(&TradePointerFrame, &mut Visibility), Without<TradePointer>>,
+) {
+    let layer = arts
+        .iter()
+        .find(|(_, art)| art.0 == trade.focus)
+        .map(|(entity, _)| entity);
+    let side = trade.focus == TradeFocus::Gil;
+    for (pointer, kind, parent, mut visibility) in &mut pointers {
+        let target = layer.filter(|_| trade.open && trade.cursor_shown() && kind.side == side);
+        let want = match target {
+            Some(layer) => {
+                if parent.parent() != layer {
+                    commands.entity(pointer).insert(ChildOf(layer));
+                }
+                Visibility::Inherited
+            }
+            None => Visibility::Hidden,
+        };
+        if *visibility != want {
+            *visibility = want;
+        }
+    }
+    let step = (time.elapsed_secs() / POINTER_FRAME_SECS) as usize % POINTER_FRAMES;
+    for (frame, mut visibility) in &mut frames {
+        let want = if frame.0 == step {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        };
+        if *visibility != want {
+            *visibility = want;
         }
     }
 }
@@ -1285,7 +1396,7 @@ pub(crate) fn update_trade_window(
         }
     }
 
-    let cursor_on = |focus: TradeFocus| focus == trade.focus && trade.picker.is_none() && !spinning;
+    let cursor_on = |focus: TradeFocus| focus == trade.focus && trade.cursor_shown();
     for (variant, layer, mut visibility) in variants.iter_mut() {
         let focus = art_cells
             .get(layer.parent())
@@ -1302,10 +1413,9 @@ pub(crate) fn update_trade_window(
     }
     for (cell, mut border, mut bg, art) in cell_q.iter_mut() {
         let focused = cursor_on(cell.focus);
-        // With retail art, focus shows through each cell's orange variant;
-        // an item cell also gets the orange edge.
+        // With retail art, focus shows through each cell's tinted variant
+        // and the pointer's frame.
         let want_border = match (focused, art, cell.focus) {
-            (true, true, TradeFocus::Slot(_)) => FOCUS_EDGE,
             (true, false, _) => theme::CURSOR,
             (_, true, _) => Color::NONE,
             (false, false, _) => theme::CELL_EDGE,
@@ -1500,6 +1610,80 @@ mod tests {
         let bar = crate::ui_element_atlas::merge_flush_quads(gil, &mut images);
         assert_eq!(bar.len(), 1);
         assert_eq!(bar[0].rect, Rect::new(-2.0, -2.0, 82.0, 14.0));
+    }
+
+    #[test]
+    fn real_dat_pointer_groups_resolve() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let dat_root = crate::ui_element_atlas::UiElementDatRoot(Some(std::sync::Arc::new(root)));
+        let mut atlas = crate::ui_element_atlas::UiElementAtlas::default();
+        let mut images = Assets::<Image>::default();
+        for i in 0..POINTER_FRAMES {
+            let framed = atlas
+                .ensure_element(POINTER_FRAMED, i, &dat_root, &mut images)
+                .expect("anc_equi group");
+            // Four frame corners, then the turned arrow.
+            assert_eq!(framed.len(), 5);
+            assert!(framed[..4].iter().all(|q| q.rotation == Rot2::IDENTITY));
+            assert_ne!(framed[4].rotation, Rot2::IDENTITY);
+            let side = atlas
+                .ensure_element(POINTER_SIDE, i, &dat_root, &mut images)
+                .expect("anc_s group");
+            assert_eq!(side[0].rect, Rect::new(-32.0, -2.0, 0.0, 18.0));
+        }
+    }
+
+    #[test]
+    fn pointer_follows_focus_and_steps_its_frames() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .insert_resource(TradeState::open(1))
+            .add_systems(Update, update_trade_pointer);
+        let world = app.world_mut();
+        let slot = world.spawn(TradeArt(TradeFocus::Slot(0))).id();
+        let gil = world.spawn(TradeArt(TradeFocus::Gil)).id();
+        let mut pointer = |side: bool| {
+            let p = world
+                .spawn((TradePointer { side }, Visibility::Hidden, ChildOf(slot)))
+                .id();
+            let frames: Vec<_> = (0..POINTER_FRAMES)
+                .map(|i| {
+                    world
+                        .spawn((TradePointerFrame(i), Visibility::Hidden, ChildOf(p)))
+                        .id()
+                })
+                .collect();
+            (p, frames)
+        };
+        let (framed, frames) = pointer(false);
+        let (side, _) = pointer(true);
+        app.world_mut().resource_mut::<TradeState>().focus = TradeFocus::Slot(0);
+        app.update();
+        let vis = |app: &App, e: Entity| *app.world().get::<Visibility>(e).unwrap();
+        assert_eq!(vis(&app, framed), Visibility::Inherited);
+        assert_eq!(vis(&app, side), Visibility::Hidden);
+        let shown = frames
+            .iter()
+            .filter(|&&f| vis(&app, f) == Visibility::Inherited)
+            .count();
+        assert_eq!(shown, 1, "one animation group at a time");
+
+        app.world_mut().resource_mut::<TradeState>().focus = TradeFocus::Gil;
+        app.update();
+        app.update();
+        assert_eq!(vis(&app, framed), Visibility::Hidden);
+        assert_eq!(vis(&app, side), Visibility::Inherited);
+        assert_eq!(app.world().get::<ChildOf>(side).unwrap().parent(), gil);
+
+        app.world_mut().resource_mut::<TradeState>().picker = Some(0);
+        app.update();
+        assert_eq!(
+            vis(&app, side),
+            Visibility::Hidden,
+            "the item list owns the cursor"
+        );
     }
 
     fn snap() -> SceneSnapshot {
