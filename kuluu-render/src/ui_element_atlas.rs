@@ -187,8 +187,8 @@ impl UiElementAtlas {
                         component.flip_mode,
                     )?;
                     let mut color = crate::nameplate_color::quad_color(component.colors[0]);
-                    if texture.format_tag == TexFormat::Dxt3 {
-                        modulate_dxt3_ui_alpha(&mut sprite, color.alpha());
+                    if matches!(texture.format_tag, TexFormat::Dxt1 | TexFormat::Dxt3) {
+                        modulate_dxt_ui_alpha(&mut sprite, color.alpha());
                         color.set_alpha(1.0);
                     }
                     let additive = component.alpha_blend_enabled
@@ -250,9 +250,12 @@ impl UiElementAtlas {
     }
 }
 
-/// DXT3 decoding preserves raw alpha; palette decoding already doubles it.
-/// Clamp after modulation so partially transparent vertices retain bright texels.
-fn modulate_dxt3_ui_alpha(sprite: &mut UiSprite, vertex_alpha: f32) {
+/// The game draws UI quads with alpha MODULATE2X (texture x diffuse x 2;
+/// reference draw log, kuluu-next-754). DXT decoding gives full-range alpha,
+/// so the 2x is applied here; palette decoding already doubles its 0x80
+/// scale. Clamp after modulation so partially transparent vertices retain
+/// bright texels.
+fn modulate_dxt_ui_alpha(sprite: &mut UiSprite, vertex_alpha: f32) {
     for pixel in sprite.rgba.chunks_exact_mut(4) {
         pixel[3] = (f32::from(pixel[3]) * vertex_alpha * UI_ALPHA_MODULATE_2X)
             .round()
@@ -473,7 +476,7 @@ mod tests {
     }
 
     #[test]
-    fn dxt3_ui_alpha_modulates_before_saturating() {
+    fn dxt_ui_alpha_modulates_before_saturating() {
         let mut sprite = UiSprite {
             width: 4,
             height: 1,
@@ -482,7 +485,7 @@ mod tests {
             ],
         };
         let vertex_alpha = crate::nameplate_color::quad_color([127; 4]).alpha();
-        modulate_dxt3_ui_alpha(&mut sprite, vertex_alpha);
+        modulate_dxt_ui_alpha(&mut sprite, vertex_alpha);
         assert_eq!(
             sprite.rgba,
             [20, 40, 60, 0, 20, 40, 60, 128, 20, 40, 60, 205, 20, 40, 60, 255],

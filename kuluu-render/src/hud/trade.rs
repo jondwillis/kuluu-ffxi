@@ -530,10 +530,10 @@ const COIN_ART: usize = 174;
 const COIN_PX: f32 = 14.0;
 const GIL_FIELD_PX: f32 = 84.0;
 /// The DAT gives item cells and the gil field no focused state. Under the
-/// cursor the reference multiplies their shape colour by this tint: focused
-/// cell (123,82,83) against (123,120,159), gil field (155,62,65) against
-/// (155,88,115) (17f frame 15, artifacts/zdd14-4-nav-20261101).
-const FOCUS_TINT: Color = Color::srgb(1.0, 0.62, 0.38);
+/// cursor the reference multiplies their shape colour by this tint (17f
+/// frame 15); the moneyctr field carries it while open, vertex colour
+/// 802810 against the shape's 804141 (reference draw log, kuluu-next-754).
+const FOCUS_TINT: Color = Color::srgb(1.0, 40.0 / 65.0, 16.0 / 65.0);
 /// The cursor over a cell or button: an orange frame and an arrow at its
 /// lower right; over the gil field, an arrow at its left (zdd.14.2).
 const POINTER_FRAMED: &str = "anc     anc_equi";
@@ -950,6 +950,20 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
         });
 }
 
+/// Multiplies each quad's shape colour by `by`, keeping its alpha.
+fn tint(quads: &mut [crate::ui_element_atlas::UiElementQuad], by: Color) {
+    let by = by.to_srgba();
+    for quad in quads {
+        let c = quad.color.to_srgba();
+        quad.color = Color::srgba(
+            c.red * by.red,
+            c.green * by.green,
+            c.blue * by.blue,
+            c.alpha,
+        );
+    }
+}
+
 /// One moneyctr text slot. Unlike the shared spinner style, the stepped
 /// place is orange without a fill, edited places stay white, and `All` stays
 /// white at the full cap; the cap line reads `/10 G` (17f frames 35-53).
@@ -1187,16 +1201,7 @@ pub(crate) fn load_trade_art(
                 break;
             };
             if focused && matches!(focus, TradeFocus::Slot(_) | TradeFocus::Gil) {
-                let tint = FOCUS_TINT.to_srgba();
-                for quad in &mut quads {
-                    let c = quad.color.to_srgba();
-                    quad.color = Color::srgba(
-                        c.red * tint.red,
-                        c.green * tint.green,
-                        c.blue * tint.blue,
-                        c.alpha,
-                    );
-                }
+                tint(&mut quads, FOCUS_TINT);
             }
             groups.push((
                 crate::ui_element_atlas::merge_flush_quads(quads, &mut images),
@@ -1232,7 +1237,10 @@ pub(crate) fn load_trade_art(
         let art: Option<Vec<_>> = MONEY_ART
             .iter()
             .map(|&(group, x, y)| {
-                let quads = atlas.ensure_element(NUMCTRL, group, &dat_root, &mut images)?;
+                let mut quads = atlas.ensure_element(NUMCTRL, group, &dat_root, &mut images)?;
+                if group == GIL_ART {
+                    tint(&mut quads, FOCUS_TINT);
+                }
                 Some((
                     crate::ui_element_atlas::merge_flush_quads(quads, &mut images),
                     x,
