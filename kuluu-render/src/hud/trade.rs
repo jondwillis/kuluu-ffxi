@@ -577,6 +577,10 @@ pub(crate) struct TradeDetailBadges;
 #[derive(Component)]
 pub(crate) struct TradeSpinnerRow;
 
+/// The amount counter's layer, awaiting its moneyctr art.
+#[derive(Component)]
+pub(crate) struct TradeSpinnerArt;
+
 /// The partner section of the player pane, hidden for NPC trades.
 #[derive(Component)]
 pub(crate) struct TradePartnerBox;
@@ -614,10 +618,29 @@ const DETAIL_BOX_PX: f32 = 364.0;
 const ROW_BAR_EDGE: Color = Color::srgb(171.0 / 255.0, 131.0 / 255.0, 175.0 / 255.0);
 const ROW_BAR_BODY: Color = Color::srgb(90.0 / 255.0, 55.0 / 255.0, 100.0 / 255.0);
 const ROW_BAR_TAIL: Color = Color::srgb(55.0 / 255.0, 38.0 / 255.0, 80.0 / 255.0);
-/// The gil counter's step arrows (17f frame 35).
-const GIL_ARROW: Color = Color::srgb(0.86, 0.48, 0.68);
-/// Puts the step arrows over the digits, past `All <`.
-const GIL_ARROW_INSET_PX: f32 = 44.0;
+/// `menu    moneyctr` (artifacts/zdd14-sprites-20261031/moneyctr-def.txt):
+/// a 366x56 frame holding the rose field numctrl#0 and the arrows numctrl#2
+/// left, #1 right, #3 down and #4 up, each at its button origin.
+const MONEY_FRAME: Vec2 = Vec2::new(366.0, 56.0);
+const MONEY_ART: [(usize, f32, f32); 5] = [
+    (0, 34.0, 22.0),
+    (2, 20.0, 22.0),
+    (1, 137.0, 22.0),
+    (3, 60.0, 41.0),
+    (4, 60.0, 6.0),
+];
+/// Text origins measured in 17f frame 35: the digits end ~2 px inside the
+/// field's right edge, `G` follows it, `0` the right arrow, and the cap
+/// line sits under `G > 0`.
+const MONEY_ALL: (f32, f32) = (2.0, 20.0);
+const MONEY_DIGITS: (f32, f32, f32, f32) = (34.0, 20.0, 80.0, 16.0);
+const MONEY_UNIT: (f32, f32) = (120.0, 20.0);
+const MONEY_ZERO: (f32, f32) = (150.0, 20.0);
+const MONEY_PLUS: (f32, f32) = (75.0, 2.0);
+const MONEY_MINUS: (f32, f32) = (75.0, 40.0);
+const MONEY_CAP: (f32, f32) = (128.0, 34.0);
+/// The place being stepped (17f frames 35-53): orange text, no cell fill.
+const MONEY_ACTIVE: Color = Color::srgb(230.0 / 255.0, 159.0 / 255.0, 116.0 / 255.0);
 
 pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     use crate::hud::item_ui::{framed_box, transparent_placeholder};
@@ -861,59 +884,81 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                             ));
                         });
                     });
-                    // Three lines (17f frame 35): `+` above the digits,
-                    // `All < digits G > 0`, then `-` with the cap at the right.
+                    // The `menu    moneyctr` layout over the detail box's frame
+                    // (17f frame 35): arrow art from load_trade_art, text here.
                     let mark = |s| TradeText(TradeRole::Spinner(s));
-                    let arrow = |col: &mut ChildSpawnerCommands, text: &str| {
-                        col.spawn((
+                    let at = |x: f32, y: f32| Node {
+                        position_type: PositionType::Absolute,
+                        left: Val::Px(x),
+                        top: Val::Px(y),
+                        ..default()
+                    };
+                    let label = |layer: &mut ChildSpawnerCommands, (x, y): (f32, f32), text| {
+                        layer.spawn((
+                            at(x, y),
                             Text::new(text),
                             style::text_font(12.0),
-                            TextColor(GIL_ARROW),
-                            Node {
-                                margin: UiRect::left(Val::Px(GIL_ARROW_INSET_PX)),
-                                ..default()
-                            },
+                            TextColor(theme::TEXT),
+                        ));
+                    };
+                    let slot = |layer: &mut ChildSpawnerCommands, (x, y): (f32, f32), s| {
+                        layer.spawn((
+                            at(x, y),
+                            mark(s),
+                            Text::new(""),
+                            style::text_font(12.0),
+                            TextColor(theme::TEXT),
                         ));
                     };
                     d.spawn((
                         TradeSpinnerRow,
+                        TradeSpinnerArt,
                         Node {
                             display: Display::None,
-                            flex_direction: FlexDirection::Column,
-                            // As wide as its middle line, so the cap sits under `G > 0`.
-                            align_self: AlignSelf::FlexStart,
+                            position_type: PositionType::Absolute,
+                            // Inside the 1 px border; the def counts from its outer edge.
+                            left: Val::Px(-1.0),
+                            top: Val::Px(-1.0),
+                            width: Val::Px(MONEY_FRAME.x),
+                            height: Val::Px(MONEY_FRAME.y),
                             ..default()
                         },
                     ))
-                    .with_children(|col| {
-                        arrow(col, "\u{25b2} +");
-                        col.spawn(Node {
-                            flex_direction: FlexDirection::Row,
-                            align_items: AlignItems::Center,
-                            ..default()
-                        })
-                        .with_children(|row| {
-                            digit_spinner::spawn_row(row, digit_spinner::slots_without_cap(), mark);
-                            row.spawn((
-                                Text::new(" 0"),
-                                style::text_font(12.0),
-                                TextColor(theme::TEXT),
-                            ));
-                        });
-                        col.spawn(Node {
-                            flex_direction: FlexDirection::Row,
-                            justify_content: JustifyContent::SpaceBetween,
-                            align_items: AlignItems::Center,
-                            ..default()
-                        })
-                        .with_children(|row| {
-                            arrow(row, "\u{25bc} \u{2013}");
-                            digit_spinner::spawn_row(row, [SpinnerSlot::Cap].into_iter(), mark);
-                        });
+                    .with_children(|layer| {
+                        slot(layer, MONEY_ALL, SpinnerSlot::All);
+                        let (x, y, w, h) = MONEY_DIGITS;
+                        layer
+                            .spawn(Node {
+                                width: Val::Px(w),
+                                height: Val::Px(h),
+                                justify_content: JustifyContent::FlexEnd,
+                                align_items: AlignItems::Center,
+                                ..at(x, y)
+                            })
+                            .with_children(|field| {
+                                digit_spinner::spawn_row(field, digit_spinner::cells(), mark);
+                            });
+                        label(layer, MONEY_UNIT, "G");
+                        label(layer, MONEY_ZERO, "0");
+                        label(layer, MONEY_PLUS, "+");
+                        label(layer, MONEY_MINUS, "\u{2013}");
+                        slot(layer, MONEY_CAP, SpinnerSlot::Cap);
                     });
                 });
             });
         });
+}
+
+/// One moneyctr text slot. Unlike the shared spinner style, the stepped
+/// place is orange without a fill, edited places stay white, and `All` stays
+/// white at the full cap; the cap line reads `/10 G` (17f frames 35-53).
+fn money_slot(spin: &DigitSpinner, slot: SpinnerSlot) -> (String, Color) {
+    let (text, _, _) = digit_spinner::slot_style(spin, slot, SpinnerUnit::Gil);
+    match slot {
+        SpinnerSlot::Cap => (format!("{text}{}", SpinnerUnit::Gil.suffix()), theme::TEXT),
+        SpinnerSlot::Cell(i) if digit_spinner::cell_is_active(spin, i) => (text, MONEY_ACTIVE),
+        _ => (text, theme::TEXT),
+    }
 }
 
 fn spawn_coin(p: &mut ChildSpawnerCommands) {
@@ -1113,6 +1158,7 @@ pub(crate) fn load_trade_art(
     loaded: Query<(), With<TradeArtLoaded>>,
     pointers: Query<(), With<TradePointer>>,
     mut coins: Query<(&mut ImageNode, &mut Node), (With<TradeCoin>, Without<TradeArt>)>,
+    spinner_art: Query<Entity, (With<TradeSpinnerArt>, Without<TradeArtLoaded>)>,
 ) {
     let (Some(mut atlas), Some(dat_root)) = (atlas, dat_root) else {
         return;
@@ -1180,6 +1226,43 @@ pub(crate) fn load_trade_art(
                     });
             }
         });
+    }
+    for layer in &spinner_art {
+        let art: Option<Vec<_>> = MONEY_ART
+            .iter()
+            .map(|&(group, x, y)| {
+                let quads = atlas.ensure_element(NUMCTRL, group, &dat_root, &mut images)?;
+                Some((
+                    crate::ui_element_atlas::merge_flush_quads(quads, &mut images),
+                    x,
+                    y,
+                ))
+            })
+            .collect();
+        let Some(art) = art else {
+            continue;
+        };
+        commands
+            .entity(layer)
+            .insert(TradeArtLoaded)
+            .with_children(|layer| {
+                for (quads, x, y) in art {
+                    layer
+                        .spawn(Node {
+                            position_type: PositionType::Absolute,
+                            left: Val::Px(x),
+                            top: Val::Px(y),
+                            ..default()
+                        })
+                        .with_children(|at| {
+                            crate::ui_element_atlas::spawn_element_quads(
+                                at,
+                                quads,
+                                additive.as_deref_mut(),
+                            )
+                        });
+                }
+            });
     }
     if pointers.is_empty() {
         if let Some((layer, ..)) = arts.iter().next() {
@@ -1331,12 +1414,7 @@ pub(crate) fn update_trade_window(
     >,
     mut variants: Query<(&TradeArtVariant, &ChildOf, &mut Visibility), Without<TradeRowBar>>,
     art_cells: Query<&ChildOf, With<TradeArt>>,
-    mut text_q: Query<(
-        &TradeText,
-        &mut Text,
-        &mut TextColor,
-        Option<&mut BackgroundColor>,
-    )>,
+    mut text_q: Query<(&TradeText, &mut Text, &mut TextColor)>,
     mut icons: ParamSet<(
         Query<(&TradeCellIcon, &mut ImageNode)>,
         Query<(&TradeRowIcon, &mut ImageNode)>,
@@ -1460,16 +1538,7 @@ pub(crate) fn update_trade_window(
         }
     }
 
-    for (tag, mut text, mut color, background) in text_q.iter_mut() {
-        if let (Some(mut background), TradeRole::Spinner(slot)) = (background, tag.0) {
-            let want = match trade.selector.as_ref() {
-                Some(spin) => digit_spinner::slot_style(spin, slot, SpinnerUnit::Gil).2,
-                None => Color::NONE,
-            };
-            if background.0 != want {
-                background.0 = want;
-            }
-        }
+    for (tag, mut text, mut color) in text_q.iter_mut() {
         let (want, want_color) = match tag.0 {
             TradeRole::CellLabel(TradeFocus::Gil) => (format!("{} G", trade.gil), theme::TEXT),
             TradeRole::CellLabel(TradeFocus::Ok) if ok_art => (String::new(), theme::TEXT),
@@ -1514,15 +1583,7 @@ pub(crate) fn update_trade_window(
             TradeRole::DetailName => (detail_name.clone(), theme::TITLE),
             TradeRole::DetailBody => (detail_rows.join("\n"), theme::TEXT),
             TradeRole::Spinner(slot) => match trade.selector.as_ref() {
-                // The cap line reads `/10 G` (17f frame 35).
-                Some(spin) if slot == SpinnerSlot::Cap => {
-                    let (s, c, _) = digit_spinner::slot_style(spin, slot, SpinnerUnit::Gil);
-                    (format!("{s}{}", SpinnerUnit::Gil.suffix()), c)
-                }
-                Some(spin) => {
-                    let (s, c, _) = digit_spinner::slot_style(spin, slot, SpinnerUnit::Gil);
-                    (s, c)
-                }
+                Some(spin) => money_slot(spin, slot),
                 None => (String::new(), theme::TEXT),
             },
         };
@@ -1622,6 +1683,53 @@ mod tests {
                 .expect("anc_s group");
             assert_eq!(side[0].rect, Rect::new(-32.0, -2.0, 0.0, 18.0));
         }
+    }
+
+    #[test]
+    fn real_dat_money_counter_art_resolves() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let dat_root = crate::ui_element_atlas::UiElementDatRoot(Some(std::sync::Arc::new(root)));
+        let mut atlas = crate::ui_element_atlas::UiElementAtlas::default();
+        let mut images = Assets::<Image>::default();
+        let mut group = |g| {
+            atlas
+                .ensure_element(NUMCTRL, g, &dat_root, &mut images)
+                .expect("numctrl group")
+        };
+        // Left and right arrows stand upright; down and up are turned.
+        for g in [2, 1] {
+            let arrow = group(g);
+            assert_eq!(arrow[0].rect, Rect::new(0.0, 0.0, 10.0, 12.0));
+            assert_eq!(arrow[0].rotation, Rot2::IDENTITY);
+        }
+        for g in [3, 4] {
+            assert_ne!(group(g)[0].rotation, Rot2::IDENTITY);
+        }
+    }
+
+    #[test]
+    fn money_counter_marks_the_stepped_place_orange() {
+        // 17f frame 41: `10` of a 10 gil cap, ones place stepped after editing tens.
+        let mut spin = DigitSpinner::new(10);
+        spin.left();
+        spin.up();
+        spin.right();
+        let cells: Vec<_> = digit_spinner::cells()
+            .map(|s| money_slot(&spin, s))
+            .filter(|(t, _)| !t.is_empty())
+            .collect();
+        assert_eq!(
+            cells,
+            [
+                ("1".to_string(), theme::TEXT),
+                ("0".to_string(), MONEY_ACTIVE)
+            ]
+        );
+        assert_eq!(money_slot(&spin, SpinnerSlot::Cap).0, "/10 G");
+        assert!(spin.is_all());
+        assert_eq!(money_slot(&spin, SpinnerSlot::All).1, theme::TEXT);
     }
 
     #[test]

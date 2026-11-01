@@ -282,6 +282,11 @@ pub fn slot_style(
     }
 }
 
+/// Whether cell `i` holds the place being stepped.
+pub fn cell_is_active(spinner: &DigitSpinner, cell: usize) -> bool {
+    matches!(layout().nth(cell), Some(CellKind::Digit(p)) if p == spinner.place)
+}
+
 fn cell_style(spinner: &DigitSpinner, cell: usize) -> (String, Color, Color) {
     use crate::hud::item_ui::theme;
     let blank = (String::new(), theme::TEXT, Color::NONE);
