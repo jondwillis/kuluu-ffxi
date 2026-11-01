@@ -4,9 +4,9 @@ use kuluu_render::hud::death_prompt::{is_dead, DeathPromptSelection};
 
 /// Owns the KO decision flow (kuluu-next-7m8.28): the selection for the
 /// current Raise/Tractor offer, its keys, one response per answer, the
-/// homepoint request when no offer is up, and logout cleanup. The session
-/// keeps offer and timer state; the HUD keeps the prompt panel. An optional
-/// countdown (`DeathCountdownPlugin`) only observes the server timer.
+/// confirmed homepoint request when no offer is up (kuluu-next-ehv), and
+/// logout cleanup. The session keeps offer and timer state; the HUD keeps the
+/// prompt windows.
 pub struct DeathUiPlugin;
 
 impl Plugin for DeathUiPlugin {
@@ -20,6 +20,7 @@ impl Plugin for DeathUiPlugin {
                     .before(super::text_input_system)
                     .run_if(in_state(AppPhase::InGame)),
             )
+            .init_resource::<kuluu_render::hud::death_prompt::DeathPromptHelp>()
             .add_systems(
                 OnExit(AppPhase::InGame),
                 kuluu_render::hud::death_prompt::drain_death_prompt_selection,
@@ -27,10 +28,10 @@ impl Plugin for DeathUiPlugin {
     }
 }
 
-/// While the player is KO'd in world input, answers the offer on screen (or
-/// requests the homepoint when none is up) and claims each key it uses, so
-/// the shared world handler does not also act on it. The cutscene input lock
-/// keeps priority.
+/// While the player is KO'd in world input, answers the offer on screen, or
+/// walks "Back to Home Point" through its Yes/No confirmation, and claims each
+/// key it uses, so the shared world handler does not also act on it. The
+/// cutscene input lock keeps priority.
 fn death_input_system(
     mut events: KeyEventStreams,
     mode: Res<InputMode>,
@@ -56,21 +57,45 @@ fn death_input_system(
         let key = &ev.logical_key;
         let offer = scene_state.snapshot.death_menu_offer;
         selection.sync(offer);
+        let toggles = [
+            Action::NavUp,
+            Action::NavDown,
+            Action::NavLeft,
+            Action::NavRight,
+        ]
+        .into_iter()
+        .any(|a| bindings.matches_logical(a, key));
         let Some(offer) = offer else {
-            if bindings.matches_logical(Action::ConfirmAction, key) {
-                if let Err(e) = cmd_tx.0.try_send(AgentCommand::ReturnToHomePoint) {
-                    push_system_chat_line(
-                        &mut scene_state,
-                        format!("/return dropped (channel issue): {e}"),
-                    );
+            // The reference opens "Return to Home Point?" on No; Escape on the
+            // K.O. window itself does nothing (kuluu-next-ehv).
+            if !selection.confirming() {
+                if bindings.matches_logical(Action::ConfirmAction, key) {
+                    selection.open_confirm();
+                    claims.claim(key);
                 }
+                continue;
+            }
+            if toggles {
+                selection.toggle();
+                claims.claim(key);
+            } else if bindings.matches_logical(Action::NavConfirm, key) {
+                if selection.accepts_offer() {
+                    if let Err(e) = cmd_tx.0.try_send(AgentCommand::ReturnToHomePoint) {
+                        push_system_chat_line(
+                            &mut scene_state,
+                            format!("/return dropped (channel issue): {e}"),
+                        );
+                    }
+                }
+                selection.close_confirm();
+                claims.claim(key);
+            } else if bindings.matches_logical(Action::NavCancel, key) {
+                selection.close_confirm();
                 claims.claim(key);
             }
             continue;
         };
-        if bindings.matches_logical(Action::NavUp, key)
-            || bindings.matches_logical(Action::NavDown, key)
-        {
+        if toggles {
             selection.toggle();
             claims.claim(key);
             continue;
@@ -199,11 +224,30 @@ mod plugin_tests {
         );
     }
 
+    /// Enter asks first; the box opens on No, so a second Enter only closes it.
     #[test]
-    fn enter_without_an_offer_requests_the_homepoint() {
+    fn the_homepoint_waits_for_a_confirmed_yes() {
         let (mut app, mut rx) = app(true);
         press(&mut app, Key::Enter);
+        assert!(app.world().resource::<DeathPromptSelection>().confirming());
+        press(&mut app, Key::Enter);
+        assert!(sent(&mut rx).is_empty());
+        assert!(!app.world().resource::<DeathPromptSelection>().confirming());
+
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::ArrowLeft);
+        press(&mut app, Key::Enter);
         assert_eq!(sent(&mut rx), [AgentCommand::ReturnToHomePoint]);
+    }
+
+    #[test]
+    fn escape_closes_the_confirmation_without_a_request() {
+        let (mut app, mut rx) = app(true);
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::ArrowLeft);
+        press(&mut app, Key::Escape);
+        assert!(!app.world().resource::<DeathPromptSelection>().confirming());
+        assert!(sent(&mut rx).is_empty());
     }
 
     #[test]

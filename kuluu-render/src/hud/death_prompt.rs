@@ -1,29 +1,49 @@
+//! The KO prompt as the reference draws it (kuluu-next-ehv,
+//! artifacts/kuluu-7m8-28-20261101): the top bar reads "K.O." with its help
+//! line, a small window holds the Time Left clock and "Back to Home Point",
+//! and choosing it asks "Return to Home Point?" with No selected.
+
 use bevy::prelude::*;
 
 use crate::hud::style::{self, theme};
 use crate::snapshot::resolve_self;
 use crate::snapshot::SceneState;
 
+/// The K.O. window under the top bar.
 #[derive(Component)]
 pub struct DeathPromptPanel;
 
 #[derive(Component)]
-pub struct DeathPromptInstructionText;
+pub struct DeathPromptClockText;
 
 #[derive(Component)]
-pub struct DeathPromptChoicesText;
+pub struct DeathPromptHomePointText;
+
+/// The lower-left Yes/No box: the home-point confirmation, or a Raise or
+/// Tractor offer.
+#[derive(Component)]
+pub struct DeathPromptConfirmPanel;
+
+#[derive(Component)]
+pub struct DeathPromptConfirmText;
+
+#[derive(Component)]
+pub struct DeathPromptChoiceText(pub bool);
 
 #[derive(Resource, Debug, Default)]
 pub struct DeathPromptSelection {
     observed_offer: Option<kuluu_snapshot::DeathMenuOffer>,
     accept: bool,
+    confirming: bool,
 }
 
 impl DeathPromptSelection {
+    /// A new or withdrawn offer starts over on No with the confirmation shut.
     pub fn sync(&mut self, offer: Option<kuluu_snapshot::DeathMenuOffer>) {
         if self.observed_offer != offer {
             self.observed_offer = offer;
             self.accept = false;
+            self.confirming = false;
         }
     }
 
@@ -34,131 +54,237 @@ impl DeathPromptSelection {
     pub fn accepts_offer(&self) -> bool {
         self.accept
     }
+
+    /// Opens "Return to Home Point?" on No.
+    pub fn open_confirm(&mut self) {
+        self.confirming = true;
+        self.accept = false;
+    }
+
+    pub fn close_confirm(&mut self) {
+        self.confirming = false;
+        self.accept = false;
+    }
+
+    pub fn confirming(&self) -> bool {
+        self.confirming
+    }
 }
 
-const PANEL_WIDTH_PX: f32 = 380.0;
+/// The top bar's title and help while KO; `menu_help_bar` shows it ahead of
+/// the macro bar. The bar stays up but blank while a Yes/No box is open.
+#[derive(Resource, Debug, Default, PartialEq)]
+pub struct DeathPromptHelp(pub Option<(String, String)>);
+
+const KO_TITLE: &str = "K.O.";
+const KO_HELP: &str =
+    "Wait for someone to revive you within the time limit, or give up and return to your current home point.";
+const HOME_POINT_ITEM: &str = "Back to Home Point";
+const HOME_POINT_CONFIRM: &str = "Return to Home Point?";
+
+// Window placement in reference pixels (r00: K.O. window; r01: confirm box).
+const PANEL_TOP_PX: f32 = 95.0;
+const CONFIRM_LEFT_PX: f32 = 130.0;
+const CONFIRM_BOTTOM_PCT: f32 = 19.0;
+const CONFIRM_MIN_WIDTH_PX: f32 = 250.0;
+
+const SECS_PER_MIN: u32 = 60;
 
 pub fn spawn_death_prompt(mut commands: Commands) {
+    let (mut node, bg, chrome) = crate::hud::chrome::menu_frame();
+    node.position_type = PositionType::Absolute;
+    node.top = Val::Px(PANEL_TOP_PX);
+    node.left = Val::Px(style::HUD_MARGIN_PX);
+    node.flex_direction = FlexDirection::Column;
+    node.display = Display::None;
     commands
         .spawn((
             crate::components::InGameEntity,
             DeathPromptPanel,
-            Node {
-                position_type: PositionType::Absolute,
-
-                top: Val::Percent(35.0),
-                left: Val::Percent(50.0),
-                margin: UiRect {
-                    left: Val::Px(-PANEL_WIDTH_PX / 2.0),
-                    ..default()
-                },
-                width: Val::Px(PANEL_WIDTH_PX),
-                padding: UiRect::axes(Val::Px(14.0), Val::Px(10.0)),
-                border: UiRect::all(Val::Px(1.0)),
-                flex_direction: FlexDirection::Column,
-                row_gap: Val::Px(6.0),
-                display: Display::None,
-                ..default()
-            },
-            BackgroundColor(theme::FRAME_BG),
-            BorderColor::all(theme::DANGER),
+            node,
+            bg,
+            chrome,
+            GlobalZIndex(style::WINDOW_Z),
         ))
         .with_children(|p| {
             p.spawn((
-                Text::new("You were defeated."),
-                style::text_font(16.0),
-                TextColor(theme::DANGER),
-            ));
-            p.spawn((
-                DeathPromptInstructionText,
+                DeathPromptClockText,
                 Text::new(String::new()),
-                style::text_font(13.0),
+                style::text_font(12.0),
                 TextColor(theme::TEXT),
             ));
             p.spawn((
-                DeathPromptChoicesText,
+                DeathPromptHomePointText,
                 Text::new(String::new()),
                 style::text_font(13.0),
+                TextColor(theme::CURSOR),
+            ));
+        });
+
+    let (mut node, bg, chrome) = crate::hud::chrome::menu_frame();
+    node.position_type = PositionType::Absolute;
+    node.left = Val::Px(CONFIRM_LEFT_PX);
+    node.bottom = Val::Percent(CONFIRM_BOTTOM_PCT);
+    node.min_width = Val::Px(CONFIRM_MIN_WIDTH_PX);
+    node.flex_direction = FlexDirection::Column;
+    node.row_gap = Val::Px(6.0);
+    node.display = Display::None;
+    commands
+        .spawn((
+            crate::components::InGameEntity,
+            DeathPromptConfirmPanel,
+            node,
+            bg,
+            chrome,
+            GlobalZIndex(style::WINDOW_Z),
+        ))
+        .with_children(|p| {
+            p.spawn((
+                DeathPromptConfirmText,
+                Text::new(String::new()),
+                style::text_font(14.0),
                 TextColor(theme::TEXT),
             ));
-            // The numeric clock is Enhanced: retail shows the home-point menu
-            // and no visible KO countdown
-            // (.agents/skills/retail-observe/references/death-ko-behavior.md).
-            #[cfg(feature = "enhanced-death-countdown")]
-            p.spawn(crate::hud::death_countdown::countdown_bundle());
+            p.spawn(Node {
+                flex_direction: FlexDirection::Row,
+                column_gap: Val::Px(24.0),
+                justify_content: JustifyContent::Center,
+                ..default()
+            })
+            .with_children(|row| {
+                for yes in [true, false] {
+                    row.spawn((
+                        DeathPromptChoiceText(yes),
+                        Text::new(String::new()),
+                        style::text_font(14.0),
+                        TextColor(theme::TEXT),
+                    ));
+                }
+            });
         });
 }
 
+/// The server sends the homepoint timer only on status changes, so the clock
+/// counts down locally from the last value.
+#[derive(Default)]
+pub struct DeathClockAnchor {
+    server_secs: Option<u32>,
+    anchor_elapsed: f64,
+}
+
+#[allow(clippy::type_complexity)]
 pub fn update_death_prompt_system(
+    time: Res<Time>,
     state: Res<SceneState>,
     mut selection: ResMut<DeathPromptSelection>,
-    mut panel_q: Query<&mut Node, With<DeathPromptPanel>>,
-    mut instruction_q: Query<
-        &mut Text,
-        (
-            With<DeathPromptInstructionText>,
-            Without<DeathPromptChoicesText>,
-        ),
-    >,
-    mut choices_q: Query<
-        &mut Text,
-        (
-            With<DeathPromptChoicesText>,
-            Without<DeathPromptInstructionText>,
-        ),
-    >,
+    mut help: ResMut<DeathPromptHelp>,
+    mut anchor: Local<DeathClockAnchor>,
+    mut panel_q: Query<&mut Node, (With<DeathPromptPanel>, Without<DeathPromptConfirmPanel>)>,
+    mut confirm_q: Query<&mut Node, (With<DeathPromptConfirmPanel>, Without<DeathPromptPanel>)>,
+    mut texts: ParamSet<(
+        Query<&mut Text, With<DeathPromptClockText>>,
+        Query<&mut Text, With<DeathPromptHomePointText>>,
+        Query<&mut Text, With<DeathPromptConfirmText>>,
+        Query<(&mut Text, &mut TextColor, &DeathPromptChoiceText)>,
+    )>,
 ) {
     let snap = &state.snapshot;
-
-    let dead = resolve_self(&snap.party, snap.self_char_id)
-        .map(|m| m.hp_pct == 0)
-        .unwrap_or(false);
-
-    if let Ok(mut panel_node) = panel_q.single_mut() {
-        let want = if dead { Display::Flex } else { Display::None };
-        if panel_node.display != want {
-            panel_node.display = want;
-        }
-    }
-
+    let dead = is_dead(&state);
     let offer = dead.then_some(snap.death_menu_offer).flatten();
     selection.sync(offer);
+    let boxed = dead && (offer.is_some() || selection.confirming());
 
-    if let Ok(mut text) = instruction_q.single_mut() {
-        let label = prompt_instruction(offer);
-        if **text != label {
-            **text = label.into();
+    set_display(panel_q.single_mut().ok(), dead);
+    set_display(confirm_q.single_mut().ok(), boxed);
+
+    let want_help = dead.then(|| {
+        if boxed {
+            (String::new(), String::new())
+        } else {
+            (KO_TITLE.to_string(), KO_HELP.to_string())
         }
+    });
+    if help.0 != want_help {
+        help.0 = want_help;
     }
-    if let Ok(mut text) = choices_q.single_mut() {
-        let label = prompt_choices(offer, selection.accepts_offer());
+
+    let now = time.elapsed_secs_f64();
+    let server = dead.then_some(snap.death_homepoint_secs).flatten();
+    if anchor.server_secs != server {
+        anchor.server_secs = server;
+        anchor.anchor_elapsed = now;
+    }
+    let clock = match anchor.server_secs {
+        Some(secs) => {
+            let ticked = (now - anchor.anchor_elapsed).max(0.0) as u32;
+            format!("Time Left: {}", format_mmss(secs.saturating_sub(ticked)))
+        }
+        None => String::new(),
+    };
+    set_text(texts.p0().single_mut().ok(), &clock);
+    set_text(
+        texts.p1().single_mut().ok(),
+        &format!("{}{HOME_POINT_ITEM}", style::cursor_prefix(!boxed)),
+    );
+    set_text(texts.p2().single_mut().ok(), confirm_question(offer));
+    let accept = selection.accepts_offer();
+    for (mut text, mut color, choice) in &mut texts.p3() {
+        let is_cursor = choice.0 == accept;
+        let label = format!(
+            "{}{}",
+            style::cursor_prefix(is_cursor),
+            if choice.0 { "Yes" } else { "No" }
+        );
         if **text != label {
             **text = label;
+        }
+        let want = if is_cursor {
+            theme::CURSOR
+        } else {
+            theme::TEXT
+        };
+        if color.0 != want {
+            color.0 = want;
         }
     }
 }
 
-fn prompt_instruction(offer: Option<kuluu_snapshot::DeathMenuOffer>) -> &'static str {
+fn set_display(node: Option<Mut<Node>>, shown: bool) {
+    let want = if shown { Display::Flex } else { Display::None };
+    if let Some(mut node) = node {
+        if node.display != want {
+            node.display = want;
+        }
+    }
+}
+
+fn set_text(text: Option<Mut<Text>>, label: &str) {
+    if let Some(mut text) = text {
+        if text.0 != label {
+            text.0 = label.to_string();
+        }
+    }
+}
+
+fn format_mmss(secs: u32) -> String {
+    format!("{}:{:02}", secs / SECS_PER_MIN, secs % SECS_PER_MIN)
+}
+
+/// Raise and Tractor offer texts are unobserved in the reference.
+fn confirm_question(offer: Option<kuluu_snapshot::DeathMenuOffer>) -> &'static str {
     match offer {
-        None => "Press [Enter] to return to your home point.",
+        None => HOME_POINT_CONFIRM,
         Some(kuluu_snapshot::DeathMenuOffer::Raise) => "Accept Raise or Reraise?",
         Some(kuluu_snapshot::DeathMenuOffer::Tractor) => "Accept Tractor?",
     }
 }
 
-fn prompt_choices(offer: Option<kuluu_snapshot::DeathMenuOffer>, accept: bool) -> String {
-    if offer.is_none() {
-        return String::new();
-    }
-    if accept {
-        "> Yes\n  No".into()
-    } else {
-        "  Yes\n> No".into()
-    }
-}
-
-pub fn drain_death_prompt_selection(mut selection: ResMut<DeathPromptSelection>) {
+pub fn drain_death_prompt_selection(
+    mut selection: ResMut<DeathPromptSelection>,
+    mut help: ResMut<DeathPromptHelp>,
+) {
     *selection = DeathPromptSelection::default();
+    help.0 = None;
 }
 
 pub fn is_dead(state: &SceneState) -> bool {
@@ -225,57 +351,84 @@ mod tests {
         assert!(is_dead(&state));
     }
 
-    /// The panel's vanilla rows: the "You were defeated." header, the
-    /// instruction line, and the Yes/No choices. Retail shows the home-point
-    /// menu and no numeric KO clock
-    /// (.agents/skills/retail-observe/references/death-ko-behavior.md), so the
-    /// countdown row exists only in an `enhanced-death-countdown` build.
-    const VANILLA_PROMPT_ROWS: usize = 3;
-
     #[test]
-    fn the_numeric_countdown_row_exists_only_in_an_enhanced_build() {
-        use bevy::ecs::system::RunSystemOnce;
+    fn offers_and_the_home_point_ask_their_own_question() {
+        use kuluu_snapshot::DeathMenuOffer;
 
-        let mut world = World::new();
-        world
-            .run_system_once(spawn_death_prompt)
-            .expect("spawner runs");
-
-        let panel = world
-            .query_filtered::<Entity, With<DeathPromptPanel>>()
-            .single(&world)
-            .expect("one death prompt panel");
-        let rows = world
-            .entity(panel)
-            .get::<Children>()
-            .map(|c| c.len())
-            .unwrap_or(0);
-
+        assert_eq!(confirm_question(None), "Return to Home Point?");
         assert_eq!(
-            rows,
-            VANILLA_PROMPT_ROWS + cfg!(feature = "enhanced-death-countdown") as usize
+            confirm_question(Some(DeathMenuOffer::Raise)),
+            "Accept Raise or Reraise?"
+        );
+        assert_eq!(
+            confirm_question(Some(DeathMenuOffer::Tractor)),
+            "Accept Tractor?"
         );
     }
 
     #[test]
-    fn raise_and_tractor_offers_render_safe_default_choices() {
+    fn mmss_zero_pads_the_seconds_field() {
+        assert_eq!(format_mmss(0), "0:00");
+        assert_eq!(format_mmss(9), "0:09");
+        assert_eq!(format_mmss(3595), "59:55");
+    }
+
+    #[test]
+    fn the_confirmation_opens_on_no_and_an_offer_closes_it() {
         use kuluu_snapshot::DeathMenuOffer;
 
+        let mut selection = DeathPromptSelection::default();
+        selection.open_confirm();
+        assert!(selection.confirming());
+        assert!(!selection.accepts_offer());
+        selection.toggle();
+        assert!(selection.accepts_offer());
+        selection.sync(Some(DeathMenuOffer::Raise));
+        assert!(!selection.confirming());
+        assert!(!selection.accepts_offer());
+    }
+
+    /// KO in world input: the K.O. help and clock show; opening the
+    /// confirmation blanks the bar and shows the Yes/No box.
+    #[test]
+    fn the_prompt_follows_the_ko_and_the_confirmation() {
+        use bevy::ecs::system::RunSystemOnce;
+
+        let mut world = World::new();
+        world.init_resource::<Time>();
+        world.init_resource::<DeathPromptSelection>();
+        world.init_resource::<DeathPromptHelp>();
+        let mut state = SceneState::default();
+        state.snapshot.self_char_id = Some(7);
+        state.snapshot.party = vec![member(7, 0)];
+        state.snapshot.death_homepoint_secs = Some(3595);
+        world.insert_resource(state);
+        world.run_system_once(spawn_death_prompt).unwrap();
+        world.run_system_once(update_death_prompt_system).unwrap();
+
+        let help = &world.resource::<DeathPromptHelp>().0;
+        assert_eq!(help.as_ref().map(|h| h.0.as_str()), Some("K.O."));
+        let clock = world
+            .query_filtered::<&Text, With<DeathPromptClockText>>()
+            .single(&world)
+            .unwrap();
+        assert_eq!(clock.0, "Time Left: 59:55");
+        let confirm_shown = |world: &mut World| {
+            world
+                .query_filtered::<&Node, With<DeathPromptConfirmPanel>>()
+                .single(world)
+                .unwrap()
+                .display
+                == Display::Flex
+        };
+        assert!(!confirm_shown(&mut world));
+
+        world.resource_mut::<DeathPromptSelection>().open_confirm();
+        world.run_system_once(update_death_prompt_system).unwrap();
+        assert!(confirm_shown(&mut world));
         assert_eq!(
-            prompt_instruction(Some(DeathMenuOffer::Raise)),
-            "Accept Raise or Reraise?"
-        );
-        assert_eq!(
-            prompt_instruction(Some(DeathMenuOffer::Tractor)),
-            "Accept Tractor?"
-        );
-        assert_eq!(
-            prompt_choices(Some(DeathMenuOffer::Raise), false),
-            "  Yes\n> No"
-        );
-        assert_eq!(
-            prompt_choices(Some(DeathMenuOffer::Raise), true),
-            "> Yes\n  No"
+            world.resource::<DeathPromptHelp>().0,
+            Some((String::new(), String::new()))
         );
     }
 

@@ -595,12 +595,14 @@ pub fn update_menu_help_bar(
                 false,
             )
         }
-        // zdd8-macros frames 58-60: the held Ctrl/Alt bar.
+        // zdd8-macros frames 58-60: the held Ctrl/Alt bar. The K.O. prompt
+        // owns the bar while the player is down (kuluu-next-ehv).
         InputMode::World => (
             sources
-                .macro_bar
+                .death
                 .as_ref()
                 .and_then(|help| help.0.clone())
+                .or_else(|| sources.macro_bar.as_ref().and_then(|help| help.0.clone()))
                 .map(|(title, hint)| BarContent {
                     title,
                     counter: String::new(),
@@ -659,6 +661,7 @@ pub struct HelpSources<'w> {
     trade: Option<Res<'w, crate::hud::trade::TradeState>>,
     macro_bar: Option<Res<'w, crate::hud::macro_bar::MacroBarHelp>>,
     macro_editor: Option<Res<'w, crate::hud::macro_editor::MacroEditorHelp>>,
+    death: Option<Res<'w, crate::hud::death_prompt::DeathPromptHelp>>,
 }
 
 struct BarContent {

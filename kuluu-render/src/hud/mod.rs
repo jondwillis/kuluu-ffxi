@@ -351,7 +351,8 @@ impl Plugin for HudPlugin {
 
         app.add_message::<target_action_menu::TargetActionActivated>();
         app.init_resource::<target_panel::SwingPulse>();
-        app.init_resource::<death_prompt::DeathPromptSelection>();
+        app.init_resource::<death_prompt::DeathPromptSelection>()
+            .init_resource::<death_prompt::DeathPromptHelp>();
 
         app.add_message::<menu::MenuRowActivated>();
         app.add_message::<item_detail::InventorySortRequested>();
