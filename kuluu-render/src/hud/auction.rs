@@ -13,11 +13,12 @@ use bevy::ui_widgets::Button;
 use kuluu_snapshot::{AhSaleView, SceneSnapshot};
 
 use crate::hud::bazaar_view::group_digits;
+use crate::hud::chrome::menu_frame;
 use crate::hud::detail_badges::DetailBadges;
 use crate::hud::digit_spinner::{self, DigitSpinner, SpinnerSlot, SpinnerUnit};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_ui::{self, transparent_placeholder};
-use crate::hud::style::{cursor_prefix, text_font, theme, window_frame};
+use crate::hud::style::{cursor_prefix, text_font, theme};
 use crate::snapshot::{EventLog, SceneState, ToastEvent};
 
 // ---------------------------------------------------------------------------
@@ -1171,7 +1172,7 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
             })
             .with_children(|col| {
                 // Item list (catalog / sell / sales status).
-                let (n, bg, bd) = window_frame();
+                let (n, bg, bd) = menu_frame();
                 col.spawn((AhFrame(FrameId::List), n, bg, bd))
                     .with_children(|p| {
                         spawn_text(p, Role::ListEmpty, 13.0, theme::TEXT);
@@ -1181,7 +1182,7 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
                     });
 
                 // Price-history table.
-                let (n, bg, bd) = window_frame();
+                let (n, bg, bd) = menu_frame();
                 col.spawn((AhFrame(FrameId::Hist), n, bg, bd))
                     .with_children(|p| {
                         spawn_text(p, Role::HistTitle, 14.0, theme::TITLE);
@@ -1219,7 +1220,7 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
                     });
 
                 // Item detail card.
-                let (n, bg, bd) = window_frame();
+                let (n, bg, bd) = menu_frame();
                 col.spawn((AhFrame(FrameId::Detail), n, bg, bd))
                     .with_children(|p| {
                         p.spawn(Node {
@@ -1254,12 +1255,12 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
                     ..default()
                 })
                 .with_children(|bar| {
-                    let (n, bg, bd) = window_frame();
+                    let (n, bg, bd) = menu_frame();
                     bar.spawn((AhFrame(FrameId::GilBox), n, bg, bd))
                         .with_children(|p| {
                             spawn_text(p, Role::GilLine, 13.0, theme::TEXT);
                         });
-                    let (n, bg, bd) = window_frame();
+                    let (n, bg, bd) = menu_frame();
                     bar.spawn((AhFrame(FrameId::SpinnerBox), n, bg, bd))
                         .with_children(|p| {
                             digit_spinner::spawn_row(p, digit_spinner::slots_without_cap(), |s| {
@@ -1276,7 +1277,7 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
             });
 
             // Right dock.
-            let (mut n, bg, bd) = window_frame();
+            let (mut n, bg, bd) = menu_frame();
             n.position_type = PositionType::Absolute;
             n.top = Val::Px(0.0);
             n.right = Val::Px(0.0);
@@ -1304,7 +1305,7 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
             // Yes/No confirm (lower-left, retail's fee/placement dialogs). The
             // reference box clears the chat log: its bottom edge sits about
             // 21% of the screen height up (ah-sell-20261028 r13, kuluu-next-7c0).
-            let (mut n, bg, bd) = window_frame();
+            let (mut n, bg, bd) = menu_frame();
             n.position_type = PositionType::Absolute;
             n.bottom = Val::Percent(CONFIRM_BOTTOM_PCT);
             n.left = Val::Px(0.0);

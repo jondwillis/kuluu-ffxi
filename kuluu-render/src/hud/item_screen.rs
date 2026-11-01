@@ -3,11 +3,12 @@ use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use bevy::ui_widgets::Button;
 
+use crate::hud::chrome::menu_frame;
 use crate::hud::detail_badges::DetailBadges;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_detail::{self, ItemMenuFocus, SortOptionId, SortOptions, SORT_OPTIONS};
 use crate::hud::item_grid;
-use crate::hud::item_ui::{self, cursor_prefix, framed_box, text_font, theme};
+use crate::hud::item_ui::{self, cursor_prefix, text_font, theme};
 use crate::hud::list_view;
 use crate::hud::menu::{self, DynamicMenuRow, MenuRowActivated};
 use crate::input_mode::{InputMode, MenuKind, MenuLevel, MenuStack};
@@ -419,7 +420,7 @@ pub(crate) fn spawn_item_screen(mut commands: Commands, mut images: ResMut<Asset
 /// Spawned inside the bottom-left stack's compass column so the card sits
 /// where retail docks it: above the chat log, in the compass/clock slot.
 pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
-    let (mut n, bg, bd) = framed_box();
+    let (mut n, bg, bd) = menu_frame();
     n.width = Val::Px(DETAIL_WIDTH_PX);
     n.display = Display::None;
     col.spawn((ItemDetailCard, n, bg, bd)).with_children(|p| {
@@ -503,7 +504,7 @@ fn spawn_bag_tabs(col: &mut ChildSpawnerCommands) {
 /// The list box; retail overlays each row's stack count on the icon's top-left
 /// corner rather than suffixing the name, so the count is a child of the icon.
 fn spawn_list_box(col: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
-    let (mut n, bg, bd) = framed_box();
+    let (mut n, bg, bd) = menu_frame();
     n.width = Val::Px(LIST_WIDTH_PX);
     n.flex_direction = FlexDirection::Row;
     n.column_gap = Val::Px(4.0);
@@ -569,7 +570,7 @@ fn spawn_list_box(col: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
 }
 
 fn spawn_options_box(root: &mut ChildSpawnerCommands) {
-    let (mut n, bg, bd) = framed_box();
+    let (mut n, bg, bd) = menu_frame();
     n.width = Val::Px(OPTIONS_WIDTH_PX);
     root.spawn((n, bg, bd)).with_children(|p| {
         spawn_text(p, ItemRole::OptionsTitle, 13.0, theme::TITLE);

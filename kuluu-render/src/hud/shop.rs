@@ -22,11 +22,12 @@ use bevy::ui_widgets::Button;
 use kuluu_snapshot::{SceneSnapshot, ShopItem, ShopSale};
 
 use crate::hud::bazaar_view::{group_digits, item_name};
+use crate::hud::chrome::menu_frame;
 use crate::hud::delivery::current_gil;
 use crate::hud::detail_badges::DetailBadges;
 use crate::hud::digit_spinner::{self, DigitSpinner, SpinnerSlot, SpinnerUnit};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
-use crate::hud::item_ui::{self, framed_box, set_icon, text_font, theme, transparent_placeholder};
+use crate::hud::item_ui::{self, set_icon, text_font, theme, transparent_placeholder};
 use crate::hud::list_view::{self, row_color, ListViewport, LIST_ROWS, ROW_ICON_PX};
 use crate::snapshot::SceneState;
 
@@ -528,7 +529,7 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                 ..default()
             })
             .with_children(|top| {
-                let (mut n, bg, bd) = framed_box();
+                let (mut n, bg, bd) = menu_frame();
                 n.width = Val::Px(PANEL_WIDTH_PX);
                 n.flex_direction = FlexDirection::Row;
                 n.column_gap = Val::Px(4.0);
@@ -593,7 +594,7 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                         list_view::spawn_scrollbar(p, ShopScrollTrack, ShopScrollThumb);
                     });
 
-                let (mut n, bg, bd) = framed_box();
+                let (mut n, bg, bd) = menu_frame();
                 n.width = Val::Px(DOCK_WIDTH_PX);
                 top.spawn((n, bg, bd)).with_children(|dock| {
                     dock.spawn((
@@ -626,7 +627,7 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                 ..default()
             })
             .with_children(|under| {
-                let (mut n, bg, bd) = framed_box();
+                let (mut n, bg, bd) = menu_frame();
                 n.width = Val::Px(GIL_BOX_PX);
                 under.spawn((n, bg, bd)).with_children(|g| {
                     g.spawn((
@@ -660,7 +661,7 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                     }
                 });
 
-                let (mut n, bg, bd) = framed_box();
+                let (mut n, bg, bd) = menu_frame();
                 n.width = Val::Px(PANEL_WIDTH_PX - GIL_BOX_PX - 6.0);
                 n.flex_direction = FlexDirection::Row;
                 n.column_gap = Val::Px(6.0);

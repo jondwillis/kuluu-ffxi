@@ -13,11 +13,12 @@
 use bevy::prelude::*;
 use kuluu_snapshot::{BazaarEntry, SceneSnapshot};
 
+use crate::hud::chrome::menu_frame;
 use crate::hud::delivery::current_gil;
 use crate::hud::digit_spinner::{self, DigitSpinner, SpinnerSlot, SpinnerUnit};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_detail;
-use crate::hud::item_ui::{framed_box, set_icon, text_font, theme, transparent_placeholder};
+use crate::hud::item_ui::{set_icon, text_font, theme, transparent_placeholder};
 use crate::hud::list_view::{self, row_color, ListViewport, LIST_ROWS, ROW_ICON_PX};
 use crate::snapshot::SceneState;
 
@@ -154,7 +155,7 @@ pub(crate) fn spawn_bazaar_view(mut commands: Commands, mut images: ResMut<Asset
             },
         ))
         .with_children(|root| {
-            let (mut n, bg, bd) = framed_box();
+            let (mut n, bg, bd) = menu_frame();
             n.width = Val::Px(PANEL_WIDTH_PX);
             n.flex_direction = FlexDirection::Row;
             n.column_gap = Val::Px(LIST_GAP_PX);
@@ -216,7 +217,7 @@ pub(crate) fn spawn_bazaar_view(mut commands: Commands, mut images: ResMut<Asset
                 ..default()
             })
             .with_children(|under| {
-                let (mut n, bg, bd) = framed_box();
+                let (mut n, bg, bd) = menu_frame();
                 n.width = Val::Px(GIL_BOX_PX);
                 under.spawn((n, bg, bd)).with_children(|g| {
                     g.spawn((
@@ -236,7 +237,7 @@ pub(crate) fn spawn_bazaar_view(mut commands: Commands, mut images: ResMut<Asset
                     });
                 });
 
-                let (mut n, bg, bd) = framed_box();
+                let (mut n, bg, bd) = menu_frame();
                 n.width = Val::Px(PANEL_WIDTH_PX - GIL_BOX_PX - 6.0);
                 n.flex_direction = FlexDirection::Row;
                 n.column_gap = Val::Px(6.0);

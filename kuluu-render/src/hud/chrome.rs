@@ -109,6 +109,17 @@ impl FromWorld for ScanlineTexture {
     }
 }
 
+/// A menu window box under the reference chrome: [`window_frame`]'s node and
+/// fill, its border bundled with [`PanelChrome::PLAIN`]. The reference draws
+/// menu windows on the same generated body as HUD panels (`menu    newtex`,
+/// kuluu-next-zdd.22).
+///
+/// [`window_frame`]: crate::hud::style::window_frame
+pub fn menu_frame() -> (Node, BackgroundColor, (BorderColor, PanelChrome)) {
+    let (node, fill, border) = crate::hud::style::window_frame();
+    (node, fill, (border, PanelChrome::PLAIN))
+}
+
 /// Resting frame edge for panels that recolor their frame for state.
 pub fn panel_edge(settings: &PartyFrameSettings) -> Color {
     if settings.box_chrome {
@@ -343,6 +354,18 @@ mod tests {
             4,
             "an unchanged state is not reapplied"
         );
+    }
+
+    #[test]
+    fn a_menu_frame_takes_the_reference_chrome() {
+        let mut app = app(PartyFrameSettings::default());
+        let panel = app.world_mut().spawn(menu_frame()).id();
+        app.update();
+        assert_eq!(
+            app.world().get::<BackgroundColor>(panel).unwrap().0,
+            Color::NONE
+        );
+        assert_eq!(layer_count(&mut app, panel), 4);
     }
 
     #[test]

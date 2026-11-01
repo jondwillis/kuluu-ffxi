@@ -1,8 +1,9 @@
 use bevy::prelude::*;
 
+use crate::hud::chrome::menu_frame;
 use crate::hud::detail_badges::DetailBadges;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
-use crate::hud::item_ui::{self, framed_box, text_font, theme, transparent_placeholder};
+use crate::hud::item_ui::{self, text_font, theme, transparent_placeholder};
 use crate::hud::status_panel;
 use crate::input_mode::{InputMode, MenuKind};
 use crate::snapshot::SceneState;
@@ -144,7 +145,7 @@ pub(crate) fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<
                 ..default()
             })
             .with_children(|col| {
-                let (mut n, bg, bd) = framed_box();
+                let (mut n, bg, bd) = menu_frame();
                 n.min_width = Val::Px(264.0);
                 col.spawn((n, bg, bd)).with_children(|p| {
                     spawn_text(p, EquipRole::StatusName, 14.0, theme::TITLE);
@@ -156,7 +157,7 @@ pub(crate) fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<
                     spawn_text(p, EquipRole::StatusCombat, 13.0, theme::TEXT);
                 });
 
-                let (n, bg, bd) = framed_box();
+                let (n, bg, bd) = menu_frame();
                 col.spawn((n, bg, bd)).with_children(|p| {
                     p.spawn(Node {
                         flex_direction: FlexDirection::Row,
@@ -190,7 +191,7 @@ pub(crate) fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<
             });
 
             // Center: title + 4x4 equipment-slot icon grid.
-            let (n, bg, bd) = framed_box();
+            let (n, bg, bd) = menu_frame();
             root.spawn((n, bg, bd)).with_children(|p| {
                 spawn_text(p, EquipRole::Header, 14.0, theme::TITLE);
                 p.spawn(Node {
@@ -216,7 +217,7 @@ pub(crate) fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<
             });
 
             // Right: equippable-item storage list (only shown while picking).
-            let (mut n, bg, bd) = framed_box();
+            let (mut n, bg, bd) = menu_frame();
             n.width = Val::Px(204.0);
             root.spawn((EquipStorageBox, n, bg, bd)).with_children(|p| {
                 spawn_text(p, EquipRole::StorageTitle, 13.0, theme::TITLE);

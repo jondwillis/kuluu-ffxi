@@ -12,11 +12,12 @@
 use bevy::prelude::*;
 
 use crate::equip_slot::EquipmentIndex;
+use crate::hud::chrome::menu_frame;
 use crate::hud::detail_badges::DetailBadges;
 use crate::hud::equipment_screen::EQUIP_GRID;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_grid::{spawn_item_cell, CellOverlay};
-use crate::hud::item_ui::{self, framed_box, text_font, theme, transparent_placeholder};
+use crate::hud::item_ui::{self, text_font, theme, transparent_placeholder};
 use crate::snapshot::SceneState;
 
 #[derive(Resource, Debug, Clone, Copy, Default)]
@@ -128,7 +129,7 @@ pub(crate) fn spawn_check_view(mut commands: Commands, mut images: ResMut<Assets
         ))
         .with_children(|root| {
             // The window itself: the 4x4 slot grid over the View Wares entry.
-            let (mut n, bg, bd) = framed_box();
+            let (mut n, bg, bd) = menu_frame();
             n.width = Val::Px(GRID_COL_PX);
             root.spawn((n, bg, bd)).with_children(|p| {
                 p.spawn(Node {
@@ -182,7 +183,7 @@ pub(crate) fn spawn_check_view(mut commands: Commands, mut images: ResMut<Assets
             // Under the window: the focused slot's item card. The target's
             // linkshell and bazaar message ride here too — 0x0C9/0x0CA carry
             // them and retail's window has no pane of its own for either.
-            let (mut n, bg, bd) = framed_box();
+            let (mut n, bg, bd) = menu_frame();
             n.width = Val::Px(CARD_PX);
             root.spawn((n, bg, bd)).with_children(|p| {
                 spawn_text(p, CheckRole::Linkshell, 13.0, theme::TEXT);

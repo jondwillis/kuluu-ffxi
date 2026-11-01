@@ -643,7 +643,8 @@ const MONEY_CAP: (f32, f32) = (128.0, 34.0);
 const MONEY_ACTIVE: Color = Color::srgb(230.0 / 255.0, 159.0 / 255.0, 116.0 / 255.0);
 
 pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
-    use crate::hud::item_ui::{framed_box, transparent_placeholder};
+    use crate::hud::chrome::menu_frame;
+    use crate::hud::item_ui::transparent_placeholder;
     use crate::hud::list_view::{self, ROW_ICON_PX};
     let placeholder = transparent_placeholder(&mut images);
 
@@ -676,7 +677,7 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                     ..default()
                 })
                 .with_children(|left| {
-                    let (mut n, bg, bd) = framed_box();
+                    let (mut n, bg, bd) = menu_frame();
                     n.width = Val::Px(GRID_BOX_PX);
                     n.flex_direction = FlexDirection::Column;
                     n.row_gap = Val::Px(2.0);
@@ -749,7 +750,7 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                     spawn_partner_box(left, &placeholder);
                 });
 
-                let (mut n, bg, bd) = framed_box();
+                let (mut n, bg, bd) = menu_frame();
                 n.width = Val::Px(LIST_BOX_PX);
                 n.flex_direction = FlexDirection::Column;
                 top.spawn((n, bg, bd)).with_children(|list| {
@@ -804,7 +805,7 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                 ..default()
             })
             .with_children(|under| {
-                let (mut n, bg, bd) = framed_box();
+                let (mut n, bg, bd) = menu_frame();
                 n.width = Val::Px(GIL_BOX_PX);
                 n.height = Val::Px(GIL_BOX_HEIGHT_PX);
                 n.flex_direction = FlexDirection::Column;
@@ -839,7 +840,7 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                     });
                 });
 
-                let (mut n, bg, bd) = framed_box();
+                let (mut n, bg, bd) = menu_frame();
                 n.width = Val::Px(DETAIL_BOX_PX);
                 n.min_height = Val::Px(GIL_BOX_HEIGHT_PX);
                 n.flex_direction = FlexDirection::Column;
@@ -977,8 +978,8 @@ fn spawn_coin(p: &mut ChildSpawnerCommands) {
 /// The partner section: name and gil, then the partner's 2x4 cells, which
 /// never take the cursor (zdd10-player-trade a/71).
 fn spawn_partner_box(p: &mut ChildSpawnerCommands, placeholder: &Handle<Image>) {
-    use crate::hud::item_ui::framed_box;
-    let (mut n, bg, bd) = framed_box();
+    use crate::hud::chrome::menu_frame;
+    let (mut n, bg, bd) = menu_frame();
     n.width = Val::Px(GRID_BOX_PX);
     n.flex_direction = FlexDirection::Column;
     n.row_gap = Val::Px(2.0);
