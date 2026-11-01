@@ -5,13 +5,19 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use bevy::asset::RenderAssetUsages;
+use bevy::asset::{embedded_asset, RenderAssetUsages};
 use bevy::image::ImageSampler;
 use bevy::prelude::*;
-use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
+use bevy::render::render_resource::{
+    AsBindGroup, BlendComponent, BlendFactor, BlendOperation, BlendState, Extent3d,
+    RenderPipelineDescriptor, TextureDimension, TextureFormat,
+};
+use bevy::shader::ShaderRef;
+use bevy::ui_render::prelude::{UiMaterial, UiMaterialKey, UiMaterialPlugin};
 use ffxi_dat::texture::TexFormat;
 use ffxi_dat::ui_element::{
-    crop_sprite, find_texture, find_ui_element_group, ui_sprite, UiSprite, UI_SHEET_FILE_ID,
+    crop_sprite, find_texture, find_ui_element_group, ui_sprite, BlendFactor as ShapeBlend,
+    UiSprite, UI_SHEET_FILE_ID,
 };
 use ffxi_dat::DatRoot;
 
@@ -57,6 +63,57 @@ pub struct UiElementQuad {
     pub image: Handle<Image>,
     pub rect: Rect,
     pub color: Color,
+    /// Draw with [`UiAdditiveMaterial`] instead of an alpha-blended `ImageNode`.
+    pub additive: bool,
+}
+
+/// A shape quad added over the frame: destination plus texel times colour,
+/// scaled by alpha. Shape blend bytes `01 00 02 01` (destination factor 2,
+/// which XIClient's MenuShapeFormat.h names `Zero`) render this way in the
+/// reference: Trade cells over the blue frame read as lavender, and the
+/// rose gil field as pink (kuluu-next-zdd.14, 2026-11-01 measurements).
+#[derive(Asset, AsBindGroup, TypePath, Debug, Clone)]
+pub struct UiAdditiveMaterial {
+    #[uniform(0)]
+    pub color: LinearRgba,
+    #[texture(1)]
+    #[sampler(2)]
+    pub texture: Handle<Image>,
+}
+
+impl UiAdditiveMaterial {
+    pub fn for_quad(quad: &UiElementQuad) -> Self {
+        Self {
+            color: quad.color.into(),
+            texture: quad.image.clone(),
+        }
+    }
+}
+
+impl UiMaterial for UiAdditiveMaterial {
+    fn fragment_shader() -> ShaderRef {
+        "embedded://kuluu_render/ui_additive.wesl".into()
+    }
+
+    fn specialize(descriptor: &mut RenderPipelineDescriptor, _key: UiMaterialKey<Self>) {
+        let Some(fragment) = descriptor.fragment.as_mut() else {
+            return;
+        };
+        for target in fragment.targets.iter_mut().flatten() {
+            target.blend = Some(BlendState {
+                color: BlendComponent {
+                    src_factor: BlendFactor::SrcAlpha,
+                    dst_factor: BlendFactor::One,
+                    operation: BlendOperation::Add,
+                },
+                alpha: BlendComponent {
+                    src_factor: BlendFactor::Zero,
+                    dst_factor: BlendFactor::One,
+                    operation: BlendOperation::Add,
+                },
+            });
+        }
+    }
 }
 
 impl UiElementAtlas {
@@ -99,6 +156,8 @@ impl UiElementAtlas {
                         modulate_dxt3_ui_alpha(&mut sprite, color.alpha());
                         color.set_alpha(1.0);
                     }
+                    let additive = component.alpha_blend_enabled
+                        && component.dest_blend_factor == ShapeBlend::Zero;
                     let points = component
                         .positions
                         .map(|(x, y)| Vec2::new(f32::from(x), f32::from(y)));
@@ -113,6 +172,7 @@ impl UiElementAtlas {
                                 .fold(Vec2::splat(f32::NEG_INFINITY), Vec2::max),
                         ),
                         color,
+                        additive,
                     })
                 })
                 .collect::<Option<Vec<_>>>()
@@ -198,18 +258,129 @@ fn upload_sprite(sprite: UiSprite, images: &mut Assets<Image>) -> Handle<Image> 
     images.add(image)
 }
 
+/// Composites each run of flush, non-overlapping quads that share a colour
+/// and blend into one image. Laid out separately, pieces that meet on a
+/// fractional physical pixel round apart and leave a 1 px seam; the
+/// reference draws the 8-piece `numctrl` gil field as one smooth bar
+/// (kuluu-next-zdd.14). Quads scaled from their source stay separate.
+pub fn merge_flush_quads(
+    quads: Vec<UiElementQuad>,
+    images: &mut Assets<Image>,
+) -> Vec<UiElementQuad> {
+    let unscaled = |q: &UiElementQuad| {
+        images
+            .get(&q.image)
+            .is_some_and(|image| image.data.is_some() && image.size().as_vec2() == q.rect.size())
+    };
+    let mut runs: Vec<Vec<UiElementQuad>> = Vec::new();
+    for quad in quads {
+        let joins = runs.last().is_some_and(|run| {
+            let last = &run[0];
+            unscaled(&quad)
+                && unscaled(last)
+                && last.color == quad.color
+                && last.additive == quad.additive
+                && run.iter().all(|q| q.rect.intersect(quad.rect).is_empty())
+        });
+        match runs.last_mut() {
+            Some(run) if joins => run.push(quad),
+            _ => runs.push(vec![quad]),
+        }
+    }
+    runs.into_iter()
+        .map(|run| {
+            if run.len() == 1 {
+                return run.into_iter().next().expect("one quad");
+            }
+            let bounds = run.iter().fold(run[0].rect, |b, q| b.union(q.rect));
+            let (width, height) = (bounds.width() as u32, bounds.height() as u32);
+            let mut rgba = vec![0u8; (width * height * 4) as usize];
+            for quad in &run {
+                let image = images.get(&quad.image).expect("checked above");
+                let data = image.data.as_ref().expect("checked above");
+                let (w, h) = (quad.rect.width() as usize, quad.rect.height() as usize);
+                let (ox, oy) = (
+                    (quad.rect.min.x - bounds.min.x) as usize,
+                    (quad.rect.min.y - bounds.min.y) as usize,
+                );
+                for y in 0..h {
+                    let src = &data[y * w * 4..(y + 1) * w * 4];
+                    let at = ((oy + y) * width as usize + ox) * 4;
+                    rgba[at..at + w * 4].copy_from_slice(src);
+                }
+            }
+            UiElementQuad {
+                image: upload_sprite(
+                    UiSprite {
+                        width,
+                        height,
+                        rgba,
+                    },
+                    images,
+                ),
+                rect: bounds,
+                color: run[0].color,
+                additive: run[0].additive,
+            }
+        })
+        .collect()
+}
+
 pub struct UiElementAtlasPlugin;
 
 impl Plugin for UiElementAtlasPlugin {
     fn build(&self, app: &mut App) {
+        embedded_asset!(app, "ui_additive.wesl");
         app.init_resource::<UiElementDatRoot>()
             .init_resource::<UiElementAtlas>();
+        if !app.is_plugin_added::<UiMaterialPlugin<UiAdditiveMaterial>>() {
+            app.add_plugins(UiMaterialPlugin::<UiAdditiveMaterial>::default());
+        }
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn solid(images: &mut Assets<Image>, rect: Rect, value: u8, color: Color) -> UiElementQuad {
+        let (w, h) = (rect.width() as u32, rect.height() as u32);
+        UiElementQuad {
+            image: upload_sprite(
+                UiSprite {
+                    width: w,
+                    height: h,
+                    rgba: vec![value; (w * h * 4) as usize],
+                },
+                images,
+            ),
+            rect,
+            color,
+            additive: true,
+        }
+    }
+
+    #[test]
+    fn flush_quads_of_one_colour_merge_into_one_image() {
+        let mut images = Assets::<Image>::default();
+        let quads = vec![
+            solid(&mut images, Rect::new(0.0, 0.0, 2.0, 1.0), 10, Color::WHITE),
+            solid(&mut images, Rect::new(2.0, 0.0, 3.0, 1.0), 20, Color::WHITE),
+            solid(&mut images, Rect::new(0.0, 1.0, 3.0, 2.0), 30, Color::WHITE),
+            // Overlaps the bar: stays its own quad.
+            solid(&mut images, Rect::new(1.0, 1.0, 2.0, 2.0), 40, Color::WHITE),
+            // Another colour: stays its own quad.
+            solid(&mut images, Rect::new(3.0, 0.0, 4.0, 1.0), 50, Color::BLACK),
+        ];
+        let merged = merge_flush_quads(quads, &mut images);
+        assert_eq!(merged.len(), 3);
+        assert_eq!(merged[0].rect, Rect::new(0.0, 0.0, 3.0, 2.0));
+        let data = images.get(&merged[0].image).unwrap().data.clone().unwrap();
+        let reds: Vec<u8> = data.chunks_exact(4).map(|p| p[0]).collect();
+        assert_eq!(reds, [10, 10, 20, 30, 30, 30]);
+        assert_eq!(merged[1].rect, Rect::new(1.0, 1.0, 2.0, 2.0));
+        assert_eq!(merged[2].color, Color::BLACK);
+    }
 
     #[test]
     fn dxt3_ui_alpha_modulates_before_saturating() {

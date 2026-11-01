@@ -173,7 +173,12 @@ impl<L: bevy::ecs::schedule::ScheduleLabel + Clone> Plugin for TradePanelPlugin<
         app.init_resource::<TradeState>()
             .add_systems(
                 Update,
-                (close_trade_on_lifecycle_loss, update_trade_window).chain(),
+                (
+                    close_trade_on_lifecycle_loss,
+                    load_trade_art,
+                    update_trade_window,
+                )
+                    .chain(),
             )
             .add_systems(self.spawn_schedule.clone(), spawn_trade_window);
     }
@@ -473,6 +478,47 @@ pub struct TradeCell {
 #[derive(Component, Clone, Copy)]
 pub(crate) struct TradeCellIcon(usize);
 
+/// The retail sprite layer of a cell (kuluu-next-zdd.14). Until the menu DAT
+/// art loads, the cell keeps its flat fallback fill and border.
+#[derive(Component, Clone, Copy)]
+pub(crate) struct TradeArt(TradeFocus);
+
+/// Marks a cell whose retail art has been spawned.
+#[derive(Component)]
+pub(crate) struct TradeArtLoaded;
+
+/// One state of a cell's art: the focused variant shows while the cursor is on it.
+#[derive(Component, Clone, Copy)]
+pub(crate) struct TradeArtVariant {
+    focused: bool,
+}
+
+/// The gold coin after a gil amount; hidden until its sprite loads.
+#[derive(Component)]
+pub(crate) struct TradeCoin;
+
+/// Menu DAT shape lists and groups for the trade pane, read from the menu
+/// definitions `menu    trade` and `menu    handover` in the install's
+/// English menu DAT (artifacts/zdd14-sprites-20261031): cells use
+/// keytops3#51, OK #53 (#54 focused), Cancel #56 (#57 focused), the gil
+/// field numctrl#0, and the coin keytops3#174.
+const KEYTOPS: &str = "menu    keytops3";
+const NUMCTRL: &str = "menu    numctrl ";
+const CELL_ART: usize = 51;
+const OK_ART: (usize, usize) = (53, 54);
+const CANCEL_ART: (usize, usize) = (56, 57);
+const GIL_ART: usize = 0;
+const COIN_ART: usize = 174;
+const COIN_PX: f32 = 14.0;
+const GIL_FIELD_PX: f32 = 84.0;
+/// The focused buttons' vertex colour (keytops3 #54, 7f6040). The DAT gives
+/// item cells no focused state; the reference's focused cell measures as the
+/// cell art in this tint, (123,82,83) against (123,120,159) unfocused
+/// (kuluu-next-zdd.14, 17f frame 15).
+const FOCUS_TINT: [u8; 3] = [0x7f, 0x60, 0x40];
+/// The focused item cell's edge, measured (240,130,85) in 17f frame 15.
+const FOCUS_EDGE: Color = Color::srgb(0.94, 0.51, 0.33);
+
 #[derive(Component, Clone, Copy, PartialEq, Eq)]
 enum TradeRole {
     CellLabel(TradeFocus),
@@ -600,7 +646,17 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                                 TextColor(theme::TEXT),
                                 TextLayout::no_wrap(),
                             ));
-                            spawn_cell(r, TradeFocus::Gil, None, 100.0);
+                            r.spawn(Node {
+                                flex_direction: FlexDirection::Row,
+                                align_items: AlignItems::Center,
+                                column_gap: Val::Px(2.0),
+                                ..default()
+                            })
+                            .with_children(|field| {
+                                // The gil field is 84x16 (button 11 of `menu    trade`).
+                                spawn_cell(field, TradeFocus::Gil, None, GIL_FIELD_PX);
+                                spawn_coin(field);
+                            });
                         });
                         g.spawn(Node {
                             flex_direction: FlexDirection::Row,
@@ -702,11 +758,20 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                 n.height = Val::Px(GIL_BOX_HEIGHT_PX);
                 n.flex_direction = FlexDirection::Column;
                 under.spawn((n, bg, bd)).with_children(|g| {
-                    g.spawn((
-                        Text::new("Current Gil"),
-                        style::text_font(12.0),
-                        TextColor(theme::MUTED),
-                    ));
+                    g.spawn(Node {
+                        flex_direction: FlexDirection::Row,
+                        align_items: AlignItems::Center,
+                        column_gap: Val::Px(2.0),
+                        ..default()
+                    })
+                    .with_children(|r| {
+                        r.spawn((
+                            Text::new("Current Gil"),
+                            style::text_font(12.0),
+                            TextColor(theme::MUTED),
+                        ));
+                        spawn_coin(r);
+                    });
                     g.spawn(Node {
                         flex_direction: FlexDirection::Row,
                         justify_content: JustifyContent::FlexEnd,
@@ -822,6 +887,19 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
         });
 }
 
+fn spawn_coin(p: &mut ChildSpawnerCommands) {
+    p.spawn((
+        TradeCoin,
+        Node {
+            width: Val::Px(COIN_PX),
+            height: Val::Px(COIN_PX),
+            display: Display::None,
+            ..default()
+        },
+        ImageNode::default(),
+    ));
+}
+
 /// The partner section: name and gil, then the partner's 2x4 cells, which
 /// never take the cursor (zdd10-player-trade a/71).
 fn spawn_partner_box(p: &mut ChildSpawnerCommands, placeholder: &Handle<Image>) {
@@ -839,19 +917,29 @@ fn spawn_partner_box(p: &mut ChildSpawnerCommands, placeholder: &Handle<Image>) 
             ..default()
         })
         .with_children(|r| {
-            for role in [TradeRole::PartnerName, TradeRole::PartnerGil] {
-                r.spawn((
-                    TradeText(role),
+            r.spawn((
+                TradeText(TradeRole::PartnerName),
+                Text::new(""),
+                style::text_font(11.0),
+                TextColor(theme::TEXT),
+                TextLayout::no_wrap(),
+            ));
+            r.spawn(Node {
+                flex_direction: FlexDirection::Row,
+                align_items: AlignItems::Center,
+                column_gap: Val::Px(2.0),
+                ..default()
+            })
+            .with_children(|gil| {
+                gil.spawn((
+                    TradeText(TradeRole::PartnerGil),
                     Text::new(""),
-                    style::text_font(if role == TradeRole::PartnerName {
-                        11.0
-                    } else {
-                        12.0
-                    }),
+                    style::text_font(12.0),
                     TextColor(theme::TEXT),
                     TextLayout::no_wrap(),
                 ));
-            }
+                spawn_coin(gil);
+            });
         });
         b.spawn(Node {
             display: Display::Grid,
@@ -934,7 +1022,13 @@ fn spawn_cell(
                 _ => CELL_PX,
             }),
             border: UiRect::all(Val::Px(1.0)),
-            justify_content: JustifyContent::Center,
+            // The gil amount sits at the field's right end (zdd10 a/10).
+            justify_content: if focus == TradeFocus::Gil {
+                JustifyContent::FlexEnd
+            } else {
+                JustifyContent::Center
+            },
+            padding: UiRect::right(Val::Px(if focus == TradeFocus::Gil { 4.0 } else { 0.0 })),
             align_items: AlignItems::Center,
             ..default()
         },
@@ -942,6 +1036,15 @@ fn spawn_cell(
         BackgroundColor(theme::CELL_BG),
     ))
     .with_children(|c| {
+        c.spawn((
+            TradeArt(focus),
+            Node {
+                position_type: PositionType::Absolute,
+                left: Val::Px(-1.0),
+                top: Val::Px(-1.0),
+                ..default()
+            },
+        ));
         if let (Some(handle), TradeFocus::Slot(slot)) = (icon, focus) {
             c.spawn((
                 TradeCellIcon(slot),
@@ -966,6 +1069,121 @@ fn spawn_cell(
             TextColor(theme::TEXT),
         ));
     });
+}
+
+/// Spawns the retail sprites of each cell once the menu DAT is readable:
+/// the normal state, plus the focused state for OK and Cancel.
+#[allow(clippy::type_complexity)]
+pub(crate) fn load_trade_art(
+    mut commands: Commands,
+    atlas: Option<ResMut<crate::ui_element_atlas::UiElementAtlas>>,
+    dat_root: Option<Res<crate::ui_element_atlas::UiElementDatRoot>>,
+    mut images: ResMut<Assets<Image>>,
+    mut additive: Option<ResMut<Assets<crate::ui_element_atlas::UiAdditiveMaterial>>>,
+    arts: Query<(Entity, &TradeArt, &ChildOf)>,
+    loaded: Query<(), With<TradeArtLoaded>>,
+    mut coins: Query<(&mut ImageNode, &mut Node), (With<TradeCoin>, Without<TradeArt>)>,
+) {
+    let (Some(mut atlas), Some(dat_root)) = (atlas, dat_root) else {
+        return;
+    };
+    if dat_root.0.is_none() {
+        return;
+    }
+    for (art, &TradeArt(focus), parent) in &arts {
+        let cell = parent.parent();
+        if loaded.contains(cell) {
+            continue;
+        }
+        let variants: &[(&str, usize, bool)] = match focus {
+            TradeFocus::Slot(_) => &[(KEYTOPS, CELL_ART, false), (KEYTOPS, CELL_ART, true)],
+            TradeFocus::Ok => &[(KEYTOPS, OK_ART.0, false), (KEYTOPS, OK_ART.1, true)],
+            TradeFocus::Cancel => &[
+                (KEYTOPS, CANCEL_ART.0, false),
+                (KEYTOPS, CANCEL_ART.1, true),
+            ],
+            TradeFocus::Gil => &[(NUMCTRL, GIL_ART, false)],
+        };
+        let mut groups = Vec::new();
+        for &(list, index, focused) in variants {
+            let Some(mut quads) = atlas.ensure_element(list, index, &dat_root, &mut images) else {
+                break;
+            };
+            if focused && matches!(focus, TradeFocus::Slot(_)) {
+                let [r, g, b] = FOCUS_TINT;
+                let tint = crate::nameplate_color::quad_color([r, g, b, 0]);
+                for quad in &mut quads {
+                    quad.color = tint.with_alpha(quad.color.alpha());
+                }
+            }
+            groups.push((
+                crate::ui_element_atlas::merge_flush_quads(quads, &mut images),
+                focused,
+            ));
+        }
+        if groups.len() != variants.len() {
+            continue;
+        }
+        commands.entity(cell).insert(TradeArtLoaded);
+        commands.entity(art).with_children(|layer| {
+            for (quads, focused) in groups {
+                layer
+                    .spawn((
+                        TradeArtVariant { focused },
+                        Node {
+                            position_type: PositionType::Absolute,
+                            ..default()
+                        },
+                        Visibility::Inherited,
+                    ))
+                    .with_children(|v| {
+                        for quad in quads {
+                            let node = Node {
+                                position_type: PositionType::Absolute,
+                                left: Val::Px(quad.rect.min.x),
+                                top: Val::Px(quad.rect.min.y),
+                                width: Val::Px(quad.rect.width()),
+                                height: Val::Px(quad.rect.height()),
+                                ..default()
+                            };
+                            match additive.as_deref_mut() {
+                                Some(materials) if quad.additive => {
+                                    let material = materials.add(
+                                        crate::ui_element_atlas::UiAdditiveMaterial::for_quad(
+                                            &quad,
+                                        ),
+                                    );
+                                    v.spawn((node, MaterialNode(material)));
+                                }
+                                _ => {
+                                    v.spawn((
+                                        node,
+                                        ImageNode {
+                                            color: quad.color,
+                                            ..ImageNode::new(quad.image)
+                                        },
+                                    ));
+                                }
+                            }
+                        }
+                    });
+            }
+        });
+    }
+    if let Some(coin) = atlas
+        .ensure_element(KEYTOPS, COIN_ART, &dat_root, &mut images)
+        .and_then(|quads| quads.into_iter().next())
+    {
+        for (mut image, mut node) in &mut coins {
+            if node.display == Display::None {
+                *image = ImageNode {
+                    color: coin.color,
+                    ..ImageNode::new(coin.image.clone())
+                };
+                node.display = Display::Flex;
+            }
+        }
+    }
 }
 
 /// The help line while the pane is open (17f frames 15, 34, 64).
@@ -1004,7 +1222,17 @@ pub(crate) fn update_trade_window(
         Query<&mut Node, With<TradeSpinnerRow>>,
         Query<&mut Node, With<TradePartnerBox>>,
     )>,
-    mut cell_q: Query<(&TradeCell, &mut BorderColor, &mut BackgroundColor), Without<TradeText>>,
+    mut cell_q: Query<
+        (
+            &TradeCell,
+            &mut BorderColor,
+            &mut BackgroundColor,
+            Has<TradeArtLoaded>,
+        ),
+        Without<TradeText>,
+    >,
+    mut variants: Query<(&TradeArtVariant, &ChildOf, &mut Visibility), Without<TradeRowBar>>,
+    art_cells: Query<&ChildOf, With<TradeArt>>,
     mut text_q: Query<(
         &TradeText,
         &mut Text,
@@ -1052,18 +1280,38 @@ pub(crate) fn update_trade_window(
         }
     }
 
-    for (cell, mut border, mut bg) in cell_q.iter_mut() {
-        let want_border = if cell.focus == trade.focus && trade.picker.is_none() && !spinning {
-            theme::CURSOR
-        } else {
-            theme::CELL_EDGE
+    let cursor_on = |focus: TradeFocus| focus == trade.focus && trade.picker.is_none() && !spinning;
+    for (variant, layer, mut visibility) in variants.iter_mut() {
+        let focus = art_cells
+            .get(layer.parent())
+            .ok()
+            .and_then(|cell| cell_q.get(cell.parent()).ok())
+            .map(|(cell, ..)| cell.focus);
+        let want = match (focus.is_some_and(cursor_on), variant.focused) {
+            (true, true) | (false, false) => Visibility::Inherited,
+            _ => Visibility::Hidden,
+        };
+        if *visibility != want {
+            *visibility = want;
+        }
+    }
+    for (cell, mut border, mut bg, art) in cell_q.iter_mut() {
+        let focused = cursor_on(cell.focus);
+        // With retail art, focus shows through each cell's orange variant;
+        // an item cell also gets the orange edge.
+        let want_border = match (focused, art, cell.focus) {
+            (true, true, TradeFocus::Slot(_)) => FOCUS_EDGE,
+            (true, false, _) => theme::CURSOR,
+            (_, true, _) => Color::NONE,
+            (false, false, _) => theme::CELL_EDGE,
         };
         if border.left != want_border {
             *border = BorderColor::all(want_border);
         }
-        let want_bg = match cell.focus {
-            TradeFocus::Gil => GIL_FIELD_BG,
-            _ => theme::CELL_BG,
+        let want_bg = match (art, cell.focus) {
+            (true, _) => Color::NONE,
+            (false, TradeFocus::Gil) => GIL_FIELD_BG,
+            (false, _) => theme::CELL_BG,
         };
         if bg.0 != want_bg {
             bg.0 = want_bg;
@@ -1072,6 +1320,13 @@ pub(crate) fn update_trade_window(
 
     let snap: &SceneSnapshot = &state.snapshot;
     let theirs = &snap.player_trade.theirs;
+    // Retail art carries the OK/Cancel captions; the gil text keeps its "G" before the coin.
+    let art_ready = |focus: TradeFocus| {
+        cell_q
+            .iter()
+            .any(|(cell, _, _, art)| art && cell.focus == focus)
+    };
+    let (ok_art, cancel_art) = (art_ready(TradeFocus::Ok), art_ready(TradeFocus::Cancel));
     let rows = trade_item_rows(snap);
     let start = list_window_start(trade.picker);
     let table = icon_cache.table(&dat_root);
@@ -1113,7 +1368,9 @@ pub(crate) fn update_trade_window(
         }
         let (want, want_color) = match tag.0 {
             TradeRole::CellLabel(TradeFocus::Gil) => (format!("{} G", trade.gil), theme::TEXT),
+            TradeRole::CellLabel(TradeFocus::Ok) if ok_art => (String::new(), theme::TEXT),
             TradeRole::CellLabel(TradeFocus::Ok) => ("OK".to_string(), theme::TEXT),
+            TradeRole::CellLabel(TradeFocus::Cancel) if cancel_art => (String::new(), theme::TEXT),
             TradeRole::CellLabel(TradeFocus::Cancel) => ("Cancel".to_string(), theme::TEXT),
             TradeRole::CellLabel(TradeFocus::Slot(i)) => match trade.slots[i] {
                 Some(item) if item.count > 1 => (item.count.to_string(), theme::TEXT),
@@ -1200,6 +1457,45 @@ pub(crate) fn update_trade_window(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Gated on a retail install (self-skips): the trade pane's menu DAT
+    /// groups resolve with the sizes the menu definition places them at.
+    #[test]
+    fn real_dat_trade_art_resolves() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let dat_root = crate::ui_element_atlas::UiElementDatRoot(Some(std::sync::Arc::new(root)));
+        let mut atlas = crate::ui_element_atlas::UiElementAtlas::default();
+        let mut images = Assets::<Image>::default();
+        let mut quads = |list, index| {
+            atlas
+                .ensure_element(list, index, &dat_root, &mut images)
+                .unwrap_or_else(|| panic!("{list}#{index} resolves"))
+        };
+        let cell = quads(KEYTOPS, CELL_ART);
+        assert_eq!(cell.len(), 1);
+        assert_eq!(cell[0].rect.size(), Vec2::splat(32.0));
+        // Shadow, face, mark, then the caption glyphs.
+        assert_eq!(quads(KEYTOPS, OK_ART.0).len(), 5);
+        assert_eq!(quads(KEYTOPS, OK_ART.1).len(), 5);
+        let cancel = quads(KEYTOPS, CANCEL_ART.0);
+        assert_eq!(cancel.len(), 9);
+        // Blend bytes `01 00 02 01` add over the frame; the drop shadow
+        // (`01 00 01 01`) and the coin (blending off) do not.
+        assert!(cell[0].additive);
+        assert!(!cancel[0].additive && cancel[1..].iter().all(|q| q.additive));
+        let gil = quads(NUMCTRL, GIL_ART);
+        assert_eq!(gil.len(), 8);
+        assert!(gil.iter().all(|q| q.additive));
+        let coin = quads(KEYTOPS, COIN_ART);
+        assert_eq!(coin.len(), 1);
+        assert!(!coin[0].additive);
+        // The eight pieces become one bar, so no rounding seam can open.
+        let bar = crate::ui_element_atlas::merge_flush_quads(gil, &mut images);
+        assert_eq!(bar.len(), 1);
+        assert_eq!(bar[0].rect, Rect::new(-2.0, -2.0, 82.0, 14.0));
+    }
 
     fn snap() -> SceneSnapshot {
         SceneSnapshot::default()
