@@ -189,7 +189,8 @@ pub fn focus_up(state: &mut TradeState) {
         TradeFocus::Gil => TradeFocus::Gil,
         TradeFocus::Slot(i) if i < TRADE_COLS => TradeFocus::Gil,
         TradeFocus::Slot(i) => TradeFocus::Slot(i - TRADE_COLS),
-        TradeFocus::Ok => TradeFocus::Ok,
+        // zdd.14.4: OK Up reaches the gil field, as the `menu    trade` nav table says.
+        TradeFocus::Ok => TradeFocus::Gil,
         TradeFocus::Cancel => TradeFocus::Ok,
     };
 }
@@ -216,7 +217,6 @@ pub fn focus_left(state: &mut TradeState) {
 pub fn focus_right(state: &mut TradeState) {
     state.focus = match state.focus {
         TradeFocus::Slot(i) if i % TRADE_COLS < TRADE_COLS - 1 => TradeFocus::Slot(i + 1),
-
         TradeFocus::Slot(i) if i < TRADE_COLS => TradeFocus::Ok,
         TradeFocus::Slot(_) => TradeFocus::Cancel,
         other => other,
@@ -511,11 +511,11 @@ const GIL_ART: usize = 0;
 const COIN_ART: usize = 174;
 const COIN_PX: f32 = 14.0;
 const GIL_FIELD_PX: f32 = 84.0;
-/// The focused buttons' vertex colour (keytops3 #54, 7f6040). The DAT gives
-/// item cells no focused state; the reference's focused cell measures as the
-/// cell art in this tint, (123,82,83) against (123,120,159) unfocused
-/// (kuluu-next-zdd.14, 17f frame 15).
-const FOCUS_TINT: [u8; 3] = [0x7f, 0x60, 0x40];
+/// The DAT gives item cells and the gil field no focused state. Under the
+/// cursor the reference multiplies their shape colour by this tint: focused
+/// cell (123,82,83) against (123,120,159), gil field (155,62,65) against
+/// (155,88,115) (17f frame 15, artifacts/zdd14-4-nav-20261101).
+const FOCUS_TINT: Color = Color::srgb(1.0, 0.62, 0.38);
 /// The focused item cell's edge, measured (240,130,85) in 17f frame 15.
 const FOCUS_EDGE: Color = Color::srgb(0.94, 0.51, 0.33);
 
@@ -1102,18 +1102,23 @@ pub(crate) fn load_trade_art(
                 (KEYTOPS, CANCEL_ART.0, false),
                 (KEYTOPS, CANCEL_ART.1, true),
             ],
-            TradeFocus::Gil => &[(NUMCTRL, GIL_ART, false)],
+            TradeFocus::Gil => &[(NUMCTRL, GIL_ART, false), (NUMCTRL, GIL_ART, true)],
         };
         let mut groups = Vec::new();
         for &(list, index, focused) in variants {
             let Some(mut quads) = atlas.ensure_element(list, index, &dat_root, &mut images) else {
                 break;
             };
-            if focused && matches!(focus, TradeFocus::Slot(_)) {
-                let [r, g, b] = FOCUS_TINT;
-                let tint = crate::nameplate_color::quad_color([r, g, b, 0]);
+            if focused && matches!(focus, TradeFocus::Slot(_) | TradeFocus::Gil) {
+                let tint = FOCUS_TINT.to_srgba();
                 for quad in &mut quads {
-                    quad.color = tint.with_alpha(quad.color.alpha());
+                    let c = quad.color.to_srgba();
+                    quad.color = Color::srgba(
+                        c.red * tint.red,
+                        c.green * tint.green,
+                        c.blue * tint.blue,
+                        c.alpha,
+                    );
                 }
             }
             groups.push((
@@ -1694,6 +1699,15 @@ mod tests {
         s.focus = TradeFocus::Slot(5);
         focus_up(&mut s);
         assert_eq!(s.focus, TradeFocus::Slot(1));
+    }
+
+    /// zdd.14.4 (artifacts/zdd14-4-nav-20261101/04-ok-up.png).
+    #[test]
+    fn ok_up_moves_to_gil() {
+        let mut s = TradeState::open(1);
+        s.focus = TradeFocus::Ok;
+        focus_up(&mut s);
+        assert_eq!(s.focus, TradeFocus::Gil);
     }
 
     /// 17f: Down from the gil field lands on OK, not on the first slot.
