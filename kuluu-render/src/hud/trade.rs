@@ -1529,6 +1529,16 @@ pub(crate) fn update_trade_window(
         Some(_) => crate::hud::item_ui::focus_detail(shown, None, snap, &dat_root, &mut icon_cache),
         None => (String::new(), Vec::new()),
     };
+    // Worn items cannot be placed, so only a list row can be one.
+    let shown_worn = trade
+        .picker
+        .and_then(|i| rows.get(i))
+        .and_then(|row| {
+            snap.inventory_main()
+                .iter()
+                .find(|it| it.index == row.inv_slot)
+        })
+        .is_some_and(|it| crate::hud::item_ui::is_equipped(it, snap));
     let flags = crate::hud::item_ui::focus_flags(shown, &dat_root, &mut icon_cache);
     for mut badges in &mut badges_q {
         if badges.flags != flags {
@@ -1589,6 +1599,9 @@ pub(crate) fn update_trade_window(
                 n if n > 1 => (n.to_string(), theme::TEXT),
                 _ => (String::new(), theme::TEXT),
             },
+            TradeRole::DetailName if shown_worn => {
+                (detail_name.clone(), crate::hud::item_ui::EQUIPPED)
+            }
             TradeRole::DetailName => (detail_name.clone(), theme::TITLE),
             TradeRole::DetailBody => (detail_rows.join("\n"), theme::TEXT),
             TradeRole::Spinner(slot) => match trade.selector.as_ref() {

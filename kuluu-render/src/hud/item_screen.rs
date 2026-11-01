@@ -770,6 +770,10 @@ pub(crate) fn update_item_screen(
         .iter()
         .map(|slot| slot.is_some_and(|it| crate::hud::item_meta::item_unusable(it, now_vana)))
         .collect();
+    let equipped: Vec<bool> = slots
+        .iter()
+        .map(|slot| slot.is_some_and(|it| item_ui::is_equipped(it, snap)))
+        .collect();
     let quantities: Vec<u32> = slots
         .iter()
         .map(|slot| slot.map(|it| it.quantity).unwrap_or(0))
@@ -806,6 +810,7 @@ pub(crate) fn update_item_screen(
             &sort_label,
             &focus,
             &unusable,
+            &equipped,
         );
         set_display(&mut node, value.visible);
         if value.visible && **text != value.text {
@@ -895,6 +900,7 @@ fn role_value(
     sort_label: &str,
     focus: &ItemMenuFocus,
     unusable: &[bool],
+    equipped: &[bool],
 ) -> RoleValue {
     let total = rows.len();
     match role {
@@ -916,8 +922,11 @@ fn role_value(
                         }
                         _ => false,
                     };
+                    // Worn rows stay green under the cursor (zdd15 frame 06).
                     let color = if picked {
                         PICKED
+                    } else if equipped.get(list_idx) == Some(&true) {
+                        item_ui::EQUIPPED
                     } else if is_cursor {
                         theme::CURSOR
                     } else if unusable.get(list_idx) == Some(&true) {
@@ -939,6 +948,9 @@ fn role_value(
                 Some(&q) if list_idx < total && q > 1 => plain(q.to_string(), theme::TEXT),
                 _ => hidden(),
             }
+        }
+        ItemRole::DetailName if equipped.get(cursor) == Some(&true) => {
+            plain(detail_name.to_string(), item_ui::EQUIPPED)
         }
         ItemRole::DetailName => plain(detail_name.to_string(), theme::TITLE),
         ItemRole::DetailRow(i) => match detail_rows.get(i) {

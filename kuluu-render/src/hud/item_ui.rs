@@ -93,6 +93,20 @@ pub fn focus_flags(
         .map_or(0, |s| s.flags)
 }
 
+/// Equipped items' list rows and detail titles (zdd15 frames 06 and 16, glyph
+/// core; kuluu-next-o5e).
+pub const EQUIPPED: Color = Color::srgb(150.0 / 255.0, 245.0 / 255.0, 170.0 / 255.0);
+
+/// Whether an inventory item is worn. The snapshot names worn items by number
+/// only, so a locked copy of a worn item number counts; linkshells are locked
+/// but never in `equipped`.
+pub fn is_equipped(
+    item: &kuluu_snapshot::InventoryItem,
+    snap: &kuluu_snapshot::SceneSnapshot,
+) -> bool {
+    item.locked && snap.equipped.contains(&Some(item.item_no))
+}
+
 /// A log name with a capital first letter: "onion sword" reads "Onion sword"
 /// (17f frame 68, zdd15 frames 04-09).
 pub fn detail_title(log_name: &str) -> String {
@@ -100,5 +114,37 @@ pub fn detail_title(log_name: &str) -> String {
     match chars.next() {
         Some(first) => first.to_uppercase().chain(chars).collect(),
         None => String::new(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn item(item_no: u16, locked: bool) -> kuluu_snapshot::InventoryItem {
+        kuluu_snapshot::InventoryItem {
+            container: 0,
+            index: 1,
+            item_no,
+            quantity: 1,
+            locked,
+            unselectable: false,
+            charges_remaining: None,
+            next_use_vana_ts: None,
+            use_delay_end_vana_ts: None,
+            ready: None,
+        }
+    }
+
+    #[test]
+    fn only_locked_copies_of_worn_items_read_as_equipped() {
+        let mut snap = kuluu_snapshot::SceneSnapshot::default();
+        snap.equipped[8] = Some(12_505);
+        assert!(is_equipped(&item(12_505, true), &snap));
+        assert!(!is_equipped(&item(12_505, false), &snap), "a spare pair");
+        assert!(
+            !is_equipped(&item(513, true), &snap),
+            "a linkshell is locked, not worn"
+        );
     }
 }
