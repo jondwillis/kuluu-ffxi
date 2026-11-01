@@ -1,5 +1,6 @@
 use bevy::prelude::*;
 
+use crate::hud::detail_badges::DetailBadges;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_ui::{self, framed_box, text_font, theme, transparent_placeholder};
 use crate::hud::status_panel;
@@ -59,6 +60,10 @@ enum EquipRole {
     StorageTitle,
     StorageRow(usize),
 }
+
+/// This screen's item detail badge row (kuluu-next-zdd.14.3).
+#[derive(Component)]
+pub(crate) struct EquipDetailBadges;
 
 #[derive(Component, Clone, Copy)]
 pub(crate) struct EquipText(EquipRole);
@@ -176,6 +181,7 @@ pub(crate) fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<
                             text_font(14.0),
                             TextColor(theme::TITLE),
                         ));
+                        h.spawn((EquipDetailBadges, DetailBadges::inline()));
                     });
                     for i in 0..DETAIL_ROWS {
                         spawn_row(p, EquipRole::DetailRow(i), 12.0, theme::TEXT);
@@ -262,6 +268,7 @@ pub(crate) fn update_equipment_screen(
     dat_root: Res<ItemDatRoot>,
     mut icon_cache: ResMut<ItemIconCache>,
     mut images: ResMut<Assets<Image>>,
+    mut badges_q: Query<&mut DetailBadges, With<EquipDetailBadges>>,
     mut root_q: Query<
         &mut Node,
         (
@@ -352,6 +359,12 @@ pub(crate) fn update_equipment_screen(
 
     let (detail_name, detail_rows) =
         item_ui::focus_detail(focused_item, None, snap, &dat_root, &mut icon_cache);
+    let flags = item_ui::focus_flags(focused_item, &dat_root, &mut icon_cache);
+    for mut badges in &mut badges_q {
+        if badges.flags != flags {
+            badges.flags = flags;
+        }
+    }
 
     // Storage list viewport (keep the cursor in view).
     let storage_total = dynamic.rows.len();

@@ -12,6 +12,7 @@
 use bevy::prelude::*;
 
 use crate::equip_slot::EquipmentIndex;
+use crate::hud::detail_badges::DetailBadges;
 use crate::hud::equipment_screen::EQUIP_GRID;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_grid::{spawn_item_cell, CellOverlay};
@@ -81,6 +82,10 @@ enum CheckRole {
     DetailRow(usize),
     Wares,
 }
+
+/// This screen's item detail badge row (kuluu-next-zdd.14.3).
+#[derive(Component)]
+pub(crate) struct CheckDetailBadges;
 
 #[derive(Component, Clone, Copy)]
 pub(crate) struct CheckText(CheckRole);
@@ -206,6 +211,7 @@ pub(crate) fn spawn_check_view(mut commands: Commands, mut images: ResMut<Assets
                         text_font(14.0),
                         TextColor(theme::TITLE),
                     ));
+                    h.spawn((CheckDetailBadges, DetailBadges::inline()));
                 });
                 for i in 0..DETAIL_ROWS {
                     spawn_text(p, CheckRole::DetailRow(i), 12.0, theme::TEXT);
@@ -286,6 +292,7 @@ pub(crate) fn update_check_view(
     dat_root: Res<ItemDatRoot>,
     mut icon_cache: ResMut<ItemIconCache>,
     mut images: ResMut<Assets<Image>>,
+    mut badges_q: Query<&mut DetailBadges, With<CheckDetailBadges>>,
     mut view_q: Query<
         &mut Node,
         (
@@ -329,6 +336,12 @@ pub(crate) fn update_check_view(
     let focused_item = equipped(focused_slot);
     let (detail_name, detail_rows) =
         item_ui::focus_detail(focused_item, None, snap, &dat_root, &mut icon_cache);
+    let flags = item_ui::focus_flags(focused_item, &dat_root, &mut icon_cache);
+    for mut badges in &mut badges_q {
+        if badges.flags != flags {
+            badges.flags = flags;
+        }
+    }
 
     for (tag, mut text, mut color, mut node) in text_q.iter_mut() {
         let (want, want_color, visible) = role_value(

@@ -10,6 +10,7 @@
 use bevy::prelude::*;
 use kuluu_snapshot::{DeliveryBoxNo, DeliveryBoxState, RecipientStatus, SceneSnapshot};
 
+use crate::hud::detail_badges::DetailBadges;
 use crate::hud::digit_spinner::{self, DigitSpinner, SpinnerSlot, SpinnerUnit};
 use crate::hud::list_view::{self, ListViewport, LIST_ROWS, ROW_ICON_PX};
 
@@ -492,6 +493,10 @@ enum FrameId {
     Button(BtnId),
 }
 
+/// This screen's item detail badge row (kuluu-next-zdd.14.3).
+#[derive(Component)]
+pub(crate) struct DeliveryDetailBadges;
+
 #[derive(Component)]
 pub(crate) struct DeliveryScreenRoot;
 
@@ -651,6 +656,7 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                                 text_font(14.0),
                                 TextColor(theme::TITLE),
                             ));
+                            h.spawn((DeliveryDetailBadges, DetailBadges::inline()));
                         });
                         for i in 0..DETAIL_ROWS {
                             spawn_row_hidden(p, Role::DetailRow(i), 12.0, theme::TEXT);
@@ -812,6 +818,7 @@ pub(crate) fn update_delivery_screen(
     dat_root: Res<ItemDatRoot>,
     mut icon_cache: ResMut<ItemIconCache>,
     mut images: ResMut<Assets<Image>>,
+    mut badges_q: Query<&mut DetailBadges, With<DeliveryDetailBadges>>,
     mut root_q: Query<
         &mut Node,
         (
@@ -891,6 +898,12 @@ pub(crate) fn update_delivery_screen(
     };
     let (detail_name, detail_rows) =
         item_ui::focus_detail(focus_item, None, snap, &dat_root, &mut icon_cache);
+    let flags = item_ui::focus_flags(focus_item, &dat_root, &mut icon_cache);
+    for mut badges in &mut badges_q {
+        if badges.flags != flags {
+            badges.flags = flags;
+        }
+    }
 
     let total = inv.rows.len();
     let inv_cursor = match focus {

@@ -11,17 +11,6 @@ pub(crate) mod flag {
     pub use ffxi_dat::item_dat::{ITEM_FLAG_EX as EX, ITEM_FLAG_RARE as RARE};
 }
 
-fn format_rare_ex(flags: u16) -> Option<String> {
-    let rare = flags & flag::RARE != 0;
-    let ex = flags & flag::EX != 0;
-    match (rare, ex) {
-        (true, true) => Some("Rare Ex".to_string()),
-        (true, false) => Some("Rare".to_string()),
-        (false, true) => Some("Ex".to_string()),
-        (false, false) => None,
-    }
-}
-
 /// Retail item-tooltip charge/recast line: `<cur/max HH:MM:SS/[HH:MM:SS]>`,
 /// shown only for charged (usable/enchanted) items. The first HH:MM:SS is the
 /// live countdown to next use; the bracketed value is the static reuse delay.
@@ -74,9 +63,7 @@ pub(crate) fn detail_rows(detail: &ItemDetail) -> Vec<String> {
         return rows;
     };
 
-    if let Some(tag) = format_rare_ex(s.flags) {
-        rows.push(tag);
-    }
+    // Rare/Ex are badges beside the title, not a row (hud::detail_badges).
     // Retail frames an equipment description with the race line above and the
     // level+jobs line below, and shows a bare description for everything else
     // (.agents/skills/retail-observe/references/2026-09-11-items-window.md).
@@ -548,17 +535,6 @@ mod tests {
     fn unstackable_duplicates_are_not_worth_consolidating() {
         let id = unstacking();
         assert!(!consolidates(&[slot(0, id, 1), slot(1, id, 1)]));
-    }
-
-    #[test]
-    fn rare_ex_tag() {
-        assert_eq!(format_rare_ex(0), None);
-        assert_eq!(format_rare_ex(flag::RARE), Some("Rare".to_string()));
-        assert_eq!(format_rare_ex(flag::EX), Some("Ex".to_string()));
-        assert_eq!(
-            format_rare_ex(flag::RARE | flag::EX),
-            Some("Rare Ex".to_string())
-        );
     }
 
     #[test]

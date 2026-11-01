@@ -15,6 +15,7 @@ pub mod compass;
 pub mod death_countdown;
 pub mod death_prompt;
 pub mod delivery;
+pub mod detail_badges;
 pub mod diagnostics;
 pub mod dialog;
 pub mod digit_spinner;
@@ -276,6 +277,8 @@ impl Plugin for HudPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<HudVerbosity>();
         app.init_resource::<HudPanels>();
+        // Rare/Alt/Ex art on the item detail cards (kuluu-next-zdd.14.3).
+        app.add_plugins(detail_badges::DetailBadgesPlugin);
         app.init_resource::<network_status::NetStatusVisible>();
         app.init_resource::<vana_clock::VanaClockVisible>();
 

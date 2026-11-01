@@ -23,6 +23,7 @@ use kuluu_snapshot::{SceneSnapshot, ShopItem, ShopSale};
 
 use crate::hud::bazaar_view::{group_digits, item_name};
 use crate::hud::delivery::current_gil;
+use crate::hud::detail_badges::DetailBadges;
 use crate::hud::digit_spinner::{self, DigitSpinner, SpinnerSlot, SpinnerUnit};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_ui::{self, framed_box, set_icon, text_font, theme, transparent_placeholder};
@@ -107,6 +108,10 @@ pub enum ShopRegion {
     /// The confirm box: slot 0 is Yes, slot 1 is No.
     Confirm,
 }
+
+/// This screen's item detail badge row (kuluu-next-zdd.14.3).
+#[derive(Component)]
+pub(crate) struct ShopDetailBadges;
 
 /// A row the pointer can reach.
 #[derive(Component, Clone, Copy)]
@@ -674,12 +679,19 @@ pub(crate) fn spawn_shop_panel(mut commands: Commands, mut images: ResMut<Assets
                         ..default()
                     })
                     .with_children(|t| {
-                        t.spawn((
-                            ShopText(ShopTextRole::DetailName),
-                            Text::new(""),
-                            text_font(13.0),
-                            TextColor(theme::TITLE),
-                        ));
+                        t.spawn(Node {
+                            flex_direction: FlexDirection::Row,
+                            ..default()
+                        })
+                        .with_children(|title| {
+                            title.spawn((
+                                ShopText(ShopTextRole::DetailName),
+                                Text::new(""),
+                                text_font(13.0),
+                                TextColor(theme::TITLE),
+                            ));
+                            title.spawn((ShopDetailBadges, DetailBadges::inline()));
+                        });
                         t.spawn((
                             ShopText(ShopTextRole::DetailBody),
                             Text::new(""),
@@ -699,6 +711,7 @@ pub(crate) fn update_shop_panel_system(
     dat_root: Res<ItemDatRoot>,
     mut icon_cache: ResMut<ItemIconCache>,
     mut images: ResMut<Assets<Image>>,
+    mut badges_q: Query<&mut DetailBadges, With<ShopDetailBadges>>,
     mut panel_q: Query<
         &mut Node,
         (
@@ -750,6 +763,12 @@ pub(crate) fn update_shop_panel_system(
         &dat_root,
         &mut icon_cache,
     );
+    let flags = item_ui::focus_flags(focused.map(|r| r.item_no), &dat_root, &mut icon_cache);
+    for mut badges in &mut badges_q {
+        if badges.flags != flags {
+            badges.flags = flags;
+        }
+    }
 
     for (tag, mut text, mut color, background) in text_q.iter_mut() {
         let (want, want_color) = match tag.0 {

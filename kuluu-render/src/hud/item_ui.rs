@@ -78,6 +78,21 @@ pub fn focus_detail(
     (name, item_detail::detail_rows(&detail))
 }
 
+/// The focused item's DAT flags for its detail badges; 0 without an item.
+pub fn focus_flags(
+    item_no: Option<u16>,
+    dat_root: &ItemDatRoot,
+    icon_cache: &mut ItemIconCache,
+) -> u16 {
+    item_no
+        .and_then(|item_no| {
+            icon_cache
+                .table(dat_root)
+                .and_then(|table| item_detail::lookup_static(&table, item_no))
+        })
+        .map_or(0, |s| s.flags)
+}
+
 /// A log name with a capital first letter: "onion sword" reads "Onion sword"
 /// (17f frame 68, zdd15 frames 04-09).
 pub fn detail_title(log_name: &str) -> String {

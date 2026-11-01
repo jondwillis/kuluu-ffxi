@@ -3,6 +3,7 @@ use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use bevy::ui_widgets::Button;
 
+use crate::hud::detail_badges::DetailBadges;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_detail::{self, ItemMenuFocus, SortOptionId, SortOptions, SORT_OPTIONS};
 use crate::hud::item_grid;
@@ -259,6 +260,10 @@ pub(crate) struct ItemOptionsRoot;
 #[derive(Component)]
 pub(crate) struct ItemDetailCard;
 
+/// The Items detail card's badge row.
+#[derive(Component)]
+pub(crate) struct ItemDetailBadges;
+
 /// Compass + clock wrapper in the bottom-left stack, hidden while the item card
 /// takes their place.
 #[derive(Component)]
@@ -418,6 +423,7 @@ pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placehold
     n.width = Val::Px(DETAIL_WIDTH_PX);
     n.display = Display::None;
     col.spawn((ItemDetailCard, n, bg, bd)).with_children(|p| {
+        p.spawn((ItemDetailBadges, DetailBadges::node()));
         p.spawn(Node {
             flex_direction: FlexDirection::Row,
             align_items: AlignItems::FlexStart,
@@ -706,6 +712,7 @@ pub(crate) fn update_item_screen(
     mut icon_cache: ResMut<ItemIconCache>,
     mut images: ResMut<Assets<Image>>,
     mut listrow_q: Query<(&ItemListRow, &mut Node), (Without<ItemText>, Without<ItemIcon>)>,
+    mut badges_q: Query<&mut DetailBadges, With<ItemDetailBadges>>,
     mut text_q: Query<
         (&ItemText, &mut Text, &mut TextColor, &mut Node),
         (Without<ItemIcon>, Without<ItemListRow>),
@@ -771,6 +778,12 @@ pub(crate) fn update_item_screen(
     let focused_slot = rows.get(cursor).and_then(|r| r.action.item_slot());
     let (detail_name, detail_rows) =
         item_ui::focus_detail(focused_item, focused_slot, snap, &dat_root, &mut icon_cache);
+    let flags = item_ui::focus_flags(focused_item, &dat_root, &mut icon_cache);
+    for mut badges in &mut badges_q {
+        if badges.flags != flags {
+            badges.flags = flags;
+        }
+    }
     let sort_label = match bindings.key_label(crate::keybinds::Action::SelectActiveWindow) {
         Some(label) => format!("{label} :{OPTIONS_SORT_LABEL}"),
         None => OPTIONS_SORT_LABEL.to_string(),

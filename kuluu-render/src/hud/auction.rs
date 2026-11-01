@@ -13,6 +13,7 @@ use bevy::ui_widgets::Button;
 use kuluu_snapshot::{AhSaleView, SceneSnapshot};
 
 use crate::hud::bazaar_view::group_digits;
+use crate::hud::detail_badges::DetailBadges;
 use crate::hud::digit_spinner::{self, DigitSpinner, SpinnerSlot, SpinnerUnit};
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_ui::{self, transparent_placeholder};
@@ -1095,6 +1096,10 @@ enum FrameId {
     Confirm,
 }
 
+/// This screen's item detail badge row (kuluu-next-zdd.14.3).
+#[derive(Component)]
+pub(crate) struct AhDetailBadges;
+
 #[derive(Component)]
 pub struct AuctionScreenRoot;
 
@@ -1235,6 +1240,7 @@ pub fn spawn_auction_screen(mut commands: Commands, mut images: ResMut<Assets<Im
                                 ImageNode::new(placeholder.clone()),
                             ));
                             spawn_text(h, Role::DetailName, 14.0, theme::TITLE);
+                            h.spawn((AhDetailBadges, DetailBadges::inline()));
                         });
                         for i in 0..DETAIL_ROWS {
                             spawn_text(p, Role::DetailRow(i), 12.0, theme::TEXT);
@@ -1690,6 +1696,7 @@ pub(crate) fn update_auction_screen(
     dat_root: Res<ItemDatRoot>,
     mut icon_cache: ResMut<ItemIconCache>,
     mut images: ResMut<Assets<Image>>,
+    mut badges_q: Query<&mut DetailBadges, With<AhDetailBadges>>,
     mut root_q: Query<
         &mut Node,
         (
@@ -1738,6 +1745,12 @@ pub(crate) fn update_auction_screen(
 
     let (detail_name, detail_rows) =
         item_ui::focus_detail(model.detail, None, snap, &dat_root, &mut icon_cache);
+    let flags = item_ui::focus_flags(model.detail, &dat_root, &mut icon_cache);
+    for mut badges in &mut badges_q {
+        if badges.flags != flags {
+            badges.flags = flags;
+        }
+    }
     let detail_visible = model.detail.is_some();
 
     // Frames.

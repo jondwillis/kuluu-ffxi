@@ -360,6 +360,43 @@ pub fn merge_flush_quads(
         .collect()
 }
 
+/// Spawns an element's quads as absolute children: additive ones through
+/// [`UiAdditiveMaterial`], the rest as tinted `ImageNode`s.
+pub fn spawn_element_quads(
+    parent: &mut ChildSpawnerCommands,
+    quads: Vec<UiElementQuad>,
+    mut additive: Option<&mut Assets<UiAdditiveMaterial>>,
+) {
+    for quad in quads {
+        let node = (
+            Node {
+                position_type: PositionType::Absolute,
+                left: Val::Px(quad.rect.min.x),
+                top: Val::Px(quad.rect.min.y),
+                width: Val::Px(quad.rect.width()),
+                height: Val::Px(quad.rect.height()),
+                ..default()
+            },
+            quad.transform(),
+        );
+        match additive.as_deref_mut() {
+            Some(materials) if quad.additive => {
+                let material = materials.add(UiAdditiveMaterial::for_quad(&quad));
+                parent.spawn((node, MaterialNode(material)));
+            }
+            _ => {
+                parent.spawn((
+                    node,
+                    ImageNode {
+                        color: quad.color,
+                        ..ImageNode::new(quad.image)
+                    },
+                ));
+            }
+        }
+    }
+}
+
 pub struct UiElementAtlasPlugin;
 
 impl Plugin for UiElementAtlasPlugin {

@@ -1,6 +1,7 @@
 use bevy::prelude::*;
 use kuluu_snapshot::SceneSnapshot;
 
+use crate::hud::detail_badges::DetailBadges;
 use crate::hud::digit_spinner::{self, DigitSpinner, SpinnerSlot, SpinnerUnit};
 use crate::hud::item_meta::{self, ItemDetail, ItemStatic};
 use crate::hud::style::{self, theme};
@@ -569,6 +570,10 @@ pub(crate) struct TradeDetailIcon;
 #[derive(Component)]
 pub(crate) struct TradeDetailCard;
 
+/// The Trade detail box's badge row.
+#[derive(Component)]
+pub(crate) struct TradeDetailBadges;
+
 #[derive(Component)]
 pub(crate) struct TradeSpinnerRow;
 
@@ -816,6 +821,7 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                 n.min_height = Val::Px(GIL_BOX_HEIGHT_PX);
                 n.flex_direction = FlexDirection::Column;
                 under.spawn((n, bg, bd)).with_children(|d| {
+                    d.spawn((TradeDetailBadges, DetailBadges::node()));
                     d.spawn((
                         TradeDetailCard,
                         Node {
@@ -1165,7 +1171,13 @@ pub(crate) fn load_trade_art(
                         },
                         Visibility::Inherited,
                     ))
-                    .with_children(|v| spawn_quads(v, quads, additive.as_deref_mut()));
+                    .with_children(|v| {
+                        crate::ui_element_atlas::spawn_element_quads(
+                            v,
+                            quads,
+                            additive.as_deref_mut(),
+                        )
+                    });
             }
         });
     }
@@ -1201,7 +1213,13 @@ pub(crate) fn load_trade_art(
                                     },
                                     Visibility::Hidden,
                                 ))
-                                .with_children(|f| spawn_quads(f, quads, additive.as_deref_mut()));
+                                .with_children(|f| {
+                                    crate::ui_element_atlas::spawn_element_quads(
+                                        f,
+                                        quads,
+                                        additive.as_deref_mut(),
+                                    )
+                                });
                         }
                     });
             }
@@ -1218,42 +1236,6 @@ pub(crate) fn load_trade_art(
                     ..ImageNode::new(coin.image.clone())
                 };
                 node.display = Display::Flex;
-            }
-        }
-    }
-}
-
-fn spawn_quads(
-    parent: &mut ChildSpawnerCommands,
-    quads: Vec<crate::ui_element_atlas::UiElementQuad>,
-    mut additive: Option<&mut Assets<crate::ui_element_atlas::UiAdditiveMaterial>>,
-) {
-    for quad in quads {
-        let node = (
-            Node {
-                position_type: PositionType::Absolute,
-                left: Val::Px(quad.rect.min.x),
-                top: Val::Px(quad.rect.min.y),
-                width: Val::Px(quad.rect.width()),
-                height: Val::Px(quad.rect.height()),
-                ..default()
-            },
-            quad.transform(),
-        );
-        match additive.as_deref_mut() {
-            Some(materials) if quad.additive => {
-                let material =
-                    materials.add(crate::ui_element_atlas::UiAdditiveMaterial::for_quad(&quad));
-                parent.spawn((node, MaterialNode(material)));
-            }
-            _ => {
-                parent.spawn((
-                    node,
-                    ImageNode {
-                        color: quad.color,
-                        ..ImageNode::new(quad.image)
-                    },
-                ));
             }
         }
     }
@@ -1362,6 +1344,7 @@ pub(crate) fn update_trade_window(
         Query<(&TradePartnerIcon, &mut ImageNode)>,
     )>,
     mut bars: Query<(&TradeRowBar, &mut Visibility)>,
+    mut badges_q: Query<&mut DetailBadges, With<TradeDetailBadges>>,
 ) {
     use crate::hud::item_ui::set_icon;
     let want_display = if trade.open {
@@ -1459,6 +1442,12 @@ pub(crate) fn update_trade_window(
         Some(_) => crate::hud::item_ui::focus_detail(shown, None, snap, &dat_root, &mut icon_cache),
         None => (String::new(), Vec::new()),
     };
+    let flags = crate::hud::item_ui::focus_flags(shown, &dat_root, &mut icon_cache);
+    for mut badges in &mut badges_q {
+        if badges.flags != flags {
+            badges.flags = flags;
+        }
+    }
 
     for (bar, mut visibility) in bars.iter_mut() {
         let want = if trade.picker == Some(start + bar.0) && start + bar.0 < rows.len() {
