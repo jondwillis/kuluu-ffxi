@@ -27,6 +27,11 @@ const FILL_TOP: Color = Color::srgba(45.0 / 255.0, 44.0 / 255.0, 83.0 / 255.0, 0
 const FILL_BOTTOM: Color = Color::srgba(45.0 / 255.0, 44.0 / 255.0, 83.0 / 255.0, 1.0);
 /// The reference fill is near opaque from about 60% of the panel height down.
 const FILL_OPAQUE_AT_PERCENT: f32 = 60.0;
+/// Menu windows (`menu    newtex` under the frames#14 vertex gradient): a
+/// dark navy that brightens and thins toward the bottom, fitted from the
+/// Trade list over a bright and a dark backdrop (kuluu-next-naj).
+const MENU_FILL_TOP: Color = Color::srgba(20.0 / 255.0, 20.0 / 255.0, 54.0 / 255.0, 0.8);
+const MENU_FILL_BOTTOM: Color = Color::srgba(39.0 / 255.0, 39.0 / 255.0, 113.0 / 255.0, 0.68);
 /// Dark scanline row overlay; over the bright row it gives the measured
 /// (31, 22, 68) of the reference Solo frame.
 const SCANLINE: [u8; 4] = [17, 0, 53, 128];
@@ -46,6 +51,9 @@ pub struct PanelChrome {
     pub follows_help_bar: bool,
     /// Tile shift above the top rule, in UI pixels (see `SCANLINE_SHIFT`).
     pub scanline_shift: f32,
+    /// Fill at the top, at the bottom, and where the bottom colour is reached
+    /// (percent of the height).
+    fill: (Color, Color, f32),
     applied: Option<ChromeState>,
 }
 
@@ -54,7 +62,13 @@ impl PanelChrome {
         title_gap: false,
         follows_help_bar: false,
         scanline_shift: SCANLINE_SHIFT,
+        fill: (FILL_TOP, FILL_BOTTOM, FILL_OPAQUE_AT_PERCENT),
         applied: None,
+    };
+    /// A menu window body rather than a HUD panel.
+    pub const MENU: Self = Self {
+        fill: (MENU_FILL_TOP, MENU_FILL_BOTTOM, 100.0),
+        ..Self::PLAIN
     };
     /// The help bar's reference top rule is two rows tall, so its scanline
     /// period starts one row later than on other panels.
@@ -110,14 +124,12 @@ impl FromWorld for ScanlineTexture {
 }
 
 /// A menu window box under the reference chrome: [`window_frame`]'s node and
-/// fill, its border bundled with [`PanelChrome::PLAIN`]. The reference draws
-/// menu windows on the same generated body as HUD panels (`menu    newtex`,
-/// kuluu-next-zdd.22).
+/// fill, its border bundled with [`PanelChrome::MENU`] (kuluu-next-zdd.22).
 ///
 /// [`window_frame`]: crate::hud::style::window_frame
 pub fn menu_frame() -> (Node, BackgroundColor, (BorderColor, PanelChrome)) {
     let (node, fill, border) = crate::hud::style::window_frame();
-    (node, fill, (border, PanelChrome::PLAIN))
+    (node, fill, (border, PanelChrome::MENU))
 }
 
 /// Resting frame edge for panels that recolor their frame for state.
@@ -228,8 +240,8 @@ pub fn apply_panel_chrome(
                             ..default()
                         }),
                         BackgroundGradient::from(LinearGradient::to_bottom(vec![
-                            ColorStop::percent(FILL_TOP, 0.0),
-                            ColorStop::percent(FILL_BOTTOM, FILL_OPAQUE_AT_PERCENT),
+                            ColorStop::percent(chrome.fill.0, 0.0),
+                            ColorStop::percent(chrome.fill.1, chrome.fill.2),
                         ])),
                     ))
                     .id();
