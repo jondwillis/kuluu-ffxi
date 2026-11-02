@@ -1079,6 +1079,7 @@ fn spawn_partner_box(p: &mut ChildSpawnerCommands, placeholder: &Handle<Image>) 
                         Text::new(""),
                         style::text_font(12.0),
                         TextColor(theme::TEXT),
+                        count_node(),
                     ));
                 });
             }
@@ -1163,13 +1164,28 @@ fn spawn_cell(
             TradeFocus::Ok | TradeFocus::Cancel => 10.0,
             _ => 12.0,
         };
-        c.spawn((
+        let mut label = c.spawn((
             TradeText(TradeRole::CellLabel(focus)),
             Text::new(""),
             style::text_font(size),
             TextColor(theme::TEXT),
         ));
+        if matches!(focus, TradeFocus::Slot(_)) {
+            label.insert(count_node());
+        }
     });
+}
+
+/// An item count sits in the cell's lower right, its digit ending 4 px in
+/// from the focus frame's right edge and 3 px above its bottom
+/// (artifacts/zdd21-player-trade-20261031 ref/21-meat.png).
+fn count_node() -> Node {
+    Node {
+        position_type: PositionType::Absolute,
+        right: Val::Px(-1.0),
+        bottom: Val::Px(-3.0),
+        ..default()
+    }
 }
 
 /// Spawns the retail sprites of each cell once the menu DAT is readable:
