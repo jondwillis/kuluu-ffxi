@@ -767,7 +767,10 @@ pub fn sun_moon_system(
     }
 
     let moon_angle = (sky.hour / 24.0) * 2.0 * PI - PI / 2.0 + PI;
-    let moon_dir = Vec3::new(moon_angle.cos(), moon_angle.sin(), 0.25).normalize();
+    // The reference moon light stays in the x/y plane like the sun; only the procedural
+    // disc keeps a tilt off the sun's path.
+    let moon_dir = Vec3::new(moon_angle.cos(), moon_angle.sin(), 0.0);
+    let moon_disc_dir = Vec3::new(moon_angle.cos(), moon_angle.sin(), 0.25).normalize();
 
     let moon_altitude = moon_dir.y.asin();
     sky.moon_altitude = moon_altitude;
@@ -931,7 +934,7 @@ pub fn sun_moon_system(
 
     let moon_visible = sky.moon_altitude > 0.0 && sky.moon_illumination > 0.02;
     let disc_shown = moon_visible && !dat_celestials;
-    let moon_world = cam_pos + moon_dir * SKY_RADIUS;
+    let moon_world = cam_pos + moon_disc_dir * SKY_RADIUS;
     let disc_count = q_moon_disc.iter().count();
     for (mut disc, mut vis) in q_moon_disc.iter_mut() {
         disc.translation = moon_world;
