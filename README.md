@@ -95,6 +95,10 @@ Reinstalling `bd setup codex` can restore its lifecycle hooks.
 Review loaded hooks through `/hooks`.
 User-level configuration can still apply.
 
+Selected [build safeguards](docs/build-safeguards.md) run independently of agent hooks.
+CI verifies the blocking-call policy and mandatory regression contracts.
+Run `python3 scripts/check-installs.py --require-install` locally for conformance against registered game installations.
+
 Check the generated integration:
 
 ```sh

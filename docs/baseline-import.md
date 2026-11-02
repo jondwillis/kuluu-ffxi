@@ -28,7 +28,8 @@ Use `cargo build --release` for release optimization. Unoptimized builds are not
 The release destination remains `jondwillis/kuluu-ffxi`.
 Native packaging scripts, MSI metadata, cargo-dist settings, and the upstream update checker are retained.
 The original removal assumed a different release destination; that assumption was incorrect.
-Full CI and WASM release workflow migration remains separate from this native baseline.
+CI and WASM release workflows migrated separately in commit `862aa3a`.
+Selected [build safeguards](build-safeguards.md) restore blocking-call policy, mandatory contracts, and per-install conformance.
 Imported application tests, including updater tests, remain available.
 Login actions use Bevy's `AccessibleLabel`, following the pinned Feathers example.
 This replaces missing accessible names without adding a custom labeling system.

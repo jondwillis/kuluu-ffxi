@@ -1,4 +1,4 @@
-//! Install conformance: what `scripts/checks.sh install` runs once per client
+//! Install conformance: what `scripts/check-installs.py` runs once per client
 //! install with `FFXI_DAT_PATH` set. Every test self-skips with a printed
 //! reason when no install is present and hard-fails on a violation; a value
 //! pinned per KNOWN_CLIENTS row prints instead of failing on an unmeasured row.

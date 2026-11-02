@@ -38,6 +38,8 @@ jobs:
         with:
           components: rustfmt
       - run: cargo fmt --all --check
+      - name: Build safeguard runner tests
+        run: python3 -m unittest discover -s scripts -p test_build_safeguards.py
 
   # clippy (check-mode) and test (codegen) share almost no compiled first-party
   # artifacts — clippy emits .rmeta that test's codegen can't reuse — so a single
@@ -76,6 +78,9 @@ jobs:
           # PR/Cargo.lock churn can't evict the rarely refreshed release-* caches.
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
+      - name: Verify blocking-call policy
+        run: python3 scripts/check-blocking-policy.py
+
       - name: Clippy
         run: cargo clippy --workspace --all-targets --locked $KULUU_FEATURES -- -D warnings -A clippy::disallowed_methods
 
@@ -92,6 +97,9 @@ jobs:
         with:
           cache-key: ci
           save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Mandatory regression contracts
+        run: python3 scripts/check-contracts.py
 
       - name: Test
         run: cargo test --workspace --locked $KULUU_FEATURES

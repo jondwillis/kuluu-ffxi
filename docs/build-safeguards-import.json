@@ -1,0 +1,37 @@
+{
+  "source_repository": "https://github.com/jondwillis/kuluu-ffxi",
+  "license": "GPL-3.0-or-later",
+  "note": "Selected working-tree files. Per-file source commits identify history; hashes identify actual inputs. See build-safeguards.md for adaptations.",
+  "files": [
+    {
+      "path": "clippy.toml",
+      "source_commit": "cba24154027951aa1206c35252a37a3a83c9d067",
+      "source_sha256": "68e030cfd6b09b089bddf723c18a84584c4f6b341ef7e934e0ef34f763ba77cd",
+      "destination_sha256": "68e030cfd6b09b089bddf723c18a84584c4f6b341ef7e934e0ef34f763ba77cd"
+    },
+    {
+      "path": "scripts/check-blocking-policy.py",
+      "source_commit": "cba24154027951aa1206c35252a37a3a83c9d067",
+      "source_sha256": "e3ebd21cb65a6cf5e65b6bb383160f967bc5e01d466e7eb9ef5085f2560e0a34",
+      "destination_sha256": "e3ebd21cb65a6cf5e65b6bb383160f967bc5e01d466e7eb9ef5085f2560e0a34"
+    },
+    {
+      "path": "ffxi-dat/examples/dat-installs.rs",
+      "source_commit": "3b00b9eb6c341008da138443843621f6462d9410",
+      "source_sha256": "0fc305cb5456a0f026da00c9a4bb7634d9c8cbe952ff59776bf8d957ca4ae176",
+      "destination_sha256": "93ec8005f59f826a4850668748c357dcebb075b00ef440fdd02916c307fc7c16"
+    }
+  ],
+  "specification_sources": [
+    {
+      "path": "scripts/checks.sh",
+      "source_commit": "9de18f94c9e92e1837992eecdd77f9791cac829e",
+      "source_sha256": "95abec9dcc4dbccf115bfe7cb12de6920f356823c1f2b0fe2a5b744461ff1e7b",
+      "sections": [
+        "run_contracts",
+        "run_install"
+      ],
+      "reuse": "Required contract names and install suite selection; wrapper not imported."
+    }
+  ]
+}
