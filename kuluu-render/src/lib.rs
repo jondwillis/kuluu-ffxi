@@ -10,6 +10,8 @@ pub mod audio;
 pub mod camera;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod celestial_particles;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod character_shadow;
 pub mod combat_stance;
 pub mod components;
 pub mod cursor;
@@ -266,6 +268,9 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
 
         #[cfg(not(target_arch = "wasm32"))]
         app.add_plugins(zone_clouds::ZoneCloudsPlugin);
+
+        #[cfg(not(target_arch = "wasm32"))]
+        app.add_plugins(character_shadow::CharacterShadowPlugin);
 
         app.add_plugins(cutscene::CutscenePlugins);
 

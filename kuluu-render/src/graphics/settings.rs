@@ -564,10 +564,11 @@ impl GraphicsField {
             // research/XIClient/src/XIClient/include/World/Model/ModelInstance.h
             // ModelInstance::shadowRenderer: the original client draws a
             // per-model shadow decal, so shadowed models are faithful here.
-            GraphicsField::CharacterShadowReceive | GraphicsField::CharacterShadowCast => {
-                BoolParity::VanillaOn
-            }
-            GraphicsField::VolumetricFog
+            GraphicsField::CharacterShadowReceive => BoolParity::VanillaOn,
+            // Casting into the sun's shadow map replaces the baseline
+            // ground shadow (character_shadow.rs), so it is the enhancement.
+            GraphicsField::CharacterShadowCast
+            | GraphicsField::VolumetricFog
             | GraphicsField::ZoneShadowCast
             | GraphicsField::DepthOfField
             | GraphicsField::CameraSpring
@@ -868,7 +869,7 @@ fn default_faithful_shadow_receive() -> bool {
     true
 }
 fn default_character_shadow_cast() -> bool {
-    true
+    false
 }
 fn default_dof_aperture() -> f32 {
     DEFAULT_DOF_APERTURE
@@ -3169,13 +3170,13 @@ mod tests {
         let mut s = GraphicsSettings::for_preset(QualityPreset::High);
         assert_eq!(
             s.value_label(GraphicsField::CharacterShadowCast),
-            "On (Vanilla)"
+            "On (Enhanced)"
         );
         s.cycle(GraphicsField::CharacterShadowCast, 1);
         assert!(!s.character_shadow_cast);
         assert_eq!(
             s.value_label(GraphicsField::CharacterShadowCast),
-            "Off (Reduced)"
+            "Off (Vanilla)"
         );
         assert_eq!(s.preset, QualityPreset::Custom, "casting is a quality knob");
 

@@ -604,6 +604,43 @@ impl MzbCollisionGeometry {
             .collect()
     }
 
+    /// Visits every unsuppressed triangle whose grid cells overlap the XZ rectangle
+    /// `[min, max]`, once each, with its vertices and authored normal. A triangle is a
+    /// candidate, not a guaranteed overlap: the cell grid is coarser than the rectangle.
+    pub fn for_each_triangle_near(
+        &self,
+        min: Vec2,
+        max: Vec2,
+        mut visit: impl FnMut([Vec3; 3], Vec3),
+    ) {
+        let cell = |v: f32| (v / MZB_GRID_CELL).floor() as i32;
+        let mut seen = std::collections::HashSet::new();
+        for block in &self.slots {
+            seen.clear();
+            for cz in cell(min.y)..=cell(max.y) {
+                for cx in cell(min.x)..=cell(max.x) {
+                    let Some(tri_ids) = block.cell_index.get(&(cx, cz)) else {
+                        continue;
+                    };
+                    for &tri_id in tri_ids {
+                        let tri_id = tri_id as usize;
+                        if !seen.insert(tri_id) || block.is_suppressed(tri_id) {
+                            continue;
+                        }
+                        let base = tri_id * 3;
+                        let v =
+                            [0, 1, 2].map(|k| block.positions[block.indices[base + k] as usize]);
+                        let normal = match block.tri_normals.get(tri_id) {
+                            Some(n) => *n,
+                            None => (v[1] - v[0]).cross(v[2] - v[0]).normalize_or_zero(),
+                        };
+                        visit(v, normal);
+                    }
+                }
+            }
+        }
+    }
+
     pub fn ground_raycast(&self, xz: Vec2, ceiling_y: f32) -> Option<f32> {
         let mut best_y: Option<f32> = None;
         self.for_each_hit_in_column(xz, |_, _, hit_y, normal| {

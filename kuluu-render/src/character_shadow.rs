@@ -1,0 +1,713 @@
+//! Retail character ground shadows.
+//!
+//! The original client darkens the zone's collision triangles under each actor with a
+//! multiply blend (`dst * (1 - texel * gray)`), unlit and unfogged. The player's own actor
+//! gets a silhouette rendered from the light; every other actor gets the radial
+//! `system  kage_tex` blob, flattened to a single quad once it is 20 yalms from the camera.
+//! research/XIClient/src/XIClient/source/Rendering/ShadowRenderer.cpp `ShadowRenderer::Render`
+//! picks the draw; research/XIClient/src/XIClient/source/Rendering/ZoneRenderer.cpp
+//! `DrawTerrainShadow`, `DrawSystemShadow` and `DrawProjectedTextureShadow` lay it down.
+//!
+//! The enhanced `character_shadow_cast` setting replaces this with sun shadow maps, so
+//! the plugin draws nothing while that setting is on.
+
+use std::collections::HashMap;
+use std::f32::consts::{FRAC_PI_3, PI};
+
+use bevy::asset::{embedded_asset, RenderAssetUsages};
+use bevy::camera::primitives::Aabb;
+use bevy::camera::visibility::{NoFrustumCulling, RenderLayers};
+use bevy::camera::{ClearColorConfig, RenderTarget};
+use bevy::image::{ImageAddressMode, ImageFilterMode, ImageSampler, ImageSamplerDescriptor};
+use bevy::mesh::{Indices, MeshVertexBufferLayoutRef, PrimitiveTopology};
+use bevy::pbr::{Material, MaterialPipeline, MaterialPipelineKey, MaterialPlugin};
+use bevy::prelude::*;
+use bevy::render::render_resource::{
+    AsBindGroup, CompareFunction, DepthBiasState, DepthStencilState, Extent3d,
+    RenderPipelineDescriptor, SpecializedMeshPipelineError, StencilFaceState, StencilState,
+    TextureDimension, TextureFormat, TextureUsages,
+};
+use bevy::shader::ShaderRef;
+
+use crate::camera::OperatorCamera;
+use crate::components::IsSelf;
+use crate::dat_mzb::MzbCollisionGeometry;
+use crate::ffxi_actor_render::FfxiActorMeshChild;
+use crate::scene::BakedActor;
+use crate::sun_moon::{IsMoon, IsSun};
+
+/// Render layer that holds only the player's own actor meshes, for the silhouette camera.
+pub const CHARACTER_SHADOW_LAYER: usize = 5;
+
+/// `system  kage_tex`, the radial blob, alone in ROM/27/81.DAT.
+const KAGE_FILE_ID: u32 = 7052;
+
+const SILHOUETTE_TEXELS: u32 = 512;
+
+/// Vertex gray `0x60 - 48 * |dy|` in byte units, clamped at 0 (`DrawTerrainShadow`).
+const GRAY_AT_FEET: f32 = 96.0;
+const GRAY_LOSS_PER_YALM: f32 = 48.0;
+
+/// Beyond this camera distance other actors take the flat quad (`ShadowRenderer::Render`
+/// mode 0).
+const FLAT_QUAD_DISTANCE: f32 = 20.0;
+/// No shadow for an actor this far above the camera eye (`SkeletalMeshActor` mode 3).
+const ABOVE_EYE_CUTOFF: f32 = 2.0;
+
+/// `ShadowRenderer::Init`: per-tick easing toward the light, at the game's 60 ticks a second.
+const EASE_PER_TICK: f32 = 0.04;
+const TICKS_PER_SECOND: f32 = 60.0;
+/// Below this elevation the direction's height is reset to `sin(60°)` times its horizontal
+/// length, which leaves it near 41°.
+const MIN_ELEVATION: f32 = FRAC_PI_3;
+/// The toward-light direction used when the light comes from below the horizon.
+const UNDERLIT_TOWARD_LIGHT: Vec3 = Vec3::new(0.45, 0.9, 0.0);
+
+/// The blob spans `mss / 3`; the silhouette spans `2.4 * mss` (`ShadowRenderer::Render`).
+const BLOB_SPAN_PER_MSS: f32 = 1.0 / 3.0;
+const SILHOUETTE_SPAN_PER_MSS: f32 = 2.4;
+/// Every shadow but the silhouette shrinks `mss` by 5/9 (`SkeletalMeshActor`).
+const NON_SILHOUETTE_MSS: f32 = 5.0 / 9.0;
+const MIN_MSS: f32 = 0.01;
+/// The silhouette camera: `pi/16` field of view, `12 * mss` from the actor.
+const SILHOUETTE_FOV: f32 = PI / 16.0;
+const SILHOUETTE_DISTANCE_PER_MSS: f32 = 12.0;
+
+/// Draws the retail ground shadows in the baseline profile.
+pub struct CharacterShadowPlugin;
+
+impl Plugin for CharacterShadowPlugin {
+    fn build(&self, app: &mut App) {
+        embedded_asset!(app, "character_shadow.wesl");
+        app.add_plugins(MaterialPlugin::<CharacterShadowMaterial>::default())
+            .init_resource::<CharacterShadowAssets>()
+            .add_systems(
+                PostUpdate,
+                (
+                    load_shadow_assets,
+                    tag_silhouette_meshes,
+                    update_character_shadows,
+                )
+                    .chain()
+                    .after(bevy::transform::TransformSystems::Propagate),
+            );
+    }
+}
+
+#[derive(Asset, AsBindGroup, Clone, Debug, TypePath)]
+pub struct CharacterShadowMaterial {
+    #[texture(0)]
+    #[sampler(1)]
+    pub texture: Handle<Image>,
+    /// x = 1 to read coverage from alpha (the silhouette), 0 to read the blob's red.
+    #[uniform(2)]
+    pub params: Vec4,
+}
+
+impl Material for CharacterShadowMaterial {
+    fn vertex_shader() -> ShaderRef {
+        "embedded://kuluu_render/character_shadow.wesl".into()
+    }
+
+    fn fragment_shader() -> ShaderRef {
+        "embedded://kuluu_render/character_shadow.wesl".into()
+    }
+
+    fn alpha_mode(&self) -> AlphaMode {
+        AlphaMode::Multiply
+    }
+
+    fn specialize(
+        _pipeline: &MaterialPipeline,
+        descriptor: &mut RenderPipelineDescriptor,
+        _layout: &MeshVertexBufferLayoutRef,
+        _key: MaterialPipelineKey<Self>,
+    ) -> Result<(), SpecializedMeshPipelineError> {
+        // The collision triangles keep their own winding; retail flips the cull mode per
+        // object, which the shader cannot see, so draw both faces.
+        descriptor.primitive.cull_mode = None;
+        // MaterialPlugin pipelines carry no depth state, which wgpu reads as no depth test.
+        // Test like the 3D pass (reversed-Z), never write, and bias toward the camera as
+        // retail's ShadowZBias does for the coplanar collision surface.
+        descriptor.depth_stencil = Some(DepthStencilState {
+            format: TextureFormat::Depth32Float,
+            depth_compare: Some(CompareFunction::GreaterEqual),
+            depth_write_enabled: Some(false),
+            stencil: StencilState {
+                front: StencilFaceState::IGNORE,
+                back: StencilFaceState::IGNORE,
+                read_mask: 0,
+                write_mask: 0,
+            },
+            bias: DepthBiasState {
+                constant: 1,
+                slope_scale: 1.0,
+                clamp: 0.0,
+            },
+        });
+        Ok(())
+    }
+}
+
+/// The two shadow meshes, their materials, and the silhouette camera.
+#[derive(Resource, Default)]
+pub struct CharacterShadowAssets {
+    ready: Option<ShadowEntities>,
+    tried: bool,
+}
+
+struct ShadowEntities {
+    blob_mesh: Handle<Mesh>,
+    blob: Entity,
+    silhouette_mesh: Handle<Mesh>,
+    silhouette: Entity,
+    camera: Entity,
+}
+
+/// One actor's eased light direction, kept between frames as `ShadowRenderer::Init` does.
+#[derive(Component, Clone, Copy, Debug, PartialEq)]
+pub struct ShadowLight {
+    raw: Vec3,
+    eased: Vec3,
+}
+
+impl Default for ShadowLight {
+    fn default() -> Self {
+        Self {
+            raw: Vec3::ZERO,
+            eased: Vec3::ZERO,
+        }
+    }
+}
+
+impl ShadowLight {
+    /// Eases toward `toward_light` over `ticks` game ticks and returns the shadow direction
+    /// (unit, pointing at the light), as `ShadowRenderer::Init` does each frame.
+    pub fn advance(&mut self, toward_light: Vec3, ticks: f32) -> Vec3 {
+        let target = if toward_light.y < 0.0 {
+            UNDERLIT_TOWARD_LIGHT
+        } else {
+            toward_light
+        };
+        let k = (ticks * EASE_PER_TICK).min(1.0);
+        self.raw += (target - self.raw) * k;
+
+        let mut dir = self.raw.normalize_or_zero();
+        let horizontal = dir.xz().length();
+        if horizontal <= 1e-4 {
+            dir = Vec3::Y;
+        } else {
+            if dir.y <= 0.0 || dir.y.atan2(horizontal) < MIN_ELEVATION {
+                dir.y = MIN_ELEVATION.sin() * horizontal;
+            }
+            dir = dir.normalize_or_zero();
+        }
+
+        self.eased += (dir - self.eased) * k;
+        if self.eased.x.abs() < 0.01 && self.eased.z.abs() < 0.01 {
+            self.eased.x = 0.01;
+        }
+        self.eased = self.eased.normalize_or_zero();
+        self.eased
+    }
+}
+
+/// The larger of the actor's two extents seen along `toward_light` (`SkeletalMeshActor`'s
+/// `mss`), from its world bounding box.
+pub fn light_view_extent(min: Vec3, max: Vec3, toward_light: Vec3) -> f32 {
+    let forward = toward_light.normalize_or_zero();
+    let right = Vec3::Y.cross(forward).try_normalize().unwrap_or(Vec3::X);
+    let up = forward.cross(right);
+    let (mut lo, mut hi) = (Vec2::splat(f32::MAX), Vec2::splat(f32::MIN));
+    for i in 0..8 {
+        let corner = Vec3::new(
+            if i & 1 == 0 { min.x } else { max.x },
+            if i & 2 == 0 { min.y } else { max.y },
+            if i & 4 == 0 { min.z } else { max.z },
+        );
+        let p = Vec2::new(corner.dot(right), corner.dot(up));
+        lo = lo.min(p);
+        hi = hi.max(p);
+    }
+    let span = hi - lo;
+    span.x.max(span.y)
+}
+
+/// Vertex gray as a 0..1 factor for a surface `dy` yalms above or below the feet.
+pub fn shadow_gray(dy: f32) -> f32 {
+    (GRAY_AT_FEET - (dy.abs() * GRAY_LOSS_PER_YALM).trunc()).max(0.0) / 255.0
+}
+
+#[derive(Default)]
+struct ShadowMeshData {
+    positions: Vec<[f32; 3]>,
+    uvs: Vec<[f32; 2]>,
+    colors: Vec<[f32; 4]>,
+}
+
+impl ShadowMeshData {
+    fn push(&mut self, p: Vec3, uv: Vec2, gray: f32) {
+        self.positions.push(p.to_array());
+        self.uvs.push(uv.to_array());
+        self.colors.push([gray, gray, gray, 1.0]);
+    }
+
+    fn write_to(self, mesh: &mut Mesh) {
+        let count = self.positions.len() as u32;
+        mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, self.positions);
+        mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, self.uvs);
+        mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, self.colors);
+        mesh.insert_indices(Indices::U32((0..count).collect()));
+    }
+
+    /// Writes a non-empty shadow into `handle`. An empty one leaves the hidden mesh as it
+    /// was, since the mesh allocator warns about meshes without vertices.
+    fn write_shown(self, meshes: &mut Assets<Mesh>, handle: &Handle<Mesh>) -> bool {
+        if self.positions.is_empty() {
+            return false;
+        }
+        meshes
+            .get_mut(handle)
+            .map(|mut mesh| self.write_to(&mut mesh))
+            .is_some()
+    }
+}
+
+/// Lays the collision triangles around `feet` into `out`, as `DrawTerrainShadow` and
+/// `DrawProjectedTextureShadow` do: down-facing triangles and triangles with every vertex
+/// beyond the gray falloff are skipped; `uv_of` maps a vertex's offset from the feet.
+fn push_terrain_triangles(
+    geom: &MzbCollisionGeometry,
+    feet: Vec3,
+    half_span: f32,
+    uv_of: impl Fn(Vec3) -> Vec2,
+    out: &mut ShadowMeshData,
+) {
+    let min = feet.xz() - Vec2::splat(half_span);
+    let max = feet.xz() + Vec2::splat(half_span);
+    geom.for_each_triangle_near(min, max, |tri, normal| {
+        if normal.y < 0.0 {
+            return;
+        }
+        let gray = tri.map(|v| shadow_gray(v.y - feet.y));
+        if gray.iter().all(|g| *g <= 0.0) {
+            return;
+        }
+        for (v, g) in tri.into_iter().zip(gray) {
+            out.push(v, uv_of(v - feet), g);
+        }
+    });
+}
+
+/// `DrawSystemShadow`: the blob as one quad at the feet, `±span` wide, gray 0x60.
+fn push_flat_quad(feet: Vec3, span: f32, out: &mut ShadowMeshData) {
+    const LIFT: f32 = 0.001;
+    let gray = GRAY_AT_FEET / 255.0;
+    let corner = |sx: f32, sz: f32| feet + Vec3::new(sx * span, LIFT, sz * span);
+    let quad = [
+        (corner(-1.0, 1.0), Vec2::new(0.0, 0.0)),
+        (corner(1.0, 1.0), Vec2::new(1.0, 0.0)),
+        (corner(-1.0, -1.0), Vec2::new(0.0, 1.0)),
+        (corner(1.0, -1.0), Vec2::new(1.0, 1.0)),
+    ];
+    for i in [0, 1, 2, 2, 1, 3] {
+        out.push(quad[i].0, quad[i].1, gray);
+    }
+}
+
+fn shadow_mesh() -> Mesh {
+    let mut mesh = Mesh::new(
+        PrimitiveTopology::TriangleList,
+        RenderAssetUsages::default(),
+    );
+    // One degenerate triangle until the first shadow is drawn.
+    let mut placeholder = ShadowMeshData::default();
+    for _ in 0..3 {
+        placeholder.push(Vec3::ZERO, Vec2::ZERO, 0.0);
+    }
+    placeholder.write_to(&mut mesh);
+    mesh
+}
+
+fn kage_image(root: &ffxi_dat::DatRoot) -> Option<Image> {
+    let path = root.resolve(KAGE_FILE_ID).ok()?.path_under(root);
+    let bytes = std::fs::read(path).ok()?;
+    let texture = ffxi_dat::chunk::walk(&bytes)
+        .flatten()
+        .filter(|c| ffxi_dat::ChunkKind::from_u8(c.kind) == Some(ffxi_dat::ChunkKind::Img))
+        .find_map(|c| ffxi_dat::texture::decode_texture(c.data).ok())?;
+    let mut image = Image::new(
+        Extent3d {
+            width: texture.width,
+            height: texture.height,
+            depth_or_array_layers: 1,
+        },
+        TextureDimension::D2,
+        texture.rgba,
+        TextureFormat::Rgba8Unorm,
+        RenderAssetUsages::default(),
+    );
+    image.sampler = clamped_sampler(ImageFilterMode::Nearest);
+    Some(image)
+}
+
+fn clamped_sampler(filter: ImageFilterMode) -> ImageSampler {
+    ImageSampler::Descriptor(ImageSamplerDescriptor {
+        address_mode_u: ImageAddressMode::ClampToEdge,
+        address_mode_v: ImageAddressMode::ClampToEdge,
+        mag_filter: filter,
+        min_filter: filter,
+        ..default()
+    })
+}
+
+fn silhouette_target() -> Image {
+    let mut image = Image::new_fill(
+        Extent3d {
+            width: SILHOUETTE_TEXELS,
+            height: SILHOUETTE_TEXELS,
+            depth_or_array_layers: 1,
+        },
+        TextureDimension::D2,
+        &[0, 0, 0, 0],
+        TextureFormat::Rgba8Unorm,
+        RenderAssetUsages::default(),
+    );
+    image.texture_descriptor.usage =
+        TextureUsages::TEXTURE_BINDING | TextureUsages::COPY_DST | TextureUsages::RENDER_ATTACHMENT;
+    image.sampler = clamped_sampler(ImageFilterMode::Linear);
+    image
+}
+
+fn load_shadow_assets(
+    mut commands: Commands,
+    mut state: ResMut<CharacterShadowAssets>,
+    dat_root: Res<crate::dat_root::SharedDatRoot>,
+    mut images: ResMut<Assets<Image>>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<CharacterShadowMaterial>>,
+) {
+    if state.tried {
+        return;
+    }
+    let Some(root) = dat_root.get() else {
+        return;
+    };
+    state.tried = true;
+    let Some(kage) = kage_image(root) else {
+        warn!("character shadows off: no `system  kage_tex` in file {KAGE_FILE_ID}");
+        return;
+    };
+    let kage = images.add(kage);
+    let target = images.add(silhouette_target());
+
+    let mut spawn_mesh = |texture: Handle<Image>, coverage_from_alpha: f32| {
+        let mesh = meshes.add(shadow_mesh());
+        let material = materials.add(CharacterShadowMaterial {
+            texture,
+            params: Vec4::new(coverage_from_alpha, 0.0, 0.0, 0.0),
+        });
+        let entity = commands
+            .spawn((
+                Mesh3d(mesh.clone()),
+                MeshMaterial3d(material),
+                Transform::IDENTITY,
+                Visibility::Hidden,
+                NoFrustumCulling,
+                bevy::light::NotShadowCaster,
+                bevy::light::NotShadowReceiver,
+            ))
+            .id();
+        (mesh, entity)
+    };
+    let (blob_mesh, blob) = spawn_mesh(kage, 0.0);
+    let (silhouette_mesh, silhouette) = spawn_mesh(target.clone(), 1.0);
+
+    // Renders only the player's meshes; cleared to transparent so alpha is coverage.
+    let camera = commands
+        .spawn((
+            Camera3d::default(),
+            Camera {
+                order: -2,
+                is_active: false,
+                clear_color: ClearColorConfig::Custom(Color::NONE),
+                ..default()
+            },
+            RenderTarget::Image(target.into()),
+            Projection::Perspective(PerspectiveProjection {
+                fov: SILHOUETTE_FOV,
+                aspect_ratio: 1.0,
+                near: 0.1,
+                far: 1000.0,
+                ..default()
+            }),
+            Msaa::Off,
+            RenderLayers::layer(CHARACTER_SHADOW_LAYER),
+            Transform::default(),
+        ))
+        .id();
+
+    state.ready = Some(ShadowEntities {
+        blob_mesh,
+        blob,
+        silhouette_mesh,
+        silhouette,
+        camera,
+    });
+}
+
+/// Puts the player's own actor meshes on the silhouette layer as well as the world layer,
+/// and takes every other actor's meshes off it.
+fn tag_silhouette_meshes(
+    mut commands: Commands,
+    meshes: Query<(Entity, Option<&RenderLayers>), With<FfxiActorMeshChild>>,
+    parents: Query<&ChildOf>,
+    selves: Query<(), (With<BakedActor>, With<IsSelf>)>,
+) {
+    let silhouette_layers = RenderLayers::from_layers(&[0, CHARACTER_SHADOW_LAYER]);
+    for (entity, layers) in &meshes {
+        let is_self = parents.iter_ancestors(entity).any(|a| selves.contains(a));
+        let tagged =
+            layers.is_some_and(|l| l.intersects(&RenderLayers::layer(CHARACTER_SHADOW_LAYER)));
+        if is_self && !tagged {
+            commands.entity(entity).insert(silhouette_layers.clone());
+        } else if !is_self && tagged {
+            commands.entity(entity).remove::<RenderLayers>();
+        }
+    }
+}
+
+/// The light the actors are lit by, as a unit vector toward it.
+fn toward_light(
+    lights: &Query<
+        (&DirectionalLight, &GlobalTransform, Has<IsSun>),
+        Or<(With<IsSun>, With<IsMoon>)>,
+    >,
+) -> Vec3 {
+    let lit = |want_sun: bool| {
+        lights
+            .iter()
+            .find(|(light, _, is_sun)| *is_sun == want_sun && light.illuminance > 0.0)
+            .map(|(_, transform, _)| -transform.forward().as_vec3())
+    };
+    lit(true).or_else(|| lit(false)).unwrap_or(Vec3::Y)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn update_character_shadows(
+    mut commands: Commands,
+    state: Res<CharacterShadowAssets>,
+    settings: Option<Res<crate::graphics_settings::GraphicsSettings>>,
+    geom: Option<Res<MzbCollisionGeometry>>,
+    time: Res<Time>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    lights: Query<
+        (&DirectionalLight, &GlobalTransform, Has<IsSun>),
+        Or<(With<IsSun>, With<IsMoon>)>,
+    >,
+    eye: Query<&GlobalTransform, With<OperatorCamera>>,
+    mut actors: Query<
+        (
+            Entity,
+            &GlobalTransform,
+            &InheritedVisibility,
+            Has<IsSelf>,
+            Option<&mut ShadowLight>,
+        ),
+        With<BakedActor>,
+    >,
+    actor_meshes: Query<
+        (Entity, &Aabb, &GlobalTransform, &InheritedVisibility),
+        With<FfxiActorMeshChild>,
+    >,
+    parents: Query<&ChildOf>,
+    mut visibility: Query<&mut Visibility>,
+    mut cameras: Query<(&mut Camera, &mut Transform)>,
+) {
+    let Some(entities) = state.ready.as_ref() else {
+        return;
+    };
+    let enabled = !settings.is_some_and(|s| s.character_shadow_cast);
+    let (Some(geom), Ok(eye)) = (geom.filter(|_| enabled), eye.single()) else {
+        set_shown(&mut visibility, entities, false, false);
+        if let Ok((mut camera, _)) = cameras.get_mut(entities.camera) {
+            camera.is_active = false;
+        }
+        return;
+    };
+    let eye = eye.translation();
+    let ticks = time.delta_secs() * TICKS_PER_SECOND;
+    let light = toward_light(&lights);
+
+    // World bounds of each actor's drawn meshes.
+    let mut bounds: HashMap<Entity, (Vec3, Vec3)> = HashMap::new();
+    for (mesh, aabb, transform, shown) in &actor_meshes {
+        if !shown.get() {
+            continue;
+        }
+        let Some(actor) = parents.iter_ancestors(mesh).find(|a| actors.contains(*a)) else {
+            continue;
+        };
+        let affine = transform.affine();
+        let (min, max) = (aabb.min(), aabb.max());
+        let entry = bounds.entry(actor).or_insert((Vec3::MAX, Vec3::MIN));
+        for i in 0..8 {
+            let corner = Vec3::new(
+                if i & 1 == 0 { min.x } else { max.x },
+                if i & 2 == 0 { min.y } else { max.y },
+                if i & 4 == 0 { min.z } else { max.z },
+            );
+            let world = affine.transform_point3(corner);
+            entry.0 = entry.0.min(world);
+            entry.1 = entry.1.max(world);
+        }
+    }
+
+    let mut blob = ShadowMeshData::default();
+    let mut silhouette = ShadowMeshData::default();
+    let mut silhouette_view = None;
+    for (entity, transform, shown, is_self, shadow_light) in &mut actors {
+        let Some(&(min, max)) = bounds.get(&entity) else {
+            continue;
+        };
+        if !shown.get() {
+            continue;
+        }
+        let feet = transform.translation();
+        if feet.y > eye.y + ABOVE_EYE_CUTOFF {
+            continue;
+        }
+        let dir = match shadow_light {
+            Some(mut s) => s.advance(light, ticks),
+            None => {
+                let mut s = ShadowLight::default();
+                let dir = s.advance(light, f32::MAX);
+                commands.entity(entity).insert(s);
+                dir
+            }
+        };
+        let extent = light_view_extent(min, max, dir).max(MIN_MSS);
+        if is_self {
+            let span = SILHOUETTE_SPAN_PER_MSS * extent;
+            let camera =
+                Transform::from_translation(feet + dir * SILHOUETTE_DISTANCE_PER_MSS * extent)
+                    .looking_at(feet, Vec3::Y);
+            let right = camera.right().as_vec3();
+            let away = camera
+                .up()
+                .as_vec3()
+                .with_y(0.0)
+                .try_normalize()
+                .unwrap_or(-dir.with_y(0.0));
+            let uv_of =
+                |rel: Vec3| Vec2::new(0.5 + rel.dot(right) / span, 0.5 - rel.dot(away) / span);
+            push_terrain_triangles(&geom, feet, span * 0.5, uv_of, &mut silhouette);
+            silhouette_view = Some(camera);
+        } else {
+            let span = BLOB_SPAN_PER_MSS * extent * NON_SILHOUETTE_MSS;
+            if feet.distance(eye) >= FLAT_QUAD_DISTANCE {
+                push_flat_quad(feet, span, &mut blob);
+            } else {
+                let uv_of = |rel: Vec3| rel.xz() / span + Vec2::splat(0.5);
+                push_terrain_triangles(&geom, feet, span * 0.5, uv_of, &mut blob);
+            }
+        }
+    }
+
+    let blob_shown = blob.write_shown(&mut meshes, &entities.blob_mesh);
+    let silhouette_shown = silhouette.write_shown(&mut meshes, &entities.silhouette_mesh);
+    set_shown(&mut visibility, entities, blob_shown, silhouette_shown);
+    if let Ok((mut camera, mut transform)) = cameras.get_mut(entities.camera) {
+        camera.is_active = silhouette_shown;
+        if let Some(view) = silhouette_view {
+            *transform = view;
+        }
+    }
+}
+
+fn set_shown(
+    visibility: &mut Query<&mut Visibility>,
+    entities: &ShadowEntities,
+    blob: bool,
+    silhouette: bool,
+) {
+    for (entity, shown) in [(entities.blob, blob), (entities.silhouette, silhouette)] {
+        if let Ok(mut v) = visibility.get_mut(entity) {
+            v.set_if_neq(if shown {
+                Visibility::Inherited
+            } else {
+                Visibility::Hidden
+            });
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn gray_fades_48_per_yalm_from_0x60() {
+        assert_eq!(shadow_gray(0.0), 96.0 / 255.0);
+        assert_eq!(shadow_gray(-1.0), 48.0 / 255.0);
+        assert_eq!(shadow_gray(2.0), 0.0);
+        assert_eq!(shadow_gray(5.0), 0.0);
+    }
+
+    #[test]
+    fn a_low_light_is_raised_and_an_overhead_light_kept() {
+        let mut low = ShadowLight::default();
+        let dir = low.advance(Vec3::new(1.0, 0.1, 0.0).normalize(), f32::MAX);
+        let horizontal = dir.xz().length();
+        assert!(
+            (dir.y - MIN_ELEVATION.sin() * horizontal).abs() < 1e-5,
+            "{dir}"
+        );
+
+        let mut high = ShadowLight::default();
+        let steep = Vec3::new(0.2, 1.0, 0.0).normalize();
+        assert!(high.advance(steep, f32::MAX).distance(steep) < 1e-5);
+    }
+
+    #[test]
+    fn a_light_from_below_falls_back_to_the_fixed_direction() {
+        let mut s = ShadowLight::default();
+        let dir = s.advance(Vec3::new(0.0, -1.0, 0.0), f32::MAX);
+        assert!(
+            dir.distance(UNDERLIT_TOWARD_LIGHT.normalize()) < 1e-5,
+            "{dir}"
+        );
+    }
+
+    #[test]
+    fn the_direction_eases_four_percent_per_tick() {
+        let mut s = ShadowLight::default();
+        s.advance(Vec3::Y, f32::MAX);
+        let before = s.eased;
+        let tilted = Vec3::new(0.5, 1.0, 0.0).normalize();
+        let after = s.advance(tilted, 1.0);
+        assert!(after.distance(before) > 0.0);
+        assert!(after.distance(tilted) > 0.5 * before.distance(tilted));
+    }
+
+    #[test]
+    fn overhead_extent_is_the_wider_footprint_side() {
+        let extent = light_view_extent(
+            Vec3::new(-0.3, 0.0, -0.5),
+            Vec3::new(0.3, 1.8, 0.5),
+            Vec3::Y,
+        );
+        assert!((extent - 1.0).abs() < 1e-5, "{extent}");
+    }
+
+    #[test]
+    fn flat_quad_spans_twice_the_blob_span_at_gray_0x60() {
+        let mut out = ShadowMeshData::default();
+        push_flat_quad(Vec3::new(10.0, 2.0, -4.0), 0.5, &mut out);
+        assert_eq!(out.positions.len(), 6);
+        let xs: Vec<f32> = out.positions.iter().map(|p| p[0]).collect();
+        assert_eq!(xs.iter().cloned().fold(f32::MAX, f32::min), 9.5);
+        assert_eq!(xs.iter().cloned().fold(f32::MIN, f32::max), 10.5);
+        assert!(out.colors.iter().all(|c| c[0] == 96.0 / 255.0));
+    }
+}
