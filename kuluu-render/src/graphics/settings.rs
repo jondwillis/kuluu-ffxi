@@ -714,8 +714,8 @@ pub struct GraphicsSettings {
     #[serde(default)]
     pub fps_cap: u32,
     pub fov_deg: f32,
-    /// HUD size multiplier on top of the resolution-relative base (1080p =
-    /// 1.0x). Applied via bevy's UiScale by apply_ui_scale_system.
+    /// HUD logical-pixel multiplier. Reference metrics stay fixed across
+    /// viewport sizes. Bevy applies display DPI separately.
     #[serde(default = "default_ui_scale")]
     pub ui_scale: f32,
     /// Camera spring (camera_collision.rs resolve_camera): the eye's
@@ -2534,29 +2534,12 @@ pub fn apply_camera_prepass_system(
     }
 }
 
-/// Resolution-relative HUD scaling: UiScale = (logical height / 1080) x the
-/// user's UI Scale setting, so panels authored against a 1080p baseline grow
-/// and shrink with the window. Reacts to WindowResized events the same tick
-/// they arrive, and marks UiScale mutated even when the numeric value is
-/// unchanged so bevy_ui reflows on layout-affecting changes.
-///
-/// The resize check runs on BOTH physical axes: a drag on either edge must
-/// trigger relayout (width-only drags feed percent-sized nodes and pane
-/// offsets, height-only drags feed the auto-scale ratio), and physical (not
-/// logical) size updates the same frame the drag lands. The auto factor is a
-/// whole-number effective scale driven by the SMALLER axis: panels authored
-/// against a 1080p landscape frame must not overflow when the window is
-/// wider-than-tall in a way that makes the height-only multiplier too small
-/// (or vice versa when very tall/narrow), so both axes are compared against
-/// their 1080p/1920p baselines and the min sets the fit. The factor is a
-/// smooth fractional scale (standard reference-resolution model, per Unity
-/// CanvasScaler et al): vector UI with text re-rasterized at final size
-/// handles fractional factors fine; the value is floored at 0.25 so the
-/// scale cannot reach zero. When the value is unchanged but the window
-/// resized, UiScale is still touched so bevy_ui re-samples the viewport
-/// extent for percent-sized nodes; deliberately no blanket per-node
-/// dirtying, since retained-mode value changes repaint row text without
-/// rebuilding the tree.
+/// Keep reference HUD metrics fixed in logical pixels at user scale 1.
+/// Matched UI/window-resolution captures retain their panel sizes across
+/// viewports (docs/hud-reference-baseline.md).
+/// Bevy applies the window DPI factor; applying it here would double it.
+/// Touch UiScale after either physical axis changes so viewport-relative
+/// layout updates even when the selected scale stays unchanged.
 pub fn apply_ui_scale_system(
     settings: Res<GraphicsSettings>,
     windows: bevy::ecs::system::Query<
@@ -2572,11 +2555,7 @@ pub fn apply_ui_scale_system(
     let ph = w.physical_size();
     let resize_fired = *prev_size != ph;
     *prev_size = ph;
-    let logical = bevy::math::Vec2::new(w.width(), w.height());
-    let auto_h = (logical.y / 1080.0).max(0.1);
-    let auto_w = (logical.x / 1920.0).max(0.1);
-    let auto_raw = auto_h.min(auto_w);
-    let want = (auto_raw * settings.ui_scale).max(0.25);
+    let want = settings.ui_scale.max(0.25);
     let changed = (ui.0 - want).abs() > 0.001;
     if changed {
         ui.0 = want;
@@ -2588,6 +2567,76 @@ pub fn apply_ui_scale_system(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn hud_scale_keeps_reference_metrics_across_viewports_and_dpi() {
+        use bevy::window::{PrimaryWindow, WindowResolution};
+        let mut app = App::new();
+        app.init_resource::<GraphicsSettings>()
+            .init_resource::<bevy::ui::UiScale>()
+            .add_systems(Update, apply_ui_scale_system);
+        let window = app
+            .world_mut()
+            .spawn((bevy::window::Window::default(), PrimaryWindow))
+            .id();
+        for (width, height, dpi) in [
+            (1280, 720, 1.0),
+            (1728, 1080, 1.0),
+            (2560, 1440, 2.0),
+            (1920, 1080, 1.0),
+            (3840, 2160, 2.0),
+            (900, 720, 1.0),
+        ] {
+            app.world_mut()
+                .get_mut::<bevy::window::Window>(window)
+                .unwrap()
+                .resolution = WindowResolution::new(width, height).with_scale_factor_override(dpi);
+            app.update();
+            assert_eq!(app.world().resource::<bevy::ui::UiScale>().0, 1.0);
+        }
+        app.world_mut().resource_mut::<GraphicsSettings>().ui_scale = 1.5;
+        app.update();
+        assert_eq!(app.world().resource::<bevy::ui::UiScale>().0, 1.5);
+        app.world_mut().resource_mut::<GraphicsSettings>().ui_scale = 0.0;
+        app.update();
+        assert_eq!(app.world().resource::<bevy::ui::UiScale>().0, 0.25);
+    }
+
+    #[test]
+    fn hud_scale_marks_viewport_layout_changed_on_either_resize_axis() {
+        use bevy::window::{PrimaryWindow, WindowResolution};
+        #[derive(Resource, Default)]
+        struct Changes(u32);
+        fn observe(scale: Res<bevy::ui::UiScale>, mut changes: ResMut<Changes>) {
+            changes.0 += u32::from(scale.is_changed());
+        }
+        let mut app = App::new();
+        app.init_resource::<GraphicsSettings>()
+            .init_resource::<bevy::ui::UiScale>()
+            .init_resource::<Changes>()
+            .add_systems(Update, (apply_ui_scale_system, observe).chain());
+        let window = app
+            .world_mut()
+            .spawn((
+                bevy::window::Window {
+                    resolution: WindowResolution::new(1280, 720),
+                    ..default()
+                },
+                PrimaryWindow,
+            ))
+            .id();
+        app.update();
+        app.update();
+        assert_eq!(app.world().resource::<Changes>().0, 1);
+        for (width, height) in [(1440, 720), (1440, 900)] {
+            app.world_mut()
+                .get_mut::<bevy::window::Window>(window)
+                .unwrap()
+                .resolution = WindowResolution::new(width, height);
+            app.update();
+        }
+        assert_eq!(app.world().resource::<Changes>().0, 3);
+    }
 
     #[test]
     fn anti_aliasing_respawns_only_in_game_owned_cameras() {
