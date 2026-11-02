@@ -8,6 +8,14 @@ use crate::components::{Nameplate, WorldEntity};
 use crate::scene::NameplateLocator;
 use crate::snapshot::SceneState;
 
+/// Some Standard model classes suppress overhead names independently of server name flags.
+/// This policy affects labels only; the entity can remain visible and targetable.
+pub(crate) fn model_suppresses_name(look: Option<&kuluu_snapshot::EntityLook>) -> bool {
+    matches!(look, Some(kuluu_snapshot::EntityLook::Standard { modelid }) if matches!(modelid,
+        0x32..=0x3b | 0x974..=0x978 | 0x737..=0x746 | 0x9ba..=0x9be |
+        0x3c0..=0x3c9 | 0x32e..=0x331 | 0x979..=0x97d | 0x9bf..=0x9c3))
+}
+
 #[derive(Component)]
 pub struct NameplateLabel {
     pub entity_id: u32,
@@ -121,7 +129,7 @@ pub fn update_nameplates_system(
         .snapshot
         .entities
         .iter()
-        .filter(|e| e.is_door() || e.name_hidden())
+        .filter(|e| e.is_door() || e.name_hidden() || model_suppresses_name(e.look.as_ref()))
         .map(|e| e.id)
         .collect();
 
@@ -131,7 +139,7 @@ pub fn update_nameplates_system(
     if dirty {
         hp_by_id.clear();
         for ent in &state.snapshot.entities {
-            if ent.name_hidden() || ent.is_door() {
+            if ent.name_hidden() || ent.is_door() || model_suppresses_name(ent.look.as_ref()) {
                 continue;
             }
             hp_by_id.insert(ent.id, ent.hp_pct);
@@ -193,5 +201,47 @@ pub fn update_nameplates_system(
                 commands.entity(ui_entity).try_despawn();
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod visibility_tests {
+    use super::model_suppresses_name;
+    use kuluu_snapshot::EntityLook;
+
+    #[test]
+    fn object_model_classes_suppress_names_without_a_server_flag() {
+        for (first, last) in [
+            (0x32, 0x3b),
+            (0x974, 0x978),
+            (0x737, 0x746),
+            (0x9ba, 0x9be),
+            (0x3c0, 0x3c9),
+            (0x32e, 0x331),
+            (0x979, 0x97d),
+            (0x9bf, 0x9c3),
+        ] {
+            for modelid in first..=last {
+                assert!(
+                    model_suppresses_name(Some(&EntityLook::Standard { modelid })),
+                    "model {modelid}"
+                );
+            }
+        }
+        for modelid in [
+            0, 14, 49, 60, 813, 818, 959, 970, 1846, 1863, 2419, 2430, 2489, 2500,
+        ] {
+            assert!(
+                !model_suppresses_name(Some(&EntityLook::Standard { modelid })),
+                "model {modelid}"
+            );
+        }
+        assert!(!model_suppresses_name(None));
+        assert!(!model_suppresses_name(Some(&EntityLook::Transport {
+            size: 0,
+            model_id: Some(51),
+            animation_start: None,
+            travel_secs: None
+        })));
     }
 }

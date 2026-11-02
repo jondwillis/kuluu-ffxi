@@ -444,10 +444,13 @@ pub fn update_nameplate_billboards_system(
             continue;
         }
 
-        if table
-            .get(np.entity_id)
-            .is_some_and(|r| r.invis_flag() || (!is_self && (r.is_invisible() || r.name_hidden())))
-        {
+        if table.get(np.entity_id).is_some_and(|r| {
+            r.invis_flag()
+                || (!is_self
+                    && (r.is_invisible()
+                        || r.name_hidden()
+                        || crate::nameplate::model_suppresses_name(r.entity.look.as_ref())))
+        }) {
             hidden_status += 1;
             *vis = Visibility::Hidden;
             continue;
@@ -1727,6 +1730,39 @@ mod tests {
         let world = app.world_mut();
         let mut actors = world.query_filtered::<&mut Transform, With<WorldEntity>>();
         actors.single_mut(world).unwrap().translation = position;
+    }
+
+    #[test]
+    fn model_name_suppression_does_not_hide_the_actor_or_survive_a_visible_model() {
+        let (mut app, plate) = throttle_test_app(Vec3::new(0.0, 0.0, -10.0), Some(100));
+        let mut record = keyed_entity(0, Some(100));
+        record.look = Some(kuluu_snapshot::EntityLook::Standard { modelid: 51 });
+        app.world_mut()
+            .resource_mut::<crate::entity_table::EntityTable>()
+            .upsert(&record);
+        advance_one_frame(&mut app);
+        assert_eq!(
+            app.world().get::<Visibility>(plate),
+            Some(&Visibility::Hidden)
+        );
+        assert_eq!(
+            app.world_mut()
+                .query::<&WorldEntity>()
+                .iter(app.world())
+                .count(),
+            1
+        );
+        assert_eq!(record.name_vis, None);
+        record.look = Some(kuluu_snapshot::EntityLook::Standard { modelid: 60 });
+        app.world_mut()
+            .resource_mut::<crate::entity_table::EntityTable>()
+            .upsert(&record);
+        advance_one_frame(&mut app);
+        advance_one_frame(&mut app);
+        assert_eq!(
+            app.world().get::<Visibility>(plate),
+            Some(&Visibility::Visible)
+        );
     }
 
     #[test]
