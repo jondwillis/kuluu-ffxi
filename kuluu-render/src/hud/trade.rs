@@ -393,9 +393,10 @@ pub fn focused_tooltip(
 
 pub const TRADE_OUT_OF_RANGE: &str = "Target out of range.";
 
-/// The player pane's name field: "Readability" reads "Readabil..." and
-/// "Cleanup" is whole (zdd10-player-trade a/10). The reference clips by width;
-/// nine characters is the native limit.
+/// The own pane's name field, beside the gil bar: "Readability" reads
+/// "Readabil..." and "Cleanup" is whole (zdd10-player-trade a/10). The
+/// reference clips by width; nine characters is the native limit. The partner
+/// row has no bar and shows the whole name (kuluu-next-u5d).
 pub fn pane_name(name: &str) -> String {
     const FIT: usize = 9;
     if name.chars().count() <= FIT {
@@ -992,13 +993,18 @@ fn spawn_partner_box(p: &mut ChildSpawnerCommands, placeholder: &Handle<Image>) 
             ..default()
         })
         .with_children(|r| {
-            r.spawn((
-                TradeText(TradeRole::PartnerName),
-                Text::new(""),
-                style::text_font(11.0),
-                TextColor(theme::TEXT),
-                TextLayout::no_wrap(),
-            ));
+            // The partner row has no gil bar, so the whole name shows, clipped
+            // only at the gil amount (kuluu-next-u5d).
+            r.spawn(crate::hud::list_view::row_label_clip())
+                .with_children(|clip| {
+                    clip.spawn((
+                        TradeText(TradeRole::PartnerName),
+                        Text::new(""),
+                        style::text_font(11.0),
+                        TextColor(theme::TEXT),
+                        TextLayout::no_wrap(),
+                    ));
+                });
             r.spawn(Node {
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::Center,
@@ -1069,7 +1075,7 @@ fn name_color(locked: bool) -> Color {
     }
 }
 
-/// A trade player's display name: own from the session, partner from entities.
+/// A trade player's name: own from the session, partner from entities.
 fn player_name(snap: &SceneSnapshot, id: Option<u32>) -> String {
     let name = match id {
         None => snap.char_name.clone(),
@@ -1079,7 +1085,7 @@ fn player_name(snap: &SceneSnapshot, id: Option<u32>) -> String {
             .find(|e| e.id == id)
             .and_then(|e| e.name.clone()),
     };
-    pane_name(&name.unwrap_or_default())
+    name.unwrap_or_default()
 }
 
 fn spawn_cell(
@@ -1573,9 +1579,10 @@ pub(crate) fn update_trade_window(
                 format!("{} G", crate::hud::delivery::current_gil(snap)),
                 theme::TEXT,
             ),
-            TradeRole::OwnName if trade.player => {
-                (player_name(snap, None), name_color(trade.self_locked))
-            }
+            TradeRole::OwnName if trade.player => (
+                pane_name(&player_name(snap, None)),
+                name_color(trade.self_locked),
+            ),
             TradeRole::OwnName => (String::new(), theme::TEXT),
             TradeRole::PartnerName => (
                 player_name(snap, Some(trade.target_id)),
@@ -2038,6 +2045,27 @@ mod tests {
             inv_slot: 0,
         });
         assert!(!s.is_empty_offer());
+    }
+
+    /// Only the own row, beside the gil bar, cuts a long name; the partner
+    /// row shows it whole (kuluu-next-u5d).
+    #[test]
+    fn only_the_own_row_cuts_a_long_name() {
+        let mut snap = SceneSnapshot {
+            char_name: Some("Readability".into()),
+            ..Default::default()
+        };
+        snap.entities.push(kuluu_snapshot::Entity {
+            name: Some("Readability".into()),
+            ..lifecycle_app(7)
+                .world()
+                .resource::<SceneState>()
+                .snapshot
+                .entities[0]
+                .clone()
+        });
+        assert_eq!(pane_name(&player_name(&snap, None)), "Readabil...");
+        assert_eq!(player_name(&snap, Some(7)), "Readability");
     }
 
     fn lifecycle_app(target_id: u32) -> App {
