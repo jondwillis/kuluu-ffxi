@@ -1413,6 +1413,7 @@ fn spawn_ffxi_actor(
             skin_slot,
             reveal: 1.0,
             opacity: 1.0,
+            texture_alpha_test: 1.0,
         });
         out_slots.push(instance_slot);
 

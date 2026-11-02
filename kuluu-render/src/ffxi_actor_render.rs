@@ -476,6 +476,7 @@ fn prepare_actor_parts(
                 tint: crate::skinned_ffxi_material::t_factor_tint(
                     buffer.render_properties.t_factor,
                 ),
+                texture_alpha_test: !default_reflection_covers_alpha(&buffer.render_properties),
                 joint_aabbs: skel_joint_bounds(buffer, joint_count),
             });
         }
@@ -490,6 +491,7 @@ fn prepare_actor_parts(
             mesh: build_d3m_mesh(d3m),
             texture_name: d3m.texture_name_str(),
             tint: Vec4::ONE,
+            texture_alpha_test: true,
             joint_aabbs: d3m_joint_bounds(d3m),
         });
     }
@@ -1357,15 +1359,17 @@ fn is_occluded(buffer: &MeshBuffer, occlusion: &std::collections::HashSet<u8>) -
 struct BuiltGroup {
     mesh: Mesh,
     texture_name: String,
-    // Per-mesh t_factor tint, neutral 1.0 (research/xim GLDrawer.kt drawXimSkinned meshColor; D3M
-    // children carry no RenderProperties record). displayTypeFlag is slot
-    // occlusion (ActorModel.kt isOccluded renderProperties, `is_occluded`), not a blend selector —
-    // skinned meshes always alpha-test at SKINNED_ALPHA_DISCARD
-    // (SkeletonMeshSection.kt parseTriStrip); translucency/glow comes from the particle
-    // stream, never the static mesh.
+    // D3M children carry no RenderProperties record and use neutral modulation.
     tint: Vec4,
+    texture_alpha_test: bool,
 
     joint_aabbs: Arc<[JointLocalAabb]>,
+}
+
+fn default_reflection_covers_alpha(properties: &ffxi_dat::skel_mesh::RenderProperties) -> bool {
+    // The default reflection cube adds alpha above the actor cutoff, even over transparent base texels.
+    // Preserve that coverage while reflection colour remains unimplemented. Custom selectors need separate evidence.
+    properties.specular_highlight_enabled && properties.flag2 == 0 && properties.flag3 == 0
 }
 
 fn clamp_joint(idx: u16, joint_count: usize) -> u32 {
@@ -2569,6 +2573,7 @@ fn build_actor_children(
             skin_slot,
             reveal: if arrival == Some(true) { 0.0 } else { 1.0 },
             opacity: if fading { 0.0 } else { 1.0 },
+            texture_alpha_test: if built.texture_alpha_test { 1.0 } else { 0.0 },
         });
         instance_slots.push(instance_slot);
 
@@ -6980,6 +6985,74 @@ mod actor_texture_tests {
     use super::*;
     use ffxi_dat::texture::TexFormat;
 
+    #[test]
+    fn conflux_reflection_coverage_stays_local_to_each_mesh_section() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let mut loaded = load_npc(&root, crate::look_resolver::npc_dat_id(2321))
+            .expect("installed Conflux model");
+        let original = prepare_actor_parts(&loaded, Vec::new(), 0.0, 1.0);
+        assert!(!original.skel_built.is_empty());
+        assert!(original
+            .skel_built
+            .iter()
+            .all(|part| !part.texture_alpha_test));
+
+        let mut section = loaded.skel_meshes[0].meshes[0].clone();
+        let mut sections = vec![section.clone()];
+        section.render_properties.specular_highlight_enabled = false;
+        sections.push(section.clone());
+        section.render_properties.specular_highlight_enabled = true;
+        section.render_properties.flag2 = 1;
+        sections.push(section);
+        loaded.skel_meshes.truncate(1);
+        loaded.skel_meshes[0].meshes = sections;
+        let parts = prepare_actor_parts(&loaded, Vec::new(), 0.0, 1.0);
+
+        let mut world = World::new();
+        let mut meshes = Assets::<Mesh>::default();
+        let mesh_handles = add_part_meshes(&parts, &mut meshes);
+        let mut materials = Assets::<FfxiSkinnedMaterial>::default();
+        let mut cache = FfxiSkinnedMaterialCache::default();
+        let mut registry = FfxiSkinRegistry::default();
+        let skin_slot = registry.alloc_skin();
+        let mut state = bevy::ecs::system::SystemState::<Commands>::new(&mut world);
+        let mut commands = state.get_mut(&mut world).expect("commands");
+        let actor_root = commands.spawn_empty().id();
+        let slots = build_actor_children(
+            &mut commands,
+            &mesh_handles,
+            &[],
+            &mut materials,
+            &mut cache,
+            &mut registry,
+            &parts,
+            actor_root,
+            skin_slot,
+            Some(false),
+        );
+        state.apply(&mut world);
+
+        let policy: Vec<_> = slots
+            .iter()
+            .map(|&slot| {
+                let instance = registry.instance_mut(slot);
+                assert_eq!(
+                    instance.opacity, 0.0,
+                    "reflection must preserve arrival fading"
+                );
+                instance.texture_alpha_test
+            })
+            .collect();
+        assert_eq!(policy, [0.0, 1.0, 1.0]);
+        assert_eq!(
+            cache.len(),
+            2,
+            "sections may share opaque and fading materials"
+        );
+    }
+
     fn tex(width: u32, height: u32) -> DecodedTexture {
         DecodedTexture {
             width,
@@ -7093,6 +7166,7 @@ mod actor_texture_tests {
                 ),
                 texture_name: TEXTURE_NAME.to_string(),
                 tint: Vec4::ONE,
+                texture_alpha_test: true,
                 joint_aabbs: Vec::new().into(),
             }],
             d3m_built: Vec::new(),
@@ -7199,6 +7273,7 @@ mod mesh_dedup_tests {
                 ),
                 texture_name: String::new(),
                 tint: Vec4::ONE,
+                texture_alpha_test: true,
                 joint_aabbs: Vec::new().into(),
             })
             .collect();
@@ -13521,6 +13596,7 @@ mod actor_bounds_tests {
                 mesh: build_mesh(&buffer, 3),
                 texture_name: String::new(),
                 tint: Vec4::ONE,
+                texture_alpha_test: true,
                 joint_aabbs: skel_joint_bounds(&buffer, 3),
             }],
             d3m_built: Vec::new(),

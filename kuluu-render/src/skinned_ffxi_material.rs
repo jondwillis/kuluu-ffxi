@@ -127,7 +127,7 @@ impl Default for FfxiMaterialFlags {
     }
 }
 
-// research/xim SkeletonMeshSection.kt SkeletonMeshSection discardThreshold — skinned meshes alpha-test at 69/255.
+// Actor coverage is tested at 69/255 after texture-stage composition.
 pub const SKINNED_ALPHA_DISCARD: f32 = 69.0 / 255.0;
 
 // FFXI half-color convention: 0x80 is the neutral multiplier (research/xim
@@ -163,6 +163,8 @@ pub struct FfxiInstance {
     pub skin_slot: u32,
     pub reveal: f32,
     pub opacity: f32,
+    /// Zero when default reflection supplies coverage independently of base-texture alpha.
+    pub texture_alpha_test: f32,
 }
 
 impl Default for FfxiInstance {
@@ -173,6 +175,7 @@ impl Default for FfxiInstance {
             skin_slot: 0,
             reveal: 1.0,
             opacity: 1.0,
+            texture_alpha_test: 1.0,
         }
     }
 }

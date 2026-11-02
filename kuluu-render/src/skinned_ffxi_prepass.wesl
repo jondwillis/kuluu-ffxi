@@ -68,6 +68,7 @@ struct FfxiInstance {
     skin_slot: u32,
     reveal: f32,
     opacity: f32,
+    texture_alpha_test: f32,
 };
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(0) var<storage, read> skins: array<FfxiSkin>;
@@ -154,7 +155,7 @@ fn prepass_alpha_discard(uv: vec2<f32>, inst_idx: u32) {
         if (coverage < reveal_threshold(uv)) { discard; }
     }
     let has_texture = instances[inst_idx].flags.x > 0.5;
-    if (has_texture) {
+    if (has_texture && instances[inst_idx].texture_alpha_test > 0.5) {
         let texel = textureSample(base_tex, base_samp, uv);
         if (texel.a < 69.0 / 255.0) {
             discard;

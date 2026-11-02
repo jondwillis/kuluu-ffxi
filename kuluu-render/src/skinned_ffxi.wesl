@@ -86,6 +86,7 @@ struct FfxiInstance {
     skin_slot: u32,
     reveal: f32,
     opacity: f32,
+    texture_alpha_test: f32,
 };
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(0) var<storage, read> skins: array<FfxiSkin>;
@@ -263,10 +264,9 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     var texel = vec4<f32>(1.0);
     if (has_texture) {
         texel = textureSample(base_tex, base_samp, in.uv);
-        // Alpha test (XIM discardThreshold = 69/255 — SKINNED_ALPHA_DISCARD in
-        // skinned_ffxi_material.rs). Applied manually since a custom fragment
-        // shader bypasses Bevy's built-in mask handling.
-        if (texel.a < 69.0 / 255.0) {
+        // Default reflection adds its own coverage before the alpha test.
+        // Its base alpha weights reflected colour rather than cutting holes.
+        if (rec.texture_alpha_test > 0.5 && texel.a < 69.0 / 255.0) {
             discard;
         }
     }
