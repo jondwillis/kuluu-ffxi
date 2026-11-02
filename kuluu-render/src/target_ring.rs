@@ -1,30 +1,14 @@
+//! The pulsing ground ring under the current target. The reference draws no
+//! ring; this is a native addition. It stays in the default build until the
+//! viewer has an explicit enhancement selection to move it behind.
+
 use std::f32::consts::TAU;
 
 use bevy::prelude::*;
 
-use crate::camera::{nameplate_anchor, OperatorCamera};
 use crate::components::WorldEntity;
 use crate::entity_table::EntityTable;
-use crate::scene::{BakedActor, NameplateLocator, Target};
-
-const ARROW_COLOR: Color = Color::srgb(1.00, 0.96, 0.60);
-
-const ARROW_ENGAGED_COLOR: Color = Color::srgb(1.00, 0.22, 0.26);
-
-const ARROW_BORDER_COLOR: Color = Color::srgb(0.02, 0.02, 0.03);
-
-const ARROW_WIDTH: f32 = 0.55;
-const ARROW_HEIGHT: f32 = 0.42;
-
-const ARROW_TIP_ABOVE_ANCHOR: f32 = 0.30;
-
-const ARROW_BOB_AMPLITUDE: f32 = 0.08;
-const ARROW_BOB_FREQUENCY: f32 = 3.0;
-
-const ARROW_FILL_SCANLINES: u32 = 18;
-
-const ARROW_BORDER_LIFT: f32 = 0.02;
-const ARROW_BORDER_THICK: f32 = 0.02;
+use crate::scene::{BakedActor, Target};
 
 const RING_Y_LIFT: f32 = 0.08;
 
@@ -52,173 +36,12 @@ const RING_TICKS: usize = 12;
 const RING_TICK_LEN: f32 = 0.18;
 const RING_SPIN_RATE: f32 = 0.7;
 
-pub fn target_ring_color(engaged_on_target: bool) -> Color {
-    if engaged_on_target {
-        ARROW_ENGAGED_COLOR
-    } else {
-        ARROW_COLOR
-    }
-}
-
-// research/xim UiState.kt getSubTargetColorMask: the sub-target cursor is
-// tinted by RANGE, not target type (invalid types are never candidates, so they get no
-// cursor). Three states vs the action's max range: <80% in-range, <100% edge, else out.
-const SUB_TARGET_IN_RANGE: Color = Color::srgb(0.502, 0.502, 1.0);
-const SUB_TARGET_EDGE_RANGE: Color = Color::srgb(0.784, 0.784, 0.502);
-const SUB_TARGET_OUT_OF_RANGE: Color = Color::srgb(1.0, 0.502, 0.502);
-const SUB_TARGET_NO_RANGE: Color = Color::srgb(1.0, 1.0, 1.0);
-const SUB_TARGET_EDGE_FRACTION: f32 = 0.8;
-
-// Fallback max target distance per action family (yalms), from research/xim GameV0.kt
-// (spells/ranged 24, abilities 8, items 10) pending an LSB per-action range scrape.
-const RANGE_SPELL_RANGED: f32 = 24.0;
-const RANGE_ABILITY_WS: f32 = 8.0;
-const RANGE_ITEM: f32 = 10.0;
-
-fn action_max_range(action: crate::input_mode::SubTargetAction) -> f32 {
-    use crate::input_mode::SubTargetAction as S;
-    match action {
-        S::Spell(_) | S::Ranged => RANGE_SPELL_RANGED,
-        S::Ability(_) | S::WeaponSkill(_) => RANGE_ABILITY_WS,
-        S::Item { .. } => RANGE_ITEM,
-        // "Switch Target" is bound to no action range: the candidate radius
-        // (entity_valid's cap) is the only range the picker has.
-        S::PickSub => crate::sub_target::SUB_TARGET_RANGE,
-        // The reference arrow was blue on Elesca (3.8) and red on a door (40.6).
-        S::Trade { .. } => crate::hud::action_model::NPC_INTERACT_YALMS,
-    }
-}
-
-pub fn sub_target_cursor_color(distance: f32, max_range: f32) -> Color {
-    if max_range <= 0.0 {
-        return SUB_TARGET_NO_RANGE;
-    }
-    if distance < max_range * SUB_TARGET_EDGE_FRACTION {
-        SUB_TARGET_IN_RANGE
-    } else if distance < max_range {
-        SUB_TARGET_EDGE_RANGE
-    } else {
-        SUB_TARGET_OUT_OF_RANGE
-    }
-}
-
-pub fn arrow_bob_offset(seconds: f32) -> f32 {
-    (seconds * ARROW_BOB_FREQUENCY).sin() * ARROW_BOB_AMPLITUDE
-}
-
 fn engaged_on(table: &EntityTable, target_id: u32) -> bool {
     table.self_id().is_some_and(|sid| {
         table
             .get(sid)
             .is_some_and(|r| r.entity.bt_target_id == target_id)
     })
-}
-
-/// Retail sub-target confirm flash rate: the arrow blinks fast while the
-/// client asks "on whom?" (task #3 capture).
-const SUB_TARGET_FLASH_HZ: f32 = 3.5;
-/// Fraction of each flash cycle the arrow is visible.
-const SUB_TARGET_FLASH_DUTY: f32 = 0.65;
-
-/// Draw the flashing sub-target cursor over the pending candidate while an
-/// action awaits its target confirm (InputMode::SubTarget). A blinking gizmo
-/// arrow; the reference's sub-target cursor has not been observed yet, so it
-/// does not share the main target's `anc_l` sprite (target_cursor.rs).
-pub fn draw_sub_target_cursor_system(
-    mode: Res<crate::InputMode>,
-    table: Res<EntityTable>,
-    time: Res<Time>,
-    cam_q: Query<&Transform, With<OperatorCamera>>,
-    world_q: Query<(
-        &Transform,
-        &WorldEntity,
-        Option<&NameplateLocator>,
-        Has<crate::components::MountedRider>,
-    )>,
-    mut gizmos: Gizmos,
-) {
-    let crate::InputMode::SubTarget(st) = &*mode else {
-        return;
-    };
-    let Some(candidate) = st.candidate else {
-        return;
-    };
-    if (time.elapsed_secs() * SUB_TARGET_FLASH_HZ).fract() > SUB_TARGET_FLASH_DUTY {
-        return;
-    }
-    let Ok(cam_t) = cam_q.single() else {
-        return;
-    };
-    let cam_pos = cam_t.translation;
-
-    let self_pos = world_q
-        .iter()
-        .find(|(_, w, _, _)| table.is_self(w.id))
-        .map(|(t, _, _, _)| t.translation);
-
-    for (t, w, locator, mounted) in &world_q {
-        if w.id != candidate {
-            continue;
-        }
-
-        // research/xim UiState.kt drawFrame — the cursor is tinted by range to the
-        // candidate; full 3D distance vs the action's max range.
-        let fill = match self_pos {
-            Some(sp) => {
-                sub_target_cursor_color(sp.distance(t.translation), action_max_range(st.action))
-            }
-            None => ARROW_COLOR,
-        };
-
-        let Some(anchor) = nameplate_anchor(t, locator, mounted) else {
-            continue;
-        };
-        let apex =
-            anchor + Vec3::Y * (ARROW_TIP_ABOVE_ANCHOR + arrow_bob_offset(time.elapsed_secs()));
-        draw_camera_facing_arrow(&mut gizmos, apex, cam_pos, fill, ARROW_BORDER_COLOR);
-        break;
-    }
-}
-
-fn draw_camera_facing_arrow(
-    gizmos: &mut Gizmos,
-    apex: Vec3,
-    cam_pos: Vec3,
-    fill: Color,
-    border: Color,
-) {
-    let up = Vec3::Y;
-
-    let to_cam = (cam_pos - apex).try_normalize().unwrap_or(Vec3::Z);
-    let right = up.cross(to_cam).try_normalize().unwrap_or(Vec3::X);
-
-    let top_center = apex + up * ARROW_HEIGHT;
-    let half = right * (ARROW_WIDTH * 0.5);
-    let top_left = top_center - half;
-    let top_right = top_center + half;
-
-    for i in 0..=ARROW_FILL_SCANLINES {
-        let f = i as f32 / ARROW_FILL_SCANLINES as f32;
-        let l = apex.lerp(top_left, f);
-        let r = apex.lerp(top_right, f);
-        gizmos.line(l, r, fill);
-    }
-
-    let toward = to_cam * ARROW_BORDER_LIFT;
-    let offsets = [
-        Vec3::ZERO,
-        right * ARROW_BORDER_THICK,
-        -right * ARROW_BORDER_THICK,
-        up * ARROW_BORDER_THICK,
-    ];
-    for off in offsets {
-        let a = apex + toward + off;
-        let tl = top_left + toward + off;
-        let tr = top_right + toward + off;
-        gizmos.line(a, tl, border);
-        gizmos.line(a, tr, border);
-        gizmos.line(tl, tr, border);
-    }
 }
 
 fn ring_pulse(seconds: f32) -> (f32, f32) {
@@ -343,51 +166,6 @@ fn draw_ground_ring(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn engaged_target_uses_red() {
-        assert_eq!(target_ring_color(true), ARROW_ENGAGED_COLOR);
-    }
-
-    #[test]
-    fn unengaged_target_uses_neutral() {
-        assert_eq!(target_ring_color(false), ARROW_COLOR);
-    }
-
-    #[test]
-    fn sub_target_cursor_color_is_range_tri_state() {
-        // max 24: <19.2 in-range, [19.2,24) edge, >=24 out (XIM strict `<`).
-        assert_eq!(sub_target_cursor_color(0.0, 24.0), SUB_TARGET_IN_RANGE);
-        assert_eq!(sub_target_cursor_color(19.0, 24.0), SUB_TARGET_IN_RANGE);
-        assert_eq!(sub_target_cursor_color(20.0, 24.0), SUB_TARGET_EDGE_RANGE);
-        assert_eq!(sub_target_cursor_color(24.0, 24.0), SUB_TARGET_OUT_OF_RANGE);
-        assert_eq!(sub_target_cursor_color(30.0, 24.0), SUB_TARGET_OUT_OF_RANGE);
-        assert_eq!(sub_target_cursor_color(5.0, 0.0), SUB_TARGET_NO_RANGE);
-    }
-
-    #[test]
-    fn engaged_and_unengaged_colors_differ() {
-        assert_ne!(ARROW_COLOR, ARROW_ENGAGED_COLOR);
-    }
-
-    #[test]
-    fn border_contrasts_with_both_fills() {
-        assert_ne!(ARROW_BORDER_COLOR, ARROW_COLOR);
-        assert_ne!(ARROW_BORDER_COLOR, ARROW_ENGAGED_COLOR);
-    }
-
-    #[test]
-    fn bob_is_bounded_by_amplitude() {
-        for i in 0..64 {
-            let s = i as f32 * 0.1;
-            assert!(arrow_bob_offset(s).abs() <= ARROW_BOB_AMPLITUDE + 1e-6);
-        }
-    }
-
-    #[test]
-    fn bob_starts_at_rest() {
-        assert!(arrow_bob_offset(0.0).abs() < 1e-6);
-    }
 
     #[test]
     fn ring_pulse_brightness_is_hdr_and_bounded() {
