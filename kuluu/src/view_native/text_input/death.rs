@@ -1,6 +1,7 @@
 use super::*;
 
 use kuluu_render::hud::death_prompt::{is_dead, DeathPromptSelection};
+use kuluu_snapshot::DeathMenuOffer;
 
 /// Owns the KO decision flow (kuluu-next-7m8.28): the selection for the
 /// current Raise/Tractor offer, its keys, one response per answer, the
@@ -111,19 +112,24 @@ fn death_input_system(
             }
             continue;
         };
-        if toggles {
-            selection.toggle();
+        // Raise stacks its choices and Tractor lays them side by side, so each
+        // moves on its own axis; the other arrows and Escape do nothing
+        // (kuluu-sem-20261101 r05, r06, r11-r13).
+        let (yes, no) = match offer {
+            DeathMenuOffer::Raise => (Action::NavUp, Action::NavDown),
+            DeathMenuOffer::Tractor => (Action::NavLeft, Action::NavRight),
+        };
+        if bindings.matches_logical(yes, key) || bindings.matches_logical(no, key) {
+            selection.choose(bindings.matches_logical(yes, key));
             claims.claim(key);
             continue;
         }
-        let accept = if bindings.matches_logical(Action::NavConfirm, key) {
-            Some(selection.accepts_offer())
-        } else if bindings.matches_logical(Action::NavCancel, key) {
-            Some(false)
-        } else {
-            None
-        };
-        if let Some(accept) = accept {
+        if toggles || bindings.matches_logical(Action::NavCancel, key) {
+            claims.claim(key);
+            continue;
+        }
+        if bindings.matches_logical(Action::NavConfirm, key) {
+            let accept = selection.accepts_offer();
             if let Err(e) = cmd_tx
                 .0
                 .try_send(death_menu_response_command(offer, accept))
@@ -142,7 +148,7 @@ fn death_input_system(
 mod plugin_tests {
     use super::*;
     use crate::view_native::AppPhase;
-    use kuluu_snapshot::{DeathMenuOffer, PartyMember};
+    use kuluu_snapshot::PartyMember;
 
     const SELF_ID: u32 = 0x0100_0001;
 
@@ -228,12 +234,14 @@ mod plugin_tests {
         ));
     }
 
-    /// Down selects Yes, Enter answers once; the world handler sees neither key.
+    /// Raise opens on Yes; Down and Up move between its stacked choices and
+    /// Enter answers once. The world handler sees none of the keys.
     #[test]
     fn plugin_answers_the_offer_once() {
         let (mut app, mut rx) = app(true);
         offer(&mut app, Some(DeathMenuOffer::Raise));
         press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::ArrowUp);
         press(&mut app, Key::Enter);
         assert_eq!(
             sent(&mut rx),
@@ -245,8 +253,34 @@ mod plugin_tests {
         ));
     }
 
-    /// A replacement offer starts on No: a Raise selection does not carry
-    /// over to Tractor.
+    /// Escape leaves an offer up, and Tractor moves on Left/Right only, as
+    /// in the reference.
+    #[test]
+    fn escape_keeps_the_offer_and_tractor_moves_sideways() {
+        let (mut app, mut rx) = app(true);
+        offer(&mut app, Some(DeathMenuOffer::Tractor));
+        press(&mut app, Key::Escape);
+        assert!(sent(&mut rx).is_empty(), "Escape sends no answer");
+        press(&mut app, Key::ArrowUp);
+        press(&mut app, Key::Enter);
+        assert_eq!(
+            sent(&mut rx),
+            [death_menu_response_command(DeathMenuOffer::Tractor, false)],
+            "Up does not move the Tractor cursor"
+        );
+        offer(&mut app, None);
+        app.update();
+        offer(&mut app, Some(DeathMenuOffer::Tractor));
+        press(&mut app, Key::ArrowLeft);
+        press(&mut app, Key::Enter);
+        assert_eq!(
+            sent(&mut rx),
+            [death_menu_response_command(DeathMenuOffer::Tractor, true)]
+        );
+    }
+
+    /// A replacement offer starts on its own default: a Raise selection does
+    /// not carry over to Tractor.
     #[test]
     fn a_new_offer_does_not_inherit_the_old_selection() {
         let (mut app, mut rx) = app(true);
@@ -286,6 +320,8 @@ mod plugin_tests {
         assert!(sent(&mut rx).is_empty());
     }
 
+    /// The choice moved to No before logout does not survive it: the offer
+    /// reopens on Raise's default, Yes.
     #[test]
     fn logout_clears_the_selection() {
         let (mut app, mut rx) = app(true);
@@ -302,7 +338,7 @@ mod plugin_tests {
         press(&mut app, Key::Enter);
         assert_eq!(
             sent(&mut rx),
-            [death_menu_response_command(DeathMenuOffer::Raise, false)]
+            [death_menu_response_command(DeathMenuOffer::Raise, true)]
         );
     }
 

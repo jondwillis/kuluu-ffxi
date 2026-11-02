@@ -30,6 +30,10 @@ pub struct DeathPromptConfirmText;
 #[derive(Component)]
 pub struct DeathPromptChoiceText(pub bool);
 
+/// The row or column that holds the Yes and No choices.
+#[derive(Component)]
+pub struct DeathPromptChoices;
+
 #[derive(Resource, Debug, Default)]
 pub struct DeathPromptSelection {
     observed_offer: Option<kuluu_snapshot::DeathMenuOffer>,
@@ -38,13 +42,19 @@ pub struct DeathPromptSelection {
 }
 
 impl DeathPromptSelection {
-    /// A new or withdrawn offer starts over on No with the confirmation shut.
+    /// A new or withdrawn offer starts over on its default with the
+    /// confirmation shut: Raise opens on Yes, Tractor on No.
     pub fn sync(&mut self, offer: Option<kuluu_snapshot::DeathMenuOffer>) {
         if self.observed_offer != offer {
             self.observed_offer = offer;
-            self.accept = false;
+            self.accept = offer == Some(kuluu_snapshot::DeathMenuOffer::Raise);
             self.confirming = false;
         }
+    }
+
+    /// Moves the cursor to Yes or No; it does not wrap.
+    pub fn choose(&mut self, accept: bool) {
+        self.accept = accept;
     }
 
     pub fn toggle(&mut self) {
@@ -72,7 +82,8 @@ impl DeathPromptSelection {
 }
 
 /// The top bar's title and help while KO; `menu_help_bar` shows it ahead of
-/// the macro bar. The bar stays up but blank while a Yes/No box is open.
+/// the macro bar. A Raise offer names its choice there; the bar stays up but
+/// blank while the home-point or Tractor box is open.
 #[derive(Resource, Debug, Default, PartialEq)]
 pub struct DeathPromptHelp(pub Option<(String, String)>);
 
@@ -81,12 +92,24 @@ const KO_HELP: &str =
     "Wait for someone to revive you within the time limit, or give up and return to your current home point.";
 const HOME_POINT_ITEM: &str = "Back to Home Point";
 const HOME_POINT_CONFIRM: &str = "Return to Home Point?";
+const RAISE_TITLE: &str = "Revival";
+const RAISE_QUESTION: &str = "Allow yourself\nto be revived?";
+const RAISE_ACCEPT_HELP: &str = "Accept revival.";
+const RAISE_DECLINE_HELP: &str = "Decline revival.";
+const TRACTOR_QUESTION: &str = "Accept Tractor?";
 
 // Window placement in reference pixels (r00: K.O. window; r01: confirm box).
 const PANEL_TOP_PX: f32 = 95.0;
 const CONFIRM_LEFT_PX: f32 = 130.0;
 const CONFIRM_BOTTOM_PCT: f32 = 19.0;
 const CONFIRM_MIN_WIDTH_PX: f32 = 250.0;
+// The offers' boxes in reference pixels at 1280x720 (kuluu-sem-20261101
+// r04-raise, r10-tractor): Raise is a small box above the clock with its
+// choices stacked; Tractor is a wide box with its choices side by side along
+// the bottom.
+const RAISE_BOTTOM_PX: f32 = 50.0;
+const TRACTOR_BOTTOM_PX: f32 = 20.0;
+const TRACTOR_MIN_HEIGHT_PX: f32 = 70.0;
 
 const SECS_PER_MIN: u32 = 60;
 
@@ -145,12 +168,15 @@ pub fn spawn_death_prompt(mut commands: Commands) {
                 style::text_font(14.0),
                 TextColor(theme::TEXT),
             ));
-            p.spawn(Node {
-                flex_direction: FlexDirection::Row,
-                column_gap: Val::Px(24.0),
-                justify_content: JustifyContent::Center,
-                ..default()
-            })
+            p.spawn((
+                DeathPromptChoices,
+                Node {
+                    flex_direction: FlexDirection::Row,
+                    column_gap: Val::Px(24.0),
+                    justify_content: JustifyContent::Center,
+                    ..default()
+                },
+            ))
             .with_children(|row| {
                 for yes in [true, false] {
                     row.spawn((
@@ -180,7 +206,22 @@ pub fn update_death_prompt_system(
     mut help: ResMut<DeathPromptHelp>,
     mut anchor: Local<DeathClockAnchor>,
     mut panel_q: Query<&mut Node, (With<DeathPromptPanel>, Without<DeathPromptConfirmPanel>)>,
-    mut confirm_q: Query<&mut Node, (With<DeathPromptConfirmPanel>, Without<DeathPromptPanel>)>,
+    mut confirm_q: Query<
+        &mut Node,
+        (
+            With<DeathPromptConfirmPanel>,
+            Without<DeathPromptPanel>,
+            Without<DeathPromptChoices>,
+        ),
+    >,
+    mut choices_q: Query<
+        &mut Node,
+        (
+            With<DeathPromptChoices>,
+            Without<DeathPromptPanel>,
+            Without<DeathPromptConfirmPanel>,
+        ),
+    >,
     mut texts: ParamSet<(
         Query<&mut Text, With<DeathPromptClockText>>,
         Query<&mut Text, With<DeathPromptHomePointText>>,
@@ -199,14 +240,32 @@ pub fn update_death_prompt_system(
     let boxed = dead && (offer.is_some() || selection.confirming());
 
     set_display(panel_q.single_mut().ok(), dead);
-    set_display(confirm_q.single_mut().ok(), boxed);
-
-    let want_help = dead.then(|| {
-        if boxed {
-            (String::new(), String::new())
-        } else {
-            (KO_TITLE.to_string(), KO_HELP.to_string())
+    if let Ok(mut node) = confirm_q.single_mut() {
+        let want = box_layout(offer, boxed);
+        if *node != want {
+            *node = want;
         }
+    }
+    if let Ok(mut node) = choices_q.single_mut() {
+        let want = choices_layout(offer);
+        if *node != want {
+            *node = want;
+        }
+    }
+
+    let accept = selection.accepts_offer();
+    let want_help = dead.then(|| match (boxed, offer) {
+        (true, Some(kuluu_snapshot::DeathMenuOffer::Raise)) => (
+            RAISE_TITLE.to_string(),
+            if accept {
+                RAISE_ACCEPT_HELP
+            } else {
+                RAISE_DECLINE_HELP
+            }
+            .to_string(),
+        ),
+        (true, _) => (String::new(), String::new()),
+        (false, _) => (KO_TITLE.to_string(), KO_HELP.to_string()),
     });
     if help.0 != want_help {
         help.0 = want_help;
@@ -231,7 +290,6 @@ pub fn update_death_prompt_system(
         &format!("{}{HOME_POINT_ITEM}", style::cursor_prefix(!boxed)),
     );
     set_text(texts.p2().single_mut().ok(), confirm_question(offer));
-    let accept = selection.accepts_offer();
     for (mut text, mut color, choice) in &mut texts.p3() {
         let is_cursor = choice.0 == accept;
         let label = format!(
@@ -274,12 +332,61 @@ fn format_mmss(secs: u32) -> String {
     format!("{}:{:02}", secs / SECS_PER_MIN, secs % SECS_PER_MIN)
 }
 
-/// Raise and Tractor offer texts are unobserved in the reference.
 fn confirm_question(offer: Option<kuluu_snapshot::DeathMenuOffer>) -> &'static str {
     match offer {
         None => HOME_POINT_CONFIRM,
-        Some(kuluu_snapshot::DeathMenuOffer::Raise) => "Accept Raise or Reraise?",
-        Some(kuluu_snapshot::DeathMenuOffer::Tractor) => "Accept Tractor?",
+        Some(kuluu_snapshot::DeathMenuOffer::Raise) => RAISE_QUESTION,
+        Some(kuluu_snapshot::DeathMenuOffer::Tractor) => TRACTOR_QUESTION,
+    }
+}
+
+/// The Yes/No box's placement for the home-point confirmation or an offer.
+fn box_layout(offer: Option<kuluu_snapshot::DeathMenuOffer>, shown: bool) -> Node {
+    use kuluu_snapshot::DeathMenuOffer;
+    let (mut node, ..) = crate::hud::chrome::menu_frame();
+    node.position_type = PositionType::Absolute;
+    node.flex_direction = FlexDirection::Column;
+    node.row_gap = Val::Px(6.0);
+    node.display = if shown { Display::Flex } else { Display::None };
+    match offer {
+        None => {
+            node.left = Val::Px(CONFIRM_LEFT_PX);
+            node.bottom = Val::Percent(CONFIRM_BOTTOM_PCT);
+            node.min_width = Val::Px(CONFIRM_MIN_WIDTH_PX);
+        }
+        Some(DeathMenuOffer::Raise) => {
+            node.left = Val::Px(style::HUD_MARGIN_PX);
+            node.bottom = Val::Px(RAISE_BOTTOM_PX);
+            node.row_gap = Val::Px(2.0);
+        }
+        Some(DeathMenuOffer::Tractor) => {
+            node.left = Val::Px(CONFIRM_LEFT_PX);
+            node.bottom = Val::Px(TRACTOR_BOTTOM_PX);
+            node.min_width = Val::Px(CONFIRM_MIN_WIDTH_PX);
+            node.min_height = Val::Px(TRACTOR_MIN_HEIGHT_PX);
+            node.justify_content = JustifyContent::SpaceBetween;
+        }
+    }
+    node
+}
+
+/// Raise stacks Yes over No; Tractor and the home-point ask put them side by
+/// side.
+fn choices_layout(offer: Option<kuluu_snapshot::DeathMenuOffer>) -> Node {
+    let stacked = offer == Some(kuluu_snapshot::DeathMenuOffer::Raise);
+    Node {
+        flex_direction: if stacked {
+            FlexDirection::Column
+        } else {
+            FlexDirection::Row
+        },
+        column_gap: Val::Px(24.0),
+        justify_content: if stacked {
+            JustifyContent::FlexStart
+        } else {
+            JustifyContent::Center
+        },
+        ..default()
     }
 }
 
@@ -362,7 +469,7 @@ mod tests {
         assert_eq!(confirm_question(None), "Return to Home Point?");
         assert_eq!(
             confirm_question(Some(DeathMenuOffer::Raise)),
-            "Accept Raise or Reraise?"
+            "Allow yourself\nto be revived?"
         );
         assert_eq!(
             confirm_question(Some(DeathMenuOffer::Tractor)),
@@ -387,7 +494,7 @@ mod tests {
         assert!(!selection.accepts_offer());
         selection.toggle();
         assert!(selection.accepts_offer());
-        selection.sync(Some(DeathMenuOffer::Raise));
+        selection.sync(Some(DeathMenuOffer::Tractor));
         assert!(!selection.confirming());
         assert!(!selection.accepts_offer());
     }
@@ -441,19 +548,64 @@ mod tests {
         assert_eq!(world.resource::<DeathPromptHelp>().0, None);
     }
 
+    /// Raise opens on Yes and Tractor on No (kuluu-sem-20261101 r04, r10); a
+    /// repeated offer keeps the player's choice.
     #[test]
-    fn selection_resets_to_no_when_the_server_offer_changes() {
+    fn each_offer_opens_on_its_own_default() {
         use kuluu_snapshot::DeathMenuOffer;
 
         let mut selection = DeathPromptSelection::default();
         selection.sync(Some(DeathMenuOffer::Raise));
-        assert!(!selection.accepts_offer());
-        selection.toggle();
         assert!(selection.accepts_offer());
-
+        selection.choose(false);
         selection.sync(Some(DeathMenuOffer::Raise));
-        assert!(selection.accepts_offer());
+        assert!(!selection.accepts_offer());
         selection.sync(Some(DeathMenuOffer::Tractor));
         assert!(!selection.accepts_offer());
+    }
+
+    /// Raise names its choice in the top bar and stacks its choices; Tractor
+    /// blanks the bar and puts them side by side.
+    #[test]
+    fn offers_take_their_own_help_and_layout() {
+        use bevy::ecs::system::RunSystemOnce;
+        use kuluu_snapshot::DeathMenuOffer;
+
+        let mut world = World::new();
+        world.init_resource::<Time>();
+        world.init_resource::<DeathPromptSelection>();
+        world.init_resource::<DeathPromptHelp>();
+        let mut state = SceneState::default();
+        state.snapshot.self_char_id = Some(7);
+        state.snapshot.party = vec![member(7, 0)];
+        state.snapshot.death_menu_offer = Some(DeathMenuOffer::Raise);
+        world.insert_resource(state);
+        world.run_system_once(spawn_death_prompt).unwrap();
+        world.run_system_once(update_death_prompt_system).unwrap();
+        let help = |world: &World| world.resource::<DeathPromptHelp>().0.clone();
+        let direction = |world: &mut World| {
+            world
+                .query_filtered::<&Node, With<DeathPromptChoices>>()
+                .single(world)
+                .unwrap()
+                .flex_direction
+        };
+        assert_eq!(
+            help(&world),
+            Some(("Revival".into(), "Accept revival.".into()))
+        );
+        assert_eq!(direction(&mut world), FlexDirection::Column);
+        world.resource_mut::<DeathPromptSelection>().choose(false);
+        world.run_system_once(update_death_prompt_system).unwrap();
+        assert_eq!(
+            help(&world),
+            Some(("Revival".into(), "Decline revival.".into()))
+        );
+
+        world.resource_mut::<SceneState>().snapshot.death_menu_offer =
+            Some(DeathMenuOffer::Tractor);
+        world.run_system_once(update_death_prompt_system).unwrap();
+        assert_eq!(help(&world), Some((String::new(), String::new())));
+        assert_eq!(direction(&mut world), FlexDirection::Row);
     }
 }
