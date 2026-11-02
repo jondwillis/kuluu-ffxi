@@ -74,6 +74,65 @@ fn bands_node() -> Node {
 #[derive(Component)]
 pub struct TargetDetailsRow;
 
+/// The New Adventurer '?' on the frame's top edge (reference draw log,
+/// artifacts/kuluu-5gx-20261101 drawlog/self-draws.txt). Other nameplate
+/// markers have not been observed here.
+#[derive(Component)]
+pub struct TargetMarkerIcon;
+
+const MARKER_ICON_GROUP: &str = "font    fontshp ";
+const MARKER_ICON_PX: f32 = 16.0;
+/// In from the frame's right edge and up from its top, inside the border.
+const MARKER_ICON_RIGHT_PX: f32 = 7.0;
+const MARKER_ICON_TOP_PX: f32 = -11.0;
+
+/// Shows the marker while the target has the New Adventurer flag. Without
+/// the UI DATs it stays hidden.
+pub fn update_target_marker_system(
+    mut commands: Commands,
+    target: Res<Target>,
+    state: Res<SceneState>,
+    mut atlas: ResMut<crate::ui_element_atlas::UiElementAtlas>,
+    dat_root: Res<crate::ui_element_atlas::UiElementDatRoot>,
+    mut images: ResMut<Assets<Image>>,
+    mut icons: Query<(Entity, Has<ImageNode>, &mut Visibility), With<TargetMarkerIcon>>,
+) {
+    let flagged = target.id.is_some_and(|id| {
+        state
+            .snapshot
+            .entities
+            .iter()
+            .any(|e| e.id == id && e.char_flags.new_character)
+    });
+    for (entity, mut loaded, mut visibility) in &mut icons {
+        if flagged && !loaded {
+            let index = usize::from(
+                crate::nameplate_marker::glyph::NEW_PLAYER
+                    - crate::nameplate_marker::FIRST_GLYPH_CODE,
+            );
+            if let Some(quad) = atlas
+                .ensure_element(MARKER_ICON_GROUP, index, &dat_root, &mut images)
+                .and_then(|quads| quads.into_iter().next())
+            {
+                commands.entity(entity).insert(ImageNode {
+                    color: quad.color,
+                    ..ImageNode::new(quad.image)
+                });
+                loaded = true;
+            }
+        }
+        let shown = flagged && loaded;
+        let want = if shown {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        };
+        if *visibility != want {
+            *visibility = want;
+        }
+    }
+}
+
 pub fn spawn_target_panel(mut commands: Commands) {
     commands
         .spawn((
@@ -109,6 +168,19 @@ pub fn spawn_target_panel(mut commands: Commands) {
             p.spawn(style::title_holder()).with_children(|holder| {
                 style::spawn_title(holder, TargetTitle, "Target");
             });
+            p.spawn((
+                TargetMarkerIcon,
+                Node {
+                    position_type: PositionType::Absolute,
+                    right: Val::Px(MARKER_ICON_RIGHT_PX),
+                    top: Val::Px(MARKER_ICON_TOP_PX),
+                    width: Val::Px(MARKER_ICON_PX),
+                    height: Val::Px(MARKER_ICON_PX),
+                    ..default()
+                },
+                Visibility::Hidden,
+                ZIndex(2),
+            ));
             style::spawn_outlined(
                 p,
                 Node::default(),
@@ -535,6 +607,41 @@ mod tests {
             char_flags: Default::default(),
             monstrosity: false,
         }
+    }
+
+    /// Gated on a retail install (self-skips): the '?' shows only while the
+    /// target has the New Adventurer flag.
+    #[test]
+    fn real_dat_marker_follows_the_new_adventurer_flag() {
+        use bevy::ecs::system::RunSystemOnce;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let mut world = World::new();
+        world.insert_resource(crate::ui_element_atlas::UiElementDatRoot(Some(
+            std::sync::Arc::new(root),
+        )));
+        world.init_resource::<crate::ui_element_atlas::UiElementAtlas>();
+        world.init_resource::<Assets<Image>>();
+        world.insert_resource(Target { id: Some(1) });
+        let mut flagged = ent("Readability", EntityKind::Pc, Some(100), 0.0);
+        flagged.char_flags.new_character = true;
+        let mut state = SceneState::default();
+        state.snapshot.entities = vec![flagged];
+        world.insert_resource(state);
+        let icon = world.spawn((TargetMarkerIcon, Visibility::Hidden)).id();
+        let shown = |world: &mut World| {
+            world.run_system_once(update_target_marker_system).unwrap();
+            *world.get::<Visibility>(icon).unwrap() == Visibility::Inherited
+        };
+        assert!(shown(&mut world));
+        assert!(world.get::<ImageNode>(icon).is_some(), "the '?' art loaded");
+        world.resource_mut::<SceneState>().snapshot.entities[0]
+            .char_flags
+            .new_character = false;
+        assert!(!shown(&mut world));
+        world.resource_mut::<Target>().id = None;
+        assert!(!shown(&mut world));
     }
 
     #[test]

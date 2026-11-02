@@ -685,6 +685,67 @@ fn spawn_ui_settings_panel(mut commands: Commands) {
 #[derive(Component)]
 pub struct PartyInviteIcon;
 
+/// The marker left of a reference row's name while that member is the main
+/// target: one `anc_l` arrow cell, unrotated at half size (reference draw
+/// logs, artifacts/kuluu-5gx-20261101 drawlog/self-draws.txt).
+#[derive(Component)]
+pub struct PartyRowPointer(pub u32);
+
+const ROW_POINTER_TEXTURE: &str = "anc     anc";
+/// The `anc     anc_l   ` frame cells in animation order, 32x20 texels each.
+const ROW_POINTER_CELLS: [[u16; 2]; 6] = [[0, 1], [0, 22], [0, 43], [32, 1], [32, 22], [32, 43]];
+const ROW_POINTER_CELL: [u16; 2] = [32, 20];
+const ROW_POINTER_SIZE: Vec2 = Vec2::new(16.0, 10.0);
+/// From the name line's left and top: the arrow's tip ends 4 px left of the
+/// first glyph's ink and its top sits 4 px below the glyph tops, measured
+/// against the reference at 1280x720.
+const ROW_POINTER_AT: Vec2 = Vec2::new(-17.0, 6.0);
+/// The `anc_l` components' DAT vertex colour.
+const ROW_POINTER_VERTEX: u8 = 0x7f;
+
+/// Shows the row marker on the main target's row and steps it through the
+/// `anc_l` cycle. Without the UI DATs it stays hidden.
+pub fn update_party_row_pointer_system(
+    target: Res<Target>,
+    time: Res<Time>,
+    mut atlas: ResMut<UiElementAtlas>,
+    dat_root: Res<UiElementDatRoot>,
+    mut images: ResMut<Assets<Image>>,
+    mut pointers: Query<(&PartyRowPointer, &mut ImageNode, &mut Visibility)>,
+) {
+    if pointers.is_empty() {
+        return;
+    }
+    let step = (time.elapsed_secs() / crate::hud::list_view::POINTER_FRAME_SECS) as usize
+        % ROW_POINTER_CELLS.len();
+    let [x, y] = ROW_POINTER_CELLS[step];
+    let [w, h] = ROW_POINTER_CELL;
+    let alpha = crate::nameplate_color::quad_color([ROW_POINTER_VERTEX; 4]).alpha();
+    let frame = atlas.ensure_texture_region(
+        ROW_POINTER_TEXTURE,
+        [x, y, w, h],
+        alpha,
+        &dat_root,
+        &mut images,
+    );
+    for (pointer, mut image, mut visibility) in &mut pointers {
+        let shown = frame.is_some() && target.id == Some(pointer.0);
+        let want = if shown {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        };
+        if *visibility != want {
+            *visibility = want;
+        }
+        if let Some(frame) = frame.as_ref().filter(|_| shown) {
+            if image.image != *frame {
+                image.image = frame.clone();
+            }
+        }
+    }
+}
+
 /// Shows the invitation icon while `party_invite` is set. The session clears
 /// it when /join or /decline is sent, when a roster includes self, and on zone
 /// change or disconnect. Without the UI DATs the icon stays hidden.
@@ -1228,6 +1289,19 @@ fn spawn_row_ref(
             ZIndex(1),
         ))
         .with_children(|line| {
+            line.spawn((
+                PartyRowPointer(m.id),
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: Val::Px(ROW_POINTER_AT.x * sc),
+                    top: Val::Px(ROW_POINTER_AT.y * sc),
+                    width: Val::Px(ROW_POINTER_SIZE.x * sc),
+                    height: Val::Px(ROW_POINTER_SIZE.y * sc),
+                    ..default()
+                },
+                ImageNode::default(),
+                Visibility::Hidden,
+            ));
             let value = if out_of_zone {
                 String::new()
             } else {
@@ -1931,6 +2005,48 @@ pub fn ui_settings_click_system(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Gated on a retail install (self-skips): the marker shows on the main
+    /// target's row only and hides with no target.
+    #[test]
+    fn real_dat_row_pointer_follows_the_target() {
+        use bevy::ecs::system::RunSystemOnce;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let mut world = World::new();
+        world.insert_resource(UiElementDatRoot(Some(std::sync::Arc::new(root))));
+        world.init_resource::<UiElementAtlas>();
+        world.init_resource::<Assets<Image>>();
+        world.init_resource::<Time>();
+        world.insert_resource(Target { id: Some(7) });
+        let spawn = |world: &mut World, id| {
+            world
+                .spawn((
+                    PartyRowPointer(id),
+                    ImageNode::default(),
+                    Visibility::Hidden,
+                ))
+                .id()
+        };
+        let (own, other) = (spawn(&mut world, 7), spawn(&mut world, 8));
+        world
+            .run_system_once(update_party_row_pointer_system)
+            .unwrap();
+        let shown =
+            |world: &World, e| *world.get::<Visibility>(e).unwrap() == Visibility::Inherited;
+        assert!(shown(&world, own) && !shown(&world, other));
+        assert_ne!(
+            world.get::<ImageNode>(own).unwrap().image,
+            ImageNode::default().image,
+            "the arrow cell loaded"
+        );
+        world.resource_mut::<Target>().id = None;
+        world
+            .run_system_once(update_party_row_pointer_system)
+            .unwrap();
+        assert!(!shown(&world, own) && !shown(&world, other));
+    }
 
     fn invite_icon_app() -> App {
         let mut app = App::new();

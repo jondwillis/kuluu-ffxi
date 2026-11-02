@@ -45,11 +45,11 @@ pub mod panel_column;
 pub mod quick_action;
 pub mod stair_debug;
 // (roster mockup deleted — real party/self HUD is party_frame.rs)
+pub mod currencies;
 pub mod party_frame;
 pub mod self_fishing;
 pub mod shop;
 pub mod stage_bar;
-pub mod currencies;
 pub mod status_panel;
 pub mod status_ribbon;
 pub mod style;
@@ -424,7 +424,11 @@ impl Plugin for HudPlugin {
 
         app.add_systems(
             Update,
-            party_frame::update_party_dist_text_system
+            (
+                party_frame::update_party_dist_text_system,
+                party_frame::update_party_row_pointer_system,
+                target_panel::update_target_marker_system,
+            )
                 .after(party_frame::update_party_frame_system),
         );
 
