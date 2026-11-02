@@ -698,7 +698,10 @@ pub(crate) fn register(
 
     let key_msgs: Arc<Mutex<Vec<super::key_drive::KeyMsg>>> = Arc::new(Mutex::new(Vec::new()));
     app.insert_resource(super::key_drive::KeyDriveQueue(key_msgs.clone()))
-        .add_systems(PreUpdate, super::key_drive::key_drive_system);
+        .add_systems(
+            First,
+            super::key_drive::key_drive_system.before(bevy::picking::PickingSystems::Input),
+        );
     if let Ok(spec) = std::env::var("FFXI_KEY_DRIVE") {
         let addr: std::net::SocketAddr = spec.parse().unwrap_or_else(|_| {
             let port: u16 = spec.trim_start_matches(':').parse().unwrap_or(9538);

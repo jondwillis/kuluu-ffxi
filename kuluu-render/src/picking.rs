@@ -455,7 +455,7 @@ pub fn click_to_target_system(
             continue;
         }
 
-        if pointer.left_dragged {
+        if pointer.left_dragged || pointer.left_released_after_drag {
             continue;
         }
         match resolve_hit_entity_id(ev.entity, &q_world, &q_parent, &q_nameplate) {
@@ -653,6 +653,64 @@ mod tests {
             count: 1,
         };
         world.resource_mut::<Messages<PointerClick>>().write(msg);
+    }
+
+    #[test]
+    fn completed_camera_drag_does_not_activate_a_world_click() {
+        use bevy::input::{
+            mouse::{MouseButtonInput, MouseMotion, MouseWheel},
+            ButtonState,
+        };
+        for held in [false, true] {
+            let mut world = click_world();
+            world.init_resource::<Time>();
+            world.init_resource::<Messages<MouseButtonInput>>();
+            world.init_resource::<Messages<MouseMotion>>();
+            world.init_resource::<Messages<MouseWheel>>();
+            world.init_resource::<Messages<bevy::window::CursorMoved>>();
+            {
+                let mut pointer = world.resource_mut::<crate::mouse::MousePointer>();
+                pointer.left = true;
+                pointer.cursor_pos = Some(if held {
+                    Vec2::ZERO
+                } else {
+                    Vec2::new(9.0, 0.0)
+                });
+                pointer.left_track.press_pos = Some(Vec2::ZERO);
+                pointer.left_track.held_secs = if held { 0.5 } else { 0.0 };
+            }
+            world
+                .run_system_once(crate::mouse::collect_mouse_system)
+                .unwrap();
+            assert!(world.resource::<crate::mouse::MousePointer>().left_dragged);
+            world
+                .resource_mut::<Messages<MouseButtonInput>>()
+                .write(MouseButtonInput {
+                    button: MouseButton::Left,
+                    state: ButtonState::Released,
+                    window: Entity::PLACEHOLDER,
+                });
+            world
+                .run_system_once(crate::mouse::collect_mouse_system)
+                .unwrap();
+            assert!(!world.resource::<crate::mouse::MousePointer>().left_dragged);
+            let background = world.spawn_empty().id();
+            send_click(&mut world, background);
+            world.run_system_once(click_to_target_system).unwrap();
+            assert!(matches!(world.resource::<InputMode>(), InputMode::World));
+
+            world.resource_mut::<Messages<MouseButtonInput>>().clear();
+            world.resource_mut::<Messages<PointerClick>>().clear();
+            world
+                .run_system_once(crate::mouse::collect_mouse_system)
+                .unwrap();
+            send_click(&mut world, background);
+            world.run_system_once(click_to_target_system).unwrap();
+            assert!(matches!(
+                world.resource::<InputMode>(),
+                InputMode::TargetAction(_)
+            ));
+        }
     }
 
     #[test]

@@ -1,6 +1,6 @@
 //! Generic synthetic-key injection listener (`FFXI_KEY_DRIVE`) — same pattern as
 //! `FFXI_STAIR_DRIVE` in [crate::view_native::input]. A TCP JSON-line driver
-//! queues key messages; `key_drive_system` (PreUpdate) writes them into Bevy's
+//! queues input messages; `key_drive_system` (First) writes them into Bevy's
 //! global `KeyboardInput` event stream so the launcher UI screens (login, char
 //! select, ...) react to remote input with NO OS keystrokes and no window
 //! focus required. The same mechanism works in-game: systems that read raw
@@ -12,6 +12,8 @@
 //!   {"key":"W","up":true}    release a held key
 //!   {"text":"abc123"}       type literal text; each character becomes a tap
 //!   {"query":"knobs"}        ask what this build can drive: one JSON reply on the connection
+//!   {"cursor":[640,360]}     move the pointer in logical window pixels
+//!   {"button":"left","down":true} press a mouse button; use `up` to release
 
 use std::net::SocketAddr;
 use std::sync::{Arc, Mutex};
@@ -28,6 +30,8 @@ pub enum KeyMsg {
     Press(String),
     Release(String),
     Type(String),
+    Cursor(Vec2),
+    MouseButton(MouseButton, ButtonState),
     /// Internal only (never produced by [KeyMsg::from_json_line]): the
     /// deferred release half of a typed character, re-queued one frame after
     /// its press so `just_pressed` consumers see the edge.
@@ -40,6 +44,24 @@ impl KeyMsg {
     /// control.
     pub fn from_json_line(line: &str) -> Option<Self> {
         let v = serde_json::from_str::<serde_json::Value>(line.trim()).ok()?;
+        if let Some(cursor) = v.get("cursor") {
+            let [x, y] = serde_json::from_value::<[f32; 2]>(cursor.clone()).ok()?;
+            return (x.is_finite() && y.is_finite()).then_some(Self::Cursor(Vec2::new(x, y)));
+        }
+        if let Some(button) = v.get("button") {
+            let button = match button.as_str()? {
+                "left" => MouseButton::Left,
+                "right" => MouseButton::Right,
+                "middle" => MouseButton::Middle,
+                _ => return None,
+            };
+            let state = match (v.get("down"), v.get("up")) {
+                (Some(down), None) if down.as_bool()? => ButtonState::Pressed,
+                (None, Some(up)) if up.as_bool()? => ButtonState::Released,
+                _ => return None,
+            };
+            return Some(Self::MouseButton(button, state));
+        }
         if let Some(text) = v.get("text").and_then(|x| x.as_str()) {
             return Some(KeyMsg::Type(text.to_string()));
         }
@@ -254,7 +276,7 @@ mod knob_query_tests {
     }
 }
 
-/// PreUpdate: drain the queue into global `KeyboardInput` events so every
+/// First: drain the queue into global `KeyboardInput` events so every
 /// Update-phase consumer (launcher screens, in-game input, text buffers) sees
 /// the same frame's synthetic presses. A tap is a press now plus its release
 /// re-queued one frame later; holds are explicit down/up messages from the
@@ -263,9 +285,12 @@ mod knob_query_tests {
 pub fn key_drive_system(
     mut events: MessageWriter<KeyboardInput>,
     queue: Res<KeyDriveQueue>,
-    windows: Query<Entity, With<PrimaryWindow>>,
+    mut windows: Query<(Entity, Option<&mut Window>), With<PrimaryWindow>>,
+    mut cursor_events: Option<ResMut<Messages<bevy::window::CursorMoved>>>,
+    mut button_events: Option<ResMut<Messages<bevy::input::mouse::MouseButtonInput>>>,
+    mut window_events: Option<ResMut<Messages<bevy::window::WindowEvent>>>,
 ) {
-    let Ok(window) = windows.single() else {
+    let Ok((window, mut window_state)) = windows.single_mut() else {
         return;
     };
     let mut batch = match queue.0.lock() {
@@ -279,6 +304,38 @@ pub fn key_drive_system(
     let mut deferred: Vec<KeyMsg> = Vec::new();
     for msg in batch.drain(..) {
         match msg {
+            KeyMsg::Cursor(position) => {
+                if let (Some(window_state), Some(events)) =
+                    (window_state.as_mut(), cursor_events.as_mut())
+                {
+                    let delta = window_state
+                        .cursor_position()
+                        .map(|previous| position - previous);
+                    window_state.set_cursor_position(Some(position));
+                    let event = bevy::window::CursorMoved {
+                        window,
+                        position,
+                        delta,
+                    };
+                    events.write(event.clone());
+                    if let Some(events) = window_events.as_mut() {
+                        events.write(bevy::window::WindowEvent::CursorMoved(event));
+                    }
+                }
+            }
+            KeyMsg::MouseButton(button, state) => {
+                if let Some(events) = button_events.as_mut() {
+                    let event = bevy::input::mouse::MouseButtonInput {
+                        button,
+                        state,
+                        window,
+                    };
+                    events.write(event);
+                    if let Some(events) = window_events.as_mut() {
+                        events.write(bevy::window::WindowEvent::MouseButtonInput(event));
+                    }
+                }
+            }
             KeyMsg::Tap(name) => write_tap(&mut events, window, &name, &mut deferred),
             KeyMsg::Press(name) => {
                 if let Some((kc, lk)) = KeyMsg::resolve(&name) {
@@ -387,6 +444,63 @@ fn typed_key_parts(c: char) -> (KeyCode, Key) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn mouse_driver_reaches_gesture_collection_and_releases_cleanly() {
+        use kuluu_render::{InputMode, MousePlugin, MousePointer, SceneState};
+        let queue = Arc::new(Mutex::new(Vec::new()));
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, bevy::input::InputPlugin))
+            .add_message::<bevy::window::CursorMoved>()
+            .add_message::<bevy::window::WindowEvent>()
+            .insert_resource(KeyDriveQueue(queue.clone()))
+            .init_resource::<InputMode>()
+            .init_resource::<SceneState>()
+            .add_plugins(MousePlugin)
+            .add_systems(
+                First,
+                key_drive_system.before(bevy::picking::PickingSystems::Input),
+            );
+        app.world_mut().spawn((
+            PrimaryWindow,
+            Window::default(),
+            bevy::window::CursorOptions::default(),
+        ));
+        let send = |line| {
+            queue
+                .lock()
+                .unwrap()
+                .push(KeyMsg::from_json_line(line).unwrap())
+        };
+        send(r#"{"cursor":[100,100]}"#);
+        send(r#"{"button":"left","down":true}"#);
+        app.update();
+        assert!(!app.world().resource::<MousePointer>().left_dragged);
+        send(r#"{"cursor":[120,100]}"#);
+        app.update();
+        assert!(app.world().resource::<MousePointer>().left_dragged);
+        send(r#"{"button":"left","up":true}"#);
+        app.update();
+        let pointer = app.world().resource::<MousePointer>();
+        assert!(!pointer.left);
+        assert!(!pointer.left_dragged);
+        assert!(pointer.left_released_after_drag);
+        app.update();
+        assert!(
+            !app.world()
+                .resource::<MousePointer>()
+                .left_released_after_drag
+        );
+        for invalid in [
+            r#"{"cursor":[1]}"#,
+            r#"{"cursor":[1e100,2]}"#,
+            r#"{"button":"left"}"#,
+            r#"{"button":"extra","up":true}"#,
+            r#"{"button":"left","down":true,"up":true}"#,
+        ] {
+            assert!(KeyMsg::from_json_line(invalid).is_none());
+        }
+    }
 
     #[test]
     fn injected_keys_reach_existing_control_handlers() {

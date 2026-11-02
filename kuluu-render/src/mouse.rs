@@ -135,6 +135,9 @@ pub struct MousePointer {
 
     pub left_dragged: bool,
 
+    /// Suppresses release clicks in Update after PreUpdate ends the active camera drag.
+    pub left_released_after_drag: bool,
+
     pub right_dragged: bool,
 
     /// Per-button anchor and arm state behind those two flags.
@@ -200,7 +203,10 @@ impl Plugin for MousePlugin {
             // A host adding only this plugin gets both resources its systems use.
             .init_resource::<ViewFov>()
             .init_resource::<WheelZoom>()
-            .add_systems(PreUpdate, collect_mouse_system)
+            .add_systems(
+                PreUpdate,
+                collect_mouse_system.after(bevy::input::InputSystems),
+            )
             // Retail's wheel never moves the focal itself. The message handler only adds frames
             // owed (RVA 0x25E210); a frame function drains one per frame (RVA 0x25E240 through thunk
             // RVA 0x25E0E0); and the camera update spends whatever is owed, keys first. In kuluu
@@ -270,6 +276,7 @@ pub fn collect_mouse_system(
 ) {
     state.delta = Vec2::ZERO;
     state.wheel = 0.0;
+    state.left_released_after_drag = false;
 
     for ev in motion.read() {
         tracing::trace!(target: "input_trace", delta = ?ev.delta, "Raw mouse motion");
@@ -319,6 +326,8 @@ pub fn collect_mouse_system(
                     // frame on long frames; that movement predates the hold
                     // and must not count as travel for this one.
                     state.delta = Vec2::ZERO;
+                } else {
+                    state.left_released_after_drag |= state.left_dragged;
                 }
                 state.left = pressed;
             }
