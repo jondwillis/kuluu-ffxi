@@ -261,9 +261,17 @@ pub fn ui_component_sprite(
 mod tests {
     use super::*;
     use crate::texture::TexFormat;
+    use sha2::{Digest, Sha256};
 
     const FRAMES_JP: &str = "menu    frames  ";
     const FRAMES_US: &str = "menu    framesus";
+
+    fn sheet_hash(bytes: &[u8]) -> String {
+        Sha256::digest(bytes)
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect()
+    }
 
     /// Read the bare install file rather than resolving through overlays: the
     /// xiview Pivot overlay ships an hxi-era sheet, which would mask the
@@ -280,7 +288,14 @@ mod tests {
             }
         };
         match std::fs::read(&path) {
-            Ok(bytes) => Some(bytes),
+            Ok(bytes) => {
+                eprintln!(
+                    "REAL-DAT UI sheet (overlays bypassed): {}; sha256={}",
+                    path.display(),
+                    sheet_hash(&bytes)
+                );
+                Some(bytes)
+            }
             Err(e) => {
                 eprintln!(
                     "SKIP (real-DAT guard): {} is unreadable: {e}",
@@ -491,6 +506,44 @@ mod tests {
         assert_eq!((sprite.width, sprite.height), (2, 2));
         assert_eq!(&sprite.rgba[0..4], &red);
         assert_eq!(&sprite.rgba[4..8], &red);
+    }
+
+    #[test]
+    fn real_dat_retail_target_cursor_uses_bronze_sheet() {
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        if root.profile().name() != "retail-2026-09" {
+            eprintln!("SKIP (real-DAT guard): target cursor art requires retail-2026-09");
+            return;
+        }
+        let Some(bytes) = read_icon_sheet_unoverlaid(&root) else {
+            return;
+        };
+        // The client DLL profile does not identify replacement UI DATs.
+        // Only this measured sheet supports the retail-art assertions below.
+        let hash = sheet_hash(&bytes);
+        if hash != "04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d" {
+            eprintln!("SKIP (real-DAT guard): unmeasured retail UI sheet {hash}");
+            return;
+        }
+        let group = find_ui_element_group(&bytes, "anc     anc_l   ").unwrap();
+        assert_eq!(group.elements.len(), 6);
+        let cells = [(0, 1), (0, 22), (0, 43), (32, 1), (32, 22), (32, 43)];
+        for (element, cell) in group.elements.iter().zip(cells) {
+            assert_eq!(element.components.len(), 1);
+            let quad = &element.components[0];
+            assert_eq!((quad.uv_offset_x, quad.uv_offset_y), cell);
+            assert_eq!((quad.uv_width, quad.uv_height), (32, 20));
+            assert_eq!(quad.positions, [(10, -32), (10, 0), (-10, -32), (-10, 0)]);
+        }
+        let texture = find_texture(&bytes, "anc     anc").unwrap();
+        assert_eq!((texture.width, texture.height), (64, 64));
+        assert_eq!(texture.format_tag, TexFormat::Dxt3);
+        assert!(texture
+            .rgba
+            .chunks_exact(4)
+            .any(|p| p[3] > 0 && p[0] > p[1] && p[1] > p[2]));
     }
 
     // Gated on a retail install (self-skips without one). Pins the parser +

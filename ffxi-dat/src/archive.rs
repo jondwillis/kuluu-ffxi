@@ -436,7 +436,16 @@ pub fn open_test_install() -> Option<DatRoot> {
         }
     };
     match DatRoot::open(&resolved.path) {
-        Ok(root) => Some(root),
+        Ok(root) => {
+            eprintln!(
+                "REAL-DAT install: {} ({}); profile: {}; overlays: {:?}",
+                root.root().display(),
+                resolved.source,
+                root.profile(),
+                root.overlays()
+            );
+            Some(root)
+        }
         Err(e) => {
             eprintln!(
                 "SKIP (real-DAT guard): {} ({}) is not a usable install: {e}",
