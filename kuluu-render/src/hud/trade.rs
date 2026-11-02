@@ -157,13 +157,15 @@ pub fn is_tradeable(item_no: u16, dat: Option<&ItemStatic>, snapshot: &SceneSnap
     true
 }
 
-pub fn is_stackable(dat: Option<&ItemStatic>) -> bool {
-    stack_size_of(dat) > 1
-}
-
-pub fn stack_size_of(dat: Option<&ItemStatic>) -> u16 {
-    let _ = dat;
-    1
+/// A trade cell's count: any stacking item shows it, even 1; an item that
+/// does not stack shows none.
+fn cell_count(item_no: u16, count: u32) -> String {
+    let stacks = ffxi_vocab::item_flags::stack_size(item_no) > 1;
+    if count > 1 || (count == 1 && stacks) {
+        count.to_string()
+    } else {
+        String::new()
+    }
 }
 
 /// A request to start a Trade. Menu and target-action dispatch write it;
@@ -502,6 +504,15 @@ pub(crate) struct TradeArt(TradeFocus);
 /// Marks a cell whose retail art has been spawned.
 #[derive(Component)]
 pub(crate) struct TradeArtLoaded;
+
+/// The retail sprite layer of a partner cell. The partner grid takes the
+/// own grid's cell art; its first cell always carries the focus tint, with
+/// no pointer, wherever the own cursor is (artifacts/zdd21-player-trade-20261031
+/// ref/40-gil1.png, artifacts/kuluu-u5d-20261101 r08.png).
+#[derive(Component, Clone, Copy)]
+pub(crate) struct TradePartnerArt(usize);
+
+const PARTNER_TINTED_SLOT: usize = 0;
 
 /// One state of a cell's art: the focused variant shows while the cursor is on it.
 #[derive(Component, Clone, Copy)]
@@ -1045,6 +1056,15 @@ fn spawn_partner_box(p: &mut ChildSpawnerCommands, placeholder: &Handle<Image>) 
                 ))
                 .with_children(|c| {
                     c.spawn((
+                        TradePartnerArt(i),
+                        Node {
+                            position_type: PositionType::Absolute,
+                            left: Val::Px(-1.0),
+                            top: Val::Px(-1.0),
+                            ..default()
+                        },
+                    ));
+                    c.spawn((
                         TradePartnerIcon(i),
                         Node {
                             position_type: PositionType::Absolute,
@@ -1166,12 +1186,32 @@ pub(crate) fn load_trade_art(
     pointers: Query<(), With<TradePointer>>,
     mut coins: Query<(&mut ImageNode, &mut Node), (With<TradeCoin>, Without<TradeArt>)>,
     spinner_art: Query<Entity, (With<TradeSpinnerArt>, Without<TradeArtLoaded>)>,
+    partner_arts: Query<(Entity, &TradePartnerArt, &ChildOf), Without<TradeArtLoaded>>,
 ) {
     let (Some(mut atlas), Some(dat_root)) = (atlas, dat_root) else {
         return;
     };
     if dat_root.0.is_none() {
         return;
+    }
+    for (art, &TradePartnerArt(slot), parent) in &partner_arts {
+        let Some(mut quads) = atlas.ensure_element(KEYTOPS, CELL_ART, &dat_root, &mut images)
+        else {
+            break;
+        };
+        if slot == PARTNER_TINTED_SLOT {
+            tint(&mut quads, FOCUS_TINT);
+        }
+        let quads = crate::ui_element_atlas::merge_flush_quads(quads, &mut images);
+        commands
+            .entity(parent.parent())
+            .insert((BorderColor::all(Color::NONE), BackgroundColor(Color::NONE)));
+        commands
+            .entity(art)
+            .insert(TradeArtLoaded)
+            .with_children(|layer| {
+                crate::ui_element_atlas::spawn_element_quads(layer, quads, additive.as_deref_mut())
+            });
     }
     for (art, &TradeArt(focus), parent) in &arts {
         let cell = parent.parent();
@@ -1558,8 +1598,8 @@ pub(crate) fn update_trade_window(
             TradeRole::CellLabel(TradeFocus::Cancel) if cancel_art => (String::new(), theme::TEXT),
             TradeRole::CellLabel(TradeFocus::Cancel) => ("Cancel".to_string(), theme::TEXT),
             TradeRole::CellLabel(TradeFocus::Slot(i)) => match trade.slots[i] {
-                Some(item) if item.count > 1 => (item.count.to_string(), theme::TEXT),
-                _ => (String::new(), theme::TEXT),
+                Some(item) => (cell_count(item.item_no, item.count.into()), theme::TEXT),
+                None => (String::new(), theme::TEXT),
             },
             TradeRole::RowName(i) => match rows.get(start + i) {
                 Some(item) => {
@@ -1589,10 +1629,10 @@ pub(crate) fn update_trade_window(
                 name_color(snap.player_trade.their_lock),
             ),
             TradeRole::PartnerGil => (format!("{} G", theirs[0].count), theme::TEXT),
-            TradeRole::PartnerCount(i) => match theirs[i + 1].count {
-                n if n > 1 => (n.to_string(), theme::TEXT),
-                _ => (String::new(), theme::TEXT),
-            },
+            TradeRole::PartnerCount(i) => {
+                let slot = &theirs[i + 1];
+                (cell_count(slot.item_no, slot.count), theme::TEXT)
+            }
             TradeRole::DetailName if shown_worn => {
                 (detail_name.clone(), crate::hud::item_ui::EQUIPPED)
             }
@@ -1676,6 +1716,56 @@ mod tests {
         let bar = crate::ui_element_atlas::merge_flush_quads(gil, &mut images);
         assert_eq!(bar.len(), 1);
         assert_eq!(bar[0].rect, Rect::new(-2.0, -2.0, 82.0, 14.0));
+    }
+
+    #[test]
+    fn stacking_items_count_from_one() {
+        const HARE_MEAT: u16 = 4358;
+        const ONION_SWORD: u16 = 16534;
+        assert_eq!(cell_count(HARE_MEAT, 1), "1");
+        assert_eq!(cell_count(HARE_MEAT, 12), "12");
+        assert_eq!(cell_count(ONION_SWORD, 1), "");
+        assert_eq!(cell_count(0, 0), "");
+    }
+
+    /// Gated on a retail install (self-skips): partner cells take the own
+    /// grid's cell art, only the first one tinted, and drop the fallback fill.
+    #[test]
+    fn real_dat_partner_cells_take_the_cell_art() {
+        use bevy::ecs::system::RunSystemOnce;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let mut world = World::new();
+        world.insert_resource(crate::ui_element_atlas::UiElementDatRoot(Some(
+            std::sync::Arc::new(root),
+        )));
+        world.init_resource::<crate::ui_element_atlas::UiElementAtlas>();
+        world.init_resource::<Assets<Image>>();
+        let cells: Vec<_> = (0..2)
+            .map(|slot| {
+                let cell = world
+                    .spawn((
+                        BorderColor::all(theme::CELL_EDGE),
+                        BackgroundColor(theme::CELL_BG),
+                    ))
+                    .id();
+                let art = world.spawn((TradePartnerArt(slot), ChildOf(cell))).id();
+                (cell, art)
+            })
+            .collect();
+        world.run_system_once(load_trade_art).unwrap();
+        let colour = |world: &mut World, art: Entity| {
+            let quad = world.get::<Children>(art).expect("cell art spawned")[0];
+            world.get::<ImageNode>(quad).map(|i| i.color)
+        };
+        for &(cell, art) in &cells {
+            assert!(world.get::<TradeArtLoaded>(art).is_some());
+            assert_eq!(world.get::<BackgroundColor>(cell).unwrap().0, Color::NONE);
+        }
+        let first = colour(&mut world, cells[0].1);
+        let second = colour(&mut world, cells[1].1);
+        assert_ne!(first, second, "only the first partner cell is tinted");
     }
 
     #[test]
