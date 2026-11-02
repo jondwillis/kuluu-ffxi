@@ -15,7 +15,8 @@ impl Plugin for DeathUiPlugin {
         app.init_resource::<DeathPromptSelection>()
             .add_systems(
                 Update,
-                death_input_system
+                (close_windows_on_ko, death_input_system)
+                    .chain()
                     .after(handle_input_system)
                     .before(super::text_input_system)
                     .run_if(in_state(AppPhase::InGame)),
@@ -25,6 +26,21 @@ impl Plugin for DeathUiPlugin {
                 OnExit(AppPhase::InGame),
                 kuluu_render::hud::death_prompt::drain_death_prompt_selection,
             );
+    }
+}
+
+/// A KO closes every window but chat, as the reference drops the main menu,
+/// Items and Trade at once and ignores its menu key while KO. Runs after the
+/// world handler, so a menu opened this frame never draws. Trade's owner
+/// cancels a player trade itself.
+fn close_windows_on_ko(scene_state: Res<SceneState>, mut mode: ResMut<InputMode>) {
+    if is_dead(&scene_state)
+        && !matches!(
+            *mode,
+            InputMode::World | InputMode::Chat(_) | InputMode::Dialog(_)
+        )
+    {
+        *mode = InputMode::World;
     }
 }
 
@@ -190,6 +206,26 @@ mod plugin_tests {
 
     fn sent(rx: &mut tokio::sync::mpsc::Receiver<AgentCommand>) -> Vec<AgentCommand> {
         std::iter::from_fn(|| rx.try_recv().ok()).collect()
+    }
+
+    /// A KO closes an open menu, as the reference does, and leaves chat open.
+    #[test]
+    fn a_ko_closes_the_menu_but_not_chat() {
+        let (mut app, _rx) = app(true);
+        app.insert_resource(InputMode::Menu(kuluu_render::input_mode::MenuStack::root()));
+        app.update();
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        app.insert_resource(InputMode::Chat(
+            kuluu_render::input_mode::ChatBuffer::empty(),
+        ));
+        app.update();
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::Chat(_)
+        ));
     }
 
     /// Down selects Yes, Enter answers once; the world handler sees neither key.

@@ -25,6 +25,7 @@ impl Plugin for TradeUiPlugin {
             // target pick. Keys go first, so the key that opens Trade does not
             // also act in the pane.
             (
+                cancel_trade_on_ko_system,
                 trade_key_system,
                 trade_request_system,
                 player_trade_sync_system,
@@ -36,6 +37,29 @@ impl Plugin for TradeUiPlugin {
         )
         .add_systems(OnExit(AppPhase::InGame), release_trade);
     }
+}
+
+/// A KO ends the trade from this side. The server keeps a player trade open
+/// for a KO'd player, while the reference client cancels it at once, and the
+/// server then tells both players they cannot trade. An NPC trade just closes.
+fn cancel_trade_on_ko_system(
+    cmd_tx: Res<CommandTx>,
+    mut scene_state: ResMut<SceneState>,
+    mut trade: ResMut<TradeState>,
+) {
+    if !trade.open || !kuluu_render::hud::death_prompt::is_dead(&scene_state) {
+        return;
+    }
+    if trade.player {
+        let cancel = AgentCommand::TradeRespond {
+            response: kuluu_session::state::TradeResponse::Cancel,
+        };
+        if let Err(err) = cmd_tx.0.try_send(cancel) {
+            tracing::warn!(error = %err, "player trade cancel not queued");
+            push_system_chat_line(&mut scene_state, TRADE_SUBMIT_NOT_QUEUED.into());
+        }
+    }
+    trade.reset();
 }
 
 /// Player trade bookkeeping between the session snapshot and the pane.
@@ -654,6 +678,7 @@ mod tests {
             .add_systems(
                 Update,
                 (
+                    cancel_trade_on_ko_system,
                     trade_key_system,
                     trade_request_system,
                     player_trade_sync_system,
@@ -705,6 +730,47 @@ mod tests {
             act_index: 0x403,
         });
         app.update();
+    }
+
+    /// A KO with the player pane open sends the cancel and closes the pane;
+    /// the server would otherwise keep the trade open for the partner.
+    #[test]
+    fn a_ko_cancels_the_player_trade() {
+        let (cmd_tx, mut cmd_rx) = tokio::sync::mpsc::channel::<AgentCommand>(8);
+        let mut app = player_app(cmd_tx);
+        open_player_pane(&mut app);
+        assert!(app.world().resource::<TradeState>().open);
+        while cmd_rx.try_recv().is_ok() {}
+        let mut scene = app.world_mut().resource_mut::<SceneState>();
+        scene.snapshot.self_char_id = Some(1);
+        scene.snapshot.party = vec![kuluu_snapshot::PartyMember {
+            id: 1,
+            act_index: 0,
+            name: None,
+            hp: 0,
+            mp: 0,
+            tp: 0,
+            hp_pct: 0,
+            mp_pct: 0,
+            zone_no: 0,
+            main_job: 0,
+            main_job_lv: 0,
+            sub_job: 0,
+            sub_job_lv: 0,
+            is_party_leader: false,
+            is_alliance_leader: false,
+            party_no: 0,
+            in_mog_house: false,
+        }];
+        app.update();
+        assert!(!app.world().resource::<TradeState>().open);
+        let sent: Vec<_> = std::iter::from_fn(|| cmd_rx.try_recv().ok()).collect();
+        assert_eq!(
+            sent,
+            [AgentCommand::TradeRespond {
+                response: kuluu_session::state::TradeResponse::Cancel,
+            }]
+        );
     }
 
     /// zdd.21 spec 1: root Trade on a player sends the request, posts the
