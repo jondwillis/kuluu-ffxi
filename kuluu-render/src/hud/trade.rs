@@ -79,11 +79,11 @@ impl TradeState {
         self.picker.is_none() && self.selector.is_none()
     }
 
-    /// Whether `focus` draws its focused art. It stays while the price is
-    /// specified, though the pointer hides (reference r05-enter,
-    /// kuluu-next-zdd.14.5).
+    /// Whether `focus` draws its focused art. It stays while the item list
+    /// or the price counter is open, though the pointer hides (reference
+    /// 17f frame 68 and r05-enter, kuluu-next-zdd.14.5, zdd.14.6).
     pub fn shows_focused_art(&self, focus: TradeFocus) -> bool {
-        focus == self.focus && self.picker.is_none()
+        focus == self.focus
     }
 
     pub fn open(target_id: u32) -> Self {
@@ -1814,7 +1814,7 @@ mod tests {
     }
 
     #[test]
-    fn the_gil_field_keeps_its_focused_art_while_the_price_is_specified() {
+    fn focused_art_stays_while_the_list_or_counter_owns_the_cursor() {
         let mut trade = TradeState::open(1);
         trade.focus = TradeFocus::Gil;
         assert!(trade.shows_focused_art(TradeFocus::Gil));
@@ -1823,8 +1823,10 @@ mod tests {
         assert!(trade.shows_focused_art(TradeFocus::Gil));
         assert!(!trade.shows_focused_art(TradeFocus::Ok));
         trade.selector = None;
+        trade.focus = TradeFocus::Slot(0);
         trade.picker = Some(0);
-        assert!(!trade.shows_focused_art(TradeFocus::Gil));
+        assert!(!trade.cursor_shown());
+        assert!(trade.shows_focused_art(TradeFocus::Slot(0)));
     }
 
     fn snap() -> SceneSnapshot {
