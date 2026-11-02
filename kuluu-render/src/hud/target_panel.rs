@@ -80,6 +80,68 @@ pub struct TargetDetailsRow;
 #[derive(Component)]
 pub struct TargetMarkerIcon;
 
+#[derive(Component)]
+pub(super) struct TargetLockRow;
+
+#[derive(Component)]
+pub(super) struct TargetLockArrow(usize);
+
+const LOCK_COLOR: Color = Color::srgb(1.0, 0.25, 0.25);
+const LOCK_LABEL: &str = "Locked";
+
+fn spawn_lock_arrow(parent: &mut ChildSpawnerCommands, index: usize) {
+    parent.spawn((
+        TargetLockArrow(index),
+        Node {
+            width: Val::Px(10.0),
+            height: Val::Px(12.0),
+            flex_shrink: 0.0,
+            ..default()
+        },
+        Visibility::Hidden,
+    ));
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(super) fn update_target_lock_art_system(
+    mut commands: Commands,
+    target: Res<Target>,
+    lock_on: Res<LockOn>,
+    mut atlas: ResMut<crate::ui_element_atlas::UiElementAtlas>,
+    dat_root: Res<crate::ui_element_atlas::UiElementDatRoot>,
+    mut images: ResMut<Assets<Image>>,
+    mut rows: Query<&mut Node, With<TargetLockRow>>,
+    arrows: Query<(Entity, &TargetLockArrow, Has<ImageNode>)>,
+) {
+    let locked = target.id.is_some() && lock_on.target_id == target.id;
+    for mut row in &mut rows {
+        let display = if locked { Display::Flex } else { Display::None };
+        if row.display != display {
+            row.display = display;
+        }
+    }
+    if !locked {
+        return;
+    }
+    for (entity, arrow, loaded) in &arrows {
+        if loaded {
+            continue;
+        }
+        if let Some(quad) = atlas
+            .ensure_element("menu    numctrl", arrow.0, &dat_root, &mut images)
+            .and_then(|quads| quads.into_iter().next())
+        {
+            commands.entity(entity).insert((
+                ImageNode {
+                    color: LOCK_COLOR,
+                    ..ImageNode::new(quad.image)
+                },
+                Visibility::Inherited,
+            ));
+        }
+    }
+}
+
 const MARKER_ICON_GROUP: &str = "font    fontshp ";
 const MARKER_ICON_PX: f32 = 16.0;
 /// In from the frame's right edge and up from its top, inside the border.
@@ -181,7 +243,7 @@ pub fn spawn_target_panel(mut commands: Commands) {
                 Visibility::Hidden,
                 ZIndex(2),
             ));
-            style::spawn_outlined(
+            style::spawn_outlined_wrapped(
                 p,
                 Node::default(),
                 TargetHeader,
@@ -191,11 +253,20 @@ pub fn spawn_target_panel(mut commands: Commands) {
             );
 
             p.spawn((
-                TargetLockBadge,
-                Text::new(""),
-                style::text_font(style::text_size::SMALL),
-                TextColor(theme::CURSOR),
-            ));
+                TargetLockRow,
+                Node {
+                    display: Display::None,
+                    justify_content: JustifyContent::Center,
+                    align_items: AlignItems::Center,
+                    min_width: Val::Px(0.0),
+                    ..default()
+                },
+            ))
+            .with_children(|row| {
+                spawn_lock_arrow(row, 1);
+                style::spawn_outlined(row, Node::default(), TargetLockBadge, "", 12.0, LOCK_COLOR);
+                spawn_lock_arrow(row, 2);
+            });
 
             p.spawn((
                 TargetEngagedBadge,
@@ -428,7 +499,7 @@ pub fn update_target_panel_system(
 
     if let Ok(mut text) = lock_q.single_mut() {
         let want = if lock_on.target_id == Some(target_id) {
-            "🔒 Locked"
+            LOCK_LABEL
         } else {
             ""
         };
@@ -582,6 +653,70 @@ fn hp_color(pct: u8) -> Color {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn lock_label_has_glyphs_in_the_bundled_font() {
+        use ab_glyph::Font as _;
+        let font = ab_glyph::FontArc::try_from_slice(crate::ui_font::DEJAVU_SANS_MONO)
+            .expect("bundled font");
+        assert!(LOCK_LABEL.chars().all(|c| font.glyph_id(c).0 != 0));
+    }
+
+    #[test]
+    fn real_dat_lock_arrows_follow_the_locked_target_without_reloading() {
+        use bevy::ecs::system::RunSystemOnce;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let mut world = World::new();
+        world.insert_resource(crate::ui_element_atlas::UiElementDatRoot(Some(
+            std::sync::Arc::new(root),
+        )));
+        world.init_resource::<crate::ui_element_atlas::UiElementAtlas>();
+        world.init_resource::<Assets<Image>>();
+        world.insert_resource(Target { id: Some(1) });
+        world.init_resource::<LockOn>();
+        world.run_system_once(spawn_target_panel).unwrap();
+        let row = world
+            .query_filtered::<Entity, With<TargetLockRow>>()
+            .single(&world)
+            .unwrap();
+        world
+            .run_system_once(update_target_lock_art_system)
+            .unwrap();
+        assert_eq!(world.get::<Node>(row).unwrap().display, Display::None);
+        assert_eq!(world.resource::<Assets<Image>>().len(), 0);
+
+        world.resource_mut::<LockOn>().target_id = Some(1);
+        world
+            .run_system_once(update_target_lock_art_system)
+            .unwrap();
+        assert_eq!(world.get::<Node>(row).unwrap().display, Display::Flex);
+        assert_eq!(
+            world
+                .query_filtered::<&ImageNode, With<TargetLockArrow>>()
+                .iter(&world)
+                .count(),
+            2
+        );
+        let images = world.resource::<Assets<Image>>().len();
+        world.resource_mut::<LockOn>().target_id = Some(2);
+        world
+            .run_system_once(update_target_lock_art_system)
+            .unwrap();
+        assert_eq!(world.get::<Node>(row).unwrap().display, Display::None);
+        world.resource_mut::<Target>().id = Some(2);
+        world
+            .run_system_once(update_target_lock_art_system)
+            .unwrap();
+        assert_eq!(world.get::<Node>(row).unwrap().display, Display::Flex);
+        assert_eq!(world.resource::<Assets<Image>>().len(), images);
+        world.resource_mut::<Target>().id = None;
+        world
+            .run_system_once(update_target_lock_art_system)
+            .unwrap();
+        assert_eq!(world.get::<Node>(row).unwrap().display, Display::None);
+    }
     use kuluu_snapshot::Vec3;
 
     fn ent(name: &str, kind: EntityKind, hp: Option<u8>, x: f32) -> WireEntity {

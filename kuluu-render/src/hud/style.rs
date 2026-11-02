@@ -80,29 +80,79 @@ pub fn spawn_outlined(
     color: Color,
 ) {
     parent.spawn(container).with_children(|outlined| {
-        for (dx, dy) in OUTLINE_OFFSETS {
-            outlined.spawn((
-                OutlineStroke,
-                Text::new(text),
-                text_font(size).with_font_smoothing(bevy::text::FontSmoothing::None),
-                TextColor(OUTLINE_STROKE),
-                TextLayout::no_wrap(),
-                Node {
-                    position_type: PositionType::Absolute,
-                    left: Val::Px(dx),
-                    top: Val::Px(dy),
-                    ..default()
-                },
-            ));
-        }
+        spawn_outline_layers(outlined, main, text, size, color, false);
+    });
+}
+
+/// Wraps outlined text to the parent's content width, including unbroken words.
+/// All layers share bounds. Keep the container height automatic for vertical growth.
+pub fn spawn_outlined_wrapped(
+    parent: &mut ChildSpawnerCommands,
+    mut container: Node,
+    main: impl Bundle,
+    text: &str,
+    size: f32,
+    color: Color,
+) {
+    container.width = Val::Percent(100.0);
+    container.min_width = Val::Px(0.0);
+    container.max_width = Val::Percent(100.0);
+    parent.spawn(container).with_children(|outer| {
+        outer.spawn(bounded_text_node()).with_children(|outlined| {
+            spawn_outline_layers(outlined, main, text, size, color, true);
+        });
+    });
+}
+
+fn bounded_text_node() -> Node {
+    Node {
+        width: Val::Percent(100.0),
+        min_width: Val::Px(0.0),
+        max_width: Val::Percent(100.0),
+        flex_shrink: 1.0,
+        ..default()
+    }
+}
+
+fn spawn_outline_layers(
+    outlined: &mut ChildSpawnerCommands,
+    main: impl Bundle,
+    text: &str,
+    size: f32,
+    color: Color,
+    wrap: bool,
+) {
+    let layout = if wrap {
+        TextLayout::linebreak(bevy::text::LineBreak::WordOrCharacter)
+    } else {
+        TextLayout::no_wrap()
+    };
+    for (dx, dy) in OUTLINE_OFFSETS {
         outlined.spawn((
-            main,
+            OutlineStroke,
             Text::new(text),
             text_font(size).with_font_smoothing(bevy::text::FontSmoothing::None),
-            TextColor(color),
-            TextLayout::no_wrap(),
+            TextColor(OUTLINE_STROKE),
+            layout,
+            Node {
+                position_type: PositionType::Absolute,
+                left: Val::Px(dx),
+                right: if wrap { Val::Px(-dx) } else { Val::Auto },
+                top: Val::Px(dy),
+                ..default()
+            },
         ));
-    });
+    }
+    let mut foreground = outlined.spawn((
+        main,
+        Text::new(text),
+        text_font(size).with_font_smoothing(bevy::text::FontSmoothing::None),
+        TextColor(color),
+        layout,
+    ));
+    if wrap {
+        foreground.insert(bounded_text_node());
+    }
 }
 
 /// Full-width, centered holder for a panel title on the top rule.

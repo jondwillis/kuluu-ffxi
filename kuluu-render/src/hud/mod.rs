@@ -430,6 +430,7 @@ impl Plugin for HudPlugin {
                 party_frame::update_party_dist_text_system,
                 party_frame::update_party_row_pointer_system,
                 target_panel::update_target_marker_system,
+                target_panel::update_target_lock_art_system,
             )
                 .after(party_frame::update_party_frame_system),
         );
