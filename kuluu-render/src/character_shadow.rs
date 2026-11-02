@@ -659,6 +659,40 @@ mod tests {
     use super::*;
 
     #[test]
+    fn the_enhanced_shadow_map_owner_hides_the_baseline_shadow() {
+        use bevy::ecs::system::RunSystemOnce;
+        let mut world = World::new();
+        world.init_resource::<Time>();
+        world.init_resource::<Assets<Mesh>>();
+        world.init_resource::<MzbCollisionGeometry>();
+        world.insert_resource(crate::graphics_settings::GraphicsSettings {
+            character_shadow_cast: true,
+            ..default()
+        });
+        world.spawn((OperatorCamera, GlobalTransform::default()));
+        let blob = world.spawn(Visibility::Inherited).id();
+        let silhouette = world.spawn(Visibility::Inherited).id();
+        let camera = world.spawn((Camera::default(), Transform::default())).id();
+        world.insert_resource(CharacterShadowAssets {
+            ready: Some(ShadowEntities {
+                blob_mesh: Handle::default(),
+                blob,
+                silhouette_mesh: Handle::default(),
+                silhouette,
+                camera,
+            }),
+            tried: true,
+        });
+        world.run_system_once(update_character_shadows).unwrap();
+        assert_eq!(world.get::<Visibility>(blob), Some(&Visibility::Hidden));
+        assert_eq!(
+            world.get::<Visibility>(silhouette),
+            Some(&Visibility::Hidden)
+        );
+        assert!(!world.get::<Camera>(camera).unwrap().is_active);
+    }
+
+    #[test]
     fn the_model_light_steers_the_shadow_even_with_a_dark_sun() {
         use bevy::ecs::system::RunSystemOnce;
         let mut world = World::new();
