@@ -2535,6 +2535,7 @@ fn simple_water_material(texture: Handle<Image>) -> crate::ffxi_zone_material::F
             depth_write: false,
             // A reconstructed plane over the MZB water height, not a generator mesh.
             generator_stage_chain: false,
+            sky_canopy: crate::ffxi_zone_material::SkyCanopyChain::Off,
         },
     )
 }

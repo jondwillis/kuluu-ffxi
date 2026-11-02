@@ -48,7 +48,7 @@ impl Default for TextureQuality {
 /// The actor (`ffxi_actor_render`) and `dat_vos2` paths have their own,
 /// simpler converters; they are intentional future adopters of this one.
 pub fn decoded_texture_to_image(t: &DecodedTexture, q: TextureQuality) -> Image {
-    convert(t, q, false)
+    convert(t, q, false, true)
 }
 
 /// [`decoded_texture_to_image`] plus [`ffxi_dat::texture::resolve_dxt3_alpha_dither`], for
@@ -59,10 +59,17 @@ pub fn decoded_texture_to_image(t: &DecodedTexture, q: TextureQuality) -> Image 
 /// the whole sky is one 256px texture stretched over the view. Everything else samples at or
 /// below 1:1 and must not pay the filter (kuluu-u5mm).
 pub fn decoded_sky_texture_to_image(t: &DecodedTexture, q: TextureQuality) -> Image {
-    convert(t, q, true)
+    convert(t, q, true, true)
 }
 
-fn convert(t: &DecodedTexture, q: TextureQuality, undither: bool) -> Image {
+/// [`decoded_sky_texture_to_image`] with the stored alpha kept as is. The cloud
+/// canopy's stage table doubles texel alpha itself, so the zone remap's doubling
+/// and its cutout floor would apply twice.
+pub fn decoded_canopy_texture_to_image(t: &DecodedTexture, q: TextureQuality) -> Image {
+    convert(t, q, true, false)
+}
+
+fn convert(t: &DecodedTexture, q: TextureQuality, undither: bool, remap_alpha: bool) -> Image {
     let w = t.width.max(1);
     let h = t.height.max(1);
     let expected = (w as usize) * (h as usize) * 4;
@@ -76,8 +83,10 @@ fn convert(t: &DecodedTexture, q: TextureQuality, undither: bool) -> Image {
     if undither {
         ffxi_dat::texture::resolve_dxt3_alpha_dither(&mut rgba, w, h);
     }
-    for px in rgba.chunks_exact_mut(4) {
-        px[3] = ffxi_alpha_remap(px[3]);
+    if remap_alpha {
+        for px in rgba.chunks_exact_mut(4) {
+            px[3] = ffxi_alpha_remap(px[3]);
+        }
     }
 
     image_with_mips(rgba, w, h, q, has_cutout_alpha(t))

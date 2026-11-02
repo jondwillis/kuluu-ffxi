@@ -28,12 +28,25 @@ import bevy_pbr::render::fog as fog_fns;
 //
 // `tint` is the generator's D3DRS_TEXTUREFACTOR; on the terrain chain it is white.
 //
+// The weather cloud canopies (FFXI_SKY_CANOPY_CHAIN) take neither. The reference
+// draws them unlit through DoD3mDraw's MMB textured table, logged as tss0
+// MODULATE(TEXTURE, TFACTOR) rgb / MODULATE2X alpha and tss1 MODULATE4X(CURRENT,
+// DIFFUSE) on both:
+//     rgb = saturate(4 * vertexColor * saturate(texel * tint))
+//     a   = saturate(4 * vertexAlpha * saturate(2 * texelAlpha * tint.a))
+// with every input as its stored byte / 255.
+//
 // D3D runs these stages on gamma-encoded texels into a non-sRGB target, with the
 // light, vertex colour and tint as stored. So the chain takes the encoded texel
 // and its result is decoded for Bevy's linear target.
 
 // D3DTOP_MODULATE2X's gain. Both retail stage chains are built out of it.
 const D3D_MODULATE_2X: f32 = 2.0;
+// D3DTOP_MODULATE4X's gain, stage 1 of the canopy table.
+const D3D_MODULATE_4X: f32 = 4.0;
+// The mesh carries vertex alpha as byte / 127.5 (ffxi_dat::mmb::VERTEX_ALPHA_DIVISOR);
+// the canopy table wants byte / 255.
+const VERTEX_ALPHA_TO_BYTE_SCALE: f32 = 0.5;
 
 // Fraction of the sun term a fully shadowed fragment keeps. A tuning, not a retail
 // value: retail casts no shadow map over zone geometry at all, so any floor above 0
@@ -196,6 +209,27 @@ fn apply_distance_fog(color: vec4<f32>, world_pos: vec3<f32>) -> vec4<f32> {
     return color;
 }
 
+// The canopy's two stages on gamma-encoded texel and vertex colour.
+fn sky_canopy_stages(texel_g: vec3<f32>, texel_a: f32, vertex: vec4<f32>) -> vec4<f32> {
+    let stage0 = vec4<f32>(
+        saturate(texel_g * tint.rgb),
+        saturate(D3D_MODULATE_2X * texel_a * tint.a),
+    );
+    let diffuse = vec4<f32>(vertex.rgb, vertex.a * VERTEX_ALPHA_TO_BYTE_SCALE);
+    return saturate(D3D_MODULATE_4X * stage0 * diffuse);
+}
+
+// An additive canopy blends SRCALPHA/ONE. Bevy's Add mode is premultiplied, so the
+// shader owes the alpha product and a zero alpha (pbr_functions::premultiply_alpha).
+@if(FFXI_SKY_CANOPY_ADD)
+fn canopy_output(c: vec4<f32>) -> vec4<f32> {
+    return vec4<f32>(c.rgb * c.a, 0.0);
+}
+@if(!FFXI_SKY_CANOPY_ADD)
+fn canopy_output(c: vec4<f32>) -> vec4<f32> {
+    return c;
+}
+
 @fragment
 fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     let has_texture = material_flags.flags.x > 0.5;
@@ -234,19 +268,27 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     let stage0 = saturate(D3D_MODULATE_2X * saturate(lit) * texel_g);
     @if(FFXI_GENERATOR_STAGE_CHAIN)
     let rgb = decode_srgb(saturate(D3D_MODULATE_2X * stage0 * tint.rgb));
-    @if(!FFXI_GENERATOR_STAGE_CHAIN)
+    @if(FFXI_SKY_CANOPY_CHAIN)
+    let canopy = sky_canopy_stages(texel_g, texel.a, in.color);
+    @if(FFXI_SKY_CANOPY_CHAIN)
+    let rgb = decode_srgb(canopy.rgb);
+    @if(!FFXI_GENERATOR_STAGE_CHAIN && !FFXI_SKY_CANOPY_CHAIN)
     let rgb = decode_srgb(saturate(D3D_MODULATE_2X * saturate(lit) * texel_g * tint.rgb));
     // 0x8000 subs (water/glass) emit the blended alpha; everything else opaque.
     var out_alpha = 1.0;
     if (material_flags.flags.y > 0.5) {
         out_alpha = combined_a;
     }
-    var out_color = vec4<f32>(rgb, out_alpha * tint.w);
+    @if(FFXI_SKY_CANOPY_CHAIN)
+    let emitted_alpha = canopy.a;
+    @if(!FFXI_SKY_CANOPY_CHAIN)
+    let emitted_alpha = out_alpha * tint.w;
+    var out_color = vec4<f32>(rgb, emitted_alpha);
     // research/XIClient CMoElem.cpp:542-543: fog is a per-generator render state. The
     // weat/ sky layers that clear it sit past every 0x2F fog distance, so fogging them
     // would swap their colour for the horizon tint outright.
     if (material_flags.flags.z < 0.5) {
         out_color = apply_distance_fog(out_color, in.world_position);
     }
-    return out_color;
+    return canopy_output(out_color);
 }

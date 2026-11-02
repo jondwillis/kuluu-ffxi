@@ -793,6 +793,7 @@ pub fn process_load_mmb_requests(
                         // Placed zone geometry is drawn by the ZoneRenderer, not off a
                         // generator, so it takes the single-MODULATE2X terrain chain.
                         generator_stage_chain: false,
+                        sky_canopy: crate::ffxi_zone_material::SkyCanopyChain::Off,
                     };
 
                     // Generator water (sea sheets): force the translucent blend
@@ -820,6 +821,7 @@ pub fn process_load_mmb_requests(
                                     z_bias_level: 0,
                                     depth_write: false,
                                     generator_stage_chain: true,
+                                    sky_canopy: crate::ffxi_zone_material::SkyCanopyChain::Off,
                                 },
                             )
                             .with_sort_depth_bias(w.sort_bias),

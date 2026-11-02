@@ -84,6 +84,19 @@ pub struct FfxiZoneMaterialKey {
     /// for MMB links via CMoD3mElem.cpp CMoD3mElem::OnDraw `DoMMBDraw`) — twice the gain, and
     /// its TFACTOR is this material's `tint`.
     pub generator_stage_chain: bool,
+    /// The weather cloud canopies' unlit MMB table, which replaces both chains.
+    pub sky_canopy: SkyCanopyChain,
+}
+
+/// Whether a material runs the cloud canopy's stage table, and how it blends.
+/// The reference draws `clod` canopies alpha-blended and the `fine` haze sheet
+/// additively, per each generator's blend byte.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum SkyCanopyChain {
+    #[default]
+    Off,
+    Blend,
+    Add,
 }
 
 impl FfxiZoneMaterialKey {
@@ -95,12 +108,16 @@ impl FfxiZoneMaterialKey {
         z_bias_level: 0,
         depth_write: true,
         generator_stage_chain: false,
+        sky_canopy: SkyCanopyChain::Off,
     };
 }
 
 /// Shader def `specialize` pushes for [`FfxiZoneMaterialKey::generator_stage_chain`];
 /// `zone_ffxi.wesl` matches on it.
 pub const GENERATOR_STAGE_CHAIN_DEF: &str = "FFXI_GENERATOR_STAGE_CHAIN";
+/// Shader defs `specialize` pushes for [`FfxiZoneMaterialKey::sky_canopy`].
+pub const SKY_CANOPY_CHAIN_DEF: &str = "FFXI_SKY_CANOPY_CHAIN";
+pub const SKY_CANOPY_ADD_DEF: &str = "FFXI_SKY_CANOPY_ADD";
 
 const WGPU_FORWARD_DECAL_BIAS: i32 = 1;
 const WGPU_FORWARD_DECAL_SLOPE_SCALE: f32 = 1.0;
@@ -572,6 +589,14 @@ impl Material for FfxiZoneMaterial {
         if rk.generator_stage_chain {
             if let Ok(fragment) = descriptor.fragment_mut() {
                 fragment.shader_defs.push(GENERATOR_STAGE_CHAIN_DEF.into());
+            }
+        }
+        if rk.sky_canopy != SkyCanopyChain::Off {
+            if let Ok(fragment) = descriptor.fragment_mut() {
+                fragment.shader_defs.push(SKY_CANOPY_CHAIN_DEF.into());
+                if rk.sky_canopy == SkyCanopyChain::Add {
+                    fragment.shader_defs.push(SKY_CANOPY_ADD_DEF.into());
+                }
             }
         }
 

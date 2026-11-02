@@ -30,6 +30,8 @@ const SKY_FAR_MARGIN: f32 = 100.0;
 /// geometry.
 pub const SKY_SORT_DEPTH_STARS: f32 = -SKYBOX_RADIUS;
 pub const SKY_SORT_DEPTH_CLOUDS: f32 = SKY_SORT_DEPTH_STARS + SKY_LAYER_SORT_STEP;
+/// A fogged canopy layer draws before the unfogged one over it.
+pub const SKY_SORT_DEPTH_FOGGED_CLOUDS: f32 = SKY_SORT_DEPTH_CLOUDS - SKY_LAYER_SORT_STEP / 2.0;
 
 const SKY_LAYER_SORT_STEP: f32 = 1.0;
 

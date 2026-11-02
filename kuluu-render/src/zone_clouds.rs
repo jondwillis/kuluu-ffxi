@@ -10,17 +10,19 @@ use bevy::prelude::*;
 use ffxi_dat::chunk::{walk_tree, ChunkNode};
 use ffxi_dat::generator::{CloudGeneratorDef, Generator};
 use ffxi_dat::mmb::{self, parse_models};
-use ffxi_dat::particle_gen::KeyFrameTrack;
+use ffxi_dat::particle_gen::{KeyFrameTrack, ParticleBlend, ParticleGeneratorDef};
 use ffxi_dat::texture::{decode_texture, extract_texture_name};
 use ffxi_dat::weather::{weather_type_id_or_default, WeatherTypeId, WEATHER_TYPE_FALLBACK};
 use ffxi_dat::{ChunkKind, DatRoot};
 
 use crate::components::InGameEntity;
-use crate::ffxi_zone_material::{zone_fog_flag, FfxiZoneMaterial};
+use crate::ffxi_zone_material::{zone_fog_flag, FfxiZoneMaterial, SkyCanopyChain};
 use crate::graphics_settings::GraphicsSettings;
 // research/xim ParticleUpdaters.kt: TextureCoordinateUpdater velocities are per rendered frame.
 use crate::scheduler_runtime::RETAIL_FPS;
-use crate::zone_texture::{decoded_sky_texture_to_image, TextureQuality};
+use crate::zone_texture::{
+    decoded_canopy_texture_to_image, decoded_sky_texture_to_image, TextureQuality,
+};
 
 // research/xim EnvironmentManager.kt updateWeatherEffects reads weat/<type>/.
 // Only the cld1/cld2 camera-follow canopies are drawn here; the sun (sun1, attach=0xE)
@@ -109,7 +111,9 @@ impl CloudFade {
 struct CloudLayer {
     // FFXI-space base offset added camera-relative (cld1 [0,0,0] / cld2 [0,30,0]).
     base_position: Vec3,
-    max_alpha: f32,
+    /// The generator's initial colour alpha, which the reference keeps as the
+    /// TEXTUREFACTOR alpha all day (`clod` 0x4E).
+    tfactor_alpha: f32,
     // research/xim TextureCoordinateUpdater: per-frame UV-translate wind velocity.
     uv_scroll: Vec2,
     tracks: CloudColorTracks,
@@ -124,7 +128,7 @@ struct CloudLayerBuild {
     material: Handle<FfxiZoneMaterial>,
     base_position: Vec3,
     scale: Vec3,
-    max_alpha: f32,
+    tfactor_alpha: f32,
     uv_scroll: Vec2,
     tracks: CloudColorTracks,
 }
@@ -256,7 +260,6 @@ fn build_mesh(decrypted: &[u8]) -> Option<(Mesh, f32)> {
 fn build_cloud_layers(
     weat_type: &ChunkNode,
     quality: TextureQuality,
-    opacity: f32,
     meshes: &mut Assets<Mesh>,
     images: &mut Assets<Image>,
     materials: &mut Assets<FfxiZoneMaterial>,
@@ -270,7 +273,7 @@ fn build_cloud_layers(
             continue;
         }
         if let Ok(tex) = decode_texture(c.chunk.data) {
-            let handle = images.add(decoded_sky_texture_to_image(&tex, quality));
+            let handle = images.add(decoded_canopy_texture_to_image(&tex, quality));
             if first_texture.is_none() {
                 first_texture = Some(handle.clone());
             }
@@ -296,6 +299,9 @@ fn build_cloud_layers(
         let Ok(Some(def)) = Generator::parse_cloud_generator(c.chunk.name, c.chunk.data) else {
             continue;
         };
+        let Ok(Some(stages)) = ParticleGeneratorDef::parse(c.chunk.data) else {
+            continue;
+        };
 
         let Some(mesh_chunk) = resolve_mesh_chunk(weat_type, def.linked_id) else {
             continue;
@@ -311,30 +317,19 @@ fn build_cloud_layers(
             .get(&id_str(def.linked_id))
             .or(first_texture.as_ref())
             .cloned();
-        let material = materials.add(cloud_material(texture, def.fog_enabled));
+        let material = materials.add(cloud_material(texture, def.fog_enabled, stages.blend));
 
         out.push(CloudLayerBuild {
             mesh: meshes.add(mesh),
             material,
             base_position: def_base_to_vec(&def),
             scale: layer_scale(&def, half_xz),
-            max_alpha: opacity,
+            tfactor_alpha: stages.init_color[3],
             uv_scroll: Vec2::from_array(def.uv_scroll),
             tracks: resolve_color_tracks(weat_type, &def),
         });
     }
     out
-}
-
-// The cloud generators ship no 0x63 alpha keyframe, so canopy coverage can't be read
-// from the DAT — it's a deliberate per-weather tuning (clear sparse, storm dense).
-fn weather_opacity(want: WeatherTypeId) -> f32 {
-    match &want {
-        b"fine" | b"suny" => 0.35,
-        b"clod" | b"mist" => 0.70,
-        b"rain" | b"thdr" => 0.90,
-        _ => 0.50,
-    }
 }
 
 fn def_base_to_vec(def: &CloudGeneratorDef) -> Vec3 {
@@ -368,9 +363,24 @@ fn id_str(id: [u8; 4]) -> String {
         .to_string()
 }
 
-// Clouds blend over the sky dome, so AlphaMode::Blend with the texture's own alpha.
-fn cloud_material(texture: Option<Handle<Image>>, fog_enabled: bool) -> FfxiZoneMaterial {
+// The canopy runs unlit through the MMB stage table with the ToD tint as its
+// TEXTUREFACTOR, blended as its generator says. The reference draws the fogged
+// layer before the unfogged one, so the fogged layer sorts a half step farther.
+fn cloud_material(
+    texture: Option<Handle<Image>>,
+    fog_enabled: bool,
+    blend: ParticleBlend,
+) -> FfxiZoneMaterial {
     let has_texture = if texture.is_some() { 1.0 } else { 0.0 };
+    let (alpha_mode, sky_canopy) = match blend {
+        ParticleBlend::Additive => (AlphaMode::Add, SkyCanopyChain::Add),
+        ParticleBlend::Blend | ParticleBlend::Subtract => (AlphaMode::Blend, SkyCanopyChain::Blend),
+    };
+    let sort_depth = if fog_enabled {
+        crate::skybox::SKY_SORT_DEPTH_FOGGED_CLOUDS
+    } else {
+        crate::skybox::SKY_SORT_DEPTH_CLOUDS
+    };
     FfxiZoneMaterial::new(
         texture,
         crate::skinned_ffxi_material::FfxiMaterialFlags {
@@ -378,16 +388,13 @@ fn cloud_material(texture: Option<Handle<Image>>, fog_enabled: bool) -> FfxiZone
         },
         Vec4::ONE,
         Vec4::ZERO,
-        AlphaMode::Blend,
-        // Clouds are a canopy hung off a weat/ generator, so they take the two-stage
-        // CMoD3m chain with the ToD `tint` as its TEXTUREFACTOR. Otherwise a synthetic
-        // layer with no DAT render-state word: no cull, no bias.
+        alpha_mode,
         crate::ffxi_zone_material::FfxiZoneMaterialKey {
-            generator_stage_chain: true,
+            sky_canopy,
             ..crate::ffxi_zone_material::FfxiZoneMaterialKey::LEGACY
         },
     )
-    .with_sort_depth_bias(crate::skybox::SKY_SORT_DEPTH_CLOUDS)
+    .with_sort_depth_bias(sort_depth)
 }
 
 fn read_zone_dat(root: &DatRoot, file_id: u32) -> Option<Vec<u8>> {
@@ -446,16 +453,7 @@ fn rebuild_zone_clouds(
         anisotropy: settings.texture_filtering.anisotropy(),
     };
     let layers = weat_type
-        .map(|node| {
-            build_cloud_layers(
-                node,
-                quality,
-                weather_opacity(want),
-                &mut meshes,
-                &mut images,
-                &mut materials,
-            )
-        })
+        .map(|node| build_cloud_layers(node, quality, &mut meshes, &mut images, &mut materials))
         .unwrap_or_default();
 
     // A weather change within the same zone DAT cross-fades the old set out (xim
@@ -488,7 +486,7 @@ fn rebuild_zone_clouds(
                 CloudMesh,
                 CloudLayer {
                     base_position: layer.base_position,
-                    max_alpha: layer.max_alpha,
+                    tfactor_alpha: layer.tfactor_alpha,
                     uv_scroll: layer.uv_scroll,
                     tracks: layer.tracks,
                 },
@@ -555,7 +553,7 @@ fn drive_zone_clouds(
         // here would needlessly rebuild its bind group every frame.
         if let Some(material) = materials.get_mut_untracked(&mat.0) {
             let mut tint = layer.tracks.sample(day_fraction);
-            tint.w *= fade.alpha() * layer.max_alpha;
+            tint.w *= fade.alpha() * layer.tfactor_alpha;
             material.tint = tint;
             // TextureCoordinateUpdater integrates UV velocity over elapsed frames.
             let uv = layer.uv_scroll * frames;
@@ -799,7 +797,7 @@ mod tests {
     fn canopy_material_sorts_at_the_sky_depth_not_on_the_camera() {
         use bevy::pbr::Material;
         assert_eq!(
-            cloud_material(None, false).depth_bias(),
+            cloud_material(None, false, ParticleBlend::Blend).depth_bias(),
             crate::skybox::SKY_SORT_DEPTH_CLOUDS
         );
     }
@@ -811,12 +809,75 @@ mod tests {
     fn canopy_material_carries_the_generator_fog_bit() {
         use crate::ffxi_zone_material::{ZONE_FLAG_FOGGED, ZONE_FLAG_UNFOGGED};
         assert_eq!(
-            cloud_material(None, true).material_flags.flags.z,
+            cloud_material(None, true, ParticleBlend::Blend)
+                .material_flags
+                .flags
+                .z,
             ZONE_FLAG_FOGGED
         );
         assert_eq!(
-            cloud_material(None, false).material_flags.flags.z,
+            cloud_material(None, false, ParticleBlend::Blend)
+                .material_flags
+                .flags
+                .z,
             ZONE_FLAG_UNFOGGED
         );
     }
+
+    /// The `fine` haze sheet adds; `clod` blends. Each takes the canopy table.
+    #[test]
+    fn canopy_material_follows_the_generator_blend() {
+        use bevy::pbr::Material;
+        let add = cloud_material(None, false, ParticleBlend::Additive);
+        assert_eq!(add.alpha_mode(), AlphaMode::Add);
+        assert_eq!(add.render_key.sky_canopy, SkyCanopyChain::Add);
+        let blend = cloud_material(None, false, ParticleBlend::Blend);
+        assert_eq!(blend.alpha_mode(), AlphaMode::Blend);
+        assert_eq!(blend.render_key.sky_canopy, SkyCanopyChain::Blend);
+        assert!(!blend.render_key.generator_stage_chain);
+    }
+
+    #[test]
+    fn the_fogged_canopy_layer_draws_first() {
+        use bevy::pbr::Material;
+        let fogged = cloud_material(None, true, ParticleBlend::Blend).depth_bias();
+        let clear = cloud_material(None, false, ParticleBlend::Blend).depth_bias();
+        assert!(fogged < clear);
+        assert!(fogged > crate::skybox::SKY_SORT_DEPTH_STARS);
+    }
+
+    /// Northern San d'Oria's canopies carry the TEXTUREFACTOR alpha and blend the
+    /// reference logged for them: `clod` 0x4E alpha-blended, the `fine` cld2 sheet
+    /// 58 additive.
+    #[test]
+    fn real_dat_canopy_alpha_and_blend_match_the_reference() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let Some(bytes) = read_zone_dat(&root, NORTHERN_SANDORIA_ZONE_FILE) else {
+            return;
+        };
+        let tree = walk_tree(&bytes);
+        let generator = |want: WeatherTypeId, name: [u8; 4]| {
+            let node = find_weat_type(&tree, want).expect("weather");
+            let chunk = node
+                .children
+                .iter()
+                .find(|c| c.chunk.kind == ChunkKind::Generator as u8 && c.chunk.name == name)
+                .expect("generator");
+            ParticleGeneratorDef::parse(chunk.chunk.data)
+                .unwrap()
+                .unwrap()
+        };
+        for name in [*b"cld1", *b"cld2"] {
+            let def = generator(*b"clod", name);
+            assert_eq!((def.init_color[3] * 255.0).round(), 78.0);
+            assert_eq!(def.blend, ParticleBlend::Blend);
+        }
+        let haze = generator(*b"fine", *b"cld2");
+        assert_eq!((haze.init_color[3] * 255.0).round(), 58.0);
+        assert_eq!(haze.blend, ParticleBlend::Additive);
+    }
+
+    const NORTHERN_SANDORIA_ZONE_FILE: u32 = 331;
 }
