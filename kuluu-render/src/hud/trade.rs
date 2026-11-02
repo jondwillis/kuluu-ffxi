@@ -621,10 +621,6 @@ const GIL_FIELD_BG: Color = Color::srgba(0.62, 0.30, 0.40, 0.9);
 const GIL_BOX_HEIGHT_PX: f32 = 56.0;
 /// The detail box reaches past the list box's right edge (17f frame 68).
 const DETAIL_BOX_PX: f32 = 364.0;
-/// The list cursor's plum bar, pink at the left edge (17f frame 68).
-const ROW_BAR_EDGE: Color = Color::srgb(171.0 / 255.0, 131.0 / 255.0, 175.0 / 255.0);
-const ROW_BAR_BODY: Color = Color::srgb(90.0 / 255.0, 55.0 / 255.0, 100.0 / 255.0);
-const ROW_BAR_TAIL: Color = Color::srgb(55.0 / 255.0, 38.0 / 255.0, 80.0 / 255.0);
 /// `menu    moneyctr` (artifacts/zdd14-sprites-20261031/moneyctr-def.txt):
 /// a 366x56 frame holding the rose field numctrl#0 and the arrows numctrl#2
 /// left, #1 right, #3 down and #4 up, each at its button origin.
@@ -763,34 +759,21 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                 top.spawn((n, bg, bd)).with_children(|list| {
                     for i in 0..TRADE_LIST_ROWS {
                         list.spawn(list_view::row_node()).with_children(|row| {
-                            row.spawn((
-                                TradeRowBar(i),
-                                Node {
-                                    position_type: PositionType::Absolute,
-                                    left: Val::Px(0.0),
-                                    right: Val::Px(0.0),
-                                    top: Val::Px(0.0),
-                                    bottom: Val::Px(0.0),
-                                    ..default()
-                                },
-                                BackgroundGradient::from(LinearGradient::to_right(vec![
-                                    ColorStop::percent(ROW_BAR_EDGE, 0.0),
-                                    ColorStop::percent(ROW_BAR_BODY, 8.0),
-                                    ColorStop::percent(ROW_BAR_TAIL, 100.0),
-                                ])),
-                                Visibility::Hidden,
-                            ));
-                            row.spawn((
-                                TradeRowIcon(i),
-                                Node {
-                                    width: Val::Px(ROW_ICON_PX),
-                                    height: Val::Px(ROW_ICON_PX),
-                                    flex_shrink: 0.0,
-                                    ..default()
-                                },
-                                ImageNode::new(placeholder.clone()),
-                                BackgroundColor(theme::CELL_BG),
-                            ));
+                            row.spawn((TradeRowBar(i), list_view::row_bar()));
+                            row.spawn(list_view::slot_plate()).with_children(|plate| {
+                                plate.spawn((
+                                    TradeRowIcon(i),
+                                    Node {
+                                        position_type: PositionType::Absolute,
+                                        left: Val::Px(-1.0),
+                                        top: Val::Px(-2.0),
+                                        width: Val::Px(ROW_ICON_PX),
+                                        height: Val::Px(ROW_ICON_PX),
+                                        ..default()
+                                    },
+                                    ImageNode::new(placeholder.clone()),
+                                ));
+                            });
                             row.spawn(list_view::row_label_clip()).with_children(|col| {
                                 col.spawn((
                                     TradeText(TradeRole::RowName(i)),

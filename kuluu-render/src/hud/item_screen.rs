@@ -281,6 +281,10 @@ pub(crate) struct ItemIcon(IconSlot);
 #[derive(Component, Clone, Copy)]
 pub(crate) struct ItemListRow(usize);
 
+/// The cursor bar behind list row `i`.
+#[derive(Component, Clone, Copy)]
+pub(crate) struct ItemRowBar(usize);
+
 #[derive(Component)]
 pub(crate) struct ItemScrollTrack;
 
@@ -517,41 +521,47 @@ fn spawn_list_box(col: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
             ..default()
         })
         .with_children(|list| {
+            // The reference draws all ten rows, empty slots included
+            // (artifacts/kuluu-swr-alpha-20261101/c1.png, kuluu-next-dh4).
             for i in 0..ITEM_LIST_ROWS {
                 list.spawn((
                     ItemListRow(i),
                     Button,
                     Hovered::default(),
-                    Node {
-                        display: Display::None,
-                        ..list_view::row_node()
-                    },
+                    list_view::row_node(),
                 ))
                 .with_children(|row| {
-                    row.spawn((
-                        ItemIcon(IconSlot::ListRow(i)),
-                        Node {
-                            width: Val::Px(ROW_ICON_PX),
-                            height: Val::Px(ROW_ICON_PX),
-                            flex_shrink: 0.0,
-                            display: Display::None,
-                            ..default()
-                        },
-                        ImageNode::new(placeholder.clone()),
-                    ))
-                    .with_children(|icon| {
-                        let placement = Node {
-                            position_type: PositionType::Absolute,
-                            left: Val::Px(0.0),
-                            top: Val::Px(-2.0),
-                            display: Display::None,
-                            ..default()
-                        };
-                        item_grid::spawn_stack_count(
-                            icon,
-                            ItemText(ItemRole::ListBadge(i)),
-                            placement,
-                        );
+                    row.spawn((ItemRowBar(i), list_view::row_bar()));
+                    row.spawn(list_view::slot_plate()).with_children(|plate| {
+                        // The icon covers the whole slot, bevel included.
+                        plate
+                            .spawn((
+                                ItemIcon(IconSlot::ListRow(i)),
+                                Node {
+                                    position_type: PositionType::Absolute,
+                                    left: Val::Px(-1.0),
+                                    top: Val::Px(-2.0),
+                                    width: Val::Px(ROW_ICON_PX),
+                                    height: Val::Px(ROW_ICON_PX),
+                                    display: Display::None,
+                                    ..default()
+                                },
+                                ImageNode::new(placeholder.clone()),
+                            ))
+                            .with_children(|icon| {
+                                let placement = Node {
+                                    position_type: PositionType::Absolute,
+                                    left: Val::Px(0.0),
+                                    top: Val::Px(-2.0),
+                                    display: Display::None,
+                                    ..default()
+                                };
+                                item_grid::spawn_stack_count(
+                                    icon,
+                                    ItemText(ItemRole::ListBadge(i)),
+                                    placement,
+                                );
+                            });
                     });
                     row.spawn(list_view::row_label_clip()).with_children(|col| {
                         col.spawn((
@@ -712,16 +722,10 @@ pub(crate) fn update_item_screen(
     dat_root: Res<ItemDatRoot>,
     mut icon_cache: ResMut<ItemIconCache>,
     mut images: ResMut<Assets<Image>>,
-    mut listrow_q: Query<(&ItemListRow, &mut Node), (Without<ItemText>, Without<ItemIcon>)>,
+    mut bars: Query<(&ItemRowBar, &mut Visibility)>,
     mut badges_q: Query<&mut DetailBadges, With<ItemDetailBadges>>,
-    mut text_q: Query<
-        (&ItemText, &mut Text, &mut TextColor, &mut Node),
-        (Without<ItemIcon>, Without<ItemListRow>),
-    >,
-    mut icon_q: Query<
-        (&ItemIcon, &mut Node, &mut ImageNode),
-        (Without<ItemText>, Without<ItemListRow>),
-    >,
+    mut text_q: Query<(&ItemText, &mut Text, &mut TextColor, &mut Node), Without<ItemIcon>>,
+    mut icon_q: Query<(&ItemIcon, &mut Node, &mut ImageNode), Without<ItemText>>,
 ) {
     let Some(screen_mode) = item_screen_mode(&mode) else {
         return;
@@ -794,8 +798,16 @@ pub(crate) fn update_item_screen(
         None => OPTIONS_SORT_LABEL.to_string(),
     };
 
-    for (row, mut node) in listrow_q.iter_mut() {
-        set_display(&mut node, start + row.0 < total);
+    let list_focused = matches!(*focus, ItemMenuFocus::List | ItemMenuFocus::Move { .. });
+    for (bar, mut visibility) in bars.iter_mut() {
+        let want = if list_focused && start + bar.0 == cursor && cursor < total {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        };
+        if *visibility != want {
+            *visibility = want;
+        }
     }
 
     for (tag, mut text, mut color, mut node) in text_q.iter_mut() {
@@ -915,29 +927,24 @@ fn role_value(
             }
             match rows.get(list_idx) {
                 Some(entry) => {
-                    let is_cursor = list_idx == cursor;
                     let picked = match *focus {
                         ItemMenuFocus::Move { picked: Some(slot) } => {
                             menu::item_row_slot(entry) == Some(slot)
                         }
                         _ => false,
                     };
-                    // Worn rows stay green under the cursor (zdd15 frame 06).
+                    // The row bar marks the cursor; text keeps its colour, and
+                    // worn rows stay green (zdd15 frame 06, kuluu-next-dh4).
                     let color = if picked {
                         PICKED
                     } else if equipped.get(list_idx) == Some(&true) {
                         item_ui::EQUIPPED
-                    } else if is_cursor {
-                        theme::CURSOR
                     } else if unusable.get(list_idx) == Some(&true) {
                         theme::MUTED
                     } else {
                         theme::TEXT
                     };
-                    plain(
-                        format!("{}{}", cursor_prefix(is_cursor), entry.label),
-                        color,
-                    )
+                    plain(entry.label.clone(), color)
                 }
                 None => hidden(),
             }
@@ -1227,6 +1234,42 @@ fn reset_list_cursor(mode: &mut InputMode) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_cursor_row_keeps_its_label_and_colour() {
+        let row = |item_no, index| DynamicMenuRow {
+            label: format!("item {item_no}"),
+            action: menu::DynamicMenuAction::OpenItemAction {
+                container: 0,
+                index,
+                item_no,
+            },
+        };
+        let rows = [row(16534, 5), row(536, 6)];
+        let value = |i, equipped: &[bool]| {
+            role_value(
+                ItemRole::ListRowText(i),
+                &rows,
+                &[1, 1],
+                0,
+                0,
+                "",
+                &[],
+                "",
+                &ItemMenuFocus::List,
+                &[false, false],
+                equipped,
+            )
+        };
+        let cursor = value(0, &[false, false]);
+        assert_eq!(cursor.text, "item 16534", "no cursor glyph");
+        assert_eq!(cursor.color, theme::TEXT);
+        assert_eq!(value(0, &[true, false]).color, item_ui::EQUIPPED);
+        assert!(
+            !value(2, &[false, false]).visible,
+            "empty rows carry no text"
+        );
+    }
 
     #[test]
     fn viewport_scrolls_one_row_when_cursor_leaves_the_page() {

@@ -20,6 +20,12 @@ pub const ROW_HEIGHT_PX: f32 = ROW_ICON_PX;
 
 const ROW_GAP_PX: f32 = 5.0;
 
+/// The list cursor's plum bar, pink at the left edge (17f frame 68; Items in
+/// artifacts/kuluu-swr-alpha-20261101/c1.png).
+const ROW_BAR_EDGE: Color = Color::srgb(171.0 / 255.0, 131.0 / 255.0, 175.0 / 255.0);
+const ROW_BAR_BODY: Color = Color::srgb(90.0 / 255.0, 55.0 / 255.0, 100.0 / 255.0);
+const ROW_BAR_TAIL: Color = Color::srgb(55.0 / 255.0, 38.0 / 255.0, 80.0 / 255.0);
+
 const SCROLLBAR_WIDTH_PX: f32 = 4.0;
 
 /// First visible row of a list. Retail scrolls one row when the cursor leaves
@@ -94,6 +100,60 @@ pub fn row_node() -> Node {
 /// its own glyphs. Text reports its whole width as its basis, so the basis
 /// starts at 0 or a long name would take the fixed columns' space instead of
 /// being clipped.
+/// The grey bevelled slot under each row icon, measured from the reference
+/// Items list (artifacts/kuluu-swr-alpha-20261101/c1.png, kuluu-next-dh4).
+const SLOT_FACE: Color = Color::srgb(107.0 / 255.0, 106.0 / 255.0, 117.0 / 255.0);
+const SLOT_TOP: Color = Color::srgb(57.0 / 255.0, 56.0 / 255.0, 66.0 / 255.0);
+const SLOT_LEFT: Color = Color::srgb(62.0 / 255.0, 60.0 / 255.0, 71.0 / 255.0);
+const SLOT_RIGHT: Color = Color::srgb(144.0 / 255.0, 143.0 / 255.0, 154.0 / 255.0);
+const SLOT_BOTTOM: Color = Color::srgb(120.0 / 255.0, 121.0 / 255.0, 131.0 / 255.0);
+
+/// A row's icon slot. Rows without an item show it empty.
+pub fn slot_plate() -> (Node, BackgroundColor, BorderColor) {
+    (
+        Node {
+            width: Val::Px(ROW_ICON_PX),
+            height: Val::Px(ROW_ICON_PX),
+            flex_shrink: 0.0,
+            border: UiRect {
+                left: Val::Px(1.0),
+                right: Val::Px(1.0),
+                top: Val::Px(2.0),
+                bottom: Val::Px(1.0),
+            },
+            ..default()
+        },
+        BackgroundColor(SLOT_FACE),
+        BorderColor {
+            top: SLOT_TOP,
+            right: SLOT_RIGHT,
+            bottom: SLOT_BOTTOM,
+            left: SLOT_LEFT,
+        },
+    )
+}
+
+/// The cursor bar behind a row, hidden until its row holds the cursor. Spawn
+/// it first so the row's icon and label draw over it.
+pub fn row_bar() -> (Node, BackgroundGradient, Visibility) {
+    (
+        Node {
+            position_type: PositionType::Absolute,
+            left: Val::Px(0.0),
+            right: Val::Px(0.0),
+            top: Val::Px(0.0),
+            bottom: Val::Px(0.0),
+            ..default()
+        },
+        BackgroundGradient::from(LinearGradient::to_right(vec![
+            ColorStop::percent(ROW_BAR_EDGE, 0.0),
+            ColorStop::percent(ROW_BAR_BODY, 8.0),
+            ColorStop::percent(ROW_BAR_TAIL, 100.0),
+        ])),
+        Visibility::Hidden,
+    )
+}
+
 pub fn row_label_clip() -> Node {
     Node {
         flex_grow: 1.0,
