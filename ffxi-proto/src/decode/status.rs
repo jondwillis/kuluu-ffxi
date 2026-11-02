@@ -35,6 +35,12 @@ pub struct CharStatus {
     /// (vendor/server/src/map/zone_entities.cpp) — this packet is the only channel.
     /// vendor/server/src/map/packets/char_status.cpp.
     pub allegiance: u8,
+    /// Self New Adventurer marker: `Flags3.NewCharacterFlag`
+    /// (vendor/server/src/map/packets/char_status.cpp). Retail stores it in the
+    /// same actor bit that 0x0D's `flags3::NEW_CHARACTER` feeds for other players
+    /// (research/XIClient/src/XIClient/source/Game/Net/Packets/s2c/0x037.cpp
+    /// `Field38Flags.BIT_3`).
+    pub new_character: bool,
 }
 
 impl CharStatus {
@@ -59,6 +65,10 @@ impl CharStatus {
     /// char_status.cpp `flags2_t`.
     pub(crate) const BALLISTA_FLG_SHIFT: u32 = 21;
     pub(crate) const BALLISTA_FLG_MASK: u32 = 0xFF;
+    /// The `Flags3` byte holding `NewCharacterFlag` at bit 3; retail's 0x037.h
+    /// static_asserts `Field38Flags` at body 0x34.
+    pub(crate) const FLAGS3_OFFSET: usize = 0x34;
+    pub(crate) const NEW_CHARACTER_BIT: u8 = 1 << 3;
     /// `field_57`, the byte the disassembly's own struct puts right before
     /// `Field58Flags` (research/XIClient/src/XIClient/include/Game/Net/Packets/s2c/0x037.h
     /// static_asserts), which LSB fills from the mount effect's power.
@@ -85,6 +95,7 @@ impl CharStatus {
             mount_id: body.get(Self::MOUNT_ID_OFFSET).copied().unwrap_or(0),
             allegiance: ((rd(Self::FLAGS2_OFFSET) >> Self::BALLISTA_FLG_SHIFT)
                 & Self::BALLISTA_FLG_MASK) as u8,
+            new_character: body[Self::FLAGS3_OFFSET] & Self::NEW_CHARACTER_BIT != 0,
         })
     }
 
@@ -616,6 +627,7 @@ mod char_status_tests {
                 speed: 0,
                 mount_id: 0,
                 allegiance: 0,
+                new_character: false,
             }
             .seconds_until_homepoint()
         };
@@ -687,6 +699,17 @@ mod char_status_tests {
         body[CharStatus::SPEED_OFFSET..CharStatus::SPEED_OFFSET + 2]
             .copy_from_slice(&0x0032u16.to_le_bytes());
         assert_eq!(CharStatus::decode(&body).unwrap().speed, 50);
+    }
+
+    #[test]
+    fn char_status_decodes_the_self_new_character_flag() {
+        let mut body = vec![0u8; CharStatus::MIN_LEN];
+        assert!(!CharStatus::decode(&body).unwrap().new_character);
+        // LfgMaster, Trial and Silence share the byte and must not read as the flag.
+        body[CharStatus::FLAGS3_OFFSET] = 0b0000_0111;
+        assert!(!CharStatus::decode(&body).unwrap().new_character);
+        body[CharStatus::FLAGS3_OFFSET] = 0b0000_1000;
+        assert!(CharStatus::decode(&body).unwrap().new_character);
     }
 
     #[test]

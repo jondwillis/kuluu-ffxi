@@ -1488,6 +1488,7 @@ fn handle_sub_packet(
                             kind: None,
                             hp_pct: None,
                             allegiance: None,
+                            new_character: None,
                         });
                     }
                 }
@@ -1523,6 +1524,7 @@ fn handle_sub_packet(
                         kind: Some(EntityKind::Pet),
                         hp_pct: Some(pet.hp_pct),
                         allegiance: None,
+                        new_character: None,
                     });
                 }
             }
@@ -1717,6 +1719,7 @@ fn handle_sub_packet(
                         kind: None,
                         hp_pct: None,
                         allegiance: Some(cs.allegiance),
+                        new_character: Some(cs.new_character),
                     });
                 }
             }

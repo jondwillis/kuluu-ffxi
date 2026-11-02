@@ -1176,6 +1176,7 @@ fn entity_patched_by_id_sets_name_on_existing_entity() {
         kind: Some(EntityKind::Pet),
         hp_pct: None,
         allegiance: None,
+        new_character: None,
     });
     assert_eq!(s.entities[0].name.as_deref(), Some("Mihli Aliapoh"));
     assert_eq!(s.entities[0].kind, EntityKind::Pet);
@@ -1197,6 +1198,7 @@ fn entity_patched_by_act_index_resolves_when_id_unknown() {
         kind: Some(EntityKind::Pet),
         hp_pct: Some(75),
         allegiance: None,
+        new_character: None,
     });
     assert_eq!(s.entities[0].name.as_deref(), Some("Crab Familiar"));
     assert_eq!(s.entities[0].kind, EntityKind::Pet);
@@ -1222,6 +1224,7 @@ fn entity_patched_allegiance_materializes_flags_and_preserves_the_rest() {
         kind: None,
         hp_pct: None,
         allegiance: Some(9),
+        new_character: None,
     });
     assert!(changed);
     let flags = s.entities[0].char_flags.expect("materialized by the patch");
@@ -1235,6 +1238,7 @@ fn entity_patched_allegiance_materializes_flags_and_preserves_the_rest() {
             kind: None,
             hp_pct: None,
             allegiance: Some(9),
+            new_character: None,
         }),
         "a repeat of the same value is a no-op fold"
     );
@@ -1246,12 +1250,40 @@ fn entity_patched_allegiance_materializes_flags_and_preserves_the_rest() {
         kind: None,
         hp_pct: None,
         allegiance: Some(3),
+        new_character: None,
     });
     let flags = s.entities[0].char_flags.expect("still materialized");
     assert_eq!(
         flags.allegiance, 3,
         "a later value updates in place without zeroing the other flags"
     );
+}
+
+#[test]
+fn entity_patched_new_character_sets_and_clears_the_self_marker() {
+    let mut s = SessionState::default();
+    s.apply_event(&AgentEvent::EntityUpserted {
+        entity: make_test_entity(1, None, EntityKind::Pc),
+        pos_present: true,
+    });
+    let patch = |new_character| AgentEvent::EntityPatched {
+        id: Some(1),
+        act_index: None,
+        name: None,
+        kind: None,
+        hp_pct: None,
+        allegiance: Some(1),
+        new_character: Some(new_character),
+    };
+
+    assert!(s.apply_event(&patch(true)));
+    let flags = s.entities[0].char_flags.expect("materialized by the patch");
+    assert!(flags.new_character);
+    assert_eq!(flags.allegiance, 1);
+
+    assert!(!s.apply_event(&patch(true)), "a repeat is a no-op fold");
+    assert!(s.apply_event(&patch(false)));
+    assert!(!s.entities[0].char_flags.unwrap().new_character);
 }
 
 #[test]
@@ -1313,6 +1345,7 @@ fn entity_patched_for_unknown_entity_is_dropped() {
         kind: Some(EntityKind::Pet),
         hp_pct: None,
         allegiance: None,
+        new_character: None,
     });
     assert!(s.entities.is_empty());
 }

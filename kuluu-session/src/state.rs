@@ -1987,6 +1987,7 @@ impl SessionState {
                 kind,
                 hp_pct,
                 allegiance,
+                new_character,
             } => {
                 let idx = match (id, act_index) {
                     (Some(wire_id), _) => self.entity_index.get(wire_id).copied(),
@@ -2022,6 +2023,13 @@ impl SessionState {
                         if existing.char_flags.as_ref().map(|f| f.allegiance) != Some(*a) {
                             let flags = existing.char_flags.get_or_insert_with(Default::default);
                             flags.allegiance = *a;
+                            changed = true;
+                        }
+                    }
+                    if let Some(n) = new_character {
+                        if existing.char_flags.as_ref().map(|f| f.new_character) != Some(*n) {
+                            let flags = existing.char_flags.get_or_insert_with(Default::default);
+                            flags.new_character = *n;
                             changed = true;
                         }
                     }
@@ -3023,6 +3031,10 @@ pub enum AgentEvent {
         /// research/XiPackets/world/server/0x000D).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         allegiance: Option<u8>,
+        /// Self New Adventurer marker out of 0x037 `Flags3.NewCharacterFlag`,
+        /// the self counterpart of 0x0D's flag.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        new_character: Option<bool>,
     },
     ChatLine {
         line: ChatLine,
