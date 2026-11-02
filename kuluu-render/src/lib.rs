@@ -88,6 +88,7 @@ pub mod source;
 pub mod sub_area_activation;
 pub mod sub_target;
 pub mod sun_moon;
+pub mod target_cursor;
 pub mod target_ring;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod target_strobe;
@@ -215,6 +216,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         app.add_plugins(minimap::MinimapPlugin);
 
         app.add_plugins(ui_element_atlas::UiElementAtlasPlugin);
+        app.add_plugins(target_cursor::TargetCursorPlugin);
 
         #[cfg(not(target_arch = "wasm32"))]
         app.add_plugins(graphics::render_scale::RenderScalePlugin);
@@ -336,7 +338,6 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
                         sync_aggro_system,
                         nameplate::update_nameplates_system,
                         nameplate_billboard::update_nameplate_billboards_system,
-                        target_ring::draw_target_arrow_system,
                         target_ring::draw_target_ring_system,
                         target_ring::draw_sub_target_cursor_system,
                         sync_zone_lines_system,

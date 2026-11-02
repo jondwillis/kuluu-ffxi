@@ -114,44 +114,6 @@ fn engaged_on(table: &EntityTable, target_id: u32) -> bool {
     })
 }
 
-pub fn draw_target_arrow_system(
-    target: Res<Target>,
-    table: Res<EntityTable>,
-    time: Res<Time>,
-    cam_q: Query<&Transform, With<OperatorCamera>>,
-    world_q: Query<(
-        &Transform,
-        &WorldEntity,
-        Option<&NameplateLocator>,
-        Has<crate::components::MountedRider>,
-    )>,
-    mut gizmos: Gizmos,
-) {
-    let Some(target_id) = target.id else {
-        return;
-    };
-    let Ok(cam_t) = cam_q.single() else {
-        return;
-    };
-    let cam_pos = cam_t.translation;
-
-    let fill = target_ring_color(engaged_on(&table, target_id));
-
-    for (t, w, locator, mounted) in &world_q {
-        if w.id != target_id {
-            continue;
-        }
-
-        let Some(anchor) = nameplate_anchor(t, locator, mounted) else {
-            continue;
-        };
-        let apex =
-            anchor + Vec3::Y * (ARROW_TIP_ABOVE_ANCHOR + arrow_bob_offset(time.elapsed_secs()));
-        draw_camera_facing_arrow(&mut gizmos, apex, cam_pos, fill, ARROW_BORDER_COLOR);
-        break;
-    }
-}
-
 /// Retail sub-target confirm flash rate: the arrow blinks fast while the
 /// client asks "on whom?" (task #3 capture).
 const SUB_TARGET_FLASH_HZ: f32 = 3.5;
@@ -159,8 +121,9 @@ const SUB_TARGET_FLASH_HZ: f32 = 3.5;
 const SUB_TARGET_FLASH_DUTY: f32 = 0.65;
 
 /// Draw the flashing sub-target cursor over the pending candidate while an
-/// action awaits its target confirm (InputMode::SubTarget). Same overhead
-/// arrow as the lock-on target, but blinking.
+/// action awaits its target confirm (InputMode::SubTarget). A blinking gizmo
+/// arrow; the reference's sub-target cursor has not been observed yet, so it
+/// does not share the main target's `anc_l` sprite (target_cursor.rs).
 pub fn draw_sub_target_cursor_system(
     mode: Res<crate::InputMode>,
     table: Res<EntityTable>,

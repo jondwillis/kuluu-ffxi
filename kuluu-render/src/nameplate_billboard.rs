@@ -681,6 +681,13 @@ pub fn legibility_scale_for_view_depth(view_depth_yalms: f32) -> Option<f32> {
     scale_for_view_depth(view_depth_yalms).map(|s| s.max(NAMEPLATE_MIN_DEPTH_SCALE))
 }
 
+/// On-screen height of a plate's name line at this view depth, in the units
+/// of `viewport_height`. The line is centred on the plate's anchor.
+pub fn line_height_on_screen(view_depth_yalms: f32, viewport_height: f32) -> Option<f32> {
+    legibility_scale_for_view_depth(view_depth_yalms)
+        .map(|s| viewport_height * NAME_LINE_SCREEN_FRACTION * s * NAMEPLATE_LEGIBILITY_SCALE)
+}
+
 pub fn scale_for_view_depth(view_depth_yalms: f32) -> Option<f32> {
     let depth_fixed = view_depth_to_fixed_point(view_depth_yalms)?;
     if depth_fixed > FADE_END_DEPTH_FIXED {
