@@ -419,9 +419,10 @@ pub fn first_free_slot(d: &DeliveryBoxState) -> Option<usize> {
 // Rendering
 // ---------------------------------------------------------------------------
 
+use crate::hud::chrome::menu_frame;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
 use crate::hud::item_ui::{self, transparent_placeholder};
-use crate::hud::style::{cursor_prefix, text_font, theme, window_frame};
+use crate::hud::style::{cursor_prefix, text_font, theme};
 use crate::snapshot::SceneState;
 
 /// A styled `Button`-like caption identifying an action region.
@@ -493,6 +494,15 @@ enum FrameId {
     Button(BtnId),
 }
 
+impl FrameId {
+    fn is_window(self) -> bool {
+        matches!(
+            self,
+            Self::RecipientBox | Self::SpinnerBox | Self::InvBox | Self::DetailBox
+        )
+    }
+}
+
 /// This screen's item detail badge row (kuluu-next-zdd.14.3).
 #[derive(Component)]
 pub(crate) struct DeliveryDetailBadges;
@@ -540,7 +550,7 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
             })
             .with_children(|col| {
                 // Recipient field (outgoing only).
-                let (n, bg, bd) = window_frame();
+                let (n, bg, bd) = menu_frame();
                 col.spawn((DeliveryFrame(FrameId::RecipientBox), n, bg, bd))
                     .with_children(|p| {
                         spawn_text(p, Role::RecipientLabel, 13.0, theme::TITLE);
@@ -548,7 +558,7 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                     });
 
                 // Grid box: header + 4x2 cells.
-                let (n, bg, bd) = window_frame();
+                let (n, bg, bd) = menu_frame();
                 col.spawn((n, bg, bd)).with_children(|p| {
                     spawn_text(p, Role::GridHeader, 14.0, theme::TITLE);
                     p.spawn(Node {
@@ -584,11 +594,11 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                 spawn_row_hidden(col, Role::SenderLine, 13.0, theme::TEXT);
 
                 // Current Gil line + spinner line.
-                let (n, bg, bd) = window_frame();
+                let (n, bg, bd) = menu_frame();
                 col.spawn((n, bg, bd)).with_children(|p| {
                     spawn_text(p, Role::GilLine, 13.0, theme::TEXT);
                 });
-                let (mut n, bg, bd) = window_frame();
+                let (mut n, bg, bd) = menu_frame();
                 n.display = Display::None;
                 col.spawn((DeliveryFrame(FrameId::SpinnerBox), n, bg, bd))
                     .with_children(|p| {
@@ -621,7 +631,7 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                 ..default()
             })
             .with_children(|col| {
-                let (n, bg, bd) = window_frame();
+                let (n, bg, bd) = menu_frame();
                 col.spawn((DeliveryFrame(FrameId::InvBox), n, bg, bd))
                     .with_children(|p| {
                         spawn_text(p, Role::InvHeader, 13.0, theme::TITLE);
@@ -630,7 +640,7 @@ pub(crate) fn spawn_delivery_screen(mut commands: Commands, mut images: ResMut<A
                         }
                     });
 
-                let (n, bg, bd) = window_frame();
+                let (n, bg, bd) = menu_frame();
                 col.spawn((DeliveryFrame(FrameId::DetailBox), n, bg, bd))
                     .with_children(|p| {
                         p.spawn(Node {
@@ -813,6 +823,7 @@ fn recipient_value_text(d: &DeliveryBoxState, editing: Option<&String>) -> Strin
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn update_delivery_screen(
     state: Res<SceneState>,
+    frame_settings: Res<crate::hud::party_frame::PartyFrameSettings>,
     screen: Res<DeliveryScreenState>,
     inv: Res<DeliveryInventory>,
     dat_root: Res<ItemDatRoot>,
@@ -1002,10 +1013,12 @@ pub(crate) fn update_delivery_screen(
         if node.display != want {
             node.display = want;
         }
-        let edge = if focused {
-            theme::CURSOR
-        } else {
-            theme::CELL_EDGE
+        // Window boxes rest on the panel chrome's edge; rows, cells and
+        // buttons keep their own.
+        let edge = match (focused, tag.0.is_window()) {
+            (true, _) => theme::CURSOR,
+            (false, true) => crate::hud::chrome::panel_edge(&frame_settings),
+            (false, false) => theme::CELL_EDGE,
         };
         let want_border = BorderColor::all(edge);
         if *border != want_border {
@@ -1253,6 +1266,7 @@ mod tests {
         app.init_resource::<ItemDatRoot>();
         app.init_resource::<ItemIconCache>();
         app.init_resource::<DeliveryInventory>();
+        app.init_resource::<crate::hud::party_frame::PartyFrameSettings>();
 
         let mut screen = DeliveryScreenState::default();
         screen.open(DeliveryBoxNo::Outgoing);
@@ -1284,6 +1298,62 @@ mod tests {
         assert_eq!(drawn, "All \u{25c4} 1/12 \u{25ba}");
     }
 
+    /// Window boxes take the menu chrome and rest on its edge; focus still
+    /// marks the recipient field, and item cells keep their own edge.
+    #[test]
+    fn window_boxes_rest_on_the_chrome_edge() {
+        let mut app = App::new();
+        app.add_plugins(bevy::asset::AssetPlugin::default());
+        app.init_asset::<Image>();
+        app.init_resource::<ItemDatRoot>();
+        app.init_resource::<ItemIconCache>();
+        app.init_resource::<DeliveryInventory>();
+        app.init_resource::<crate::hud::party_frame::PartyFrameSettings>();
+        let mut screen = DeliveryScreenState::default();
+        screen.open(DeliveryBoxNo::Outgoing);
+        screen.focus = DeliveryFocus::Slot(0);
+        app.insert_resource(screen);
+        app.insert_resource(SceneState {
+            snapshot: SceneSnapshot {
+                delivery_box: Some(DeliveryBoxState {
+                    box_no: DeliveryBoxNo::Outgoing,
+                    slots: vec![None; GRID_SLOTS],
+                    ..Default::default()
+                }),
+                ..Default::default()
+            },
+            ..Default::default()
+        });
+        app.add_systems(Startup, spawn_delivery_screen);
+        app.add_systems(Update, update_delivery_screen);
+        app.update();
+
+        let resting = crate::hud::chrome::panel_edge(
+            app.world()
+                .resource::<crate::hud::party_frame::PartyFrameSettings>(),
+        );
+        let edge = |app: &mut App, want: fn(FrameId) -> bool| {
+            let world = app.world_mut();
+            let mut q = world.query::<(
+                &DeliveryFrame,
+                &BorderColor,
+                Has<crate::hud::chrome::PanelChrome>,
+            )>();
+            q.iter(world)
+                .find(|(f, ..)| want(f.0))
+                .map(|(_, b, chrome)| (b.left, chrome))
+                .unwrap()
+        };
+        let recipient = |id| matches!(id, FrameId::RecipientBox);
+        let cell = |id| matches!(id, FrameId::Cell(1));
+        assert_eq!(edge(&mut app, recipient), (resting, true));
+        assert_eq!(edge(&mut app, cell), (theme::CELL_EDGE, false));
+
+        app.world_mut().resource_mut::<DeliveryScreenState>().focus = DeliveryFocus::Recipient;
+        app.update();
+        assert_eq!(edge(&mut app, recipient), (theme::CURSOR, true));
+    }
+
     /// The same panel, same nodes, showing a gil amount: only the bound target
     /// changes, and the unit follows it.
     #[test]
@@ -1294,6 +1364,7 @@ mod tests {
         app.init_resource::<ItemDatRoot>();
         app.init_resource::<ItemIconCache>();
         app.init_resource::<DeliveryInventory>();
+        app.init_resource::<crate::hud::party_frame::PartyFrameSettings>();
 
         let mut screen = DeliveryScreenState::default();
         screen.open(DeliveryBoxNo::Outgoing);
