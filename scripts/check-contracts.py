@@ -4,6 +4,8 @@
 from pathlib import Path
 import subprocess
 
+from target_hygiene import managed_session
+
 ROOT = Path(__file__).resolve().parents[1]
 FEATURES = ["--no-default-features", "--features", "native-window"]
 CONTRACTS = [
@@ -55,4 +57,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    with managed_session():
+        main()

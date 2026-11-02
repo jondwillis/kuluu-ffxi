@@ -5,6 +5,9 @@ import argparse
 import os
 from pathlib import Path
 import subprocess
+import sys
+
+from target_hygiene import managed_session
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -59,4 +62,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    with managed_session(enabled=not any(arg in ("--help", "-h") for arg in sys.argv[1:])):
+        main()

@@ -1,0 +1,44 @@
+{
+  "repository": "https://github.com/jondwillis/kuluu-ffxi",
+  "license": "GPL-3.0-or-later",
+  "scope": "Strategy review; these source files were not imported. The new implementation adapts the later run_sweep/sweep_prune policy. Existing source hashes record actual working-tree inputs, not a clean-tree assertion.",
+  "sources": [
+    {
+      "path": "scripts/checks.sh",
+      "commit": "9de18f94c9e92e1837992eecdd77f9791cac829e",
+      "sha256": "95abec9dcc4dbccf115bfe7cb12de6920f356823c1f2b0fe2a5b744461ff1e7b"
+    },
+    {
+      "path": "scripts/target-hygiene.sh",
+      "commit": "011440e8b0f2072a718fe584b0400f2edfccbf14",
+      "sha256": "8868fdf8079cf0abebed1ec6b5891fb3e5b408e67e2e0345dbb4bd4e5a9d3b4f"
+    },
+    {
+      "path": ".githooks/post-checkout",
+      "commit": "966219b65f7f3d6bcf2fe47d14d2357bb72a3ee1",
+      "sha256": "0ef86f7323355b8cfe369bd93e8b0dd5b4af9e19a26ee39675d0a22820ca47e0"
+    },
+    {
+      "path": ".cargo/config.toml",
+      "commit": "3b00b9eb6c341008da138443843621f6462d9410",
+      "sha256": "da58cd05738d41553b20dcdb80bacc077b4202b60cdbe2b19268c11b367f73ec"
+    },
+    {
+      "path": ".zed/settings.json",
+      "commit": "333ba19aa4cd210edbf97de937e3b7f3f9d1a760",
+      "sha256": "4350c23d5ef194951933f3918eae62ed65deb4ee3e074c5f8a5c985f4fff46d1"
+    }
+  ],
+  "adopted": [
+    "nonblocking Cargo profile locking",
+    "bounded complete incremental-cache eviction",
+    "preserve deps and fingerprints",
+    "optional aged examples"
+  ],
+  "not_adopted": [
+    "age-based dependency eviction in target-hygiene.sh",
+    "nightly feature unification and Cranelift",
+    "automatic worktree target symlinks",
+    "separate rust-analyzer cache without a demonstrated need"
+  ]
+}

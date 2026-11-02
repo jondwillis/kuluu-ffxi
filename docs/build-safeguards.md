@@ -48,4 +48,5 @@ The example's documentation now names the new runner. Other imported file conten
 Copyright remains with the Kuluu contributors under GPL-3.0-or-later; see the root `LICENSE`.
 The contract runner preserves the original required test selection with the updated grounding module path.
 The install runner preserves the original suite selection and adds strict explicit-root validation.
-No Git hooks, Stop hooks, nightly configuration, or cache-management scripts are installed by these checks.
+No Git hooks, Stop hooks, or nightly configuration are installed by these checks.
+The contract and install runners also perform [target cache maintenance](target-hygiene.md) before and after their Cargo session.

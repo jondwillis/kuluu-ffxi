@@ -40,6 +40,8 @@ jobs:
       - run: cargo fmt --all --check
       - name: Build safeguard runner tests
         run: python3 -m unittest discover -s scripts -p test_build_safeguards.py
+      - name: Target hygiene safety tests
+        run: python3 -m unittest discover -s scripts -p test_target_hygiene.py
 
   # clippy (check-mode) and test (codegen) share almost no compiled first-party
   # artifacts — clippy emits .rmeta that test's codegen can't reuse — so a single

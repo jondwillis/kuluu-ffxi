@@ -37,6 +37,10 @@ Custom LSB servers and the retail service are goals, not verified capabilities.
 
 ## Development
 
+- Use `python3 scripts/cargo.py` for local Cargo build, check, test, and Clippy commands.
+- The wrapper performs nonblocking cache maintenance before and after Cargo. Preserve its Cargo arguments and feature selection.
+- Run `python3 scripts/target_hygiene.py` to inspect caches. Add `--apply` for a manual cleanup pass.
+- Avoid `cargo clean`, age-based dependency deletion, and separate target directories unless a concrete requirement justifies them.
 - Use Beads for current work. Consult historical tasks only when relevant.
 - Record intended behavior and acceptance checks before implementation.
 - Record the game hash, reference commit, local changes, settings, and scenario with evidence.
