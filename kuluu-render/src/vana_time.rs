@@ -262,21 +262,48 @@ impl VanaClock {
 pub fn ingest_vana_time(
     events: Res<crate::snapshot::EventLog>,
     mut clock: ResMut<VanaClock>,
-    mut last_seen_len: Local<usize>,
+    mut next: Local<u64>,
 ) {
-    let len = events.recent.len();
-    let start = (*last_seen_len).min(len);
-    for ev in events.recent.iter().skip(start) {
+    for (i, ev) in events.recent_with_index() {
+        if i < *next {
+            continue;
+        }
         if let ViewerEvent::VanaTimeSynced { game_time } = ev {
             clock.anchor(*game_time);
         }
     }
-    *last_seen_len = len;
+    *next = events.pushed_total;
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The event log is a capped ring, so a sync that arrives after it has filled must still
+    /// re-anchor the clock: every in-place re-zone carries one.
+    #[test]
+    fn a_sync_after_the_event_ring_fills_still_anchors() {
+        let mut app = App::new();
+        app.init_resource::<crate::snapshot::EventLog>()
+            .init_resource::<VanaClock>()
+            .add_systems(Update, ingest_vana_time);
+        let push = |app: &mut App, ev: ViewerEvent| {
+            app.world_mut()
+                .resource_mut::<crate::snapshot::EventLog>()
+                .push(ev)
+        };
+        for _ in 0..crate::snapshot::EVENT_LOG_CAP {
+            push(&mut app, ViewerEvent::Reconnected { downtime_ms: 0 });
+        }
+        push(&mut app, ViewerEvent::VanaTimeSynced { game_time: 100 });
+        app.update();
+        push(&mut app, ViewerEvent::VanaTimeSynced { game_time: 5000 });
+        app.update();
+
+        let now = app.world().resource::<VanaClock>().earth_unix_now();
+        let expected = (EARTH_EPOCH_UNIX + 5000) as f64;
+        assert!((expected..expected + 1.0).contains(&now), "{now}");
+    }
 
     #[test]
     fn unsynced_clock_falls_back_to_system_time() {

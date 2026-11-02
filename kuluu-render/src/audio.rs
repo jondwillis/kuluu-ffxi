@@ -944,7 +944,8 @@ pub struct SystemSfxTable {
 
 #[derive(Resource, Default)]
 pub struct SystemSfxCursor {
-    pos: usize,
+    /// `EventLog::pushed_total` index of the next unread event.
+    next: u64,
 }
 
 #[derive(Resource, Debug, Default, Clone, Copy)]
@@ -991,12 +992,10 @@ pub fn fire_system_sfx_events(
     mut cursor: ResMut<SystemSfxCursor>,
     mut writer: MessageWriter<SfxEvent>,
 ) {
-    let len = events.recent.len();
-    if cursor.pos > len {
-        cursor.pos = 0;
-    }
-    for i in cursor.pos..len {
-        let ev = &events.recent[i];
+    for (i, ev) in events.recent_with_index() {
+        if i < cursor.next {
+            continue;
+        }
         let id = match ev {
             ViewerEvent::ZoneChanged { .. } => table.zone_changed,
             ViewerEvent::LowHp { .. } => table.low_hp,
@@ -1010,7 +1009,7 @@ pub fn fire_system_sfx_events(
             writer.write(SfxEvent::new(se_id));
         }
     }
-    cursor.pos = len;
+    cursor.next = events.pushed_total;
 }
 
 #[derive(Default, PartialEq, Eq, Clone, Copy, Debug)]
@@ -1928,6 +1927,42 @@ mod tests {
         assert_eq!(sfx_messages[0], 7001);
         assert_eq!(sfx_messages[1], 7002);
         assert_eq!(sfx_messages[2], 7003);
+    }
+
+    /// Once the capped event ring is full its length stops growing; an event pushed after
+    /// that must still fire its sound.
+    #[test]
+    fn system_sfx_fires_for_events_after_the_ring_fills() {
+        let mut app = App::new();
+        app.add_message::<SfxEvent>()
+            .init_resource::<EventLog>()
+            .insert_resource(SystemSfxTable {
+                zone_changed: Some(7001),
+                ..Default::default()
+            })
+            .init_resource::<SystemSfxCursor>()
+            .add_systems(Update, fire_system_sfx_events);
+        for _ in 0..crate::snapshot::EVENT_LOG_CAP {
+            app.world_mut()
+                .resource_mut::<EventLog>()
+                .push(ViewerEvent::Reconnected { downtime_ms: 0 });
+        }
+        app.update();
+        app.world_mut()
+            .resource_mut::<EventLog>()
+            .push(ViewerEvent::ZoneChanged {
+                from: Some(100),
+                to: 248,
+            });
+        app.update();
+
+        let world = app.world_mut();
+        let mut reg = bevy::ecs::system::SystemState::<MessageReader<SfxEvent>>::new(world);
+        let mut reader = reg
+            .get_mut(world)
+            .expect("SfxEvent MessageReader param valid");
+        let fired: Vec<u32> = reader.read().map(|ev| ev.se_id).collect();
+        assert_eq!(fired, vec![7001]);
     }
 
     #[test]

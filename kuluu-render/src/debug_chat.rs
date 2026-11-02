@@ -5,7 +5,8 @@ use crate::snapshot::{EventLog, SceneState};
 
 #[derive(Resource, Default)]
 pub struct EngagementChatCursor {
-    pos: usize,
+    /// `EventLog::pushed_total` index of the next unread event.
+    next: u64,
 }
 
 pub fn report_engagement_events_system(
@@ -14,13 +15,11 @@ pub fn report_engagement_events_system(
     scene_state: Res<SceneState>,
     mut toasts: MessageWriter<crate::snapshot::ToastEvent>,
 ) {
-    let len = events.recent.len();
-
-    if cursor.pos > len {
-        cursor.pos = 0;
-    }
-    for i in cursor.pos..len {
-        let line = match &events.recent[i] {
+    for (i, ev) in events.recent_with_index() {
+        if i < cursor.next {
+            continue;
+        }
+        let line = match ev {
             ViewerEvent::ZoneChanged { from, to } => Some(match (from, *to) {
                 (_, kuluu_snapshot::ZONE_UNKNOWN) => "→ Leaving the zone".to_string(),
                 (Some(prev), to) => format!("→ Zone change: 0x{prev:04X} → 0x{to:04X}"),
@@ -44,7 +43,7 @@ pub fn report_engagement_events_system(
             toasts.write(crate::snapshot::ToastEvent::debug(text));
         }
     }
-    cursor.pos = len;
+    cursor.next = events.pushed_total;
 }
 
 #[derive(Resource, Default)]
@@ -183,6 +182,27 @@ mod tests {
             );
             assert!(chat_line_visible(line.channel, true));
         }
+    }
+
+    /// An event pushed after the capped ring has filled still reports exactly once.
+    #[test]
+    fn engagement_lines_continue_after_the_ring_fills() {
+        let mut app = app();
+        for _ in 0..crate::snapshot::EVENT_LOG_CAP {
+            app.world_mut()
+                .resource_mut::<EventLog>()
+                .push(ViewerEvent::Reconnected { downtime_ms: 0 });
+        }
+        app.update();
+        app.world_mut()
+            .resource_mut::<EventLog>()
+            .push(ViewerEvent::LowHp { pct: 12 });
+        app.update();
+        app.update();
+
+        let lines = emitted(&app);
+        assert_eq!(lines.len(), 1, "got {lines:?}");
+        assert!(lines[0].text.contains("Low HP"));
     }
 
     #[test]
