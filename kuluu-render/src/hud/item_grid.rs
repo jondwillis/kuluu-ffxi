@@ -11,6 +11,11 @@ pub(crate) const CELL_PX: f32 = 36.0;
 pub(crate) const ICON_PX: f32 = 30.0;
 pub(crate) const CELL_GAP_PX: f32 = 4.0;
 
+pub(crate) struct CellSize {
+    pub frame: f32,
+    pub icon: f32,
+}
+
 /// Type size for a cell's slot name.
 const NAME_FONT_PX: f32 = 11.0;
 
@@ -114,11 +119,35 @@ pub(crate) fn spawn_item_cell(
     overlay: CellOverlay<'_>,
     placeholder: Handle<Image>,
 ) {
+    spawn_item_cell_sized(
+        p,
+        frame_marker,
+        icon_marker,
+        label_marker,
+        overlay,
+        placeholder,
+        CellSize {
+            frame: CELL_PX,
+            icon: ICON_PX,
+        },
+    );
+}
+
+pub(crate) fn spawn_item_cell_sized(
+    p: &mut ChildSpawnerCommands,
+    frame_marker: impl Bundle,
+    icon_marker: impl Bundle,
+    label_marker: impl Bundle,
+    overlay: CellOverlay<'_>,
+    placeholder: Handle<Image>,
+    size: CellSize,
+) {
+    let cell_px = size.frame;
     p.spawn((
         frame_marker,
         Node {
-            width: Val::Px(CELL_PX),
-            height: Val::Px(CELL_PX),
+            width: Val::Px(cell_px),
+            height: Val::Px(cell_px),
             border: UiRect::all(Val::Px(1.0)),
             justify_content: JustifyContent::Center,
             align_items: AlignItems::Center,
@@ -137,14 +166,14 @@ pub(crate) fn spawn_item_cell(
                 c.spawn((
                     label_marker,
                     Text::new(text),
-                    text_font(NAME_FONT_PX),
+                    text_font(NAME_FONT_PX * cell_px / CELL_PX),
                     TextColor(theme::MUTED),
                     placement,
                 ));
-                spawn_cell_icon(c, icon_marker, placeholder);
+                spawn_cell_icon(c, icon_marker, placeholder, size.icon);
             }
             CellOverlay::StackCount => {
-                spawn_cell_icon(c, icon_marker, placeholder);
+                spawn_cell_icon(c, icon_marker, placeholder, size.icon);
                 spawn_stack_count(c, label_marker, placement);
             }
         }
@@ -155,12 +184,14 @@ fn spawn_cell_icon(
     c: &mut ChildSpawnerCommands,
     icon_marker: impl Bundle,
     placeholder: Handle<Image>,
+    icon_px: f32,
 ) {
     c.spawn((
         icon_marker,
         Node {
-            width: Val::Px(ICON_PX),
-            height: Val::Px(ICON_PX),
+            width: Val::Px(icon_px),
+            height: Val::Px(icon_px),
+            flex_shrink: 0.0,
             display: Display::None,
             ..default()
         },

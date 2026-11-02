@@ -33,6 +33,30 @@ fn slot_to_cell(slot: EquipmentIndex) -> (usize, usize) {
     (0, 0)
 }
 
+pub(crate) fn slot_help(slot: EquipmentIndex) -> &'static str {
+    use EquipmentIndex::*;
+    match slot {
+        Main => "Main Weapon (Single-handed, two-handed, and hand-to-hand weapons)",
+        Sub => "Sub-weapon (Single-handed weapons, shields, etc.)",
+        Range => "Ranged Weapon (Bows, guns, instruments, fishing rods, etc.)",
+        Ammo => "Ammunition (Arrows, throwing weapons, fish bait, etc.)",
+        Head => "Head (Helms, hats, etc.)",
+        Body => "Body (Robes, suits of mail, and other body armor)",
+        Hands => "Hands (Gauntlets, gloves, etc.)",
+        Legs => "Legs (Trousers, subligaria, etc.)",
+        Feet => "Feet (Greaves, boots, and other footwear)",
+        Neck => "Neck (Necklaces, collars, etc.)",
+        Waist => "Waist (Belts, obi, etc.)",
+        LeftEar => "Left Ear (Earrings, etc.)",
+        RightEar => "Right Ear (Earrings, etc.)",
+        LeftRing => "Left hand ring (Rings, etc.)",
+        RightRing => "Right hand ring (Rings, etc.)",
+        Back => "Back (Capes, mantles, etc.)",
+    }
+}
+
+pub(crate) const CANDIDATE_HELP: &str = "Select an item from the inventory and then use the left macro button or the Ctrl key while highlighting another item to compare them.";
+
 /// Move the grid cursor (an internal slot index) by `dx` columns / `dy` rows,
 /// wrapping like the retail window. Used by the menu key handler.
 pub fn grid_move(slot: u8, dx: i32, dy: i32) -> u8 {
@@ -44,17 +68,22 @@ pub fn grid_move(slot: u8, dx: i32, dy: i32) -> u8 {
 }
 
 const DETAIL_ROWS: usize = 10;
-const STORAGE_ROWS: usize = 16;
-use crate::hud::item_grid::{spawn_item_cell, CellOverlay};
+const STORAGE_ROWS: usize = 9;
+const STATUS_WIDTH: f32 = 114.0;
+const PANE_WIDTH: f32 = 184.0;
+const UPPER_HEIGHT: f32 = 190.0;
+use crate::hud::item_grid::{spawn_item_cell_sized, CellOverlay, CellSize};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum EquipRole {
-    Header,
+    StatusTitle,
     StatusName,
-    StatusVitals,
+    StatusJob,
+    StatusVital(usize),
     StatusILvl,
     StatusAttr(usize),
     StatusCombat,
+    Resistance(usize),
     CellLabel(EquipmentIndex),
     DetailName,
     DetailRow(usize),
@@ -73,6 +102,7 @@ pub(crate) struct EquipText(EquipRole);
 enum IconSlot {
     Cell(EquipmentIndex),
     Detail,
+    Storage(usize),
 }
 
 #[derive(Component, Clone, Copy)]
@@ -87,6 +117,56 @@ pub(crate) struct EquipScreenRoot;
 #[derive(Component)]
 pub(crate) struct EquipStorageBox;
 
+#[derive(Component)]
+struct EquipResistanceIcon(usize);
+
+#[derive(Component)]
+enum EquipStorageFocus {
+    Header,
+    Row(usize),
+}
+
+#[derive(Component)]
+struct EquipCellArtRequest {
+    slot: Option<EquipmentIndex>,
+    origin: Vec2,
+}
+
+#[derive(Component)]
+struct EquipCellArt {
+    slot: Option<EquipmentIndex>,
+    normal: Color,
+}
+
+#[derive(Component)]
+struct EquipCellArtReady;
+
+pub(crate) struct EquipmentUiPlugin {
+    spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
+}
+
+impl EquipmentUiPlugin {
+    pub(crate) fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+impl Plugin for EquipmentUiPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(self.spawn_schedule, spawn_equipment_screen)
+            .add_systems(
+                Update,
+                (
+                    update_equipment_screen.after(super::menu::refresh_dynamic_menu_rows),
+                    load_resistance_icons,
+                    (load_grid_cell_art, update_grid_cell_art).chain(),
+                ),
+            );
+    }
+}
+
 enum ScreenState {
     Closed,
     SlotPicker {
@@ -96,6 +176,11 @@ enum ScreenState {
         selected_slot: EquipmentIndex,
         storage_cursor: usize,
     },
+}
+
+struct StorageItem {
+    label: String,
+    item_no: u16,
 }
 
 fn screen_state(mode: &InputMode) -> ScreenState {
@@ -118,18 +203,36 @@ fn screen_state(mode: &InputMode) -> ScreenState {
     }
 }
 
-pub(crate) fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
-    let placeholder = transparent_placeholder(&mut images);
+fn equipment_frame(
+    width: f32,
+    height: Option<f32>,
+) -> (
+    Node,
+    BackgroundColor,
+    (BorderColor, super::chrome::PanelChrome),
+) {
+    let (mut node, background, border) = menu_frame();
+    node.width = Val::Px(width);
+    node.flex_shrink = 0.0;
+    node.padding = UiRect::all(Val::Px(3.0));
+    node.row_gap = Val::Px(0.0);
+    if let Some(height) = height {
+        node.height = Val::Px(height);
+    }
+    (node, background, border)
+}
 
+fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
+    let placeholder = transparent_placeholder(&mut images);
     commands
         .spawn((
             crate::components::InGameEntity,
             EquipScreenRoot,
+            GlobalZIndex(super::style::WINDOW_Z),
             Node {
                 position_type: PositionType::Absolute,
                 top: Val::Px(48.0),
-                left: Val::Px(8.0),
-                column_gap: Val::Px(6.0),
+                left: Val::Px(crate::hud::style::HUD_MARGIN_PX),
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::FlexStart,
                 display: Display::None,
@@ -137,95 +240,353 @@ pub(crate) fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<
             },
         ))
         .with_children(|root| {
-            // Left column: Status panel above the item-detail panel.
             root.spawn(Node {
-                width: Val::Px(264.0),
                 flex_direction: FlexDirection::Column,
-                row_gap: Val::Px(6.0),
                 ..default()
             })
-            .with_children(|col| {
-                let (mut n, bg, bd) = menu_frame();
-                n.min_width = Val::Px(264.0);
-                col.spawn((n, bg, bd)).with_children(|p| {
-                    spawn_text(p, EquipRole::StatusName, 14.0, theme::TITLE);
-                    spawn_text(p, EquipRole::StatusVitals, 13.0, theme::TEXT);
-                    spawn_text(p, EquipRole::StatusILvl, 12.0, theme::MUTED);
-                    for i in 0..status_panel::PRIMARY_ATTRS.len() {
-                        spawn_text(p, EquipRole::StatusAttr(i), 13.0, theme::TEXT);
-                    }
-                    spawn_text(p, EquipRole::StatusCombat, 13.0, theme::TEXT);
-                });
-
-                let (n, bg, bd) = menu_frame();
-                col.spawn((n, bg, bd)).with_children(|p| {
-                    p.spawn(Node {
+            .with_children(|left| {
+                left.spawn(equipment_frame(STATUS_WIDTH, Some(UPPER_HEIGHT)))
+                    .with_children(|status| {
+                        spawn_text(status, EquipRole::StatusTitle, 11.0, theme::MUTED);
+                        spawn_text(status, EquipRole::StatusName, 11.0, theme::TITLE);
+                        spawn_text(status, EquipRole::StatusJob, 10.0, theme::TEXT);
+                        spawn_text(status, EquipRole::StatusILvl, 11.0, theme::TEXT);
+                        for i in 0..3 {
+                            spawn_text(status, EquipRole::StatusVital(i), 11.0, theme::TEXT);
+                        }
+                        for i in 0..status_panel::PRIMARY_ATTRS.len() {
+                            spawn_text(status, EquipRole::StatusAttr(i), 11.0, theme::TEXT);
+                        }
+                    });
+                super::gil_panel::spawn_current_gil(left, STATUS_WIDTH, 56.0);
+            });
+            root.spawn(Node {
+                flex_direction: FlexDirection::Column,
+                ..default()
+            })
+            .with_children(|right| {
+                right
+                    .spawn(Node {
                         flex_direction: FlexDirection::Row,
-                        align_items: AlignItems::Center,
-                        column_gap: Val::Px(6.0),
+                        align_items: AlignItems::Stretch,
                         ..default()
                     })
-                    .with_children(|h| {
-                        h.spawn((
-                            EquipIcon(IconSlot::Detail),
-                            Node {
-                                width: Val::Px(32.0),
-                                height: Val::Px(32.0),
-                                display: Display::None,
-                                ..default()
-                            },
-                            ImageNode::new(placeholder.clone()),
-                        ));
-                        h.spawn((
-                            EquipText(EquipRole::DetailName),
-                            Text::new(""),
-                            text_font(14.0),
-                            TextColor(theme::TITLE),
-                        ));
-                        h.spawn((EquipDetailBadges, DetailBadges::inline()));
+                    .with_children(|upper| {
+                        upper
+                            .spawn(equipment_frame(PANE_WIDTH, Some(UPPER_HEIGHT)))
+                            .with_children(|middle| {
+                                middle
+                                    .spawn(Node {
+                                        flex_direction: FlexDirection::Column,
+                                        align_items: AlignItems::Center,
+                                        row_gap: Val::Px(2.0),
+                                        padding: UiRect {
+                                            left: Val::Px(0.0),
+                                            right: Val::Px(2.0),
+                                            top: Val::Px(6.0),
+                                            bottom: Val::Px(2.0),
+                                        },
+                                        ..default()
+                                    })
+                                    .with_children(|grid| {
+                                        for row in EQUIP_GRID {
+                                            grid.spawn(Node {
+                                                flex_direction: FlexDirection::Row,
+                                                column_gap: Val::Px(2.0),
+                                                ..default()
+                                            })
+                                            .with_children(|line| {
+                                                for slot in row {
+                                                    spawn_cell(line, slot, placeholder.clone());
+                                                }
+                                            });
+                                        }
+                                    });
+                                spawn_text(middle, EquipRole::StatusCombat, 11.0, theme::TEXT);
+                                for row in [[0, 2, 4, 6], [1, 3, 5, 7]] {
+                                    middle
+                                        .spawn(Node {
+                                            flex_direction: FlexDirection::Row,
+                                            ..default()
+                                        })
+                                        .with_children(|line| {
+                                            for element in row {
+                                                line.spawn(Node {
+                                                    flex_direction: FlexDirection::Row,
+                                                    align_items: AlignItems::Center,
+                                                    flex_basis: Val::Percent(25.0),
+                                                    ..default()
+                                                })
+                                                .with_children(|value| {
+                                                    value.spawn((
+                                                        EquipResistanceIcon(element),
+                                                        Node {
+                                                            width: Val::Px(10.0),
+                                                            height: Val::Px(10.0),
+                                                            display: Display::None,
+                                                            ..default()
+                                                        },
+                                                        ImageNode::default(),
+                                                    ));
+                                                    spawn_text(
+                                                        value,
+                                                        EquipRole::Resistance(element),
+                                                        11.0,
+                                                        theme::TEXT,
+                                                    );
+                                                });
+                                            }
+                                        });
+                                }
+                            });
+                        upper
+                            .spawn((
+                                EquipStorageBox,
+                                equipment_frame(PANE_WIDTH, Some(UPPER_HEIGHT)),
+                            ))
+                            .with_children(|storage| {
+                                storage
+                                    .spawn(Node {
+                                        height: Val::Px(13.0),
+                                        ..default()
+                                    })
+                                    .with_children(|header| {
+                                        header.spawn((
+                                            EquipStorageFocus::Header,
+                                            super::list_view::row_bar(),
+                                        ));
+                                        let (slot, mut node, background, border) =
+                                            super::list_view::slot_plate();
+                                        node.position_type = PositionType::Absolute;
+                                        node.left = Val::Px(-1.0);
+                                        node.top = Val::Px(-1.0);
+                                        header.spawn((
+                                            slot,
+                                            node,
+                                            background,
+                                            border,
+                                            EquipStorageFocus::Header,
+                                            Visibility::Hidden,
+                                        ));
+                                        spawn_text(
+                                            header,
+                                            EquipRole::StorageTitle,
+                                            11.0,
+                                            theme::TITLE,
+                                        );
+                                    });
+                                for i in 0..STORAGE_ROWS {
+                                    storage.spawn(super::list_view::row_node()).with_children(
+                                        |row| {
+                                            row.spawn((
+                                                EquipStorageFocus::Row(i),
+                                                super::list_view::row_bar(),
+                                            ));
+                                            row.spawn(super::list_view::slot_plate())
+                                                .with_children(|slot| {
+                                                    slot.spawn((
+                                                        EquipIcon(IconSlot::Storage(i)),
+                                                        Node {
+                                                            width: Val::Px(16.0),
+                                                            height: Val::Px(16.0),
+                                                            display: Display::None,
+                                                            ..default()
+                                                        },
+                                                        ImageNode::new(placeholder.clone()),
+                                                    ));
+                                                });
+                                            row.spawn(super::list_view::row_label_clip())
+                                                .with_children(|label| {
+                                                    label.spawn((
+                                                        EquipText(EquipRole::StorageRow(i)),
+                                                        Text::new(""),
+                                                        text_font(12.0),
+                                                        TextColor(theme::TEXT),
+                                                        super::list_view::row_label_layout(),
+                                                    ));
+                                                });
+                                        },
+                                    );
+                                }
+                            });
                     });
-                    for i in 0..DETAIL_ROWS {
-                        spawn_row(p, EquipRole::DetailRow(i), 12.0, theme::TEXT);
-                    }
-                });
-            });
-
-            // Center: title + 4x4 equipment-slot icon grid.
-            let (n, bg, bd) = menu_frame();
-            root.spawn((n, bg, bd)).with_children(|p| {
-                spawn_text(p, EquipRole::Header, 14.0, theme::TITLE);
-                p.spawn(Node {
-                    flex_direction: FlexDirection::Column,
-                    row_gap: Val::Px(4.0),
-                    margin: UiRect::top(Val::Px(4.0)),
-                    ..default()
-                })
-                .with_children(|grid| {
-                    for row in EQUIP_GRID.iter() {
-                        grid.spawn(Node {
-                            flex_direction: FlexDirection::Row,
-                            column_gap: Val::Px(4.0),
-                            ..default()
-                        })
-                        .with_children(|line| {
-                            for &slot in row.iter() {
-                                spawn_cell(line, slot, placeholder.clone());
-                            }
-                        });
-                    }
-                });
-            });
-
-            // Right: equippable-item storage list (only shown while picking).
-            let (mut n, bg, bd) = menu_frame();
-            n.width = Val::Px(204.0);
-            root.spawn((EquipStorageBox, n, bg, bd)).with_children(|p| {
-                spawn_text(p, EquipRole::StorageTitle, 13.0, theme::TITLE);
-                for i in 0..STORAGE_ROWS {
-                    spawn_row(p, EquipRole::StorageRow(i), 12.0, theme::TEXT);
-                }
+                right
+                    .spawn({
+                        let (mut node, background, border) =
+                            equipment_frame(PANE_WIDTH * 2.0, None);
+                        node.padding = UiRect::axes(Val::Px(8.0), Val::Px(3.0));
+                        node.min_height = Val::Px(56.0);
+                        (node, background, border)
+                    })
+                    .with_children(|detail| {
+                        detail
+                            .spawn(Node {
+                                flex_direction: FlexDirection::Row,
+                                align_items: AlignItems::FlexStart,
+                                column_gap: Val::Px(8.0),
+                                ..default()
+                            })
+                            .with_children(|row| {
+                                row.spawn((
+                                    EquipCellArtRequest {
+                                        slot: None,
+                                        origin: Vec2::ZERO,
+                                    },
+                                    Node {
+                                        width: Val::Px(32.0),
+                                        height: Val::Px(32.0),
+                                        flex_shrink: 0.0,
+                                        margin: UiRect::top(Val::Px(8.0)),
+                                        ..default()
+                                    },
+                                ))
+                                .with_children(|plate| {
+                                    plate.spawn((
+                                        EquipIcon(IconSlot::Detail),
+                                        Node {
+                                            width: Val::Px(32.0),
+                                            height: Val::Px(32.0),
+                                            display: Display::None,
+                                            ..default()
+                                        },
+                                        ImageNode::new(placeholder.clone()),
+                                    ));
+                                });
+                                row.spawn(Node {
+                                    flex_direction: FlexDirection::Column,
+                                    flex_grow: 1.0,
+                                    min_width: Val::Px(0.0),
+                                    ..default()
+                                })
+                                .with_children(|body| {
+                                    body.spawn(Node {
+                                        flex_direction: FlexDirection::Row,
+                                        align_items: AlignItems::Center,
+                                        ..default()
+                                    })
+                                    .with_children(|header| {
+                                        spawn_text(
+                                            header,
+                                            EquipRole::DetailName,
+                                            12.0,
+                                            theme::TITLE,
+                                        );
+                                        header.spawn((EquipDetailBadges, DetailBadges::inline()));
+                                    });
+                                    for i in 0..DETAIL_ROWS {
+                                        spawn_row(body, EquipRole::DetailRow(i), 12.0, theme::TEXT);
+                                    }
+                                });
+                            });
+                    });
             });
         });
+}
+
+fn load_resistance_icons(
+    atlas: Option<ResMut<crate::ui_element_atlas::UiElementAtlas>>,
+    dat_root: Option<Res<crate::ui_element_atlas::UiElementDatRoot>>,
+    mut images: ResMut<Assets<Image>>,
+    mut icons: Query<(&EquipResistanceIcon, &mut Node, &mut ImageNode)>,
+) {
+    let (Some(mut atlas), Some(dat_root)) = (atlas, dat_root) else {
+        return;
+    };
+    for (element, mut node, mut image) in &mut icons {
+        if node.display != Display::None {
+            continue;
+        }
+        if let Some(handle) =
+            atlas.ensure("menu    frames  ", 106 + element.0, &dat_root, &mut images)
+        {
+            image.image = handle;
+            node.display = Display::Flex;
+        }
+    }
+}
+
+fn load_grid_cell_art(
+    mut commands: Commands,
+    atlas: Option<ResMut<crate::ui_element_atlas::UiElementAtlas>>,
+    dat_root: Option<Res<crate::ui_element_atlas::UiElementDatRoot>>,
+    mut images: ResMut<Assets<Image>>,
+    materials: Option<ResMut<Assets<crate::ui_element_atlas::UiAdditiveMaterial>>>,
+    cells: Query<(Entity, &EquipCellArtRequest), Without<EquipCellArtReady>>,
+) {
+    if cells.is_empty() {
+        return;
+    }
+    let (Some(mut atlas), Some(dat_root), Some(mut materials)) = (atlas, dat_root, materials)
+    else {
+        return;
+    };
+    let Some(quads) = atlas.ensure_element("menu    keytops3", 51, &dat_root, &mut images) else {
+        return;
+    };
+    for (cell, request) in &cells {
+        let layers: Vec<_> = quads
+            .iter()
+            .map(|quad| {
+                commands
+                    .spawn((
+                        EquipCellArt {
+                            slot: request.slot,
+                            normal: quad.color,
+                        },
+                        Node {
+                            position_type: PositionType::Absolute,
+                            left: Val::Px(quad.rect.min.x + request.origin.x),
+                            top: Val::Px(quad.rect.min.y + request.origin.y),
+                            width: Val::Px(quad.rect.width()),
+                            height: Val::Px(quad.rect.height()),
+                            ..default()
+                        },
+                        quad.transform(),
+                        MaterialNode(
+                            materials
+                                .add(crate::ui_element_atlas::UiAdditiveMaterial::for_quad(quad)),
+                        ),
+                    ))
+                    .id()
+            })
+            .collect();
+        commands
+            .entity(cell)
+            .insert(EquipCellArtReady)
+            .insert_children(0, &layers);
+    }
+}
+
+fn update_grid_cell_art(
+    mode: Res<InputMode>,
+    materials: Option<ResMut<Assets<crate::ui_element_atlas::UiAdditiveMaterial>>>,
+    cells: Query<(
+        &EquipCellArt,
+        &MaterialNode<crate::ui_element_atlas::UiAdditiveMaterial>,
+    )>,
+) {
+    let Some(mut materials) = materials else {
+        return;
+    };
+    let selected = match screen_state(&mode) {
+        ScreenState::Closed => return,
+        ScreenState::SlotPicker { selected_slot }
+        | ScreenState::StoragePicker { selected_slot, .. } => selected_slot,
+    };
+    for (art, handle) in &cells {
+        let Some(mut material) = materials.get_mut(handle.0.id()) else {
+            continue;
+        };
+        let mut color = art.normal.to_srgba();
+        if art.slot == Some(selected) {
+            color.green *= 40.0 / 65.0;
+            color.blue *= 16.0 / 65.0;
+        }
+        let want = Color::Srgba(color).into();
+        if material.color != want {
+            material.color = want;
+        }
+    }
 }
 
 fn spawn_text(p: &mut ChildSpawnerCommands, role: EquipRole, size: f32, color: Color) {
@@ -233,7 +594,24 @@ fn spawn_text(p: &mut ChildSpawnerCommands, role: EquipRole, size: f32, color: C
         EquipText(role),
         Text::new(""),
         text_font(size),
+        bevy::text::LineHeight::Px(size + 2.0),
+        TextLayout {
+            justify: if matches!(role, EquipRole::StatusTitle | EquipRole::StorageTitle) {
+                Justify::Center
+            } else {
+                Justify::Left
+            },
+            ..default()
+        },
         TextColor(color),
+        Node {
+            width: if role == EquipRole::StorageTitle {
+                Val::Percent(100.0)
+            } else {
+                Val::Auto
+            },
+            ..default()
+        },
     ));
 }
 
@@ -251,18 +629,28 @@ fn spawn_row(p: &mut ChildSpawnerCommands, role: EquipRole, size: f32, color: Co
 }
 
 fn spawn_cell(p: &mut ChildSpawnerCommands, slot: EquipmentIndex, placeholder: Handle<Image>) {
-    spawn_item_cell(
+    spawn_item_cell_sized(
         p,
-        EquipCellFrame(slot),
+        (
+            EquipCellFrame(slot),
+            EquipCellArtRequest {
+                slot: Some(slot),
+                origin: Vec2::splat(-1.0),
+            },
+        ),
         EquipIcon(IconSlot::Cell(slot)),
         EquipText(EquipRole::CellLabel(slot)),
         CellOverlay::Name(slot.abbr()),
         placeholder,
+        CellSize {
+            frame: 32.0,
+            icon: 32.0,
+        },
     );
 }
 
 #[allow(clippy::too_many_arguments)]
-pub(crate) fn update_equipment_screen(
+fn update_equipment_screen(
     mode: Res<InputMode>,
     state: Res<SceneState>,
     dynamic: Res<crate::hud::menu::DynamicMenu>,
@@ -304,7 +692,13 @@ pub(crate) fn update_equipment_screen(
             Without<EquipStorageBox>,
         ),
     >,
-    mut cell_q: Query<(&EquipCellFrame, &mut BorderColor, &mut BackgroundColor)>,
+    mut cell_q: Query<(
+        &EquipCellFrame,
+        &mut BorderColor,
+        &mut BackgroundColor,
+        Has<EquipCellArtReady>,
+    )>,
+    mut bar_q: Query<(&EquipStorageFocus, &mut Visibility)>,
 ) {
     let st = screen_state(&mode);
     let (selected_slot, storage_active, storage_cursor) = match st {
@@ -329,11 +723,7 @@ pub(crate) fn update_equipment_screen(
         }
     }
     if let Ok(mut node) = storage_q.single_mut() {
-        let want = if storage_active {
-            Display::Flex
-        } else {
-            Display::None
-        };
+        let want = Display::Flex;
         if node.display != want {
             node.display = want;
         }
@@ -358,8 +748,11 @@ pub(crate) fn update_equipment_screen(
         equipped(selected_slot)
     };
 
-    let (detail_name, detail_rows) =
+    let (mut detail_name, detail_rows) =
         item_ui::focus_detail(focused_item, None, snap, &dat_root, &mut icon_cache);
+    if focused_item.is_none() {
+        detail_name.clear();
+    }
     let flags = item_ui::focus_flags(focused_item, &dat_root, &mut icon_cache);
     for mut badges in &mut badges_q {
         if badges.flags != flags {
@@ -367,11 +760,27 @@ pub(crate) fn update_equipment_screen(
         }
     }
 
+    let storage_rows = equipment_storage_rows(snap, &dynamic, storage_active);
     // Storage list viewport (keep the cursor in view).
-    let storage_total = dynamic.rows.len();
+    let storage_total = storage_rows.len();
     let storage_start = storage_cursor
         .saturating_sub(STORAGE_ROWS / 2)
         .min(storage_total.saturating_sub(STORAGE_ROWS));
+
+    for (focus, mut visibility) in &mut bar_q {
+        let active = storage_active
+            && match focus {
+                EquipStorageFocus::Header => storage_total == 0,
+                EquipStorageFocus::Row(row) => {
+                    storage_total > 0 && storage_start + row == storage_cursor
+                }
+            };
+        *visibility = if active {
+            Visibility::Visible
+        } else {
+            Visibility::Hidden
+        };
+    }
 
     for (tag, mut text, mut color, mut node) in text_q.iter_mut() {
         let (want, want_color, visible) = role_value(
@@ -382,7 +791,7 @@ pub(crate) fn update_equipment_screen(
             storage_active,
             &detail_name,
             &detail_rows,
-            &dynamic,
+            &storage_rows,
             storage_cursor,
             storage_start,
         );
@@ -406,6 +815,9 @@ pub(crate) fn update_equipment_screen(
         let item = match icon.0 {
             IconSlot::Cell(slot) => equipped(slot),
             IconSlot::Detail => focused_item,
+            IconSlot::Storage(row) => storage_rows
+                .get(storage_start + row)
+                .map(|item| item.item_no),
         };
         let handle = item.and_then(|n| icon_cache.ensure(n, &dat_root, &mut images));
         match handle {
@@ -428,9 +840,11 @@ pub(crate) fn update_equipment_screen(
         }
     }
 
-    for (cell, mut border, mut bg) in cell_q.iter_mut() {
+    for (cell, mut border, mut bg, art_ready) in cell_q.iter_mut() {
         let focused = cell.0 == selected_slot;
-        let want_border = if focused {
+        let want_border = if art_ready {
+            Color::NONE
+        } else if focused {
             theme::CURSOR
         } else {
             theme::CELL_EDGE
@@ -438,7 +852,9 @@ pub(crate) fn update_equipment_screen(
         if border.left != want_border {
             *border = BorderColor::all(want_border);
         }
-        let want_bg = if focused {
+        let want_bg = if art_ready {
+            Color::NONE
+        } else if focused {
             theme::CURSOR_BG
         } else {
             theme::CELL_BG
@@ -458,7 +874,7 @@ fn role_value(
     storage_active: bool,
     detail_name: &str,
     detail_rows: &[String],
-    dynamic: &crate::hud::menu::DynamicMenu,
+    storage_rows: &[StorageItem],
     storage_cursor: usize,
     storage_start: usize,
 ) -> (String, Color, bool) {
@@ -474,38 +890,30 @@ fn role_value(
         })
     };
     match role {
-        EquipRole::Header => {
-            let item = snap
-                .equipped
-                .get(selected_slot as usize)
-                .copied()
-                .flatten()
-                .and_then(ffxi_vocab::item_names::lookup)
-                .unwrap_or("(empty)");
-            (
-                format!("{}: {item}", selected_slot.name()),
-                theme::TITLE,
-                true,
-            )
-        }
-        EquipRole::StatusName => (profile_line(snap, me), theme::TITLE, true),
-        EquipRole::StatusVitals => {
-            let s = match me {
-                Some(m) => match snap.stats.as_ref().filter(|s| s.hp_max > 0) {
-                    Some(st) => format!(
-                        "HP {}/{}  MP {}/{}  TP {}",
-                        m.hp, st.hp_max, m.mp, st.mp_max, m.tp
-                    ),
-                    None => format!("HP {}   MP {}   TP {}", m.hp, m.mp, m.tp),
-                },
-                None => "HP —   MP —   TP —".to_string(),
+        EquipRole::StatusTitle => ("Status".to_string(), theme::MUTED, true),
+        EquipRole::StatusName => (
+            me.and_then(|m| m.name.clone())
+                .or_else(|| snap.char_name.clone())
+                .unwrap_or_else(|| "—".to_string()),
+            theme::TITLE,
+            true,
+        ),
+        EquipRole::StatusJob => (job_line(me), theme::TEXT, true),
+        EquipRole::StatusVital(index) => {
+            let value = match (index, me, snap.stats.as_ref()) {
+                (0, Some(me), Some(stats)) => format!("HP {:>4}/{:>3}", me.hp, stats.hp_max),
+                (1, Some(me), Some(stats)) => format!("MP {:>4}/{:>3}", me.mp, stats.mp_max),
+                (2, Some(me), _) => format!("TP {:>5}", me.tp),
+                (0, _, _) => "HP    —/  —".to_string(),
+                (1, _, _) => "MP    —/  —".to_string(),
+                _ => "TP    —".to_string(),
             };
-            (s, theme::TEXT, true)
+            (value, theme::TEXT, true)
         }
         EquipRole::StatusILvl => {
             let s = match snap.stats.as_ref().filter(|s| s.item_level > 0) {
-                Some(st) => format!("Item Level: {}", st.item_level),
-                None => "Item Level: —".to_string(),
+                Some(st) => format!("ILv {:>3}", st.item_level),
+                None => "ILv  —".to_string(),
             };
             (s, theme::MUTED, true)
         }
@@ -526,11 +934,19 @@ fn role_value(
         }
         EquipRole::StatusCombat => {
             let s = match snap.stats.as_ref() {
-                Some(st) => format!("Attack {}    Defense {}", st.attack, st.defense),
-                None => "Attack —    Defense —".to_string(),
+                Some(st) => format!("Attack {:>3} Defense {:>3}", st.attack, st.defense),
+                None => "Attack   — Defense   —".to_string(),
             };
             (s, theme::TEXT, true)
         }
+        EquipRole::Resistance(element) => (
+            snap.stats.as_ref().map_or_else(
+                || "—".to_string(),
+                |stats| stats.resist[element].to_string(),
+            ),
+            theme::TEXT,
+            true,
+        ),
         EquipRole::CellLabel(slot) => {
             let has_item = snap
                 .equipped
@@ -553,35 +969,23 @@ fn role_value(
             Some(line) => (line.clone(), theme::TEXT, true),
             None => (String::new(), theme::TEXT, false),
         },
-        EquipRole::StorageTitle => ("Equip".to_string(), theme::TITLE, storage_active),
+        EquipRole::StorageTitle => ("Storage Options▸".to_string(), theme::TITLE, true),
         EquipRole::StorageRow(i) => {
-            if !storage_active {
-                return (String::new(), theme::TEXT, false);
-            }
             let list_idx = storage_start + i;
-            if dynamic.rows.is_empty() && i == 0 {
-                return ("(no equippable items)".to_string(), theme::MUTED, true);
+            if storage_rows.is_empty() && i == 0 {
+                return (String::new(), theme::MUTED, false);
             }
-            match dynamic.rows.get(list_idx) {
+            match storage_rows.get(list_idx) {
                 Some(row) => {
-                    let cursor = list_idx == storage_cursor;
-                    let equipped = match row.action {
-                        crate::hud::menu::DynamicMenuAction::EquipItem { item_no, .. } => {
-                            snap.equipped.get(selected_slot as usize).copied().flatten()
-                                == Some(item_no)
-                        }
-                        _ => false,
-                    };
-                    let prefix = if cursor { "> " } else { "  " };
-                    let suffix = if equipped { " (E)" } else { "" };
+                    let cursor = storage_active && list_idx == storage_cursor;
                     let color = if cursor {
-                        theme::CURSOR
-                    } else if equipped {
-                        theme::TITLE
+                        theme::TEXT
+                    } else if snap.equipped.contains(&Some(row.item_no)) {
+                        item_ui::EQUIPPED
                     } else {
                         theme::TEXT
                     };
-                    (format!("{prefix}{}{suffix}", row.label), color, true)
+                    (row.label.clone(), color, true)
                 }
                 None => (String::new(), theme::TEXT, false),
             }
@@ -589,31 +993,236 @@ fn role_value(
     }
 }
 
-fn profile_line(
+fn equipment_storage_rows(
     snap: &kuluu_snapshot::SceneSnapshot,
-    me: Option<&kuluu_snapshot::PartyMember>,
-) -> String {
-    let name = me
-        .and_then(|m| m.name.clone())
-        .or_else(|| snap.char_name.clone())
-        .unwrap_or_else(|| "—".to_string());
-    match me {
-        Some(m) => {
-            let main = status_panel::job_abbrev(m.main_job);
-            if m.sub_job != 0 {
-                let sub = status_panel::job_abbrev(m.sub_job);
-                format!("{name}  {main}{} / {sub}{}", m.main_job_lv, m.sub_job_lv)
-            } else {
-                format!("{name}  {main}{}", m.main_job_lv)
-            }
-        }
-        None => name,
+    dynamic: &crate::hud::menu::DynamicMenu,
+    storage_active: bool,
+) -> Vec<StorageItem> {
+    if storage_active {
+        return dynamic
+            .rows
+            .iter()
+            .filter_map(|row| {
+                let crate::hud::menu::DynamicMenuAction::EquipItem { item_no, .. } = row.action
+                else {
+                    return None;
+                };
+                Some(StorageItem {
+                    label: ffxi_vocab::item_names::lookup(item_no)
+                        .unwrap_or(&row.label)
+                        .to_string(),
+                    item_no,
+                })
+            })
+            .collect();
+    }
+    snap.inventory_main()
+        .iter()
+        .filter_map(|item| {
+            ffxi_vocab::equip_info::lookup(item.item_no)?;
+            let name = ffxi_vocab::item_names::lookup(item.item_no)?;
+            Some(StorageItem {
+                label: name.to_string(),
+                item_no: item.item_no,
+            })
+        })
+        .collect()
+}
+
+fn job_line(me: Option<&kuluu_snapshot::PartyMember>) -> String {
+    let Some(me) = me else {
+        return "Lv —".to_string();
+    };
+    let main = status_panel::job_abbrev(me.main_job);
+    if me.sub_job != 0 {
+        format!(
+            "{main}{} / {}{}",
+            me.main_job_lv,
+            status_panel::job_abbrev(me.sub_job),
+            me.sub_job_lv
+        )
+    } else {
+        format!(
+            "Lv {} {}",
+            me.main_job_lv,
+            ffxi_vocab::job_names::lookup(me.main_job.into()).unwrap_or(&main)
+        )
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn real_dat_grid_art_uses_the_shared_cell_shape_below_item_icons() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let mut stack = crate::input_mode::MenuStack::root();
+        stack.push(MenuKind::Equipment);
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .init_resource::<Assets<crate::ui_element_atlas::UiAdditiveMaterial>>()
+            .init_resource::<crate::ui_element_atlas::UiElementAtlas>()
+            .insert_resource(crate::ui_element_atlas::UiElementDatRoot(Some(
+                std::sync::Arc::new(root),
+            )))
+            .init_resource::<ItemDatRoot>()
+            .init_resource::<ItemIconCache>()
+            .init_resource::<super::super::menu::DynamicMenu>()
+            .init_resource::<SceneState>()
+            .insert_resource(InputMode::Menu(stack))
+            .add_plugins(EquipmentUiPlugin::new(Startup));
+        app.update();
+        app.update();
+        let world = app.world_mut();
+        let cells = world
+            .query_filtered::<&Children, (With<EquipCellArtReady>, With<EquipCellFrame>)>()
+            .iter(world)
+            .map(|c| c[0])
+            .collect::<Vec<_>>();
+        assert_eq!(cells.len(), 16);
+        for layer in cells {
+            let art = world.get::<EquipCellArt>(layer).unwrap();
+            let handle = world
+                .get::<MaterialNode<crate::ui_element_atlas::UiAdditiveMaterial>>(layer)
+                .unwrap();
+            let material = world
+                .resource::<Assets<crate::ui_element_atlas::UiAdditiveMaterial>>()
+                .get(handle.0.id())
+                .unwrap();
+            assert_eq!(material.color.alpha, 1.0);
+            let image = world
+                .resource::<Assets<Image>>()
+                .get(material.texture.id())
+                .unwrap();
+            assert_eq!(image.size(), UVec2::splat(32));
+            assert!(image
+                .data
+                .as_ref()
+                .unwrap()
+                .chunks_exact(4)
+                .all(|pixel| pixel[3] == 194));
+            if art.slot == Some(EquipmentIndex::Main) {
+                assert!(material.color.green < material.color.red);
+            } else {
+                assert_eq!(material.color.green, material.color.red);
+            }
+        }
+    }
+
+    #[test]
+    fn equipment_plugin_projects_stats_and_cleans_up_focus() {
+        let mut stack = crate::input_mode::MenuStack::root();
+        stack.push(MenuKind::Equipment);
+        let mut state = SceneState::default();
+        state.snapshot.stats = Some(kuluu_snapshot::CharStats {
+            attack: 14,
+            defense: 24,
+            resist: [1, -2, 3, -4, 5, -6, 7, -8],
+            ..default()
+        });
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .init_resource::<ItemDatRoot>()
+            .init_resource::<ItemIconCache>()
+            .init_resource::<super::super::menu::DynamicMenu>()
+            .insert_resource(state)
+            .insert_resource(InputMode::Menu(stack))
+            .add_plugins((
+                EquipmentUiPlugin::new(Startup),
+                super::super::gil_panel::CurrentGilPlugin,
+            ));
+        app.update();
+        let world = app.world_mut();
+        assert_eq!(world.query::<&EquipScreenRoot>().iter(world).count(), 1);
+        let mut projected = world.query::<(&EquipText, &Text)>();
+        let values = projected
+            .iter(world)
+            .filter_map(|(tag, text)| {
+                if let EquipRole::Resistance(index) = tag.0 {
+                    Some((index, text.0.clone()))
+                } else {
+                    None
+                }
+            })
+            .collect::<std::collections::BTreeMap<_, _>>();
+        assert_eq!(
+            values.values().map(String::as_str).collect::<Vec<_>>(),
+            ["1", "-2", "3", "-4", "5", "-6", "7", "-8"]
+        );
+        assert!(projected
+            .iter(world)
+            .any(|(tag, text)| tag.0 == EquipRole::StatusCombat
+                && text.0 == "Attack  14 Defense  24"));
+        *world.resource_mut::<InputMode>() = InputMode::World;
+        app.update();
+        let world = app.world_mut();
+        assert_eq!(
+            world
+                .query_filtered::<&Node, With<EquipScreenRoot>>()
+                .single(world)
+                .unwrap()
+                .display,
+            Display::None
+        );
+    }
+
+    #[test]
+    fn grid_focus_restores_full_equipment_inventory_after_candidates() {
+        use crate::hud::menu::{DynamicMenu, DynamicMenuAction, DynamicMenuRow};
+        use kuluu_snapshot::{ContainerView, InventoryItem};
+        let item = |index, item_no| InventoryItem {
+            container: 0,
+            index,
+            item_no,
+            quantity: 1,
+            locked: false,
+            unselectable: false,
+            charges_remaining: None,
+            next_use_vana_ts: None,
+            use_delay_end_vana_ts: None,
+            ready: None,
+        };
+        let snap = kuluu_snapshot::SceneSnapshot {
+            containers: vec![ContainerView {
+                id: 0,
+                capacity: 30,
+                items: vec![
+                    item(0, 0),
+                    item(1, 16534),
+                    item(2, 12631),
+                    item(3, 12754),
+                    item(4, 4570),
+                ],
+            }],
+            ..default()
+        };
+        let dynamic = DynamicMenu {
+            rows: vec![DynamicMenuRow {
+                label: "Hume M Gloves".into(),
+                action: DynamicMenuAction::EquipItem {
+                    container: 0,
+                    container_index: 3,
+                    equip_slot: EquipmentIndex::Hands as u8,
+                    item_no: 12754,
+                },
+            }],
+            ..default()
+        };
+        let ids = |active| {
+            equipment_storage_rows(&snap, &dynamic, active)
+                .iter()
+                .map(|item| item.item_no)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(ids(false), [16534, 12631, 12754]);
+        assert_eq!(ids(true), [12754]);
+        assert_eq!(ids(false), [16534, 12631, 12754]);
+    }
 
     #[test]
     fn grid_covers_all_16_slots_once() {

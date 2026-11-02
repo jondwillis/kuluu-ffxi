@@ -19,6 +19,7 @@ pub mod dialog;
 pub mod digit_spinner;
 pub mod entity_hover_card;
 pub mod equipment_screen;
+mod gil_panel;
 pub mod item_dat_root;
 pub mod item_detail;
 pub mod item_grid;
@@ -277,6 +278,7 @@ impl Plugin for HudPlugin {
         app.init_resource::<HudPanels>();
         // Rare/Alt/Ex art on the item detail cards (kuluu-next-zdd.14.3).
         app.add_plugins(detail_badges::DetailBadgesPlugin);
+        app.add_plugins(gil_panel::CurrentGilPlugin);
         // The list cursor row's slot focus and side pointer.
         app.add_plugins(list_view::ListCursorPlugin);
         app.init_resource::<network_status::NetStatusVisible>();
@@ -475,7 +477,6 @@ impl Plugin for HudPlugin {
                 status_panel::update_status_panel,
                 status_panel::update_status_page_panel,
                 status_panel::close_status_page_outside_status,
-                equipment_screen::update_equipment_screen.after(menu::refresh_dynamic_menu_rows),
                 delivery::rebuild_delivery_inventory,
                 delivery::update_delivery_screen.after(delivery::rebuild_delivery_inventory),
                 auction::rebuild_sell_inventory,
@@ -588,6 +589,7 @@ impl Plugin for HudPlugin {
 /// tuple above sits at that limit, so the remaining spawners go in separate
 /// calls.
 pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut App, schedule: L) {
+    app.add_plugins(equipment_screen::EquipmentUiPlugin::new(schedule.clone()));
     app.add_systems(
         schedule.clone(),
         (
@@ -628,7 +630,6 @@ pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut
             status_panel::spawn_status_panel,
             status_panel::spawn_status_page_panel,
             currencies::spawn_currency_panel,
-            equipment_screen::spawn_equipment_screen,
             delivery::spawn_delivery_screen,
             auction::spawn_auction_screen,
             shop::spawn_shop_panel,

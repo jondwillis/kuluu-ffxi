@@ -562,7 +562,6 @@ const POINTER_FRAMED: &str = "anc     anc_equi";
 enum TradeRole {
     CellLabel(TradeFocus),
     RowName(usize),
-    CurrentGil,
     DetailName,
     DetailBody,
     Spinner(digit_spinner::SpinnerSlot),
@@ -803,40 +802,7 @@ pub(crate) fn spawn_trade_window(mut commands: Commands, mut images: ResMut<Asse
                 ..default()
             })
             .with_children(|under| {
-                let (mut n, bg, bd) = menu_frame();
-                n.width = Val::Px(GIL_BOX_PX);
-                n.height = Val::Px(GIL_BOX_HEIGHT_PX);
-                n.flex_direction = FlexDirection::Column;
-                under.spawn((n, bg, bd)).with_children(|g| {
-                    g.spawn(Node {
-                        flex_direction: FlexDirection::Row,
-                        align_items: AlignItems::Center,
-                        column_gap: Val::Px(2.0),
-                        ..default()
-                    })
-                    .with_children(|r| {
-                        r.spawn((
-                            Text::new("Current Gil"),
-                            style::text_font(12.0),
-                            TextColor(theme::MUTED),
-                        ));
-                        spawn_coin(r);
-                    });
-                    g.spawn(Node {
-                        flex_direction: FlexDirection::Row,
-                        justify_content: JustifyContent::FlexEnd,
-                        align_self: AlignSelf::Stretch,
-                        ..default()
-                    })
-                    .with_children(|r| {
-                        r.spawn((
-                            TradeText(TradeRole::CurrentGil),
-                            Text::new(""),
-                            style::text_font(13.0),
-                            TextColor(theme::TEXT),
-                        ));
-                    });
-                });
+                super::gil_panel::spawn_current_gil(under, GIL_BOX_PX, GIL_BOX_HEIGHT_PX);
 
                 let (mut n, bg, bd) = menu_frame();
                 n.width = Val::Px(DETAIL_BOX_PX);
@@ -1631,10 +1597,6 @@ pub(crate) fn update_trade_window(
                 }
                 None => (String::new(), theme::TEXT),
             },
-            TradeRole::CurrentGil => (
-                format!("{} G", crate::hud::delivery::current_gil(snap)),
-                theme::TEXT,
-            ),
             TradeRole::OwnName if trade.player => (
                 pane_name(&player_name(snap, None)),
                 name_color(trade.self_locked),

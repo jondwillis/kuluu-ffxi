@@ -102,6 +102,7 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
                 flex_shrink: 1.0,
                 min_width: Val::Px(0.0),
                 overflow: Overflow::clip_x(),
+                margin: UiRect::right(Val::Px(8.0)),
                 align_items: AlignItems::Center,
                 column_gap: Val::Px(10.0),
                 padding: UiRect::axes(Val::Px(10.0), Val::Px(2.0)),
@@ -173,7 +174,7 @@ fn root_entry_help(label: &str) -> &'static str {
         "Abilities" => "Use abilities.",
         "Items" => "Use an item.",
         "Key Items" => "View list of key items. Key items cannot be traded or dropped.",
-        "Equipment" => "Change equipment.",
+        "Equipment" => "Equip weapons and armor.",
         "Status" => "Check current status.",
         "Party" => "Organize party settings.",
         // 17f frame 03.
@@ -202,7 +203,13 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
         // Blank on the category page and item lists (kuluu-next-zdd.4 frames
         // 04-12), as on the examine panes below.
         MenuKind::KeyItemCategories | MenuKind::KeyItems { .. } => String::new(),
-        MenuKind::Equipment | MenuKind::EquipSlot(_) => "Select equipment.".to_string(),
+        MenuKind::Equipment => crate::hud::equipment_screen::slot_help(
+            crate::equip_slot::EquipmentIndex::from_index(cursor as u8)
+                .unwrap_or(crate::equip_slot::EquipmentIndex::Main),
+        )
+        .to_string(),
+        MenuKind::EquipSlot(_) if dynamic.rows.is_empty() => "Select an item.".to_string(),
+        MenuKind::EquipSlot(_) => crate::hud::equipment_screen::CANDIDATE_HELP.to_string(),
         // Use / Drop wording per .agents/skills/retail-observe/references/2026-09-11-items-window.md;
         // the move rows have no retail counterpart in that capture's bag layout.
         MenuKind::ItemAction { .. } => match menu::entry_action(kind, cursor, dynamic) {
@@ -358,7 +365,9 @@ fn root_help_title(label: &str) -> &str {
 /// The bar keeps the list's title while the per-item submenu is up (retail:
 /// `Items | Use an item.`), even though the submenu pane itself says "Item".
 fn help_bar_title(kind: MenuKind) -> &'static str {
-    if crate::hud::item_screen::is_item_submenu(kind) {
+    if matches!(kind, MenuKind::Equipment | MenuKind::EquipSlot(_)) {
+        menu::menu_title(MenuKind::Equipment)
+    } else if crate::hud::item_screen::is_item_submenu(kind) {
         menu::menu_title(MenuKind::Items)
     } else {
         menu::menu_title(kind)
@@ -625,7 +634,8 @@ pub fn update_menu_help_bar(
     }
 
     if let Ok(mut pane_node) = pane_switch_q.single_mut() {
-        let want = if is_menu {
+        let equipment = matches!(&*mode, InputMode::Menu(stack) if stack.current().is_some_and(|l| matches!(l.kind, MenuKind::Equipment | MenuKind::EquipSlot(_))));
+        let want = if is_menu && !equipment {
             Display::Flex
         } else {
             Display::None
@@ -693,6 +703,26 @@ fn buff_bar_content(snap: &kuluu_snapshot::SceneSnapshot, cursor: usize) -> Opti
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn equipment_help_tracks_internal_slot_indices_and_candidate_focus() {
+        let dynamic = DynamicMenu::default();
+        assert_eq!(help_bar_title(MenuKind::Equipment), "Equipment");
+        assert_eq!(help_bar_title(MenuKind::EquipSlot(6)), "Equipment");
+        assert_eq!(
+            entry_help(MenuKind::Equipment, 6, &dynamic),
+            "Hands (Gauntlets, gloves, etc.)"
+        );
+        assert_eq!(
+            entry_help(MenuKind::Equipment, 8, &dynamic),
+            "Feet (Greaves, boots, and other footwear)"
+        );
+        assert_eq!(
+            entry_help(MenuKind::EquipSlot(6), 0, &dynamic),
+            "Select an item."
+        );
+        assert_eq!(entry_help(MenuKind::Items, 0, &dynamic), "Select an item.");
+    }
 
     /// kuluu-next-rmo.1: every observed Config category has its settled help.
     #[test]

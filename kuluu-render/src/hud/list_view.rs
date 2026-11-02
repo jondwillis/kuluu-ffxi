@@ -273,7 +273,7 @@ fn sync_list_cursor(
     mut slots: Query<
         (
             &ChildOf,
-            &Children,
+            Option<&Children>,
             &UiGlobalTransform,
             &ComputedNode,
             &mut BackgroundColor,
@@ -308,7 +308,7 @@ fn sync_list_cursor(
             *border = want;
         }
         let rgb = slot_icon_rgb(focused);
-        for &child in children {
+        for &child in children.into_iter().flatten() {
             if let Ok(mut icon) = icons.get_mut(child) {
                 let current = icon.color.to_linear();
                 if (current.red, current.green, current.blue) != (rgb.red, rgb.green, rgb.blue) {
@@ -596,6 +596,30 @@ mod tests {
         let tint = |e| world.get::<ImageNode>(e).unwrap().color.to_linear();
         assert_eq!(tint(icons[0]), LinearRgba::WHITE.with_alpha(0.5));
         assert_eq!(tint(icons[1]), SLOT_FOCUS_ICON_GAIN.with_alpha(0.5));
+    }
+
+    #[test]
+    fn an_empty_slot_can_anchor_the_cursor_without_an_icon_child() {
+        use bevy::ecs::system::RunSystemOnce;
+        let mut world = World::new();
+        world.insert_resource(Time::<()>::default());
+        let row = world.spawn(row_node()).id();
+        let mut bar = row_bar();
+        bar.3 = Visibility::Inherited;
+        world.spawn((bar, ChildOf(row)));
+        let slot = world.spawn((slot_plate(), ChildOf(row))).id();
+        let pointer = world
+            .spawn((ListPointer, Node::default(), Visibility::Hidden))
+            .id();
+        world.run_system_once(sync_list_cursor).unwrap();
+        assert_eq!(
+            world.get::<Visibility>(pointer),
+            Some(&Visibility::Inherited)
+        );
+        assert_eq!(
+            world.get::<BackgroundColor>(slot).unwrap().0,
+            SLOT_FOCUS_FACE
+        );
     }
 
     #[test]
