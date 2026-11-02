@@ -48,6 +48,10 @@ pub struct DeathPromptChoiceBar {
 #[derive(Component)]
 pub struct DeathPromptPointer(pub bool);
 
+/// The hand at "Back to Home Point" while no Yes/No box is open.
+#[derive(Component)]
+pub struct DeathPromptHomePointer;
+
 #[derive(Component)]
 pub struct DeathPromptPointerFrame(pub usize);
 
@@ -57,6 +61,8 @@ pub enum DeathPromptArt {
     Bar { selected: bool },
     Shadow,
     Pointer,
+    HomePointBar,
+    HomePointShadow,
 }
 
 #[derive(Resource, Debug, Default)]
@@ -124,7 +130,27 @@ const RAISE_ACCEPT_HELP: &str = "Accept revival.";
 const RAISE_DECLINE_HELP: &str = "Decline revival.";
 const TRACTOR_QUESTION: &str = "Accept Tractor?";
 
-const PANEL_TOP_PX: f32 = 95.0;
+// The K.O. window in reference pixels at 1280x720, from the draw log of
+// the window behind each Yes/No box (artifacts/kuluu-0d2-20261102).
+const KO_BOX_TOP_PX: f32 = 94.0;
+const KO_BOX_SIZE: Vec2 = Vec2::new(144.0, 44.0);
+const KO_CLOCK_AT: Vec2 = Vec2::new(1.0, 5.0);
+const HOME_POINT_BAR_AT: Vec2 = Vec2::new(3.0, 22.0);
+const HOME_POINT_BAR_SIZE: Vec2 = Vec2::new(136.0, 16.0);
+/// The item bar has no stored element: the reference stretches the lower
+/// half of `menu    buttonto` across three quads. Each is a texel rectangle
+/// `[x, y, width, height]` and its left edge on the bar.
+const HOME_POINT_BAR_QUADS: [([u16; 4], f32); 3] = [
+    ([0, 32, 57, 16], 0.0),
+    ([32, 32, 23, 15], 57.0),
+    ([8, 32, 56, 16], 80.0),
+];
+/// The shadow repeats the quads one texel row shorter.
+const HOME_POINT_SHADOW_ROWS: u16 = 15;
+const HOME_POINT_SHADOW_AT: Vec2 = Vec2::new(3.0, 4.0);
+/// The `menu    comwin` bar quads' DAT vertex alpha, so this bar takes the
+/// same texel alpha as the Yes/No bars.
+const BUTTON_VERTEX_ALPHA: u8 = 0x70;
 
 // The Yes/No boxes in reference pixels at 1280x720, measured from the
 // reference's draw log of each box (artifacts/kuluu-0d2-20261102). Slots are
@@ -210,9 +236,10 @@ fn at(offset: Vec2) -> Node {
 pub fn spawn_death_prompt(mut commands: Commands) {
     let (mut node, bg, chrome) = crate::hud::chrome::menu_frame();
     node.position_type = PositionType::Absolute;
-    node.top = Val::Px(PANEL_TOP_PX);
+    node.top = Val::Px(KO_BOX_TOP_PX);
     node.left = Val::Px(style::HUD_MARGIN_PX);
-    node.flex_direction = FlexDirection::Column;
+    node.width = Val::Px(KO_BOX_SIZE.x);
+    node.height = Val::Px(KO_BOX_SIZE.y);
     node.display = Display::None;
     commands
         .spawn((
@@ -229,13 +256,43 @@ pub fn spawn_death_prompt(mut commands: Commands) {
                 Text::new(String::new()),
                 style::text_font(12.0),
                 TextColor(theme::TEXT),
+                TextLayout::no_wrap(),
+                at(KO_CLOCK_AT - BOX_BORDER_PX),
             ));
             p.spawn((
-                DeathPromptHomePointText,
-                Text::new(String::new()),
-                style::text_font(13.0),
-                TextColor(theme::CURSOR),
+                DeathPromptArt::HomePointShadow,
+                at(HOME_POINT_BAR_AT + HOME_POINT_SHADOW_AT - BOX_BORDER_PX),
             ));
+            p.spawn((
+                DeathPromptArt::HomePointBar,
+                Node {
+                    width: Val::Px(HOME_POINT_BAR_SIZE.x),
+                    height: Val::Px(HOME_POINT_BAR_SIZE.y),
+                    ..at(HOME_POINT_BAR_AT - BOX_BORDER_PX)
+                },
+            ))
+            .with_children(|bar| {
+                bar.spawn((
+                    DeathPromptHomePointText,
+                    Text::new(HOME_POINT_ITEM),
+                    style::text_font(CHOICE_FONT),
+                    TextColor(modulate_2x(SELECTED_LABEL_ARGB)),
+                    TextShadow {
+                        offset: Vec2::splat(2.0),
+                        color: LABEL_SHADOW,
+                    },
+                    TextLayout::no_wrap(),
+                    at(CHOICE_LABEL_AT),
+                    ZIndex(1),
+                ));
+                bar.spawn((
+                    DeathPromptHomePointer,
+                    DeathPromptArt::Pointer,
+                    at(POINTER_AT),
+                    Visibility::Hidden,
+                    ZIndex(2),
+                ));
+            });
         });
 
     let (_, bg, chrome) = crate::hud::chrome::menu_frame();
@@ -359,10 +416,57 @@ pub fn load_death_prompt_art(
             })
             .collect()
     };
+    let button_alpha = crate::nameplate_color::quad_color([0, 0, 0, BUTTON_VERTEX_ALPHA]).alpha();
+    let mut home_point_quad = |[x, y, w, h]: [u16; 4], left: f32| {
+        let image = atlas.ensure_texture_region(
+            CHOICE_BAR_TEXTURE,
+            [x, y, w, h],
+            button_alpha,
+            &dat_root,
+            &mut images,
+        )?;
+        Some(UiElementQuad {
+            image,
+            rect: Rect::new(left, 0.0, left + f32::from(w), f32::from(h)),
+            color: Color::WHITE,
+            additive: true,
+            rotation: Rot2::IDENTITY,
+        })
+    };
+    let home_point_bar: Option<Vec<_>> = HOME_POINT_BAR_QUADS
+        .iter()
+        .map(|&(region, left)| home_point_quad(region, left))
+        .collect();
+    let home_point_shadow: Option<Vec<_>> = HOME_POINT_BAR_QUADS
+        .iter()
+        .map(|&([x, y, w, _], left)| home_point_quad([x, y, w, HOME_POINT_SHADOW_ROWS], left))
+        .collect();
+    let (Some(home_point_bar), Some(home_point_shadow)) = (home_point_bar, home_point_shadow)
+    else {
+        return;
+    };
+    let tinted = |quads: &[UiElementQuad], argb: u32, additive: bool| -> Vec<UiElementQuad> {
+        quads
+            .iter()
+            .map(|q| UiElementQuad {
+                color: modulate_2x(argb),
+                additive,
+                ..q.clone()
+            })
+            .collect()
+    };
     for (entity, art) in &pending {
         let mut node = commands.entity(entity);
         node.remove::<DeathPromptArt>();
         match *art {
+            DeathPromptArt::HomePointShadow => {
+                let quads = tinted(&home_point_shadow, BAR_SHADOW_ARGB, false);
+                node.with_children(|p| spawn_element_quads(p, quads, None));
+            }
+            DeathPromptArt::HomePointBar => {
+                let quads = tinted(&home_point_bar, SELECTED_BAR_ARGB, true);
+                spawn_additive_bar(&mut node, quads, additive.as_deref_mut());
+            }
             DeathPromptArt::Shadow => {
                 let quads = bar_in(BAR_SHADOW_ARGB, false);
                 node.with_children(|p| spawn_element_quads(p, quads, None));
@@ -374,27 +478,7 @@ pub fn load_death_prompt_art(
                     RESTING_BAR_ARGB
                 };
                 let quads = bar_in(argb, true);
-                let Some(materials) = additive.as_deref_mut() else {
-                    node.with_children(|p| spawn_element_quads(p, quads, None));
-                    continue;
-                };
-                node.with_children(|p| {
-                    for quad in quads {
-                        let material = materials.add(UiAdditiveMaterial {
-                            body: SHADOW_BODY,
-                            ..UiAdditiveMaterial::for_quad(&quad)
-                        });
-                        p.spawn((
-                            Node {
-                                width: Val::Px(quad.rect.width()),
-                                height: Val::Px(quad.rect.height()),
-                                ..at(quad.rect.min)
-                            },
-                            MaterialNode(material),
-                            OwnAdditiveBody,
-                        ));
-                    }
-                });
+                spawn_additive_bar(&mut node, quads, additive.as_deref_mut());
             }
             DeathPromptArt::Pointer => {
                 node.with_children(|p| {
@@ -410,6 +494,36 @@ pub fn load_death_prompt_art(
             }
         }
     }
+}
+
+/// A bar's quads added onto its own shadow. Without the additive material
+/// they fall back to alpha-blended images.
+fn spawn_additive_bar(
+    node: &mut EntityCommands,
+    quads: Vec<UiElementQuad>,
+    materials: Option<&mut Assets<UiAdditiveMaterial>>,
+) {
+    let Some(materials) = materials else {
+        node.with_children(|p| spawn_element_quads(p, quads, None));
+        return;
+    };
+    node.with_children(|p| {
+        for quad in quads {
+            let material = materials.add(UiAdditiveMaterial {
+                body: SHADOW_BODY,
+                ..UiAdditiveMaterial::for_quad(&quad)
+            });
+            p.spawn((
+                Node {
+                    width: Val::Px(quad.rect.width()),
+                    height: Val::Px(quad.rect.height()),
+                    ..at(quad.rect.min)
+                },
+                MaterialNode(material),
+                OwnAdditiveBody,
+            ));
+        }
+    });
 }
 
 /// The server sends the homepoint timer only on status changes, so the clock
@@ -435,13 +549,13 @@ pub fn update_death_prompt_system(
     )>,
     mut texts: ParamSet<(
         Query<&mut Text, With<DeathPromptClockText>>,
-        Query<&mut Text, With<DeathPromptHomePointText>>,
         Query<&mut Text, With<DeathPromptConfirmText>>,
     )>,
     mut shown: ParamSet<(
         Query<(&DeathPromptChoiceBar, &mut Visibility)>,
         Query<(&DeathPromptPointer, &mut Visibility)>,
         Query<(&DeathPromptPointerFrame, &mut Visibility)>,
+        Query<&mut Visibility, With<DeathPromptHomePointer>>,
     )>,
 ) {
     let snap = &state.snapshot;
@@ -486,6 +600,9 @@ pub fn update_death_prompt_system(
     for (pointer, mut visibility) in &mut shown.p1() {
         set_visibility(&mut visibility, pointer.0 == accept);
     }
+    for mut visibility in &mut shown.p3() {
+        set_visibility(&mut visibility, !boxed);
+    }
     let step = (time.elapsed_secs() / POINTER_FRAME_SECS) as usize % POINTER_FRAMES;
     for (frame, mut visibility) in &mut shown.p2() {
         set_visibility(&mut visibility, frame.0 == step);
@@ -522,11 +639,7 @@ pub fn update_death_prompt_system(
         None => String::new(),
     };
     set_text(texts.p0().single_mut().ok(), &clock);
-    set_text(
-        texts.p1().single_mut().ok(),
-        &format!("{}{HOME_POINT_ITEM}", style::cursor_prefix(!boxed)),
-    );
-    set_text(texts.p2().single_mut().ok(), confirm_question(offer));
+    set_text(texts.p1().single_mut().ok(), confirm_question(offer));
 }
 
 fn set_display(node: Option<Mut<Node>>, shown: bool) {
@@ -734,10 +847,19 @@ mod tests {
                 == Display::Flex
         };
         assert!(!confirm_shown(&mut world));
+        let home_hand = |world: &mut World| {
+            *world
+                .query_filtered::<&Visibility, With<DeathPromptHomePointer>>()
+                .single(world)
+                .unwrap()
+                == Visibility::Inherited
+        };
+        assert!(home_hand(&mut world));
 
         world.resource_mut::<DeathPromptSelection>().open_confirm();
         world.run_system_once(update_death_prompt_system).unwrap();
         assert!(confirm_shown(&mut world));
+        assert!(!home_hand(&mut world));
         let placed = world
             .query_filtered::<&Node, With<DeathPromptConfirmPanel>>()
             .single(&world)
@@ -872,5 +994,24 @@ mod tests {
             .expect("choice bar art");
         let bounds = quads.iter().fold(quads[0].rect, |all, q| all.union(q.rect));
         assert_eq!(bounds.size(), CHOICE_SIZE);
+
+        for (region, _) in HOME_POINT_BAR_QUADS {
+            assert!(atlas
+                .ensure_texture_region(CHOICE_BAR_TEXTURE, region, 1.0, &dat_root, &mut images)
+                .is_some());
+        }
+    }
+
+    #[test]
+    fn the_home_point_bar_spans_the_logged_quads() {
+        let right_edge = HOME_POINT_BAR_QUADS
+            .iter()
+            .map(|&([.., w, _], left)| left + f32::from(w))
+            .fold(0.0, f32::max);
+        assert_eq!(right_edge, HOME_POINT_BAR_SIZE.x);
+        for pair in HOME_POINT_BAR_QUADS.windows(2) {
+            let ([.., w, _], left) = pair[0];
+            assert_eq!(left + f32::from(w), pair[1].1);
+        }
     }
 }

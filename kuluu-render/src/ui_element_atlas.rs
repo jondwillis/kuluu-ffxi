@@ -56,6 +56,7 @@ pub struct UiElementAtlas {
     unavailable: bool,
     sprites: HashMap<(String, usize), Option<Handle<Image>>>,
     elements: HashMap<(String, usize), Option<Vec<UiElementQuad>>>,
+    regions: HashMap<(String, [u16; 4]), Option<Handle<Image>>>,
 }
 
 #[derive(Clone)]
@@ -251,6 +252,37 @@ impl UiElementAtlas {
         });
         self.elements.insert(key, quads.clone());
         quads
+    }
+
+    /// A texel rectangle `[x, y, width, height]` of a UI DAT texture, for
+    /// quads the reference builds from a texture without a stored element.
+    /// DXT alpha is modulated by `vertex_alpha` as element quads are.
+    pub fn ensure_texture_region(
+        &mut self,
+        texture: &str,
+        region: [u16; 4],
+        vertex_alpha: f32,
+        dat_root: &UiElementDatRoot,
+        images: &mut Assets<Image>,
+    ) -> Option<Handle<Image>> {
+        let key = (texture.to_string(), region);
+        if let Some(slot) = self.regions.get(&key) {
+            return slot.clone();
+        }
+        let [x, y, w, h] = region;
+        let handle = self
+            .ensure_dats(dat_root)
+            .iter()
+            .find_map(|bytes| find_texture(bytes, texture))
+            .and_then(|decoded| {
+                let mut sprite = crop_sprite(&decoded, x, y, w, h, 0)?;
+                if matches!(decoded.format_tag, TexFormat::Dxt1 | TexFormat::Dxt3) {
+                    modulate_dxt_ui_alpha(&mut sprite, vertex_alpha);
+                }
+                Some(upload_sprite(sprite, images))
+            });
+        self.regions.insert(key, handle.clone());
+        handle
     }
 
     pub fn ensure(
