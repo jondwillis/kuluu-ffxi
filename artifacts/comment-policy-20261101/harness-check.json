@@ -1,0 +1,7 @@
+{
+  "source": "/Users/jon/src/ffxi/.agents/hooks/comment-rot.lib.sh",
+  "input": "/// Cancel restores the previous selection.",
+  "observed_output": "[narrative/history] /// Cancel restores the previous selection.",
+  "scope": "Read-only execution of the existing scanner; no hook installation or source changes.",
+  "interpretation": "A demonstrable lexical false positive for a plausible current-behavior contract. It does not measure the historic rate of false positives or performance harm."
+}

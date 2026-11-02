@@ -1,0 +1,21 @@
+{
+  "status": "Proposal only; not adopted or implemented",
+  "principle": "A source comment should remain useful when the tracker is unavailable. Tracker references supplement locally useful meaning.",
+  "example": {
+    "file": "kuluu-render/src/hud/check_view.rs",
+    "symbol": "CheckDetailBadges",
+    "recommendation": "Remove the routine issue suffix; likely remove the whole redundant marker comment. Add an ownership or selection explanation only if it helps readers beyond the type name. No source edit made."
+  },
+  "rules": [
+    "Use comments and rustdoc for contracts, non-obvious rationale, ownership, timing, cleanup, safety, errors, algorithm overviews, constraints and evidence limitations.",
+    "Do not append work IDs routinely to module, type, field or function documentation. Preserve ordinary attribution in Beads, commits and PR descriptions.",
+    "Allow a tracker reference for a concrete limitation, temporary workaround, actionable TODO or unusually valuable bug history. Explain the current reason locally; use the tracker for further detail.",
+    "Keep durable observable specifications and design contracts in repository documentation. Keep work state, investigation logs and acceptance status in Beads. Cite stable symbols or immutable source permalinks where appropriate.",
+    "Preserve licenses, safety arguments, build-specific provenance and unresolved verification caveats. A Bead ID is not proof of reference fidelity. Bulk captures can stay outside Git; portable text contracts and evidence identities should not depend solely on ignored local paths.",
+    "Review relevant comments with code changes and when closing linked work. Delete obsolete TODOs only when their removal condition is met; do not delete useful caveats or historical rationale just because the issue is closed.",
+    "Start with a short instruction section and normal diff review. Use deterministic rustdoc and example checks. Add narrowly scoped warnings only for demonstrated recurring failures; do not restore subjective Stop hooks, blanket comment removal or global style sweeps."
+  ],
+  "migration": "Apply to new and edited comments. Handle existing references when their code is touched. Preserve technical explanations before removing IDs. Do not transform every reference into a TODO or create tasks for every old comment.",
+  "evaluation": "Review several scoped changes for unnecessary tracker lookups, lost caveats, repeated review corrections, and false-positive enforcement costs. Comment count alone is not a quality metric.",
+  "evidence_limits": "Lab sources are practitioner guidance and experience reports. Public Beads/Gas Town code demonstrates practice, not a universal policy. AGENTS.md studies measure repository instructions, not Rust inline issue references; their mixed results support evaluating local changes rather than asserting a universal token or success benefit."
+}

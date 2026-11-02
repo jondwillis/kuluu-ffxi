@@ -1,0 +1,55 @@
+{
+  "accessed": "2026-11-01",
+  "sources": [
+    {
+      "kind": "AI lab practitioner guidance",
+      "url": "https://developers.openai.com/cookbook/examples/gpt-5/codex_prompting_guide",
+      "finding": "The published guide recommends succinct, infrequent comments for non-self-explanatory code, including explanations before complex blocks. It does not establish a universal WHY-only rule."
+    },
+    {
+      "kind": "AI lab practitioner guidance",
+      "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+      "finding": "Finite context and selective high-signal retrieval motivate relevant context. This is not a controlled study of inline comment or issue-ID policies."
+    },
+    {
+      "kind": "AI lab experience report",
+      "url": "https://openai.com/index/harness-engineering/",
+      "finding": "Short AGENTS.md entry point with deeper structured repository documentation and documentation maintenance. Not proof that all details belong in source or that more rules improve performance."
+    },
+    {
+      "kind": "Empirical repository-context study",
+      "url": "https://arxiv.org/html/2602.11988v3",
+      "finding": "Across tested agent settings, context files did not generally improve task success and increased costs. Python-focused evaluation; no direct test of Beads references in Rust comments."
+    },
+    {
+      "kind": "Empirical efficiency study",
+      "url": "https://arxiv.org/html/2601.20404v2",
+      "finding": "10 repositories and 124 PR tasks; lower median runtime and output tokens with AGENTS.md. Comprehensive semantic correctness was outside scope; authors sanity-checked 50 task outputs. Does not test source comments."
+    },
+    {
+      "kind": "Language documentation guidance",
+      "url": "https://rust-lang.github.io/api-guidelines/documentation.html",
+      "finding": "Public API examples and error, panic and safety contracts are legitimate documentation. A universal one-line WHY-only rule is inappropriate for rustdoc."
+    },
+    {
+      "kind": "Project style guidance",
+      "url": "https://google.github.io/styleguide/cppguide.html#TODO_Comments",
+      "finding": "Issue-associated TODOs are accepted; time-dependent removal should name a date or specific event. C++ convention, not empirical proof or a binding Rust convention."
+    },
+    {
+      "kind": "Beads product design",
+      "url": "https://github.com/gastownhall/beads/blob/main/docs/core-concepts/index.md",
+      "finding": "Beads owns persistent structured work and dependencies; closed is a state in the documented lifecycle, not automatic deletion."
+    },
+    {
+      "kind": "Public source example",
+      "url": "https://raw.githubusercontent.com/gastownhall/beads/main/internal/storage/dolt/issues.go",
+      "finding": "Guarded-update comments include bd-wsqvw/bd-zccb9 but explain verify-by-reread, rollback and concurrent-writer safety locally. This is observed practice, not evidence of a universal project policy."
+    },
+    {
+      "kind": "Public Beads-using project source example",
+      "url": "https://raw.githubusercontent.com/gastownhall/gastown/main/internal/daemon/daemon.go",
+      "finding": "Gas Town uses the Beads SDK and contains TODO(#2120) with a concrete duplication problem, proposed shared package and circular-import constraint. Demonstrates self-sufficient tracked debt; not a controlled evaluation."
+    }
+  ]
+}

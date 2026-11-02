@@ -1,0 +1,3575 @@
+{
+  "date": "2026-11-01",
+  "scope": "Heuristic line scan of Rust src files below top-level kuluu* and ffxi-* directories. Excludes tests directories, examples, vendor and reference. Counts lines containing // and issue-shaped IDs; not a Rust parser. Beads inventory from bd list --all --limit 0 --json.",
+  "comment_lines": 444,
+  "files": 150,
+  "current_unique_ids": 70,
+  "legacy_unique_ids": 103,
+  "current_statuses": {
+    "closed": 62,
+    "in_progress": 5,
+    "open": 3
+  },
+  "legacy_absent_from_current_inventory": 103,
+  "rows": [
+    {
+      "file": "ffxi-actor/src/animation.rs",
+      "line": 960,
+      "comment": "/// after_release`, kuluu-render). A stop settles: it matches key frames and smooths, and plays no",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "ffxi-actor/src/look_bend.rs",
+      "line": 289,
+      "comment": "/// weight that opens and closes over about 25 frames (see `HeadLook` in kuluu-render). Applied shallow-first so a",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "ffxi-actor/src/skeleton_instance.rs",
+      "line": 1091,
+      "comment": "/// skeleton kuluu-render's `melee_hit_chain_flattens_to_target_attached_sparks` walks): posed,",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "ffxi-dat/src/key_item_text.rs",
+      "line": 6,
+      "comment": "// kuluu-next-zdd.3 data specification: the English key-item text is a fixed-entry",
+      "ids": [
+        "kuluu-next-zdd.3"
+      ]
+    },
+    {
+      "file": "ffxi-dat/src/lib.rs",
+      "line": 21,
+      "comment": "/// including the wasm32 target (kuluu-viewer-wasm -> kuluu-render ->",
+      "ids": [
+        "kuluu-viewer",
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "ffxi-dat/src/main_dll.rs",
+      "line": 67,
+      "comment": "/// carrying `fsh*`. Pinned by `kuluu-render/tests/fishing_pose_clips.rs`.",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "ffxi-dat/src/menu_text.rs",
+      "line": 2,
+      "comment": "//! (kuluu-next-zdd.9.2). Unlike the key-item table these use an index of",
+      "ids": [
+        "kuluu-next-zdd.9.2"
+      ]
+    },
+    {
+      "file": "ffxi-dat/src/mmb.rs",
+      "line": 935,
+      "comment": "// scale. Pinned because kuluu-fjd3 suspected the opposite \u2014 that these decode ~100x too",
+      "ids": [
+        "kuluu-fjd3"
+      ]
+    },
+    {
+      "file": "ffxi-dat/src/mmb.rs",
+      "line": 1034,
+      "comment": "/// indexes it as (r,g,b,a) -- `vertex_color_to_linear`, and through it kuluu-render's",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "ffxi-dat/src/particle_gen.rs",
+      "line": 813,
+      "comment": "// \"camera shake\"; retail applies it as gamepad vibration, and kuluu-render/src/rumble.rs",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "ffxi-dat/src/particle_gen.rs",
+      "line": 819,
+      "comment": "// beyond `far` (kuluu-render/src/rumble.rs update_rumble_system).",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "ffxi-dat/src/particle_gen.rs",
+      "line": 836,
+      "comment": "// which kuluu-render/src/distortion_pass.rs applies. The sec3 0x24 ProgressValueUpdater",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "ffxi-dat/src/particle_gen.rs",
+      "line": 2725,
+      "comment": "/// footprint in `kuluu-render/src/distortion_pass.rs FOOTPRINT_LOCAL` and never resolves the linked",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "ffxi-dat/src/particle_gen.rs",
+      "line": 5594,
+      "comment": "// kuluu-ln1q was filed on the premise that retail gates weat/<tag> activation on a predicate",
+      "ids": [
+        "kuluu-ln1q"
+      ]
+    },
+    {
+      "file": "ffxi-dat/src/particle_gen.rs",
+      "line": 6031,
+      "comment": "// Why this is pinned (kuluu-nykm): the client used to resolve the sun billboard from a 0x21",
+      "ids": [
+        "kuluu-nykm"
+      ]
+    },
+    {
+      "file": "ffxi-dat/src/scheduler.rs",
+      "line": 1191,
+      "comment": "/// into one timeline before measuring it (kuluu-render's ActiveScheduler).",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "ffxi-dat/src/scheduler.rs",
+      "line": 1620,
+      "comment": "// four generators with 0x2D. Both were dropped as Unknown before kuluu-ky8c.",
+      "ids": [
+        "kuluu-ky8c"
+      ]
+    },
+    {
+      "file": "ffxi-dat/src/scheduler.rs",
+      "line": 1696,
+      "comment": "// single 0x2B stage. It decoded as Unknown before kuluu-k6tz.",
+      "ids": [
+        "kuluu-k6tz"
+      ]
+    },
+    {
+      "file": "ffxi-dat/src/sprite_sheet.rs",
+      "line": 302,
+      "comment": "/// the weather-scoped kuluu-render::celestial_particles::collect_celestial_defs: of the 143",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "ffxi-dat/src/sprite_sheet.rs",
+      "line": 645,
+      "comment": "/// the drawn disc -- kuluu-render::sun_moon::celestial_moon_tint returns RGB and",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "ffxi-dat/src/texture.rs",
+      "line": 47,
+      "comment": "/// carry a smooth 0-255 alpha ramp \u2014 down to nine levels (kuluu-u5mm).",
+      "ids": [
+        "kuluu-u5mm"
+      ]
+    },
+    {
+      "file": "ffxi-dat/src/texture.rs",
+      "line": 211,
+      "comment": "// there are unimplemented (kuluu-tm7m caveat): decode_palettized assumes the",
+      "ids": [
+        "kuluu-tm7m"
+      ]
+    },
+    {
+      "file": "ffxi-dat/src/texture.rs",
+      "line": 463,
+      "comment": "/// magnified, so it reads as a checkerboard over the whole sky (kuluu-u5mm). Measured with",
+      "ids": [
+        "kuluu-u5mm"
+      ]
+    },
+    {
+      "file": "ffxi-dat/src/zone_interaction.rs",
+      "line": 720,
+      "comment": "/// Pins the coupling with the kuluu-nav zonelines scrape: LSB stores the trigger's",
+      "ids": [
+        "kuluu-nav"
+      ]
+    },
+    {
+      "file": "ffxi-dat/src/zone_short_names.rs",
+      "line": 2,
+      "comment": "//! list shows beside an out-of-zone member (kuluu-next-5te). Stored in file id",
+      "ids": [
+        "kuluu-next-5te"
+      ]
+    },
+    {
+      "file": "ffxi-event/src/runner.rs",
+      "line": 787,
+      "comment": "/// dismiss and surface the second message frame (Esc == Enter, kuluu-76z).",
+      "ids": [
+        "kuluu-76z"
+      ]
+    },
+    {
+      "file": "ffxi-event/src/vm.rs",
+      "line": 124,
+      "comment": "/// rank real refusals without these drowning them (kuluu-cjct).",
+      "ids": [
+        "kuluu-cjct"
+      ]
+    },
+    {
+      "file": "ffxi-event/src/vm.rs",
+      "line": 1657,
+      "comment": "// decode bug (kuluu-zkuf).",
+      "ids": [
+        "kuluu-zkuf"
+      ]
+    },
+    {
+      "file": "ffxi-event/src/vm.rs",
+      "line": 1735,
+      "comment": "// (kuluu-cjct). Wrapping throughout: retail is C++ `int` on x86,",
+      "ids": [
+        "kuluu-cjct"
+      ]
+    },
+    {
+      "file": "ffxi-event/src/vm.rs",
+      "line": 2985,
+      "comment": "/// [`Self::oob_reads`] and the first one is logged (kuluu-zkuf).",
+      "ids": [
+        "kuluu-zkuf"
+      ]
+    },
+    {
+      "file": "ffxi-proto/src/autotranslate.rs",
+      "line": 15,
+      "comment": "/// `decode` wraps a resolved phrase in these; kuluu-render's chat panel colours",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "ffxi-proto/src/autotranslate.rs",
+      "line": 356,
+      "comment": "/// split_phrases so a consumer (kuluu-render's chat panel) does not have",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "ffxi-vocab/src/emote_anim.rs",
+      "line": 25,
+      "comment": "/// kuluu-render/examples/zz-emote-probe.rs; each routine's Motion clip mnemonic names the",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "kuluu/src/item_order_store.rs",
+      "line": 14,
+      "comment": "/// relogs (artifacts/zdd19-items-20261031, kuluu-next-zdd.19).",
+      "ids": [
+        "kuluu-next-zdd.19"
+      ]
+    },
+    {
+      "file": "kuluu/src/launcher_store.rs",
+      "line": 75,
+      "comment": "/// (kuluu-next-ybj). Unset trusts the first certificate whose handshake",
+      "ids": [
+        "kuluu-next-ybj"
+      ]
+    },
+    {
+      "file": "kuluu/src/macro_store.rs",
+      "line": 1,
+      "comment": "//! Retail macro files (kuluu-next-zdd.8.1). The reference reads and writes",
+      "ids": [
+        "kuluu-next-zdd.8.1"
+      ]
+    },
+    {
+      "file": "kuluu/src/steam_shortcut.rs",
+      "line": 2,
+      "comment": "//! launch it under a per-app controller layout (kuluu-0uqd).",
+      "ids": [
+        "kuluu-0uqd"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/bridge.rs",
+      "line": 24,
+      "comment": "// folder contention (audit of kuluu-4mef).",
+      "ids": [
+        "kuluu-4mef"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/bridge.rs",
+      "line": 825,
+      "comment": "/// Lives here (not in kuluu-session) because it is the one assertion that",
+      "ids": [
+        "kuluu-session"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/camera_collision.rs",
+      "line": 208,
+      "comment": "/// on the 24th. So this is not made redundant by kuluu-0nnl putting every MZB",
+      "ids": [
+        "kuluu-0nnl"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/camera_collision.rs",
+      "line": 256,
+      "comment": "/// system writes nothing: the cutscene camera route (kuluu-render's",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/camera_collision.rs",
+      "line": 266,
+      "comment": "/// tracked in kuluu-next-wws.10; existing slack does not prove reference parity.",
+      "ids": [
+        "kuluu-next-wws.10"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/currencies.rs",
+      "line": 1,
+      "comment": "//! Status > Currencies ownership (kuluu-next-zdd.9.2): the install's menu text",
+      "ids": [
+        "kuluu-next-zdd.9.2"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/cutscene_motion_done.rs",
+      "line": 12,
+      "comment": "/// The report carries kuluu-snapshot's actor copy; the command wants",
+      "ids": [
+        "kuluu-snapshot"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/cutscene_motion_done.rs",
+      "line": 13,
+      "comment": "/// kuluu-session's. Same shape, both resolved against the running event's",
+      "ids": [
+        "kuluu-session"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/debug_heights.rs",
+      "line": 13,
+      "comment": "/// Focus-less GUI driving (kuluu-0pof): a socket `debug_heights` command bumps",
+      "ids": [
+        "kuluu-0pof"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/debug_heights.rs",
+      "line": 109,
+      "comment": "// Focus-less GUI driving (kuluu-0pof): mirror the grounding numbers to the",
+      "ids": [
+        "kuluu-0pof"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/diagnostics_plugins.rs",
+      "line": 2,
+      "comment": "//! overlays, camera tracing, and capture facilities (kuluu-next-7m8.19).",
+      "ids": [
+        "kuluu-next-7m8.19"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/gamepad_input.rs",
+      "line": 72,
+      "comment": "/// matching OS release event, so it poisoned held-key state (kuluu-obha).",
+      "ids": [
+        "kuluu-obha"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/gamepad_input.rs",
+      "line": 363,
+      "comment": "// Inert until their features exist: macro bars are kuluu-mco, the",
+      "ids": [
+        "kuluu-mco"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/gamepad_input.rs",
+      "line": 364,
+      "comment": "// logout window has no direct opener yet (kuluu-uos3.5).",
+      "ids": [
+        "kuluu-uos3.5"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/gamepad_input.rs",
+      "line": 468,
+      "comment": "/// bevy-lifecycle-symmetry rule kuluu-obha's stuck-key drain bug violated).",
+      "ids": [
+        "kuluu-obha"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/input.rs",
+      "line": 21,
+      "comment": "// /pathto and minimap culling (kuluu-oe8y; see AGENTS.md).",
+      "ids": [
+        "kuluu-oe8y"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/input.rs",
+      "line": 38,
+      "comment": "// Focus-less GUI driving (kuluu-0pof): remote movement injection.",
+      "ids": [
+        "kuluu-0pof"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/input.rs",
+      "line": 63,
+      "comment": "/// The facing one of kuluu-render's authored-turn integrators published for this player on its last",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/input.rs",
+      "line": 1354,
+      "comment": "// Focus-less GUI driving (kuluu-0pof): a socket `debug_drive` overrides the",
+      "ids": [
+        "kuluu-0pof"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/input.rs",
+      "line": 1502,
+      "comment": "// z-hold gate for the first-load fall (kuluu-mo4q class): the walker's",
+      "ids": [
+        "kuluu-mo4q"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/input.rs",
+      "line": 1647,
+      "comment": "// (kuluu-render's `locked_on`), so a tick where this fell back to its default left the head and",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/input.rs",
+      "line": 1659,
+      "comment": "// command, which is how an authored self-turn reaches the wire (`kuluu-render`'s",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/input.rs",
+      "line": 1857,
+      "comment": "/// kuluu-0nnl did.",
+      "ids": [
+        "kuluu-0nnl"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/input.rs",
+      "line": 1911,
+      "comment": "/// Breaks the wire-z wedge (kuluu-mo4q). `dispatch_movement_system` holds height",
+      "ids": [
+        "kuluu-mo4q"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/input.rs",
+      "line": 1970,
+      "comment": "/// outright under a forced-move override (kuluu-mo4q).",
+      "ids": [
+        "kuluu-mo4q"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/input.rs",
+      "line": 1993,
+      "comment": "/// above them, and recovering onto it is the kuluu-0nnl roof snap. The load",
+      "ids": [
+        "kuluu-0nnl"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/input.rs",
+      "line": 4342,
+      "comment": "/// Publishes an authored facing the way `kuluu-render`'s rotation integrators do, so what the",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/key_items.rs",
+      "line": 1,
+      "comment": "//! Key Items examine ownership (kuluu-next-zdd.3): the retail key-item text",
+      "ids": [
+        "kuluu-next-zdd.3"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/launcher_ui/async_work.rs",
+      "line": 1023,
+      "comment": "// kuluu-7r9q), so the OnEnter(Login) prefill must not call SecretStore::get",
+      "ids": [
+        "kuluu-7r9q"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/launcher_ui/common.rs",
+      "line": 877,
+      "comment": "/// whole client down (kuluu-38bj); the join also turns a dialog panic into a",
+      "ids": [
+        "kuluu-38bj"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/launcher_ui/footer.rs",
+      "line": 74,
+      "comment": "url: \"https://github.com/jondwillis/kuluu-ffxi\",",
+      "ids": [
+        "kuluu-ffxi"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/launcher_ui/updater.rs",
+      "line": 17,
+      "comment": "const API_URL: &str = \"https://api.github.com/repos/jondwillis/kuluu-ffxi/releases/latest\";",
+      "ids": [
+        "kuluu-ffxi"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/launcher_ui/updater.rs",
+      "line": 28,
+      "comment": "// Set by the self-update flow (kuluu-fwz) after fetch_and_verify_sha256",
+      "ids": [
+        "kuluu-fwz"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/logout_flow.rs",
+      "line": 1,
+      "comment": "//! Logout and shutdown flow (kuluu-next-7m8.29).",
+      "ids": [
+        "kuluu-next-7m8.29"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/mod.rs",
+      "line": 164,
+      "comment": "/// silently keeps rendering from the previous root (kuluu-1tr2, kuluu-051).",
+      "ids": [
+        "kuluu-1tr2",
+        "kuluu-051"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/mod.rs",
+      "line": 198,
+      "comment": "// serve suffixes from the previous install (kuluu-08rh).",
+      "ids": [
+        "kuluu-08rh"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/mod.rs",
+      "line": 229,
+      "comment": "/// Focus-less GUI driving (kuluu-0pof): shared with the agent socket decoder so",
+      "ids": [
+        "kuluu-0pof"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/mod.rs",
+      "line": 262,
+      "comment": "/// DlssSuperResolutionSupported, which kuluu-render's availability probe",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/mod.rs",
+      "line": 339,
+      "comment": "// create_default_pools no-ops (kuluu-3q8t).",
+      "ids": [
+        "kuluu-3q8t"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/mod.rs",
+      "line": 578,
+      "comment": "// (kuluu-next-5te.2) and present in every native profile.",
+      "ids": [
+        "kuluu-next-5te.2"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/mod.rs",
+      "line": 604,
+      "comment": "// until client profiles exist (kuluu-next-7m8.11).",
+      "ids": [
+        "kuluu-next-7m8.11"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/mod.rs",
+      "line": 867,
+      "comment": "// WARNs for every freed child during zone teardown (kuluu-6wv3).",
+      "ids": [
+        "kuluu-6wv3"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/mod.rs",
+      "line": 1292,
+      "comment": "// (kuluu-6wv3).",
+      "ids": [
+        "kuluu-6wv3"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/qos.rs",
+      "line": 5,
+      "comment": "// see kuluu-3q8t for the follow-up); Linux only offers per-thread niceness and",
+      "ids": [
+        "kuluu-3q8t"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/qos.rs",
+      "line": 53,
+      "comment": "// is a follow-up needing real hybrid-Windows measurement (kuluu-3q8t).",
+      "ids": [
+        "kuluu-3q8t"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/screenshot.rs",
+      "line": 25,
+      "comment": "/// Focus-less GUI driving (kuluu-wwwv): a socket `screenshot` command bumps the",
+      "ids": [
+        "kuluu-wwwv"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/screenshot.rs",
+      "line": 48,
+      "comment": "/// Offscreen capture for an occluded primary window (kuluu-next-hn1). An",
+      "ids": [
+        "kuluu-next-hn1"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/screenshot.rs",
+      "line": 59,
+      "comment": "/// receives one (kuluu-next-j2a).",
+      "ids": [
+        "kuluu-next-j2a"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/slash_commands.rs",
+      "line": 131,
+      "comment": "/// Command groups added by selectable plugins (kuluu-next-5te.2). Each name",
+      "ids": [
+        "kuluu-next-5te.2"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/slash_commands.rs",
+      "line": 157,
+      "comment": "/// Party invite, join, decline, leave, and breakup (kuluu-next-5te). Omitting",
+      "ids": [
+        "kuluu-next-5te"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/slash_commands.rs",
+      "line": 159,
+      "comment": "/// state stay in kuluu-session.",
+      "ids": [
+        "kuluu-session"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/slash_commands.rs",
+      "line": 1262,
+      "comment": "/// diagnosable from a screenshot (kuluu-39fi).",
+      "ids": [
+        "kuluu-39fi"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/slash_commands.rs",
+      "line": 1673,
+      "comment": "/// syntax is a retail unknown, bead kuluu-d4u).",
+      "ids": [
+        "kuluu-d4u"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/slash_commands.rs",
+      "line": 3595,
+      "comment": "/// and other commands still dispatch (kuluu-next-5te.2).",
+      "ids": [
+        "kuluu-next-5te.2"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/sun_occlusion.rs",
+      "line": 432,
+      "comment": "// Occlusion must hold with no zone BVH (kuluu-6ef7); the rotation exercises the OBB",
+      "ids": [
+        "kuluu-6ef7"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/auction.rs",
+      "line": 10,
+      "comment": "/// key and pointer routing, and logout cleanup (kuluu-next-7m8.2). The",
+      "ids": [
+        "kuluu-next-7m8.2"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/auction.rs",
+      "line": 179,
+      "comment": "/// leaves the screen waiting (kuluu-next-uiy).",
+      "ids": [
+        "kuluu-next-uiy"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/auction.rs",
+      "line": 213,
+      "comment": "// The reference fee prompt opens on No (kuluu-next-dth,",
+      "ids": [
+        "kuluu-next-dth"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/auction.rs",
+      "line": 680,
+      "comment": "// (kuluu-next-7c0, ah-sell-20261028 r13).",
+      "ids": [
+        "kuluu-next-7c0"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/auction.rs",
+      "line": 726,
+      "comment": "// (kuluu-next-dth, ah-sell-20261028 r20).",
+      "ids": [
+        "kuluu-next-dth"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/auction.rs",
+      "line": 781,
+      "comment": "// (kuluu-next-dth, ah-sell-20261028 r26).",
+      "ids": [
+        "kuluu-next-dth"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/auction.rs",
+      "line": 1107,
+      "comment": "/// and Esc return to Price Set; only Sell sends AskCommit (kuluu-next-7c0).",
+      "ids": [
+        "kuluu-next-7c0"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/auction.rs",
+      "line": 1160,
+      "comment": "/// never requested (kuluu-next-ed7).",
+      "ids": [
+        "kuluu-next-ed7"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/chat.rs",
+      "line": 3,
+      "comment": "/// Owns chat line input (kuluu-next-7m8.7): editing keys, history recall,",
+      "ids": [
+        "kuluu-next-7m8.7"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/check.rs",
+      "line": 13,
+      "comment": "///   `AppPhase` transition, so no state-exit cleanup fires for us (kuluu-oe8y).",
+      "ids": [
+        "kuluu-oe8y"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/death.rs",
+      "line": 5,
+      "comment": "/// Owns the KO decision flow (kuluu-next-7m8.28): the selection for the",
+      "ids": [
+        "kuluu-next-7m8.28"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/delivery.rs",
+      "line": 4,
+      "comment": "/// cleanup (kuluu-next-7m8.1). The session keeps box state and packet",
+      "ids": [
+        "kuluu-next-7m8.1"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/dialog.rs",
+      "line": 6,
+      "comment": "/// Owns NPC dialogue and event-frame input (kuluu-next-7m8.4): mode",
+      "ids": [
+        "kuluu-next-7m8.4"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/macros.rs",
+      "line": 13,
+      "comment": "/// Owns the Ctrl/Alt macro bar keys and macro execution (kuluu-next-zdd.8.1,",
+      "ids": [
+        "kuluu-next-zdd.8.1"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/macros.rs",
+      "line": 246,
+      "comment": "/// Edit window keys (kuluu-next-zdd.8.3, frames 21-56). Arrows move between",
+      "ids": [
+        "kuluu-next-zdd.8.3"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/macros.rs",
+      "line": 339,
+      "comment": "/// Owns the grid's \"+ : Button Edit\" Options (kuluu-next-zdd.8.4,",
+      "ids": [
+        "kuluu-next-zdd.8.4"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/map_screen.rs",
+      "line": 49,
+      "comment": "// because the logical-key path never resolves symbol keys (kuluu-kzxp).",
+      "ids": [
+        "kuluu-kzxp"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/map_screen.rs",
+      "line": 50,
+      "comment": "// The Map keeps its own zoom, independent of the minimap (kuluu-bi1s.3).",
+      "ids": [
+        "kuluu-bi1s.3"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/map_screen.rs",
+      "line": 158,
+      "comment": "// mutates a marker, not on every keypress routed through here (kuluu-df0x).",
+      "ids": [
+        "kuluu-df0x"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/menu.rs",
+      "line": 70,
+      "comment": "// observed (kuluu-next-yxy); nothing is sent or reported as done.",
+      "ids": [
+        "kuluu-next-yxy"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/menu.rs",
+      "line": 72,
+      "comment": "// Search queries and comment editing are unobserved (kuluu-next-cfv).",
+      "ids": [
+        "kuluu-next-cfv"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/menu.rs",
+      "line": 75,
+      "comment": "// categories wait for observed field semantics (kuluu-next-rmo).",
+      "ids": [
+        "kuluu-next-rmo"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/menu.rs",
+      "line": 80,
+      "comment": "// Macros shell (kuluu-next-awa): the lists open; book and set options",
+      "ids": [
+        "kuluu-next-awa"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/menu.rs",
+      "line": 189,
+      "comment": "// retail capture, bead kuluu-y5hq retail_unknowns).",
+      "ids": [
+        "kuluu-y5hq"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/menu.rs",
+      "line": 204,
+      "comment": "// (kuluu-next-zdd.9, artifacts/zdd9-status-20261030 frames 29-31).",
+      "ids": [
+        "kuluu-next-zdd.9"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/menu.rs",
+      "line": 213,
+      "comment": "// (kuluu-next-vgn, artifacts/vgn-status-20261030 frames 07-11).",
+      "ids": [
+        "kuluu-next-vgn"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/menu.rs",
+      "line": 359,
+      "comment": "// a seen one opens its detail directly (kuluu-next-zdd.3/zdd.5,",
+      "ids": [
+        "kuluu-next-zdd.3"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/menu.rs",
+      "line": 748,
+      "comment": "// (kuluu-df0x).",
+      "ids": [
+        "kuluu-df0x"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/menu.rs",
+      "line": 759,
+      "comment": "// (kuluu-bi1s.2). Clear the one-shot flag on the first menu key regardless.",
+      "ids": [
+        "kuluu-bi1s.2"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/menu.rs",
+      "line": 862,
+      "comment": "// and wrap; Up/Down wrap inside the page below (kuluu-next-awa).",
+      "ids": [
+        "kuluu-next-awa"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/menu.rs",
+      "line": 1124,
+      "comment": "// panels follow it (unobserved, kuluu-next-zdd.9.1).",
+      "ids": [
+        "kuluu-next-zdd.9.1"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/menu.rs",
+      "line": 1404,
+      "comment": "/// kuluu-next-vgn (artifacts/vgn-status-20261030 07-13): Job Levels opens",
+      "ids": [
+        "kuluu-next-vgn"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/menu.rs",
+      "line": 1433,
+      "comment": "/// kuluu-next-zdd.9.1 (zdd9 frames 02-03, 12-13): Combat Skl. and Craft",
+      "ids": [
+        "kuluu-next-zdd.9.1"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/menu.rs",
+      "line": 1458,
+      "comment": "/// kuluu-next-zdd.9.2 (zdd92 frames c000-c105, d000): Currencies and",
+      "ids": [
+        "kuluu-next-zdd.9.2"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/menu.rs",
+      "line": 1490,
+      "comment": "/// kuluu-next-zdd.9 (artifacts/zdd9-status-20261030 29-31): Enter on a",
+      "ids": [
+        "kuluu-next-zdd.9"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/menu.rs",
+      "line": 1516,
+      "comment": "/// kuluu-next-rmo.1: root Config opens the observed category list, which",
+      "ids": [
+        "kuluu-next-rmo.1"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/menu.rs",
+      "line": 1566,
+      "comment": "/// kuluu-next-awa (artifacts/awa-macros-20261030): Macros opens the",
+      "ids": [
+        "kuluu-next-awa"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/menu.rs",
+      "line": 1658,
+      "comment": "/// kuluu-next-zdd.4: a category row opens its section; Escape returns to",
+      "ids": [
+        "kuluu-next-zdd.4"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/menu.rs",
+      "line": 1811,
+      "comment": "/// kuluu-ce6z: the cursor is read from `stack.current()`, so writes must go",
+      "ids": [
+        "kuluu-ce6z"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/menu.rs",
+      "line": 1836,
+      "comment": "/// kuluu-df0x: navigating a non-Map menu must not flag MapMarkers changed",
+      "ids": [
+        "kuluu-df0x"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/menu.rs",
+      "line": 1946,
+      "comment": "/// kuluu-u8p1: the Change Map list the key handler indexes and the one the",
+      "ids": [
+        "kuluu-u8p1"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/menu.rs",
+      "line": 1991,
+      "comment": "/// kuluu-kzxp: Period/Comma zoom the full-screen map on default binds. The",
+      "ids": [
+        "kuluu-kzxp"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/mod.rs",
+      "line": 1046,
+      "comment": "/// selection (kuluu-render::sub_target owns the pure logic).",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/mod.rs",
+      "line": 3542,
+      "comment": "/// (kuluu-next-8ig).",
+      "ids": [
+        "kuluu-next-8ig"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/shop.rs",
+      "line": 12,
+      "comment": "/// actions, and logout cleanup (kuluu-next-7m8.5). The session keeps",
+      "ids": [
+        "kuluu-next-7m8.5"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/shop.rs",
+      "line": 91,
+      "comment": "///   `AppPhase` transition, so no state-exit cleanup fires for us (kuluu-oe8y).",
+      "ids": [
+        "kuluu-oe8y"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/shop.rs",
+      "line": 94,
+      "comment": "///   latch retire, and the new stock opens normally (kuluu-next-7m7);",
+      "ids": [
+        "kuluu-next-7m7"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/shop.rs",
+      "line": 166,
+      "comment": "/// keeps the state that lets the player retry it (kuluu-next-v41).",
+      "ids": [
+        "kuluu-next-v41"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/slash_apply.rs",
+      "line": 18,
+      "comment": "// a different map than the one being loaded (kuluu-bqm5).",
+      "ids": [
+        "kuluu-bqm5"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/trade.rs",
+      "line": 2,
+      "comment": "//! target pick, NPC submission, and player trade (kuluu-next-zdd.21).",
+      "ids": [
+        "kuluu-next-zdd.21"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/trade.rs",
+      "line": 3,
+      "comment": "//! kuluu-render's `TradePanelPlugin` draws the pane and closes it on zone",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/text_input/trade.rs",
+      "line": 640,
+      "comment": "/// Trade OK (kuluu-next-2lr): NPC offers go out as one 0x036 command; the client",
+      "ids": [
+        "kuluu-next-2lr"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/walker/mod.rs",
+      "line": 4,
+      "comment": "//! obstacles. Geometry queries stay on `MzbCollisionGeometry` (kuluu-render):",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/walker/reference_contact.rs",
+      "line": 1,
+      "comment": "//! Terrain contact query specified by kuluu-next-0cy.1.1.",
+      "ids": [
+        "kuluu-next-0cy.1.1"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/walker/reference_motion.rs",
+      "line": 1,
+      "comment": "//! Frame motion specified by kuluu-next-0cy.1.2.",
+      "ids": [
+        "kuluu-next-0cy.1.2"
+      ]
+    },
+    {
+      "file": "kuluu/src/view_native/walker/step.rs",
+      "line": 254,
+      "comment": "// we parse no locators yet, so the sweep body radius stands in (kuluu-53tn).",
+      "ids": [
+        "kuluu-53tn"
+      ]
+    },
+    {
+      "file": "kuluu-dlss-nr/src/lib.rs",
+      "line": 5,
+      "comment": "//! everything above it (kuluu-render) stays safe code.",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "kuluu-dlss-nr/src/lib.rs",
+      "line": 258,
+      "comment": "/// so under a lock (kuluu-render keeps it inside `Mutex<NrContext>`).",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "kuluu-dlss-nr/src/lib.rs",
+      "line": 288,
+      "comment": "// corresponding Create/Evaluate returns (see kuluu-render's node).",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/actor_diag.rs",
+      "line": 2,
+      "comment": "//! head\" (kuluu-39fi). Re-runs the exact look -> file-id -> DAT -> mesh ->",
+      "ids": [
+        "kuluu-39fi"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/camera.rs",
+      "line": 167,
+      "comment": "/// Jeuno ceiling instead of hitting its underside (kuluu-64fh). At 60\u00b0 the",
+      "ids": [
+        "kuluu-64fh"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/camera.rs",
+      "line": 202,
+      "comment": "/// through gaps retail's camera never reaches (kuluu-64fh).",
+      "ids": [
+        "kuluu-64fh"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/camera.rs",
+      "line": 663,
+      "comment": "// Required for mesh picking under require_markers=true (kuluu-k929); the",
+      "ids": [
+        "kuluu-k929"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/celestial_particles.rs",
+      "line": 26,
+      "comment": "// Opt-in until kuluu-b98u lands. The DAT weather tree supplies the sun/moon glow dome",
+      "ids": [
+        "kuluu-b98u"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/celestial_particles.rs",
+      "line": 102,
+      "comment": "// cloud canopy, star dome and moon material already use (kuluu-u5mm, kuluu-d9wv).",
+      "ids": [
+        "kuluu-u5mm",
+        "kuluu-d9wv"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/combat_stance.rs",
+      "line": 112,
+      "comment": "/// `kuluu-render/tests/install_conformance.rs`.",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/cutscene.rs",
+      "line": 620,
+      "comment": "/// Event control (kuluu-next-7m8.25): cue intake, [`CutsceneMode`], the latched",
+      "ids": [
+        "kuluu-next-7m8.25"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/cutscene.rs",
+      "line": 1390,
+      "comment": "/// kuluu-next-7m8.25: the composition the client builds, minus whichever",
+      "ids": [
+        "kuluu-next-7m8.25"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/dat_d3m.rs",
+      "line": 56,
+      "comment": "/// `moonshap` a nibble ramp). kuluu-u5mm already made this call for `moonshap` on the",
+      "ids": [
+        "kuluu-u5mm"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/dat_d3m.rs",
+      "line": 60,
+      "comment": "/// the set is an argument to make per set, not a correctness gap (kuluu-d9wv).",
+      "ids": [
+        "kuluu-d9wv"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/dat_mmb.rs",
+      "line": 236,
+      "comment": "/// recovering the player upward (kuluu-oubj). Registered as one ordered unit and",
+      "ids": [
+        "kuluu-oubj"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/dat_mmb.rs",
+      "line": 1007,
+      "comment": "/// with no texture bound in the reference (kuluu-next-39d: the N San d'Oria",
+      "ids": [
+        "kuluu-next-39d"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/dat_mmb.rs",
+      "line": 1090,
+      "comment": "// hit (kuluu-k929). The off-by-default mesh-debug hover loses MMB hover as a",
+      "ids": [
+        "kuluu-k929"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/dat_mmb.rs",
+      "line": 1230,
+      "comment": "/// kuluu-next-39d: an unnamed submesh (the N San d'Oria canal) draws",
+      "ids": [
+        "kuluu-next-39d"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/dat_mzb.rs",
+      "line": 630,
+      "comment": "/// walk in Lower Jeuno used to strand the player on a ceiling (kuluu-0nnl).",
+      "ids": [
+        "kuluu-0nnl"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/dat_mzb.rs",
+      "line": 675,
+      "comment": "/// wall collision is missing (kuluu-q5sn). Holding height there wedges the",
+      "ids": [
+        "kuluu-q5sn"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/dat_mzb.rs",
+      "line": 677,
+      "comment": "/// c2s 0x015 sends (kuluu-mo4q).",
+      "ids": [
+        "kuluu-mo4q"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/dat_mzb.rs",
+      "line": 833,
+      "comment": "/// Lower Jeuno street columns with no floor to ground against (kuluu-0nnl).",
+      "ids": [
+        "kuluu-0nnl"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/dat_mzb.rs",
+      "line": 3942,
+      "comment": "// The Lower Jeuno shape that stranded the player on a roof (kuluu-0nnl):",
+      "ids": [
+        "kuluu-0nnl"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/dat_mzb.rs",
+      "line": 3978,
+      "comment": "// single snap onto the roof (kuluu-0nnl).",
+      "ids": [
+        "kuluu-0nnl"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/dat_mzb.rs",
+      "line": 4019,
+      "comment": "/// under the world, where `ground_step` refuses forever (kuluu-mo4q).",
+      "ids": [
+        "kuluu-mo4q"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/dat_mzb.rs",
+      "line": 4045,
+      "comment": "/// The kuluu-0nnl pin: recovery must be inert whenever any floor is within",
+      "ids": [
+        "kuluu-0nnl"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/dat_mzb.rs",
+      "line": 4919,
+      "comment": "/// out: the underside of a roof is not a landing surface (kuluu-0nnl).",
+      "ids": [
+        "kuluu-0nnl"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/dat_vos2.rs",
+      "line": 167,
+      "comment": "/// `kuluu-render/tests/install_conformance.rs`.",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/ffxi_actor_render.rs",
+      "line": 751,
+      "comment": "// black \u2014 kuluu-xvym). The Home Point crystal is entirely such meshes: even the",
+      "ids": [
+        "kuluu-xvym"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/ffxi_actor_render.rs",
+      "line": 2607,
+      "comment": "// measured 33fps from exactly that (kuluu-06jb). The hysteresis band keeps",
+      "ids": [
+        "kuluu-06jb"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/ffxi_actor_render.rs",
+      "line": 11676,
+      "comment": "// scheduler with Motion stages suppressed (kuluu-ky8c), so the overlay must remain the sole",
+      "ids": [
+        "kuluu-ky8c"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/ffxi_particle_material.rs",
+      "line": 70,
+      "comment": "/// (kuluu-next-39d: N San d'Oria canal WT00 and fountain funs). Additive and",
+      "ids": [
+        "kuluu-next-39d"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/ffxi_particle_material.rs",
+      "line": 434,
+      "comment": "/// kuluu-next-39d: only an alpha-blended untextured MMB sheet linearises its",
+      "ids": [
+        "kuluu-next-39d"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/ffxi_zone_material.rs",
+      "line": 588,
+      "comment": "// cast nothing and sunlight leaks indoors (kuluu-lchx).",
+      "ids": [
+        "kuluu-lchx"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/graphics/dlss.rs",
+      "line": 10,
+      "comment": "//! - [`update_dlss_availability_system`] (registered in kuluu-render's plugin,",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/graphics/dlss_nr.rs",
+      "line": 19,
+      "comment": "//! ABI wrappers live in `kuluu-dlss-nr`.",
+      "ids": [
+        "kuluu-dlss"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/graphics/dlss_nr.rs",
+      "line": 197,
+      "comment": "/// evaluate docs in kuluu-dlss-nr for why a NULL MVec is not used. The",
+      "ids": [
+        "kuluu-dlss"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/graphics/settings.rs",
+      "line": 134,
+      "comment": "/// One unified log is the original client's layout (kuluu-gpbu); the split",
+      "ids": [
+        "kuluu-gpbu"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/graphics/settings.rs",
+      "line": 708,
+      "comment": "/// Gamepad vibration for DAT rumble generators (kuluu-render/src/rumble.rs). Retail's",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/graphics/settings.rs",
+      "line": 2531,
+      "comment": "/// viewports (docs/hud-reference-baseline.md, kuluu-next-624).",
+      "ids": [
+        "kuluu-next-624"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/action_model.rs",
+      "line": 87,
+      "comment": "/// greyed out (kuluu-268h).",
+      "ids": [
+        "kuluu-268h"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/auction.rs",
+      "line": 1,
+      "comment": "//! Retail-faithful Auction House screens (beads kuluu-gxm1 / kuluu-oqdr).",
+      "ids": [
+        "kuluu-gxm1",
+        "kuluu-oqdr"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/auction.rs",
+      "line": 248,
+      "comment": "/// Sell/Cancel prompt help lines (kuluu-next-7c0, ah-sell-20261028 r13/r14).",
+      "ids": [
+        "kuluu-next-7c0"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/auction.rs",
+      "line": 304,
+      "comment": "/// Single-item wording from the baseline reference prompt (kuluu-next-ed7,",
+      "ids": [
+        "kuluu-next-ed7"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/auction.rs",
+      "line": 523,
+      "comment": "/// only on Sell (`Yes`). Opens on Cancel (`No`) (kuluu-next-7c0).",
+      "ids": [
+        "kuluu-next-7c0"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/auction.rs",
+      "line": 1099,
+      "comment": "/// This screen's item detail badge row (kuluu-next-zdd.14.3).",
+      "ids": [
+        "kuluu-next-zdd.14.3"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/auction.rs",
+      "line": 1306,
+      "comment": "// 21% of the screen height up (ah-sell-20261028 r13, kuluu-next-7c0).",
+      "ids": [
+        "kuluu-next-7c0"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/capture_harness.rs",
+      "line": 1,
+      "comment": "//! Offscreen HUD captures for reference comparison (kuluu-next-q7y).",
+      "ids": [
+        "kuluu-next-q7y"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/capture_harness.rs",
+      "line": 10,
+      "comment": "//! HUD_CAPTURE_DIR=/tmp/hud cargo test -p kuluu-render --lib \\",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/capture_harness.rs",
+      "line": 340,
+      "comment": "/// measurement (kuluu-next-q7y.1 measure, scripts/hud_fidelity.py).",
+      "ids": [
+        "kuluu-next-q7y.1"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/chat_input.rs",
+      "line": 13,
+      "comment": "/// input inside the chat frame (kuluu-next-q7y.4). Its top border overlaps the",
+      "ids": [
+        "kuluu-next-q7y.4"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/chat_panel.rs",
+      "line": 25,
+      "comment": "/// pixels with port enhancements disabled (kuluu-next-q7y.7).",
+      "ids": [
+        "kuluu-next-q7y.7"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/chat_panel.rs",
+      "line": 29,
+      "comment": "/// Reference idle hide (kuluu-next-g54, artifacts/chat-autohide-ref-20261029):",
+      "ids": [
+        "kuluu-next-g54"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/chat_panel.rs",
+      "line": 324,
+      "comment": "// (kuluu-next-55j, artifacts/chat-keys-ref-20261029/echo.png).",
+      "ids": [
+        "kuluu-next-55j"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/chat_panel.rs",
+      "line": 751,
+      "comment": "// The reference prints an echo as bare text (kuluu-next-55j).",
+      "ids": [
+        "kuluu-next-55j"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/chat_panel.rs",
+      "line": 843,
+      "comment": "// Retail's channel-8 emote color is unverified (bead kuluu-d4u",
+      "ids": [
+        "kuluu-d4u"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/chat_panel.rs",
+      "line": 984,
+      "comment": "// A shown input row sits inside the stack under the log (kuluu-next-q7y.4).",
+      "ids": [
+        "kuluu-next-q7y.4"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/chat_panel.rs",
+      "line": 1054,
+      "comment": "// right column or the right margin (style.rs HUD grid, kuluu-next-q7y.3).",
+      "ids": [
+        "kuluu-next-q7y.3"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/chat_panel.rs",
+      "line": 1682,
+      "comment": "/// each removal takes 0.3 s; zero rows hides the log (kuluu-next-g54).",
+      "ids": [
+        "kuluu-next-g54"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/check_view.rs",
+      "line": 86,
+      "comment": "/// This screen's item detail badge row (kuluu-next-zdd.14.3).",
+      "ids": [
+        "kuluu-next-zdd.14.3"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/chrome.rs",
+      "line": 1,
+      "comment": "//! Panel chrome owner (kuluu-next-q7y.6).",
+      "ids": [
+        "kuluu-next-q7y.6"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/chrome.rs",
+      "line": 160,
+      "comment": "/// reference panel (docs/hud-reference-baseline.md, kuluu-next-tzx).",
+      "ids": [
+        "kuluu-next-tzx"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/command_menu.rs",
+      "line": 4,
+      "comment": "//! arbitration remain with their existing owners (kuluu-next-7m8.30).",
+      "ids": [
+        "kuluu-next-7m8.30"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/command_menu.rs",
+      "line": 73,
+      "comment": "/// (kuluu-next-dif, artifacts/dif-root-20261030 frames 09-13), and reopening",
+      "ids": [
+        "kuluu-next-dif"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/command_menu.rs",
+      "line": 74,
+      "comment": "/// Search restores its row (kuluu-next-cfv, cfv-search-20261030 28-29). Hosts order",
+      "ids": [
+        "kuluu-next-cfv"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/currencies.rs",
+      "line": 1,
+      "comment": "//! Status > Currencies and Currencies 2 (kuluu-next-zdd.9.2,",
+      "ids": [
+        "kuluu-next-zdd.9.2"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/death_countdown.rs",
+      "line": 18,
+      "comment": "/// timer and never answers the death prompt (kuluu-next-7m8.28).",
+      "ids": [
+        "kuluu-next-7m8.28"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/delivery.rs",
+      "line": 496,
+      "comment": "/// This screen's item detail badge row (kuluu-next-zdd.14.3).",
+      "ids": [
+        "kuluu-next-zdd.14.3"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/detail_badges.rs",
+      "line": 2,
+      "comment": "//! (kuluu-next-zdd.14.3). The reference draws them as `menu    windowps`",
+      "ids": [
+        "kuluu-next-zdd.14.3"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/equipment_screen.rs",
+      "line": 12,
+      "comment": "// Retail equipment-window grid, one group per row (ref: kuluu-y04 retail",
+      "ids": [
+        "kuluu-y04"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/equipment_screen.rs",
+      "line": 64,
+      "comment": "/// This screen's item detail badge row (kuluu-next-zdd.14.3).",
+      "ids": [
+        "kuluu-next-zdd.14.3"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/item_detail.rs",
+      "line": 18,
+      "comment": "/// (`[24:00:00, 0:30]`); that DAT field is not yet parsed (kuluu-ng3o), so the",
+      "ids": [
+        "kuluu-ng3o"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/item_meta.rs",
+      "line": 54,
+      "comment": "/// deliberately not reproduced here (see kuluu-ng3o notes).",
+      "ids": [
+        "kuluu-ng3o"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/key_item_detail.rs",
+      "line": 1,
+      "comment": "//! Key-item examine text contract (kuluu-next-zdd.3).",
+      "ids": [
+        "kuluu-next-zdd.3"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/logout_countdown.rs",
+      "line": 7,
+      "comment": "//! `enhanced-shutdown-counter`. The chat lines themselves come from kuluu-session",
+      "ids": [
+        "kuluu-session"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/logout_countdown.rs",
+      "line": 65,
+      "comment": "/// Enhanced countdown banner (kuluu-next-7m8.29). It observes",
+      "ids": [
+        "kuluu-next-7m8.29"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/logout_countdown.rs",
+      "line": 276,
+      "comment": "// logout_countdown clears on both transitions (kuluu-session state.rs",
+      "ids": [
+        "kuluu-session"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/macro_bar.rs",
+      "line": 1,
+      "comment": "//! Macro palette model and the Ctrl/Alt macro bar (kuluu-next-zdd.8.1).",
+      "ids": [
+        "kuluu-next-zdd.8.1"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/macro_editor.rs",
+      "line": 1,
+      "comment": "//! Macro book editor grid (kuluu-next-zdd.8.2).",
+      "ids": [
+        "kuluu-next-zdd.8.2"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/macro_editor.rs",
+      "line": 39,
+      "comment": "/// Unobserved limits (kuluu-next-zdd.8.3): the retail name and line fields.",
+      "ids": [
+        "kuluu-next-zdd.8.3"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/macro_menu.rs",
+      "line": 1,
+      "comment": "//! Macros command-menu shell (kuluu-next-awa).",
+      "ids": [
+        "kuluu-next-awa"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/map_screen.rs",
+      "line": 28,
+      "comment": "/// steady ~6% instead of a scene-dependent 14% (kuluu-kshw).",
+      "ids": [
+        "kuluu-kshw"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/map_screen.rs",
+      "line": 37,
+      "comment": "/// submodes keep the panel top-right (vanilla reference, kuluu-lf42).",
+      "ids": [
+        "kuluu-lf42"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/map_screen.rs",
+      "line": 42,
+      "comment": "/// (kuluu-xavp). The command submenu stays content-sized like retail's small",
+      "ids": [
+        "kuluu-xavp"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/map_screen.rs",
+      "line": 72,
+      "comment": "/// crosshair centered on the entity (vanilla Wide Scan reference, kuluu-lf42).",
+      "ids": [
+        "kuluu-lf42"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/map_screen.rs",
+      "line": 139,
+      "comment": "/// mirrors it, kuluu-xavp).",
+      "ids": [
+        "kuluu-xavp"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/map_screen.rs",
+      "line": 182,
+      "comment": "/// loaded on demand so the live `MinimapState` is never disturbed (kuluu-ziru).",
+      "ids": [
+        "kuluu-ziru"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/map_screen.rs",
+      "line": 199,
+      "comment": "/// `update_minimap_view` but driven by the map's own zoom (kuluu-bi1s.3).",
+      "ids": [
+        "kuluu-bi1s.3"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/map_screen.rs",
+      "line": 423,
+      "comment": "/// `PANEL_ROWS` actually fit (kuluu-pfpt). The list end shows fewer trailing",
+      "ids": [
+        "kuluu-pfpt"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/map_screen.rs",
+      "line": 679,
+      "comment": "// picture from the percent-placed marker overlay (kuluu-y4ye).",
+      "ids": [
+        "kuluu-y4ye"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/map_screen.rs",
+      "line": 947,
+      "comment": "// maps in table order \u2014 `sub_zone_id` is not a dense index (kuluu-bqm5).",
+      "ids": [
+        "kuluu-bqm5"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/map_screen.rs",
+      "line": 1175,
+      "comment": "/// beyond the local spawn range still land on the map (kuluu-iw58). Entries",
+      "ids": [
+        "kuluu-iw58"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/map_screen.rs",
+      "line": 1178,
+      "comment": "/// gets a cursor ring over its entity (kuluu-zbve).",
+      "ids": [
+        "kuluu-zbve"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/map_screen.rs",
+      "line": 1533,
+      "comment": "// must still be listed and trackable (kuluu-iw58), while an unnamed",
+      "ids": [
+        "kuluu-iw58"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/map_screen.rs",
+      "line": 1570,
+      "comment": "// PANEL_ROWS/2, never drift toward the clipped bottom (kuluu-pfpt).",
+      "ids": [
+        "kuluu-pfpt"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/map_screen.rs",
+      "line": 1667,
+      "comment": "/// kuluu-u8p1: every row the Change Map list offers must resolve the same",
+      "ids": [
+        "kuluu-u8p1"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/menu.rs",
+      "line": 28,
+      "comment": "/// Reference prty1 rows (kuluu-next-yxy, artifacts/yxy-party-20261030).",
+      "ids": [
+        "kuluu-next-yxy"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/menu.rs",
+      "line": 39,
+      "comment": "/// Reference searchma rows (kuluu-next-cfv, artifacts/cfv-search-20261030).",
+      "ids": [
+        "kuluu-next-cfv"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/menu.rs",
+      "line": 183,
+      "comment": "/// (kuluu-next-zdd.3).",
+      "ids": [
+        "kuluu-next-zdd.3"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/menu.rs",
+      "line": 246,
+      "comment": "/// glyph whose exact appearance is unverified (bead kuluu-h7x",
+      "ids": [
+        "kuluu-h7x"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/menu.rs",
+      "line": 787,
+      "comment": "// The reference Commands list sits in the right column (kuluu-next-q7y.5);",
+      "ids": [
+        "kuluu-next-q7y.5"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/menu.rs",
+      "line": 788,
+      "comment": "// Party replaces it in the same column (kuluu-next-yxy).",
+      "ids": [
+        "kuluu-next-yxy"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/menu.rs",
+      "line": 1038,
+      "comment": "/// follow in slot order (unobserved, kuluu-next-zdd.19).",
+      "ids": [
+        "kuluu-next-zdd.19"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/menu.rs",
+      "line": 1079,
+      "comment": "// open question, bead kuluu-h7x retail_unknowns). Emotes keep the",
+      "ids": [
+        "kuluu-h7x"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/menu.rs",
+      "line": 1100,
+      "comment": "/// Empty category text (kuluu-next-zdd.4, reference frames 36 and 12).",
+      "ids": [
+        "kuluu-next-zdd.4"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/menu.rs",
+      "line": 1104,
+      "comment": "/// order (kuluu-next-zdd.4). Without sections, one row opens the flat list.",
+      "ids": [
+        "kuluu-next-zdd.4"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/menu.rs",
+      "line": 1257,
+      "comment": "/// across all containers, firing Use directly (kuluu-268h), in item-id order.",
+      "ids": [
+        "kuluu-268h"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/menu.rs",
+      "line": 1640,
+      "comment": "// label (\"Communication\") stays inside the pane (kuluu-next-q7y.12);",
+      "ids": [
+        "kuluu-next-q7y.12"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/menu.rs",
+      "line": 1716,
+      "comment": "/// HUD font has no angle-quote glyphs (kuluu-next-q7y.12).",
+      "ids": [
+        "kuluu-next-q7y.12"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/menu.rs",
+      "line": 1965,
+      "comment": "// Guard for kuluu-t815: expiries are absolute seconds on the",
+      "ids": [
+        "kuluu-t815"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/menu.rs",
+      "line": 2176,
+      "comment": "/// area in both profiles, and the title uses only ASCII (kuluu-next-q7y.12).",
+      "ids": [
+        "kuluu-next-q7y.12"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/menu.rs",
+      "line": 2639,
+      "comment": "// render every row off the bottom of the screen (kuluu-b9kr).",
+      "ids": [
+        "kuluu-b9kr"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/menu.rs",
+      "line": 3041,
+      "comment": "/// (kuluu-268h). Item ids pinned against vendor/server/sql:",
+      "ids": [
+        "kuluu-268h"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/menu_help_bar.rs",
+      "line": 1,
+      "comment": "//! Retail top menu bar (kuluu-5ndh): whenever a menu is open, a bar spans the",
+      "ids": [
+        "kuluu-5ndh"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/menu_help_bar.rs",
+      "line": 60,
+      "comment": "// (kuluu-next-q7y.3).",
+      "ids": [
+        "kuluu-next-q7y.3"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/menu_help_bar.rs",
+      "line": 164,
+      "comment": "/// are retail-confirmed (kuluu-5ndh capture); the rest are provisional",
+      "ids": [
+        "kuluu-5ndh"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/menu_help_bar.rs",
+      "line": 165,
+      "comment": "/// retail-style phrasing pending captures (tracked on kuluu-5ndh).",
+      "ids": [
+        "kuluu-5ndh"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/menu_help_bar.rs",
+      "line": 202,
+      "comment": "// Blank on the category page and item lists (kuluu-next-zdd.4 frames",
+      "ids": [
+        "kuluu-next-zdd.4"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/menu_help_bar.rs",
+      "line": 253,
+      "comment": "/// Settled reference help for the Status rows (kuluu-next-vgn,",
+      "ids": [
+        "kuluu-next-vgn"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/menu_help_bar.rs",
+      "line": 279,
+      "comment": "/// Settled reference help for the Party rows (kuluu-next-yxy).",
+      "ids": [
+        "kuluu-next-yxy"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/menu_help_bar.rs",
+      "line": 293,
+      "comment": "/// Settled reference help for the Search rows (kuluu-next-cfv).",
+      "ids": [
+        "kuluu-next-cfv"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/menu_help_bar.rs",
+      "line": 294,
+      "comment": "/// Settled reference help for the Config categories (kuluu-next-rmo.1,",
+      "ids": [
+        "kuluu-next-rmo.1"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/menu_help_bar.rs",
+      "line": 368,
+      "comment": "/// for item lists (kuluu-5ndh: \"20/58\" fixed while the cursor scrolled), and",
+      "ids": [
+        "kuluu-5ndh"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/menu_help_bar.rs",
+      "line": 693,
+      "comment": "/// kuluu-next-rmo.1: every observed Config category has its settled help.",
+      "ids": [
+        "kuluu-next-rmo.1"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/mod.rs",
+      "line": 97,
+      "comment": "/// Debug noclip (kuluu-q5sn follow-up): bypass the client-side wall clamp",
+      "ids": [
+        "kuluu-q5sn"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/mod.rs",
+      "line": 280,
+      "comment": "// Rare/Alt/Ex art on the item detail cards (kuluu-next-zdd.14.3).",
+      "ids": [
+        "kuluu-next-zdd.14.3"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/mod.rs",
+      "line": 292,
+      "comment": "// One owner for panel fill, frame, and chrome layers (kuluu-next-q7y.6).",
+      "ids": [
+        "kuluu-next-q7y.6"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/network_status.rs",
+      "line": 42,
+      "comment": "// Help with one gutter between them (kuluu-next-q7y.3).",
+      "ids": [
+        "kuluu-next-q7y.3"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/network_status.rs",
+      "line": 293,
+      "comment": "/// (docs/hud-reference-baseline.md, kuluu-next-q7y.3).",
+      "ids": [
+        "kuluu-next-q7y.3"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/panel_column.rs",
+      "line": 26,
+      "comment": "/// the column reserves it before the gap to the next panel (kuluu-next-q7y.2).",
+      "ids": [
+        "kuluu-next-q7y.2"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/party_frame.rs",
+      "line": 37,
+      "comment": "/// (kuluu-next-5te.4; artifacts/invite-drawlog-20261029/findings.md).",
+      "ids": [
+        "kuluu-next-5te.4"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/party_frame.rs",
+      "line": 63,
+      "comment": "/// baseline-profile fight frames (kuluu-next-vty).",
+      "ids": [
+        "kuluu-next-vty"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/party_frame.rs",
+      "line": 98,
+      "comment": "/// glyph height with the bar (kuluu-next-q7y.2).",
+      "ids": [
+        "kuluu-next-q7y.2"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/party_frame.rs",
+      "line": 148,
+      "comment": "/// stepped value colors (kuluu-next-vty).",
+      "ids": [
+        "kuluu-next-vty"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/party_frame.rs",
+      "line": 151,
+      "comment": "/// chrome (hud::chrome, kuluu-next-q7y.6).",
+      "ids": [
+        "kuluu-next-q7y.6"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/party_frame.rs",
+      "line": 215,
+      "comment": "/// the executable reference (kuluu-next-q7y.5). L1 and L2 are the XIUI",
+      "ids": [
+        "kuluu-next-q7y.5"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/party_frame.rs",
+      "line": 503,
+      "comment": "// One column width with the target panel (kuluu-next-q7y.3).",
+      "ids": [
+        "kuluu-next-q7y.3"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/party_frame.rs",
+      "line": 1179,
+      "comment": "/// line, so the two never touch (kuluu-next-q7y.2). The HUD font is",
+      "ids": [
+        "kuluu-next-q7y.2"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/party_frame.rs",
+      "line": 1189,
+      "comment": "/// Reference row (kuluu-next-q7y.5): a name line with the HP value at its",
+      "ids": [
+        "kuluu-next-q7y.5"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/party_frame.rs",
+      "line": 1279,
+      "comment": "// bars and values (kuluu-next-5te, party-layout-20261029 r-02).",
+      "ids": [
+        "kuluu-next-5te"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/party_frame.rs",
+      "line": 1336,
+      "comment": "// they never cover either bar (kuluu-next-q7y.2).",
+      "ids": [
+        "kuluu-next-q7y.2"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/shop.rs",
+      "line": 112,
+      "comment": "/// This screen's item detail badge row (kuluu-next-zdd.14.3).",
+      "ids": [
+        "kuluu-next-zdd.14.3"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/stair_debug.rs",
+      "line": 43,
+      "comment": "/// frame (kuluu-render can't depend on kuluu, so it pulls only this summary).",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/status_panel.rs",
+      "line": 193,
+      "comment": "/// Escape closes only this panel (kuluu-next-vgn).",
+      "ids": [
+        "kuluu-next-vgn"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/status_panel.rs",
+      "line": 196,
+      "comment": "/// (kuluu-next-zdd.9.1). Escape closing only the panel is unobserved.",
+      "ids": [
+        "kuluu-next-zdd.9.1"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/style.rs",
+      "line": 13,
+      "comment": "/// The baseline HUD grid (kuluu-next-q7y.3). The reference lays every panel on",
+      "ids": [
+        "kuluu-next-q7y.3"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/style.rs",
+      "line": 34,
+      "comment": "/// Reference right-column width at 1:1 UI pixels (kuluu-next-q7y.5).",
+      "ids": [
+        "kuluu-next-q7y.5"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/style.rs",
+      "line": 42,
+      "comment": "/// Panel titles sit centered on the top rule (kuluu-next-q7y.5). A title",
+      "ids": [
+        "kuluu-next-q7y.5"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/style.rs",
+      "line": 51,
+      "comment": "/// (kuluu-next-q7y.2).",
+      "ids": [
+        "kuluu-next-q7y.2"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/style.rs",
+      "line": 73,
+      "comment": "/// opaque edges against their outline (kuluu-next-cwp).",
+      "ids": [
+        "kuluu-next-cwp"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/style.rs",
+      "line": 157,
+      "comment": "/// kuluu-next-vty). The fill stays one color at every HP level; the HP value",
+      "ids": [
+        "kuluu-next-vty"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/style.rs",
+      "line": 244,
+      "comment": "/// End caps drawn over both ends of a bar track (kuluu-next-vty).",
+      "ids": [
+        "kuluu-next-vty"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/style.rs",
+      "line": 264,
+      "comment": "/// (docs/hud-reference-baseline.md, kuluu-next-q7y.5). Panels use these roles",
+      "ids": [
+        "kuluu-next-q7y.5"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/style.rs",
+      "line": 290,
+      "comment": "// (kuluu-bi1s.1). Opaque backing = static fill, no edge flash.",
+      "ids": [
+        "kuluu-bi1s.1"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/style.rs",
+      "line": 326,
+      "comment": "/// (docs/hud-reference-baseline.md, kuluu-next-q7y.2).",
+      "ids": [
+        "kuluu-next-q7y.2"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/target_panel.rs",
+      "line": 41,
+      "comment": "// (kuluu-next-vty).",
+      "ids": [
+        "kuluu-next-vty"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/trade.rs",
+      "line": 489,
+      "comment": "/// The retail sprite layer of a cell (kuluu-next-zdd.14). Until the menu DAT",
+      "ids": [
+        "kuluu-next-zdd.14"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/vana_clock.rs",
+      "line": 10,
+      "comment": "// (kuluu-ehye).",
+      "ids": [
+        "kuluu-ehye"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/vana_clock.rs",
+      "line": 165,
+      "comment": "// menu output (bead kuluu-y5hq retail_unknowns); correct it here in one place.",
+      "ids": [
+        "kuluu-y5hq"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/hud/vana_clock.rs",
+      "line": 249,
+      "comment": "// directly (crate::minimap is compiled out there, kuluu-ehye); this pins",
+      "ids": [
+        "kuluu-ehye"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/input_mode.rs",
+      "line": 343,
+      "comment": "/// Yes. Yes replaces it with [`MenuKind::KeyItemDetail`] (kuluu-next-zdd.3).",
+      "ids": [
+        "kuluu-next-zdd.3"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/input_mode.rs",
+      "line": 363,
+      "comment": "/// stay unavailable until specified (kuluu-next-yxy).",
+      "ids": [
+        "kuluu-next-yxy"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/input_mode.rs",
+      "line": 367,
+      "comment": "/// help; queries stay unavailable until specified (kuluu-next-cfv).",
+      "ids": [
+        "kuluu-next-cfv"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/input_mode.rs",
+      "line": 370,
+      "comment": "/// Original Config categories (reference configwi, kuluu-next-rmo.1);",
+      "ids": [
+        "kuluu-next-rmo.1"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/input_mode.rs",
+      "line": 375,
+      "comment": "/// `evitem` (kuluu-next-zdd.9.2). Drawn by `hud::currencies`.",
+      "ids": [
+        "kuluu-next-zdd.9.2"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/input_mode.rs",
+      "line": 381,
+      "comment": "/// (kuluu-next-awa).",
+      "ids": [
+        "kuluu-next-awa"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/input_mode.rs",
+      "line": 395,
+      "comment": "/// the cursor is the slot, Ctrl1-0 then Alt1-0 (kuluu-next-zdd.8.2).",
+      "ids": [
+        "kuluu-next-zdd.8.2"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/input_mode.rs",
+      "line": 402,
+      "comment": "/// is the field: Prev, Next, Name, Lines 1-6 (kuluu-next-zdd.8.3).",
+      "ids": [
+        "kuluu-next-zdd.8.3"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/input_mode.rs",
+      "line": 455,
+      "comment": "/// press so the Commands menu lands on page 1, not page 2 (kuluu-bi1s.2).",
+      "ids": [
+        "kuluu-bi1s.2"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/keybinds/mod.rs",
+      "line": 266,
+      "comment": "/// event should be synthesized for it (kuluu-obha: a silent fallback here",
+      "ids": [
+        "kuluu-obha"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/keybinds/mod.rs",
+      "line": 549,
+      "comment": "/// kuluu-obha guard: `logical_key_for` and `nav_keycode_for` must share",
+      "ids": [
+        "kuluu-obha"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/keybinds/pad.rs",
+      "line": 18,
+      "comment": "/// system lands (kuluu-mco).",
+      "ids": [
+        "kuluu-mco"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/keybinds/pad.rs",
+      "line": 22,
+      "comment": "/// Slot 3: toggle ALT macro bar. Inert until kuluu-mco; its retail",
+      "ids": [
+        "kuluu-mco"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/keybinds/pad.rs",
+      "line": 43,
+      "comment": "/// occupant of RT until AltMacroBar is real (kuluu-uos3.5).",
+      "ids": [
+        "kuluu-uos3.5"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/lens_flare.rs",
+      "line": 29,
+      "comment": "/// generator's time-of-day curves drive; until those generators run (kuluu-b98u) the",
+      "ids": [
+        "kuluu-b98u"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/lib.rs",
+      "line": 370,
+      "comment": "// nameplate jitters/dips against the eye frame-to-frame (kuluu-gr2).",
+      "ids": [
+        "kuluu-gr2"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/logout_flow.rs",
+      "line": 1,
+      "comment": "//! Logout and shutdown intent contract (kuluu-next-7m8.29).",
+      "ids": [
+        "kuluu-next-7m8.29"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/minimap/mod.rs",
+      "line": 345,
+      "comment": "// from the percent-placed marker overlay (kuluu-y4ye).",
+      "ids": [
+        "kuluu-y4ye"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/minimap/mod.rs",
+      "line": 499,
+      "comment": "/// exactly what happens near a zone border at low zoom (kuluu-5al7). Scaling and",
+      "ids": [
+        "kuluu-5al7"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/minimap/mod.rs",
+      "line": 560,
+      "comment": "/// unrelated graphics-settings write (kuluu-7cqw). `MarkerFilters` has no other",
+      "ids": [
+        "kuluu-7cqw"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/minimap/mod.rs",
+      "line": 690,
+      "comment": "/// overlay puts its dot (kuluu-5al7).",
+      "ids": [
+        "kuluu-5al7"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/minimap/mod.rs",
+      "line": 913,
+      "comment": "/// this system reads the resource unconditionally (kuluu-7cqw).",
+      "ids": [
+        "kuluu-7cqw"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/minimap/overlay.rs",
+      "line": 222,
+      "comment": "/// screen), so a dropped marker shows on both surfaces (kuluu-qfmx).",
+      "ids": [
+        "kuluu-qfmx"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/minimap/overlay.rs",
+      "line": 778,
+      "comment": "/// camera must not move a marker that stands still (kuluu-2d2c).",
+      "ids": [
+        "kuluu-2d2c"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/minimap/overlay.rs",
+      "line": 957,
+      "comment": "/// player's own category filter already shows (kuluu-7cqw).",
+      "ids": [
+        "kuluu-7cqw"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/minimap/retail.rs",
+      "line": 54,
+      "comment": "/// zones number their maps from 1 (kuluu-bqm5).",
+      "ids": [
+        "kuluu-bqm5"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/minimap/retail.rs",
+      "line": 303,
+      "comment": "// every marker off the map (kuluu-bqm5).",
+      "ids": [
+        "kuluu-bqm5"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/nameplate_billboard.rs",
+      "line": 84,
+      "comment": "// hit, kuluu-w4jf). A uniform positive sort bias past the sky dome makes every",
+      "ids": [
+        "kuluu-w4jf"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/nameplate_billboard.rs",
+      "line": 269,
+      "comment": "/// (kuluu-hof), but in first-person the plate anchors just above the camera",
+      "ids": [
+        "kuluu-hof"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/nameplate_billboard.rs",
+      "line": 271,
+      "comment": "/// (kuluu-gr2) and occludes the view \u2014 so it is hidden there.",
+      "ids": [
+        "kuluu-gr2"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/nameplate_billboard.rs",
+      "line": 1043,
+      "comment": "// the plate (sky vs wall read differently, kuluu-iic9 follow-up). With",
+      "ids": [
+        "kuluu-iic9"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/particle_sim.rs",
+      "line": 1174,
+      "comment": "// absent linked name is normal here and arms anyway (`kuluu-render/src/distortion_pass.rs`, record",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/particle_sim.rs",
+      "line": 1272,
+      "comment": "// (kuluu-render/src/rumble.rs).",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/particle_sim.rs",
+      "line": 1449,
+      "comment": "// vibration (kuluu-render/src/rumble.rs). Skip the mesh path entirely.",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/particle_sim.rs",
+      "line": 3215,
+      "comment": "// (kuluu-b5nt).",
+      "ids": [
+        "kuluu-b5nt"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/particle_sim.rs",
+      "line": 4862,
+      "comment": "// action routines, with no half-rate zone clock (kuluu-rf4h).",
+      "ids": [
+        "kuluu-rf4h"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/particle_sim.rs",
+      "line": 6365,
+      "comment": "// kuluu-b5nt: rebuild_mesh only fires when its quantized inputs differ from the last BUILT",
+      "ids": [
+        "kuluu-b5nt"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/particle_sim.rs",
+      "line": 6480,
+      "comment": "// kuluu-czc6: a fixed-orientation zone sheet (e.g. the Lower Jeuno fountain",
+      "ids": [
+        "kuluu-czc6"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/particle_sim.rs",
+      "line": 7322,
+      "comment": "// the sun/moon glow dome's symmetry axis sideways (kuluu-fjd3).",
+      "ids": [
+        "kuluu-fjd3"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/particle_sim.rs",
+      "line": 7393,
+      "comment": "// billboard (kuluu-fjd3). Skips without a retail install.",
+      "ids": [
+        "kuluu-fjd3"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/particle_sim.rs",
+      "line": 7454,
+      "comment": "// every step the camera takes (kuluu-b5nt).",
+      "ids": [
+        "kuluu-b5nt"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/particle_sim.rs",
+      "line": 8159,
+      "comment": "// The kuluu-7jpq regression: the Img was only ever looked up under the sheet's",
+      "ids": [
+        "kuluu-7jpq"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/picking.rs",
+      "line": 50,
+      "comment": "// Over/Click (kuluu-k929). Inserted after the plugin so it wins over the",
+      "ids": [
+        "kuluu-k929"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/scene.rs",
+      "line": 507,
+      "comment": "// floating sphere over them (kuluu-nf56). Suppress the orb mesh",
+      "ids": [
+        "kuluu-nf56"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/scene.rs",
+      "line": 1150,
+      "comment": "// kuluu-2sqm: self's snapshot entity reports look = None on pos-only",
+      "ids": [
+        "kuluu-2sqm"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/scheduler_runtime.rs",
+      "line": 1450,
+      "comment": "/// routine's end frame, the way kuluu-session arms its WAIT* holds.",
+      "ids": [
+        "kuluu-session"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/scheduler_runtime.rs",
+      "line": 1538,
+      "comment": "/// corpus census (kuluu-render/tests/effect_instruction_census.rs) measures ~200 distinct codes",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/scheduler_runtime.rs",
+      "line": 1689,
+      "comment": "// duration operand against the routine's authored end frame - the same ratio kuluu-session",
+      "ids": [
+        "kuluu-session"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/scheduler_runtime.rs",
+      "line": 1965,
+      "comment": "// releases on this message (kuluu-session/src/state.rs",
+      "ids": [
+        "kuluu-session"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/scheduler_runtime.rs",
+      "line": 1997,
+      "comment": "// session's hold releases (kuluu-session/src/state.rs",
+      "ids": [
+        "kuluu-session"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/scheduler_runtime.rs",
+      "line": 2068,
+      "comment": "// releases on this message (kuluu-session/src/state.rs",
+      "ids": [
+        "kuluu-session"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/scheduler_runtime.rs",
+      "line": 2089,
+      "comment": "// session's hold releases (kuluu-session/src/state.rs",
+      "ids": [
+        "kuluu-session"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/scheduler_runtime.rs",
+      "line": 3400,
+      "comment": "// session's pending hold releases (kuluu-session/src/state.rs",
+      "ids": [
+        "kuluu-session"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/scheduler_runtime.rs",
+      "line": 3543,
+      "comment": "// (kuluu-session/src/event_dialog.rs), not a cue: driving it here would fight",
+      "ids": [
+        "kuluu-session"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/scheduler_runtime.rs",
+      "line": 5131,
+      "comment": "// not yet mapped (bead kuluu-d4u retail_unknowns) \u2014 text only for now.",
+      "ids": [
+        "kuluu-d4u"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/scheduler_runtime.rs",
+      "line": 5188,
+      "comment": "// s2c 0x029 BATTLE_MESSAGE msg_num=9 (kuluu-session emit_battle_message_audio_event) plays the",
+      "ids": [
+        "kuluu-session"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/scheduler_runtime.rs",
+      "line": 8065,
+      "comment": "// quad (kuluu-7jpq). research/xim DatResource.kt getTextureResourceByNameAs matches qualified, then local.",
+      "ids": [
+        "kuluu-7jpq"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/skybox.rs",
+      "line": 26,
+      "comment": "/// the nameplates and particles already there (kuluu-w4jf). Each layer overrides",
+      "ids": [
+        "kuluu-w4jf"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/snapshot.rs",
+      "line": 568,
+      "comment": "// toast block instead of at the bottom (kuluu-zvc3).",
+      "ids": [
+        "kuluu-zvc3"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/sub_area_activation.rs",
+      "line": 211,
+      "comment": "/// `kuluu-render` does not depend on `ffxi-proto`; the client-side forwarder",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/sub_area_activation.rs",
+      "line": 603,
+      "comment": "/// floor that the recovery is free to act on, which is the kuluu-0nnl roof",
+      "ids": [
+        "kuluu-0nnl"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/sun_moon.rs",
+      "line": 918,
+      "comment": "// DATs, kuluu-nykm): retail's sun art is the Sun-attached StaticMesh generators sun0/sun1",
+      "ids": [
+        "kuluu-nykm"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/ui_element_atlas.rs",
+      "line": 109,
+      "comment": "/// rose gil field as pink (kuluu-next-zdd.14, 2026-11-01 measurements).",
+      "ids": [
+        "kuluu-next-zdd.14"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/ui_element_atlas.rs",
+      "line": 296,
+      "comment": "/// (kuluu-next-zdd.14). Quads scaled from their source stay separate.",
+      "ids": [
+        "kuluu-next-zdd.14"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/weather.rs",
+      "line": 124,
+      "comment": "/// `XiZone::zone->PlaceCode` (WeatherTransition.cpp WeatherTransition::FindPrevSound) \u2014 kuluu-dldr.",
+      "ids": [
+        "kuluu-dldr"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/weather.rs",
+      "line": 246,
+      "comment": "// (kuluu-ehye).",
+      "ids": [
+        "kuluu-ehye"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/weather.rs",
+      "line": 253,
+      "comment": "// kuluu-f1hk: remember the app's pre-weather backdrop so the fog",
+      "ids": [
+        "kuluu-f1hk"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/weather.rs",
+      "line": 291,
+      "comment": "// See ZoneWeather::indoor (kuluu-dldr).",
+      "ids": [
+        "kuluu-dldr"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/weather.rs",
+      "line": 471,
+      "comment": "// kuluu-f1hk: the app's pre-weather backdrop, captured at startup so the",
+      "ids": [
+        "kuluu-f1hk"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/weather.rs",
+      "line": 493,
+      "comment": "// written unconditionally every frame (kuluu-f1hk: the old code only wrote it",
+      "ids": [
+        "kuluu-f1hk"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/weather.rs",
+      "line": 583,
+      "comment": "// kuluu-f1hk: derive the backdrop every frame \u2014 BEFORE the no-record early",
+      "ids": [
+        "kuluu-f1hk"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/weather.rs",
+      "line": 657,
+      "comment": "// zone_clear_color pass (kuluu-f1hk) and stays on the *zone* record: retail's",
+      "ids": [
+        "kuluu-f1hk"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/weather_particles.rs",
+      "line": 307,
+      "comment": "// cld2 is zone_clouds', and ~4cl is drawn by nobody yet (kuluu-zi3t).",
+      "ids": [
+        "kuluu-zi3t"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/zone_clouds.rs",
+      "line": 36,
+      "comment": "// under \u2014 a rim past the dome is bug kuluu-g64c.",
+      "ids": [
+        "kuluu-g64c"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/zone_clouds.rs",
+      "line": 53,
+      "comment": "// (kuluu-zi3t) but are correctly kept out of world geometry by the follow_camera gate.",
+      "ids": [
+        "kuluu-zi3t"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/zone_clouds.rs",
+      "line": 424,
+      "comment": "// canopy up instead of swapping the sky for nothing (kuluu-grbo). The key still",
+      "ids": [
+        "kuluu-grbo"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/zone_clouds.rs",
+      "line": 437,
+      "comment": "// Resolve and BUILD the replacement before the teardown commits (kuluu-grbo): every",
+      "ids": [
+        "kuluu-grbo"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/zone_clouds.rs",
+      "line": 797,
+      "comment": "// out any nameplate or particle seen against sky (kuluu-w4jf).",
+      "ids": [
+        "kuluu-w4jf"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/zone_point_lights.rs",
+      "line": 904,
+      "comment": "// kuluu-2dzl: the uniform carries MAX_POINT_LIGHTS slots, retail's chunk",
+      "ids": [
+        "kuluu-2dzl"
+      ]
+    },
+    {
+      "file": "kuluu-render/src/zone_texture.rs",
+      "line": 60,
+      "comment": "/// below 1:1 and must not pay the filter (kuluu-u5mm).",
+      "ids": [
+        "kuluu-u5mm"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/agent_codec.rs",
+      "line": 31,
+      "comment": "// Focus-less GUI driving (kuluu-0pof): these route to the Bevy input path via",
+      "ids": [
+        "kuluu-0pof"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/agent_socket.rs",
+      "line": 16,
+      "comment": "// kuluu-smlg: macOS $TMPDIR purges have unlinked the live socket mid-run, so",
+      "ids": [
+        "kuluu-smlg"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/auction.rs",
+      "line": 27,
+      "comment": "/// (kuluu-next-uiy); the same bound as delivery Take.",
+      "ids": [
+        "kuluu-next-uiy"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/auction.rs",
+      "line": 594,
+      "comment": "/// kuluu-next-uiy audit: listing A at slot 1, then listing B at slot 2;",
+      "ids": [
+        "kuluu-next-uiy"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/debug_control.rs",
+      "line": 1,
+      "comment": "//! Focus-less GUI driving bridge (kuluu-0pof). The agent socket is a command",
+      "ids": [
+        "kuluu-0pof"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/delivery_box.rs",
+      "line": 289,
+      "comment": "// Work (kuluu-next-vyf, delivery-take-20261027 observation 4).",
+      "ids": [
+        "kuluu-next-vyf"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/delivery_box.rs",
+      "line": 389,
+      "comment": "/// One owner for delivery recipient checks (kuluu-next-2b4). The reply to a",
+      "ids": [
+        "kuluu-next-2b4"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/event_bus.rs",
+      "line": 1,
+      "comment": "//! Session event fan-out (kuluu-next-r6z).",
+      "ids": [
+        "kuluu-next-r6z"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/event_dialog.rs",
+      "line": 2068,
+      "comment": "// (None) result (kuluu-zkuf).",
+      "ids": [
+        "kuluu-zkuf"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/lobby_client.rs",
+      "line": 1672,
+      "comment": "/// The regression kuluu-3nd2 fixed: `CharSelection::Id` has no name to pass",
+      "ids": [
+        "kuluu-3nd2"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/reactor/tests.rs",
+      "line": 1527,
+      "comment": "// ffxi-dat and kuluu-nav each classify MH lines from their own copy of the",
+      "ids": [
+        "kuluu-nav"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/reactor.rs",
+      "line": 1311,
+      "comment": "// (kuluu-mo4q). The async runtime has no MZB collision (kuluu-render is",
+      "ids": [
+        "kuluu-mo4q",
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/session/codec.rs",
+      "line": 20,
+      "comment": "// kuluu-next-5te).",
+      "ids": [
+        "kuluu-next-5te"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/session/codec.rs",
+      "line": 1167,
+      "comment": "/// (artifacts/hud-baseline-20261028/party-packets, kuluu-next-5te).",
+      "ids": [
+        "kuluu-next-5te"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/session/codec.rs",
+      "line": 1172,
+      "comment": "/// LSB c2s 0x032/0x033/0x034 layouts (kuluu-next-zdd.21).",
+      "ids": [
+        "kuluu-next-zdd.21"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/session/mod.rs",
+      "line": 903,
+      "comment": "/// DEBUG thereafter, so a malformed stream cannot spam the log (kuluu-zkuf).",
+      "ids": [
+        "kuluu-zkuf"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/session/mod.rs",
+      "line": 934,
+      "comment": "// kuluu-render's env_flags::env_flag): any value enables, unset disables.",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/session/mod.rs",
+      "line": 2893,
+      "comment": "// RecipientCheck settles only the name it answers (kuluu-next-2b4).",
+      "ids": [
+        "kuluu-next-2b4"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/session/mod.rs",
+      "line": 3037,
+      "comment": "// just plays out (kuluu-bxts: cancel latch).",
+      "ids": [
+        "kuluu-bxts"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/session/mod.rs",
+      "line": 4076,
+      "comment": "// Party commands (kuluu-next-5te). The wire layouts and the",
+      "ids": [
+        "kuluu-next-5te"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/session/mod.rs",
+      "line": 5207,
+      "comment": "// still-wanted name (kuluu-next-2b4).",
+      "ids": [
+        "kuluu-next-2b4"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/session/mod.rs",
+      "line": 5638,
+      "comment": "/// leave stale state labeled valid (kuluu-next-r6z).",
+      "ids": [
+        "kuluu-next-r6z"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/session/mod.rs",
+      "line": 5648,
+      "comment": "// trigger downstream scene rebuilds (kuluu-p09).",
+      "ids": [
+        "kuluu-p09"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/session/mod.rs",
+      "line": 5657,
+      "comment": "// kuluu-snapshot/src/lib.rs",
+      "ids": [
+        "kuluu-snapshot"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/session/mod.rs",
+      "line": 6851,
+      "comment": "// unit (retail wording tracked in kuluu-us91).",
+      "ids": [
+        "kuluu-us91"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/session/mod.rs",
+      "line": 6913,
+      "comment": "/// bead kuluu-d4u). Falls back to a name-only line when the DAT is absent or",
+      "ids": [
+        "kuluu-d4u"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/session/tests.rs",
+      "line": 5343,
+      "comment": "/// kuluu-next-r6z: the audit replay started InZone at 230, overflowed a",
+      "ids": [
+        "kuluu-next-r6z"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/session/tests.rs",
+      "line": 5444,
+      "comment": "/// (artifacts/hud-baseline-20261028/party-packets/member.log, kuluu-next-5te).",
+      "ids": [
+        "kuluu-next-5te"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/session/tests.rs",
+      "line": 5485,
+      "comment": "/// kuluu-next-zdd.9.2: the Currencies requests are header-only (one word).",
+      "ids": [
+        "kuluu-next-zdd.9.2"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/session/tests.rs",
+      "line": 5504,
+      "comment": "/// kuluu-next-2lr: 0x036 layout per LSB 0x036_item_transfer.h; gil is index 0.",
+      "ids": [
+        "kuluu-next-2lr"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/state/tests.rs",
+      "line": 1890,
+      "comment": "// listing, so it cannot promote the new request (kuluu-next-ed7).",
+      "ids": [
+        "kuluu-next-ed7"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/state/tests.rs",
+      "line": 2967,
+      "comment": "/// connection (kuluu-next-8ig, kuluu-next-7m7, kuluu-next-a7m).",
+      "ids": [
+        "kuluu-next-8ig",
+        "kuluu-next-7m7",
+        "kuluu-next-a7m"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/state/tests.rs",
+      "line": 3158,
+      "comment": "/// kuluu-next-zdd.9.1: CLISTATUS2 skills reach the snapshot; a repeat is unchanged.",
+      "ids": [
+        "kuluu-next-zdd.9.1"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/state/tests.rs",
+      "line": 3172,
+      "comment": "/// kuluu-next-zdd.9.2: each CURRENCIES page lands in its own snapshot slot.",
+      "ids": [
+        "kuluu-next-zdd.9.2"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/state/tests.rs",
+      "line": 3184,
+      "comment": "/// kuluu-next-zdd.21: start opens, slots clear the partner lock, own cancel",
+      "ids": [
+        "kuluu-next-zdd.21"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/state.rs",
+      "line": 137,
+      "comment": "/// The wire speed decode lives in kuluu-snapshot so the render layer (which cannot depend on",
+      "ids": [
+        "kuluu-snapshot"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/state.rs",
+      "line": 138,
+      "comment": "/// kuluu-session at runtime) and the session reactor share one source of truth; re-exported here",
+      "ids": [
+        "kuluu-session"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/state.rs",
+      "line": 483,
+      "comment": "/// live position renumbers on every eviction (kuluu-zvc3).",
+      "ids": [
+        "kuluu-zvc3"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/state.rs",
+      "line": 719,
+      "comment": "/// each open exactly once by comparing generations (kuluu-next-q86).",
+      "ids": [
+        "kuluu-next-q86"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/state.rs",
+      "line": 2846,
+      "comment": "// succeeded; a retry needs a fresh AskCommit (kuluu-next-uiy).",
+      "ids": [
+        "kuluu-next-uiy"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/state.rs",
+      "line": 3567,
+      "comment": "/// even when it names the same listing (kuluu-next-ed7).",
+      "ids": [
+        "kuluu-next-ed7"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/state.rs",
+      "line": 3702,
+      "comment": "/// Client-side height repair for the under-every-floor wedge (kuluu-mo4q).",
+      "ids": [
+        "kuluu-mo4q"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/state.rs",
+      "line": 3774,
+      "comment": "/// `ffxi-dat`/`kuluu-render`; this is only the wire report). Sent with",
+      "ids": [
+        "kuluu-render"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/state.rs",
+      "line": 3828,
+      "comment": "/// Focus-less GUI driving (kuluu-0pof): hold a simulated movement input",
+      "ids": [
+        "kuluu-0pof"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/state.rs",
+      "line": 3838,
+      "comment": "/// Focus-less GUI driving (kuluu-0pof): trigger the `/debug heights` grounding",
+      "ids": [
+        "kuluu-0pof"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/state.rs",
+      "line": 4047,
+      "comment": "/// name sends nothing, as on the reference (kuluu-next-5te.1).",
+      "ids": [
+        "kuluu-next-5te.1"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/tls.rs",
+      "line": 1,
+      "comment": "//! Auth-server TLS trust for saved server profiles (kuluu-next-ybj).",
+      "ids": [
+        "kuluu-next-ybj"
+      ]
+    },
+    {
+      "file": "kuluu-session/src/wire_translate.rs",
+      "line": 1156,
+      "comment": "/// (kuluu-next-vgn); a session without JOB_INFO projects none.",
+      "ids": [
+        "kuluu-next-vgn"
+      ]
+    },
+    {
+      "file": "kuluu-snapshot/src/lib.rs",
+      "line": 7,
+      "comment": "// OK lock, and counters for slot updates and closes (kuluu-next-zdd.21).",
+      "ids": [
+        "kuluu-next-zdd.21"
+      ]
+    },
+    {
+      "file": "kuluu-snapshot/src/lib.rs",
+      "line": 132,
+      "comment": "/// disagree under client/server skew (kuluu-t815).",
+      "ids": [
+        "kuluu-t815"
+      ]
+    },
+    {
+      "file": "kuluu-snapshot/src/lib.rs",
+      "line": 511,
+      "comment": "// kuluu-snapshot so both the session reactor and the render layer read one source of truth.",
+      "ids": [
+        "kuluu-snapshot"
+      ]
+    },
+    {
+      "file": "kuluu-snapshot/src/lib.rs",
+      "line": 712,
+      "comment": "/// A `/echo` line: local to this client, never sent (kuluu-next-55j).",
+      "ids": [
+        "kuluu-next-55j"
+      ]
+    },
+    {
+      "file": "kuluu-snapshot/src/lib.rs",
+      "line": 834,
+      "comment": "/// Attack sent, server not yet answered; see kuluu-session",
+      "ids": [
+        "kuluu-session"
+      ]
+    },
+    {
+      "file": "kuluu-snapshot/src/lib.rs",
+      "line": 879,
+      "comment": "/// every resend renumbers it (kuluu-zvc3).",
+      "ids": [
+        "kuluu-zvc3"
+      ]
+    },
+    {
+      "file": "kuluu-snapshot/src/lib.rs",
+      "line": 1079,
+      "comment": "/// invitation icon while it is set (kuluu-next-5te).",
+      "ids": [
+        "kuluu-next-5te"
+      ]
+    },
+    {
+      "file": "kuluu-snapshot/src/lib.rs",
+      "line": 2887,
+      "comment": "/// external consumers (kuluu-mcp, the wasm viewer, future addons), so it",
+      "ids": [
+        "kuluu-mcp"
+      ]
+    }
+  ]
+}
