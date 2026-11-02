@@ -21,9 +21,12 @@ pub const VISIBLE_ROWS: usize = 12;
 /// simply clipped until an expand reveals them.
 pub const EXPANDED_ROWS: usize = 24;
 
-/// Full chat log height: the reference log frame spans 148 px at 1:1 UI
-/// pixels with port enhancements disabled (kuluu-next-q7y.7).
-pub const PANEL_MAX_HEIGHT_PX: f32 = 148.0;
+/// Rows the compact log holds before older lines scroll away. The reference
+/// baseline shows 10 rows at a 16 px pitch with default settings.
+pub const COMPACT_ROWS: usize = 10;
+
+/// Full compact chat log height: [`COMPACT_ROWS`] rows plus the frame chrome.
+pub const PANEL_MAX_HEIGHT_PX: f32 = COMPACT_ROWS as f32 * FALLBACK_ROW_PX + PANEL_CHROME_PX;
 pub const PANEL_EXPANDED_HEIGHT_PX: f32 = 440.0;
 
 /// Reference idle hide (kuluu-next-g54, artifacts/chat-autohide-ref-20261029):
