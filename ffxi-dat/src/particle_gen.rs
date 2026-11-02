@@ -246,6 +246,9 @@ const RENDER_STATE_IGNORE_TEXTURE_ALPHA: u16 = 0x1000;
 // `field_10C & 0x2000000` turns D3DRS_FOGENABLE off for the element; every other element takes
 // the area's fog colour and range. research/xim ParticleInitializers.kt read `fogEnabled`.
 const RENDER_STATE_FOG_DISABLED: u16 = 0x0200;
+// CMoElem.cpp CMoElem::PrepDX — `field_10C & 0x10000` turns D3DRS_LIGHTING on with the area's
+// weather diffuse lights; every other element draws unlit.
+const RENDER_STATE_LIGHTING: u16 = 0x0001;
 // CMoElem.cpp CMoElem::OnDraw — the ordering-table key is `field_128 - depth` by default, the
 // constant `field_128` alone under 0x0040 (research/xim ParticleInitializers.kt read
 // `drawPriorityOffset`), and the depth key plus 400 under 0x0800 (`lowPriorityDraw`), which is
@@ -598,6 +601,10 @@ pub struct ParticleGeneratorDef {
     // Clear = the element fogs toward the area's fog colour like terrain (CMoElem.cpp
     // CMoElem::PrepDX); the weat/ sky layers past the fog range set the bit.
     pub fog_enabled: bool,
+
+    /// Set = the element draws with D3D lighting, so its vertex colour is scaled by the
+    /// area's ambient and diffuse lights (CMoElem.cpp CMoElem::PrepDX).
+    pub lit: bool,
 
     pub draw_priority: DrawPriority,
     // CYyGenerator.cpp CYyGenerator::ElemGenerate opcode 0x30 — the element's `field_128`
@@ -1183,6 +1190,7 @@ pub(crate) struct GeneratorSections {
     pub(crate) blend_byte: u8,
     pub(crate) ignore_texture_alpha: bool,
     pub(crate) fog_enabled: bool,
+    pub(crate) lit: bool,
     pub(crate) draw_priority: DrawPriority,
     pub(crate) sort_offset: f32,
     pub(crate) projection_bias: Option<[f32; 2]>,
@@ -1357,6 +1365,7 @@ impl ParticleGeneratorDef {
             blend_byte: s.blend_byte,
             ignore_texture_alpha: s.ignore_texture_alpha,
             fog_enabled: s.fog_enabled,
+            lit: s.lit,
             draw_priority: s.draw_priority,
             sort_offset: s.sort_offset,
             projection_bias: s.projection_bias,
@@ -1554,6 +1563,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
     let mut blend_byte = 0u8;
     let mut ignore_texture_alpha = false;
     let mut fog_enabled = true;
+    let mut lit = false;
     let mut draw_priority = DrawPriority::Depth;
     let mut sort_offset = 0.0;
     let mut projection_bias = None;
@@ -1619,6 +1629,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
                 let render_state = u16_le(body, payload + 2);
                 ignore_texture_alpha = render_state & RENDER_STATE_IGNORE_TEXTURE_ALPHA != 0;
                 fog_enabled = render_state & RENDER_STATE_FOG_DISABLED == 0;
+                lit = render_state & RENDER_STATE_LIGHTING != 0;
                 draw_priority = if render_state & RENDER_STATE_LOW_PRIORITY_DRAW != 0 {
                     DrawPriority::Low
                 } else if render_state & RENDER_STATE_PINNED_DRAW != 0 {
@@ -2498,6 +2509,7 @@ fn parse_sections(body: &[u8]) -> Result<Option<(GeneratorSections, Vec<DecodedB
             blend_byte,
             ignore_texture_alpha,
             fog_enabled,
+            lit,
             draw_priority,
             sort_offset,
             projection_bias,

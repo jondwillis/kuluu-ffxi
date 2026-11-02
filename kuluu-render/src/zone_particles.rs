@@ -223,6 +223,7 @@ mod tests {
     const BATALLIA_DOWNS_ZONE_DAT: u32 = 197;
     const WEST_RONFAURE_ZONE_DAT: u32 = 200;
     const SELBINA_ZONE_DAT: u32 = 348;
+    const PORT_WINDURST_ZONE: u16 = 240;
 
     fn names(defs: &[ZoneStaticDef]) -> Vec<String> {
         defs.iter()
@@ -294,6 +295,36 @@ mod tests {
             assert!(names.iter().any(|x| x == n), "{n} missing: {names:?}");
         }
         assert!(!names.iter().any(|x| x == "se01"), "se01 claimed here");
+    }
+
+    #[test]
+    fn real_dat_only_the_selbina_sea2_sheet_is_lit() {
+        let lit = |file: u32| {
+            zone_dat(file).map(|bytes| {
+                zone_static_defs(&bytes)
+                    .into_iter()
+                    .filter(|d| [*b"sea1", *b"sea2", *b"scol"].contains(&d.name))
+                    .map(|d| (String::from_utf8_lossy(&d.name).into_owned(), d.def.lit))
+                    .collect::<Vec<_>>()
+            })
+        };
+        let Some(selbina) = lit(SELBINA_ZONE_DAT) else {
+            return;
+        };
+        for (name, lit) in &selbina {
+            assert_eq!(*lit, name == "sea2", "{name}");
+        }
+        let port_windurst =
+            ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(PORT_WINDURST_ZONE), None)
+                .expect("Port Windurst zone DAT");
+        let Some(port_windurst) = lit(port_windurst) else {
+            return;
+        };
+        assert!(!port_windurst.is_empty());
+        assert!(
+            port_windurst.iter().all(|(_, lit)| !lit),
+            "{port_windurst:?}"
+        );
     }
 
     #[test]

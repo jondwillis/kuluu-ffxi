@@ -625,6 +625,8 @@ pub struct MmbSpriteMesh {
     // tables against the un-doubled upload colour (unlike the D3m path, whose /128 normalise
     // folds stage 0's MODULATE2X in), so ffxi_particle.wesl's MMB tables expect this scale.
     pub colors: Vec<[f32; 4]>,
+    /// Per `positions` entry, for elements drawn with D3D lighting.
+    pub normals: Vec<[f32; 3]>,
 
     pub texture_name: String,
 }
@@ -1176,6 +1178,7 @@ fn mmb_sprite_mesh(data: &[u8]) -> Option<MmbSpriteMesh> {
     let mut positions = Vec::new();
     let mut uvs = Vec::new();
     let mut colors = Vec::new();
+    let mut normals = Vec::new();
     let mut indices = Vec::new();
     let mut texture_name = String::new();
     for m in &models {
@@ -1190,6 +1193,7 @@ fn mmb_sprite_mesh(data: &[u8]) -> Option<MmbSpriteMesh> {
         for v in &m.vertices {
             positions.push(v.pos);
             uvs.push(v.uv);
+            normals.push(v.normal);
             colors.push(
                 v.rgba
                     .map(|c| c as f32 / ffxi_dat::mmb::VERTEX_COLOR_DIVISOR),
@@ -1208,6 +1212,7 @@ fn mmb_sprite_mesh(data: &[u8]) -> Option<MmbSpriteMesh> {
         positions,
         uvs,
         colors,
+        normals,
         indices,
         texture_name,
     })

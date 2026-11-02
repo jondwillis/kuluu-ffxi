@@ -50,6 +50,8 @@ pub struct CelestialClock {
     pub moon_phase: usize,
     pub lamp_halos_lift: f32,
     pub wash_alpha_lift: f32,
+    /// What a lit element (`ParticleGeneratorDef::lit`) is shaded by this frame.
+    pub element_light: ElementLight,
 }
 
 impl Default for CelestialClock {
@@ -60,7 +62,73 @@ impl Default for CelestialClock {
             moon_phase: 0,
             lamp_halos_lift: LAMP_ALPHA_LIFT_DEFAULT,
             wash_alpha_lift: WASH_ALPHA_LIFT_DEFAULT,
+            element_light: ElementLight::default(),
         }
+    }
+}
+
+/// The fixed-function lighting a lit element draws under (CMoElem.cpp CMoElem::PrepDX). The
+/// element inherits the device lights the zone terrain set: the landscape ambient plus the
+/// sun and moon diffuse lights. The default leaves the vertex colour unchanged, for zones
+/// without weather records.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ElementLight {
+    pub ambient: Vec3,
+    /// Each light as a unit vector toward it and its diffuse colour.
+    pub lights: [(Vec3, Vec3); 2],
+}
+
+impl Default for ElementLight {
+    fn default() -> Self {
+        Self {
+            ambient: Vec3::ONE,
+            lights: [(Vec3::Y, Vec3::ZERO); 2],
+        }
+    }
+}
+
+impl ElementLight {
+    pub fn from_zone(zone: &crate::weather::ZoneDirectionalLighting) -> Self {
+        if !zone.valid {
+            return Self::default();
+        }
+        let light = |to: Vec3, color: Vec3, k: f32| {
+            let toward = to.normalize_or_zero();
+            if toward == Vec3::ZERO {
+                (Vec3::Y, Vec3::ZERO)
+            } else {
+                (toward, color * k.clamp(0.0, 1.0))
+            }
+        };
+        Self {
+            ambient: zone.ambient_landscape,
+            lights: [
+                light(zone.sun_dir, zone.sun_color, zone.sun_k),
+                light(zone.moon_dir, zone.moon_color, zone.moon_k),
+            ],
+        }
+    }
+
+    /// Direct3D8Manager sets both material sources to D3DMCS_COLOR1, so the vertex colour
+    /// is the ambient and diffuse material and its alpha passes through.
+    fn shade(&self, vertex: Vec4, normal: Vec3) -> Vec4 {
+        let light = self
+            .lights
+            .iter()
+            .fold(self.ambient, |sum, (toward, diffuse)| {
+                sum + *diffuse * normal.dot(*toward).max(0.0)
+            });
+        (vertex.truncate() * light).min(Vec3::ONE).extend(vertex.w)
+    }
+
+    fn key(&self) -> [i32; 15] {
+        let q = |v: Vec3| v.to_array().map(|c| quantized(c, MESH_KEY_COLOR_QUANTUM));
+        let [(t0, d0), (t1, d1)] = self.lights;
+        [self.ambient, t0, d0, t1, d1]
+            .map(q)
+            .concat()
+            .try_into()
+            .expect("five vectors of three")
     }
 }
 
@@ -199,6 +267,8 @@ struct SpriteTemplate {
     // the black end is what makes an additive plume fade out instead of ending on a lit quad
     // edge. Taking one vertex's colour for the whole mesh flattens all of that.
     colors: Vec<Vec4>,
+    // Per `positions` entry; only MMB meshes carry them, and only lit elements read them.
+    normals: Vec<Vec3>,
 }
 
 // The fixed-function colour tables live in ffxi_particle.wesl (per stage, with D3D8 saturation
@@ -3162,6 +3232,7 @@ pub fn sync_particle_meshes(
     mut commands: Commands,
     time: Res<Time>,
     draw: Option<Res<crate::dat_mzb::DrawDistance>>,
+    zone_lighting: Option<Res<crate::weather::ZoneDirectionalLighting>>,
     mut trace: Local<RebuildTrace>,
 ) {
     let cam_xf = cam.iter().next().map(|(xf, _)| *xf).unwrap_or_default();
@@ -3173,7 +3244,10 @@ pub fn sync_particle_meshes(
     let zone_draw = draw
         .map(|d| d.world)
         .unwrap_or(crate::dat_mzb::RETAIL_FALLBACK_DRAW_DISTANCE);
-    let clock = sim.clock;
+    let mut clock = sim.clock;
+    if let Some(zone) = zone_lighting {
+        clock.element_light = ElementLight::from_zone(&zone);
+    }
     let trace_celestial = trace_celestial();
     let trace_rebuilds = trace_particle_rebuilds();
 
@@ -3526,6 +3600,8 @@ enum MeshKey {
         // every step the camera takes.
         cam_pos: Option<[i32; 3]>,
         uv_scroll: [i32; 2],
+        // Only a lit element's colours move with the area light.
+        light: Option<[i32; 15]>,
         particles: Vec<ParticleKey>,
     },
 }
@@ -3577,6 +3653,7 @@ fn mesh_key(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock) -> MeshK
         rot: cam.rot.to_array().map(spatial),
         cam_pos: is_axial_camera_billboard(g).then(|| cam.pos.to_array().map(spatial)),
         uv_scroll: [spatial(g.tex_translate.x), spatial(g.tex_translate.y)],
+        light: g.def.lit.then(|| clock.element_light.key()),
         particles: g
             .particles
             .iter()
@@ -3783,29 +3860,39 @@ fn rebuild_mesh(g: &LiveGenerator, cam: CameraView, clock: &CelestialClock, mesh
         // view rotation, or the flame hangs below its wick (the same flip dat_mzb.rs to_bevy
         // applies to zone origins).
         let screen_basis = g.orientation.is_none() && !axial && !movement_bb && !g.actor_local;
+        let orient = |v: Vec3| {
+            let v = if screen_basis { v * g.vel_basis } else { v };
+            let v = rot * v;
+            let v = if world_basis { v * g.vel_basis } else { v };
+            if turned_by_frame {
+                g.frame_rot * v
+            } else {
+                v
+            }
+        };
         let base = positions.len() as u32;
-        for ((tp, uv), vertex) in tpl.positions.iter().zip(&tpl.uvs).zip(&tpl.colors) {
+        for (i, ((tp, uv), vertex)) in tpl
+            .positions
+            .iter()
+            .zip(&tpl.uvs)
+            .zip(&tpl.colors)
+            .enumerate()
+        {
             let local =
                 Vec3::new(tp.x * draw.scale.x, tp.y * draw.scale.y, tp.z * sz) * g.model_fit;
-            let local = if screen_basis {
-                local * g.vel_basis
-            } else {
-                local
-            };
-            let oriented = rot * local;
-            let oriented = if world_basis {
-                oriented * g.vel_basis
-            } else {
-                oriented
-            };
-            let oriented = if turned_by_frame {
-                g.frame_rot * oriented
-            } else {
-                oriented
-            };
+            let oriented = orient(local);
             positions.push((draw.world + oriented).to_array());
             uvs.push([uv[0] + g.tex_translate.x, uv[1] + g.tex_translate.y]);
-            colors.push(vertex.to_array());
+            let color = match tpl.normals.get(i).filter(|_| g.def.lit) {
+                Some(&n) => {
+                    let world_n = g.entity_world.affine().transform_vector3(orient(n));
+                    clock
+                        .element_light
+                        .shade(*vertex, world_n.normalize_or_zero())
+                }
+                None => *vertex,
+            };
+            colors.push(color.to_array());
             factors.push(draw.factor_rgb.extend(draw.factor_alpha).to_array());
         }
         indices.extend(tpl.indices.iter().map(|&idx| base + idx));
@@ -3874,6 +3961,7 @@ fn sprite_template(d3m: &ffxi_dat::d3m::D3m) -> Option<SpriteTemplate> {
         uvs,
         indices,
         colors,
+        normals: Vec::new(),
     })
 }
 
@@ -4056,6 +4144,7 @@ fn sprite_sheet_templates(ss: &ParticleSpriteSheet) -> Vec<SpriteTemplate> {
                             / f32::from(u8::MAX)
                     })
                     .collect(),
+                normals: Vec::new(),
             })
         })
         .collect()
@@ -4084,6 +4173,7 @@ fn mmb_sprite_template(mmb: &MmbSpriteMesh) -> Option<SpriteTemplate> {
         uvs: mmb.uvs.clone(),
         indices: mmb.indices.clone(),
         colors: mmb.colors.iter().map(|c| Vec4::from_array(*c)).collect(),
+        normals: mmb.normals.iter().map(|n| Vec3::from_array(*n)).collect(),
     })
 }
 
@@ -4170,6 +4260,7 @@ mod tests {
             blend_byte: 0x48,
             ignore_texture_alpha: false,
             fog_enabled: true,
+            lit: false,
             draw_priority: Default::default(),
             sort_offset: 0.0,
             projection_bias: None,
@@ -4260,6 +4351,7 @@ mod tests {
                 uvs: vec![[0.0, 0.0]; 3],
                 indices: vec![0, 1, 2],
                 colors: vec![Vec4::ONE; 3],
+                normals: Vec::new(),
             },
             draw_path: D3mDrawPath::D3m,
             sprite_frames: Vec::new(),
@@ -7273,6 +7365,7 @@ mod tests {
             uvs: vec![[0.0, 0.0]],
             indices: vec![0, 0, 0],
             colors: vec![Vec4::ONE],
+            normals: Vec::new(),
         };
         g
     }
@@ -7291,6 +7384,52 @@ mod tests {
             pos.iter().copied().map(Vec3::from_array).collect(),
             col.iter().copied().map(Vec4::from_array).collect(),
         )
+    }
+
+    #[test]
+    fn a_lit_element_scales_its_vertex_colour_by_the_area_light() {
+        use bevy::mesh::VertexAttributeValues::Float32x4;
+        let mut g = celestial(ParticleGeneratorDef {
+            lit: true,
+            ..Default::default()
+        });
+        g.vel_basis = Vec3::ONE;
+        g.template = SpriteTemplate {
+            positions: vec![Vec3::ZERO; 3],
+            uvs: vec![[0.0, 0.0]; 3],
+            indices: vec![0, 1, 2],
+            colors: vec![Vec4::new(0.5, 0.5, 0.5, 0.25); 3],
+            normals: vec![Vec3::Y, Vec3::NEG_Y, Vec3::Y],
+        };
+        let colours = |g: &LiveGenerator, diffuse: f32| {
+            let clock = CelestialClock {
+                element_light: ElementLight {
+                    ambient: Vec3::splat(0.25),
+                    lights: [
+                        (Vec3::Y, Vec3::splat(diffuse)),
+                        (Vec3::NEG_Y, Vec3::splat(diffuse / 2.0)),
+                    ],
+                },
+                ..Default::default()
+            };
+            let mut mesh = empty_mesh();
+            rebuild_mesh(g, view(Quat::IDENTITY), &clock, &mut mesh);
+            let Some(Float32x4(col)) = mesh.attribute(Mesh::ATTRIBUTE_COLOR) else {
+                panic!("rebuilt mesh has f32x4 colours");
+            };
+            col.iter().map(|c| Vec4::from_array(*c)).collect::<Vec<_>>()
+        };
+
+        let lit = colours(&g, 0.5);
+        assert!(lit[0].abs_diff_eq(Vec4::new(0.375, 0.375, 0.375, 0.25), 1e-6));
+        assert!(lit[1].abs_diff_eq(Vec4::new(0.25, 0.25, 0.25, 0.25), 1e-6));
+        // D3D saturates the lit colour before the texture stages.
+        assert!(colours(&g, 4.0)[0].abs_diff_eq(Vec4::new(1.0, 1.0, 1.0, 0.25), 1e-6));
+
+        g.def.lit = false;
+        assert!(colours(&g, 0.5)
+            .iter()
+            .all(|c| c.abs_diff_eq(Vec4::new(0.5, 0.5, 0.5, 0.25), 1e-6)));
     }
 
     // The same rebuild, reading D (template colour) and F (per-particle factor) as separate
@@ -10162,6 +10301,7 @@ mod tests {
                     uvs: vec![[0.0, 0.0]; 3],
                     indices: vec![0, 1, 2],
                     colors: vec![Vec4::ONE; 3],
+                    normals: Vec::new(),
                 },
                 sprite_frames: Vec::new(),
                 mat: Handle::default(),
