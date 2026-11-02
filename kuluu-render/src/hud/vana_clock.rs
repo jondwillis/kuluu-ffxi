@@ -42,8 +42,8 @@ pub fn spawn_vana_clock_as_child(p: &mut ChildSpawnerCommands) {
             border: UiRect::all(Val::Px(1.0)),
             ..default()
         },
-        BackgroundColor(theme::FRAME_BG),
-        BorderColor::all(theme::FRAME_EDGE),
+        BackgroundColor(Color::NONE),
+        BorderColor::all(Color::NONE),
     ))
     .with_children(|p| {
         p.spawn((
@@ -57,12 +57,14 @@ pub fn spawn_vana_clock_as_child(p: &mut ChildSpawnerCommands) {
             },
             ImageNode::new(Handle::default()),
         ));
-        p.spawn((
+        style::spawn_outlined(
+            p,
+            Node::default(),
             VanaClockLabel,
-            Text::new("0:00   (?-?)"),
-            style::text_font(12.0),
-            TextColor(theme::TEXT),
-        ));
+            "0:00 (?-?)",
+            12.0,
+            theme::TEXT,
+        );
     });
 }
 
@@ -95,7 +97,7 @@ pub fn update_vana_clock(
     let cell = player_grid_cell(grid.as_deref(), q_self.single().ok());
     #[cfg(target_arch = "wasm32")]
     let cell = GRID_CELL_UNKNOWN;
-    let want = format!("{}   {}", format_vana_time(earth_now), cell);
+    let want = format!("{} {}", format_vana_time(earth_now), cell);
     if **text != want {
         **text = want;
     }

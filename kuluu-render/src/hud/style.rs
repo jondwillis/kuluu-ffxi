@@ -51,7 +51,7 @@ pub const TITLE_PROTRUSION_PX: f32 = text_size::TITLE * 0.35;
 /// (kuluu-next-q7y.2).
 pub const OUTLINE_STROKE: Color = Color::srgb(0.04, 0.04, 0.10);
 /// Stroke copies: a solid 1 px ring in eight directions.
-const OUTLINE_OFFSETS: [(f32, f32); 8] = [
+pub(super) const OUTLINE_OFFSETS: [(f32, f32); 8] = [
     (-1.0, 0.0),
     (1.0, 0.0),
     (0.0, -1.0),

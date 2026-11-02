@@ -30,6 +30,152 @@ pub struct NetSendLabel;
 #[derive(Component)]
 pub struct NetRecvLabel;
 
+#[derive(Component)]
+pub(super) struct ArrowArtSlot {
+    send: bool,
+}
+
+#[derive(Component)]
+pub(super) struct ArrowArtReady;
+
+#[derive(Component)]
+pub(super) struct ArrowArtTint {
+    send: bool,
+}
+
+fn spawn_arrow(parent: &mut ChildSpawnerCommands, send: bool) {
+    parent
+        .spawn((
+            ArrowArtSlot { send },
+            Node {
+                width: Val::Px(8.0),
+                height: Val::Px(12.0),
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                flex_shrink: 0.0,
+                ..default()
+            },
+        ))
+        .with_children(|slot| {
+            if send {
+                style::spawn_outlined(
+                    slot,
+                    Node::default(),
+                    NetSendArrow,
+                    "▲",
+                    9.0,
+                    health_color(100),
+                );
+            } else {
+                style::spawn_outlined(
+                    slot,
+                    Node::default(),
+                    NetRecvArrow,
+                    "▼",
+                    9.0,
+                    health_color(100),
+                );
+            }
+        });
+}
+
+pub(super) fn load_network_arrow_art(
+    mut commands: Commands,
+    atlas: Option<ResMut<crate::ui_element_atlas::UiElementAtlas>>,
+    root: Option<Res<crate::ui_element_atlas::UiElementDatRoot>>,
+    mut images: ResMut<Assets<Image>>,
+    slots: Query<(Entity, &ArrowArtSlot, &Children), Without<ArrowArtReady>>,
+) {
+    if slots.is_empty() {
+        return;
+    }
+    let (Some(mut atlas), Some(root)) = (atlas, root) else {
+        return;
+    };
+    let Some(quads) = atlas.ensure_element("menu    netmeter", 3, &root, &mut images) else {
+        return;
+    };
+    if quads.len() != 4 {
+        return;
+    }
+    for (entity, slot, children) in &slots {
+        for child in children.iter() {
+            commands.entity(child).insert(Visibility::Hidden);
+        }
+        commands
+            .entity(entity)
+            .insert(ArrowArtReady)
+            .with_children(|holder| {
+                for (dx, dy) in style::OUTLINE_OFFSETS
+                    .into_iter()
+                    .chain(std::iter::once((0.0, 0.0)))
+                {
+                    let stroke = dx != 0.0 || dy != 0.0;
+                    holder
+                        .spawn((
+                            Node {
+                                position_type: PositionType::Absolute,
+                                left: Val::Px(-6.5 + dx),
+                                top: Val::Px(2.0 + dy),
+                                width: Val::Px(21.0),
+                                height: Val::Px(8.0),
+                                ..default()
+                            },
+                            UiTransform {
+                                rotation: Rot2::radians(-std::f32::consts::FRAC_PI_2),
+                                scale: Vec2::splat(12.0 / 21.0),
+                                ..default()
+                            },
+                        ))
+                        .with_children(|arrow| {
+                            let indices = if slot.send { [0, 2] } else { [1, 3] };
+                            let y = if slot.send { 8.0 } else { 17.0 };
+                            for index in indices {
+                                let quad = &quads[index];
+                                let mut layer = arrow.spawn((
+                                    Node {
+                                        position_type: PositionType::Absolute,
+                                        left: Val::Px(quad.rect.min.x),
+                                        top: Val::Px(quad.rect.min.y - y),
+                                        width: Val::Px(quad.rect.width()),
+                                        height: Val::Px(quad.rect.height()),
+                                        ..default()
+                                    },
+                                    quad.transform(),
+                                    ImageNode {
+                                        color: if stroke {
+                                            Color::BLACK
+                                        } else {
+                                            health_color(100)
+                                        },
+                                        ..ImageNode::new(quad.image.clone())
+                                    },
+                                ));
+                                if !stroke {
+                                    layer.insert(ArrowArtTint { send: slot.send });
+                                }
+                            }
+                        });
+                }
+            });
+    }
+}
+
+pub(super) fn update_network_arrow_art(
+    time: Res<Time>,
+    state: Res<SceneState>,
+    mut layers: Query<(&ArrowArtTint, &mut ImageNode)>,
+) {
+    for (layer, mut image) in &mut layers {
+        let health = if layer.send {
+            state.snapshot.net_stats.send_health
+        } else {
+            state.snapshot.net_stats.recv_health
+        };
+        image.color = animated_arrow_color(health, time.elapsed_secs());
+    }
+}
+
 pub fn spawn_network_status(mut commands: Commands) {
     commands
         .spawn((
@@ -61,21 +207,12 @@ pub fn spawn_network_status(mut commands: Commands) {
             p.spawn(Node {
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::Center,
+                row_gap: Val::Px(1.0),
                 ..default()
             })
             .with_children(|col| {
-                col.spawn((
-                    NetSendArrow,
-                    Text::new("\u{25B2}"),
-                    style::text_font(9.0),
-                    TextColor(health_color(100)),
-                ));
-                col.spawn((
-                    NetRecvArrow,
-                    Text::new("\u{25BC}"),
-                    style::text_font(9.0),
-                    TextColor(health_color(100)),
-                ));
+                spawn_arrow(col, true);
+                spawn_arrow(col, false);
             });
 
             p.spawn(Node {
@@ -84,12 +221,14 @@ pub fn spawn_network_status(mut commands: Commands) {
                 ..default()
             })
             .with_children(|b| {
-                b.spawn((
+                style::spawn_outlined(
+                    b,
+                    Node::default(),
                     NetPercentLabel,
-                    Text::new("100%"),
-                    style::text_font(13.0),
-                    TextColor(health_color(100)),
-                ));
+                    "100%",
+                    13.0,
+                    health_color(100),
+                );
             });
 
             p.spawn(Node {
@@ -115,23 +254,14 @@ fn spawn_baud_row<M: Component>(col: &mut ChildSpawnerCommands, prefix: &str, va
         ..default()
     })
     .with_children(|row| {
-        row.spawn((
-            Text::new(prefix.to_string()),
-            style::text_font(11.0),
-            TextColor(theme::MUTED),
-        ));
+        style::spawn_outlined(row, Node::default(), (), prefix, 11.0, theme::MUTED);
         row.spawn(Node {
             width: Val::Px(BAUD_BOX_W),
             justify_content: JustifyContent::FlexEnd,
             ..default()
         })
         .with_children(|b| {
-            b.spawn((
-                value_marker,
-                Text::new("0"),
-                style::text_font(11.0),
-                TextColor(theme::TEXT),
-            ));
+            style::spawn_outlined(b, Node::default(), value_marker, "0", 11.0, theme::TEXT);
         });
     });
 }

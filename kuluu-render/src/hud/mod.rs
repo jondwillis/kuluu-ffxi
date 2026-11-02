@@ -505,6 +505,11 @@ impl Plugin for HudPlugin {
             Update,
             (
                 network_status::update_network_status,
+                (
+                    network_status::load_network_arrow_art,
+                    network_status::update_network_arrow_art,
+                )
+                    .chain(),
                 network_status::apply_net_status_visibility,
                 vana_clock::apply_vana_clock_visibility,
             ),
