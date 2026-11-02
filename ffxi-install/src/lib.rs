@@ -381,6 +381,11 @@ const DOWNLOAD_POLL: Duration = Duration::from_millis(250);
 /// Runs `curl` as a child so the transfer can be polled for bytes on disk and
 /// killed on cancel; `-C -` makes a resumed volume's size cumulative, which is
 /// what `on_bytes` wants to report.
+/// Call only from the dedicated downloader thread.
+#[allow(
+    clippy::disallowed_methods,
+    reason = "Curl polling runs on the dedicated downloader thread."
+)]
 fn curl(url: &str, dest: &Path, cancel: &Cancel, on_bytes: &dyn Fn(u64)) -> Result<(), String> {
     let mut child = Command::new("curl")
         .args(["-sS", "-L", "--fail", "--retry", "3", "-C", "-", "-o"])

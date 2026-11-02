@@ -446,7 +446,7 @@ fn answer_confirm(
     }
     match screen.mode {
         ShopMode::Buy => {
-            let Some(buy) = screen.pending_buy.clone() else {
+            let Some(buy) = screen.pending_buy else {
                 screen.focus = ShopFocus::List;
                 return;
             };

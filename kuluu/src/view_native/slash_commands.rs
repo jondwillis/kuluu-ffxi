@@ -121,7 +121,7 @@ impl Command {
 }
 
 /// Built-in commands, then the groups selected plugins registered.
-fn commands<'a>(registry: &'a SlashCommandRegistry) -> impl Iterator<Item = &'a Command> {
+fn commands(registry: &SlashCommandRegistry) -> impl Iterator<Item = &Command> {
     COMMANDS
         .iter()
         .chain(registry.groups.iter())
