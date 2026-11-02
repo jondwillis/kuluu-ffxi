@@ -1,3 +1,28 @@
 {
-  "hooks": {}
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0; test -f \"$root/.agents/hooks/comment_review.py\" || exit 0; python3 \"$root/.agents/hooks/comment_review.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "^(Bash|exec_command|apply_patch|Edit|Write|MultiEdit|NotebookEdit)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "root=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0; test -f \"$root/.agents/hooks/comment_review.py\" || exit 0; python3 \"$root/.agents/hooks/comment_review.py\"",
+            "timeout": 5,
+            "additionalContextLimit": 6000
+          }
+        ]
+      }
+    ]
+  }
 }

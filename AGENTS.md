@@ -86,6 +86,9 @@ Custom LSB servers and the retail service are goals, not verified capabilities.
 
 ## Authority and writing
 
+- Follow [the source-comment policy](docs/comment-policy.md) when writing or reviewing comments and rustdoc.
+- Review your own changed comments using model judgment before committing or declaring source changes complete.
+- Automatic hooks schedule this review. They do not classify prose or establish ownership from dirty files.
 - Local commits for completed, scoped work are permitted.
 - Ask before pushing, publishing, or synchronizing remotely.
 - Stage only this session's changes. Preserve concurrent work.

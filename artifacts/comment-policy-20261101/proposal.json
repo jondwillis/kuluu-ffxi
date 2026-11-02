@@ -1,5 +1,5 @@
 {
-  "status": "Proposal only; not adopted or implemented",
+  "status": "Research snapshot; subsequently adopted with model-led comment review",
   "principle": "A source comment should remain useful when the tracker is unavailable. Tracker references supplement locally useful meaning.",
   "example": {
     "file": "kuluu-render/src/hud/check_view.rs",
@@ -17,5 +17,11 @@
   ],
   "migration": "Apply to new and edited comments. Handle existing references when their code is touched. Preserve technical explanations before removing IDs. Do not transform every reference into a TODO or create tasks for every old comment.",
   "evaluation": "Review several scoped changes for unnecessary tracker lookups, lost caveats, repeated review corrections, and false-positive enforcement costs. Comment count alone is not a quality metric.",
-  "evidence_limits": "Lab sources are practitioner guidance and experience reports. Public Beads/Gas Town code demonstrates practice, not a universal policy. AGENTS.md studies measure repository instructions, not Rust inline issue references; their mixed results support evaluating local changes rather than asserting a universal token or success benefit."
+  "evidence_limits": "Lab sources are practitioner guidance and experience reports. Public Beads/Gas Town code demonstrates practice, not a universal policy. AGENTS.md studies measure repository instructions, not Rust inline issue references; their mixed results support evaluating local changes rather than asserting a universal token or success benefit.",
+  "adoption": {
+    "date": "2026-11-01",
+    "policy": "docs/comment-policy.md",
+    "automation": "docs/comment-review-hooks.md",
+    "decision": "User approved the proposals and requested automatic review based on model judgment without brittle comment heuristics."
+  }
 }
