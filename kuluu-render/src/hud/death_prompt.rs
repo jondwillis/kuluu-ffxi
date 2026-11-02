@@ -137,6 +137,9 @@ const KO_BOX_SIZE: Vec2 = Vec2::new(144.0, 44.0);
 const KO_CLOCK_AT: Vec2 = Vec2::new(1.0, 5.0);
 const HOME_POINT_BAR_AT: Vec2 = Vec2::new(3.0, 22.0);
 const HOME_POINT_BAR_SIZE: Vec2 = Vec2::new(136.0, 16.0);
+/// The native face is wider than the reference's; at the choice size the
+/// label would run past the bar and the window.
+const HOME_POINT_FONT: f32 = 12.0;
 /// The item bar has no stored element: the reference stretches the lower
 /// half of `menu    buttonto` across three quads. Each is a texel rectangle
 /// `[x, y, width, height]` and its left edge on the bar.
@@ -275,7 +278,7 @@ pub fn spawn_death_prompt(mut commands: Commands) {
                 bar.spawn((
                     DeathPromptHomePointText,
                     Text::new(HOME_POINT_ITEM),
-                    style::text_font(CHOICE_FONT),
+                    style::text_font(HOME_POINT_FONT),
                     TextColor(modulate_2x(SELECTED_LABEL_ARGB)),
                     TextShadow {
                         offset: Vec2::splat(2.0),
