@@ -5,9 +5,14 @@
 
 use bevy::prelude::*;
 
+use crate::hud::chrome::OwnAdditiveBody;
+use crate::hud::list_view::{POINTER_FRAMES, POINTER_FRAME_SECS, POINTER_SIDE};
 use crate::hud::style::{self, theme};
 use crate::snapshot::resolve_self;
 use crate::snapshot::SceneState;
+use crate::ui_element_atlas::{
+    spawn_element_quads, UiAdditiveMaterial, UiElementAtlas, UiElementDatRoot, UiElementQuad,
+};
 
 /// The K.O. window under the top bar.
 #[derive(Component)]
@@ -27,12 +32,32 @@ pub struct DeathPromptConfirmPanel;
 #[derive(Component)]
 pub struct DeathPromptConfirmText;
 
+/// One choice's slot in the Yes/No box; `true` is Yes.
 #[derive(Component)]
-pub struct DeathPromptChoiceText(pub bool);
+pub struct DeathPromptChoice(pub bool);
 
-/// The row or column that holds the Yes and No choices.
+/// A choice's bar: the cursor bar or the resting one. The pair swap as the
+/// cursor moves.
 #[derive(Component)]
-pub struct DeathPromptChoices;
+pub struct DeathPromptChoiceBar {
+    pub yes: bool,
+    pub selected: bool,
+}
+
+/// The hand at the cursor choice.
+#[derive(Component)]
+pub struct DeathPromptPointer(pub bool);
+
+#[derive(Component)]
+pub struct DeathPromptPointerFrame(pub usize);
+
+/// A node that receives menu art once the UI DAT is readable.
+#[derive(Component, Clone, Copy)]
+pub enum DeathPromptArt {
+    Bar { selected: bool },
+    Shadow,
+    Pointer,
+}
 
 #[derive(Resource, Debug, Default)]
 pub struct DeathPromptSelection {
@@ -93,25 +118,100 @@ const KO_HELP: &str =
 const HOME_POINT_ITEM: &str = "Back to Home Point";
 const HOME_POINT_CONFIRM: &str = "Return to Home Point?";
 const RAISE_TITLE: &str = "Revival";
-const RAISE_QUESTION: &str = "Allow yourself\nto be revived?";
+// The reference indents the second line.
+const RAISE_QUESTION: &str = "Allow yourself\n to be revived?";
 const RAISE_ACCEPT_HELP: &str = "Accept revival.";
 const RAISE_DECLINE_HELP: &str = "Decline revival.";
 const TRACTOR_QUESTION: &str = "Accept Tractor?";
 
-// Window placement in reference pixels (r00: K.O. window; r01: confirm box).
 const PANEL_TOP_PX: f32 = 95.0;
-const CONFIRM_LEFT_PX: f32 = 130.0;
-const CONFIRM_BOTTOM_PCT: f32 = 19.0;
-const CONFIRM_MIN_WIDTH_PX: f32 = 250.0;
-// The offers' boxes in reference pixels at 1280x720 (kuluu-sem-20261101
-// r04-raise, r10-tractor): Raise is a small box above the clock with its
-// choices stacked; Tractor is a wide box with its choices side by side along
-// the bottom.
-const RAISE_BOTTOM_PX: f32 = 50.0;
-const TRACTOR_BOTTOM_PX: f32 = 20.0;
-const TRACTOR_MIN_HEIGHT_PX: f32 = 70.0;
+
+// The Yes/No boxes in reference pixels at 1280x720, measured from the
+// reference's draw log of each offer (artifacts/kuluu-0d2-20261102). Slots
+// are the resting bar's top-left from the box's outer corner. The home-point
+// confirmation was not captured with the draw log; it keeps the Tractor box
+// at the place measured from its screenshot.
+const RAISE_BOX: BoxGeometry = BoxGeometry {
+    left: Val::Px(16.0),
+    bottom: Val::Px(48.0),
+    size: Vec2::new(112.0, 64.0),
+    question_at: Vec2::new(2.0, 4.0),
+    question_font: 12.0,
+    slots: [Vec2::new(21.0, 30.0), Vec2::new(21.0, 46.0)],
+};
+const TRACTOR_BOX: BoxGeometry = BoxGeometry {
+    left: Val::Px(130.0),
+    bottom: Val::Px(40.0),
+    size: Vec2::new(252.0, 88.0),
+    question_at: Vec2::new(4.0, 4.0),
+    question_font: 15.0,
+    slots: [Vec2::new(58.0, 66.0), Vec2::new(154.0, 66.0)],
+};
+const HOME_POINT_BOX: BoxGeometry = BoxGeometry {
+    left: Val::Px(130.0),
+    bottom: Val::Percent(19.0),
+    ..TRACTOR_BOX
+};
+
+/// Box placement, question and choice slots for one kind of Yes/No box.
+struct BoxGeometry {
+    left: Val,
+    bottom: Val,
+    size: Vec2,
+    question_at: Vec2,
+    question_font: f32,
+    /// Yes, then No.
+    slots: [Vec2; 2],
+}
+
+/// The window frame's edge; absolute children are placed inside it.
+const BOX_BORDER_PX: f32 = 1.0;
+
+/// The choice bar: the two `menu    buttonto` quads of `menu    comwin`
+/// element 0.
+const CHOICE_BAR: &str = "menu    comwin  ";
+const CHOICE_BAR_TEXTURE: &str = "menu    buttonto";
+const CHOICE_SIZE: Vec2 = Vec2::new(88.0, 16.0);
+const CHOICE_FONT: f32 = 13.0;
+const CHOICE_LABEL_AT: Vec2 = Vec2::new(5.0, 1.0);
+/// The cursor bar and its label sit up and left of the resting bar.
+const SELECTED_SHIFT: Vec2 = Vec2::new(-1.0, -1.0);
+const SHADOW_AT: Vec2 = Vec2::new(2.0, 2.0);
+const POINTER_AT: Vec2 = Vec2::new(1.0, 1.0);
+/// The bar adds onto its own shadow, not the window body: the reference's
+/// cursor bar reads (133, 87, 48), darker in blue than the body under it.
+const SHADOW_BODY: Vec4 = Vec4::new(0.0, 0.0, 0.0, 1.0);
+
+// Vertex colours (ARGB) of the bars and labels in the draw log.
+const SELECTED_BAR_ARGB: u32 = 0xa961_3c20;
+const RESTING_BAR_ARGB: u32 = 0xa961_6180;
+const BAR_SHADOW_ARGB: u32 = 0xa901_0101;
+const SELECTED_LABEL_ARGB: u32 = 0xc080_5020;
+const RESTING_LABEL_ARGB: u32 = 0xc080_8080;
+const LABEL_SHADOW: Color = Color::srgba(0.0, 0.0, 0.0, 0.38);
 
 const SECS_PER_MIN: u32 = 60;
+
+/// A UI vertex colour under the reference's MODULATE2X stage: each channel
+/// doubles, so 0x80 is full strength.
+fn modulate_2x(argb: u32) -> Color {
+    let channel = |shift: u32| ((argb >> shift) & 0xff) as f32 * 2.0 / 255.0;
+    Color::srgba(
+        channel(16).min(1.0),
+        channel(8).min(1.0),
+        channel(0).min(1.0),
+        channel(24).min(1.0),
+    )
+}
+
+fn at(offset: Vec2) -> Node {
+    Node {
+        position_type: PositionType::Absolute,
+        left: Val::Px(offset.x),
+        top: Val::Px(offset.y),
+        ..default()
+    }
+}
 
 pub fn spawn_death_prompt(mut commands: Commands) {
     let (mut node, bg, chrome) = crate::hud::chrome::menu_frame();
@@ -144,19 +244,12 @@ pub fn spawn_death_prompt(mut commands: Commands) {
             ));
         });
 
-    let (mut node, bg, chrome) = crate::hud::chrome::menu_frame();
-    node.position_type = PositionType::Absolute;
-    node.left = Val::Px(CONFIRM_LEFT_PX);
-    node.bottom = Val::Percent(CONFIRM_BOTTOM_PCT);
-    node.min_width = Val::Px(CONFIRM_MIN_WIDTH_PX);
-    node.flex_direction = FlexDirection::Column;
-    node.row_gap = Val::Px(6.0);
-    node.display = Display::None;
+    let (_, bg, chrome) = crate::hud::chrome::menu_frame();
     commands
         .spawn((
             crate::components::InGameEntity,
             DeathPromptConfirmPanel,
-            node,
+            box_layout(&HOME_POINT_BOX, false),
             bg,
             chrome,
             GlobalZIndex(style::WINDOW_Z),
@@ -165,29 +258,164 @@ pub fn spawn_death_prompt(mut commands: Commands) {
             p.spawn((
                 DeathPromptConfirmText,
                 Text::new(String::new()),
-                style::text_font(14.0),
+                style::text_font(HOME_POINT_BOX.question_font),
                 TextColor(theme::TEXT),
+                TextLayout::no_wrap(),
+                at(HOME_POINT_BOX.question_at - BOX_BORDER_PX),
             ));
-            p.spawn((
-                DeathPromptChoices,
-                Node {
-                    flex_direction: FlexDirection::Row,
-                    column_gap: Val::Px(24.0),
-                    justify_content: JustifyContent::Center,
-                    ..default()
-                },
-            ))
-            .with_children(|row| {
-                for yes in [true, false] {
-                    row.spawn((
-                        DeathPromptChoiceText(yes),
-                        Text::new(String::new()),
-                        style::text_font(14.0),
-                        TextColor(theme::TEXT),
-                    ));
-                }
-            });
+            for (yes, slot) in [true, false].into_iter().zip(HOME_POINT_BOX.slots) {
+                p.spawn((DeathPromptChoice(yes), choice_node(slot)))
+                    .with_children(|choice| spawn_choice(choice, yes));
+            }
         });
+}
+
+fn choice_node(slot: Vec2) -> Node {
+    Node {
+        width: Val::Px(CHOICE_SIZE.x),
+        height: Val::Px(CHOICE_SIZE.y),
+        ..at(slot - BOX_BORDER_PX)
+    }
+}
+
+/// The shadow, both bars with their labels, and the hand, back to front.
+fn spawn_choice(choice: &mut ChildSpawnerCommands, yes: bool) {
+    let label = if yes { "Yes" } else { "No" };
+    choice.spawn((DeathPromptArt::Shadow, at(SHADOW_AT)));
+    for selected in [false, true] {
+        let (shift, argb) = if selected {
+            (SELECTED_SHIFT, SELECTED_LABEL_ARGB)
+        } else {
+            (Vec2::ZERO, RESTING_LABEL_ARGB)
+        };
+        choice
+            .spawn((
+                DeathPromptChoiceBar { yes, selected },
+                DeathPromptArt::Bar { selected },
+                Node {
+                    width: Val::Px(CHOICE_SIZE.x),
+                    height: Val::Px(CHOICE_SIZE.y),
+                    ..at(shift)
+                },
+                Visibility::Hidden,
+            ))
+            .with_children(|bar| {
+                bar.spawn((
+                    Text::new(label),
+                    style::text_font(CHOICE_FONT),
+                    TextColor(modulate_2x(argb)),
+                    TextShadow {
+                        offset: Vec2::splat(2.0),
+                        color: LABEL_SHADOW,
+                    },
+                    TextLayout::no_wrap(),
+                    at(CHOICE_LABEL_AT),
+                    // Drawn over the bar quads the art loader adds later.
+                    ZIndex(1),
+                ));
+            });
+    }
+    choice.spawn((
+        DeathPromptPointer(yes),
+        DeathPromptArt::Pointer,
+        at(POINTER_AT),
+        Visibility::Hidden,
+    ));
+}
+
+/// Fills the bars, shadows and hands with menu art once the UI DAT is
+/// readable. Without it the labels still show.
+pub fn load_death_prompt_art(
+    mut commands: Commands,
+    atlas: Option<ResMut<UiElementAtlas>>,
+    dat_root: Option<Res<UiElementDatRoot>>,
+    mut images: ResMut<Assets<Image>>,
+    mut additive: Option<ResMut<Assets<UiAdditiveMaterial>>>,
+    pending: Query<(Entity, &DeathPromptArt)>,
+) {
+    let (Some(mut atlas), Some(dat_root)) = (atlas, dat_root) else {
+        return;
+    };
+    if dat_root.0.is_none() || pending.is_empty() {
+        return;
+    }
+    let Some(bar) =
+        atlas.ensure_element_texture(CHOICE_BAR, 0, CHOICE_BAR_TEXTURE, &dat_root, &mut images)
+    else {
+        return;
+    };
+    let frames: Option<Vec<_>> = (0..POINTER_FRAMES)
+        .map(|i| atlas.ensure_element(POINTER_SIDE, i, &dat_root, &mut images))
+        .collect();
+    let Some(frames) = frames else {
+        return;
+    };
+    // The element's quads start at (18, 8); the bar's node is its corner.
+    let origin = bar
+        .iter()
+        .map(|q| q.rect.min)
+        .fold(Vec2::splat(f32::INFINITY), Vec2::min);
+    let bar_in = |argb: u32, additive: bool| -> Vec<UiElementQuad> {
+        bar.iter()
+            .map(|q| UiElementQuad {
+                rect: Rect::from_corners(q.rect.min - origin, q.rect.max - origin),
+                color: modulate_2x(argb),
+                additive,
+                ..q.clone()
+            })
+            .collect()
+    };
+    for (entity, art) in &pending {
+        let mut node = commands.entity(entity);
+        node.remove::<DeathPromptArt>();
+        match *art {
+            DeathPromptArt::Shadow => {
+                let quads = bar_in(BAR_SHADOW_ARGB, false);
+                node.with_children(|p| spawn_element_quads(p, quads, None));
+            }
+            DeathPromptArt::Bar { selected } => {
+                let argb = if selected {
+                    SELECTED_BAR_ARGB
+                } else {
+                    RESTING_BAR_ARGB
+                };
+                let quads = bar_in(argb, true);
+                let Some(materials) = additive.as_deref_mut() else {
+                    node.with_children(|p| spawn_element_quads(p, quads, None));
+                    continue;
+                };
+                node.with_children(|p| {
+                    for quad in quads {
+                        let material = materials.add(UiAdditiveMaterial {
+                            body: SHADOW_BODY,
+                            ..UiAdditiveMaterial::for_quad(&quad)
+                        });
+                        p.spawn((
+                            Node {
+                                width: Val::Px(quad.rect.width()),
+                                height: Val::Px(quad.rect.height()),
+                                ..at(quad.rect.min)
+                            },
+                            MaterialNode(material),
+                            OwnAdditiveBody,
+                        ));
+                    }
+                });
+            }
+            DeathPromptArt::Pointer => {
+                node.with_children(|p| {
+                    for (i, quads) in frames.iter().cloned().enumerate() {
+                        p.spawn((
+                            DeathPromptPointerFrame(i),
+                            at(Vec2::ZERO),
+                            Visibility::Hidden,
+                        ))
+                        .with_children(|f| spawn_element_quads(f, quads, additive.as_deref_mut()));
+                    }
+                });
+            }
+        }
+    }
 }
 
 /// The server sends the homepoint timer only on status changes, so the clock
@@ -205,28 +433,21 @@ pub fn update_death_prompt_system(
     mut selection: ResMut<DeathPromptSelection>,
     mut help: ResMut<DeathPromptHelp>,
     mut anchor: Local<DeathClockAnchor>,
-    mut panel_q: Query<&mut Node, (With<DeathPromptPanel>, Without<DeathPromptConfirmPanel>)>,
-    mut confirm_q: Query<
-        &mut Node,
-        (
-            With<DeathPromptConfirmPanel>,
-            Without<DeathPromptPanel>,
-            Without<DeathPromptChoices>,
-        ),
-    >,
-    mut choices_q: Query<
-        &mut Node,
-        (
-            With<DeathPromptChoices>,
-            Without<DeathPromptPanel>,
-            Without<DeathPromptConfirmPanel>,
-        ),
-    >,
+    mut nodes: ParamSet<(
+        Query<&mut Node, With<DeathPromptPanel>>,
+        Query<&mut Node, With<DeathPromptConfirmPanel>>,
+        Query<(&mut Node, &mut TextFont), With<DeathPromptConfirmText>>,
+        Query<(&mut Node, &DeathPromptChoice)>,
+    )>,
     mut texts: ParamSet<(
         Query<&mut Text, With<DeathPromptClockText>>,
         Query<&mut Text, With<DeathPromptHomePointText>>,
         Query<&mut Text, With<DeathPromptConfirmText>>,
-        Query<(&mut Text, &mut TextColor, &DeathPromptChoiceText)>,
+    )>,
+    mut shown: ParamSet<(
+        Query<(&DeathPromptChoiceBar, &mut Visibility)>,
+        Query<(&DeathPromptPointer, &mut Visibility)>,
+        Query<(&DeathPromptPointerFrame, &mut Visibility)>,
     )>,
 ) {
     let snap = &state.snapshot;
@@ -238,22 +459,44 @@ pub fn update_death_prompt_system(
         selection.close_confirm();
     }
     let boxed = dead && (offer.is_some() || selection.confirming());
+    let geometry = box_geometry(offer);
 
-    set_display(panel_q.single_mut().ok(), dead);
-    if let Ok(mut node) = confirm_q.single_mut() {
-        let want = box_layout(offer, boxed);
+    set_display(nodes.p0().single_mut().ok(), dead);
+    if let Ok(mut node) = nodes.p1().single_mut() {
+        let want = box_layout(geometry, boxed);
         if *node != want {
             *node = want;
         }
     }
-    if let Ok(mut node) = choices_q.single_mut() {
-        let want = choices_layout(offer);
+    if let Ok((mut node, mut font)) = nodes.p2().single_mut() {
+        let want = at(geometry.question_at - BOX_BORDER_PX);
+        if *node != want {
+            *node = want;
+        }
+        if font.font_size != geometry.question_font.into() {
+            font.font_size = geometry.question_font.into();
+        }
+    }
+    for (mut node, choice) in &mut nodes.p3() {
+        let slot = geometry.slots[usize::from(!choice.0)];
+        let want = choice_node(slot);
         if *node != want {
             *node = want;
         }
     }
 
     let accept = selection.accepts_offer();
+    for (bar, mut visibility) in &mut shown.p0() {
+        set_visibility(&mut visibility, (bar.yes == accept) == bar.selected);
+    }
+    for (pointer, mut visibility) in &mut shown.p1() {
+        set_visibility(&mut visibility, pointer.0 == accept);
+    }
+    let step = (time.elapsed_secs() / POINTER_FRAME_SECS) as usize % POINTER_FRAMES;
+    for (frame, mut visibility) in &mut shown.p2() {
+        set_visibility(&mut visibility, frame.0 == step);
+    }
+
     let want_help = dead.then(|| match (boxed, offer) {
         (true, Some(kuluu_snapshot::DeathMenuOffer::Raise)) => (
             RAISE_TITLE.to_string(),
@@ -290,25 +533,6 @@ pub fn update_death_prompt_system(
         &format!("{}{HOME_POINT_ITEM}", style::cursor_prefix(!boxed)),
     );
     set_text(texts.p2().single_mut().ok(), confirm_question(offer));
-    for (mut text, mut color, choice) in &mut texts.p3() {
-        let is_cursor = choice.0 == accept;
-        let label = format!(
-            "{}{}",
-            style::cursor_prefix(is_cursor),
-            if choice.0 { "Yes" } else { "No" }
-        );
-        if **text != label {
-            **text = label;
-        }
-        let want = if is_cursor {
-            theme::CURSOR
-        } else {
-            theme::TEXT
-        };
-        if color.0 != want {
-            color.0 = want;
-        }
-    }
 }
 
 fn set_display(node: Option<Mut<Node>>, shown: bool) {
@@ -317,6 +541,18 @@ fn set_display(node: Option<Mut<Node>>, shown: bool) {
         if node.display != want {
             node.display = want;
         }
+    }
+}
+
+/// Children inherit, so a shown bar or hand follows its box.
+fn set_visibility(visibility: &mut Mut<Visibility>, shown: bool) {
+    let want = if shown {
+        Visibility::Inherited
+    } else {
+        Visibility::Hidden
+    };
+    if **visibility != want {
+        **visibility = want;
     }
 }
 
@@ -340,54 +576,26 @@ fn confirm_question(offer: Option<kuluu_snapshot::DeathMenuOffer>) -> &'static s
     }
 }
 
-/// The Yes/No box's placement for the home-point confirmation or an offer.
-fn box_layout(offer: Option<kuluu_snapshot::DeathMenuOffer>, shown: bool) -> Node {
-    use kuluu_snapshot::DeathMenuOffer;
-    let (mut node, ..) = crate::hud::chrome::menu_frame();
-    node.position_type = PositionType::Absolute;
-    node.flex_direction = FlexDirection::Column;
-    node.row_gap = Val::Px(6.0);
-    node.display = if shown { Display::Flex } else { Display::None };
+fn box_geometry(offer: Option<kuluu_snapshot::DeathMenuOffer>) -> &'static BoxGeometry {
     match offer {
-        None => {
-            node.left = Val::Px(CONFIRM_LEFT_PX);
-            node.bottom = Val::Percent(CONFIRM_BOTTOM_PCT);
-            node.min_width = Val::Px(CONFIRM_MIN_WIDTH_PX);
-        }
-        Some(DeathMenuOffer::Raise) => {
-            node.left = Val::Px(style::HUD_MARGIN_PX);
-            node.bottom = Val::Px(RAISE_BOTTOM_PX);
-            node.row_gap = Val::Px(2.0);
-        }
-        Some(DeathMenuOffer::Tractor) => {
-            node.left = Val::Px(CONFIRM_LEFT_PX);
-            node.bottom = Val::Px(TRACTOR_BOTTOM_PX);
-            node.min_width = Val::Px(CONFIRM_MIN_WIDTH_PX);
-            node.min_height = Val::Px(TRACTOR_MIN_HEIGHT_PX);
-            node.justify_content = JustifyContent::SpaceBetween;
-        }
+        None => &HOME_POINT_BOX,
+        Some(kuluu_snapshot::DeathMenuOffer::Raise) => &RAISE_BOX,
+        Some(kuluu_snapshot::DeathMenuOffer::Tractor) => &TRACTOR_BOX,
     }
-    node
 }
 
-/// Raise stacks Yes over No; Tractor and the home-point ask put them side by
-/// side.
-fn choices_layout(offer: Option<kuluu_snapshot::DeathMenuOffer>) -> Node {
-    let stacked = offer == Some(kuluu_snapshot::DeathMenuOffer::Raise);
-    Node {
-        flex_direction: if stacked {
-            FlexDirection::Column
-        } else {
-            FlexDirection::Row
-        },
-        column_gap: Val::Px(24.0),
-        justify_content: if stacked {
-            JustifyContent::FlexStart
-        } else {
-            JustifyContent::Center
-        },
-        ..default()
-    }
+/// The Yes/No box's frame. Its children are all placed absolutely.
+fn box_layout(geometry: &BoxGeometry, shown: bool) -> Node {
+    let (mut node, ..) = crate::hud::chrome::menu_frame();
+    node.position_type = PositionType::Absolute;
+    node.padding = UiRect::ZERO;
+    node.border = UiRect::all(Val::Px(BOX_BORDER_PX));
+    node.left = geometry.left;
+    node.bottom = geometry.bottom;
+    node.width = Val::Px(geometry.size.x);
+    node.height = Val::Px(geometry.size.y);
+    node.display = if shown { Display::Flex } else { Display::None };
+    node
 }
 
 pub fn drain_death_prompt_selection(
@@ -469,7 +677,7 @@ mod tests {
         assert_eq!(confirm_question(None), "Return to Home Point?");
         assert_eq!(
             confirm_question(Some(DeathMenuOffer::Raise)),
-            "Allow yourself\nto be revived?"
+            "Allow yourself\n to be revived?"
         );
         assert_eq!(
             confirm_question(Some(DeathMenuOffer::Tractor)),
@@ -564,8 +772,9 @@ mod tests {
         assert!(!selection.accepts_offer());
     }
 
-    /// Raise names its choice in the top bar and stacks its choices; Tractor
-    /// blanks the bar and puts them side by side.
+    /// Raise names its choice in the top bar and stacks its choices in a
+    /// small box; Tractor blanks the bar and puts them side by side in a wide
+    /// one. The cursor bar and hand follow the selection.
     #[test]
     fn offers_take_their_own_help_and_layout() {
         use bevy::ecs::system::RunSystemOnce;
@@ -583,29 +792,86 @@ mod tests {
         world.run_system_once(spawn_death_prompt).unwrap();
         world.run_system_once(update_death_prompt_system).unwrap();
         let help = |world: &World| world.resource::<DeathPromptHelp>().0.clone();
-        let direction = |world: &mut World| {
+        let slot = |world: &mut World, yes: bool| {
             world
-                .query_filtered::<&Node, With<DeathPromptChoices>>()
+                .query::<(&Node, &DeathPromptChoice)>()
+                .iter(world)
+                .find(|(_, c)| c.0 == yes)
+                .map(|(n, _)| (n.left, n.top))
+                .unwrap()
+        };
+        let box_width = |world: &mut World| {
+            world
+                .query_filtered::<&Node, With<DeathPromptConfirmPanel>>()
                 .single(world)
                 .unwrap()
-                .flex_direction
+                .width
+        };
+        let cursor_bar = |world: &mut World| {
+            let shown: Vec<_> = world
+                .query::<(&DeathPromptChoiceBar, &Visibility)>()
+                .iter(world)
+                .filter(|(_, v)| **v != Visibility::Hidden)
+                .map(|(b, _)| (b.yes, b.selected))
+                .collect();
+            assert_eq!(shown.len(), 2, "one bar per choice");
+            shown.into_iter().find(|&(_, selected)| selected).unwrap().0
         };
         assert_eq!(
             help(&world),
             Some(("Revival".into(), "Accept revival.".into()))
         );
-        assert_eq!(direction(&mut world), FlexDirection::Column);
+        assert_eq!(box_width(&mut world), Val::Px(112.0));
+        assert_eq!(slot(&mut world, true), (Val::Px(20.0), Val::Px(29.0)));
+        assert_eq!(slot(&mut world, false), (Val::Px(20.0), Val::Px(45.0)));
+        assert!(cursor_bar(&mut world));
         world.resource_mut::<DeathPromptSelection>().choose(false);
         world.run_system_once(update_death_prompt_system).unwrap();
         assert_eq!(
             help(&world),
             Some(("Revival".into(), "Decline revival.".into()))
         );
+        assert!(!cursor_bar(&mut world));
 
         world.resource_mut::<SceneState>().snapshot.death_menu_offer =
             Some(DeathMenuOffer::Tractor);
         world.run_system_once(update_death_prompt_system).unwrap();
         assert_eq!(help(&world), Some((String::new(), String::new())));
-        assert_eq!(direction(&mut world), FlexDirection::Row);
+        assert_eq!(box_width(&mut world), Val::Px(252.0));
+        assert_eq!(slot(&mut world, true), (Val::Px(57.0), Val::Px(65.0)));
+        assert_eq!(slot(&mut world, false), (Val::Px(153.0), Val::Px(65.0)));
+        assert!(!cursor_bar(&mut world));
+    }
+
+    /// 0x80 is full strength; the cursor bar is the reference's brown and its
+    /// label orange.
+    #[test]
+    fn draw_colours_double_under_modulate_2x() {
+        let white = modulate_2x(RESTING_LABEL_ARGB).to_srgba();
+        assert_eq!((white.red, white.green, white.blue), (1.0, 1.0, 1.0));
+        let orange = modulate_2x(SELECTED_LABEL_ARGB).to_srgba();
+        assert_eq!(orange.red, 1.0);
+        assert!((orange.green - 160.0 / 255.0).abs() < 1e-6);
+        assert!((orange.blue - 64.0 / 255.0).abs() < 1e-6);
+        let brown = modulate_2x(SELECTED_BAR_ARGB).to_srgba();
+        assert!((brown.red - 194.0 / 255.0).abs() < 1e-6);
+        assert_eq!(brown.alpha, 1.0);
+    }
+
+    /// The choice bar is one 88x16 pair of quads. The DAT marks them
+    /// alpha-blended; the reference draws them additive.
+    #[test]
+    fn real_dat_choice_bar_resolves() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let dat_root = UiElementDatRoot(Some(std::sync::Arc::new(root)));
+        let mut atlas = UiElementAtlas::default();
+        let mut images = Assets::<Image>::default();
+        let quads = atlas
+            .ensure_element_texture(CHOICE_BAR, 0, CHOICE_BAR_TEXTURE, &dat_root, &mut images)
+            .expect("choice bar art");
+        let bounds = quads.iter().fold(quads[0].rect, |all, q| all.union(q.rect));
+        assert_eq!(bounds.size(), CHOICE_SIZE);
     }
 }

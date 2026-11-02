@@ -221,15 +221,25 @@ const SCANLINE_PERIOD: f32 = 4.0;
 /// reference panel (docs/hud-reference-baseline.md, kuluu-next-tzx).
 const SCANLINE_SHIFT: f32 = 1.0;
 
+/// An additive quad drawn over its own backdrop rather than the window fill,
+/// such as a choice bar over its shadow. [`sync_additive_body`] keeps the
+/// body its owner set.
+#[derive(Component)]
+pub struct OwnAdditiveBody;
+
 /// Gives each additive quad the mean body behind it, so the shader forms its
 /// gamma-space sum against the window fill at the quad's height
 /// (kuluu-next-swr). Quads outside a reference-chrome panel keep their body.
+#[allow(clippy::type_complexity)]
 pub fn sync_additive_body(
-    quads: Query<(
-        Entity,
-        &MaterialNode<UiAdditiveMaterial>,
-        &UiGlobalTransform,
-    )>,
+    quads: Query<
+        (
+            Entity,
+            &MaterialNode<UiAdditiveMaterial>,
+            &UiGlobalTransform,
+        ),
+        Without<OwnAdditiveBody>,
+    >,
     ancestors: Query<&ChildOf>,
     panels: Query<(&PanelChrome, &ComputedNode, &UiGlobalTransform)>,
     mut materials: ResMut<Assets<UiAdditiveMaterial>>,

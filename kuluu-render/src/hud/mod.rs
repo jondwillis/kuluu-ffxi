@@ -415,6 +415,7 @@ impl Plugin for HudPlugin {
                     status_ribbon::update_status_ribbon_selection,
                 ),
                 (
+                    death_prompt::load_death_prompt_art,
                     death_prompt::update_death_prompt_system,
                     weather_icon::update_weather_icon,
                 ),

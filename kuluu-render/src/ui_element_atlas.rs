@@ -171,7 +171,35 @@ impl UiElementAtlas {
         dat_root: &UiElementDatRoot,
         images: &mut Assets<Image>,
     ) -> Option<Vec<UiElementQuad>> {
-        let key = (group.to_string(), index);
+        self.load_element(group, index, None, dat_root, images)
+    }
+
+    /// Only the element's quads drawn from `texture`. Some elements also
+    /// carry a window quad whose texture no UI DAT holds; the reference
+    /// draws `menu    comwin` bars without it.
+    pub fn ensure_element_texture(
+        &mut self,
+        group: &str,
+        index: usize,
+        texture: &str,
+        dat_root: &UiElementDatRoot,
+        images: &mut Assets<Image>,
+    ) -> Option<Vec<UiElementQuad>> {
+        self.load_element(group, index, Some(texture), dat_root, images)
+    }
+
+    fn load_element(
+        &mut self,
+        group: &str,
+        index: usize,
+        texture: Option<&str>,
+        dat_root: &UiElementDatRoot,
+        images: &mut Assets<Image>,
+    ) -> Option<Vec<UiElementQuad>> {
+        let key = match texture {
+            Some(texture) => (format!("{group}/{texture}"), index),
+            None => (group.to_string(), index),
+        };
         if let Some(slot) = self.elements.get(&key) {
             return slot.clone();
         }
@@ -183,6 +211,7 @@ impl UiElementAtlas {
                 .get(index)?
                 .components
                 .iter()
+                .filter(|component| texture.is_none_or(|t| component.texture_ref == t))
                 .map(|component| {
                     // An element may name a texture stored in another UI DAT
                     // ("menu    keytops3" in 39542 draws "menu    ustats" from 13).
