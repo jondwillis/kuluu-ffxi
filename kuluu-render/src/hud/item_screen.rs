@@ -522,7 +522,7 @@ fn spawn_list_box(col: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
         })
         .with_children(|list| {
             // The reference draws all ten rows, empty slots included
-            // (artifacts/kuluu-swr-alpha-20261101/c1.png, kuluu-next-dh4).
+            // (artifacts/kuluu-swr-alpha-20261101/c1.png).
             for i in 0..ITEM_LIST_ROWS {
                 list.spawn((
                     ItemListRow(i),
@@ -935,7 +935,7 @@ fn role_value(
                         _ => false,
                     };
                     // The row bar marks the cursor; text keeps its colour, and
-                    // worn rows stay green (zdd15 frame 06, kuluu-next-dh4).
+                    // worn rows stay green (zdd15 frame 06).
                     let color = if picked {
                         PICKED
                     } else if equipped.get(list_idx) == Some(&true) {

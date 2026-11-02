@@ -30,7 +30,7 @@ import bevy_pbr::render::fog as fog_fns;
 //
 // D3D runs these stages on gamma-encoded texels into a non-sRGB target, with the
 // light, vertex colour and tint as stored. So the chain takes the encoded texel
-// and its result is decoded for Bevy's linear target (kuluu-next-8tx).
+// and its result is decoded for Bevy's linear target.
 
 // D3DTOP_MODULATE2X's gain. Both retail stage chains are built out of it.
 const D3D_MODULATE_2X: f32 = 2.0;

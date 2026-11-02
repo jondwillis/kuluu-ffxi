@@ -396,7 +396,7 @@ pub const TRADE_OUT_OF_RANGE: &str = "Target out of range.";
 /// The own pane's name field, beside the gil bar: "Readability" reads
 /// "Readabil..." and "Cleanup" is whole (zdd10-player-trade a/10). The
 /// reference clips by width; nine characters is the native limit. The partner
-/// row has no bar and shows the whole name (kuluu-next-u5d).
+/// row has no bar and shows the whole name.
 pub fn pane_name(name: &str) -> String {
     const FIT: usize = 9;
     if name.chars().count() <= FIT {
@@ -994,7 +994,7 @@ fn spawn_partner_box(p: &mut ChildSpawnerCommands, placeholder: &Handle<Image>) 
         })
         .with_children(|r| {
             // The partner row has no gil bar, so the whole name shows, clipped
-            // only at the gil amount (kuluu-next-u5d).
+            // only at the gil amount.
             r.spawn(crate::hud::list_view::row_label_clip())
                 .with_children(|clip| {
                     clip.spawn((
@@ -2048,7 +2048,7 @@ mod tests {
     }
 
     /// Only the own row, beside the gil bar, cuts a long name; the partner
-    /// row shows it whole (kuluu-next-u5d).
+    /// row shows it whole.
     #[test]
     fn only_the_own_row_cuts_a_long_name() {
         let mut snap = SceneSnapshot {

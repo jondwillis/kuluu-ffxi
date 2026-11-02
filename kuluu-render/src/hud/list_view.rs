@@ -95,7 +95,7 @@ pub fn row_node() -> Node {
 }
 
 /// The grey bevelled slot under each row icon, measured from the reference
-/// Items list (artifacts/kuluu-swr-alpha-20261101/c1.png, kuluu-next-dh4).
+/// Items list (artifacts/kuluu-swr-alpha-20261101/c1.png).
 const SLOT_FACE: Color = Color::srgb(107.0 / 255.0, 106.0 / 255.0, 117.0 / 255.0);
 const SLOT_TOP: Color = Color::srgb(57.0 / 255.0, 56.0 / 255.0, 66.0 / 255.0);
 const SLOT_LEFT: Color = Color::srgb(62.0 / 255.0, 60.0 / 255.0, 71.0 / 255.0);
@@ -103,7 +103,7 @@ const SLOT_RIGHT: Color = Color::srgb(144.0 / 255.0, 143.0 / 255.0, 154.0 / 255.
 const SLOT_BOTTOM: Color = Color::srgb(120.0 / 255.0, 121.0 / 255.0, 131.0 / 255.0);
 
 /// The cursor row's slot: an orange frame on the plate edges, and the face and
-/// icon brightened by (1.89, 1.44, 1.36) in gamma (c1.png, kuluu-next-dh4).
+/// icon brightened by (1.89, 1.44, 1.36) in gamma, measured from the same capture.
 const SLOT_FOCUS_FACE: Color = Color::srgb(202.0 / 255.0, 153.0 / 255.0, 159.0 / 255.0);
 const SLOT_FOCUS_TOP: Color = Color::srgb(196.0 / 255.0, 94.0 / 255.0, 58.0 / 255.0);
 const SLOT_FOCUS_LEFT: Color = Color::srgb(1.0, 177.0 / 255.0, 128.0 / 255.0);
