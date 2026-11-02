@@ -79,6 +79,13 @@ impl TradeState {
         self.picker.is_none() && self.selector.is_none()
     }
 
+    /// Whether `focus` draws its focused art. It stays while the price is
+    /// specified, though the pointer hides (reference r05-enter,
+    /// kuluu-next-zdd.14.5).
+    pub fn shows_focused_art(&self, focus: TradeFocus) -> bool {
+        focus == self.focus && self.picker.is_none()
+    }
+
     pub fn open(target_id: u32) -> Self {
         Self {
             open: true,
@@ -1467,13 +1474,14 @@ pub(crate) fn update_trade_window(
     }
 
     let cursor_on = |focus: TradeFocus| focus == trade.focus && trade.cursor_shown();
+    let tinted = |focus: TradeFocus| trade.shows_focused_art(focus);
     for (variant, layer, mut visibility) in variants.iter_mut() {
         let focus = art_cells
             .get(layer.parent())
             .ok()
             .and_then(|cell| cell_q.get(cell.parent()).ok())
             .map(|(cell, ..)| cell.focus);
-        let want = match (focus.is_some_and(cursor_on), variant.focused) {
+        let want = match (focus.is_some_and(tinted), variant.focused) {
             (true, true) | (false, false) => Visibility::Inherited,
             _ => Visibility::Hidden,
         };
@@ -1803,6 +1811,20 @@ mod tests {
             Visibility::Hidden,
             "the item list owns the cursor"
         );
+    }
+
+    #[test]
+    fn the_gil_field_keeps_its_focused_art_while_the_price_is_specified() {
+        let mut trade = TradeState::open(1);
+        trade.focus = TradeFocus::Gil;
+        assert!(trade.shows_focused_art(TradeFocus::Gil));
+        trade.selector = Some(DigitSpinner::new(10));
+        assert!(!trade.cursor_shown());
+        assert!(trade.shows_focused_art(TradeFocus::Gil));
+        assert!(!trade.shows_focused_art(TradeFocus::Ok));
+        trade.selector = None;
+        trade.picker = Some(0);
+        assert!(!trade.shows_focused_art(TradeFocus::Gil));
     }
 
     fn snap() -> SceneSnapshot {
