@@ -127,10 +127,9 @@ const TRACTOR_QUESTION: &str = "Accept Tractor?";
 const PANEL_TOP_PX: f32 = 95.0;
 
 // The Yes/No boxes in reference pixels at 1280x720, measured from the
-// reference's draw log of each offer (artifacts/kuluu-0d2-20261102). Slots
-// are the resting bar's top-left from the box's outer corner. The home-point
-// confirmation was not captured with the draw log; it keeps the Tractor box
-// at the place measured from its screenshot.
+// reference's draw log of each box (artifacts/kuluu-0d2-20261102). Slots are
+// the resting bar's top-left from the box's outer corner. The home-point
+// confirmation uses the Tractor box.
 const RAISE_BOX: BoxGeometry = BoxGeometry {
     left: Val::Px(16.0),
     bottom: Val::Px(48.0),
@@ -146,11 +145,6 @@ const TRACTOR_BOX: BoxGeometry = BoxGeometry {
     question_at: Vec2::new(4.0, 4.0),
     question_font: 15.0,
     slots: [Vec2::new(58.0, 66.0), Vec2::new(154.0, 66.0)],
-};
-const HOME_POINT_BOX: BoxGeometry = BoxGeometry {
-    left: Val::Px(130.0),
-    bottom: Val::Percent(19.0),
-    ..TRACTOR_BOX
 };
 
 /// Box placement, question and choice slots for one kind of Yes/No box.
@@ -249,7 +243,7 @@ pub fn spawn_death_prompt(mut commands: Commands) {
         .spawn((
             crate::components::InGameEntity,
             DeathPromptConfirmPanel,
-            box_layout(&HOME_POINT_BOX, false),
+            box_layout(&TRACTOR_BOX, false),
             bg,
             chrome,
             GlobalZIndex(style::WINDOW_Z),
@@ -258,12 +252,12 @@ pub fn spawn_death_prompt(mut commands: Commands) {
             p.spawn((
                 DeathPromptConfirmText,
                 Text::new(String::new()),
-                style::text_font(HOME_POINT_BOX.question_font),
+                style::text_font(TRACTOR_BOX.question_font),
                 TextColor(theme::TEXT),
                 TextLayout::no_wrap(),
-                at(HOME_POINT_BOX.question_at - BOX_BORDER_PX),
+                at(TRACTOR_BOX.question_at - BOX_BORDER_PX),
             ));
-            for (yes, slot) in [true, false].into_iter().zip(HOME_POINT_BOX.slots) {
+            for (yes, slot) in [true, false].into_iter().zip(TRACTOR_BOX.slots) {
                 p.spawn((DeathPromptChoice(yes), choice_node(slot)))
                     .with_children(|choice| spawn_choice(choice, yes));
             }
@@ -578,9 +572,8 @@ fn confirm_question(offer: Option<kuluu_snapshot::DeathMenuOffer>) -> &'static s
 
 fn box_geometry(offer: Option<kuluu_snapshot::DeathMenuOffer>) -> &'static BoxGeometry {
     match offer {
-        None => &HOME_POINT_BOX,
         Some(kuluu_snapshot::DeathMenuOffer::Raise) => &RAISE_BOX,
-        Some(kuluu_snapshot::DeathMenuOffer::Tractor) => &TRACTOR_BOX,
+        None | Some(kuluu_snapshot::DeathMenuOffer::Tractor) => &TRACTOR_BOX,
     }
 }
 
@@ -745,6 +738,12 @@ mod tests {
         world.resource_mut::<DeathPromptSelection>().open_confirm();
         world.run_system_once(update_death_prompt_system).unwrap();
         assert!(confirm_shown(&mut world));
+        let placed = world
+            .query_filtered::<&Node, With<DeathPromptConfirmPanel>>()
+            .single(&world)
+            .map(|n| (n.left, n.bottom, n.width))
+            .unwrap();
+        assert_eq!(placed, (Val::Px(130.0), Val::Px(40.0), Val::Px(252.0)));
         assert_eq!(
             world.resource::<DeathPromptHelp>().0,
             Some((String::new(), String::new()))
