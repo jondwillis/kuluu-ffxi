@@ -277,6 +277,8 @@ impl Plugin for HudPlugin {
         app.init_resource::<HudPanels>();
         // Rare/Alt/Ex art on the item detail cards (kuluu-next-zdd.14.3).
         app.add_plugins(detail_badges::DetailBadgesPlugin);
+        // The list cursor row's slot focus and side pointer (kuluu-next-dh4).
+        app.add_plugins(list_view::ListCursorPlugin);
         app.init_resource::<network_status::NetStatusVisible>();
         app.init_resource::<vana_clock::VanaClockVisible>();
 

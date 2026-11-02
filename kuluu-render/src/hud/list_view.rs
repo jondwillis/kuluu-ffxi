@@ -94,12 +94,6 @@ pub fn row_node() -> Node {
     }
 }
 
-/// The label column of a list row: takes the slack the other columns leave and
-/// clips whatever still does not fit, rather than wrapping. The label's text
-/// goes *inside* this node, because a node's clip bounds its children and not
-/// its own glyphs. Text reports its whole width as its basis, so the basis
-/// starts at 0 or a long name would take the fixed columns' space instead of
-/// being clipped.
 /// The grey bevelled slot under each row icon, measured from the reference
 /// Items list (artifacts/kuluu-swr-alpha-20261101/c1.png, kuluu-next-dh4).
 const SLOT_FACE: Color = Color::srgb(107.0 / 255.0, 106.0 / 255.0, 117.0 / 255.0);
@@ -108,9 +102,61 @@ const SLOT_LEFT: Color = Color::srgb(62.0 / 255.0, 60.0 / 255.0, 71.0 / 255.0);
 const SLOT_RIGHT: Color = Color::srgb(144.0 / 255.0, 143.0 / 255.0, 154.0 / 255.0);
 const SLOT_BOTTOM: Color = Color::srgb(120.0 / 255.0, 121.0 / 255.0, 131.0 / 255.0);
 
+/// The cursor row's slot: an orange frame on the plate edges, and the face and
+/// icon brightened by (1.89, 1.44, 1.36) in gamma (c1.png, kuluu-next-dh4).
+const SLOT_FOCUS_FACE: Color = Color::srgb(202.0 / 255.0, 153.0 / 255.0, 159.0 / 255.0);
+const SLOT_FOCUS_TOP: Color = Color::srgb(196.0 / 255.0, 94.0 / 255.0, 58.0 / 255.0);
+const SLOT_FOCUS_LEFT: Color = Color::srgb(1.0, 177.0 / 255.0, 128.0 / 255.0);
+const SLOT_FOCUS_RIGHT: Color = Color::srgb(1.0, 130.0 / 255.0, 104.0 / 255.0);
+const SLOT_FOCUS_BOTTOM: Color = Color::srgb(192.0 / 255.0, 94.0 / 255.0, 64.0 / 255.0);
+/// The face gain as a linear multiplier, for the icon's vertex colour.
+const SLOT_FOCUS_ICON_GAIN: LinearRgba = LinearRgba::rgb(4.01, 2.21, 1.95);
+
+/// The side pointer beside the gil field and the list cursor row: six
+/// animation groups (zdd.14.2).
+pub(crate) const POINTER_SIDE: &str = "anc     anc_s   ";
+pub(crate) const POINTER_FRAMES: usize = 6;
+/// The reference steps the arrow forward one group every ~68 ms: two ticks
+/// of its 30 fps loop (artifacts/zdd14-2-pointer-20261101).
+pub(crate) const POINTER_FRAME_SECS: f32 = 1.0 / 15.0;
+
+/// Marks a list row's icon slot.
+#[derive(Component)]
+pub struct ListSlot;
+
+/// Marks a list row's cursor bar; its row holds the cursor while it shows.
+#[derive(Component)]
+pub struct ListRowBar;
+
+/// The side pointer at the cursor row's slot.
+#[derive(Component)]
+pub(crate) struct ListPointer;
+
+/// One animation group of the list pointer.
+#[derive(Component)]
+pub(crate) struct ListPointerFrame(usize);
+
+/// Draws the cursor row's slot focus and side pointer for every list built
+/// from [`slot_plate`] and [`row_bar`]. The windows own which row has the
+/// cursor; this plugin follows their bars.
+pub struct ListCursorPlugin;
+
+impl Plugin for ListCursorPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(
+            PostUpdate,
+            (load_list_pointer, sync_list_cursor)
+                .chain()
+                .before(bevy::camera::visibility::VisibilitySystems::VisibilityPropagate)
+                .before(bevy::ui::UiSystems::Layout),
+        );
+    }
+}
+
 /// A row's icon slot. Rows without an item show it empty.
-pub fn slot_plate() -> (Node, BackgroundColor, BorderColor) {
+pub fn slot_plate() -> (ListSlot, Node, BackgroundColor, BorderColor) {
     (
+        ListSlot,
         Node {
             width: Val::Px(ROW_ICON_PX),
             height: Val::Px(ROW_ICON_PX),
@@ -124,19 +170,187 @@ pub fn slot_plate() -> (Node, BackgroundColor, BorderColor) {
             ..default()
         },
         BackgroundColor(SLOT_FACE),
+        slot_border(false),
+    )
+}
+
+fn slot_border(focused: bool) -> BorderColor {
+    if focused {
+        BorderColor {
+            top: SLOT_FOCUS_TOP,
+            right: SLOT_FOCUS_RIGHT,
+            bottom: SLOT_FOCUS_BOTTOM,
+            left: SLOT_FOCUS_LEFT,
+        }
+    } else {
         BorderColor {
             top: SLOT_TOP,
             right: SLOT_RIGHT,
             bottom: SLOT_BOTTOM,
             left: SLOT_LEFT,
-        },
-    )
+        }
+    }
+}
+
+fn slot_face(focused: bool) -> Color {
+    if focused {
+        SLOT_FOCUS_FACE
+    } else {
+        SLOT_FACE
+    }
+}
+
+/// The icon's vertex colour in its slot. Only RGB: the window owns alpha.
+fn slot_icon_rgb(focused: bool) -> LinearRgba {
+    if focused {
+        SLOT_FOCUS_ICON_GAIN
+    } else {
+        LinearRgba::WHITE
+    }
+}
+
+/// Spawns the side pointer once the menu DAT is readable.
+fn load_list_pointer(
+    mut commands: Commands,
+    atlas: Option<ResMut<crate::ui_element_atlas::UiElementAtlas>>,
+    dat_root: Option<Res<crate::ui_element_atlas::UiElementDatRoot>>,
+    mut images: ResMut<Assets<Image>>,
+    mut additive: Option<ResMut<Assets<crate::ui_element_atlas::UiAdditiveMaterial>>>,
+    pointers: Query<(), With<ListPointer>>,
+) {
+    let (Some(mut atlas), Some(dat_root)) = (atlas, dat_root) else {
+        return;
+    };
+    if dat_root.0.is_none() || !pointers.is_empty() {
+        return;
+    }
+    let groups: Option<Vec<_>> = (0..POINTER_FRAMES)
+        .map(|i| atlas.ensure_element(POINTER_SIDE, i, &dat_root, &mut images))
+        .collect();
+    let Some(groups) = groups else {
+        return;
+    };
+    commands
+        .spawn((
+            ListPointer,
+            Node {
+                position_type: PositionType::Absolute,
+                ..default()
+            },
+            // The hand overhangs the window edge, past the list's frame.
+            GlobalZIndex(crate::hud::item_ui::WINDOW_Z + 1),
+            Visibility::Hidden,
+        ))
+        .with_children(|pointer| {
+            for (i, quads) in groups.into_iter().enumerate() {
+                pointer
+                    .spawn((
+                        ListPointerFrame(i),
+                        Node {
+                            position_type: PositionType::Absolute,
+                            ..default()
+                        },
+                        Visibility::Hidden,
+                    ))
+                    .with_children(|f| {
+                        crate::ui_element_atlas::spawn_element_quads(
+                            f,
+                            quads,
+                            additive.as_deref_mut(),
+                        )
+                    });
+            }
+        });
+}
+
+/// Styles each slot by whether its row's bar shows, and places the pointer at
+/// the first focused slot's laid-out corner. The pointer is a root node: rows
+/// clip their overflow, and the hand hangs outside the list.
+#[allow(clippy::type_complexity)]
+fn sync_list_cursor(
+    time: Res<Time>,
+    bars: Query<(&ChildOf, &Visibility), (With<ListRowBar>, Without<ListPointer>)>,
+    mut slots: Query<
+        (
+            &ChildOf,
+            &Children,
+            &UiGlobalTransform,
+            &ComputedNode,
+            &mut BackgroundColor,
+            &mut BorderColor,
+        ),
+        With<ListSlot>,
+    >,
+    mut icons: Query<&mut ImageNode>,
+    mut pointers: Query<
+        (&mut Node, &mut Visibility),
+        (With<ListPointer>, Without<ListRowBar>, Without<ListSlot>),
+    >,
+    mut frames: Query<
+        (&ListPointerFrame, &mut Visibility),
+        (Without<ListPointer>, Without<ListRowBar>),
+    >,
+) {
+    let mut target = None;
+    for (row, children, transform, computed, mut face, mut border) in &mut slots {
+        let focused = bars.iter().any(|(bar_row, shown)| {
+            bar_row.parent() == row.parent() && *shown != Visibility::Hidden
+        });
+        if focused && target.is_none() {
+            let top_left = transform.translation - computed.size() / 2.0;
+            target = Some(top_left * computed.inverse_scale_factor());
+        }
+        if face.0 != slot_face(focused) {
+            face.0 = slot_face(focused);
+        }
+        let want = slot_border(focused);
+        if *border != want {
+            *border = want;
+        }
+        let rgb = slot_icon_rgb(focused);
+        for &child in children {
+            if let Ok(mut icon) = icons.get_mut(child) {
+                let current = icon.color.to_linear();
+                if (current.red, current.green, current.blue) != (rgb.red, rgb.green, rgb.blue) {
+                    icon.color = Color::LinearRgba(rgb.with_alpha(current.alpha));
+                }
+            }
+        }
+    }
+    for (mut node, mut visibility) in &mut pointers {
+        let want = match target {
+            Some(at) => {
+                let (left, top) = (Val::Px(at.x), Val::Px(at.y));
+                if (node.left, node.top) != (left, top) {
+                    node.left = left;
+                    node.top = top;
+                }
+                Visibility::Inherited
+            }
+            None => Visibility::Hidden,
+        };
+        if *visibility != want {
+            *visibility = want;
+        }
+    }
+    let step = (time.elapsed_secs() / POINTER_FRAME_SECS) as usize % POINTER_FRAMES;
+    for (frame, mut visibility) in &mut frames {
+        let want = if frame.0 == step {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        };
+        if *visibility != want {
+            *visibility = want;
+        }
+    }
 }
 
 /// The cursor bar behind a row, hidden until its row holds the cursor. Spawn
 /// it first so the row's icon and label draw over it.
-pub fn row_bar() -> (Node, BackgroundGradient, Visibility) {
+pub fn row_bar() -> (ListRowBar, Node, BackgroundGradient, Visibility) {
     (
+        ListRowBar,
         Node {
             position_type: PositionType::Absolute,
             left: Val::Px(0.0),
@@ -154,6 +368,12 @@ pub fn row_bar() -> (Node, BackgroundGradient, Visibility) {
     )
 }
 
+/// The label column of a list row: takes the slack the other columns leave and
+/// clips whatever still does not fit, rather than wrapping. The label's text
+/// goes *inside* this node, because a node's clip bounds its children and not
+/// its own glyphs. Text reports its whole width as its basis, so the basis
+/// starts at 0 or a long name would take the fixed columns' space instead of
+/// being clipped.
 pub fn row_label_clip() -> Node {
     Node {
         flex_grow: 1.0,
@@ -326,6 +546,56 @@ mod tests {
         assert_eq!(row_color(false, true), theme::TEXT);
         assert_eq!(row_color(false, false), theme::FAINT);
         assert_eq!(row_color(true, false), theme::CURSOR);
+    }
+
+    /// Only the slot whose row shows its bar takes the focus art; its icon
+    /// brightens and keeps the alpha its window gave it.
+    #[test]
+    fn the_cursor_slot_follows_the_row_bar() {
+        use bevy::ecs::system::RunSystemOnce;
+        let mut world = World::new();
+        world.insert_resource(Time::<()>::default());
+        let mut slots = Vec::new();
+        let mut icons = Vec::new();
+        for shown in [false, true] {
+            let row = world.spawn(row_node()).id();
+            let mut bar = row_bar();
+            if shown {
+                bar.3 = Visibility::Inherited;
+            }
+            world.spawn((bar, ChildOf(row)));
+            let slot = world.spawn((slot_plate(), ChildOf(row))).id();
+            let icon = world
+                .spawn((
+                    ImageNode {
+                        color: Color::WHITE.with_alpha(0.5),
+                        ..default()
+                    },
+                    ChildOf(slot),
+                ))
+                .id();
+            slots.push(slot);
+            icons.push(icon);
+        }
+        let pointer = world
+            .spawn((ListPointer, Node::default(), Visibility::Hidden))
+            .id();
+        world.run_system_once(sync_list_cursor).unwrap();
+        assert_eq!(
+            world.get::<Visibility>(pointer),
+            Some(&Visibility::Inherited),
+            "the pointer shows at the cursor slot"
+        );
+        let face = |e| world.get::<BackgroundColor>(e).unwrap().0;
+        assert_eq!(face(slots[0]), SLOT_FACE);
+        assert_eq!(face(slots[1]), SLOT_FOCUS_FACE);
+        assert_eq!(
+            *world.get::<BorderColor>(slots[1]).unwrap(),
+            slot_border(true)
+        );
+        let tint = |e| world.get::<ImageNode>(e).unwrap().color.to_linear();
+        assert_eq!(tint(icons[0]), LinearRgba::WHITE.with_alpha(0.5));
+        assert_eq!(tint(icons[1]), SLOT_FOCUS_ICON_GAIN.with_alpha(0.5));
     }
 
     #[test]

@@ -4,6 +4,7 @@ use kuluu_snapshot::SceneSnapshot;
 use crate::hud::detail_badges::DetailBadges;
 use crate::hud::digit_spinner::{self, DigitSpinner, SpinnerSlot, SpinnerUnit};
 use crate::hud::item_meta::{self, ItemDetail, ItemStatic};
+use crate::hud::list_view::{POINTER_FRAMES, POINTER_FRAME_SECS, POINTER_SIDE};
 use crate::hud::style::{self, theme};
 use crate::snapshot::SceneState;
 
@@ -544,11 +545,6 @@ const FOCUS_TINT: Color = Color::srgb(1.0, 40.0 / 65.0, 16.0 / 65.0);
 /// The cursor over a cell or button: an orange frame and an arrow at its
 /// lower right; over the gil field, an arrow at its left (zdd.14.2).
 const POINTER_FRAMED: &str = "anc     anc_equi";
-const POINTER_SIDE: &str = "anc     anc_s   ";
-const POINTER_FRAMES: usize = 6;
-/// The reference steps the arrow forward one group every ~68 ms: two ticks
-/// of its 30 fps loop (artifacts/zdd14-2-pointer-20261101).
-const POINTER_FRAME_SECS: f32 = 1.0 / 15.0;
 
 #[derive(Component, Clone, Copy, PartialEq, Eq)]
 enum TradeRole {

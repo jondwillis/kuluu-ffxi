@@ -849,8 +849,9 @@ pub(crate) fn update_item_screen(
                 if image.image != h {
                     image.image = h;
                 }
-                if image.color != Color::WHITE {
-                    image.color = Color::WHITE;
+                // The list's slot owns the icon's RGB (list_view::ListCursorPlugin).
+                if image.color.alpha() != 1.0 {
+                    image.color.set_alpha(1.0);
                 }
                 set_display(&mut node, true);
             }
