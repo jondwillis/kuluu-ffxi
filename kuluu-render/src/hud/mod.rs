@@ -295,6 +295,10 @@ impl Plugin for HudPlugin {
             Update,
             (chrome::apply_panel_chrome, style::sync_title_strokes),
         );
+        app.add_systems(
+            PostUpdate,
+            chrome::sync_additive_body.after(bevy::ui::UiSystems::Layout),
+        );
         app.init_resource::<mesh_debug::MeshHoverDebug>();
         app.init_resource::<stair_debug::StairDebugSnapshot>();
         app.init_resource::<graphics_debug::GraphicsDebugState>();

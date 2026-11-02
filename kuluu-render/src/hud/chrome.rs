@@ -20,6 +20,7 @@ use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use crate::hud::menu_help_bar::MenuHelpBar;
 use crate::hud::party_frame::PartyFrameSettings;
 use crate::hud::style::theme;
+use crate::ui_element_atlas::UiAdditiveMaterial;
 
 /// Measured reference fill: about half opaque under the top rule, near
 /// opaque at the bottom. The color is the bright scanline row.
@@ -28,10 +29,11 @@ const FILL_BOTTOM: Color = Color::srgba(45.0 / 255.0, 44.0 / 255.0, 83.0 / 255.0
 /// The reference fill is near opaque from about 60% of the panel height down.
 const FILL_OPAQUE_AT_PERCENT: f32 = 60.0;
 /// Menu windows (`menu    newtex` under the frames#14 vertex gradient): a
-/// dark navy that brightens and thins toward the bottom, fitted from the
-/// Trade list over a bright and a dark backdrop (kuluu-next-naj).
-const MENU_FILL_TOP: Color = Color::srgba(20.0 / 255.0, 20.0 / 255.0, 54.0 / 255.0, 0.8);
-const MENU_FILL_BOTTOM: Color = Color::srgba(39.0 / 255.0, 39.0 / 255.0, 113.0 / 255.0, 0.68);
+/// dark navy that brightens toward the bottom. It is translucent only in the
+/// top 31%, solved from the Items list over two backdrops (kuluu-next-swr).
+const MENU_FILL_TOP: Color = Color::srgba(22.0 / 255.0, 22.0 / 255.0, 52.0 / 255.0, 0.73);
+const MENU_FILL_OPAQUE: Color = Color::srgb(25.0 / 255.0, 24.0 / 255.0, 60.0 / 255.0);
+const MENU_FILL_BOTTOM: Color = Color::srgb(37.0 / 255.0, 36.0 / 255.0, 89.0 / 255.0);
 /// Dark scanline row overlay; over the bright row it gives the measured
 /// (31, 22, 68) of the reference Solo frame.
 const SCANLINE: [u8; 4] = [17, 0, 53, 128];
@@ -51,9 +53,8 @@ pub struct PanelChrome {
     pub follows_help_bar: bool,
     /// Tile shift above the top rule, in UI pixels (see `SCANLINE_SHIFT`).
     pub scanline_shift: f32,
-    /// Fill at the top, at the bottom, and where the bottom colour is reached
-    /// (percent of the height).
-    fill: (Color, Color, f32),
+    /// Fill gradient stops: colour and position in percent of the height.
+    fill: &'static [(Color, f32)],
     applied: Option<ChromeState>,
 }
 
@@ -62,12 +63,16 @@ impl PanelChrome {
         title_gap: false,
         follows_help_bar: false,
         scanline_shift: SCANLINE_SHIFT,
-        fill: (FILL_TOP, FILL_BOTTOM, FILL_OPAQUE_AT_PERCENT),
+        fill: &[(FILL_TOP, 0.0), (FILL_BOTTOM, FILL_OPAQUE_AT_PERCENT)],
         applied: None,
     };
     /// A menu window body rather than a HUD panel.
     pub const MENU: Self = Self {
-        fill: (MENU_FILL_TOP, MENU_FILL_BOTTOM, 100.0),
+        fill: &[
+            (MENU_FILL_TOP, 0.0),
+            (MENU_FILL_OPAQUE, 31.0),
+            (MENU_FILL_BOTTOM, 100.0),
+        ],
         ..Self::PLAIN
     };
     /// The help bar's reference top rule is two rows tall, so its scanline
@@ -84,6 +89,39 @@ impl PanelChrome {
         follows_help_bar: true,
         ..Self::PLAIN
     };
+}
+
+impl PanelChrome {
+    /// Gamma-encoded mean of the bright and dark scanline rows at `frac` of
+    /// the height, ignoring fill translucency.
+    fn mean_body(&self, frac: f32) -> Vec3 {
+        let gamma = |c: Color| {
+            let c = c.to_srgba();
+            Vec3::new(c.red, c.green, c.blue)
+        };
+        let stops = self.fill;
+        let at = frac * 100.0;
+        let bright = match stops.iter().position(|&(_, p)| p >= at) {
+            Some(0) => gamma(stops[0].0),
+            None => gamma(stops[stops.len() - 1].0),
+            Some(i) => {
+                let ((a, pa), (b, pb)) = (stops[i - 1], stops[i]);
+                gamma(a).lerp(gamma(b), (at - pa) / (pb - pa))
+            }
+        };
+        let overlay = Color::srgba_u8(SCANLINE[0], SCANLINE[1], SCANLINE[2], SCANLINE[3]);
+        let share = overlay.alpha();
+        let linear = |g: Vec3| {
+            Vec3::from_array(
+                Color::srgb(g.x, g.y, g.z)
+                    .to_linear()
+                    .to_f32_array_no_alpha(),
+            )
+        };
+        let dark = linear(bright) * (1.0 - share) + linear(gamma(overlay)) * share;
+        let dark = Color::linear_rgb(dark.x, dark.y, dark.z);
+        (bright + gamma(dark)) / 2.0
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -183,6 +221,43 @@ const SCANLINE_PERIOD: f32 = 4.0;
 /// reference panel (docs/hud-reference-baseline.md, kuluu-next-tzx).
 const SCANLINE_SHIFT: f32 = 1.0;
 
+/// Gives each additive quad the mean body behind it, so the shader forms its
+/// gamma-space sum against the window fill at the quad's height
+/// (kuluu-next-swr). Quads outside a reference-chrome panel keep their body.
+pub fn sync_additive_body(
+    quads: Query<(
+        Entity,
+        &MaterialNode<UiAdditiveMaterial>,
+        &UiGlobalTransform,
+    )>,
+    ancestors: Query<&ChildOf>,
+    panels: Query<(&PanelChrome, &ComputedNode, &UiGlobalTransform)>,
+    mut materials: ResMut<Assets<UiAdditiveMaterial>>,
+) {
+    for (entity, material, quad) in &quads {
+        let Some((chrome, node, panel)) = ancestors
+            .iter_ancestors(entity)
+            .find_map(|parent| panels.get(parent).ok())
+        else {
+            continue;
+        };
+        if chrome.applied != Some(ChromeState::Reference) || node.size().y <= 0.0 {
+            continue;
+        }
+        let top = panel.translation.y - node.size().y / 2.0;
+        let frac = ((quad.translation.y - top) / node.size().y).clamp(0.0, 1.0);
+        let body = chrome.mean_body(frac).extend(1.0);
+        let unchanged = materials
+            .get(&material.0)
+            .is_none_or(|m| (m.body - body).abs().max_element() < 0.5 / 255.0);
+        if !unchanged {
+            if let Some(mut m) = materials.get_mut(&material.0) {
+                m.body = body;
+            }
+        }
+    }
+}
+
 /// Chrome children are inserted first, so they draw beneath panel content.
 fn layer(node: Node) -> (ChromeLayer, Node) {
     (ChromeLayer, node)
@@ -239,10 +314,13 @@ pub fn apply_panel_chrome(
                             bottom: Val::Px(-1.0),
                             ..default()
                         }),
-                        BackgroundGradient::from(LinearGradient::to_bottom(vec![
-                            ColorStop::percent(chrome.fill.0, 0.0),
-                            ColorStop::percent(chrome.fill.1, chrome.fill.2),
-                        ])),
+                        BackgroundGradient::from(LinearGradient::to_bottom(
+                            chrome
+                                .fill
+                                .iter()
+                                .map(|&(color, at)| ColorStop::percent(color, at))
+                                .collect(),
+                        )),
                     ))
                     .id();
                 let scan = commands
@@ -440,6 +518,16 @@ mod tests {
             .map(|r| (r - SCANLINE_SHIFT).rem_euclid(SCANLINE_PERIOD))
             .collect();
         assert_eq!(dark, [1.0, 2.0]);
+    }
+
+    #[test]
+    fn menu_body_mean_matches_the_reference_under_the_trade_cells() {
+        // Reference r03: (24, 21, 56) about a third of the way down.
+        let body = PanelChrome::MENU.mean_body(0.3) * 255.0;
+        let reference = Vec3::new(24.0, 21.0, 56.0);
+        assert!((body - reference).abs().max_element() <= 3.0, "{body:?}");
+        let bottom = PanelChrome::MENU.mean_body(1.0) * 255.0;
+        assert!(bottom.z > body.z + 10.0, "{bottom:?}");
     }
 
     #[test]

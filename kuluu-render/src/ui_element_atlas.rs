@@ -116,13 +116,22 @@ pub struct UiAdditiveMaterial {
     #[texture(1)]
     #[sampler(2)]
     pub texture: Handle<Image>,
+    /// Gamma-encoded mean body behind the quad. The chrome owner sets it
+    /// from the window's fill at the quad's height.
+    #[uniform(3)]
+    pub body: Vec4,
 }
+
+/// Mean reference menu body under the Trade cells, gamma-encoded: bright and
+/// dark scanline rows averaged (artifacts/kuluu-swr-20261101 r03-trade).
+pub const ADDITIVE_BODY: Vec4 = Vec4::new(24.0 / 255.0, 21.0 / 255.0, 56.0 / 255.0, 1.0);
 
 impl UiAdditiveMaterial {
     pub fn for_quad(quad: &UiElementQuad) -> Self {
         Self {
             color: quad.color.into(),
             texture: quad.image.clone(),
+            body: ADDITIVE_BODY,
         }
     }
 }
