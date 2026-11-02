@@ -239,20 +239,48 @@ pub struct MinimapOverlayLayer;
 #[derive(Component)]
 pub struct MinimapResetButton;
 
+/// The map data that the minimap and the full Map screen share: the selected
+/// backend mode, the loaded map images with their calibration, and the marker filters.
+pub struct MapDataPlugin;
+
+impl Plugin for MapDataPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<MinimapMode>()
+            .init_resource::<MinimapState>()
+            .init_resource::<overlay::MarkerFilters>();
+    }
+}
+
+/// Map data, both image backends, and the minimap widget. Disable a backend to leave
+/// its maps unloaded, or `MinimapPlugin` to keep only the full Map screen's data.
+pub struct MapPlugins;
+
+impl PluginGroup for MapPlugins {
+    fn build(self) -> bevy::app::PluginGroupBuilder {
+        bevy::app::PluginGroupBuilder::start::<Self>()
+            .add(MapDataPlugin)
+            .add(topdown::TopdownBackendPlugin)
+            .add(retail::RetailBackendPlugin)
+            .add(MinimapPlugin)
+    }
+}
+
+/// The minimap widget: visibility, zoom, pan, its input, and its overlays. It reads
+/// the map data that [`MapDataPlugin`] owns.
 pub struct MinimapPlugin;
 
 impl Plugin for MinimapPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<MinimapMode>()
-            .init_resource::<MinimapVisible>()
+        assert!(
+            app.is_plugin_added::<MapDataPlugin>(),
+            "MinimapPlugin needs MapDataPlugin added before it"
+        );
+        app.init_resource::<MinimapVisible>()
             .init_resource::<MinimapZoom>()
             .init_resource::<MinimapView>()
-            .init_resource::<MinimapState>()
             .init_resource::<input::MinimapHoverGate>()
             .init_resource::<input::MinimapDrag>()
             .init_resource::<overlay::MinimapDots>()
-            .init_resource::<overlay::MarkerFilters>()
-            .add_plugins((topdown::TopdownBackendPlugin, retail::RetailBackendPlugin))
             .add_systems(
                 Update,
                 (
@@ -601,6 +629,51 @@ pub fn update_minimap_visibility(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn map_app(plugins: bevy::app::PluginGroupBuilder) -> App {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins).add_plugins(plugins);
+        app
+    }
+
+    #[test]
+    fn map_data_stands_without_the_minimap_widget() {
+        let app = map_app(MapPlugins.build().disable::<MinimapPlugin>());
+        let world = app.world();
+        assert!(world.contains_resource::<MinimapState>());
+        assert!(world.contains_resource::<MinimapMode>());
+        assert!(world.contains_resource::<overlay::MarkerFilters>());
+        assert!(!world.contains_resource::<MinimapView>());
+        assert!(!world.contains_resource::<MinimapZoom>());
+        assert!(!world.contains_resource::<input::MinimapDrag>());
+    }
+
+    #[test]
+    fn each_map_backend_can_be_omitted() {
+        let app = map_app(MapPlugins.build().disable::<retail::RetailBackendPlugin>());
+        assert!(!app.world().contains_resource::<retail::MapCalibration>());
+        assert!(app
+            .world()
+            .contains_resource::<topdown::TopdownCullPolicy>());
+        assert!(app.world().contains_resource::<MinimapView>());
+
+        let app = map_app(
+            MapPlugins
+                .build()
+                .disable::<topdown::TopdownBackendPlugin>(),
+        );
+        assert!(!app
+            .world()
+            .contains_resource::<topdown::TopdownCullPolicy>());
+        assert!(app.world().contains_resource::<retail::MapCalibration>());
+    }
+
+    #[test]
+    #[should_panic(expected = "MapDataPlugin")]
+    fn the_minimap_widget_needs_the_map_data() {
+        let mut app = App::new();
+        app.add_plugins(MinimapPlugin);
+    }
 
     #[test]
     fn world_to_uv_center_is_half_half() {

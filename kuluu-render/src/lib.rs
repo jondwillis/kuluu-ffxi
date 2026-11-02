@@ -215,7 +215,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         app.add_plugins(weather::WeatherPlugin);
 
         #[cfg(not(target_arch = "wasm32"))]
-        app.add_plugins(minimap::MinimapPlugin);
+        app.add_plugins(minimap::MapPlugins);
 
         app.add_plugins(ui_element_atlas::UiElementAtlasPlugin);
         app.add_plugins(target_cursor::TargetCursorPlugin);

@@ -557,10 +557,14 @@ impl ChangeMapCatalog {
 /// re-pointed — `insert_dat_roots` re-inserts `MinimapDatRoot` and a fresh
 /// `MapCalibration`, so `ensure_dll` reloads from the new install.
 pub(crate) fn refresh_change_map_catalog(
-    dat_root: Res<crate::minimap::retail::MinimapDatRoot>,
-    mut calib: ResMut<crate::minimap::retail::MapCalibration>,
+    dat_root: Option<Res<crate::minimap::retail::MinimapDatRoot>>,
+    calib: Option<ResMut<crate::minimap::retail::MapCalibration>>,
     mut catalog: ResMut<ChangeMapCatalog>,
 ) {
+    // Without the retail map backend there is no catalog to list.
+    let (Some(dat_root), Some(mut calib)) = (dat_root, calib) else {
+        return;
+    };
     let root_changed = dat_root.is_changed();
     if !catalog.is_empty() && !root_changed {
         return;
@@ -919,14 +923,15 @@ pub(crate) fn load_viewed_map(
     mode: Res<InputMode>,
     map_state: Res<MapScreenState>,
     scene_state: Res<SceneState>,
-    dat_root: Res<crate::minimap::retail::MinimapDatRoot>,
-    mut calib: ResMut<crate::minimap::retail::MapCalibration>,
+    dat_root: Option<Res<crate::minimap::retail::MinimapDatRoot>>,
+    calib: Option<ResMut<crate::minimap::retail::MapCalibration>>,
     mut viewed: ResMut<ViewedMap>,
     mut images: ResMut<Assets<Image>>,
 ) {
-    if !map_open(&mode) {
+    // Change Map previews are retail maps; without that backend none load.
+    let (true, Some(dat_root), Some(mut calib)) = (map_open(&mode), dat_root, calib) else {
         return;
-    }
+    };
     let live_zone = scene_state.snapshot.zone_id.unwrap_or(0);
     let want = map_state.viewed_override(live_zone);
     if want == viewed.key {
@@ -1831,6 +1836,23 @@ mod tests {
                 .run_system_once(update_map_placed_markers)
                 .unwrap();
             app.world_mut().run_system_once(update_map_panel).unwrap();
+        }
+
+        #[test]
+        fn the_map_runs_on_map_data_alone() {
+            let mut app = app_with_map();
+            app.add_plugins(crate::minimap::MapDataPlugin);
+            *app.world_mut().resource_mut::<InputMode>() = map_mode();
+            app.world_mut().run_system_once(update_map_view).unwrap();
+            app.world_mut().run_system_once(load_viewed_map).unwrap();
+            app.world_mut()
+                .run_system_once(refresh_change_map_catalog)
+                .unwrap();
+            run_draw(&mut app);
+            assert!(!app
+                .world()
+                .contains_resource::<crate::minimap::MinimapView>());
+            assert!(app.world().resource::<ChangeMapCatalog>().is_empty());
         }
 
         fn root_display(world: &mut World) -> Display {
