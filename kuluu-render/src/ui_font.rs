@@ -81,7 +81,7 @@ mod tests {
         let font = FontArc::try_from_slice(DEJAVU_SANS_MONO).expect("valid ttf");
         let upem = font.units_per_em().expect("units_per_em");
         let want = font.h_advance_unscaled(font.glyph_id('0')) / upem;
-        for ch in ['0', '9', ':', 'h', 'm', 's', 'W', ' '] {
+        for ch in ['0', '9', ':', 'h', 'm', 's', 'W', ' ', '…'] {
             let got = font.h_advance_unscaled(font.glyph_id(ch)) / upem;
             assert!(
                 (got - want).abs() < f32::EPSILON,
@@ -104,7 +104,7 @@ mod tests {
         let font = FontArc::try_from_slice(DEJAVU_SANS_MONO).expect("valid ttf");
         // glyph_id 0 is .notdef (tofu). These render as [] in Bevy's default
         // FiraMono subset; the whole point of vendoring DejaVu is to cover them.
-        for ch in ['▶', '▸', '»', '→', '↑', '↓'] {
+        for ch in ['▶', '▸', '»', '→', '↑', '↓', '…'] {
             assert_ne!(
                 font.glyph_id(ch).0,
                 0,

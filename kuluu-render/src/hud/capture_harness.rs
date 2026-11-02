@@ -27,6 +27,7 @@
 //! with `HUD_CAPTURE_CONTENT=refb`, else 34).
 //! `HUD_CAPTURE_PARTY=N` adds N-1 synthetic party members (long names, zero
 //! and full values) to check party growth without a second account.
+//! `HUD_CAPTURE_NAME=Name` sets the synthetic self name for truncation checks.
 
 use std::time::Duration;
 
@@ -148,8 +149,9 @@ fn entity(json: serde_json::Value) -> kuluu_snapshot::Entity {
 
 /// Launchtwo in Southern San d'Oria, matching the reference baseline run.
 fn snapshot() -> SceneSnapshot {
+    let self_name = std::env::var("HUD_CAPTURE_NAME").unwrap_or_else(|_| "Launchtwo".into());
     let mut snap = SceneSnapshot {
-        char_name: Some("Launchtwo".into()),
+        char_name: Some(self_name.clone()),
         zone_id: Some(230),
         self_char_id: Some(SELF_ID),
         ..default()
@@ -157,7 +159,7 @@ fn snapshot() -> SceneSnapshot {
     snap.party = vec![PartyMember {
         id: SELF_ID,
         act_index: 1024,
-        name: Some("Launchtwo".into()),
+        name: Some(self_name.clone()),
         hp: (max_hp() * u32::from(hp_pct()) + 50) / 100,
         mp: 0,
         tp: 0,
@@ -201,7 +203,7 @@ fn snapshot() -> SceneSnapshot {
     }
     snap.entities = vec![
         entity(serde_json::json!({
-            "id": SELF_ID, "act_index": 1024, "kind": "pc", "name": "Launchtwo",
+            "id": SELF_ID, "act_index": 1024, "kind": "pc", "name": self_name,
             "pos": {"x": 0.0, "y": 0.0, "z": 0.0}, "heading": 0, "hp_pct": 100,
             "bt_target_id": 0
         })),
@@ -496,6 +498,9 @@ fn capture_reference_scenarios() {
         .init_resource::<crate::lock_on::LockOn>()
         .init_resource::<crate::graphics_settings::GraphicsSettings>()
         .init_resource::<crate::nameplate_color::NameColorTable>()
+        .init_resource::<crate::ui_font::UiFont>()
+        .add_systems(Startup, crate::ui_font::load_ui_font)
+        .add_systems(Update, crate::ui_font::apply_ui_font)
         .insert_resource(party_settings)
         .init_resource::<crate::hud::chrome::ScanlineTexture>()
         .init_resource::<chat_panel::ActiveChatTab>()

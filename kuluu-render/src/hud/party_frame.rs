@@ -1223,16 +1223,13 @@ pub fn load_zone_short_names_system(
     }
 }
 
-/// Name truncated to `max_chars` with trailing dots, as the reference Solo
-/// frame shows long names ("Launcht...").
+/// Reserves one monospaced cell for the ellipsis so names retain the available prefix.
 fn reference_name(name: &str, max_chars: usize) -> String {
     if name.chars().count() <= max_chars {
         name.to_string()
     } else {
-        // Three ASCII dots: the HUD font has no ellipsis glyph, and the
-        // reference draws three dots.
-        let head: String = name.chars().take(max_chars.saturating_sub(3)).collect();
-        format!("{head}...")
+        let head: String = name.chars().take(max_chars.saturating_sub(1)).collect();
+        format!("{head}…")
     }
 }
 
@@ -2430,10 +2427,12 @@ mod tests {
     }
 
     #[test]
-    fn reference_name_truncates_with_dots() {
+    fn reference_name_uses_one_cell_for_the_ellipsis() {
         assert_eq!(reference_name("Launchtwo", 10), "Launchtwo");
         assert_eq!(reference_name("Launchtwo", 9), "Launchtwo");
-        assert_eq!(reference_name("Launchtwo", 8), "Launc...");
+        assert_eq!(reference_name("Launchtwo", 8), "Launcht…");
+        assert_eq!(reference_name("Shadenative", 9), "Shadenat…");
+        assert_eq!(reference_name("Shadechase", 9), "Shadecha…");
     }
 
     #[test]
