@@ -842,8 +842,17 @@ pub fn dispatch_target_change_system(
     state: Res<SceneState>,
     cmd_tx: Res<CommandTx>,
     mode: Res<InputMode>,
+    mut last_sent: Local<Option<u32>>,
 ) {
     if !target.is_changed() {
+        return;
+    }
+    // The map server accepts ChangeTarget only from an engaged player and
+    // rejects the rest ("Character is not engaged"); outside combat the
+    // target stays local.
+    let engaged = state.snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK;
+    if !engaged {
+        *last_sent = None;
         return;
     }
 
@@ -867,6 +876,10 @@ pub fn dispatch_target_change_system(
         None => (0, 0),
     };
 
+    if *last_sent == Some(target_id) {
+        return;
+    }
+    *last_sent = Some(target_id);
     let _ = cmd_tx.0.try_send(AgentCommand::Action {
         target_id,
         target_index,
@@ -3433,8 +3446,45 @@ mod tests {
             );
         let mut state = app.world_mut().resource_mut::<SceneState>();
         state.snapshot.entities = vec![ent(11, 0.0, 0.0), ent(22, 0.0, 0.0)];
+        state.snapshot.self_server_status = ffxi_proto::decode::animation::ATTACK;
         state.dirty = true;
         (app, rx)
+    }
+
+    /// The map server rejects ChangeTarget from a player who is not engaged,
+    /// so targeting, clearing and chat outside combat send nothing.
+    #[test]
+    fn target_changes_outside_combat_stay_local() {
+        let (mut app, mut commands) = target_dispatch_app();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_server_status = 0;
+        app.world_mut().resource_mut::<Target>().id = Some(11);
+        app.update();
+        app.world_mut().resource_mut::<Target>().id = None;
+        app.update();
+        assert!(commands.try_recv().is_err());
+    }
+
+    /// An engaged switch sends one ChangeTarget; touching `Target` without
+    /// changing the id sends no repeat.
+    #[test]
+    fn an_engaged_switch_sends_one_change_target() {
+        let (mut app, mut commands) = target_dispatch_app();
+        app.world_mut().resource_mut::<Target>().id = Some(11);
+        app.update();
+        app.world_mut().resource_mut::<Target>().set_changed();
+        app.update();
+        assert!(matches!(
+            commands.try_recv(),
+            Ok(AgentCommand::Action {
+                target_id: 11,
+                kind: ActionKind::ChangeTarget,
+                ..
+            })
+        ));
+        assert!(commands.try_recv().is_err(), "no repeat for the same id");
     }
 
     /// `/assist` is the case that needs the round trip: `battleutils::
