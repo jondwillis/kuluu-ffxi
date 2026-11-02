@@ -84,6 +84,9 @@ def main():
     ap.add_argument('--character', default=os.environ.get('FFXI_CHARACTER') or None, help='Select this exact character name (default: FFXI_CHARACTER); does not accept the agreement.')
     ap.add_argument('--window', type=size, default=(1280, 720),
                     help='Window and 3D resolution, WIDTHxHEIGHT (registry 0001-0004; default 1280x720).')
+    ap.add_argument('--reference-root', type=Path, default=Path(os.environ.get('XI_REFERENCE_ROOT') or REF),
+                    help='Reference checkout whose build/ app runs (default: XI_REFERENCE_ROOT, else the submodule). '
+                         'An instrumented worktree can run here while another client keeps the submodule app.')
     ap.add_argument('--ui', type=size, default=None,
                     help='UI resolution, WIDTHxHEIGHT (registry 0037/0038; default: the window size).')
     args = ap.parse_args()
@@ -111,9 +114,12 @@ def main():
                       FFXI_ACCEPT_AGREEMENT='1' if args.accept_agreement else '0',
                       FFXI_CHARACTER=args.character or '', FFXI_CACHE_DIR=str(DATA / 'cache'))
     # Load the workspace adapter sources even when the app predates this patch.
-    os.environ['FFXI_ADDONS_LUA'] = str(REF / 'host/addons/lua')
-    exe = REF / 'build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI'
-    os.chdir(REF)
+    ref = args.reference_root.resolve()
+    os.environ['FFXI_ADDONS_LUA'] = str(ref / 'host/addons/lua')
+    exe = ref / 'build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI'
+    if not exe.is_file():
+        ap.error(f'No reference app under {ref}/build.')
+    os.chdir(ref)
     os.execv(str(exe), [str(exe), '--game', str(args.game), '--server', '127.0.0.1', '--authport', '58431',
                        '--dataport', '58430', '--viewport', '58001', '--user', credentials['user'],
                        '--data-dir', str(runtime), '--reg-final', str(registry), *profile_flags])
