@@ -27,6 +27,10 @@ import bevy_pbr::render::fog as fog_fns;
 //     out = saturate(2 * tint * saturate(2 * vertexColor * light * texel))
 //
 // `tint` is the generator's D3DRS_TEXTUREFACTOR; on the terrain chain it is white.
+//
+// D3D runs these stages on gamma-encoded texels into a non-sRGB target, with the
+// light, vertex colour and tint as stored. So the chain takes the encoded texel
+// and its result is decoded for Bevy's linear target (kuluu-next-8tx).
 
 // D3DTOP_MODULATE2X's gain. Both retail stage chains are built out of it.
 const D3D_MODULATE_2X: f32 = 2.0;
@@ -151,6 +155,14 @@ fn shadowed_point_irradiance(n: vec3<f32>, p: vec3<f32>, frag: vec2<f32>) -> vec
     return rgb;
 }
 
+fn encode_srgb(l: vec3<f32>) -> vec3<f32> {
+    return select(1.055 * pow(l, vec3<f32>(1.0 / 2.4)) - 0.055, l * 12.92, l <= vec3<f32>(0.0031308));
+}
+
+fn decode_srgb(g: vec3<f32>) -> vec3<f32> {
+    return select(pow((g + 0.055) / 1.055, vec3<f32>(2.4)), g / 12.92, g <= vec3<f32>(0.04045));
+}
+
 fn scene_irradiance(n: vec3<f32>, p: vec3<f32>, shadow_scale: vec2<f32>, frag_coord: vec2<f32>) -> vec3<f32> {
     var rgb = lighting.ambient.rgb;
     let nl0 = max(dot(n, -lighting.dir0_dir.xyz), 0.0);
@@ -217,12 +229,13 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     let lit = (scene_irradiance(n, in.world_position, shadow_scale, in.clip_position.xy) + point_light) * in.color.rgb;
     // research/xim ParticleGeneratorParser.kt:431-434: ToD color.rgb is a setter folded
     // over the lit texel; color multiplier (.w) scales the emitted alpha.
+    let texel_g = encode_srgb(texel.rgb);
     @if(FFXI_GENERATOR_STAGE_CHAIN)
-    let stage0 = saturate(D3D_MODULATE_2X * saturate(lit) * texel.rgb);
+    let stage0 = saturate(D3D_MODULATE_2X * saturate(lit) * texel_g);
     @if(FFXI_GENERATOR_STAGE_CHAIN)
-    let rgb = saturate(D3D_MODULATE_2X * stage0 * tint.rgb);
+    let rgb = decode_srgb(saturate(D3D_MODULATE_2X * stage0 * tint.rgb));
     @if(!FFXI_GENERATOR_STAGE_CHAIN)
-    let rgb = saturate(D3D_MODULATE_2X * saturate(lit) * texel.rgb * tint.rgb);
+    let rgb = decode_srgb(saturate(D3D_MODULATE_2X * saturate(lit) * texel_g * tint.rgb));
     // 0x8000 subs (water/glass) emit the blended alpha; everything else opaque.
     var out_alpha = 1.0;
     if (material_flags.flags.y > 0.5) {

@@ -1069,6 +1069,18 @@ mod tests {
     const ZONE_WGSL: &str = include_str!("zone_ffxi.wesl");
     const ACTOR_WGSL: &str = include_str!("skinned_ffxi.wesl");
 
+    // The stage chain runs on gamma-encoded texels and its result is decoded for
+    // the linear target, as D3D's non-sRGB target does (kuluu-next-8tx).
+    #[test]
+    fn stage_chains_run_in_gamma_space() {
+        for (name, src) in [("zone", ZONE_WGSL), ("actor", ACTOR_WGSL)] {
+            assert!(
+                src.contains("encode_srgb(texel.rgb)") && src.contains("decode_srgb(saturate("),
+                "{name} shader no longer runs its stage chain on encoded texels"
+            );
+        }
+    }
+
     // research/XIClient Rendering/ZoneRenderer.cpp ZoneRenderer::ApplyDefaultRenderState over the saturated
     // fixed-function T&L diffuse of Direct3D8Manager.cpp Direct3D8Manager::InitializeRenderStateBlocks,390,393,395.
     fn d3d_zone_stage_chain(vertex_rgb: Vec3, irradiance: Vec3, texel: Vec3) -> Vec3 {

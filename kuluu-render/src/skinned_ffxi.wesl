@@ -311,6 +311,16 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     if (receive_shadows) {
         lit = saturate(scene_irradiance(si, n, in.world_position, 0.0, shadow_scale, true, in.clip_position.xy) * in.color.rgb);
     }
-    let rgb = saturate(D3D_MODULATE_2X * lit * texel.rgb * rec.tint.rgb);
+    // The stage runs on the gamma-encoded texel, as zone_ffxi.wesl's chain does
+    // (kuluu-next-8tx).
+    let rgb = decode_srgb(saturate(D3D_MODULATE_2X * lit * encode_srgb(texel.rgb) * rec.tint.rgb));
     return apply_distance_fog(vec4<f32>(rgb + highlight + arrival_light, rec.opacity), in.world_position);
+}
+
+fn encode_srgb(l: vec3<f32>) -> vec3<f32> {
+    return select(1.055 * pow(l, vec3<f32>(1.0 / 2.4)) - 0.055, l * 12.92, l <= vec3<f32>(0.0031308));
+}
+
+fn decode_srgb(g: vec3<f32>) -> vec3<f32> {
+    return select(pow((g + 0.055) / 1.055, vec3<f32>(2.4)), g / 12.92, g <= vec3<f32>(0.04045));
 }
