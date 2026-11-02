@@ -111,7 +111,6 @@ fn load_transport_models(
                     world_pos: Vec3::ZERO,
                     entity_id: Some(world.id),
                     world_transform: None,
-                    water: None,
                     lod: None,
                     door: None,
                     slot: 0,

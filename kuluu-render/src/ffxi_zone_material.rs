@@ -259,7 +259,7 @@ struct ZoneInstanceBuffers {
 
 /// Zone materials whose instance buffers need (re)writing, gathered per frame
 /// in the main world: the tracked asset events plus the untracked tint/uv
-/// writers (`scroll_gen_water_uv`, `scroll_water_uv`, `drive_zone_clouds`) that
+/// writers (`scroll_water_uv`, `drive_zone_clouds`) that
 /// skip `Assets::get_mut` to keep their bind groups. The extract-side upload
 /// visits only these instead of every material in the zone.
 #[derive(Resource, Default)]

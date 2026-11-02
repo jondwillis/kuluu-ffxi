@@ -153,7 +153,6 @@ pub(super) fn apply_slash_outcome(
                 world_pos: bevy_pos,
                 entity_id,
                 world_transform: None,
-                water: None,
                 lod: None,
                 door: None,
                 slot: kuluu_render::dat_mzb::ZONE_SLOT_MAIN,

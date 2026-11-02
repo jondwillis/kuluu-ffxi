@@ -3005,7 +3005,6 @@ fn spawn_mzb_overlay(
                     world_pos: Vec3::ZERO,
                     entity_id: None,
                     world_transform: Some(offset * s.bevy_transform),
-                    water: None,
                     light_bindings: s.light_bindings,
                     area_id: s.area_id,
                     lod: s.lod,

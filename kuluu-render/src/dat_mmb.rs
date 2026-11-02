@@ -14,7 +14,7 @@ use ffxi_dat::mmb::{parse_models, MmbHeader};
 use ffxi_dat::texture::{decode_texture, DecodedTexture};
 use ffxi_dat::{mmb, walk, ChunkKind, DatRoot};
 
-use crate::ffxi_zone_material::{FfxiZoneMaterial, ZoneMaterialTouched};
+use crate::ffxi_zone_material::FfxiZoneMaterial;
 use crate::graphics_settings::GraphicsSettings;
 use crate::look_resolver::dispatch_look_driven_models;
 use crate::scene::TrackedEntities;
@@ -121,25 +121,6 @@ pub struct AppliedTextureFiltering {
     pub anisotropy: Option<u16>,
 }
 
-// A generator-driven water sheet (ffxi-dat Generator::parse_model_spawn): the
-// broad canal/harbor water (e.g. Port Windurst tshimonosea1/2) is instanced by a
-// zone Generator, not the MZB object list, and carries its own translucent tint
-// (alpha < 1) and per-layer UV-scroll velocity. When a LoadMmbRequest carries
-// this, the spawned submeshes render blended with the tint and scroll their UVs.
-#[derive(Debug, Clone, Copy)]
-pub struct GenWater {
-    pub tint: Vec4,
-    pub uv_scroll: Vec2,
-    /// World-space AABB of the transformed sheet (MMB header bounds × the
-    /// generator transform), used to suppress the placeholder MZB water plane
-    /// where the retail sheet already covers the surface.
-    pub world_min: Vec3,
-    pub world_max: Vec3,
-    /// The sheet is a generator element like any other, so it ranks in the transparent
-    /// sort by retail's element key (element_sort.rs), not by its mesh alone.
-    pub sort_bias: f32,
-}
-
 #[derive(Message, Debug, Clone, Copy)]
 pub struct LoadMmbRequest {
     pub area_id: u32,
@@ -153,8 +134,6 @@ pub struct LoadMmbRequest {
 
     pub world_transform: Option<Mat4>,
 
-    pub water: Option<GenWater>,
-
     pub lod: Option<crate::dat_mzb::ZoneMeshLod>,
 
     pub door: Option<crate::zone_doors::ZoneDoorLeaf>,
@@ -167,39 +146,6 @@ pub struct LoadMmbRequest {
     /// `MmbPlacement::sub_area_link`; 0 for everything that is not the exterior
     /// shell of an interior.
     pub sub_area_link: u32,
-}
-
-// Animates one generator water sheet's UV scroll. Each sheet owns its material
-// (never the shared cache), so the two stacked Port Windurst layers scroll at
-// their own velocities. uv_offset flows to the GPU through FfxiZoneMaterial's
-// persistent instance buffer; get_mut_untracked avoids rebuilding the bind group
-// every frame (same pattern as scroll_water_uv / zone_clouds).
-#[derive(Component)]
-pub struct GenWaterScroll {
-    pub material: Handle<FfxiZoneMaterial>,
-    pub uv_scroll: Vec2,
-}
-
-pub fn scroll_gen_water_uv(
-    time: Res<Time>,
-    q: Query<&GenWaterScroll>,
-    mut materials: ResMut<Assets<FfxiZoneMaterial>>,
-    mut touched: ResMut<ZoneMaterialTouched>,
-) {
-    // The generator's 0x27/0x28 velocity is UV per retail frame, not per second
-    // (research/xim TextureCoordinateUpdater; same convention as zone_clouds
-    // drift_clouds) — raw seconds scrolls the sea 30× too slow to perceive.
-    let t = time.elapsed_secs() * crate::scheduler_runtime::RETAIL_FPS;
-    for gw in q.iter() {
-        if let Some(mat) = materials.get_mut_untracked(&gw.material) {
-            // fract keeps the offset small for f32 precision over long sessions;
-            // the texture repeats so a whole-tile jump is invisible.
-            let u = (gw.uv_scroll.x * t).fract();
-            let v = (gw.uv_scroll.y * t).fract();
-            mat.uv_offset = Vec4::new(u, v, 0.0, 0.0);
-            touched.mark(gw.material.id());
-        }
-    }
 }
 
 /// Keeps static placements out of the sun's shadow pass unless
@@ -295,7 +241,6 @@ impl Plugin for DatOverlayPlugin {
                     crate::dat_mzb::select_zone_mmb_lod,
                     crate::dat_mzb::apply_sub_area_shell_visibility,
                     crate::dat_mzb::apply_zone_geom_visibility,
-                    scroll_gen_water_uv,
                 ),
             )
             .add_systems(
@@ -796,92 +741,49 @@ pub fn process_load_mmb_requests(
                         sky_canopy: crate::ffxi_zone_material::SkyCanopyChain::Off,
                     };
 
-                    // Generator water (sea sheets): force the translucent blend
-                    // path and apply the generator tint (alpha < 1). Each water
-                    // sheet gets its OWN material (never the shared cache) so its
-                    // per-layer UV-scroll animates independently.
-                    let mat_handle = if let Some(w) = req.water {
-                        materials.add(
-                            FfxiZoneMaterial::new(
-                                sub_texture,
-                                crate::skinned_ffxi_material::FfxiMaterialFlags {
-                                    flags: Vec4::new(
-                                        has_texture,
-                                        1.0,
-                                        crate::ffxi_zone_material::ZONE_FLAG_FOGGED,
-                                        0.0,
-                                    ),
-                                },
-                                w.tint,
-                                Vec4::ZERO,
-                                AlphaMode::Blend,
-                                crate::ffxi_zone_material::FfxiZoneMaterialKey {
-                                    back_face_culling: false,
-                                    mirrored,
-                                    z_bias_level: 0,
-                                    depth_write: false,
-                                    generator_stage_chain: true,
-                                    sky_canopy: crate::ffxi_zone_material::SkyCanopyChain::Off,
-                                },
-                            )
-                            .with_sort_depth_bias(w.sort_bias),
-                        )
-                    } else {
-                        handle_cache
-                            .material
-                            .entry((
-                                cache_key.0,
-                                cache_key.1,
-                                cache_key.2,
-                                mirrored,
-                                req.light_bindings,
-                                req.area_id,
-                            ))
-                            .or_insert_with(|| {
-                                materials.add(
-                                    FfxiZoneMaterial::new(
-                                        sub_texture,
-                                        crate::skinned_ffxi_material::FfxiMaterialFlags {
-                                            flags: Vec4::new(
-                                                has_texture,
-                                                blend_flag,
-                                                crate::ffxi_zone_material::ZONE_FLAG_FOGGED,
-                                                discard_threshold,
-                                            ),
-                                        },
-                                        Vec4::ONE,
-                                        Vec4::ZERO,
-                                        alpha_mode,
-                                        render_key,
-                                    )
-                                    .with_light_bindings(req.light_bindings)
-                                    .with_area(req.area_id),
+                    let mat_handle = handle_cache
+                        .material
+                        .entry((
+                            cache_key.0,
+                            cache_key.1,
+                            cache_key.2,
+                            mirrored,
+                            req.light_bindings,
+                            req.area_id,
+                        ))
+                        .or_insert_with(|| {
+                            materials.add(
+                                FfxiZoneMaterial::new(
+                                    sub_texture,
+                                    crate::skinned_ffxi_material::FfxiMaterialFlags {
+                                        flags: Vec4::new(
+                                            has_texture,
+                                            blend_flag,
+                                            crate::ffxi_zone_material::ZONE_FLAG_FOGGED,
+                                            discard_threshold,
+                                        ),
+                                    },
+                                    Vec4::ONE,
+                                    Vec4::ZERO,
+                                    alpha_mode,
+                                    render_key,
                                 )
-                            })
-                            .clone()
-                    };
+                                .with_light_bindings(req.light_bindings)
+                                .with_area(req.area_id),
+                            )
+                        })
+                        .clone();
 
                     let mut child = commands.spawn((
                         MmbOverlay,
                         Mesh3d(mesh_handle),
-                        MeshMaterial3d(mat_handle.clone()),
+                        MeshMaterial3d(mat_handle),
                         Transform::default(),
                         ChildOf(parent),
                     ));
 
                     if let Some(door) = req.door {
                         child.insert(crate::zone_doors::ZoneDoorMesh(door));
-                    }
-
-                    if let Some(w) = req.water {
-                        child.insert((
-                            GenWaterScroll {
-                                material: mat_handle,
-                                uv_scroll: Vec2::from_array([w.uv_scroll.x, w.uv_scroll.y]),
-                            },
-                            bevy::light::NotShadowCaster,
-                            bevy::light::NotShadowReceiver,
-                        ));
                     }
 
                     if is_static_placement {
@@ -1143,7 +1045,6 @@ mod tests {
             world_pos: Vec3::ZERO,
             entity_id: None,
             world_transform: Some(Mat4::from_translation(pos)),
-            water: None,
             lod: None,
             door: None,
             slot: crate::dat_mzb::ZONE_SLOT_MAIN,
@@ -1161,7 +1062,6 @@ mod tests {
             world_pos: pos,
             entity_id: Some(7),
             world_transform: None,
-            water: None,
             lod: None,
             door: None,
             slot: crate::dat_mzb::ZONE_SLOT_MAIN,
