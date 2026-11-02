@@ -34,6 +34,13 @@ const FILL_OPAQUE_AT_PERCENT: f32 = 60.0;
 const MENU_FILL_TOP: Color = Color::srgba(22.0 / 255.0, 22.0 / 255.0, 52.0 / 255.0, 0.73);
 const MENU_FILL_OPAQUE: Color = Color::srgb(25.0 / 255.0, 24.0 / 255.0, 60.0 / 255.0);
 const MENU_FILL_BOTTOM: Color = Color::srgb(37.0 / 255.0, 36.0 / 255.0, 89.0 / 255.0);
+/// Unfocused menu windows (the trade partner box): the same texture under a
+/// gray vertex gradient, 0x31414141 to 0x91808080 against the focused
+/// 0x61313141 to 0xC0616180. The stops scale the menu fill by that ratio.
+const UNFOCUSED_FILL_TOP: Color = Color::srgba(29.0 / 255.0, 29.0 / 255.0, 52.0 / 255.0, 0.37);
+const UNFOCUSED_FILL_MID: Color = Color::srgba(33.0 / 255.0, 32.0 / 255.0, 60.0 / 255.0, 0.59);
+const UNFOCUSED_FILL_OPAQUE: Color = Color::srgb(46.0 / 255.0, 45.0 / 255.0, 84.0 / 255.0);
+const UNFOCUSED_FILL_BOTTOM: Color = Color::srgb(49.0 / 255.0, 48.0 / 255.0, 89.0 / 255.0);
 /// Dark scanline row overlay; over the bright row it gives the measured
 /// (31, 22, 68) of the reference Solo frame.
 const SCANLINE: [u8; 4] = [17, 0, 53, 128];
@@ -72,6 +79,16 @@ impl PanelChrome {
             (MENU_FILL_TOP, 0.0),
             (MENU_FILL_OPAQUE, 31.0),
             (MENU_FILL_BOTTOM, 100.0),
+        ],
+        ..Self::PLAIN
+    };
+    /// A menu window body drawn unfocused, which is translucent to 87%.
+    pub const MENU_UNFOCUSED: Self = Self {
+        fill: &[
+            (UNFOCUSED_FILL_TOP, 0.0),
+            (UNFOCUSED_FILL_MID, 31.0),
+            (UNFOCUSED_FILL_OPAQUE, 87.0),
+            (UNFOCUSED_FILL_BOTTOM, 100.0),
         ],
         ..Self::PLAIN
     };
@@ -168,6 +185,12 @@ impl FromWorld for ScanlineTexture {
 pub fn menu_frame() -> (Node, BackgroundColor, (BorderColor, PanelChrome)) {
     let (node, fill, border) = crate::hud::style::window_frame();
     (node, fill, (border, PanelChrome::MENU))
+}
+
+/// [`menu_frame`] with the unfocused window body.
+pub fn unfocused_menu_frame() -> (Node, BackgroundColor, (BorderColor, PanelChrome)) {
+    let (node, fill, border) = crate::hud::style::window_frame();
+    (node, fill, (border, PanelChrome::MENU_UNFOCUSED))
 }
 
 /// Resting frame edge for panels that recolor their frame for state.

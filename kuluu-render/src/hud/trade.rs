@@ -990,8 +990,8 @@ fn spawn_coin(p: &mut ChildSpawnerCommands) {
 /// The partner section: name and gil, then the partner's 2x4 cells, which
 /// never take the cursor (zdd10-player-trade a/71).
 fn spawn_partner_box(p: &mut ChildSpawnerCommands, placeholder: &Handle<Image>) {
-    use crate::hud::chrome::menu_frame;
-    let (mut n, bg, bd) = menu_frame();
+    // The reference draws the partner box as an unfocused window.
+    let (mut n, bg, bd) = crate::hud::chrome::unfocused_menu_frame();
     n.width = Val::Px(GRID_BOX_PX);
     n.flex_direction = FlexDirection::Column;
     n.row_gap = Val::Px(2.0);
