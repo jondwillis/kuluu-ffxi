@@ -600,10 +600,6 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             .after(input::handle_input_system)
             .before(text_input::text_input_system),
     );
-    // Enhanced KO countdown: an observer only; selection by build feature
-    // until client profiles exist (kuluu-next-7m8.11).
-    #[cfg(feature = "enhanced-death-countdown")]
-    app.add_plugins(kuluu_render::hud::death_countdown::DeathCountdownPlugin);
     app.add_plugins((
         ViewerCorePlugin::<NativeSource>::default(),
         HudPlugin,

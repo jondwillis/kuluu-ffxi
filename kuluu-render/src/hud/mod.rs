@@ -11,8 +11,6 @@ pub mod check_view;
 pub mod chrome;
 pub mod command_menu;
 pub mod compass;
-#[cfg(feature = "enhanced-death-countdown")]
-pub mod death_countdown;
 pub mod death_prompt;
 pub mod delivery;
 pub mod detail_badges;

@@ -102,7 +102,7 @@ Do not count a visible row as a working capability.
 | Check target | `check_view.rs` | Target equipment and View Wares entry. Complete unavailable/privacy/target-loss behavior unverified. |
 | Browse bazaar | `bazaar_view.rs` | Wares, quantities, and exit path exist. This is distinct from own Bazaar management. |
 | Full-screen map | `map_screen.rs`, minimap providers | Map commands, markers/editor, Wide Scan, Change Map, zoom, alternate floors. Optional enhanced radar/markers need explicit composition: `7m8.20`. |
-| Death prompt | `death_prompt.rs`, optional `death_countdown.rs` | Decision and countdown presentation need independent owners: `7m8.28`. |
+| Death prompt | `death_prompt.rs` | Decision and countdown presentation need independent owners: `7m8.28`. |
 | Fishing interaction | `self_fishing.rs`, native fishing input | Modal controls and result presentation; lifecycle and optional omission: `7m8.10`, `rdi`. |
 | Logout/shutdown | session bridge, optional `logout_countdown.rs` | Decisions, authoritative countdown chat, and optional banner: `7m8.29`. Delivery-open shutdown remains `2yb`. |
 
