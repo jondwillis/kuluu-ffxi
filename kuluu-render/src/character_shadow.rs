@@ -35,6 +35,7 @@ use crate::dat_mzb::MzbCollisionGeometry;
 use crate::ffxi_actor_render::FfxiActorMeshChild;
 use crate::scene::BakedActor;
 use crate::sun_moon::{IsMoon, IsSun};
+use crate::weather::ZoneDirectionalLighting;
 
 /// Render layer that holds only the player's own actor meshes, for the silhouette camera.
 pub const CHARACTER_SHADOW_LAYER: usize = 5;
@@ -477,13 +478,23 @@ fn tag_silhouette_meshes(
     }
 }
 
-/// The light the actors are lit by, as a unit vector toward it.
+/// The light the actors are lit by, as a unit vector toward it. Retail follows that
+/// light's direction even while its colour is black, so the zone's model light is used
+/// whenever the weather records supply one. Zones without records fall back to the lit
+/// procedural sun, then moon.
 fn toward_light(
+    zone: Option<&ZoneDirectionalLighting>,
     lights: &Query<
         (&DirectionalLight, &GlobalTransform, Has<IsSun>),
         Or<(With<IsSun>, With<IsMoon>)>,
     >,
 ) -> Vec3 {
+    if let Some(dir) = zone
+        .filter(|z| z.valid)
+        .and_then(|z| z.model_dir.try_normalize())
+    {
+        return dir;
+    }
     let lit = |want_sun: bool| {
         lights
             .iter()
@@ -501,6 +512,7 @@ fn update_character_shadows(
     geom: Option<Res<MzbCollisionGeometry>>,
     time: Res<Time>,
     mut meshes: ResMut<Assets<Mesh>>,
+    zone_lighting: Option<Res<ZoneDirectionalLighting>>,
     lights: Query<
         (&DirectionalLight, &GlobalTransform, Has<IsSun>),
         Or<(With<IsSun>, With<IsMoon>)>,
@@ -537,7 +549,7 @@ fn update_character_shadows(
     };
     let eye = eye.translation();
     let ticks = time.delta_secs() * TICKS_PER_SECOND;
-    let light = toward_light(&lights);
+    let light = toward_light(zone_lighting.as_deref(), &lights);
 
     // World bounds of each actor's drawn meshes.
     let mut bounds: HashMap<Entity, (Vec3, Vec3)> = HashMap::new();
@@ -645,6 +657,49 @@ fn set_shown(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_model_light_steers_the_shadow_even_with_a_dark_sun() {
+        use bevy::ecs::system::RunSystemOnce;
+        let mut world = World::new();
+        world.spawn((
+            IsSun,
+            DirectionalLight {
+                illuminance: 0.0,
+                ..default()
+            },
+            GlobalTransform::from(
+                Transform::from_xyz(0.0, 1.0, 0.0).looking_at(Vec3::ZERO, Vec3::X),
+            ),
+        ));
+        world.insert_resource(ZoneDirectionalLighting {
+            valid: true,
+            model_dir: Vec3::new(-0.966, 0.259, 0.0),
+            ..default()
+        });
+        let dir = world
+            .run_system_once(
+                |zone: Option<Res<ZoneDirectionalLighting>>,
+                 lights: Query<
+                    (&DirectionalLight, &GlobalTransform, Has<IsSun>),
+                    Or<(With<IsSun>, With<IsMoon>)>,
+                >| toward_light(zone.as_deref(), &lights),
+            )
+            .unwrap();
+        assert!(dir.distance(Vec3::new(-0.966, 0.259, 0.0).normalize()) < 1e-4);
+
+        world.resource_mut::<ZoneDirectionalLighting>().valid = false;
+        let fallback = world
+            .run_system_once(
+                |zone: Option<Res<ZoneDirectionalLighting>>,
+                 lights: Query<
+                    (&DirectionalLight, &GlobalTransform, Has<IsSun>),
+                    Or<(With<IsSun>, With<IsMoon>)>,
+                >| toward_light(zone.as_deref(), &lights),
+            )
+            .unwrap();
+        assert_eq!(fallback, Vec3::Y);
+    }
 
     #[test]
     fn gray_fades_48_per_yalm_from_0x60() {
