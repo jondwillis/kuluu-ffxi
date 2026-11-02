@@ -73,6 +73,7 @@ fn resolve_menu_entry(kind: MenuKind, label: &str) -> MenuDispatch {
         (MenuKind::Search, label) => MenuDispatch::NotImplemented(label.to_string()),
         // The port's Advanced row holds the native settings page; original
         // categories wait for observed field semantics (kuluu-next-rmo).
+        (MenuKind::ConfigCategories, "Graphics") => MenuDispatch::OpenSubmenu(MenuKind::Graphics),
         (MenuKind::ConfigCategories, kuluu_render::hud::menu::CONFIG_ADVANCED) => {
             MenuDispatch::OpenSubmenu(MenuKind::Config)
         }
@@ -1749,7 +1750,10 @@ mod menu_key_tests {
             );
             assert_eq!(stack.current().unwrap().cursor, 8);
             if profile == CommandMenuProfile::Enhanced {
-                stack.current_mut().unwrap().cursor = 24;
+                stack.push(MenuKind::ConfigCategories);
+                stack.current_mut().unwrap().cursor = kuluu_render::hud::menu::entries_for(
+                    MenuKind::ConfigCategories, false, &harness.dynamic,
+                ).iter().position(|label| *label == "Graphics").unwrap();
                 harness.key(
                     &Key::Enter,
                     KeyCode::Enter,
@@ -2292,5 +2296,25 @@ mod menu_dispatch_tests {
             Some(S::Spell(1))
         );
         assert_eq!(sub_target_action_for(A::Dismount), None);
+    }
+}
+
+#[cfg(test)]
+mod config_graphics_tests {
+    use super::*;
+
+    #[test]
+    fn graphics_and_advanced_keep_distinct_config_routes() {
+        assert_eq!(
+            resolve_menu_entry(MenuKind::ConfigCategories, "Graphics"),
+            MenuDispatch::OpenSubmenu(MenuKind::Graphics)
+        );
+        assert_eq!(
+            resolve_menu_entry(
+                MenuKind::ConfigCategories,
+                kuluu_render::hud::menu::CONFIG_ADVANCED
+            ),
+            MenuDispatch::OpenSubmenu(MenuKind::Config)
+        );
     }
 }

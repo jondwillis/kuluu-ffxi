@@ -528,6 +528,14 @@ pub fn page_cursor(cursor: usize, entry_count: usize, rows: usize, forward: bool
 /// (Config/Graphics/GraphicsDlss) — callers that need those rows use
 /// `entries_for`, which resolves them through `settings_rows`.
 pub fn entry_label(kind: MenuKind, idx: usize, dynamic: &DynamicMenu) -> &str {
+    if kind == MenuKind::ConfigCategories {
+        return dynamic
+            .root
+            .config_entries()
+            .get(idx)
+            .copied()
+            .unwrap_or("<unknown>");
+    }
     if kind == MenuKind::Root {
         return dynamic
             .root
@@ -608,6 +616,9 @@ pub fn entries_for(
     dlss_supported: bool,
     dynamic: &DynamicMenu,
 ) -> Vec<&'static str> {
+    if kind == MenuKind::ConfigCategories {
+        return dynamic.root.config_entries().to_vec();
+    }
     if kind == MenuKind::Root {
         return dynamic.root.entries().to_vec();
     }
@@ -2058,19 +2069,30 @@ mod tests {
     #[test]
     fn enhanced_rendering_uses_the_same_rows_as_labels_and_mouse_viewport() {
         use super::super::command_menu::{CommandMenuModelPlugin, CommandMenuProfile};
-        let mut app = root_menu_app(24);
+        let mut app = root_menu_app(18);
         app.add_plugins(CommandMenuModelPlugin {
             profile: CommandMenuProfile::Enhanced,
         });
         app.update();
         let rows = visible_rows(&mut app);
-        assert_eq!(rows[10].1, " Shut Down");
+        assert_eq!(rows[6].1, ">Config");
         assert_eq!(rows[11].1, " Log Out");
-        assert_eq!(rows[12].1, ">Graphics");
+        assert!(!rows.iter().any(|(_, label)| label.contains("Graphics")));
         let dynamic = app.world().resource::<DynamicMenu>();
-        assert_eq!(entry_label(MenuKind::Root, 24, dynamic), "Graphics");
-        assert_eq!(entries_for(MenuKind::Root, false, dynamic)[24], "Graphics");
-        assert_eq!(resolve_viewport(MenuKind::Root, 24, dynamic, false).1, 12);
+        let config = entries_for(MenuKind::ConfigCategories, false, dynamic);
+        let graphics = config
+            .iter()
+            .position(|label| *label == "Graphics")
+            .unwrap();
+        assert_eq!(
+            entry_label(MenuKind::ConfigCategories, graphics, dynamic),
+            "Graphics"
+        );
+        assert_eq!(
+            entry_count(MenuKind::ConfigCategories, dynamic, false),
+            config.len()
+        );
+        assert_eq!(resolve_viewport(MenuKind::Root, 18, dynamic, false).1, 12);
     }
 
     #[test]

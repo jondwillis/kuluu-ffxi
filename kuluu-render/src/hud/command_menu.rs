@@ -172,6 +172,7 @@ impl Plugin for CommandMenuModelPlugin {
 #[derive(Debug, Clone)]
 pub(crate) struct RootMenuModel {
     entries: Vec<&'static str>,
+    config_entries: Vec<&'static str>,
 }
 
 impl Default for RootMenuModel {
@@ -182,18 +183,30 @@ impl Default for RootMenuModel {
 
 impl RootMenuModel {
     fn new(profile: CommandMenuProfile) -> Self {
-        let mut entries = ROOT_ENTRIES.to_vec();
+        let entries = ROOT_ENTRIES
+            .iter()
+            .copied()
+            .chain(
+                (profile == CommandMenuProfile::Enhanced && cfg!(feature = "debug-menu"))
+                    .then_some("Debug"),
+            )
+            .collect();
+        let mut config_entries = super::menu::CONFIG_CATEGORY_ENTRIES.to_vec();
         if profile == CommandMenuProfile::Enhanced {
-            // Append host settings without shifting any observed page-two row.
-            entries.push("Graphics");
-            #[cfg(feature = "debug-menu")]
-            entries.push("Debug");
+            config_entries.push("Graphics");
         }
-        Self { entries }
+        Self {
+            entries,
+            config_entries,
+        }
     }
 
     pub(crate) fn entries(&self) -> &[&'static str] {
         &self.entries
+    }
+
+    pub(crate) fn config_entries(&self) -> &[&'static str] {
+        &self.config_entries
     }
 
     pub(crate) fn page_bounds(&self, cursor: usize) -> (usize, usize) {
@@ -296,8 +309,9 @@ mod tests {
             assert_eq!(entry_count(MenuKind::Magic, dynamic, false), 1);
             assert_eq!(entry_label(MenuKind::Root, 20, dynamic), "Current Time");
             let extensions = &dynamic.root.entries()[24..];
+            assert!(!extensions.contains(&"Graphics"));
             assert_eq!(
-                extensions.contains(&"Graphics"),
+                dynamic.root.config_entries().contains(&"Graphics"),
                 profile == CommandMenuProfile::Enhanced
             );
             #[cfg(feature = "debug-menu")]

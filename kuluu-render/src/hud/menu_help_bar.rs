@@ -295,6 +295,7 @@ fn party_entry_help(label: &str) -> &'static str {
 /// artifacts/rmo-config-20261030 frames 06 and 101-113).
 fn config_category_help(label: &str) -> &'static str {
     match label {
+        "Graphics" => "Adjust graphics settings.",
         "Gameplay" => "Adjust in-game settings exclusive to FINAL FANTASY XI.",
         "Chat Filters" => "Adjust the filter settings for text in the log window.",
         "Font Colors" => "Adjust the color of different types of text in the log window.",
