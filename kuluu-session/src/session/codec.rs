@@ -450,6 +450,18 @@ pub fn build_subpacket_equip_set(
     buf
 }
 
+/// Query stats after applying the gear action in the same ordered datagram.
+pub(crate) fn build_equip_and_status_request(
+    sync: u16,
+    container_index: u8,
+    equip_slot: u8,
+    container: u8,
+) -> (Vec<u8>, u16) {
+    let mut payload = build_subpacket_equip_set(sync, container_index, equip_slot, container);
+    payload.extend(build_subpacket_clistatus(sync.wrapping_add(1)));
+    (payload, sync.wrapping_add(2))
+}
+
 /// GP_CLI_COMMAND_ITEM_STACK, vendor/server/src/map/packets/c2s/0x03a_item_stack.h:
 /// `uint32_t Category` (container id) after the 4-byte subpacket header, so 8 bytes
 /// total (size_words = 2). The server consolidates same-id partial stacks.
@@ -1162,6 +1174,24 @@ pub(crate) fn build_subpacket_pos(
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn equipment_batch_orders_status_after_equip_and_advances_both_sequences() {
+        for (sequence, index, slot, container) in [(12, 5, 0, 0), (u16::MAX, 0, 5, 0)] {
+            let (payload, next) = build_equip_and_status_request(sequence, index, slot, container);
+            let packets: Vec<_> = ffxi_proto::framing::walk_sub_packets(&payload)
+                .collect::<Result<_, _>>()
+                .unwrap();
+            assert_eq!(packets.len(), 2);
+            assert_eq!(packets[0].opcode, ffxi_proto::map::c2s::EQUIP_SET);
+            assert_eq!(packets[0].sequence, sequence);
+            assert_eq!(packets[0].data, &[index, slot, container, 0]);
+            assert_eq!(packets[1].opcode, ffxi_proto::map::c2s::CLISTATUS);
+            assert_eq!(packets[1].sequence, sequence.wrapping_add(1));
+            assert_eq!(packets[1].data, &[0, 0, 0, 0]);
+            assert_eq!(next, sequence.wrapping_add(2));
+        }
+    }
 
     /// Body bytes after the 4-byte header, from the reference capture
     /// (artifacts/hud-baseline-20261028/party-packets, kuluu-next-5te).

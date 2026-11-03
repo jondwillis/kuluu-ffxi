@@ -4225,13 +4225,13 @@ async fn keepalive_loop(
                         equip_slot,
                     }) => {
 
-                        let payload = build_subpacket_equip_set(
+                        let (payload, next_seq) = build_equip_and_status_request(
                             sub_seq,
                             container_index,
                             equip_slot,
                             container,
                         );
-                        sub_seq = sub_seq.wrapping_add(1);
+                        sub_seq = next_seq;
                         if let Err(e) = map
                             .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
                             .await
@@ -4239,6 +4239,19 @@ async fn keepalive_loop(
                             tracing::warn!(error = %e, "equip_set send failed");
                             let _ = event_tx.send(AgentEvent::Error {
                                 message: format!("equip_set send: {e}"),
+                            });
+                        }
+                    }
+                    Some(AgentCommand::RequestCharacterStatus) => {
+                        let payload = build_subpacket_clistatus(sub_seq);
+                        sub_seq = sub_seq.wrapping_add(1);
+                        if let Err(e) = map
+                            .send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq)
+                            .await
+                        {
+                            tracing::warn!(error = %e, "character status request failed");
+                            let _ = event_tx.send(AgentEvent::Error {
+                                message: format!("character status request: {e}"),
                             });
                         }
                     }

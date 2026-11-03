@@ -13,6 +13,7 @@ pub mod dev_diagnostics;
 pub mod diagnostics_plugins;
 pub mod engage;
 pub mod entity_list_hud;
+pub mod equipment_status;
 pub mod exit_watchdog;
 pub mod fishing;
 mod gamepad_input;
@@ -581,6 +582,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     app.add_plugins((
         key_items::KeyItemsUiPlugin,
         currencies::CurrenciesUiPlugin,
+        equipment_status::EquipmentStatusPlugin,
         text_input::DialogUiPlugin,
         text_input::ChatInputPlugin,
         text_input::DeathUiPlugin,

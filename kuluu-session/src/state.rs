@@ -3837,6 +3837,9 @@ pub enum AgentCommand {
 
     Snapshot,
 
+    /// Refresh the authoritative local character stats and related status blocks.
+    RequestCharacterStatus,
+
     /// Focus-less GUI driving (kuluu-0pof): hold a simulated movement input
     /// (`forward`/`strafe` in {-1,0,1}) for `duration_ms`, fed through the same
     /// `input.rs` path as WASD. Intercepted by the socket decoder, never

@@ -35,7 +35,15 @@ Reopening clamps that row to the new candidate count, including the Storage Opti
 Leaving Equipment resets candidate focus and storage.
 Pointer activation remains under investigation; the recorded focus specification comes from keyboard observations.
 
+Equipment requests authoritative character status when it opens.
+Candidate and storage submenus share that session and do not poll status again.
+Every gear action sends its equipment request before a status query in the same ordered datagram.
+Server replies refresh Attack, Defense, attributes, and resistances through the existing snapshot path.
+Closing Equipment or leaving the zone cancels a pending entry query.
+The reference trial confirms Attack and Defense changes; nonzero resistance changes remain unobserved.
+
 Evidence uses reference commit `feca21f0ad3393a44d6b87f328949f805cecd60e` and the unmodified retail UI assets at 1280×720.
 Fresh executable identity, settings, fixture identities, and captures are under `artifacts/equipment-order-20261103`.
 Instance-selection evidence is under `artifacts/equipment-identity-20261103`.
 Focus-return evidence is under `artifacts/equipment-focus-20261103`.
+Combat-stat evidence is under `artifacts/equipment-stats-20261103`.

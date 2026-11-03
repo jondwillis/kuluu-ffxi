@@ -2538,6 +2538,7 @@ fn _agentcommand_is_additive_only(x: &AgentCommand) {
         AgentCommand::Disconnect { .. } => (),
         AgentCommand::ReqLogout { .. } => (),
         AgentCommand::Snapshot { .. } => (),
+        AgentCommand::RequestCharacterStatus { .. } => (),
         AgentCommand::DebugDrive { .. } => (),
         AgentCommand::DebugHeights { .. } => (),
         AgentCommand::Screenshot { .. } => (),
