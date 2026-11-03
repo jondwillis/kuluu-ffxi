@@ -16,8 +16,12 @@ The launcher baseline profile, retail DATs, empty overrides and disabled renderi
 
 During cold Readability arrival, the matched model draw set changed from zero to all 54 calls in one frame. These calls retained disabled alpha blending, enabled depth tests and writes, and no culling. The rendered back-facing head did not expose its face through its hair. The native alpha-blended arrival reproduced that defect before this correction.
 
+During the first 15 observed actor frames, those opaque meshes target an actor intermediate surface. A full-screen quad fades the finished image into the scene. Composite vertex alpha advances from 8 to 120 in increments of 8, with doubled modulation and source-alpha blending. The next frame draws the actor directly into the scene. This resolves self-occlusion before applying appearance opacity.
+
 The Home Point capture exercised a non-humanoid model with authored additive generators. Its generated geometry remains separate from ordinary mesh arrival.
 
-Equipment changes also switched all matched raw model calls together. The final image showed a short whole-actor transition despite opaque raw mesh states. That presentation requires separate investigation. This contract does not claim matched equipment-transition timing, final compositing, or all DAT rendering behavior.
+Equipment changes also switched all matched raw model calls together and repeated the same composited fade. The observed replacement was absent for 26 or 23 frames before the complete new draw set appeared.
+
+Native publication currently starts directly opaque. The correction establishes readiness and occlusion safety; it does not implement the reference's whole-actor compositor. Startup and equipment-transition presentation remain separate fidelity acceptance. This contract does not claim matched transition timing or all DAT rendering behavior.
 
 Local capture provenance and images are under `artifacts/actor-arrival-20261103`. Screenshot times describe host requests rather than exact render-frame timestamps.
