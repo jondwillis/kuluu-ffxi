@@ -233,6 +233,8 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                 position_type: PositionType::Absolute,
                 top: Val::Px(48.0),
                 left: Val::Px(crate::hud::style::HUD_MARGIN_PX),
+                right: Val::Px(crate::hud::style::HUD_MARGIN_PX),
+                max_width: Val::Px(STATUS_WIDTH + PANE_WIDTH * 2.0),
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::FlexStart,
                 display: Display::None,
@@ -262,6 +264,8 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
             });
             root.spawn(Node {
                 flex_direction: FlexDirection::Column,
+                flex_grow: 1.0,
+                min_width: Val::Px(0.0),
                 ..default()
             })
             .with_children(|right| {
@@ -340,10 +344,13 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                 }
                             });
                         upper
-                            .spawn((
-                                EquipStorageBox,
-                                equipment_frame(PANE_WIDTH, Some(UPPER_HEIGHT)),
-                            ))
+                            .spawn((EquipStorageBox, {
+                                let (mut node, background, border) =
+                                    equipment_frame(PANE_WIDTH, Some(UPPER_HEIGHT));
+                                node.flex_shrink = 1.0;
+                                node.min_width = Val::Px(0.0);
+                                (node, background, border)
+                            }))
                             .with_children(|storage| {
                                 storage
                                     .spawn(Node {
@@ -414,6 +421,7 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                     .spawn({
                         let (mut node, background, border) =
                             equipment_frame(PANE_WIDTH * 2.0, None);
+                        node.width = Val::Percent(100.0);
                         node.padding = UiRect::axes(Val::Px(8.0), Val::Px(3.0));
                         node.min_height = Val::Px(56.0);
                         (node, background, border)
