@@ -130,6 +130,12 @@ pub struct DatCelestials {
     pub active: bool,
 }
 
+// Whether the active weather's celestial set (weat/<type>, with retail's suny fallback) carries
+// a moon. Retail draws the moon only from that set, so a weather without one (Selbina's clod)
+// shows no moon. None until a zone's set has been read, and indoors; the disc is then ungated.
+#[derive(Resource, Default, Clone, Copy, Debug)]
+pub struct WeatherMoon(pub Option<bool>);
+
 fn vana_sky_from_unix(earth_unix: f64) -> VanaSky {
     let earth_since = (earth_unix - EARTH_EPOCH_UNIX as f64).max(0.0);
 
@@ -558,6 +564,12 @@ fn celestial_moon_tint(
     rgb
 }
 
+// The hand-authored disc stands down for the DAT billboards and for a weather set without a
+// moon; an unread set leaves it to the sky alone.
+fn moon_disc_shown(moon_visible: bool, dat_celestials: bool, weather_moon: Option<bool>) -> bool {
+    moon_visible && !dat_celestials && weather_moon.unwrap_or(true)
+}
+
 #[derive(bevy::ecs::system::SystemParam)]
 pub struct SunMoonRenderCfg<'w> {
     pub settings: Res<'w, crate::graphics_settings::GraphicsSettings>,
@@ -566,6 +578,7 @@ pub struct SunMoonRenderCfg<'w> {
     pub zone_weather: Res<'w, crate::weather::ZoneWeather>,
     pub zone_lighting: ResMut<'w, crate::weather::ZoneDirectionalLighting>,
     pub dat_celestials: Res<'w, DatCelestials>,
+    pub weather_moon: Option<Res<'w, WeatherMoon>>,
 }
 
 /// The AnimationTest box's night-fx kill switches (panel checkboxes in
@@ -933,7 +946,11 @@ pub fn sun_moon_system(
     }
 
     let moon_visible = sky.moon_altitude > 0.0 && sky.moon_illumination > 0.02;
-    let disc_shown = moon_visible && !dat_celestials;
+    let disc_shown = moon_disc_shown(
+        moon_visible,
+        dat_celestials,
+        render_cfg.weather_moon.as_ref().and_then(|m| m.0),
+    );
     let moon_world = cam_pos + moon_disc_dir * SKY_RADIUS;
     let disc_count = q_moon_disc.iter().count();
     for (mut disc, mut vis) in q_moon_disc.iter_mut() {
@@ -1107,6 +1124,15 @@ mod tests {
     // them anchors the clock instead of letting `VanaClock::default()` read the
     // wall clock.
     const NOON_VANA_HOUR: f32 = 12.0;
+
+    #[test]
+    fn a_weather_set_without_a_moon_hides_the_disc() {
+        assert!(moon_disc_shown(true, false, Some(true)));
+        assert!(moon_disc_shown(true, false, None));
+        assert!(!moon_disc_shown(true, false, Some(false)));
+        assert!(!moon_disc_shown(false, false, Some(true)));
+        assert!(!moon_disc_shown(true, true, Some(true)));
+    }
 
     #[test]
     fn celestial_shadow_maps_follow_the_active_light_through_day_night_and_indoors() {

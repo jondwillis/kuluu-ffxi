@@ -594,12 +594,21 @@ fn find_star_dir<'a>(weat_type: &'a ChunkNode<'a>) -> Option<&'a ChunkNode<'a>> 
         .find(|c| c.chunk.kind == ChunkKind::Rmp as u8 && c.chunk.name == *b"star")
 }
 
+// The moon and its halo live in weat/<type>/moon (Selbina fine: moon, kasa); clod ships none.
+fn weather_set_has_moon(weat_type: &ChunkNode<'_>) -> bool {
+    weat_type
+        .children
+        .iter()
+        .any(|c| c.chunk.kind == ChunkKind::Rmp as u8 && c.chunk.name == *b"moon")
+}
+
 #[allow(clippy::too_many_arguments)]
 fn rebuild_zone_stars(
     scene_state: Res<crate::snapshot::SceneState>,
     current_weather: Res<crate::weather_fx::CurrentWeather>,
     settings: Res<GraphicsSettings>,
     mut state: ResMut<ZoneStarState>,
+    mut weather_moon: ResMut<crate::sun_moon::WeatherMoon>,
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut images: ResMut<Assets<Image>>,
@@ -619,6 +628,7 @@ fn rebuild_zone_stars(
         commands.entity(e).try_despawn();
     }
     state.key = key;
+    weather_moon.0 = None;
 
     let Some(file_id) = file_id else {
         return;
@@ -632,6 +642,7 @@ fn rebuild_zone_stars(
         Some(n) => n,
         None => return,
     };
+    weather_moon.0 = Some(weather_set_has_moon(weat_type));
     let Some(star_dir) = find_star_dir(weat_type) else {
         return;
     };
@@ -778,6 +789,7 @@ impl Plugin for ZoneCloudsPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<ZoneCloudState>()
             .init_resource::<ZoneStarState>()
+            .init_resource::<crate::sun_moon::WeatherMoon>()
             .add_systems(Update, (rebuild_zone_clouds, drive_zone_clouds).chain())
             .add_systems(Update, (rebuild_zone_stars, drive_zone_stars).chain());
     }
@@ -923,6 +935,28 @@ mod tests {
             let got = elevation(scale, base, r, y);
             assert!((got - want).abs() < 1e-3, "r {r}: {got} vs authored {want}");
         }
+    }
+
+    // Selbina: the clear-sky set carries the moon, the overcast one does not.
+    #[test]
+    fn real_dat_only_weather_sets_with_a_moon_directory_show_the_moon() {
+        const SELBINA: u16 = 248;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let Some(bytes) = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(SELBINA), None)
+            .and_then(|id| read_zone_dat(&root, id))
+        else {
+            return;
+        };
+        let tree = walk_tree(&bytes);
+        let set = |want: WeatherTypeId| {
+            find_weat_type(&tree, want)
+                .filter(|n| n.chunk.name == want)
+                .map(weather_set_has_moon)
+        };
+        assert_eq!(set(*b"fine"), Some(true));
+        assert_eq!(set(*b"clod"), Some(false));
     }
 
     const NORTHERN_SANDORIA_ZONE_FILE: u32 = 331;
