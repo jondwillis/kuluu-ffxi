@@ -2,6 +2,8 @@
 
 use serde::{Deserialize, Serialize};
 
+// v48: SceneSnapshot.equipped_refs preserves equipment instance identity
+// across containers, independently from resolved item numbers.
 // v47: SceneSnapshot.player_trade - player-to-player trade from s2c
 // 0x021-0x025: the pending request, the partner, both offers, the partner's
 // OK lock, and counters for slot updates and closes (kuluu-next-zdd.21).
@@ -114,7 +116,7 @@ use serde::{Deserialize, Serialize};
 // v5: InventoryItem.charges_remaining + next_use_vana_ts (item recast/charges).
 // v4: SceneSnapshot.delivery_box (dedicated delivery screen) + ViewerCommand::DeliveryBox
 // (postcard frames are not self-describing, so any shape change bumps this).
-pub const PROTOCOL_VERSION: u32 = 47;
+pub const PROTOCOL_VERSION: u32 = 48;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -949,6 +951,10 @@ pub struct SceneSnapshot {
     #[serde(default = "default_equipped")]
     pub equipped: [Option<u16>; 16],
 
+    /// Equipped container slots, indexed like `equipped`; absent for older JSON producers.
+    #[serde(default = "default_equipped_refs")]
+    pub equipped_refs: [Option<EquippedRef>; 16],
+
     #[serde(default)]
     pub spells_known: Vec<u16>,
 
@@ -1452,6 +1458,13 @@ pub struct AhFeeQuote {
     pub asking_price: u32,
 }
 
+/// A container slot identifying one equipment instance, rather than its item number.
+#[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize, Deserialize)]
+pub struct EquippedRef {
+    pub container: u8,
+    pub container_index: u8,
+}
+
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Serialize, Deserialize)]
 pub struct InventoryItem {
     pub container: u8,
@@ -1495,6 +1508,10 @@ pub struct ContainerView {
 }
 
 fn default_equipped() -> [Option<u16>; 16] {
+    [None; 16]
+}
+
+fn default_equipped_refs() -> [Option<EquippedRef>; 16] {
     [None; 16]
 }
 
@@ -2364,6 +2381,7 @@ mod tests {
             death_homepoint_secs: None,
             weather: None,
             equipped: [None; 16],
+            equipped_refs: [None; 16],
             spells_known: Vec::new(),
             job_abilities_known: Vec::new(),
             weaponskills_known: Vec::new(),
@@ -2601,7 +2619,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 47;
+        const VERSION: u32 = 48;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -2986,6 +3004,7 @@ mod tests {
             "death_homepoint_secs",
             "weather",
             "equipped",
+            "equipped_refs",
             "spells_known",
             "job_abilities_known",
             "weaponskills_known",
@@ -3023,7 +3042,35 @@ mod tests {
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    #[test]
+    fn equipped_references_survive_codecs_and_missing_json_defaults() {
+        let mut snapshot = SceneSnapshot::default();
+        snapshot.equipped[0] = Some(16534);
+        snapshot.equipped[1] = Some(16534);
+        snapshot.equipped_refs[0] = Some(EquippedRef {
+            container: 0,
+            container_index: 5,
+        });
+        snapshot.equipped_refs[1] = Some(EquippedRef {
+            container: 8,
+            container_index: 1,
+        });
+        let bytes = postcard::to_allocvec(&Frame::Snapshot(Box::new(snapshot.clone()))).unwrap();
+        let Frame::Snapshot(decoded) = postcard::from_bytes::<Frame>(&bytes).unwrap() else {
+            panic!("expected snapshot");
+        };
+        assert_eq!(decoded.equipped_refs, snapshot.equipped_refs);
+        assert_eq!(decoded.equipped, snapshot.equipped);
+        let mut json = serde_json::to_value(&snapshot).unwrap();
+        let decoded: SceneSnapshot = serde_json::from_value(json.clone()).unwrap();
+        assert_eq!(decoded.equipped_refs, snapshot.equipped_refs);
+        json.as_object_mut().unwrap().remove("equipped_refs");
+        let legacy: SceneSnapshot = serde_json::from_value(json).unwrap();
+        assert_eq!(legacy.equipped_refs, [None; 16]);
+        assert_eq!(legacy.equipped, snapshot.equipped);
+    }
+
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     /// Postcard is positional, not self-describing: field ORDER and TYPES are
     /// the wire format. Any reorder/retype (and any append) changes these

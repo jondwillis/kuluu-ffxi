@@ -1546,7 +1546,17 @@ fn dispatch_dynamic_menu_action(
                 .get(equip_slot as usize)
                 .copied()
                 .flatten()
-                == Some(item_no);
+                == Some(item_no)
+                && scene_state
+                    .snapshot
+                    .equipped_refs
+                    .get(equip_slot as usize)
+                    .copied()
+                    .flatten()
+                    == Some(kuluu_snapshot::EquippedRef {
+                        container,
+                        container_index,
+                    });
             if already_equipped {
                 // Re-selecting the item already in this slot toggles it off.
                 // LSB unequips when slotID (container_index) is 0, regardless of
@@ -2444,6 +2454,68 @@ mod dialog_cursor_tests {
             cursors.switch(Some(DELIVERY_SUBMENU), 0, FIRST_CELL),
             Some(FIRST_CELL)
         );
+    }
+}
+
+#[cfg(test)]
+mod equipment_identity_tests {
+    use super::*;
+
+    #[test]
+    fn only_reselecting_the_equipped_instance_sends_unequip() {
+        use kuluu_render::hud::menu::DynamicMenuAction;
+        use kuluu_snapshot::EquippedRef;
+        let mut scene = SceneState::default();
+        scene.snapshot.equipped[0] = Some(16534);
+        scene.snapshot.equipped_refs[0] = Some(EquippedRef {
+            container: 0,
+            container_index: 5,
+        });
+        let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+        for (container, index, expected) in [(8, 1, (8, 1)), (0, 7, (0, 7)), (0, 5, (0, 0))] {
+            dispatch_dynamic_menu_action(
+                DynamicMenuAction::EquipItem {
+                    container,
+                    container_index: index,
+                    equip_slot: 0,
+                    item_no: 16534,
+                },
+                None,
+                kuluu_snapshot::Vec3::default(),
+                &[],
+                &tx,
+                &mut scene,
+            );
+            let command = rx.try_recv().unwrap();
+            assert!(
+                matches!(command, AgentCommand::Equip { container, container_index, equip_slot:0 }
+                if (container,container_index)==expected),
+                "{command:?}"
+            );
+            assert!(rx.try_recv().is_err());
+        }
+        scene.snapshot.equipped_refs = [None; 16];
+        dispatch_dynamic_menu_action(
+            DynamicMenuAction::EquipItem {
+                container: 0,
+                container_index: 5,
+                equip_slot: 0,
+                item_no: 16534,
+            },
+            None,
+            kuluu_snapshot::Vec3::default(),
+            &[],
+            &tx,
+            &mut scene,
+        );
+        assert!(matches!(
+            rx.try_recv().unwrap(),
+            AgentCommand::Equip {
+                container: 0,
+                container_index: 5,
+                equip_slot: 0
+            }
+        ));
     }
 }
 

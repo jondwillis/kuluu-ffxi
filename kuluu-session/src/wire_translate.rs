@@ -61,6 +61,12 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         weather: s.current_weather.map(wire::Weather::from_lsb),
 
         equipped: resolve_equipment(s),
+        equipped_refs: s.equipment.map(|reference| {
+            reference.map(|reference| wire::EquippedRef {
+                container: reference.container,
+                container_index: reference.container_index,
+            })
+        }),
 
         spells_known: s.spells_known.clone(),
         job_abilities_known: s.job_abilities_known.clone(),
@@ -68,7 +74,10 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         pet_abilities_known: s.pet_abilities_known.clone(),
         key_items: s.key_items.clone(),
         key_items_seen: s.key_items_seen.clone(),
-        job_levels: s.job_info.map(|j| j.job_levels.to_vec()).unwrap_or_default(),
+        job_levels: s
+            .job_info
+            .map(|j| j.job_levels.to_vec())
+            .unwrap_or_default(),
         main_job: s.job_info.map_or(0, |j| j.mjob_no),
         skill_base: s.skill_base.clone(),
         currencies_1: s.currencies_1.clone(),
@@ -1169,7 +1178,10 @@ mod tests {
             job_levels,
         });
         let snap = state_to_snapshot(&s);
-        assert_eq!((snap.main_job, snap.job_levels[1], snap.job_levels[2]), (1, 2, 1));
+        assert_eq!(
+            (snap.main_job, snap.job_levels[1], snap.job_levels[2]),
+            (1, 2, 1)
+        );
         assert_eq!(snap.job_levels.len(), job_levels.len());
     }
 
@@ -1642,6 +1654,43 @@ mod tests {
         assert_eq!(snap.equipped[4], None, "dangling ref → None");
         assert_eq!(snap.equipped[5], None, "empty slot → None");
 
+        assert_eq!(
+            snap.equipped_refs[0],
+            Some(wire::EquippedRef {
+                container: 0,
+                container_index: 3
+            })
+        );
+        assert_eq!(
+            snap.equipped_refs[4],
+            Some(wire::EquippedRef {
+                container: 0,
+                container_index: 99
+            })
+        );
+        let mut same_item = s.inventory.containers[&0].slots[0].clone();
+        same_item.index = 1;
+        s.inventory.containers.insert(
+            8,
+            ContainerInfo {
+                slots: vec![same_item],
+                ..Default::default()
+            },
+        );
+        s.equipment[0] = Some(EquippedRef {
+            container: 8,
+            container_index: 1,
+        });
+        let swapped = state_to_snapshot(&s);
+        assert_eq!(swapped.equipped[0], snap.equipped[0]);
+        assert_eq!(
+            swapped.equipped_refs[0],
+            Some(wire::EquippedRef {
+                container: 8,
+                container_index: 1
+            })
+        );
+
         assert_eq!(snap.equipped.len(), 16);
     }
 
@@ -1658,6 +1707,7 @@ mod tests {
         }
         s.apply_event(&AgentEvent::EquipCleared);
         assert!(s.equipment.iter().all(|c| c.is_none()));
+        assert_eq!(state_to_snapshot(&s).equipped_refs, [None; 16]);
     }
 
     /// Bytecode for one `LOADEVENTSCHEDULER2` (0x45) carrying the screen

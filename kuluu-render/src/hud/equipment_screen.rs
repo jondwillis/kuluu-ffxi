@@ -191,6 +191,7 @@ enum ScreenState {
 struct StorageItem {
     label: String,
     item_no: u16,
+    reference: kuluu_snapshot::EquippedRef,
 }
 
 fn screen_state(mode: &InputMode) -> ScreenState {
@@ -1046,7 +1047,7 @@ fn role_value(
                     let cursor = storage_active && list_idx == storage_cursor;
                     let color = if cursor {
                         theme::TEXT
-                    } else if snap.equipped.contains(&Some(row.item_no)) {
+                    } else if snap.equipped_refs.contains(&Some(row.reference)) {
                         item_ui::EQUIPPED
                     } else {
                         theme::TEXT
@@ -1070,7 +1071,12 @@ fn equipment_storage_rows(
             .rows
             .iter()
             .filter_map(|row| {
-                let crate::hud::menu::DynamicMenuAction::EquipItem { item_no, .. } = row.action
+                let crate::hud::menu::DynamicMenuAction::EquipItem {
+                    item_no,
+                    container,
+                    container_index,
+                    ..
+                } = row.action
                 else {
                     return None;
                 };
@@ -1079,6 +1085,10 @@ fn equipment_storage_rows(
                         .unwrap_or(&row.label)
                         .to_string(),
                     item_no,
+                    reference: kuluu_snapshot::EquippedRef {
+                        container,
+                        container_index,
+                    },
                 })
             })
             .collect();
@@ -1094,6 +1104,10 @@ fn equipment_storage_rows(
             Some(StorageItem {
                 label: name.to_string(),
                 item_no: item.item_no,
+                reference: kuluu_snapshot::EquippedRef {
+                    container: item.container,
+                    container_index: item.index,
+                },
             })
         })
         .collect();
@@ -1125,6 +1139,58 @@ fn job_line(me: Option<&kuluu_snapshot::PartyMember>) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn equipped_color_distinguishes_same_id_instances_across_bags() {
+        use kuluu_snapshot::EquippedRef;
+        let mut snapshot = kuluu_snapshot::SceneSnapshot::default();
+        snapshot.equipped[0] = Some(16534);
+        snapshot.equipped_refs[0] = Some(EquippedRef {
+            container: 0,
+            container_index: 5,
+        });
+        let rows = [
+            StorageItem {
+                label: "Onion Sword".into(),
+                item_no: 16534,
+                reference: EquippedRef {
+                    container: 0,
+                    container_index: 5,
+                },
+            },
+            StorageItem {
+                label: "Onion Sword".into(),
+                item_no: 16534,
+                reference: EquippedRef {
+                    container: 8,
+                    container_index: 1,
+                },
+            },
+        ];
+        let color = |snapshot: &kuluu_snapshot::SceneSnapshot, index| {
+            role_value(
+                EquipRole::StorageRow(index),
+                snapshot,
+                None,
+                EquipmentIndex::Main,
+                false,
+                "",
+                &[],
+                &rows,
+                0,
+                0,
+            )
+            .1
+        };
+        assert_eq!(color(&snapshot, 0), item_ui::EQUIPPED);
+        assert_eq!(color(&snapshot, 1), theme::TEXT);
+        snapshot.equipped_refs[0] = Some(rows[1].reference);
+        assert_eq!(color(&snapshot, 0), theme::TEXT);
+        assert_eq!(color(&snapshot, 1), item_ui::EQUIPPED);
+        snapshot.equipped_refs = [None; 16];
+        assert_eq!(color(&snapshot, 0), theme::TEXT);
+        assert_eq!(color(&snapshot, 1), theme::TEXT);
+    }
 
     #[test]
     fn equipment_session_boundaries_discard_selector_focus_before_reentry() {
