@@ -90,6 +90,8 @@ pub struct DispatchLocals {
     /// 1-unit step; it reseeds from the server heading when no turn key is
     /// held.
     qe_facing: Option<f32>,
+    /// Accumulates first-person standing turns; the timestamp rejects skipped movement ticks.
+    fp_facing: Option<(u8, std::time::Duration)>,
     identity: Option<(Option<u32>, Option<u16>, Option<u32>, u64)>,
     /// Retail's both-zoom-keys flag (`FFXiMain.dll retail-2026-09`: `[0x10456D84]`, set at RVA
     /// 0x1F806): while it stands the focal eases toward neutral instead of taking any zoom arm, and it
@@ -1079,6 +1081,11 @@ pub fn dispatch_movement_system(
         };
         *prediction = LocalPlayerPrediction::default();
     }
+    let mut previous_fp_facing = locals
+        .fp_facing
+        .take()
+        .filter(|(_, last_tick)| time.elapsed().saturating_sub(*last_tick) <= time.delta())
+        .map(|(heading, _)| heading);
     if !env.floor_gate.ready() {
         *prediction = LocalPlayerPrediction::default();
         locals.walker = super::walker::Walker::default();
@@ -1511,6 +1518,7 @@ pub fn dispatch_movement_system(
     let basis_pos = if !prediction.initialized
         || (snap_pos - prediction.pos).length() > PREDICTION_RESYNC_YALMS
     {
+        previous_fp_facing = None;
         prediction.pos = snap_pos;
         prediction.initialized = true;
         locals.walker = super::walker::Walker::default();
@@ -1585,6 +1593,22 @@ pub fn dispatch_movement_system(
             }
         }
     }
+
+    let turn_heading = if fp_turn != 0.0
+        && !snapshot_driven
+        && !locked
+        && forward == 0
+        && strafe == 0
+    {
+        let heading = authored_facing
+            .or(previous_fp_facing)
+            .unwrap_or(self_pos.heading)
+            .wrapping_add(player_rotate_u8.rem_euclid(256) as u8);
+        locals.fp_facing = Some((heading, time.elapsed()));
+        Some(heading)
+    } else {
+        None
+    };
 
     if forward == 0 && strafe == 0 && player_rotate_u8 == 0 && !steer_in_chase && !shoved {
         // Standing Q/E turns the body in place and the camera owes the same
@@ -1684,7 +1708,7 @@ pub fn dispatch_movement_system(
     };
     if player_rotate_u8 != 0 {
         let delta = player_rotate_u8.rem_euclid(256) as u8;
-        heading = heading.wrapping_add(delta);
+        heading = turn_heading.unwrap_or_else(|| heading.wrapping_add(delta));
     }
     if forward != 0 && first_person {
         heading = heading_for_yaw(chase.yaw);
@@ -2389,6 +2413,78 @@ mod tests {
         scene.snapshot.entities.push(ent(1, 0.0, 0.0));
         (app, rx)
     }
+    #[test]
+    fn first_person_turn_accumulates_before_snapshot_feedback() {
+        let (mut app, mut commands) = movement_app_with_schedule(FixedUpdate);
+        app.insert_resource(CameraMode::FirstPerson)
+            .insert_resource(Bindings::from_pairs([(
+                Action::RotateLeft,
+                KeyBind::new(KeyCode::KeyQ),
+            )]))
+            .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+                Duration::from_secs_f64(1.0 / 30.0),
+            ));
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::KeyQ);
+        let mut headings = Vec::new();
+        for _ in 0..8 {
+            app.update();
+            while let Ok(command) = commands.try_recv() {
+                if let AgentCommand::Move { heading, .. } = command {
+                    headings.push(heading);
+                }
+            }
+        }
+        assert!(headings.len() >= 4, "turn must emit multiple movement ticks");
+        let total = (headings.last().copied().unwrap() as i8).unsigned_abs();
+        assert!(total >= 8, "turns were lost before feedback: {headings:?}");
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .release(KeyCode::KeyQ);
+        app.update();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_pos
+            .heading = 64;
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::KeyQ);
+        app.update();
+        let resumed = std::iter::from_fn(|| commands.try_recv().ok())
+            .filter_map(|command| match command {
+                AgentCommand::Move { heading, .. } => Some(heading),
+                _ => None,
+            })
+            .last()
+            .unwrap();
+        assert!(
+            (60..64).contains(&resumed),
+            "release must reseed facing: {resumed}"
+        );
+        app.world_mut()
+            .resource_mut::<Time<Fixed>>()
+            .advance_by(Duration::from_secs(1));
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_pos
+            .heading = 128;
+        app.update();
+        let after_gap = std::iter::from_fn(|| commands.try_recv().ok())
+            .filter_map(|command| match command {
+                AgentCommand::Move { heading, .. } => Some(heading),
+                _ => None,
+            })
+            .last()
+            .unwrap();
+        assert!(
+            (122..128).contains(&after_gap),
+            "skipped ticks must reseed facing: {after_gap}"
+        );
+    }
+
     #[test]
     fn wheel_zoom_preserves_fractional_input_across_render_rates() {
         use bevy::input::mouse::{MouseButtonInput, MouseMotion, MouseScrollUnit, MouseWheel};
