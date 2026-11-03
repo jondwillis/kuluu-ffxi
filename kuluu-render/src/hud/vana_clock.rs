@@ -79,6 +79,7 @@ fn vana_day_rollover_toast(total_vana_days: u64) -> crate::snapshot::ToastEvent 
 pub fn update_vana_clock(
     mut q: Query<&mut Text, With<VanaClockLabel>>,
     mut orb_q: Query<(&mut Node, &mut ImageNode), With<VanaClockOrb>>,
+    added_orbs: Query<(), Added<VanaClockOrb>>,
     #[cfg(not(target_arch = "wasm32"))] q_self: Query<&Transform, With<crate::components::IsSelf>>,
     #[cfg(not(target_arch = "wasm32"))] grid: Option<Res<crate::minimap::retail::PlayerMapGrid>>,
     atlas: Option<ResMut<crate::ui_element_atlas::UiElementAtlas>>,
@@ -110,6 +111,8 @@ pub fn update_vana_clock(
                 toasts.write(vana_day_rollover_toast(total_vana_days));
             }
         }
+    }
+    if *prev_vana_day != Some(total_vana_days) || !added_orbs.is_empty() {
         update_day_orb(&mut orb_q, total_vana_days, atlas, dat_root, &mut images);
     }
     *prev_vana_day = Some(total_vana_days);
@@ -221,6 +224,66 @@ fn player_grid_cell(
 mod tests {
     use super::*;
     use crate::vana_time::{EARTH_SECS_PER_VANA_HOUR, VANA_DAYS_PER_MONTH};
+
+    #[test]
+    fn real_dat_day_orb_reinitializes_after_same_day_hud_recreation() {
+        use crate::snapshot::ToastEvent;
+        use crate::ui_element_atlas::{UiElementAtlas, UiElementDatRoot};
+        use bevy::ecs::system::RunSystemOnce;
+
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        fn spawn_clock(mut commands: Commands) {
+            commands
+                .spawn_empty()
+                .with_children(spawn_vana_clock_as_child);
+        }
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .init_resource::<UiElementAtlas>()
+            .insert_resource(UiElementDatRoot(Some(std::sync::Arc::new(root))))
+            .insert_resource(crate::vana_time::VanaClock::anchored_at_hour(12.0))
+            .add_message::<ToastEvent>()
+            .add_systems(Update, update_vana_clock);
+        app.world_mut().run_system_once(spawn_clock).unwrap();
+        app.update();
+        let world = app.world_mut();
+        let (orb, node, image) = world
+            .query_filtered::<(Entity, &Node, &ImageNode), With<VanaClockOrb>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(node.display, Display::Flex);
+        let first_orb = orb;
+        let first_image = image.image.clone();
+        assert_ne!(first_image, Handle::default());
+        assert!(world.resource::<Messages<ToastEvent>>().is_empty());
+        let panel = world
+            .query_filtered::<Entity, With<VanaClockPanel>>()
+            .single(world)
+            .unwrap();
+        world.despawn(panel);
+        app.update();
+        app.world_mut().run_system_once(spawn_clock).unwrap();
+        app.update();
+        let world = app.world_mut();
+        let (orb, node, image) = world
+            .query_filtered::<(Entity, &Node, &ImageNode), With<VanaClockOrb>>()
+            .single(world)
+            .unwrap();
+        assert_ne!(orb, first_orb);
+        assert_eq!(node.display, Display::Flex);
+        assert_eq!(image.image, first_image);
+        assert!(world.resource::<Messages<ToastEvent>>().is_empty());
+        world
+            .resource_mut::<crate::vana_time::VanaClock>()
+            .freeze_at_day_hour_minute(1, 12, 0, crate::vana_time::ClockHoldOrigin::DebugRow);
+        app.update();
+        assert_eq!(app.world().resource::<Messages<ToastEvent>>().len(), 1);
+        app.update();
+        assert_eq!(app.world().resource::<Messages<ToastEvent>>().len(), 1);
+    }
 
     #[test]
     fn day_rollover_toast_is_devhud_only() {
