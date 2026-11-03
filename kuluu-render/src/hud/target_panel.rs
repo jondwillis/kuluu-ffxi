@@ -248,7 +248,7 @@ pub fn spawn_target_panel(mut commands: Commands) {
                 Visibility::Hidden,
                 ZIndex(2),
             ));
-            style::spawn_outlined_wrapped_with_line_height(
+            style::spawn_outlined_entity_name(
                 p,
                 Node::default(),
                 TargetHeader,

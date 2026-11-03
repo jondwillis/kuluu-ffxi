@@ -18,12 +18,20 @@ pub fn load_ui_font(mut fonts: ResMut<Assets<Font>>, mut ui_font: ResMut<UiFont>
     ui_font.0 = fonts.add(Font::from_bytes(DEJAVU_SANS_MONO.to_vec()));
 }
 
-pub fn apply_ui_font(ui_font: Res<UiFont>, mut q: Query<&mut TextFont, Added<TextFont>>) {
+pub fn apply_ui_font(
+    ui_font: Res<UiFont>,
+    entity_font: Option<Res<crate::entity_typography::EntityNameFont>>,
+    scopes: Query<(), With<crate::entity_typography::EntityNameScope>>,
+    mut q: Query<(&mut TextFont, Option<&ChildOf>), Added<TextFont>>,
+) {
     if ui_font.0 == Handle::default() {
         return;
     }
     let ours = FontSource::Handle(ui_font.0.clone());
-    for mut text_font in &mut q {
+    for (mut text_font, parent) in &mut q {
+        if entity_font.is_some() && parent.is_some_and(|parent| scopes.contains(parent.parent())) {
+            continue;
+        }
         if text_font.font != ours {
             text_font.font = ours.clone();
         }

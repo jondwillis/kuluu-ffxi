@@ -126,6 +126,31 @@ pub fn spawn_outlined_wrapped_with_line_height(
     });
 }
 
+/// Scopes the name and all outline layers for entity typography.
+pub fn spawn_outlined_entity_name(
+    parent: &mut ChildSpawnerCommands,
+    mut container: Node,
+    main: impl Bundle,
+    text: &str,
+    size: f32,
+    color: Color,
+    line_height: LineHeight,
+) {
+    container.width = Val::Percent(100.0);
+    container.min_width = Val::Px(0.0);
+    container.max_width = Val::Percent(100.0);
+    parent.spawn(container).with_children(|outer| {
+        outer
+            .spawn((
+                bounded_text_node(),
+                crate::entity_typography::EntityNameScope,
+            ))
+            .with_children(|outlined| {
+                spawn_outline_layers(outlined, main, text, size, color, Some(line_height));
+            });
+    });
+}
+
 fn bounded_text_node() -> Node {
     Node {
         width: Val::Percent(100.0),

@@ -97,6 +97,7 @@ pub mod target_ring;
 pub mod target_strobe;
 pub mod ui_element_atlas;
 pub mod ui_font;
+pub mod entity_typography;
 pub mod vana_time;
 pub mod weather;
 pub mod weather_fx;
@@ -315,6 +316,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
             .init_resource::<nameplate_billboard::BillboardFont>()
             .init_resource::<nameplate_billboard::NameplateBillboardDebug>()
             .init_resource::<ui_font::UiFont>()
+            .add_plugins(entity_typography::EntityTypographyPlugin::default())
             .add_plugins(nameplate_color::NameColorPlugin)
             .add_plugins(nameplate_icons::NameplateIconsPlugin)
             .add_plugins(PickingPlugin)
