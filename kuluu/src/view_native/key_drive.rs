@@ -10,7 +10,7 @@
 //!   {"key":"Enter"}          tap (press + release) a named or single-char key
 //!   {"key":"W","down":true}  press and HOLD (pair with up)
 //!   {"key":"W","up":true}    release a held key
-//!   {"text":"abc123"}       type literal text; each character becomes a tap
+//!   {"text":"abc123"}       type literal text; one character tap per frame
 //!   {"query":"knobs"}        ask what this build can drive: one JSON reply on the connection
 //!   {"cursor":[640,360]}     move the pointer in logical window pixels
 //!   {"button":"left","down":true} press a mouse button; use `up` to release
@@ -293,7 +293,7 @@ pub fn key_drive_system(
     let Ok((window, mut window_state)) = windows.single_mut() else {
         return;
     };
-    let mut batch = match queue.0.lock() {
+    let batch = match queue.0.lock() {
         Ok(mut q) => std::mem::take(&mut *q),
         Err(_) => return,
     };
@@ -302,7 +302,8 @@ pub fn key_drive_system(
     // folds a same-frame press+release into a net no-op, so `just_pressed`
     // consumers never see the edge. Real keys span at least two frames.
     let mut deferred: Vec<KeyMsg> = Vec::new();
-    for msg in batch.drain(..) {
+    let mut batch = batch.into_iter();
+    while let Some(msg) = batch.next() {
         match msg {
             KeyMsg::Cursor(position) => {
                 if let (Some(window_state), Some(events)) =
@@ -351,17 +352,28 @@ pub fn key_drive_system(
                     tracing::warn!(%name, "FFXI_KEY_DRIVE: unknown key name");
                 }
             }
+            // One character per frame, as a typist delivers them: the first character's
+            // consumer (a `/` opening chat) runs before the next one arrives, so later letters
+            // land in the chat line instead of firing world shortcuts such as V. Everything
+            // queued behind the text waits for it.
             KeyMsg::Type(text) => {
-                for c in text.chars() {
+                let mut chars = text.chars();
+                if let Some(c) = chars.next() {
                     write_tap_char(&mut events, window, c, &mut deferred);
                 }
+                let rest = chars.as_str();
+                if !rest.is_empty() {
+                    deferred.push(KeyMsg::Type(rest.to_owned()));
+                }
+                deferred.extend(batch.by_ref());
             }
             KeyMsg::TypedRelease(c) => write_typed_release(&mut events, window, c),
         }
     }
+    // Ahead of anything the listener queued during this frame, so driver order holds.
     if !deferred.is_empty() {
         if let Ok(mut q) = queue.0.lock() {
-            q.extend(deferred);
+            q.splice(0..0, deferred);
         }
     }
 }
@@ -600,6 +612,71 @@ mod tests {
                     .is_empty());
             }
         }
+    }
+
+    #[derive(Resource, Default)]
+    struct Seen(Vec<(KeyCode, ButtonState)>);
+
+    /// Each update's (key, state) presses and releases, in write order.
+    fn typed_frames(lines: &[&str], updates: usize) -> Vec<Vec<(KeyCode, ButtonState)>> {
+        let queue = Arc::new(Mutex::new(
+            lines
+                .iter()
+                .map(|l| KeyMsg::from_json_line(l).unwrap())
+                .collect::<Vec<_>>(),
+        ));
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, bevy::input::InputPlugin))
+            .insert_resource(KeyDriveQueue(queue))
+            .init_resource::<Seen>()
+            .add_systems(First, key_drive_system)
+            .add_systems(
+                Update,
+                |mut keys: MessageReader<KeyboardInput>, mut seen: ResMut<Seen>| {
+                    seen.0.extend(keys.read().map(|e| (e.key_code, e.state)));
+                },
+            );
+        app.world_mut().spawn(PrimaryWindow);
+        (0..updates)
+            .map(|_| {
+                app.update();
+                std::mem::take(&mut app.world_mut().resource_mut::<Seen>().0)
+            })
+            .collect()
+    }
+
+    // A `/` that opens chat has to be consumed before any later letter is pressed, or the V of
+    // "/target V..." toggles first person in the world first.
+    #[test]
+    fn typed_text_presses_one_character_per_frame() {
+        use ButtonState::{Pressed, Released};
+        let frames = typed_frames(&[r#"{"text":"/vV"}"#, r#"{"key":"Enter"}"#], 6);
+        assert_eq!(
+            frames,
+            [
+                vec![(KeyCode::Slash, Pressed)],
+                vec![(KeyCode::Slash, Released), (KeyCode::KeyV, Pressed)],
+                vec![(KeyCode::KeyV, Released), (KeyCode::KeyV, Pressed)],
+                vec![(KeyCode::KeyV, Released), (KeyCode::Enter, Pressed)],
+                vec![(KeyCode::Enter, Released)],
+                vec![],
+            ]
+        );
+    }
+
+    // Unmapped glyphs ride an inert physical key; they pace the same way and keep their text.
+    #[test]
+    fn typed_unicode_keeps_its_glyphs_and_pacing() {
+        let frames = typed_frames(&[r#"{"text":"éa"}"#], 3);
+        assert_eq!(frames[0], [(KeyCode::Backquote, ButtonState::Pressed)]);
+        assert_eq!(
+            frames[1],
+            [
+                (KeyCode::Backquote, ButtonState::Released),
+                (KeyCode::KeyA, ButtonState::Pressed)
+            ]
+        );
+        assert_eq!(frames[2], [(KeyCode::KeyA, ButtonState::Released)]);
     }
 
     #[test]
