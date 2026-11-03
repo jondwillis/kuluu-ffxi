@@ -221,9 +221,13 @@ pub struct HeadingTurnAccum {
     pub units: f32,
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn reset_interaction_flags_on_zone_change(
     state: Res<SceneState>,
+    events: Option<Res<kuluu_render::EventLog>>,
+    camera_mode: Res<CameraMode>,
     mut prev_zone: Local<Option<Option<u16>>>,
+    mut next_event: Local<u64>,
     mut autorun: ResMut<AutoRun>,
     mut lock_on: ResMut<LockOn>,
     mut target: ResMut<Target>,
@@ -231,20 +235,33 @@ pub fn reset_interaction_flags_on_zone_change(
     mut chase: ResMut<ChaseCamera>,
 ) {
     let zone = state.snapshot.zone_id;
-    let changed = matches!(*prev_zone, Some(p) if p != zone);
+    let switched = matches!(*prev_zone, Some(p) if p != zone);
     *prev_zone = Some(zone);
-    if !changed {
+    // Every zone-in reports ZoneChanged, including a re-entry into the same zone, which leaves
+    // zone_id unchanged.
+    let zoned_in = events.is_some_and(|events| {
+        let seen = events.recent_with_index().any(|(i, ev)| {
+            i >= *next_event && matches!(ev, kuluu_snapshot::ViewerEvent::ZoneChanged { .. })
+        });
+        *next_event = events.pushed_total;
+        seen
+    });
+    if !(switched || zoned_in) {
         return;
     }
     *autorun = AutoRun::default();
     lock_on.target_id = None;
     target.id = None;
     *rest = kuluu_render::combat_stance::RestStance::default();
-    // Swing the camera behind the character's new facing on every zone-in,
-    // in both chase and first person (retail resets the view to look ahead).
-    // Snap rather than smooth: the player teleported, so a lerp would smear
-    // the eye across the two zones' coordinates.
+    // The reference puts the camera back to its login pose on every zone-in: behind the
+    // character's new facing at the resting pitch (level in first person). Its zoom is kept.
+    // Snap rather than smooth: the player teleported, so a lerp would smear the eye across the
+    // two zones' coordinates.
     chase.yaw = kuluu_render::yaw_for_heading(state.snapshot.self_pos.heading);
+    chase.pitch = match *camera_mode {
+        CameraMode::FirstPerson => 0.0,
+        _ => ChaseCamera::default().pitch,
+    };
     chase.snap_to_anchor = true;
 }
 
@@ -3424,6 +3441,64 @@ mod tests {
         assert_eq!(
             radius_for_wire_kind(EntityKind::Pet),
             kuluu_session::state::MODEL_RADIUS_PET
+        );
+    }
+
+    // An in-place re-zone keeps zone_id, so only the ZoneChanged event can trigger the
+    // reference's zone-in camera pose.
+    #[test]
+    fn every_zone_in_restores_the_resting_camera_pose() {
+        const SELBINA: u16 = 248;
+        let mut app = App::new();
+        app.init_resource::<kuluu_render::EventLog>()
+            .init_resource::<SceneState>()
+            .init_resource::<CameraMode>()
+            .init_resource::<AutoRun>()
+            .init_resource::<LockOn>()
+            .init_resource::<Target>()
+            .init_resource::<kuluu_render::combat_stance::RestStance>()
+            .insert_resource(ChaseCamera::default())
+            .add_systems(Update, reset_interaction_flags_on_zone_change);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .zone_id = Some(SELBINA);
+        app.update();
+
+        let heading = 64;
+        let zone_in = |app: &mut App, mode: CameraMode| {
+            *app.world_mut().resource_mut::<CameraMode>() = mode;
+            let mut chase = app.world_mut().resource_mut::<ChaseCamera>();
+            chase.yaw = 2.0;
+            chase.pitch = ChaseCamera::PITCH_MAX;
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .self_pos
+                .heading = heading;
+            app.world_mut()
+                .resource_mut::<kuluu_render::EventLog>()
+                .push(kuluu_snapshot::ViewerEvent::ZoneChanged {
+                    from: Some(SELBINA),
+                    to: SELBINA,
+                });
+            app.update();
+            let chase = app.world().resource::<ChaseCamera>();
+            (chase.yaw, chase.pitch)
+        };
+
+        let (yaw, pitch) = zone_in(&mut app, CameraMode::Chase);
+        assert_eq!(yaw, kuluu_render::yaw_for_heading(heading));
+        assert_eq!(pitch, ChaseCamera::default().pitch);
+        let (_, pitch) = zone_in(&mut app, CameraMode::FirstPerson);
+        assert_eq!(pitch, 0.0);
+
+        // No new event and no zone switch: a later frame leaves the player's camera alone.
+        app.world_mut().resource_mut::<ChaseCamera>().pitch = ChaseCamera::PITCH_MAX;
+        app.update();
+        assert_eq!(
+            app.world().resource::<ChaseCamera>().pitch,
+            ChaseCamera::PITCH_MAX
         );
     }
 
