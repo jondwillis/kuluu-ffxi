@@ -669,6 +669,10 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     );
     app.configure_sets(
         Update,
+        kuluu_render::hud::equipment_screen::EquipmentOrderSet.before(text_input::text_input_system),
+    );
+    app.configure_sets(
+        Update,
         kuluu_render::hud::equipment_screen::EquipmentResetSet
             .before(text_input::text_input_system),
     );

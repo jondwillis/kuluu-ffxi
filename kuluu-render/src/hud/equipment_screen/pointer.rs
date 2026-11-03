@@ -106,6 +106,7 @@ fn equipment_pointer_input(
     mut mode: ResMut<InputMode>,
     scene: Res<SceneState>,
     dynamic: Res<DynamicMenu>,
+    order: Option<Res<super::EquipmentItemOrder>>,
     hits: Query<(
         Option<&EquipCellFrame>,
         Option<&EquipmentRowCursor>,
@@ -166,6 +167,7 @@ fn equipment_pointer_input(
             .current()
             .is_some_and(|level| level.kind.is_equipment_items()),
         stack.equipment_container,
+        order.as_deref(),
     )
     .len();
     let mut seen = HashSet::<(PointerId, Hit)>::default();

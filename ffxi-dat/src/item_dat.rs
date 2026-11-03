@@ -373,6 +373,13 @@ impl ItemTable {
         decode_item_static(&block, layout)
     }
 
+    /// The common DAT sort value, independent of names, icons, and equipment tails.
+    pub fn sort_value(&self, item_id: u16) -> Option<u16> {
+        let (layout, block) = self.block(item_id)?;
+        let offset = ITEM_TYPE_OFFSET + 2 + layout.header_shift();
+        Some(read_u16_le(block.get(offset..offset + 2)?))
+    }
+
     pub fn name(&self, item_id: u16) -> Option<String> {
         read_item_strings(&self.block(item_id)?.1).map(|strings| strings.name)
     }

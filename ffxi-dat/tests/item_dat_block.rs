@@ -410,3 +410,31 @@ fn table_resolves_every_layout_and_reports_undetectable_files() {
         );
     }
 }
+
+#[test]
+fn table_sort_values_use_the_common_header_on_each_layout() {
+    for layout in ItemBlockLayout::ALL {
+        let root = tempfile::tempdir().unwrap();
+        let mut blocks = Vec::new();
+        for (index, value) in [51099, 10299].into_iter().enumerate() {
+            let mut block = build_block(
+                layout,
+                ARMOR_BASE + index as u16,
+                ["Test", "test", "tests"],
+                "x",
+                0,
+            );
+            for byte in &mut block {
+                *byte = byte.rotate_right(ITEM_BYTE_SHIFT);
+            }
+            put_u16(&mut block, 0x0A + layout.header_shift(), value);
+            encode_block(&mut block);
+            blocks.push(block);
+        }
+        write_dat(root.path(), "ROM/118/109.DAT", &build_dat(&blocks));
+        let table = ItemTable::open(root.path());
+        assert_eq!(table.sort_value(ARMOR_BASE), Some(51099));
+        assert_eq!(table.sort_value(ARMOR_BASE + 1), Some(10299));
+        assert_eq!(table.sort_value(ARMOR_BASE + 2), None);
+    }
+}

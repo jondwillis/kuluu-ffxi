@@ -1,3 +1,5 @@
+mod ordering;
+pub use ordering::{EquipmentItemOrder, EquipmentOrderSet};
 mod pointer;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
@@ -169,6 +171,7 @@ impl EquipmentUiPlugin {
 impl Plugin for EquipmentUiPlugin {
     fn build(&self, app: &mut App) {
         pointer::install(app);
+        ordering::install(app);
         app.add_message::<super::menu::MenuRowActivated>()
             .add_systems(self.spawn_schedule, spawn_equipment_screen)
             .add_systems(
@@ -749,6 +752,7 @@ fn spawn_cell(p: &mut ChildSpawnerCommands, slot: EquipmentIndex, placeholder: H
 fn prepare_equipment_list(
     mut mode: ResMut<InputMode>,
     scene: Res<SceneState>,
+    order: Res<EquipmentItemOrder>,
     mut dynamic: ResMut<super::menu::DynamicMenu>,
     mut header: Query<
         &mut Node,
@@ -805,15 +809,25 @@ fn prepare_equipment_list(
                 _ => None,
             })
             .flatten();
-        let fresh =
-            super::menu::equipment_item_rows(&scene.snapshot, stack.equipment_container, slot);
+        let fresh = super::menu::equipment_item_rows(
+            &scene.snapshot,
+            stack.equipment_container,
+            slot,
+            Some(&order),
+        );
         if fresh != dynamic.rows {
             dynamic.rows = fresh;
         }
     }
-    let total =
-        equipment_storage_rows(&scene.snapshot, &dynamic, active, stack.equipment_container).len()
-            + 1;
+    let total = equipment_storage_rows(
+        &scene.snapshot,
+        &dynamic,
+        active,
+        stack.equipment_container,
+        Some(&order),
+    )
+    .len()
+        + 1;
     let InputMode::Menu(stack) = mode.bypass_change_detection() else {
         return;
     };
@@ -855,6 +869,7 @@ fn update_equipment_screen(
     mode: Res<InputMode>,
     state: Res<SceneState>,
     dynamic: Res<crate::hud::menu::DynamicMenu>,
+    order: Res<EquipmentItemOrder>,
     dat_root: Res<ItemDatRoot>,
     mut icon_cache: ResMut<ItemIconCache>,
     mut images: ResMut<Assets<Image>>,
@@ -965,7 +980,7 @@ fn update_equipment_screen(
         }
     }
 
-    let storage_rows = equipment_storage_rows(snap, &dynamic, storage_active, bag);
+    let storage_rows = equipment_storage_rows(snap, &dynamic, storage_active, bag, Some(&order));
     let storage_start = match &*mode {
         InputMode::Menu(stack) => stack.equipment_viewport.start.saturating_sub(1),
         _ => 0,
@@ -1224,12 +1239,13 @@ fn equipment_storage_rows(
     dynamic: &crate::hud::menu::DynamicMenu,
     storage_active: bool,
     container: u8,
+    order: Option<&EquipmentItemOrder>,
 ) -> Vec<StorageItem> {
     let preview;
     let rows = if storage_active {
         &dynamic.rows
     } else {
-        preview = super::menu::equipment_item_rows(snap, container, None);
+        preview = super::menu::equipment_item_rows(snap, container, None, order);
         &preview
     };
     rows.iter()
@@ -1549,7 +1565,7 @@ mod tests {
             ..default()
         };
         let ids = |active| {
-            equipment_storage_rows(&snap, &dynamic, active, 0)
+            equipment_storage_rows(&snap, &dynamic, active, 0, None)
                 .iter()
                 .map(|item| item.item_no)
                 .collect::<Vec<_>>()

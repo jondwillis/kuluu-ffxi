@@ -36,5 +36,14 @@ One persistent adapter connection maintains pointer ownership without emitting m
 Earlier exploratory cross-connection cursor counts are excluded.
 The current reference titles this screen "Equipment".
 The native regular UI font remains an intentional difference.
-Identical-copy tie ordering remains unresolved; the matched trial selects inventory 11 then 10 in the reference and 10 then 11 natively.
-The ordering provider remains unchanged until its tie contract is established.
+Equipment orders candidates by the DAT sort value, then item ID.
+Each filtered list starts from physical inventory slot order; the header stays outside sorting.
+Equal copies use the pinned reference's deterministic permutation, which can reorder their inventory indices.
+The sort uses first-greatest suffix placement for up to eight entries and middle-pivot partitioning for longer lists.
+Executable reference probes cover 150 permutations across lengths zero through 80.
+
+`EquipmentOrderSet` prepares cached item sort values after snapshot ingestion and before native menu input and Equipment projection.
+It reuses `ItemIconCache` to acquire the existing `ItemTable`; each new item value is read once.
+Missing roots retry when available, and new inventory items load their values before projection.
+Without readable metadata, the existing category/item fallback remains approximate.
+The ordering correction applies to Equipment; Items Auto keeps its separate policy.

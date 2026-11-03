@@ -1168,6 +1168,7 @@ pub(super) fn handle_menu_key(
             &scene_state.snapshot,
             stack.equipment_container,
             slot,
+            None,
         )
         .len()
             + 1;

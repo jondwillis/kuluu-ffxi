@@ -948,6 +948,7 @@ pub fn equipment_item_rows(
     snap: &kuluu_snapshot::SceneSnapshot,
     container: u8,
     equip_slot: Option<u8>,
+    order: Option<&super::equipment_screen::EquipmentItemOrder>,
 ) -> Vec<DynamicMenuRow> {
     let (main_job, main_lv) = snap
         .self_char_id
@@ -993,8 +994,9 @@ pub fn equipment_item_rows(
             })
         })
         .collect();
-    let kind = equip_slot.map_or(MenuKind::EquipInventory, MenuKind::EquipSlot);
-    order_dynamic_rows(kind, &mut rows);
+    order
+        .unwrap_or(&super::equipment_screen::EquipmentItemOrder::default())
+        .sort(&mut rows);
     rows
 }
 
@@ -1004,6 +1006,7 @@ pub fn refresh_dynamic_menu_rows(
     sort: Res<crate::hud::item_detail::SortOptions>,
     active_bag: Res<crate::hud::item_screen::ItemScreenContainer>,
     key_item_texts: Option<Res<super::key_item_detail::KeyItemDescriptions>>,
+    equipment_order: Option<Res<super::equipment_screen::EquipmentItemOrder>>,
     mut dynamic: ResMut<DynamicMenu>,
 ) {
     let active_kind = match &*mode {
@@ -1084,7 +1087,7 @@ pub fn refresh_dynamic_menu_rows(
                 MenuKind::EquipSlot(slot) => Some(slot),
                 _ => None,
             };
-            equipment_item_rows(snap, container, slot)
+            equipment_item_rows(snap, container, slot, equipment_order.as_deref())
         }
         _ => Vec::new(),
     };
@@ -1186,7 +1189,9 @@ pub fn items_moved_order(rows: &[DynamicMenuRow], picked: u8, to: usize) -> Vec<
 /// Apply the menu's display policy without changing its row actions.
 fn order_dynamic_rows(kind: MenuKind, rows: &mut [DynamicMenuRow]) {
     match kind {
-        MenuKind::EquipSlot(_) | MenuKind::EquipInventory => rows.sort_by_key(items_auto_sort_key),
+        MenuKind::EquipSlot(_) | MenuKind::EquipInventory => {
+            super::equipment_screen::EquipmentItemOrder::default().sort(rows)
+        }
         // Retail's Command Menu Items list is always id-sorted.
         MenuKind::UsableItems => rows.sort_by_key(item_row_sort_key),
         // Key items keep id order: ascending global id groups the 512-id
