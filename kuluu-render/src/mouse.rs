@@ -274,6 +274,16 @@ pub fn collect_mouse_system(
     windows: Query<(&Window, &CursorOptions), With<PrimaryWindow>>,
     mut state: ResMut<MousePointer>,
 ) {
+    // A release outside the window may never arrive. Cancel the gesture before any consumer runs.
+    if windows.single().is_ok_and(|(window, _)| !window.focused) {
+        motion.clear();
+        buttons.clear();
+        wheel.clear();
+        cursor.clear();
+        *state = MousePointer::default();
+        return;
+    }
+
     state.delta = Vec2::ZERO;
     state.wheel = 0.0;
     state.left_released_after_drag = false;
@@ -476,6 +486,56 @@ pub fn wheel_zoom_drain_system(mut owed: ResMut<WheelZoom>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn focus_loss_cancels_drag_without_a_release_event() {
+        let mut app = test_app();
+        app.add_message::<MouseMotion>()
+            .add_message::<MouseButtonInput>()
+            .add_message::<MouseWheel>()
+            .add_message::<CursorMoved>()
+            .add_plugins(MousePlugin)
+            .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+                std::time::Duration::from_secs_f64(1.0 / 30.0),
+            ));
+        let window = app
+            .world_mut()
+            .spawn((
+                Window {
+                    focused: true,
+                    resolution: bevy::window::WindowResolution::new(800, 600),
+                    ..default()
+                },
+                PrimaryWindow,
+                CursorOptions::default(),
+            ))
+            .id();
+        app.insert_resource(MousePointer {
+            right: true,
+            right_dragged: true,
+            cursor_pos: Some(Vec2::new(700.0, 300.0)),
+            right_track: DragTrack {
+                press_pos: Some(Vec2::new(400.0, 300.0)),
+                ..default()
+            },
+            ..default()
+        });
+        app.update();
+        app.update();
+        let turned = app.world().resource::<ChaseCamera>().yaw;
+        assert!(turned > 0.0);
+        app.world_mut().get_mut::<Window>(window).unwrap().focused = false;
+        app.update();
+        assert_eq!(app.world().resource::<ChaseCamera>().yaw, turned);
+        let pointer = app.world().resource::<MousePointer>();
+        assert!(!pointer.right);
+        assert!(!pointer.right_dragged);
+        assert!(pointer.right_track.press_pos.is_none());
+        assert!(pointer.cursor_pos.is_none());
+        app.world_mut().get_mut::<Window>(window).unwrap().focused = true;
+        app.update();
+        assert_eq!(app.world().resource::<ChaseCamera>().yaw, turned);
+    }
 
     #[test]
     fn locked_drag_uses_motion_when_cursor_position_stays_at_anchor() {
