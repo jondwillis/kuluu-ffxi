@@ -172,7 +172,7 @@ impl UiElementAtlas {
         dat_root: &UiElementDatRoot,
         images: &mut Assets<Image>,
     ) -> Option<Vec<UiElementQuad>> {
-        self.load_element(group, index, None, dat_root, images)
+        self.load_element(group, index, None, false, dat_root, images)
     }
 
     /// Only the element's quads drawn from `texture`. Some elements also
@@ -186,7 +186,20 @@ impl UiElementAtlas {
         dat_root: &UiElementDatRoot,
         images: &mut Assets<Image>,
     ) -> Option<Vec<UiElementQuad>> {
-        self.load_element(group, index, Some(texture), dat_root, images)
+        self.load_element(group, index, Some(texture), false, dat_root, images)
+    }
+
+    /// Bake the element's corner modulation into cached sprites, preserving
+    /// gradients when the resulting quads stretch with their containers.
+    pub fn ensure_element_texture_gradient(
+        &mut self,
+        group: &str,
+        index: usize,
+        texture: &str,
+        dat_root: &UiElementDatRoot,
+        images: &mut Assets<Image>,
+    ) -> Option<Vec<UiElementQuad>> {
+        self.load_element(group, index, Some(texture), true, dat_root, images)
     }
 
     fn load_element(
@@ -194,13 +207,17 @@ impl UiElementAtlas {
         group: &str,
         index: usize,
         texture: Option<&str>,
+        gradient: bool,
         dat_root: &UiElementDatRoot,
         images: &mut Assets<Image>,
     ) -> Option<Vec<UiElementQuad>> {
-        let key = match texture {
+        let mut key = match texture {
             Some(texture) => (format!("{group}/{texture}"), index),
             None => (group.to_string(), index),
         };
+        if gradient {
+            key.0.push_str("/gradient");
+        }
         if let Some(slot) = self.elements.get(&key) {
             return slot.clone();
         }
@@ -229,7 +246,11 @@ impl UiElementAtlas {
                         component.flip_mode,
                     )?;
                     let mut color = crate::nameplate_color::quad_color(component.colors[0]);
-                    if matches!(texture.format_tag, TexFormat::Dxt1 | TexFormat::Dxt3) {
+                    let dxt = matches!(texture.format_tag, TexFormat::Dxt1 | TexFormat::Dxt3);
+                    if gradient {
+                        modulate_corner_gradient(&mut sprite, component.colors, dxt);
+                        color = Color::WHITE;
+                    } else if dxt {
                         modulate_dxt_ui_alpha(&mut sprite, color.alpha());
                         color.set_alpha(1.0);
                     }
@@ -320,6 +341,27 @@ impl UiElementAtlas {
         self.loaded = true;
         self.unavailable = self.dats.is_empty();
         &self.dats
+    }
+}
+
+fn modulate_corner_gradient(sprite: &mut UiSprite, colors: [[u8; 4]; 4], dxt: bool) {
+    let corners = colors.map(|raw| {
+        let c = crate::nameplate_color::quad_color(raw).to_srgba();
+        Vec4::new(c.red, c.green, c.blue, c.alpha)
+    });
+    for (index, pixel) in sprite.rgba.chunks_exact_mut(4).enumerate() {
+        let x = (index as u32 % sprite.width) as f32 / sprite.width.saturating_sub(1).max(1) as f32;
+        let y =
+            (index as u32 / sprite.width) as f32 / sprite.height.saturating_sub(1).max(1) as f32;
+        let mut color = corners[0]
+            .lerp(corners[1], x)
+            .lerp(corners[2].lerp(corners[3], x), y);
+        if dxt {
+            color.w *= UI_ALPHA_MODULATE_2X;
+        }
+        for (channel, factor) in pixel.iter_mut().zip(color.to_array()) {
+            *channel = (f32::from(*channel) * factor).round().clamp(0.0, 255.0) as u8;
+        }
     }
 }
 
@@ -506,6 +548,46 @@ mod tests {
             additive: true,
             rotation: Rot2::IDENTITY,
         }
+    }
+
+    #[test]
+    fn corner_gradient_preserves_horizontal_and_vertical_modulation() {
+        let mut sprite = UiSprite {
+            width: 3,
+            height: 3,
+            rgba: vec![255; 36],
+        };
+        modulate_corner_gradient(
+            &mut sprite,
+            [
+                [127, 127, 127, 32],
+                [127, 64, 64, 16],
+                [127, 127, 127, 32],
+                [127, 64, 64, 16],
+            ],
+            false,
+        );
+        assert_eq!(&sprite.rgba[0..4], &[255, 255, 255, 49]);
+        assert_eq!(&sprite.rgba[8..12], &[255, 130, 130, 25]);
+        assert_eq!(&sprite.rgba[4..8], &[255, 193, 193, 37]);
+        assert_eq!(&sprite.rgba[0..12], &sprite.rgba[24..36]);
+        let mut dxt = UiSprite {
+            width: 1,
+            height: 2,
+            rgba: vec![255; 8],
+        };
+        modulate_corner_gradient(
+            &mut dxt,
+            [
+                [127, 127, 127, 32],
+                [127, 127, 127, 32],
+                [127, 127, 127, 16],
+                [127, 127, 127, 16],
+            ],
+            true,
+        );
+        assert_eq!(dxt.rgba[3], 98);
+        assert_eq!(dxt.rgba[7], 50);
     }
 
     #[test]
