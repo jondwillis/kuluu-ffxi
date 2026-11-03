@@ -847,6 +847,7 @@ impl Plugin for FfxiZoneMaterialPlugin {
     fn build(&self, app: &mut App) {
         bevy::shader::load_shader_library!(app, "directional_shadow.wesl");
         bevy::shader::load_shader_library!(app, "point_shadow.wesl");
+        bevy::shader::load_shader_library!(app, "sky_backdrop.wesl");
         embedded_asset!(app, "zone_ffxi.wesl");
         embedded_asset!(app, "zone_ffxi_prepass.wesl");
         app.add_plugins(MaterialPlugin::<FfxiZoneMaterial>::default())
