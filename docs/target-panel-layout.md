@@ -32,4 +32,16 @@ Home Points therefore omit the gauge while ordinary NPCs retain it.
 Suppression hides the complete track, fill, caps, and shading without changing the panel height or target name.
 Zero HP retains an empty track when no suppression policy applies.
 
+The locked frame uses retail `menu    windowps` element 212 from the shared UI atlas.
+Its 112×44 shape surrounds the observed 112×42 panel without contributing to flex layout.
+Four corner gradients and two outward side glows use additive blending.
+Six bitmap glyphs and two arrows use alpha testing with opaque surviving texels.
+The recorded burst shows a steady highlight; no pulse is established.
+The native text and arrow fallback appears only when the complete shape cannot load.
+
+For taller native panels, the corner gradients stretch over each half of the frame.
+Side glows stretch over its full height, while glyphs and arrows stay bottom-centered at their original size.
+This extension preserves text wrapping and HP visibility independently from the lock decoration.
+Unlock, target loss, a different displayed sub-target, and leaving the zone hide the decoration.
+
 Local executable evidence and provenance are under `artifacts/target-panel-audit-20261103/`.

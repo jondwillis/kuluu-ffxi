@@ -202,6 +202,34 @@ impl UiElementAtlas {
         self.load_element(group, index, Some(texture), true, dat_root, images)
     }
 
+    /// Preserve alpha-test-only quads: discard zero alpha and draw surviving
+    /// texels opaquely, after applying the element's corner modulation.
+    pub fn ensure_element_texture_cutout(
+        &mut self,
+        group: &str,
+        index: usize,
+        texture: &str,
+        dat_root: &UiElementDatRoot,
+        images: &mut Assets<Image>,
+    ) -> Option<Vec<UiElementQuad>> {
+        let key = (format!("{group}/{texture}/cutout"), index);
+        if let Some(slot) = self.elements.get(&key) {
+            return slot.clone();
+        }
+        let quads = self
+            .ensure_element_texture_gradient(group, index, texture, dat_root, images)
+            .and_then(|mut quads| {
+                for quad in &mut quads {
+                    let mut image = images.get(&quad.image)?.clone();
+                    opaque_nonzero_alpha(&mut image);
+                    quad.image = images.add(image);
+                }
+                Some(quads)
+            });
+        self.elements.insert(key, quads.clone());
+        quads
+    }
+
     fn load_element(
         &mut self,
         group: &str,
@@ -341,6 +369,16 @@ impl UiElementAtlas {
         self.loaded = true;
         self.unavailable = self.dats.is_empty();
         &self.dats
+    }
+}
+
+fn opaque_nonzero_alpha(image: &mut Image) {
+    if let Some(data) = image.data.as_mut() {
+        for pixel in data.chunks_exact_mut(4) {
+            if pixel[3] != 0 {
+                pixel[3] = u8::MAX;
+            }
+        }
     }
 }
 
@@ -531,6 +569,26 @@ impl Plugin for UiElementAtlasPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cutout_keeps_transparency_and_black_ink_without_partial_blending() {
+        let mut image = Image::new(
+            Extent3d {
+                width: 4,
+                height: 1,
+                depth_or_array_layers: 1,
+            },
+            TextureDimension::D2,
+            vec![0, 0, 0, 0, 0, 0, 0, 1, 80, 20, 20, 128, 255, 255, 255, 255],
+            TextureFormat::Rgba8UnormSrgb,
+            RenderAssetUsages::default(),
+        );
+        opaque_nonzero_alpha(&mut image);
+        assert_eq!(
+            image.data.unwrap(),
+            [0, 0, 0, 0, 0, 0, 0, 255, 80, 20, 20, 255, 255, 255, 255, 255]
+        );
+    }
 
     fn solid(images: &mut Assets<Image>, rect: Rect, value: u8, color: Color) -> UiElementQuad {
         let (w, h) = (rect.width() as u32, rect.height() as u32);

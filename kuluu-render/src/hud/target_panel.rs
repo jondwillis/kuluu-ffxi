@@ -83,8 +83,86 @@ pub(super) struct TargetLockRow;
 #[derive(Component)]
 pub(super) struct TargetLockArrow(usize);
 
+#[derive(Component)]
+pub(super) struct TargetLockArt;
+
+#[derive(Component)]
+pub(super) struct TargetLockArtLoaded;
+
 const LOCK_COLOR: Color = Color::srgb(1.0, 0.25, 0.25);
 const LOCK_LABEL: &str = "Locked";
+
+fn load_lock_art(
+    atlas: &mut crate::ui_element_atlas::UiElementAtlas,
+    dat_root: &crate::ui_element_atlas::UiElementDatRoot,
+    images: &mut Assets<Image>,
+) -> Option<Vec<crate::ui_element_atlas::UiElementQuad>> {
+    let mut quads = Vec::new();
+    for (texture, count) in [
+        ("menu    gauge", 4),
+        ("menu    menu2fon", 6),
+        ("menu    keytop", 2),
+        ("menu    colorbal", 2),
+    ] {
+        let part = if matches!(texture, "menu    menu2fon" | "menu    keytop") {
+            atlas.ensure_element_texture_cutout("menu    windowps", 212, texture, dat_root, images)
+        } else {
+            atlas.ensure_element_texture_gradient(
+                "menu    windowps",
+                212,
+                texture,
+                dat_root,
+                images,
+            )
+        }?;
+        if part.len() != count {
+            return None;
+        }
+        quads.extend(part);
+    }
+    Some(quads)
+}
+
+fn lock_quad_node(index: usize, rect: Rect) -> Node {
+    // The DAT orders four corners, six glyphs, two arrows, and two side glows.
+    // Stretch the frame while keeping the label's original pixel size.
+    let mut node = Node {
+        position_type: PositionType::Absolute,
+        width: Val::Px(rect.width()),
+        height: Val::Px(rect.height()),
+        ..default()
+    };
+    match index {
+        0..=3 => {
+            if rect.min.x == 0.0 {
+                node.left = Val::Px(0.0);
+            } else {
+                node.right = Val::Px(0.0);
+            }
+            if rect.min.y == 0.0 {
+                node.top = Val::Px(0.0);
+            } else {
+                node.top = Val::Percent(50.0);
+            }
+            node.height = Val::Percent(50.0);
+        }
+        4..=11 => {
+            node.left = Val::Percent(50.0);
+            node.margin.left = Val::Px(rect.min.x - 56.0);
+            node.bottom = Val::Px(44.0 - rect.max.y);
+        }
+        _ => {
+            if rect.min.x < 0.0 {
+                node.left = Val::Px(rect.min.x);
+            } else {
+                node.right = Val::Px(112.0 - rect.max.x);
+            }
+            node.top = Val::Px(0.0);
+            node.height = Val::Percent(100.0);
+        }
+    }
+    node
+}
 
 fn spawn_lock_arrow(parent: &mut ChildSpawnerCommands, index: usize) {
     parent.spawn((
@@ -104,20 +182,82 @@ pub(super) fn update_target_lock_art_system(
     mut commands: Commands,
     target: Res<Target>,
     lock_on: Res<LockOn>,
+    mode: Res<crate::InputMode>,
+    state: Res<SceneState>,
     mut atlas: ResMut<crate::ui_element_atlas::UiElementAtlas>,
     dat_root: Res<crate::ui_element_atlas::UiElementDatRoot>,
     mut images: ResMut<Assets<Image>>,
-    mut rows: Query<&mut Node, With<TargetLockRow>>,
+    mut materials: Option<ResMut<Assets<crate::ui_element_atlas::UiAdditiveMaterial>>>,
+    mut rows: Query<&mut Node, (With<TargetLockRow>, Without<TargetLockArt>)>,
     arrows: Query<(Entity, &TargetLockArrow, Has<ImageNode>)>,
+    mut art: Query<
+        (Entity, &mut Node, Has<TargetLockArtLoaded>),
+        (With<TargetLockArt>, Without<TargetLockRow>),
+    >,
 ) {
-    let locked = target.id.is_some() && lock_on.target_id == target.id;
+    let shown_target = match &*mode {
+        crate::InputMode::SubTarget(st) => st.candidate.or(target.id),
+        _ => target.id,
+    };
+    let locked = state.snapshot.stage == kuluu_snapshot::Stage::InZone
+        && shown_target.is_some_and(|id| {
+            lock_on.target_id == Some(id) && state.snapshot.entities.iter().any(|e| e.id == id)
+        });
+    let mut use_art = false;
+    for (entity, mut node, loaded) in &mut art {
+        let mut ready = loaded;
+        if locked && !ready {
+            if let Some(materials) = materials.as_deref_mut() {
+                if let Some(quads) = load_lock_art(&mut atlas, &dat_root, &mut images) {
+                    commands
+                        .entity(entity)
+                        .insert(TargetLockArtLoaded)
+                        .with_children(|parent| {
+                            for (index, quad) in quads.into_iter().enumerate() {
+                                let mut child = parent.spawn((
+                                    lock_quad_node(index, quad.rect),
+                                    quad.transform(),
+                                    Pickable::IGNORE,
+                                ));
+                                if quad.additive {
+                                    child.insert(MaterialNode(materials.add(
+                                        crate::ui_element_atlas::UiAdditiveMaterial::for_quad(
+                                            &quad,
+                                        ),
+                                    )));
+                                } else {
+                                    child.insert(ImageNode {
+                                        color: quad.color,
+                                        ..ImageNode::new(quad.image)
+                                    });
+                                }
+                            }
+                        });
+                    ready = true;
+                }
+            }
+        }
+        let display = if locked && ready {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != display {
+            node.display = display;
+        }
+        use_art |= ready;
+    }
     for mut row in &mut rows {
-        let display = if locked { Display::Flex } else { Display::None };
+        let display = if locked && !use_art {
+            Display::Flex
+        } else {
+            Display::None
+        };
         if row.display != display {
             row.display = display;
         }
     }
-    if !locked {
+    if !locked || use_art {
         return;
     }
     for (entity, arrow, loaded) in &arrows {
@@ -225,6 +365,20 @@ pub fn spawn_target_panel(mut commands: Commands) {
             BorderColor::all(theme::FRAME_EDGE),
         ))
         .with_children(|p| {
+            p.spawn((
+                TargetLockArt,
+                ZIndex(2),
+                Pickable::IGNORE,
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: Val::Px(-1.0),
+                    right: Val::Px(-1.0),
+                    top: Val::Px(-2.0),
+                    bottom: Val::Px(-2.0),
+                    display: Display::None,
+                    ..default()
+                },
+            ));
             p.spawn(style::title_holder()).with_children(|holder| {
                 style::spawn_outlined(
                     holder,
@@ -860,6 +1014,21 @@ mod tests {
         world.init_resource::<Assets<Image>>();
         world.insert_resource(Target { id: Some(1) });
         world.init_resource::<LockOn>();
+        world.init_resource::<crate::InputMode>();
+        world.insert_resource(SceneState {
+            snapshot: kuluu_snapshot::SceneSnapshot {
+                stage: kuluu_snapshot::Stage::InZone,
+                entities: vec![
+                    ent("First", EntityKind::Npc, Some(100), 0.0),
+                    WireEntity {
+                        id: 2,
+                        ..ent("Second", EntityKind::Npc, Some(100), 0.0)
+                    },
+                ],
+                ..default()
+            },
+            ..default()
+        });
         world.run_system_once(spawn_target_panel).unwrap();
         let row = world
             .query_filtered::<Entity, With<TargetLockRow>>()
@@ -900,6 +1069,149 @@ mod tests {
             .run_system_once(update_target_lock_art_system)
             .unwrap();
         assert_eq!(world.get::<Node>(row).unwrap().display, Display::None);
+    }
+
+    #[test]
+    fn real_dat_lock_shape_has_one_owner_and_cleans_up_across_session_boundaries() {
+        use crate::ui_element_atlas::{UiAdditiveMaterial, UiElementAtlas, UiElementDatRoot};
+        use bevy::ecs::system::RunSystemOnce;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let mut world = World::new();
+        world.insert_resource(UiElementDatRoot(Some(std::sync::Arc::new(root))));
+        world.init_resource::<UiElementAtlas>();
+        world.init_resource::<Assets<Image>>();
+        world.init_resource::<Assets<UiAdditiveMaterial>>();
+        world.init_resource::<crate::InputMode>();
+        world.insert_resource(Target { id: Some(1) });
+        world.insert_resource(LockOn { target_id: Some(1) });
+        world.insert_resource(SceneState {
+            snapshot: kuluu_snapshot::SceneSnapshot {
+                stage: kuluu_snapshot::Stage::InZone,
+                entities: vec![ent("Ordinary", EntityKind::Npc, Some(100), 0.0)],
+                ..default()
+            },
+            ..default()
+        });
+        world.run_system_once(spawn_target_panel).unwrap();
+        world
+            .run_system_once(update_target_lock_art_system)
+            .unwrap();
+        let art = world
+            .query_filtered::<Entity, With<TargetLockArt>>()
+            .single(&world)
+            .unwrap();
+        let row = world
+            .query_filtered::<Entity, With<TargetLockRow>>()
+            .single(&world)
+            .unwrap();
+        assert_eq!(world.get::<Node>(art).unwrap().display, Display::Flex);
+        assert_eq!(world.get::<Node>(row).unwrap().display, Display::None);
+        assert!(world.get::<TargetLockArtLoaded>(art).is_some());
+        assert_eq!(world.get::<Children>(art).unwrap().len(), 14);
+        assert_eq!(
+            world
+                .query::<&MaterialNode<UiAdditiveMaterial>>()
+                .iter(&world)
+                .count(),
+            6
+        );
+        let images = world.resource::<Assets<Image>>().len();
+        world
+            .run_system_once(update_target_lock_art_system)
+            .unwrap();
+        assert_eq!(world.get::<Children>(art).unwrap().len(), 14);
+        let mut sub = crate::input_mode::SubTargetState::open(
+            crate::input_mode::SubTargetAction::PickSub,
+            0,
+            crate::InputMode::World,
+        );
+        sub.candidate = Some(2);
+        *world.resource_mut::<crate::InputMode>() = crate::InputMode::SubTarget(sub);
+        world
+            .run_system_once(update_target_lock_art_system)
+            .unwrap();
+        assert_eq!(world.get::<Node>(art).unwrap().display, Display::None);
+        *world.resource_mut::<crate::InputMode>() = crate::InputMode::World;
+        world.resource_mut::<LockOn>().target_id = None;
+        world
+            .run_system_once(update_target_lock_art_system)
+            .unwrap();
+        assert_eq!(world.get::<Node>(art).unwrap().display, Display::None);
+        world.resource_mut::<LockOn>().target_id = Some(1);
+        for stage in [
+            kuluu_snapshot::Stage::Zoning,
+            kuluu_snapshot::Stage::Disconnected,
+        ] {
+            world.resource_mut::<SceneState>().snapshot.stage = stage;
+            world
+                .run_system_once(update_target_lock_art_system)
+                .unwrap();
+            assert_eq!(world.get::<Node>(art).unwrap().display, Display::None);
+            assert_eq!(world.get::<Node>(row).unwrap().display, Display::None);
+        }
+        world.resource_mut::<SceneState>().snapshot.stage = kuluu_snapshot::Stage::InZone;
+        world.resource_mut::<Target>().id = None;
+        world
+            .run_system_once(update_target_lock_art_system)
+            .unwrap();
+        assert_eq!(world.get::<Node>(art).unwrap().display, Display::None);
+        world.resource_mut::<Target>().id = Some(1);
+        let panel = world
+            .query_filtered::<Entity, With<TargetPanel>>()
+            .single(&world)
+            .unwrap();
+        world.despawn(panel);
+        world.run_system_once(spawn_target_panel).unwrap();
+        world
+            .run_system_once(update_target_lock_art_system)
+            .unwrap();
+        let new_art = world
+            .query_filtered::<Entity, With<TargetLockArt>>()
+            .single(&world)
+            .unwrap();
+        assert_ne!(new_art, art);
+        assert_eq!(world.get::<Node>(new_art).unwrap().display, Display::Flex);
+        assert_eq!(world.get::<Children>(new_art).unwrap().len(), 14);
+        assert_eq!(world.resource::<Assets<Image>>().len(), images);
+    }
+
+    #[test]
+    fn lock_shape_missing_dat_keeps_the_native_label_fallback() {
+        use crate::ui_element_atlas::{UiAdditiveMaterial, UiElementAtlas, UiElementDatRoot};
+        use bevy::ecs::system::RunSystemOnce;
+        let mut world = World::new();
+        world.init_resource::<UiElementDatRoot>();
+        world.init_resource::<UiElementAtlas>();
+        world.init_resource::<Assets<Image>>();
+        world.init_resource::<Assets<UiAdditiveMaterial>>();
+        world.init_resource::<crate::InputMode>();
+        world.insert_resource(Target { id: Some(1) });
+        world.insert_resource(LockOn { target_id: Some(1) });
+        world.insert_resource(SceneState {
+            snapshot: kuluu_snapshot::SceneSnapshot {
+                stage: kuluu_snapshot::Stage::InZone,
+                entities: vec![ent("Ordinary", EntityKind::Npc, Some(100), 0.0)],
+                ..default()
+            },
+            ..default()
+        });
+        world.run_system_once(spawn_target_panel).unwrap();
+        world
+            .run_system_once(update_target_lock_art_system)
+            .unwrap();
+        let row = world
+            .query_filtered::<&Node, With<TargetLockRow>>()
+            .single(&world)
+            .unwrap();
+        assert_eq!(row.display, Display::Flex);
+        let art = world
+            .query_filtered::<&Node, With<TargetLockArt>>()
+            .single(&world)
+            .unwrap();
+        assert_eq!(art.display, Display::None);
+        assert_eq!(world.resource::<Assets<Image>>().len(), 0);
     }
     use kuluu_snapshot::Vec3;
 
