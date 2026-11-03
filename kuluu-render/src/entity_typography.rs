@@ -33,21 +33,26 @@ impl Plugin for EntityTypographyPlugin {
             EntityNameFace::Regular => crate::ui_font::DEJAVU_SANS_MONO,
             EntityNameFace::Oblique => OBLIQUE_FONT,
         };
-        app.init_resource::<EntityNameFont>()
-            .add_systems(
-                Startup,
-                move |mut fonts: ResMut<Assets<Font>>, mut face: ResMut<EntityNameFont>| {
-                    face.0 = fonts.add(Font::from_bytes(bytes.to_vec()));
-                },
-            )
-            .add_systems(
-                Update,
-                apply_entity_font.after(crate::ui_font::apply_ui_font),
-            )
-            .add_systems(
-                PostUpdate,
-                indent_continuation_lines.after(bevy::ui::widget::text_system),
-            );
+        let billboard = ab_glyph::FontArc::try_from_slice(bytes)
+            .expect("bundled entity-name font must parse for billboard rasterization");
+        app.insert_resource(crate::nameplate_billboard::BillboardFont(
+            std::sync::Arc::new(billboard),
+        ))
+        .init_resource::<EntityNameFont>()
+        .add_systems(
+            Startup,
+            move |mut fonts: ResMut<Assets<Font>>, mut face: ResMut<EntityNameFont>| {
+                face.0 = fonts.add(Font::from_bytes(bytes.to_vec()));
+            },
+        )
+        .add_systems(
+            Update,
+            apply_entity_font.after(crate::ui_font::apply_ui_font),
+        )
+        .add_systems(
+            PostUpdate,
+            indent_continuation_lines.after(bevy::ui::widget::text_system),
+        );
     }
 }
 
@@ -170,6 +175,54 @@ mod tests {
                 oblique.h_advance_unscaled(oblique.glyph_id(ch))
             );
         }
+    }
+
+    #[test]
+    fn billboard_face_selection_and_omission_preserve_fallback_order() {
+        for face in [
+            None,
+            Some(EntityNameFace::Regular),
+            Some(EntityNameFace::Oblique),
+        ] {
+            for fallback_first in [false, true] {
+                let mut app = App::new();
+                if fallback_first {
+                    app.init_resource::<crate::nameplate_billboard::BillboardFont>();
+                }
+                if let Some(face) = face {
+                    app.add_plugins(EntityTypographyPlugin { face });
+                }
+                app.init_resource::<crate::nameplate_billboard::BillboardFont>();
+                let expected = FontArc::try_from_slice(match face {
+                    Some(EntityNameFace::Oblique) => OBLIQUE_FONT,
+                    _ => crate::ui_font::DEJAVU_SANS_MONO,
+                })
+                .unwrap();
+                let actual = &app
+                    .world()
+                    .resource::<crate::nameplate_billboard::BillboardFont>()
+                    .0;
+                let bounds = |font: &FontArc| {
+                    font.outline_glyph(font.glyph_id('W').with_scale(80.0))
+                        .unwrap()
+                        .px_bounds()
+                };
+                assert_eq!(bounds(actual), bounds(&expected));
+                assert_eq!(actual.height_unscaled(), expected.height_unscaled());
+                assert_eq!(
+                    actual.h_advance_unscaled(actual.glyph_id('W')),
+                    expected.h_advance_unscaled(expected.glyph_id('W'))
+                );
+            }
+        }
+        let regular = FontArc::try_from_slice(crate::ui_font::DEJAVU_SANS_MONO).unwrap();
+        let oblique = FontArc::try_from_slice(OBLIQUE_FONT).unwrap();
+        let bounds = |font: &FontArc| {
+            font.outline_glyph(font.glyph_id('W').with_scale(80.0))
+                .unwrap()
+                .px_bounds()
+        };
+        assert_ne!(bounds(&regular), bounds(&oblique));
     }
 
     #[test]
