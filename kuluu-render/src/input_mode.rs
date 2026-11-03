@@ -451,6 +451,8 @@ pub struct MenuStack {
     pub levels: Vec<MenuLevel>,
     pub active_pane: Pane,
     pub equipment_container: u8,
+    /// Candidate row shared across equipment slots until Equipment closes.
+    pub equipment_cursor: usize,
     /// The `-` keypress that opens the menu (Action::OpenMenu, handled in the
     /// input system that runs just before the text handler) also reaches the
     /// menu's `-` page-flip on the same frame. This absorbs exactly that opening
@@ -467,6 +469,7 @@ impl MenuStack {
             }],
             active_pane: Pane::Right,
             equipment_container: 0,
+            equipment_cursor: 0,
             absorb_open_minus: true,
         }
     }
@@ -486,17 +489,26 @@ impl MenuStack {
     }
 
     pub fn push(&mut self, kind: MenuKind) {
-        self.levels.push(MenuLevel { kind, cursor: 0 });
+        let cursor = if matches!(kind, MenuKind::EquipSlot(_)) {
+            self.equipment_cursor
+        } else {
+            0
+        };
+        self.levels.push(MenuLevel { kind, cursor });
         self.active_pane = Pane::Right;
     }
 
     pub fn pop(&mut self) -> bool {
         if self.levels.len() > 1 {
-            if self
-                .current()
-                .is_some_and(|level| level.kind == MenuKind::Equipment)
-            {
-                self.equipment_container = 0;
+            if let Some(level) = self.current() {
+                match level.kind {
+                    MenuKind::EquipSlot(_) => self.equipment_cursor = level.cursor,
+                    MenuKind::Equipment => {
+                        self.equipment_container = 0;
+                        self.equipment_cursor = 0;
+                    }
+                    _ => {}
+                }
             }
             self.levels.pop();
             self.active_pane = Pane::Right;

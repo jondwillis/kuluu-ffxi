@@ -928,7 +928,7 @@ fn spawn_pane_column(parent: &mut ChildSpawnerCommands) {
 }
 
 pub fn refresh_dynamic_menu_rows(
-    mode: Res<InputMode>,
+    mut mode: ResMut<InputMode>,
     scene: Res<crate::snapshot::SceneState>,
     sort: Res<crate::hud::item_detail::SortOptions>,
     active_bag: Res<crate::hud::item_screen::ItemScreenContainer>,
@@ -1050,6 +1050,18 @@ pub fn refresh_dynamic_menu_rows(
 
     let mut rows = rows;
     order_dynamic_rows(kind, &mut rows);
+    // A remembered candidate row must fit the newly selected slot and bag.
+    let needs_clamp = match &*mode {
+        InputMode::Menu(stack) => stack.current().is_some_and(|level| {
+            matches!(level.kind, MenuKind::EquipSlot(_)) && level.cursor > rows.len()
+        }),
+        _ => false,
+    };
+    if needs_clamp {
+        if let InputMode::Menu(stack) = &mut *mode {
+            stack.current_mut().unwrap().cursor = rows.len();
+        }
+    }
     if rows != dynamic.rows {
         dynamic.rows = rows;
     }
@@ -3233,6 +3245,38 @@ mod equipment_storage_tests {
     use super::*;
 
     #[test]
+    fn equipment_cursor_clamps_after_fresh_rows_and_survives_selector_refresh() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<crate::snapshot::SceneState>()
+            .init_resource::<crate::hud::item_detail::SortOptions>()
+            .init_resource::<crate::hud::item_screen::ItemScreenContainer>()
+            .init_resource::<DynamicMenu>()
+            .init_resource::<InputMode>()
+            .add_systems(Update, refresh_dynamic_menu_rows);
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Equipment);
+        stack.equipment_cursor = 3;
+        stack.push(MenuKind::EquipSlot(2));
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+        app.update();
+        let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() else {
+            panic!("equipment menu");
+        };
+        assert_eq!(stack.current().unwrap().cursor, 0);
+        stack.pop();
+        stack.push(MenuKind::EquipSlot(0));
+        assert_eq!(stack.current().unwrap().cursor, 0);
+        stack.push(MenuKind::EquipmentStorage);
+        stack.current_mut().unwrap().cursor = 8;
+        app.update();
+        let InputMode::Menu(stack) = &*app.world().resource::<InputMode>() else {
+            panic!("storage selector");
+        };
+        assert_eq!(stack.current().unwrap().cursor, 8);
+    }
+
+    #[test]
     fn equipment_order_ignores_labels_slots_and_items_manual_order() {
         use kuluu_snapshot::{ContainerView, InventoryItem, SceneSnapshot};
         let item = |container, index, item_no| InventoryItem {
@@ -3278,10 +3322,15 @@ mod equipment_storage_tests {
         for (container, slots) in [(0, [11, 5, 10]), (8, [3, 1, 2])] {
             let mut stack = MenuStack::root();
             stack.push(MenuKind::Equipment);
+            stack.equipment_cursor = 99;
             stack.push(MenuKind::EquipSlot(0));
             stack.equipment_container = container;
             *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
             app.update();
+            let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+                panic!("equipment menu");
+            };
+            assert_eq!(stack.current().unwrap().cursor, 3);
             let rows = app.world().resource::<DynamicMenu>();
             for (cursor, (item_no, index)) in
                 [16448, 16534, 16535].into_iter().zip(slots).enumerate()

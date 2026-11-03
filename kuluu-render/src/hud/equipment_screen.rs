@@ -1212,6 +1212,7 @@ mod tests {
             stack.push(MenuKind::EquipSlot(0));
             stack.push(MenuKind::EquipmentStorage);
             stack.equipment_container = 16;
+            stack.equipment_cursor = 3;
             *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
             app.world_mut().resource_mut::<SceneState>().snapshot.stage = Stage::InZone;
             app.update();
@@ -1235,6 +1236,7 @@ mod tests {
             let mut reopened = MenuStack::root();
             reopened.push(MenuKind::Equipment);
             assert_eq!(reopened.equipment_container, 0);
+            assert_eq!(reopened.equipment_cursor, 0);
             *world.resource_mut::<InputMode>() = InputMode::Menu(reopened);
             app.update();
         }

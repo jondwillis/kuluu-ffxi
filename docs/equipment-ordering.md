@@ -26,6 +26,16 @@ Older JSON without references retains its item numbers but cannot establish inst
 Unknown identity does not imply that a selected copy is already equipped.
 The reference trial used plain copies; augmented-copy behavior remains unobserved.
 
+Confirming an equipment candidate returns focus to the selected grid slot.
+This happens on submission, including the observed rejected Sub-weapon attempt.
+Grid focus preserves the selected storage after confirmations, cancellations, and slot navigation.
+Opening candidates selects the slot’s equipped container, or Inventory when the slot is empty.
+The candidate list remembers its numeric row across confirmations, cancellations, and slot changes within Equipment.
+Reopening clamps that row to the new candidate count, including the Storage Options header when no candidates exist.
+Leaving Equipment resets candidate focus and storage.
+Pointer activation remains under investigation; the recorded focus specification comes from keyboard observations.
+
 Evidence uses reference commit `feca21f0ad3393a44d6b87f328949f805cecd60e` and the unmodified retail UI assets at 1280×720.
 Fresh executable identity, settings, fixture identities, and captures are under `artifacts/equipment-order-20261103`.
 Instance-selection evidence is under `artifacts/equipment-identity-20261103`.
+Focus-return evidence is under `artifacts/equipment-focus-20261103`.
