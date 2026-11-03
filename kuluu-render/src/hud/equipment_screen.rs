@@ -1,4 +1,5 @@
 mod ordering;
+mod wardrobe_badges;
 pub use ordering::{EquipmentItemOrder, EquipmentOrderSet};
 mod pointer;
 use bevy::picking::hover::Hovered;
@@ -172,6 +173,7 @@ impl Plugin for EquipmentUiPlugin {
     fn build(&self, app: &mut App) {
         pointer::install(app);
         ordering::install(app);
+        wardrobe_badges::install(app);
         app.add_message::<super::menu::MenuRowActivated>()
             .add_systems(self.spawn_schedule, spawn_equipment_screen)
             .add_systems(
