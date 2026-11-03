@@ -595,6 +595,13 @@ impl Entity {
         self.name_vis.is_some_and(|flags| flags & 0x20 != 0) && !self.char_flags.play_online
     }
 
+    /// NPC-style name suppression or force-visible flags hide the target gauge.
+    /// Model-class suppression is resolved separately by the presentation owner.
+    pub fn target_hp_hidden_by_flags(&self) -> bool {
+        !matches!(self.kind, EntityKind::Pc)
+            && (self.overhead_name_hidden() || self.char_flags.play_online)
+    }
+
     /// LSB STATUS_TYPE::INVISIBLE: the server hides the model entirely —
     /// worms between dive and surface (vendor/server/src/map/ai/controllers/
     /// mob_controller.cpp). The vendored source only sets it on mobs; players
@@ -2658,6 +2665,37 @@ mod tests {
             entity.name_vis = Some(flags);
             assert_eq!(entity.overhead_name_hidden(), entity.name_hidden());
         }
+    }
+
+    #[test]
+    fn target_gauges_distinguish_npc_force_visible_from_pc_online_status() {
+        let mut entity = sample_snapshot().entities.remove(0);
+        for kind in [
+            EntityKind::Npc,
+            EntityKind::Mob,
+            EntityKind::Pet,
+            EntityKind::Other,
+        ] {
+            entity.kind = kind;
+            for (flags, force_visible, hidden) in [
+                (None, false, false),
+                (Some(0x08), false, false),
+                (Some(0x10), false, false),
+                (Some(0x20), false, true),
+                (Some(0x70), false, true),
+                (Some(0), true, true),
+                (Some(0x20), true, true),
+            ] {
+                entity.name_vis = flags;
+                entity.char_flags.play_online = force_visible;
+                assert_eq!(entity.target_hp_hidden_by_flags(), hidden);
+                if force_visible {
+                    assert!(!entity.overhead_name_hidden());
+                }
+            }
+        }
+        entity.kind = EntityKind::Pc;
+        assert!(!entity.target_hp_hidden_by_flags());
     }
 
     #[test]

@@ -25,4 +25,11 @@ Verification covers short, wrapped, long, and unbroken names, 2× scaling, and a
 Glyph containment and outline alignment are required independently of visual similarity.
 HP-bar visibility and lock-frame decoration remain separate presentation policies.
 
+NPC-style updates can hide the target gauge through name-suppression or force-visible-name flags.
+The PC online-status field does not inherit that NPC policy.
+Standard model classes reuse the shared name-suppression policy for their target gauges.
+Home Points therefore omit the gauge while ordinary NPCs retain it.
+Suppression hides the complete track, fill, caps, and shading without changing the panel height or target name.
+Zero HP retains an empty track when no suppression policy applies.
+
 Local executable evidence and provenance are under `artifacts/target-panel-audit-20261103/`.

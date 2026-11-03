@@ -8,8 +8,8 @@ use crate::components::{Nameplate, WorldEntity};
 use crate::scene::NameplateLocator;
 use crate::snapshot::SceneState;
 
-/// Some Standard model classes suppress overhead names independently of server name flags.
-/// This policy affects labels only; the entity can remain visible and targetable.
+/// Some Standard model classes suppress overhead names and target gauges independently of server flags.
+/// The entity can remain visible and targetable.
 pub(crate) fn model_suppresses_name(look: Option<&kuluu_snapshot::EntityLook>) -> bool {
     matches!(look, Some(kuluu_snapshot::EntityLook::Standard { modelid }) if matches!(modelid,
         0x32..=0x3b | 0x974..=0x978 | 0x737..=0x746 | 0x9ba..=0x9be |

@@ -405,7 +405,17 @@ pub fn update_target_panel_system(
             Without<TargetLockBadge>,
         ),
     >,
-    mut track_q: Query<&mut BackgroundColor, (With<TargetHpTrack>, Without<TargetHpFill>)>,
+    mut track_q: Query<
+        (&mut Node, &mut BackgroundColor),
+        (
+            With<TargetHpTrack>,
+            Without<TargetHpFill>,
+            Without<TargetPanel>,
+            Without<TargetDetailsRow>,
+            Without<TargetBarBands>,
+            Without<TargetEngagedBadge>,
+        ),
+    >,
     mut bands_q: Query<
         &mut Node,
         (
@@ -571,7 +581,17 @@ pub fn update_target_panel_system(
             node.display = bands;
         }
     }
-    if let Ok(mut track) = track_q.single_mut() {
+    if let Ok((mut node, mut track)) = track_q.single_mut() {
+        let display = if ent.target_hp_hidden_by_flags()
+            || crate::nameplate::model_suppresses_name(ent.look.as_ref())
+        {
+            Display::None
+        } else {
+            Display::Flex
+        };
+        if node.display != display {
+            node.display = display;
+        }
         let want = if settings.hp_ramp_colors {
             theme::CELL_BG
         } else {
@@ -698,6 +718,125 @@ fn hp_color(pct: u8) -> Color {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn target_hp_visibility_follows_flags_models_and_selection_lifecycle() {
+        use crate::input_mode::{InputMode, SubTargetAction, SubTargetState};
+        use kuluu_snapshot::{EntityLook, SceneSnapshot, Stage};
+
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .init_resource::<Target>()
+            .init_resource::<InputMode>()
+            .init_resource::<LockOn>()
+            .init_resource::<crate::hud::party_frame::PartyFrameSettings>()
+            .init_resource::<crate::nameplate_color::NameColorTable>()
+            .add_systems(Startup, spawn_target_panel)
+            .add_systems(Update, update_target_panel_system);
+        app.world_mut().resource_mut::<SceneState>().snapshot = SceneSnapshot {
+            stage: Stage::InZone,
+            entities: vec![ent("Fixture", EntityKind::Npc, Some(100), 0.0)],
+            ..default()
+        };
+        app.world_mut().resource_mut::<Target>().id = Some(1);
+        app.update();
+        let world = app.world_mut();
+        let track = world
+            .query_filtered::<Entity, With<TargetHpTrack>>()
+            .single(world)
+            .unwrap();
+        let panel = world
+            .query_filtered::<Entity, With<TargetPanel>>()
+            .single(world)
+            .unwrap();
+        let header = world
+            .query_filtered::<Entity, With<TargetHeader>>()
+            .single(world)
+            .unwrap();
+        let fill = world
+            .query_filtered::<Entity, With<TargetHpFill>>()
+            .single(world)
+            .unwrap();
+        for (flags, force_visible, model, display) in [
+            (None, false, None, Display::Flex),
+            (Some(0x20), false, None, Display::None),
+            (Some(0), false, None, Display::Flex),
+            (Some(0), true, None, Display::None),
+            (Some(0), false, Some(51), Display::None),
+            (Some(0), false, Some(255), Display::Flex),
+        ] {
+            {
+                let mut state = app.world_mut().resource_mut::<SceneState>();
+                let entity = &mut state.snapshot.entities[0];
+                entity.name_vis = flags;
+                entity.char_flags.play_online = force_visible;
+                entity.look = model.map(|modelid| EntityLook::Standard { modelid });
+            }
+            app.update();
+            assert_eq!(app.world().get::<Node>(track).unwrap().display, display);
+            assert_eq!(
+                app.world().get::<Node>(panel).unwrap().display,
+                Display::Flex
+            );
+            assert_eq!(app.world().get::<Text>(header).unwrap().as_str(), "Fixture");
+        }
+        {
+            let mut state = app.world_mut().resource_mut::<SceneState>();
+            let entity = &mut state.snapshot.entities[0];
+            entity.kind = EntityKind::Pc;
+            entity.name_vis = Some(0x20);
+            entity.char_flags.play_online = true;
+            entity.hp_pct = Some(0);
+            let mut object = ent("Object", EntityKind::Npc, Some(100), 0.0);
+            object.id = 2;
+            object.look = Some(EntityLook::Standard { modelid: 51 });
+            state.snapshot.entities.push(object);
+        }
+        app.update();
+        assert_eq!(
+            app.world().get::<Node>(track).unwrap().display,
+            Display::Flex
+        );
+        assert_eq!(
+            app.world().get::<Node>(fill).unwrap().width,
+            Val::Percent(0.0)
+        );
+        let mut subtarget = SubTargetState::open(SubTargetAction::PickSub, 0, InputMode::World);
+        subtarget.candidate = Some(2);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::SubTarget(subtarget);
+        app.update();
+        assert_eq!(
+            app.world().get::<Node>(track).unwrap().display,
+            Display::None
+        );
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.update();
+        assert_eq!(
+            app.world().get::<Node>(track).unwrap().display,
+            Display::Flex
+        );
+        app.world_mut().resource_mut::<Target>().id = None;
+        app.update();
+        assert_eq!(
+            app.world().get::<Node>(panel).unwrap().display,
+            Display::None
+        );
+        app.world_mut().resource_mut::<Target>().id = Some(1);
+        app.update();
+        assert_eq!(
+            app.world().get::<Node>(track).unwrap().display,
+            Display::Flex
+        );
+        for stage in [Stage::Zoning, Stage::Disconnected] {
+            app.world_mut().resource_mut::<SceneState>().snapshot =
+                SceneSnapshot { stage, ..default() };
+            app.update();
+            assert_eq!(
+                app.world().get::<Node>(panel).unwrap().display,
+                Display::None
+            );
+        }
+    }
 
     #[test]
     fn lock_label_has_glyphs_in_the_bundled_font() {
