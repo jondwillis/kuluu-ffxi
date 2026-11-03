@@ -380,6 +380,7 @@ pub fn update_target_panel_system(
     state: Res<SceneState>,
     lock_on: Res<LockOn>,
     settings: Res<crate::hud::party_frame::PartyFrameSettings>,
+    name_colors: Res<crate::nameplate_color::NameColorTable>,
     mut panel_q: Query<(&mut Node, &mut BorderColor), (With<TargetPanel>, Without<TargetHpFill>)>,
     mut details_row_q: Query<
         &mut Node,
@@ -390,7 +391,7 @@ pub fn update_target_panel_system(
         ),
     >,
     mut header_q: Query<
-        &mut Text,
+        (&mut Text, &mut TextColor),
         (
             With<TargetHeader>,
             Without<TargetHpText>,
@@ -463,6 +464,7 @@ pub fn update_target_panel_system(
         && !mode.is_changed()
         && !lock_on.is_changed()
         && !settings.is_changed()
+        && !name_colors.is_changed()
     {
         return;
     }
@@ -535,7 +537,18 @@ pub fn update_target_panel_system(
         }
     }
 
-    if let Ok(mut text) = header_q.single_mut() {
+    if let Ok((mut text, mut color)) = header_q.single_mut() {
+        let want_color = crate::nameplate_color::name_color_choice(
+            ent,
+            crate::nameplate_color::SelfContext {
+                self_id: snap.self_char_id,
+                party: &snap.party,
+            },
+        )
+        .resolve(&name_colors);
+        if color.0 != want_color {
+            color.0 = want_color;
+        }
         let want = format_header(ent);
         if **text != want {
             **text = want;
