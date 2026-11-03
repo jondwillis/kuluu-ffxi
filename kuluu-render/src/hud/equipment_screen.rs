@@ -165,6 +165,9 @@ impl Plugin for EquipmentUiPlugin {
             .add_systems(
                 Update,
                 (
+                    close_equipment_on_session_boundary
+                        .before(super::menu::refresh_dynamic_menu_rows)
+                        .before(equipment_header_click),
                     update_equipment_screen.after(super::menu::refresh_dynamic_menu_rows),
                     load_resistance_icons,
                     equipment_header_click,
@@ -212,6 +215,14 @@ fn screen_state(mode: &InputMode) -> ScreenState {
             _ => ScreenState::Closed,
         },
         None => ScreenState::Closed,
+    }
+}
+
+fn close_equipment_on_session_boundary(state: Res<SceneState>, mut mode: ResMut<InputMode>) {
+    if state.snapshot.stage != kuluu_snapshot::Stage::InZone
+        && !matches!(screen_state(&mode), ScreenState::Closed)
+    {
+        *mode = InputMode::World;
     }
 }
 
@@ -1113,6 +1124,62 @@ mod tests {
     use super::*;
 
     #[test]
+    fn equipment_session_boundaries_discard_selector_focus_before_reentry() {
+        use crate::input_mode::MenuStack;
+        use kuluu_snapshot::Stage;
+
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .init_resource::<ItemDatRoot>()
+            .init_resource::<ItemIconCache>()
+            .init_resource::<super::super::menu::DynamicMenu>()
+            .init_resource::<SceneState>()
+            .init_resource::<InputMode>()
+            .add_plugins(EquipmentUiPlugin::new(Startup));
+        for stage in [Stage::Disconnected, Stage::Zoning, Stage::Idle] {
+            let mut stack = MenuStack::root();
+            stack.push(MenuKind::Equipment);
+            stack.push(MenuKind::EquipSlot(0));
+            stack.push(MenuKind::EquipmentStorage);
+            stack.equipment_container = 16;
+            *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+            app.world_mut().resource_mut::<SceneState>().snapshot.stage = Stage::InZone;
+            app.update();
+            app.world_mut().resource_mut::<SceneState>().snapshot.stage = stage;
+            app.update();
+            assert!(matches!(
+                *app.world().resource::<InputMode>(),
+                InputMode::World
+            ));
+            app.world_mut().resource_mut::<SceneState>().snapshot.stage = Stage::InZone;
+            app.update();
+            let world = app.world_mut();
+            assert_eq!(
+                world
+                    .query_filtered::<&Node, With<EquipScreenRoot>>()
+                    .single(world)
+                    .unwrap()
+                    .display,
+                Display::None
+            );
+            let mut reopened = MenuStack::root();
+            reopened.push(MenuKind::Equipment);
+            assert_eq!(reopened.equipment_container, 0);
+            *world.resource_mut::<InputMode>() = InputMode::Menu(reopened);
+            app.update();
+        }
+        let mut other = MenuStack::root();
+        other.push(MenuKind::Status);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(other);
+        app.world_mut().resource_mut::<SceneState>().snapshot.stage = Stage::Disconnected;
+        app.update();
+        assert!(
+            matches!(&*app.world().resource::<InputMode>(), InputMode::Menu(stack) if stack.current().is_some_and(|l|l.kind==MenuKind::Status))
+        );
+    }
+
+    #[test]
     fn equipment_header_pointer_uses_primary_hits_once_and_discards_inactive_presses() {
         use super::super::menu::MenuRowActivated;
         use bevy::camera::NormalizedRenderTarget;
@@ -1214,6 +1281,7 @@ mod tests {
             .init_resource::<SceneState>()
             .insert_resource(InputMode::Menu(stack))
             .add_plugins(EquipmentUiPlugin::new(Startup));
+        app.world_mut().resource_mut::<SceneState>().snapshot.stage = kuluu_snapshot::Stage::InZone;
         app.update();
         app.update();
         let world = app.world_mut();
@@ -1257,6 +1325,7 @@ mod tests {
         let mut stack = crate::input_mode::MenuStack::root();
         stack.push(MenuKind::Equipment);
         let mut state = SceneState::default();
+        state.snapshot.stage = kuluu_snapshot::Stage::InZone;
         state.snapshot.stats = Some(kuluu_snapshot::CharStats {
             attack: 14,
             defense: 24,
