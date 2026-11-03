@@ -78,7 +78,9 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
             // Framed title segment (retail draws this as its own box).
             p.spawn((
                 Node {
-                    width: Val::Px(TITLE_BOX_W),
+                    min_width: Val::Px(TITLE_BOX_W),
+                    max_width: Val::Percent(50.0),
+                    overflow: Overflow::clip_x(),
                     flex_shrink: 0.0,
                     padding: UiRect::axes(Val::Px(8.0), Val::Px(2.0)),
                     border: UiRect::right(Val::Px(1.0)),
