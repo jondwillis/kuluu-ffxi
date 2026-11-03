@@ -102,6 +102,14 @@ struct ZonePointLighting {
 };
 @group(constants::MATERIAL_BIND_GROUP) @binding(6) var<uniform> points: ZonePointLighting;
 
+// Mirror of `SkyBackdrop` (skybox.rs): the dome's ring colours, gamma-encoded, and their
+// polar-angle fractions. Zero before a weather record loads.
+struct SkyBackdrop {
+    colors: array<vec4<f32>, 8>,
+    altitudes_packed: array<vec4<f32>, 2>,
+};
+@group(constants::MATERIAL_BIND_GROUP) @binding(7) var<uniform> sky: SkyBackdrop;
+
 struct Vertex {
     @builtin(instance_index) instance_index: u32,
     @location(0) position: vec3<f32>,
@@ -219,14 +227,39 @@ fn sky_canopy_stages(texel_g: vec3<f32>, texel_a: f32, vertex: vec4<f32>) -> vec
     return saturate(D3D_MODULATE_4X * stage0 * diffuse);
 }
 
-// An additive canopy blends SRCALPHA/ONE. Bevy's Add mode is premultiplied, so the
-// shader owes the alpha product and a zero alpha (pbr_functions::premultiply_alpha).
+fn sky_altitude(i: u32) -> f32 {
+    return sky.altitudes_packed[i / 4u][i % 4u];
+}
+
+// The gamma-encoded dome colour behind a view ray, by the skybox's own ring lookup.
+fn sky_backdrop(ray: vec3<f32>) -> vec3<f32> {
+    // skybox.wesl's polar-angle fraction, with retail's truncated pi/2.
+    let altitude = asin(clamp(ray.y, 0.0, 1.0)) / 1.57075;
+    var lo = 0u;
+    for (var i = 1u; i < 8u; i = i + 1u) {
+        if (sky_altitude(i) <= altitude) {
+            lo = i;
+        }
+    }
+    let hi = min(lo + 1u, 7u);
+    let span = max(sky_altitude(hi) - sky_altitude(lo), 0.0001);
+    let t = clamp((altitude - sky_altitude(lo)) / span, 0.0, 1.0);
+    return mix(sky.colors[lo].rgb, sky.colors[hi].rgb, t);
+}
+
+// An additive canopy blends SRCALPHA/ONE into the reference's non-sRGB target, so it adds a
+// gamma-encoded amount; added to Bevy's linear frame as is, it lifts a dark night sky several
+// times too far. The sum is formed in gamma against the dome behind the fragment, and only its
+// linear difference is added. Bevy's Add mode is premultiplied, so alpha is zero.
 @if(FFXI_SKY_CANOPY_ADD)
-fn canopy_output(c: vec4<f32>) -> vec4<f32> {
-    return vec4<f32>(c.rgb * c.a, 0.0);
+fn canopy_output(c: vec4<f32>, world_position: vec3<f32>) -> vec4<f32> {
+    let ray = normalize(world_position - view_bindings::view.world_position);
+    let behind = sky_backdrop(ray);
+    let added = encode_srgb(c.rgb) * c.a;
+    return vec4<f32>(decode_srgb(min(behind + added, vec3<f32>(1.0))) - decode_srgb(behind), 0.0);
 }
 @if(!FFXI_SKY_CANOPY_ADD)
-fn canopy_output(c: vec4<f32>) -> vec4<f32> {
+fn canopy_output(c: vec4<f32>, world_position: vec3<f32>) -> vec4<f32> {
     return c;
 }
 
@@ -290,5 +323,5 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     if (material_flags.flags.z < 0.5) {
         out_color = apply_distance_fog(out_color, in.world_position);
     }
-    return canopy_output(out_color);
+    return canopy_output(out_color, in.world_position);
 }

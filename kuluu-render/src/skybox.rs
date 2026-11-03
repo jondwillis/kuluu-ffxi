@@ -64,6 +64,16 @@ pub struct SkyboxUniform {
     pub extra: Vec4,
 }
 
+/// The dome gradient as retail stores it: the 0x2F ring colours gamma-encoded, with their
+/// polar-angle fractions packed four to a vector. Additive sky layers sum against it in gamma
+/// space (zone_ffxi.wesl), as the reference does in its non-sRGB target. All zero until a
+/// weather record loads, which leaves those layers adding as before.
+#[derive(Resource, Clone, Debug, Default, PartialEq, ShaderType)]
+pub struct SkyBackdrop {
+    pub colors: [Vec4; 8],
+    pub altitudes_packed: [Vec4; 2],
+}
+
 #[derive(Asset, AsBindGroup, Clone, Debug, TypePath)]
 pub struct SkyboxGradientMaterial {
     #[uniform(0)]
@@ -164,6 +174,7 @@ fn update_skybox(
     mut sky_q: Query<(&mut Transform, &MeshMaterial3d<SkyboxGradientMaterial>), With<SkyboxSphere>>,
     mut mats: ResMut<Assets<SkyboxGradientMaterial>>,
     mut toasts: MessageWriter<crate::snapshot::ToastEvent>,
+    mut backdrop: ResMut<SkyBackdrop>,
     vana_clock: Res<crate::vana_time::VanaClock>,
     mut prev_keyframe_time: Local<Option<u32>>,
     mut last_applied: Local<Option<([Vec4; 8], [Vec4; 2])>>,
@@ -219,6 +230,13 @@ fn update_skybox(
             Vec4::new(a[0], a[1], a[2], a[3]),
             Vec4::new(a[4], a[5], a[6], a[7]),
         ];
+        let gamma = SkyBackdrop {
+            colors: rec.skybox_colors.map(Vec4::from_array),
+            altitudes_packed: altitudes,
+        };
+        if *backdrop != gamma {
+            *backdrop = gamma;
+        }
         (colors, altitudes)
     });
 
@@ -242,6 +260,7 @@ impl Plugin for SkyboxPlugin {
     fn build(&self, app: &mut App) {
         embedded_asset!(app, "skybox.wesl");
         app.add_plugins(MaterialPlugin::<SkyboxGradientMaterial>::default())
+            .init_resource::<SkyBackdrop>()
             .add_systems(Startup, spawn_skybox_sphere)
             .add_systems(
                 Update,

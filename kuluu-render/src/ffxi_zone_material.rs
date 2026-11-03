@@ -314,6 +314,8 @@ fn collect_zone_material_touched(
 #[derive(Resource)]
 pub struct ZoneMaterialBuffers {
     lighting: Buffer,
+    // crate::skybox::SkyBackdrop, shared by every zone material like `lighting`.
+    sky: Buffer,
     areas: HashMap<u32, Buffer>,
     instances: HashMap<u64, ZoneInstanceBuffers>,
 }
@@ -328,6 +330,12 @@ impl FromWorld for ZoneMaterialBuffers {
                 usage: BufferUsages::UNIFORM | BufferUsages::COPY_DST,
                 mapped_at_creation: false,
             }),
+            sky: device.create_buffer(&BufferDescriptor {
+                label: Some("ffxi_zone_sky_backdrop"),
+                size: crate::skybox::SkyBackdrop::min_size().get(),
+                usage: BufferUsages::UNIFORM | BufferUsages::COPY_DST,
+                mapped_at_creation: false,
+            }),
             areas: HashMap::new(),
             instances: HashMap::new(),
         }
@@ -336,6 +344,7 @@ impl FromWorld for ZoneMaterialBuffers {
 
 fn upload_zone_material_buffers(
     lighting: Extract<Res<ZoneGlobalLighting>>,
+    sky: Extract<Option<Res<crate::skybox::SkyBackdrop>>>,
     materials: Extract<Res<Assets<FfxiZoneMaterial>>>,
     touched: Extract<Res<ZoneMaterialTouched>>,
     device: Res<RenderDevice>,
@@ -343,6 +352,9 @@ fn upload_zone_material_buffers(
     mut cache: ResMut<ZoneMaterialBuffers>,
 ) {
     write_uniform(&queue, &cache.lighting, &lighting.0);
+    if let Some(sky) = sky.as_deref() {
+        write_uniform(&queue, &cache.sky, sky);
+    }
     for instance in &touched.dropped {
         cache.instances.remove(instance);
     }
@@ -493,6 +505,7 @@ impl AsBindGroup for FfxiZoneMaterial {
             (4, UnpreparedBindingResource::Buffer(inst.tint.clone())),
             (5, UnpreparedBindingResource::Buffer(inst.uv.clone())),
             (6, UnpreparedBindingResource::Buffer(inst.points.clone())),
+            (7, UnpreparedBindingResource::Buffer(buffers.sky.clone())),
         ]);
         Ok(())
     }
@@ -533,6 +546,7 @@ impl AsBindGroup for FfxiZoneMaterial {
             uniform(4, Vec4::min_size()),
             uniform(5, Vec4::min_size()),
             uniform(6, ZonePointLighting::min_size()),
+            uniform(7, crate::skybox::SkyBackdrop::min_size()),
         ]
     }
 }
