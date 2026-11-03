@@ -823,24 +823,82 @@ pub(crate) fn heading_to_quat(heading: u8) -> Quat {
     Quat::from_rotation_y(-angle)
 }
 
-/// Retail snaps the *movement* heading instantly (about-face, first step from
-/// standstill), but the rendered body whips around rather than teleporting.
-/// This slerps only the self model's visible yaw toward the logical heading;
-/// travel direction is unaffected. Rate is tuned so a 180° flip completes in
-/// roughly a quarter second.
+/// Existing response for standing turns and movement modes without a measured facing baseline.
 const SELF_VISUAL_YAW_RATE: f32 = 14.0;
+
+#[derive(SystemParam)]
+pub struct SelfFacingMode<'w> {
+    intent: Option<Res<'w, crate::combat_stance::SelfMoveIntent>>,
+    camera: Option<Res<'w, crate::CameraMode>>,
+    lock: Option<Res<'w, crate::lock_on::LockOn>>,
+    cutscene: Option<Res<'w, crate::cutscene::CutsceneMode>>,
+}
+
+#[derive(Default)]
+pub struct SelfFacingHistory {
+    owner: Option<(Entity, Option<u16>)>,
+    position: Vec2,
+    heading: u8,
+    following_motion: bool,
+    motion: crate::motion_facing::MotionFacing,
+}
 
 pub fn self_visual_yaw_system(
     time: Res<Time>,
     state: Res<SceneState>,
-    mut q_self: Query<&mut Transform, With<IsSelf>>,
+    mode: SelfFacingMode,
+    mut q_self: Query<(Entity, &mut Transform), With<IsSelf>>,
+    mut history: Local<SelfFacingHistory>,
 ) {
-    let Ok(mut t) = q_self.single_mut() else {
+    let Ok((entity, mut t)) = q_self.single_mut() else {
+        *history = SelfFacingHistory::default();
         return;
     };
-    let target = heading_to_quat(state.snapshot.self_pos.heading);
-    let alpha = 1.0 - (-SELF_VISUAL_YAW_RATE * time.delta_secs()).exp();
-    t.rotation = t.rotation.slerp(target, alpha);
+    let position = Vec2::new(t.translation.x, t.translation.z);
+    let heading = state.snapshot.self_pos.heading;
+    let owner = (entity, state.snapshot.zone_id);
+    let changed_owner = history.owner != Some(owner);
+    let displacement = position.distance_squared(history.position);
+    let moving = mode.intent.as_ref().is_some_and(|intent| intent.moving);
+    let free = mode
+        .intent
+        .as_ref()
+        .is_some_and(|intent| !intent.locked && intent.scripted_speed.is_none())
+        && !mode
+            .camera
+            .as_ref()
+            .is_some_and(|camera| **camera == crate::CameraMode::FirstPerson)
+        && !mode
+            .lock
+            .as_ref()
+            .is_some_and(|lock| lock.target_id.is_some())
+        && !mode
+            .cutscene
+            .as_ref()
+            .is_some_and(|cutscene| cutscene.active);
+    let standing_turn = !moving && displacement < 1e-8 && heading != history.heading;
+    if changed_owner || displacement > 64.0 || !free || standing_turn {
+        history.motion.reset(position);
+        history.following_motion = false;
+    }
+    history.owner = Some(owner);
+    history.position = position;
+    history.heading = heading;
+    if free && moving {
+        history.following_motion = true;
+    }
+    if free && history.following_motion {
+        let forward = t.rotation * Vec3::X;
+        let yaw = forward.z.atan2(forward.x);
+        if let Some(yaw) = history.motion.step(position, yaw, time.delta_secs()) {
+            t.rotation = Quat::from_rotation_y(-yaw);
+        }
+    } else {
+        history.motion.reset(position);
+        let target = heading_to_quat(heading);
+        let alpha = 1.0 - (-SELF_VISUAL_YAW_RATE * time.delta_secs()).exp();
+        t.rotation = t.rotation.slerp(target, alpha);
+    }
 }
 
 /// Attaches [`PrevRenderPos`] and [`CurrRenderPos`] to the local player entity
@@ -1559,5 +1617,117 @@ mod tests {
             char_flags: Default::default(),
             monstrosity: false,
         }
+    }
+}
+
+#[cfg(test)]
+mod self_facing_tests {
+    use super::*;
+
+    fn app() -> (App, Entity) {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+                std::time::Duration::from_secs_f64(1.0 / 30.0),
+            ))
+            .init_resource::<SceneState>()
+            .init_resource::<crate::combat_stance::SelfMoveIntent>()
+            .insert_resource(crate::CameraMode::Chase)
+            .init_resource::<crate::lock_on::LockOn>()
+            .add_systems(Update, self_visual_yaw_system);
+        let player = app.world_mut().spawn((IsSelf, Transform::default())).id();
+        app.update();
+        (app, player)
+    }
+
+    fn move_left(app: &mut App, player: Entity) {
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_pos
+            .heading = 192;
+        app.world_mut()
+            .resource_mut::<crate::combat_stance::SelfMoveIntent>()
+            .moving = true;
+        for _ in 0..8 {
+            app.world_mut()
+                .get_mut::<Transform>(player)
+                .unwrap()
+                .translation
+                .z -= 0.17;
+            app.update();
+        }
+        app.world_mut()
+            .resource_mut::<crate::combat_stance::SelfMoveIntent>()
+            .moving = false;
+    }
+
+    #[test]
+    fn motion_settles_without_erasing_the_later_standing_turn() {
+        let (mut app, player) = app();
+        move_left(&mut app, player);
+        for _ in 0..120 {
+            app.update();
+        }
+        let stopped = app.world().get::<Transform>(player).unwrap().rotation;
+        let gap = stopped.angle_between(heading_to_quat(192));
+        assert!(gap > 0.005 && gap < 0.1, "motion stop gap {gap}");
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_pos
+            .heading = 64;
+        for _ in 0..120 {
+            app.update();
+        }
+        assert!(
+            app.world()
+                .get::<Transform>(player)
+                .unwrap()
+                .rotation
+                .angle_between(heading_to_quat(64))
+                < 0.001
+        );
+    }
+
+    #[test]
+    fn lock_handoff_and_replacement_actor_discard_motion_history() {
+        let (mut app, player) = app();
+        move_left(&mut app, player);
+        app.world_mut()
+            .resource_mut::<crate::lock_on::LockOn>()
+            .target_id = Some(7);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_pos
+            .heading = 0;
+        for _ in 0..60 {
+            app.update();
+        }
+        assert!(
+            app.world()
+                .get::<Transform>(player)
+                .unwrap()
+                .rotation
+                .angle_between(Quat::IDENTITY)
+                < 0.001
+        );
+        app.world_mut()
+            .resource_mut::<crate::lock_on::LockOn>()
+            .target_id = None;
+        app.world_mut().despawn(player);
+        let replacement = app.world_mut().spawn((IsSelf, Transform::default())).id();
+        for _ in 0..60 {
+            app.update();
+        }
+        assert!(
+            app.world()
+                .get::<Transform>(replacement)
+                .unwrap()
+                .rotation
+                .angle_between(Quat::IDENTITY)
+                < 0.001
+        );
     }
 }

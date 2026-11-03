@@ -60,6 +60,7 @@ pub mod look_resolver;
 pub mod minimap;
 pub mod moon_material;
 pub mod mouse;
+pub mod motion_facing;
 pub mod nameplate;
 pub mod nameplate_billboard;
 pub mod nameplate_color;
