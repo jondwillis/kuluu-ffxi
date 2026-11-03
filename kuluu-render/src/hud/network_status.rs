@@ -3,6 +3,9 @@ use bevy::prelude::*;
 use crate::hud::style::{self, theme};
 use crate::snapshot::SceneState;
 
+const ARROW_PHASE_COUNT: usize = 4;
+const ARROW_PHASE_HZ: f64 = 30.0;
+
 #[derive(Resource, Debug, Clone, Copy)]
 pub struct NetStatusVisible(pub bool);
 
@@ -39,8 +42,10 @@ pub(super) struct ArrowArtSlot {
 pub(super) struct ArrowArtReady;
 
 #[derive(Component)]
-pub(super) struct ArrowArtTint {
+pub(super) struct ArrowArtLayer {
     send: bool,
+    stroke: bool,
+    phases: [Handle<Image>; ARROW_PHASE_COUNT],
 }
 
 fn spawn_arrow(parent: &mut ChildSpawnerCommands, send: bool) {
@@ -92,12 +97,16 @@ pub(super) fn load_network_arrow_art(
     let (Some(mut atlas), Some(root)) = (atlas, root) else {
         return;
     };
-    let Some(quads) = atlas.ensure_element("menu    netmeter", 3, &root, &mut images) else {
+    let Some(phases) = (0..ARROW_PHASE_COUNT)
+        .map(|phase| atlas.ensure_element("menu    netmeter", phase, &root, &mut images))
+        .collect::<Option<Vec<_>>>()
+    else {
         return;
     };
-    if quads.len() != 4 {
+    if phases.iter().any(|quads| quads.len() != 4) {
         return;
     }
+    let quads = &phases[0];
     for (entity, slot, children) in &slots {
         for child in children.iter() {
             commands.entity(child).insert(Visibility::Hidden);
@@ -125,7 +134,7 @@ pub(super) fn load_network_arrow_art(
                             let y = if slot.send { 8.0 } else { 17.0 };
                             for index in indices {
                                 let quad = &quads[index];
-                                let mut layer = arrow.spawn((
+                                arrow.spawn((
                                     Node {
                                         position_type: PositionType::Absolute,
                                         left: Val::Px(quad.rect.min.x),
@@ -135,6 +144,13 @@ pub(super) fn load_network_arrow_art(
                                         ..default()
                                     },
                                     quad.transform(),
+                                    ArrowArtLayer {
+                                        send: slot.send,
+                                        stroke,
+                                        phases: std::array::from_fn(|phase| {
+                                            phases[phase][index].image.clone()
+                                        }),
+                                    },
                                     ImageNode {
                                         color: if stroke {
                                             Color::BLACK
@@ -144,9 +160,6 @@ pub(super) fn load_network_arrow_art(
                                         ..ImageNode::new(quad.image.clone())
                                     },
                                 ));
-                                if !stroke {
-                                    layer.insert(ArrowArtTint { send: slot.send });
-                                }
                             }
                         });
                 }
@@ -157,16 +170,31 @@ pub(super) fn load_network_arrow_art(
 pub(super) fn update_network_arrow_art(
     time: Res<Time>,
     state: Res<SceneState>,
-    mut layers: Query<(&ArrowArtTint, &mut ImageNode)>,
+    mut layers: Query<(&ArrowArtLayer, &mut ImageNode)>,
 ) {
+    let phase = arrow_phase(time.elapsed_secs_f64());
     for (layer, mut image) in &mut layers {
+        if image.image != layer.phases[phase] {
+            image.image = layer.phases[phase].clone();
+        }
         let health = if layer.send {
             state.snapshot.net_stats.send_health
         } else {
             state.snapshot.net_stats.recv_health
         };
-        image.color = animated_arrow_color(health, time.elapsed_secs());
+        let color = if layer.stroke {
+            Color::BLACK
+        } else {
+            health_color(health)
+        };
+        if image.color != color {
+            image.color = color;
+        }
     }
+}
+
+fn arrow_phase(seconds: f64) -> usize {
+    ((seconds * ARROW_PHASE_HZ) as u64 % ARROW_PHASE_COUNT as u64) as usize
 }
 
 pub fn spawn_network_status(mut commands: Commands) {
@@ -382,6 +410,87 @@ mod tests {
     fn rgb(c: Color) -> (f32, f32, f32) {
         let s = c.to_srgba();
         (s.red, s.green, s.blue)
+    }
+
+    #[test]
+    fn dat_phase_clock_is_independent_of_render_rate() {
+        let cases: &[(f64, &[usize])] = &[
+            (30.0, &[0, 1, 2, 3, 0, 1, 2, 3]),
+            (60.0, &[0, 0, 1, 1, 2, 2, 3, 3, 0, 0, 1, 1]),
+            (
+                144.0,
+                &[0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 3, 0],
+            ),
+        ];
+        for &(fps, expected) in cases {
+            for (frame, &phase) in expected.iter().enumerate() {
+                assert_eq!(arrow_phase((frame as f64 + 0.5) / fps), phase);
+            }
+        }
+        assert_eq!(arrow_phase(36000.0), 0);
+        assert_eq!(arrow_phase(36000.0 + 1.5 / 30.0), 1);
+    }
+
+    #[test]
+    fn dat_layers_and_outlines_advance_together_without_alpha_pulsing() {
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .init_resource::<SceneState>()
+            .init_resource::<Assets<Image>>()
+            .add_systems(Update, update_network_arrow_art);
+        let phases: [Handle<Image>; 4] = std::array::from_fn(|_| {
+            app.world_mut()
+                .resource_mut::<Assets<Image>>()
+                .add(Image::default())
+        });
+        let entities = [true, false]
+            .into_iter()
+            .flat_map(|send| [true, false].map(|stroke| (send, stroke)))
+            .map(|(send, stroke)| {
+                app.world_mut()
+                    .spawn((
+                        ArrowArtLayer {
+                            send,
+                            stroke,
+                            phases: phases.clone(),
+                        },
+                        ImageNode::default(),
+                    ))
+                    .id()
+            })
+            .collect::<Vec<_>>();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .net_stats
+            .send_health = 100;
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .net_stats
+            .recv_health = 50;
+        for tick in 0..12 {
+            let mut time = Time::<()>::default();
+            time.advance_by(std::time::Duration::from_secs_f64(
+                (tick as f64 + 0.5) / 30.0,
+            ));
+            app.world_mut().insert_resource(time);
+            app.update();
+            for &entity in &entities {
+                let world = app.world();
+                let layer = world.get::<ArrowArtLayer>(entity).unwrap();
+                let image = world.get::<ImageNode>(entity).unwrap();
+                assert_eq!(image.image, phases[tick % 4]);
+                assert_eq!(
+                    image.color,
+                    if layer.stroke {
+                        Color::BLACK
+                    } else {
+                        health_color(if layer.send { 100 } else { 50 })
+                    }
+                );
+            }
+        }
     }
 
     #[test]
