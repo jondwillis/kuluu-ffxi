@@ -680,7 +680,8 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             input::handle_input_system,
             text_input::text_input_system,
             text_input::mouse_nav_dispatch_system
-                .after(kuluu_render::hud::menu::refresh_dynamic_menu_rows),
+                .after(kuluu_render::hud::menu::refresh_dynamic_menu_rows)
+                .before(kuluu_render::hud::equipment_screen::EquipmentListSet),
             input::dispatch_target_change_system,
             input::engage_locks_target_system,
             input::sync_target_lock_system,

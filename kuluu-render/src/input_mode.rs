@@ -500,6 +500,8 @@ pub struct MenuStack {
     pub equipment_container: u8,
     /// Item-list row remembered until Equipment closes.
     pub equipment_cursor: usize,
+    /// Logical viewport shared by Equipment input, preview, and filtered lists.
+    pub equipment_viewport: crate::hud::list_view::ListViewport,
     pub equipment_pending_item: Option<EquipmentItemChoice>,
     /// The `-` keypress that opens the menu (Action::OpenMenu, handled in the
     /// input system that runs just before the text handler) also reaches the
@@ -518,6 +520,7 @@ impl MenuStack {
             active_pane: Pane::Right,
             equipment_container: 0,
             equipment_cursor: 0,
+            equipment_viewport: Default::default(),
             equipment_pending_item: None,
             absorb_open_minus: true,
         }
@@ -535,6 +538,81 @@ impl MenuStack {
 
     pub fn current_mut(&mut self) -> Option<&mut MenuLevel> {
         self.levels.last_mut()
+    }
+
+    fn equipment_item_cursor(&self) -> usize {
+        self.levels
+            .iter()
+            .rev()
+            .find(|level| level.kind.is_equipment_items())
+            .map_or(self.equipment_cursor, |level| level.cursor)
+    }
+
+    fn set_equipment_item_cursor(&mut self, cursor: usize) {
+        self.equipment_cursor = cursor;
+        if let Some(level) = self
+            .levels
+            .iter_mut()
+            .rev()
+            .find(|level| level.kind.is_equipment_items())
+        {
+            level.cursor = cursor;
+        }
+    }
+
+    /// Rebase selection when a shorter list clamps the viewport.
+    /// The entry count includes the storage header.
+    pub fn reconcile_equipment_items(&mut self, total: usize) -> bool {
+        let cursor = self.equipment_item_cursor();
+        let before = (self.equipment_cursor, self.equipment_viewport.start, cursor);
+        let start = self.equipment_viewport.start;
+        self.equipment_viewport.start =
+            start.min(crate::hud::list_view::ListViewport::max_start(total));
+        let cursor = cursor
+            .saturating_sub(start - self.equipment_viewport.start)
+            .min(total.saturating_sub(1));
+        self.equipment_viewport.follow(cursor, total);
+        self.set_equipment_item_cursor(cursor);
+        before != (self.equipment_cursor, self.equipment_viewport.start, cursor)
+    }
+
+    /// Move within the Equipment list without wrapping or recentering.
+    pub fn step_equipment_items(&mut self, total: usize, down: bool) {
+        if !self
+            .current()
+            .is_some_and(|level| level.kind.is_equipment_items())
+        {
+            return;
+        }
+        self.reconcile_equipment_items(total);
+        let cursor = crate::hud::list_view::step_cursor(self.equipment_item_cursor(), total, down);
+        self.equipment_viewport.follow(cursor, total);
+        self.set_equipment_item_cursor(cursor);
+    }
+
+    /// Page the viewport, then select its boundary once it cannot move.
+    pub fn page_equipment_items(&mut self, total: usize, forward: bool) {
+        if !self
+            .current()
+            .is_some_and(|level| level.kind.is_equipment_items())
+        {
+            return;
+        }
+        self.reconcile_equipment_items(total);
+        let start = self.equipment_viewport.start;
+        let cursor = self.equipment_item_cursor();
+        self.equipment_viewport.page(forward, total);
+        let next = self.equipment_viewport.start;
+        let cursor = if next > start {
+            cursor + next - start
+        } else if next < start {
+            cursor - (start - next)
+        } else if forward {
+            total.saturating_sub(1)
+        } else {
+            0
+        };
+        self.set_equipment_item_cursor(cursor);
     }
 
     pub fn push(&mut self, kind: MenuKind) {
@@ -557,6 +635,7 @@ impl MenuStack {
                     MenuKind::Equipment => {
                         self.equipment_container = 0;
                         self.equipment_cursor = 0;
+                        self.equipment_viewport = Default::default();
                         self.equipment_pending_item = None;
                     }
                     _ => {}
@@ -883,5 +962,92 @@ mod tests {
         assert_eq!(history.len(), CHAT_HISTORY_MAX);
         assert_eq!(history.get(0).map(str::to_string), lines.last().cloned());
         assert_eq!(history.get(CHAT_HISTORY_MAX), None);
+    }
+}
+
+#[cfg(test)]
+mod equipment_viewport_tests {
+    use super::*;
+
+    fn list() -> MenuStack {
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Equipment);
+        stack.push(MenuKind::EquipInventory);
+        stack
+    }
+    fn state(stack: &MenuStack) -> (usize, usize) {
+        (
+            stack.current().unwrap().cursor,
+            stack.equipment_viewport.start,
+        )
+    }
+    #[test]
+    fn equipment_pages_retain_screen_row_then_snap_at_scroll_boundaries() {
+        let mut stack = list();
+        for expected in [(10, 10), (11, 11), (20, 11)] {
+            stack.page_equipment_items(21, true);
+            assert_eq!(state(&stack), expected);
+        }
+        for expected in [(10, 1), (9, 0), (0, 0)] {
+            stack.page_equipment_items(21, false);
+            assert_eq!(state(&stack), expected);
+        }
+        stack.step_equipment_items(21, true);
+        stack.page_equipment_items(21, true);
+        assert_eq!(state(&stack), (11, 10));
+        stack.page_equipment_items(21, true);
+        assert_eq!(state(&stack), (12, 11));
+        stack.page_equipment_items(21, false);
+        assert_eq!(state(&stack), (2, 1));
+        stack.page_equipment_items(21, false);
+        assert_eq!(state(&stack), (1, 0));
+    }
+    #[test]
+    fn equipment_step_clamps_and_reverse_navigation_keeps_the_viewport() {
+        let mut stack = list();
+        for _ in 0..21 {
+            stack.step_equipment_items(21, true);
+        }
+        assert_eq!(state(&stack), (20, 11));
+        for _ in 0..7 {
+            stack.step_equipment_items(21, false);
+        }
+        assert_eq!(state(&stack), (13, 11));
+        for _ in 0..21 {
+            stack.step_equipment_items(21, false);
+        }
+        assert_eq!(state(&stack), (0, 0));
+        stack.page_equipment_items(4, true);
+        assert_eq!(state(&stack), (3, 0));
+        stack.page_equipment_items(4, false);
+        assert_eq!(state(&stack), (0, 0));
+    }
+    #[test]
+    fn equipment_filter_clamping_rebases_selection_and_growth_preserves_it() {
+        let mut stack = list();
+        for _ in 0..20 {
+            stack.step_equipment_items(21, true);
+        }
+        for _ in 0..7 {
+            stack.step_equipment_items(21, false);
+        }
+        stack.pop();
+        stack.push(MenuKind::EquipSlot(0));
+        stack.reconcile_equipment_items(4);
+        assert_eq!(state(&stack), (2, 0));
+        stack.pop();
+        stack.reconcile_equipment_items(21);
+        stack.push(MenuKind::EquipInventory);
+        assert_eq!(state(&stack), (2, 0));
+        stack.current_mut().unwrap().cursor = 12;
+        stack.equipment_viewport.start = 4;
+        stack.pop();
+        stack.reconcile_equipment_items(21);
+        stack.push(MenuKind::EquipInventory);
+        assert_eq!(state(&stack), (12, 4));
+        stack.cancel_equipment_flow();
+        assert_eq!(stack.equipment_cursor, 0);
+        assert_eq!(stack.equipment_viewport.start, 0);
+        assert_eq!(stack.current().unwrap().kind, MenuKind::Root);
     }
 }

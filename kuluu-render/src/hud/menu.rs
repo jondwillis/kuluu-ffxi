@@ -529,13 +529,13 @@ pub fn entry_count(kind: MenuKind, dynamic: &DynamicMenu, dlss_supported: bool) 
     }
 }
 
-/// Rows to jump per Left/Right page in a vertical list menu — the visible-row
-/// count of whichever panel renders `kind`, so one page-press scrolls a single
-/// screenful (retail Left/Right paging). Items and the action-ring Usable list
-/// ride the item_screen panel; everything else the generic panel.
+/// Visible row count for page navigation in each vertical list.
 pub fn list_page_rows(kind: MenuKind) -> usize {
     match kind {
-        MenuKind::Items | MenuKind::UsableItems => crate::hud::item_screen::ITEM_LIST_ROWS,
+        MenuKind::Items
+        | MenuKind::UsableItems
+        | MenuKind::EquipSlot(_)
+        | MenuKind::EquipInventory => crate::hud::list_view::LIST_ROWS,
         _ => DYNAMIC_VISIBLE_ROWS,
     }
 }
@@ -943,6 +943,61 @@ fn spawn_pane_column(parent: &mut ChildSpawnerCommands) {
         });
 }
 
+/// Build the shared Equipment membership, exact-instance actions, and display order.
+pub fn equipment_item_rows(
+    snap: &kuluu_snapshot::SceneSnapshot,
+    container: u8,
+    equip_slot: Option<u8>,
+) -> Vec<DynamicMenuRow> {
+    let (main_job, main_lv) = snap
+        .self_char_id
+        .and_then(|id| snap.party.iter().find(|m| m.id == id))
+        .map(|m| (m.main_job, m.main_job_lv))
+        .unwrap_or((0, 0));
+    let mut rows: Vec<DynamicMenuRow> = snap
+        .container(container)
+        .map(|bag| bag.items.as_slice())
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|slot| {
+            let info = ffxi_vocab::equip_info::lookup(slot.item_no)?;
+            if let Some(equip_slot) = equip_slot {
+                if !ffxi_vocab::equip_info::fits_slot(&info, equip_slot)
+                    || (main_job != 0 && !ffxi_vocab::equip_info::fits_job(&info, main_job))
+                    || (main_lv != 0 && info.level > main_lv)
+                {
+                    return None;
+                }
+            }
+            let name = ffxi_vocab::item_names::lookup(slot.item_no)?;
+            let label = if info.level > 0 {
+                format!("{name} (Lv{})", info.level)
+            } else {
+                name.to_string()
+            };
+            Some(DynamicMenuRow {
+                label,
+                action: match equip_slot {
+                    Some(equip_slot) => DynamicMenuAction::EquipItem {
+                        container: slot.container,
+                        container_index: slot.index,
+                        equip_slot,
+                        item_no: slot.item_no,
+                    },
+                    None => DynamicMenuAction::SelectEquipmentItem {
+                        container: slot.container,
+                        container_index: slot.index,
+                        item_no: slot.item_no,
+                    },
+                },
+            })
+        })
+        .collect();
+    let kind = equip_slot.map_or(MenuKind::EquipInventory, MenuKind::EquipSlot);
+    order_dynamic_rows(kind, &mut rows);
+    rows
+}
+
 pub fn refresh_dynamic_menu_rows(
     mut mode: ResMut<InputMode>,
     scene: Res<crate::snapshot::SceneState>,
@@ -1021,73 +1076,31 @@ pub fn refresh_dynamic_menu_rows(
             item_no,
         } => item_action_rows(snap, container, index, item_no),
         MenuKind::EquipSlot(_) | MenuKind::EquipInventory => {
-            let equip_slot = match kind {
-                MenuKind::EquipSlot(slot) => Some(slot),
-                _ => None,
-            };
-            let (main_job, main_lv) = snap
-                .self_char_id
-                .and_then(|id| snap.party.iter().find(|m| m.id == id))
-                .map(|m| (m.main_job, m.main_job_lv))
-                .unwrap_or((0, 0));
             let container = match &*mode {
                 InputMode::Menu(stack) => stack.equipment_container,
                 _ => 0,
             };
-            snap.container(container)
-                .map(|bag| bag.items.as_slice())
-                .unwrap_or_default()
-                .iter()
-                .filter_map(|slot| {
-                    let info = ffxi_vocab::equip_info::lookup(slot.item_no)?;
-                    if let Some(equip_slot) = equip_slot {
-                        if !ffxi_vocab::equip_info::fits_slot(&info, equip_slot)
-                            || (main_job != 0 && !ffxi_vocab::equip_info::fits_job(&info, main_job))
-                            || (main_lv != 0 && info.level > main_lv)
-                        {
-                            return None;
-                        }
-                    }
-                    let name = ffxi_vocab::item_names::lookup(slot.item_no)?;
-                    let label = if info.level > 0 {
-                        format!("{name} (Lv{})", info.level)
-                    } else {
-                        name.to_string()
-                    };
-                    Some(DynamicMenuRow {
-                        label,
-                        action: match equip_slot {
-                            Some(equip_slot) => DynamicMenuAction::EquipItem {
-                                container: slot.container,
-                                container_index: slot.index,
-                                equip_slot,
-                                item_no: slot.item_no,
-                            },
-                            None => DynamicMenuAction::SelectEquipmentItem {
-                                container: slot.container,
-                                container_index: slot.index,
-                                item_no: slot.item_no,
-                            },
-                        },
-                    })
-                })
-                .collect()
+            let slot = match kind {
+                MenuKind::EquipSlot(slot) => Some(slot),
+                _ => None,
+            };
+            equipment_item_rows(snap, container, slot)
         }
         _ => Vec::new(),
     };
 
     let mut rows = rows;
-    order_dynamic_rows(kind, &mut rows);
-    // A remembered candidate row must fit the newly selected slot and bag.
-    let needs_clamp = match &*mode {
-        InputMode::Menu(stack) => stack
-            .current()
-            .is_some_and(|level| level.kind.is_equipment_items() && level.cursor > rows.len()),
-        _ => false,
-    };
-    if needs_clamp {
-        if let InputMode::Menu(stack) = &mut *mode {
-            stack.current_mut().unwrap().cursor = rows.len();
+    if !kind.is_equipment_items() {
+        order_dynamic_rows(kind, &mut rows);
+    }
+    if kind.is_equipment_items() {
+        let changed = if let InputMode::Menu(stack) = mode.bypass_change_detection() {
+            stack.reconcile_equipment_items(rows.len() + 1)
+        } else {
+            false
+        };
+        if changed {
+            mode.set_changed();
         }
     }
     if rows != dynamic.rows {

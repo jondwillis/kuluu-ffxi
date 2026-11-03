@@ -8,6 +8,10 @@ pub use pointer::EquipmentInputSet;
 #[derive(bevy::prelude::SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct EquipmentResetSet;
 
+/// Prepare row geometry and hit targets after menu activation.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct EquipmentListSet;
+
 use crate::hud::chrome::menu_frame;
 use crate::hud::detail_badges::DetailBadges;
 use crate::hud::item_dat_root::{ItemDatRoot, ItemIconCache};
@@ -76,7 +80,7 @@ pub fn grid_move(slot: u8, dx: i32, dy: i32) -> u8 {
 }
 
 const DETAIL_ROWS: usize = 10;
-const STORAGE_ROWS: usize = 9;
+const STORAGE_ROWS: usize = super::list_view::LIST_ROWS;
 const STATUS_WIDTH: f32 = 114.0;
 const PANE_WIDTH: f32 = 184.0;
 const UPPER_HEIGHT: f32 = 190.0;
@@ -174,7 +178,10 @@ impl Plugin for EquipmentUiPlugin {
                         .in_set(EquipmentResetSet)
                         .before(super::menu::refresh_dynamic_menu_rows)
                         .before(EquipmentInputSet),
-                    update_equipment_screen.after(super::menu::refresh_dynamic_menu_rows),
+                    prepare_equipment_list
+                        .in_set(EquipmentListSet)
+                        .after(super::menu::refresh_dynamic_menu_rows),
+                    update_equipment_screen.after(EquipmentListSet),
                     load_resistance_icons,
                     (load_grid_cell_art, update_grid_cell_art).chain(),
                 ),
@@ -396,7 +403,9 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                         Hovered::default(),
                                         EquipmentHeader,
                                         Node {
-                                            height: Val::Px(13.0),
+                                            height: Val::Px(super::list_view::ROW_HEIGHT_PX),
+                                            flex_shrink: 0.0,
+                                            align_items: AlignItems::Center,
                                             ..default()
                                         },
                                     ))
@@ -441,6 +450,7 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                     storage
                                         .spawn((
                                             EquipmentRow(i),
+                                            EquipmentRowCursor::default(),
                                             Button,
                                             Hovered::default(),
                                             super::list_view::row_node(),
@@ -475,6 +485,22 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                                 });
                                         });
                                 }
+                                storage
+                                    .spawn(Node {
+                                        position_type: PositionType::Absolute,
+                                        right: Val::Px(0.0),
+                                        top: Val::Px(3.0),
+                                        bottom: Val::Px(3.0),
+                                        width: Val::Px(4.0),
+                                        ..default()
+                                    })
+                                    .with_children(|dock| {
+                                        super::list_view::spawn_scrollbar(
+                                            dock,
+                                            EquipmentScrollTrack,
+                                            EquipmentScrollThumb,
+                                        )
+                                    });
                             });
                     });
                 right
@@ -719,6 +745,111 @@ fn spawn_cell(p: &mut ChildSpawnerCommands, slot: EquipmentIndex, placeholder: H
     );
 }
 
+#[allow(clippy::type_complexity)]
+fn prepare_equipment_list(
+    mut mode: ResMut<InputMode>,
+    scene: Res<SceneState>,
+    mut dynamic: ResMut<super::menu::DynamicMenu>,
+    mut header: Query<
+        &mut Node,
+        (
+            With<EquipmentHeader>,
+            Without<EquipmentRow>,
+            Without<EquipmentScrollTrack>,
+            Without<EquipmentScrollThumb>,
+        ),
+    >,
+    mut rows: Query<
+        (&EquipmentRow, &mut Node, &mut EquipmentRowCursor),
+        (
+            Without<EquipmentHeader>,
+            Without<EquipmentScrollTrack>,
+            Without<EquipmentScrollThumb>,
+        ),
+    >,
+    mut track: Query<
+        &mut Node,
+        (
+            With<EquipmentScrollTrack>,
+            Without<EquipmentScrollThumb>,
+            Without<EquipmentHeader>,
+            Without<EquipmentRow>,
+        ),
+    >,
+    mut thumb: Query<
+        &mut Node,
+        (
+            With<EquipmentScrollThumb>,
+            Without<EquipmentScrollTrack>,
+            Without<EquipmentHeader>,
+            Without<EquipmentRow>,
+        ),
+    >,
+) {
+    let active = match screen_state(&mode) {
+        ScreenState::Closed => return,
+        ScreenState::StoragePicker { .. } => true,
+        ScreenState::SlotPicker { .. } => false,
+    };
+    let InputMode::Menu(stack) = &*mode else {
+        return;
+    };
+    if active {
+        let slot = stack
+            .levels
+            .iter()
+            .rev()
+            .find_map(|level| match level.kind {
+                MenuKind::EquipSlot(slot) => Some(Some(slot)),
+                MenuKind::EquipInventory => Some(None),
+                _ => None,
+            })
+            .flatten();
+        let fresh =
+            super::menu::equipment_item_rows(&scene.snapshot, stack.equipment_container, slot);
+        if fresh != dynamic.rows {
+            dynamic.rows = fresh;
+        }
+    }
+    let total =
+        equipment_storage_rows(&scene.snapshot, &dynamic, active, stack.equipment_container).len()
+            + 1;
+    let InputMode::Menu(stack) = mode.bypass_change_detection() else {
+        return;
+    };
+    let changed = stack.reconcile_equipment_items(total);
+    let start = stack.equipment_viewport.start;
+    if changed {
+        mode.set_changed();
+    }
+    let shown = start == 0;
+    for mut node in &mut header {
+        let display = if shown { Display::Flex } else { Display::None };
+        if node.display != display {
+            node.display = display;
+        }
+    }
+    for (row, mut node, mut cursor) in &mut rows {
+        let visible = row.0 < STORAGE_ROWS - usize::from(shown);
+        let display = if visible {
+            Display::Flex
+        } else {
+            Display::None
+        };
+        if node.display != display {
+            node.display = display;
+        }
+        let index = start.saturating_sub(1) + row.0 + 1;
+        let next = (visible && index < total).then_some(index);
+        if cursor.0 != next {
+            cursor.0 = next;
+        }
+    }
+    if let (Ok(mut track), Ok(mut thumb)) = (track.single_mut(), thumb.single_mut()) {
+        super::list_view::apply_scrollbar(&mut track, &mut thumb, start, total);
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 fn update_equipment_screen(
     mode: Res<InputMode>,
@@ -835,12 +966,11 @@ fn update_equipment_screen(
     }
 
     let storage_rows = equipment_storage_rows(snap, &dynamic, storage_active, bag);
-    // Storage list viewport (keep the cursor in view).
-    let storage_total = storage_rows.len();
+    let storage_start = match &*mode {
+        InputMode::Menu(stack) => stack.equipment_viewport.start.saturating_sub(1),
+        _ => 0,
+    };
     let item_cursor = storage_cursor.saturating_sub(1);
-    let storage_start = item_cursor
-        .saturating_sub(STORAGE_ROWS / 2)
-        .min(storage_total.saturating_sub(STORAGE_ROWS));
 
     for (focus, mut visibility) in &mut bar_q {
         let active = storage_active
@@ -1095,46 +1225,29 @@ fn equipment_storage_rows(
     storage_active: bool,
     container: u8,
 ) -> Vec<StorageItem> {
-    if storage_active {
-        return dynamic
-            .rows
-            .iter()
-            .filter_map(|row| {
-                let item_no = row.action.item_no()?;
-                let (container, container_index) = row.action.item_slot()?;
-                Some(StorageItem {
-                    label: ffxi_vocab::item_names::lookup(item_no)
-                        .unwrap_or(&row.label)
-                        .to_string(),
-                    item_no,
-                    reference: kuluu_snapshot::EquippedRef {
-                        container,
-                        container_index,
-                    },
-                })
-            })
-            .collect();
-    }
-    let mut rows: Vec<_> = snap
-        .container(container)
-        .map(|bag| bag.items.as_slice())
-        .unwrap_or_default()
-        .iter()
-        .filter_map(|item| {
-            ffxi_vocab::equip_info::lookup(item.item_no)?;
-            let name = ffxi_vocab::item_names::lookup(item.item_no)?;
+    let preview;
+    let rows = if storage_active {
+        &dynamic.rows
+    } else {
+        preview = super::menu::equipment_item_rows(snap, container, None);
+        &preview
+    };
+    rows.iter()
+        .filter_map(|row| {
+            let item_no = row.action.item_no()?;
+            let (container, container_index) = row.action.item_slot()?;
             Some(StorageItem {
-                label: name.to_string(),
-                item_no: item.item_no,
+                label: ffxi_vocab::item_names::lookup(item_no)
+                    .unwrap_or(&row.label)
+                    .to_string(),
+                item_no,
                 reference: kuluu_snapshot::EquippedRef {
-                    container: item.container,
-                    container_index: item.index,
+                    container,
+                    container_index,
                 },
             })
         })
-        .collect();
-    rows.sort_by_key(|item| super::menu::item_auto_sort_key(item.item_no));
-    rows
+        .collect()
 }
 
 fn job_line(me: Option<&kuluu_snapshot::PartyMember>) -> String {
@@ -1491,3 +1604,134 @@ struct EquipmentHeader;
 
 #[derive(Component)]
 struct EquipmentRow(usize);
+
+/// Logical hit index captured with the rendered row; empty slots have no target.
+#[derive(Component, Default)]
+struct EquipmentRowCursor(Option<usize>);
+#[derive(Component)]
+struct EquipmentScrollTrack;
+#[derive(Component)]
+struct EquipmentScrollThumb;
+
+#[cfg(test)]
+mod viewport_tests {
+    use super::*;
+    use crate::input_mode::MenuStack;
+
+    #[test]
+    fn equipment_projection_rebuilds_fresh_rows_before_rebasing_or_resolving_hits() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .init_resource::<ItemDatRoot>()
+            .init_resource::<ItemIconCache>()
+            .init_resource::<super::super::menu::DynamicMenu>()
+            .init_resource::<SceneState>()
+            .init_resource::<InputMode>()
+            .add_plugins(EquipmentUiPlugin::new(Startup));
+        let snapshot = &mut app.world_mut().resource_mut::<SceneState>().snapshot;
+        snapshot.stage = kuluu_snapshot::Stage::InZone;
+        snapshot.containers = vec![kuluu_snapshot::ContainerView {
+            id: 0,
+            capacity: 30,
+            items: (1..=20)
+                .map(|index| {
+                    serde_json::from_value(serde_json::json!({
+                        "container":0,"index":index,"quantity":1,
+                        "item_no":match index {1=>16448,2=>16534,3=>16535,_=>13454},
+                    }))
+                    .unwrap()
+                })
+                .collect(),
+        }];
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Equipment);
+        stack.push(MenuKind::EquipInventory);
+        stack.current_mut().unwrap().cursor = 13;
+        stack.equipment_viewport.start = 11;
+        app.insert_resource(InputMode::Menu(stack));
+        app.update();
+        let world = app.world_mut();
+        assert_eq!(
+            world
+                .resource::<super::super::menu::DynamicMenu>()
+                .rows
+                .len(),
+            20
+        );
+        assert_eq!(
+            world
+                .query_filtered::<&Node, With<EquipmentHeader>>()
+                .single(world)
+                .unwrap()
+                .display,
+            Display::None
+        );
+        let mapped = world
+            .query::<(&EquipmentRow, &EquipmentRowCursor)>()
+            .iter(world)
+            .map(|(r, c)| (r.0, c.0))
+            .collect::<Vec<_>>();
+        assert!(mapped.contains(&(0, Some(11))) && mapped.contains(&(9, Some(20))));
+        let InputMode::Menu(stack) = &mut *world.resource_mut::<InputMode>() else {
+            panic!("menu")
+        };
+        stack.pop();
+        stack.push(MenuKind::EquipSlot(0));
+        world
+            .resource_mut::<super::super::menu::DynamicMenu>()
+            .rows
+            .clear();
+        app.update();
+        let world = app.world_mut();
+        let InputMode::Menu(stack) = world.resource::<InputMode>() else {
+            panic!("menu")
+        };
+        assert_eq!(
+            (
+                stack.current().unwrap().cursor,
+                stack.equipment_viewport.start
+            ),
+            (2, 0)
+        );
+        assert_eq!(
+            world
+                .resource::<super::super::menu::DynamicMenu>()
+                .rows
+                .len(),
+            3
+        );
+        assert_eq!(
+            world
+                .query_filtered::<&Node, With<EquipmentHeader>>()
+                .single(world)
+                .unwrap()
+                .display,
+            Display::Flex
+        );
+        let InputMode::Menu(stack) = &mut *world.resource_mut::<InputMode>() else {
+            panic!("menu")
+        };
+        stack.pop();
+        stack.push(MenuKind::EquipInventory);
+        stack.current_mut().unwrap().cursor = 20;
+        stack.equipment_viewport.start = 11;
+        stack.pop();
+        stack.push(MenuKind::EquipInventory);
+        world
+            .resource_mut::<super::super::menu::DynamicMenu>()
+            .rows
+            .clear();
+        app.update();
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            panic!("menu")
+        };
+        assert_eq!(
+            (
+                stack.current().unwrap().cursor,
+                stack.equipment_viewport.start
+            ),
+            (20, 11)
+        );
+    }
+}

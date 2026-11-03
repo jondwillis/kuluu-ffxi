@@ -1159,11 +1159,37 @@ pub(super) fn handle_menu_key(
         }
     }
 
-    // Retail pages every other vertical list menu (the action-ring Usable list,
-    // Magic/Abilities/Key Items/Emotes, the equip-slot picker) with Left/Right,
-    // one visible page per press, clamped at the ends. Items handled its own
-    // paging above; Graphics (value cycles) and the Equipment grid consumed
-    // Left/Right in their blocks.
+    if kind.is_equipment_items() {
+        let slot = match kind {
+            MenuKind::EquipSlot(slot) => Some(slot),
+            _ => None,
+        };
+        let total = kuluu_render::hud::menu::equipment_item_rows(
+            &scene_state.snapshot,
+            stack.equipment_container,
+            slot,
+        )
+        .len()
+            + 1;
+        if bindings.matches_logical(Action::NavLeft, key) {
+            stack.page_equipment_items(total, false);
+            return None;
+        }
+        if bindings.matches_logical(Action::NavRight, key) {
+            stack.page_equipment_items(total, true);
+            return None;
+        }
+        if bindings.matches_logical(Action::NavUp, key) {
+            stack.step_equipment_items(total, false);
+            return None;
+        }
+        if bindings.matches_logical(Action::NavDown, key) {
+            stack.step_equipment_items(total, true);
+            return None;
+        }
+    }
+
+    // Other dynamic menus retain their existing page-sized cursor jumps.
     if kuluu_render::hud::menu::is_dynamic(kind) {
         let page = if bindings.matches_logical(Action::NavLeft, key) {
             Some(false)
@@ -1355,6 +1381,65 @@ mod menu_key_tests {
                 &self.change_map_catalog,
             )
         }
+    }
+
+    #[test]
+    fn equipment_keys_use_the_observed_viewport_page_and_boundary_contract() {
+        let mut harness = Harness::new();
+        harness.scene_state.snapshot.containers = vec![kuluu_snapshot::ContainerView {
+            id: 0,
+            capacity: 30,
+            items: (1..=20)
+                .map(|index| {
+                    serde_json::from_value(serde_json::json!({
+                        "container": 0, "index": index, "item_no": 13454, "quantity": 1
+                    }))
+                    .unwrap()
+                })
+                .collect(),
+        }];
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Equipment);
+        stack.push(MenuKind::EquipInventory);
+        let mut world = marker_world();
+        for expected in [(10, 10), (11, 11), (20, 11)] {
+            harness.key(
+                &Key::ArrowRight,
+                KeyCode::ArrowRight,
+                &mut stack,
+                world.resource_mut::<MapMarkers>(),
+            );
+            assert_eq!(
+                (
+                    stack.current().unwrap().cursor,
+                    stack.equipment_viewport.start
+                ),
+                expected
+            );
+        }
+        harness.key(
+            &Key::ArrowDown,
+            KeyCode::ArrowDown,
+            &mut stack,
+            world.resource_mut::<MapMarkers>(),
+        );
+        assert_eq!(stack.current().unwrap().cursor, 20);
+        for expected in [(10, 1), (9, 0), (0, 0)] {
+            harness.key(
+                &Key::ArrowLeft,
+                KeyCode::ArrowLeft,
+                &mut stack,
+                world.resource_mut::<MapMarkers>(),
+            );
+            assert_eq!(
+                (
+                    stack.current().unwrap().cursor,
+                    stack.equipment_viewport.start
+                ),
+                expected
+            );
+        }
+        assert!(harness._cmd_rx.try_recv().is_err());
     }
 
     fn inventory_first_harness() -> (Harness, MenuStack) {
@@ -1580,6 +1665,19 @@ mod menu_key_tests {
                 },
             })
             .collect();
+        harness.scene_state.snapshot.containers = vec![kuluu_snapshot::ContainerView {
+            id: 0,
+            capacity: 30,
+            items: [(11, 16448), (5, 16534), (10, 16535)]
+                .into_iter()
+                .map(|(index, item_no)| {
+                    serde_json::from_value(serde_json::json!({
+                        "container": 0, "index": index, "item_no": item_no, "quantity": 1
+                    }))
+                    .unwrap()
+                })
+                .collect(),
+        }];
         let mut world = marker_world();
         let mut stack = MenuStack::root();
         stack.push(MenuKind::Equipment);

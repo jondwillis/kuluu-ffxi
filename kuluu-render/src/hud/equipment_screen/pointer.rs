@@ -3,7 +3,7 @@ use bevy::picking::pointer::{PointerButton, PointerId};
 use bevy::platform::collections::HashSet;
 use bevy::prelude::*;
 
-use super::{equipment_storage_rows, EquipCellFrame, EquipmentHeader, EquipmentRow, STORAGE_ROWS};
+use super::{equipment_storage_rows, EquipCellFrame, EquipmentHeader, EquipmentRowCursor};
 use crate::hud::menu::{DynamicMenu, MainMenuRow, MenuRowActivated};
 use crate::input_mode::{InputMode, MenuKind, MenuStack};
 use crate::snapshot::SceneState;
@@ -15,23 +15,12 @@ pub struct EquipmentInputSet;
 #[derive(Resource, Default)]
 struct CapturedPresses(HashSet<(PointerId, PointerButton)>);
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
 enum Hit {
     Grid(u8),
     Row(usize),
     Header,
     Storage(usize),
-}
-
-impl Hit {
-    fn key(self) -> usize {
-        match self {
-            Self::Grid(slot) => slot as usize,
-            Self::Row(row) => 16 + row,
-            Self::Header => 32,
-            Self::Storage(row) => 33 + row,
-        }
-    }
 }
 
 pub(super) fn install(app: &mut App) {
@@ -101,17 +90,8 @@ fn focus_hit(
             }
             let cursor = match hit {
                 Hit::Header => 0,
-                Hit::Row(row) => {
-                    let cursor = stack.current()?.cursor.saturating_sub(1);
-                    let start = cursor
-                        .saturating_sub(STORAGE_ROWS / 2)
-                        .min(total.saturating_sub(STORAGE_ROWS));
-                    let index = start + row;
-                    if index >= total {
-                        return None;
-                    }
-                    index + 1
-                }
+                Hit::Row(cursor) if cursor > 0 && cursor <= total => cursor,
+                Hit::Row(_) => return None,
                 _ => unreachable!(),
             };
             stack.current_mut()?.cursor = cursor;
@@ -128,7 +108,7 @@ fn equipment_pointer_input(
     dynamic: Res<DynamicMenu>,
     hits: Query<(
         Option<&EquipCellFrame>,
-        Option<&EquipmentRow>,
+        Option<&EquipmentRowCursor>,
         Option<&EquipmentHeader>,
         Option<&MainMenuRow>,
     )>,
@@ -174,7 +154,7 @@ fn equipment_pointer_input(
             .find_map(|entity| {
                 let (cell, row, header, modal) = hits.get(entity).ok()?;
                 cell.map(|cell| Hit::Grid(cell.0 as u8))
-                    .or_else(|| row.map(|row| Hit::Row(row.0)))
+                    .or_else(|| row.and_then(|row| row.0).map(Hit::Row))
                     .or_else(|| header.map(|_| Hit::Header))
                     .or_else(|| modal.map(|row| Hit::Storage(row.slot)))
             })
@@ -188,10 +168,10 @@ fn equipment_pointer_input(
         stack.equipment_container,
     )
     .len();
-    let mut seen = HashSet::<(PointerId, usize)>::default();
+    let mut seen = HashSet::<(PointerId, Hit)>::default();
     for event in moves.read() {
         if let Some(hit) = resolve(event.entity) {
-            if seen.insert((event.pointer.id, hit.key())) {
+            if seen.insert((event.pointer.id, hit)) {
                 focus_hit(stack, hit, true, total);
             }
         }
@@ -424,7 +404,7 @@ mod tests {
     #[test]
     fn equipment_pointer_pane_entry_restores_focus_then_motion_selects() {
         let mut app = fixture(MenuKind::Equipment);
-        let row = app.world_mut().spawn(EquipmentRow(2)).id();
+        let row = app.world_mut().spawn(EquipmentRowCursor(Some(3))).id();
         let body = app
             .world_mut()
             .spawn(EquipCellFrame(super::super::EquipmentIndex::Body))
@@ -561,5 +541,27 @@ mod tests {
             .write_message(release(option, PointerButton::Primary));
         app.update();
         assert_eq!(activations(&mut app), [1]);
+    }
+    #[test]
+    fn equipment_pointer_uses_the_displayed_row_after_keyboard_viewport_changes() {
+        let mut app = fixture(MenuKind::EquipInventory);
+        let template = app.world().resource::<DynamicMenu>().rows[0].clone();
+        app.world_mut()
+            .resource_mut::<DynamicMenu>()
+            .rows
+            .resize(20, template);
+        let row = app.world_mut().spawn(EquipmentRowCursor(Some(3))).id();
+        let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() else {
+            panic!("menu")
+        };
+        stack.current_mut().unwrap().cursor = 20;
+        stack.equipment_viewport.start = 11;
+        app.world_mut()
+            .write_message(press(row, PointerButton::Primary));
+        app.world_mut()
+            .write_message(release(row, PointerButton::Primary));
+        app.update();
+        assert_eq!(level(&app), (MenuKind::EquipInventory, 3));
+        assert_eq!(activations(&mut app), [3]);
     }
 }
