@@ -493,6 +493,14 @@ pub fn camera_relative_motion_heading(camera_forward_h: u8, forward: f32, steer:
     (motion_raw.round() as i32).rem_euclid(256) as u8
 }
 
+/// Returns the travel direction in chase-yaw coordinates without packet-heading quantization.
+/// Pitch affects the observed third-person movement basis before horizontal normalization.
+fn camera_relative_motion_yaw(yaw: f32, pitch: f32, forward: f32, steer: f32) -> f32 {
+    let x = -yaw.sin() * forward + yaw.cos() * pitch.cos() * steer;
+    let z = -yaw.cos() * pitch.cos() * forward - yaw.sin() * steer;
+    (-x).atan2(-z)
+}
+
 /// Retail resolves pad-vs-keyboard analog input by magnitude: whichever
 /// source deflects further wins, ties to the keyboard
 /// (research/XIClient InputManager::GetAnalogKey).
@@ -1722,41 +1730,36 @@ pub fn dispatch_movement_system(
         // A pure W/S run keeps its latched run direction and a held Q/E turns
         // it, the camera owing the same turn; a held A/D or a deliberate camera
         // pan re-aims the run in the live camera frame.
-        let camera_forward_h = heading_for_yaw(chase.yaw);
         let pf_sign = if pf > 0.0 { 1 } else { -1 };
         let latched = match locals.steer_latch {
             Some((f, yaw)) if f == pf_sign => Some(yaw),
             _ => None,
         };
-        let motion_h = if qe != 0.0 {
+        let motion_yaw = if qe != 0.0 {
             let yaw = latched.unwrap_or_else(|| {
-                yaw_for_heading(camera_relative_motion_heading(camera_forward_h, pf, ps))
+                camera_relative_motion_yaw(chase.yaw, chase.pitch, pf, ps)
             }) + qe;
             locals.steer_latch = Some((pf_sign, yaw));
             chase.turn_owed += qe;
-            heading_for_yaw(yaw)
+            yaw
         } else if ps != 0.0 || camera_panning {
-            camera_relative_motion_heading(camera_forward_h, pf, ps)
+            camera_relative_motion_yaw(chase.yaw, chase.pitch, pf, ps)
         } else {
-            heading_for_yaw(latched.unwrap_or_else(|| {
-                let yaw = yaw_for_heading(camera_relative_motion_heading(
-                    camera_forward_h,
-                    pf_sign as f32,
-                    0.0,
-                ));
+            latched.unwrap_or_else(|| {
+                let yaw = camera_relative_motion_yaw(
+                    chase.yaw, chase.pitch, pf_sign as f32, 0.0,
+                );
                 locals.steer_latch = Some((pf_sign, yaw));
                 yaw
-            }))
+            })
         };
 
         if raw_step > 0.0 {
-            // The player has no turn rate: heading and position are logical,
-            // so facing is the travel direction on the tick it changes and
-            // the step goes the new way at once - the turn that shows is the
-            // animation's, not the walker's.
-            heading = motion_h;
+            // Packet headings are quantized; displacement retains the observed continuous basis.
+            // Visible body facing follows motion through its separate presentation owner.
+            heading = heading_for_yaw(motion_yaw);
 
-            let (mv_x, mv_y) = heading_to_forward(heading);
+            let (mv_x, mv_y) = (-motion_yaw.sin(), motion_yaw.cos());
             turn_dx = mv_x * raw_step;
             turn_dy = mv_y * raw_step;
         }
@@ -4701,6 +4704,29 @@ mod tests {
                 cam.wrapping_add(128),
                 "cam={cam}"
             );
+        }
+    }
+
+    #[test]
+    fn movement_basis_matches_recorded_pitch_and_cardinal_probes() {
+        #[derive(serde::Deserialize)]
+        struct Sample {
+            yaw: f32,
+            pitch: f32,
+            forward: f32,
+            steer: f32,
+            heading: f32,
+        }
+        let samples: Vec<Sample> = serde_json::from_str(include_str!(
+            "testdata/reference_movement_basis.json"
+        )).unwrap();
+        for (index, sample) in samples.into_iter().enumerate() {
+            let yaw = camera_relative_motion_yaw(
+                sample.yaw, sample.pitch, sample.forward, sample.steer,
+            );
+            let heading = -yaw - std::f32::consts::FRAC_PI_2;
+            let error = wrap_signed_pi(heading - sample.heading).abs();
+            assert!(error.to_degrees() < 0.05, "sample {index}: {error}");
         }
     }
 
