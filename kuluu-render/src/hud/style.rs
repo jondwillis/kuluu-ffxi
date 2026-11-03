@@ -5,6 +5,7 @@
 //! module was folded into `theme` and removed.
 
 use bevy::prelude::*;
+use bevy::text::LineHeight;
 
 /// Menus draw above the chat stack (which owns the lower-left quadrant), matching
 /// the other pop-up windows (target-action / quick-action at 20, trade at 25).
@@ -80,7 +81,7 @@ pub fn spawn_outlined(
     color: Color,
 ) {
     parent.spawn(container).with_children(|outlined| {
-        spawn_outline_layers(outlined, main, text, size, color, false);
+        spawn_outline_layers(outlined, main, text, size, color, None);
     });
 }
 
@@ -88,18 +89,39 @@ pub fn spawn_outlined(
 /// All layers share bounds. Keep the container height automatic for vertical growth.
 pub fn spawn_outlined_wrapped(
     parent: &mut ChildSpawnerCommands,
+    container: Node,
+    main: impl Bundle,
+    text: &str,
+    size: f32,
+    color: Color,
+) {
+    spawn_outlined_wrapped_with_line_height(
+        parent,
+        container,
+        main,
+        text,
+        size,
+        color,
+        LineHeight::default(),
+    );
+}
+
+/// Uses the same line height for foreground and outline layers.
+pub fn spawn_outlined_wrapped_with_line_height(
+    parent: &mut ChildSpawnerCommands,
     mut container: Node,
     main: impl Bundle,
     text: &str,
     size: f32,
     color: Color,
+    line_height: LineHeight,
 ) {
     container.width = Val::Percent(100.0);
     container.min_width = Val::Px(0.0);
     container.max_width = Val::Percent(100.0);
     parent.spawn(container).with_children(|outer| {
         outer.spawn(bounded_text_node()).with_children(|outlined| {
-            spawn_outline_layers(outlined, main, text, size, color, true);
+            spawn_outline_layers(outlined, main, text, size, color, Some(line_height));
         });
     });
 }
@@ -120,8 +142,10 @@ fn spawn_outline_layers(
     text: &str,
     size: f32,
     color: Color,
-    wrap: bool,
+    line_height: Option<LineHeight>,
 ) {
+    let wrap = line_height.is_some();
+    let line_height = line_height.unwrap_or_default();
     let layout = if wrap {
         TextLayout::linebreak(bevy::text::LineBreak::WordOrCharacter)
     } else {
@@ -130,6 +154,7 @@ fn spawn_outline_layers(
     for (dx, dy) in OUTLINE_OFFSETS {
         outlined.spawn((
             OutlineStroke,
+            line_height,
             Text::new(text),
             text_font(size).with_font_smoothing(bevy::text::FontSmoothing::None),
             TextColor(OUTLINE_STROKE),
@@ -145,6 +170,7 @@ fn spawn_outline_layers(
     }
     let mut foreground = outlined.spawn((
         main,
+        line_height,
         Text::new(text),
         text_font(size).with_font_smoothing(bevy::text::FontSmoothing::None),
         TextColor(color),
@@ -400,6 +426,32 @@ pub fn window_frame() -> (Node, BackgroundColor, BorderColor) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn wrapped_foreground_and_strokes_share_explicit_line_height() {
+        let mut app = App::new();
+        app.add_systems(Startup, |mut commands: Commands| {
+            commands.spawn(Node::default()).with_children(|parent| {
+                spawn_outlined_wrapped_with_line_height(
+                    parent,
+                    Node::default(),
+                    (),
+                    "Veridical Conflux",
+                    11.0,
+                    theme::TEXT,
+                    LineHeight::Px(12.0),
+                );
+            });
+        });
+        app.update();
+        let world = app.world_mut();
+        let layers: Vec<_> = world.query::<(&Text, &LineHeight)>().iter(world).collect();
+        assert_eq!(layers.len(), 9);
+        assert!(layers
+            .iter()
+            .all(|(text, height)| text.as_str() == "Veridical Conflux"
+                && **height == LineHeight::Px(12.0)));
+    }
 
     #[test]
     fn hp_value_color_steps_at_the_reference_thresholds() {

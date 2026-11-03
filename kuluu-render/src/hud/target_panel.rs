@@ -1,4 +1,5 @@
 use bevy::prelude::*;
+use bevy::text::LineHeight;
 use kuluu_snapshot::{Entity as WireEntity, EntityKind, ReactorGoal};
 
 use crate::hud::style::{self, theme};
@@ -42,10 +43,6 @@ const PULSE_DECAY_SECS: f32 = 0.25;
 const HP_BAR_WIDTH_PX: f32 = 70.0;
 const HP_BAR_HEIGHT_PX: f32 = 8.0;
 const HP_BAR_RIGHT_INSET_PX: f32 = 8.0;
-/// Bar top relative to the name line box bottom; the reference bar sits
-/// 6 px under the name glyphs, inside the line's descent.
-const NAME_TO_BAR_PX: f32 = -2.0;
-
 /// "Target" title straddling the top rule, as on the reference.
 #[derive(Component)]
 pub struct TargetTitle;
@@ -210,11 +207,12 @@ pub fn spawn_target_panel(mut commands: Commands) {
 
                 right: Val::Px(style::PANEL_COLUMN_RIGHT_PX),
                 width: Val::Px(style::PANEL_WIDTH_PX),
+                min_height: Val::Px(42.0),
                 padding: UiRect {
                     left: Val::Px(4.0),
                     right: Val::Px(4.0),
-                    top: Val::Px(7.0),
-                    bottom: Val::Px(5.0),
+                    top: Val::Px(5.0),
+                    bottom: Val::Px(11.0),
                 },
                 border: UiRect::all(Val::Px(1.0)),
                 flex_direction: FlexDirection::Column,
@@ -228,7 +226,14 @@ pub fn spawn_target_panel(mut commands: Commands) {
         ))
         .with_children(|p| {
             p.spawn(style::title_holder()).with_children(|holder| {
-                style::spawn_title(holder, TargetTitle, "Target");
+                style::spawn_outlined(
+                    holder,
+                    Node::default(),
+                    TargetTitle,
+                    "Target",
+                    9.0,
+                    theme::TEXT,
+                );
             });
             p.spawn((
                 TargetMarkerIcon,
@@ -243,18 +248,24 @@ pub fn spawn_target_panel(mut commands: Commands) {
                 Visibility::Hidden,
                 ZIndex(2),
             ));
-            style::spawn_outlined_wrapped(
+            style::spawn_outlined_wrapped_with_line_height(
                 p,
                 Node::default(),
                 TargetHeader,
                 "",
-                style::text_size::NAME,
+                11.0,
                 theme::TEXT,
+                LineHeight::Px(12.0),
             );
 
             p.spawn((
                 TargetLockRow,
+                ZIndex(2),
                 Node {
+                    position_type: PositionType::Absolute,
+                    left: Val::Px(0.0),
+                    right: Val::Px(0.0),
+                    bottom: Val::Px(-3.0),
                     display: Display::None,
                     justify_content: JustifyContent::Center,
                     align_items: AlignItems::Center,
@@ -264,12 +275,16 @@ pub fn spawn_target_panel(mut commands: Commands) {
             ))
             .with_children(|row| {
                 spawn_lock_arrow(row, 1);
-                style::spawn_outlined(row, Node::default(), TargetLockBadge, "", 12.0, LOCK_COLOR);
+                style::spawn_outlined(row, Node::default(), TargetLockBadge, "", 10.0, LOCK_COLOR);
                 spawn_lock_arrow(row, 2);
             });
 
             p.spawn((
                 TargetEngagedBadge,
+                Node {
+                    display: Display::None,
+                    ..default()
+                },
                 Text::new(""),
                 style::text_font(style::text_size::SMALL),
                 TextColor(theme::DANGER),
@@ -280,7 +295,10 @@ pub fn spawn_target_panel(mut commands: Commands) {
                 align_items: AlignItems::Center,
                 justify_content: JustifyContent::FlexEnd,
                 column_gap: Val::Px(4.0),
-                margin: UiRect::top(Val::Px(NAME_TO_BAR_PX - 3.0)),
+                position_type: PositionType::Absolute,
+                left: Val::Px(0.0),
+                right: Val::Px(0.0),
+                bottom: Val::Px(5.0),
                 padding: UiRect::right(Val::Px(HP_BAR_RIGHT_INSET_PX)),
                 ..default()
             })
@@ -416,9 +434,13 @@ pub fn update_target_panel_system(
         ),
     >,
     mut engaged_q: Query<
-        &mut Text,
+        (&mut Text, &mut Node),
         (
             With<TargetEngagedBadge>,
+            Without<TargetPanel>,
+            Without<TargetHpFill>,
+            Without<TargetDetailsRow>,
+            Without<TargetBarBands>,
             Without<TargetHeader>,
             Without<TargetHpText>,
             Without<TargetDistText>,
@@ -490,7 +512,12 @@ pub fn update_target_panel_system(
     if panel_border.left != want_border {
         *panel_border = BorderColor::all(want_border);
     }
-    if let Ok(mut text) = engaged_q.single_mut() {
+    if let Ok((mut text, mut node)) = engaged_q.single_mut() {
+        node.display = if engaged_on_this {
+            Display::Flex
+        } else {
+            Display::None
+        };
         let want = if engaged_on_this { "⚔ Engaged" } else { "" };
         if text.as_str() != want {
             **text = want.to_string();
