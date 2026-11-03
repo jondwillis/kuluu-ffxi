@@ -879,6 +879,8 @@ fn rasterize_plate(
 
     let mut pen_x = 0.0_f32;
     let mut max_x = 0.0_f32;
+    let mut ink_left = 0.0_f32;
+    let mut ink_right = 0.0_f32;
     let mut glyphs = Vec::with_capacity(text.chars().count());
     let mut prev = None;
     for ch in text.chars() {
@@ -896,38 +898,45 @@ fn rasterize_plate(
         pen_x += advance;
         max_x = max_x.max(pen_x);
         prev = Some(positioned.id);
-        glyphs.push(positioned);
+        if let Some(outline) = scaled.outline_glyph(positioned) {
+            let bounds = outline.px_bounds();
+            ink_left = ink_left.min(bounds.min.x);
+            ink_right = ink_right.max(bounds.max.x);
+            glyphs.push(outline);
+        }
     }
 
     let pad = (OUTLINE_RADIUS_PX + BOLD_DILATE_PX + 1) as u32;
-    let text_origin_x = pad + icon_strip_px;
+    // Glyph ink can extend beyond advances, especially in oblique faces.
+    let left_overhang = (-ink_left).max(0.0).ceil() as u32;
+    let right_overhang = (ink_right - max_x.ceil()).max(0.0).ceil() as u32;
+    let text_origin_x = pad + icon_strip_px + left_overhang;
     let text_origin_y = pad + top_extra_px;
-    let width = (max_x.ceil() as u32).max(1) + 2 * pad + icon_strip_px;
+    let width =
+        (max_x.ceil() as u32).max(1) + 2 * pad + icon_strip_px + left_overhang + right_overhang;
     let text_height = line_h + 2 * pad + top_extra_px + bottom_extra_px;
 
     let hp_strip = HP_BAR_TOP_GAP_PX + HP_BAR_HEIGHT_PX;
     let height = text_height + hp_strip;
 
     let mut coverage = vec![0u8; (width * height) as usize];
-    for glyph in glyphs {
-        if let Some(outline_glyph) = scaled.outline_glyph(glyph) {
-            let bb = outline_glyph.px_bounds();
-            outline_glyph.draw(|gx, gy, c| {
-                let px_y = bb.min.y as i32 + gy as i32 + text_origin_y as i32;
-                if px_y < 0 || px_y >= text_height as i32 {
-                    return;
+    for outline_glyph in glyphs {
+        let bb = outline_glyph.px_bounds();
+        outline_glyph.draw(|gx, gy, c| {
+            let px_y = bb.min.y as i32 + gy as i32 + text_origin_y as i32;
+            if px_y < 0 || px_y >= text_height as i32 {
+                return;
+            }
+            let added = (c * 255.0).round().clamp(0.0, 255.0) as u8;
+            for dx in 0..=BOLD_DILATE_PX {
+                let px_x = bb.min.x as i32 + gx as i32 + dx + text_origin_x as i32;
+                if px_x < 0 || px_x >= width as i32 {
+                    continue;
                 }
-                let added = (c * 255.0).round().clamp(0.0, 255.0) as u8;
-                for dx in 0..=BOLD_DILATE_PX {
-                    let px_x = bb.min.x as i32 + gx as i32 + dx + text_origin_x as i32;
-                    if px_x < 0 || px_x >= width as i32 {
-                        continue;
-                    }
-                    let i = (px_y as u32 * width + px_x as u32) as usize;
-                    coverage[i] = coverage[i].saturating_add(added);
-                }
-            });
-        }
+                let i = (px_y as u32 * width + px_x as u32) as usize;
+                coverage[i] = coverage[i].saturating_add(added);
+            }
+        });
     }
 
     let mut pixels = vec![0u8; (width * height * 4) as usize];
@@ -1219,6 +1228,34 @@ mod icon_raster_tests {
 
     fn font() -> FontArc {
         FontArc::try_from_slice(crate::ui_font::DEJAVU_SANS_MONO).expect("bundled font parses")
+    }
+
+    #[test]
+    fn overhanging_glyph_outlines_keep_a_transparent_border() {
+        for bytes in [
+            crate::ui_font::DEJAVU_SANS_MONO,
+            crate::entity_typography::OBLIQUE_FONT,
+        ] {
+            let font = FontArc::try_from_slice(bytes).unwrap();
+            for name in ["W", "AW", "jW", "Wenzel", "Readability"] {
+                let plate = rasterize_plate(&font, name, NAME_PX, WHITE, None, &[], WHITE, None);
+                let size = plate.image.texture_descriptor.size;
+                let pixels = plate.image.data.as_ref().unwrap();
+                assert!(pixels.chunks_exact(4).any(|p| p[3] > 0));
+                for y in 0..size.height {
+                    assert_eq!(
+                        pixels[(y * size.width * 4 + 3) as usize],
+                        0,
+                        "left edge: {name}"
+                    );
+                    assert_eq!(
+                        pixels[((y * size.width + size.width - 1) * 4 + 3) as usize],
+                        0,
+                        "right edge: {name}"
+                    );
+                }
+            }
+        }
     }
 
     fn retail_icons() -> Option<NameplateIcons> {
