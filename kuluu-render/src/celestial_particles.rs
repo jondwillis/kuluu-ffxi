@@ -8,20 +8,16 @@ use ffxi_dat::ChunkKind;
 use crate::particle_sim::{
     spawn_zone_particle_generator, CelestialClock, ParticleSimulator, ZoneGeneratorOptions,
 };
-use crate::scheduler_runtime::{parse_action_bytes, ActionAssets};
+use crate::scheduler_runtime::{parse_action_bytes, parse_action_tree, ActionAssets};
 use crate::snapshot::{effective_zone_file_id, SceneState};
 use crate::sun_moon::{moon_phase_frame, sun_direction, vana_day_index, DatCelestials, VanaSky};
+use crate::zone_clouds::find_weat_type;
 
 // research/xim EnvironmentManager.kt `sunMoonDistance = 900f // Measured in E. Saru`.
 // The celestial billboards ride a sphere of this radius centred on the camera, so their
 // on-screen size is set purely by the generator's own scale and mesh — there is no
 // disc-radius constant on our side.
 pub const CELESTIAL_DISTANCE: f32 = 900.0;
-
-// The directory that holds a zone's per-weather environment subtrees. Generators for the
-// sun, moon, lunar halo and lens-flare chain live under weat/<weather-type>/…, so the
-// active weather selects which celestial set is drawn.
-const WEAT_DIR: WeatherTypeId = *b"weat";
 
 // Opt-in until kuluu-b98u lands. The DAT weather tree supplies the sun/moon glow dome
 // (`suns`/`moon`, BillBoardType::Camera), the moon sprite sheet and the lunar halo — but not
@@ -45,38 +41,17 @@ pub struct CelestialParticles {
 // the moon's own set one level further (weat/<weather>/moon/{moon,kasa}) than the sun's
 // (weat/<weather>/sun1).
 fn collect_celestial_defs(
-    bytes: &[u8],
-    weather: WeatherTypeId,
+    weather_dir: &ffxi_dat::chunk::ChunkNode<'_>,
 ) -> Vec<([u8; 4], ParticleGeneratorDef)> {
-    fn walk(
-        node: &ffxi_dat::chunk::ChunkNode<'_>,
-        in_weather: bool,
-        weather: WeatherTypeId,
-        out: &mut Vec<([u8; 4], ParticleGeneratorDef)>,
-    ) {
+    fn walk(node: &ffxi_dat::chunk::ChunkNode<'_>, out: &mut Vec<([u8; 4], ParticleGeneratorDef)>) {
         for child in &node.children {
             let c = &child.chunk;
             if !child.children.is_empty() || c.kind == ChunkKind::Rmp as u8 {
-                let descend = if in_weather {
-                    true
-                } else if c.name == WEAT_DIR {
-                    // The weather ids sit directly under `weat`; recurse with the gate armed
-                    // so only the matching subtree is harvested.
-                    for sub in &child.children {
-                        if sub.chunk.name == weather {
-                            walk(sub, true, weather, out);
-                        }
-                    }
-                    continue;
-                } else {
-                    false
-                };
-                walk(child, descend, weather, out);
+                walk(child, out);
                 continue;
             }
-            if !in_weather
-                || ffxi_dat::kind::ChunkKind::from_u8(c.kind)
-                    != Some(ffxi_dat::kind::ChunkKind::Generator)
+            if ffxi_dat::kind::ChunkKind::from_u8(c.kind)
+                != Some(ffxi_dat::kind::ChunkKind::Generator)
             {
                 continue;
             }
@@ -92,8 +67,18 @@ fn collect_celestial_defs(
     }
 
     let mut out = Vec::new();
-    walk(&ffxi_dat::chunk::walk_tree(bytes), false, weather, &mut out);
+    walk(weather_dir, &mut out);
     out
+}
+
+// Keyframe, mesh and texture names repeat across weat/<weather> subtrees (Selbina's fine and
+// mist both author `ksr1`), so the set resolves its links in its own subtree first. Links the
+// subtree does not carry fall back to the whole file.
+fn celestial_assets(weather_dir: &ffxi_dat::chunk::ChunkNode<'_>, bytes: &[u8]) -> ActionAssets {
+    let (_schedulers, mut assets, _cameras) = parse_action_tree(weather_dir);
+    let (_schedulers, whole, _cameras) = parse_action_bytes(bytes);
+    assets.extend_missing_from(&whole);
+    assets
 }
 
 // The celestial billboards hold a fixed on-screen size (they ride a sphere of radius
@@ -187,16 +172,18 @@ fn sync_celestial_particles(
         return;
     };
 
-    let defs = collect_celestial_defs(&bytes, weather);
-    if defs.is_empty() {
+    let tree = ffxi_dat::chunk::walk_tree(&bytes);
+    let weather_dir = find_weat_type(&tree, weather);
+    let defs = weather_dir.map(collect_celestial_defs).unwrap_or_default();
+    let Some(weather_dir) = weather_dir.filter(|_| !defs.is_empty()) else {
         info!(
             "celestial: DAT {file_id:?} weather {} ships no sun/moon generators",
             String::from_utf8_lossy(&weather)
         );
         return;
-    }
+    };
 
-    let (_schedulers, assets, _cameras) = parse_action_bytes(&bytes);
+    let assets = celestial_assets(weather_dir, &bytes);
     store.entities = spawn_celestial_set(
         &assets,
         &defs,
@@ -269,6 +256,49 @@ impl Plugin for CelestialParticlesPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // Selbina authors `ksr1`/`ksg1`/`ksb1` under both weat/fine and weat/mist. The file-wide
+    // asset map keeps mist's copy, which lit the fine glow dome with mist's warmer, brighter
+    // ramp.
+    #[test]
+    fn real_dat_celestial_tracks_resolve_in_their_weather_subtree() {
+        const SELBINA: u16 = 248;
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let Some(bytes) = ffxi_dat::zone_dat::effective_zone_dat_file_id(Some(SELBINA), None)
+            .and_then(|id| root.resolve(id).ok())
+            .and_then(|loc| std::fs::read(loc.path_under(&root)).ok())
+        else {
+            return;
+        };
+        let tree = ffxi_dat::chunk::walk_tree(&bytes);
+        let Some(fine) = find_weat_type(&tree, *b"fine").filter(|n| n.chunk.name == *b"fine")
+        else {
+            return;
+        };
+        let authored = |name: [u8; 4]| {
+            fine.children
+                .iter()
+                .find(|c| c.chunk.name == name && c.chunk.kind == ChunkKind::KeyFrame as u8)
+                .map(|c| ffxi_dat::particle_gen::KeyFrameTrack::parse(c.chunk.data))
+        };
+        let scoped = celestial_assets(fine, &bytes);
+        let (_s, whole, _c) = parse_action_bytes(&bytes);
+        let mut shadowed = false;
+        for name in [*b"ksr1", *b"ksg1", *b"ksb1"] {
+            let Some(track) = authored(name) else {
+                continue;
+            };
+            assert_eq!(scoped.keyframes.get(&name), Some(&track));
+            shadowed |= whole.keyframes.get(&name) != Some(&track);
+        }
+        assert!(
+            shadowed,
+            "the file-wide map no longer shadows fine's tracks; this guard proves nothing"
+        );
+        assert!(!collect_celestial_defs(fine).is_empty());
+    }
 
     // research/xim EnvironmentManager.kt getMoonPosition — the moon rides the sun's circle offset by
     // pi. track_celestial_bodies derives the moon origin as the sun direction negated, which
