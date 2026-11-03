@@ -448,7 +448,7 @@ pub fn update_nameplate_billboards_system(
             r.invis_flag()
                 || (!is_self
                     && (r.is_invisible()
-                        || r.name_hidden()
+                        || r.entity.overhead_name_hidden()
                         || crate::nameplate::model_suppresses_name(r.entity.look.as_ref())))
         }) {
             hidden_status += 1;
@@ -1763,6 +1763,42 @@ mod tests {
             app.world().get::<Visibility>(plate),
             Some(&Visibility::Visible)
         );
+    }
+
+    #[test]
+    fn npc_wire_name_suppression_updates_without_removing_the_actor() {
+        let (mut app, plate) = throttle_test_app(Vec3::new(0.0, 0.0, -10.0), Some(100));
+        let mut record = keyed_entity(0, Some(100));
+        record.kind = EntityKind::Npc;
+        record.look = Some(kuluu_snapshot::EntityLook::Standard { modelid: 2321 });
+        for (flags, force_visible, hidden) in [
+            (0x70, false, true),
+            (0x08, false, false),
+            (0x20, false, true),
+            (0x20, true, false),
+            (0, false, false),
+        ] {
+            record.name_vis = Some(flags);
+            record.char_flags.play_online = force_visible;
+            app.world_mut()
+                .resource_mut::<crate::entity_table::EntityTable>()
+                .upsert(&record);
+            advance_one_frame(&mut app);
+            advance_one_frame(&mut app);
+            let expected = if hidden {
+                Visibility::Hidden
+            } else {
+                Visibility::Visible
+            };
+            assert_eq!(app.world().get::<Visibility>(plate), Some(&expected));
+            assert_eq!(
+                app.world_mut()
+                    .query::<&WorldEntity>()
+                    .iter(app.world())
+                    .count(),
+                1
+            );
+        }
     }
 
     #[test]

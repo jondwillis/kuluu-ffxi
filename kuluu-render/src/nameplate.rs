@@ -129,7 +129,9 @@ pub fn update_nameplates_system(
         .snapshot
         .entities
         .iter()
-        .filter(|e| e.is_door() || e.name_hidden() || model_suppresses_name(e.look.as_ref()))
+        .filter(|e| {
+            e.is_door() || e.overhead_name_hidden() || model_suppresses_name(e.look.as_ref())
+        })
         .map(|e| e.id)
         .collect();
 
@@ -139,7 +141,10 @@ pub fn update_nameplates_system(
     if dirty {
         hp_by_id.clear();
         for ent in &state.snapshot.entities {
-            if ent.name_hidden() || ent.is_door() || model_suppresses_name(ent.look.as_ref()) {
+            if ent.overhead_name_hidden()
+                || ent.is_door()
+                || model_suppresses_name(ent.look.as_ref())
+            {
                 continue;
             }
             hp_by_id.insert(ent.id, ent.hp_pct);

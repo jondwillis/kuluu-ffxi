@@ -122,7 +122,7 @@ pub const PROTOCOL_VERSION: u32 = 47;
 /// cannot drift into a countdown nothing has room to draw.
 pub const MAX_STATUS_TIMER_SECS: u32 = 100 * 3600;
 
-/// vendor/server/data/enums/name_vis.yaml NAMEVIS VIS_HIDE_NAME
+/// Legacy server-declared hide-name flag; overhead labels use their own presentation policy.
 pub const NAMEVIS_HIDE_NAME: u8 = 0x08;
 
 /// The one clock for `ability_recasts` math: local wall-clock Unix seconds.
@@ -478,13 +478,9 @@ pub struct Entity {
     #[serde(default)]
     pub monstrosity: bool,
 
-    /// entity_update byte 0x2B (LSB `namevis`; PosHead `flags3 >> 24`), written
-    /// under UPDATE_HP — vendor/server/src/map/packets/entity_update.cpp CEntityUpdatePacket::updateWith.
-    /// `None` until the first General-block update carries it; treated as visible,
-    /// matching the server's VIS_NONE default (base_entity.cpp CBaseEntity::CBaseEntity). LSB NAMEVIS
-    /// (vendor/server/data/enums/name_vis.yaml): 0x01 icon, 0x08 hide-name,
-    /// 0x80 ghost-phase — the other bits in the data are render-phase flags on real
-    /// NPCs (Survival Guides carry 0x20), so only 0x08 suppresses anything.
+    /// Raw name-visibility flags from the General block; absent until received.
+    /// Server flag names and executable overhead-label policy differ.
+    /// Use the relevant presentation predicate rather than treating all flags as visibility.
     #[serde(default)]
     pub name_vis: Option<u8>,
 }
@@ -584,13 +580,19 @@ impl Entity {
         self.hp_pct == Some(0)
     }
 
-    /// Retail-hidden helper NPC: VIS_HIDE_NAME set — mannequins, "blank"
-    /// cutscene actors. vendor/server/src/map/entities/base_entity.cpp CBaseEntity::IsNameHidden
-    /// `IsNameHidden() = namevis & FLAG_HIDE_NAME` (0x08); the NAMEVIS enum
-    /// defines only 0x01/0x08/0x80, so the other bits are render-phase flags,
-    /// not name suppression. Suppresses the nameplate only — never targeting.
+    /// The server-declared hide-name bit, retained for existing non-label consumers.
+    /// Overhead labels use [`Self::overhead_name_hidden`] instead.
     pub fn name_hidden(&self) -> bool {
         self.name_vis.is_some_and(|v| v & NAMEVIS_HIDE_NAME != 0)
+    }
+
+    /// NPC overhead labels follow the executable's name flag, independently of targetability.
+    /// The NPC force-visible flag shares the decoded `play_online` field with PCs.
+    pub fn overhead_name_hidden(&self) -> bool {
+        if matches!(self.kind, EntityKind::Pc) {
+            return self.name_hidden();
+        }
+        self.name_vis.is_some_and(|flags| flags & 0x20 != 0) && !self.char_flags.play_online
     }
 
     /// LSB STATUS_TYPE::INVISIBLE: the server hides the model entirely —
@@ -2631,6 +2633,31 @@ mod tests {
                 travel_secs: None,
             }
         );
+    }
+
+    #[test]
+    fn overhead_name_flags_do_not_change_legacy_visibility_or_pc_policy() {
+        let mut entity = sample_snapshot().entities.remove(0);
+        entity.kind = EntityKind::Npc;
+        for (flags, hidden) in [
+            (None, false),
+            (Some(0), false),
+            (Some(8), false),
+            (Some(32), true),
+            (Some(112), true),
+        ] {
+            entity.name_vis = flags;
+            entity.char_flags.play_online = false;
+            assert_eq!(entity.overhead_name_hidden(), hidden, "{flags:?}");
+            assert_eq!(entity.name_hidden(), flags.is_some_and(|v| v & 8 != 0));
+            entity.char_flags.play_online = true;
+            assert!(!entity.overhead_name_hidden());
+        }
+        entity.kind = EntityKind::Pc;
+        for flags in [0, 8, 32, 112] {
+            entity.name_vis = Some(flags);
+            assert_eq!(entity.overhead_name_hidden(), entity.name_hidden());
+        }
     }
 
     #[test]
