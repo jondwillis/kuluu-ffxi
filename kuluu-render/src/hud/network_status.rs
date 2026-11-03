@@ -48,8 +48,8 @@ fn spawn_arrow(parent: &mut ChildSpawnerCommands, send: bool) {
         .spawn((
             ArrowArtSlot { send },
             Node {
-                width: Val::Px(8.0),
-                height: Val::Px(12.0),
+                width: Val::Px(21.0),
+                height: Val::Px(8.0),
                 align_items: AlignItems::Center,
                 justify_content: JustifyContent::Center,
                 flex_shrink: 0.0,
@@ -62,7 +62,7 @@ fn spawn_arrow(parent: &mut ChildSpawnerCommands, send: bool) {
                     slot,
                     Node::default(),
                     NetSendArrow,
-                    "▲",
+                    "→",
                     9.0,
                     health_color(100),
                 );
@@ -71,7 +71,7 @@ fn spawn_arrow(parent: &mut ChildSpawnerCommands, send: bool) {
                     slot,
                     Node::default(),
                     NetRecvArrow,
-                    "▼",
+                    "←",
                     9.0,
                     health_color(100),
                 );
@@ -112,21 +112,14 @@ pub(super) fn load_network_arrow_art(
                 {
                     let stroke = dx != 0.0 || dy != 0.0;
                     holder
-                        .spawn((
-                            Node {
-                                position_type: PositionType::Absolute,
-                                left: Val::Px(-6.5 + dx),
-                                top: Val::Px(2.0 + dy),
-                                width: Val::Px(21.0),
-                                height: Val::Px(8.0),
-                                ..default()
-                            },
-                            UiTransform {
-                                rotation: Rot2::radians(-std::f32::consts::FRAC_PI_2),
-                                scale: Vec2::splat(12.0 / 21.0),
-                                ..default()
-                            },
-                        ))
+                        .spawn((Node {
+                            position_type: PositionType::Absolute,
+                            left: Val::Px(dx),
+                            top: Val::Px(dy),
+                            width: Val::Px(21.0),
+                            height: Val::Px(8.0),
+                            ..default()
+                        },))
                         .with_children(|arrow| {
                             let indices = if slot.send { [0, 2] } else { [1, 3] };
                             let y = if slot.send { 8.0 } else { 17.0 };
@@ -190,13 +183,13 @@ pub fn spawn_network_status(mut commands: Commands) {
                 right: Val::Px(style::PANEL_COLUMN_RIGHT_PX),
                 width: Val::Px(style::PANEL_WIDTH_PX),
                 height: Val::Px(style::HUD_TOP_ROW_HEIGHT_PX),
-                padding: UiRect::axes(Val::Px(6.0), Val::Px(0.0)),
+                padding: UiRect::axes(Val::Px(2.0), Val::Px(0.0)),
                 overflow: Overflow::clip(),
                 border: UiRect::all(Val::Px(1.0)),
                 flex_direction: FlexDirection::Row,
                 align_items: AlignItems::Center,
                 justify_content: JustifyContent::Center,
-                column_gap: Val::Px(6.0),
+                column_gap: Val::Px(1.0),
                 ..default()
             },
             BackgroundColor(theme::FRAME_BG),
@@ -243,7 +236,7 @@ pub fn spawn_network_status(mut commands: Commands) {
         });
 }
 
-const PERCENT_BOX_W: f32 = 36.0;
+const PERCENT_BOX_W: f32 = 32.0;
 const BAUD_BOX_W: f32 = 38.0;
 
 fn spawn_baud_row<M: Component>(col: &mut ChildSpawnerCommands, prefix: &str, value_marker: M) {
@@ -257,7 +250,7 @@ fn spawn_baud_row<M: Component>(col: &mut ChildSpawnerCommands, prefix: &str, va
         style::spawn_outlined(row, Node::default(), (), prefix, 11.0, theme::MUTED);
         row.spawn(Node {
             width: Val::Px(BAUD_BOX_W),
-            justify_content: JustifyContent::FlexEnd,
+            justify_content: JustifyContent::FlexStart,
             ..default()
         })
         .with_children(|b| {
