@@ -1083,7 +1083,8 @@ fn equipment_storage_rows(
             })
             .collect();
     }
-    snap.container(container)
+    let mut rows: Vec<_> = snap
+        .container(container)
         .map(|bag| bag.items.as_slice())
         .unwrap_or_default()
         .iter()
@@ -1095,7 +1096,9 @@ fn equipment_storage_rows(
                 item_no: item.item_no,
             })
         })
-        .collect()
+        .collect();
+    rows.sort_by_key(|item| super::menu::item_auto_sort_key(item.item_no));
+    rows
 }
 
 fn job_line(me: Option<&kuluu_snapshot::PartyMember>) -> String {
@@ -1401,10 +1404,12 @@ mod tests {
                 capacity: 30,
                 items: vec![
                     item(0, 0),
-                    item(1, 16534),
-                    item(2, 12631),
-                    item(3, 12754),
+                    item(1, 12754),
+                    item(2, 16535),
+                    item(3, 16534),
                     item(4, 4570),
+                    item(5, 16448),
+                    item(6, 12631),
                 ],
             }],
             ..default()
@@ -1414,7 +1419,7 @@ mod tests {
                 label: "Hume M Gloves".into(),
                 action: DynamicMenuAction::EquipItem {
                     container: 0,
-                    container_index: 3,
+                    container_index: 1,
                     equip_slot: EquipmentIndex::Hands as u8,
                     item_no: 12754,
                 },
@@ -1427,9 +1432,9 @@ mod tests {
                 .map(|item| item.item_no)
                 .collect::<Vec<_>>()
         };
-        assert_eq!(ids(false), [16534, 12631, 12754]);
+        assert_eq!(ids(false), [16448, 16534, 16535, 12631, 12754]);
         assert_eq!(ids(true), [12754]);
-        assert_eq!(ids(false), [16534, 12631, 12754]);
+        assert_eq!(ids(false), [16448, 16534, 16535, 12631, 12754]);
     }
 
     #[test]

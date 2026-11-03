@@ -1130,11 +1130,10 @@ pub fn items_moved_order(rows: &[DynamicMenuRow], picked: u8, to: usize) -> Vec<
     slots
 }
 
-/// Order the freshly built rows for one dynamic menu. The Items window and the
-/// item context submenu keep their built order; other dynamic menus stay
-/// alphabetical.
+/// Apply the menu's display policy without changing its row actions.
 fn order_dynamic_rows(kind: MenuKind, rows: &mut [DynamicMenuRow]) {
     match kind {
+        MenuKind::EquipSlot(_) => rows.sort_by_key(items_auto_sort_key),
         // Retail's Command Menu Items list is always id-sorted.
         MenuKind::UsableItems => rows.sort_by_key(item_row_sort_key),
         // Key items keep id order: ascending global id groups the 512-id
@@ -1266,7 +1265,12 @@ pub fn emote_command_word(id: u8) -> String {
 /// Adventurer Cpn.). Groups follow the item DAT id ranges; the order among
 /// other categories (usable items, crystals, ...) is unobserved and stays by id.
 fn items_auto_sort_key(row: &DynamicMenuRow) -> (u8, u16) {
-    let id = item_row_sort_key(row);
+    item_auto_sort_key(item_row_sort_key(row))
+}
+
+/// Shared category/item order for Items Auto and Equipment.
+/// Equipment ignores the Items window's saved display order.
+pub(super) fn item_auto_sort_key(id: u16) -> (u8, u16) {
     let group = match id {
         0x4000..=0x59FF => 0,
         0x2800..=0x3FFF | 0x5A00..=0x6FFF => 1,
@@ -1279,6 +1283,7 @@ fn item_row_sort_key(row: &DynamicMenuRow) -> u16 {
     match row.action {
         DynamicMenuAction::OpenItemAction { item_no, .. } => item_no,
         DynamicMenuAction::UseItem { item_no, .. } => item_no,
+        DynamicMenuAction::EquipItem { item_no, .. } => item_no,
         _ => u16::MAX,
     }
 }
@@ -3226,6 +3231,86 @@ mod tests {
 #[cfg(test)]
 mod equipment_storage_tests {
     use super::*;
+
+    #[test]
+    fn equipment_order_ignores_labels_slots_and_items_manual_order() {
+        use kuluu_snapshot::{ContainerView, InventoryItem, SceneSnapshot};
+        let item = |container, index, item_no| InventoryItem {
+            container,
+            index,
+            item_no,
+            quantity: 1,
+            locked: false,
+            unselectable: false,
+            charges_remaining: None,
+            next_use_vana_ts: None,
+            use_delay_end_vana_ts: None,
+            ready: None,
+        };
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<crate::snapshot::SceneState>()
+            .init_resource::<crate::hud::item_detail::SortOptions>()
+            .init_resource::<crate::hud::item_screen::ItemScreenContainer>()
+            .init_resource::<DynamicMenu>()
+            .init_resource::<InputMode>()
+            .add_systems(Update, refresh_dynamic_menu_rows);
+        app.world_mut()
+            .resource_mut::<crate::snapshot::SceneState>()
+            .snapshot = SceneSnapshot {
+            containers: vec![
+                ContainerView {
+                    id: 0,
+                    capacity: 30,
+                    items: vec![item(0, 5, 16534), item(0, 10, 16535), item(0, 11, 16448)],
+                },
+                ContainerView {
+                    id: 8,
+                    capacity: 80,
+                    items: vec![item(8, 1, 16534), item(8, 2, 16535), item(8, 3, 16448)],
+                },
+            ],
+            ..default()
+        };
+        app.world_mut()
+            .resource_mut::<crate::hud::item_detail::SortOptions>()
+            .order = vec![10, 11, 5];
+        for (container, slots) in [(0, [11, 5, 10]), (8, [3, 1, 2])] {
+            let mut stack = MenuStack::root();
+            stack.push(MenuKind::Equipment);
+            stack.push(MenuKind::EquipSlot(0));
+            stack.equipment_container = container;
+            *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+            app.update();
+            let rows = app.world().resource::<DynamicMenu>();
+            for (cursor, (item_no, index)) in
+                [16448, 16534, 16535].into_iter().zip(slots).enumerate()
+            {
+                assert_eq!(
+                    entry_action(MenuKind::EquipSlot(0), cursor + 1, rows),
+                    Some(DynamicMenuAction::EquipItem {
+                        container,
+                        container_index: index,
+                        equip_slot: 0,
+                        item_no,
+                    })
+                );
+            }
+        }
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Items);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+        app.update();
+        assert_eq!(
+            app.world()
+                .resource::<DynamicMenu>()
+                .rows
+                .iter()
+                .filter_map(item_row_slot)
+                .collect::<Vec<_>>(),
+            [10, 11, 5]
+        );
+    }
 
     #[test]
     fn header_has_no_equip_action_and_items_keep_their_container() {
