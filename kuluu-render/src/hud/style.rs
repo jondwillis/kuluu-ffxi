@@ -5,7 +5,7 @@
 //! module was folded into `theme` and removed.
 
 use bevy::prelude::*;
-use bevy::text::LineHeight;
+use bevy::text::{LetterSpacing, LineHeight};
 
 /// Menus draw above the chat stack (which owns the lower-left quadrant), matching
 /// the other pop-up windows (target-action / quick-action at 20, trade at 25).
@@ -81,7 +81,15 @@ pub fn spawn_outlined(
     color: Color,
 ) {
     parent.spawn(container).with_children(|outlined| {
-        spawn_outline_layers(outlined, main, text, size, color, None);
+        spawn_outline_layers(
+            outlined,
+            main,
+            text,
+            size,
+            color,
+            None,
+            LetterSpacing::default(),
+        );
     });
 }
 
@@ -121,7 +129,15 @@ pub fn spawn_outlined_wrapped_with_line_height(
     container.max_width = Val::Percent(100.0);
     parent.spawn(container).with_children(|outer| {
         outer.spawn(bounded_text_node()).with_children(|outlined| {
-            spawn_outline_layers(outlined, main, text, size, color, Some(line_height));
+            spawn_outline_layers(
+                outlined,
+                main,
+                text,
+                size,
+                color,
+                Some(line_height),
+                LetterSpacing::default(),
+            );
         });
     });
 }
@@ -146,7 +162,15 @@ pub fn spawn_outlined_entity_name(
                 crate::entity_typography::EntityNameScope,
             ))
             .with_children(|outlined| {
-                spawn_outline_layers(outlined, main, text, size, color, Some(line_height));
+                spawn_outline_layers(
+                    outlined,
+                    main,
+                    text,
+                    size,
+                    color,
+                    Some(line_height),
+                    LetterSpacing::Px(0.4),
+                );
             });
     });
 }
@@ -168,6 +192,7 @@ fn spawn_outline_layers(
     size: f32,
     color: Color,
     line_height: Option<LineHeight>,
+    letter_spacing: LetterSpacing,
 ) {
     let wrap = line_height.is_some();
     let line_height = line_height.unwrap_or_default();
@@ -180,6 +205,7 @@ fn spawn_outline_layers(
         outlined.spawn((
             OutlineStroke,
             line_height,
+            letter_spacing,
             Text::new(text),
             text_font(size).with_font_smoothing(bevy::text::FontSmoothing::None),
             TextColor(OUTLINE_STROKE),
@@ -196,6 +222,7 @@ fn spawn_outline_layers(
     let mut foreground = outlined.spawn((
         main,
         line_height,
+        letter_spacing,
         Text::new(text),
         text_font(size).with_font_smoothing(bevy::text::FontSmoothing::None),
         TextColor(color),

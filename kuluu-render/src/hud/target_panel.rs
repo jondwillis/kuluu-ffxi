@@ -211,8 +211,8 @@ pub fn spawn_target_panel(mut commands: Commands) {
                 padding: UiRect {
                     left: Val::Px(4.0),
                     right: Val::Px(4.0),
-                    top: Val::Px(5.0),
-                    bottom: Val::Px(11.0),
+                    top: Val::Px(4.0),
+                    bottom: Val::Px(12.0),
                 },
                 border: UiRect::all(Val::Px(1.0)),
                 flex_direction: FlexDirection::Column,
@@ -250,7 +250,12 @@ pub fn spawn_target_panel(mut commands: Commands) {
             ));
             style::spawn_outlined_entity_name(
                 p,
-                Node::default(),
+                Node {
+                    min_height: Val::Px(24.0),
+                    flex_direction: FlexDirection::Column,
+                    justify_content: JustifyContent::Center,
+                    ..default()
+                },
                 TargetHeader,
                 "",
                 11.0,
