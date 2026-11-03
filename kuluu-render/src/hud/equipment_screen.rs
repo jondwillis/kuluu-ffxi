@@ -1,4 +1,7 @@
+use bevy::picking::events::PointerPress;
+use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
+use bevy::ui_widgets::Button;
 
 use crate::hud::chrome::menu_frame;
 use crate::hud::detail_badges::DetailBadges;
@@ -88,6 +91,7 @@ enum EquipRole {
     DetailName,
     DetailRow(usize),
     StorageTitle,
+    StorageBadge,
     StorageRow(usize),
 }
 
@@ -155,12 +159,15 @@ impl EquipmentUiPlugin {
 
 impl Plugin for EquipmentUiPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(self.spawn_schedule, spawn_equipment_screen)
+        app.add_message::<PointerPress>()
+            .add_message::<super::menu::MenuRowActivated>()
+            .add_systems(self.spawn_schedule, spawn_equipment_screen)
             .add_systems(
                 Update,
                 (
                     update_equipment_screen.after(super::menu::refresh_dynamic_menu_rows),
                     load_resistance_icons,
+                    equipment_header_click,
                     (load_grid_cell_art, update_grid_cell_art).chain(),
                 ),
             );
@@ -187,7 +194,12 @@ fn screen_state(mode: &InputMode) -> ScreenState {
     let InputMode::Menu(stack) = mode else {
         return ScreenState::Closed;
     };
-    match stack.current() {
+    match stack
+        .levels
+        .iter()
+        .rev()
+        .find(|level| level.kind != MenuKind::EquipmentStorage)
+    {
         Some(level) => match level.kind {
             MenuKind::Equipment => ScreenState::SlotPicker {
                 selected_slot: EquipmentIndex::from_index(level.cursor as u8)
@@ -353,10 +365,15 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                             }))
                             .with_children(|storage| {
                                 storage
-                                    .spawn(Node {
-                                        height: Val::Px(13.0),
-                                        ..default()
-                                    })
+                                    .spawn((
+                                        Button,
+                                        Hovered::default(),
+                                        EquipmentHeader,
+                                        Node {
+                                            height: Val::Px(13.0),
+                                            ..default()
+                                        },
+                                    ))
                                     .with_children(|header| {
                                         header.spawn((
                                             EquipStorageFocus::Header,
@@ -374,6 +391,18 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                             border,
                                             EquipStorageFocus::Header,
                                             Visibility::Hidden,
+                                        ));
+                                        header.spawn((
+                                            EquipText(EquipRole::StorageBadge),
+                                            Text::new(""),
+                                            text_font(10.0),
+                                            TextColor(theme::TEXT),
+                                            Node {
+                                                position_type: PositionType::Absolute,
+                                                left: Val::Px(2.0),
+                                                top: Val::Px(0.0),
+                                                ..default()
+                                            },
                                         ));
                                         spawn_text(
                                             header,
@@ -708,6 +737,11 @@ fn update_equipment_screen(
     )>,
     mut bar_q: Query<(&EquipStorageFocus, &mut Visibility)>,
 ) {
+    let selector_open = matches!(&*mode, InputMode::Menu(stack) if stack.current().is_some_and(|level| level.kind == MenuKind::EquipmentStorage));
+    let bag = match &*mode {
+        InputMode::Menu(stack) => stack.equipment_container,
+        _ => 0,
+    };
     let st = screen_state(&mode);
     let (selected_slot, storage_active, storage_cursor) = match st {
         ScreenState::Closed => {
@@ -744,10 +778,12 @@ fn update_equipment_screen(
         snap.equipped.get(slot as usize).copied().flatten()
     };
 
-    let focused_item: Option<u16> = if storage_active {
-        dynamic
-            .rows
-            .get(storage_cursor)
+    let focused_item: Option<u16> = if selector_open {
+        None
+    } else if storage_active {
+        storage_cursor
+            .checked_sub(1)
+            .and_then(|cursor| dynamic.rows.get(cursor))
             .and_then(|r| match r.action {
                 crate::hud::menu::DynamicMenuAction::EquipItem { item_no, .. } => Some(item_no),
                 _ => None,
@@ -768,19 +804,21 @@ fn update_equipment_screen(
         }
     }
 
-    let storage_rows = equipment_storage_rows(snap, &dynamic, storage_active);
+    let storage_rows = equipment_storage_rows(snap, &dynamic, storage_active, bag);
     // Storage list viewport (keep the cursor in view).
     let storage_total = storage_rows.len();
-    let storage_start = storage_cursor
+    let item_cursor = storage_cursor.saturating_sub(1);
+    let storage_start = item_cursor
         .saturating_sub(STORAGE_ROWS / 2)
         .min(storage_total.saturating_sub(STORAGE_ROWS));
 
     for (focus, mut visibility) in &mut bar_q {
         let active = storage_active
+            && !selector_open
             && match focus {
-                EquipStorageFocus::Header => storage_total == 0,
+                EquipStorageFocus::Header => storage_cursor == 0,
                 EquipStorageFocus::Row(row) => {
-                    storage_total > 0 && storage_start + row == storage_cursor
+                    storage_cursor > 0 && storage_start + row == item_cursor
                 }
             };
         *visibility = if active {
@@ -791,18 +829,26 @@ fn update_equipment_screen(
     }
 
     for (tag, mut text, mut color, mut node) in text_q.iter_mut() {
-        let (want, want_color, visible) = role_value(
+        let (mut want, want_color, visible) = role_value(
             tag.0,
             snap,
             me,
             selected_slot,
-            storage_active,
+            storage_active && storage_cursor > 0 && !selector_open,
             &detail_name,
             &detail_rows,
             &storage_rows,
-            storage_cursor,
+            item_cursor,
             storage_start,
         );
+        if tag.0 == EquipRole::StorageBadge {
+            want = super::menu::EQUIPMENT_STORAGE_IDS
+                .iter()
+                .position(|&id| id == bag)
+                .filter(|&index| index > 0)
+                .map(|index| index.to_string())
+                .unwrap_or_default();
+        }
         let display = if visible {
             Display::Flex
         } else {
@@ -977,6 +1023,7 @@ fn role_value(
             Some(line) => (line.clone(), theme::TEXT, true),
             None => (String::new(), theme::TEXT, false),
         },
+        EquipRole::StorageBadge => (String::new(), theme::TEXT, true),
         EquipRole::StorageTitle => ("Storage Options▸".to_string(), theme::TITLE, true),
         EquipRole::StorageRow(i) => {
             let list_idx = storage_start + i;
@@ -1005,6 +1052,7 @@ fn equipment_storage_rows(
     snap: &kuluu_snapshot::SceneSnapshot,
     dynamic: &crate::hud::menu::DynamicMenu,
     storage_active: bool,
+    container: u8,
 ) -> Vec<StorageItem> {
     if storage_active {
         return dynamic
@@ -1024,7 +1072,9 @@ fn equipment_storage_rows(
             })
             .collect();
     }
-    snap.inventory_main()
+    snap.container(container)
+        .map(|bag| bag.items.as_slice())
+        .unwrap_or_default()
         .iter()
         .filter_map(|item| {
             ffxi_vocab::equip_info::lookup(item.item_no)?;
@@ -1222,7 +1272,7 @@ mod tests {
             ..default()
         };
         let ids = |active| {
-            equipment_storage_rows(&snap, &dynamic, active)
+            equipment_storage_rows(&snap, &dynamic, active, 0)
                 .iter()
                 .map(|item| item.item_no)
                 .collect::<Vec<_>>()
@@ -1269,5 +1319,23 @@ mod tests {
         assert_eq!(grid_move(0, 0, -1), 15);
         // Wrap: left from Main (row 0) -> Ammo (col 3, row 0, slot 3).
         assert_eq!(grid_move(0, -1, 0), 3);
+    }
+}
+
+#[derive(Component)]
+struct EquipmentHeader;
+
+fn equipment_header_click(
+    mode: Res<InputMode>,
+    headers: Query<&EquipmentHeader>,
+    parents: Query<&ChildOf>,
+    mut presses: MessageReader<PointerPress>,
+    mut out: MessageWriter<super::menu::MenuRowActivated>,
+) {
+    let pressed = super::primary_pressed_rows(&mut presses, &headers, &parents);
+    if matches!(&*mode, InputMode::Menu(stack) if stack.current().is_some_and(|level| matches!(level.kind, MenuKind::EquipSlot(_))))
+        && !pressed.is_empty()
+    {
+        out.write(super::menu::MenuRowActivated { slot: 0 });
     }
 }

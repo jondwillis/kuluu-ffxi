@@ -805,6 +805,7 @@ pub(super) fn apply_slash_outcome(
                     format!("KeyItems({section:?})").into()
                 }
                 kuluu_render::MenuKind::UsableItems => "Items (usable)".into(),
+                kuluu_render::MenuKind::EquipmentStorage => "Storage Options".into(),
                 kuluu_render::MenuKind::Equipment => "Equipment".into(),
                 kuluu_render::MenuKind::Root => "Root".into(),
                 kuluu_render::MenuKind::Config => "Config".into(),

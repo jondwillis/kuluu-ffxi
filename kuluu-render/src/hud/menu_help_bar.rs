@@ -210,8 +210,21 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
                 .unwrap_or(crate::equip_slot::EquipmentIndex::Main),
         )
         .to_string(),
-        MenuKind::EquipSlot(_) if dynamic.rows.is_empty() => "Select an item.".to_string(),
+        MenuKind::EquipSlot(_) if cursor == 0 || dynamic.rows.is_empty() => {
+            "Select an item.".to_string()
+        }
         MenuKind::EquipSlot(_) => crate::hud::equipment_screen::CANDIDATE_HELP.to_string(),
+        MenuKind::EquipmentStorage => format!(
+            "Display equipment in your {}.",
+            if cursor == 0 {
+                "inventory"
+            } else {
+                menu::EQUIPMENT_STORAGE_LABELS
+                    .get(cursor)
+                    .copied()
+                    .unwrap_or("Mog Wardrobe")
+            }
+        ),
         // Use / Drop wording per .agents/skills/retail-observe/references/2026-09-11-items-window.md;
         // the move rows have no retail counterpart in that capture's bag layout.
         MenuKind::ItemAction { .. } => match menu::entry_action(kind, cursor, dynamic) {
@@ -367,7 +380,10 @@ fn root_help_title(label: &str) -> &str {
 /// The bar keeps the list's title while the per-item submenu is up (retail:
 /// `Items | Use an item.`), even though the submenu pane itself says "Item".
 fn help_bar_title(kind: MenuKind) -> &'static str {
-    if matches!(kind, MenuKind::Equipment | MenuKind::EquipSlot(_)) {
+    if matches!(
+        kind,
+        MenuKind::Equipment | MenuKind::EquipSlot(_) | MenuKind::EquipmentStorage
+    ) {
         menu::menu_title(MenuKind::Equipment)
     } else if crate::hud::item_screen::is_item_submenu(kind) {
         menu::menu_title(MenuKind::Items)
@@ -636,7 +652,7 @@ pub fn update_menu_help_bar(
     }
 
     if let Ok(mut pane_node) = pane_switch_q.single_mut() {
-        let equipment = matches!(&*mode, InputMode::Menu(stack) if stack.current().is_some_and(|l| matches!(l.kind, MenuKind::Equipment | MenuKind::EquipSlot(_))));
+        let equipment = matches!(&*mode, InputMode::Menu(stack) if stack.current().is_some_and(|l| matches!(l.kind, MenuKind::Equipment | MenuKind::EquipSlot(_) | MenuKind::EquipmentStorage)));
         let want = if is_menu && !equipment {
             Display::Flex
         } else {

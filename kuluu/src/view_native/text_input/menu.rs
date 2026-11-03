@@ -299,6 +299,28 @@ pub(super) fn confirm_menu_at_cursor(
         _ => {}
     }
 
+    if kind == MenuKind::EquipmentStorage {
+        if let Some(&container) = kuluu_render::hud::menu::EQUIPMENT_STORAGE_IDS.get(cursor) {
+            stack.equipment_container = container;
+            stack.pop();
+            if let Some(level) = stack.current_mut() {
+                level.cursor = 0;
+            }
+        }
+        return None;
+    }
+    if matches!(kind, MenuKind::EquipSlot(_)) && cursor == 0 {
+        let cursor = kuluu_render::hud::menu::EQUIPMENT_STORAGE_IDS
+            .iter()
+            .position(|&id| id == stack.equipment_container)
+            .unwrap_or(0);
+        stack.push(MenuKind::EquipmentStorage);
+        if let Some(level) = stack.current_mut() {
+            level.cursor = cursor;
+        }
+        return None;
+    }
+
     if matches!(kind, MenuKind::Equipment) {
         let slot = (cursor as u8).min(EQUIP_SLOT_INDEX_MAX);
         stack.push(MenuKind::EquipSlot(slot));
@@ -1102,6 +1124,9 @@ pub(super) fn handle_menu_key(
     }
 
     if bindings.matches_logical(Action::NavUp, key) {
+        if matches!(kind, MenuKind::EquipSlot(_)) && cursor == 0 {
+            return None;
+        }
         let level = stack.current_mut()?;
         let up = if cursor == 0 {
             entry_count.saturating_sub(1)
@@ -1269,6 +1294,39 @@ mod menu_key_tests {
                 &self.change_map_catalog,
             )
         }
+    }
+
+    #[test]
+    fn equipment_storage_keys_preserve_cancel_and_reset_on_exit() {
+        let mut harness = Harness::new();
+        let mut world = marker_world();
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Equipment);
+        let mut press = |harness: &mut Harness, stack: &mut MenuStack, key, code| {
+            harness.key(&key, code, stack, world.resource_mut::<MapMarkers>())
+        };
+        press(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
+        assert_eq!(stack.current().unwrap().kind, MenuKind::EquipSlot(0));
+        press(&mut harness, &mut stack, Key::ArrowUp, KeyCode::ArrowUp);
+        assert_eq!(stack.current().unwrap().cursor, 0);
+        press(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
+        assert_eq!(stack.current().unwrap().kind, MenuKind::EquipmentStorage);
+        press(&mut harness, &mut stack, Key::ArrowUp, KeyCode::ArrowUp);
+        assert_eq!(stack.current().unwrap().cursor, 8);
+        press(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
+        assert_eq!(stack.equipment_container, 16);
+        assert_eq!(stack.current().unwrap().kind, MenuKind::EquipSlot(0));
+        assert_eq!(stack.current().unwrap().cursor, 0);
+        press(&mut harness, &mut stack, Key::Enter, KeyCode::Enter);
+        assert_eq!(stack.current().unwrap().cursor, 8);
+        press(&mut harness, &mut stack, Key::ArrowDown, KeyCode::ArrowDown);
+        press(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
+        assert_eq!(stack.equipment_container, 16);
+        press(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
+        assert_eq!(stack.equipment_container, 16);
+        press(&mut harness, &mut stack, Key::Escape, KeyCode::Escape);
+        assert_eq!(stack.equipment_container, 0);
+        assert!(harness._cmd_rx.try_recv().is_err());
     }
 
     fn marker_world() -> World {

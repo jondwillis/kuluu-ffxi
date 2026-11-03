@@ -356,6 +356,7 @@ pub enum MenuKind {
     Status,
 
     EquipSlot(u8),
+    EquipmentStorage,
 
     Communication,
 
@@ -449,6 +450,7 @@ pub enum Pane {
 pub struct MenuStack {
     pub levels: Vec<MenuLevel>,
     pub active_pane: Pane,
+    pub equipment_container: u8,
     /// The `-` keypress that opens the menu (Action::OpenMenu, handled in the
     /// input system that runs just before the text handler) also reaches the
     /// menu's `-` page-flip on the same frame. This absorbs exactly that opening
@@ -464,6 +466,7 @@ impl MenuStack {
                 cursor: 0,
             }],
             active_pane: Pane::Right,
+            equipment_container: 0,
             absorb_open_minus: true,
         }
     }
@@ -489,6 +492,12 @@ impl MenuStack {
 
     pub fn pop(&mut self) -> bool {
         if self.levels.len() > 1 {
+            if self
+                .current()
+                .is_some_and(|level| level.kind == MenuKind::Equipment)
+            {
+                self.equipment_container = 0;
+            }
             self.levels.pop();
             self.active_pane = Pane::Right;
             true
