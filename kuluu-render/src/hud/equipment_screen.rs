@@ -1,3 +1,4 @@
+mod memory;
 mod ordering;
 mod wardrobe_badges;
 pub use ordering::{EquipmentItemOrder, EquipmentOrderSet};
@@ -171,6 +172,7 @@ impl EquipmentUiPlugin {
 
 impl Plugin for EquipmentUiPlugin {
     fn build(&self, app: &mut App) {
+        memory::install(app);
         pointer::install(app);
         ordering::install(app);
         wardrobe_badges::install(app);
