@@ -210,10 +210,14 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
                 .unwrap_or(crate::equip_slot::EquipmentIndex::Main),
         )
         .to_string(),
-        MenuKind::EquipSlot(_) if cursor == 0 || dynamic.rows.is_empty() => {
+        MenuKind::EquipSlot(_) | MenuKind::EquipInventory
+            if cursor == 0 || dynamic.rows.is_empty() =>
+        {
             "Select an item.".to_string()
         }
-        MenuKind::EquipSlot(_) => crate::hud::equipment_screen::CANDIDATE_HELP.to_string(),
+        MenuKind::EquipSlot(_) | MenuKind::EquipInventory => {
+            crate::hud::equipment_screen::CANDIDATE_HELP.to_string()
+        }
         MenuKind::EquipmentStorage => format!(
             "Display equipment in your {}.",
             if cursor == 0 {
@@ -382,7 +386,10 @@ fn root_help_title(label: &str) -> &str {
 fn help_bar_title(kind: MenuKind) -> &'static str {
     if matches!(
         kind,
-        MenuKind::Equipment | MenuKind::EquipSlot(_) | MenuKind::EquipmentStorage
+        MenuKind::Equipment
+            | MenuKind::EquipSlot(_)
+            | MenuKind::EquipInventory
+            | MenuKind::EquipmentStorage
     ) {
         menu::menu_title(MenuKind::Equipment)
     } else if crate::hud::item_screen::is_item_submenu(kind) {
@@ -652,7 +659,7 @@ pub fn update_menu_help_bar(
     }
 
     if let Ok(mut pane_node) = pane_switch_q.single_mut() {
-        let equipment = matches!(&*mode, InputMode::Menu(stack) if stack.current().is_some_and(|l| matches!(l.kind, MenuKind::Equipment | MenuKind::EquipSlot(_) | MenuKind::EquipmentStorage)));
+        let equipment = matches!(&*mode, InputMode::Menu(stack) if stack.current().is_some_and(|l| matches!(l.kind, MenuKind::Equipment | MenuKind::EquipSlot(_) | MenuKind::EquipInventory | MenuKind::EquipmentStorage)));
         let want = if is_menu && !equipment {
             Display::Flex
         } else {

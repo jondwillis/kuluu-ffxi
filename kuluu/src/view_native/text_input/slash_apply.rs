@@ -806,7 +806,9 @@ pub(super) fn apply_slash_outcome(
                 }
                 kuluu_render::MenuKind::UsableItems => "Items (usable)".into(),
                 kuluu_render::MenuKind::EquipmentStorage => "Storage Options".into(),
-                kuluu_render::MenuKind::Equipment => "Equipment".into(),
+                kuluu_render::MenuKind::Equipment | kuluu_render::MenuKind::EquipInventory => {
+                    "Equipment".into()
+                }
                 kuluu_render::MenuKind::Root => "Root".into(),
                 kuluu_render::MenuKind::Config => "Config".into(),
                 kuluu_render::MenuKind::Controls => "Controls".into(),

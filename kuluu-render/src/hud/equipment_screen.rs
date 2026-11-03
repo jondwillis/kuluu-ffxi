@@ -1,7 +1,12 @@
-use bevy::picking::events::PointerPress;
+mod pointer;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
 use bevy::ui_widgets::Button;
+pub use pointer::EquipmentInputSet;
+
+/// Clear Equipment state before native confirmation can submit a command.
+#[derive(bevy::prelude::SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct EquipmentResetSet;
 
 use crate::hud::chrome::menu_frame;
 use crate::hud::detail_badges::DetailBadges;
@@ -159,18 +164,18 @@ impl EquipmentUiPlugin {
 
 impl Plugin for EquipmentUiPlugin {
     fn build(&self, app: &mut App) {
-        app.add_message::<PointerPress>()
-            .add_message::<super::menu::MenuRowActivated>()
+        pointer::install(app);
+        app.add_message::<super::menu::MenuRowActivated>()
             .add_systems(self.spawn_schedule, spawn_equipment_screen)
             .add_systems(
                 Update,
                 (
                     close_equipment_on_session_boundary
+                        .in_set(EquipmentResetSet)
                         .before(super::menu::refresh_dynamic_menu_rows)
-                        .before(equipment_header_click),
+                        .before(EquipmentInputSet),
                     update_equipment_screen.after(super::menu::refresh_dynamic_menu_rows),
                     load_resistance_icons,
-                    equipment_header_click,
                     (load_grid_cell_art, update_grid_cell_art).chain(),
                 ),
             );
@@ -208,6 +213,15 @@ fn screen_state(mode: &InputMode) -> ScreenState {
             MenuKind::Equipment => ScreenState::SlotPicker {
                 selected_slot: EquipmentIndex::from_index(level.cursor as u8)
                     .unwrap_or(EquipmentIndex::Main),
+            },
+            MenuKind::EquipInventory => ScreenState::StoragePicker {
+                selected_slot: stack
+                    .levels
+                    .iter()
+                    .find(|level| level.kind == MenuKind::Equipment)
+                    .and_then(|level| EquipmentIndex::from_index(level.cursor as u8))
+                    .unwrap_or(EquipmentIndex::Main),
+                storage_cursor: level.cursor,
             },
             MenuKind::EquipSlot(slot) => ScreenState::StoragePicker {
                 selected_slot: EquipmentIndex::from_index(slot).unwrap_or(EquipmentIndex::Main),
@@ -424,8 +438,14 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                         );
                                     });
                                 for i in 0..STORAGE_ROWS {
-                                    storage.spawn(super::list_view::row_node()).with_children(
-                                        |row| {
+                                    storage
+                                        .spawn((
+                                            EquipmentRow(i),
+                                            Button,
+                                            Hovered::default(),
+                                            super::list_view::row_node(),
+                                        ))
+                                        .with_children(|row| {
                                             row.spawn((
                                                 EquipStorageFocus::Row(i),
                                                 super::list_view::row_bar(),
@@ -453,8 +473,7 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                                         super::list_view::row_label_layout(),
                                                     ));
                                                 });
-                                        },
-                                    );
+                                        });
                                 }
                             });
                     });
@@ -682,6 +701,8 @@ fn spawn_cell(p: &mut ChildSpawnerCommands, slot: EquipmentIndex, placeholder: H
         p,
         (
             EquipCellFrame(slot),
+            Button,
+            Hovered::default(),
             EquipCellArtRequest {
                 slot: Some(slot),
                 origin: Vec2::splat(-1.0),
@@ -796,10 +817,7 @@ fn update_equipment_screen(
         storage_cursor
             .checked_sub(1)
             .and_then(|cursor| dynamic.rows.get(cursor))
-            .and_then(|r| match r.action {
-                crate::hud::menu::DynamicMenuAction::EquipItem { item_no, .. } => Some(item_no),
-                _ => None,
-            })
+            .and_then(|row| row.action.item_no())
     } else {
         equipped(selected_slot)
     };
@@ -841,7 +859,7 @@ fn update_equipment_screen(
     }
 
     for (tag, mut text, mut color, mut node) in text_q.iter_mut() {
-        let (mut want, want_color, visible) = role_value(
+        let (mut want, mut want_color, visible) = role_value(
             tag.0,
             snap,
             me,
@@ -853,6 +871,17 @@ fn update_equipment_screen(
             item_cursor,
             storage_start,
         );
+        if let EquipRole::StorageRow(row) = tag.0 {
+            if let InputMode::Menu(stack) = &*mode {
+                if stack.equipment_pending_item.is_some_and(|pending| {
+                    storage_rows.get(storage_start + row).is_some_and(|item| {
+                        item.reference == pending.reference && item.item_no == pending.item_no
+                    })
+                }) {
+                    want_color = theme::CURSOR;
+                }
+            }
+        }
         if tag.0 == EquipRole::StorageBadge {
             want = super::menu::EQUIPMENT_STORAGE_IDS
                 .iter()
@@ -1071,15 +1100,8 @@ fn equipment_storage_rows(
             .rows
             .iter()
             .filter_map(|row| {
-                let crate::hud::menu::DynamicMenuAction::EquipItem {
-                    item_no,
-                    container,
-                    container_index,
-                    ..
-                } = row.action
-                else {
-                    return None;
-                };
+                let item_no = row.action.item_no()?;
+                let (container, container_index) = row.action.item_slot()?;
                 Some(StorageItem {
                     label: ffxi_vocab::item_names::lookup(item_no)
                         .unwrap_or(&row.label)
@@ -1247,87 +1269,6 @@ mod tests {
         app.update();
         assert!(
             matches!(&*app.world().resource::<InputMode>(), InputMode::Menu(stack) if stack.current().is_some_and(|l|l.kind==MenuKind::Status))
-        );
-    }
-
-    #[test]
-    fn equipment_header_pointer_uses_primary_hits_once_and_discards_inactive_presses() {
-        use super::super::menu::MenuRowActivated;
-        use bevy::camera::NormalizedRenderTarget;
-        use bevy::picking::{
-            backend::HitData,
-            events::Pointer,
-            pointer::{Location, PointerButton, PointerId},
-        };
-        let mut stack = crate::input_mode::MenuStack::root();
-        stack.push(MenuKind::Equipment);
-        stack.push(MenuKind::EquipSlot(0));
-        let mut app = App::new();
-        app.add_message::<PointerPress>()
-            .add_message::<MenuRowActivated>()
-            .insert_resource(InputMode::Menu(stack.clone()))
-            .add_systems(Update, equipment_header_click);
-        let header = app.world_mut().spawn(EquipmentHeader).id();
-        let label = app.world_mut().spawn(ChildOf(header)).id();
-        let press = |button| PointerPress {
-            entity: label,
-            pointer: Pointer::new(
-                PointerId::Mouse,
-                Location {
-                    target: NormalizedRenderTarget::None {
-                        width: 1,
-                        height: 1,
-                    },
-                    position: Vec2::ZERO,
-                },
-            ),
-            button,
-            hit: HitData::new(Entity::PLACEHOLDER, 0.0, None, None),
-            count: 1,
-        };
-        app.world_mut()
-            .write_message(press(PointerButton::Secondary));
-        app.update();
-        assert_eq!(
-            app.world_mut()
-                .resource_mut::<Messages<MenuRowActivated>>()
-                .drain()
-                .count(),
-            0
-        );
-        app.world_mut().write_message(press(PointerButton::Primary));
-        app.world_mut().write_message(press(PointerButton::Primary));
-        app.update();
-        let rows: Vec<_> = app
-            .world_mut()
-            .resource_mut::<Messages<MenuRowActivated>>()
-            .drain()
-            .collect();
-        assert_eq!(rows.len(), 1);
-        assert_eq!(rows[0].slot, 0);
-        stack.push(MenuKind::EquipmentStorage);
-        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack.clone());
-        app.world_mut().write_message(press(PointerButton::Primary));
-        app.update();
-        assert_eq!(
-            app.world_mut()
-                .resource_mut::<Messages<MenuRowActivated>>()
-                .drain()
-                .count(),
-            0
-        );
-        stack.pop();
-        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
-        app.world_mut().write_message(press(PointerButton::Primary));
-        app.update();
-        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
-        app.update();
-        assert_eq!(
-            app.world_mut()
-                .resource_mut::<Messages<MenuRowActivated>>()
-                .drain()
-                .count(),
-            0
         );
     }
 
@@ -1548,17 +1489,5 @@ mod tests {
 #[derive(Component)]
 struct EquipmentHeader;
 
-fn equipment_header_click(
-    mode: Res<InputMode>,
-    headers: Query<&EquipmentHeader>,
-    parents: Query<&ChildOf>,
-    mut presses: MessageReader<PointerPress>,
-    mut out: MessageWriter<super::menu::MenuRowActivated>,
-) {
-    let pressed = super::primary_pressed_rows(&mut presses, &headers, &parents);
-    if matches!(&*mode, InputMode::Menu(stack) if stack.current().is_some_and(|level| matches!(level.kind, MenuKind::EquipSlot(_))))
-        && !pressed.is_empty()
-    {
-        out.write(super::menu::MenuRowActivated { slot: 0 });
-    }
-}
+#[derive(Component)]
+struct EquipmentRow(usize);

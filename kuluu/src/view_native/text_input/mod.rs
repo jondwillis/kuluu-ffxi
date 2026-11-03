@@ -1007,7 +1007,7 @@ fn sub_target_action_for(
         A::MoveItem { .. } => None,
         A::OpenItemAction { .. } => None,
         A::DropItem { .. } => None,
-        A::EquipItem { .. } => None,
+        A::EquipItem { .. } | A::SelectEquipmentItem { .. } => None,
         A::KeyItemCategory { .. } | A::KeyItem { .. } => None,
         A::Emote { .. } => None,
     }
@@ -1531,7 +1531,7 @@ fn dispatch_dynamic_menu_action(
                 },
             )
         }
-        A::OpenItemAction { .. } | A::DropItem { .. } => return,
+        A::OpenItemAction { .. } | A::DropItem { .. } | A::SelectEquipmentItem { .. } => return,
         // Handled in confirm_menu_at_cursor (they push the next menu level).
         A::KeyItemCategory { .. } | A::KeyItem { .. } => return,
         A::EquipItem {

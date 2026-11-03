@@ -309,7 +309,7 @@ pub(super) fn confirm_menu_at_cursor(
         }
         return None;
     }
-    if matches!(kind, MenuKind::EquipSlot(_)) && cursor == 0 {
+    if kind.is_equipment_items() && cursor == 0 {
         let cursor = kuluu_render::hud::menu::EQUIPMENT_STORAGE_IDS
             .iter()
             .position(|&id| id == stack.equipment_container)
@@ -323,6 +323,29 @@ pub(super) fn confirm_menu_at_cursor(
 
     if matches!(kind, MenuKind::Equipment) {
         let slot = (cursor as u8).min(EQUIP_SLOT_INDEX_MAX);
+        if let Some(choice) = stack.equipment_pending_item.take() {
+            stack.push(MenuKind::EquipInventory);
+            if choice.is_current(&scene_state.snapshot)
+                && ffxi_vocab::equip_info::lookup(choice.item_no)
+                    .is_some_and(|info| ffxi_vocab::equip_info::fits_slot(&info, slot))
+            {
+                let entities = scene_state.snapshot.entities.clone();
+                dispatch_dynamic_menu_action(
+                    kuluu_render::hud::menu::DynamicMenuAction::EquipItem {
+                        container: choice.reference.container,
+                        container_index: choice.reference.container_index,
+                        equip_slot: slot,
+                        item_no: choice.item_no,
+                    },
+                    target_id,
+                    self_pos,
+                    &entities,
+                    cmd_tx,
+                    scene_state,
+                );
+            }
+            return None;
+        }
         stack.equipment_container = scene_state.snapshot.equipped_refs[slot as usize]
             .map(|reference| reference.container)
             .unwrap_or(0);
@@ -333,6 +356,43 @@ pub(super) fn confirm_menu_at_cursor(
     if kuluu_render::hud::menu::is_dynamic(kind) {
         if let Some(action) = kuluu_render::hud::menu::entry_action(kind, cursor, dynamic) {
             use kuluu_render::hud::menu::DynamicMenuAction as A;
+            if kind.is_equipment_items()
+                && !matches!(
+                    (kind, action),
+                    (MenuKind::EquipInventory, A::SelectEquipmentItem { .. })
+                        | (MenuKind::EquipSlot(_), A::EquipItem { .. })
+                )
+            {
+                return None;
+            }
+            if let (MenuKind::EquipSlot(expected), A::EquipItem { equip_slot, .. }) = (kind, action)
+            {
+                if expected != equip_slot {
+                    return None;
+                }
+            }
+            if let A::SelectEquipmentItem {
+                container,
+                container_index,
+                item_no,
+            } = action
+            {
+                let choice = kuluu_render::input_mode::EquipmentItemChoice {
+                    reference: kuluu_snapshot::EquippedRef {
+                        container,
+                        container_index,
+                    },
+                    item_no,
+                };
+                if let Some(slot) = choice.initial_slot(&scene_state.snapshot) {
+                    stack.pop();
+                    if let Some(level) = stack.current_mut() {
+                        level.cursor = slot as usize;
+                    }
+                    stack.equipment_pending_item = Some(choice);
+                }
+                return None;
+            }
             if let A::OpenItemAction {
                 container,
                 index,
@@ -415,8 +475,8 @@ pub(super) fn confirm_menu_at_cursor(
                 cmd_tx,
                 scene_state,
             );
-            // Equipment returns to its grid on submission, including rejected
-            // attempts. Item moves retain the bag; one-shot actions close it.
+            // Slot-first confirmations return to the grid on submission, including
+            // rejected attempts. Item moves retain the bag; one-shot actions close it.
             return if matches!(kind, MenuKind::EquipSlot(_)) || moved {
                 stack.pop();
                 None
@@ -1122,7 +1182,7 @@ pub(super) fn handle_menu_key(
     }
 
     if bindings.matches_logical(Action::NavUp, key) {
-        if matches!(kind, MenuKind::EquipSlot(_)) && cursor == 0 {
+        if kind.is_equipment_items() && cursor == 0 {
             return None;
         }
         let level = stack.current_mut()?;
@@ -1167,6 +1227,9 @@ pub(super) fn handle_menu_key(
         return next;
     }
     if bindings.matches_logical(Action::NavCancel, key) {
+        if stack.cancel_equipment_flow() {
+            return None;
+        }
         if matches!(kind, MenuKind::Status) {
             use kuluu_render::hud::status_panel::StatusPageOpen;
             // Escape closes only the Job Levels panel (frames 12-13); the skill
@@ -1292,6 +1355,212 @@ mod menu_key_tests {
                 &self.change_map_catalog,
             )
         }
+    }
+
+    fn inventory_first_harness() -> (Harness, MenuStack) {
+        use kuluu_render::hud::menu::{DynamicMenuAction, DynamicMenuRow};
+        let mut harness = Harness::new();
+        harness.scene_state.snapshot.containers = vec![kuluu_snapshot::ContainerView {
+            id: 0,
+            capacity: 30,
+            items: vec![serde_json::from_value(serde_json::json!({
+                "container": 0, "index": 10, "item_no": 13454, "quantity": 1,
+            }))
+            .unwrap()],
+        }];
+        harness.dynamic.rows = vec![DynamicMenuRow {
+            label: "Copper Ring".into(),
+            action: DynamicMenuAction::SelectEquipmentItem {
+                container: 0,
+                container_index: 10,
+                item_no: 13454,
+            },
+        }];
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Equipment);
+        stack.push(MenuKind::EquipInventory);
+        stack.current_mut().unwrap().cursor = 1;
+        (harness, stack)
+    }
+
+    #[test]
+    fn equipment_inventory_first_selection_and_confirmation_share_one_command_owner() {
+        let (mut harness, mut stack) = inventory_first_harness();
+        let mut world = marker_world();
+        harness.key(
+            &Key::Enter,
+            KeyCode::Enter,
+            &mut stack,
+            world.resource_mut::<MapMarkers>(),
+        );
+        assert_eq!(stack.current().unwrap().kind, MenuKind::Equipment);
+        assert_eq!(stack.current().unwrap().cursor, 13);
+        assert!(stack.equipment_pending_item.is_some());
+        assert!(harness._cmd_rx.try_recv().is_err());
+        stack.current_mut().unwrap().cursor = 14;
+        harness.key(
+            &Key::Enter,
+            KeyCode::Enter,
+            &mut stack,
+            world.resource_mut::<MapMarkers>(),
+        );
+        assert_eq!(stack.current().unwrap().kind, MenuKind::EquipInventory);
+        assert_eq!(stack.current().unwrap().cursor, 1);
+        assert!(stack.equipment_pending_item.is_none());
+        assert!(matches!(
+            harness._cmd_rx.try_recv().unwrap(),
+            AgentCommand::Equip {
+                container: 0,
+                container_index: 10,
+                equip_slot: 14,
+            }
+        ));
+        assert!(harness._cmd_rx.try_recv().is_err());
+        assert_eq!(harness.scene_state.snapshot.equipped[14], None);
+
+        harness.scene_state.snapshot.equipped[14] = Some(13454);
+        harness.scene_state.snapshot.equipped_refs[14] = Some(kuluu_snapshot::EquippedRef {
+            container: 0,
+            container_index: 10,
+        });
+        harness.key(
+            &Key::Enter,
+            KeyCode::Enter,
+            &mut stack,
+            world.resource_mut::<MapMarkers>(),
+        );
+        assert_eq!(stack.current().unwrap().cursor, 14);
+        harness.key(
+            &Key::Enter,
+            KeyCode::Enter,
+            &mut stack,
+            world.resource_mut::<MapMarkers>(),
+        );
+        assert_eq!(stack.current().unwrap().kind, MenuKind::EquipInventory);
+        assert!(matches!(
+            harness._cmd_rx.try_recv().unwrap(),
+            AgentCommand::Equip {
+                container: 0,
+                container_index: 0,
+                equip_slot: 14,
+            }
+        ));
+        assert!(harness._cmd_rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn equipment_inventory_first_rejects_incompatible_and_stale_choices() {
+        for stale in [false, true] {
+            let (mut harness, mut stack) = inventory_first_harness();
+            let mut world = marker_world();
+            harness.key(
+                &Key::Enter,
+                KeyCode::Enter,
+                &mut stack,
+                world.resource_mut::<MapMarkers>(),
+            );
+            if stale {
+                harness.scene_state.snapshot.containers[0].items[0].item_no = 13492;
+            } else {
+                stack.current_mut().unwrap().cursor = 5;
+            }
+            harness.key(
+                &Key::Enter,
+                KeyCode::Enter,
+                &mut stack,
+                world.resource_mut::<MapMarkers>(),
+            );
+            assert_eq!(stack.current().unwrap().kind, MenuKind::EquipInventory);
+            assert!(stack.equipment_pending_item.is_none());
+            assert!(harness._cmd_rx.try_recv().is_err());
+        }
+    }
+
+    #[test]
+    fn equipment_stale_rows_cannot_cross_selection_workflows() {
+        use kuluu_render::hud::menu::DynamicMenuAction;
+        let (mut harness, mut stack) = inventory_first_harness();
+        let mut world = marker_world();
+        stack.current_mut().unwrap().kind = MenuKind::EquipSlot(14);
+        harness.key(
+            &Key::Enter,
+            KeyCode::Enter,
+            &mut stack,
+            world.resource_mut::<MapMarkers>(),
+        );
+        assert!(stack.equipment_pending_item.is_none());
+        assert!(harness._cmd_rx.try_recv().is_err());
+        stack.current_mut().unwrap().kind = MenuKind::EquipInventory;
+        harness.dynamic.rows[0].action = DynamicMenuAction::EquipItem {
+            container: 0,
+            container_index: 10,
+            item_no: 13454,
+            equip_slot: 14,
+        };
+        harness.key(
+            &Key::Enter,
+            KeyCode::Enter,
+            &mut stack,
+            world.resource_mut::<MapMarkers>(),
+        );
+        assert_eq!(stack.current().unwrap().kind, MenuKind::EquipInventory);
+        assert!(harness._cmd_rx.try_recv().is_err());
+        stack.current_mut().unwrap().kind = MenuKind::EquipSlot(13);
+        harness.key(
+            &Key::Enter,
+            KeyCode::Enter,
+            &mut stack,
+            world.resource_mut::<MapMarkers>(),
+        );
+        assert!(harness._cmd_rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn equipment_inventory_first_auto_focus_uses_the_exact_instance() {
+        let (mut harness, mut stack) = inventory_first_harness();
+        let mut world = marker_world();
+        harness.scene_state.snapshot.equipped[14] = Some(13454);
+        harness.scene_state.snapshot.equipped_refs[14] = Some(kuluu_snapshot::EquippedRef {
+            container: 0,
+            container_index: 11,
+        });
+        harness.key(
+            &Key::Enter,
+            KeyCode::Enter,
+            &mut stack,
+            world.resource_mut::<MapMarkers>(),
+        );
+        assert_eq!(stack.current().unwrap().cursor, 13);
+        assert!(harness._cmd_rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn equipment_inventory_first_cancel_returns_list_then_closes_equipment() {
+        let (mut harness, mut stack) = inventory_first_harness();
+        let mut world = marker_world();
+        harness.key(
+            &Key::Enter,
+            KeyCode::Enter,
+            &mut stack,
+            world.resource_mut::<MapMarkers>(),
+        );
+        harness.key(
+            &Key::Escape,
+            KeyCode::Escape,
+            &mut stack,
+            world.resource_mut::<MapMarkers>(),
+        );
+        assert_eq!(stack.current().unwrap().kind, MenuKind::EquipInventory);
+        assert!(stack.equipment_pending_item.is_none());
+        harness.key(
+            &Key::Escape,
+            KeyCode::Escape,
+            &mut stack,
+            world.resource_mut::<MapMarkers>(),
+        );
+        assert_eq!(stack.current().unwrap().kind, MenuKind::Root);
+        assert_eq!(stack.equipment_cursor, 0);
+        assert!(harness._cmd_rx.try_recv().is_err());
     }
 
     #[test]

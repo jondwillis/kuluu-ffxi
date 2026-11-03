@@ -167,6 +167,12 @@ pub enum DynamicMenuAction {
         quantity: u32,
     },
 
+    SelectEquipmentItem {
+        container: u8,
+        container_index: u8,
+        item_no: u16,
+    },
+
     EquipItem {
         container: u8,
         container_index: u8,
@@ -202,7 +208,8 @@ impl DynamicMenuAction {
             | DynamicMenuAction::MoveItem { item_no, .. }
             | DynamicMenuAction::OpenItemAction { item_no, .. }
             | DynamicMenuAction::DropItem { item_no, .. }
-            | DynamicMenuAction::EquipItem { item_no, .. } => Some(item_no),
+            | DynamicMenuAction::EquipItem { item_no, .. }
+            | DynamicMenuAction::SelectEquipmentItem { item_no, .. } => Some(item_no),
             _ => None,
         }
     }
@@ -222,6 +229,11 @@ impl DynamicMenuAction {
                 container, index, ..
             } => Some((container, index)),
             DynamicMenuAction::EquipItem {
+                container,
+                container_index,
+                ..
+            }
+            | DynamicMenuAction::SelectEquipmentItem {
                 container,
                 container_index,
                 ..
@@ -500,6 +512,7 @@ pub fn is_dynamic(kind: MenuKind) -> bool {
             | MenuKind::UsableItems
             | MenuKind::ItemAction { .. }
             | MenuKind::EquipSlot(_)
+            | MenuKind::EquipInventory
             | MenuKind::EmoteList
     )
 }
@@ -507,7 +520,7 @@ pub fn is_dynamic(kind: MenuKind) -> bool {
 pub fn entry_count(kind: MenuKind, dynamic: &DynamicMenu, dlss_supported: bool) -> usize {
     if kind == MenuKind::Root {
         dynamic.root.entries().len()
-    } else if matches!(kind, MenuKind::EquipSlot(_)) {
+    } else if kind.is_equipment_items() {
         dynamic.rows.len() + 1
     } else if is_dynamic(kind) {
         dynamic.rows.len().max(1)
@@ -559,7 +572,7 @@ pub fn entry_label(kind: MenuKind, idx: usize, dynamic: &DynamicMenu) -> &str {
             .copied()
             .unwrap_or("<unknown>");
     }
-    let idx = if matches!(kind, MenuKind::EquipSlot(_)) {
+    let idx = if kind.is_equipment_items() {
         let Some(idx) = idx.checked_sub(1) else {
             return "Storage Options";
         };
@@ -591,7 +604,7 @@ pub fn entry_action(
     if !is_dynamic(kind) {
         return None;
     }
-    let idx = if matches!(kind, MenuKind::EquipSlot(_)) {
+    let idx = if kind.is_equipment_items() {
         idx.checked_sub(1)?
     } else {
         idx
@@ -633,6 +646,7 @@ fn empty_dynamic_hint(kind: MenuKind) -> &'static str {
         MenuKind::UsableItems => "(no usable items)",
         MenuKind::ItemAction { .. } => "(item no longer in this bag)",
         MenuKind::EquipSlot(_) => "(no equippable items for this slot)",
+        MenuKind::EquipInventory => "(no equipment in this storage)",
         MenuKind::EmoteList => "(emote table unavailable)",
         _ => "(empty)",
     }
@@ -679,7 +693,7 @@ fn static_entries(kind: MenuKind) -> &'static [&'static str] {
         MenuKind::KeyItemExamine { .. } => DROP_CONFIRM_ENTRIES,
         // Rendered from `key_item_detail_lines`; the pane has no cursor rows.
         MenuKind::KeyItemDetail { .. } => &[],
-        MenuKind::EquipSlot(_) => &["(loading equippable items…)"],
+        MenuKind::EquipSlot(_) | MenuKind::EquipInventory => &["(loading equippable items…)"],
         MenuKind::EquipmentStorage => &EQUIPMENT_STORAGE_LABELS,
 
         MenuKind::Communication => COMMUNICATION_ENTRIES,
@@ -724,6 +738,7 @@ pub fn menu_title(kind: MenuKind) -> &'static str {
         MenuKind::KeyItemExamine { .. } | MenuKind::KeyItemDetail { .. } => "Key Items",
         MenuKind::Status => "Status",
         MenuKind::EquipSlot(_) => "Equip",
+        MenuKind::EquipInventory => "Equipment",
         MenuKind::EquipmentStorage => "Equipment",
         MenuKind::Communication => "Communication",
         MenuKind::Party => "Party",
@@ -778,6 +793,7 @@ pub fn renders_bespoke_screen(kind: MenuKind) -> bool {
         kind,
         MenuKind::Equipment
             | MenuKind::EquipSlot(_)
+            | MenuKind::EquipInventory
             | MenuKind::Items
             | MenuKind::UsableItems
             | MenuKind::Map
@@ -938,9 +954,11 @@ pub fn refresh_dynamic_menu_rows(
     let active_kind = match &*mode {
         InputMode::Menu(stack) => stack.current().and_then(|level| {
             if level.kind == MenuKind::EquipmentStorage {
-                stack.levels.iter().rev().find_map(|level| {
-                    matches!(level.kind, MenuKind::EquipSlot(_)).then_some(level.kind)
-                })
+                stack
+                    .levels
+                    .iter()
+                    .rev()
+                    .find_map(|level| level.kind.is_equipment_items().then_some(level.kind))
             } else {
                 Some(level.kind)
             }
@@ -1002,7 +1020,11 @@ pub fn refresh_dynamic_menu_rows(
             index,
             item_no,
         } => item_action_rows(snap, container, index, item_no),
-        MenuKind::EquipSlot(equip_slot) => {
+        MenuKind::EquipSlot(_) | MenuKind::EquipInventory => {
+            let equip_slot = match kind {
+                MenuKind::EquipSlot(slot) => Some(slot),
+                _ => None,
+            };
             let (main_job, main_lv) = snap
                 .self_char_id
                 .and_then(|id| snap.party.iter().find(|m| m.id == id))
@@ -1018,14 +1040,13 @@ pub fn refresh_dynamic_menu_rows(
                 .iter()
                 .filter_map(|slot| {
                     let info = ffxi_vocab::equip_info::lookup(slot.item_no)?;
-                    if !ffxi_vocab::equip_info::fits_slot(&info, equip_slot) {
-                        return None;
-                    }
-                    if main_job != 0 && !ffxi_vocab::equip_info::fits_job(&info, main_job) {
-                        return None;
-                    }
-                    if main_lv != 0 && info.level > main_lv {
-                        return None;
+                    if let Some(equip_slot) = equip_slot {
+                        if !ffxi_vocab::equip_info::fits_slot(&info, equip_slot)
+                            || (main_job != 0 && !ffxi_vocab::equip_info::fits_job(&info, main_job))
+                            || (main_lv != 0 && info.level > main_lv)
+                        {
+                            return None;
+                        }
                     }
                     let name = ffxi_vocab::item_names::lookup(slot.item_no)?;
                     let label = if info.level > 0 {
@@ -1035,11 +1056,18 @@ pub fn refresh_dynamic_menu_rows(
                     };
                     Some(DynamicMenuRow {
                         label,
-                        action: DynamicMenuAction::EquipItem {
-                            container: slot.container,
-                            container_index: slot.index,
-                            equip_slot,
-                            item_no: slot.item_no,
+                        action: match equip_slot {
+                            Some(equip_slot) => DynamicMenuAction::EquipItem {
+                                container: slot.container,
+                                container_index: slot.index,
+                                equip_slot,
+                                item_no: slot.item_no,
+                            },
+                            None => DynamicMenuAction::SelectEquipmentItem {
+                                container: slot.container,
+                                container_index: slot.index,
+                                item_no: slot.item_no,
+                            },
                         },
                     })
                 })
@@ -1052,9 +1080,9 @@ pub fn refresh_dynamic_menu_rows(
     order_dynamic_rows(kind, &mut rows);
     // A remembered candidate row must fit the newly selected slot and bag.
     let needs_clamp = match &*mode {
-        InputMode::Menu(stack) => stack.current().is_some_and(|level| {
-            matches!(level.kind, MenuKind::EquipSlot(_)) && level.cursor > rows.len()
-        }),
+        InputMode::Menu(stack) => stack
+            .current()
+            .is_some_and(|level| level.kind.is_equipment_items() && level.cursor > rows.len()),
         _ => false,
     };
     if needs_clamp {
@@ -1145,7 +1173,7 @@ pub fn items_moved_order(rows: &[DynamicMenuRow], picked: u8, to: usize) -> Vec<
 /// Apply the menu's display policy without changing its row actions.
 fn order_dynamic_rows(kind: MenuKind, rows: &mut [DynamicMenuRow]) {
     match kind {
-        MenuKind::EquipSlot(_) => rows.sort_by_key(items_auto_sort_key),
+        MenuKind::EquipSlot(_) | MenuKind::EquipInventory => rows.sort_by_key(items_auto_sort_key),
         // Retail's Command Menu Items list is always id-sorted.
         MenuKind::UsableItems => rows.sort_by_key(item_row_sort_key),
         // Key items keep id order: ascending global id groups the 512-id
@@ -1295,7 +1323,8 @@ fn item_row_sort_key(row: &DynamicMenuRow) -> u16 {
     match row.action {
         DynamicMenuAction::OpenItemAction { item_no, .. } => item_no,
         DynamicMenuAction::UseItem { item_no, .. } => item_no,
-        DynamicMenuAction::EquipItem { item_no, .. } => item_no,
+        DynamicMenuAction::EquipItem { item_no, .. }
+        | DynamicMenuAction::SelectEquipmentItem { item_no, .. } => item_no,
         _ => u16::MAX,
     }
 }
@@ -1849,6 +1878,9 @@ pub fn menu_mouse_hover_system(
         return;
     };
     let kind = stack.levels[level_idx].kind;
+    if kind == MenuKind::EquipmentStorage {
+        return;
+    }
     for (interaction, row) in &rows {
         if !interaction.0 {
             continue;
@@ -1884,6 +1916,9 @@ pub fn menu_mouse_click_system(
         return;
     };
     let kind = level.kind;
+    if kind == MenuKind::EquipmentStorage {
+        return;
+    }
     for row in pressed_rows {
         let (total, viewport_start) =
             resolve_viewport(kind, level.cursor, &dynamic, settings.dlss_supported);
@@ -3243,6 +3278,52 @@ mod tests {
 #[cfg(test)]
 mod equipment_storage_tests {
     use super::*;
+
+    #[test]
+    fn equipment_full_list_builds_selection_actions_and_keeps_filtered_lists_separate() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<crate::snapshot::SceneState>()
+            .init_resource::<crate::hud::item_detail::SortOptions>()
+            .init_resource::<crate::hud::item_screen::ItemScreenContainer>()
+            .init_resource::<DynamicMenu>()
+            .init_resource::<InputMode>()
+            .add_systems(Update, refresh_dynamic_menu_rows);
+        app.world_mut().resource_mut::<crate::snapshot::SceneState>().snapshot.containers = vec![kuluu_snapshot::ContainerView {
+            id: 0, capacity: 30,
+            items: [13454, 16534, 4112].into_iter().enumerate().map(|(index, item_no)| {
+                serde_json::from_value(serde_json::json!({"container":0,"index":index+1,"item_no":item_no,"quantity":1})).unwrap()
+            }).collect(),
+        }];
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Equipment);
+        stack.push(MenuKind::EquipInventory);
+        app.insert_resource(InputMode::Menu(stack.clone()));
+        app.update();
+        let rows = &app.world().resource::<DynamicMenu>().rows;
+        assert_eq!(
+            rows.iter()
+                .map(|row| row.action.item_no().unwrap())
+                .collect::<Vec<_>>(),
+            [16534, 13454]
+        );
+        assert!(rows
+            .iter()
+            .all(|row| matches!(row.action, DynamicMenuAction::SelectEquipmentItem { .. })));
+        stack.current_mut().unwrap().kind = MenuKind::EquipSlot(14);
+        app.insert_resource(InputMode::Menu(stack));
+        app.update();
+        let rows = &app.world().resource::<DynamicMenu>().rows;
+        assert_eq!(rows.len(), 1);
+        assert!(matches!(
+            rows[0].action,
+            DynamicMenuAction::EquipItem {
+                item_no: 13454,
+                equip_slot: 14,
+                ..
+            }
+        ));
+    }
 
     #[test]
     fn equipment_cursor_clamps_after_fresh_rows_and_survives_selector_refresh() {

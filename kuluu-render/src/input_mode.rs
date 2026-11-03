@@ -356,6 +356,7 @@ pub enum MenuKind {
     Status,
 
     EquipSlot(u8),
+    EquipInventory,
     EquipmentStorage,
 
     Communication,
@@ -446,13 +447,60 @@ pub enum Pane {
     Right,
 }
 
+/// An inventory instance selected before its destination equipment slot.
+#[derive(Debug, Clone, Copy, Eq, PartialEq)]
+pub struct EquipmentItemChoice {
+    pub reference: kuluu_snapshot::EquippedRef,
+    pub item_no: u16,
+}
+
+impl EquipmentItemChoice {
+    pub fn is_current(self, snapshot: &kuluu_snapshot::SceneSnapshot) -> bool {
+        snapshot
+            .container(self.reference.container)
+            .is_some_and(|bag| {
+                bag.items.iter().any(|item| {
+                    item.index == self.reference.container_index && item.item_no == self.item_no
+                })
+            })
+    }
+
+    /// Prefer the exact equipped instance; otherwise use the first compatible slot.
+    pub fn initial_slot(self, snapshot: &kuluu_snapshot::SceneSnapshot) -> Option<u8> {
+        if !self.is_current(snapshot) {
+            return None;
+        }
+        snapshot
+            .equipped_refs
+            .iter()
+            .enumerate()
+            .find_map(|(slot, reference)| {
+                (*reference == Some(self.reference)
+                    && snapshot.equipped[slot] == Some(self.item_no))
+                .then_some(slot)
+            })
+            .map(|slot| slot as u8)
+            .or_else(|| {
+                let mask = ffxi_vocab::equip_info::lookup(self.item_no)?.slot_mask;
+                (mask != 0).then(|| mask.trailing_zeros() as u8)
+            })
+    }
+}
+
+impl MenuKind {
+    pub fn is_equipment_items(self) -> bool {
+        matches!(self, Self::EquipSlot(_) | Self::EquipInventory)
+    }
+}
+
 #[derive(Debug, Clone, Default)]
 pub struct MenuStack {
     pub levels: Vec<MenuLevel>,
     pub active_pane: Pane,
     pub equipment_container: u8,
-    /// Candidate row shared across equipment slots until Equipment closes.
+    /// Item-list row remembered until Equipment closes.
     pub equipment_cursor: usize,
+    pub equipment_pending_item: Option<EquipmentItemChoice>,
     /// The `-` keypress that opens the menu (Action::OpenMenu, handled in the
     /// input system that runs just before the text handler) also reaches the
     /// menu's `-` page-flip on the same frame. This absorbs exactly that opening
@@ -470,6 +518,7 @@ impl MenuStack {
             active_pane: Pane::Right,
             equipment_container: 0,
             equipment_cursor: 0,
+            equipment_pending_item: None,
             absorb_open_minus: true,
         }
     }
@@ -489,7 +538,7 @@ impl MenuStack {
     }
 
     pub fn push(&mut self, kind: MenuKind) {
-        let cursor = if matches!(kind, MenuKind::EquipSlot(_)) {
+        let cursor = if kind.is_equipment_items() {
             self.equipment_cursor
         } else {
             0
@@ -502,10 +551,13 @@ impl MenuStack {
         if self.levels.len() > 1 {
             if let Some(level) = self.current() {
                 match level.kind {
-                    MenuKind::EquipSlot(_) => self.equipment_cursor = level.cursor,
+                    MenuKind::EquipSlot(_) | MenuKind::EquipInventory => {
+                        self.equipment_cursor = level.cursor
+                    }
                     MenuKind::Equipment => {
                         self.equipment_container = 0;
                         self.equipment_cursor = 0;
+                        self.equipment_pending_item = None;
                     }
                     _ => {}
                 }
@@ -515,6 +567,23 @@ impl MenuStack {
             true
         } else {
             false
+        }
+    }
+
+    /// Cancel the inventory-first stages without submitting the selected instance.
+    pub fn cancel_equipment_flow(&mut self) -> bool {
+        match self.current().map(|level| level.kind) {
+            Some(MenuKind::Equipment) if self.equipment_pending_item.is_some() => {
+                self.equipment_pending_item = None;
+                self.push(MenuKind::EquipInventory);
+                true
+            }
+            Some(MenuKind::EquipInventory) => {
+                self.pop();
+                self.pop();
+                true
+            }
+            _ => false,
         }
     }
 

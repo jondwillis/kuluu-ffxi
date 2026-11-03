@@ -663,6 +663,15 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     );
     app.add_systems(OnExit(AppPhase::InGame), gamepad_input::drain_pad_state);
 
+    app.configure_sets(
+        Update,
+        kuluu_render::hud::equipment_screen::EquipmentInputSet.after(text_input::text_input_system),
+    );
+    app.configure_sets(
+        Update,
+        kuluu_render::hud::equipment_screen::EquipmentResetSet
+            .before(text_input::text_input_system),
+    );
     app.add_systems(
         Update,
         (
@@ -670,7 +679,8 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             text_input::event_map_sync_system,
             input::handle_input_system,
             text_input::text_input_system,
-            text_input::mouse_nav_dispatch_system,
+            text_input::mouse_nav_dispatch_system
+                .after(kuluu_render::hud::menu::refresh_dynamic_menu_rows),
             input::dispatch_target_change_system,
             input::engage_locks_target_system,
             input::sync_target_lock_system,
