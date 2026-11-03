@@ -88,7 +88,7 @@ pub fn spawn_outlined(
             size,
             color,
             None,
-            LetterSpacing::default(),
+            OutlineSpacing::default(),
         );
     });
 }
@@ -136,7 +136,7 @@ pub fn spawn_outlined_wrapped_with_line_height(
                 size,
                 color,
                 Some(line_height),
-                LetterSpacing::default(),
+                OutlineSpacing::default(),
             );
         });
     });
@@ -169,7 +169,10 @@ pub fn spawn_outlined_entity_name(
                     size,
                     color,
                     Some(line_height),
-                    LetterSpacing::Px(0.4),
+                    OutlineSpacing {
+                        letter_spacing: LetterSpacing::Px(0.4),
+                        continuation_indent: 4.0,
+                    },
                 );
             });
     });
@@ -185,6 +188,12 @@ fn bounded_text_node() -> Node {
     }
 }
 
+#[derive(Default)]
+struct OutlineSpacing {
+    letter_spacing: LetterSpacing,
+    continuation_indent: f32,
+}
+
 fn spawn_outline_layers(
     outlined: &mut ChildSpawnerCommands,
     main: impl Bundle,
@@ -192,8 +201,10 @@ fn spawn_outline_layers(
     size: f32,
     color: Color,
     line_height: Option<LineHeight>,
-    letter_spacing: LetterSpacing,
+    spacing: OutlineSpacing,
 ) {
+    let letter_spacing = spacing.letter_spacing;
+    let indent = spacing.continuation_indent;
     let wrap = line_height.is_some();
     let line_height = line_height.unwrap_or_default();
     let layout = if wrap {
@@ -202,7 +213,7 @@ fn spawn_outline_layers(
         TextLayout::no_wrap()
     };
     for (dx, dy) in OUTLINE_OFFSETS {
-        outlined.spawn((
+        let mut stroke = outlined.spawn((
             OutlineStroke,
             line_height,
             letter_spacing,
@@ -215,9 +226,13 @@ fn spawn_outline_layers(
                 left: Val::Px(dx),
                 right: if wrap { Val::Px(-dx) } else { Val::Auto },
                 top: Val::Px(dy),
+                padding: UiRect::right(Val::Px(indent)),
                 ..default()
             },
         ));
+        if indent > 0.0 {
+            stroke.insert(crate::entity_typography::ContinuationLineIndent(indent));
+        }
     }
     let mut foreground = outlined.spawn((
         main,
@@ -229,7 +244,12 @@ fn spawn_outline_layers(
         layout,
     ));
     if wrap {
-        foreground.insert(bounded_text_node());
+        let mut node = bounded_text_node();
+        node.padding.right = Val::Px(indent);
+        foreground.insert(node);
+    }
+    if indent > 0.0 {
+        foreground.insert(crate::entity_typography::ContinuationLineIndent(indent));
     }
 }
 

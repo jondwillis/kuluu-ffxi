@@ -1,11 +1,16 @@
 use bevy::prelude::*;
-use bevy::text::{Font, FontSource};
+use bevy::text::{Font, FontSource, TextLayoutInfo};
 
 pub const OBLIQUE_FONT: &[u8] = include_bytes!("../assets/fonts/DejaVuSansMono-Oblique.ttf");
 
 /// Scopes child text, including outline copies, to the entity font provider.
 #[derive(Component)]
 pub struct EntityNameScope;
+
+/// Indents continuation lines of static UI labels after shaping.
+/// Reserve matching right padding so the shifted glyphs remain inside their node.
+#[derive(Component, Clone, Copy)]
+pub struct ContinuationLineIndent(pub f32);
 
 #[derive(Clone, Copy, Default)]
 pub enum EntityNameFace {
@@ -38,6 +43,10 @@ impl Plugin for EntityTypographyPlugin {
             .add_systems(
                 Update,
                 apply_entity_font.after(crate::ui_font::apply_ui_font),
+            )
+            .add_systems(
+                PostUpdate,
+                indent_continuation_lines.after(bevy::ui::widget::text_system),
             );
     }
 }
@@ -58,10 +67,96 @@ fn apply_entity_font(
     }
 }
 
+fn indent_continuation_lines(
+    mut texts: Query<(&ContinuationLineIndent, &mut TextLayoutInfo), Changed<TextLayoutInfo>>,
+) {
+    for (indent, mut info) in &mut texts {
+        if !indent.0.is_finite() || indent.0 <= 0.0 {
+            continue;
+        }
+        let offset = indent.0 * info.scale_factor;
+        for glyph in &mut info.glyphs {
+            if glyph.line_index > 0 {
+                glyph.position.x += offset;
+            }
+        }
+        let first_line_y = info.run_geometry.first().map(|run| run.bounds.min.y);
+        for run in &mut info.run_geometry {
+            if Some(run.bounds.min.y) > first_line_y {
+                run.bounds.min.x += offset;
+                run.bounds.max.x += offset;
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use ab_glyph::{Font as _, FontArc};
+
+    #[test]
+    fn continuation_indent_tracks_layout_scale_without_accumulating() {
+        use bevy::text::{GlyphAtlasInfo, PositionedGlyph, RunGeometry};
+
+        let original = TextLayoutInfo {
+            scale_factor: 2.0,
+            glyphs: (0..3)
+                .map(|line_index| PositionedGlyph {
+                    position: Vec2::new(5.0, 10.0 + line_index as f32 * 24.0),
+                    atlas_info: GlyphAtlasInfo {
+                        texture: Handle::<Image>::default().id(),
+                        rect: Rect::new(0.0, 0.0, 4.0, 8.0),
+                        offset: Vec2::ZERO,
+                        is_alpha_mask: true,
+                    },
+                    section_index: 0,
+                    line_index,
+                })
+                .collect(),
+            run_geometry: (0..3)
+                .map(|line| RunGeometry {
+                    bounds: Rect::new(
+                        0.0,
+                        line as f32 * 24.0 + 2.0,
+                        40.0,
+                        (line + 1) as f32 * 24.0 + 2.0,
+                    ),
+                    ..default()
+                })
+                .collect(),
+            ..default()
+        };
+        let mut app = App::new();
+        app.add_systems(PostUpdate, indent_continuation_lines);
+        let marked = app
+            .world_mut()
+            .spawn((ContinuationLineIndent(4.0), original.clone()))
+            .id();
+        let ordinary = app.world_mut().spawn(original.clone()).id();
+        for _ in 0..20 {
+            app.update();
+            let layout = app.world().get::<TextLayoutInfo>(marked).unwrap();
+            assert_eq!(layout.glyphs[0].position.x, 5.0);
+            assert_eq!(layout.glyphs[1].position.x, 13.0);
+            assert_eq!(layout.glyphs[2].position.x, 13.0);
+            assert_eq!(layout.run_geometry[0].bounds.min.x, 0.0);
+            assert_eq!(layout.run_geometry[1].bounds.min.x, 8.0);
+            assert_eq!(
+                app.world().get::<TextLayoutInfo>(ordinary).unwrap().glyphs[1]
+                    .position
+                    .x,
+                5.0
+            );
+        }
+        let mut reshaped = original;
+        reshaped.scale_factor = 1.0;
+        app.world_mut().entity_mut(marked).insert(reshaped);
+        app.update();
+        let layout = app.world().get::<TextLayoutInfo>(marked).unwrap();
+        assert_eq!(layout.glyphs[0].position.x, 5.0);
+        assert_eq!(layout.glyphs[1].position.x, 9.0);
+    }
 
     #[test]
     fn oblique_face_preserves_entity_name_advances() {
