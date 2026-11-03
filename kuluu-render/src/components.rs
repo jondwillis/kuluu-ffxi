@@ -66,9 +66,9 @@ pub struct EntityModel {
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct MountModel(pub kuluu_snapshot::Mount);
 
+/// Optional enhanced arrival reveal. Baseline actors have no presentation timer.
 #[derive(Component, Debug, Clone)]
 pub struct MorphIn {
-    pub enhanced: bool,
     pub elapsed: f32,
     pub actor_root: Entity,
 }

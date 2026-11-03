@@ -4,6 +4,7 @@ use std::sync::{Arc, Mutex};
 use bevy::asset::AssetId;
 use bevy::prelude::*;
 use bevy::render::extract_resource::{ExtractResource, ExtractResourcePlugin};
+use bevy::render::mesh::RenderMesh;
 use bevy::render::render_asset::RenderAssets;
 use bevy::render::texture::GpuImage;
 use bevy::render::{Render, RenderApp, RenderSystems};
@@ -12,19 +13,38 @@ use bevy::render::{Render, RenderApp, RenderSystems};
 /// world's residency.
 #[derive(Resource, Default, Clone, ExtractResource)]
 #[extract_app(RenderApp)]
-pub struct GpuAssetResidency(Arc<Mutex<HashSet<AssetId<Image>>>>);
+pub struct GpuAssetResidency(Arc<Mutex<ResidentAssets>>);
+
+#[derive(Default)]
+struct ResidentAssets {
+    images: HashSet<AssetId<Image>>,
+    meshes: HashSet<AssetId<Mesh>>,
+}
 
 impl GpuAssetResidency {
     pub fn images_ready(&self, images: &[Handle<Image>]) -> bool {
         let ready = self.0.lock().unwrap();
-        images.iter().all(|image| ready.contains(&image.id()))
+        images
+            .iter()
+            .all(|image| ready.images.contains(&image.id()))
+    }
+
+    pub fn meshes_ready(&self, meshes: &[Handle<Mesh>]) -> bool {
+        let ready = self.0.lock().unwrap();
+        meshes.iter().all(|mesh| ready.meshes.contains(&mesh.id()))
     }
 }
 
-fn publish_residency(images: Res<RenderAssets<GpuImage>>, ready: Res<GpuAssetResidency>) {
+fn publish_residency(
+    images: Res<RenderAssets<GpuImage>>,
+    meshes: Res<RenderAssets<RenderMesh>>,
+    ready: Res<GpuAssetResidency>,
+) {
     let mut ready = ready.0.lock().unwrap();
-    ready.clear();
-    ready.extend(images.iter().map(|(id, _)| id));
+    ready.images.clear();
+    ready.images.extend(images.iter().map(|(id, _)| id));
+    ready.meshes.clear();
+    ready.meshes.extend(meshes.iter().map(|(id, _)| id));
 }
 
 pub struct GpuAssetResidencyPlugin;
@@ -82,11 +102,24 @@ mod tests {
         let mut images = Assets::<Image>::default();
         let handles = vec![images.add(Image::default()), images.add(Image::default())];
         let ready = GpuAssetResidency::default();
-        ready.0.lock().unwrap().insert(handles[0].id());
+        ready.0.lock().unwrap().images.insert(handles[0].id());
         assert!(!ready.images_ready(&handles));
-        ready.0.lock().unwrap().insert(handles[1].id());
+        ready.0.lock().unwrap().images.insert(handles[1].id());
         assert!(ready.images_ready(&handles));
-        ready.0.lock().unwrap().remove(&handles[0].id());
+        ready.0.lock().unwrap().images.remove(&handles[0].id());
         assert!(!ready.images_ready(&handles));
+    }
+
+    #[test]
+    fn every_mesh_must_be_resident_and_remain_resident() {
+        let mut meshes = Assets::<Mesh>::default();
+        let handles = vec![meshes.add(Cuboid::default()), meshes.add(Cuboid::default())];
+        let ready = GpuAssetResidency::default();
+        ready.0.lock().unwrap().meshes.insert(handles[0].id());
+        assert!(!ready.meshes_ready(&handles));
+        ready.0.lock().unwrap().meshes.insert(handles[1].id());
+        assert!(ready.meshes_ready(&handles));
+        ready.0.lock().unwrap().meshes.remove(&handles[0].id());
+        assert!(!ready.meshes_ready(&handles));
     }
 }
