@@ -453,11 +453,6 @@ impl Plugin for HudPlugin {
                 .after(target_panel::update_target_panel_system),
         );
 
-        app.add_systems(
-            Update,
-            menu_help_bar::update_menu_help_bar.after(menu::refresh_dynamic_menu_rows),
-        );
-
         app.add_systems(Update, treasure_pool::update_treasure_pool);
 
         app.add_systems(Update, currencies::update_currency_panel);
@@ -596,13 +591,13 @@ impl Plugin for HudPlugin {
 /// calls.
 pub fn add_hud_spawners<L: bevy::ecs::schedule::ScheduleLabel + Clone>(app: &mut App, schedule: L) {
     app.add_plugins(equipment_screen::EquipmentUiPlugin::new(schedule.clone()));
+    app.add_plugins(menu_help_bar::MenuHelpBarPlugin::new(schedule.clone()));
     app.add_systems(
         schedule.clone(),
         (
             spawn_bottom_left_stack,
             diagnostics::spawn_diagnostics,
             menu::spawn_main_menu,
-            menu_help_bar::spawn_menu_help_bar,
             quick_action::spawn_quick_action,
             target_panel::spawn_target_panel,
             dialog::spawn_dialog_panel,

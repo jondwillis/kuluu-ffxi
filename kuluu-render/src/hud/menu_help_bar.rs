@@ -4,7 +4,10 @@
 //! label at the far right; observed on the horizonxi-2023 client. The counter
 //! is bag fill, NOT cursor position.
 
+mod marquee;
+
 use bevy::prelude::*;
+pub use marquee::MenuHelpScrollSet;
 
 use crate::hud::item_detail::{ItemMenuFocus, SortOptionId};
 use crate::hud::menu::{self, DynamicMenu, DynamicMenuAction};
@@ -17,8 +20,49 @@ pub struct MenuHelpBar;
 #[derive(Component)]
 pub struct MenuHelpTitle;
 
+/// Numerator of the title segment's optional count.
 #[derive(Component)]
 pub struct MenuHelpCounter;
+
+#[derive(Component)]
+struct MenuHelpCapacity;
+
+#[derive(Component)]
+struct MenuHelpCounterGroup;
+
+#[derive(Component)]
+pub struct MenuHelpCaption;
+
+/// Resolve toolbar content after the active menu's rows are fresh.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct MenuHelpContentSet;
+
+/// Own toolbar content and scrolling for the caller's session spawn schedule.
+/// Session cleanup removes its `InGameEntity` root and linked children.
+pub struct MenuHelpBarPlugin {
+    spawn_schedule: bevy::ecs::schedule::InternedScheduleLabel,
+}
+
+impl MenuHelpBarPlugin {
+    pub fn new(schedule: impl bevy::ecs::schedule::ScheduleLabel) -> Self {
+        Self {
+            spawn_schedule: schedule.intern(),
+        }
+    }
+}
+
+impl Plugin for MenuHelpBarPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(self.spawn_schedule, spawn_menu_help_bar)
+            .add_systems(
+                Update,
+                update_menu_help_bar
+                    .in_set(MenuHelpContentSet)
+                    .after(menu::refresh_dynamic_menu_rows),
+            );
+        marquee::install(app);
+    }
+}
 
 #[derive(Component)]
 pub struct MenuHelpHint;
@@ -38,7 +82,7 @@ const BAZAAR_HINT: &str = "Purchase merchandise.";
 
 pub const BAR_HEIGHT: f32 = style::HUD_TOP_ROW_HEIGHT_PX;
 /// Retail frames the active menu title in its own boxed segment, flush left.
-pub const TITLE_BOX_W: f32 = 118.0;
+pub const TITLE_BOX_W: f32 = 113.0;
 
 /// Single-line text that truncates instead of wrapping when the bar is narrow.
 fn text_nowrap() -> TextLayout {
@@ -56,8 +100,6 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
             crate::hud::chrome::PanelChrome::HELP_BAR,
             Node {
                 position_type: PositionType::Absolute,
-                // Left column, top row; Network holds the right column
-                // (kuluu-next-q7y.3).
                 top: Val::Px(style::HUD_MARGIN_PX),
                 left: Val::Px(style::HUD_MARGIN_PX),
                 right: Val::Px(
@@ -75,59 +117,76 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
             GlobalZIndex(style::WINDOW_Z),
         ))
         .with_children(|p| {
-            // Framed title segment (retail draws this as its own box).
             p.spawn((
                 Node {
                     min_width: Val::Px(TITLE_BOX_W),
                     max_width: Val::Percent(50.0),
                     overflow: Overflow::clip_x(),
                     flex_shrink: 0.0,
-                    padding: UiRect::axes(Val::Px(8.0), Val::Px(2.0)),
+                    padding: UiRect::axes(Val::Px(2.0), Val::Px(2.0)),
                     border: UiRect::right(Val::Px(1.0)),
                     align_items: AlignItems::Center,
+                    column_gap: Val::Px(6.0),
                     ..default()
                 },
                 BorderColor::all(theme::FRAME_EDGE),
             ))
-            .with_children(|seg| {
-                seg.spawn((
+            .with_children(|title| {
+                title.spawn((
                     MenuHelpTitle,
                     Text::new(""),
                     text_nowrap(),
                     style::text_font(14.0),
                     TextColor(theme::TITLE),
                 ));
+                title
+                    .spawn((
+                        MenuHelpCounterGroup,
+                        Node {
+                            display: Display::None,
+                            height: Val::Px(20.0),
+                            margin: UiRect::left(Val::Auto),
+                            flex_shrink: 0.0,
+                            ..default()
+                        },
+                    ))
+                    .with_children(|count| {
+                        count.spawn((
+                            MenuHelpCounter,
+                            Text::new(""),
+                            text_nowrap(),
+                            style::text_font(10.0),
+                            TextColor(theme::TEXT),
+                            Node {
+                                align_self: AlignSelf::FlexStart,
+                                flex_shrink: 0.0,
+                                ..default()
+                            },
+                        ));
+                        count.spawn((
+                            MenuHelpCapacity,
+                            Text::new(""),
+                            text_nowrap(),
+                            style::text_font(10.0),
+                            TextColor(theme::TEXT),
+                            Node {
+                                align_self: AlignSelf::FlexEnd,
+                                flex_shrink: 0.0,
+                                ..default()
+                            },
+                        ));
+                    });
             });
-            // Counter + help text clip instead of wrapping over the world view.
             p.spawn(Node {
                 flex_grow: 1.0,
                 flex_shrink: 1.0,
+                flex_basis: Val::Px(0.0),
                 min_width: Val::Px(0.0),
-                overflow: Overflow::clip_x(),
-                margin: UiRect::right(Val::Px(8.0)),
-                align_items: AlignItems::Center,
-                column_gap: Val::Px(10.0),
-                padding: UiRect::axes(Val::Px(10.0), Val::Px(2.0)),
+                padding: UiRect::horizontal(Val::Px(6.0)),
+                align_items: AlignItems::Stretch,
                 ..default()
             })
-            .with_children(|mid| {
-                mid.spawn((
-                    MenuHelpCounter,
-                    Text::new(""),
-                    text_nowrap(),
-                    style::text_font(12.0),
-                    TextColor(theme::MUTED),
-                ));
-                mid.spawn((
-                    MenuHelpHint,
-                    Text::new(""),
-                    text_nowrap(),
-                    style::text_font(14.0),
-                    TextColor(theme::TEXT),
-                ));
-            });
-            // Persistent pane-toggle affordance (retail's two-pane menus map
-            // it to the Minus key); shown only while a menu is open.
+            .with_children(marquee::spawn_hint);
             p.spawn((
                 MenuHelpPaneSwitch,
                 Node {
@@ -145,21 +204,16 @@ pub fn spawn_menu_help_bar(mut commands: Commands) {
                     TextColor(theme::MUTED),
                 ));
             });
-            // "Help" closes the bar; the network panel no longer overlaps it.
+            // Captions share the panel-title outline, including over transparent scenes.
             p.spawn(Node {
-                flex_shrink: 0.0,
-                align_items: AlignItems::Center,
-                margin: UiRect::right(Val::Px(8.0)),
+                position_type: PositionType::Absolute,
+                top: Val::Px(-style::TITLE_RULE_OFFSET_PX),
+                right: Val::Px(0.0),
+                width: Val::Px(style::PANEL_WIDTH_PX),
+                justify_content: JustifyContent::Center,
                 ..default()
             })
-            .with_children(|seg| {
-                seg.spawn((
-                    Text::new("Help"),
-                    text_nowrap(),
-                    style::text_font(12.0),
-                    TextColor(theme::MUTED),
-                ));
-            });
+            .with_children(|caption| style::spawn_title(caption, MenuHelpCaption, "Help"));
         });
 }
 
@@ -406,7 +460,7 @@ fn bag_counter(
     kind: MenuKind,
     snap: &kuluu_snapshot::SceneSnapshot,
     active_bag: u8,
-) -> Option<(usize, u16)> {
+) -> Option<(usize, usize)> {
     let container = match kind {
         MenuKind::Items => active_bag,
         MenuKind::UsableItems => ffxi_proto::map::container::LOC_INVENTORY,
@@ -419,7 +473,7 @@ fn bag_counter(
             .iter()
             .filter(|i| i.item_no != ffxi_proto::map::GIL_ITEM_NO)
             .count();
-        (used, c.capacity)
+        (used, usize::from(c.capacity))
     })
 }
 
@@ -437,34 +491,9 @@ pub fn update_menu_help_bar(
     shop_screen: Res<crate::hud::shop::ShopScreenState>,
     auction_inv: Res<crate::hud::auction::AuctionSellInventory>,
     sources: HelpSources,
-    mut bar_q: Query<&mut Node, With<MenuHelpBar>>,
-    mut title_q: Query<
-        &mut Text,
-        (
-            With<MenuHelpTitle>,
-            Without<MenuHelpCounter>,
-            Without<MenuHelpHint>,
-        ),
-    >,
-    mut counter_q: Query<
-        &mut Text,
-        (
-            With<MenuHelpCounter>,
-            Without<MenuHelpTitle>,
-            Without<MenuHelpHint>,
-        ),
-    >,
-    mut hint_q: Query<
-        &mut Text,
-        (
-            With<MenuHelpHint>,
-            Without<MenuHelpTitle>,
-            Without<MenuHelpCounter>,
-        ),
-    >,
-    mut pane_switch_q: Query<&mut Node, (With<MenuHelpPaneSwitch>, Without<MenuHelpBar>)>,
+    mut views: HelpBarViews,
 ) {
-    let Ok(mut node) = bar_q.single_mut() else {
+    let Ok(mut node) = views.bar.single_mut() else {
         return;
     };
 
@@ -480,7 +509,7 @@ pub fn update_menu_help_bar(
                         let (title, hint) = option_help(id);
                         BarContent {
                             title: title.to_string(),
-                            counter: String::new(),
+                            counter: None,
                             hint: hint.to_string(),
                         }
                     }
@@ -488,7 +517,7 @@ pub fn update_menu_help_bar(
                     None if items && matches!(*item_focus, ItemMenuFocus::SortConfirm { .. }) => {
                         BarContent {
                             title: help_bar_title(l.kind).to_string(),
-                            counter: String::new(),
+                            counter: None,
                             hint: SORT_CONFIRM_HINT.to_string(),
                         }
                     }
@@ -505,14 +534,14 @@ pub fn update_menu_help_bar(
                             .unwrap_or_default();
                         BarContent {
                             title,
-                            counter: String::new(),
+                            counter: None,
                             hint,
                         }
                     }
                     None => match crate::hud::macro_menu::macro_help(l.kind, l.cursor) {
                         Some((title, hint)) => BarContent {
                             title,
-                            counter: String::new(),
+                            counter: None,
                             hint,
                         },
                         None => BarContent {
@@ -522,10 +551,7 @@ pub fn update_menu_help_bar(
                             } else {
                                 help_bar_title(l.kind).to_string()
                             },
-                            counter: match bag_counter(l.kind, &scene.snapshot, active_bag.0) {
-                                Some((used, capacity)) => format!("{used}/{capacity}"),
-                                None => String::new(),
-                            },
+                            counter: bag_counter(l.kind, &scene.snapshot, active_bag.0),
                             hint: match l.kind {
                                 MenuKind::Currencies { page } => sources
                                     .currency_text
@@ -554,7 +580,7 @@ pub fn update_menu_help_bar(
         InputMode::Check => (
             check.target_id.map(|id| BarContent {
                 title: crate::hud::check_view::target_name(&scene.snapshot, id),
-                counter: String::new(),
+                counter: None,
                 hint: crate::hud::check_view::job_ribbon(
                     scene.snapshot.check.as_ref().filter(|c| c.target_id == id),
                 ),
@@ -570,12 +596,11 @@ pub fn update_menu_help_bar(
                 } else {
                     "Trade".to_string()
                 },
-                counter: match bag_counter(MenuKind::UsableItems, &scene.snapshot, 0) {
-                    Some((used, capacity)) if sources.trade.as_ref().is_some_and(|t| t.player) => {
-                        format!("{used}/{capacity}")
-                    }
-                    _ => String::new(),
-                },
+                counter: sources
+                    .trade
+                    .as_ref()
+                    .filter(|t| t.player)
+                    .and_then(|_| bag_counter(MenuKind::UsableItems, &scene.snapshot, 0)),
                 hint: sources
                     .trade
                     .as_ref()
@@ -590,7 +615,7 @@ pub fn update_menu_help_bar(
             (
                 Some(BarContent {
                     title: "Trade".to_string(),
-                    counter: String::new(),
+                    counter: None,
                     hint: crate::hud::trade::TRADE_PICK_HINT.to_string(),
                 }),
                 false,
@@ -599,7 +624,7 @@ pub fn update_menu_help_bar(
         InputMode::Bazaar => (
             Some(BarContent {
                 title: BAZAAR_TITLE.to_string(),
-                counter: String::new(),
+                counter: None,
                 hint: BAZAAR_HINT.to_string(),
             }),
             false,
@@ -609,7 +634,7 @@ pub fn update_menu_help_bar(
             (
                 Some(BarContent {
                     title,
-                    counter: String::new(),
+                    counter: None,
                     hint,
                 }),
                 false,
@@ -624,7 +649,7 @@ pub fn update_menu_help_bar(
             (
                 Some(BarContent {
                     title,
-                    counter: String::new(),
+                    counter: None,
                     hint,
                 }),
                 false,
@@ -640,7 +665,7 @@ pub fn update_menu_help_bar(
                 .or_else(|| sources.macro_bar.as_ref().and_then(|help| help.0.clone()))
                 .map(|(title, hint)| BarContent {
                     title,
-                    counter: String::new(),
+                    counter: None,
                     hint,
                 }),
             false,
@@ -658,35 +683,74 @@ pub fn update_menu_help_bar(
         node.display = Display::Flex;
     }
 
-    if let Ok(mut pane_node) = pane_switch_q.single_mut() {
-        let equipment = matches!(&*mode, InputMode::Menu(stack) if stack.current().is_some_and(|l| matches!(l.kind, MenuKind::Equipment | MenuKind::EquipSlot(_) | MenuKind::EquipInventory | MenuKind::EquipmentStorage)));
-        let want = if is_menu && !equipment {
-            Display::Flex
+    let equipment = matches!(&*mode, InputMode::Menu(stack) if stack.current().is_some_and(|l| matches!(l.kind, MenuKind::Equipment | MenuKind::EquipSlot(_) | MenuKind::EquipInventory | MenuKind::EquipmentStorage)));
+    for (mut node, page, counter) in &mut views.controls {
+        let shown = if page {
+            is_menu && !equipment
         } else {
-            Display::None
+            counter && content.counter.is_some()
         };
-        if pane_node.display != want {
-            pane_node.display = want;
+        let want = if shown { Display::Flex } else { Display::None };
+        if node.display != want {
+            node.display = want;
         }
     }
+    let (used, capacity) = content.counter.map_or_else(
+        || (String::new(), String::new()),
+        |(used, capacity)| (used.to_string(), format!("/{capacity}")),
+    );
+    for (mut text, title, counter, denominator, hint) in &mut views.texts {
+        let want = if title {
+            content.title.as_str()
+        } else if counter {
+            used.as_str()
+        } else if denominator {
+            capacity.as_str()
+        } else if hint {
+            content.hint.as_str()
+        } else {
+            continue;
+        };
+        if text.0 != want {
+            text.0 = want.to_string();
+        }
+    }
+}
 
-    if let Ok(mut text) = title_q.single_mut() {
-        if **text != content.title {
-            **text = content.title;
-        }
-    }
-
-    if let Ok(mut text) = counter_q.single_mut() {
-        if **text != content.counter {
-            **text = content.counter;
-        }
-    }
-
-    if let Ok(mut text) = hint_q.single_mut() {
-        if **text != content.hint {
-            **text = content.hint;
-        }
-    }
+#[derive(bevy::ecs::system::SystemParam)]
+#[allow(clippy::type_complexity)]
+pub struct HelpBarViews<'w, 's> {
+    bar: Query<'w, 's, &'static mut Node, With<MenuHelpBar>>,
+    controls: Query<
+        'w,
+        's,
+        (
+            &'static mut Node,
+            Has<MenuHelpPaneSwitch>,
+            Has<MenuHelpCounterGroup>,
+        ),
+        (
+            Without<MenuHelpBar>,
+            Or<(With<MenuHelpPaneSwitch>, With<MenuHelpCounterGroup>)>,
+        ),
+    >,
+    texts: Query<
+        'w,
+        's,
+        (
+            &'static mut Text,
+            Has<MenuHelpTitle>,
+            Has<MenuHelpCounter>,
+            Has<MenuHelpCapacity>,
+            Has<MenuHelpHint>,
+        ),
+        Or<(
+            With<MenuHelpTitle>,
+            With<MenuHelpCounter>,
+            With<MenuHelpCapacity>,
+            With<MenuHelpHint>,
+        )>,
+    >,
 }
 
 /// Optional help providers, grouped to keep the system under Bevy's
@@ -702,7 +766,7 @@ pub struct HelpSources<'w> {
 
 struct BarContent {
     title: String,
-    counter: String,
+    counter: Option<(usize, usize)>,
     hint: String,
 }
 
@@ -720,7 +784,7 @@ fn buff_bar_content(snap: &kuluu_snapshot::SceneSnapshot, cursor: usize) -> Opti
     let name = ffxi_vocab::status_names::lookup(icon).unwrap_or("(Unknown effect)");
     Some(BarContent {
         title: menu::menu_title(MenuKind::Status).to_string(),
-        counter: format!("{}/{}", cursor + 1, icons.len()),
+        counter: Some((cursor + 1, icons.len())),
         hint: name.to_string(),
     })
 }
@@ -823,7 +887,7 @@ mod tests {
         };
         let c = buff_bar_content(&snap, 1).expect("has effects");
         assert_eq!(c.title, "Status");
-        assert_eq!(c.counter, "2/2");
+        assert_eq!(c.counter, Some((2, 2)));
         assert_eq!(c.hint, "Shell");
     }
 
@@ -903,5 +967,105 @@ mod tests {
         assert_eq!(buff_bar_content(&snap, 9).unwrap().hint, "Protect");
         let empty = SceneSnapshot::default();
         assert!(buff_bar_content(&empty, 0).is_none());
+    }
+    #[test]
+    fn plugin_owns_one_toolbar_and_updates_capacity_without_stale_content() {
+        let mut app = App::new();
+        app.init_resource::<Time<Real>>()
+            .init_resource::<InputMode>()
+            .init_resource::<DynamicMenu>()
+            .init_resource::<crate::snapshot::SceneState>()
+            .init_resource::<crate::hud::item_screen::ItemScreenContainer>()
+            .init_resource::<ItemMenuFocus>()
+            .init_resource::<crate::hud::check_view::CheckTarget>()
+            .init_resource::<crate::hud::auction::AuctionScreenState>()
+            .init_resource::<crate::hud::auction::AuctionSellInventory>()
+            .init_resource::<crate::hud::shop::ShopScreenState>()
+            .add_plugins(MenuHelpBarPlugin::new(Startup));
+        app.world_mut()
+            .resource_mut::<crate::snapshot::SceneState>()
+            .snapshot
+            .containers
+            .push(kuluu_snapshot::ContainerView {
+                id: 0,
+                capacity: 30,
+                items: vec![],
+            });
+        let mut stack = crate::input_mode::MenuStack::root();
+        stack.push(MenuKind::Items);
+        app.insert_resource(InputMode::Menu(stack));
+        app.update();
+        let world = app.world_mut();
+        assert_eq!(
+            world
+                .query_filtered::<Entity, With<MenuHelpBar>>()
+                .iter(world)
+                .count(),
+            1
+        );
+        let count = world
+            .query_filtered::<(&Text, &ChildOf), With<MenuHelpCounter>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(count.0 .0, "0");
+        let group = count.1.parent();
+        assert!(world.get::<MenuHelpCounterGroup>(group).is_some());
+        let title_segment = world.get::<ChildOf>(group).unwrap().parent();
+        let title = world
+            .query_filtered::<&ChildOf, With<MenuHelpTitle>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(title.parent(), title_segment);
+        assert_eq!(
+            world
+                .query_filtered::<&Text, With<MenuHelpCapacity>>()
+                .single(world)
+                .unwrap()
+                .0,
+            "/30"
+        );
+        world
+            .resource_mut::<crate::hud::item_screen::ItemScreenContainer>()
+            .0 = 1;
+        app.update();
+        let world = app.world_mut();
+        assert_eq!(world.get::<Node>(group).unwrap().display, Display::None);
+        assert!(world
+            .query_filtered::<&Text, With<MenuHelpCounter>>()
+            .single(world)
+            .unwrap()
+            .0
+            .is_empty());
+        app.insert_resource(InputMode::World);
+        app.update();
+        let world = app.world_mut();
+        assert_eq!(
+            world
+                .query_filtered::<&Node, With<MenuHelpBar>>()
+                .single(world)
+                .unwrap()
+                .display,
+            Display::None
+        );
+        let root = world
+            .query_filtered::<Entity, With<MenuHelpBar>>()
+            .single(world)
+            .unwrap();
+        assert!(world.get::<crate::components::InGameEntity>(root).is_some());
+        world.despawn(root);
+        assert_eq!(
+            world
+                .query_filtered::<Entity, With<MenuHelpHint>>()
+                .iter(world)
+                .count(),
+            0
+        );
+        assert_eq!(
+            world
+                .query_filtered::<Entity, With<MenuHelpCaption>>()
+                .iter(world)
+                .count(),
+            0
+        );
     }
 }
