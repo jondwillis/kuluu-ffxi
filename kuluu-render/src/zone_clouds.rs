@@ -37,7 +37,7 @@ use crate::zone_texture::{
 // rule). Derived from SKYBOX_RADIUS so this can't drift outside the dome it must sit
 // under — a rim past the dome is bug kuluu-g64c.
 //
-// Fixed, not frustum-derived: layer_scale only ever pushes the canopy OUT, so a rim that
+// Fixed, not frustum-derived: layer_placement only ever pushes the canopy OUT, so a rim that
 // shrinks with the draw distance stops pushing at all and leaves the sheet at its
 // authored scale, sitting on the camera with one texture tile filling the whole sky.
 const CLOUD_RIM_MARGIN: f32 = 100.0;
@@ -319,11 +319,12 @@ fn build_cloud_layers(
             .cloned();
         let material = materials.add(cloud_material(texture, def.fog_enabled, stages.blend));
 
+        let (scale, base_position) = layer_placement(&def, half_xz);
         out.push(CloudLayerBuild {
             mesh: meshes.add(mesh),
             material,
-            base_position: def_base_to_vec(&def),
-            scale: layer_scale(&def, half_xz),
+            base_position,
+            scale,
             tfactor_alpha: stages.init_color[3],
             uv_scroll: Vec2::from_array(def.uv_scroll),
             tracks: resolve_color_tracks(weat_type, &def),
@@ -341,9 +342,12 @@ fn def_base_to_vec(def: &CloudGeneratorDef) -> Vec3 {
 }
 
 // Camera-follow cloud canopies sit on the camera, so their rim (half_xz * authored
-// 0x0F scale) is pushed out to at least CLOUD_MIN_RIM — keeping the authored aspect
-// ratio — so distant terrain stays nearer and depth-occludes them.
-fn layer_scale(def: &CloudGeneratorDef, half_xz: f32) -> Vec3 {
+// 0x0F scale) is pushed out to at least CLOUD_MIN_RIM so distant terrain stays nearer and
+// depth-occludes them. The base offset grows by the same factor: the layer then scales about
+// the camera, and every part of it keeps the elevation the authored placement gives it.
+// Selbina's fine cld2 sits 40 below the camera; an unscaled offset lifted it ~4 degrees.
+// Returns (scale, base offset).
+fn layer_placement(def: &CloudGeneratorDef, half_xz: f32) -> (Vec3, Vec3) {
     let authored = Vec3::from_array(def.scale);
     let rim = half_xz * authored.x.max(authored.z);
     let factor = if rim > 1.0 {
@@ -351,7 +355,7 @@ fn layer_scale(def: &CloudGeneratorDef, half_xz: f32) -> Vec3 {
     } else {
         1.0
     };
-    authored * factor
+    (authored * factor, def_base_to_vec(def) * factor)
 }
 
 fn id_str(id: [u8; 4]) -> String {
@@ -877,6 +881,48 @@ mod tests {
         let haze = generator(*b"fine", *b"cld2");
         assert_eq!((haze.init_color[3] * 255.0).round(), 58.0);
         assert_eq!(haze.blend, ParticleBlend::Additive);
+    }
+
+    // Pushing the rim out must not move the canopy across the sky: each authored point keeps
+    // its elevation from the camera.
+    #[test]
+    fn the_pushed_out_canopy_keeps_its_authored_elevations() {
+        // Selbina's fine cld2.
+        let def = CloudGeneratorDef {
+            name: *b"cld2",
+            attach: 0,
+            follow_camera: true,
+            linked_id: *b"cld_",
+            linked_type: 0,
+            base_position: [0.0, 40.0, 0.0],
+            scale: [14.0, 13.0, 14.0],
+            uv_scroll: [0.0; 2],
+            color_r_track: None,
+            color_g_track: None,
+            color_b_track: None,
+            alpha_mult_track: None,
+            fog_enabled: false,
+        };
+        let half_xz = 39.85;
+        let (scale, base) = layer_placement(&def, half_xz);
+        assert!(
+            scale.x * half_xz > CLOUD_MIN_RIM - 1.0,
+            "the rim is pushed out"
+        );
+        let elevation = |scale: Vec3, base: Vec3, r: f32, y: f32| {
+            let p = Vec3::new(r, y, 0.0) * scale + base;
+            p.y.atan2(p.x).to_degrees()
+        };
+        let authored = (
+            Vec3::from_array(def.scale),
+            Vec3::from_array(def.base_position),
+        );
+        // cld_ ring samples: inner edge, mid ring, outer edge.
+        for (r, y) in [(14.5, -16.33), (34.0, -7.5), (39.85, 0.0)] {
+            let want = elevation(authored.0, authored.1, r, y);
+            let got = elevation(scale, base, r, y);
+            assert!((got - want).abs() < 1e-3, "r {r}: {got} vs authored {want}");
+        }
     }
 
     const NORTHERN_SANDORIA_ZONE_FILE: u32 = 331;
