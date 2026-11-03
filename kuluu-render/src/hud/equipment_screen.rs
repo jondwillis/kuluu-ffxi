@@ -1113,6 +1113,87 @@ mod tests {
     use super::*;
 
     #[test]
+    fn equipment_header_pointer_uses_primary_hits_once_and_discards_inactive_presses() {
+        use super::super::menu::MenuRowActivated;
+        use bevy::camera::NormalizedRenderTarget;
+        use bevy::picking::{
+            backend::HitData,
+            events::Pointer,
+            pointer::{Location, PointerButton, PointerId},
+        };
+        let mut stack = crate::input_mode::MenuStack::root();
+        stack.push(MenuKind::Equipment);
+        stack.push(MenuKind::EquipSlot(0));
+        let mut app = App::new();
+        app.add_message::<PointerPress>()
+            .add_message::<MenuRowActivated>()
+            .insert_resource(InputMode::Menu(stack.clone()))
+            .add_systems(Update, equipment_header_click);
+        let header = app.world_mut().spawn(EquipmentHeader).id();
+        let label = app.world_mut().spawn(ChildOf(header)).id();
+        let press = |button| PointerPress {
+            entity: label,
+            pointer: Pointer::new(
+                PointerId::Mouse,
+                Location {
+                    target: NormalizedRenderTarget::None {
+                        width: 1,
+                        height: 1,
+                    },
+                    position: Vec2::ZERO,
+                },
+            ),
+            button,
+            hit: HitData::new(Entity::PLACEHOLDER, 0.0, None, None),
+            count: 1,
+        };
+        app.world_mut()
+            .write_message(press(PointerButton::Secondary));
+        app.update();
+        assert_eq!(
+            app.world_mut()
+                .resource_mut::<Messages<MenuRowActivated>>()
+                .drain()
+                .count(),
+            0
+        );
+        app.world_mut().write_message(press(PointerButton::Primary));
+        app.world_mut().write_message(press(PointerButton::Primary));
+        app.update();
+        let rows: Vec<_> = app
+            .world_mut()
+            .resource_mut::<Messages<MenuRowActivated>>()
+            .drain()
+            .collect();
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0].slot, 0);
+        stack.push(MenuKind::EquipmentStorage);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack.clone());
+        app.world_mut().write_message(press(PointerButton::Primary));
+        app.update();
+        assert_eq!(
+            app.world_mut()
+                .resource_mut::<Messages<MenuRowActivated>>()
+                .drain()
+                .count(),
+            0
+        );
+        stack.pop();
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.world_mut().write_message(press(PointerButton::Primary));
+        app.update();
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Menu(stack);
+        app.update();
+        assert_eq!(
+            app.world_mut()
+                .resource_mut::<Messages<MenuRowActivated>>()
+                .drain()
+                .count(),
+            0
+        );
+    }
+
+    #[test]
     fn real_dat_grid_art_uses_the_shared_cell_shape_below_item_icons() {
         let Some(root) = ffxi_dat::archive::open_test_install() else {
             return;
