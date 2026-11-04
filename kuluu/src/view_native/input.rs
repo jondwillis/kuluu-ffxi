@@ -35,6 +35,7 @@ pub struct MoveEnvParams<'w, 's> {
     pub minimap_hover: Res<'w, kuluu_render::minimap::input::MinimapHoverGate>,
     pub pointer: Res<'w, kuluu_render::MousePointer>,
     pub pad: Res<'w, super::gamepad_input::PadStickIntent>,
+    pub first_person_aim: Option<ResMut<'w, kuluu_render::first_person_aim::FirstPersonAimInput>>,
     // Focus-less GUI driving (kuluu-0pof): remote movement injection.
     pub(crate) debug_ctrl: Option<Res<'w, super::DebugControlHandle>>,
     /// Stair-capture drive channel (FFXI_STAIR_DRIVE): forward/strafe holds plus
@@ -1061,6 +1062,9 @@ pub fn dispatch_movement_system(
     mut stance: StanceParams,
     mut field_dbg: ResMut<super::walker::debug::FieldDebug>,
 ) {
+    if let Some(input) = env.first_person_aim.as_deref_mut() {
+        input.keyboard_pad = Vec2::ZERO;
+    }
     locals.walker.reference.active = false;
     locals.walker.reference.advanced = false;
     let rest_stance = &mut stance.rest_stance;
@@ -1208,32 +1212,42 @@ pub fn dispatch_movement_system(
     let pitch_up = camera_keys && bindings.pressed(Action::CameraPitchUp, keys);
     let pitch_down = camera_keys && bindings.pressed(Action::CameraPitchDown, keys);
     let aim_rig = matches!(*camera_mode, CameraMode::Chase).then_some(chase.distance);
-    if pitch_up && pitch_down {
-        // Both pitch keys held: ease toward vertical — kuluu's product mirror of zoom's
-        // both-keys neutral snap (retail's own snap is focal, not tilt).
-        chase.pitch = (chase.pitch
-            + (PITCH_BOTH_KEYS_TARGET - chase.pitch) * PITCH_BOTH_KEYS_DECAY)
-            .clamp(pitch_lo, pitch_hi);
+    if matches!(*camera_mode, CameraMode::FirstPerson) && env.first_person_aim.is_some() {
+        let left = camera_keys && bindings.pressed(Action::CameraYawLeft, keys);
+        let right = camera_keys && bindings.pressed(Action::CameraYawRight, keys);
+        let signs = Vec2::ONE;
+        env.first_person_aim.as_deref_mut().unwrap().keyboard_pad = Vec2::new(
+            (i32::from(left) - i32::from(right)) as f32 * signs.x - pad_cam.x,
+            (i32::from(pitch_up) - i32::from(pitch_down)) as f32 * signs.y + pad_cam.y,
+        );
     } else {
-        let height_axis = (i32::from(pitch_up) - i32::from(pitch_down)) as f32 + pad_cam.y;
-        let height_d = camera_height_pitch_rate_rad_per_sec(height_axis, chase.pitch, aim_rig);
-        if height_d != 0.0 {
-            chase.pitch = (chase.pitch + height_d * time.delta_secs()).clamp(pitch_lo, pitch_hi);
+        if pitch_up && pitch_down {
+            // Both pitch keys held: ease toward vertical — kuluu's product mirror of zoom's
+            // both-keys neutral snap (retail's own snap is focal, not tilt).
+            chase.pitch = (chase.pitch
+                + (PITCH_BOTH_KEYS_TARGET - chase.pitch) * PITCH_BOTH_KEYS_DECAY)
+                .clamp(pitch_lo, pitch_hi);
+        } else {
+            let height_axis = (i32::from(pitch_up) - i32::from(pitch_down)) as f32 + pad_cam.y;
+            let height_d = camera_height_pitch_rate_rad_per_sec(height_axis, chase.pitch, aim_rig);
+            if height_d != 0.0 {
+                chase.pitch = (chase.pitch + height_d * time.delta_secs()).clamp(pitch_lo, pitch_hi);
+            }
         }
-    }
 
-    let mut yaw_d = 0.0;
-    let yaw_step = camera_orbit_yaw_rate_rad_per_sec(1.0, FOLLOW_ACTOR_FREE_RUN_DEFAULT, aim_rig)
-        * time.delta_secs();
-    if camera_keys && bindings.pressed(Action::CameraYawLeft, keys) {
-        yaw_d -= yaw_step;
-    }
-    if camera_keys && bindings.pressed(Action::CameraYawRight, keys) {
-        yaw_d += yaw_step;
-    }
-    yaw_d += pad_cam.x * yaw_step;
-    if yaw_d != 0.0 {
-        chase.yaw += yaw_d;
+        let mut yaw_d = 0.0;
+        let yaw_step = camera_orbit_yaw_rate_rad_per_sec(1.0, FOLLOW_ACTOR_FREE_RUN_DEFAULT, aim_rig)
+            * time.delta_secs();
+        if camera_keys && bindings.pressed(Action::CameraYawLeft, keys) {
+            yaw_d -= yaw_step;
+        }
+        if camera_keys && bindings.pressed(Action::CameraYawRight, keys) {
+            yaw_d += yaw_step;
+        }
+        yaw_d += pad_cam.x * yaw_step;
+        if yaw_d != 0.0 {
+            chase.yaw += yaw_d;
+        }
     }
 
     if matches!(*camera_mode, CameraMode::Chase) && !in_picker && !env.minimap_hover.hovered {
@@ -2298,11 +2312,11 @@ const FP_LOCK_PITCH_RATE: f32 = 3.0;
 
 const TARGET_HEAD_OFFSET_Y: f32 = 1.5;
 
-/// First-person lock-on pitch polish: the eye levels onto the target's head at
-/// a capped rate. The chase camera gets no polish - it is free and is never
-/// pulled toward the character's heading.
+/// Publishes the locked target point when the first-person aim plugin is selected.
+/// Without that plugin, preserves the legacy target-facing angle owner.
 pub fn camera_polish_system(
     time: Res<Time>,
+    mut aim_target: Option<ResMut<kuluu_render::first_person_aim::FirstPersonAimTarget>>,
     mode: Res<InputMode>,
     camera_mode: Res<CameraMode>,
     lock_on: Res<LockOn>,
@@ -2316,6 +2330,9 @@ pub fn camera_polish_system(
     >,
     target_q: Query<(&WorldEntity, &Transform), Without<OperatorCamera>>,
 ) {
+    if let Some(target) = aim_target.as_deref_mut() {
+        target.0 = None;
+    }
     if !matches!(*mode, InputMode::World) || !matches!(*camera_mode, CameraMode::FirstPerson) {
         return;
     }
@@ -2338,6 +2355,10 @@ pub fn camera_polish_system(
 
     let eye = kuluu_render::camera::first_person_eye(self_t, locator, 0.0);
     let head = target_pos + Vec3::Y * TARGET_HEAD_OFFSET_Y;
+    if let Some(target) = aim_target.as_deref_mut() {
+        target.0 = Some(head);
+        return;
+    }
     let to_head = head - eye;
 
     let horiz = (to_head.x * to_head.x + to_head.z * to_head.z).sqrt();
@@ -2422,6 +2443,45 @@ mod tests {
         scene.snapshot.entities.push(ent(1, 0.0, 0.0));
         (app, rx)
     }
+    #[test]
+    fn selected_aim_owner_receives_target_without_legacy_angle_writes() {
+        use kuluu_render::first_person_aim::FirstPersonAimTarget;
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .init_resource::<InputMode>()
+            .insert_resource(CameraMode::FirstPerson)
+            .init_resource::<kuluu_render::cutscene::CutsceneMode>()
+            .init_resource::<LockOn>()
+            .init_resource::<ChaseCamera>()
+            .init_resource::<FirstPersonAimTarget>()
+            .add_systems(Update, camera_polish_system);
+        app.world_mut().spawn((IsSelf, Transform::IDENTITY));
+        let target = app
+            .world_mut()
+            .spawn((
+                WorldEntity {
+                    id: 7,
+                    act_index: 7,
+                    kind: EntityKind::Mob,
+                },
+                Transform::from_xyz(4.0, 0.0, -4.0),
+            ))
+            .id();
+        app.world_mut().resource_mut::<LockOn>().target_id = Some(7);
+        let yaw = app.world().resource::<ChaseCamera>().yaw;
+        let pitch = app.world().resource::<ChaseCamera>().pitch;
+        app.world_mut().run_schedule(Update);
+        assert_eq!(
+            app.world().resource::<FirstPersonAimTarget>().0,
+            Some(Vec3::new(4.0, TARGET_HEAD_OFFSET_Y, -4.0))
+        );
+        assert_eq!(app.world().resource::<ChaseCamera>().yaw, yaw);
+        assert_eq!(app.world().resource::<ChaseCamera>().pitch, pitch);
+        app.world_mut().despawn(target);
+        app.world_mut().run_schedule(Update);
+        assert_eq!(app.world().resource::<FirstPersonAimTarget>().0, None);
+    }
+
     #[test]
     fn first_person_turn_accumulates_before_snapshot_feedback() {
         let (mut app, mut commands) = movement_app_with_schedule(FixedUpdate);

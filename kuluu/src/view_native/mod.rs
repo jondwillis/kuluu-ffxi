@@ -698,9 +698,11 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             .run_if(in_state(AppPhase::InGame)),
     );
 
+    app.add_plugins(kuluu_render::first_person_aim::FirstPersonAimPlugin);
     app.add_systems(
         Update,
         input::camera_polish_system
+            .before(kuluu_render::first_person_aim::FirstPersonAimSet)
             .before(kuluu_render::chase_camera_system)
             .before(kuluu_render::firstperson_camera_system)
             .run_if(in_state(AppPhase::InGame))

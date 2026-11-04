@@ -166,3 +166,66 @@ Release, re-lock, and manual-input ownership need a shared first-person aim poli
 
 Evidence is under `lock-target-reference`, `lock-movement-native`, `lock-release-reference`, and `lock-release-interruption-reference` in the same artifact directory.
 These comparisons use the recorded pinned reference, baseline settings, and original medium Hume appearances.
+
+## Manual first-person aim
+
+Four keyboard captures and three controlled pointer captures extend the standing-view evidence.
+The baseline reference used Type 1 mouse control and the recorded effective settings.
+The pointer adapter delivered ordinary right-button press, displacement, and release events.
+A separate desktop drag produced no camera movement and is excluded.
+
+Positive semantic X looks left; positive Y looks up.
+The observed glance targets are 1.8849 radians horizontally and 1.413675 radians vertically.
+Glance approaches the input target by 0.25 per 30 Hz sample.
+The free look point lies `hypot(5, 0.25)` yalms from the eye, using body heading and the downward neutral pitch.
+The retained world look point approaches the desired point with a 0.765625 residual per sample.
+It stops advancing when the remaining distance is at most 0.01 yalm.
+Lock-on supplies a world aim point to the same smoothing stage.
+
+Native input channels normalize keyboard, pad, and pointer intent before the selected first-person aim plugin consumes them.
+The plugin owns settled viewing angles; existing camera systems retain placement and transition ownership.
+Omitting the plugin preserves the legacy input path.
+Mode changes, cutscene camera ownership, missing actors, actor replacement, and zone generations discard retained aim.
+
+The four keyboard traces are reduced to numeric observations in `kuluu-render/src/testdata/first_person_aim_axes.json`.
+Frames 4 through 18 contain active input; later frames measure release.
+Tests allow 0.03 radians during motion and 0.005 radians after settling.
+Controlled pointer traces match corresponding key traces with a two-frame input offset.
+Artifact directories are `first-person-axis-reference` and `first-person-pointer-controlled-reference-v2` under the existing evidence root.
+
+These model checks do not establish live native acceptance.
+The existing target-height provider remains unchanged; its Matildie discrepancy remains a separate limitation.
+
+### Integrated aim verification
+
+Three native trials used the combined camera/settings composition at base `759160c`, with this aim change.
+All used the muted launcher, Cleanup, the retail install, and a 1280×720 logical viewport.
+Each process exited normally, and its original appearance, equipment, health, inventory, and position were restored.
+The isolated committed composition passed its build, ownership tests, and strict Clippy checks separately.
+
+| Scenario | Maximum aligned transient error | Settled error |
+| --- | ---: | ---: |
+| Left key, hold and release | 0.001671 rad | 0.000351 rad |
+| Right key, hold and release | 0.001756 rad | 0.000351 rad |
+| Up key, hold and release | 0.001625 rad | 0.000353 rad |
+| Down key, hold and release | 0.001417 rad | 0.000348 rad |
+| Pointer, active samples | 0.001768 rad | 0.000351 rad |
+| Pointer, release-edge alignment | 0.021703 rad | 0.000351 rad |
+| Stationary lock release, pitch | 0.007245 rad | 0.000085 rad |
+| Lock release after forward movement, pitch | 0.004287 rad | 0.000073 rad |
+
+Keyboard comparisons align the first observed response, then compare 40 successive changing samples against the reference.
+Pointer injection lasted 16 native ticks versus 15 reference ticks.
+Its unshifted release comparison fails at 0.201636 radians; aligning the actual release edges gives the reported passing value.
+This timing caveat remains part of the evidence, rather than a change to the tolerance.
+Lock comparisons cover the first 20 response samples and the settled pitch.
+Their initial target points differ because the existing target-height provider remains unchanged.
+
+Rendered captures confirm first-person placement, the lock label, unlocked recovery, and no quick-action popup after pointer release.
+Re-lock during release redirects toward the target; manual upward input overrides the released view and then settles.
+The moving trial preserves the 1.6471-yalm body-relative eye height and settles at -0.049875 radians after unlocking.
+Terrain and target-anchor discrepancies remain outside this aim correction.
+
+Artifacts are `aim-native`, `aim-native-timed`, and `aim-movement-native` under the evidence root.
+Each contains source provenance, rendered captures, input steps, and camera traces.
+`paired-axis-comparison.json` records the timing caveat; `paired-lock-release.json` records stationary and post-movement release comparisons.

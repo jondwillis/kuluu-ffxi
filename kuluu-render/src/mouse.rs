@@ -398,8 +398,12 @@ pub fn mouse_camera_system(
     mut chase: ResMut<ChaseCamera>,
 
     mut prev_drag: Local<bool>,
+    mut first_person_input: Option<ResMut<crate::first_person_aim::FirstPersonAimInput>>,
 ) {
     let mode = *camera_mode;
+    if let Some(input) = first_person_input.as_deref_mut() {
+        input.pointer = Vec2::ZERO;
+    }
     // A held button is not enough: retail aims only once the drag has engaged (its mode byte reads 4
     // or 5), and then measures from the press anchor, not the screen centre. Which chain wins when a
     // frame engages both follows retail's mouse handler, which runs the right-button chain first
@@ -419,26 +423,30 @@ pub fn mouse_camera_system(
             (drag, pointer.cursor_pos, windows.single())
         {
             let axis = mouse_drag_aim_axis(cursor, anchor, window.size(), saturation);
-            let rig = match mode {
-                CameraMode::Chase => Some(chase.distance),
-                CameraMode::FirstPerson => None,
-            };
-            let yaw_before = chase.yaw;
-            chase.yaw +=
-                camera_orbit_yaw_rate_rad_per_sec(axis.x, FOLLOW_ACTOR_FREE_RUN_DEFAULT, rig)
-                    * time.delta_secs();
-            if axis != Vec2::ZERO {
-                tracing::trace!(target: "input_trace", ?anchor, ?cursor, ?axis, yaw_delta = chase.yaw - yaw_before, delta_secs = time.delta_secs(), "Mouse camera drag");
-            }
+            if mode == CameraMode::FirstPerson && first_person_input.is_some() {
+                first_person_input.as_deref_mut().unwrap().pointer = Vec2::new(-axis.x, axis.y);
+            } else {
+                let rig = match mode {
+                    CameraMode::Chase => Some(chase.distance),
+                    CameraMode::FirstPerson => None,
+                };
+                let yaw_before = chase.yaw;
+                chase.yaw +=
+                    camera_orbit_yaw_rate_rad_per_sec(axis.x, FOLLOW_ACTOR_FREE_RUN_DEFAULT, rig)
+                        * time.delta_secs();
+                if axis != Vec2::ZERO {
+                    tracing::trace!(target: "input_trace", ?anchor, ?cursor, ?axis, yaw_delta = chase.yaw - yaw_before, delta_secs = time.delta_secs(), "Mouse camera drag");
+                }
 
-            let (lo, hi) = match mode {
-                CameraMode::Chase => (ChaseCamera::PITCH_MIN, ChaseCamera::PITCH_MAX),
-                CameraMode::FirstPerson => (ChaseCamera::FP_PITCH_MIN, ChaseCamera::FP_PITCH_MAX),
-            };
-            chase.pitch = (chase.pitch
-                + camera_height_pitch_rate_rad_per_sec(axis.y, chase.pitch, rig)
-                    * time.delta_secs())
-            .clamp(lo, hi);
+                let (lo, hi) = match mode {
+                    CameraMode::Chase => (ChaseCamera::PITCH_MIN, ChaseCamera::PITCH_MAX),
+                    CameraMode::FirstPerson => (ChaseCamera::FP_PITCH_MIN, ChaseCamera::FP_PITCH_MAX),
+                };
+                chase.pitch = (chase.pitch
+                    + camera_height_pitch_rate_rad_per_sec(axis.y, chase.pitch, rig)
+                        * time.delta_secs())
+                .clamp(lo, hi);
+            }
         }
     }
 
@@ -447,7 +455,12 @@ pub fn mouse_camera_system(
     // heading (dispatch_movement_system commits chase.yaw as the run heading),
     // so snapping back to the lagged server heading would jerk the view.
     let moving = move_intent.is_some_and(|m| m.moving);
-    if matches!(mode, CameraMode::FirstPerson) && *prev_drag && !drag_active && !moving {
+    if first_person_input.is_none()
+        && matches!(mode, CameraMode::FirstPerson)
+        && *prev_drag
+        && !drag_active
+        && !moving
+    {
         chase.yaw = yaw_for_heading(state.snapshot.self_pos.heading);
         chase.pitch = 0.0;
     }
@@ -843,6 +856,43 @@ mod tests {
         app.update();
         let chase = app.world().resource::<ChaseCamera>();
         assert!(chase.pitch < ChaseCamera::default().pitch);
+    }
+
+    #[test]
+    fn first_person_pointer_publishes_intent_without_a_second_angle_writer() {
+        let mut app = aim_test_app(MousePointer {
+            right: true,
+            right_dragged: true,
+            right_track: DragTrack {
+                press_pos: Some(Vec2::new(400.0, 300.0)),
+                ..default()
+            },
+            cursor_pos: Some(Vec2::new(790.0, 10.0)),
+            ..default()
+        });
+        app.insert_resource(CameraMode::FirstPerson)
+            .init_resource::<crate::first_person_aim::FirstPersonAimInput>();
+        let yaw = app.world().resource::<ChaseCamera>().yaw;
+        let pitch = app.world().resource::<ChaseCamera>().pitch;
+        app.update();
+        assert_eq!(app.world().resource::<ChaseCamera>().yaw, yaw);
+        assert_eq!(app.world().resource::<ChaseCamera>().pitch, pitch);
+        assert_eq!(
+            app.world()
+                .resource::<crate::first_person_aim::FirstPersonAimInput>()
+                .pointer,
+            Vec2::new(-1.0, 1.0)
+        );
+        *app.world_mut().resource_mut::<MousePointer>() = MousePointer::default();
+        app.update();
+        assert_eq!(
+            app.world()
+                .resource::<crate::first_person_aim::FirstPersonAimInput>()
+                .pointer,
+            Vec2::ZERO
+        );
+        assert_eq!(app.world().resource::<ChaseCamera>().yaw, yaw);
+        assert_eq!(app.world().resource::<ChaseCamera>().pitch, pitch);
     }
 
     #[test]
