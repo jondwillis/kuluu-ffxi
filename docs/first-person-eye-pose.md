@@ -263,8 +263,8 @@ Both author the local offset `[0.05, -0.13, 0]` in DAT coordinates.
 A static offset or global actor-height constant cannot reproduce that posed locator.
 The existing actor renderer exposes posed standard points, providing a possible semantic integration boundary.
 
-The provider specification remains incomplete until sampling lifetime and nonhumanoid branches are observed.
-In particular, determine whether lock activation captures the height or continuously refreshes it during animation and appearance changes.
+The initial provider investigation left sampling lifetime and nonhumanoid branches unresolved.
+The posture experiment below resolves sampling lifetime; nonhumanoid coverage remains separate.
 No target-anchor implementation follows from these measurements alone.
 Evidence resides in `target-anchor-reference` and `target-anchor-identities-reference` under the existing artifact root.
 Raw binary research remains outside Git.
@@ -275,4 +275,56 @@ The default male idle produced 1.510468–1.514425, close to the local Phantom g
 Other male targets need their actual pose and equipment inputs matched before drawing a conclusion.
 The small idle variation can fall below the camera's 0.01-yalm stopping threshold.
 Constant held-lock captures therefore do not prove that the target height is cached.
-A larger target posture change is needed to distinguish cached sampling from continuous updates hidden by that threshold.
+The following posture experiment distinguishes cached sampling from continuous updates hidden by that threshold.
+
+### Lock-activation sampling
+
+A paired trial used native Cleanup as the reference client's target.
+Both characters kept their original positions and used separate accounts.
+Cleanup entered and left healing through normal server commands while Readability held lock-on.
+The reference target status changed from 0 to 33 and back to 0.
+
+| Target posture and lock action | Observed relative aim height |
+| --- | ---: |
+| Standing, newly locked | 1.302209 |
+| Healing, original lock held | 1.302209 |
+| Healing, unlocked and re-locked | 0.682725 |
+| Standing again, healing lock held | 0.682725 |
+| Standing again, unlocked and re-locked | 1.304579 |
+
+The 0.619-yalm posture change exceeds the stopping threshold and resolves the earlier ambiguity.
+The reference samples posed target height at lock activation and retains that height through subsequent posture changes.
+Re-locking samples the current pose again.
+Target movement still supplies the current position; the retained quantity is the relative height.
+A continuously sampled animated bone would diverge from this behavior.
+
+Both clients exited normally after Cleanup left healing.
+Their wrappers restored the original pose and full native character state.
+Evidence is under `target-posture-reference` and `target-posture-native`.
+
+### Nonhumanoid anchors
+
+A controlled West Ronfaure trial targeted Wild Rabbit index 49, model 268.
+The local server acknowledged a temporary movement hold and its restoration.
+Both 91-frame captures recorded unchanged target coordinates and verified the selected target identity.
+The settled aim height was 0.345571 yalm initially and 0.338432 after re-locking.
+Maximum lateral ray misses were 0.001992 and 0.002417 yalm, respectively.
+
+The retail rabbit DAT authors size factors `[85, 100, 115, 140]`.
+An isolated idle-pose probe at unit scale produced chest-locator heights of 0.397030–0.413085 yalm.
+Applying the authored 85% size produces 0.337475–0.351122 yalm, containing both executable measurements.
+These observations support using the prepared actor's posed locator and authored scale, rather than a universal height.
+They do not establish every animation phase or an unavailable-pose fallback.
+
+A separate stationary Tunnel Worm capture verified index 55, model 424, and measured 0.531661 yalm.
+Its lateral ray miss was 0.000244 yalm.
+That height also falls within its independently probed chest-locator range after applying the authored 85% size.
+
+An earlier rabbit initial-lock capture aimed near ground level despite its later visible pose.
+An unavailable or unevaluated pose is a hypothesis requiring direct verification, not an accepted fallback specification.
+Moving captures and a mismatched target-selection capture are explicitly excluded from stationary measurements.
+
+Evidence is under `target-anchor-mobs-reference-v3` and `target-anchor-mobs-reference-v7`.
+Each trial records the pinned executable identity, baseline settings, retail assets, and target identities.
+The controlled trial temporarily used GM5 and exited normally.
+Its wrapper restored GM0 and the exact original character position.
