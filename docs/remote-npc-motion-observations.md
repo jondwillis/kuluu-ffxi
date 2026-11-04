@@ -116,6 +116,53 @@ Matching arrival positions and countdowns therefore does not establish motion-la
 The phase and inputs of locomotion selection need separate observation before changing motion publication.
 These observations do not justify an arbitrary idle delay or velocity threshold.
 
+## Filtered render position and walking cadence
+
+`npc-patrol-locomotion-reference-v8` captured 145 frames of position, position history, motion speed, and live animation tracks.
+Its second case failed injection acknowledgement and is excluded.
+`npc-patrol-locomotion-reference-v9` captured 148 frames in a fresh session.
+Both clients exited normally and restored the original character pose.
+
+The longer capture's filtered actor point and skeleton base agreed exactly in every sample.
+The public arrival point remained distinct from that filtered point during movement and settling.
+At the observed 30 FPS, every frame reported two logical game ticks.
+The following model reproduces both captures:
+
+```text
+render_point = lerp(previous_render_point, previous_arrival_point,
+                    1 - (7/8)^game_ticks)
+render_step = length(render_point - previous_render_point)
+normalized_speed = render_step / (animation_base_speed * game_ticks / 60)
+motion_speed = 0                                      if render_step <= 0.01
+motion_speed = 0.75 * previous_motion_speed
+             + 0.25 * normalized_speed               otherwise
+```
+
+The measured animation base speed was 5; the movement speed field was 1.3.
+The previous arrival point belongs to the preceding game frame, not the current host render sample.
+The model's maximum point error was below 0.000016 yalm across both captures.
+Maximum motion-speed error was below 0.000011, including rounded capture values.
+The samples bracket the small-step cutoff; they do not exhaustively test its floating-point boundary.
+
+The walk layer continued after public arrival while filtered motion remained above the small-step cutoff.
+When the motion speed became zero, the incoming idle layer appeared in the same sampled frame.
+This explains why arrival expiry alone cannot specify locomotion state.
+
+In the controlled low-speed walking segments, each walk key-playhead step equaled three times the measured motion speed.
+All 32 checked steps differed by less than 0.000010 keys.
+Outgoing walk layers during run transitions are excluded; their retained playback rates require separate observation.
+Reference key playheads and native nominal animation frames require the DAT key-rate conversion before comparison.
+Constant wire-base playback alone does not express the observed varying walk cadence.
+
+The injection adapter queues incoming test packets until another network buffer arrives.
+The requested injection frame therefore does not establish the accepted update frame.
+The longer capture did not acknowledge counter 66; it establishes settling, but not that requested resume.
+Validation uses observed counters and points, preserving these delivery limitations.
+Reproducible checks and input hashes are under `artifacts/remote-npc-locomotion-20261104`.
+
+Alternate game pacing, vertical motion, initialization, run playback, and other actor families remain unverified.
+Filtered actor placement must also be checked against locators, nameplates, camera anchors, and cutscene ownership before integration.
+
 ## Implementation boundary
 
 The existing arrival policy lives in `combat_stance::EntityPrediction` and `predict_entities_system`.
