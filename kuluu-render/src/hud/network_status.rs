@@ -28,6 +28,9 @@ pub struct NetRecvArrow;
 pub struct NetPercentLabel;
 
 #[derive(Component)]
+pub(super) struct NetRatePrefix;
+
+#[derive(Component)]
 pub struct NetSendLabel;
 
 #[derive(Component)]
@@ -275,7 +278,14 @@ fn spawn_baud_row<M: Component>(col: &mut ChildSpawnerCommands, prefix: &str, va
         ..default()
     })
     .with_children(|row| {
-        style::spawn_outlined(row, Node::default(), (), prefix, 11.0, theme::MUTED);
+        style::spawn_outlined(
+            row,
+            Node::default(),
+            NetRatePrefix,
+            prefix,
+            11.0,
+            theme::MUTED,
+        );
         row.spawn(Node {
             width: Val::Px(BAUD_BOX_W),
             justify_content: JustifyContent::FlexStart,

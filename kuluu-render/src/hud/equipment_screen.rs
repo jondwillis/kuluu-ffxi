@@ -91,7 +91,7 @@ const UPPER_HEIGHT: f32 = 190.0;
 use crate::hud::item_grid::{spawn_item_cell_sized, CellOverlay, CellSize};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum EquipRole {
+pub(super) enum EquipRole {
     StatusTitle,
     StatusName,
     StatusJob,
@@ -113,7 +113,7 @@ enum EquipRole {
 pub(crate) struct EquipDetailBadges;
 
 #[derive(Component, Clone, Copy)]
-pub(crate) struct EquipText(EquipRole);
+pub(crate) struct EquipText(pub(super) EquipRole);
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum IconSlot {

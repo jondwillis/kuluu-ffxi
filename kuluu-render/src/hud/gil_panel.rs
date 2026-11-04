@@ -5,6 +5,9 @@ use crate::snapshot::SceneState;
 use crate::ui_element_atlas::{UiElementAtlas, UiElementDatRoot};
 
 #[derive(Component)]
+pub(super) struct GilText;
+
+#[derive(Component)]
 struct GilValue;
 
 #[derive(Component)]
@@ -37,6 +40,7 @@ pub(crate) fn spawn_current_gil(parent: &mut ChildSpawnerCommands, width: f32, h
                 })
                 .with_children(|row| {
                     row.spawn((
+                        GilText,
                         Text::new("Current Gil"),
                         style::text_font(12.0),
                         TextColor(style::theme::MUTED),
@@ -62,6 +66,7 @@ pub(crate) fn spawn_current_gil(parent: &mut ChildSpawnerCommands, width: f32, h
                 .with_children(|row| {
                     row.spawn((
                         GilValue,
+                        GilText,
                         Text::new(""),
                         style::text_font(13.0),
                         TextColor(style::theme::TEXT),

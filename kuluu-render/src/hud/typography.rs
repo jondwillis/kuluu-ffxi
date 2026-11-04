@@ -1,0 +1,384 @@
+use bevy::prelude::*;
+use bevy::text::{Font, FontSource};
+
+use super::{
+    equipment_screen, gil_panel, menu_help_bar, network_status, party_frame, status_panel,
+};
+use crate::entity_typography::EntityNameFont;
+use crate::ui_font::UiFont;
+
+#[derive(Clone, Copy, Default)]
+pub enum HudFace {
+    Regular,
+    #[default]
+    Oblique,
+}
+
+#[derive(Resource, Default)]
+struct HudFont(Handle<Font>);
+
+/// Finalize scoped font sources before UI text measurement and layout.
+#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
+pub struct HudTypographySet;
+
+/// Selects fonts for observed HUD roles without changing their layout metrics.
+#[derive(Default)]
+pub struct HudTypographyPlugin {
+    pub face: HudFace,
+}
+
+impl Plugin for HudTypographyPlugin {
+    fn build(&self, app: &mut App) {
+        let bytes = match self.face {
+            HudFace::Regular => crate::ui_font::DEJAVU_SANS_MONO,
+            HudFace::Oblique => crate::entity_typography::OBLIQUE_FONT,
+        };
+        app.init_resource::<HudFont>()
+            .add_systems(
+                Startup,
+                move |mut fonts: ResMut<Assets<Font>>, mut face: ResMut<HudFont>| {
+                    face.0 = fonts.add(Font::from_bytes(bytes.to_vec()));
+                },
+            )
+            .add_systems(
+                PostUpdate,
+                apply_role_fonts
+                    .in_set(HudTypographySet)
+                    .before(bevy::ui::UiSystems::Prepare),
+            );
+    }
+}
+
+type ItalicLabels = Or<(
+    With<party_frame::PartyTitle>,
+    With<super::target_panel::TargetTitle>,
+    With<network_status::NetPercentLabel>,
+    With<network_status::NetRatePrefix>,
+    With<network_status::NetSendLabel>,
+    With<network_status::NetRecvLabel>,
+    With<super::vana_clock::VanaClockLabel>,
+    With<menu_help_bar::MenuHelpCounter>,
+    With<menu_help_bar::MenuHelpCaption>,
+    With<status_panel::StatusHeaderRow>,
+    With<status_panel::StatusVitalsRow>,
+    With<status_panel::StatusItemLevelRow>,
+    With<status_panel::StatusAttrRow>,
+    With<gil_panel::GilText>,
+)>;
+
+#[allow(clippy::too_many_arguments)]
+fn apply_role_fonts(
+    face: Res<HudFont>,
+    entity_face: Option<Res<EntityNameFont>>,
+    ui_face: Option<Res<UiFont>>,
+    page: Option<Res<status_panel::StatusPageOpen>>,
+    labels: Query<(Entity, Has<menu_help_bar::MenuHelpCounter>), ItalicLabels>,
+    names: Query<Entity, With<party_frame::PartyMemberName>>,
+    rows: Query<(Entity, &party_frame::RefRowText)>,
+    equipment: Query<(Entity, &equipment_screen::EquipText)>,
+    job_cells: Query<
+        Entity,
+        Or<(
+            With<status_panel::StatusPageTitle>,
+            With<status_panel::StatusPageCell>,
+        )>,
+    >,
+    parents: Query<&ChildOf>,
+    children: Query<&Children>,
+    outlines: Query<(), With<super::style::OutlineStroke>>,
+    mut fonts: Query<&mut TextFont>,
+) {
+    if face.0 == Handle::default() {
+        return;
+    }
+    let regular = ui_face
+        .filter(|font| font.0 != Handle::default())
+        .map(|font| FontSource::Handle(font.0.clone()))
+        .unwrap_or_else(|| TextFont::default().font);
+    let named = entity_face
+        .filter(|font| font.0 != Handle::default())
+        .map(|font| FontSource::Handle(font.0.clone()))
+        .unwrap_or_else(|| regular.clone());
+    let italic = FontSource::Handle(face.0.clone());
+    let mut select = |entity, source: &FontSource, count_family| {
+        if let Ok(mut font) = fonts.get_mut(entity) {
+            if font.font != *source {
+                font.font = source.clone();
+            }
+        }
+        let Ok(parent) = parents.get(entity) else {
+            return;
+        };
+        let Ok(siblings) = children.get(parent.parent()) else {
+            return;
+        };
+        if count_family || siblings.iter().any(|sibling| outlines.contains(sibling)) {
+            for sibling in siblings.iter() {
+                if let Ok(mut font) = fonts.get_mut(sibling) {
+                    if font.font != *source {
+                        font.font = source.clone();
+                    }
+                }
+            }
+        }
+    };
+    for (entity, count_family) in &labels {
+        select(entity, &italic, count_family);
+    }
+    for entity in &names {
+        select(entity, &named, false);
+    }
+    for (entity, role) in &rows {
+        use party_frame::RefRowText;
+        let source = match role {
+            RefRowText::Name => &named,
+            RefRowText::Hp | RefRowText::Tp => &italic,
+            RefRowText::Zone => &regular,
+        };
+        select(entity, source, false);
+    }
+    for (entity, role) in &equipment {
+        use equipment_screen::EquipRole;
+        let source = match role.0 {
+            EquipRole::StatusName => &named,
+            EquipRole::StatusTitle
+            | EquipRole::StatusJob
+            | EquipRole::StatusVital(_)
+            | EquipRole::StatusILvl
+            | EquipRole::StatusAttr(_)
+            | EquipRole::StatusCombat
+            | EquipRole::Resistance(_) => &italic,
+            _ => &regular,
+        };
+        select(entity, source, false);
+    }
+    let job_source = if page.is_some_and(|page| *page == status_panel::StatusPageOpen::JobLevels) {
+        &italic
+    } else {
+        &regular
+    };
+    for entity in &job_cells {
+        select(entity, job_source, false);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::entity_typography::{EntityNameFace, EntityTypographyPlugin};
+    use bevy::text::LineHeight;
+
+    fn app(hud: Option<HudFace>, names: Option<EntityNameFace>) -> App {
+        let mut app = App::new();
+        app.init_resource::<Assets<Font>>()
+            .init_resource::<UiFont>()
+            .add_systems(Startup, crate::ui_font::load_ui_font)
+            .add_systems(Update, crate::ui_font::apply_ui_font);
+        if let Some(face) = hud {
+            app.add_plugins(HudTypographyPlugin { face });
+        }
+        if let Some(face) = names {
+            app.add_plugins(EntityTypographyPlugin { face });
+        }
+        app
+    }
+
+    fn font(app: &App, entity: Entity) -> FontSource {
+        app.world().get::<TextFont>(entity).unwrap().font.clone()
+    }
+
+    fn regular(app: &App) -> FontSource {
+        FontSource::Handle(app.world().resource::<UiFont>().0.clone())
+    }
+
+    #[test]
+    fn standalone_provider_selection_preserves_names_body_text_and_outline_family() {
+        for hud in [None, Some(HudFace::Regular), Some(HudFace::Oblique)] {
+            for names in [
+                None,
+                Some(EntityNameFace::Regular),
+                Some(EntityNameFace::Oblique),
+            ] {
+                let mut app = app(hud, names);
+                let parent = app.world_mut().spawn(Node::default()).id();
+                let title = app
+                    .world_mut()
+                    .spawn((
+                        super::super::target_panel::TargetTitle,
+                        Text::new("Target"),
+                        TextFont::from_font_size(9.0),
+                        ChildOf(parent),
+                    ))
+                    .id();
+                let stroke = app
+                    .world_mut()
+                    .spawn((
+                        super::super::style::OutlineStroke,
+                        Text::new("Target"),
+                        TextFont::from_font_size(9.0),
+                        ChildOf(parent),
+                    ))
+                    .id();
+                let name = app
+                    .world_mut()
+                    .spawn((
+                        party_frame::PartyMemberName,
+                        Text::new("Readability"),
+                        TextFont::from_font_size(11.0),
+                    ))
+                    .id();
+                let reference_name = app
+                    .world_mut()
+                    .spawn((
+                        party_frame::RefRowText::Name,
+                        Text::new("Readability"),
+                        TextFont::from_font_size(11.0),
+                    ))
+                    .id();
+                let body = app
+                    .world_mut()
+                    .spawn((Text::new("Select an item."), TextFont::from_font_size(14.0)))
+                    .id();
+                app.update();
+                let title_source = if hud.is_some() {
+                    FontSource::Handle(app.world().resource::<HudFont>().0.clone())
+                } else {
+                    regular(&app)
+                };
+                let name_source = if hud.is_some() && names.is_some() {
+                    FontSource::Handle(app.world().resource::<EntityNameFont>().0.clone())
+                } else {
+                    regular(&app)
+                };
+                assert_eq!(font(&app, title), title_source);
+                assert_eq!(font(&app, stroke), title_source);
+                assert_eq!(font(&app, name), name_source);
+                assert_eq!(font(&app, reference_name), name_source);
+                assert_eq!(font(&app, body), regular(&app));
+                assert_eq!(
+                    app.world().get::<TextFont>(title).unwrap().font_size,
+                    9.0.into()
+                );
+                app.world_mut().despawn(parent);
+                app.update();
+                assert!(app.world().get_entity(title).is_err());
+                assert_eq!(font(&app, body), regular(&app));
+            }
+        }
+    }
+
+    #[test]
+    fn shared_job_cells_restore_regular_face_when_another_page_reuses_them() {
+        let mut app = app(Some(HudFace::Oblique), None);
+        app.insert_resource(status_panel::StatusPageOpen::JobLevels);
+        let row = app
+            .world_mut()
+            .spawn((
+                status_panel::StatusPageCell { row: 0, slot: 0 },
+                Text::new("Warrior"),
+                TextFont::from_font_size(13.0),
+                LineHeight::Px(17.0),
+            ))
+            .id();
+        app.update();
+        let italic = FontSource::Handle(app.world().resource::<HudFont>().0.clone());
+        assert_eq!(font(&app, row), italic);
+        app.world_mut()
+            .insert_resource(status_panel::StatusPageOpen::CombatSkills);
+        app.update();
+        assert_eq!(font(&app, row), regular(&app));
+        app.world_mut()
+            .insert_resource(status_panel::StatusPageOpen::JobLevels);
+        app.update();
+        assert_eq!(font(&app, row), italic);
+        assert_eq!(
+            *app.world().get::<LineHeight>(row).unwrap(),
+            LineHeight::Px(17.0)
+        );
+    }
+
+    #[test]
+    fn oblique_face_preserves_shared_hud_width_and_line_measurements() {
+        use ab_glyph::{Font as _, FontArc};
+        let regular = FontArc::try_from_slice(crate::ui_font::DEJAVU_SANS_MONO).unwrap();
+        let italic = FontArc::try_from_slice(crate::entity_typography::OBLIQUE_FONT).unwrap();
+        assert_eq!(regular.units_per_em(), italic.units_per_em());
+        assert_eq!(regular.height_unscaled(), italic.height_unscaled());
+        for ch in (' '..='~').chain(std::iter::once('…')) {
+            assert_ne!(italic.glyph_id(ch).0, 0);
+            assert_eq!(
+                regular.h_advance_unscaled(regular.glyph_id(ch)),
+                italic.h_advance_unscaled(italic.glyph_id(ch))
+            );
+        }
+    }
+
+    #[test]
+    fn capacity_pair_is_italic_without_inheriting_into_help_body() {
+        let mut app = app(Some(HudFace::Oblique), None);
+        let counter_group = app.world_mut().spawn(Node::default()).id();
+        let numerator = app
+            .world_mut()
+            .spawn((
+                menu_help_bar::MenuHelpCounter,
+                Text::new("6"),
+                TextFont::from_font_size(10.0),
+                ChildOf(counter_group),
+            ))
+            .id();
+        let capacity = app
+            .world_mut()
+            .spawn((
+                Text::new("/30"),
+                TextFont::from_font_size(10.0),
+                ChildOf(counter_group),
+            ))
+            .id();
+        let body = app
+            .world_mut()
+            .spawn((
+                menu_help_bar::MenuHelpHint,
+                Text::new("Select an item."),
+                TextFont::from_font_size(14.0),
+            ))
+            .id();
+        app.update();
+        let italic = FontSource::Handle(app.world().resource::<HudFont>().0.clone());
+        assert_eq!(font(&app, numerator), italic);
+        assert_eq!(font(&app, capacity), italic);
+        assert_eq!(font(&app, body), regular(&app));
+    }
+
+    #[test]
+    fn late_update_widgets_receive_their_face_before_ui_preparation() {
+        #[derive(Resource, Default)]
+        struct Seen(bool);
+        let mut app = app(Some(HudFace::Oblique), None);
+        app.init_resource::<Seen>().add_systems(
+            Update,
+            (|mut commands: Commands| {
+                commands.spawn((
+                    network_status::NetSendLabel,
+                    Text::new("12345"),
+                    TextFont::from_font_size(11.0),
+                ));
+            })
+            .after(crate::ui_font::apply_ui_font),
+        );
+        app.add_systems(
+            PostUpdate,
+            (|face: Res<HudFont>,
+              labels: Query<&TextFont, With<network_status::NetSendLabel>>,
+              mut seen: ResMut<Seen>| {
+                seen.0 = labels
+                    .iter()
+                    .all(|font| font.font == FontSource::Handle(face.0.clone()))
+                    && !labels.is_empty();
+            })
+            .after(HudTypographySet)
+            .before(bevy::ui::UiSystems::Prepare),
+        );
+        app.update();
+        assert!(app.world().resource::<Seen>().0);
+    }
+}

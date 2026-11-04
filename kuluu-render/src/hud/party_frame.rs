@@ -1168,6 +1168,9 @@ fn spawn_member_row(
     }
 }
 
+#[derive(Component)]
+pub(super) struct PartyMemberName;
+
 /// Text roles in the reference row, for layout checks and captures.
 #[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RefRowText {
@@ -1612,6 +1615,7 @@ fn spawn_row_l1(
                     line.spawn(dot_node(LEADER_DOT));
                 }
                 line.spawn((
+                    PartyMemberName,
                     Text::new(name_label),
                     style::text_font(name_px),
                     TextColor(name_color),
@@ -1710,6 +1714,7 @@ fn spawn_row_l2(
                     line.spawn(dot_node(LEADER_DOT));
                 }
                 line.spawn((
+                    PartyMemberName,
                     Text::new(name_label),
                     style::text_font(NAME_PX * sc.max(0.75)),
                     TextColor(name_color),

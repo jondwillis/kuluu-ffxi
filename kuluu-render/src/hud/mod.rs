@@ -57,6 +57,7 @@ pub mod style;
 pub mod target_action_menu;
 pub mod target_panel;
 pub mod trade;
+pub mod typography;
 pub mod treasure_pool;
 pub mod vana_clock;
 pub mod weather_icon;
@@ -279,6 +280,7 @@ impl Plugin for HudPlugin {
         // Rare/Alt/Ex art on the item detail cards (kuluu-next-zdd.14.3).
         app.add_plugins(detail_badges::DetailBadgesPlugin);
         app.add_plugins(gil_panel::CurrentGilPlugin);
+        app.add_plugins(typography::HudTypographyPlugin::default());
         // The list cursor row's slot focus and side pointer.
         app.add_plugins(list_view::ListCursorPlugin);
         app.init_resource::<network_status::NetStatusVisible>();
