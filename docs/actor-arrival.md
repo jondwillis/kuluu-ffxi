@@ -18,10 +18,16 @@ During cold Readability arrival, the matched model draw set changed from zero to
 
 During the first 15 observed actor frames, those opaque meshes target an actor intermediate surface. A full-screen quad fades the finished image into the scene. Composite vertex alpha advances from 8 to 120 in increments of 8, with doubled modulation and source-alpha blending. The next frame draws the actor directly into the scene. This resolves self-occlusion before applying appearance opacity.
 
+The saved draw logs contain two scene-target composites on the first frame of each fully captured fade, then one per frame. This occurs in cold frames 531–545 and warm frames 527–541, 954–968, and 1119–1133. Both first-frame calls use vertex alpha 8. Their call paths differ. These are draw submissions, not proof that both contributions survive in the final image. Target clears, intermediate reuse, and presentation boundaries require observation before choosing an effective opacity curve.
+
 The Home Point capture exercised a non-humanoid model with authored additive generators. Its generated geometry remains separate from ordinary mesh arrival.
 
 Equipment changes also switched all matched raw model calls together and repeated the same composited fade. The observed replacement was absent for 26 or 23 frames before the complete new draw set appeared.
 
 Native publication currently starts directly opaque. The correction establishes readiness and occlusion safety; it does not implement the reference's whole-actor compositor. Startup and equipment-transition presentation remain separate fidelity acceptance. This contract does not claim matched transition timing or all DAT rendering behavior.
+
+Native replacement also retains the previous render root while the new look becomes ready. The recorded reference replacement instead contains an interval without matched actor draws. Retaining the previous look is therefore not established baseline fidelity. A compositor must define this handoff separately from atomic asset publication.
+
+Mesh and image residency do not establish material pipeline readiness. The current residency mirror covers `GpuImage` and `RenderMesh`; it does not acknowledge prepared materials or compiled pipelines. Shared material layouts reduce variation but do not prove that every part enters the same rendered frame. Cold-pipeline verification remains necessary before claiming atomic final-image publication.
 
 Local capture provenance and images are under `artifacts/actor-arrival-20261103`. Screenshot times describe host requests rather than exact render-frame timestamps.
