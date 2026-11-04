@@ -79,3 +79,25 @@ The native client exited normally after both entry/return cycles.
 
 Missing locator data retains a constant loading fallback of 2.116 yalms, pending observation of that case.
 The unresolved conditional height cap remains unimplemented; this check does not establish Galka or mount behavior.
+
+## Matched standing reference check
+
+The next reference run temporarily used Cleanup's position and heading, with Readability's original appearance and equipment.
+Both entries began after Defense reached 24 and five additional seconds elapsed.
+The reference eye rises were 1.649239 and 1.649345 yalms; horizontal offsets were 0.507550 and 0.509114 yalms.
+Native height errors stayed below 0.0023 yalms, horizontal errors below 0.0092 yalms, and pitch errors below 0.00057 radians.
+Both entries satisfy the predefined endpoint tolerances.
+The reference exited normally, and Readability's original position and heading were restored exactly.
+Lighting and world time differed, so the screenshots support camera geometry comparison only.
+
+The committed-only native build excludes the paused camera work, including previously verified projection and transition corrections.
+Its transition jumps and narrower first-person projection cannot establish acceptance for the combined client.
+The current-source composition was checked separately, preserving ownership of the paused changes.
+
+The combined client retained the same eye position and pitch through both mature entries.
+Its first-person vertical FOV was 1.20214748 radians, compared with the reference's 1.20214964 radians.
+Entry completed in 0.8003 and 0.8012 seconds, with no large mode-boundary jump in the captured traces.
+Return still used approximately 0.35 seconds; its separate unresolved timing remains outside standing-eye acceptance.
+Seventy native camera-related tests, 48 render camera tests, and the dedicated first-person lock test passed with the combined source snapshot.
+Matched live lock and movement cases, other shapes, and the conditional height cap remain unverified.
+The combined source identities and captures are recorded under `artifacts/first-person-pose-20261103/combined/`.
