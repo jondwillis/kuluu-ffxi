@@ -76,7 +76,7 @@ pub(crate) fn detail_rows(detail: &ItemDetail) -> Vec<String> {
         ));
     }
     rows.extend(s.description.lines().map(str::to_string));
-    if equipment {
+    if equipment && s.skill != FISHING_SKILL {
         rows.push(format!("Lv.{} {}", s.level, format_jobs(s.jobs_mask)));
     }
     if let Some(line) = format_charge_line(detail) {
@@ -114,9 +114,13 @@ const ALL_JOBS: &str = "All Jobs";
 
 const ALL_RACES: &str = "All Races";
 
-/// What the race line starts with: a weapon's skill in parentheses, else the
-/// armor slot in brackets ("(Sword)All Races", "[Feet]H♂"; zdd15 frames 04-08).
+const FISHING_SKILL: u8 = 48;
+
+/// Skill categories take precedence over armor masks; shields and unknown masks keep a bare race line.
 fn equipment_tag(s: &ItemStatic) -> String {
+    if s.skill == FISHING_SKILL {
+        return "(Fishing Tackle)".to_string();
+    }
     if let Some(skill) = (s.skill != 0)
         .then(|| ffxi_vocab::skill_names::lookup(s.skill))
         .flatten()
@@ -126,14 +130,19 @@ fn equipment_tag(s: &ItemStatic) -> String {
     observed_slot_tag(s.slot_mask).map_or_else(String::new, |slot| format!("[{slot}]"))
 }
 
-/// The armor slots the reference has shown (zdd15 frames 04-07). Other slots
-/// and multi-slot items are unobserved and keep a bare race line.
+/// Dual-ear and dual-ring masks share one category. Unobserved masks retain the bare race line.
 fn observed_slot_tag(slot_mask: u32) -> Option<&'static str> {
     match slot_mask {
+        0x0010 => Some("Head"),
         0x0020 => Some("Body"),
         0x0040 => Some("Hands"),
         0x0080 => Some("Legs"),
         0x0100 => Some("Feet"),
+        0x0200 => Some("Neck"),
+        0x0400 => Some("Waist"),
+        0x1800 => Some("Ear"),
+        0x6000 => Some("Ring"),
+        0x8000 => Some("Back"),
         _ => None,
     }
 }
@@ -623,7 +632,6 @@ mod tests {
         })
     }
 
-    /// zdd15 frames 04 and 08, 17f frame 68: the observed Items/Trade rows.
     #[test]
     fn equipment_rows_match_the_reference() {
         let boots = ItemStatic {
@@ -651,11 +659,50 @@ mod tests {
             ["(Sword)All Races", "DMG:5 Delay:228"]
         );
         let unobserved_slot = ItemStatic {
-            slot_mask: 0x0010,
+            slot_mask: 0x0040_0000,
             races_mask: 0x01FE,
             ..Default::default()
         };
         assert_eq!(detail_of(unobserved_slot)[0], "All Races");
+    }
+
+    #[test]
+    fn armor_categories_cover_accessories_and_preserve_shield_race_lines() {
+        for (mask, expected) in [
+            (0x0010, "[Head]All Races"),
+            (0x0020, "[Body]All Races"),
+            (0x0200, "[Neck]All Races"),
+            (0x0400, "[Waist]All Races"),
+            (0x1800, "[Ear]All Races"),
+            (0x6000, "[Ring]All Races"),
+            (0x8000, "[Back]All Races"),
+            (0x0002, "All Races"),
+        ] {
+            let rows = detail_of(ItemStatic {
+                slot_mask: mask,
+                description: "DEF:1".into(),
+                level: 1,
+                ..Default::default()
+            });
+            assert_eq!(rows, [expected, "DEF:1", "Lv.1 All Jobs"]);
+        }
+    }
+
+    #[test]
+    fn fishing_rods_and_bait_use_tackle_category_without_level_jobs() {
+        for mask in [0x0004, 0x0008] {
+            let rows = detail_of(ItemStatic {
+                slot_mask: mask,
+                skill: FISHING_SKILL,
+                description: "First line\nSecond line".into(),
+                level: 1,
+                ..Default::default()
+            });
+            assert_eq!(
+                rows,
+                ["(Fishing Tackle)All Races", "First line", "Second line"]
+            );
+        }
     }
 
     #[test]
