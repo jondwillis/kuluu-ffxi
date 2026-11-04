@@ -20,7 +20,7 @@ const DETAIL_ROWS: usize = 10;
 /// The label colour of the item Manual move picked (zdd19-items frame 15).
 const PICKED: Color = Color::srgb(1.0, 0.55, 0.40);
 
-use crate::hud::list_view::ROW_ICON_PX;
+use crate::hud::list_view::COMPACT_ICON_PX;
 
 const DETAIL_ICON_PX: f32 = 32.0;
 
@@ -510,6 +510,7 @@ fn spawn_bag_tabs(col: &mut ChildSpawnerCommands) {
 fn spawn_list_box(col: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
     let (mut n, bg, bd) = menu_frame();
     n.width = Val::Px(LIST_WIDTH_PX);
+    n.padding.top = Val::Px(3.0);
     n.flex_direction = FlexDirection::Row;
     n.column_gap = Val::Px(4.0);
     col.spawn((n, bg, bd)).with_children(|p| {
@@ -517,7 +518,7 @@ fn spawn_list_box(col: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
             flex_direction: FlexDirection::Column,
             flex_grow: 1.0,
             min_width: Val::Px(0.0),
-            row_gap: Val::Px(2.0),
+            row_gap: Val::Px(0.0),
             ..default()
         })
         .with_children(|list| {
@@ -528,41 +529,42 @@ fn spawn_list_box(col: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
                     ItemListRow(i),
                     Button,
                     Hovered::default(),
-                    list_view::row_node(),
+                    list_view::compact_row_node(),
                 ))
                 .with_children(|row| {
-                    row.spawn((ItemRowBar(i), list_view::row_bar()));
-                    row.spawn(list_view::slot_plate()).with_children(|plate| {
-                        // The icon covers the whole slot, bevel included.
-                        plate
-                            .spawn((
-                                ItemIcon(IconSlot::ListRow(i)),
-                                Node {
-                                    position_type: PositionType::Absolute,
-                                    left: Val::Px(-1.0),
-                                    top: Val::Px(-2.0),
-                                    width: Val::Px(ROW_ICON_PX),
-                                    height: Val::Px(ROW_ICON_PX),
-                                    display: Display::None,
-                                    ..default()
-                                },
-                                ImageNode::new(placeholder.clone()),
-                            ))
-                            .with_children(|icon| {
-                                let placement = Node {
-                                    position_type: PositionType::Absolute,
-                                    left: Val::Px(0.0),
-                                    top: Val::Px(-2.0),
-                                    display: Display::None,
-                                    ..default()
-                                };
-                                item_grid::spawn_stack_count(
-                                    icon,
-                                    ItemText(ItemRole::ListBadge(i)),
-                                    placement,
-                                );
-                            });
-                    });
+                    row.spawn((ItemRowBar(i), list_view::compact_row_bar()));
+                    row.spawn(list_view::compact_slot_plate())
+                        .with_children(|plate| {
+                            // The icon covers the whole slot, bevel included.
+                            plate
+                                .spawn((
+                                    ItemIcon(IconSlot::ListRow(i)),
+                                    Node {
+                                        position_type: PositionType::Absolute,
+                                        left: Val::Px(-1.0),
+                                        top: Val::Px(-2.0),
+                                        width: Val::Px(COMPACT_ICON_PX),
+                                        height: Val::Px(COMPACT_ICON_PX),
+                                        display: Display::None,
+                                        ..default()
+                                    },
+                                    ImageNode::new(placeholder.clone()),
+                                ))
+                                .with_children(|icon| {
+                                    let placement = Node {
+                                        position_type: PositionType::Absolute,
+                                        left: Val::Px(0.0),
+                                        top: Val::Px(-2.0),
+                                        display: Display::None,
+                                        ..default()
+                                    };
+                                    item_grid::spawn_stack_count(
+                                        icon,
+                                        ItemText(ItemRole::ListBadge(i)),
+                                        placement,
+                                    );
+                                });
+                        });
                     row.spawn(list_view::row_label_clip()).with_children(|col| {
                         col.spawn((
                             ItemText(ItemRole::ListRowText(i)),

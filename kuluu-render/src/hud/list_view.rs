@@ -2,6 +2,9 @@
 //! rows, a page offset that is state rather than a function of the cursor, and
 //! a scrollbar that reports where in the list the page sits.
 
+mod plates;
+pub(crate) use plates::{compact_row_bar, compact_row_node, compact_slot_plate, COMPACT_ICON_PX};
+
 use bevy::prelude::*;
 
 use crate::hud::item_ui::theme;
@@ -145,7 +148,7 @@ impl Plugin for ListCursorPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(
             PostUpdate,
-            (load_list_pointer, sync_list_cursor)
+            (plates::load_plates, load_list_pointer, sync_list_cursor)
                 .chain()
                 .before(bevy::camera::visibility::VisibilitySystems::VisibilityPropagate)
                 .before(bevy::ui::UiSystems::Layout),
@@ -266,7 +269,7 @@ fn load_list_pointer(
 /// Styles each slot by whether its row's bar shows, and places the pointer at
 /// the first focused slot's laid-out corner. The pointer is a root node: rows
 /// clip their overflow, and the hand hangs outside the list.
-#[allow(clippy::type_complexity)]
+#[allow(clippy::type_complexity, clippy::too_many_arguments)]
 fn sync_list_cursor(
     time: Res<Time>,
     bars: Query<(&ChildOf, &Visibility), (With<ListRowBar>, Without<ListPointer>)>,
@@ -278,10 +281,13 @@ fn sync_list_cursor(
             &ComputedNode,
             &mut BackgroundColor,
             &mut BorderColor,
+            Has<plates::PlateReady>,
         ),
         With<ListSlot>,
     >,
     mut icons: Query<&mut ImageNode>,
+    art: Query<&MaterialNode<crate::ui_element_atlas::UiAlphaMaterial>, With<plates::PlateArt>>,
+    mut materials: Option<ResMut<Assets<crate::ui_element_atlas::UiAlphaMaterial>>>,
     mut pointers: Query<
         (&mut Node, &mut Visibility),
         (With<ListPointer>, Without<ListRowBar>, Without<ListSlot>),
@@ -292,7 +298,7 @@ fn sync_list_cursor(
     >,
 ) {
     let mut target = None;
-    for (row, children, transform, computed, mut face, mut border) in &mut slots {
+    for (row, children, transform, computed, mut face, mut border, ready) in &mut slots {
         let focused = bars.iter().any(|(bar_row, shown)| {
             bar_row.parent() == row.parent() && *shown != Visibility::Hidden
         });
@@ -300,15 +306,32 @@ fn sync_list_cursor(
             let top_left = transform.translation - computed.size() / 2.0;
             target = Some(top_left * computed.inverse_scale_factor());
         }
-        if face.0 != slot_face(focused) {
-            face.0 = slot_face(focused);
+        let want_face = if ready && !focused {
+            Color::NONE
+        } else {
+            slot_face(focused)
+        };
+        if face.0 != want_face {
+            face.0 = want_face;
         }
-        let want = slot_border(focused);
+        let want = if ready && !focused {
+            BorderColor::all(Color::NONE)
+        } else {
+            slot_border(focused)
+        };
         if *border != want {
             *border = want;
         }
         let rgb = slot_icon_rgb(focused);
         for &child in children.into_iter().flatten() {
+            if let (Ok(handle), Some(materials)) = (art.get(child), materials.as_deref_mut()) {
+                if let Some(mut material) = materials.get_mut(&handle.0) {
+                    let alpha = if focused { 0.0 } else { 1.0 };
+                    if material.color.alpha != alpha {
+                        material.color.alpha = alpha;
+                    }
+                }
+            }
             if let Ok(mut icon) = icons.get_mut(child) {
                 let current = icon.color.to_linear();
                 if (current.red, current.green, current.blue) != (rgb.red, rgb.green, rgb.blue) {

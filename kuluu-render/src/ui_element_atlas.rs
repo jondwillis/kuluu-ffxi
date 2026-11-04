@@ -2,7 +2,9 @@
 //! Backed by ffxi_dat::ui_element; mirrors the item/status icon caches
 //! (hud/item_dat_root.rs, hud/status_ribbon.rs).
 
+mod alpha;
 mod layered;
+pub use alpha::UiAlphaMaterial;
 pub use layered::UiLayeredAdditiveMaterial;
 
 use std::collections::HashMap;
@@ -569,8 +571,16 @@ impl Plugin for UiElementAtlasPlugin {
     fn build(&self, app: &mut App) {
         embedded_asset!(app, "ui_additive.wesl");
         embedded_asset!(app, "ui_layered_additive.wesl");
+        embedded_asset!(app, "ui_alpha.wesl");
         app.init_resource::<UiElementDatRoot>()
             .init_resource::<UiElementAtlas>();
+        app.add_systems(
+            PostUpdate,
+            crate::hud::chrome::sync_alpha_body.after(crate::hud::chrome::sync_additive_body),
+        );
+        if !app.is_plugin_added::<UiMaterialPlugin<UiAlphaMaterial>>() {
+            app.add_plugins(UiMaterialPlugin::<UiAlphaMaterial>::default());
+        }
         if !app.is_plugin_added::<UiMaterialPlugin<UiAdditiveMaterial>>() {
             app.add_plugins(UiMaterialPlugin::<UiAdditiveMaterial>::default());
         }

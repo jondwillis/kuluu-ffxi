@@ -423,14 +423,15 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                     .with_children(|header| {
                                         header.spawn((
                                             EquipStorageFocus::Header,
-                                            super::list_view::row_bar(),
+                                            super::list_view::compact_row_bar(),
                                         ));
-                                        let (slot, mut node, background, border) =
-                                            super::list_view::slot_plate();
+                                        let (compact, slot, mut node, background, border) =
+                                            super::list_view::compact_slot_plate();
                                         node.position_type = PositionType::Absolute;
                                         node.left = Val::Px(-1.0);
                                         node.top = Val::Px(-1.0);
                                         header.spawn((
+                                            compact,
                                             slot,
                                             node,
                                             background,
@@ -464,18 +465,21 @@ fn spawn_equipment_screen(mut commands: Commands, mut images: ResMut<Assets<Imag
                                             EquipmentRowCursor::default(),
                                             Button,
                                             Hovered::default(),
-                                            super::list_view::row_node(),
+                                            super::list_view::compact_row_node(),
                                         ))
                                         .with_children(|row| {
                                             row.spawn((
                                                 EquipStorageFocus::Row(i),
-                                                super::list_view::row_bar(),
+                                                super::list_view::compact_row_bar(),
                                             ));
-                                            row.spawn(super::list_view::slot_plate())
+                                            row.spawn(super::list_view::compact_slot_plate())
                                                 .with_children(|slot| {
                                                     slot.spawn((
                                                         EquipIcon(IconSlot::Storage(i)),
                                                         Node {
+                                                            position_type: PositionType::Absolute,
+                                                            left: Val::Px(-1.0),
+                                                            top: Val::Px(-2.0),
                                                             width: Val::Px(16.0),
                                                             height: Val::Px(16.0),
                                                             display: Display::None,

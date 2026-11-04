@@ -20,7 +20,7 @@ use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use crate::hud::menu_help_bar::MenuHelpBar;
 use crate::hud::party_frame::PartyFrameSettings;
 use crate::hud::style::theme;
-use crate::ui_element_atlas::UiAdditiveMaterial;
+use crate::ui_element_atlas::{UiAdditiveMaterial, UiAlphaMaterial};
 
 /// Measured reference fill: about half opaque under the top rule, near
 /// opaque at the bottom. The color is the bright scanline row.
@@ -268,24 +268,50 @@ pub fn sync_additive_body(
     mut materials: ResMut<Assets<UiAdditiveMaterial>>,
 ) {
     for (entity, material, quad) in &quads {
-        let Some((chrome, node, panel)) = ancestors
-            .iter_ancestors(entity)
-            .find_map(|parent| panels.get(parent).ok())
-        else {
+        let Some(body) = mean_body_at(entity, quad, &ancestors, &panels) else {
             continue;
         };
-        if chrome.applied != Some(ChromeState::Reference) || node.size().y <= 0.0 {
-            continue;
-        }
-        let top = panel.translation.y - node.size().y / 2.0;
-        let frac = ((quad.translation.y - top) / node.size().y).clamp(0.0, 1.0);
-        let body = chrome.mean_body(frac).extend(1.0);
         let unchanged = materials
             .get(&material.0)
             .is_none_or(|m| (m.body - body).abs().max_element() < 0.5 / 255.0);
         if !unchanged {
             if let Some(mut m) = materials.get_mut(&material.0) {
                 m.body = body;
+            }
+        }
+    }
+}
+
+fn mean_body_at(
+    entity: Entity,
+    quad: &UiGlobalTransform,
+    ancestors: &Query<&ChildOf>,
+    panels: &Query<(&PanelChrome, &ComputedNode, &UiGlobalTransform)>,
+) -> Option<Vec4> {
+    let (chrome, node, panel) = ancestors
+        .iter_ancestors(entity)
+        .find_map(|parent| panels.get(parent).ok())?;
+    if chrome.applied != Some(ChromeState::Reference) || node.size().y <= 0.0 {
+        return None;
+    }
+    let top = panel.translation.y - node.size().y / 2.0;
+    let frac = ((quad.translation.y - top) / node.size().y).clamp(0.0, 1.0);
+    Some(chrome.mean_body(frac).extend(1.0))
+}
+
+pub(crate) fn sync_alpha_body(
+    quads: Query<(Entity, &MaterialNode<UiAlphaMaterial>, &UiGlobalTransform)>,
+    ancestors: Query<&ChildOf>,
+    panels: Query<(&PanelChrome, &ComputedNode, &UiGlobalTransform)>,
+    mut materials: ResMut<Assets<UiAlphaMaterial>>,
+) {
+    for (entity, handle, quad) in &quads {
+        let Some(body) = mean_body_at(entity, quad, &ancestors, &panels) else {
+            continue;
+        };
+        if let Some(mut material) = materials.get_mut(&handle.0) {
+            if (material.body - body).abs().max_element() >= 0.5 / 255.0 {
+                material.body = body;
             }
         }
     }
