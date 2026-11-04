@@ -135,3 +135,34 @@ All native trials exited normally and restored complete character state.
 Results and source identities are recorded in `artifacts/first-person-pose-20261103/pc-size-verification.json` and the linked capture directories.
 
 The size correction does not resolve return timing, live lock and movement acceptance, or unobserved mount and actor-family height policies.
+
+## Movement and target-lock checks
+
+Matched Hume captures preserve the authored eye position during free movement and target-locked movement.
+Native body-relative rise stays within 1.64709998–1.64710001 yalms; horizontal offset stays within 0.499996–0.500005 yalms.
+Reference captures remain within the standing-eye tolerance, including the small residual from eye-position smoothing.
+Different terrain contact heights prevent direct world-position equality from establishing terrain acceptance.
+
+The reference selected Matildie through F8, then activated lock with `/lockon`.
+Native selected the same entity through `/target Matildie` and activated lock with H.
+Reference lock state and native rendered lock labels confirmed activation and release.
+The earlier named-target reference attempt selected nothing and provides no lock evidence.
+
+Reference aim intersects approximately 1.4 yalms above Matildie's feet.
+Native currently uses a fixed 1.5-yalm target offset.
+This single target does not establish a general target-height policy.
+
+Native retains its locked pitch after release; the reference returns toward the normal first-person direction.
+The native final pitch was -0.015815 radians, outside the 0.005-radian tolerance against the reference's released view.
+A second reference capture includes every frame from before release.
+Its curved pitch trajectory closely matches smoothing a world-space look point, rather than interpolating pitch directly.
+A stationary reconstruction using a 0.765625 residual per 30 Hz sample differs by less than 0.000082 radians before settling.
+The reconstruction uses Matildie's observed target height; it does not generalize that height to other targets.
+
+Re-locking during release redirects the view smoothly toward the target.
+A brief upward camera input during release changes the view, then relaxes toward the free-view direction after input ends.
+An unconditional pitch reset would not preserve these observed behaviors.
+Release, re-lock, and manual-input ownership need a shared first-person aim policy before acceptance can close.
+
+Evidence is under `lock-target-reference`, `lock-movement-native`, `lock-release-reference`, and `lock-release-interruption-reference` in the same artifact directory.
+These comparisons use the recorded pinned reference, baseline settings, and original medium Hume appearances.
