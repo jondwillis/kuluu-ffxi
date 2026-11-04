@@ -68,6 +68,16 @@ pub struct DetailBadges {
 }
 
 impl DetailBadges {
+    /// Reserves title space for authored badges and wider text fallbacks.
+    pub fn title_right_inset(&self, computed: &ComputedNode) -> f32 {
+        let count = badges(self.flags).len();
+        if count == 0 {
+            return 0.0;
+        }
+        let width = computed.size().x * computed.inverse_scale_factor();
+        RIGHT_PX + width.max(count as f32 * BADGE_PX) + 2.0
+    }
+
     pub fn node() -> impl Bundle {
         (
             DetailBadges::default(),

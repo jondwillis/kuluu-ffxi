@@ -4,6 +4,7 @@ use bevy::picking::hover::Hovered;
 use bevy::picking::pointer::{PointerAction, PointerId, PointerInput};
 use bevy::picking::Pickable;
 use bevy::prelude::*;
+use bevy::text::LineHeight;
 use bevy::ui_widgets::Button;
 
 use crate::hud::chrome::menu_frame;
@@ -29,7 +30,12 @@ const DETAIL_ICON_PX: f32 = 32.0;
 
 const LIST_WIDTH_PX: f32 = 182.0;
 
-const DETAIL_WIDTH_PX: f32 = 300.0;
+const DETAIL_WIDTH_PX: f32 = 366.0;
+const DETAIL_FONT_PX: f32 = 13.0;
+const DETAIL_LINE_PX: f32 = 16.0;
+const DETAIL_INSET_X: f32 = 7.0;
+const DETAIL_ICON_GAP_PX: f32 = 11.0;
+const DETAIL_TEXT_LEFT_PX: f32 = 1.0 + DETAIL_INSET_X + DETAIL_ICON_PX + DETAIL_ICON_GAP_PX;
 
 const OPTIONS_WIDTH_PX: f32 = 132.0;
 
@@ -264,6 +270,9 @@ pub(crate) struct ItemOptionsRoot;
 #[derive(Component)]
 pub(crate) struct ItemDetailCard;
 
+#[derive(Component)]
+pub(crate) struct ItemDetailTitleClip;
+
 /// The Items detail card's badge row.
 #[derive(Component)]
 pub(crate) struct ItemDetailBadges;
@@ -431,13 +440,20 @@ pub(crate) fn spawn_item_screen(mut commands: Commands, mut images: ResMut<Asset
 pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
     let (mut n, bg, bd) = menu_frame();
     n.width = Val::Px(DETAIL_WIDTH_PX);
+    n.max_width = Val::Percent(100.0);
+    n.min_height = Val::Px(56.0);
+    n.padding = UiRect::axes(Val::Px(DETAIL_INSET_X), Val::Px(3.0));
+    n.row_gap = Val::Px(0.0);
+    // Offset the card toward the log without changing its parent's intrinsic height.
+    n.top = Val::Px(2.0);
     n.display = Display::None;
     col.spawn((ItemDetailCard, n, bg, bd)).with_children(|p| {
         p.spawn((ItemDetailBadges, DetailBadges::node()));
         p.spawn(Node {
             flex_direction: FlexDirection::Row,
             align_items: AlignItems::FlexStart,
-            column_gap: Val::Px(6.0),
+            column_gap: Val::Px(DETAIL_ICON_GAP_PX),
+            min_width: Val::Px(0.0),
             ..default()
         })
         .with_children(|h| {
@@ -446,6 +462,7 @@ pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placehold
                 Node {
                     width: Val::Px(DETAIL_ICON_PX),
                     height: Val::Px(DETAIL_ICON_PX),
+                    margin: UiRect::top(Val::Px(8.0)),
                     flex_shrink: 0.0,
                     display: Display::None,
                     ..default()
@@ -454,17 +471,47 @@ pub fn spawn_item_detail_card_as_child(col: &mut ChildSpawnerCommands, placehold
             ));
             h.spawn(Node {
                 flex_direction: FlexDirection::Column,
+                flex_grow: 1.0,
+                flex_basis: Val::Px(0.0),
+                min_width: Val::Px(0.0),
                 ..default()
             })
             .with_children(|c| {
                 c.spawn((
-                    ItemText(ItemRole::DetailName),
-                    Text::new(""),
-                    text_font(14.0),
-                    TextColor(theme::TITLE),
-                ));
+                    ItemDetailTitleClip,
+                    Node {
+                        width: Val::Percent(100.0),
+                        max_width: Val::Percent(100.0),
+                        min_width: Val::Px(0.0),
+                        height: Val::Px(DETAIL_LINE_PX),
+                        overflow: Overflow::clip(),
+                        ..default()
+                    },
+                ))
+                .with_children(|title| {
+                    title.spawn((
+                        ItemText(ItemRole::DetailName),
+                        Text::new(""),
+                        text_font(DETAIL_FONT_PX),
+                        LineHeight::Px(DETAIL_LINE_PX),
+                        TextLayout::no_wrap(),
+                        TextColor(theme::TITLE),
+                    ));
+                });
                 for i in 0..DETAIL_ROWS {
-                    spawn_row(c, ItemRole::DetailRow(i), 12.0, theme::TEXT);
+                    c.spawn((
+                        ItemText(ItemRole::DetailRow(i)),
+                        Text::new(""),
+                        text_font(DETAIL_FONT_PX),
+                        LineHeight::Px(DETAIL_LINE_PX),
+                        TextColor(theme::TEXT),
+                        Node {
+                            width: Val::Percent(100.0),
+                            min_width: Val::Px(0.0),
+                            display: Display::None,
+                            ..default()
+                        },
+                    ));
                 }
             });
         });
@@ -652,19 +699,6 @@ fn spawn_text(p: &mut ChildSpawnerCommands, role: ItemRole, size: f32, color: Co
     ));
 }
 
-fn spawn_row(p: &mut ChildSpawnerCommands, role: ItemRole, size: f32, color: Color) {
-    p.spawn((
-        ItemText(role),
-        Text::new(""),
-        text_font(size),
-        TextColor(color),
-        Node {
-            display: Display::None,
-            ..default()
-        },
-    ));
-}
-
 fn set_display(node: &mut Node, visible: bool) {
     let want = if visible {
         Display::Flex
@@ -754,9 +788,27 @@ pub(crate) fn update_item_screen(
     mut icon_cache: ResMut<ItemIconCache>,
     mut images: ResMut<Assets<Image>>,
     mut bars: Query<(&ItemRowBar, &mut Visibility)>,
-    mut badges_q: Query<&mut DetailBadges, With<ItemDetailBadges>>,
-    mut text_q: Query<(&ItemText, &mut Text, &mut TextColor, &mut Node), Without<ItemIcon>>,
+    mut badges_q: Query<(&mut DetailBadges, &ComputedNode), With<ItemDetailBadges>>,
+    mut text_q: Query<
+        (
+            &ItemText,
+            &mut Text,
+            &mut TextColor,
+            &mut Node,
+            &mut TextFont,
+        ),
+        Without<ItemIcon>,
+    >,
     mut icon_q: Query<(&ItemIcon, &mut Node, &mut ImageNode), Without<ItemText>>,
+    cards: Query<&ComputedNode, With<ItemDetailCard>>,
+    mut titles: Query<
+        &mut Node,
+        (
+            With<ItemDetailTitleClip>,
+            Without<ItemText>,
+            Without<ItemIcon>,
+        ),
+    >,
 ) {
     let Some(screen_mode) = item_screen_mode(&mode) else {
         return;
@@ -819,11 +871,28 @@ pub(crate) fn update_item_screen(
     let (detail_name, detail_rows) =
         item_ui::focus_detail(focused_item, focused_slot, snap, &dat_root, &mut icon_cache);
     let flags = item_ui::focus_flags(focused_item, &dat_root, &mut icon_cache);
-    for mut badges in &mut badges_q {
+    let card_width = cards
+        .single()
+        .ok()
+        .map(|card| card.size().x * card.inverse_scale_factor())
+        .filter(|width| *width > 0.0)
+        .unwrap_or(DETAIL_WIDTH_PX);
+    let mut right_inset = DETAIL_INSET_X + 1.0;
+    for (mut badges, computed) in &mut badges_q {
         if badges.flags != flags {
             badges.flags = flags;
         }
+        right_inset = right_inset.max(badges.title_right_inset(computed));
     }
+    let title_width = (card_width - DETAIL_TEXT_LEFT_PX - right_inset).max(0.0);
+    for mut node in &mut titles {
+        let width = Val::Px(title_width);
+        if node.width != width {
+            node.width = width;
+        }
+    }
+    let title_size =
+        crate::ui_font::fit_mono_font_size(&detail_name, DETAIL_FONT_PX, 10.0, title_width);
     let sort_label = match bindings.key_label(crate::keybinds::Action::SelectActiveWindow) {
         Some(label) => format!("{label} :{OPTIONS_SORT_LABEL}"),
         None => OPTIONS_SORT_LABEL.to_string(),
@@ -841,7 +910,10 @@ pub(crate) fn update_item_screen(
         }
     }
 
-    for (tag, mut text, mut color, mut node) in text_q.iter_mut() {
+    for (tag, mut text, mut color, mut node, mut font) in text_q.iter_mut() {
+        if tag.0 == ItemRole::DetailName && font.font_size != bevy::text::FontSize::Px(title_size) {
+            font.font_size = title_size.into();
+        }
         let value = role_value(
             tag.0,
             &rows,

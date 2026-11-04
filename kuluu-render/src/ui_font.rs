@@ -66,6 +66,19 @@ pub fn text_width_px(text: &str, font_size: f32) -> f32 {
     text.chars().count() as f32 * metrics().advance_em * font_size
 }
 
+/// Fits the bundled monospaced UI face within a single-line width budget.
+/// Callers clip text that still exceeds the budget at the minimum size.
+pub fn fit_mono_font_size(text: &str, maximum: f32, minimum: f32, width: f32) -> f32 {
+    let maximum = maximum.max(1.0);
+    let minimum = minimum.clamp(1.0, maximum);
+    let natural = text_width_px(text, maximum);
+    if natural == 0.0 {
+        maximum
+    } else {
+        (maximum * width.max(0.0) / natural).clamp(minimum, maximum)
+    }
+}
+
 /// Height of one laid-out line at `font_size` — what a caller must clear to sit
 /// something below a single-line label.
 pub fn line_height_px(font_size: f32) -> f32 {
@@ -105,6 +118,17 @@ mod tests {
         assert!((text_width_px("00000", 10.0) - one * 5.0).abs() < 1e-3);
         assert!((text_width_px("0", 20.0) - one * 2.0).abs() < 1e-3);
         assert!(line_height_px(10.0) > 10.0, "line box exceeds the em size");
+    }
+
+    #[test]
+    fn a_long_item_title_fits_beside_badges_without_growing_short_titles() {
+        let name = "Bottle of blazing buffalo vintage";
+        let size = fit_mono_font_size(name, 13.0, 10.0, 245.0);
+        assert!(size < 13.0 && size > 12.0);
+        assert!((text_width_px(name, size) - 245.0).abs() < 0.001);
+        assert_eq!(fit_mono_font_size("Warp ring", 13.0, 10.0, 245.0), 13.0);
+        assert_eq!(fit_mono_font_size("", 13.0, 10.0, 0.0), 13.0);
+        assert_eq!(fit_mono_font_size(name, 13.0, 10.0, 1.0), 10.0);
     }
 
     #[test]
