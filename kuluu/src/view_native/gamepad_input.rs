@@ -770,4 +770,162 @@ mod tests {
         connect(&mut app, a);
         assert_eq!(primary(&app), Some(b), "a returning pad does not take over");
     }
+
+    fn virtual_input_app() -> App {
+        let mut app = App::new();
+        app.add_plugins(bevy::input::InputPlugin)
+            .init_resource::<Time<Real>>()
+            .init_resource::<PrimaryGamepad>()
+            .init_resource::<PadBindings>()
+            .init_resource::<Bindings>()
+            .init_resource::<PadStickIntent>()
+            .init_resource::<PadPressed>()
+            .init_resource::<LauncherNavRepeat>()
+            .insert_resource(InputMode::World)
+            .add_message::<LauncherNav>()
+            .add_message::<PadKeyEvent>()
+            .add_systems(
+                PreUpdate,
+                track_primary_gamepad_system.before(bevy::input::InputSystems),
+            )
+            .add_systems(
+                PreUpdate,
+                (gamepad_stick_system, gamepad_action_system).after(bevy::input::InputSystems),
+            )
+            .add_systems(Update, gamepad_launcher_nav_system);
+        app.world_mut().spawn(PrimaryWindow);
+        app
+    }
+
+    fn virtual_axis(
+        app: &mut App,
+        pad: Entity,
+        axis: bevy::input::gamepad::GamepadAxis,
+        value: f32,
+    ) {
+        use bevy::input::gamepad::{RawGamepadAxisChangedEvent, RawGamepadEvent};
+        app.world_mut()
+            .write_message(RawGamepadEvent::Axis(RawGamepadAxisChangedEvent::new(
+                pad, axis, value,
+            )));
+    }
+
+    fn virtual_button(app: &mut App, pad: Entity, button: GamepadButton, value: f32) {
+        use bevy::input::gamepad::{RawGamepadButtonChangedEvent, RawGamepadEvent};
+        app.world_mut()
+            .write_message(RawGamepadEvent::Button(RawGamepadButtonChangedEvent::new(
+                pad, button, value,
+            )));
+    }
+
+    fn launcher_messages(app: &mut App) -> Vec<LauncherNav> {
+        app.world_mut()
+            .resource_mut::<Messages<LauncherNav>>()
+            .drain()
+            .collect()
+    }
+
+    #[test]
+    fn virtual_pads_transfer_actual_input_without_reconnecting_the_survivor() {
+        use bevy::input::gamepad::GamepadAxis;
+        let mut app = virtual_input_app();
+        let a = app.world_mut().spawn_empty().id();
+        let b = app.world_mut().spawn_empty().id();
+        connect(&mut app, a);
+        connect(&mut app, b);
+        let confirm =
+            pad_button(app.world().resource::<PadBindings>(), PadAction::Confirm).unwrap();
+        virtual_axis(&mut app, a, GamepadAxis::LeftStickX, 1.0);
+        virtual_axis(&mut app, b, GamepadAxis::LeftStickX, -1.0);
+        virtual_button(&mut app, b, confirm, 1.0);
+        app.update();
+        assert_eq!(app.world().resource::<PadStickIntent>().movement, Vec2::X);
+        assert!(!app
+            .world()
+            .resource::<PadPressed>()
+            .just_pressed(Action::ConfirmAction));
+        assert!(!launcher_messages(&mut app).contains(&LauncherNav::Confirm));
+
+        virtual_button(&mut app, b, confirm, 0.0);
+        app.update();
+        launcher_messages(&mut app);
+        disconnect(&mut app, a);
+        assert_eq!(primary(&app), Some(b));
+        assert!(app.world().get::<Gamepad>(a).is_none());
+        assert_eq!(
+            app.world().resource::<PadStickIntent>().movement,
+            Vec2::NEG_X
+        );
+        assert_eq!(
+            launcher_messages(&mut app),
+            vec![LauncherNav::Move(NavDir::Left)]
+        );
+        virtual_button(&mut app, b, confirm, 1.0);
+        app.update();
+        assert!(app
+            .world()
+            .resource::<PadPressed>()
+            .just_pressed(Action::ConfirmAction));
+        assert_eq!(launcher_messages(&mut app), vec![LauncherNav::Confirm]);
+
+        connect(&mut app, a);
+        virtual_axis(&mut app, a, GamepadAxis::LeftStickX, 1.0);
+        virtual_button(&mut app, a, confirm, 1.0);
+        app.update();
+        assert_eq!(primary(&app), Some(b));
+        assert_eq!(
+            app.world().resource::<PadStickIntent>().movement,
+            Vec2::NEG_X
+        );
+        assert!(!app
+            .world()
+            .resource::<PadPressed>()
+            .just_pressed(Action::ConfirmAction));
+        assert!(!launcher_messages(&mut app).contains(&LauncherNav::Confirm));
+    }
+
+    #[test]
+    fn virtual_pad_disconnect_clears_held_input_and_reconnect_starts_neutral() {
+        use bevy::input::gamepad::GamepadAxis;
+        let mut app = virtual_input_app();
+        let pad = app.world_mut().spawn_empty().id();
+        connect(&mut app, pad);
+        let confirm =
+            pad_button(app.world().resource::<PadBindings>(), PadAction::Confirm).unwrap();
+        virtual_axis(&mut app, pad, GamepadAxis::LeftStickY, 1.0);
+        virtual_axis(&mut app, pad, GamepadAxis::RightStickX, 1.0);
+        virtual_button(&mut app, pad, confirm, 1.0);
+        app.update();
+        assert_ne!(
+            app.world().resource::<PadStickIntent>().movement,
+            Vec2::ZERO
+        );
+        assert_ne!(app.world().resource::<PadStickIntent>().camera, Vec2::ZERO);
+        assert!(app
+            .world()
+            .resource::<PadPressed>()
+            .just_pressed(Action::ConfirmAction));
+        launcher_messages(&mut app);
+
+        disconnect(&mut app, pad);
+        assert_eq!(primary(&app), None);
+        assert_eq!(
+            app.world().resource::<PadStickIntent>().movement,
+            Vec2::ZERO
+        );
+        assert_eq!(app.world().resource::<PadStickIntent>().camera, Vec2::ZERO);
+        assert!(app.world().resource::<PadPressed>().fired.is_empty());
+        assert!(launcher_messages(&mut app).is_empty());
+        assert!(!app.world().resource::<LauncherNavRepeat>().stick_held);
+
+        connect(&mut app, pad);
+        assert_eq!(primary(&app), Some(pad));
+        assert_eq!(
+            app.world().resource::<PadStickIntent>().movement,
+            Vec2::ZERO
+        );
+        assert_eq!(app.world().resource::<PadStickIntent>().camera, Vec2::ZERO);
+        assert!(app.world().resource::<PadPressed>().fired.is_empty());
+        assert!(launcher_messages(&mut app).is_empty());
+    }
 }
