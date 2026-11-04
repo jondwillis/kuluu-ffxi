@@ -1,5 +1,7 @@
+use bevy::ecs::message::MessageCursor;
 use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
+use bevy::picking::pointer::{PointerAction, PointerId, PointerInput};
 use bevy::picking::Pickable;
 use bevy::prelude::*;
 use bevy::ui_widgets::Button;
@@ -1037,8 +1039,19 @@ fn role_value(
     }
 }
 
-/// Hovering the list returns focus to it, mirroring the options box grabbing
-/// focus on hover, so neither pane traps the keyboard.
+fn pointer_moved(
+    events: Option<&Messages<PointerInput>>,
+    cursor: &mut MessageCursor<PointerInput>,
+) -> bool {
+    let Some(events) = events else { return false };
+    cursor.read(events).fold(false, |moved, event| {
+        moved
+            | (event.pointer_id == PointerId::Mouse
+                && matches!(event.action, PointerAction::Move { delta } if delta.is_finite() && delta != Vec2::ZERO))
+    })
+}
+
+/// Pointer movement transfers pane focus; layout-driven hover changes cannot override the keyboard.
 pub(crate) fn item_row_mouse_hover_system(
     mut mode: ResMut<InputMode>,
     viewport: Res<ItemListViewport>,
@@ -1046,8 +1059,13 @@ pub(crate) fn item_row_mouse_hover_system(
     sort: Res<SortOptions>,
     active_bag: Res<ItemScreenContainer>,
     mut focus: ResMut<ItemMenuFocus>,
-    rows: Query<(&Hovered, &ItemListRow), Changed<Hovered>>,
+    rows: Query<(&Hovered, &ItemListRow)>,
+    pointer_events: Option<Res<Messages<PointerInput>>>,
+    mut pointer_cursor: Local<MessageCursor<PointerInput>>,
 ) {
+    if !pointer_moved(pointer_events.as_deref(), &mut pointer_cursor) {
+        return;
+    }
     let Some(screen_mode) = item_screen_mode(&mode) else {
         return;
     };
@@ -1201,11 +1219,14 @@ pub(crate) fn sort_option_mouse_system(
     mut focus: ResMut<ItemMenuFocus>,
     mut active_bag: ResMut<ItemScreenContainer>,
     mut sort_req: MessageWriter<item_detail::InventorySortRequested>,
-    rows: Query<(&Hovered, &ItemText), Changed<Hovered>>,
+    rows: Query<(&Hovered, &ItemText)>,
     targets: Query<&ItemText>,
     mut presses: MessageReader<PointerPress>,
     parents: Query<&ChildOf>,
+    pointer_events: Option<Res<Messages<PointerInput>>>,
+    mut pointer_cursor: Local<MessageCursor<PointerInput>>,
 ) {
+    let moved = pointer_moved(pointer_events.as_deref(), &mut pointer_cursor);
     let pressed_rows = super::primary_pressed_rows(&mut presses, &targets, &parents);
     if !items_open(&mode) || submenu_open(&mode) {
         return;
@@ -1219,7 +1240,7 @@ pub(crate) fn sort_option_mouse_system(
         let Some(&id) = SORT_OPTIONS.get(i) else {
             continue;
         };
-        if interaction.0 && !prompt_open {
+        if moved && interaction.0 && !prompt_open {
             sort.cursor = id;
             focus.enter_sort(id);
         }
@@ -1388,7 +1409,7 @@ mod tests {
         assert_eq!(step_cursor(0, 0, true), 0);
     }
 
-    fn snapshot_with_bags(caps: &[(u8, u16)]) -> kuluu_snapshot::SceneSnapshot {
+    pub(super) fn snapshot_with_bags(caps: &[(u8, u16)]) -> kuluu_snapshot::SceneSnapshot {
         kuluu_snapshot::SceneSnapshot {
             containers: caps
                 .iter()
@@ -1543,3 +1564,7 @@ mod tests {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "item_screen/pointer_tests.rs"]
+mod pointer_tests;

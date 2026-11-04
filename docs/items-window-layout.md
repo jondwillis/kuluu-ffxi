@@ -23,5 +23,9 @@ The first icon plate spans (18.5, 52.5) through (34.5, 68.5).
 The observations cover short names, long names, stack counts, scrolling, and Options focus followed by cancellation.
 No secondary bag was available outside the Mog House in this scenario.
 Detail-card geometry, Options choice art, and authored scrollbar art have separate acceptance work.
-A stationary pointer can still reclaim keyboard pane focus in native captures.
-That interaction remains unverified against the reference and is separate from these geometry measurements.
+Keyboard pane focus persists while the pointer remains stationary.
+New mouse movement within a hovered row transfers focus to that pane.
+Hover changes caused by layout updates do not replace keyboard focus.
+The reference confirms this contract for both the item list and Options.
+Native checks cover 100% and 150% UI scale, cancellation, safe clicks, and reopening.
+Focus evidence is in `artifacts/items-pointer-focus-20261103`.
