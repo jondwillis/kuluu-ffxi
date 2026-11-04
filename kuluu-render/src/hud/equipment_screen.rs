@@ -1,6 +1,7 @@
 mod captions;
 mod memory;
 mod ordering;
+mod reticle;
 mod wardrobe_badges;
 pub use ordering::{EquipmentItemOrder, EquipmentOrderSet};
 mod pointer;
@@ -178,6 +179,7 @@ impl Plugin for EquipmentUiPlugin {
         ordering::install(app);
         wardrobe_badges::install(app);
         captions::install(app);
+        reticle::install(app);
         app.add_message::<super::menu::MenuRowActivated>()
             .add_systems(self.spawn_schedule, spawn_equipment_screen)
             .add_systems(
