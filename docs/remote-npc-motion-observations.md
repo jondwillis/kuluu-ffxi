@@ -163,6 +163,40 @@ Reproducible checks and input hashes are under `artifacts/remote-npc-locomotion-
 Alternate game pacing, vertical motion, initialization, run playback, and other actor families remain unverified.
 Filtered actor placement must also be checked against locators, nameplates, camera anchors, and cutscene ownership before integration.
 
+## Locomotion layer lifetimes and entry phase
+
+The same captures establish distinct animation instances, including simultaneous old and new `wlk0` layers.
+All 293 sampled layer lists and weights match the following lifecycle:
+
+- A gait change appends an incoming instance with an initial observed weight of 0.125.
+- Each gameplay frame adds 0.125 to incoming weights, saturating at one.
+- A fully weighted newer instance retires every older instance.
+- Interrupted blends continue advancing; their outgoing instances retain their handoff playback rates.
+
+The validation checks 369 current and outgoing key steps, with maximum error below 0.000081 keys.
+It preserves duplicate clip names as distinct instances rather than collapsing them into a map.
+These observations contradict freezing an interrupted locomotion blend or freezing its outgoing gait during an idle transition.
+
+All 13 observed incoming phases match this rule:
+
+```text
+clip_span = (number_of_keys - 1) / key_rate
+entry_frame = wrap((outgoing_key + blend_frames * incoming_key_rate
+                    * incoming_nominal_rate) * incoming_span / outgoing_span,
+                   incoming_span)
+first_observed_key = (entry_frame + incoming_nominal_rate) * incoming_key_rate
+```
+
+Here, `blend_frames` is eight at the observed 30 FPS.
+Maximum incoming-key error is below 0.000022 keys.
+The incoming speed participates in phase alignment; changing only subsequent playback does not reproduce these entries.
+The existing helper's `number_of_keys` span and rate-independent offset therefore need a separate, explicitly selected locomotion contract.
+Other callers retain their existing behavior pending corresponding observations.
+
+`artifacts/remote-npc-locomotion-20261104/validate-layer-lifetimes.py` reproduces these checks and records capture hashes.
+Layer-list, weight, and playhead agreement do not establish the rendered blend composition or final pose.
+Paired rendered checks, locator alignment, lifecycle handoff, initialization, and alternate pacing remain required before baseline activation.
+
 ## Implementation boundary
 
 The existing arrival policy lives in `combat_stance::EntityPrediction` and `predict_entities_system`.
