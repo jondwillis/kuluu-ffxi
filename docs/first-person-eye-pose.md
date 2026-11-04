@@ -229,3 +229,50 @@ Terrain and target-anchor discrepancies remain outside this aim correction.
 Artifacts are `aim-native`, `aim-native-timed`, and `aim-movement-native` under the evidence root.
 Each contains source provenance, rendered captures, input steps, and camera traces.
 `paired-axis-comparison.json` records the timing caveat; `paired-lock-release.json` records stationary and post-movement release comparisons.
+
+## Target-anchor investigation
+
+A separate stationary trial measured seven locked targets from the same Hume eye pose.
+The reference used its recorded baseline settings, original DATs, and public target-selection adapter.
+A second trial read the targets' model identities through public entity fields.
+Both reference processes exited normally, and Readability's original position was restored.
+
+| Target | Model family | Measured aim height above feet |
+| --- | --- | ---: |
+| Matildie | Elvaan female | 1.399251 |
+| Anilla | Elvaan female | 1.399109 |
+| Guilerme | Elvaan male | 1.483582 |
+| Anieuvansand | Elvaan male | 1.484715 |
+| Home Point #2 | Static model 51 | -0.000008 |
+| Phantom gems Box | Elvaan male in this server setup | 1.510683 |
+| Phairupegiont | Elvaan male | 1.489632 |
+
+Heights come from intersecting the settled camera ray with the target's horizontal position.
+The maximum lateral miss was 0.0021 yalm.
+Each result remained constant throughout its final 30 observed frames.
+The object name does not determine its model family or camera anchor.
+
+Pinned-binary research confirms an explicit locator override and actor-family-dependent fallback selectors.
+One branch uses chest locator 7; another uses locator 5 with a 0.8 multiplier for specific CIB movement-byte values.
+The historical `legs4` field name alone does not establish a quadruped classification.
+Additional mount/chair adjustments and caller-side multipliers require separate coverage.
+
+Retail PC DATs attach chest locator 7 to animated bones, unlike the root-attached standing-eye locator.
+For example, Elvaan male uses bone 28 and Elvaan female uses bone 55.
+Both author the local offset `[0.05, -0.13, 0]` in DAT coordinates.
+A static offset or global actor-height constant cannot reproduce that posed locator.
+The existing actor renderer exposes posed standard points, providing a possible semantic integration boundary.
+
+The provider specification remains incomplete until sampling lifetime and nonhumanoid branches are observed.
+In particular, determine whether lock activation captures the height or continuously refreshes it during animation and appearance changes.
+No target-anchor implementation follows from these measurements alone.
+Evidence resides in `target-anchor-reference` and `target-anchor-identities-reference` under the existing artifact root.
+Raw binary research remains outside Git.
+
+An isolated native pose probe found Elvaan female chest heights of 1.397745–1.403472 during the default idle cycle.
+That range contains the two observed female target anchors.
+The default male idle produced 1.510468–1.514425, close to the local Phantom gems Box actor.
+Other male targets need their actual pose and equipment inputs matched before drawing a conclusion.
+The small idle variation can fall below the camera's 0.01-yalm stopping threshold.
+Constant held-lock captures therefore do not prove that the target height is cached.
+A larger target posture change is needed to distinguish cached sampling from continuous updates hidden by that threshold.
