@@ -40,9 +40,42 @@ Reference positions continued changing during both intervals.
 This establishes a concrete comparison case for the existing arrival policy.
 
 The replay is diagnostic evidence, not completed movement acceptance.
-Callback ordering, initialization history, and public entity position versus rendered actor position still require explicit validation.
+Control calls leave unsampled game frames between 300-sample chunks.
+Comparisons across those boundaries require fresh state; the original replay did not account for them.
 Transition comparisons must inspect every live motion track; the first track can remain idle while an incoming walk track gains weight.
 The reference JSON bridge also rounds large absolute timestamps; subtracting the capture origin preserves useful timestamp precision.
+
+## Validated arrival specification
+
+`npc-patrol-countdown-reference-v5` adds 900 samples of movement counters, countdowns, simulation ticks, and actor positions.
+The public entity position and the actor's world position agreed exactly in every sample.
+The skeleton base position differed during movement and must not substitute for that world position.
+
+For this ordinary NPC, each position packet supplied a movement counter containing 13 significant bits.
+An increasing counter produced an arrival budget equal to its difference from the previous counter, plus eight logical ticks.
+A decreasing counter used its new value plus eight ticks.
+The observed counter wrap followed that decreasing-counter rule.
+
+Each subsequent simulation step advanced toward the latest confirmed position by the step's fraction of the remaining budget.
+The countdown decreased by the integer simulation tick amount.
+The trial reported two simulation ticks per frame, and every uninterrupted countdown decreased by two.
+Arrival snapped to the confirmed position when the remaining budget could not cover another step.
+Subsequent idle frames retained that position.
+
+A diagnostic replay checked each uninterrupted chunk separately after its first fresh position packet.
+It matched all 875 remaining countdown values exactly.
+Median position error was 0.000204 yalm; maximum error was 0.000955 yalm, including rounded capture coordinates.
+This validates packet application phase and the arrival rule for the recorded patrol.
+It does not establish PC, monster, pet, teleport, or alternate frame-pacing behavior.
+
+The next implementation should preserve movement counters and position-update revisions through the session and snapshot boundary.
+Revisions must distinguish a fresh position packet from an unchanged record repeated in another snapshot.
+Metadata-only updates must preserve the previous position update.
+Actor removal, zone changes, and disconnects must discard retained arrival state.
+
+For the recorded patrol replay, require exact countdown agreement and maximum position error below 0.002 yalm.
+Keep native legacy policies available for unobserved entity classes and unsupported arrival branches.
+Verify normal walking, actual stops, repeated position updates, counter reset, and counter wrap before claiming acceptance.
 
 ## Implementation boundary
 
@@ -51,8 +84,8 @@ The existing arrival policy lives in `combat_stance::EntityPrediction` and `pred
 `ViewerCorePlugin` currently registers these systems centrally.
 The NPC motion-family loader is separate from this arrival policy.
 
-No runtime correction follows from these observations yet.
-Further research must establish the reference's arrival and stop rules before selecting a replacement policy.
+No runtime correction has been implemented yet.
+The recorded NPC arrival rule can now guide an independent implementation within its observed scope.
 Keep transform prediction, movement semantics, and pose selection under explicit plugin ownership, with ordered stages and zone cleanup.
 
 Both clients exited normally, and their original test positions were restored.
