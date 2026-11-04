@@ -79,7 +79,7 @@ fn focus_hit(
         }
         Hit::Header | Hit::Row(_) => {
             if kind == MenuKind::Equipment {
-                if matches!(hit, Hit::Header) {
+                if matches!(hit, Hit::Header) && !restore_on_entry {
                     return None;
                 }
                 stack.equipment_pending_item = None;
@@ -427,13 +427,20 @@ mod tests {
     }
 
     #[test]
-    fn equipment_pointer_header_activates_on_release_only_in_the_item_pane() {
+    fn equipment_pointer_header_hover_enters_the_item_pane_before_release_activation() {
         for kind in [MenuKind::Equipment, MenuKind::EquipSlot(0)] {
             let mut app = fixture(kind);
             let header = app.world_mut().spawn(EquipmentHeader).id();
             app.world_mut().write_message(motion(header));
             app.update();
-            assert_eq!(level(&app).0, kind);
+            assert_eq!(
+                level(&app).0,
+                if kind == MenuKind::Equipment {
+                    MenuKind::EquipInventory
+                } else {
+                    kind
+                }
+            );
             app.world_mut()
                 .write_message(press(header, PointerButton::Primary));
             app.update();
@@ -441,15 +448,41 @@ mod tests {
             app.world_mut()
                 .write_message(release(header, PointerButton::Primary));
             app.update();
-            assert_eq!(
-                activations(&mut app),
-                if kind == MenuKind::Equipment {
-                    vec![]
-                } else {
-                    vec![0]
-                }
-            );
+            assert_eq!(activations(&mut app), vec![0]);
         }
+    }
+
+    #[test]
+    fn header_entry_restores_item_memory_then_further_motion_selects_header() {
+        for remembered in [0, 3] {
+            let mut app = fixture(MenuKind::Equipment);
+            if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+                stack.equipment_cursor = remembered;
+            }
+            let header = app.world_mut().spawn(EquipmentHeader).id();
+            app.world_mut().write_message(motion(header));
+            app.update();
+            assert_eq!(level(&app), (MenuKind::EquipInventory, remembered));
+            assert!(activations(&mut app).is_empty());
+            app.world_mut().write_message(motion(header));
+            app.update();
+            assert_eq!(level(&app), (MenuKind::EquipInventory, 0));
+            assert!(activations(&mut app).is_empty());
+        }
+    }
+
+    #[test]
+    fn header_release_without_motion_keeps_the_existing_grid_policy() {
+        let mut app = fixture(MenuKind::Equipment);
+        let header = app.world_mut().spawn(EquipmentHeader).id();
+        app.world_mut()
+            .write_message(press(header, PointerButton::Primary));
+        app.update();
+        app.world_mut()
+            .write_message(release(header, PointerButton::Primary));
+        app.update();
+        assert_eq!(level(&app), (MenuKind::Equipment, 0));
+        assert!(activations(&mut app).is_empty());
     }
 
     #[test]
