@@ -256,12 +256,12 @@ pub fn reset_interaction_flags_on_zone_change(
     target.id = None;
     *rest = kuluu_render::combat_stance::RestStance::default();
     // The reference puts the camera back to its login pose on every zone-in: behind the
-    // character's new facing at the resting pitch (level in first person). Its zoom is kept.
+    // character's new facing at the resting pitch. Its zoom is kept.
     // Snap rather than smooth: the player teleported, so a lerp would smear the eye across the
     // two zones' coordinates.
     chase.yaw = kuluu_render::yaw_for_heading(state.snapshot.self_pos.heading);
     chase.pitch = match *camera_mode {
-        CameraMode::FirstPerson => 0.0,
+        CameraMode::FirstPerson => kuluu_render::camera::first_person_default_pitch(),
         _ => ChaseCamera::default().pitch,
     };
     chase.snap_to_anchor = true;
@@ -2307,7 +2307,13 @@ pub fn camera_polish_system(
     camera_mode: Res<CameraMode>,
     lock_on: Res<LockOn>,
     mut chase: ResMut<ChaseCamera>,
-    self_q: Query<&Transform, (With<IsSelf>, Without<OperatorCamera>)>,
+    self_q: Query<
+        (
+            &Transform,
+            Option<&kuluu_render::scene::StandingCameraLocator>,
+        ),
+        (With<IsSelf>, Without<OperatorCamera>),
+    >,
     target_q: Query<(&WorldEntity, &Transform), Without<OperatorCamera>>,
 ) {
     if !matches!(*mode, InputMode::World) || !matches!(*camera_mode, CameraMode::FirstPerson) {
@@ -2316,7 +2322,7 @@ pub fn camera_polish_system(
     let Some(target_id) = lock_on.target_id else {
         return;
     };
-    let Ok(self_t) = self_q.single() else {
+    let Ok((self_t, locator)) = self_q.single() else {
         return;
     };
     let mut target_pos: Option<Vec3> = None;
@@ -2330,7 +2336,7 @@ pub fn camera_polish_system(
         return;
     };
 
-    let eye = self_t.translation + Vec3::Y * kuluu_render::first_person_eye_y(None);
+    let eye = kuluu_render::camera::first_person_eye(self_t, locator, 0.0);
     let head = target_pos + Vec3::Y * TARGET_HEAD_OFFSET_Y;
     let to_head = head - eye;
 
@@ -3590,7 +3596,7 @@ mod tests {
         assert_eq!(yaw, kuluu_render::yaw_for_heading(heading));
         assert_eq!(pitch, ChaseCamera::default().pitch);
         let (_, pitch) = zone_in(&mut app, CameraMode::FirstPerson);
-        assert_eq!(pitch, 0.0);
+        assert_eq!(pitch, kuluu_render::camera::first_person_default_pitch());
 
         // No new event and no zone switch: a later frame leaves the player's camera alone.
         app.world_mut().resource_mut::<ChaseCamera>().pitch = ChaseCamera::PITCH_MAX;

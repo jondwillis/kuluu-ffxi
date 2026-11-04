@@ -2841,12 +2841,10 @@ pub fn spawn_live_actor(
     scale: f32,
     enhanced_arrival: bool,
 ) -> Entity {
-    commands
-        .entity(wire_entity)
-        .insert(crate::scene::NameplateLocator::from_skeleton(
-            &prepared.loaded.skeleton,
-            scale,
-        ));
+    commands.entity(wire_entity).insert((
+        crate::scene::NameplateLocator::from_skeleton(&prepared.loaded.skeleton, scale),
+        crate::scene::StandingCameraLocator::from_skeleton(&prepared.loaded.skeleton, scale),
+    ));
     let facing_dir = 0.0;
 
     let skin_slot = registry.alloc_skin();

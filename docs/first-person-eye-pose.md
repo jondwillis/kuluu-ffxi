@@ -55,5 +55,27 @@ Raw executable extracts remain ignored artifacts outside Git.
 The initial pointer-adapter build lacked the matrix observer; its failed probes stopped before injecting input and supply no pose evidence.
 Both reference processes exited normally, and before/after character, appearance, and inventory snapshots matched exactly.
 
-Native endpoint construction and paired verification remain outstanding.
+Native endpoint construction now uses the authored locator; complete paired acceptance remains outstanding.
 Other races and sizes, movement, lock-on, sitting, mounts, missing locators, and transition cleanup require their scoped acceptance checks.
+
+## Native metadata boundary
+
+`StandingCameraLocator` carries an optional authored rise separately from mesh bounds.
+The live actor loader and static skeleton loaders replace this component when they install an appearance.
+Skeletonless static replacements remove it.
+The provider accepts finite, positive rises from root-attached locators and applies the loader's model scale once.
+Unsupported attachments remain absent; they do not fall back to equipment mesh height.
+Camera policy remains responsible for eye scaling, stance rules, backward displacement, and orientation.
+This metadata boundary does not establish acceptance for the unresolved height-cap predicate or other actor stances.
+
+## Initial native correction check
+
+Two mature Cleanup entries produced an eye rise of 1.6471 yalms and a horizontal offset of 0.5000 yalms.
+Both settled with pitch −0.0499584 radians, within the recorded reference tolerances.
+Defense was 24 before interpreting the captures, and the rendered first-person view hid the player body.
+These measurements use the same Hume male skeleton but different original character positions and headings.
+They establish endpoint agreement, not a matched visual comparison or acceptance for lock, movement, and transition behavior.
+The native client exited normally after both entry/return cycles.
+
+Missing locator data retains a constant loading fallback of 2.116 yalms, pending observation of that case.
+The unresolved conditional height cap remains unimplemented; this check does not establish Galka or mount behavior.

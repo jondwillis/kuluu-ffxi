@@ -43,6 +43,31 @@ pub struct BakedActor {
     pub skeleton_span: Option<f32>,
 }
 
+/// Authored standing-camera input. Camera policy applies eye scaling and stance rules.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq)]
+pub struct StandingCameraLocator {
+    /// Scaled rise above the root; absent for unsupported or malformed locators.
+    pub rise: Option<f32>,
+}
+
+impl StandingCameraLocator {
+    pub fn from_skeleton(skeleton: &ffxi_dat::skel::Skeleton, model_scale: f32) -> Self {
+        let rise = skeleton
+            .reference_at(ffxi_dat::skel::standard_position::STANDING_CAMERA)
+            .filter(|reference| reference.index == 0 && !skeleton.joints.is_empty())
+            .filter(|reference| {
+                reference
+                    .position_offset
+                    .iter()
+                    .all(|value| value.is_finite())
+            })
+            .filter(|_| model_scale.is_finite() && model_scale > 0.0)
+            .map(|reference| -reference.position_offset[1] * model_scale)
+            .filter(|rise| rise.is_finite() && *rise > 0.0);
+        Self { rise }
+    }
+}
+
 #[derive(Component, Clone, Copy, Debug)]
 pub struct NameplateLocator {
     pub offset: Option<Vec3>,
@@ -1024,6 +1049,43 @@ pub fn process_entity_look_changes(q_changed: Query<(&WorldEntity, &LookComp), C
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn standing_camera_locator_preserves_authored_height_and_rejects_unknown_shapes() {
+        use ffxi_dat::skel::{Joint, JointReference, Skeleton};
+        let mut skeleton = Skeleton {
+            id: ffxi_dat::datid::DatId::from_str("test"),
+            joints: vec![Joint {
+                rotation: [0.0, 0.0, 0.0, 1.0],
+                translation: [0.0; 3],
+                parent: None,
+            }],
+            references: vec![
+                JointReference {
+                    index: 0,
+                    rotation: [0.0; 3],
+                    position_offset: [0.0, -1.81, 0.0],
+                };
+                13
+            ],
+            bounding_boxes: Vec::new(),
+            look_at_limits: Vec::new(),
+        };
+        let read =
+            |skeleton: &Skeleton, scale| StandingCameraLocator::from_skeleton(skeleton, scale).rise;
+        assert_eq!(read(&skeleton, 1.0), Some(1.81));
+        assert_eq!(read(&skeleton, 2.0), Some(3.62));
+        for scale in [0.0, -1.0, f32::NAN, f32::INFINITY] {
+            assert_eq!(read(&skeleton, scale), None);
+        }
+        skeleton.references[12].index = 1;
+        assert_eq!(read(&skeleton, 1.0), None);
+        skeleton.references[12].index = 0;
+        skeleton.references[12].position_offset[1] = f32::NAN;
+        assert_eq!(read(&skeleton, 1.0), None);
+        skeleton.references.clear();
+        assert_eq!(read(&skeleton, 1.0), None);
+    }
 
     #[test]
     fn entity_sync_preserves_first_person_self_visibility() {

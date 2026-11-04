@@ -193,6 +193,7 @@ struct BakedSkeleton {
 
     raw: Option<std::sync::Arc<ffxi_dat::bone::Skeleton>>,
     nameplate_locator: crate::scene::NameplateLocator,
+    standing_camera_locator: crate::scene::StandingCameraLocator,
 }
 
 fn baked_skeleton_for_file(root: &DatRoot, file_id: u32) -> Option<BakedSkeleton> {
@@ -266,6 +267,10 @@ fn load_skeleton(root: &DatRoot, file_id: u32) -> Option<BakedSkeleton> {
         world,
         raw: Some(std::sync::Arc::new(skeleton)),
         nameplate_locator: crate::scene::NameplateLocator::from_skeleton(&locator_skeleton, 1.0),
+        standing_camera_locator: crate::scene::StandingCameraLocator::from_skeleton(
+            &locator_skeleton,
+            1.0,
+        ),
     })
 }
 
@@ -510,11 +515,14 @@ pub fn process_load_vos2_requests(
         };
 
         if let Some(baked) = baked_owned.as_ref() {
-            commands.entity(bevy_e).insert(baked.nameplate_locator);
-        } else {
             commands
                 .entity(bevy_e)
-                .remove::<crate::scene::NameplateLocator>();
+                .insert((baked.nameplate_locator, baked.standing_camera_locator));
+        } else {
+            commands.entity(bevy_e).remove::<(
+                crate::scene::NameplateLocator,
+                crate::scene::StandingCameraLocator,
+            )>();
         }
 
         if let (Some(_dat_id), Some(baked)) = (req.skeleton_file_id, baked_owned.as_ref()) {
@@ -1491,7 +1499,9 @@ pub fn process_load_vos2_requests_ffxi(
         let Some(skeleton) = baked.raw.as_ref() else {
             continue;
         };
-        commands.entity(bevy_e).insert(baked.nameplate_locator);
+        commands
+            .entity(bevy_e)
+            .insert((baked.nameplate_locator, baked.standing_camera_locator));
 
         if despawned.insert(req.entity_id) {
             commands.entity(bevy_e).remove::<Mesh3d>();
@@ -2399,11 +2409,14 @@ pub fn spawn_prepared_equipped(
 
     if spawned > 0 {
         if let Some(baked) = baked_skeleton(root, prepared.race) {
-            commands.entity(parent).insert(baked.nameplate_locator);
-        } else {
             commands
                 .entity(parent)
-                .remove::<crate::scene::NameplateLocator>();
+                .insert((baked.nameplate_locator, baked.standing_camera_locator));
+        } else {
+            commands.entity(parent).remove::<(
+                crate::scene::NameplateLocator,
+                crate::scene::StandingCameraLocator,
+            )>();
         }
         let actor_height = (prepared.max_mesh_y - prepared.min_mesh_y).max(0.1);
 

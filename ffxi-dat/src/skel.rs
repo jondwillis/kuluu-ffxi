@@ -10,6 +10,8 @@ pub mod standard_position {
     /// 0x2AC7A / 0x2AC7F and resolves each through the reference table by RVA 0x2A9B0.
     pub const CHEST: usize = 7;
     pub const ABOVE_HEAD: usize = 2;
+    /// Authored standing camera height, independent of equipment mesh bounds.
+    pub const STANDING_CAMERA: usize = 12;
     pub const RIGHT_FOOT: usize = 8;
     pub const LEFT_FOOT: usize = 9;
     pub const LEFT_HAND: usize = 126;

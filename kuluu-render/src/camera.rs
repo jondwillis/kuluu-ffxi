@@ -11,7 +11,7 @@ use crate::components::IsSelf;
 #[cfg(not(target_arch = "wasm32"))]
 use crate::graphics_settings::AaMode;
 use crate::graphics_settings::GraphicsSettings;
-use crate::scene::{BakedActor, NameplateLocator};
+use crate::scene::{BakedActor, NameplateLocator, StandingCameraLocator};
 
 /// Kept for the camera systems and the client's collision clamp, which all
 /// subtract `offset` from the anchor Y. Step smoothing now happens at the
@@ -62,7 +62,13 @@ pub fn anchor_bias_y(h_span: f32) -> f32 {
     h_span.min(ANCHOR_MAX_SPAN) * ANCHOR_SPAN_SCALE
 }
 
-const FIRST_PERSON_EYE_FRAC: f32 = 0.92;
+const FIRST_PERSON_EYE_SCALE: f32 = 0.91;
+// Preserve the previous loading fallback until missing-locator behavior is observed.
+const FIRST_PERSON_FALLBACK_EYE_Y: f32 = 2.116;
+
+pub fn first_person_default_pitch() -> f32 {
+    -0.25_f32.atan2(5.0)
+}
 
 pub const FALLBACK_ACTOR_HEIGHT: f32 = 2.3;
 
@@ -78,11 +84,37 @@ pub fn third_person_anchor_y(baked: Option<&BakedActor>) -> f32 {
 }
 
 #[inline]
-pub fn first_person_eye_y(baked: Option<&BakedActor>) -> f32 {
-    baked
-        .map(|b| b.actor_height)
-        .unwrap_or(FALLBACK_ACTOR_HEIGHT)
-        * FIRST_PERSON_EYE_FRAC
+pub fn first_person_eye_y(locator: Option<&StandingCameraLocator>) -> f32 {
+    locator
+        .and_then(|locator| locator.rise)
+        .map(|rise| rise * FIRST_PERSON_EYE_SCALE)
+        .unwrap_or(FIRST_PERSON_FALLBACK_EYE_Y)
+}
+
+/// Eye placement follows the rendered body, independently of the viewing direction.
+pub fn first_person_eye(
+    body: &Transform,
+    locator: Option<&StandingCameraLocator>,
+    step_offset: f32,
+) -> Vec3 {
+    body.translation - body.rotation * Vec3::X * 0.5
+        + Vec3::Y * (first_person_eye_y(locator) * body.scale.y - step_offset)
+}
+
+pub fn first_person_pose(
+    body: &Transform,
+    locator: Option<&StandingCameraLocator>,
+    step_offset: f32,
+    yaw: f32,
+    pitch: f32,
+) -> Transform {
+    let eye = first_person_eye(body, locator, step_offset);
+    let look = Vec3::new(
+        -yaw.sin() * pitch.cos(),
+        pitch.sin(),
+        -yaw.cos() * pitch.cos(),
+    );
+    Transform::from_translation(eye).looking_to(look, Vec3::Y)
 }
 
 // research/XIClient/src/XIClient/source/World/Actor/SkeletalMeshActor.cpp::GetElem,
@@ -524,7 +556,7 @@ pub fn camera_transition_system(
         && matches!(*mode, CameraMode::Chase)
     {
         *mode = CameraMode::FirstPerson;
-        chase.pitch = 0.0;
+        chase.pitch = first_person_default_pitch();
     }
 
     if transition.t >= 1.0 {
@@ -684,28 +716,25 @@ pub fn firstperson_camera_system(
     cutscene: Res<crate::cutscene::CutsceneMode>,
     chase: Res<ChaseCamera>,
     step: Res<CameraStepSmoothing>,
-    q_self: Query<(&Transform, Option<&BakedActor>), (With<IsSelf>, Without<OperatorCamera>)>,
+    q_self: Query<
+        (&Transform, Option<&StandingCameraLocator>),
+        (With<IsSelf>, Without<OperatorCamera>),
+    >,
     mut q_cam: Query<&mut Transform, (With<OperatorCamera>, Without<IsSelf>)>,
 ) {
     if cutscene.camera_locked || !matches!(*mode, CameraMode::FirstPerson) {
         return;
     }
-    let Ok((self_t, baked)) = q_self.single() else {
+    let Ok((self_t, locator)) = q_self.single() else {
         return;
     };
     let Ok(mut cam_t) = q_cam.single_mut() else {
         return;
     };
 
-    let eye = self_t.translation + Vec3::Y * (first_person_eye_y(baked) - step.offset);
-    let cos_p = chase.pitch.cos();
-    let look_dir = Vec3::new(
-        -chase.yaw.sin() * cos_p,
-        chase.pitch.sin(),
-        -chase.yaw.cos() * cos_p,
-    );
-    cam_t.translation = eye;
-    cam_t.look_at(eye + look_dir, Vec3::Y);
+    let pose = first_person_pose(self_t, locator, step.offset, chase.yaw, chase.pitch);
+    cam_t.translation = pose.translation;
+    cam_t.rotation = pose.rotation;
 }
 
 pub fn self_visibility_for_camera_mode_system(
@@ -726,7 +755,7 @@ pub fn self_visibility_for_camera_mode_system(
 pub fn toggle_camera_mode(mode: &mut CameraMode, chase: &mut ChaseCamera) {
     *mode = match *mode {
         CameraMode::Chase => {
-            chase.pitch = 0.0;
+            chase.pitch = first_person_default_pitch();
             CameraMode::FirstPerson
         }
         CameraMode::FirstPerson => {
@@ -754,6 +783,49 @@ pub fn heading_for_yaw(yaw: f32) -> u8 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn first_person_pose_uses_body_facing_and_authored_rise() {
+        let locator = StandingCameraLocator { rise: Some(1.81) };
+        for heading in [0, 64, 128, 192] {
+            let body = Transform::from_xyz(3.0, 4.0, 5.0)
+                .with_rotation(crate::scene::heading_to_quat(heading));
+            let yaw = yaw_for_heading(heading);
+            let pose = first_person_pose(
+                &body,
+                Some(&locator),
+                0.1,
+                yaw,
+                first_person_default_pitch(),
+            );
+            let expected_eye = body.translation - body.rotation * Vec3::X * 0.5 + Vec3::Y * 1.5471;
+            assert!((pose.translation - expected_eye).length() < 1e-5);
+            let forward = *pose.forward();
+            assert!((forward.y + 0.049937617).abs() < 1e-6);
+            assert!(
+                Vec3::new(forward.x, 0.0, forward.z)
+                    .normalize()
+                    .dot(body.rotation * Vec3::X)
+                    > 0.99999
+            );
+            let turned = first_person_pose(&body, Some(&locator), 0.1, yaw + 0.7, 0.2);
+            assert_eq!(turned.translation, pose.translation);
+            assert!((turned.forward().y - 0.2_f32.sin()).abs() < 1e-6);
+        }
+    }
+
+    #[test]
+    fn first_person_height_uses_locator_scale_without_mesh_bounds() {
+        let locator = StandingCameraLocator { rise: Some(1.68) };
+        let body = Transform::from_scale(Vec3::splat(1.2));
+        let eye = first_person_eye(&body, Some(&locator), 0.0);
+        assert!((eye.y - 1.68 * 0.91 * 1.2).abs() < 1e-6);
+        assert_eq!(first_person_eye_y(None), FIRST_PERSON_FALLBACK_EYE_Y);
+        assert_eq!(
+            first_person_eye_y(Some(&StandingCameraLocator::default())),
+            FIRST_PERSON_FALLBACK_EYE_Y
+        );
+    }
 
     #[test]
     fn locked_cutscene_preserves_pose_in_first_person() {
@@ -903,7 +975,7 @@ mod tests {
         };
         toggle_camera_mode(&mut mode, &mut chase);
         assert_eq!(mode, CameraMode::FirstPerson);
-        assert_eq!(chase.pitch, 0.0, "FP entry resets pitch to level");
+        assert_eq!(chase.pitch, first_person_default_pitch());
 
         chase.pitch = -0.7;
         toggle_camera_mode(&mut mode, &mut chase);
@@ -915,7 +987,7 @@ mod tests {
         );
 
         toggle_camera_mode(&mut mode, &mut chase);
-        assert_eq!(chase.pitch, 0.0, "FP re-entry still resets pitch");
+        assert_eq!(chase.pitch, first_person_default_pitch());
         chase.pitch = 1.5;
         toggle_camera_mode(&mut mode, &mut chase);
         assert_eq!(chase.pitch, ChaseCamera::PITCH_MAX);
