@@ -18,7 +18,9 @@ During cold Readability arrival, the matched model draw set changed from zero to
 
 During the first 15 observed actor frames, those opaque meshes target an actor intermediate surface. A full-screen quad fades the finished image into the scene. Composite vertex alpha advances from 8 to 120 in increments of 8, with doubled modulation and source-alpha blending. The next frame draws the actor directly into the scene. This resolves self-occlusion before applying appearance opacity.
 
-The saved draw logs contain two scene-target composites on the first frame of each fully captured fade, then one per frame. This occurs in cold frames 531–545 and warm frames 527–541, 954–968, and 1119–1133. Both first-frame calls use vertex alpha 8. Their call paths differ. These are draw submissions, not proof that both contributions survive in the final image. Target clears, intermediate reuse, and presentation boundaries require observation before choosing an effective opacity curve.
+The saved draw logs contain two scene-target composites on the first frame of each fully captured fade, then one per frame. This occurs in cold frames 531–545 and warm frames 527–541, 954–968, and 1119–1133. Both first-frame calls use vertex alpha 8. These are draw submissions, not proof that both contributions survive in the final image. The logger's `stack` field scans guest memory for plausible return addresses; it does not establish a validated call path.
+
+In cold frame 531 and warm frame 527, no intermediate-target draw separates the two composites. Replacement frames 954 and 1119 contain two intervening draws to that target, using a texture outside the matched actor's six-texture set. Those frames therefore cannot establish an unchanged source image between composites. The logs omit clears and copies. Record target mutations, presentation boundaries, and actor identity before choosing an effective opacity curve or assigning both composites to one actor.
 
 The Home Point capture exercised a non-humanoid model with authored additive generators. Its generated geometry remains separate from ordinary mesh arrival.
 
