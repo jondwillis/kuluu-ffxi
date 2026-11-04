@@ -365,10 +365,6 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         plugins = plugins.set(gpu_timing_render_plugin());
     }
     let mut plugin_group = plugins.build().disable::<LogPlugin>();
-    // Local verification can omit hardware discovery when a controller produces invalid input.
-    if std::env::var_os("KULUU_DISABLE_GAMEPAD").is_some() {
-        plugin_group = plugin_group.disable::<bevy::gilrs::GilrsPlugin>();
-    }
     // Pipelined rendering (Bevy's macOS default) overlaps the render sub-app with the next
     // frame's main-world update. The render sub-app's rprep+rgraph is ~21ms here (rgraph alone
     // ~16ms of CPU command-encode/submit that is resolution- and vsync-independent — not

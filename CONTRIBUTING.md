@@ -3,19 +3,6 @@
 Follow [AGENTS.md](AGENTS.md) for task tracking, reference evidence, verification, and source ownership.
 Use `python3 scripts/cargo.py` for local Cargo commands.
 
-## Local testing without a hardware gamepad
-
-Set `KULUU_DISABLE_GAMEPAD` to omit hardware controller discovery and polling:
-
-```sh
-KULUU_DISABLE_GAMEPAD=1 python3 scripts/run-client.py
-```
-
-Keyboard, mouse, and test-only virtual input remain available.
-Use this workaround when USB Switch Pro phantom input interrupts local testing.
-Remove the variable when testing a corrected upstream backend.
-The default launch continues to use Bevy's standard Gilrs backend.
-
 ## Optional DLSS and neural uplift builds
 
 Default builds omit DLSS and neural uplift.
