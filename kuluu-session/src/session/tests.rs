@@ -5521,3 +5521,38 @@ fn item_transfer_packs_the_offer() {
     assert!(build_subpacket_item_transfer(0, 1, 1, &[]).is_err());
     assert!(build_subpacket_item_transfer(0, 1, 1, &[(1, 1); 10]).is_err());
 }
+
+#[test]
+fn login_preserves_local_player_size_without_interpreting_other_flags() {
+    for (mask, expected) in [
+        (1, Some(0)),
+        (2, Some(1)),
+        (4, Some(2)),
+        (0, None),
+        (3, None),
+        (8, None),
+    ] {
+        for gender in [0, 0x80] {
+            let mut body = [0u8; 48];
+            let flags = ((mask | gender) << 8) | 0x55u32;
+            body[28..32].copy_from_slice(&flags.to_le_bytes());
+            let login = ffxi_proto::decode::ServerLogin::decode(&body).unwrap();
+            assert_eq!(login.graph_size(), expected);
+            let events = sub_packet_events(ffxi_proto::map::s2c::LOGIN, &body);
+            let entity = events
+                .iter()
+                .find_map(|event| match event {
+                    AgentEvent::EntityUpserted { entity, .. } => Some(entity),
+                    _ => None,
+                })
+                .expect("local player seeded from LOGIN");
+            assert_eq!(
+                entity.char_flags,
+                expected.map(|graph_size| ffxi_proto::decode::CharFlags {
+                    graph_size,
+                    ..Default::default()
+                })
+            );
+        }
+    }
+}

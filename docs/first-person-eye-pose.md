@@ -101,3 +101,37 @@ Return still used approximately 0.35 seconds; its separate unresolved timing rem
 Seventy native camera-related tests, 48 render camera tests, and the dedicated first-person lock test passed with the combined source snapshot.
 Matched live lock and movement cases, other shapes, and the conditional height cap remain unverified.
 The combined source identities and captures are recorded under `artifacts/first-person-pose-20261103/combined/`.
+
+## Playable-character size
+
+Medium Galka's authored CIB scale is 96%; large Galka uses 100%.
+Repeated reference entries approach eye rises of 2.00928 and 2.093 yalms, respectively.
+These values equal the authored 2.30-yalm locator multiplied by the size scale and then 0.91.
+The trajectory estimates use the previously measured 0.765625 residual per 30 Hz sample.
+The final stopped poses retain a small transition residual; that residual is not an additional eye offset.
+Large Galka disproves an unconditional two-yalm cap for the tested standing PC path.
+Other actor-family predicates remain unresolved.
+
+Native PC preparation previously discarded `GraphSize` and forced model scale to one.
+The correction preserves size through actor requests and cache keys, then uses the race CIB scale table.
+Prepared geometry, bounds, and locators share that scale; the chase anchor still uses the raw authored skeleton span.
+Mounted riders retain their existing scale policy until a separate observation establishes it.
+
+The local player's LOGIN packet carries size as a one-hot mask, distinct from ordinary CHAR_PC flags.
+Native login previously dropped this field, and the server does not send the player its own CHAR_PC update.
+The first scaled build therefore selected small Galka for both requested sizes, producing a 1.92556-yalm eye rise.
+LOGIN now seeds the semantic size index while leaving unrelated flag meanings untouched.
+Malformed or absent size masks remain unknown.
+
+The Galka trials caused server validation to remove incompatible Hume armor.
+Interpret these observations as unarmored after validation; original appearance, equipment, HP, position, and inventory were restored afterward.
+The evidence includes both repeated trajectories and a retail-DAT probe separating authored CIB scale from animated root transforms.
+
+After the LOGIN correction, two native entries per shape reached 2.00928 yalms for medium Galka and 2.09300 for large Galka.
+The original medium Hume remained at 1.64710 yalms in both entries.
+All six endpoints met the 0.03-yalm position and 0.005-radian pitch tolerances against their matched reference captures.
+Rendered comparisons checked camera geometry; differing world times exclude lighting acceptance.
+All native trials exited normally and restored complete character state.
+Results and source identities are recorded in `artifacts/first-person-pose-20261103/pc-size-verification.json` and the linked capture directories.
+
+The size correction does not resolve return timing, live lock and movement acceptance, or unobserved mount and actor-family height policies.

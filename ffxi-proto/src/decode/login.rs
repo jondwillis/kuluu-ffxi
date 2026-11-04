@@ -214,6 +214,17 @@ impl ZoneInVoyage {
 }
 
 impl ServerLogin {
+    /// LOGIN carries size as a one-hot mask, unlike CHAR_PC's two-bit index.
+    /// Gender and mount bits in the same word do not select a model scale.
+    pub fn graph_size(&self) -> Option<u8> {
+        match (self.pos_head.flags1 >> 8) & 0x7f {
+            1 => Some(0),
+            2 => Some(1),
+            4 => Some(2),
+            _ => None,
+        }
+    }
+
     pub(crate) const SIZE: usize = 48;
 
     pub(crate) const MUSIC_NUM_OFFSET: usize = 0x52;

@@ -49,6 +49,7 @@ use crate::skinned_ffxi_material::{
 pub enum ActorSubject {
     Pc {
         race: u8,
+        graph_size: u8,
         /// Loads the race's mount-pose animation DAT alongside the usual motion
         /// ones, which is where a rider's `chi?` seat and the other mount poses
         /// live (research/xim poc/Model.kt, PcModel.getMountAnimationResource).
@@ -436,8 +437,8 @@ pub struct PreparedActor {
     pub loaded: LoadedActor,
     parts: PreparedParts,
 
-    /// The model's transform scale, resolved once at load time. 1.0 for PCs and mounts;
-    /// the Cib Info `scale` byte divided by 100 for NPC models (see kick_load_actor_tasks).
+    /// Resolved model scale shared by mesh preparation, posed geometry, and locator metadata.
+    /// Mount and rider scaling retain their separate, currently unscaled policy.
     pub scale: f32,
 }
 
@@ -522,6 +523,7 @@ pub enum ActorPrepKey {
     },
     Pc {
         race: u8,
+        graph_size: u8,
         mounted: bool,
         equipment: Vec<u32>,
         body: Option<u32>,
@@ -531,6 +533,19 @@ pub enum ActorPrepKey {
         mipmaps: bool,
         anisotropy: u16,
     },
+}
+
+fn actor_model_scale(subject: &ActorSubject, cib: Option<Cib>) -> f32 {
+    let graph_size = match subject {
+        ActorSubject::Npc { graph_size, .. }
+        | ActorSubject::Pc {
+            graph_size,
+            mounted: false,
+            ..
+        } => *graph_size,
+        ActorSubject::Pc { mounted: true, .. } | ActorSubject::Mount { .. } => return 1.0,
+    };
+    cib.map_or(1.0, |cib| cib.scale_factor(graph_size))
 }
 
 fn prep_key(subject: &ActorSubject, q: crate::zone_texture::TextureQuality) -> ActorPrepKey {
@@ -551,6 +566,7 @@ fn prep_key(subject: &ActorSubject, q: crate::zone_texture::TextureQuality) -> A
         },
         ActorSubject::Pc {
             race,
+            graph_size,
             mounted,
             equipment,
             body,
@@ -559,6 +575,7 @@ fn prep_key(subject: &ActorSubject, q: crate::zone_texture::TextureQuality) -> A
             sub_model,
         } => ActorPrepKey::Pc {
             race: *race,
+            graph_size: *graph_size,
             mounted: *mounted,
             equipment: equipment.clone(),
             body: *body,
@@ -1094,9 +1111,7 @@ pub fn load_pc_with_sub_model(
     let mut textures = Vec::new();
     let mut anim_dirs = vec![ResourceDir::from_bytes(skel_bytes.clone())];
 
-    // The race skeleton DAT's Info chunk is the PC's movement info: retail copies its
-    // movementType but drops the scale byte (research/xim poc/Model.kt PcModel.getMovementInfo),
-    // so a PC never renders at the race CIB's 82-95 percent.
+    // The race skeleton supplies movement metadata and the authored size-class scale table.
     let race_cib;
     {
         let dir = ResourceDir::from_bytes(skel_bytes.clone());
@@ -5179,22 +5194,10 @@ pub fn kick_load_actor_tasks(
             continue;
         }
         let subject = req.subject.clone();
-        // The model's four authored CIB scales are selected by the entity's
-        // GraphSize (research/XIClient/src/XIClient/source/World/Actor/
-        // SkeletalMeshActor.cpp SkeletalMeshActor::GetCibScaleIndex, resolved by
-        // research/XIClient/src/XIClient/source/CYy/Model/KzCibCollect.cpp
-        // KzCibCollect::GetScale). PC and mount models take no scale here: their
-        // CibCollect is merged from equipment CIBs, which this path does not
-        // build. The chosen value bakes the bind pose/bounds here and rides
-        // along to spawn_live_actor's per-frame RootTransform, so both see one
-        // number.
-        let npc_graph_size = match subject {
-            ActorSubject::Npc { graph_size, .. } => Some(graph_size),
-            _ => None,
-        };
         let root_arc = actor_root.0.clone();
         let task = AsyncComputeTaskPool::get().spawn(async move {
             let root = resolve_actor_root(root_arc)?;
+            let scale_subject = subject.clone();
             let mut loaded = match subject {
                 ActorSubject::Mount { race } => load_mount_race(&root, race),
                 ActorSubject::Npc { file_id, .. } => load_npc(&root, file_id),
@@ -5206,6 +5209,7 @@ pub fn kick_load_actor_tasks(
                     main_weapon,
                     sub_weapon,
                     sub_model,
+                    ..
                 } => load_pc_with_sub_model(
                     &root,
                     race,
@@ -5217,10 +5221,7 @@ pub fn kick_load_actor_tasks(
                     sub_model,
                 ),
             }?;
-            let scale = match (npc_graph_size, loaded.cib) {
-                (Some(graph_size), Some(cib)) => cib.scale_factor(graph_size),
-                _ => 1.0,
-            };
+            let scale = actor_model_scale(&scale_subject, loaded.cib);
             let (texture_names, images) =
                 split_actor_textures(std::mem::take(&mut loaded.textures), quality);
             let parts = prepare_actor_parts(&loaded, texture_names, 0.0, scale);
@@ -7114,6 +7115,51 @@ mod actor_texture_tests {
             (4, 1),
             "build_actor_children zips names against handles and zip truncates \
              silently, so a drift here renders the wrong texture, not an error"
+        );
+    }
+
+    #[test]
+    fn pc_size_selects_authored_scale_and_separates_cached_appearances() {
+        let pc = |graph_size, mounted| ActorSubject::Pc {
+            race: 8,
+            graph_size,
+            mounted,
+            equipment: Vec::new(),
+            body: None,
+            main_weapon: None,
+            sub_weapon: None,
+            sub_model: None,
+        };
+        let mut bytes = [0xff; ffxi_dat::cib::CIB_LEN];
+        bytes[0x0a..0x0e].copy_from_slice(&[92, 96, 100, 1]);
+        let cib = Cib::parse(*b"info", &bytes).unwrap();
+        let quality = crate::zone_texture::TextureQuality::default();
+        for (size, expected) in [(0, 0.92), (1, 0.96), (2, 1.0)] {
+            let subject = pc(size, false);
+            assert!((actor_model_scale(&subject, Some(cib)) - expected).abs() < 1e-6);
+            assert_eq!(actor_model_scale(&subject, None), 1.0);
+            assert_eq!(actor_model_scale(&pc(size, true), Some(cib)), 1.0);
+            for other in 0..=2 {
+                assert_eq!(
+                    prep_key(&subject, quality) == prep_key(&pc(other, false), quality),
+                    size == other
+                );
+            }
+        }
+        assert_eq!(
+            actor_model_scale(&ActorSubject::Mount { race: 1 }, Some(cib)),
+            1.0
+        );
+        assert!(
+            (actor_model_scale(
+                &ActorSubject::Npc {
+                    file_id: 1,
+                    graph_size: 0
+                },
+                Some(cib)
+            ) - 0.92)
+                .abs()
+                < 1e-6
         );
     }
 
@@ -13984,6 +14030,7 @@ mod actor_dat_root_tests {
             entity_id,
             subject: ActorSubject::Pc {
                 race: 1,
+                graph_size: 1,
                 mounted: false,
                 equipment: Vec::new(),
                 body: None,

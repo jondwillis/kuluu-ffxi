@@ -325,6 +325,7 @@ pub fn dispatch_look_driven_models(
                 entity_id: we.id,
                 subject: crate::ffxi_actor_render::ActorSubject::Pc {
                     race,
+                    graph_size,
                     mounted,
                     equipment: equipment.clone(),
                     // Slot 2 is the body (SkeletalMeshActor.cpp SkeletalMeshActor::SetEquipModel takes
@@ -495,6 +496,110 @@ mod tests {
                 (6, 0, &[(22952, 32)]),
             ],
         )
+    }
+
+    #[test]
+    fn pc_graph_size_change_redispatches_without_a_look_change() {
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let fixture = fixture("pc-size-dispatch");
+        let look = EntityLook::Equipped {
+            face: 0,
+            race: 1,
+            head: 0,
+            body: 0,
+            hands: 0,
+            legs: 0,
+            feet: 0,
+            main: 0,
+            sub: 0,
+            ranged: 0,
+        };
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .init_resource::<TrackedEntities>()
+            .init_resource::<GraphicsSettings>()
+            .insert_resource(crate::dat_root::SharedDatRoot(Some(std::sync::Arc::new(
+                root,
+            ))))
+            .insert_resource(ActionMainDll(Some(std::sync::Arc::new(
+                MainDll::load(&fixture.dir).unwrap(),
+            ))))
+            .add_message::<LoadMmbRequest>()
+            .add_message::<crate::ffxi_actor_render::LoadActorRequest>()
+            .add_systems(Update, dispatch_look_driven_models);
+        let wire = app
+            .world_mut()
+            .spawn((
+                WorldEntity {
+                    id: 1,
+                    act_index: 1,
+                    kind: kuluu_snapshot::EntityKind::Pc,
+                },
+                LookComp(look),
+            ))
+            .id();
+        app.world_mut()
+            .resource_mut::<TrackedEntities>()
+            .by_id
+            .insert(1, wire);
+        let entity = kuluu_snapshot::Entity {
+            id: 1,
+            act_index: 1,
+            kind: kuluu_snapshot::EntityKind::Pc,
+            name: None,
+            pos: kuluu_snapshot::Vec3 {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            heading: 0,
+            hp_pct: None,
+            bt_target_id: 0,
+            face_target: 0,
+            name_vis: None,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: Some(look),
+            animation: 0,
+            animationsub: 0,
+            mount: None,
+            status: 0,
+            char_flags: Default::default(),
+            monstrosity: false,
+        };
+        {
+            let mut state = app.world_mut().resource_mut::<SceneState>();
+            state.snapshot.zone_id = Some(231);
+            state.snapshot.entities.push(entity);
+            state.dirty = true;
+        }
+        for (size, expected_count) in [(1, 1), (1, 0), (2, 1)] {
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .entities[0]
+                .char_flags
+                .graph_size = size;
+            app.update();
+            let requests: Vec<_> = app
+                .world_mut()
+                .resource_mut::<Messages<crate::ffxi_actor_render::LoadActorRequest>>()
+                .drain()
+                .collect();
+            assert_eq!(requests.len(), expected_count);
+            if let Some(request) = requests.first() {
+                assert!(
+                    matches!(request.subject, crate::ffxi_actor_render::ActorSubject::Pc { graph_size, .. } if graph_size == size)
+                );
+            }
+            assert_eq!(
+                app.world().get::<EntityModel>(wire).unwrap().graph_size,
+                size
+            );
+        }
     }
 
     #[test]

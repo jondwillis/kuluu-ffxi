@@ -1193,7 +1193,10 @@ fn handle_sub_packet(
 
                             look: login.look,
                             npc_state: None,
-                            char_flags: None,
+                            char_flags: login.graph_size().map(|graph_size| decode::CharFlags {
+                                graph_size,
+                                ..Default::default()
+                            }),
                             status: 0,
                             mount_id: None,
                             monstrosity: None,
