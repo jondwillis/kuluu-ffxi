@@ -98,6 +98,24 @@ Excluding that single retransmission yields 596 exact countdowns and maximum pos
 The original callback records and the exclusion remain in the capture artifacts.
 This does not justify ignoring fresh position packets merely because their coordinates or counters repeat.
 
+## Arrival expiry and locomotion publication
+
+`npc-patrol-wrap-reference-v7` replayed incoming position updates only inside an owned reference client.
+The probe temporarily blocked real packets for the subject; it changed no server entity.
+Inputs, acknowledgement samples, bounded motion-track reads, and cleanup records remain with the capture.
+
+The controlled transition from counter 8152 to 13 produced a 21-tick arrival budget.
+Twelve sampled countdowns matched exactly, with maximum point error below 0.000500 yalm.
+The walk layer remained present through two stationary samples at countdowns -1 and zero.
+No idle layer appeared before the next position update resumed movement.
+After that update's later arrival, an idle layer appeared alongside the outgoing walk layer.
+
+The corrected native timing trial selected idle for 0.074227 seconds at a natural transition between the same counter values.
+Other complete idle intervals exceeded three seconds; no other short idle appeared in that trial.
+Matching arrival positions and countdowns therefore does not establish motion-layer parity.
+The phase and inputs of locomotion selection need separate observation before changing motion publication.
+These observations do not justify an arbitrary idle delay or velocity threshold.
+
 ## Implementation boundary
 
 The existing arrival policy lives in `combat_stance::EntityPrediction` and `predict_entities_system`.
