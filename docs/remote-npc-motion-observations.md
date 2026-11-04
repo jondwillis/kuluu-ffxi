@@ -78,6 +78,26 @@ For the recorded patrol replay, require exact countdown agreement and maximum po
 Keep native legacy policies available for unobserved entity classes and unsupported arrival branches.
 Verify normal walking, actual stops, repeated position updates, counter reset, and counter wrap before claiming acceptance.
 
+## Pose selector and arrival ownership
+
+`npc-patrol-selector-reference-v6` captured the subject's spawn before collecting 600 identity-checked, event-free samples.
+The spawn packet included the General block and raw sub-animation selector 5.
+The capture then recorded 31 position packets, 411 distinct sampled positions, and 426 frames containing `wlk0`.
+Effective baseline enhancements remained disabled, with the same executable and game identities as the countdown capture.
+
+The native activation diagnostic independently found selector 5, an equipped race-5 look, valid advancing position stamps, and no mount.
+A guard based on the actor's special-pose routine rejected that otherwise supported patrol.
+Pose selection must therefore remain separate from arrival eligibility.
+The arrival plugin must not suppress this observed movement because a pose routine is selected.
+This correction does not specify new pose behavior or establish every NPC selector's visual fidelity.
+
+The passive callback also reported one byte-identical retransmission with the same subpacket sequence.
+The reference countdown continued through that callback without restarting.
+The addon observes decrypted packets before the game's acceptance path; callback count is not accepted-update count.
+Excluding that single retransmission yields 596 exact countdowns and maximum position error of 0.000752 yalm.
+The original callback records and the exclusion remain in the capture artifacts.
+This does not justify ignoring fresh position packets merely because their coordinates or counters repeat.
+
 ## Implementation boundary
 
 The existing arrival policy lives in `combat_stance::EntityPrediction` and `predict_entities_system`.
