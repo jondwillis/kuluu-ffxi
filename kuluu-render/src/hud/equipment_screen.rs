@@ -1,3 +1,4 @@
+mod captions;
 mod memory;
 mod ordering;
 mod wardrobe_badges;
@@ -176,6 +177,7 @@ impl Plugin for EquipmentUiPlugin {
         pointer::install(app);
         ordering::install(app);
         wardrobe_badges::install(app);
+        captions::install(app);
         app.add_message::<super::menu::MenuRowActivated>()
             .add_systems(self.spawn_schedule, spawn_equipment_screen)
             .add_systems(

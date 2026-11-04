@@ -2,6 +2,9 @@
 //! Backed by ffxi_dat::ui_element; mirrors the item/status icon caches
 //! (hud/item_dat_root.rs, hud/status_ribbon.rs).
 
+mod layered;
+pub use layered::UiLayeredAdditiveMaterial;
+
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -144,24 +147,27 @@ impl UiMaterial for UiAdditiveMaterial {
     }
 
     fn specialize(descriptor: &mut RenderPipelineDescriptor, _key: UiMaterialKey<Self>) {
-        let Some(fragment) = descriptor.fragment.as_mut() else {
-            return;
-        };
-        for target in fragment.targets.iter_mut().flatten() {
-            target.blend = Some(BlendState {
-                // The shader applies alpha itself (ui_additive.wesl).
-                color: BlendComponent {
-                    src_factor: BlendFactor::One,
-                    dst_factor: BlendFactor::One,
-                    operation: BlendOperation::Add,
-                },
-                alpha: BlendComponent {
-                    src_factor: BlendFactor::Zero,
-                    dst_factor: BlendFactor::One,
-                    operation: BlendOperation::Add,
-                },
-            });
-        }
+        specialize_additive(descriptor);
+    }
+}
+
+fn specialize_additive(descriptor: &mut RenderPipelineDescriptor) {
+    let Some(fragment) = descriptor.fragment.as_mut() else {
+        return;
+    };
+    for target in fragment.targets.iter_mut().flatten() {
+        target.blend = Some(BlendState {
+            color: BlendComponent {
+                src_factor: BlendFactor::One,
+                dst_factor: BlendFactor::One,
+                operation: BlendOperation::Add,
+            },
+            alpha: BlendComponent {
+                src_factor: BlendFactor::Zero,
+                dst_factor: BlendFactor::One,
+                operation: BlendOperation::Add,
+            },
+        });
     }
 }
 
@@ -562,10 +568,14 @@ pub struct UiElementAtlasPlugin;
 impl Plugin for UiElementAtlasPlugin {
     fn build(&self, app: &mut App) {
         embedded_asset!(app, "ui_additive.wesl");
+        embedded_asset!(app, "ui_layered_additive.wesl");
         app.init_resource::<UiElementDatRoot>()
             .init_resource::<UiElementAtlas>();
         if !app.is_plugin_added::<UiMaterialPlugin<UiAdditiveMaterial>>() {
             app.add_plugins(UiMaterialPlugin::<UiAdditiveMaterial>::default());
+        }
+        if !app.is_plugin_added::<UiMaterialPlugin<UiLayeredAdditiveMaterial>>() {
+            app.add_plugins(UiMaterialPlugin::<UiLayeredAdditiveMaterial>::default());
         }
     }
 }
