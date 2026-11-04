@@ -328,3 +328,37 @@ Evidence is under `target-anchor-mobs-reference-v3` and `target-anchor-mobs-refe
 Each trial records the pinned executable identity, baseline settings, retail assets, and target identities.
 The controlled trial temporarily used GM5 and exited normally.
 Its wrapper restored GM0 and the exact original character position.
+
+### NPC motion-family selection
+
+The remaining male-NPC anchor error comes with different loaded idle data.
+A reference probe compared motion headers and 106-byte prefixes against independently read retail DAT chunks.
+It normalized only the opened flag and the frame-count decrement performed during resource loading.
+These prefixes identify candidate resources; they are not full-payload hash comparisons.
+
+| Reference target | Idle family | Matching DAT candidates | Loaded frame count | Timing |
+| --- | --- | --- | ---: | ---: |
+| Guilerme | NPC, Elvaan male | 32618 for `idl0`/`idl1`; 32682 for `idl2` | 14 | 0.3 |
+| Matildie | NPC, Elvaan female | 32619 for `idl0`/`idl1`; 32683 for `idl2` | 14 | 0.3 |
+| Phantom gems Box | Standard, Elvaan male | 13424; 13425 or 13426; 13428 | 16 | 0.25 |
+
+All three use unit model scale, no explicit anchor override, and idle tracks at unit speed and weight.
+Their model origins match their public entity positions.
+The reference reports no active procedural look target for these captures.
+
+The observed motion-family selector is one for Matildie, Anilla, Guilerme, Anieuvansand, and Phairupegiont.
+It is zero for Phantom gems Box and Home Point #2.
+The NPC-family actors retain the race-relative motion index: two for Elvaan male and three for Elvaan female.
+The native loader currently loses this distinction and supplies standard race motions to every equipped actor.
+Entity kind or character name cannot replace the missing selector.
+
+For ordinary non-monster, non-pet records, the packet appearance field supplies this selector.
+Its low two bits occupy bits 16–17 of the final 32-bit General appearance word.
+A reference-local appearance override can replace that value; it is a separate, unobserved runtime capability.
+The implementation must preserve the wire selector through session state and actor preparation keys.
+Changing it must reload the motion family while preserving the authored model, equipment, and scale.
+Standard-family actors must keep their current motions.
+
+Evidence is under `target-anchor-motion-payload-reference` and `target-anchor-family-selection-reference`.
+The latter records effective selection for all seven targets.
+Both reference trials exited normally and restored the exact original character position and GM level.
