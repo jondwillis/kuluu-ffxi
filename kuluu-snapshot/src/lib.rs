@@ -116,7 +116,8 @@ use serde::{Deserialize, Serialize};
 // v5: InventoryItem.charges_remaining + next_use_vana_ts (item recast/charges).
 // v4: SceneSnapshot.delivery_box (dedicated delivery screen) + ViewerCommand::DeliveryBox
 // (postcard frames are not self-describing, so any shape change bumps this).
-pub const PROTOCOL_VERSION: u32 = 48;
+// v49: CharFlags.npc_motion preserves the authored NPC motion-family selection.
+pub const PROTOCOL_VERSION: u32 = 49;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -360,6 +361,9 @@ pub struct CharFlags {
     pub gm_level: u8,
     pub bazaar: bool,
     pub graph_size: u8,
+    /// Authored NPC motions replace the standard race motions when selected.
+    #[serde(default)]
+    pub npc_motion: bool,
     pub linkshell_color: [u8; 3],
     pub charm: bool,
     pub gm_icon: bool,
@@ -2619,7 +2623,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 48;
+        const VERSION: u32 = 49;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -2761,6 +2765,7 @@ mod tests {
         snapshot.zone_generation = 128;
         snapshot.entities[0].char_flags.untargetable = true;
         snapshot.entities[0].char_flags.graph_size = 3;
+        snapshot.entities[0].char_flags.npc_motion = true;
         snapshot.entities[0].name_vis = Some(0x08);
         snapshot.death_menu_offer = Some(DeathMenuOffer::Tractor);
         let bytes = postcard::to_allocvec(&Frame::Snapshot(Box::new(snapshot))).unwrap();
@@ -2770,6 +2775,7 @@ mod tests {
         assert_eq!(decoded.zone_generation, 128);
         assert!(decoded.entities[0].char_flags.untargetable);
         assert_eq!(decoded.entities[0].char_flags.graph_size, 3);
+        assert!(decoded.entities[0].char_flags.npc_motion);
         assert_eq!(decoded.entities[0].name_vis, Some(0x08));
         assert_eq!(decoded.chat[0].text, "hi");
         assert_eq!(decoded.death_menu_offer, Some(DeathMenuOffer::Tractor));

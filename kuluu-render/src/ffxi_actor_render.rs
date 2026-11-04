@@ -50,6 +50,7 @@ pub enum ActorSubject {
     Pc {
         race: u8,
         graph_size: u8,
+        npc_motion: bool,
         /// Loads the race's mount-pose animation DAT alongside the usual motion
         /// ones, which is where a rider's `chi?` seat and the other mount poses
         /// live (research/xim poc/Model.kt, PcModel.getMountAnimationResource).
@@ -524,6 +525,7 @@ pub enum ActorPrepKey {
     Pc {
         race: u8,
         graph_size: u8,
+        npc_motion: bool,
         mounted: bool,
         equipment: Vec<u32>,
         body: Option<u32>,
@@ -567,6 +569,7 @@ fn prep_key(subject: &ActorSubject, q: crate::zone_texture::TextureQuality) -> A
         ActorSubject::Pc {
             race,
             graph_size,
+            npc_motion,
             mounted,
             equipment,
             body,
@@ -576,6 +579,7 @@ fn prep_key(subject: &ActorSubject, q: crate::zone_texture::TextureQuality) -> A
         } => ActorPrepKey::Pc {
             race: *race,
             graph_size: *graph_size,
+            npc_motion: *npc_motion,
             mounted: *mounted,
             equipment: equipment.clone(),
             body: *body,
@@ -1348,6 +1352,63 @@ pub fn load_pc_with_sub_model(
         weapon_handles,
         engage_routines,
     })
+}
+
+/// Loads the selected motion family while retaining the model's standard action resources.
+#[allow(clippy::too_many_arguments)]
+pub fn load_pc_with_motion_family(
+    root: &DatRoot,
+    race: u8,
+    mounted: bool,
+    equipment: &[u32],
+    body: Option<u32>,
+    main_weapon: Option<u32>,
+    sub_weapon: Option<u32>,
+    sub_model: Option<u16>,
+    npc_motion: bool,
+) -> Result<LoadedActor, String> {
+    let mut loaded = load_pc_with_sub_model(
+        root,
+        race,
+        mounted,
+        equipment,
+        body,
+        main_weapon,
+        sub_weapon,
+        sub_model,
+    )?;
+    if !npc_motion || mounted || !(1..=8).contains(&race) {
+        return Ok(loaded);
+    }
+    let waist = body
+        .and_then(|file| read_dat(root, file))
+        .map(ResourceDir::from_bytes)
+        .and_then(|dir| dir.first_cib())
+        .map_or(1, |info| (info.body_armour_waist as i8).max(1));
+    let index = u32::from(race - 1);
+    let mut dirs = Vec::new();
+    for file in [
+        32616 + index,
+        if waist == 1 {
+            32648 + index
+        } else {
+            32680 + index
+        },
+    ] {
+        let bytes = read_dat(root, file).ok_or_else(|| format!("missing NPC motion DAT {file}"))?;
+        dirs.push(ResourceDir::from_bytes(bytes));
+    }
+    let mut motions = dedup_clips(dirs.iter());
+    let overrides: std::collections::HashSet<_> = motions.iter().map(|clip| clip.id).collect();
+    motions.extend(
+        loaded
+            .animations
+            .iter()
+            .filter(|clip| !overrides.contains(&clip.id))
+            .cloned(),
+    );
+    loaded.animations = Arc::new(motions);
+    Ok(loaded)
 }
 
 fn is_occluded(buffer: &MeshBuffer, occlusion: &std::collections::HashSet<u8>) -> bool {
@@ -5209,8 +5270,9 @@ pub fn kick_load_actor_tasks(
                     main_weapon,
                     sub_weapon,
                     sub_model,
+                    npc_motion,
                     ..
-                } => load_pc_with_sub_model(
+                } => load_pc_with_motion_family(
                     &root,
                     race,
                     mounted,
@@ -5219,6 +5281,7 @@ pub fn kick_load_actor_tasks(
                     main_weapon,
                     sub_weapon,
                     sub_model,
+                    npc_motion && !mounted,
                 ),
             }?;
             let scale = actor_model_scale(&scale_subject, loaded.cib);
@@ -7123,6 +7186,7 @@ mod actor_texture_tests {
         let pc = |graph_size, mounted| ActorSubject::Pc {
             race: 8,
             graph_size,
+            npc_motion: false,
             mounted,
             equipment: Vec::new(),
             body: None,
@@ -14031,6 +14095,7 @@ mod actor_dat_root_tests {
             subject: ActorSubject::Pc {
                 race: 1,
                 graph_size: 1,
+                npc_motion: false,
                 mounted: false,
                 equipment: Vec::new(),
                 body: None,

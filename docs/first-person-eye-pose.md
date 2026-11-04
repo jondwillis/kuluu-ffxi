@@ -362,3 +362,25 @@ Standard-family actors must keep their current motions.
 Evidence is under `target-anchor-motion-payload-reference` and `target-anchor-family-selection-reference`.
 The latter records effective selection for all seven targets.
 Both reference trials exited normally and restored the exact original character position and GM level.
+
+### NPC-family implementation verification
+
+The native decoder now preserves the observed NPC-family selector through session translation and snapshot schema 49.
+Model signatures and preparation cache keys include the selector, so changing it reloads the authored motions.
+The selected NPC motion packages override matching standard clips while preserving the model and unrelated action resources.
+Mounted-family replacement remains unverified and retains its previous policy.
+Actor lifecycle/plugin extraction remains separate under `7m8.11.1`.
+
+A muted native trial reused the original NPC-reference position, appearance class, retail assets, and baseline settings.
+It locked Matildie in chase view before entering first person, re-locked, and compared five other named NPCs.
+All seven settled comparisons passed the unchanged height tolerance of 0.02 yalm.
+Maximum height error was 0.007355 yalm; maximum horizontal ray miss was 0.002080 yalm.
+The standard-family Phantom gems Box differed by 0.000386 yalm.
+Rendered captures confirmed the selected targets and locked-camera presentation.
+
+Decoder gating, snapshot round-trip, and appearance-reload tests passed.
+The reload test covers unchanged family values and changes in both directions.
+Strict Clippy passed for the affected decoder, snapshot, session, render, and native libraries.
+The live executable included the pending lock-anchor provider and paused camera/settings composition; source hashes record that scope.
+NPC locomotion transitions and additional target-anchor branches still require separate verification.
+Evidence resides in `npc-motion-native-live`, including `anchor-comparison.json` and rendered captures.

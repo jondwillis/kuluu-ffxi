@@ -248,16 +248,17 @@ pub fn dispatch_look_driven_models(
         .filter(|e| state.snapshot.mount_of(e).is_some())
         .map(|e| e.id)
         .collect();
-    let graph_size_by_id: std::collections::HashMap<u32, u8> = state
+    let appearance_by_id: std::collections::HashMap<u32, (u8, bool)> = state
         .snapshot
         .entities
         .iter()
-        .map(|e| (e.id, e.char_flags.graph_size))
+        .map(|e| (e.id, (e.char_flags.graph_size, e.char_flags.npc_motion)))
         .collect();
     for (we, look, current_model) in q_changed.iter() {
         let mounted = mounted_riders.contains(&we.id);
-        let graph_size = graph_size_by_id.get(&we.id).copied().unwrap_or_default();
+        let (graph_size, npc_motion) = appearance_by_id.get(&we.id).copied().unwrap_or_default();
         let signature = EntityModel {
+            npc_motion,
             look: look.0,
             mounted,
             graph_size,
@@ -326,6 +327,7 @@ pub fn dispatch_look_driven_models(
                 subject: crate::ffxi_actor_render::ActorSubject::Pc {
                     race,
                     graph_size,
+                    npc_motion,
                     mounted,
                     equipment: equipment.clone(),
                     // Slot 2 is the body (SkeletalMeshActor.cpp SkeletalMeshActor::SetEquipModel takes
@@ -576,13 +578,26 @@ mod tests {
             state.snapshot.entities.push(entity);
             state.dirty = true;
         }
-        for (size, expected_count) in [(1, 1), (1, 0), (2, 1)] {
+        for (size, npc_motion, expected_count) in [
+            (1, false, 1),
+            (1, false, 0),
+            (2, false, 1),
+            (2, true, 1),
+            (2, true, 0),
+            (2, false, 1),
+        ] {
             app.world_mut()
                 .resource_mut::<SceneState>()
                 .snapshot
                 .entities[0]
                 .char_flags
                 .graph_size = size;
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .entities[0]
+                .char_flags
+                .npc_motion = npc_motion;
             app.update();
             let requests: Vec<_> = app
                 .world_mut()
@@ -592,7 +607,7 @@ mod tests {
             assert_eq!(requests.len(), expected_count);
             if let Some(request) = requests.first() {
                 assert!(
-                    matches!(request.subject, crate::ffxi_actor_render::ActorSubject::Pc { graph_size, .. } if graph_size == size)
+                    matches!(request.subject, crate::ffxi_actor_render::ActorSubject::Pc { graph_size, npc_motion: family, .. } if graph_size == size && family == npc_motion)
                 );
             }
             assert_eq!(

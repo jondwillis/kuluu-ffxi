@@ -52,6 +52,7 @@ pub struct LookComp(pub EntityLook);
 /// exactly like a gear change does.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct EntityModel {
+    pub npc_motion: bool,
     pub look: EntityLook,
     pub mounted: bool,
     /// Part of the signature because it selects which of the model's authored
