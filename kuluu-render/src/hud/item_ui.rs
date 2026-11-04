@@ -97,6 +97,9 @@ pub fn focus_flags(
 /// core; kuluu-next-o5e).
 pub const EQUIPPED: Color = Color::srgb(150.0 / 255.0, 245.0 / 255.0, 170.0 / 255.0);
 
+/// An inventory-first Equipment candidate awaiting its destination slot.
+pub const PENDING_EQUIPMENT: Color = Color::srgb(1.0, 157.0 / 255.0, 117.0 / 255.0);
+
 /// Whether an inventory item is worn. The snapshot names worn items by number
 /// only, so a locked copy of a worn item number counts; linkshells are locked
 /// but never in `equipped`.

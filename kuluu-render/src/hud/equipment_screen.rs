@@ -1031,7 +1031,7 @@ fn update_equipment_screen(
                         item.reference == pending.reference && item.item_no == pending.item_no
                     })
                 }) {
-                    want_color = theme::CURSOR;
+                    want_color = item_ui::PENDING_EQUIPMENT;
                 }
             }
         }
@@ -1349,6 +1349,90 @@ mod tests {
         snapshot.equipped_refs = [None; 16];
         assert_eq!(color(&snapshot, 0), theme::TEXT);
         assert_eq!(color(&snapshot, 1), theme::TEXT);
+    }
+
+    #[test]
+    fn pending_color_tracks_exact_item_identity_and_clears_without_leaking() {
+        use crate::input_mode::{EquipmentItemChoice, MenuStack};
+        use kuluu_snapshot::{ContainerView, EquippedRef};
+        let mut app = App::new();
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Equipment);
+        let reference = EquippedRef {
+            container: 0,
+            container_index: 2,
+        };
+        stack.equipment_pending_item = Some(EquipmentItemChoice {
+            reference,
+            item_no: 13454,
+        });
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .init_resource::<ItemDatRoot>()
+            .init_resource::<ItemIconCache>()
+            .init_resource::<super::super::menu::DynamicMenu>()
+            .init_resource::<SceneState>()
+            .insert_resource(InputMode::Menu(stack))
+            .add_plugins(EquipmentUiPlugin::new(Startup));
+        let snapshot = &mut app.world_mut().resource_mut::<SceneState>().snapshot;
+        snapshot.stage = kuluu_snapshot::Stage::InZone;
+        snapshot.containers = vec![ContainerView {
+            id: 0,
+            capacity: 30,
+            items: (1..=3)
+                .map(|index| {
+                    serde_json::from_value(serde_json::json!({
+                        "container":0,"index":index,"quantity":1,"item_no":13454
+                    }))
+                    .unwrap()
+                })
+                .collect(),
+        }];
+        snapshot.equipped[EquipmentIndex::LeftRing as usize] = Some(13454);
+        snapshot.equipped_refs[EquipmentIndex::LeftRing as usize] = Some(reference);
+        app.update();
+        let row_colors = |world: &mut World| {
+            let mut values = world
+                .query::<(&EquipText, &TextColor)>()
+                .iter(world)
+                .filter_map(|(role, color)| match role.0 {
+                    EquipRole::StorageRow(row) if row < 3 => Some((row, color.0)),
+                    _ => None,
+                })
+                .collect::<Vec<_>>();
+            values.sort_by_key(|entry| entry.0);
+            values.into_iter().map(|entry| entry.1).collect::<Vec<_>>()
+        };
+        assert_eq!(
+            row_colors(app.world_mut()),
+            [item_ui::PENDING_EQUIPMENT, theme::TEXT, theme::TEXT]
+        );
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.equipment_pending_item.as_mut().unwrap().item_no = 13455;
+        }
+        app.update();
+        assert_eq!(
+            row_colors(app.world_mut()),
+            [item_ui::EQUIPPED, theme::TEXT, theme::TEXT]
+        );
+        if let InputMode::Menu(stack) = &mut *app.world_mut().resource_mut::<InputMode>() {
+            stack.equipment_pending_item = None;
+            stack.push(MenuKind::EquipInventory);
+            stack.current_mut().unwrap().cursor = 1;
+        }
+        app.update();
+        assert_eq!(row_colors(app.world_mut()), [theme::TEXT; 3]);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        app.update();
+        let world = app.world_mut();
+        assert_eq!(
+            world
+                .query_filtered::<&Node, With<EquipScreenRoot>>()
+                .single(world)
+                .unwrap()
+                .display,
+            Display::None
+        );
     }
 
     #[test]
