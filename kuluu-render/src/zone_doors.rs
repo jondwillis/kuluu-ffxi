@@ -834,6 +834,7 @@ mod tests {
             hp_pct: None,
             bt_target_id: 0,
             face_target: 0,
+            position_update: None,
             name_vis: None,
             claim_id: 0,
             speed: 0,

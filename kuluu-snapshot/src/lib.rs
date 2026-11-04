@@ -117,7 +117,8 @@ use serde::{Deserialize, Serialize};
 // v4: SceneSnapshot.delivery_box (dedicated delivery screen) + ViewerCommand::DeliveryBox
 // (postcard frames are not self-describing, so any shape change bumps this).
 // v49: CharFlags.npc_motion preserves the authored NPC motion-family selection.
-pub const PROTOCOL_VERSION: u32 = 49;
+// v50: Entity.position_update carries authored arrival timing and packet identity.
+pub const PROTOCOL_VERSION: u32 = 50;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -429,6 +430,16 @@ pub enum ChocoboColour {
     Green,
 }
 
+/// The latest position packet within one entity generation.
+/// Counter changes supply authored arrival timing; revisions distinguish fresh packets from repeated snapshots.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PositionUpdate {
+    pub counter: u16,
+    /// The preceding packet's counter, retained when several updates coalesce into one snapshot.
+    pub previous_counter: Option<u16>,
+    pub revision: u64,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Entity {
     pub id: u32,
@@ -444,6 +455,10 @@ pub struct Entity {
     /// the non-self head turn in the renderer. See `state::Entity::face_target`.
     #[serde(default)]
     pub face_target: u16,
+
+    /// Preserved across metadata updates and replaced only by a fresh position packet.
+    #[serde(default)]
+    pub position_update: Option<PositionUpdate>,
 
     #[serde(default)]
     pub claim_id: u32,
@@ -2324,6 +2339,11 @@ mod tests {
                 hp_pct: Some(80),
                 bt_target_id: 0,
                 face_target: 0,
+                position_update: Some(PositionUpdate {
+                    counter: 0,
+                    previous_counter: Some(8190),
+                    revision: 2,
+                }),
                 claim_id: 0,
                 speed: 0,
                 speed_base: 0,
@@ -2623,7 +2643,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 49;
+        const VERSION: u32 = 50;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -2721,6 +2741,18 @@ mod tests {
     }
 
     #[test]
+    fn legacy_json_entity_without_position_update_has_no_authored_timing() {
+        let mut value = serde_json::to_value(&sample_snapshot().entities[0]).unwrap();
+        value.as_object_mut().unwrap().remove("position_update");
+        assert_eq!(
+            serde_json::from_value::<Entity>(value)
+                .unwrap()
+                .position_update,
+            None
+        );
+    }
+
+    #[test]
     fn frame_snapshot_postcard_roundtrip() {
         let frame = Frame::Snapshot(Box::new(sample_snapshot()));
         let bytes = postcard::to_allocvec(&frame).expect("encode");
@@ -2731,6 +2763,14 @@ mod tests {
                 assert_eq!(s.char_name.as_deref(), Some("Sylvie"));
                 assert_eq!(s.entities.len(), 1);
                 assert_eq!(s.entities[0].id, 0x1701234);
+                assert_eq!(
+                    s.entities[0].position_update,
+                    Some(PositionUpdate {
+                        counter: 0,
+                        previous_counter: Some(8190),
+                        revision: 2
+                    })
+                );
                 assert_eq!(s.chat[0].text, "hi");
 
                 match s.current_goal {

@@ -318,6 +318,7 @@ fn spawn_actor(
         hp_pct: Some(100),
         bt_target_id: 0,
         face_target: 0,
+        position_update: None,
         claim_id: 0,
         speed: 0,
         speed_base: 0,

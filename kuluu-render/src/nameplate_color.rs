@@ -527,6 +527,7 @@ mod tests {
             bt_target_id: 0,
             name_vis: None,
             face_target: 0,
+            position_update: None,
             claim_id: 0,
             speed: 25,
             speed_base: 25,

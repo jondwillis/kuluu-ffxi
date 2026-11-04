@@ -172,6 +172,10 @@ pub struct Entity {
     #[serde(default)]
     pub face_target: u16,
 
+    /// Identity and authored timing of the latest position packet, independent of snapshot repetition.
+    #[serde(default)]
+    pub position_update: Option<kuluu_snapshot::PositionUpdate>,
+
     /// entity_update namevis byte (PosHead flags3 top byte), written under
     /// UPDATE_HP — vendor/server/src/map/packets/entity_update.cpp CEntityUpdatePacket::updateWith put
     /// `ref<uint8>(0x2B) = PEntity->namevis` inside `if (updatemask & UPDATE_HP)`.
@@ -1919,6 +1923,21 @@ impl SessionState {
                             existing.face_target,
                         )
                     };
+                    let position_update = if *pos_present {
+                        entity
+                            .position_update
+                            .map(|stamp| kuluu_snapshot::PositionUpdate {
+                                counter: stamp.counter,
+                                previous_counter: existing
+                                    .position_update
+                                    .map(|previous| previous.counter),
+                                revision: existing
+                                    .position_update
+                                    .map_or(1, |previous| previous.revision.wrapping_add(1)),
+                            })
+                    } else {
+                        existing.position_update
+                    };
                     let merged = Entity {
                         name: preserved_name,
                         kind: merged_kind,
@@ -1933,6 +1952,7 @@ impl SessionState {
                         speed: preserved_speed,
                         speed_base: preserved_speed_base,
                         face_target: preserved_face_target,
+                        position_update,
                         name_vis: preserved_name_vis,
                         ..entity.clone()
                     };
@@ -1946,6 +1966,17 @@ impl SessionState {
                 } else {
                     let mut inserted = entity.clone();
                     inserted.look = inserted.look.or(latched_self_look);
+                    inserted.position_update = if *pos_present {
+                        inserted
+                            .position_update
+                            .map(|stamp| kuluu_snapshot::PositionUpdate {
+                                counter: stamp.counter,
+                                previous_counter: None,
+                                revision: 1,
+                            })
+                    } else {
+                        None
+                    };
                     self.entity_index.insert(entity.id, self.entities.len());
                     self.entities.push(inserted);
                     self.pending_entity_upserts.insert(entity.id);

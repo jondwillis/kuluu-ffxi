@@ -1183,6 +1183,7 @@ fn handle_sub_packet(
                             hp_pct: Some(head.hpp),
                             bt_target_id: head.bt_target_id,
                             face_target: head.facetarget(),
+                            position_update: None,
                             // 0x00A's PosHead leaves flags3 zeroed — upstream never
                             // writes namevis in the login packet (only entity_update.cpp
                             // does, under UPDATE_HP). The first General-block 0x00E sets it.
@@ -1441,6 +1442,11 @@ fn handle_sub_packet(
                         hp_pct,
                         bt_target_id,
                         face_target: head.facetarget(),
+                        position_update: pos_present.then_some(kuluu_snapshot::PositionUpdate {
+                            counter: head.mov_time(),
+                            previous_counter: None,
+                            revision: 0,
+                        }),
                         // UPDATE_HP-gated like its neighbours: entity_update.cpp CEntityUpdatePacket::updateWith
                         // write byte 0x2B only inside `if (updatemask & UPDATE_HP)`, and the
                         // packet buffer is zero-filled, so a POS-only update carries no namevis.
@@ -8217,6 +8223,7 @@ fn mh_door_entity(model: u16) -> Entity {
         hp_pct: None,
         bt_target_id: 0,
         face_target: 0,
+        position_update: None,
         name_vis: None,
         claim_id: 0,
         speed: 0,

@@ -623,6 +623,7 @@ fn apply_event_folds_in_documented_order() {
             hp_pct: Some(80),
             bt_target_id: 0,
             face_target: 0,
+            position_update: None,
             name_vis: None,
             claim_id: 0,
             speed: 0,
@@ -654,6 +655,7 @@ fn apply_event_folds_in_documented_order() {
             hp_pct: Some(50),
             bt_target_id: 0,
             face_target: 0,
+            position_update: None,
             name_vis: None,
             claim_id: 0,
             speed: 0,
@@ -790,6 +792,7 @@ fn make_test_entity(id: u32, name: Option<&str>, kind: EntityKind) -> Entity {
         hp_pct: Some(100),
         bt_target_id: 0,
         face_target: 0,
+        position_update: None,
         name_vis: None,
         claim_id: 0,
         speed: 0,
@@ -1466,6 +1469,7 @@ fn self_position_returns_self_entity_pos() {
             hp_pct: Some(100),
             bt_target_id: 0,
             face_target: 0,
+            position_update: None,
             name_vis: None,
             claim_id: 0,
             speed: 40,
@@ -2405,6 +2409,7 @@ fn apply_event_dedupes_identical_entity_upserts() {
         hp_pct: Some(80),
         bt_target_id: 0,
         face_target: 0,
+        position_update: None,
         name_vis: None,
         claim_id: 0,
         speed: 0,
@@ -2476,6 +2481,7 @@ fn apply_event_dedupes_identical_self_position() {
             hp_pct: Some(100),
             bt_target_id: 0,
             face_target: 0,
+            position_update: None,
             name_vis: None,
             claim_id: 0,
             speed: 40,
@@ -3279,4 +3285,103 @@ fn apply_event_follows_player_trade() {
     );
     let snap = crate::wire_translate::state_to_snapshot(&state);
     assert_eq!(snap.player_trade.close_seq, 3);
+}
+
+#[test]
+fn position_update_identity_survives_metadata_and_advances_on_repeated_packets() {
+    use kuluu_snapshot::PositionUpdate;
+    let mut state = SessionState::default();
+    let mut entity = make_test_entity(9, Some("Patrol"), EntityKind::Npc);
+    entity.position_update = Some(PositionUpdate {
+        counter: 8190,
+        previous_counter: None,
+        revision: 500,
+    });
+    let position = |entity: Entity| AgentEvent::EntityUpserted {
+        entity,
+        pos_present: true,
+    };
+    assert!(state.apply_event(&position(entity.clone())));
+    let first = PositionUpdate {
+        counter: 8190,
+        previous_counter: None,
+        revision: 1,
+    };
+    assert_eq!(state.entities[0].position_update, Some(first));
+    for _ in 0..2 {
+        assert_eq!(
+            crate::wire_translate::state_to_snapshot(&state).entities[0].position_update,
+            Some(first)
+        );
+    }
+    let mut metadata = entity.clone();
+    metadata.name = Some("Renamed".into());
+    metadata.position_update = None;
+    state.apply_event(&AgentEvent::EntityUpserted {
+        entity: metadata,
+        pos_present: false,
+    });
+    assert_eq!(state.entities[0].position_update, Some(first));
+    let mut metadata = state.entities[0].clone();
+    metadata.position_update = Some(PositionUpdate {
+        counter: 123,
+        previous_counter: Some(999),
+        revision: 999,
+    });
+    assert!(!state.apply_event(&AgentEvent::EntityUpserted {
+        entity: metadata,
+        pos_present: false
+    }));
+    let repeated = state.entities[0].clone();
+    assert!(state.apply_event(&position(repeated)));
+    assert_eq!(
+        state.entities[0].position_update,
+        Some(PositionUpdate {
+            counter: 8190,
+            previous_counter: Some(8190),
+            revision: 2
+        })
+    );
+    for counter in [0, 53] {
+        entity.position_update = Some(PositionUpdate {
+            counter,
+            previous_counter: None,
+            revision: 0,
+        });
+        state.apply_event(&position(entity.clone()));
+    }
+    let latest = PositionUpdate {
+        counter: 53,
+        previous_counter: Some(0),
+        revision: 4,
+    };
+    assert_eq!(
+        crate::wire_translate::state_to_snapshot(&state).entities[0].position_update,
+        Some(latest)
+    );
+    let mut legacy_json = serde_json::to_value(&state.entities[0]).unwrap();
+    legacy_json
+        .as_object_mut()
+        .unwrap()
+        .remove("position_update");
+    assert_eq!(
+        serde_json::from_value::<Entity>(legacy_json)
+            .unwrap()
+            .position_update,
+        None
+    );
+    entity.position_update = None;
+    state.apply_event(&position(entity.clone()));
+    assert_eq!(state.entities[0].position_update, None);
+    state.apply_event(&AgentEvent::EntityRemoved { id: entity.id });
+    entity.position_update = Some(latest);
+    state.apply_event(&position(entity));
+    assert_eq!(state.entities[0].position_update.unwrap().revision, 1);
+    state.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(230),
+        to: 231,
+        myroom: None,
+        mog_zone_flag: false,
+    });
+    assert!(state.entities.is_empty());
 }

@@ -141,6 +141,7 @@ mod tests {
             hp_pct: Some(100),
             bt_target_id: bt_target,
             face_target: 0,
+            position_update: None,
             claim_id,
             speed: 0,
             speed_base: 0,

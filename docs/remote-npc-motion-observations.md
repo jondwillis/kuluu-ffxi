@@ -68,7 +68,8 @@ Median position error was 0.000204 yalm; maximum error was 0.000955 yalm, includ
 This validates packet application phase and the arrival rule for the recorded patrol.
 It does not establish PC, monster, pet, teleport, or alternate frame-pacing behavior.
 
-The next implementation should preserve movement counters and position-update revisions through the session and snapshot boundary.
+The implementation must preserve current and preceding packet counters, plus position-update revisions, through the session and snapshot boundary.
+The preceding counter belongs to the newest packet, even when a snapshot coalesces several packets.
 Revisions must distinguish a fresh position packet from an unchanged record repeated in another snapshot.
 Metadata-only updates must preserve the previous position update.
 Actor removal, zone changes, and disconnects must discard retained arrival state.
