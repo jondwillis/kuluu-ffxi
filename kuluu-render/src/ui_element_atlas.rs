@@ -46,6 +46,7 @@ const FRAMES_US: &str = "menu    framesus";
 // research/XIClient/src/XIClient/source/UI/UIManager.cpp UIManager::InitDraw.
 const UI_ALPHA_MODULATE_2X: f32 = 2.0;
 
+/// An absent root defers loading without caching lookup failures.
 #[derive(Resource, Default, Clone)]
 pub struct UiElementDatRoot(pub Option<Arc<DatRoot>>);
 
@@ -216,6 +217,7 @@ impl UiElementAtlas {
         if let Some(slot) = self.elements.get(&key) {
             return slot.clone();
         }
+        dat_root.0.as_ref()?;
         let quads = self
             .ensure_element_texture_gradient(group, index, texture, dat_root, images)
             .and_then(|mut quads| {
@@ -249,6 +251,7 @@ impl UiElementAtlas {
         if let Some(slot) = self.elements.get(&key) {
             return slot.clone();
         }
+        dat_root.0.as_ref()?;
         let dats = self.ensure_dats(dat_root);
         let quads = dats.iter().find_map(|bytes| {
             let resource = find_ui_element_group(bytes, group)?;
@@ -318,6 +321,7 @@ impl UiElementAtlas {
         if let Some(slot) = self.regions.get(&key) {
             return slot.clone();
         }
+        dat_root.0.as_ref()?;
         let [x, y, w, h] = region;
         let handle = self
             .ensure_dats(dat_root)
@@ -345,6 +349,7 @@ impl UiElementAtlas {
         if let Some(slot) = self.sprites.get(&key) {
             return slot.clone();
         }
+        dat_root.0.as_ref()?;
         let handle = self
             .ensure_dats(dat_root)
             .iter()
@@ -359,7 +364,6 @@ impl UiElementAtlas {
             return &self.dats;
         }
         let Some(root) = dat_root.0.as_ref() else {
-            self.unavailable = true;
             return &self.dats;
         };
         self.dats = read_ui_dats(root)
@@ -709,6 +713,86 @@ mod tests {
     fn test_dat_root() -> Option<UiElementDatRoot> {
         let root = ffxi_dat::archive::open_test_install()?;
         Some(UiElementDatRoot(Some(Arc::new(root))))
+    }
+
+    #[test]
+    fn real_dat_late_root_retries_all_lookup_families_without_poisoned_entries() {
+        let Some(root) = test_dat_root() else {
+            return;
+        };
+        let mut images = Assets::<Image>::default();
+        let mut atlas = UiElementAtlas::default();
+        let absent = UiElementDatRoot::default();
+        for _ in 0..2 {
+            assert!(atlas.ensure(FRAMES_JP, 106, &absent, &mut images).is_none());
+            assert!(atlas
+                .ensure_element_texture(FRAMES_US, 40, "menu    menu2fon", &absent, &mut images)
+                .is_none());
+            assert!(atlas
+                .ensure_element_texture_gradient(
+                    FRAMES_US,
+                    40,
+                    "menu    menu2fon",
+                    &absent,
+                    &mut images
+                )
+                .is_none());
+            assert!(atlas
+                .ensure_element_texture_cutout(
+                    FRAMES_US,
+                    40,
+                    "menu    menu2fon",
+                    &absent,
+                    &mut images
+                )
+                .is_none());
+            assert!(atlas
+                .ensure_texture_region(
+                    "menu    menu2fon",
+                    [124, 162, 11, 8],
+                    1.0,
+                    &absent,
+                    &mut images
+                )
+                .is_none());
+        }
+        assert!(atlas.sprites.is_empty() && atlas.elements.is_empty() && atlas.regions.is_empty());
+        assert!(!atlas.loaded && !atlas.unavailable && images.is_empty());
+        let orb = atlas.ensure(FRAMES_JP, 106, &root, &mut images).unwrap();
+        atlas
+            .ensure_element_texture(FRAMES_US, 40, "menu    menu2fon", &root, &mut images)
+            .unwrap();
+        atlas
+            .ensure_element_texture_gradient(FRAMES_US, 40, "menu    menu2fon", &root, &mut images)
+            .unwrap();
+        atlas
+            .ensure_element_texture_cutout(FRAMES_US, 40, "menu    menu2fon", &root, &mut images)
+            .unwrap();
+        let region = atlas
+            .ensure_texture_region(
+                "menu    menu2fon",
+                [124, 162, 11, 8],
+                1.0,
+                &root,
+                &mut images,
+            )
+            .unwrap();
+        let count = images.len();
+        assert_eq!(
+            atlas.ensure(FRAMES_JP, 106, &absent, &mut images),
+            Some(orb)
+        );
+        assert_eq!(
+            atlas.ensure_texture_region(
+                "menu    menu2fon",
+                [124, 162, 11, 8],
+                1.0,
+                &absent,
+                &mut images
+            ),
+            Some(region)
+        );
+        assert_eq!(images.len(), count);
     }
 
     // Gated on a retail install (self-skips). Exercises the whole viewer-side
