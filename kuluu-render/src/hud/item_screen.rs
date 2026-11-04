@@ -1,5 +1,6 @@
 use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
+use bevy::picking::Pickable;
 use bevy::prelude::*;
 use bevy::ui_widgets::Button;
 
@@ -24,7 +25,7 @@ use crate::hud::list_view::COMPACT_ICON_PX;
 
 const DETAIL_ICON_PX: f32 = 32.0;
 
-const LIST_WIDTH_PX: f32 = 240.0;
+const LIST_WIDTH_PX: f32 = 182.0;
 
 const DETAIL_WIDTH_PX: f32 = 300.0;
 
@@ -388,11 +389,13 @@ pub(crate) fn spawn_item_screen(mut commands: Commands, mut images: ResMut<Asset
         .spawn((
             crate::components::InGameEntity,
             ItemWindowRoot,
+            Pickable::IGNORE,
             Node {
                 position_type: PositionType::Absolute,
                 top: Val::Px(48.0),
-                left: Val::Px(8.0),
-                width: Val::Px(LIST_WIDTH_PX),
+                left: Val::Px(16.0),
+                right: Val::Px(16.0),
+                align_items: AlignItems::FlexStart,
                 flex_direction: FlexDirection::Column,
                 row_gap: Val::Px(6.0),
                 display: Display::None,
@@ -471,6 +474,7 @@ fn spawn_bag_tabs(col: &mut ChildSpawnerCommands) {
         BagTabRow,
         Node {
             width: Val::Px(LIST_WIDTH_PX),
+            max_width: Val::Percent(100.0),
             flex_direction: FlexDirection::Row,
             flex_wrap: FlexWrap::Wrap,
             column_gap: Val::Px(3.0),
@@ -505,12 +509,17 @@ fn spawn_bag_tabs(col: &mut ChildSpawnerCommands) {
     });
 }
 
-/// The list box; retail overlays each row's stack count on the icon's top-left
-/// corner rather than suffixing the name, so the count is a child of the icon.
+/// Counts overlay the compact icons without contributing to row layout.
 fn spawn_list_box(col: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
     let (mut n, bg, bd) = menu_frame();
     n.width = Val::Px(LIST_WIDTH_PX);
-    n.padding.top = Val::Px(3.0);
+    n.max_width = Val::Percent(100.0);
+    n.padding = UiRect {
+        left: Val::Px(2.0),
+        right: Val::Px(2.0),
+        top: Val::Px(3.0),
+        bottom: Val::Px(5.0),
+    };
     n.flex_direction = FlexDirection::Row;
     n.column_gap = Val::Px(4.0);
     col.spawn((n, bg, bd)).with_children(|p| {
@@ -580,7 +589,22 @@ fn spawn_list_box(col: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
                 });
             }
         });
-        list_view::spawn_scrollbar(p, ItemScrollTrack, ItemScrollThumb);
+        // The scrollbar overlays the frame edge, leaving the label column its full width.
+        p.spawn((
+            Pickable::IGNORE,
+            Node {
+                position_type: PositionType::Absolute,
+                right: Val::Px(-2.0),
+                top: Val::Px(-1.0),
+                bottom: Val::Px(-1.0),
+                width: Val::Px(8.0),
+                justify_content: JustifyContent::Center,
+                ..default()
+            },
+        ))
+        .with_children(|dock| {
+            list_view::spawn_scrollbar(dock, ItemScrollTrack, ItemScrollThumb);
+        });
     });
 }
 
