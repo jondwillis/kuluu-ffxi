@@ -2,6 +2,7 @@ use bevy::input::mouse::MouseWheel;
 use bevy::picking::events::PointerPress;
 use bevy::picking::hover::Hovered;
 use bevy::prelude::*;
+use bevy::text::LineHeight;
 use bevy::ui::RelativeCursorPosition;
 use bevy::ui_widgets::Button;
 use kuluu_snapshot::{ChatChannel, ChatLine, ChatSpanKind};
@@ -36,7 +37,7 @@ pub const ROW_HIDE_SECS: f32 = 5.1;
 /// Duration of one row's removal.
 pub const ROW_STEP_SECS: f32 = 0.3;
 /// Padding plus border, top and bottom.
-const PANEL_CHROME_PX: f32 = 10.0;
+const PANEL_CHROME_PX: f32 = 6.0;
 /// Row height before the first layout pass.
 const FALLBACK_ROW_PX: f32 = 16.0;
 
@@ -434,7 +435,7 @@ fn spawn_panel(parent: &mut ChildSpawnerCommands, kind: ChatKind, initial_displa
                 flex_grow: 0.0,
                 flex_shrink: 1.0,
                 height: Val::Px(0.0),
-                padding: UiRect::axes(Val::Px(4.0), Val::Px(4.0)),
+                padding: UiRect::axes(Val::Px(4.0), Val::Px(2.0)),
                 border: UiRect::all(Val::Px(1.0)),
                 flex_direction: FlexDirection::Column,
                 justify_content: JustifyContent::FlexEnd,
@@ -474,6 +475,7 @@ fn spawn_panel(parent: &mut ChildSpawnerCommands, kind: ChatKind, initial_displa
                             ..default()
                         },
                         style::text_font(style::text_size::BODY),
+                        LineHeight::Px(FALLBACK_ROW_PX),
                         TextColor(theme::TEXT),
                     ));
                 });
@@ -687,6 +689,7 @@ pub fn update_chat_panel(
                                 ChatRowSpan,
                                 TextSpan::new(text.clone()),
                                 style::text_font(style::text_size::BODY),
+                                LineHeight::Px(FALLBACK_ROW_PX),
                                 TextColor(*color),
                             ));
                         }
