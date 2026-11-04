@@ -283,6 +283,7 @@ impl Plugin for HudPlugin {
         app.add_plugins(typography::HudTypographyPlugin::default());
         // The list cursor row's slot focus and side pointer.
         app.add_plugins(list_view::ListCursorPlugin);
+        app.add_plugins(item_grid::StackCountArtPlugin);
         app.init_resource::<network_status::NetStatusVisible>();
         app.init_resource::<vana_clock::VanaClockVisible>();
 

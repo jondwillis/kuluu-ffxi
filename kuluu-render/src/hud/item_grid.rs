@@ -4,6 +4,10 @@
 
 use bevy::prelude::*;
 
+mod count_art;
+pub(crate) use count_art::CompactStackCount;
+pub use count_art::{StackCountArtPlugin, StackCountArtSet};
+
 use crate::hud::style::text_font;
 use crate::hud::style::theme;
 

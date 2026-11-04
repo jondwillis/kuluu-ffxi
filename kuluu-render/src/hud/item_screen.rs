@@ -560,7 +560,10 @@ fn spawn_list_box(col: &mut ChildSpawnerCommands, placeholder: Handle<Image>) {
                                     };
                                     item_grid::spawn_stack_count(
                                         icon,
-                                        ItemText(ItemRole::ListBadge(i)),
+                                        (
+                                            ItemText(ItemRole::ListBadge(i)),
+                                            item_grid::CompactStackCount,
+                                        ),
                                         placement,
                                     );
                                 });
@@ -780,9 +783,9 @@ pub(crate) fn update_item_screen(
         .iter()
         .map(|slot| slot.is_some_and(|it| item_ui::is_equipped(it, snap)))
         .collect();
-    let quantities: Vec<u32> = slots
+    let count_labels: Vec<Option<String>> = slots
         .iter()
-        .map(|slot| slot.map(|it| it.quantity).unwrap_or(0))
+        .map(|slot| slot.and_then(|it| stack_count_label(it.item_no, it.quantity)))
         .collect();
 
     let focused_item = row_item_no(&rows, cursor);
@@ -816,7 +819,7 @@ pub(crate) fn update_item_screen(
         let value = role_value(
             tag.0,
             &rows,
-            &quantities,
+            &count_labels,
             cursor,
             start,
             &detail_name,
@@ -903,11 +906,16 @@ fn plain(text: String, color: Color) -> RoleValue {
     }
 }
 
+fn stack_count_label(item_no: u16, quantity: u32) -> Option<String> {
+    (quantity > 1 || (quantity == 1 && ffxi_vocab::item_flags::stack_size(item_no) > 1))
+        .then(|| quantity.to_string())
+}
+
 #[allow(clippy::too_many_arguments)]
 fn role_value(
     role: ItemRole,
     rows: &[DynamicMenuRow],
-    quantities: &[u32],
+    count_labels: &[Option<String>],
     cursor: usize,
     start: usize,
     detail_name: &str,
@@ -954,8 +962,8 @@ fn role_value(
         }
         ItemRole::ListBadge(i) => {
             let list_idx = start + i;
-            match quantities.get(list_idx) {
-                Some(&q) if list_idx < total && q > 1 => plain(q.to_string(), theme::TEXT),
+            match count_labels.get(list_idx).and_then(Option::as_ref) {
+                Some(label) if list_idx < total => plain(label.clone(), theme::TEXT),
                 _ => hidden(),
             }
         }
@@ -1239,6 +1247,20 @@ mod tests {
     use super::*;
 
     #[test]
+    fn stack_labels_include_single_stackable_items_only() {
+        for quantity in [1, 2, 12] {
+            assert_eq!(
+                stack_count_label(4099, quantity),
+                Some(quantity.to_string())
+            );
+        }
+        assert_eq!(stack_count_label(4358, 1), Some("1".into()));
+        assert_eq!(stack_count_label(16534, 1), None);
+        assert_eq!(stack_count_label(u16::MAX, 1), None);
+        assert_eq!(stack_count_label(4099, 0), None);
+    }
+
+    #[test]
     fn the_cursor_row_keeps_its_label_and_colour() {
         let row = |item_no, index| DynamicMenuRow {
             label: format!("item {item_no}"),
@@ -1253,7 +1275,7 @@ mod tests {
             role_value(
                 ItemRole::ListRowText(i),
                 &rows,
-                &[1, 1],
+                &[None, None],
                 0,
                 0,
                 "",
