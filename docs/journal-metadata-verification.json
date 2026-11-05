@@ -1,0 +1,68 @@
+{
+  "bead": "kuluu-next-zdd.26.1",
+  "scope": "Canonical mission metadata adapter and selectable immutable cache only. No journal progress, status, category, RoE decoder, or journal UI activation implemented.",
+  "source": {
+    "base": "3c7b9cc6ae93336c07c1a518efa9efc0e9cfa774",
+    "scope": "Metadata integration only. Uncommitted ViewHouse presenter/custom-surface and item-cache work excluded from isolated tree.",
+    "source_sha256": {
+      "ffxi-dat/src/lib.rs": "4a549ad93b93f2f44a1ef0871201975800bc28bd7e460bb98cc31bab51d2a91d",
+      "ffxi-dat/src/journal_metadata.rs": "a18d018d8060ada52d71c807a8107e0b62bc1e0c31866e722a74ee8cd53e0758",
+      "kuluu-render/src/lib.rs": "9cd254a4c3e2a63eefded8d548dac83bd79fec6c8fc0b58848fec9393100afd6",
+      "kuluu-render/src/journal_metadata.rs": "f2e6cdc698332e5ba386a1a494962000d8823585cc649619a5cae59849fbc2c7",
+      "kuluu/src/view_native/text_input/provider_menu.rs": "09eaeeb0f6cff1bf43f7adb43b3ca011cc6e42ef8712c7f08c6a2bf8e64260f9"
+    }
+  },
+  "reference": {
+    "spec": "docs/journal-metadata-observations.json",
+    "pin": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "executable_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+    "original_dll_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+    "evidence": "artifacts/gameplay-breadth-20261105/G3C-reference",
+    "provenance": "G3C baseline effective36 settings, original fonts, empty overrides, no autoload. Pure metadata acceptance uses exact resource identity and decoded semantic values."
+  },
+  "metadata_contract": [
+    "Exactly15 observed mission resource identities; normal fileID/overlay resolution followed by expected size/SHA256 verification.",
+    "Typed immutable rows retain fileID, source row, numeric column0 progressID, and literal column1 title. Source row order, duplicateIDs, empty titles and literal prefixes are preserved.",
+    "Promathia row0/ID101 is Ancient Flames Beckon. Adoulin source rows0/1 bothID110 retain their distinct titles and the second literal __ prefix.",
+    "Structural parser is separate from verified-resource loading. Missing, malformed, unsupported and wrong-resource states fail explicitly.",
+    "No assets, raw game dumps, guest addresses or binary research are committed."
+  ],
+  "cache_contract": [
+    "One JournalMetadataPlugin owns JournalMetadataCache. JournalMetadataPlugins exposes omission; NativeCommandMenuPlugins includes the constituent in both menu profiles.",
+    "Source Arc identity is the install/build/overlay lifetime token. Caller replaces Arc on identity replacement, including changes at the same path. Same Arc retains cached tables/errors across session and zone changes.",
+    "Source loss clears tables/errors and advances generation. MissingSource, UnsupportedTable and Resource failure remain distinct from empty metadata.",
+    "JournalMetadataSet precedes MenuNavigationSet::Providers. Cache loading sends no commands and changes no input mode."
+  ],
+  "checks": {
+    "canonical_parser": "6passed; explicit retail FFXI_DAT_PATH; all15 resource hashes and decoded title hashes checked, including exact fixture identities.",
+    "cache_plugin": "4passed; explicit canonical15 load, provider-set ordering, omission, sameArc retention, source loss/reentry and newArc samepath invalidation.",
+    "renderer_library": "1922passed,7existingignored",
+    "native_library": "929passed",
+    "strict_library_clippy": "ffxi-dat/renderer/native passed",
+    "native_build": "passed",
+    "evidence": "artifacts/journal-metadata-implementation-20261105"
+  },
+  "live_unaffected_baseline": {
+    "binary_sha256": "fe352dec7232ab9a88f972c4306b1cd14675120c2a19b2be43573aa67c38fe02",
+    "pid": 24651,
+    "settings": "baseline menus, savedLow graphics,1280x720logical/2560x1440physical, muted",
+    "identity": "Cleanup1001/char3; local trial. Guarded GM-only setup; no global server/time change.",
+    "scenarios": "25-step prior native/G2 replay preserves Search paging/open/cancel/reopen, disabled Synthesis, Config press/release/cancel, Status boundary wrap/dismiss/reopen. Root and independent reviewer inspected representative captures.",
+    "limits": "World lighting/clock/network counters/screenshot chat text excluded. Config release hover remains legacy Misc.2; precise reference pointer fidelity stays open. This is an unrelated-menu regression check, not journal UI fidelity."
+  },
+  "cleanup": {
+    "normal_exit": 0,
+    "exact_pid_absent": true,
+    "account_1001_offline": true,
+    "fixtures": "Original pose,GM,MogHouse,inventory,gear,health restored exactly; buttons released.",
+    "resources": "No implementation client/account/control/settings/live-build reservation retained. Discovery G5B reference reservations remain separately owned."
+  },
+  "limits": [
+    "Metadata availability does not establish authoritative journal progress or current/completed projection.5syp and parentzdd.26 remain open.",
+    "RoE resource fields/categories/eligibility and general mission projection remain outside this child.",
+    "Live metadata cache contents were not introspected through a new hook; canonical runtime cache contents were verified directly in the Bevy plugin test.",
+    "Uncommitted ViewHouse presenter/custom-surface and item-cache work was excluded from the isolated metadata build.",
+    "No numerical pixel,timing,whole-client or0.9:1 fidelity claim."
+  ],
+  "comment_review": "Own and delegated parser/cache/export/group comments reviewed under docs/comment-policy.md."
+}

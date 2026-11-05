@@ -49,6 +49,7 @@ pub mod elevators;
 pub mod hud;
 pub mod hud_hide;
 pub mod input_mode;
+pub mod journal_metadata;
 pub mod keybinds;
 pub mod lens_flare;
 pub mod lock_on;

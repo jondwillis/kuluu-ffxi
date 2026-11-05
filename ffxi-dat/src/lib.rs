@@ -24,6 +24,7 @@ pub mod install;
 #[path = "../../ffxi-install/src/install_detect.rs"]
 pub mod install_detect;
 pub mod item_dat;
+pub mod journal_metadata;
 pub mod key_item;
 pub mod key_item_text;
 pub mod kind;

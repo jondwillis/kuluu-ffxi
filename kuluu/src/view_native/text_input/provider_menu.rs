@@ -18,6 +18,7 @@ impl PluginGroup for NativeCommandMenuPlugins {
     fn build(self) -> PluginGroupBuilder {
         PluginGroupBuilder::start::<Self>()
             .add_group(kuluu_render::hud::command_menu::CommandMenuPlugins)
+            .add_group(kuluu_render::journal_metadata::JournalMetadataPlugins)
             .add(NativeProviderMenuInputPlugin)
     }
 }
