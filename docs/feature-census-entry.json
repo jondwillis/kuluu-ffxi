@@ -1,0 +1,244 @@
+{
+  "batch": "D4",
+  "bead": "kuluu-next-f6s0",
+  "schema_version": 1,
+  "scope": "Agreement, title, lobby and pre-world character management. Observed choices and submissions are tracked separately.",
+  "selected_baseline": "reference/baseline.json",
+  "rows": [
+    {
+      "id": "entry.agreement",
+      "build_scope": "historical frame",
+      "trigger": "Reach the pre-play agreement.",
+      "observable": "Agreement text explains the prerequisite. The captured selection is Accept with Decline beside it.",
+      "limits": "Visible choices only. Decline outcome and manual acceptance from this frame remain unresolved.",
+      "evidence": [
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/control-agreement.png",
+          "sha256": "32373a81eb8868492bf8d8220626ae53ac296c130720fd8d76fafdb4dd3af3e9"
+        }
+      ]
+    },
+    {
+      "id": "entry.title-menu",
+      "build_scope": "historical frame",
+      "trigger": "Run the recorded automatic acceptance path.",
+      "observable": "Title screen offers Select Character, Create Character, Delete Character, Config, Back in that order. Select Character is highlighted.",
+      "limits": "Create, Delete and Config activation require separate evidence. Decorative expansion titles do not establish entitlements.",
+      "evidence": [
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/auto-agreement-lobby.png",
+          "sha256": "e49bb8ca013a5926a25f01204e2d9b8301b2e2e0b767b22b898c5edbc3962d64"
+        },
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/control-lobby.png",
+          "sha256": "9b48d21ac2b455bfc231e5c138645257dd5d694dbd55bbd0731fdbbb72303ba6"
+        },
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/feature-discovery-manifest.json",
+          "sha256": "f5464ebf07602fdff13c8bf0ccf3dcfd99c491c1c7b9c0dd390699b7e5b92b9e"
+        }
+      ]
+    },
+    {
+      "id": "entry.roster",
+      "build_scope": "historical frame",
+      "trigger": "Open Select Character and wait for the list to populate.",
+      "observable": "Character model, slot list, world, race, job, level and area appear. Selected occupied slot receives the cursor.",
+      "limits": "Variable slot counts and empty-account state remain unverified.",
+      "evidence": [
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/control-characters-ready.png",
+          "sha256": "3b69a5102971c94025b71a4c142b0d8c7e95806523c835522dc6e03e597d841c"
+        },
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/character-launch-cursor-first.png",
+          "sha256": "f6831fde8b45e399273adab26acaac0eefe380ea4168f48651b8a1239f77dff8"
+        }
+      ]
+    },
+    {
+      "id": "entry.confirm-focus",
+      "build_scope": "historical frame",
+      "trigger": "Inspect an occupied character and move between Yes/No on the named login confirmation.",
+      "observable": "Centered prompt includes the selected name. The two captures show Yes and No separately highlighted.",
+      "limits": "The No frame proves focus only. The screenshot filename alone cannot establish a submitted rejection.",
+      "evidence": [
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/character-launch-cancel-confirm.png",
+          "sha256": "4649452f84807a59da420f054df597dc8e022e2b44c318bfaaf5cae14947ebe1"
+        },
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/character-launch-no.png",
+          "sha256": "40cfe1e861e08ad5ef87783ccfec5d958f14e71a12590801b982284921167da4"
+        }
+      ]
+    },
+    {
+      "id": "entry.duplicate-login",
+      "build_scope": "historical frame",
+      "trigger": "Confirm the captured Cleanup entry while that character is reported logged in.",
+      "observable": "An FFXI-3201 error dialog appears with OK.",
+      "limits": "No successful retry, ownership change or server reset is recorded in this trial.",
+      "evidence": [
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/discovery-confirm.png",
+          "sha256": "5f430275dd4eb59ace4769a1abbb4e73023fcce85351d645d4eaa44804dee835"
+        },
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/discovery-login-result.png",
+          "sha256": "9fbc9cbebd02c9529281039ba8424ce35eb8687b07271a0c3f47383d61fa9781"
+        },
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/feature-discovery-manifest.json",
+          "sha256": "f5464ebf07602fdff13c8bf0ccf3dcfd99c491c1c7b9c0dd390699b7e5b92b9e"
+        }
+      ]
+    },
+    {
+      "id": "entry.nondefault",
+      "build_scope": "historical named entry",
+      "trigger": "Launch Launchtwo on a two-character account whose default is Launchone.",
+      "observable": "State shows named automation done, login status 2 and Southern San d’Oria.",
+      "limits": "Destination and identity established. Does not exercise creation or deletion.",
+      "evidence": [
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/character-launch-reference-state.json",
+          "sha256": "85042433cf5aa6075658d527eb9f28a6247f8981c0ff7975976ef7da2dcd9e6b"
+        },
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/character-launch-reference-state.png",
+          "sha256": "7ecf866b07017148a071bb99294ff3d5b8d1e153b6e7a6d2a4f8ff1ea0ca63fb"
+        },
+        {
+          "path": "artifacts/character-launch/identity.json",
+          "sha256": "8b42f31af3b75d44e578c1773064c07e8bdac9a9750abc32adbf83c51622f819"
+        }
+      ]
+    },
+    {
+      "id": "entry.october-smoke",
+      "build_scope": "selected October build",
+      "trigger": "Migration smoke performs agreement acceptance and named Shadecheck launch. Open Commands after entry.",
+      "observable": "Live state reports Shadecheck, Selbina, status 2. Second state reports menuwind.",
+      "limits": "This confirms successful entry. Intermediate screens, cancel/retry paths and full Advanced readback were outside the smoke.",
+      "evidence": [
+        {
+          "path": "docs/reference-october-update.md",
+          "sha256": "8fade8b3d2f5dc8b2f3270033e63e217f8121110ef8f9a086bb5de5330a56673"
+        },
+        {
+          "path": "build/reference-october-state.json",
+          "sha256": "e9b263bd1435575afb1233d527cae9341e586329cee60e12cd7b3cae5bfb4ae8"
+        },
+        {
+          "path": "build/reference-october-menu-state.json",
+          "sha256": "755a738529e3c9353cc4ab5523135c7a89ee04529d0c1cb0037776acf9b59159"
+        },
+        {
+          "path": "build/reference-october-smoke.png",
+          "sha256": "deaf83b3985ea51dfa6aba716e8a48aaa96dbeff1a0ead89cc315dfeef307219"
+        },
+        {
+          "path": "build/reference-october-menu.png",
+          "sha256": "72993860cfc73cfa27b113f26b82b0586b8f0e1b25bf2b5da71b0756304e9723"
+        }
+      ]
+    },
+    {
+      "id": "entry.lobby-back",
+      "build_scope": "historical September build",
+      "trigger": "After forced fishing-session logoff, select Back from the character lobby.",
+      "observable": "Back led to normal process exit.",
+      "limits": "Session-ending host or network failures require separate characterization.",
+      "evidence": [
+        {
+          "path": "artifacts/input-acceptance-20261105/fishing/boundary-reference/observable-spec.json",
+          "sha256": "c73d1834c781ba55701da6ecab7dfbe86c3685d6e3b2acf9593c687b8952fd12"
+        },
+        {
+          "path": "artifacts/input-acceptance-20261105/fishing/boundary-reference/19-lobby-back.png",
+          "sha256": "a79bed5884f28886af8661e685f03c168964f915febc8f2b96f34e7c9cc4b232"
+        }
+      ]
+    }
+  ],
+  "count": 8,
+  "original_binary_leads": {
+    "identity": "build/game-installs/30261006_0/FFXiMain.dll",
+    "sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "method": "Read ASCII menu resource identifiers directly from the identified October DLL. Count exact tokens after the eight-byte menu resource prefix.",
+    "groups": {
+      "creation": {
+        "identifiers": [
+          "chmkface",
+          "chmkhair",
+          "chmkjobs",
+          "chmkname",
+          "chmkpass",
+          "chmkrace",
+          "chmkserv",
+          "chmksize",
+          "chmktown"
+        ],
+        "distinct": 9,
+        "occurrences": 18
+      },
+      "race": {
+        "identifiers": [
+          "race1",
+          "race2",
+          "race3",
+          "race4",
+          "race5",
+          "race6",
+          "race7",
+          "race8"
+        ],
+        "distinct": 8,
+        "occurrences": 16
+      },
+      "nation": {
+        "identifiers": [
+          "nation1",
+          "nation2",
+          "nation3"
+        ],
+        "distinct": 3,
+        "occurrences": 6
+      },
+      "lobby": {
+        "identifiers": [
+          "dbnamese",
+          "loby1win",
+          "loby2win",
+          "ptc6yesn",
+          "ptc9dele",
+          "worldsel"
+        ],
+        "distinct": 6,
+        "occurrences": 12
+      }
+    },
+    "interpretation": [
+      "The creation names suggest race, face, hair, size, job, name, server, starting town and a pass-related surface. Their order, gating and purpose need runtime observation.",
+      "Eight numbered race resources and three nation resources count identifiers. Player option counts, sex variants and selectable combinations remain unresolved.",
+      "A deletion identifier and title-menu row justify a targeted observation of the confirmation flow. Recovery has no independently validated entry point in this register."
+    ]
+  },
+  "unverified": [
+    "Auth handshake or service screen, bad password, user agreement decline and reacceptance. Keep host launcher forms separate.",
+    "Create Character entry, race/sex eligibility, face, hair, size, job, name restrictions, proposed world, nation, pass-related fields, backtracking and preview.",
+    "Creation commit/cancel and resulting roster change. Existing-character world entry does not satisfy creation acceptance.",
+    "Delete Character selection, confirmation text, refusal and cancel branches. Actual deletion and character recovery remain unwitnessed.",
+    "Name collisions, inactive slots, entitlement limits, recovery service boundary, server disconnect and reconnect."
+  ],
+  "native_only": [
+    "Kuluu native launcher async creation and deletion paths exist in kuluu/src/view_native/launcher_ui/async_work.rs. Session submission exists in kuluu-session/src/lobby_client.rs.",
+    "Host account controls and local UI checks are documented in docs/launcher-control-verification.md. No matched October reference creation or deletion effect is established."
+  ],
+  "related": [
+    "docs/feature-census-session.json",
+    "docs/reference-october-update.md"
+  ],
+  "acceptance": "Use a dedicated approved fixture. Match visible fields, choice order, backtrack retention, confirmation, cancel and roster result independently. Destructive routes require specific ownership and authorization."
+}

@@ -1,0 +1,2191 @@
+{
+  "schema_version": 1,
+  "batch": "D4 menu telemetry",
+  "bead": "kuluu-next-f6s0",
+  "scope": "Direct-child PNG files in the frozen 24 artifact directories with an exact supported executable and game DLL pair. Include empty menu samples separately.",
+  "builds": {
+    "October": {
+      "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+      "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e"
+    },
+    "September": {
+      "binary_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+      "game_DLL_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+      "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e"
+    }
+  },
+  "method": [
+    "Match a same-stem JSON state with explicit menu and integer login_status, or a unique O1/O3 action label with recorded before/after menu.",
+    "Prefer matching state JSON to action labels. Never infer identity from a filename, help text or menu-looking image alone.",
+    "Count frames by the resulting menu ID. Pick the lexically first directory and filename as each menu/build exemplar.",
+    "Record full state and PNG hashes. Action exemplars hash the exact UTF-8 JSONL line without the newline."
+  ],
+  "research": {
+    "probe": "/Users/jon/src/kuluu/artifacts/feature-census-d4-telemetry/probe.py",
+    "probe_sha256": "d55418767658a5d70c92451ea70348fc41584bedbef7c35510a7764fa0a35f14",
+    "frozen_paths": "/Users/jon/src/kuluu/artifacts/feature-census-d4-telemetry/paths.json",
+    "frozen_paths_sha256": "2c296af675b41d730b28d0339dd9c161678027d1ee2f2dbfe1e0f59c7ce794f3"
+  },
+  "layout_input": {
+    "path": "docs/feature-census-layout-data.json",
+    "sha256": "e6382e56365ea8f6da5635bc209015701533d02ba14f7776902c8604e02270d6",
+    "layout_ids": 460,
+    "original_crosswalk_matches": 35
+  },
+  "directories": [
+    {
+      "id": "d01",
+      "path": "artifacts/feature-census-o1",
+      "build": "October",
+      "identity_file": "artifacts/feature-census-o1/identity.json",
+      "settings_file": "artifacts/feature-census-o1/effective-settings.json",
+      "pngs_in_scope": 101,
+      "pairs_by_record_kind": {
+        "action-label": 88
+      },
+      "unpaired_pngs": [
+        "00-world.png",
+        "cmd-helpdesk.png",
+        "cmd-keyitem.png",
+        "cmd-map.png",
+        "cmd-mission.png",
+        "cmd-playlog.png",
+        "cmd-playtime.png",
+        "cmd-quest.png",
+        "cmd-regionmap.png",
+        "cmd-rmap.png",
+        "cmd-sd.png",
+        "cmd-supportdesk.png",
+        "cmd-ver.png"
+      ]
+    },
+    {
+      "id": "d02",
+      "path": "artifacts/feature-census-o3",
+      "build": "October",
+      "identity_file": "artifacts/feature-census-o3/identity.json",
+      "settings_file": "artifacts/feature-census-o3/effective-settings.json",
+      "pngs_in_scope": 103,
+      "pairs_by_record_kind": {
+        "action-label": 100
+      },
+      "unpaired_pngs": [
+        "00-world.png",
+        "current-headers.png",
+        "detail-sheet.png"
+      ]
+    },
+    {
+      "id": "d03",
+      "path": "artifacts/feature-census-o4",
+      "build": "October",
+      "identity_file": "artifacts/feature-census-o4/identity.json",
+      "settings_file": "artifacts/feature-census-o4/effective-settings.json",
+      "pngs_in_scope": 24,
+      "pairs_by_record_kind": {
+        "after": 23
+      },
+      "unpaired_pngs": [
+        "00-world.png"
+      ]
+    },
+    {
+      "id": "d04",
+      "path": "artifacts/feature-census-o5",
+      "build": "October",
+      "identity_file": "artifacts/feature-census-o5/identity.json",
+      "settings_file": "artifacts/feature-census-o5/effective-settings.json",
+      "pngs_in_scope": 29,
+      "pairs_by_record_kind": {
+        "after": 28
+      },
+      "unpaired_pngs": [
+        "00-world.png"
+      ]
+    },
+    {
+      "id": "d05",
+      "path": "artifacts/fidelity-survey-20261104/help-first-use",
+      "build": "September",
+      "identity_file": "artifacts/fidelity-survey-20261104/help-first-use/identity.json",
+      "settings_file": null,
+      "pngs_in_scope": 21,
+      "pairs_by_record_kind": {},
+      "unpaired_pngs": [
+        "cold1-grid.png",
+        "fresh1-header.png",
+        "fresh1-onset-review.png",
+        "fresh1-readiness-review.png",
+        "fresh1-root-loaded.png",
+        "fresh1-root.png",
+        "fresh1-warm-header.png",
+        "fresh1-warm-readiness-review.png",
+        "fresh2-header.png",
+        "fresh2-readiness-review.png",
+        "fresh2-root-loaded.png",
+        "fresh2-root.png",
+        "fresh2-warm-header.png",
+        "fresh2-warm-readiness-review.png",
+        "fresh3-header.png",
+        "fresh3-readiness-review.png",
+        "fresh3-root-loaded.png",
+        "fresh3-root.png",
+        "fresh3-warm-header.png",
+        "fresh3-warm-readiness-review.png",
+        "six-trial-review.png"
+      ]
+    },
+    {
+      "id": "d06",
+      "path": "artifacts/fidelity-survey-20261104/journals-reference",
+      "build": "September",
+      "identity_file": "artifacts/fidelity-survey-20261104/journals-reference/identity.json",
+      "settings_file": "artifacts/fidelity-survey-20261104/journals-reference/effective-settings.json",
+      "pngs_in_scope": 36,
+      "pairs_by_record_kind": {
+        "state": 35
+      },
+      "unpaired_pngs": [
+        "00-world.png"
+      ]
+    },
+    {
+      "id": "d07",
+      "path": "artifacts/fidelity-survey-20261104/region-bazaar-reference",
+      "build": "September",
+      "identity_file": "artifacts/fidelity-survey-20261104/region-bazaar-reference/identity.json",
+      "settings_file": "artifacts/fidelity-survey-20261104/region-bazaar-reference/effective-settings.json",
+      "pngs_in_scope": 20,
+      "pairs_by_record_kind": {
+        "state": 19
+      },
+      "unpaired_pngs": [
+        "00-world.png"
+      ]
+    },
+    {
+      "id": "d08",
+      "path": "artifacts/fidelity-survey-20261104/remaining-roots-reference",
+      "build": "September",
+      "identity_file": "artifacts/fidelity-survey-20261104/remaining-roots-reference/identity.json",
+      "settings_file": "artifacts/fidelity-survey-20261104/remaining-roots-reference/effective-settings.json",
+      "pngs_in_scope": 22,
+      "pairs_by_record_kind": {
+        "state": 21
+      },
+      "unpaired_pngs": [
+        "00-world.png"
+      ]
+    },
+    {
+      "id": "d09",
+      "path": "artifacts/fidelity-survey-20261104/search-level",
+      "build": "September",
+      "identity_file": "artifacts/fidelity-survey-20261104/search-level/identity.json",
+      "settings_file": "artifacts/fidelity-survey-20261104/search-level/effective-settings.json",
+      "pngs_in_scope": 22,
+      "pairs_by_record_kind": {
+        "state": 21
+      },
+      "unpaired_pngs": [
+        "00-world.png"
+      ]
+    },
+    {
+      "id": "d10",
+      "path": "artifacts/fidelity-survey-20261104/search-query-reference",
+      "build": "September",
+      "identity_file": "artifacts/fidelity-survey-20261104/search-query-reference/identity.json",
+      "settings_file": "artifacts/fidelity-survey-20261104/search-query-reference/effective-settings.json",
+      "pngs_in_scope": 20,
+      "pairs_by_record_kind": {
+        "state": 19
+      },
+      "unpaired_pngs": [
+        "00-world.png"
+      ]
+    },
+    {
+      "id": "d11",
+      "path": "artifacts/fidelity-survey-20261104/search-reference",
+      "build": "September",
+      "identity_file": "artifacts/fidelity-survey-20261104/search-reference/identity.json",
+      "settings_file": "artifacts/fidelity-survey-20261104/search-reference/effective-settings.json",
+      "pngs_in_scope": 20,
+      "pairs_by_record_kind": {
+        "state": 19
+      },
+      "unpaired_pngs": [
+        "14-result-escape.png"
+      ]
+    },
+    {
+      "id": "d12",
+      "path": "artifacts/fidelity-survey-20261104/viewhouse-inside-reference",
+      "build": "September",
+      "identity_file": "artifacts/fidelity-survey-20261104/viewhouse-inside-reference/identity.json",
+      "settings_file": "artifacts/fidelity-survey-20261104/viewhouse-inside-reference/effective-settings.json",
+      "pngs_in_scope": 12,
+      "pairs_by_record_kind": {
+        "state": 11
+      },
+      "unpaired_pngs": [
+        "00-house.png"
+      ]
+    },
+    {
+      "id": "d13",
+      "path": "artifacts/fidelity-survey-20261104/viewhouse-outside-filled-reference",
+      "build": "September",
+      "identity_file": "artifacts/fidelity-survey-20261104/viewhouse-outside-filled-reference/identity.json",
+      "settings_file": "artifacts/fidelity-survey-20261104/viewhouse-outside-filled-reference/effective-settings.json",
+      "pngs_in_scope": 9,
+      "pairs_by_record_kind": {
+        "state": 8
+      },
+      "unpaired_pngs": [
+        "00-world.png"
+      ]
+    },
+    {
+      "id": "d14",
+      "path": "artifacts/fidelity-survey-20261104/viewhouse-transfer-reference",
+      "build": "September",
+      "identity_file": "artifacts/fidelity-survey-20261104/viewhouse-transfer-reference/identity.json",
+      "settings_file": "artifacts/fidelity-survey-20261104/viewhouse-transfer-reference/effective-settings.json",
+      "pngs_in_scope": 13,
+      "pairs_by_record_kind": {
+        "state": 12
+      },
+      "unpaired_pngs": [
+        "00-house.png"
+      ]
+    },
+    {
+      "id": "d15",
+      "path": "artifacts/gameplay-breadth-20261105/G10-reference",
+      "build": "September",
+      "identity_file": "artifacts/gameplay-breadth-20261105/G10-reference/identity.json",
+      "settings_file": "artifacts/gameplay-breadth-20261105/G10-reference/effective-settings.json",
+      "pngs_in_scope": 17,
+      "pairs_by_record_kind": {
+        "state": 16
+      },
+      "unpaired_pngs": [
+        "00-world.png"
+      ]
+    },
+    {
+      "id": "d16",
+      "path": "artifacts/gameplay-breadth-20261105/G1A-reference",
+      "build": "September",
+      "identity_file": "artifacts/gameplay-breadth-20261105/G1A-reference/identity.json",
+      "settings_file": "artifacts/gameplay-breadth-20261105/G1A-reference/effective-settings.json",
+      "pngs_in_scope": 25,
+      "pairs_by_record_kind": {
+        "state": 24
+      },
+      "unpaired_pngs": [
+        "00-world.png"
+      ]
+    },
+    {
+      "id": "d17",
+      "path": "artifacts/gameplay-breadth-20261105/G2-reference",
+      "build": "September",
+      "identity_file": "artifacts/gameplay-breadth-20261105/G2-reference/identity.json",
+      "settings_file": "artifacts/gameplay-breadth-20261105/G2-reference/effective-settings.json",
+      "pngs_in_scope": 20,
+      "pairs_by_record_kind": {
+        "state": 19
+      },
+      "unpaired_pngs": [
+        "00-world.png"
+      ]
+    },
+    {
+      "id": "d18",
+      "path": "artifacts/gameplay-breadth-20261105/G3B-reference",
+      "build": "September",
+      "identity_file": "artifacts/gameplay-breadth-20261105/G3B-reference/identity.json",
+      "settings_file": "artifacts/gameplay-breadth-20261105/G3B-reference/effective-settings.json",
+      "pngs_in_scope": 21,
+      "pairs_by_record_kind": {
+        "direct": 4,
+        "state": 14
+      },
+      "unpaired_pngs": [
+        "00-lobby.png",
+        "00-world.png",
+        "03-selection.png"
+      ]
+    },
+    {
+      "id": "d19",
+      "path": "artifacts/gameplay-breadth-20261105/G3C-reference",
+      "build": "September",
+      "identity_file": "artifacts/gameplay-breadth-20261105/G3C-reference/identity.json",
+      "settings_file": "artifacts/gameplay-breadth-20261105/G3C-reference/effective-settings.json",
+      "pngs_in_scope": 23,
+      "pairs_by_record_kind": {
+        "direct": 5,
+        "state": 17
+      },
+      "unpaired_pngs": [
+        "00-world.png"
+      ]
+    },
+    {
+      "id": "d20",
+      "path": "artifacts/gameplay-breadth-20261105/G4-outside-reference",
+      "build": "September",
+      "identity_file": "artifacts/gameplay-breadth-20261105/G4-outside-reference/identity.json",
+      "settings_file": "artifacts/gameplay-breadth-20261105/G4-outside-reference/effective-settings.json",
+      "pngs_in_scope": 51,
+      "pairs_by_record_kind": {
+        "state": 5,
+        "direct": 40
+      },
+      "unpaired_pngs": [
+        "00-world.png",
+        "cancelled-selectors-contact.png",
+        "contact-01-04.png",
+        "contact-05-08.png",
+        "contact-09-11.png",
+        "contact-12-14.png"
+      ]
+    },
+    {
+      "id": "d21",
+      "path": "artifacts/gameplay-breadth-20261105/G7B-reference",
+      "build": "September",
+      "identity_file": "artifacts/gameplay-breadth-20261105/G7B-reference/identity.json",
+      "settings_file": "artifacts/gameplay-breadth-20261105/G7B-reference/effective-settings.json",
+      "pngs_in_scope": 23,
+      "pairs_by_record_kind": {
+        "state": 22
+      },
+      "unpaired_pngs": [
+        "00-world.png"
+      ]
+    },
+    {
+      "id": "d22",
+      "path": "artifacts/gameplay-breadth-20261105/G7C-reference",
+      "build": "September",
+      "identity_file": "artifacts/gameplay-breadth-20261105/G7C-reference/identity.json",
+      "settings_file": "artifacts/gameplay-breadth-20261105/G7C-reference/effective-settings.json",
+      "pngs_in_scope": 25,
+      "pairs_by_record_kind": {
+        "state": 24
+      },
+      "unpaired_pngs": [
+        "00-world.png"
+      ]
+    },
+    {
+      "id": "d23",
+      "path": "artifacts/gameplay-breadth-20261105/MP-SOLO-03",
+      "build": "September",
+      "identity_file": "artifacts/gameplay-breadth-20261105/MP-SOLO-03/identity.json",
+      "settings_file": "artifacts/gameplay-breadth-20261105/MP-SOLO-03/effective-settings.json",
+      "pngs_in_scope": 9,
+      "pairs_by_record_kind": {},
+      "unpaired_pngs": [
+        "00-world.png",
+        "01-prior.png",
+        "02-rest.png",
+        "03-stand.png",
+        "04-off.png",
+        "05-on.png",
+        "06-off-restored.png",
+        "root-review-mp12.png",
+        "solo-off-on-off.png"
+      ]
+    },
+    {
+      "id": "d24",
+      "path": "artifacts/storage-pointer-contract-20261105/live-reference",
+      "build": "September",
+      "identity_file": "artifacts/storage-pointer-contract-20261105/live-reference/identity.json",
+      "settings_file": "artifacts/storage-pointer-contract-20261105/live-reference/effective-settings.json",
+      "pngs_in_scope": 22,
+      "pairs_by_record_kind": {
+        "after": 12
+      },
+      "unpaired_pngs": [
+        "00-world.png",
+        "12-reopen-00.png",
+        "12-reopen-01.png",
+        "12-reopen-02.png",
+        "12-reopen-03.png",
+        "12-reopen-04.png",
+        "12-reopen-05.png",
+        "12-reopen-06.png",
+        "12-reopen-07.png",
+        "reopen-capture-contact.png"
+      ]
+    }
+  ],
+  "results": {
+    "October": {
+      "counts": {
+        "pngs": 257,
+        "unpaired": 18,
+        "paired": 239,
+        "named_menu": 217,
+        "empty_menu": 22,
+        "distinct_menu_ids": 32
+      },
+      "layouts_matched": 32,
+      "names_outside_layouts": [],
+      "rows": [
+        {
+          "menu": "",
+          "layout_archive": null,
+          "pair_count": 22,
+          "directory_counts": {
+            "d02": 3,
+            "d03": 12,
+            "d04": 7
+          },
+          "exemplar": {
+            "png": "artifacts/feature-census-o3/cycle-exit.png",
+            "png_sha256": "3bf74519fbf92b8fbd1518eb1203ca36e33e642d332f3785ce98a37f87161ac3",
+            "record": "artifacts/feature-census-o3/actions.jsonl",
+            "kind": "action-label",
+            "action_label": "cycle-exit",
+            "action_line_sha256": "310c750587d219f41cad4f9cddbdad2c372b44d2d7d825db7e66db6eecf3ca50"
+          }
+        },
+        {
+          "menu": "cfilter",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 10,
+          "directory_counts": {
+            "d01": 10
+          },
+          "exemplar": {
+            "png": "artifacts/feature-census-o1/chat-filters-open.png",
+            "png_sha256": "be3770e252c57b958c3415b4023f2b5ed23b28922616c1c7b972998ae5502bf3",
+            "record": "artifacts/feature-census-o1/actions.jsonl",
+            "kind": "action-label",
+            "action_label": "chat-filters-open",
+            "action_line_sha256": "50a7e754ad4a93688f665d20d76be7012e7b8a7920e406b165eaaa610c375e72"
+          }
+        },
+        {
+          "menu": "conf11l",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 2,
+          "directory_counts": {
+            "d01": 2
+          },
+          "exemplar": {
+            "png": "artifacts/feature-census-o1/routing-child0.png",
+            "png_sha256": "42e2f94a90d653dd7252a43571d63eef2d494b87ebbc2600cba2c2cb2a918756",
+            "record": "artifacts/feature-census-o1/actions.jsonl",
+            "kind": "action-label",
+            "action_label": "routing-child0",
+            "action_line_sha256": "b93bb9b9f9a71a1add5c53fb443f3e8f8faf56df8b128e8384d99296c3b38156"
+          }
+        },
+        {
+          "menu": "conf11m",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 6,
+          "directory_counts": {
+            "d01": 6
+          },
+          "exemplar": {
+            "png": "artifacts/feature-census-o1/log-open.png",
+            "png_sha256": "1ebcfb0a6bd6d8678e83d716d68c195d5ac6b2a2488d378b6b99c4727823e0e1",
+            "record": "artifacts/feature-census-o1/actions.jsonl",
+            "kind": "action-label",
+            "action_label": "log-open",
+            "action_line_sha256": "cdd3b7dcaf9c587b31c49c80c23b28ff211f2e47a3442e25d2f8066a947fe88d"
+          }
+        },
+        {
+          "menu": "conf12wi",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 1,
+          "directory_counts": {
+            "d01": 1
+          },
+          "exemplar": {
+            "png": "artifacts/feature-census-o1/misc-3-open.png",
+            "png_sha256": "66a139802fb784e89783659f9555c55e68bfbb74f1bbde3e512c08d5530ba548",
+            "record": "artifacts/feature-census-o1/actions.jsonl",
+            "kind": "action-label",
+            "action_label": "misc-3-open",
+            "action_line_sha256": "5cf35a083dd4d82ced8d02e74bc74f44bc6b72762f984b7484455f35077140ad"
+          }
+        },
+        {
+          "menu": "conf13wi",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 1,
+          "directory_counts": {
+            "d01": 1
+          },
+          "exemplar": {
+            "png": "artifacts/feature-census-o1/misc-4-open.png",
+            "png_sha256": "3dbc9c323ea42432eb603207e9d0246afc2d267330dec5adc9d2ed4ca4cdaa7e",
+            "record": "artifacts/feature-census-o1/actions.jsonl",
+            "kind": "action-label",
+            "action_label": "misc-4-open",
+            "action_line_sha256": "3db70a7b39f6e13a5dae7a745d09f514303b6e4ab5b6873b774367d4cba0c0d8"
+          }
+        },
+        {
+          "menu": "conf2win",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 1,
+          "directory_counts": {
+            "d01": 1
+          },
+          "exemplar": {
+            "png": "artifacts/feature-census-o1/gameplay-open.png",
+            "png_sha256": "0eb628cc0384687f049d89962cac2bdfffd809c8756797cf62b842e29314e6ed",
+            "record": "artifacts/feature-census-o1/actions.jsonl",
+            "kind": "action-label",
+            "action_label": "gameplay-open",
+            "action_line_sha256": "1883d9be10b27bec3592cde3942cf5042da8aa8a7b7905be0de273c098c9aea8"
+          }
+        },
+        {
+          "menu": "conf3win",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 1,
+          "directory_counts": {
+            "d01": 1
+          },
+          "exemplar": {
+            "png": "artifacts/feature-census-o1/misc-open.png",
+            "png_sha256": "cd9985dcb9b390cec82ef0ea36c27f0b4193119ff8255eef30ae0937c2c6ceb4",
+            "record": "artifacts/feature-census-o1/actions.jsonl",
+            "kind": "action-label",
+            "action_label": "misc-open",
+            "action_line_sha256": "1e626189bc025c825feb2f3b5be1cbe8c704ad36f6decd6fabba586699e1c8bb"
+          }
+        },
+        {
+          "menu": "conf4",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 1,
+          "directory_counts": {
+            "d01": 1
+          },
+          "exemplar": {
+            "png": "artifacts/feature-census-o1/global-open.png",
+            "png_sha256": "3588dbfb3d454073eac366a244330f6791bd8c0261d132ecaf0dddbc46b89bf5",
+            "record": "artifacts/feature-census-o1/actions.jsonl",
+            "kind": "action-label",
+            "action_label": "global-open",
+            "action_line_sha256": "c63fe3ab25b5ca61aebb0ae139f4b3bf76da8141379e5df9c084b211e6376e23"
+          }
+        },
+        {
+          "menu": "conf5m",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 7,
+          "directory_counts": {
+            "d01": 7
+          },
+          "exemplar": {
+            "png": "artifacts/feature-census-o1/window-back0.png",
+            "png_sha256": "dcbcafc36a0b28b9490eb0c60ac9f4c71d3e43ae37969d1c3a32f866a93eec40",
+            "record": "artifacts/feature-census-o1/actions.jsonl",
+            "kind": "action-label",
+            "action_label": "window-back0",
+            "action_line_sha256": "12379487cb6059d0c5df98c822a0c80b671d41365b59bef488b8ba2881635dec"
+          }
+        },
+        {
+          "menu": "conf5w1",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 1,
+          "directory_counts": {
+            "d01": 1
+          },
+          "exemplar": {
+            "png": "artifacts/feature-census-o1/window-child1.png",
+            "png_sha256": "3a51a200232639fe32e3535fb2785f12d474bc5d8ee2b86c943a8bbe3a0f6a9d",
+            "record": "artifacts/feature-census-o1/actions.jsonl",
+            "kind": "action-label",
+            "action_label": "window-child1",
+            "action_line_sha256": "0c8c9843bb14c845f122074ee56ea00d5b6cc30bafe50c47e60ab6aba5b7d945"
+          }
+        },
+        {
+          "menu": "conf5w2",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 1,
+          "directory_counts": {
+            "d01": 1
+          },
+          "exemplar": {
+            "png": "artifacts/feature-census-o1/window-child2.png",
+            "png_sha256": "4c6c14e52c8aa482dd0ab7b2998edd48b1f592248b4bd8d4341bde4781151687",
+            "record": "artifacts/feature-census-o1/actions.jsonl",
+            "kind": "action-label",
+            "action_label": "window-child2",
+            "action_line_sha256": "9db362e8373b1df2e97d03e845a09bf7966a4b4a97e53a26c1b5def35f94def9"
+          }
+        },
+        {
+          "menu": "conf5win",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 1,
+          "directory_counts": {
+            "d01": 1
+          },
+          "exemplar": {
+            "png": "artifacts/feature-census-o1/window-child0.png",
+            "png_sha256": "e58b8c86f12bf87153c38dc11295d51b5f2575d4a986881e635edf24579eb21a",
+            "record": "artifacts/feature-census-o1/actions.jsonl",
+            "kind": "action-label",
+            "action_label": "window-child0",
+            "action_line_sha256": "2ae6d830c612d9bbbfb464528cff4302332596cac5e09296ffd10176e27e22ce"
+          }
+        },
+        {
+          "menu": "conf6win",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 1,
+          "directory_counts": {
+            "d01": 1
+          },
+          "exemplar": {
+            "png": "artifacts/feature-census-o1/misc-2-open.png",
+            "png_sha256": "6fda79667e002037559d7bae8928a95c048bb41b25bf4cabe83aa6f982132c60",
+            "record": "artifacts/feature-census-o1/actions.jsonl",
+            "kind": "action-label",
+            "action_label": "misc-2-open",
+            "action_line_sha256": "b0fefa1bb0107cb8b76cdf2681a281decb5337c64b4844fcb3516dcafbd4c1bd"
+          }
+        },
+        {
+          "menu": "conf7",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 1,
+          "directory_counts": {
+            "d01": 1
+          },
+          "exemplar": {
+            "png": "artifacts/feature-census-o1/mouse-cam-open.png",
+            "png_sha256": "61342884ba3b158b7bb9615a44cfd30effc2156b0e0425734baf2838a13cc1b4",
+            "record": "artifacts/feature-census-o1/actions.jsonl",
+            "kind": "action-label",
+            "action_label": "mouse-cam-open",
+            "action_line_sha256": "7915e35021ff318e540f2c5b3337f31c392462c2af7511cec4d752d6db61f060"
+          }
+        },
+        {
+          "menu": "configwi",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 31,
+          "directory_counts": {
+            "d01": 31
+          },
+          "exemplar": {
+            "png": "artifacts/feature-census-o1/03-config.png",
+            "png_sha256": "3ef875102d88ae7ee200e66bd74366168635c686c5e3fe8f47d1a819ab26a385",
+            "record": "artifacts/feature-census-o1/actions.jsonl",
+            "kind": "action-label",
+            "action_label": "03-config",
+            "action_line_sha256": "ebf2b68dd5480f7beebeed59830e9890c0f6ed5e0ba3d17b7317b23a0652a1b6"
+          }
+        },
+        {
+          "menu": "conftxtc",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 10,
+          "directory_counts": {
+            "d01": 10
+          },
+          "exemplar": {
+            "png": "artifacts/feature-census-o1/font-back0.png",
+            "png_sha256": "862e3029358d8729813ba48dac6df331489629d43e4b9d2b473508d3b4aa173d",
+            "record": "artifacts/feature-census-o1/actions.jsonl",
+            "kind": "action-label",
+            "action_label": "font-back0",
+            "action_line_sha256": "bc31c34909c3d6045c2ceda3a680c42c279e1ede5da4f6bcea8f77ae484fa8bf"
+          }
+        },
+        {
+          "menu": "fxfilter",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 6,
+          "directory_counts": {
+            "d01": 6
+          },
+          "exemplar": {
+            "png": "artifacts/feature-census-o1/effects-again.png",
+            "png_sha256": "ce578560d6dcfe52bd7d75085c417e26870abed2288770787fe26af7953e803a",
+            "record": "artifacts/feature-census-o1/actions.jsonl",
+            "kind": "action-label",
+            "action_label": "effects-again",
+            "action_line_sha256": "da1bceb932d1d431fe4f02df890431c0b0ebc3ab7f7761ea2a096766318cfa78"
+          }
+        },
+        {
+          "menu": "inventor",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 6,
+          "directory_counts": {
+            "d04": 6
+          },
+          "exemplar": {
+            "png": "artifacts/feature-census-o5/03-items.png",
+            "png_sha256": "645f0706eaae175915ed602490e45f29ba7cb5e3bf09fce8109c77de109e18a8",
+            "record": "artifacts/feature-census-o5/03-items.json",
+            "kind": "after",
+            "state_path": "after",
+            "state_file_sha256": "607347e18a874d7746fa253cfed5cb99b2c587264d0c3b68b5e34ded3ff0d0a8"
+          }
+        },
+        {
+          "menu": "iuse",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 2,
+          "directory_counts": {
+            "d04": 2
+          },
+          "exemplar": {
+            "png": "artifacts/feature-census-o5/05-open.png",
+            "png_sha256": "ac26d723ba98d44a3ce02ea85044eed298e4fd0d82e046dc5281040679cc85d8",
+            "record": "artifacts/feature-census-o5/05-open.json",
+            "kind": "after",
+            "state_path": "after",
+            "state_file_sha256": "f0425d48f6205823d3b52462972313bcfb40a5806317a36957ab3c8fa951d6c5"
+          }
+        },
+        {
+          "menu": "magic",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 4,
+          "directory_counts": {
+            "d03": 4
+          },
+          "exemplar": {
+            "png": "artifacts/feature-census-o4/04-white.png",
+            "png_sha256": "e982e10b910ecf62c8c224b684dad6f4d4ad81d60acb04573bb5658fac5adc90",
+            "record": "artifacts/feature-census-o4/04-white.json",
+            "kind": "after",
+            "state_path": "after",
+            "state_file_sha256": "d531f42c32ff4e422d574915759eeca09a3cf0962960618809671024d59e7ecb"
+          }
+        },
+        {
+          "menu": "map0",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 5,
+          "directory_counts": {
+            "d04": 5
+          },
+          "exemplar": {
+            "png": "artifacts/feature-census-o5/map-00.png",
+            "png_sha256": "a0d62b405acb72c91209b8c951b09befb7d3bf54f939ec08148408b6c56994ca",
+            "record": "artifacts/feature-census-o5/map-00.json",
+            "kind": "after",
+            "state_path": "after",
+            "state_file_sha256": "39bf910fc82427d7133c0b1334dc4f7bb9f8a941417c8d0664ab5d25cd25d16c"
+          }
+        },
+        {
+          "menu": "maplist",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 2,
+          "directory_counts": {
+            "d04": 2
+          },
+          "exemplar": {
+            "png": "artifacts/feature-census-o5/map-07-change.png",
+            "png_sha256": "06900523b7c8526c5bae06a9b6b0af234cf8b8d0facf832466945396e0a5356f",
+            "record": "artifacts/feature-census-o5/map-07-change.json",
+            "kind": "after",
+            "state_path": "after",
+            "state_file_sha256": "c099715ec73e5e7e0b868fd9907cc1a96af907612946b9c34c22e4c9ba96c6b6"
+          }
+        },
+        {
+          "menu": "mapv3",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 2,
+          "directory_counts": {
+            "d04": 2
+          },
+          "exemplar": {
+            "png": "artifacts/feature-census-o5/map-01-markers.png",
+            "png_sha256": "dc448e165a3fa61e206fc200b4ee4febc3f1e317d317eaf1a93e2878f60a540f",
+            "record": "artifacts/feature-census-o5/map-01-markers.json",
+            "kind": "after",
+            "state_path": "after",
+            "state_file_sha256": "284cdd4bd315a1a8c4de3d52f81ef7e23760e1728fc15e37b3baeac1d2182c49"
+          }
+        },
+        {
+          "menu": "menuwind",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 6,
+          "directory_counts": {
+            "d01": 1,
+            "d02": 1,
+            "d03": 2,
+            "d04": 2
+          },
+          "exemplar": {
+            "png": "artifacts/feature-census-o1/01-root.png",
+            "png_sha256": "198942425047a6bf5e867d03dfa0840e11317de38a19a993cb76bcb3640ea4bd",
+            "record": "artifacts/feature-census-o1/actions.jsonl",
+            "kind": "action-label",
+            "action_label": "01-root",
+            "action_line_sha256": "485bd18c094b474853a6845a9b32456773ada61e92b85c8247a288bd198f96eb"
+          }
+        },
+        {
+          "menu": "mgcmenu",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 5,
+          "directory_counts": {
+            "d03": 5
+          },
+          "exemplar": {
+            "png": "artifacts/feature-census-o4/03-magic.png",
+            "png_sha256": "abdef9c2441fa3f89b7dc15182f4acfa2286da510758dd0ad2b0e87dee7aec3e",
+            "record": "artifacts/feature-census-o4/03-magic.json",
+            "kind": "after",
+            "state_path": "after",
+            "state_file_sha256": "5696b83da789aafcd1ab210ae7c8e62d6756644ec10c66f50cb95c456de2b9f4"
+          }
+        },
+        {
+          "menu": "miss00",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 37,
+          "directory_counts": {
+            "d02": 37
+          },
+          "exemplar": {
+            "png": "artifacts/feature-census-o3/04-promathia.png",
+            "png_sha256": "1f0c847e783aebae2189a948016377b8613c5fd6c5d097472c28156f624d5202",
+            "record": "artifacts/feature-census-o3/actions.jsonl",
+            "kind": "action-label",
+            "action_label": "04-promathia",
+            "action_line_sha256": "94101050242956169ceb9584e1ea355bec28bc7de5ca6388cf84403d27f1c4f3"
+          }
+        },
+        {
+          "menu": "missionm",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 3,
+          "directory_counts": {
+            "d02": 3
+          },
+          "exemplar": {
+            "png": "artifacts/feature-census-o3/03-missions.png",
+            "png_sha256": "eab85df79955eb4d7f63ba85d0f194421672f7bdd01886b12945fc54b8b948e7",
+            "record": "artifacts/feature-census-o3/actions.jsonl",
+            "kind": "action-label",
+            "action_label": "03-missions",
+            "action_line_sha256": "d59a5c739e5ac926936073b01fff779b7fac8270bce033a220819f565dd70007"
+          }
+        },
+        {
+          "menu": "quest00",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 5,
+          "directory_counts": {
+            "d02": 5
+          },
+          "exemplar": {
+            "png": "artifacts/feature-census-o3/completed-parent.png",
+            "png_sha256": "40813823bd204743989aafc94ef74038cf5102045fb917d13df2a7b0535301d5",
+            "record": "artifacts/feature-census-o3/actions.jsonl",
+            "kind": "action-label",
+            "action_label": "completed-parent",
+            "action_line_sha256": "820308a50471eb246268bf7af69594c064ba8afa3c86a89c8e59e759f087020e"
+          }
+        },
+        {
+          "menu": "quest01",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 48,
+          "directory_counts": {
+            "d02": 48
+          },
+          "exemplar": {
+            "png": "artifacts/feature-census-o3/abyssea-select.png",
+            "png_sha256": "7581199149ffba4617a7ca8a6d2d693cfd067da4998c67dbbe642d4747938ce3",
+            "record": "artifacts/feature-census-o3/actions.jsonl",
+            "kind": "action-label",
+            "action_label": "abyssea-select",
+            "action_line_sha256": "cf82eeb2201ad962a64db399ea99a2e123a4635202eea98763dd873733bbb79c"
+          }
+        },
+        {
+          "menu": "scanlist",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 2,
+          "directory_counts": {
+            "d04": 2
+          },
+          "exemplar": {
+            "png": "artifacts/feature-census-o5/map-04-scan.png",
+            "png_sha256": "b1d552cebda020e9f760aba641a778864eb51dc60f1446e198180672c235a9b7",
+            "record": "artifacts/feature-census-o5/map-04-scan.json",
+            "kind": "after",
+            "state_path": "after",
+            "state_file_sha256": "0efb9b34d9512fec657506ddfc4bb25613a557393293c639fb5ec3fc0239eed6"
+          }
+        },
+        {
+          "menu": "socialme",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 4,
+          "directory_counts": {
+            "d01": 1,
+            "d02": 3
+          },
+          "exemplar": {
+            "png": "artifacts/feature-census-o1/02-page2.png",
+            "png_sha256": "9f19cce4ddc3b294aa8fa16b45154eb6015bee1adc4745d9ff95177af2334aad",
+            "record": "artifacts/feature-census-o1/actions.jsonl",
+            "kind": "action-label",
+            "action_label": "02-page2",
+            "action_line_sha256": "7f9bfc631ec03d29fd9b6f40e9dbb7abada7f8768c5d6cba673a332753701d2b"
+          }
+        },
+        {
+          "menu": "textcol1",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 4,
+          "directory_counts": {
+            "d01": 4
+          },
+          "exemplar": {
+            "png": "artifacts/feature-census-o1/font-child0.png",
+            "png_sha256": "47f9bb97a0ac16db475b2a568c54f8727dad2bd369b80d9a0e834c50e0acb0ad",
+            "record": "artifacts/feature-census-o1/actions.jsonl",
+            "kind": "action-label",
+            "action_label": "font-child0",
+            "action_line_sha256": "6280617f08c385e5a1cf92d1dc981cee3c63c5da85363a334e5db6daf25ce3c2"
+          }
+        }
+      ]
+    },
+    "September": {
+      "counts": {
+        "pngs": 431,
+        "unpaired": 64,
+        "paired": 367,
+        "named_menu": 338,
+        "empty_menu": 29,
+        "distinct_menu_ids": 38
+      },
+      "layouts_matched": 38,
+      "names_outside_layouts": [],
+      "rows": [
+        {
+          "menu": "",
+          "layout_archive": null,
+          "pair_count": 29,
+          "directory_counts": {
+            "d06": 1,
+            "d07": 1,
+            "d08": 1,
+            "d09": 1,
+            "d10": 1,
+            "d11": 2,
+            "d12": 1,
+            "d13": 1,
+            "d14": 1,
+            "d15": 3,
+            "d16": 5,
+            "d17": 5,
+            "d18": 1,
+            "d19": 1,
+            "d21": 2,
+            "d22": 1,
+            "d24": 1
+          },
+          "exemplar": {
+            "png": "artifacts/fidelity-survey-20261104/journals-reference/35-world.png",
+            "png_sha256": "39452347d45b8d9032d810de4c3e0a3bdebeaea3be704b1876c6318fcb92fcf0",
+            "record": "artifacts/fidelity-survey-20261104/journals-reference/35-world.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "8eda47d3aeb86c060a6f41af592149af656a6c6ab2dc0e03da64495aaaabfc4e"
+          }
+        },
+        {
+          "menu": "ability",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 7,
+          "directory_counts": {
+            "d15": 4,
+            "d16": 3
+          },
+          "exemplar": {
+            "png": "artifacts/gameplay-breadth-20261105/G10-reference/03-mighty.png",
+            "png_sha256": "314ceaa81f1197435c83fc5b081b2d401c50174127aa3bebc797cb82985cbb6b",
+            "record": "artifacts/gameplay-breadth-20261105/G10-reference/03-mighty.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "8a2d8f10b58f78ced568189f92546b19024747ac4e13c8e84f604f1d5a8b326e"
+          }
+        },
+        {
+          "menu": "abimenu",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 7,
+          "directory_counts": {
+            "d15": 3,
+            "d16": 4
+          },
+          "exemplar": {
+            "png": "artifacts/gameplay-breadth-20261105/G10-reference/02-abilities.png",
+            "png_sha256": "ad5860d9cff42330e351aad58f0eaa2ab9dd7096433d89dd4d1cfcc874941865",
+            "record": "artifacts/gameplay-breadth-20261105/G10-reference/02-abilities.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "b5185220f09987b6defcb9e122cc86b4d697c144f14f4abc12754b5cf877d5da"
+          }
+        },
+        {
+          "menu": "bank",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 17,
+          "directory_counts": {
+            "d12": 1,
+            "d14": 3,
+            "d20": 10,
+            "d21": 1,
+            "d22": 1,
+            "d24": 1
+          },
+          "exemplar": {
+            "png": "artifacts/fidelity-survey-20261104/viewhouse-inside-reference/08-empty-safe.png",
+            "png_sha256": "6b367c4b950f57efddc9019dc15d6b577e5bff3a4c980a0d05685eac273890e4",
+            "record": "artifacts/fidelity-survey-20261104/viewhouse-inside-reference/08-empty-safe.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "d97b96f363ae1f0a98af58eb01aaebaa4cede2079e6476172db8723b2fbe5670"
+          }
+        },
+        {
+          "menu": "bazaar",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 3,
+          "directory_counts": {
+            "d07": 3
+          },
+          "exemplar": {
+            "png": "artifacts/fidelity-survey-20261104/region-bazaar-reference/13-bazaar.png",
+            "png_sha256": "e5026d2c2f9228e2748e4c830cd1cd42237bdc15dc510e9c5bf0beb4319f998b",
+            "record": "artifacts/fidelity-survey-20261104/region-bazaar-reference/13-bazaar.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "d65eaec1028e2b1fc3395a1bec1a54b8ec7ab8f6e7f4a8720f9821a9cf3291bd"
+          }
+        },
+        {
+          "menu": "cmbhlst",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 1,
+          "directory_counts": {
+            "d08": 1
+          },
+          "exemplar": {
+            "png": "artifacts/fidelity-survey-20261104/remaining-roots-reference/05-history.png",
+            "png_sha256": "e0411a6151e49a5de034e9a40b912cfcbc9d809fd687e1a668f720db14d712fc",
+            "record": "artifacts/fidelity-survey-20261104/remaining-roots-reference/05-history.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "36d30b43f39d42e9bab527cda10bdf8703a2061b2352aa4cdddc7bbe381bbfcf"
+          }
+        },
+        {
+          "menu": "cmbmenu",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 3,
+          "directory_counts": {
+            "d08": 3
+          },
+          "exemplar": {
+            "png": "artifacts/fidelity-survey-20261104/remaining-roots-reference/02-synthesis.png",
+            "png_sha256": "2edc64f38516115637597cd71c5dc31286acc9dcb54b6df8f8a50cb976e8a71a",
+            "record": "artifacts/fidelity-survey-20261104/remaining-roots-reference/02-synthesis.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "d2aaa704d65e3c1bbe2d1fd59e91d86b8c5c22573e1981e28b2d8a0ecd66488a"
+          }
+        },
+        {
+          "menu": "cnqframe",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 5,
+          "directory_counts": {
+            "d07": 5
+          },
+          "exemplar": {
+            "png": "artifacts/fidelity-survey-20261104/region-bazaar-reference/03-conquest.png",
+            "png_sha256": "15e10aad90ebc1035ef131575f1c3b5f88dc93cfcfd551ea5e981f86f0dc04f9",
+            "record": "artifacts/fidelity-survey-20261104/region-bazaar-reference/03-conquest.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "dc5496d4020b4d2af9b4f4ab43dab01c92cc937bcaf49ce593a10b6d16a65161"
+          }
+        },
+        {
+          "menu": "comment",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 1,
+          "directory_counts": {
+            "d07": 1
+          },
+          "exemplar": {
+            "png": "artifacts/fidelity-survey-20261104/region-bazaar-reference/16-comment.png",
+            "png_sha256": "c00486c501a39e7fa06824a805403091dd861718f776fb962736099c53a639af",
+            "record": "artifacts/fidelity-survey-20261104/region-bazaar-reference/16-comment.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "47c6bb30364ad6d5d1b7344845b0784a0e0b51cdbdd85a12a5847aeff0f61ee4"
+          }
+        },
+        {
+          "menu": "configwi",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 2,
+          "directory_counts": {
+            "d17": 1,
+            "d21": 1
+          },
+          "exemplar": {
+            "png": "artifacts/gameplay-breadth-20261105/G2-reference/09-config-released.png",
+            "png_sha256": "4e54a386f77e3c1f09a8b40652c317f00316fe482be7674353e3f2de70776a67",
+            "record": "artifacts/gameplay-breadth-20261105/G2-reference/09-config-released.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "cc58da62e4586a3230875c680bbdbccc05d720ddb5ae8d02787258bac7c09dfe"
+          }
+        },
+        {
+          "menu": "dbnamese",
+          "layout_archive": "ROM/119/50.DAT",
+          "pair_count": 3,
+          "directory_counts": {
+            "d18": 1,
+            "d19": 2
+          },
+          "exemplar": {
+            "png": "artifacts/gameplay-breadth-20261105/G3B-reference/05-zone-entry.png",
+            "png_sha256": "f34d46042d8c7ead81ce879343a3f9064e5ff68b49816e337f414b9c8442a2d8",
+            "record": "artifacts/gameplay-breadth-20261105/G3B-reference/05-zone-entry.json",
+            "kind": "direct",
+            "state_path": "direct",
+            "state_file_sha256": "38f7d7bda04fd19e5678432e098304c4adc3aa7471f109e50fc763e95b64ec0f"
+          }
+        },
+        {
+          "menu": "faqsub",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 3,
+          "directory_counts": {
+            "d08": 3
+          },
+          "exemplar": {
+            "png": "artifacts/fidelity-survey-20261104/remaining-roots-reference/11-helpdesk-open.png",
+            "png_sha256": "7c9ca4acf5ae4d0ee890b053dee257b777267096b68d953c858b81d2cf383391",
+            "record": "artifacts/fidelity-survey-20261104/remaining-roots-reference/11-helpdesk-open.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "dd80a10b123ae6e7f75eb154bd0158efef055dc8c5c83f7cca75ab3c3823fbd0"
+          }
+        },
+        {
+          "menu": "guide00",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 2,
+          "directory_counts": {
+            "d08": 2
+          },
+          "exemplar": {
+            "png": "artifacts/fidelity-survey-20261104/remaining-roots-reference/13-primer-open.png",
+            "png_sha256": "0095aa354f8e3b2e15e3b756fbe3c02925043f6b055da2dd8f02022cdd541e34",
+            "record": "artifacts/fidelity-survey-20261104/remaining-roots-reference/13-primer-open.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "a38ea3725babfc19119cd466b3e927de17e8f9667ab8ae66f4f06a33e64cbd53"
+          }
+        },
+        {
+          "menu": "guide01",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 2,
+          "directory_counts": {
+            "d08": 2
+          },
+          "exemplar": {
+            "png": "artifacts/fidelity-survey-20261104/remaining-roots-reference/14-primer-basics.png",
+            "png_sha256": "ee12d986b29acbf57a50dab6240ba712813cb0c94cf3a0d977360cc597f03899",
+            "record": "artifacts/fidelity-survey-20261104/remaining-roots-reference/14-primer-basics.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "6bc228c5df4cef177d2dbbdd7ee98ea1dd1903333d78e5794e8945e21f7aaf2f"
+          }
+        },
+        {
+          "menu": "inventor",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 25,
+          "directory_counts": {
+            "d08": 1,
+            "d13": 2,
+            "d14": 3,
+            "d20": 2,
+            "d21": 4,
+            "d22": 11,
+            "d24": 2
+          },
+          "exemplar": {
+            "png": "artifacts/fidelity-survey-20261104/remaining-roots-reference/03-crystal-empty.png",
+            "png_sha256": "e116455a5757ff72742b702946eb46ba53cf15199d6f2a2babc8f328df997f6d",
+            "record": "artifacts/fidelity-survey-20261104/remaining-roots-reference/03-crystal-empty.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "6e3a1492d33715a05536dab41c09dd423063dcc599838f7a311f23000d1a1aa2"
+          }
+        },
+        {
+          "menu": "itmsort2",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 2,
+          "directory_counts": {
+            "d22": 2
+          },
+          "exemplar": {
+            "png": "artifacts/gameplay-breadth-20261105/G7C-reference/03-options.png",
+            "png_sha256": "9554a893ec964b24fb03aa10df94e2bd475068f8a8f2e56cb70ffad0722819ea",
+            "record": "artifacts/gameplay-breadth-20261105/G7C-reference/03-options.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "a8b5e78d88cb92a076f2998fd916c5a390006a3234128dd93d0ab3c8a1bc08d7"
+          }
+        },
+        {
+          "menu": "itmsortw",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 6,
+          "directory_counts": {
+            "d21": 3,
+            "d22": 2,
+            "d24": 1
+          },
+          "exemplar": {
+            "png": "artifacts/gameplay-breadth-20261105/G7B-reference/15-options-auto.png",
+            "png_sha256": "3539932bff0c55a362e9fa50cc15dd78ef91780dcfa08a5d1104f77fae2fcde4",
+            "record": "artifacts/gameplay-breadth-20261105/G7B-reference/15-options-auto.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "4cbfc9cede6db4ece53bbe83a7310a1e1ae8e73c246b72804d69db533ee78a52"
+          }
+        },
+        {
+          "menu": "link5",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 1,
+          "directory_counts": {
+            "d08": 1
+          },
+          "exemplar": {
+            "png": "artifacts/fidelity-survey-20261104/remaining-roots-reference/08-linkshell.png",
+            "png_sha256": "491dd4a8e350d015fb0f60d55126750f2f69dc6fb80898ae911400891dfd4a93",
+            "record": "artifacts/fidelity-survey-20261104/remaining-roots-reference/08-linkshell.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "180318f3d11d7ce124edb479c726dfe76c82545a9c63424c2bae774ff678013e"
+          }
+        },
+        {
+          "menu": "loby2win",
+          "layout_archive": "ROM/119/50.DAT",
+          "pair_count": 4,
+          "directory_counts": {
+            "d18": 2,
+            "d19": 2
+          },
+          "exemplar": {
+            "png": "artifacts/gameplay-breadth-20261105/G3B-reference/01-observer.png",
+            "png_sha256": "363af0c2728ca2850fc066104149953d5c4441fdb51d74a92bdc1460202912c3",
+            "record": "artifacts/gameplay-breadth-20261105/G3B-reference/01-observer.json",
+            "kind": "direct",
+            "state_path": "direct",
+            "state_file_sha256": "69fd3bdb65a60dea50de7eed4164d0da6d7228364d0735e1497e58513ab8e6d5"
+          }
+        },
+        {
+          "menu": "magic",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 3,
+          "directory_counts": {
+            "d16": 3
+          },
+          "exemplar": {
+            "png": "artifacts/gameplay-breadth-20261105/G1A-reference/04-white-empty.png",
+            "png_sha256": "b0fc1b92def90ab9bedc1b39a356c7b3ce1d65ba507d584028d93a1198600bca",
+            "record": "artifacts/gameplay-breadth-20261105/G1A-reference/04-white-empty.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "fd2d2e860f99d26d1fdb7ba991a3fed40c84c0b46db57025a8abf99dddc5bef9"
+          }
+        },
+        {
+          "menu": "mapframe",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 3,
+          "directory_counts": {
+            "d08": 3
+          },
+          "exemplar": {
+            "png": "artifacts/fidelity-survey-20261104/remaining-roots-reference/15-primer-movement.png",
+            "png_sha256": "42567763d3590a15826e7ddb193762007648988baab7a83ccc91990a5bf43a01",
+            "record": "artifacts/fidelity-survey-20261104/remaining-roots-reference/15-primer-movement.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "2b1842782862bf634398dafe445a0912c2ca0b93ddf3eb42304b91477218aab5"
+          }
+        },
+        {
+          "menu": "menuwind",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 43,
+          "directory_counts": {
+            "d06": 1,
+            "d07": 2,
+            "d08": 3,
+            "d09": 2,
+            "d10": 2,
+            "d11": 2,
+            "d12": 3,
+            "d13": 1,
+            "d14": 1,
+            "d15": 3,
+            "d16": 4,
+            "d17": 9,
+            "d18": 1,
+            "d19": 1,
+            "d20": 1,
+            "d21": 3,
+            "d22": 3,
+            "d24": 1
+          },
+          "exemplar": {
+            "png": "artifacts/fidelity-survey-20261104/journals-reference/01-root.png",
+            "png_sha256": "d1808df4adb7bb539b0d2f33c7202d557d4ec4317b2d5cd534abcbd1bcecf0c8",
+            "record": "artifacts/fidelity-survey-20261104/journals-reference/01-root.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "107bb8b8e98f6ee031d9331b920c6e26b376ba4ef13a3381bfcd3f76fd9d7a98"
+          }
+        },
+        {
+          "menu": "mgcmenu",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 3,
+          "directory_counts": {
+            "d16": 3
+          },
+          "exemplar": {
+            "png": "artifacts/gameplay-breadth-20261105/G1A-reference/03-magic-open.png",
+            "png_sha256": "1f86525636c72847d83e169bc5df304eb287a6539471589f544a7ea5a4bdf5de",
+            "record": "artifacts/gameplay-breadth-20261105/G1A-reference/03-magic-open.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "ce3c2349e927b6dbc3ad39373bb6e485cad9a90500e895b6b5980c464b9c762c"
+          }
+        },
+        {
+          "menu": "miss00",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 11,
+          "directory_counts": {
+            "d06": 8,
+            "d18": 1,
+            "d19": 2
+          },
+          "exemplar": {
+            "png": "artifacts/fidelity-survey-20261104/journals-reference/04-nations.png",
+            "png_sha256": "962edeef5655de29ba8715f0425d420e088d7588d47ee294f56979600c560622",
+            "record": "artifacts/fidelity-survey-20261104/journals-reference/04-nations.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "09e41177151eae34cab773d92936626b72c9823a533af72a4930fdf6ca7f459f"
+          }
+        },
+        {
+          "menu": "missionm",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 16,
+          "directory_counts": {
+            "d06": 8,
+            "d18": 3,
+            "d19": 5
+          },
+          "exemplar": {
+            "png": "artifacts/fidelity-survey-20261104/journals-reference/03-missions.png",
+            "png_sha256": "aa84d54897538d7607332a3ab22c348fbb2e6f52ce25f84e8146fb343a89fa90",
+            "record": "artifacts/fidelity-survey-20261104/journals-reference/03-missions.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "c6002380bda14a413e5bf77f8a064686a2c04b0d57d063e6bf3ffcbeaff77f8b"
+          }
+        },
+        {
+          "menu": "mogcont",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 46,
+          "directory_counts": {
+            "d12": 2,
+            "d13": 2,
+            "d14": 2,
+            "d15": 1,
+            "d20": 29,
+            "d21": 4,
+            "d22": 2,
+            "d24": 4
+          },
+          "exemplar": {
+            "png": "artifacts/fidelity-survey-20261104/viewhouse-inside-reference/07-viewhouse-open.png",
+            "png_sha256": "5965102beadf38ba93e08c58d92c38d39dacbc288bbe67dea1d52377f7175f5b",
+            "record": "artifacts/fidelity-survey-20261104/viewhouse-inside-reference/07-viewhouse-open.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "200156dffbc25f30962696fa8ef5ace87676834171aae4f8ea1d8bcc3ca31b96"
+          }
+        },
+        {
+          "menu": "myroom",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 1,
+          "directory_counts": {
+            "d12": 1
+          },
+          "exemplar": {
+            "png": "artifacts/fidelity-survey-20261104/viewhouse-inside-reference/03-moghouse-activation.png",
+            "png_sha256": "ba9d0f1911e549f96e30c14cdfe6733b287e08cc611aefac2a8bb5ca29885d33",
+            "record": "artifacts/fidelity-survey-20261104/viewhouse-inside-reference/03-moghouse-activation.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "636eb3589be1a860e154c45e1c0ee01dc0bd776d1c7ef5da5d703afe6f9f4197"
+          }
+        },
+        {
+          "menu": "playermo",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 2,
+          "directory_counts": {
+            "d16": 2
+          },
+          "exemplar": {
+            "png": "artifacts/gameplay-breadth-20261105/G1A-reference/19-self-action.png",
+            "png_sha256": "36368cd59923a448ce6835b6eac521c7732a3bd04deda9a82a80a4198354f52d",
+            "record": "artifacts/gameplay-breadth-20261105/G1A-reference/19-self-action.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "85bc03849278004aedd9637c2c333e9e12870979386f1e4f978431ac10e436c6"
+          }
+        },
+        {
+          "menu": "ptc6yesn",
+          "layout_archive": "ROM/119/50.DAT",
+          "pair_count": 2,
+          "directory_counts": {
+            "d18": 1,
+            "d19": 1
+          },
+          "exemplar": {
+            "png": "artifacts/gameplay-breadth-20261105/G3B-reference/04-confirm-name.png",
+            "png_sha256": "331eca80741ae0005ef66628e97848c5eff92c2a9ca41b1dae07905efa831d94",
+            "record": "artifacts/gameplay-breadth-20261105/G3B-reference/04-confirm-name.json",
+            "kind": "direct",
+            "state_path": "direct",
+            "state_file_sha256": "cdd816155141082182b5d2671fec11eecd3bca7b3cdca6f828f83878e307a8ab"
+          }
+        },
+        {
+          "menu": "quest00",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 8,
+          "directory_counts": {
+            "d06": 4,
+            "d18": 2,
+            "d19": 2
+          },
+          "exemplar": {
+            "png": "artifacts/fidelity-survey-20261104/journals-reference/20-quests.png",
+            "png_sha256": "d960e8133a6059953d182edc3af80a375f970ff0f3f535a9359bbb9966fea69c",
+            "record": "artifacts/fidelity-survey-20261104/journals-reference/20-quests.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "335d4de4417c9aa6d3f56536ca86657d7b3d49a75e6b2b9c612c035a37214c74"
+          }
+        },
+        {
+          "menu": "quest01",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 16,
+          "directory_counts": {
+            "d06": 10,
+            "d18": 3,
+            "d19": 3
+          },
+          "exemplar": {
+            "png": "artifacts/fidelity-survey-20261104/journals-reference/21-completed.png",
+            "png_sha256": "52b13b22b3c51f45d1e1fefb738168a3385417f888d167a7d14703cc53c1bf11",
+            "record": "artifacts/fidelity-survey-20261104/journals-reference/21-completed.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "b04bdd359f171f9f4e42fa3a013ca3d45d545277821e095866735479e4894b68"
+          }
+        },
+        {
+          "menu": "region",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 5,
+          "directory_counts": {
+            "d07": 5
+          },
+          "exemplar": {
+            "png": "artifacts/fidelity-survey-20261104/region-bazaar-reference/02-region.png",
+            "png_sha256": "a3e067c588e5225713ffb7d616c1c7e998d9bdcda81c75fb7238f15118bd2d63",
+            "record": "artifacts/fidelity-survey-20261104/region-bazaar-reference/02-region.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "829870a8d87baee42cb65602f4dcc57c5b3f347fdee104dd958492a36912b3fd"
+          }
+        },
+        {
+          "menu": "scchar",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 23,
+          "directory_counts": {
+            "d09": 13,
+            "d10": 8,
+            "d11": 2
+          },
+          "exemplar": {
+            "png": "artifacts/fidelity-survey-20261104/search-level/03-level.png",
+            "png_sha256": "fb6bf893bc93d87c84bb49dd8b4a7018c17ce8ad589657b94146ba5182581dd7",
+            "record": "artifacts/fidelity-survey-20261104/search-level/03-level.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "29418dd2c2f54193aad9fbe8a9cb2a11fccd380b6bf8afadb07890c2d0038702"
+          }
+        },
+        {
+          "menu": "scname",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 5,
+          "directory_counts": {
+            "d11": 5
+          },
+          "exemplar": {
+            "png": "artifacts/fidelity-survey-20261104/search-reference/03-name.png",
+            "png_sha256": "68665794d8d1f0597ade378545ec516d487ec2c538adbc8fb45b55647d214ef9",
+            "record": "artifacts/fidelity-survey-20261104/search-reference/03-name.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "d5fe9d293c30c7c81a37c89e291b9202ea9cf0921a70a4e61a3807a8e60b7bf9"
+          }
+        },
+        {
+          "menu": "scresult",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 5,
+          "directory_counts": {
+            "d09": 1,
+            "d10": 2,
+            "d11": 2
+          },
+          "exemplar": {
+            "png": "artifacts/fidelity-survey-20261104/search-level/15-level-query.png",
+            "png_sha256": "800b6a04230148a7f4755d567c55e2eed0631fa26148b85a6aa14ea185fd1461",
+            "record": "artifacts/fidelity-survey-20261104/search-level/15-level-query.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "58b0fd4bdbd5dfa3a8e7595f14b587ef5eb56fdcd3a74194d4532111e1b421cc"
+          }
+        },
+        {
+          "menu": "searchjo",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 2,
+          "directory_counts": {
+            "d10": 1,
+            "d11": 1
+          },
+          "exemplar": {
+            "png": "artifacts/fidelity-survey-20261104/search-query-reference/13-job.png",
+            "png_sha256": "5b091ded3767231db47c96bb5a7658d0daf0b208c7344575d07904ddef3a98fa",
+            "record": "artifacts/fidelity-survey-20261104/search-query-reference/13-job.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "261c63596d82a70384b26beaa4755d013ff9ec6492f67838362777e5bd5b2319"
+          }
+        },
+        {
+          "menu": "searchma",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 14,
+          "directory_counts": {
+            "d09": 4,
+            "d10": 5,
+            "d11": 5
+          },
+          "exemplar": {
+            "png": "artifacts/fidelity-survey-20261104/search-level/02-search.png",
+            "png_sha256": "e9c2cdb1ff5176927b04846da2d149c36a89159fbdbc1ff35bf677e05ae54a85",
+            "record": "artifacts/fidelity-survey-20261104/search-level/02-search.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "bc618d9b2f6aee8974b5c06810a3a2cd62176107e2680977f6c205d7dcabd1ed"
+          }
+        },
+        {
+          "menu": "shop",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 1,
+          "directory_counts": {
+            "d07": 1
+          },
+          "exemplar": {
+            "png": "artifacts/fidelity-survey-20261104/region-bazaar-reference/14-set-prices.png",
+            "png_sha256": "4d0b8ea8d4aa119daf18abe468279abddd1e7f64958f8cd50d0543a17758e725",
+            "record": "artifacts/fidelity-survey-20261104/region-bazaar-reference/14-set-prices.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "5f333cd61feecd65bc925872e3efdb1e285c84114aff7d130643c07495341a26"
+          }
+        },
+        {
+          "menu": "socialme",
+          "layout_archive": "ROM/119/51.DAT",
+          "pair_count": 35,
+          "directory_counts": {
+            "d06": 3,
+            "d07": 1,
+            "d08": 1,
+            "d12": 3,
+            "d13": 2,
+            "d14": 2,
+            "d15": 2,
+            "d17": 4,
+            "d18": 3,
+            "d19": 3,
+            "d20": 3,
+            "d21": 4,
+            "d22": 2,
+            "d24": 2
+          },
+          "exemplar": {
+            "png": "artifacts/fidelity-survey-20261104/journals-reference/02-page2.png",
+            "png_sha256": "4066b3f13a68c60ad93d79e791aa0b64de97401e7ac6f5d8ee1f78d8942207f1",
+            "record": "artifacts/fidelity-survey-20261104/journals-reference/02-page2.json",
+            "kind": "state",
+            "state_path": "state",
+            "state_file_sha256": "938461cd83f145949b4a5bf2698b388d3a692d9699ac20ccaa736775b9ff87d2"
+          }
+        }
+      ]
+    }
+  },
+  "crosswalk": {
+    "current_layouts_seen": 32,
+    "historical_only_layouts_seen": 28,
+    "layout_names_with_neither_build": 400,
+    "both_builds": [
+      "configwi",
+      "inventor",
+      "magic",
+      "menuwind",
+      "mgcmenu",
+      "miss00",
+      "missionm",
+      "quest00",
+      "quest01",
+      "socialme"
+    ],
+    "current_only": [
+      "cfilter",
+      "conf11l",
+      "conf11m",
+      "conf12wi",
+      "conf13wi",
+      "conf2win",
+      "conf3win",
+      "conf4",
+      "conf5m",
+      "conf5w1",
+      "conf5w2",
+      "conf5win",
+      "conf6win",
+      "conf7",
+      "conftxtc",
+      "fxfilter",
+      "iuse",
+      "map0",
+      "maplist",
+      "mapv3",
+      "scanlist",
+      "textcol1"
+    ],
+    "historical_only": [
+      "ability",
+      "abimenu",
+      "bank",
+      "bazaar",
+      "cmbhlst",
+      "cmbmenu",
+      "cnqframe",
+      "comment",
+      "dbnamese",
+      "faqsub",
+      "guide00",
+      "guide01",
+      "itmsort2",
+      "itmsortw",
+      "link5",
+      "loby2win",
+      "mapframe",
+      "mogcont",
+      "myroom",
+      "playermo",
+      "ptc6yesn",
+      "region",
+      "scchar",
+      "scname",
+      "scresult",
+      "searchjo",
+      "searchma",
+      "shop"
+    ],
+    "new_current_layout_matches_vs_original_crosswalk": [],
+    "previous_crosswalk_ids_outside_current_telemetry": [
+      "cnqframe",
+      "evitem",
+      "faqsub"
+    ],
+    "unmatched_layout_ids_sorted": [
+      "abiselec",
+      "abisortw",
+      "acnamese",
+      "acoption",
+      "actiom10",
+      "actionm1",
+      "actionm2",
+      "actionm3",
+      "actionm4",
+      "actionm5",
+      "actionm6",
+      "actionm7",
+      "actionm8",
+      "actionm9",
+      "alarm",
+      "allied",
+      "arealist",
+      "armsort",
+      "attackmo",
+      "auc1",
+      "auc2",
+      "auc3",
+      "auc4",
+      "aucammo",
+      "aucarmor",
+      "aucfood",
+      "auchisto",
+      "aucitem",
+      "auclist",
+      "aucmagic",
+      "aucmater",
+      "aucmeals",
+      "aucweapo",
+      "aucyn",
+      "ause",
+      "automato",
+      "bankmenu",
+      "battlemo",
+      "beseige1",
+      "beseige2",
+      "bgnamese",
+      "blklist",
+      "blkmain",
+      "bluehelp",
+      "bluepoin",
+      "bluequip",
+      "bluesibo",
+      "bluinven",
+      "blusortw",
+      "btlskill",
+      "buff",
+      "camparea",
+      "campresu",
+      "campsan",
+      "castbar",
+      "casttime",
+      "centerwi",
+      "charlnk",
+      "chatctrl",
+      "chdummy",
+      "chf360",
+      "chfwin",
+      "chmkface",
+      "chmkhair",
+      "chmkjobs",
+      "chmkname",
+      "chmkpass",
+      "chmkrace",
+      "chmkserv",
+      "chmksize",
+      "chmktown",
+      "chocobat",
+      "chocobor",
+      "choconor",
+      "chocopc",
+      "chs360",
+      "chscarea",
+      "chscjob",
+      "chsclev",
+      "chscnati",
+      "chscrace",
+      "chswin",
+      "cmbhwin",
+      "cnttime",
+      "colopoin",
+      "colorank",
+      "coloresu",
+      "comgenre",
+      "commenu",
+      "comyn",
+      "conf11s",
+      "conf1us",
+      "confyn",
+      "conq2rul",
+      "conq3pts",
+      "conq4ord",
+      "conq5grp",
+      "conq6sta",
+      "conquer1",
+      "dbaccwin",
+      "dead",
+      "delivery",
+      "emosortw",
+      "emote",
+      "equip",
+      "eventlog",
+      "eventtim",
+      "evitem",
+      "evitem01",
+      "faqmain",
+      "fellow",
+      "fep",
+      "feppalle",
+      "flistmai",
+      "flmes",
+      "fp_cat",
+      "fp_cat2",
+      "fp_help",
+      "fp_info",
+      "friend",
+      "fulllog",
+      "furnitur",
+      "gaugewin",
+      "gift",
+      "gmtell",
+      "guildsho",
+      "handover",
+      "helpwind",
+      "hn1blank",
+      "hn1exist",
+      "hn2blank",
+      "hn2exist",
+      "hn3blank",
+      "hn3exist",
+      "hnbackwi",
+      "hncansel",
+      "hnhead",
+      "hnnaming",
+      "hnwarnin",
+      "hnyesno",
+      "holdtime",
+      "imperial",
+      "inline",
+      "inlink",
+      "inparty",
+      "insay",
+      "inshout",
+      "inspect",
+      "intell",
+      "item10in",
+      "item11in",
+      "item12in",
+      "item4inf",
+      "item5inf",
+      "item6inf",
+      "item7inf",
+      "item8inf",
+      "item9inf",
+      "itemctrl",
+      "iteminfo",
+      "itemx10i",
+      "itemx11i",
+      "itemx12i",
+      "itemx4in",
+      "itemx5in",
+      "itemx6in",
+      "itemx7in",
+      "itemx8in",
+      "itemx9in",
+      "itemxinf",
+      "itemyinf",
+      "itmstora",
+      "jbpcat",
+      "jobchang",
+      "jobcselu",
+      "joblevel",
+      "jobskill",
+      "k1assign",
+      "k2assign",
+      "keylayou",
+      "keypad2",
+      "keypad3",
+      "keypadus",
+      "keyselec",
+      "level",
+      "levelsyn",
+      "levmeri2",
+      "levmerit",
+      "link1",
+      "link10",
+      "link11",
+      "link12",
+      "link13",
+      "link14",
+      "link2",
+      "link3",
+      "link4",
+      "link6",
+      "link7",
+      "link8",
+      "link9",
+      "lnowin",
+      "loby1win",
+      "lobyc360",
+      "lobycwin",
+      "lobyhelp",
+      "log1",
+      "log2",
+      "log3",
+      "log4",
+      "log5",
+      "log6",
+      "log7",
+      "log8",
+      "logwin2",
+      "logwindo",
+      "loot",
+      "lootope",
+      "lscswin",
+      "macro",
+      "magselec",
+      "mapscan",
+      "mapv1",
+      "mapv2",
+      "masterle",
+      "mcr1edit",
+      "mcr1edlo",
+      "mcr1long",
+      "mcr1pall",
+      "mcr2edit",
+      "mcr2edlo",
+      "mcr2long",
+      "mcr2pall",
+      "mcrbedit",
+      "mcres20",
+      "mcresed",
+      "mcresmn",
+      "mcrledit",
+      "mcrmenu",
+      "mcrmogc",
+      "mcrselec",
+      "mcrselop",
+      "merit1",
+      "merit2",
+      "merit2ca",
+      "merit2in",
+      "merit3",
+      "meritcat",
+      "merithel",
+      "meritinf",
+      "merityn",
+      "mes1rcv",
+      "mes2frnd",
+      "mes3send",
+      "mgcskill",
+      "mgcsortw",
+      "missiton",
+      "mnstorag",
+      "mogdoor",
+      "mogext",
+      "mogpost",
+      "money",
+      "moneyctr",
+      "mount",
+      "mp_abisc",
+      "mp_cost",
+      "mp_cstm",
+      "mp_dead",
+      "mp_help",
+      "mp_invnt",
+      "mp_kncst",
+      "mp_mnabi",
+      "mp_mncst",
+      "mp_mnnm",
+      "mp_mntp2",
+      "mp_pmode",
+      "mp_stat",
+      "mp_stwin",
+      "msgline",
+      "msglist",
+      "muse",
+      "nation1",
+      "nation2",
+      "nation3",
+      "netbar",
+      "netstat",
+      "netwait",
+      "normalmo",
+      "ok",
+      "olstat",
+      "partywin",
+      "passinpu",
+      "persona",
+      "plnt1",
+      "plnt2",
+      "plnt3",
+      "plnt4",
+      "plnt5",
+      "plnt6",
+      "polwindo",
+      "post",
+      "post1",
+      "post2",
+      "profile",
+      "prty1",
+      "prty2",
+      "prty3",
+      "prty4",
+      "prty5us",
+      "prty6",
+      "prty7",
+      "prty8",
+      "prtyjoin",
+      "ptc10che",
+      "ptc1prog",
+      "ptc2warn",
+      "ptc3bar1",
+      "ptc4bar2",
+      "ptc5ok",
+      "ptc7vup",
+      "ptc8lice",
+      "ptc9dele",
+      "ptcbgwin",
+      "ptw0",
+      "ptw1",
+      "ptw2",
+      "ptw3",
+      "ptw4",
+      "ptw5",
+      "ptw6",
+      "pupequip",
+      "pupinven",
+      "pupsibor",
+      "query",
+      "quset",
+      "race1",
+      "race2",
+      "race3",
+      "race4",
+      "race5",
+      "race6",
+      "race7",
+      "race8",
+      "racecard",
+      "raid1",
+      "raid2",
+      "ranking",
+      "rem1line",
+      "rem2line",
+      "rem3line",
+      "rem4li2",
+      "rem4line",
+      "resynus",
+      "rmlo1",
+      "rmlo2",
+      "rmlo3",
+      "rmlo4",
+      "rmpost",
+      "roomlist",
+      "sccomite",
+      "sccomls",
+      "sccompar",
+      "scindex",
+      "scmlev",
+      "scoption",
+      "scsibori",
+      "searchle",
+      "searchna",
+      "searchra",
+      "shopbuy",
+      "shopmain",
+      "shopsell",
+      "sortyn",
+      "splmsg2",
+      "spoolmsg",
+      "statcom",
+      "statcom2",
+      "statpup",
+      "statuswi",
+      "storage",
+      "storage2",
+      "stringdl",
+      "subwindo",
+      "targetlo",
+      "targetwi",
+      "textcol2",
+      "textcol3",
+      "titlehan",
+      "titlewin",
+      "trade",
+      "trddummy",
+      "trdskill",
+      "tskill1",
+      "tskill2",
+      "ut_menu",
+      "ut_point",
+      "warnings",
+      "wepsort",
+      "worldsel",
+      "yesno"
+    ]
+  },
+  "limits": [
+    "Frames sharing one menu ID can differ in modal depth, cursor, disabled options, character permissions and visible overlays.",
+    "Empty menu covers states such as world, temporary target selection and ongoing effects. It does not identify a unique screen.",
+    "Native screenshots, directories outside these hash pairs, unpaired PNGs and earlier captures with other provenance schemas are outside this denominator.",
+    "Layouts without a matching active menu ID may still appear as background, chrome, embedded panels, or transient UI."
+  ]
+}

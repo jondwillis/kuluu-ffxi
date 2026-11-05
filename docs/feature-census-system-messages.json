@@ -1,0 +1,1103 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0",
+  "scope": "D4 identifies event-driven discovery candidates in two English resources of the October installation. Locale, individual zone dialogue and battle-basic tables remain separate manifests.",
+  "identity": {
+    "game_version": "30261006_0",
+    "install": "build/game-installs/30261006_0",
+    "hashes": {
+      "FFXiMain.dll": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "VTABLE.DAT": "58f2976f55f12a66e059f5672583e9820746ece8ef9e5f4e351ae9ca53dffde6",
+      "FTABLE.DAT": "15e834b6a0b6f9dc8ed05bd476650c6466fd61faec3834f9956047b80cbce10a"
+    }
+  },
+  "method": [
+    "Resolve file IDs from the one-byte VTABLE and two-byte little-endian FTABLE. Divide the location word by 128 for the folder and take its remainder for the file.",
+    "For 55646 verify d_msg length and indexed spans. Decode the body with XOR 255. Read string field zero after its 28-byte prefix.",
+    "For 7031 verify the initial 32-bit length minus 0x10000000 equals file size minus four. XOR the remaining bytes with 128.",
+    "The first decoded offset divided by four gives the number of indices. Slice each referenced offset to the next higher distinct offset or body end.",
+    "Classify readable spans of the original bytes by topic. Preserve control tokens as uninterpreted. Index groups are disjoint and zero-based; both ends are inclusive."
+  ],
+  "tables": {
+    "errors": {
+      "file_id": 55646,
+      "path": "ROM/165/70.DAT",
+      "sha256": "461a985be105cfc30a80d5ac3614bfad8b166b6970e556bb6caac3c896190828",
+      "record_count": 201,
+      "distinct_record_payloads": 182,
+      "assigned": 177,
+      "unclassified": 12,
+      "unclassified_ranges": [
+        [
+          41,
+          41
+        ],
+        [
+          45,
+          46
+        ],
+        [
+          57,
+          57
+        ],
+        [
+          60,
+          61
+        ],
+        [
+          107,
+          107
+        ],
+        [
+          115,
+          115
+        ],
+        [
+          147,
+          147
+        ],
+        [
+          156,
+          156
+        ],
+        [
+          158,
+          158
+        ],
+        [
+          168,
+          168
+        ]
+      ],
+      "empty_ranges": [
+        [
+          86,
+          86
+        ],
+        [
+          91,
+          91
+        ],
+        [
+          114,
+          114
+        ],
+        [
+          116,
+          120
+        ]
+      ],
+      "placeholder_ranges": [
+        [
+          143,
+          146
+        ]
+      ],
+      "debug_label_ranges": []
+    },
+    "system": {
+      "file_id": 7031,
+      "path": "ROM/27/76.DAT",
+      "sha256": "0d9a5d995bb2abb2e898f347279290eb631f492720e30537af9f9abd00ade17d",
+      "record_count": 326,
+      "distinct_record_payloads": 312,
+      "assigned": 309,
+      "unclassified": 10,
+      "unclassified_ranges": [
+        [
+          14,
+          14
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          142,
+          142
+        ],
+        [
+          155,
+          155
+        ],
+        [
+          183,
+          183
+        ],
+        [
+          272,
+          273
+        ],
+        [
+          288,
+          288
+        ],
+        [
+          302,
+          302
+        ],
+        [
+          308,
+          308
+        ]
+      ],
+      "empty_ranges": [],
+      "placeholder_ranges": [
+        [
+          40,
+          40
+        ],
+        [
+          262,
+          262
+        ]
+      ],
+      "debug_label_ranges": [
+        [
+          41,
+          45
+        ]
+      ]
+    }
+  },
+  "families": [
+    {
+      "id": "message.connection",
+      "candidate": "Session-error reporters distinguish login stages, congestion, protocol and timeout outcomes. Fallbacks include numerical reporting and return or shutdown.",
+      "trigger_to_test": "Identify a reversible unavailable endpoint and compare dialog, retry, cancellation and eventual destination.",
+      "errors_ranges": [
+        [
+          0,
+          6
+        ],
+        [
+          10,
+          12
+        ],
+        [
+          19,
+          19
+        ],
+        [
+          22,
+          23
+        ],
+        [
+          26,
+          27
+        ],
+        [
+          31,
+          37
+        ],
+        [
+          53,
+          53
+        ],
+        [
+          56,
+          56
+        ],
+        [
+          59,
+          59
+        ],
+        [
+          62,
+          65
+        ],
+        [
+          133,
+          133
+        ],
+        [
+          169,
+          175
+        ]
+      ]
+    },
+    {
+      "id": "message.character",
+      "candidate": "Character creation, deletion, duplicate-login, expansion entitlement, update and world-transfer feedback.",
+      "trigger_to_test": "Use isolated accounts or observe comparison without irreversible actions; identify originating UI component.",
+      "errors_ranges": [
+        [
+          7,
+          9
+        ],
+        [
+          13,
+          18
+        ],
+        [
+          20,
+          21
+        ],
+        [
+          24,
+          25
+        ],
+        [
+          28,
+          30
+        ],
+        [
+          38,
+          40
+        ],
+        [
+          42,
+          44
+        ],
+        [
+          47,
+          52
+        ],
+        [
+          54,
+          55
+        ],
+        [
+          58,
+          58
+        ],
+        [
+          180,
+          180
+        ]
+      ],
+      "system_ranges": [
+        [
+          184,
+          185
+        ],
+        [
+          206,
+          207
+        ]
+      ]
+    },
+    {
+      "id": "message.command-gate",
+      "candidate": "Message variants cover open windows, target, location, movement status, post, unconsciousness, Moogle absence and inactivity.",
+      "trigger_to_test": "Compare one command in the world and inside a modal. Identify whether refusal is local, server-originated or silent.",
+      "errors_ranges": [
+        [
+          66,
+          72
+        ],
+        [
+          75,
+          85
+        ],
+        [
+          100,
+          100
+        ],
+        [
+          150,
+          151
+        ],
+        [
+          160,
+          160
+        ],
+        [
+          164,
+          165
+        ],
+        [
+          177,
+          178
+        ],
+        [
+          188,
+          188
+        ],
+        [
+          193,
+          193
+        ]
+      ],
+      "system_ranges": [
+        [
+          9,
+          9
+        ],
+        [
+          32,
+          32
+        ],
+        [
+          38,
+          38
+        ],
+        [
+          172,
+          172
+        ],
+        [
+          256,
+          256
+        ]
+      ]
+    },
+    {
+      "id": "message.activity",
+      "candidate": "Fishing or digging location, missing materials/history, synthesis results and material loss.",
+      "trigger_to_test": "Use controlled successful and failed synthesis; separate crafter and nearby observer logs.",
+      "errors_ranges": [
+        [
+          73,
+          74
+        ],
+        [
+          99,
+          99
+        ],
+        [
+          192,
+          192
+        ]
+      ],
+      "system_ranges": [
+        [
+          160,
+          164
+        ],
+        [
+          200,
+          204
+        ],
+        [
+          271,
+          271
+        ]
+      ]
+    },
+    {
+      "id": "message.combat",
+      "candidate": "Resources and cooldowns, job ability gates, targets, blue magic reset, automaton activation and dual-wield eligibility.",
+      "trigger_to_test": "Compare eligible actor, cost shortfall, cooldown and invalid target; separate auto-target setting feedback.",
+      "errors_ranges": [
+        [
+          87,
+          90
+        ],
+        [
+          92,
+          95
+        ],
+        [
+          139,
+          139
+        ],
+        [
+          149,
+          149
+        ],
+        [
+          152,
+          153
+        ],
+        [
+          181,
+          181
+        ],
+        [
+          183,
+          184
+        ],
+        [
+          189,
+          189
+        ]
+      ],
+      "system_ranges": [
+        [
+          58,
+          58
+        ],
+        [
+          127,
+          128
+        ]
+      ]
+    },
+    {
+      "id": "message.traversal",
+      "candidate": "Unavailable maps, elevator restrictions, room entry, mounted zone boundaries, positional reset and coordinate readout.",
+      "trigger_to_test": "Compare mapped and unmapped areas, eligible elevator state, house authorization and mounted boundary.",
+      "errors_ranges": [
+        [
+          97,
+          98
+        ]
+      ],
+      "system_ranges": [
+        [
+          0,
+          6
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          138,
+          138
+        ],
+        [
+          239,
+          239
+        ]
+      ]
+    },
+    {
+      "id": "message.friends-chat",
+      "candidate": "Friends, absent or full Linkshell and Unity access, privacy, blacklist, away/busy recipients and tell failures.",
+      "trigger_to_test": "Test owner versus recipient views under controlled statuses; confirm rights, chat mode and entity identity.",
+      "errors_ranges": [
+        [
+          96,
+          96
+        ],
+        [
+          101,
+          105
+        ],
+        [
+          113,
+          113
+        ],
+        [
+          121,
+          122
+        ],
+        [
+          157,
+          157
+        ],
+        [
+          161,
+          162
+        ],
+        [
+          179,
+          179
+        ]
+      ],
+      "system_ranges": [
+        [
+          33,
+          34
+        ],
+        [
+          37,
+          37
+        ],
+        [
+          108,
+          114
+        ],
+        [
+          118,
+          126
+        ],
+        [
+          156,
+          159
+        ],
+        [
+          175,
+          176
+        ],
+        [
+          181,
+          181
+        ],
+        [
+          234,
+          234
+        ],
+        [
+          240,
+          240
+        ],
+        [
+          286,
+          287
+        ]
+      ]
+    },
+    {
+      "id": "message.auction",
+      "candidate": "Listing limits, pending bids, failed removal, charged-item exclusion, sale/return notices and service outage.",
+      "trigger_to_test": "Verify bid, insufficient funds, stale item and sale results with an isolated listing and buyer.",
+      "errors_ranges": [
+        [
+          106,
+          106
+        ],
+        [
+          108,
+          112
+        ],
+        [
+          176,
+          176
+        ],
+        [
+          186,
+          186
+        ]
+      ],
+      "system_ranges": [
+        [
+          173,
+          174
+        ],
+        [
+          177,
+          178
+        ],
+        [
+          186,
+          189
+        ]
+      ]
+    },
+    {
+      "id": "message.commerce",
+      "candidate": "Shop stock/quantity refusal, partial guild fills, trade offer duplication and closing a Bazaar when seller state changes.",
+      "trigger_to_test": "Compare buy and sell limits, trade collision, a visitor with the seller present and seller departure.",
+      "errors_ranges": [
+        [
+          124,
+          124
+        ],
+        [
+          127,
+          132
+        ],
+        [
+          154,
+          155
+        ],
+        [
+          163,
+          163
+        ]
+      ],
+      "system_ranges": [
+        [
+          24,
+          30
+        ],
+        [
+          89,
+          97
+        ],
+        [
+          104,
+          104
+        ],
+        [
+          107,
+          107
+        ],
+        [
+          129,
+          129
+        ],
+        [
+          165,
+          168
+        ],
+        [
+          230,
+          233
+        ]
+      ]
+    },
+    {
+      "id": "message.delivery",
+      "candidate": "Backlog, full destination, send/receive notices and the distinct item, money and proceeds variants.",
+      "trigger_to_test": "Observe pending/filled/empty boxes, failed recipient and an eligible return. Compare both endpoints.",
+      "errors_ranges": [
+        [
+          134,
+          135
+        ],
+        [
+          185,
+          185
+        ]
+      ],
+      "system_ranges": [
+        [
+          47,
+          49
+        ],
+        [
+          170,
+          171
+        ],
+        [
+          190,
+          199
+        ]
+      ]
+    },
+    {
+      "id": "message.items",
+      "candidate": "Loot distribution and quartermaster fallback, rare-item refusal, item finding across bags, disposal and gear failure.",
+      "trigger_to_test": "Match full versus duplicate-held and eligible fixtures. Determine which action causes each line.",
+      "errors_ranges": [
+        [
+          125,
+          126
+        ],
+        [
+          136,
+          137
+        ],
+        [
+          140,
+          140
+        ],
+        [
+          142,
+          142
+        ]
+      ],
+      "system_ranges": [
+        [
+          15,
+          19
+        ],
+        [
+          22,
+          22
+        ],
+        [
+          31,
+          31
+        ],
+        [
+          39,
+          39
+        ],
+        [
+          115,
+          116
+        ],
+        [
+          130,
+          131
+        ],
+        [
+          169,
+          169
+        ],
+        [
+          179,
+          180
+        ],
+        [
+          205,
+          205
+        ],
+        [
+          208,
+          208
+        ],
+        [
+          218,
+          218
+        ],
+        [
+          220,
+          220
+        ],
+        [
+          274,
+          285
+        ],
+        [
+          292,
+          292
+        ],
+        [
+          303,
+          305
+        ],
+        [
+          319,
+          323
+        ],
+        [
+          325,
+          325
+        ]
+      ]
+    },
+    {
+      "id": "message.storage",
+      "candidate": "Mog Locker access refusal and Moogle storage-opening feedback.",
+      "trigger_to_test": "Verify separate producers. The historical September Locker callback was correlated; finding equivalent October text alone is insufficient.",
+      "errors_ranges": [
+        [
+          182,
+          182
+        ]
+      ],
+      "system_ranges": [
+        [
+          46,
+          46
+        ]
+      ]
+    },
+    {
+      "id": "message.garden-house",
+      "candidate": "Moogle job-change, gardening stages, flowerpot and furnishing constraints, visitor-related restrictions, floor extension and Mog Garden entry eligibility.",
+      "trigger_to_test": "Inspect the pot in multiple growth states. Compare absent pot, ready, wilted and full inventory outcomes.",
+      "errors_ranges": [
+        [
+          190,
+          190
+        ]
+      ],
+      "system_ranges": [
+        [
+          50,
+          57
+        ],
+        [
+          59,
+          87
+        ],
+        [
+          98,
+          99
+        ],
+        [
+          132,
+          137
+        ],
+        [
+          139,
+          139
+        ],
+        [
+          293,
+          293
+        ]
+      ]
+    },
+    {
+      "id": "message.party",
+      "candidate": "Party invite, request refusal, leader restrictions, alliance overlap and level/master-level sync notifications.",
+      "trigger_to_test": "Compare sender and recipient in incompatible groups. Verify sync acceptance and exact membership branches.",
+      "errors_ranges": [
+        [
+          159,
+          159
+        ],
+        [
+          195,
+          198
+        ]
+      ],
+      "system_ranges": [
+        [
+          11,
+          12
+        ],
+        [
+          21,
+          21
+        ],
+        [
+          23,
+          23
+        ],
+        [
+          36,
+          36
+        ],
+        [
+          182,
+          182
+        ],
+        [
+          235,
+          238
+        ],
+        [
+          324,
+          324
+        ]
+      ]
+    },
+    {
+      "id": "message.trust",
+      "candidate": "Trust and group composition gates include party membership, enmity, seeking, duplicate and maximum active companions.",
+      "trigger_to_test": "Compare the same learned Trust in solo, party member and leader states; test cleanup and refusal.",
+      "errors_ranges": [
+        [
+          191,
+          191
+        ]
+      ],
+      "system_ranges": [
+        [
+          265,
+          266
+        ],
+        [
+          296,
+          301
+        ]
+      ]
+    },
+    {
+      "id": "message.competitive",
+      "candidate": "Conflict restrictions, Petra/Flamme possession, gate breach reset, recovery, camp return, chevrons and inspection.",
+      "trigger_to_test": "Capture eligible PvP actor before/during/after competition. Separate data-only labels from actual counters and transitions.",
+      "errors_ranges": [
+        [
+          166,
+          167
+        ],
+        [
+          187,
+          187
+        ]
+      ],
+      "system_ranges": [
+        [
+          209,
+          217
+        ],
+        [
+          219,
+          219
+        ],
+        [
+          227,
+          229
+        ]
+      ]
+    },
+    {
+      "id": "message.blockaid",
+      "candidate": "Outside aid and nonparty interaction blocking, mode query and rejection.",
+      "trigger_to_test": "Capture both members of an eligible actor/helper pair with mode active and inactive.",
+      "system_ranges": [
+        [
+          221,
+          226
+        ]
+      ]
+    },
+    {
+      "id": "message.poll",
+      "candidate": "Scoped player polls across audiences, voting refusal and interim or final tally.",
+      "trigger_to_test": "Use a private fixture and observe creator and voter. Identify routing, duplicate-vote refusal, closure and expiration.",
+      "system_ranges": [
+        [
+          100,
+          103
+        ],
+        [
+          105,
+          106
+        ],
+        [
+          140,
+          141
+        ],
+        [
+          143,
+          154
+        ],
+        [
+          289,
+          291
+        ]
+      ]
+    },
+    {
+      "id": "message.events",
+      "candidate": "Event skip feedback and named NPC narrative lines. These rows only establish text candidates.",
+      "trigger_to_test": "Identify a matching cutscene or battle stage. Inspect display, skip and timing before assigning an event or audio cue.",
+      "system_ranges": [
+        [
+          117,
+          117
+        ],
+        [
+          241,
+          255
+        ]
+      ]
+    },
+    {
+      "id": "message.account-boundary",
+      "candidate": "Free-trial restrictions on commands, tells and level advancement; support on the local trial server remains unknown.",
+      "trigger_to_test": "Determine which behavior depends on a service entitlement; record unavailable account states as explicit gaps.",
+      "system_ranges": [
+        [
+          257,
+          259
+        ]
+      ]
+    },
+    {
+      "id": "message.appearance",
+      "candidate": "Job-emote and chair ownership restrictions, headgear toggling, style lock and appearance update outcomes.",
+      "trigger_to_test": "Observe gear appearance and projection before and after accepted and refused actions.",
+      "errors_ranges": [
+        [
+          194,
+          194
+        ]
+      ],
+      "system_ranges": [
+        [
+          13,
+          13
+        ],
+        [
+          260,
+          261
+        ],
+        [
+          267,
+          270
+        ],
+        [
+          294,
+          295
+        ]
+      ]
+    },
+    {
+      "id": "message.assist-moderation",
+      "candidate": "Mentor-only chat, timed access removal, vote limits and mute-list membership feedback.",
+      "trigger_to_test": "Identify role-specific actions and both recipient and sender output in a guarded fixture.",
+      "errors_ranges": [
+        [
+          199,
+          199
+        ]
+      ],
+      "system_ranges": [
+        [
+          306,
+          307
+        ],
+        [
+          309,
+          318
+        ]
+      ]
+    },
+    {
+      "id": "message.shutdown",
+      "candidate": "Timed logout/shutdown, temporary logout and automatic disconnection failure.",
+      "trigger_to_test": "Contrast world, rest, combat and active modal state at countdown and cancellation.",
+      "errors_ranges": [
+        [
+          148,
+          148
+        ]
+      ],
+      "system_ranges": [
+        [
+          7,
+          8
+        ],
+        [
+          35,
+          35
+        ]
+      ]
+    },
+    {
+      "id": "message.region",
+      "candidate": "Non-Conquest area feedback.",
+      "trigger_to_test": "Inspect Region Info from a zone outside Conquest before specifying routing.",
+      "errors_ranges": [
+        [
+          123,
+          123
+        ]
+      ]
+    },
+    {
+      "id": "message.misc-local",
+      "candidate": "Scan failure, screenshot write failure, dice roll and monster possession feedback.",
+      "trigger_to_test": "Track each trigger independently. Runtime confirmation requires the relevant ability, actor or host condition.",
+      "errors_ranges": [
+        [
+          138,
+          138
+        ],
+        [
+          141,
+          141
+        ]
+      ],
+      "system_ranges": [
+        [
+          88,
+          88
+        ],
+        [
+          263,
+          264
+        ]
+      ]
+    },
+    {
+      "id": "message.macro-reset",
+      "candidate": "Corrupt macro set data and a reset notice that identifies its book and set.",
+      "trigger_to_test": "Identify the local storage and recovery path in a disposable fixture. Preserve the player’s normal macro files.",
+      "errors_ranges": [
+        [
+          200,
+          200
+        ]
+      ]
+    }
+  ],
+  "classification_limits": "Generic requests, opaque slots and labels without a known caller remain unclassified. A single family can contain distinct actions, actors, conditions and ports.",
+  "implementation_gate": "Associate the runtime call site or capture, trigger, prerequisites, substitutions, destination, chat mode, feedback, cleanup and comparison tolerance before implementation.",
+  "cross_checks": [
+    {
+      "source": "errors",
+      "index": 182,
+      "evidence": "docs/storage-opening-feedback-observations.json",
+      "qualification": "Historical original callback and matching live refusal. Record current build evidence before accepting October."
+    },
+    {
+      "source": "system",
+      "index": 46,
+      "evidence": "docs/feature-census-housing.json",
+      "qualification": "A compatible Moogle line appeared in September. Attribution to this particular row and current runtime remains open."
+    },
+    {
+      "source": "system",
+      "index": 192,
+      "evidence": "docs/feature-census-commerce.json",
+      "qualification": "A compatible parcel return in the historical trial identifies an observable comparison scenario. The current table alone establishes no transaction."
+    }
+  ],
+  "remaining_sources": [
+    "The original battle-basic table (file ID 7027) and per-zone event strings need separate manifests.",
+    "Check each remaining generic message or ID against actual callers. Recover code-only triggers that emit no text."
+  ]
+}

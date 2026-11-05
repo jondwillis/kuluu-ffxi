@@ -6,7 +6,7 @@ Use the [gameplay map](gameplay-coverage.json) for native implementation leads a
 
 | Player workflow | Evidence and remaining boundary |
 | --- | --- |
-| Enter the game, zone, log out, or recover after defeat | [Session transitions](feature-census-session.json) distinguish ordinary exits from forced server departure. Network loss and reconnect need their own trials. |
+| Enter the game, zone, log out, or recover after defeat | [Entry](feature-census-entry.json) and [session transitions](feature-census-session.json) cover character selection, world entry and ordinary or forced departure. Character creation still needs an October walkthrough. Network loss and reconnect need their own trials. |
 | Move, observe the world, and navigate | [World observations](feature-census-world.json) cover specific terrain traces, actor changes and crossings. The [navigation register](feature-census-navigation.json) distinguishes map controls from actual travel. Full ferry, airship and mount trips remain open. |
 | Carry, examine, sort and equip items | [Item scenarios](feature-census-items.json) record selection, paging, ordering and equipment identity. The [October Potion trial](feature-census-october-potion.json) covers use and target cancellation. Stack merging and populated recycling remain open. |
 | Fight, use magic or abilities, and collect spoils | [Combat scenarios](feature-census-combat.json) include a matched solo fight. The [October Cure trial](feature-census-october-cure.json) covers casting, interruption and insufficient MP. Trust, party lot/pass, and weapon skills require eligible fixtures. |
@@ -31,6 +31,8 @@ The counts below use different units. A menu row, command spelling, action recor
 | [Command names](feature-census-commands.json) | 277 primary spellings in 209 groups | Binary groups nominate spellings for trials. The secondary name sequence also contains `/yl`. |
 | [Menu help and labels](feature-census-menu-data.json) | 1,625 positions, including 73 empty | The [remaining positions](feature-census-menu-data-remainder.json) include 35 tokens whose callers remain unresolved. |
 | [Action resources](feature-census-action-data.json) | 1,023 nonzero spell slots and 2,815 nonzero command slots | Availability depends on actor, job, unlocks and game state. One record can serve many workflows. |
+| [Layout names](feature-census-layout-data.json) | 460 distinct records in two October interface archives | The [capture cross-check](feature-census-menu-telemetry.json) and command trials identify 35 on October and 26 more on September. 399 lack a witness in these sources. |
+| [System messages](feature-census-system-messages.json) | 527 positions in two original resources | 486 positions suggest 26 families. The register distinguishes unknown callers, placeholders, debug labels and blank records. |
 | [Native composition](feature-census-native-composition.json) | 61 registrations in eight audited builders | Native-only controls, shared providers and optional enhancements have separate dispositions. |
 
 ## Completion audit
