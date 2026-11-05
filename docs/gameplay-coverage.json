@@ -121,7 +121,8 @@
         "docs/journal-data-observations.json",
         "docs/journal-metadata-observations.json",
         "docs/journal-adoulin-projection-observations.json",
-        "docs/journal-aht-urhgan-observations.json"
+        "docs/journal-aht-urhgan-observations.json",
+        "docs/journal-nation-observations.json"
       ],
       "remaining": "Authoritative journal provider, usable native journal browse, objective activation and full story progression.",
       "beads": [
@@ -170,7 +171,8 @@
       "recorded_evidence": "Fresh G1A self-context opens Trust empty list in reference; native self context omits Trust. Populated summon/pet gameplay remains unverified.",
       "evidence_paths": [
         "kuluu/src/view_native/text_input/target_action.rs",
-        "kuluu-render/src/hud/action_model.rs"
+        "kuluu-render/src/hud/action_model.rs",
+        "docs/trust-context-observations.json"
       ],
       "remaining": "Trust availability/summon/party/cleanup and job-specific pet commands require canonical scenarios.",
       "beads": [
@@ -599,6 +601,20 @@
       "coverage": "Current progress selects a metadata row. Zero selects the first row. A separate bitmap indexes completed rows.",
       "evidence": "docs/journal-aht-urhgan-observations.json",
       "limits": "Only the current-zero, empty-completion case has a correlated rendered capture. Nonzero transitions require observation."
+    },
+    {
+      "id": "G9A",
+      "bead": "kuluu-next-1fs",
+      "coverage": "Empty self-context Trust list, selection on return, and two subsequent cancellation steps.",
+      "evidence": "docs/trust-context-observations.json",
+      "limits": "Learned Trusts, summons and companion lifecycle remain open."
+    },
+    {
+      "id": "Starting-nation projection",
+      "bead": "kuluu-next-5syp",
+      "coverage": "Nation-specific current-row selection and completion partitions correlate with the empty San d’Oria fixture.",
+      "evidence": "docs/journal-nation-observations.json",
+      "limits": "Populated progress and the exact message for a different selected nation require observed frames."
     }
   ],
   "resource_audit": {

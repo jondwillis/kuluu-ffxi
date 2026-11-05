@@ -1,0 +1,155 @@
+{
+  "scope": "Starting-nation mission tables0/1/2 only. Offline identified original-binary predicates and retained H/G3B/G3C fixture. No live clients or implementation.",
+  "observation_bead": "kuluu-next-5syp",
+  "identity": {
+    "reference_pin": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "executable_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+    "installed_original_dll_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+    "unpacked_original_dll_sha256": "5c6c462ba3d316c0980687fc4264f58afcd344b3cadf2e4bef3949286c5d5dde",
+    "settings": "G3B/G3C identity captures: baseline 36 effective getters, original fonts, no texture/DAT overrides, required control adapter, 1280x720, requested 30 FPS."
+  },
+  "assets": [
+    {
+      "group": 0,
+      "file_id": 55715,
+      "path": "ROM/176/67.DAT",
+      "sha256": "d2f26bb33f8528478e2e6db247afee66e449cc64fa7affae119e7aeda157af49",
+      "size": 15424,
+      "header_matches_live": true
+    },
+    {
+      "group": 1,
+      "file_id": 55716,
+      "path": "ROM/176/68.DAT",
+      "sha256": "4f03cd324c89240918c7feb21c6d2190f32efa898c473eae4d52fc27929cd699",
+      "size": 41024,
+      "header_matches_live": true
+    },
+    {
+      "group": 2,
+      "file_id": 55717,
+      "path": "ROM/176/69.DAT",
+      "sha256": "187c5fd9059be6cb6a5b7bfe953052d2fe0f1ab42a9942c634de4d948192b6a7",
+      "size": 41024,
+      "header_matches_live": true
+    }
+  ],
+  "fixture": {
+    "character": "Readability",
+    "account": 1003,
+    "character_id": 6,
+    "zone": 231,
+    "received_nation_identity": 0,
+    "current_value": 65535,
+    "ready": true,
+    "nation_completion_sets": {
+      "0": [],
+      "1": [],
+      "2": []
+    },
+    "visible_selected_header": "San d'Oria",
+    "visible_current": "No current missions.",
+    "visible_completed": "No completed missions."
+  },
+  "supported_contract": {
+    "current_matching_nation": "For a ready snapshot, compare the selected nation table identity with the received current-nation identity. If equal, the current value selects a metadata row directly. Value65535 means no current mission.",
+    "current_other_nation": "The original returns a distinct nonmatching-nation presentation state. Do not collapse that state into the matching-nation no-current state without observing its displayed message.",
+    "completed": "For selected nation table n, completed row i uses bit n*64+i in the nation completion bitset. This check is independent of the current-nation identity comparison. Preserve metadata source order.",
+    "valid_rows": "Iterate actual metadata row count. Captured tables0/1/2 have24/64/64rows. Do not fabricate64 visible rows for the24-row table.",
+    "row_identity": "Keep metadata row index and numeric progress ID separate. Current and completion predicates use metadata row indices.",
+    "section_order": "Current header, current entry or category-specific state, Completed header, completed entries or one empty-completed placeholder.",
+    "observed_presentation": "Matching nation0 with current65535 and no completion bits renders San d'Oria, No current missions. in pink, and No completed missions. in white. Category Nations remains selected.",
+    "readiness": "Native authoritative snapshots must distinguish unavailable/partial data from ready empty state. The retained fixture is fully ready."
+  },
+  "evidence": {
+    "frame": "artifacts/fidelity-survey-20261104/journals-reference/04-nations.png",
+    "escape_frame": "artifacts/fidelity-survey-20261104/journals-reference/05-nations-escape.png",
+    "visual_review": "Directly reviewed the San d'Oria header, pink current-empty message, white completed-empty message and selected Nations category.",
+    "metadata": "artifacts/gameplay-breadth-20261105/G3C-reference/metadata.lua.json",
+    "original_memory": "artifacts/gameplay-breadth-20261105/G3B-reference/journal-memory-research.json",
+    "packet_correlations": [
+      {
+        "capture": "artifacts/gameplay-breadth-20261105/G3B-reference/startup-packets.json",
+        "matches_retained_original_buffers": true,
+        "fields": {
+          "completion": {
+            "capture_row": 150,
+            "set_row_indices_by_nation": {
+              "0": [],
+              "1": [],
+              "2": []
+            },
+            "frame": 2837
+          },
+          "current": {
+            "capture_row": 160,
+            "nation_identity": 0,
+            "current_value": 65535,
+            "frame": 2837
+          }
+        }
+      },
+      {
+        "capture": "artifacts/gameplay-breadth-20261105/G3C-reference/startup-full-packets.json",
+        "matches_retained_original_buffers": true,
+        "fields": {
+          "completion": {
+            "capture_row": 150,
+            "set_row_indices_by_nation": {
+              "0": [],
+              "1": [],
+              "2": []
+            },
+            "frame": 3581
+          },
+          "current": {
+            "capture_row": 160,
+            "nation_identity": 0,
+            "current_value": 65535,
+            "frame": 3581
+          }
+        }
+      }
+    ],
+    "cross_batch_progress_hashes": {
+      "missions": "c7baa49cdc514cfecd8aafcf0ec75863bb05a57ded7305dc96ac97af5d95481e",
+      "quests": "182a1c0c5b24b5c7864676c8b9776fad26041adf276fb3cda84b1770e6282a72",
+      "eminence": "2f91c6ae686fad7fd2b01a98ed8b7b1bb3960c60e99b3f6daf90710dcdabc47e"
+    },
+    "provenance_limit": "Batch H visible pane and G3B/C acquisition were separate baseline sessions. Source identities, character and mission/quest/eminence hashes match. No simultaneous Nation pane and getter read was retained."
+  },
+  "certainty": {
+    "empty_matching_nation_fixture": "Original predicate, ready original memory, both retained startup captures, and visible page agree.",
+    "populated_current": "Static original direct-index predicate only. No populated starting-nation current page was found in reviewed H/G3B/G3C batches.",
+    "populated_completed": "Static original partition/bit predicate only. No populated nation Completed page was found in these batches.",
+    "other_nation_presentation": "Distinct original state is established. Exact message, color, header cycle and input behavior require observation.",
+    "nation_table_headers": "Default visible San d'Oria is established. Other nation header mapping and cycle/wrap were not observed in this batch.",
+    "lifecycle": "No partial/update/duplicate or reconnect/zone policy is established."
+  },
+  "predeclared_acceptance": [
+    "For this ready matching-nation fixture, show exactly the recorded no-current and no-completed messages with their color roles.",
+    "Keep empty-current sentinel distinct from valid row0 and nonmatching-nation state.",
+    "Exact row identity, metadata order, completion membership and current-nation matching; no scalar-threshold substitution.",
+    "Use actual table row count and preserve duplicate progress IDs.",
+    "Escape returns to category selector retaining Nations.",
+    "No mission/quest mutation during browsing.",
+    "No pixel/geometry/timing acceptance claim. Populated and mismatched-nation acceptance stays open."
+  ],
+  "plugin_direction": {
+    "existing_owner": "JournalMetadataPlugins supplies immutable mission tables. SessionBridgePlugin is the authoritative state publication boundary.",
+    "target": "MissionJournalPlugin owns category-specific projection and typed nation states through CommandMenuPlugins and selectable client PluginGroups.",
+    "contracts": "Selected nation table, authoritative current-nation identity, optional current metadata row, nonmatching-nation state, completed row set, readiness and session generation.",
+    "ordering": "Acquisition reconciliation and metadata readiness precede projection; projection precedes navigation/input and rendering.",
+    "ownership": "One authoritative progress writer and one menu/input owner. Remove the old exclusive owner before enabling a replacement.",
+    "cleanup": "Discard stale progress with session generation changes. Preserve immutable installed metadata. Reconnect/zone retention remains separately gated.",
+    "composition": "Omitting journal plugins preserves unrelated menu/session behavior. Baseline contains verified behavior; enhancements require explicit plugin selection."
+  },
+  "smallest_missing_observation": {
+    "scenario": "Use an already populated owned character in its matching starting nation. Open Nations once and correlate one authoritative current row with its displayed title. If an already completed mission exists, correlate one completed bit and displayed row simultaneously.",
+    "constraints": "No progress mutation or account/server duplication. Obtain acknowledged resource ownership and baseline settings first.",
+    "exit": "Exact current row/title and any available completed membership agree. If no populated fixture is available, report that fixture blocker without fabricating progress.",
+    "separate_followup": "On the existing character, one read-only Nation header change can resolve the nonmatching-nation message. This does not establish populated progress or full header order/wrap.",
+    "tolerance": "Exact semantic state, row identity, title and completion membership; no geometry/timing claim."
+  },
+  "raw_research_manifest": "artifacts/journal-evidence-audit-20261105/nation-research-provenance.json"
+}

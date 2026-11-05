@@ -1,0 +1,235 @@
+{
+  "batch": "G9A offline retained-evidence audit",
+  "observation_bead": "kuluu-next-6asw",
+  "existing_implementation_bead": "kuluu-next-1fs",
+  "scope": "Self-context Trust entry, empty activation and nested cancellation; hostile-context presence from existing G6 specification. No live client or account access.",
+  "provenance": {
+    "reference": {
+      "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+      "local_source_changes": "",
+      "binary_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+      "character": "Readability",
+      "char_id": 6,
+      "account_id": 1003,
+      "control_port": 54379,
+      "driver": "survey-01a1a8eb; sole control driver",
+      "scenario": "Original outside-house WAR1. G1A WAR1 action and ability menu observations. No gameplay mutations. No character fixture.",
+      "cleanup_pending": false,
+      "pid": 54450,
+      "game_DLL_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+      "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2",
+      "settings_directory": "reference/xi-on-anything/build/milestone-evidence/baseline-runtime",
+      "exit_code": 0,
+      "original_state_inventory_unchanged": true,
+      "server": {
+        "image": "3177d4f6aeff",
+        "auth_tcp": 58431,
+        "data_tcp": 58430,
+        "view_tcp": 58001,
+        "search_tcp": 58002
+      },
+      "diagnostic_observer": "Metadata-only hooks in existing control addon fromobserver-install.json;removed before shutdown;no packet injection/block/modify.",
+      "native_source_sha256": {
+        "kuluu-render/src/hud/menu.rs": "3a3b53f63ae094bf43430a6525a62af43557852249f4f3be0941cb4e973ba0f1",
+        "kuluu-render/src/hud/overlay.rs": "3ab3725461b0fa77ff45ab621589136b44793d80e541636ed26a296ad39ae3e9",
+        "kuluu-render/src/hud/action_model.rs": "dfcc6e4b7a4b2b799c67fe33c294d954956e57494051c62912665699fa4e7679",
+        "kuluu/src/view_native/text_input/target_action.rs": "99a4a3d630c5b5473cb2d74d0c3d9f72d4f9a182c42dbb92e65aaf54751dcd66",
+        "kuluu-session/src/state.rs": "b7115384e8a93432077b8ebeb202a9162fcc029a5c3d3cf3cb6e80611fcd1468"
+      },
+      "exact_process_absent": true,
+      "normal_shutdown": true,
+      "account_session_rows": 0
+    },
+    "native": {
+      "binary_sha256": "a50fad2ed0c72da1a1e24fcbbe2ef6504590ed8555b5750e3d4f281eb145a23b",
+      "character": "Readability",
+      "char_id": 6,
+      "account_id": 1003,
+      "driver": "survey-01a1a8eb; sole key9539 and private survey socket",
+      "scenario": "G1A WAR1 Magic/Abilities and self-context functional comparison",
+      "cleanup_pending": false,
+      "pid": 79124,
+      "exit_code": 0,
+      "original_state_inventory_unchanged": true,
+      "exact_process_absent": true,
+      "normal_shutdown": true,
+      "account_session_rows": 0,
+      "state_inventory_graphics_unchanged": true,
+      "menu_profile": "baseline",
+      "graphics": "Existing Custom; unchanged; functional comparison only. Future UI sessions use isolated minimal settings per user direction.",
+      "capture": "KULUU_WINDOW_HIDDEN=1; inert Switch Pro mapping; logical1280x720/physical2560x1440",
+      "full_build_recipe": "unverified",
+      "diagnostic_limit": "Unsupported numpadenter in capture06; excluded. Self-context retry08 uses supported Enter; no physical-layout parity claim."
+    },
+    "effective_getters": {
+      "draw_entities": 1,
+      "debug": 0,
+      "gi": 0,
+      "fx": 0,
+      "filter": 0,
+      "rt": 0,
+      "scene": 0,
+      "scene_hdr": 0,
+      "tonemap": 0,
+      "aa": 0,
+      "sharpen": 0,
+      "grade": 0,
+      "contrast": 0,
+      "light": 0,
+      "sun": 0,
+      "ao": 0,
+      "shadow": 0,
+      "rays": 0,
+      "bloom": 0,
+      "water": 0,
+      "water_lift": 0,
+      "scene_shadows": 0,
+      "scene_lamps": 0,
+      "scene_lamp_shadows": 0,
+      "scene_gi": 0,
+      "scene_ao": 0,
+      "scene_spec": 0,
+      "post_bloom": 0,
+      "post_dof": 0,
+      "post_shafts": 0,
+      "fog_modern": 0,
+      "fps": 0,
+      "gameshadows": 0,
+      "aniso": 1,
+      "sat": 1,
+      "draw": 1
+    },
+    "scope_limit": "Reference profile.json live_verified=false is launch intent. identity.json plus effective-settings.json and captured state provide runtime readback. Native full build recipe unverified; before-capture supports historical functional absence only.",
+    "files": [
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G1A-reference/identity.json",
+        "sha256": "4e41817d86522ce9869fcf30facefb8cee918a4cf249b06c9e81f7f90a14008f"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G1A-reference/effective-settings.json",
+        "sha256": "0bb3093300df6d0f8b252050de76fa7309719af78b1405928568f46fc8186e3a"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G1A-reference/actions.jsonl",
+        "sha256": "8e53efb2d0e4197262803aa3e30c219f6beb8128b56d66a06b8ea04603ab9af8"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G1A-reference/19-self-action.png",
+        "sha256": "36368cd59923a448ce6835b6eac521c7732a3bd04deda9a82a80a4198354f52d"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G1A-reference/21-self-trust-open.png",
+        "sha256": "5ce4d5bdfccce326f176217a4e8bbc48d94e382b775859a6f4713b1d2ae7264f"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G1A-reference/22-self-trust-cancel.png",
+        "sha256": "baf697f69003fb6fb30e9d80363eba398a956c5c45750a0cab9b236add06c8ff"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G1A-reference/23-self-menu-cancel.png",
+        "sha256": "0b1215194f5be8aca607862361e415f199769fca6d559a40c71f497a57f0509a"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G1A-reference/24-target-cleared.png",
+        "sha256": "01a0b5d337f9ad2e99bcf56f395c8aa1ad64b489e0f5055168c7b3dcbc9a882e"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G1A-native/identity.json",
+        "sha256": "a917de709a4801ebffc439f77d60c7b466db035ff1a2bb8b87c09d1b15e31b69"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G1A-native/08-self-context-enter.json",
+        "sha256": "bbaa4c927bedb783b98bcb77dd6b60d30bee2360085b3083e810e88d78294b7d"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G1A-native/08-self-context-enter.png",
+        "sha256": "06cdf0fa6a5a3e5b7df7e4cb77019452547888970d8135a8b64d6beb632cb35c"
+      }
+    ],
+    "current_source": [
+      {
+        "path": "kuluu-render/src/hud/action_model.rs",
+        "sha256": "dfcc6e4b7a4b2b799c67fe33c294d954956e57494051c62912665699fa4e7679"
+      },
+      {
+        "path": "kuluu/src/view_native/text_input/target_action.rs",
+        "sha256": "99a4a3d630c5b5473cb2d74d0c3d9f72d4f9a182c42dbb92e65aaf54751dcd66"
+      },
+      {
+        "path": "kuluu/src/view_native/key_drive.rs",
+        "sha256": "54ed7e8fdcaf030be39c4b763d2a97b04c5ad2abb5dc1095013ed8aea1ddff8f"
+      }
+    ]
+  },
+  "verified_observable_contract": [
+    {
+      "capture": "G1A-reference/19-self-action.png",
+      "input": "F1 then NumpadEnter in reference",
+      "result": "Self Readability remains selected. Commands rows: Chat, Magic, Abilities, Trust, Items, Trade, Check. Chat selected initially."
+    },
+    {
+      "capture": "G1A-reference/21-self-trust-open.png",
+      "input": "From closed context with self retained: NumpadEnter, Down x3, Enter",
+      "result": "Magic List title; No spells available.; MP Cost 0; Next 0:00. Self target retained. Context-specific list has no Sort Options or magic-category column."
+    },
+    {
+      "capture": "G1A-reference/22-self-trust-cancel.png",
+      "input": "Escape from empty Trust list",
+      "result": "Commands returns with Trust selected. Help exactly: Display a list of Trust magic. Self target retained."
+    },
+    {
+      "capture": "G1A-reference/23-self-menu-cancel.png",
+      "input": "Escape from returned Commands",
+      "result": "Commands closes; self target and target panel remain."
+    },
+    {
+      "capture": "G1A-reference/24-target-cleared.png",
+      "input": "One further Escape",
+      "result": "Self target panel disappears."
+    },
+    {
+      "capture": "G1A-native/08-self-context-enter.png",
+      "input": "Supported native F1 then Enter",
+      "result": "Rows: Chat, Magic, Abilities, Items (No usable items.), Check. Trust and Trade absent in this retained fixture."
+    }
+  ],
+  "current_source_correlations": [
+    {
+      "source": "kuluu-render/src/hud/action_model.rs:165",
+      "result": "Trust applies only None/Pc/SelfPc; hostile Mob excluded."
+    },
+    {
+      "source": "kuluu-render/src/hud/action_model.rs:207",
+      "result": "Trust removed when trusts_available=false."
+    },
+    {
+      "source": "kuluu-render/src/hud/action_model.rs:321",
+      "result": "context_for_target unconditionally sets trusts_available=false. The ordinary production caller does not override it."
+    },
+    {
+      "source": "kuluu/src/view_native/text_input/target_action.rs:397",
+      "result": "Trust confirmation prints [menu] Trust — not implemented yet and returns World; no list route."
+    },
+    {
+      "source": "kuluu-render/src/hud/action_model.rs:161",
+      "result": "Trade applies only other Pc, excluding SelfPc. Reference self row presence is proven; self-trade activation is not observed."
+    }
+  ],
+  "additional_reference_presence": "docs/solo-combat-loop-observations.json G6 captures02-context and06-attack-result record Trust between Abilities and Items for both idle and engaged hostile context. G6 does not prove opening Trust during combat or summon permission.",
+  "implementation_slice": "Make the already-observed self-context Trust row accessible even when learned Trust list is empty; route it to context-specific empty list and preserve exact nested cancellation. This is distinct from existing root Magic category navigation zdd.29, but belongs to existing1fs.",
+  "proposed_design": "Current owners: hud/action_model context projection and view_native/text_input/target_action dispatch, sharing generic Magic presentation. Reuse shared navigation7m8.30.1 and targeting dispatch7m8.13. Add a selectable TrustMenuPlugin through the action-menu PluginGroup, or extend the existing action-catalog plugin with an explicit Trust context. Typed contracts: target/action context, learned Trust catalog, Trust-list open/cancel, retained return selection. Observe catalog availability separately from whether the empty entry is visible. Reconcile target and catalog before navigation; one owner handles confirmation and command dispatch. Empty list never submits a spell. Reset list/context on close, session/zone change and disconnect. Test baseline inclusion, optional omission, exclusive ownership and preserved Magic/Abilities/chat/movement. No populated summon behavior until separately observed. Proposed names remain design targets.",
+  "predefined_acceptance": {
+    "semantic": "Exact observed row presence/order, empty labels, cost0/next0:00, selected Trust on return, self-target retention then clearing.",
+    "presentation": "Match context-specific pane presence; no G1A pixel threshold was established because native Custom/2x differs.",
+    "timing": "Compare settled states only. Historical waits are not measured input latency.",
+    "normal_input": "Native key-drive supports F1, Enter, Down, Escape. Use effective binding confirmation first. NumpadEnter is unsupported and must not be replayed. Future live run: F1, Enter, inspect; select visible Trust, Enter; inspect; Escape x3 with per-step checks.",
+    "negative": "Empty entry cannot cast, spend MP, modify party or silently activate Items/Trade. Collect authoritative events if claiming command absence; retained filtered trace lacks a positive control.",
+    "paired_gate": "Current native build must be rerun against these retained same-fixture semantic contracts after implementation. No current runtime or full Trust parity claim."
+  },
+  "blocked_coverage": [
+    "Learned/populated Trust list, summon success/refusal, target picker, party capacity, companion HUD and cleanup require canonical scenarios.",
+    "Self Trade activation and /trade target grammar/refusals remain separate within1fs; this audit does not establish them.",
+    "General Trust availability policy across jobs/zones/engagement is unknown. Do not replace with universal visibility policy from one fixture.",
+    "Precise layout/font, controller bindings, held repeat and live latency remain unmeasured."
+  ]
+}
