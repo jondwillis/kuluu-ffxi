@@ -1,0 +1,304 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f5dh",
+  "status": "matched-scoped",
+  "specification_commit": "9bda1165e383f6e31e27aa88f464d92262a66c74",
+  "specification": "docs/fishing-recovery-arithmetic.md",
+  "native_binary_sha256": "9efc0bae543afd6ce58d81bd12e1d34467baa59cd7af262b8cf9612e743ee74b",
+  "source_base": "9bda1165e383f6e31e27aa88f464d92262a66c74",
+  "source_sha256": {
+    "kuluu-session/src/fishing.rs": "da1f34efa8a4bfb3d138f5078bca54ea329a44253ba82aaff255d3b4be85d5d7",
+    "kuluu-session/src/reactor.rs": "35c4f5f4e3cb09a60a1fc111362b0df2e5d0ffce0e146c5282e00e15e055ba0a",
+    "kuluu-session/src/reactor/tests.rs": "9bb7df71ca0d323171158c7c01668dbe37cac775af07e66ce2b9cb5214ecea33"
+  },
+  "reference_observations": "docs/fishing-recovery-live-observations.json",
+  "cases": [
+    {
+      "regeneration": 128,
+      "params": {
+        "stamina": 2142,
+        "arrow_delay": 15,
+        "regen": 128,
+        "move_frequency": 7,
+        "arrow_damage": 720,
+        "arrow_regen": 180,
+        "time": 30,
+        "angler_sense": 0,
+        "intuition": 37
+      },
+      "first": {
+        "type": "fishing_progress",
+        "fish_hp": 1422,
+        "arrow": {
+          "left": true,
+          "golden": false
+        },
+        "observed_at": 51.92868579196511
+      },
+      "last": {
+        "type": "fishing_progress",
+        "fish_hp": 1422,
+        "arrow": {
+          "left": false,
+          "golden": false
+        },
+        "observed_at": 56.28463304199977
+      },
+      "sample_count": 133,
+      "duration_seconds": 4.35594725003466,
+      "stamina_gain": 0,
+      "semantic_expected_gain": 0,
+      "semantic_error": 0,
+      "normalized_reference_gain": 0,
+      "normalized_reference_error": 0,
+      "allowed_stamina_error": 0,
+      "maximum_capped": false,
+      "scope": "native-final",
+      "status": "matched-scoped"
+    },
+    {
+      "regeneration": 130,
+      "params": {
+        "stamina": 3100,
+        "arrow_delay": 14,
+        "regen": 130,
+        "move_frequency": 13,
+        "arrow_damage": 570,
+        "arrow_regen": 140,
+        "time": 30,
+        "angler_sense": 0,
+        "intuition": 17
+      },
+      "first": {
+        "type": "fishing_progress",
+        "fish_hp": 2696,
+        "arrow": {
+          "left": true,
+          "golden": false
+        },
+        "observed_at": 94.93083041696809
+      },
+      "last": {
+        "type": "fishing_progress",
+        "fish_hp": 2976,
+        "arrow": {
+          "left": false,
+          "golden": false
+        },
+        "observed_at": 97.2729779589572
+      },
+      "sample_count": 72,
+      "duration_seconds": 2.3421475419891067,
+      "stamina_gain": 280,
+      "semantic_expected_gain": 281.0577050386928,
+      "semantic_error": -1.0577050386928022,
+      "normalized_reference_gain": 285.43709205017274,
+      "normalized_reference_error": -5.437092050172737,
+      "allowed_stamina_error": 16,
+      "maximum_capped": true,
+      "scope": "native-final-130",
+      "status": "matched-scoped"
+    }
+  ],
+  "checks": {
+    "session": "662passed,1existingignored",
+    "native_application": "906passed",
+    "session_clippy": "passed -D warnings",
+    "native_clippy": "passed -D warnings",
+    "native_build": "passed",
+    "comment_review": "Own changed comments reviewed;historical attribution and unresolved scoring limits preserved."
+  },
+  "composition": {
+    "current_owner": "Session-owned FishingMachine,integrated through existing Reactor and FishingInputPlugin.",
+    "ordering": "Directional response queued until elapsed tick;score,signed recovery,integer clamp,then accepted confirmation before timeout.",
+    "profiles": "Player manual;Agent explicit automation;existing selection and physical/logical input claims preserved.",
+    "timing": "Actual monotonic Duration;millisecond quantization,fractional60Hz carry,cap4. No Bevy schedule changes.",
+    "cleanup": "Abort drops pending response/confirmation and clock carry;zone/disconnect/new-machine checks pass."
+  },
+  "native_scopes": [
+    {
+      "directory": "native-final",
+      "binary_sha256": "9efc0bae543afd6ce58d81bd12e1d34467baa59cd7af262b8cf9612e743ee74b",
+      "game_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+      "muted": true,
+      "viewport": [
+        1280,
+        720
+      ],
+      "profile": "baseline menu;privateLow graphics",
+      "settings": {
+        "preset": "Low",
+        "shadow_map_size": 1024,
+        "shadow_cascade_count": 2,
+        "shadow_max_distance": 200.0,
+        "anti_aliasing": "Off",
+        "dlss_quality": "Auto",
+        "neural_uplift": false,
+        "nr_intensity": 1.01,
+        "nr_local_tone_strength": 1.0,
+        "nr_structure_strength": 1.0,
+        "dlss_menu_enabled": false,
+        "job_display": false,
+        "mob_hp_under": false,
+        "ignore_knockback_self": false,
+        "texture_filtering": "Vanilla",
+        "bloom_intensity": 0.0,
+        "volumetric_fog": false,
+        "fog_step_count": 32,
+        "draw_distance_scale": 1.0,
+        "vsync": true,
+        "vibration": true,
+        "fps_cap": 0,
+        "fov_deg": 57.49583,
+        "ui_scale": 1.0,
+        "camera_spring": true,
+        "camera_leash_yalms": 0.0,
+        "chat_layout": "Unified",
+        "debug_chat": false,
+        "dynamic_lights": "Vanilla",
+        "shadowed_lights": 2,
+        "light_flicker": true,
+        "model_light_count": 8,
+        "character_render_path": "FfxiFaithful",
+        "realistic_character_lighting": false,
+        "faithful_shadow_receive": true,
+        "character_shadow_cast": false,
+        "zone_shadow_cast": false,
+        "depth_of_field": false,
+        "dof_aperture_f_stops": 2.8,
+        "zone_line_display": "Off",
+        "enhanced_actor_arrival": false,
+        "minimap_radar": "Vanilla",
+        "render_scale": 1.0,
+        "fullscreen": false,
+        "windowed_fullscreen": false
+      },
+      "controller_result": "final128 passed;130 random-draw bound exhausted",
+      "terminal_submissions": [
+        {
+          "para": 200,
+          "intuition_bits": 0
+        },
+        {
+          "para": 200,
+          "intuition_bits": 0
+        },
+        {
+          "para": 200,
+          "intuition_bits": 0
+        },
+        {
+          "para": 200,
+          "intuition_bits": 0
+        },
+        {
+          "para": 200,
+          "intuition_bits": 0
+        },
+        {
+          "para": 200,
+          "intuition_bits": 0
+        },
+        {
+          "para": 200,
+          "intuition_bits": 0
+        }
+      ]
+    },
+    {
+      "directory": "native-final-130",
+      "binary_sha256": "9efc0bae543afd6ce58d81bd12e1d34467baa59cd7af262b8cf9612e743ee74b",
+      "game_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+      "muted": true,
+      "viewport": [
+        1280,
+        720
+      ],
+      "profile": "baseline menu;privateLow graphics",
+      "settings": {
+        "preset": "Low",
+        "shadow_map_size": 1024,
+        "shadow_cascade_count": 2,
+        "shadow_max_distance": 200.0,
+        "anti_aliasing": "Off",
+        "dlss_quality": "Auto",
+        "neural_uplift": false,
+        "nr_intensity": 1.01,
+        "nr_local_tone_strength": 1.0,
+        "nr_structure_strength": 1.0,
+        "dlss_menu_enabled": false,
+        "job_display": false,
+        "mob_hp_under": false,
+        "ignore_knockback_self": false,
+        "texture_filtering": "Vanilla",
+        "bloom_intensity": 0.0,
+        "volumetric_fog": false,
+        "fog_step_count": 32,
+        "draw_distance_scale": 1.0,
+        "vsync": true,
+        "vibration": true,
+        "fps_cap": 0,
+        "fov_deg": 57.49583,
+        "ui_scale": 1.0,
+        "camera_spring": true,
+        "camera_leash_yalms": 0.0,
+        "chat_layout": "Unified",
+        "debug_chat": false,
+        "dynamic_lights": "Vanilla",
+        "shadowed_lights": 2,
+        "light_flicker": true,
+        "model_light_count": 8,
+        "character_render_path": "FfxiFaithful",
+        "realistic_character_lighting": false,
+        "faithful_shadow_receive": true,
+        "character_shadow_cast": false,
+        "zone_shadow_cast": false,
+        "depth_of_field": false,
+        "dof_aperture_f_stops": 2.8,
+        "zone_line_display": "Off",
+        "enhanced_actor_arrival": false,
+        "minimap_radar": "Vanilla",
+        "render_scale": 1.0,
+        "fullscreen": false,
+        "windowed_fullscreen": false
+      },
+      "controller_result": "130-only controller passed",
+      "terminal_submissions": [
+        {
+          "para": 200,
+          "intuition_bits": 0
+        },
+        {
+          "para": 200,
+          "intuition_bits": 0
+        },
+        {
+          "para": 100,
+          "intuition_bits": 17
+        }
+      ]
+    }
+  ],
+  "comparison_scope": "Same named character,shore,item identifiers,baseline settings class and viewport class;different natural fish draws and game times. Compare released-key recovery and normalized rate,not full stochastic trajectories or lighting.",
+  "scope_limits": [
+    "Reference trials omitted fresh keyboard-layout menu readback;no new reference input-layout parity claim. Native uses explicit Compact2.",
+    "Negative regeneration and same-update scoring order use identified binary evidence plus exact native tests;no new live negative-parameter or same-frame boundary capture.",
+    "Native-local and original-global clock phases are not asserted identical. The predeclared sixteen-stamina tolerance remains unchanged.",
+    "Existing fishing HUD,pose,arrow assets,hints,chat overlap,prompt algorithms,held scoring and broader lifecycle/architecture remain open.",
+    "First numerical replay used2e1a42f andpassed;final correction9efc0bae has separate final128/130 evidence. No mixed-binary completion claim."
+  ],
+  "cleanup": {
+    "initial_and_final_native_fixtures": "Three normal exits;five tracked snapshot pairs restored per fixture.",
+    "startup": "Both temporary startup files restored to original SHA15dac1ab;all trial accounts offline.",
+    "final_client_pids_absent": [
+      81574,
+      88566
+    ],
+    "temporary_keybinds_removed": true,
+    "private_source_checkout": "Retained for subsequent milestone checks;no active client/build/server reservation."
+  },
+  "evidence": {
+    "path": "artifacts/fishing-recovery-implementation-20261105/validation-final.json",
+    "sha256": "ec6714d17e3bbaad167158e07ca626363d4c032c9efc0384f850077131c614a1"
+  }
+}

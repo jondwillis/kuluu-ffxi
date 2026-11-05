@@ -135,6 +135,69 @@ fn sees_fishing_arrow(reactor: &mut Reactor) -> bool {
 }
 
 #[test]
+fn reactor_fishing_recovery_uses_supplied_elapsed_time() {
+    let mut reactor = Reactor::new(ReactorConfig::player());
+    reactor.handle_command(AgentCommand::Fish);
+    reactor.observe_event(&AgentEvent::FishingCast { hook_delay: 0 });
+    reactor.tick();
+    reactor.observe_event(&AgentEvent::FishHooked {
+        params: FishParams {
+            stamina: 1000,
+            arrow_delay: 5,
+            regen: 130,
+            move_frequency: 3,
+            arrow_damage: 570,
+            arrow_regen: 140,
+            time: 30,
+            angler_sense: 0,
+            intuition: 5,
+        },
+    });
+    let arrow = (0..30)
+        .find_map(|_| {
+            reactor
+                .tick()
+                .derived_events
+                .into_iter()
+                .find_map(|event| match event {
+                    AgentEvent::FishingProgress {
+                        arrow: Some(arrow), ..
+                    } => Some(arrow),
+                    _ => None,
+                })
+        })
+        .expect("expected a reel prompt");
+    let routing = reactor.handle_command(AgentCommand::FishingInput {
+        input: if arrow.left {
+            FishingInput::Left
+        } else {
+            FishingInput::Right
+        },
+    });
+    assert!(routing.forward.is_none());
+    let hp = |events: Vec<AgentEvent>| {
+        events
+            .into_iter()
+            .find_map(|event| match event {
+                AgentEvent::FishingProgress { fish_hp, .. } => Some(fish_hp),
+                _ => None,
+            })
+            .expect("expected progress")
+    };
+    let before = hp(reactor
+        .tick_elapsed(Duration::from_millis(34))
+        .derived_events);
+    let mut after = before;
+    for _ in 0..100 {
+        after = hp(reactor
+            .tick_elapsed(Duration::from_millis(10))
+            .derived_events);
+    }
+    assert_eq!(after - before, 120);
+    let after_stall = hp(reactor.tick_elapsed(Duration::from_secs(1)).derived_events);
+    assert_eq!(after_stall - after, 8);
+}
+#[test]
 fn reactor_profiles_make_player_input_policy_explicit() {
     assert_eq!(ReactorConfig::default().profile, ReactorProfile::Player);
     assert_eq!(ReactorConfig::player().profile, ReactorProfile::Player);

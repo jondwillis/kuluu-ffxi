@@ -798,6 +798,11 @@ impl Reactor {
     }
 
     pub fn tick(&mut self) -> TickOutput {
+        self.tick_elapsed(self.cfg.tick)
+    }
+
+    /// Advance fishing with measured elapsed time; movement retains its configured step policy.
+    pub fn tick_elapsed(&mut self, elapsed: Duration) -> TickOutput {
         let mut out = if let Some(out) = self.tick_override() {
             out
         } else {
@@ -807,14 +812,13 @@ impl Reactor {
             }
             out
         };
-        self.tick_fishing(&mut out);
+        self.tick_fishing(&mut out, elapsed);
         out
     }
 
     /// Advance the fishing mini-game machine and fold its outputs into this tick.
-    fn tick_fishing(&mut self, out: &mut TickOutput) {
-        let dt = self.cfg.tick.as_secs_f32();
-        let outs = self.fishing.tick(dt);
+    fn tick_fishing(&mut self, out: &mut TickOutput, elapsed: Duration) {
+        let outs = self.fishing.tick_elapsed(elapsed);
         let (cmds, events) = self.translate_fishing(outs);
         out.commands.append(&mut self.fishing_pending);
         out.commands.extend(cmds);
@@ -1478,6 +1482,7 @@ pub async fn run(
     reactor.set_dat_root(dat_root);
     let mut tick = tokio::time::interval(reactor_cfg.tick);
     tick.tick().await;
+    let mut last_fishing_tick = tokio::time::Instant::now();
 
     let result = loop {
         tokio::select! {
@@ -1523,7 +1528,10 @@ pub async fn run(
             _ = tick.tick() => {
 
                 let tick_started = std::time::Instant::now();
-                let TickOutput { commands, derived_events } = reactor.tick();
+                let now = tokio::time::Instant::now();
+                let elapsed = now.duration_since(last_fishing_tick);
+                last_fishing_tick = now;
+                let TickOutput { commands, derived_events } = reactor.tick_elapsed(elapsed);
                 let cmds_emitted = commands.len();
                 for ev in derived_events {
                     let _ = event_tx.send(ev);

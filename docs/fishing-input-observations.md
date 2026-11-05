@@ -564,3 +564,55 @@ No client, driver, account, settings, build, or server mutation remains owned by
 The recovery contract is now a demonstrated mismatch, while its replacement formula remains unresolved.
 Original-binary research must resolve timebase, signed regeneration, rounding, and clamp semantics before implementation.
 The broader numerical audit, lifecycle comparisons, and architectural acceptance remain open.
+
+## Native recovery correction
+
+The implementation follows the separately recorded [recovery specification](fishing-recovery-arithmetic.md).
+`FishingMachine` now owns integer stamina and a millisecond-quantized clock with fractional elapsed-tick carry.
+The reactor supplies actual monotonic elapsed time; movement retains its configured step policy.
+Recovery uses signed regeneration and at most four elapsed ticks per update.
+Neutral expiry applies no wrong-input penalty.
+
+Directional responses wait for the next machine tick, keeping scoring before recovery and clamping.
+A confirmation arriving behind a queued response waits for that calculation and retains priority over timeout.
+Cancellation remains immediate unless confirmation was already accepted.
+Abort clears pending responses, confirmation, and clock carry.
+The existing input plugin retains physical/logical exclusivity and explicit Player/Agent selection.
+
+The final native executable is `9efc0bae543afd6ce58d81bd12e1d34467baa59cd7af262b8cf9612e743ee74b`.
+Genuine released-key trials produced these results:
+
+| Incoming regeneration | Stamina interval | Elapsed seconds | Gain | Allowed gain error |
+| ---: | --- | ---: | ---: | ---: |
+| 128 | 1422 → 1422 | 4.355947 | 0 | 0 |
+| 130 | 2696 → 2976 | 2.342148 | 280 | 16 |
+
+The regeneration-130 result differs from the semantic rate by approximately 1.058 stamina.
+Its difference from the time-normalized reference measurement is approximately 5.437 stamina.
+Both remain within the tolerance recorded before implementation.
+The same fight subsequently capped at its incoming maximum of 3100.
+Enter submitted mode 3 with `(100, 17)`, reflecting that fight's intuition.
+Cancellation submitted `(200, 0)`.
+Submission counts match the recorded terminal inputs, including explicitly excluded fish draws.
+
+An earlier binary passed both numerical cases before final review corrected confirmation priority at timeout.
+Its evidence remains separate.
+The final repeat verified regeneration 128 but exhausted its bounded search for regeneration 130.
+A separate 130-only scope completed the missing case on the unchanged final binary.
+That scope used 32 worms to accommodate bounded retries; item identifiers, rod, and shore remained unchanged.
+No fish statistics or results were injected.
+
+Final checks passed 662 session tests and 906 native application tests.
+One existing session test remained ignored.
+Strict session/native Clippy and the native build passed.
+Exact tests cover signed arithmetic, fractional carry, capped stalls, neutral expiry, scoring order, confirmation priority, and abort cleanup.
+
+All three native fixture scopes exited normally and restored their five tracked character snapshots.
+Both temporary server-setting scopes restored the original file bytes, and temporary keybinds were removed.
+The final two client processes were absent, and every trial account was offline.
+No client, driver, port, account, build process, or server mutation remains reserved.
+The isolated source checkout remains available for subsequent milestone checks.
+
+The [correction report](fishing-recovery-verification.json) records identities, source hashes, comparison details, evidence, and limits.
+This closes scoped recovery acceptance, rather than complete fishing fidelity.
+Negative-parameter live trials, original clock phase, full prompt scoring, presentation, and broader lifecycle/architecture acceptance remain open.
