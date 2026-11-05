@@ -320,14 +320,17 @@
       ],
       "native_contract": "Decode arrow_delay,move_frequency,arrow_damage and arrow_regen. Historical comments claimed client frequency scaling by20;that claim was not verified and is now qualified.",
       "verdict": "partial",
-      "canonical_coverage": "Identified initializer normalizes delay/frequency to at least1 and scales frequency by20. Complete scoring and cadence formulas are not established by that field mapping.",
-      "unresolved": "Complete reaction-window,direction,cadence and golden/held scoring remain open.",
+      "canonical_coverage": "Identified initializer and scoring routine establish raw damage,wrong-input parameter,normalized delay and frequency. Their end-to-end runtime timing remains unverified.",
+      "unresolved": "Matched genuine directional/golden/scoring and timing observations remain pending inkuluu-next-dwfc.2.1. Exact floating evaluation boundaries,input mapping/repeat and full frame-delta provider remain unverified.",
       "linked_beads": [
-        "kuluu-next-dwfc.2"
+        "kuluu-next-dwfc.2",
+        "kuluu-next-dwfc.2.1"
       ],
       "evidence_ids": [
         "warning_binary_contract",
-        "warning_specification"
+        "warning_specification",
+        "direction_binary_contract",
+        "direction_specification"
       ]
     },
     {
@@ -861,15 +864,18 @@
         "tick_fight"
       ],
       "native_contract": "Center lasts.6seconds,then direction toggles;first arrow is right. Decoded move_frequency is not consumed by this state machine.",
-      "verdict": "partial",
-      "canonical_coverage": "Fresh frame27 shows a left prompt before Enter. Enter is not required for every prompt. Exact cadence and direction selection remain unknown.",
-      "unresolved": "Original direction selection,randomness,move_frequency use and phase timing unknown.",
+      "verdict": "mismatch",
+      "canonical_coverage": "Original center accumulates truncated frame delta times20*max(frequency,1) to6000;prompt direction is random modulo2. Native fixedcenter/alternation differs.",
+      "unresolved": "Matched genuine directional/golden/scoring and timing observations remain pending inkuluu-next-dwfc.2.1. Exact floating evaluation boundaries,input mapping/repeat and full frame-delta provider remain unverified.",
       "linked_beads": [
         "kuluu-next-dwfc.2",
-        "kuluu-next-tcf0"
+        "kuluu-next-tcf0",
+        "kuluu-next-dwfc.2.1"
       ],
       "evidence_ids": [
-        "cadence_reference"
+        "cadence_reference",
+        "direction_binary_contract",
+        "direction_specification"
       ]
     },
     {
@@ -880,13 +886,17 @@
         "ARROW_BASE_SECS"
       ],
       "native_contract": "Reaction window=(1.5+max(delay,1)*.05),clamped.5..4seconds.",
-      "verdict": "unverified",
-      "canonical_coverage": "120ms matching-key probes succeeded,which only bounds one response window.",
-      "unresolved": "Exact formula,units,miss boundary and intuition effects unmeasured.",
+      "verdict": "mismatch",
+      "canonical_coverage": "Original ordinary duration is10*(random modulo(2*max(delay,1))+2) countdown units;golden scales by stored0.7approximation before truncation. Native fixed seconds formula differs.",
+      "unresolved": "Matched genuine directional/golden/scoring and timing observations remain pending inkuluu-next-dwfc.2.1. Exact floating evaluation boundaries,input mapping/repeat and full frame-delta provider remain unverified.",
       "linked_beads": [
-        "kuluu-next-dwfc.2"
+        "kuluu-next-dwfc.2",
+        "kuluu-next-dwfc.2.1"
       ],
-      "evidence_ids": []
+      "evidence_ids": [
+        "direction_binary_contract",
+        "direction_specification"
+      ]
     },
     {
       "id": "fishing.passive-regeneration",
@@ -918,16 +928,19 @@
         "resolve_arrow"
       ],
       "native_contract": "Hit removes max(arrow_damage,1),doubled when native golden flag is set.",
-      "verdict": "partial",
-      "canonical_coverage": "Matching keypad shortens reference bar;native HP reductions recorded.",
-      "unresolved": "No numeric reference damage or minimum/doubling validation.",
+      "verdict": "mismatch",
+      "canonical_coverage": "Original uses raw hitdamage without minimum1,doubled for golden. Native minimum1 differs;matched numeric live scoring remains pending.",
+      "unresolved": "Matched genuine directional/golden/scoring and timing observations remain pending inkuluu-next-dwfc.2.1. Exact floating evaluation boundaries,input mapping/repeat and full frame-delta provider remain unverified.",
       "linked_beads": [
-        "kuluu-next-dwfc.2"
+        "kuluu-next-dwfc.2",
+        "kuluu-next-dwfc.2.1"
       ],
       "evidence_ids": [
         "controls_reference",
         "right_reference",
-        "controls_native"
+        "controls_native",
+        "direction_binary_contract",
+        "direction_specification"
       ]
     },
     {
@@ -937,18 +950,21 @@
         "resolve_arrow"
       ],
       "native_contract": "A wrong response adds arrow_regen;neutral expiry adds no directional penalty. Integer signed recovery then applies before bounds.",
-      "verdict": "partial",
-      "canonical_coverage": "Original equal-counter branch and genuine released-key128 trials establish neutral no-penalty behavior. Full wrong-direction/golden scoring remains unverified live.",
-      "unresolved": "Full held-input scoring,late/wrong direction,magnitude,golden adjustment and timing remain open.",
+      "verdict": "mismatch",
+      "canonical_coverage": "Original neutral equality has no directional penalty. Wrong response uses raw parameter,quartered with truncation for golden,then minimum1. Native lacks the quarter/minimum rules.",
+      "unresolved": "Matched genuine wrong/golden magnitude,input mapping/repeat and timing remain pending indwfc.2.1.",
       "linked_beads": [
         "kuluu-next-dwfc.2",
-        "kuluu-next-f5dh"
+        "kuluu-next-f5dh",
+        "kuluu-next-dwfc.2.1"
       ],
       "evidence_ids": [
         "recovery_live",
         "recovery_binary_contract",
         "recovery_specification",
-        "recovery_verification"
+        "recovery_verification",
+        "direction_binary_contract",
+        "direction_specification"
       ]
     },
     {
@@ -958,14 +974,18 @@
         "on_hooked"
       ],
       "native_contract": "Golden is fixed for fight when sense bit0 is set and intuition>0.",
-      "verdict": "unverified",
-      "canonical_coverage": "No controlled golden/sense/intuition observation.",
-      "unresolved": "Original selection frequency,trigger,damage/timing/color rules unknown.",
+      "verdict": "mismatch",
+      "canonical_coverage": "Original setup compares unsigned intuition with the sum of two random modulo51 residues,each at least1. Native fixed sensebit/intuition condition differs.",
+      "unresolved": "Matched genuine directional/golden/scoring and timing observations remain pending inkuluu-next-dwfc.2.1. Exact floating evaluation boundaries,input mapping/repeat and full frame-delta provider remain unverified.",
       "linked_beads": [
         "kuluu-next-dwfc.2",
-        "kuluu-next-7m8.9.13"
+        "kuluu-next-7m8.9.13",
+        "kuluu-next-dwfc.2.1"
       ],
-      "evidence_ids": []
+      "evidence_ids": [
+        "direction_binary_contract",
+        "direction_specification"
+      ]
     },
     {
       "id": "fishing.fight-clock",
@@ -1139,11 +1159,13 @@
     "warning_binary_contract": "artifacts/fishing-warning-research-20261105/contract.json",
     "warning_specification": "docs/fishing-warning-observations.md",
     "warning_native_before": "artifacts/fishing-warning-research-20261105/native-before.log",
-    "warning_verified": "docs/fishing-warning-verification.json"
+    "warning_verified": "docs/fishing-warning-verification.json",
+    "direction_binary_contract": "artifacts/fishing-direction-research-20261105/contract.json",
+    "direction_specification": "docs/fishing-direction-observations.md"
   },
   "unclaimed_quantitative_acceptance": "Only explicitly linked scoped reports claim their measured tolerances. Broader formulas,timing,pixels,probabilities,packet counts and all-race behavior remain unverified. Settled target outcomes use recorded exact presence/identity requirements.",
   "architecture": "Retain pure FishingMachine/protocol. Existing FishingInputPlugin owns manual integration. Command/eligibility/presentation extraction remains7m8.30.7,7m8.9.17,7m8.9.13;selectable PluginGroups,SystemSets,oneexclusiveowner,omission,missingprovider and lifecycle checks required.",
-  "next_observation": "Warning/expiry correction07tq has scoped verification. Select the next unmet dwfc.2 contract or7m8.33 lifecycle prerequisite before another probe.",
+  "next_observation": "kuluu-next-dwfc.2.1:matched genuine directional scoring/cadence/golden observations and floating boundaries before implementation. Existing launcher-rendered lifecycle request remains independent.",
   "data_guard_result": {
     "tests_passed": 7,
     "skipped": 0,
