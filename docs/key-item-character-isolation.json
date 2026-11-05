@@ -1,0 +1,89 @@
+{
+  "bead": "kuluu-next-7m8.33",
+  "correction": "kuluu-next-3twh",
+  "native_commit": "84cb9cb",
+  "binary_sha256": "2cf295d424043564b0ede90b32aa5b00f44a27a04803fe27041af7b968f992b0",
+  "source_sha256": {
+    "kuluu/src/view_native/key_items.rs": "2a059aec6249650a47274874ccea361122e49d725b5ab03b4920dffa337685a3",
+    "kuluu/src/view_native/logout_flow.rs": "4b8c1f5a2a762af5aa94ec499bfc0dae2e15182bdf98d66387edd68a427c5408",
+    "kuluu/src/view_native/launcher_ui/mod.rs": "5f88ca5bbfc8142a0e9bdf1326ae15059be113940a63e8b11ff9c1b7333a4e1b",
+    "kuluu/src/view_native/key_drive.rs": "54ed7e8fdcaf030be39c4b763d2a97b04c5ad2abb5dc1095013ed8aea1ddff8f",
+    "kuluu-session/src/session/key_items.rs": "e8d32516261b0b10c59580327337f800ad75e4380f1e402df436b169259227ef"
+  },
+  "evidence": "artifacts/input-acceptance-20261105/keyitems/isolation-native-v2",
+  "initial_failed_attempt": "artifacts/input-acceptance-20261105/keyitems/isolation-native",
+  "initial_blocker": "Diagnostic text input3z1y corrected84cb9cb;B login not reached in first attempt. Raw filenames record intended steps,not successful outcomes.",
+  "provenance": "Native host launcher switching has no asserted reference counterpart. In-game data isolation and UI lifecycle are classified separately. SQL/GM are local LSB fixture setup. No binary research or reference observation was performed in this slice.",
+  "subject": [
+    {
+      "character": "Cleanup",
+      "charid": 3,
+      "accountid": 1001,
+      "item": 1738
+    },
+    {
+      "character": "Readability",
+      "charid": 6,
+      "accountid": 1003,
+      "item": 1739
+    }
+  ],
+  "settings": "Native baseline menus,muted,retail DATs,isolated Low graphics;1280x720logical/2560x1440physical;full graphics and source manifest paths in provenance.json.",
+  "connected_events": [
+    {
+      "type": "connected",
+      "account_id": 0,
+      "char_id": 3,
+      "character": "Cleanup",
+      "zone_id": 0,
+      "at": 3.135744250030257
+    },
+    {
+      "type": "connected",
+      "account_id": 0,
+      "char_id": 6,
+      "character": "Readability",
+      "zone_id": 0,
+      "at": 199.57389370899182
+    }
+  ],
+  "account_event_limit": "Agent connected account_id0 is a placeholder;actual account identities come from guarded DB readback.",
+  "result": {
+    "data_isolation": "passed native scoped fixture: B starts ids1739/seenempty,no A1738;only B seenbit changes after ownexamineclose",
+    "navigation_cleanup": "failed:08-readability-world.png already has PermanentKeyItems list before freshgameinput;detailremoved but parentstacksurvives",
+    "reference_comparison": "unverified for B fixture/logout boundary;existing basic keyitems paired evidence remains separate",
+    "mark_seen_commands_queued": 1,
+    "mark_seen_datagrams_sent": 1,
+    "counts_limit": "Counts from session logs and semantic snapshots,not raw wire capture",
+    "persisted_deltas": {
+      "3": [],
+      "6": [
+        {
+          "byte": 473,
+          "before": 0,
+          "after": 8
+        }
+      ]
+    }
+  },
+  "inspected_frames": {
+    "01-cleanup-permanent.png": "91c3d0dd619305b1573785e933832ce23f2c9216f2f80265e7a871cbdb3c40ef",
+    "02-cleanup-detail.png": "e634e292d5c960c955d4b780841eee0885a8cd37bd80bb300d93ee2eb1374373",
+    "03-cleanup-logout.png": "e5daed1e7845531f2f65a42cfed922f1795e1eb6c56cc1b2acbb566db357758a",
+    "04-login.png": "68886e45c86abb4df52cf931261be4cb75e6b1336eebc7f1367cede0eee64121",
+    "07-readability-char-list.png": "e24d67e26771d1f71831d7272ba4bbe1338f71581d8e8ebeb66e579549de6121",
+    "08-readability-world.png": "38907a97f608f4168e4dd5f7a19791a7126e7d62338b821fa48ea93dad358890",
+    "09-readability-permanent.png": "f8eb48039da0c3a4610188b9bd1359ea57852eb873ad22b9ed838d9196ec451e",
+    "10-readability-detail.png": "98611bad7699f4f114ae8a2d2e1ef1d5055507c9b4966ded04c265f1151a1d31",
+    "11-readability-seen.png": "c87a192108047717c05d47359c280016883a561e3191594142d137cea446a8f1"
+  },
+  "cleanup": {
+    "pid": 57986,
+    "exit_code": 0,
+    "exact_pid_absent": true,
+    "both_states_exactly_restored": true,
+    "inventories_unchanged": true,
+    "held_resources": false
+  },
+  "remaining": "3twh must clear KeyItems navigation at game-phase exit and replay same-process fixture. Parent7m8.33 retains remaining feature lifecycles/comparisons. Monk detail text overflow belongs to separate7m8.30.4 presentation acceptance;no layoutmatchclaim."
+}
