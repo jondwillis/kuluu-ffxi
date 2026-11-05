@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0",
+  "scope": "E4 own house, rental and exterior distinctions, Moogle, View House, storage, housing access, garden and furnishing discovery.",
+  "build_scope": "Historical transactions and access gates use September. October evidence includes key-item category and menu-resource leads. Separate their executable acceptance.",
+  "sources": {
+    "root": {
+      "files": {
+        "artifacts/fidelity-survey-20261104/viewhouse-inside-reference/identity.json": "e6423ff40b06812211f6ac1c9b86a11d8af91f0d50b2c5c9a514642a44702ef6",
+        "artifacts/fidelity-survey-20261104/viewhouse-inside-reference/observable-spec.json": "a97bc66ceebcf5c9178d5025ce61cd99fc6fc5244f5e81d27ae2d5ccc768611c"
+      },
+      "identity_and_scope": "Readability in Northern San d’Oria; historical baseline, binary f864fbad…, FFXiMain f2245d1c…. Exact identities, scenario and limits in the recorded specification."
+    },
+    "safe-transfer": {
+      "files": {
+        "artifacts/fidelity-survey-20261104/viewhouse-transfer-reference/identity.json": "40990c66c7a9d5be8f02454dc6892b59e7edaa44900b22e534b0dac17d748228",
+        "artifacts/fidelity-survey-20261104/viewhouse-transfer-reference/observable-spec.json": "c36b70dfc4d6c5c4ad028f73cf1616a999d24044ba4dfbb5f32dc1503ad7881a"
+      },
+      "identity_and_scope": "Readability in Northern San d’Oria; historical baseline, binary f864fbad…, FFXiMain f2245d1c…. Exact identities, scenario and limits in the recorded specification."
+    },
+    "safe-outside": {
+      "files": {
+        "artifacts/fidelity-survey-20261104/viewhouse-outside-filled-reference/identity.json": "caae19558c0b64606b11ae5d7fe7c1410a2fce3a952b36e679d0bfe88131bcb3",
+        "artifacts/fidelity-survey-20261104/viewhouse-outside-filled-reference/observable-spec.json": "11fd05ea9087b85671d41056d607666b37394049a06539c2f0902cb28e3c4795"
+      },
+      "identity_and_scope": "Readability in Northern San d’Oria; historical baseline, binary f864fbad…, FFXiMain f2245d1c…. Exact identities, scenario and limits in the recorded specification."
+    },
+    "containers": {
+      "files": {
+        "docs/view-house-container-observations.json": "cfe436c0212c267c2b2162e18f01151971ad206bb494c4988f32546b170a089e",
+        "docs/storage-access-observations.json": "ca1535abb2f6e9075836c79ea60ad8d12ad03bacaf4f431ff20355ec3d924deb",
+        "docs/storage-opening-feedback-observations.json": "cc7dc73afcaa68abc06875da3fc8edf945fb7539c7934f1154c106f08fcdc05d"
+      },
+      "identity_and_scope": "G4/G5 historical reference, original DLL f2245d1c…. Distinguish runtime cases, original binary interpretation and untested transitions."
+    },
+    "visual": {
+      "files": {
+        "docs/storage-art-order-observations.json": "fe04ac287e4bdecffdf64dcbd219dcc5258ddabe38c76a327781173605f6c17b",
+        "docs/storage-pointer-timing-observations.json": "1a2aaa57eaf9c6a3347fa0cdb33ffb96ea141ce573385db8863ba1d4166645eb"
+      },
+      "identity_and_scope": "G7 historical baseline and separately identified original binary. Timing arithmetic and lifecycle are distinct from first emitted phase."
+    },
+    "native": {
+      "files": {
+        "docs/contextual-house-root-verification.json": "a9906a051bbca16d6fbcf91112107a6d1e9134115a0cada7155043f34228a4d2",
+        "docs/storage-acquisition-verification.json": "90eca8a0237e20cf589bd86bc999bcc926be369ab6665370e4887f3b5b737c2f"
+      },
+      "identity_and_scope": "Named native and historical reference builds, matched functional slices. A native exit check does not prove the reference exit-door trigger."
+    },
+    "moogle": {
+      "files": {
+        "docs/delivery-input-observations.md": "de81af82a1049fdc05f52cfce86cda049684fb9379cb773f7cd69cee48f01327",
+        "docs/delivery-lifecycle-verification.json": "734c9fe541b9b70dbb9a6f3bc3f745b9555a9efb65e5533d69c31429d5333e96"
+      },
+      "identity_and_scope": "Historical local Cleanup in own Mog House, empty incoming box, actual Moogle menu opening. UI route and modal outcomes are scoped."
+    },
+    "door": {
+      "files": {
+        "artifacts/c3q1-ref-20261029/mh-door-no-exit.png": "59ab8a235ff491dd863a1393cd8abd30a847102d8dc07867a4c2939e23f61818"
+      },
+      "identity_and_scope": "Historical Launchone, Northern San d’Oria Mog House 1F. See bz2 for attempted approaches and missing server exit request."
+    },
+    "october": {
+      "files": {
+        "docs/feature-census-menu-data.json": "002fbcad84df07f01aa05ae72aa3f6396eb4acd864a0c3ba8d361ad4ec9809f7",
+        "docs/feature-census-october-command-outcomes.json": "fd06f1fca7808852d318b22f983ffc0b88c7cd4080d46f72b9cbdaa4dbbacd1f"
+      },
+      "identity_and_scope": "October 30261006_0 English original resources or verified /keyitem frame. Labels identify candidates; eligible interactive outcomes need separate evidence."
+    }
+  },
+  "entries": [
+    {
+      "id": "housing.enter-exit",
+      "source": "door",
+      "status": "historical unresolved trial",
+      "action": "Approach the own-house floor-one exit from different headings.",
+      "outcome": "The sampled approaches produced no transition. Compare against a controlled working entry/exit before assigning expected behavior.",
+      "open": "Guest house, rental room, second floor, zone origin and suspected port-specific exit behavior."
+    },
+    {
+      "id": "housing.context-root",
+      "source": "root",
+      "status": "historical reference observation",
+      "action": "Open Commands page one inside the own house and select its last row.",
+      "outcome": "Mog House replaces outdoor Map. The lower-left seven-row pane opens on Storage. Commands stays visible at right. Escape restores Mog House.",
+      "open": "Guest, rental, second floor and visit permissions.",
+      "labels": [
+        "Storage",
+        "Delivery Box",
+        "Change Jobs",
+        "Gardening",
+        "Layout",
+        "Open Mog",
+        "Remodel"
+      ]
+    },
+    {
+      "id": "housing.moogle-delivery",
+      "source": "moogle",
+      "status": "historical reference observation",
+      "action": "Target the actual Moogle and pick Delivery Box, then Receive.",
+      "outcome": "Receive opens a separate modal. Escape restores the delivery picker on Receive. A further Escape returns to the Mog Menu.",
+      "open": "Other Moogle speech, tutorial branches and populated delivery are distinct. See feature-census-commerce.json."
+    },
+    {
+      "id": "housing.moogle-jobs",
+      "source": "root",
+      "status": "historical reference observation",
+      "action": "Inspect Change Jobs in the seven-row Mog Menu.",
+      "outcome": "The visible entry anchors main/support job selection for follow-up.",
+      "open": "Eligibility and refusal, job/subjob selection, level display, gear changes and post-change state."
+    },
+    {
+      "id": "housing.selector",
+      "source": "root",
+      "status": "historical reference observation",
+      "action": "Open Commands page two and select View House.",
+      "outcome": "The 15-row selector opens on Mog Safe. Active and dim rows vary with this character’s unlocks. Escape restores View House.",
+      "open": "Pointer activation, unavailable-state feedback in other entitlements and zone changes during browsing.",
+      "labels": [
+        "Mog Safe",
+        "Mog Safe 2",
+        "Storage",
+        "Mog Locker",
+        "Mog Satchel",
+        "Mog Sack",
+        "Mog Case",
+        "Mog Wardrobe",
+        "Mog Wardrobe 2",
+        "Mog Wardrobe 3",
+        "Mog Wardrobe 4",
+        "Mog Wardrobe 5",
+        "Mog Wardrobe 6",
+        "Mog Wardrobe 7",
+        "Mog Wardrobe 8"
+      ]
+    },
+    {
+      "id": "housing.access-matrix",
+      "source": "containers",
+      "status": "historical reference observation",
+      "action": "Open each available container outside, then repeat inside with the recorded locked and unlocked fixtures.",
+      "outcome": "A single storage pane retains the selector. Transferable views show inventory beside storage and replace the selector with Options. Dim Safe 2 and Satchel rows ignore Enter.",
+      "open": "Complete accessible and inaccessible variants for each container, guests, rental room, stacked items, full capacity and transient unlocks.",
+      "historical_matrix": [
+        {
+          "label": "Mog Safe",
+          "outside_open": "single storage pane",
+          "inside_open": "storage and inventory",
+          "display": "0/50 in empty fixture"
+        },
+        {
+          "label": "Mog Safe 2",
+          "outside_open": "retains selector",
+          "inside_open": "retains selector",
+          "display": null
+        },
+        {
+          "label": "Storage",
+          "outside_open": "single storage pane",
+          "inside_open": "storage and inventory",
+          "display": "0/0"
+        },
+        {
+          "label": "Mog Locker",
+          "outside_open": "single storage pane",
+          "inside_open": "single storage pane",
+          "display": "0/0"
+        },
+        {
+          "label": "Mog Satchel",
+          "outside_open": "retains selector",
+          "inside_open": "retains selector",
+          "display": null
+        },
+        {
+          "label": "Mog Sack",
+          "outside_open": "storage and inventory",
+          "inside_open": "storage and inventory",
+          "display": "0/0"
+        },
+        {
+          "label": "Mog Case",
+          "outside_open": "storage and inventory",
+          "inside_open": "storage and inventory",
+          "display": "0/80"
+        },
+        {
+          "label": "Mog Wardrobe",
+          "outside_open": "storage and inventory",
+          "inside_open": "storage and inventory",
+          "display": "0/80"
+        },
+        {
+          "label": "Mog Wardrobe 2",
+          "outside_open": "storage and inventory",
+          "inside_open": "storage and inventory",
+          "display": "0/80"
+        },
+        {
+          "label": "Mog Wardrobe 3",
+          "outside_open": "storage and inventory",
+          "inside_open": "storage and inventory",
+          "display": "0/80"
+        },
+        {
+          "label": "Mog Wardrobe 4",
+          "outside_open": "storage and inventory",
+          "inside_open": "storage and inventory",
+          "display": "0/80"
+        },
+        {
+          "label": "Mog Wardrobe 5",
+          "outside_open": "storage and inventory",
+          "inside_open": "storage and inventory",
+          "display": "0/80"
+        },
+        {
+          "label": "Mog Wardrobe 6",
+          "outside_open": "storage and inventory",
+          "inside_open": "storage and inventory",
+          "display": "0/80"
+        },
+        {
+          "label": "Mog Wardrobe 7",
+          "outside_open": "storage and inventory",
+          "inside_open": "storage and inventory",
+          "display": "0/80"
+        },
+        {
+          "label": "Mog Wardrobe 8",
+          "outside_open": "storage and inventory",
+          "inside_open": "storage and inventory",
+          "display": "0/80"
+        }
+      ]
+    },
+    {
+      "id": "housing.unlock-positive",
+      "source": "containers",
+      "status": "historical reference observation",
+      "action": "Repeat Mog Safe 2, Mog Locker and Mog Satchel with recorded unlock conditions.",
+      "outcome": "Safe 2 displays 0/50. Locker and Satchel display 0/30. Outside, Safe 2 and Locker show one pane. Satchel shows both panes in either context.",
+      "open": "Access transitions, lease expiry, opening while disconnected and exact live boundaries."
+    },
+    {
+      "id": "housing.locker-feedback",
+      "source": "containers",
+      "status": "historical reference observation",
+      "action": "Open an inaccessible Locker in the recorded own house.",
+      "outcome": "A single 0/0 pane opens. Local chat mode 123 reports You do not currently have access to a Mog Locker. The accessible inside opening lacks this refusal.",
+      "open": "Message filtering, duplicates, changed entitlement while open and outside variants."
+    },
+    {
+      "id": "housing.storage-moogle-feedback",
+      "source": "root",
+      "status": "historical reference observation",
+      "action": "Open Mog Safe from View House in the own-house fixture.",
+      "outcome": "A Moogle line offering to look after the items appears after opening. Its origin and timing remain unresolved separately from the Locker refusal.",
+      "open": "Identify the message producer before defining delivery or suppression rules."
+    },
+    {
+      "id": "housing.safe-outside",
+      "source": "safe-outside",
+      "status": "historical reference observation",
+      "action": "Outside the house, inspect the single coupon in Safe and press Enter.",
+      "outcome": "Safe 1/50 shows the selected coupon and detail. Enter retains the selected row and item. Persisted inventory and chat sequence stay unchanged.",
+      "open": "Other items and quantities, additional storage contexts and wire outcome."
+    },
+    {
+      "id": "housing.safe-transfer",
+      "source": "safe-transfer",
+      "status": "historical reference observation",
+      "action": "Inside the house, focus inventory, select Adventurer Cpn. and press Enter. Focus Safe, then retrieve it.",
+      "outcome": "One Enter deposits the coupon; inventory drops from six to five and focus moves to the preceding row. One Enter retrieves it without another prompt.",
+      "open": "Stacks, refused transfers, full bag, rare/equipped items, other containers and sorting."
+    },
+    {
+      "id": "housing.case-focus",
+      "source": "containers",
+      "status": "historical reference observation",
+      "action": "Open Mog Case outside. Right from storage, then Left from inventory and Escape.",
+      "outcome": "Inventory shows six rows with Onion Sword selected. Left restores empty Case 0/80. Escape restores the selector on Mog Case.",
+      "open": "Re-entry with populated lists and retained cursor after membership changes."
+    },
+    {
+      "id": "housing.visual-input",
+      "source": "visual",
+      "status": "historical reference observation",
+      "action": "Inspect storage focus, inactive rows, options and cursor when reopening.",
+      "outcome": "Selected plates, dim labels, independent shadow, item order and pointer progression have measured historical contracts. See the linked reports for exact scenario tolerances.",
+      "open": "First emitted pointer phase, scope across other selectors and native paired rendering."
+    },
+    {
+      "id": "housing.gardening",
+      "source": "october",
+      "status": "October data lead",
+      "action": "Open Gardening with an eligible pot, then inspect growth.",
+      "outcome": "Original resources identify sow, nourish, dry, abandon and harvest actions. The historical own-house row was visible.",
+      "open": "Plant stages, timing, eligible crystals, confirmation defaults, yield and inventory-full refusal."
+    },
+    {
+      "id": "housing.layout",
+      "source": "october",
+      "status": "October data lead",
+      "action": "Open Layout with eligible furniture.",
+      "outcome": "Original help identifies placement, movement, clearing one or all pieces, and leaving layout.",
+      "open": "Grid, orientation, collision, cancellation, persistence and storage-capacity feedback."
+    },
+    {
+      "id": "housing.mannequin",
+      "source": "october",
+      "status": "October data lead",
+      "action": "Select a placed mannequin with equipment.",
+      "outcome": "The original data distinguishes adjusting its equipment from clearing all of its equipment.",
+      "open": "Access, eligible gear, item ownership, cancel and appearance."
+    },
+    {
+      "id": "housing.visitors",
+      "source": "october",
+      "status": "October data lead",
+      "action": "Open Mog to a party member, approach as visitor, then close.",
+      "outcome": "Original help names opening to party/alliance members and closing to visitors. Historical own-house menu shows Open Mog.",
+      "open": "Host/guest prompts, refusal, exit, and host logout while a guest is present."
+    },
+    {
+      "id": "housing.remodel",
+      "source": "october",
+      "status": "October data lead",
+      "action": "Choose Remodel from an eligible house.",
+      "outcome": "House-style data includes national styles, patio and confirmation. Membership in one UI group still needs a direct trace.",
+      "open": "Renovation prerequisites, floor selection, occupied layouts, confirmation and visit persistence."
+    },
+    {
+      "id": "housing.mog-garden",
+      "source": "october",
+      "status": "October visible label",
+      "action": "Open /keyitem in the October outdoor trial.",
+      "outcome": "Mog Garden appears among key-item categories. This frame establishes the label.",
+      "open": "Direct garden travel, first visit, gathering points, assistants, upgrades, resource renewal, rewards and exit are fixture candidates."
+    },
+    {
+      "id": "housing.discard",
+      "source": "october",
+      "status": "October data lead",
+      "action": "Choose a discarded item in an eligible storage context.",
+      "outcome": "Original menu data names a discarded-item view and inventory destination changes.",
+      "open": "Recovery, expiry, full bags, eligibility and item movement."
+    }
+  ],
+  "related": {
+    "native_verified": "Contextual root and Escape, Safe 2/Satchel unlocks and inside/outside Locker composition have bounded native comparisons. See the native reports.",
+    "ownership": [
+      "kuluu-next-m6re",
+      "kuluu-next-zdd.28",
+      "kuluu-next-zdd.27",
+      "kuluu-next-zdd.27.3",
+      "kuluu-next-zdd.27.8",
+      "kuluu-next-zdd.27.13",
+      "kuluu-next-7m8.30.1.2",
+      "kuluu-next-bz2"
+    ],
+    "composition": "Keep selector, access facts, inventory transfer, feedback and parent restoration under existing plugin contracts. Separate garden progression and rendering from storage."
+  },
+  "acceptance": "Match exact modal, retained focus, availability, capacity, inventory delta, destination and chat in matched fixtures. Reuse G4 pane-edge ±2 and text-baseline ±1 logical pixels only for its matched layout."
+}

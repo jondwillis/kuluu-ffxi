@@ -1,0 +1,317 @@
+{
+  "schema_version": 1,
+  "batch": "E4",
+  "bead": "kuluu-next-f6s0",
+  "scope": "NPC event entry, dialogue, branching, camera presentation, merchant and house transitions. Separate functional menus from story choices.",
+  "identity_limits": [
+    "Mog House and Seekers frames are from historical October 27 trials on the prior game version. Bead di0 identifies the pinned checkout with local modifications.",
+    "The older frames have no complete per-trial effective-settings identity here. They support historical scene and choice observations pending October replay.",
+    "Shop and delivery verification identify the September DLL, reference executable and baseline getters. October comparisons remain open."
+  ],
+  "sources": {
+    "house": "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027",
+    "shop": "docs/shop-lifecycle-verification.json",
+    "delivery": "docs/delivery-lifecycle-verification.json",
+    "vendor": "docs/vendor-shop-observations.md",
+    "locker": "docs/storage-opening-feedback-observations.json",
+    "native_cutscene": "artifacts/7m825-cutscene-20261029",
+    "native_dialog": "artifacts/dialog-plugin-20261029",
+    "native_zone": "artifacts/boundary-live-20261029"
+  },
+  "reference_observations": [
+    {
+      "id": "event.house.intro",
+      "source": "house",
+      "trigger": "First Mog House visit on the captured character.",
+      "observed": "Camera frames the Moogle frontally. Moogle lines accumulate in chat. Topic selection later appears alongside a view of the character facing the Moogle.",
+      "evidence": [
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/01-moghouse.png",
+          "sha256": "8a09ca26a77ec22aaeeee0b39777086db795b01bb16655ed00b662427159003b"
+        },
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/02-query.png",
+          "sha256": "e4014d33330a9e08681d8a0ed439ab86f9aec003961441ab753ea28fb274d823"
+        },
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/45-mh-one.png",
+          "sha256": "df6c349be095dc12209af94134c4634ddc46b54d148386a691447d91c3fb4679"
+        },
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/46-gotit.png",
+          "sha256": "797ab3705dac77ec21267d0e6f91d1d01bdb1151315c07aa99a956e2a9a414a1"
+        }
+      ],
+      "limit": "The snapshots establish framing changes. Shot interpolation, timing and camera collision remain open."
+    },
+    {
+      "id": "event.house.topic",
+      "source": "house",
+      "trigger": "Advance the first-visit tutorial. Choose the Mog Safe topic on Launchtwo.",
+      "observed": "A scrollable question lists house topics. Chat contains the Mog Safe explanation; the topic list is available again.",
+      "evidence": [
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/02-query.png",
+          "sha256": "e4014d33330a9e08681d8a0ed439ab86f9aec003961441ab753ea28fb274d823"
+        },
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/03-after-escape.png",
+          "sha256": "9bdb3f77a921c1877435371a25e0dc79fa2e480f010e0cc4d15e9bdff454b2cc"
+        },
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/04-up.png",
+          "sha256": "e10b36533533a17d638e2551246ebd93bead26c0e887c91c003fcde25378dd42"
+        }
+      ],
+      "limit": "Historical Bead di0 records the choice. Exact intervening inputs and speed of text reveal remain unresolved."
+    },
+    {
+      "id": "event.house.choice-scroll",
+      "source": "house",
+      "trigger": "Navigate the topic list toward its end.",
+      "observed": "Selection and visible rows change. Near the end, layout, invitations and the completion response are visible.",
+      "evidence": [
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/04-up.png",
+          "sha256": "e10b36533533a17d638e2551246ebd93bead26c0e887c91c003fcde25378dd42"
+        },
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/05-down.png",
+          "sha256": "e0d2ba874a5b51121911188ee40058df0477e951f4143e22a9b120e35548042e"
+        },
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/06-down.png",
+          "sha256": "3ab1f8a6d9cc72677d7890c1e55c4aa55ba64262f422fd7acd346d27386e8a14"
+        },
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/46-gotit.png",
+          "sha256": "797ab3705dac77ec21267d0e6f91d1d01bdb1151315c07aa99a956e2a9a414a1"
+        }
+      ],
+      "limit": "No universal page length, wrap, grid or cursor-reset policy follows from these frames."
+    },
+    {
+      "id": "event.house.confirm",
+      "source": "house",
+      "trigger": "Choose the completion response.",
+      "observed": "A second prompt asks for confirmation. The affirmative row is highlighted above the reconsideration row. The Moogle appears frontally.",
+      "evidence": [
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/06-down.png",
+          "sha256": "3ab1f8a6d9cc72677d7890c1e55c4aa55ba64262f422fd7acd346d27386e8a14"
+        },
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/07-confirm.png",
+          "sha256": "f65cac4b115db0d8a366d91580fb04639b43499e3149cece9c08f55cafa767d6"
+        },
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/46-gotit.png",
+          "sha256": "797ab3705dac77ec21267d0e6f91d1d01bdb1151315c07aa99a956e2a9a414a1"
+        },
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/47-sure.png",
+          "sha256": "9a0ff7cefc0fd257abf07d04391aa185f47c91ac1c642195bc206e38188a2f62"
+        }
+      ],
+      "limit": "Reconsideration and Escape behavior remain open."
+    },
+    {
+      "id": "event.house.close",
+      "source": "house",
+      "trigger": "Confirm the affirmative response.",
+      "observed": "Confirmation closes, final Moogle text is visible, and ordinary interaction subsequently opens the house menu.",
+      "evidence": [
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/07-confirm.png",
+          "sha256": "f65cac4b115db0d8a366d91580fb04639b43499e3149cece9c08f55cafa767d6"
+        },
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/08-free.png",
+          "sha256": "1b62ff4d3f824ed1f62d52187e7540584db9b8b8378f59b3302eefeb58da67bc"
+        },
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/10-free.png",
+          "sha256": "be202551872fdc11e34cd57866d6f738993deb71978c76a5d09a36af6d671558"
+        },
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/11-moogle-menu.png",
+          "sha256": "5d352fba2493f04399ac6e99e34047baa99bcaf758d9c12bb2f548cdbdc244a9"
+        },
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/47-sure.png",
+          "sha256": "9a0ff7cefc0fd257abf07d04391aa185f47c91ac1c642195bc206e38188a2f62"
+        },
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/48-free.png",
+          "sha256": "960bc6403384fe0690324c6c7a77634465801ccc37085a5082c0ae684427b689"
+        },
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/49-check.png",
+          "sha256": "94c5cb0522cdd1eb775ecc4e686a44c9f350ca3d22440f1bc161d0e8b34cba32"
+        },
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/50-myroom.png",
+          "sha256": "df3e3d416d01258eecc9a71319c2c65caa3d829e610c94c2e1b0a25695022d3e"
+        }
+      ],
+      "limit": "One-shot state scope, account sharing, repeat visits and unavailable choices require separate trials."
+    },
+    {
+      "id": "event.seekers.prompt",
+      "source": "house",
+      "trigger": "Launchone enters Northern San d’Oria with the initial Seekers prompt eligible.",
+      "observed": "The choice appears over a black scene with Yes (View cutscene). and Maybe later. The cursor highlights Maybe later.",
+      "evidence": [
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/42-query.png",
+          "sha256": "0fce271be2555fe504ccfa267f44f78754120a27eb5a575f764614b6a15062fc"
+        }
+      ],
+      "limit": "Black presentation is observed. A full fade curve, timing or accepted cutscene is unresolved."
+    },
+    {
+      "id": "event.seekers.defer",
+      "source": "house",
+      "trigger": "Confirm Maybe later.",
+      "observed": "The prompt closes. Follow-up text identifies places to restart the scenario. The outdoor world appears afterward.",
+      "evidence": [
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/43-after-later.png",
+          "sha256": "2639778e04b9c7aeea7c91b4205d6d72b5cfa18925b6e519e84189097b496475"
+        },
+        {
+          "path": "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/44-scene.png",
+          "sha256": "f5feccf9e7dcdd4afaf8cbea654180e43f6d0ff891382ba9d1142e87bb6277e3"
+        }
+      ],
+      "limit": "The selected branch is deferral. Acceptance, mission updates and subsequent trigger persistence remain open."
+    },
+    {
+      "id": "event.vendor.open",
+      "source": "shop",
+      "trigger": "Target Arlenne and use the observed confirm sequence.",
+      "observed": "The first confirm acquires the target in the captured scenario. Another opens shopmain. A further confirm opens Buy.",
+      "evidence": [
+        {
+          "path": "docs/shop-lifecycle-verification.json",
+          "sha256": "fb94c8d15038bc4a03f5a7ddad1b02f747e005c7fab2f662ee2dad39ca96ae2c"
+        }
+      ],
+      "limit": "Exact number of key events depends on the starting selection. Merchant greeting text and ordinary text-advance policy need separate evidence."
+    },
+    {
+      "id": "event.vendor.decide",
+      "source": "vendor",
+      "trigger": "On a single-item purchase or sale prompt confirm the initial selection, then repeat with Buy or Sell explicitly selected.",
+      "observed": "Cancel initially selected. Untouched confirmation returns to the list. Explicit transaction changes inventory and gil.",
+      "evidence": [
+        {
+          "path": "docs/vendor-shop-observations.md",
+          "sha256": "38523187c7d418baacb2bdb5c981da0c20ce5f41dd6078f698b03c8806901a3d"
+        }
+      ],
+      "limit": "Feature-specific shop prompts. Do not reuse this default for unrelated NPC choices."
+    },
+    {
+      "id": "event.moogle.delivery",
+      "source": "delivery",
+      "trigger": "Acquire Moogle, confirm until myroom, then Down and Enter followed by Enter.",
+      "observed": "Storage starts selected. Delivery Box opens Receive selection and then the empty incoming slot grid.",
+      "evidence": [
+        {
+          "path": "docs/delivery-lifecycle-verification.json",
+          "sha256": "734c9fe541b9b70dbb9a6f3bc3f745b9555a9efb65e5533d69c31429d5333e96"
+        }
+      ],
+      "limit": "The grid represents parcel slots. It does not establish NPC event choice-grid layout or selection rules."
+    },
+    {
+      "id": "event.moogle.zone-reset",
+      "source": "delivery",
+      "trigger": "Request the controlled zone transition while Receive is open.",
+      "observed": "Delivery and parent house menus close. The settled world accepts Commands.",
+      "evidence": [
+        {
+          "path": "docs/delivery-lifecycle-verification.json",
+          "sha256": "734c9fe541b9b70dbb9a6f3bc3f745b9555a9efb65e5533d69c31429d5333e96"
+        }
+      ],
+      "limit": "Tested with GM transition and empty Receive. Story dialog interruption and transport loss remain open."
+    },
+    {
+      "id": "event.vendor.terminal",
+      "source": "shop",
+      "trigger": "Invoke server self-logoff in the Buy list.",
+      "observed": "Shop and parent menus close; lobby has no player or zone.",
+      "evidence": [
+        {
+          "path": "docs/shop-lifecycle-verification.json",
+          "sha256": "fb94c8d15038bc4a03f5a7ddad1b02f747e005c7fab2f662ee2dad39ca96ae2c"
+        }
+      ],
+      "limit": "Server-induced termination only."
+    }
+  ],
+  "count": 12,
+  "native_only": [
+    {
+      "source": "native_dialog",
+      "frames": [
+        "event-frame.png",
+        "event-after-enter.png",
+        "event-ended.png"
+      ],
+      "bead": "kuluu-next-7m8.4",
+      "observed": "Native Cleanup saw Seekers event 878, default Maybe later. Typing stayed out of chat. Enter advanced the reply, then ended the event.",
+      "limit": "Separate character and native build; this control-lock trial cannot establish reference input suppression."
+    },
+    {
+      "source": "native_cutscene",
+      "frames": [
+        "n2-event.png",
+        "n3-after.png",
+        "h2-event.png",
+        "h3-after.png"
+      ],
+      "bead": "kuluu-next-7m8.25",
+      "observed": "Native Ailbeche event showed dialogue with HUD suppressed during CameraLock/fade cues. End restored HUD, released control and allowed movement.",
+      "limit": "A repeat visit printed text only. Reference timing, fades, lock state and repeated behavior need an eligible fixture."
+    },
+    {
+      "source": "native_zone",
+      "frames": [
+        "new-zone-dialog.png",
+        "after-dialog.png",
+        "advance.png"
+      ],
+      "bead": "kuluu-next-8ig",
+      "observed": "Native traversal from zone 230 to 231 opened and advanced a new-zone story event. Native reducer probes separately checked stale frame invalidation.",
+      "limit": "The crossing did not witness a reference story dialog spanning disconnect."
+    }
+  ],
+  "data_hints": [
+    {
+      "file": "docs/feature-census-menu-data.json",
+      "ids": [
+        "menu-data.house-layout",
+        "menu-data.gardening",
+        "menu-data.fellow",
+        "menu-data.objectives"
+      ],
+      "gate": "Menu resource labels supply conditional workflow leads. Locate the actual NPC event or other caller before choosing fixtures."
+    },
+    {
+      "file": "docs/storage-opening-feedback-observations.json",
+      "gate": "The local Mog Locker refusal has an independently identified interface callback. The Moogle greeting has separate unresolved provenance."
+    }
+  ],
+  "unverified": [
+    "Ordinary one-line greeting, player-paced text reveal versus timed advance, repeat greeting, empty choice and disabled answer.",
+    "True story choice grid, horizontal/vertical navigation, quantity/string entry, cancel/reopen and default persistence.",
+    "Accepted Seekers cutscene, camera paths, fades, actor choreography, HUD/audio suppression, skip behavior and timing.",
+    "Dialogue interruptions from combat, target loss, player logout, network loss, zoning and NPC disappearance.",
+    "Reconcile matched original event contracts before native VM implementation under dwfc.3."
+  ],
+  "acceptance": "Match NPC, event eligibility, branch, exact choice order, initial focus, result and control release. Capture frame sequences before defining numeric fade and timing tolerances.",
+  "design": "Reuse DialogUiPlugin and the CutscenePlugins group. Keep semantic event intake, choice submission, fade, camera ownership and HUD suppression distinct. Release each owner on its observed lifecycle boundary."
+}

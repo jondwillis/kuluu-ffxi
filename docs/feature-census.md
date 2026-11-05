@@ -7,15 +7,18 @@ Use the [gameplay map](gameplay-coverage.json) for native implementation leads a
 | Player workflow | Evidence and remaining boundary |
 | --- | --- |
 | Enter the game, zone, log out, or recover after defeat | [Session transitions](feature-census-session.json) distinguish ordinary exits from forced server departure. Network loss and reconnect need their own trials. |
-| Move, observe the world, and navigate | [World observations](feature-census-world.json) cover specific terrain traces, actor changes and crossings. Full ferry, airship and mount trips remain open. |
-| Carry, examine, sort and equip items | [Item scenarios](feature-census-items.json) record selection, paging, ordering and equipment identity. Consumption, stack merging and populated recycling have separate gates. |
+| Move, observe the world, and navigate | [World observations](feature-census-world.json) cover specific terrain traces, actor changes and crossings. The [navigation register](feature-census-navigation.json) distinguishes map controls from actual travel. Full ferry, airship and mount trips remain open. |
+| Carry, examine, sort and equip items | [Item scenarios](feature-census-items.json) record selection, paging, ordering and equipment identity. The [October Potion trial](feature-census-october-potion.json) covers use and target cancellation. Stack merging and populated recycling remain open. |
 | Fight, use magic or abilities, and collect spoils | [Combat scenarios](feature-census-combat.json) include a matched solo fight. The [October Cure trial](feature-census-october-cure.json) covers casting, interruption and insufficient MP. Trust, party lot/pass, and weapon skills require eligible fixtures. |
+| Talk to an NPC or enter a story event | [Events](feature-census-events.json) covers tutorial topics, nested confirmation and expansion deferral. Other choice grids and interrupted story branches need captures. |
 | Follow missions and quests | [Journals](feature-census-journals.json) distinguish entry routes, detail layouts and cursor behavior. Regional browsing does not establish objective acceptance or reward delivery. |
 | Buy, sell, trade or collect deliveries | [Commerce](feature-census-commerce.json) indexes vendor, auction, player trade, Bazaar and delivery states. Use each transaction’s stated fixture and return path. |
 | Edit settings, use shortcuts and run commands | [Config](feature-census-config.json), [inputs](feature-census-bindings.json) and [command trials](feature-census-october-command-outcomes.json) distinguish selection, activation and resulting behavior. |
 | Grow a job, inspect status and track currency | [Progression](feature-census-progression.json) records status panels, EXP and skill gains. Character level-up, subjob changes and spending remain open. |
 | Find, invite and communicate with other players | [Social workflows](feature-census-social.json) cover party invitations, search criteria and chat. Alliance and populated Linkshell cases require eligible characters. |
 | Synthesize, gather and fish | [Crafting](feature-census-craft.json) distinguishes a fishing bite, line break and interruption. Successful synthesis, gathering and landing remain open. |
+| Visit the Mog House | [Housing](feature-census-housing.json) records container availability and transfers. Garden activities, guest permissions and furnishing placement still need observations. |
+| Prepare repeated actions | [Macros](feature-census-macros.json) records book navigation, editing and keyboard execution. Equipment-set application and multiline execution remain open. |
 | Listen to game audio | [Audio](feature-census-audio.json) separates visible controls, media availability and playback evidence. The inspected camera recordings contain video only. |
 
 ## Discovery coverage

@@ -1,0 +1,262 @@
+{
+  "schema_version": 1,
+  "batch": "E4",
+  "scope": "Map commands, regional maps, one on-foot zone crossing, travel-related entry points and outstanding transit scenarios.",
+  "current_baseline": "reference/baseline.json",
+  "build_scope": "O1 and O5 use October 30261006_0. Other records retain historical build identities. The old key-item frame series has partial identity.",
+  "observations": [
+    {
+      "id": "navigation.zone-map",
+      "source": "O1",
+      "trigger": "Send /map in Northern San d’Oria.",
+      "observed": "A translucent zone map overlays the world. The help names Northern San d’Oria. The coordinate reads (I-7). Markers starts selected above Wide Scan and Change Map.",
+      "limit": "O5 separately covers marker and scan first viewports, region and zone picks, and one external map. Editing, tracking, other regions, zoom and panning remain open.",
+      "evidence": [
+        "artifacts/feature-census-o1/cmd-map.png",
+        "artifacts/feature-census-o1/command-trials.jsonl",
+        "docs/feature-census-october-command-outcomes.json",
+        "docs/feature-census-october-map.json"
+      ]
+    },
+    {
+      "id": "navigation.zone-map-cancel",
+      "source": "O1",
+      "trigger": "Press Escape once from the direct /map opening.",
+      "observed": "The world resumes. The command produced no new chat line.",
+      "limit": "Other entry points may restore a menu parent.",
+      "evidence": [
+        "artifacts/feature-census-o1/command-trials.jsonl"
+      ]
+    },
+    {
+      "id": "navigation.region-command",
+      "source": "O1",
+      "trigger": "Send /regionmap and /rmap separately from the world.",
+      "observed": "Both open Conquest with San d’Oria selected, a region control message and 0 Conquest Points. Escape from each restores the world.",
+      "limit": "Only this region and control state were compared.",
+      "evidence": [
+        "artifacts/feature-census-o1/cmd-regionmap.png",
+        "artifacts/feature-census-o1/cmd-rmap.png",
+        "artifacts/feature-census-o1/command-trials.jsonl"
+      ]
+    },
+    {
+      "id": "navigation.region-root",
+      "source": "S",
+      "trigger": "Select Region Info on the first Commands page.",
+      "observed": "Conquest starts selected above Besieged, Campaign and Colonization. Escape from each child restores its corresponding selector row.",
+      "limit": "Map movement and later region responses need separate observations.",
+      "evidence": [
+        "artifacts/fidelity-survey-20261104/region-bazaar-reference/02-region.png",
+        "artifacts/fidelity-survey-20261104/region-bazaar-reference/observable-spec.json"
+      ]
+    },
+    {
+      "id": "navigation.conquest-selector",
+      "source": "S",
+      "trigger": "Confirm Conquest from the Region Info selector.",
+      "observed": "The parchment map opens with San d’Oria selected and Conquest Points 0.",
+      "limit": "Other allegiance, balance changes and ranking selection remain open.",
+      "evidence": [
+        "artifacts/fidelity-survey-20261104/region-bazaar-reference/03-conquest.png",
+        "artifacts/fidelity-survey-20261104/region-bazaar-reference/observable-spec.json"
+      ]
+    },
+    {
+      "id": "navigation.besieged-selector",
+      "source": "S",
+      "trigger": "Open Besieged.",
+      "observed": "Empire of Aht Urhgan is selected. Orders say Defend Al Zahbi. All three troop forces show Lv1 Defending. Imperial Standing is 0.",
+      "limit": "Siege participation, movement and updated troop states remain open.",
+      "evidence": [
+        "artifacts/fidelity-survey-20261104/region-bazaar-reference/05-besieged.png",
+        "artifacts/fidelity-survey-20261104/region-bazaar-reference/observable-spec.json"
+      ]
+    },
+    {
+      "id": "navigation.campaign-loading",
+      "source": "S",
+      "trigger": "Open Campaign. Wait for the second historical sample.",
+      "observed": "Jeuno is selected. Question-mark regions and beastman labels accompany a server-information message. The message remains in the sample 14.38 seconds later.",
+      "limit": "A populated map, timeout and reason for the waiting state remain unknown.",
+      "evidence": [
+        "artifacts/fidelity-survey-20261104/region-bazaar-reference/07-campaign.png",
+        "artifacts/fidelity-survey-20261104/region-bazaar-reference/08-campaign-later.png",
+        "artifacts/fidelity-survey-20261104/region-bazaar-reference/observable-spec.json"
+      ]
+    },
+    {
+      "id": "navigation.colonization",
+      "source": "S",
+      "trigger": "Open Colonization.",
+      "observed": "The Sacred City of Adoulin is selected. Bayld is 0. All six coalition ranks show 1.",
+      "limit": "Other zones, ranks and colonization outcomes remain open.",
+      "evidence": [
+        "artifacts/fidelity-survey-20261104/region-bazaar-reference/10-colonization.png",
+        "artifacts/fidelity-survey-20261104/region-bazaar-reference/observable-spec.json"
+      ]
+    },
+    {
+      "id": "navigation.on-foot-zone-gate",
+      "source": "canal",
+      "trigger": "Use game autorun across the north gate in Southern San d’Oria near (0,58).",
+      "observed": "Readability enters Northern San d’Oria near (0,-32.5) and continues to the canal.",
+      "limit": "One ordinary gate crossing. No vehicle or teleport was involved.",
+      "evidence": [
+        "artifacts/c3q1-ref-20261029/findings.md",
+        "docs/feature-census-world.json"
+      ]
+    },
+    {
+      "id": "navigation.home-point-target",
+      "source": "object",
+      "trigger": "Select Home Point #2 in the historical trial.",
+      "observed": "The target HUD names the selected object. Its overhead name is hidden while other NPC names remain visible.",
+      "limit": "Registration, warp selection, costs, favorites and destination arrival need independent trials.",
+      "evidence": [
+        "artifacts/nameplate-visibility-20261102/reference-homepoint2-targeted.png",
+        "artifacts/nameplate-visibility-20261102/verification.json"
+      ]
+    },
+    {
+      "id": "navigation.magical-maps-key-item",
+      "source": "key-item",
+      "trigger": "Select Magical Maps from Key Items in the historical Readability fixture.",
+      "observed": "The list shows Map of the San d’Oria area.",
+      "limit": "The key-item ownership view does not exercise Change Map or floor selection.",
+      "evidence": [
+        "artifacts/zdd4-categories-20261030/10-maps.png",
+        "docs/feature-census-items.json"
+      ]
+    },
+    {
+      "id": "navigation.mount-menu-row",
+      "source": "combat",
+      "trigger": "Open Abilities on the historical WAR1 fixture.",
+      "observed": "Mount appears between Ranged Atk. and Pet Command.",
+      "limit": "Unlock state, selector, mount acceptance, refusal, duration and dismount need separate evidence.",
+      "evidence": [
+        "docs/feature-census-combat.json"
+      ]
+    }
+  ],
+  "source_identities": {
+    "O1": [
+      "artifacts/feature-census-o1/identity.json",
+      "artifacts/feature-census-o1/effective-settings.json"
+    ],
+    "S": [
+      "artifacts/fidelity-survey-20261104/region-bazaar-reference/identity.json",
+      "artifacts/fidelity-survey-20261104/region-bazaar-reference/effective-settings.json"
+    ],
+    "canal": [
+      "artifacts/c3q1-ref-20261029/findings.md",
+      "artifacts/c3q1-ref-20261029/reference-args.txt"
+    ],
+    "object": [
+      "artifacts/nameplate-visibility-20261102/verification.json",
+      "artifacts/mouse-ui-20261102/verification-identity.json"
+    ],
+    "key-item": [
+      "artifacts/zdd4-categories-20261030/hashes.txt"
+    ],
+    "combat": [
+      "docs/feature-census-combat.json"
+    ],
+    "O5": [
+      "artifacts/feature-census-o5/identity.json",
+      "artifacts/feature-census-o5/effective-settings.json"
+    ]
+  },
+  "unobserved_or_partial": [
+    {
+      "id": "navigation.personal-marker",
+      "action": "Starting from the ten visible O5 marker rows, inspect other pages, then place, label, cancel, edit and delete a marker. Verify persistence.",
+      "native_lead": "kuluu-render/src/hud/map_screen.rs",
+      "paired_acceptance": "Use the same zone, floor and initial marker list. Compare selected row, placement coordinates, label and final saved state.",
+      "observed_subset": "docs/feature-census-october-map.json"
+    },
+    {
+      "id": "navigation.wide-scan",
+      "action": "Starting from the populated O5 Wide Scan roster, select and track a known actor, lose and reacquire it. Try scrolling and an empty roster.",
+      "native_lead": "kuluu-render/src/hud/map_screen.rs",
+      "paired_acceptance": "Require identical visible entity identities, selection and tracking feedback before measuring map offsets.",
+      "observed_subset": "docs/feature-census-october-map.json"
+    },
+    {
+      "id": "navigation.change-map",
+      "action": "Extend the O5 Southern map selection to other regions, floors, missing maps, pan, zoom and reopening. Check action availability on an external map.",
+      "native_lead": "kuluu-render/src/hud/map_screen.rs",
+      "paired_acceptance": "Record exact zone, floor, unlocks, initial view and input sequence. Compare restored live location after cancellation.",
+      "observed_subset": "docs/feature-census-october-map.json"
+    },
+    {
+      "id": "navigation.home-point-travel",
+      "action": "Open a known Home Point. Capture registration, set-home confirmation, eligible and missing destinations, cost, cancellation, successful arrival and revisit.",
+      "related_observation": "navigation.home-point-target"
+    },
+    {
+      "id": "navigation.ko-return",
+      "action": "Choose Back to Home Point after KO. Test No before a matched confirmed arrival.",
+      "historical_frame": "artifacts/kuluu-0d2-20261102/r-home-confirm.png",
+      "limit": "Archived frame shows Time Left, Back to Home Point and a Yes/No prompt with No selected. Its executable and settings need reconciliation."
+    },
+    {
+      "id": "navigation.outpost",
+      "action": "With supply and allegiance states identified, test outpost availability, fees, destination selector, refusal and arrival.",
+      "limit": "No attributable pinned journey found in the examined archive."
+    },
+    {
+      "id": "navigation.transport-spell-item",
+      "action": "Compare eligible and rejected Warp/Teleport actions from spells, items and NPCs. Confirm destination, party participation and consumed resources per route."
+    },
+    {
+      "id": "navigation.chocobo-rental",
+      "action": "Meet the renter with and without requirements. Accept or decline a quote, ride through a boundary and dismount.",
+      "native_lead": "kuluu-session/tests/chocobo_rental_live.rs",
+      "limit": "A native harness uses Southern San d’Oria and Meuneille. The fixture supplies a route for new reference observation."
+    },
+    {
+      "id": "navigation.mount-ride",
+      "action": "Select an unlocked mount outdoors, ride, zone or dismount. Compare a denied indoor or engaged attempt.",
+      "related_observation": "navigation.mount-menu-row"
+    },
+    {
+      "id": "navigation.boat",
+      "action": "Capture pier access, fare, wait, boarding, departure, on-deck movement, arrival and disembarkation in one trip.",
+      "legacy_fixture": "/Users/jon/src/ffxi/artifacts/verify/ferry/journey-summary.json",
+      "limit": "Older native fixture includes reconnect and a position correction. Its manifest explicitly records the absence of a fresh retail trial."
+    },
+    {
+      "id": "navigation.airship",
+      "action": "Capture airship-pass requirements, fare and refusal, pier admission, boarding, transport and disembarkation.",
+      "legacy_fixture": "/Users/jon/src/ffxi/artifacts/verify/transport/airship-retest-summary.json",
+      "limit": "Older native funded/decline fixture describes fare and admission only."
+    },
+    {
+      "id": "navigation.event-vehicle",
+      "action": "Match the Southern San d’Oria event fixture before and during the event. Distinguish dock scenery, event-only ships and usable transport.",
+      "historical_lead": "artifacts/7ox-boat-20261029/findings.md",
+      "limit": "The report labels its source 4dfbba8. Recover effective build identity before promoting its outside-event ship absence."
+    }
+  ],
+  "metadata_leads": {
+    "source": "docs/feature-census-commands.json",
+    "binary_name_groups": [
+      "command.map",
+      "command.regionmap",
+      "command.besiegemap",
+      "command.campaignmap",
+      "command.colonizationmap",
+      "command.mount",
+      "command.dismount",
+      "command.dig"
+    ],
+    "semantics": "Main-table spelling and grouping only. Executable trials establish the O1 subset described above."
+  },
+  "comparison": "Require exact menu names, rows, selection, cancel destination, zone and floor for matched fixture state. Define tolerances for position, duration and map coordinates before each trial.",
+  "counts": {
+    "observations": 12,
+    "unobserved_or_partial": 12
+  }
+}

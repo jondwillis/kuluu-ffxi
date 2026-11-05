@@ -1,0 +1,286 @@
+{
+  "schema_version": 1,
+  "batch": "O5 map",
+  "scope": "Direct /map in Northern San d’Oria after the O5 Potion trial. Each step captures before/after state and a PNG.",
+  "reference_identity": "artifacts/feature-census-o5/identity.json",
+  "identity_sha256": "4f79c0e3cc41f69a7c9dac79b1ce6f9cc05c97371597d4f4ebe4a1cfa50fddca",
+  "settings": "artifacts/feature-census-o5/effective-settings.json",
+  "settings_sha256": "698c8ad0fe029882b7c8cf7ad6ad08aa6dac82ee3c34593272d810204599a642",
+  "launcher_profile": "artifacts/feature-census-o5/profile.json",
+  "driver": "artifacts/feature-census-o5/probe.py",
+  "driver_sha256": "d9e39a3b8024df218db5ee46ce5b899d2325992d906237a22e9b5e5cd8c705dc",
+  "fixture": {
+    "character": "Readability",
+    "id": 6,
+    "actual_zone": 231,
+    "job": "WAR1",
+    "self_target": 6,
+    "hp": 34,
+    "coordinate_units": "Wire position as reported by the control adapter."
+  },
+  "inputs_and_results": [
+    {
+      "id": "map-00",
+      "keys": [],
+      "before": "map0",
+      "after": "map0",
+      "selection": "Markers",
+      "observed": "Northern San d'Oria is displayed. Markers is selected above Wide Scan and Change Map.",
+      "frame": "artifacts/feature-census-o5/map-00.png",
+      "sha256": "a0d62b405acb72c91209b8c951b09befb7d3bf54f939ec08148408b6c56994ca",
+      "state": "artifacts/feature-census-o5/map-00.json",
+      "state_sha256": "39bf910fc82427d7133c0b1334dc4f7bb9f8a941417c8d0664ab5d25cd25d16c"
+    },
+    {
+      "id": "map-01-markers",
+      "keys": [
+        "enter"
+      ],
+      "before": "map0",
+      "after": "mapv3",
+      "selection": "first marker row",
+      "observed": "The Markers list replaces the map menu at upper right. The first row is highlighted.",
+      "frame": "artifacts/feature-census-o5/map-01-markers.png",
+      "sha256": "dc448e165a3fa61e206fc200b4ee4febc3f1e317d317eaf1a93e2878f60a540f",
+      "state": "artifacts/feature-census-o5/map-01-markers.json",
+      "state_sha256": "284cdd4bd315a1a8c4de3d52f81ef7e23760e1728fc15e37b3baeac1d2182c49"
+    },
+    {
+      "id": "map-02-markers-settled",
+      "keys": [],
+      "before": "mapv3",
+      "after": "mapv3",
+      "selection": "first marker row",
+      "observed": "Ten rows show round icons and no text in this fixture. Arrows appear beside the first row. Northern map and (I-7) remain visible.",
+      "frame": "artifacts/feature-census-o5/map-02-markers-settled.png",
+      "sha256": "2c8d48ccde9059ecf3d53257b6f20fc48fecf561ee31766a18fdfae9421b9331",
+      "state": "artifacts/feature-census-o5/map-02-markers-settled.json",
+      "state_sha256": "bd13a0147e9d0808fc4e1fa8d8f8ad61102dd6c155f97fbe112060bdfb8f6952"
+    },
+    {
+      "id": "map-03-return",
+      "keys": [
+        "escape"
+      ],
+      "before": "mapv3",
+      "after": "map0",
+      "selection": "Markers",
+      "observed": "The map menu reappears with Markers selected.",
+      "frame": "artifacts/feature-census-o5/map-03-return.png",
+      "sha256": "006fe24626870e2b725fdf5ab4512d074998da10754e88600a91f8cca087effe",
+      "state": "artifacts/feature-census-o5/map-03-return.json",
+      "state_sha256": "9bba63ea44629ced4ba3ba9960aac9f39b3dc5463f1dac80ab26b7e8d5d00810"
+    },
+    {
+      "id": "map-04-scan",
+      "keys": [
+        "down",
+        "enter"
+      ],
+      "before": "map0",
+      "after": "scanlist",
+      "selection": "Nonterene",
+      "observed": "The left-side scan list opens with Nonterene selected. The map menu remains visible with Wide Scan lit.",
+      "frame": "artifacts/feature-census-o5/map-04-scan.png",
+      "sha256": "b1d552cebda020e9f760aba641a778864eb51dc60f1446e198180672c235a9b7",
+      "state": "artifacts/feature-census-o5/map-04-scan.json",
+      "state_sha256": "0efb9b34d9512fec657506ddfc4bb25613a557393293c639fb5ec3fc0239eed6"
+    },
+    {
+      "id": "map-05-scan-settled",
+      "keys": [],
+      "before": "scanlist",
+      "after": "scanlist",
+      "selection": "Nonterene",
+      "observed": "Ten names fill the first viewport. The scrollbar is at the top. Small green dots appear on the map.",
+      "frame": "artifacts/feature-census-o5/map-05-scan-settled.png",
+      "sha256": "fe098d8d737057891aa983bdc78a65d75d4fca4c1504a15eca4c40c0e8b99137",
+      "state": "artifacts/feature-census-o5/map-05-scan-settled.json",
+      "state_sha256": "46ba2e5e855370970bfdb080080d521e6d9b73cbc80ff28f6e113f53542479c1"
+    },
+    {
+      "id": "map-06-return",
+      "keys": [
+        "escape"
+      ],
+      "before": "scanlist",
+      "after": "map0",
+      "selection": "Wide Scan",
+      "observed": "The scan list closes. The map menu focuses Wide Scan.",
+      "frame": "artifacts/feature-census-o5/map-06-return.png",
+      "sha256": "ead842d455e6e7e5354fc9cf21cef796883a2ca3ec9587ea6d7309709012b71d",
+      "state": "artifacts/feature-census-o5/map-06-return.json",
+      "state_sha256": "4a9f9391c3caaeefe282cf2454ef857abe7d1e9d26974dab13b6a75a0534ca0e"
+    },
+    {
+      "id": "map-07-change",
+      "keys": [
+        "down",
+        "enter"
+      ],
+      "before": "map0",
+      "after": "maplist",
+      "selection": "Current Area",
+      "observed": "Search by Area opens a scrollable list at lower left over the Northern map. Current Area starts selected.",
+      "frame": "artifacts/feature-census-o5/map-07-change.png",
+      "sha256": "06900523b7c8526c5bae06a9b6b0af234cf8b8d0facf832466945396e0a5356f",
+      "state": "artifacts/feature-census-o5/map-07-change.json",
+      "state_sha256": "c099715ec73e5e7e0b868fd9907cc1a96af907612946b9c34c22e4c9ba96c6b6"
+    },
+    {
+      "id": "map-08-region",
+      "keys": [
+        "down",
+        "enter"
+      ],
+      "before": "maplist",
+      "after": "maplist",
+      "selection": "Southern San d'Oria",
+      "observed": "Down and Enter select the San d'Oria group. The list shows four zones. Southern San d'Oria starts selected. Other map controls stay visible.",
+      "frame": "artifacts/feature-census-o5/map-08-region.png",
+      "sha256": "3194aaf49c92addaf652536d01003055021238690ea2d08ad813612f2f239b57",
+      "state": "artifacts/feature-census-o5/map-08-region.json",
+      "state_sha256": "b95d92bd41f0b1d02946a41d6840adf42d3be2546e9b05c3fb882be1c073fb9a"
+    },
+    {
+      "id": "map-09-southern",
+      "keys": [
+        "enter"
+      ],
+      "before": "maplist",
+      "after": "map0",
+      "selection": null,
+      "observed": "The title changes to Southern San d'Oria. The client reports map0 and Northern San d'Oria remains the actual zone.",
+      "frame": "artifacts/feature-census-o5/map-09-southern.png",
+      "sha256": "bfef7d70706683cfae37a28e342054b3d1d5fd5d072d2fb9bd0d277d1b3c990a",
+      "state": "artifacts/feature-census-o5/map-09-southern.json",
+      "state_sha256": "f98e8693f6cdf33ba776164cb1de60f80c1f6df5fa6d88914d905d061acacf05"
+    },
+    {
+      "id": "map-10-settled",
+      "keys": [],
+      "before": "map0",
+      "after": "map0",
+      "selection": "Change Map",
+      "observed": "The Southern map remains displayed. Change Map stays highlighted. Wide Scan appears darker than Markers and Change Map.",
+      "frame": "artifacts/feature-census-o5/map-10-settled.png",
+      "sha256": "f845f93b9a419f4a2d95d4acf34df0f466e49bfa3ee0e6648dc0231e838aa035",
+      "state": "artifacts/feature-census-o5/map-10-settled.json",
+      "state_sha256": "39bf910fc82427d7133c0b1334dc4f7bb9f8a941417c8d0664ab5d25cd25d16c"
+    },
+    {
+      "id": "map-exit0",
+      "keys": [
+        "escape"
+      ],
+      "before": "map0",
+      "after": "",
+      "selection": null,
+      "observed": "One Escape closes the map and restores the world. The actual target and character position are retained.",
+      "frame": "artifacts/feature-census-o5/map-exit0.png",
+      "sha256": "0d7e7c58af3661bbda2b1e4ba06bf0131ac29067d5aa7aabdedde749016bdade",
+      "state": "artifacts/feature-census-o5/map-exit0.json",
+      "state_sha256": "86b26cb19561f69529a550699732dc1ed9f35f2865f8d3b81ef86bc2801328e5"
+    }
+  ],
+  "views": {
+    "opening": {
+      "visible_choices": [
+        "Markers",
+        "Wide Scan",
+        "Change Map"
+      ],
+      "displayed_zone": "Northern San d'Oria",
+      "grid": "I-7"
+    },
+    "markers": {
+      "visible_rows": 10,
+      "label_state": "All visible rows are unlabelled.",
+      "selected": 1,
+      "index_basis": "1-based visible row",
+      "coverage": "Only opening, settled view and Escape. Arrows were visible but unused. Existing marker ownership is unknown."
+    },
+    "wide_scan": {
+      "visible_rows": [
+        "Nonterene",
+        "Guilerme",
+        "Bacherume",
+        "Phaviane",
+        "Sochiene",
+        "Ailbeche",
+        "Elesca",
+        "Miageau",
+        "Nouveil",
+        "Chasalvige"
+      ],
+      "visible_rows_scope": "First viewport only. No scroll or result activation. Dot identities and total count remain open."
+    },
+    "change_map_groups": {
+      "visible_rows": [
+        {
+          "name": "Current Area",
+          "suffix": "(Area)"
+        },
+        {
+          "name": "San d'Oria",
+          "suffix": "[4]"
+        },
+        {
+          "name": "Ronfaure",
+          "suffix": "[2]"
+        },
+        {
+          "name": "Zulkheim",
+          "suffix": "[3]"
+        },
+        {
+          "name": "Norvallen",
+          "suffix": "[1]"
+        }
+      ],
+      "coverage": "First region viewport only. No scroll input."
+    },
+    "change_map_zones": {
+      "visible_rows": [
+        {
+          "name": "Southern San d'Oria",
+          "suffix": "(SSandOria)"
+        },
+        {
+          "name": "Northern San d'Oria",
+          "suffix": "(NSandOria)"
+        },
+        {
+          "name": "Port San d'Oria",
+          "suffix": "(PSandOria)"
+        },
+        {
+          "name": "Chateau d'Oraguille",
+          "suffix": "(ChatdOrag)"
+        }
+      ],
+      "displayed_zone_after_confirm": "Southern San d'Oria",
+      "actual_zone_after_confirm": "Northern San d'Oria",
+      "actual_zone_id": 231,
+      "actual_character_position": {
+        "x": -17.577,
+        "y": 82.559,
+        "heading": -2.25783,
+        "z": -0.199
+      }
+    }
+  },
+  "acceptance": "Require exact per-step menu, row labels, selected row and cancel destination for matched state. Distinguish map title from authoritative zone, target and pose.",
+  "unresolved": [
+    "Marker pages, assignment, naming, placement, deletion and persistence.",
+    "Wide Scan scrolling, selecting or tracking an actor, refreshing or losing tracking, empty results and range.",
+    "Activation eligibility of Wide Scan on another zone’s map. Dim appearance alone leaves behavior open.",
+    "Other regions, inaccessible maps, multiple floors, zoom, drag, and reopening after a remote map."
+  ],
+  "counts": {
+    "captures": 12,
+    "map_children_opened": 3,
+    "external_zone_maps_displayed": 1,
+    "actual_zone_transitions": 0
+  }
+}

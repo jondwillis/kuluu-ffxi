@@ -1,0 +1,267 @@
+{
+  "schema_version": 1,
+  "batch": "E4",
+  "bead": "kuluu-next-f6s0",
+  "source_identity": "Readability, Northern San d\u2019Oria, local trial server. Historical reference checkout feca21f0ad3393a44d6b87f328949f805cecd60e, baseline launch, control port 54377.",
+  "limits": "October DLL/build and effective input settings need matched replay. The historical reports identify the source pin and launch profile. They omit independent effective-getter readback.",
+  "sources": {
+    "shell": {
+      "directory": "artifacts/awa-macros-20261030",
+      "report": "findings.md",
+      "report_sha256": "62fc5afa0b57132984725d0bcccd5e1c5aab84b6190baa055f506cc56091c842",
+      "input_log": "actions.jsonl",
+      "input_log_sha256": "e53faa0e64684cbb11443e7100bac34259d2aa6dc009d5687b38e4d33c05df7b"
+    },
+    "editor": {
+      "directory": "artifacts/zdd8-macros-20261031",
+      "report": "findings.md",
+      "report_sha256": "a09345a8bf23f002634d5c3648f330be20d72291036e987734b7773a87593b87",
+      "input_log": "actions.jsonl",
+      "input_log_sha256": "371590f5f445009f61966a86d9e0e2b2dbf89433d76d816daae84a19c73a0cc5"
+    },
+    "clipboard": {
+      "directory": "artifacts/zdd84-ref-20261031",
+      "report": "findings.md",
+      "report_sha256": "2ad4bbe35adc51f78717b52eb255a5e364ff8124d940f6bc88c4356d6642bccd",
+      "input_log": "actions.jsonl",
+      "input_log_sha256": "d8f9283bb2e8b4e3320ebd0b00ba90a3eb779eff8774a4b03cf425784c219ae3"
+    }
+  },
+  "observations": [
+    {
+      "id": "macro.root",
+      "source": "shell",
+      "classification": "opened",
+      "input": "Open Commands page two, highlight Macros, confirm.",
+      "observed": "MacroPalette help. Macro pane lists Edit Macro and Edit Equip. Set. Up/Down wrap and Escape returns to Macros.",
+      "frame_sha256": {
+        "04-macros-hl-settled.png": "157fe545fbee78303e83020c251b33d27ecb6b1fbe2cf598963ec3159b99ee2f",
+        "06-mcrmenu-settled.png": "b303d7cfcdd74b5a6ead0106c411810704c828dc30b0a2e174ccded158f828c9"
+      }
+    },
+    {
+      "id": "macro.books",
+      "source": "shell",
+      "classification": "navigated",
+      "input": "Confirm Edit Macro. Change pages and rows, exit and reopen.",
+      "observed": "Forty books across two pages of twenty. Up/Down wrap on one page. Left/Right change page in the same row. Book01 underlined; reopening retained Book20.",
+      "frame_sha256": {
+        "27-books-settled.png": "887a141ef07c97ba82462ad68f384e162d7f2d421bc381b0d655dc3524b7bcc9",
+        "35-bk-esc-settled.png": "63dfb1de2920bcd94f992a9b23207ae55f86aa1d71eacfbe2926b72250ebde64",
+        "38-bk-down-wrap.png": "16a603ca70900b45b0f3426a3196deed4afa522369389fbde63b272516f59250"
+      }
+    },
+    {
+      "id": "macro.book-options",
+      "source": "shell",
+      "classification": "menu observed",
+      "input": "Open options on a selected book. Cycle choices and cancel.",
+      "observed": "Confirm, Change Name, Copy, Paste, Delete. Dim Paste remained selectable. Escape restored the same book. Rename and book copy/paste/delete effects remain open.",
+      "frame_sha256": {
+        "40-palette-settled.png": "b31b48d54ee63b23efaed25a6bae7ec7a605b420f9dd4d85892b5142d5841a6a",
+        "45-op-down.png": "76b99ecc9eeb880f93219b3c73264883d745ef7dad6fe1d415988936b8fbb2ac",
+        "51-op-esc-settled.png": "aa189dd062efa3535c392d0a0d7c9729fccd28d5d7d22145f586225bc70046ec"
+      }
+    },
+    {
+      "id": "macro.book-confirm",
+      "source": "editor",
+      "classification": "opened",
+      "input": "Choose Confirm in book options.",
+      "observed": "Grid shows two rows of ten slots ordered Ctrl1..0, Alt1..0. Labels, titles and Book/set help appear. Button Edit lists Copy, Paste, Delete.",
+      "frame_sha256": {
+        "07-confirm.png": "779bf68d7c746310140d3b62c8374a1899c69a8354221ed9f8e08105c1d805d8",
+        "08-editor.png": "d773c7e5a61f312a265559f9d886cb2629628310d4698bd546818be31897c9cd"
+      }
+    },
+    {
+      "id": "macro.sets",
+      "source": "editor",
+      "classification": "navigated",
+      "input": "Move across and between grid rows. Move Up from Ctrl on set 1.",
+      "observed": "Horizontal movement wraps within a row. Moving past top or bottom changes set. Set 1 went to set 10, Alt row. Displayed set became active.",
+      "frame_sha256": {
+        "09-right.png": "ccc44f643704b2714574effd3387715cce870497908fd4af200720f0c5d072ae",
+        "18-down-settled.png": "2d49d0a38fbe8988166f8a5fc9f25770da7cb39a3139ceb27e3d62c29787cc2b"
+      }
+    },
+    {
+      "id": "macro.editor-reopen",
+      "source": "editor",
+      "classification": "focus observed",
+      "input": "Reopen the editor after leaving.",
+      "observed": "Active set and last slot are retained in this session.",
+      "frame_sha256": {
+        "64-macros.png": "a1fa425f833db85a09ea8cda83e53d8a2f7222fda05ad94634e8bec158c98da8",
+        "68-editor.png": "d5d93823cd40406fc4e55f8803e8abfff166c544eace1de367f777dae45b3359"
+      }
+    },
+    {
+      "id": "macro.button-editor",
+      "source": "editor",
+      "classification": "opened",
+      "input": "Press Enter on a grid button. From Prev, press Down through fields or Right from a line.",
+      "observed": "Window contains Prev, Next, button key, name and six command lines. Down moves from Prev to name and lines; Right from a line reaches Next.",
+      "frame_sha256": {
+        "21-edit.png": "cc38e497f47b2f0b3d38ce3711f84f623829a72096c5700124886916b4735382",
+        "22-edit-settled.png": "8c358837155b7e624802baac0e8a2aa25285f5eb534c0a1920531723326b2199",
+        "30-down.png": "7a578e55aacf051c9dc6fed94b1c64f0beff8ce7c85e81c845c4050a53e947ef"
+      }
+    },
+    {
+      "id": "macro.field-save",
+      "source": "editor",
+      "classification": "edited",
+      "input": "Enter a field, type, confirm with Enter, then Escape out of editing and the window.",
+      "observed": "Caret marks editing. Enter commits and advances while editing. Escape exits editing. Closing saves to the grid without a confirmation prompt.",
+      "frame_sha256": {
+        "31-name-enter.png": "0545bede0d858cfb91893ac8f6630dea0ea9fe64d30f6a745af6ac125a558656",
+        "56-esc-macro-s.png": "d422ce2610f44d276db611dc0a3c31fa6537c2e3f4c750801bce4b6e29561f10"
+      }
+    },
+    {
+      "id": "macro.button-copy-paste",
+      "source": "clipboard",
+      "classification": "copied and pasted",
+      "input": "Numpad +, Copy on a populated button, then Paste onto two other slots.",
+      "observed": "Copy returns to grid. Both pastes write the same name and command lines. Pasting once retained the temporary copy.",
+      "frame_sha256": {
+        "07-opts.png": "e2e2a9f310f365b5cee3234b7147ce9758592858f8c273c80b1b97ae4883ff2f",
+        "11-opts.png": "d6f4352263f0a1bdffa520f78b8b64c0ddb615560614d431117c32f3d785a0d0",
+        "13-paste.png": "d03a092dc9345fa700de7c058987a4fea3792bd099b67b51f6435e2916de6eb0",
+        "16-paste2.png": "be58d0bd12b6f575fab97502ae850da78378446f463ae1fd83def794dc834d9d"
+      }
+    },
+    {
+      "id": "macro.button-options-focus",
+      "source": "clipboard",
+      "classification": "focus observed",
+      "input": "Reopen options while grid stays open, then open and close a button editor and reopen options.",
+      "observed": "Options retained its last choice in the grid. After editing, it reopened on Copy.",
+      "frame_sha256": {
+        "15-opts2.png": "9eff064b38ce94a77616b56644b4392df5e02ca1bcf6cd68d0ee0970b1f114dc",
+        "37-bopts.png": "00e911e5e580870187d84e610f73dac80eed2fd22c8ca8f905d5197f8a515b41",
+        "40-bopts5.png": "8d63a21bc4f1fb450926f80c764e6de10b3574e8e246eaa4aaa225cfec0715cb"
+      }
+    },
+    {
+      "id": "macro.button-delete",
+      "source": "clipboard",
+      "classification": "deleted",
+      "input": "Confirm Delete on a populated button.",
+      "observed": "Clears that slot immediately, then returns to grid.",
+      "frame_sha256": {
+        "38-del6.png": "ff654c822d41a3ac674f3e2dca71df647debe0ee2563788cd510ec4b506cb20e",
+        "41-del5.png": "183c4083ee5087d5ffc81c3a9e424300a5de783783abcf0f445686c5976d67a9"
+      }
+    },
+    {
+      "id": "macro.line-copy-paste",
+      "source": "clipboard",
+      "classification": "copied and pasted",
+      "input": "Numpad + on a command line, Copy Line, then Paste Line on line two.",
+      "observed": "Returns to the edit window after each action. Pasted text appears on line two, with focus on it.",
+      "frame_sha256": {
+        "19-lopts.png": "80bb6577ed9fd848cf40cf3535b15601b4ddf848dc119d1c04e680a82b2189e1",
+        "23-pasteline-hl.png": "5fff3f2f61075a1c4411151a72a497cbedc689c423b79d0e2f0b1cbdc6098fa5",
+        "26-pasteline.png": "7aee79192e87da6a4cae86fab280c8e5cc59bd44f570066dca98e244a9fd95da"
+      }
+    },
+    {
+      "id": "macro.line-delete",
+      "source": "clipboard",
+      "classification": "deleted",
+      "input": "Choose Delete Line in Line Edit Options.",
+      "observed": "Clears that line in place. Following lines keep their positions.",
+      "frame_sha256": {
+        "28-lopts3.png": "99000911e6bdefcec2c8fd2fa31927af5188177311550018068c1692a8566fb6",
+        "30-delline.png": "d2362aed6977a4c13c6b7f58aca2655b165a9d1de2c5c5d5ac48e2ca758d4e50"
+      }
+    },
+    {
+      "id": "macro.line-options-focus",
+      "source": "clipboard",
+      "classification": "focus observed",
+      "input": "Reopen options after pasting, try Numpad + on the name, and Escape from line Options.",
+      "observed": "Line options retained Paste Line. On the name, Numpad + produced no visible change. Escape from Options restored the edit window without changing content.",
+      "frame_sha256": {
+        "28-lopts3.png": "99000911e6bdefcec2c8fd2fa31927af5188177311550018068c1692a8566fb6",
+        "32-name-add.png": "9fdc69790b1fad0b1ec5d5b79f47e87abede4b3d55474c560cb3fcd32ad9620c",
+        "35-lopts-esc.png": "6ddc4b1cb8ee626941d238ba6992fdb2b61a25c4b97cac3e35bdcfbefd2e6323"
+      }
+    },
+    {
+      "id": "macro.bar-open",
+      "source": "editor",
+      "classification": "opened",
+      "input": "Hold Ctrl or Alt in world, then release.",
+      "observed": "Corresponding ten-slot bar appears at top with cursor on slot one. Releasing the modifier hides the bar.",
+      "frame_sha256": {
+        "58-alt-held.png": "84a94cdf4f36bf57f3014808190d25da93cd9d5bb40651ef4347a1fc4f064097",
+        "59-ctrl-held.png": "97cee369104426864cf951ffb20f1baccdc5b739e876e3888c7250d5e05d4f09"
+      }
+    },
+    {
+      "id": "macro.bar-navigation",
+      "source": "editor",
+      "classification": "navigated",
+      "input": "Hold Ctrl and press Down, Up, Left or Right.",
+      "observed": "Down advances set, including 10 to 1. Up returns to previous set. Left/Right move the slot cursor with wrap.",
+      "frame_sha256": {
+        "60-ctrl-0-down.png": "5cf5266930295754acbe248454ae6322e62951f85289fc9cda8f8ed2b1bc32b0"
+      }
+    },
+    {
+      "id": "macro.execute-echo",
+      "source": "editor",
+      "classification": "executed",
+      "input": "In active set 10 with Alt 5 programmed, press Alt+5.",
+      "observed": "Its single saved echo line executes. Chat mode 206 displays kuluu macro.",
+      "frame_sha256": {
+        "69-set10.png": "bdaa8d75852c391861357120334f74dc7e0e7fa770ed377ff8c6edeaedbf3191",
+        "74-alt5-s.png": "42a98bf0fa590c16a552f9cf05bc62107817cc0b736c7224ec70543be8a068e8"
+      }
+    },
+    {
+      "id": "macro.equipment-sets",
+      "source": "shell",
+      "classification": "navigated",
+      "input": "Confirm Edit Equip. Set. Move within page, switch pages, exit and reopen.",
+      "observed": "Two hundred sets across ten pages of twenty. Up/Down wrap within page. Left/Right retain row and wrap pages. Last Set200 focus persisted on reopening.",
+      "frame_sha256": {
+        "12-equipset-settled.png": "90831a19a7ba58609cbe00e0cd9ddb5cd6087759642c509b8088d7f1580d8091",
+        "20-es-esc.png": "9b4d5117c973bc7d9c942ab0793acf60c4ba3ebaa8e8a3c63535ab74c1bd73d7",
+        "24-es-esc.png": "2b29517c9529987a4174deed88739fa9cd94f4aca6421152943d225f4655152a"
+      }
+    },
+    {
+      "id": "macro.equipment-set-options",
+      "source": "shell",
+      "classification": "menu observed",
+      "input": "Confirm the highlighted equipment set, inspect choices and Escape.",
+      "observed": "Edit, Change Name, Copy, Paste, Delete, Use Current, Equip, Style Lock. Dim Paste remained selectable. Escape returns to the set list.",
+      "frame_sha256": {
+        "56-es-op-settled.png": "7ce71700eb2a1ac6b3967352425c777f43fb9dd9901ada0a2d9624080bdf17a3",
+        "65-esop-down.png": "99bd358c1a22958300fe7c04a86a702b6af7cc54c797b7101394e081a4e718a3",
+        "70-esop-esc.png": "39fd1aaeeed3901d572a47af971bd71194908fa5f2a323d814afcc0a1b89cf5c"
+      }
+    }
+  ],
+  "count": 19,
+  "related_registers": [
+    "docs/feature-census-bindings.json",
+    "docs/feature-census-items.json",
+    "docs/feature-census-commands.json",
+    "docs/feature-census-menu-data.json"
+  ],
+  "unverified": [
+    "Multiple command lines, wait timing, nested execution, overlap and interruptions.",
+    "Target and position substitutions, auto-translate, non-ASCII input, line byte limits, execution with Enter and hardware gamepad triggers.",
+    "Book rename/copy/paste/delete, empty memory paste, cross-book or cross-session clipboard and selection persistence.",
+    "Previous/Next editor activation, quick-action macro route, modal focus, zoning and logout cleanup.",
+    "Equipment-set edit, rename, copy, paste, delete, Use Current, Equip, Style Lock, persistence, unavailable items and failed equip reconciliation."
+  ],
+  "crosscheck": "The October resource candidate command.equipset and equipment appearance help supply discovery leads. The shell evidence covers equipment-set navigation and displayed options.",
+  "comparison": "Match row order, cursor/active distinction, defaults, return parent, saved button/line contents and single echo output in a guarded fixture. Define timing before multi-line replay.",
+  "design": "MacroInputPlugin owns modifier and slot selection. Route editor and bar actions through semantic input contracts. Keep equipment-set persistence and authoritative equip results independently observable. Preserve unrelated shortcuts during omission."
+}

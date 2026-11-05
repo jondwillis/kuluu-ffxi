@@ -85,8 +85,8 @@
     },
     {
       "id": "items.layout.rows",
-      "trigger": "Open Items at 1280×720 with a long item name and enough rows to scroll.",
-      "observed": "The list measures 182×190 logical pixels with ten rows at 18-pixel pitch. Cipher: Nashmeira II fits.",
+      "trigger": "Open Items at 1280\u00d7720 with a long item name and enough rows to scroll.",
+      "observed": "The list measures 182\u00d7190 logical pixels with ten rows at 18-pixel pitch. Cipher: Nashmeira II fits.",
       "source_identity": "artifacts/items-window-layout-20261103/reference/provenance.json",
       "evidence": [
         "artifacts/items-window-layout-20261103/observable-spec.json",
@@ -279,8 +279,8 @@
     },
     {
       "id": "equipment.resistances",
-      "trigger": "Equip Snowman Cap, then add Carpenter’s Smock and Tanner’s Cuffs.",
-      "observed": "Cap changes Fire/Ice to −12/+12 and Defense 24 to 25. Smock adds Wind/Earth +2. Cuffs add Lightning/Dark +2.",
+      "trigger": "Equip Snowman Cap, then add Carpenter\u2019s Smock and Tanner\u2019s Cuffs.",
+      "observed": "Cap changes Fire/Ice to \u221212/+12 and Defense 24 to 25. Smock adds Wind/Earth +2. Cuffs add Lightning/Dark +2.",
       "source_identity": "artifacts/equipment-resistance-20261103/reference/provenance.json",
       "evidence": [
         "artifacts/equipment-resistance-20261103/verification.json",
@@ -302,7 +302,7 @@
     {
       "id": "key-items.browse",
       "trigger": "Open Magical Maps, then browse Active Effects in the archived Readability fixture.",
-      "observed": "Magical Maps shows Map of the San d’Oria area. Active Effects shows “You do not possess any key items.”",
+      "observed": "Magical Maps shows Map of the San d\u2019Oria area. Active Effects shows \u201cYou do not possess any key items.\u201d",
       "source_identity": "artifacts/zdd4-categories-20261030/hashes.txt",
       "evidence": [
         "artifacts/zdd4-categories-20261030/10-maps.png",
@@ -322,7 +322,7 @@
     },
     {
       "id": "key-items.zone-interruption",
-      "trigger": "Force a zone reload during warrior’s confirmation, then repeat during its open detail.",
+      "trigger": "Force a zone reload during warrior\u2019s confirmation, then repeat during its open detail.",
       "observed": "The settled world closes all menus in both cases. Interrupted confirmation leaves warrior unseen. Interrupted detail marks warrior seen.",
       "source_identity": "artifacts/input-acceptance-20261105/keyitems/lifecycle-reference/observable-spec.json",
       "evidence": [
@@ -366,5 +366,6 @@
       "register": "docs/feature-census-october-config-effects.json",
       "id": "config.misc-3.style-lock"
     }
-  ]
+  ],
+  "october_followup": "docs/feature-census-october-potion.json"
 }

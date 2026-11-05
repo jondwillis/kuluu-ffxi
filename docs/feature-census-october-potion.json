@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "batch": "O5",
+  "bead": "kuluu-next-f6s0",
+  "game_version": "30261006_0",
+  "evidence_root": "artifacts/feature-census-o5",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "character": "Readability",
+    "char_id": 6,
+    "control_port": 54379,
+    "account_id": 1003,
+    "settings_directory": "build/reference-october/build/milestone-evidence/baseline-runtime",
+    "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2"
+  },
+  "provenance": [
+    "identity.json",
+    "effective-settings.json",
+    "profile.json",
+    "reservation.json",
+    "prepare-item.py"
+  ],
+  "fixture": "Readability, WAR1, Northern San d\u2019Oria, one Potion at final occupied slot. 12/34 HP, no target at start.",
+  "steps": [
+    {
+      "frame": "01-ready",
+      "keys": [],
+      "before_menu": "",
+      "after_menu": "",
+      "hp": 12,
+      "target_id": null,
+      "observed": "Idle WAR1 with no target, 12 HP.",
+      "state_sha256": "c84990769b7579ee0b446cb364f52b742e28a3ad23c7a16976fd5affb321263d",
+      "png_sha256": "89d3e4b3b3a88b0dfb307fcffc5f0fc467f22a63f9a5f4a41d5b840ca83eb533"
+    },
+    {
+      "frame": "02-root",
+      "keys": [
+        "subtract"
+      ],
+      "before_menu": "",
+      "after_menu": "menuwind",
+      "hp": 12,
+      "target_id": null,
+      "observed": "Commands opens on Status.",
+      "state_sha256": "19f0ad9446131f971a6df50443d83ac52cb049b2d7452048596b1d8b4805a59f",
+      "png_sha256": "50718c7001974c0b48eb7669def6c6fb401b4acea882907dc587375237377469"
+    },
+    {
+      "frame": "03-items",
+      "keys": [
+        "down",
+        "down",
+        "down",
+        "enter"
+      ],
+      "before_menu": "menuwind",
+      "after_menu": "inventor",
+      "hp": 12,
+      "target_id": null,
+      "observed": "Items opens at 7/30. Onion Sword is first and selected. A Potion is visible at the end of the seven occupied rows.",
+      "state_sha256": "607347e18a874d7746fa253cfed5cb99b2c587264d0c3b68b5e34ded3ff0d0a8",
+      "png_sha256": "645f0706eaae175915ed602490e45f29ba7cb5e3bf09fce8109c77de109e18a8"
+    },
+    {
+      "frame": "04-potion",
+      "keys": [
+        "down",
+        "down",
+        "down",
+        "down",
+        "down",
+        "down"
+      ],
+      "before_menu": "inventor",
+      "after_menu": "inventor",
+      "hp": 12,
+      "target_id": null,
+      "observed": "The cursor moves six rows to Potion. An icon, name and HP recovery description appear in the lower-left detail pane.",
+      "state_sha256": "4208fa12362f9bde22fba9cc9718d8078f1e4e7d0d7b7dea5e2acc9142c27d82",
+      "png_sha256": "9ddce9927f1a86d5bce252a63e0a179651eb77e57bdb097ab0bfa5c9050b26c6"
+    },
+    {
+      "frame": "05-open",
+      "keys": [
+        "enter"
+      ],
+      "before_menu": "inventor",
+      "after_menu": "iuse",
+      "hp": 12,
+      "target_id": null,
+      "observed": "Context opens at upper right. Use is selected above Drop. Item list and Potion detail stay visible. Help reads \"Use an item.\"",
+      "state_sha256": "f0425d48f6205823d3b52462972313bcfb40a5806317a36957ab3c8fa951d6c5",
+      "png_sha256": "ac26d723ba98d44a3ce02ea85044eed298e4fd0d82e046dc5281040679cc85d8"
+    },
+    {
+      "frame": "06-use",
+      "keys": [
+        "enter"
+      ],
+      "before_menu": "iuse",
+      "after_menu": "",
+      "hp": 12,
+      "target_id": 6,
+      "observed": "Use enters target selection. List and context disappear. Help reads \"Select target to use item on.\" Self target and its panel appear.",
+      "state_sha256": "d9f9a5ba988686e76ba67a7d8b82678d200d9f56e6db99665942b1211bc22f4c",
+      "png_sha256": "7b056995beb4df6b6f1c5fea6c6a97a86118a974e28d46f0128ff68719226ef0"
+    },
+    {
+      "frame": "07-cancel",
+      "keys": [
+        "escape"
+      ],
+      "before_menu": "",
+      "after_menu": "inventor",
+      "hp": 12,
+      "target_id": null,
+      "observed": "Escape returns directly to Items on Potion at 7/30. Self target clears. HP stays 12. No use line appears.",
+      "state_sha256": "ed05b8705d3da913fa2e8a35ab58a2a4a3f225501ab6ce2efad8e1beb0388534",
+      "png_sha256": "72ab6375abf9306655f6daf0f6876ca6c35e93246624ca79cb370b9638c21c8a"
+    },
+    {
+      "frame": "08-context",
+      "keys": [
+        "enter"
+      ],
+      "before_menu": "inventor",
+      "after_menu": "iuse",
+      "hp": 12,
+      "target_id": null,
+      "observed": "Enter reopens the selected Potion\u2019s context on Use.",
+      "state_sha256": "f0425d48f6205823d3b52462972313bcfb40a5806317a36957ab3c8fa951d6c5",
+      "png_sha256": "b252056f841ae0f1be33fe3fe17b0bdb17cc62d1fd3bd495fa307ae634890a7b"
+    },
+    {
+      "frame": "09-target",
+      "keys": [
+        "enter"
+      ],
+      "before_menu": "iuse",
+      "after_menu": "",
+      "hp": 12,
+      "target_id": 6,
+      "observed": "Enter enters self-target selection again, with no ordinary menu.",
+      "state_sha256": "d9f9a5ba988686e76ba67a7d8b82678d200d9f56e6db99665942b1211bc22f4c",
+      "png_sha256": "435df5f59cd830559893b3ead2732c6a68345d5ae1a1467d924958c19e02df79"
+    },
+    {
+      "frame": "10-confirm",
+      "keys": [
+        "enter"
+      ],
+      "before_menu": "",
+      "after_menu": "inventor",
+      "hp": 12,
+      "target_id": 6,
+      "observed": "Enter confirms self and reopens Items with Potion selected. Casting Time is visible below the Items header at 37%. The list reads 7/30. Use chat appears.",
+      "state_sha256": "0e879bbf45a9b3aa6a0d3980afb6bd2f31bfc1be3e8b27a0a8d99da430575388",
+      "png_sha256": "892de4f88d2ab714ae675399c0be5b97f32f554815a65e90507ab2184516a251"
+    },
+    {
+      "frame": "11-using",
+      "keys": [],
+      "before_menu": "inventor",
+      "after_menu": "inventor",
+      "hp": 12,
+      "target_id": 6,
+      "observed": "The gauge reads 82%. The character animates while Potion remains selected. HP is still 12 and Items remains at 7/30.",
+      "state_sha256": "de50571c4305a3cdc43e784c7b3df4dda088359c2f8ee17888b45d810cf8df26",
+      "png_sha256": "9a3a93a0dcb9c73ab98f60af1d625b63f8a539fd0443a227701d02bd851f54cd"
+    },
+    {
+      "frame": "12-settled",
+      "keys": [],
+      "before_menu": "inventor",
+      "after_menu": "inventor",
+      "hp": 34,
+      "target_id": 6,
+      "observed": "Gauge clears and purple light is visible around the character. HP is 34. The Potion row disappears. Items reads 6/30 and Adventurer Cpn. is selected.",
+      "state_sha256": "610c2663f3800060f8e4b0a32bfec6016942755bc0b1412c4dca4f32c1f95c8d",
+      "png_sha256": "ccc687c4929a6fe1cef0b679800af21e20eee49a173e6b7e09493c53ebc1f24d"
+    }
+  ],
+  "feedback": [
+    "Readability uses a potion.",
+    "Readability recovers 22 HP."
+  ],
+  "result": "Inventory occupancy changed from 7/30 to 6/30 and the sole Potion disappeared. HP rose by 22 to the full 34. Self remained targeted.",
+  "acceptance": [
+    "Match the initial Use selection, target prompt, cancel destination, cleared temporary target and retained inventory after cancellation.",
+    "After acceptance, retain self and the item inventory. Show preparation as Casting Time below the Items header, with visible progress and character movement.",
+    "Use the authoritative item and HP results. In this fixture exactly one Potion disappears, recovery reaches 34 and final focus lands on the coupon.",
+    "Require exact count, selection, feedback text and qualitative gauge placement. The 37% and 82% samples establish progression only."
+  ],
+  "uncertainty": [
+    "Full-health use, failed or interrupted use, multi-count stacks, nonfinal item removal, field cooldown and a preselected target remain open.",
+    "The two progress samples do not establish cast duration, linear interpolation, sound or exact frame alignment.",
+    "This branch establishes recovery to full HP. It provides no uncapped Potion potency measurement.",
+    "Only the visible inventory and control state establish consumption in these frames. Packet counts and database writes require separate evidence."
+  ],
+  "design": "Compose item selection, pending action, authoritative session reconciliation and baseline progress presentation through Bevy plugins. Share cast-progress presentation with magic where observed. Keep one input owner and one request per accepted use. Release pending use and progress on the verified terminal state.",
+  "native_status": "Paired October native acceptance remains open.",
+  "cleanup": {
+    "exit_code": 0,
+    "pid_absent": true,
+    "listener_absent": true,
+    "account_offline": true,
+    "verified_db_scopes": 31,
+    "verified_user_files": 38,
+    "original_inventory_equal_before_restoration": true
+  },
+  "tracked_owners": [
+    "kuluu-next-7m8.26",
+    "kuluu-next-7m8.9.18"
+  ]
+}

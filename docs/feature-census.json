@@ -454,7 +454,13 @@
     "docs/feature-census-social.json",
     "docs/feature-census-progression.json",
     "docs/feature-census-craft.json",
-    "docs/feature-census-october-cure.json"
+    "docs/feature-census-october-cure.json",
+    "docs/feature-census-navigation.json",
+    "docs/feature-census-housing.json",
+    "docs/feature-census-macros.json",
+    "docs/feature-census-events.json",
+    "docs/feature-census-october-potion.json",
+    "docs/feature-census-october-map.json"
   ],
   "discovery_registers": [
     "docs/feature-census-menu-data.json",
