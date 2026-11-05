@@ -473,14 +473,16 @@ fn bag_counter(
         _ => return None,
     };
     // Gil rides slot 0 but is not an item: 6 items read "6/30" (zdd15-detail frame 04).
-    snap.container(container).map(|c| {
-        let used = c
-            .items
-            .iter()
-            .filter(|i| i.item_no != ffxi_proto::map::GIL_ITEM_NO)
-            .count();
-        (used, usize::from(c.capacity))
-    })
+    snap.container(container)
+        .filter(|c| c.capacity > 0 || !c.items.is_empty())
+        .map(|c| {
+            let used = c
+                .items
+                .iter()
+                .filter(|i| i.item_no != ffxi_proto::map::GIL_ITEM_NO)
+                .count();
+            (used, usize::from(c.capacity))
+        })
 }
 
 /// The /check window is titled with the target's name and their jobs in
@@ -846,6 +848,20 @@ mod tests {
                 "root entry {label:?} has no help line"
             );
         }
+    }
+
+    #[test]
+    fn known_zero_capacity_empty_bag_keeps_legacy_header_omission() {
+        let snap = kuluu_snapshot::SceneSnapshot {
+            containers: vec![kuluu_snapshot::ContainerView {
+                id: 0,
+                capacity: 0,
+                items: Vec::new(),
+            }],
+            ..default()
+        };
+        assert_eq!(bag_counter(MenuKind::Items, &snap, 0), None);
+        assert_eq!(bag_counter(MenuKind::UsableItems, &snap, 0), None);
     }
 
     #[test]

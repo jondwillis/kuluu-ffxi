@@ -84,6 +84,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         currencies_2: s.currencies_2.clone(),
 
         containers: project_containers(s),
+        inventory_initial_load_complete: s.inventory.all_loaded,
 
         stats: s.char_stats.map(char_stats_to_wire),
         bazaar: s.bazaar.as_ref().map(bazaar_to_wire),
@@ -256,7 +257,6 @@ fn project_containers(s: &SessionState) -> Vec<wire::ContainerView> {
         .inventory
         .containers
         .iter()
-        .filter(|(_, c)| c.capacity > 0 || !c.slots.is_empty())
         .map(|(&id, c)| wire::ContainerView {
             id,
             capacity: c.capacity as u16,
@@ -1211,7 +1211,7 @@ mod tests {
                 .containers
                 .insert(id, ContainerInfo { capacity, slots });
         }
-        // Capacity 0 and empty = never granted; stays off the wire.
+        // Known zero-capacity containers remain distinguishable from missing containers.
         s.inventory.containers.insert(
             9,
             ContainerInfo {
@@ -1223,14 +1223,106 @@ mod tests {
         let out = project_containers(&s);
         assert_eq!(
             out.iter().map(|c| c.id).collect::<Vec<_>>(),
-            vec![0, 1, 4],
-            "sorted by container id, capacity-0 bag dropped"
+            vec![0, 1, 4, 9],
+            "known containers remain sorted, including zero-capacity entries"
         );
         assert_eq!(out[1].capacity, 60);
         assert_eq!(out[0].items.len(), 2);
         assert_eq!(out[0].items[0].use_delay_end_vana_ts, Some(12_345));
         assert_eq!(out[0].items[0].ready, Some(false));
         assert_eq!(out[2].items[0].container, 4, "items tag their source bag");
+        assert_eq!(out[3].capacity, 0);
+        assert!(out[3].items.is_empty());
+        assert!(!out.iter().any(|container| container.id == 8));
+    }
+
+    #[test]
+    fn inventory_projection_distinguishes_partial_complete_zero_and_missing() {
+        use crate::state::{AgentEvent, ContainerInfo, ItemSlot};
+        let mut state = SessionState::default();
+        let missing = state_to_snapshot(&state);
+        assert!(!missing.inventory_initial_load_complete);
+        assert!(missing.container(1).is_none());
+        state.inventory.containers.insert(
+            1,
+            ContainerInfo {
+                capacity: 50,
+                slots: Vec::new(),
+            },
+        );
+        state
+            .inventory
+            .containers
+            .insert(9, ContainerInfo::default());
+        let partial = state_to_snapshot(&state);
+        assert!(!partial.inventory_initial_load_complete);
+        assert_eq!(partial.container(1).unwrap().capacity, 50);
+        assert!(partial.container(1).unwrap().items.is_empty());
+        assert_eq!(partial.container(9).unwrap().capacity, 0);
+        assert!(partial.container(9).unwrap().items.is_empty());
+        assert!(partial.container(8).is_none());
+        state.apply_event(&AgentEvent::InventoryReady);
+        let complete = state_to_snapshot(&state);
+        assert!(complete.inventory_initial_load_complete);
+        assert_eq!(partial.containers, complete.containers);
+        state
+            .inventory
+            .containers
+            .get_mut(&1)
+            .unwrap()
+            .slots
+            .push(ItemSlot {
+                index: 3,
+                item_no: 536,
+                quantity: 2,
+                locked: false,
+                unselectable: false,
+                price: 0,
+                charges_remaining: None,
+                next_use_vana_ts: None,
+                use_delay_end_vana_ts: None,
+                ready: None,
+            });
+        let populated = state_to_snapshot(&state);
+        assert!(populated.inventory_initial_load_complete);
+        let item = &populated.container(1).unwrap().items[0];
+        assert_eq!(
+            (item.container, item.index, item.item_no, item.quantity),
+            (1, 3, 536, 2)
+        );
+        assert!(populated.container(8).is_none());
+    }
+
+    #[test]
+    fn inventory_projection_preserves_existing_zone_and_disconnect_cache() {
+        use crate::state::{AgentEvent, ContainerInfo};
+        let mut state = SessionState::default();
+        state.inventory.containers.insert(
+            1,
+            ContainerInfo {
+                capacity: 50,
+                slots: Vec::new(),
+            },
+        );
+        state.apply_event(&AgentEvent::InventoryReady);
+        let before = state_to_snapshot(&state);
+        state.apply_event(&AgentEvent::ZoneChanged {
+            from: Some(230),
+            to: 231,
+            myroom: None,
+            mog_zone_flag: false,
+        });
+        let zoned = state_to_snapshot(&state);
+        assert_eq!(zoned.zone_generation, before.zone_generation + 1);
+        assert!(zoned.inventory_initial_load_complete);
+        assert_eq!(zoned.containers, before.containers);
+        state.apply_event(&AgentEvent::Disconnected {
+            reason: "projection test".into(),
+        });
+        let disconnected = state_to_snapshot(&state);
+        assert_eq!(disconnected.stage, wire::Stage::Disconnected);
+        assert!(disconnected.inventory_initial_load_complete);
+        assert_eq!(disconnected.containers, before.containers);
     }
 
     #[test]

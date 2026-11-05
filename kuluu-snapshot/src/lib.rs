@@ -118,7 +118,8 @@ use serde::{Deserialize, Serialize};
 // (postcard frames are not self-describing, so any shape change bumps this).
 // v49: CharFlags.npc_motion preserves the authored NPC motion-family selection.
 // v50: Entity.position_update carries authored arrival timing and packet identity.
-pub const PROTOCOL_VERSION: u32 = 50;
+// v51: SceneSnapshot.inventory_initial_load_complete exposes initial inventory stream completion.
+pub const PROTOCOL_VERSION: u32 = 51;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1117,6 +1118,11 @@ pub struct SceneSnapshot {
     /// Player-to-player trade state (s2c 0x021-0x025).
     #[serde(default)]
     pub player_trade: PlayerTrade,
+
+    /// The producer has received initial inventory stream completion.
+    /// This cached fact does not establish fresh inventory after a zone change or disconnect.
+    #[serde(default)]
+    pub inventory_initial_load_complete: bool,
 }
 
 /// The other player in a trade: server id and act index.
@@ -2370,6 +2376,7 @@ mod tests {
             treasure_pool: vec![],
             party_invite: Some("Readability".into()),
             player_trade: PlayerTrade::default(),
+            inventory_initial_load_complete: false,
             diagnostics: Diagnostics {
                 stage: Some(Stage::InZone),
                 blowfish_status: Some(BlowfishStatus::Accepted),
@@ -2643,7 +2650,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 50;
+        const VERSION: u32 = 51;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -3083,6 +3090,7 @@ mod tests {
             "death_menu_offer",
             "party_invite",
             "player_trade",
+            "inventory_initial_load_complete",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
@@ -3116,7 +3124,33 @@ mod tests {
         assert_eq!(legacy.equipped, snapshot.equipped);
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    #[test]
+    fn inventory_initial_completion_survives_codecs_and_defaults_for_legacy_json() {
+        let snapshot = SceneSnapshot {
+            inventory_initial_load_complete: true,
+            containers: vec![ContainerView {
+                id: 1,
+                capacity: 0,
+                items: Vec::new(),
+            }],
+            ..SceneSnapshot::default()
+        };
+        let bytes = postcard::to_allocvec(&snapshot).unwrap();
+        let decoded: SceneSnapshot = postcard::from_bytes(&bytes).unwrap();
+        assert!(decoded.inventory_initial_load_complete);
+        assert_eq!(decoded.containers, snapshot.containers);
+        let mut json = serde_json::to_value(&snapshot).unwrap();
+        let decoded: SceneSnapshot = serde_json::from_value(json.clone()).unwrap();
+        assert!(decoded.inventory_initial_load_complete);
+        json.as_object_mut()
+            .unwrap()
+            .remove("inventory_initial_load_complete");
+        let legacy: SceneSnapshot = serde_json::from_value(json).unwrap();
+        assert!(!legacy.inventory_initial_load_complete);
+        assert_eq!(legacy.containers, snapshot.containers);
+    }
+
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     /// Postcard is positional, not self-describing: field ORDER and TYPES are
     /// the wire format. Any reorder/retype (and any append) changes these

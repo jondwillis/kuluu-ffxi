@@ -1,0 +1,33 @@
+{
+  "bead": "kuluu-next-zdd.27.1",
+  "classification": "Native host snapshot metadata; no storage behavior or reference loading-policy claim.",
+  "base": "a152738846626dcf3d47249a1609c4f211b8792c",
+  "source_sha256": {
+    "kuluu-snapshot/src/lib.rs": "67a60798e2b7c714f4980b4d83ce21a4bcaca48e687af7d2e9f077bbcf6ed713",
+    "kuluu-session/src/wire_translate.rs": "c0021c34a0a60e804bbb126321a9c4db8d9920ed62f97465852a326bf86fd2c9",
+    "kuluu-render/src/hud/menu_help_bar.rs": "4bd52ac3df2ca3f5e60127aa383b2ffb86193f4e26dad599eb7566955674e3fc"
+  },
+  "owner": "Existing SessionBridgePlugin and pure session projection. Reducer and inventory cache retention are unchanged.",
+  "semantics": [
+    "inventory_initial_load_complete directly exposes Inventory.all_loaded.",
+    "A known zero-capacity empty container remains distinct from an absent container.",
+    "Initial completion remains true across current zone/disconnect cache retention; it does not imply fresh-per-zone readiness.",
+    "Capacity is metadata, not a universal availability predicate; G4 availability research remains separate.",
+    "Ordinary Items headers preserve prior omission of zero-capacity empty bags."
+  ],
+  "protocol": {
+    "version": 51,
+    "change": "Append default-false bool to positional SceneSnapshot; default encoding gains one trailing00 byte.",
+    "compatibility": "Missing JSON field defaults false. Old Postcard frames are not compatible; relay and viewer must rebuild together. Existing mismatch rejection remains unchanged."
+  },
+  "checks": {
+    "session_library": "678passed,1existingignored",
+    "snapshot_library": "22passed",
+    "renderer_library": "1918passed,7existingignored",
+    "strict_clippy": "snapshot/session/renderer/native libraries passed",
+    "evidence": "artifacts/viewhouse-implementation-20261105"
+  },
+  "scope": "No renderer consumes the new readiness field. ViewHouse remains unimplemented; last native executable9856b1ab is unchanged and predates this metadata commit. Pure codec/projection tests supply direct acceptance; no live storage fidelity claim.",
+  "resources": "No implementation client, account, port, settings or executable build reservation held. Discovery separately owns G4 reference resources.",
+  "comment_review": "Own and delegated changed comments reviewed against docs/comment-policy.md."
+}
