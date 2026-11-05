@@ -1,0 +1,162 @@
+{
+  "bead": "kuluu-next-7m8.30.1",
+  "scope": "Current native before-state for the proposed journal/storage menu-navigation seam. No production changes.",
+  "source": {
+    "commit": "c153d0a",
+    "binary_sha256": "09b14079f734dd5793ea97d09074530690f2d025e1130c643f7efad75d3a86ec",
+    "source_sha256": {
+      "kuluu-render/src/hud/command_menu.rs": "b557eb6db9cede921958b3455e9dfeb883ced8bffba934a1e2a253fd92d6f4ec",
+      "kuluu-render/src/hud/menu.rs": "3a3b53f63ae094bf43430a6525a62af43557852249f4f3be0941cb4e973ba0f1",
+      "kuluu-render/src/input_mode.rs": "19345b47fb91aa67d31a609d18639c15149e6ae84d7a4fb60b1aca9e9ef7cac9",
+      "kuluu/src/view_native/text_input/mod.rs": "3671fb948e1946f9069df9cb85bbad4b27caaf660ee910f6dba0b5d5fd0790ae",
+      "kuluu/src/view_native/text_input/menu.rs": "3014442be5e0f1c98c4d187c91ce678a81faa596e0fafcf71c1759b9e46727fb",
+      "kuluu/src/view_native/mod.rs": "5fe205ffaee575c3104b13d66a94b19348f29248b04c701733e5ff817d92bfd5"
+    }
+  },
+  "provenance": {
+    "pid": 83691,
+    "source_commit": "c153d0a",
+    "source_manifest": "artifacts/menu-navigation-contracts-20261105/before-sources.json",
+    "binary_sha256": "09b14079f734dd5793ea97d09074530690f2d025e1130c643f7efad75d3a86ec",
+    "home": "/tmp/kuluu-menu-contracts-before-home",
+    "muted": true,
+    "menu_profile": "baseline",
+    "graphics": {
+      "preset": "Low",
+      "shadow_map_size": 1024,
+      "shadow_cascade_count": 2,
+      "shadow_max_distance": 200.0,
+      "anti_aliasing": "Off",
+      "dlss_quality": "Auto",
+      "neural_uplift": false,
+      "nr_intensity": 1.01,
+      "nr_local_tone_strength": 1.0,
+      "nr_structure_strength": 1.0,
+      "dlss_menu_enabled": false,
+      "job_display": false,
+      "mob_hp_under": false,
+      "ignore_knockback_self": false,
+      "texture_filtering": "Vanilla",
+      "bloom_intensity": 0.0,
+      "volumetric_fog": false,
+      "fog_step_count": 32,
+      "draw_distance_scale": 1.0,
+      "vsync": true,
+      "vibration": true,
+      "fps_cap": 0,
+      "fov_deg": 57.49583,
+      "ui_scale": 1.0,
+      "camera_spring": true,
+      "camera_leash_yalms": 0.0,
+      "chat_layout": "Unified",
+      "debug_chat": false,
+      "dynamic_lights": "Vanilla",
+      "shadowed_lights": 2,
+      "light_flicker": true,
+      "model_light_count": 8,
+      "character_render_path": "FfxiFaithful",
+      "realistic_character_lighting": false,
+      "faithful_shadow_receive": true,
+      "character_shadow_cast": false,
+      "zone_shadow_cast": false,
+      "depth_of_field": false,
+      "dof_aperture_f_stops": 2.8,
+      "zone_line_display": "Off",
+      "enhanced_actor_arrival": false,
+      "minimap_radar": "Vanilla",
+      "render_scale": 1.0,
+      "fullscreen": false,
+      "windowed_fullscreen": false
+    },
+    "accounts": [
+      {
+        "account": 1001,
+        "character": 3,
+        "name": "Cleanup"
+      }
+    ],
+    "viewport": [
+      1280,
+      720
+    ],
+    "physical_pixels": [
+      2560,
+      1440
+    ],
+    "origin": "menu navigation native before-state; native host diagnostic injection and LSB GM setup do not establish original-game feature provenance",
+    "controller_isolation": "process-local inert Switch Pro mapping; physical HID outside scope",
+    "exit_code": 0,
+    "remaining_pid": null
+  },
+  "observed": {
+    "paging": "Root Search row8\u2192Right Current Time row20\u2192Left Search. No Current Time activation.",
+    "nested_cancel": "Enter Search opens Area-selected shell. Escape returns root at Search.",
+    "reopen": "Escape then Minus reopens first root page at Search.",
+    "disabled": "Explicitly observed Synthesis selection in13,Enter in14 leaves it selected and inert. This is native missing-feature behavior, not reference synthesis policy.",
+    "pointer": "Move logical1200,174 selects Config on root page2. Left press opens Config categories at Gameplay. After release the same category list remains, with Misc2 hovered. No second page activation observed.",
+    "pointer_cancel": "After moving pointer away,Escape returns root page2 at Config. AnotherEscape closes to world.",
+    "neutral_input": "After pointer moved outside rows,Magic\u2192oneUp Equipment\u2192threeDown Synthesis produced expected single-step navigation."
+  },
+  "excluded": {
+    "08-disabled-synthesis": "Despite its label,the batch fourUp+Enter from inspected Search opened KeyItemsCategories. It is not disabled-row acceptance. No key-item detail or seen-bit action was submitted.",
+    "09-recover-root-from-keyitems": "Shows World after one requested Escape;not root restoration.",
+    "classification": "Unexplained input/selection discrepancy. Discovery verified its separate9539 driver and stopped native79124;no9538 defaults used. Additional received-input evidence is needed before classifying a production defect.",
+    "raw_evidence_preserved": true,
+    "followup": "kuluu-next-zdd.30"
+  },
+  "inspected_frames": {
+    "01-root-status.png": "c269ed3eea91a492d5c8e09973609c9bbdbc07dcce223ee0bda1f96af7aff630",
+    "02-root-search.png": "9cf77fb68d060aa6b06e907dbcb66cea423cc72223a5bfef01bddd27834fb990",
+    "03-page2-current-time.png": "c9d1db73254099967661264a0b4e04e7e170212298013b1e51ba464950caad3e",
+    "04-back-search.png": "ef7117af2817bcfd4c252f71045be3294a647c4580989d9825175be63bd78c05",
+    "05-search-shell.png": "8c87a4450fa3d47dccaff2dec446c70d1fb260e11e62db7c8f86381430083b15",
+    "06-search-escape-root.png": "7d402ddd8fb3e14ff91454d38e133218a199d7393f4166f37cb82239964f4a21",
+    "07-root-reopened-search.png": "55ed3f2adc1008df240c8da5a798f63caa0a2f5458176b53150cff8dd51c69ba",
+    "08-disabled-synthesis.png": "03e2a1887dd242f5cc11acf593e68fde175393780bc8fd92cdfc157e249b6983",
+    "09-recover-root-from-keyitems.png": "26537f04aea738c30330c6a0cac2f20845d3ad981355c5722ed62ea75a2be4ca",
+    "11-root-after-neutral-pointer.png": "2415f5b3055cae794be13cb0559ecad9007d5d333a46e92d84e5d97b4915cb5b",
+    "12-single-up-equipment.png": "c9300bd4ef99e181e7c54d2524a16592d4ee98ebc6d0d1ce21f2bb6b6d6de102",
+    "13-synthesis-selected.png": "e833a772964c31aa1d1f1a09923693e67dadc4fc66e40c4a89db4879a135f02a",
+    "14-disabled-enter-stays.png": "6f681a81dbad60ce9247d113d8985462e11e882b387886f1e4b243388dc6032b",
+    "15-page2-bazaar.png": "d530b4d4e2d4daf163d476809d3ec8ef9712433cff36219f6885f507267d9c8c",
+    "16-hover-config.png": "a7dfafaef32b884a6730e54792b75f595dff865c3c8a01ff44aeb804b72e024a",
+    "17-config-press-held.png": "358543fa4f68d3b8a9d3becafde3f411d4f9b786da53764252a9c8a874093032",
+    "18-config-after-release.png": "45197801b3d84a8e1731ff2162a62b00f89b68b5e43ddec08fd147e910540e31",
+    "20-config-escape-root.png": "62cda1c46daee1dbfa020e5e74832b363cddcd48e1acaed0d2af7aa2f16d173b",
+    "21-world-after-root-cancel.png": "2c7f83a75aa3abdd335382b75ce341b297562caa49f5e6378eb58f6558481d1e"
+  },
+  "architecture_review": {
+    "current_writers": [
+      "shared keyboard Menu arm",
+      "shared pointer menu loop",
+      "renderer hover cursor writes",
+      "equipment dynamic reconciliation",
+      "root/Search memory"
+    ],
+    "minimum_target": "Known journal/storage provider seam with explicit legacy fallback. Do not claim one writer for every legacy menu until each owner transfers.",
+    "contracts": [
+      "typed route/page",
+      "stable row identity and projection generation",
+      "activation/cancellation intents",
+      "explicit consumed/unhandled outcome",
+      "one coordinator for provider-owned stack changes",
+      "provider-owned commands"
+    ],
+    "independent_checks": "Missing provider keeps root disabled;duplicate route owner fails clearly;stale activation rejected;no duplicate command;input transition cannot replay into world;zone/session clears pending provider navigation.",
+    "baseline_gates": "BatchH/M reference covers specific keyboard paging and nested cancellation. Requested fresh arbitrary-row and pointer observations from discovery before shared policy moves."
+  },
+  "limits": [
+    "No reference-parity claim from native alone.",
+    "No generic exact command/wire count,geometry,timing,held/repeat policy or chat/movement arbitration acceptance.",
+    "Native Low private graphics are held constant for later matching;use explicit saved profile if the launcher default changes.",
+    "Current idx-check09b14079 differs from discovery target/debuga50fad2e."
+  ],
+  "cleanup": {
+    "pid": 83691,
+    "exit_code": 0,
+    "exact_pid_absent": true,
+    "account1001_offline": true,
+    "pose_GM_MogHouse_inventory_gear_health_exactly_restored": true,
+    "resources_retained": false
+  }
+}
