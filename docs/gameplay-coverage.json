@@ -528,6 +528,12 @@
       "coverage": "Search paging; normal-world rootwrap; Config completedclick/cancel.",
       "evidence": "artifacts/gameplay-breadth-20261105/G2-reference/observable-spec.json",
       "limits": "Purehover and separatepressed/released phases unavailable. Coveredkeyboard work handedoff; pointer evidence remainsopen in7m8.30.1.1."
+    },
+    {
+      "id": "G3B",
+      "coverage": "Startupjournal packet observation, identifiedoriginalDLLreaders, livebuffer correlation, MissionPromathia andRoETutorialrow.",
+      "evidence": "docs/journal-data-observations.json",
+      "limits": "Title/status/category projection andRoEID/data mapping remainincomplete. No progress mutation or implementation."
     }
   ],
   "resource_audit": {

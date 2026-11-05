@@ -1,0 +1,69 @@
+{
+  "batch": "G3B",
+  "bead": "kuluu-next-5syp",
+  "scope": "Startup journal acquisition and existing read-only Mission/RoE fixture. No progress mutation, packet injection, or production changes.",
+  "reference": {
+    "pin": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "executable_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+    "original_dll_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+    "settings": "Baseline; 36 effective getters verified. Original fonts; empty texture/DAT overrides; no autoload; required control adapter. Diagnostic observer changes no packets.",
+    "scene": "Readability char6/account1003, WAR1, original pose in zone231; no target or party fixture.",
+    "identity_evidence": "artifacts/gameplay-breadth-20261105/G3B-reference/identity.json"
+  },
+  "evidence": {
+    "captures": "artifacts/gameplay-breadth-20261105/G3B-reference/",
+    "raw_research": "artifacts/gameplay-breadth-20261105/G3A-research/",
+    "ui_spec_reuse": "artifacts/fidelity-survey-20261104/journals-reference/observable-spec.json",
+    "boundary": "Raw payloads, disassembly, guest addresses and provisional buffer labels remain in ignored research artifacts."
+  },
+  "acquisition_verified": {
+    "observer": "Attached in lobby before character confirmation; all packet metadata, selected journal payloads only.",
+    "positive_control": "300 startup packet events, including 28 incoming 0x056; 1750 final events; 0 dropped. Observer callbacks removed before exit.",
+    "journal_family": "Original binary registers an identified reader for incoming 0x056. All 28 observed records are 40 bytes including packet header.",
+    "bitmap_records": "26 observed 32-byte blocks match the original reader destination bytes in the running reference.",
+    "scalar_records": "Two additional 0x056 records use distinct scalar subtypes. One contains progress values associated with the observed mission pages.",
+    "readiness": "Original reader accumulates received-kind flags. Live complete mask and ready state matched its completion condition. Missing data must remain distinct from an empty journal.",
+    "browse_trace": "No additionalincoming 0x056 records occurred between startup extraction and the final trace. This does not establish absence of other requests or packets.",
+    "roe_families": "Original binary registers readers for incoming 0x110, 0x111, 0x112. Startup sizes observed: 20, 260, 136 bytes. Only the final 0x112 payload was retained; all four chunk metadata events were captured.",
+    "roe_limits": "RoE field semantics and objective ID/category mapping remain unverified. Do not derive them from packet size or zero bytes."
+  },
+  "ui_verified": [
+    {
+      "frame": "10-promathia-page.png",
+      "observed": "Chains of Promathia shows Ancient Flames Beckon in Current and Completed. Current pink, Completed white.",
+      "data_correlation": "A received scalar value 101 reaches an original getter used by the mission UI. Full title-table and status projection mapping remains incomplete.",
+      "limit": "The same title in both sections is reproduced. Do not classify it as a defect or infer every completed mission from it."
+    },
+    {
+      "frame": "14-quest-root.png",
+      "observed": "Current RoE 0/30; Sparks 0; Unity Accolades 0; Deeds 0; Number Completed 0."
+    },
+    {
+      "frame": "18-basics.png",
+      "observed": "ObjectiveList -> Tutorial -> Basics -> First Step Forward 0/1. No objective Enter or acceptance."
+    }
+  ],
+  "native_gap": "No named authoritative journal progress provider was identified in the bounded current-session-source search. Generic fields were not exhaustively ruled out. Root journal routes remain separately tracked in zdd.26.",
+  "adapter_direction": {
+    "owner": "Pure protocol decoder/state in kuluu-session; SessionBridgePlugin publishes semantic journal snapshots.",
+    "consumer": "MissionJournalPlugin and QuestJournalPlugin through selectable CommandMenuPlugins/PluginGroups. Shared navigation uses minimum provider contract 7m8.30.1.2.",
+    "state": "Distinguish unavailable, partial and ready data. Expose immutable generation-scoped progress snapshots, category identities and resolved rows.",
+    "ordering": "Reconcile server data and readiness before row projection, navigation, activation and presentation.",
+    "exclusivity": "One authoritative progress writer and one input/command owner. Journal browsing must submit no objective or quest mutation.",
+    "lifecycle": "Reset stale generations on character/session change. Reconnect/zone retention policy requires separate observation.",
+    "scope_gate": "Receiver/readiness evidence does not unblock guessed title/status projection or RoE activation."
+  },
+  "tolerances_predefined": {
+    "semantic": "Exact observed category,row,title,progress and cancel transitions for the same fixture.",
+    "data": "Exact values and completion status for the observed receive sequence. Missing kinds must not be reported as empty journals.",
+    "visual_timing": "No geometry, pixel, frame-time or latency acceptance claim."
+  },
+  "remaining_observations": [
+    "Identify original mission and quest title tables and their ID/category/order mapping.",
+    "Correlate at least one authoritative completed mission bit or scalar rule with displayed Completed rows.",
+    "Identify RoE objectiveID/progress/category metadata and all 0x112 chunks.",
+    "Observe partial-data, duplicate/update and reconnect/zone behavior before choosing lifecycle policy.",
+    "Capture current native journal activation and matched after-state when implementation exists."
+  ],
+  "cleanup": "Normal exit 0; exact PID 61830 absent; account 1003 offline; original character state and inventory unchanged."
+}
