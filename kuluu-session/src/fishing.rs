@@ -6,9 +6,10 @@
 //!
 //! The mini-game itself plays out entirely client-side once the server hands over the
 //! fish parameters (0x115); the server only validates the start, the hook check, and the
-//! reported result. The state shape (await-hook → centre → left/right arrows) mirrors the
-//! faithful reference in research/xim (FishingAttemptInstance.kt / ActorSubStates.kt),
-//! parameterized by the real 0x115 values rather than XIM's single-player guesses.
+//! reported result. The current await-hook, centre, and arrow policy follows the secondary
+//! research/xim implementation (FishingAttemptInstance.kt / ActorSubStates.kt), using
+//! decoded 0x115 parameters. Its controls remain unverified against the pinned executable;
+//! this implementation history does not establish baseline fidelity.
 //!
 //! References:
 //! - research/XiPackets/world/client/0x0110 (request modes + para/para2 encoding)
