@@ -19,6 +19,7 @@ use crate::state::{
 use ffxi_dat::sysmes::{self, MesBasicDat};
 
 mod codec;
+mod key_items;
 mod treasure;
 
 pub(crate) use codec::*;
@@ -329,6 +330,7 @@ pub async fn run(
             None => None,
         };
 
+    let mut pending_key_items_seen = key_items::PendingKeyItemsSeen::new(resolved_char_id);
     let mut spawn_fallback: Option<Vec3> = None;
     emit_stage(&event_tx, Stage::MapBootstrap);
     tokio::time::sleep(std::time::Duration::from_millis(1500)).await;
@@ -346,6 +348,7 @@ pub async fn run(
             &mut cmd_rx,
             &event_tx,
             spell_table.clone(),
+            &mut pending_key_items_seen,
         )
         .await?;
 
@@ -404,6 +407,7 @@ async fn run_map_session(
     cmd_rx: &mut mpsc::Receiver<AgentCommand>,
     event_tx: &EventSender,
     spell_table: Option<std::sync::Arc<ffxi_dat::spell_info::SpellTable>>,
+    pending_key_items_seen: &mut key_items::PendingKeyItemsSeen,
 ) -> Result<MapOutcome> {
     map.send_bootstrap(bootstrap).await?;
     tokio::time::sleep(std::time::Duration::from_millis(300)).await;
@@ -717,6 +721,7 @@ async fn run_map_session(
             host: cfg.server.clone(),
             port: cfg.search_port,
         },
+        pending_key_items_seen,
     )
     .await
 }
@@ -2828,6 +2833,7 @@ async fn keepalive_loop(
     // The search server listens beside the auth/lobby ports on
     // session::Config::server, not on the per-zone map address.
     search_endpoint: crate::search_client::SearchEndpoint,
+    pending_key_items_seen: &mut key_items::PendingKeyItemsSeen,
 ) -> Result<MapOutcome> {
     let mut last_recv = std::time::Instant::now();
 
@@ -4595,85 +4601,8 @@ async fn keepalive_loop(
                         .await;
                     }
                     Some(AgentCommand::MarkKeyItemsSeen { table_index, ids }) => {
-                        // LSB blockedBy(InEvent) rejects 0x064 while an event is
-                        // open, and mustEqual(UniqueNo/ActIndex) silently drops a
-                        // wrong self id (0x064_scenarioitem.cpp) — skip rather
-                        // than burn a seq slot on a silent drop; the unseen state
-                        // stays and a later menu close retries.
-                        let in_event = in_event(&dialog_session, &pending_event_end);
-                        match mog.key_item_tables.get_mut(table_index as usize) {
-                            None => {
-                                tracing::warn!(
-                                    table_index,
-                                    "key-item mark-seen for out-of-range table"
-                                );
-                            }
-                            Some(table) => match mark_seen_send_block_reason(
-                                in_event,
-                                self_act_index,
-                                table.received,
-                            ) {
-                                Err(reason) => {
-                                    tracing::debug!(
-                                        table_index,
-                                        reason,
-                                        "skipping key-item mark-seen"
-                                    );
-                                }
-                                Ok(act_index) => {
-                                    let mut new_look = table.look_flags;
-                                    if fold_seen_ids_into_look_flags(
-                                        table_index,
-                                        &ids,
-                                        &mut new_look,
-                                    ) {
-                                        let payload = build_subpacket_scenario_item(
-                                            sub_seq,
-                                            self_char_id,
-                                            act_index,
-                                            table_index,
-                                            &new_look,
-                                        );
-                                        sub_seq = sub_seq.wrapping_add(1);
-                                        match map
-                                            .send_encrypted(
-                                                &payload,
-                                                datagram_header_id(sub_seq),
-                                                server_last_seq,
-                                            )
-                                            .await
-                                        {
-                                            // LSB sends no 0x055 echo for 0x064;
-                                            // fold the new seen bits into local
-                                            // state only after a successful send
-                                            // so a failed send leaves them unseen
-                                            // and a retry re-sends.
-                                            Ok(()) => {
-                                                table.look_flags = new_look;
-                                                let _ = event_tx.send(
-                                                    AgentEvent::KeyItemsUpdated {
-                                                        table_index,
-                                                        ids:
-                                                            decode::ScenarioItem::ids_from_flags(
-                                                                table_index,
-                                                                &table.get_flags,
-                                                            ),
-                                                        seen_ids:
-                                                            decode::ScenarioItem::ids_from_flags(
-                                                                table_index,
-                                                                &table.look_flags,
-                                                            ),
-                                                    },
-                                                );
-                                            }
-                                            Err(e) => {
-                                                tracing::warn!(error = %e, "key-item mark-seen send failed");
-                                            }
-                                        }
-                                    }
-                                }
-                            },
-                        }
+                        tracing::debug!(table_index, "key-item mark-seen queued");
+                        pending_key_items_seen.enqueue(table_index, ids);
                     }
                     Some(AgentCommand::OpenMogMenu) => {
                         if dialog_session.active_end().is_none() {
@@ -5085,9 +5014,34 @@ async fn keepalive_loop(
                     }
                 }
 
+                let key_item_updates = if enterzone_seen && self_pos_seeded && pending_maprect.is_none() {
+                    pending_key_items_seen.prepare(
+                        &mog.key_item_tables,
+                        in_event(&dialog_session, &pending_event_end),
+                        self_act_index,
+                    )
+                } else {
+                    Vec::new()
+                };
+                for update in &key_item_updates {
+                    payload.extend(build_subpacket_scenario_item(
+                        sub_seq,
+                        pending_key_items_seen.character_id,
+                        update.act_index,
+                        update.table_index,
+                        &update.look_flags,
+                    ));
+                    sub_seq = sub_seq.wrapping_add(1);
+                }
+
                 if !payload.is_empty() {
                     match map.send_encrypted(&payload, datagram_header_id(sub_seq), server_last_seq).await {
                         Ok(()) => {
+                            for update in key_item_updates {
+                                tracing::debug!(table_index = update.table_index, "key-item mark-seen sent");
+                                let event = pending_key_items_seen.commit(update, &mut mog.key_item_tables);
+                                let _ = event_tx.send(event);
+                            }
                             if resrdy_in_payload {
                                 log_action_sent(
                                     self_char_id,

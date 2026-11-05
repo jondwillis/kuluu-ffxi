@@ -4859,6 +4859,7 @@ async fn bootstrap_scenario(scenario: BootstrapReply) {
             &mut command_rx,
             &events,
             None,
+            &mut key_items::PendingKeyItemsSeen::new(bootstrap.char_id),
         ),
     )
     .await
@@ -5011,6 +5012,7 @@ async fn enterzone_in_gameok_reply() {
             &mut command_rx,
             &events,
             None,
+            &mut key_items::PendingKeyItemsSeen::new(bootstrap.char_id),
         ),
     )
     .await
@@ -5556,4 +5558,172 @@ fn login_preserves_local_player_size_without_interpreting_other_flags() {
             );
         }
     }
+}
+
+
+#[test]
+fn key_item_request_waits_for_late_table_in_the_actual_map_loop() {
+    tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap()
+        .block_on(key_item_late_table_scenario());
+}
+
+async fn key_item_late_table_scenario() {
+    use ffxi_proto::map::{c2s, s2c};
+    use std::sync::{Arc, Mutex};
+
+    let mut body = login_fixture_body(FIXTURE_PLAYER_PINNED, FIXTURE_POSITION);
+    body[4..6].copy_from_slice(&1024u16.to_le_bytes());
+    let login = fixture_packet(s2c::LOGIN, &body);
+    let enterzone = fixture_packet(s2c::ENTERZONE, &[0; 4]);
+    let mut table_body = vec![0; decode::ScenarioItem::WORDS * 8 + 4];
+    let mut owned = [0; decode::ScenarioItem::WORDS];
+    let mut seen = owned;
+    fold_seen_ids_into_look_flags(3, &[1738, 1740], &mut owned);
+    fold_seen_ids_into_look_flags(3, &[1740], &mut seen);
+    for (i, flags) in owned.into_iter().chain(seen).enumerate() {
+        table_body[i * 4..i * 4 + 4].copy_from_slice(&flags.to_le_bytes());
+    }
+    table_body[128..130].copy_from_slice(&3u16.to_le_bytes());
+    let table = fixture_packet(s2c::SCENARIO_ITEM, &table_body);
+    let server = tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap();
+    let address = server.local_addr().unwrap();
+    let packets = Arc::new(Mutex::new(Vec::new()));
+    let observed = packets.clone();
+    let (commands, mut command_rx) = mpsc::channel(4);
+    commands
+        .send(AgentCommand::MarkKeyItemsSeen {
+            table_index: 3,
+            ids: vec![1738],
+        })
+        .await
+        .unwrap();
+    let fake = tokio::spawn(async move {
+        let mut bytes = vec![0; ffxi_proto::map::MAX_DATAGRAM];
+        let mut peer: Option<MapClient> = None;
+        let mut count = 0;
+        let mut ready_ticks = 0;
+        let mut table_sent = false;
+        let mut finished = false;
+        loop {
+            let (size, client) = server.recv_from(&mut bytes).await.unwrap();
+            count += 1;
+            if count == 1 {
+                let connected = MapClient::connect_with_local(client, FIXTURE_SEED, "0.0.0.0:0")
+                    .await
+                    .unwrap();
+                connected.send_encrypted(&login, 1, 0).await.unwrap();
+                peer = Some(connected);
+            }
+            if count <= BOOTSTRAP_DATAGRAMS {
+                continue;
+            }
+            let peer = peer.as_ref().unwrap();
+            let datagram = peer
+                .decode_datagram(bytes[..size].to_vec(), client)
+                .unwrap();
+            for sub in framing::walk_sub_packets(&datagram[framing::FFXI_HEADER_SIZE..]).flatten() {
+                if sub.opcode == c2s::ACTION
+                    && u16::from_le_bytes(sub.data[6..8].try_into().unwrap())
+                        == crate::state::ActionKind::SendResRdy.action_id()
+                {
+                    ready_ticks = 1;
+                }
+                if sub.opcode == c2s::SCENARIO_ITEM {
+                    assert!(
+                        table_sent,
+                        "no key-item update may precede the authoritative table"
+                    );
+                    observed.lock().unwrap().push(sub.data.to_vec());
+                    if !finished {
+                        finished = true;
+                        commands.send(AgentCommand::Disconnect).await.unwrap();
+                    }
+                }
+            }
+            if ready_ticks > 0 {
+                ready_ticks += 1;
+            }
+            let reply: &[u8] = if count == BOOTSTRAP_DATAGRAMS + 1 {
+                &enterzone
+            } else if ready_ticks >= 3 && !table_sent {
+                table_sent = true;
+                &table
+            } else {
+                &[]
+            };
+            peer.send_encrypted(reply, (count - 1) as u16, 0)
+                .await
+                .unwrap();
+        }
+    });
+    let mut map = MapClient::connect_with_local(address, FIXTURE_SEED, "0.0.0.0:0")
+        .await
+        .unwrap();
+    let cfg = fixture_config();
+    let auth = crate::auth_client::AuthSession {
+        account_id: 1,
+        session_hash: [0; 16],
+        auth_code: crate::auth_client::LobbyAuthCode::NONE,
+    };
+    let bootstrap = fixture_bootstrap();
+    let (events, mut event_rx) = crate::event_bus::EventSender::channel(256);
+    let mut pending = key_items::PendingKeyItemsSeen::new(bootstrap.char_id);
+    let outcome = tokio::time::timeout(
+        FIXTURE_CASE_TIMEOUT,
+        run_map_session(
+            &cfg,
+            &auth,
+            &bootstrap,
+            &mut map,
+            None,
+            1,
+            None,
+            &mut command_rx,
+            &events,
+            None,
+            &mut pending,
+        ),
+    )
+    .await;
+    fake.abort();
+    assert!(
+        fake.await.unwrap_err().is_cancelled(),
+        "fake map server panicked"
+    );
+    assert!(outcome
+        .expect("queued mark-seen must resume when its late table arrives")
+        .is_ok());
+    let sent = packets.lock().unwrap();
+    assert_eq!(sent.len(), 1);
+    let body = &sent[0];
+    assert_eq!(
+        u32::from_le_bytes(body[..4].try_into().unwrap()),
+        FIXTURE_PLAYER_PINNED
+    );
+    assert_eq!(u16::from_le_bytes(body[68..70].try_into().unwrap()), 1024);
+    assert_eq!(u16::from_le_bytes(body[70..72].try_into().unwrap()), 3);
+    let flags: [u32; decode::ScenarioItem::WORDS] =
+        std::array::from_fn(|i| u32::from_le_bytes(body[4 + i * 4..8 + i * 4].try_into().unwrap()));
+    assert_eq!(
+        decode::ScenarioItem::ids_from_flags(3, &flags),
+        [1738, 1740]
+    );
+    let mut local_seen = false;
+    while let Ok(event) = event_rx.try_recv() {
+        if let AgentEvent::KeyItemsUpdated {
+            table_index: 3,
+            seen_ids,
+            ..
+        } = event
+        {
+            local_seen |= seen_ids == [1738, 1740];
+        }
+    }
+    assert!(
+        local_seen,
+        "successful send must publish the updated local seen state"
+    );
 }

@@ -72,8 +72,34 @@ All 898 native library tests and strict Clippy passed.
 Plugin omission and unrelated-menu checks also passed.
 The trial exited normally and restored the original fixture exactly.
 
-Interrupted-detail persistence remains incorrect.
-The diagnostic log records mark-seen being skipped because the new session's key-item table had not arrived.
+The intermediate cleanup replay still lost interrupted-detail persistence.
+Its diagnostic log records mark-seen being skipped because the new session's key-item table had not arrived.
 The UI had already retired the queued request.
-Root cursor retention also differs and remains outside this pane-cleanup correction.
-Corrected trial evidence is in `artifacts/input-acceptance-20261105/keyitems/corrected-zone-native/validation.json`.
+Root cursor retention also differs and remains outside the pane-cleanup correction.
+That trial is recorded in `artifacts/input-acceptance-20261105/keyitems/corrected-zone-native/validation.json`.
+
+## Character-session retry
+
+The character session now retains accepted mark-seen requests across map reconnects.
+It deduplicates IDs per table and waits for current table data, self identity, and event readiness.
+Ready updates join the existing keepalive datagram.
+A successful send commits local seen flags and publishes the existing `KeyItemsUpdated` event.
+Failed sends retain the requests; terminal character-session exit discards them.
+This local publication is separate from a server acknowledgement.
+KeyItemsUiPlugin remains the sole viewed-ID publisher; its queue and character-isolation contracts remain unchanged.
+
+The corrected executable SHA256 is `5ed1c464224bb5619bae61acc2c6008f703dfc8cba44fc9fb40901b771d7592f`.
+A fresh native replay started with the byte-identical reference fixture and the same local server image, `3177d4f6aeff`.
+Confirmation interruption left warrior unseen.
+Detail interruption preserved warrior as seen while leaving the other five gestures unseen.
+Both transitions closed all menus to the world.
+After normal shutdown, exactly byte 473 changed from 0 to 4, matching the reference trial.
+The trial restored the original opaque blob, GM level, and pose exactly; inventory remained unchanged.
+
+The session suite passed 646 tests, with one existing ignored test; all 898 native library tests passed.
+Strict session and native Clippy passed.
+An encrypted loopback map fixture delayed the authoritative table, then observed one update preserving previously seen bits.
+Pure session checks cover readiness, unsuccessful-send retry, successful retirement, table isolation, and character-session replacement.
+Existing installed-plugin checks cover queue backpressure, closed receivers, and character reentry.
+These checks do not establish exact reference publication timing, raw packet-count parity, or rendered account-switch acceptance.
+Evidence is in `artifacts/input-acceptance-20261105/keyitems/corrected-seen-native/validation.json`.
