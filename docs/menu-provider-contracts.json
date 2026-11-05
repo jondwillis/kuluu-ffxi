@@ -1,0 +1,37 @@
+{
+  "bead": "kuluu-next-7m8.30.1",
+  "scope": "Independent provider data contracts for Missions,Quests andViewHouse;runtime integration remains open.",
+  "classification": "Host architecture with no original-game counterpart. No reference behavior or parity claim.",
+  "source": {
+    "base": "bfffb14",
+    "classification": "Independent host data contracts only;no runtime installation or observable game behavior change.",
+    "source_sha256": {
+      "kuluu-render/src/hud/mod.rs": "563fb5691f0e6467cc10859a758cefc84845de581677042d0476f8013cb2952a",
+      "kuluu-render/src/hud/menu_navigation.rs": "3ca225479671f1d9dfc2a88dc07023d61433f79cac9ca9f837b66921af265071"
+    }
+  },
+  "contract": [
+    "one declared owner perknownroute",
+    "atomic owner/duplicate-row validation",
+    "stable row/page identity andgeneration-bound resolution",
+    "disabled/stale/missing row rejection",
+    "idempotent unchangedprojection preserves queuedselection",
+    "changed/cleared/replaced projection neverreuseskeys",
+    "domain actions are returned assemantic data,neverexecuted bystore"
+  ],
+  "tests": {
+    "passed": 8,
+    "failed": 0,
+    "evidence": "artifacts/menu-navigation-contracts-20261105/provider-tests.log",
+    "strict_renderer_library_clippy": "artifacts/menu-navigation-contracts-20261105/provider-clippy.log"
+  },
+  "runtime": "Only the public Rust module is exported. No plugin,system,resource instance,input consumer,menu route orgamecommand is registered. Existing native binary09b14079 is byte-unchanged.",
+  "limits": [
+    "MenuNavigationPlugin andLegacyMenuAdapter integration are notimplemented bythisslice.",
+    "The coordinator mustcheck theactivepage andclearprojections oncontextboundaries;store resolution alone isnotactive-pageownership.",
+    "Navigation,cancellation,consumedinput,rowselectionpolicy andpresentation remain futureintegration acceptance.",
+    "Provider IDs areprogramming ownershiplabels,notsecuritycredentials."
+  ],
+  "comments": "Own/subagentcomments reviewed againstcommentpolicy;they describehostcontracts withoutretailattribution.",
+  "resources": "Tests25535 andClippy3352 terminal0;no client/account/server mutation held."
+}
