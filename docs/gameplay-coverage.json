@@ -571,6 +571,34 @@
       "coverage": "Ordinary solo melee, natural victory/EXP/spoils, inventory reconciliation and healing.",
       "evidence": "docs/solo-combat-loop-observations.json",
       "limits": "No fresh native paired fight. All26 tracked gameplay tables restored; untracked restore-trigger effects remain unproven in6asw.1."
+    },
+    {
+      "id": "G7A/G7B/G7C",
+      "bead": "kuluu-next-zdd.27.7",
+      "coverage": "Mapped all 15 storage selector frames. Manual reorder in Items and storage changed the same Inventory display order in both directions.",
+      "evidence": "docs/storage-art-order-observations.json",
+      "limits": "Auto ordering, other containers, pointer timing and matched native presentation remain open."
+    },
+    {
+      "id": "Locker refusal callback",
+      "bead": "kuluu-next-zdd.27.8",
+      "coverage": "Identified the local message path for a refused Locker opening in the original executable.",
+      "evidence": "docs/storage-opening-feedback-observations.json",
+      "limits": "Moogle dialogue, duplicate server feedback, filtering and exact timing remain open."
+    },
+    {
+      "id": "Adoulin projection",
+      "bead": "kuluu-next-5syp",
+      "coverage": "At progress 110 with flags clear, source-ordered Adoulin rows explain the observed current and completed entries. Duplicate progress IDs retain distinct row identities.",
+      "evidence": "docs/journal-adoulin-projection-observations.json",
+      "limits": "Special sentinel and flag transitions lack matched live captures. Other categories require separate contracts."
+    },
+    {
+      "id": "Aht Urhgan projection",
+      "bead": "kuluu-next-5syp",
+      "coverage": "Current progress selects a metadata row. Zero selects the first row. A separate bitmap indexes completed rows.",
+      "evidence": "docs/journal-aht-urhgan-observations.json",
+      "limits": "Only the current-zero, empty-completion case has a correlated rendered capture. Nonzero transitions require observation."
     }
   ],
   "resource_audit": {
