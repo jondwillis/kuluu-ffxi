@@ -1,0 +1,60 @@
+{
+  "batch": "G2",
+  "observation_bead": "kuluu-next-7m8.30.1.1",
+  "implementation_bead": "kuluu-next-7m8.30.1",
+  "identity": "identity.json",
+  "settings": [
+    "profile.json",
+    "effective-settings.json"
+  ],
+  "scope": "Original outside-house WAR1 Readability, zone231, no target, root navigation and safeConfig opening. No configuration values changed.",
+  "tolerance_predefined": "Exact selected semantic row/page and parent; no timing or pixel parity claim. Pointer mapping/edge tolerance is not satisfied.",
+  "verified": [
+    {
+      "scenario": "Search paging",
+      "inputs": "03-root Status; eight Down ->04-search; Right ->05-opposite-page; Left ->06-return-search",
+      "observed": "menuwind/Search -> socialme/Current Time -> menuwind/Search.",
+      "help": "Current Time: Display current time in Vana'diel and on Earth. Also toggles the on-screen clock and weekday display."
+    },
+    {
+      "scenario": "Completed Config click and cancel",
+      "inputs": "Second root page CurrentTime; CUA Raise then completed120ms leftclick at app image2415,380; Escape.",
+      "observed": "configwi atGameplay (09-config-released); Escape restores socialme/Config. The restored root is captured in10-pointer-limits.",
+      "help": "RootConfig: Change the game's options.; Config screen: Adjust in-game settings exclusive to FINAL FANTASY XI."
+    },
+    {
+      "scenario": "Normal world root wrap",
+      "inputs": "14-status; Up ->15-status-up; Down ->16-map-down",
+      "observed": "menuwind/Status -> menuwind/Map row12 -> menuwind/Status."
+    },
+    {
+      "scenario": "Dismiss/reopen/cancel fromStatus",
+      "inputs": "16-map-down Status; Escape ->17-dismiss-status; minus ->18-reopen-status; Escape ->19-cancel",
+      "observed": "world -> menuwind/Status -> world."
+    }
+  ],
+  "not_established": [
+    "Purehover selection policy: supported CUA API exposes no move-only method.",
+    "Button-down versus release activation; screenshot requests serialize after click completion.",
+    "No-double-activation policy: completed click reached oneConfig surface, but separate edges were not observed.",
+    "Exact pointer coordinate transform: app2560x1504 capture includes title; control1280x720 excludes title.",
+    "Initial click attempts with uncertain foreground/delivery leftroot unchanged; do not specify reference behavior from them.",
+    "General root reopen policy: capture12 reopenedParty afterConfig dismissal; not generalized or reproduced.",
+    "No general plugin composition/fidelity closure follows from these cases."
+  ],
+  "excluded_or_mislabeled": [
+    "00-world captured downloading transition; use03 and later settled frames for visiblebaseline.",
+    "01-root is actually F10 NPCtarget; cleared with02.",
+    "13-wrap-up is Abilities fromParty, not boundarywrapping; use14\u201316.",
+    "30secCUAhold request timedout/reset; no held-phase evidence.",
+    "8secconcurrentclick/screenshot capture completed afterclick: start1793899869268,end1793899878163,capture1793899881024. Cannot labelpressed."
+  ],
+  "acceptance_checks": [
+    "Replay exactSearchRightLeft selectedrows.",
+    "ReplayStatusUpMapDownStatus in outside-house context.",
+    "ReplaycompletedConfigopeningatGameplay and Escape retainedConfig.",
+    "Keep legacy pointerpolicy until missinghover/edges are canonically observed.",
+    "Compare native before bfffb14 and after with savedLow settings; minimal-ui is not a matched appearance baseline."
+  ],
+  "cleanup": "Normal exit0; exact PID33624 absent; account1003 offline; character and inventory unchanged. Guarded wrapper reports STATE_UNCHANGED."
+}

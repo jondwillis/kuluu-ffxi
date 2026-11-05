@@ -1,0 +1,539 @@
+{
+  "snapshot_date": "2026-11-05",
+  "snapshot_commit": "60f561397cace63a3d18cadc7577f98226090729",
+  "inventory_bead": "kuluu-next-8neb",
+  "goal": "Broadened reference discovery and breadth-first main player experience",
+  "scope": "Static current-source and durable evidence inventory; no new live gameplay acceptance is implied. Beads owns task status and priority.",
+  "terms": {
+    "implemented": "Native source path exists; not necessarily complete or reference verified.",
+    "recorded": "Specific identified evidence exists; scope and drift must be checked before reuse.",
+    "unverified": "Not established by this review; not proof of no implementation.",
+    "missing": "Explicit inert/unimplemented route was inspected."
+  },
+  "web_taxonomy_only": [
+    {
+      "url": "https://www.playonline.com/ff11us/guide/system/quests.html",
+      "use": "Quest/mission/conquest category breadth."
+    },
+    {
+      "url": "https://www.playonline.com/ff11eu/guide/system/other.html",
+      "use": "Transportation/trade/AH/bazaar/crafting/fishing category breadth."
+    },
+    {
+      "url": "https://www.finalfantasyxi.com/na/",
+      "use": "Battle/jobs/Trust and side-activity breadth."
+    }
+  ],
+  "areas": [
+    {
+      "id": "access",
+      "area": "Install, login, character and zone entry",
+      "native_implementation": "Native launcher/install/login/character selection and creation paths exist.",
+      "recorded_evidence": "Recorded local-server exact-name launches and zone readiness; creation UI is not proof of all creation/error cases.",
+      "evidence_paths": [
+        "docs/launcher-control-verification.md",
+        "kuluu-session/tests/play_lifecycle.rs",
+        "kuluu-session/tests/zone_change.rs"
+      ],
+      "remaining": "Cross-server and retail compatibility; exhaustive creation and reconnect flows.",
+      "beads": [
+        "kuluu-next-7m8.27"
+      ]
+    },
+    {
+      "id": "world",
+      "area": "Walk, camera, zones and world readability",
+      "native_implementation": "World rendering, movement, targeting, zone transitions and collision are implemented.",
+      "recorded_evidence": "Repeated scoped camera/terrain captures and original-binary terrain oracles; current integration remains open.",
+      "evidence_paths": [
+        "docs/first-person-eye-pose.md",
+        "docs/actor-arrival.md"
+      ],
+      "remaining": "Mouse regression, integrated traversal, actor readiness, broad combat camera and transport coverage.",
+      "beads": [
+        "kuluu-next-0cy",
+        "kuluu-next-0cy.4",
+        "kuluu-next-lg9",
+        "kuluu-next-39np"
+      ]
+    },
+    {
+      "id": "inventory",
+      "area": "Items and equipment",
+      "native_implementation": "Inventory navigation, equipment grids, containers, use/move/drop paths and metadata presentation exist.",
+      "recorded_evidence": "Extensive bounded paired equipment/item observations, pointer/cancel/order/wardrobe and stat cases.",
+      "evidence_paths": [
+        "docs/ui-menu-inventory.md",
+        "docs/equipment-ordering.md",
+        "docs/equipment-status.md"
+      ],
+      "remaining": "Every item/use/error/stack case; remaining shared-dispatch/plugin composition.",
+      "beads": [
+        "kuluu-next-7m8.26",
+        "kuluu-next-7m8.9.3"
+      ]
+    },
+    {
+      "id": "combat",
+      "area": "Combat, magic and abilities",
+      "native_implementation": "Engage/disengage, ActionKind casts/job abilities/weapon skills, dynamic lists and authoritative result handling exist.",
+      "recorded_evidence": "Fresh G1A paired WAR1 action-menu evidence verifies missing native Magic/Abilities category selectors. No ability/spell was activated; actual fight acceptance remains open.",
+      "evidence_paths": [
+        "kuluu/src/view_native/text_input/target_action.rs",
+        "kuluu-render/src/hud/action_model.rs",
+        "kuluu-session/tests/action_dispatch.rs",
+        "artifacts/camera-combat-20261029/verification.json",
+        "artifacts/gameplay-breadth-20261105/G1A-reference/observable-spec.json"
+      ],
+      "remaining": "End-to-end fight, available actions, damage/interrupt/failure feedback, loot and recovery need a dedicated canonical acceptance record.",
+      "beads": [
+        "kuluu-next-6asw",
+        "kuluu-next-7m8.13",
+        "kuluu-next-7m8.9.15",
+        "kuluu-next-zdd.29"
+      ]
+    },
+    {
+      "id": "progress",
+      "area": "EXP, levels, jobs, skills and status",
+      "native_implementation": "Vitals/stats/skills/status pages and ChangeJob/OpenMogMenu session paths exist.",
+      "recorded_evidence": "Paired sampled Status/Equipment skill/stat/currency cases; contextual Mog House work is in progress.",
+      "evidence_paths": [
+        "docs/ui-menu-inventory.md",
+        "kuluu-session/src/state.rs"
+      ],
+      "remaining": "Level-up loop, job change/subjob progression and broad nonzero/capped states are not established by those samples.",
+      "beads": [
+        "kuluu-next-zdd.9",
+        "kuluu-next-m6re",
+        "kuluu-next-6asw"
+      ]
+    },
+    {
+      "id": "story",
+      "area": "NPC dialogue, quests, missions and RoE",
+      "native_implementation": "NPC dialogue/event VM/choice paths exist. Missions/Quests root screens remain disabled.",
+      "recorded_evidence": "Fresh canonical journal category/list openings and bounded native NPC event input evidence.",
+      "evidence_paths": [
+        "artifacts/fidelity-survey-20261104/journals-reference/observable-spec.json",
+        "kuluu-session/tests/bastok_intro_live.rs"
+      ],
+      "remaining": "Authoritative journal provider, usable native journal browse, objective activation and full story progression.",
+      "beads": [
+        "kuluu-next-zdd.26",
+        "kuluu-next-5syp",
+        "kuluu-next-7m8.25"
+      ]
+    },
+    {
+      "id": "party",
+      "area": "Party and alliance play",
+      "native_implementation": "PartyInteractionPlugin supports slash invite/join/decline/leave/breakup; roster HUD exists. Party submenu action rows remain inert.",
+      "recorded_evidence": "Fresh paired two-character membership and corrected empty-roster cleanup.",
+      "evidence_paths": [
+        "docs/party-membership-observations.md"
+      ],
+      "remaining": "Party menu actions, alliances, battle cooperation and out-of-zone variants.",
+      "beads": [
+        "kuluu-next-zdd.6",
+        "kuluu-next-7m8.30.6",
+        "kuluu-next-7m8.9.6"
+      ]
+    },
+    {
+      "id": "social",
+      "area": "Chat, search and linkshells",
+      "native_implementation": "Chat/tell/emotes exist; player Search has criteria shell without editors/queries; Linkshell root is disabled.",
+      "recorded_evidence": "Native chat boundary fixes, fresh Name/Job/Level reference search contracts, empty Linkshell reference view.",
+      "evidence_paths": [
+        "artifacts/fidelity-survey-20261104/search-reference/observable-spec.json",
+        "artifacts/fidelity-survey-20261104/search-query-reference/observable-spec.json",
+        "artifacts/fidelity-survey-20261104/remaining-roots-reference/observable-spec.json"
+      ],
+      "remaining": "Player Search implementation, equipped Linkshell/member actions, remaining Communication and non-ASCII behavior.",
+      "beads": [
+        "kuluu-next-zdd.7",
+        "kuluu-next-03q",
+        "kuluu-next-29v"
+      ]
+    },
+    {
+      "id": "trust",
+      "area": "Trust, pets and companions",
+      "native_implementation": "Pet/action/mount data paths and generic spell machinery exist; target-action Trust activation is explicitly unimplemented.",
+      "recorded_evidence": "Fresh G1A self-context opens Trust empty list in reference; native self context omits Trust. Populated summon/pet gameplay remains unverified.",
+      "evidence_paths": [
+        "kuluu/src/view_native/text_input/target_action.rs",
+        "kuluu-render/src/hud/action_model.rs"
+      ],
+      "remaining": "Trust availability/summon/party/cleanup and job-specific pet commands require canonical scenarios.",
+      "beads": [
+        "kuluu-next-1fs",
+        "kuluu-next-6asw"
+      ]
+    },
+    {
+      "id": "trade",
+      "area": "NPC and player trading",
+      "native_implementation": "TradeUiPlugin submits live offers, gil/items, lock, cancel and completion.",
+      "recorded_evidence": "Bounded paired two-player trades plus native corrective evidence and contextual variants.",
+      "evidence_paths": [
+        "docs/ui-menu-inventory.md",
+        "artifacts/zdd21-player-trade-20261031/findings.md"
+      ],
+      "remaining": "All stacks/target variants, zone timing and failures are not universally verified.",
+      "beads": [
+        "kuluu-next-7m8.31"
+      ]
+    },
+    {
+      "id": "economy",
+      "area": "Vendors, auction, bazaar and delivery",
+      "native_implementation": "Shop buy/sell, AH categories/search/bid/sell/history, other-player bazaar and delivery paths exist. Own Bazaar root remains disabled.",
+      "recorded_evidence": "Shop confirmation correction and fresh paired shop/delivery zone/logout checks; earlier AH/trade probes and reference own-Bazaar browse.",
+      "evidence_paths": [
+        "docs/vendor-shop-observations.md",
+        "docs/shop-lifecycle-verification.json",
+        "docs/delivery-lifecycle-verification.json",
+        "artifacts/fidelity-survey-20261104/region-bazaar-reference/observable-spec.json"
+      ],
+      "remaining": "AH Sales Status/fee/sequencing branches, populated delivery variants, own Bazaar publication and presentation.",
+      "beads": [
+        "kuluu-next-dy6",
+        "kuluu-next-maa",
+        "kuluu-next-7m8.9.8",
+        "kuluu-next-7m8.9.10"
+      ]
+    },
+    {
+      "id": "house",
+      "area": "Mog House, storage and job access",
+      "native_implementation": "Session local-house/change-job commands exist. Contextual Mog House root/action/cancel correction committed c153d0a with scoped paired evidence. View House remains disabled.",
+      "recorded_evidence": "Fresh empty/populated outside Safe, own-house panes and one coupon deposit/retrieve reference contract.",
+      "evidence_paths": [
+        "artifacts/fidelity-survey-20261104/viewhouse-inside-reference/observable-spec.json",
+        "artifacts/fidelity-survey-20261104/viewhouse-transfer-reference/observable-spec.json"
+      ],
+      "remaining": "Native View House storage browse, broad transfer/eligibility/error cases, myroom presentation and full job/gardening/layout workflows.",
+      "beads": [
+        "kuluu-next-zdd.27",
+        "kuluu-next-m6re"
+      ]
+    },
+    {
+      "id": "loot-recovery",
+      "area": "Treasure, death, Raise and recovery",
+      "native_implementation": "Treasure lot/pass commands/HUD and death/Home Point/Raise/Tractor paths exist.",
+      "recorded_evidence": "Bounded paired Raise/Tractor prompt and KO input fixes; lot/pass source is not a verified full loot loop.",
+      "evidence_paths": [
+        "kuluu-session/src/state.rs",
+        "docs/ui-menu-inventory.md"
+      ],
+      "remaining": "Fight spoils/EXP/inventory reconciliation, party lot/pass and post-death gameplay loop.",
+      "beads": [
+        "kuluu-next-6asw",
+        "kuluu-next-7m8.9.12",
+        "kuluu-next-7m8.9.16"
+      ]
+    },
+    {
+      "id": "macros",
+      "area": "Macros and repeated-action controls",
+      "native_implementation": "Book/set/editor, save, clipboard and keyboard bar execution exist.",
+      "recorded_evidence": "Bounded macro editor and keyboard execution observations.",
+      "evidence_paths": [
+        "docs/ui-menu-inventory.md"
+      ],
+      "remaining": "Multi-line timing, substitutions, book/set options and physical gamepad trigger behavior.",
+      "beads": [
+        "kuluu-next-zdd.20"
+      ]
+    },
+    {
+      "id": "navigation",
+      "area": "Maps and transportation",
+      "native_implementation": "Map/Wide Scan/change-map/markers, zone/mount/rental/session paths exist.",
+      "recorded_evidence": "Scoped maps, zoneline tests and rental harness source; harness presence is not a successful current live run.",
+      "evidence_paths": [
+        "kuluu-session/tests/chocobo_rental_live.rs",
+        "docs/ui-menu-inventory.md"
+      ],
+      "remaining": "Ferries/airships, broad Home Point/teleport/chocobo/mount trips and map transitions.",
+      "beads": [
+        "kuluu-next-7m8.20"
+      ]
+    },
+    {
+      "id": "craft",
+      "area": "Crafting, gathering and fishing",
+      "native_implementation": "Fishing has a native state machine and multiple fresh canonical direction/recovery observations. Synthesis root is disabled.",
+      "recorded_evidence": "Empty crystal/history reference UI plus substantial but scoped fishing contract work.",
+      "evidence_paths": [
+        "docs/fishing-contract-audit.json",
+        "artifacts/fidelity-survey-20261104/remaining-roots-reference/observable-spec.json"
+      ],
+      "remaining": "Usable synthesis, recipes/success/failure, gathering and full fishing state/presentation acceptance.",
+      "beads": [
+        "kuluu-next-dwfc.2",
+        "kuluu-next-7m8.9.13"
+      ]
+    },
+    {
+      "id": "worldsystems",
+      "area": "Regions and advanced content",
+      "native_implementation": "Region Info root is disabled; server event/battle primitives may serve advanced content without dedicated acceptance.",
+      "recorded_evidence": "Four initial reference region pages; Campaign populated response remained loading.",
+      "evidence_paths": [
+        "artifacts/fidelity-survey-20261104/region-bazaar-reference/observable-spec.json"
+      ],
+      "remaining": "Conquest/Campaign/Besieged/Colonization interactions, instances/endgame/PvP and advanced job systems are unverified, not presumed missing implementations.",
+      "beads": [
+        "kuluu-next-zdd.23"
+      ]
+    }
+  ],
+  "priority_policy": [
+    "P1: missing core workflow slices and concrete primary input/movement/actor-readiness blockers; canonical observations that unblock them.",
+    "P2: social/search/macros, cross-screen feedback and readable HUD, broad environment correctness, targeted canonical contract work.",
+    "P3: narrow geometric/typographic/light refinements, rare content branches, further fishing depth and broad audits without an immediate gameplay consumer.",
+    "Existing release/provenance gates remain mandatory; changing scheduling priority does not permit publication or waive evidence.",
+    "Preserve active claims and completed work. Extract only the shared plugin contracts needed by the next feature slice; avoid an all-system refactor prerequisite."
+  ],
+  "new_beads": {
+    "loop": "kuluu-next-6asw",
+    "journals": "kuluu-next-zdd.26",
+    "journal-data": "kuluu-next-5syp",
+    "storage": "kuluu-next-zdd.27",
+    "action-menu-categories": "kuluu-next-zdd.29"
+  },
+  "priority_change_record": "../artifacts/gameplay-breadth-20261105/priority-changes.json",
+  "no_fidelity_score": true,
+  "priority_changes": [
+    {
+      "id": "kuluu-next-7m8.30",
+      "before": 2,
+      "after": 1,
+      "reason": "Breadth foundation: shared main-menu composition enables multiple missing workflows.",
+      "status": "open"
+    },
+    {
+      "id": "kuluu-next-7m8.30.1",
+      "before": 2,
+      "after": 1,
+      "reason": "Implement the minimum shared navigation/provider contracts needed by journal/storage slices; avoid waiting for an unrelated whole-menu refactor.",
+      "status": "open"
+    },
+    {
+      "id": "kuluu-next-zdd",
+      "before": 2,
+      "after": 1,
+      "reason": "Main-menu capability breadth is now the leading feature milestone; do not substitute visible inert rows for usability.",
+      "status": "open"
+    },
+    {
+      "id": "kuluu-next-zdd.23",
+      "before": 2,
+      "after": 1,
+      "reason": "Existing observations directly unblock journal and storage slices; resolve their targeted evidence gaps before surveying low-impact roots.",
+      "status": "open"
+    },
+    {
+      "id": "kuluu-next-m6re",
+      "before": 2,
+      "after": 1,
+      "reason": "Contextual Mog House opening is an active, high-reach main-menu slice; preserve current owner/work.",
+      "status": "in_progress"
+    },
+    {
+      "id": "kuluu-next-zdd.6",
+      "before": 3,
+      "after": 2,
+      "reason": "Social workflow breadth after core menus. Existing slash invite/join works; observe and enable menu actions in small branches.",
+      "status": "open"
+    },
+    {
+      "id": "kuluu-next-zdd.7",
+      "before": 3,
+      "after": 2,
+      "reason": "Search broadens social discovery but follows main-loop/journal/storage basics; existing editor/query contracts are reusable.",
+      "status": "open"
+    },
+    {
+      "id": "kuluu-next-zdd.20",
+      "before": 3,
+      "after": 2,
+      "reason": "Macro usability spans jobs and repeated play; prefer usable execution branches over small visual polish.",
+      "status": "open"
+    },
+    {
+      "id": "kuluu-next-1fs",
+      "before": 3,
+      "after": 2,
+      "reason": "Trust entry and ordinary /trade routing enable common player workflows; distinguish menu visibility from actual Trust summoning.",
+      "status": "open"
+    },
+    {
+      "id": "kuluu-next-dwfc",
+      "before": 1,
+      "after": 2,
+      "reason": "Canonical evidence policy remains mandatory. Whole-repository audit completion is not a blanket blocker for a narrowly evidenced gameplay slice.",
+      "status": "open"
+    },
+    {
+      "id": "kuluu-next-dwfc.3",
+      "before": 3,
+      "after": 2,
+      "reason": "Prioritize event/dialogue contracts exercised by early NPC/journal gameplay; audit the rest later.",
+      "status": "open"
+    },
+    {
+      "id": "kuluu-next-dwfc.6",
+      "before": 3,
+      "after": 2,
+      "reason": "Prioritize target/action/progress/session contracts needed by the main loop; retain exact evidence gates.",
+      "status": "open"
+    },
+    {
+      "id": "kuluu-next-dwfc.9",
+      "before": 3,
+      "after": 2,
+      "reason": "Prioritize currently missing main-menu and core action contracts before rare UI branches.",
+      "status": "open"
+    },
+    {
+      "id": "kuluu-next-wws.16",
+      "before": 1,
+      "after": 2,
+      "reason": "Retain measured first-person work; broad usability and missing workflows precede precise eye geometry.",
+      "status": "in_progress"
+    },
+    {
+      "id": "kuluu-next-wws.16.3",
+      "before": 1,
+      "after": 2,
+      "reason": "Target-anchor fidelity remains valuable but follows core interaction/visual readiness.",
+      "status": "in_progress"
+    },
+    {
+      "id": "kuluu-next-wws.16.3.1",
+      "before": 1,
+      "after": 3,
+      "reason": "Small equipped-NPC idle-pose anchor residual is localized polish, not a first playable-loop blocker.",
+      "status": "in_progress"
+    },
+    {
+      "id": "kuluu-next-wws.15",
+      "before": 1,
+      "after": 2,
+      "reason": "Keep camera return correctness work; precise nonlinear settling follows broad player usability.",
+      "status": "in_progress"
+    },
+    {
+      "id": "kuluu-next-wws.10",
+      "before": 1,
+      "after": 2,
+      "reason": "Focus/slack fidelity follows broad playable workflows; preserve current evidence and implementation.",
+      "status": "in_progress"
+    },
+    {
+      "id": "kuluu-next-wws.7",
+      "before": 1,
+      "after": 2,
+      "reason": "Normal-settings cleanup follows primary input/navigation blockers.",
+      "status": "in_progress"
+    },
+    {
+      "id": "kuluu-next-esh.4",
+      "before": 2,
+      "after": 3,
+      "reason": "Precise moon elevation is localized visual fidelity; world readability and player workflows precede it.",
+      "status": "open"
+    },
+    {
+      "id": "kuluu-next-esh.5",
+      "before": 2,
+      "after": 3,
+      "reason": "Celestial glow-channel matching is later polish; broad weather/lighting correctness remains separate.",
+      "status": "open"
+    },
+    {
+      "id": "kuluu-next-7ox.1",
+      "before": 2,
+      "after": 3,
+      "reason": "Rare ship-event discovery follows common gameplay; preserve independently verified idle-flicker correction.",
+      "status": "open"
+    },
+    {
+      "id": "kuluu-next-b9m5",
+      "before": 2,
+      "after": 3,
+      "reason": "Italic entity-name fidelity follows legibility, targeting and complete actor arrival.",
+      "status": "in_progress"
+    },
+    {
+      "id": "kuluu-next-dwfc.2",
+      "before": 2,
+      "after": 3,
+      "reason": "Further fishing depth follows main menus and core gameplay; preserve existing fishing corrections and canonical gates.",
+      "status": "open"
+    },
+    {
+      "id": "kuluu-next-7m8.9.13",
+      "before": 2,
+      "after": 3,
+      "reason": "Fishing presentation extraction is later breadth work; current input and evidence remain intact.",
+      "status": "open"
+    },
+    {
+      "id": "kuluu-next-7m8.30.7",
+      "before": 2,
+      "after": 3,
+      "reason": "Fishing command extraction follows primary menu feature slices.",
+      "status": "open"
+    },
+    {
+      "id": "kuluu-next-7m8.9.17",
+      "before": 2,
+      "after": 3,
+      "reason": "Fishing eligibility extraction follows first playable-loop and core menu work.",
+      "status": "open"
+    },
+    {
+      "id": "kuluu-next-8d5l",
+      "before": 1,
+      "after": 2,
+      "reason": "Packaging notices remain mandatory before distribution; this release gate is separate from gameplay breadth scheduling.",
+      "status": "open"
+    }
+  ],
+  "broadened_discovery_batches": [
+    {
+      "id": "G1A",
+      "bead": "kuluu-next-6asw",
+      "scope": "WAR1 Magic/Abilities and self-context reference/native functional comparisons captured; both sessions normally exited, exact state/inventory/settings unchanged. Physical layout/pixel/timing and real battle acceptance unverified.",
+      "evidence": "../artifacts/gameplay-breadth-20261105/G1A-reference/observable-spec.json"
+    },
+    {
+      "id": "G1B",
+      "bead": "kuluu-next-6asw",
+      "scope": "Field target/engage/damage/loot/recovery; not yet executed. Declare fixture and restoration plan before driving."
+    },
+    {
+      "id": "G2",
+      "bead": "kuluu-next-5syp",
+      "scope": "Authoritative mission/quest progress and category/list mapping; not yet executed."
+    },
+    {
+      "id": "G2",
+      "coverage": "Search paging; normal-world rootwrap; Config completedclick/cancel.",
+      "evidence": "artifacts/gameplay-breadth-20261105/G2-reference/observable-spec.json",
+      "limits": "Purehover and separatepressed/released phases unavailable. Coveredkeyboard work handedoff; pointer evidence remainsopen in7m8.30.1.1."
+    }
+  ],
+  "resource_audit": {
+    "bead": "kuluu-next-t9qt",
+    "profile": "minimal-ui default Minimum30FPS; --graphics-profile saved for matched3D/timing cases",
+    "evidence": "docs/native-resource-audit.json",
+    "limits": "Optimization improvement unmeasured; frame-time and usefulCPUprofiling remainopen."
+  }
+}

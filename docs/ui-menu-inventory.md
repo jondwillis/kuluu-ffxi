@@ -58,10 +58,10 @@ Feature input also has dedicated owners, including `TradeUiPlugin` and `MacroInp
 | --- | --- | --- | --- |
 | 1 / 1 | Status | Partial: Profile, Job Levels, Combat/Craft Skills, Currencies, and Play Time paths exist; advanced cases remain open | `status_panel.rs`; `zdd.9` |
 | 1 / 2 | Equipment | Implemented equipment grid, slot selection, equippable list | `equipment_screen.rs`, `item_ui.rs`; `7m8.26` |
-| 1 / 3 | Magic | Implemented dynamic spell lists and subtarget dispatch; full reference coverage unverified | `menu.rs`, `action_model.rs`; `7m8.13`, `7m8.26` |
+| 1 / 3 | Magic | Flat spell list and dispatch exist; fresh paired evidence shows the eight-category reference selector is missing | `menu.rs`, `action_model.rs`; `zdd.29`, `7m8.13` |
 | 1 / 4 | Items | Implemented inventory, item context, quantity, use, move, and drop surfaces | `item_screen.rs`, `item_detail.rs`; `7m8.26` |
 | 1 / 5 | Synthesis | Verified inert; reference opens empty crystal selector and History | `zdd.23.3` |
-| 1 / 6 | Abilities | Implemented dynamic job, weapon, pet, ranged, and mount actions; coverage depends on state | `action_model.rs`, `menu.rs`; `7m8.13` |
+| 1 / 6 | Abilities | Action paths exist; native root combines actions instead of the six reference categories, including Job Traits | `action_model.rs`, `menu.rs`; `zdd.29`, `7m8.13` |
 | 1 / 7 | Party | Partial: observed submenu rows and help; rows are inert | `menu.rs`; `zdd.6`, `5te`, `5te.2` |
 | 1 / 8 | Trade | NPC and player trade paths exist; recorded player exchanges matched bounded reference scenarios | `trade.rs`, native `TradeUiPlugin`; `zdd.21`, `1s7` |
 | 1 / 9 | Search | Criteria shell exists; editors/queries are missing. Reference Name/Job/Level contracts include retained forms, empty results, and direct Job submission | `menu.rs`; `zdd.7` |
