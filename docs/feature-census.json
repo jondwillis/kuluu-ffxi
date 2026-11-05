@@ -450,7 +450,11 @@
     "docs/feature-census-commerce.json",
     "docs/feature-census-combat.json",
     "docs/feature-census-items.json",
-    "docs/feature-census-journals.json"
+    "docs/feature-census-journals.json",
+    "docs/feature-census-social.json",
+    "docs/feature-census-progression.json",
+    "docs/feature-census-craft.json",
+    "docs/feature-census-october-cure.json"
   ],
   "discovery_registers": [
     "docs/feature-census-menu-data.json",

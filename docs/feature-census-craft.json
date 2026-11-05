@@ -1,0 +1,324 @@
+{
+  "batch": "E3",
+  "bead": "kuluu-next-f6s0",
+  "schema_version": 1,
+  "identity": {
+    "current_baseline": "reference/baseline.json",
+    "historical_scope": "The documented fishing and synthesis captures predate the October game update. Revalidate their outcomes under October.",
+    "fishing_pin": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "fishing_dll_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+    "fishing_executable_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+    "fishing_setup": "Cleanup, local LSB with fishing enabled for the trial. Recorded effective baseline settings. Later controls trials read back Compact 2.",
+    "synthesis_identity": "See synth.provenance and adjacent identities for the distinct Synthesis fixture."
+  },
+  "sources": {
+    "synth": {
+      "path": "artifacts/fidelity-survey-20261104/remaining-roots-reference/observable-spec.json",
+      "sha256": "b75ea8425cdda3c7f21c6795aaab4773e57681d50afada34c544230fd272d8f0"
+    },
+    "fish": {
+      "path": "docs/fishing-input-observations.md",
+      "sha256": "1cf3cefa098c671d2ce047653b11fa25863308c77a9d2ea231908e9efc382f0f"
+    },
+    "shore": {
+      "path": "artifacts/input-acceptance-20261105/fishing/port-reference"
+    },
+    "equipment": {
+      "path": "artifacts/input-acceptance-20261105/fishing/target-reference/observable-spec.json",
+      "sha256": "2ac7190537825e174b23f6c59058a08dd999c6ca56b529e046b75ff011933f0f"
+    },
+    "input": {
+      "path": "artifacts/input-acceptance-20261105/fishing/controls-reference/observable-spec.json",
+      "sha256": "280ac7aba516740d1708d396e17f021ef735ed75593092ac497813a66b710659"
+    },
+    "confirm": {
+      "path": "artifacts/input-acceptance-20261105/fishing/cadence-reference/observable-spec.json",
+      "sha256": "b42104922dd4564d1007e044a90cef34e5b1f3de415c66af1553f1b95e30c590"
+    },
+    "zone": {
+      "path": "artifacts/input-acceptance-20261105/fishing/lifecycle-reference/observable-spec.json",
+      "sha256": "5bbbddd8119618adb190323eb151692c74e1b1f029724ecc319e162fa3467342"
+    },
+    "terminal": {
+      "path": "artifacts/input-acceptance-20261105/fishing/boundary-reference/observable-spec.json",
+      "sha256": "c73d1834c781ba55701da6ecab7dfbe86c3685d6e3b2acf9593c687b8952fd12"
+    },
+    "direction": {
+      "path": "docs/fishing-direction-live-observations.json",
+      "sha256": "c2c7df71e72465f9c3a0250d7ca61e0829e57be112f052b3cf78042d88394028"
+    },
+    "regen": {
+      "path": "docs/fishing-recovery-live-observations.json",
+      "sha256": "f17a8ffe38f34bb3ace1efe3a6a9294c3d45678b21fd9d37082b620da68fcabc"
+    },
+    "warning": {
+      "path": "docs/fishing-warning-observations.md",
+      "sha256": "13058077f2f145ded120024d7db909141eb146d9b1e0aee93ab1b7c32292b079"
+    },
+    "craft-data": {
+      "path": "docs/feature-census-menu-data.json",
+      "sha256": "002fbcad84df07f01aa05ae72aa3f6396eb4acd864a0c3ba8d361ad4ec9809f7"
+    },
+    "extra-data": {
+      "path": "docs/feature-census-menu-data-remainder.json",
+      "sha256": "15e958bac9f5b745425416a16b0d985f113a5ff7aa4c73ab3d6e114b6c95407a"
+    },
+    "coverage": {
+      "path": "docs/gameplay-coverage.json",
+      "sha256": "3ae07ff99e81338a726488e57bbe38eab75b3b1009829a656c7c09f41f8dbe6e"
+    },
+    "native-warning": {
+      "path": "docs/fishing-warning-verification.json",
+      "sha256": "fc7c70af0279d8c04c8908daa5a003ea14152df0e8afa0aa5c9dc32491d05c2e"
+    }
+  },
+  "observations": [
+    {
+      "id": "synthesis.root",
+      "sources": [
+        "synth"
+      ],
+      "trigger": "Commands page 1, Synthesis, Enter.",
+      "observed": "Crystal Synthesis starts selected. History is second.",
+      "outcome": "opened"
+    },
+    {
+      "id": "synthesis.empty-crystals",
+      "sources": [
+        "synth"
+      ],
+      "trigger": "Enter on Crystal Synthesis with six ordinary items in inventory.",
+      "observed": "The selector shows Items 0/30. Escape restores the synthesis menu. Exact eligibility remains unresolved.",
+      "outcome": "empty selector"
+    },
+    {
+      "id": "synthesis.empty-history",
+      "sources": [
+        "synth"
+      ],
+      "trigger": "Down, Enter on History.",
+      "observed": "Empty list beside eight ingredient slots, dim OK and Cancel, and options including Favorite/Unfavorite. Two Escapes return to Commands at Synthesis.",
+      "outcome": "empty history"
+    },
+    {
+      "id": "fishing.invalid-location",
+      "sources": [
+        "fish",
+        "terminal",
+        "equipment"
+      ],
+      "trigger": "Target Ailbeche at the rejected northern location. Submit /fish, including trials lacking a rod or bait.",
+      "observed": "Location refusal retains the target, panel and cursor. These locations establish refusal precedence only within these fixtures.",
+      "outcome": "refused"
+    },
+    {
+      "id": "fishing.missing-rod",
+      "sources": [
+        "input"
+      ],
+      "trigger": "Remove the ranged rod at the valid shore, select Gallijaux and submit /fish.",
+      "observed": "Missing-rod refusal clears the target, panel and cursor without starting fishing.",
+      "outcome": "refused"
+    },
+    {
+      "id": "fishing.missing-bait",
+      "sources": [
+        "equipment"
+      ],
+      "trigger": "Remove bait at the valid shore. Target Gallijaux and submit /fish.",
+      "observed": "Missing-bait refusal, idle, target cleared. One extra-argument attempt gave the same result.",
+      "outcome": "refused"
+    },
+    {
+      "id": "fishing.cast",
+      "sources": [
+        "fish",
+        "terminal"
+      ],
+      "trigger": "At the tested Port San d’Oria shore, equip the rod and bait, select Gallijaux and submit /fish.",
+      "observed": "Cast starts and clears targeting. F8 during the observed cast does not acquire an NPC.",
+      "outcome": "cast accepted"
+    },
+    {
+      "id": "fishing.busy",
+      "sources": [
+        "terminal"
+      ],
+      "trigger": "Submit /fish again during the original status-56 cast.",
+      "observed": "Busy refusal in chat. The existing cast continues to a real bite.",
+      "outcome": "refused"
+    },
+    {
+      "id": "fishing.no-catch",
+      "sources": [
+        "fish"
+      ],
+      "trigger": "Wait through an intervening cast.",
+      "observed": "The character caught nothing. That cast ended before the planned confirmation trial.",
+      "outcome": "no catch"
+    },
+    {
+      "id": "fishing.bite",
+      "sources": [
+        "shore",
+        "confirm"
+      ],
+      "trigger": "Wait for a server bite.",
+      "observed": "Red Fish bar and directional prompts during active status 57. A prompt occurred before Enter.",
+      "outcome": "bite"
+    },
+    {
+      "id": "fishing.reel",
+      "sources": [
+        "input",
+        "confirm",
+        "direction"
+      ],
+      "trigger": "During Compact 2 prompts, use keypad 4 for left or keypad 6 for right.",
+      "observed": "A matching reel response can shorten the bar. Correct and wrong golden responses have sampled numerical observations.",
+      "outcome": "reel response"
+    },
+    {
+      "id": "fishing.camera",
+      "sources": [
+        "input",
+        "fish"
+      ],
+      "trigger": "Hold ArrowLeft during a visible left prompt.",
+      "observed": "Camera rotates while the actor position and heading stay fixed.",
+      "outcome": "camera moved"
+    },
+    {
+      "id": "fishing.released-keys",
+      "sources": [
+        "regen"
+      ],
+      "trigger": "Release all inputs after a reel response and sample the active fight.",
+      "observed": "One fixture held stamina steady. Another recovered toward its maximum. Elapsed behavior depends on parameters.",
+      "outcome": "active fight"
+    },
+    {
+      "id": "fishing.warning",
+      "sources": [
+        "warning"
+      ],
+      "trigger": "Wait late in the observed thirty-second fight.",
+      "observed": "One sampled warning request carried six seconds. The capture resolves neither exact onset nor a rendered warning message.",
+      "outcome": "diagnostic warning"
+    },
+    {
+      "id": "fishing.cancel",
+      "sources": [
+        "input",
+        "confirm"
+      ],
+      "trigger": "Press Escape in an active fight and wait for idle.",
+      "observed": "Line retrieved. Fish bar and prompts clear. Character returns to status 0.",
+      "outcome": "player cancelled"
+    },
+    {
+      "id": "fishing.confirm-full",
+      "sources": [
+        "confirm"
+      ],
+      "trigger": "Press Enter during a visible prompt with full stamina.",
+      "observed": "Terminal request reported 100 percent and intuition 5. Line broke and fishing cleared.",
+      "outcome": "line break"
+    },
+    {
+      "id": "fishing.confirm-partial",
+      "sources": [
+        "fish"
+      ],
+      "trigger": "Press Enter at 1230/1800 stamina with intuition 25.",
+      "observed": "The observed terminal request carried 68 and 25.",
+      "outcome": "confirmation submitted"
+    },
+    {
+      "id": "fishing.confirm-zero",
+      "sources": [
+        "fish"
+      ],
+      "trigger": "Reach 0/3038 stamina, wait one second, then press Enter.",
+      "observed": "Fight persisted until Enter. The terminal request carried 0 and 5. A line break followed and Commands remained usable.",
+      "outcome": "line break"
+    },
+    {
+      "id": "fishing.zone-interruption",
+      "sources": [
+        "zone",
+        "fish"
+      ],
+      "trigger": "Issue the scoped server same-zone relocation during a fish fight.",
+      "observed": "Login status transitioned 1 to 2. Player returned idle without target or fish bar, and Commands opened. Loading text remained visible.",
+      "outcome": "forced zone interruption"
+    },
+    {
+      "id": "fishing.forced-logoff",
+      "sources": [
+        "terminal"
+      ],
+      "trigger": "Issue server self-logoff during status 57.",
+      "observed": "Returned to lobby without player, zone or fishing presentation.",
+      "outcome": "forced server termination"
+    }
+  ],
+  "count": 20,
+  "data_or_uncaptured": [
+    {
+      "id": "synthesis.populated",
+      "evidence": "craft-data: menu-data.synthesis and extra-data: synthesis records",
+      "gate": "Eligible crystal, ingredients and at least one history entry.",
+      "questions": [
+        "Ingredient selection and cancellation",
+        "Normal and high-quality success, failure and material loss",
+        "Recipe favorites, ordering and persistence"
+      ]
+    },
+    {
+      "id": "gathering.field",
+      "evidence": "coverage: craft family names gathering as unverified. No canonical point interaction was identified in the scoped reports.",
+      "gate": "Identify original interactable logging, harvesting, mining or excavation point with suitable tools, then test each distinct interaction.",
+      "questions": [
+        "Approach and targeting",
+        "Tool prerequisites and refusal",
+        "Attempt, reward or breakage, depletion and reappearance"
+      ]
+    },
+    {
+      "id": "gathering.chocobo-dig",
+      "evidence": "extra-data: travel.chocobo-dig-and-mount",
+      "gate": "Eligible mounted character and location.",
+      "questions": [
+        "Command availability while mounted",
+        "Success, empty result, cooldown and dismount"
+      ]
+    },
+    {
+      "id": "gardening.flowerpot",
+      "evidence": "craft-data: menu-data.gardening",
+      "gate": "Accessible house, eligible flowerpot, seed and crystal.",
+      "questions": [
+        "Plant, inspect, feed, abandon and harvest",
+        "Elapsed growth and rewards"
+      ]
+    },
+    {
+      "id": "fishing.tackle-and-landing",
+      "evidence": "fish and coverage",
+      "gate": "At least one genuine successful landing with matched tackle and item/result readback.",
+      "questions": [
+        "Fish, item and monster outcomes",
+        "Rod/bait compatibility, lure retention, bait consumption and breakage",
+        "Terminal timeout presentation, reel animation, alternate controller layouts, connection loss"
+      ]
+    }
+  ],
+  "native_only_or_unpaired": [
+    "One earlier native trial used a host-agent opening and exercised its own mini-game with ArrowRight. Its input sequence cannot establish an original key binding.",
+    "Depleted native stamina followed by the server reporting a catch too large for the rod establishes that fixture only. Successful landing remains unverified.",
+    "Synthetic timeout boundaries and the traced September binary warning contract are separately identified in native-warning and warning.",
+    "The source inventory reported an inert native synthesis root for the recorded snapshot. Recheck current native behavior before a new implementation claim."
+  ],
+  "comparison": "Match inputs, context, target cleanup, open panes, authoritative terminal result and return controls. Use the same bite parameters for quantitative reel and recovery checks."
+}

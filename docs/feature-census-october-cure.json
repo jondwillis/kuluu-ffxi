@@ -1,0 +1,269 @@
+{
+  "schema_version": 1,
+  "batch": "O4",
+  "bead": "kuluu-next-f6s0",
+  "scope": "Cure-only White Mage 1, ordinary Commands path through a cancelled target selection, successful self-cast and insufficient MP refusal.",
+  "source_directory": "artifacts/feature-census-o4",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "character": "Readability",
+    "char_id": 6,
+    "account_id": 1003,
+    "control_port": 54379,
+    "settings_directory": "build/reference-october/build/milestone-evidence/baseline-runtime",
+    "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2"
+  },
+  "game_version": "30261006_0",
+  "fixture": "Northern San d\u2019Oria, level 1, no initial target, HP 12/30, MP 12. Position remained stationary during the menu cast.",
+  "evidence": "Match each row ID to its JSON state and PNG frame in source_directory. Also consult identity.json, effective-settings.json and profile.json.",
+  "steps": [
+    {
+      "id": "01-ready",
+      "input": [],
+      "before_menu": "",
+      "after_menu": "",
+      "after_hp": 12,
+      "after_mp": 12,
+      "target_id": null,
+      "observed": "Idle WHM1, no target, HP 12 and MP 12.",
+      "frame_sha256": "61ebe54009431c47ece4918625551be06034cb24551b08a52acfa8661c33438c",
+      "state_sha256": "fe18ad8ac4c8be7d7d2366bf4121e0cd240a31d86e9a4e38bc98e9e57b65fd28"
+    },
+    {
+      "id": "02-root",
+      "input": [
+        "subtract"
+      ],
+      "before_menu": "",
+      "after_menu": "menuwind",
+      "after_hp": 12,
+      "after_mp": 12,
+      "target_id": null,
+      "observed": "Commands opens with Status selected.",
+      "frame_sha256": "fe968a1df47abbd3f8546a7f2cc23ccdd105a950af3b37f812cf8ce06da137e9",
+      "state_sha256": "6c5495bbd87fd51a70cc985b09600fd1cb16bc0fbae697c42a11138e5771ca42"
+    },
+    {
+      "id": "03-magic",
+      "input": [
+        "down",
+        "down",
+        "enter"
+      ],
+      "before_menu": "menuwind",
+      "after_menu": "mgcmenu",
+      "after_hp": 12,
+      "after_mp": 12,
+      "target_id": null,
+      "observed": "Magic List opens on White Magic. Help offers the white magic list.",
+      "frame_sha256": "abdef9c2441fa3f89b7dc15182f4acfa2286da510758dd0ad2b0e87dee7aec3e",
+      "state_sha256": "5696b83da789aafcd1ab210ae7c8e62d6756644ec10c66f50cb95c456de2b9f4"
+    },
+    {
+      "id": "04-white",
+      "input": [
+        "enter"
+      ],
+      "before_menu": "mgcmenu",
+      "after_menu": "magic",
+      "after_hp": 12,
+      "after_mp": 12,
+      "target_id": null,
+      "observed": "Cure is the only visible spell. Options show +:Sort, Auto and Manual. MP Cost is 8. Next is 0:00. Help describes HP recovery and Afflatus Solace.",
+      "frame_sha256": "e982e10b910ecf62c8c224b684dad6f4d4ad81d60acb04573bb5658fac5adc90",
+      "state_sha256": "d531f42c32ff4e422d574915759eeca09a3cf0962960618809671024d59e7ecb"
+    },
+    {
+      "id": "05-target",
+      "input": [
+        "enter"
+      ],
+      "before_menu": "magic",
+      "after_menu": "",
+      "after_hp": 12,
+      "after_mp": 12,
+      "target_id": 6,
+      "observed": "The list disappears. Cure help requests a spell target. Temporary self targeting appears with the Readability target panel.",
+      "frame_sha256": "6fc94fce98680a68c0e698aaa88978145b3f2dfad2d7c65bca43ae1d5231fda7",
+      "state_sha256": "28b458eff2e54ca6f6174269e9de0707b768b334f599e40317fc2935d7c28f46"
+    },
+    {
+      "id": "06-cancel",
+      "input": [
+        "escape"
+      ],
+      "before_menu": "",
+      "after_menu": "magic",
+      "after_hp": 12,
+      "after_mp": 12,
+      "target_id": null,
+      "observed": "The list reopens on Cure. Temporary self target clears, HP and MP stay at 12 and no spell chat appears.",
+      "frame_sha256": "e7d5f0c2470a120dab29735c01d6c57e8904f21e0f0b3eb06ea9dfac679f89a9",
+      "state_sha256": "a722a61257aae7b02a8649aab960f14ac1d4f4ba42aa621884c44213d00dcf7f"
+    },
+    {
+      "id": "07-target",
+      "input": [
+        "enter"
+      ],
+      "before_menu": "magic",
+      "after_menu": "",
+      "after_hp": 12,
+      "after_mp": 12,
+      "target_id": 6,
+      "observed": "Enter selects self again at distance zero.",
+      "frame_sha256": "711109464743fdfebf86390e1e4640102e776e10a83a1867365352077dc13ac1",
+      "state_sha256": "28b458eff2e54ca6f6174269e9de0707b768b334f599e40317fc2935d7c28f46"
+    },
+    {
+      "id": "08-confirm",
+      "input": [
+        "enter"
+      ],
+      "before_menu": "",
+      "after_menu": "mgcmenu",
+      "after_hp": 12,
+      "after_mp": 12,
+      "target_id": 6,
+      "observed": "Enter returns to the Magic category panel with White Magic selected. Self remains targeted. Cast-start chat names caster, spell and target.",
+      "frame_sha256": "9d7f7522ddbb32c09765235e255d5cf4d203e0393c23845a758d461b73b5e32b",
+      "state_sha256": "55a08d6e6e55fc2383702404d4fb1e1263897818ac51cc429c632186d1173297"
+    },
+    {
+      "id": "09-casting",
+      "input": [],
+      "before_menu": "mgcmenu",
+      "after_menu": "mgcmenu",
+      "after_hp": 12,
+      "after_mp": 12,
+      "target_id": 6,
+      "observed": "A small upper-left Casting Time gauge reads 36%. The caster poses with a visible light effect. Self remains targeted and resources still read 12/12.",
+      "frame_sha256": "fca993336c02aaf19b92dbb011e61bc075735fdf2ea603736f13590a9eb23b46",
+      "state_sha256": "ba5e4c59ee61b093cf59e0c88a88978033bdf1a0951c75dc5356a5c1ad4e72b7"
+    },
+    {
+      "id": "10-resolved",
+      "input": [],
+      "before_menu": "mgcmenu",
+      "after_menu": "mgcmenu",
+      "after_hp": 23,
+      "after_mp": 4,
+      "target_id": 6,
+      "observed": "Casting Time gauge disappears. HP reaches 23 and MP falls to 4. Completion effect is visible. Category selection and self targeting persist.",
+      "frame_sha256": "94ae83b2059325dcbd36904f4d9a34e5ae43b443de6fff55782669c18948ce8b",
+      "state_sha256": "8cd36e3b4380c082da022879d9c7446aae02d4769e92b75a226e48b78ab02efc"
+    },
+    {
+      "id": "11-low-mp",
+      "input": [
+        "enter"
+      ],
+      "before_menu": "mgcmenu",
+      "after_menu": "magic",
+      "after_hp": 23,
+      "after_mp": 4,
+      "target_id": 6,
+      "observed": "Enter reopens White Magic on Cure with self retained. Chat shows Cure completed and 11 HP recovered. A healing skill gain also appears in this trial.",
+      "frame_sha256": "ce0a6670605bd29ac5c93116b323ef69782cca88fb108d6e28809c50ab752250",
+      "state_sha256": "554da818a9aa090b82555bea7c45af6145ccec485e6a8ab3461754b30e73bf4e"
+    },
+    {
+      "id": "12-refusal",
+      "input": [
+        "enter"
+      ],
+      "before_menu": "magic",
+      "after_menu": "magic",
+      "after_hp": 23,
+      "after_mp": 4,
+      "target_id": 6,
+      "observed": "Enter stays in the spell list, retains self target and resources, and displays Not enough MP. No target-confirm step appears.",
+      "frame_sha256": "32ed932116772d707e373b06c12068ec752e7eb9e61272e1d298446e819c5944",
+      "state_sha256": "0f4b55b8bbd9720655649a2d2610666b9b35f1755c9b0e42305d20ec45b42cea"
+    }
+  ],
+  "visual_contract": "Show the baseline Casting Time label, progress meter and percentage below the upper-left help bar during the observed cast. Clear this display after resolution.",
+  "semantic_contract": "Selecting Cure enters target selection. Escape from target selection restores the spell list without spending MP. Confirming self starts the cast. Resolution consumed eight MP.",
+  "feedback": [
+    "Readability starts casting Cure on Readability.",
+    "Readability casts Cure.",
+    "Readability recovers 11 HP.",
+    "Not enough MP."
+  ],
+  "uncertainty": [
+    "One 36% frame establishes baseline gauge presence only. Gauge update rate, first and last visible percentage and exact cast duration remain open.",
+    "No damage, enmity, party target, other spell, buff, general healing formula, skill-gain guarantee or sorting effect is established.",
+    "The state and chat snapshots were collected sequentially. Exact frame ordering among HP delivery, skill gain, cast completion and chat is unresolved.",
+    "The insufficient-MP refusal occurred with self already targeted. Refusal priority relative to recast or invalid targets remains open."
+  ],
+  "acceptance": [
+    "With matched fixture and settings, require identical selected spell, target identity, cancellation destination, accepted action count and refusal text.",
+    "Require exact displayed MP Cost 8, initial Next 0:00, no resource change on cancel, and cost eight on successful resolution. Use authoritative healing results.",
+    "Require one baseline casting display while active and none after resolution; compare its upper-left placement below help. Set numeric timing and pixel tolerances before a spatial replay."
+  ],
+  "design": "Compose menu routing, spell selection, targeting, cast state, resource projection, chat and cast presentation through the baseline Bevy PluginGroup. Reuse existing owners and shared HUD chrome. One owner submits an accepted cast. The baseline casting display follows authoritative cast lifecycle and clears on resolution or session exit. Enhanced cast overlays require independent selection; ensure exclusive presentation ownership.",
+  "native_status": "October equivalent native run remains open. E2 historical empty White Magic and G10 job ability are different contracts.",
+  "movement_and_stationary_trials": {
+    "prerequisite": "After natural recovery, stationary WHM1 at HP30/MP16. Actual live recovery exceeds the staged MP12.",
+    "movement_input": "/ma \"Cure\" <me>, then one held numpad8 during the cast.",
+    "movement_outcome": "X changed from -17.577 to -18.2584. Chat reported the start, then interruption. HP30/MP16 persisted.",
+    "stationary_input": "/magic \"Cure\" <me>, stay still.",
+    "stationary_outcome": "Cast-start feedback. Sampled settled HP30/MP8 at full health. The sampled chat log did not yet contain a second resolution line.",
+    "limits": "The two casts use different spellings and the character starts the second at its new position. No exact interruption threshold, latency, or alias equivalence claimed.",
+    "evidence": [
+      {
+        "name": "14-resting",
+        "state_sha256": "2907a7217c9a8874ad807be22502f69fcde7a10f71f1476a53b5f72908700a4c",
+        "frame_sha256": "8c4f184c9bdc5b4a3e6d54651253bcb25cce1bfa3e429ef1cd93c8d55bbc0585"
+      },
+      {
+        "name": "15-ready",
+        "state_sha256": "027c4a62b945695ee1b1327c73419227e9c0f563e1ca836c2a4cd58a1aa5faff",
+        "frame_sha256": "e0c2246049fce473088b630d9e0a81f757d6afd36e138cc9917f2510abd1a24e"
+      },
+      {
+        "name": "16-command-cast",
+        "state_sha256": "4adaaa176f4e0e9a86f7c01861b759d42c2388a94cbf5ad0aa95628d6c5cff08",
+        "frame_sha256": "50f9e54986ef482e1996aa2c79593754a7266114802e557221707eacaa8b2f36"
+      },
+      {
+        "name": "17-movement",
+        "state_sha256": "f79fbd514adc59fb307d6ba63d8c7ef9fb0a7ce4f38b8b7dddbe6ce88f5e7e36",
+        "frame_sha256": "c6e198aa82204adc89f7c682f67d7b7260ded16c434899a68de6d68ae85bed34"
+      },
+      {
+        "name": "18-settled",
+        "state_sha256": "4cd01904679c4d34da5b185ee349672d599ca893788a0cf35f1841e11d8b4d2a",
+        "frame_sha256": "febe989feda70eed5c083db0cf5502b1a75e2d45ff2b396b4245b7a6f61bb097"
+      },
+      {
+        "name": "19-stationary-start",
+        "state_sha256": "271f0a984316211fcf1faf4b84197e50b8539d752b7e6a5930e65fb89c8a96f0",
+        "frame_sha256": "e8643b821dcc98c7972916f234c3a733cf811fcd74d9ac498781026c3dc33a75"
+      },
+      {
+        "name": "20-stationary-progress",
+        "state_sha256": "271f0a984316211fcf1faf4b84197e50b8539d752b7e6a5930e65fb89c8a96f0",
+        "frame_sha256": "09fd8df7a3d030e334dea0f5b403ac175516e1cfdae04ebaa7699171b58b4b98"
+      },
+      {
+        "name": "21-stationary-settled",
+        "state_sha256": "c378c0b2e311cd6727f60614dd48eb31e9421c19e4291a765151bbc3709d43da",
+        "frame_sha256": "8eacd324950020fa47065f0bf8ebae41bb999b99bf2be080307f82e427f337d8"
+      }
+    ]
+  },
+  "cleanup": {
+    "exit_code": 0,
+    "pid": 16186,
+    "control_port": 54379,
+    "pid_absent": true,
+    "listener_absent": true,
+    "sessions": 0,
+    "verified_db_scopes": 31,
+    "verified_user_files": 38
+  },
+  "implementation_bead": "kuluu-next-7m8.9.18"
+}

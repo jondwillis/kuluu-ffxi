@@ -1,0 +1,549 @@
+{
+  "schema_version": 1,
+  "batch": "E3",
+  "scope": "Status controls, job and skill presentation, currency list membership and observed progression outcomes. Row availability depends on character state.",
+  "source_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+  "source_manifests": {
+    "vgn": [
+      "artifacts/vgn-status-20261030/findings.md",
+      "artifacts/vgn-status-20261030/hashes.txt"
+    ],
+    "zdd9": [
+      "artifacts/zdd9-status-20261030/findings.md",
+      "artifacts/zdd9-status-20261030/SHA256SUMS"
+    ],
+    "zdd92": [
+      "artifacts/zdd92-currencies-20261030/findings.md",
+      "artifacts/zdd92-currencies-20261030/SHA256SUMS"
+    ],
+    "G6": [
+      "artifacts/gameplay-breadth-20261105/G6-reference/identity.json",
+      "artifacts/gameplay-breadth-20261105/G6-reference/identity-verification-postrun.json"
+    ],
+    "menu": [
+      "docs/feature-census-combat.json"
+    ],
+    "house": [
+      "artifacts/fidelity-survey-20261104/viewhouse-inside-reference/observable-spec.json"
+    ],
+    "MP-SOLO-03": [
+      "docs/solo-party-resource-observations.json"
+    ]
+  },
+  "build_scope": "Historical executable trials. G6 and positive-MP sources identify the September DLL. Early Status reports record a pin and profile but leave executable hashes unresolved.",
+  "status_order": [
+    "Profile",
+    "Job Levels",
+    "Master Levels",
+    "Combat Skl.",
+    "Magic Skl.",
+    "Craft Skl.",
+    "Currencies",
+    "Currencies 2",
+    "Unity",
+    "Play Time",
+    "Merit Points",
+    "Job Points",
+    "Alter Ego Points"
+  ],
+  "dim_in_war1": [
+    "Master Levels",
+    "Magic Skl.",
+    "Merit Points",
+    "Job Points",
+    "Alter Ego Points"
+  ],
+  "combat_skills_columns": [
+    [
+      "Hand-to-Hand",
+      "Sword",
+      "Axe",
+      "Scythe",
+      "Club",
+      "Archery",
+      "Throwing",
+      "Shield"
+    ],
+    [
+      "Dagger",
+      "Great Sword",
+      "Great Axe",
+      "Polearm",
+      "Staff",
+      "Marksmanship",
+      "Evasion",
+      "Parrying"
+    ]
+  ],
+  "craft_skills": [
+    "Fishing",
+    "Woodworking",
+    "Smithing",
+    "Goldsmithing",
+    "Clothcraft",
+    "Leathercraft",
+    "Bonecraft",
+    "Alchemy",
+    "Cooking",
+    "Synergy"
+  ],
+  "reference_observations": [
+    {
+      "id": "progression.status-open",
+      "source": "vgn",
+      "trigger": "Open Commands → Status as Readability, WAR1.",
+      "observed": "The sidebar shows level 1, HP 34/34, MP 0/0, TP 0, seven attributes, EXP 0 and NEXTLevel 500. Profile is selected.",
+      "evidence": [
+        "artifacts/vgn-status-20261030/03-status-settled.png"
+      ]
+    },
+    {
+      "id": "progression.summary-attributes",
+      "source": "vgn",
+      "trigger": "Read the sidebar before opening a second panel.",
+      "observed": "STR, DEX, VIT, AGI, INT, MND and CHR read 8, 7, 6, 7, 5, 5 and 6 in this fixture.",
+      "evidence": [
+        "artifacts/vgn-status-20261030/03-status-settled.png"
+      ]
+    },
+    {
+      "id": "progression.status-navigation",
+      "source": "zdd9",
+      "trigger": "Move down across all 13 Status options.",
+      "observed": "Dim rows remain cursor stops with individual help. Down on Alter Ego Points wraps to Profile. Escape returns to Commands.",
+      "evidence": [
+        "artifacts/zdd9-status-20261030/findings.md"
+      ]
+    },
+    {
+      "id": "progression.job-levels",
+      "source": "vgn",
+      "trigger": "Activate Job Levels with six unlocked starter jobs.",
+      "observed": "The two-column panel lists Warrior/Monk, White Mage/Black Mage, Red Mage/Thief. All levels are 1. The main job name is yellow.",
+      "evidence": [
+        "artifacts/vgn-status-20261030/07-job-levels-settled.png",
+        "artifacts/vgn-status-20261030/findings.md"
+      ]
+    },
+    {
+      "id": "progression.job-levels-focus",
+      "source": "vgn",
+      "trigger": "With Job Levels open, move the cursor, confirm again and then press Escape twice.",
+      "observed": "Up/Down update Status help while the panel stays visible. Confirm keeps the panel. First Escape closes the panel. Second Escape returns to Commands.",
+      "evidence": [
+        "artifacts/vgn-status-20261030/findings.md"
+      ]
+    },
+    {
+      "id": "progression.combat-skills",
+      "source": "zdd9",
+      "trigger": "Activate Combat Skl. as WAR1.",
+      "observed": "A side panel lists 16 skills in two columns. All recorded values are zero. The Status list stays available.",
+      "evidence": [
+        "artifacts/zdd9-status-20261030/03-combat-settled.png",
+        "artifacts/zdd9-status-20261030/findings.md"
+      ]
+    },
+    {
+      "id": "progression.magic-skills-ineligible",
+      "source": "zdd9",
+      "trigger": "Select dim Magic Skl. while the Combat Skills panel is open, then confirm.",
+      "observed": "The Combat Skills panel stays in place.",
+      "evidence": [
+        "artifacts/zdd9-status-20261030/11-magic-settled.png"
+      ]
+    },
+    {
+      "id": "progression.craft-skills",
+      "source": "zdd9",
+      "trigger": "Activate Craft Skl. as WAR1.",
+      "observed": "Ten entries display Amateur (0). Fishing and Synergy appear alongside the eight crafts.",
+      "evidence": [
+        "artifacts/zdd9-status-20261030/13-craft-settled.png",
+        "artifacts/zdd9-status-20261030/findings.md"
+      ]
+    },
+    {
+      "id": "progression.currencies-1",
+      "source": "zdd92",
+      "trigger": "Open the selected currency list. Press Down past its final row, then Escape.",
+      "observed": "99 rows were enumerated in order. Eight rows fit at once. The scrollbar follows the cursor. Values are zero. Down wraps and Escape restores Status.",
+      "evidence": [
+        "artifacts/zdd92-currencies-20261030/findings.md",
+        "artifacts/zdd92-currencies-20261030/c000.png",
+        "artifacts/zdd92-currencies-20261030/c098.png",
+        "artifacts/zdd92-currencies-20261030/c099.png"
+      ]
+    },
+    {
+      "id": "progression.currencies-2",
+      "source": "zdd92",
+      "trigger": "Open the selected currency list. Press Down past its final row, then Escape.",
+      "observed": "97 rows were enumerated in order. Eight rows fit at once. The scrollbar follows the cursor. Values are zero. Down wraps and Escape restores Status.",
+      "evidence": [
+        "artifacts/zdd92-currencies-20261030/findings.md",
+        "artifacts/zdd92-currencies-20261030/d000.png",
+        "artifacts/zdd92-currencies-20261030/d096.png",
+        "artifacts/zdd92-currencies-20261030/d097.png"
+      ]
+    },
+    {
+      "id": "progression.unity-root",
+      "source": "zdd9",
+      "trigger": "Open Unity.",
+      "observed": "Unity Info, Ranking Info and Unity Lists appear. Escape returns to Status.",
+      "evidence": [
+        "artifacts/zdd9-status-20261030/24-unity-settled.png",
+        "artifacts/zdd9-status-20261030/findings.md"
+      ]
+    },
+    {
+      "id": "progression.play-time",
+      "source": "zdd9",
+      "trigger": "Confirm Play Time.",
+      "observed": "A chat line reports 8 hours, 45 minutes and 23 seconds. The menu stays open.",
+      "evidence": [
+        "artifacts/zdd9-status-20261030/28-playtime-settled.png"
+      ]
+    },
+    {
+      "id": "progression.merit-points-ineligible",
+      "source": "zdd9",
+      "trigger": "Confirm this dim Status option as WAR1.",
+      "observed": "The current menu and cursor stay in place. The trial observed no new chat line.",
+      "evidence": [
+        "artifacts/zdd9-status-20261030/29-merit-settled.png",
+        "artifacts/zdd9-status-20261030/findings.md"
+      ]
+    },
+    {
+      "id": "progression.job-points-ineligible",
+      "source": "zdd9",
+      "trigger": "Confirm this dim Status option as WAR1.",
+      "observed": "The current menu and cursor stay in place. The trial observed no new chat line.",
+      "evidence": [
+        "artifacts/zdd9-status-20261030/30-jobpts-settled.png",
+        "artifacts/zdd9-status-20261030/findings.md"
+      ]
+    },
+    {
+      "id": "progression.alter-ego-points-ineligible",
+      "source": "zdd9",
+      "trigger": "Confirm this dim Status option as WAR1.",
+      "observed": "The current menu and cursor stay in place. The trial observed no new chat line.",
+      "evidence": [
+        "artifacts/zdd9-status-20261030/31-alterego-settled.png",
+        "artifacts/zdd9-status-20261030/findings.md"
+      ]
+    },
+    {
+      "id": "progression.master-levels-dim",
+      "source": "vgn",
+      "trigger": "Move the cursor to Master Levels.",
+      "observed": "The row is dim and displays help. The eligible Master Levels page requires another fixture.",
+      "evidence": [
+        "artifacts/vgn-status-20261030/findings.md"
+      ]
+    },
+    {
+      "id": "progression.skillup",
+      "source": "G6",
+      "trigger": "Fight the Wild Rabbit with the starter sword in West Ronfaure.",
+      "observed": "Chat reports fractional parrying, evasion and sword skill gains. Evasion reaches level 1. The increases in this fight are fixture outcomes.",
+      "evidence": [
+        "artifacts/gameplay-breadth-20261105/G6-reference/13-outcome.json",
+        "docs/solo-combat-loop-observations.json"
+      ]
+    },
+    {
+      "id": "progression.exp-gain",
+      "source": "G6",
+      "trigger": "Allow the same fight to end in natural victory.",
+      "observed": "Readability gains 160 experience points. The settled player remains level 1. No level-up transition occurred.",
+      "evidence": [
+        "artifacts/gameplay-breadth-20261105/G6-reference/13-outcome.json",
+        "artifacts/gameplay-breadth-20261105/G6-reference/post-victory-db.tsv"
+      ]
+    },
+    {
+      "id": "progression.learned-abilities",
+      "source": "menu",
+      "trigger": "Open Job Traits, Job Abil., and Weapon Skl. as WAR1.",
+      "observed": "Mighty Strikes appears under Job Abil. Traits and Weapon Skl. show No abilities available. The selected weapon list shows TP 0.",
+      "evidence": [
+        "docs/feature-census-combat.json"
+      ]
+    },
+    {
+      "id": "progression.learned-spells",
+      "source": "menu",
+      "trigger": "Open White Magic and Trust from the WAR1 Magic menu.",
+      "observed": "Both child lists show No spells learned. Their pane includes MP Cost 0 and Next 0:00.",
+      "evidence": [
+        "docs/feature-census-combat.json"
+      ]
+    },
+    {
+      "id": "progression.change-jobs-entry",
+      "source": "house",
+      "trigger": "Open Mog House from Commands in the own-house fixture.",
+      "observed": "Change Jobs appears between Delivery Box and Gardening. Storage starts selected.",
+      "evidence": [
+        "artifacts/fidelity-survey-20261104/viewhouse-inside-reference/observable-spec.json"
+      ]
+    },
+    {
+      "id": "progression.positive-mp-job-fixture",
+      "source": "MP-SOLO-03",
+      "trigger": "Use the existing WHM1 fixture and ordinary healing.",
+      "observed": "The recorded solo panel shows HP 30 and MP 12 after recovery. The fixture selected the job offline.",
+      "evidence": [
+        "docs/solo-party-resource-observations.json"
+      ]
+    }
+  ],
+  "currency_rows": {
+    "Currencies": [
+      "Conquest Points (San d'Oria)",
+      "Conquest Points (Bastok)",
+      "Conquest Points (Windurst)",
+      "Beastmen's Seals Stored",
+      "Kindred's Seals Stored",
+      "Kindred's Crests Stored",
+      "High Kindred's Crests Stored",
+      "Sacred Kindred's Crests Stored",
+      "Ancient Beastcoins Stored",
+      "Valor Points",
+      "Scylds",
+      "Fire Crystals Stored",
+      "Ice Crystals Stored",
+      "Wind Crystals Stored",
+      "Earth Crystals Stored",
+      "Lightning Crystals Stored",
+      "Water Crystals Stored",
+      "Light Crystals Stored",
+      "Dark Crystals Stored",
+      "Guild Points (Fishing)",
+      "Guild Points (Woodworking)",
+      "Guild Points (Smithing)",
+      "Guild Points (Goldsmithing)",
+      "Guild Points (Weaving)",
+      "Guild Points (Leathercraft)",
+      "Guild Points (Bonecraft)",
+      "Guild Points (Alchemy)",
+      "Guild Points (Cooking)",
+      "Cinders",
+      "Synergy Fewell (Fire)",
+      "Synergy Fewell (Ice)",
+      "Synergy Fewell (Wind)",
+      "Synergy Fewell (Earth)",
+      "Synergy Fewell (Lightning)",
+      "Synergy Fewell (Water)",
+      "Synergy Fewell (Light)",
+      "Synergy Fewell (Dark)",
+      "Daily Tally",
+      "Ballista Points",
+      "Fellow Points",
+      "Chocobucks (San d'Oria Team)",
+      "Chocobucks (Bastok Team)",
+      "Chocobucks (Windurst Team)",
+      "Research Marks",
+      "Wizened Tunnel Worms",
+      "Wizened Morion Worms",
+      "Wizened Phantom Worms",
+      "Moblin Pheromone Sacks",
+      "Moblin Marbles",
+      "Cave Conservation Points",
+      "Infamy",
+      "Prestige",
+      "Legion Points",
+      "Sparks of Eminence",
+      "Deeds",
+      "Copper A.M.A.N. Vouchers Stored",
+      "Reclamation Marks",
+      "Shining Stars",
+      "Imperial Standing",
+      "Assault Points (L. Sanctum)",
+      "Assault Points (M.J.T.G.)",
+      "Assault Points (L. Cavern)",
+      "Assault Points (Periqia)",
+      "Assault Points (Ilrusi Atoll)",
+      "Tokens",
+      "Imperial Army I.D. Tags",
+      "Zeni",
+      "Jettons",
+      "Therion Ichor",
+      "Bloodshed Plans Stored",
+      "Umbrage Plans Stored",
+      "Ritualistic Plans Stored",
+      "Tutelary Plans Stored",
+      "Primacy Plans Stored",
+      "Allied Notes",
+      "Op Credits",
+      "Cruor",
+      "Resistance Credits",
+      "Dominion Notes",
+      "5th Echelon Battle Trophies",
+      "4th Echelon Battle Trophies",
+      "3rd Echelon Battle Trophies",
+      "2nd Echelon Battle Trophies",
+      "1st Echelon Battle Trophies",
+      "Traverser Stones",
+      "Voidstones",
+      "Kupofried's Corundums",
+      "Unity Accolades",
+      "Rem's Tale Chapters 1 Stored",
+      "Rem's Tale Chapters 2 Stored",
+      "Rem's Tale Chapters 3 Stored",
+      "Rem's Tale Chapters 4 Stored",
+      "Rem's Tale Chapters 5 Stored",
+      "Rem's Tale Chapters 6 Stored",
+      "Rem's Tale Chapters 7 Stored",
+      "Rem's Tale Chapters 8 Stored",
+      "Rem's Tale Chapters 9 Stored",
+      "Rem's Tale Chapters 10 Stored",
+      "Login Points"
+    ],
+    "Currencies 2": [
+      "Bayld",
+      "Coalition Imprimaturs",
+      "Kinetic Units",
+      "Obsidian Fragments",
+      "Lebondopt Wings Stored",
+      "Pulchridopt Wings Stored",
+      "Mellidopt Wings Stored",
+      "Ghastly Stones Stored",
+      "Ghastly Stones +1 Stored",
+      "Ghastly Stones +2 Stored",
+      "Verdigris Stones Stored",
+      "Verdigris Stones +1 Stored",
+      "Verdigris Stones +2 Stored",
+      "Wailing Stones Stored",
+      "Wailing Stones +1 Stored",
+      "Wailing Stones +2 Stored",
+      "Snowslit Stones Stored",
+      "Snowslit Stones +1 Stored",
+      "Snowslit Stones +2 Stored",
+      "Snowtip Stones Stored",
+      "Snowtip Stones +1 Stored",
+      "Snowtip Stones +2 Stored",
+      "Snowdim Stones Stored",
+      "Snowdim Stones +1 Stored",
+      "Snowdim Stones +2 Stored",
+      "Snoworb Stones Stored",
+      "Snoworb Stones +1 Stored",
+      "Snoworb Stones +2 Stored",
+      "Leafslit Stones Stored",
+      "Leafslit Stones +1 Stored",
+      "Leafslit Stones +2 Stored",
+      "Leaftip Stones Stored",
+      "Leaftip Stones +1 Stored",
+      "Leaftip Stones +2 Stored",
+      "Leafdim Stones Stored",
+      "Leafdim Stones +1 Stored",
+      "Leafdim Stones +2 Stored",
+      "Leaforb Stones Stored",
+      "Leaforb Stones +1 Stored",
+      "Leaforb Stones +2 Stored",
+      "Duskslit Stones Stored",
+      "Duskslit Stones +1 Stored",
+      "Duskslit Stones +2 Stored",
+      "Dusktip Stones Stored",
+      "Dusktip Stones +1 Stored",
+      "Dusktip Stones +2 Stored",
+      "Duskdim Stones Stored",
+      "Duskdim Stones +1 Stored",
+      "Duskdim Stones +2 Stored",
+      "Duskorb Stones Stored",
+      "Duskorb Stones +1 Stored",
+      "Duskorb Stones +2 Stored",
+      "Mweya Plasm Corpuscles",
+      "Escha Silt",
+      "Escha Beads",
+      "Pellucid Stones Stored",
+      "Fern Stones Stored",
+      "Taupe Stones Stored",
+      "Potpourri",
+      "Crafter Points",
+      "Fire Crystals Set",
+      "Ice Crystals Set",
+      "Wind Crystals Set",
+      "Earth Crystals Set",
+      "Lightning Crystals Set",
+      "Water Crystals Set",
+      "Light Crystals Set",
+      "Dark Crystals Set",
+      "MC-I-SR01s Set",
+      "MC-I-SR02s Set",
+      "MC-I-SR03s Set",
+      "Liquefactions Spheres Set",
+      "Induration Spheres Set",
+      "Detonation Spheres Set",
+      "Scission Spheres Set",
+      "Impaction Spheres Set",
+      "Reverberation Spheres Set",
+      "Transfixion Spheres Set",
+      "Compression Spheres Set",
+      "Fusion Spheres Set",
+      "Distortion Spheres Set",
+      "Fragmentation Spheres Set",
+      "Gravitation Spheres Set",
+      "Light Spheres Set",
+      "Darkness Spheres Set",
+      "Hallmarks",
+      "Total Hallmarks",
+      "Badges of Gallantry",
+      "Silver A.M.A.N. Vouchers Stored",
+      "Mystical Canteens",
+      "Domain Points",
+      "Domain Points Earned Today",
+      "Moogle Segments",
+      "Gallimaufry",
+      "Imperial Standing Accolades",
+      "Temenos Units",
+      "Apollyon Units"
+    ]
+  },
+  "currency_source_check": {
+    "game_build": "30261006_0",
+    "identity": "reference/baseline.json",
+    "files": [
+      {
+        "path": "build/game-installs/30261006_0/ROM/165/77.DAT",
+        "sha256": "4e188fbceba49f20cc67ee8b6cf388cfc1d93abdd00ccf756dd9a4e5a8dab06d",
+        "entries": 526
+      },
+      {
+        "path": "build/game-installs/30261006_0/ROM/165/75.DAT",
+        "sha256": "9a9e84766a959ca2d5641d06f8b12aeeab8be7c8babf74bf31d958ad46139fec",
+        "entries": 1099
+      }
+    ],
+    "historical_order": "artifacts/zdd92-currencies-20261030/findings.md",
+    "observed": "All 196 labels in the archived presentation match strings at the corresponding October install indices. All 196 corresponding help entries contain text.",
+    "limit": "The October files corroborate label vocabulary. October presentation order, values, reachability and help selection require executable observation.",
+    "local_research": "artifacts/f6s0-progression/metadata.py"
+  },
+  "open_controls": [
+    "Profile activation and detailed allegiance, rank and title behavior; alternate or missing states.",
+    "Change Jobs UI, eligible and ineligible jobs, main/sub swap, subjob selection, level caps and downstream resource updates.",
+    "Reach an actual level threshold; verify announcement, XP bar rollover, stat change, retained or unlocked options and subsequent party feedback.",
+    "Learn spells, weaponskills, active abilities or traits in play; note rejection, newly visible list entry, use and persistence.",
+    "Inspect nonzero and capped skill values, crafting rank increases, eligible Magic Skl. and advanced jobs.",
+    "Observe active Master Levels, Merit Points, Job Points and Alter Ego Points, including spending, insufficient balance and cancellation.",
+    "Observe eligible Unity branches and positive currency balances, grouping, formatting and updates while the ledger is open."
+  ],
+  "native_only_leads": [
+    "Existing session ChangeJob/OpenMogMenu paths and status page code are discovery leads. Native screenshots and tests require their own evidence identities."
+  ],
+  "acceptance": "Match exact fixture values, ordered rows, availability, retained cursor and resulting state. Capture before/after ledgers and chat together when state changes.",
+  "counts": {
+    "bounded_observations": 22,
+    "visible_status_choices": 13,
+    "currency_rows": [
+      99,
+      97
+    ],
+    "currency_label_matches": 196
+  }
+}

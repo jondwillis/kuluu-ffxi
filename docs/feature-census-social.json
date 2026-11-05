@@ -1,0 +1,409 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0",
+  "scope": "E3 party, alliance, Search, Linkshell, chat and adjacent social workflows. Each entry names its strongest evidence and remaining branches.",
+  "selected_build": "30261006_0",
+  "sources": {
+    "membership": {
+      "identity_and_limit": "Historical reference feca21f0, application f864fbad…, game f2245d1c…. Source records its scenario and baseline. Confirm changed dependencies on October.",
+      "files": {
+        "docs/party-membership-observations.md": "ab39ecccf242265ba9d24e0254c412a0d6fe2a52ce99eb40bf31ef6f1b747ce3",
+        "docs/solo-party-resource-observations.json": "3891a91ad655ee3f417d77cfa7c8b8b47a5000446e59a334b6767bb72bc4d228"
+      }
+    },
+    "party-cases": {
+      "identity_and_limit": "Historical executable bee21f75…, FFXiMain f2245d1c…, two named reference characters in Southern and Port San d’Oria. See 5te.1 comments for settings and timing.",
+      "files": {
+        "artifacts/hud-baseline-20261028/party-cases/log.json": "17538bf052213510dd640646f51d67ee157a30eb94292784ce11cbef3aa3b299",
+        "artifacts/hud-baseline-20261028/party-cases/hashes.txt": "2c43eb078a312b2b39b2bb20abbc5d1736836311c9709c1cb977355bf69d95b9",
+        "artifacts/hud-baseline-20261028/party-cases/b-invited-member.png": "71a8e427a4ae64da3572c1893bcf06fcd20bb0ad6337ab8a7c9473b7c730b777",
+        "artifacts/hud-baseline-20261028/party-cases/c-late-join-member.png": "f96e5234d39f3298eab8d70b56e1450910fb39ea96c270e7c45654d642eed0e6",
+        "artifacts/hud-baseline-20261028/party-cases/f-after-disconnect-leader-60.png": "866d003b266bdc45af9d03a72799dd75bcf100f6e74c46d2593418f992ca18be"
+      }
+    },
+    "party-menu": {
+      "identity_and_limit": "Historical Readability outdoor fixture. Menu images establish visibility and cursor navigation. Build and effective settings need reconciliation.",
+      "files": {
+        "artifacts/yxy-party-20261030/04-party.png": "632979dc22a071d8b5ba13a94560b45025a63add06223937fdfb6f41cb007766",
+        "artifacts/yxy-party-20261030/actions.jsonl": "9a30da8e1a5445248951869c95cac66cd4025464293b453455c07a4176fa02cf"
+      }
+    },
+    "search": {
+      "identity_and_limit": "Historical reference feca21f0, application f864fbad…, game f2245d1c…. Source records its scenario and baseline. Confirm changed dependencies on October.",
+      "files": {
+        "artifacts/cfv-search-20261030/04-search.png": "dc9a39635095531d4f51f0e0dceacc0b5e9140f6c709d8d22213c91f38e58cdd",
+        "artifacts/fidelity-survey-20261104/search-reference/observable-spec.json": "be6f495bd5800e4d2234798c7639a270dfe50a3ce0eba69f904c3177b1d12bbd",
+        "artifacts/fidelity-survey-20261104/search-level/observable-spec.json": "77418c19ee21bfacf80809e7200e4f40930477e5d5419dc7d4d7dec069550db9",
+        "artifacts/fidelity-survey-20261104/search-query-reference/observable-spec.json": "3812310add3ee0017111f5f7d602db1077e11e64662a49180636c972b457814d",
+        "artifacts/fidelity-survey-20261104/search-reference/identity.json": "1c6da62e222ed203851d889c2a4c654ac0164f7e188aa11294b0f0e759242db7",
+        "artifacts/fidelity-survey-20261104/search-level/identity.json": "5a27f0743e7fcde3e0f19d15e261883fbece1ba7860e38322540909871862199",
+        "artifacts/fidelity-survey-20261104/search-query-reference/identity.json": "9102a327329720b7f2ec3c99003a8fcfe3d8a5a7ae616558c8f7b04405b53be9"
+      }
+    },
+    "linkshell": {
+      "identity_and_limit": "Historical reference feca21f0, application f864fbad…, game f2245d1c…. Source records its scenario and baseline. Confirm changed dependencies on October.",
+      "files": {
+        "artifacts/fidelity-survey-20261104/remaining-roots-reference/observable-spec.json": "b75ea8425cdda3c7f21c6795aaab4773e57681d50afada34c544230fd272d8f0",
+        "artifacts/fidelity-survey-20261104/remaining-roots-reference/identity.json": "b27fc2b5bb32cd0ac9e3d6a90d95d85691102f68202028e585c28b2f4fb43fb9"
+      }
+    },
+    "chat-input": {
+      "identity_and_limit": "Historical reference bee21f75…, FFXiMain f2245d1c…, ASCII on Launchtwo. Actual OS keyboard events produce text. Full addon and local-change provenance remains incomplete.",
+      "files": {
+        "reference/xi-on-anything/build/milestone-evidence/caret-reference-manifest.json": "79fa7907e92b943f22d9348ef60f3f740e8375ef612fd40d6f23d24a997f9cf6",
+        "artifacts/chat-keys-ref-20261029/os-space-1.png": "032db449c8b262ee63e36a5e44f0052313ed222dd7a0ecad397943b63ff7de5b"
+      }
+    },
+    "log-decay": {
+      "identity_and_limit": "Historical 2026-10-29 reference capture. Counters and timings describe the recorded idle state. See g54 for baseline bounds and matched native samples.",
+      "files": {
+        "artifacts/chat-autohide-ref-20261029/three.json": "d792b674040804c5de35264c4303b6f0f3509a0ff1afc74f7093bc01fbd41843",
+        "artifacts/chat-autohide-ref-20261029/echo.json": "86137361a539e0598585272c5053e127af2cf61092ceebf1bb93a7621d73175a"
+      }
+    },
+    "october": {
+      "identity_and_limit": "Current baseline, same original DLL and application as O1. October executable output establishes visible controls and labels.",
+      "files": {
+        "docs/feature-census-october-config-chat.json": "c6bba7c2e61e57b090d364f190f774fbdeb581041b8a5390e2d87d3514a3f068",
+        "docs/feature-census-october-font-choices.json": "1910f77cda0494641654b65ed6d3c1e471a59c156b1822ec7df3a61a48d49e2e",
+        "docs/feature-census-october-log-choices.json": "89b12803bed9b703d2a8c48c9bcc63f0174cdf2a0bc33ffd392ad0003fbbf656",
+        "docs/feature-census-october-command-outcomes.json": "fd06f1fca7808852d318b22f983ffc0b88c7cd4080d46f72b9cbdaa4dbbacd1f"
+      }
+    },
+    "data": {
+      "identity_and_limit": "Identified October original data and binary command groups. These supply discovery leads. The underlying bytes do not establish runtime entitlement or service availability.",
+      "files": {
+        "docs/feature-census-menu-data.json": "002fbcad84df07f01aa05ae72aa3f6396eb4acd864a0c3ba8d361ad4ec9809f7",
+        "docs/feature-census-commands.json": "eb83a2c86127581f72b4507ac7f3b7513b2719ac7ef1095ac190cd273ded0cc5"
+      }
+    }
+  },
+  "entries": [
+    {
+      "id": "social.party.menu",
+      "source": "party-menu",
+      "evidence": "historical visible menu",
+      "action": "Open Party while solo.",
+      "outcome": "Seek Party, Find Member, Request, View Request, Autogroup, Languages and Alarm Type appear. Seek Party starts selected. Escape restores root Party.",
+      "beads": [
+        "zdd.6",
+        "7m8.30.6"
+      ],
+      "unresolved": "Row activation, party leader/member menu variants and available settings."
+    },
+    {
+      "id": "social.party.invite",
+      "source": "party-cases",
+      "evidence": "historical reference observation",
+      "action": "Issue /pcmd add Readability with the target solo.",
+      "outcome": "Recipient sees a party invitation in chat and a green pending indicator. An invalid name produced no new sender line during four seconds.",
+      "beads": [
+        "5te.1",
+        "5te.4"
+      ],
+      "unresolved": "Offline-character refusal, incompatible membership and invite withdrawal."
+    },
+    {
+      "id": "social.party.decline",
+      "source": "party-cases",
+      "evidence": "historical reference observation",
+      "action": "Use /decline while the invitation is pending.",
+      "outcome": "The inviter receives a decline line. The recipient gets no new line. Both remain Solo.",
+      "beads": [
+        "5te.1",
+        "5te.2"
+      ]
+    },
+    {
+      "id": "social.party.wait-join",
+      "source": "party-cases",
+      "evidence": "historical reference observation",
+      "action": "Wait with the invite unanswered, then /join.",
+      "outcome": "The pending icon remained for at least 180 seconds. Join at 183 seconds formed a party on both clients.",
+      "beads": [
+        "5te.1",
+        "5te.4"
+      ],
+      "unresolved": "Expiry boundary and overlapping invitations."
+    },
+    {
+      "id": "social.party.rows",
+      "source": "party-cases",
+      "evidence": "historical reference observation",
+      "action": "Join with members in the same zone and in different zones.",
+      "outcome": "Self appears first. The leader has a yellow dot. Remote-zone members show name and zone abbreviation. Same-zone members have resource rows.",
+      "beads": [
+        "5te.3",
+        "7m8.9.6"
+      ],
+      "unresolved": "Eligibility, optional TP display and Trust/pet subclasses. See solo-party-resource-observations.json for corrected semantics."
+    },
+    {
+      "id": "social.party.leave-breakup",
+      "source": "membership",
+      "evidence": "historical reference observation",
+      "action": "Member leaves; leader breaks up the remaining party. Repeat breakup with another member still present.",
+      "outcome": "A member leave restores Solo for the member. The leader-only roster retains Party. Breakup removes membership and restores Solo.",
+      "beads": [
+        "5te.3",
+        "awd5"
+      ]
+    },
+    {
+      "id": "social.party.logout",
+      "source": "party-cases",
+      "evidence": "historical reference observation",
+      "action": "Party member exits normally while leader remains.",
+      "outcome": "The departed row clears. The leader retains the Party header and its own row.",
+      "beads": [
+        "5te.1"
+      ],
+      "unresolved": "Abrupt disconnection, rejoin and zoning while an invitation is pending."
+    },
+    {
+      "id": "social.party.resource-toggle",
+      "source": "membership",
+      "evidence": "historical reference observation",
+      "action": "Toggle /partyinfo showtp in the documented positive-MP Solo fixture.",
+      "outcome": "MP stays present. Enabling the setting adds a separate TP numeral on its left, and disabling removes it.",
+      "beads": [
+        "3z31"
+      ],
+      "unresolved": "Populated-party on/off, special rows and settings persistence."
+    },
+    {
+      "id": "social.alliance",
+      "source": "data",
+      "evidence": "October data lead",
+      "action": "Form or dissolve a multi-party alliance.",
+      "outcome": "Original help and command.alliancecmd identify this family. Capture initiator, recipient, leaders, membership changes and exit independently.",
+      "beads": [
+        "5te.1"
+      ],
+      "unresolved": "A two-person same-party trial does not exercise an alliance."
+    },
+    {
+      "id": "social.party.level-sync",
+      "source": "data",
+      "evidence": "October data lead",
+      "action": "Designate a party member for level synchronization, then release synchronization.",
+      "outcome": "menu-data.level-sync records original help. Eligibility, authority, confirmation and refusal need an identified party fixture.",
+      "beads": [
+        "zdd.6"
+      ]
+    },
+    {
+      "id": "social.party.requests-loot",
+      "source": "data",
+      "evidence": "October data lead",
+      "action": "Inspect requests, role changes and treasure distribution.",
+      "outcome": "menu-data.party-applications supplies candidate controls for request history, representative loot distribution, leadership and sound.",
+      "beads": [
+        "zdd.6",
+        "8s0"
+      ],
+      "unresolved": "The visible solo Party rows do not establish these actions or outcomes."
+    },
+    {
+      "id": "social.search.shell",
+      "source": "search",
+      "evidence": "historical visible menu",
+      "action": "Open root Search.",
+      "outcome": "Area starts selected. The criteria list has 17 rows. Compare the ordered labels below with the underlying frames.",
+      "beads": [
+        "zdd.7",
+        "7m8.30.6"
+      ],
+      "labels": [
+        "Area",
+        "Name",
+        "Job",
+        "Country",
+        "Race",
+        "Level",
+        "Master Level",
+        "Rank",
+        "Request",
+        "Unity",
+        "Friend",
+        "Linkshell",
+        "Linkshell 2",
+        "Ballista",
+        "Monstrosity",
+        "Comment",
+        "Edit Comment"
+      ]
+    },
+    {
+      "id": "social.search.name",
+      "source": "search",
+      "evidence": "historical reference observation",
+      "action": "Select Name, enter the field, type Readability, commit text and select OK.",
+      "outcome": "One result displays Readability with criteria at right and a one-person chat line. Escape restores criteria. Reopening retains Name text and OK focus.",
+      "beads": [
+        "zdd.7"
+      ],
+      "unresolved": "Unicode, multi-page output, result actions and failed or racing queries."
+    },
+    {
+      "id": "social.search.level",
+      "source": "search",
+      "evidence": "historical reference observation",
+      "action": "Open Level at 1/1. Edit the minimum and maximum.",
+      "outcome": "Raising minimum past maximum raises both. Lowering maximum past minimum lowers both. The minimum clamps at 99, and the lower boundary stays at 1.",
+      "beads": [
+        "zdd.7.1",
+        "zdd.7.2"
+      ],
+      "unresolved": "Independent maximum upper clamp, direct digits and held-repeat."
+    },
+    {
+      "id": "social.search.submit",
+      "source": "search",
+      "evidence": "historical reference observation",
+      "action": "Submit 99/99, then submit Warrior from Job.",
+      "outcome": "Level returns zero. Job submits from the list without another OK and returns the level-one WAR. Reopened Level retains 99/99 and OK focus.",
+      "beads": [
+        "zdd.7.2"
+      ],
+      "unresolved": "Full combination semantics, position of results under multiple matches, paging and errors."
+    },
+    {
+      "id": "social.linkshell.empty",
+      "source": "linkshell",
+      "evidence": "historical reference observation",
+      "action": "Open root Linkshell with none equipped or carried.",
+      "outcome": "Separate empty equipment and inventory messages appear with Commands retained. Escape restores its Linkshell row.",
+      "beads": [
+        "zdd.23.3"
+      ],
+      "unresolved": "Equipped and carried variants."
+    },
+    {
+      "id": "social.linkshell.members",
+      "source": "data",
+      "evidence": "October data lead",
+      "action": "Equip a shell, create a pearl, list members and manage a member role.",
+      "outcome": "menu-data.linkshell identifies these candidates and second-shell search. Role permissions and removal require a controlled populated fixture.",
+      "beads": [
+        "zdd.23.3"
+      ]
+    },
+    {
+      "id": "social.chat.open",
+      "source": "chat-input",
+      "evidence": "historical reference observation",
+      "action": "Press OS Space in the world.",
+      "outcome": "Say input opens. The older direct-key injection gave a different result. The OS input case is the typing acceptance source.",
+      "beads": [
+        "7ns",
+        "7m8.7"
+      ]
+    },
+    {
+      "id": "social.chat.caret",
+      "source": "chat-input",
+      "evidence": "historical reference observation",
+      "action": "Insert ASCII between existing characters, use Backspace/Delete, Home/End, then cancel.",
+      "outcome": "Editing follows the caret and respects the ends. First Escape clears a nonempty draft while keeping input open. Next Escape exits.",
+      "beads": [
+        "efu",
+        "8c1"
+      ],
+      "unresolved": "IME composition, Unicode wire encoding and non-ASCII fonts."
+    },
+    {
+      "id": "social.chat.history",
+      "source": "chat-input",
+      "evidence": "historical reference observation",
+      "action": "Recall a prior line with Up, edit it, and use Down to restore the draft.",
+      "outcome": "Recalled text and restored drafts place the caret at the end in the documented ASCII trials.",
+      "beads": [
+        "efu",
+        "8c1"
+      ]
+    },
+    {
+      "id": "social.chat.idle",
+      "source": "log-decay",
+      "evidence": "historical reference observation",
+      "action": "Emit three chat lines, wait while idle, then emit one after the log hides.",
+      "outcome": "Rows disappear successively on an approximately five-second cadence. After the last row hides, a new line shows one row.",
+      "beads": [
+        "g54",
+        "znz"
+      ],
+      "unresolved": "Full row caps, layout configurations and history capacity."
+    },
+    {
+      "id": "social.chat.config",
+      "source": "october",
+      "evidence": "October reference observation",
+      "action": "Open Chat Filters, Font Colors, Windows and Log.",
+      "outcome": "Chat Filters has 55 rows and downward navigation stops at the last. The Log chooser opens; help conditions routing on multiple visible windows.",
+      "beads": [
+        "rmo",
+        "7m8.9.5"
+      ],
+      "unresolved": "Actual channel delivery, routing, color changes, per-mode filter effects and persistence."
+    },
+    {
+      "id": "social.chat.channels",
+      "source": "data",
+      "evidence": "October data lead",
+      "action": "Send and receive speech in the available channel types.",
+      "outcome": "Original command groups and October visible channel names support discovery for Tell, Party, Linkshell, Assist, Unity, Shout and Yell.",
+      "beads": [
+        "slw",
+        "29v"
+      ],
+      "unresolved": "Channel range, membership gating, offline recipients, reply routing, blacklist suppression and non-ASCII text."
+    },
+    {
+      "id": "social.communication.emotes",
+      "source": "data",
+      "evidence": "October data lead",
+      "action": "Open Communication and use a selected emote.",
+      "outcome": "October root label and original emote list/reorder help establish discovery anchors. Native source also has an Emote List.",
+      "beads": [
+        "7m8.30"
+      ],
+      "unresolved": "Reference submenu, targeted and untargeted performance, text-only output, reorder and refusal."
+    },
+    {
+      "id": "social.communication.friends",
+      "source": "data",
+      "evidence": "October data lead",
+      "action": "Inspect Friend List, presence, inbox, ignore and messaging paths.",
+      "outcome": "Original resources include unavailable-service language. Trace the actual local refusal and any external-service handoff.",
+      "beads": [
+        "7m8.30"
+      ],
+      "unresolved": "Account and service prerequisites, handle lookup, effects and cancellation."
+    },
+    {
+      "id": "social.communication.unity-assist",
+      "source": "data",
+      "evidence": "October data lead",
+      "action": "Inspect Unity chat/member views and Assist moderation.",
+      "outcome": "menu-data.unity and menu-data.assist identify affiliations, rankings, warnings, endorsements and permission refusals.",
+      "beads": [
+        "zdd.7"
+      ],
+      "unresolved": "Player permissions and eligible versus ineligible actions."
+    },
+    {
+      "id": "social.communication.mentor",
+      "source": "october",
+      "evidence": "October reference observation",
+      "action": "Open Help Desk directly.",
+      "outcome": "Mentor Search appears as an entry in each of the three sampled Help Desk spellings. Selecting it and querying a mentor remain open.",
+      "beads": [
+        "zdd.23.3"
+      ]
+    }
+  ],
+  "native_scope": "PartyInteractionPlugin, ChatInputPlugin and menu or presentation plugins have separate ownership Beads. Source presence and a historical match cover only their documented branches.",
+  "comparison": "Match exact entry, focus, navigation, name, role, result count, chat mode and content, and return state. Compare timing only with repeated matched trials.",
+  "bead_prefix": "kuluu-next-"
+}

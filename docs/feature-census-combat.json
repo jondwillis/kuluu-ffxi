@@ -394,7 +394,7 @@
     {
       "id": "combat.subtarget.trade",
       "source": "trade-subtarget",
-      "locator": "Observed rows 1–5",
+      "locator": "Observed rows 1\u20135",
       "input_or_trigger": "Activate root Trade without a target, Tab during selection, Escape, or confirm a nearby candidate.",
       "observed": "Trade prompts for a target. Tab changes candidate. A nearby confirmed Elesca opens handover. Escape restores Trade.",
       "limits": "Trade selector alone. Candidate ordering, eligibility, range limit and other action selectors remain open.",
@@ -546,5 +546,6 @@
     "Party treasure pool, lot, pass, expiry, full inventory and party distribution. G6 awarded one solo seal.",
     "Exact timing, camera, animation and effects remain separate gates."
   ],
-  "acceptance": "Require exact semantic labels, selection, destination, target identity and authoritative state within a matched fixture. Retain G6/G10 scoped tolerances. Treat random drops as inputs."
+  "acceptance": "Require exact semantic labels, selection, destination, target identity and authoritative state within a matched fixture. Retain G6/G10 scoped tolerances. Treat random drops as inputs.",
+  "october_followup": "docs/feature-census-october-cure.json"
 }
