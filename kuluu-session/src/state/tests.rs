@@ -479,6 +479,52 @@ fn party_member(id: u32, name: &str, hp: u32) -> PartyMember {
 }
 
 #[test]
+fn empty_party_roster_clears_membership_without_losing_self_stats() {
+    let mut s = SessionState {
+        char_id: Some(42),
+        party: vec![
+            party_member(42, "Cleanup", 1500),
+            party_member(43, "Readability", 900),
+        ],
+        ..Default::default()
+    };
+    s.party[0].is_alliance_leader = true;
+    s.apply_event(&AgentEvent::PartyTableReset {
+        members: vec![ffxi_proto::decode::GroupTblEntry {
+            unique_no: 42,
+            act_index: 1,
+            party_no: 0,
+            is_party_leader: true,
+            is_alliance_leader: true,
+            zone_no: 230,
+        }],
+    });
+    assert_eq!(s.party.len(), 1);
+    assert_eq!(s.party[0].party_no, 0);
+    assert!(s.party[0].is_party_leader);
+    assert!(s.party[0].is_alliance_leader);
+    assert!(s.apply_event(&AgentEvent::PartyTableReset { members: vec![] }));
+    assert_eq!(s.party.len(), 1);
+    let own = &s.party[0];
+    assert_eq!(own.id, 42);
+    assert_eq!(own.name.as_deref(), Some("Cleanup"));
+    assert_eq!((own.hp, own.mp, own.tp), (1500, 50, 0));
+    assert_eq!(own.party_no, ffxi_proto::decode::NO_PARTY);
+    assert!(!own.is_party_leader);
+    assert!(!own.is_alliance_leader);
+    assert!(!s.apply_event(&AgentEvent::PartyTableReset { members: vec![] }));
+
+    let mut stats = party_member(42, "", 1200);
+    stats.name = None;
+    s.apply_event(&AgentEvent::PartyMemberUpdated { member: stats });
+    assert_eq!(s.party[0].hp, 1200);
+    assert_eq!(s.party[0].name.as_deref(), Some("Cleanup"));
+    assert_eq!(s.party[0].party_no, ffxi_proto::decode::NO_PARTY);
+    assert!(!s.party[0].is_party_leader);
+    assert!(!s.party[0].is_alliance_leader);
+}
+
+#[test]
 fn party_table_reset_solo_empty_table_keeps_self() {
     // LSB answers a solo player's 0x076 with GROUP_TBL(nullptr): Kind 0, zero
     // entries. Self is not in the table and its only stats source is
@@ -488,7 +534,11 @@ fn party_table_reset_solo_empty_table_keeps_self() {
         ..Default::default()
     };
     s.apply_event(&AgentEvent::PartyMemberUpdated {
-        member: party_member(42, "Sylvie", 1500),
+        member: PartyMember {
+            party_no: ffxi_proto::decode::NO_PARTY,
+            is_party_leader: false,
+            ..party_member(42, "Sylvie", 1500)
+        },
     });
 
     let changed = s.apply_event(&AgentEvent::PartyTableReset { members: vec![] });

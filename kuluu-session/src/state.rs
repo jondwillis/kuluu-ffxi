@@ -2153,7 +2153,8 @@ impl SessionState {
                 //    no entries. Self is NOT in the table, and self's only
                 //    source of stats is GROUP_ATTR (0x061 reply / UPDATE_HP),
                 //    so wiping here would leave the frame on 0/0 until the
-                //    next HP change. Self is always retained.
+                //    next HP change. Self stats survive, but membership and
+                //    leadership do not.
                 //  - party: the table is the authoritative roster. Members it
                 //    no longer lists are dropped; members it still lists keep
                 //    their stats (the 0x0DD burst that follows refreshes them);
@@ -2163,6 +2164,13 @@ impl SessionState {
                 self.party.retain(|m| {
                     Some(m.id) == self_id || members.iter().any(|e| e.unique_no == m.id)
                 });
+                if members.is_empty() {
+                    if let Some(own) = self.party.iter_mut().find(|m| Some(m.id) == self_id) {
+                        own.party_no = ffxi_proto::decode::NO_PARTY;
+                        own.is_party_leader = false;
+                        own.is_alliance_leader = false;
+                    }
+                }
                 for entry in members {
                     if let Some(existing) = self.party.iter_mut().find(|m| m.id == entry.unique_no)
                     {
