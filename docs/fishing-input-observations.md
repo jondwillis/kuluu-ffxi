@@ -507,3 +507,25 @@ Per-run identities and results are under `reference/`, `native-v3/`, and `native
 Exact damage, regeneration, cadence, held-reel scoring, all keyboard layouts, release timing, network failure, and presentation remain separate open contracts.
 Successful reference landing and identical-draw outcome comparison remain unverified.
 The existing command, eligibility, and presentation extractions retain their separate architectural acceptance.
+
+## Retained recovery samples
+
+The [recovery sample analysis](fishing-recovery-observations.json) checks three intervals from the existing genuine-fight journal.
+Their observed gains are 48, 58, and 58 stamina with incoming regeneration 130.
+Synchronous RPC timestamps bound each elapsed interval below 0.46 seconds.
+No key changes occur within those intervals; all keys are released during the third interval.
+
+Current native arithmetic adds two stamina per second or 140 on a miss for those parameters.
+Its 0.6-second center cooldown permits at most one arrow resolution within each compared interval under ordinary real-time ticking.
+The selected samples avoid zero and maximum clamps.
+Those policies do not reproduce the recorded gains.
+
+This identifies bounded numerical non-equivalence, without isolating the reference recovery mechanism.
+The nearby screenshot shows a left prompt; the samples do not establish an arrow-free state.
+Held input, prompt transitions, frame cadence, and discrete recovery remain relevant uncertainties.
+No frame multiplier or replacement formula is inferred.
+No live native trajectory comparison or original-game provenance claim follows from this source comparison.
+
+The next observation needs a genuine post-damage fight with released keys, frame-indexed stamina, prompt transitions, and incoming parameters.
+Record an observable numerical specification before changing the implementation.
+The existing numerical audit remains open.

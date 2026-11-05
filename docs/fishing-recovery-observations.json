@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-dwfc.2",
+  "source_commit": "b924b6c",
+  "scope": "Retained reference samples establish bounded numerical non-equivalence, not a replacement regeneration formula. No new binary research, launch, implementation, or game-state mutation.",
+  "reference_identity": {
+    "character": "Cleanup",
+    "account_id": 1001,
+    "char_id": 3,
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "local_source_changes": "",
+    "binary_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+    "game_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+    "profile": "baseline",
+    "muted": true,
+    "control_port": 54300,
+    "rod": 17391,
+    "bait": 17396,
+    "startup_setting_owner": "../startup-setting-reference/provenance.json",
+    "fixture": "Original Cleanup snapshot saved;temporaryGM5,zone232 at canonical Joulet shore(-17.217,-2,-43.797),rot192,rod17391 and12worms17396. Normalshutdown and exact tracked restoration. Candidate remains unproven until cast accepted.",
+    "pid": 82875,
+    "exit_code": 0,
+    "remaining_pid": null
+  },
+  "params": {
+    "stamina": 3224,
+    "arrow_delay": 14,
+    "regen": 130,
+    "move_frequency": 13,
+    "arrow_damage": 570,
+    "arrow_regen": 140,
+    "time": 30,
+    "angler_sense": 0,
+    "intuition": 5
+  },
+  "samples": [
+    {
+      "journal_indices": [
+        69,
+        72
+      ],
+      "before": {
+        "intuition": 5,
+        "maximum": 3224,
+        "current": 2662
+      },
+      "after": {
+        "intuition": 5,
+        "maximum": 3224,
+        "current": 2710
+      },
+      "sample_elapsed_bounds_seconds": [
+        0.36290541698690504,
+        0.4496142919524573
+      ],
+      "observed_gain": 48,
+      "held_keys": [
+        "numpad6"
+      ],
+      "intervening_key_changes": 0,
+      "native_passive_gain_upper": 0.8992285839049146,
+      "native_miss_gain": 140
+    },
+    {
+      "journal_indices": [
+        72,
+        75
+      ],
+      "before": {
+        "intuition": 5,
+        "maximum": 3224,
+        "current": 2710
+      },
+      "after": {
+        "intuition": 5,
+        "maximum": 3224,
+        "current": 2768
+      },
+      "sample_elapsed_bounds_seconds": [
+        0.35220166703220457,
+        0.45799579098820686
+      ],
+      "observed_gain": 58,
+      "held_keys": [
+        "numpad6"
+      ],
+      "intervening_key_changes": 0,
+      "native_passive_gain_upper": 0.9159915819764137,
+      "native_miss_gain": 140
+    },
+    {
+      "journal_indices": [
+        79,
+        82
+      ],
+      "before": {
+        "intuition": 5,
+        "maximum": 3224,
+        "current": 2822
+      },
+      "after": {
+        "intuition": 5,
+        "maximum": 3224,
+        "current": 2880
+      },
+      "sample_elapsed_bounds_seconds": [
+        0.3527379590086639,
+        0.4521687080268748
+      ],
+      "observed_gain": 58,
+      "held_keys": [],
+      "intervening_key_changes": 0,
+      "native_passive_gain_upper": 0.9043374160537496,
+      "native_miss_gain": 140
+    }
+  ],
+  "method": "Journal at is captured before each synchronous RPC. Each sample lies between its request timestamp and the next request timestamp. Elapsed bounds use those intervals, not a point estimate. Indices are zero-based.",
+  "native_comparison": "For regen 130, tick_fight adds 2 stamina per simulation second. A miss adds 140; hits subtract 570. Center cooldown is 0.6 seconds. Within each bounded interval shorter than 0.6 seconds, at most one arrow can resolve under ordinary real-time ticking. The compared samples exclude zero and maximum clamps. These policies cannot reproduce the recorded positive gains.",
+  "limitations": [
+    "Host timestamps bound RPC sampling, not original frame count or simulation cadence.",
+    "Held keys and prompt transitions can affect stamina. This analysis does not isolate passive recovery from every reference mechanism.",
+    "No universal formula, frame multiplier, negative-regeneration rule, rounding rule, or direction policy is established.",
+    "The nearby screenshot shows a left prompt; no inference of an arrow-free state is made. The screenshot occurs after its associated numeric read.",
+    "No native live trajectory replay was performed. The contrast is against identified source arithmetic, not paired rendered trajectory acceptance.",
+    "Build-specific pinned-port observation does not alone establish original-game provenance."
+  ],
+  "next_observation": "Record one genuine post-damage fight interval with keys released and frame-indexed current/max samples, incoming parameters, prompt transitions, and outgoing packets. Repeat only as needed to distinguish elapsed-time, frame-based, and discrete-event recovery. Establish an observable numerical specification before implementation.",
+  "evidence": [
+    {
+      "path": "artifacts/fishing-confirm-implementation-20261105/reference/depleted-held-journal.json",
+      "sha256": "9cd1d4c542ba8666748722b063b4b3f47ae53facaa9fe530fdd472ee60b901c2"
+    },
+    {
+      "path": "artifacts/fishing-confirm-implementation-20261105/reference/depleted-held-results.json",
+      "sha256": "1d589fb55bff94caa70cd445c45a852a4aa0f5d2dce3a18406596c156d85cdb7"
+    },
+    {
+      "path": "artifacts/fishing-confirm-implementation-20261105/reference/provenance.json",
+      "sha256": "b4c919e8d4838f8e938d6b932fd5b284e41343a484be8f1d325b44df6a1fd9ed"
+    },
+    {
+      "path": "artifacts/fishing-confirm-implementation-20261105/reference/observer-provenance.json",
+      "sha256": "b17b30c53321a3897cb9d4c8f7706ccd1c420b8c9225ad8990e422ac8ca6c68b"
+    },
+    {
+      "path": "artifacts/fishing-confirm-implementation-20261105/reference/effective-settings.json",
+      "sha256": "6aeb4755f2db7f7543d8a4a2eab8c85bd8a5a39dd91f48701f8bb465c8a7cda1"
+    },
+    {
+      "path": "artifacts/fishing-confirm-implementation-20261105/reference/05-compact2.png",
+      "sha256": "ba2c65a57759fd60208d1466f1c49ba6a2ba3a561f74b0cf4c1df87da0987207"
+    },
+    {
+      "path": "artifacts/fishing-confirm-implementation-20261105/reference/08-depleted-held-0-prompt-04.png",
+      "sha256": "4548305a51dd6c2134e9019a5a247fcb8789a86b0c6aa8fbeeed8a3a50d55c88"
+    },
+    {
+      "path": "kuluu-session/src/fishing.rs",
+      "sha256": "d3b3b7a1bcf7d1f5d33b3bbee95656a60763966c067530128c2bc2ad808ecb2f"
+    }
+  ]
+}
