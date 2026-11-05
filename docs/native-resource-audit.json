@@ -1,0 +1,92 @@
+{
+  "date": "2026-11-05",
+  "bead": "kuluu-next-t9qt",
+  "harness_bead": "kuluu-next-t9qt.1",
+  "scope": "R1 exploratory UI verification profile; no production optimization or reference appearance acceptance.",
+  "hardware": {
+    "model": "MacBookPro18,2",
+    "logical_cpus": 10,
+    "memory_bytes": 68719476736
+  },
+  "build": {
+    "executable": "target/debug/kuluu",
+    "sha256": "a50fad2ed0c72da1a1e24fcbbe2ef6504590ed8555b5750e3d4f281eb145a23b",
+    "recipe": "Existing executable; complete original build recipe and source identity unverified. Current Cargo configuration is separate static evidence.",
+    "current_static_profile": "dev opt-level=1; dependencies opt-level=3; debug=line-tables-only",
+    "resolved_bevy": "0.20.0"
+  },
+  "scenario": {
+    "character": "Readability",
+    "zone": 231,
+    "window": "hidden; logical1280x720, physical2560x1440",
+    "graphics": "Minimum; isolated settings; no shared settings mutation",
+    "active_clients": 1,
+    "motion": "Stationary root menu; natural world/time and thermal drift uncontrolled"
+  },
+  "measurement": {
+    "metric": "100 * process CPU-time delta / monotonic wall-time; aggregate logical-core percent",
+    "windows_seconds": 12,
+    "requested_fps": [
+      30,
+      60,
+      30
+    ],
+    "cpu_percent": [
+      96.3,
+      96.2,
+      94.4
+    ],
+    "rss_kib": [
+      1667456,
+      1667760,
+      1667776
+    ],
+    "limits": [
+      "No equivalent high/custom comparison; cannot attribute a reduction from reported250percent.",
+      "Delivered FPS/frame-time not measured; requests acknowledged only.",
+      "Short exploratory windows; no general performance conclusion.",
+      "Two-second sample mostly contains waiting leaf stacks; not a useful CPU-hotspot attribution."
+    ]
+  },
+  "evidence": "artifacts/resource-audit-20261105/R1-native",
+  "validated": [
+    "Persisted effective Minimum settings and explicit30FPS.",
+    "Rendered world and command menu inspected.",
+    "Normal shutdown; account offline; exact PID absent.",
+    "Global graphics, character state and inventory unchanged.",
+    "Three offline launcher isolation checks pass."
+  ],
+  "research": [
+    {
+      "url": "https://bevy.org/learn/quick-start/getting-started/setup/",
+      "finding": "Existing dev optimization settings already match starting guidance."
+    },
+    {
+      "url": "https://bevy.org/examples/window/low-power/",
+      "finding": "Reactive window update modes are candidates for explicit profiles; online simulation must retain required cadence."
+    },
+    {
+      "url": "https://bevy.org/examples-webgpu/diagnostics/log-diagnostics/",
+      "finding": "Frame diagnostics can establish delivered cadence before attributing cap cost."
+    },
+    {
+      "url": "https://nnethercote.github.io/perf-book/profiling.html",
+      "finding": "Use CPU-aware profiling and matched measurements before changing algorithms."
+    },
+    {
+      "url": "https://nnethercote.github.io/perf-book/build-configuration.html",
+      "finding": "Measure build configuration tradeoffs; current dependency optimization is already enabled."
+    }
+  ],
+  "next_measurement": {
+    "priority": "First resolve delivered FPS and CPU hotspots in a matched scene.",
+    "predefined_comparison": "Same executable, account, pose, viewport/DPI, focus and active-client count; no concurrent builds. Warm assets; record frame-time and processCPU over repeated windows. Compare saved and minimal settings separately from cap changes.",
+    "acceptance": "Report ranges and uncontrolled drift. Do not claim an improvement unless repeat differences exceed baseline variability. Keep session/timer/input correctness acceptance separate.",
+    "candidates_only": [
+      "Own-crate optimization vs release after identifying workload.",
+      "Focus-aware render cadence with independent simulation cadence.",
+      "Optional3D PluginGroup omission for nonvisual checks.",
+      "Measured ECS scheduling, change detection and allocation hotspots."
+    ]
+  }
+}

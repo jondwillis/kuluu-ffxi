@@ -1,0 +1,81 @@
+"""Offline launcher isolation checks; no game or account access."""
+import json
+import os
+from pathlib import Path
+import runpy
+import tempfile
+import unittest
+from unittest.mock import patch
+
+LAUNCHER = runpy.run_path(str(Path(__file__).with_name('run-client.py')))
+
+
+class ClientProfileTests(unittest.TestCase):
+    def test_ui_profile_isolates_files_and_keeps_explicit_viewport(self):
+        prepare = LAUNCHER['prepare_graphics_profile']
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            player = root / 'player/Library/Application Support/kuluu/graphics.json'
+            player.parent.mkdir(parents=True)
+            original = b'{"preset":"Custom","fps_cap":120}\n'
+            player.write_bytes(original)
+            env = {'HOME': str(root / 'player'), 'FFXI_WINDOW_SIZE': '960x540'}
+            with patch.dict(prepare.__globals__, {'ROOT': root}):
+                first = prepare(env, 'minimal-ui')
+                second = prepare(dict(env), 'minimal-ui')
+            self.assertNotEqual(first, second)
+            manifest = json.loads((first / 'verification-profile.json').read_text())
+            settings = json.loads(Path(manifest['graphics']).read_text())
+            self.assertTrue(Path(manifest['graphics']).is_relative_to(first))
+            self.assertEqual(env['HOME'], str(first))
+            self.assertEqual(env['FFXI_WINDOW_SIZE'], '960x540')
+            self.assertEqual(settings['fps_cap'], 30)
+            self.assertEqual(settings['dynamic_lights'], 'Off')
+            self.assertFalse(settings['zone_shadow_cast'])
+            self.assertEqual(player.read_bytes(), original)
+
+    def test_saved_profile_does_not_change_environment_or_create_settings(self):
+        prepare = LAUNCHER['prepare_graphics_profile']
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            env = {'HOME': '/existing/home', 'XDG_CONFIG_HOME': '/existing/config'}
+            before = dict(env)
+            with patch.dict(prepare.__globals__, {'ROOT': root}):
+                self.assertIsNone(prepare(env, 'saved'))
+            self.assertEqual(env, before)
+            self.assertEqual(list(root.iterdir()), [])
+
+    def test_default_launch_keeps_absolute_inputs_and_exec_identity(self):
+        main = LAUNCHER['main']
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            game = root / 'game'
+            game.mkdir()
+            credentials = root / 'credentials.json'
+            credentials.write_text('{"user":"test","password":"synthetic-secret"}')
+            credentials.chmod(0o600)
+            certificate = root / 'login.cert'
+            certificate.write_text('test certificate')
+            executable = root / 'existing-client'
+            arguments = ['run-client.py', '--game', str(game), '--credentials', str(credentials),
+                         '--certificate', str(certificate), '--executable', str(executable),
+                         '--character', 'Test']
+            with patch.dict(os.environ, {'HOME': str(root / 'player')}, clear=True), \
+                    patch.dict(main.__globals__, {'ROOT': root}), \
+                    patch('sys.argv', arguments), patch('os.chdir'), \
+                    patch('ssl.PEM_cert_to_DER_cert', return_value=b'test DER'), \
+                    patch('subprocess.run') as openssl, patch('os.execve') as execute:
+                openssl.return_value.stdout = b'test public key'
+                main()
+            exe, command, env = execute.call_args.args
+            self.assertEqual(exe, executable.resolve())
+            self.assertEqual(command[0], str(executable.resolve()))
+            self.assertEqual(env['FFXI_DAT_PATH'], str(game.resolve()))
+            self.assertEqual(env['KULUU_CREDENTIALS_FILE'], str(credentials.resolve()))
+            self.assertNotIn('synthetic-secret', command)
+            self.assertNotEqual(env['HOME'], str(root / 'player'))
+            self.assertEqual(env['FFXI_WINDOW_SIZE'], '1280x720')
+
+
+if __name__ == '__main__':
+    unittest.main()

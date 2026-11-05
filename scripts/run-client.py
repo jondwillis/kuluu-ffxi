@@ -2,13 +2,60 @@
 """Launch the Kuluu application against the local trial server."""
 import argparse
 import hashlib
+import json
 import os
 from pathlib import Path
 import ssl
 import stat
 import subprocess
+import sys
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
+
+def prepare_graphics_profile(env, profile):
+    """Isolate UI verification settings without changing the player's files."""
+    if profile == 'saved':
+        return None
+    base = ROOT / 'artifacts/verification-runtime'
+    base.mkdir(parents=True, exist_ok=True)
+    runtime = Path(tempfile.mkdtemp(prefix='native-ui-', dir=base))
+    env['HOME'] = str(runtime)
+    env['XDG_CONFIG_HOME'] = str(runtime / '.config')
+    env['XDG_DATA_HOME'] = str(runtime / '.local/share')
+    env['XDG_CACHE_HOME'] = str(runtime / '.cache')
+    if sys.platform == 'darwin':
+        config = runtime / 'Library/Application Support/kuluu'
+    elif sys.platform == 'win32':
+        env['USERPROFILE'] = str(runtime)
+        env['APPDATA'] = str(runtime / 'AppData/Roaming')
+        env['LOCALAPPDATA'] = str(runtime / 'AppData/Local')
+        config = Path(env['APPDATA']) / 'kuluu'
+    else:
+        config = Path(env['XDG_CONFIG_HOME']) / 'kuluu'
+    config.mkdir(parents=True)
+    # GraphicsStore overlays Low defaults; a preset label alone changes no knobs.
+    settings = {
+        'preset': 'Minimum', 'fps_cap': 30, 'vsync': True,
+        'anti_aliasing': 'Off', 'texture_filtering': 'Vanilla',
+        'draw_distance_scale': 0.5, 'dynamic_lights': 'Off',
+        'shadow_max_distance': 100.0, 'shadowed_lights': 0,
+        'light_flicker': False, 'model_light_count': 4,
+        'character_shadow_cast': False, 'zone_shadow_cast': False,
+        'faithful_shadow_receive': False, 'realistic_character_lighting': False,
+        'bloom_intensity': 0.0, 'volumetric_fog': False,
+        'depth_of_field': False, 'neural_uplift': False,
+        'enhanced_actor_arrival': False, 'render_scale': 1.0, 'ui_scale': 1.0,
+    }
+    graphics = config / 'graphics.json'
+    graphics.write_text(json.dumps(settings, indent=2) + '\n')
+    graphics.chmod(0o600)
+    (runtime / 'verification-profile.json').write_text(json.dumps({
+        'profile': profile, 'graphics': str(graphics),
+        'purpose': 'UI/interaction verification; not a 3D appearance baseline',
+    }, indent=2) + '\n')
+    env.setdefault('FFXI_WINDOW_SIZE', '1280x720')
+    return runtime
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -19,6 +66,7 @@ def main():
     parser.add_argument('--sound', action='store_true', help='Enable game audio; muted by default.')
     parser.add_argument('--character', default=os.environ.get('KULUU_CHARACTER') or None, help='Select this exact character name (default: KULUU_CHARACTER); combine with --credentials for automatic login.')
     parser.add_argument('--menu-profile', choices=['baseline', 'enhanced'], default=os.environ.get('KULUU_MENU_PROFILE', 'enhanced'), help='Command menu composition; enhanced retains native Graphics/Debug access.')
+    parser.add_argument('--graphics-profile', choices=['minimal-ui', 'saved'], default=os.environ.get('KULUU_VERIFICATION_GRAPHICS_PROFILE', 'minimal-ui'), help='minimal-ui isolates Minimum graphics at 30 FPS; saved retains caller settings for matched graphics/timing tests.')
     args = parser.parse_args()
     try:
         der = ssl.PEM_cert_to_DER_cert(args.certificate.read_text())
@@ -45,6 +93,9 @@ def main():
         command.append('--mute')
     if args.character:
         command.extend(['--character', args.character])
+    runtime = prepare_graphics_profile(env, args.graphics_profile)
+    if runtime:
+        print(f'[run-client] minimal-ui: Minimum, 30 FPS; isolated settings: {runtime}', flush=True)
     os.execve(exe, command, env)
 
 if __name__ == '__main__':
