@@ -16,7 +16,7 @@
     {
       "path": "ffxi-proto/src/decode/fishing.rs",
       "indexed_sha256": "b3c8fbe8afed3aa37736877c205d1f935aedbd52cd21c07640500efc69446271",
-      "audited_sha256": "61cf5c6c289b5d4cc3e8eb62cbe6cfa2c79cf90de8807fccfaf9b35960dcfcdb",
+      "audited_sha256": "ebcc1da5ec3d39f31fb8d12742bd61a72d071aec0f12a9f3c21b6f07a38d17e0",
       "snapshot_citations": [
         {
           "line": 5,
@@ -44,7 +44,8 @@
           "fishing.packet-sense",
           "fishing.packet-intuition"
         ]
-      }
+      },
+      "before_warning_comment_clarification_sha256": "61cf5c6c289b5d4cc3e8eb62cbe6cfa2c79cf90de8807fccfaf9b35960dcfcdb"
     },
     {
       "path": "ffxi-proto/src/fishing_messages.rs",
@@ -281,13 +282,16 @@
         "FishPacket::decode"
       ],
       "native_contract": "Decode a 20-byte body: seven LE u16 fields at0..12,sense at14,intuition LEu32 at16; reject shorter input.",
-      "verdict": "unverified",
-      "canonical_coverage": "Server-compatible casts/bites observed; no matched reference raw-body decode trace.",
-      "unresolved": "Original client field access,endianness,padding,truncation and each field semantic.",
+      "verdict": "partial",
+      "canonical_coverage": "Identified original initializer reads the same well-formed20-byte body field order and little-endian widths. Native decode remains independently defensive against short bodies.",
+      "unresolved": "Original dispatcher/parser length validation and malformed/truncated packet behavior remain unverified.",
       "linked_beads": [
         "kuluu-next-dwfc.2"
       ],
-      "evidence_ids": []
+      "evidence_ids": [
+        "warning_binary_contract",
+        "warning_specification"
+      ]
     },
     {
       "id": "fishing.packet-stamina-regeneration",
@@ -315,13 +319,16 @@
         "FishPacket"
       ],
       "native_contract": "Decode arrow_delay,move_frequency,arrow_damage and arrow_regen. Historical comments claimed client frequency scaling by20;that claim was not verified and is now qualified.",
-      "verdict": "unverified",
-      "canonical_coverage": "Left/right prompts and bounded keypad responses observed.",
-      "unresolved": "Exact units,frequency,damage,miss recovery and intuition adjustment unknown.",
+      "verdict": "partial",
+      "canonical_coverage": "Identified initializer normalizes delay/frequency to at least1 and scales frequency by20. Complete scoring and cadence formulas are not established by that field mapping.",
+      "unresolved": "Complete reaction-window,direction,cadence and golden/held scoring remain open.",
       "linked_beads": [
         "kuluu-next-dwfc.2"
       ],
-      "evidence_ids": []
+      "evidence_ids": [
+        "warning_binary_contract",
+        "warning_specification"
+      ]
     },
     {
       "id": "fishing.packet-time",
@@ -330,13 +337,16 @@
         "FishPacket"
       ],
       "native_contract": "Decode time;native treats it as seconds. Historical comments claimed original60Hz frame scaling without canonical evidence.",
-      "verdict": "unverified",
-      "canonical_coverage": "Real bites and manual cancellation observed.",
-      "unresolved": "No known field value linked to measured reference timeout or frame counter.",
+      "verdict": "partial",
+      "canonical_coverage": "Identified initializer multiplies incoming u16 time by60 without a minimum. The fight update consumes countdown ticks;retained30second packet has warning6 at coarse+23seconds.",
+      "unresolved": "Full countdown smoothing/cadence and zero-time live parameters remain unverified;native zero-limit policy correction is07tq.",
       "linked_beads": [
         "kuluu-next-dwfc.2"
       ],
-      "evidence_ids": []
+      "evidence_ids": [
+        "warning_binary_contract",
+        "warning_specification"
+      ]
     },
     {
       "id": "fishing.packet-sense",
@@ -345,13 +355,16 @@
         "shows_intuition"
       ],
       "native_contract": "Sense bit1 selects intuition animation; bit0 comments associate music and arrow timing.",
-      "verdict": "unverified",
-      "canonical_coverage": "No controlled sense-bit observation.",
-      "unresolved": "Identify original binary bit consumers and observe controlled states.",
+      "verdict": "partial",
+      "canonical_coverage": "Original initializer separately retains incoming sense bits0and1. No complete live presentation meaning is established by those bit extractions.",
+      "unresolved": "Original runtime music,animation,golden selection and other bit consumers remain unverified.",
       "linked_beads": [
         "kuluu-next-dwfc.2"
       ],
-      "evidence_ids": []
+      "evidence_ids": [
+        "warning_binary_contract",
+        "warning_specification"
+      ]
     },
     {
       "id": "fishing.packet-intuition",
@@ -360,13 +373,16 @@
         "FishPacket"
       ],
       "native_contract": "Intuition is documented as reflected to server and associated with golden arrows.",
-      "verdict": "unverified",
-      "canonical_coverage": "No successful landing or golden-arrow probe.",
-      "unresolved": "Reflection and presentation/formula relationship unknown.",
+      "verdict": "partial",
+      "canonical_coverage": "Identified initializer retains all32 incoming bits separately;confirmation sender reflects them. Prior exact reference/native confirmation captures provide variable intuition examples.",
+      "unresolved": "Golden-arrow relationship and full presentation/formula effects remain unverified.",
       "linked_beads": [
         "kuluu-next-dwfc.2"
       ],
-      "evidence_ids": []
+      "evidence_ids": [
+        "warning_binary_contract",
+        "warning_specification"
+      ]
     },
     {
       "id": "fishing.message-classification",
@@ -958,13 +974,18 @@
         "tick_fight"
       ],
       "native_contract": "The limit is max(time,1) seconds. Runtime elapsed monotonic Duration advances the fight timer and integer recovery clock. Zero-entry remains manual;the timer remains active. Full timeout semantics remain unverified.",
-      "verdict": "unverified",
-      "canonical_coverage": "Native first trial timed out,without paired reference field/timer evidence.",
-      "unresolved": "Timebase, zero limit, FPS coupling, rounding, and complete interleavings remain unverified. Manual depletion and confirmation have separate scoped acceptance in tcf0.",
+      "verdict": "mismatch",
+      "canonical_coverage": "Original budget initializes time*60 without a one-second minimum. Native public-machine zero-budget probe produces warning1 instead of first-update expiry. Manual confirmation/cancel precede countdown advancement in the original routine.",
+      "unresolved": "Implement07tq zero-budget boundary. Full countdown smoothing,exact phase,all platform timing and live zero-time branch remain unverified.",
       "linked_beads": [
-        "kuluu-next-dwfc.2"
+        "kuluu-next-dwfc.2",
+        "kuluu-next-07tq"
       ],
-      "evidence_ids": []
+      "evidence_ids": [
+        "warning_binary_contract",
+        "warning_specification",
+        "warning_native_before"
+      ]
     },
     {
       "id": "fishing.timeout-warning",
@@ -974,13 +995,18 @@
         "tick_fight"
       ],
       "native_contract": "At<=10seconds remaining emit mode5 once,rounded/clamped0..10 parameter.",
-      "verdict": "unverified",
-      "canonical_coverage": "No reference outgoing packet trace for this boundary.",
-      "unresolved": "Original warning threshold,cadence,parameter encoding and repeat policy unknown.",
+      "verdict": "mismatch",
+      "canonical_coverage": "Original positive countdown below420ticks emits mode5 with truncated countdown/60. Retained reference mode5(6,0) precedes depleted confirmation. Native public-machine probe warns10 at20seconds and emits warning plus timeout on direct expiry.",
+      "unresolved": "Implement07tq threshold/encoding/expiry boundaries,then live verify. Original smoothing,allocation failure and transport reliability remain separate unknowns.",
       "linked_beads": [
-        "kuluu-next-dwfc.2"
+        "kuluu-next-dwfc.2",
+        "kuluu-next-07tq"
       ],
-      "evidence_ids": []
+      "evidence_ids": [
+        "warning_binary_contract",
+        "warning_specification",
+        "warning_native_before"
+      ]
     },
     {
       "id": "fishing.terminal-requests",
@@ -1106,11 +1132,14 @@
     "recovery_live": "docs/fishing-recovery-live-observations.json",
     "recovery_binary_contract": "artifacts/fishing-recovery-research-20261105/contract.json",
     "recovery_specification": "docs/fishing-recovery-arithmetic.md",
-    "recovery_verification": "docs/fishing-recovery-verification.json"
+    "recovery_verification": "docs/fishing-recovery-verification.json",
+    "warning_binary_contract": "artifacts/fishing-warning-research-20261105/contract.json",
+    "warning_specification": "docs/fishing-warning-observations.md",
+    "warning_native_before": "artifacts/fishing-warning-research-20261105/native-before.log"
   },
   "unclaimed_quantitative_acceptance": "No formula,time,pixel,probability,packet-count or all-race tolerance is claimed. Define measurement and tolerance before future corresponding implementation. Settled target outcomes use exact presence/identity requirements already recorded.",
   "architecture": "Retain pure FishingMachine/protocol. Existing FishingInputPlugin owns manual integration. Command/eligibility/presentation extraction remains7m8.30.7,7m8.9.17,7m8.9.13;selectable PluginGroups,SystemSets,oneexclusiveowner,omission,missingprovider and lifecycle checks required.",
-  "next_observation": "Scoped recovery correction f5dh is verified. Continue existing numerical,prompt,lifecycle and presentation contracts without repeating the covered128/130 rate cases. Negative live branches and original clock phase remain explicit gaps.",
+  "next_observation": "07tq warning/expiry specification is ready for a distinct implementation session. Reuse retained reference mode5(6,0) and identified original routines. After correction collect a genuine native30second no-terminal-input warning/timeout replay;do not repeat successful128/130 recovery.",
   "data_guard_result": {
     "tests_passed": 7,
     "skipped": 0,

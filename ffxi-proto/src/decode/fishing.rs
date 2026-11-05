@@ -10,20 +10,20 @@ pub struct FishPacket {
     pub stamina: u16,
     /// Arrow-delay parameter consumed by the native reaction-window policy.
     pub arrow_delay: u16,
-    /// Biased regeneration parameter; native applies `max(regen - 128, 0)` per second.
+    /// Biased regeneration parameter; native uses signed recovery with elapsed 60 Hz ticks.
     pub regen: u16,
     /// Move-frequency parameter. The native machine does not currently use it.
     pub move_frequency: u16,
     /// Stamina removed on a correct, on-time arrow press.
     pub arrow_damage: u16,
-    /// Stamina restored on a missed/late arrow press.
+    /// Native recovery on a wrong directional response; neutral expiry applies no penalty.
     pub arrow_regen: u16,
     /// Time-limit parameter, interpreted as seconds by the native machine.
     pub time: u16,
     /// Angler-sense flags. Native golden-arrow policy reads bit0;
     /// [`Self::shows_intuition`] reads bit1. Original-client effects remain unverified.
     pub angler_sense: u8,
-    /// Fishing intuition, reflected in native success reports and golden-arrow policy.
+    /// Fishing intuition, reflected in native confirmation requests and golden-arrow policy.
     pub intuition: u32,
 }
 
