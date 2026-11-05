@@ -464,19 +464,26 @@ fn write_tap_char(
     deferred: &mut Vec<KeyMsg>,
 ) {
     let (kc, lk) = typed_key_parts(c);
-    write_state(events, window, kc, lk.clone(), ButtonState::Pressed);
+    events.write(KeyboardInput {
+        key_code: kc,
+        logical_key: lk,
+        state: ButtonState::Pressed,
+        text: Some(std::iter::once(c).collect()),
+        repeat: false,
+        window,
+    });
     deferred.push(KeyMsg::TypedRelease(c));
 }
 
-/// The deferred release half of [write_tap_char]. `text` rides on the release
-/// as before (chat buffers read glyphs from the press's logical key).
+/// Releases the typed key without text. Text widgets insert from the press;
+/// raw input consumers receive the same logical glyph on both edges.
 fn write_typed_release(events: &mut MessageWriter<KeyboardInput>, window: Entity, c: char) {
     let (kc, lk) = typed_key_parts(c);
     events.write(KeyboardInput {
         key_code: kc,
         logical_key: lk,
         state: ButtonState::Released,
-        text: Some(std::iter::once(c).collect()),
+        text: None,
         repeat: false,
         window,
     });
@@ -971,6 +978,64 @@ mod host_control_tests {
                 0
             );
             assert_eq!(app.world().resource::<Messages<AppExit>>().len(), 1);
+        }
+    }
+}
+
+#[cfg(test)]
+mod text_widget_tests {
+    use super::*;
+    use crate::view_native::widgets::text_field::{TextField, TextFieldPlugin};
+    use bevy::input_focus::{InputDispatchPlugin, InputFocus};
+    use bevy::text::{apply_text_edits, EditableText, FontCx, LayoutCx};
+
+    #[test]
+    fn injected_text_edits_installed_plain_and_masked_fields_once_per_character() {
+        for mask in [false, true] {
+            let mut app = App::new();
+            let queue = Arc::new(Mutex::new(Vec::new()));
+            app.add_plugins((
+                MinimalPlugins,
+                bevy::input::InputPlugin,
+                bevy::window::WindowPlugin::default(),
+                InputDispatchPlugin,
+                bevy::ui_widgets::TextInputPlugin,
+                TextFieldPlugin,
+            ))
+            .init_resource::<InputFocus>()
+            .init_resource::<FontCx>()
+            .init_resource::<LayoutCx>()
+            .init_resource::<bevy::clipboard::Clipboard>()
+            .init_resource::<bevy::picking::events::PointerState>()
+            .init_resource::<UiScale>()
+            .add_message::<bevy::picking::events::PointerRelease>()
+            .insert_resource(KeyDriveQueue(queue.clone()))
+            .add_systems(First, key_drive_system)
+            .add_systems(PostUpdate, apply_text_edits);
+            let field = app.world_mut().spawn(TextField { mask, ..default() }).id();
+            app.insert_resource(InputFocus::from_entity(field));
+            app.update();
+            let sample = "aB#é界";
+            queue.lock().unwrap().push(KeyMsg::Type(sample.into()));
+            for count in 1..=sample.chars().count() + 1 {
+                app.update();
+                let expected: String = sample.chars().take(count).collect();
+                assert_eq!(
+                    app.world().get::<TextField>(field).unwrap().value,
+                    expected,
+                    "mask={mask}, update={count}",
+                );
+                if !mask {
+                    assert_eq!(
+                        app.world()
+                            .get::<EditableText>(field)
+                            .unwrap()
+                            .value()
+                            .to_string(),
+                        expected,
+                    );
+                }
+            }
         }
     }
 }
