@@ -1,0 +1,202 @@
+{
+  "bead": "kuluu-next-zdd.27.12",
+  "scope": "Original pointer timing arithmetic and a fresh storage lifecycle trial. Research only; independent implementation belongs to a later session.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "local_source_changes_at_G10": "",
+    "reference_app_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+    "original_installed_DLL_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+    "original_unpacked_DLL_sha256": "5c6c462ba3d316c0980687fc4264f58afcd344b3cadf2e4bef3949286c5d5dde",
+    "metadata_sha256": "e0f92592c8c629a9171f039f4d0bc5d242754093dd4e6bacdc7ae902a3ef1aaa",
+    "current_readback": "App, installed DLL, unpacked DLL and metadata hashes were independently checked during this audit.",
+    "G10_settings": "Verified baseline36,1280x720, original fonts, empty overrides, no autoload. Launcher arguments explicitly request --fps-divisor2.",
+    "G10_settings_files": {
+      "identity.json": "d9e26055bab982aacc71068dac741c6e0fd4204757d3a1934ab7130833bae2bb",
+      "profile.json": "b6293176a7196ba82d33309bc72eab34ce4433ea278151abd152e7d87484ae81",
+      "effective-settings.json": "9cfefc2d98f40d25110f03f00e0d0f8f5503a9363396c5ed956a49015f82bf01",
+      "reservation.json": "115f937eda396f90b42774dbcc41aa30cd0adb9f368f8421733c5884d901aa03"
+    }
+  },
+  "authority": {
+    "original_mechanism": "Direct disassembly of the hash-identified original binary. No community implementation establishes these contracts.",
+    "executable_correlation": "G10 provides180 consecutive stationary internal-art samples at factor2. All179 transitions match the derived update rule.",
+    "prior_5gx_limit": "Older target-cursor captures support target art and nominal steady cadence. They do not establish storage tick conversion or lifecycle.",
+    "host_port": "The pinned portable timer adapter returns a wrapping32-bit monotonic millisecond clock. This identifies host provenance only.",
+    "uncapped_port_limit": "The pinned port can replace delta getters in uncapped mode. Those enhanced host branches are outside this original baseline contract."
+  },
+  "tick_producer": {
+    "inputs": "Elapsed frame duration, clock speed scalar, configured pacing divisor and four recent frame samples.",
+    "normal_clock": "The original clock defaults to speed1. Its measured rate is1000 divided by elapsed milliseconds; zero elapsed uses1millisecond.",
+    "raw_sample": "Convert the scaled measured rate to sixtieths:60 divided by that rate. Store the current sample in a four-entry ring.",
+    "smoothing": "Sum four stored samples and divide by4. The accumulated sum is stored asfloat32 after each addition.",
+    "integer_step": "Truncate the mean toward zero. Raise it to the configured divisor, then cap at20.",
+    "consumer_minimum": "The pointer getter separately enforces minimum1 before integer conversion.",
+    "original_defaults": "The timing object starts with factor1 and divisor2. G10 observes factor2 throughout.",
+    "fractional_note": "The separate fractional timing output does not drive this pointer. Positive fractional values reaching its getter truncate toward zero.",
+    "pacing": "The original loop waits when its measured factor is below the configured divisor. This audit does not request changing native application pacing.",
+    "limits": "Clock speed changes, nonfinite values, corrupted state, unusual divisors and complete startup-history reset behavior remain outside this handoff."
+  },
+  "pointer_update": {
+    "state": [
+      "animation enabled",
+      "resource ready",
+      "signed countdown",
+      "next sequence index",
+      "current art"
+    ],
+    "inactive": "Disabled animation or an absent resource leaves this animation state unchanged.",
+    "step": "Subtract the integerized clamped tick factor from the local countdown.",
+    "threshold": "Advance only when the result is negative. Zero does not advance.",
+    "advance": "Select the queued sequence art, increment the next index, wrap at the sequence terminator, and reset the countdown to3.",
+    "delayed_update": "One invocation advances at most one art. It discards negative overshoot instead of preserving a catch-up remainder.",
+    "scope": "Finite normal factors from1 through20 avoid signed-counter overflow. G10 observes six art identities.",
+    "derived_checks": [
+      {
+        "factor": 1,
+        "countdowns_before_advance": [
+          2,
+          1,
+          0
+        ],
+        "calls_per_advance": 4
+      },
+      {
+        "factor": 2,
+        "countdowns_before_advance": [
+          1
+        ],
+        "calls_per_advance": 2
+      },
+      {
+        "factor": 3,
+        "countdowns_before_advance": [
+          0
+        ],
+        "calls_per_advance": 2
+      },
+      {
+        "factor": 4,
+        "countdowns_before_advance": [],
+        "calls_per_advance": 1
+      },
+      {
+        "factor": 20,
+        "countdowns_before_advance": [],
+        "calls_per_advance": 1
+      }
+    ],
+    "derived_check_limit": "These are original static-contract calculations, not live arbitrary-rate measurements or native acceptance."
+  },
+  "lifecycle": {
+    "construct": "A new pointer starts with countdown3 and next index0.",
+    "bind_animated_resource": "An animated descriptor selects art0 and enables animation. It does not reset the existing countdown or queued index.",
+    "creation_call_order": "The menu creates the pointer, binds its descriptor, positions it, and immediately invokes one animation update before ordinary drawing.",
+    "reassign": "Explicit animation reassignment sets resource, enabled flag and queued index, then resets countdown3. The setter alone preserves current art.",
+    "reassign_wrapper": "The reviewed menu wrapper immediately updates after reassignment.",
+    "retained_row_selection": "The ordinary retained-menu selection path repositions the same pointer. Its reviewed helper chain does not reset animation fields.",
+    "visibility": "The reviewed menu draw routine updates pointer state before its later visibility checks. An invoked routine can advance without emitting a pointer.",
+    "teardown": "Menu-content teardown destroys and frees its pointer. Reconstructed content therefore has fresh object-local state.",
+    "limits": "Fresh normal storage transitions are recorded below. First emitted visibility, rapid reopen during closing and arbitrary-rate host behavior remain unverified."
+  },
+  "validation": {
+    "G10_replay": {
+      "transitions": 179,
+      "mismatches": 0,
+      "input_sha256": "2d2b69cd7702382f40f658c91fcadeceb6d84ad17e571cc9311ab9aea6e17309"
+    },
+    "artifact": "artifacts/storage-pointer-contract-20261105/validation.json",
+    "runtime_limit": "G10 proves internal art-state progression at factor2. Only one emitted quad was retained; all emitted phases remain unverified."
+  },
+  "later_implementation_direction": {
+    "owner": "Reuse ViewHousePresentationPlugin and the global UI asset provider. Do not duplicate cache or input ownership.",
+    "semantic_boundary": "Supply a typed original-compatible animation step and retain object-local countdown/index state. Keep host pacing policy separate.",
+    "ordering": "Selection/resource reconciliation precedes pointer positioning and animation advancement. Presentation owns one decorative sprite or text fallback.",
+    "lifecycle": "Keep cursor selection separate from animation-instance lifetime. Preserve phase while child panes cover the selector; reset on completed closure/reconstruction.",
+    "profile": "Scope baseline behavior to matched divisor2 evidence. Any alternative wall-clock animation is an explicit enhancement, not inferred parity.",
+    "implementation_gate": "Implement independently from this semantic specification in a later session. Do not copy research addresses or binary layouts into client behavior.",
+    "phase_owner": "Do not place animation state in per-row artwork rebuilt by selection changes. One menu-instance owner retains its countdown and queued index.",
+    "opening": "Account for the setup update before ordinary drawing. Do not infer first-emitted phase from the first sampled object state."
+  },
+  "raw_research": "artifacts/storage-pointer-contract-20261105/research-provenance.json",
+  "cleanup": {
+    "evidence": "artifacts/storage-pointer-contract-20261105/live-reference/cleanup-verification.json",
+    "normal_exit_code": 0,
+    "exact_PID_absent": true,
+    "account_offline": true,
+    "control_port_released": true,
+    "table_scopes_exactly_restored": 31,
+    "USER_files_bytes_mode_mtime_restored": 38,
+    "restoration": "Fresh before/after snapshots guarded the restore. The existing chars row was updated; no chars INSERT/DELETE occurred.",
+    "post_commit_check": "An independent read-only snapshot rechecked all31 scopes after commit.",
+    "resources_released": "Root was explicitly notified before offline analysis continued."
+  },
+  "status": "Supported timing arithmetic and normal internal lifecycle are established. First-emitted phase and native paired acceptance remain open.",
+  "live_lifecycle_trial": {
+    "evidence": "artifacts/storage-pointer-contract-20261105/live-reference",
+    "identity": "The same hash-identified reference app and original DLL were used. Baseline36 was verified live before ordinary input.",
+    "settings": "1280x720, original fonts, empty overrides, no autoload, muted. Explicit --fps-divisor2; sampled divisor2 and clock scale1.",
+    "initial_state": "Readability, outside Northern San d’Oria, WAR1,34HP/0MP/0TP. No fixture, GM, time, job or progress setup.",
+    "driver": "One reserved control54379 driver. Root confirmed its native process had exited and held GPU diagnostics throughout this trial.",
+    "sampling": {
+      "phase": "Present callback after original game drawing. Ordinal counts sampler callbacks, not independently identified original engine frames.",
+      "phases": 14,
+      "limit_per_phase": 120,
+      "total_rows": 1680,
+      "unhandled_errors": 0,
+      "pointer_read_errors": 0,
+      "factors": [
+        2
+      ],
+      "divisors": [
+        2
+      ],
+      "clock_scales": [
+        1
+      ],
+      "continuity_limit": "Each phase retains120 consecutive callbacks. Long intervals between bounded phase buffers are explicit ordinal gaps."
+    },
+    "validation": {
+      "consecutive_selector_transitions": 1097,
+      "mismatches": 0,
+      "method": "Replay the original integer countdown/index rule only across consecutive valid samples of the retained selector object.",
+      "analysis_sha256": "54d9a45860d69d65d6958e802fa8f8b6ffab82c19ea0acd41e5c9d41b4c7eec9"
+    },
+    "first_observed_opening": {
+      "selected": "Mog Safe",
+      "art_index": 0,
+      "countdown": 3,
+      "next_sequence_index": 1,
+      "coverage": "First callback whose current menu is the newly opened selector. The immediate image still shows its opening transition."
+    },
+    "constructor_reconciliation": [
+      "Construction seeds countdown3, next index0 and initial art0.",
+      "The immediate setup update at factor2 changes the countdown to1 without changing art or next index.",
+      "The first ordinary draw update underflows, reselects art0, queues index1 and resets countdown3.",
+      "The first sampled callback therefore observes art0/countdown3/next1, exactly as captured."
+    ],
+    "counter_meaning": "Three is the reset counter seed. Advance requires a negative result; it is not a three-unit wall-clock duration.",
+    "retained_row_changes": "Safe→Safe2 and five further moves to Case retain the selector object and follow the uninterrupted countdown model.",
+    "covered_selector": "The selector object remains valid and advances while Case bank, inventory and Options are foreground. Each hidden phase spans a complete six-art sequence.",
+    "cancel_case": "Cancelling Options restores inventory. Cancelling Case returns to the same selected Case row and the normally advancing selector phase.",
+    "close_and_reopen": "After completed selector closure, the old pointer layout becomes invalid. Reopening retains Case selection but restarts art0/countdown3/next1.",
+    "address_reuse_limit": "Menu and pointer allocation addresses are reused on reopening. The invalid interval and fresh phase distinguish recreation; equal addresses alone do not.",
+    "closing_limit": "The pointer keeps advancing through several closing callbacks before becoming invalid. This trial does not define a universal closing duration.",
+    "visibility_limit": "Eight immediate reopen captures show the opening transition before the hand appears. Capture replies have no callback ordinal, so exact first-emitted phase remains unproven.",
+    "capture_files": "03-first-open.png;12-reopen-00.png through12-reopen-07.png. The first retained visible hand appears in capture3, after blank opening captures0..2.",
+    "input_scope": "Root/ViewHouse navigation, row movement, Case bank/inventory focus, Options focus, Escape and reopening only. No item or sort confirmation.",
+    "state_preservation": "Inventory and recorded pose/progress were unchanged. Exact cleanup separately restores elapsed playtime, logout timestamps and recast time."
+  },
+  "remaining_emitted_phase_gate": {
+    "unresolved": "Exact first-visible callback, emitted art phase and dwell through the opening transition remain uncorrelated.",
+    "minimum": "If that visual phase is required, pair first-open draw/capture output with the same callback ordinal and internal art state.",
+    "limits": "Isolated screenshots and internal art-state traces cannot establish every emitted phase. Rapid reopen during closing was not tested.",
+    "later_native_comparison": [
+      "Match recorded internal countdown/index transitions at divisor2.",
+      "Preserve phase across retained row selection and Case/Options coverage.",
+      "Retain Case selection while resetting animation after completed closure/reopen.",
+      "Compare matched emitted geometry within2logical pixels and text baselines within1logical pixel.",
+      "Keep first-emitted visibility and unobserved rates open until correlated."
+    ]
+  },
+  "baseline_scope": "September f2245d1c executable evidence. The October launcher default does not validate these contracts."
+}
