@@ -9,6 +9,7 @@
 /build/
 /target/
 /game-files/
+/research/
 /.env
 /.env.*
 .DS_Store

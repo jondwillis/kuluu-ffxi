@@ -53,11 +53,9 @@ is not committed to this repository.
 Kuluu is licensed under the **GNU General Public License, version 3 or later
 (GPL-3.0-or-later)** — see [LICENSE](LICENSE).
 
-GPL-3.0 is required (not merely chosen): Kuluu compiles derived data from
-[LandSandBoat/server][lsb] (GPL-3.0) into its binaries, and studies the
-behavior of [XIM][xim] (GPL-3.0). The strongest copyleft in the dependency
-graph governs the combined work, so Kuluu and all of its first-party crates are
-GPL-3.0-or-later.
+Build inputs, dependencies, and historical sources retain their respective licenses and notices.
+The project license does not establish rights to distribute every input or derived artifact.
+Behavioral observation alone does not establish a source import or its licensing consequences.
 
 This program is distributed in the hope that it will be useful, but **WITHOUT
 ANY WARRANTY**; without even the implied warranty of MERCHANTABILITY or FITNESS
@@ -75,22 +73,28 @@ Beyond the build-time tables above, Kuluu links or vendors:
 The recastnavigation-rs fork carries a one-line patch (documented in the root
 `Cargo.toml`); its `LICENSE.txt` is retained under `vendor/recastnavigation-rs/`.
 
-## 5. Reference-only material (`research/`, and cited upstreams)
+## 5. Executable reference and historical research provenance
 
-Kuluu re-implements FFXI client behavior in its own code. Several community
-projects are consulted **as references only** — their behavior is studied and
-re-expressed; their source is **not** copied, pasted, linked, or redistributed
-by this repository. They are either submodule pointers (URL + commit, no
-upstream bytes committed) or fetched locally and git-ignored.
+The canonical executable reference is the pinned `reference/xi-on-anything` submodule.
+Client behavior is established through identified executable observations or direct research of an identified original binary.
+Reference-port modifications and suspected translation defects require separate investigation.
+
+Community implementations and reconstructed sources are not correctness authorities.
+The former `research/` tree is absent and excluded from new repository additions.
+Legacy citations record implementation history; they do not establish fidelity, independent implementation, or redistribution rights.
+The citation audit is indexed in [`docs/reference-citation-audit.json`](docs/reference-citation-audit.json) and tracked by Beads `kuluu-next-dwfc`.
+
+The following historical attributions remain while their covered code and provenance are reviewed.
 
 | Project | Role | License / status |
 | --- | --- | --- |
-| [XIM][xim] | Vanilla feature behavior reference (git-ignored, fetched locally) | GPL-3.0 |
-| [phoenixffxi/Phoenix][phx] | Server-protocol reference (git-ignored, fetched locally) | GPL-3.0 |
-| [voliathon/AltanaViewer][av] | DAT/format behavior reference (submodule pointer) | No declared license — treated as all-rights-reserved; reference only |
-| teschnei/lotus-ffxi | FFXI DAT / skeleton / audio **format** reference | No declared license — treated as all-rights-reserved; reference only (see §6) |
+| [XIM][xim] | Historical actor, effects, and feature implementation provenance | GPL-3.0 |
+| [phoenixffxi/Phoenix][phx] | Historical server-protocol research | GPL-3.0 |
+| [voliathon/AltanaViewer][av] | Historical DAT/format research | No declared license recorded |
+| teschnei/lotus-ffxi | Historical DAT, skeleton, and audio format research | No declared license recorded; see §6 |
 
-See [`research/README.md`](research/README.md) for the reference-only policy.
+Source reuse, behavioral observation, retained execution, and distribution require separate provenance records.
+This notice does not certify a clean-room process or the absence of copied or derived code.
 
 ## 6. Provenance notes on unlicensed upstreams
 
@@ -98,11 +102,9 @@ Two of the sources above declare **no software license**. Under default
 copyright that makes them all-rights-reserved, so Kuluu is deliberately
 conservative with both:
 
-- **teschnei/lotus-ffxi** — consulted only as a *reference* for publicly
-  observable FFXI file formats (DAT chunk layout, skeleton/motion IDs, audio
-  container/codec structure). Kuluu's `ffxi-audio` and DAT parsers are
-  independent implementations of those formats; no lotus-ffxi source code is
-  copied into, linked by, or redistributed by this repository.
+- **teschnei/lotus-ffxi** — recorded historical format research covers DAT chunks, skeletons, motion IDs, and audio containers/codecs.
+  That record alone does not establish independent provenance of the current parsers or audio code.
+  Review source reuse separately before making broader provenance or distribution claims.
 - **voliathon/AltanaListener** — `ffxi-audio` bakes its `track_names.json` (a
   community-curated mapping of music-track IDs to descriptive track names) into
   a constant at build time. These are short factual/descriptive labels for

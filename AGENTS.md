@@ -9,6 +9,10 @@ Custom LSB servers and the retail service are goals, not verified capabilities.
 ## Boundaries
 
 - Use `reference/xi-on-anything` as the primary executable reference.
+- Establish client behavior through that pinned executable or direct research of an identified original binary.
+- Do not use community implementations or reconstructed sources as correctness authorities.
+- Treat legacy `research/*` citations as unverified implementation history until their covered contracts have canonical evidence.
+- Preserve attribution and source identities; replacing a citation does not establish behavioral correctness or independent provenance.
 - Treat its results as build-specific evidence. Investigate suspected translation defects.
 - Select observation, independent implementation, or retained execution for each subsystem.
 - Define state, input, timing, and cleanup ownership before integrating retained execution.
