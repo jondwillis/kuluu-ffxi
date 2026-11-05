@@ -1,0 +1,234 @@
+{
+  "batch": "G3C",
+  "observation_bead": "kuluu-next-5syp",
+  "scope": "Canonical journal metadata identity and one RoE objective correlation. No objective activation, packet injection, progress mutation, or production changes.",
+  "reference_identity": "Same pin, executable and original DLL as docs/journal-data-observations.json. Fresh identity/profile/effective settings are recorded in G3C-reference.",
+  "scenario": "Readability, account1003/char6, WAR1, original town231 pose. This run uses dynamic player index1025.",
+  "provenance": "artifacts/gameplay-breadth-20261105/G3C-reference/identity.json",
+  "source_boundary": "Raw metadata, decoded records, disassembly and guest addresses remain in ignored research. The specification exposes semantic contracts and installed asset identities.",
+  "mission_metadata": {
+    "acquisition": "Original table initialization selects installed d_msg resources. Each captured file header exactly matches the corresponding live loaded header.",
+    "assets": [
+      {
+        "group": 0,
+        "file_id": 55715,
+        "path": "ROM/176/67.DAT",
+        "sha256": "d2f26bb33f8528478e2e6db247afee66e449cc64fa7affae119e7aeda157af49",
+        "size": 15424,
+        "header_matches_live": true
+      },
+      {
+        "group": 1,
+        "file_id": 55716,
+        "path": "ROM/176/68.DAT",
+        "sha256": "4f03cd324c89240918c7feb21c6d2190f32efa898c473eae4d52fc27929cd699",
+        "size": 41024,
+        "header_matches_live": true
+      },
+      {
+        "group": 2,
+        "file_id": 55717,
+        "path": "ROM/176/69.DAT",
+        "sha256": "187c5fd9059be6cb6a5b7bfe953052d2fe0f1ab42a9942c634de4d948192b6a7",
+        "size": 41024,
+        "header_matches_live": true
+      },
+      {
+        "group": 3,
+        "file_id": 55718,
+        "path": "ROM/176/70.DAT",
+        "sha256": "d9ab534f54e864eb0f104029074c1c8b10da273df9a674ff13eb18d807cec696",
+        "size": 41024,
+        "header_matches_live": true
+      },
+      {
+        "group": 4,
+        "file_id": 55719,
+        "path": "ROM/176/71.DAT",
+        "sha256": "47c973488553ce6d68a4bcf05a9fe8b2be9ef2929e9acb298591191acf0f017b",
+        "size": 41664,
+        "header_matches_live": true
+      },
+      {
+        "group": 5,
+        "file_id": 55720,
+        "path": "ROM/176/72.DAT",
+        "sha256": "f725b68bf5b1ddb27a1385a234e88098d4c2ffb654634d1412df69e4d9c39b52",
+        "size": 81984,
+        "header_matches_live": true
+      },
+      {
+        "group": 6,
+        "file_id": 55721,
+        "path": "ROM/176/73.DAT",
+        "sha256": "213b2e9509b27da4759a81d7568d38e19f43948e636fcd735113a21b2f926895",
+        "size": 41024,
+        "header_matches_live": true
+      },
+      {
+        "group": 7,
+        "file_id": 55724,
+        "path": "ROM/196/8.DAT",
+        "sha256": "eed8be388644cc718c2b6c5ad03724737adb837854174999d159eb591628c528",
+        "size": 327744,
+        "header_matches_live": true
+      },
+      {
+        "group": 8,
+        "file_id": 55723,
+        "path": "ROM/196/7.DAT",
+        "sha256": "6cdcff99fff0b1ea35c71f56942119c27f4a16759287ad5d9ad64a662ee19e7c",
+        "size": 34624,
+        "header_matches_live": true
+      },
+      {
+        "group": 9,
+        "file_id": 55738,
+        "path": "ROM/293/69.DAT",
+        "sha256": "4528b0b3b9d7ff19a0d6cee4648b78a83da32a9d55f6ed452c16ad930139c5ec",
+        "size": 71744,
+        "header_matches_live": true
+      },
+      {
+        "group": 10,
+        "file_id": 55741,
+        "path": "ROM/333/4.DAT",
+        "sha256": "64774a1fdc2f65a752835f20f286d53ff704e319541a0e0846c5b816ca0cdf33",
+        "size": 63424,
+        "header_matches_live": true
+      },
+      {
+        "group": 11,
+        "file_id": 55742,
+        "path": "ROM/364/36.DAT",
+        "sha256": "44c87ae077714a9deac2debd4d657e1db4eec072ea825deb416caf30a678ed8a",
+        "size": 30144,
+        "header_matches_live": true
+      },
+      {
+        "group": 12,
+        "file_id": 55735,
+        "path": "ROM/222/18.DAT",
+        "sha256": "dd48243418e0c03c9a399a7bea0e76efc0dcacba8fa682451965493e05af2663",
+        "size": 8384,
+        "header_matches_live": true
+      },
+      {
+        "group": 13,
+        "file_id": 55736,
+        "path": "ROM/223/12.DAT",
+        "sha256": "b17b9662b0fb75f8e2e2a51ae596dc54c00226178f72416747cda9d8b4f25dce",
+        "size": 9664,
+        "header_matches_live": true
+      },
+      {
+        "group": 14,
+        "file_id": 55737,
+        "path": "ROM/223/13.DAT",
+        "sha256": "95f01627675401b569528d67b838072618d5193fbde4ac69b625fb96196fb3e1",
+        "size": 10304,
+        "header_matches_live": true
+      }
+    ],
+    "contract": [
+      "Preserve table identity, metadata row index, progress ID and title separately.",
+      "The original loader reads numeric column0 as the semantic progress ID and string column1 as title.",
+      "Preserve source row order. Progress IDs need not be unique or equal row indices.",
+      "Asset decoding and reference layouts stay inside the metadata adapter. UI consumers receive semantic rows."
+    ],
+    "correlations": [
+      {
+        "category": "Chains of Promathia",
+        "file_id": 55719,
+        "row": 0,
+        "progress_id": 101,
+        "title": "Ancient Flames Beckon",
+        "visible": "Current and Completed both contain this title in09-promathia-page.png.",
+        "data": "Incoming mission scalar101 reaches the original getter used by this category.",
+        "limit": "General current/completed projection includes category-specific rules. Do not apply a universal scalar comparison."
+      },
+      {
+        "category": "Seekers of Adoulin",
+        "file_id": 55738,
+        "rows": [
+          {
+            "row": 0,
+            "progress_id": 110,
+            "metadata_title": "The Sacred City of Adoulin",
+            "visible_section": "Completed"
+          },
+          {
+            "row": 1,
+            "progress_id": 110,
+            "metadata_title": "__Rumors from the West",
+            "visible_title": "Rumors from the West",
+            "visible_section": "Current"
+          }
+        ],
+        "frame": "12-adoulin-page.png",
+        "limit": "Duplicate IDs are proven. Prefix display and selection rules require category-aware projection; do not remove prefixes globally."
+      }
+    ],
+    "native_gap": "MenuTextTable projects only string column0. It cannot directly provide the required numeric-ID plus column1-title rows."
+  },
+  "roe_metadata": {
+    "asset": {
+      "file_id": 55672,
+      "path": "ROM/307/16.DAT",
+      "size": 20930560,
+      "sha256": "e3e5e82935f706cc1f9439d10a48d05c2aec589beb2a228279e870c12cf263dc"
+    },
+    "original_resource_range": "Metadata IDs0xE000..0xEFF7 select this resource range in the observed build.",
+    "record_contract": "Original reader loads5120-byte records and rotates each byte left by3. Preserve this inside the resource adapter.",
+    "fixture": {
+      "metadata_id": 57345,
+      "metadata_id_hex": "0xE001",
+      "wire_objective_id": 1,
+      "title": "First Step Forward",
+      "target": 1,
+      "current_progress": 0,
+      "active": false,
+      "completed": false,
+      "category_path": [
+        "Objective List",
+        "Tutorial",
+        "Basics"
+      ],
+      "frame": "20-first-step-row.png"
+    },
+    "correlation": "The decoded installed record exactly equals the5120-byte live cached record. Its target pointer resolves to1. UI shows0/1.",
+    "wire_contract": [
+      "Incoming0x111 supplies64packed32-bit values in the observed build. Low12bits identify an objective; high20bits contain its progress.",
+      "The original consumer maps metadata ID to objective ID by subtracting0xE000.",
+      "Incoming0x112 supplies four128-byte completion-bit chunks, indexed0..3. A completion bit uses the objective ID.",
+      "This run captured all four chunks. Every chunk and the active table exactly matched the corresponding live reference buffer.",
+      "Original receipt flags were7. Chunk0 clears the completion-ready flag; chunk3 sets it. Reordered or missing chunks remain unobserved."
+    ],
+    "limits": [
+      "The observed active table and completion bitmap are empty. Nonzero active progress and completion transitions remain unverified.",
+      "General category membership, eligibility, target type and objective ordering need further canonical metadata projection.",
+      "The visible0/30 limit is not the same as the64-word wire table size. Do not expose64active slots."
+    ]
+  },
+  "architecture": {
+    "current_owners": "ffxi-dat menu_text.rs and key_item_text.rs provide existing text-table primitives. Journal metadata and authoritative progress providers are absent.",
+    "target": "Pure journal metadata decoders outside Bevy. A selectable JournalMetadataPlugin supplies immutable semantic tables to MissionJournalPlugin/QuestJournalPlugin.",
+    "composition": "Expose constituent plugins through journal/client PluginGroups. Reuse SessionBridgePlugin for progress snapshots and MenuNavigationPlugin for navigation.",
+    "ordering": "Asset readiness and authoritative data reconciliation precede row projection, input and presentation.",
+    "exclusive_ownership": "One metadata cache owner and one progress snapshot writer. Metadata loading submits no game commands.",
+    "lifecycle": "Tie tables to install/build identity. Session changes invalidate progress generations; do not destroy shared immutable metadata unnecessarily.",
+    "omission": "Missing or invalid metadata disables the affected provider with an explicit unavailable state. Preserve other menus and session updates."
+  },
+  "tolerances_predefined": [
+    "Exact IDs, source row order, titles, duplicate preservation and recorded progress values for the matched fixture.",
+    "Exact installed asset hashes and live-record equality establish this build-specific metadata scope.",
+    "No pixel, geometry, timing or whole-client fidelity claim."
+  ],
+  "remaining": [
+    "General mission current/completed projection for all recorded categories.",
+    "General RoE categories, eligibility, nonzero active progress and completion behavior.",
+    "Native metadata/provider implementation and matched runtime acceptance.",
+    "Reconnect, zone and character-switch progress retention policy."
+  ],
+  "cleanup": "Normal exit0; exact PID94122 absent; account1003 offline; original character state and inventory unchanged."
+}
