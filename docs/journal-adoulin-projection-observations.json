@@ -1,0 +1,171 @@
+{
+  "scope": "Address-free narrow semantic handoff. No production implementation. Identified original-binary projection plus retained live fixture correlation.",
+  "identity": {
+    "reference_pin": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "executable_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+    "installed_original_dll_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+    "unpacked_original_dll_sha256": "5c6c462ba3d316c0980687fc4264f58afcd344b3cadf2e4bef3949286c5d5dde",
+    "settings": "G3B/G3C identity captures: baseline 36 effective getters, original fonts, no texture/DAT overrides, required control adapter, 1280x720, requested 30 FPS."
+  },
+  "fixture": {
+    "character": "Readability",
+    "account": 1003,
+    "char_id": 6,
+    "zone": 231,
+    "mission_table_group": 9,
+    "scalar": 110,
+    "flags": 0,
+    "all_required_mission_records_ready": true,
+    "metadata_row_count": 112
+  },
+  "result": {
+    "current": {
+      "metadata_row_index": 1,
+      "progress_id": 110,
+      "literal_title": "__Rumors from the West",
+      "visible_title": "Rumors from the West"
+    },
+    "completed": [
+      {
+        "metadata_row_index": 0,
+        "progress_id": 110,
+        "literal_title": "The Sacred City of Adoulin",
+        "visible_title": "The Sacred City of Adoulin"
+      }
+    ]
+  },
+  "correlation": {
+    "frame": "artifacts/gameplay-breadth-20261105/G3C-reference/12-adoulin-page.png",
+    "visual_review_this_audit": "Current Rumors from the West is pink. Completed The Sacred City of Adoulin is white. Exactly these mission titles appear.",
+    "cross_batch_state": [
+      {
+        "file": "state-before.tsv",
+        "byte_equal": true,
+        "sha256": "fc4850a7748fa65988869de7fe50371fdb94a4646e0f2e0847df8949a8511c62"
+      },
+      {
+        "file": "state-after.tsv",
+        "byte_equal": true,
+        "sha256": "fc4850a7748fa65988869de7fe50371fdb94a4646e0f2e0847df8949a8511c62"
+      }
+    ],
+    "limits": "Scalar memory was retained in G3B; complete metadata and frame were retained in G3C. Before/after character-state exports are byte-identical across both batches. This supports reuse for this fixture, but is not a fresh simultaneous scalar-and-frame read."
+  },
+  "proposed_contract": {
+    "identity": "Keep table identity, metadata row index, numeric progress ID and literal title separately. Never deduplicate equal progress IDs.",
+    "current": "After complete mission readiness, scan Adoulin metadata in source order. Select the last row whose progress ID is no greater than the effective scalar. No eligible row means no current mission.",
+    "effective_scalar": "Original branch returns no current mission for scalar 999. For scalar 0 with the designated completion flag set, current selection uses 1000. Otherwise use the received scalar.",
+    "completed": "After complete mission readiness, metadata row i is completed iff i is not the last row and the next row progress ID is no greater than the received scalar. Completion uses the received scalar, not the effective-current scalar. Preserve source row order.",
+    "presentation": "Mission title rendering skips all leading underscores. Current renders without prefix indentation. Other mission rows pass the removed prefix count to the formatter. Preserve literal metadata strings.",
+    "section_order": "Current header, current entry or empty placeholder, Completed header, completed entries or one empty placeholder."
+  },
+  "certainty": {
+    "fixture_current_and_completed": "Original-binary rule and retained live UI agree exactly.",
+    "general_current_and_completed": "Static original-binary rule; only scalar110/flags0 fixture correlated live.",
+    "special_999_and_completion_flag": "Static original-binary branches only. Completion flag semantic identity and transitions remain unconfirmed; do not implement those branches from this document.",
+    "indentation": "Prefix stripping and formatter argument are static-original evidence. Exact indent units and noncurrent prefixed-row geometry remain unmeasured.",
+    "numeric_domain": "Retained scalar110 and metadata IDs are nonnegative. Original current and completed branches use different signedness; negative-value behavior is not specified."
+  },
+  "predeclared_acceptance": [
+    "Exact table identity, metadata row order, duplicate IDs and literal titles.",
+    "For this ready fixture: current row1, completed row0 only; exact visible titles and section roles.",
+    "Current title pink and completed title white for the same matched fixture. No pixel/geometry tolerance is claimed.",
+    "Missing or partial authoritative data must remain distinguishable from an empty native journal.",
+    "No objective activation, mutation request, or unrelated menu behavior change.",
+    "Special scalar/flag branches remain separately unverified until a matched scenario covers them."
+  ],
+  "plugin_direction": {
+    "existing_owner": "JournalMetadataPlugins supplies immutable JournalMetadataCache; metadata-only zdd.26.1 is closed. Native root menu activation remains in provider_menu.rs.",
+    "target": "MissionJournalPlugin consumes authoritative semantic progress and existing metadata. Compose through CommandMenuPlugins and selectable client PluginGroups. QuestJournalPlugin remains separately gated.",
+    "contracts": "Mission table identity, ordered row identity, literal and rendered titles, current/completed roles, readiness, generation-scoped immutable progress.",
+    "ordering": "Session reconciliation and metadata readiness precede projection; projection precedes navigation, activation and presentation.",
+    "lifecycle": "One progress writer and one command/input owner. Reset progress on character/session generation change. Reconnect and zone policy remain blocked pending observation.",
+    "composition_checks": "Omitting the journal plugins disables only journal providers. Preserve unrelated menus/session updates. Disable any old exclusive owner before replacement.",
+    "baseline": "Only observed baseline behavior belongs in reference composition. Enhancements require explicit plugin selection."
+  },
+  "raw_research_manifest": "artifacts/journal-evidence-audit-20261105/research-provenance.json",
+  "bead": "kuluu-next-5syp",
+  "implementation_parent": "kuluu-next-zdd.26",
+  "evidence_matrix": [
+    {
+      "area": "Mission and RoE metadata",
+      "canonical": "15 mission resources, numeric column0/title column1, row order and duplicate IDs; one complete RoE decoded record/live-cache match.",
+      "implemented": "JournalMetadataPlugins, cache, pure mission decoder; zdd.26.1 closed at057166c. RoE general projection is not established.",
+      "gaps": "General objective category membership, eligibility, target types and ordering remain unknown. Metadata alone is not journal behavior.",
+      "evidence": [
+        "docs/journal-metadata-observations.json",
+        "docs/journal-metadata-verification.json"
+      ]
+    },
+    {
+      "area": "Mission acquisition/readiness",
+      "canonical": "28 startup 0x056 records;26 bitmap blocks match live original destinations. Scalar records and received-kind readiness correlated.",
+      "implemented": "No named journal progress provider found in bounded session/snapshot/protocol search. Generic fields were not exhaustively excluded.",
+      "gaps": "Native semantic provider; partial/missing/duplicate/update/reconnect/zone semantics.",
+      "evidence": [
+        "docs/journal-data-observations.json"
+      ]
+    },
+    {
+      "area": "Mission category navigation",
+      "canonical": "Seven visible root groups; observed selected pages and Escape cursor retention. Add-ons Right once changes Rhapsodies to A Crystalline Prophecy.",
+      "implemented": "zdd.26 open; previously matched native root activation was disabled.",
+      "gaps": "15 metadata tables differ from seven visible groups; full header mapping, cycle order and wrap remain unobserved.",
+      "evidence": [
+        "artifacts/fidelity-survey-20261104/journals-reference/observable-spec.json"
+      ]
+    },
+    {
+      "area": "Adoulin status projection",
+      "canonical": "Identified original current/completed projection plus scalar110/flags0 retained live fixture and exact UI title correlation. Duplicate progressID110 selects current row1, completed row0.",
+      "implemented": "Metadata rows exist; status provider and native browse remain open.",
+      "gaps": "Special sentinel/flag branches are static only; geometry and lifecycle remain unverified.",
+      "evidence": [
+        "artifacts/journal-evidence-audit-20261105/adoulin-prediction-correlation.json"
+      ]
+    },
+    {
+      "area": "Other mission status projection",
+      "canonical": "Promathia Ancient Flames Beckon visibly current and completed; scalar101 correlation. Other pages record exact fixture titles and empty sections.",
+      "implemented": "No verified general native projection.",
+      "gaps": "Category-specific original predicates are not interchangeable. A universal scalar comparison is contradicted by duplicate-ID cases.",
+      "evidence": [
+        "docs/journal-data-observations.json",
+        "docs/journal-metadata-observations.json"
+      ]
+    },
+    {
+      "area": "Quest and RoE browse",
+      "canonical": "Current/Completed/RoE roots and nested Tutorial/Basics/First Step Forward0/1; Other empty; completed regional pages empty.",
+      "implemented": "Native browse zdd.26 remains open.",
+      "gaps": "Quest title/category/status mapping, nonempty current/completed fixtures, objective details and exact deeper interactions.",
+      "evidence": [
+        "artifacts/fidelity-survey-20261104/journals-reference/observable-spec.json"
+      ]
+    },
+    {
+      "area": "RoE progress and eligibility",
+      "canonical": "0x111 packed objectiveID/progress; all four0x112 chunks match live buffers; one inactive, incomplete objective1 with target1/progress0. Visible0/30 is independent of64-word wire table.",
+      "implemented": "Metadata prerequisite partly supplied; full semantic state/projection absent.",
+      "gaps": "Nonzero progress/completion, activation, eligibility and alternate target types. Chunk loss/reordering remains unobserved.",
+      "evidence": [
+        "docs/journal-metadata-observations.json"
+      ]
+    }
+  ],
+  "next_bounded_probe": {
+    "purpose": "Unblock one additional mission representation, not a universal journal implementation.",
+    "scenario": "Readability existing baseline Aht Urhgan page with Land of Sacred Serpents current and no completed missions. Reuse its retained capture and metadata identities.",
+    "offline_first": "Map the original Aht Urhgan current/completion consumers to retained acquisition fields. Inspect only the required table selector and predicates.",
+    "live_only_if_needed": "With acknowledged driver/account handoff, open that same page and correlate current row, completed bitmap and ready state using read-only diagnostics. Do not activate objectives or change progress.",
+    "coverage": "One group6 category using current/bitmap representation; exact fixture current/completed rows and cancel back to retained category cursor.",
+    "exit_criteria": [
+      "Establish a canonical semantic projection for this one category, or name the precise unresolved predicate.",
+      "Exact row identity/title/section agreement in the matched fixture.",
+      "Retain identity, effective settings, read-only trace and cleanup evidence.",
+      "Stop after that category; full category cycles and RoE eligibility stay explicit gates."
+    ],
+    "predeclared_tolerance": "Exact semantic rows, titles, completion membership and cancellation. No visual geometry or timing acceptance claim."
+  },
+  "implementation_limit": "Only scalar110/flags0 has retained live correlation. Special sentinel/flag transitions, other mission groups and general lifecycle remain open. Do not ship a universal journal policy from this category."
+}

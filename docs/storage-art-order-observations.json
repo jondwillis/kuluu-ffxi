@@ -1,5 +1,5 @@
 {
-  "batch": "G7A/G7B",
+  "batch": "G7A/G7B/G7C",
   "bead": "kuluu-next-zdd.27.7",
   "scope": "Fresh outside storage selector and Options art; same-session Items/storage inventory order. No sorting, item activation, fixture mutation or production implementation.",
   "identity": {
@@ -20,10 +20,60 @@
     "mapping": "Existing equipment-audit ui-catalog and caption asset hashes revalidated against current installed files. All five retained hashes match.",
     "bar": "Observed64x64 texture UV rectangles exactly match menu buttonto components in the catalog. Source rectangles: left[16,0,48,16], right[0,16,40,16].",
     "reuse": "comwin frame0 parts1/2 provide these source rectangles. Actual storage runtime element/frame selection is not identified; do not claim it uses comwin0. keytops3 frame48 has a15-pixel-high variant, which differs from the observed16-pixel bar.",
-    "captions": "All32 tested option-caption glyph UV rectangles uniquely matched font font among textures represented in the retained catalog. This is UV-correspondence evidence; runtime resource-pointer identity and whole-string frame ownership remain unresolved. Do not synthesize storage labels from unrelated command caption frames."
+    "captions": "Complete authored caption assets correspond to the observed bar, shadow and foreground glyph geometry: windowps144 Auto,145 Manual,825 Switch. UV-only glyph matching was incomplete evidence. Runtime selection among duplicate assets remains unproven.",
+    "caption_correspondence": {
+      "group": "menu    windowps",
+      "strong_reusable_assets": [
+        {
+          "label": "Auto",
+          "frame": 144,
+          "parts": "bar0..1, shadow2..5, foreground6..9",
+          "foreground_draws": [
+            1066,
+            1067,
+            1068,
+            1069
+          ],
+          "capture": "15-options-auto"
+        },
+        {
+          "label": "Manual",
+          "frame": 145,
+          "parts": "bar0..1, shadow2..7, foreground8..13",
+          "foreground_draws": [
+            1075,
+            1076,
+            1077,
+            1078,
+            1079,
+            1080
+          ],
+          "capture": "16-options-manual"
+        },
+        {
+          "label": "Switch",
+          "frame": 825,
+          "parts": "bar0..1, shadow2..7, foreground8..13",
+          "foreground_draws": [
+            1093,
+            1094,
+            1095,
+            1096,
+            1097,
+            1098
+          ],
+          "capture": "17-options-switch"
+        }
+      ],
+      "proof": "These assets include the complete observed word, foreground geometry relative to selected bar, shadow offset and88x16 bar source rectangles. This is stronger than individual glyph UV matching.",
+      "alternate_assets": "Auto609/Manual610 add a gauge component. Other Auto474/485 frames contain matching glyph positions. Manual561 and Switch826 are dim variants. See caption-sequence-correlation.json for all exact UV and geometry candidates.",
+      "selected_modulation": "The captured original draw applies runtime selected colors. Raw asset colors alone must not replace the G7B observed modulation.",
+      "selector_leads": "Mog Safe matches windowps65; dim variant829 shares its caption. Mog Safe2 matches769/770 normal/dim variants. Runtime frame identity remains unproven.",
+      "correction_to_naive_search": "No frame has only one copy of a word because these assets contain both shadow and foreground glyphs. Whole-frame single-word matching incorrectly returns no candidates."
+    }
   },
   "bar_contract": {
-    "geometry": "Combined width88,height16. Options resting left1167.5; Auto top69.5, Manual85.5, Switch101.5. Selected bar shifts(-1,-1). Shadow shifts(+2,+2) from resting position.",
+    "geometry": "Options plates combine width88,height16. Resting left1167.5; Auto top69.5, Manual85.5, Switch101.5. Selected Options bar shifts(-1,-1). Shadow shifts(+2,+2). Selector geometry differs; see selector.geometry_caveat.",
     "argb": {
       "normal": "a9616180",
       "selected": "a9613c20",
@@ -84,7 +134,89 @@
       "11-case-selected"
     ],
     "observed": "Safe available; Safe2 and Satchel dim but focusable. Selected dim row uses dim selected plate/text colors. Other available rows retain normal plates.",
-    "limits": "This batch does not identify exact caption elements or validate all fifteen labels at every state."
+    "limits": "This batch does not identify exact caption elements or validate all fifteen labels at every state.",
+    "caption_assets": {
+      "Mog Safe": {
+        "normal_frame": 65,
+        "dim_frame": 829,
+        "dim_runtime_observed": false
+      },
+      "Storage": {
+        "normal_frame": 505,
+        "dim_frame": 524,
+        "dim_runtime_observed": false
+      },
+      "Mog Locker": {
+        "normal_frame": 45,
+        "dim_frame": 51,
+        "dim_runtime_observed": false
+      },
+      "Mog Satchel": {
+        "normal_frame": 614,
+        "dim_frame": 615,
+        "dim_runtime_observed": true
+      },
+      "Mog Sack": {
+        "normal_frame": 627,
+        "dim_frame": 628,
+        "dim_runtime_observed": false
+      },
+      "Mog Case": {
+        "normal_frame": 664,
+        "dim_frame": 665,
+        "dim_runtime_observed": false
+      },
+      "Mog Wardrobe": {
+        "normal_frame": 672,
+        "dim_frame": 673,
+        "dim_runtime_observed": false
+      },
+      "Mog Safe 2": {
+        "normal_frame": 769,
+        "dim_frame": 770,
+        "dim_runtime_observed": true
+      },
+      "Mog Wardrobe 2": {
+        "normal_frame": 798,
+        "dim_frame": 799,
+        "dim_runtime_observed": false
+      },
+      "Mog Wardrobe 3": {
+        "normal_frame": 800,
+        "dim_frame": 801,
+        "dim_runtime_observed": false
+      },
+      "Mog Wardrobe 4": {
+        "normal_frame": 802,
+        "dim_frame": 803,
+        "dim_runtime_observed": false
+      },
+      "Mog Wardrobe 5": {
+        "normal_frame": 816,
+        "dim_frame": 817,
+        "dim_runtime_observed": false
+      },
+      "Mog Wardrobe 6": {
+        "normal_frame": 818,
+        "dim_frame": 819,
+        "dim_runtime_observed": false
+      },
+      "Mog Wardrobe 7": {
+        "normal_frame": 820,
+        "dim_frame": 821,
+        "dim_runtime_observed": false
+      },
+      "Mog Wardrobe 8": {
+        "normal_frame": 822,
+        "dim_frame": 823,
+        "dim_runtime_observed": false
+      }
+    },
+    "asset_group": "menu    windowps",
+    "geometry_caveat": "Available selected Safe/Case plates use resting offset[-1,-1] and15px height in these captures. Dim selected Safe2/Satchel use[+1,+1], with16px/15px heights respectively. Options capture geometry must not be generalized to all selector states.",
+    "caption_origin": "All15 source foreground positions match when anchored to each actual observed plate. The previously apparent selecteddim label offset was a plate-origin difference.",
+    "mapping_limit": "Frame mapping proves reusable original caption assets, not runtime frame-object identity. Duplicate asset patterns and runtime modulation still exist. Dim variants other than Safe2/Satchel are mapped assets, not captured dim-state acceptance. Storage824 has matching glyphs with different geometry and is excluded.",
+    "temporal_limit": "Sparse snapshots cannot establish selected plate height/shift transitions or pointer cadence. Record per-capture geometry without inventing temporal rules."
   },
   "ordering": {
     "ordinary_items_capture": "03-items",
@@ -114,15 +246,158 @@
       "Adventurer Cpn."
     ],
     "observed": "Both views show the same order. Physical slots are unchanged and differ from display order.",
-    "unresolved": "No Manual/Auto perturbation occurred. Shared saved-order state versus coincident sorting policy remains unresolved. Native should preserve slot identity independently; do not hardcode this six-item order or reorder server slots."
+    "unresolved": "Auto comparator, order of non-Inventory storage panes, duplicates and missing-slot reconciliation remain unobserved. Manual sharing above is verified for the six-item fixture.",
+    "controlled_perturbation": {
+      "evidence": "artifacts/gameplay-breadth-20261105/G7C-reference",
+      "ordinary_items_move": "Items Options uses itmsort2. Down to Manual, Enter, Enter picks Sword, Down, Enter applies. Help reads Select item to move.",
+      "after_items_move_slots": [
+        3,
+        5,
+        4,
+        2,
+        1,
+        6
+      ],
+      "storage_observation": "Case inventory immediately shows Tunic,Sword,Gloves,Slacks,Boots,Coupon. See08-manual-applied and15-case-inventory.",
+      "storage_move": "Case Options uses itmsortw. Manual picks Tunic; Down/Enter moves it beneath Sword. See18-case-manual-mode through21-case-applied.",
+      "after_storage_move_slots": [
+        5,
+        3,
+        4,
+        2,
+        1,
+        6
+      ],
+      "ordinary_items_observation": "Reopening ordinary Items shows the reciprocal change. See24-items-after-storage.",
+      "contract": "Inventory display order is shared in both directions between ordinary Items and the storage inventory pane. Physical container/slot identity remains independent.",
+      "cleanup": "PID46636 normalexit0/exactabsence; account1003 offline; pose/progress/inventory unchanged. All38 owned USER/6 and tig.dat files restored and independently checked for bytes/mode/mtime. No database writes.",
+      "settings": "Same pinned app and original DLL; clean reference source. Fresh36 effective baseline getters and1280x720 frames. Exact postrun identities in identity-verification-postrun.json."
+    }
   },
   "navigation_note": "Returning from Items preserves its root row. Right to page2 retained the numeric row and reached View House. An initial extra Down3 opened Config; capture labels record actual state. It was cancelled without changing settings.",
-  "architecture": "Reuse ViewHouseMenuPlugin, shared original-UI asset/material providers and existing navigation. One sprite/text owner; no duplicate fallback. ItemOrderStorePlugin sharing remains evidence-gated. Compose selectable Bevy Plugins/PluginGroups and preserve unrelated Items, chat and movement.",
+  "architecture": "Reuse ViewHouseMenuPlugin, shared original-UI asset/material providers and existing navigation. One sprite/text owner; no duplicate fallback. Reuse ItemOrderStorePlugin and semantic Inventory display order for both observed inventory views. Keep physical identities independent. Compose selectable Bevy Plugins/PluginGroups and preserve unrelated Items, chat and movement.",
   "comparison": "Exact labels, order, focus and state colors. Future pane edges within2 logical pixels and text baselines within1. No fresh native paired art or sorting acceptance claimed.",
   "cleanup": "Normal exit0; exact PID absent; account1003 offline; original pose, progress and inventory unchanged. No database restore operation was performed.",
   "remaining": [
-    "Identify actual runtime caption/element ownership and pointer layers.",
-    "Establish Manual/Auto order sharing with a separately declared USER-file backup boundary.",
+    "Distinguish duplicate runtime element/frame candidates only where implementation needs it.",
+    "Pointer cadence and selector plate height/shift transitions remain unmeasured.",
+    "Observe Auto comparator and non-Inventory container order separately before generalizing.",
     "Pair native art/order under matched settings."
-  ]
+  ],
+  "pointer_correspondence": {
+    "asset_file_id": 39542,
+    "asset_path": "ROM/119/51.DAT",
+    "texture_correspondence": "anc     anc",
+    "reusable_group": "anc     anc_s",
+    "geometry": "A32x20 quad anchored[-32,-2] from the resting button origin reproduces every inspected pointer rectangle.",
+    "argb": "c0808080",
+    "blend": "Original D3D draw factors5/6, operation1.",
+    "observations": [
+      {
+        "capture": "08d-safe",
+        "draw": 1235,
+        "box": [
+          1135.5,
+          51.5,
+          1167.5,
+          71.5
+        ],
+        "normalized_uv": [
+          0,
+          0.34375,
+          0.5,
+          0.65625
+        ],
+        "corresponding_frame": 1
+      },
+      {
+        "capture": "09-safe2-dim",
+        "draw": 1220,
+        "box": [
+          1135.5,
+          67.5,
+          1167.5,
+          87.5
+        ],
+        "normalized_uv": [
+          0,
+          0.34375,
+          0.5,
+          0.65625
+        ],
+        "corresponding_frame": 1
+      },
+      {
+        "capture": "10-satchel-dim",
+        "draw": 1172,
+        "box": [
+          1135.5,
+          115.5,
+          1167.5,
+          135.5
+        ],
+        "normalized_uv": [
+          0,
+          0.34375,
+          0.5,
+          0.65625
+        ],
+        "corresponding_frame": 1
+      },
+      {
+        "capture": "15-options-auto",
+        "draw": 1098,
+        "box": [
+          1135.5,
+          67.5,
+          1167.5,
+          87.5
+        ],
+        "normalized_uv": [
+          0.5,
+          0.34375,
+          1,
+          0.65625
+        ],
+        "corresponding_frame": 4
+      },
+      {
+        "capture": "16-options-manual",
+        "draw": 1095,
+        "box": [
+          1135.5,
+          83.5,
+          1167.5,
+          103.5
+        ],
+        "normalized_uv": [
+          0.5,
+          0.34375,
+          1,
+          0.65625
+        ],
+        "corresponding_frame": 4
+      },
+      {
+        "capture": "17-options-switch",
+        "draw": 1099,
+        "box": [
+          1135.5,
+          99.5,
+          1167.5,
+          119.5
+        ],
+        "normalized_uv": [
+          0,
+          0.34375,
+          0.5,
+          0.65625
+        ],
+        "corresponding_frame": 1
+      }
+    ],
+    "dim_state": "Safe2/Satchel dim rows leave pointer color unchanged in these captures.",
+    "ambiguity": "Several anc groups reuse the same UVs. anc_s matches directly at the resting button origin; anc_item could match using another anchor. No runtime group claim.",
+    "unobserved": "Animation order and cadence; frames0,2,3,5; other scale/profile states. Do not infer timing from sparse frame1/frame4 captures."
+  }
 }
