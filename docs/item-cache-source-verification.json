@@ -1,0 +1,37 @@
+{
+  "bead": "kuluu-next-zdd.27.4",
+  "classification": "Native cache source-coherence correction; no reference fidelity claim.",
+  "source": {
+    "path": "kuluu-render/src/hud/item_dat_root.rs",
+    "sha256": "e9a8f68b4f6ebc7e7afddd92be8dca5b5fd3344784ff144a769c9fd55aae7e8c",
+    "owner": "Existing ItemIconCache and ItemDatRoot under HudPlugin; no new input, command or presentation owner."
+  },
+  "contract": [
+    "Before table or icon lookup, compare the selected Arc<DatRoot> identity.",
+    "Source removal or replacement, including newArc at samepath, clears cached table, icons and unavailable latch.",
+    "SameArc retains successes and errors; absent source remains retryable.",
+    "Open ItemTable through the selected DatRoot and its overlay resolution."
+  ],
+  "checks": {
+    "focused_cache": "6passed with explicit canonical retail FFXI_DAT_PATH; includes installed table and coupon icon retry after unavailable source.",
+    "renderer_final": "1935passed,7existingignored; cache tests executed with canonical install.",
+    "native_integration": "936passed before documentation-only cache comment clarification.",
+    "strict_clippy": "Protocol/snapshot/session/render/native libraries passed. Final renderer refresh passed after documentation clarification.",
+    "build": "Native build passed.",
+    "artifacts": "artifacts/view-house-implementation-20261105"
+  },
+  "live": {
+    "pid": 79563,
+    "binary_sha256": "a587bd56cd3858d3667f730c5558bf21e9323feb4165110cc05983ac430d20ef",
+    "capture": "artifacts/view-house-implementation-20261105/native-outside/17-ordinary-items-open.png",
+    "result": "Ordinary Items shows current inventory labels, icons, selection and detail after ViewHouse browsing/cancellation.",
+    "settings": "Muted, baseline menu, savedLow,1280x720logical/2560x1440physical.",
+    "cleanup": "Normalexit0; exactPID absent; account1001offline; original pose/inventory/gear/health equality passed."
+  },
+  "limits": [
+    "No live install-source swap hook was added; source replacement and texture acquisition are checked directly through the cache API.",
+    "No broad reference UI/0.9:1 claim. Unfinished ViewHouse/access/custom-surface work remains separately uncommitted and open.",
+    "The ordinary Items capture is an unaffected-current-source check, not a matched six-item reference fixture."
+  ],
+  "comment_review": "Changed cache and Arc identity comments reviewed under docs/comment-policy.md."
+}
