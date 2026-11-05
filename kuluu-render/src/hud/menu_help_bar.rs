@@ -237,6 +237,7 @@ fn root_entry_help(label: &str) -> &'static str {
         "Trade" => "Trade items or money with current target.",
         "Search" => "Search for other players according to various conditions.",
         "Map" => "Display the map.",
+        "Mog House" => "Open the Mog House menu.",
         menu::ROOT_COMMUNICATION => "Communicate with other players.",
         "Macros" => crate::hud::macro_menu::MACROS_ROOT_HELP,
         "Graphics" => "Adjust graphics settings.",

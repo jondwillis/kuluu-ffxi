@@ -8,6 +8,8 @@ enum MenuDispatch {
 
     OpenSubmenu(MenuKind),
 
+    OpenMogHouse,
+
     KeybindUpdate(KeybindUpdate),
 
     NotImplemented(String),
@@ -58,6 +60,7 @@ fn resolve_menu_entry(kind: MenuKind, label: &str) -> MenuDispatch {
         // The Map screen is a bespoke pane (no generic right-pane preview via
         // root_child_kind), so it needs its own drill arm ahead of the catch-all.
         (MenuKind::Root, "Map") => MenuDispatch::OpenSubmenu(MenuKind::Map),
+        (MenuKind::Root, "Mog House") => MenuDispatch::OpenMogHouse,
 
         // Root categories that drill into a browsable submenu share their
         // mapping with the right-pane preview (single source of truth).
@@ -522,6 +525,22 @@ pub(super) fn confirm_menu_at_cursor(
         return None;
     }
     match resolve_menu_entry(kind, label) {
+        MenuDispatch::OpenMogHouse => {
+            if !scene_state.snapshot.self_in_mog_house()
+                || cmd_tx.try_send(AgentCommand::OpenMogMenu).is_err()
+            {
+                return None;
+            }
+            Some(InputMode::Dialog(DialogCursor {
+                mog_house_origin: Some(kuluu_render::input_mode::MogHouseMenuOrigin {
+                    parent: Box::new(stack.clone()),
+                    self_char_id: scene_state.snapshot.self_char_id,
+                    zone_generation: scene_state.snapshot.zone_generation,
+                    opened: false,
+                }),
+                ..Default::default()
+            }))
+        }
         MenuDispatch::CommandWithToast { cmd, toast } => {
             if let Err(e) = cmd_tx.try_send(cmd) {
                 push_system_chat_line(scene_state, format!("[menu] dispatch dropped: {e}"));

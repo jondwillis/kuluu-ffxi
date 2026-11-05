@@ -745,6 +745,7 @@ mod tests {
                 .insert_resource(InputMode::Dialog(DialogCursor {
                     cursor: 0,
                     entry: None,
+                    ..Default::default()
                 }));
             run_draw(&mut app);
 
@@ -783,6 +784,7 @@ mod tests {
                 .insert_resource(InputMode::Dialog(DialogCursor {
                     cursor: 0,
                     entry: None,
+                    ..Default::default()
                 }));
             run_draw(&mut app);
 
@@ -824,6 +826,7 @@ mod tests {
                 .insert_resource(InputMode::Dialog(DialogCursor {
                     cursor: 0,
                     entry: None,
+                    ..Default::default()
                 }));
             run_draw(&mut app);
 
@@ -895,6 +898,7 @@ mod tests {
                 .insert_resource(InputMode::Dialog(DialogCursor {
                     cursor: 0,
                     entry: None,
+                    ..Default::default()
                 }));
             run_draw(&mut app);
             assert_eq!(panel_display(app.world_mut()), Display::Flex);

@@ -124,6 +124,17 @@ pub struct DialogCursor {
     /// e.g. the delivery-box recipient prompt). `None` for choice/speech
     /// frames; initialized when the text-entry frame is first handled.
     pub entry: Option<String>,
+    /// Commands parent retained while its asynchronous Mog House dialog owns input.
+    pub mog_house_origin: Option<MogHouseMenuOrigin>,
+}
+
+#[derive(Debug, Clone)]
+pub struct MogHouseMenuOrigin {
+    pub parent: Box<MenuStack>,
+    pub self_char_id: Option<u32>,
+    pub zone_generation: u64,
+    /// False until the session supplies the opening frame; absence before then is not a close.
+    pub opened: bool,
 }
 
 #[derive(Debug, Clone, Default)]

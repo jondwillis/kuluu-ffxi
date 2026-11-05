@@ -1,0 +1,422 @@
+{
+  "bead": "kuluu-next-m6re",
+  "date": "2026-11-05",
+  "result": "Contextual root label, help, action, retained Commands parent, and Escape match the recorded own-house branch. Native boundary cleanup and outside Map behavior passed.",
+  "scope": "Functional contextual root correction. Full Mog House menu presentation remains zdd.28.",
+  "source": {
+    "base": "60f5613",
+    "private_base": "9bda1165e383f6e31e27aa88f464d92262a66c74",
+    "source_sha256": {
+      "kuluu-render/src/input_mode.rs": "19345b47fb91aa67d31a609d18639c15149e6ae84d7a4fb60b1aca9e9ef7cac9",
+      "kuluu-render/src/hud/command_menu.rs": "b557eb6db9cede921958b3455e9dfeb883ced8bffba934a1e2a253fd92d6f4ec",
+      "kuluu-render/src/hud/menu.rs": "3a3b53f63ae094bf43430a6525a62af43557852249f4f3be0941cb4e973ba0f1",
+      "kuluu-render/src/hud/menu_help_bar.rs": "7664aaaa4aa01768da3ba0a837a59266ed856b2020900501302787dc32b547ec",
+      "kuluu-render/src/hud/dialog.rs": "2ef684ceace87dffac5a594e04bf6dca4e27fe62bb155ba9f58b56ceb1a44c8f",
+      "kuluu/src/view_native/text_input/menu.rs": "3014442be5e0f1c98c4d187c91ce678a81faa596e0fafcf71c1759b9e46727fb",
+      "kuluu/src/view_native/text_input/dialog.rs": "0a8b93a4d4f8ab463189a434ce29f5db754fd9f345e04212fc5165fb4a45be8d",
+      "kuluu/src/view_native/mod.rs": "5fe205ffaee575c3104b13d66a94b19348f29248b04c701733e5ff817d92bfd5"
+    },
+    "existing_target": "target/idx-check",
+    "reason": "Build the independently implemented contextual root action and verify its whole native application schedule.",
+    "binary_sha256": "09b14079f734dd5793ea97d09074530690f2d025e1130c643f7efad75d3a86ec"
+  },
+  "architecture": {
+    "model": "Existing CommandMenuModelPlugin projects the stable Map/Mog House row from the ingested house snapshot and available dialog provider. Both profiles preserve all other rows.",
+    "action": "Existing shared keyboard/pointer confirmation sends OpenMogMenu and transfers ownership to DialogUiPlugin. No second local-menu engine or protocol writer.",
+    "lifecycle": "Typed MogHouseMenuOrigin retains the parent and opening state. The dialog owner waits for asynchronous arrival, restores the parent on observed close, and drops it on zone generation, identity, house, or session exit.",
+    "presentation": "Existing command-menu renderer displays the retained parent. Its input remains exclusively with the dialog.",
+    "ordering": "CommandMenuContextSet precedes input, row refresh, memory, toolbar content and command rendering after PreUpdate ingestion. The actual native application and two zone-ready states ran successfully.",
+    "omission": "Installed tests verify missing model or dialog provider keeps the Map route. Headless model tests cover baseline/enhanced compositions. No claim of a second live full-application omission trial.",
+    "deferred": "Shared navigation and route extraction remains7m8.30.1. House-dialog presentation is zdd.28; generic NPC dialog behavior is preserved."
+  },
+  "reference": {
+    "specification": "artifacts/fidelity-survey-20261104/viewhouse-inside-reference/observable-spec.json",
+    "identity": {
+      "character": "Readability",
+      "char_id": 6,
+      "account_id": 1003,
+      "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+      "binary_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+      "control_port": 54379,
+      "driver": "survey-01a1a8eb; sole control driver",
+      "fixture": "Character-only moghouse owner6/zone231/origin; original fields and inventory preserved",
+      "cleanup_pending": false,
+      "pid": 16617,
+      "exit_code": 0,
+      "original_pose_house_inventory_progress_flags_vars_restored": true,
+      "game_DLL_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+      "settings_directory": "reference/xi-on-anything/build/milestone-evidence/baseline-runtime",
+      "baseline": "profile.json;effective-settings.json;1280x720;retailfonts andemptyoverrides;noautoload;requiredcontroladapter",
+      "exact_process_absent": true,
+      "account_session_rows": 0
+    },
+    "effective_settings": {
+      "draw": 1,
+      "draw_entities": 1,
+      "tonemap": 0,
+      "grade": 0,
+      "aa": 0,
+      "sharpen": 0,
+      "shadow": 0,
+      "scene_hdr": 0,
+      "fx": 0,
+      "filter": 0,
+      "rt": 0,
+      "scene": 0,
+      "contrast": 0,
+      "light": 0,
+      "sun": 0,
+      "ao": 0,
+      "gi": 0,
+      "debug": 0,
+      "rays": 0,
+      "bloom": 0,
+      "water": 0,
+      "water_lift": 0,
+      "scene_shadows": 0,
+      "scene_lamps": 0,
+      "scene_lamp_shadows": 0,
+      "scene_gi": 0,
+      "scene_ao": 0,
+      "scene_spec": 0,
+      "post_bloom": 0,
+      "post_dof": 0,
+      "post_shafts": 0,
+      "fog_modern": 0,
+      "fps": 0,
+      "gameshadows": 0,
+      "aniso": 1,
+      "sat": 1
+    },
+    "profile": {
+      "profile": "baseline",
+      "environment": {
+        "FFXI_FX": "0",
+        "FFXI_FX_FILTER": "0",
+        "FFXI_FX_RT": "0",
+        "FFXI_FX_SCENE": "0",
+        "FFXI_FX_SCENE_HDR": "0",
+        "FFXI_FX_TONEMAP": "0",
+        "FFXI_FX_AA": "0",
+        "FFXI_FX_SHARPEN": "0",
+        "FFXI_FX_GRADE": "0",
+        "FFXI_FX_CONTRAST": "0",
+        "FFXI_FX_LIGHT": "0",
+        "FFXI_FX_SUN": "0",
+        "FFXI_FX_AO": "0",
+        "FFXI_FX_GI": "0",
+        "FFXI_FX_SHADOW": "0",
+        "FFXI_FX_RAYS": "0",
+        "FFXI_FX_BLOOM": "0",
+        "FFXI_FX_WATER": "0",
+        "FFXI_FX_WATER_LIFT": "0",
+        "FFXI_FX_SCENE_SHADOWS": "0",
+        "FFXI_FX_SCENE_LAMPS": "0",
+        "FFXI_FX_SCENE_LAMP_SHADOWS": "0",
+        "FFXI_FX_SCENE_GI": "0",
+        "FFXI_FX_SCENE_AO": "0",
+        "FFXI_FX_SCENE_SPEC": "0",
+        "FFXI_FX_POST_BLOOM": "0",
+        "FFXI_FX_POST_DOF": "0",
+        "FFXI_FX_POST_SHAFTS": "0",
+        "FFXI_FX_FOG_MODERN": "0",
+        "FFXI_FX_FPS": "0",
+        "FFXI_FX_DEBUG": "0",
+        "FFXI_FX_GAMESHADOWS": "0",
+        "FFXI_FX_ANISO": "1",
+        "FFXI_FX_SAT": "1",
+        "FFXI_FX_DRAW": "1",
+        "FFXI_FX_DRAW_ENTITIES": "1",
+        "FFXI_FX_FILE": "/Users/jon/src/kuluu/reference/xi-on-anything/build/milestone-evidence/baseline-runtime/fx.txt",
+        "FFXI_BUNDLED_TEXTURES": "0",
+        "FFXI_FPS_LIMIT": "0"
+      },
+      "arguments": [
+        "--fps-divisor",
+        "2",
+        "--nameplates",
+        "off",
+        "--nameplate-scale",
+        "1",
+        "--ui-aspect",
+        "off",
+        "--draw-distance",
+        "1x1",
+        "--lod",
+        "game",
+        "--cexi",
+        "off",
+        "--textures",
+        "/Users/jon/src/kuluu/reference/xi-on-anything/build/milestone-evidence/baseline-runtime/empty-overrides",
+        "--dats",
+        "/Users/jon/src/kuluu/reference/xi-on-anything/build/milestone-evidence/baseline-runtime/empty-overrides"
+      ],
+      "runtime": "/Users/jon/src/kuluu/reference/xi-on-anything/build/milestone-evidence/baseline-runtime",
+      "live_verified": false
+    },
+    "inspected_frames": {
+      "02-moghouse-selected.png": "8cbaded13631553f3a05732dc66c521721eed50966c377d8312bd96c65ac3a14",
+      "03-moghouse-activation.png": "ba9d0f1911e549f96e30c14cdfe6733b287e08cc611aefac2a8bb5ca29885d33",
+      "04-moghouse-escape.png": "776ff2ed0a4a22d9d4515f2e1b05db2d57aa8ba9f2d9387a21cf6d53c3bc82d3"
+    },
+    "reuse": "Reference pin, executable and game hashes remain applicable. BatchM is own-house Readability6/account1003, WAR1. Native Cleanup3/account1001 uses its own house. Compare contextual behavior, not character appearance.",
+    "provenance": "Modified pinned-port observation, not proof of original-game provenance. Existing native house choices are host-generated integration."
+  },
+  "before": {
+    "validation": "artifacts/contextual-house-root-20261105/before-validation.json",
+    "binary_sha256": "6021c20babeadf6577a095d7b6934516ccab687721c0105f3071b86c5fb9cba2",
+    "rendered_failure": "Inside house, row12 was Map, help Display the map, and Enter opened the actual Map pane.",
+    "inspected_frames": {
+      "01-root-map-in-house.png": "600a91a99eb49e4fe611afa7bceecd41f321b523cf7cc6c9bb25ea6d0d8225ec",
+      "02-wrong-map-activation.png": "a1f79fabdb98172cec3638556ad2906109a91695ba493c8cf463ab5901ef342d"
+    }
+  },
+  "after": {
+    "provenance": {
+      "pid": 63912,
+      "source_commit": "60f5613+contextual-house-root",
+      "source_manifest": "artifacts/contextual-house-root-20261105/source-manifest.json",
+      "binary_sha256": "09b14079f734dd5793ea97d09074530690f2d025e1130c643f7efad75d3a86ec",
+      "home": "/tmp/kuluu-contextual-house-after-home",
+      "muted": true,
+      "menu_profile": "baseline",
+      "graphics": {
+        "preset": "Low",
+        "shadow_map_size": 1024,
+        "shadow_cascade_count": 2,
+        "shadow_max_distance": 200.0,
+        "anti_aliasing": "Off",
+        "dlss_quality": "Auto",
+        "neural_uplift": false,
+        "nr_intensity": 1.01,
+        "nr_local_tone_strength": 1.0,
+        "nr_structure_strength": 1.0,
+        "dlss_menu_enabled": false,
+        "job_display": false,
+        "mob_hp_under": false,
+        "ignore_knockback_self": false,
+        "texture_filtering": "Vanilla",
+        "bloom_intensity": 0.0,
+        "volumetric_fog": false,
+        "fog_step_count": 32,
+        "draw_distance_scale": 1.0,
+        "vsync": true,
+        "vibration": true,
+        "fps_cap": 0,
+        "fov_deg": 57.49583,
+        "ui_scale": 1.0,
+        "camera_spring": true,
+        "camera_leash_yalms": 0.0,
+        "chat_layout": "Unified",
+        "debug_chat": false,
+        "dynamic_lights": "Vanilla",
+        "shadowed_lights": 2,
+        "light_flicker": true,
+        "model_light_count": 8,
+        "character_render_path": "FfxiFaithful",
+        "realistic_character_lighting": false,
+        "faithful_shadow_receive": true,
+        "character_shadow_cast": false,
+        "zone_shadow_cast": false,
+        "depth_of_field": false,
+        "dof_aperture_f_stops": 2.8,
+        "zone_line_display": "Off",
+        "enhanced_actor_arrival": false,
+        "minimap_radar": "Vanilla",
+        "render_scale": 1.0,
+        "fullscreen": false,
+        "windowed_fullscreen": false
+      },
+      "accounts": [
+        {
+          "account": 1001,
+          "character": 3,
+          "name": "Cleanup"
+        }
+      ],
+      "viewport": [
+        1280,
+        720
+      ],
+      "physical_pixels": [
+        2560,
+        1440
+      ],
+      "origin": "contextual Mog House root after-state; native host diagnostic injection and LSB GM setup do not establish original-game feature provenance",
+      "controller_isolation": "process-local inert Switch Pro mapping; physical HID outside scope",
+      "exit_code": 0,
+      "remaining_pid": null
+    },
+    "fixture": "Cleanup ownhouse3/zone231/origin. Temporary GM5 permits explicit local-trial exit and fast cleanup. Original GM0,house,pose,inventory,gear,health restored exactly.",
+    "ordered_steps": [
+      {
+        "label": "01-root-mog-house",
+        "request": {
+          "label": "01-root-mog-house",
+          "keys": [
+            "-",
+            "Up"
+          ],
+          "delay": 1
+        },
+        "event_start": 168,
+        "event_end": 171,
+        "at": 33.33392141701188
+      },
+      {
+        "label": "02-house-menu-parent",
+        "request": {
+          "label": "02-house-menu-parent",
+          "keys": [
+            "Enter"
+          ],
+          "delay": 1
+        },
+        "event_start": 203,
+        "event_end": 207,
+        "at": 52.094154999998864
+      },
+      {
+        "label": "03-root-restored",
+        "request": {
+          "label": "03-root-restored",
+          "keys": [
+            "Escape"
+          ],
+          "delay": 1
+        },
+        "event_start": 280,
+        "event_end": 283,
+        "at": 94.48194408399286
+      },
+      {
+        "label": "04-house-menu-reopened",
+        "request": {
+          "label": "04-house-menu-reopened",
+          "keys": [
+            "Enter"
+          ],
+          "delay": 1
+        },
+        "event_start": 317,
+        "event_end": 321,
+        "at": 114.77830254199216
+      },
+      {
+        "label": "05-world-after-house-exit",
+        "request": {
+          "label": "05-world-after-house-exit",
+          "chat": "!pos 0 0 0 231",
+          "delay": 8
+        },
+        "event_start": 371,
+        "event_end": 513,
+        "at": 150.12069329200312
+      },
+      {
+        "label": "06-outside-root-map",
+        "request": {
+          "label": "06-outside-root-map",
+          "keys": [
+            "-"
+          ],
+          "delay": 1
+        },
+        "event_start": 572,
+        "event_end": 575,
+        "at": 184.49762208398897
+      },
+      {
+        "label": "07-outside-map-opens",
+        "request": {
+          "label": "07-outside-map-opens",
+          "keys": [
+            "Enter"
+          ],
+          "delay": 1
+        },
+        "event_start": 614,
+        "event_end": 616,
+        "at": 207.29022999998415
+      },
+      {
+        "label": "08-world-after-map-cancel",
+        "request": {
+          "label": "08-world-after-map-cancel",
+          "keys": [
+            "Escape",
+            "Escape"
+          ],
+          "delay": 1
+        },
+        "event_start": 656,
+        "event_end": 658,
+        "at": 230.54993995901896
+      }
+    ],
+    "rendered_results": {
+      "01": "Mog House selected; exact help Open the Mog House menu.",
+      "02": "Existing Mog menu opens at Storage; Commands parent remains visible at Mog House.",
+      "03": "Escape removes child and restores same root row and help.",
+      "04": "Enter reopens at Storage with parent retained.",
+      "05": "Explicit !pos 0 0 0 231 exits house; settled world has no dialog or stale Commands.",
+      "06": "Minus opens root at retained row12, now Map with Display the map.",
+      "07": "Enter opens the normal Northern San d Oria Map and its commands.",
+      "08": "Two Escapes return to world."
+    },
+    "inspected_frames": {
+      "01-root-mog-house.png": "bd0e42dd2bacc4aa0353f4e2b564ca58d565cec39fd30a41254786bdc406f1da",
+      "02-house-menu-parent.png": "50b8886c74f42e89f084503704574739f121282594f0ad26b241cdf42acb7e4f",
+      "03-root-restored.png": "5c7db1c93dff80a501e1e931154bb3b5aa9aeb92f49175a520d6ac22818979e9",
+      "04-house-menu-reopened.png": "c5bd21ae3c9b32c4e80a1364e76f880c6a84fb2dbaa9c5d552483bb25b877189",
+      "05-world-after-house-exit.png": "f04bb79c9f58900e0e25a87b4e9d3a9fdba4cb314abc626da2f1030c0b0e6c80",
+      "06-outside-root-map.png": "a4571cc5a64efcd7f4b54c7dfe3ad78979502a092e84f214c2cb388d51cfdc68",
+      "07-outside-map-opens.png": "fd4cced21b7288a2ee968afa4ed6b6ecae1f3f5f8754934cd7fba3082c9cb227",
+      "08-world-after-map-cancel.png": "02a007cdefe3d9e45c01804db0cb25764007760ac27f5b1d87dfc196c1bb7e98"
+    },
+    "semantic_counts": {
+      "event_dialog": 2,
+      "event_ended": 1,
+      "agent_errors": 0,
+      "zone_ready_floods": 2,
+      "limits": "Semantic events and session logs, not independent raw-wire or outgoing-command counting."
+    }
+  },
+  "checks": {
+    "native_library": {
+      "passed": 917,
+      "failed": 0,
+      "evidence": "artifacts/contextual-house-root-20261105/native-tests.log"
+    },
+    "render_library": {
+      "passed": 1904,
+      "ignored": 7,
+      "failed": 0,
+      "evidence": "artifacts/contextual-house-root-20261105/render-tests.log"
+    },
+    "strict_library_clippy": [
+      "native-clippy.log",
+      "render-clippy.log"
+    ],
+    "build": "artifacts/contextual-house-root-20261105/native-build.log",
+    "commands": "scripts/cargo.py;CARGO_INCREMENTAL=0;retained private checkout;existing target/idx-check",
+    "initial_test_failure": "native-focused.log used a non-cancellable default frame. The fixture now matches the existing local provider cancel_armed=true; seven installed dialog tests pass in native-focused-final.log.",
+    "comment_review": "Own changed comments reviewed for contract accuracy and provenance. Unrelated formatter changes were removed after proving exact formatter-only differences."
+  },
+  "cleanup": {
+    "before_pid": 29778,
+    "after_pid": 63912,
+    "both_exit_codes": 0,
+    "exact_pids_absent": true,
+    "account1001_offline": true,
+    "both_fixtures_exactly_restored": true,
+    "resources_retained": false,
+    "other_session": "Discovery reference account1003/process54450 was neither driven nor stopped."
+  },
+  "limits": [
+    "Mog menu position, shape, typography, seven-row projection and Storage toolbar differ; tracked in zdd.28.",
+    "No guest/rented/second-floor behavior, full house action policy, storage transfer or original-game parity claim.",
+    "Native same-zone/house exit cleanup is a native lifecycle check, not a fresh paired reference exit-door observation. Reference exit-door gap remains bz2.",
+    "No numerical timing, pixel-geometry, packet-count or full-application omission percentage claim."
+  ]
+}

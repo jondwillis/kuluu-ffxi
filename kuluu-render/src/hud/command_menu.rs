@@ -156,7 +156,7 @@ fn remember_search_row(
     memory.search_row = cursor;
 }
 
-/// Installs one immutable root model before startup; runtime switching is unsupported.
+/// Selects a fixed profile. Contextual rows follow the current scene snapshot.
 #[derive(Default)]
 pub struct CommandMenuModelPlugin {
     pub profile: CommandMenuProfile,
@@ -166,6 +166,38 @@ impl Plugin for CommandMenuModelPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<DynamicMenu>();
         app.world_mut().resource_mut::<DynamicMenu>().root = RootMenuModel::new(self.profile);
+        app.add_systems(
+            Update,
+            project_root_context
+                .in_set(CommandMenuContextSet)
+                .before(super::menu::update_main_menu)
+                .before(super::menu::refresh_dynamic_menu_rows)
+                .before(super::menu_help_bar::MenuHelpContentSet)
+                .before(CommandMenuMemorySet),
+        );
+    }
+}
+
+/// Hosts order input after contextual labels are projected from the ingested snapshot.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct CommandMenuContextSet;
+
+/// The dialog integration can accept the contextual house command.
+#[derive(Resource, Default)]
+pub struct MogHouseMenuAvailable;
+
+fn project_root_context(
+    scene: Option<Res<crate::SceneState>>,
+    house_menu: Option<Res<MogHouseMenuAvailable>>,
+    mut dynamic: ResMut<DynamicMenu>,
+) {
+    let label = if house_menu.is_some() && scene.is_some_and(|s| s.snapshot.self_in_mog_house()) {
+        "Mog House"
+    } else {
+        "Map"
+    };
+    if dynamic.root.entries[11] != label {
+        dynamic.root.entries[11] = label;
     }
 }
 
@@ -285,6 +317,43 @@ mod tests {
     use super::*;
     use crate::hud::menu::{entry_count, entry_label, DynamicMenuAction, DynamicMenuRow};
     use crate::input_mode::MenuKind;
+
+    #[test]
+    fn house_context_projects_one_stable_row_and_requires_its_provider() {
+        for profile in [CommandMenuProfile::Baseline, CommandMenuProfile::Enhanced] {
+            let mut app = App::new();
+            app.init_resource::<crate::SceneState>()
+                .add_plugins(CommandMenuModelPlugin { profile });
+            app.world_mut()
+                .resource_mut::<crate::SceneState>()
+                .snapshot
+                .myroom = Some(kuluu_snapshot::MyRoom {
+                model: 1,
+                sub_map: 0,
+            });
+            app.update();
+            assert_eq!(
+                entry_label(MenuKind::Root, 11, app.world().resource::<DynamicMenu>()),
+                "Map"
+            );
+            app.init_resource::<MogHouseMenuAvailable>();
+            app.update();
+            let dynamic = app.world().resource::<DynamicMenu>();
+            assert_eq!(entry_label(MenuKind::Root, 11, dynamic), "Mog House");
+            assert_eq!(dynamic.root.other_page_cursor(11), 23);
+            assert_eq!(&dynamic.root.entries()[..11], &ROOT_ENTRIES[..11]);
+            assert_eq!(&dynamic.root.entries()[12..24], &ROOT_ENTRIES[12..24]);
+            app.world_mut()
+                .resource_mut::<crate::SceneState>()
+                .snapshot
+                .myroom = None;
+            app.update();
+            assert_eq!(
+                entry_label(MenuKind::Root, 11, app.world().resource::<DynamicMenu>()),
+                "Map"
+            );
+        }
+    }
 
     #[test]
     fn profiles_share_observed_rows_without_duplicate_extensions_or_losing_dynamic_rows() {

@@ -598,6 +598,10 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     }));
     app.configure_sets(
         Update,
+        kuluu_render::hud::command_menu::CommandMenuContextSet.before(input::handle_input_system),
+    );
+    app.configure_sets(
+        Update,
         kuluu_render::hud::command_menu::CommandMenuMemorySet
             .after(input::handle_input_system)
             .before(text_input::text_input_system),

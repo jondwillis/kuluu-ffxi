@@ -1631,6 +1631,9 @@ pub fn update_main_menu(
 
     let stack = match &*mode {
         InputMode::Menu(stack) => stack,
+        InputMode::Dialog(cursor) if cursor.mog_house_origin.is_some() => {
+            &cursor.mog_house_origin.as_ref().unwrap().parent
+        }
         _ => {
             hide(&mut node);
             return;
@@ -2179,6 +2182,37 @@ mod tests {
             .collect();
         rows.sort_by_key(|(slot, _)| *slot);
         rows
+    }
+
+    #[test]
+    fn house_dialog_retains_commands_without_changing_its_input_owner() {
+        let mut app = root_menu_app(11);
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>().clone() else {
+            unreachable!()
+        };
+        app.insert_resource(InputMode::Dialog(crate::input_mode::DialogCursor {
+            mog_house_origin: Some(crate::input_mode::MogHouseMenuOrigin {
+                parent: Box::new(stack),
+                self_char_id: Some(3),
+                zone_generation: 1,
+                opened: true,
+            }),
+            ..Default::default()
+        }));
+        app.update();
+        assert_eq!(visible_rows(&mut app).len(), 12);
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::Dialog(_)
+        ));
+        app.insert_resource(InputMode::Dialog(Default::default()));
+        app.update();
+        assert!(
+            visible_rows(&mut app).is_empty() || {
+                let mut q = app.world_mut().query_filtered::<&Node, With<MainMenu>>();
+                q.single(app.world()).unwrap().display == Display::None
+            }
+        );
     }
 
     #[test]

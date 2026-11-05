@@ -15,6 +15,7 @@ impl Plugin for DialogUiPlugin {
     fn build(&self, app: &mut App) {
         use crate::view_native::{input::dispatch_target_change_system, AppPhase};
         app.init_resource::<DialogCursors>()
+            .init_resource::<kuluu_render::hud::command_menu::MogHouseMenuAvailable>()
             .add_message::<DialogChoiceActivated>()
             .add_systems(
                 Update,
@@ -55,6 +56,27 @@ pub fn dialog_mode_sync_system(
     mut cursors: ResMut<DialogCursors>,
 ) {
     let dialog = state.snapshot.dialog.as_ref();
+    if let InputMode::Dialog(cursor) = &mut *mode {
+        if let Some(origin) = &mut cursor.mog_house_origin {
+            if origin.self_char_id != state.snapshot.self_char_id
+                || origin.zone_generation != state.snapshot.zone_generation
+                || !state.snapshot.self_in_mog_house()
+            {
+                cursors.closed(cursor.cursor);
+                *mode = InputMode::World;
+                return;
+            }
+            if dialog.is_none() {
+                if origin.opened {
+                    let parent = origin.parent.clone();
+                    cursors.closed(cursor.cursor);
+                    *mode = InputMode::Menu(*parent);
+                }
+                return;
+            }
+            origin.opened = true;
+        }
+    }
     match (&*mode, dialog.is_some()) {
         (InputMode::World, true) => *mode = InputMode::Dialog(DialogCursor::default()),
         (InputMode::Dialog(c), false) => {
@@ -212,6 +234,107 @@ mod plugin_tests {
 
     fn mode(app: &App) -> InputMode {
         app.world().resource::<InputMode>().clone()
+    }
+
+    fn open_house_from_root(app: &mut App, with_model: bool) {
+        use kuluu_render::hud::command_menu::{CommandMenuContextSet, CommandMenuModelPlugin};
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.self_char_id = Some(3);
+            scene.snapshot.zone_generation = 7;
+            scene.snapshot.myroom = Some(kuluu_snapshot::MyRoom {
+                model: 1,
+                sub_map: 0,
+            });
+        }
+        if with_model {
+            app.add_plugins(CommandMenuModelPlugin::default());
+            app.configure_sets(
+                Update,
+                CommandMenuContextSet.before(super::super::text_input_system),
+            );
+        }
+        let mut stack = MenuStack::root();
+        stack.current_mut().unwrap().cursor = 11;
+        app.insert_resource(InputMode::Menu(stack));
+        app.update();
+        press(app, Key::Enter);
+    }
+
+    #[test]
+    fn house_command_waits_for_one_open_then_cancel_restores_the_root_parent() {
+        let (mut app, mut rx) = app(true);
+        open_house_from_root(&mut app, true);
+        assert_eq!(sent(&mut rx), [AgentCommand::OpenMogMenu]);
+        app.update();
+        assert!(
+            matches!(mode(&app), InputMode::Dialog(ref c) if !c.mog_house_origin.as_ref().unwrap().opened)
+        );
+        open_frame(&mut app);
+        assert!(
+            matches!(mode(&app), InputMode::Dialog(ref c) if c.mog_house_origin.as_ref().unwrap().opened)
+        );
+        assert!(sent(&mut rx).is_empty());
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .dialog
+            .as_mut()
+            .unwrap()
+            .cancel_armed = true;
+        press(&mut app, Key::Escape);
+        assert_eq!(sent(&mut rx), [AgentCommand::EndEventBack]);
+        app.world_mut().resource_mut::<SceneState>().snapshot.dialog = None;
+        app.update();
+        assert!(
+            matches!(mode(&app), InputMode::Menu(ref s) if s.levels.len() == 1 && s.current().unwrap().cursor == 11)
+        );
+        press(&mut app, Key::Escape);
+        assert!(matches!(mode(&app), InputMode::World));
+    }
+
+    #[test]
+    fn house_parent_is_discarded_on_zone_identity_house_or_session_exit() {
+        for boundary in 0..4 {
+            let (mut app, mut rx) = app(true);
+            open_house_from_root(&mut app, true);
+            assert_eq!(sent(&mut rx), [AgentCommand::OpenMogMenu]);
+            open_frame(&mut app);
+            match boundary {
+                0 => {
+                    app.world_mut()
+                        .resource_mut::<SceneState>()
+                        .snapshot
+                        .zone_generation += 1
+                }
+                1 => {
+                    app.world_mut()
+                        .resource_mut::<SceneState>()
+                        .snapshot
+                        .self_char_id = Some(6)
+                }
+                2 => app.world_mut().resource_mut::<SceneState>().snapshot.myroom = None,
+                _ => app
+                    .world_mut()
+                    .resource_mut::<NextState<AppPhase>>()
+                    .set(AppPhase::Launcher),
+            }
+            app.update();
+            assert!(matches!(mode(&app), InputMode::World));
+            assert!(sent(&mut rx).is_empty());
+        }
+    }
+
+    #[test]
+    fn omitting_model_or_dialog_provider_keeps_the_map_route() {
+        for (dialog, model) in [(true, false), (false, true)] {
+            let (mut app, mut rx) = app(dialog);
+            open_house_from_root(&mut app, model);
+            assert!(
+                matches!(mode(&app), InputMode::Menu(ref s) if s.current().unwrap().kind == MenuKind::Map)
+            );
+            assert!(sent(&mut rx).is_empty());
+        }
     }
 
     /// Arrival takes input, one Enter sends one answer, and dismissal returns
