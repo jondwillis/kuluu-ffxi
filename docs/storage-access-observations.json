@@ -1,0 +1,127 @@
+{
+  "batch": "G5A/G5B",
+  "observation_bead": "kuluu-next-zdd.27.3",
+  "feature_bead": "kuluu-next-zdd.27",
+  "scope": "Safe2/Satchel availability, Locker access versus display capacity, and outside Case pane focus. No item actions or general storage lifecycle acceptance.",
+  "identity": {
+    "reference_pin": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "local_reference_changes": "",
+    "app_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+    "installed_original_dll_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+    "original_unpacked_dll_sha256": "5c6c462ba3d316c0980687fc4264f58afcd344b3cadf2e4bef3949286c5d5dde"
+  },
+  "resources": {
+    "server": "Local trial image3177d4f6aeff. Auth58431, data58430, view58001, search58002, map UDP58430.",
+    "account_character": "Account1003, Readability char6, WAR1.",
+    "driver": "survey-01a1a8eb; sole control54379 driver. Reservation acknowledged in kie1.",
+    "settings": "Isolated baseline-runtime; 36 effective getters verified per run. Original fonts, empty texture/DAT overrides, no autoload, required control adapter. 1280x720; requested30FPS.",
+    "inside_pid": 33852,
+    "outside_pid": 38033
+  },
+  "provenance": {
+    "raw_binary_research": "artifacts/storage-access-20261105/G5A-research. Addresses and disassembly remain in ignored research.",
+    "negative_runtime": "docs/view-house-container-observations.json and applicable G4 original frames.",
+    "positive_runtime": "artifacts/storage-access-20261105/G5B-inside-reference and G5B-outside-reference. See actions.jsonl, predicate-inputs.json, effective-settings.json and original PNGs.",
+    "fixture": "Offline character-only setup: mhflag bit32, Satchel30, Locker30 and lease variables. Inside: own house6, zone231, origin. Outside: original pose. Server code supplied fixture leads only.",
+    "cleanup": "Both processes exited normally with code0. Exact PIDs were absent and account1003 was offline. Guarded pose, house, flags, variables, full storage, inventory and progress restoration passed."
+  },
+  "semantic_contracts": [
+    {
+      "name": "Safe2Selectable",
+      "rule": "Expansion flags bit0 is set. Preserve unknown until a valid local actor update arrives.",
+      "binary_evidence": "Original mogcont setup and activation use the bit0 reader; local actor update handler masks incoming expansion flags with1.",
+      "runtime_negative": "G4: false unlock flag with positive capacity. Row dim; Enter inert.",
+      "runtime_positive": "G5B: expansion flags1. Row available; inside bank0/50, outside inventor0/50.",
+      "uncertainty": "Upper-bit-only packet values and transition lifecycle were not driven live."
+    },
+    {
+      "name": "SatchelSelectable",
+      "rule": "The legacy Satchel slot-bound byte is unsigned>=30. This bound includes the reserved slot; do not substitute a normalized capacity>=30 rule.",
+      "runtime_negative": "G4: legacy bound1. Row dim; Enter inert.",
+      "runtime_positive": "G5B: legacy bound31. Row available; bank0/30 in both contexts.",
+      "uncertainty": "Boundary values29/30 have original-binary evidence only. Other transient action gates remain outside this slice."
+    },
+    {
+      "name": "LockerBankAccess",
+      "rule": "After house-access gating, the original Locker callback admits bank composition only when the wide Locker slot bound is unsigned>0. Zero produces inventor and the recorded access refusal inside. Keep this fact separate from displayed capacity.",
+      "runtime_negative": "G4 own house: wide0, legacy1. Opens inventor0/0 with refusal: You do not currently have access to a Mog Locker.",
+      "runtime_positive": "G5B own house: wide31, legacy31. Opens bank0/30 without that refusal.",
+      "outside": "G5B outside: wide0, legacy31. Opens inventor0/30. The configured lease did not produce positive wide access outside.",
+      "uncertainty": "Outside wide31 was not observed. Guest/rented houses, expiry while open, zone transitions and disconnect resets remain unobserved."
+    },
+    {
+      "name": "DisplayCapacitySeparateFromAccess",
+      "rule": "For the observed Locker outside fixture, legacybound31 corresponds to visible30 while widebound0 means no bank access. Preserve both source facts independently; a single normalized wide-capacity array cannot represent this contract.",
+      "runtime_evidence": "G5B-outside-reference/predicate-inputs.json and09-locker-open.png",
+      "scope": "Observed Locker branch only. Check other capacity consumers independently before replacing them."
+    }
+  ],
+  "positive_cases": [
+    {
+      "container": "Mog Safe 2",
+      "selected_capture": "05-safe2",
+      "opened_capture": "06-safe2-open",
+      "inside_menu": "bank",
+      "outside_menu": "inventor",
+      "count": "0/50",
+      "help": "View content of Mog Safe. Items can only be removed or stored when inside your Mog House."
+    },
+    {
+      "container": "Mog Locker",
+      "selected_capture": "08-locker",
+      "opened_capture": "09-locker-open",
+      "inside_menu": "bank",
+      "outside_menu": "inventor",
+      "count": "0/30",
+      "help": "View content of Mog Locker. Items can only be removed or stored when inside your Mog House."
+    },
+    {
+      "container": "Mog Satchel",
+      "selected_capture": "11-satchel",
+      "opened_capture": "12-satchel-open",
+      "inside_menu": "bank",
+      "outside_menu": "bank",
+      "count": "0/30",
+      "help": "Remove or store items in your Mog Satchel."
+    }
+  ],
+  "cancellation": "Escape from each opened positive case returns to mogcont with the same selected row. Selected, opened and cancelled frames were inspected.",
+  "outside_case_focus": {
+    "captures": [
+      "15-case-open",
+      "16-case-inventory-focus",
+      "17-case-container-focus",
+      "18-case-cancel"
+    ],
+    "initial": "bank: Case0/80, empty storage pane, adjacent six-item inventory and Options.",
+    "right": "inventor: Items6/30, Onion Sword selected, item detail visible and Options retained. Help: Move an item to your Mog Case.",
+    "left": "bank: Case0/80, storage focus, empty detail strip.",
+    "escape": "mogcont with Case retained.",
+    "commands": "No item activation, transfer, sort, use or drop."
+  },
+  "native_gap": {
+    "source_leads": [
+      "ffxi-proto/src/decode/inventory.rs ItemMax",
+      "ffxi-proto/src/decode/entity.rs CharSync",
+      "kuluu-session/src/session/mod.rs MogHouseState",
+      "kuluu/src/view_native/bridge",
+      "kuluu-render/src/hud/item_screen.rs",
+      "kuluu-render/src/hud/view_house.rs"
+    ],
+    "facts": "ItemMax normalizes selected wide bounds and collapses0/1. Display and access facts need separate representation. CharSync tests nonzero instead of bit0. These are static contract gaps; no fresh paired native failure was claimed."
+  },
+  "architecture": {
+    "owners": "Pure protocol decoder and session cache own acquisition. SessionBridgePlugin publishes semantic facts. ViewHouseMenuPlugin owns policy and presentation; MenuNavigationPlugin owns focus and input. Existing inventory adapter remains the sole command publisher.",
+    "contracts": "Typed readiness, Safe2 availability, Satchel availability, Locker access and independent display capacity. Guest addresses remain inside adapters.",
+    "ordering": "Reconcile authoritative state before semantic publication, navigation, policy, presentation and commands.",
+    "lifecycle": "Keep facts unknown before initial load; invalidate stale state on zone/disconnect. Reference transition rules remain open. Gate actions until facts are valid.",
+    "composition": "Use selectable Bevy Plugins and baseline/enhanced PluginGroups. Preserve one exclusive owner and ordinary Items/chat/movement when omitted. Reuse existing extraction work."
+  },
+  "predefined_acceptance": {
+    "semantics": "Exact availability, row help, counts, opening composition, retained cancellation and Case Right/Left focus. Capacity and location alone do not establish permission.",
+    "render": "Reuse G4 tolerances: pane edges within2 logical pixels; text baselines within1. Match1280x720 scenarios. No paired image comparison occurred in G5.",
+    "protocol": "Preserve legacy31/wide0 and wide0/wide1 distinctions. Mask expansion bit0. Static boundary checks do not establish live transition behavior.",
+    "not_closed": "Transfers, sorting, stack errors, pointer input, general storage lifecycle and matched native/render acceptance remain open."
+  },
+  "implementation_followup": "kuluu-next-zdd.27.5"
+}

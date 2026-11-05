@@ -209,15 +209,18 @@
       "id": "house",
       "area": "Mog House, storage and job access",
       "native_implementation": "Session local-house/change-job commands exist. Contextual Mog House root/action/cancel correction committed c153d0a with scoped paired evidence. View House remains disabled.",
-      "recorded_evidence": "Fresh empty/populated outside Safe, own-house panes and one coupon deposit/retrieve reference contract.",
+      "recorded_evidence": "Outside and own-house Safe, all14 non-Safe rows, and positive Safe2/Satchel/Locker access cases. Outside Case pane focus is recorded. One coupon transfer remains narrow evidence.",
       "evidence_paths": [
         "artifacts/fidelity-survey-20261104/viewhouse-inside-reference/observable-spec.json",
-        "artifacts/fidelity-survey-20261104/viewhouse-transfer-reference/observable-spec.json"
+        "artifacts/fidelity-survey-20261104/viewhouse-transfer-reference/observable-spec.json",
+        "docs/view-house-container-observations.json",
+        "docs/storage-access-observations.json"
       ],
       "remaining": "Native View House storage browse, broad transfer/eligibility/error cases, myroom presentation and full job/gardening/layout workflows.",
       "beads": [
         "kuluu-next-zdd.27",
-        "kuluu-next-m6re"
+        "kuluu-next-m6re",
+        "kuluu-next-zdd.27.5"
       ]
     },
     {
