@@ -40,3 +40,26 @@ The check replaces the snapshot identity and command channel, then re-enters InG
 No old ID is sent; examining and closing B's detail sends only B's ID.
 This checks the native host session contract without inventing an equivalent reference login mechanism.
 It supplements the live interaction trial; it does not establish a rendered account-switch or forced-disconnect comparison.
+
+## Zone interruption
+
+Fresh sequential native and reference trials reused Cleanup's original fixture and the identities recorded above.
+The native executable SHA256 was `92cb276b3aaf5bbf4c476a30c4cf3160558134807690d7575026ddcc31c46f2d`, built from source `a1997618c57a56b2cc053eca3c92f658400211bb`.
+The reference effective settings again matched all 36 recorded baseline values.
+Temporary GM5 enabled the LSB setup command `!pos -12.922 -0.199 79.869 231`.
+This command forced a real zone reload from an open examine confirmation, then from an open warrior detail.
+It supplies server setup evidence, rather than original-game command provenance.
+
+After each transition settled, the reference showed the world with all menus closed.
+Native removed the confirmation or detail but retained the parent Key Items list.
+Reopening the reference root selected Status; broader cursor retention remains untested.
+Confirmation interruption left warrior unseen in both clients.
+Detail interruption left warrior seen in the reference and unseen in native.
+The reference persisted exactly the same single seen bit as the ordinary detail-close case.
+Native persisted no key-item changes in this interruption case.
+These results do not establish the reference's exact publication time or packet count.
+
+Both clients exited normally; each trial restored the original key-items, GM level, and pose exactly.
+Inventory remained unchanged.
+Ordered inputs, settled frames, hashes, and comparison limits are in `artifacts/input-acceptance-20261105/keyitems/lifecycle-reference/observable-spec.json`.
+The transient Downloading Data frame is excluded from settled-result comparisons.
