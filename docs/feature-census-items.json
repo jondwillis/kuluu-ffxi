@@ -1,0 +1,370 @@
+{
+  "schema_version": 1,
+  "batch": "E2",
+  "scope": "Three related entry points and shared item presentation. Each row records a bounded scenario. Content names identify fixtures.",
+  "current_reference": "reference/baseline.json",
+  "build_scope": "key-items.command-open uses the October game DLL. Earlier rows retain their archive identities and require October validation.",
+  "classification": "Reference observations. Native acceptance and source-only leads are listed separately. Read linked scenario records for tolerances before implementing.",
+  "observations": [
+    {
+      "id": "items.list.open",
+      "trigger": "Open Items outdoors with Sort OFF and six carried items.",
+      "observed": "Six rows follow physical slot order. Capacity reads 6/30. Gil has no row. Right moves from the first to the last item on this page.",
+      "source_identity": "artifacts/zdd16-sort-20261031/findings.md",
+      "evidence": [
+        "artifacts/zdd16-sort-20261031/findings.md",
+        "artifacts/zdd16-sort-20261031/08-items-settled.png"
+      ]
+    },
+    {
+      "id": "items.sort.options",
+      "trigger": "Press numpad + from the list, then press Down three times.",
+      "observed": "Options opens on Auto. Down cycles through Manual, Recycle Bin and Auto. Reopening Options retains the last used option.",
+      "source_identity": "artifacts/zdd16-sort-20261031/findings.md",
+      "evidence": [
+        "artifacts/zdd16-sort-20261031/findings.md"
+      ]
+    },
+    {
+      "id": "items.sort.auto",
+      "trigger": "Select Auto, cancel once, then repeat and confirm Yes.",
+      "observed": "The prompt defaults to No. Cancel returns to Auto. Yes puts Onion Sword before armor, then the coupon. Physical slots stay unchanged.",
+      "source_identity": "artifacts/zdd16-sort-20261031/findings.md",
+      "evidence": [
+        "artifacts/zdd16-sort-20261031/20-auto-settled.png",
+        "artifacts/zdd16-sort-20261031/29-yes-settled.png",
+        "artifacts/zdd16-sort-20261031/findings.md"
+      ],
+      "limit": "Incoming items with Config Sort ON and ties need separate trials."
+    },
+    {
+      "id": "items.sort.persistence",
+      "trigger": "Restart the same character after sorting, then confirm Auto again.",
+      "observed": "The sorted order survives restart. The reference sends an ITEM_STACK request for container zero after Yes.",
+      "source_identity": "artifacts/zdd19-items-20261031/findings.md",
+      "evidence": [
+        "artifacts/zdd19-items-20261031/04-items-settled.png",
+        "artifacts/zdd19-items-20261031/08-yes.png",
+        "artifacts/zdd19-items-20261031/findings.md"
+      ],
+      "limit": "This six-item trial established display order and packet submission."
+    },
+    {
+      "id": "items.sort.manual",
+      "trigger": "Open Manual. Pick Onion Sword, move down twice and confirm.",
+      "observed": "The picked label turns orange. Confirm inserts it after Gloves and shifts intervening rows. The cursor follows it. Escape returns to Manual.",
+      "source_identity": "artifacts/zdd19-items-20261031/findings.md",
+      "evidence": [
+        "artifacts/zdd19-items-20261031/13-pick-settled.png",
+        "artifacts/zdd19-items-20261031/17-drop-settled.png",
+        "artifacts/zdd19-items-20261031/22-reopen-settled.png",
+        "artifacts/zdd19-items-20261031/findings.md"
+      ],
+      "limit": "This moves a list entry. Physical inventory slots and quantity stay unchanged. Cross-page moves and pending-item Escape remain open."
+    },
+    {
+      "id": "items.recycle.empty",
+      "trigger": "Open Recycle Bin with the bin empty.",
+      "observed": "The left column is empty and inventory appears at right. Escape returns to Options. Help identifies area change, logout and disconnect as disposal triggers.",
+      "source_identity": "artifacts/zdd16-sort-20261031/findings.md",
+      "evidence": [
+        "artifacts/zdd16-sort-20261031/62-recycle-settled.png",
+        "artifacts/zdd16-sort-20261031/findings.md"
+      ],
+      "limit": "No actual discard, recovery or expiration occurred in this scenario."
+    },
+    {
+      "id": "items.storage-keys",
+      "trigger": "Press Tab, PageUp and PageDown from this outside-house Items list.",
+      "observed": "The Items list stays in place. No bag strip appears.",
+      "source_identity": "artifacts/zdd19-items-20261031/findings.md",
+      "evidence": [
+        "artifacts/zdd19-items-20261031/findings.md"
+      ],
+      "limit": "Storage access is contextual. Separate positive transfer evidence exists for the house workflow."
+    },
+    {
+      "id": "items.layout.rows",
+      "trigger": "Open Items at 1280×720 with a long item name and enough rows to scroll.",
+      "observed": "The list measures 182×190 logical pixels with ten rows at 18-pixel pitch. Cipher: Nashmeira II fits.",
+      "source_identity": "artifacts/items-window-layout-20261103/reference/provenance.json",
+      "evidence": [
+        "artifacts/items-window-layout-20261103/observable-spec.json",
+        "docs/items-window-layout.md"
+      ]
+    },
+    {
+      "id": "items.pointer-focus",
+      "trigger": "Switch pane focus by keyboard, keep the pointer still, then move it over a row.",
+      "observed": "Stationary hover preserves keyboard focus. New motion takes focus in the item list or Options.",
+      "source_identity": "artifacts/items-pointer-focus-20261103/reference/provenance.json",
+      "evidence": [
+        "artifacts/items-pointer-focus-20261103/observable-spec.json",
+        "docs/items-window-layout.md"
+      ]
+    },
+    {
+      "id": "items.detail.card",
+      "trigger": "Highlight a short description, armor and a multiline weapon.",
+      "observed": "The 366-pixel card grows from 56 to 72 to 88 pixels. Each extra line adds 16 pixels. The card appears above chat.",
+      "source_identity": "artifacts/items-detail-card-20261103/reference/provenance.json",
+      "evidence": [
+        "docs/items-detail-card.md"
+      ]
+    },
+    {
+      "id": "items.detail.tags",
+      "trigger": "Browse captured weapon, armor, rod and bait examples.",
+      "observed": "Weapons have parenthesized categories and armor uses brackets immediately before race text. Rod and bait examples omit the level/job footer.",
+      "source_identity": "artifacts/item-category-tags-20261103/reference/provenance.json",
+      "evidence": [
+        "docs/item-category-tags.md"
+      ],
+      "limit": "Unknown masks and other locales remain unverified."
+    },
+    {
+      "id": "items.detail.elements",
+      "trigger": "Select the recorded resistance gear in Items or Equipment.",
+      "observed": "Colored elemental symbols appear inline with signed values. The five items collectively exhibit Fire, Ice, Wind, Earth, Lightning, Water, Light and Dark.",
+      "source_identity": "artifacts/item-inline-elements-20261103/reference/provenance.json",
+      "evidence": [
+        "docs/item-inline-elements.md"
+      ],
+      "limit": "Long wrapped prose and other encodings remain open."
+    },
+    {
+      "id": "items.stack-count",
+      "trigger": "Compare Earth Crystal quantities 1, 2 and 12 and one Hare Meat.",
+      "observed": "Stack counts share a right edge. One- and two-digit crystal counts remain visible with focus changes.",
+      "source_identity": "artifacts/stack-count-glyphs-20261103/reference/provenance.json",
+      "evidence": [
+        "docs/compact-stack-counts.md"
+      ],
+      "limit": "Larger counts and other grid formats remain open."
+    },
+    {
+      "id": "equipment.order",
+      "trigger": "Compare three weapons in Inventory and Mog Wardrobe. Manually reorder Onion Sword in Items.",
+      "observed": "Equipment lists Bronze Dagger, Onion Sword, Bronze Sword in both containers. Items Manual and Auto leave this order unchanged.",
+      "source_identity": "artifacts/equipment-order-20261103/reference-provenance.json",
+      "evidence": [
+        "artifacts/equipment-order-20261103/observable-spec.json",
+        "docs/equipment-ordering.md"
+      ],
+      "limit": "The controlled identical-copy trial below supersedes the earlier tie uncertainty."
+    },
+    {
+      "id": "equipment.order.identical",
+      "trigger": "Select a list containing duplicate plain items and inspect their physical indices.",
+      "observed": "Copies can reorder even with equal item numbers. Use the recorded permutation cases for identical IDs and preserve container and slot identities.",
+      "source_identity": "artifacts/equipment-paging-controlled-20261103/reference-provenance.json",
+      "evidence": [
+        "artifacts/equipment-paging-controlled-20261103/observable-spec.json",
+        "artifacts/equipment-paging-controlled-20261103/identical-copies-10.png",
+        "docs/equipment-list.md"
+      ],
+      "limit": "Augmented copies remain open."
+    },
+    {
+      "id": "equipment.slot-first",
+      "trigger": "Release over a grid slot, then activate an eligible row.",
+      "observed": "Slot candidates open. Releasing on an item submits one gear action and returns to the grid before acknowledgement. Escape from candidates returns to the grid.",
+      "source_identity": "artifacts/equipment-pointer-trace-20261103/pointer-provenance.json",
+      "evidence": [
+        "artifacts/equipment-pointer-trace-20261103/observable-spec.json"
+      ]
+    },
+    {
+      "id": "equipment.item-first",
+      "trigger": "Enter the full list first, release over gloves, then confirm a compatible or incompatible slot.",
+      "observed": "The pending row returns focus to the grid without sending gear. A compatible slot issues one command. An incompatible Body slot sends none. Both restore the list.",
+      "source_identity": "artifacts/equipment-pointer-trace-20261103/pointer-provenance.json",
+      "evidence": [
+        "artifacts/equipment-pointer-trace-20261103/observable-spec.json"
+      ]
+    },
+    {
+      "id": "equipment.pointer-release",
+      "trigger": "Press Hands, drag to Body, release. Repeat with release outside the panels.",
+      "observed": "Press alone leaves the menu in place. Release over Body opens Body candidates. Releasing outside activates nothing.",
+      "source_identity": "artifacts/equipment-pointer-trace-20261103/pointer-provenance.json",
+      "evidence": [
+        "artifacts/equipment-pointer-trace-20261103/observable-spec.json"
+      ]
+    },
+    {
+      "id": "equipment.copies",
+      "trigger": "Select an identical item in another container, then select the exact equipped instance.",
+      "observed": "The other copy replaces the original. Reselecting the equipped instance unequips it. Only the equipped instance receives its row color.",
+      "source_identity": "artifacts/equipment-identity-20261103/reference-provenance.json",
+      "evidence": [
+        "artifacts/equipment-identity-20261103/reference-cross-bag-settled.png",
+        "artifacts/equipment-identity-20261103/reference-same-instance-unequipped.png",
+        "docs/equipment-ordering.md"
+      ]
+    },
+    {
+      "id": "equipment.storage-header",
+      "trigger": "Select Gloves in the list, move into the grid and then across Storage Options.",
+      "observed": "Header entry restores Gloves. Further header motion selects Storage Options. Primary hold retains focus and release opens the storage modal.",
+      "source_identity": "artifacts/equipment-header-hover-20261103/reference/provenance.json",
+      "evidence": [
+        "artifacts/equipment-header-hover-20261103/reference/steps.json",
+        "docs/equipment-header-hover.md"
+      ]
+    },
+    {
+      "id": "equipment.storage-select",
+      "trigger": "Open the storage selector and choose Mog Wardrobe.",
+      "observed": "The candidate pane changes its storage source. Inventory is selectable again. Separate captures show Wardrobe 8 and zero-capacity selection.",
+      "source_identity": "artifacts/equipment-storage-20261103/reference-provenance.json",
+      "evidence": [
+        "artifacts/equipment-storage-20261103/reference-selector-open.png",
+        "artifacts/equipment-storage-20261103/reference-wardrobe-selected.png",
+        "artifacts/equipment-storage-20261103/reference-return-inventory.png",
+        "artifacts/equipment-storage-20261103/reference-zero-capacity-selected.png"
+      ]
+    },
+    {
+      "id": "equipment.viewport",
+      "trigger": "Start at the Storage Options header. Press Right three times, then Left three times.",
+      "observed": "Selection/first visible row follows 0/0, 10/10, 11/11, 20/11, 10/1, 9/0, 0/0. Header scrolls off with items.",
+      "source_identity": "artifacts/equipment-paging-controlled-20261103/reference-provenance.json",
+      "evidence": [
+        "artifacts/equipment-paging-controlled-20261103/observable-spec.json",
+        "artifacts/equipment-paging-controlled-20261103/page-edge-review.png",
+        "docs/equipment-list.md"
+      ]
+    },
+    {
+      "id": "equipment.viewport.filter",
+      "trigger": "Switch from the full list at selection 13, first visible row 11, to Main with three candidates.",
+      "observed": "The shorter list clamps to selection 2, first visible row 0. Onion Sword is selected.",
+      "source_identity": "artifacts/equipment-paging-controlled-20261103/reference-provenance.json",
+      "evidence": [
+        "artifacts/equipment-paging-controlled-20261103/observable-spec.json",
+        "artifacts/equipment-paging-controlled-20261103/pane-memory-review.png"
+      ]
+    },
+    {
+      "id": "equipment.grid-memory",
+      "trigger": "Choose Ring2, close all menus, then log out and back in as the same character within one process.",
+      "observed": "Ring2 remains selected. A fresh process started on Main.",
+      "source_identity": "artifacts/equipment-audit-20261103/reference/provenance.json",
+      "evidence": [
+        "artifacts/equipment-audit-20261103/observable-spec.json",
+        "docs/equipment-grid-memory.md"
+      ],
+      "limit": "Cross-character behavior and persisted selection across separate launches remain open."
+    },
+    {
+      "id": "equipment.wardrobe-badge",
+      "trigger": "Equip from each of eight Wardrobes in turn.",
+      "observed": "Equipped cells show a numbered colored corner for their actual source. Selecting a cell shifts the corner one pixel up and left while the numeral stays fixed.",
+      "source_identity": "artifacts/equipment-audit-20261103/reference/provenance.json",
+      "evidence": [
+        "artifacts/equipment-audit-20261103/observable-spec.json",
+        "docs/equipment-wardrobe-badges.md"
+      ]
+    },
+    {
+      "id": "equipment.pending-tint",
+      "trigger": "Select Hume M Gloves from the full inventory pane while Hands is empty.",
+      "observed": "Pending gloves use orange text. The reference crop median was RGB 255,157,117. The inventory reference determines the tinted instance.",
+      "source_identity": "artifacts/equipment-reticle-20261103/reference/provenance.json",
+      "evidence": [
+        "artifacts/equipment-reticle-20261103/reference/hands-restore-candidate.png",
+        "docs/equipment-pending-color.md"
+      ]
+    },
+    {
+      "id": "equipment.resistances",
+      "trigger": "Equip Snowman Cap, then add Carpenter’s Smock and Tanner’s Cuffs.",
+      "observed": "Cap changes Fire/Ice to −12/+12 and Defense 24 to 25. Smock adds Wind/Earth +2. Cuffs add Lightning/Dark +2.",
+      "source_identity": "artifacts/equipment-resistance-20261103/reference/provenance.json",
+      "evidence": [
+        "artifacts/equipment-resistance-20261103/verification.json",
+        "docs/equipment-status.md"
+      ],
+      "limit": "Reference gear used UI. Native verification exercised exact-instance session commands. Quiet entry status query cadence remains open."
+    },
+    {
+      "id": "key-items.command-open",
+      "trigger": "Send /keyitem in the October world fixture.",
+      "observed": "The category pane opens with Temporary Key Items selected. The first view also lists Permanent Key Items, Abyssea, Voidwatch, Geas Fete, Mounts, Mog Garden and Magical Maps.",
+      "source_identity": "artifacts/feature-census-o1/identity.json",
+      "evidence": [
+        "artifacts/feature-census-o1/cmd-keyitem.png",
+        "artifacts/feature-census-o1/command-trials.jsonl"
+      ],
+      "limit": "The scrollable opening screenshot establishes eight visible rows."
+    },
+    {
+      "id": "key-items.browse",
+      "trigger": "Open Magical Maps, then browse Active Effects in the archived Readability fixture.",
+      "observed": "Magical Maps shows Map of the San d’Oria area. Active Effects shows “You do not possess any key items.”",
+      "source_identity": "artifacts/zdd4-categories-20261030/hashes.txt",
+      "evidence": [
+        "artifacts/zdd4-categories-20261030/10-maps.png",
+        "artifacts/zdd4-categories-20261030/12-effects.png"
+      ],
+      "limit": "The older frame set lacks a self-contained executable identity. Confirm its categories on the October build."
+    },
+    {
+      "id": "key-items.examine",
+      "trigger": "With the six unseen Permanent gestures, decline warrior, open its detail, close it and decline monk.",
+      "observed": "Yes precedes No and starts selected. Decline leaves warrior unseen. After opening detail and returning, warrior is marked seen. Monk stays unseen.",
+      "source_identity": "artifacts/fidelity-survey-20261104/keyitems-presentation/reference-provenance.json",
+      "evidence": [
+        "artifacts/fidelity-survey-20261104/keyitems-presentation/reference-observable-spec.json",
+        "docs/key-item-observations.md"
+      ]
+    },
+    {
+      "id": "key-items.zone-interruption",
+      "trigger": "Force a zone reload during warrior’s confirmation, then repeat during its open detail.",
+      "observed": "The settled world closes all menus in both cases. Interrupted confirmation leaves warrior unseen. Interrupted detail marks warrior seen.",
+      "source_identity": "artifacts/input-acceptance-20261105/keyitems/lifecycle-reference/observable-spec.json",
+      "evidence": [
+        "artifacts/input-acceptance-20261105/keyitems/lifecycle-reference/observable-spec.json",
+        "docs/key-item-observations.md"
+      ],
+      "limit": "The GM setup supplies a real zone reload. Exact publication time and ordinary voluntary zone-exit paths require separate trials."
+    }
+  ],
+  "counts": {
+    "items": 13,
+    "equipment": 14,
+    "key-items": 4
+  },
+  "acceptance": "Require exact ordered labels, cursor or container identity, command presence, authoritative settled state and cleanup where applicable. Reuse linked geometric tolerances for each fixture.",
+  "native_only_leads": [
+    "docs/ui-menu-inventory.md records native use, move, quantity and drop presentation. Source availability alone leaves their reference behavior open.",
+    "docs/key-item-character-isolation.json records native session-lifetime contracts. Match identity changes via a separate executable trial."
+  ],
+  "open": [
+    "Exercise a consumable from Items, including target selection, invalid target, quantity decrement, ineligible use and interruption.",
+    "Observe actual discard and quantity/default confirmation, recycle recovery and expiration after a real session boundary.",
+    "Check partial-stack merge, overflow, temporary bags, and granted bag access in matched indoor/outdoor states.",
+    "Check manual reorder across pages and Escape with a picked item.",
+    "Observe style locking, equipment sets and visual appearance changes separately from equipping the source item.",
+    "Measure populated Key Item scrolling, rare category contents, long descriptions, exact seen publication and cross-character display."
+  ],
+  "implementation_design": "Use the scoped existing item, Equipment and KeyItemsUiPlugin owners. Shared input extraction belongs to kuluu-next-7m8.26 and kuluu-next-7m8.26.1. This batch adds observations.",
+  "related_observations": [
+    {
+      "scope": "One coupon transfer inside the Mog House is a house storage contract. Items Manual is a display-order operation.",
+      "evidence": "artifacts/fidelity-survey-20261104/viewhouse-transfer-reference/observable-spec.json"
+    },
+    {
+      "scope": "Body equipment replacement fades in after an interval without matched draws. This is a physical look replacement. Style Lock requires its own trial.",
+      "register": "docs/feature-census-world.json",
+      "id": "world.actor.equipment-change"
+    },
+    {
+      "scope": "October Config presents Style Lock with Normal and Static choices. Selection effects and persistence still need a trial.",
+      "register": "docs/feature-census-october-config-effects.json",
+      "id": "config.misc-3.style-lock"
+    }
+  ]
+}

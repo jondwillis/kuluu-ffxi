@@ -1,0 +1,577 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0",
+  "scope": "O3 October quest journal list navigation and two direct-entry current quest details.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "local_source_changes": "",
+    "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "character": "Readability",
+    "char_id": 6,
+    "account_id": 1003,
+    "scenario": "Original outside-house WAR1. Census O3 mission detail and quest branches, browse only. USER6/tig protected; separate guarded DB restoration.",
+    "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2"
+  },
+  "evidence_root": "artifacts/feature-census-o3",
+  "evidence_sources": [
+    "actions.jsonl",
+    "state-before.tsv",
+    "identity.json",
+    "effective-settings.json",
+    "profile.json"
+  ],
+  "fixture_quest_blob_sha256": "2f91c6ae686fad7fd2b01a98ed8b7b1bb3960c60e99b3f6daf90710dcdabc47e",
+  "navigation": "World Commands page two retains Quests selection while browsing. Both modes start at San d’Oria. Right from Coalition wraps directly to San d’Oria.",
+  "exit": "After entering through Commands, Escape restores the corresponding Current or Completed row in Quests. A second Escape returns to Commands page two.",
+  "comparison": "Require the same ordered titles, rows, empty messages, selected quest, wrap and parent focus for equivalent character state.",
+  "limitations": [
+    "Leftward cycle, persisted cursor across reopening and elapsed timing remain unmeasured.",
+    "Fixture entries describe this character only. Longer lists, populated Completed pages and active Coalition assignments require eligible fixtures.",
+    "This run separates list navigation from interactive quest progression and reward collection."
+  ],
+  "pages": [
+    {
+      "index": 0,
+      "region": "San d'Oria",
+      "current_title": "San d'Oria: Current Quests",
+      "current_entries": [
+        "Father and Son"
+      ],
+      "completed_title": "San d'Oria: Completed Quests",
+      "completed_entries": [],
+      "completed_empty_text": "No completed quests."
+    },
+    {
+      "index": 1,
+      "region": "Bastok",
+      "current_title": "Bastok: Current Quests",
+      "current_entries": [],
+      "current_empty_text": "No current quests.",
+      "completed_title": "Bastok: Completed Quests",
+      "completed_entries": [],
+      "completed_empty_text": "No completed quests."
+    },
+    {
+      "index": 2,
+      "region": "Windurst",
+      "current_title": "Windurst: Current Quests",
+      "current_entries": [],
+      "current_empty_text": "No current quests.",
+      "completed_title": "Windurst: Completed Quests",
+      "completed_entries": [],
+      "completed_empty_text": "No completed quests."
+    },
+    {
+      "index": 3,
+      "region": "Jeuno",
+      "current_title": "Jeuno: Current Quests",
+      "current_entries": [],
+      "current_empty_text": "No current quests.",
+      "completed_title": "Jeuno: Completed Quests",
+      "completed_entries": [],
+      "completed_empty_text": "No completed quests."
+    },
+    {
+      "index": 4,
+      "region": "Other Areas",
+      "current_title": "Other Areas: Current Quests",
+      "current_entries": [],
+      "current_empty_text": "No current quests.",
+      "completed_title": "Other Areas: Completed Quests",
+      "completed_entries": [],
+      "completed_empty_text": "No completed quests."
+    },
+    {
+      "index": 5,
+      "region": "Outlands",
+      "current_title": "Outlands: Current Quests",
+      "current_entries": [],
+      "current_empty_text": "No current quests.",
+      "completed_title": "Outlands: Completed Quests",
+      "completed_entries": [],
+      "completed_empty_text": "No completed quests."
+    },
+    {
+      "index": 6,
+      "region": "Aht Urhgan",
+      "current_title": "Aht Urhgan: Current Quests",
+      "current_entries": [],
+      "current_empty_text": "No current quests.",
+      "completed_title": "Aht Urhgan: Completed Quests",
+      "completed_entries": [],
+      "completed_empty_text": "No completed quests."
+    },
+    {
+      "index": 7,
+      "region": "Crystal War",
+      "current_title": "Crystal War: Current Quests",
+      "current_entries": [],
+      "current_empty_text": "No current quests.",
+      "completed_title": "Crystal War: Completed Quests",
+      "completed_entries": [],
+      "completed_empty_text": "No completed quests."
+    },
+    {
+      "index": 8,
+      "region": "Abyssea",
+      "current_title": "Abyssea: Current Quests",
+      "current_entries": [
+        "A Journey Begins"
+      ],
+      "completed_title": "Abyssea: Completed Quests",
+      "completed_entries": [],
+      "completed_empty_text": "No completed quests."
+    },
+    {
+      "index": 9,
+      "region": "Adoulin",
+      "current_title": "Adoulin: Current Quests",
+      "current_entries": [],
+      "current_empty_text": "No current quests.",
+      "completed_title": "Adoulin: Completed Quests",
+      "completed_entries": [],
+      "completed_empty_text": "No completed quests."
+    },
+    {
+      "index": 10,
+      "region": "Coalition",
+      "current_title": "Coalition: Current Assignments",
+      "current_entries": [],
+      "current_empty_text": "No current quests.",
+      "completed_title": "Coalition: Completed Assignments",
+      "completed_entries": [],
+      "completed_empty_text": "No completed quests."
+    }
+  ],
+  "frame_manifest": [
+    {
+      "mode": "current",
+      "right_presses": 0,
+      "page": 0,
+      "frame": "current0.png",
+      "sha256": "3adfa5312eda76894867dcf19c3a9175d9cdf57bb61ef1b5e45821907c8382a4"
+    },
+    {
+      "mode": "current",
+      "right_presses": 1,
+      "page": 1,
+      "frame": "current1.png",
+      "sha256": "cd1751668c79a76db062f1edeb9cf154edceee6add3e5e49c6d6975f394804d5"
+    },
+    {
+      "mode": "current",
+      "right_presses": 2,
+      "page": 2,
+      "frame": "current2.png",
+      "sha256": "bff58292ce195cbae6f56625e177feefce8e479850e1fabf1a1db0b43d2162fd"
+    },
+    {
+      "mode": "current",
+      "right_presses": 3,
+      "page": 3,
+      "frame": "current3.png",
+      "sha256": "6a74584c1e6b409f6d2539aabc328f5b77cc61bc98b6eac11365079b396129c7"
+    },
+    {
+      "mode": "current",
+      "right_presses": 4,
+      "page": 4,
+      "frame": "current4.png",
+      "sha256": "f5804f84d0dc58e050deaf447936ae8237d90526c6386062c845939967f0a3be"
+    },
+    {
+      "mode": "current",
+      "right_presses": 5,
+      "page": 5,
+      "frame": "current5.png",
+      "sha256": "e1d6527a975334d6ab92bb395dfc873683bce0138ca67b39cef7043553398b7a"
+    },
+    {
+      "mode": "current",
+      "right_presses": 6,
+      "page": 6,
+      "frame": "current6.png",
+      "sha256": "f420c057575d26a03b1b4f6b286511017d287b4c1577456277315b5ccf29f2d6"
+    },
+    {
+      "mode": "current",
+      "right_presses": 7,
+      "page": 7,
+      "frame": "current7.png",
+      "sha256": "35b8daa6ec37a0c07602bd129f40402794b38943f21ff5dc30e20cc6d7a45de0"
+    },
+    {
+      "mode": "current",
+      "right_presses": 8,
+      "page": 8,
+      "frame": "current8.png",
+      "sha256": "e852c53ed3e302e02e9c880c04be4d4b2281fb3e0010828601f70d2c40f77320"
+    },
+    {
+      "mode": "current",
+      "right_presses": 9,
+      "page": 9,
+      "frame": "current9.png",
+      "sha256": "c6a89da6c3190ff29f84a8d832216b66761438fa7fbe4d0e20f110d0d5849f9a"
+    },
+    {
+      "mode": "current",
+      "right_presses": 10,
+      "page": 10,
+      "frame": "current10.png",
+      "sha256": "b76f7888eb630cce0a359094d8826d01f93a29fda356bcfc9cf555795cc1e2ee"
+    },
+    {
+      "mode": "current",
+      "right_presses": 11,
+      "page": 0,
+      "frame": "current11.png",
+      "sha256": "c0f181c9559fd120adef26d14be911a0667710b4e43329139ce64788840194aa"
+    },
+    {
+      "mode": "current",
+      "right_presses": 12,
+      "page": 1,
+      "frame": "current12.png",
+      "sha256": "1ba177379458f4cfa4acd689ebbad49560458bc9d323ee7078f2f1562b63880e"
+    },
+    {
+      "mode": "current",
+      "right_presses": 13,
+      "page": 2,
+      "frame": "current13.png",
+      "sha256": "0d8043c455d995a5d98e225528c04df63d0c44e33ca38dad8a300d1a271579ba"
+    },
+    {
+      "mode": "current",
+      "right_presses": 14,
+      "page": 3,
+      "frame": "current14.png",
+      "sha256": "9a451b4061c107263a394f5c9d6a9b9e68da69b802a6a0e7f275e422f472ca0f"
+    },
+    {
+      "mode": "current",
+      "right_presses": 15,
+      "page": 4,
+      "frame": "current15.png",
+      "sha256": "d2682e4ffab7513b838e7eefd33ba597943868d4ce6ed4d43745612989977f8e"
+    },
+    {
+      "mode": "current",
+      "right_presses": 16,
+      "page": 5,
+      "frame": "current16.png",
+      "sha256": "38b7339d409f7884b3634f32a828ba6dc184a2680cc270b7d30d98bebdcd9dad"
+    },
+    {
+      "mode": "current",
+      "right_presses": 17,
+      "page": 6,
+      "frame": "current17.png",
+      "sha256": "dbb8352f697553bb0ef5c54cafa80c66e966d0d9676a282fa8df8bb11e10b6ea"
+    },
+    {
+      "mode": "current",
+      "right_presses": 18,
+      "page": 7,
+      "frame": "current18.png",
+      "sha256": "22d6bf7ab535fc9562adc907bb81c84b7b3f51dc8fc0e54dd487391dc7174970"
+    },
+    {
+      "mode": "current",
+      "right_presses": 19,
+      "page": 8,
+      "frame": "current19.png",
+      "sha256": "49d7256410a7fffe040214ca355f2c3f6bb1149ebac259a6655dc5d70077055b"
+    },
+    {
+      "mode": "current",
+      "right_presses": 20,
+      "page": 9,
+      "frame": "current20.png",
+      "sha256": "d3f67780440e6b386bbcfcf381b12bc041b801a137e3cb5d6e2e2042a4a1ea08"
+    },
+    {
+      "mode": "completed",
+      "right_presses": 0,
+      "page": 0,
+      "frame": "completed0.png",
+      "sha256": "5eed02ecf83e119ed7d099ae20c352021615b365d5dd12b60a505d69b60e9923"
+    },
+    {
+      "mode": "completed",
+      "right_presses": 1,
+      "page": 1,
+      "frame": "completed1.png",
+      "sha256": "80d72a731d3e660140f9607b3bdf03b971f064db6799785aa064b8d2ea02ba38"
+    },
+    {
+      "mode": "completed",
+      "right_presses": 2,
+      "page": 2,
+      "frame": "completed2.png",
+      "sha256": "094d2c6543a73c3ccf3f409f1b2abe44dabc1721ba82cc0cc3c3cf6ba1e7e825"
+    },
+    {
+      "mode": "completed",
+      "right_presses": 3,
+      "page": 3,
+      "frame": "completed3.png",
+      "sha256": "2a441d26448d252f0439ca2c19117e477738ca48baf485d2db7a321e26d9f749"
+    },
+    {
+      "mode": "completed",
+      "right_presses": 4,
+      "page": 4,
+      "frame": "completed4.png",
+      "sha256": "f47264b0f204af3a19e9d556e04f753a84f4c53cf443ec13a07301fff2d05d73"
+    },
+    {
+      "mode": "completed",
+      "right_presses": 5,
+      "page": 5,
+      "frame": "completed5.png",
+      "sha256": "3fc9c1a8c10c2b748961cccf803cd9de9812e3641573695e3bc02be80dc8c732"
+    },
+    {
+      "mode": "completed",
+      "right_presses": 6,
+      "page": 6,
+      "frame": "completed6.png",
+      "sha256": "569d3c5051b1a592d661718546bdd6408c4490e17d71c209f2aa633edd2c1c17"
+    },
+    {
+      "mode": "completed",
+      "right_presses": 7,
+      "page": 7,
+      "frame": "completed7.png",
+      "sha256": "c276811aff045cac7455c06b3c7987d76cb474c4b3f753661a4a52b827bc2f3e"
+    },
+    {
+      "mode": "completed",
+      "right_presses": 8,
+      "page": 8,
+      "frame": "completed8.png",
+      "sha256": "78152dd37292100e08c302ad82448111a4c02c9e9dbda2bae52315d504ae5628"
+    },
+    {
+      "mode": "completed",
+      "right_presses": 9,
+      "page": 9,
+      "frame": "completed9.png",
+      "sha256": "a0b1000efb0e45860796fe091f628362790905ecfd1397fa9096d9c453100fc5"
+    },
+    {
+      "mode": "completed",
+      "right_presses": 10,
+      "page": 10,
+      "frame": "completed10.png",
+      "sha256": "a0cc88dd70b8480cb503343fd240c5a7502b6e7756a8679a7d062fbffc8d4682"
+    },
+    {
+      "mode": "completed",
+      "right_presses": 11,
+      "page": 0,
+      "frame": "completed11.png",
+      "sha256": "5ada7348d22e30bddba9f22e7c2ab51304d6f93458c5af93a9bef464c7ecf8b7"
+    },
+    {
+      "mode": "completed",
+      "right_presses": 12,
+      "page": 1,
+      "frame": "completed12.png",
+      "sha256": "d83dda02315b11473332d1acdc9a04685968849507b12524d2090c787b448b82"
+    },
+    {
+      "mode": "completed",
+      "right_presses": 13,
+      "page": 2,
+      "frame": "completed13.png",
+      "sha256": "11d62cf5c7a919191a84befb6d7a6b764fa66e0d11ea09f5c322750140eb3368"
+    },
+    {
+      "mode": "completed",
+      "right_presses": 14,
+      "page": 3,
+      "frame": "completed14.png",
+      "sha256": "a646fe1b9063315f3650bab8060ba514fabaa46abddca461a3cf48fece87a4f7"
+    },
+    {
+      "mode": "completed",
+      "right_presses": 15,
+      "page": 4,
+      "frame": "completed15.png",
+      "sha256": "b7224ed221e66bd2c5286d5644fbcf7da72e40a5b1fba5ffb1332dcc2f94a3c8"
+    },
+    {
+      "mode": "completed",
+      "right_presses": 16,
+      "page": 5,
+      "frame": "completed16.png",
+      "sha256": "9998572699478cfa007713a1a2e1374fe00e1dffe60aef7b42312d7e9551f29d"
+    },
+    {
+      "mode": "completed",
+      "right_presses": 17,
+      "page": 6,
+      "frame": "completed17.png",
+      "sha256": "0a482b980666018ecdea5d497dd74b3868eac850dbb3fdc0927989ad82005ab8"
+    },
+    {
+      "mode": "completed",
+      "right_presses": 18,
+      "page": 7,
+      "frame": "completed18.png",
+      "sha256": "104b8c0a15c4ae7bfb591ef6baaef7a92d87747f5a74293c5491bcb5f24fce28"
+    },
+    {
+      "mode": "completed",
+      "right_presses": 19,
+      "page": 8,
+      "frame": "completed19.png",
+      "sha256": "095b781318f2ba62d29fa1a21abf4a76f34cde2c79b97bf441eed51a6c8d7be0"
+    },
+    {
+      "mode": "completed",
+      "right_presses": 20,
+      "page": 9,
+      "frame": "completed20.png",
+      "sha256": "ec11543e50573ddb6061fc7da401e8aa4cd7d67e17e407df1ba27dac79da6591"
+    }
+  ],
+  "return_frames": {
+    "current-parent.png": "bfd2a7c289735760e1672ae15290af6412ef2efde5a537fb5484610258ef1248",
+    "completed-parent.png": "40813823bd204743989aafc94ef74038cf5102045fb917d13df2a7b0535301d5",
+    "quest-close.png": "3c16b97ad92f8d40034a4e92d992688d1bca1d52de7792e9f20b3e0841446d6b"
+  },
+  "counts": {
+    "page_modes": 22,
+    "populated_current": 2,
+    "empty_current": 9,
+    "populated_completed": 0,
+    "empty_completed": 11,
+    "list_frames": 42,
+    "populated_current_details": 2
+  },
+  "direct_detail": {
+    "trigger": "From world use /quest, then Enter on Current. The Commands sidebar stays absent on this route.",
+    "presentation": "Enter swaps the regional list for an upper-left detail panel under Quests. The menu diagnostic stays quest01 throughout list and detail views.",
+    "cases": [
+      {
+        "id": "quest.current.father-and-son",
+        "region": "San d'Oria",
+        "selected": "Father and Son",
+        "detail_title": "Father and Son",
+        "fields": [
+          "Client",
+          "Summary"
+        ],
+        "client": "Ailbeche",
+        "location": "Parade Grounds, Northern San d'Oria",
+        "summary_role": "The summary describes finding the father of the child in the Parade Grounds.",
+        "frames": [
+          "direct-current.png",
+          "father-detail.png",
+          "father-back.png"
+        ]
+      },
+      {
+        "id": "quest.current.a-journey-begins",
+        "region": "Abyssea",
+        "selected": "A Journey Begins",
+        "detail_title": "A Journey Begins",
+        "fields": [],
+        "layout": "Below the quest title, five wrapped lines describe a flash over Port Jeuno and Joachim’s possible explanation. The paragraph has no field captions.",
+        "frames": [
+          "abyssea-select.png",
+          "journey-detail.png",
+          "journey-back.png"
+        ]
+      }
+    ],
+    "return": "Escape from either detail reselects its same quest and category. Escape from the Abyssea list restores Current in Quests. Another Escape returns directly to world.",
+    "acceptance": "Match title, field layout, named client and location where present, selected row on return, and direct versus Commands exit destination.",
+    "evidence": [
+      {
+        "frame": "direct-current.png",
+        "sha256": "20150e05ab7450075f0cd3b906e34c90ce5e2712cba749094af9c8d0b9350cca",
+        "keys": [
+          "enter"
+        ],
+        "before": "quest00",
+        "after": "quest01"
+      },
+      {
+        "frame": "father-detail.png",
+        "sha256": "21cff9da0f30b99d964b40d9ee65a71d9826dcd7e70e5c6d6b53bfe402c2ed9d",
+        "keys": [
+          "enter"
+        ],
+        "before": "quest01",
+        "after": "quest01"
+      },
+      {
+        "frame": "father-back.png",
+        "sha256": "86a47574d333b0b34615a4af87d9c16f6be6a5069f0d5a15a0eeef019a5f773b",
+        "keys": [
+          "escape"
+        ],
+        "before": "quest01",
+        "after": "quest01"
+      },
+      {
+        "frame": "abyssea-select.png",
+        "sha256": "7581199149ffba4617a7ca8a6d2d693cfd067da4998c67dbbe642d4747938ce3",
+        "keys": [
+          "right",
+          "right",
+          "right",
+          "right",
+          "right",
+          "right",
+          "right",
+          "right"
+        ],
+        "before": "quest01",
+        "after": "quest01"
+      },
+      {
+        "frame": "journey-detail.png",
+        "sha256": "1ea4692b71bbea7289e69425e50ec0dfeade1e28bc89acdceb270fd0a1bf715d",
+        "keys": [
+          "enter"
+        ],
+        "before": "quest01",
+        "after": "quest01"
+      },
+      {
+        "frame": "journey-back.png",
+        "sha256": "f8b38e37a690c177c541a3f8a23c72e3f0fbf078deffe46d4dc4ea75b761f632",
+        "keys": [
+          "escape"
+        ],
+        "before": "quest01",
+        "after": "quest01"
+      },
+      {
+        "frame": "quest-direct-parent.png",
+        "sha256": "49d01a4c6cc25be1d22626ecb2cd05ca968242456d0ae40d6d8400c8c4515478",
+        "keys": [
+          "escape"
+        ],
+        "before": "quest01",
+        "after": "quest00"
+      },
+      {
+        "frame": "quest-direct-world.png",
+        "sha256": "035db758682c6ee9b0bc3b0bf5ec15bf7bbb23fc1fbfd5e6e00c4d9ded61fdcb",
+        "keys": [
+          "escape"
+        ],
+        "before": "quest00",
+        "after": "world"
+      }
+    ]
+  }
+}

@@ -1,0 +1,912 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0",
+  "scope": "D3 discovery from two identified English menu resources. The denominator counts records within these tables. The selected group crosswalk targets workflows beyond root-menu enumeration.",
+  "identity": {
+    "game_version": "30261006_0",
+    "root": "build/game-installs/30261006_0",
+    "hashes": {
+      "FFXiMain.dll": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "VTABLE.DAT": "58f2976f55f12a66e059f5672583e9820746ece8ef9e5f4e351ae9ca53dffde6",
+      "FTABLE.DAT": "15e834b6a0b6f9dc8ed05bd476650c6466fd61faec3834f9956047b80cbce10a"
+    }
+  },
+  "method": [
+    "Resolve file IDs with the original VTABLE byte and little-endian FTABLE word. Folder equals word divided by 128; file number equals its remainder.",
+    "Verify d_msg magic, total file size and 64-byte header. These files have an encrypted body and an eight-byte index entry per record.",
+    "XOR each body byte with 255. Read unsigned little-endian index offset and length at eight times the record number.",
+    "Locate each record after the index. Verify every span fits. Read descriptor zero as a string, skipping its 28-byte prefix.",
+    "Count distinct original byte strings before the first NUL. Decode CP932 only for interpretation. The source ranges are inclusive, zero-based.",
+    "Within each source, candidate ranges are disjoint. Keep all remaining nonempty record ranges explicit. Blanks and duplicate texts count separately in the raw denominator."
+  ],
+  "tables": {
+    "help": {
+      "file_id": 55651,
+      "path": "ROM/165/75.DAT",
+      "sha256": "9a9e84766a959ca2d5641d06f8b12aeeab8be7c8babf74bf31d958ad46139fec",
+      "records": 1099,
+      "nonempty": 1098,
+      "distinct_nonempty_payloads": 1059,
+      "empty_ranges": [
+        [
+          299,
+          299
+        ]
+      ],
+      "assigned_candidates": 485,
+      "other_nonempty_count": 613,
+      "other_nonempty_ranges": [
+        [
+          3,
+          6
+        ],
+        [
+          8,
+          13
+        ],
+        [
+          15,
+          16
+        ],
+        [
+          18,
+          48
+        ],
+        [
+          51,
+          53
+        ],
+        [
+          77,
+          95
+        ],
+        [
+          97,
+          239
+        ],
+        [
+          242,
+          258
+        ],
+        [
+          268,
+          271
+        ],
+        [
+          273,
+          282
+        ],
+        [
+          298,
+          298
+        ],
+        [
+          300,
+          329
+        ],
+        [
+          331,
+          332
+        ],
+        [
+          346,
+          355
+        ],
+        [
+          358,
+          361
+        ],
+        [
+          377,
+          383
+        ],
+        [
+          416,
+          416
+        ],
+        [
+          418,
+          421
+        ],
+        [
+          425,
+          426
+        ],
+        [
+          428,
+          471
+        ],
+        [
+          473,
+          527
+        ],
+        [
+          529,
+          589
+        ],
+        [
+          592,
+          595
+        ],
+        [
+          599,
+          599
+        ],
+        [
+          601,
+          601
+        ],
+        [
+          614,
+          614
+        ],
+        [
+          616,
+          625
+        ],
+        [
+          628,
+          636
+        ],
+        [
+          638,
+          638
+        ],
+        [
+          640,
+          642
+        ],
+        [
+          644,
+          644
+        ],
+        [
+          652,
+          665
+        ],
+        [
+          668,
+          672
+        ],
+        [
+          680,
+          692
+        ],
+        [
+          696,
+          697
+        ],
+        [
+          710,
+          716
+        ],
+        [
+          801,
+          804
+        ],
+        [
+          807,
+          807
+        ],
+        [
+          821,
+          828
+        ],
+        [
+          884,
+          884
+        ],
+        [
+          894,
+          911
+        ],
+        [
+          914,
+          918
+        ],
+        [
+          922,
+          922
+        ],
+        [
+          924,
+          925
+        ],
+        [
+          929,
+          930
+        ],
+        [
+          933,
+          935
+        ],
+        [
+          942,
+          949
+        ],
+        [
+          969,
+          969
+        ],
+        [
+          985,
+          986
+        ],
+        [
+          988,
+          999
+        ],
+        [
+          1058,
+          1065
+        ],
+        [
+          1088,
+          1092
+        ]
+      ]
+    },
+    "labels": {
+      "file_id": 55653,
+      "path": "ROM/165/77.DAT",
+      "sha256": "4e188fbceba49f20cc67ee8b6cf388cfc1d93abdd00ccf756dd9a4e5a8dab06d",
+      "records": 526,
+      "nonempty": 454,
+      "distinct_nonempty_payloads": 439,
+      "empty_ranges": [
+        [
+          84,
+          84
+        ],
+        [
+          286,
+          348
+        ],
+        [
+          414,
+          417
+        ],
+        [
+          430,
+          433
+        ]
+      ],
+      "assigned_candidates": 361,
+      "other_nonempty_count": 93,
+      "other_nonempty_ranges": [
+        [
+          0,
+          47
+        ],
+        [
+          52,
+          52
+        ],
+        [
+          54,
+          83
+        ],
+        [
+          85,
+          97
+        ],
+        [
+          444,
+          444
+        ]
+      ]
+    }
+  },
+  "families": [
+    {
+      "id": "menu-data.pol-social",
+      "candidate": "PlayOnline messaging, friend handles, ignore list, presence and privacy. Some entries describe unavailable service.",
+      "next_observation": "Trace Communication and friend actions on the local server. Record local refusal and external service boundaries separately.",
+      "help_ranges": [
+        [
+          17,
+          17
+        ],
+        [
+          259,
+          267
+        ],
+        [
+          330,
+          330
+        ],
+        [
+          333,
+          345
+        ],
+        [
+          362,
+          368
+        ],
+        [
+          417,
+          417
+        ],
+        [
+          422,
+          424
+        ],
+        [
+          427,
+          427
+        ],
+        [
+          926,
+          926
+        ]
+      ]
+    },
+    {
+      "id": "menu-data.gardening",
+      "candidate": "Plant in a flowerpot, inspect growth, feed a crystal, dry, abandon or harvest.",
+      "next_observation": "Observe an eligible house flowerpot before and after planting. Preserve long-duration growth and rewards as separate checks.",
+      "help_ranges": [
+        [
+          356,
+          356
+        ],
+        [
+          369,
+          376
+        ]
+      ],
+      "labels_ranges": [
+        [
+          48,
+          51
+        ],
+        [
+          53,
+          53
+        ]
+      ]
+    },
+    {
+      "id": "menu-data.house-layout",
+      "candidate": "Furnishing placement and clearing, mannequin gear, house style, and opening the house to visitors.",
+      "next_observation": "Observe held furnishings and layout, confirm or cancel edits, then verify visitor access with a peer.",
+      "help_ranges": [
+        [
+          14,
+          14
+        ],
+        [
+          357,
+          357
+        ],
+        [
+          409,
+          415
+        ],
+        [
+          604,
+          605
+        ],
+        [
+          615,
+          615
+        ],
+        [
+          666,
+          667
+        ],
+        [
+          936,
+          939
+        ]
+      ],
+      "labels_ranges": [
+        [
+          446,
+          451
+        ]
+      ]
+    },
+    {
+      "id": "menu-data.ballista",
+      "candidate": "Ballista actions for Petra, Rook, movement, return and participant search.",
+      "next_observation": "Match eligible competition state and an ordinary field state before assigning availability.",
+      "help_ranges": [
+        [
+          596,
+          598
+        ],
+        [
+          600,
+          600
+        ],
+        [
+          602,
+          603
+        ]
+      ]
+    },
+    {
+      "id": "menu-data.hall-capacity",
+      "candidate": "Five named halls have labels for two participant capacities.",
+      "next_observation": "Identify the entry screen and instance conditions before assigning these labels to a named event.",
+      "labels_ranges": [
+        [
+          98,
+          107
+        ]
+      ]
+    },
+    {
+      "id": "menu-data.merit-job-mastery",
+      "candidate": "Change EXP mode, spend or lower merit improvements, apply job points and inspect master levels.",
+      "next_observation": "Observe eligible and ineligible jobs, confirmation, spent totals and cancel.",
+      "help_ranges": [
+        [
+          606,
+          613
+        ],
+        [
+          799,
+          800
+        ],
+        [
+          1053,
+          1057
+        ]
+      ],
+      "labels_ranges": [
+        [
+          515,
+          517
+        ]
+      ]
+    },
+    {
+      "id": "menu-data.fellow",
+      "candidate": "Fellow interaction and dismissal.",
+      "next_observation": "Observe a summoned fellow, its interaction menu and cleanup separately from Trust.",
+      "help_ranges": [
+        [
+          626,
+          627
+        ]
+      ]
+    },
+    {
+      "id": "menu-data.blue-magic",
+      "candidate": "Blue magic allocation, family filtering and job-trait thresholds.",
+      "next_observation": "Observe a Blue Mage with learned spells, then allocate and remove one spell.",
+      "help_ranges": [
+        [
+          637,
+          637
+        ],
+        [
+          643,
+          643
+        ],
+        [
+          650,
+          651
+        ]
+      ]
+    },
+    {
+      "id": "menu-data.automaton",
+      "candidate": "Automaton head, frame and attachment selection with elemental filtering.",
+      "next_observation": "Observe a Puppetmaster with known parts. Compare active and inactive pet branches.",
+      "help_ranges": [
+        [
+          645,
+          649
+        ]
+      ]
+    },
+    {
+      "id": "menu-data.job-commands",
+      "candidate": "Corsair dice and geomancy/luopan controls.",
+      "next_observation": "Capture matching jobs and available abilities before inferring menu placement.",
+      "help_ranges": [
+        [
+          639,
+          639
+        ],
+        [
+          698,
+          699
+        ]
+      ]
+    },
+    {
+      "id": "menu-data.level-sync",
+      "candidate": "Designate a party member for Level Sync and remove synchronization.",
+      "next_observation": "Observe leader and recipient prompts with an eligible two-player party.",
+      "help_ranges": [
+        [
+          673,
+          675
+        ]
+      ]
+    },
+    {
+      "id": "menu-data.maze",
+      "candidate": "Filter Maze Runes, choose a voucher, attach a rune and handle incompatibility.",
+      "next_observation": "Identify a voucher with compatible and incompatible runes. Reproduce rejection and cancellation.",
+      "help_ranges": [
+        [
+          676,
+          679
+        ]
+      ]
+    },
+    {
+      "id": "menu-data.monstrosity",
+      "candidate": "Monstrosity species, naming, faculties, instincts, actions and encounter participation.",
+      "next_observation": "Capture entry and exit, selection and an actual encounter before assigning transitions.",
+      "help_ranges": [
+        [
+          693,
+          695
+        ],
+        [
+          700,
+          709
+        ],
+        [
+          717,
+          717
+        ],
+        [
+          808,
+          808
+        ]
+      ]
+    },
+    {
+      "id": "menu-data.trust",
+      "candidate": "Trust dismissal, spell list and alter ego point category or attribute spending.",
+      "next_observation": "Capture an eligible Trust job and a character with points before trying reversible selections.",
+      "help_ranges": [
+        [
+          718,
+          719
+        ],
+        [
+          1096,
+          1098
+        ]
+      ]
+    },
+    {
+      "id": "menu-data.equip-set-style",
+      "candidate": "Equipment set naming, copying, replacing, equipping and appearance lock.",
+      "next_observation": "Use a reversible empty set. Separate appearance state from actual gear.",
+      "help_ranges": [
+        [
+          829,
+          837
+        ],
+        [
+          919,
+          921
+        ]
+      ],
+      "labels_ranges": [
+        [
+          349,
+          349
+        ],
+        [
+          456,
+          456
+        ]
+      ]
+    },
+    {
+      "id": "menu-data.unity",
+      "candidate": "Unity Concord ranking, affiliation, search, logged-in members, chat status and evaluation.",
+      "next_observation": "Compare membership and nonmembership. Treat ranking or leader names as data variants.",
+      "help_ranges": [
+        [
+          885,
+          892
+        ]
+      ],
+      "labels_ranges": [
+        [
+          395,
+          413
+        ],
+        [
+          418,
+          429
+        ],
+        [
+          434,
+          442
+        ],
+        [
+          452,
+          453
+        ]
+      ]
+    },
+    {
+      "id": "menu-data.assist",
+      "candidate": "Assist chat warnings, mute/unmute, endorsement and authority refusal.",
+      "next_observation": "Capture permission-dependent controls with eligible test accounts. Use a reversible fixture.",
+      "help_ranges": [
+        [
+          1043,
+          1052
+        ]
+      ]
+    },
+    {
+      "id": "menu-data.party-applications",
+      "candidate": "Party roles and invitations, representative loot rules, request history, focus target, and invite sound selection.",
+      "next_observation": "Inspect leader/member and solo menus with an actual request. Keep alert samples separate from setting labels.",
+      "help_ranges": [
+        [
+          384,
+          406
+        ],
+        [
+          838,
+          838
+        ],
+        [
+          950,
+          968
+        ]
+      ]
+    },
+    {
+      "id": "menu-data.linkshell",
+      "candidate": "Name, color, equipment, member rank, pearl creation, removal and second linkshell search.",
+      "next_observation": "Observe a controlled populated linkshell before changing privileges or publishing any choice.",
+      "help_ranges": [
+        [
+          0,
+          2
+        ],
+        [
+          283,
+          297
+        ],
+        [
+          912,
+          913
+        ]
+      ]
+    },
+    {
+      "id": "menu-data.discard-recovery",
+      "candidate": "Discarded-item view, bag switching and inventory transfers.",
+      "next_observation": "Use an eligible discarded item and compare retrieval, space failure and expiry.",
+      "help_ranges": [
+        [
+          272,
+          272
+        ],
+        [
+          1066,
+          1085
+        ]
+      ]
+    },
+    {
+      "id": "menu-data.synthesis",
+      "candidate": "Crystal selection, recipe history, favorite and unfavorite.",
+      "next_observation": "Compare empty and populated recipe history and verify whether a favorited recipe survives relog.",
+      "help_ranges": [
+        [
+          7,
+          7
+        ],
+        [
+          816,
+          820
+        ]
+      ]
+    },
+    {
+      "id": "menu-data.objectives",
+      "candidate": "Objective selection, rewards, cancel/reset confirmation, time-limited notice and Vana’Bout counters.",
+      "next_observation": "Compare the live objective cap with the label resource; confirm destructive choices only in a guarded fixture.",
+      "labels_ranges": [
+        [
+          108,
+          135
+        ],
+        [
+          520,
+          521
+        ],
+        [
+          525,
+          525
+        ]
+      ]
+    },
+    {
+      "id": "menu-data.emote",
+      "candidate": "Emote list and reorder selection.",
+      "next_observation": "Inspect entry, reorder cancellation and persistence separately.",
+      "help_ranges": [
+        [
+          927,
+          928
+        ],
+        [
+          931,
+          932
+        ]
+      ]
+    },
+    {
+      "id": "menu-data.session-recovery",
+      "candidate": "Home Point, Tractor, revival and temporary logout or cancellation.",
+      "next_observation": "Cover timer-active and expired states, with and without a revival offer.",
+      "help_ranges": [
+        [
+          69,
+          76
+        ],
+        [
+          96,
+          96
+        ],
+        [
+          240,
+          241
+        ],
+        [
+          407,
+          408
+        ]
+      ]
+    },
+    {
+      "id": "menu-data.bazaar-merchandise",
+      "candidate": "Own Bazaar price and comment entry.",
+      "next_observation": "Compare the existing browse and cancel frames with an actual listing and subsequent removal.",
+      "help_ranges": [
+        [
+          49,
+          50
+        ],
+        [
+          472,
+          472
+        ],
+        [
+          590,
+          591
+        ]
+      ]
+    },
+    {
+      "id": "menu-data.auction-variants",
+      "candidate": "Bids, pending sale/return and collectible proceeds; separate merchandise classes and price-entry branches.",
+      "next_observation": "Link account-owned listings with pending, sold and returned lots. Existing historical sell acceptance covers only selected branches.",
+      "help_ranges": [
+        [
+          54,
+          68
+        ],
+        [
+          528,
+          528
+        ],
+        [
+          805,
+          806
+        ],
+        [
+          987,
+          987
+        ]
+      ],
+      "labels_ranges": [
+        [
+          220,
+          285
+        ]
+      ]
+    },
+    {
+      "id": "menu-data.currency-ledger",
+      "candidate": "Currency, stored resource and entitlement displays for many activities. Individual balances are data variants.",
+      "next_observation": "Separate status display from participating in the named content. Capture nonzero, capped and unavailable balances.",
+      "help_ranges": [
+        [
+          720,
+          798
+        ],
+        [
+          809,
+          815
+        ],
+        [
+          839,
+          883
+        ],
+        [
+          893,
+          893
+        ],
+        [
+          923,
+          923
+        ],
+        [
+          940,
+          941
+        ],
+        [
+          970,
+          984
+        ],
+        [
+          1000,
+          1042
+        ],
+        [
+          1086,
+          1087
+        ],
+        [
+          1093,
+          1095
+        ]
+      ],
+      "labels_ranges": [
+        [
+          136,
+          219
+        ],
+        [
+          350,
+          394
+        ],
+        [
+          443,
+          443
+        ],
+        [
+          445,
+          445
+        ],
+        [
+          454,
+          455
+        ],
+        [
+          457,
+          514
+        ],
+        [
+          518,
+          519
+        ],
+        [
+          522,
+          524
+        ]
+      ]
+    }
+  ],
+  "status": "Every family here is a data lead. A label alone supplies no activation, unlock, service availability, transition or native acceptance.",
+  "remaining": "other_nonempty_ranges include ordinary root contracts, formatting, categories and potential undiscovered workflows. Continue adjudicating their actual call sites or matched observations.",
+  "cross_check": {
+    "source": "labels",
+    "index": 113,
+    "resource_capacity": 15,
+    "captured_capacity_text": "0/30",
+    "frame": "artifacts/feature-census-o1/cmd-quest.png",
+    "interpretation": "The resource and October UI disagree on the displayed limit. Actual admission at capacity and the resource consumer remain unresolved."
+  },
+  "comparison": "Require an observed trigger, visible state, exact choice order, confirmation, refusal, cancellation and cleanup before promoting a discovery lead. Keep host and unavailable services explicit."
+}

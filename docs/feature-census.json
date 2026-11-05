@@ -446,6 +446,16 @@
     "docs/feature-census-session.json",
     "docs/feature-census-world.json",
     "docs/feature-census-audio.json",
-    "docs/feature-census-october-command-outcomes.json"
+    "docs/feature-census-october-command-outcomes.json",
+    "docs/feature-census-commerce.json",
+    "docs/feature-census-combat.json",
+    "docs/feature-census-items.json",
+    "docs/feature-census-journals.json"
+  ],
+  "discovery_registers": [
+    "docs/feature-census-menu-data.json",
+    "docs/feature-census-menu-data-remainder.json",
+    "docs/feature-census-action-data.json",
+    "docs/feature-census-native-composition.json"
   ]
 }

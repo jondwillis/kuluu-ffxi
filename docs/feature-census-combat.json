@@ -1,0 +1,550 @@
+{
+  "schema_version": 1,
+  "batch": "E2",
+  "bead": "kuluu-next-f6s0",
+  "source_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+  "current_game_build": "30261006_0",
+  "current_game_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+  "historical_game_dll_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+  "scope": "September G1A, G6 and G10 and historical subtarget evidence. October repetitions for these contracts remain open.",
+  "sources": {
+    "G1A": {
+      "path": "artifacts/gameplay-breadth-20261105/G1A-reference/observable-spec.json",
+      "sha256": "70e4113a1bb4542026799b42f19c8d283de638e99c32628d4ba3096caf86cc42"
+    },
+    "G6": {
+      "path": "docs/solo-combat-loop-observations.json",
+      "sha256": "a3af183dc3be29d4186fe9f7b9e3db8859d82ecacf0855b259d87213a143f7f9"
+    },
+    "G10": {
+      "path": "docs/mighty-strikes-menu-observations.json",
+      "sha256": "d729663478f48a63f81b5739050428aca073cc533998c1692055bcbe1a4214c2"
+    },
+    "Trust": {
+      "path": "docs/trust-context-observations.json",
+      "sha256": "d06baf6f1b04796a543f3353f1469a5978b09993b157fefe93c756d718c25478"
+    },
+    "G8": {
+      "path": "docs/solo-combat-native-comparison.json",
+      "sha256": "4e3db9b4bcf930a318c6e8f17372323e67149223c42507711a1a5c734a2ed581"
+    },
+    "G6-end": {
+      "path": "artifacts/gameplay-breadth-20261105/G6-reference/combat-watch.json",
+      "sha256": "b7dc914faca4fd5accd6a0bd079b432741f14271972c438017be92c189a54a88"
+    },
+    "trade-subtarget": {
+      "path": "artifacts/zdd12-subtarget-20261030/findings.md",
+      "sha256": "d1c7ef16f7a8af10ce5655cd545ee9539ec72bca3156d37dc5eda17d4e5a7674"
+    },
+    "current": {
+      "path": "reference/baseline.json",
+      "sha256": "85aea04ad68a0cc60e22eb73524c872bf079e34c5c471d775956adb0603c3b44"
+    }
+  },
+  "reference_rows": [
+    {
+      "id": "combat.magic.categories",
+      "source": "G1A",
+      "locator": "observations.magic",
+      "input_or_trigger": "Commands > Magic",
+      "observed": "Commands Magic opens mgcmenu with White Magic selected. Help: View list of white magic. Ordered categories: White Magic, Black Magic, Songs, Ninjutsu, Summoning, Blue Magic, Geomancy, Trust.",
+      "limits": "Only the White Magic and Trust list openings were checked.",
+      "frames": [
+        "02-magic-selected",
+        "03-magic-open"
+      ]
+    },
+    {
+      "id": "combat.magic.white-magic",
+      "source": "G1A",
+      "locator": "observations.magic.empty_list",
+      "input_or_trigger": "Enter on White Magic while on the Magic category screen.",
+      "observed": "Shows No spells learned., MP Cost 0, Next 0:00 and Sort/Auto/Manual options. Escape returns to the selected category.",
+      "limits": "Empty WAR1 fixture. Casting, populated rows, recast and sorting remain open.",
+      "frames": [
+        "04-white-empty"
+      ]
+    },
+    {
+      "id": "combat.magic.trust",
+      "source": "G1A",
+      "locator": "observations.magic.empty_list",
+      "input_or_trigger": "Enter on Trust while on the Magic category screen.",
+      "observed": "Shows No spells learned., MP Cost 0, Next 0:00 and Sort/Auto/Manual options. Escape returns to the selected category.",
+      "limits": "Empty WAR1 fixture. Casting, populated rows, recast and sorting remain open.",
+      "frames": [
+        "06-trust-empty"
+      ]
+    },
+    {
+      "id": "combat.ability.categories",
+      "source": "G1A",
+      "locator": "observations.abilities",
+      "input_or_trigger": "Commands > Abilities",
+      "observed": "Commands Abilities opens abimenu with Job Traits selected. Help: View bonuses and other traits of current jobs. Rows: Job Traits, Job Abil., Weapon Skl., Ranged Atk., Mount, Pet Command.",
+      "limits": "Opening Ranged Atk., Mount and Pet Command remains unresolved.",
+      "frames": [
+        "09-abilities"
+      ]
+    },
+    {
+      "id": "combat.ability.job-traits",
+      "source": "G1A",
+      "locator": "observations.abilities.traits",
+      "input_or_trigger": "Enter on Job Traits.",
+      "observed": "Job Traits Enter opens ability with No abilities available. Retains category column; no TP/recast strip visible in inspected frame.",
+      "limits": "Capture 10 shows Job Traits despite its filename. Escape restores the selected category.",
+      "frames": [
+        "10-job-abilities"
+      ]
+    },
+    {
+      "id": "combat.ability.job-abil",
+      "source": "G1A",
+      "locator": "observations.abilities.job_abilities",
+      "input_or_trigger": "Enter on Job Abil.",
+      "observed": "Down Enter on Job Abil. opens ability with selected Mighty Strikes. Help: Turns all melee attacks into critical hits. Options+:Sort/Manual andNext0:00 visible. Ability was not activated.",
+      "limits": "Capture 10 shows Job Traits despite its filename. Escape restores the selected category.",
+      "frames": [
+        "12-job-ability-list"
+      ]
+    },
+    {
+      "id": "combat.ability.weapon-skl",
+      "source": "G1A",
+      "locator": "observations.abilities.weapon_skills",
+      "input_or_trigger": "Enter on Weapon Skl.",
+      "observed": "Down Enter on Weapon Skl. opens ability with No abilities available.,Options+:Sort/Manual andTP0. No skill dispatched.",
+      "limits": "Capture 10 shows Job Traits despite its filename. Escape restores the selected category.",
+      "frames": [
+        "14-weapon-skill-empty"
+      ]
+    },
+    {
+      "id": "combat.target.self",
+      "source": "Trust",
+      "locator": "verified_observable_contract",
+      "input_or_trigger": "F1 then NumpadEnter in reference",
+      "observed": "Self Readability remains selected. Commands rows: Chat, Magic, Abilities, Trust, Items, Trade, Check. Chat selected initially.",
+      "limits": "WAR1 self context only. Learned Trusts and summoned NPC behavior require separate evidence.",
+      "frames": [
+        "G1A-reference/19-self-action.png"
+      ]
+    },
+    {
+      "id": "combat.trust.open-self",
+      "source": "Trust",
+      "locator": "verified_observable_contract",
+      "input_or_trigger": "From closed context with self retained: NumpadEnter, Down x3, Enter",
+      "observed": "Magic List title; No spells available.; MP Cost 0; Next 0:00. Self target retained. Context-specific list has no Sort Options or magic-category column.",
+      "limits": "WAR1 self context only. Learned Trusts and summoned NPC behavior require separate evidence.",
+      "frames": [
+        "G1A-reference/21-self-trust-open.png"
+      ]
+    },
+    {
+      "id": "combat.trust.cancel",
+      "source": "Trust",
+      "locator": "verified_observable_contract",
+      "input_or_trigger": "Escape from empty Trust list",
+      "observed": "Commands returns with Trust selected. Help exactly: Display a list of Trust magic. Self target retained.",
+      "limits": "WAR1 self context only. Learned Trusts and summoned NPC behavior require separate evidence.",
+      "frames": [
+        "G1A-reference/22-self-trust-cancel.png"
+      ]
+    },
+    {
+      "id": "combat.target.context-cancel",
+      "source": "Trust",
+      "locator": "verified_observable_contract",
+      "input_or_trigger": "Escape from returned Commands",
+      "observed": "Commands closes; self target and target panel remain.",
+      "limits": "WAR1 self context only. Learned Trusts and summoned NPC behavior require separate evidence.",
+      "frames": [
+        "G1A-reference/23-self-menu-cancel.png"
+      ]
+    },
+    {
+      "id": "combat.target.clear-self",
+      "source": "Trust",
+      "locator": "verified_observable_contract",
+      "input_or_trigger": "One further Escape",
+      "observed": "Self target panel disappears.",
+      "limits": "WAR1 self context only. Learned Trusts and summoned NPC behavior require separate evidence.",
+      "frames": [
+        "G1A-reference/24-target-cleared.png"
+      ]
+    },
+    {
+      "id": "combat.target.nearby",
+      "source": "G6",
+      "locator": "scenario[0]",
+      "input_or_trigger": "F8 from world",
+      "observed": "Selects nearby Wild Rabbit17186866, index50; target name/HP panel appears. Initial observed distance3.7965.",
+      "limits": "Single local solo fight. Combat values and drop outcome vary by fixture.",
+      "frames": []
+    },
+    {
+      "id": "combat.target.hostile-context",
+      "source": "G6",
+      "locator": "scenario[1]",
+      "input_or_trigger": "Enter",
+      "observed": "playermo; initial Attack selected. Rows: Attack, Magic, Abilities, Trust, Items, Check. Help: Start auto-attack.",
+      "limits": "Single local solo fight. Combat values and drop outcome vary by fixture.",
+      "frames": [
+        "02-context"
+      ]
+    },
+    {
+      "id": "combat.target.cancel",
+      "source": "G6",
+      "locator": "scenario[2]",
+      "input_or_trigger": "Escape",
+      "observed": "World menu empty; target remains selected.",
+      "limits": "Single local solo fight. Combat values and drop outcome vary by fixture.",
+      "frames": [
+        "03-context-cancel"
+      ]
+    },
+    {
+      "id": "combat.engage.attack",
+      "source": "G6",
+      "locator": "scenario[3]",
+      "input_or_trigger": "Enter reopens context; Enter activates Attack",
+      "observed": "Immediate request capture can retain status0. Settled capture shows status1, drawn weapon and locked target panel.",
+      "limits": "Single local solo fight. Combat values and drop outcome vary by fixture.",
+      "frames": [
+        "04-context-reopen",
+        "05-attack-request",
+        "06-attack-result"
+      ]
+    },
+    {
+      "id": "combat.engage.menu",
+      "source": "G6",
+      "locator": "scenario[4]",
+      "input_or_trigger": "Attack accepted, then Escape once.",
+      "observed": "Rows: Switch Target, Magic, Abilities, Trust, Items, Disengage, Check. Initial Switch Target help: Select a target to auto-attack. Upper-left HP/MP/TP panel appears. One Escape leaves playermo active in this engaged state. Do not infer ordinary context cancellation here.",
+      "limits": "Single local solo fight. Combat values and drop outcome vary by fixture.",
+      "frames": [
+        "06-attack-result",
+        "07-close-combat-menu"
+      ]
+    },
+    {
+      "id": "combat.melee.range",
+      "source": "G6",
+      "locator": "scenario[5]",
+      "input_or_trigger": "Bounded numpad8 holds while locked; no teleport, mob freeze or buffs.",
+      "observed": [
+        "The Wild Rabbit is out of range.",
+        "Unable to see the Wild Rabbit."
+      ],
+      "limits": "Single local solo fight. Combat values and drop outcome vary by fixture.",
+      "frames": [
+        "08-approach",
+        "09-approach",
+        "10-in-range",
+        "11-contact",
+        "12-approach-result"
+      ]
+    },
+    {
+      "id": "combat.melee.exchange",
+      "source": "G6",
+      "locator": "scenario[6]",
+      "input_or_trigger": "Both actors in contact during engagement.",
+      "observed": "Misses and sword hits appear in chat; incoming rabbit hits reduce HP34 to25. Skill-rise and evasion-level messages appear. Target HP falls to9%, then target clears after natural defeat.",
+      "limits": "Hit values, skill gains and outcome are this run data. They do not specify universal damage formulas or random distributions.",
+      "frames": [
+        "combat-00",
+        "13-outcome"
+      ]
+    },
+    {
+      "id": "combat.spoils.victory",
+      "source": "G6",
+      "locator": "scenario[7]",
+      "input_or_trigger": "Natural defeat of the target rabbit.",
+      "observed": "Automatic disengage to status0; weapon sheathed; combat menu and target panel disappear. No party lot/pass action was performed. Readability defeats the Wild Rabbit. Readability gains 160 experience points. You find a beastmen's seal on the Wild Rabbit. Readability obtains a beastmen's seal.",
+      "limits": "Single local solo fight. Combat values and drop outcome vary by fixture.",
+      "frames": [
+        "13-outcome"
+      ]
+    },
+    {
+      "id": "combat.recover.heal",
+      "source": "G6",
+      "locator": "scenario[8]",
+      "input_or_trigger": "/heal on, passive observation, /heal off",
+      "observed": "Status33 and kneeling pose at HP25. Observed recovery reaches HP34 and100% while still healing. Later stand/idle status0 is verified before opening Commands.",
+      "limits": "TP462 after fight;362 at the first captured full-HP sample;162 at later heal-off transition. No exact recovery interval or TP formula inferred.",
+      "frames": [
+        "14-heal-request",
+        "recovery-00",
+        "recovery-15",
+        "15-heal-off",
+        "16-root"
+      ]
+    },
+    {
+      "id": "combat.spoils.inventory",
+      "source": "G6",
+      "locator": "scenario[9]",
+      "input_or_trigger": "Commands; Down3 to Items; Enter; Down6 to seal; Escape twice",
+      "observed": "Items7/30. Beastmen's Seal is present after the original six items. Selecting it shows icon and description; no activation or drop. Nested cancellation returns to world.",
+      "limits": "Single local solo fight. Combat values and drop outcome vary by fixture.",
+      "frames": [
+        "18-items",
+        "19-obtained-seal",
+        "20-inventory-close"
+      ]
+    },
+    {
+      "id": "combat.mighty-strikes.target",
+      "source": "G10",
+      "locator": "observations[3]",
+      "input_or_trigger": [
+        "Enter"
+      ],
+      "observed": "List and Option surface disappear. A purple target-selection marker appears; self target panel is visible.",
+      "limits": "The header visibly truncates the full ability label. Do not infer a different ability identity from this title.",
+      "frames": [
+        "04-target"
+      ]
+    },
+    {
+      "id": "combat.mighty-strikes.cancel",
+      "source": "G10",
+      "locator": "observations[4]",
+      "input_or_trigger": [
+        "Escape"
+      ],
+      "observed": "Returns to the ability list with Mighty Strikes selected. The temporary self target is cleared. Next remains0:00.",
+      "limits": "WAR1 Mighty Strikes fixture only.",
+      "frames": [
+        "05-cancel"
+      ]
+    },
+    {
+      "id": "combat.mighty-strikes.retarget",
+      "source": "G10",
+      "locator": "observations[5]",
+      "input_or_trigger": [
+        "Enter"
+      ],
+      "observed": "Reenters the same self-target confirmation step.",
+      "limits": "WAR1 Mighty Strikes fixture only.",
+      "frames": [
+        "06-target-again"
+      ]
+    },
+    {
+      "id": "combat.mighty-strikes.activate",
+      "source": "G10",
+      "locator": "observations[6]",
+      "input_or_trigger": [
+        "Enter"
+      ],
+      "observed": "Returns to Commands root with Abilities selected. A visible ability effect surrounds the character and a status icon with countdown appears. Readability uses Mighty Strikes.",
+      "limits": "One sampled effect frame establishes effect presence. It does not establish exact animation, duration or visual fidelity.",
+      "frames": [
+        "07-activate"
+      ]
+    },
+    {
+      "id": "combat.mighty-strikes.reopen",
+      "source": "G10",
+      "locator": "observations[7]",
+      "input_or_trigger": [
+        "Enter"
+      ],
+      "observed": "Abilities reopens with Job Abil. selected, retaining category focus.",
+      "limits": "WAR1 Mighty Strikes fixture only.",
+      "frames": [
+        "08-reopen"
+      ]
+    },
+    {
+      "id": "combat.mighty-strikes.cooldown",
+      "source": "G10",
+      "locator": "observations[8]",
+      "input_or_trigger": [
+        "Enter"
+      ],
+      "observed": "Mighty Strikes selected. Next displays59:12. Readability's Mighty Strikes effect wears off.",
+      "limits": "Effect expiry and recast expiry are separate states. Exact effect duration was not measured.",
+      "frames": [
+        "09-recast"
+      ]
+    },
+    {
+      "id": "combat.mighty-strikes.refused",
+      "source": "G10",
+      "locator": "observations[9]",
+      "input_or_trigger": [
+        "Enter"
+      ],
+      "observed": "Stays in the ability list without opening target selection. Next displays59:11. You must wait longer to use that ability.",
+      "limits": "The row remains present and selected. Do not invent a grey-row or unavailable-row removal rule.",
+      "frames": [
+        "10-recast-select"
+      ]
+    },
+    {
+      "id": "combat.subtarget.trade",
+      "source": "trade-subtarget",
+      "locator": "Observed rows 1–5",
+      "input_or_trigger": "Activate root Trade without a target, Tab during selection, Escape, or confirm a nearby candidate.",
+      "observed": "Trade prompts for a target. Tab changes candidate. A nearby confirmed Elesca opens handover. Escape restores Trade.",
+      "limits": "Trade selector alone. Candidate ordering, eligibility, range limit and other action selectors remain open.",
+      "frames": []
+    }
+  ],
+  "counts": {
+    "observed_contracts": 30,
+    "sampled_g8_comparisons": 10
+  },
+  "identity_limits": [
+    "G1A, G6 and G10 identify their executable and effective baseline settings. G1A added a metadata observer after capture 06.",
+    "G6 confirmed 26 tracked tables restored. Pretrial values for untracked trigger targets remain unproven.",
+    "The older trade subtarget trial documents a baseline launch. Its reported keyboard actions need layout and effective-settings revalidation."
+  ],
+  "native_comparisons": {
+    "source": "G8",
+    "rows": [
+      {
+        "step": "Target and idle action context",
+        "result": "Both ordinary routes acquire a Wild Rabbit and expose Attack. Idle context cancellation retains target; reopening exposes actions.",
+        "limit": "F8 and Tab are different selection policies. Nearest-target parity, candidate order and physical keypad parity are unverified.",
+        "reference_frames": [
+          "02-context",
+          "03-context-cancel",
+          "04-context-reopen"
+        ],
+        "native_frames": [
+          "01-target",
+          "02-context",
+          "03-cancel",
+          "04-reopen"
+        ]
+      },
+      {
+        "step": "Attack acceptance",
+        "result": "Both reach drawn-weapon engagement with the intended rabbit retained and the target locked.",
+        "limit": "This does not establish matching camera, animation, timing, packet counts or all refusal branches.",
+        "reference_frames": [
+          "05-attack-request",
+          "06-attack-result"
+        ],
+        "native_frames": [
+          "05-engage",
+          "06-settled"
+        ]
+      },
+      {
+        "step": "Engaged Commands lifetime",
+        "reference_frames": [
+          "06-attack-result",
+          "07-close-combat-menu"
+        ],
+        "native_frames": [
+          "05-engage",
+          "06-settled",
+          "07-engaged-escape"
+        ]
+      },
+      {
+        "step": "Upper-left battle vitals",
+        "reference_frames": [
+          "06-attack-result",
+          "07-close-combat-menu"
+        ],
+        "native_frames": [
+          "05-engage",
+          "06-settled",
+          "07-engaged-escape"
+        ]
+      },
+      {
+        "step": "Approach and ordinary melee",
+        "result": "Both runs show normal sword hits/misses, incoming damage and skill-rise feedback. Native chat also shows parry feedback.",
+        "limit": "Different targets and RNG prevent comparing exact hit counts, damage rolls, skills, finalHP/TP, duration or loot. Facing/range refusal wording was not paired in G8.",
+        "native_frames": [
+          "08-approach",
+          "09-combat"
+        ]
+      },
+      {
+        "step": "Natural victory and EXP",
+        "result": "Both runs show rabbit defeat and 160 EXP feedback. Native weapon is sheathed and the target panel disappears after victory.",
+        "limit": "These sampled outcomes support the ordinary loop, not universal EXP or defeat timing.",
+        "reference_frames": [
+          "13-outcome"
+        ],
+        "native_frames": [
+          "10-result"
+        ]
+      },
+      {
+        "step": "Lower-right resource projection",
+        "limit": "Do not classify unequalHP/TP across runs as a combat-formula failure. Upper-left missing panel remains z1zj.",
+        "reference_frames": [
+          "13-outcome"
+        ],
+        "native_frames": [
+          "10-result"
+        ]
+      },
+      {
+        "step": "Loot and inventory",
+        "limit": "The runs have different targets and RNG. Native lot/pass, item award and post-award inventory reconciliation remain unverified."
+      },
+      {
+        "step": "Healing on and recovery",
+        "result": "Native kneels at status 33 and recovers to HP 34/100%. Reference also kneels and reaches full HP while healing.",
+        "limit": "No native /heal off input or standing acceptance exists. No exact recovery interval or TP-decay formula is established.",
+        "native_frames": [
+          "11-heal-on",
+          "12-recovery"
+        ]
+      },
+      {
+        "step": "Unexplained diagnostic overlay",
+        "limit": "Do not infer the cause, attribute a UI leak, or accept overlay-free recovery presentation. Underlying server recovery events remain separately usable.",
+        "native_frames": [
+          "12-recovery"
+        ]
+      }
+    ],
+    "limits": [
+      "Render repaired engaged Commands and upper-left vitals against these semantic scenarios before closing mk45/z1zj.",
+      "Record current native /heal off and standing state. Recovery-on evidence does not satisfy that gate.",
+      "Explain or separately reobserve capture 12 without the unexplained diagnostic overlay.",
+      "Verify lower-right HP/MP/TP role projection under the separately owned follow-up.",
+      "Observe actual spell/ability effects, interruption, weapon skills, populated Trust and pet commands.",
+      "Observe a guaranteed or naturally awarded item, inventory reconciliation and party lot/pass through ordinary inputs.",
+      "Observe disengage/refusal branches, KO/Raise and lifecycle state transitions separately.",
+      "Define matched settings and numerical visual/timing tolerances before any quantitative fidelity claim."
+    ]
+  },
+  "native_or_source_only_leads": [
+    {
+      "sources": [
+        "kuluu/src/view_native/text_input/target_action.rs",
+        "kuluu-render/src/hud/action_model.rs",
+        "kuluu-session/tests/action_dispatch.rs"
+      ],
+      "scope": "Native targeting and dispatch paths. Source and unit results cannot establish casts, interrupts, pet commands or recast fidelity."
+    }
+  ],
+  "unverified": [
+    "Manual Disengage and Switch Target activation. G6 logged disengage_requested=false. Only automatic target-defeat disengagement was observed.",
+    "Ranged attack, populated weapon skills, TP cost, chains, bursts and attack refusal branches.",
+    "Populated spell lists, targeting, cast start, interruption, resolution, authoritative MP changes, recast and failure.",
+    "Trust unlock, summon, active-party changes, dismissal, pet controls, mounts and job-specific replacements.",
+    "Party treasure pool, lot, pass, expiry, full inventory and party distribution. G6 awarded one solo seal.",
+    "Exact timing, camera, animation and effects remain separate gates."
+  ],
+  "acceptance": "Require exact semantic labels, selection, destination, target identity and authoritative state within a matched fixture. Retain G6/G10 scoped tolerances. Treat random drops as inputs."
+}

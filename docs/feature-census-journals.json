@@ -1,0 +1,334 @@
+{
+  "batch": "E2",
+  "parent": "kuluu-next-f6s0",
+  "observation": "kuluu-next-5syp",
+  "implementation": "kuluu-next-zdd.26",
+  "identity": {
+    "historical": "artifacts/fidelity-survey-20261104/journals-reference/identity.json",
+    "selected": "artifacts/feature-census-o1/identity.json"
+  },
+  "tolerance": "Use the same authoritative progress fixture. Match route, label, order, cursor and Escape parent exactly. Compare colors by role. No timing or geometry gate here.",
+  "rows": [
+    {
+      "id": "journal.root-missions",
+      "input": "Commands page two, Missions, Confirm",
+      "outcome": "Seven categories, Nations initially selected.",
+      "escape": "Commands page two at Missions",
+      "build": "historical",
+      "frames": [
+        {
+          "path": "artifacts/fidelity-survey-20261104/journals-reference/03-missions.png",
+          "sha256": "aa84d54897538d7607332a3ab22c348fbb2e6f52ce25f84e8146fb343a89fa90"
+        }
+      ]
+    },
+    {
+      "id": "journal.page-nations",
+      "input": "Select the matching mission category and confirm",
+      "outcome": {
+        "header": "San d'Oria",
+        "current": "No current missions.",
+        "completed": "No completed missions."
+      },
+      "escape": "Category selector with selected category retained",
+      "build": "historical",
+      "frames": [
+        {
+          "path": "artifacts/fidelity-survey-20261104/journals-reference/04-nations.png",
+          "sha256": "962edeef5655de29ba8715f0425d420e088d7588d47ee294f56979600c560622"
+        }
+      ]
+    },
+    {
+      "id": "journal.page-zilart",
+      "input": "Select the matching mission category and confirm",
+      "outcome": {
+        "header": "Rise of the Zilart",
+        "current": "No current missions.",
+        "completed": "No completed missions."
+      },
+      "escape": "Category selector with selected category retained",
+      "build": "historical",
+      "frames": [
+        {
+          "path": "artifacts/fidelity-survey-20261104/journals-reference/06-zilart.png",
+          "sha256": "175d70afa72fbe348df2b8583408880211f3a38f5f6823f4a13705c343641fd4"
+        }
+      ]
+    },
+    {
+      "id": "journal.page-promathia",
+      "input": "Select the matching mission category and confirm",
+      "outcome": {
+        "header": "Chains of Promathia",
+        "current": "Ancient Flames Beckon",
+        "completed": "Ancient Flames Beckon"
+      },
+      "escape": "Category selector with selected category retained",
+      "build": "historical",
+      "frames": [
+        {
+          "path": "artifacts/fidelity-survey-20261104/journals-reference/08-promathia.png",
+          "sha256": "7d35ffdd710c196e2740878d2333fbabc998d9af72b843bd7b30b1ab88ce4d4e"
+        }
+      ]
+    },
+    {
+      "id": "journal.page-aht-urhgan",
+      "input": "Select the matching mission category and confirm",
+      "outcome": {
+        "header": "Treasures of Aht Urhgan",
+        "current": "Land of Sacred Serpents",
+        "completed": "No completed missions."
+      },
+      "escape": "Category selector with selected category retained",
+      "build": "historical",
+      "frames": [
+        {
+          "path": "artifacts/fidelity-survey-20261104/journals-reference/10-aht-urhgan.png",
+          "sha256": "69185f7393fafd54719206e17998a9eefb2a1efa53a6941ff060a93e885b9acf"
+        }
+      ]
+    },
+    {
+      "id": "journal.page-altana",
+      "input": "Select the matching mission category and confirm",
+      "outcome": {
+        "header": "Wings of the Goddess",
+        "current": "Cavernous Maws",
+        "completed": "No completed missions."
+      },
+      "escape": "Category selector with selected category retained",
+      "build": "historical",
+      "frames": [
+        {
+          "path": "artifacts/fidelity-survey-20261104/journals-reference/12-altana.png",
+          "sha256": "5381999bc448cb067907c909ef1388e9d836e5ad48bbff1e4f661eff91c23ed6"
+        }
+      ]
+    },
+    {
+      "id": "journal.page-adoulin",
+      "input": "Select the matching mission category and confirm",
+      "outcome": {
+        "header": "Seekers of Adoulin",
+        "current": "Rumors from the West",
+        "completed": "The Sacred City of Adoulin"
+      },
+      "escape": "Category selector with selected category retained",
+      "build": "historical",
+      "frames": [
+        {
+          "path": "artifacts/fidelity-survey-20261104/journals-reference/14-adoulin.png",
+          "sha256": "4e1cd0003762d4feb443c28b229267724244c736d0d4f1a6a0fa38d039f2aada"
+        }
+      ]
+    },
+    {
+      "id": "journal.page-addons",
+      "input": "Select the matching mission category and confirm",
+      "outcome": {
+        "header": "Rhapsodies of Vana'diel",
+        "current": "Rhapsodies of Vana'diel",
+        "completed": "No completed missions."
+      },
+      "escape": "Category selector with selected category retained",
+      "build": "historical",
+      "frames": [
+        {
+          "path": "artifacts/fidelity-survey-20261104/journals-reference/16-addons.png",
+          "sha256": "07ee3343e1e253c5fb39e19d0f7b90df2569bf045ff21ad49f495b50b71f8c7a"
+        }
+      ]
+    },
+    {
+      "id": "journal.page-addon-right",
+      "input": "Right from Rhapsodies",
+      "outcome": {
+        "header": "A Crystalline Prophecy",
+        "current": "A Crystalline Prophecy",
+        "completed": "No completed missions."
+      },
+      "escape": "Category selector with selected category retained",
+      "build": "historical",
+      "frames": [
+        {
+          "path": "artifacts/fidelity-survey-20261104/journals-reference/17-addon-right.png",
+          "sha256": "62f4be6e9e1087fd3d3b73bbfb8e224cfd7c4f1b287cea493b717b8399b19824"
+        }
+      ]
+    },
+    {
+      "id": "journal.quest-root",
+      "input": "Commands page two, Quests, Confirm",
+      "outcome": "quest00 left pane shows Current,Completed,Records of Eminence with Current0/30,Objective List,dim Vana'Bout,Plaudits0,Sparks0,Unity Accolades0,Deeds0,Number Completed0. Commands remains right with Quests selected.",
+      "escape": "Commands at Quests",
+      "build": "historical",
+      "frames": [
+        {
+          "path": "artifacts/fidelity-survey-20261104/journals-reference/20-quests.png",
+          "sha256": "d960e8133a6059953d182edc3af80a375f970ff0f3f535a9359bbb9966fea69c"
+        }
+      ]
+    },
+    {
+      "id": "journal.completed-regions",
+      "input": "Highlight Completed and confirm, then Right",
+      "outcome": "Down from initial Current then Enter opens quest01: San d'Oria: Completed Quests and No completed quests. Right changes header to Bastok: Completed Quests with same empty message. Escape returns quest00 with Completed retained.",
+      "escape": "Quests selector at Completed",
+      "build": "historical",
+      "frames": [
+        {
+          "path": "artifacts/fidelity-survey-20261104/journals-reference/21-completed.png",
+          "sha256": "52b13b22b3c51f45d1e1fefb738168a3385417f888d167a7d14703cc53c1bf11"
+        },
+        {
+          "path": "artifacts/fidelity-survey-20261104/journals-reference/22-completed-right.png",
+          "sha256": "9bff4b7dae8dd4af917042809dafc5646ef443a2e7f69aa299cbf8cb8fea08f3"
+        }
+      ]
+    },
+    {
+      "id": "journal.roe-active",
+      "input": "Highlight Current in the Records of Eminence section and confirm",
+      "outcome": "Down from Completed then Enter opens quest01: Current0/30 and No current objectives. Help caption RoE. Escape returns quest00 retaining Current in RoE section.",
+      "escape": "Quests selector at RoE Current",
+      "build": "historical",
+      "frames": [
+        {
+          "path": "artifacts/fidelity-survey-20261104/journals-reference/24-roe-current.png",
+          "sha256": "93b35f38ff7f0204d46b792b715e88a4b7412b51d1232bc6ed72fc661c07269b"
+        }
+      ]
+    },
+    {
+      "id": "journal.objective-list",
+      "input": "Select Objective List and confirm",
+      "outcome": "Next Down+Enter opens quest01 titled Objective List, rows Tutorial and Other, Tutorial selected.",
+      "escape": "Quests selector",
+      "build": "historical",
+      "frames": [
+        {
+          "path": "artifacts/fidelity-survey-20261104/journals-reference/26-objective-list.png",
+          "sha256": "a5c5b56e874b2dcc6a8b30e4ebbfb0f4878964c5e995ae34e512a978cc54ab9c"
+        }
+      ]
+    },
+    {
+      "id": "journal.objective-tutorial",
+      "input": "Enter Tutorial, then Basics",
+      "outcome": "Enter Tutorial -> Tutorial page containing Basics. Enter Basics -> Basics page containing First Step Forward with0/1 progress bar. No Enter was sent to First Step Forward.",
+      "escape": "Basics returns to Tutorial, then Objective List at Tutorial",
+      "build": "historical",
+      "frames": [
+        {
+          "path": "artifacts/fidelity-survey-20261104/journals-reference/27-objective-category.png",
+          "sha256": "123330c62d847f212df6b4d1bb3f50d71923d03bfc23968061448c3ae4730ee2"
+        },
+        {
+          "path": "artifacts/fidelity-survey-20261104/journals-reference/28-tutorial-basics.png",
+          "sha256": "a3dfc5cc27bae60026a42ebb612b806dbd3a75fb764c47ff9bce7f3ee0c939b1"
+        }
+      ]
+    },
+    {
+      "id": "journal.objective-other",
+      "input": "Select Other on Objective List and confirm",
+      "outcome": "Escape Basics -> Tutorial; Escape Tutorial -> Objective List with Tutorial retained. Down+Enter -> Other: No objectives are available at this time. Escape returns Objective List with Other retained.",
+      "escape": "Objective List at Other",
+      "build": "historical",
+      "frames": [
+        {
+          "path": "artifacts/fidelity-survey-20261104/journals-reference/31-objective-other.png",
+          "sha256": "f640a62c0225682b50c3bed4804c121c28727876c896fbbaf8c634118d3ebdab"
+        }
+      ]
+    },
+    {
+      "id": "journal.direct-quest",
+      "input": "From world submit /quest",
+      "outcome": "Opens Quests selector directly.",
+      "escape": "World after one Escape",
+      "build": "30261006_0",
+      "frames": [
+        {
+          "path": "artifacts/feature-census-o1/cmd-quest.png",
+          "sha256": "92b9ccbf69cbe6c36f5a630e07a246cd468414c8815d1ac6d2a1f41f12acd367"
+        }
+      ]
+    },
+    {
+      "id": "journal.direct-mission",
+      "input": "From world submit /mission",
+      "outcome": "Opens San d\u2019Oria mission page directly.",
+      "escape": "World after one Escape",
+      "build": "30261006_0",
+      "frames": [
+        {
+          "path": "artifacts/feature-census-o1/cmd-mission.png",
+          "sha256": "4a82d0732d9137ff17356271a9c7115e3a004757b38bd2b33f7c889efb9692f0"
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Existing fixture progress semantics are not decoded; duplicate Promathia current/completed title is observed but unexplained. Do not infer canonical clean-character state or a defect.",
+    "Mission detail activation,completed-row navigation,long lists,other nations,remaining Add-ons pages and arrow wrap remain unobserved.",
+    "Populated Completed quests,Current quest detail revalidation,additional regions and scrolling remain unobserved.",
+    "Objective detail,accept/cancel/completion,rewards,locked categories,Vana'Bout activation and progress changes remain deliberately unobserved.",
+    "Transient missionm capture03 has unexpected Search by All help caption; miss00 captures show Missions. Cause and repeatability are unknown. Preserve as an uncertain reference-port observation, not an implementation requirement.",
+    "Pointer input,session persistence,zone/disconnect,wire behavior and precision timing remain unobserved."
+  ],
+  "metadata_revalidation": {
+    "source": "artifacts/feature-census-e2/journal-assets.json",
+    "result": "All 15 sampled mission title resources have identical bytes. The October objective resource differs in 30 of 4088 records. The first tutorial objective record matches.",
+    "scope": "Asset comparison only. Runtime eligibility, ordering, acceptance and award behavior require observed scenarios."
+  },
+  "native": "Compare direct routes under f6s0.4. Root journal behavior and authoritative provider data have separate acceptance under zdd.26 and 5syp.",
+  "october_followup": {
+    "identity": "artifacts/feature-census-o3/identity.json",
+    "effective_settings": "artifacts/feature-census-o3/effective-settings.json",
+    "ordered_actions": "artifacts/feature-census-o3/actions.jsonl",
+    "mission_detail": {
+      "context": "Readability, Northern San d\u2019Oria, Commands > Missions > Promathia. Both sections show Ancient Flames Beckon.",
+      "actions": [
+        "Confirm the current entry to open a title-only detail. Escape returns to the list.",
+        "Press Down. Completed becomes selected and pink. Current becomes white.",
+        "Confirm the completed entry. The same title-only detail appears. Escape returns to the list.",
+        "Escape again to return to the selector at Promathia."
+      ],
+      "menu_diagnostic": "The list, two selections and detail views share miss00.",
+      "frames": [
+        {
+          "frame": "artifacts/feature-census-o3/04-promathia.png",
+          "sha256": "1f0c847e783aebae2189a948016377b8613c5fd6c5d097472c28156f624d5202"
+        },
+        {
+          "frame": "artifacts/feature-census-o3/05-current-detail.png",
+          "sha256": "19d859132997d421dae371f7ed413860a93b1065294d286f79002c5d0408dcf1"
+        },
+        {
+          "frame": "artifacts/feature-census-o3/06-current-back.png",
+          "sha256": "fa88884ca2810531adff441e2c36130d02cbce918d3df02a0fd4a98ccacf3232"
+        },
+        {
+          "frame": "artifacts/feature-census-o3/07-completed-select.png",
+          "sha256": "689a4cfb69f9faa7f1e2cf3656e0017b1790025a8a4a270e01658fe17869ab89"
+        },
+        {
+          "frame": "artifacts/feature-census-o3/08-completed-detail.png",
+          "sha256": "42d52da03e3a3ffa814774f2fd2aadf052a0736825f795ab0af7933467ed325a"
+        },
+        {
+          "frame": "artifacts/feature-census-o3/09-completed-back.png",
+          "sha256": "61e974b5905836e48c9dec8c0bbb19885c84b2a9810dc907fed0afb7c5d5a6f3"
+        }
+      ]
+    },
+    "adjacent_registers": [
+      "docs/feature-census-october-quest-pages.json",
+      "docs/feature-census-october-addon-pages.json"
+    ],
+    "unresolved": "Objective acceptance, ongoing progress, rewards, completed quest details and additional layouts require separate scenarios."
+  }
+}

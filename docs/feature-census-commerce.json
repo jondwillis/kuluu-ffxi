@@ -1,0 +1,281 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0",
+  "scope": "E2 commerce desk census. Five workflows, with reference actions, fixture-dependent results, native leads and unresolved transitions.",
+  "selected_build": "30261006_0. All transaction trials below predate the October game selection. Recheck affected dependencies or recapture on the selected runtime.",
+  "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+  "sources": {
+    "vendor": {
+      "identity_and_limits": "Baseline reference f864fbad… and game f2245d1c…. Full hashes, settings and scenario in linked evidence. Cleanup at Arlenne in Northern San d’Oria.",
+      "files": {
+        "docs/vendor-shop-observations.md": "38523187c7d418baacb2bdb5c981da0c20ce5f41dd6078f698b03c8806901a3d",
+        "docs/shop-lifecycle-verification.json": "fb94c8d15038bc4a03f5a7ddad1b02f747e005c7fab2f662ee2dad39ca96ae2c"
+      }
+    },
+    "npc": {
+      "identity_and_limits": "Outdoor Readability. Historical baseline launcher. Per-trial executable hashes and effective settings require reconciliation.",
+      "files": {
+        "artifacts/17f-trade-20261030/findings.md": "56436e151af7b0a26ea44868f7784d0ff83045103e9eecf3a6b2c935c405e502",
+        "artifacts/zdd10-npc-trade-20261030/findings.md": "680cb0b243072e2a579c55373f818e72678a5d9bb0b413ba5245fd1a37fcf483"
+      }
+    },
+    "player": {
+      "identity_and_limits": "Cleanup and Readability, zone 231. Historical baseline launcher. Use reports for named client sides and fixture. Exact per-frame settings need reconciliation.",
+      "files": {
+        "artifacts/zdd21-player-trade-20261031/findings.md": "518fec24ef5addfaabe8c0bb5ab54fcebd853a101f6158701addfcd366a6ab4f",
+        "artifacts/zdd10-player-trade-20261031/findings.md": "37256646fd939e5ab8c8fd2c87896f511f33d66c9b8fd9fc3962bc42628f5ac2"
+      }
+    },
+    "auction": {
+      "identity_and_limits": "Launchtwo, Southern San d’Oria Auction Counter. kuluu-next-dth records FFXiMain prefix f2245d1c9d06e02c, preserved local changes and the ordered trial. Overlay identities unresolved.",
+      "files": {
+        "reference/xi-on-anything/build/milestone-evidence/ah-sell-20261028/auc-stream.log": "fe343b6a1df81a1326aa2f43863399b431e46a96b08e71e6654d6b5102028c47",
+        "reference/xi-on-anything/build/milestone-evidence/ah-sell-20261028/r07-counter.png": "1dc491846ad09c7ca0929616edfd7b08c7b4d234311d2d81d69bccb09a7a9ecb",
+        "reference/xi-on-anything/build/milestone-evidence/ah-sell-20261028/r15-after-sell.png": "55ead3e48598c5359a82492f44c3c7da6c49ca5326860a276e3252464bdd3780",
+        "reference/xi-on-anything/build/milestone-evidence/ah-sell-20261028/r20-after-fee-yes.png": "71e1e72c6e18de5d33301a60fe7bcf10424919670c33c5dad4a4efb7972f9785",
+        "reference/xi-on-anything/build/milestone-evidence/ah-sell-20261028/r25-sale-select.png": "bc3264675b63c7a59a761da7e125dbcfbf3d395b06028c2c4689162a490371c1",
+        "reference/xi-on-anything/build/milestone-evidence/ah-sell-20261028/r26-stop.png": "129aab911f380c6f90c8e69bd8571d0ce3f4755a54493e48db3b6be533f8acd0",
+        "reference/xi-on-anything/build/milestone-evidence/ah-sell-20261028/r27-removed.png": "7d1bf6a914eb56fda841c474df3bc3882a121e5e163e5db223c8b58404c029e3"
+      }
+    },
+    "bazaar": {
+      "identity_and_limits": "Baseline reference f864fbad… and game f2245d1c…. Full hashes, settings and scenario in linked evidence. Readability, 10 gil and six inventory items.",
+      "files": {
+        "artifacts/fidelity-survey-20261104/region-bazaar-reference/identity.json": "4e73af38ead9774837179b3b833361d6c4a4efadc5dd8b90cdd9894841631a74",
+        "artifacts/fidelity-survey-20261104/region-bazaar-reference/observable-spec.json": "944a6b22a1c2352b4491655fe0c906fedc2e2229e7a6c65fe84466505a156e36"
+      }
+    },
+    "delivery_empty": {
+      "identity_and_limits": "Baseline reference f864fbad… and game f2245d1c…. Full hashes, settings and scenario in linked evidence. Cleanup in own Mog House. Empty incoming box, paired real Moogle opening route.",
+      "files": {
+        "docs/delivery-input-observations.md": "de81af82a1049fdc05f52cfce86cda049684fb9379cb773f7cd69cee48f01327",
+        "docs/delivery-lifecycle-verification.json": "734c9fe541b9b70dbb9a6f3bc3f745b9555a9efb65e5533d69c31429d5333e96"
+      }
+    },
+    "delivery_populated": {
+      "identity_and_limits": "Local Mog House, Launchtwo sends to Launchone. kuluu-next-di0 identifies preservation of local changes. Capture-specific DLL, executable, overlay and font identity remain unresolved.",
+      "files": {
+        "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/25-send.png": "d559472b8c3d526c6596c137624de9c217b3e5737101bea6bbe1e0e573564317",
+        "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/26-recipient.png": "3861203bb8666b9794cec7a49de225617537e25b78920c7450e87f8b28d6f863",
+        "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/53-slot0-enter.png": "0f41f89ad111e0dd41b671c564b31ea11047ad8016a274819516bf94fb0b8d3e",
+        "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/54-after-take0.png": "d658c54a7aa0ed886182cda5c09c7d02e7d73e7a003dcfdf90e02a2013a9b720",
+        "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/58-done.png": "ede8f99de5baad93f9983d8ceaffc1fbed3e2c97302cf5437f20d6d3513ab265",
+        "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/60-return.png": "9c1006bfdca1ad37296444094489ca76e78bea7044b19852cfda8908e1b2858d",
+        "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/62-returned.png": "e53a7d43d180e6108e0a129b2f095672253390455cc9977743746fc9e53be5c2",
+        "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/pbx-stream-launchone.log": "501c27d65a963e238a556e50ab4c1b6a5eaf788e532f84e13ec60eded37e1f74"
+      }
+    }
+  },
+  "entries": [
+    {
+      "id": "shop.open",
+      "source": "vendor",
+      "trigger": "Interact with Arlenne, choose Buy or Sell.",
+      "observed": "The selected branch opens its item list. Reopening the same vendor after Sell retains Sell in the recorded trial."
+    },
+    {
+      "id": "shop.buy",
+      "source": "vendor",
+      "trigger": "Choose one Ash Club, then confirm the initial Buy/Cancel prompt.",
+      "observed": "Cancel starts selected. Unchanged confirmation returns to the list. Explicit Buy adds one club and reduces gil from 10,000 to 9,926."
+    },
+    {
+      "id": "shop.sell",
+      "source": "vendor",
+      "trigger": "Appraise the club, then enter Sell/Cancel.",
+      "observed": "Cancel starts selected and preserves the club and gil. Explicit Sell removes it and adds the quoted 17 gil. A fresh prompt selects Cancel."
+    },
+    {
+      "id": "shop.lifecycle",
+      "source": "vendor",
+      "trigger": "Zone or receive a server logout while Buy is open.",
+      "observed": "Shop and parent disappear. After zoning, the root responds and the same vendor can reopen. Reference logout settles in the lobby."
+    },
+    {
+      "id": "trade.select",
+      "source": "npc",
+      "trigger": "Select root Trade with no target.",
+      "observed": "The root closes and a subtarget arrow appears. Escape restores Trade. An out-of-range selection prints Target out of range. An in-range current NPC opens the pane."
+    },
+    {
+      "id": "trade.grid",
+      "source": "npc",
+      "trigger": "Open the in-range NPC pane and navigate own slots.",
+      "observed": "Focus starts at slot one. Four columns and two rows share focus with gil and OK/Cancel. The documented edges clamp."
+    },
+    {
+      "id": "trade.money",
+      "source": "npc",
+      "trigger": "Enter the gil field. Adjust digits, then commit or cancel.",
+      "observed": "The counter starts at zero. It clamps to available gil. Enter replaces the offer. Escape preserves its prior value. Current gil stays unchanged."
+    },
+    {
+      "id": "trade.npc-items",
+      "source": "npc",
+      "trigger": "Open a slot, inspect an equipped item, then choose Onion Sword.",
+      "observed": "Equipped rows appear dim and confirmation leaves the list open. The sword fills the slot and marks the inventory row. Reopening allows inspection."
+    },
+    {
+      "id": "trade.npc-empty",
+      "source": "npc",
+      "trigger": "Select OK with zero gil and empty slots.",
+      "observed": "The pane stays on OK with no chat increment. The outgoing wire behavior remains unresolved."
+    },
+    {
+      "id": "trade.npc-submit",
+      "source": "npc",
+      "trigger": "Offer Onion Sword alone or one gil alone to Elesca, then OK.",
+      "observed": "Each closes to root Trade with no chat line. Reopen shows fresh slots and zero offer. This NPC consumed neither offer."
+    },
+    {
+      "id": "trade.npc-cancel",
+      "source": "npc",
+      "trigger": "Press Escape on the grid, then confirm Cancel.",
+      "observed": "Escape focuses Cancel. Confirmation restores root Trade with the same target. Leaving range while trading instead closes the pane with a range message."
+    },
+    {
+      "id": "trade.player-request",
+      "source": "player",
+      "trigger": "Initiate root Trade toward the other player. Accept via reciprocal Trade.",
+      "observed": "The requester sees an offer line and retains Trade focus. The recipient sees an invitation line. Accept opens both panes."
+    },
+    {
+      "id": "trade.player-offers",
+      "source": "player",
+      "trigger": "Offer one gil, add one item, then remove the item.",
+      "observed": "Each partner sees the other offer. Selecting a filled player-exchange cell clears the offer in the sampled flow."
+    },
+    {
+      "id": "trade.player-lock",
+      "source": "player",
+      "trigger": "Select OK on one side, then change the partner offer.",
+      "observed": "The first player’s name turns orange. Its cursor stays on OK after Up. A changed partner offer releases the lock."
+    },
+    {
+      "id": "trade.player-complete",
+      "source": "player",
+      "trigger": "Select OK on both sides for the one-gil reciprocal exchange.",
+      "observed": "The second OK completes the exchange. Both panes close to root Trade and both clients receive Trade complete."
+    },
+    {
+      "id": "trade.player-cancel",
+      "source": "player",
+      "trigger": "Cancel from one pane, or let a partner log out during exchange.",
+      "observed": "Voluntary cancel returns to Trade. The peer receives a refusal line. In the logout fixture, the peer pane eventually closes with that line."
+    },
+    {
+      "id": "auction.open",
+      "source": "auction",
+      "trigger": "Interact with the counter and select Sell, then Onion Sword.",
+      "observed": "Bid, Sell and Sales Status appear. The selected item opens Price Set at zero. The recorded price history reports No applicable entries."
+    },
+    {
+      "id": "auction.quote",
+      "source": "auction",
+      "trigger": "Enter one gil and select Sell at the Sell/Cancel prompt.",
+      "observed": "Cancel starts selected. Explicit Sell requests a quote. The one-gil fee appears in chat and a Yes/No prompt defaults to No."
+    },
+    {
+      "id": "auction.place",
+      "source": "auction",
+      "trigger": "Accept the fee, then confirm or decline the placement prompt.",
+      "observed": "Placement defaults to No. Confirming No returns to the list without listing. Explicit Yes lists once and the client acknowledges placement."
+    },
+    {
+      "id": "auction.stop",
+      "source": "auction",
+      "trigger": "Select the listed sword in Sales Status, then Stop Sale.",
+      "observed": "The row opens Price History and Stop Sale. Removal defaults to No. Explicit Yes removes the listing and returns the sword. The fee remains spent."
+    },
+    {
+      "id": "bazaar.owner-open",
+      "source": "bazaar",
+      "trigger": "Open Commands > Bazaar.",
+      "observed": "Set Bazaar opens with Set Prices selected above Edit Comment. Escape returns to Commands on Bazaar."
+    },
+    {
+      "id": "bazaar.owner-prices",
+      "source": "bazaar",
+      "trigger": "Open Set Prices with five equipped items and one coupon.",
+      "observed": "Inventory, item detail and current gil appear. Onion Sword starts selected. Equipped rows are dim and the coupon is bright. Escape returns to Set Prices."
+    },
+    {
+      "id": "bazaar.owner-comment",
+      "source": "bazaar",
+      "trigger": "Open Edit Comment, then Escape without typing.",
+      "observed": "An empty editor with a caret opens. Help advertises three lines of 40 letters each. Escape restores Edit Comment."
+    },
+    {
+      "id": "delivery.open-close",
+      "source": "delivery_empty",
+      "trigger": "From the Moogle, choose Delivery Box and Receive.",
+      "observed": "Empty Receive opens. Slash leaves Receive open. Escape returns to the picker on Receive. Enter reopens. Three Escapes unwind Receive and its parents."
+    },
+    {
+      "id": "delivery.lifecycle",
+      "source": "delivery_empty",
+      "trigger": "Trigger a zone transition or server logout while empty Receive is open.",
+      "observed": "The delivery pane and parents disappear. The settled world accepts root input after zoning. Server logout clears the pane."
+    },
+    {
+      "id": "delivery.send-recipient",
+      "source": "delivery_populated",
+      "trigger": "From the Moogle delivery picker choose Send and recipient entry.",
+      "observed": "The send pane and recipient input open. The legacy control key path could not type a recipient. Exit closes the send pane."
+    },
+    {
+      "id": "delivery.take",
+      "source": "delivery_populated",
+      "trigger": "Open a parcel from Launchtwo and choose Take on the Onion Sword.",
+      "observed": "The pane shows Take, Drop and Return, sender and adjacent inventory. Taking the sword empties its cell and adds it to inventory."
+    },
+    {
+      "id": "delivery.refusal",
+      "source": "delivery_populated",
+      "trigger": "Take the Adventurer coupon while already holding the unique item.",
+      "observed": "The coupon remains. Chat shows You can only hold one item of that type. Then it shows You cannot possess more than one of that item."
+    },
+    {
+      "id": "delivery.return",
+      "source": "delivery_populated",
+      "trigger": "Choose Return for the duplicate coupon, move No to Yes, then confirm.",
+      "observed": "The cell empties. Chat reads: You return the adventurer coupon in delivery slot 2 to its sender."
+    }
+  ],
+  "unresolved": {
+    "shop": "Stack quantity, shortages, funds/capacity failures, dim row eligibility, pointer input and response timing.",
+    "trade": "NPC scripted reward or consumption, stacked/multiple offers, partner zone/despawn, exact range, invite overlap and target-action entry.",
+    "auction": "Bid search, successful and refused bids, populated history, sale payout/delivery, expiry, fees across prices, pending failures and full listing capacity.",
+    "bazaar": "Set, publish, change or remove prices. Save and cancel edited text. Verify input boundaries, browse others, purchase, insufficient gil and stale merchandise.",
+    "delivery": "Reference recipient lookup success/refusal, editable outgoing slots, send/cancel, Drop, stacking, gil, full inventory and overlapping requests. October packet and runtime reconciliation."
+  },
+  "native_only": [
+    {
+      "lead": "Other-player Check/View Wares, quantities and exit have native surfaces.",
+      "source": "docs/ui-menu-inventory.md",
+      "gate": "Obtain a named seller and buyer reference trial before specifying purchase or transfer."
+    },
+    {
+      "lead": "The historical native agent set two outgoing parcels, resolved Launchone and sent them.",
+      "source": "kuluu-next-di0",
+      "gate": "The successful reference Take and Return trials establish receipt outcomes. Native sender setup supplies no reference sender contract."
+    },
+    {
+      "lead": "Native recovering failed vendor submissions, handling overlapping delivery lookups, and auction endpoint selection have tracked engineering checks.",
+      "source": "kuluu-next-v41; kuluu-next-2b4; kuluu-next-xho",
+      "gate": "Compare reachable player-visible failures on matched servers. Host endpoint selection requires its own contract."
+    }
+  ],
+  "architecture": {
+    "reuse": [
+      "ShopUiPlugin / 7m8.9.10",
+      "TradeUiPlugin / 7m8.31",
+      "AuctionUiPlugin / 7m8.9.9",
+      "DeliveryUiPlugin / 7m8.9.8",
+      "own management / zdd.23.4",
+      "other-player Bazaar / 7m8.13.1"
+    ],
+    "ordering": "Reconcile authoritative inventory, money, listing and parcel state before modal projection. Give confirmation and submission one active owner. Clear transient state at exit."
+  },
+  "comparison": "Match action order, modal ownership, default selection, cancellation, chat, item count and gil exactly for the same fixture. Separate placement, timing and packet acceptance."
+}

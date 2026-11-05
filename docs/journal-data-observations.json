@@ -66,5 +66,6 @@
     "Capture current native journal activation and matched after-state when implementation exists."
   ],
   "cleanup": "Normal exit 0; exact PID 61830 absent; account 1003 offline; original character state and inventory unchanged.",
-  "followup": "G3C adds verified metadata identities, duplicate-ID constraints and a RoE ID/target correlation in docs/journal-metadata-observations.json. G3B limits remain historical batch scope."
+  "followup": "G3C adds verified metadata identities, duplicate-ID constraints and a RoE ID/target correlation in docs/journal-metadata-observations.json. G3B limits remain historical batch scope.",
+  "selected_color_followup": "The recorded Promathia frame highlights Current. October O3 moved the cursor to Completed. Pink followed the selected row. See docs/feature-census-journals.json."
 }

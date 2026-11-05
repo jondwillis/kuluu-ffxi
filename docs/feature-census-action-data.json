@@ -1,0 +1,106 @@
+{
+  "batch": "D3",
+  "bead": "kuluu-next-f6s0",
+  "schema_version": 1,
+  "classification": "Original installed data discovery. Counts describe occupied ordinal positions, including possible reserved or unreachable rows.",
+  "build": {
+    "game_version": "30261006_0",
+    "reference_source_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "input_hashes": {
+      "build/game-installs/30261006_0/VTABLE.DAT": "58f2976f55f12a66e059f5672583e9820746ece8ef9e5f4e351ae9ca53dffde6",
+      "build/game-installs/30261006_0/FTABLE.DAT": "15e834b6a0b6f9dc8ed05bd476650c6466fd61faec3834f9956047b80cbce10a",
+      "build/game-installs/30261006_0/ROM/118/114.DAT": "cea25d834e122d1d4caa38a044cb4f68a4085129b7732edd6df19a02817d5d16"
+    }
+  },
+  "research": {
+    "method": "Resolved the archive entry through the installed file tables and traversed the original member directory. Enumerated repeated records with an ordinal invariant.",
+    "validation": "Each member has one candidate record size in the tested range whose ordinal relation holds at every slot. Slot zero is excluded uniformly.",
+    "local_reproduction": "python3 artifacts/feature-census-d3-research/probe.py",
+    "local_research_sha256": "50c986bcca388c976046bb6e182bd41dda46f6fc5fdbb645e79299f0fffdef47",
+    "local_result": "artifacts/feature-census-d3-research/counts.json",
+    "september_comparison": "The separately identified September install contains the same complete DAT hash. Its DLL hash differs. Runtime behavior still requires October evidence.",
+    "september_dll_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4"
+  },
+  "census": {
+    "mgc_": {
+      "total_slots": 1024,
+      "index_zero_slots": 1,
+      "nonzero_slots": 1023,
+      "distinct_markers_excluding_slot_zero": 8,
+      "slots_per_marker": {
+        "1": 200,
+        "2": 201,
+        "3": 22,
+        "4": 43,
+        "5": 113,
+        "6": 256,
+        "7": 60,
+        "8": 128
+      }
+    },
+    "comm": {
+      "total_slots": 2816,
+      "index_zero_slots": 1,
+      "nonzero_slots": 2815,
+      "distinct_markers_excluding_slot_zero": 21,
+      "slots_per_marker": {
+        "1": 379,
+        "2": 30,
+        "3": 511,
+        "4": 256,
+        "6": 126,
+        "8": 31,
+        "9": 8,
+        "10": 47,
+        "11": 7,
+        "12": 8,
+        "13": 4,
+        "14": 3,
+        "15": 16,
+        "16": 3,
+        "17": 3,
+        "18": 339,
+        "19": 3,
+        "20": 1024,
+        "21": 8,
+        "22": 5,
+        "23": 4
+      }
+    }
+  },
+  "workflow_crosscheck": {
+    "source": "docs/feature-census-combat.json",
+    "root_magic_classes_observed_september": [
+      "White Magic",
+      "Black Magic",
+      "Songs",
+      "Ninjutsu",
+      "Summoning",
+      "Blue Magic",
+      "Geomancy",
+      "Trust"
+    ],
+    "root_ability_classes_observed_september": [
+      "Job Traits",
+      "Job Abil.",
+      "Weapon Skl.",
+      "Ranged Atk.",
+      "Mount",
+      "Pet Command"
+    ],
+    "bounded_matches": [
+      "White Magic and Trust opened empty lists with different root and contextual Trust presentations.",
+      "Job Traits and Weapon Skl. exposed empty states. Job Abil. offered Mighty Strikes and supported target selection, cancellation, activation and recast refusal."
+    ],
+    "unresolved_join": "Numeric markers remain unassigned to semantic menu labels. Eight structural classes and eight labels alone cannot establish a bijection. The 21 command markers have no observed one-to-one menu mapping."
+  },
+  "unverified_workflows": [
+    "Compare known and unknown spell states within each category across jobs, levels, available MP and target eligibility.",
+    "Capture ordinary cast start, interruption, resolution, recast refusal and cancellation with a populated list.",
+    "Determine whether job traits, weapon skills, ranged attacks, mounts and pet commands resolve through the counted command member.",
+    "Distinguish learned Trusts, summons, job pets and pet-command targets or dismissal through separate fixtures.",
+    "Account for reserved, obsolete, NPC-only and unreachable slots before estimating how many records a player can use."
+  ],
+  "acceptance": "Use these counts to detect unexplained coverage. Assign a class only after observed selection or direct original dispatch research links its records to the visible family."
+}

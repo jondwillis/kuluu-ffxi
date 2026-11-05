@@ -1,0 +1,650 @@
+{
+  "schema_version": 1,
+  "batch": "D3",
+  "scope": "All direct registrations in ViewerCorePlugin::build plus all direct members of seven named native PluginGroup implementations. Each row is a composition edge.",
+  "native_checkout_head": "05ff983b488b66088a37f9b293b5904c68a876ed",
+  "sources": {
+    "ViewerCorePlugin": {
+      "path": "kuluu-render/src/lib.rs",
+      "sha256": "9cd254a4c3e2a63eefded8d548dac83bd79fec6c8fc0b58848fec9393100afd6",
+      "entry": "fn build(&self, app: &mut App)",
+      "count": 34
+    },
+    "MapPlugins": {
+      "path": "kuluu-render/src/minimap/mod.rs",
+      "sha256": "6e0b747ee0a663f6238134dfc4ed452621f7dfe54ee52ea1b12fadfa8529abdd",
+      "entry": "impl PluginGroup for MapPlugins",
+      "count": 4
+    },
+    "CutscenePlugins": {
+      "path": "kuluu-render/src/cutscene.rs",
+      "sha256": "7450cd05bf7d93c85a5081a6e201b981f314d0a318d1f5339487a7e38c517093",
+      "entry": "impl PluginGroup for CutscenePlugins",
+      "count": 3
+    },
+    "WorldPlugins": {
+      "path": "kuluu/src/view_native/world_plugins.rs",
+      "sha256": "d74d8e5bc0c535b2ae5dbdbbc379bd12a11138010473a8f60ed91cde85d1dd92",
+      "entry": "impl PluginGroup for WorldPlugins",
+      "count": 5
+    },
+    "ClientDiagnosticsPlugins": {
+      "path": "kuluu/src/view_native/diagnostics_plugins.rs",
+      "sha256": "22eeded95ce3d715e491ddccfc5a6504ef1de8113ed27f16b53b2388d2b0536c",
+      "entry": "impl PluginGroup for ClientDiagnosticsPlugins",
+      "count": 4
+    },
+    "NativeCommandMenuPlugins": {
+      "path": "kuluu/src/view_native/text_input/provider_menu.rs",
+      "sha256": "98261bc9203ce62799c1d6c3ed851b112a459c50127fada0602b9b8b171b5901",
+      "entry": "impl PluginGroup for NativeCommandMenuPlugins",
+      "count": 6
+    },
+    "CommandMenuPlugins": {
+      "path": "kuluu-render/src/hud/command_menu.rs",
+      "sha256": "08da883ad99f2b25a7029998d21673380a30b7d886d601a080b661f78bb8e156",
+      "entry": "impl PluginGroup for CommandMenuPlugins",
+      "count": 4
+    },
+    "JournalMetadataPlugins": {
+      "path": "kuluu-render/src/journal_metadata.rs",
+      "sha256": "f2e6cdc698332e5ba386a1a494962000d8823585cc649619a5cae59849fbc2c7",
+      "entry": "impl PluginGroup for JournalMetadataPlugins",
+      "count": 1
+    }
+  },
+  "method": "Read each selected builder. Enumerate every add_plugins, add or add_group call applicable to that builder, including tuple members and platform-gated additions.",
+  "counts": {
+    "composition_edges": 61,
+    "sources": 8,
+    "dispositions": {
+      "related-observation": 26,
+      "composition-group": 4,
+      "shared-provider": 5,
+      "host-or-enhanced": 9,
+      "native-discovery-lead": 17
+    }
+  },
+  "classification": "Related observations are scenario pointers. Each plugin registration is solely native source evidence. Source-only leads require canonical observation before implementation.",
+  "members": [
+    {
+      "owner": "ViewerCorePlugin",
+      "member": "dat_mmb::DatOverlayPlugin",
+      "line": 214,
+      "disposition": "related-observation",
+      "player_facing_scope": "Actor look arrival and replacement; inspect remaining model types and visual states.",
+      "crosswalk": "docs/feature-census-world.json"
+    },
+    {
+      "owner": "ViewerCorePlugin",
+      "member": "transport::TransportPlugin",
+      "line": 214,
+      "disposition": "related-observation",
+      "player_facing_scope": "Vehicle motion, rider attachment and event-only visibility; actual trips remain open.",
+      "crosswalk": "docs/feature-census-world.json"
+    },
+    {
+      "owner": "ViewerCorePlugin",
+      "member": "audio::AudioPlugin",
+      "line": 217,
+      "disposition": "related-observation",
+      "player_facing_scope": "BGM, sound effects and volume; use matched non-muted trials for audibility.",
+      "crosswalk": "docs/feature-census-audio.json"
+    },
+    {
+      "owner": "ViewerCorePlugin",
+      "member": "weather::WeatherPlugin",
+      "line": 219,
+      "disposition": "related-observation",
+      "player_facing_scope": "Weather-specific world lighting and ambient color. Canal daylight samples only.",
+      "crosswalk": "docs/feature-census-world.json"
+    },
+    {
+      "owner": "ViewerCorePlugin",
+      "member": "minimap::MapPlugins",
+      "line": 222,
+      "disposition": "composition-group",
+      "player_facing_scope": "Group includes map data, visual backends and optional minimap presentation.",
+      "crosswalk": "docs/feature-census-roots.json"
+    },
+    {
+      "owner": "ViewerCorePlugin",
+      "member": "ui_element_atlas::UiElementAtlasPlugin",
+      "line": 224,
+      "disposition": "shared-provider",
+      "player_facing_scope": "Supplies authored UI imagery across screens. Inventory consumers separately.",
+      "crosswalk": "docs/feature-census-roots.json"
+    },
+    {
+      "owner": "ViewerCorePlugin",
+      "member": "target_cursor::TargetCursorPlugin",
+      "line": 225,
+      "disposition": "related-observation",
+      "player_facing_scope": "Selected actor cursor. Compare target changes and disappearance.",
+      "crosswalk": "docs/feature-census-combat.json"
+    },
+    {
+      "owner": "ViewerCorePlugin",
+      "member": "graphics::render_scale::RenderScalePlugin",
+      "line": 228,
+      "disposition": "host-or-enhanced",
+      "player_facing_scope": "Native render resolution scaling.",
+      "crosswalk": "docs/feature-census-roots.json"
+    },
+    {
+      "owner": "ViewerCorePlugin",
+      "member": "scheduler_runtime::SchedulerRuntimePlugin",
+      "line": 230,
+      "disposition": "related-observation",
+      "player_facing_scope": "Timing of actor motions and effects. Each animation and event requires its own contract.",
+      "crosswalk": "docs/feature-census-combat.json"
+    },
+    {
+      "owner": "ViewerCorePlugin",
+      "member": "skybox::SkyboxPlugin",
+      "line": 233,
+      "disposition": "related-observation",
+      "player_facing_scope": "Sky color by view direction and game hour. October transition evidence remains open.",
+      "crosswalk": "docs/feature-census-world.json"
+    },
+    {
+      "owner": "ViewerCorePlugin",
+      "member": "moon_material::MoonMaterialPlugin",
+      "line": 234,
+      "disposition": "native-discovery-lead",
+      "player_facing_scope": "Moon disk, phase, horizon visibility and occlusion.",
+      "crosswalk": "docs/feature-census-world.json"
+    },
+    {
+      "owner": "ViewerCorePlugin",
+      "member": "skinned_ffxi_material::FfxiMaterialPlugin",
+      "line": 237,
+      "disposition": "related-observation",
+      "player_facing_scope": "Actor clothing, opacity and surface reflection; Selbina crystal and arrival examples exist.",
+      "crosswalk": "docs/feature-census-world.json"
+    },
+    {
+      "owner": "ViewerCorePlugin",
+      "member": "ffxi_zone_material::FfxiZoneMaterialPlugin",
+      "line": 240,
+      "disposition": "related-observation",
+      "player_facing_scope": "Masonry and canal water on the recorded route.",
+      "crosswalk": "docs/feature-census-world.json"
+    },
+    {
+      "owner": "ViewerCorePlugin",
+      "member": "ffxi_particle_material::FfxiParticleMaterialPlugin",
+      "line": 243,
+      "disposition": "related-observation",
+      "player_facing_scope": "Visual effect materials; the Home Point fixture isolates one authored effect.",
+      "crosswalk": "docs/feature-census-world.json"
+    },
+    {
+      "owner": "ViewerCorePlugin",
+      "member": "lens_flare::LensFlarePlugin",
+      "line": 245,
+      "disposition": "native-discovery-lead",
+      "player_facing_scope": "Camera-facing sun flare and occlusion by scenery.",
+      "crosswalk": "docs/feature-census-world.json"
+    },
+    {
+      "owner": "ViewerCorePlugin",
+      "member": "nameplate_final_pass::NameplateFinalPassPlugin",
+      "line": 247,
+      "disposition": "native-discovery-lead",
+      "player_facing_scope": "Final rendering of overhead names above world geometry and visual effects.",
+      "crosswalk": "docs/feature-census-roots.json"
+    },
+    {
+      "owner": "ViewerCorePlugin",
+      "member": "distortion_pass::DistortionPassPlugin",
+      "line": 250,
+      "disposition": "native-discovery-lead",
+      "player_facing_scope": "Localized screen distortion during effects.",
+      "crosswalk": "docs/feature-census-world.json"
+    },
+    {
+      "owner": "ViewerCorePlugin",
+      "member": "rumble::RumblePlugin",
+      "line": 253,
+      "disposition": "native-discovery-lead",
+      "player_facing_scope": "Controller vibration or screen shake during particle effects. Check both outputs independently.",
+      "crosswalk": "docs/feature-census-world.json"
+    },
+    {
+      "owner": "ViewerCorePlugin",
+      "member": "zone_point_lights::ZonePointLightsPlugin",
+      "line": 256,
+      "disposition": "native-discovery-lead",
+      "player_facing_scope": "Lamp illumination, flicker and scheduled visibility by location and time.",
+      "crosswalk": "docs/feature-census-world.json"
+    },
+    {
+      "owner": "ViewerCorePlugin",
+      "member": "zone_particles::ZoneParticlesPlugin",
+      "line": 259,
+      "disposition": "related-observation",
+      "player_facing_scope": "World-attached visual effects; record onset, visibility and cleanup for each distinct trigger.",
+      "crosswalk": "docs/feature-census-world.json"
+    },
+    {
+      "owner": "ViewerCorePlugin",
+      "member": "zone_doors::ZoneDoorsPlugin",
+      "line": 262,
+      "disposition": "native-discovery-lead",
+      "player_facing_scope": "Opening and closing visible doors, movement through an opening and interruption.",
+      "crosswalk": "docs/feature-census-world.json"
+    },
+    {
+      "owner": "ViewerCorePlugin",
+      "member": "elevators::ElevatorsPlugin",
+      "line": 262,
+      "disposition": "native-discovery-lead",
+      "player_facing_scope": "Lift arrival, departure and rider attachment while standing or stepping off.",
+      "crosswalk": "docs/feature-census-world.json"
+    },
+    {
+      "owner": "ViewerCorePlugin",
+      "member": "zone_sfx::ZoneSfxPlugin",
+      "line": 265,
+      "disposition": "related-observation",
+      "player_facing_scope": "Ambient zone sounds. Match location, source, volume and quiet controls.",
+      "crosswalk": "docs/feature-census-audio.json"
+    },
+    {
+      "owner": "ViewerCorePlugin",
+      "member": "celestial_particles::CelestialParticlesPlugin",
+      "line": 268,
+      "disposition": "native-discovery-lead",
+      "player_facing_scope": "Visible sun and moon elements during their movement.",
+      "crosswalk": "docs/feature-census-world.json"
+    },
+    {
+      "owner": "ViewerCorePlugin",
+      "member": "weather_particles::WeatherParticlesPlugin",
+      "line": 271,
+      "disposition": "native-discovery-lead",
+      "player_facing_scope": "Rain, snow or dust at the player position. Capture weather onset and clearing.",
+      "crosswalk": "docs/feature-census-world.json"
+    },
+    {
+      "owner": "ViewerCorePlugin",
+      "member": "zone_clouds::ZoneCloudsPlugin",
+      "line": 274,
+      "disposition": "related-observation",
+      "player_facing_scope": "Cloud cover was visible in the canal sky. Cloud layer movement and changing weather remain open.",
+      "crosswalk": "docs/feature-census-world.json"
+    },
+    {
+      "owner": "ViewerCorePlugin",
+      "member": "character_shadow::CharacterShadowPlugin",
+      "line": 277,
+      "disposition": "related-observation",
+      "player_facing_scope": "A character shadow appears in the midday canal view. Shape and time transitions need measurements.",
+      "crosswalk": "docs/feature-census-world.json"
+    },
+    {
+      "owner": "ViewerCorePlugin",
+      "member": "cutscene::CutscenePlugins",
+      "line": 279,
+      "disposition": "composition-group",
+      "player_facing_scope": "Group separates event flow, fades and HUD suppression.",
+      "crosswalk": "docs/feature-census-roots.json"
+    },
+    {
+      "owner": "ViewerCorePlugin",
+      "member": "debug_chat::DebugChatPlugin",
+      "line": 281,
+      "disposition": "host-or-enhanced",
+      "player_facing_scope": "Developer diagnostic messages.",
+      "crosswalk": "docs/feature-census-roots.json"
+    },
+    {
+      "owner": "ViewerCorePlugin",
+      "member": "entity_typography::EntityTypographyPlugin",
+      "line": 321,
+      "disposition": "native-discovery-lead",
+      "player_facing_scope": "Name size and legibility at changing distance and target state.",
+      "crosswalk": "docs/feature-census-roots.json"
+    },
+    {
+      "owner": "ViewerCorePlugin",
+      "member": "nameplate_color::NameColorPlugin",
+      "line": 322,
+      "disposition": "native-discovery-lead",
+      "player_facing_scope": "Name colors across player, party, NPC, enemy and social status.",
+      "crosswalk": "docs/feature-census-roots.json"
+    },
+    {
+      "owner": "ViewerCorePlugin",
+      "member": "nameplate_icons::NameplateIconsPlugin",
+      "line": 323,
+      "disposition": "native-discovery-lead",
+      "player_facing_scope": "Indicators alongside names. Compare visible social statuses and disabled display.",
+      "crosswalk": "docs/feature-census-roots.json"
+    },
+    {
+      "owner": "ViewerCorePlugin",
+      "member": "PickingPlugin",
+      "line": 324,
+      "disposition": "related-observation",
+      "player_facing_scope": "Resolve actor under pointer. Observe overlap, empty space and target loss.",
+      "crosswalk": "docs/feature-census-combat.json"
+    },
+    {
+      "owner": "ViewerCorePlugin",
+      "member": "CursorPlugin",
+      "line": 325,
+      "disposition": "native-discovery-lead",
+      "player_facing_scope": "Pointer graphic, contextual shape and visibility on entering and leaving world surfaces.",
+      "crosswalk": "docs/feature-census-roots.json"
+    },
+    {
+      "owner": "MapPlugins",
+      "member": "MapDataPlugin",
+      "line": 261,
+      "disposition": "shared-provider",
+      "player_facing_scope": "Shared map data for screen and overlays. Discover selectors, floors and markers from the actual screen.",
+      "crosswalk": "docs/feature-census-roots.json"
+    },
+    {
+      "owner": "MapPlugins",
+      "member": "topdown::TopdownBackendPlugin",
+      "line": 262,
+      "disposition": "host-or-enhanced",
+      "player_facing_scope": "Selectable top-down map rendering backend.",
+      "crosswalk": "docs/feature-census-roots.json"
+    },
+    {
+      "owner": "MapPlugins",
+      "member": "retail::RetailBackendPlugin",
+      "line": 263,
+      "disposition": "shared-provider",
+      "player_facing_scope": "Installed map artwork. The backend name alone gives no behavioral acceptance.",
+      "crosswalk": "docs/feature-census-roots.json"
+    },
+    {
+      "owner": "MapPlugins",
+      "member": "MinimapPlugin",
+      "line": 264,
+      "disposition": "host-or-enhanced",
+      "player_facing_scope": "Optional minimap overlay, with the observed compass separately tracked.",
+      "crosswalk": "docs/feature-census-roots.json"
+    },
+    {
+      "owner": "CutscenePlugins",
+      "member": "CutsceneEventPlugin",
+      "line": 614,
+      "disposition": "native-discovery-lead",
+      "player_facing_scope": "Event entry, progress, choice, camera control and restoration.",
+      "crosswalk": "docs/feature-census-journals.json"
+    },
+    {
+      "owner": "CutscenePlugins",
+      "member": "ScreenFadePresentationPlugin",
+      "line": 615,
+      "disposition": "native-discovery-lead",
+      "player_facing_scope": "Event fade-out and fade-in, including interrupted transitions.",
+      "crosswalk": "docs/feature-census-journals.json"
+    },
+    {
+      "owner": "CutscenePlugins",
+      "member": "CutsceneHudSuppressionPlugin",
+      "line": 616,
+      "disposition": "native-discovery-lead",
+      "player_facing_scope": "HUD visibility while a scripted scene begins, runs and ends.",
+      "crosswalk": "docs/feature-census-journals.json"
+    },
+    {
+      "owner": "WorldPlugins",
+      "member": "WalkerPlugin",
+      "line": 13,
+      "disposition": "related-observation",
+      "player_facing_scope": "On-foot movement and held input. Compare turns, interruption and blocked routes.",
+      "crosswalk": "docs/feature-census-world.json"
+    },
+    {
+      "owner": "WorldPlugins",
+      "member": "super::walker::terrain_policy::ReferenceTerrainCollisionPlugin",
+      "line": 14,
+      "disposition": "related-observation",
+      "player_facing_scope": "Curb, stairs, wall slide and inside corner; individual trace scopes apply.",
+      "crosswalk": "docs/feature-census-world.json"
+    },
+    {
+      "owner": "WorldPlugins",
+      "member": "EntityGroundingPlugin",
+      "line": 15,
+      "disposition": "related-observation",
+      "player_facing_scope": "Terrain contact for moving entities. Isolate actor class and support surface.",
+      "crosswalk": "docs/feature-census-world.json"
+    },
+    {
+      "owner": "WorldPlugins",
+      "member": "NavmeshPlugin",
+      "line": 16,
+      "disposition": "shared-provider",
+      "player_facing_scope": "Supplies navigation geometry; movement and collision have separate observations.",
+      "crosswalk": "docs/feature-census-roots.json"
+    },
+    {
+      "owner": "WorldPlugins",
+      "member": "NavmeshOverlayPlugin",
+      "line": 17,
+      "disposition": "host-or-enhanced",
+      "player_facing_scope": "Developer visualization of navigation geometry.",
+      "crosswalk": "docs/feature-census-roots.json"
+    },
+    {
+      "owner": "ClientDiagnosticsPlugins",
+      "member": "PerfInstrumentationPlugin",
+      "line": 22,
+      "disposition": "host-or-enhanced",
+      "player_facing_scope": "Host timing and performance HUD.",
+      "crosswalk": "docs/feature-census-roots.json"
+    },
+    {
+      "owner": "ClientDiagnosticsPlugins",
+      "member": "DeveloperOverlaysPlugin",
+      "line": 23,
+      "disposition": "host-or-enhanced",
+      "player_facing_scope": "Developer overlay panels and entity inspection.",
+      "crosswalk": "docs/feature-census-roots.json"
+    },
+    {
+      "owner": "ClientDiagnosticsPlugins",
+      "member": "CameraTracePlugin",
+      "line": 24,
+      "disposition": "host-or-enhanced",
+      "player_facing_scope": "Camera diagnostics for verification.",
+      "crosswalk": "docs/feature-census-roots.json"
+    },
+    {
+      "owner": "ClientDiagnosticsPlugins",
+      "member": "CaptureFacilitiesPlugin",
+      "line": 25,
+      "disposition": "host-or-enhanced",
+      "player_facing_scope": "Host screenshot and diagnostic capture.",
+      "crosswalk": "docs/feature-census-roots.json"
+    },
+    {
+      "owner": "NativeCommandMenuPlugins",
+      "member": "kuluu_render::hud::command_menu::CommandMenuPlugins",
+      "line": 20,
+      "disposition": "composition-group",
+      "player_facing_scope": "Group composes root menu model, memory and navigation.",
+      "crosswalk": "docs/feature-census-roots.json"
+    },
+    {
+      "owner": "NativeCommandMenuPlugins",
+      "member": "kuluu_render::journal_metadata::JournalMetadataPlugins",
+      "line": 21,
+      "disposition": "composition-group",
+      "player_facing_scope": "Group selects the journal metadata provider.",
+      "crosswalk": "docs/feature-census-roots.json"
+    },
+    {
+      "owner": "NativeCommandMenuPlugins",
+      "member": "NativeProviderMenuInputPlugin",
+      "line": 22,
+      "disposition": "related-observation",
+      "player_facing_scope": "Routes menu input to feature owners. Evidence belongs to each concrete provider.",
+      "crosswalk": "docs/feature-census-roots.json"
+    },
+    {
+      "owner": "NativeCommandMenuPlugins",
+      "member": "kuluu_render::hud::view_house::StoragePointerTimingPlugin",
+      "line": 23,
+      "disposition": "related-observation",
+      "player_facing_scope": "Hover and release timing during storage navigation.",
+      "crosswalk": "docs/feature-census-commerce.json"
+    },
+    {
+      "owner": "NativeCommandMenuPlugins",
+      "member": "kuluu_render::hud::view_house::ViewHousePresentationPlugin",
+      "line": 24,
+      "disposition": "related-observation",
+      "player_facing_scope": "Outside-house storage presentation, including filled and unavailable cases.",
+      "crosswalk": "docs/feature-census-commerce.json"
+    },
+    {
+      "owner": "NativeCommandMenuPlugins",
+      "member": "super::view_house::ViewHouseMenuPlugin",
+      "line": 27,
+      "disposition": "related-observation",
+      "player_facing_scope": "Route View House and honor access, source and destination rules.",
+      "crosswalk": "docs/feature-census-commerce.json"
+    },
+    {
+      "owner": "CommandMenuPlugins",
+      "member": "CommandMenuModelPlugin",
+      "line": 66,
+      "disposition": "related-observation",
+      "player_facing_scope": "Root pages, availability and explicit profile selections.",
+      "crosswalk": "docs/feature-census-roots.json"
+    },
+    {
+      "owner": "CommandMenuPlugins",
+      "member": "CommandMenuMemoryPlugin",
+      "line": 67,
+      "disposition": "related-observation",
+      "player_facing_scope": "Retained root and submenu selection.",
+      "crosswalk": "docs/feature-census-roots.json"
+    },
+    {
+      "owner": "CommandMenuPlugins",
+      "member": "super::menu_navigation::MenuNavigationPlugin",
+      "line": 68,
+      "disposition": "related-observation",
+      "player_facing_scope": "Move, accept and cancel through provider rows.",
+      "crosswalk": "docs/feature-census-roots.json"
+    },
+    {
+      "owner": "CommandMenuPlugins",
+      "member": "super::macro_menu::MacroMenuMemoryPlugin",
+      "line": 69,
+      "disposition": "related-observation",
+      "player_facing_scope": "Retained selection in the macro menu.",
+      "crosswalk": "docs/feature-census-roots.json"
+    },
+    {
+      "owner": "JournalMetadataPlugins",
+      "member": "JournalMetadataPlugin",
+      "line": 61,
+      "disposition": "shared-provider",
+      "player_facing_scope": "Supplies journal titles and descriptions; compare actual shared and category-specific screens.",
+      "crosswalk": "docs/feature-census-journals.json"
+    }
+  ],
+  "outside_composition_candidates": [
+    {
+      "area": "Appearance and player poses",
+      "binary_name_ids": [
+        "command.lockstyle",
+        "command.lockstyleset",
+        "command.displayhead",
+        "command.sitchair",
+        "command.jobemote",
+        "command.emote"
+      ],
+      "observation_needed": "Change visible gear with style lock active, sit in an unlocked chair, and exercise job-specific motion plus text modes."
+    },
+    {
+      "area": "Pets and Trusts",
+      "binary_name_ids": [
+        "command.pet",
+        "command.bstpet",
+        "command.returnfaith",
+        "command.returntrust",
+        "command.hidefaith",
+        "command.hidetrust",
+        "command.ignorepet"
+      ],
+      "observation_needed": "Summon, command, dismiss and hide each applicable companion. Verify targeting and cleanup across a real zone or party change."
+    },
+    {
+      "area": "Residential furnishing and gardening",
+      "binary_name_ids": [
+        "command.layout",
+        "command.layoutctrl",
+        "command.remodel",
+        "command.garden",
+        "command.furcc"
+      ],
+      "observation_needed": "Enter an owned residence with eligible furnishings. Open placement, rotate, preview and cancel. Capture storage restrictions and gardening stages."
+    },
+    {
+      "area": "Social state and moderation",
+      "binary_name_ids": [
+        "command.befriend",
+        "command.friendlist",
+        "command.blacklist",
+        "command.mutelist",
+        "command.seacom",
+        "command.seacomup",
+        "command.nominate",
+        "command.vote",
+        "command.volunteer",
+        "command.mentor",
+        "command.blockaid"
+      ],
+      "observation_needed": "Exercise incoming and outgoing requests, refusal, mute filtering and search comments on coordinated accounts."
+    },
+    {
+      "area": "Linkshell ownership",
+      "binary_name_ids": [
+        "command.makelinkshell",
+        "command.breaklinkshell",
+        "command.makelinkshell2",
+        "command.linkshellmes",
+        "command.linkshell2mes"
+      ],
+      "observation_needed": "Use equipped and empty slots. Check message display and restricted actions with a member versus an owner."
+    },
+    {
+      "area": "Activities and minigames",
+      "binary_name_ids": [
+        "command.dig",
+        "command.quarry",
+        "command.scout",
+        "command.sprint",
+        "command.bell"
+      ],
+      "observation_needed": "Identify each command\u2019s own eligibility context. Capture eligible action, feedback, recovery, cooldown and refusal independently."
+    }
+  ],
+  "candidate_name_source": "docs/feature-census-commands.json",
+  "supplementary_native_source": {
+    "path": "kuluu/src/view_native/slash_commands.rs",
+    "sha256": "334c66d1d8df2a7b7249de05cff397b0457d88774685eb82f5b7df779c2c9e9f",
+    "examples": [
+      "Native router includes job emotes, bells, chocobo digging and Linkshell chat.",
+      "Production selection, command parsing and reference behavior each require separate verification."
+    ]
+  },
+  "limits": [
+    "Shared bootstrap systems, plugins registered by other plugins and external crates extend beyond this declared source set.",
+    "Content-specific event scripts, gear unlocks, languages, server prerequisites and optional plugin configurations remain outside the denominator.",
+    "Original-versus-enhanced presentation can vary inside one owner. Verify the selected profile, settings and observable scenario separately."
+  ]
+}

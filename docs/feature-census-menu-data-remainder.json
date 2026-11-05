@@ -1,0 +1,1182 @@
+{
+  "schema_version": 1,
+  "batch": "D3 remainder",
+  "bead": "kuluu-next-f6s0",
+  "base_register": "docs/feature-census-menu-data.json",
+  "source_identity": {
+    "game_version": "30261006_0",
+    "root": "build/game-installs/30261006_0",
+    "hashes": {
+      "FFXiMain.dll": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "VTABLE.DAT": "58f2976f55f12a66e059f5672583e9820746ece8ef9e5f4e351ae9ca53dffde6",
+      "FTABLE.DAT": "15e834b6a0b6f9dc8ed05bd476650c6466fd61faec3834f9956047b80cbce10a"
+    }
+  },
+  "tables": {
+    "help": {
+      "file_id": 55651,
+      "path": "ROM/165/75.DAT",
+      "sha256": "9a9e84766a959ca2d5641d06f8b12aeeab8be7c8babf74bf31d958ad46139fec"
+    },
+    "labels": {
+      "file_id": 55653,
+      "path": "ROM/165/77.DAT",
+      "sha256": "4e188fbceba49f20cc67ee8b6cf388cfc1d93abdd00ccf756dd9a4e5a8dab06d"
+    }
+  },
+  "ranges": "Zero-based inclusive record ordinals. Each table has its own numbering. Positions in the original 27 family groups are excluded.",
+  "counts": {
+    "help": {
+      "total_records": 1099,
+      "nonempty": 1098,
+      "previously_assigned": 485,
+      "newly_assigned": 613,
+      "unassigned_nonempty": 0
+    },
+    "labels": {
+      "total_records": 526,
+      "nonempty": 454,
+      "previously_assigned": 361,
+      "newly_assigned": 93,
+      "unassigned_nonempty": 0
+    }
+  },
+  "groups": [
+    {
+      "id": "inventory.selection-use-sort",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          3,
+          6
+        ],
+        [
+          26,
+          26
+        ],
+        [
+          242,
+          242
+        ],
+        [
+          268,
+          271
+        ],
+        [
+          324,
+          324
+        ],
+        [
+          671,
+          672
+        ],
+        [
+          988,
+          989
+        ]
+      ],
+      "labels": [
+        [
+          52,
+          52
+        ],
+        [
+          61,
+          62
+        ]
+      ]
+    },
+    {
+      "id": "combat.magic-and-ability-reorder",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          8,
+          11
+        ],
+        [
+          346,
+          347
+        ],
+        [
+          354,
+          354
+        ],
+        [
+          508,
+          508
+        ],
+        [
+          589,
+          589
+        ]
+      ],
+      "labels": []
+    },
+    {
+      "id": "storage.containers-and-access",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          12,
+          13
+        ],
+        [
+          41,
+          42
+        ],
+        [
+          99,
+          99
+        ],
+        [
+          348,
+          349
+        ],
+        [
+          355,
+          355
+        ],
+        [
+          471,
+          471
+        ],
+        [
+          633,
+          633
+        ],
+        [
+          638,
+          638
+        ],
+        [
+          640,
+          642
+        ],
+        [
+          656,
+          656
+        ],
+        [
+          680,
+          680
+        ],
+        [
+          682,
+          682
+        ],
+        [
+          714,
+          714
+        ],
+        [
+          801,
+          802
+        ],
+        [
+          933,
+          935
+        ],
+        [
+          990,
+          992
+        ],
+        [
+          1058,
+          1061
+        ]
+      ],
+      "labels": [
+        [
+          46,
+          47
+        ]
+      ]
+    },
+    {
+      "id": "party.members-and-alliance",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          15,
+          15
+        ],
+        [
+          97,
+          97
+        ],
+        [
+          107,
+          107
+        ],
+        [
+          326,
+          326
+        ],
+        [
+          428,
+          428
+        ],
+        [
+          653,
+          654
+        ]
+      ],
+      "labels": []
+    },
+    {
+      "id": "search.criteria-and-comments",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          16,
+          16
+        ],
+        [
+          19,
+          21
+        ],
+        [
+          98,
+          98
+        ],
+        [
+          109,
+          142
+        ],
+        [
+          313,
+          313
+        ],
+        [
+          328,
+          328
+        ],
+        [
+          418,
+          421
+        ],
+        [
+          425,
+          425
+        ],
+        [
+          429,
+          463
+        ],
+        [
+          616,
+          625
+        ],
+        [
+          634,
+          636
+        ],
+        [
+          657,
+          658
+        ],
+        [
+          681,
+          681
+        ],
+        [
+          691,
+          692
+        ],
+        [
+          821,
+          828
+        ],
+        [
+          884,
+          884
+        ],
+        [
+          908,
+          908
+        ]
+      ],
+      "labels": []
+    },
+    {
+      "id": "chat.mode-and-private-input",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          18,
+          18
+        ],
+        [
+          22,
+          23
+        ],
+        [
+          105,
+          105
+        ],
+        [
+          426,
+          426
+        ],
+        [
+          595,
+          595
+        ]
+      ],
+      "labels": []
+    },
+    {
+      "id": "combat.category-actions-and-targeting",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          24,
+          25
+        ],
+        [
+          30,
+          33
+        ],
+        [
+          37,
+          37
+        ],
+        [
+          46,
+          46
+        ],
+        [
+          79,
+          79
+        ],
+        [
+          81,
+          81
+        ],
+        [
+          276,
+          276
+        ],
+        [
+          279,
+          282
+        ],
+        [
+          303,
+          307
+        ],
+        [
+          323,
+          323
+        ],
+        [
+          325,
+          325
+        ],
+        [
+          353,
+          353
+        ],
+        [
+          359,
+          360
+        ],
+        [
+          501,
+          504
+        ],
+        [
+          506,
+          507
+        ],
+        [
+          513,
+          514
+        ],
+        [
+          807,
+          807
+        ],
+        [
+          909,
+          909
+        ]
+      ],
+      "labels": []
+    },
+    {
+      "id": "menu-data.job-commands",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          505,
+          505
+        ]
+      ],
+      "labels": []
+    },
+    {
+      "id": "treasure.lot-pass-acquisition",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          27,
+          28
+        ],
+        [
+          300,
+          302
+        ],
+        [
+          922,
+          922
+        ]
+      ],
+      "labels": []
+    },
+    {
+      "id": "equipment.inspect-slots-and-containers",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          29,
+          29
+        ],
+        [
+          108,
+          108
+        ],
+        [
+          243,
+          258
+        ],
+        [
+          322,
+          322
+        ],
+        [
+          644,
+          644
+        ],
+        [
+          803,
+          804
+        ],
+        [
+          969,
+          969
+        ],
+        [
+          993,
+          995
+        ],
+        [
+          1062,
+          1065
+        ]
+      ],
+      "labels": [
+        [
+          0,
+          42
+        ]
+      ]
+    },
+    {
+      "id": "fishing.cast",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          34,
+          34
+        ],
+        [
+          361,
+          361
+        ]
+      ],
+      "labels": []
+    },
+    {
+      "id": "travel.chocobo-dig-and-mount",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          35,
+          36
+        ],
+        [
+          39,
+          39
+        ],
+        [
+          77,
+          77
+        ],
+        [
+          103,
+          104
+        ],
+        [
+          106,
+          106
+        ],
+        [
+          996,
+          999
+        ]
+      ],
+      "labels": []
+    },
+    {
+      "id": "trade.target-and-exchange",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          38,
+          38
+        ],
+        [
+          45,
+          45
+        ],
+        [
+          327,
+          327
+        ]
+      ],
+      "labels": [
+        [
+          45,
+          45
+        ]
+      ]
+    },
+    {
+      "id": "map.scan-marker-track",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          40,
+          40
+        ],
+        [
+          308,
+          312
+        ],
+        [
+          314,
+          316
+        ],
+        [
+          332,
+          332
+        ],
+        [
+          690,
+          690
+        ]
+      ],
+      "labels": []
+    },
+    {
+      "id": "status.job-change-and-profile",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          43,
+          43
+        ],
+        [
+          273,
+          275
+        ],
+        [
+          321,
+          321
+        ],
+        [
+          351,
+          351
+        ],
+        [
+          480,
+          484
+        ]
+      ],
+      "labels": [
+        [
+          86,
+          90
+        ]
+      ]
+    },
+    {
+      "id": "menu-data.pol-social",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          44,
+          44
+        ],
+        [
+          167,
+          168
+        ],
+        [
+          592,
+          593
+        ]
+      ],
+      "labels": []
+    },
+    {
+      "id": "mentor.interaction",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          601,
+          601
+        ]
+      ],
+      "labels": []
+    },
+    {
+      "id": "vendor.buy-sell-and-guild",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          47,
+          48
+        ],
+        [
+          51,
+          51
+        ],
+        [
+          464,
+          467
+        ]
+      ],
+      "labels": []
+    },
+    {
+      "id": "delivery.send-receive-return",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          52,
+          53
+        ],
+        [
+          350,
+          350
+        ],
+        [
+          377,
+          378
+        ],
+        [
+          380,
+          383
+        ],
+        [
+          416,
+          416
+        ],
+        [
+          485,
+          486
+        ],
+        [
+          715,
+          716
+        ]
+      ],
+      "labels": []
+    },
+    {
+      "id": "config.chat-filters",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          82,
+          95
+        ],
+        [
+          182,
+          182
+        ],
+        [
+          227,
+          227
+        ],
+        [
+          594,
+          594
+        ],
+        [
+          1088,
+          1090
+        ]
+      ],
+      "labels": []
+    },
+    {
+      "id": "config.keyboard-mouse-controller",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          143,
+          154
+        ],
+        [
+          169,
+          171
+        ],
+        [
+          210,
+          211
+        ],
+        [
+          213,
+          225
+        ],
+        [
+          231,
+          231
+        ],
+        [
+          277,
+          278
+        ],
+        [
+          628,
+          630
+        ],
+        [
+          686,
+          686
+        ],
+        [
+          986,
+          986
+        ],
+        [
+          1092,
+          1092
+        ]
+      ],
+      "labels": []
+    },
+    {
+      "id": "config.gameplay",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          155,
+          156
+        ],
+        [
+          226,
+          226
+        ]
+      ],
+      "labels": []
+    },
+    {
+      "id": "config.audio",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          157,
+          160
+        ]
+      ],
+      "labels": []
+    },
+    {
+      "id": "config.graphics-effects-and-camera",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          161,
+          166
+        ],
+        [
+          172,
+          181
+        ],
+        [
+          206,
+          209
+        ],
+        [
+          212,
+          212
+        ],
+        [
+          599,
+          599
+        ],
+        [
+          696,
+          697
+        ],
+        [
+          712,
+          713
+        ],
+        [
+          917,
+          918
+        ],
+        [
+          929,
+          930
+        ],
+        [
+          942,
+          949
+        ]
+      ],
+      "labels": []
+    },
+    {
+      "id": "config.disconnect",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          183,
+          183
+        ]
+      ],
+      "labels": []
+    },
+    {
+      "id": "config.log-windows-and-transcript",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          184,
+          205
+        ],
+        [
+          229,
+          229
+        ],
+        [
+          239,
+          239
+        ],
+        [
+          298,
+          298
+        ],
+        [
+          683,
+          685
+        ],
+        [
+          710,
+          711
+        ],
+        [
+          894,
+          907
+        ],
+        [
+          910,
+          911
+        ],
+        [
+          914,
+          915
+        ],
+        [
+          924,
+          925
+        ],
+        [
+          1091,
+          1091
+        ]
+      ],
+      "labels": []
+    },
+    {
+      "id": "config.categories-and-help",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          230,
+          230
+        ],
+        [
+          232,
+          233
+        ],
+        [
+          916,
+          916
+        ],
+        [
+          985,
+          985
+        ]
+      ],
+      "labels": []
+    },
+    {
+      "id": "config.font-colors",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          228,
+          228
+        ],
+        [
+          234,
+          238
+        ],
+        [
+          488,
+          491
+        ]
+      ],
+      "labels": []
+    },
+    {
+      "id": "macro.books-sets-lines-and-palette",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          317,
+          320
+        ],
+        [
+          473,
+          473
+        ],
+        [
+          659,
+          665
+        ],
+        [
+          668,
+          670
+        ],
+        [
+          687,
+          689
+        ]
+      ],
+      "labels": []
+    },
+    {
+      "id": "menu-data.linkshell",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          329,
+          329
+        ]
+      ],
+      "labels": [
+        [
+          85,
+          85
+        ]
+      ]
+    },
+    {
+      "id": "region.control-map",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          331,
+          331
+        ]
+      ],
+      "labels": []
+    },
+    {
+      "id": "menu-data.auction-variants",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          495,
+          500
+        ],
+        [
+          509,
+          512
+        ],
+        [
+          515,
+          527
+        ],
+        [
+          529,
+          588
+        ],
+        [
+          652,
+          652
+        ],
+        [
+          655,
+          655
+        ]
+      ],
+      "labels": []
+    },
+    {
+      "id": "journal.missions-quests-and-key-items",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          468,
+          470
+        ]
+      ],
+      "labels": [
+        [
+          54,
+          60
+        ]
+      ]
+    },
+    {
+      "id": "help-desk.troubleshooting",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          475,
+          475
+        ]
+      ],
+      "labels": []
+    },
+    {
+      "id": "clock.time-and-play-duration",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          476,
+          477
+        ]
+      ],
+      "labels": []
+    },
+    {
+      "id": "menu-data.session-recovery",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          478,
+          479
+        ],
+        [
+          614,
+          614
+        ],
+        [
+          631,
+          632
+        ]
+      ],
+      "labels": []
+    },
+    {
+      "id": "menu-data.synthesis",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          492,
+          494
+        ]
+      ],
+      "labels": []
+    },
+    {
+      "id": "config.root-entry",
+      "classification": "workflow candidate",
+      "help": [
+        [
+          474,
+          474
+        ]
+      ],
+      "labels": []
+    },
+    {
+      "id": "ui.confirm-cancel-sort",
+      "classification": "common UI scaffolding",
+      "help": [
+        [
+          80,
+          80
+        ],
+        [
+          379,
+          379
+        ],
+        [
+          487,
+          487
+        ]
+      ],
+      "labels": [
+        [
+          43,
+          44
+        ]
+      ]
+    },
+    {
+      "id": "ui.unresolved-tokens",
+      "classification": "undecidable caller",
+      "help": [
+        [
+          78,
+          78
+        ],
+        [
+          100,
+          102
+        ],
+        [
+          352,
+          352
+        ],
+        [
+          358,
+          358
+        ]
+      ],
+      "labels": [
+        [
+          63,
+          83
+        ],
+        [
+          91,
+          97
+        ],
+        [
+          444,
+          444
+        ]
+      ]
+    }
+  ],
+  "limits": [
+    "Assignments classify text by visible subject. A token can be reused by several callers. Availability, exact entry points, live effects and completion remain unverified.",
+    "The undecidable group retains context-free nation names, family and attack-type labels, abbreviations, punctuation, templates and a placeholder. No menu owner follows from proximity alone.",
+    "Generic yes, no, cancel and sort prompts count as shared UI scaffolding.",
+    "Nearest candidate families are discovery leads. These rows can represent old platform options or dormant localization."
+  ],
+  "comparison": "Require an identified October call site or pinned menu observation before implementing a semantic branch. Reconcile the visible label, parent, input and outcome."
+}

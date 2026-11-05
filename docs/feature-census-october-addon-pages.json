@@ -1,0 +1,524 @@
+{
+  "schema_version": 1,
+  "batch": "O3",
+  "scope": "Compare two October Readability routes, the mission category selector and direct /mission. Current and Completed contents depend on the fixture.",
+  "identity": "artifacts/feature-census-o3/identity.json",
+  "effective_settings": "artifacts/feature-census-o3/effective-settings.json",
+  "source_actions": "artifacts/feature-census-o3/actions.jsonl",
+  "build": "30261006_0",
+  "route": "After returning from Promathia, move down four category rows and open Add-ons. Press Right twelve times, then Escape twice.",
+  "counts": {
+    "distinct_headers": 13,
+    "right_transitions": 12,
+    "current_mission_rows": 7,
+    "current_empty_rows": 4,
+    "current_restrictions": 2,
+    "nonempty_completed_pages": 1
+  },
+  "pages": [
+    {
+      "step": 0,
+      "header": "Rhapsodies of Vana'diel",
+      "current_row": "Rhapsodies of Vana'diel",
+      "current_kind": "mission",
+      "completed_row": "No completed missions.",
+      "frame": "artifacts/feature-census-o3/addons0.png",
+      "sha256": "d64c0f1c34561ee2d66e002e3224e3cb11c8fbdad9a8b77c614ad9e8468fbe62",
+      "keys": [
+        "down",
+        "down",
+        "down",
+        "down",
+        "enter"
+      ],
+      "before": "missionm",
+      "after": "miss00"
+    },
+    {
+      "step": 1,
+      "header": "A Crystalline Prophecy",
+      "current_row": "A Crystalline Prophecy",
+      "current_kind": "mission",
+      "completed_row": "No completed missions.",
+      "frame": "artifacts/feature-census-o3/addons1.png",
+      "sha256": "aa87f39021253ab1f15136f5fca88ab885135144cdd79f584d2a06014827cdde",
+      "keys": [
+        "right"
+      ],
+      "before": "miss00",
+      "after": "miss00"
+    },
+    {
+      "step": 2,
+      "header": "A Moogle Kupo d'Etat",
+      "current_row": "A Moogle Kupo d'Etat",
+      "current_kind": "mission",
+      "completed_row": "No completed missions.",
+      "frame": "artifacts/feature-census-o3/addons2.png",
+      "sha256": "4dcc840f6386623b3d406375bca1c31e4fc18d5058919a22ab01dc3710540963",
+      "keys": [
+        "right"
+      ],
+      "before": "miss00",
+      "after": "miss00"
+    },
+    {
+      "step": 3,
+      "header": "A Shantotto Ascension",
+      "current_row": "A Shantotto Ascension",
+      "current_kind": "mission",
+      "completed_row": "No completed missions.",
+      "frame": "artifacts/feature-census-o3/addons3.png",
+      "sha256": "952d8fa963a6213b08e9088e1163c066303097f21fafe6a0b43beb1a9132d390",
+      "keys": [
+        "right"
+      ],
+      "before": "miss00",
+      "after": "miss00"
+    },
+    {
+      "step": 4,
+      "header": "San d'Oria",
+      "current_row": "No current missions.",
+      "current_kind": "empty",
+      "completed_row": "No completed missions.",
+      "frame": "artifacts/feature-census-o3/addons4.png",
+      "sha256": "e0e531820eed55ab1d4f401ec5755dbaeb42955073eaf5d5fa5eee1fbecc7e47",
+      "keys": [
+        "right"
+      ],
+      "before": "miss00",
+      "after": "miss00"
+    },
+    {
+      "step": 5,
+      "header": "Bastok",
+      "current_row": "Not allowed under current allegiance.",
+      "current_kind": "allegiance restriction",
+      "completed_row": "No completed missions.",
+      "frame": "artifacts/feature-census-o3/addons5.png",
+      "sha256": "6c73700498f6d37f8e9fe9ddb16521a7a445fccd9fbc3496d30da7214181bac6",
+      "keys": [
+        "right"
+      ],
+      "before": "miss00",
+      "after": "miss00"
+    },
+    {
+      "step": 6,
+      "header": "Windurst",
+      "current_row": "Not allowed under current allegiance.",
+      "current_kind": "allegiance restriction",
+      "completed_row": "No completed missions.",
+      "frame": "artifacts/feature-census-o3/addons6.png",
+      "sha256": "f5955bbea8ba7a810a46d3db9ee95fb9c9db1857619c556e10814e1ea59b303f",
+      "keys": [
+        "right"
+      ],
+      "before": "miss00",
+      "after": "miss00"
+    },
+    {
+      "step": 7,
+      "header": "Rise of the Zilart",
+      "current_row": "No current missions.",
+      "current_kind": "empty",
+      "completed_row": "No completed missions.",
+      "frame": "artifacts/feature-census-o3/addons7.png",
+      "sha256": "7de874ed8e794c896fc2d9926390572d4218780341f11fbd94919c80845a186f",
+      "keys": [
+        "right"
+      ],
+      "before": "miss00",
+      "after": "miss00"
+    },
+    {
+      "step": 8,
+      "header": "Chains of Promathia",
+      "current_row": "Ancient Flames Beckon",
+      "current_kind": "mission",
+      "completed_row": "Ancient Flames Beckon",
+      "frame": "artifacts/feature-census-o3/addons8.png",
+      "sha256": "f09024b6db8b8eb3903d2034ae861991697f427b74de6045eb3b9d7bcf7a3cec",
+      "keys": [
+        "right"
+      ],
+      "before": "miss00",
+      "after": "miss00"
+    },
+    {
+      "step": 9,
+      "header": "Assault",
+      "current_row": "No current missions.",
+      "current_kind": "empty",
+      "completed_row": "No completed missions.",
+      "frame": "artifacts/feature-census-o3/addons9.png",
+      "sha256": "5702d52353bdc2ace6e67df12d7159c69d3c76105f7d8a1bd8c42008cb8300cd",
+      "keys": [
+        "right"
+      ],
+      "before": "miss00",
+      "after": "miss00"
+    },
+    {
+      "step": 10,
+      "header": "Treasures of Aht Urhgan",
+      "current_row": "Land of Sacred Serpents",
+      "current_kind": "mission",
+      "completed_row": "No completed missions.",
+      "frame": "artifacts/feature-census-o3/addons10.png",
+      "sha256": "7a5abf3927d0dc31178739cb3c14f164c467ad549decebef54ad9ac4bab549d9",
+      "keys": [
+        "right"
+      ],
+      "before": "miss00",
+      "after": "miss00"
+    },
+    {
+      "step": 11,
+      "header": "Campaign",
+      "current_row": "No current missions.",
+      "current_kind": "empty",
+      "completed_row": "No completed missions.",
+      "frame": "artifacts/feature-census-o3/addons11.png",
+      "sha256": "a47551699407c3b142c44f4ef7ce3237c8587160fed9d79e416e35294a693bfb",
+      "keys": [
+        "right"
+      ],
+      "before": "miss00",
+      "after": "miss00"
+    },
+    {
+      "step": 12,
+      "header": "Wings of the Goddess",
+      "current_row": "Cavernous Maws",
+      "current_kind": "mission",
+      "completed_row": "No completed missions.",
+      "frame": "artifacts/feature-census-o3/addons12.png",
+      "sha256": "7d618e33d2347d4ebeed3524ae051439df52ad71b12c7cafc9bf89cc85390880",
+      "keys": [
+        "right"
+      ],
+      "before": "miss00",
+      "after": "miss00"
+    }
+  ],
+  "chrome": "Page arrows flank the header. The Current row starts selected, including placeholder and allegiance messages. Completed appears below.",
+  "return_sequence": [
+    {
+      "result": "Category selector with Add-ons highlighted, even after viewing Wings of the Goddess.",
+      "frame": "artifacts/feature-census-o3/addons-parent.png",
+      "sha256": "22ee393c7bb6705e216d8a442482aa5f862fc3a47821713562b116aa2a8cc9af",
+      "keys": [
+        "escape"
+      ],
+      "before": "miss00",
+      "after": "missionm"
+    },
+    {
+      "result": "Commands page two with Missions highlighted.",
+      "frame": "artifacts/feature-census-o3/addons-root.png",
+      "sha256": "a944665e6d5e646e6669f9ada7ae92cc00e73cd86d56b09b48e08de15e549cb5",
+      "keys": [
+        "escape"
+      ],
+      "before": "missionm",
+      "after": "socialme"
+    }
+  ],
+  "historical_comparison": {
+    "source": "docs/feature-census-journals.json",
+    "confirmed": [
+      "journal.page-addons",
+      "journal.page-addon-right"
+    ],
+    "extension": "The third and fourth pages are Moogle and Shantotto. Right then crosses into the nations, other expansions and mission systems while Add-ons remains the parent."
+  },
+  "wrap": "Direct /mission opens San d’Oria. Fourteen consecutive Right inputs return to San d’Oria. Three more repeat Bastok, Windurst and Rise of the Zilart.",
+  "acceptance": "Require exact per-route headers, ordered rows, Current cursor and Escape destination. Direct Right wraps on input 14 and continues in order.",
+  "limits": [
+    "Mission titles and completion lists depend on the character. The two allegiance messages were observed on one character.",
+    "The horizontal trace never activated a row. Mission acceptance, objectives, progress and rewards require separate observable contracts.",
+    "Leftward cycle, wrap from other fixtures, pointer arrows and retained selection when reentering need separate trials."
+  ],
+  "direct_route": {
+    "input": "From the world, send /mission. The driver then records the settled frame before any navigation key.",
+    "input_provenance": "artifacts/feature-census-o3/observe.py",
+    "sidebar": "Direct entry shows the mission pane without the category selector or Commands menu.",
+    "counts": {
+      "frames": 18,
+      "right_transitions": 17,
+      "distinct_headers": 14,
+      "first_repeated_header_index": 14
+    },
+    "ordered_frames": [
+      {
+        "step": 0,
+        "header": "San d'Oria",
+        "current_row": "No current missions.",
+        "current_kind": "empty",
+        "completed_row": "No completed missions.",
+        "frame": "artifacts/feature-census-o3/direct-mission.png",
+        "sha256": "612f7ab2e443b899230930bfd77e0d6a0672efb2240540d83d345f0b5a5d1642",
+        "keys": [],
+        "before": "miss00",
+        "after": "miss00"
+      },
+      {
+        "step": 1,
+        "header": "Bastok",
+        "current_row": "Not allowed under current allegiance.",
+        "current_kind": "allegiance restriction",
+        "completed_row": "No completed missions.",
+        "frame": "artifacts/feature-census-o3/direct-cycle1.png",
+        "sha256": "7e2ea2547c03c33b3e541c877a0c841fef525c02e933a61734330793c6520c87",
+        "keys": [
+          "right"
+        ],
+        "before": "miss00",
+        "after": "miss00"
+      },
+      {
+        "step": 2,
+        "header": "Windurst",
+        "current_row": "Not allowed under current allegiance.",
+        "current_kind": "allegiance restriction",
+        "completed_row": "No completed missions.",
+        "frame": "artifacts/feature-census-o3/direct-cycle2.png",
+        "sha256": "f77a7ec277fa981a1e38e1ef80ad8196be76a5d580a19b562f0fbd3c7d777e37",
+        "keys": [
+          "right"
+        ],
+        "before": "miss00",
+        "after": "miss00"
+      },
+      {
+        "step": 3,
+        "header": "Rise of the Zilart",
+        "current_row": "No current missions.",
+        "current_kind": "empty",
+        "completed_row": "No completed missions.",
+        "frame": "artifacts/feature-census-o3/direct-cycle3.png",
+        "sha256": "06d83ccda5f44ca98550dc392a22d9968c77082d82ebc3185d1129dc6e91d1e4",
+        "keys": [
+          "right"
+        ],
+        "before": "miss00",
+        "after": "miss00"
+      },
+      {
+        "step": 4,
+        "header": "Chains of Promathia",
+        "current_row": "Ancient Flames Beckon",
+        "current_kind": "mission",
+        "completed_row": "Ancient Flames Beckon",
+        "frame": "artifacts/feature-census-o3/direct-cycle4.png",
+        "sha256": "278a32fc8da03250b559e85b005625347d1e24f80b588867dd0b1b7dd7ea14cc",
+        "keys": [
+          "right"
+        ],
+        "before": "miss00",
+        "after": "miss00"
+      },
+      {
+        "step": 5,
+        "header": "Assault",
+        "current_row": "No current missions.",
+        "current_kind": "empty",
+        "completed_row": "No completed missions.",
+        "frame": "artifacts/feature-census-o3/direct-cycle5.png",
+        "sha256": "b9c25774e7002452732bb0d99b0c94e9316215afc2167662cb9da6fc3898e75b",
+        "keys": [
+          "right"
+        ],
+        "before": "miss00",
+        "after": "miss00"
+      },
+      {
+        "step": 6,
+        "header": "Treasures of Aht Urhgan",
+        "current_row": "Land of Sacred Serpents",
+        "current_kind": "mission",
+        "completed_row": "No completed missions.",
+        "frame": "artifacts/feature-census-o3/direct-cycle6.png",
+        "sha256": "e99cb8f71932a2e7928f33ae834ef1e6c7171d05fbfa146857b2a73260dd34f3",
+        "keys": [
+          "right"
+        ],
+        "before": "miss00",
+        "after": "miss00"
+      },
+      {
+        "step": 7,
+        "header": "Campaign",
+        "current_row": "No current missions.",
+        "current_kind": "empty",
+        "completed_row": "No completed missions.",
+        "frame": "artifacts/feature-census-o3/direct-cycle7.png",
+        "sha256": "8ae737beac51a63cb83ab0e2a6ca52789deefe8f0f427ed6e2302f35d54428fe",
+        "keys": [
+          "right"
+        ],
+        "before": "miss00",
+        "after": "miss00"
+      },
+      {
+        "step": 8,
+        "header": "Wings of the Goddess",
+        "current_row": "Cavernous Maws",
+        "current_kind": "mission",
+        "completed_row": "No completed missions.",
+        "frame": "artifacts/feature-census-o3/direct-cycle8.png",
+        "sha256": "ecf4bbb65a46d09aad1899a5bb6554385557fd4cda7cf28b9317daf2b9a25a35",
+        "keys": [
+          "right"
+        ],
+        "before": "miss00",
+        "after": "miss00"
+      },
+      {
+        "step": 9,
+        "header": "Seekers of Adoulin",
+        "current_row": "Rumors from the West",
+        "current_kind": "mission",
+        "completed_row": "The Sacred City of Adoulin",
+        "frame": "artifacts/feature-census-o3/direct-cycle9.png",
+        "sha256": "0e082eb82b7aada776592cce7c6f92b039317c705245751d21df48c0efd9a70b",
+        "keys": [
+          "right"
+        ],
+        "before": "miss00",
+        "after": "miss00"
+      },
+      {
+        "step": 10,
+        "header": "Rhapsodies of Vana'diel",
+        "current_row": "Rhapsodies of Vana'diel",
+        "current_kind": "mission",
+        "completed_row": "No completed missions.",
+        "frame": "artifacts/feature-census-o3/direct-cycle10.png",
+        "sha256": "67b3ccdb5f6c8e5037c2ec2404a13c1d7c245a5aa7114e119d35ab6547ee37df",
+        "keys": [
+          "right"
+        ],
+        "before": "miss00",
+        "after": "miss00"
+      },
+      {
+        "step": 11,
+        "header": "A Crystalline Prophecy",
+        "current_row": "A Crystalline Prophecy",
+        "current_kind": "mission",
+        "completed_row": "No completed missions.",
+        "frame": "artifacts/feature-census-o3/direct-cycle11.png",
+        "sha256": "aeb2c6c6302ea91b8b6a6206e6d764b14b35505f0e55bf7d07d68a337b66d99c",
+        "keys": [
+          "right"
+        ],
+        "before": "miss00",
+        "after": "miss00"
+      },
+      {
+        "step": 12,
+        "header": "A Moogle Kupo d'Etat",
+        "current_row": "A Moogle Kupo d'Etat",
+        "current_kind": "mission",
+        "completed_row": "No completed missions.",
+        "frame": "artifacts/feature-census-o3/direct-cycle12.png",
+        "sha256": "dd32098f1f1926e861f525278b81aa3903baf369e57b16bb53a3256da9ffab5c",
+        "keys": [
+          "right"
+        ],
+        "before": "miss00",
+        "after": "miss00"
+      },
+      {
+        "step": 13,
+        "header": "A Shantotto Ascension",
+        "current_row": "A Shantotto Ascension",
+        "current_kind": "mission",
+        "completed_row": "No completed missions.",
+        "frame": "artifacts/feature-census-o3/direct-cycle13.png",
+        "sha256": "25c9c655d735cfb171c5d5c248884f67999e64f57b1e7645eb78887de68ec02f",
+        "keys": [
+          "right"
+        ],
+        "before": "miss00",
+        "after": "miss00"
+      },
+      {
+        "step": 14,
+        "header": "San d'Oria",
+        "current_row": "No current missions.",
+        "current_kind": "empty",
+        "completed_row": "No completed missions.",
+        "frame": "artifacts/feature-census-o3/direct-cycle14.png",
+        "sha256": "834312b77f260540d3eaff5ea403df41f5acc23c324a3a10528233a3fbc71b82",
+        "keys": [
+          "right"
+        ],
+        "before": "miss00",
+        "after": "miss00"
+      },
+      {
+        "step": 15,
+        "header": "Bastok",
+        "current_row": "Not allowed under current allegiance.",
+        "current_kind": "allegiance restriction",
+        "completed_row": "No completed missions.",
+        "frame": "artifacts/feature-census-o3/direct-cycle15.png",
+        "sha256": "3ff1e5295150dd56c5ac7e608fbcd0ae399a506b24b8050f158cd3868ad933d1",
+        "keys": [
+          "right"
+        ],
+        "before": "miss00",
+        "after": "miss00"
+      },
+      {
+        "step": 16,
+        "header": "Windurst",
+        "current_row": "Not allowed under current allegiance.",
+        "current_kind": "allegiance restriction",
+        "completed_row": "No completed missions.",
+        "frame": "artifacts/feature-census-o3/direct-cycle16.png",
+        "sha256": "63b27a2dbf393d309af18e329a8505debd5c1ac6a469473ef6f546d340844af8",
+        "keys": [
+          "right"
+        ],
+        "before": "miss00",
+        "after": "miss00"
+      },
+      {
+        "step": 17,
+        "header": "Rise of the Zilart",
+        "current_row": "No current missions.",
+        "current_kind": "empty",
+        "completed_row": "No completed missions.",
+        "frame": "artifacts/feature-census-o3/direct-cycle17.png",
+        "sha256": "ab94b6aa2b58446af26d6b6f822736b937a642dd73cb6b2c7299f1ecd8fc0381",
+        "keys": [
+          "right"
+        ],
+        "before": "miss00",
+        "after": "miss00"
+      }
+    ],
+    "escape": {
+      "result": "Returns directly from Rise of the Zilart to the world.",
+      "frame": "artifacts/feature-census-o3/cycle-exit.png",
+      "sha256": "3bf74519fbf92b8fbd1518eb1203ca36e33e642d332f3785ce98a37f87161ac3",
+      "keys": [
+        "escape"
+      ],
+      "before": "miss00",
+      "after": ""
+    }
+  },
+  "cross_route": {
+    "direct_range_0_to_8": "Matches Add-ons steps 4–12, San d’Oria through Wings.",
+    "direct_range_10_to_13": "Matches Add-ons steps 0–3, Rhapsodies through Shantotto.",
+    "direct_range_14_to_17": "Repeats Add-ons steps 4–7 after direct-route wrap.",
+    "evidence": "Shared headers, Current and Completed text, order and Current cursor agree. Each route has its own uninterrupted trace and Escape destination.",
+    "limit": "Add-ons steps 0–12 stop at Wings. The Wings → Adoulin → Rhapsodies segment was exercised only via direct /mission."
+  }
+}
