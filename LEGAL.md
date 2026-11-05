@@ -1,155 +1,156 @@
-# Legal notice & attribution
+# Legal notice and attribution
 
-Kuluu is a **fan-made, non-commercial game-preservation project**. This file
-documents what Kuluu is (and is not), how it avoids redistributing copyrighted
-material, the licenses it operates under, and credit to the upstream projects it
-builds on. It is informational, not legal advice.
+Kuluu develops a modern FINAL FANTASY XI client using a pinned executable reference.
+This notice records project licensing, retained inputs, historical attribution, and unresolved provenance.
+It does not certify legal compliance, distribution rights, or a clean-room process.
 
-## 1. No affiliation; trademarks
+## 1. Affiliation and marks
 
-FINAL FANTASY, FINAL FANTASY XI, FFXI, Vana'diel, PlayOnline, and all related
-characters, music, art, names, and marks are trademarks and copyrights of
-**Square Enix Holdings Co., Ltd.** Kuluu is an independent project with **no
-affiliation with, sponsorship by, or endorsement from Square Enix**. Those
-marks are used only nominatively, to describe what Kuluu is compatible with.
+Kuluu has no affiliation with, sponsorship by, or endorsement from Square Enix.
+FINAL FANTASY XI, PlayOnline, and related names identify the game and services under study.
+Their use does not transfer ownership of those marks or associated material.
 
-If you enjoy FINAL FANTASY XI, please support the official service.
+## 2. Local game files and embedded inputs
 
-## 2. No game assets are redistributed
+The native renderer reads game DAT files from a local installation supplied by the user.
+The launcher's default installation directory is outside this repository; an explicit game path can select another location.
+See the [README](README.md) for installation instructions.
+Use an installation you are authorized to use.
 
-Kuluu ships **zero** Square Enix game content. It contains no model, texture,
-audio, animation, map, or other asset extracted from the FINAL FANTASY XI
-client, and none has ever entered this repository's git history.
+Compiled artifacts also embed vendored tables and catalog strings described below.
+Some inputs are copied unchanged; others become generated Rust constants or binary tables.
+An input's presence in a community repository does not establish its authorship or distribution rights.
+This review does not establish that all repository history or release artifacts exclude game-derived material.
 
-To run the renderer you must supply your own **legitimately obtained** retail
-install (HorizonXI, a PlayOnline install, etc.). Kuluu reads those DAT files
-from your local disk at runtime; it never bundles, hosts, uploads, or
-redistributes them. They live in your user data directory (`kuluu/installs/`),
-outside the repository. See the README's "Getting the game files" section.
+## 3. Project license
 
-### Build-time derived constants are not game content
+The workspace declares **GPL-3.0-or-later** for Kuluu's code.
+See [LICENSE](LICENSE) for the GNU General Public License text and warranty terms.
+Build inputs, dependencies, fonts, and retained reference code have separate licenses and notices.
+The workspace declaration does not establish rights to distribute every input or derived artifact.
 
-Some crates translate small, factual tables out of **open-source community
-projects** (not out of SE asset files) at build time, baking the *values* into
-the compiled binary as Rust constants. No copyrighted asset bytes are produced
-or embedded by this process — only derived data (enum IDs, message/string
-tables, format mappings) that already lives in those open-source repos under
-their own licenses. The full map:
+## 4. Current build and runtime inputs
 
-| Crate | Reads (build time) | Upstream | Upstream license |
-| --- | --- | --- | --- |
-| `ffxi-proto` | `blowfish.cpp`, `compress.dat`, `decompress.dat`, `msg_basic.h`, `msg.lua`, `effect.lua`, `job_name.lua`, `spell_list.sql`, `abilities.sql`, `item_basic.sql`, `item_equipment.sql` | [LandSandBoat/server][lsb] | GPL-3.0 |
-| `ffxi-dat` | `zone_settings.sql` | [LandSandBoat/server][lsb] | GPL-3.0 |
-| `ffxi-dat` | `ROMFileMappings.xml` | [Windower/POLUtils][pol] | Apache-2.0 |
-| `kuluu-nav` | `zonelines.sql` | [LandSandBoat/server][lsb] | GPL-3.0 |
-| `ffxi-audio` | `track_names.json` (vendored snapshot — see §6) | [voliathon/AltanaListener][al] | (no declared license — see §6) |
+The [build-input inventory](docs/build-input-provenance.json) records source hashes, reviewed input selectors, notices, and verification limits.
+It covers all six current workspace build scripts.
+It is a snapshot, not a complete dependency-license or rights audit.
 
-`ffxi-nav-recast` additionally fetches navmesh data from
-[LandSandBoat/xiNavmeshes][xinav] (GPL-2.0) **on demand at runtime**; that data
-is not committed to this repository.
+| Generator | Retained inputs and generated products |
+| --- | --- |
+| [ffxi-proto](ffxi-proto/build.rs) | LandSandBoat packet definitions, enums, settings, zone IDs, cryptographic tables, compression tables, and auto-translate strings. |
+| [ffxi-vocab](ffxi-vocab/build.rs) | LandSandBoat message, item, job, spell, ability, skill, status, transport, zone, and emote metadata. |
+| [ffxi-zone](ffxi-zone/build.rs) | LandSandBoat zone identifiers and zone metadata for zone-line indexes. |
+| [ffxi-dat](ffxi-dat/build.rs) | LandSandBoat `zone_settings.sql` and a source-coded formula for zone-to-DAT identifiers. |
+| [ffxi-audio](ffxi-audio/build.rs) | AltanaListener track IDs, track names, and composer names; see section 6. |
+| [kuluu](kuluu/build.rs) | Local Windows branding resources and target-triple metadata. Branding rights were not audited here. |
 
-## 3. License
+The LandSandBoat snapshot retains its [GPL notice](vendor/server/LICENSE).
+All 634 selected server input files match hashes in the [baseline import record](docs/baseline-import-manifest.json).
+That record reports server revision `73e015192696e3208d0e3af46215db8fc79fb49c`.
+This comparison verifies local custody against that record, not upstream authorship or rights for every input.
 
-Kuluu is licensed under the **GNU General Public License, version 3 or later
-(GPL-3.0-or-later)** — see [LICENSE](LICENSE).
+`ffxi-proto` copies `compress.dat` and `decompress.dat` unchanged into its build output and embeds those bytes.
+It also extracts a Blowfish table and emits auto-translate strings.
+Its generator describes the dictionary source as a dump of retail `ROM/168/25.DAT`.
+That description remains an upstream-source assertion; this review did not independently establish its lineage or redistribution permission.
+Bead `kuluu-next-9kpq` tracks unresolved embedded-input provenance and rights.
 
-Build inputs, dependencies, and historical sources retain their respective licenses and notices.
-The project license does not establish rights to distribute every input or derived artifact.
-Behavioral observation alone does not establish a source import or its licensing consequences.
+`ROMFileMappings.xml` is not read by any current workspace build script.
+POLUtils remains a historical format/source attribution in section 5.
 
-This program is distributed in the hope that it will be useful, but **WITHOUT
-ANY WARRANTY**; without even the implied warranty of MERCHANTABILITY or FITNESS
-FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+At runtime, [ffxi-nav-recast](ffxi-nav-recast/src/fetch.rs) can fetch navigation meshes from [LandSandBoat/xiNavmeshes][xinav].
+The fetch URL selects mutable `master`, rather than an immutable revision.
+The upstream repository identifies its license as GPL-2.0.
+That repository label does not independently establish rights for each downloaded or derived file.
 
-## 4. Third-party components & attribution
+## 5. Libraries, fonts, and reference boundaries
 
-Beyond the build-time tables above, Kuluu links or vendors:
+The root manifest patches three Rust packages to local copies:
 
-| Component | Upstream | License | Use |
-| --- | --- | --- | --- |
-| recastnavigation-rs (vendored, patched) | `vendor/recastnavigation-rs` | MPL-2.0 | Navmesh build/query (Recast/Detour) |
-| Bevy, wgpu, and the wider Rust crate graph | crates.io | MIT / Apache-2.0 | Engine, rendering, async, parsing — see `Cargo.lock` |
+| Component | Declared license and retained notice |
+| --- | --- |
+| `cab` 0.6.0 | MIT; [LICENSE](vendor/cab/LICENSE). |
+| `bevy_framepace` 0.22.0 | MIT OR Apache-2.0; [MIT](vendor/bevy_framepace/LICENSE-MIT) and [Apache](vendor/bevy_framepace/LICENSE-APACHE). |
+| `recastnavigation-rs` 0.1.0 | MPL-2.0; [LICENSE.txt](vendor/recastnavigation-rs/LICENSE.txt). |
+| Bundled Recast/Detour C++ | Separate [upstream notice](vendor/recastnavigation-rs/recastnavigation/License.txt). |
+| DejaVu Sans Mono and Oblique | Embedded fonts; retain the complete [font notice](kuluu-render/assets/fonts/DejaVu-LICENSE.txt). |
 
-The recastnavigation-rs fork carries a one-line patch (documented in the root
-`Cargo.toml`); its `LICENSE.txt` is retained under `vendor/recastnavigation-rs/`.
+Local patches can differ from their original package sources.
+The inventory hashes their manifests and retained notices without certifying every modification's origin.
+Other Rust dependencies require their own license review; `Cargo.lock` records versions, not a complete license inventory.
+Optional SDK and runtime-library artifacts, including DLSS components, require release-specific review.
 
-## 5. Executable reference and historical research provenance
+The canonical executable reference is pinned at `reference/xi-on-anything`.
+Its [MIT license](reference/xi-on-anything/LICENSE) covers its own code, within the scope described by its [README](reference/xi-on-anything/README.md).
+That README distinguishes its source from game-derived generated code and build outputs produced from a user's installation.
+The MIT notice does not license FINAL FANTASY XI or those game-derived outputs.
+The inventory records the reference pin and retained notice hashes.
+Its policy against committing game material is not a completed audit of repository history.
 
-The canonical executable reference is the pinned `reference/xi-on-anything` submodule.
-Client behavior is established through identified executable observations or direct research of an identified original binary.
-Reference-port modifications and suspected translation defects require separate investigation.
+Historical attributions remain while their covered implementation and provenance are reviewed:
 
-Community implementations and reconstructed sources are not correctness authorities.
-The former `research/` tree is absent and excluded from new repository additions.
-Legacy citations record implementation history; they do not establish fidelity, independent implementation, or redistribution rights.
-The citation audit is indexed in [`docs/reference-citation-audit.json`](docs/reference-citation-audit.json) and tracked by Beads `kuluu-next-dwfc`.
-
-The following historical attributions remain while their covered code and provenance are reviewed.
-
-| Project | Role | License / status |
+| Project | Recorded role | Recorded license or verification limit |
 | --- | --- | --- |
-| [XIM][xim] | Historical actor, effects, and feature implementation provenance | GPL-3.0 |
-| [phoenixffxi/Phoenix][phx] | Historical server-protocol research | GPL-3.0 |
-| [voliathon/AltanaViewer][av] | Historical DAT/format research | No declared license recorded |
-| teschnei/lotus-ffxi | Historical DAT, skeleton, and audio format research | No declared license recorded; see §6 |
+| [XIM][xim] | Actor, effects, and feature implementation provenance. | Historical GPL-3.0 attribution; covered source remains under review. |
+| [phoenixffxi/Phoenix][phx] | Server-protocol research. | Historical GPL-3.0 attribution; covered source remains under review. |
+| [Windower/POLUtils][pol] | DAT format and source citations. | Current upstream [Apache-2.0 notice][pol-license]; covered implementation lineage remains under review. |
+| [voliathon/AltanaViewer][av] | DAT and format research. | No license evidence verified in this review. |
+| teschnei/lotus-ffxi | DAT, skeleton, motion, and audio research. | No license evidence verified in this review. |
 
-Source reuse, behavioral observation, retained execution, and distribution require separate provenance records.
-This notice does not certify a clean-room process or the absence of copied or derived code.
+These historical records do not establish independent implementation, fidelity, or redistribution rights.
+Community implementations and reconstructed sources are not correctness authorities.
+The former `research/` tree is absent; its legacy citations remain historical evidence.
+The [citation audit](docs/reference-citation-audit.json) and Bead `kuluu-next-dwfc` track affected source cohorts.
 
-## 6. Provenance notes on unlicensed upstreams
+## 6. AltanaListener catalog and release followups
 
-Two of the sources above declare **no software license**. Under default
-copyright that makes them all-rights-reserved, so Kuluu is deliberately
-conservative with both:
+`ffxi-audio` embeds strings from `vendor/AltanaListener/AltanaListener/track_names.json`.
+The local snapshot contains no license notice; this does not establish the contents of every upstream revision.
+The reported upstream tag is `v1.0.4`, with commit `055fc2a26d4f0f8ef8bbb9b5f341f3bc232950c6`.
+This review did not verify that upstream object.
 
-- **teschnei/lotus-ffxi** — recorded historical format research covers DAT chunks, skeletons, motion IDs, and audio containers/codecs.
-  That record alone does not establish independent provenance of the current parsers or audio code.
-  Review source reuse separately before making broader provenance or distribution claims.
-- **voliathon/AltanaListener** — `ffxi-audio` bakes its `track_names.json` (a
-  community-curated mapping of music-track IDs to descriptive track names) into
-  a constant at build time. These are short factual/descriptive labels for
-  in-game tracks, not creative content or game assets, and the source is
-  attributed here and in the generated file. AltanaListener's own README
-  likewise disclaims containing any Square Enix copyrighted material. The
-  upstream repository was archived on 2026-08-27 and later went private, so
-  its one build-time input is now committed under `vendor/AltanaListener/` at
-  the frozen pin (v1.0.4, commit `055fc2a26d4f0f8ef8bbb9b5f341f3bc232950c6`,
-  file SHA-256 `072e090debe265242d906544ced0c00e853f485da73be48e1722cca47c173639`);
-  attribution and the conservative stance above are unchanged.
+The current LF file has SHA-256:
 
-If you are a rights-holder for either project and would prefer a different
-arrangement, please reach out (see §8) and we will adjust or remove the
-reference promptly.
+```text
+257deeb30f3a28ab397a623a810099f9e120076621fec186db9ab5f3d294c580
+```
 
-## 7. Terms of service are the player's responsibility
+Converting its line endings to CRLF reproduces the previously recorded SHA-256:
 
-Kuluu is an interoperable client. It speaks the FFXI wire protocol as the
-retail client does, and it can be pointed at any server that speaks it:
-community-run servers (LandSandBoat, Phoenix) or, where a player already holds
-an account, the official service, signing in to the PlayOnline account with
-the player's own credentials the way the Viewer they own does.
+```text
+072e090debe265242d906544ced0c00e853f485da73be48e1722cca47c173639
+```
 
-Connecting with a third-party client may breach the terms of service of the
-server you connect to. Square Enix's FINAL FANTASY XI User Agreement and
-PlayOnline terms prohibit third-party programs, and many community servers
-have rules of their own. Kuluu does not bypass, patch, or inject into any
-Square Enix program; the only official addresses it carries are the ones the
-retail client itself resolves. Read the rules of the
-server you intend to use before you log in; any consequence to your account
-is yours alone.
+That explains the digest difference without establishing the upstream revision or permission to distribute the catalog.
+Earlier archive-date, private-repository, and copyright-free-content assurances were not substantiated by this review.
+Bead `kuluu-next-9kpq` records the unresolved rights and provenance questions.
 
-## 8. Takedown / contact
+The Linux and macOS packaging scripts currently stage no license or attribution files.
+Bead `kuluu-next-8d5l` tracks release-artifact notice coverage across supported targets and features.
+This finding is not a determination of legal compliance or release clearance.
 
-This project respects intellectual-property rights and acts in good faith for
-preservation and interoperability. If you believe something here infringes your
-rights, please open an issue at
-<https://github.com/jondwillis/kuluu-ffxi/issues> or reach a maintainer on the
-[Discord](https://discord.gg/5c8NK46SuD), and we will respond promptly.
+## 7. Behavior provenance and service compatibility
 
-[lsb]: https://github.com/LandSandBoat/server
+Behavioral observation, source reuse, retained execution, and distribution require separate records.
+Use the [feature-provenance guide](docs/feature-provenance.md) to distinguish original-game behavior, reference-port additions, addons, native features, server setup, and unknown origin.
+A working command or baseline screenshot alone does not establish original-game provenance.
+
+Custom LandSandBoat servers and the retail service are project goals, not verified general capabilities.
+Recorded local trials establish only their identified server, build, account, settings, and scenario.
+Native-client and retained-reference execution paths have different dependencies and boundaries.
+This notice makes no blanket assurance that those paths avoid patching or translating game programs.
+Check authorization and applicable server rules before connecting.
+
+## 8. Contact
+
+Report attribution, provenance, or rights concerns through the
+[issue tracker](https://github.com/jondwillis/kuluu-ffxi/issues) or
+[Discord](https://discord.gg/5c8NK46SuD).
+Include the affected file, artifact, or claim so maintainers can investigate.
+
 [xinav]: https://github.com/LandSandBoat/xiNavmeshes
 [pol]: https://github.com/Windower/POLUtils
-[al]: https://github.com/voliathon/AltanaListener
+[pol-license]: https://raw.githubusercontent.com/Windower/POLUtils/master/LICENSE.txt
 [av]: https://github.com/voliathon/AltanaViewer
 [phx]: https://github.com/phoenixffxi/Phoenix
 [xim]: https://xim.pages.dev/

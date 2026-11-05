@@ -1,0 +1,551 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-dwfc.1",
+  "source_commit": "c12db1c4aeb9188bdd1f4de212b52c7f79fd4b31",
+  "scope": "Snapshot of all six current workspace build scripts, their reviewed external data selectors, three root vendored Rust patches, embedded DejaVu fonts, and retained-reference notices. Not a complete transitive dependency or release-rights audit.",
+  "workspace_manifest": {
+    "path": "Cargo.toml",
+    "sha256": "841e3f8450d8638982c5ce5d4fc266ae276eb93b1c8c7f4a84427e5ef2c7e515"
+  },
+  "dependency_lock": {
+    "path": "Cargo.lock",
+    "sha256": "3aba70f2a069346bb1fd9c8f3be02bfdf7283c6418adf4e2b3ee78b3fa530b4b"
+  },
+  "upstreams": {
+    "server": {
+      "reported_import_commit": "73e015192696e3208d0e3af46215db8fc79fb49c",
+      "evidence": {
+        "path": "docs/baseline-import-manifest.json",
+        "sha256": "e25e176d6613cf21cbe8e642abdf786a8e1360ecd245c9ed47d7d6fdfde8f9f3"
+      },
+      "license_notice": {
+        "path": "vendor/server/LICENSE",
+        "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+      },
+      "scope": "The import record identifies custody. It is not a per-file authorship or distribution-rights determination.",
+      "selected_input_import_comparison": {
+        "matches_import": 634,
+        "differs_from_import": 0,
+        "not_in_import": 0
+      }
+    },
+    "polutils": {
+      "role": "Historical format/source citations remain; ROMFileMappings.xml is not read by any current workspace build script.",
+      "observed_license_url": "https://raw.githubusercontent.com/Windower/POLUtils/master/LICENSE.txt",
+      "observed_license_label": "Apache-2.0",
+      "scope": "Current upstream license text; does not independently verify the provenance of cited implementation code."
+    }
+  },
+  "generators": [
+    {
+      "crate": "ffxi-audio",
+      "build_script": {
+        "path": "ffxi-audio/build.rs",
+        "sha256": "e8d29898c006ae1fc3ef898dcb064893f8e185b6b53444c42182107cd971cc45"
+      },
+      "direct_inputs": [
+        {
+          "path": "vendor/AltanaListener/AltanaListener/track_names.json",
+          "sha256": "257deeb30f3a28ab397a623a810099f9e120076621fec186db9ab5f3d294c580"
+        }
+      ],
+      "input_trees": [],
+      "products": "Emits MUSIC_CATALOG track IDs, track names, and composer names from the vendored catalog."
+    },
+    {
+      "crate": "ffxi-dat",
+      "build_script": {
+        "path": "ffxi-dat/build.rs",
+        "sha256": "63212d87fa3e81876a0d506115b408ee399144ef87256042feec64b6facbefde"
+      },
+      "direct_inputs": [
+        {
+          "path": "vendor/server/sql/zone_settings.sql",
+          "sha256": "afc7f22c891e6cc67b373b7e26fa97b6c36b0dae229a8ef282544bd2c90d5a0b"
+        }
+      ],
+      "input_trees": [],
+      "products": "Emits zone-to-DAT identifiers using zone_settings.sql and the formula in its source."
+    },
+    {
+      "crate": "ffxi-proto",
+      "build_script": {
+        "path": "ffxi-proto/build.rs",
+        "sha256": "5f1d87f70f6d8f05a5cb81c88613965c7f0a941c80387c5c7f99644fe40fc97f"
+      },
+      "direct_inputs": [
+        {
+          "path": "ffxi-proto/src/map.rs",
+          "sha256": "2538a6358b51007468f88b975005582e780f7b770e99979a437c2f4a3582058f"
+        },
+        {
+          "path": "vendor/server/data/enums/job.yaml",
+          "sha256": "8e422407b0d015a95a4ed43e5572d7a2988307d8de0843dd87ddc13f7b321d0a"
+        },
+        {
+          "path": "vendor/server/data/enums/weather.yaml",
+          "sha256": "65015ff5c9a3a72250357b0eaed8992fb1f1dcb85af6e9ab57b52062b7bf2f41"
+        },
+        {
+          "path": "vendor/server/data/enums/zone.yaml",
+          "sha256": "7d0771aeb78514294ab1d4a393436413ca8d9241e41f289a16fa8e3c4bf28688"
+        },
+        {
+          "path": "vendor/server/res/compress.dat",
+          "sha256": "a3bd9f5a193185fe0ead9cfd0238e281cc04f8027435a999566354074838afd9"
+        },
+        {
+          "path": "vendor/server/res/decompress.dat",
+          "sha256": "612d6286ca2a439f9a4c4b1ac73d3e5b9308b9123f202cd7de3248bd4ff1e56f"
+        },
+        {
+          "path": "vendor/server/settings/default/login.lua",
+          "sha256": "e490df9e1d5374614f797a93e07056ae328c8dbd0759ee68e5db6a622a36c5ad"
+        },
+        {
+          "path": "vendor/server/settings/default/network.lua",
+          "sha256": "9820b5ca9eee1154ec5282f27e12bcc3b2b5b3491db7729195d853bc00a02c31"
+        },
+        {
+          "path": "vendor/server/src/common/blowfish.cpp",
+          "sha256": "ec8912c09ad4fd1d2c95a5abea329ef378c31fb18f8ce967fb5403eff7da8351"
+        },
+        {
+          "path": "vendor/server/src/login/auth_session.h",
+          "sha256": "9c322b79f736bb27af484ed93a0aec0b22971adff529910d3fcbdb9330632ca1"
+        },
+        {
+          "path": "vendor/server/src/login/login_errors.h",
+          "sha256": "92f8526899c117cf758b6cd977a05a0698bd58b8e29dc711c9b320aaac11b07b"
+        },
+        {
+          "path": "vendor/server/src/login/login_helpers.h",
+          "sha256": "f1f7cacb59dd0c3da607af7bedd8348d951e64b3de7b020f54a9b75169dfc5f2"
+        },
+        {
+          "path": "vendor/server/src/map/autotranslate.cpp",
+          "sha256": "feb7622f141e0331c4383fdb15f0fe071d0d65cf4bb2d6a9f4ace9a5e95c6c18"
+        },
+        {
+          "path": "vendor/server/src/map/enums/packet_c2s.h",
+          "sha256": "a732cc0df0d95470331201e24c1781dec531dd9bdec125506802510c4d03e594"
+        },
+        {
+          "path": "vendor/server/src/map/enums/packet_s2c.h",
+          "sha256": "e468d1b9ca63c34f08703ede4ebb4949dfea4e2cd0a4ebeac85191e0f8873fa0"
+        },
+        {
+          "path": "vendor/server/src/map/packets/c2s/0x05b_eventend.h",
+          "sha256": "b11bbb60c249d8d52e047028562ea983ce2549aaee97fed4a2be436f3d74e663"
+        },
+        {
+          "path": "vendor/server/src/map/packets/s2c/0x052_eventucoff.h",
+          "sha256": "ad0bbf838c8357b4da4341439622dc2bd248debe8c8797e2fdea098fe8bfc5aa"
+        },
+        {
+          "path": "vendor/server/src/map/utils/fishingutils.h",
+          "sha256": "f32adcd438c8a5dbbb878a8043cc9ecf1a57f59b0cc7619ad4ab7da5886b2e0b"
+        },
+        {
+          "path": "vendor/server/src/map/zone_entities.cpp",
+          "sha256": "3a228e5e2e57da70fc7c6a7ffef50da4d70448caa3da8474e8d960d780d938fa"
+        },
+        {
+          "path": "vendor/server/src/search/search_handler.h",
+          "sha256": "066f07bc16bdd0b9fe23d502e001d0755fbbdd24e7dca9edc0bc7dffa765b9f7"
+        }
+      ],
+      "input_trees": [
+        {
+          "root": "vendor/server/scripts/zones",
+          "selector": "*/IDs.lua",
+          "count": 299,
+          "path_and_content_sha256": "1eea035744e025c8787db2e008026fc8c3e36e1138190e51b66249b563eca1e3"
+        },
+        {
+          "root": "vendor/server/src/map/packets/s2c",
+          "selector": [
+            "0x00a_login.h",
+            "0x051_grap_list.h",
+            "0x057_weather.h",
+            "0x061_clistatus.h",
+            "0x0dd_group_list.h",
+            "0x119_abil_recast.h"
+          ],
+          "count": 6,
+          "path_and_content_sha256": "c988aff9de7d168a9cf1e57bd53d7063a405af30927df9dc3790c98bc8dc931c"
+        }
+      ],
+      "products": "Copies compression/decompression bytes; extracts subkey bytes; emits packet, layout, login, search, fishing, streaming, settings, and auto-translate tables."
+    },
+    {
+      "crate": "ffxi-vocab",
+      "build_script": {
+        "path": "ffxi-vocab/build.rs",
+        "sha256": "98b3f469263d69282e1fc30296fda3d1184c4860766bb994867f887308d9157d"
+      },
+      "direct_inputs": [
+        {
+          "path": "vendor/server/data/enums/key_item.yaml",
+          "sha256": "b69805d10d63810af16e63263368732bff1429cde8d792acf8df6900a58a9500"
+        },
+        {
+          "path": "vendor/server/data/enums/status_effect_flag.yaml",
+          "sha256": "ae90ccb361ddf5eb8c3b0d44c1398337f7c220e8db2ffe3a9dc8e485ac7691dc"
+        },
+        {
+          "path": "vendor/server/data/enums/zone.yaml",
+          "sha256": "7d0771aeb78514294ab1d4a393436413ca8d9241e41f289a16fa8e3c4bf28688"
+        },
+        {
+          "path": "vendor/server/data/status_effects.yaml",
+          "sha256": "2a4f120f3cc74a623dcbfc1aee82d29d47687d77df16550cc28b468b4a888bb4"
+        },
+        {
+          "path": "vendor/server/scripts/enum/job_name.lua",
+          "sha256": "905b5c0443b5919620f0ead1cb7952c10cdb1a3d0487faddd79ee1960591d52d"
+        },
+        {
+          "path": "vendor/server/scripts/enum/msg.lua",
+          "sha256": "e27f39d8cb2fb8cad06a6fd46e0b7a65e1e99759bb2ace16ada34b88b456ae1d"
+        },
+        {
+          "path": "vendor/server/sql/abilities.sql",
+          "sha256": "b668edd1499515b69b190f9a4ad7860e2ee68050c1ee90626cc3ded13fdef120"
+        },
+        {
+          "path": "vendor/server/sql/item_basic.sql",
+          "sha256": "84328d4d6999e48f029df12a888d50f7563a0b1ef44e6d3dfc37a7f97f43a98c"
+        },
+        {
+          "path": "vendor/server/sql/item_equipment.sql",
+          "sha256": "1515a61a8c3d65e0262f96a8cf6d24732dcc6812343088122cc16a52fd54fee3"
+        },
+        {
+          "path": "vendor/server/sql/item_usable.sql",
+          "sha256": "8cbb440f18ad52cf66ce9cb8344956437f941039c197f5b74f017954058251f4"
+        },
+        {
+          "path": "vendor/server/sql/item_weapon.sql",
+          "sha256": "0d2007b182ebff633a28d8fc6237b7ecb599cbce4e1ff3953c0d654bc15e8d13"
+        },
+        {
+          "path": "vendor/server/sql/mob_skills.sql",
+          "sha256": "da0c35b8a3dd35fae67df07fa6edb38a4550331d245a4356b148865bba43c8a7"
+        },
+        {
+          "path": "vendor/server/sql/spell_list.sql",
+          "sha256": "ee2354dbea70e2db0d58b4065992a4084b18b87c541e46ece4b6e0e80256cc7d"
+        },
+        {
+          "path": "vendor/server/sql/weapon_skills.sql",
+          "sha256": "2a2876d1ec256fe0a13d7503fdf3a57c643575f1caee8bc58d7b6f22b2ac2e5a"
+        },
+        {
+          "path": "vendor/server/src/map/enums/emote.h",
+          "sha256": "bec8db1d3a4cd9bbdc3078c8c576cf3478422d00585dd8e2ca6df219fe858308"
+        },
+        {
+          "path": "vendor/server/src/map/enums/msg_basic.h",
+          "sha256": "6441347a8b664149d7bacadd3e5cf6802e1cd3cf6f0d1516a4c87a2b3461aa56"
+        },
+        {
+          "path": "vendor/server/src/map/packets/entity_update.h",
+          "sha256": "a128f1d01f61f237db84f94a5ba5e1000ffc57ceef0881b02af71fdf463f11fc"
+        }
+      ],
+      "input_trees": [
+        {
+          "root": "vendor/server/data/zones",
+          "selector": "*/zone.yaml",
+          "count": 293,
+          "path_and_content_sha256": "8cc31e3b8804aa65103dce6ba80f10ca1c7dbac702b3a70df4c5c36acfaeed54"
+        }
+      ],
+      "products": "Emits message, job, key-item, spell, ability, item, skill, status, emote, and transport names and metadata."
+    },
+    {
+      "crate": "ffxi-zone",
+      "build_script": {
+        "path": "ffxi-zone/build.rs",
+        "sha256": "0ffd196124e62fc0b5cbe7d674494fbd4fa95aac36b96ce6e4d3942d0fcb265a"
+      },
+      "direct_inputs": [
+        {
+          "path": "vendor/server/data/enums/zone.yaml",
+          "sha256": "7d0771aeb78514294ab1d4a393436413ca8d9241e41f289a16fa8e3c4bf28688"
+        }
+      ],
+      "input_trees": [
+        {
+          "root": "vendor/server/data/zones",
+          "selector": "*/zone.yaml",
+          "count": 293,
+          "path_and_content_sha256": "8cc31e3b8804aa65103dce6ba80f10ca1c7dbac702b3a70df4c5c36acfaeed54"
+        }
+      ],
+      "products": "Emits zone-line coordinates, destinations, and indexes from YAML."
+    },
+    {
+      "crate": "kuluu",
+      "build_script": {
+        "path": "kuluu/build.rs",
+        "sha256": "7e40c27eabc18e51b459e724c143b9f59f27e454883ab0929aed4ad380e4557f"
+      },
+      "direct_inputs": [
+        {
+          "path": "kuluu/assets/branding/kuluu.ico",
+          "sha256": "64740c6a5869281fc6c8885f59e40f4c5ab618ca194a46aa9f78e6fbea693cc4"
+        },
+        {
+          "path": "kuluu/assets/branding/kuluu.rc",
+          "sha256": "1844632ca10250f2f4bf4a8b7c6bf489a01ddea3b237665fe1bbe8647d953fc8"
+        }
+      ],
+      "input_trees": [],
+      "products": "Embeds Windows branding resource and records Cargo target triple; does not read the game installation."
+    }
+  ],
+  "embedded_data_observations": [
+    {
+      "source": "ffxi-proto/build.rs",
+      "consumers": [
+        "ffxi-proto/src/zlib.rs",
+        "ffxi-proto/src/blowfish.rs"
+      ],
+      "observation": "Compression and decompression files are copied unchanged to OUT_DIR and included as bytes. Subkey bytes are extracted from the source table and embedded."
+    },
+    {
+      "source": "ffxi-proto/build.rs",
+      "consumer": "ffxi-proto/src/autotranslate.rs",
+      "observation": "The build source describes autotranslate.cpp as a dump of the retail ROM/168/25.DAT dictionary. Parsed text is emitted as compiled Rust strings. This records the source assertion, not an independent rights determination."
+    }
+  ],
+  "altana_catalog": {
+    "current_file": {
+      "path": "vendor/AltanaListener/AltanaListener/track_names.json",
+      "sha256": "257deeb30f3a28ab397a623a810099f9e120076621fec186db9ab5f3d294c580"
+    },
+    "current_line_endings": "LF",
+    "crlf_sha256": "072e090debe265242d906544ced0c00e853f485da73be48e1722cca47c173639",
+    "normalization": "Replacing LF with CRLF reproduces the preceding notice digest. No content modification was made.",
+    "reported_upstream": "voliathon/AltanaListener",
+    "reported_tag": "v1.0.4",
+    "reported_commit": "055fc2a26d4f0f8ef8bbb9b5f341f3bc232950c6",
+    "upstream_commit_verified": false,
+    "local_license_present": false,
+    "custody": "Current bytes match the recorded baseline import and the tracked import commit. A claimed upstream archive date/private transition was not verified.",
+    "followup": "kuluu-next-9kpq"
+  },
+  "vendored_libraries": [
+    {
+      "name": "cab",
+      "manifest": {
+        "path": "vendor/cab/Cargo.toml",
+        "sha256": "85439e319c2ba06e67f8fe99847110ca7abc8a34f86629ae3cc023801fb04675"
+      },
+      "declared_license": "MIT",
+      "retained_notices": [
+        {
+          "path": "vendor/cab/LICENSE",
+          "sha256": "ebaac853b53fec0ed475796f533ce676912a4df9ad9d8a621fa76d5060591e10"
+        }
+      ]
+    },
+    {
+      "name": "bevy_framepace",
+      "manifest": {
+        "path": "vendor/bevy_framepace/Cargo.toml",
+        "sha256": "7ecefd77a625b59de43c02c1a152bf813aee49e9a20d4d31d0576f1b2ff8bc0f"
+      },
+      "declared_license": "MIT OR Apache-2.0",
+      "retained_notices": [
+        {
+          "path": "vendor/bevy_framepace/LICENSE-MIT",
+          "sha256": "508a77d2e7b51d98adeed32648ad124b7b30241a8e70b2e72c99f92d8e5874d1"
+        },
+        {
+          "path": "vendor/bevy_framepace/LICENSE-APACHE",
+          "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+        }
+      ]
+    },
+    {
+      "name": "recastnavigation-rs",
+      "manifest": {
+        "path": "vendor/recastnavigation-rs/Cargo.toml",
+        "sha256": "7190a932fb3acf144e633f172e4b2e32b8cd8ccfaefdda26823c328ac5ae1264"
+      },
+      "declared_license": "MPL-2.0",
+      "retained_notices": [
+        {
+          "path": "vendor/recastnavigation-rs/LICENSE.txt",
+          "sha256": "cde215e5b42363eb28ca2462c4558ff4807b38f383c537624c31e44657ac58f4"
+        },
+        {
+          "path": "vendor/recastnavigation-rs/recastnavigation/License.txt",
+          "sha256": "ffad87821cce7cfd3be00b63ffadd01b04e83a4c6a0bcc68f06362ffd42d705e"
+        }
+      ]
+    }
+  ],
+  "embedded_fonts": [
+    {
+      "asset": {
+        "path": "kuluu-render/assets/fonts/DejaVuSansMono-Oblique.ttf",
+        "sha256": "742097840c541870e8d6dc5c9b37bb1ceeea6c0dedd1d475faf903ef9df734b0"
+      },
+      "notice": "kuluu-render/assets/fonts/DejaVu-LICENSE.txt"
+    },
+    {
+      "asset": {
+        "path": "kuluu-render/assets/fonts/DejaVuSansMono.ttf",
+        "sha256": "b4a6c3e4faab8773f4ff761d56451646409f29abedd68f05d38c2df667d3c582"
+      },
+      "notice": "kuluu-render/assets/fonts/DejaVu-LICENSE.txt"
+    }
+  ],
+  "other_assets": {
+    "branding": "kuluu/build.rs embeds kuluu.rc/kuluu.ico; host package scripts also stage native branding. Authorship and distribution rights were not established by this inventory.",
+    "optional_sdk": "kuluu-dlss-nr describes optional Windows NVIDIA static/runtime components. Its GPL workspace declaration does not classify those external artifacts."
+  },
+  "runtime_navigation": {
+    "source": {
+      "path": "ffxi-nav-recast/src/fetch.rs",
+      "sha256": "b170cae2d631901cedbb9143c73a5c7263c0b85dd5420761f77ee4d9f6033db1"
+    },
+    "url_template": "https://raw.githubusercontent.com/LandSandBoat/xiNavmeshes/master/{filename}",
+    "commit_pinned": false,
+    "observed_repository_license_label": "GPL-2.0",
+    "observed_repository_url": "https://github.com/LandSandBoat/xiNavmeshes",
+    "scope": "Repository label and mutable fetch source; individual downloaded files and distribution rights are not certified."
+  },
+  "retained_reference": {
+    "gitlink": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "readme": {
+      "path": "reference/xi-on-anything/README.md",
+      "sha256": "ba1d9b9131ccb605df381f0cecdf5e43c25d9ce600e57f177b5dc2c7c46f6b77"
+    },
+    "license": {
+      "path": "reference/xi-on-anything/LICENSE",
+      "sha256": "1960385ef7ef42c7af3bf65b61cce36554c872298f7b6bc45a1fdc643848b20d"
+    },
+    "build_tool": {
+      "path": "reference/xi-on-anything/tools/build.py",
+      "sha256": "f42832c5e62faf54526df32ae3dad92f7c4ca43a2a5adf3dd22ff1f495cd3086"
+    },
+    "own_code_license": "MIT",
+    "third_party_notice_files": [
+      {
+        "path": "reference/xi-on-anything/third_party/imgui/LICENSE.txt",
+        "sha256": "c80c5789748d955c4a650562baa0d750494e2c7128c2ca66aaebe2e3c4e198bf"
+      },
+      {
+        "path": "reference/xi-on-anything/third_party/lfs/LICENSE",
+        "sha256": "79ede8f6cc1b3ef5bf6737af76262e796c64bf0f7253861c8103b0ce454b8f38"
+      },
+      {
+        "path": "reference/xi-on-anything/third_party/luasocket/LICENSE",
+        "sha256": "224afe42d0738eaaeb57ab289466a1c4e77091591e69dbcef2dbb385589f2f41"
+      },
+      {
+        "path": "reference/xi-on-anything/third_party/mbedtls/LICENSE",
+        "sha256": "9b405ef4c89342f5eae1dd828882f931747f71001cfba7d114801039b52ad09b"
+      },
+      {
+        "path": "reference/xi-on-anything/third_party/sdl3/LICENSE.txt",
+        "sha256": "1c040b8271b37e5076359f8fd54240e371114112924d2df81ef87c7d6a1dfdfd"
+      },
+      {
+        "path": "reference/xi-on-anything/third_party/sdl3-ios/LICENSE.txt",
+        "sha256": "1c040b8271b37e5076359f8fd54240e371114112924d2df81ef87c7d6a1dfdfd"
+      },
+      {
+        "path": "reference/xi-on-anything/third_party/sqlite/LICENSE.txt",
+        "sha256": "194e206c836ded134c7820314ac5a2ba4920be5eda3fb3ec2fe01b4cdb79d171"
+      },
+      {
+        "path": "reference/xi-on-anything/third_party/vma/LICENSE.txt",
+        "sha256": "8d70e4cf2a9941f6454da71cd60e38484dd3e34810c824760d550e982af6d97a"
+      },
+      {
+        "path": "reference/xi-on-anything/third_party/volk/LICENSE.md",
+        "sha256": "e85b35831f01da6aa8c029f0a06a0468be143534babe9014e37ee03bf078bf36"
+      }
+    ],
+    "font_notices": [
+      {
+        "path": "reference/xi-on-anything/assets/fonts/LICENSE.agave.txt",
+        "sha256": "9814d6629c8a81da02e1dbd4cd509abe16a32e435bd7693e8b951d7127bb85b7"
+      },
+      {
+        "path": "reference/xi-on-anything/assets/fonts/LICENSE.fontawesome.txt",
+        "sha256": "9b914eae88817d63b576eab5aafde7068c7a1abae125d7cdfb034f1da43a9afc"
+      }
+    ],
+    "derived_outputs": "The pinned README separates its own sources from generated game code and build artifacts derived from an installation. The MIT notice does not grant rights to original game content."
+  },
+  "retained_local_notices": [
+    {
+      "path": "LICENSE",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    {
+      "path": "vendor/server/LICENSE",
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    },
+    {
+      "path": "vendor/cab/LICENSE",
+      "sha256": "ebaac853b53fec0ed475796f533ce676912a4df9ad9d8a621fa76d5060591e10"
+    },
+    {
+      "path": "vendor/bevy_framepace/LICENSE-MIT",
+      "sha256": "508a77d2e7b51d98adeed32648ad124b7b30241a8e70b2e72c99f92d8e5874d1"
+    },
+    {
+      "path": "vendor/bevy_framepace/LICENSE-APACHE",
+      "sha256": "a6cba85bc92e0cff7a450b1d873c0eaa2e9fc96bf472df0247a26bec77bf3ff9"
+    },
+    {
+      "path": "vendor/recastnavigation-rs/LICENSE.txt",
+      "sha256": "cde215e5b42363eb28ca2462c4558ff4807b38f383c537624c31e44657ac58f4"
+    },
+    {
+      "path": "vendor/recastnavigation-rs/recastnavigation/License.txt",
+      "sha256": "ffad87821cce7cfd3be00b63ffadd01b04e83a4c6a0bcc68f06362ffd42d705e"
+    },
+    {
+      "path": "kuluu-render/assets/fonts/DejaVu-LICENSE.txt",
+      "sha256": "7a083b136e64d064794c3419751e5c7dd10d2f64c108fe5ba161eae5e5958a93"
+    },
+    {
+      "path": "reference/xi-on-anything/LICENSE",
+      "sha256": "1960385ef7ef42c7af3bf65b61cce36554c872298f7b6bc45a1fdc643848b20d"
+    }
+  ],
+  "package_scope": {
+    "reviewed_scripts": [
+      {
+        "path": "scripts/package-linux.sh",
+        "sha256": "5a7b2ba75cfbdb3f41a97a23af7bf50831e8129afc5dba733091dc114ef24696"
+      },
+      {
+        "path": "scripts/package-macos.sh",
+        "sha256": "37f931c96561ffc7f721c8fe56a0b3544ecf26685e25668fc232a51224974133"
+      }
+    ],
+    "observation": "These scripts stage executables and branding but no license or attribution files. This is an artifact-coverage observation, not a legal-compliance conclusion.",
+    "followup": "kuluu-next-8d5l"
+  },
+  "limits": [
+    "No complete reachable-history asset/credential classification was performed. No claim that game content never entered Git is made.",
+    "No blanket clean-room, independent-source, copyright-free, license-compatibility, or redistribution-rights assurance is established.",
+    "Transitive dependencies, selected release features, optional SDKs, branding, and complete shipped notices require release-specific review.",
+    "Historical source-code independence claims remain in the existing dwfc.2 through dwfc.9 cohorts."
+  ],
+  "external_checks": {
+    "polutils_license": "Primary upstream LICENSE.txt retrieved; Apache-2.0 title observed.",
+    "xinavmeshes": "Primary repository search result labels GPL-2.0; direct LICENSE path fetch failed.",
+    "altana": "Upstream repository URL returned 404; this does not establish why it is unavailable."
+  }
+}
