@@ -541,6 +541,12 @@
       "coverage": "Canonical mission metadata assets and duplicate progressIDs; one RoE title/ID/target correlation; all four completion chunks.",
       "evidence": "docs/journal-metadata-observations.json",
       "limits": "General category/status/eligibility and nonzero transitions remain open in5syp."
+    },
+    {
+      "id": "G4",
+      "coverage": "28nonSafecontainer cases across outside/own-house, exact help/counts/pane types and cancellation; Safe inventory focus and boundaryclamp.",
+      "evidence": "docs/view-house-container-observations.json",
+      "limits": "Access predicates and positiveunlocked counterparts/outsidebankfocus tracked inzdd.27.3; nativecomparison pendingimplementation."
     }
   ],
   "resource_audit": {

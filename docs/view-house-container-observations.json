@@ -1,0 +1,220 @@
+{
+  "batch": "G4",
+  "observation_bead": "kuluu-next-zdd.27.2",
+  "feature_bead": "kuluu-next-zdd.27",
+  "followup_observation": "kuluu-next-zdd.27.3",
+  "scope": "All14non-Safe selector rows, original outside and own-house fixtures; one own-house Safe inventory focus/boundary extension.",
+  "identity": {
+    "reference_pin": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "executable_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+    "original_dll_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+    "settings": "Fresh baseline and36effectivegetters in both contexts. Original fonts, empty overrides, no autoload; required control adapter.1280x720.",
+    "server": "Local trial3177d4f6aeff;auth58431/data58430/view58001/search58002.",
+    "account_character": "account1003,Readability char6,WAR1; original inventory.",
+    "driver": "survey-01a1a8eb, sole control54379 driver.",
+    "outside": "G4-outside-reference/identity.json;PID37552; original zone231 pose, no character mutation.",
+    "inside": "G4-inside-reference/identity.json;PID57405; prior own-house6/zone231/origin fixture. Original state restored.",
+    "postrun_verification": "Both G4 contexts include identity-verification-postrun.json. It verifies clean source pin, app, installed original DLL and adapter identities after the runs."
+  },
+  "evidence_root": "artifacts/gameplay-breadth-20261105",
+  "capture_provenance": "Each guarded input records before/after state and original frame. Diagnostic contact sheets crop originals for inspection; filenames and expected-row labels alone are not evidence.",
+  "coverage": [
+    {
+      "selector_row_zero_based": 1,
+      "label": "Mog Safe 2",
+      "appearance": "dim",
+      "outside_open": "mogcont",
+      "inside_open": "mogcont",
+      "displayed_count": null,
+      "capture_prefix": "container-01",
+      "enter_inert": true
+    },
+    {
+      "selector_row_zero_based": 2,
+      "label": "Storage",
+      "appearance": "available",
+      "outside_open": "inventor",
+      "inside_open": "bank",
+      "displayed_count": "0/0",
+      "capture_prefix": "container-02",
+      "enter_inert": false
+    },
+    {
+      "selector_row_zero_based": 3,
+      "label": "Mog Locker",
+      "appearance": "available",
+      "outside_open": "inventor",
+      "inside_open": "inventor",
+      "displayed_count": "0/0",
+      "capture_prefix": "container-03",
+      "enter_inert": false
+    },
+    {
+      "selector_row_zero_based": 4,
+      "label": "Mog Satchel",
+      "appearance": "dim",
+      "outside_open": "mogcont",
+      "inside_open": "mogcont",
+      "displayed_count": null,
+      "capture_prefix": "container-04",
+      "enter_inert": true
+    },
+    {
+      "selector_row_zero_based": 5,
+      "label": "Mog Sack",
+      "appearance": "available",
+      "outside_open": "bank",
+      "inside_open": "bank",
+      "displayed_count": "0/0",
+      "capture_prefix": "container-05",
+      "enter_inert": false
+    },
+    {
+      "selector_row_zero_based": 6,
+      "label": "Mog Case",
+      "appearance": "available",
+      "outside_open": "bank",
+      "inside_open": "bank",
+      "displayed_count": "0/80",
+      "capture_prefix": "container-06",
+      "enter_inert": false
+    },
+    {
+      "selector_row_zero_based": 7,
+      "label": "Mog Wardrobe",
+      "appearance": "available",
+      "outside_open": "bank",
+      "inside_open": "bank",
+      "displayed_count": "0/80",
+      "capture_prefix": "container-07",
+      "enter_inert": false
+    },
+    {
+      "selector_row_zero_based": 8,
+      "label": "Mog Wardrobe 2",
+      "appearance": "available",
+      "outside_open": "bank",
+      "inside_open": "bank",
+      "displayed_count": "0/80",
+      "capture_prefix": "container-08",
+      "enter_inert": false
+    },
+    {
+      "selector_row_zero_based": 9,
+      "label": "Mog Wardrobe 3",
+      "appearance": "available",
+      "outside_open": "bank",
+      "inside_open": "bank",
+      "displayed_count": "0/80",
+      "capture_prefix": "container-09",
+      "enter_inert": false
+    },
+    {
+      "selector_row_zero_based": 10,
+      "label": "Mog Wardrobe 4",
+      "appearance": "available",
+      "outside_open": "bank",
+      "inside_open": "bank",
+      "displayed_count": "0/80",
+      "capture_prefix": "container-10",
+      "enter_inert": false
+    },
+    {
+      "selector_row_zero_based": 11,
+      "label": "Mog Wardrobe 5",
+      "appearance": "available",
+      "outside_open": "bank",
+      "inside_open": "bank",
+      "displayed_count": "0/80",
+      "capture_prefix": "container-11",
+      "enter_inert": false
+    },
+    {
+      "selector_row_zero_based": 12,
+      "label": "Mog Wardrobe 6",
+      "appearance": "available",
+      "outside_open": "bank",
+      "inside_open": "bank",
+      "displayed_count": "0/80",
+      "capture_prefix": "container-12",
+      "enter_inert": false
+    },
+    {
+      "selector_row_zero_based": 13,
+      "label": "Mog Wardrobe 7",
+      "appearance": "available",
+      "outside_open": "bank",
+      "inside_open": "bank",
+      "displayed_count": "0/80",
+      "capture_prefix": "container-13",
+      "enter_inert": false
+    },
+    {
+      "selector_row_zero_based": 14,
+      "label": "Mog Wardrobe 8",
+      "appearance": "available",
+      "outside_open": "bank",
+      "inside_open": "bank",
+      "displayed_count": "0/80",
+      "capture_prefix": "container-14",
+      "enter_inert": false
+    }
+  ],
+  "existing_safe_reuse": "Safe observations remain in fidelity-survey-20261104/viewhouse-inside-reference and viewhouse-outside-filled-reference. G4 also captures own-house Safe opening in frame06.",
+  "layouts": {
+    "inventor": "Single empty storage pane on the left, container selector retained on the right. No adjacent inventory or Options.",
+    "bank": "Empty container pane beside the six-row inventory pane. Options replaces the selector and shows +:Sort,Auto,Manual,Switch. An empty detail strip appears below the item panes.",
+    "inert": "Enter retains mogcont and the same selected dim row.",
+    "cancel": "Every opened non-Safe container Escape returns mogcont with its own selected row retained. All cancelled selector captures were inspected."
+  },
+  "help_exact": {
+    "Safe2": "View content of Mog Safe. Items can only be removed or stored when inside your Mog House.",
+    "Storage": "View content of Storage. Items can only be removed or stored when inside your Mog House.",
+    "Locker": "View content of Mog Locker. Items can only be removed or stored when inside your Mog House.",
+    "Satchel": "Remove or store items in your Mog Satchel.",
+    "Sack": "Remove or store items in your Mog Sack.",
+    "Case": "Remove or store items in your Mog Case.",
+    "Wardrobe": "Remove or store items in your Mog Wardrobe.",
+    "Wardrobe_numbered": "Remove or store items in your {second|third|fourth|fifth|sixth|seventh|eighth} Mog Wardrobe."
+  },
+  "safe_help_exact": "View content of Mog Safe. Items can only be removed or stored when inside your Mog House or Rent-a-Room.",
+  "locker_feedback": {
+    "inside": "You do not currently have access to a Mog Locker.",
+    "provenance": "chat-through-first4.json and chat-final.json. The earlier filename is an approximate boundary; the next subbatch had begun.",
+    "uncertainty": "This refusal does not identify an unlock or lease predicate. Other Moogle chat strings contain control-decoder artifacts; inspected pixels remain authoritative."
+  },
+  "capacity_diagnostics": {
+    "evidence": "Both capacity-diagnostics.json files use supported pinned-port inventory getters.",
+    "observed": "Raw slot-bound values differ from display capacities: Case/Wardrobes raw81 display80; Sack raw1 displays0.",
+    "availability_counterexample": "Safe2 raw51 is dim/inert. Satchel and Sack share raw1, but only Sack opens.",
+    "boundary": "Port descriptor labels and raw values do not establish universal capacity or unlock rules. No availability predicate is inferred."
+  },
+  "safe_inventory_boundaries": {
+    "fixture": "Own-house Safe empty; six populated inventory rows. No item Enter or transfer.",
+    "right": "Frame07: bank -> inventor, Onion Sword selected. Help: Move an item to your Mog Safe",
+    "up_first": "Frame08: Up remains on Onion Sword.",
+    "last": "Frame09: Down5 selects Adventurer Cpn.",
+    "down_last": "Frame10: Down remains on Adventurer Cpn.",
+    "left": "Frame11: inventor -> bank, empty Safe pane selected.",
+    "parent": "Escape returns mogcont/Safe; next Escape returns socialme/View House.",
+    "scope_limit": "Boundary clamping is proven only for this populated six-item inventory pane. Empty-container cursor boundaries and outside-bank focus remain unobserved."
+  },
+  "native_comparison": "View House implementation is in progress. Existing disabled-root evidence is reused for the missing feature; no fresh paired native container acceptance is claimed.",
+  "implementation_direction": {
+    "owner": "ViewHouseMenuPlugin with container-specific semantic availability and opening-composition inputs.",
+    "reuse": "MenuNavigationPlugin7m8.30.1.2; inventory readiness childzdd.27.1; existing inventory snapshot, detail and shared skin providers.",
+    "contracts": "Separate known capacity, browse availability, transfer permission and opening composition. Capacity and house location alone are insufficient.",
+    "ordering": "Reconcile session/house/container/readiness data, project rows, consume navigation and activation, then present panes.",
+    "ownership": "One menu/input coordinator and one command owner. Browsing must submit no item-transfer or sorting commands.",
+    "composition": "Expose feature and presenter constituents through Bevy Plugins/PluginGroups. Omission preserves Items, equipment, chat, movement and session updates.",
+    "lifecycle": "Invalidate transient container/pane selections on provider loss and session boundaries. Reference retention policy remains separately gated.",
+    "policy_gate": "Safe2/Satchel selectable predicates and Locker inventor-versus-bank inputs require followupzdd.27.3. Do not hardcode this fixture."
+  },
+  "tolerances": {
+    "declared_batch": "Exact labels, punctuation, selected rows, counts, pane topology, menu transitions and cursor retention. No geometry or timing claim from this survey.",
+    "future_matched_render_check": "Before appearance closure, match1280x720logical viewport, UI scale, DPI and font identity. Require pane edges within2logicalpixels and text baselines within1logicalpixel; no clipping or overlap. This comparison has not run.",
+    "semantic_acceptance": "Replay each matrix row in equivalent fixtures. Match bank/inventor/inert outcomes and inventory clamp cases exactly.",
+    "unobserved": "Transfers,sort,Switch,item eligibility,unlock changes,guest/rented/second-floor houses,populated non-Safe contents,loading/lifecycle and precise pointer edges remain open."
+  },
+  "cleanup": "Outside37552 andinside57405 exited normally with exact PID absence and account1003offline. Original pose/house/moghancement,mhflag,variables,inventory and progress restored exactly. No clients retained."
+}
