@@ -76,7 +76,9 @@
       },
       {
         "path": "artifacts/gameplay-breadth-20261105/G10-reference/actions.jsonl",
-        "sha256": "2299ad3b48f2f4110343c7af79ac203b2bf33f66f8529d48036c2de90497d026"
+        "sha256": "3400b06f39cba242edd4cb39e60772ab7c13cd2e95fc4a37b72df1ad93abd3ad",
+        "ability_prefix_records": 14,
+        "ability_prefix_sha256": "2299ad3b48f2f4110343c7af79ac203b2bf33f66f8529d48036c2de90497d026"
       },
       {
         "path": "artifacts/gameplay-breadth-20261105/G10-reference/01-root.json",
