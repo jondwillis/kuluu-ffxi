@@ -1,0 +1,188 @@
+{
+  "batch": "G6",
+  "bead": "kuluu-next-6asw",
+  "scope": "One ordinary solo WAR1 melee fight, natural victory/spoils and healing. No production behavior implementation or binary research.",
+  "identity": {
+    "scope": "Postrun identity check. Runtime settings and frames were verified during G6.",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "local_reference_changes": "",
+    "app_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+    "installed_original_dll_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+    "exact_pid_absent": true,
+    "account_offline": true,
+    "tracked_tables_equal": 26,
+    "untracked_trigger_targets_prior_state": "unproven; see6asw.1",
+    "settings_directory": "/Users/jon/src/kuluu/reference/xi-on-anything/build/milestone-evidence/baseline-runtime"
+  },
+  "resources": {
+    "account": 1003,
+    "character": "Readability, char6, original WAR1/GM0 and original gear",
+    "server": "Local trial image3177d4f6aeff; auth58431, data58430, view58001, search58002, mapUDP58430.",
+    "driver": "survey-01a1a8eb; sole control54379 driver. Both chats acknowledged the reservation in kie1.",
+    "pid": 79179,
+    "baseline": "36 effective settings verified;1280x720; original fonts; empty texture/DAT overrides; no autoload; required control adapter. Requested30FPS.",
+    "pose": "Temporary West Ronfaure100: x-186.333, DB y-50.709, DB z193.006, rot131. Reference state exposes y=DBz and z=DBy.",
+    "fixture_lead": "Reusable same-build target-anchor-mobs-reference-v7 evidence supplied the field pose. Live G6 verified a different nearby rabbit. SQL table absence did not establish field absence."
+  },
+  "evidence_root": "artifacts/gameplay-breadth-20261105/G6-reference",
+  "provenance": {
+    "inputs": "actions.jsonl, move captures and12-approach-result.json record actual inputs and state. F8, Enter and keypad movement used ordinary game input. /heal on/off used the original command parser.",
+    "frames": "Original PNGs inspected directly and through diagnostic crop sheets. Crops do not replace originals.",
+    "passive_trace": "final-trace.json:1869 records, zero drops. Observer installed after zone readiness; selected incoming/outgoing payloads only. No packet injection or entity mutation.",
+    "text_limit": "chat_log raw strings contain trailing1 or truncated prefixes absent from inspected renders. Use rendered frames for exact text, not those raw strings.",
+    "state_limit": "Snapshots are intermittent. Packet callback frames establish local observer chronology, not transport latency or animation timing."
+  },
+  "scenario": [
+    {
+      "step": "target",
+      "input": "F8 from world",
+      "observed": "Selects nearby Wild Rabbit17186866, index50; target name/HP panel appears. Initial observed distance3.7965."
+    },
+    {
+      "step": "context",
+      "input": "Enter",
+      "observed": "playermo; initial Attack selected. Rows: Attack, Magic, Abilities, Trust, Items, Check. Help: Start auto-attack.",
+      "captures": [
+        "02-context"
+      ]
+    },
+    {
+      "step": "cancel",
+      "input": "Escape",
+      "observed": "World menu empty; target remains selected.",
+      "captures": [
+        "03-context-cancel"
+      ]
+    },
+    {
+      "step": "engage",
+      "input": "Enter reopens context; Enter activates Attack",
+      "observed": "Immediate request capture can retain status0. Settled capture shows status1, drawn weapon and locked target panel.",
+      "captures": [
+        "04-context-reopen",
+        "05-attack-request",
+        "06-attack-result"
+      ]
+    },
+    {
+      "step": "combat context",
+      "observed": "Rows: Switch Target, Magic, Abilities, Trust, Items, Disengage, Check. Initial Switch Target help: Select a target to auto-attack. Upper-left HP/MP/TP panel appears.",
+      "escape": "One Escape leaves playermo active in this engaged state. Do not infer ordinary context cancellation here.",
+      "captures": [
+        "06-attack-result",
+        "07-close-combat-menu"
+      ]
+    },
+    {
+      "step": "range and facing feedback",
+      "observed": [
+        "The Wild Rabbit is out of range.",
+        "Unable to see the Wild Rabbit."
+      ],
+      "input": "Bounded numpad8 holds while locked; no teleport, mob freeze or buffs.",
+      "captures": [
+        "08-approach",
+        "09-approach",
+        "10-in-range",
+        "11-contact",
+        "12-approach-result"
+      ]
+    },
+    {
+      "step": "ordinary melee",
+      "observed": "Misses and sword hits appear in chat; incoming rabbit hits reduce HP34 to25. Skill-rise and evasion-level messages appear. Target HP falls to9%, then target clears after natural defeat.",
+      "data_scope": "Hit values, skill gains and outcome are this run data. They do not specify universal damage formulas or random distributions.",
+      "captures": [
+        "combat-00",
+        "13-outcome"
+      ]
+    },
+    {
+      "step": "victory and spoils",
+      "rendered_lines": [
+        "Readability defeats the Wild Rabbit.",
+        "Readability gains 160 experience points.",
+        "You find a beastmen's seal on the Wild Rabbit.",
+        "Readability obtains a beastmen's seal."
+      ],
+      "observed": "Automatic disengage to status0; weapon sheathed; combat menu and target panel disappear. No party lot/pass action was performed.",
+      "captures": [
+        "13-outcome"
+      ]
+    },
+    {
+      "step": "recovery",
+      "input": "/heal on, passive observation, /heal off",
+      "observed": "Status33 and kneeling pose at HP25. Observed recovery reaches HP34 and100% while still healing. Later stand/idle status0 is verified before opening Commands.",
+      "values": "TP462 after fight;362 at the first captured full-HP sample;162 at later heal-off transition. No exact recovery interval or TP formula inferred.",
+      "captures": [
+        "14-heal-request",
+        "recovery-00",
+        "recovery-15",
+        "15-heal-off",
+        "16-root"
+      ]
+    },
+    {
+      "step": "inventory reconciliation",
+      "input": "Commands; Down3 to Items; Enter; Down6 to seal; Escape twice",
+      "observed": "Items7/30. Beastmen's Seal is present after the original six items. Selecting it shows icon and description; no activation or drop. Nested cancellation returns to world.",
+      "captures": [
+        "18-items",
+        "19-obtained-seal",
+        "20-inventory-close"
+      ]
+    }
+  ],
+  "packet_chronology": {
+    "outgoing": "One outgoing0x1A length28 at observer frame2606 corresponds to the Attack request. Other outgoing records are0x15 metadata. Healing packet payloads were not captured.",
+    "combat": "18 incoming0x28 records and58 incoming0x29 records by the outcome checkpoint. Payloads retained for these IDs. No general decoder correctness claim.",
+    "reward_frame": 9088,
+    "ordered_ids": [
+      "0x29",
+      "0x2D",
+      "0x61",
+      "0xD2",
+      "0x20",
+      "0x1D",
+      "0xD3",
+      "0x0E"
+    ],
+    "payload_coverage": "0x2D,0x61 and0x20 payloads retained.0xD2,0xD3,0x1D and0x0E have metadata only. Do not assign unobserved fields from server source.",
+    "scope": "Local callback order only. Multiple messages in one frame do not establish relative presentation timing."
+  },
+  "native_comparison": {
+    "status": "No fresh paired native fight in G6. Existing native combat/action/result paths are implemented, but this record does not establish their runtime fidelity.",
+    "verified_source_gap": "Current action_model.rs excludes Trust for hostile targets and can hide it when no trusts are available. target_action.rs still has an unimplemented Trust action. Existing1fs owns this gap.",
+    "comparison_leads": "Check hostile and engaged context rows, engaged Escape, upper-left battle vitals, target lock, range/facing feedback, natural target clear, reward chat, inventory update and recovery. Native source leads alone are not runtime failures.",
+    "related_beads": [
+      "kuluu-next-1fs",
+      "kuluu-next-zdd.29",
+      "kuluu-next-7m8.13",
+      "kuluu-next-7m8.9.15",
+      "kuluu-next-7m8.9.16",
+      "kuluu-next-7m8.9.12"
+    ]
+  },
+  "architecture": {
+    "owners": "Reuse targeting/action dispatch, pure session/Reactor state, inventory snapshots, combat stance and existing HUD owners.",
+    "boundaries": "TargetingPlugins and action-menu plugins own semantic targeting/navigation/confirmation. SessionBridgePlugin publishes authoritative vitals, results, rewards and inventory. Separate presentation owners consume those facts.",
+    "composition": "Implement through Bevy Plugins and selectable baseline/enhanced PluginGroups. Link existing extraction work; do not duplicate refactors or command publishers.",
+    "ordering": "Authoritative reconciliation and target death/clear precede semantic navigation, command submission and presentation. One owner consumes each input and sends each action.",
+    "lifecycle": "Clear transient combat selection, pending actions and presentation on zone/disconnect/deactivation. Omission preserves unrelated chat, inventory and movement. Unobserved reference lifecycle branches remain open."
+  },
+  "predefined_comparison": {
+    "semantics": "Exact context labels/order, help, selection, cancel destinations, state transitions and correspondence to authoritative values. Random damage and drops are variable inputs.",
+    "geometry": "Future matched pane edges within2 logical pixels; text baselines within1. No paired geometry comparison completed in G6.",
+    "timing": "No quantitative timing or animation acceptance established. Compare identified causal sequences; define additional timing tolerances before any timing claim.",
+    "commands": "Exactly one intended action submission per accepted input. No duplicate attack, hidden Trust activation, item use/drop or unsolicited retarget.",
+    "remaining": "Native paired loop, actual available ability/spell, interruptions, weapon skills, party lot/pass, KO/Raise and broader Trust/pet workflows remain open."
+  },
+  "cleanup": {
+    "process": "Normal shutdown, exit0; exact PID absent and account1003 offline.",
+    "tracked": "All26 snapshotted chars/char_* gameplay tables compare equal after restoration.",
+    "limitation": "The original helper deleted/reinserted chars and invoked server deletion/insertion triggers. Intermediate after snapshots include trigger effects.",
+    "untracked": "Prior blacklist, auction, mail and world-pass state is unproven. Current relevant rows are empty, which does not prove prior emptiness.",
+    "audit": "kuluu-next-6asw.1 remains open. Executed helper retained; corrected helper is disabled against accidental rerun. Full preservation is not claimed."
+  }
+}

@@ -77,15 +77,16 @@
       "id": "combat",
       "area": "Combat, magic and abilities",
       "native_implementation": "Engage/disengage, ActionKind casts/job abilities/weapon skills, dynamic lists and authoritative result handling exist.",
-      "recorded_evidence": "Fresh G1A paired WAR1 action-menu evidence verifies missing native Magic/Abilities category selectors. No ability/spell was activated; actual fight acceptance remains open.",
+      "recorded_evidence": "G1A action-menu comparison plus G6 ordinary solo WAR1 fight: target, engage, range/facing feedback, hits/misses and natural victory. Native paired combat remains open.",
       "evidence_paths": [
         "kuluu/src/view_native/text_input/target_action.rs",
         "kuluu-render/src/hud/action_model.rs",
         "kuluu-session/tests/action_dispatch.rs",
         "artifacts/camera-combat-20261029/verification.json",
-        "artifacts/gameplay-breadth-20261105/G1A-reference/observable-spec.json"
+        "artifacts/gameplay-breadth-20261105/G1A-reference/observable-spec.json",
+        "docs/solo-combat-loop-observations.json"
       ],
-      "remaining": "End-to-end fight, available actions, damage/interrupt/failure feedback, loot and recovery need a dedicated canonical acceptance record.",
+      "remaining": "Native paired fight, ability/spell execution, interrupts and broader combat lifecycle. G6 restoration trigger effects remain partly unproven in6asw.1.",
       "beads": [
         "kuluu-next-6asw",
         "kuluu-next-7m8.13",
@@ -227,12 +228,13 @@
       "id": "loot-recovery",
       "area": "Treasure, death, Raise and recovery",
       "native_implementation": "Treasure lot/pass commands/HUD and death/Home Point/Raise/Tractor paths exist.",
-      "recorded_evidence": "Bounded paired Raise/Tractor prompt and KO input fixes; lot/pass source is not a verified full loot loop.",
+      "recorded_evidence": "G6 reference natural victory,160EXP, seal found/obtained, inventory7/30 and healing25->34HP. Existing KO/Raise evidence remains separately scoped.",
       "evidence_paths": [
         "kuluu-session/src/state.rs",
-        "docs/ui-menu-inventory.md"
+        "docs/ui-menu-inventory.md",
+        "docs/solo-combat-loop-observations.json"
       ],
-      "remaining": "Fight spoils/EXP/inventory reconciliation, party lot/pass and post-death gameplay loop.",
+      "remaining": "Native paired reward/recovery loop, party lot/pass and post-death gameplay. G6 untracked restoration effects remain unproven.",
       "beads": [
         "kuluu-next-6asw",
         "kuluu-next-7m8.9.12",
@@ -520,12 +522,12 @@
     {
       "id": "G1B",
       "bead": "kuluu-next-6asw",
-      "scope": "Field target/engage/damage/loot/recovery; not yet executed. Declare fixture and restoration plan before driving."
+      "scope": "Executed as G6; see docs/solo-combat-loop-observations.json. Native paired acceptance and broader branches remain open."
     },
     {
-      "id": "G2",
+      "id": "G3-initial",
       "bead": "kuluu-next-5syp",
-      "scope": "Authoritative mission/quest progress and category/list mapping; not yet executed."
+      "scope": "Partially executed in G3B/G3C. General category/status and nonzero progression remain open."
     },
     {
       "id": "G2",
@@ -549,7 +551,19 @@
       "id": "G4",
       "coverage": "28nonSafecontainer cases across outside/own-house, exact help/counts/pane types and cancellation; Safe inventory focus and boundaryclamp.",
       "evidence": "docs/view-house-container-observations.json",
-      "limits": "Access predicates and positiveunlocked counterparts/outsidebankfocus tracked inzdd.27.3; nativecomparison pendingimplementation."
+      "limits": "Access predicates and positive counterparts recorded in G5. Native comparison remains open."
+    },
+    {
+      "id": "G5",
+      "coverage": "Safe2/Satchel/Locker positive and negative access, separate capacity/access facts, outside Case pane focus.",
+      "evidence": "docs/storage-access-observations.json",
+      "limits": "Native matched acceptance and unobserved lifecycle remain open."
+    },
+    {
+      "id": "G6",
+      "coverage": "Ordinary solo melee, natural victory/EXP/spoils, inventory reconciliation and healing.",
+      "evidence": "docs/solo-combat-loop-observations.json",
+      "limits": "No fresh native paired fight. All26 tracked gameplay tables restored; untracked restore-trigger effects remain unproven in6asw.1."
     }
   ],
   "resource_audit": {
