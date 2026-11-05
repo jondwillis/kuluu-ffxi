@@ -62,7 +62,7 @@
     }
   },
   "limits": [
-    "No uncapped matching-golden hit was observed;all sampled golden responses were wrong. Golden doubling has original-routine support but no new live magnitude confirmation.",
+    "The first trial lacked uncapped matching-golden responses. The separate followup records two exact doubled hits;other parameterclasses remain unverified.",
     "No direct original or translated FPU control-word observation. Wide-product result is an explicit inference from seven bounded windows.",
     "No exact response latency or all-layout/digital/analog/held-repeat/native HID acceptance.",
     "Native prompt policy remains unchanged;these reference observations do not close native correction acceptance.",
@@ -250,5 +250,72 @@
     "assets": "Retail game install from launcher;bundledtexturesdisabled;texture/DAT paths point to empty-overrides. Directory remains empty on final readback. No replacement font or automatic addon configured.",
     "addons_cfg_bytes": 0,
     "pacing": "Requested fps_divisor2;sampled callbacks approximately34ms. Callback ordinal is not an original update counter."
+  },
+  "golden_followup": {
+    "evidence": "artifacts/fishing-direction-reference-20261105/golden-followup-validation.json",
+    "evidence_sha256": "2d754d23f4c026f6eaf97c84bd6ce6670750c425b22ff3b664e94ad1eec6367e",
+    "params": {
+      "stamina": 2079,
+      "arrow_delay": 15,
+      "regen": 128,
+      "move_frequency": 7,
+      "arrow_damage": 720,
+      "arrow_regen": 180,
+      "time": 30,
+      "angler_sense": 0,
+      "intuition": 37
+    },
+    "uncapped_golden_hits": [
+      {
+        "sample": "21-golden-match",
+        "injected_row": 52,
+        "resolved_row": 54,
+        "key": "numpad6",
+        "golden": 1,
+        "before": 2079,
+        "after": 639,
+        "delta": -1440,
+        "unclamped": true
+      },
+      {
+        "sample": "22-golden-match",
+        "injected_row": 10,
+        "resolved_row": 12,
+        "key": "numpad4",
+        "golden": 1,
+        "before": 1899,
+        "after": 459,
+        "delta": -1440,
+        "unclamped": true
+      }
+    ],
+    "cleanup": {
+      "pid": 6986,
+      "normal_exit_code": 0,
+      "exact_pid_absent": true,
+      "accounts_sessions_count": 0,
+      "five_fixture_pair_sha256": {
+        "look": "0912dd458f5b677cfcf4a5dcd818c83ec347c386877d16cd56cd2c57b08e5dcb",
+        "inventory": "615c4112f6fea7d3b3fdd640207cb2be8ffb813895ba89ff7a908780fd172441",
+        "gear": "fa6ae751fcab83f8d637732105c164009f9be3dd9f8963b89101de05ed36f2af",
+        "pose": "e19b5ff8189ea503597c5dab7c9cb9fd27aff7e3accd8eb7e52d8e34c18a7900",
+        "health": "d401a7a8586c2a8a73e88e6cf034c32d68d4b1c32995285b2f375fddbd79a32f"
+      },
+      "startup": {
+        "container": "xi-trial-map-1",
+        "setting": "map.FISHING_ENABLE",
+        "original": false,
+        "temporary": true,
+        "original_sha256": "15dac1ab611a86fadc22edc2f0b3c3b36491e0ee4d9fd8c61ce153b84542025b",
+        "modified_sha256": "884607ed6a58e962dc253af7201e6dc419b345cec096471295f1409467ffd918",
+        "owner": "impl-01a19adb",
+        "bead": "kuluu-next-dwfc.2.1",
+        "state": "restored",
+        "enabled_restart": "2026-11-05T12:47:16.189853225Z",
+        "restored_restart": "2026-11-05T12:53:00.125861244Z",
+        "all_accounts_offline": true
+      }
+    },
+    "result": "Two exact1440 reductions from rawdamage720 with regeneration128;matching doubled-hit magnitude observed."
   }
 }

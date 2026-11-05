@@ -102,7 +102,33 @@ This inference does not directly observe the original FPU control word or prove 
 The reference returned to status zero without its fishing HUD, then exited normally.
 Five fixture snapshots were restored exactly; all accounts were offline and the original fishing startup setting was restored.
 
-An uncapped matching golden hit was not observed; the sampled golden inputs were all opposing responses.
-The next bounded probe should match only golden prompts and preserve positive stamina for measuring the complete doubled hit.
-Keep that acceptance open in `kuluu-next-dwfc.2.1`; do not infer it from the wrong-response samples.
+The first trial lacked an uncapped matching golden hit; its sampled golden inputs were all opposing responses.
+A focused followup matched golden prompts and opposed ordinary prompts to preserve positive stamina.
+It recorded two exact reductions of 1440 from raw damage 720, with regeneration 128 contributing zero.
+The before/after values were 2079→639 and 1899→459.
+These observations establish one doubled-hit parameter class; they do not follow from the wrong-response samples.
 Native prompt policy remains unchanged pending the recorded specification and later implementation.
+
+## Baseline timing provider and correction acceptance
+
+The identified original clock averages four measured frame lengths in sixtieths, then truncates the average.
+It clamps the result between the configured frame divisor and twenty.
+The prompt getter delivers at least one unit; its clock differs from the elapsed recovery-tick accessor.
+The ignored `frame-provider-contract.json` records original routine and port-source identities.
+
+The port supplies another clock policy for player-selected uncapped pacing.
+Its source gates that policy on divisor zero; these probes requested divisor two.
+All 1500 sampled frame-delta values were exactly two.
+Do not import the port's uncapped median-of-fifteen policy into the original-game baseline.
+Exact global clock phase, long stalls, and other pacing divisors remain unverified.
+
+The later correction is tracked by `kuluu-next-590f`.
+Keep timing and randomness as semantic inputs to the existing session-owned machine.
+Use controlled draws for exact numerical tests; do not claim the unverified shared random seed or sequence.
+Preserve the existing plugin ownership, accepted confirmation priority, signed recovery, warning boundaries, and lifecycle reset.
+
+Stamina arithmetic must match exactly after separating passive recovery.
+For steady thirty-hertz baseline comparisons, allow at most four countdown units of transition uncertainty.
+This tolerance covers observation/publication phase; it does not excuse a different formula or missing input outcome.
+Verify genuine native normal hits, doubled golden hits, and quartered golden penalties before closing that correction.
+Keep original FPU control-word identity, all layouts, repeated/analog inputs, presentation, and full lifecycle acceptance separately open.
