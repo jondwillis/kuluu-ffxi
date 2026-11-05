@@ -142,21 +142,50 @@ fn reactor_profiles_make_player_input_policy_explicit() {
 
     let mut player = hooked_reactor(ReactorConfig::player());
     assert!(
-        !sees_fishing_arrow(&mut player),
-        "player fishing must wait for the player's hook input"
-    );
-    player.handle_command(AgentCommand::FishingInput {
-        input: FishingInput::Hook,
-    });
-    assert!(
         sees_fishing_arrow(&mut player),
-        "player fishing starts the arrow sequence after manual hook input"
+        "manual prompts begin before confirm"
     );
+    let confirmed = player.handle_command(AgentCommand::FishingInput {
+        input: FishingInput::Confirm,
+    });
+    assert!(matches!(
+        confirmed.forward,
+        Some(AgentCommand::FishingRequest {
+            mode: crate::state::FishingMode::EndMiniGame,
+            para: 100,
+            para2: 0,
+        })
+    ));
+    assert!(player
+        .handle_command(AgentCommand::FishingInput {
+            input: FishingInput::Confirm,
+        })
+        .forward
+        .is_none());
 
     let mut agent = hooked_reactor(ReactorConfig::agent());
+    assert!(sees_fishing_arrow(&mut agent));
+    let terminal = (0..1000).find_map(|_| {
+        agent.tick().commands.into_iter().find(|command| {
+            matches!(
+                command,
+                AgentCommand::FishingRequest {
+                    mode: crate::state::FishingMode::EndMiniGame,
+                    ..
+                }
+            )
+        })
+    });
     assert!(
-        sees_fishing_arrow(&mut agent),
-        "agent fishing hooks and plays the arrow sequence automatically"
+        matches!(
+            terminal,
+            Some(AgentCommand::FishingRequest {
+                mode: crate::state::FishingMode::EndMiniGame,
+                para: 0,
+                para2: 0,
+            })
+        ),
+        "Agent explicitly automates reeling and confirmation"
     );
 }
 
@@ -2483,11 +2512,13 @@ fn zone_and_disconnect_revoke_forced_movement_in_both_profiles() {
 
 /// Drive a reactor into each fishing state the boundary must abort.
 fn fishing_in(state: &str, cfg: ReactorConfig) -> Reactor {
-    if state == "fighting" {
+    if state == "fighting" || state == "ending" {
         let mut r = hooked_reactor(cfg);
-        r.handle_command(AgentCommand::FishingInput {
-            input: FishingInput::Hook,
-        });
+        if state == "ending" {
+            r.handle_command(AgentCommand::FishingInput {
+                input: FishingInput::Confirm,
+            });
+        }
         return r;
     }
     let mut r = Reactor::new(cfg);
@@ -2507,7 +2538,13 @@ fn fishing_in(state: &str, cfg: ReactorConfig) -> Reactor {
 #[test]
 fn zone_and_disconnect_reset_fishing_and_queued_requests() {
     for cfg in [ReactorConfig::player(), ReactorConfig::agent()] {
-        for state in ["waiting", "checking_hook", "fighting", "finishing"] {
+        for state in [
+            "waiting",
+            "checking_hook",
+            "fighting",
+            "ending",
+            "finishing",
+        ] {
             for boundary in boundaries() {
                 let mut r = fishing_in(state, cfg);
                 let published = r.observe_event(&boundary);

@@ -1,7 +1,6 @@
-//! Fishing mini-game input: while a cast is live, the bound fishing actions
-//! become [`AgentCommand::FishingInput`] and claim the frame's world keys, so
-//! Enter sets the hook instead of acquiring a target (retail consumes these
-//! keys for the mini-game while the rod is out).
+//! Maps bound fishing actions to [`AgentCommand::FishingInput`] while a cast is active.
+//! Claims physical and logical input before world targeting or menu dispatch.
+//! Enter confirms the attempt; reel prompts begin without that confirmation.
 
 use bevy::prelude::*;
 use kuluu_render::{Action, Bindings, InputMode, SceneState};
@@ -9,6 +8,7 @@ use kuluu_session::state::{AgentCommand, FishingInput};
 
 use super::gamepad_input::PadPressed;
 use super::input::{handle_input_system, CommandTx, WorldInputClaim};
+use super::text_input::{KeyEventStreams, WorldKeyClaims};
 use super::AppPhase;
 
 /// Owns manual fishing input. Omitting it leaves fishing keys to their
@@ -18,7 +18,7 @@ pub struct FishingInputPlugin;
 
 impl Plugin for FishingInputPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(
+        app.init_resource::<WorldKeyClaims>().add_systems(
             Update,
             fishing_input_system
                 .before(handle_input_system)
@@ -35,13 +35,38 @@ pub fn fishing_input_system(
     scene: Res<SceneState>,
     cmd_tx: Res<CommandTx>,
     mut claim: ResMut<WorldInputClaim>,
+    mut events: KeyEventStreams,
+    mut logical_claims: ResMut<WorldKeyClaims>,
 ) {
-    if !matches!(*mode, InputMode::World) || scene.snapshot.self_fishing.is_none() {
+    let pad_keys: Vec<_> = events.pad.read().map(|event| event.0.clone()).collect();
+    let logical_keys = events.keyboard.read().chain(pad_keys.iter());
+    let active = matches!(*mode, InputMode::World) && scene.snapshot.self_fishing.is_some();
+    // Physical world input and logical menu input have separate consumers.
+    // Claim repeats while fishing owns the key, so menu dispatch cannot reuse them.
+    for event in logical_keys {
+        if active
+            && [
+                Action::FishingHook,
+                Action::FishingReelLeft,
+                Action::FishingReelRight,
+                Action::FishingCancel,
+            ]
+            .iter()
+            .any(|action| {
+                bindings
+                    .get(*action)
+                    .is_some_and(|bind| bind.key == event.key_code && bind.mods.matches(&keys))
+            })
+        {
+            logical_claims.claim(&event.logical_key);
+        }
+    }
+    if !active {
         return;
     }
     let just = |a: Action| bindings.just_pressed(a, &keys) || pad.just_pressed(a);
     let input = if just(Action::FishingHook) {
-        FishingInput::Hook
+        FishingInput::Confirm
     } else if just(Action::FishingReelLeft) {
         FishingInput::Left
     } else if just(Action::FishingReelRight) {
@@ -78,6 +103,8 @@ mod plugin_tests {
         let (tx, rx) = channel(16);
         let mut app = App::new();
         app.add_plugins((MinimalPlugins, StatesPlugin))
+            .add_message::<bevy::input::keyboard::KeyboardInput>()
+            .add_message::<crate::view_native::gamepad_input::PadKeyEvent>()
             .init_state::<AppPhase>()
             .insert_resource(preset.bindings())
             .insert_resource(CommandTx(tx))
@@ -155,10 +182,50 @@ mod plugin_tests {
         press(&mut app, KeyCode::Enter);
         assert_eq!(
             fishing_inputs(&mut rx),
-            [FishingInput::Cancel, FishingInput::Hook]
+            [FishingInput::Cancel, FishingInput::Confirm]
         );
         // The claimed Escape did not also clear the target.
         assert_eq!(app.world().resource::<Target>().id, Some(TARGET_ID));
+    }
+
+    #[test]
+    fn confirm_is_sent_once_while_held_and_precedes_cancel() {
+        let (mut app, mut rx) = app(true);
+        start_cast(&mut app);
+        {
+            let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+            keys.press(KeyCode::Enter);
+            keys.press(KeyCode::Escape);
+        }
+        app.update();
+        assert_eq!(fishing_inputs(&mut rx), [FishingInput::Confirm]);
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .clear();
+        app.update();
+        assert!(fishing_inputs(&mut rx).is_empty());
+        assert_eq!(app.world().resource::<Target>().id, Some(TARGET_ID));
+    }
+
+    #[test]
+    fn cleared_snapshot_or_phase_exit_disables_confirm() {
+        for leave_phase in [false, true] {
+            let (mut app, mut rx) = app(true);
+            start_cast(&mut app);
+            if leave_phase {
+                app.world_mut()
+                    .resource_mut::<NextState<AppPhase>>()
+                    .set(AppPhase::Launcher);
+                app.update();
+            } else {
+                app.world_mut()
+                    .resource_mut::<SceneState>()
+                    .snapshot
+                    .self_fishing = None;
+            }
+            press(&mut app, KeyCode::Enter);
+            assert!(fishing_inputs(&mut rx).is_empty());
+        }
     }
 
     #[test]

@@ -4412,12 +4412,14 @@ pub enum FishingMode {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum FishingInput {
-    /// Set the hook once a fish bites (Enter on retail).
+    /// Submit the current remaining-stamina percentage for server resolution.
+    Confirm,
+    /// Compatibility spelling for [`Self::Confirm`], including existing agent JSON.
     Hook,
     /// React to the on-screen arrow.
     Left,
     Right,
-    /// Abandon the cast / mini-game (movement or Escape on retail).
+    /// Abandon the active fight.
     Cancel,
 }
 

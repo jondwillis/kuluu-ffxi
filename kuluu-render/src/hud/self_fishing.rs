@@ -168,7 +168,7 @@ pub fn spawn_fishing_hud(mut commands: Commands) {
 fn hint_line(bindings: &Bindings) -> String {
     let key = |a: Action| bindings.key_label(a).unwrap_or("?");
     format!(
-        "{}/{} react \u{00B7} {} hook \u{00B7} {} give up",
+        "{}/{} react \u{00B7} {} confirm \u{00B7} {} give up",
         key(Action::FishingReelLeft),
         key(Action::FishingReelRight),
         key(Action::FishingHook),

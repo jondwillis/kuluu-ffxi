@@ -2911,6 +2911,109 @@ mod cs_input_lock_tests {
         app
     }
 
+    #[test]
+    fn fishing_confirmation_is_exclusive_across_world_and_logical_input() {
+        use crate::view_native::fishing::FishingInputPlugin;
+        use crate::view_native::gamepad_input::PadPressed;
+        use crate::view_native::input::{
+            handle_input_system, AutoRun, TabCycleStack, WorldInputClaim,
+        };
+        use crate::view_native::AppPhase;
+        use bevy::state::app::StatesPlugin;
+        use kuluu_render::{CameraMode, CameraTransition, ChaseCamera, CursorLockRequest};
+        use kuluu_session::state::FishingInput;
+
+        for enabled in [false, true] {
+            let (tx, mut rx) = tokio::sync::mpsc::channel(16);
+            let mut app = gate_app(tx);
+            app.add_plugins((MinimalPlugins, StatesPlugin))
+                .init_state::<AppPhase>()
+                .init_resource::<ButtonInput<KeyCode>>()
+                .init_resource::<PadPressed>()
+                .init_resource::<WorldInputClaim>()
+                .init_resource::<AutoRun>()
+                .init_resource::<TabCycleStack>()
+                .init_resource::<CameraMode>()
+                .init_resource::<CameraTransition>()
+                .init_resource::<ChaseCamera>()
+                .init_resource::<CursorLockRequest>()
+                .init_resource::<kuluu_render::combat_stance::WalkMode>()
+                .init_resource::<kuluu_render::hud_hide::HudHidden>()
+                .add_message::<bevy::window::WindowCloseRequested>()
+                .add_systems(Update, handle_input_system.before(text_input_system));
+            if enabled {
+                app.add_plugins(FishingInputPlugin);
+            }
+            app.world_mut()
+                .resource_mut::<NextState<AppPhase>>()
+                .set(AppPhase::InGame);
+            *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .self_fishing = Some(kuluu_snapshot::SelfFishing {
+                phase: 1,
+                fish_max: 100,
+                fish_hp: 100,
+                arrow: None,
+                size: None,
+            });
+            app.update();
+            app.world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .press(KeyCode::Enter);
+            press(&mut app, Key::Enter);
+            app.update();
+            let commands: Vec<_> = std::iter::from_fn(|| rx.try_recv().ok()).collect();
+            if enabled {
+                assert!(matches!(
+                    *app.world().resource::<InputMode>(),
+                    InputMode::World
+                ));
+                assert_eq!(
+                    commands
+                        .iter()
+                        .filter(|command| matches!(
+                            command,
+                            AgentCommand::FishingInput {
+                                input: FishingInput::Confirm
+                            }
+                        ))
+                        .count(),
+                    1
+                );
+                app.world_mut()
+                    .resource_mut::<ButtonInput<KeyCode>>()
+                    .clear();
+                press(&mut app, Key::Enter);
+                app.update();
+                assert!(matches!(
+                    *app.world().resource::<InputMode>(),
+                    InputMode::World
+                ));
+                assert!(rx.try_recv().is_err());
+                app.world_mut()
+                    .resource_mut::<SceneState>()
+                    .snapshot
+                    .self_fishing = None;
+                press(&mut app, Key::Enter);
+                app.update();
+                assert!(matches!(
+                    *app.world().resource::<InputMode>(),
+                    InputMode::TargetAction(_)
+                ));
+            } else {
+                assert!(matches!(
+                    *app.world().resource::<InputMode>(),
+                    InputMode::TargetAction(_)
+                ));
+                assert!(!commands
+                    .iter()
+                    .any(|command| matches!(command, AgentCommand::FishingInput { .. })));
+            }
+        }
+    }
+
     /// The gate app plus the lock's key owner, ordered as DialogUiPlugin
     /// orders it.
     fn locked_app(cmd_tx: tokio::sync::mpsc::Sender<AgentCommand>) -> App {

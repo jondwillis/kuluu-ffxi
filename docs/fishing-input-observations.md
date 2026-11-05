@@ -276,7 +276,7 @@ General fishing policy, selected-target busy behavior, exact latency, packets, p
 The fishing citation inventory is `docs/fishing-contract-audit.json`.
 It maps all ten historical citation lines across seven files to 44 named contracts.
 The inventory preserves the original citation snapshot and records current source hashes separately.
-Two contracts have scoped matching outcomes; twelve have partial observations, six have mismatches, and twenty-three remain unverified.
+Three contracts have scoped matching outcomes; twelve have partial observations, five have mismatches, and twenty-three remain unverified.
 One contract describes native Agent-profile automation, separate from default manual Player behavior.
 These counts classify this inventory; they are not whole-feature acceptance totals.
 
@@ -399,3 +399,111 @@ Required checks include native before-state reproduction, full/partial/depleted 
 Paired rendered and packet checks remain required for affected live scenarios.
 Partial/depleted confirmation, successful landing, zero-starting-stamina runtime behavior, and simultaneous-input replay remain unverified.
 Exact cadence, damage, regeneration, direction selection, held-input scoring, all keyboard layouts, and animation-dependent release remain separate audit contracts.
+
+## Native confirm correction checks
+
+The native correction uses the existing fishing plugin and pure state machine.
+Reel prompts begin at the bite; Enter submits the attempt's remaining-stamina percentage and reflected intuition.
+The semantic input is `Confirm`; the preceding `Hook` JSON spelling remains accepted as an alias.
+Player depletion waits for confirmation, while the explicitly selected Agent profile retains automatic confirmation.
+The existing binding identifier remains unchanged for saved keybind compatibility.
+
+The initial live correction exposed a second input consumer.
+Enter produced a line break and also opened the target-action menu.
+That failed acceptance is preserved under `artifacts/fishing-confirm-implementation-20261105/native/`.
+The fishing plugin now claims its actual keyboard and pad messages through the existing logical-key claim resource.
+Its preceding physical world-input claim remains in place.
+The existing ordering runs fishing before world input, followed by logical menu input.
+No new schedule constraint or competing input owner was added.
+
+The corrected executable SHA256 is `9db1f64264c30ffaa85a53df7c8f65a0fd017b13f1590f104e5f7c51f544cb9f`.
+Its source identities are in `artifacts/fishing-confirm-implementation-20261105/native-v2/source-manifest.json`.
+The fresh trial reused the shore fixture, muted native client, Compact 2 bindings, Low graphics, and 1280×720 logical output.
+
+| Native case | Captured state before Enter | Observed server outcome |
+| --- | --- | --- |
+| Full | Stamina 2142/2142, intuition 22, directional prompt without prior Enter | Line break |
+| Partial | Published stamina 2524/3300 after pre-Enter keypad input, intuition 5 | Line break |
+| Depleted | Stamina 0/3168, no arrow, phase 1 after a one-second wait without Enter | Lost catch; too large for the rod |
+
+These states do not establish exact outgoing packet values in the native live trial.
+Published stamina is rounded; the calculation uses simulation stamina.
+The depleted case verifies manual waiting and server-dependent resolution, rather than a successful landing.
+Inspected frames show no unintended action menu after confirmation; the root menu remained usable afterward.
+Fishing presentation still differs, including overlap with expanded chat in the depleted frame.
+That presentation acceptance remains separate.
+
+All 653 session tests passed, with one existing ignore.
+All 906 native tests and 1902 renderer tests passed, with seven existing renderer ignores.
+Strict production-library Clippy, the native build, formatting, and diff checks passed.
+The combined-handler regression covers plugin omission, held logical input, exclusive confirmation, and normal world input after fishing clears.
+Pure checks cover truncation, zero starting stamina, intuition bits, duplicate suppression, Agent automation, cancellation, and zone/disconnect cleanup.
+
+Native evidence is under `artifacts/fishing-confirm-implementation-20261105/native-v2/`.
+Both live native scopes exited normally, restored all five tracked character snapshots, and removed their temporary keybind file.
+Both startup scopes restored the original server file and restarted map with all accounts offline.
+No reference client was launched for this implementation trial.
+These native checks alone left partial/depleted reference replay and successful-landing comparison open.
+
+## Paired confirm and submitted-payload verification
+
+A subsequent baseline reference trial reused the recorded executable, game, character, shore, rod, bait, and viewport.
+All 36 effective graphics getters matched again, and frame `05-compact2.png` directly captured Compact 2 before casting.
+No keyboard setting changed.
+
+A checked, read-only reference adapter exposed maximum stamina, current stamina, and intuition from the previously identified original-binary state.
+Guest addresses and layouts remain confined to that ignored adapter, with its hash recorded in the evidence.
+Each genuine bite required a new incoming fish packet and matching maximum stamina and intuition before using those readings.
+No statistics, state, or packets were injected.
+
+At 1230/1800 stamina, Enter sent mode 3 with `(68, 25)`.
+The retained post-confirm state corroborated truncation and reflected intuition.
+A separate cast reached exactly 0/3038 stamina.
+It remained at zero with status 57 through a one-second wait without Enter.
+Enter then sent mode 3 with `(0, 5)`; the server reported a line break and returned the character to idle.
+The root menu remained usable.
+
+The initial short-pulse depletion trial and two subsequent held-arrow trials did not reach zero within their bounds.
+Those incomplete attempts remain separate; only the final qualifying held-arrow trial supplies depletion acceptance.
+The reference exited normally and restored all five tracked snapshots and the server startup file.
+
+The final native executable SHA256 is `bb7f732c4e2c9882465a7d3566bb0df20507a7c9cacaee093c6225ebd863d0f4`.
+It adds an opt-in debug record after a fishing subpacket's successful local send.
+This records the constructed gameplay bytes before encryption, rather than a network capture or retransmission count.
+
+| Native case | Submitted mode | `para` | `para2` |
+| --- | ---: | ---: | ---: |
+| Full | 3 | 100 | 5 |
+| Partial | 3 | 65 | 20 |
+| Depleted | 3 | 0 | 5 |
+| Cancel | 3 | 200 | 0 |
+
+Each case submitted one terminal request in its recorded native scope.
+The packet checks verified opcode, twenty-byte length, player ID, target index, reserved byte, mode, and reflected intuition.
+The depleted case stayed at zero without automatic submission until Enter, then received a Tricolored Carp from the server.
+The earlier full and partial cases received line-break outcomes.
+Cancellation retrieved the line and returned to idle without opening the action menu.
+The root menu remained usable afterward.
+
+Three intervening cancellation attempts naturally caught nothing; they supply no cancellation acceptance.
+A separate cancellation-only replay completed that check using the same binary.
+Both final native scopes exited normally and restored their five snapshots, temporary keybind file, and startup setting.
+All trial accounts were offline before each restoration restart.
+
+The comparison is scoped to confirmation semantics, pre-confirm input ownership, manual depletion, and terminal payload construction.
+Both clients used 120-millisecond Enter inputs with the matched character and fixture class.
+The fish draws and reel traces differ; these checks do not establish identical stamina trajectories or identical server-random outcomes.
+Pure checks cover percentage boundaries, zero maximum, intuition bits, duplicate suppression, explicit Agent automation, and zone/disconnect cleanup.
+The installed-handler check covers logical and physical exclusivity, held input, plugin omission, and subsequent world input.
+
+The seven owned source files differ from their live build copies only in the two fishing modules' introductory rustdoc.
+Built and final hashes are recorded separately in the source manifest.
+All executable changes passed their relevant library checks, strict library Clippy, and the native build.
+A whole-file formatting check found one unchanged currencies expression; its diff exactly matches HEAD.
+The new logging hunk adds no formatting difference, and all other owned source files passed their formatting checks.
+
+Evidence and comparison limits are in `artifacts/fishing-confirm-implementation-20261105/comparison.json`.
+Per-run identities and results are under `reference/`, `native-v3/`, and `native-v4/` within that directory.
+Exact damage, regeneration, cadence, held-reel scoring, all keyboard layouts, release timing, network failure, and presentation remain separate open contracts.
+Successful reference landing and identical-draw outcome comparison remain unverified.
+The existing command, eligibility, and presentation extractions retain their separate architectural acceptance.

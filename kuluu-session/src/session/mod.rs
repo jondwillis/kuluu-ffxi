@@ -3657,6 +3657,15 @@ async fn keepalive_loop(
                             let _ = event_tx.send(AgentEvent::Error {
                                 message: format!("fishing send: {e}"),
                             });
+                        } else {
+                            tracing::debug!(
+                                target: "kuluu_session::fishing",
+                                ?mode,
+                                para,
+                                para2,
+                                packet = ?payload,
+                                "fishing request sent"
+                            );
                         }
                     }
                     // The reactor's fishing machine consumes Fish/FishingInput and emits

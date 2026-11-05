@@ -103,7 +103,7 @@
     {
       "path": "kuluu-render/src/hud/self_fishing.rs",
       "indexed_sha256": "32613e1e26b2625edfe8ca604ecb0d33112ca0b0f20fddabcd676d2c48db2d4d",
-      "audited_sha256": "5309a309e25e5df61928e1735bef13ddfc89d9d679db372a8f556f41386ecd93",
+      "audited_sha256": "286b828a2b75c523f40dfc1044803070ec257c5fcad7c7a001fd7b7c9f89c676",
       "snapshot_citations": [
         {
           "line": 74,
@@ -126,7 +126,8 @@
         "74": [
           "fishing.hud-label-fallback"
         ]
-      }
+      },
+      "audited_before_confirm_correction_sha256": "5309a309e25e5df61928e1735bef13ddfc89d9d679db372a8f556f41386ecd93"
     },
     {
       "path": "kuluu-render/tests/fishing_pose_clips.rs",
@@ -185,7 +186,7 @@
     {
       "path": "kuluu-session/src/fishing.rs",
       "indexed_sha256": "329263561e6e6edf24e235276f3a8f6c2f1292dd6d51316c460e5af2ed964ad3",
-      "audited_sha256": "cb43c723c08254b9887fdd32169030db2c17647204ac5faa13ac41a90b51500b",
+      "audited_sha256": "d3b3b7a1bcf7d1f5d33b3bbee95656a60763966c067530128c2bc2ad808ecb2f",
       "snapshot_citations": [
         {
           "line": 10,
@@ -267,7 +268,8 @@
         "22": [
           "fishing.resolution-release"
         ]
-      }
+      },
+      "audited_before_confirm_correction_sha256": "cb43c723c08254b9887fdd32169030db2c17647204ac5faa13ac41a90b51500b"
     }
   ],
   "contracts": [
@@ -578,9 +580,9 @@
         "hint_line",
         "spawn_fishing_hud"
       ],
-      "native_contract": "Native bottom panel includes binding-derived text hints and fixed240px layout.",
+      "native_contract": "The native bottom panel shows reaction, confirmation, and cancellation hints from configured bindings. Its width is fixed at 240 pixels.",
       "verdict": "mismatch",
-      "canonical_coverage": "Native Num4/Num6 hint correct for verified bindings;reference above-actor presentation differs.",
+      "canonical_coverage": "Native Num4/Num6 and Enter confirmation labels reflect the corrected controls. Reference presentation appears above the actor. Expanded chat overlaps the native hint in the recorded depleted frame.",
       "unresolved": "Hints have no established reference counterpart;explicit enhancement selection and omission remain open.",
       "linked_beads": [
         "kuluu-next-7m8.9.13"
@@ -789,25 +791,29 @@
       "symbols": [
         "on_hooked"
       ],
-      "native_contract": "Only CheckingHook accepts fish parameters;stamina initializes HP;first substate AwaitHook.",
+      "native_contract": "Only CheckingHook accepts fish parameters. Stamina initializes HP. Center starts without a confirmation gate.",
       "verdict": "unverified",
-      "canonical_coverage": "Normal native/reference bites observed.",
+      "canonical_coverage": "Normal bites and exact reference maximum stamina and intuition matched incoming 0x115. Duplicate, early, and late interleavings remain unobserved.",
       "unresolved": "Duplicate/early/late fish packets and exact parameter-to-state behavior unobserved.",
       "linked_beads": [
         "kuluu-next-dwfc.2"
       ],
-      "evidence_ids": []
+      "evidence_ids": [
+        "confirm_reference"
+      ]
     },
     {
       "id": "fishing.manual-hook-input",
       "file": "kuluu-session/src/fishing.rs",
       "symbols": [
-        "input"
+        "on_hooked",
+        "input",
+        "confirm"
       ],
-      "native_contract": "Hook input exits AwaitHook into Center;directions only resolve active Arrow.",
-      "verdict": "mismatch",
-      "canonical_coverage": "FreshCompact2:prompts and keypad6 bar reduction occur beforeEnter;fullbarEnter emitsmode3(100,5) and linebreak/status60. NativeHook insteadstartsCenter.",
-      "unresolved": "Generalconfirm HP/payload mapping and allbranches remain open;tcf0 must resolve before correction.",
+      "native_contract": "A bite starts reeling without Enter. Confirm and legacy Hook submit mode 3 with the truncated remaining percentage and reflected intuition. Default Player waits at depletion; Agent explicitly automates confirmation. FishingInputPlugin claims physical and logical keys exclusively.",
+      "verdict": "matched-scoped",
+      "canonical_coverage": "Recorded Compact 2 trials show prompts and keypad response before Enter. At full stamina, Enter sent mode 3 (100, 5). Exact reference stamina 1230/1800 sent (68, 25). Depleted 0/3038 waited one second at status 57, then sent (0, 5). The original native behavior failed the targeted regressions. Corrected control, payload, combined-handler, omission, hold, recovery, and lifecycle checks passed.",
+      "unresolved": "Only the recorded Compact 2 confirmation and preceding input semantics are verified. Held reel scoring, other layouts, stamina trajectories, timing, presentation, and broader ownership remain separate. Identical fish draws and random server outcomes were not compared.",
       "linked_beads": [
         "kuluu-next-dwfc.2",
         "kuluu-next-7m8.33",
@@ -817,8 +823,13 @@
         "controls_reference",
         "right_reference",
         "controls_native",
-        "cadence_reference"
-      ]
+        "cadence_reference",
+        "confirm_binary_contract",
+        "confirm_reference",
+        "confirm_native",
+        "confirm_comparison"
+      ],
+      "prior_native_contract": "Hook input exits AwaitHook into Center;directions only resolve active Arrow."
     },
     {
       "id": "fishing.arrow-cadence",
@@ -861,14 +872,16 @@
       "symbols": [
         "tick_fight"
       ],
-      "native_contract": "Persecond HP regen=max(regen-128,0),capped at stamina.",
+      "native_contract": "For positive HP, regeneration is max(regen - 128, 0) per second, capped at starting stamina. Zero HP stays frozen pending manual confirmation.",
       "verdict": "unverified",
-      "canonical_coverage": "No controlled reference passive-regeneration trace.",
-      "unresolved": "Bias,timebase,negative regen,rounding and cap semantics unknown.",
+      "canonical_coverage": "Exact reference current samples with regen 130 rose roughly 48-58 across successive intervals near 0.4 seconds while arrow inputs stayed held. Isolation of passive regeneration and complete formula verification remain open.",
+      "unresolved": "Bias, timebase, negative regeneration, rounding, caps, and arrow interactions require the existing numerical audit.",
       "linked_beads": [
         "kuluu-next-dwfc.2"
       ],
-      "evidence_ids": []
+      "evidence_ids": [
+        "confirm_reference"
+      ]
     },
     {
       "id": "fishing.hit-damage",
@@ -927,10 +940,10 @@
         "time_limit",
         "tick_fight"
       ],
-      "native_contract": "Limit=max(time,1)seconds;elapsed includes AwaitHook;HP publishes rounded and clamped u16.",
+      "native_contract": "The limit is max(time, 1) seconds. Elapsed time starts at the bite. HP publishes as a rounded, clamped u16. Zero stamina stays frozen during manual confirmation waits; the timer remains active.",
       "verdict": "unverified",
       "canonical_coverage": "Native first trial timed out,without paired reference field/timer evidence.",
-      "unresolved": "Timebase,AwaitHook inclusion,zero limit,fps coupling and rounding unobserved.",
+      "unresolved": "Timebase, zero limit, FPS coupling, rounding, and complete interleavings remain unverified. Manual depletion and confirmation have separate scoped acceptance in tcf0.",
       "linked_beads": [
         "kuluu-next-dwfc.2"
       ],
@@ -960,10 +973,10 @@
         "resolve_arrow",
         "tick_fight"
       ],
-      "native_contract": "Cancel emits mode3(200,0);timeout(300,0);success(0,intuition as i32).",
+      "native_contract": "Confirm emits mode 3 with trunc(100 * remaining / maximum) and intuition bits. Zero maximum falls back to zero. Manual depletion waits. Cancel sends (200, 0); timeout sends (300, 0). Agent confirms automatically at zero.",
       "verdict": "partial",
-      "canonical_coverage": "Escape givesup/retrievesline. Fresh fullbarEnter emitsmode3(para100,para2=5),with same-cast intuitionfield5;nativeHook submitsnothing.",
-      "unresolved": "Cancel packet shape,successful landing,timeout payload and signed intuition reflection unverified.",
+      "canonical_coverage": "Identified original binary paths cover confirmation, cancellation, and timeout. Reference packet caches and exact stamina readings verify partial and depleted confirmation. Native payload records cover full, partial, depleted, and cancelled attempts. The actual server returned native catch and failure outcomes.",
+      "unresolved": "Timeout warnings, release sequencing, network loss, other phases, and a successful reference catch remain unverified. Identical fish draws and random outcomes were not compared.",
       "linked_beads": [
         "kuluu-next-dwfc.2",
         "kuluu-next-dqg",
@@ -973,7 +986,12 @@
         "boundary_reference",
         "zone_reference",
         "target_native",
-        "cadence_reference"
+        "cadence_reference",
+        "confirm_binary_contract",
+        "confirm_reference",
+        "confirm_native",
+        "cancel_native",
+        "confirm_comparison"
       ]
     },
     {
@@ -1021,9 +1039,9 @@
       "symbols": [
         "auto_play"
       ],
-      "native_contract": "Agent reactor profile auto-hooks and answers every prompt;Player profile is manual.",
+      "native_contract": "Agent answers prompts and confirms depletion automatically. Player prompts run autonomously, but responses and confirmation remain manual.",
       "verdict": "native-only",
-      "canonical_coverage": "Source maps ReactorProfile::Agent to automation and defaultPlayer to manual;manual live trials supplied physical key-drive actions.",
+      "canonical_coverage": "Reactor profile and pure-machine completion tests verify explicit automation. Player trials cover full, partial, depleted, and cancelled attempts.",
       "unresolved": "No reference counterpart asserted;optional profile ownership/isolation acceptance separate from baseline algorithms.",
       "linked_beads": [
         "kuluu-next-dwfc.2"
@@ -1061,11 +1079,16 @@
     "zone_reference": "artifacts/input-acceptance-20261105/fishing/lifecycle-reference/observable-spec.json",
     "native_build_sources": "artifacts/input-acceptance-20261105/fishing/target-native/source-manifest.json",
     "retail_data_guards": "artifacts/fishing-contract-audit-20261105/retail-dat-guards.log",
-    "cadence_reference": "artifacts/input-acceptance-20261105/fishing/cadence-reference/observable-spec.json"
+    "cadence_reference": "artifacts/input-acceptance-20261105/fishing/cadence-reference/observable-spec.json",
+    "confirm_binary_contract": "artifacts/fishing-confirm-research-20261105/contract.json",
+    "confirm_reference": "artifacts/fishing-confirm-implementation-20261105/reference/validation.json",
+    "confirm_native": "artifacts/fishing-confirm-implementation-20261105/native-v3/validation.json",
+    "cancel_native": "artifacts/fishing-confirm-implementation-20261105/native-v4/validation.json",
+    "confirm_comparison": "artifacts/fishing-confirm-implementation-20261105/comparison.json"
   },
   "unclaimed_quantitative_acceptance": "No formula,time,pixel,probability,packet-count or all-race tolerance is claimed. Define measurement and tolerance before future corresponding implementation. Settled target outcomes use exact presence/identity requirements already recorded.",
   "architecture": "Retain pure FishingMachine/protocol. Existing FishingInputPlugin owns manual integration. Command/eligibility/presentation extraction remains7m8.30.7,7m8.9.17,7m8.9.13;selectable PluginGroups,SystemSets,oneexclusiveowner,omission,missingprovider and lifecycle checks required.",
-  "next_observation": "P1tcf0:resolve generalconfirm payload for partial/depletedHP or identifiedoriginalbinary semantics,then implement from recordedobservable contract and run paired nativebefore/after. Generalcadence/damage/golden/timer formulas remain open.",
+  "next_observation": "Linked open tasks retain numerical, lifecycle, and architectural acceptance. Existing reference traces provide leads; any numerical correction still needs a recorded specification and matched verification.",
   "data_guard_result": {
     "tests_passed": 7,
     "skipped": 0,
@@ -1078,5 +1101,19 @@
     "log_sha256": "5eab4b45251b03db979f7f1578fd944fad86b1d3e8d7435618101ad1d8771190"
   },
   "comment_clarification": "Six indexed files now qualify unsupported original-client assertions and retain historical source citations. Git diff confirms comment/blank lines only. No runtime behavior or fidelity verdict was changed by rewriting comments.",
-  "control_layout_limit": "Freshcadence-reference frame05 directlycapturesCompact2;keypad6 beforeEnter shortensbar whilefightremains57. Earlier afterEnter observations remain historical and do not prove a start gate or causal damage afterEnter."
+  "control_layout_limit": "Fresh direct Compact 2 readbacks cover the recorded reel and confirmation trials. Other layouts remain unverified. Earlier captures after Enter do not establish that it starts play.",
+  "confirm_correction": {
+    "bead": "kuluu-next-tcf0",
+    "specification_commit": "cac8895",
+    "scope": "Verified Compact 2 confirmation, reel input before Enter, manual depletion, and terminal payload submission. This does not establish overall fishing fidelity.",
+    "comparison_evidence": "confirm_comparison",
+    "remaining_owners": [
+      "kuluu-next-dwfc.2",
+      "kuluu-next-7m8.33",
+      "kuluu-next-dqg",
+      "kuluu-next-7m8.30.7",
+      "kuluu-next-7m8.9.17",
+      "kuluu-next-7m8.9.13"
+    ]
+  }
 }

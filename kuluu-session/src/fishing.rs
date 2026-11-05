@@ -6,8 +6,9 @@
 //!
 //! Native fight state uses decoded 0x115 parameters and reports requests to the server.
 //! Historical policy source: research/xim FishingAttemptInstance.kt / ActorSubStates.kt.
-//! Bounded manual-control observations do not verify the arithmetic, timers, packet
-//! sequencing, or all input branches. This implementation history is not a fidelity claim.
+//! Confirm and pre-confirm inputs follow `docs/fishing-input-observations.md`.
+//! Other stamina arithmetic, timers, packet interleavings, and input branches remain unverified.
+//! Historical citations do not establish reference fidelity.
 //!
 //! References:
 //! - research/XiPackets/world/client/0x0110 (request modes + para/para2 encoding)
@@ -56,8 +57,6 @@ pub enum FishingOut {
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum FightSub {
-    /// Fish is on the line; the player must set the hook (Enter) to begin reeling.
-    AwaitHook,
     /// Rod centred between arrow prompts.
     Center { remaining: f32 },
     /// An arrow is shown; the player must press the matching direction in time.
@@ -87,7 +86,7 @@ impl Fight {
     }
 
     fn current_arrow(&self) -> Option<FishingArrow> {
-        matches!(self.sub, FightSub::Arrow { .. }).then_some(FishingArrow {
+        (self.fish_hp > 0.0 && matches!(self.sub, FightSub::Arrow { .. })).then_some(FishingArrow {
             left: self.next_arrow_left,
             golden: self.arrow_golden,
         })
@@ -194,7 +193,9 @@ impl FishingMachine {
             fish: params,
             fish_hp: f32::from(params.stamina),
             elapsed: 0.0,
-            sub: FightSub::AwaitHook,
+            sub: FightSub::Center {
+                remaining: CENTER_SECS,
+            },
             timeout_warned: false,
             next_arrow_left: true,
             // Native golden-arrow policy combines sense bit0 with nonzero
@@ -250,16 +251,9 @@ impl FishingMachine {
                     para2: 0,
                 }]
             }
-            FishingInput::Hook => {
-                if let (FightSub::AwaitHook, State::Fighting(f)) = (sub, &mut self.state) {
-                    f.sub = FightSub::Center {
-                        remaining: CENTER_SECS,
-                    };
-                }
-                Vec::new()
-            }
+            FishingInput::Confirm | FishingInput::Hook => self.confirm(),
             FishingInput::Left | FishingInput::Right => {
-                if matches!(sub, FightSub::Arrow { .. }) {
+                if matches!(sub, FightSub::Arrow { .. }) && self.has_stamina() {
                     let pressed_left = matches!(input, FishingInput::Left);
                     self.resolve_arrow(pressed_left == next_arrow_left)
                 } else {
@@ -267,6 +261,31 @@ impl FishingMachine {
                 }
             }
         }
+    }
+
+    fn has_stamina(&self) -> bool {
+        matches!(&self.state, State::Fighting(f) if f.fish_hp > 0.0)
+    }
+
+    fn confirm(&mut self) -> Vec<FishingOut> {
+        let State::Fighting(fight) = &self.state else {
+            return Vec::new();
+        };
+        let maximum = f64::from(fight.fish.stamina);
+        // Use simulation stamina, not the HUD's rounded integer. The wider
+        // calculation avoids rounding a percentage up before truncation.
+        let para = if maximum == 0.0 {
+            0
+        } else {
+            (100.0 * f64::from(fight.fish_hp) / maximum).trunc() as i32
+        };
+        let para2 = fight.fish.intuition as i32;
+        self.state = State::Ending;
+        vec![FishingOut::Request {
+            mode: FishingMode::EndMiniGame,
+            para,
+            para2,
+        }]
     }
 
     /// Advance `dt` seconds.
@@ -328,7 +347,10 @@ impl FishingMachine {
 
             // Regen biased by 128 server-side; applied per second, clamped to the max.
             let regen_per_s = (f32::from(fight.fish.regen) - 128.0).max(0.0);
-            fight.fish_hp = (fight.fish_hp + regen_per_s * dt).min(f32::from(fight.fish.stamina));
+            if fight.fish_hp > 0.0 {
+                fight.fish_hp =
+                    (fight.fish_hp + regen_per_s * dt).min(f32::from(fight.fish.stamina));
+            }
 
             // Warn the server once as time runs low (mode 5).
             if !fight.timeout_warned && fight.remaining_time() <= TIMEOUT_WARN_SECS {
@@ -343,16 +365,14 @@ impl FishingMachine {
 
             if fight.remaining_time() <= 0.0 {
                 FightDecision::Timeout
+            } else if fight.fish_hp == 0.0 {
+                if self.auto_play {
+                    FightDecision::Confirm
+                } else {
+                    FightDecision::Idle
+                }
             } else {
                 match fight.sub {
-                    FightSub::AwaitHook => {
-                        if self.auto_play {
-                            fight.sub = FightSub::Center {
-                                remaining: CENTER_SECS,
-                            };
-                        }
-                        FightDecision::Idle
-                    }
                     FightSub::Center { remaining } => {
                         let remaining = remaining - dt;
                         if remaining <= 0.0 {
@@ -384,6 +404,7 @@ impl FishingMachine {
         match decision {
             FightDecision::Idle => out.push(self.progress()),
             FightDecision::Resolve { hit } => out.extend(self.resolve_arrow(hit)),
+            FightDecision::Confirm => out.extend(self.confirm()),
             FightDecision::Timeout => {
                 self.state = State::Ending;
                 out.push(FishingOut::Request {
@@ -409,7 +430,7 @@ impl FishingMachine {
             if fight.arrow_golden {
                 dmg *= 2.0;
             }
-            fight.fish_hp -= dmg;
+            fight.fish_hp = (fight.fish_hp - dmg).max(0.0);
         } else {
             fight.fish_hp = (fight.fish_hp + f32::from(fight.fish.arrow_regen))
                 .min(f32::from(fight.fish.stamina));
@@ -418,15 +439,8 @@ impl FishingMachine {
             remaining: CENTER_SECS,
         };
 
-        if fight.fish_hp <= 0.0 {
-            // Caught: mode 3 para=0, para2=special (the reflected intuition value).
-            let special = fight.fish.intuition as i32;
-            self.state = State::Ending;
-            return vec![FishingOut::Request {
-                mode: FishingMode::EndMiniGame,
-                para: 0,
-                para2: special,
-            }];
+        if self.auto_play && fight.fish_hp == 0.0 {
+            return self.confirm();
         }
         vec![self.progress()]
     }
@@ -449,6 +463,7 @@ impl FishingMachine {
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum FightDecision {
     Idle,
+    Confirm,
     Resolve { hit: bool },
     Timeout,
 }
@@ -603,45 +618,186 @@ mod tests {
     }
 
     #[test]
-    fn manual_correct_arrow_damages_fish() {
+    fn manual_prompts_and_reels_before_confirm() {
         let mut m = FishingMachine::new(false);
         m.start();
         m.on_cast(0);
         m.tick(0.1);
-        m.on_hooked(fish(10, 0));
-        m.input(FishingInput::Hook);
-        // Advance past the centre settle so an arrow appears.
-        let mut hp_before = None;
-        for _ in 0..50 {
-            for o in m.tick(0.1) {
-                if let FishingOut::Progress {
-                    fish_hp,
-                    arrow: Some(_),
-                } = o
-                {
-                    hp_before = Some(fish_hp);
-                }
-            }
-            if hp_before.is_some() {
-                break;
-            }
-        }
-        let hp_before = hp_before.expect("an arrow should appear");
-        // Press both directions; one of them matches and deals damage.
-        m.input(FishingInput::Left);
-        m.input(FishingInput::Right);
-        // After resolving, hp should have dropped by the arrow damage.
-        let out = m.tick(0.1);
-        let hp_after = out.iter().find_map(|o| match o {
-            FishingOut::Progress { fish_hp, .. } => Some(*fish_hp),
-            _ => None,
+        m.on_hooked(fish(10, 5));
+        let arrow = (0..20)
+            .find_map(|_| match m.tick(0.1).last() {
+                Some(FishingOut::Progress {
+                    arrow: Some(arrow), ..
+                }) => Some(*arrow),
+                _ => None,
+            })
+            .expect("manual reel prompts must not require confirm");
+        let out = m.input(if arrow.left {
+            FishingInput::Left
+        } else {
+            FishingInput::Right
         });
-        if let Some(after) = hp_after {
-            assert!(
-                after <= hp_before,
-                "a correct arrow must not increase fish hp"
+        assert!(requests(&out).is_empty());
+        assert!(out.contains(&FishingOut::Progress {
+            fish_hp: 5,
+            arrow: None
+        }));
+    }
+
+    #[test]
+    fn manual_confirm_reports_full_stamina_once() {
+        let mut m = FishingMachine::new(false);
+        m.start();
+        m.on_cast(0);
+        m.tick(0.1);
+        m.on_hooked(fish(3162, 5));
+        assert_eq!(
+            requests(&m.input(FishingInput::Hook)),
+            [(FishingMode::EndMiniGame, 100, 5)]
+        );
+        assert!(m.input(FishingInput::Hook).is_empty());
+        assert!(requests(&m.tick(1.0)).is_empty());
+    }
+
+    fn manual_fight(params: FishParams) -> FishingMachine {
+        let mut machine = FishingMachine::new(false);
+        machine.start();
+        machine.on_cast(0);
+        machine.tick(0.1);
+        machine.on_hooked(params);
+        machine
+    }
+
+    fn reel_correct(machine: &mut FishingMachine) -> Vec<FishingOut> {
+        let arrow = (0..20)
+            .find_map(|_| match machine.tick(0.1).last() {
+                Some(FishingOut::Progress {
+                    arrow: Some(arrow), ..
+                }) => Some(*arrow),
+                _ => None,
+            })
+            .expect("active fight must offer a reel response");
+        machine.input(if arrow.left {
+            FishingInput::Left
+        } else {
+            FishingInput::Right
+        })
+    }
+
+    #[test]
+    fn confirm_truncates_remaining_percentage_and_preserves_intuition_bits() {
+        for (remaining, maximum, expected) in [
+            (3162, 3162, 100),
+            (3161, 3162, 99),
+            (1581, 3162, 50),
+            (1, 3162, 0),
+            (0, 3162, 0),
+            (0, 0, 0),
+        ] {
+            let mut params = fish(maximum, 0xfedc_ba98);
+            params.arrow_damage = maximum - remaining;
+            let mut machine = manual_fight(params);
+            if remaining < maximum {
+                assert!(requests(&reel_correct(&mut machine)).is_empty());
+            }
+            assert_eq!(
+                requests(&machine.input(FishingInput::Confirm)),
+                [(FishingMode::EndMiniGame, expected, 0xfedc_ba98_u32 as i32)],
+                "remaining={remaining}, maximum={maximum}"
             );
+            assert!(machine.input(FishingInput::Confirm).is_empty());
+            assert!(machine.input(FishingInput::Cancel).is_empty());
         }
+    }
+
+    #[test]
+    fn confirm_uses_unrounded_simulation_stamina() {
+        let mut params = fish(10, 5);
+        params.arrow_damage = 1;
+        params.regen = 129;
+        let mut machine = manual_fight(params);
+        reel_correct(&mut machine);
+        let out = machine.tick(0.96);
+        assert!(out
+            .iter()
+            .any(|event| matches!(event, FishingOut::Progress { fish_hp: 10, .. })));
+        assert_eq!(
+            requests(&machine.input(FishingInput::Confirm)),
+            [(FishingMode::EndMiniGame, 99, 5)]
+        );
+    }
+
+    #[test]
+    fn manual_depletion_waits_for_confirm_without_regeneration_or_more_arrows() {
+        let mut params = fish(10, 5);
+        params.arrow_damage = 10;
+        params.regen = 129;
+        let mut machine = manual_fight(params);
+        let depleted = reel_correct(&mut machine);
+        assert_eq!(
+            depleted,
+            [FishingOut::Progress {
+                fish_hp: 0,
+                arrow: None
+            }]
+        );
+        for _ in 0..10 {
+            assert_eq!(
+                machine.tick(0.1),
+                [FishingOut::Progress {
+                    fish_hp: 0,
+                    arrow: None
+                }]
+            );
+            assert!(machine.input(FishingInput::Left).is_empty());
+            assert!(machine.input(FishingInput::Right).is_empty());
+        }
+        assert_eq!(
+            requests(&machine.input(FishingInput::Confirm)),
+            [(FishingMode::EndMiniGame, 0, 5)]
+        );
+    }
+
+    #[test]
+    fn depleted_manual_fight_can_cancel_or_timeout() {
+        for cancel in [true, false] {
+            let mut machine = manual_fight(fish(0, 5));
+            let out = if cancel {
+                machine.input(FishingInput::Cancel)
+            } else {
+                machine.tick(31.0)
+            };
+            let expected = if cancel { 200 } else { 300 };
+            assert!(requests(&out).contains(&(FishingMode::EndMiniGame, expected, 0)));
+        }
+    }
+
+    #[test]
+    fn confirm_after_abort_is_ignored_and_fresh_bite_uses_its_own_parameters() {
+        let mut machine = manual_fight(fish(100, 5));
+        machine.abort();
+        assert!(machine.input(FishingInput::Confirm).is_empty());
+        assert!(machine.tick(1.0).is_empty());
+        machine.start();
+        machine.on_cast(0);
+        machine.tick(0.1);
+        machine.on_hooked(fish(50, 7));
+        assert_eq!(
+            requests(&machine.input(FishingInput::Confirm)),
+            [(FishingMode::EndMiniGame, 100, 7)]
+        );
+    }
+
+    #[test]
+    fn legacy_hook_json_remains_a_confirmation_alias() {
+        let input: FishingInput = serde_json::from_str("\"hook\"").unwrap();
+        let mut machine = manual_fight(fish(50, 7));
+        assert_eq!(
+            requests(&machine.input(input)),
+            [(FishingMode::EndMiniGame, 100, 7)]
+        );
+        let input: FishingInput = serde_json::from_str("\"confirm\"").unwrap();
+        assert_eq!(input, FishingInput::Confirm);
     }
 
     #[test]
@@ -651,7 +807,6 @@ mod tests {
         m.on_cast(0);
         m.tick(0.1);
         m.on_hooked(fish(9999, 0)); // unbeatable without input
-        m.input(FishingInput::Hook);
         let mut failed = false;
         for _ in 0..1000 {
             if requests(&m.tick(0.5)).contains(&(FishingMode::EndMiniGame, 300, 0)) {
