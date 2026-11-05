@@ -14,7 +14,7 @@ The initial pass inspected the two root-page images and its native source.
 All five comparisons matched. No new reference client or account session was acquired.
 
 The November 4 reconciliation checked later Beads, evidence reports, and current feature integration.
-New View House, Search, help, Missions, and Quests observations are under `artifacts/fidelity-survey-20261104/`.
+Fresh root-family, Search, help, storage, and presentation observations are under `artifacts/fidelity-survey-20261104/`.
 Their identity files record executable hashes, settings, scenarios, and comparison limits.
 The resource ledger is `kuluu-next-kie1`; Readability is character 6 on account 1003.
 The survey's initial native captures prove functional gaps; their Custom graphics settings do not establish appearance parity.
@@ -60,22 +60,22 @@ Feature input also has dedicated owners, including `TradeUiPlugin` and `MacroInp
 | 1 / 2 | Equipment | Implemented equipment grid, slot selection, equippable list | `equipment_screen.rs`, `item_ui.rs`; `7m8.26` |
 | 1 / 3 | Magic | Implemented dynamic spell lists and subtarget dispatch; full reference coverage unverified | `menu.rs`, `action_model.rs`; `7m8.13`, `7m8.26` |
 | 1 / 4 | Items | Implemented inventory, item context, quantity, use, move, and drop surfaces | `item_screen.rs`, `item_detail.rs`; `7m8.26` |
-| 1 / 5 | Synthesis | Missing; visible inert root row | `zdd.2` |
+| 1 / 5 | Synthesis | Verified inert; reference opens empty crystal selector and History | `zdd.23.3` |
 | 1 / 6 | Abilities | Implemented dynamic job, weapon, pet, ranged, and mount actions; coverage depends on state | `action_model.rs`, `menu.rs`; `7m8.13` |
 | 1 / 7 | Party | Partial: observed submenu rows and help; rows are inert | `menu.rs`; `zdd.6`, `5te`, `5te.2` |
 | 1 / 8 | Trade | NPC and player trade paths exist; recorded player exchanges matched bounded reference scenarios | `trade.rs`, native `TradeUiPlugin`; `zdd.21`, `1s7` |
 | 1 / 9 | Search | Criteria shell exists; editors/queries are missing. Reference Name/Job/Level contracts include retained forms, empty results, and direct Job submission | `menu.rs`; `zdd.7` |
-| 1 / 10 | Linkshell | Missing; visible inert root row | `zdd.2` |
-| 1 / 11 | Region Info | Missing; visible inert root row | `zdd.2` |
+| 1 / 10 | Linkshell | Verified inert; reference opens empty equipment and inventory panes | `zdd.23.3` |
+| 1 / 11 | Region Info | Verified inert; reference opens four map pages; Campaign populated data remains unverified | `zdd.23.4` |
 | 1 / 12 | Map | Implemented bespoke map with commands, markers, Wide Scan, and Change Map | `map_screen.rs`; `7m8.20` |
 | 2 / 1 | Missions | Live native activation remains inert; fresh reference covers seven category openings and one Add-ons arrow transition; mission details remain unobserved | `zdd.23`; shared routing `7m8.30` |
 | 2 / 2 | Quests | Live native activation remains inert; fresh reference covers empty Completed lists and nested RoE browsing; objective activation remains unobserved | `zdd.23`; shared routing `7m8.30` |
 | 2 / 3 | Key Items | Examine and seen-state match the recorded fixture; pane placement, retained Commands, category caption, and marker art differ | `menu.rs`, `key_item_detail.rs`, `key_items.rs`; `7m8.30.4` |
 | 2 / 4 | View House | Native activation is missing. Reference supports populated outside browsing; one inside-house coupon deposit/retrieve is observed | `zdd.23`; `zdd.2` historical observations |
-| 2 / 5 | Bazaar | Missing own-bazaar management; browsing another player exists separately | `bazaar_view.rs`; `zdd.2` |
+| 2 / 5 | Bazaar | Verified inert own management; reference price-list and comment cancellation observed; other-player browsing exists separately | `bazaar_view.rs`; `zdd.23.4` |
 | 2 / 6 | Macros | Partial: editor, field saving, button/line clipboard, and keyboard bar execution paths exist; remaining branches are scoped separately | `macro_menu.rs`, `macro_editor.rs`, native `MacroInputPlugin`; `zdd.20` |
 | 2 / 7 | Config | Original category shell exists; Advanced opens native settings; enhanced composition adds Graphics inside Config | `menu.rs`, `command_menu.rs`; `rmo`, `7m8.14`, `7m8.16` |
-| 2 / 8 | Help Desk | Missing; visible inert root row | `zdd.2` |
+| 2 / 8 | Help Desk | Verified inert; reference opens Q&A and informational Primer | `zdd.23.3` |
 | 2 / 9 | Current Time | Implemented local time lines and clock toggle; matched activation trial remains open | `vana_clock.rs`, native dispatch |
 | 2 / 10 | Communication | Partial: Emote List only; remaining reference branches unobserved | `menu.rs`, `action_model.rs` |
 | 2 / 11 | Shut Down | Implemented session request and optional enhanced countdown | `logout_countdown.rs`; `7m8.29` |
