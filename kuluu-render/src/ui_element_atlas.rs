@@ -52,11 +52,13 @@ const FRAMES_US: &str = "menu    framesus";
 const UI_ALPHA_MODULATE_2X: f32 = 2.0;
 
 /// An absent root defers loading without caching lookup failures.
+/// Replace the Arc when install, build, or overlay identity changes, including replacements at the same path.
 #[derive(Resource, Default, Clone)]
 pub struct UiElementDatRoot(pub Option<Arc<DatRoot>>);
 
 #[derive(Resource, Default)]
 pub struct UiElementAtlas {
+    source: Option<Arc<DatRoot>>,
     dats: Vec<Arc<Vec<u8>>>,
     loaded: bool,
     unavailable: bool,
@@ -221,6 +223,7 @@ impl UiElementAtlas {
         dat_root: &UiElementDatRoot,
         images: &mut Assets<Image>,
     ) -> Option<Vec<UiElementQuad>> {
+        self.sync_source(dat_root);
         let key = (format!("{group}/{texture}/cutout"), index);
         if let Some(slot) = self.elements.get(&key) {
             return slot.clone();
@@ -249,6 +252,7 @@ impl UiElementAtlas {
         dat_root: &UiElementDatRoot,
         images: &mut Assets<Image>,
     ) -> Option<Vec<UiElementQuad>> {
+        self.sync_source(dat_root);
         let mut key = match texture {
             Some(texture) => (format!("{group}/{texture}"), index),
             None => (group.to_string(), index),
@@ -325,6 +329,7 @@ impl UiElementAtlas {
         dat_root: &UiElementDatRoot,
         images: &mut Assets<Image>,
     ) -> Option<Handle<Image>> {
+        self.sync_source(dat_root);
         let key = (texture.to_string(), region);
         if let Some(slot) = self.regions.get(&key) {
             return slot.clone();
@@ -353,6 +358,7 @@ impl UiElementAtlas {
         dat_root: &UiElementDatRoot,
         images: &mut Assets<Image>,
     ) -> Option<Handle<Image>> {
+        self.sync_source(dat_root);
         let key = (group.to_string(), index);
         if let Some(slot) = self.sprites.get(&key) {
             return slot.clone();
@@ -368,6 +374,7 @@ impl UiElementAtlas {
     }
 
     fn ensure_dats(&mut self, dat_root: &UiElementDatRoot) -> &[Arc<Vec<u8>>] {
+        self.sync_source(dat_root);
         if self.loaded || self.unavailable {
             return &self.dats;
         }
@@ -381,6 +388,24 @@ impl UiElementAtlas {
         self.loaded = true;
         self.unavailable = self.dats.is_empty();
         &self.dats
+    }
+
+    fn sync_source(&mut self, root: &UiElementDatRoot) {
+        let unchanged = match (self.source.as_ref(), root.0.as_ref()) {
+            (None, None) => true,
+            (Some(previous), Some(current)) => Arc::ptr_eq(previous, current),
+            _ => false,
+        };
+        if unchanged {
+            return;
+        }
+        self.source = root.0.clone();
+        self.dats.clear();
+        self.loaded = false;
+        self.unavailable = false;
+        self.sprites.clear();
+        self.elements.clear();
+        self.regions.clear();
     }
 }
 
@@ -594,6 +619,196 @@ impl Plugin for UiElementAtlasPlugin {
 mod tests {
     use super::*;
 
+    const TEST_GROUP: &str = "test    element ";
+    const TEST_TEXTURE: &str = "test    texture ";
+    const TEST_REGION: [u16; 4] = [0, 0, 1, 1];
+
+    struct SyntheticRoot(std::path::PathBuf);
+
+    impl SyntheticRoot {
+        fn new() -> Self {
+            static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+            let path = std::env::temp_dir().join(format!(
+                "kuluu-ui-atlas-{}-{}-{}",
+                std::process::id(),
+                std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .unwrap()
+                    .as_nanos(),
+                NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+            ));
+            std::fs::create_dir(&path).unwrap();
+            std::fs::write(path.join("VTABLE.DAT"), [1]).unwrap();
+            std::fs::write(path.join("FTABLE.DAT"), [0, 0]).unwrap();
+            Self(path)
+        }
+
+        fn open(&self) -> Arc<DatRoot> {
+            Arc::new(DatRoot::open(&self.0).unwrap().with_overlays(Vec::new()))
+        }
+    }
+
+    impl Drop for SyntheticRoot {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    fn seeded_atlas(
+        source: Arc<DatRoot>,
+        images: &mut Assets<Image>,
+    ) -> (UiElementAtlas, Handle<Image>) {
+        let handle = images.add(Image::default());
+        let quad = UiElementQuad {
+            image: handle.clone(),
+            rect: Rect::new(0.0, 0.0, 1.0, 1.0),
+            color: Color::WHITE,
+            additive: false,
+            rotation: Rot2::IDENTITY,
+        };
+        let mut elements = HashMap::new();
+        for key in [
+            TEST_GROUP.to_string(),
+            format!("{TEST_GROUP}/{TEST_TEXTURE}"),
+            format!("{TEST_GROUP}/{TEST_TEXTURE}/gradient"),
+            format!("{TEST_GROUP}/{TEST_TEXTURE}/cutout"),
+            format!("{TEST_GROUP}/emission/{TEST_TEXTURE}"),
+        ] {
+            elements.insert((key, 0), Some(vec![quad.clone()]));
+        }
+        (
+            UiElementAtlas {
+                source: Some(source),
+                dats: vec![Arc::new(b"synthetic cached DAT".to_vec())],
+                loaded: true,
+                unavailable: false,
+                sprites: HashMap::from([((TEST_GROUP.to_string(), 0), Some(handle.clone()))]),
+                elements,
+                regions: HashMap::from([(
+                    (TEST_TEXTURE.to_string(), TEST_REGION),
+                    Some(handle.clone()),
+                )]),
+            },
+            handle,
+        )
+    }
+
+    fn lookup(
+        family: usize,
+        atlas: &mut UiElementAtlas,
+        root: &UiElementDatRoot,
+        images: &mut Assets<Image>,
+    ) -> Option<Handle<Image>> {
+        let first = |quads: Vec<UiElementQuad>| quads.first().map(|quad| quad.image.clone());
+        match family {
+            0 => atlas.ensure(TEST_GROUP, 0, root, images),
+            1 => atlas
+                .ensure_element(TEST_GROUP, 0, root, images)
+                .and_then(first),
+            2 => atlas
+                .ensure_element_texture(TEST_GROUP, 0, TEST_TEXTURE, root, images)
+                .and_then(first),
+            3 => atlas
+                .ensure_element_texture_gradient(TEST_GROUP, 0, TEST_TEXTURE, root, images)
+                .and_then(first),
+            4 => atlas
+                .ensure_element_texture_cutout(TEST_GROUP, 0, TEST_TEXTURE, root, images)
+                .and_then(first),
+            5 => atlas.ensure_texture_region(TEST_TEXTURE, TEST_REGION, 1.0, root, images),
+            6 => atlas
+                .ensure_additive_emission(TEST_GROUP, 0, &[TEST_TEXTURE], root, images)
+                .and_then(first),
+            _ => unreachable!(),
+        }
+    }
+
+    #[test]
+    fn every_lookup_family_rejects_seeded_art_after_source_removal() {
+        let fixture = SyntheticRoot::new();
+        let source = fixture.open();
+        let mut images = Assets::<Image>::default();
+        for family in 0..7 {
+            let (mut atlas, _) = seeded_atlas(source.clone(), &mut images);
+            assert!(lookup(family, &mut atlas, &UiElementDatRoot(None), &mut images).is_none());
+            assert!(atlas.source.is_none());
+            assert!(
+                atlas.dats.is_empty()
+                    && atlas.sprites.is_empty()
+                    && atlas.elements.is_empty()
+                    && atlas.regions.is_empty()
+            );
+            assert!(!atlas.loaded && !atlas.unavailable);
+        }
+    }
+
+    #[test]
+    fn same_arc_preserves_all_lookup_families_and_loaded_dats() {
+        let fixture = SyntheticRoot::new();
+        let source = fixture.open();
+        let root = UiElementDatRoot(Some(source.clone()));
+        let mut images = Assets::<Image>::default();
+        let (mut atlas, handle) = seeded_atlas(source, &mut images);
+        let dat = atlas.dats[0].clone();
+        for family in 0..7 {
+            assert_eq!(
+                lookup(family, &mut atlas, &root, &mut images),
+                Some(handle.clone())
+            );
+        }
+        assert!(Arc::ptr_eq(&atlas.ensure_dats(&root)[0], &dat));
+        assert_eq!(images.len(), 1);
+        assert_eq!(
+            (
+                atlas.sprites.len(),
+                atlas.elements.len(),
+                atlas.regions.len()
+            ),
+            (1, 5, 1)
+        );
+    }
+
+    #[test]
+    fn every_lookup_family_invalidates_art_on_new_arc_at_the_same_path() {
+        let fixture = SyntheticRoot::new();
+        let source = fixture.open();
+        let replacement = fixture.open();
+        let root = UiElementDatRoot(Some(replacement.clone()));
+        let mut images = Assets::<Image>::default();
+        for family in 0..7 {
+            let (mut atlas, _) = seeded_atlas(source.clone(), &mut images);
+            assert!(lookup(family, &mut atlas, &root, &mut images).is_none());
+            assert!(Arc::ptr_eq(atlas.source.as_ref().unwrap(), &replacement));
+            assert!(atlas.dats.is_empty());
+            assert!(atlas.loaded && atlas.unavailable);
+            assert!(atlas.sprites.values().all(Option::is_none));
+            assert!(atlas.elements.values().all(Option::is_none));
+            assert!(atlas.regions.values().all(Option::is_none));
+        }
+    }
+
+    #[test]
+    fn dat_loading_also_invalidates_before_loaded_or_unavailable_latches() {
+        let fixture = SyntheticRoot::new();
+        let source = fixture.open();
+        let mut images = Assets::<Image>::default();
+        let (mut atlas, _) = seeded_atlas(source.clone(), &mut images);
+        assert!(atlas.ensure_dats(&UiElementDatRoot(None)).is_empty());
+        assert!(!atlas.loaded && !atlas.unavailable);
+        let mut atlas = UiElementAtlas {
+            source: Some(source.clone()),
+            unavailable: true,
+            ..Default::default()
+        };
+        assert!(atlas
+            .ensure_dats(&UiElementDatRoot(Some(source)))
+            .is_empty());
+        assert!(!atlas.loaded && atlas.unavailable);
+        assert!(atlas
+            .ensure_dats(&UiElementDatRoot(Some(fixture.open())))
+            .is_empty());
+        assert!(atlas.loaded && atlas.unavailable);
+    }
+
     #[test]
     fn cutout_keeps_transparency_and_black_ink_without_partial_blending() {
         let mut image = Image::new(
@@ -798,21 +1013,105 @@ mod tests {
             )
             .unwrap();
         let count = images.len();
-        assert_eq!(
-            atlas.ensure(FRAMES_JP, 106, &absent, &mut images),
-            Some(orb)
-        );
+        assert_eq!(atlas.ensure(FRAMES_JP, 106, &root, &mut images), Some(orb));
         assert_eq!(
             atlas.ensure_texture_region(
                 "menu    menu2fon",
                 [124, 162, 11, 8],
                 1.0,
-                &absent,
+                &root,
                 &mut images
             ),
             Some(region)
         );
         assert_eq!(images.len(), count);
+        assert!(atlas.ensure(FRAMES_JP, 106, &absent, &mut images).is_none());
+        assert!(atlas
+            .ensure_texture_region(
+                "menu    menu2fon",
+                [124, 162, 11, 8],
+                1.0,
+                &absent,
+                &mut images
+            )
+            .is_none());
+        assert!(
+            atlas.dats.is_empty()
+                && atlas.sprites.is_empty()
+                && atlas.elements.is_empty()
+                && atlas.regions.is_empty()
+        );
+        assert!(!atlas.loaded && !atlas.unavailable);
+    }
+
+    #[test]
+    fn explicit_installed_source_recovers_all_lookup_families_after_unavailability() {
+        let Some(path) = std::env::var_os(ffxi_dat::archive::DAT_PATH_ENV) else {
+            eprintln!("SKIP UI atlas installed-source recovery: set FFXI_DAT_PATH");
+            return;
+        };
+        let fixture = SyntheticRoot::new();
+        let mut atlas = UiElementAtlas::default();
+        let mut images = Assets::<Image>::default();
+        assert!(atlas
+            .ensure(
+                FRAMES_JP,
+                106,
+                &UiElementDatRoot(Some(fixture.open())),
+                &mut images
+            )
+            .is_none());
+        assert!(atlas.loaded && atlas.unavailable);
+        let root = UiElementDatRoot(Some(Arc::new(
+            DatRoot::open(std::path::PathBuf::from(path)).expect("explicit installed source opens"),
+        )));
+        let orb = atlas
+            .ensure(FRAMES_JP, 106, &root, &mut images)
+            .expect("current-source orb loads after unavailable source");
+        atlas
+            .ensure_element("menu    keytops3", 69, &root, &mut images)
+            .expect("element loads");
+        atlas
+            .ensure_element_texture(FRAMES_US, 40, "menu    menu2fon", &root, &mut images)
+            .expect("texture-filtered element loads");
+        atlas
+            .ensure_element_texture_gradient(FRAMES_US, 40, "menu    menu2fon", &root, &mut images)
+            .expect("gradient element loads");
+        atlas
+            .ensure_element_texture_cutout(FRAMES_US, 40, "menu    menu2fon", &root, &mut images)
+            .expect("cutout element loads");
+        atlas
+            .ensure_texture_region(
+                "menu    menu2fon",
+                [124, 162, 11, 8],
+                1.0,
+                &root,
+                &mut images,
+            )
+            .expect("texture region loads");
+        atlas
+            .ensure_additive_emission(
+                FRAMES_US,
+                40,
+                &["menu    menu2fon", "font    font"],
+                &root,
+                &mut images,
+            )
+            .expect("additive emission loads");
+        assert!(atlas.loaded && !atlas.unavailable);
+        let count = images.len();
+        assert_eq!(
+            atlas.ensure(FRAMES_JP, 106, &root, &mut images),
+            Some(orb.clone())
+        );
+        assert_eq!(images.len(), count);
+        assert!(atlas
+            .ensure(FRAMES_JP, 106, &UiElementDatRoot(None), &mut images)
+            .is_none());
+        let restored = atlas
+            .ensure(FRAMES_JP, 106, &root, &mut images)
+            .expect("returning source reloads");
+        assert_ne!(restored, orb);
     }
 
     // Gated on a retail install (self-skips). Exercises the whole viewer-side

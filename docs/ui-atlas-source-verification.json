@@ -1,0 +1,40 @@
+{
+  "bead": "kuluu-next-zdd.27.9",
+  "classification": "Native cache correctness; no reference counterpart or full client reload claim.",
+  "contract": "One global atlas tracks the selected DatRoot Arc. Source loss or replacement clears all cache families before lookup. The same Arc retains caches.",
+  "source_sha256": {
+    "kuluu-render/src/ui_element_atlas.rs": "d10ef84fc55494a93e96c8b39188296fbc8cca64736da1b2680344dfa3ab18c5",
+    "kuluu-render/src/ui_element_atlas/layered.rs": "c7ee9766af4f04f1aca6060bd3e95eecced4f24cbce3349c718c4c98a4d3de16"
+  },
+  "checks": {
+    "canonical_atlas_tests": {
+      "passed": 16,
+      "existing_ignored": 1
+    },
+    "canonical_renderer_library": {
+      "passed": 1945,
+      "existing_ignored": 7
+    },
+    "native_library": {
+      "passed": 940
+    },
+    "strict_library_clippy": "passed",
+    "native_build": "passed"
+  },
+  "canonical_source": "FFXI_DAT_PATH explicitly selects retail-2026-09 with no overlays.",
+  "runtime": {
+    "binary_sha256": "45a67d9dc83847a1ee0d0080df4705b5ba45940de3590ff81d795494919a5ae9",
+    "source_manifest": "artifacts/view-house-implementation-20261105/native-v3-sources.json",
+    "captures": "artifacts/view-house-implementation-20261105/native-outside-positive-v3",
+    "inspected": "Existing network assets, day orb, list hand, item slot art and root menus render from the normal source. ViewHouse authored captions also load through this atlas.",
+    "settings": "Baseline menus, saved Low graphics, muted,1280x720 logical,2x native captures.",
+    "cleanup": "Owned PID46267 exited0 and is absent. Account1001 offline; all31 table scopes restored exactly."
+  },
+  "limits": [
+    "Cache invalidation tests directly exercise source replacement. No live source-swap hook was added.",
+    "Feature owners must separately retire entities holding old images. ViewHouse handles that lifecycle independently.",
+    "New source Arc identity signals install, overlay or build replacement. In-place changes without replacing the Arc are outside this contract.",
+    "Texture-region baked-alpha cache identity remains an unconfirmed caller audit under zdd.27.10.",
+    "ViewHouse shadow, pointer, header layout and complete fidelity remain separate open work."
+  ]
+}

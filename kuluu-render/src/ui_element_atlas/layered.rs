@@ -74,6 +74,7 @@ impl UiElementAtlas {
         root: &UiElementDatRoot,
         images: &mut Assets<Image>,
     ) -> Option<Vec<UiElementQuad>> {
+        self.sync_source(root);
         let key = (format!("{group}/emission/{}", textures.join("|")), index);
         if let Some(slot) = self.elements.get(&key) {
             return slot.clone();
