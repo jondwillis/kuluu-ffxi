@@ -1,0 +1,289 @@
+{
+  "bead": "kuluu-next-f6s0.2",
+  "scope": "Historical command trials across combat recovery, targeting, party, local chat, fishing and session exit. All October runtime comparisons remain open.",
+  "selected_build": "30261006_0",
+  "sources": {
+    "combat": {
+      "path": "docs/solo-combat-loop-observations.json",
+      "sha256": "a3af183dc3be29d4186fe9f7b9e3db8859d82ecacf0855b259d87213a143f7f9"
+    },
+    "party": {
+      "path": "docs/party-membership-observations.md",
+      "sha256": "ab39ecccf242265ba9d24e0254c412a0d6fe2a52ce99eb40bf31ef6f1b747ce3"
+    },
+    "shore": {
+      "path": "artifacts/input-acceptance-20261105/fishing/boundary-reference/observable-spec.json",
+      "sha256": "c73d1834c781ba55701da6ecab7dfbe86c3685d6e3b2acf9593c687b8952fd12"
+    },
+    "bait": {
+      "path": "artifacts/input-acceptance-20261105/fishing/target-reference/observable-spec.json",
+      "sha256": "2ac7190537825e174b23f6c59058a08dd999c6ca56b529e046b75ff011933f0f"
+    },
+    "target": {
+      "path": "artifacts/fidelity-survey-20261104/moghouse-root-context/reference-observable-spec.json",
+      "sha256": "5cb7bd40bb69f36d9953509740017ad3bf3aadc67d88435b251341adf5a8c588"
+    },
+    "echo": {
+      "path": "artifacts/zdd8-macros-20261031/findings.md",
+      "sha256": "a09345a8bf23f002634d5c3648f330be20d72291036e987734b7773a87593b87"
+    },
+    "chat": {
+      "path": "artifacts/chat-autohide-ref-20261029/findings.md",
+      "sha256": "0cc8a615b872fe5d0b9345c51777c240e69f3b31d93551b0fa4bf4445c84548a"
+    },
+    "quit": {
+      "path": "artifacts/2yb-delivery-shutdown-20261030/findings.md",
+      "sha256": "feaf746566c643d35f2b81b18163e09c36fec6f474a23f20ad0220643ff1b279"
+    },
+    "solo": {
+      "path": "docs/solo-party-resource-observations.json",
+      "sha256": "3891a91ad655ee3f417d77cfa7c8b8b47a5000446e59a334b6767bb72bc4d228"
+    }
+  },
+  "identity": "Use each source identity and settings. Combat, party, fishing and Mog House target explicitly identify DLL f2245d1c\u202623e4. Macro and delivery reports have weaker provenance.",
+  "tolerance": "Require exact spellings, feedback where captured, selected target, roster and terminal state. Compare event order. Timing and geometry require separate matched trials.",
+  "observations": [
+    {
+      "command_id": "command.heal",
+      "input": "/heal on",
+      "source": "combat",
+      "prerequisite": "Readability, WAR1, fight ended at HP25.",
+      "outcome": "Kneels, status 33. Reaches HP34 while still kneeling."
+    },
+    {
+      "command_id": "command.heal",
+      "input": "/heal off",
+      "source": "combat",
+      "prerequisite": "Kneeling after natural recovery.",
+      "outcome": "Returns to standing idle, status 0. Commands can open."
+    },
+    {
+      "command_id": "command.partycmd",
+      "input": "/pcmd add Cleanup",
+      "source": "party",
+      "prerequisite": "Readability solo, Cleanup online in the same zone.",
+      "outcome": "Cleanup receives an invitation. After a decline, issuing it again allows a new invitation."
+    },
+    {
+      "command_id": "command.partycmd",
+      "input": "/pcmd breakup",
+      "source": "party",
+      "prerequisite": "Readability is the remaining party leader after Cleanup leaves.",
+      "outcome": "Reference Party header changes to Solo."
+    },
+    {
+      "command_id": "command.decline",
+      "input": "/decline",
+      "source": "party",
+      "prerequisite": "Readability has a pending invitation from Cleanup.",
+      "outcome": "Reference declines and can receive a second invitation."
+    },
+    {
+      "command_id": "command.join",
+      "input": "/join",
+      "source": "party",
+      "prerequisite": "Second invitation from Cleanup pending.",
+      "outcome": "Readability joins. The two-member party appears."
+    },
+    {
+      "command_id": "command.target",
+      "input": "/target Moogle",
+      "source": "target",
+      "prerequisite": "Cleanup in own Mog House. Input followed by a confirm probe.",
+      "outcome": "Moogle 17723530 selected after the combined inputs. The menu remains closed until a further confirm. Command-only timing is unresolved."
+    },
+    {
+      "command_id": "command.fish",
+      "input": "/fish",
+      "source": "shore",
+      "prerequisite": "Dry location, Ailbeche selected.",
+      "outcome": "Location refusal, status 0. The target stays selected, including after rod removal."
+    },
+    {
+      "command_id": "command.fish",
+      "input": "/fish",
+      "source": "bait",
+      "prerequisite": "Valid fishing location, missing bait, selected target.",
+      "outcome": "Missing-bait feedback, status 0. The target clears."
+    },
+    {
+      "command_id": "command.fish",
+      "input": "/fish kuluu-invalid",
+      "source": "bait",
+      "prerequisite": "Same missing-bait fixture. Target selected again.",
+      "outcome": "Same refusal and target clearing as the bare command in this fixture."
+    },
+    {
+      "command_id": "command.fish",
+      "input": "/fish",
+      "source": "shore",
+      "prerequisite": "Port shore with rod and bait, NPC selected.",
+      "outcome": "Target clears and casting begins, status 56."
+    },
+    {
+      "command_id": "command.fish",
+      "input": "/fish",
+      "source": "shore",
+      "prerequisite": "Existing accepted cast, no target.",
+      "outcome": "Cannot-use-now feedback. Original cast continues to a bite."
+    },
+    {
+      "command_id": "command.equip",
+      "input": "/equip range",
+      "source": "shore",
+      "prerequisite": "Dry location with fishing rod equipped.",
+      "outcome": "Range removal is reported. Subsequent fishing attempt still reaches location refusal."
+    },
+    {
+      "command_id": "command.echo",
+      "input": "/echo kuluu macro",
+      "source": "echo",
+      "prerequisite": "Saved on set 10 Alt 5, executed by macro bar.",
+      "outcome": "Chat mode 206 displays kuluu macro."
+    },
+    {
+      "command_id": "command.echo",
+      "input": "/echo <trial text>",
+      "source": "chat",
+      "prerequisite": "Control chat submission with log hidden. Placeholder denotes trial text.",
+      "outcome": "One-row log appears then hides. The report measures about 5.1 seconds for its fixture."
+    },
+    {
+      "command_id": "command.logout",
+      "input": "/logout",
+      "source": "quit",
+      "prerequisite": "Readability viewing the empty incoming delivery box. Control chat submission.",
+      "outcome": "Mode 123 refusal. Box stays open, login status 2. Server logs no logout request."
+    },
+    {
+      "command_id": "command.shutdown",
+      "input": "/shutdown",
+      "source": "quit",
+      "prerequisite": "Same incoming box, control chat submission.",
+      "outcome": "Control adapter closes while game stays in zone with box open. Message wording unobserved."
+    },
+    {
+      "command_id": "command.shutdown",
+      "input": "/shutdown",
+      "source": "chat",
+      "prerequisite": "Control chat submission after chat-log trial.",
+      "outcome": "Server session closes and reference exits normally."
+    },
+    {
+      "command_id": "command.partyinfo",
+      "input": "/partyinfo showtp off",
+      "source": "solo",
+      "prerequisite": "Solo WHM1. HP30, MP12, TP0. Ordinary world HUD.",
+      "outcome": "Shows 30 HP and 12 MP. The off/on/off series restores the original setting."
+    },
+    {
+      "command_id": "command.partyinfo",
+      "input": "/partyinfo showtp on",
+      "source": "solo",
+      "prerequisite": "Solo WHM1. HP30, MP12, TP0. Ordinary world HUD.",
+      "outcome": "Shows 30 HP, 0 TP and 12 MP. The off/on/off series restores the original setting."
+    }
+  ],
+  "comparison_cases": {
+    "command.partycmd": "Repeat matched invitations using /partycmd and /pcmd. Preserve leader-only versus empty roster.",
+    "command.target": "Compare /ta and /target without a following confirm. Read selected ID before and after each input.",
+    "command.attack": "Repeat the validated rabbit engagement with /attack and /a from a stationary matched target. The existing combat source selects Attack by menu.",
+    "command.echo": "Repeat local chat and macro entry separately. Test cross-character channels with a second participant.",
+    "command.logout": "Record successful world logout and return destination, then the same input during delivery.",
+    "command.shutdown": "Observe rejected shutdown independently of adapter availability. Keep port teardown separate from game feedback.",
+    "command.fish": "Repeat dry, missing-bait, ready and busy inputs with the same actor, target and equipment.",
+    "command.heal": "Repeat on/off with damaged HP. Record refusal during engagement separately.",
+    "command.equip": "Record range removal and re-equip from ready and unavailable inventory.",
+    "command.join": "Compare pending versus absent invitation.",
+    "command.decline": "Compare pending versus absent invitation.",
+    "command.partyinfo": "Repeat the off/on/off sequence with nonzero MP. Track party membership and vitals independently."
+  },
+  "excluded_inputs": [
+    "F8 and Attack menu confirmation are separate from /target and /attack.",
+    "Native /pcmd leave has a reference observer, but the native speaker issued the command.",
+    "Server GM setup and forced !logoff are outside player-command acceptance."
+  ],
+  "family_reconciliation": [
+    {
+      "id": "command.decline",
+      "indexed_spellings": [
+        "/decline"
+      ],
+      "other_binary_spellings": []
+    },
+    {
+      "id": "command.echo",
+      "indexed_spellings": [
+        "/echo"
+      ],
+      "other_binary_spellings": []
+    },
+    {
+      "id": "command.equip",
+      "indexed_spellings": [
+        "/equip"
+      ],
+      "other_binary_spellings": []
+    },
+    {
+      "id": "command.fish",
+      "indexed_spellings": [
+        "/fish"
+      ],
+      "other_binary_spellings": []
+    },
+    {
+      "id": "command.heal",
+      "indexed_spellings": [
+        "/heal"
+      ],
+      "other_binary_spellings": []
+    },
+    {
+      "id": "command.join",
+      "indexed_spellings": [
+        "/join"
+      ],
+      "other_binary_spellings": []
+    },
+    {
+      "id": "command.logout",
+      "indexed_spellings": [
+        "/logout"
+      ],
+      "other_binary_spellings": []
+    },
+    {
+      "id": "command.partycmd",
+      "indexed_spellings": [
+        "/pcmd"
+      ],
+      "other_binary_spellings": [
+        "/partycmd"
+      ]
+    },
+    {
+      "id": "command.partyinfo",
+      "indexed_spellings": [
+        "/partyinfo"
+      ],
+      "other_binary_spellings": []
+    },
+    {
+      "id": "command.shutdown",
+      "indexed_spellings": [
+        "/shutdown"
+      ],
+      "other_binary_spellings": []
+    },
+    {
+      "id": "command.target",
+      "indexed_spellings": [
+        "/target"
+      ],
+      "other_binary_spellings": [
+        "/ta"
+      ]
+    }
+  ]
+}

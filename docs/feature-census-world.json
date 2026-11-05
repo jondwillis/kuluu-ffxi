@@ -1,0 +1,274 @@
+{
+  "schema_version": 1,
+  "batch": "E1",
+  "scope": "Archived world-presentation and traversal scenarios. Each observation applies to its source, actor, settings and build.",
+  "reference_source_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+  "historical_game_build": "2026-09-03",
+  "current_baseline_manifest": "reference/baseline.json",
+  "current_build_validation": "The selected October game build requires renewed validation before these September observations establish its presentation.",
+  "source_identity_files": {
+    "canal": [
+      "artifacts/c3q1-ref-20261029/findings.md",
+      "artifacts/c3q1-ref-20261029/reference-args.txt",
+      "artifacts/x45-water-20261029/findings.md"
+    ],
+    "terrain": [
+      "artifacts/reference-terrain-20261031/identity.json",
+      "artifacts/reference-terrain-20261031/profile.json"
+    ],
+    "arrival": [
+      "artifacts/actor-arrival-20261103/reference/run-provenance.json",
+      "artifacts/actor-arrival-20261103/reference/instrumentation-provenance.json",
+      "docs/actor-arrival.md"
+    ],
+    "patrol": [
+      "artifacts/first-person-pose-20261103/npc-patrol-motion-reference-v4/provenance.json",
+      "artifacts/first-person-pose-20261103/npc-patrol-motion-reference-v4/effective-settings.json"
+    ],
+    "crystal": [
+      "artifacts/conflux-material-20261102/verification.json"
+    ]
+  },
+  "observations": [
+    {
+      "id": "world.time.canal",
+      "source": "canal",
+      "trigger": "Keep Readability stationary at (90.1,28.0), facing east over the Northern San d’Oria canal.",
+      "observed": "At 04.71 Vana hours the open water patch averaged RGB (5,5,6). At 12.24 it averaged (9,16,10). The bank and character brightened.",
+      "evidence": [
+        "artifacts/x45-water-20261029/r-series.json",
+        "artifacts/x45-water-20261029/r-series-h04.71.png",
+        "artifacts/x45-water-20261029/r-series-h12.24.png",
+        "artifacts/x45-water-20261029/findings.md"
+      ],
+      "acceptance": "Compare open water within 0.3 game hours and comparable sky. The original comparison rejects luma differences above a factor of two.",
+      "limit": "The series contains 21 frames from 04.30 through 12.66 hours. The reported noon measurement uses the 12.24 frame."
+    },
+    {
+      "id": "world.sky.canal",
+      "source": "canal",
+      "trigger": "At midday, tilt the canal camera upwards.",
+      "observed": "The sky appears blue with scattered white clouds. Sunlight illuminates the grass and the character casts a shadow.",
+      "evidence": [
+        "artifacts/x45-water-20261029/r-noon-sky2.png",
+        "artifacts/x45-water-20261029/findings.md"
+      ],
+      "acceptance": "Record weather ID, game hour, orientation and fixed-view frames before comparing any weather transition.",
+      "limit": "Visual classification only. The historical capture provides no weather ID or controlled transition."
+    },
+    {
+      "id": "world.surface.canal",
+      "source": "canal",
+      "trigger": "Run north along the east railing at approximately 06:40 in Northern San d’Oria.",
+      "observed": "A continuous dark surface fills the canal. Tiled masonry remains opaque in six moving frames. Railings, roofs and distant buildings remain visible.",
+      "evidence": [
+        "artifacts/c3q1-ref-20261029/s01-east-railing.png",
+        "artifacts/c3q1-ref-20261029/m00-moving-north.png",
+        "artifacts/c3q1-ref-20261029/m05-moving-north.png",
+        "artifacts/c3q1-ref-20261029/findings.md"
+      ],
+      "acceptance": "Check all six frames for hard rectangular water patches and masonry bands. Compare camera poses before assessing colour.",
+      "limit": "The 0.35-second sampling interval leaves sub-frame shimmer unresolved."
+    },
+    {
+      "id": "world.zone.sandoria-gate",
+      "source": "canal",
+      "trigger": "Use autorun from Southern San d’Oria through the north gate near (0,58).",
+      "observed": "Readability enters Northern San d’Oria near (0,-32.5) and can continue to the canal.",
+      "evidence": [
+        "artifacts/c3q1-ref-20261029/findings.md",
+        "artifacts/c3q1-ref-20261029/s01-east-railing.png"
+      ],
+      "acceptance": "Require the same departure and arrival zone IDs, 230 and 231. Measure the arrival pose separately before setting a positional tolerance.",
+      "limit": "One on-foot route. Timing, loading presentation and transport trips need separate observations."
+    },
+    {
+      "id": "world.terrain.curb",
+      "source": "terrain",
+      "trigger": "Launchtwo starts at wire (2.507, 28.117, 0.5) in zone 231. Hold w for 45 frames.",
+      "observed": "Walking forwards crosses the curb from wire height 0.5 to 0. Final reference position is (2.507, 20.4421, 0).",
+      "evidence": [
+        "artifacts/reference-terrain-20261031/curb-ascent.json",
+        "artifacts/reference-terrain-20261031/curb-ascent-60.png",
+        "artifacts/reference-terrain-20261031/verification.json"
+      ],
+      "acceptance": "Replay captured curb samples within 0.002 yalm.",
+      "limit": "Ground-query agreement and independently timed live navigation have separate acceptance."
+    },
+    {
+      "id": "world.terrain.curb-descent",
+      "source": "terrain",
+      "trigger": "Launchtwo starts at wire (2.507, 20.447, 0) in zone 231. Hold s for 45 frames.",
+      "observed": "Walking backwards crosses the curb from wire height 0 to 0.5. Final reference position is (2.507, 28.117, 0.5).",
+      "evidence": [
+        "artifacts/reference-terrain-20261031/curb-descent.json",
+        "artifacts/reference-terrain-20261031/curb-descent-60.png",
+        "artifacts/reference-terrain-20261031/verification.json"
+      ],
+      "acceptance": "Replay captured curb samples within 0.002 yalm.",
+      "limit": "Ground-query agreement and independently timed live navigation have separate acceptance."
+    },
+    {
+      "id": "world.terrain.curb-oblique",
+      "source": "terrain",
+      "trigger": "Launchtwo starts at wire (2.19929, 27.6747, 0.5) in zone 231. Hold w+a for 50 frames.",
+      "observed": "Simultaneous forward and left input crosses the curb diagonally. Final reference position is (-3.55429, 21.7747, 0).",
+      "evidence": [
+        "artifacts/reference-terrain-20261031/curb-diagonal-ascent.json",
+        "artifacts/reference-terrain-20261031/curb-diagonal-ascent-65.png",
+        "artifacts/reference-terrain-20261031/verification.json"
+      ],
+      "acceptance": "Replay captured curb samples within 0.002 yalm.",
+      "limit": "Ground-query agreement and independently timed live navigation have separate acceptance."
+    },
+    {
+      "id": "world.terrain.curb-oblique-descent",
+      "source": "terrain",
+      "trigger": "Launchtwo starts at wire (2.507, 20.4421, 0) in zone 231. Hold s+d for 50 frames.",
+      "observed": "Simultaneous back and right input crosses the curb diagonally. Final reference position is (2.19929, 27.6747, 0.5).",
+      "evidence": [
+        "artifacts/reference-terrain-20261031/curb-diagonal-descent.json",
+        "artifacts/reference-terrain-20261031/curb-diagonal-descent-65.png",
+        "artifacts/reference-terrain-20261031/verification.json"
+      ],
+      "acceptance": "Replay captured curb samples within 0.002 yalm.",
+      "limit": "Ground-query agreement and independently timed live navigation have separate acceptance."
+    },
+    {
+      "id": "world.terrain.cathedral-stairs",
+      "source": "terrain",
+      "trigger": "Launchtwo starts at wire (94.8316, 76.7993, 1.75) in zone 231. Hold w for 270 frames.",
+      "observed": "Forward movement climbs from wire height 1.75 to 0. Final reference position is (118.662, 110.347, 0).",
+      "evidence": [
+        "artifacts/reference-terrain-20261031/cathedral-stairs.json",
+        "artifacts/reference-terrain-20261031/cathedral-stairs-285.png",
+        "artifacts/reference-terrain-20261031/verification.json"
+      ],
+      "acceptance": "Match the captured inputs and compare the full trajectory. Set numeric tolerances before a fresh paired trial.",
+      "limit": "Ground-query agreement and independently timed live navigation have separate acceptance."
+    },
+    {
+      "id": "world.terrain.head-on-wall",
+      "source": "terrain",
+      "trigger": "Launchtwo starts at wire (4.85046, 28.7793, 0.5) in zone 231. Hold w for 180 frames.",
+      "observed": "The wall limits movement during the long forward approach. Final reference position is (9.31502, 29.2001, 0.5).",
+      "evidence": [
+        "artifacts/reference-terrain-20261031/east-wall-approach.json",
+        "artifacts/reference-terrain-20261031/east-wall-approach-195.png",
+        "artifacts/reference-terrain-20261031/verification.json"
+      ],
+      "acceptance": "Match the captured inputs and compare the full trajectory. Set numeric tolerances before a fresh paired trial.",
+      "limit": "Ground-query agreement and independently timed live navigation have separate acceptance."
+    },
+    {
+      "id": "world.terrain.wall-slide",
+      "source": "terrain",
+      "trigger": "Launchtwo starts at wire (9.31502, 29.2001, 0.5) in zone 231. Hold w for 90 frames.",
+      "observed": "Angled forward input moves along the wall. Final reference position is (20.6984, 35.5167, 0).",
+      "evidence": [
+        "artifacts/reference-terrain-20261031/wall-slide.json",
+        "artifacts/reference-terrain-20261031/wall-slide-105.png",
+        "artifacts/reference-terrain-20261031/verification.json"
+      ],
+      "acceptance": "Match the captured inputs and compare the full trajectory. Set numeric tolerances before a fresh paired trial.",
+      "limit": "Ground-query agreement and independently timed live navigation have separate acceptance."
+    },
+    {
+      "id": "world.terrain.corner",
+      "source": "terrain",
+      "trigger": "Launchtwo starts at wire (142.849, 140.075, 0) in zone 231. Hold w for 90 frames.",
+      "observed": "Forward input ends at the cathedral interior corner. Final reference position is (144.895, 142.919, 0).",
+      "evidence": [
+        "artifacts/reference-terrain-20261031/interior-corner.json",
+        "artifacts/reference-terrain-20261031/interior-corner-105.png",
+        "artifacts/reference-terrain-20261031/verification.json"
+      ],
+      "acceptance": "Match the captured inputs and compare the full trajectory. Set numeric tolerances before a fresh paired trial.",
+      "limit": "Ground-query agreement and independently timed live navigation have separate acceptance."
+    },
+    {
+      "id": "world.actor.arrival",
+      "source": "arrival",
+      "trigger": "Observe Readability during cold model arrival from behind.",
+      "observed": "The complete actor fades into the scene. The face stays hidden by the back of the head and hair.",
+      "evidence": [
+        "docs/actor-arrival.md",
+        "artifacts/actor-arrival-20261103/reference/cold-observations.json",
+        "artifacts/actor-arrival-20261103/arrival-before-after.png"
+      ],
+      "acceptance": "Require a whole-model appearance with correct self-occlusion. Compare frames across the 15-frame presentation recorded in this build.",
+      "limit": "Effective opacity on the first composite frame remains unresolved."
+    },
+    {
+      "id": "world.actor.equipment-change",
+      "source": "arrival",
+      "trigger": "Change the observed body equipment on the warm actor.",
+      "observed": "The previous model disappears, followed by the complete replacement fading into view. Matched draws were absent for 26 or 23 frames.",
+      "evidence": [
+        "docs/actor-arrival.md",
+        "artifacts/actor-arrival-20261103/reference-warm-complete/body-off-000.png",
+        "artifacts/actor-arrival-20261103/verification.json"
+      ],
+      "acceptance": "Track the last old-model frame and first complete new-model frame separately. Check self-occlusion during the fade.",
+      "limit": "The two recorded intervals establish samples only. General timing for other looks remains open."
+    },
+    {
+      "id": "world.actor.npc-patrol",
+      "source": "patrol",
+      "trigger": "Watch Zon-Fobun patrol Bastok Markets while Readability remains still.",
+      "observed": "Walking and idle recur. No idle interval shorter than one second separated complete walking runs in the 1,800 sampled frames.",
+      "evidence": [
+        "docs/remote-npc-motion-observations.md",
+        "artifacts/first-person-pose-20261103/npc-patrol-motion-reference-v4/initial-world.png",
+        "artifacts/first-person-pose-20261103/npc-patrol-motion-reference-v4/motion-runs.json"
+      ],
+      "acceptance": "Identify entity 17739841 throughout. The later ordinary-patrol replay requires exact countdown agreement and maximum error below 0.002 yalm.",
+      "limit": "PC, monster, pet, teleport and alternate pacing need separate trials."
+    },
+    {
+      "id": "world.actor.conflux",
+      "source": "crystal",
+      "trigger": "Lock the camera on Selbina’s unnumbered Veridical Conflux, model 2321.",
+      "observed": "The crystal shows a continuous reflective silhouette. The tip and central forms remain visible against the background.",
+      "evidence": [
+        "docs/actor-reflection-coverage.md",
+        "artifacts/conflux-material-20261102/reference-conflux-locked.png",
+        "artifacts/conflux-material-20261102/verification.json"
+      ],
+      "acceptance": "Compare opaque coverage on this model separately from colour and particle glow. Identify the same model, view, illumination and target state.",
+      "limit": "Native settings differed for shading and lights. Exact RGB and other reflection selectors remain open."
+    }
+  ],
+  "unverified": [
+    {
+      "feature": "Weather changes",
+      "missing": "Discriminated weather IDs, sky transitions, weather particles, weather icons, forecast changes and paired timing."
+    },
+    {
+      "feature": "Time and lighting",
+      "missing": "Full-day coverage, scheduled lamp switching, daylight thresholds, moon phases and clock-controlled NPCs."
+    },
+    {
+      "feature": "Transport",
+      "missing": "Ferry or airship embarkation, departure, motion, rider grounding, arrival and missed boarding. Chocobo and mount trips require matched scenarios."
+    },
+    {
+      "feature": "Transport event visibility",
+      "lead": "artifacts/7ox-boat-20261029/findings.md",
+      "limit": "One event-free negative boat frame cites 4dfbba8. Reconcile its executable identity and effective settings before reuse."
+    },
+    {
+      "feature": "Moving geometry",
+      "missing": "Rideable lifts, moving platforms and door boundaries. Native grounding tests cover only the native contract."
+    },
+    {
+      "feature": "Actor diversity",
+      "missing": "Independent remote-player, monster, pet and crowd arrival, appearance, despawn and zone-change cases."
+    }
+  ],
+  "native_only_leads": [
+    "kuluu-session/tests/chocobo_rental_live.rs",
+    "docs/gameplay-coverage.json"
+  ],
+  "observation_count": 16
+}

@@ -1,0 +1,463 @@
+{
+  "schema_version": 1,
+  "batch": "E1",
+  "parent": "kuluu-next-f6s0",
+  "scope": "Player entry, departure, modal zone/session cleanup and K.O. transitions. Offered actions and settled destinations carry separate feature IDs.",
+  "comparison": "Require exact trigger class, character identity, destination, modal visibility and usable input where specified. Times are descriptive unless a trace defines a tolerance.",
+  "sources": {
+    "early-discovery": {
+      "files_sha256": [
+        [
+          "reference/xi-on-anything/build/milestone-evidence/feature-discovery-manifest.json",
+          "f5464ebf07602fdff13c8bf0ccf3dcfd99c491c1c7b9c0dd390699b7e5b92b9e"
+        ],
+        [
+          "reference/xi-on-anything/build/milestone-evidence/discovery-confirm.png",
+          "5f430275dd4eb59ace4769a1abbb4e73023fcce85351d645d4eaa44804dee835"
+        ],
+        [
+          "reference/xi-on-anything/build/milestone-evidence/discovery-login-result.png",
+          "9fbc9cbebd02c9529281039ba8424ce35eb8687b07271a0c3f47383d61fa9781"
+        ]
+      ],
+      "identity_scope": "Historical 4dfbba8 reference identity. Recorded 1280x720 muted with automatic agreement. Baseline getters and present-build equivalence require revalidation.",
+      "beads": []
+    },
+    "named-entry": {
+      "files_sha256": [
+        [
+          "artifacts/character-launch/identity.json",
+          "8b42f31af3b75d44e578c1773064c07e8bdac9a9750abc32adbf83c51622f819"
+        ],
+        [
+          "reference/xi-on-anything/build/milestone-evidence/character-launch-reference-state.json",
+          "85042433cf5aa6075658d527eb9f28a6247f8981c0ff7975976ef7da2dcd9e6b"
+        ],
+        [
+          "reference/xi-on-anything/build/milestone-evidence/character-launch-reference-state.png",
+          "7ecf866b07017148a071bb99294ff3d5b8d1e153b6e7a6d2a4f8ff1ea0ca63fb"
+        ]
+      ],
+      "identity_scope": "Historical 4dfbba8 identity. Dedicated account with two characters. Verified destination distinct from default character. Revalidate current selection sequence.",
+      "beads": []
+    },
+    "delivery-mh": {
+      "files_sha256": [
+        [
+          "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/32-receive-before-shutdown.png",
+          "11da498168b939610e9c8f4712607e0ef999828d921e533ab233d711396a9f6d"
+        ],
+        [
+          "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/34-after-shutdown-window.png",
+          "34349638837a696f3624799b40847c7e672b72d3d8f9f896eb26490c74fb6eb4"
+        ],
+        [
+          "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/35-after-escape-window.png",
+          "5bf33ecf4afb2341d9551e4478891bfef3a4f02fa38f853b94147e355d7ae437"
+        ],
+        [
+          "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/36-menus-cleared.png",
+          "58cdc32a875fc3203bd7a5140362fafd2f3f01180347671da3894d29d6b885a5"
+        ],
+        [
+          "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/38-typed.png",
+          "46b27eeb317f52467230bdd6c31eebc7dc123e489894cf1306bf82f4e171f73a"
+        ]
+      ],
+      "identity_scope": "Historical feca21f0 checkout with local modifications. Readability of menu frames and Bead account identify the scenario. Effective settings require revalidation.",
+      "beads": [
+        "kuluu-next-di0"
+      ]
+    },
+    "delivery-post1": {
+      "files_sha256": [
+        [
+          "artifacts/2yb-delivery-shutdown-20261030/findings.md",
+          "feaf746566c643d35f2b81b18163e09c36fec6f474a23f20ad0220643ff1b279"
+        ],
+        [
+          "artifacts/2yb-delivery-shutdown-20261030/t-06-logout.png",
+          "4e61fa0b12085c6ef75cc0a12b4022556c86fb13c6862bb5dcbf7675888b45b1"
+        ],
+        [
+          "artifacts/2yb-delivery-shutdown-20261030/r-06-stuck.png",
+          "cd54c61fd1cfbbacd3b141784ee174e32076215fb7642a4b46a49a385ff69c71"
+        ]
+      ],
+      "identity_scope": "Historical feca21f0 checkout with audio/addon edits. Baseline launch, 1280x720, Readability, northern Mog House. Effective settings require revalidation.",
+      "beads": [
+        "kuluu-next-2yb"
+      ]
+    },
+    "delivery-session": {
+      "files_sha256": [
+        [
+          "docs/delivery-lifecycle-verification.json",
+          "734c9fe541b9b70dbb9a6f3bc3f745b9555a9efb65e5533d69c31429d5333e96"
+        ]
+      ],
+      "identity_scope": "Pinned baseline and 36 effective getters in reference_provenance. GM-triggered transition with empty Receive. Native comparison uses only recorded functional criteria.",
+      "beads": [
+        "kuluu-next-7m8.33"
+      ]
+    },
+    "shop": {
+      "files_sha256": [
+        [
+          "docs/shop-lifecycle-verification.json",
+          "fb94c8d15038bc4a03f5a7ddad1b02f747e005c7fab2f662ee2dad39ca96ae2c"
+        ]
+      ],
+      "identity_scope": "See reference_specification.identity, settings, inspected_frames and native_validation. Baseline, 36 effective getters, Cleanup, actual Arlenne Buy list.",
+      "beads": [
+        "kuluu-next-7m8.33"
+      ]
+    },
+    "fish": {
+      "files_sha256": [
+        [
+          "artifacts/input-acceptance-20261105/fishing/boundary-reference/observable-spec.json",
+          "c73d1834c781ba55701da6ecab7dfbe86c3685d6e3b2acf9593c687b8952fd12"
+        ],
+        [
+          "artifacts/input-acceptance-20261105/fishing/boundary-reference/effective-settings.json",
+          "c0bde39df81d7829662a6c6f28b9fe53b77345dc53dd0d5365a32b554b6ccc1c"
+        ],
+        [
+          "artifacts/input-acceptance-20261105/fishing/boundary-reference/18-lobby.png",
+          "d4fee6c190982a0c43c2d07aaf9694a53d49ea82916ab012e6afc2658b64b57a"
+        ],
+        [
+          "artifacts/input-acceptance-20261105/fishing/boundary-reference/19-lobby-back.png",
+          "a79bed5884f28886af8661e685f03c168964f915febc8f2b96f34e7c9cc4b232"
+        ]
+      ],
+      "identity_scope": "Baseline, rod-equipped Cleanup, local trial server, recorded identities and settings. Real bite before forced termination.",
+      "beads": [
+        "kuluu-next-7m8.10"
+      ]
+    },
+    "ko": {
+      "files_sha256": [
+        [
+          "artifacts/kuluu-7m8-28-20261101/r00-ko.png",
+          "2382202966a5788631038ca227809d2e12d0310106d82f0eea820b1ffc871e84"
+        ],
+        [
+          "artifacts/kuluu-7m8-28-20261101/r01-enter.png",
+          "0c3e8a088acd85680eda5f21261a3d32e4acf54380851730f358e336c26b4479"
+        ],
+        [
+          "artifacts/kuluu-7m8-28-20261101/r02-esc.png",
+          "b6a54e7a6d83e66bc38887abf883b51b3ac547df302b7c3608d8299662c19798"
+        ],
+        [
+          "artifacts/kuluu-7m8-28-20261101/r05-yes.png",
+          "c943020f0e2e2f9613a654ffa2dc8ffe6a049c6fb45231651350f6040957e0cd"
+        ],
+        [
+          "artifacts/kuluu-7m8-28-20261101/r07-home.png",
+          "9689717963ac68bed6d64145caaf0433a719bb580b24389a2337081aa7fc6ddb"
+        ]
+      ],
+      "identity_scope": "Pinned baseline reported in ehv. GM-induced KO, Readability, zone 231, home 232. Fresh settings and exact executable identity remain unresolved.",
+      "beads": [
+        "kuluu-next-7m8.28",
+        "kuluu-next-ehv"
+      ]
+    },
+    "offer": {
+      "files_sha256": [
+        [
+          "artifacts/kuluu-sem-20261101/r04-raise.png",
+          "c855e1760998890b7921e5fcca0db422f47f4b4f08a07f44c0a30294baf1077a"
+        ],
+        [
+          "artifacts/kuluu-sem-20261101/r05-down.png",
+          "725ee679d88a2b69f5303a15959960a682fd1fd5ad72e1df02d9a0de784bae1a"
+        ],
+        [
+          "artifacts/kuluu-sem-20261101/r06-escape.png",
+          "27ecd069f91a345aa938d1a2f3f4a9f77c5f1f073a034bceb0c307ecc5310af1"
+        ],
+        [
+          "artifacts/kuluu-sem-20261101/r07-accept.png",
+          "8d9882daa1ab9439d0687b0f1bca63ff9bbd6b4a15394b496dc956e98c9a6fc9"
+        ],
+        [
+          "artifacts/kuluu-sem-20261101/r08-after.png",
+          "9ff257e86d3541dc2c66fb11e5e6b5e6070b5d71820630e077e11237b888d881"
+        ],
+        [
+          "artifacts/kuluu-sem-20261101/r10-tractor.png",
+          "8ab46f3d855453a5cbd1ef67b9fd3ea00fa1b7a97056e3635e0116fb4cd8ff9f"
+        ],
+        [
+          "artifacts/kuluu-sem-20261101/r11-left.png",
+          "b24ffb3ba3c1724be94f553ee3bca40675a0695e143504c03c9aa6a4f9345449"
+        ],
+        [
+          "artifacts/kuluu-sem-20261101/r12-up.png",
+          "25188189d1b36287a256a977aac25665534a92a942269025142ceb9cd8074de5"
+        ],
+        [
+          "artifacts/kuluu-sem-20261101/r13-esc.png",
+          "0abe4a73eed07f484670225bd4ab12864190e7e2faadd60dfef1ecc0ec4d363f"
+        ],
+        [
+          "artifacts/kuluu-sem-20261101/r14-declined.png",
+          "bc94cab096cb6d5a7f34dd7349dfebe55a546d55f67d91b89aef94d8d57082f7"
+        ]
+      ],
+      "identity_scope": "Pinned baseline reported in sem. Readability received second-character GM offers. Fresh settings and exact executable identity remain unresolved.",
+      "beads": [
+        "kuluu-next-sem",
+        "kuluu-next-0d2"
+      ]
+    },
+    "native": {
+      "files_sha256": [
+        [
+          "docs/launcher-control-verification.md",
+          "4a470e4a3dd3d89641c371482137a16628d503204aaa524b50d05a9eb203510d"
+        ],
+        [
+          "docs/key-item-session-cleanup-verification.json",
+          "c258d1f5e323135b8eaf248b1e473cff89124594db043092640b9172e56565f2"
+        ],
+        [
+          "artifacts/7m829-logout-20261029/findings.md",
+          "fc326c8f9af0e7b5834f35b71667989caa2abc332515f04dbe5d52f3dd423e9c"
+        ]
+      ],
+      "identity_scope": "Native snapshots only. Consult individual source and configuration identities.",
+      "beads": [
+        "kuluu-next-7m8.29"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "id": "session.entry.agreement",
+      "classification": "historical reference observation",
+      "evidence": [
+        "early-discovery"
+      ],
+      "trigger": "Launch with authorized automatic agreement enabled.",
+      "settled_result": "Reached lobby.",
+      "limit": "User-driven accept, decline and repeated agreement prompts require separate evidence."
+    },
+    {
+      "id": "session.entry.select",
+      "classification": "historical reference observation",
+      "evidence": [
+        "early-discovery"
+      ],
+      "trigger": "Inspect Cleanup at character selection.",
+      "settled_result": "Character confirmation shows Yes.",
+      "limit": "Other accounts, slot limits, deletion and creation require separate evidence."
+    },
+    {
+      "id": "session.entry.duplicate",
+      "classification": "historical reference observation",
+      "evidence": [
+        "early-discovery"
+      ],
+      "trigger": "Confirm Cleanup while entry is refused as already logged in.",
+      "settled_result": "FFXI-3201 and OK screen.",
+      "limit": "No retry, timeout or recovery tested."
+    },
+    {
+      "id": "session.entry.named",
+      "classification": "historical reference observation",
+      "evidence": [
+        "named-entry"
+      ],
+      "trigger": "Request Launchtwo from a two-character account whose default is Launchone.",
+      "settled_result": "Reference state reports Launchtwo, launch done, login status 2, Southern San d’Oria.",
+      "limit": "Automation establishes exact identity and destination only."
+    },
+    {
+      "id": "session.exit.logout-house",
+      "classification": "historical reference observation",
+      "evidence": [
+        "delivery-mh"
+      ],
+      "trigger": "Submit normal /logout in the Mog House with the delivery pane closed.",
+      "settled_result": "Returned to lobby. Launchtwo subsequently reentered.",
+      "limit": "Bead di0 reports immediate return. No measured latency or open-world countdown."
+    },
+    {
+      "id": "session.exit.shutdown-world",
+      "classification": "historical reference observation",
+      "evidence": [
+        "delivery-mh"
+      ],
+      "trigger": "Close Receive and its parents, open Say, type /shutdown and submit.",
+      "settled_result": "Reference process exited approximately four seconds later.",
+      "limit": "One Mog House trial. Packet recorder had already unloaded."
+    },
+    {
+      "id": "session.exit.logout-receive",
+      "classification": "historical reference observation",
+      "evidence": [
+        "delivery-post1"
+      ],
+      "trigger": "Submit /logout through control chat with Receive open.",
+      "settled_result": "Delivery refusal in chat, Receive retained, login status 2, no server logout logged.",
+      "limit": "Typed keyboard submission and other delivery panes require separate trials."
+    },
+    {
+      "id": "session.exit.shutdown-receive",
+      "classification": "historical reference observation",
+      "evidence": [
+        "delivery-post1"
+      ],
+      "trigger": "Submit /shutdown through control chat with Receive open.",
+      "settled_result": "Control port closed. Game stayed in zone with Receive open. No server logout logged.",
+      "limit": "Port-specific adapter teardown. Refusal text for /shutdown remains unobserved."
+    },
+    {
+      "id": "session.exit.submit-focus",
+      "classification": "historical reference observation",
+      "evidence": [
+        "delivery-post1"
+      ],
+      "trigger": "Prefill the chat line with /shutdown while Receive is open, then press Enter.",
+      "settled_result": "Delivery menu received Enter. Line stayed unsubmitted.",
+      "limit": "Separate from direct adapter chat submission."
+    },
+    {
+      "id": "session.zone.delivery-reset",
+      "classification": "pinned reference observation",
+      "evidence": [
+        "delivery-session"
+      ],
+      "trigger": "Request zone 231 from the Mog House while empty Receive is open. Wait for the world, then open Commands.",
+      "settled_result": "Delivery and parent menus closed. Commands opened and accepted input.",
+      "limit": "LSB setup. Exit position differed from requested origin. Ordinary travel remains separate."
+    },
+    {
+      "id": "session.zone.shop-reload",
+      "classification": "pinned reference observation",
+      "evidence": [
+        "shop"
+      ],
+      "trigger": "Request explicit same-zone reload with Buy list open. Wait for world, open Commands, then revisit Arlenne.",
+      "settled_result": "Buy list and shop closed. Commands worked. Vendor catalogue reopened.",
+      "limit": "Same-zone GM setup. Real cross-zone travel and transport remain separate."
+    },
+    {
+      "id": "session.forced.delivery",
+      "classification": "pinned reference observation",
+      "evidence": [
+        "delivery-session"
+      ],
+      "trigger": "Invoke server self-logoff during empty Receive.",
+      "settled_result": "Session returned to lobby with delivery and parent menus closed.",
+      "limit": "Transport remained available. No network-drop inference."
+    },
+    {
+      "id": "session.forced.shop",
+      "classification": "pinned reference observation",
+      "evidence": [
+        "shop"
+      ],
+      "trigger": "Invoke server self-logoff during Buy.",
+      "settled_result": "Settled character lobby, login status 0, no player, zone or shop.",
+      "limit": "Native same-process shop reentry is an additional native check."
+    },
+    {
+      "id": "session.forced.fishing",
+      "classification": "pinned reference observation",
+      "evidence": [
+        "fish"
+      ],
+      "trigger": "Invoke server self-logoff during an active status-57 fight.",
+      "settled_result": "Settled character lobby, login status 0, no player, zone or fishing HUD.",
+      "limit": "Physical connection loss and timeout require separate trials."
+    },
+    {
+      "id": "session.lobby.back",
+      "classification": "pinned reference observation",
+      "evidence": [
+        "fish"
+      ],
+      "trigger": "Select Back from the post-fishing character lobby.",
+      "settled_result": "Reference process exited normally.",
+      "limit": "Scope is the observed lobby and launch path."
+    },
+    {
+      "id": "session.ko.home",
+      "classification": "historical reference observation",
+      "evidence": [
+        "ko"
+      ],
+      "trigger": "Induce KO. Press Enter, Escape, Enter, select Yes and confirm.",
+      "settled_result": "Time Left counts down. Home confirmation defaults No. Escape restores KO help. Yes returns to home zone with full HP.",
+      "limit": "No timer expiry observed. Left/right switches choices. Escape at the KO menu alone leaves it open."
+    },
+    {
+      "id": "session.ko.raise",
+      "classification": "historical reference observation",
+      "evidence": [
+        "offer"
+      ],
+      "trigger": "Receive Raise while KO. Move through choices, press Escape, select Yes and confirm.",
+      "settled_result": "Vertical Yes/No defaults Yes. Escape keeps offer. Acceptance closes timer and help, plays effect, and restores standing.",
+      "limit": "No unobserved revival strength, expiry, Reraise or repeated-offer inference."
+    },
+    {
+      "id": "session.ko.tractor",
+      "classification": "historical reference observation",
+      "evidence": [
+        "offer"
+      ],
+      "trigger": "Receive Tractor while KO. Move horizontally, try vertical navigation and Escape, then confirm No.",
+      "settled_result": "Horizontal Yes/No defaults No. Vertical movement and Escape preserve offer. Declining restores KO help and Home Point selection.",
+      "limit": "Tractor acceptance destination and rezone require additional evidence."
+    },
+    {
+      "id": "session.host.launcher",
+      "classification": "native only",
+      "evidence": [
+        "native"
+      ],
+      "trigger": "Exercise no-login launcher and stop through host control.",
+      "settled_result": "Launcher diagnostics recorded frames and normal closure.",
+      "limit": "Kuluu host UX."
+    },
+    {
+      "id": "session.host.switch",
+      "classification": "native only",
+      "evidence": [
+        "native"
+      ],
+      "trigger": "Switch launcher account and enter another character with different key items.",
+      "settled_result": "Native character-session isolation was checked.",
+      "limit": "Reference account switching or logout with detail open remains unwitnessed."
+    },
+    {
+      "id": "session.host.countdown",
+      "classification": "native only",
+      "evidence": [
+        "native"
+      ],
+      "trigger": "Submit /shutdown in enhanced and baseline native builds.",
+      "settled_result": "Enhanced countdown banner and countdown chat appeared. Baseline showed chat. Both processes exited.",
+      "limit": "No pinned reference timer equivalence follows from the build comparison."
+    }
+  ],
+  "counts": {
+    "historical reference observation": 12,
+    "native only": 3,
+    "pinned reference observation": 6
+  },
+  "unresolved": [
+    "Manual agreement refusal and retry on this pin. Character creation, deletion, invalid names, recovery and account roster limits.",
+    "Natural zone-line traversal and loading phases across zone types. Compare avatar and camera restoration separately.",
+    "World logout countdown, movement cancellation, combat refusal, quit aliases, lobby No/Back and same-process reentry across contexts.",
+    "Distinguish network cable loss, server crash, orderly disconnect, auth rejection, stale session and reconnect backoff.",
+    "KO timer expiry, revival refusal, Reraise, Tractor acceptance, multiple offers and higher-level loss or restoration."
+  ]
+}

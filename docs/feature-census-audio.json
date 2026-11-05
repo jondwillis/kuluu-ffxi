@@ -1,0 +1,315 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0",
+  "scope": "E1 audio discovery across original installed media, retained Config frames, invitation and mute diagnostics, and four retained camera movies.",
+  "criteria": "Index each candidate, classify the strongest evidence and distinguish setting visibility, digital samples, acoustic output and native implementation.",
+  "selected_install": {
+    "game_version": "30261006_0",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_hashes": {
+      "FFXiMain.dll": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "FFXi.dll": "760f8245173c85976ddf2b0828f90a11db6a2987e96982efc58df812dff5b2a4"
+    },
+    "source": "reference/baseline.json"
+  },
+  "media_manifest": {
+    "root": "build/game-installs/30261006_0",
+    "directories": [
+      "sound",
+      "sound2",
+      "sound3",
+      "sound4",
+      "sound5",
+      "sound6",
+      "sound9",
+      "mov"
+    ],
+    "enumeration": "Recursively list regular files beneath these directories. Count case-folded suffixes. Hash sorted relative POSIX paths, each followed by LF.",
+    "file_count": 12095,
+    "suffix_counts": {
+      ".bgw": 225,
+      ".inf": 1,
+      ".pmv": 1,
+      ".rme": 2,
+      ".rmp": 2,
+      ".rmw": 2,
+      ".spw": 11862
+    },
+    "relative_path_list_sha256": "b31ee9431208714a87fb011c90478e7e40edbcddb4e46e0c63e53c03f14d7515",
+    "directory_counts": {
+      "sound": {
+        ".bgw": 111,
+        ".inf": 1,
+        ".rme": 2,
+        ".rmp": 2,
+        ".rmw": 2,
+        ".spw": 9459
+      },
+      "sound2": {
+        ".bgw": 29,
+        ".spw": 293
+      },
+      "sound3": {
+        ".bgw": 27,
+        ".spw": 763
+      },
+      "sound4": {
+        ".bgw": 23,
+        ".spw": 554
+      },
+      "sound5": {
+        ".bgw": 18,
+        ".spw": 388
+      },
+      "sound6": {
+        ".bgw": 4,
+        ".spw": 49
+      },
+      "sound9": {
+        ".bgw": 12,
+        ".spw": 356
+      },
+      "mov": {
+        ".bgw": 1,
+        ".pmv": 1
+      }
+    },
+    "limit": "Media paths establish candidate assets. Trigger mapping, loop behavior, spatialization and voice content require additional evidence."
+  },
+  "evidence_sources": {
+    "gameplay": {
+      "path": "artifacts/rmo-config-20261030/22-gameplay-settled.png",
+      "sha256": "861e628ff30a189a5051493322764e6efa9a670178db198226c80afea1ec5f1f"
+    },
+    "misc2": {
+      "path": "artifacts/fishing-direction-reference-20261105/reference/05-misc2.png",
+      "sha256": "b516e953f824181f1b7c672b5e5f1c95c1effe2e2ae8e81ef45cb56f716fee60"
+    },
+    "mute_test": {
+      "path": "artifacts/reference-mute-20261103/verification.json",
+      "sha256": "08d79e1bf22d915e2d86279d62da061c9797b936671661b5b441df7e82515457"
+    },
+    "mute_identity": {
+      "path": "artifacts/reference-mute-20261103/source-provenance.json",
+      "sha256": "105ad6a7a543ba102c9a65c832e9ee7f8d7bc4e74d116e86f281ae1528f61a9d"
+    },
+    "live_mute": {
+      "path": "artifacts/reference-mute-20261103/live-mute-diagnostic.txt",
+      "sha256": "e37d68a1fae88851984f7fa797025b52a31e7186da09ad883446717e372c5f03"
+    },
+    "invitation_trace_report": {
+      "path": "artifacts/invite-drawlog-20261029/findings.md",
+      "sha256": "3d532d4f21534244f2de2740897482d64fbe20440eb3562036591507e1291b2b"
+    },
+    "fishing_identity": {
+      "path": "docs/fishing-direction-live-observations.json",
+      "sha256": "c2c7df71e72465f9c3a0250d7ca61e0829e57be112f052b3cf78042d88394028"
+    },
+    "cutscene_frame": {
+      "path": "artifacts/7m825-cutscene-20261029/h2-event.png",
+      "sha256": "82d62c8a1c86c1c016067a42355d86c193e9cd3d9265ff9959fbb16435a296cc"
+    }
+  },
+  "recordings": [
+    {
+      "path": "artifacts/camera-combat-20261029/camera-145448.mov",
+      "sha256": "2201d0362ada43d9ffc09304e8d17f8f875afd2eb79c0321ac6793300688aed0",
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video"
+        }
+      ]
+    },
+    {
+      "path": "artifacts/camera-combat-20261029/camera-145719.mov",
+      "sha256": "d16c50a1ba79843a660a6db6f8e03a5847a1984fa4a4a93e76a27d8ea3342992",
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video"
+        }
+      ]
+    },
+    {
+      "path": "artifacts/user-light-camera-20261029/user-enhanced-nsandoria.mov",
+      "sha256": "9ee8c3263987e52d8e6bba8b2956930c1a35dc8c1bac97906c3d45944ffee80a",
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video"
+        }
+      ]
+    },
+    {
+      "path": "artifacts/user-light-camera-20261029/user-ssandoria-lamp-animation.mov",
+      "sha256": "86429b3273efaf5eea982be7a00a0b8b489b61d62bdc8ca5a44c34fd2c3d5285",
+      "streams": [
+        {
+          "codec_name": "h264",
+          "codec_type": "video"
+        }
+      ]
+    }
+  ],
+  "recording_scope": "All four .mov files found in the retained artifacts search contain one video stream each. None supplies audio samples.",
+  "historical_scope": "Config and invitation evidence predates the selected October game hash. Recheck changed dependencies or repeat on the current baseline.",
+  "entries": [
+    {
+      "id": "config.gameplay.sound-sound-effects-volume",
+      "status": "observed setting",
+      "source": "gameplay",
+      "visible_choices": [
+        "Min",
+        "Max"
+      ],
+      "fixture_value": "maximum",
+      "contract": "The labeled control exposes these choices. Its audible effect and persistence require playback trials."
+    },
+    {
+      "id": "config.gameplay.sound-music-volume",
+      "status": "observed setting",
+      "source": "gameplay",
+      "visible_choices": [
+        "Min",
+        "Max"
+      ],
+      "fixture_value": "maximum",
+      "contract": "The labeled control exposes these choices. Its audible effect and persistence require playback trials."
+    },
+    {
+      "id": "config.misc-2.footstep-effects",
+      "status": "observed setting",
+      "source": "misc2",
+      "visible_choices": [
+        "ON",
+        "OFF"
+      ],
+      "fixture_value": "ON",
+      "contract": "The labeled control exposes these choices. Its audible effect and persistence require playback trials."
+    },
+    {
+      "id": "audio.party.invitation",
+      "status": "historical diagnostic contract",
+      "scenario": "Readability receives a party invite in West Ronfaure. Separate baseline inspection reads the configured invitation sound slot.",
+      "contract": "The party-invitation path consults the chosen slot. Baseline slot zero requests silence. Seven other slots select distinct effect names.",
+      "qualifier": "An alliance invitation follows a separate dispatch path. Named effects and audible results for nonzero slots require validation.",
+      "source": "invitation_trace_report",
+      "correction": "kuluu-next-wx4 close_reason corrects the original report’s unconditional sound claim. See kuluu-next-8s0 for nonzero slots.",
+      "game_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4"
+    },
+    {
+      "id": "audio.host.mute",
+      "status": "verified port diagnostic",
+      "scenario": "Set FFXI_AUDIO=0 at launch. Enter a zone through sign-in.",
+      "contract": "The live process logs mute selection. SDL tests read zero output samples with advancing stream time. Unset and 1 retain test samples.",
+      "sources": [
+        "mute_test",
+        "mute_identity",
+        "live_mute"
+      ],
+      "executable_sha256": "d350272632def8fe17ea74c5aaacf5324608f8492b030853adefd0501b6cf482",
+      "limit": "This host option belongs to reference-port verification. The run includes no recorded acoustic output or isolated original gameplay cue."
+    },
+    {
+      "id": "audio.music.zone",
+      "status": "discovery lead",
+      "surface": "Selected install music files; native derive_bgm_playback_state.",
+      "scenario": "Enter zone, wait across day/night transition, enter Mog House, return.",
+      "unresolved": "Track selection, continuity, fade, silent zones, loop and boundary."
+    },
+    {
+      "id": "audio.music.battle",
+      "status": "discovery lead",
+      "surface": "Native battle state in derive_bgm_playback_state.",
+      "scenario": "Engage and disengage solo, then repeat with a nearby party claim.",
+      "unresolved": "Eligibility, radius, overlap, transition and restoration."
+    },
+    {
+      "id": "audio.music.override",
+      "status": "discovery lead",
+      "surface": "Native BgmSlots and playback state.",
+      "scenario": "Trigger fishing, mount, defeat and forced event music, then end or cancel.",
+      "unresolved": "Whether each trigger changes playback, overlap precedence and cleanup."
+    },
+    {
+      "id": "audio.effects.ui",
+      "status": "discovery lead",
+      "surface": "Native audio.rs menu input and system event producers.",
+      "scenario": "Open, navigate, confirm, reject and cancel in Commands, chat and nested menus.",
+      "unresolved": "Which operations produce a cue, which reuse it and which are silent."
+    },
+    {
+      "id": "audio.effects.combat",
+      "status": "discovery lead",
+      "surface": "Original sound assets, native fire_combat_sfx_events and scheduler citation cohort.",
+      "scenario": "Engage, swing, miss, cast, interrupt and end a battle.",
+      "unresolved": "Which actor emits each cue, synchronization, interruption and overlap."
+    },
+    {
+      "id": "audio.effects.notifications",
+      "status": "discovery lead",
+      "surface": "Native fire_system_sfx_events optional event mappings.",
+      "scenario": "Receive a tell, reach low HP, level up and gain a skill level separately.",
+      "unresolved": "Whether original emits each cue and which settings change it."
+    },
+    {
+      "id": "audio.effects.footsteps",
+      "status": "discovery lead",
+      "surface": "misc2",
+      "scenario": "Walk and run over different surfaces with Footstep Effects on and off.",
+      "unresolved": "Cadence, movement and material dependence, suppression and attenuation."
+    },
+    {
+      "id": "audio.ambient.zone",
+      "status": "discovery lead",
+      "surface": "Native ZoneSfxPlugin and AudioPlugin.",
+      "scenario": "Hold still, cross an emitter, turn the camera, leave and return to the zone.",
+      "unresolved": "Cue existence, listener position, panning, attenuation, loop, re-entry and cleanup."
+    },
+    {
+      "id": "audio.ambient.weather",
+      "status": "discovery lead",
+      "surface": "Native observe_zone_ambient_bed and zone_sfx.rs.",
+      "scenario": "Observe a weather transition with unchanged position and camera.",
+      "unresolved": "Cue change, overlap, silence and fade alignment with the transition."
+    },
+    {
+      "id": "audio.event.spoken",
+      "status": "discovery lead",
+      "surface": "cutscene_frame",
+      "scenario": "Enter an identified event with recorded dialogue. Review dialogue, sound output and client language together.",
+      "unresolved": "Presence of speech versus text only, speaker, language and skip behavior."
+    },
+    {
+      "id": "audio.event.movie",
+      "status": "discovery lead",
+      "surface": "Original mov/mov999.pmv and mov/music999.bgw paths.",
+      "scenario": "Play an eligible movie and compare its sound start, synchronization, skip and return to world.",
+      "unresolved": "Whether the client pairs those files, soundtrack identity, trigger and cleanup."
+    },
+    {
+      "id": "audio.event.scheduler",
+      "status": "discovery lead",
+      "surface": "kuluu-next-dwfc.4; original media assets.",
+      "scenario": "Trigger an effect or scripted event with known audiovisual stages, then cancel or zone.",
+      "unresolved": "Scheduler ordering, cue attachment, stopping on termination and music restoration."
+    }
+  ],
+  "evidence_gates": {
+    "controls": "Match visible labels, selected options and restoration exactly. For sliders, first measure discrete positions and persistence.",
+    "cue_identity": "Require output recording and aligned control timestamps. Compare cue presence, absence and ordering exactly in matched trials.",
+    "timing": "Establish reference jitter and recording latency with repeated trials. Set onset, fade and gain tolerances before native comparison.",
+    "negative": "Record an audible positive control before and after the silent trial. Record mute state, levels, device, channel mix, addon and overlay provenance.",
+    "handoff": "Reserve clients and settings through kie1 before recording. Link independent playback, music, ambience and effect owners through 7m8.21."
+  },
+  "native_evidence": [
+    "kuluu-render/src/audio.rs",
+    "kuluu-render/src/zone_sfx.rs",
+    "kuluu-next-7m8.21",
+    "kuluu-next-7m8.22",
+    "kuluu-next-dwfc.4",
+    "kuluu-next-8s0"
+  ],
+  "outcome": "The retained sources establish three visible settings, a historical invite selection rule and a host mute contract. Gameplay audio output comparisons remain open."
+}
