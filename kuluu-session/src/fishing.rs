@@ -4,12 +4,10 @@
 //! fight the fish → report the outcome → release. The wire contract is the c2s 0x110
 //! GP_CLI_COMMAND_FISHING_2 modes and the s2c 0x037 animation byte / 0x115 fish stats.
 //!
-//! The mini-game itself plays out entirely client-side once the server hands over the
-//! fish parameters (0x115); the server only validates the start, the hook check, and the
-//! reported result. The current await-hook, centre, and arrow policy follows the secondary
-//! research/xim implementation (FishingAttemptInstance.kt / ActorSubStates.kt), using
-//! decoded 0x115 parameters. Its controls remain unverified against the pinned executable;
-//! this implementation history does not establish baseline fidelity.
+//! Native fight state uses decoded 0x115 parameters and reports requests to the server.
+//! Historical policy source: research/xim FishingAttemptInstance.kt / ActorSubStates.kt.
+//! Bounded manual-control observations do not verify the arithmetic, timers, packet
+//! sequencing, or all input branches. This implementation history is not a fidelity claim.
 //!
 //! References:
 //! - research/XiPackets/world/client/0x0110 (request modes + para/para2 encoding)
@@ -18,8 +16,9 @@
 
 use crate::state::{FishParams, FishingArrow, FishingInput, FishingMode};
 
-/// Seconds the resolution animation (caught / break / stop) plays before the client asks
-/// the server to release the fishing lock. research/xim FishingAttemptInstance.kt handleSuccessFish.
+/// Native resolution delay before requesting release.
+/// Historical source: research/xim FishingAttemptInstance.kt `handleSuccessFish`.
+/// The reference interval remains unmeasured.
 const FINISH_SECS: f32 = 3.25;
 
 /// Seconds a single arrow stays on screen before it counts as a miss. Scaled from the
@@ -78,8 +77,8 @@ struct Fight {
 
 impl Fight {
     fn time_limit(&self) -> f32 {
-        // 0x115 `time` is in seconds (the client scales by 60 to frames). A 0 limit would
-        // strand the fight, so floor it.
+        // Native policy interprets time as seconds and floors zero to avoid
+        // stranding the fight. Reference units and zero behavior remain unverified.
         (self.fish.time as f32).max(1.0)
     }
 
@@ -198,8 +197,8 @@ impl FishingMachine {
             sub: FightSub::AwaitHook,
             timeout_warned: false,
             next_arrow_left: true,
-            // bit0 of angler_sense unlocks golden arrows / better timing; intuition refines
-            // it. Treat a set bit plus non-trivial intuition as golden-capable.
+            // Native golden-arrow policy combines sense bit0 with nonzero
+            // intuition. The original client's selection rule remains unverified.
             arrow_golden: (params.angler_sense & 1) == 1 && params.intuition > 0,
         };
         let progress = FishingOut::Progress {
@@ -213,10 +212,9 @@ impl FishingMachine {
     /// The server's fishing animation byte changed (phase 0..=6, or `None` once cleared).
     /// Drives the resolution → release handshake and the no-bite path.
     ///
-    /// `None` only resets the machine once it is past the active phases. The 0x037 status
-    /// packet is sent for many unrelated reasons (HP changes, status icons) carrying the
-    /// current animation byte, so a `None` arriving while we are still Casting/Waiting/
-    /// Fighting is an unrelated update, not the end of fishing — ignore it there.
+    /// Native policy ignores `None` during Casting, Waiting, and Fighting because
+    /// unrelated status updates can carry that animation value.
+    /// Explicit server release uses [`Self::abort`]; original-client interleavings remain unverified.
     pub fn on_phase(&mut self, phase: Option<u8>) {
         match (phase, &self.state) {
             (
@@ -405,7 +403,8 @@ impl FishingMachine {
             return Vec::new();
         };
         if hit {
-            // arrow_damage, doubled with good angler sense (XiPackets 0x0115).
+            // Native damage policy doubles golden hits; historical source:
+            // XiPackets 0x0115. Numerical reference behavior remains unverified.
             let mut dmg = f32::from(fight.fish.arrow_damage).max(1.0);
             if fight.arrow_golden {
                 dmg *= 2.0;

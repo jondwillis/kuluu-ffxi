@@ -4,8 +4,8 @@
 //! `IDs.lua`) to a FISHMESSAGEOFFSET constant and sends the sum as the TALKNUM
 //! family's `MesNum` (vendor/server/src/map/utils/fishingutils.cpp). The dialog
 //! DAT lookup that renders the line needs only the sum; recovering *which*
-//! message it was — to label the mini-game bar "Small Fish" vs "Large Fish" the
-//! way retail does — needs the base subtracted back out.
+//! message it was for the native mini-game labels needs the base subtracted out.
+//! This classification does not establish reference-client bar wording or sizing.
 //!
 //! Both halves are scraped: the per-zone bases from LSB's zone scripts, the
 //! constants from `fishingutils.h`.
@@ -103,9 +103,9 @@ mod tests {
         assert_eq!(classify(PORT_SAN_DORIA, 7269), Some(kind::NOROD));
     }
 
-    /// The two "something caught the hook" lines retail sizes the mini-game bar
-    /// off (research/xim FishHppUi.kt). Pinned because they are far apart in the
-    /// enum and a scrape that mismatched them would mislabel every catch.
+    /// Native hook-size classification retains these LSB values.
+    /// Historical label source: research/xim FishHppUi.kt.
+    /// This test does not establish reference-client labels or bar sizing.
     #[test]
     fn hook_message_kinds_keep_their_lsb_values() {
         assert_eq!(kind::HOOKED_SMALL_FISH, 0x08);

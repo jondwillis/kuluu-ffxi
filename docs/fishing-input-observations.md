@@ -263,3 +263,30 @@ The final refusal rustdoc clarification differs from the live build; its source 
 The client exited normally, and all five tracked fixture snapshots were restored byte-for-byte.
 Temporary private keybind settings were removed, and the original server startup setting was restored with every account offline.
 General fishing policy, selected-target busy behavior, exact latency, packets, presentation, and selectable plugin ownership remain unverified or separately open.
+
+
+## Contract and provenance audit
+
+The fishing citation inventory is `docs/fishing-contract-audit.json`.
+It maps all ten historical citation lines across seven files to 44 named contracts.
+The inventory preserves the original citation snapshot and records current source hashes separately.
+Two contracts have scoped matching outcomes; twelve have partial observations, five have presentation mismatches, and twenty-four remain unverified.
+One contract describes native Agent-profile automation, separate from default manual Player behavior.
+These counts classify this inventory; they are not whole-feature acceptance totals.
+
+Seven existing integration guards passed against an explicit retail install, profile `retail-2026-09`, with no overlays.
+They check installed pose resources and native terrain queries.
+They do not establish original-client routine dispatch, water eligibility, timing, or formulas.
+The log is `artifacts/fishing-contract-audit-20261105/retail-dat-guards.log`.
+
+Several comments now distinguish native policy from secondary-source history without changing executable code.
+Numerical arrow cadence, response windows, regeneration, damage, golden-arrow selection, and resolution timing still require canonical evidence.
+The decoded `move_frequency` parameter is not consumed by the current native machine.
+That observation identifies a research question; it does not independently prove the reference formula.
+
+The provenance review also found a control-setting coverage limit.
+The left-keypad reference trial directly captured Compact 2; its reused earlier right-keypad trial did not capture that process's active layout.
+A later Compact 2 readback cannot retroactively establish the earlier process setting.
+The right-keypad response remains observed, with directly setting-qualified right-branch acceptance pending.
+The next genuine cast can cover that gap alongside the already-needed cadence and pre-Enter input observations.
+The broader fishing audit remains open.

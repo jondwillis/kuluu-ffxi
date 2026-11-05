@@ -1,0 +1,1074 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-dwfc.2",
+  "audit_commit": "fdda233fc65ac761bb81ea80bb62826411bbbd9b",
+  "citation_index": "docs/reference-citation-audit.json",
+  "citation_snapshot_commit": "8a038bb20b81bc8ba5b56cc4995abd9bb817a1f9",
+  "scope": "All seven fishing-cohort files and ten historical citation lines. Related geometry/actor dependencies are cross-linked without auditing those whole cohorts. This inventory records contracts and evidence limits;it is not closure or implementation specification.",
+  "origin_rule": "Observed pinned-port output is build-specific;it does not prove originalgame origin. LSB tables/native tests/secondary implementations are implementation or compatibility evidence,not canonical client behavior. Unknown remains unknown. Preserve source history and licensing.",
+  "reference_identity": {
+    "commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "executable_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+    "game_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+    "settings": "Referenced trials verify baseline/retailDAT/emptyoverrides/controladdon/muted1280x720;Compact2 verified for applicable controls. No new client launch in this audit."
+  },
+  "files": [
+    {
+      "path": "ffxi-proto/src/decode/fishing.rs",
+      "indexed_sha256": "b3c8fbe8afed3aa37736877c205d1f935aedbd52cd21c07640500efc69446271",
+      "audited_sha256": "61cf5c6c289b5d4cc3e8eb62cbe6cfa2c79cf90de8807fccfaf9b35960dcfcdb",
+      "snapshot_citations": [
+        {
+          "line": 5,
+          "line_sha256": "6404216f8df535d6bf821ade1a8e92e78258b20f7c7eaafa6bda9aecd4be1997",
+          "historical_sources": [
+            "research/XiPackets"
+          ]
+        }
+      ],
+      "contracts": [
+        "fishing.packet-layout",
+        "fishing.packet-stamina-regeneration",
+        "fishing.packet-arrow-parameters",
+        "fishing.packet-time",
+        "fishing.packet-sense",
+        "fishing.packet-intuition"
+      ],
+      "audited_before_comment_clarification_sha256": "b3c8fbe8afed3aa37736877c205d1f935aedbd52cd21c07640500efc69446271",
+      "citation_contracts": {
+        "5": [
+          "fishing.packet-layout",
+          "fishing.packet-stamina-regeneration",
+          "fishing.packet-arrow-parameters",
+          "fishing.packet-time",
+          "fishing.packet-sense",
+          "fishing.packet-intuition"
+        ]
+      }
+    },
+    {
+      "path": "ffxi-proto/src/fishing_messages.rs",
+      "indexed_sha256": "2fc3f731082f1ac631658ea07d3642759f952e8205bb2199571e2e6e3ed30576",
+      "audited_sha256": "9d194ebfd8c132ae9293ee10d7c13ef8a840a0ae6ad88af9c48ff64ee86acc57",
+      "snapshot_citations": [
+        {
+          "line": 107,
+          "line_sha256": "fee17d7305d3c9a5410bd83218ad887bae5d4295f905254ff0710fddc5596fb5",
+          "historical_sources": [
+            "research/xim"
+          ]
+        }
+      ],
+      "contracts": [
+        "fishing.message-classification",
+        "fishing.hook-size-label"
+      ],
+      "audited_before_comment_clarification_sha256": "2fc3f731082f1ac631658ea07d3642759f952e8205bb2199571e2e6e3ed30576",
+      "citation_contracts": {
+        "107": [
+          "fishing.hook-size-label"
+        ]
+      }
+    },
+    {
+      "path": "kuluu-render/src/fishing_spot.rs",
+      "indexed_sha256": "01eaa5690902050aa4726da77b1bc12816eff6f335e28db0b78231feff477ce0",
+      "audited_sha256": "49e615ddc9cf46cba1bc196a287e31d5bdfe4183614e3147015268bca6f9bf65",
+      "snapshot_citations": [
+        {
+          "line": 4,
+          "line_sha256": "31188e60d67309e0e1e107be1422d71ba4ab249ccdb42706e657968e545fca86",
+          "historical_sources": [
+            "research/xim"
+          ]
+        }
+      ],
+      "contracts": [
+        "fishing.equipment-eligibility",
+        "fishing.busy-eligibility",
+        "fishing.geometry-precedence",
+        "fishing.missing-geometry",
+        "fishing.refusal-target-effects"
+      ],
+      "audited_before_comment_clarification_sha256": "49e615ddc9cf46cba1bc196a287e31d5bdfe4183614e3147015268bca6f9bf65",
+      "citation_contracts": {
+        "4": [
+          "fishing.equipment-eligibility",
+          "fishing.busy-eligibility",
+          "fishing.geometry-precedence",
+          "fishing.missing-geometry"
+        ]
+      }
+    },
+    {
+      "path": "kuluu-render/src/hud/self_fishing.rs",
+      "indexed_sha256": "32613e1e26b2625edfe8ca604ecb0d33112ca0b0f20fddabcd676d2c48db2d4d",
+      "audited_sha256": "5309a309e25e5df61928e1735bef13ddfc89d9d679db372a8f556f41386ecd93",
+      "snapshot_citations": [
+        {
+          "line": 74,
+          "line_sha256": "5c776c503d2828cc69ce862abb2b845db0ff8f4566d7c462e234524cdc771ba8",
+          "historical_sources": [
+            "research/xim"
+          ]
+        }
+      ],
+      "contracts": [
+        "fishing.hud-visibility",
+        "fishing.hud-label-fallback",
+        "fishing.hud-fill",
+        "fishing.hud-arrows",
+        "fishing.hud-hints",
+        "fishing.hud-refresh-lifecycle"
+      ],
+      "audited_before_comment_clarification_sha256": "32613e1e26b2625edfe8ca604ecb0d33112ca0b0f20fddabcd676d2c48db2d4d",
+      "citation_contracts": {
+        "74": [
+          "fishing.hud-label-fallback"
+        ]
+      }
+    },
+    {
+      "path": "kuluu-render/tests/fishing_pose_clips.rs",
+      "indexed_sha256": "a21a8508e3c7c85fa759554a448bf65742390947ae3dab5eb169177098c238c0",
+      "audited_sha256": "69a372abf459ab524fc204f6267eccabde9f2b514657020c30dfac7259d16cf8",
+      "snapshot_citations": [
+        {
+          "line": 4,
+          "line_sha256": "4e8a5b7949c097f31ab3d1bf39d4bea69cb94b06ca97e599ac5fb168788cfceb",
+          "historical_sources": [
+            "research/xim"
+          ]
+        }
+      ],
+      "contracts": [
+        "fishing.pose-resource-chain",
+        "fishing.pose-phases",
+        "fishing.sweat-routines",
+        "fishing.asset-neighbor-guards"
+      ],
+      "audited_before_comment_clarification_sha256": "a21a8508e3c7c85fa759554a448bf65742390947ae3dab5eb169177098c238c0",
+      "citation_contracts": {
+        "4": [
+          "fishing.pose-resource-chain",
+          "fishing.pose-phases"
+        ]
+      }
+    },
+    {
+      "path": "kuluu-render/tests/fishing_water_gate.rs",
+      "indexed_sha256": "0be0c7299b5eff3f89b565b566291bedc74f4f03ec0fb4c39af1ce5e29b70c54",
+      "audited_sha256": "fb39db60289c5fcab5ff0b44306a3125b59126c641c285de6b5c806d386000a2",
+      "snapshot_citations": [
+        {
+          "line": 5,
+          "line_sha256": "2bbc0fa279c422aac94c22266dad1cb263a572751cfc0c19615e2ad93d36837e",
+          "historical_sources": [
+            "research/xim"
+          ]
+        }
+      ],
+      "contracts": [
+        "fishing.terrain-type",
+        "fishing.server-area-overlap",
+        "fishing.water-facing-threshold"
+      ],
+      "audited_before_comment_clarification_sha256": "0be0c7299b5eff3f89b565b566291bedc74f4f03ec0fb4c39af1ce5e29b70c54",
+      "citation_contracts": {
+        "5": [
+          "fishing.terrain-type",
+          "fishing.server-area-overlap",
+          "fishing.water-facing-threshold"
+        ]
+      }
+    },
+    {
+      "path": "kuluu-session/src/fishing.rs",
+      "indexed_sha256": "329263561e6e6edf24e235276f3a8f6c2f1292dd6d51316c460e5af2ed964ad3",
+      "audited_sha256": "cb43c723c08254b9887fdd32169030db2c17647204ac5faa13ac41a90b51500b",
+      "snapshot_citations": [
+        {
+          "line": 10,
+          "line_sha256": "8f260d82faaca327bc13bc84d8fda812b69267146cf5d27f5c4234ddee4ec255",
+          "historical_sources": [
+            "research/xim"
+          ]
+        },
+        {
+          "line": 15,
+          "line_sha256": "60e0a4439207691f501c18c82a4cbc5b1669d6351498f9fd12e906ae9fc2abbd",
+          "historical_sources": [
+            "research/XiPackets"
+          ]
+        },
+        {
+          "line": 16,
+          "line_sha256": "4d007f6e98f343bed2ac80500aebb6de785cb6b6f03d2521cb36b8d3ad20e145",
+          "historical_sources": [
+            "research/XiPackets"
+          ]
+        },
+        {
+          "line": 22,
+          "line_sha256": "1dae520fd74c5fcb0803beb9496bd44dacf198f9016189dcd81a0517657971fb",
+          "historical_sources": [
+            "research/xim"
+          ]
+        }
+      ],
+      "contracts": [
+        "fishing.machine-start",
+        "fishing.cast-watchdog",
+        "fishing.hook-delay",
+        "fishing.hook-packet-order",
+        "fishing.manual-hook-input",
+        "fishing.arrow-cadence",
+        "fishing.arrow-window",
+        "fishing.passive-regeneration",
+        "fishing.hit-damage",
+        "fishing.miss-regeneration",
+        "fishing.golden-rule",
+        "fishing.fight-clock",
+        "fishing.timeout-warning",
+        "fishing.terminal-requests",
+        "fishing.resolution-release",
+        "fishing.unrelated-phase-none",
+        "fishing.automation-profile",
+        "fishing.session-boundaries"
+      ],
+      "audited_before_comment_clarification_sha256": "329263561e6e6edf24e235276f3a8f6c2f1292dd6d51316c460e5af2ed964ad3",
+      "citation_contracts": {
+        "10": [
+          "fishing.manual-hook-input",
+          "fishing.arrow-cadence",
+          "fishing.arrow-window",
+          "fishing.passive-regeneration",
+          "fishing.hit-damage",
+          "fishing.miss-regeneration",
+          "fishing.golden-rule",
+          "fishing.fight-clock"
+        ],
+        "15": [
+          "fishing.machine-start",
+          "fishing.hook-delay",
+          "fishing.timeout-warning",
+          "fishing.terminal-requests",
+          "fishing.resolution-release"
+        ],
+        "16": [
+          "fishing.hook-packet-order",
+          "fishing.arrow-window",
+          "fishing.passive-regeneration",
+          "fishing.hit-damage",
+          "fishing.miss-regeneration",
+          "fishing.golden-rule",
+          "fishing.fight-clock"
+        ],
+        "22": [
+          "fishing.resolution-release"
+        ]
+      }
+    }
+  ],
+  "contracts": [
+    {
+      "id": "fishing.packet-layout",
+      "file": "ffxi-proto/src/decode/fishing.rs",
+      "symbols": [
+        "FishPacket::decode"
+      ],
+      "native_contract": "Decode a 20-byte body: seven LE u16 fields at0..12,sense at14,intuition LEu32 at16; reject shorter input.",
+      "verdict": "unverified",
+      "canonical_coverage": "Server-compatible casts/bites observed; no matched reference raw-body decode trace.",
+      "unresolved": "Original client field access,endianness,padding,truncation and each field semantic.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2"
+      ],
+      "evidence_ids": []
+    },
+    {
+      "id": "fishing.packet-stamina-regeneration",
+      "file": "ffxi-proto/src/decode/fishing.rs",
+      "symbols": [
+        "FishPacket"
+      ],
+      "native_contract": "Field comments assign initial/max stamina and biased regeneration semantics.",
+      "verdict": "unverified",
+      "canonical_coverage": "A reference Fish bar shortens after matching keypad input.",
+      "unresolved": "No direct numerical parameter-to-stamina or regen-rate comparison.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2"
+      ],
+      "evidence_ids": []
+    },
+    {
+      "id": "fishing.packet-arrow-parameters",
+      "file": "ffxi-proto/src/decode/fishing.rs",
+      "symbols": [
+        "FishPacket"
+      ],
+      "native_contract": "Decode arrow_delay,move_frequency,arrow_damage and arrow_regen. Historical comments claimed client frequency scaling by20;that claim was not verified and is now qualified.",
+      "verdict": "unverified",
+      "canonical_coverage": "Left/right prompts and bounded keypad responses observed.",
+      "unresolved": "Exact units,frequency,damage,miss recovery and intuition adjustment unknown.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2"
+      ],
+      "evidence_ids": []
+    },
+    {
+      "id": "fishing.packet-time",
+      "file": "ffxi-proto/src/decode/fishing.rs",
+      "symbols": [
+        "FishPacket"
+      ],
+      "native_contract": "Decode time;native treats it as seconds. Historical comments claimed original60Hz frame scaling without canonical evidence.",
+      "verdict": "unverified",
+      "canonical_coverage": "Real bites and manual cancellation observed.",
+      "unresolved": "No known field value linked to measured reference timeout or frame counter.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2"
+      ],
+      "evidence_ids": []
+    },
+    {
+      "id": "fishing.packet-sense",
+      "file": "ffxi-proto/src/decode/fishing.rs",
+      "symbols": [
+        "shows_intuition"
+      ],
+      "native_contract": "Sense bit1 selects intuition animation; bit0 comments associate music and arrow timing.",
+      "verdict": "unverified",
+      "canonical_coverage": "No controlled sense-bit observation.",
+      "unresolved": "Identify original binary bit consumers and observe controlled states.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2"
+      ],
+      "evidence_ids": []
+    },
+    {
+      "id": "fishing.packet-intuition",
+      "file": "ffxi-proto/src/decode/fishing.rs",
+      "symbols": [
+        "FishPacket"
+      ],
+      "native_contract": "Intuition is documented as reflected to server and associated with golden arrows.",
+      "verdict": "unverified",
+      "canonical_coverage": "No successful landing or golden-arrow probe.",
+      "unresolved": "Reflection and presentation/formula relationship unknown.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2"
+      ],
+      "evidence_ids": []
+    },
+    {
+      "id": "fishing.message-classification",
+      "file": "ffxi-proto/src/fishing_messages.rs",
+      "symbols": [
+        "classify",
+        "carried_by",
+        "zone_offset"
+      ],
+      "native_contract": "Native classifies per-zone message offsets and opcode families from vendored LSB tables.",
+      "verdict": "partial",
+      "canonical_coverage": "No-rod,no-bait,location,busy and hook/give-up text observed in recorded scenarios.",
+      "unresolved": "Observed strings do not validate all numeric offsets,opcode routing,eras or zones.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2"
+      ],
+      "evidence_ids": []
+    },
+    {
+      "id": "fishing.hook-size-label",
+      "file": "ffxi-proto/src/fishing_messages.rs",
+      "symbols": [
+        "hook_message_kinds_keep_their_lsb_values"
+      ],
+      "native_contract": "Native identifies small/large hook message kinds from LSB values for HUD sizing labels.",
+      "verdict": "mismatch",
+      "canonical_coverage": "Reference small-fish capture shows Fish; native observed Small Fish.",
+      "unresolved": "Large/item/monster labels,missing-message behavior and all-era numeric classification unknown.",
+      "linked_beads": [
+        "kuluu-next-7m8.9.13",
+        "kuluu-next-dwfc.2"
+      ],
+      "evidence_ids": [
+        "right_reference",
+        "target_native"
+      ]
+    },
+    {
+      "id": "fishing.equipment-eligibility",
+      "file": "kuluu-render/src/fishing_spot.rs",
+      "symbols": [
+        "gate_from_snapshot"
+      ],
+      "native_contract": "Range and Ammo must both resolve to SKILL_FISHING equipment.",
+      "verdict": "partial",
+      "canonical_coverage": "Willow rod17391/littleworms17396 validshore acceptance and independent absentrod/bait refusals observed.",
+      "unresolved": "Other rods,baits,nonfishing items,equipment races and invalid containers not reference-verified.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2",
+        "kuluu-next-7m8.9.17"
+      ],
+      "evidence_ids": [
+        "target_reference",
+        "target_native",
+        "boundary_reference"
+      ]
+    },
+    {
+      "id": "fishing.busy-eligibility",
+      "file": "kuluu-render/src/fishing_spot.rs",
+      "symbols": [
+        "gate_from_snapshot"
+      ],
+      "native_contract": "Dead,engaged,self_fishing or dialog snapshots produce Busy before equipment or geometry.",
+      "verdict": "partial",
+      "canonical_coverage": "Second /fish while status56 cast is refused and original cast continues.",
+      "unresolved": "Dead/engaged/dialog branches and externally forced target while busy not observed.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2",
+        "kuluu-next-7m8.9.17"
+      ],
+      "evidence_ids": [
+        "target_reference",
+        "target_native",
+        "boundary_reference"
+      ]
+    },
+    {
+      "id": "fishing.geometry-precedence",
+      "file": "kuluu-render/src/fishing_spot.rs",
+      "symbols": [
+        "update_fishing_spot"
+      ],
+      "native_contract": "Convert wire coordinates to Bevy;nonbusy dry geometry overrides missing rod/bait.",
+      "verdict": "matched-scoped",
+      "canonical_coverage": "target-reference/target-native acceptedshore and dry Ailbeche outcomes match;native coordinate bug independently corrected.",
+      "unresolved": "Only the two recorded locations/headings;not complete water eligibility or check origin.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2",
+        "kuluu-next-7m8.9.17"
+      ],
+      "evidence_ids": [
+        "target_reference",
+        "target_native",
+        "boundary_reference"
+      ]
+    },
+    {
+      "id": "fishing.missing-geometry",
+      "file": "kuluu-render/src/fishing_spot.rs",
+      "symbols": [
+        "update_fishing_spot"
+      ],
+      "native_contract": "Empty collision fails open to the equipment/busy result.",
+      "verdict": "unverified",
+      "canonical_coverage": "Native code and tests only.",
+      "unresolved": "Reference loading-window eligibility and intended native fallback need explicit distinction.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2",
+        "kuluu-next-7m8.9.17"
+      ],
+      "evidence_ids": []
+    },
+    {
+      "id": "fishing.refusal-target-effects",
+      "file": "kuluu-render/src/fishing_spot.rs",
+      "symbols": [
+        "clears_target",
+        "refusal"
+      ],
+      "native_contract": "Ready/NoRod/NoBait clear target;NoWater/Busy preserve. Native preflight prints refusal text;Ready submits Fish.",
+      "verdict": "matched-scoped",
+      "canonical_coverage": "u8v8/f158499:accepted,equipmentrefusals,drywith/withoutgear,and one extra argument match settled reference outcomes.",
+      "unresolved": "Exact latency,reference check origin,selected-target busy and all argument/location branches excluded.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2",
+        "kuluu-next-7m8.30.7"
+      ],
+      "evidence_ids": [
+        "target_reference",
+        "target_native",
+        "boundary_reference"
+      ]
+    },
+    {
+      "id": "fishing.hud-visibility",
+      "file": "kuluu-render/src/hud/self_fishing.rs",
+      "symbols": [
+        "compute_model"
+      ],
+      "native_contract": "Any SelfFishing shows native waiting/fight panel;None hides it.",
+      "verdict": "mismatch",
+      "canonical_coverage": "Native waiting panel and green bottom bar differ from reference red Fish bar above actor at bite.",
+      "unresolved": "Reference cast/wait/resolution visibility and placement across distance/viewport remain incompletely measured.",
+      "linked_beads": [
+        "kuluu-next-7m8.9.13"
+      ],
+      "evidence_ids": [
+        "right_reference",
+        "target_native"
+      ]
+    },
+    {
+      "id": "fishing.hud-label-fallback",
+      "file": "kuluu-render/src/hud/self_fishing.rs",
+      "symbols": [
+        "compute_model"
+      ],
+      "native_contract": "FishSize labels status;missing size defaults to Small Fish.",
+      "verdict": "mismatch",
+      "canonical_coverage": "Small Fish differs from observed reference Fish.",
+      "unresolved": "Missing/late message,Large/item/monster labels unobserved;no reference fallback policy established.",
+      "linked_beads": [
+        "kuluu-next-7m8.9.13",
+        "kuluu-next-dwfc.2"
+      ],
+      "evidence_ids": [
+        "right_reference",
+        "target_native"
+      ]
+    },
+    {
+      "id": "fishing.hud-fill",
+      "file": "kuluu-render/src/hud/self_fishing.rs",
+      "symbols": [
+        "compute_model"
+      ],
+      "native_contract": "Bar fraction is clamped fish_hp/fish_max;zero max selects waiting.",
+      "verdict": "partial",
+      "canonical_coverage": "Native and reference bars shorten after matching reel action.",
+      "unresolved": "Exact denominator,rounding,pixel length,zero/max cases and measured tolerance absent.",
+      "linked_beads": [
+        "kuluu-next-7m8.9.13",
+        "kuluu-next-dwfc.2"
+      ],
+      "evidence_ids": [
+        "controls_reference",
+        "right_reference",
+        "controls_native"
+      ]
+    },
+    {
+      "id": "fishing.hud-arrows",
+      "file": "kuluu-render/src/hud/self_fishing.rs",
+      "symbols": [
+        "arrow_glyph",
+        "arrow_color"
+      ],
+      "native_contract": "Native uses Unicode triangles with white/gold theme colors.",
+      "verdict": "mismatch",
+      "canonical_coverage": "Reference directional prompt appearance differs from native text arrows.",
+      "unresolved": "DAT asset identity,animation,tint,golden and placement specification incomplete.",
+      "linked_beads": [
+        "kuluu-next-7m8.9.13"
+      ],
+      "evidence_ids": [
+        "controls_reference",
+        "right_reference",
+        "controls_native"
+      ]
+    },
+    {
+      "id": "fishing.hud-hints",
+      "file": "kuluu-render/src/hud/self_fishing.rs",
+      "symbols": [
+        "hint_line",
+        "spawn_fishing_hud"
+      ],
+      "native_contract": "Native bottom panel includes binding-derived text hints and fixed240px layout.",
+      "verdict": "mismatch",
+      "canonical_coverage": "Native Num4/Num6 hint correct for verified bindings;reference above-actor presentation differs.",
+      "unresolved": "Hints have no established reference counterpart;explicit enhancement selection and omission remain open.",
+      "linked_beads": [
+        "kuluu-next-7m8.9.13"
+      ],
+      "evidence_ids": [
+        "right_reference",
+        "target_native"
+      ]
+    },
+    {
+      "id": "fishing.hud-refresh-lifecycle",
+      "file": "kuluu-render/src/hud/self_fishing.rs",
+      "symbols": [
+        "update_fishing_hud"
+      ],
+      "native_contract": "Dirty snapshots update visibility,text,fill,arrow and hints;InGame entity teardown owns despawn.",
+      "verdict": "partial",
+      "canonical_coverage": "Native cancel and actualphase1zone clear HUD;reference cancel andzone remove fishing presentation.",
+      "unresolved": "All phases,identity changes,disconnect and profile omission need full paired acceptance.",
+      "linked_beads": [
+        "kuluu-next-7m8.9.13",
+        "kuluu-next-dqg",
+        "kuluu-next-7m8.33"
+      ],
+      "evidence_ids": [
+        "boundary_reference",
+        "zone_reference",
+        "target_native"
+      ]
+    },
+    {
+      "id": "fishing.pose-resource-chain",
+      "file": "kuluu-render/tests/fishing_pose_clips.rs",
+      "symbols": [
+        "every_race_resolves_every_fishing_phase_to_a_real_clip"
+      ],
+      "native_contract": "Tests resolve race actionbase+1 DAT,fsh0..6 routines,first Motion stage and wildcard clip prefix.",
+      "verdict": "unverified",
+      "canonical_coverage": "Tests inspect installed resources;live native cast lacks matched full pose/rod acceptance. Fresh explicit retail/no-overlay integration guards pass; this verifies asset/native data assertions only.",
+      "unresolved": "DAT existence does not prove original runtime routine choice,timing,looping or skeletal execution.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2",
+        "kuluu-next-dwfc.7"
+      ],
+      "evidence_ids": [],
+      "native_static_guard": "retail_data_guards"
+    },
+    {
+      "id": "fishing.pose-phases",
+      "file": "kuluu-render/tests/fishing_pose_clips.rs",
+      "symbols": [
+        "PHASES"
+      ],
+      "native_contract": "Seven native macro phases use fsh0..6;first two loop,resolutions hold final frame in actor dependency.",
+      "verdict": "unverified",
+      "canonical_coverage": "Cast/bite/cancel high-level state observed. Fresh explicit retail/no-overlay integration guards pass; this verifies asset/native data assertions only.",
+      "unresolved": "Per-phase executable pose/rod routines,loop/hold and all races are unverified.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2",
+        "kuluu-next-dwfc.7"
+      ],
+      "evidence_ids": [],
+      "native_static_guard": "retail_data_guards"
+    },
+    {
+      "id": "fishing.sweat-routines",
+      "file": "kuluu-render/tests/fishing_pose_clips.rs",
+      "symbols": [
+        "the_fishing_dat_also_carries_the_sweat_routines"
+      ],
+      "native_contract": "Test requires hits/hitl scheduler names in race1 fishing DAT.",
+      "verdict": "unverified",
+      "canonical_coverage": "Asset-name guard only. Fresh explicit retail/no-overlay integration guards pass; this verifies asset/native data assertions only.",
+      "unresolved": "Original routine dispatch,prompt timing,appearance and other races not observed.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2",
+        "kuluu-next-dwfc.7"
+      ],
+      "evidence_ids": [],
+      "native_static_guard": "retail_data_guards"
+    },
+    {
+      "id": "fishing.asset-neighbor-guards",
+      "file": "kuluu-render/tests/fishing_pose_clips.rs",
+      "symbols": [
+        "the_fishing_offset_is_the_only_one_that_carries_fsh_routines",
+        "the_mount_offset_carries_both_seat_families_and_is_the_only_one_with_1un"
+      ],
+      "native_contract": "Tests distinguish angler DAT from neighboring rod copy;also test mount seat assets.",
+      "verdict": "unverified",
+      "canonical_coverage": "Static installed-resource assertions;no fresh DAT execution this audit. Fresh explicit retail/no-overlay integration guards pass; this verifies asset/native data assertions only.",
+      "unresolved": "Install/overlay provenance must be explicit;mount behavior belongs to actor cohort and is not fishing fidelity proof.",
+      "linked_beads": [
+        "kuluu-next-dwfc.7"
+      ],
+      "evidence_ids": [],
+      "native_static_guard": "retail_data_guards"
+    },
+    {
+      "id": "fishing.terrain-type",
+      "file": "kuluu-render/tests/fishing_water_gate.rs",
+      "symbols": [
+        "terrain_is_carried_through_to_the_collision_geometry"
+      ],
+      "native_contract": "Test expects pertriangle terrain nibble and water-tagged geometry in zone2.",
+      "verdict": "unverified",
+      "canonical_coverage": "Native geometry guard;acceptedshore fixture is inzone232,notzone2. Fresh explicit retail/no-overlay integration guards pass; this verifies asset/native data assertions only.",
+      "unresolved": "Water tags and client decision boundary need canonical evidence;server area overlap cannot establish original client terrain semantics.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2",
+        "kuluu-next-dwfc.8"
+      ],
+      "evidence_ids": [],
+      "native_static_guard": "retail_data_guards"
+    },
+    {
+      "id": "fishing.server-area-overlap",
+      "file": "kuluu-render/tests/fishing_water_gate.rs",
+      "symbols": [
+        "every_lsb_fishing_area_contains_water_the_client_can_find"
+      ],
+      "native_contract": "Coarse lattice searches four LSB zone2 area cylinders for geometry classified water.",
+      "verdict": "unverified",
+      "canonical_coverage": "Source-level correlation with local server data only. Fresh explicit retail/no-overlay integration guards pass; this verifies asset/native data assertions only.",
+      "unresolved": "Claim that table was dumped from retail server data is unsupported here;do not call LSB independent behavioral authority.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2",
+        "kuluu-next-dwfc.8"
+      ],
+      "evidence_ids": [],
+      "native_static_guard": "retail_data_guards"
+    },
+    {
+      "id": "fishing.water-facing-threshold",
+      "file": "kuluu-render/tests/fishing_water_gate.rs",
+      "symbols": [
+        "facing_water_depends_on_which_way_the_player_looks"
+      ],
+      "native_contract": "Native searches dry shoreline where cardinal heading flips the facing_water result. Dependency probes2/3/4yalms,12drop,.5headroom.",
+      "verdict": "unverified",
+      "canonical_coverage": "One native acceptedheading192 at Port;dry Ailbeche refused. Fresh explicit retail/no-overlay integration guards pass; this verifies asset/native data assertions only.",
+      "unresolved": "No matched facing sweep,boundary distances,vertical/drop/headroom or universal location policy.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2",
+        "kuluu-next-dwfc.8",
+        "kuluu-next-7m8.9.17"
+      ],
+      "evidence_ids": [],
+      "native_static_guard": "retail_data_guards"
+    },
+    {
+      "id": "fishing.machine-start",
+      "file": "kuluu-session/src/fishing.rs",
+      "symbols": [
+        "start"
+      ],
+      "native_contract": "Idle start emits StartCast once;active start is a no-op.",
+      "verdict": "partial",
+      "canonical_coverage": "One cast survives busy typed repeat and reaches realbite;installed test exact command count.",
+      "unresolved": "Wire timing,all active states and rejected cast lifecycle remain incomplete.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2"
+      ],
+      "evidence_ids": [
+        "target_reference",
+        "target_native",
+        "boundary_reference"
+      ]
+    },
+    {
+      "id": "fishing.cast-watchdog",
+      "file": "kuluu-session/src/fishing.rs",
+      "symbols": [
+        "CAST_CONFIRM_TIMEOUT_SECS",
+        "tick"
+      ],
+      "native_contract": "Native abandons unconfirmed Casting after6seconds.",
+      "verdict": "unverified",
+      "canonical_coverage": "Native unit watchdog only.",
+      "unresolved": "No reference missing-confirmation/packetloss observation;classify native recovery policy separately.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2",
+        "kuluu-next-dqg"
+      ],
+      "evidence_ids": []
+    },
+    {
+      "id": "fishing.hook-delay",
+      "file": "kuluu-session/src/fishing.rs",
+      "symbols": [
+        "on_cast",
+        "tick"
+      ],
+      "native_contract": "Server hook_delay becomes seconds countdown;expiry emits mode2 CheckHook with zero parameters.",
+      "verdict": "partial",
+      "canonical_coverage": "Real cast and bite occur in both clients.",
+      "unresolved": "No raw mode/parameter/cadence or controlled hook_delay measurement.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2"
+      ],
+      "evidence_ids": []
+    },
+    {
+      "id": "fishing.hook-packet-order",
+      "file": "kuluu-session/src/fishing.rs",
+      "symbols": [
+        "on_hooked"
+      ],
+      "native_contract": "Only CheckingHook accepts fish parameters;stamina initializes HP;first substate AwaitHook.",
+      "verdict": "unverified",
+      "canonical_coverage": "Normal native/reference bites observed.",
+      "unresolved": "Duplicate/early/late fish packets and exact parameter-to-state behavior unobserved.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2"
+      ],
+      "evidence_ids": []
+    },
+    {
+      "id": "fishing.manual-hook-input",
+      "file": "kuluu-session/src/fishing.rs",
+      "symbols": [
+        "input"
+      ],
+      "native_contract": "Hook input exits AwaitHook into Center;directions only resolve active Arrow.",
+      "verdict": "partial",
+      "canonical_coverage": "Enter followed by directional prompts and matching keypad response observed.",
+      "unresolved": "Pre-hook direction/cancel branches,buffering,phase transitions and exact semantics not exhaustively compared.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2",
+        "kuluu-next-7m8.33"
+      ],
+      "evidence_ids": [
+        "controls_reference",
+        "right_reference",
+        "controls_native"
+      ]
+    },
+    {
+      "id": "fishing.arrow-cadence",
+      "file": "kuluu-session/src/fishing.rs",
+      "symbols": [
+        "CENTER_SECS",
+        "tick_fight"
+      ],
+      "native_contract": "Center lasts.6seconds,then direction toggles;first arrow is right. Decoded move_frequency is not consumed by this state machine.",
+      "verdict": "unverified",
+      "canonical_coverage": "Left/right prompts exist;no matched cadence sequence measurement.",
+      "unresolved": "Original direction selection,randomness,move_frequency use and phase timing unknown.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2"
+      ],
+      "evidence_ids": []
+    },
+    {
+      "id": "fishing.arrow-window",
+      "file": "kuluu-session/src/fishing.rs",
+      "symbols": [
+        "arrow_window",
+        "ARROW_BASE_SECS"
+      ],
+      "native_contract": "Reaction window=(1.5+max(delay,1)*.05),clamped.5..4seconds.",
+      "verdict": "unverified",
+      "canonical_coverage": "120ms matching-key probes succeeded,which only bounds one response window.",
+      "unresolved": "Exact formula,units,miss boundary and intuition effects unmeasured.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2"
+      ],
+      "evidence_ids": []
+    },
+    {
+      "id": "fishing.passive-regeneration",
+      "file": "kuluu-session/src/fishing.rs",
+      "symbols": [
+        "tick_fight"
+      ],
+      "native_contract": "Persecond HP regen=max(regen-128,0),capped at stamina.",
+      "verdict": "unverified",
+      "canonical_coverage": "No controlled reference passive-regeneration trace.",
+      "unresolved": "Bias,timebase,negative regen,rounding and cap semantics unknown.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2"
+      ],
+      "evidence_ids": []
+    },
+    {
+      "id": "fishing.hit-damage",
+      "file": "kuluu-session/src/fishing.rs",
+      "symbols": [
+        "resolve_arrow"
+      ],
+      "native_contract": "Hit removes max(arrow_damage,1),doubled when native golden flag is set.",
+      "verdict": "partial",
+      "canonical_coverage": "Matching keypad shortens reference bar;native HP reductions recorded.",
+      "unresolved": "No numeric reference damage or minimum/doubling validation.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2"
+      ],
+      "evidence_ids": [
+        "controls_reference",
+        "right_reference",
+        "controls_native"
+      ]
+    },
+    {
+      "id": "fishing.miss-regeneration",
+      "file": "kuluu-session/src/fishing.rs",
+      "symbols": [
+        "resolve_arrow"
+      ],
+      "native_contract": "Wrong direction or expiry adds arrow_regen,capped at stamina.",
+      "verdict": "unverified",
+      "canonical_coverage": "No matched wrong-direction/late-response probe.",
+      "unresolved": "Exact miss behavior,HP recovery,cap and timing unknown.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2"
+      ],
+      "evidence_ids": []
+    },
+    {
+      "id": "fishing.golden-rule",
+      "file": "kuluu-session/src/fishing.rs",
+      "symbols": [
+        "on_hooked"
+      ],
+      "native_contract": "Golden is fixed for fight when sense bit0 is set and intuition>0.",
+      "verdict": "unverified",
+      "canonical_coverage": "No controlled golden/sense/intuition observation.",
+      "unresolved": "Original selection frequency,trigger,damage/timing/color rules unknown.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2",
+        "kuluu-next-7m8.9.13"
+      ],
+      "evidence_ids": []
+    },
+    {
+      "id": "fishing.fight-clock",
+      "file": "kuluu-session/src/fishing.rs",
+      "symbols": [
+        "time_limit",
+        "tick_fight"
+      ],
+      "native_contract": "Limit=max(time,1)seconds;elapsed includes AwaitHook;HP publishes rounded and clamped u16.",
+      "verdict": "unverified",
+      "canonical_coverage": "Native first trial timed out,without paired reference field/timer evidence.",
+      "unresolved": "Timebase,AwaitHook inclusion,zero limit,fps coupling and rounding unobserved.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2"
+      ],
+      "evidence_ids": []
+    },
+    {
+      "id": "fishing.timeout-warning",
+      "file": "kuluu-session/src/fishing.rs",
+      "symbols": [
+        "TIMEOUT_WARN_SECS",
+        "tick_fight"
+      ],
+      "native_contract": "At<=10seconds remaining emit mode5 once,rounded/clamped0..10 parameter.",
+      "verdict": "unverified",
+      "canonical_coverage": "No reference outgoing packet trace for this boundary.",
+      "unresolved": "Original warning threshold,cadence,parameter encoding and repeat policy unknown.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2"
+      ],
+      "evidence_ids": []
+    },
+    {
+      "id": "fishing.terminal-requests",
+      "file": "kuluu-session/src/fishing.rs",
+      "symbols": [
+        "input",
+        "resolve_arrow",
+        "tick_fight"
+      ],
+      "native_contract": "Cancel emits mode3(200,0);timeout(300,0);success(0,intuition as i32).",
+      "verdict": "partial",
+      "canonical_coverage": "Escape givesup/retrieves line in both clients.",
+      "unresolved": "Cancel packet shape,successful landing,timeout payload and signed intuition reflection unverified.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2",
+        "kuluu-next-dqg"
+      ],
+      "evidence_ids": [
+        "boundary_reference",
+        "zone_reference",
+        "target_native"
+      ]
+    },
+    {
+      "id": "fishing.resolution-release",
+      "file": "kuluu-session/src/fishing.rs",
+      "symbols": [
+        "FINISH_SECS",
+        "on_phase",
+        "tick"
+      ],
+      "native_contract": "Resolution phases2..6 lead to3.25second wait then mode4 Release(0,0);phaseNone can clear releasing/ending/checking.",
+      "verdict": "partial",
+      "canonical_coverage": "Native cancel reaches phaseNone;reference presentation clears after cancellation.",
+      "unresolved": "Exact3.25s,all outcomes,wire handshake and terminal-state ordering unverified.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2",
+        "kuluu-next-dqg"
+      ],
+      "evidence_ids": [
+        "boundary_reference",
+        "zone_reference",
+        "target_native"
+      ]
+    },
+    {
+      "id": "fishing.unrelated-phase-none",
+      "file": "kuluu-session/src/fishing.rs",
+      "symbols": [
+        "on_phase",
+        "abort"
+      ],
+      "native_contract": "Ignore phaseNone inCasting/Waiting/Fighting;EVENTUCOFF abort resets any state.",
+      "verdict": "unverified",
+      "canonical_coverage": "Native tests plus normal scenarios.",
+      "unresolved": "No original-client event interleaving or lateoldsession packet evidence.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2",
+        "kuluu-next-dqg"
+      ],
+      "evidence_ids": []
+    },
+    {
+      "id": "fishing.automation-profile",
+      "file": "kuluu-session/src/fishing.rs",
+      "symbols": [
+        "auto_play"
+      ],
+      "native_contract": "Agent reactor profile auto-hooks and answers every prompt;Player profile is manual.",
+      "verdict": "native-only",
+      "canonical_coverage": "Source maps ReactorProfile::Agent to automation and defaultPlayer to manual;manual live trials supplied physical key-drive actions.",
+      "unresolved": "No reference counterpart asserted;optional profile ownership/isolation acceptance separate from baseline algorithms.",
+      "linked_beads": [
+        "kuluu-next-dwfc.2"
+      ],
+      "evidence_ids": []
+    },
+    {
+      "id": "fishing.session-boundaries",
+      "file": "kuluu-session/src/fishing.rs",
+      "symbols": [
+        "abort"
+      ],
+      "native_contract": "Reactor/session integration resets fishing and pending work across zone/disconnect.",
+      "verdict": "partial",
+      "canonical_coverage": "Matched phase1zone/cancel functional evidence;reference self-only!logoff returns lobby.",
+      "unresolved": "Native forced-logoff rendering unverified;all phases,stalewire,forcedmove and freshcast acceptance remain dqg.",
+      "linked_beads": [
+        "kuluu-next-dqg",
+        "kuluu-next-7m8.33"
+      ],
+      "evidence_ids": [
+        "boundary_reference",
+        "zone_reference",
+        "target_native"
+      ]
+    }
+  ],
+  "evidence": {
+    "target_reference": "artifacts/input-acceptance-20261105/fishing/target-reference/observable-spec.json",
+    "target_native": "artifacts/input-acceptance-20261105/fishing/target-native/validation.json",
+    "controls_reference": "artifacts/input-acceptance-20261105/fishing/controls-reference/observable-spec.json",
+    "right_reference": "artifacts/input-acceptance-20261105/fishing/port-reference/matched-keypad-journal.json",
+    "controls_native": "artifacts/input-acceptance-20261105/fishing/bindings-native/validation.json",
+    "boundary_reference": "artifacts/input-acceptance-20261105/fishing/boundary-reference/observable-spec.json",
+    "zone_reference": "artifacts/input-acceptance-20261105/fishing/lifecycle-reference/observable-spec.json",
+    "native_build_sources": "artifacts/input-acceptance-20261105/fishing/target-native/source-manifest.json",
+    "retail_data_guards": "artifacts/fishing-contract-audit-20261105/retail-dat-guards.log"
+  },
+  "unclaimed_quantitative_acceptance": "No formula,time,pixel,probability,packet-count or all-race tolerance is claimed. Define measurement and tolerance before future corresponding implementation. Settled target outcomes use exact presence/identity requirements already recorded.",
+  "architecture": "Retain pure FishingMachine/protocol. Existing FishingInputPlugin owns manual integration. Command/eligibility/presentation extraction remains7m8.30.7,7m8.9.17,7m8.9.13;selectable PluginGroups,SystemSets,oneexclusiveowner,omission,missingprovider and lifecycle checks required.",
+  "next_observation": "One fresh baseline/Compact2 reference cast can cover the missing direct right-branch layout provenance and examine bite-before-Enter cadence plus wrong-key outcomes. Reuse existing proven shore and record originalpacket parameters if available. All numerical formulas remain unverified;choose timing/measurement acceptance before any later implementation.",
+  "data_guard_result": {
+    "tests_passed": 7,
+    "skipped": 0,
+    "environment": {
+      "FFXI_DAT_PATH": "/Users/jon/Library/Application Support/kuluu/installs/retail/SquareEnix/FINAL FANTASY XI",
+      "FFXI_DAT_OVERLAYS": ""
+    },
+    "effective_profile": "retail-2026-09;ffximainf2245d1c;overlays[]",
+    "scope": "Static resource names/chains and native terrain probes;not originalruntime behavior.",
+    "log_sha256": "5eab4b45251b03db979f7f1578fd944fad86b1d3e8d7435618101ad1d8771190"
+  },
+  "comment_clarification": "Six indexed files now qualify unsupported original-client assertions and retain historical source citations. Git diff confirms comment/blank lines only. No runtime behavior or fidelity verdict was changed by rewriting comments.",
+  "control_layout_limit": "Controls-reference directly captures Compact2 and left-keypad/camera behavior. Its right branch reuses priorport-reference whose active layout was not directly captured. LaterCompact2 readback does not retroactively prove that priorprocess setting;fresh right-branch Compact2 observation remains a coverage refinement."
+}

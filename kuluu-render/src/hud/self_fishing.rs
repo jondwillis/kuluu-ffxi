@@ -69,9 +69,9 @@ pub fn compute_model(fishing: Option<&SelfFishing>) -> FishingHudModel {
     }
     FishingHudModel {
         visible: true,
-        // Retail names the bar after the hook message rather than the fish, and
-        // has no wording for a bite whose hook message went missing
-        // (research/xim FishHppUi.kt) — fall back to the small-fish label.
+        // Native labels follow historical research/xim FishHppUi.kt.
+        // Missing size defaults to Small; reference missing-message behavior
+        // remains unobserved, and the captured reference bar reads "Fish".
         status: f.size.unwrap_or(FishSize::Small).label(),
         bar: Some((f.fish_hp as f32 / f.fish_max as f32).clamp(0.0, 1.0)),
         arrow: f.arrow,

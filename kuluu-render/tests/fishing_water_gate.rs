@@ -1,10 +1,10 @@
-//! The terrain half of the fishing gate, against retail DATs.
+//! Installed-geometry guards for the native fishing gate.
 //!
-//! `facing_water` decides locally whether retail would offer "Fish", and it
-//! rests on reading the MZB collision triangle nibble as a terrain type — a
-//! claim that comes from research/xim (tier 6), so it is checked here against an
-//! independent authority: LSB's `fishing_area` table, which was dumped from
-//! retail server data and never from these DATs.
+//! Historical terrain-policy source: research/xim.
+//! These tests correlate native water classification with vendored LSB fishing
+//! areas. That correlation does not establish the original client's eligibility
+//! rules or the historical origin of LSB's data.
+//! Real-DAT acceptance requires the printed install and overlay provenance.
 
 use bevy::math::{Vec2, Vec3};
 use ffxi_dat::mzb::TerrainType;

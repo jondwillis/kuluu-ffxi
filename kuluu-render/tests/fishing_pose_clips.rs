@@ -1,11 +1,10 @@
-//! Where the fishing poses actually live, against retail DATs.
+//! Installed-resource guards for native fishing pose selection.
 //!
-//! `fsh0`..`fsh6` are *routine* names, not animation ids: retail enqueues them as
-//! model routines (research/xim Actor.kt `updateFishingState`) and each routine's
-//! first Motion stage names the real `fh0?`..`fhd?` clip. Both halves were wrong
-//! before — the DAT holding them was never loaded, and the selector looked the
-//! routine id up among animations, where it can never match — so no fishing pose
-//! ever played, for the local player or anyone in view.
+//! Historical policy source: research/xim Actor.kt `updateFishingState`.
+//! The native selector uses `fsh0`..`fsh6` routine names; these tests locate their
+//! Motion stages and referenced clips in the selected install.
+//! Asset presence does not establish original-client dispatch, looping, or timing.
+//! Real-DAT acceptance requires the printed install and overlay provenance.
 
 use ffxi_dat::main_dll::{MainDll, ACTION_ANIM_FISHING_OFFSET, ACTION_ANIM_MOUNT_OFFSET};
 use ffxi_dat::resource_dir::ResourceDir;

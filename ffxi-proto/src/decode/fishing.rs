@@ -1,28 +1,29 @@
 use super::*;
 
-/// s2c 0x115 GP_SERV_COMMAND_FISH. The server sends this once a fish bites to hand the
-/// client every parameter it needs to simulate the catch mini-game locally.
-/// vendor/server/src/map/packets/s2c/0x115_fish.h, research/XiPackets/world/server/0x0115
+/// Native decode of s2c 0x115 GP_SERV_COMMAND_FISH, using the LSB packet layout.
+/// Historical layout source: research/XiPackets/world/server/0x0115.
+/// Server counterpart: vendor/server/src/map/packets/s2c/0x115_fish.h.
+/// Field units and original-client formulas require separate executable evidence.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct FishPacket {
-    /// The fish's starting (and maximum) stamina.
+    /// Starting and maximum stamina used by the native machine.
     pub stamina: u16,
-    /// Base reaction window for an arrow press (client adjusts by intuition).
+    /// Arrow-delay parameter consumed by the native reaction-window policy.
     pub arrow_delay: u16,
-    /// Per-tick stamina regen, biased by 128 server-side (`regen - 128`).
+    /// Biased regeneration parameter; native applies `max(regen - 128, 0)` per second.
     pub regen: u16,
-    /// How often the fish thrashes left/right (client scales by 20).
+    /// Move-frequency parameter. The native machine does not currently use it.
     pub move_frequency: u16,
     /// Stamina removed on a correct, on-time arrow press.
     pub arrow_damage: u16,
     /// Stamina restored on a missed/late arrow press.
     pub arrow_regen: u16,
-    /// Time limit to land the fish, in seconds (client scales by 60 → frames).
+    /// Time-limit parameter, interpreted as seconds by the native machine.
     pub time: u16,
-    /// Angler-sense flags: bit0 alters the music/arrow timing, bit1 triggers the
-    /// "intuition" light-bulb animation when the fish is first hooked.
+    /// Angler-sense flags. Native golden-arrow policy reads bit0;
+    /// [`Self::shows_intuition`] reads bit1. Original-client effects remain unverified.
     pub angler_sense: u8,
-    /// Fishing intuition; reflected back to the server and used for the golden arrows.
+    /// Fishing intuition, reflected in native success reports and golden-arrow policy.
     pub intuition: u32,
 }
 
@@ -47,8 +48,8 @@ impl FishPacket {
         })
     }
 
-    /// `true` when the angler-sense bit that drives the "intuition" hook animation
-    /// (the light bulb) is set. vendor `fish->sense2`.
+    /// Reads bit1, corresponding to LSB's `fish->sense2`.
+    /// This does not establish the original client's animation selection.
     pub fn shows_intuition(&self) -> bool {
         (self.angler_sense >> 1) & 1 == 1
     }
