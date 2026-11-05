@@ -1,6 +1,7 @@
 # UI and menu inventory
 
-Inventory date: 2026-10-28, America/Los_Angeles. Work: `kuluu-next-zdd.1`.
+Initial inventory: 2026-10-28, America/Los_Angeles; `kuluu-next-zdd.1`.
+Coverage reconciliation: 2026-11-04; `kuluu-next-zdd.24`.
 Beads owns task status. This document records coverage and architecture, not a completion checklist.
 
 ## Evidence and limits
@@ -8,14 +9,22 @@ Beads owns task status. This document records coverage and architecture, not a c
 The earlier executable audit is `artifacts/ui-menu-audit-20261028/report.md`, with ordered inputs in `actions.jsonl`.
 Its images establish visible menu rows and selected opening transitions. They do not establish complete feature behavior.
 
-This pass inspected the two root-page images and current native source.
+The initial pass inspected the two root-page images and its native source.
 `artifacts/ui-inventory-20261028/identity.json` compares executable, game-library, and capture hashes with that audit.
 All five comparisons matched. No new reference client or account session was acquired.
+
+The November 4 reconciliation checked later Beads, evidence reports, and current feature integration.
+New View House, Search, help, Missions, and Quests observations are under `artifacts/fidelity-survey-20261104/`.
+Their identity files record executable hashes, settings, scenarios, and comparison limits.
+The resource ledger is `kuluu-next-kie1`; Readability is character 6 on account 1003.
+The survey's initial native captures prove functional gaps; their Custom graphics settings do not establish appearance parity.
+Historical reports retain their original source and settings scope. Closed tasks alone do not prove current runtime fidelity.
 
 The current reference gitlink and checkout are `feca21f0ad3393a44d6b87f328949f805cecd60e`.
 Earlier evidence labels upstream base `4dfbba806872dbc1c87c5064cef7af30fef5f014` as its pin.
 That label must not be confused with the observed checkout or a proven executable build recipe.
-Existing reference modifications remain recorded by the earlier audit; current audio/control edits were preserved.
+Historical local reference modifications remain recorded in the earlier audit.
+Fresh survey identities record a clean pinned checkout and the actual executable hash, without establishing its complete build recipe.
 
 The earlier launch manifest has `live_verified: false`.
 Separate q7y.7 captures visually checked Advanced graphics/interface settings; see `docs/hud-reference-baseline.md`.
@@ -30,36 +39,42 @@ Coverage terms:
 - **Missing**: no native screen or supported activation path exists for the listed entry.
 - **Host/enhanced**: an explicit native capability, without an assumed original reference counterpart.
 
-## Commands: complete observed root layout
+## Commands: observed world root layout
 
 The reference draws Commands at the upper right, below Network and beside the Help bar.
 Each page has twelve rows. Reference rows have rounded button backgrounds and an arrow cursor.
 Native uses a generic text list and `>` cursor. Row order alone does not close this visual difference.
 
+Inside the recorded own-Mog-House fixture, reference row twelve changes from Map to Mog House; native still shows Map.
+The paired captures are under `artifacts/fidelity-survey-20261104/moghouse-root-context/`.
+The later `viewhouse-inside-reference/` captures show root activation opening `myroom` at Storage; Escape restores the same Commands row.
+This contextual model gap belongs to `7m8.30`; the world layout below does not cover every context.
+
 Native sources below are relative to `kuluu-render/src/hud/`, unless another crate is named.
-All command actions still route through `kuluu/src/view_native/text_input/menu.rs`.
+Shared navigation still uses `kuluu/src/view_native/text_input/menu.rs`.
+Feature input also has dedicated owners, including `TradeUiPlugin` and `MacroInputPlugin`.
 
 | Page / row | Reference label | Native surface and gap | Tracking / owner |
 | --- | --- | --- | --- |
-| 1 / 1 | Status | Partial: Profile panel, observed Job Levels panel and row help, Play Time line; other pages are placeholders | `status_panel.rs`; `zdd.9` |
+| 1 / 1 | Status | Partial: Profile, Job Levels, Combat/Craft Skills, Currencies, and Play Time paths exist; advanced cases remain open | `status_panel.rs`; `zdd.9` |
 | 1 / 2 | Equipment | Implemented equipment grid, slot selection, equippable list | `equipment_screen.rs`, `item_ui.rs`; `7m8.26` |
 | 1 / 3 | Magic | Implemented dynamic spell lists and subtarget dispatch; full reference coverage unverified | `menu.rs`, `action_model.rs`; `7m8.13`, `7m8.26` |
 | 1 / 4 | Items | Implemented inventory, item context, quantity, use, move, and drop surfaces | `item_screen.rs`, `item_detail.rs`; `7m8.26` |
 | 1 / 5 | Synthesis | Missing; visible inert root row | `zdd.2` |
 | 1 / 6 | Abilities | Implemented dynamic job, weapon, pet, ranged, and mount actions; coverage depends on state | `action_model.rs`, `menu.rs`; `7m8.13` |
 | 1 / 7 | Party | Partial: observed submenu rows and help; rows are inert | `menu.rs`; `zdd.6`, `5te`, `5te.2` |
-| 1 / 8 | Trade | Inert root row; separate target Trade pane has incomplete submission | `trade.rs`; `2lr`, `17f` |
-| 1 / 9 | Search | Partial: observed criteria rows, help, and row memory; queries are inert | `menu.rs`; `zdd.7` |
+| 1 / 8 | Trade | NPC and player trade paths exist; recorded player exchanges matched bounded reference scenarios | `trade.rs`, native `TradeUiPlugin`; `zdd.21`, `1s7` |
+| 1 / 9 | Search | Criteria shell exists; editors/queries are missing. Reference Name/Job/Level contracts include retained forms, empty results, and direct Job submission | `menu.rs`; `zdd.7` |
 | 1 / 10 | Linkshell | Missing; visible inert root row | `zdd.2` |
 | 1 / 11 | Region Info | Missing; visible inert root row | `zdd.2` |
 | 1 / 12 | Map | Implemented bespoke map with commands, markers, Wide Scan, and Change Map | `map_screen.rs`; `7m8.20` |
-| 2 / 1 | Missions | Missing; visible inert root row | `zdd.2` |
-| 2 / 2 | Quests | Missing; visible inert root row | `zdd.2` |
-| 2 / 3 | Key Items | Implemented category page, retail names, examine confirm, detail pane, and seen-on-examine | `menu.rs`, `key_item_detail.rs`, `key_items.rs`; `7m8.6`, `7m8.9` |
-| 2 / 4 | View House | Missing; visible inert root row; house-context variants unobserved | `zdd.2` |
+| 2 / 1 | Missions | Live native activation remains inert; fresh reference covers seven category openings and one Add-ons arrow transition; mission details remain unobserved | `zdd.23`; shared routing `7m8.30` |
+| 2 / 2 | Quests | Live native activation remains inert; fresh reference covers empty Completed lists and nested RoE browsing; objective activation remains unobserved | `zdd.23`; shared routing `7m8.30` |
+| 2 / 3 | Key Items | Examine and seen-state match the recorded fixture; pane placement, retained Commands, category caption, and marker art differ | `menu.rs`, `key_item_detail.rs`, `key_items.rs`; `7m8.30.4` |
+| 2 / 4 | View House | Native activation is missing. Reference supports populated outside browsing; one inside-house coupon deposit/retrieve is observed | `zdd.23`; `zdd.2` historical observations |
 | 2 / 5 | Bazaar | Missing own-bazaar management; browsing another player exists separately | `bazaar_view.rs`; `zdd.2` |
-| 2 / 6 | Macros | Partial: observed shell, book and set lists, Options rows, help, paging, and memory; options are inert | `macro_menu.rs`; `zdd.8` |
-| 2 / 7 | Config | Partial: custom section list replaces original categories | graphics settings module; `rmo`, `7m8.14`, `7m8.16` |
+| 2 / 6 | Macros | Partial: editor, field saving, button/line clipboard, and keyboard bar execution paths exist; remaining branches are scoped separately | `macro_menu.rs`, `macro_editor.rs`, native `MacroInputPlugin`; `zdd.20` |
+| 2 / 7 | Config | Original category shell exists; Advanced opens native settings; enhanced composition adds Graphics inside Config | `menu.rs`, `command_menu.rs`; `rmo`, `7m8.14`, `7m8.16` |
 | 2 / 8 | Help Desk | Missing; visible inert root row | `zdd.2` |
 | 2 / 9 | Current Time | Implemented local time lines and clock toggle; matched activation trial remains open | `vana_clock.rs`, native dispatch |
 | 2 / 10 | Communication | Partial: Emote List only; remaining reference branches unobserved | `menu.rs`, `action_model.rs` |
@@ -67,18 +82,19 @@ All command actions still route through `kuluu/src/view_native/text_input/menu.r
 | 2 / 12 | Log Out | Implemented session request and optional enhanced countdown | session bridge; `7m8.29` |
 
 Issue identifiers in tables omit the common `kuluu-next-` prefix.
-Nine absent root screens are deliberately inert. Party, Search, and Macros option rows produce unsupported responses.
+Eight root screens are explicitly disabled by `command_menu::root_entry_disabled`.
+Party actions and Search criteria remain unavailable. Some macro options remain unavailable; the editor and bar are implemented.
 Do not count a visible row as a working capability.
 
 ## Submenus and editors
 
 | Surface | Executable evidence | Native coverage / remaining gap |
 | --- | --- | --- |
-| Status categories | `03-status.png`, `05-job-levels.png`, `artifacts/vgn-status-20261030` | Profile implemented. Job Levels matches the observed panel, help, navigation, and panel-first Escape. Play Time prints a line. Combat/Magic/Craft Skill, Currencies, Currencies 2, Unity, and Job Points print placeholders. Master Levels and Merit Points are unavailable. Alter Ego Points and abbreviated labels are absent (`zdd.9`). |
+| Status categories | `artifacts/zdd9-status-20261030`, `artifacts/zdd92-currencies-20261030/findings.md`; paired native directories with matching prefixes | Profile and Job Levels exist. Combat/Craft Skills and zero-valued currency lists have paired evidence (`zdd.9.1/.2`). Magic Skill and Unity retain placeholders. Advanced dim rows, non-zero/capped skills, non-zero currencies, and the adjacent Status sidebar remain open (`zdd.9`). |
 | Party | `09-party.png`, `artifacts/yxy-party-20261030` | Native submenu matches rows, help, initial row, wrap, and cancel. Row activation is unobserved and inert (`zdd.6`). |
-| Player Search | `12-search.png`, `artifacts/cfv-search-20261030` | Native menu matches the 17 rows, help, dimmed rows, row memory, wrap, and cancel. Editors, queries, results, and failures are unobserved and inert (`zdd.7`). |
-| Macros | `16-macros.png`, `17-macro-books.png`, `artifacts/awa-macros-20261030` | Native matches Edit Macro/Edit Equip. Set, Book01–Book40, Set001–Set200, both Options lists, help, paging, wrap, memory, and cancel. Options draw in the list column, not beside it. Option activation, editor, bars, saving, and execution are unobserved and inert (`zdd.8`). |
-| Original Config | `21-config.png` | Gameplay, Chat Filters, Font Colors, Windows, Log, Misc., Misc. 2, Misc. 3, Misc. 4, Effects, House Cam., Global, and Gamepad observed. Native custom settings are not their functional replacements. Category controls and persistence need individual specifications. |
+| Player Search | `artifacts/cfv-search-20261030`; survey directories `search-reference`, `search-level`, `search-query-reference`, and `search-native` | The shell has 17 rows; native editors remain missing. Reference Name/Job queries, Level coupling, sampled bounds, and empty results are observed. Retained forms differ from submitted criteria. Other criteria, numeric variants, failures, result actions, and lifecycle remain open (`zdd.7`). |
+| Macros | `artifacts/zdd8-macros-20261031/findings.md`, `artifacts/zdd84-ref-20261031/findings.md`; paired evidence in `zdd.8.1–.4` | Book Confirm opens the editor. Field editing/saving, button/line Copy/Paste/Delete, and keyboard bar execution have bounded evidence. Book management, set options, multi-line timing, substitutions, gamepad triggers, and lifecycle remain open (`zdd.20`). Quick-action Macros remains a separate unsupported route. |
+| Original Config | `artifacts/rmo-config-20261030`, `artifacts/rmo1-native-20261030/config-sheet.png` | Original category ordering and help were implemented and compared under `rmo.1`. Current labels include Mouse/Cam. Native Advanced and Graphics settings do not establish original field behavior. Category controls and persistence retain separate acceptance (`rmo`, `lg9`). |
 | Advanced Config | Earlier q7y.7 settings readback | Reference-port addition. Exclude from original behavior claims. Native Graphics/Debug are separately selected extensions. |
 | Native Controls | Native source only for this inventory | Standard, Compact 1, Compact 2, reset, and binding display. Launcher/gamepad hardware coverage remains separate. |
 | Native Graphics / DLSS | Host/enhanced | Section-derived rows, graphics application, DLSS availability, persistence. Not an observed original Config replacement. |
@@ -95,10 +111,10 @@ Do not count a visible row as a working capability.
 | Target action menu | `target_action_menu.rs`, `action_model.rs` | Context-dependent actions and submenus, dismount confirmation, scrolling. `7m8.13` owns targeting extraction. |
 | Passive/subtarget cursor | `input_mode.rs`, native targeting input | Owns pending action and return context; cancellation and target loss require matched cases. `7m8.12/.13`. |
 | NPC dialog and choice grids | `dialog.rs`, native dialog input | Text, choices, grid cells, quantity, modal suppression. `7m8.4`, `8ig`; cutscene coordination in `7m8.25`. |
-| Vendor shop | `shop.rs`, native shop input | Buy/sell and quantities exist. Queue rejection and session invalidation remain tracked in `v41`, `7m7`, `7m8.5`. |
-| Delivery box | `delivery.rs`, session delivery flow | Incoming/outgoing grid, recipient lookup, quantities, notices. `2b4`, `nsz`, `jkv`, `7m8.1`. Existing implementation does not close remaining sequencing comparisons. |
+| Vendor shop | `shop.rs`, native `ShopUiPlugin` | Buy/sell and quantities exist. The prompt labels and Cancel defaults were corrected and paired-verified in `zdd.25`. Appraisal stages, picker retention, row visibility, layout, and broader acceptance remain open in `7m8.33` and `7m8.9.10`. |
+| Delivery box | `delivery.rs`, session delivery flow | Modal/dismiss/reopen observed; adjacent panes, controls, and help differ (`7m8.9.8`). Moogle opening/parent parity and remaining sequencing stay unverified (`7m8.33`, `bls`). |
 | Auction House | `auction.rs`, session auction flow | Categories/search, bids, sales, fees, history. Sell/Cancel and Sales Status submenu gaps: `7c0`, `dy6`. Quote identity and endpoint work: `ed7`, `xho`. Plugin owner: `7m8.2`. |
-| Trade offer | `trade.rs`, native `handle_trade_key` | Gil editor and slot grid exist. No outbound Confirm consumer. It falsely reports sent and closes. Native safety correction is separable from future reference trade implementation: `2lr`, `17f`. |
+| Trade offer | `trade.rs`, native `TradeUiPlugin` | The former unconsumed-confirm defect was corrected. NPC interaction and player request/accept, gil/item offers, locking, completion, cancellation, and partner logout have scoped evidence. Stack counts, target-action variants, zone transitions, and packet timing remain limited; see `artifacts/zdd21-player-trade-20261031/findings.md` and `1s7`. |
 | Check target | `check_view.rs` | Target equipment and View Wares entry. Complete unavailable/privacy/target-loss behavior unverified. |
 | Browse bazaar | `bazaar_view.rs` | Wares, quantities, and exit path exist. This is distinct from own Bazaar management. |
 | Full-screen map | `map_screen.rs`, minimap providers | Map commands, markers/editor, Wide Scan, Change Map, zoom, alternate floors. Optional enhanced radar/markers need explicit composition: `7m8.20`. |
@@ -110,7 +126,7 @@ Do not count a visible row as a working capability.
 
 | Surface / position | Native owner | Reference coverage / configurable boundary |
 | --- | --- | --- |
-| Help, upper left | `menu_help_bar.rs` | Root captures show label and action-specific hint. Nested hints need coverage. |
+| Help, upper left | `MenuHelpBarPlugin`, `menu_help_bar.rs` | Caption placement and stable marquee have evidence. Six fresh/warmed reference traces account for extra delay through visible downloading frames. Native fresh-use and the earlier pointer branch remain open (`sfv4.3`); inline page help differs (`hspn`). |
 | Network, upper right | `network_status.rs` | Framed during menus; unframed otherwise. q7y baseline has matched frames. |
 | Commands, below Network | `menu.rs`, `command_menu.rs` | Two pages observed; row/button shape, font, cursor, and unavailable-state fidelity remain open. |
 | Chat log/input, lower left | `chat_panel.rs`, `chat_input.rs` | Caret editing and HUD captures exist. Space/log visibility and local echo gaps remain `7ns`, `55j`. Plugin ownership: `7m8.7/.9`. |
@@ -149,15 +165,15 @@ These are host workflows; compare only concrete reference lobby counterparts.
 Text-entry modernization remains `3g6`. Launcher composition remains `7m8.27`.
 Hardware input recovery remains `3kw`; no connected-device verification is implied.
 
-## First implementation slice
+## Current command-menu composition
 
 `CommandMenuPlugins` exposes `CommandMenuModelPlugin` through Bevy group composition.
 It configures an immutable root model in `DynamicMenu` before startup.
 Dynamic feature rows remain intact. Shared input, rendering, and feature extraction remain open under `7m8.30`.
 
 The baseline model contains exactly the two observed twelve-row pages.
-The enhanced model appends Graphics and build-gated Debug after the original rows.
-This preserves original page-two indices and separates host settings from the observed menu structure.
+The enhanced model adds Graphics inside Config and build-gated Debug after the original root rows.
+This preserves original root indices and separates the added Graphics entry from the observed command pages.
 
 The native launcher retains enhanced selection by default for existing settings access.
 Select the baseline explicitly with:
@@ -177,17 +193,19 @@ Enhanced extension rows return to the last row on page one. This is an intention
 
 Per-scenario checks require exact row order, label identity, and Search-to-Current-Time mapping.
 Appearance acceptance remains separate; synthetic GPU captures prove native rendering, not server interactions.
-Missing screens remain missing. No packets, feature actions, reference files, or legacy files change in this slice.
+Composition and row-order checks do not establish missing feature behavior or transport fidelity.
 
-## Validation from this pass
+## Historical validation
 
-The HUD suite passed 393 tests; three GPU tests were excluded from that suite.
+The October 28 HUD suite passed 393 tests; three GPU tests were excluded from that suite.
 All 20 native menu tests passed. Three separate GPU capture runs passed and their menu frames were inspected.
 Captures and source identities are under `artifacts/ui-inventory-20261028/`.
 
-Baseline pages each render twelve rows. Enhanced adds Graphics after the original rows.
-The current build omitted the `debug-menu` Cargo feature, so the Debug-enabled composition was not rendered.
-Communication clipping and unsupported page-marker glyphs are tracked in `kuluu-next-q7y.12`.
+Those captures show twelve baseline rows per page and the earlier enhanced root Graphics entry.
+That build omitted the `debug-menu` Cargo feature, so the Debug-enabled composition was not rendered.
+They do not verify the current enhanced Config placement or later source changes.
+Communication clipping and unsupported page-marker glyphs were corrected under `kuluu-next-q7y.12`.
+Its closure records five inspected GPU menu variants. Reference font and title styling remain separate fidelity differences.
 
 Existing native and reference clients were left untouched.
 The executable rebuild was stopped before replacement; validation used the native library and offscreen rendering.
