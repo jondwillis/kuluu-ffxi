@@ -318,7 +318,7 @@ A subsequent genuine bite showed a left prompt in frame `27-full-bar-before-ente
 Enter then sent a captured outgoing `0x110` request with mode 3, `para=100`, and `para2=5`.
 The same cast's incoming `0x115` parameters contained stamina 3162 and intuition 5.
 The resulting line-break message and cleared presentation were captured; a later control read reported status 0 before normal shutdown.
-This one full-bar case does not establish the general percentage calculation, intuition relationship, or successful-landing policy.
+This one full-bar observation alone does not establish the general percentage calculation, intuition relationship, or successful-landing policy.
 
 The native machine currently waits for Hook before accepting directional input and uses Hook to start its Center state.
 Those semantics differ from these reference observations.
@@ -335,3 +335,67 @@ The observable specification and filtered packet evidence are in `artifacts/inpu
 The adapter read only cached fishing packet IDs; no packets, fish statistics, or outcomes were injected.
 The reference exited normally, all five tracked character snapshots were restored byte-for-byte, and the original server startup setting was restored.
 All trial accounts were offline before the restoration restart.
+
+## Confirm contract from identified original binary
+
+Read-only research used the original packed game DLL identified above.
+Its SHA256 is `f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4`.
+Static decompression reproduced all 3,306,990 decoded text bytes in the existing unpacked image.
+That image's SHA256 is `5c6c462ba3d316c0980687fc4264f58afcd344b3cadf2e4bef3949286c5d5dde`.
+The reference pin remains `feca21f0ad3393a44d6b87f328949f805cecd60e`.
+
+The packet registration, parameter initialization, fight update, numeric conversion, and outgoing packet builder establish the following bounded contract.
+Raw addresses, byte-range hashes, disassembly, and research findings remain in ignored `artifacts/fishing-confirm-research-20261105/`.
+Its `contract.json` separates research findings from the independent specification below.
+No production behavior changed during this research.
+
+### Independent observable specification
+
+A genuine bite permits active reel interaction before Enter.
+For the observed Compact 2 layout, Numpad4 and Numpad6 supply reel responses; camera arrows retain their separate behavior.
+Enter confirms the current attempt instead of starting directional play.
+
+Confirm during an active fight submits mode 3 with these values:
+
+- `para`: truncate `100 × remaining stamina ÷ starting stamina` toward zero.
+- `para`: use zero when starting stamina is zero.
+- `para2`: preserve the incoming intuition's exact 32-bit payload.
+
+Use the remaining simulation stamina, rather than the displayed bar's rounded value.
+The reviewed original update maintains integer stamina bounded by zero and its starting value.
+Do not infer matching stamina arithmetic from the percentage formula.
+
+| Remaining stamina | Starting stamina | Confirm percentage |
+| ---: | ---: | ---: |
+| 3162 | 3162 | 100 |
+| 3161 | 3162 | 99 |
+| 1581 | 3162 | 50 |
+| 1 | 3162 | 0 |
+| 0 | 3162 | 0 |
+| 0 | 0 | 0 |
+
+These rows are contract examples, rather than additional captured runtime packets.
+The existing live full-bar request, mode 3 with `(100, 5)`, corroborates the calculation and reflected intuition for that cast.
+
+Depletion alone does not submit a terminal request in the reviewed fight path.
+Manual play remains active for confirm, cancellation, timeout, or authoritative termination.
+Confirm submits the attempt for server resolution; it does not predetermine a catch or line break.
+After accepted submission, further confirm inputs must not duplicate that attempt.
+Active-fight cancellation submits mode 3 with `(200, 0)`.
+When both input queries fire together in the reviewed update, confirm takes precedence over cancellation.
+
+Default Player behavior remains manual.
+Agent automation is a separately selected native enhancement and may choose to confirm after depletion.
+Its compatibility does not justify an Enter prerequisite for manual play.
+
+### Acceptance scope
+
+The numerical contract resolves the implementation prerequisite recorded in `kuluu-next-tcf0`.
+It does not close that correction or the broader fishing audit.
+The existing plugin and pure state machine remain the intended owners.
+Implementation must preserve snapshot reconciliation, exclusive command submission, omission behavior, and zone/disconnect cleanup.
+
+Required checks include native before-state reproduction, full/partial/depleted confirmation, cancellation, duplicate suppression, manual versus Agent behavior, and authoritative resolution.
+Paired rendered and packet checks remain required for affected live scenarios.
+Partial/depleted confirmation, successful landing, zero-starting-stamina runtime behavior, and simultaneous-input replay remain unverified.
+Exact cadence, damage, regeneration, direction selection, held-input scoring, all keyboard layouts, and animation-dependent release remain separate audit contracts.
