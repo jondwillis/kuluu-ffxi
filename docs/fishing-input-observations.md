@@ -529,3 +529,38 @@ No live native trajectory comparison or original-game provenance claim follows f
 The next observation needs a genuine post-damage fight with released keys, frame-indexed stamina, prompt transitions, and incoming parameters.
 Record an observable numerical specification before changing the implementation.
 The existing numerical audit remains open.
+
+## Released-key recovery trials
+
+The [live recovery report](fishing-recovery-live-observations.json) records two new genuine fights under the pinned baseline reference.
+The executable, game, clean reference source, retail assets, empty overrides, and 36 effective graphics getters match the recorded baseline.
+Both trials used Cleanup at the established shore with the same rod and bait identifiers.
+
+The driver released all keys before a read-only Lua coroutine sampled 120 consecutive host frames.
+The observer required incoming maximum stamina and intuition to match its checked state readings.
+No guest state or packets were injected.
+
+At regeneration 128, stamina stayed at 1317/2037 for every sample.
+At regeneration 130, it gained 438 stamina over approximately 3.594 seconds before reaching the incoming maximum of 3100.
+The 105 uncapped transitions contain 99 gains of four, five gains of six, and one gain of twelve.
+The final cached outgoing fishing request remained mode 2, and the incoming fish packet remained unchanged.
+These observations demonstrate recovery without held input and contradict the current native two-per-second policy for regeneration 130.
+
+The first trial's absolute timestamps lost subsecond precision through JSON serialization.
+The second trial subtracts the initial monotonic clock before serialization, preserving relative timing.
+Host callback ordinals identify sampling frames; they are not original-game simulation tick counters.
+The irregular increments do not justify multiplying recovery by render FPS.
+
+The planned fresh keyboard-layout menu capture was omitted.
+These samples therefore provide no new Compact 2 input-layout parity acceptance.
+Their numerical window contains no held keys or input actions.
+Prompt appearance was captured before and after sampling, rather than observed through a per-frame prompt-state provider.
+
+Both fights were cancelled normally, with idle and root-menu frames captured.
+Both clients exited normally and restored all five character snapshots.
+The guarded server setting returned to its original bytes and disabled fishing state; all accounts were offline.
+No client, driver, account, settings, build, or server mutation remains owned by these trials.
+
+The recovery contract is now a demonstrated mismatch, while its replacement formula remains unresolved.
+Original-binary research must resolve timebase, signed regeneration, rounding, and clamp semantics before implementation.
+The broader numerical audit, lifecycle comparisons, and architectural acceptance remain open.

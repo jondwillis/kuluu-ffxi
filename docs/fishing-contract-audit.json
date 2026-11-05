@@ -873,15 +873,16 @@
         "tick_fight"
       ],
       "native_contract": "For positive HP, regeneration is max(regen - 128, 0) per second, capped at starting stamina. Zero HP stays frozen pending manual confirmation.",
-      "verdict": "unverified",
-      "canonical_coverage": "Retained regen-130 samples gain 48, 58, and 58 stamina within RPC-bounded intervals below 0.46 seconds. One interval has all keys released. These transitions differ from current native arithmetic; the reference recovery mechanism is not isolated.",
-      "unresolved": "A replacement formula remains unknown. Separate passive, frame-based, and discrete-event recovery using frame-indexed post-damage samples and prompt/input/packet traces before implementation.",
+      "verdict": "mismatch",
+      "canonical_coverage": "Genuine released-key trials: regeneration 128 stays at 1317/2037 for 120 host frames. Regeneration 130 gains 438 in about 3.594 seconds before capping at 3100. This differs from native two-per-second recovery. No new input-layout parity or general numerical formula is established.",
+      "unresolved": "Resolve original-binary timebase, signed regeneration, rounding, and clamp semantics before a replacement specification. Verify matched native parameter classes after correction. Host render-frame count is not the original simulation tick.",
       "linked_beads": [
         "kuluu-next-dwfc.2"
       ],
       "evidence_ids": [
         "confirm_reference",
-        "recovery_samples"
+        "recovery_samples",
+        "recovery_live"
       ]
     },
     {
@@ -1086,11 +1087,12 @@
     "confirm_native": "artifacts/fishing-confirm-implementation-20261105/native-v3/validation.json",
     "cancel_native": "artifacts/fishing-confirm-implementation-20261105/native-v4/validation.json",
     "confirm_comparison": "artifacts/fishing-confirm-implementation-20261105/comparison.json",
-    "recovery_samples": "docs/fishing-recovery-observations.json"
+    "recovery_samples": "docs/fishing-recovery-observations.json",
+    "recovery_live": "docs/fishing-recovery-live-observations.json"
   },
   "unclaimed_quantitative_acceptance": "No formula,time,pixel,probability,packet-count or all-race tolerance is claimed. Define measurement and tolerance before future corresponding implementation. Settled target outcomes use exact presence/identity requirements already recorded.",
   "architecture": "Retain pure FishingMachine/protocol. Existing FishingInputPlugin owns manual integration. Command/eligibility/presentation extraction remains7m8.30.7,7m8.9.17,7m8.9.13;selectable PluginGroups,SystemSets,oneexclusiveowner,omission,missingprovider and lifecycle checks required.",
-  "next_observation": "Capture one genuine post-damage fight with released keys, frame-indexed stamina, prompt transitions, and incoming parameters. docs/fishing-recovery-observations.json records bounded non-equivalence without selecting a replacement formula. Other numerical, lifecycle, and architectural acceptance remains open.",
+  "next_observation": "Released-key recovery traces now cover genuine regeneration 128 and 130 fights. Resolve timebase and signed/clamp semantics through the identified original-binary research boundary before implementation. The live report records omitted fresh keyboard-layout readback and other coverage limits.",
   "data_guard_result": {
     "tests_passed": 7,
     "skipped": 0,
