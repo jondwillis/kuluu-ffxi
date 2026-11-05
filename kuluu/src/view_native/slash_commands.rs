@@ -90,7 +90,7 @@ struct SlashCtx<'a> {
     zone_id: Option<u16>,
     self_char_id: Option<u32>,
     party: &'a [kuluu_snapshot::PartyMember],
-    /// Retail's client-side fishing gate, evaluated by the renderer against the
+    /// Native fishing eligibility, evaluated by the renderer against the
     /// loaded zone collision (`kuluu_render::fishing_spot`).
     fishing: kuluu_render::fishing_spot::FishingGate,
     /// The reactor's engaged target, retail's `<bt>`.
@@ -827,13 +827,9 @@ const COMMANDS: &[(&str, &[Command])] = &[
                 set: CommandSet::Retail,
                 usage: "",
                 summary: "cast a line (drives the fishing mini-game)",
-                handler: |c| match c.fishing.refusal() {
-                    // Retail refuses locally rather than asking the server, so
-                    // the rod/bait/water checks never leave the client
-                    // (research/xim FishingStartEvent.kt).
-                    Some(msg) => SlashOutcome::SystemMessage(msg.to_string()),
-                    None => SlashOutcome::Command(AgentCommand::Fish),
-                },
+                // The native preflight follows research/xim FishingStartEvent.kt
+                // implementation history. Target effects use the recorded outcome contract.
+                handler: |c| SlashOutcome::FishingAttempt(c.fishing),
             },
         ],
     ),
@@ -1161,6 +1157,8 @@ fn is_extension_help(entry: &Command) -> bool {
 pub enum SlashOutcome {
     Command(AgentCommand),
     Commands(Vec<AgentCommand>),
+
+    FishingAttempt(kuluu_render::fishing_spot::FishingGate),
 
     SetTarget(Option<u32>),
 

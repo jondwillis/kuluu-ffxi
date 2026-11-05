@@ -47,6 +47,16 @@ pub(super) fn apply_slash_outcome(
     #[cfg(not(unix))]
     let _ = session_event_tx;
     match outcome {
+        SlashOutcome::FishingAttempt(gate) => {
+            if gate.clears_target() {
+                target.id = None;
+            }
+            if let Some(message) = gate.refusal() {
+                push_system_chat_line(scene_state, message.to_string());
+            } else if let Err(err) = cmd_tx.try_send(AgentCommand::Fish) {
+                push_system_chat_line(scene_state, format!("command dropped (channel issue): {err}"));
+            }
+        }
         SlashOutcome::Command(cmd) => {
             if let Some(toast) = reqlogout_ack_text(&cmd) {
                 push_system_chat_line(scene_state, toast.into());

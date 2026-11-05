@@ -206,3 +206,60 @@ Selecting Back in the lobby exited the process normally.
 Evidence is in `artifacts/input-acceptance-20261105/fishing/boundary-reference/observable-spec.json`.
 Every tracked character field was restored exactly; the original startup setting was restored with all trial accounts offline.
 Bait-only rejection, numerical damage, exact timing, raw packets, other layouts, and broader lifecycle cases remain unverified.
+
+
+## Equipment refusal target contract
+
+A fresh baseline reference launch verified all 36 effective graphics getters and the active Compact 2 layout.
+The reference identities, retail DATs, empty overrides, muted audio, and 1280x720 output matched the preceding trials.
+At the proven Port shore, `/equip ammo` removed bait and F8 selected Gallijaux again.
+Submitting `/fish` produced the missing-bait refusal, kept player status 0, and removed the target, panel, and cursor.
+After reacquiring Gallijaux, `/fish kuluu-invalid` produced the same missing-bait refusal and target clearing.
+This single extra-argument case does not establish general argument syntax.
+
+The self-only GM setup then moved Cleanup to the rejected Northern San d'Oria fixture without replacing the bait.
+F8 selected Ailbeche; `/fish` reported “You cannot fish here.” and preserved the target, panel, and cursor.
+Together with the earlier missing-rod probe, this establishes location-refusal precedence over missing equipment at these fixtures.
+These visible outcomes do not identify whether individual checks originated in the client or server.
+
+The native correction specification clears targeting once for ready, missing-rod, and missing-bait attempts.
+Location refusals preserve targeting, including when equipment is absent.
+Existing busy handling remains unchanged; selected-target busy behavior has no matched reference observation.
+Exact latency, raw packets, other locations, general eligibility policy, and all argument forms remain outside this acceptance.
+
+Evidence is in `artifacts/input-acceptance-20261105/fishing/target-reference/observable-spec.json`.
+The reference exited normally and restored every tracked character field exactly.
+The original startup setting was restored byte-for-byte with all trial accounts offline.
+
+
+## Native conditional target correction
+
+The native slash outcome now carries the fishing gate to the existing target and command dispatcher.
+Ready and equipment-refusal attempts clear targeting once; location and busy refusals leave targeting unchanged.
+Outside busy states, the collision gate evaluates location before choosing an equipment refusal.
+The existing local refusal and command-submission mechanisms remain; reference check origins have not been established.
+
+An installed chat-plugin regression covers all five gate outcomes, exact command counts, and preservation of a subsequent selection.
+The renderer regression independently removes rod and bait over dry geometry and expects location refusal in both cases.
+All 903 native tests and 1902 renderer tests passed, with seven existing renderer ignores.
+Strict production-library Clippy passed.
+Strict all-targets Clippy found three pre-existing failures in unchanged test files; those are tracked separately.
+
+The live executable SHA256 is `3d197b4f9ce0ea557d23746a0bd35c699055a5ee996539e672ab74c2e9540f51`.
+At the matched shore, typed `/fish` cleared Gallijaux's panel and cursor, received cast confirmation, and reached a real bite.
+A busy repeat produced a refusal while the original cast continued.
+The complete event stream contained one cast and one bite, without asserting raw packet counts.
+Escape cancelled fishing; the root menu reopened and a fresh Gallijaux selection remained available.
+
+Missing-rod and missing-bait attempts cleared Gallijaux without another cast.
+The observed extra-argument missing-bait case also cleared targeting.
+At the rejected Northern San d'Oria fixture, location refusals preserved Ailbeche with full gear, missing bait, and missing rod.
+Native target setup used `/target` instead of reference F8; equipment setup used the host Equip command instead of reference `/equip`.
+The corresponding target, location, heading, and equipment prerequisites matched before each typed `/fish` comparison.
+Game time and camera presentation differed; this acceptance covers target outcomes rather than whole-frame appearance.
+
+Evidence and source hashes are in `artifacts/input-acceptance-20261105/fishing/target-native/validation.json`.
+The final refusal rustdoc clarification differs from the live build; its source hashes are recorded separately and no code tokens changed.
+The client exited normally, and all five tracked fixture snapshots were restored byte-for-byte.
+Temporary private keybind settings were removed, and the original server startup setting was restored with every account offline.
+General fishing policy, selected-target busy behavior, exact latency, packets, presentation, and selectable plugin ownership remain unverified or separately open.

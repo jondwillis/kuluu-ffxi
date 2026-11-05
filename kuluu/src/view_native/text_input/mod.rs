@@ -3663,3 +3663,71 @@ mod dialog_boundary_tests {
         }
     }
 }
+
+#[cfg(test)]
+mod fishing_command_target_tests {
+    use super::*;
+    use bevy::input::keyboard::KeyCode;
+    use kuluu_render::fishing_spot::{FishingGate, FishingSpot};
+
+    #[test]
+    fn fish_attempt_applies_target_effect_once_without_duplicate_commands() {
+        const TARGET: u32 = 17727611;
+        const NEXT_TARGET: u32 = 17727612;
+        for gate in [
+            FishingGate::Ready,
+            FishingGate::NoRod,
+            FishingGate::NoBait,
+            FishingGate::NoWater,
+            FishingGate::Busy,
+        ] {
+            let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+            let mut app = cs_input_lock_tests::gate_app(tx);
+            app.add_plugins(bevy::state::app::StatesPlugin)
+                .init_state::<crate::view_native::AppPhase>()
+                .add_plugins(ChatInputPlugin);
+            app.world_mut()
+                .resource_mut::<NextState<crate::view_native::AppPhase>>()
+                .set(crate::view_native::AppPhase::InGame);
+            app.update();
+            app.world_mut().resource_mut::<FishingSpot>().0 = gate;
+            app.world_mut().resource_mut::<Target>().id = Some(TARGET);
+            app.insert_resource(InputMode::Chat(ChatBuffer::with_prefix("/fish")));
+            app.world_mut()
+                .resource_mut::<Messages<KeyboardInput>>()
+                .write(KeyboardInput {
+                    key_code: KeyCode::Enter,
+                    logical_key: Key::Enter,
+                    state: ButtonState::Pressed,
+                    text: None,
+                    repeat: false,
+                    window: Entity::PLACEHOLDER,
+                });
+            app.update();
+            let expected = match gate {
+                FishingGate::Ready | FishingGate::NoRod | FishingGate::NoBait => None,
+                FishingGate::NoWater | FishingGate::Busy => Some(TARGET),
+            };
+            assert_eq!(app.world().resource::<Target>().id, expected, "{gate:?}");
+            let sent: Vec<_> = std::iter::from_fn(|| rx.try_recv().ok()).collect();
+            assert_eq!(
+                sent,
+                if gate == FishingGate::Ready {
+                    vec![AgentCommand::Fish]
+                } else {
+                    vec![]
+                },
+                "{gate:?}"
+            );
+            assert!(matches!(
+                *app.world().resource::<InputMode>(),
+                InputMode::World
+            ));
+
+            app.world_mut().resource_mut::<Target>().id = Some(NEXT_TARGET);
+            app.update();
+            assert_eq!(app.world().resource::<Target>().id, Some(NEXT_TARGET));
+            assert!(rx.try_recv().is_err());
+        }
+    }
+}

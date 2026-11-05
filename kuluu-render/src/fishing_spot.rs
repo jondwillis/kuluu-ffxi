@@ -23,7 +23,7 @@ pub enum FishingGate {
     Busy,
     NoRod,
     NoBait,
-    /// Rod and bait in hand, but nothing castable ahead.
+    /// Nothing castable ahead, regardless of equipped fishing gear.
     NoWater,
 }
 
@@ -32,17 +32,22 @@ impl FishingGate {
         self == FishingGate::Ready
     }
 
-    /// The native refusal line. The rod/bait wording is
-    /// LSB's `FISHMESSAGEOFFSET_NOROD` / `_NOBAIT`; the no-water case never
-    /// reaches the server at all, so it borrows `_CANNOTFISH_MOMENT`
-    /// (vendor/server/src/map/utils/fishingutils.h FISHMESSAGEOFFSET_NOROD).
+    /// Location and busy refusals leave targeting unchanged. Other attempts
+    /// relinquish the current selection, including equipment refusals.
+    pub fn clears_target(self) -> bool {
+        matches!(self, Self::Ready | Self::NoRod | Self::NoBait)
+    }
+
+    /// Native preflight text. Rod and bait refusals retain LSB wording
+    /// (`FISHMESSAGEOFFSET_NOROD` / `_NOBAIT`); location refusal matches the
+    /// observed reference message. This does not locate the reference checks.
     pub fn refusal(self) -> Option<&'static str> {
         Some(match self {
             FishingGate::Ready => return None,
             FishingGate::Busy => "You cannot use that command at this time.",
             FishingGate::NoRod => "You can't fish without a rod in your hands.",
             FishingGate::NoBait => "You can't fish without bait on the hook.",
-            FishingGate::NoWater => "You can't fish here.",
+            FishingGate::NoWater => "You cannot fish here.",
         })
     }
 }
@@ -93,7 +98,7 @@ pub fn update_fishing_spot(
 
     let snapshot = &state.snapshot;
     let mut gate = gate_from_snapshot(snapshot);
-    if gate.is_ready() && geom.tri_count() > 0 {
+    if gate != FishingGate::Busy && geom.tri_count() > 0 {
         let pos = crate::ffxi_to_bevy(snapshot.self_pos.pos);
         if !facing_water(&geom, pos, heading_forward(snapshot.self_pos.heading)) {
             gate = FishingGate::NoWater;
@@ -207,5 +212,21 @@ mod tests {
             app.world().resource::<FishingSpot>().0,
             FishingGate::NoWater
         );
+
+        for slot in [SLOT_RANGE, SLOT_AMMO] {
+            {
+                let mut state = app
+                    .world_mut()
+                    .resource_mut::<crate::snapshot::SceneState>();
+                state.snapshot.equipped = rigged().equipped;
+                state.snapshot.equipped[slot] = None;
+            }
+            app.update();
+            assert_eq!(
+                app.world().resource::<FishingSpot>().0,
+                FishingGate::NoWater,
+                "dry geometry takes precedence over missing equipment"
+            );
+        }
     }
 }
