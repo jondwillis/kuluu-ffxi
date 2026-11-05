@@ -12,6 +12,22 @@ Its executable retained the previously recorded local audio adapters; the source
 Native observations used committed source `da63f3de1305814d8ce4626a585f01e5cc5f8e89`.
 Complete executable hashes, settings, diagnostic sources, and captures remain under `artifacts/first-person-pose-20261103/`.
 
+## Verification controls and provenance
+
+The native `//fps` command is a development control registered in `CommandSet::Dev`.
+It changes native frame pacing through `FramepaceSettings`; it is not evidence of an original game command.
+Native trial v14 initially rejected `/fps`, then accepted explicit `//fps 15` and `//fps 30` requests.
+Its initial screenshot labels do not establish those requested caps.
+Only the corrected requests and measured host deltas support the pacing check.
+
+The reference's recorded thirty frames per second and two ticks per frame are executable observations.
+They do not establish the origin or availability of an FPS command in retail, the port, Windower, or Ashita.
+Command spelling alone does not identify its owner.
+
+A baseline launcher profile controls the port's recorded settings; it does not prove every enabled feature originated in retail.
+Keep native controls, port additions, addon behavior, and independently verified original behavior distinct in evidence records.
+Record unknown feature origins explicitly before using them to define native baseline behavior.
+
 ## Observable behavior
 
 `npc-patrol-motion-reference-v4` contains 1,800 frame samples over 63.285 seconds and 81 incoming NPC packets.
