@@ -90,9 +90,20 @@
       "selected_shadow": "31805020"
     },
     "label_position": "Auto selected first visible glyph starts1171.5,69.5; shadow1173.5,71.5. This matches bar inset(+5,+1), shadow(+2,+2). Other glyphs have authored vertical offsets.",
-    "blend": "Relevant original draw records use enabled blending, D3D numeric factors5/2 and operation1 for bar layers. Preserve the existing original-UI material semantics; no new RGBA conversion rule inferred.",
+    "blend": "Foreground plate draws use source 5, destination 2, operation 1. The separate shadow uses the factors below.",
     "full_data": "semantic-bar-quads.json records observed box/UV/color data without guest stack addresses. Raw draw logs remain ignored.",
-    "limits": "Exact source element/frame and pointer modulation are not established. Values above describe captured states, not all UI buttons."
+    "limits": "Exact source element/frame and pointer modulation are not established. Values above describe captured states, not all UI buttons.",
+    "separate_shadow": {
+      "separate_shadow": "Uniform ARGB a9010101 textured quads precede foreground plates. Blend enabled, source5/SRC_ALPHA, destination6/INV_SRC_ALPHA, operation1/ADD.",
+      "texture_stage": "c5(2,1) a5(2,1): MODULATE2X for texture/diffuse color and alpha. Vertex alpha169 is not final effective opacity.",
+      "disabled_shadow_alpha": "No change in any of150 matching quads across nine retained cases. Every shadow vertex is a9010101. Dim foreground plates use alpha97/0x61, while separate shadow alpha stays169/0xa9.",
+      "shadow_geometry": "Two adjacent textured rectangles per row: left48x16, right40x16. Combined row88x16. First storage row shadow bounds1169.5,55.5..1257.5,71.5; row pitch16.",
+      "offset": "Shadow top-left is+2,+2 from unselected nominal plate top-left1167.5,53.5. Use a fixed row anchor: selected foreground plates shift independently, so+2 from the currently drawn selected plate is not universally correct.",
+      "selected_variation": "08d-safe selected Safe foreground starts1166.5,52.5; shadow stays1169.5,55.5. In09-safe2-dim, selected disabled Safe2 foreground starts1168.5,70.5; shadow stays1169.5,71.5.",
+      "scope": "Nine retained G7B cases, 150 shadow quads. No new client execution.",
+      "evidence": "artifacts/gameplay-breadth-20261105/G7B-reference/bar-shadow-audit.json",
+      "acceptance": "Compare the nominal anchor, 88 by 16 outline, split and pitch exactly in reference draw coordinates. Check dim, selected and ordinary rows separately."
+    }
   },
   "options": {
     "entry": "From Case inventory focus, Right alone does not focus Options. Keypad add enters itmsortw with Auto selected.",
