@@ -1,0 +1,444 @@
+{
+  "bead": "kuluu-next-f6s0.1",
+  "scope": "Crosswalk for the four named source manifests. Root IDs identify menu entries. Command associations select related scenarios for observation. They do not establish equivalent routes or effects.",
+  "sources": [
+    "docs/feature-census-roots.json",
+    "docs/feature-census-commands.json",
+    "docs/feature-census-bindings.json",
+    "docs/feature-census-config.json"
+  ],
+  "rows": [
+    {
+      "root": "root.status",
+      "command_candidates": [
+        "command.playtime",
+        "command.checkparam"
+      ],
+      "observed_input_examples": [
+        "menu.03-status",
+        "menu.04-job-highlight",
+        "menu.05-job-levels",
+        "menu.06-back"
+      ]
+    },
+    {
+      "root": "root.equipment",
+      "command_candidates": [
+        "command.equip",
+        "command.equipset",
+        "command.displayhead",
+        "command.lockstyle",
+        "command.lockstyleset"
+      ],
+      "observed_input_examples": []
+    },
+    {
+      "root": "root.magic",
+      "command_candidates": [
+        "command.magic",
+        "command.ninjutsu",
+        "command.song"
+      ],
+      "observed_input_examples": []
+    },
+    {
+      "root": "root.items",
+      "command_candidates": [
+        "command.item",
+        "command.itemsearch"
+      ],
+      "observed_input_examples": []
+    },
+    {
+      "root": "root.synthesis",
+      "command_candidates": [
+        "command.lastsynth"
+      ],
+      "observed_input_examples": []
+    },
+    {
+      "root": "root.abilities",
+      "command_candidates": [
+        "command.jobability",
+        "command.weaponskill",
+        "command.monsterskill",
+        "command.pet",
+        "command.bstpet",
+        "command.recast"
+      ],
+      "observed_input_examples": []
+    },
+    {
+      "root": "root.party",
+      "command_candidates": [
+        "command.partycmd",
+        "command.alliancecmd",
+        "command.join",
+        "command.decline",
+        "command.invite",
+        "command.autogroup",
+        "command.recruit",
+        "command.recruitlist",
+        "command.partyrequestcmd"
+      ],
+      "observed_input_examples": [
+        "menu.08-party-highlight",
+        "menu.09-party"
+      ]
+    },
+    {
+      "root": "root.trade",
+      "command_candidates": [],
+      "observed_input_examples": []
+    },
+    {
+      "root": "root.search",
+      "command_candidates": [
+        "command.search",
+        "command.seacom",
+        "command.seacomup"
+      ],
+      "observed_input_examples": [
+        "menu.11-search-highlight",
+        "menu.12-search"
+      ]
+    },
+    {
+      "root": "root.linkshell",
+      "command_candidates": [
+        "command.makelinkshell",
+        "command.makelinkshell2",
+        "command.breaklinkshell",
+        "command.linkshellmes",
+        "command.linkshell2mes"
+      ],
+      "observed_input_examples": []
+    },
+    {
+      "root": "root.region-info",
+      "command_candidates": [
+        "command.regionmap",
+        "command.besiegemap",
+        "command.campaignmap",
+        "command.colonizationmap"
+      ],
+      "observed_input_examples": []
+    },
+    {
+      "root": "root.map",
+      "command_candidates": [
+        "command.map"
+      ],
+      "observed_input_examples": []
+    },
+    {
+      "root": "root.missions",
+      "command_candidates": [
+        "command.mission"
+      ],
+      "observed_input_examples": []
+    },
+    {
+      "root": "root.quests",
+      "command_candidates": [
+        "command.quest"
+      ],
+      "observed_input_examples": []
+    },
+    {
+      "root": "root.key-items",
+      "command_candidates": [
+        "command.keyitem"
+      ],
+      "observed_input_examples": []
+    },
+    {
+      "root": "root.view-house",
+      "command_candidates": [
+        "command.bank",
+        "command.locker",
+        "command.storage",
+        "command.satchel",
+        "command.sack",
+        "command.case",
+        "command.wardrobe",
+        "command.wardrobe2",
+        "command.wardrobe3",
+        "command.wardrobe4",
+        "command.wardrobe5",
+        "command.wardrobe6",
+        "command.wardrobe7",
+        "command.wardrobe8",
+        "command.bank2"
+      ],
+      "observed_input_examples": []
+    },
+    {
+      "root": "root.bazaar",
+      "command_candidates": [],
+      "observed_input_examples": []
+    },
+    {
+      "root": "root.macros",
+      "command_candidates": [
+        "command.macro",
+        "command.wait"
+      ],
+      "observed_input_examples": [
+        "menu.15-macros-highlight",
+        "menu.16-macros",
+        "menu.17-macro-books",
+        "menu.18-macro-menu",
+        "macro.left",
+        "macro.right",
+        "macro.down",
+        "macro.up",
+        "macro.next",
+        "macro.edit",
+        "macro.alt",
+        "macro.ctrl",
+        "macro.bar-next",
+        "macro.bar-prev",
+        "macro.bar-left",
+        "macro.bar-right",
+        "macro.execute",
+        "options.button",
+        "options.copy",
+        "options.line",
+        "options.name",
+        "options.cancel"
+      ]
+    },
+    {
+      "root": "root.config",
+      "command_candidates": [
+        "command.autotarget",
+        "command.mutebgm",
+        "command.mutese"
+      ],
+      "observed_input_examples": [
+        "menu.20-config-highlight",
+        "menu.21-config"
+      ]
+    },
+    {
+      "root": "root.help-desk",
+      "command_candidates": [
+        "command.supportdesk",
+        "command.primer",
+        "command.guide"
+      ],
+      "observed_input_examples": []
+    },
+    {
+      "root": "root.current-time",
+      "command_candidates": [
+        "command.clock"
+      ],
+      "observed_input_examples": []
+    },
+    {
+      "root": "root.communication",
+      "command_candidates": [
+        "command.emote"
+      ],
+      "observed_input_examples": []
+    },
+    {
+      "root": "root.shut-down",
+      "command_candidates": [
+        "command.shutdown"
+      ],
+      "observed_input_examples": []
+    },
+    {
+      "root": "root.log-out",
+      "command_candidates": [
+        "command.logout"
+      ],
+      "observed_input_examples": []
+    },
+    {
+      "root": "root.mog-house",
+      "command_candidates": [
+        "command.layout",
+        "command.remodel"
+      ],
+      "observed_input_examples": []
+    }
+  ],
+  "config_parent": "root.config",
+  "root_without_nominated_command": [
+    "root.trade",
+    "root.bazaar"
+  ],
+  "commands_without_nominated_root": [
+    "command.aim",
+    "command.amazed",
+    "command.angry",
+    "command.anonymous",
+    "command.areaeffect",
+    "command.assist",
+    "command.assiste",
+    "command.assistesw",
+    "command.assistj",
+    "command.assistjsw",
+    "command.attack",
+    "command.attackoff",
+    "command.automove",
+    "command.away",
+    "command.battlebgm",
+    "command.befriend",
+    "command.bell",
+    "command.bellsw",
+    "command.blacklist",
+    "command.blockaid",
+    "command.blockhelp",
+    "command.blush",
+    "command.bow",
+    "command.chatmode",
+    "command.check",
+    "command.checkname",
+    "command.cheer",
+    "command.clap",
+    "command.comfort",
+    "command.cry",
+    "command.dance",
+    "command.dance1",
+    "command.dance2",
+    "command.dance3",
+    "command.dance4",
+    "command.dig",
+    "command.disgusted",
+    "command.dismount",
+    "command.doubt",
+    "command.doze",
+    "command.echo",
+    "command.emotefaith",
+    "command.emotetrust",
+    "command.fish",
+    "command.focustarget",
+    "command.follow",
+    "command.friendlist",
+    "command.fume",
+    "command.furcc",
+    "command.garden",
+    "command.goodbye",
+    "command.grin",
+    "command.groundtargetst",
+    "command.heal",
+    "command.help",
+    "command.hide",
+    "command.hidefaith",
+    "command.hidetrust",
+    "command.huh",
+    "command.hurray",
+    "command.ignorefaith",
+    "command.ignorepet",
+    "command.ignoretrust",
+    "command.jobemote",
+    "command.jobmasterdisp",
+    "command.joy",
+    "command.jump",
+    "command.kneel",
+    "command.laugh",
+    "command.layoutctrl",
+    "command.linkshell",
+    "command.linkshell2",
+    "command.localsettings",
+    "command.lockon",
+    "command.mailbox",
+    "command.mentor",
+    "command.mount",
+    "command.muted",
+    "command.mutelist",
+    "command.names",
+    "command.no",
+    "command.nod",
+    "command.nominate",
+    "command.online",
+    "command.panic",
+    "command.party",
+    "command.partyinfo",
+    "command.point",
+    "command.poke",
+    "command.praise",
+    "command.psych",
+    "command.quarry",
+    "command.question-mark",
+    "command.random",
+    "command.recycle",
+    "command.returnfaith",
+    "command.returntrust",
+    "command.salute",
+    "command.say",
+    "command.scout",
+    "command.sendpost",
+    "command.servmes",
+    "command.shocked",
+    "command.shoot",
+    "command.shout",
+    "command.sigh",
+    "command.sit",
+    "command.sitchair",
+    "command.slap",
+    "command.smile",
+    "command.sprint",
+    "command.stagger",
+    "command.stare",
+    "command.statusparty",
+    "command.statustimer",
+    "command.sulk",
+    "command.surprised",
+    "command.target",
+    "command.targetbnpc",
+    "command.targetcharaeffect",
+    "command.targetnpc",
+    "command.targetopp",
+    "command.targetpc",
+    "command.tell",
+    "command.think",
+    "command.timestamp",
+    "command.toss",
+    "command.translate",
+    "command.unity",
+    "command.ver",
+    "command.volunteer",
+    "command.vote",
+    "command.wave",
+    "command.welcome",
+    "command.yell",
+    "command.yellsw"
+  ],
+  "inputs_outside_specific_root": [
+    "menu.02-root",
+    "menu.07-root",
+    "menu.10-root",
+    "menu.13-root",
+    "menu.14-page2",
+    "menu.19-page2",
+    "menu.22-page2",
+    "menu.23-world",
+    "fish.left",
+    "fish.camera",
+    "fish.cancel",
+    "fish.target",
+    "fish.right"
+  ],
+  "secondary_command_only": [
+    "/yl"
+  ],
+  "counts": {
+    "root_context_entries": 25,
+    "command_groups_with_family_lead": 73,
+    "command_groups_without_family_lead": 136,
+    "input_rows_tied_to_specific_root": 32,
+    "other_input_rows": 13
+  },
+  "limits": [
+    "The chat channels /party and /linkshell require independent contracts from the corresponding management menus.",
+    "Native-only commands, extensions and controls retain their classifications in the source manifests.",
+    "Unmatched candidates can still relate to a deeper menu. Test positive, invalid and gated scenarios before declaring equivalence.",
+    "Field changes, controller layouts, alternate-language commands and event-driven features need additional sources."
+  ]
+}

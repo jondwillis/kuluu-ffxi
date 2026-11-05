@@ -1,0 +1,727 @@
+{
+  "bead": "kuluu-next-f6s0.1",
+  "schema_version": 1,
+  "reference_checkout": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+  "scope": "All 22 ordered menu action records. Additional input contracts cover selected macro editing, bar, fishing and nearby targeting scenarios.",
+  "identity_limits": [
+    "Menu identity records the checkout, executable, DLL, empty addons and overrides. Its baseline launch manifest lacks live getter verification and keyboard layout readback.",
+    "Macro reports identify their pin and baseline launch. Their keyboard layout and effective settings need fresh readback before generalizing.",
+    "Fishing records include executable and DLL hashes, Compact 2 readback, effective settings and fixture identities."
+  ],
+  "comparison": "Require the same input sequence, context and resulting transition. The observations set no pixel, timing or cross-layout tolerance.",
+  "sources": {
+    "menu": {
+      "path": "artifacts/ui-menu-audit-20261028/identity.json",
+      "sha256": "06f48e2a8e29fa32ae052d51ed6a37b4d7c213fffd03e1420037b07777d1d5dc"
+    },
+    "menu-actions": {
+      "path": "artifacts/ui-menu-audit-20261028/actions.jsonl",
+      "sha256": "e3a4197bdca59dfa92e7e4608cf411e2d5a2ad0404ea1e8385417af5001ae2b3"
+    },
+    "macro": {
+      "path": "artifacts/zdd8-macros-20261031/findings.md",
+      "sha256": "a09345a8bf23f002634d5c3648f330be20d72291036e987734b7773a87593b87"
+    },
+    "options": {
+      "path": "artifacts/zdd84-ref-20261031/findings.md",
+      "sha256": "2ad4bbe35adc51f78717b52eb255a5e364ff8124d940f6bc88c4356d6642bccd"
+    },
+    "fish": {
+      "path": "artifacts/input-acceptance-20261105/fishing/controls-reference/observable-spec.json",
+      "sha256": "280ac7aba516740d1708d396e17f021ef735ed75593092ac497813a66b710659"
+    },
+    "cadence": {
+      "path": "artifacts/input-acceptance-20261105/fishing/cadence-reference/observable-spec.json",
+      "sha256": "b42104922dd4564d1007e044a90cef34e5b1f3de415c66af1553f1b95e30c590"
+    }
+  },
+  "counts": {
+    "reference_scenario_rows": 45,
+    "ordered_menu_action_rows": 22,
+    "native_keyboard_action_names": 51,
+    "native_pad_action_names": 13,
+    "native_default_pad_button_assignments": 12
+  },
+  "reference_observations": [
+    {
+      "id": "menu.02-root",
+      "source": "menu-actions",
+      "input_sequence": [
+        "subtract"
+      ],
+      "before": "world",
+      "after": "menuwind",
+      "effect": "Open Commands",
+      "frame": "artifacts/ui-menu-audit-20261028/02-root.png",
+      "sha256": "6c92cd12a0c24664ab38edcf0b44cd18a022f144cdfd58934181f35994595e0d"
+    },
+    {
+      "id": "menu.03-status",
+      "source": "menu-actions",
+      "input_sequence": [
+        "enter"
+      ],
+      "before": "menuwind",
+      "after": "statcom2",
+      "effect": "Open Status",
+      "frame": "artifacts/ui-menu-audit-20261028/03-status.png",
+      "sha256": "450b9087913928c908c486008c323cc1258cb4d5a84b428ee4af35d7150a8dd0"
+    },
+    {
+      "id": "menu.04-job-highlight",
+      "source": "menu-actions",
+      "input_sequence": [
+        "down"
+      ],
+      "before": "statcom2",
+      "after": "statcom2",
+      "effect": "Highlight Job Levels",
+      "frame": "artifacts/ui-menu-audit-20261028/04-job-highlight.png",
+      "sha256": "1d34d925fbcd63db55ba17870ac3b6bc35705412c09b8033e220485d5db80a07"
+    },
+    {
+      "id": "menu.05-job-levels",
+      "source": "menu-actions",
+      "input_sequence": [
+        "enter"
+      ],
+      "before": "statcom2",
+      "after": "statcom2",
+      "effect": "Open Job Levels",
+      "frame": "artifacts/ui-menu-audit-20261028/05-job-levels.png",
+      "sha256": "e31f9659d55e241e21f98ba8c96ab6f0300d75af3b93fe3ea3d75eab0a0f2447"
+    },
+    {
+      "id": "menu.06-back",
+      "source": "menu-actions",
+      "input_sequence": [
+        "escape"
+      ],
+      "before": "statcom2",
+      "after": "statcom2",
+      "effect": "Return to Status list",
+      "frame": "artifacts/ui-menu-audit-20261028/06-back.png",
+      "sha256": "d6c680c081245def659a42e891b4860eb7ae0dec982733334405f8d3012f67cb"
+    },
+    {
+      "id": "menu.07-root",
+      "source": "menu-actions",
+      "input_sequence": [
+        "escape"
+      ],
+      "before": "statcom2",
+      "after": "menuwind",
+      "effect": "Return to Commands",
+      "frame": "artifacts/ui-menu-audit-20261028/07-root.png",
+      "sha256": "00c0b31fd2d0fc48e0e3495ec778d5ee17fbe12c530d390e1140c9b3afab2bed"
+    },
+    {
+      "id": "menu.08-party-highlight",
+      "source": "menu-actions",
+      "input_sequence": [
+        "down",
+        "down",
+        "down",
+        "down",
+        "down",
+        "down"
+      ],
+      "before": "menuwind",
+      "after": "menuwind",
+      "effect": "Highlight Party",
+      "frame": "artifacts/ui-menu-audit-20261028/08-party-highlight.png",
+      "sha256": "585ff46e30c5e5df3ea504f9562f5f7ad84bfaa9776ced7818131ccaf054d67a"
+    },
+    {
+      "id": "menu.09-party",
+      "source": "menu-actions",
+      "input_sequence": [
+        "enter"
+      ],
+      "before": "menuwind",
+      "after": "prty1",
+      "effect": "Open Party",
+      "frame": "artifacts/ui-menu-audit-20261028/09-party.png",
+      "sha256": "be84e39920cc57f7691a1e8f65d58125bb048fd5457e4a5ed98dec568380c239"
+    },
+    {
+      "id": "menu.10-root",
+      "source": "menu-actions",
+      "input_sequence": [
+        "escape"
+      ],
+      "before": "prty1",
+      "after": "menuwind",
+      "effect": "Return to Commands",
+      "frame": "artifacts/ui-menu-audit-20261028/10-root.png",
+      "sha256": "81be5beee055097b313f23ec3cbac486e16b960ca103119d2fe59bba8aec3ab9"
+    },
+    {
+      "id": "menu.11-search-highlight",
+      "source": "menu-actions",
+      "input_sequence": [
+        "down",
+        "down"
+      ],
+      "before": "menuwind",
+      "after": "menuwind",
+      "effect": "Highlight Search",
+      "frame": "artifacts/ui-menu-audit-20261028/11-search-highlight.png",
+      "sha256": "ac2dfc195e78d7e85a9a51c93b5173ff054e7f5d0cae95b4eb18e6d1d6765596"
+    },
+    {
+      "id": "menu.12-search",
+      "source": "menu-actions",
+      "input_sequence": [
+        "enter"
+      ],
+      "before": "menuwind",
+      "after": "searchma",
+      "effect": "Open Search",
+      "frame": "artifacts/ui-menu-audit-20261028/12-search.png",
+      "sha256": "03deace9aed4ac83d21747c4b5396c90b02eb4c54e8da5cba03bc6e34d01e818"
+    },
+    {
+      "id": "menu.13-root",
+      "source": "menu-actions",
+      "input_sequence": [
+        "escape"
+      ],
+      "before": "searchma",
+      "after": "menuwind",
+      "effect": "Return to Commands",
+      "frame": "artifacts/ui-menu-audit-20261028/13-root.png",
+      "sha256": "820e3a5aee84a8562c9d0cb32690edd183cf5c5cc03c02a43e1b6e0eec9bc5e1"
+    },
+    {
+      "id": "menu.14-page2",
+      "source": "menu-actions",
+      "input_sequence": [
+        "right"
+      ],
+      "before": "menuwind",
+      "after": "socialme",
+      "effect": "Show second Commands page",
+      "frame": "artifacts/ui-menu-audit-20261028/14-page2.png",
+      "sha256": "d78c8ddab8f1d47a7ebe05c83445299a219ae504b3a0ef76004d0cec97d41e55"
+    },
+    {
+      "id": "menu.15-macros-highlight",
+      "source": "menu-actions",
+      "input_sequence": [
+        "up",
+        "up",
+        "up"
+      ],
+      "before": "socialme",
+      "after": "socialme",
+      "effect": "Highlight Macros",
+      "frame": "artifacts/ui-menu-audit-20261028/15-macros-highlight.png",
+      "sha256": "f0f82d64bb4a74ff4f0c6d29313f17fb639c078c9d4afc40e617618a5659d51c"
+    },
+    {
+      "id": "menu.16-macros",
+      "source": "menu-actions",
+      "input_sequence": [
+        "enter"
+      ],
+      "before": "socialme",
+      "after": "mcrmenu",
+      "effect": "Open Macros",
+      "frame": "artifacts/ui-menu-audit-20261028/16-macros.png",
+      "sha256": "03d037c04fc2c251096d04ec57de92c58caca2e5f36c8047bdfe1dd9872bc3fc"
+    },
+    {
+      "id": "menu.17-macro-books",
+      "source": "menu-actions",
+      "input_sequence": [
+        "enter"
+      ],
+      "before": "mcrmenu",
+      "after": "mcrselec",
+      "effect": "Open macro books",
+      "frame": "artifacts/ui-menu-audit-20261028/17-macro-books.png",
+      "sha256": "8d5dc27353bbe21f4e94565897648313cfd49dee06f8f8a8fdd4479c35346a2d"
+    },
+    {
+      "id": "menu.18-macro-menu",
+      "source": "menu-actions",
+      "input_sequence": [
+        "escape"
+      ],
+      "before": "mcrselec",
+      "after": "mcrmenu",
+      "effect": "Return to Macros",
+      "frame": "artifacts/ui-menu-audit-20261028/18-macro-menu.png",
+      "sha256": "d5a9eefac13bdb5e802ec173b3a85551b7ec858d1c8b6528c616b5d5d661baec"
+    },
+    {
+      "id": "menu.19-page2",
+      "source": "menu-actions",
+      "input_sequence": [
+        "escape"
+      ],
+      "before": "mcrmenu",
+      "after": "socialme",
+      "effect": "Return to Commands",
+      "frame": "artifacts/ui-menu-audit-20261028/19-page2.png",
+      "sha256": "bb60fc234b581ae40b8b950a1441bf8c0a41782612450f1dfcdfc72abe1a96ed"
+    },
+    {
+      "id": "menu.20-config-highlight",
+      "source": "menu-actions",
+      "input_sequence": [
+        "down"
+      ],
+      "before": "socialme",
+      "after": "socialme",
+      "effect": "Highlight Config",
+      "frame": "artifacts/ui-menu-audit-20261028/20-config-highlight.png",
+      "sha256": "63060410cba87c6f9b3b15e17d60d475da24a9ffdf4a0aaf835cc538df607fc1"
+    },
+    {
+      "id": "menu.21-config",
+      "source": "menu-actions",
+      "input_sequence": [
+        "enter"
+      ],
+      "before": "socialme",
+      "after": "configwi",
+      "effect": "Open Config",
+      "frame": "artifacts/ui-menu-audit-20261028/21-config.png",
+      "sha256": "c996daedba1c6dba7cd057265187ee3e9f454f22c9d69562f43ebfd1cc5ffe93"
+    },
+    {
+      "id": "menu.22-page2",
+      "source": "menu-actions",
+      "input_sequence": [
+        "escape"
+      ],
+      "before": "configwi",
+      "after": "socialme",
+      "effect": "Return to Commands",
+      "frame": "artifacts/ui-menu-audit-20261028/22-page2.png",
+      "sha256": "17bb213d6baa764692ab48297f7295913be1d13cc42664053c304e7dfa6ca430"
+    },
+    {
+      "id": "menu.23-world",
+      "source": "menu-actions",
+      "input_sequence": [
+        "escape"
+      ],
+      "before": "socialme",
+      "after": "world",
+      "effect": "Close Commands",
+      "frame": "artifacts/ui-menu-audit-20261028/23-world.png",
+      "sha256": "d422a6a03a693576dcae808d6a0ba7a61f9f3d78a2d232b804dfc00098fef910"
+    },
+    {
+      "id": "macro.left",
+      "source": "macro",
+      "input_sequence": [
+        "Left"
+      ],
+      "context": "Button grid",
+      "effect": "Move left within the row with wrap.",
+      "source_locator": "09–18"
+    },
+    {
+      "id": "macro.right",
+      "source": "macro",
+      "input_sequence": [
+        "Right"
+      ],
+      "context": "Button grid",
+      "effect": "Move right within the row with wrap.",
+      "source_locator": "09–18"
+    },
+    {
+      "id": "macro.down",
+      "source": "macro",
+      "input_sequence": [
+        "Down"
+      ],
+      "context": "Ctrl row",
+      "effect": "Select the Alt row in the same column.",
+      "source_locator": "09–18"
+    },
+    {
+      "id": "macro.up",
+      "source": "macro",
+      "input_sequence": [
+        "Up"
+      ],
+      "context": "First set, Ctrl row",
+      "effect": "Show set 10 on its Alt row.",
+      "source_locator": "09–18"
+    },
+    {
+      "id": "macro.next",
+      "source": "macro",
+      "input_sequence": [
+        "Down"
+      ],
+      "context": "Alt row",
+      "effect": "Open the next set on its Ctrl row.",
+      "source_locator": "09–18"
+    },
+    {
+      "id": "macro.edit",
+      "source": "macro",
+      "input_sequence": [
+        "Enter"
+      ],
+      "context": "Selected macro button",
+      "effect": "Open the macro edit window.",
+      "source_locator": "21–22"
+    },
+    {
+      "id": "macro.alt",
+      "source": "macro",
+      "input_sequence": [
+        "hold Alt",
+        "release Alt"
+      ],
+      "context": "World",
+      "effect": "Show the Alt bar, then hide it on release.",
+      "source_locator": "58–59"
+    },
+    {
+      "id": "macro.ctrl",
+      "source": "macro",
+      "input_sequence": [
+        "hold Ctrl",
+        "release Ctrl"
+      ],
+      "context": "World",
+      "effect": "Show the Ctrl bar, then hide it on release.",
+      "source_locator": "58–59"
+    },
+    {
+      "id": "macro.bar-next",
+      "source": "macro",
+      "input_sequence": [
+        "Ctrl+Down"
+      ],
+      "context": "Macro bar, set 10",
+      "effect": "Show set 1.",
+      "source_locator": "60"
+    },
+    {
+      "id": "macro.bar-prev",
+      "source": "macro",
+      "input_sequence": [
+        "Ctrl+Up"
+      ],
+      "context": "Macro bar",
+      "effect": "Show the previous set.",
+      "source_locator": "60"
+    },
+    {
+      "id": "macro.bar-left",
+      "source": "macro",
+      "input_sequence": [
+        "Ctrl+Left"
+      ],
+      "context": "Macro bar",
+      "effect": "Move the bar cursor left with wrap.",
+      "source_locator": "60"
+    },
+    {
+      "id": "macro.bar-right",
+      "source": "macro",
+      "input_sequence": [
+        "Ctrl+Right"
+      ],
+      "context": "Macro bar",
+      "effect": "Move the bar cursor right with wrap.",
+      "source_locator": "60"
+    },
+    {
+      "id": "macro.execute",
+      "source": "macro",
+      "input_sequence": [
+        "Alt+5"
+      ],
+      "context": "Set 10, populated Alt 5",
+      "effect": "Execute the saved echo line and display its text.",
+      "source_locator": "69–74"
+    },
+    {
+      "id": "options.button",
+      "source": "options",
+      "input_sequence": [
+        "NumpadAdd"
+      ],
+      "context": "Button grid",
+      "effect": "Open button Options.",
+      "source_locator": "07–08"
+    },
+    {
+      "id": "options.copy",
+      "source": "options",
+      "input_sequence": [
+        "Enter"
+      ],
+      "context": "Button Options, Copy",
+      "effect": "Copy the button and return to the grid.",
+      "source_locator": "07–08"
+    },
+    {
+      "id": "options.line",
+      "source": "options",
+      "input_sequence": [
+        "NumpadAdd"
+      ],
+      "context": "Line field",
+      "effect": "Open Line Edit Options.",
+      "source_locator": "19, 23–24"
+    },
+    {
+      "id": "options.name",
+      "source": "options",
+      "input_sequence": [
+        "NumpadAdd"
+      ],
+      "context": "Name field",
+      "effect": "No visible change in this trial.",
+      "source_locator": "32"
+    },
+    {
+      "id": "options.cancel",
+      "source": "options",
+      "input_sequence": [
+        "Escape"
+      ],
+      "context": "Line Options",
+      "effect": "Return to the edit window without changing its line.",
+      "source_locator": "34–35"
+    },
+    {
+      "id": "fish.left",
+      "source": "fish",
+      "input_sequence": [
+        "Numpad4 hold 120 ms"
+      ],
+      "context": "Compact 2, left prompt",
+      "effect": "Fish bar shortened. Camera remained stationary.",
+      "source_locator": "manual_controls.left"
+    },
+    {
+      "id": "fish.camera",
+      "source": "fish",
+      "input_sequence": [
+        "ArrowLeft hold 350 ms"
+      ],
+      "context": "Compact 2, left prompt",
+      "effect": "Camera rotated. Character position and heading remained fixed.",
+      "source_locator": "manual_controls.camera_left"
+    },
+    {
+      "id": "fish.cancel",
+      "source": "fish",
+      "input_sequence": [
+        "Escape"
+      ],
+      "context": "Active fish fight",
+      "effect": "Fishing cleared. Target and fish bar disappeared.",
+      "source_locator": "manual_controls.cancel"
+    },
+    {
+      "id": "fish.target",
+      "source": "fish",
+      "input_sequence": [
+        "F8"
+      ],
+      "context": "Near Gallijaux, ranged item removed",
+      "effect": "Selected Gallijaux. Target-selection priorities remain unresolved.",
+      "source_locator": "rejected_cast.setup"
+    },
+    {
+      "id": "fish.right",
+      "source": "cadence",
+      "input_sequence": [
+        "Numpad6"
+      ],
+      "context": "Compact 2, active bite before Enter",
+      "effect": "Fish bar shortened on the next frame. Fight remained active.",
+      "source_locator": "observable_specification"
+    }
+  ],
+  "native_discovery_leads": {
+    "keyboard_actions": [
+      "MoveForward",
+      "MoveBackward",
+      "RotateLeft",
+      "RotateRight",
+      "TurnLeft",
+      "TurnRight",
+      "StrafeLeft",
+      "StrafeRight",
+      "CameraYawLeft",
+      "CameraYawRight",
+      "CameraPitchUp",
+      "CameraPitchDown",
+      "CameraZoomIn",
+      "CameraZoomOut",
+      "ToggleAutorun",
+      "ToggleLockOn",
+      "ToggleFirstPerson",
+      "TogglePassiveCursor",
+      "ToggleHud",
+      "Screenshot",
+      "CycleTarget",
+      "ClearTarget",
+      "TargetSelf",
+      "TargetParty2",
+      "TargetParty3",
+      "TargetParty4",
+      "TargetParty5",
+      "TargetParty6",
+      "SelectActiveWindow",
+      "Sit",
+      "Heal",
+      "ToggleWalk",
+      "OpenChat",
+      "OpenChatCommand",
+      "OpenMenu",
+      "ConfirmAction",
+      "NavUp",
+      "NavDown",
+      "NavLeft",
+      "NavRight",
+      "NavConfirm",
+      "NavCancel",
+      "PageUp",
+      "PageDown",
+      "ChatSubmit",
+      "ChatExit",
+      "ChatBackspace",
+      "FishingHook",
+      "FishingReelLeft",
+      "FishingReelRight",
+      "FishingCancel"
+    ],
+    "gamepad_actions": [
+      "Autorun",
+      "CtrlMacroBar",
+      "ViewToggle",
+      "AltMacroBar",
+      "HealLock",
+      "Cancel",
+      "MainMenu",
+      "Confirm",
+      "ActiveWindow",
+      "HideWindows",
+      "Logout",
+      "Screenshot",
+      "OpenChat"
+    ],
+    "keyboard_shared_and_overrides": {
+      "shared": {
+        "OpenChat": "Space",
+        "OpenChatCommand": "Slash",
+        "OpenMenu": "Minus",
+        "ConfirmAction": "Enter",
+        "ToggleAutorun": "KeyR",
+        "ToggleLockOn": "KeyH",
+        "ToggleFirstPerson": "KeyV",
+        "ToggleWalk": "KeyZ",
+        "CameraZoomIn": "Period",
+        "CameraZoomOut": "Comma",
+        "TogglePassiveCursor": "Insert",
+        "ToggleHud": "ScrollLock",
+        "Screenshot": "PrintScreen",
+        "CycleTarget": "Tab",
+        "ClearTarget": "Escape",
+        "SelectActiveWindow": "KeyF",
+        "TargetSelf": "F1",
+        "TargetParty2": "F2",
+        "TargetParty3": "F3",
+        "TargetParty4": "F4",
+        "TargetParty5": "F5",
+        "TargetParty6": "F6",
+        "NavUp": "ArrowUp",
+        "NavDown": "ArrowDown",
+        "NavLeft": "ArrowLeft",
+        "NavRight": "ArrowRight",
+        "NavConfirm": "Enter",
+        "NavCancel": "Escape",
+        "PageUp": "PageUp",
+        "PageDown": "PageDown",
+        "ChatSubmit": "Enter",
+        "ChatExit": "Escape",
+        "ChatBackspace": "Backspace",
+        "FishingHook": "Enter",
+        "FishingReelLeft": "ArrowLeft",
+        "FishingReelRight": "ArrowRight",
+        "FishingCancel": "Escape"
+      },
+      "compact1": {
+        "MoveForward": "KeyW",
+        "MoveBackward": "KeyS",
+        "TurnLeft": "KeyA",
+        "TurnRight": "KeyD",
+        "RotateLeft": "KeyQ",
+        "RotateRight": "KeyE",
+        "CameraPitchUp": "ArrowUp",
+        "CameraPitchDown": "ArrowDown",
+        "CameraYawLeft": "ArrowLeft",
+        "CameraYawRight": "ArrowRight"
+      },
+      "compact2": {
+        "FishingReelLeft": "Numpad4",
+        "FishingReelRight": "Numpad6",
+        "MoveForward": "KeyW",
+        "MoveBackward": "KeyS",
+        "TurnLeft": "KeyA",
+        "TurnRight": "KeyD",
+        "RotateLeft": "KeyQ",
+        "RotateRight": "KeyE",
+        "CameraPitchUp": "ArrowUp",
+        "CameraPitchDown": "ArrowDown",
+        "CameraYawLeft": "ArrowLeft",
+        "CameraYawRight": "ArrowRight"
+      },
+      "standard": {
+        "MoveForward": "Numpad8",
+        "MoveBackward": "Numpad2",
+        "TurnLeft": "Numpad4",
+        "TurnRight": "Numpad6",
+        "CameraPitchUp": "ArrowUp",
+        "CameraPitchDown": "ArrowDown",
+        "CameraYawLeft": "ArrowLeft",
+        "CameraYawRight": "ArrowRight",
+        "ToggleAutorun": "Numpad7",
+        "SelectActiveWindow": "NumpadAdd"
+      }
+    },
+    "gamepad_default_buttons": {
+      "Confirm": "South",
+      "Cancel": "East",
+      "MainMenu": "West",
+      "ActiveWindow": "North",
+      "Autorun": "LeftTrigger",
+      "Screenshot": "RightTrigger",
+      "CtrlMacroBar": "LeftTrigger2",
+      "OpenChat": "RightTrigger2",
+      "HealLock": "LeftThumb",
+      "ViewToggle": "RightThumb",
+      "HideWindows": "Select",
+      "Logout": "Start"
+    },
+    "custom_factory": "compact2",
+    "sources": {
+      "kuluu-render/src/keybinds/mod.rs": "79a5ff530dae3e6f90a9416026cc7ca2d92810ba4961c56908fcaafc918cbca6",
+      "kuluu-render/src/keybinds/presets.rs": "810060dedf851947ca040fc505b2e8a06c5c3c111012df5bc7503ce754a217a4",
+      "kuluu-render/src/keybinds/pad.rs": "8df4089f96bcf75ba9d0b679b26ffd053c04c8262a4d160751b690f59404c18d"
+    },
+    "scope": "Action enums and factory mappings. Runtime dispatch, custom files, mouse, axes and hardcoded shortcuts require separate checks."
+  },
+  "unreconciled": [
+    "Complete original keyboard assignments for Standard, Compact 1 and Compact 2, including modifiers and edit modes.",
+    "Full physical gamepad assignments, axes, hotplug, mouse controls, focus and remapping.",
+    "Hardcoded shortcuts outside native binding enums.",
+    "Probe key delivery alone establishes no player-visible action. A nonresponse needs a defined context and a captured comparison."
+  ]
+}

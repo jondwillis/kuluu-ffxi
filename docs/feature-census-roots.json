@@ -1,0 +1,255 @@
+{
+  "bead": "kuluu-next-f6s0.1",
+  "schema_version": 1,
+  "scope": "Commands row identities and order in two captured contexts. Family evidence can cover a different entry path.",
+  "tolerance": "Exact page, order and label. Context substitution must occupy page 1 row 12. No appearance or duration gate in this index.",
+  "reference_identity": "artifacts/fidelity-survey-20261104/journals-reference/identity.json",
+  "effective_settings": "artifacts/fidelity-survey-20261104/journals-reference/effective-settings.json",
+  "hash_manifest": "artifacts/fidelity-survey-20261104/journals-reference/hashes.json",
+  "world_page_evidence": [
+    "artifacts/fidelity-survey-20261104/journals-reference/01-root.png",
+    "artifacts/fidelity-survey-20261104/journals-reference/02-page2.png"
+  ],
+  "native_crosswalk": "docs/ui-menu-inventory.md",
+  "limits": "A null family_evidence means only the label was indexed here. Linked evidence establishes only its own scenarios. Native status in the crosswalk is dated.",
+  "entries": [
+    {
+      "id": "root.status",
+      "page": 1,
+      "row": 1,
+      "label": "Status",
+      "context": "outdoors",
+      "family_evidence": "artifacts/zdd9-status-20261030",
+      "selected_build_row": "frame-confirmed"
+    },
+    {
+      "id": "root.equipment",
+      "page": 1,
+      "row": 2,
+      "label": "Equipment",
+      "context": "outdoors",
+      "family_evidence": "docs/equipment-list.md",
+      "selected_build_row": "frame-confirmed"
+    },
+    {
+      "id": "root.magic",
+      "page": 1,
+      "row": 3,
+      "label": "Magic",
+      "context": "outdoors",
+      "family_evidence": "docs/trust-context-observations.json",
+      "selected_build_row": "frame-confirmed"
+    },
+    {
+      "id": "root.items",
+      "page": 1,
+      "row": 4,
+      "label": "Items",
+      "context": "outdoors",
+      "family_evidence": "artifacts/zdd19-items-20261031/findings.md",
+      "selected_build_row": "frame-confirmed"
+    },
+    {
+      "id": "root.synthesis",
+      "page": 1,
+      "row": 5,
+      "label": "Synthesis",
+      "context": "outdoors",
+      "family_evidence": "artifacts/fidelity-survey-20261104/remaining-roots-reference/observable-spec.json",
+      "selected_build_row": "frame-confirmed"
+    },
+    {
+      "id": "root.abilities",
+      "page": 1,
+      "row": 6,
+      "label": "Abilities",
+      "context": "outdoors",
+      "family_evidence": "docs/mighty-strikes-menu-observations.json",
+      "selected_build_row": "frame-confirmed"
+    },
+    {
+      "id": "root.party",
+      "page": 1,
+      "row": 7,
+      "label": "Party",
+      "context": "outdoors",
+      "family_evidence": "artifacts/ui-menu-audit-20261028/09-party.png",
+      "selected_build_row": "frame-confirmed"
+    },
+    {
+      "id": "root.trade",
+      "page": 1,
+      "row": 8,
+      "label": "Trade",
+      "context": "outdoors",
+      "family_evidence": "artifacts/zdd21-player-trade-20261031/findings.md",
+      "selected_build_row": "frame-confirmed"
+    },
+    {
+      "id": "root.search",
+      "page": 1,
+      "row": 9,
+      "label": "Search",
+      "context": "outdoors",
+      "family_evidence": "artifacts/fidelity-survey-20261104/search-query-reference/observable-spec.json",
+      "selected_build_row": "frame-confirmed"
+    },
+    {
+      "id": "root.linkshell",
+      "page": 1,
+      "row": 10,
+      "label": "Linkshell",
+      "context": "outdoors",
+      "family_evidence": "artifacts/fidelity-survey-20261104/remaining-roots-reference/observable-spec.json",
+      "selected_build_row": "frame-confirmed"
+    },
+    {
+      "id": "root.region-info",
+      "page": 1,
+      "row": 11,
+      "label": "Region Info",
+      "context": "outdoors",
+      "family_evidence": "artifacts/fidelity-survey-20261104/region-bazaar-reference/observable-spec.json",
+      "selected_build_row": "frame-confirmed"
+    },
+    {
+      "id": "root.map",
+      "page": 1,
+      "row": 12,
+      "label": "Map",
+      "context": "outdoors",
+      "family_evidence": null,
+      "selected_build_row": "frame-confirmed"
+    },
+    {
+      "id": "root.missions",
+      "page": 2,
+      "row": 1,
+      "label": "Missions",
+      "context": "outdoors",
+      "family_evidence": "artifacts/fidelity-survey-20261104/journals-reference/observable-spec.json",
+      "selected_build_row": "historical-only"
+    },
+    {
+      "id": "root.quests",
+      "page": 2,
+      "row": 2,
+      "label": "Quests",
+      "context": "outdoors",
+      "family_evidence": "artifacts/fidelity-survey-20261104/journals-reference/observable-spec.json",
+      "selected_build_row": "historical-only"
+    },
+    {
+      "id": "root.key-items",
+      "page": 2,
+      "row": 3,
+      "label": "Key Items",
+      "context": "outdoors",
+      "family_evidence": "docs/key-item-observations.md",
+      "selected_build_row": "historical-only"
+    },
+    {
+      "id": "root.view-house",
+      "page": 2,
+      "row": 4,
+      "label": "View House",
+      "context": "outdoors",
+      "family_evidence": "docs/view-house-container-observations.json",
+      "selected_build_row": "historical-only"
+    },
+    {
+      "id": "root.bazaar",
+      "page": 2,
+      "row": 5,
+      "label": "Bazaar",
+      "context": "outdoors",
+      "family_evidence": "artifacts/fidelity-survey-20261104/region-bazaar-reference/observable-spec.json",
+      "selected_build_row": "historical-only"
+    },
+    {
+      "id": "root.macros",
+      "page": 2,
+      "row": 6,
+      "label": "Macros",
+      "context": "outdoors",
+      "family_evidence": "artifacts/zdd8-macros-20261031/findings.md",
+      "selected_build_row": "historical-only"
+    },
+    {
+      "id": "root.config",
+      "page": 2,
+      "row": 7,
+      "label": "Config",
+      "context": "outdoors",
+      "family_evidence": "artifacts/rmo-config-20261030/findings.md",
+      "selected_build_row": "historical-only"
+    },
+    {
+      "id": "root.help-desk",
+      "page": 2,
+      "row": 8,
+      "label": "Help Desk",
+      "context": "outdoors",
+      "family_evidence": "artifacts/fidelity-survey-20261104/remaining-roots-reference/observable-spec.json",
+      "selected_build_row": "historical-only"
+    },
+    {
+      "id": "root.current-time",
+      "page": 2,
+      "row": 9,
+      "label": "Current Time",
+      "context": "outdoors",
+      "family_evidence": null,
+      "selected_build_row": "historical-only"
+    },
+    {
+      "id": "root.communication",
+      "page": 2,
+      "row": 10,
+      "label": "Communication",
+      "context": "outdoors",
+      "family_evidence": null,
+      "selected_build_row": "historical-only"
+    },
+    {
+      "id": "root.shut-down",
+      "page": 2,
+      "row": 11,
+      "label": "Shut Down",
+      "context": "outdoors",
+      "family_evidence": null,
+      "selected_build_row": "historical-only"
+    },
+    {
+      "id": "root.log-out",
+      "page": 2,
+      "row": 12,
+      "label": "Log Out",
+      "context": "outdoors",
+      "family_evidence": null,
+      "selected_build_row": "historical-only"
+    },
+    {
+      "id": "root.mog-house",
+      "page": 1,
+      "row": 12,
+      "label": "Mog House",
+      "context": "own Mog House",
+      "family_evidence": "artifacts/fidelity-survey-20261104/viewhouse-inside-reference/observable-spec.json",
+      "row_evidence": "artifacts/fidelity-survey-20261104/moghouse-root-context/reference-observable-spec.json",
+      "selected_build_row": "historical-only"
+    }
+  ],
+  "selected_build_check": {
+    "game_version": "30261006_0",
+    "dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "source_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "frame": "build/reference-october-menu.png",
+    "frame_sha256": "72993860cfc73cfa27b113f26b82b0586b8f0e1b25bf2b5da71b0756304e9723",
+    "state": "build/reference-october-menu-state.json",
+    "fixture": "Shadecheck in Selbina. Outdoor page one, Status highlighted.",
+    "settings_limits": "Migration smoke under isolated baseline settings. Complete effective Advanced values remain unverified.",
+    "matched": "Exact labels and ordering for all twelve outdoor page-one rows.",
+    "open": "Outdoor page two, own-house substitution, activation and every family-specific contract."
+  }
+}

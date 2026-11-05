@@ -1,0 +1,850 @@
+{
+  "version": 1,
+  "bead": "kuluu-next-f6s0.1",
+  "scope": "Visible English Config rows in the eight named historical frames. Source-family navigation evidence is linked separately.",
+  "entry": "World Commands, page 2, row 7, Config.",
+  "sources": {
+    "categories": {
+      "path": "artifacts/rmo-config-20261030/06-config-settled.png",
+      "sha256": "4ea62dc8c4b217bcd10379429eb4db0ad09abfe3c1cbfea75bbd790dac07dc4d"
+    },
+    "gameplay": {
+      "path": "artifacts/rmo-config-20261030/22-gameplay-settled.png",
+      "sha256": "861e628ff30a189a5051493322764e6efa9a670178db198226c80afea1ec5f1f"
+    },
+    "misc-2": {
+      "path": "artifacts/fishing-direction-reference-20261105/reference/05-misc2.png",
+      "sha256": "b516e953f824181f1b7c672b5e5f1c95c1effe2e2ae8e81ef45cb56f716fee60"
+    },
+    "mouse-cam": {
+      "path": "artifacts/mouse-ui-20261102/reference-mouse-cam-initial.png",
+      "sha256": "f1adc567492cbe7bb578bb0bfb835f6ccde8a6683e16a8f3e769321cbe17a818"
+    },
+    "global": {
+      "path": "artifacts/mouse-ui-20261102/reference-edge-axis-global.png",
+      "sha256": "24dd3cebd095eb02679d9faf09042343f24e3847899c5afd22f8f6c8095a3b34"
+    },
+    "advanced": {
+      "path": "artifacts/hud-baseline-20261028/reference-baseline-profile/config-advanced.png",
+      "sha256": "c0fcdbe83f003177913198edd214ef24f574e7521879fd063b5743932c2ee862"
+    },
+    "graphics": {
+      "path": "artifacts/hud-baseline-20261028/reference-baseline-profile/advanced-graphics.png",
+      "sha256": "689131fdd23818a86e82252d610230f026ddad7aa385f8feffb48dfb91e8efd8"
+    },
+    "interface": {
+      "path": "artifacts/hud-baseline-20261028/reference-baseline-profile/advanced-interface.png",
+      "sha256": "3b72d6840451ce8a2824c288607221f61e19e498d41fc0762e6731a7d8613168"
+    }
+  },
+  "identity": {
+    "selected_build": "reference/baseline.json",
+    "basis": "These frames precede selection of 30261006_0. Confirm row identities, options, effects and branches on the selected build.",
+    "categories_and_gameplay": {
+      "report": "artifacts/rmo-config-20261030/findings.md",
+      "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+      "profile": "Requested baseline. This report omits effective addon, font, override, executable and game hashes. Use for historical enumeration."
+    },
+    "misc-2": {
+      "report": "docs/fishing-direction-live-observations.json",
+      "identity_section": "identity",
+      "settings_section": "settings_provenance",
+      "scenario": "Muted Cleanup. Compact 2 underlined in the fishing session."
+    },
+    "mouse-cam_and_global": {
+      "scenario": "Readability in outdoor field. Use these images for field enumeration.",
+      "settings_evidence": "artifacts/mouse-ui-20261102/reference-edge-axis-provenance.json",
+      "limit": "The retained edge trial logged selected graphics values. Per-frame executable, asset, overlay and addon identity require reconciliation."
+    },
+    "advanced": {
+      "report": "docs/hud-reference-baseline.md",
+      "section": "Revalidation with reference enhancements disabled",
+      "scenario": "Launchtwo. Baseline launcher, bundled textures disabled and empty overrides. Row visibility depends on port build."
+    }
+  },
+  "observed_navigation": [
+    {
+      "scenario": "Activate Config from its world row.",
+      "result": "The Config panel opens on Gameplay. Down wraps from Advanced to Gameplay. Up wraps from Gameplay to Advanced. Escape returns to Config in Commands.",
+      "trace": "artifacts/rmo-config-20261030/actions.jsonl"
+    },
+    {
+      "scenario": "Activate Gameplay, navigate down eight fields, then press Escape.",
+      "result": "Game Settings opens at left. Categories stay at right. Down wraps. Escape restores focus to Gameplay.",
+      "trace": "artifacts/rmo-config-20261030/actions.jsonl"
+    },
+    {
+      "scenario": "Inspect the Gameplay Inventory Sort row while its current value is OFF.",
+      "result": "The field cursor can point to the first option while the second carries the current-value underline.",
+      "evidence": "artifacts/rmo-config-20261030/36-gp-settled.png"
+    }
+  ],
+  "comparison": {
+    "future_check": "Match labels, order, option sets, parent retained on open, wrap, selected state and return focus exactly. Compare only corresponding profiles and scenarios.",
+    "limits": "Field visibility establishes choices. Changes, timing, persistence, host program launch and game effects require their own observed trials. Slider pictures supply no numeric step counts.",
+    "native_evidence": "docs/ui-menu-inventory.md",
+    "native_scope": "The existing rmo.1 comparison covers the category shell. Native field implementation and paired checks remain independent."
+  },
+  "categories": [
+    {
+      "id": "config.gameplay",
+      "label": "Gameplay",
+      "row": 1,
+      "source": "categories",
+      "origin": "original Config",
+      "children": "visible rows indexed"
+    },
+    {
+      "id": "config.chat-filters",
+      "label": "Chat Filters",
+      "row": 2,
+      "source": "categories",
+      "origin": "original Config",
+      "children": "interior outside frame set"
+    },
+    {
+      "id": "config.font-colors",
+      "label": "Font Colors",
+      "row": 3,
+      "source": "categories",
+      "origin": "original Config",
+      "children": "interior outside frame set"
+    },
+    {
+      "id": "config.windows",
+      "label": "Windows",
+      "row": 4,
+      "source": "categories",
+      "origin": "original Config",
+      "children": "interior outside frame set"
+    },
+    {
+      "id": "config.log",
+      "label": "Log",
+      "row": 5,
+      "source": "categories",
+      "origin": "original Config",
+      "children": "interior outside frame set"
+    },
+    {
+      "id": "config.misc",
+      "label": "Misc.",
+      "row": 6,
+      "source": "categories",
+      "origin": "original Config",
+      "children": "interior outside frame set"
+    },
+    {
+      "id": "config.misc-2",
+      "label": "Misc. 2",
+      "row": 7,
+      "source": "categories",
+      "origin": "original Config",
+      "children": "visible rows indexed"
+    },
+    {
+      "id": "config.misc-3",
+      "label": "Misc. 3",
+      "row": 8,
+      "source": "categories",
+      "origin": "original Config",
+      "children": "interior outside frame set"
+    },
+    {
+      "id": "config.misc-4",
+      "label": "Misc. 4",
+      "row": 9,
+      "source": "categories",
+      "origin": "original Config",
+      "children": "interior outside frame set"
+    },
+    {
+      "id": "config.effects",
+      "label": "Effects",
+      "row": 10,
+      "source": "categories",
+      "origin": "original Config",
+      "children": "interior outside frame set"
+    },
+    {
+      "id": "config.mouse-cam",
+      "label": "Mouse/Cam.",
+      "row": 11,
+      "source": "categories",
+      "origin": "original Config",
+      "children": "visible rows indexed"
+    },
+    {
+      "id": "config.global",
+      "label": "Global",
+      "row": 12,
+      "source": "categories",
+      "origin": "original Config",
+      "children": "visible rows indexed"
+    },
+    {
+      "id": "config.gamepad",
+      "label": "Gamepad",
+      "row": 13,
+      "source": "categories",
+      "origin": "original Config",
+      "children": "interior outside frame set"
+    },
+    {
+      "id": "config.advanced",
+      "label": "Advanced",
+      "row": 14,
+      "source": "categories",
+      "origin": "port extension",
+      "children": "visible rows indexed"
+    },
+    {
+      "id": "config.advanced.display",
+      "label": "Display",
+      "row": 1,
+      "source": "advanced",
+      "origin": "port extension",
+      "children": "interior outside frame set"
+    },
+    {
+      "id": "config.advanced.graphics",
+      "label": "Graphics",
+      "row": 2,
+      "source": "advanced",
+      "origin": "port extension",
+      "children": "visible rows indexed"
+    },
+    {
+      "id": "config.advanced.shadows",
+      "label": "Shadows",
+      "row": 3,
+      "source": "advanced",
+      "origin": "port extension",
+      "children": "interior outside frame set"
+    },
+    {
+      "id": "config.advanced.lighting",
+      "label": "Lighting",
+      "row": 4,
+      "source": "advanced",
+      "origin": "port extension",
+      "children": "interior outside frame set"
+    },
+    {
+      "id": "config.advanced.atmosphere",
+      "label": "Atmosphere",
+      "row": 5,
+      "source": "advanced",
+      "origin": "port extension",
+      "children": "interior outside frame set"
+    },
+    {
+      "id": "config.advanced.water",
+      "label": "Water",
+      "row": 6,
+      "source": "advanced",
+      "origin": "port extension",
+      "children": "interior outside frame set"
+    },
+    {
+      "id": "config.advanced.legacy",
+      "label": "Legacy",
+      "row": 7,
+      "source": "advanced",
+      "origin": "port extension",
+      "children": "interior outside frame set"
+    },
+    {
+      "id": "config.advanced.interface",
+      "label": "Interface",
+      "row": 8,
+      "source": "advanced",
+      "origin": "port extension",
+      "children": "visible rows indexed"
+    },
+    {
+      "id": "config.advanced.addons",
+      "label": "Addons",
+      "row": 9,
+      "source": "advanced",
+      "origin": "port extension",
+      "children": "interior outside frame set"
+    }
+  ],
+  "fields": [
+    {
+      "id": "config.gameplay.controls-auto-target-during-battle",
+      "group": "Controls",
+      "label": "Auto-target during battle",
+      "source": "gameplay",
+      "origin": "original Config",
+      "visible_choices": [
+        "ON",
+        "OFF"
+      ],
+      "displayed": "ON"
+    },
+    {
+      "id": "config.gameplay.sound-sound-effects-volume",
+      "group": "Sound",
+      "label": "Sound Effects Volume",
+      "source": "gameplay",
+      "origin": "original Config",
+      "visible_range": [
+        "Min",
+        "Max"
+      ],
+      "displayed": "maximum"
+    },
+    {
+      "id": "config.gameplay.sound-music-volume",
+      "group": "Sound",
+      "label": "Music Volume",
+      "source": "gameplay",
+      "origin": "original Config",
+      "visible_range": [
+        "Min",
+        "Max"
+      ],
+      "displayed": "maximum"
+    },
+    {
+      "id": "config.gameplay.gamma-adjustment-r",
+      "group": "Gamma Adjustment",
+      "label": "R",
+      "source": "gameplay",
+      "origin": "original Config",
+      "visible_range": [
+        "Min",
+        "Max"
+      ],
+      "displayed": "near midpoint"
+    },
+    {
+      "id": "config.gameplay.gamma-adjustment-g",
+      "group": "Gamma Adjustment",
+      "label": "G",
+      "source": "gameplay",
+      "origin": "original Config",
+      "visible_range": [
+        "Min",
+        "Max"
+      ],
+      "displayed": "near midpoint"
+    },
+    {
+      "id": "config.gameplay.gamma-adjustment-b",
+      "group": "Gamma Adjustment",
+      "label": "B",
+      "source": "gameplay",
+      "origin": "original Config",
+      "visible_range": [
+        "Min",
+        "Max"
+      ],
+      "displayed": "near midpoint"
+    },
+    {
+      "id": "config.gameplay.inventory-sort",
+      "group": "Inventory",
+      "label": "Sort",
+      "source": "gameplay",
+      "origin": "original Config",
+      "visible_choices": [
+        "ON",
+        "OFF"
+      ],
+      "displayed": "OFF"
+    },
+    {
+      "id": "config.gameplay.inventory-type",
+      "group": "Inventory",
+      "label": "Type",
+      "source": "gameplay",
+      "origin": "original Config",
+      "visible_choices": [
+        "Type 1",
+        "Type 2"
+      ],
+      "displayed": "Type 1"
+    },
+    {
+      "id": "config.misc-2.clipping-plane",
+      "group": "",
+      "label": "Clipping Plane",
+      "source": "misc-2",
+      "origin": "original Config",
+      "visible_range": [
+        "Min",
+        "Max"
+      ],
+      "displayed": "maximum"
+    },
+    {
+      "id": "config.misc-2.footstep-effects",
+      "group": "",
+      "label": "Footstep Effects",
+      "source": "misc-2",
+      "origin": "original Config",
+      "visible_choices": [
+        "ON",
+        "OFF"
+      ],
+      "displayed": "ON"
+    },
+    {
+      "id": "config.misc-2.animation-frame-rate",
+      "group": "",
+      "label": "Animation Frame Rate",
+      "source": "misc-2",
+      "origin": "original Config",
+      "visible_range": [
+        "Min",
+        "Max"
+      ],
+      "displayed": "maximum"
+    },
+    {
+      "id": "config.misc-2.keyboard-size",
+      "group": "",
+      "label": "Keyboard Size",
+      "source": "misc-2",
+      "origin": "original Config",
+      "visible_choices": [
+        "Full",
+        "Compact 1",
+        "Compact 2"
+      ],
+      "displayed": "Compact 2"
+    },
+    {
+      "id": "config.misc-2.background-aspect-ratio",
+      "group": "",
+      "label": "Background Aspect Ratio",
+      "source": "misc-2",
+      "origin": "original Config",
+      "visible_range": [
+        "Min",
+        "Max"
+      ],
+      "displayed": "16:9"
+    },
+    {
+      "id": "config.misc-2.key-assignment",
+      "group": "",
+      "label": "Key Assignment",
+      "source": "misc-2",
+      "origin": "original Config",
+      "visible_choices": [
+        "Movement",
+        "Commands",
+        "Default"
+      ]
+    },
+    {
+      "id": "config.misc-2.macro-palette-size",
+      "group": "",
+      "label": "Macro Palette Size",
+      "source": "misc-2",
+      "origin": "original Config",
+      "visible_choices": [
+        "Full",
+        "Compact"
+      ],
+      "displayed": "Full"
+    },
+    {
+      "id": "config.misc-2.macro-palette-position",
+      "group": "",
+      "label": "Macro Palette Position",
+      "source": "misc-2",
+      "origin": "original Config",
+      "visible_choices": [
+        "Dynamic",
+        "Static"
+      ],
+      "displayed": "Dynamic"
+    },
+    {
+      "id": "config.mouse-cam.mouse-control",
+      "group": "",
+      "label": "Mouse Control",
+      "source": "mouse-cam",
+      "origin": "original Config",
+      "visible_choices": [
+        "Type 1",
+        "Type 2"
+      ],
+      "displayed": "Type 1"
+    },
+    {
+      "id": "config.mouse-cam.screen-edge-panning",
+      "group": "",
+      "label": "Screen Edge Panning",
+      "source": "mouse-cam",
+      "origin": "original Config",
+      "visible_choices": [
+        "ON",
+        "OFF"
+      ],
+      "displayed": "OFF"
+    },
+    {
+      "id": "config.mouse-cam.camera-view",
+      "group": "",
+      "label": "Camera View",
+      "source": "mouse-cam",
+      "origin": "original Config",
+      "visible_choices": [
+        "Normal",
+        "Chase Cam"
+      ],
+      "displayed": "Normal"
+    },
+    {
+      "id": "config.mouse-cam.third-person-camera-y-axis",
+      "group": "Third-Person Camera",
+      "label": "Y Axis",
+      "source": "mouse-cam",
+      "origin": "original Config",
+      "visible_choices": [
+        "Normal",
+        "Inverted"
+      ],
+      "displayed": "Inverted"
+    },
+    {
+      "id": "config.mouse-cam.third-person-camera-x-axis",
+      "group": "Third-Person Camera",
+      "label": "X Axis",
+      "source": "mouse-cam",
+      "origin": "original Config",
+      "visible_choices": [
+        "Normal",
+        "Inverted"
+      ],
+      "displayed": "Inverted"
+    },
+    {
+      "id": "config.mouse-cam.first-person-camera-y-axis",
+      "group": "First-Person Camera",
+      "label": "Y Axis",
+      "source": "mouse-cam",
+      "origin": "original Config",
+      "visible_choices": [
+        "Normal",
+        "Inverted"
+      ],
+      "displayed": "Normal"
+    },
+    {
+      "id": "config.mouse-cam.first-person-camera-x-axis",
+      "group": "First-Person Camera",
+      "label": "X Axis",
+      "source": "mouse-cam",
+      "origin": "original Config",
+      "visible_choices": [
+        "Normal",
+        "Inverted"
+      ],
+      "displayed": "Normal"
+    },
+    {
+      "id": "config.global.language-filter-chat-language-filter",
+      "group": "Language Filter",
+      "label": "Chat Language Filter",
+      "source": "global",
+      "origin": "original Config",
+      "visible_choices": [
+        "ON",
+        "OFF"
+      ],
+      "displayed": "ON"
+    },
+    {
+      "id": "config.global.auto-disconnect-idle-time-min-until-auto-disconnect",
+      "group": "Auto-Disconnect",
+      "label": "Idle time (min.) until auto-disconnect",
+      "source": "global",
+      "origin": "original Config",
+      "visible_choices": [
+        "10",
+        "20",
+        "30",
+        "40",
+        "50",
+        "60",
+        "OFF"
+      ],
+      "displayed": "OFF"
+    },
+    {
+      "id": "config.advanced.graphics.quality-overall-quality",
+      "group": "Quality",
+      "label": "Overall Quality",
+      "source": "graphics",
+      "origin": "port extension",
+      "visible_choices": [
+        "Low",
+        "Medium",
+        "Max",
+        "Custom"
+      ],
+      "displayed": "Custom"
+    },
+    {
+      "id": "config.advanced.graphics.quality-renderer",
+      "group": "Quality",
+      "label": "Renderer",
+      "source": "graphics",
+      "origin": "port extension",
+      "visible_choices": [
+        "Per Pixel",
+        "Per Vertex",
+        "Legacy"
+      ],
+      "displayed": "Legacy"
+    },
+    {
+      "id": "config.advanced.graphics.quality-anti-aliasing",
+      "group": "Quality",
+      "label": "Anti-Aliasing",
+      "source": "graphics",
+      "origin": "port extension",
+      "visible_choices": [
+        "Off",
+        "FXAA"
+      ],
+      "displayed": "Off"
+    },
+    {
+      "id": "config.advanced.graphics.quality-texture-filtering",
+      "group": "Quality",
+      "label": "Texture Filtering",
+      "source": "graphics",
+      "origin": "port extension",
+      "visible_choices": [
+        "Off",
+        "4x",
+        "8x",
+        "16x"
+      ],
+      "displayed": "Off"
+    },
+    {
+      "id": "config.advanced.graphics.quality-sharpening",
+      "group": "Quality",
+      "label": "Sharpening",
+      "source": "graphics",
+      "origin": "port extension",
+      "visible_range": [
+        "Min",
+        "Max"
+      ]
+    },
+    {
+      "id": "config.advanced.graphics.color-high-dynamic-range",
+      "group": "Color",
+      "label": "High Dynamic Range",
+      "source": "graphics",
+      "origin": "port extension",
+      "visible_choices": [
+        "ON",
+        "OFF"
+      ],
+      "displayed": "OFF"
+    },
+    {
+      "id": "config.advanced.graphics.color-tone-mapping",
+      "group": "Color",
+      "label": "Tone Mapping",
+      "source": "graphics",
+      "origin": "port extension",
+      "visible_choices": [
+        "Neutral",
+        "Soft",
+        "Film"
+      ],
+      "displayed": "Neutral"
+    },
+    {
+      "id": "config.advanced.graphics.color-exposure",
+      "group": "Color",
+      "label": "Exposure",
+      "source": "graphics",
+      "origin": "port extension",
+      "visible_range": [
+        "Min",
+        "Max"
+      ]
+    },
+    {
+      "id": "config.advanced.graphics.color-color-grading",
+      "group": "Color",
+      "label": "Color Grading",
+      "source": "graphics",
+      "origin": "port extension",
+      "visible_range": [
+        "Min",
+        "Max"
+      ]
+    },
+    {
+      "id": "config.advanced.graphics.color-saturation",
+      "group": "Color",
+      "label": "Saturation",
+      "source": "graphics",
+      "origin": "port extension",
+      "visible_range": [
+        "Min",
+        "Max"
+      ]
+    },
+    {
+      "id": "config.advanced.graphics.color-contrast",
+      "group": "Color",
+      "label": "Contrast",
+      "source": "graphics",
+      "origin": "port extension",
+      "visible_range": [
+        "Min",
+        "Max"
+      ]
+    },
+    {
+      "id": "config.advanced.graphics.world-detail-draw-distance",
+      "group": "World Detail",
+      "label": "Draw Distance",
+      "source": "graphics",
+      "origin": "port extension",
+      "visible_range": [
+        "Min",
+        "Max"
+      ]
+    },
+    {
+      "id": "config.advanced.graphics.world-detail-character-distance",
+      "group": "World Detail",
+      "label": "Character Distance",
+      "source": "graphics",
+      "origin": "port extension",
+      "visible_range": [
+        "Min",
+        "Max"
+      ]
+    },
+    {
+      "id": "config.advanced.interface.nameplates-shape",
+      "group": "Nameplates",
+      "label": "Shape",
+      "source": "interface",
+      "origin": "port extension",
+      "visible_choices": [
+        "Fixed",
+        "Stretched"
+      ],
+      "displayed": "Stretched"
+    },
+    {
+      "id": "config.advanced.interface.nameplates-size",
+      "group": "Nameplates",
+      "label": "Size",
+      "source": "interface",
+      "origin": "port extension",
+      "visible_range": [
+        "Min",
+        "Max"
+      ]
+    },
+    {
+      "id": "config.advanced.interface.menus-content-trust",
+      "group": "Menus: Content",
+      "label": "Trust",
+      "source": "interface",
+      "origin": "port extension",
+      "visible_choices": [
+        "Show",
+        "Hide"
+      ],
+      "displayed": "Show"
+    },
+    {
+      "id": "config.advanced.interface.menus-content-mounts",
+      "group": "Menus: Content",
+      "label": "Mounts",
+      "source": "interface",
+      "origin": "port extension",
+      "visible_choices": [
+        "Show",
+        "Hide"
+      ],
+      "displayed": "Show"
+    },
+    {
+      "id": "config.advanced.interface.menus-content-geomancy",
+      "group": "Menus: Content",
+      "label": "Geomancy",
+      "source": "interface",
+      "origin": "port extension",
+      "visible_choices": [
+        "Show",
+        "Hide"
+      ],
+      "displayed": "Show"
+    },
+    {
+      "id": "config.advanced.interface.menus-status-pages-master-levels",
+      "group": "Menus: Status Pages",
+      "label": "Master Levels",
+      "source": "interface",
+      "origin": "port extension",
+      "visible_choices": [
+        "Show",
+        "Hide"
+      ],
+      "displayed": "Show"
+    },
+    {
+      "id": "config.advanced.interface.menus-status-pages-unity",
+      "group": "Menus: Status Pages",
+      "label": "Unity",
+      "source": "interface",
+      "origin": "port extension",
+      "visible_choices": [
+        "Show",
+        "Hide"
+      ],
+      "displayed": "Show"
+    },
+    {
+      "id": "config.advanced.interface.menus-status-pages-job-points",
+      "group": "Menus: Status Pages",
+      "label": "Job Points",
+      "source": "interface",
+      "origin": "port extension",
+      "visible_choices": [
+        "Show",
+        "Hide"
+      ],
+      "displayed": "Show"
+    },
+    {
+      "id": "config.advanced.interface.menus-status-pages-alter-ego-points",
+      "group": "Menus: Status Pages",
+      "label": "Alter Ego Points",
+      "source": "interface",
+      "origin": "port extension",
+      "visible_choices": [
+        "Show",
+        "Hide"
+      ],
+      "displayed": "Show"
+    }
+  ],
+  "counts": {
+    "root_categories": 14,
+    "port_subcategories": 9,
+    "original_fields_in_frames": 25,
+    "port_fields_in_frames": 22
+  }
+}

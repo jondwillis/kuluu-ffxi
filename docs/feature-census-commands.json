@@ -1,0 +1,1766 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.1",
+  "scope": "Static command-name discovery. Runtime reachability, syntax, visible effects, failures and equivalence need scenario evidence.",
+  "reference": {
+    "source_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_version": "30261006_0",
+    "original_dll": "build/game-installs/30261006_0/FFXiMain.dll",
+    "sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "identity_manifest": "reference/baseline.json",
+    "runtime_settings": "Inapplicable to static binary discovery."
+  },
+  "method": "Scan the identified DLL for contiguous command-name records. Group primary table names by stored command identifier. Use first spelling as the register key.",
+  "research_record": "artifacts/f6s0-command-census/inspect.py",
+  "independent_replay": "Use MainDll::commands().entries() in ffxi-dat/src/main_dll.rs on the hash-matched original. Group returned names by ID in table order.",
+  "native_scope": {
+    "snapshot": "c7707236462b38b860f8c28191977e21d2570421",
+    "sources": [
+      "kuluu/src/view_native/slash_commands.rs",
+      "kuluu/src/view_native/command_surface.rs"
+    ],
+    "method": "Match literal Command declarations and resolve EXTENSION_HELP_NAMES. Party commands require plugin selection. Dynamic emote dispatch, chat routing and other handlers need separate inspection."
+  },
+  "counts": {
+    "primary_spellings": 277,
+    "primary_groups": 209,
+    "additional_spellings_within_groups": 68,
+    "secondary_spellings": 16,
+    "secondary_only": 1,
+    "native_retail_literal_spellings": 43,
+    "primary_groups_with_native_literal": 42,
+    "primary_groups_without_native_literal": 167,
+    "native_retail_literals_absent_from_primary": 1,
+    "native_extension_spellings_by_set": {
+      "Core": 6,
+      "Dev": 60,
+      "Agent": 6
+    }
+  },
+  "groups": [
+    {
+      "id": "command.ver",
+      "spellings": [
+        "/ver"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.say",
+      "spellings": [
+        "/say",
+        "/s"
+      ],
+      "native_literal_declarations": [
+        "/say"
+      ]
+    },
+    {
+      "id": "command.shout",
+      "spellings": [
+        "/shout",
+        "/sh"
+      ],
+      "native_literal_declarations": [
+        "/shout"
+      ]
+    },
+    {
+      "id": "command.yell",
+      "spellings": [
+        "/yell"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.tell",
+      "spellings": [
+        "/tell",
+        "/t"
+      ],
+      "native_literal_declarations": [
+        "/tell"
+      ]
+    },
+    {
+      "id": "command.party",
+      "spellings": [
+        "/party",
+        "/p"
+      ],
+      "native_literal_declarations": [
+        "/party"
+      ]
+    },
+    {
+      "id": "command.linkshell",
+      "spellings": [
+        "/linkshell",
+        "/l"
+      ],
+      "native_literal_declarations": [
+        "/linkshell"
+      ]
+    },
+    {
+      "id": "command.linkshell2",
+      "spellings": [
+        "/linkshell2",
+        "/l2"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.unity",
+      "spellings": [
+        "/unity",
+        "/u"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.assistj",
+      "spellings": [
+        "/assistj",
+        "/aj"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.assiste",
+      "spellings": [
+        "/assiste",
+        "/ae"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.emote",
+      "spellings": [
+        "/emote",
+        "/em"
+      ],
+      "native_literal_declarations": [
+        "/emote"
+      ]
+    },
+    {
+      "id": "command.chatmode",
+      "spellings": [
+        "/chatmode",
+        "/cm"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.nominate",
+      "spellings": [
+        "/nominate",
+        "/propose"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.vote",
+      "spellings": [
+        "/vote"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.volunteer",
+      "spellings": [
+        "/volunteer",
+        "/vol"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.echo",
+      "spellings": [
+        "/echo"
+      ],
+      "native_literal_declarations": [
+        "/echo"
+      ]
+    },
+    {
+      "id": "command.random",
+      "spellings": [
+        "/random"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.translate",
+      "spellings": [
+        "/translate"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.macro",
+      "spellings": [
+        "/macro"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.befriend",
+      "spellings": [
+        "/befriend"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.attack",
+      "spellings": [
+        "/attack",
+        "/a"
+      ],
+      "native_literal_declarations": [
+        "/attack"
+      ]
+    },
+    {
+      "id": "command.attackoff",
+      "spellings": [
+        "/attackoff"
+      ],
+      "native_literal_declarations": [
+        "/attackoff"
+      ]
+    },
+    {
+      "id": "command.target",
+      "spellings": [
+        "/target",
+        "/ta"
+      ],
+      "native_literal_declarations": [
+        "/target"
+      ]
+    },
+    {
+      "id": "command.targetpc",
+      "spellings": [
+        "/targetpc"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.targetnpc",
+      "spellings": [
+        "/targetnpc"
+      ],
+      "native_literal_declarations": [
+        "/targetnpc"
+      ]
+    },
+    {
+      "id": "command.targetbnpc",
+      "spellings": [
+        "/targetbnpc"
+      ],
+      "native_literal_declarations": [
+        "/targetbnpc"
+      ]
+    },
+    {
+      "id": "command.targetopp",
+      "spellings": [
+        "/targetopp"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.assist",
+      "spellings": [
+        "/assist",
+        "/as"
+      ],
+      "native_literal_declarations": [
+        "/assist"
+      ]
+    },
+    {
+      "id": "command.item",
+      "spellings": [
+        "/item"
+      ],
+      "native_literal_declarations": [
+        "/item"
+      ]
+    },
+    {
+      "id": "command.itemsearch",
+      "spellings": [
+        "/itemsearch"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.equip",
+      "spellings": [
+        "/equip"
+      ],
+      "native_literal_declarations": [
+        "/equip"
+      ]
+    },
+    {
+      "id": "command.magic",
+      "spellings": [
+        "/magic",
+        "/ma"
+      ],
+      "native_literal_declarations": [
+        "/magic"
+      ]
+    },
+    {
+      "id": "command.weaponskill",
+      "spellings": [
+        "/weaponskill",
+        "/ws"
+      ],
+      "native_literal_declarations": [
+        "/weaponskill"
+      ]
+    },
+    {
+      "id": "command.monsterskill",
+      "spellings": [
+        "/monsterskill",
+        "/ms"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.mount",
+      "spellings": [
+        "/mount",
+        "/mo"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.ninjutsu",
+      "spellings": [
+        "/ninjutsu",
+        "/nin"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.song",
+      "spellings": [
+        "/song",
+        "/so"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.jobability",
+      "spellings": [
+        "/jobability",
+        "/ja"
+      ],
+      "native_literal_declarations": [
+        "/jobability"
+      ]
+    },
+    {
+      "id": "command.pet",
+      "spellings": [
+        "/pet"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.bstpet",
+      "spellings": [
+        "/bstpet"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.recast",
+      "spellings": [
+        "/recast"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.returnfaith",
+      "spellings": [
+        "/returnfaith",
+        "/refa"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.returntrust",
+      "spellings": [
+        "/returntrust",
+        "/retr"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.heal",
+      "spellings": [
+        "/heal"
+      ],
+      "native_literal_declarations": [
+        "/heal"
+      ]
+    },
+    {
+      "id": "command.sit",
+      "spellings": [
+        "/sit"
+      ],
+      "native_literal_declarations": [
+        "/sit"
+      ]
+    },
+    {
+      "id": "command.sitchair",
+      "spellings": [
+        "/sitchair"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.jump",
+      "spellings": [
+        "/jump"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.fish",
+      "spellings": [
+        "/fish"
+      ],
+      "native_literal_declarations": [
+        "/fish"
+      ]
+    },
+    {
+      "id": "command.dig",
+      "spellings": [
+        "/dig"
+      ],
+      "native_literal_declarations": [
+        "/dig"
+      ]
+    },
+    {
+      "id": "command.help",
+      "spellings": [
+        "/help",
+        "/h"
+      ],
+      "native_literal_declarations": [
+        "/help"
+      ]
+    },
+    {
+      "id": "command.dismount",
+      "spellings": [
+        "/dismount"
+      ],
+      "native_literal_declarations": [
+        "/dismount"
+      ]
+    },
+    {
+      "id": "command.shoot",
+      "spellings": [
+        "/shoot",
+        "/range",
+        "/ra",
+        "/throw"
+      ],
+      "native_literal_declarations": [
+        "/shoot"
+      ]
+    },
+    {
+      "id": "command.check",
+      "spellings": [
+        "/check",
+        "/c"
+      ],
+      "native_literal_declarations": [
+        "/check"
+      ]
+    },
+    {
+      "id": "command.checkname",
+      "spellings": [
+        "/checkname",
+        "/cn"
+      ],
+      "native_literal_declarations": [
+        "/checkname"
+      ]
+    },
+    {
+      "id": "command.checkparam",
+      "spellings": [
+        "/checkparam"
+      ],
+      "native_literal_declarations": [
+        "/checkparam"
+      ]
+    },
+    {
+      "id": "command.logout",
+      "spellings": [
+        "/logout"
+      ],
+      "native_literal_declarations": [
+        "/logout"
+      ]
+    },
+    {
+      "id": "command.shutdown",
+      "spellings": [
+        "/shutdown"
+      ],
+      "native_literal_declarations": [
+        "/shutdown"
+      ]
+    },
+    {
+      "id": "command.search",
+      "spellings": [
+        "/search",
+        "/sea"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.friendlist",
+      "spellings": [
+        "/friendlist",
+        "/flist"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.blacklist",
+      "spellings": [
+        "/blacklist",
+        "/blist"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.mutelist",
+      "spellings": [
+        "/mutelist",
+        "/mlist"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.playtime",
+      "spellings": [
+        "/playtime",
+        "/playlog"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.clock",
+      "spellings": [
+        "/clock"
+      ],
+      "native_literal_declarations": [
+        "/clock"
+      ]
+    },
+    {
+      "id": "command.makelinkshell",
+      "spellings": [
+        "/makelinkshell",
+        "/makelinkpearl",
+        "/makeli"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.makelinkshell2",
+      "spellings": [
+        "/makelinkshell2",
+        "/makelinkpearl2",
+        "/makeli2"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.breaklinkshell",
+      "spellings": [
+        "/breaklinkshell",
+        "/breaklinkpearl",
+        "/breakli"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.keyitem",
+      "spellings": [
+        "/keyitem"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.quest",
+      "spellings": [
+        "/quest"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.mission",
+      "spellings": [
+        "/mission"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.map",
+      "spellings": [
+        "/map"
+      ],
+      "native_literal_declarations": [
+        "/map"
+      ]
+    },
+    {
+      "id": "command.regionmap",
+      "spellings": [
+        "/regionmap",
+        "/rmap"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.besiegemap",
+      "spellings": [
+        "/besiegemap",
+        "/bmap"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.campaignmap",
+      "spellings": [
+        "/campaignmap",
+        "/cmap"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.colonizationmap",
+      "spellings": [
+        "/colonizationmap",
+        "/colmap"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.supportdesk",
+      "spellings": [
+        "/supportdesk",
+        "/sd",
+        "/helpdesk"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.partycmd",
+      "spellings": [
+        "/partycmd",
+        "/pcmd"
+      ],
+      "native_literal_declarations": [
+        "/partycmd"
+      ]
+    },
+    {
+      "id": "command.alliancecmd",
+      "spellings": [
+        "/alliancecmd",
+        "/acmd"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.join",
+      "spellings": [
+        "/join"
+      ],
+      "native_literal_declarations": [
+        "/join"
+      ]
+    },
+    {
+      "id": "command.decline",
+      "spellings": [
+        "/decline"
+      ],
+      "native_literal_declarations": [
+        "/decline"
+      ]
+    },
+    {
+      "id": "command.automove",
+      "spellings": [
+        "/automove"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.follow",
+      "spellings": [
+        "/follow"
+      ],
+      "native_literal_declarations": [
+        "/follow"
+      ]
+    },
+    {
+      "id": "command.lockon",
+      "spellings": [
+        "/lockon"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.invite",
+      "spellings": [
+        "/invite",
+        "/inv"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.autogroup",
+      "spellings": [
+        "/autogroup",
+        "/ag"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.recruit",
+      "spellings": [
+        "/recruit",
+        "/rec"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.recruitlist",
+      "spellings": [
+        "/recruitlist",
+        "/rlist"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.partyrequestcmd",
+      "spellings": [
+        "/partyrequestcmd",
+        "/prcmd"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.anonymous",
+      "spellings": [
+        "/anonymous",
+        "/anon"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.displayhead",
+      "spellings": [
+        "/displayhead"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.hidefaith",
+      "spellings": [
+        "/hidefaith"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.hidetrust",
+      "spellings": [
+        "/hidetrust"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.emotefaith",
+      "spellings": [
+        "/emotefaith"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.emotetrust",
+      "spellings": [
+        "/emotetrust"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.autotarget",
+      "spellings": [
+        "/autotarget"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.online",
+      "spellings": [
+        "/online"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.away",
+      "spellings": [
+        "/away"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.hide",
+      "spellings": [
+        "/hide",
+        "/invisible"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.names",
+      "spellings": [
+        "/names"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.ignorepet",
+      "spellings": [
+        "/ignorepet"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.ignorefaith",
+      "spellings": [
+        "/ignorefaith"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.ignoretrust",
+      "spellings": [
+        "/ignoretrust"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.areaeffect",
+      "spellings": [
+        "/areaeffect",
+        "/aoe"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.partyinfo",
+      "spellings": [
+        "/partyinfo"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.bank",
+      "spellings": [
+        "/bank"
+      ],
+      "native_literal_declarations": [
+        "/bank"
+      ]
+    },
+    {
+      "id": "command.locker",
+      "spellings": [
+        "/locker"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.storage",
+      "spellings": [
+        "/storage"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.satchel",
+      "spellings": [
+        "/satchel"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.sack",
+      "spellings": [
+        "/sack"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.case",
+      "spellings": [
+        "/case"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.wardrobe",
+      "spellings": [
+        "/wardrobe"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.wardrobe2",
+      "spellings": [
+        "/wardrobe2"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.wardrobe3",
+      "spellings": [
+        "/wardrobe3"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.wardrobe4",
+      "spellings": [
+        "/wardrobe4"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.wardrobe5",
+      "spellings": [
+        "/wardrobe5"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.wardrobe6",
+      "spellings": [
+        "/wardrobe6"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.wardrobe7",
+      "spellings": [
+        "/wardrobe7"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.wardrobe8",
+      "spellings": [
+        "/wardrobe8"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.recycle",
+      "spellings": [
+        "/recycle"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.bank2",
+      "spellings": [
+        "/bank2"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.mailbox",
+      "spellings": [
+        "/mailbox",
+        "/deliverybox"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.sendpost",
+      "spellings": [
+        "/sendpost"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.layout",
+      "spellings": [
+        "/layout"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.remodel",
+      "spellings": [
+        "/remodel"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.garden",
+      "spellings": [
+        "/garden"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.furcc",
+      "spellings": [
+        "/furcc"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.layoutctrl",
+      "spellings": [
+        "/layoutctrl"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.statusparty",
+      "spellings": [
+        "/statusparty"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.focustarget",
+      "spellings": [
+        "/focustarget"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.statustimer",
+      "spellings": [
+        "/statustimer"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.groundtargetst",
+      "spellings": [
+        "/groundtargetst",
+        "/gtst"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.targetcharaeffect",
+      "spellings": [
+        "/targetcharaeffect"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.jobmasterdisp",
+      "spellings": [
+        "/jobmasterdisp"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.quarry",
+      "spellings": [
+        "/quarry"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.scout",
+      "spellings": [
+        "/scout"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.sprint",
+      "spellings": [
+        "/sprint"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.seacom",
+      "spellings": [
+        "/seacom",
+        "/sc"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.seacomup",
+      "spellings": [
+        "/seacomup",
+        "/scu"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.yellsw",
+      "spellings": [
+        "/yellsw"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.assistjsw",
+      "spellings": [
+        "/assistjsw"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.assistesw",
+      "spellings": [
+        "/assistesw"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.mentor",
+      "spellings": [
+        "/mentor"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.blockaid",
+      "spellings": [
+        "/blockaid"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.blockhelp",
+      "spellings": [
+        "/blockhelp"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.battlebgm",
+      "spellings": [
+        "/battlebgm"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.bellsw",
+      "spellings": [
+        "/bellsw"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.mutebgm",
+      "spellings": [
+        "/mutebgm"
+      ],
+      "native_literal_declarations": [
+        "/mutebgm"
+      ]
+    },
+    {
+      "id": "command.mutese",
+      "spellings": [
+        "/mutese"
+      ],
+      "native_literal_declarations": [
+        "/mutese"
+      ]
+    },
+    {
+      "id": "command.lockstyle",
+      "spellings": [
+        "/lockstyle"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.lockstyleset",
+      "spellings": [
+        "/lockstyleset"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.lastsynth",
+      "spellings": [
+        "/lastsynth"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.equipset",
+      "spellings": [
+        "/equipset"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.timestamp",
+      "spellings": [
+        "/timestamp"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.guide",
+      "spellings": [
+        "/guide"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.primer",
+      "spellings": [
+        "/primer"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.point",
+      "spellings": [
+        "/point"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.bow",
+      "spellings": [
+        "/bow"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.salute",
+      "spellings": [
+        "/salute"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.kneel",
+      "spellings": [
+        "/kneel"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.laugh",
+      "spellings": [
+        "/laugh"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.cry",
+      "spellings": [
+        "/cry"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.no",
+      "spellings": [
+        "/no"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.nod",
+      "spellings": [
+        "/nod",
+        "/yes"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.wave",
+      "spellings": [
+        "/wave"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.goodbye",
+      "spellings": [
+        "/goodbye",
+        "/farewell"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.welcome",
+      "spellings": [
+        "/welcome"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.joy",
+      "spellings": [
+        "/joy"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.cheer",
+      "spellings": [
+        "/cheer"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.clap",
+      "spellings": [
+        "/clap"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.praise",
+      "spellings": [
+        "/praise"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.smile",
+      "spellings": [
+        "/smile"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.poke",
+      "spellings": [
+        "/poke"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.slap",
+      "spellings": [
+        "/slap"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.stagger",
+      "spellings": [
+        "/stagger"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.sigh",
+      "spellings": [
+        "/sigh"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.comfort",
+      "spellings": [
+        "/comfort"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.surprised",
+      "spellings": [
+        "/surprised"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.amazed",
+      "spellings": [
+        "/amazed"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.stare",
+      "spellings": [
+        "/stare"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.blush",
+      "spellings": [
+        "/blush"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.angry",
+      "spellings": [
+        "/angry"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.disgusted",
+      "spellings": [
+        "/disgusted",
+        "/upset"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.muted",
+      "spellings": [
+        "/muted"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.doze",
+      "spellings": [
+        "/doze"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.panic",
+      "spellings": [
+        "/panic"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.grin",
+      "spellings": [
+        "/grin"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.dance",
+      "spellings": [
+        "/dance"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.dance1",
+      "spellings": [
+        "/dance1"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.dance2",
+      "spellings": [
+        "/dance2"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.dance3",
+      "spellings": [
+        "/dance3"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.dance4",
+      "spellings": [
+        "/dance4"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.think",
+      "spellings": [
+        "/think"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.fume",
+      "spellings": [
+        "/fume"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.doubt",
+      "spellings": [
+        "/doubt"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.sulk",
+      "spellings": [
+        "/sulk"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.psych",
+      "spellings": [
+        "/psych"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.huh",
+      "spellings": [
+        "/huh"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.shocked",
+      "spellings": [
+        "/shocked"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.hurray",
+      "spellings": [
+        "/hurray"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.toss",
+      "spellings": [
+        "/toss"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.bell",
+      "spellings": [
+        "/bell"
+      ],
+      "native_literal_declarations": [
+        "/bell"
+      ]
+    },
+    {
+      "id": "command.jobemote",
+      "spellings": [
+        "/jobemote"
+      ],
+      "native_literal_declarations": [
+        "/jobemote"
+      ]
+    },
+    {
+      "id": "command.aim",
+      "spellings": [
+        "/aim"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.question-mark",
+      "spellings": [
+        "/?"
+      ],
+      "native_literal_declarations": [
+        "/?"
+      ]
+    },
+    {
+      "id": "command.servmes",
+      "spellings": [
+        "/servmes",
+        "/smes"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.linkshellmes",
+      "spellings": [
+        "/linkshellmes",
+        "/lsmes"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.linkshell2mes",
+      "spellings": [
+        "/linkshell2mes",
+        "/ls2mes"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.wait",
+      "spellings": [
+        "/wait"
+      ],
+      "native_literal_declarations": []
+    },
+    {
+      "id": "command.localsettings",
+      "spellings": [
+        "/localsettings"
+      ],
+      "native_literal_declarations": []
+    }
+  ],
+  "secondary_name_sequence": {
+    "spellings": [
+      "/tell",
+      "/party",
+      "/linkshell",
+      "/linkshell2",
+      "/shout",
+      "/yell",
+      "/say",
+      "/unity",
+      "/t",
+      "/p",
+      "/l",
+      "/l2",
+      "/sh",
+      "/yl",
+      "/s",
+      "/u"
+    ],
+    "absent_from_primary": [
+      "/yl"
+    ],
+    "interpretation": "Repeated chat-channel names suggest another input context. Determine when each spelling works, particularly /yl."
+  },
+  "native_retail_literals_absent_from_primary": [
+    "/autoattack"
+  ],
+  "native_extensions": {
+    "Core": [
+      "//?",
+      "//help",
+      "//targetname",
+      "//minimap",
+      "//mm",
+      "//exit"
+    ],
+    "Dev": [
+      "//pathto",
+      "//pathtoforce",
+      "//pathtof",
+      "//warp",
+      "//zones",
+      "//navmesh",
+      "//navinfo",
+      "//whereami",
+      "//pos",
+      "//debug",
+      "//dbg",
+      "//nearby",
+      "//entities",
+      "//emotelist",
+      "//endevent",
+      "//endevt",
+      "//clearevent",
+      "//clearevt",
+      "//endcutscene",
+      "//endcs",
+      "//skipcutscene",
+      "//skipcs",
+      "//widescan",
+      "//wscan",
+      "//overlay",
+      "//actordiag",
+      "//keybinds",
+      "//keybind",
+      "//binds",
+      "//load_mmb",
+      "//loadmmb",
+      "//load_mmb_on",
+      "//loadmmbon",
+      "//load_mzb",
+      "//loadmzb",
+      "//subarea",
+      "//subareas",
+      "//fps",
+      "//capture",
+      "//screenshot",
+      "//ss",
+      "//drawdistance",
+      "//dd",
+      "//copy",
+      "//bgm",
+      "//sfx",
+      "//look",
+      "//zonegeom",
+      "//zoneline",
+      "//zonelines",
+      "//weather",
+      "//debugchat",
+      "//devhud",
+      "//netstat",
+      "//network",
+      "//noclip",
+      "//renderscale",
+      "//rscale",
+      "//lights",
+      "//lanterns"
+    ],
+    "Agent": [
+      "//cancel",
+      "//raw",
+      "//snapshot",
+      "//zonechange",
+      "//rzc",
+      "//agent"
+    ]
+  },
+  "acceptance": "For each candidate, test reachable syntax in a named scenario. Record prerequisites, visible results, invalid input, cancellation and equivalent spellings.",
+  "uncovered": "Other tables, shorter sequences, non-ASCII inputs, placeholders, macro substitutions, server commands, plugins and runtime input precedence require separate discovery."
+}
