@@ -432,9 +432,7 @@ fn handle_confirm_key(
     }
 }
 
-/// Send the confirm box's answer. Confirming with the cursor on No is the same
-/// answer as cancelling. In Sell mode the appraisal is what the player is
-/// answering; until it lands there is no price to say yes to.
+/// Confirming Cancel declines the transaction. Sell submission waits for the matching appraisal.
 fn answer_confirm(
     screen: &mut ShopScreenState,
     scene_state: &mut SceneState,
@@ -476,8 +474,7 @@ fn answer_confirm(
     }
 }
 
-/// Answer the confirm box with No: drop the quote the server parked for a sale
-/// and fall back to the list.
+/// Decline the transaction; a sale must submit its cancellation before returning to the list.
 fn decline(
     screen: &mut ShopScreenState,
     scene_state: &mut SceneState,
@@ -550,6 +547,71 @@ mod tests {
     }
 
     #[test]
+    fn default_confirmation_cancels_and_explicit_action_submits_once() {
+        let bindings = Bindings::default();
+        for mode in [ShopMode::Buy, ShopMode::Sell] {
+            for select_transaction in [false, true] {
+                let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+                let mut scene = shop_scene(231, Some(17723446));
+                scene.snapshot.shop.as_mut().unwrap().pending_sale =
+                    Some(kuluu_snapshot::ShopSale {
+                        item_index: 8,
+                        item_no: 17024,
+                        count: 1,
+                        unit_price: 17,
+                    });
+                let mut screen = ShopScreenState {
+                    mode,
+                    cursor: 3,
+                    pending_sell: Some((8, 17024, 1)),
+                    ..Default::default()
+                };
+                if mode == ShopMode::Buy {
+                    screen.stage_buy(
+                        &ShopRow {
+                            index: 0,
+                            item_no: 17024,
+                            quantity: 0,
+                            price: 74,
+                        },
+                        1,
+                    );
+                }
+                screen.enter_confirm();
+                if select_transaction {
+                    handle_confirm_key(&Key::ArrowUp, &bindings, &mut screen, &mut scene, &tx);
+                }
+                handle_confirm_key(&Key::Enter, &bindings, &mut screen, &mut scene, &tx);
+                match (mode, select_transaction) {
+                    (ShopMode::Buy, false) => {
+                        assert!(rx.try_recv().is_err(), "default Buy must cancel")
+                    }
+                    (ShopMode::Sell, false) => {
+                        assert!(matches!(rx.try_recv(), Ok(AgentCommand::ShopSellCancel)))
+                    }
+                    (ShopMode::Buy, true) => assert!(matches!(
+                        rx.try_recv(),
+                        Ok(AgentCommand::ShopBuy {
+                            shop_index: 0,
+                            qty: 1,
+                            ..
+                        })
+                    )),
+                    (ShopMode::Sell, true) => {
+                        assert!(matches!(rx.try_recv(), Ok(AgentCommand::ShopSellConfirm)))
+                    }
+                }
+                assert!(
+                    rx.try_recv().is_err(),
+                    "one answer submits at most one command"
+                );
+                assert_eq!(screen.focus, ShopFocus::List);
+                assert_eq!(screen.cursor, 3, "answer preserves the list selection");
+            }
+        }
+    }
+
+    #[test]
     fn second_stack_quantity_and_confirmation_use_its_slot() {
         let bindings = Bindings::default();
         let rows = [
@@ -594,6 +656,7 @@ mod tests {
                 ..
             })
         ));
+        handle_confirm_key(&Key::ArrowUp, &bindings, &mut screen, &mut scene, &tx);
         handle_confirm_key(&Key::Enter, &bindings, &mut screen, &mut scene, &tx);
         assert!(rx.try_recv().is_err());
         scene.snapshot.shop.as_mut().unwrap().pending_sale = Some(kuluu_snapshot::ShopSale {

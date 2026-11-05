@@ -106,7 +106,7 @@ pub enum ShopRegion {
     Menu,
     /// A drawn row of the ware list, numbered within the page.
     List,
-    /// The confirm box: slot 0 is Yes, slot 1 is No.
+    /// The confirm box: slot 0 is Buy/Sell, slot 1 is Cancel.
     Confirm,
 }
 
@@ -160,9 +160,7 @@ pub struct ShopScreenState {
     /// lands. Cleared when the snapshot's shop finally goes away.
     pub dismissed: bool,
 
-    /// Which row the confirm box's Yes/No cursor sits on. Retail's comparable
-    /// transaction confirm - the AH fee dialog - opens on Yes
-    /// (.agents/skills/retail-observe/references/auction-house.md, sell flow).
+    /// True selects Buy/Sell; false selects Cancel.
     pub confirm_yes: bool,
 }
 
@@ -184,11 +182,8 @@ impl Default for ShopScreenState {
     }
 }
 
-/// The confirm box opens on Yes. Retail's nearest observed equivalent, the
-/// Auction House fee dialog, does the same; the No default this repo uses
-/// elsewhere is for destructive prompts (Drop, Log Out), not for a transaction
-/// the player walked three menus to reach.
-pub const CONFIRM_DEFAULT_YES: bool = true;
+/// Each prompt starts on Cancel; a previous selection cannot authorize another transaction.
+pub const CONFIRM_DEFAULT_YES: bool = false;
 
 /// A purchase the player has sized but not yet confirmed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -829,15 +824,12 @@ pub(crate) fn update_shop_panel_system(
                 }
                 None => (format!("{} G", group_digits(gil)), theme::TEXT),
             },
-            // The yes/no the priced question is asking for. Retail puts this
-            // box lower-left, under the figure
-            // (.agents/skills/retail-observe/references/auction-house.md).
             ShopTextRole::ConfirmChoice(yes) => match screen.focus {
                 ShopFocus::Confirm => (
                     format!(
                         "{}{}",
                         item_ui::cursor_prefix(screen.confirm_yes == yes),
-                        if yes { "Yes" } else { "No" }
+                        if yes { screen.mode.label() } else { "Cancel" }
                     ),
                     row_color(screen.confirm_yes == yes, true),
                 ),
@@ -1055,15 +1047,6 @@ fn running_total(
     }
 }
 
-/// The confirm box's two rows, cursor on the chosen one.
-pub fn confirm_choices(yes: bool) -> String {
-    format!(
-        "{}Yes\n{}No",
-        item_ui::cursor_prefix(yes),
-        item_ui::cursor_prefix(!yes)
-    )
-}
-
 /// What the gil box is showing while a transaction is priced.
 fn confirm_total_label(mode: ShopMode) -> String {
     match mode {
@@ -1162,32 +1145,42 @@ mod tests {
             })
             .add_systems(Startup, spawn_shop_panel)
             .add_systems(Update, update_shop_panel_system);
-        for selected in [true, false] {
-            app.world_mut()
-                .resource_mut::<ShopScreenState>()
-                .confirm_yes = selected;
-            app.update();
-            let mut query = app.world_mut().query::<(&ShopText, &TextColor)>();
-            let answers: Vec<_> = query
-                .iter(app.world())
-                .filter_map(|(tag, tint)| {
-                    if let ShopTextRole::ConfirmChoice(yes) = tag.0 {
-                        Some((yes, tint.0))
-                    } else {
-                        None
-                    }
-                })
-                .collect();
-            assert_eq!(answers.len(), 2);
-            for (yes, color) in answers {
-                assert_eq!(
-                    color,
-                    if yes == selected {
-                        theme::CURSOR
-                    } else {
-                        theme::TEXT
-                    }
-                );
+        for (mode, action) in [(ShopMode::Buy, "Buy"), (ShopMode::Sell, "Sell")] {
+            for selected in [true, false] {
+                let mut screen = app.world_mut().resource_mut::<ShopScreenState>();
+                screen.mode = mode;
+                screen.confirm_yes = selected;
+                app.update();
+                let mut query = app.world_mut().query::<(&ShopText, &TextColor, &Text)>();
+                let answers: Vec<_> = query
+                    .iter(app.world())
+                    .filter_map(|(tag, tint, text)| {
+                        if let ShopTextRole::ConfirmChoice(yes) = tag.0 {
+                            Some((yes, tint.0, text.0.clone()))
+                        } else {
+                            None
+                        }
+                    })
+                    .collect();
+                assert_eq!(answers.len(), 2);
+                for (yes, color, text) in answers {
+                    assert_eq!(
+                        color,
+                        if yes == selected {
+                            theme::CURSOR
+                        } else {
+                            theme::TEXT
+                        }
+                    );
+                    assert_eq!(
+                        text,
+                        format!(
+                            "{}{}",
+                            item_ui::cursor_prefix(yes == selected),
+                            if yes { action } else { "Cancel" }
+                        )
+                    );
+                }
             }
         }
     }
@@ -1579,36 +1572,23 @@ mod tests {
         assert!(line.ends_with("for 120 gil?"), "{line}");
     }
 
-    /// The question needs a visible answer. Retail's comparable transaction
-    /// confirm (the AH fee dialog) opens on Yes
-    /// (.agents/skills/retail-observe/references/auction-house.md).
     #[test]
-    fn the_confirm_box_offers_yes_and_no_with_the_cursor_on_yes() {
-        let mut s = ShopScreenState::opened();
-        let row = ShopRow {
-            index: 0,
-            item_no: 4612,
-            price: 23_400,
-            quantity: 0,
-        };
-        s.stage_buy(&row, 1);
-        assert_eq!(s.focus, ShopFocus::Confirm);
-        assert!(s.confirm_yes);
-        assert_eq!(confirm_choices(s.confirm_yes), "> Yes\n  No");
-
-        s.confirm_yes = false;
-        assert_eq!(confirm_choices(s.confirm_yes), "  Yes\n> No");
-    }
-
-    #[test]
-    fn re_entering_the_confirm_step_re_arms_the_default() {
-        let mut s = ShopScreenState::opened();
-        s.confirm_yes = false;
-        s.enter_confirm();
-        assert!(
-            s.confirm_yes,
-            "a declined prompt does not poison the next one"
-        );
+    fn opening_each_prompt_requires_a_new_transaction_selection() {
+        for mode in [ShopMode::Buy, ShopMode::Sell] {
+            let mut screen = ShopScreenState {
+                mode,
+                confirm_yes: true,
+                ..Default::default()
+            };
+            screen.enter_confirm();
+            assert!(!screen.confirm_yes);
+            screen.confirm_yes = true;
+            screen.enter_confirm();
+            assert!(
+                !screen.confirm_yes,
+                "reopening clears the previous action selection"
+            );
+        }
     }
 
     /// Retail dims or blanks the help bar while a modal Yes/No owns focus; the
