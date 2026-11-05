@@ -805,17 +805,19 @@
         "input"
       ],
       "native_contract": "Hook input exits AwaitHook into Center;directions only resolve active Arrow.",
-      "verdict": "partial",
-      "canonical_coverage": "Enter followed by directional prompts and matching keypad response observed.",
-      "unresolved": "Pre-hook direction/cancel branches,buffering,phase transitions and exact semantics not exhaustively compared.",
+      "verdict": "mismatch",
+      "canonical_coverage": "FreshCompact2:prompts and keypad6 bar reduction occur beforeEnter;fullbarEnter emitsmode3(100,5) and linebreak/status60. NativeHook insteadstartsCenter.",
+      "unresolved": "Generalconfirm HP/payload mapping and allbranches remain open;tcf0 must resolve before correction.",
       "linked_beads": [
         "kuluu-next-dwfc.2",
-        "kuluu-next-7m8.33"
+        "kuluu-next-7m8.33",
+        "kuluu-next-tcf0"
       ],
       "evidence_ids": [
         "controls_reference",
         "right_reference",
-        "controls_native"
+        "controls_native",
+        "cadence_reference"
       ]
     },
     {
@@ -826,13 +828,16 @@
         "tick_fight"
       ],
       "native_contract": "Center lasts.6seconds,then direction toggles;first arrow is right. Decoded move_frequency is not consumed by this state machine.",
-      "verdict": "unverified",
-      "canonical_coverage": "Left/right prompts exist;no matched cadence sequence measurement.",
+      "verdict": "partial",
+      "canonical_coverage": "Fresh frame27 shows a left prompt before Enter. Enter is not required for every prompt. Exact cadence and direction selection remain unknown.",
       "unresolved": "Original direction selection,randomness,move_frequency use and phase timing unknown.",
       "linked_beads": [
-        "kuluu-next-dwfc.2"
+        "kuluu-next-dwfc.2",
+        "kuluu-next-tcf0"
       ],
-      "evidence_ids": []
+      "evidence_ids": [
+        "cadence_reference"
+      ]
     },
     {
       "id": "fishing.arrow-window",
@@ -957,16 +962,18 @@
       ],
       "native_contract": "Cancel emits mode3(200,0);timeout(300,0);success(0,intuition as i32).",
       "verdict": "partial",
-      "canonical_coverage": "Escape givesup/retrieves line in both clients.",
+      "canonical_coverage": "Escape givesup/retrievesline. Fresh fullbarEnter emitsmode3(para100,para2=5),with same-cast intuitionfield5;nativeHook submitsnothing.",
       "unresolved": "Cancel packet shape,successful landing,timeout payload and signed intuition reflection unverified.",
       "linked_beads": [
         "kuluu-next-dwfc.2",
-        "kuluu-next-dqg"
+        "kuluu-next-dqg",
+        "kuluu-next-tcf0"
       ],
       "evidence_ids": [
         "boundary_reference",
         "zone_reference",
-        "target_native"
+        "target_native",
+        "cadence_reference"
       ]
     },
     {
@@ -1053,11 +1060,12 @@
     "boundary_reference": "artifacts/input-acceptance-20261105/fishing/boundary-reference/observable-spec.json",
     "zone_reference": "artifacts/input-acceptance-20261105/fishing/lifecycle-reference/observable-spec.json",
     "native_build_sources": "artifacts/input-acceptance-20261105/fishing/target-native/source-manifest.json",
-    "retail_data_guards": "artifacts/fishing-contract-audit-20261105/retail-dat-guards.log"
+    "retail_data_guards": "artifacts/fishing-contract-audit-20261105/retail-dat-guards.log",
+    "cadence_reference": "artifacts/input-acceptance-20261105/fishing/cadence-reference/observable-spec.json"
   },
   "unclaimed_quantitative_acceptance": "No formula,time,pixel,probability,packet-count or all-race tolerance is claimed. Define measurement and tolerance before future corresponding implementation. Settled target outcomes use exact presence/identity requirements already recorded.",
   "architecture": "Retain pure FishingMachine/protocol. Existing FishingInputPlugin owns manual integration. Command/eligibility/presentation extraction remains7m8.30.7,7m8.9.17,7m8.9.13;selectable PluginGroups,SystemSets,oneexclusiveowner,omission,missingprovider and lifecycle checks required.",
-  "next_observation": "One fresh baseline/Compact2 reference cast can cover the missing direct right-branch layout provenance and examine bite-before-Enter cadence plus wrong-key outcomes. Reuse existing proven shore and record originalpacket parameters if available. All numerical formulas remain unverified;choose timing/measurement acceptance before any later implementation.",
+  "next_observation": "P1tcf0:resolve generalconfirm payload for partial/depletedHP or identifiedoriginalbinary semantics,then implement from recordedobservable contract and run paired nativebefore/after. Generalcadence/damage/golden/timer formulas remain open.",
   "data_guard_result": {
     "tests_passed": 7,
     "skipped": 0,
@@ -1070,5 +1078,5 @@
     "log_sha256": "5eab4b45251b03db979f7f1578fd944fad86b1d3e8d7435618101ad1d8771190"
   },
   "comment_clarification": "Six indexed files now qualify unsupported original-client assertions and retain historical source citations. Git diff confirms comment/blank lines only. No runtime behavior or fidelity verdict was changed by rewriting comments.",
-  "control_layout_limit": "Controls-reference directly captures Compact2 and left-keypad/camera behavior. Its right branch reuses priorport-reference whose active layout was not directly captured. LaterCompact2 readback does not retroactively prove that priorprocess setting;fresh right-branch Compact2 observation remains a coverage refinement."
+  "control_layout_limit": "Freshcadence-reference frame05 directlycapturesCompact2;keypad6 beforeEnter shortensbar whilefightremains57. Earlier afterEnter observations remain historical and do not prove a start gate or causal damage afterEnter."
 }

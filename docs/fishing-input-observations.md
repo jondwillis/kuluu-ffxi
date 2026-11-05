@@ -1,5 +1,9 @@
 # Fishing input observations
 
+Fresh controlled observations below supersede the earlier interpretation that Enter starts directional play.
+Prompts and reel input can occur before Enter; a full-bar Enter attempt sent a terminal request and produced a line break.
+The older captures remain historical evidence of their action order, with that causal interpretation withdrawn.
+
 ## Provenance
 
 These observations cover the local trial server image `3177d4f6aeff` and Cleanup, character 3 on account 1001.
@@ -76,7 +80,8 @@ This setup is server fixture provenance, separate from client behavior evidence.
 At that position, F8 selected Gallijaux, entity 17727611, at distance 2.51735.
 Submitting `/fish` produced a cast and cleared the selected target.
 A real server bite displayed a red Fish bar above the character.
-Enter displayed directional prompts and continued the fishing interaction.
+A capture after Enter showed directional prompts.
+That trial did not distinguish prompt activation from a terminal attempt or resolution animation.
 ArrowRight rotated the camera in this configuration.
 Numpad6, pressed for 120 milliseconds during a visible right prompt, was followed by a visibly shorter red Fish bar.
 The camera remained stationary during that keypad probe.
@@ -92,6 +97,7 @@ Its target retention cannot establish a mismatch against this slash-command refe
 Evidence is in `artifacts/input-acceptance-20261105/fishing/port-reference/`.
 Frames 18 and 19 show the matched keypad probe; frame 21 shows settled cancellation.
 The input journal records input order, durations, and prompt selection.
+The later pre-Enter probe supplies separate keypad-response evidence without assuming Enter begins play.
 The reference process was confirmed absent after `/shutdown`; its wrapper's terminal outcome was unavailable.
 An explicit recovery restored every saved inventory, equipment, look, health, GM, and pose field with all accounts offline.
 The startup setting was restored byte-for-byte, followed by a map-only restart at `2026-11-05T05:21:41.601486336Z`.
@@ -270,7 +276,7 @@ General fishing policy, selected-target busy behavior, exact latency, packets, p
 The fishing citation inventory is `docs/fishing-contract-audit.json`.
 It maps all ten historical citation lines across seven files to 44 named contracts.
 The inventory preserves the original citation snapshot and records current source hashes separately.
-Two contracts have scoped matching outcomes; twelve have partial observations, five have presentation mismatches, and twenty-four remain unverified.
+Two contracts have scoped matching outcomes; twelve have partial observations, six have mismatches, and twenty-three remain unverified.
 One contract describes native Agent-profile automation, separate from default manual Player behavior.
 These counts classify this inventory; they are not whole-feature acceptance totals.
 
@@ -287,6 +293,45 @@ That observation identifies a research question; it does not independently prove
 The provenance review also found a control-setting coverage limit.
 The left-keypad reference trial directly captured Compact 2; its reused earlier right-keypad trial did not capture that process's active layout.
 A later Compact 2 readback cannot retroactively establish the earlier process setting.
-The right-keypad response remains observed, with directly setting-qualified right-branch acceptance pending.
-The next genuine cast can cover that gap alongside the already-needed cadence and pre-Enter input observations.
+The fresh trial below directly captures Compact 2 and a pre-Enter Numpad6 response, resolving that settings-coverage gap.
+It also replaces the earlier causal interpretation of Enter.
 The broader fishing audit remains open.
+
+
+## Controlled pre-Enter input and terminal request
+
+The fresh reference reused the pinned executable and game identities above, with all 36 effective baseline graphics getters checked again.
+Frame `05-compact2.png` directly captured the selected Compact 2 layout before these casts.
+No keyboard setting changed.
+
+During the first genuine bite, status remained 57 across five no-input captures spanning six seconds.
+A subsequent Enter press produced “Your line breaks” and status 60.
+The sparse captures cannot establish that prompts never appeared between them.
+
+A distinct bite supplied eight no-input prefix frames, followed by Numpad6 before any Enter.
+The next frame showed a shorter Fish bar and a right arrow while status remained 57.
+A later frame showed a left arrow; Numpad4 preserved the active fight.
+Escape then retrieved the line and returned to status 0 without fishing presentation.
+These observations establish pre-confirm reel input, without specifying exact damage, recovery, or wrong-direction rules.
+
+A subsequent genuine bite showed a left prompt in frame `27-full-bar-before-enter.png`, before any Enter or directional input in that cast.
+Enter then sent a captured outgoing `0x110` request with mode 3, `para=100`, and `para2=5`.
+The same cast's incoming `0x115` parameters contained stamina 3162 and intuition 5.
+The resulting line-break message and cleared presentation were captured; a later control read reported status 0 before normal shutdown.
+This one full-bar case does not establish the general percentage calculation, intuition relationship, or successful-landing policy.
+
+The native machine currently waits for Hook before accepting directional input and uses Hook to start its Center state.
+Those semantics differ from these reference observations.
+The correction remains open in a separate control task; no runtime implementation changed during this observation.
+Earlier after-Enter captures cannot establish that Enter starts play or isolate subsequent keypad damage from terminal-state presentation.
+
+One intervening cast naturally caught nothing.
+Another bite used different text and defeated the observer's initial message gate; its intended confirmation probe did not run.
+That text alone does not establish the catch type.
+The final probe instead required status 57 and a newly observed incoming fish packet.
+These unsuccessful probes remain separately journaled and supply no confirmation acceptance.
+
+The observable specification and filtered packet evidence are in `artifacts/input-acceptance-20261105/fishing/cadence-reference/`.
+The adapter read only cached fishing packet IDs; no packets, fish statistics, or outcomes were injected.
+The reference exited normally, all five tracked character snapshots were restored byte-for-byte, and the original server startup setting was restored.
+All trial accounts were offline before the restoration restart.
