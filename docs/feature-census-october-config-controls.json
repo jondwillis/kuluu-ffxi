@@ -1,0 +1,295 @@
+{
+  "version": 1,
+  "batch": "O1",
+  "root": "kuluu-next-f6s0",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "character": "Readability",
+    "char_id": 6,
+    "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2"
+  },
+  "provenance_files": [
+    "artifacts/feature-census-o1/identity.json",
+    "artifacts/feature-census-o1/profile.json",
+    "artifacts/feature-census-o1/effective-settings.json",
+    "artifacts/feature-census-o1/actions.jsonl"
+  ],
+  "comparison": "Require exact row order, choice labels, indicated value, help for the initial focus, menu IDs and settled return. Slider fill comparisons are qualitative.",
+  "scope": "Initial October Gameplay, Mouse/Cam. and Global panes, plus Gamepad category highlight. Field mutation, slider steps, persistence and external launch remain open.",
+  "counts": {
+    "opened_categories": 3,
+    "highlight_only_categories": 1,
+    "visible_fields": 17
+  },
+  "categories": [
+    {
+      "id": "config.gameplay",
+      "category_label": "Gameplay",
+      "pane_title": "Game Settings",
+      "visible_help": "Automatically lock on to target at the start of battle.",
+      "frame": "artifacts/feature-census-o1/gameplay-open.png",
+      "sha256": "0eb628cc0384687f049d89962cac2bdfffd809c8756797cf62b842e29314e6ed",
+      "input": [
+        "enter"
+      ],
+      "menu_before": "configwi",
+      "menu_after": "conf2win",
+      "fields": [
+        {
+          "id": "config.gameplay.controls-auto-target-during-battle",
+          "group": "Controls",
+          "label": "Auto-target during battle",
+          "visible_choices": [
+            "ON",
+            "OFF"
+          ],
+          "displayed": "ON",
+          "order": 1
+        },
+        {
+          "id": "config.gameplay.sound-sound-effects-volume",
+          "group": "Sound",
+          "label": "Sound Effects Volume",
+          "visible_range": [
+            "Min",
+            "Max"
+          ],
+          "displayed": "maximum",
+          "order": 2
+        },
+        {
+          "id": "config.gameplay.sound-music-volume",
+          "group": "Sound",
+          "label": "Music Volume",
+          "visible_range": [
+            "Min",
+            "Max"
+          ],
+          "displayed": "maximum",
+          "order": 3
+        },
+        {
+          "id": "config.gameplay.gamma-adjustment-r",
+          "group": "Gamma Adjustment",
+          "label": "R",
+          "displayed": "near midpoint",
+          "order": 4,
+          "scale": "Graphical fill only. No numeric endpoints printed."
+        },
+        {
+          "id": "config.gameplay.gamma-adjustment-g",
+          "group": "Gamma Adjustment",
+          "label": "G",
+          "displayed": "near midpoint",
+          "order": 5,
+          "scale": "Graphical fill only. No numeric endpoints printed."
+        },
+        {
+          "id": "config.gameplay.gamma-adjustment-b",
+          "group": "Gamma Adjustment",
+          "label": "B",
+          "displayed": "near midpoint",
+          "order": 6,
+          "scale": "Graphical fill only. No numeric endpoints printed."
+        },
+        {
+          "id": "config.gameplay.inventory-sort",
+          "group": "Inventory",
+          "label": "Sort",
+          "visible_choices": [
+            "ON",
+            "OFF"
+          ],
+          "displayed": "OFF",
+          "order": 7
+        },
+        {
+          "id": "config.gameplay.inventory-type",
+          "group": "Inventory",
+          "label": "Type",
+          "visible_choices": [
+            "Type 1",
+            "Type 2"
+          ],
+          "displayed": "Type 1",
+          "order": 8
+        }
+      ],
+      "return_input": {
+        "label": "gameplay-return",
+        "keys": [
+          "escape"
+        ],
+        "before": "conf2win",
+        "after": "configwi"
+      }
+    },
+    {
+      "id": "config.mouse-cam",
+      "category_label": "Mouse/Cam.",
+      "pane_title": "Mouse/Camera",
+      "visible_help": "Use cursor as point of reference for movement.",
+      "frame": "artifacts/feature-census-o1/mouse-cam-open.png",
+      "sha256": "61342884ba3b158b7bb9615a44cfd30effc2156b0e0425734baf2838a13cc1b4",
+      "input": [
+        "enter"
+      ],
+      "menu_before": "configwi",
+      "menu_after": "conf7",
+      "fields": [
+        {
+          "id": "config.mouse-cam.mouse-control",
+          "group": "",
+          "label": "Mouse Control",
+          "visible_choices": [
+            "Type 1",
+            "Type 2"
+          ],
+          "displayed": "Type 1",
+          "order": 1
+        },
+        {
+          "id": "config.mouse-cam.screen-edge-panning",
+          "group": "",
+          "label": "Screen Edge Panning",
+          "visible_choices": [
+            "ON",
+            "OFF"
+          ],
+          "displayed": "OFF",
+          "order": 2
+        },
+        {
+          "id": "config.mouse-cam.camera-view",
+          "group": "",
+          "label": "Camera View",
+          "visible_choices": [
+            "Normal",
+            "Chase Cam"
+          ],
+          "displayed": "Normal",
+          "order": 3
+        },
+        {
+          "id": "config.mouse-cam.third-person-camera-y-axis",
+          "group": "Third-Person Camera",
+          "label": "Y Axis",
+          "visible_choices": [
+            "Normal",
+            "Inverted"
+          ],
+          "displayed": "Inverted",
+          "order": 4
+        },
+        {
+          "id": "config.mouse-cam.third-person-camera-x-axis",
+          "group": "Third-Person Camera",
+          "label": "X Axis",
+          "visible_choices": [
+            "Normal",
+            "Inverted"
+          ],
+          "displayed": "Inverted",
+          "order": 5
+        },
+        {
+          "id": "config.mouse-cam.first-person-camera-y-axis",
+          "group": "First-Person Camera",
+          "label": "Y Axis",
+          "visible_choices": [
+            "Normal",
+            "Inverted"
+          ],
+          "displayed": "Normal",
+          "order": 6
+        },
+        {
+          "id": "config.mouse-cam.first-person-camera-x-axis",
+          "group": "First-Person Camera",
+          "label": "X Axis",
+          "visible_choices": [
+            "Normal",
+            "Inverted"
+          ],
+          "displayed": "Normal",
+          "order": 7
+        }
+      ],
+      "return_input": {
+        "label": "mouse-cam-return",
+        "keys": [
+          "escape"
+        ],
+        "before": "conf7",
+        "after": "configwi"
+      }
+    },
+    {
+      "id": "config.global",
+      "category_label": "Global",
+      "pane_title": "Global",
+      "visible_help": "Filter out words that could be interpreted as offensive.",
+      "frame": "artifacts/feature-census-o1/global-open.png",
+      "sha256": "3588dbfb3d454073eac366a244330f6791bd8c0261d132ecaf0dddbc46b89bf5",
+      "input": [
+        "enter"
+      ],
+      "menu_before": "configwi",
+      "menu_after": "conf4",
+      "fields": [
+        {
+          "id": "config.global.language-filter-chat-language-filter",
+          "group": "Language Filter",
+          "label": "Chat Language Filter",
+          "visible_choices": [
+            "ON",
+            "OFF"
+          ],
+          "displayed": "ON",
+          "order": 1
+        },
+        {
+          "id": "config.global.auto-disconnect-idle-time-min-until-auto-disconnect",
+          "group": "Auto-Disconnect",
+          "label": "Idle time (min.) until auto-disconnect",
+          "visible_choices": [
+            "10",
+            "20",
+            "30",
+            "40",
+            "50",
+            "60",
+            "OFF"
+          ],
+          "displayed": "OFF",
+          "order": 2
+        }
+      ],
+      "return_input": {
+        "label": "global-return",
+        "keys": [
+          "escape"
+        ],
+        "before": "conf4",
+        "after": "configwi"
+      }
+    },
+    {
+      "id": "config.gamepad",
+      "category_label": "Gamepad",
+      "pane_title": null,
+      "visible_help": "Boots up the FINAL FANTASY XI GAMEPAD Config program.",
+      "frame": "artifacts/feature-census-o1/gamepad-highlight.png",
+      "sha256": "f078caf2d18368234b72d7e42e719dff126a6dfb9a547c3dcdcf9816e23716ba",
+      "input": [
+        "down"
+      ],
+      "menu_before": "configwi",
+      "menu_after": "configwi",
+      "fields": [],
+      "activation": "Driver stopped at the highlighted category. External program launch and host availability remain untested."
+    }
+  ]
+}

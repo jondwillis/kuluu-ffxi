@@ -128,7 +128,7 @@
       "label": "Missions",
       "context": "outdoors",
       "family_evidence": "artifacts/fidelity-survey-20261104/journals-reference/observable-spec.json",
-      "selected_build_row": "historical-only"
+      "selected_build_row": "frame-confirmed"
     },
     {
       "id": "root.quests",
@@ -137,7 +137,7 @@
       "label": "Quests",
       "context": "outdoors",
       "family_evidence": "artifacts/fidelity-survey-20261104/journals-reference/observable-spec.json",
-      "selected_build_row": "historical-only"
+      "selected_build_row": "frame-confirmed"
     },
     {
       "id": "root.key-items",
@@ -146,7 +146,7 @@
       "label": "Key Items",
       "context": "outdoors",
       "family_evidence": "docs/key-item-observations.md",
-      "selected_build_row": "historical-only"
+      "selected_build_row": "frame-confirmed"
     },
     {
       "id": "root.view-house",
@@ -155,7 +155,7 @@
       "label": "View House",
       "context": "outdoors",
       "family_evidence": "docs/view-house-container-observations.json",
-      "selected_build_row": "historical-only"
+      "selected_build_row": "frame-confirmed"
     },
     {
       "id": "root.bazaar",
@@ -164,7 +164,7 @@
       "label": "Bazaar",
       "context": "outdoors",
       "family_evidence": "artifacts/fidelity-survey-20261104/region-bazaar-reference/observable-spec.json",
-      "selected_build_row": "historical-only"
+      "selected_build_row": "frame-confirmed"
     },
     {
       "id": "root.macros",
@@ -173,7 +173,7 @@
       "label": "Macros",
       "context": "outdoors",
       "family_evidence": "artifacts/zdd8-macros-20261031/findings.md",
-      "selected_build_row": "historical-only"
+      "selected_build_row": "frame-confirmed"
     },
     {
       "id": "root.config",
@@ -182,7 +182,7 @@
       "label": "Config",
       "context": "outdoors",
       "family_evidence": "artifacts/rmo-config-20261030/findings.md",
-      "selected_build_row": "historical-only"
+      "selected_build_row": "frame-confirmed"
     },
     {
       "id": "root.help-desk",
@@ -191,7 +191,7 @@
       "label": "Help Desk",
       "context": "outdoors",
       "family_evidence": "artifacts/fidelity-survey-20261104/remaining-roots-reference/observable-spec.json",
-      "selected_build_row": "historical-only"
+      "selected_build_row": "frame-confirmed"
     },
     {
       "id": "root.current-time",
@@ -200,7 +200,7 @@
       "label": "Current Time",
       "context": "outdoors",
       "family_evidence": null,
-      "selected_build_row": "historical-only"
+      "selected_build_row": "frame-confirmed"
     },
     {
       "id": "root.communication",
@@ -209,7 +209,7 @@
       "label": "Communication",
       "context": "outdoors",
       "family_evidence": null,
-      "selected_build_row": "historical-only"
+      "selected_build_row": "frame-confirmed"
     },
     {
       "id": "root.shut-down",
@@ -218,7 +218,7 @@
       "label": "Shut Down",
       "context": "outdoors",
       "family_evidence": null,
-      "selected_build_row": "historical-only"
+      "selected_build_row": "frame-confirmed"
     },
     {
       "id": "root.log-out",
@@ -227,7 +227,7 @@
       "label": "Log Out",
       "context": "outdoors",
       "family_evidence": null,
-      "selected_build_row": "historical-only"
+      "selected_build_row": "frame-confirmed"
     },
     {
       "id": "root.mog-house",
@@ -250,6 +250,28 @@
     "fixture": "Shadecheck in Selbina. Outdoor page one, Status highlighted.",
     "settings_limits": "Migration smoke under isolated baseline settings. Complete effective Advanced values remain unverified.",
     "matched": "Exact labels and ordering for all twelve outdoor page-one rows.",
-    "open": "Outdoor page two, own-house substitution, activation and every family-specific contract."
+    "open": "See the later O1 trial for outdoor page two. Own-house substitution and individual actions require separate observations."
+  },
+  "october_o1": {
+    "scenario": "Readability in Northern San d\u2019Oria. Subtract opened Commands at Status. Right selected Missions on page two.",
+    "identity": "artifacts/feature-census-o1/identity.json",
+    "settings": "artifacts/feature-census-o1/effective-settings.json",
+    "actions": "artifacts/feature-census-o1/actions.jsonl",
+    "pages": [
+      {
+        "frame": "artifacts/feature-census-o1/01-root.png",
+        "sha256": "198942425047a6bf5e867d03dfa0840e11317de38a19a993cb76bcb3640ea4bd"
+      },
+      {
+        "frame": "artifacts/feature-census-o1/02-page2.png",
+        "sha256": "9f19cce4ddc3b294aa8fa16b45154eb6015bee1adc4745d9ff95177af2334aad"
+      }
+    ],
+    "diagnostic_menu": [
+      "menuwind",
+      "socialme"
+    ],
+    "accepted": "Exact labels and order of both outdoor pages. Valid for English October 30261006_0 in this fixture.",
+    "open": "Own-house substitution and feature-specific activations."
   }
 }

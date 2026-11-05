@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "batch": "O1c",
+  "root_id": "config.font-colors",
+  "reference_identity": "artifacts/feature-census-o1/identity.json",
+  "settings": "artifacts/feature-census-o1/effective-settings.json",
+  "actions": "artifacts/feature-census-o1/actions.jsonl",
+  "parent_categories": "docs/feature-census-october-config-chat.json",
+  "parent_frame": {
+    "path": "artifacts/feature-census-o1/font-colors-open.png",
+    "sha256": "2a77482c5d6a66e2bf9cb007f118ff6f55e1cf5b7400718b91d8b8e48bd08d42"
+  },
+  "categories": [
+    {
+      "id": "config.font-colors.chat",
+      "label": "Chat",
+      "frame": {
+        "path": "artifacts/feature-census-o1/font-child0.png",
+        "sha256": "47f9bb97a0ac16db475b2a568c54f8727dad2bd369b80d9a0e834c50e0acb0ad"
+      },
+      "menu_before": "conftxtc",
+      "menu_after": "textcol1",
+      "keys": [
+        "enter"
+      ],
+      "help": "Select a text category.",
+      "visible_rows": [
+        {
+          "id": "config.font-colors.chat.immediate-vicinity-say",
+          "label": "Immediate vicinity (\"Say\")"
+        },
+        {
+          "id": "config.font-colors.chat.tell-target-only-tell",
+          "label": "Tell target only (\"Tell\")"
+        },
+        {
+          "id": "config.font-colors.chat.all-party-members-party",
+          "label": "All party members (\"Party\")"
+        },
+        {
+          "id": "config.font-colors.chat.linkshell-group-linkshell",
+          "label": "Linkshell group (\"Linkshell\")"
+        },
+        {
+          "id": "config.font-colors.chat.linkshell-group-2-linkshell-2",
+          "label": "Linkshell group 2 (\"Linkshell 2\")"
+        },
+        {
+          "id": "config.font-colors.chat.assistance-in-japanese-assist-j",
+          "label": "Assistance in Japanese (\"Assist J\")"
+        },
+        {
+          "id": "config.font-colors.chat.assistance-in-english-assist-e",
+          "label": "Assistance in English (\"Assist E\")"
+        },
+        {
+          "id": "config.font-colors.chat.unity-group-unity",
+          "label": "Unity group (\"Unity\")"
+        },
+        {
+          "id": "config.font-colors.chat.emotes",
+          "label": "Emotes"
+        },
+        {
+          "id": "config.font-colors.chat.messages-message",
+          "label": "Messages (\"Message\")"
+        },
+        {
+          "id": "config.font-colors.chat.npc-conversations",
+          "label": "NPC conversations"
+        }
+      ],
+      "preview": "Player: Color of \"say\" text",
+      "scroll": "Scrollbar visible. This opening view ends at NPC conversations.",
+      "initial_cursor": "config.font-colors.chat.immediate-vicinity-say",
+      "return_keys": [
+        "escape"
+      ],
+      "return_menu": "conftxtc"
+    },
+    {
+      "id": "config.font-colors.for-self",
+      "label": "For Self",
+      "frame": {
+        "path": "artifacts/feature-census-o1/font-child1.png",
+        "sha256": "6e937dce15d620f7f95e0dbc7c549802a8b2fc10adebea9ff50b3613dd60c546"
+      },
+      "menu_before": "conftxtc",
+      "menu_after": "textcol1",
+      "keys": [
+        "enter"
+      ],
+      "help": "Select a text category.",
+      "visible_rows": [
+        {
+          "id": "config.font-colors.for-self.hp-mp-you-recover",
+          "label": "HP/MP you recover"
+        },
+        {
+          "id": "config.font-colors.for-self.hp-mp-you-lose",
+          "label": "HP/MP you lose"
+        },
+        {
+          "id": "config.font-colors.for-self.beneficial-effects-you-are-granted",
+          "label": "Beneficial effects you are granted"
+        },
+        {
+          "id": "config.font-colors.for-self.detrimental-effects-you-receive",
+          "label": "Detrimental effects you receive"
+        },
+        {
+          "id": "config.font-colors.for-self.effects-you-resist",
+          "label": "Effects you resist"
+        },
+        {
+          "id": "config.font-colors.for-self.actions-you-evade",
+          "label": "Actions you evade"
+        }
+      ],
+      "preview": "Player recovers 10 HP.",
+      "scroll": "Six entries above blank space. Navigation bounds untested.",
+      "initial_cursor": "config.font-colors.for-self.hp-mp-you-recover",
+      "return_keys": [
+        "escape"
+      ],
+      "return_menu": "conftxtc"
+    },
+    {
+      "id": "config.font-colors.for-others",
+      "label": "For Others",
+      "frame": {
+        "path": "artifacts/feature-census-o1/font-child2.png",
+        "sha256": "13ffd58d14df848aa6f91086c846219327c6bc79211b98f5d62d4408fb5f54f2"
+      },
+      "menu_before": "conftxtc",
+      "menu_after": "textcol1",
+      "keys": [
+        "enter"
+      ],
+      "help": "Select a text category.",
+      "visible_rows": [
+        {
+          "id": "config.font-colors.for-others.hp-mp-others-recover",
+          "label": "HP/MP others recover"
+        },
+        {
+          "id": "config.font-colors.for-others.hp-mp-others-lose",
+          "label": "HP/MP others lose"
+        },
+        {
+          "id": "config.font-colors.for-others.beneficial-effects-others-are-granted",
+          "label": "Beneficial effects others are granted"
+        },
+        {
+          "id": "config.font-colors.for-others.detrimental-effects-others-receive",
+          "label": "Detrimental effects others receive"
+        },
+        {
+          "id": "config.font-colors.for-others.effects-others-resist",
+          "label": "Effects others resist"
+        },
+        {
+          "id": "config.font-colors.for-others.actions-others-evade",
+          "label": "Actions others evade"
+        }
+      ],
+      "preview": "Ally recovers 10 HP.",
+      "scroll": "Six entries above blank space. Navigation bounds untested.",
+      "initial_cursor": "config.font-colors.for-others.hp-mp-others-recover",
+      "return_keys": [
+        "escape"
+      ],
+      "return_menu": "conftxtc"
+    },
+    {
+      "id": "config.font-colors.system",
+      "label": "System",
+      "frame": {
+        "path": "artifacts/feature-census-o1/font-child3.png",
+        "sha256": "93dc968ecf3667c077328586759d6324f4a279236a909395762c9fd38636bbd6"
+      },
+      "menu_before": "conftxtc",
+      "menu_after": "textcol1",
+      "keys": [
+        "enter"
+      ],
+      "help": "Select a text category.",
+      "visible_rows": [
+        {
+          "id": "config.font-colors.system.standard-battle-messages",
+          "label": "Standard battle messages"
+        },
+        {
+          "id": "config.font-colors.system.calls-for-help",
+          "label": "Calls for help"
+        },
+        {
+          "id": "config.font-colors.system.basic-system-messages",
+          "label": "Basic system messages"
+        }
+      ],
+      "preview": "Player starts casting Spell.",
+      "scroll": "Three entries above blank space. Navigation bounds untested.",
+      "initial_cursor": "config.font-colors.system.standard-battle-messages",
+      "return_keys": [
+        "escape"
+      ],
+      "return_menu": "conftxtc"
+    }
+  ],
+  "default": {
+    "id": "config.font-colors.default",
+    "frame": {
+      "path": "artifacts/feature-census-o1/font-select4.png",
+      "sha256": "3ddda4d3998889943434598c199d8a5daf63cbdd723ba62c0170ff61293cd6c4"
+    },
+    "keys": [
+      "down"
+    ],
+    "menu": "conftxtc",
+    "observation": "Highlight shows “Return all font colors to their initial settings.” Escape leaves this branch. Activation remains untested."
+  },
+  "scope": "Only the captured viewport and opening selection for each child. Editing a color, persistence, cancel behavior and Default activation need separate evidence.",
+  "counts": {
+    "opened_categories": 4,
+    "visible_rows": 26,
+    "highlight_only": 1
+  }
+}

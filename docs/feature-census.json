@@ -445,6 +445,7 @@
     "docs/feature-census-command-trials.json",
     "docs/feature-census-session.json",
     "docs/feature-census-world.json",
-    "docs/feature-census-audio.json"
+    "docs/feature-census-audio.json",
+    "docs/feature-census-october-command-outcomes.json"
   ]
 }

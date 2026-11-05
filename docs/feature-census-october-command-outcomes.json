@@ -1,0 +1,303 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.1",
+  "scope": "October O2 direct slash-command trials. Each command was sent once without arguments from the outdoor world.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "local_source_changes": "",
+    "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "character": "Readability",
+    "char_id": 6,
+    "account_id": 1003,
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2"
+  },
+  "fixture": "Readability, solo WAR1 in Northern San d'Oria. No menu open at submission. English client, local trial server.",
+  "evidence_root": "artifacts/feature-census-o1",
+  "sources": {
+    "commands.py": "ebd96053017e92ca98bc25f50de1b33a0d142b60a4c021dcbfdc08ba73bd9f81",
+    "command-trials.jsonl": "65301ad72d29d0d9438a26fe5ad303ea23f2be9e8b969558c0fbd6f5eef3d8ed",
+    "effective-settings.json": "922140f9b2a34e1a9a22652b63434d541dcace055cf33de8eb280e8c6332e333",
+    "profile.json": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48"
+  },
+  "protocol": "Send the slash line through the control adapter. After a 1.1-second wait, sample menu and chat, then capture the window. Press Escape until world.",
+  "chat_method": "Only post-input lines above the pre-input sequence number count. Existing chat lines can remain visible when opening a menu.",
+  "limits": [
+    "The 1.1-second delay is the sampling interval. Onset latency requires timed trials.",
+    "Arguments, invalid input, typed text composition, concurrent modal state, changed unlocks, native execution and repeated-navigation state remain separate checks."
+  ],
+  "comparison": "Require exact menu identity, opening cursor, fixture text, chat mode and line count, Escape count and return state. Allow elapsed playtime values to follow elapsed time.",
+  "groups": [
+    {
+      "id": "command.ver",
+      "spellings": [
+        "/ver"
+      ],
+      "surface": "version text",
+      "frame_observation": "The current client version appears as one line in the chat window."
+    },
+    {
+      "id": "command.playtime",
+      "spellings": [
+        "/playtime",
+        "/playlog"
+      ],
+      "surface": "total time played",
+      "frame_observation": "Both spellings produce one chat line with days, hours, minutes and seconds. The second value advances by two seconds."
+    },
+    {
+      "id": "command.keyitem",
+      "spellings": [
+        "/keyitem"
+      ],
+      "surface": "Key Items",
+      "frame_observation": "Temporary Key Items starts selected. The viewport also shows Permanent Key Items, Abyssea, Voidwatch, Geas Fete, Mounts, Mog Garden and Magical Maps."
+    },
+    {
+      "id": "command.quest",
+      "spellings": [
+        "/quest"
+      ],
+      "surface": "Quests",
+      "frame_observation": "Current starts selected above Completed. Records of Eminence shows Current 0/30, Objective List, dim Vana’Bout, and zero counters."
+    },
+    {
+      "id": "command.mission",
+      "spellings": [
+        "/mission"
+      ],
+      "surface": "Missions",
+      "frame_observation": "San d'Oria appears between arrows. The cursor points to No current missions. The Completed section reads No completed missions."
+    },
+    {
+      "id": "command.map",
+      "spellings": [
+        "/map"
+      ],
+      "surface": "Map",
+      "frame_observation": "The zone map names Northern San d'Oria. Markers starts selected, above Wide Scan and Change Map."
+    },
+    {
+      "id": "command.regionmap",
+      "spellings": [
+        "/regionmap",
+        "/rmap"
+      ],
+      "surface": "Region Info",
+      "frame_observation": "Both show Conquest with San d'Oria selected, zero conquest points, and help identifying the controlling nation."
+    },
+    {
+      "id": "command.supportdesk",
+      "spellings": [
+        "/supportdesk",
+        "/sd",
+        "/helpdesk"
+      ],
+      "surface": "Help Desk",
+      "frame_observation": "All three spellings show a cursor beside dim Q&A, keyword prompt, Adventuring Primer, Mentor Search, Help Desk, Config and Back."
+    }
+  ],
+  "observations": [
+    {
+      "input": "/ver",
+      "group": "command.ver",
+      "frame": "cmd-ver.png",
+      "frame_sha256": "3c67b77deeed1e4ae2e4241bd07378e3c8a4b83087568e10f50889264cab7429",
+      "menu": "world",
+      "chat_sequence_before": 5,
+      "chat_sequence_after": 6,
+      "added_chat": [
+        {
+          "seq": 6,
+          "mode": 191,
+          "text": "version 30261006_0"
+        }
+      ],
+      "escape_sequence": [],
+      "terminal": "world"
+    },
+    {
+      "input": "/playtime",
+      "group": "command.playtime",
+      "frame": "cmd-playtime.png",
+      "frame_sha256": "70a0e5eabcc9263fba38a15eaad4355e2eabb958a671d89d08a72c37897a923a",
+      "menu": "world",
+      "chat_sequence_before": 6,
+      "chat_sequence_after": 7,
+      "added_chat": [
+        {
+          "seq": 7,
+          "mode": 139,
+          "text": "Total time played is: 1 day, 23 hours, 41 minutes and 58 seconds."
+        }
+      ],
+      "escape_sequence": [],
+      "terminal": "world"
+    },
+    {
+      "input": "/playlog",
+      "group": "command.playtime",
+      "frame": "cmd-playlog.png",
+      "frame_sha256": "2a0a7994cb936b58c284adfa366f968d6c8ab13aef7ed83dff5038a2592e29e6",
+      "menu": "world",
+      "chat_sequence_before": 7,
+      "chat_sequence_after": 8,
+      "added_chat": [
+        {
+          "seq": 8,
+          "mode": 139,
+          "text": "Total time played is: 1 day, 23 hours, 42 minutes and 0 seconds."
+        }
+      ],
+      "escape_sequence": [],
+      "terminal": "world"
+    },
+    {
+      "input": "/map",
+      "group": "command.map",
+      "frame": "cmd-map.png",
+      "frame_sha256": "fe46308228b0cf833dd24fdb00b2072e6e7d981cf1b09807c4bcd9a50a359d70",
+      "menu": "map0",
+      "chat_sequence_before": 8,
+      "chat_sequence_after": 8,
+      "added_chat": [],
+      "escape_sequence": [
+        "world"
+      ],
+      "terminal": "world"
+    },
+    {
+      "input": "/regionmap",
+      "group": "command.regionmap",
+      "frame": "cmd-regionmap.png",
+      "frame_sha256": "dfbc5fbd9bb1ccaba26ddb4928e1eacf72695d3d3f4cfe40906f7d3a82d6ec29",
+      "menu": "cnqframe",
+      "chat_sequence_before": 8,
+      "chat_sequence_after": 8,
+      "added_chat": [],
+      "escape_sequence": [
+        "world"
+      ],
+      "terminal": "world"
+    },
+    {
+      "input": "/rmap",
+      "group": "command.regionmap",
+      "frame": "cmd-rmap.png",
+      "frame_sha256": "e1d187ce42d732e519b4d99ff6ef047c8539e13ebf91fbd3594d1f415ba2f3a7",
+      "menu": "cnqframe",
+      "chat_sequence_before": 8,
+      "chat_sequence_after": 8,
+      "added_chat": [],
+      "escape_sequence": [
+        "world"
+      ],
+      "terminal": "world"
+    },
+    {
+      "input": "/quest",
+      "group": "command.quest",
+      "frame": "cmd-quest.png",
+      "frame_sha256": "92b9ccbf69cbe6c36f5a630e07a246cd468414c8815d1ac6d2a1f41f12acd367",
+      "menu": "quest00",
+      "chat_sequence_before": 8,
+      "chat_sequence_after": 8,
+      "added_chat": [],
+      "escape_sequence": [
+        "world"
+      ],
+      "terminal": "world"
+    },
+    {
+      "input": "/mission",
+      "group": "command.mission",
+      "frame": "cmd-mission.png",
+      "frame_sha256": "4a82d0732d9137ff17356271a9c7115e3a004757b38bd2b33f7c889efb9692f0",
+      "menu": "miss00",
+      "chat_sequence_before": 8,
+      "chat_sequence_after": 8,
+      "added_chat": [],
+      "escape_sequence": [
+        "world"
+      ],
+      "terminal": "world"
+    },
+    {
+      "input": "/keyitem",
+      "group": "command.keyitem",
+      "frame": "cmd-keyitem.png",
+      "frame_sha256": "e782ce922bb6e7ee28ef7e802dec5e009b205ac6e404ab89f576e4498d01734f",
+      "menu": "evitem",
+      "chat_sequence_before": 8,
+      "chat_sequence_after": 8,
+      "added_chat": [],
+      "escape_sequence": [
+        "world"
+      ],
+      "terminal": "world"
+    },
+    {
+      "input": "/supportdesk",
+      "group": "command.supportdesk",
+      "frame": "cmd-supportdesk.png",
+      "frame_sha256": "7e652ee038a5990958ca764a7832ef79842115dcef2b52f62c977e6137dc77be",
+      "menu": "faqsub",
+      "chat_sequence_before": 8,
+      "chat_sequence_after": 8,
+      "added_chat": [],
+      "escape_sequence": [
+        "world"
+      ],
+      "terminal": "world"
+    },
+    {
+      "input": "/sd",
+      "group": "command.supportdesk",
+      "frame": "cmd-sd.png",
+      "frame_sha256": "ac6658be62037ba1b5a0e7cd050980eb507dec48bb27a5c34a0b65a453b21597",
+      "menu": "faqsub",
+      "chat_sequence_before": 8,
+      "chat_sequence_after": 8,
+      "added_chat": [],
+      "escape_sequence": [
+        "world"
+      ],
+      "terminal": "world"
+    },
+    {
+      "input": "/helpdesk",
+      "group": "command.supportdesk",
+      "frame": "cmd-helpdesk.png",
+      "frame_sha256": "fdacf644cfc5ec0ff493b8885d4d666568a277cf84f9f731e6b98f18f1fe9b76",
+      "menu": "faqsub",
+      "chat_sequence_before": 8,
+      "chat_sequence_after": 8,
+      "added_chat": [],
+      "escape_sequence": [
+        "world"
+      ],
+      "terminal": "world"
+    }
+  ],
+  "alias_evidence": [
+    {
+      "group": "command.playtime",
+      "match": "Same chat template, one added line in mode 139, world retained. Elapsed values differ as expected."
+    },
+    {
+      "group": "command.regionmap",
+      "match": "Same selected region, visible map, menu identity, zero new chat lines and single Escape return."
+    },
+    {
+      "group": "command.supportdesk",
+      "match": "Same first panel, selected item, dim keyword prompt, menu identity, zero new chat lines and single Escape return."
+    }
+  ],
+  "counts": {
+    "inputs": 12,
+    "groups": 8,
+    "alias_groups": 3,
+    "chat_outputs": 3,
+    "menu_openings": 9
+  }
+}

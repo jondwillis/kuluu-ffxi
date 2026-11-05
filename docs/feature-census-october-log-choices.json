@@ -1,0 +1,395 @@
+{
+  "version": 1,
+  "batch": "O1c",
+  "bead": "kuluu-next-f6s0",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "character": "Readability",
+    "char_id": 6,
+    "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2"
+  },
+  "provenance": [
+    "artifacts/feature-census-o1/identity.json",
+    "artifacts/feature-census-o1/profile.json",
+    "artifacts/feature-census-o1/effective-settings.json",
+    "artifacts/feature-census-o1/actions.jsonl"
+  ],
+  "parents": [
+    {
+      "id": "config.windows",
+      "entry": {
+        "path": "artifacts/feature-census-o1/window-parent.png",
+        "sha256": "6bca8c072221f9ce7420062433de43cf3593aa6c0dcfeca8833fe58b1a5f4d80",
+        "input": [
+          "down",
+          "enter"
+        ],
+        "menu_before": "configwi",
+        "menu_after": "conf5m"
+      },
+      "labels": [
+        "Shared",
+        "Window 1",
+        "Window 2"
+      ]
+    },
+    {
+      "id": "config.log",
+      "entry": {
+        "path": "artifacts/feature-census-o1/routing-parent.png",
+        "sha256": "22657e637b7cb4a41362232859456c081fd12e65beb49b4ac6906716e397535e",
+        "input": [
+          "down",
+          "enter"
+        ],
+        "menu_before": "configwi",
+        "menu_after": "conf11m"
+      },
+      "labels": [
+        "Window 1",
+        "Window 2",
+        "Default"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "id": "config.windows.shared",
+      "parent_highlight": "Shared",
+      "entry": {
+        "path": "artifacts/feature-census-o1/window-child0.png",
+        "sha256": "e58b8c86f12bf87153c38dc11295d51b5f2575d4a986881e635edf24579eb21a",
+        "input": [
+          "enter"
+        ],
+        "menu_before": "conf5m",
+        "menu_after": "conf5win"
+      },
+      "cancel": {
+        "path": "artifacts/feature-census-o1/window-back0.png",
+        "sha256": "dcbcafc36a0b28b9490eb0c60ac9f4c71d3e43ae37969d1c3a32f866a93eec40",
+        "input": [
+          "escape"
+        ],
+        "menu_before": "conf5win",
+        "menu_after": "conf5m"
+      },
+      "pane_title": "Window Settings (Shared)",
+      "initial_focus": "Multi-window / Vertical",
+      "help": "Separate the log window into an upper and lower version.",
+      "fields": [
+        {
+          "id": "config.windows.shared.multi-window",
+          "label": "Multi-window",
+          "choices": [
+            "Vertical",
+            "Horizontal",
+            "OFF"
+          ],
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.windows.shared.timestamp",
+          "label": "Timestamp",
+          "choices": [
+            "00:00",
+            "00:00:00",
+            "OFF"
+          ],
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.windows.shared.window-type",
+          "label": "Window Type",
+          "choices": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8"
+          ],
+          "displayed": "1"
+        },
+        {
+          "id": "config.windows.shared.window-effect",
+          "label": "Window Effect",
+          "choices": [
+            "ON",
+            "OFF"
+          ],
+          "displayed": "ON"
+        }
+      ]
+    },
+    {
+      "id": "config.windows.window-1",
+      "parent_highlight": "Window 1",
+      "entry": {
+        "path": "artifacts/feature-census-o1/window-child1.png",
+        "sha256": "3a51a200232639fe32e3535fb2785f12d474bc5d8ee2b86c943a8bbe3a0f6a9d",
+        "input": [
+          "enter"
+        ],
+        "menu_before": "conf5m",
+        "menu_after": "conf5w1"
+      },
+      "cancel": {
+        "path": "artifacts/feature-census-o1/window-back1.png",
+        "sha256": "d7ff254b34fc9fc9424e2959d0a1bcc46063e45f3a7acf705b7dd7531e6e30f6",
+        "input": [
+          "escape"
+        ],
+        "menu_before": "conf5w1",
+        "menu_after": "conf5m"
+      },
+      "pane_title": "Window Settings (Window 1)",
+      "initial_focus": "Reactive window sizing / ON",
+      "help": "Automatically adjust log window's size to match amount of text.",
+      "fields": [
+        {
+          "id": "config.windows.window-1.reactive-sizing",
+          "label": "Reactive window sizing",
+          "choices": [
+            "ON",
+            "OFF"
+          ],
+          "displayed": "ON"
+        },
+        {
+          "id": "config.windows.window-1.maximum-lines",
+          "label": "Maximum lines displayed",
+          "slider_endpoints": [
+            "Min",
+            "Max"
+          ],
+          "displayed": "10"
+        },
+        {
+          "id": "config.windows.window-1.minimum-lines",
+          "label": "Minimum lines displayed",
+          "slider_endpoints": [
+            "Min",
+            "Max"
+          ],
+          "displayed": "0"
+        },
+        {
+          "id": "config.windows.window-1.width",
+          "label": "Window Width",
+          "slider_endpoints": [
+            "Min",
+            "Max"
+          ],
+          "displayed": "full"
+        },
+        {
+          "id": "config.windows.window-1.resize-time",
+          "label": "Resize Time",
+          "slider_endpoints": [
+            "Min",
+            "Max"
+          ],
+          "displayed": "near minimum"
+        }
+      ]
+    },
+    {
+      "id": "config.windows.window-2",
+      "parent_highlight": "Window 2",
+      "entry": {
+        "path": "artifacts/feature-census-o1/window-child2.png",
+        "sha256": "4c6c14e52c8aa482dd0ab7b2998edd48b1f592248b4bd8d4341bde4781151687",
+        "input": [
+          "enter"
+        ],
+        "menu_before": "conf5m",
+        "menu_after": "conf5w2"
+      },
+      "cancel": {
+        "path": "artifacts/feature-census-o1/window-back2.png",
+        "sha256": "7e9f8e706d8797128cdac01db339a2e14eb837d4a301f17bd64b51390367f5fd",
+        "input": [
+          "escape"
+        ],
+        "menu_before": "conf5w2",
+        "menu_after": "conf5m"
+      },
+      "pane_title": "Window Settings (Window 2)",
+      "initial_focus": "Reactive window sizing / ON",
+      "help": "Automatically adjust log window's size to match amount of text.",
+      "fields": [
+        {
+          "id": "config.windows.window-2.reactive-sizing",
+          "label": "Reactive window sizing",
+          "choices": [
+            "ON",
+            "OFF"
+          ],
+          "displayed": "ON"
+        },
+        {
+          "id": "config.windows.window-2.maximum-lines",
+          "label": "Maximum lines displayed",
+          "slider_endpoints": [
+            "Min",
+            "Max"
+          ],
+          "displayed": "10"
+        },
+        {
+          "id": "config.windows.window-2.minimum-lines",
+          "label": "Minimum lines displayed",
+          "slider_endpoints": [
+            "Min",
+            "Max"
+          ],
+          "displayed": "0"
+        },
+        {
+          "id": "config.windows.window-2.width",
+          "label": "Window Width",
+          "slider_endpoints": [
+            "Min",
+            "Max"
+          ],
+          "displayed": "full"
+        },
+        {
+          "id": "config.windows.window-2.resize-time",
+          "label": "Resize Time",
+          "slider_endpoints": [
+            "Min",
+            "Max"
+          ],
+          "displayed": "near minimum"
+        }
+      ]
+    },
+    {
+      "id": "config.log.window-1",
+      "parent_highlight": "Window 1",
+      "entry": {
+        "path": "artifacts/feature-census-o1/routing-child0.png",
+        "sha256": "42e2f94a90d653dd7252a43571d63eef2d494b87ebbc2600cba2c2cb2a918756",
+        "input": [
+          "enter"
+        ],
+        "menu_before": "conf11m",
+        "menu_after": "conf11l"
+      },
+      "cancel": {
+        "path": "artifacts/feature-census-o1/routing-back0.png",
+        "sha256": "2f5429e666d599e6a4ae0a94b8460a933f4103d1c8ec5ae724b6fdc1882df681",
+        "input": [
+          "escape"
+        ],
+        "menu_before": "conf11l",
+        "menu_after": "conf11m"
+      },
+      "initial_focus": "Chat",
+      "help": "Designate which chat-related logs appear in which window. Only active when multiple log windows are displayed.",
+      "children": [
+        {
+          "id": "config.log.window-1.chat",
+          "label": "Chat"
+        },
+        {
+          "id": "config.log.window-1.for-self",
+          "label": "For Self"
+        },
+        {
+          "id": "config.log.window-1.for-others",
+          "label": "For Others"
+        },
+        {
+          "id": "config.log.window-1.system",
+          "label": "System"
+        }
+      ],
+      "setting_effect": "Only the category list opened. Message routing and its dependence on Multi-window require separate trials."
+    },
+    {
+      "id": "config.log.window-2",
+      "parent_highlight": "Window 2",
+      "entry": {
+        "path": "artifacts/feature-census-o1/routing-child1.png",
+        "sha256": "47bb3a3a84bdb4735c6c07a5464e4ff010d86301d267f4ef52a53943dd73d18e",
+        "input": [
+          "enter"
+        ],
+        "menu_before": "conf11m",
+        "menu_after": "conf11l"
+      },
+      "cancel": {
+        "path": "artifacts/feature-census-o1/routing-back1.png",
+        "sha256": "27d0eabe424b4c9db4fc0f4ceb0afb3314a681a5e22d39b735899ce858f8cd6f",
+        "input": [
+          "escape"
+        ],
+        "menu_before": "conf11l",
+        "menu_after": "conf11m"
+      },
+      "initial_focus": "Chat",
+      "help": "Designate which chat-related logs appear in which window. Only active when multiple log windows are displayed.",
+      "children": [
+        {
+          "id": "config.log.window-2.chat",
+          "label": "Chat"
+        },
+        {
+          "id": "config.log.window-2.for-self",
+          "label": "For Self"
+        },
+        {
+          "id": "config.log.window-2.for-others",
+          "label": "For Others"
+        },
+        {
+          "id": "config.log.window-2.system",
+          "label": "System"
+        }
+      ],
+      "setting_effect": "Only the category list opened. Message routing and its dependence on Multi-window require separate trials."
+    },
+    {
+      "id": "config.log.default",
+      "parent_highlight": "Default",
+      "entry": {
+        "path": "artifacts/feature-census-o1/routing-select2.png",
+        "sha256": "74ae3044ac06a507fdf9174fc751cad32cee0555524f86417c9d63882518fed5",
+        "input": [
+          "down"
+        ],
+        "menu_before": "conf11m",
+        "menu_after": "conf11m"
+      },
+      "cancel": {
+        "path": "artifacts/feature-census-o1/routing-leave.png",
+        "sha256": "1b3d90940bd1590cbbe7ddf9cf3121582906d42580408565e5b543606872268b",
+        "input": [
+          "escape"
+        ],
+        "menu_before": "conf11m",
+        "menu_after": "configwi"
+      },
+      "help": "Reset log window settings to the default state.",
+      "setting_effect": "Only highlighted. Confirmation, reset scope and persisted effects remain unresolved."
+    }
+  ],
+  "counts": {
+    "opened_children": 5,
+    "highlight_only": 1,
+    "visible_setting_rows": 14,
+    "routing_category_instances": 8
+  },
+  "comparison": "Match selected parent, child menu, ordered choices, initial focus, displayed setting and Escape destination. Compare slider fill qualitatively when only graphical values appear.",
+  "limits": [
+    "The shared Multi-window row focuses Vertical while its red underline indicates OFF.",
+    "Opening a pane and reading its help leave field edits, live effects, persistence and reset untested."
+  ]
+}

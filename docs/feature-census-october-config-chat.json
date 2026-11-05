@@ -1,0 +1,495 @@
+{
+  "version": 1,
+  "bead": "kuluu-next-f6s0.3",
+  "scope": "Four original English Config panels. Chat Filters includes all rows reached in the October downward sweep.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "local_source_changes": "",
+    "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "character": "Readability",
+    "char_id": 6,
+    "account_id": 1003,
+    "scenario": "Original outside-house WAR1. Census O1 outdoor menus and settings, browse only. USER6/tig protected; separate guarded DB restoration.",
+    "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2"
+  },
+  "evidence_root": "artifacts/feature-census-o1",
+  "identity_source": "identity.json",
+  "settings_sources": [
+    "effective-settings.json",
+    "profile.json"
+  ],
+  "input_log": "actions.jsonl",
+  "method": "From the Config category, press Enter. Inspect the open frame. Press Escape and read the active menu.",
+  "acceptance": "Match category entry, ordered visible labels, initial cursor, displayed states, help, and Escape destination exactly under matched settings.",
+  "limits": "The observations cover entry, return and downward filter scrolling. Detail editors, filter modes, field changes, persistence and effects require further trials.",
+  "pages": [
+    {
+      "id": "config.chat-filters",
+      "evidence": "chat-filters-open.png",
+      "sha256": "be3770e252c57b958c3415b4023f2b5ed23b28922616c1c7b972998ae5502bf3",
+      "menu_id": "cfilter",
+      "exit": "configwi",
+      "help_title": "Filter",
+      "initial_help": "Set the types of text to be filtered from the log window.",
+      "initial_cursor": "config.chat-filters.say",
+      "rows": [
+        {
+          "id": "config.chat-filters.say",
+          "label": "Say",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.tell",
+          "label": "Tell",
+          "displayed": "OFF",
+          "icon": "musical note"
+        },
+        {
+          "id": "config.chat-filters.party",
+          "label": "Party",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.linkshell",
+          "label": "Linkshell",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.linkshell-2",
+          "label": "Linkshell 2",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.assist-j",
+          "label": "Assist J",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.assist-e",
+          "label": "Assist E",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.unity",
+          "label": "Unity",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.emotes",
+          "label": "Emotes",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.shout",
+          "label": "Shout",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.yell",
+          "label": "Yell",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.special-actions-started-on-by-you",
+          "label": "Special actions started on/by you",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.special-action-effects-on-by-you",
+          "label": "Special action effects on/by you",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.attacks-by-you",
+          "label": "Attacks by you",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.missed-attacks-by-you",
+          "label": "Missed attacks by you",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.attacks-you-evade",
+          "label": "Attacks you evade",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.damage-you-take",
+          "label": "Damage you take",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.special-actions-started-on-by-party",
+          "label": "Special actions started on/by party",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.special-action-effects-on-by-party",
+          "label": "Special action effects on/by party",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.attacks-by-party",
+          "label": "Attacks by party",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.missed-attacks-by-party",
+          "label": "Missed attacks by party",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.attacks-evaded-by-party",
+          "label": "Attacks evaded by party",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.damage-taken-by-party",
+          "label": "Damage taken by party",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.special-actions-started-on-by-allies",
+          "label": "Special actions started on/by allies",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.special-action-effects-on-by-allies",
+          "label": "Special action effects on/by allies",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.attacks-by-allies",
+          "label": "Attacks by allies",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.missed-attacks-by-allies",
+          "label": "Missed attacks by allies",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.attacks-evaded-by-allies",
+          "label": "Attacks evaded by allies",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.damage-taken-by-allies",
+          "label": "Damage taken by allies",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.special-actions-started-on-by-foes",
+          "label": "Special actions started on/by foes",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.special-action-effects-on-by-foes",
+          "label": "Special action effects on/by foes",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.attacks-by-foes",
+          "label": "Attacks by foes",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.missed-attacks-by-foes",
+          "label": "Missed attacks by foes",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.attacks-evaded-by-foes",
+          "label": "Attacks evaded by foes",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.damage-taken-by-foes",
+          "label": "Damage taken by foes",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.special-actions-started-on-by-others",
+          "label": "Special actions started on/by others",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.special-action-effects-on-by-others",
+          "label": "Special action effects on/by others",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.attacks-by-others",
+          "label": "Attacks by others",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.missed-attacks-by-others",
+          "label": "Missed attacks by others",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.attacks-evaded-by-others",
+          "label": "Attacks evaded by others",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.damage-taken-by-others",
+          "label": "Damage taken by others",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.special-actions-started-on-by-npcs",
+          "label": "Special actions started on/by NPCs",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.special-action-effects-on-by-npcs",
+          "label": "Special action effects on/by NPCs",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.attacks-by-npcs",
+          "label": "Attacks by NPCs",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.missed-attacks-by-npcs",
+          "label": "Missed attacks by NPCs",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.others-synthesis-and-fishing-results",
+          "label": "Others' synthesis and fishing results",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.lot-results",
+          "label": "Lot results",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.campaign-related-data",
+          "label": "Campaign-Related Data",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.tell-messages-deemed-spam",
+          "label": "Tell messages deemed spam",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.shout-yell-messages-deemed-spam",
+          "label": "Shout/Yell messages deemed spam",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.job-specific-emote",
+          "label": "Job-specific emote",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.messages-from-alter-egos",
+          "label": "Messages from alter egos",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.system-lv-1-check-notices",
+          "label": "System Lv. 1 (\"Check\" notices)",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.system-lv-2-bazaar-notices",
+          "label": "System Lv. 2 (Bazaar notices)",
+          "displayed": "OFF"
+        },
+        {
+          "id": "config.chat-filters.system-lv-3-countdowns",
+          "label": "System Lv. 3 (Countdowns)",
+          "displayed": "OFF"
+        }
+      ],
+      "notes": [
+        "The list exposes 55 distinct rows in this fixture. At most 14 appear together. All visible filter status labels read OFF.",
+        "Tell also displays a colored musical note. Its meaning and selectable states require a separate trial.",
+        "Down stops on System Lv. 3 (Countdowns). Eight additional Down presses retain the same final row and viewport. Up from the first row remains untested."
+      ],
+      "scroll_manifest": [
+        {
+          "evidence": "filters-again.png",
+          "sha256": "9a7fc6e8a84d2ef100507692da7ce3136ed4b618703b8b34675f8e8ce3d276f1",
+          "down_presses": 0,
+          "first_row": 1,
+          "last_row": 14,
+          "selected_row": 1,
+          "selected_label": "Say"
+        },
+        {
+          "evidence": "filters-offset8.png",
+          "sha256": "396707cf7f5a44decf0023b7b4920d075f424e4e0e115d0fb196d465c17d6961",
+          "down_presses": 8,
+          "first_row": 1,
+          "last_row": 14,
+          "selected_row": 9,
+          "selected_label": "Emotes"
+        },
+        {
+          "evidence": "filters-offset16.png",
+          "sha256": "b37b9d86870bbfe9133b4d549553cb9047dca392862d687b8427702cb29c7be9",
+          "down_presses": 16,
+          "first_row": 4,
+          "last_row": 17,
+          "selected_row": 17,
+          "selected_label": "Damage you take"
+        },
+        {
+          "evidence": "filters-offset24.png",
+          "sha256": "68d5e01392debb10d5bdbb11c5ed67e96f7ff84f3a1675a89b0082f4cdd42cf7",
+          "down_presses": 24,
+          "first_row": 12,
+          "last_row": 25,
+          "selected_row": 25,
+          "selected_label": "Special action effects on/by allies"
+        },
+        {
+          "evidence": "filters-offset32.png",
+          "sha256": "3290384a847fb28289e697610ebbae0f27fc76cc687e0fac47d6da4ec7b982b7",
+          "down_presses": 32,
+          "first_row": 20,
+          "last_row": 33,
+          "selected_row": 33,
+          "selected_label": "Missed attacks by foes"
+        },
+        {
+          "evidence": "filters-offset40.png",
+          "sha256": "892d20e6d4cd507c9cab33c15ab36a65744a720324abc10c26dc19ac163bc76a",
+          "down_presses": 40,
+          "first_row": 28,
+          "last_row": 41,
+          "selected_row": 41,
+          "selected_label": "Damage taken by others"
+        },
+        {
+          "evidence": "filters-offset48.png",
+          "sha256": "25e4c3eae8e43d8d278fb2c8d31940dacfffba627a2fc32989cfcc8bb1bcfe8a",
+          "down_presses": 48,
+          "first_row": 36,
+          "last_row": 49,
+          "selected_row": 49,
+          "selected_label": "Tell messages deemed spam"
+        },
+        {
+          "evidence": "filters-offset56.png",
+          "sha256": "701030e44697cabdbb2b77eb1b50e7e0c57c6d205d4e40561edbcf05c8d0c024",
+          "down_presses": 56,
+          "first_row": 42,
+          "last_row": 55,
+          "selected_row": 55,
+          "selected_label": "System Lv. 3 (Countdowns)"
+        },
+        {
+          "evidence": "filters-offset64.png",
+          "sha256": "6a48999299522164f44d44c6cce0354dc5dcc4bf21ed1d0db8442fa064cac596",
+          "down_presses": 64,
+          "first_row": 42,
+          "last_row": 55,
+          "selected_row": 55,
+          "selected_label": "System Lv. 3 (Countdowns)"
+        }
+      ]
+    },
+    {
+      "id": "config.font-colors",
+      "evidence": "font-colors-open.png",
+      "sha256": "2a77482c5d6a66e2bf9cb007f118ff6f55e1cf5b7400718b91d8b8e48bd08d42",
+      "menu_id": "conftxtc",
+      "exit": "configwi",
+      "help_title": "Font Colors",
+      "initial_help": "Set the font colors for general chatting.",
+      "initial_cursor": "config.font-colors.chat",
+      "rows": [
+        {
+          "id": "config.font-colors.chat",
+          "label": "Chat"
+        },
+        {
+          "id": "config.font-colors.for-self",
+          "label": "For Self"
+        },
+        {
+          "id": "config.font-colors.for-others",
+          "label": "For Others"
+        },
+        {
+          "id": "config.font-colors.system",
+          "label": "System"
+        },
+        {
+          "id": "config.font-colors.default",
+          "label": "Default"
+        }
+      ],
+      "notes": [
+        "Chat starts selected. Interior controls and the Default action need separate trials."
+      ]
+    },
+    {
+      "id": "config.windows",
+      "evidence": "windows-open.png",
+      "sha256": "e14f5d33428c133dfcc37ee0844f07987fba158363486d159a2a5548fff6330a",
+      "menu_id": "conf5m",
+      "exit": "configwi",
+      "help_title": "Windows",
+      "initial_help": "Adjust shared window settings.",
+      "initial_cursor": "config.windows.shared",
+      "rows": [
+        {
+          "id": "config.windows.shared",
+          "label": "Shared"
+        },
+        {
+          "id": "config.windows.window-1",
+          "label": "Window 1"
+        },
+        {
+          "id": "config.windows.window-2",
+          "label": "Window 2"
+        }
+      ],
+      "notes": [
+        "Shared starts selected. Per-window options and split-window activation need separate trials."
+      ]
+    },
+    {
+      "id": "config.log",
+      "evidence": "log-open.png",
+      "sha256": "1ebcfb0a6bd6d8678e83d716d68c195d5ac6b2a2488d378b6b99c4727823e0e1",
+      "menu_id": "conf11m",
+      "exit": "configwi",
+      "help_title": "Log Settings",
+      "initial_help": "Designate which logs appear in which window. Only active when multiple windows are displayed.",
+      "initial_cursor": "config.log.window-1",
+      "rows": [
+        {
+          "id": "config.log.window-1",
+          "label": "Window 1"
+        },
+        {
+          "id": "config.log.window-2",
+          "label": "Window 2"
+        },
+        {
+          "id": "config.log.default",
+          "label": "Default"
+        }
+      ],
+      "notes": [
+        "Window 1 starts selected. The category opens a chooser. Help qualifies message routing by the number of displayed windows.",
+        "Activation and routing under single and multiple window settings need separate trials."
+      ],
+      "category_help_frame": "log-highlight.png"
+    }
+  ]
+}

@@ -846,5 +846,502 @@
     "port_subcategories": 9,
     "original_fields_in_frames": 25,
     "port_fields_in_frames": 22
+  },
+  "selected_build_reconciliation": {
+    "bead": "kuluu-next-f6s0.3",
+    "build": "30261006_0",
+    "identity": "artifacts/feature-census-o1/identity.json",
+    "source_registers": [
+      "docs/feature-census-october-config-controls.json",
+      "docs/feature-census-october-config-chat.json",
+      "docs/feature-census-october-config-effects.json",
+      "docs/feature-census-october-font-choices.json",
+      "docs/feature-census-october-log-choices.json"
+    ],
+    "categories": [
+      {
+        "id": "config.gameplay",
+        "highlight": {
+          "frame": "artifacts/feature-census-o1/gameplay-highlight.png",
+          "sha256": "d043b5cad67b009df5cf1eb8257d5b160e9dcd97980760d24c7d0cbfef0c6416",
+          "action": {
+            "label": "gameplay-highlight",
+            "keys": [],
+            "before": "configwi",
+            "after": "configwi"
+          }
+        },
+        "open": {
+          "frame": "artifacts/feature-census-o1/gameplay-open.png",
+          "sha256": "0eb628cc0384687f049d89962cac2bdfffd809c8756797cf62b842e29314e6ed",
+          "action": {
+            "label": "gameplay-open",
+            "keys": [
+              "enter"
+            ],
+            "before": "configwi",
+            "after": "conf2win"
+          }
+        },
+        "return": {
+          "frame": "artifacts/feature-census-o1/gameplay-return.png",
+          "sha256": "10b25bdf00284270f1a709bbd9239c134bd17ccb3d09e90ee0a978594f1140c2",
+          "action": {
+            "label": "gameplay-return",
+            "keys": [
+              "escape"
+            ],
+            "before": "conf2win",
+            "after": "configwi"
+          }
+        }
+      },
+      {
+        "id": "config.chat-filters",
+        "highlight": {
+          "frame": "artifacts/feature-census-o1/chat-filters-highlight.png",
+          "sha256": "c33772a922289529d64e33bb9196e171397603e0492d0cebb35d05fd3f016e7e",
+          "action": {
+            "label": "chat-filters-highlight",
+            "keys": [
+              "down"
+            ],
+            "before": "configwi",
+            "after": "configwi"
+          }
+        },
+        "open": {
+          "frame": "artifacts/feature-census-o1/chat-filters-open.png",
+          "sha256": "be3770e252c57b958c3415b4023f2b5ed23b28922616c1c7b972998ae5502bf3",
+          "action": {
+            "label": "chat-filters-open",
+            "keys": [
+              "enter"
+            ],
+            "before": "configwi",
+            "after": "cfilter"
+          }
+        },
+        "return": {
+          "frame": "artifacts/feature-census-o1/chat-filters-return.png",
+          "sha256": "8ceb0116926eeacc0031b07563d924c837ae95a3f19bab1682e374bbd28d803b",
+          "action": {
+            "label": "chat-filters-return",
+            "keys": [
+              "escape"
+            ],
+            "before": "cfilter",
+            "after": "configwi"
+          }
+        }
+      },
+      {
+        "id": "config.font-colors",
+        "highlight": {
+          "frame": "artifacts/feature-census-o1/font-colors-highlight.png",
+          "sha256": "efe2a8d8cff42f9a69b92af0c3f434466270e01275f1f02be5adb7c6408e4cb7",
+          "action": {
+            "label": "font-colors-highlight",
+            "keys": [
+              "down"
+            ],
+            "before": "configwi",
+            "after": "configwi"
+          }
+        },
+        "open": {
+          "frame": "artifacts/feature-census-o1/font-colors-open.png",
+          "sha256": "2a77482c5d6a66e2bf9cb007f118ff6f55e1cf5b7400718b91d8b8e48bd08d42",
+          "action": {
+            "label": "font-colors-open",
+            "keys": [
+              "enter"
+            ],
+            "before": "configwi",
+            "after": "conftxtc"
+          }
+        },
+        "return": {
+          "frame": "artifacts/feature-census-o1/font-colors-return.png",
+          "sha256": "33ecd31d455502831b4257b71a42d9e36a609c36bfc02bebc94167aa3437b99c",
+          "action": {
+            "label": "font-colors-return",
+            "keys": [
+              "escape"
+            ],
+            "before": "conftxtc",
+            "after": "configwi"
+          }
+        }
+      },
+      {
+        "id": "config.windows",
+        "highlight": {
+          "frame": "artifacts/feature-census-o1/windows-highlight.png",
+          "sha256": "19fd429b5b71899f2826c5fb6719111cf8d45f0716e61c8c972d65f8f2d405fb",
+          "action": {
+            "label": "windows-highlight",
+            "keys": [
+              "down"
+            ],
+            "before": "configwi",
+            "after": "configwi"
+          }
+        },
+        "open": {
+          "frame": "artifacts/feature-census-o1/windows-open.png",
+          "sha256": "e14f5d33428c133dfcc37ee0844f07987fba158363486d159a2a5548fff6330a",
+          "action": {
+            "label": "windows-open",
+            "keys": [
+              "enter"
+            ],
+            "before": "configwi",
+            "after": "conf5m"
+          }
+        },
+        "return": {
+          "frame": "artifacts/feature-census-o1/windows-return.png",
+          "sha256": "398547327deabf44442fb00a77b42e82d81c2c256cc3cdd3705e4179cf103922",
+          "action": {
+            "label": "windows-return",
+            "keys": [
+              "escape"
+            ],
+            "before": "conf5m",
+            "after": "configwi"
+          }
+        }
+      },
+      {
+        "id": "config.log",
+        "highlight": {
+          "frame": "artifacts/feature-census-o1/log-highlight.png",
+          "sha256": "8ea2fa501c27aa3303a7fae7fc197b6d2df9f36ca869eea32e6e2c46ce12b4f6",
+          "action": {
+            "label": "log-highlight",
+            "keys": [
+              "down"
+            ],
+            "before": "configwi",
+            "after": "configwi"
+          }
+        },
+        "open": {
+          "frame": "artifacts/feature-census-o1/log-open.png",
+          "sha256": "1ebcfb0a6bd6d8678e83d716d68c195d5ac6b2a2488d378b6b99c4727823e0e1",
+          "action": {
+            "label": "log-open",
+            "keys": [
+              "enter"
+            ],
+            "before": "configwi",
+            "after": "conf11m"
+          }
+        },
+        "return": {
+          "frame": "artifacts/feature-census-o1/log-return.png",
+          "sha256": "7dfb16f41f38a6f89bf5da6521107b718b7dd80c3180f85ece005dde62f8aef0",
+          "action": {
+            "label": "log-return",
+            "keys": [
+              "escape"
+            ],
+            "before": "conf11m",
+            "after": "configwi"
+          }
+        }
+      },
+      {
+        "id": "config.misc",
+        "highlight": {
+          "frame": "artifacts/feature-census-o1/misc-highlight.png",
+          "sha256": "3134fdb9e4b368a6925d296d22f5d2f60b5a5e00b8f64c92f57248c1a9e6ec49",
+          "action": {
+            "label": "misc-highlight",
+            "keys": [
+              "down"
+            ],
+            "before": "configwi",
+            "after": "configwi"
+          }
+        },
+        "open": {
+          "frame": "artifacts/feature-census-o1/misc-open.png",
+          "sha256": "cd9985dcb9b390cec82ef0ea36c27f0b4193119ff8255eef30ae0937c2c6ceb4",
+          "action": {
+            "label": "misc-open",
+            "keys": [
+              "enter"
+            ],
+            "before": "configwi",
+            "after": "conf3win"
+          }
+        },
+        "return": {
+          "frame": "artifacts/feature-census-o1/misc-return.png",
+          "sha256": "8baba2350a1f2bd8a6e13452b538e30fae3aee3b2e68b6dc56fd47bcd6e90b0e",
+          "action": {
+            "label": "misc-return",
+            "keys": [
+              "escape"
+            ],
+            "before": "conf3win",
+            "after": "configwi"
+          }
+        }
+      },
+      {
+        "id": "config.misc-2",
+        "highlight": {
+          "frame": "artifacts/feature-census-o1/misc-2-highlight.png",
+          "sha256": "348d3afdad603752dde936ca0b6805a50756f17f6bf89f42526524967512a214",
+          "action": {
+            "label": "misc-2-highlight",
+            "keys": [
+              "down"
+            ],
+            "before": "configwi",
+            "after": "configwi"
+          }
+        },
+        "open": {
+          "frame": "artifacts/feature-census-o1/misc-2-open.png",
+          "sha256": "6fda79667e002037559d7bae8928a95c048bb41b25bf4cabe83aa6f982132c60",
+          "action": {
+            "label": "misc-2-open",
+            "keys": [
+              "enter"
+            ],
+            "before": "configwi",
+            "after": "conf6win"
+          }
+        },
+        "return": {
+          "frame": "artifacts/feature-census-o1/misc-2-return.png",
+          "sha256": "a543fe31084b56f2e44a513559289118b0be69d2dca6f071dbc1a6ad62878010",
+          "action": {
+            "label": "misc-2-return",
+            "keys": [
+              "escape"
+            ],
+            "before": "conf6win",
+            "after": "configwi"
+          }
+        }
+      },
+      {
+        "id": "config.misc-3",
+        "highlight": {
+          "frame": "artifacts/feature-census-o1/misc-3-highlight.png",
+          "sha256": "7f8fc597240f8a5ad2607e682af8cb674b03500f8178c0e46aeec90101383830",
+          "action": {
+            "label": "misc-3-highlight",
+            "keys": [
+              "down"
+            ],
+            "before": "configwi",
+            "after": "configwi"
+          }
+        },
+        "open": {
+          "frame": "artifacts/feature-census-o1/misc-3-open.png",
+          "sha256": "66a139802fb784e89783659f9555c55e68bfbb74f1bbde3e512c08d5530ba548",
+          "action": {
+            "label": "misc-3-open",
+            "keys": [
+              "enter"
+            ],
+            "before": "configwi",
+            "after": "conf12wi"
+          }
+        },
+        "return": {
+          "frame": "artifacts/feature-census-o1/misc-3-return.png",
+          "sha256": "a9970d0e728419d0a4ee4804751ea55be2b32dfcb625b8b45c5fd7d38f6509af",
+          "action": {
+            "label": "misc-3-return",
+            "keys": [
+              "escape"
+            ],
+            "before": "conf12wi",
+            "after": "configwi"
+          }
+        }
+      },
+      {
+        "id": "config.misc-4",
+        "highlight": {
+          "frame": "artifacts/feature-census-o1/misc-4-highlight.png",
+          "sha256": "ec08470be3f3ed7672e0ed55dd0fd86e6ae210bd86e34097ad06ad09babc11da",
+          "action": {
+            "label": "misc-4-highlight",
+            "keys": [
+              "down"
+            ],
+            "before": "configwi",
+            "after": "configwi"
+          }
+        },
+        "open": {
+          "frame": "artifacts/feature-census-o1/misc-4-open.png",
+          "sha256": "3dbc9c323ea42432eb603207e9d0246afc2d267330dec5adc9d2ed4ca4cdaa7e",
+          "action": {
+            "label": "misc-4-open",
+            "keys": [
+              "enter"
+            ],
+            "before": "configwi",
+            "after": "conf13wi"
+          }
+        },
+        "return": {
+          "frame": "artifacts/feature-census-o1/misc-4-return.png",
+          "sha256": "2c9ffaf37c49a9c59346cbd10a8067d89a0198722fc9250fa63f5df1c01177cd",
+          "action": {
+            "label": "misc-4-return",
+            "keys": [
+              "escape"
+            ],
+            "before": "conf13wi",
+            "after": "configwi"
+          }
+        }
+      },
+      {
+        "id": "config.effects",
+        "highlight": {
+          "frame": "artifacts/feature-census-o1/effects-highlight.png",
+          "sha256": "36ba3a57f64585f2f0a25fb56c45174b49453e3d97ab975b6b5eb578652fc80d",
+          "action": {
+            "label": "effects-highlight",
+            "keys": [
+              "down"
+            ],
+            "before": "configwi",
+            "after": "configwi"
+          }
+        },
+        "open": {
+          "frame": "artifacts/feature-census-o1/effects-open.png",
+          "sha256": "66cf1dc72d866786dac19a42c8fdfb26fc7dc3484483a016fb6aae26c9f54d82",
+          "action": {
+            "label": "effects-open",
+            "keys": [
+              "enter"
+            ],
+            "before": "configwi",
+            "after": "fxfilter"
+          }
+        },
+        "return": {
+          "frame": "artifacts/feature-census-o1/effects-return.png",
+          "sha256": "b52ada6b1a153c00c1751ab943be65a5e103e6f8e6c56da0174adc03861e3dd6",
+          "action": {
+            "label": "effects-return",
+            "keys": [
+              "escape"
+            ],
+            "before": "fxfilter",
+            "after": "configwi"
+          }
+        }
+      },
+      {
+        "id": "config.mouse-cam",
+        "highlight": {
+          "frame": "artifacts/feature-census-o1/mouse-cam-highlight.png",
+          "sha256": "5a8851e7415cce2b0d864be669ba5194df78bce1b5b5a215b888a04471571cba",
+          "action": {
+            "label": "mouse-cam-highlight",
+            "keys": [
+              "down"
+            ],
+            "before": "configwi",
+            "after": "configwi"
+          }
+        },
+        "open": {
+          "frame": "artifacts/feature-census-o1/mouse-cam-open.png",
+          "sha256": "61342884ba3b158b7bb9615a44cfd30effc2156b0e0425734baf2838a13cc1b4",
+          "action": {
+            "label": "mouse-cam-open",
+            "keys": [
+              "enter"
+            ],
+            "before": "configwi",
+            "after": "conf7"
+          }
+        },
+        "return": {
+          "frame": "artifacts/feature-census-o1/mouse-cam-return.png",
+          "sha256": "7e90b4a1e7213adbd4041c53f4131300bedff411c2ccf5eabd1e16b54f96df85",
+          "action": {
+            "label": "mouse-cam-return",
+            "keys": [
+              "escape"
+            ],
+            "before": "conf7",
+            "after": "configwi"
+          }
+        }
+      },
+      {
+        "id": "config.global",
+        "highlight": {
+          "frame": "artifacts/feature-census-o1/global-highlight.png",
+          "sha256": "71446f8833f85b8887b749d8a9a55af0ebf40bd4ade4867ca8d5c224ce3ac62b",
+          "action": {
+            "label": "global-highlight",
+            "keys": [
+              "down"
+            ],
+            "before": "configwi",
+            "after": "configwi"
+          }
+        },
+        "open": {
+          "frame": "artifacts/feature-census-o1/global-open.png",
+          "sha256": "3588dbfb3d454073eac366a244330f6791bd8c0261d132ecaf0dddbc46b89bf5",
+          "action": {
+            "label": "global-open",
+            "keys": [
+              "enter"
+            ],
+            "before": "configwi",
+            "after": "conf4"
+          }
+        },
+        "return": {
+          "frame": "artifacts/feature-census-o1/global-return.png",
+          "sha256": "75e48b7a883d0a59e11df203382ad1630fa65c979ac1c605ee5c7afce78fb952",
+          "action": {
+            "label": "global-return",
+            "keys": [
+              "escape"
+            ],
+            "before": "conf4",
+            "after": "configwi"
+          }
+        }
+      },
+      {
+        "id": "config.gamepad",
+        "highlight": {
+          "frame": "artifacts/feature-census-o1/gamepad-highlight.png",
+          "sha256": "f078caf2d18368234b72d7e42e719dff126a6dfb9a547c3dcdcf9816e23716ba",
+          "action": {
+            "label": "gamepad-highlight",
+            "keys": [
+              "down"
+            ],
+            "before": "configwi",
+            "after": "configwi"
+          }
+        },
+        "open": "Help identifies an external program. This fixture ends at highlight."
+      }
+    ],
+    "limits": "Twelve original categories opened. Gamepad help observed. Advanced is port-added. Value changes, persistence, some nested controls and non-English labels remain open."
   }
 }

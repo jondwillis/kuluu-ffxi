@@ -1,0 +1,491 @@
+{
+  "schema_version": 1,
+  "batch": "O1",
+  "scope": "Five October Config interiors. Ordered fields describe visible controls on entry. Displayed values use underlines, slider fills or explicit labels.",
+  "identity": "artifacts/feature-census-o1/identity.json",
+  "settings": "artifacts/feature-census-o1/effective-settings.json",
+  "inputs": "artifacts/feature-census-o1/actions.jsonl",
+  "source_baseline": "reference/baseline.json",
+  "sources": [
+    {
+      "id": "config.misc",
+      "title": "Misc.",
+      "frame": "artifacts/feature-census-o1/misc-open.png",
+      "sha256": "cd9985dcb9b390cec82ef0ea36c27f0b4193119ff8255eef30ae0937c2c6ceb4",
+      "menu": "conf3win",
+      "open_keys": [
+        "enter"
+      ],
+      "return_keys": [
+        "escape"
+      ],
+      "initial_help": "Display damage in the log window only.",
+      "initial_cursor": "Log"
+    },
+    {
+      "id": "config.misc-2",
+      "title": "Misc. 2",
+      "frame": "artifacts/feature-census-o1/misc-2-open.png",
+      "sha256": "6fda79667e002037559d7bae8928a95c048bb41b25bf4cabe83aa6f982132c60",
+      "menu": "conf6win",
+      "open_keys": [
+        "enter"
+      ],
+      "return_keys": [
+        "escape"
+      ],
+      "initial_help": "Adjust the distance of the back clipping plane of the 3D view.",
+      "initial_cursor": "Clipping Plane"
+    },
+    {
+      "id": "config.misc-3",
+      "title": "Misc. 3",
+      "frame": "artifacts/feature-census-o1/misc-3-open.png",
+      "sha256": "66a139802fb784e89783659f9555c55e68bfbb74f1bbde3e512c08d5530ba548",
+      "menu": "conf12wi",
+      "open_keys": [
+        "enter"
+      ],
+      "return_keys": [
+        "escape"
+      ],
+      "initial_help": "Display weapon effects.",
+      "initial_cursor": "Weapon Effect / ON"
+    },
+    {
+      "id": "config.misc-4",
+      "title": "Misc. 4",
+      "frame": "artifacts/feature-census-o1/misc-4-open.png",
+      "sha256": "3dbc9c323ea42432eb603207e9d0246afc2d267330dec5adc9d2ed4ca4cdaa7e",
+      "menu": "conf13wi",
+      "open_keys": [
+        "enter"
+      ],
+      "return_keys": [
+        "escape"
+      ],
+      "initial_help": "Disable software keyboard.",
+      "initial_cursor": "Software Keyboard / Off"
+    },
+    {
+      "id": "config.effects",
+      "title": "Effects",
+      "frame": "artifacts/feature-census-o1/effects-open.png",
+      "sha256": "66cf1dc72d866786dac19a42c8fdfb26fc7dc3484483a016fb6aae26c9f54d82",
+      "menu": "fxfilter",
+      "open_keys": [
+        "enter"
+      ],
+      "return_keys": [
+        "escape"
+      ],
+      "initial_help": "Remove onscreen battle effects to improve frame rate.",
+      "initial_cursor": "All effects during battle"
+    }
+  ],
+  "field_counts": {
+    "config.misc": 7,
+    "config.misc-2": 8,
+    "config.misc-3": 7,
+    "config.misc-4": 2,
+    "config.effects": 18
+  },
+  "fields": [
+    {
+      "id": "config.misc.on-screen-damage-display",
+      "label": "On-screen damage display",
+      "group": "Damage Display",
+      "kind": "choices",
+      "visible_choices": [
+        "Log",
+        "Both",
+        "Screen"
+      ],
+      "displayed": "Both"
+    },
+    {
+      "id": "config.misc.character-information",
+      "label": "Character Information",
+      "group": "Misc.",
+      "kind": "choices",
+      "visible_choices": [
+        "Show",
+        "Hide"
+      ],
+      "displayed": "Show"
+    },
+    {
+      "id": "config.misc.shadows",
+      "label": "Shadows",
+      "kind": "choices",
+      "visible_choices": [
+        "High",
+        "Normal",
+        "Off"
+      ],
+      "displayed": "Normal"
+    },
+    {
+      "id": "config.misc.weather-effects",
+      "label": "Weather Effects",
+      "kind": "choices",
+      "visible_choices": [
+        "ON",
+        "OFF"
+      ],
+      "displayed": "ON"
+    },
+    {
+      "id": "config.misc.character-models-displayed",
+      "label": "Character Models Displayed",
+      "kind": "slider",
+      "visible_labels": [
+        "Min",
+        "Max"
+      ],
+      "displayed": "maximum"
+    },
+    {
+      "id": "config.misc.icon-type",
+      "label": "Icon Type",
+      "kind": "choices",
+      "visible_choices": [
+        "1",
+        "2"
+      ],
+      "displayed": "2"
+    },
+    {
+      "id": "config.misc.pc-armor-display",
+      "label": "PC Armor Display",
+      "kind": "choices",
+      "visible_choices": [
+        "Normal",
+        "Static"
+      ],
+      "displayed": "Normal"
+    },
+    {
+      "id": "config.misc-2.clipping-plane",
+      "label": "Clipping Plane",
+      "kind": "slider",
+      "visible_labels": [
+        "Min",
+        "Max"
+      ],
+      "displayed": "maximum"
+    },
+    {
+      "id": "config.misc-2.footstep-effects",
+      "label": "Footstep Effects",
+      "kind": "choices",
+      "visible_choices": [
+        "ON",
+        "OFF"
+      ],
+      "displayed": "ON"
+    },
+    {
+      "id": "config.misc-2.animation-frame-rate",
+      "label": "Animation Frame Rate",
+      "kind": "slider",
+      "visible_labels": [
+        "Min",
+        "Max"
+      ],
+      "displayed": "maximum"
+    },
+    {
+      "id": "config.misc-2.keyboard-size",
+      "label": "Keyboard Size",
+      "kind": "choices",
+      "visible_choices": [
+        "Full",
+        "Compact 1",
+        "Compact 2"
+      ],
+      "displayed": "Compact 2"
+    },
+    {
+      "id": "config.misc-2.background-aspect-ratio",
+      "label": "Background Aspect Ratio",
+      "kind": "slider",
+      "visible_labels": [
+        "Min",
+        "Max"
+      ],
+      "displayed": "16:9"
+    },
+    {
+      "id": "config.misc-2.key-assignment",
+      "label": "Key Assignment",
+      "kind": "actions",
+      "visible_labels": [
+        "Movement",
+        "Commands",
+        "Default"
+      ],
+      "scope": "Opening either assignment list and resetting defaults require separate captures."
+    },
+    {
+      "id": "config.misc-2.macro-palette-size",
+      "label": "Macro Palette Size",
+      "kind": "choices",
+      "visible_choices": [
+        "Full",
+        "Compact"
+      ],
+      "displayed": "Full"
+    },
+    {
+      "id": "config.misc-2.macro-palette-position",
+      "label": "Macro Palette Position",
+      "kind": "choices",
+      "visible_choices": [
+        "Dynamic",
+        "Static"
+      ],
+      "displayed": "Dynamic"
+    },
+    {
+      "id": "config.misc-3.weapon-effect",
+      "label": "Weapon Effect",
+      "kind": "choices",
+      "visible_choices": [
+        "ON",
+        "OFF"
+      ],
+      "displayed": "ON"
+    },
+    {
+      "id": "config.misc-3.style-lock",
+      "label": "Style Lock",
+      "kind": "choices",
+      "visible_choices": [
+        "Normal",
+        "Static"
+      ],
+      "displayed": "Normal"
+    },
+    {
+      "id": "config.misc-3.area-display",
+      "label": "Area Display",
+      "kind": "choices",
+      "visible_choices": [
+        "ON",
+        "OFF"
+      ],
+      "displayed": "ON"
+    },
+    {
+      "id": "config.misc-3.target-expressions",
+      "label": "Target Expressions",
+      "kind": "choices",
+      "visible_choices": [
+        "ON",
+        "OFF"
+      ],
+      "displayed": "ON"
+    },
+    {
+      "id": "config.misc-3.party-icon-display",
+      "label": "Party Icon Display",
+      "group": "Status Icons",
+      "kind": "choices",
+      "visible_choices": [
+        "ON",
+        "OFF"
+      ],
+      "displayed": "ON"
+    },
+    {
+      "id": "config.misc-3.timer-display",
+      "label": "Timer Display",
+      "group": "Status Icons",
+      "kind": "choices",
+      "visible_choices": [
+        "ON",
+        "OFF"
+      ],
+      "displayed": "ON"
+    },
+    {
+      "id": "config.misc-3.furniture-camera-collision",
+      "label": "Furniture Camera Collision",
+      "kind": "choices",
+      "visible_choices": [
+        "ON",
+        "OFF"
+      ],
+      "displayed": "ON"
+    },
+    {
+      "id": "config.misc-4.software-keyboard",
+      "label": "Software Keyboard",
+      "kind": "choices",
+      "visible_choices": [
+        "Off",
+        "Full",
+        "Compact"
+      ],
+      "displayed": "Off",
+      "scope": "Compact appears dimmed. Its availability conditions remain unknown."
+    },
+    {
+      "id": "config.misc-4.term-filter",
+      "label": "Term Filter",
+      "kind": "choices",
+      "visible_choices": [
+        "On",
+        "Display Name Only",
+        "Off"
+      ],
+      "displayed": "Off"
+    },
+    {
+      "id": "config.effects.all-effects-during-battle",
+      "label": "All effects during battle",
+      "kind": "filter",
+      "displayed": "OFF"
+    },
+    {
+      "id": "config.effects.you-to-you",
+      "label": "You → you",
+      "kind": "filter",
+      "displayed": "OFF"
+    },
+    {
+      "id": "config.effects.you-to-monster",
+      "label": "You → monster",
+      "kind": "filter",
+      "displayed": "OFF"
+    },
+    {
+      "id": "config.effects.you-to-party",
+      "label": "You → party",
+      "kind": "filter",
+      "displayed": "OFF"
+    },
+    {
+      "id": "config.effects.you-to-non-party-pc",
+      "label": "You → non-party PC",
+      "kind": "filter",
+      "displayed": "OFF"
+    },
+    {
+      "id": "config.effects.monster-to-you",
+      "label": "Monster → you",
+      "kind": "filter",
+      "displayed": "OFF"
+    },
+    {
+      "id": "config.effects.monster-to-monster",
+      "label": "Monster → monster",
+      "kind": "filter",
+      "displayed": "OFF"
+    },
+    {
+      "id": "config.effects.monster-to-party",
+      "label": "Monster → party",
+      "kind": "filter",
+      "displayed": "OFF"
+    },
+    {
+      "id": "config.effects.monster-to-non-party-pc",
+      "label": "Monster → non-party PC",
+      "kind": "filter",
+      "displayed": "OFF"
+    },
+    {
+      "id": "config.effects.party-to-you",
+      "label": "Party → you",
+      "kind": "filter",
+      "displayed": "OFF"
+    },
+    {
+      "id": "config.effects.party-to-monster",
+      "label": "Party → monster",
+      "kind": "filter",
+      "displayed": "OFF"
+    },
+    {
+      "id": "config.effects.party-to-party",
+      "label": "Party → party",
+      "kind": "filter",
+      "displayed": "OFF"
+    },
+    {
+      "id": "config.effects.party-to-non-party-pc",
+      "label": "Party → non-party PC",
+      "kind": "filter",
+      "displayed": "OFF"
+    },
+    {
+      "id": "config.effects.non-party-pc-to-you",
+      "label": "Non-party PC → you",
+      "kind": "filter",
+      "displayed": "OFF"
+    },
+    {
+      "id": "config.effects.non-party-pc-to-monster",
+      "label": "Non-party PC → monster",
+      "kind": "filter",
+      "displayed": "OFF",
+      "source_frame": "effects-offset24"
+    },
+    {
+      "id": "config.effects.non-party-pc-to-party",
+      "label": "Non-party PC → party",
+      "kind": "filter",
+      "displayed": "OFF",
+      "source_frame": "effects-offset24"
+    },
+    {
+      "id": "config.effects.non-party-pc-to-non-party-pc",
+      "label": "Non-party PC → non-party PC",
+      "kind": "filter",
+      "displayed": "OFF",
+      "source_frame": "effects-offset24"
+    },
+    {
+      "id": "config.effects.screen-shaking",
+      "label": "Screen shaking",
+      "kind": "filter",
+      "displayed": "OFF",
+      "source_frame": "effects-offset24"
+    }
+  ],
+  "acceptance": "Reopen each category on the same fixture. Require exact visible label order, choices, initial cursor and selected values. Compare enabled styling separately.",
+  "limits": [
+    "The Misc. panes show all listed controls in their initial views. Navigation bounds and wrap behavior remain unmeasured.",
+    "Effects has 18 observed rows. Up at the first row stays there. Repeated Down reaches Screen shaking at the lower scroll boundary.",
+    "Controls were opened and dismissed with Escape. Changes, reset dialogs, persistence and downstream effects require separate scenarios."
+  ],
+  "effects_navigation": [
+    {
+      "frame": "artifacts/feature-census-o1/effects-again.png",
+      "sha256": "ce578560d6dcfe52bd7d75085c417e26870abed2288770787fe26af7953e803a",
+      "cursor": "All effects during battle"
+    },
+    {
+      "frame": "artifacts/feature-census-o1/effects-previous.png",
+      "sha256": "e5f37a24e6f560dfe80cde4be728d95957ce681dee91cdceb250b393853f51b7",
+      "cursor": "All effects during battle"
+    },
+    {
+      "frame": "artifacts/feature-census-o1/effects-origin.png",
+      "sha256": "59a958a7ebd26c8dd122f95e66da4858bb1f5a5efed55a5e293827ab5243eeb1",
+      "cursor": "You → you"
+    },
+    {
+      "frame": "artifacts/feature-census-o1/effects-offset12.png",
+      "sha256": "eefc2d43f36961d5801d33197b8a680fde579959b558b2789ea267817745fa76",
+      "cursor": "Non-party PC → you"
+    },
+    {
+      "frame": "artifacts/feature-census-o1/effects-offset24.png",
+      "sha256": "d2ce01b2c7da6107460e3570a01091d9b5e0d687378f1fcb9f17b6e71390595c",
+      "cursor": "Screen shaking"
+    }
+  ]
+}
