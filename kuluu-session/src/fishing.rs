@@ -31,9 +31,8 @@ const ARROW_BASE_SECS: f32 = 1.5;
 /// Brief settle between arrows while the rod is centred.
 const CENTER_SECS: f32 = 0.6;
 
-/// Below this many seconds left, warn the server once (0x110 mode 5). The LSB validator
-/// clamps the reported value to 0..=10.
-const TIMEOUT_WARN_SECS: f32 = 10.0;
+/// Warn once while the remaining budget is positive and below this threshold.
+const TIMEOUT_WARN_SECS: f32 = 7.0;
 
 /// Give up waiting for the server to confirm a cast after this long (watchdog for a
 /// rejection whose EVENTUCOFF release we never observed).
@@ -80,9 +79,7 @@ struct Fight {
 
 impl Fight {
     fn time_limit(&self) -> f32 {
-        // Native policy interprets time as seconds and floors zero to avoid
-        // stranding the fight. Reference units and zero behavior remain unverified.
-        (self.fish.time as f32).max(1.0)
+        f32::from(self.fish.time)
     }
 
     fn remaining_time(&self) -> f32 {
@@ -458,12 +455,14 @@ impl FishingMachine {
                 .clamp(0, i32::from(fight.fish.stamina));
         }
 
+        let remaining = fight.remaining_time();
         if !fight.pending_confirm
             && !fight.timeout_warned
-            && fight.remaining_time() <= TIMEOUT_WARN_SECS
+            && remaining > 0.0
+            && remaining < TIMEOUT_WARN_SECS
         {
             fight.timeout_warned = true;
-            let para = fight.remaining_time().round().clamp(0.0, 10.0) as i32;
+            let para = remaining.trunc() as i32;
             out.push(FishingOut::Request {
                 mode: FishingMode::PotentialTimeout,
                 para,
@@ -991,6 +990,103 @@ mod tests {
         );
         let input: FishingInput = serde_json::from_str("\"confirm\"").unwrap();
         assert_eq!(input, FishingInput::Confirm);
+    }
+
+    #[test]
+    fn warning_matches_positive_countdown_boundaries() {
+        for (ticks, expected) in [
+            (600, None),
+            (420, None),
+            (419, Some(6)),
+            (360, Some(6)),
+            (359, Some(5)),
+            (61, Some(1)),
+            (60, Some(1)),
+            (59, Some(0)),
+            (1, Some(0)),
+            (0, None),
+            (-1, None),
+        ] {
+            let mut machine = manual_fight(fish(1000, 5));
+            if let State::Fighting(fight) = &mut machine.state {
+                fight.elapsed = 30.0 - ticks as f32 / 60.0;
+            }
+            let out = requests(&machine.tick_elapsed(Duration::ZERO));
+            let warnings: Vec<_> = out
+                .iter()
+                .filter(|r| r.0 == FishingMode::PotentialTimeout)
+                .map(|r| r.1)
+                .collect();
+            assert_eq!(
+                warnings,
+                expected.into_iter().collect::<Vec<_>>(),
+                "remaining ticks={ticks}"
+            );
+            if ticks <= 0 {
+                assert_eq!(out, [(FishingMode::EndMiniGame, 300, 0)]);
+            }
+        }
+    }
+
+    #[test]
+    fn warning_is_sent_once_and_abort_allows_a_fresh_warning() {
+        let mut machine = manual_fight(fish(1000, 5));
+        for attempt in 0..2 {
+            let mut warnings = Vec::new();
+            for _ in 0..300 {
+                warnings.extend(
+                    requests(&machine.tick_elapsed(Duration::from_millis(100)))
+                        .into_iter()
+                        .filter(|r| r.0 == FishingMode::PotentialTimeout),
+                );
+            }
+            assert_eq!(warnings, [(FishingMode::PotentialTimeout, 6, 0)]);
+            if attempt == 0 {
+                machine.abort();
+                machine.start();
+                machine.on_cast(0);
+                machine.tick(0.1);
+                machine.on_hooked(fish(1000, 5));
+            }
+        }
+    }
+
+    #[test]
+    fn direct_expiry_never_submits_a_same_update_warning() {
+        let mut machine = manual_fight(fish(1000, 5));
+        assert_eq!(
+            requests(&machine.tick_elapsed(Duration::from_secs(31))),
+            [(FishingMode::EndMiniGame, 300, 0)]
+        );
+        assert!(machine.tick(1.0).is_empty());
+    }
+
+    #[test]
+    fn zero_initial_budget_expires_on_the_first_active_update() {
+        let mut params = fish(1000, 5);
+        params.time = 0;
+        let mut machine = manual_fight(params);
+        assert_eq!(
+            requests(&machine.tick_elapsed(Duration::from_millis(1))),
+            [(FishingMode::EndMiniGame, 300, 0)]
+        );
+    }
+
+    #[test]
+    fn accepted_terminal_input_precedes_zero_budget_expiry() {
+        for (input, para, intuition) in [
+            (FishingInput::Confirm, 100, 5),
+            (FishingInput::Cancel, 200, 0),
+        ] {
+            let mut params = fish(1000, 5);
+            params.time = 0;
+            let mut machine = manual_fight(params);
+            assert_eq!(
+                requests(&machine.input(input)),
+                [(FishingMode::EndMiniGame, para, intuition)]
+            );
+            assert!(machine.tick(0.1).is_empty());
+        }
     }
 
     #[test]

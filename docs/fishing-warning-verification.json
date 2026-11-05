@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-07tq",
+  "specification": "docs/fishing-warning-observations.md",
+  "specification_commit": "ec301c6a13313b734bd2cd0ebbe95dc6242b31d5",
+  "origin": "Identified original-game routines establish the bounded arithmetic. Retained baseline reference journal corroborates warning6 near23seconds.",
+  "implementation_owner": "Session FishingMachine and Reactor;existing FishingInputPlugin integration and elapsed Duration provider preserved.",
+  "source_sha256": {
+    "kuluu-session/src/fishing.rs": "00199e7bfbf19381b4fbdef6d9179decec80358d9da50907b9b956164ff89ad5",
+    "kuluu-session/src/reactor.rs": "35c4f5f4e3cb09a60a1fc111362b0df2e5d0ffce0e146c5282e00e15e055ba0a",
+    "kuluu-session/src/reactor/tests.rs": "9bb7df71ca0d323171158c7c01668dbe37cac775af07e66ce2b9cb5214ecea33",
+    "ffxi-proto/src/decode/fishing.rs": "ebcc1da5ec3d39f31fb8d12742bd61a72d071aec0f12a9f3c21b6f07a38d17e0"
+  },
+  "binary_sha256": "09f6ef945c8b8fd065b16cdb47fa10f6387db2888a47fbe6fc0326e054b1a117",
+  "native_evidence": "artifacts/fishing-warning-implementation-20261105/validation.json",
+  "native_evidence_sha256": "9135e450d6abf614fae22d4af44c2a05559d17933dfb7336c674dc0a468464d8",
+  "reference_evidence": "docs/fishing-recovery-live-observations.json",
+  "native_result": {
+    "warning": {
+      "mode": 5,
+      "para": 6,
+      "para2": 0,
+      "seconds_after_bite": 22.96193807135569,
+      "raw_hex": "100b1f0103000000060000000004050000000000"
+    },
+    "timeout": {
+      "mode": 3,
+      "para": 300,
+      "para2": 0,
+      "seconds_after_bite": 29.98915998946177,
+      "raw_hex": "100b4d01030000002c0100000004030000000000"
+    },
+    "initial_budget_seconds": 30,
+    "onset_tolerance_seconds": 1.2,
+    "result": "matched-scoped"
+  },
+  "checks": {
+    "targeted": "39passed,1existingignored",
+    "session": "667passed,1existingignored",
+    "session_clippy": "passed -D warnings",
+    "native": "906passed",
+    "native_clippy": "passed -D warnings",
+    "build": "passed"
+  },
+  "cleanup": {
+    "pid": 55330,
+    "pid_absent_final_ps": true,
+    "accounts_sessions_final_count": 0,
+    "startup_sha256_final_readback": "15dac1ab611a86fadc22edc2f0b3c3b36491e0ee4d9fd8c61ce153b84542025b",
+    "startup_setting_final": false,
+    "fixture_pair_sha256": {
+      "look": "0912dd458f5b677cfcf4a5dcd818c83ec347c386877d16cd56cd2c57b08e5dcb",
+      "inventory": "615c4112f6fea7d3b3fdd640207cb2be8ffb813895ba89ff7a908780fd172441",
+      "gear": "fa6ae751fcab83f8d637732105c164009f9be3dd9f8963b89101de05ed36f2af",
+      "pose": "e19b5ff8189ea503597c5dab7c9cb9fd27aff7e3accd8eb7e52d8e34c18a7900",
+      "health": "d401a7a8586c2a8a73e88e6cf034c32d68d4b1c32995285b2f375fddbd79a32f"
+    },
+    "keybind_fixture_removed": true,
+    "normal_exit_code": 0
+  },
+  "limits": [
+    "Successful local submission logs are not PCAP,delivery or retransmission evidence.",
+    "Reference timestamps are coarse whole seconds;full frame smoothing remains unverified.",
+    "Reference sample had depleted stamina;native sample had full stamina. Only bounded warning timing and parameters are compared.",
+    "Zero initial budget and direct-expiry interleavings have synthetic tests,not genuine live zero-time parameters.",
+    "Native Compact2 key-drive is not all-layout or native HID acceptance.",
+    "Presentation,all-state lifecycle,transport failure and broader audit remain open."
+  ],
+  "metadata_followup": "kuluu-next-9hub audits earlier inherited run descriptions;current run identities match its source manifest."
+}

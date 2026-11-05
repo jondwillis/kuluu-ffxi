@@ -48,12 +48,12 @@ Its omitted fresh keyboard-layout readback remains a separate limit; no new layo
 
 ## Native before-state
 
-A temporary diagnostic exercised the current public `FishingMachine` on synthetic parameters.
+A pre-correction diagnostic exercised the public `FishingMachine` on synthetic parameters.
 No parameters were injected into a live client or server.
 The diagnostic source and output remain under `artifacts/fishing-warning-research-20261105/`.
 The temporary integration-test file was removed afterward.
 
-| Scenario | Current native output | Established expected policy |
+| Scenario | Pre-correction native output | Established expected policy |
 | --- | --- | --- |
 | Thirty-second budget, 100 ms updates | First warning after 20 seconds: `(10, 0)`. | Warn below seven remaining seconds, with truncated whole seconds. |
 | One update advances beyond expiry | Warning `(0, 0)`, then terminal `(300, 0)`. | Submit terminal `(300, 0)` without a same-update warning. |
@@ -103,3 +103,16 @@ Restore all owned fixtures and resources.
 
 Full countdown smoothing, zero-time live parameters, sender failures, transport reliability, all layouts, and all boundary interleavings remain unverified.
 Keep those gaps in the existing audit rather than claiming complete timeout fidelity.
+
+## Correction verification
+
+The [verification report](fishing-warning-verification.json) records the bounded correction and exact source hashes.
+A genuine thirty-second native bite emitted warning `(6, 0)` after 22.962 seconds, then timeout `(300, 0)` after 29.989 seconds.
+The warning passed the predeclared 1.2-second tolerance around 23 seconds.
+Reviewed frames show warning chat, timeout cleanup, and subsequent physical Minus/Escape menu control.
+Session and native checks passed; the client exited normally and owned fixtures were restored.
+
+The retained reference sample had depleted stamina; the native sample had full stamina.
+This comparison covers warning timing and parameters, rather than the complete fight trajectory.
+Successful local submission logs do not establish delivery or retransmission behavior.
+The broader audit, presentation, frame smoothing, and unobserved lifecycle contracts remain open.

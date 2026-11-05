@@ -339,13 +339,14 @@
       "native_contract": "Decode time;native treats it as seconds. Historical comments claimed original60Hz frame scaling without canonical evidence.",
       "verdict": "partial",
       "canonical_coverage": "Identified initializer multiplies incoming u16 time by60 without a minimum. The fight update consumes countdown ticks;retained30second packet has warning6 at coarse+23seconds.",
-      "unresolved": "Full countdown smoothing/cadence and zero-time live parameters remain unverified;native zero-limit policy correction is07tq.",
+      "unresolved": "Zero-budget native correction is verified in07tq. Full original countdown smoothing/cadence and genuine zero-time live parameters remain unverified.",
       "linked_beads": [
         "kuluu-next-dwfc.2"
       ],
       "evidence_ids": [
         "warning_binary_contract",
-        "warning_specification"
+        "warning_specification",
+        "warning_verified"
       ]
     },
     {
@@ -973,10 +974,10 @@
         "time_limit",
         "tick_fight"
       ],
-      "native_contract": "The limit is max(time,1) seconds. Runtime elapsed monotonic Duration advances the fight timer and integer recovery clock. Zero-entry remains manual;the timer remains active. Full timeout semantics remain unverified.",
-      "verdict": "mismatch",
-      "canonical_coverage": "Original budget initializes time*60 without a one-second minimum. Native public-machine zero-budget probe produces warning1 instead of first-update expiry. Manual confirmation/cancel precede countdown advancement in the original routine.",
-      "unresolved": "Implement07tq zero-budget boundary. Full countdown smoothing,exact phase,all platform timing and live zero-time branch remain unverified.",
+      "native_contract": "Incoming time is the seconds budget without a one-second minimum. Existing elapsed monotonic Duration advances the timer. Accepted terminal input precedes expiry.",
+      "verdict": "partial",
+      "canonical_coverage": "Original initializer has no minimum. Native zero-budget and accepted-input tests match this arithmetic. Genuine30second expiry occurs near29.99seconds.",
+      "unresolved": "Full original countdown smoothing,exact phase,all platform timing and genuine zero-time live parameters remain unverified.",
       "linked_beads": [
         "kuluu-next-dwfc.2",
         "kuluu-next-07tq"
@@ -984,7 +985,8 @@
       "evidence_ids": [
         "warning_binary_contract",
         "warning_specification",
-        "warning_native_before"
+        "warning_native_before",
+        "warning_verified"
       ]
     },
     {
@@ -994,10 +996,10 @@
         "TIMEOUT_WARN_SECS",
         "tick_fight"
       ],
-      "native_contract": "At<=10seconds remaining emit mode5 once,rounded/clamped0..10 parameter.",
-      "verdict": "mismatch",
-      "canonical_coverage": "Original positive countdown below420ticks emits mode5 with truncated countdown/60. Retained reference mode5(6,0) precedes depleted confirmation. Native public-machine probe warns10 at20seconds and emits warning plus timeout on direct expiry.",
-      "unresolved": "Implement07tq threshold/encoding/expiry boundaries,then live verify. Original smoothing,allocation failure and transport reliability remain separate unknowns.",
+      "native_contract": "Emit mode5 once only for positive remaining budget below7seconds;truncate whole seconds. Direct expiry submits mode3(300,0) without same-update warning.",
+      "verdict": "matched-scoped",
+      "canonical_coverage": "Exact boundary tests match the recorded arithmetic. Genuine native warning(6,0) at22.962seconds matches retained coarse reference+23seconds within1.2seconds.",
+      "unresolved": "Original frame smoothing,allocation failure,retry and transport reliability remain unverified. No full timeout or all-layout fidelity claim.",
       "linked_beads": [
         "kuluu-next-dwfc.2",
         "kuluu-next-07tq"
@@ -1005,7 +1007,8 @@
       "evidence_ids": [
         "warning_binary_contract",
         "warning_specification",
-        "warning_native_before"
+        "warning_native_before",
+        "warning_verified"
       ]
     },
     {
@@ -1135,11 +1138,12 @@
     "recovery_verification": "docs/fishing-recovery-verification.json",
     "warning_binary_contract": "artifacts/fishing-warning-research-20261105/contract.json",
     "warning_specification": "docs/fishing-warning-observations.md",
-    "warning_native_before": "artifacts/fishing-warning-research-20261105/native-before.log"
+    "warning_native_before": "artifacts/fishing-warning-research-20261105/native-before.log",
+    "warning_verified": "docs/fishing-warning-verification.json"
   },
-  "unclaimed_quantitative_acceptance": "No formula,time,pixel,probability,packet-count or all-race tolerance is claimed. Define measurement and tolerance before future corresponding implementation. Settled target outcomes use exact presence/identity requirements already recorded.",
+  "unclaimed_quantitative_acceptance": "Only explicitly linked scoped reports claim their measured tolerances. Broader formulas,timing,pixels,probabilities,packet counts and all-race behavior remain unverified. Settled target outcomes use recorded exact presence/identity requirements.",
   "architecture": "Retain pure FishingMachine/protocol. Existing FishingInputPlugin owns manual integration. Command/eligibility/presentation extraction remains7m8.30.7,7m8.9.17,7m8.9.13;selectable PluginGroups,SystemSets,oneexclusiveowner,omission,missingprovider and lifecycle checks required.",
-  "next_observation": "07tq warning/expiry specification is ready for a distinct implementation session. Reuse retained reference mode5(6,0) and identified original routines. After correction collect a genuine native30second no-terminal-input warning/timeout replay;do not repeat successful128/130 recovery.",
+  "next_observation": "Warning/expiry correction07tq has scoped verification. Select the next unmet dwfc.2 contract or7m8.33 lifecycle prerequisite before another probe.",
   "data_guard_result": {
     "tests_passed": 7,
     "skipped": 0,
