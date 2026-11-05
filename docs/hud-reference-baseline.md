@@ -59,7 +59,7 @@ Panel chrome:
 - White text with a dark outline. Both Solo values have an outline.
 - Solo name truncates with an ellipsis ("Launcht..."). The HP value is on the name line, right-aligned over the bar.
 - The full-HP bar is pink-red. The dim MP bar sits below it. Its right-hand numeral stayed zero at MP 0 with TP 462 and 162.
-  The original zero-TP fixture could not identify the numeral. Bead `3z31` tracks the positive-MP comparison. [Paired combat observations](solo-combat-native-comparison.json)
+  The original zero-TP fixture could not identify the numeral. Original code draws MP here. Enabling `/partyinfo showtp` adds a separate TP number. Bead `3z31` tracks the positive-MP comparison. [Resource field evidence](solo-party-resource-observations.json) [Paired combat observations](solo-combat-native-comparison.json)
 - The chat panel shows a channel tab ("Say") on its top rule. Its height follows its line count.
 - The chat log hides after idle time. Space toggles its visibility. Space does not open input.
 - With a menu open, Network gets a titled frame beside the Help bar. Without one, it is unframed text.

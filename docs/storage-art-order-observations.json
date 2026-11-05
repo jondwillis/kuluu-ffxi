@@ -1,5 +1,5 @@
 {
-  "batch": "G7A/G7B/G7C",
+  "batch": "G7A/G7B/G7C/G10",
   "bead": "kuluu-next-zdd.27.7",
   "scope": "Fresh outside storage selector and Options art; same-session Items/storage inventory order. No sorting, item activation, fixture mutation or production implementation.",
   "identity": {
@@ -227,7 +227,7 @@
     "geometry_caveat": "Available selected Safe/Case plates use resting offset[-1,-1] and15px height in these captures. Dim selected Safe2/Satchel use[+1,+1], with16px/15px heights respectively. Options capture geometry must not be generalized to all selector states.",
     "caption_origin": "All15 source foreground positions match when anchored to each actual observed plate. The previously apparent selecteddim label offset was a plate-origin difference.",
     "mapping_limit": "Frame mapping proves reusable original caption assets, not runtime frame-object identity. Duplicate asset patterns and runtime modulation still exist. Dim variants other than Safe2/Satchel are mapped assets, not captured dim-state acceptance. Storage824 has matching glyphs with different geometry and is excluded.",
-    "temporal_limit": "Sparse snapshots cannot establish selected plate height/shift transitions or pointer cadence. Record per-capture geometry without inventing temporal rules."
+    "temporal_limit": "G7 sparse snapshots cannot establish plate height/shift transitions. G10 measures stationary pointer art-object cadence at factor2; consecutive emitted draws remain unobserved."
   },
   "ordering": {
     "ordinary_items_capture": "03-items",
@@ -291,7 +291,7 @@
   "cleanup": "Normal exit0; exact PID absent; account1003 offline; original pose, progress and inventory unchanged. No database restore operation was performed.",
   "remaining": [
     "Distinguish duplicate runtime element/frame candidates only where implementation needs it.",
-    "Pointer cadence and selector plate height/shift transitions remain unmeasured.",
+    "Consecutive emitted pointer cadence, menu lifecycle phase and selector plate height/shift transitions remain unmeasured.",
     "Observe Auto comparator and non-Inventory container order separately before generalizing.",
     "Pair native art/order under matched settings."
   ],
@@ -409,6 +409,94 @@
     ],
     "dim_state": "Safe2/Satchel dim rows leave pointer color unchanged in these captures.",
     "ambiguity": "Several anc groups reuse the same UVs. anc_s matches directly at the resting button origin; anc_item could match using another anchor. No runtime group claim.",
-    "unobserved": "Animation order and cadence; frames0,2,3,5; other scale/profile states. Do not infer timing from sparse frame1/frame4 captures."
+    "unobserved": "Consecutive emitted UV/color/box sequence, opening/recreation phase and other factor/scale/profile states. G10 covers consecutive art-object identities at observed factor2 only.",
+    "art_object_cadence": {
+      "batch": "G10",
+      "scope": "Stationary outside storage selector mogcont. Consecutive original art-object identities are observed; emitted-frame cadence is not directly sampled.",
+      "identity": {
+        "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+        "local_source_changes": "",
+        "app_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+        "original_DLL_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+        "resources": "Readability account1003/char6; localtrial3177d4f6aeff; control54379; PID36939; sole survey-01a1a8eb driver; acknowledged G10 reservation in kie1.",
+        "settings": "Baseline36 effective getters;1280x720; original fonts; empty overrides; no autoload; required control adapter; fps divisor2.",
+        "provenance": "artifacts/gameplay-breadth-20261105/G10-reference/identity.json, profile.json, effective-settings.json and reservation.json"
+      },
+      "evidence": {
+        "directory": "artifacts/gameplay-breadth-20261105/G10-reference",
+        "relative_samples": "pointer-relative-rows.json",
+        "relative_samples_sha256": "2d2b69cd7702382f40f658c91fcadeceb6d84ad17e571cc9311ab9aea6e17309",
+        "sampler": "pointer-wall-relative.lua",
+        "sampler_sha256": "5117638ffc02e4a2e193e210af0cf1812554e19452d3749fd11befd6709d2dc7",
+        "corroboration": "pointer-rows.json",
+        "corroboration_sha256": "4ed36bcd92c17bd90d9e1effd0aac6c966471396ab2669801934bb917e6ee59d",
+        "single_draw": "pointer-draw.txt:9830, draw1188 in retained frame7890",
+        "single_draw_sha256": "3936c4fd2fa0e35b2be1decb064f8df3acae5d1bb01a70da0622cec8cb40edb6"
+      },
+      "sampling": {
+        "phase": "Present frame callback after original game drawing. Sample ordinals identify consecutive callbacks, not an independently verified original engine frame counter.",
+        "clock": "Host clock_gettime_nsec_np elapsed milliseconds are recorded relative to sampler installation. Use this buffer for timing.",
+        "samples": 180,
+        "ordinal_range": [1, 180],
+        "elapsed_first_to_last_ms": 6192.741,
+        "errors": false,
+        "early_stop": false,
+        "stability": "One menu instance, pointer instance and six-entry art sequence remain unchanged. All instance_changed flags arefalse; animation is enabled throughout.",
+        "callback_intervals_ms": {
+          "count": 179,
+          "median": 34.12,
+          "range": [28.9, 43.72]
+        },
+        "corroboration_limit": "The second180-sample buffer independently repeats the two-callback sequence. Its retained absolute timestamps are integer-valued and cannot quantify subsecond cadence."
+      },
+      "measured_state": {
+        "raw_tick_factor": 2,
+        "clamped_tick_factor": 2,
+        "animation_enabled": 1,
+        "art_sequence_indices": [0, 1, 2, 3, 4, 5],
+        "ordering": "The relative buffer starts at index3, then4,5,0,1,2 and repeats. All89 observed transitions increment modulo6.",
+        "runs": 90,
+        "callbacks_per_art_run": 2,
+        "countdown": "Alternates3,1 throughout; each value appears90times. The next sequence index equals current art index plus1 modulo6.",
+        "authored_extents": {
+          "left": -32,
+          "right": 0,
+          "top": -2,
+          "bottom": 18,
+          "width": 32,
+          "height": 20,
+          "coverage": "Identical across all180 samples and all six art identities."
+        },
+        "complete_internal_art_dwells_ms": {
+          "count": 88,
+          "median": 68.44,
+          "range": [62.71, 77.85],
+          "method": "Differences between successive observed art-transition timestamps. Exclude the first and last censored runs."
+        },
+        "six_art_same_phase_returns_ms": {
+          "count": 83,
+          "median": 414.64,
+          "range": [407.76, 430.83],
+          "method": "Transition-to-next-transition intervals for the same art index. These six-run intervals overlap and are not83 independent cycles."
+        }
+      },
+      "emitted_draw": {
+        "retained_frames": 1,
+        "box": [1135.5, 51.5, 1167.5, 71.5],
+        "normalized_uv_rounded_as_logged": [0, 0.01562, 0.5, 0.32812],
+        "argb": "c0808080",
+        "blend": "Enabled SRC_ALPHA(5)/INV_SRC_ALPHA(6), ADD(1).",
+        "limit": "This one32x20 emitted quad corroborates pointer geometry. It does not pair each sampled art identity with emitted UV/color/box or establish emitted-frame dwell."
+      },
+      "interpretation": "At observed factor2, the stationary art object advances after two callbacks. This agrees with countdown3,1,advance; wall-time dwell varies with callback spacing.",
+      "limits": [
+        "Sequence indices are positions in the observed original resource vector. Runtime DAT group/frame identity and every emitted phase remain unproven.",
+        "No opening phase, first dwell, reset behavior, phase continuity across menus or lifecycle policy was measured.",
+        "Factor1, fractional factors and delayed-frame conversion remain unmeasured. Do not substitute a universal fixed-Hz animation.",
+        "Callback continuity does not independently establish every original update or emitted render frame. No native paired cadence acceptance is claimed."
+      ],
+      "comparison": "At matched factor2, compare exact six-art order, two-callback dwell, countdown pattern and32x20 extents. Timing medians/ranges describe this run; they are not universal acceptance thresholds.",
+      "cleanup": "G10 identity records normalexit0, cleanup_pendingfalse, unchanged original state/inventory and restored owned USER files. This offline analysis did not independently verify process absence, account state or database restoration."
+    }
   }
 }

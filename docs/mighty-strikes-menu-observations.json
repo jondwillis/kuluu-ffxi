@@ -1,0 +1,374 @@
+{
+  "batch": "G10 Mighty Strikes ordinary menu workflow",
+  "observation_bead": "kuluu-next-6asw",
+  "implementation_beads": [
+    "kuluu-next-zdd.29",
+    "kuluu-next-7m8.13"
+  ],
+  "scope": "Original WAR1 in town. Open Job Abil., select Mighty Strikes, cancel self-targeting once, activate once, reopen and observe one recast refusal.",
+  "exclusions": "No combat critical-hit test, damage formula, other ability, job change, packet injection, native paired execution or production implementation.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "local_source_changes": "",
+    "binary_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+    "character": "Readability",
+    "char_id": 6,
+    "account_id": 1003,
+    "control_port": 54379,
+    "driver": "survey-01a1a8eb; sole control driver",
+    "scenario": "Original outside-house WAR1. G10 ordinary WAR1 ability, storage pointer cadence; USER6/tig protected, scoped DB restore by separate guarded runner.",
+    "cleanup_pending": false,
+    "pid": 36939,
+    "game_DLL_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+    "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2",
+    "settings_directory": "reference/xi-on-anything/build/milestone-evidence/baseline-runtime",
+    "exit_code": 0,
+    "original_state_inventory_unchanged": true,
+    "owned_user_files_restored": true,
+    "changed_user_files": [
+      "character/acq.dat",
+      "character/aix.dat",
+      "character/eix.dat",
+      "character/is.dat",
+      "character/mcr.dat",
+      "character/mcr.sys",
+      "character/mcr.ttl",
+      "character/mcr_2.ttl",
+      "character/mix.dat",
+      "character/moix.dat",
+      "character/pec.dat",
+      "character/timestamp.dat"
+    ]
+  },
+  "scenario": {
+    "character": "Readability",
+    "character_id": 6,
+    "account_id": 1003,
+    "job": "WAR1",
+    "zone_id": 231,
+    "zone": "Northern San d Oria",
+    "initial_target": null,
+    "hp": 34,
+    "mp": 0,
+    "tp": 0,
+    "server": "Local trial image3177d4f6aeff",
+    "settings": "36 effective baseline getters;1280x720; original fonts; empty overlays; required control addon; FPS divisor2."
+  },
+  "provenance": {
+    "root": "artifacts/gameplay-breadth-20261105/G10-reference",
+    "inputs": "actions.jsonl; ordinary keys through control adapter",
+    "frames": "Original PNGs01..10 inspected with corresponding state/chat snapshots. Rendered pixels establish exact visible strings.",
+    "trace": "Read-only xi packet callbacks record metadata and selected payloads. Observer does not block, modify or inject packets.",
+    "text_limit": "Raw chat snapshots append a trailing1 to some action/effect strings. Inspected rendered strings omit that suffix.",
+    "cleanup": "Normal exit 0. PID 36939 gone and account 1003 offline. Fresh read confirms all 31 protected tables equal. All 38 reserved USER files match.",
+    "files": [
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/identity.json",
+        "sha256": "d9e26055bab982aacc71068dac741c6e0fd4204757d3a1934ab7130833bae2bb"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/effective-settings.json",
+        "sha256": "9cfefc2d98f40d25110f03f00e0d0f8f5503a9363396c5ed956a49015f82bf01"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/trace.py",
+        "sha256": "06b47bc15df6ead72c979b01879389e74a979b5fc5d66fc5d7b323aa3949bd33"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/actions.jsonl",
+        "sha256": "2299ad3b48f2f4110343c7af79ac203b2bf33f66f8529d48036c2de90497d026"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/01-root.json",
+        "sha256": "e23d21299173f5f8a9d55b71bd0a976ce4a4e7be24476fad36b2ed378897941b"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/01-root.png",
+        "sha256": "e7b4599e15e250de9eaa9b8be31d7bca815d3a3938645b81d743dff630a6df39"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/02-abilities.json",
+        "sha256": "b5185220f09987b6defcb9e122cc86b4d697c144f14f4abc12754b5cf877d5da"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/02-abilities.png",
+        "sha256": "ad5860d9cff42330e351aad58f0eaa2ab9dd7096433d89dd4d1cfcc874941865"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/03-mighty.json",
+        "sha256": "8a2d8f10b58f78ced568189f92546b19024747ac4e13c8e84f604f1d5a8b326e"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/03-mighty.png",
+        "sha256": "314ceaa81f1197435c83fc5b081b2d401c50174127aa3bebc797cb82985cbb6b"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/04-target.json",
+        "sha256": "836b932884d6bab60220cc82bdee1feca783e2f9f14aad845846f9e69e58d4a0"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/04-target.png",
+        "sha256": "988777c6b0cf5b93876f8cc934a68165fe4c1fa7865816f71b89475af0707689"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/05-cancel.json",
+        "sha256": "8a2d8f10b58f78ced568189f92546b19024747ac4e13c8e84f604f1d5a8b326e"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/05-cancel.png",
+        "sha256": "1f4222cd82cb26e09b1d897c78a5a98bbf786a3d80786aaed285995060192884"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/06-target-again.json",
+        "sha256": "836b932884d6bab60220cc82bdee1feca783e2f9f14aad845846f9e69e58d4a0"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/06-target-again.png",
+        "sha256": "777732e638f11e181f81e72b70e0ef3f307376b1a7a08b7f274d3f2fb4853512"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/07-activate.json",
+        "sha256": "da0db4d08ca126c57a59e5c3efbcb4cdf3b75ee20dfedbb8a8f6f3a44722cca2"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/07-activate.png",
+        "sha256": "0bb6360cb97aeebd6a7d663feb2b0fc1a80e64acebdcefbd55c496cf15126985"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/08-reopen.json",
+        "sha256": "8494e89b7c6ac1ddfaf49b4f02d596db8a1a91121a569f617ee0008aff812959"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/08-reopen.png",
+        "sha256": "e942c2bb770c6d02a5a87c4e804b65bb521c1df65680da070ad72f7848fb2507"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/09-recast.json",
+        "sha256": "192e43570c5415ad22aa77be18735d2214055f10f063afd1ac86ef46dbe07223"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/09-recast.png",
+        "sha256": "ca0c1117fdf1c86ffd3abdefe9d7ab28e19b1517dcdd16c6e4da08d7c4aa5003"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/10-recast-select.json",
+        "sha256": "3a588eaf8121eb6ce5c222adea76ec31f6506eeb471d685533a04ad9462676c4"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/10-recast-select.png",
+        "sha256": "b3026e392bc5110b084d6bd04e14fbb2536ef7ea124546e35950e34037532c9e"
+      }
+    ],
+    "database_evidence": "artifacts/gameplay-breadth-20261105/G8-native/g10-db-verify/restored.json"
+  },
+  "predefined_tolerances": {
+    "origin": "6asw G10 declaration preceded input. Exact labels, semantic state, effect identity and cancel destination; no latency, random-damage or pixel claim.",
+    "semantic": "Exact category/list/targeting/return states, selected row, self-target identity, visible activation and refusal strings.",
+    "presentation": "Context-specific surface presence and placement regions. No numeric pixel, font, opacity or animation tolerance was declared.",
+    "timing": "Capture07 waits90game frames for a settled state. This is not an activation latency or effect-duration measurement.",
+    "recast": "Match ready versus positive countdown behavior. Recorded59:12 and59:11 are samples, not exact duration or clock-rate requirements.",
+    "state": "Tracked cleanup belongs to the owning driver. Do not infer state preservation from snapshots taken before restoration."
+  },
+  "observations": [
+    {
+      "capture": "01-root",
+      "input": [
+        "-"
+      ],
+      "state": "menuwind",
+      "observed": "Commands opens from world with Status initially selected. No target is present."
+    },
+    {
+      "capture": "02-abilities",
+      "input": [
+        "Down",
+        "Down",
+        "Down",
+        "Down",
+        "Down",
+        "Enter"
+      ],
+      "state": "abimenu",
+      "observed": "Abilities category list opens with Job Traits selected. Rows: Job Traits, Job Abil., Weapon Skl., Ranged Atk, Mount, Pet Command.",
+      "help": "View bonuses and other traits of current jobs."
+    },
+    {
+      "capture": "03-mighty",
+      "input": [
+        "Down",
+        "Enter"
+      ],
+      "state": "ability",
+      "selected": "Mighty Strikes",
+      "observed": "One ability row is shown in the lower-left list. Upper-right Option includes Sort and Manual. Lower-right Next displays0:00.",
+      "help": "Turns all melee attacks into critical hits.",
+      "limit": "The help describes the ability. This session does not test critical-hit behavior."
+    },
+    {
+      "capture": "04-target",
+      "input": [
+        "Enter"
+      ],
+      "state": "No ordinary menu; target Readability6/index1024, distance0",
+      "observed": "List and Option surface disappear. A purple target-selection marker appears; self target panel is visible.",
+      "title_rendered": "Mighty Strike",
+      "help": "Select target of ability.",
+      "limit": "The header visibly truncates the full ability label. Do not infer a different ability identity from this title."
+    },
+    {
+      "capture": "05-cancel",
+      "input": [
+        "Escape"
+      ],
+      "state": "ability; no target",
+      "observed": "Returns to the ability list with Mighty Strikes selected. The temporary self target is cleared. Next remains0:00.",
+      "help": "Turns all melee attacks into critical hits.",
+      "negative": "No activation line or effect is visible in the retained cancel result."
+    },
+    {
+      "capture": "06-target-again",
+      "input": [
+        "Enter"
+      ],
+      "state": "No ordinary menu; self target Readability6/index1024",
+      "observed": "Reenters the same self-target confirmation step.",
+      "help": "Select target of ability."
+    },
+    {
+      "capture": "07-activate",
+      "input": [
+        "Enter"
+      ],
+      "settle": "90game frames",
+      "state": "menuwind; self target retained; player status0",
+      "observed": "Returns to Commands root with Abilities selected. A visible ability effect surrounds the character and a status icon with countdown appears.",
+      "help": "View job abilities, weapon skills, etc.",
+      "rendered_chat": "Readability uses Mighty Strikes.",
+      "limit": "One sampled effect frame establishes effect presence. It does not establish exact animation, duration or visual fidelity."
+    },
+    {
+      "capture": "08-reopen",
+      "input": [
+        "Enter"
+      ],
+      "state": "abimenu; self retained",
+      "observed": "Abilities reopens with Job Abil. selected, retaining category focus.",
+      "help": "Activate special abilities of current jobs."
+    },
+    {
+      "capture": "09-recast",
+      "input": [
+        "Enter"
+      ],
+      "state": "ability; self retained",
+      "observed": "Mighty Strikes selected. Next displays59:12.",
+      "help": "Turns all melee attacks into critical hits.",
+      "rendered_chat": "Readability's Mighty Strikes effect wears off.",
+      "limit": "Effect expiry and recast expiry are separate states. Exact effect duration was not measured."
+    },
+    {
+      "capture": "10-recast-select",
+      "input": [
+        "Enter"
+      ],
+      "state": "ability; self retained",
+      "observed": "Stays in the ability list without opening target selection. Next displays59:11.",
+      "help": "Turns all melee attacks into critical hits.",
+      "rendered_chat": "You must wait longer to use that ability.",
+      "limit": "The row remains present and selected. Do not invent a grey-row or unavailable-row removal rule."
+    }
+  ],
+  "packet_observations": {
+    "snapshots": [
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/after-first-trace.json",
+        "frame": 745,
+        "rows": 63,
+        "dropped": 0,
+        "outbound_action_0x01A": [],
+        "incoming_action_0x028_frames": [],
+        "incoming_message_0x029_frames": []
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/post-activation-trace.json",
+        "frame": 1408,
+        "rows": 124,
+        "dropped": 0,
+        "outbound_action_0x01A": [
+          {
+            "frame": 1300,
+            "length": 28,
+            "injected": false,
+            "blocked": false
+          }
+        ],
+        "incoming_action_0x028_frames": [
+          1313
+        ],
+        "incoming_message_0x029_frames": []
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/after-refusal-trace.json",
+        "frame": 3585,
+        "rows": 313,
+        "dropped": 0,
+        "outbound_action_0x01A": [
+          {
+            "frame": 1300,
+            "length": 28,
+            "injected": false,
+            "blocked": false
+          }
+        ],
+        "incoming_action_0x028_frames": [
+          1313
+        ],
+        "incoming_message_0x029_frames": [
+          2621
+        ]
+      }
+    ],
+    "relationship": "The three trace files are cumulative snapshots of one recorder. They must not be summed as independent traffic.",
+    "before_activation": "after-first snapshot has63 metadata rows, all outgoing0x015, and no0x01A in that retained prefix.",
+    "activation": "post-activation contains one unblocked, non-injected outgoing0x01A at frame1300, followed by incoming0x028 at frame1313.",
+    "positive_control": "The later outgoing0x01A supplies a positive control for that observer channel. Payload semantics are not decoded here.",
+    "refusal": "after-refusal still contains exactly one outgoing0x01A. No additional action request is observed in the cumulative covered interval.",
+    "uncertainty": [
+      "The trace lacks per-input frame markers. Do not derive exact input-to-packet latency.",
+      "Incoming0x029 at frame2621 is not established as the recast-refusal response. Effect-wearoff text also appears during the interval.",
+      "Visible refusal plus no second request supports a local gate inference; exact publisher ownership requires identified binary or further trace correlation.",
+      "Zero recorder drops describes callback retention, not transport completeness or every internal game action."
+    ]
+  },
+  "native_comparison": {
+    "status": "Not performed in G10. Do not report a new paired native action-dispatch defect from reference-only evidence.",
+    "reuse": "G1A already establishes native root Abilities bypassing category selection. zdd.29 owns that gap.",
+    "existing_dispatch": "Searched open and closed Beads.7m8.13 owns targeting policy/action dispatch extraction. No duplicate action-dispatch Bead created.",
+    "next_check": "Use the matched WAR1 ready-ability fixture and ordinary native bindings. Compare list, self-target cancel, activation return and recast refusal separately."
+  },
+  "design": {
+    "zdd.29": "Reuse the proposed ActionCatalogMenuPlugin or AbilityMenuPlugin through baseline/enhanced PluginGroups. Preserve the distinction between categories, lists and target selection.",
+    "7m8.13": "Own semantic ability-selection intent, permitted target set, pending action and one confirmed dispatch. Keep command transport and authoritative recasts outside presentation.",
+    "contracts": "Typed category/list selection, resolved self target, pending ability, cancel destination, activation result and recast state. Do not use raw menu IDs as semantic context.",
+    "ordering": "Reconcile authoritative availability/recast and target identity before input. Resolve navigation/cancel before dispatch, then project help, list and target surfaces.",
+    "ownership": "One selected input owner and one command dispatcher. Cancelling targeting restores the list without submission. Recast refusal must not fall through into activation.",
+    "return_state": "Preserve selected ability on target cancel. After successful root-origin activation, restore Commands at Abilities; reopening retains Job Abil. category focus.",
+    "cleanup": "Clear pending actions and owned target-selection state on cancel, feature omission, session/zone change and disconnect. Preserve unrelated targeting, chat and movement.",
+    "composition": "Check PluginGroup baseline inclusion, independent omission, exclusive replacement, missing-provider behavior and lifecycle cleanup."
+  },
+  "acceptance": [
+    "Match the recorded root category, one-row list, self-target selection, cancellation and retained selection through ordinary inputs.",
+    "Require a second confirmation after self-target selection before sending the ability. Cancel must not submit it.",
+    "Match the successful activation line, effect presence and return to Commands at Abilities under the same ready fixture.",
+    "Reopen at Job Abil., retain Mighty Strikes, show positive recast, and refuse confirmation without entering targeting.",
+    "Preserve exact visible refusal text. Do not duplicate an action request or spend another ability use during refusal.",
+    "Verify native dispatch/events and inspect rendered states before closing affected acceptance. Passing source tests alone is insufficient."
+  ],
+  "open_gates": [
+    "Fresh native paired ability execution and refusal.",
+    "Exact recast publisher/gate attribution and per-input packet chronology.",
+    "Matched effect presentation, effect duration and cooldown rate.",
+    "Other targets, abilities/jobs, combat effects, interruptions and status restrictions.",
+    "Zone/disconnect cleanup and broader input-device behavior."
+  ]
+}
