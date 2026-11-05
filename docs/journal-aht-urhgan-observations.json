@@ -1,0 +1,110 @@
+{
+  "scope": "Address-free category-specific semantic handoff. Identified original-binary research and retained baseline evidence only. No live client use or implementation.",
+  "observation_bead": "kuluu-next-5syp",
+  "identity": {
+    "reference_pin": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "executable_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+    "installed_original_dll_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+    "unpacked_original_dll_sha256": "5c6c462ba3d316c0980687fc4264f58afcd344b3cadf2e4bef3949286c5d5dde",
+    "settings": "G3B/G3C identity captures: baseline 36 effective getters, original fonts, no texture/DAT overrides, required control adapter, 1280x720, requested 30 FPS."
+  },
+  "canonical_asset": {
+    "mission_table_group": 6,
+    "resource_id": 55721,
+    "path": "ROM/176/73.DAT",
+    "sha256": "213b2e9509b27da4759a81d7568d38e19f43948e636fcd735113a21b2f926895",
+    "row_count": 64
+  },
+  "fixture": {
+    "character": "Readability",
+    "account": 1003,
+    "character_id": 6,
+    "zone": 231,
+    "mission_records_ready": true,
+    "current_row_index": 0,
+    "completed_row_indices": [],
+    "title": "Land of Sacred Serpents"
+  },
+  "contract": {
+    "current": "For ready Aht Urhgan journal data, use the authoritative current value directly as the metadata row index. Zero is a valid current row. Do not apply Adoulin scalar-threshold projection.",
+    "completed": "Test the category completion bitmap by metadata row index. Rows0 through63 are addressable. Preserve source order when collecting completed rows.",
+    "row_identity": "Keep table identity, metadata row index, numeric progress ID and literal title separate. This category status predicate uses row indices.",
+    "presentation": "Render Current header and the selected mission title. Render Completed header followed by selected completed rows, or No completed missions. Reuse established mission title presentation.",
+    "observed_navigation": "Escape from this mission pane returns to the seven-category selector with Aht Urhgan retained.",
+    "unavailable": "Native consumers must distinguish missing or partial authoritative acquisition from an empty journal. No default current row may be fabricated before readiness."
+  },
+  "evidence": {
+    "frame": "artifacts/fidelity-survey-20261104/journals-reference/10-aht-urhgan.png",
+    "escape_frame": "artifacts/fidelity-survey-20261104/journals-reference/11-aht-escape.png",
+    "visual_review": "Treasures of Aht Urhgan header; current Land of Sacred Serpents in pink; No completed missions. in white. Category list remains visible with Aht Urhgan highlighted.",
+    "metadata": "artifacts/gameplay-breadth-20261105/G3C-reference/metadata.lua.json",
+    "retained_original_memory": "artifacts/gameplay-breadth-20261105/G3B-reference/journal-memory-research.json",
+    "packet_correlations": [
+      {
+        "capture": "artifacts/gameplay-breadth-20261105/G3B-reference/startup-packets.json",
+        "matches_retained_original_buffer": true,
+        "relevant_fields": {
+          "current": {
+            "row_in_capture": 140,
+            "value": 0,
+            "frame": 2837
+          },
+          "completed": {
+            "row_in_capture": 151,
+            "set_row_indices": [],
+            "frame": 2837
+          }
+        }
+      },
+      {
+        "capture": "artifacts/gameplay-breadth-20261105/G3C-reference/startup-full-packets.json",
+        "matches_retained_original_buffer": true,
+        "relevant_fields": {
+          "current": {
+            "row_in_capture": 140,
+            "value": 0,
+            "frame": 3581
+          },
+          "completed": {
+            "row_in_capture": 151,
+            "set_row_indices": [],
+            "frame": 3581
+          }
+        }
+      }
+    ],
+    "cross_batch_progress_hashes": {
+      "missions": "c7baa49cdc514cfecd8aafcf0ec75863bb05a57ded7305dc96ac97af5d95481e",
+      "quests": "182a1c0c5b24b5c7864676c8b9776fad26041adf276fb3cda84b1770e6282a72",
+      "eminence": "2f91c6ae686fad7fd2b01a98ed8b7b1bb3960c60e99b3f6daf90710dcdabc47e"
+    },
+    "cross_batch_limit": "Batch H UI and G3B/C acquisition were separate sessions. Character, source identities, effective baseline and mission/quest/eminence hashes match. No simultaneous Aht page and getter read was captured."
+  },
+  "certainty": {
+    "ready_fixture": "Original current-row and bitmap rules agree with retained memory, both startup captures, installed/live metadata and the visible fixture.",
+    "nonzero_current_and_completion": "Static original-binary predicate only. No populated completed Aht Urhgan page or nonzero-current transition is claimed.",
+    "out_of_range_current": "Getter returns its stored value directly. Empty/sentinel, out-of-range and malformed-row presentation are unobserved. Do not assign a guessed sentinel.",
+    "readiness_and_lifecycle": "Complete ready fixture is established. Partial, update, duplicate, disconnect, reconnect and zone behavior remain separately gated.",
+    "category_switching": "Default Aht Urhgan page is observed. Header arrow behavior, Assault selection and wrap order are unobserved."
+  },
+  "predeclared_acceptance": [
+    "Exact resource identity, ordered metadata rows and unmodified literal titles.",
+    "For the recorded ready fixture, current is row0 Land of Sacred Serpents; completed membership is empty.",
+    "Zero current index must remain valid. Do not classify it as no-current or borrow Adoulin threshold rules.",
+    "Current pink, completed-empty text white, category Aht Urhgan retained on Escape.",
+    "Exact semantic agreement; no geometry, pixel, timing or latency acceptance claim.",
+    "Browsing sends no objective, mission or quest mutation.",
+    "Populated completion, sentinel, lifecycle and header-cycle acceptance remains open."
+  ],
+  "plugin_direction": {
+    "existing_owner": "JournalMetadataPlugins and JournalMetadataCache provide immutable metadata. Root activation remains in native provider dispatch.",
+    "target": "MissionJournalPlugin owns typed mission projection and navigation through CommandMenuPlugins and client PluginGroups.",
+    "semantic_contracts": "Category-specific progress representation, source row identity, readiness and generation, section roles, rendered title and cancel state.",
+    "ordering": "Session progress reconciliation and metadata readiness precede projection. Projection precedes input, navigation and presentation.",
+    "exclusive_ownership": "One authoritative progress writer, one menu/input owner. Disable replaced dispatch ownership before activation.",
+    "lifecycle": "Generation resets remove stale session progress. Preserve shared immutable metadata. Reconnect and zone policy awaits evidence.",
+    "composition": "Plugin omission preserves unrelated menus and session updates. Reference profile uses observed rules; enhancements require explicit plugin selection."
+  },
+  "remaining_blocker_for_full_native_browse": "This category and Adoulin have narrow projection evidence. General category selector mapping, other category predicates, quest projection and lifecycle remain open. Do not close5syp or zdd.26 for this audit.",
+  "raw_research_manifest": "artifacts/journal-evidence-audit-20261105/aht-urhgan-research-provenance.json"
+}

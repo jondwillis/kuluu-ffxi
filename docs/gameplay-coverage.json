@@ -113,17 +113,22 @@
     {
       "id": "story",
       "area": "NPC dialogue, quests, missions and RoE",
-      "native_implementation": "NPC dialogue/event VM/choice paths exist. Missions/Quests root screens remain disabled.",
-      "recorded_evidence": "Fresh canonical journal category/list openings and bounded native NPC event input evidence.",
+      "native_implementation": "NPC dialogue and event choices exist. JournalMetadataPlugins acquires mission titles and ordered rows. Native journal browse and authoritative progress projection remain open.",
+      "recorded_evidence": "Seven visible mission groups and selected nested pages. Retained startup packets, original reader observations and title metadata correlate the Adoulin Current and Completed rows for scalar 110. Aht Urhgan uses a current row index and a completion bitmap. In the recorded ready fixture, zero selects Land of Sacred Serpents.",
       "evidence_paths": [
         "artifacts/fidelity-survey-20261104/journals-reference/observable-spec.json",
-        "kuluu-session/tests/bastok_intro_live.rs"
+        "kuluu-session/tests/bastok_intro_live.rs",
+        "docs/journal-data-observations.json",
+        "docs/journal-metadata-observations.json",
+        "docs/journal-adoulin-projection-observations.json",
+        "docs/journal-aht-urhgan-observations.json"
       ],
       "remaining": "Authoritative journal provider, usable native journal browse, objective activation and full story progression.",
       "beads": [
         "kuluu-next-zdd.26",
         "kuluu-next-5syp",
-        "kuluu-next-7m8.25"
+        "kuluu-next-7m8.25",
+        "kuluu-next-zdd.26.1"
       ]
     },
     {
@@ -209,15 +214,17 @@
     {
       "id": "house",
       "area": "Mog House, storage and job access",
-      "native_implementation": "Session local-house/change-job commands exist. Contextual Mog House root/action/cancel correction committed c153d0a with scoped paired evidence. View House remains disabled.",
+      "native_implementation": "Contextual Mog House root is implemented. The native View House development build opens observed container panes. Matched art, shared ordering and feedback acceptance continue under zdd.27.",
       "recorded_evidence": "Outside and own-house Safe, all14 non-Safe rows, and positive Safe2/Satchel/Locker access cases. Outside Case pane focus is recorded. One coupon transfer remains narrow evidence.",
       "evidence_paths": [
         "artifacts/fidelity-survey-20261104/viewhouse-inside-reference/observable-spec.json",
         "artifacts/fidelity-survey-20261104/viewhouse-transfer-reference/observable-spec.json",
         "docs/view-house-container-observations.json",
-        "docs/storage-access-observations.json"
+        "docs/storage-access-observations.json",
+        "docs/storage-art-order-observations.json",
+        "docs/storage-opening-feedback-observations.json"
       ],
-      "remaining": "Native View House storage browse, broad transfer/eligibility/error cases, myroom presentation and full job/gardening/layout workflows.",
+      "remaining": "Paired browse acceptance, transfer eligibility, errors, Moogle message ownership and broader house workflows.",
       "beads": [
         "kuluu-next-zdd.27",
         "kuluu-next-m6re",
