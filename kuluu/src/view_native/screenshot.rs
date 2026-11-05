@@ -6,6 +6,7 @@ use bevy::camera::{ImageRenderTarget, RenderTarget};
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat, TextureUsages};
 use bevy::render::view::screenshot::{save_to_disk, Screenshot};
+use bevy::ui::DefaultUiCamera;
 use bevy::window::{PrimaryWindow, WindowOccluded, WindowRef};
 
 use kuluu_render::snapshot::ToastEvent;
@@ -64,6 +65,8 @@ pub struct OccludedCapture {
     /// Original targets, restored once the capture frame has been extracted.
     restore: Vec<(Entity, RenderTarget)>,
     captured: bool,
+    /// Keeps implicit UI selection stable while its camera targets the capture image.
+    pinned_ui_camera: Option<Entity>,
     /// The cameras' image target. A screenshot must name the same target,
     /// including its scale factor, to receive their output.
     target: Option<RenderTarget>,
@@ -78,6 +81,7 @@ impl Default for OccludedCapture {
             waiting: Vec::new(),
             restore: Vec::new(),
             captured: false,
+            pinned_ui_camera: None,
             target: None,
         }
     }
@@ -131,12 +135,16 @@ pub fn process_screenshot_requests(
     mut toasts: MessageWriter<ToastEvent>,
     mut capture: ResMut<OccludedCapture>,
     primary: Query<(Entity, &Window), With<PrimaryWindow>>,
-    mut cameras: Query<(Entity, &mut RenderTarget), With<Camera>>,
+    mut cameras: ParamSet<(
+        DefaultUiCamera,
+        Query<(Entity, &mut RenderTarget), With<Camera>>,
+    )>,
+    ui_markers: Query<(), With<IsDefaultUiCamera>>,
 ) {
     // Phase 3: the capture frame was extracted last frame; return the cameras.
     if capture.captured {
         for (entity, target) in std::mem::take(&mut capture.restore) {
-            if let Ok((_, mut current)) = cameras.get_mut(entity) {
+            if let Ok((_, mut current)) = cameras.p1().get_mut(entity) {
                 *current = target;
             }
         }
@@ -158,18 +166,18 @@ pub fn process_screenshot_requests(
         .then(|| capture.image.clone())
         .flatten()
         .zip(primary.single().ok());
+    let default_ui_camera = cameras.p0().get();
+    let has_window_camera = cameras
+        .p1()
+        .iter()
+        .any(|(_, target)| matches!(target, RenderTarget::Window(_)));
     for req in events.read() {
         let path = req.path.clone();
         let display = path.display().to_string();
-        let has_window_camera = || {
-            cameras
-                .iter()
-                .any(|(_, t)| matches!(t, RenderTarget::Window(_)))
-        };
         let retargeted = !capture.restore.is_empty();
         let Some((handle, (primary_entity, window))) = offscreen
             .clone()
-            .filter(|_| retargeted || has_window_camera())
+            .filter(|_| retargeted || has_window_camera)
         else {
             commands
                 .spawn(Screenshot::primary_window())
@@ -185,13 +193,17 @@ pub fn process_screenshot_requests(
             scale_factor: window.scale_factor(),
         });
         if capture.restore.is_empty() {
-            for (entity, mut current) in &mut cameras {
+            for (entity, mut current) in &mut cameras.p1() {
                 let to_primary = match &*current {
                     RenderTarget::Window(WindowRef::Primary) => true,
                     RenderTarget::Window(WindowRef::Entity(e)) => *e == primary_entity,
                     _ => false,
                 };
                 if to_primary {
+                    if Some(entity) == default_ui_camera && !ui_markers.contains(entity) {
+                        commands.entity(entity).insert(IsDefaultUiCamera);
+                        capture.pinned_ui_camera = Some(entity);
+                    }
                     capture.restore.push((entity, current.clone()));
                     *current = target.clone();
                 }
@@ -211,11 +223,25 @@ pub fn process_screenshot_requests(
             "/screenshot: capturing offscreen (window occluded) -> {display}"
         )));
     }
+    if capture.restore.is_empty() {
+        if let Some(entity) = capture.pinned_ui_camera.take() {
+            if ui_markers.contains(entity) {
+                commands.entity(entity).remove::<IsDefaultUiCamera>();
+            }
+        }
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn default_ui_camera(app: &mut App) -> Option<Entity> {
+        use bevy::ecs::system::RunSystemOnce;
+        app.world_mut()
+            .run_system_once(|camera: DefaultUiCamera| camera.get())
+            .unwrap()
+    }
 
     #[test]
     fn a_parked_window_captures_offscreen_without_an_occlusion_event() {
@@ -294,6 +320,8 @@ mod tests {
             matches!(target(&app), RenderTarget::Image(ref i) if i.scale_factor == 2.0),
             "phase 1 retargets at the window scale"
         );
+        assert_eq!(default_ui_camera(&mut app), Some(camera));
+        assert!(app.world().get::<IsDefaultUiCamera>(camera).is_some());
         app.update();
         let image_target = |t: &RenderTarget| {
             t.as_image().cloned().zip(match t {
@@ -317,6 +345,85 @@ mod tests {
             matches!(target(&app), RenderTarget::Window(WindowRef::Primary)),
             "phase 3 restores the window target"
         );
+        assert_eq!(default_ui_camera(&mut app), Some(camera));
+        assert!(app.world().get::<IsDefaultUiCamera>(camera).is_none());
+
+        app.world_mut().entity_mut(camera).insert(IsDefaultUiCamera);
+        app.world_mut().write_message(ScreenshotRequest {
+            path: "unused-explicit.png".into(),
+        });
+        for _ in 0..3 {
+            app.update();
+        }
+        assert!(app.world().get::<IsDefaultUiCamera>(camera).is_some());
+        assert_eq!(default_ui_camera(&mut app), Some(camera));
+    }
+
+    fn parked_capture_app() -> (App, Entity) {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .add_message::<ScreenshotRequest>()
+            .add_message::<ToastEvent>()
+            .add_message::<WindowOccluded>()
+            .insert_resource(OccludedCapture {
+                parked: true,
+                ..default()
+            })
+            .add_systems(
+                Update,
+                (track_window_occlusion, process_screenshot_requests).chain(),
+            );
+        app.world_mut().spawn((Window::default(), PrimaryWindow));
+        let camera = app
+            .world_mut()
+            .spawn((Camera::default(), RenderTarget::Window(WindowRef::Primary)))
+            .id();
+        app.update();
+        (app, camera)
+    }
+
+    #[test]
+    fn consecutive_captures_preserve_implicit_ui_selection_until_final_restore() {
+        let (mut app, camera) = parked_capture_app();
+        app.world_mut().write_message(ScreenshotRequest {
+            path: "unused-first.png".into(),
+        });
+        app.update();
+        app.update();
+        app.world_mut().write_message(ScreenshotRequest {
+            path: "unused-next.png".into(),
+        });
+        app.update();
+        assert_eq!(default_ui_camera(&mut app), Some(camera));
+        assert!(matches!(
+            app.world().get::<RenderTarget>(camera),
+            Some(RenderTarget::Image(_))
+        ));
+        app.update();
+        app.update();
+        assert_eq!(default_ui_camera(&mut app), Some(camera));
+        assert!(app.world().get::<IsDefaultUiCamera>(camera).is_none());
+        assert!(matches!(
+            app.world().get::<RenderTarget>(camera),
+            Some(RenderTarget::Window(_))
+        ));
+    }
+
+    #[test]
+    fn selected_camera_despawn_drops_temporary_capture_ownership() {
+        let (mut app, camera) = parked_capture_app();
+        app.world_mut().write_message(ScreenshotRequest {
+            path: "unused-despawn.png".into(),
+        });
+        app.update();
+        app.world_mut().entity_mut(camera).despawn();
+        app.update();
+        app.update();
+        let capture = app.world().resource::<OccludedCapture>();
+        assert!(capture.restore.is_empty());
+        assert!(capture.pinned_ui_camera.is_none());
+        assert_eq!(default_ui_camera(&mut app), None);
     }
 
     #[test]

@@ -1,6 +1,7 @@
 //! Generic synthetic-key injection listener (`FFXI_KEY_DRIVE`) — same pattern as
 //! `FFXI_STAIR_DRIVE` in [crate::view_native::input]. A TCP JSON-line driver
-//! queues input messages; `key_drive_system` (First) writes them into Bevy's
+//! queues input and typed host-control requests; `key_drive_system` (First) routes them.
+//! Synthetic keys enter Bevy's
 //! global `KeyboardInput` event stream so the launcher UI screens (login, char
 //! select, ...) react to remote input with NO OS keystrokes and no window
 //! focus required. The same mechanism works in-game: systems that read raw
@@ -11,11 +12,16 @@
 //!   {"key":"W","down":true}  press and HOLD (pair with up)
 //!   {"key":"W","up":true}    release a held key
 //!   {"text":"abc123"}       type literal text; one character tap per frame
+//!   {"screenshot":"frame.png"} request an asynchronous capture of this app
+//!   {"close":true}           request normal primary-window closure
 //!   {"query":"knobs"}        ask what this build can drive: one JSON reply on the connection
 //!   {"cursor":[640,360]}     move the pointer in logical window pixels
 //!   {"button":"left","down":true} press a mouse button; use `up` to release
+//!
+//! Wait for the capture output before requesting closure. These are native host controls, not game commands.
 
 use std::net::SocketAddr;
+use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use bevy::input::keyboard::{Key, KeyCode, KeyboardInput};
@@ -23,7 +29,7 @@ use bevy::input::ButtonState;
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 
-/// One queued injection action.
+/// One queued input or host-control request.
 #[derive(Debug)]
 pub enum KeyMsg {
     Tap(String),
@@ -32,6 +38,8 @@ pub enum KeyMsg {
     Type(String),
     Cursor(Vec2),
     MouseButton(MouseButton, ButtonState),
+    Screenshot(PathBuf),
+    Close,
     /// Internal only (never produced by [KeyMsg::from_json_line]): the
     /// deferred release half of a typed character, re-queued one frame after
     /// its press so `just_pressed` consumers see the edge.
@@ -44,6 +52,16 @@ impl KeyMsg {
     /// control.
     pub fn from_json_line(line: &str) -> Option<Self> {
         let v = serde_json::from_str::<serde_json::Value>(line.trim()).ok()?;
+        if let Some(path) = v.get("screenshot") {
+            let path = path.as_str()?;
+            if path.is_empty() || path.contains('\0') {
+                return None;
+            }
+            return Some(Self::Screenshot(PathBuf::from(path)));
+        }
+        if let Some(close) = v.get("close") {
+            return close.as_bool()?.then_some(Self::Close);
+        }
         if let Some(cursor) = v.get("cursor") {
             let [x, y] = serde_json::from_value::<[f32; 2]>(cursor.clone()).ok()?;
             return (x.is_finite() && y.is_finite()).then_some(Self::Cursor(Vec2::new(x, y)));
@@ -278,6 +296,13 @@ mod knob_query_tests {
     }
 }
 
+/// Optional typed outputs keep the input adapter usable without capture consumers.
+#[derive(bevy::ecs::system::SystemParam)]
+pub struct HostControlRequests<'w> {
+    captures: Option<ResMut<'w, Messages<super::screenshot::ScreenshotRequest>>>,
+    closes: Option<ResMut<'w, Messages<bevy::window::WindowCloseRequested>>>,
+}
+
 /// First: drain the queue into global `KeyboardInput` events so every
 /// Update-phase consumer (launcher screens, in-game input, text buffers) sees
 /// the same frame's synthetic presses. A tap is a press now plus its release
@@ -291,6 +316,7 @@ pub fn key_drive_system(
     mut cursor_events: Option<ResMut<Messages<bevy::window::CursorMoved>>>,
     mut button_events: Option<ResMut<Messages<bevy::input::mouse::MouseButtonInput>>>,
     mut window_events: Option<ResMut<Messages<bevy::window::WindowEvent>>>,
+    mut controls: HostControlRequests,
 ) {
     let Ok((window, mut window_state)) = windows.single_mut() else {
         return;
@@ -307,6 +333,20 @@ pub fn key_drive_system(
     let mut batch = batch.into_iter();
     while let Some(msg) = batch.next() {
         match msg {
+            KeyMsg::Screenshot(path) => {
+                if let Some(requests) = controls.captures.as_mut() {
+                    requests.write(super::screenshot::ScreenshotRequest { path });
+                }
+            }
+            KeyMsg::Close => {
+                if let Some(requests) = controls.closes.as_mut() {
+                    let event = bevy::window::WindowCloseRequested { window };
+                    requests.write(event.clone());
+                    if let Some(events) = window_events.as_mut() {
+                        events.write(bevy::window::WindowEvent::WindowCloseRequested(event));
+                    }
+                }
+            }
             KeyMsg::Cursor(position) => {
                 if let (Some(window_state), Some(events)) =
                     (window_state.as_mut(), cursor_events.as_mut())
@@ -780,5 +820,157 @@ mod tests {
         let (kc, _) = KeyMsg::resolve("7").unwrap();
         assert_eq!(kc, KeyCode::Digit7);
         assert_eq!(KeyMsg::resolve("Frobnicate"), None);
+    }
+}
+
+#[cfg(test)]
+mod host_control_tests {
+    use super::*;
+    use crate::view_native::{screenshot::ScreenshotRequest, AppPhase};
+    use bevy::state::app::StatesPlugin;
+    use bevy::window::{WindowCloseRequested, WindowPlugin};
+
+    #[test]
+    fn host_control_protocol_is_explicit_and_rejects_invalid_requests() {
+        assert!(
+            matches!(KeyMsg::from_json_line(r#"{"screenshot":"/tmp/frame.png"}"#), Some(KeyMsg::Screenshot(path)) if path == PathBuf::from("/tmp/frame.png"))
+        );
+        assert!(matches!(
+            KeyMsg::from_json_line(r#"{"close":true}"#),
+            Some(KeyMsg::Close)
+        ));
+        for line in [
+            r#"{"screenshot":""}"#,
+            r#"{"screenshot":true}"#,
+            r#"{"screenshot":"x\u0000y"}"#,
+            r#"{"close":false}"#,
+            r#"{"close":"true"}"#,
+        ] {
+            assert!(KeyMsg::from_json_line(line).is_none(), "{line}");
+        }
+        assert!(matches!(
+            KeyMsg::from_json_line(r#"{"key":"Enter"}"#),
+            Some(KeyMsg::Tap(_))
+        ));
+        assert!(matches!(
+            KeyMsg::from_json_line(r#"{"text":"abc"}"#),
+            Some(KeyMsg::Type(_))
+        ));
+        assert!(matches!(
+            KeyMsg::from_json_line(r#"{"cursor":[2,3]}"#),
+            Some(KeyMsg::Cursor(_))
+        ));
+    }
+
+    fn app(messages: Vec<KeyMsg>, controls: bool) -> App {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .add_message::<KeyboardInput>()
+            .insert_resource(KeyDriveQueue(Arc::new(Mutex::new(messages))))
+            .add_systems(First, key_drive_system);
+        app.world_mut().spawn(PrimaryWindow);
+        if controls {
+            app.add_message::<ScreenshotRequest>()
+                .add_message::<WindowCloseRequested>();
+        }
+        app
+    }
+
+    #[test]
+    fn capture_and_close_wait_for_preceding_text_to_be_delivered() {
+        let mut app = app(
+            vec![
+                KeyMsg::Type("ab".into()),
+                KeyMsg::Screenshot("frame.png".into()),
+                KeyMsg::Close,
+            ],
+            true,
+        );
+        for _ in 0..2 {
+            app.update();
+            assert!(app
+                .world()
+                .resource::<Messages<ScreenshotRequest>>()
+                .is_empty());
+            assert!(app
+                .world()
+                .resource::<Messages<WindowCloseRequested>>()
+                .is_empty());
+        }
+        app.update();
+        let captures = app.world().resource::<Messages<ScreenshotRequest>>();
+        let mut cursor = captures.get_cursor();
+        let requests: Vec<_> = cursor.read(captures).collect();
+        assert_eq!(requests.len(), 1);
+        assert_eq!(requests[0].path, PathBuf::from("frame.png"));
+        assert_eq!(
+            app.world()
+                .resource::<Messages<WindowCloseRequested>>()
+                .len(),
+            1
+        );
+    }
+
+    #[test]
+    fn absent_host_control_channels_preserve_keyboard_delivery() {
+        let mut app = app(
+            vec![
+                KeyMsg::Screenshot("frame.png".into()),
+                KeyMsg::Close,
+                KeyMsg::Press("enter".into()),
+            ],
+            false,
+        );
+        app.update();
+        let events = app.world().resource::<Messages<KeyboardInput>>();
+        let mut cursor = events.get_cursor();
+        let keys: Vec<_> = cursor.read(events).collect();
+        assert_eq!(keys.len(), 1);
+        assert_eq!(keys[0].key_code, KeyCode::Enter);
+    }
+
+    #[test]
+    fn normal_primary_window_close_is_available_in_launcher_and_game() {
+        for phase in [AppPhase::Launcher, AppPhase::InGame] {
+            let mut app = App::new();
+            app.add_plugins((MinimalPlugins, WindowPlugin::default(), StatesPlugin))
+                .init_state::<AppPhase>()
+                .add_message::<KeyboardInput>()
+                .insert_resource(KeyDriveQueue(Arc::new(Mutex::new(Vec::new()))))
+                .add_systems(First, key_drive_system);
+            app.world_mut()
+                .resource_mut::<NextState<AppPhase>>()
+                .set(phase);
+            app.update();
+            app.world()
+                .resource::<KeyDriveQueue>()
+                .0
+                .lock()
+                .unwrap()
+                .push(KeyMsg::Close);
+            app.update();
+            assert_eq!(
+                app.world_mut()
+                    .query_filtered::<Entity, With<bevy::window::ClosingWindow>>()
+                    .iter(app.world())
+                    .count(),
+                1,
+            );
+            assert_eq!(
+                app.world()
+                    .resource::<Messages<WindowCloseRequested>>()
+                    .len(),
+                1
+            );
+            app.update();
+            assert_eq!(
+                app.world_mut()
+                    .query_filtered::<Entity, With<PrimaryWindow>>()
+                    .iter(app.world())
+                    .count(),
+                0
+            );
+            assert_eq!(app.world().resource::<Messages<AppExit>>().len(), 1);
+        }
     }
 }
