@@ -70,3 +70,39 @@ Reuse the pure session-owned `FishingMachine` and existing `FishingInputPlugin` 
 Define a semantic timing and random-input contract before replacing the current policy.
 Preserve one command/stamina owner, accepted confirmation priority, explicit Agent selection, and abort cleanup.
 No new plugin registration or scheduler owner is required for this numerical slice.
+
+## Genuine reference observations
+
+The [live report](fishing-direction-live-observations.json) records two genuine bites from one muted baseline session.
+Fresh Config > Misc.2 pixels confirm Compact2; all 36 effective graphics getters match the retained baseline.
+The read-only observer records prompt state and stamina; official input injection supplies bounded keypad presses.
+No guest parameter writes or fabricated server outcomes were used.
+
+| Incoming parameters | Observed uncapped matching response | Interpretation |
+| --- | ---: | --- |
+| Damage 540, regeneration 145 | −506 | Subtract 540, then add 34 recovery. |
+| Damage 570, regeneration 130 | −566 | Subtract 570, then add 4 recovery. |
+| Wrong parameter 140, regeneration 130, golden | +39 in five responses | Add 35, then add 4 recovery. |
+
+The samples contain 46 resolved responses, including 32 uncapped results.
+Both right-prompt bite frames correspond to direction state zero; matching keypad6 and opposing keypad4 produce the recorded outcomes.
+Direction state one matches keypad4.
+Repeated directions and changing golden status occur within a single genuine fight.
+The no-input samples remain capped; these alone cannot distinguish recovery from hidden directional penalties.
+Prior released-key, positive-stamina observations retain their separate neutral-recovery evidence scope.
+
+Seven adjacent center-to-active windows have frame delta two at both sampled endpoints and a fight-countdown decrease of six.
+We infer three intervening updates: one starts the prompt; two then remove four countdown units.
+Adding four to the observed prompt countdown yields 76, 160, 83, 83, 202, 139, and 97.
+Each value matches the recorded coefficient multiplied in wider precision before truncation.
+Rounding the product to binary32 first produces no candidate ordinary duration for those values.
+The evidence sidecar records this method and its assumptions.
+This inference does not directly observe the original FPU control word or prove every timing boundary.
+
+The reference returned to status zero without its fishing HUD, then exited normally.
+Five fixture snapshots were restored exactly; all accounts were offline and the original fishing startup setting was restored.
+
+An uncapped matching golden hit was not observed; the sampled golden inputs were all opposing responses.
+The next bounded probe should match only golden prompts and preserve positive stamina for measuring the complete doubled hit.
+Keep that acceptance open in `kuluu-next-dwfc.2.1`; do not infer it from the wrong-response samples.
+Native prompt policy remains unchanged pending the recorded specification and later implementation.

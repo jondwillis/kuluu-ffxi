@@ -1,0 +1,254 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-dwfc.2.1",
+  "source_commit": "25a133c",
+  "settings_getters_count": 36,
+  "keyboard_layout": "Fresh05-misc2.png visibly underlines Compact2. No setting changed.",
+  "scoring_summary": {
+    "resolved_responses": 46,
+    "uncapped_responses": 32,
+    "uncapped_golden_wrong": 5,
+    "normal_hit_examples": [
+      -506,
+      -566
+    ],
+    "golden_wrong_example": {
+      "decoded_wrong_parameter": 140,
+      "quarter": 35,
+      "recovery": 4,
+      "observed_delta": 39
+    },
+    "direction_mapping": "Read state0 is right;matching keypad6. Read state1 matches keypad4. Both bite frames show right prompts with state0."
+  },
+  "duration_summary": {
+    "inferred_golden_boundaries": 7,
+    "method": "artifacts/fishing-direction-reference-20261105/duration-inference.json",
+    "status": "wide-product inference supported;exact original FPU control word not read"
+  },
+  "rendered_review": [
+    "01-world.png",
+    "05-misc2.png",
+    "20-first-bite.png",
+    "30-second-bite.png",
+    "21-neutral.png",
+    "33-responses.png",
+    "40-final-idle.png"
+  ],
+  "cleanup": {
+    "pid": 83519,
+    "normal_exit_code": 0,
+    "exact_pid_absent": true,
+    "accounts_sessions_count": 0,
+    "five_snapshot_sha256": {
+      "look": "0912dd458f5b677cfcf4a5dcd818c83ec347c386877d16cd56cd2c57b08e5dcb",
+      "inventory": "615c4112f6fea7d3b3fdd640207cb2be8ffb813895ba89ff7a908780fd172441",
+      "gear": "fa6ae751fcab83f8d637732105c164009f9be3dd9f8963b89101de05ed36f2af",
+      "pose": "e19b5ff8189ea503597c5dab7c9cb9fd27aff7e3accd8eb7e52d8e34c18a7900",
+      "health": "d401a7a8586c2a8a73e88e6cf034c32d68d4b1c32995285b2f375fddbd79a32f"
+    },
+    "startup": {
+      "container": "xi-trial-map-1",
+      "setting": "map.FISHING_ENABLE",
+      "original": false,
+      "temporary": true,
+      "original_sha256": "15dac1ab611a86fadc22edc2f0b3c3b36491e0ee4d9fd8c61ce153b84542025b",
+      "modified_sha256": "884607ed6a58e962dc253af7201e6dc419b345cec096471295f1409467ffd918",
+      "owner": "impl-01a19adb",
+      "bead": "kuluu-next-dwfc.2.1",
+      "state": "restored",
+      "enabled_restart": "2026-11-05T12:32:13.525276712Z",
+      "restored_restart": "2026-11-05T12:40:01.214772457Z",
+      "all_accounts_offline": true
+    }
+  },
+  "limits": [
+    "No uncapped matching-golden hit was observed;all sampled golden responses were wrong. Golden doubling has original-routine support but no new live magnitude confirmation.",
+    "No direct original or translated FPU control-word observation. Wide-product result is an explicit inference from seven bounded windows.",
+    "No exact response latency or all-layout/digital/analog/held-repeat/native HID acceptance.",
+    "Native prompt policy remains unchanged;these reference observations do not close native correction acceptance.",
+    "No golden DAT/tint/animation or full lifecycle parity claim."
+  ],
+  "resources_retained": "None;existing reference app and native executable were not rebuilt.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "binary_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+    "game_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+    "profile": "baseline",
+    "muted": true,
+    "character": "Cleanup",
+    "account_id": 1001,
+    "char_id": 3,
+    "control_port": 54300
+  },
+  "cases": [
+    {
+      "bite": "20-first",
+      "params": {
+        "stamina": 4738,
+        "arrow_delay": 12,
+        "regen": 145,
+        "move_frequency": 15,
+        "arrow_damage": 540,
+        "arrow_regen": 130,
+        "time": 30,
+        "angler_sense": 0,
+        "intuition": 5
+      },
+      "initial": {
+        "prompt_state": 2,
+        "prompt_countdown": 154,
+        "settle": 0,
+        "direction": 0,
+        "countdown": 1760,
+        "frame_delta": 2,
+        "maximum": 4738,
+        "current": 4738,
+        "intuition": 5,
+        "golden": 0
+      },
+      "samples": [
+        {
+          "path": "artifacts/fishing-direction-reference-20261105/reference/21-neutral.json",
+          "count": 180,
+          "mode": "none",
+          "golden_counts": {
+            "0": 180
+          },
+          "stamina_range": [
+            4738,
+            4738
+          ],
+          "delta_histogram": {
+            "0": 179
+          }
+        },
+        {
+          "path": "artifacts/fishing-direction-reference-20261105/reference/22-responses.json",
+          "count": 240,
+          "mode": "alternating",
+          "golden_counts": {
+            "0": 240
+          },
+          "stamina_range": [
+            4232,
+            4738
+          ],
+          "delta_histogram": {
+            "0": 99,
+            "-506": 10,
+            "34": 104,
+            "51": 6,
+            "102": 10,
+            "13": 6,
+            "30": 4
+          }
+        }
+      ]
+    },
+    {
+      "bite": "30-second",
+      "params": {
+        "stamina": 3224,
+        "arrow_delay": 14,
+        "regen": 130,
+        "move_frequency": 13,
+        "arrow_damage": 570,
+        "arrow_regen": 140,
+        "time": 30,
+        "angler_sense": 0,
+        "intuition": 20
+      },
+      "initial": {
+        "maximum": 3224,
+        "current": 3224,
+        "intuition": 20,
+        "golden": 0,
+        "prompt_state": 2,
+        "prompt_countdown": 12,
+        "settle": 0,
+        "direction": 0,
+        "countdown": 1754,
+        "frame_delta": 2
+      },
+      "samples": [
+        {
+          "path": "artifacts/fishing-direction-reference-20261105/reference/31-neutral.json",
+          "count": 120,
+          "mode": "none",
+          "golden_counts": {
+            "0": 120
+          },
+          "stamina_range": [
+            3224,
+            3224
+          ],
+          "delta_histogram": {
+            "0": 119
+          }
+        },
+        {
+          "path": "artifacts/fishing-direction-reference-20261105/reference/32-responses.json",
+          "count": 240,
+          "mode": "alternating",
+          "golden_counts": {
+            "0": 208,
+            "1": 32
+          },
+          "stamina_range": [
+            816,
+            3224
+          ],
+          "delta_histogram": {
+            "0": 101,
+            "-566": 6,
+            "4": 114,
+            "6": 6,
+            "12": 8,
+            "146": 1,
+            "144": 2,
+            "8": 1
+          }
+        },
+        {
+          "path": "artifacts/fishing-direction-reference-20261105/reference/33-responses.json",
+          "count": 240,
+          "mode": "alternating",
+          "golden_counts": {
+            "0": 160,
+            "1": 80
+          },
+          "stamina_range": [
+            0,
+            1319
+          ],
+          "delta_histogram": {
+            "4": 170,
+            "-566": 4,
+            "6": 11,
+            "12": 13,
+            "144": 4,
+            "8": 1,
+            "39": 5,
+            "-327": 1,
+            "0": 30
+          }
+        }
+      ]
+    }
+  ],
+  "evidence": "artifacts/fishing-direction-reference-20261105/validation.json",
+  "evidence_sha256": "c09b82ccf9dd11b4aee17bd1b56eb54fd853dfabf86fd7fa2f7b1a0ba7c66d81",
+  "observer_source_sha256": {
+    "reference/xi-on-anything/build/milestone-evidence/fishing-direction-observer.lua": "abcf340d48b954cb5932090cff3f022c13a5b46dfb17d1d1599239085f6da65a",
+    "reference/xi-on-anything/host/addons/lua/xi.lua": "385c8d4ed1df932ea0cd9179c0a149b44de5d83bfb8ecc2488cf609b88089afd",
+    "reference/xi-on-anything/host/addons/lua_xi.c": "4bbe461dfab2f5700cd50e4875019b4f7a1b7052ba845b3d042d11c9292a4127",
+    "reference/xi-on-anything/host/addons/lua/control.lua": "b7a1920ea6ccf43d097b14caff9c19d7551af6600cc3ae10f2a141bc00429e76",
+    "reference/xi-on-anything/runtime/guest.h": "fd83888ff39363bc1ba6ae4641baf1432a01eab93393eac227c530f1d8e196e5"
+  },
+  "settings_provenance": {
+    "configuration": "Generated baseline profile has live_verified=false. Known effective settings are supported separately by36matchinggetters and reviewed frames.",
+    "assets": "Retail game install from launcher;bundledtexturesdisabled;texture/DAT paths point to empty-overrides. Directory remains empty on final readback. No replacement font or automatic addon configured.",
+    "addons_cfg_bytes": 0,
+    "pacing": "Requested fps_divisor2;sampled callbacks approximately34ms. Callback ordinal is not an original update counter."
+  }
+}

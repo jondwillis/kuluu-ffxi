@@ -321,7 +321,7 @@
       "native_contract": "Decode arrow_delay,move_frequency,arrow_damage and arrow_regen. Historical comments claimed client frequency scaling by20;that claim was not verified and is now qualified.",
       "verdict": "partial",
       "canonical_coverage": "Identified initializer and scoring routine establish raw damage,wrong-input parameter,normalized delay and frequency. Their end-to-end runtime timing remains unverified.",
-      "unresolved": "Matched genuine directional/golden/scoring and timing observations remain pending inkuluu-next-dwfc.2.1. Exact floating evaluation boundaries,input mapping/repeat and full frame-delta provider remain unverified.",
+      "unresolved": "New genuine reference scoring/cadence/golden samples are recorded. Uncapped matching-golden hit remains pending indwfc.2.1;exact FPU control word,input repeats,all layouts and full frame-delta behavior remain unverified. Native correction is not implemented.",
       "linked_beads": [
         "kuluu-next-dwfc.2",
         "kuluu-next-dwfc.2.1"
@@ -330,7 +330,8 @@
         "warning_binary_contract",
         "warning_specification",
         "direction_binary_contract",
-        "direction_specification"
+        "direction_specification",
+        "direction_live"
       ]
     },
     {
@@ -865,8 +866,8 @@
       ],
       "native_contract": "Center lasts.6seconds,then direction toggles;first arrow is right. Decoded move_frequency is not consumed by this state machine.",
       "verdict": "mismatch",
-      "canonical_coverage": "Original center accumulates truncated frame delta times20*max(frequency,1) to6000;prompt direction is random modulo2. Native fixedcenter/alternation differs.",
-      "unresolved": "Matched genuine directional/golden/scoring and timing observations remain pending inkuluu-next-dwfc.2.1. Exact floating evaluation boundaries,input mapping/repeat and full frame-delta provider remain unverified.",
+      "canonical_coverage": "Original center accumulates truncated frame delta times20*max(frequency,1) to6000;prompt direction is random modulo2. Native fixedcenter/alternation differs. Genuine samples include repeated directions.",
+      "unresolved": "New genuine reference scoring/cadence/golden samples are recorded. Uncapped matching-golden hit remains pending indwfc.2.1;exact FPU control word,input repeats,all layouts and full frame-delta behavior remain unverified. Native correction is not implemented.",
       "linked_beads": [
         "kuluu-next-dwfc.2",
         "kuluu-next-tcf0",
@@ -875,7 +876,8 @@
       "evidence_ids": [
         "cadence_reference",
         "direction_binary_contract",
-        "direction_specification"
+        "direction_specification",
+        "direction_live"
       ]
     },
     {
@@ -887,15 +889,16 @@
       ],
       "native_contract": "Reaction window=(1.5+max(delay,1)*.05),clamped.5..4seconds.",
       "verdict": "mismatch",
-      "canonical_coverage": "Original ordinary duration is10*(random modulo(2*max(delay,1))+2) countdown units;golden scales by stored0.7approximation before truncation. Native fixed seconds formula differs.",
-      "unresolved": "Matched genuine directional/golden/scoring and timing observations remain pending inkuluu-next-dwfc.2.1. Exact floating evaluation boundaries,input mapping/repeat and full frame-delta provider remain unverified.",
+      "canonical_coverage": "Original ordinary duration is10*(random modulo(2*max(delay,1))+2) countdown units;golden scales by stored0.7approximation before truncation. Native fixed seconds formula differs. Seven bounded golden start-window inferences support wider multiplication before truncation;not direct FPU control-word readback.",
+      "unresolved": "New genuine reference scoring/cadence/golden samples are recorded. Uncapped matching-golden hit remains pending indwfc.2.1;exact FPU control word,input repeats,all layouts and full frame-delta behavior remain unverified. Native correction is not implemented.",
       "linked_beads": [
         "kuluu-next-dwfc.2",
         "kuluu-next-dwfc.2.1"
       ],
       "evidence_ids": [
         "direction_binary_contract",
-        "direction_specification"
+        "direction_specification",
+        "direction_live"
       ]
     },
     {
@@ -929,8 +932,8 @@
       ],
       "native_contract": "Hit removes max(arrow_damage,1),doubled when native golden flag is set.",
       "verdict": "mismatch",
-      "canonical_coverage": "Original uses raw hitdamage without minimum1,doubled for golden. Native minimum1 differs;matched numeric live scoring remains pending.",
-      "unresolved": "Matched genuine directional/golden/scoring and timing observations remain pending inkuluu-next-dwfc.2.1. Exact floating evaluation boundaries,input mapping/repeat and full frame-delta provider remain unverified.",
+      "canonical_coverage": "Original uses raw hitdamage without minimum1,doubled for golden. Native minimum1 differs;matched numeric live scoring remains pending. Genuine normal hits subtract540/570 plus observed passive recovery;uncapped golden hit remains unobserved.",
+      "unresolved": "New genuine reference scoring/cadence/golden samples are recorded. Uncapped matching-golden hit remains pending indwfc.2.1;exact FPU control word,input repeats,all layouts and full frame-delta behavior remain unverified. Native correction is not implemented.",
       "linked_beads": [
         "kuluu-next-dwfc.2",
         "kuluu-next-dwfc.2.1"
@@ -940,7 +943,8 @@
         "right_reference",
         "controls_native",
         "direction_binary_contract",
-        "direction_specification"
+        "direction_specification",
+        "direction_live"
       ]
     },
     {
@@ -951,8 +955,8 @@
       ],
       "native_contract": "A wrong response adds arrow_regen;neutral expiry adds no directional penalty. Integer signed recovery then applies before bounds.",
       "verdict": "mismatch",
-      "canonical_coverage": "Original neutral equality has no directional penalty. Wrong response uses raw parameter,quartered with truncation for golden,then minimum1. Native lacks the quarter/minimum rules.",
-      "unresolved": "Matched genuine wrong/golden magnitude,input mapping/repeat and timing remain pending indwfc.2.1.",
+      "canonical_coverage": "Original neutral equality has no directional penalty. Wrong response uses raw parameter,quartered with truncation for golden,then minimum1. Native lacks the quarter/minimum rules. Five uncapped genuine golden wrong responses each add35 plus4 recovery for rawparameter140.",
+      "unresolved": "New genuine reference scoring/cadence/golden samples are recorded. Uncapped matching-golden hit remains pending indwfc.2.1;exact FPU control word,input repeats,all layouts and full frame-delta behavior remain unverified. Native correction is not implemented.",
       "linked_beads": [
         "kuluu-next-dwfc.2",
         "kuluu-next-f5dh",
@@ -964,7 +968,8 @@
         "recovery_specification",
         "recovery_verification",
         "direction_binary_contract",
-        "direction_specification"
+        "direction_specification",
+        "direction_live"
       ]
     },
     {
@@ -975,8 +980,8 @@
       ],
       "native_contract": "Golden is fixed for fight when sense bit0 is set and intuition>0.",
       "verdict": "mismatch",
-      "canonical_coverage": "Original setup compares unsigned intuition with the sum of two random modulo51 residues,each at least1. Native fixed sensebit/intuition condition differs.",
-      "unresolved": "Matched genuine directional/golden/scoring and timing observations remain pending inkuluu-next-dwfc.2.1. Exact floating evaluation boundaries,input mapping/repeat and full frame-delta provider remain unverified.",
+      "canonical_coverage": "Original setup compares unsigned intuition with the sum of two random modulo51 residues,each at least1. Native fixed sensebit/intuition condition differs. Genuine sense0/intuition20 fight changes golden state between cycles.",
+      "unresolved": "New genuine reference scoring/cadence/golden samples are recorded. Uncapped matching-golden hit remains pending indwfc.2.1;exact FPU control word,input repeats,all layouts and full frame-delta behavior remain unverified. Native correction is not implemented.",
       "linked_beads": [
         "kuluu-next-dwfc.2",
         "kuluu-next-7m8.9.13",
@@ -984,7 +989,8 @@
       ],
       "evidence_ids": [
         "direction_binary_contract",
-        "direction_specification"
+        "direction_specification",
+        "direction_live"
       ]
     },
     {
@@ -1161,11 +1167,12 @@
     "warning_native_before": "artifacts/fishing-warning-research-20261105/native-before.log",
     "warning_verified": "docs/fishing-warning-verification.json",
     "direction_binary_contract": "artifacts/fishing-direction-research-20261105/contract.json",
-    "direction_specification": "docs/fishing-direction-observations.md"
+    "direction_specification": "docs/fishing-direction-observations.md",
+    "direction_live": "docs/fishing-direction-live-observations.json"
   },
   "unclaimed_quantitative_acceptance": "Only explicitly linked scoped reports claim their measured tolerances. Broader formulas,timing,pixels,probabilities,packet counts and all-race behavior remain unverified. Settled target outcomes use recorded exact presence/identity requirements.",
   "architecture": "Retain pure FishingMachine/protocol. Existing FishingInputPlugin owns manual integration. Command/eligibility/presentation extraction remains7m8.30.7,7m8.9.17,7m8.9.13;selectable PluginGroups,SystemSets,oneexclusiveowner,omission,missingprovider and lifecycle checks required.",
-  "next_observation": "kuluu-next-dwfc.2.1:matched genuine directional scoring/cadence/golden observations and floating boundaries before implementation. Existing launcher-rendered lifecycle request remains independent.",
+  "next_observation": "Continue dwfc.2.1 with a bounded genuine probe matching only golden prompts to measure an uncapped doubled hit. Preserve pending input-repeat/clock/lifecycle gaps. No resources held.",
   "data_guard_result": {
     "tests_passed": 7,
     "skipped": 0,
