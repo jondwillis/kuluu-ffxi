@@ -405,6 +405,8 @@ fn keycode_label(key: KeyCode) -> Option<&'static str> {
         KeyCode::Delete => "Del",
         KeyCode::Minus => "-",
         KeyCode::NumpadAdd => "Num+",
+        KeyCode::Numpad4 => "Num4",
+        KeyCode::Numpad6 => "Num6",
         KeyCode::Slash => "/",
         KeyCode::Period => ".",
         KeyCode::Comma => ",",

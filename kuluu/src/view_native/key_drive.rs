@@ -108,6 +108,8 @@ impl KeyMsg {
             "down" => (KeyCode::ArrowDown, Key::ArrowDown),
             "left" => (KeyCode::ArrowLeft, Key::ArrowLeft),
             "right" => (KeyCode::ArrowRight, Key::ArrowRight),
+            "numpad4" => (KeyCode::Numpad4, Key::Character("4".into())),
+            "numpad6" => (KeyCode::Numpad6, Key::Character("6".into())),
             // F-keys and PrintScreen: the headless drive's reach into
             // keybind-only actions (screenshot = Action::Screenshot on
             // PrintScreen in the default preset).

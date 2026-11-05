@@ -139,3 +139,47 @@ Target clearing, bindings, presentation, general eligibility policy, and selecta
 Evidence is in `artifacts/input-acceptance-20261105/fishing/corrected-shore-native/validation.json`.
 The native process exited normally, and every tracked character field was restored exactly.
 The temporary private keybind file was removed, and the startup setting was restored byte-for-byte with all trial accounts offline.
+
+
+## Compact 2 left-side controls and rejected cast
+
+A fresh baseline reference launch again showed Compact 2 selected, with all 36 effective graphics getters matching the earlier baseline.
+During a visible left prompt, Numpad4 for 120 milliseconds was followed by a shorter Fish bar and stationary camera.
+During a later visible left prompt, ArrowLeft for 350 milliseconds rotated the camera.
+The character's position and heading remained unchanged, and Escape subsequently cleared the fishing interaction.
+Together with the preceding right-side observations, this specifies keypad reel inputs separately from camera arrows for Compact 2.
+Other keyboard layouts remain unverified.
+
+Removing the ranged equipment with `/equip range` produced an equipment-removal message.
+F8 then selected Gallijaux again.
+Submitting `/fish` produced the missing-rod message and cleared the target, panel, and cursor without starting a cast.
+This rejected command path also clears targeting; exact timing and other rejection paths remain unresolved.
+
+Evidence is in `artifacts/input-acceptance-20261105/fishing/controls-reference/observable-spec.json`.
+The reference exited normally, restored every tracked character field, and released the server setting after exact restoration.
+
+## Native Compact 2 binding correction
+
+Compact 2 now binds reel responses to Numpad4 and Numpad6 while retaining camera arrows.
+Full and Compact 1 retain their preceding mappings; their reference fidelity remains unverified.
+Explicit custom overrides retain priority, and Custom retains its existing Compact 2 base relationship.
+The shared hint provider labels the keypad keys as Num4 and Num6.
+The host verification driver can inject those two physical key codes, with its existing hold and release behavior.
+This synthetic input check does not establish physical HID behavior.
+
+All 902 native tests and 1902 renderer tests passed, with seven existing renderer ignores; strict Clippy passed.
+An installed-plugin test verified one reel command across held frames, followed by clean key release.
+The executable SHA256 is `83e57de1e06c05d7c23b6718998646dcaa81c97976f9bd631e604a299691a1d0`.
+Built-source hashes and the final comment-only clarification are recorded separately in the source manifest.
+
+Two real native bites supplied matching left and right prompts.
+Numpad4 and Numpad6 each reduced native fish HP after their matching prompts.
+Four camera-arrow holds, each lasting 350 milliseconds, rotated the view without changing native fish HP.
+Escape cancelled the first fight; zoning interrupted the second fight and cleared its HUD.
+The root menu remained usable after both transitions.
+Rendered hints used the new keypad labels, although growing debug chat still overlapped the existing fishing panel.
+HUD presentation, target clearing, other layouts, numerical damage, exact timing, and terminal disconnect acceptance remain separate.
+
+Evidence is in `artifacts/input-acceptance-20261105/fishing/bindings-native/validation.json`.
+The client exited normally, every tracked character field was restored exactly, and the temporary private keybind file was removed.
+The original startup setting was restored byte-for-byte with all trial accounts offline.

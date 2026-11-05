@@ -71,11 +71,15 @@ mod plugin_tests {
     const TARGET_ID: u32 = 0x0100_0042;
 
     fn app(with_plugin: bool) -> (App, Receiver<AgentCommand>) {
+        app_with_preset(with_plugin, Preset::Standard)
+    }
+
+    fn app_with_preset(with_plugin: bool, preset: Preset) -> (App, Receiver<AgentCommand>) {
         let (tx, rx) = channel(16);
         let mut app = App::new();
         app.add_plugins((MinimalPlugins, StatesPlugin))
             .init_state::<AppPhase>()
-            .insert_resource(Preset::Standard.bindings())
+            .insert_resource(preset.bindings())
             .insert_resource(CommandTx(tx))
             .init_resource::<ButtonInput<KeyCode>>()
             .init_resource::<PadPressed>()
@@ -184,5 +188,83 @@ mod plugin_tests {
         press(&mut app, KeyCode::Escape);
         assert!(fishing_inputs(&mut rx).is_empty());
         assert_eq!(app.world().resource::<Target>().id, None);
+    }
+
+    #[test]
+    fn injected_compact2_keypad_reels_once_and_releases() {
+        use crate::view_native::key_drive::{key_drive_system, KeyDriveQueue, KeyMsg};
+        use std::sync::{Arc, Mutex};
+
+        let (mut app, mut rx) = app_with_preset(true, Preset::Compact2);
+        app.add_plugins(bevy::input::InputPlugin);
+        app.world_mut()
+            .spawn((bevy::window::PrimaryWindow, Window::default()));
+        let queue = Arc::new(Mutex::new(Vec::new()));
+        app.insert_resource(KeyDriveQueue(queue.clone()))
+            .add_systems(First, key_drive_system);
+        start_cast(&mut app);
+        for (name, expected, physical) in [
+            ("numpad4", FishingInput::Left, KeyCode::Numpad4),
+            ("numpad6", FishingInput::Right, KeyCode::Numpad6),
+        ] {
+            queue.lock().unwrap().push(KeyMsg::Press(name.into()));
+            app.update();
+            app.update();
+            assert!(app
+                .world()
+                .resource::<ButtonInput<KeyCode>>()
+                .pressed(physical));
+            assert_eq!(fishing_inputs(&mut rx), [expected]);
+            queue.lock().unwrap().push(KeyMsg::Release(name.into()));
+            app.update();
+            assert!(!app
+                .world()
+                .resource::<ButtonInput<KeyCode>>()
+                .pressed(physical));
+            assert!(fishing_inputs(&mut rx).is_empty());
+        }
+        assert_eq!(app.world().resource::<Target>().id, Some(TARGET_ID));
+    }
+
+    #[test]
+    fn compact2_leaves_camera_arrows_unclaimed() {
+        let (mut app, mut rx) = app_with_preset(true, Preset::Compact2);
+        start_cast(&mut app);
+        for key in [KeyCode::ArrowLeft, KeyCode::ArrowRight] {
+            press(&mut app, key);
+            assert!(fishing_inputs(&mut rx).is_empty());
+            assert!(matches!(
+                *app.world().resource::<InputMode>(),
+                InputMode::World
+            ));
+        }
+    }
+
+    #[test]
+    fn custom_fishing_override_replaces_the_compact2_default() {
+        let (mut app, mut rx) = app_with_preset(true, Preset::Compact2);
+        app.world_mut().resource_mut::<Bindings>().insert(
+            Action::FishingReelLeft,
+            kuluu_render::KeyBind::new(KeyCode::KeyK),
+        );
+        start_cast(&mut app);
+        press(&mut app, KeyCode::Numpad4);
+        assert!(fishing_inputs(&mut rx).is_empty());
+        press(&mut app, KeyCode::KeyK);
+        assert_eq!(fishing_inputs(&mut rx), [FishingInput::Left]);
+    }
+
+    #[test]
+    fn compact2_keypad_is_inactive_without_cast_or_plugin() {
+        for with_plugin in [false, true] {
+            let (mut app, mut rx) = app_with_preset(with_plugin, Preset::Compact2);
+            if !with_plugin {
+                start_cast(&mut app);
+            }
+            for key in [KeyCode::Numpad4, KeyCode::Numpad6] {
+                press(&mut app, key);
+            }
+            assert!(fishing_inputs(&mut rx).is_empty());
+        }
     }
 }

@@ -86,9 +86,8 @@ fn shared() -> Vec<(Action, KeyBind)> {
         (Action::ChatSubmit, KeyBind::new(KeyCode::Enter)),
         (Action::ChatExit, KeyBind::new(KeyCode::Escape)),
         (Action::ChatBackspace, KeyBind::new(KeyCode::Backspace)),
-        // Retail fishing: Enter sets the hook, ←/→ answer the arrow prompt,
-        // Escape gives up the cast. Modal while fishing, so the overlaps with
-        // ConfirmAction/NavLeft/NavRight/NavCancel are intentional.
+        // Hook and cancel overlap shared world actions during a cast.
+        // Presets can override the reel keys independently of camera controls.
         (Action::FishingHook, KeyBind::new(KeyCode::Enter)),
         (Action::FishingReelLeft, KeyBind::new(KeyCode::ArrowLeft)),
         (Action::FishingReelRight, KeyBind::new(KeyCode::ArrowRight)),
@@ -116,6 +115,8 @@ pub fn compact1() -> Bindings {
 pub fn compact2() -> Bindings {
     let mut pairs = shared();
     pairs.extend([
+        (Action::FishingReelLeft, KeyBind::new(KeyCode::Numpad4)),
+        (Action::FishingReelRight, KeyBind::new(KeyCode::Numpad6)),
         (Action::MoveForward, KeyBind::new(KeyCode::KeyW)),
         (Action::MoveBackward, KeyBind::new(KeyCode::KeyS)),
         (Action::TurnLeft, KeyBind::new(KeyCode::KeyA)),
@@ -295,5 +296,20 @@ mod tests {
         let c1: Vec<_> = custom.iter().collect();
         let c2: Vec<_> = compact2.iter().collect();
         assert_eq!(c1, c2);
+    }
+
+    #[test]
+    fn compact2_separates_fishing_keypad_from_camera_arrows() {
+        let bindings = Preset::Compact2.bindings();
+        assert_eq!(bindings.key_label(Action::FishingReelLeft), Some("Num4"));
+        assert_eq!(bindings.key_label(Action::FishingReelRight), Some("Num6"));
+        assert_eq!(bindings.key_label(Action::CameraYawLeft), Some("Left"));
+        assert_eq!(bindings.key_label(Action::CameraYawRight), Some("Right"));
+
+        for preset in [Preset::Compact1, Preset::Standard] {
+            let bindings = preset.bindings();
+            assert_eq!(bindings.key_label(Action::FishingReelLeft), Some("Left"));
+            assert_eq!(bindings.key_label(Action::FishingReelRight), Some("Right"));
+        }
     }
 }
