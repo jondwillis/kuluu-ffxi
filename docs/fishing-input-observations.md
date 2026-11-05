@@ -84,7 +84,7 @@ Escape removed the fishing prompts and bar; chat reported giving up and retrievi
 After five seconds, control state reported status 0, an empty menu, and no selected target.
 
 These observations describe this pinned executable, rather than proving every behavior's original-game provenance.
-Effective keyboard layout was not captured, so physical binding parity remains unresolved.
+The first shore trial did not capture the effective keyboard layout.
 The bar's numerical health, damage calculation, timing, packets, successful landing, zone interruption, and disconnect behavior remain unverified here.
 The earlier native opening used a host-agent command at another location.
 Its target retention cannot establish a mismatch against this slash-command reference opening.
@@ -96,3 +96,46 @@ The reference process was confirmed absent after `/shutdown`; its wrapper's term
 An explicit recovery restored every saved inventory, equipment, look, health, GM, and pose field with all accounts offline.
 The startup setting was restored byte-for-byte, followed by a map-only restart at `2026-11-05T05:21:41.601486336Z`.
 Scope evidence is in `artifacts/input-acceptance-20261105/fishing/startup-setting-port/provenance.json`.
+
+## Keyboard layout and matched command-path check
+
+A subsequent baseline launch showed Compact 2 selected under Config > Misc. 2.
+No keyboard setting was changed during that reference observation.
+The active-fight same-zone GM command produced an observed login transition from 1 to 2.
+The player returned with HP 34, level 1, status 0, no selected target, and no fishing bar.
+The root menu opened afterward.
+The captured frames still showed “Downloading data”; full loading completion and exact transition timing remain unverified.
+These results are recorded in `artifacts/input-acceptance-20261105/fishing/lifecycle-reference/observable-spec.json`.
+
+The matched native launch used the same original-character fixture and an explicit private Compact 2 preset without overrides.
+Native selected Gallijaux, then refused the typed `/fish` command with “You can't fish here.”
+No cast or bite occurred, so this attempt supplies no further manual-control acceptance.
+Wire position events confirmed the same coordinates and heading as the reference fixture.
+The native gate passed wire coordinates directly into a Bevy collision query, bypassing the existing coordinate adapter.
+This coordinate-space defect is separate from the unverified general water-probe policy.
+Native evidence is in `artifacts/input-acceptance-20261105/fishing/shore-native/validation.json`.
+
+Both clients exited normally and restored their tracked character fields exactly.
+The temporary startup setting was restored byte-for-byte, with all trial accounts offline.
+
+## Native coordinate correction
+
+The corrected gate converts wire positions through the existing `ffxi_to_bevy` adapter before querying collision geometry.
+An installed-system regression failed before that correction and passed afterward, including a dry column in the opposite direction.
+The renderer suite passed 1901 tests, with seven existing ignores; all 898 native tests and strict Clippy passed.
+The executable SHA256 is `90c47a02a451a2b9820ee7bafd65f30c06e6cd7b3a17d5e2930656f11d1762d9`.
+
+At the matched shore, two typed `/fish` commands received server cast confirmation and real bites.
+Enter started manual interaction; ArrowRight reduced native fish HP; Escape retrieved the line and cleared fishing presentation.
+A same-zone GM command interrupted the second fight and cleared its fishing state and HUD.
+The native root menu remained usable after cancellation and zoning.
+
+The coordinate correction leaves separate discrepancies unresolved.
+Native retained Gallijaux during casting and cancellation, while the reference cleared its target.
+Native consumed ArrowRight as fishing input; the observed Compact 2 reference used it for camera rotation.
+Native fishing presentation also differs from the reference bar and DAT prompts.
+Target clearing, bindings, presentation, general eligibility policy, and selectable eligibility ownership retain separate open acceptance.
+
+Evidence is in `artifacts/input-acceptance-20261105/fishing/corrected-shore-native/validation.json`.
+The native process exited normally, and every tracked character field was restored exactly.
+The temporary private keybind file was removed, and the startup setting was restored byte-for-byte with all trial accounts offline.

@@ -1,11 +1,10 @@
-//! Retail's client-side fishing gate: whether the player could cast right now.
+//! Native client-side fishing eligibility, shared by menus and `/fish`.
 //!
-//! Retail decides this locally, before any packet leaves — the action menu only
-//! grows a "Fish" entry when it passes (research/xim UiState.kt
-//! `getCurrentActions`, Scene.kt `canFish`, AssetViewer.kt `canFish`). The
-//! server re-checks with its own `fishing_area` bounds
-//! (vendor/server/src/map/utils/fishingutils.cpp `GetFishingArea`), so this is a
-//! UI affordance, not the authority.
+//! The policy follows historical secondary implementation work in research/xim
+//! UiState.kt `getCurrentActions`, Scene.kt `canFish`, and AssetViewer.kt `canFish`.
+//! Its general eligibility rules remain unverified against the pinned executable.
+//! The server separately checks its `fishing_area` bounds
+//! (vendor/server/src/map/utils/fishingutils.cpp `GetFishingArea`).
 
 use bevy::prelude::*;
 
@@ -33,7 +32,7 @@ impl FishingGate {
         self == FishingGate::Ready
     }
 
-    /// The line retail prints when a cast is refused. The rod/bait wording is
+    /// The native refusal line. The rod/bait wording is
     /// LSB's `FISHMESSAGEOFFSET_NOROD` / `_NOBAIT`; the no-water case never
     /// reaches the server at all, so it borrows `_CANNOTFISH_MOMENT`
     /// (vendor/server/src/map/utils/fishingutils.h FISHMESSAGEOFFSET_NOROD).
@@ -95,11 +94,7 @@ pub fn update_fishing_spot(
     let snapshot = &state.snapshot;
     let mut gate = gate_from_snapshot(snapshot);
     if gate.is_ready() && geom.tri_count() > 0 {
-        let pos = Vec3::new(
-            snapshot.self_pos.pos.x,
-            snapshot.self_pos.pos.y,
-            snapshot.self_pos.pos.z,
-        );
+        let pos = crate::ffxi_to_bevy(snapshot.self_pos.pos);
         if !facing_water(&geom, pos, heading_forward(snapshot.self_pos.heading)) {
             gate = FishingGate::NoWater;
         }
@@ -176,5 +171,41 @@ mod tests {
         ] {
             assert!(g.refusal().is_some(), "{g:?} has no refusal line");
         }
+    }
+
+    #[test]
+    fn eligibility_queries_collision_in_world_coordinates() {
+        use crate::dat_mzb::{ground_tests::slab_block_at, MzbCollisionGeometry};
+
+        let mut state = crate::snapshot::SceneState::default();
+        state.snapshot = rigged();
+        state.snapshot.self_pos.pos = kuluu_snapshot::Vec3 {
+            x: -17.217,
+            y: -43.797,
+            z: -2.0,
+        };
+        state.snapshot.self_pos.heading = 192;
+        let water_center = Vec2::new(-17.217, 40.797);
+        let mut water = slab_block_at(water_center, 0.0);
+        water.tri_terrain = vec![9; water.indices.len() / 3];
+        let mut app = App::new();
+        app.insert_resource(state)
+            .insert_resource(MzbCollisionGeometry::from_block(water))
+            .init_resource::<FishingSpot>()
+            .add_systems(Update, update_fishing_spot);
+
+        app.update();
+        assert_eq!(app.world().resource::<FishingSpot>().0, FishingGate::Ready);
+
+        app.world_mut()
+            .resource_mut::<crate::snapshot::SceneState>()
+            .snapshot
+            .self_pos
+            .heading = 64;
+        app.update();
+        assert_eq!(
+            app.world().resource::<FishingSpot>().0,
+            FishingGate::NoWater
+        );
     }
 }
