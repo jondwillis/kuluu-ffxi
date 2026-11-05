@@ -1,0 +1,582 @@
+{
+  "bead": "kuluu-next-7m8.33",
+  "date": "2026-11-05",
+  "scope": "Post-extraction verification of empty Receive cleanup at an actual zone transition and server logout.",
+  "result": "Both scoped functional cleanup cases match. Native same-process re-entry also passed. Broader acceptance remains open.",
+  "changes": "Evidence only. No production source changes or new build were required.",
+  "native_source": {
+    "commit": "1c336e3",
+    "privatebase": "9bda1165e383f6e31e27aa88f464d92262a66c74",
+    "source_sha256": {
+      "kuluu/src/view_native/text_input/delivery.rs": "3a3ddf091f8ecbc5e85b72a9cc1224ffffbdae907799b20f3ad372147141fdad",
+      "kuluu/src/view_native/text_input/mod.rs": "3671fb948e1946f9069df9cb85bbad4b27caaf660ee910f6dba0b5d5fd0790ae",
+      "kuluu/src/view_native/input.rs": "161540cd3d97fda53dd03383845bd570cb59552c5162452ed8f87acfc7dc6ec6",
+      "kuluu/src/view_native/logout_flow.rs": "4b8c1f5a2a762af5aa94ec499bfc0dae2e15182bdf98d66387edd68a427c5408",
+      "kuluu-render/src/hud/delivery.rs": "8f41842b262a7d04e6a9590a38bc9e46afb4f85205a4a756e854e0fb905cd192",
+      "kuluu-render/src/input_mode.rs": "5d9464c0f323d03cc64313487efd83b03f65489e50b876f7899fddf674cb6f4e",
+      "kuluu-session/src/session/mod.rs": "48880366997a784c2519a4a5f4cd97c77f1a79d3685967f5018c4e49ada9eef0",
+      "kuluu-session/src/state.rs": "b7115384e8a93432077b8ebeb202a9162fcc029a5c3d3cf3cb6e80611fcd1468"
+    },
+    "binary_sha256": "6021c20babeadf6577a095d7b6934516ccab687721c0105f3071b86c5fb9cba2",
+    "checks_reused": "914native/15keyitems,strictClippy/build in key-item-session-cleanup-20261105;delivery composition tests are in full native suite",
+    "scope": "Verification only,no newsource/build. Delivery owners unchanged."
+  },
+  "architecture": {
+    "owner": "Existing DeliveryUiPlugin in kuluu/src/view_native/text_input/delivery.rs.",
+    "providers": "The session owns delivery protocol state. SceneState supplies snapshots; the HUD owns rendering.",
+    "ordering": "Mode synchronization follows dialog synchronization and precedes bazaar synchronization. Input follows handle_input_system and precedes text_input_system.",
+    "cleanup": "OnExit(InGame) closes the owned delivery screen. Snapshot absence also releases DeliveryBox mode.",
+    "checks_reused": "The identified build passed 914 native library tests, strict Clippy, and build checks. Delivery owner source hashes still match.",
+    "omission_limit": "Existing headless omission and exclusive-input tests are reused. No new full-application profile omission comparison was performed."
+  },
+  "fixture": {
+    "character": "Cleanup",
+    "character_id": 3,
+    "account_id": 1001,
+    "initial": "Own Mog House 3, zone 231, origin, GM5, and no delivery rows.",
+    "restoration": "Original GM, Mog House, position, rotation, and inventory were restored after every trial. Delivery rows remained empty.",
+    "setup_origin": "SQL fixtures and GM commands are local LSB test setup, not ordinary input or evidence of original-game feature provenance.",
+    "native_settings": "Muted; baseline command menus; retail DATs; private Low graphics. Logical size 1280x720; captures 2560x1440.",
+    "reference_settings": "Muted pinned baseline; retail DATs and empty overrides. All 36 effective graphics getters matched the prior baseline."
+  },
+  "cases": {
+    "zone": {
+      "ordered_inputs": [
+        "Target actual Moogle and confirm interaction.",
+        "Select Delivery Box, then Receive.",
+        "Send !pos 0 0 0 231 while Receive is open.",
+        "Wait for zone readiness, inspect the world, then open root with Minus."
+      ],
+      "reference_expected": "Receive and its parent menus close to the world. Root opens and accepts input after settling.",
+      "server_position_note": "Leaving the Mog House overrides the requested origin. The observed exit is x130.706, y-0.199, z-3, with Mog House 0.",
+      "native": {
+        "status": "matched-functional-zone-cleanup",
+        "reference": "../lifecycle-reference/observable-spec.json",
+        "native_source": "../lifecycle-sources.json",
+        "binary_sha256": "6021c20babeadf6577a095d7b6934516ccab687721c0105f3071b86c5fb9cba2",
+        "delivery_events": [
+          {
+            "type": "delivery_box_updated",
+            "box_no": "incoming",
+            "update": {
+              "kind": "opened"
+            },
+            "at": 330.959258124989
+          },
+          {
+            "type": "delivery_box_updated",
+            "box_no": "incoming",
+            "update": {
+              "kind": "pending_count",
+              "count": 0
+            },
+            "at": 330.9609305829508
+          }
+        ],
+        "request_log_counts": {
+          "PostOpen": 1,
+          "PostClose": 0
+        },
+        "count_limits": "Semantic/sessionlog counts,not rawpackets. Zone reset closes pane without a DeliveryBoxClosed semantic event;do not invent a closeack.",
+        "zone_ready_floods": 2,
+        "rendered_result": "EmptyReceive\u2192sameexplicitGMzone\u2192settledworld,no deliveryorparentdialog;MinusopensrootStatus. Matches referencefunctionalcleanup.",
+        "inspected_frames": {
+          "03-moogle-menu.png": "3cf61a0c6f29ff3fb151e3eff84a83b2aeb119066782d30f9837d5a97006b8ec",
+          "04-receive-picker.png": "714b29fa883932c9a050bd192335ee37b7395baca513b4fdc5713d8f9c2e0648",
+          "05-receive-before-zone.png": "12ff2fe32f115f63f13feb236b38de29c27c6a1324ecda9da2b0e78eb49cd987",
+          "06-after-zone-settled.png": "4631e05671fdacbac0f59bc8f15df77d5351ab8880929d5e3c1a227451ec3cb5",
+          "07-root-after-zone.png": "903fbc63931b50188c0acb2432dc21803c2c68d482a76083aaede85e726ca02a"
+        },
+        "cleanup": {
+          "pid": 40231,
+          "exit_code": 0,
+          "exact_pid_absent": true,
+          "pose_GM_moghouse_exactrestored": true,
+          "inventory_unchanged": true,
+          "delivery_rows": 0
+        },
+        "limits": [
+          "HostgeneratedMooglechoices are nativeintegration,not originalgame menuimplementation evidence.",
+          "Scene,camera,font/layout,paneinventorydifferences excluded.",
+          "No parcels,networkloss/timing or whole-delivery fidelity claim."
+        ]
+      },
+      "reference": {
+        "bead": "kuluu-next-7m8.33",
+        "provenance": "provenance.json",
+        "settings": "effective-settings.json",
+        "profile": "reference-profile.json",
+        "effective_getters_verified": 36,
+        "profile_live_verified_flag": false,
+        "classification": "Build-specific baseline port observation;GM command is LSB setup. No blanket retail attribution.",
+        "fixture": "Cleanupchar3/account1001,GM5,ownMogHouse3/zone231/origin;deliveryrows0",
+        "ordered_steps": [
+          {
+            "input": "/target Moogle,NumEnter,NumEnter",
+            "result": "myroom Storage selected;firstEnter acquiredtarget only"
+          },
+          {
+            "input": "Down Enter",
+            "result": "mogpost Receive selected"
+          },
+          {
+            "input": "Enter",
+            "result": "post1 emptyincominggrid"
+          },
+          {
+            "input": "!pos 0 0 0 231 while Receive open",
+            "result": "Actualzone transition:transientloginstatus1/menuempty;settledloginstatus2/menuempty,outsideMogHouse in zone231"
+          },
+          {
+            "input": "Minus after settledworld",
+            "result": "menuwind rootusable,Statusselected"
+          },
+          {
+            "input": "Escape,normal /shutdown",
+            "result": "exit0/exactPID19003absent;originalGM/MogHouse/pose/inventoryrestored;deliveryrows0"
+          }
+        ],
+        "settled_observation": {
+          "source": "Manual transcription of inspected game_state tool output and fresh frame06",
+          "login_status": 2,
+          "menu": "",
+          "position": {
+            "x": 130.706,
+            "y": -3,
+            "z": -0.199
+          },
+          "db_moghouse_after_transition": 0
+        },
+        "observable_contract": "An actual zone transition while emptyReceive is open closes deliveryandparents toworld;normalrootinput works aftersettling.",
+        "tolerance": "Exact delivery/menu visibility and rootusability afterzone readiness. No timing or pixel tolerance claimed.",
+        "inspected_frames": {
+          "02-moogle-menu-confirmed.png": "2d49349d05271d5936480262aba10ba321a377208499c782aabec0767c5d371f",
+          "03-receive-picker.png": "116ba4fb19bcc48b18c6bf161130cf9d8f4e55196a3a30a094f334f8f3c2042f",
+          "04-receive-before-zone.png": "8c7629122fb8e249c4b5ce97f2e21d278858077a80d3330bbca56bc6183d0b44",
+          "06-after-zone-settled.png": "2192a445f2b01ffb42880b356f7405b185e748ea3661122663d7dc90e8f529c6",
+          "07-root-after-zone.png": "1bfb4bdb9dee139946170a641fe4f5083f37d4c14d21e19e736173b75f8230b1"
+        },
+        "excluded": "05-after-zone-request.png shows DownloadingData;not settledacceptance.",
+        "cleanup": {
+          "pid": 19003,
+          "exit_code": 0,
+          "exact_pid_absent": true,
+          "pose_exactly_restored": true,
+          "inventory_unchanged": true,
+          "delivery_rows": 0
+        },
+        "remaining": "Terminalselflogoff fromReceive is separate;no parcels/networktimeout/pixel/timing acceptance."
+      }
+    },
+    "server_logout": {
+      "ordered_inputs": [
+        "Use a fresh identical Mog House fixture and open actual Receive.",
+        "Send self !logoff while Receive is open.",
+        "Inspect the settled host screen without a delivery pane.",
+        "In native, re-enter Cleanup in the same process and inspect world and root input."
+      ],
+      "reference_expected": "The client returns to loby2win with login_status0 and no player, zone, or delivery pane.",
+      "native": {
+        "status": "matched-functional-terminal-cleanup;native-reentrypassed",
+        "reference": "../lifecycle-disconnect-reference/observable-spec.json",
+        "native_source": "../lifecycle-sources.json",
+        "binary_sha256": "6021c20babeadf6577a095d7b6934516ccab687721c0105f3071b86c5fb9cba2",
+        "delivery_events": [
+          {
+            "type": "delivery_box_updated",
+            "box_no": "incoming",
+            "update": {
+              "kind": "opened"
+            },
+            "at": 125.19925324997166
+          },
+          {
+            "type": "delivery_box_updated",
+            "box_no": "incoming",
+            "update": {
+              "kind": "pending_count",
+              "count": 0
+            },
+            "at": 125.20258654200006
+          }
+        ],
+        "disconnections": [
+          {
+            "type": "disconnected",
+            "reason": "server logout state=1",
+            "at": 224.4322556250263
+          }
+        ],
+        "connections": [
+          {
+            "type": "connected",
+            "account_id": 0,
+            "char_id": 3,
+            "character": "Cleanup",
+            "zone_id": 0,
+            "at": 3.148610499978531
+          },
+          {
+            "type": "connected",
+            "account_id": 0,
+            "char_id": 3,
+            "character": "Cleanup",
+            "zone_id": 0,
+            "at": 306.4739196670125
+          }
+        ],
+        "request_log_counts": {
+          "PostOpen": 1,
+          "PostClose": 0
+        },
+        "count_limits": "Sessionlog/semanticcounts,not rawwirepackets. No closedack invented duringterminalreset.",
+        "rendered_result": "ActualReceive\u2192self!logoff\u2192nativecharlist withoutdeliverypane. SamePID reentersCleanup with no oldpane;Minusopensusable root.",
+        "host_difference": "Reference returns lobby;native returns characterlist. Hostnavigationdiffers;only deliverycleanup compared.",
+        "inspected_frames": {
+          "00-moghouse.png": "8587ebbefd0f4f19115dbf93e3e29b3995260bb00b4b66aa51dc940007d08e82",
+          "05-receive-before-logoff.png": "12022f6be8c88324e60f1fa7867b76b4410b1cb7410f66c4bb77df221e3ef8f6",
+          "06-after-self-logoff.png": "e8a148eaac7467bf478e97e44c3adbeb9dfaa371699e8132f4a4448f9bb662f1",
+          "07-reentered-world.png": "313aacc93c8c561fb02c882b7f189467cb1482e7913d172374e28a0366c1879c",
+          "08-root-after-reentry.png": "4294cff1e920d36afa168d05b80599e13b23c9bb5d3d1754c91530c96090c80e"
+        },
+        "prelude": "opening-observations.json records actualprompt/choice checks before advancing the existing queueddriver. No directPostOpenbypass.",
+        "cleanup": {
+          "pid": 56008,
+          "exit_code": 0,
+          "exact_pid_absent": true,
+          "pose_GM_moghouse_exactrestored": true,
+          "inventory_unchanged": true,
+          "delivery_rows": 0
+        },
+        "limits": [
+          "LSBselflogoff is serverlogout,nottransportloss/timeout.",
+          "Nativehost reentry is additional nativeacceptance,not a pairedreference reentryclaim.",
+          "Scene/font/layout/parceltransfer/exacttiming and whole-deliveryfidelity remainseparate."
+        ]
+      },
+      "reference": {
+        "bead": "kuluu-next-7m8.33",
+        "provenance": "provenance.json",
+        "settings": "effective-settings.json",
+        "profile": "reference-profile.json",
+        "effective_getters_verified": 36,
+        "state_after_logoff": {
+          "character_launch": {
+            "name": "Cleanup",
+            "phase": "done"
+          },
+          "login_status": 0,
+          "menu": "loby2win",
+          "chat_input": ""
+        },
+        "ordered_inputs": [
+          "/targetMoogle,NumEnter,NumEnter",
+          "Down Enter toDeliveryBox picker",
+          "Enter toReceive/post1",
+          "LSB GM self !logoff whileReceiveopen",
+          "Afterloby2win:Down4 Enter selectsBack and exits directly"
+        ],
+        "observable_contract": "Server self-logoff while emptyReceive is open returns to lobby without player/zone/deliverypane.",
+        "tolerance": "Exact terminalmenu/player/zone/pane visibility;no timing/pixelcriterion.",
+        "inspected_frames": {
+          "00-moghouse.png": "52a9ca90991759af3bcd522b71561b7ca5fed83f567ac16e5770b351fd1504ab",
+          "01-moogle.png": "b5e5a02278d226244048100fa708a47e04abf80806a3be1a1daea4798e333eda",
+          "02-picker.png": "6ca5495a9a68aa1d2cc0deebb8ec209a12926574f99e29e3dc579723b8f60997",
+          "03-receive-before-logoff.png": "b979a161748af2b7ceeeba495d324beaee45c37a2c9b286923c31e2c37f224f7",
+          "04-after-logoff-settled.png": "7d7292998826188337663fdf46a9b4bd343346ed31d496e478ba6d6c2b0abdc5"
+        },
+        "exit_observation": "Expected confirmation capture05 failed because normal Back exited directly;no05frameclaim. Processwaitexit0/exactabsence provesclosure.",
+        "cleanup": {
+          "pid": 30686,
+          "exit_code": 0,
+          "exact_pid_absent": true,
+          "original_GM_moghouse_pose_restored": true,
+          "inventory_unchanged": true,
+          "delivery_rows": 0
+        },
+        "provenance_limits": [
+          "GMselflogoff is LSB setup,not ordinaryinput or retailfeatureattribution.",
+          "Build-specific pinnedbaselineport observation;generatedprofilelabelalone isnotproof.",
+          "No networkloss/timeout,parcels,rawpacketcount,timing orlayout fidelity claim."
+        ]
+      },
+      "intentional_host_difference": "Reference returns to its lobby. Native resumes its character list. Only delivery cleanup is compared across those host screens.",
+      "reentry_limit": "The additional same-process re-entry check is native acceptance. A paired reference re-entry was not collected."
+    }
+  },
+  "reference_provenance": {
+    "zone": {
+      "identity": {
+        "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+        "local_source_changes": "",
+        "reference_binary_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+        "game_FFXiMain_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+        "character": "Cleanup",
+        "account_id": 1001,
+        "char_id": 3,
+        "control_port": 54300,
+        "muted": true,
+        "profile": "baseline",
+        "scenario": "Cleanup GM5 ownMogHouse emptyReceive lifecycle:observe actual server zone and terminal selflogoff cleanup after actualMoogle opening. GM chat is LSB setup,not ordinary input. No parcels;exact GM/MogHouse/pose/inventory restore after exit.",
+        "pid": 19003,
+        "exit_code": 0,
+        "remaining_pid": null
+      },
+      "effective_settings": {
+        "debug": 0,
+        "sharpen": 0,
+        "grade": 0,
+        "shadow": 0,
+        "contrast": 0,
+        "light": 0,
+        "sun": 0,
+        "ao": 0,
+        "gi": 0,
+        "rays": 0,
+        "bloom": 0,
+        "water": 0,
+        "water_lift": 0,
+        "scene_shadows": 0,
+        "scene_lamps": 0,
+        "scene_lamp_shadows": 0,
+        "scene_gi": 0,
+        "scene_ao": 0,
+        "scene_spec": 0,
+        "post_bloom": 0,
+        "post_dof": 0,
+        "post_shafts": 0,
+        "fog_modern": 0,
+        "fps": 0,
+        "gameshadows": 0,
+        "aniso": 1,
+        "sat": 1,
+        "draw": 1,
+        "draw_entities": 1,
+        "fx": 0,
+        "filter": 0,
+        "rt": 0,
+        "scene": 0,
+        "scene_hdr": 0,
+        "tonemap": 0,
+        "aa": 0
+      },
+      "profile": {
+        "profile": "baseline",
+        "environment": {
+          "FFXI_FX": "0",
+          "FFXI_FX_FILTER": "0",
+          "FFXI_FX_RT": "0",
+          "FFXI_FX_SCENE": "0",
+          "FFXI_FX_SCENE_HDR": "0",
+          "FFXI_FX_TONEMAP": "0",
+          "FFXI_FX_AA": "0",
+          "FFXI_FX_SHARPEN": "0",
+          "FFXI_FX_GRADE": "0",
+          "FFXI_FX_CONTRAST": "0",
+          "FFXI_FX_LIGHT": "0",
+          "FFXI_FX_SUN": "0",
+          "FFXI_FX_AO": "0",
+          "FFXI_FX_GI": "0",
+          "FFXI_FX_SHADOW": "0",
+          "FFXI_FX_RAYS": "0",
+          "FFXI_FX_BLOOM": "0",
+          "FFXI_FX_WATER": "0",
+          "FFXI_FX_WATER_LIFT": "0",
+          "FFXI_FX_SCENE_SHADOWS": "0",
+          "FFXI_FX_SCENE_LAMPS": "0",
+          "FFXI_FX_SCENE_LAMP_SHADOWS": "0",
+          "FFXI_FX_SCENE_GI": "0",
+          "FFXI_FX_SCENE_AO": "0",
+          "FFXI_FX_SCENE_SPEC": "0",
+          "FFXI_FX_POST_BLOOM": "0",
+          "FFXI_FX_POST_DOF": "0",
+          "FFXI_FX_POST_SHAFTS": "0",
+          "FFXI_FX_FOG_MODERN": "0",
+          "FFXI_FX_FPS": "0",
+          "FFXI_FX_DEBUG": "0",
+          "FFXI_FX_GAMESHADOWS": "0",
+          "FFXI_FX_ANISO": "1",
+          "FFXI_FX_SAT": "1",
+          "FFXI_FX_DRAW": "1",
+          "FFXI_FX_DRAW_ENTITIES": "1",
+          "FFXI_FX_FILE": "/Users/jon/src/kuluu/reference/xi-on-anything/build/milestone-evidence/baseline-runtime/fx.txt",
+          "FFXI_BUNDLED_TEXTURES": "0",
+          "FFXI_FPS_LIMIT": "0"
+        },
+        "arguments": [
+          "--fps-divisor",
+          "2",
+          "--nameplates",
+          "off",
+          "--nameplate-scale",
+          "1",
+          "--ui-aspect",
+          "off",
+          "--draw-distance",
+          "1x1",
+          "--lod",
+          "game",
+          "--cexi",
+          "off",
+          "--textures",
+          "/Users/jon/src/kuluu/reference/xi-on-anything/build/milestone-evidence/baseline-runtime/empty-overrides",
+          "--dats",
+          "/Users/jon/src/kuluu/reference/xi-on-anything/build/milestone-evidence/baseline-runtime/empty-overrides"
+        ],
+        "runtime": "/Users/jon/src/kuluu/reference/xi-on-anything/build/milestone-evidence/baseline-runtime",
+        "live_verified": false
+      },
+      "observable_spec": "artifacts/input-acceptance-20261105/delivery/lifecycle-reference/observable-spec.json"
+    },
+    "terminal_logout": {
+      "identity": {
+        "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+        "local_source_changes": "",
+        "reference_binary_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+        "game_FFXiMain_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+        "character": "Cleanup",
+        "account_id": 1001,
+        "char_id": 3,
+        "control_port": 54300,
+        "muted": true,
+        "profile": "baseline",
+        "scenario": "Cleanup GM5 ownMogHouse emptyReceive lifecycle:observe terminal selflogoff cleanup after actualMoogle opening. GM chat is LSB setup,not ordinary input. No parcels;exact GM/MogHouse/pose/inventory restore after exit.",
+        "pid": 30686,
+        "exit_code": 0,
+        "remaining_pid": null
+      },
+      "effective_settings": {
+        "sharpen": 0,
+        "grade": 0,
+        "shadow": 0,
+        "contrast": 0,
+        "light": 0,
+        "sun": 0,
+        "ao": 0,
+        "gi": 0,
+        "rays": 0,
+        "bloom": 0,
+        "water": 0,
+        "water_lift": 0,
+        "scene_shadows": 0,
+        "scene_lamps": 0,
+        "scene_lamp_shadows": 0,
+        "scene_gi": 0,
+        "scene_ao": 0,
+        "scene_spec": 0,
+        "post_bloom": 0,
+        "post_dof": 0,
+        "post_shafts": 0,
+        "fog_modern": 0,
+        "fps": 0,
+        "gameshadows": 0,
+        "aniso": 1,
+        "sat": 1,
+        "draw": 1,
+        "draw_entities": 1,
+        "fx": 0,
+        "filter": 0,
+        "rt": 0,
+        "scene": 0,
+        "scene_hdr": 0,
+        "tonemap": 0,
+        "aa": 0,
+        "debug": 0
+      },
+      "profile": {
+        "profile": "baseline",
+        "environment": {
+          "FFXI_FX": "0",
+          "FFXI_FX_FILTER": "0",
+          "FFXI_FX_RT": "0",
+          "FFXI_FX_SCENE": "0",
+          "FFXI_FX_SCENE_HDR": "0",
+          "FFXI_FX_TONEMAP": "0",
+          "FFXI_FX_AA": "0",
+          "FFXI_FX_SHARPEN": "0",
+          "FFXI_FX_GRADE": "0",
+          "FFXI_FX_CONTRAST": "0",
+          "FFXI_FX_LIGHT": "0",
+          "FFXI_FX_SUN": "0",
+          "FFXI_FX_AO": "0",
+          "FFXI_FX_GI": "0",
+          "FFXI_FX_SHADOW": "0",
+          "FFXI_FX_RAYS": "0",
+          "FFXI_FX_BLOOM": "0",
+          "FFXI_FX_WATER": "0",
+          "FFXI_FX_WATER_LIFT": "0",
+          "FFXI_FX_SCENE_SHADOWS": "0",
+          "FFXI_FX_SCENE_LAMPS": "0",
+          "FFXI_FX_SCENE_LAMP_SHADOWS": "0",
+          "FFXI_FX_SCENE_GI": "0",
+          "FFXI_FX_SCENE_AO": "0",
+          "FFXI_FX_SCENE_SPEC": "0",
+          "FFXI_FX_POST_BLOOM": "0",
+          "FFXI_FX_POST_DOF": "0",
+          "FFXI_FX_POST_SHAFTS": "0",
+          "FFXI_FX_FOG_MODERN": "0",
+          "FFXI_FX_FPS": "0",
+          "FFXI_FX_DEBUG": "0",
+          "FFXI_FX_GAMESHADOWS": "0",
+          "FFXI_FX_ANISO": "1",
+          "FFXI_FX_SAT": "1",
+          "FFXI_FX_DRAW": "1",
+          "FFXI_FX_DRAW_ENTITIES": "1",
+          "FFXI_FX_FILE": "/Users/jon/src/kuluu/reference/xi-on-anything/build/milestone-evidence/baseline-runtime/fx.txt",
+          "FFXI_BUNDLED_TEXTURES": "0",
+          "FFXI_FPS_LIMIT": "0"
+        },
+        "arguments": [
+          "--fps-divisor",
+          "2",
+          "--nameplates",
+          "off",
+          "--nameplate-scale",
+          "1",
+          "--ui-aspect",
+          "off",
+          "--draw-distance",
+          "1x1",
+          "--lod",
+          "game",
+          "--cexi",
+          "off",
+          "--textures",
+          "/Users/jon/src/kuluu/reference/xi-on-anything/build/milestone-evidence/baseline-runtime/empty-overrides",
+          "--dats",
+          "/Users/jon/src/kuluu/reference/xi-on-anything/build/milestone-evidence/baseline-runtime/empty-overrides"
+        ],
+        "runtime": "/Users/jon/src/kuluu/reference/xi-on-anything/build/milestone-evidence/baseline-runtime",
+        "live_verified": false
+      },
+      "observable_spec": "artifacts/input-acceptance-20261105/delivery/lifecycle-disconnect-reference/observable-spec.json"
+    }
+  },
+  "provenance_limits": [
+    "The reference is a modified pinned port. These observations do not establish blanket retail provenance.",
+    "Native Moogle choices are host-generated integration output. The actual Receive request and empty-box response use the server.",
+    "The guarded native prelude checked observed prompts and choices before advancing. It did not bypass the Moogle route with PostOpen.",
+    "Each native case logged one PostOpen request. Zone and terminal resets did not produce a semantic close acknowledgement.",
+    "Counts come from session logs and semantic events, not independent raw-wire packet counting.",
+    "Self !logoff produces server logout state1. It does not establish behavior for transport loss or timeout.",
+    "Reference normal Back exited directly. The attempted exit-confirmation capture failed because the process had already exited.",
+    "Pane geometry, inventory/detail strips, fonts, marker art, camera, scene rendering, exact timing, parcels, and other delivery operations remain separate."
+  ],
+  "cleanup": {
+    "reference_pids_absent": [
+      19003,
+      30686
+    ],
+    "native_pids_absent": [
+      40231,
+      56008
+    ],
+    "all_exit_codes": 0,
+    "account_offline": true,
+    "original_fixtures_exactly_restored": true,
+    "inventories_unchanged": true,
+    "delivery_rows": 0,
+    "resources_retained": false
+  },
+  "next": "Keep 7m8.33 open. Reconcile shop, party, fishing, and remaining composition/lifecycle acceptance without repeating these successful delivery cases."
+}
