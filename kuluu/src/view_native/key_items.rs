@@ -36,7 +36,9 @@ impl Plugin for KeyItemsUiPlugin {
             )
             .add_systems(
                 Update,
-                close_key_item_panes_on_zone_change.run_if(in_state(AppPhase::InGame)),
+                close_key_item_panes_on_zone_change
+                    .after(key_items_mark_seen_system)
+                    .run_if(in_state(AppPhase::InGame)),
             )
             .add_systems(
                 OnExit(AppPhase::InGame),
@@ -64,11 +66,13 @@ pub fn close_key_item_panes(mut mode: ResMut<InputMode>) {
 fn close_key_item_panes_on_zone_change(
     scene: Res<SceneState>,
     mut generation: Local<Option<u64>>,
-    mode: ResMut<InputMode>,
+    mut mode: ResMut<InputMode>,
 ) {
     let now = scene.snapshot.zone_generation;
-    if generation.replace(now).is_some_and(|before| before != now) {
-        close_key_item_panes(mode);
+    if generation.replace(now).is_some_and(|before| before != now)
+        && matches!(&*mode, InputMode::Menu(stack) if stack.levels.iter().any(|level| is_key_item_pane(level.kind)))
+    {
+        *mode = InputMode::World;
     }
 }
 
@@ -313,7 +317,7 @@ mod tests {
     }
 
     #[test]
-    fn zone_change_and_logout_close_the_examine_panes() {
+    fn zone_change_closes_the_menu_stack_and_logout_removes_examine_panes() {
         let (mut app, _rx) = phased_app(true);
         let detail = [MenuKind::Root, MenuKind::KeyItems { section: None }, MenuKind::KeyItemDetail { id: 5 }];
         let kinds = |app: &App| match app.world().resource::<InputMode>() {
@@ -328,7 +332,7 @@ mod tests {
             .snapshot
             .zone_generation += 1;
         app.update();
-        assert_eq!(kinds(&app), [MenuKind::Root, MenuKind::KeyItems { section: None }]);
+        assert!(matches!(app.world().resource::<InputMode>(), InputMode::World));
 
         set_menu(
             &mut app,
@@ -339,6 +343,43 @@ mod tests {
             .set(AppPhase::Launcher);
         app.update();
         assert_eq!(kinds(&app), [MenuKind::Root, MenuKind::KeyItems { section: None }]);
+    }
+
+    #[test]
+    fn zone_cleanup_cancels_confirmation_without_tracking_and_preserves_other_menus() {
+        for with_plugin in [false, true] {
+            let (mut app, mut rx) = phased_app(with_plugin);
+            let confirm = [
+                MenuKind::Root,
+                MenuKind::KeyItems { section: None },
+                MenuKind::KeyItemExamine { id: 5 },
+            ];
+            set_menu(&mut app, &confirm);
+            app.update();
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .zone_generation += 1;
+            app.update();
+            assert!(sent(&mut rx).is_empty());
+            assert_eq!(
+                matches!(app.world().resource::<InputMode>(), InputMode::World),
+                with_plugin
+            );
+
+            set_menu(&mut app, &[MenuKind::Root]);
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .zone_generation += 1;
+            app.update();
+            let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+                panic!("key-item cleanup must preserve unrelated navigation");
+            };
+            assert_eq!(stack.levels.len(), 1);
+            assert_eq!(stack.levels[0].kind, MenuKind::Root);
+            assert!(sent(&mut rx).is_empty());
+        }
     }
 
     #[test]

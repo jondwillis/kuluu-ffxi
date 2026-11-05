@@ -63,3 +63,17 @@ Both clients exited normally; each trial restored the original key-items, GM lev
 Inventory remained unchanged.
 Ordered inputs, settled frames, hashes, and comparison limits are in `artifacts/input-acceptance-20261105/keyitems/lifecycle-reference/observable-spec.json`.
 The transient Downloading Data frame is excluded from settled-result comparisons.
+
+The scoped cleanup correction now clears the entire menu stack when zoning interrupts confirmation or detail.
+An explicit schedule dependency samples viewed IDs before closing the stack.
+The corrected executable SHA256 is `e19e0d945185a8b9df159b74184030956223740ad291d2184fbe6888a8dd7568`.
+A matched native replay returned to the world after both actual zone reloads; confirmation alone retained warrior's unseen state.
+All 898 native library tests and strict Clippy passed.
+Plugin omission and unrelated-menu checks also passed.
+The trial exited normally and restored the original fixture exactly.
+
+Interrupted-detail persistence remains incorrect.
+The diagnostic log records mark-seen being skipped because the new session's key-item table had not arrived.
+The UI had already retired the queued request.
+Root cursor retention also differs and remains outside this pane-cleanup correction.
+Corrected trial evidence is in `artifacts/input-acceptance-20261105/keyitems/corrected-zone-native/validation.json`.
