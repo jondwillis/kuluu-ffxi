@@ -56,9 +56,10 @@ Panel chrome:
 - No side borders. A light top rule fades out at both ends. The panel title sits on the rule, centered.
 - A light violet bottom rule.
 - Translucent navy fill with horizontal scanlines. The fill darkens toward the bottom.
-- White text with a dark outline. HP and TP values are white with an outline.
+- White text with a dark outline. Both Solo values have an outline.
 - Solo name truncates with an ellipsis ("Launcht..."). The HP value is on the name line, right-aligned over the bar.
-- The full-HP bar is pink-red. The MP bar is dim under it. TP shows at the right end below the bar.
+- The full-HP bar is pink-red. The dim MP bar sits below it. Its right-hand numeral stayed zero at MP 0 with TP 462 and 162.
+  The original zero-TP fixture could not identify the numeral. Bead `3z31` tracks the positive-MP comparison. [Paired combat observations](solo-combat-native-comparison.json)
 - The chat panel shows a channel tab ("Say") on its top rule. Its height follows its line count.
 - The chat log hides after idle time. Space toggles its visibility. Space does not open input.
 - With a menu open, Network gets a titled frame beside the Help bar. Without one, it is unframed text.

@@ -1,0 +1,285 @@
+{
+  "batch": "G8 paired native solo-combat comparison",
+  "observation_bead": "kuluu-next-6asw",
+  "scope": "One WAR1 ordinary target, Attack, approach, melee victory, EXP feedback and healing-on sequence. Compare settled semantics against retained G6.",
+  "author": "survey-art-01a1a8eb; offline synthesis for survey-01a1a8eb",
+  "identities": {
+    "shared_scenario": {
+      "character": "Readability",
+      "character_id": 6,
+      "account_id": 1003,
+      "job": "WAR1",
+      "gm_level": 0,
+      "zone_id": 100,
+      "zone": "West Ronfaure",
+      "server": "Local trial image3177d4f6aeff",
+      "fixture": "Guarded offline field-pose fixture, original gear. No direct game-action command injection."
+    },
+    "reference": {
+      "commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+      "local_changes": "None recorded",
+      "executable_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+      "original_game_dll_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+      "pid": 79179,
+      "driver": "survey-01a1a8eb; control54379",
+      "target_id": 17186866,
+      "target_index": 50,
+      "settings": "baseline-runtime;36 effective getters; 1280x720; original fonts; empty texture/DAT overlays; required control adapter; requested 30 FPS",
+      "provenance": "artifacts/gameplay-breadth-20261105/G6-reference/identity-verification-postrun.json; docs/solo-combat-loop-observations.json"
+    },
+    "native": {
+      "source_baseline": "78564f86c7d4499fa4fe26f9ebbafaabc1eea744 (native-v2-sources.json base_head)",
+      "local_changes": "Uncommitted protocol52, View House and access changes frozen in native-v2-sources.json. This identifies the tested build separately from current HEAD.",
+      "source_manifest": "artifacts/view-house-implementation-20261105/native-v2-sources.json",
+      "source_manifest_sha256": "d9079f4ada2d0bc61869518e6f7907ae0af22c5fb70ad5913c757a4156f4cf89",
+      "executable_sha256": "a0327068b7e66116aba895d76c47e95d0385094fa7be45747b50de9861b62138",
+      "pid": 8319,
+      "driver": "survey-01a1a8eb; TCP9539 and /tmp/kuluu-survey-g8.sock",
+      "target_id": 17186868,
+      "target_index": 52,
+      "graphics": "Minimum; 30 FPS; private minimal-ui HOME",
+      "settings_directory": "artifacts/verification-runtime/native-ui-n98po4ly",
+      "capture": "Logical1280x720; physical PNG2560x1440; host GPU screenshot requests",
+      "provenance": [
+        "artifacts/gameplay-breadth-20261105/G8-native/reservation.json",
+        "artifacts/gameplay-breadth-20261105/G8-native/runtime-home.txt",
+        "artifacts/gameplay-breadth-20261105/G8-native/client.log",
+        "artifacts/gameplay-breadth-20261105/G8-native/actions.jsonl"
+      ],
+      "identity_limit": "reservation.json predates PID assignment. Passive stream identity and owning driver identify PID 8319. Root confirmed normal exit and cleanup."
+    }
+  },
+  "evidence": {
+    "reference_spec": "docs/solo-combat-loop-observations.json",
+    "reference_root": "artifacts/gameplay-breadth-20261105/G6-reference",
+    "native_root": "artifacts/gameplay-breadth-20261105/G8-native",
+    "native_event_streams": [
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G8-native/events.jsonl",
+        "start_utc": "2026-11-05T21:24:09.521194+00:00",
+        "seconds": 120,
+        "events": 565,
+        "socket_commands_sent": 0,
+        "end": "deadline; empty partial tail; no error event"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G8-native/events-2.jsonl",
+        "start_utc": "2026-11-05T21:25:50.512373+00:00",
+        "seconds": 120,
+        "events": 253,
+        "socket_commands_sent": 0,
+        "end": "deadline; empty partial tail; no error event"
+      }
+    ],
+    "event_limits": "These overlapping subscriptions contain future events only. They are not a universal packet log or one deduplicated stream.",
+    "authority": "target_changed, self_server_status and party_member_updated are server-derived decoded events. reactor_goal_changed is local session state.",
+    "action_limit": "action_started summarizes a decoded battle action and its first result. It does not expose every target/result or prove original damage formulas.",
+    "timestamp_limit": "Recorded timestamps describe local receipt and capture requests. They do not measure transport, animation or input latency."
+  },
+  "predefined_tolerances": {
+    "semantic": "Exact observed labels, row order, selection, surface presence and cancel destination for corresponding settled states.",
+    "values": "Each rendered resource value must follow its own run authoritative state. Different fight outcomes are not matched-value tests.",
+    "presentation": "Compare surface presence and placement regions. No numeric pixel/font tolerance was defined for different DPI, camera, weather and game time.",
+    "timing": "Settled observations only. No numerical latency, attack cadence or recovery-interval acceptance.",
+    "commands": "One intended dispatch per accepted ordinary input. Input writes alone do not prove server acceptance or command absence."
+  },
+  "comparison": [
+    {
+      "step": "Target and idle action context",
+      "reference_input": "F8;Enter;Escape;Enter",
+      "native_input": "Tab;Enter;Escape;Enter",
+      "reference_frames": [
+        "02-context",
+        "03-context-cancel",
+        "04-context-reopen"
+      ],
+      "native_frames": [
+        "01-target",
+        "02-context",
+        "03-cancel",
+        "04-reopen"
+      ],
+      "result": "Both ordinary routes acquire a Wild Rabbit and expose Attack. Idle context cancellation retains target; reopening exposes actions.",
+      "limit": "F8 and Tab are different selection policies. Nearest-target parity, candidate order and physical keypad parity are unverified."
+    },
+    {
+      "step": "Attack acceptance",
+      "reference_input": "Enter on Attack",
+      "native_input": "Enter on Attack",
+      "reference_frames": [
+        "05-attack-request",
+        "06-attack-result"
+      ],
+      "native_frames": [
+        "05-engage",
+        "06-settled"
+      ],
+      "native_events": {
+        "events.jsonl:164": "target_changed17186868",
+        "events.jsonl:165": "Local goal engaged",
+        "events.jsonl:168": "SelfHP34 MP 0 TP 0",
+        "events.jsonl:171": "self_server_status 1"
+      },
+      "result": "Both reach drawn-weapon engagement with the intended rabbit retained and the target locked.",
+      "limit": "This does not establish matching camera, animation, timing, packet counts or all refusal branches."
+    },
+    {
+      "step": "Engaged Commands lifetime",
+      "reference_frames": [
+        "06-attack-result",
+        "07-close-combat-menu"
+      ],
+      "native_frames": [
+        "05-engage",
+        "06-settled",
+        "07-engaged-escape"
+      ],
+      "input": "One Escape after accepted engagement",
+      "reference": "Commands remains visible with Switch Target selected. Help: Select a target to auto-attack. Non-Trust rows: Switch Target, Magic, Abilities, Items, Disengage, Check.",
+      "native": "Commands and its help are absent after Attack, at settled capture and after Escape. Engagement and lock remain.",
+      "classification": "Verified scoped presentation/interaction gap",
+      "bead": "kuluu-next-mk45",
+      "separation": "Reference also includes Trust between Abilities and Items. Trust availability/activation belongs to 1fs, not this battle-menu acceptance."
+    },
+    {
+      "step": "Upper-left battle vitals",
+      "reference_frames": [
+        "06-attack-result",
+        "07-close-combat-menu"
+      ],
+      "native_frames": [
+        "05-engage",
+        "06-settled",
+        "07-engaged-escape"
+      ],
+      "reference": "Compact HP/MP/TP panel appears beneath upper-left Commands help, initially34/0/0.",
+      "native": "That upper-left surface is absent. The lower-right Solo and target surfaces remain visible.",
+      "classification": "Verified scoped missing presentation surface",
+      "bead": "kuluu-next-z1zj"
+    },
+    {
+      "step": "Approach and ordinary melee",
+      "reference_input": "Bounded Numpad8 holds while locked",
+      "native_input": "W held 1.2 seconds, then released",
+      "native_frames": [
+        "08-approach",
+        "09-combat"
+      ],
+      "result": "Both runs show normal sword hits/misses, incoming damage and skill-rise feedback. Native chat also shows parry feedback.",
+      "limit": "Different targets and RNG prevent comparing exact hit counts, damage rolls, skills, finalHP/TP, duration or loot. Facing/range refusal wording was not paired in G8."
+    },
+    {
+      "step": "Natural victory and EXP",
+      "reference_frames": [
+        "13-outcome"
+      ],
+      "native_frames": [
+        "10-result"
+      ],
+      "native_events": {
+        "events.jsonl:548": "Target cleared",
+        "events.jsonl:549": "SelfHP24 MP 0 TP 534",
+        "events.jsonl:552": "Server status 0",
+        "events.jsonl:554": "Local idle goal",
+        "events.jsonl:558": "Readability defeats the Wild Rabbit.",
+        "events.jsonl:559": "Readability gains 160 experience points."
+      },
+      "result": "Both runs show rabbit defeat and 160 EXP feedback. Native weapon is sheathed and the target panel disappears after victory.",
+      "limit": "These sampled outcomes support the ordinary loop, not universal EXP or defeat timing."
+    },
+    {
+      "step": "Lower-right resource projection",
+      "reference_frames": [
+        "13-outcome"
+      ],
+      "native_frames": [
+        "10-result"
+      ],
+      "reference_state": {
+        "hp": 25,
+        "mp": 0,
+        "tp": 462
+      },
+      "native_state": {
+        "hp": 24,
+        "mp": 0,
+        "tp": 534
+      },
+      "observed": "Reference lower-right Solo shows 25 and 0 for HP 25, MP 0, TP 462. Native shows 24 and 534 for HP 24, MP 0, TP 534.",
+      "classification": "Verified resource-role presentation gap; separate from differing fight outcomes.",
+      "limit": "Do not classify unequalHP/TP across runs as a combat-formula failure. Upper-left missing panel remains z1zj.",
+      "bead": "kuluu-next-3z31",
+      "expected": "The lower numeric field follows MP in this observed baseline context. Native should display 0 there, not its TP 534."
+    },
+    {
+      "step": "Loot and inventory",
+      "reference": "Reference run obtained a beastmen seal and inspected it in Items.",
+      "native": "No equivalent loot appeared in the sampled native victory. Before/after char_inventory rows are equal.",
+      "classification": "Uncovered paired branch; no missing-loot defect established",
+      "limit": "The runs have different targets and RNG. Native lot/pass, item award and post-award inventory reconciliation remain unverified."
+    },
+    {
+      "step": "Healing on and recovery",
+      "reference_input": "/heal on; passive observation; /heal off",
+      "native_input": "Typed /heal on then Enter; passive observation",
+      "native_frames": [
+        "11-heal-on",
+        "12-recovery"
+      ],
+      "native_events": {
+        "events-2.jsonl:77": "Server status 33",
+        "events-2.jsonl:79": "SelfHP24 MP 0 TP 534",
+        "events-2.jsonl:122": "SelfHP34 MP 0 TP 434",
+        "events-2.jsonl:174": "SelfHP34 MP 0 TP 334",
+        "events-2.jsonl:212": "SelfHP34 MP 0 TP 234"
+      },
+      "result": "Native kneels at status 33 and recovers to HP 34/100%. Reference also kneels and reaches full HP while healing.",
+      "limit": "No native /heal off input or standing acceptance exists. No exact recovery interval or TP-decay formula is established."
+    },
+    {
+      "step": "Unexplained diagnostic overlay",
+      "native_frames": [
+        "12-recovery"
+      ],
+      "observed": "Capture12 shows DEVELOPMENT DIAGNOSTICS and chat /devhud: on. actions.jsonl records no corresponding /devhud input.",
+      "classification": "Unexplained evidence contamination",
+      "limit": "Do not infer the cause, attribute a UI leak, or accept overlay-free recovery presentation. Underlying server recovery events remain separately usable."
+    }
+  ],
+  "cleanup": {
+    "scope": "G8 alone. Cleanup does not repair or expand prior G6 restoration evidence.",
+    "database": "Committed restore completed. Fresh read-only db-verify/restored.json rows match all 31 before-snapshot tables exactly.",
+    "before": "artifacts/gameplay-breadth-20261105/G8-native/db-before/before.json",
+    "committed_restore": "artifacts/gameplay-breadth-20261105/G8-native/db-restore/result.json",
+    "read_only_verification": "artifacts/gameplay-breadth-20261105/G8-native/db-verify/restored.json",
+    "read_only_verification_utc": "2026-11-05T21:29:56.948885+00:00",
+    "account_session_rows": 0,
+    "user_files": "Owning root verified all 37 USER/6 hashes equal to user6-before.json. Offline synthesis did not access live user files.",
+    "process": "Owning root verified session 31185 exit0 and exactPID 8319 absent.",
+    "cleanup_sidecar": "artifacts/gameplay-breadth-20261105/G8-native/cleanup.json",
+    "sidecar_status": "Read and verified offline against cleanup.json. Final read-only snapshot independently matches all 31 table rows.",
+    "cleanup_sidecar_sha256": "afa08c58b84db0508d29f74d2139c200ef831dfaee150c0ac12c380258dc3697",
+    "normal_exit_code": 0,
+    "port9539_released": true,
+    "verified_user_file_count": 37
+  },
+  "implementation_handoff": {
+    "kuluu-next-mk45": "EngagedActionMenuPlugin or explicit CommandMenuPlugins constituent; reuse 7m8.13 dispatch and 7m8.30 menu ownership.",
+    "kuluu-next-z1zj": "Selectable CombatVitalsPresentationPlugin through HUD PluginGroup; reuse shared skin and authoritative snapshots; preserve lower-right Solo.",
+    "kuluu-next-1fs": "Trust availability, empty list and activation are separately gated. No populated summon acceptance from this fight.",
+    "contracts": "Reconcile authoritative target/status/vitals before navigation and presentation. One input owner and one action dispatcher. Presentation sends no game actions.",
+    "composition": "Verify feature omission, exclusive replacement, preserved chat/movement and cleanup on session/zone/disconnect.",
+    "separation": "No production implementation occurred during this evidence synthesis.",
+    "kuluu-next-3z31": "Lower-right Solo MP/TP resource-role projection. Keep acceptance separate from random fight outcomes and missing upper-left vitals."
+  },
+  "open_gates": [
+    "Render repaired engaged Commands and upper-left vitals against these semantic scenarios before closing mk45/z1zj.",
+    "Record current native /heal off and standing state. Recovery-on evidence does not satisfy that gate.",
+    "Explain or separately reobserve capture 12 without the unexplained diagnostic overlay.",
+    "Verify lower-right HP/MP/TP role projection under the separately owned follow-up.",
+    "Observe actual spell/ability effects, interruption, weapon skills, populated Trust and pet commands.",
+    "Observe a guaranteed or naturally awarded item, inventory reconciliation and party lot/pass through ordinary inputs.",
+    "Observe disengage/refusal branches, KO/Raise and lifecycle state transitions separately.",
+    "Define matched settings and numerical visual/timing tolerances before any quantitative fidelity claim."
+  ]
+}

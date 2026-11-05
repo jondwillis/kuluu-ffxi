@@ -77,21 +77,25 @@
       "id": "combat",
       "area": "Combat, magic and abilities",
       "native_implementation": "Engage/disengage, ActionKind casts/job abilities/weapon skills, dynamic lists and authoritative result handling exist.",
-      "recorded_evidence": "G1A action-menu comparison plus G6 ordinary solo WAR1 fight: target, engage, range/facing feedback, hits/misses and natural victory. Native paired combat remains open.",
+      "recorded_evidence": "G6 and G8 matched a solo WAR1 rabbit fight through targeting, melee, natural victory and 160 EXP. Native engagement omitted Commands and upper-left vitals.",
       "evidence_paths": [
         "kuluu/src/view_native/text_input/target_action.rs",
         "kuluu-render/src/hud/action_model.rs",
         "kuluu-session/tests/action_dispatch.rs",
         "artifacts/camera-combat-20261029/verification.json",
         "artifacts/gameplay-breadth-20261105/G1A-reference/observable-spec.json",
-        "docs/solo-combat-loop-observations.json"
+        "docs/solo-combat-loop-observations.json",
+        "docs/solo-combat-native-comparison.json"
       ],
-      "remaining": "Native paired fight, ability/spell execution, interrupts and broader combat lifecycle. G6 restoration trigger effects remain partly unproven in6asw.1.",
+      "remaining": "Engaged presentation and Solo MP field corrections need a paired rerun. Ability/spell execution, interrupts and broader lifecycle remain open.",
       "beads": [
         "kuluu-next-6asw",
         "kuluu-next-7m8.13",
         "kuluu-next-7m8.9.15",
-        "kuluu-next-zdd.29"
+        "kuluu-next-zdd.29",
+        "kuluu-next-mk45",
+        "kuluu-next-z1zj",
+        "kuluu-next-3z31"
       ]
     },
     {
@@ -237,13 +241,14 @@
       "id": "loot-recovery",
       "area": "Treasure, death, Raise and recovery",
       "native_implementation": "Treasure lot/pass commands/HUD and death/Home Point/Raise/Tractor paths exist.",
-      "recorded_evidence": "G6 reference natural victory,160EXP, seal found/obtained, inventory7/30 and healing25->34HP. Existing KO/Raise evidence remains separately scoped.",
+      "recorded_evidence": "Both clients recovered to 34 HP after victory. The reference awarded a seal. The native fight produced no observed inventory change.",
       "evidence_paths": [
         "kuluu-session/src/state.rs",
         "docs/ui-menu-inventory.md",
-        "docs/solo-combat-loop-observations.json"
+        "docs/solo-combat-loop-observations.json",
+        "docs/solo-combat-native-comparison.json"
       ],
-      "remaining": "Native paired reward/recovery loop, party lot/pass and post-death gameplay. G6 untracked restoration effects remain unproven.",
+      "remaining": "Native drop-positive acquisition, heal-off, party lot/pass and post-death branches remain open. G6 untracked restoration effects remain unproven.",
       "beads": [
         "kuluu-next-6asw",
         "kuluu-next-7m8.9.12",
@@ -615,6 +620,13 @@
       "coverage": "Nation-specific current-row selection and completion partitions correlate with the empty San d’Oria fixture.",
       "evidence": "docs/journal-nation-observations.json",
       "limits": "Populated progress and the exact message for a different selected nation require observed frames."
+    },
+    {
+      "id": "G8",
+      "bead": "kuluu-next-6asw",
+      "coverage": "Paired native solo fight, defeat, EXP and healing. Compared settled context and HUD values against G6.",
+      "evidence": "docs/solo-combat-native-comparison.json",
+      "limits": "Independent RNG; no positive native drop. Unexplained diagnostics overlay ended recovery input. No pixel or timing acceptance."
     }
   ],
   "resource_audit": {
