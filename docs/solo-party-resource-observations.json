@@ -1,6 +1,6 @@
 {
   "bead": "kuluu-next-3z31",
-  "scope": "Original lower-right ordinary Solo/primary-party row numeric ownership and built-in /partyinfo showtp condition. Offline retained draws, packets and original binary only. No production behavior changes.",
+  "scope": "Original lower-right resource ownership, built-in showtp setting and positive-MP off/on/off reference capture on a local Solo WHM1.",
   "identity": {
     "reference_pin": "feca21f0ad3393a44d6b87f328949f805cecd60e",
     "reference_app_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
@@ -17,7 +17,7 @@
     "tp": "When showtp is enabled and the row passes the original eligibility checks, render an additional TP numeral on the lower line. This adds TP; it does not substitute TP for MP.",
     "relative_layout": "The optional TP numeral is left of the rightmost MP numeral on the lower line. This audit claims semantic placement only, with no new geometry tolerance.",
     "numeric_roles": "Trace-derived values are authoritative independent integers. Current field names or a zero-resource fixture cannot justify swapping MP and TP.",
-    "native_profile": "Baseline MP ownership must not depend on the optional TP setting. A reference-compatible TP option should mirror the observed built-in command once its live state/visibility is verified."
+    "native_profile": "Render MP in the baseline row. When showtp is enabled for an ordinary local Solo row, render TP separately at the observed position."
   },
   "original_producer_correlation": {
     "data_path": "Original incoming vital reader updates distinct HP, MP and TP fields in the party snapshot. The primary-row producer copies those fields without swapping them. The renderer uses the MP field unconditionally and tests showtp only before the separate TP render call.",
@@ -77,14 +77,6 @@
     "Keep positive-MP, Trust/pet, alliance, out-of-zone, persistence and composition acceptance open until covered.",
     "No fidelity percentage, pixel or latency claim from this offline audit."
   ],
-  "smallest_next_empirical_batch": {
-    "fixture": "An existing caster with nonzero MP distinct from TP, using the normal local-zone Solo row. Avoid creating progress or changing job solely for this test if an existing owned character is available.",
-    "sequence": "Record prior showtp setting when diagnostics allow. Capture /partyinfo showtp off, then on, then off with stable resource values. Restore the prior setting afterward.",
-    "expected": "Rightmost lower numeral remains MP in every state; eligible TP appears as an extra lower-line numeral only while on.",
-    "extension": "Repeat in an already populated ordinary party; use a separate bounded Trust/pet case to identify the special-row exclusion.",
-    "ownership": "Require acknowledged account/process/settings ownership and fresh baseline before any client input. This audit holds no resources.",
-    "exit": "Exact MP/TP role and visibility agreement, settings restored, unchanged gameplay state, normal cleanup or acknowledged handoff."
-  },
   "plugin_direction": {
     "current_boundary": "Existing Solo/party presentation owner is tracked by7m8.9.6. Reuse that owner and shared HUD skin/material providers.",
     "target": "Selectable Solo/PartyFramePresentationPlugin composed through HUD PluginGroups. Keep PartyInteractionPlugin command ownership and upper-left CombatVitalsPresentationPlugin independent.",
@@ -95,7 +87,7 @@
     "scope_gate": "Implement from the semantic handoff in a later implementation session. Keep unmatched rendered and special-row behavior open."
   },
   "raw_research": "artifacts/solo-party-numeral-audit-20261105/research-provenance.json",
-  "status": "Canonical producer/setting condition identified. Matched nonzero-MP and live on/off rendered acceptance remains open.",
+  "status": "Solo positive-MP rendered reference confirmed. Matched native and broader party acceptance remain open.",
   "rendered_pairs": [
     {
       "frame": "artifacts/gameplay-breadth-20261105/G6-reference/13-outcome.png",
@@ -145,5 +137,82 @@
       },
       "action_record": "artifacts/gameplay-breadth-20261105/G6-reference/actions.jsonl:10; before and after agree on HP34/MP0/TP162"
     }
-  ]
+  ],
+  "original_empirical_plan": {
+    "fixture": "An existing caster with nonzero MP distinct from TP, using the normal local-zone Solo row. Avoid creating progress or changing job solely for this test if an existing owned character is available.",
+    "sequence": "Record prior showtp setting when diagnostics allow. Capture /partyinfo showtp off, then on, then off with stable resource values. Restore the prior setting afterward.",
+    "expected": "Rightmost lower numeral remains MP in every state; eligible TP appears as an extra lower-line numeral only while on.",
+    "extension": "Repeat in an already populated ordinary party; use a separate bounded Trust/pet case to identify the special-row exclusion.",
+    "ownership": "Require acknowledged account/process/settings ownership and fresh baseline before any client input. This audit holds no resources.",
+    "exit": "Exact MP/TP role and visibility agreement, settings restored, unchanged gameplay state, normal cleanup or acknowledged handoff."
+  },
+  "positive_mp_solo": {
+    "batch": "MP-SOLO-03",
+    "evidence_directory": "artifacts/gameplay-breadth-20261105/MP-SOLO-03",
+    "identity": "Clean pinned reference feca21f0, executable f864fbad, original DLL f2245d1c. Full hashes and runtime settings in identity.json, profile.json and effective-settings.json.",
+    "fixture": "Readability 1003/6 in Northern San d’Oria on trial 3177d4f6aeff. Selected existing WHM1 offline. Ordinary healing recovered 12 MP.",
+    "values": {
+      "hp": 30,
+      "mp": 12,
+      "tp": 0
+    },
+    "prior_setting": 0,
+    "rows": [
+      {
+        "frame": "04-off.png",
+        "state": "04-off.json",
+        "frame_sha256": "42ae5a342da9217ed5b7a9868806da39f9c40afc3def0b4b46a6b431adcd9d24",
+        "state_sha256": "3f05e13972b26fdae61e9e1c3406949e1b6cd82648c93646402563a7f0832cfa",
+        "command": "/partyinfo showtp off",
+        "setting": 0,
+        "capture_interval_seconds": 0.235613375029061,
+        "visible_numerals": [
+          30,
+          12
+        ]
+      },
+      {
+        "frame": "05-on.png",
+        "state": "05-on.json",
+        "frame_sha256": "3d1403c11a51a516b97d69b0cba8167a8b55c9e45c29e95098bdb5feb9222939",
+        "state_sha256": "15fceb9d76d1d9a6135a79a0271dfd47a142eec6851086f404c782bcab7299ea",
+        "command": "/partyinfo showtp on",
+        "setting": 1,
+        "capture_interval_seconds": 0.23775420803576708,
+        "visible_numerals": [
+          30,
+          0,
+          12
+        ]
+      },
+      {
+        "frame": "06-off-restored.png",
+        "state": "06-off-restored.json",
+        "frame_sha256": "96878c60667fe9d8b2612758e9648b78372e56068a60d2bb7a79ee2aff2ec140",
+        "state_sha256": "4cbe8b59d754a3a410211328fde2f9e523e726c471c132f68bdc82b9263572e9",
+        "command": "/partyinfo showtp off",
+        "setting": 0,
+        "capture_interval_seconds": 0.23706150002544746,
+        "visible_numerals": [
+          30,
+          12
+        ]
+      }
+    ],
+    "semantics": "HP 30 on the upper row. MP 12 at the right end of the lower row. Only the on frame shows an additional zero to its left.",
+    "restoration": {
+      "exit_code": 0,
+      "account_offline": true,
+      "tables": 31,
+      "user_files": 38,
+      "changed_tables": [
+        "chars",
+        "char_equip",
+        "char_look",
+        "char_recast",
+        "char_stats"
+      ]
+    },
+    "open": "Repeat in Kuluu with distinct MP and TP. Nonzero optional TP styling, party/alliance, Trust exclusions and cross-login persistence require separate acceptance."
+  }
 }

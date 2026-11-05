@@ -647,9 +647,9 @@
     {
       "id": "Solo resource projection",
       "bead": "kuluu-next-3z31",
-      "coverage": "Original primary-row MP remains visible independently of optional TP. Retained zero-MP captures separate TP from the lower-right value.",
+      "coverage": "Original primary-row MP remains visible independently of optional TP. Retained zero-MP captures separate TP from the lower-right value. MP-SOLO-03 confirms an explicit zero TP numeral only when enabled, with 12 MP visible throughout.",
       "evidence": "docs/solo-party-resource-observations.json",
-      "limits": "A positive-MP caster and rendered showtp on/off comparison are still needed."
+      "limits": "Matched native off/on/off, populated party and special-row acceptance remain open."
     }
   ],
   "resource_audit": {
