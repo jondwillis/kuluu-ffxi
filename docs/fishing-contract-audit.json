@@ -318,10 +318,10 @@
       "symbols": [
         "FishPacket"
       ],
-      "native_contract": "Decode arrow_delay,move_frequency,arrow_damage and arrow_regen. Historical comments claimed client frequency scaling by20;that claim was not verified and is now qualified.",
+      "native_contract": "Decoded delay/frequency feed normalized prompt policy;raw damage and wrong-input parameters feed verified bounded scoring.",
       "verdict": "partial",
       "canonical_coverage": "Identified initializer and scoring routine establish raw damage,wrong-input parameter,normalized delay and frequency. Their end-to-end runtime timing remains unverified.",
-      "unresolved": "Reference observation slice completed with scoped limits. Native prompt/scoring correction is590f. Direct FPU control word,shared RNG sequence,all input layouts/repeats and full timing/lifecycle acceptance remain open.",
+      "unresolved": "Scoped590f policy correction verified. Shared RNG sequence,exact original clock/FPU identity,all layouts/repeats,global clock/stalls,presentation and full lifecycle remain open. Native live130-specific replay was not obtained in the four-bite bound.",
       "linked_beads": [
         "kuluu-next-dwfc.2",
         "kuluu-next-dwfc.2.1",
@@ -332,7 +332,8 @@
         "warning_specification",
         "direction_binary_contract",
         "direction_specification",
-        "direction_live"
+        "direction_live",
+        "direction_verified"
       ]
     },
     {
@@ -862,13 +863,13 @@
       "id": "fishing.arrow-cadence",
       "file": "kuluu-session/src/fishing.rs",
       "symbols": [
-        "CENTER_SECS",
+        "PromptClock::advance",
         "tick_fight"
       ],
-      "native_contract": "Center lasts.6seconds,then direction toggles;first arrow is right. Decoded move_frequency is not consumed by this state machine.",
-      "verdict": "mismatch",
-      "canonical_coverage": "Original center accumulates truncated frame delta times20*max(frequency,1) to6000;prompt direction is random modulo2. Native fixedcenter/alternation differs. Genuine samples include repeated directions.",
-      "unresolved": "Reference observation slice completed with scoped limits. Native prompt/scoring correction is590f. Direct FPU control word,shared RNG sequence,all input layouts/repeats and full timing/lifecycle acceptance remain open.",
+      "native_contract": "Four-update mean yields baseline2..20prompt units. Center accumulates units*20*max(frequency,1) to6000;direction is drawn independently per prompt.",
+      "verdict": "partial",
+      "canonical_coverage": "Original center accumulates truncated frame delta times20*max(frequency,1) to6000;prompt direction is random modulo2. Native fixedcenter/alternation differs. Genuine samples include repeated directions. Native repeated directions and18released-prefix duration/gap intervals pass predeclared4unit tolerance;maximumerror3.000788units.",
+      "unresolved": "Scoped590f policy correction verified. Shared RNG sequence,exact original clock/FPU identity,all layouts/repeats,global clock/stalls,presentation and full lifecycle remain open. Native live130-specific replay was not obtained in the four-bite bound.",
       "linked_beads": [
         "kuluu-next-dwfc.2",
         "kuluu-next-tcf0",
@@ -880,20 +881,21 @@
         "direction_binary_contract",
         "direction_specification",
         "direction_live",
-        "direction_frame_provider"
+        "direction_frame_provider",
+        "direction_verified"
       ]
     },
     {
       "id": "fishing.arrow-window",
       "file": "kuluu-session/src/fishing.rs",
       "symbols": [
-        "arrow_window",
-        "ARROW_BASE_SECS"
+        "prompt_duration",
+        "tick_fight"
       ],
-      "native_contract": "Reaction window=(1.5+max(delay,1)*.05),clamped.5..4seconds.",
-      "verdict": "mismatch",
+      "native_contract": "Duration=10*(draw15bit modulo(2*max(delay,1))+2);golden multiplies storedbinary32 coefficient in wider precision before truncation. Active expiry precedes queued directional score.",
+      "verdict": "partial",
       "canonical_coverage": "Original ordinary duration is10*(random modulo(2*max(delay,1))+2) countdown units;golden scales by stored0.7approximation before truncation. Native fixed seconds formula differs. Seven bounded golden start-window inferences support wider multiplication before truncation;not direct FPU control-word readback.",
-      "unresolved": "Reference observation slice completed with scoped limits. Native prompt/scoring correction is590f. Direct FPU control word,shared RNG sequence,all input layouts/repeats and full timing/lifecycle acceptance remain open.",
+      "unresolved": "Scoped590f policy correction verified. Shared RNG sequence,exact original clock/FPU identity,all layouts/repeats,global clock/stalls,presentation and full lifecycle remain open. Native live130-specific replay was not obtained in the four-bite bound.",
       "linked_beads": [
         "kuluu-next-dwfc.2",
         "kuluu-next-dwfc.2.1",
@@ -903,7 +905,8 @@
         "direction_binary_contract",
         "direction_specification",
         "direction_live",
-        "direction_frame_provider"
+        "direction_frame_provider",
+        "direction_verified"
       ]
     },
     {
@@ -933,12 +936,12 @@
       "id": "fishing.hit-damage",
       "file": "kuluu-session/src/fishing.rs",
       "symbols": [
-        "resolve_arrow"
+        "tick_fight"
       ],
-      "native_contract": "Hit removes max(arrow_damage,1),doubled when native golden flag is set.",
-      "verdict": "mismatch",
-      "canonical_coverage": "Original uses raw hitdamage without minimum1,doubled for golden. Native minimum1 differs;matched numeric live scoring remains pending. Genuine normal hits subtract540/570 plus observed passive recovery;focused followup has two exact1440 golden hits from rawdamage720/regen128.",
-      "unresolved": "Reference observation slice completed with scoped limits. Native prompt/scoring correction is590f. Direct FPU control word,shared RNG sequence,all input layouts/repeats and full timing/lifecycle acceptance remain open.",
+      "native_contract": "Subtract raw hit damage,including zero;double for golden,before signed recovery and final clamp.",
+      "verdict": "matched-scoped",
+      "canonical_coverage": "Original uses raw hitdamage without minimum1,doubled for golden. Native minimum1 differs;matched numeric live scoring remains pending. Genuine normal hits subtract540/570 plus observed passive recovery;focused followup has two exact1440 golden hits from rawdamage720/regen128. Native exact zero-recovery golden hit1737to297 removes1440 from raw720;normal raw390/540/720 cases recorded. Zero raw damage is covered by identified original arithmetic and exact tests,not a genuine zero-damage live packet.",
+      "unresolved": "Scoped590f policy correction verified. Shared RNG sequence,exact original clock/FPU identity,all layouts/repeats,global clock/stalls,presentation and full lifecycle remain open. Native live130-specific replay was not obtained in the four-bite bound.",
       "linked_beads": [
         "kuluu-next-dwfc.2",
         "kuluu-next-dwfc.2.1",
@@ -950,19 +953,20 @@
         "controls_native",
         "direction_binary_contract",
         "direction_specification",
-        "direction_live"
+        "direction_live",
+        "direction_verified"
       ]
     },
     {
       "id": "fishing.miss-regeneration",
       "file": "kuluu-session/src/fishing.rs",
       "symbols": [
-        "resolve_arrow"
+        "tick_fight"
       ],
-      "native_contract": "A wrong response adds arrow_regen;neutral expiry adds no directional penalty. Integer signed recovery then applies before bounds.",
-      "verdict": "mismatch",
-      "canonical_coverage": "Original neutral equality has no directional penalty. Wrong response uses raw parameter,quartered with truncation for golden,then minimum1. Native lacks the quarter/minimum rules. Five uncapped genuine golden wrong responses each add35 plus4 recovery for rawparameter140.",
-      "unresolved": "Reference observation slice completed with scoped limits. Native prompt/scoring correction is590f. Direct FPU control word,shared RNG sequence,all input layouts/repeats and full timing/lifecycle acceptance remain open.",
+      "native_contract": "Wrong response uses raw penalty,quartered for golden with minimum1. Neutral expiry has no directional penalty;score precedes signed recovery and clamp.",
+      "verdict": "matched-scoped",
+      "canonical_coverage": "Original neutral equality has no directional penalty. Wrong response uses raw parameter,quartered with truncation for golden,then minimum1. Native lacks the quarter/minimum rules. Five uncapped genuine golden wrong responses each add35 plus4 recovery for rawparameter140. Native regen128 raw180 golden wrong responses add45 exactly;other live parameterclasses preserve decoded recovery residuals.",
+      "unresolved": "Scoped590f policy correction verified. Shared RNG sequence,exact original clock/FPU identity,all layouts/repeats,global clock/stalls,presentation and full lifecycle remain open. Native live130-specific replay was not obtained in the four-bite bound.",
       "linked_beads": [
         "kuluu-next-dwfc.2",
         "kuluu-next-f5dh",
@@ -976,19 +980,21 @@
         "recovery_verification",
         "direction_binary_contract",
         "direction_specification",
-        "direction_live"
+        "direction_live",
+        "direction_verified"
       ]
     },
     {
       "id": "fishing.golden-rule",
       "file": "kuluu-session/src/fishing.rs",
       "symbols": [
-        "on_hooked"
+        "golden_threshold",
+        "tick_fight"
       ],
-      "native_contract": "Golden is fixed for fight when sense bit0 is set and intuition>0.",
-      "verdict": "mismatch",
-      "canonical_coverage": "Original setup compares unsigned intuition with the sum of two random modulo51 residues,each at least1. Native fixed sensebit/intuition condition differs. Genuine sense0/intuition20 fight changes golden state between cycles.",
-      "unresolved": "Reference observation slice completed with scoped limits. Native prompt/scoring correction is590f. Direct FPU control word,shared RNG sequence,all input layouts/repeats and full timing/lifecycle acceptance remain open.",
+      "native_contract": "Cycle setup compares unsigned intuition with two modulo51 residues,each at least1. Native local seeded draws are explicitly independent of the original shared stream.",
+      "verdict": "partial",
+      "canonical_coverage": "Original setup compares unsigned intuition with the sum of two random modulo51 residues,each at least1. Native fixed sensebit/intuition condition differs. Genuine sense0/intuition20 fight changes golden state between cycles. Native sense0/intuition40 fight has both golden and ordinary prompts and exact doubled/quartered scoring.",
+      "unresolved": "Scoped590f policy correction verified. Shared RNG sequence,exact original clock/FPU identity,all layouts/repeats,global clock/stalls,presentation and full lifecycle remain open. Native live130-specific replay was not obtained in the four-bite bound.",
       "linked_beads": [
         "kuluu-next-dwfc.2",
         "kuluu-next-7m8.9.13",
@@ -998,7 +1004,8 @@
       "evidence_ids": [
         "direction_binary_contract",
         "direction_specification",
-        "direction_live"
+        "direction_live",
+        "direction_verified"
       ]
     },
     {
@@ -1177,11 +1184,12 @@
     "direction_binary_contract": "artifacts/fishing-direction-research-20261105/contract.json",
     "direction_specification": "docs/fishing-direction-observations.md",
     "direction_live": "docs/fishing-direction-live-observations.json",
-    "direction_frame_provider": "artifacts/fishing-direction-research-20261105/frame-provider-contract.json"
+    "direction_frame_provider": "artifacts/fishing-direction-research-20261105/frame-provider-contract.json",
+    "direction_verified": "docs/fishing-direction-verification.json"
   },
   "unclaimed_quantitative_acceptance": "Only explicitly linked scoped reports claim their measured tolerances. Broader formulas,timing,pixels,probabilities,packet counts and all-race behavior remain unverified. Settled target outcomes use recorded exact presence/identity requirements.",
   "architecture": "Retain pure FishingMachine/protocol. Existing FishingInputPlugin owns manual integration. Command/eligibility/presentation extraction remains7m8.30.7,7m8.9.17,7m8.9.13;selectable PluginGroups,SystemSets,oneexclusiveowner,omission,missingprovider and lifecycle checks required.",
-  "next_observation": "Implement recorded590f directional prompt/scoring correction in a distinct session,then genuine native comparisons. Broader clock/input/presentation/lifecycle branches remain open.",
+  "next_observation": "590f has scoped implementation verification. Continue remaining dwfc.2 contracts and7m8.33 lifecycle/rendered-identity acceptance;do not repeat covered directional classes without need.",
   "data_guard_result": {
     "tests_passed": 7,
     "skipped": 0,

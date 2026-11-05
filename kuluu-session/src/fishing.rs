@@ -8,6 +8,7 @@
 //! Historical policy source: research/xim FishingAttemptInstance.kt / ActorSubStates.kt.
 //! Confirm and pre-confirm inputs follow `docs/fishing-input-observations.md`.
 //! Recovery arithmetic follows `docs/fishing-recovery-arithmetic.md`.
+//! Prompt selection and scoring follow `docs/fishing-direction-observations.md`.
 //! Other timing, packet interleavings, and input branches remain unverified.
 //! Historical citations do not establish reference fidelity.
 //!
@@ -23,13 +24,6 @@ use std::time::Duration;
 /// Historical source: research/xim FishingAttemptInstance.kt `handleSuccessFish`.
 /// The reference interval remains unmeasured.
 const FINISH_SECS: f32 = 3.25;
-
-/// Native prompt duration before neutral expiry. Scaled from the
-/// 0x115 `arrow_delay` (which is 0..=N); kept within a human-reactable band.
-const ARROW_BASE_SECS: f32 = 1.5;
-
-/// Brief settle between arrows while the rod is centred.
-const CENTER_SECS: f32 = 0.6;
 
 /// Warn once while the remaining budget is positive and below this threshold.
 const TIMEOUT_WARN_SECS: f32 = 7.0;
@@ -58,10 +52,9 @@ pub enum FishingOut {
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum FightSub {
-    /// Rod centred between arrow prompts.
-    Center { remaining: f32 },
-    /// An arrow is shown; the player must press the matching direction in time.
-    Arrow { remaining: f32 },
+    Setup,
+    Center { accumulated: i32, settled: i32 },
+    Arrow { remaining: i32 },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -87,10 +80,11 @@ impl Fight {
     }
 
     fn current_arrow(&self) -> Option<FishingArrow> {
-        (self.fish_hp > 0 && matches!(self.sub, FightSub::Arrow { .. })).then_some(FishingArrow {
-            left: self.next_arrow_left,
-            golden: self.arrow_golden,
-        })
+        (self.fish_hp > 0 && matches!(self.sub, FightSub::Arrow { remaining } if remaining > 0))
+            .then_some(FishingArrow {
+                left: self.next_arrow_left,
+                golden: self.arrow_golden,
+            })
     }
 
     fn hp_u16(&self) -> u16 {
@@ -102,7 +96,7 @@ impl Fight {
 enum ArrowResponse {
     Correct,
     Wrong,
-    Neutral,
+    Center,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -121,6 +115,64 @@ impl RecoveryClock {
         self.subtick_units = (units % 1000) as u32;
         // Excess whole ticks are discarded; fractional elapsed time survives the cap.
         (units / 1000).min(4) as i32
+    }
+}
+
+/// Baseline prompt units use the four-update mean, independently of recovery ticks.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+struct PromptClock {
+    frames: [f64; 4],
+    next: usize,
+}
+
+impl PromptClock {
+    fn advance(&mut self, elapsed: Duration) -> i32 {
+        self.frames[self.next] = elapsed.as_secs_f64() * 60.0;
+        self.next = (self.next + 1) % self.frames.len();
+        (self.frames.iter().sum::<f64>() * 0.25)
+            .trunc()
+            .clamp(2.0, 20.0) as i32
+    }
+}
+
+/// SplitMix64 supplies portable local draws; the original shared seed and sequence remain unverified.
+#[derive(Debug, Clone)]
+struct PromptRandom {
+    state: u64,
+}
+
+impl PromptRandom {
+    fn draw(&mut self) -> u16 {
+        self.state = self.state.wrapping_add(0x9e37_79b9_7f4a_7c15);
+        let mut value = self.state;
+        value = (value ^ (value >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        value = (value ^ (value >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+        ((value ^ (value >> 31)) >> 49) as u16
+    }
+}
+
+fn fallback_seed() -> u64 {
+    thread_local! {
+        static NEXT: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
+    }
+    NEXT.with(|next| {
+        let seed = next.get().wrapping_add(1);
+        next.set(seed);
+        seed
+    })
+}
+
+fn golden_threshold(first: u16, second: u16) -> u32 {
+    u32::from((first % 51).max(1)) + u32::from((second % 51).max(1))
+}
+
+fn prompt_duration(delay: u16, draw: u16, golden: bool) -> i32 {
+    let ordinary = 10 * (u32::from(draw) % (2 * u32::from(delay.max(1))) + 2);
+    if golden {
+        // Preserve the stored binary32 coefficient without rounding the product to binary32.
+        (f64::from(ordinary) * f64::from(0.7_f32)).trunc() as i32
+    } else {
+        ordinary as i32
     }
 }
 
@@ -159,14 +211,33 @@ pub struct FishingMachine {
     auto_play: bool,
     state: State,
     recovery_clock: RecoveryClock,
+    prompt_clock: PromptClock,
+    random: PromptRandom,
 }
 
 impl FishingMachine {
     pub fn new(auto_play: bool) -> Self {
+        #[cfg(not(target_arch = "wasm32"))]
+        let seed = {
+            use rand::TryRng as _;
+            rand::rngs::SysRng
+                .try_next_u64()
+                .unwrap_or_else(|_| fallback_seed())
+        };
+        #[cfg(target_arch = "wasm32")]
+        let seed = fallback_seed();
+        Self::with_seed(auto_play, seed)
+    }
+
+    /// Select an independent random stream, including deterministic replay and browser host seeding.
+    /// This does not reproduce the original client's shared random sequence.
+    pub fn with_seed(auto_play: bool, seed: u64) -> Self {
         Self {
             auto_play,
             state: State::Idle,
             recovery_clock: RecoveryClock::default(),
+            prompt_clock: PromptClock::default(),
+            random: PromptRandom { state: seed },
         }
     }
 
@@ -212,6 +283,7 @@ impl FishingMachine {
     pub fn abort(&mut self) {
         self.state = State::Idle;
         self.recovery_clock = RecoveryClock::default();
+        self.prompt_clock = PromptClock::default();
     }
 
     /// A fish bit (0x115). Begins the reeling mini-game.
@@ -225,14 +297,10 @@ impl FishingMachine {
             pending_response: None,
             pending_confirm: false,
             elapsed: 0.0,
-            sub: FightSub::Center {
-                remaining: CENTER_SECS,
-            },
+            sub: FightSub::Setup,
             timeout_warned: false,
             next_arrow_left: true,
-            // Native golden-arrow policy combines sense bit0 with nonzero
-            // intuition. The original client's selection rule remains unverified.
-            arrow_golden: (params.angler_sense & 1) == 1 && params.intuition > 0,
+            arrow_golden: false,
         };
         let progress = FishingOut::Progress {
             fish_hp: fight.hp_u16(),
@@ -297,16 +365,20 @@ impl FishingMachine {
                 self.confirm()
             }
             FishingInput::Left | FishingInput::Right => {
-                if matches!(sub, FightSub::Arrow { .. }) && self.has_stamina() {
+                if !matches!(sub, FightSub::Setup | FightSub::Arrow { remaining: ..=0 })
+                    && self.has_stamina()
+                {
                     let pressed_left = matches!(input, FishingInput::Left);
                     if let State::Fighting(fight) = &mut self.state {
-                        fight
-                            .pending_response
-                            .get_or_insert(if pressed_left == next_arrow_left {
+                        fight.pending_response.get_or_insert(
+                            if matches!(sub, FightSub::Center { .. }) {
+                                ArrowResponse::Center
+                            } else if pressed_left == next_arrow_left {
                                 ArrowResponse::Correct
                             } else {
                                 ArrowResponse::Wrong
-                            });
+                            },
+                        );
                     }
                     Vec::new()
                 } else {
@@ -352,6 +424,7 @@ impl FishingMachine {
     /// Advance using the runtime's monotonic elapsed interval, independently of rendered frames.
     pub fn tick_elapsed(&mut self, elapsed: Duration) -> Vec<FishingOut> {
         let recovery_ticks = self.recovery_clock.advance(elapsed);
+        let prompt_units = self.prompt_clock.advance(elapsed);
         let dt = elapsed.as_secs_f32();
         match &mut self.state {
             State::Casting { waited } => {
@@ -377,7 +450,7 @@ impl FishingMachine {
                     Vec::new()
                 }
             }
-            State::Fighting(_) => self.tick_fight(dt, recovery_ticks),
+            State::Fighting(_) => self.tick_fight(dt, recovery_ticks, prompt_units),
             State::Finishing { remaining } => {
                 *remaining -= dt;
                 if *remaining <= 0.0 {
@@ -396,7 +469,7 @@ impl FishingMachine {
         }
     }
 
-    fn tick_fight(&mut self, dt: f32, recovery_ticks: i32) -> Vec<FishingOut> {
+    fn tick_fight(&mut self, dt: f32, recovery_ticks: i32, prompt_units: i32) -> Vec<FishingOut> {
         let mut out = Vec::new();
         let State::Fighting(fight) = &mut self.state else {
             return out;
@@ -404,50 +477,68 @@ impl FishingMachine {
         fight.elapsed += dt;
 
         if fight.fish_hp > 0 {
-            let response = if let Some(response) = fight.pending_response.take() {
-                Some(response)
-            } else {
-                match fight.sub {
-                    FightSub::Center { remaining } => {
-                        let remaining = remaining - dt;
-                        if remaining <= 0.0 {
-                            fight.next_arrow_left = !fight.next_arrow_left;
-                            fight.sub = FightSub::Arrow {
-                                remaining: arrow_window(&fight.fish),
-                            };
-                        } else {
-                            fight.sub = FightSub::Center { remaining };
-                        }
-                        None
+            let response = fight.pending_response.take();
+            match fight.sub {
+                FightSub::Setup => {
+                    let threshold = golden_threshold(self.random.draw(), self.random.draw());
+                    fight.arrow_golden = fight.fish.intuition >= threshold;
+                    fight.sub = FightSub::Center {
+                        accumulated: 0,
+                        settled: 0,
+                    };
+                }
+                FightSub::Center {
+                    accumulated,
+                    settled,
+                } => {
+                    let settled = settled + prompt_units;
+                    if settled > 30 && response.is_some() {
+                        fight.fish_hp += prompt_units * i32::from(fight.fish.arrow_regen) / 2;
                     }
-                    FightSub::Arrow { remaining } => {
-                        let remaining = remaining - dt;
-                        if self.auto_play {
+                    let accumulated = accumulated
+                        + prompt_units * 20 * i32::from(fight.fish.move_frequency.max(1));
+                    if accumulated >= 6000 {
+                        fight.next_arrow_left = self.random.draw() & 1 != 0;
+                        let remaining = prompt_duration(
+                            fight.fish.arrow_delay,
+                            self.random.draw(),
+                            fight.arrow_golden,
+                        );
+                        fight.sub = FightSub::Arrow { remaining };
+                    } else {
+                        fight.sub = FightSub::Center {
+                            accumulated,
+                            settled,
+                        };
+                    }
+                }
+                FightSub::Arrow { remaining } => {
+                    let mut remaining = remaining - prompt_units;
+                    if remaining <= 0 {
+                        fight.sub = FightSub::Setup;
+                    } else {
+                        let response = if self.auto_play {
                             Some(ArrowResponse::Correct)
-                        } else if remaining <= 0.0 {
-                            Some(ArrowResponse::Neutral)
                         } else {
-                            fight.sub = FightSub::Arrow { remaining };
-                            None
+                            response
+                        };
+                        match response {
+                            Some(ArrowResponse::Correct) => {
+                                fight.fish_hp -= i32::from(fight.fish.arrow_damage)
+                                    * if fight.arrow_golden { 2 } else { 1 };
+                                remaining = 0;
+                            }
+                            Some(ArrowResponse::Wrong) => {
+                                let penalty = i32::from(fight.fish.arrow_regen)
+                                    / if fight.arrow_golden { 4 } else { 1 };
+                                fight.fish_hp += penalty.max(1);
+                                remaining = 0;
+                            }
+                            _ => {}
                         }
+                        fight.sub = FightSub::Arrow { remaining };
                     }
                 }
-            };
-            if let Some(response) = response {
-                match response {
-                    ArrowResponse::Correct => {
-                        // Historical golden-damage policy: XiPackets 0x0115.
-                        // Its broader scoring behavior remains unverified.
-                        let damage = i32::from(fight.fish.arrow_damage).max(1)
-                            * if fight.arrow_golden { 2 } else { 1 };
-                        fight.fish_hp -= damage;
-                    }
-                    ArrowResponse::Wrong => fight.fish_hp += i32::from(fight.fish.arrow_regen),
-                    ArrowResponse::Neutral => {}
-                }
-                fight.sub = FightSub::Center {
-                    remaining: CENTER_SECS,
-                };
             }
             // Scoring may cross zero; recover before clamping within this same update.
             let regeneration = i32::from(fight.fish.regen) - 128;
@@ -502,12 +593,6 @@ impl FishingMachine {
     }
 }
 
-/// Arrow reaction window in seconds, derived from 0x115 `arrow_delay`.
-fn arrow_window(fish: &FishParams) -> f32 {
-    let delay = fish.arrow_delay.max(1) as f32;
-    (ARROW_BASE_SECS + delay * 0.05).clamp(0.5, 4.0)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -544,6 +629,214 @@ mod tests {
     }
 
     #[test]
+    fn prompt_clock_uses_four_frame_mean_and_baseline_bounds() {
+        let mut clock = PromptClock::default();
+        for _ in 0..12 {
+            assert_eq!(clock.advance(Duration::from_millis(33)), 2);
+        }
+        for _ in 0..4 {
+            clock.advance(Duration::from_millis(50));
+        }
+        assert_eq!(clock.frames, [3.0; 4]);
+        assert_eq!(clock.advance(Duration::from_millis(34)), 2);
+        assert_eq!(clock.advance(Duration::from_secs(2)), 20);
+        for _ in 0..4 {
+            clock.advance(Duration::ZERO);
+        }
+        assert_eq!(clock.advance(Duration::ZERO), 2);
+    }
+
+    #[test]
+    fn golden_threshold_and_wide_duration_match_recorded_vectors() {
+        for (first, second, threshold) in [
+            (0, 0, 2),
+            (1, 1, 2),
+            (50, 50, 100),
+            (51, 102, 2),
+            (32767, 32767, 50),
+        ] {
+            assert_eq!(golden_threshold(first, second), threshold);
+        }
+        for (delay, draw, golden, expected) in [
+            (0, 0, false, 20),
+            (1, 1, false, 30),
+            (15, 29, false, 310),
+            (14, 9, true, 76),
+            (14, 21, true, 160),
+            (14, 10, true, 83),
+            (14, 27, true, 202),
+            (14, 18, true, 139),
+            (14, 12, true, 97),
+        ] {
+            assert_eq!(prompt_duration(delay, draw, golden), expected);
+        }
+        assert_eq!((110.0_f32 * 0.7_f32).trunc() as i32, 77);
+    }
+
+    #[test]
+    fn golden_selection_uses_intuition_instead_of_sense() {
+        for sense in [0, 1, 2, 3] {
+            for intuition in [0, 1, 100, u32::MAX] {
+                let mut params = fish(1000, intuition);
+                params.angler_sense = sense;
+                let mut machine = manual_fight(params);
+                machine.tick_elapsed(Duration::from_millis(33));
+                let State::Fighting(fight) = machine.state else {
+                    panic!("fight")
+                };
+                assert_eq!(fight.arrow_golden, intuition >= 100);
+            }
+        }
+    }
+
+    #[test]
+    fn first_prompt_uses_normalized_frequency_accumulator() {
+        for frequency in [0, 1, 3, 7, 13, 15, u16::MAX] {
+            let mut params = fish(1000, 0);
+            params.move_frequency = frequency;
+            let mut machine = manual_fight(params);
+            let expected = 1 + 6000_u32.div_ceil(40 * u32::from(frequency.max(1)));
+            for step in 1..=expected {
+                let out = machine.tick_elapsed(Duration::from_millis(33));
+                let visible = out
+                    .iter()
+                    .any(|item| matches!(item, FishingOut::Progress { arrow: Some(_), .. }));
+                assert_eq!(
+                    visible,
+                    step == expected,
+                    "frequency={frequency},step={step}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn seeded_cycles_allow_repeated_directions_and_new_golden_selection() {
+        let mut params = fish(1000, 37);
+        params.move_frequency = 15;
+        params.arrow_delay = 1;
+        let mut machine = manual_fight(params);
+        let mut arrows = Vec::new();
+        let mut previous = None;
+        for _ in 0..600 {
+            let out = machine.tick_elapsed(Duration::from_millis(33));
+            let arrow = out.iter().find_map(|item| match item {
+                FishingOut::Progress { arrow, .. } => *arrow,
+                _ => None,
+            });
+            if previous.is_none() {
+                if let Some(arrow) = arrow {
+                    arrows.push(arrow);
+                }
+            }
+            previous = arrow;
+        }
+        assert!(arrows.len() > 10);
+        assert!(arrows.windows(2).any(|pair| pair[0].left == pair[1].left));
+        assert!(arrows.iter().any(|arrow| arrow.golden));
+        assert!(arrows.iter().any(|arrow| !arrow.golden));
+    }
+
+    #[test]
+    fn response_magnitudes_preserve_zero_hit_and_golden_penalty_rules() {
+        for (response, golden, damage, penalty, hp, expected) in [
+            (ArrowResponse::Correct, false, 0, 140, 1000, 1000),
+            (ArrowResponse::Correct, false, 570, 140, 2000, 1430),
+            (ArrowResponse::Correct, true, 720, 180, 2079, 639),
+            (ArrowResponse::Wrong, false, 570, 140, 1000, 1140),
+            (ArrowResponse::Wrong, true, 570, 140, 1000, 1035),
+            (ArrowResponse::Wrong, false, 0, 0, 1000, 1001),
+            (ArrowResponse::Wrong, true, 0, 3, 1000, 1001),
+            (ArrowResponse::Wrong, true, 0, 65535, 1000, 17383),
+        ] {
+            let mut params = fish(65535, 0);
+            params.arrow_damage = damage;
+            params.arrow_regen = penalty;
+            let mut machine = manual_fight(params);
+            if let State::Fighting(fight) = &mut machine.state {
+                fight.fish_hp = hp;
+                fight.sub = FightSub::Arrow { remaining: 60 };
+                fight.arrow_golden = golden;
+                fight.pending_response = Some(response);
+            }
+            machine.tick_fight(0.0, 0, 2);
+            assert_eq!(stamina(&machine), expected);
+        }
+    }
+
+    #[test]
+    fn active_expiry_discards_queued_direction_before_confirmation() {
+        let mut machine = manual_fight(fish(10, 7));
+        if let State::Fighting(fight) = &mut machine.state {
+            fight.sub = FightSub::Arrow { remaining: 2 };
+            fight.next_arrow_left = true;
+        }
+        machine.input(FishingInput::Left);
+        machine.input(FishingInput::Confirm);
+        assert_eq!(
+            requests(&machine.tick_fight(0.0, 0, 2)),
+            [(FishingMode::EndMiniGame, 100, 7)]
+        );
+    }
+
+    #[test]
+    fn response_closes_on_the_following_update_without_reusing_input() {
+        let mut machine = manual_fight(fish(100, 0));
+        if let State::Fighting(fight) = &mut machine.state {
+            fight.sub = FightSub::Arrow { remaining: 60 };
+            fight.next_arrow_left = true;
+        }
+        machine.input(FishingInput::Left);
+        machine.tick_fight(0.0, 0, 2);
+        assert_eq!(stamina(&machine), 95);
+        assert!(matches!(
+            machine.state,
+            State::Fighting(Fight {
+                sub: FightSub::Arrow { remaining: 0 },
+                ..
+            })
+        ));
+        machine.input(FishingInput::Left);
+        machine.tick_fight(0.0, 0, 2);
+        assert!(matches!(
+            machine.state,
+            State::Fighting(Fight {
+                sub: FightSub::Setup,
+                ..
+            })
+        ));
+        machine.input(FishingInput::Right);
+        machine.tick_fight(0.0, 0, 2);
+        assert_eq!(stamina(&machine), 95);
+    }
+
+    #[test]
+    fn center_input_penalty_requires_more_than_thirty_settle_units() {
+        let mut params = fish(2000, 0);
+        params.move_frequency = 1;
+        params.arrow_regen = 180;
+        let mut machine = manual_fight(params);
+        if let State::Fighting(fight) = &mut machine.state {
+            fight.fish_hp = 1000;
+            fight.sub = FightSub::Center {
+                accumulated: 0,
+                settled: 28,
+            };
+        }
+        machine.input(FishingInput::Left);
+        machine.tick_fight(0.0, 0, 2);
+        assert_eq!(stamina(&machine), 1000);
+        machine.input(FishingInput::Left);
+        machine.input(FishingInput::Right);
+        machine.tick_fight(0.0, 0, 2);
+        assert_eq!(stamina(&machine), 1180);
+        machine.tick_fight(0.0, 0, 2);
+        assert_eq!(stamina(&machine), 1180);
+        machine.abort();
+        assert_eq!(machine.prompt_clock, PromptClock::default());
+    }
+
+    #[test]
     fn recovery_matches_signed_tick_and_scoring_vectors() {
         for (hp, regen, ticks, damage, expected) in [
             (10, 130, 0, 0, 10),
@@ -565,8 +858,10 @@ mod tests {
             if let State::Fighting(fight) = &mut machine.state {
                 fight.fish_hp = hp;
                 fight.pending_response = (damage > 0).then_some(ArrowResponse::Correct);
+                fight.sub = FightSub::Arrow { remaining: 60 };
+                fight.arrow_golden = false;
             }
-            machine.tick_fight(0.0, ticks);
+            machine.tick_fight(0.0, ticks, 2);
             assert_eq!(
                 stamina(&machine),
                 expected,
@@ -636,7 +931,7 @@ mod tests {
         params.arrow_damage = 10;
         let mut machine = manual_fight(params);
         if let State::Fighting(fight) = &mut machine.state {
-            fight.sub = FightSub::Arrow { remaining: 1.0 };
+            fight.sub = FightSub::Arrow { remaining: 60 };
             fight.next_arrow_left = true;
         }
         assert!(machine.input(FishingInput::Left).is_empty());
@@ -658,7 +953,7 @@ mod tests {
         let mut machine = manual_fight(params);
         if let State::Fighting(fight) = &mut machine.state {
             fight.elapsed = 0.99;
-            fight.sub = FightSub::Arrow { remaining: 1.0 };
+            fight.sub = FightSub::Arrow { remaining: 60 };
             fight.next_arrow_left = true;
         }
         machine.input(FishingInput::Left);
@@ -671,7 +966,7 @@ mod tests {
     fn abort_discards_pending_response_confirmation_and_clock_carry() {
         let mut machine = manual_fight(fish(10, 5));
         if let State::Fighting(fight) = &mut machine.state {
-            fight.sub = FightSub::Arrow { remaining: 1.0 };
+            fight.sub = FightSub::Arrow { remaining: 60 };
             fight.next_arrow_left = true;
         }
         machine.tick_elapsed(Duration::from_millis(1));
@@ -693,7 +988,7 @@ mod tests {
 
     #[test]
     fn start_emits_cast_and_is_idempotent() {
-        let mut m = FishingMachine::new(true);
+        let mut m = FishingMachine::with_seed(true, 0);
         assert_eq!(m.start(), vec![FishingOut::StartCast]);
         assert!(m.is_active());
         assert_eq!(m.phase(), Some(0));
@@ -703,7 +998,7 @@ mod tests {
 
     #[test]
     fn waits_hook_delay_then_requests_check_hook() {
-        let mut m = FishingMachine::new(true);
+        let mut m = FishingMachine::with_seed(true, 0);
         m.start();
         m.on_cast(3); // 3-second hook delay
         assert!(m.tick(1.0).is_empty());
@@ -718,7 +1013,7 @@ mod tests {
 
     #[test]
     fn no_bite_stop_animation_then_release() {
-        let mut m = FishingMachine::new(true);
+        let mut m = FishingMachine::with_seed(true, 0);
         m.start();
         m.on_cast(0);
         m.tick(0.1); // -> CheckingHook
@@ -739,7 +1034,7 @@ mod tests {
 
     #[test]
     fn auto_play_catches_fish_and_reports_intuition() {
-        let mut m = FishingMachine::new(true);
+        let mut m = FishingMachine::with_seed(true, 0);
         m.start();
         m.on_cast(0);
         m.tick(0.1); // -> CheckingHook
@@ -767,7 +1062,7 @@ mod tests {
 
     #[test]
     fn caught_fish_resolution_then_release_then_idle() {
-        let mut m = FishingMachine::new(true);
+        let mut m = FishingMachine::with_seed(true, 0);
         m.start();
         m.on_cast(0);
         m.tick(0.1);
@@ -797,7 +1092,7 @@ mod tests {
 
     #[test]
     fn cancel_force_exits_with_para_200() {
-        let mut m = FishingMachine::new(false);
+        let mut m = FishingMachine::with_seed(false, 0);
         m.start();
         m.on_cast(0);
         m.tick(0.1);
@@ -808,7 +1103,7 @@ mod tests {
 
     #[test]
     fn manual_prompts_and_reels_before_confirm() {
-        let mut m = FishingMachine::new(false);
+        let mut m = FishingMachine::with_seed(false, 0);
         m.start();
         m.on_cast(0);
         m.tick(0.1);
@@ -838,7 +1133,7 @@ mod tests {
 
     #[test]
     fn manual_confirm_reports_full_stamina_once() {
-        let mut m = FishingMachine::new(false);
+        let mut m = FishingMachine::with_seed(false, 0);
         m.start();
         m.on_cast(0);
         m.tick(0.1);
@@ -852,7 +1147,7 @@ mod tests {
     }
 
     fn manual_fight(params: FishParams) -> FishingMachine {
-        let mut machine = FishingMachine::new(false);
+        let mut machine = FishingMachine::with_seed(false, 0);
         machine.start();
         machine.on_cast(0);
         machine.tick(0.1);
@@ -892,8 +1187,8 @@ mod tests {
             let mut params = fish(maximum, 0xfedc_ba98);
             params.arrow_damage = maximum - remaining;
             let mut machine = manual_fight(params);
-            if remaining < maximum {
-                assert!(requests(&reel_correct(&mut machine)).is_empty());
+            if let State::Fighting(fight) = &mut machine.state {
+                fight.fish_hp = i32::from(remaining);
             }
             assert_eq!(
                 requests(&machine.input(FishingInput::Confirm)),
@@ -1091,7 +1386,7 @@ mod tests {
 
     #[test]
     fn timeout_fails_with_para_300() {
-        let mut m = FishingMachine::new(false); // no auto-play: never presses, runs out the clock
+        let mut m = FishingMachine::with_seed(false, 0); // no auto-play: never presses, runs out the clock
         m.start();
         m.on_cast(0);
         m.tick(0.1);
@@ -1110,7 +1405,7 @@ mod tests {
     fn unrelated_none_status_does_not_cancel_pending_cast() {
         // A 0x037 carrying NONE arriving while we are still Casting/Waiting is an unrelated
         // status update, not the end of fishing.
-        let mut m = FishingMachine::new(true);
+        let mut m = FishingMachine::with_seed(true, 0);
         m.start();
         m.on_phase(None); // still Casting (awaiting FISHING_START)
         assert!(m.is_active());
@@ -1123,7 +1418,7 @@ mod tests {
     fn rejected_cast_aborts_to_idle() {
         // No rod / no bait / no fishing spot: the server replies with EVENTUCOFF (mode
         // Fishing) and never FISHING_START. abort() must clear the pending cast.
-        let mut m = FishingMachine::new(true);
+        let mut m = FishingMachine::with_seed(true, 0);
         m.start();
         assert!(m.is_active());
         m.abort();
@@ -1133,7 +1428,7 @@ mod tests {
 
     #[test]
     fn cast_watchdog_recovers_if_confirmation_missed() {
-        let mut m = FishingMachine::new(true);
+        let mut m = FishingMachine::with_seed(true, 0);
         m.start(); // Casting, awaiting FISHING_START
         for _ in 0..200 {
             m.tick(0.1);
@@ -1149,7 +1444,7 @@ mod tests {
 
     #[test]
     fn abort_ends_an_active_fight() {
-        let mut m = FishingMachine::new(false);
+        let mut m = FishingMachine::with_seed(false, 0);
         m.start();
         m.on_cast(0);
         m.tick(0.1);
@@ -1161,7 +1456,7 @@ mod tests {
 
     #[test]
     fn none_resets_once_releasing() {
-        let mut m = FishingMachine::new(true);
+        let mut m = FishingMachine::with_seed(true, 0);
         m.start();
         m.on_cast(0);
         m.tick(0.1); // CheckingHook

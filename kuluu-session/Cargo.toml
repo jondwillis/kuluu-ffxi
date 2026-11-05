@@ -59,9 +59,7 @@ mysql_async.workspace = true
 tempfile = "3"
 tracing-subscriber.workspace = true
 
-# Only the in-house PlayOnline login draws randomness, and it runs on blocking
-# TCP sockets, so it exists only where those do. Declaring the system source
-# unconditionally would reach the browser viewer through feature unification
-# and ask getrandom for a backend wasm32 has no default for.
+# Native login and fishing stream seeding use the system random source.
+# Browser fishing accepts explicit host seeds without requiring that backend.
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 rand = { workspace = true, features = ["std_rng", "sys_rng"] }

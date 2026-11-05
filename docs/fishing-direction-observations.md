@@ -53,9 +53,9 @@ Floating precision can affect integer boundaries; translated float evaluation is
 Exact duration vectors require the effective precision and translated behavior to be checked.
 Do not silently replace this uncertainty with a convenient rounding rule.
 
-## Native comparison and next verification
+## Pre-correction native comparison
 
-Native currently uses a fixed 0.6-second center interval and alternates directions.
+Native at `8f77752` used a fixed 0.6-second center interval and alternated directions.
 Its reaction window is `clamp(1.5 + max(delay, 1) * 0.05, 0.5, 4)` seconds.
 It fixes golden status from sense and intuition, enforces minimum hit damage, and lacks the golden wrong-input multiplier.
 These policies differ from the identified original routines.
@@ -107,7 +107,7 @@ A focused followup matched golden prompts and opposed ordinary prompts to preser
 It recorded two exact reductions of 1440 from raw damage 720, with regeneration 128 contributing zero.
 The before/after values were 2079→639 and 1899→459.
 These observations establish one doubled-hit parameter class; they do not follow from the wrong-response samples.
-Native prompt policy remains unchanged pending the recorded specification and later implementation.
+These observations preceded the implementation reported below.
 
 ## Baseline timing provider and correction acceptance
 
@@ -132,3 +132,24 @@ For steady thirty-hertz baseline comparisons, allow at most four countdown units
 This tolerance covers observation/publication phase; it does not excuse a different formula or missing input outcome.
 Verify genuine native normal hits, doubled golden hits, and quartered golden penalties before closing that correction.
 Keep original FPU control-word identity, all layouts, repeated/analog inputs, presentation, and full lifecycle acceptance separately open.
+
+## Correction verification
+
+The [native verification report](fishing-direction-verification.json) records the later implementation and exact source/build identities.
+It retains the existing session machine and plugin integration; registration and scheduling did not change.
+Session tests passed 676 cases with one existing ignored case; native tests passed 906 cases.
+Strict Clippy and the native build passed; a separate production-module wasm compilation probe also passed.
+
+Four genuine native bites supplied 127 uncapped scoring transitions and eighteen complete neutral timing intervals.
+All measured intervals passed the predefined four-unit tolerance; the maximum absolute error was about 3.001 units.
+With regeneration 128, a golden hit changed stamina from 1737 to 297, subtracting exactly 1440.
+Eight uncapped golden wrong responses added exactly 45 from raw penalty 180.
+Other incoming parameter classes verified normal hits and penalties with bounded decoded recovery contributions.
+
+The four-bite bound produced regeneration classes 128, 133, and 145; it did not produce 130.
+This verifies the recorded parameterized scoring policies, without claiming a new 130-specific replay.
+The independent native random stream does not reproduce the original shared seed or sequence.
+All-layout input, direct FPU identity, global clock/stall behavior, presentation, and broader lifecycle comparisons remain open.
+
+Reviewed frames show the active fight, cancellation cleanup, and physical Minus/Escape root control.
+The owned client exited normally; all five fixtures, keybind state, and the original fishing setting were restored.

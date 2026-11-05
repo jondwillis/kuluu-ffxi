@@ -113,7 +113,7 @@ fn hooked_reactor(cfg: ReactorConfig) -> Reactor {
             stamina: 100,
             arrow_delay: 5,
             regen: 128,
-            move_frequency: 3,
+            move_frequency: 7,
             arrow_damage: 5,
             arrow_regen: 2,
             time: 30,
@@ -125,7 +125,7 @@ fn hooked_reactor(cfg: ReactorConfig) -> Reactor {
 }
 
 fn sees_fishing_arrow(reactor: &mut Reactor) -> bool {
-    (0..30).any(|_| {
+    (0..24).any(|_| {
         reactor
             .tick()
             .derived_events
@@ -150,10 +150,10 @@ fn reactor_fishing_recovery_uses_supplied_elapsed_time() {
             arrow_regen: 140,
             time: 30,
             angler_sense: 0,
-            intuition: 5,
+            intuition: 0,
         },
     });
-    let arrow = (0..30)
+    let arrow = (0..52)
         .find_map(|_| {
             reactor
                 .tick()

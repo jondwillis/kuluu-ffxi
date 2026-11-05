@@ -1,0 +1,181 @@
+{
+  "bead": "kuluu-next-590f",
+  "result": "passed-scoped-directional-policy-correction",
+  "source_sha256": {
+    "kuluu-session/src/fishing.rs": "de1f2bfa83cde648266f931bedda47fc2a748c5b6c7d668a7179ecbb9e6efee2",
+    "kuluu-session/src/reactor.rs": "35c4f5f4e3cb09a60a1fc111362b0df2e5d0ffce0e146c5282e00e15e055ba0a",
+    "kuluu-session/src/reactor/tests.rs": "97f5cddaf504a242c488315e51a7d73cd948f099fa2f55ef56b77a8b67970651",
+    "ffxi-proto/src/decode/fishing.rs": "ebcc1da5ec3d39f31fb8d12742bd61a72d071aec0f12a9f3c21b6f07a38d17e0",
+    "kuluu-session/Cargo.toml": "3e54cc22d0ff312ff96666d5cb0a91a8ae0b4ef7f30c3a38f0d432283b7f9014"
+  },
+  "binary_sha256": "d670058db7a972b32a754ff6f4ce71f199cf3f20546be40ae0691709f64aeb78",
+  "reference": "docs/fishing-direction-live-observations.json",
+  "specification_commit": "5b2d4ce",
+  "scoring_count": 127,
+  "scoring_by_class": [
+    {
+      "regen": 133,
+      "kind": "normalhit",
+      "count": 18
+    },
+    {
+      "regen": 133,
+      "kind": "normalwrong",
+      "count": 12
+    },
+    {
+      "regen": 133,
+      "kind": "goldwrong",
+      "count": 1
+    },
+    {
+      "regen": 145,
+      "kind": "normalhit",
+      "count": 67
+    },
+    {
+      "regen": 145,
+      "kind": "normalwrong",
+      "count": 8
+    },
+    {
+      "regen": 145,
+      "kind": "goldwrong",
+      "count": 1
+    },
+    {
+      "regen": 128,
+      "kind": "normalhit",
+      "count": 2
+    },
+    {
+      "regen": 128,
+      "kind": "goldwrong",
+      "count": 8
+    },
+    {
+      "regen": 128,
+      "kind": "normalwrong",
+      "count": 9
+    },
+    {
+      "regen": 128,
+      "kind": "goldhit",
+      "count": 1
+    }
+  ],
+  "golden_hit": {
+    "case": 3,
+    "response": 10,
+    "kind": "goldhit",
+    "before": 1737,
+    "after": 297,
+    "delta": -1440,
+    "directional_score": -1440,
+    "recovery_residual": 0,
+    "recovery_ticks": null,
+    "at": 187.8564158329973,
+    "regen": 128,
+    "damage": 720,
+    "wrong_parameter": 180
+  },
+  "golden_wrong": {
+    "case": 3,
+    "response": 1,
+    "kind": "goldwrong",
+    "before": 1422,
+    "after": 1467,
+    "delta": 45,
+    "directional_score": 45,
+    "recovery_residual": 0,
+    "recovery_ticks": null,
+    "at": 180.4305798750138,
+    "regen": 128,
+    "damage": 720,
+    "wrong_parameter": 180
+  },
+  "timing": {
+    "intervals": 18,
+    "tolerance_units": 4,
+    "maximum_absolute_error_units": 3.0007875186856836,
+    "all_passed": true,
+    "method": "Released-input prefix only. Compare center gaps to frequency threshold plus setup;compare complete prompt lengths to allowed quantized duration values. Controlled-draw tests establish formulas;live ranges do not prove random distribution."
+  },
+  "local_submission_counts": [
+    {
+      "mode": 2,
+      "para": 0,
+      "para2": 0,
+      "count": 4
+    },
+    {
+      "mode": 5,
+      "para": 6,
+      "para2": 0,
+      "count": 4
+    },
+    {
+      "mode": 3,
+      "para": 200,
+      "para2": 0,
+      "count": 4
+    },
+    {
+      "mode": 4,
+      "para": 0,
+      "para2": 0,
+      "count": 4
+    }
+  ],
+  "checks": {
+    "targeted": "42passed",
+    "session": "676passed,1existingignored",
+    "session_clippy": "passed -D warnings",
+    "native": "906passed",
+    "native_clippy": "passed -D warnings",
+    "build": "passed",
+    "wasm": "Production fishing module compiled through standalone typed-state probe;not whole workspace wasm acceptance."
+  },
+  "cleanup": {
+    "pid": 58245,
+    "normal_exit_code": 0,
+    "exact_pid_absent": true,
+    "accounts_sessions_count": 0,
+    "fixture_pair_sha256": {
+      "look": "0912dd458f5b677cfcf4a5dcd818c83ec347c386877d16cd56cd2c57b08e5dcb",
+      "inventory": "615c4112f6fea7d3b3fdd640207cb2be8ffb813895ba89ff7a908780fd172441",
+      "gear": "fa6ae751fcab83f8d637732105c164009f9be3dd9f8963b89101de05ed36f2af",
+      "pose": "e19b5ff8189ea503597c5dab7c9cb9fd27aff7e3accd8eb7e52d8e34c18a7900",
+      "health": "d401a7a8586c2a8a73e88e6cf034c32d68d4b1c32995285b2f375fddbd79a32f"
+    },
+    "keybind_fixture_removed": true,
+    "startup": {
+      "container": "xi-trial-map-1",
+      "setting": "map.FISHING_ENABLE",
+      "original": false,
+      "temporary": true,
+      "original_sha256": "15dac1ab611a86fadc22edc2f0b3c3b36491e0ee4d9fd8c61ce153b84542025b",
+      "modified_sha256": "884607ed6a58e962dc253af7201e6dc419b345cec096471295f1409467ffd918",
+      "owner": "impl-01a19adb",
+      "bead": "kuluu-next-590f",
+      "state": "restored",
+      "enabled_restart": "2026-11-05T13:20:52.417508954Z",
+      "restored_restart": "2026-11-05T13:26:27.747965554Z",
+      "all_accounts_offline": true
+    }
+  },
+  "limits": [
+    "Original shared random seed/sequence and direct FPU control-word identity remain unverified. Native uses an explicitly independent local random source.",
+    "Live regeneration classes128,133,145 were observed;the four-bite bound did not produce130. Native zero-recovery golden scoring and other biased-recovery classes support the parameterized law;this is not a new130-specific replay.",
+    "Nonzero-recovery score checks require a residual equal to0..4 decoded recovery ticks. These do not independently reconstruct exact original clock phase.",
+    "No all-layout,held/analog/simultaneous input,global-clock/stall,full lifecycle or presentation parity claim.",
+    "Local successful-submission logs are not PCAP,delivery or retransmission evidence.",
+    "Wasm probe compiles the production module against typed-state fixtures;it does not verify a complete browser client."
+  ],
+  "schema_version": 1,
+  "evidence": "artifacts/fishing-direction-implementation-20261105/validation.json",
+  "evidence_sha256": "11c7b546569e63ac094a118fc3787ce016ba8d95111d72f17fda1ec79f969860",
+  "implementation": "Existing pure FishingMachine and FishingInputPlugin integration. Runtime changes are confined to fishing.rs;Reactor changes are test fixtures and Cargo.toml is comment-only. No registration or schedule changes.",
+  "source_profile": "Player baseline manual controls and explicit Agent automation preserved;seeded local random draws are independent from the original shared stream.",
+  "random_source_contract": "Independent portable SplitMix64 yields15bit draws. Native constructors request an OS seed;wasm and entropy-error fallback use a per-thread counter. Explicit with_seed supports host seeding and replay. Original shared RNG sequence is not reproduced."
+}
