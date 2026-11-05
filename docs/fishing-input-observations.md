@@ -52,14 +52,47 @@ These checks establish current native input ownership and cleanup, without asser
 
 Native evidence is in `artifacts/input-acceptance-20261105/fishing/startup-native/validation.json`.
 
-## Reference limits
+## Initial reference location limits
 
 The sequential reference trial began with byte-identical tracked pose, inventory, equipment, look, and health snapshots.
 The NPC-overlap position and nearby fountain attempts returned “You cannot fish here.”
-No reference cast, bite, target-retention contract, or manual fishing control was established.
+That initial trial established no reference cast, bite, target-retention contract, or manual fishing control.
 A rejected location is a setup result; it does not prove a port translation defect.
-Reference controls, presentation, timing, and packet parity remain open until a valid shore fixture is observed.
+The later shore trial below establishes a narrower reference contract.
 
 Reference evidence is in `artifacts/input-acceptance-20261105/fishing/startup-reference/observable-spec.json`.
 Both clients exited normally and restored their tracked inventory, equipment, look, health, GM level, and pose exactly.
 The shared startup setting and map service were restored after all accounts were offline.
+
+## Valid pinned-reference shore trial
+
+The later trial reused the reference identities above and verified all 36 effective baseline graphics getters.
+It used the same rod and bait, with temporary GM positioning supplied by the local server.
+The canonical server dataset places fishing NPC Joulet at Port San d'Oria, zone 232, position `(-17.217, -2, -43.797)`, rotation 192.
+The dataset SHA256 is `d663978a1526b54902411a98989e99cd97e1c8a7dd2d02738dff706f6c6a2d82`.
+Dataset coordinates use height as their second component; control-state coordinates report height as `z`.
+This setup is server fixture provenance, separate from client behavior evidence.
+
+At that position, F8 selected Gallijaux, entity 17727611, at distance 2.51735.
+Submitting `/fish` produced a cast and cleared the selected target.
+A real server bite displayed a red Fish bar above the character.
+Enter displayed directional prompts and continued the fishing interaction.
+ArrowRight rotated the camera in this configuration.
+Numpad6, pressed for 120 milliseconds during a visible right prompt, was followed by a visibly shorter red Fish bar.
+The camera remained stationary during that keypad probe.
+Escape removed the fishing prompts and bar; chat reported giving up and retrieving the line.
+After five seconds, control state reported status 0, an empty menu, and no selected target.
+
+These observations describe this pinned executable, rather than proving every behavior's original-game provenance.
+Effective keyboard layout was not captured, so physical binding parity remains unresolved.
+The bar's numerical health, damage calculation, timing, packets, successful landing, zone interruption, and disconnect behavior remain unverified here.
+The earlier native opening used a host-agent command at another location.
+Its target retention cannot establish a mismatch against this slash-command reference opening.
+
+Evidence is in `artifacts/input-acceptance-20261105/fishing/port-reference/`.
+Frames 18 and 19 show the matched keypad probe; frame 21 shows settled cancellation.
+The input journal records input order, durations, and prompt selection.
+The reference process was confirmed absent after `/shutdown`; its wrapper's terminal outcome was unavailable.
+An explicit recovery restored every saved inventory, equipment, look, health, GM, and pose field with all accounts offline.
+The startup setting was restored byte-for-byte, followed by a map-only restart at `2026-11-05T05:21:41.601486336Z`.
+Scope evidence is in `artifacts/input-acceptance-20261105/fishing/startup-setting-port/provenance.json`.
