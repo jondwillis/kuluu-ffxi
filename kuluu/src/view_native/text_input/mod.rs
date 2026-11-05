@@ -47,7 +47,10 @@ pub use shop::ShopUiPlugin;
 mod map_screen;
 
 mod menu;
+
+pub mod provider_menu;
 use menu::{confirm_menu_at_cursor, handle_menu_key};
+use provider_menu::ProviderMenuBridge;
 
 mod slash_apply;
 use slash_apply::apply_slash_outcome;
@@ -91,6 +94,7 @@ pub struct CaptureMode {
 
 #[derive(SystemParam)]
 pub struct SlashWriters<'w, 's> {
+    pub provider_menu: ProviderMenuBridge<'w>,
     pub command_surface: Res<'w, crate::view_native::command_surface::CommandSurface>,
     pub slash_registry: Res<'w, crate::view_native::slash_commands::SlashCommandRegistry>,
     pub load_mmb: MessageWriter<'w, LoadMmbRequest>,
@@ -224,6 +228,7 @@ pub(crate) struct SessionGates<'w> {
 
 #[derive(SystemParam)]
 pub struct MenuConfirmWriters<'w> {
+    pub provider_menu: ProviderMenuBridge<'w>,
     pub graphics: ResMut<'w, kuluu_render::GraphicsSettings>,
     pub status_page: ResMut<'w, kuluu_render::hud::status_panel::StatusPageOpen>,
     pub hud_panels: ResMut<'w, kuluu_render::hud::HudPanels>,
@@ -396,6 +401,17 @@ pub(crate) fn text_input_system(
                         .current()
                         .is_some_and(|l| matches!(l.kind, MenuKind::MacroEdit { .. }))
                 {
+                    continue;
+                }
+                if let Some(next) = slash_writers.provider_menu.key(
+                    &ev.logical_key,
+                    &bindings,
+                    stack,
+                    &dynamic_menu,
+                ) {
+                    if let Some(next) = next {
+                        *mode = next;
+                    }
                     continue;
                 }
                 if root_trade_request(
@@ -1685,6 +1701,8 @@ fn confirm_quick_action_at_cursor(
 #[derive(SystemParam)]
 pub struct MouseNavEvents<'w, 's> {
     pub menu: MessageReader<'w, 's, kuluu_render::hud::menu::MenuRowActivated>,
+    pub provider_hover:
+        MessageReader<'w, 's, kuluu_render::hud::menu_navigation::MenuProviderHovered>,
     pub quick_action: MessageReader<'w, 's, kuluu_render::hud::quick_action::QuickActionActivated>,
     pub target_action:
         MessageReader<'w, 's, kuluu_render::hud::target_action_menu::TargetActionActivated>,
@@ -1710,12 +1728,26 @@ pub fn mouse_nav_dispatch_system(
     let current_target = target.id;
     let self_pos = scene_state.snapshot.self_pos.pos;
 
+    for ev in events.provider_hover.read() {
+        if let InputMode::Menu(stack) = &mut *mode {
+            menu_writers.provider_menu.hover(stack, ev);
+        }
+    }
     for ev in events.menu.read() {
         if let InputMode::Menu(stack) = &mut *mode {
+            if menu_writers.provider_menu.pointer(stack, ev.provider) {
+                continue;
+            }
             // A click drops the cursor on the clicked row of the current level,
             // then confirms — same as pressing Enter there.
             if let Some(level) = stack.current_mut() {
                 level.cursor = ev.slot;
+            }
+            if menu_writers
+                .provider_menu
+                .confirm_root(stack, &dynamic_menu)
+            {
+                continue;
             }
             if let Some(next) = confirm_menu_at_cursor(
                 &mut bindings,
@@ -2907,7 +2939,7 @@ mod cs_input_lock_tests {
         app.insert_resource(kuluu_render::hud::chat_panel::BattleScroll::default());
         app.insert_resource(kuluu_render::hud::chat_panel::DebugScroll::default());
         app.insert_resource(kuluu_render::hud::menu::DynamicMenu::default());
-        app.add_systems(Update, text_input_system);
+        app.add_systems(Update, text_input_system.in_set(provider_menu::NativeProviderMenuSet::Dispatch));
         app
     }
 

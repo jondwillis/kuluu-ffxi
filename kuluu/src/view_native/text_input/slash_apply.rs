@@ -788,6 +788,7 @@ pub(super) fn apply_slash_outcome(
         }
         SlashOutcome::OpenMenu(kind) => {
             let label: std::borrow::Cow<'static, str> = match kind {
+                kuluu_render::MenuKind::Provided { route, .. } => route.root_label().into(),
                 kuluu_render::MenuKind::Magic => "Magic".into(),
                 kuluu_render::MenuKind::Abilities => "Abilities".into(),
                 kuluu_render::MenuKind::Items => "Items".into(),

@@ -65,6 +65,7 @@ impl PluginGroup for CommandMenuPlugins {
         PluginGroupBuilder::start::<Self>()
             .add(CommandMenuModelPlugin::default())
             .add(CommandMenuMemoryPlugin)
+            .add(super::menu_navigation::MenuNavigationPlugin)
             .add(super::macro_menu::MacroMenuMemoryPlugin)
     }
 }

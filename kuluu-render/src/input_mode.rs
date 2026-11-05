@@ -297,6 +297,11 @@ impl ChatHistory {
 pub enum MenuKind {
     Root,
 
+    Provided {
+        route: crate::hud::menu_navigation::MenuRoute,
+        page: crate::hud::menu_navigation::MenuPageId,
+    },
+
     Config,
 
     Controls,

@@ -1,0 +1,151 @@
+{
+  "bead": "kuluu-next-7m8.30.1.2",
+  "classification": "Host menu-provider integration with retained legacy input adapters. No complete journal, storage, or retail-fidelity claim.",
+  "source": {
+    "base": "b35b31a0cb092711d465d11da2aaa3cb1e8137f0",
+    "source_sha256": {
+      "kuluu-render/src/hud/command_menu.rs": "08da883ad99f2b25a7029998d21673380a30b7d886d601a080b661f78bb8e156",
+      "kuluu-render/src/hud/equipment_screen/pointer.rs": "146edd2a159437a5bb18504d298692d3573e28ab46e48a3434e10cfc65d338f8",
+      "kuluu-render/src/hud/item_screen.rs": "a6427cf2d7f43360f1aa21043624ecbfc4aff742bba995d79d2764db6b995e3f",
+      "kuluu-render/src/hud/menu.rs": "c87afa655246c02fcb4f515801f79815d882fcd72aaf1afae3e236a525991aa9",
+      "kuluu-render/src/hud/menu_help_bar.rs": "4d0c93d81d26335f967391761ea12d1ab4ef0be5ec074eb63cc3031127930ff0",
+      "kuluu-render/src/hud/menu_navigation.rs": "fe32714aa3d1ef67b26f4d794039d3fa4dc0664b37037ba1fbb23a7709953428",
+      "kuluu-render/src/hud/mod.rs": "3531f9ac5db1804ac88a436d5a14f496f567510c040fbc91f2bd034c4dec0fe2",
+      "kuluu-render/src/input_mode.rs": "f0ca9114dea8ccf7a4ff70316cf5c6e1adf77892b08fe973666446a8681236e6",
+      "kuluu/src/view_native/mod.rs": "bad33f8b6f5a844ae94fd8f21a98c0a719821ccba27d68c95f4338ea03e83e73",
+      "kuluu/src/view_native/text_input/menu.rs": "7f6be1e6f6180df9b98860791588c346ddaf213f8b9e26177f95a9bc75740ca6",
+      "kuluu/src/view_native/text_input/mod.rs": "a7460178321c01f5f7eca0bc9b8cea62ab7e096ff087139937b46c5a95db705c",
+      "kuluu/src/view_native/text_input/slash_apply.rs": "bd5c690189e11bc53e8f4f71b5dc5f342d1afe28d03d9dd00795f0e0283db457",
+      "kuluu/src/view_native/text_input/provider_menu.rs": "bfa124d7f46f28e736265ca508c4574be6d56ccd477e2b05fd5abf06149b898d"
+    }
+  },
+  "native": {
+    "binary_sha256": "9856b1ab1d2cbd079066e119755095abc8b1bebcf023b7c3e16c168cc200c262",
+    "pid": 9795,
+    "menu_profile": "baseline",
+    "graphics_profile": "saved Low, exact match to native-before",
+    "viewport": [
+      1280,
+      720
+    ],
+    "capture_pixels": [
+      2560,
+      1440
+    ],
+    "audio": "muted",
+    "game_assets": "retail install; no new game assets",
+    "evidence": "artifacts/menu-navigation-contracts-20261105/final-native"
+  },
+  "reference": {
+    "pin": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "executable_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+    "original_dll_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+    "settings": "G2 baseline with 36 effective getters, original fonts, empty overrides, no autoload, required control adapter",
+    "observable_spec": "artifacts/gameplay-breadth-20261105/G2-reference/observable-spec.json"
+  },
+  "implementation": [
+    "MenuNavigationPlugin projects only published provider pages with an available native input owner.",
+    "NativeProviderMenuInputPlugin coordinates provider keyboard and qualified pointer intents inside existing serial readers.",
+    "Feature owners consume ProviderMenuAction messages in NativeProviderMenuSet::Effects, after dispatch and before settled presentation.",
+    "Selections require matching active route/page, projection generation, row identity, and enabled state.",
+    "Zone, identity, provider, and session loss release owned navigation. Forced handoff consumes the frame before World resumes.",
+    "Vertical Clamp or Wrap policy is explicit provider data. No journal-specific policy is inferred.",
+    "NativeCommandMenuPlugins exposes the renderer and input constituents in both menu profiles."
+  ],
+  "checks": {
+    "native_library": {
+      "passed": 929,
+      "failed": 0,
+      "log": "artifacts/menu-navigation-contracts-20261105/runtime-native-all.log"
+    },
+    "renderer_library": {
+      "passed": 1917,
+      "failed": 0,
+      "existing_ignored": 7,
+      "log": "artifacts/menu-navigation-contracts-20261105/runtime-render-all.log"
+    },
+    "strict_library_clippy": "passed for native and renderer",
+    "native_build": "passed",
+    "composition": "Both profiles; missing renderer or input constituent; duplicate provider owner; stale/inactive/disabled selections; nested cancellation; real-reader forced handoff; semantic effect ordering and post-effect cursor settling. Forced handoff preserves a new modal owner."
+  },
+  "live_comparison": [
+    {
+      "scenario": "Search -> Right Current Time -> Left Search",
+      "after_frames": [
+        "03-root-search.png",
+        "04-page2-current-time.png",
+        "05-return-search.png"
+      ],
+      "native_before": "02 through 04",
+      "reference": "G2 04 through 06",
+      "result": "matched exact semantic row and page; existing Current Time help-text difference remains"
+    },
+    {
+      "scenario": "Search opening, Escape, dismiss and reopen",
+      "after_frames": [
+        "06-search-shell.png",
+        "07-search-escape-root.png",
+        "08-dismiss-search.png",
+        "09-reopened-search.png"
+      ],
+      "native_before": "05 through 07",
+      "result": "preserved native behavior"
+    },
+    {
+      "scenario": "Disabled Synthesis Enter",
+      "after_frames": [
+        "10-synthesis-selected.png",
+        "11-disabled-synthesis-enter.png"
+      ],
+      "native_before": "13 and 14",
+      "result": "preserved; no submenu opened"
+    },
+    {
+      "scenario": "Config pointer press, release and cancel",
+      "after_frames": [
+        "13-hover-config.png",
+        "14-config-pressed.png",
+        "15-config-released.png",
+        "17-config-escape-root.png"
+      ],
+      "native_before": "16 through 20",
+      "reference": "G2 completed click opens Config at Gameplay; Escape retains root Config",
+      "result": "native-before behavior preserved: press opens Gameplay, release retains Config surface and hovers Misc. 2, Escape restores root Config",
+      "limit": "Reference release-phase row and precise pointer transform are not matched. No edge-policy or full completed-click selection fidelity claim."
+    },
+    {
+      "scenario": "Status Up -> Map Down -> Status, dismiss, reopen, cancel",
+      "after_frames": [
+        "20-root-status.png",
+        "21-status-up-map.png",
+        "22-map-down-status.png",
+        "23-dismiss-status.png",
+        "24-reopen-status.png",
+        "25-cancel-status.png"
+      ],
+      "reference": "G2 14 through 19",
+      "result": "matched exact semantic rows and mode transitions"
+    }
+  ],
+  "cleanup": {
+    "exit_code": 0,
+    "exact_pid_absent": true,
+    "account_1001_offline": true,
+    "fixture": "Original pose, GM level, Mog House state, inventory, gear, and health restored exactly by guard. All mouse buttons released.",
+    "resources": "All active client, account, control, settings-directory and live-build reservations released. Private evidence files remain."
+  },
+  "limits": [
+    "Actual Missions, Quests and View House data providers are not implemented here. Their roots remain disabled without a provider.",
+    "Dummy providers prove architecture only. Each game feature still needs observed data, presentation, and paired runtime acceptance.",
+    "Parent 7m8.30.1 remains open for legacy MenuStack writers, route dispatch, and complete ownership extraction.",
+    "Observation 7m8.30.1.1 retains unknown hover and separate pointer-edge behavior.",
+    "Before-state frames08/09 remain excluded under zdd.30. The discrepancy was not reproduced with a neutral pointer; no causal fix is claimed.",
+    "No numerical pixel, timing, wire-count, whole-menu, or 0.9:1 fidelity acceptance follows from this slice."
+  ],
+  "comment_review": "Own and delegated changed comments reviewed using docs/comment-policy.md. No unrelated comment cleanup.",
+  "prior_replay": {
+    "evidence": "artifacts/menu-navigation-contracts-20261105/after-native",
+    "binary_sha256": "ee3c991286fc9ec2cc9fe40620d75ebd0b1176e3341ea090d62d57703e5c2f4b",
+    "cleanup": "exit0, exact PID96374 absent, fixtures restored"
+  }
+}

@@ -177,9 +177,7 @@ pub(super) fn confirm_menu_at_cursor(
     }
 
     if kind == MenuKind::Root
-        && kuluu_render::hud::menu::root_entry_disabled(kuluu_render::hud::menu::entry_label(
-            kind, cursor, dynamic,
-        ))
+        && dynamic.root_entry_disabled_at(cursor)
     {
         return None;
     }

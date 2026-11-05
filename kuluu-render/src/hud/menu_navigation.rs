@@ -1,16 +1,38 @@
 //! Provider-owned menu projections and stale-input rejection.
 //!
-//! This module does not navigate menus or submit feature commands.
+//! The selected host input coordinator owns stack mutations; feature owners submit domain commands.
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use bevy::prelude::Resource;
+use bevy::prelude::*;
+
+use crate::input_mode::{InputMode, MenuKind};
+
+use super::menu::DynamicMenu;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum MenuRoute {
     Missions,
     Quests,
     ViewHouse,
+}
+
+impl MenuRoute {
+    pub const ALL: [Self; 3] = [Self::Missions, Self::Quests, Self::ViewHouse];
+
+    pub const fn root_label(self) -> &'static str {
+        match self {
+            Self::Missions => "Missions",
+            Self::Quests => "Quests",
+            Self::ViewHouse => "View House",
+        }
+    }
+
+    pub fn from_root_label(label: &str) -> Option<Self> {
+        Self::ALL
+            .into_iter()
+            .find(|route| route.root_label() == label)
+    }
 }
 
 /// Identifies a feature owner without storing executable provider callbacks.
@@ -20,6 +42,16 @@ pub struct MenuProviderId(pub &'static str);
 /// Page and row identifiers are local to their owning route.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct MenuPageId(pub u64);
+
+impl MenuPageId {
+    pub const ROOT: Self = Self(0);
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MenuVerticalPolicy {
+    Clamp,
+    Wrap,
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct MenuRowId(pub u64);
@@ -65,6 +97,7 @@ pub struct MenuProjection {
     pub key: MenuProjectionKey,
     pub title: String,
     pub rows: Vec<MenuProviderRow>,
+    pub vertical: MenuVerticalPolicy,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -123,12 +156,13 @@ impl MenuProviders {
     }
 
     /// Validation failures preserve the previous projection and generation.
-    /// Identical content retains its key; changed content receives a fresh generation.
+    /// Identical content and navigation policy retain their key; changes receive a fresh generation.
     pub fn publish(
         &mut self,
         route: MenuRoute,
         owner: MenuProviderId,
         page: MenuPageId,
+        vertical: MenuVerticalPolicy,
         title: String,
         rows: Vec<MenuProviderRow>,
     ) -> Result<MenuProjectionKey, MenuProviderError> {
@@ -140,7 +174,7 @@ impl MenuProviders {
             }
         }
         if let Some(existing) = self.projection(route, page) {
-            if existing.title == title && existing.rows == rows {
+            if existing.title == title && existing.rows == rows && existing.vertical == vertical {
                 return Ok(existing.key);
             }
         }
@@ -153,8 +187,15 @@ impl MenuProviders {
             page,
             generation: MenuProjectionGeneration(generation),
         };
-        self.projections
-            .insert((route, page), MenuProjection { key, title, rows });
+        self.projections.insert(
+            (route, page),
+            MenuProjection {
+                key,
+                title,
+                rows,
+                vertical,
+            },
+        );
         self.generation = generation;
         Ok(key)
     }
@@ -211,6 +252,114 @@ impl MenuProviders {
     }
 }
 
+/// Installed by the selected host input owner, rather than by presentation or feature providers.
+#[derive(Resource, Default)]
+pub struct ProviderMenuInputAvailable;
+
+#[derive(Message, Debug, Clone, Copy)]
+pub struct MenuProviderHovered(pub MenuRowSelection);
+
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum MenuNavigationSet {
+    Context,
+    Providers,
+    Projection,
+    Input,
+    Pointer,
+    Presentation,
+}
+
+pub struct MenuNavigationPlugin;
+
+impl Plugin for MenuNavigationPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<MenuProviders>()
+            .init_resource::<DynamicMenu>()
+            .add_message::<MenuProviderHovered>()
+            .configure_sets(
+                Update,
+                (
+                    MenuNavigationSet::Context,
+                    MenuNavigationSet::Providers,
+                    MenuNavigationSet::Projection,
+                    MenuNavigationSet::Input,
+                    MenuNavigationSet::Pointer,
+                    MenuNavigationSet::Presentation,
+                )
+                    .chain(),
+            )
+            .add_systems(
+                Update,
+                invalidate_provider_context.in_set(MenuNavigationSet::Context),
+            )
+            .add_systems(
+                Update,
+                project_provider_menu
+                    .in_set(MenuNavigationSet::Projection)
+                    .before(super::menu::menu_mouse_hover_system)
+                    .before(super::menu::menu_mouse_click_system),
+            )
+            .add_systems(
+                Update,
+                project_provider_menu
+                    .in_set(MenuNavigationSet::Presentation)
+                    .before(super::menu::update_main_menu)
+                    .before(super::menu_help_bar::MenuHelpContentSet),
+            );
+    }
+}
+
+fn invalidate_provider_context(
+    scene: Option<Res<crate::snapshot::SceneState>>,
+    mut previous: Local<Option<(Option<u32>, u64)>>,
+    mut providers: ResMut<MenuProviders>,
+) {
+    let context = scene.map(|scene| (scene.snapshot.self_char_id, scene.snapshot.zone_generation));
+    if previous.is_some() && *previous != context {
+        providers.clear_projections();
+    }
+    *previous = context;
+}
+
+fn project_provider_menu(
+    mode: Option<Res<InputMode>>,
+    input: Option<Res<ProviderMenuInputAvailable>>,
+    providers: Res<MenuProviders>,
+    mut dynamic: ResMut<DynamicMenu>,
+) {
+    let roots: BTreeMap<_, _> = if input.is_some() {
+        MenuRoute::ALL
+            .into_iter()
+            .filter_map(|route| {
+                providers
+                    .projection(route, MenuPageId::ROOT)
+                    .map(|projection| (route, projection.key))
+            })
+            .collect()
+    } else {
+        BTreeMap::new()
+    };
+    let projection = if input.is_some() {
+        mode.as_deref().and_then(|mode| {
+            let InputMode::Menu(stack) = mode else {
+                return None;
+            };
+            let MenuKind::Provided { route, page } = stack.current()?.kind else {
+                return None;
+            };
+            providers.projection(route, page).cloned()
+        })
+    } else {
+        None
+    };
+    if dynamic.provider_roots != roots {
+        dynamic.provider_roots = roots;
+    }
+    if dynamic.provider != projection {
+        dynamic.provider = projection;
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -230,7 +379,14 @@ mod tests {
 
     fn publish(providers: &mut MenuProviders, rows: Vec<MenuProviderRow>) -> MenuProjectionKey {
         providers
-            .publish(MenuRoute::Missions, OWNER, PAGE, "Missions".into(), rows)
+            .publish(
+                MenuRoute::Missions,
+                OWNER,
+                PAGE,
+                MenuVerticalPolicy::Wrap,
+                "Missions".into(),
+                rows,
+            )
             .unwrap()
     }
 
@@ -256,6 +412,7 @@ mod tests {
                 MenuRoute::Missions,
                 other,
                 PAGE,
+                MenuVerticalPolicy::Wrap,
                 "Missions".into(),
                 vec![row(1, true)]
             ),
@@ -272,7 +429,14 @@ mod tests {
     fn rejected_publications_preserve_existing_projection() {
         let mut providers = MenuProviders::default();
         assert_eq!(
-            providers.publish(MenuRoute::Missions, OWNER, PAGE, String::new(), vec![]),
+            providers.publish(
+                MenuRoute::Missions,
+                OWNER,
+                PAGE,
+                MenuVerticalPolicy::Wrap,
+                String::new(),
+                vec![]
+            ),
             Err(MenuProviderError::MissingProvider(MenuRoute::Missions))
         );
         assert!(providers.projection(MenuRoute::Missions, PAGE).is_none());
@@ -287,6 +451,7 @@ mod tests {
                 MenuRoute::Missions,
                 OWNER,
                 PAGE,
+                MenuVerticalPolicy::Wrap,
                 "Invalid".into(),
                 vec![row(2, true), row(2, false)]
             ),
@@ -353,6 +518,7 @@ mod tests {
                 MenuRoute::Missions,
                 OWNER,
                 PAGE,
+                MenuVerticalPolicy::Wrap,
                 "Changed title".into(),
                 vec![row(1, true)],
             )
@@ -367,6 +533,7 @@ mod tests {
                 MenuRoute::Missions,
                 OWNER,
                 PAGE,
+                MenuVerticalPolicy::Wrap,
                 "Changed title".into(),
                 vec![row(1, false)],
             )
@@ -420,6 +587,7 @@ mod tests {
                 MenuRoute::ViewHouse,
                 MenuProviderId("storage"),
                 PAGE,
+                MenuVerticalPolicy::Wrap,
                 "Storage".into(),
                 vec![row(1, true)],
             )
@@ -447,6 +615,7 @@ mod tests {
                 MenuRoute::Missions,
                 OWNER,
                 MenuPageId(1),
+                MenuVerticalPolicy::Wrap,
                 "Next".into(),
                 vec![next_row],
             )
@@ -458,6 +627,7 @@ mod tests {
                 MenuRoute::Quests,
                 MenuProviderId("quests"),
                 PAGE,
+                MenuVerticalPolicy::Wrap,
                 "Quests".into(),
                 vec![quest_row],
             )
@@ -501,9 +671,202 @@ mod tests {
         providers.generation = u64::MAX;
         assert_eq!(publish(&mut providers, vec![row(1, true)]), key);
         assert_eq!(
-            providers.publish(MenuRoute::Missions, OWNER, PAGE, String::new(), vec![]),
+            providers.publish(
+                MenuRoute::Missions,
+                OWNER,
+                PAGE,
+                MenuVerticalPolicy::Wrap,
+                String::new(),
+                vec![]
+            ),
             Err(MenuProviderError::GenerationExhausted)
         );
         assert!(providers.resolve(selection(key, 1)).is_ok());
+    }
+
+    #[test]
+    fn policy_changes_invalidate_previous_input() {
+        let mut providers = MenuProviders::default();
+        providers.register(MenuRoute::Missions, OWNER).unwrap();
+        let key = publish(&mut providers, vec![row(1, true)]);
+        let clamped = providers
+            .publish(
+                MenuRoute::Missions,
+                OWNER,
+                PAGE,
+                MenuVerticalPolicy::Clamp,
+                "Missions".into(),
+                vec![row(1, true)],
+            )
+            .unwrap();
+        assert_ne!(key, clamped);
+        assert_eq!(
+            providers.resolve(selection(key, 1)),
+            Err(MenuSelectionError::StaleProjection)
+        );
+    }
+
+    fn projection_app() -> App {
+        let mut app = App::new();
+        app.add_plugins((
+            super::super::command_menu::CommandMenuModelPlugin::default(),
+            MenuNavigationPlugin,
+        ));
+        app.insert_resource(InputMode::Menu(crate::input_mode::MenuStack::root()));
+        app.world_mut()
+            .resource_mut::<MenuProviders>()
+            .register(MenuRoute::Missions, OWNER)
+            .unwrap();
+        publish(
+            &mut app.world_mut().resource_mut::<MenuProviders>(),
+            vec![row(7, true)],
+        );
+        app
+    }
+
+    #[test]
+    fn presentation_requires_provider_and_input_owner_and_preserves_legacy_roots() {
+        let mut app = projection_app();
+        app.update();
+        let dynamic = app.world().resource::<DynamicMenu>();
+        assert!(dynamic.root_entry_disabled_at(12));
+        assert!(dynamic.root_provider_route(12).is_none());
+        assert_eq!(
+            super::super::menu::entry_label(MenuKind::Root, 8, dynamic),
+            "Search"
+        );
+        app.insert_resource(ProviderMenuInputAvailable);
+        app.update();
+        let dynamic = app.world().resource::<DynamicMenu>();
+        assert_eq!(dynamic.root_provider_route(12), Some(MenuRoute::Missions));
+        assert!(!dynamic.root_entry_disabled_at(12));
+        assert!(dynamic.root_entry_disabled_at(13));
+        app.world_mut()
+            .remove_resource::<ProviderMenuInputAvailable>();
+        app.update();
+        assert!(app
+            .world()
+            .resource::<DynamicMenu>()
+            .root_entry_disabled_at(12));
+    }
+
+    #[test]
+    fn provided_presentation_uses_exact_active_route_and_page() {
+        let mut app = projection_app();
+        app.insert_resource(ProviderMenuInputAvailable);
+        let kind = MenuKind::Provided {
+            route: MenuRoute::Missions,
+            page: PAGE,
+        };
+        {
+            let mut mode = app.world_mut().resource_mut::<InputMode>();
+            let InputMode::Menu(stack) = &mut *mode else {
+                unreachable!()
+            };
+            stack.push(kind);
+        }
+        app.update();
+        let dynamic = app.world().resource::<DynamicMenu>();
+        assert_eq!(super::super::menu::entry_count(kind, dynamic, false), 1);
+        assert_eq!(super::super::menu::entry_label(kind, 0, dynamic), "Row 7");
+        assert!(dynamic
+            .provider_projection(MenuKind::Provided {
+                route: MenuRoute::Missions,
+                page: MenuPageId(1)
+            })
+            .is_none());
+        app.world_mut()
+            .resource_mut::<MenuProviders>()
+            .clear_route(MenuRoute::Missions);
+        app.update();
+        assert!(app
+            .world()
+            .resource::<DynamicMenu>()
+            .provider_projection(kind)
+            .is_none());
+    }
+
+    #[test]
+    fn context_loss_clears_projections_without_reusing_generations() {
+        let mut app = projection_app();
+        let mut scene = crate::snapshot::SceneState::default();
+        scene.snapshot.self_char_id = Some(1);
+        app.insert_resource(scene);
+        app.update();
+        let old = app
+            .world()
+            .resource::<MenuProviders>()
+            .projection(MenuRoute::Missions, PAGE)
+            .unwrap()
+            .key;
+        app.world_mut()
+            .resource_mut::<crate::snapshot::SceneState>()
+            .snapshot
+            .zone_generation += 1;
+        app.update();
+        assert!(app
+            .world()
+            .resource::<MenuProviders>()
+            .projection(MenuRoute::Missions, PAGE)
+            .is_none());
+        let new = publish(
+            &mut app.world_mut().resource_mut::<MenuProviders>(),
+            vec![row(7, true)],
+        );
+        assert_ne!(old, new);
+        app.world_mut()
+            .remove_resource::<crate::snapshot::SceneState>();
+        app.update();
+        assert!(app
+            .world()
+            .resource::<MenuProviders>()
+            .projection(MenuRoute::Missions, PAGE)
+            .is_none());
+    }
+
+    #[test]
+    fn provided_hover_emits_drawn_identity_without_writing_the_stack() {
+        let mut app = projection_app();
+        app.insert_resource(ProviderMenuInputAvailable)
+            .init_resource::<crate::graphics_settings::GraphicsSettings>()
+            .add_systems(Update, super::super::menu::menu_mouse_hover_system);
+        let kind = MenuKind::Provided {
+            route: MenuRoute::Missions,
+            page: PAGE,
+        };
+        {
+            let mut mode = app.world_mut().resource_mut::<InputMode>();
+            let InputMode::Menu(stack) = &mut *mode else {
+                unreachable!()
+            };
+            stack.push(kind);
+        }
+        let key = app
+            .world()
+            .resource::<MenuProviders>()
+            .projection(MenuRoute::Missions, PAGE)
+            .unwrap()
+            .key;
+        let drawn = selection(key, 7);
+        app.world_mut().spawn((
+            super::super::menu::MainMenuRow { slot: 1 },
+            super::super::menu::ProviderMenuRow {
+                slot: 1,
+                selection: Some(drawn),
+            },
+            bevy::picking::hover::Hovered(true),
+        ));
+        app.update();
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            unreachable!()
+        };
+        assert_eq!(stack.current().unwrap().cursor, 0);
+        let hovers: Vec<_> = app
+            .world_mut()
+            .resource_mut::<Messages<MenuProviderHovered>>()
+            .drain()
+            .map(|event| event.0)
+            .collect();
+        assert_eq!(hovers, vec![drawn]);
     }
 }

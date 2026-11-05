@@ -365,6 +365,7 @@ impl Plugin for HudPlugin {
             .init_resource::<death_prompt::DeathPromptHelp>();
 
         app.add_message::<menu::MenuRowActivated>();
+        app.add_message::<menu_navigation::MenuProviderHovered>();
         app.add_message::<item_detail::InventorySortRequested>();
         app.add_message::<dialog::DialogChoiceActivated>();
         app.add_message::<quick_action::QuickActionActivated>();
@@ -544,8 +545,8 @@ impl Plugin for HudPlugin {
             (
                 party_frame::party_row_click_system,
                 party_frame::ui_settings_click_system,
-                menu::menu_mouse_hover_system,
-                menu::menu_mouse_click_system,
+                menu::menu_mouse_hover_system.in_set(menu_navigation::MenuNavigationSet::Pointer),
+                menu::menu_mouse_click_system.in_set(menu_navigation::MenuNavigationSet::Pointer),
                 item_screen::item_row_mouse_hover_system,
                 item_screen::item_row_mouse_click_system,
                 item_screen::sort_option_mouse_system,

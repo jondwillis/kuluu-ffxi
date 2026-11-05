@@ -1,0 +1,880 @@
+use super::*;
+use bevy::app::PluginGroupBuilder;
+use kuluu_render::hud::menu_navigation::{
+    MenuActionId, MenuNavigationSet, MenuPageId, MenuProviderHovered, MenuProviders, MenuRowAction,
+    MenuRowSelection, MenuVerticalPolicy, ProviderMenuInputAvailable,
+};
+
+/// Feature owners validate domain effects after navigation resolves a current enabled row.
+#[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ProviderMenuAction {
+    pub selection: MenuRowSelection,
+    pub action: MenuActionId,
+}
+
+pub struct NativeCommandMenuPlugins;
+
+impl PluginGroup for NativeCommandMenuPlugins {
+    fn build(self) -> PluginGroupBuilder {
+        PluginGroupBuilder::start::<Self>()
+            .add_group(kuluu_render::hud::command_menu::CommandMenuPlugins)
+            .add(NativeProviderMenuInputPlugin)
+    }
+}
+
+/// The serial legacy input readers call this owner's coordinator before legacy dispatch.
+pub struct NativeProviderMenuInputPlugin;
+
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum NativeProviderMenuSet {
+    Dispatch,
+    Handoff,
+    /// Feature owners consume semantic actions and publish resulting page data here.
+    Effects,
+    Settle,
+}
+
+#[derive(Resource, Default)]
+struct ProviderMenuBoundary {
+    close: bool,
+}
+
+impl Plugin for NativeProviderMenuInputPlugin {
+    fn build(&self, app: &mut App) {
+        use crate::view_native::{input::handle_input_system, AppPhase};
+        app.insert_resource(ProviderMenuInputAvailable)
+            .init_resource::<ProviderMenuBoundary>()
+            .add_message::<ProviderMenuAction>()
+            .configure_sets(
+                Update,
+                MenuNavigationSet::Input
+                    .before(handle_input_system)
+                    .before(super::text_input_system),
+            )
+            .configure_sets(
+                Update,
+                (
+                    NativeProviderMenuSet::Dispatch,
+                    NativeProviderMenuSet::Handoff,
+                    NativeProviderMenuSet::Effects,
+                    NativeProviderMenuSet::Settle,
+                )
+                    .chain(),
+            )
+            .configure_sets(
+                Update,
+                MenuNavigationSet::Presentation.after(NativeProviderMenuSet::Settle),
+            )
+            .configure_sets(
+                Update,
+                MenuNavigationSet::Pointer.before(super::mouse_nav_dispatch_system),
+            )
+            .add_systems(
+                Update,
+                reconcile_provider_navigation
+                    .in_set(MenuNavigationSet::Input)
+                    .run_if(in_state(AppPhase::InGame)),
+            )
+            .add_systems(
+                Update,
+                finish_provider_handoff.in_set(NativeProviderMenuSet::Handoff),
+            )
+            .add_systems(
+                Update,
+                settle_provider_cursor.in_set(NativeProviderMenuSet::Settle),
+            )
+            .add_systems(OnExit(AppPhase::InGame), reset_provider_navigation);
+    }
+}
+
+#[derive(SystemParam)]
+pub struct ProviderMenuBridge<'w> {
+    providers: Option<Res<'w, MenuProviders>>,
+    boundary: Option<Res<'w, ProviderMenuBoundary>>,
+    available: Option<Res<'w, ProviderMenuInputAvailable>>,
+    actions: Option<ResMut<'w, Messages<ProviderMenuAction>>>,
+}
+
+#[derive(Clone, Copy)]
+enum NavigationInput {
+    Up,
+    Down,
+    Cancel,
+    Confirm,
+    Hover(MenuRowSelection),
+    Activate(MenuRowSelection),
+    Other,
+}
+
+#[derive(Default, Debug, PartialEq, Eq)]
+struct NavigationResult {
+    action: Option<ProviderMenuAction>,
+    close: bool,
+}
+
+fn active_selection(providers: &MenuProviders, stack: &MenuStack) -> Option<MenuRowSelection> {
+    let level = stack.current()?;
+    let MenuKind::Provided { route, page } = level.kind else {
+        return None;
+    };
+    let projection = providers.projection(route, page)?;
+    Some(MenuRowSelection {
+        projection: projection.key,
+        row: projection.rows.get(level.cursor)?.id,
+    })
+}
+
+fn activate(
+    providers: &MenuProviders,
+    stack: &mut MenuStack,
+    selection: MenuRowSelection,
+) -> Option<ProviderMenuAction> {
+    let level = stack.current()?;
+    if level.kind
+        != (MenuKind::Provided {
+            route: selection.projection.route,
+            page: selection.projection.page,
+        })
+    {
+        return None;
+    }
+    let row = providers.resolve(selection).ok()?;
+    let projection = providers.projection(selection.projection.route, selection.projection.page)?;
+    let cursor = projection
+        .rows
+        .iter()
+        .position(|row| row.id == selection.row)?;
+    stack.current_mut()?.cursor = cursor;
+    match row.action {
+        MenuRowAction::ReadOnly => None,
+        MenuRowAction::OpenPage(page) => {
+            let route = selection.projection.route;
+            if providers.projection(route, page).is_some() {
+                stack.push(MenuKind::Provided { route, page });
+            }
+            None
+        }
+        MenuRowAction::Domain(action) => Some(ProviderMenuAction { selection, action }),
+    }
+}
+
+fn navigate(
+    providers: &MenuProviders,
+    stack: &mut MenuStack,
+    input: NavigationInput,
+) -> NavigationResult {
+    let mut result = NavigationResult::default();
+    let Some(level) = stack.current() else {
+        return result;
+    };
+    let MenuKind::Provided { route, page } = level.kind else {
+        return result;
+    };
+    if matches!(input, NavigationInput::Cancel) {
+        result.close = !stack.pop();
+        return result;
+    }
+    let Some(projection) = providers.projection(route, page) else {
+        return result;
+    };
+    match input {
+        NavigationInput::Up | NavigationInput::Down => {
+            let count = projection.rows.len();
+            if count > 0 {
+                let cursor = level.cursor.min(count - 1);
+                let next = match (input, projection.vertical) {
+                    (NavigationInput::Up, MenuVerticalPolicy::Wrap) => (cursor + count - 1) % count,
+                    (NavigationInput::Down, MenuVerticalPolicy::Wrap) => (cursor + 1) % count,
+                    (NavigationInput::Up, MenuVerticalPolicy::Clamp) => cursor.saturating_sub(1),
+                    _ => (cursor + 1).min(count - 1),
+                };
+                if let Some(level) = stack.current_mut() {
+                    level.cursor = next;
+                }
+            }
+        }
+        NavigationInput::Confirm => {
+            if let Some(selection) = active_selection(providers, stack) {
+                result.action = activate(providers, stack, selection);
+            }
+        }
+        NavigationInput::Activate(selection) => {
+            result.action = activate(providers, stack, selection);
+        }
+        NavigationInput::Hover(selection) => {
+            if selection.projection == projection.key && providers.resolve(selection).is_ok() {
+                if let Some(cursor) = projection
+                    .rows
+                    .iter()
+                    .position(|row| row.id == selection.row)
+                {
+                    if let Some(level) = stack.current_mut() {
+                        level.cursor = cursor;
+                    }
+                }
+            }
+        }
+        NavigationInput::Cancel | NavigationInput::Other => {}
+    }
+    result
+}
+
+impl ProviderMenuBridge<'_> {
+    fn closing(&self) -> bool {
+        self.boundary
+            .as_ref()
+            .is_some_and(|boundary| boundary.close)
+    }
+    fn emit(&mut self, action: Option<ProviderMenuAction>) {
+        if let (Some(actions), Some(action)) = (&mut self.actions, action) {
+            actions.write(action);
+        }
+    }
+
+    pub(super) fn confirm_root(
+        &self,
+        stack: &mut MenuStack,
+        dynamic: &kuluu_render::hud::menu::DynamicMenu,
+    ) -> bool {
+        if self.closing() {
+            return true;
+        }
+        let Some(level) = stack.current() else {
+            return false;
+        };
+        if level.kind != MenuKind::Root {
+            return false;
+        }
+        let Some(route) = dynamic.root_provider_route(level.cursor) else {
+            return false;
+        };
+        let Some(providers) = self
+            .providers
+            .as_deref()
+            .filter(|_| self.available.is_some())
+        else {
+            return true;
+        };
+        if providers.owner(route).is_some()
+            && providers.projection(route, MenuPageId::ROOT).is_some()
+        {
+            stack.push(MenuKind::Provided {
+                route,
+                page: MenuPageId::ROOT,
+            });
+        }
+        true
+    }
+
+    /// Some means this owner consumed the key, even when it produces no transition.
+    pub(super) fn key(
+        &mut self,
+        key: &Key,
+        bindings: &Bindings,
+        stack: &mut MenuStack,
+        dynamic: &kuluu_render::hud::menu::DynamicMenu,
+    ) -> Option<Option<InputMode>> {
+        if self.closing() {
+            return Some(None);
+        }
+        if bindings.matches_logical(Action::NavConfirm, key) && self.confirm_root(stack, dynamic) {
+            return Some(None);
+        }
+        if !stack
+            .current()
+            .is_some_and(|level| matches!(level.kind, MenuKind::Provided { .. }))
+        {
+            return None;
+        }
+        let input = if bindings.matches_logical(Action::NavUp, key) {
+            NavigationInput::Up
+        } else if bindings.matches_logical(Action::NavDown, key) {
+            NavigationInput::Down
+        } else if bindings.matches_logical(Action::NavCancel, key) {
+            NavigationInput::Cancel
+        } else if bindings.matches_logical(Action::NavConfirm, key) {
+            NavigationInput::Confirm
+        } else {
+            NavigationInput::Other
+        };
+        let result = self
+            .providers
+            .as_deref()
+            .filter(|_| self.available.is_some())
+            .map(|providers| navigate(providers, stack, input))
+            .unwrap_or_default();
+        self.emit(result.action);
+        Some(result.close.then_some(InputMode::World))
+    }
+
+    pub(super) fn pointer(
+        &mut self,
+        stack: &mut MenuStack,
+        selection: Option<MenuRowSelection>,
+    ) -> bool {
+        if self.closing() {
+            return true;
+        }
+        let provided = stack
+            .current()
+            .is_some_and(|level| matches!(level.kind, MenuKind::Provided { .. }));
+        if provided {
+            if let (Some(providers), Some(selection), Some(_)) = (
+                self.providers.as_deref(),
+                selection,
+                self.available.as_deref(),
+            ) {
+                let result = navigate(providers, stack, NavigationInput::Activate(selection));
+                self.emit(result.action);
+            }
+        }
+        provided || selection.is_some()
+    }
+
+    pub(super) fn hover(&self, stack: &mut MenuStack, event: &MenuProviderHovered) {
+        if self.closing() {
+            return;
+        }
+        if let Some(providers) = self
+            .providers
+            .as_deref()
+            .filter(|_| self.available.is_some())
+        {
+            navigate(providers, stack, NavigationInput::Hover(event.0));
+        }
+    }
+}
+
+fn reconcile_provider_navigation(
+    mut mode: ResMut<InputMode>,
+    providers: Option<Res<MenuProviders>>,
+    available: Option<Res<ProviderMenuInputAvailable>>,
+    scene: Option<Res<SceneState>>,
+    mut previous: Local<Option<(Option<u32>, u64)>>,
+    mut boundary: ResMut<ProviderMenuBoundary>,
+) {
+    boundary.close = false;
+    let context = scene.map(|scene| (scene.snapshot.self_char_id, scene.snapshot.zone_generation));
+    let changed = previous.is_some() && *previous != context;
+    *previous = context;
+    let InputMode::Menu(stack) = &mut *mode else {
+        return;
+    };
+    if changed
+        && stack
+            .levels
+            .iter()
+            .any(|level| matches!(level.kind, MenuKind::Provided { .. }))
+    {
+        boundary.close = true;
+        return;
+    }
+    if let Some(level) = stack.current() {
+        if let MenuKind::Provided { route, page } = level.kind {
+            let valid = available.is_some()
+                && providers.as_ref().is_some_and(|providers| {
+                    providers.owner(route).is_some() && providers.projection(route, page).is_some()
+                });
+            if !valid {
+                boundary.close = true;
+            } else if let Some(projection) =
+                providers.as_ref().and_then(|p| p.projection(route, page))
+            {
+                if let Some(level) = stack.current_mut() {
+                    level.cursor = level.cursor.min(projection.rows.len().saturating_sub(1));
+                }
+            }
+        }
+    }
+}
+
+fn finish_provider_handoff(
+    mut mode: ResMut<InputMode>,
+    mut boundary: ResMut<ProviderMenuBoundary>,
+) {
+    if std::mem::take(&mut boundary.close) {
+        if let InputMode::Menu(stack) = &*mode {
+            if stack
+                .levels
+                .iter()
+                .any(|level| matches!(level.kind, MenuKind::Provided { .. }))
+            {
+                *mode = InputMode::World;
+            }
+        }
+    }
+}
+
+fn settle_provider_cursor(mut mode: ResMut<InputMode>, providers: Option<Res<MenuProviders>>) {
+    let InputMode::Menu(stack) = &mut *mode else {
+        return;
+    };
+    let Some(level) = stack.current_mut() else {
+        return;
+    };
+    if let MenuKind::Provided { route, page } = level.kind {
+        if let Some(projection) = providers.as_ref().and_then(|p| p.projection(route, page)) {
+            level.cursor = level.cursor.min(projection.rows.len().saturating_sub(1));
+        }
+    }
+}
+
+fn reset_provider_navigation(
+    mut mode: ResMut<InputMode>,
+    providers: Option<ResMut<MenuProviders>>,
+) {
+    if let Some(mut providers) = providers {
+        providers.clear_projections();
+    }
+    if let InputMode::Menu(stack) = &*mode {
+        if stack
+            .levels
+            .iter()
+            .any(|level| matches!(level.kind, MenuKind::Provided { .. }))
+        {
+            *mode = InputMode::World;
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use kuluu_render::hud::menu_navigation::{
+        MenuProviderId, MenuProviderRow, MenuRoute, MenuRowId,
+    };
+
+    const OWNER: MenuProviderId = MenuProviderId("navigation-test");
+    const ROUTE: MenuRoute = MenuRoute::Missions;
+
+    fn row(id: u64, enabled: bool, action: MenuRowAction) -> MenuProviderRow {
+        MenuProviderRow {
+            id: MenuRowId(id),
+            label: format!("Row {id}"),
+            help: String::new(),
+            enabled,
+            action,
+        }
+    }
+
+    fn fixture() -> (MenuProviders, MenuStack) {
+        let mut providers = MenuProviders::default();
+        providers.register(ROUTE, OWNER).unwrap();
+        providers
+            .publish(
+                ROUTE,
+                OWNER,
+                MenuPageId::ROOT,
+                MenuVerticalPolicy::Clamp,
+                "Root".into(),
+                vec![
+                    row(10, true, MenuRowAction::OpenPage(MenuPageId(1))),
+                    row(20, false, MenuRowAction::Domain(MenuActionId(20))),
+                    row(30, true, MenuRowAction::Domain(MenuActionId(30))),
+                ],
+            )
+            .unwrap();
+        providers
+            .publish(
+                ROUTE,
+                OWNER,
+                MenuPageId(1),
+                MenuVerticalPolicy::Wrap,
+                "Child".into(),
+                vec![
+                    row(40, true, MenuRowAction::Domain(MenuActionId(40))),
+                    row(50, true, MenuRowAction::ReadOnly),
+                ],
+            )
+            .unwrap();
+        let mut stack = MenuStack::root();
+        stack.current_mut().unwrap().cursor = 12;
+        stack.push(MenuKind::Provided {
+            route: ROUTE,
+            page: MenuPageId::ROOT,
+        });
+        (providers, stack)
+    }
+
+    #[test]
+    fn nested_cancel_preserves_parent_and_root_cursor() {
+        let (providers, mut stack) = fixture();
+        navigate(&providers, &mut stack, NavigationInput::Confirm);
+        assert_eq!(
+            stack.current().unwrap().kind,
+            MenuKind::Provided {
+                route: ROUTE,
+                page: MenuPageId(1)
+            }
+        );
+        navigate(&providers, &mut stack, NavigationInput::Down);
+        assert!(!navigate(&providers, &mut stack, NavigationInput::Cancel).close);
+        assert_eq!(stack.current().unwrap().cursor, 0);
+        assert!(!navigate(&providers, &mut stack, NavigationInput::Cancel).close);
+        assert_eq!(stack.current().unwrap().kind, MenuKind::Root);
+        assert_eq!(stack.current().unwrap().cursor, 12);
+    }
+
+    #[test]
+    fn disabled_and_read_only_rows_submit_no_domain_action() {
+        let (providers, mut stack) = fixture();
+        navigate(&providers, &mut stack, NavigationInput::Down);
+        assert_eq!(
+            navigate(&providers, &mut stack, NavigationInput::Confirm).action,
+            None
+        );
+        navigate(&providers, &mut stack, NavigationInput::Up);
+        navigate(&providers, &mut stack, NavigationInput::Confirm);
+        navigate(&providers, &mut stack, NavigationInput::Down);
+        assert_eq!(
+            navigate(&providers, &mut stack, NavigationInput::Confirm).action,
+            None
+        );
+    }
+
+    #[test]
+    fn keyboard_and_pointer_resolve_the_same_single_semantic_effect() {
+        let (providers, mut keyboard) = fixture();
+        keyboard.current_mut().unwrap().cursor = 2;
+        let mut pointer = keyboard.clone();
+        let selection = active_selection(&providers, &keyboard).unwrap();
+        let key = navigate(&providers, &mut keyboard, NavigationInput::Confirm);
+        let click = navigate(
+            &providers,
+            &mut pointer,
+            NavigationInput::Activate(selection),
+        );
+        assert_eq!(key, click);
+        assert_eq!(
+            key.action,
+            Some(ProviderMenuAction {
+                selection,
+                action: MenuActionId(30)
+            })
+        );
+    }
+
+    #[test]
+    fn cached_inactive_page_and_replaced_projection_cannot_activate() {
+        let (mut providers, mut stack) = fixture();
+        let root = active_selection(&providers, &stack).unwrap();
+        navigate(&providers, &mut stack, NavigationInput::Confirm);
+        let child = active_selection(&providers, &stack).unwrap();
+        navigate(&providers, &mut stack, NavigationInput::Cancel);
+        assert_eq!(
+            navigate(&providers, &mut stack, NavigationInput::Activate(child)).action,
+            None
+        );
+        assert_eq!(
+            stack.current().unwrap().kind,
+            MenuKind::Provided {
+                route: ROUTE,
+                page: MenuPageId::ROOT
+            }
+        );
+        providers.clear_projections();
+        providers
+            .publish(
+                ROUTE,
+                OWNER,
+                MenuPageId::ROOT,
+                MenuVerticalPolicy::Clamp,
+                "Replacement".into(),
+                vec![row(10, true, MenuRowAction::Domain(MenuActionId(99)))],
+            )
+            .unwrap();
+        assert_eq!(
+            navigate(&providers, &mut stack, NavigationInput::Activate(root)).action,
+            None
+        );
+    }
+
+    #[test]
+    fn vertical_boundary_policy_is_supplied_by_provider() {
+        let (providers, mut stack) = fixture();
+        navigate(&providers, &mut stack, NavigationInput::Up);
+        assert_eq!(stack.current().unwrap().cursor, 0);
+        navigate(&providers, &mut stack, NavigationInput::Confirm);
+        navigate(&providers, &mut stack, NavigationInput::Up);
+        assert_eq!(stack.current().unwrap().cursor, 1);
+    }
+
+    #[test]
+    fn missing_projection_closes_owned_mode_without_erasing_legacy_modes() {
+        let (mut providers, stack) = fixture();
+        providers.clear_projections();
+        let mut app = App::new();
+        app.insert_resource(providers)
+            .insert_resource(ProviderMenuInputAvailable)
+            .insert_resource(InputMode::Menu(stack))
+            .init_resource::<ProviderMenuBoundary>()
+            .add_systems(
+                Update,
+                (reconcile_provider_navigation, finish_provider_handoff).chain(),
+            );
+        app.update();
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        app.world_mut()
+            .insert_resource(InputMode::Menu(MenuStack::root()));
+        app.update();
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::Menu(_)
+        ));
+    }
+    #[test]
+    fn legacy_slot_only_pointer_event_cannot_activate_provider_page() {
+        use bevy::ecs::system::SystemState;
+        let (providers, mut stack) = fixture();
+        let before = stack.current().unwrap().kind;
+        let mut world = World::new();
+        world.insert_resource(providers);
+        world.insert_resource(ProviderMenuInputAvailable);
+        world.init_resource::<Messages<ProviderMenuAction>>();
+        let mut state = SystemState::<ProviderMenuBridge>::new(&mut world);
+        let mut bridge = state.get_mut(&mut world).unwrap();
+        assert!(bridge.pointer(&mut stack, None));
+        assert_eq!(stack.current().unwrap().kind, before);
+        drop(bridge);
+        assert!(world.resource::<Messages<ProviderMenuAction>>().is_empty());
+    }
+
+    #[test]
+    fn omitted_input_capability_rejects_provider_effects_without_panicking() {
+        use bevy::ecs::system::SystemState;
+        let (providers, mut stack) = fixture();
+        stack.current_mut().unwrap().cursor = 2;
+        let selection = active_selection(&providers, &stack).unwrap();
+        let mut world = World::new();
+        world.insert_resource(providers);
+        let mut state = SystemState::<ProviderMenuBridge>::new(&mut world);
+        let mut bridge = state.get_mut(&mut world).unwrap();
+        assert!(bridge.pointer(&mut stack, Some(selection)));
+        assert!(bridge
+            .key(
+                &Key::Enter,
+                &Bindings::default(),
+                &mut stack,
+                &kuluu_render::hud::menu::DynamicMenu::default()
+            )
+            .is_some());
+    }
+    fn dispatch_app(providers: MenuProviders, stack: MenuStack) -> App {
+        use crate::view_native::gamepad_input::PadPressed;
+        use crate::view_native::input::{
+            handle_input_system, AutoRun, TabCycleStack, WorldInputClaim,
+        };
+        use crate::view_native::AppPhase;
+        use bevy::state::app::StatesPlugin;
+        use kuluu_render::{CameraMode, CameraTransition, ChaseCamera, CursorLockRequest};
+        let (tx, _rx) = tokio::sync::mpsc::channel(16);
+        let mut app = super::super::cs_input_lock_tests::gate_app(tx);
+        app.add_plugins((MinimalPlugins, StatesPlugin))
+            .init_state::<AppPhase>()
+            .insert_resource(providers)
+            .insert_resource(InputMode::Menu(stack))
+            .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<PadPressed>()
+            .init_resource::<WorldInputClaim>()
+            .init_resource::<AutoRun>()
+            .init_resource::<TabCycleStack>()
+            .init_resource::<CameraMode>()
+            .init_resource::<CameraTransition>()
+            .init_resource::<ChaseCamera>()
+            .init_resource::<CursorLockRequest>()
+            .init_resource::<kuluu_render::combat_stance::WalkMode>()
+            .init_resource::<kuluu_render::hud_hide::HudHidden>()
+            .add_message::<bevy::window::WindowCloseRequested>()
+            .add_plugins((
+                kuluu_render::hud::menu_navigation::MenuNavigationPlugin,
+                NativeProviderMenuInputPlugin,
+            ))
+            .add_systems(
+                Update,
+                handle_input_system.before(super::super::text_input_system),
+            );
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::InGame);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_char_id = Some(3);
+        app.update();
+        app
+    }
+
+    fn enter(app: &mut App, key: Key, key_code: KeyCode) {
+        app.world_mut()
+            .resource_mut::<Messages<KeyboardInput>>()
+            .write(KeyboardInput {
+                key_code,
+                logical_key: key,
+                state: ButtonState::Pressed,
+                text: None,
+                repeat: false,
+                window: Entity::PLACEHOLDER,
+            });
+    }
+
+    #[test]
+    fn forced_handoff_consumes_physical_and_logical_input_before_world_reentry() {
+        for context_change in [false, true] {
+            let (providers, stack) = fixture();
+            let mut app = dispatch_app(providers, stack);
+            if context_change {
+                app.world_mut()
+                    .resource_mut::<SceneState>()
+                    .snapshot
+                    .zone_generation += 1;
+                app.add_systems(
+                    Update,
+                    (|mut providers: ResMut<MenuProviders>| {
+                        providers
+                            .publish(
+                                ROUTE,
+                                OWNER,
+                                MenuPageId::ROOT,
+                                MenuVerticalPolicy::Clamp,
+                                "New zone".into(),
+                                vec![row(99, true, MenuRowAction::Domain(MenuActionId(99)))],
+                            )
+                            .unwrap();
+                    })
+                    .in_set(MenuNavigationSet::Providers),
+                );
+            } else {
+                app.world_mut()
+                    .resource_mut::<MenuProviders>()
+                    .unregister(ROUTE, OWNER)
+                    .unwrap();
+            }
+            app.world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .press(KeyCode::Slash);
+            enter(&mut app, Key::Character("/".into()), KeyCode::Slash);
+            enter(&mut app, Key::Enter, KeyCode::Enter);
+            app.update();
+            assert!(matches!(
+                app.world().resource::<InputMode>(),
+                InputMode::World
+            ));
+            assert!(app
+                .world()
+                .resource::<Messages<ProviderMenuAction>>()
+                .is_empty());
+            app.world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .clear();
+            enter(&mut app, Key::Enter, KeyCode::Enter);
+            app.update();
+            assert!(matches!(
+                app.world().resource::<InputMode>(),
+                InputMode::TargetAction(_)
+            ));
+        }
+    }
+
+    #[test]
+    fn semantic_effects_run_after_dispatch_and_before_final_projection() {
+        let (providers, mut stack) = fixture();
+        stack.current_mut().unwrap().cursor = 2;
+        let mut app = dispatch_app(providers, stack);
+        app.add_systems(
+            Update,
+            (|mut actions: MessageReader<ProviderMenuAction>,
+              mut providers: ResMut<MenuProviders>| {
+                for action in actions.read() {
+                    assert_eq!(action.action, MenuActionId(30));
+                    providers
+                        .publish(
+                            ROUTE,
+                            OWNER,
+                            MenuPageId::ROOT,
+                            MenuVerticalPolicy::Clamp,
+                            "Activated".into(),
+                            vec![row(30, true, MenuRowAction::ReadOnly)],
+                        )
+                        .unwrap();
+                }
+            })
+            .in_set(NativeProviderMenuSet::Effects),
+        );
+        enter(&mut app, Key::Enter, KeyCode::Enter);
+        app.update();
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            panic!("menu closed")
+        };
+        assert_eq!(stack.current().unwrap().cursor, 0);
+        let dynamic = app
+            .world()
+            .resource::<kuluu_render::hud::menu::DynamicMenu>();
+        assert_eq!(
+            dynamic
+                .provider_projection(MenuKind::Provided {
+                    route: ROUTE,
+                    page: MenuPageId::ROOT
+                })
+                .unwrap()
+                .title,
+            "Activated"
+        );
+    }
+    #[test]
+    fn selectable_native_groups_preserve_roots_when_either_provider_constituent_is_omitted() {
+        use bevy::state::app::StatesPlugin;
+        use kuluu_render::hud::command_menu::{CommandMenuModelPlugin, CommandMenuProfile};
+        use kuluu_render::hud::menu_navigation::MenuNavigationPlugin;
+        for profile in [CommandMenuProfile::Baseline, CommandMenuProfile::Enhanced] {
+            for omitted in 0..3 {
+                let mut app = App::new();
+                app.add_plugins(StatesPlugin)
+                    .init_state::<crate::view_native::AppPhase>();
+                app.insert_resource(InputMode::Menu(MenuStack::root()));
+                let mut group = NativeCommandMenuPlugins
+                    .build()
+                    .set(CommandMenuModelPlugin { profile });
+                if omitted == 1 {
+                    group = group.disable::<NativeProviderMenuInputPlugin>();
+                }
+                if omitted == 2 {
+                    group = group.disable::<MenuNavigationPlugin>();
+                }
+                app.add_plugins(group);
+                if omitted != 2 {
+                    let (providers, _) = fixture();
+                    app.insert_resource(providers);
+                }
+                app.update();
+                let dynamic = app
+                    .world()
+                    .resource::<kuluu_render::hud::menu::DynamicMenu>();
+                assert_eq!(dynamic.root_provider_route(12).is_some(), omitted == 0);
+                assert_eq!(
+                    kuluu_render::hud::menu::entry_label(MenuKind::Root, 8, dynamic),
+                    "Search"
+                );
+                assert_eq!(
+                    kuluu_render::hud::menu::entry_label(MenuKind::Root, 11, dynamic),
+                    "Map"
+                );
+            }
+        }
+    }
+    #[test]
+    fn forced_handoff_cannot_replace_a_new_modal_owner() {
+        let mut app = App::new();
+        app.insert_resource(ProviderMenuBoundary { close: true })
+            .insert_resource(InputMode::Chat(ChatBuffer::empty()))
+            .add_systems(Update, finish_provider_handoff);
+        app.update();
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::Chat(_)
+        ));
+        assert!(!app.world().resource::<ProviderMenuBoundary>().close);
+    }
+}

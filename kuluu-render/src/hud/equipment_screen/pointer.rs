@@ -218,7 +218,10 @@ fn equipment_pointer_input(
             };
             if let Some(slot) = focus_hit(stack, hit, false, total) {
                 // One transition keeps queued activations bound to the current pane.
-                out.write(MenuRowActivated { slot });
+                out.write(MenuRowActivated {
+                    slot,
+                    provider: None,
+                });
                 activated = true;
             }
         }

@@ -253,6 +253,11 @@ fn root_entry_help(label: &str) -> &'static str {
 
 fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
     match kind {
+        MenuKind::Provided { .. } => dynamic
+            .provider_projection(kind)
+            .and_then(|projection| projection.rows.get(cursor))
+            .map(|row| row.help.clone())
+            .unwrap_or_default(),
         MenuKind::Root => root_entry_help(menu::entry_label(kind, cursor, dynamic)).to_string(),
         MenuKind::Items | MenuKind::UsableItems => "Select an item.".to_string(),
         MenuKind::Magic => "Select a spell.".to_string(),
@@ -546,7 +551,9 @@ pub fn update_menu_help_bar(
                             hint,
                         },
                         None => BarContent {
-                            title: if l.kind == MenuKind::Root {
+                            title: if let Some(projection) = dynamic.provider_projection(l.kind) {
+                                projection.title.clone()
+                            } else if l.kind == MenuKind::Root {
                                 root_help_title(menu::entry_label(l.kind, l.cursor, &dynamic))
                                     .to_string()
                             } else {

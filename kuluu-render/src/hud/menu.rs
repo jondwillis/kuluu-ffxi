@@ -22,6 +22,9 @@ pub use super::command_menu::{
     root_entries, root_entry_disabled, root_other_page_cursor, root_page_bounds,
 };
 use super::command_menu::{RootMenuModel, ROOT_ENTRIES};
+use super::menu_navigation::{
+    MenuProjection, MenuProjectionKey, MenuProviderHovered, MenuRoute, MenuRowSelection,
+};
 
 const COMMUNICATION_ENTRIES: &[&str] = &[COMM_EMOTE_LIST];
 
@@ -274,6 +277,32 @@ pub fn key_item_row_label(id: u16, seen: bool) -> String {
 pub struct DynamicMenu {
     pub rows: Vec<DynamicMenuRow>,
     pub(crate) root: RootMenuModel,
+    pub(crate) provider: Option<MenuProjection>,
+    pub(crate) provider_roots: std::collections::BTreeMap<MenuRoute, MenuProjectionKey>,
+}
+
+impl DynamicMenu {
+    pub fn provider_projection(&self, kind: MenuKind) -> Option<&MenuProjection> {
+        let MenuKind::Provided { route, page } = kind else {
+            return None;
+        };
+        self.provider
+            .as_ref()
+            .filter(|projection| projection.key.route == route && projection.key.page == page)
+    }
+
+    pub fn root_provider_route(&self, cursor: usize) -> Option<MenuRoute> {
+        let label = self.root.entries().get(cursor)?;
+        let route = MenuRoute::from_root_label(label)?;
+        self.provider_roots.contains_key(&route).then_some(route)
+    }
+
+    pub fn root_entry_disabled_at(&self, cursor: usize) -> bool {
+        let Some(label) = self.root.entries().get(cursor) else {
+            return true;
+        };
+        root_entry_disabled(label) && self.root_provider_route(cursor).is_none()
+    }
 }
 
 pub const DYNAMIC_VISIBLE_ROWS: usize = 22;
@@ -518,7 +547,11 @@ pub fn is_dynamic(kind: MenuKind) -> bool {
 }
 
 pub fn entry_count(kind: MenuKind, dynamic: &DynamicMenu, dlss_supported: bool) -> usize {
-    if kind == MenuKind::Root {
+    if matches!(kind, MenuKind::Provided { .. }) {
+        dynamic
+            .provider_projection(kind)
+            .map_or(0, |projection| projection.rows.len())
+    } else if kind == MenuKind::Root {
         dynamic.root.entries().len()
     } else if kind.is_equipment_items() {
         dynamic.rows.len() + 1
@@ -556,6 +589,12 @@ pub fn page_cursor(cursor: usize, entry_count: usize, rows: usize, forward: bool
 /// (Config/Graphics/GraphicsDlss) — callers that need those rows use
 /// `entries_for`, which resolves them through `settings_rows`.
 pub fn entry_label(kind: MenuKind, idx: usize, dynamic: &DynamicMenu) -> &str {
+    if matches!(kind, MenuKind::Provided { .. }) {
+        return dynamic
+            .provider_projection(kind)
+            .and_then(|projection| projection.rows.get(idx))
+            .map_or("", |row| row.label.as_str());
+    }
     if kind == MenuKind::ConfigCategories {
         return dynamic
             .root
@@ -672,6 +711,7 @@ pub fn entries_for(
 
 fn static_entries(kind: MenuKind) -> &'static [&'static str] {
     match kind {
+        MenuKind::Provided { .. } => &[],
         MenuKind::Root => ROOT_ENTRIES,
         MenuKind::Config => &[],
         MenuKind::Controls => CONTROLS_ENTRIES,
@@ -722,6 +762,7 @@ const CURRENCY_ROW_SLOTS: [&str; 128] = [""; 128];
 
 pub fn menu_title(kind: MenuKind) -> &'static str {
     match kind {
+        MenuKind::Provided { route, .. } => route.root_label(),
         MenuKind::Root => "Commands",
         MenuKind::Config => "Config",
         MenuKind::Controls => "Controls",
@@ -817,6 +858,14 @@ pub struct MainMenuRow {
 #[derive(Message, Debug, Clone, Copy)]
 pub struct MenuRowActivated {
     pub slot: usize,
+    pub provider: Option<MenuRowSelection>,
+}
+
+/// Retains the identity drawn for a row until the next presentation update.
+#[derive(Component, Default)]
+pub struct ProviderMenuRow {
+    pub slot: usize,
+    pub selection: Option<MenuRowSelection>,
 }
 
 /// The single Command-menu column width; the Map screen's wide-scan column
@@ -931,6 +980,10 @@ fn spawn_pane_column(parent: &mut ChildSpawnerCommands) {
             for slot in 0..MAX_ENTRY_COUNT {
                 c.spawn((
                     MainMenuRow { slot },
+                    ProviderMenuRow {
+                        slot,
+                        selection: None,
+                    },
                     Button,
                     Hovered::default(),
                     Text::new(""),
@@ -1609,6 +1662,7 @@ pub fn update_main_menu(
     mut row_q: Query<
         (
             &MainMenuRow,
+            &mut ProviderMenuRow,
             &mut Node,
             &mut Text,
             &mut TextColor,
@@ -1700,7 +1754,8 @@ pub fn update_main_menu(
     }
 
     let Some(view) = view else {
-        for (_, mut row_node, _, _, _) in row_q.iter_mut() {
+        for (_, mut provider_row, mut row_node, _, _, _) in row_q.iter_mut() {
+            provider_row.selection = None;
             hide(&mut row_node);
         }
         return;
@@ -1719,7 +1774,8 @@ pub fn update_main_menu(
         .as_ref()
         .is_some_and(|clock| clock.debug_hold_active());
 
-    for (row, mut row_node, mut text, mut color, mut bg) in row_q.iter_mut() {
+    for (row, mut provider_row, mut row_node, mut text, mut color, mut bg) in row_q.iter_mut() {
+        provider_row.selection = None;
         let list_idx = viewport_start + row.slot;
         if row.slot >= window || list_idx >= total {
             hide(&mut row_node);
@@ -1729,7 +1785,18 @@ pub fn update_main_menu(
             row_node.display = Display::Flex;
         }
 
-        let label_owned: String = if view.kind == MenuKind::Root || is_dynamic(view.kind) {
+        if let Some(projection) = dynamic.provider_projection(view.kind) {
+            if let Some(row) = projection.rows.get(list_idx) {
+                provider_row.selection = Some(MenuRowSelection {
+                    projection: projection.key,
+                    row: row.id,
+                });
+            }
+        }
+        let label_owned: String = if view.kind == MenuKind::Root
+            || is_dynamic(view.kind)
+            || matches!(view.kind, MenuKind::Provided { .. })
+        {
             entry_label(view.kind, list_idx, &dynamic).to_string()
         } else {
             entries_for(view.kind, settings.dlss_supported, &dynamic)
@@ -1759,7 +1826,11 @@ pub fn update_main_menu(
         let empty_key_items =
             matches!(view.kind, MenuKind::KeyItems { .. }) && dynamic.rows.is_empty();
         let is_cursor = view.cursor == list_idx && !empty_key_items;
-        let disabled = (view.kind == MenuKind::Root && root_entry_disabled(&label_owned))
+        let disabled = (view.kind == MenuKind::Root && dynamic.root_entry_disabled_at(list_idx))
+            || dynamic
+                .provider_projection(view.kind)
+                .and_then(|projection| projection.rows.get(list_idx))
+                .is_some_and(|row| !row.enabled)
             || (view.kind == MenuKind::Search && search_entry_dimmed(&label_owned))
             || super::macro_menu::macro_entry_dimmed(view.kind, &label_owned)
             || (view.kind == MenuKind::Status
@@ -1803,6 +1874,7 @@ fn render_key_item_detail(
     row_q: &mut Query<
         (
             &MainMenuRow,
+            &mut ProviderMenuRow,
             &mut Node,
             &mut Text,
             &mut TextColor,
@@ -1811,7 +1883,8 @@ fn render_key_item_detail(
         Without<MainMenuTitle>,
     >,
 ) {
-    for (row, mut row_node, mut text, mut color, mut bg) in row_q.iter_mut() {
+    for (row, mut provider_row, mut row_node, mut text, mut color, mut bg) in row_q.iter_mut() {
+        provider_row.selection = None;
         let Some(line) = lines
             .get(row.slot)
             .filter(|_| row.slot < DYNAMIC_VISIBLE_ROWS)
@@ -1845,6 +1918,9 @@ fn render_key_item_detail(
 /// menu so the two-page flip (retail's "-") is discoverable. ASCII only: the
 /// HUD font has no angle-quote glyphs (kuluu-next-q7y.12).
 fn root_aware_title(view: &PaneView, dynamic: &DynamicMenu) -> String {
+    if let Some(projection) = dynamic.provider_projection(view.kind) {
+        return projection.title.clone();
+    }
     let title = menu_title(view.kind);
     if view.kind == MenuKind::Root {
         let page = dynamic.root.page_number(view.cursor);
@@ -1890,7 +1966,8 @@ pub fn menu_mouse_hover_system(
     mut mode: ResMut<InputMode>,
     settings: Res<GraphicsSettings>,
     dynamic: Res<DynamicMenu>,
-    rows: Query<(&Hovered, &MainMenuRow), Changed<Hovered>>,
+    rows: Query<(&Hovered, &MainMenuRow, Option<&ProviderMenuRow>), Changed<Hovered>>,
+    mut provided: MessageWriter<MenuProviderHovered>,
 ) {
     let InputMode::Menu(stack) = &mut *mode else {
         return;
@@ -1902,8 +1979,14 @@ pub fn menu_mouse_hover_system(
     if kind == MenuKind::EquipmentStorage {
         return;
     }
-    for (interaction, row) in &rows {
+    for (interaction, row, identity) in &rows {
         if !interaction.0 {
+            continue;
+        }
+        if matches!(kind, MenuKind::Provided { .. }) {
+            if let Some(selection) = identity.and_then(|identity| identity.selection) {
+                provided.write(MenuProviderHovered(selection));
+            }
             continue;
         }
         let cursor = stack.levels[level_idx].cursor;
@@ -1924,7 +2007,7 @@ pub fn menu_mouse_click_system(
     mode: Res<InputMode>,
     settings: Res<GraphicsSettings>,
     dynamic: Res<DynamicMenu>,
-    rows: Query<&MainMenuRow>,
+    rows: Query<&ProviderMenuRow>,
     mut out: MessageWriter<MenuRowActivated>,
     mut presses: MessageReader<PointerPress>,
     parents: Query<&ChildOf>,
@@ -1941,12 +2024,25 @@ pub fn menu_mouse_click_system(
         return;
     }
     for row in pressed_rows {
+        let provider = row.selection;
+        if matches!(kind, MenuKind::Provided { .. }) {
+            if let Some(selection) = provider {
+                out.write(MenuRowActivated {
+                    slot: row.slot,
+                    provider: Some(selection),
+                });
+            }
+            continue;
+        }
         let (total, viewport_start) =
             resolve_viewport(kind, level.cursor, &dynamic, settings.dlss_supported);
         let window = visible_window(kind, total);
         let list_idx = viewport_start + row.slot;
         if list_idx < total && row.slot < window {
-            out.write(MenuRowActivated { slot: list_idx });
+            out.write(MenuRowActivated {
+                slot: list_idx,
+                provider,
+            });
         }
     }
 }

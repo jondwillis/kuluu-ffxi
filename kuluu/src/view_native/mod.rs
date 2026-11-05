@@ -273,9 +273,7 @@ pub struct NativeRunArgs {
 /// runs after `resolve_camera` so its transform and focal writes win any
 /// same-frame collision push while the cutscene owns the operator camera.
 pub fn run(args: NativeRunArgs) -> Result<()> {
-    use kuluu_render::hud::command_menu::{
-        CommandMenuModelPlugin, CommandMenuPlugins, CommandMenuProfile,
-    };
+    use kuluu_render::hud::command_menu::{CommandMenuModelPlugin, CommandMenuProfile};
     // Preserve native settings access by default. Baseline omits host menu extensions.
     let menu_profile = std::env::var("KULUU_MENU_PROFILE")
         .unwrap_or_else(|_| "enhanced".into())
@@ -593,9 +591,13 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         text_input::TradeUiPlugin,
         fishing::FishingInputPlugin,
     ));
-    app.add_plugins(CommandMenuPlugins.build().set(CommandMenuModelPlugin {
-        profile: menu_profile,
-    }));
+    app.add_plugins(
+        text_input::provider_menu::NativeCommandMenuPlugins
+            .build()
+            .set(CommandMenuModelPlugin {
+                profile: menu_profile,
+            }),
+    );
     app.configure_sets(
         Update,
         kuluu_render::hud::command_menu::CommandMenuContextSet.before(input::handle_input_system),
@@ -686,8 +688,10 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
             text_input::bazaar_mode_sync_system,
             text_input::event_map_sync_system,
             input::handle_input_system,
-            text_input::text_input_system,
+            text_input::text_input_system
+                .in_set(text_input::provider_menu::NativeProviderMenuSet::Dispatch),
             text_input::mouse_nav_dispatch_system
+                .in_set(text_input::provider_menu::NativeProviderMenuSet::Dispatch)
                 .after(kuluu_render::hud::menu::refresh_dynamic_menu_rows)
                 .before(kuluu_render::hud::equipment_screen::EquipmentListSet),
             input::dispatch_target_change_system,
