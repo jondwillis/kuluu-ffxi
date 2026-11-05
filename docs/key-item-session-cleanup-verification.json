@@ -1,0 +1,157 @@
+{
+  "bead": "kuluu-next-3twh",
+  "parent": "kuluu-next-7m8.33",
+  "classification": "Verified native character-session lifecycle correction. No general reference-fidelity claim.",
+  "before": "docs/key-item-character-isolation.json at d0a0e15 preserves the failed84cb9cb replay.",
+  "implementation": {
+    "owner": "Existing KeyItemsUiPlugin",
+    "change": "OnExit(InGame) closes KeyItemCategories,KeyItems,KeyItemExamine and KeyItemDetail navigation to World.",
+    "preserved": "Viewed-ID drain,zone cleanup policy,unrelated menus,optional omission,existing scheduling and one command sender.",
+    "architecture": "No ownership migration. Presentation extraction7m8.30.4 remains separate.",
+    "source_manifest": "artifacts/key-item-session-cleanup-20261105/source-manifest.json",
+    "source_sha256": {
+      "kuluu/src/view_native/key_drive.rs": "54ed7e8fdcaf030be39c4b763d2a97b04c5ad2abb5dc1095013ed8aea1ddff8f",
+      "kuluu/src/view_native/screenshot.rs": "d15091a634f56716b6632967a09bcd9fe0a1b3bf0d5d654ea6a0eba879e51088",
+      "kuluu/src/view_native/diagnostics_plugins.rs": "22eeded95ce3d715e491ddccfc5a6504ef1de8113ed27f16b53b2388d2b0536c",
+      "kuluu/src/view_native/launcher_ui/mod.rs": "5f88ca5bbfc8142a0e9bdf1326ae15059be113940a63e8b11ff9c1b7333a4e1b",
+      "kuluu/src/view_native/mod.rs": "57c1f32beb53b1144498cea96bb60e01edb556751e131db6024d18e60eda23d1",
+      "kuluu/src/view_native/input.rs": "161540cd3d97fda53dd03383845bd570cb59552c5162452ed8f87acfc7dc6ec6",
+      "kuluu-session/src/fishing.rs": "de1f2bfa83cde648266f931bedda47fc2a748c5b6c7d668a7179ecbb9e6efee2",
+      "kuluu-session/src/reactor.rs": "35c4f5f4e3cb09a60a1fc111362b0df2e5d0ffce0e146c5282e00e15e055ba0a",
+      "kuluu-session/src/reactor/tests.rs": "97f5cddaf504a242c488315e51a7d73cd948f099fa2f55ef56b77a8b67970651",
+      "ffxi-proto/src/decode/fishing.rs": "ebcc1da5ec3d39f31fb8d12742bd61a72d071aec0f12a9f3c21b6f07a38d17e0",
+      "kuluu-session/Cargo.toml": "3e54cc22d0ff312ff96666d5cb0a91a8ae0b4ef7f30c3a38f0d432283b7f9014",
+      "kuluu/src/view_native/key_items.rs": "1756a9a60411bfd4e670a5bdff6ad5042d04dc90b02d923f0eaa4a7437d6ff0b"
+    },
+    "private_base": "9bda1165e383f6e31e27aa88f464d92262a66c74",
+    "main_base": "d0a0e15",
+    "binary_sha256": "6021c20babeadf6577a095d7b6934516ccab687721c0105f3071b86c5fb9cba2",
+    "comment_review": "Reviewed authored terminal-cleanup contract and changed tests. Preserved unrelated attribution and verification caveats."
+  },
+  "checks": {
+    "focused_keyitems": 15,
+    "complete_native_library": 914,
+    "strict_clippy": "passed -D warnings",
+    "native_build": "passed",
+    "commands": "scripts/cargo.py;CARGO_INCREMENTAL=0;existing target/idx-check;retained private checkout",
+    "logs": "artifacts/key-item-session-cleanup-20261105/"
+  },
+  "native": {
+    "evidence": "artifacts/input-acceptance-20261105/keyitems/isolation-native-v3",
+    "settings": "Muted,baseline menus,retail DATs,private Low graphics;1280x720logical/2560x1440physical. Exact settings in provenance.json.",
+    "accounts": [
+      {
+        "charid": 3,
+        "accid": 1001,
+        "character": "Cleanup",
+        "item": 1738
+      },
+      {
+        "charid": 6,
+        "accid": 1003,
+        "character": "Readability",
+        "item": 1739
+      }
+    ],
+    "setup": "Temporary distinct one-item blobs and GM5. SQL/GM are LSB fixture setup,not ordinary game input.",
+    "ordered_case": [
+      "Cleanup unseenwarrior list,Yes,detail",
+      "ReqLogout LogoutOn with warrior detail open",
+      "Same process returns characterlist;Escape to Login",
+      "Private credentials entered through native launcher widgets;Readability selected",
+      "Readability enters world without oldKeyItems navigation before freshgameinput",
+      "Observed-root recovery;categories,Permanent,unseenmonk,Yes,detail,Escape",
+      "Normal shutdown;exactstate andinventoryrestoration"
+    ],
+    "initial_b_snapshot": {
+      "type": "key_items_updated",
+      "table_index": 3,
+      "ids": [
+        1739
+      ],
+      "seen_ids": [],
+      "at": 237.71677950001322
+    },
+    "result": {
+      "navigation": "passed:08-readability-world.png has no menus",
+      "isolation": "passed:only1739,seenempty beforeownexamine;no1738 or oldmarkseen",
+      "own_seen": "passed:exactB byte4730to8,Ablobunchanged",
+      "queued": 1,
+      "sent": 1,
+      "counts_basis": "Session logs,semantic snapshots and DB readback;not raw wire packet counting",
+      "persisted_deltas": {
+        "3": [],
+        "6": [
+          {
+            "byte": 473,
+            "before": 0,
+            "after": 8
+          }
+        ]
+      }
+    },
+    "inspected_frames": {
+      "01-cleanup-permanent.png": "a889ce374eb8cecc9a2fc3917bf67162db2539646c3ad5e1573a7a018b4c1cd9",
+      "02-cleanup-detail.png": "20f58bc6d37b4bc429d3c3b817c0cdb4c5417b627a5187d7bffedaf6d4435d08",
+      "03-cleanup-logout.png": "2b599c549acc72018a42cd2ae8cd3ae173f7481744617e4e797b10cf31d00598",
+      "04-login.png": "20dc697c1ef3f0d861e83a0f2d0fcfb6e5b0e84da46636037c74e49f6aaa1c8e",
+      "07-readability-char-list.png": "2e9bf111d7052a1ef68d8d6d0ffd70eab877817b6704573428c62d41ba40f2c8",
+      "08-readability-world.png": "dba3b281207ea25662091580da85a4f9b8256a0768918b2bc5dea35011aeeab3",
+      "13-readability-categories.png": "f0501eaeeffb571cac47c62d830373bceee75ee23dec6b40ba7f43333431293e",
+      "14-readability-permanent-observed.png": "91c52f45270d8d211a2e7526e6e28842948ab8e49fc7b77453ea56e677639067",
+      "15-readability-detail-observed.png": "f631601950eda2ef55c8d777480b825640e6cad01b9809ccaaec4f8b060182bb",
+      "16-readability-seen-observed.png": "a8078fae891c788ce1f6f08b769327ba8ba31d6c2d7dcbc2cbe02921560c055d"
+    },
+    "excluded_frames": {
+      "09-readability-permanent.png": "Actually Macro submenu:fixed recipe reused retained rootcursor.",
+      "10-readability-detail.png": "Actually Macro book context. No textedit/delete/confirm submitted.",
+      "interpretation": "Names record intended steps. Observed recovery11/12 and actualmonk14-16 replace those steps;rawframes retained."
+    },
+    "cleanup": {
+      "pid": 85696,
+      "exit_code": 0,
+      "exact_pid_absent": true,
+      "both_states_exactly_restored": true,
+      "inventories_unchanged": true,
+      "resources_retained": false
+    }
+  },
+  "reference": {
+    "evidence": "artifacts/input-acceptance-20261105/keyitems/isolation-reference",
+    "identity": {
+      "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+      "local_source_changes": "",
+      "reference_binary_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+      "game_FFXiMain_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+      "character": "Readability",
+      "account_id": 1003,
+      "char_id": 6,
+      "control_port": 54300,
+      "muted": true,
+      "profile": "baseline",
+      "scenario": "Readability owns only unseen monk1739,matching native isolation B fixture. Observe list,confirm,detail,closed seen state. Launcher account-switch path is native-only and not attributed to original game. Normal shutdown and exact keyitems/GM/pose restore;inventory unchanged.",
+      "pid": 78218,
+      "exit_code": 0,
+      "remaining_pid": null
+    },
+    "effective_getters_matched": 36,
+    "generated_profile_live_verified": false,
+    "effective_verification": "Runtime getters independently matched baseline;fresh frames inspected. Emptyoverrides,known nonoriginal effects disabled,retail DATs,muted.",
+    "result": "Onlymonk unseen;Yesdefault;monkdescription;Escseenmarker;exactbyte4730to8. Native identity/examine/persistence functionally matches.",
+    "cleanup": {
+      "pid": 78218,
+      "exit0": true,
+      "exact_pid_absent": true,
+      "state_restored": true,
+      "inventory_unchanged": true
+    }
+  },
+  "limits": [
+    "Native launcher account switching has no asserted reference counterpart.",
+    "Reference same-process account switch or logout with detail open was not observed.",
+    "ReferenceGM0/nativeGM5;only itemownership/examine/persistence are compared.",
+    "Native markerart,paneplacement,font/wrapping and clippedmonkdescription remain separate7m8.30.4 acceptance.",
+    "Rootcursorretention,exacttiming/rawpackets,physicalHID and other feature lifecycles remain outside this correction.",
+    "Parent7m8.33 remains open."
+  ]
+}

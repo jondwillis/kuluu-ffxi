@@ -42,7 +42,7 @@ impl Plugin for KeyItemsUiPlugin {
             )
             .add_systems(
                 OnExit(AppPhase::InGame),
-                (drain_key_items_viewed, close_key_item_panes),
+                (drain_key_items_viewed, close_key_item_navigation),
             );
     }
 }
@@ -54,12 +54,19 @@ fn is_key_item_pane(kind: MenuKind) -> bool {
     )
 }
 
-/// Drops an open examine confirm or detail pane; the list level below stays.
-pub fn close_key_item_panes(mut mode: ResMut<InputMode>) {
-    if let InputMode::Menu(stack) = &mut *mode {
-        if stack.levels.iter().any(|l| is_key_item_pane(l.kind)) {
-            stack.levels.retain(|l| !is_key_item_pane(l.kind));
-        }
+/// Ends key-item navigation with its character session, including category and list parents.
+pub fn close_key_item_navigation(mut mode: ResMut<InputMode>) {
+    let InputMode::Menu(stack) = &*mode else { return };
+    if stack.levels.iter().any(|level| {
+        matches!(
+            level.kind,
+            MenuKind::KeyItemCategories
+                | MenuKind::KeyItems { .. }
+                | MenuKind::KeyItemExamine { .. }
+                | MenuKind::KeyItemDetail { .. }
+        )
+    }) {
+        *mode = InputMode::World;
     }
 }
 
@@ -317,7 +324,7 @@ mod tests {
     }
 
     #[test]
-    fn zone_change_closes_the_menu_stack_and_logout_removes_examine_panes() {
+    fn zone_change_and_logout_close_key_item_navigation() {
         let (mut app, _rx) = phased_app(true);
         let detail = [MenuKind::Root, MenuKind::KeyItems { section: None }, MenuKind::KeyItemDetail { id: 5 }];
         let kinds = |app: &App| match app.world().resource::<InputMode>() {
@@ -342,7 +349,50 @@ mod tests {
             .resource_mut::<NextState<AppPhase>>()
             .set(AppPhase::Launcher);
         app.update();
-        assert_eq!(kinds(&app), [MenuKind::Root, MenuKind::KeyItems { section: None }]);
+        assert!(matches!(app.world().resource::<InputMode>(), InputMode::World));
+    }
+
+    #[test]
+    fn terminal_cleanup_covers_key_item_parents_and_respects_plugin_omission() {
+        for with_plugin in [false, true] {
+            for (kind, key_items) in [
+                (MenuKind::KeyItemCategories, true),
+                (MenuKind::KeyItems { section: None }, true),
+                (MenuKind::KeyItems { section: Some(1) }, true),
+                (MenuKind::KeyItemExamine { id: 1738 }, true),
+                (MenuKind::KeyItemDetail { id: 1738 }, true),
+                (MenuKind::Root, false),
+                (MenuKind::Items, false),
+            ] {
+                let (mut app, mut rx) = phased_app(with_plugin);
+                let levels = [MenuKind::Root, kind];
+                set_menu(&mut app, &levels);
+                app.update();
+                app.world_mut()
+                    .resource_mut::<NextState<AppPhase>>()
+                    .set(AppPhase::Launcher);
+                app.update();
+                let cleared = with_plugin && key_items;
+                assert_eq!(
+                    matches!(app.world().resource::<InputMode>(), InputMode::World),
+                    cleared,
+                    "with_plugin={with_plugin}, kind={kind:?}",
+                );
+                if !cleared {
+                    let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+                        panic!("unowned navigation must remain unchanged");
+                    };
+                    assert_eq!(
+                        stack.levels.iter().map(|level| level.kind).collect::<Vec<_>>(),
+                        levels,
+                    );
+                }
+                assert!(sent(&mut rx).is_empty());
+                if with_plugin {
+                    assert!(pending(&app).is_empty());
+                }
+            }
+        }
     }
 
     #[test]
@@ -435,13 +485,7 @@ mod tests {
             .set(AppPhase::Launcher);
         app.update();
         assert!(pending(&app).is_empty());
-        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
-            panic!("closing the detail must preserve its parent menu");
-        };
-        assert!(!stack
-            .levels
-            .iter()
-            .any(|level| is_key_item_pane(level.kind)));
+        assert!(matches!(app.world().resource::<InputMode>(), InputMode::World));
 
         let (tx, mut new_rx) = tokio::sync::mpsc::channel(4);
         app.insert_resource(CommandTx(tx));
@@ -455,6 +499,7 @@ mod tests {
             .resource_mut::<NextState<AppPhase>>()
             .set(AppPhase::InGame);
         app.update();
+        assert!(matches!(app.world().resource::<InputMode>(), InputMode::World));
         assert!(sent(&mut new_rx).is_empty());
         assert!(pending(&app).is_empty());
 
