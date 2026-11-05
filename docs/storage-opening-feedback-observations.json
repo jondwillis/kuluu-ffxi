@@ -1,0 +1,37 @@
+{
+  "bead": "kuluu-next-zdd.27.8",
+  "actor": "survey-feedback-01a1a8eb",
+  "scope": "Offline original-binary failed Locker access callback and its directly referenced local message path. No clients or production changes.",
+  "identities": {
+    "original_dll_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+    "unpacked_dll_sha256": "5c6c462ba3d316c0980687fc4264f58afcd344b3cadf2e4bef3949286c5d5dde"
+  },
+  "verified_semantics": {
+    "trigger": "The original Locker opening callback checks access from the wide Locker bound. On zero access, it switches to browse-only presentation and synchronously emits a local refusal through the original chat path.",
+    "origin": "Local original UI emission. No new incoming text packet is required by this callback path. This does not prove the trial server never duplicates a related message.",
+    "catalog": "Category7, message index182, passed directly from the failed-access callback.",
+    "channel": 123,
+    "exact_text": "You do not currently have access to a Mog Locker.",
+    "local_pipeline": "The local helper supplies channel123, resolves the catalog entry, and calls the original chat ingestion path. That path formats the text and inserts it into local chat-log objects.",
+    "runtime_correlation": "G4 own-house wide access0 produced this exact rendered refusal and mode123. G5 positive wide access31 produced bank composition without this refusal.",
+    "asset": {
+      "file_id": 55646,
+      "path": "ROM/165/70.DAT",
+      "sha256": "461a985be105cfc30a80d5ac3614bfad8b166b6970e556bb6caac3c896190828",
+      "entry": 182,
+      "entry_text_directly_correlated": true,
+      "limit": "The original selector references four locale resource tables. The NA English text correlates with this installed asset; live locale-selector memory was not sampled in this offline audit."
+    },
+    "context_gate": "This refusal belongs to the own-house opening path that reaches the failed-access callback. Outside browse-only composition alone does not trigger it. Do not emit from wide access0 without the house/context gate."
+  },
+  "uncertainty": [
+    "Moogle opening dialogue remains separate and unresolved.",
+    "No fresh passive negative/positive packet capture was performed.",
+    "Exact presentation timing, filtering and duplicate-suppression lifecycle are not measured.",
+    "Original catalog-loader transformation was inspected but not fully emulated; the exact English entry was independently located using the corresponding d_msg header/index and bytewise XOR correspondence."
+  ],
+  "implementation_direction": "ViewHouseMenuPlugin may own this established local refusal intent after authoritative Locker access reconciliation. Publish it once through existing chat presentation, with the captured channel. Keep server message ingestion separate. Do not add another command publisher or synthesize Moogle dialogue. Select client integration through Bevy Plugins and PluginGroups; preserve omission and zone/disconnect cleanup.",
+  "acceptance": "Exact refusal text and channel for the observed own-house accessfalse opening; no refusal for observed accesstrue. Confirm once-per-opening behavior and no duplicate server/local message in later matched native/reference validation. Keep Moogle ownership open.",
+  "raw_research": "Disassembly and resource-address tables remain only in this ignored directory; no binary addresses enter this semantic report.",
+  "provenance": "Hash-identified original callback/message chain plus existing G4 negative and G5 positive runtime captures. Canonical raw research remains ignored and separate."
+}
