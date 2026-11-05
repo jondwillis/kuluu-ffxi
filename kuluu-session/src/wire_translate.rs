@@ -85,6 +85,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
 
         containers: project_containers(s),
         inventory_initial_load_complete: s.inventory.all_loaded,
+        storage_access: s.storage_access.clone(),
 
         stats: s.char_stats.map(char_stats_to_wire),
         bazaar: s.bazaar.as_ref().map(bazaar_to_wire),
@@ -1323,6 +1324,66 @@ mod tests {
         assert_eq!(disconnected.stage, wire::Stage::Disconnected);
         assert!(disconnected.inventory_initial_load_complete);
         assert_eq!(disconnected.containers, before.containers);
+    }
+
+    #[test]
+    fn storage_access_is_acquired_separately_and_invalidated_without_erasing_inventory_cache() {
+        use crate::state::{AgentEvent, InventoryUpdate};
+        let mut state = SessionState::default();
+        let initial = state_to_snapshot(&state);
+        assert!(initial.storage_access.is_none());
+        assert!(initial.mh_2f_unlocked.is_none());
+        state.apply_event(&AgentEvent::InventoryReady);
+        assert!(state_to_snapshot(&state).storage_access.is_none());
+        let facts = wire::StorageAccessFacts {
+            legacy_display_capacities: vec![30, 50, 0, 0, 30, 29],
+            satchel_selectable: true,
+            locker_access: false,
+        };
+        state.apply_event(&AgentEvent::InventoryUpdated {
+            container: 0,
+            update: InventoryUpdate::Capacities {
+                capacities: vec![30, 50, 0, 0, 0, 0],
+            },
+        });
+        assert!(state.apply_event(&AgentEvent::StorageAccessUpdated {
+            facts: facts.clone()
+        }));
+        assert!(!state.apply_event(&AgentEvent::StorageAccessUpdated {
+            facts: facts.clone()
+        }));
+        state.apply_event(&AgentEvent::MogHouse2fUnlockUpdated { unlocked: false });
+        let acquired = state_to_snapshot(&state);
+        assert_eq!(acquired.storage_access, Some(facts.clone()));
+        assert_eq!(acquired.mh_2f_unlocked, Some(false));
+        assert_eq!(acquired.container(4).unwrap().capacity, 0);
+        state.apply_event(&AgentEvent::ZoneChanged {
+            from: Some(230),
+            to: 231,
+            myroom: None,
+            mog_zone_flag: false,
+        });
+        let zoned = state_to_snapshot(&state);
+        assert!(zoned.storage_access.is_none());
+        assert!(zoned.mh_2f_unlocked.is_none());
+        assert!(zoned.inventory_initial_load_complete);
+        assert_eq!(zoned.containers, acquired.containers);
+        state.apply_event(&AgentEvent::StorageAccessUpdated {
+            facts: facts.clone(),
+        });
+        state.apply_event(&AgentEvent::MogHouse2fUnlockUpdated { unlocked: true });
+        assert_eq!(state_to_snapshot(&state).storage_access, Some(facts));
+        state.apply_event(&AgentEvent::Disconnected {
+            reason: "storage acquisition test".into(),
+        });
+        let disconnected = state_to_snapshot(&state);
+        assert!(disconnected.storage_access.is_none());
+        assert!(disconnected.mh_2f_unlocked.is_none());
+        assert!(disconnected.inventory_initial_load_complete);
+        assert_eq!(disconnected.containers, acquired.containers);
+        assert!(!state.apply_event(&AgentEvent::Disconnected {
+            reason: "repeat".into()
+        }));
     }
 
     #[test]

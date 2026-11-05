@@ -119,7 +119,8 @@ use serde::{Deserialize, Serialize};
 // v49: CharFlags.npc_motion preserves the authored NPC motion-family selection.
 // v50: Entity.position_update carries authored arrival timing and packet identity.
 // v51: SceneSnapshot.inventory_initial_load_complete exposes initial inventory stream completion.
-pub const PROTOCOL_VERSION: u32 = 51;
+// v52: SceneSnapshot.storage_access separates observed display capacities and storage access facts.
+pub const PROTOCOL_VERSION: u32 = 52;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1064,9 +1065,8 @@ pub struct SceneSnapshot {
     #[serde(default)]
     pub myroom: Option<MyRoom>,
 
-    /// Whether the Mog House 2nd floor is unlocked (0x055 char sync); gates the
-    /// Mog Safe 2 bag — the server drops moves into it without profile.mhflag
-    /// bit 0x20 (0x029_item_move.cpp validContainers). `None` = not yet known.
+    /// Self actor expansion bit0 from CharSync, used for Safe2 selection.
+    /// Unknown after context loss until a fresh local actor update.
     #[serde(default)]
     pub mh_2f_unlocked: Option<bool>,
 
@@ -1123,6 +1123,19 @@ pub struct SceneSnapshot {
     /// This cached fact does not establish fresh inventory after a zone change or disconnect.
     #[serde(default)]
     pub inventory_initial_load_complete: bool,
+
+    /// Acquisition facts from a valid capacity update; cleared on zone change or disconnect.
+    #[serde(default)]
+    pub storage_access: Option<StorageAccessFacts>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StorageAccessFacts {
+    /// Legacy bounds minus their reserved slot, indexed by container.
+    /// Consumers must establish container-specific display policy independently.
+    pub legacy_display_capacities: Vec<u16>,
+    pub satchel_selectable: bool,
+    pub locker_access: bool,
 }
 
 /// The other player in a trade: server id and act index.
@@ -2377,6 +2390,7 @@ mod tests {
             party_invite: Some("Readability".into()),
             player_trade: PlayerTrade::default(),
             inventory_initial_load_complete: false,
+            storage_access: None,
             diagnostics: Diagnostics {
                 stage: Some(Stage::InZone),
                 blowfish_status: Some(BlowfishStatus::Accepted),
@@ -2650,7 +2664,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 51;
+        const VERSION: u32 = 52;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -3091,6 +3105,7 @@ mod tests {
             "party_invite",
             "player_trade",
             "inventory_initial_load_complete",
+            "storage_access",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
@@ -3150,7 +3165,36 @@ mod tests {
         assert_eq!(legacy.containers, snapshot.containers);
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    #[test]
+    fn storage_access_distinguishes_unknown_and_known_false_across_codecs() {
+        let facts = StorageAccessFacts {
+            legacy_display_capacities: vec![0, 0, 0, 0, 30, 29],
+            satchel_selectable: true,
+            locker_access: false,
+        };
+        let snapshot = SceneSnapshot {
+            storage_access: Some(facts.clone()),
+            ..SceneSnapshot::default()
+        };
+        let bytes = postcard::to_allocvec(&snapshot).unwrap();
+        let decoded: SceneSnapshot = postcard::from_bytes(&bytes).unwrap();
+        assert_eq!(decoded.storage_access, Some(facts.clone()));
+        let mut json = serde_json::to_value(&snapshot).unwrap();
+        assert_eq!(
+            serde_json::from_value::<SceneSnapshot>(json.clone())
+                .unwrap()
+                .storage_access,
+            Some(facts)
+        );
+        json.as_object_mut().unwrap().remove("storage_access");
+        assert!(serde_json::from_value::<SceneSnapshot>(json)
+            .unwrap()
+            .storage_access
+            .is_none());
+        assert!(SceneSnapshot::default().storage_access.is_none());
+    }
+
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     /// Postcard is positional, not self-describing: field ORDER and TYPES are
     /// the wire format. Any reorder/retype (and any append) changes these

@@ -645,6 +645,9 @@ pub struct SessionState {
     #[serde(default)]
     pub mh_2f_unlocked: Option<bool>,
 
+    #[serde(default)]
+    pub storage_access: Option<kuluu_snapshot::StorageAccessFacts>,
+
     /// Job-emote unlock bitfield from s2c 0x11A (bit = job id - 1); `None`
     /// until the server answers a 0x119 EMOTE_LIST request.
     #[serde(default)]
@@ -1702,6 +1705,10 @@ impl SessionState {
 
                 self.myroom = *myroom;
                 self.mog_zone_flag = *mog_zone_flag;
+                // Invalidate access conservatively; reference transition behavior remains unverified.
+                // Legacy inventory caches retain their existing lifecycle.
+                self.storage_access = None;
+                self.mh_2f_unlocked = None;
                 self.sub_area = None;
                 self.voyage = None;
 
@@ -2115,8 +2122,12 @@ impl SessionState {
                     || self.widescan != WidescanList::default()
                     || self.delivery_box != DeliveryBoxState::default()
                     || self.party_invite.is_some()
+                    || self.storage_access.is_some()
+                    || self.mh_2f_unlocked.is_some()
                     || self.cs_mount_armed;
                 self.cs_mount_armed = false;
+                self.storage_access = None;
+                self.mh_2f_unlocked = None;
                 self.party_invite = None;
                 self.delivery_box = DeliveryBoxState::default();
                 self.stage = Stage::Disconnected;
@@ -2705,6 +2716,11 @@ impl SessionState {
                 self.mh_2f_unlocked = Some(*unlocked);
                 changed
             }
+            AgentEvent::StorageAccessUpdated { facts } => {
+                let changed = self.storage_access.as_ref() != Some(facts);
+                self.storage_access = Some(facts.clone());
+                changed
+            }
             AgentEvent::TreasurePoolUpdated { slot } => {
                 self.treasure_pool
                     .resize(ffxi_proto::decode::TREASURE_POOL_SIZE, None);
@@ -3153,6 +3169,9 @@ pub enum AgentEvent {
 
     MogHouse2fUnlockUpdated {
         unlocked: bool,
+    },
+    StorageAccessUpdated {
+        facts: kuluu_snapshot::StorageAccessFacts,
     },
 
     /// A treasure-pool slot was filled or its lot state changed (s2c 0x0D2, and

@@ -1,0 +1,46 @@
+{
+  "bead": "kuluu-next-zdd.27.5",
+  "scope": "Storage acquisition adapter; ViewHouse policy and rendered fidelity remain separate.",
+  "specification": "docs/storage-access-observations.json",
+  "reference_pin": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+  "reference_app_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+  "installed_DLL_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+  "source_sha256": {
+    "ffxi-proto/src/decode/entity.rs": "fcf993bee4b49c3eb29b2d4b7c6c869396599a6356ccd38ecbc262020f566152",
+    "ffxi-proto/src/decode/inventory.rs": "4dcbdc4cc4718979697f1e8b7b4947b179b411d64a8b6eeb650bf27ad6726031",
+    "kuluu-session/src/session/mod.rs": "643f6f316320ee98622a9c2ac8121fd076e33c302a00553a72ba5c3d77d45ad5",
+    "kuluu-session/src/session/tests.rs": "146f30520b59ab14c87cc1a518900abe7e513096917f17c28429c253545974fb",
+    "kuluu-session/src/state.rs": "805553915a9caaf8deca8958c8a12ead9a9eb05b9f90d7f9bf6af29df6b3a223",
+    "kuluu-session/src/state/tests.rs": "3b4ab8c968985f9af4fc1602e9dc8be8dd4a5a98cbe0c037a4542a696256972e",
+    "kuluu-session/src/wire_translate.rs": "c4e0d6f4509a344a8f9ff54c94e308089e43012b1e4497044e5fbf5de12bcc02",
+    "kuluu-snapshot/src/lib.rs": "533ee2aa79810d48606146c9e75bf157f9fd7aaa44e7d4ebd1d69ecba0eb9d6d"
+  },
+  "checks": {
+    "protocol": {
+      "passed": 300
+    },
+    "snapshot": {
+      "passed": 23
+    },
+    "session": {
+      "passed": 680,
+      "existing_ignored": 1
+    },
+    "strict_library_clippy": "passed"
+  },
+  "runtime": {
+    "binary_sha256": "a0327068b7e66116aba895d76c47e95d0385094fa7be45747b50de9861b62138",
+    "outside": "artifacts/view-house-implementation-20261105/native-outside-positive-v2",
+    "inside": "artifacts/view-house-implementation-20261105/native-inside-positive-v2",
+    "observed": "Safe2 and Satchel selectable; outside Locker display30/accessfalse and read-only; inside Locker access true and bank composition.",
+    "cleanup": "Both clients exited normally. All26 character tables restored exactly.",
+    "settings": "Native baseline menus, saved Low graphics, muted,1280x720 logical. Reference baseline36 effective, original fonts, no overlays."
+  },
+  "limits": [
+    "Static bit and boundary checks do not establish live upper-bit or threshold scenarios.",
+    "Zone/disconnect invalidation is conservative native stale-state safety; reference transition behavior remains unverified.",
+    "Protocol52 requires matching wire consumers. Existing normalized capacities and initial inventory cache lifecycle remain unchanged.",
+    "Authored menu art, inventory display order, full pane/text geometry and input fidelity remain open under ViewHouse acceptance.",
+    "Inside capture contains unsolicited pre-driver input; it does not establish ViewHouse as its source."
+  ]
+}

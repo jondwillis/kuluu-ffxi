@@ -902,9 +902,8 @@ pub(super) fn read_name_slot(slot: &[u8]) -> Option<String> {
 pub struct CharSync {
     pub targid: u16,
     pub id: u32,
-    /// MogExpansionFlag: MH second floor unlocked (`mhflag & 0x20`), byte 0x27 of the
-    /// full packet = body 0x23. vendor/server/src/map/packets/char_sync.cpp CCharSyncPacket::CCharSyncPacket.
-    /// `None` when the packet is too short to carry it.
+    /// Expansion bit0, consumed for the local actor's Safe2 selection.
+    /// `None` when the packet does not carry the flag.
     pub mh_2f_unlocked: Option<bool>,
 }
 
@@ -921,7 +920,7 @@ impl CharSync {
         Ok(Self {
             targid: u16::from_le_bytes(body[2..4].try_into().unwrap()),
             id: u32::from_le_bytes(body[4..8].try_into().unwrap()),
-            mh_2f_unlocked: body.get(Self::MH_2F_UNLOCKED_OFFSET).map(|&b| b != 0),
+            mh_2f_unlocked: body.get(Self::MH_2F_UNLOCKED_OFFSET).map(|&b| b & 1 != 0),
         })
     }
 }
@@ -1870,6 +1869,13 @@ mod char_sync_tests {
         buf[CharSync::MH_2F_UNLOCKED_OFFSET] = 1;
         let sync = CharSync::decode(&buf).unwrap();
         assert_eq!(sync.mh_2f_unlocked, Some(true));
+        for (flags, expected) in [(2, false), (0x80, false), (0xFE, false), (0xFF, true)] {
+            buf[CharSync::MH_2F_UNLOCKED_OFFSET] = flags;
+            assert_eq!(
+                CharSync::decode(&buf).unwrap().mh_2f_unlocked,
+                Some(expected)
+            );
+        }
     }
 }
 

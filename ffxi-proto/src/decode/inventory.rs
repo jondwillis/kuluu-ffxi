@@ -3,6 +3,10 @@ use super::*;
 #[derive(Debug, Clone, Copy)]
 pub struct ItemMax {
     pub capacities: [u16; Self::CONTAINER_COUNT],
+    /// Legacy bounds with the reserved slot removed, independent of normalized capacity selection.
+    pub legacy_display_capacities: [u16; Self::CONTAINER_COUNT],
+    pub satchel_selectable: bool,
+    pub locker_access: bool,
 }
 
 impl ItemMax {
@@ -33,7 +37,14 @@ impl ItemMax {
             };
             *cap = raw.saturating_sub(1);
         }
-        Ok(Self { capacities })
+        let legacy_display_capacities =
+            std::array::from_fn(|i| u16::from(body[i]).saturating_sub(1));
+        Ok(Self {
+            capacities,
+            legacy_display_capacities,
+            satchel_selectable: body[crate::map::container::LOC_MOGSATCHEL as usize] >= 30,
+            locker_access: wide_at(crate::map::container::LOC_MOGLOCKER as usize) > 0,
+        })
     }
 }
 
@@ -296,6 +307,39 @@ mod item_tests {
             ItemMax::decode(&buf),
             Err(DecodeError::Truncated(96, _))
         ));
+    }
+
+    #[test]
+    fn storage_predicates_preserve_legacy_display_and_wide_zero_one_distinction() {
+        use crate::map::container::{LOC_MOGLOCKER, LOC_MOGSATCHEL};
+        for (wide, access) in [(0u16, false), (1, true), (31, true)] {
+            let mut body = vec![0; ItemMax::SIZE];
+            body[LOC_MOGLOCKER as usize] = 31;
+            body[0] = 31;
+            body[32..34].copy_from_slice(&31u16.to_le_bytes());
+            let offset = 32 + usize::from(LOC_MOGLOCKER) * 2;
+            body[offset..offset + 2].copy_from_slice(&wide.to_le_bytes());
+            let decoded = ItemMax::decode(&body).unwrap();
+            assert_eq!(
+                decoded.legacy_display_capacities[LOC_MOGLOCKER as usize],
+                30
+            );
+            assert_eq!(decoded.locker_access, access);
+            assert_eq!(
+                decoded.capacities[LOC_MOGLOCKER as usize],
+                wide.saturating_sub(1)
+            );
+        }
+        for bound in [0u8, 1, 29, 30, 31, 255] {
+            let mut body = vec![0; ItemMax::SIZE];
+            body[LOC_MOGSATCHEL as usize] = bound;
+            let decoded = ItemMax::decode(&body).unwrap();
+            assert_eq!(decoded.satchel_selectable, bound >= 30);
+            assert_eq!(
+                decoded.legacy_display_capacities[LOC_MOGSATCHEL as usize],
+                u16::from(bound).saturating_sub(1)
+            );
+        }
     }
 
     #[test]

@@ -5126,6 +5126,30 @@ fn bag_capacity_line_is_devhud_only() {
     assert!(lines[0].text.is_ascii(), "{}", lines[0].text);
 }
 
+#[test]
+fn item_max_publishes_storage_facts_without_replacing_normalized_capacities() {
+    let mut body = vec![0; 96];
+    body[0] = 31;
+    body[4] = 31;
+    body[5] = 30;
+    body[32..34].copy_from_slice(&31u16.to_le_bytes());
+    let mut state = crate::state::SessionState::default();
+    for event in sub_packet_events(ffxi_proto::map::s2c::ITEM_MAX, &body) {
+        state.apply_event(&event);
+    }
+    assert_eq!(state.inventory.containers[&0].capacity, 30);
+    assert_eq!(state.inventory.containers[&4].capacity, 0);
+    let facts = state.storage_access.unwrap();
+    assert_eq!(facts.legacy_display_capacities[4], 30);
+    assert!(facts.satchel_selectable);
+    assert!(!facts.locker_access);
+    assert!(
+        !sub_packet_events(ffxi_proto::map::s2c::ITEM_MAX, &body[..95])
+            .iter()
+            .any(|event| matches!(event, AgentEvent::StorageAccessUpdated { .. }))
+    );
+}
+
 /// A frame with a speaker resolves to that entity's name; a speakerless frame
 /// gets a blank header (retail's no-speaker lines); an unresolvable index
 /// prints retail's missing-entity marker rather than guessing the trigger NPC.

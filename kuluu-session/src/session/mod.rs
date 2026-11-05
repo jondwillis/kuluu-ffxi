@@ -1035,6 +1035,7 @@ fn handle_sub_packet(
                     })
                 });
                 mog.mog_zone_flag = login.myroom.is_some_and(|m| m.mog_zone_flag != 0);
+                mog.mh_2f_unlocked = None;
                 if let Some(ev) = login.zone_in_event {
                     tracing::info!(
                         event_id = ev.event_para,
@@ -2202,6 +2203,13 @@ fn handle_sub_packet(
                     },
                 });
                 mog.container_caps = Some(m.capacities);
+                let _ = event_tx.send(AgentEvent::StorageAccessUpdated {
+                    facts: kuluu_snapshot::StorageAccessFacts {
+                        legacy_display_capacities: m.legacy_display_capacities.to_vec(),
+                        satchel_selectable: m.satchel_selectable,
+                        locker_access: m.locker_access,
+                    },
+                });
                 let _ = event_tx.send(AgentEvent::InventoryUpdated {
                     container: 0,
                     update: InventoryUpdate::Capacities {
