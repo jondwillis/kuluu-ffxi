@@ -288,11 +288,12 @@
     "First numerical replay used2e1a42f andpassed;final correction9efc0bae has separate final128/130 evidence. No mixed-binary completion claim."
   ],
   "cleanup": {
-    "initial_and_final_native_fixtures": "Three normal exits;five tracked snapshot pairs restored per fixture.",
-    "startup": "Both temporary startup files restored to original SHA15dac1ab;all trial accounts offline.",
+    "initial_and_final_native_fixtures": "Four normal exits;five tracked snapshot pairs restored per fixture.",
+    "startup": "Three temporary startup files restored to original SHA15dac1ab;all trial accounts offline.",
     "final_client_pids_absent": [
       81574,
-      88566
+      88566,
+      3079
     ],
     "temporary_keybinds_removed": true,
     "private_source_checkout": "Retained for subsequent milestone checks;no active client/build/server reservation."
@@ -300,5 +301,15 @@
   "evidence": {
     "path": "artifacts/fishing-recovery-implementation-20261105/validation-final.json",
     "sha256": "ec6714d17e3bbaad167158e07ca626363d4c032c9efc0384f850077131c614a1"
+  },
+  "post_cancel_root_check": {
+    "scope": "native-only input resilience",
+    "status": "passed",
+    "observed": "Genuine bite and reel response,cancel and idle phase;physical Minus opens visible Commands1/2 root onStatus;Escape closes it. Both frames inspected.",
+    "prior_helper_limit": "Earlier root-open/root-close labels usedEscape and showedworld. They provide no root-opening acceptance. Newdriver uses - which key-drive maps to physicalMinus.",
+    "evidence": {
+      "path": "artifacts/fishing-recovery-implementation-20261105/root-check/validation.json",
+      "sha256": "000a8a8c5188b2fe89a0888b41e7d65af85c6e3fc15a583fdcd23ebde08bdb68"
+    }
   }
 }

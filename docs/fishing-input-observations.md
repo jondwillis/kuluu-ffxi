@@ -607,8 +607,8 @@ One existing session test remained ignored.
 Strict session/native Clippy and the native build passed.
 Exact tests cover signed arithmetic, fractional carry, capped stalls, neutral expiry, scoring order, confirmation priority, and abort cleanup.
 
-All three native fixture scopes exited normally and restored their five tracked character snapshots.
-Both temporary server-setting scopes restored the original file bytes, and temporary keybinds were removed.
+All four native fixture scopes exited normally and restored their five tracked character snapshots.
+All three temporary server-setting scopes restored the original file bytes, and temporary keybinds were removed.
 The final two client processes were absent, and every trial account was offline.
 No client, driver, port, account, build process, or server mutation remains reserved.
 The isolated source checkout remains available for subsequent milestone checks.
@@ -616,3 +616,10 @@ The isolated source checkout remains available for subsequent milestone checks.
 The [correction report](fishing-recovery-verification.json) records identities, source hashes, comparison details, evidence, and limits.
 This closes scoped recovery acceptance, rather than complete fishing fidelity.
 Negative-parameter live trials, original clock phase, full prompt scoring, presentation, and broader lifecycle/architecture acceptance remain open.
+
+
+The earlier root-named frames used Escape and showed the world; their labels do not establish menu usability.
+A separate trial on the unchanged final binary repeated genuine bite, reel response, cancellation, and idle.
+Physical Minus opened the visible Commands root on Status; Escape then closed it.
+Both frames were inspected, and that fourth native scope restored its snapshots and temporary server setting.
+This verifies native post-cancel input resilience, without asserting new reference geometry or binding-origin evidence.
