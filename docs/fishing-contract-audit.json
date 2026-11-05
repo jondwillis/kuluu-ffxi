@@ -295,13 +295,17 @@
         "FishPacket"
       ],
       "native_contract": "Field comments assign initial/max stamina and biased regeneration semantics.",
-      "verdict": "unverified",
-      "canonical_coverage": "A reference Fish bar shortens after matching keypad input.",
-      "unresolved": "No direct numerical parameter-to-stamina or regen-rate comparison.",
+      "verdict": "partial",
+      "canonical_coverage": "Identified original initializer zero-extends incoming stamina to maximum/current and subtracts128 from unsigned incoming regeneration into signed state. Genuine128/130 trials match maximum and intuition and show corresponding released-key recovery.",
+      "unresolved": "Native correction, negative-parameter live coverage, timer phase and complete packet field acceptance remain open.",
       "linked_beads": [
         "kuluu-next-dwfc.2"
       ],
-      "evidence_ids": []
+      "evidence_ids": [
+        "recovery_live",
+        "recovery_binary_contract",
+        "recovery_specification"
+      ]
     },
     {
       "id": "fishing.packet-arrow-parameters",
@@ -874,15 +878,18 @@
       ],
       "native_contract": "For positive HP, regeneration is max(regen - 128, 0) per second, capped at starting stamina. Zero HP stays frozen pending manual confirmation.",
       "verdict": "mismatch",
-      "canonical_coverage": "Genuine released-key trials: regeneration 128 stays at 1317/2037 for 120 host frames. Regeneration 130 gains 438 in about 3.594 seconds before capping at 3100. This differs from native two-per-second recovery. No new input-layout parity or general numerical formula is established.",
-      "unresolved": "Resolve original-binary timebase, signed regeneration, rounding, and clamp semantics before a replacement specification. Verify matched native parameter classes after correction. Host render-frame count is not the original simulation tick.",
+      "canonical_coverage": "Released-key trials establish the 128/130 mismatch. Identified original-binary research establishes signed regeneration-minus128, elapsed60Hz ticks capped at4, zero-entry guard, score-before-recovery ordering and integer bounds.",
+      "unresolved": "Implementation and paired native recovery remain open in f5dh. Original clock phase, negative-parameter live coverage, long stalls and all platform branches are not verified.",
       "linked_beads": [
-        "kuluu-next-dwfc.2"
+        "kuluu-next-dwfc.2",
+        "kuluu-next-f5dh"
       ],
       "evidence_ids": [
         "confirm_reference",
         "recovery_samples",
-        "recovery_live"
+        "recovery_live",
+        "recovery_binary_contract",
+        "recovery_specification"
       ]
     },
     {
@@ -911,13 +918,18 @@
         "resolve_arrow"
       ],
       "native_contract": "Wrong direction or expiry adds arrow_regen,capped at stamina.",
-      "verdict": "unverified",
-      "canonical_coverage": "No matched wrong-direction/late-response probe.",
-      "unresolved": "Exact miss behavior,HP recovery,cap and timing unknown.",
+      "verdict": "partial",
+      "canonical_coverage": "Original equal-counter prompt branch adds no directional penalty. Genuine released-key regeneration128 trial stays1317/2037 for120hostframes while prompt presentation progresses. Wrong-direction magnitude and golden adjustment remain unverified live.",
+      "unresolved": "Correct native neutral-expiry/wrong-response conflation in f5dh. Full held-input scoring,late/wrong direction,magnitude,golden adjustment and timing remain open.",
       "linked_beads": [
-        "kuluu-next-dwfc.2"
+        "kuluu-next-dwfc.2",
+        "kuluu-next-f5dh"
       ],
-      "evidence_ids": []
+      "evidence_ids": [
+        "recovery_live",
+        "recovery_binary_contract",
+        "recovery_specification"
+      ]
     },
     {
       "id": "fishing.golden-rule",
@@ -1088,11 +1100,13 @@
     "cancel_native": "artifacts/fishing-confirm-implementation-20261105/native-v4/validation.json",
     "confirm_comparison": "artifacts/fishing-confirm-implementation-20261105/comparison.json",
     "recovery_samples": "docs/fishing-recovery-observations.json",
-    "recovery_live": "docs/fishing-recovery-live-observations.json"
+    "recovery_live": "docs/fishing-recovery-live-observations.json",
+    "recovery_binary_contract": "artifacts/fishing-recovery-research-20261105/contract.json",
+    "recovery_specification": "docs/fishing-recovery-arithmetic.md"
   },
   "unclaimed_quantitative_acceptance": "No formula,time,pixel,probability,packet-count or all-race tolerance is claimed. Define measurement and tolerance before future corresponding implementation. Settled target outcomes use exact presence/identity requirements already recorded.",
   "architecture": "Retain pure FishingMachine/protocol. Existing FishingInputPlugin owns manual integration. Command/eligibility/presentation extraction remains7m8.30.7,7m8.9.17,7m8.9.13;selectable PluginGroups,SystemSets,oneexclusiveowner,omission,missingprovider and lifecycle checks required.",
-  "next_observation": "Released-key recovery traces now cover genuine regeneration 128 and 130 fights. Resolve timebase and signed/clamp semantics through the identified original-binary research boundary before implementation. The live report records omitted fresh keyboard-layout readback and other coverage limits.",
+  "next_observation": "Implement the recorded f5dh recovery specification in a later implementation session, then verify genuine native128/130 released-key trials. Broader numerical, prompt, lifecycle and architectural contracts remain open.",
   "data_guard_result": {
     "tests_passed": 7,
     "skipped": 0,
