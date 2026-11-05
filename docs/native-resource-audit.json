@@ -45,7 +45,8 @@
       "No equivalent high/custom comparison; cannot attribute a reduction from reported250percent.",
       "Delivered FPS/frame-time not measured; requests acknowledged only.",
       "Short exploratory windows; no general performance conclusion.",
-      "Two-second sample mostly contains waiting leaf stacks; not a useful CPU-hotspot attribution."
+      "Two-second sample mostly contains waiting leaf stacks; not a useful CPU-hotspot attribution.",
+      "R2 source trace: agent SetFps updates session target_fps only; no native renderer consumer was found. R1 acknowledged requests did not prove cap changes."
     ]
   },
   "evidence": "artifacts/resource-audit-20261105/R1-native",
@@ -76,17 +77,76 @@
     {
       "url": "https://nnethercote.github.io/perf-book/build-configuration.html",
       "finding": "Measure build configuration tradeoffs; current dependency optimization is already enabled."
+    },
+    {
+      "url": "https://github.com/mstange/samply",
+      "finding": "macOS samples include on-CPU and off-CPU states. Filter or weight active CPU work before attributing hotspots; keep profiles local unless explicitly uploaded."
     }
   ],
   "next_measurement": {
-    "priority": "First resolve delivered FPS and CPU hotspots in a matched scene.",
+    "priority": "Resolve effective native limiter ownership/readback and profiler attachment before further cap or algorithm comparisons.",
     "predefined_comparison": "Same executable, account, pose, viewport/DPI, focus and active-client count; no concurrent builds. Warm assets; record frame-time and processCPU over repeated windows. Compare saved and minimal settings separately from cap changes.",
     "acceptance": "Report ranges and uncontrolled drift. Do not claim an improvement unless repeat differences exceed baseline variability. Keep session/timer/input correctness acceptance separate.",
     "candidates_only": [
       "Own-crate optimization vs release after identifying workload.",
       "Focus-aware render cadence with independent simulation cadence.",
       "Optional3D PluginGroup omission for nonvisual checks.",
-      "Measured ECS scheduling, change detection and allocation hotspots."
+      "Measured ECS scheduling, change detection and allocation hotspots.",
+      "Trace idle Mesh Added/Modified event producers and extraction work after a useful CPU profile confirms relevance."
     ]
+  },
+  "r2": {
+    "scope": "Unchanged R1 executable, hidden stationary Commands scene and isolated Minimum settings. Acknowledged quiet window; no concurrent builds or other clients.",
+    "evidence": "artifacts/resource-audit-20261105/R2-native",
+    "pid": 50016,
+    "settings": "Fresh private HOME recorded in runtime-home.txt; effective-graphics.json retained Minimum and persisted30FPS.",
+    "main_frame_measurement": "Existing perf logger counts main-loop updates over five-second periods using Time<Real>. This does not measure physical display presentation.",
+    "snapshot_request_phases": [
+      {
+        "requested_agent_fps": 30,
+        "cpu_percent": 92.2,
+        "one_second_cpu_range": [
+          88.5,
+          99.0
+        ],
+        "main_fps_range": [
+          29.3,
+          29.3
+        ]
+      },
+      {
+        "requested_agent_fps": 60,
+        "cpu_percent": 79.4,
+        "one_second_cpu_range": [
+          66.3,
+          86.8
+        ],
+        "main_fps_range": [
+          29.2,
+          29.2
+        ]
+      },
+      {
+        "requested_agent_fps": 30,
+        "cpu_percent": 80.0,
+        "one_second_cpu_range": [
+          64.9,
+          87.5
+        ],
+        "main_fps_range": [
+          29.2,
+          29.3
+        ]
+      }
+    ],
+    "phase_seconds": 20,
+    "settling_seconds": 7,
+    "interpretation": "All three phases retained about29FPS. Agent SetFps changes session data; no native limiter consumer was found. The CPU differences cannot establish a frame-cap effect.",
+    "native_command_attempts": "Single-slash /fps was rejected and suggested //fps. Double-slash attempts changed the diagnostic baseline value, but average main FPS remained about29.2. No inspected limiter readback established effective60FPS. The later world/menu mismatch also excludes those CPU windows from controlled comparison.",
+    "profiler": "samply0.13.1 attach with duration15s produced no output after about50s. Interrupted only that profiler; exact PID absent. No permission or signing changes. xctrace is unavailable in the installed developer tools.",
+    "asset_events": "Three clean summaries per phase reported1850-1868 Mesh Added/Modified events per five seconds. These counters include modifications, so they do not prove allocation churn or a CPU hotspot.",
+    "cleanup": "Normal client exit0; exact PID absent; account1003 offline; character state, inventory and global graphics unchanged. Private wrapper/socket removed.",
+    "remaining": "Effective limiter/cadence diagnostics, useful CPU profile, matched saved-versus-minimal settings, focus modes, multiple clients and identified build-profile comparisons remain open.",
+    "followup": "kuluu-next-t9qt.2"
   }
 }
