@@ -1,0 +1,128 @@
+{
+  "batch": "G7A/G7B",
+  "bead": "kuluu-next-zdd.27.7",
+  "scope": "Fresh outside storage selector and Options art; same-session Items/storage inventory order. No sorting, item activation, fixture mutation or production implementation.",
+  "identity": {
+    "pin": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "local_changes": "",
+    "app_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+    "installed_DLL_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+    "exact_pid_absent": true,
+    "scope": "No fixture or restoration writes; normalexit0/accountoffline/stateinventory unchanged in identity.json."
+  },
+  "resources": "Readability account1003/char6; localtrial3177d4f6aeff; control54379; sole survey-01a1a8eb driver. PID24753; acknowledged reservation and release in kie1.",
+  "settings": "Fresh baseline36 effective getters and1280x720 frame inspected. Original fonts, empty overrides, no autoload, required control adapter.",
+  "evidence": "artifacts/gameplay-breadth-20261105/G7B-reference; original PNGs, draw logs, actions.jsonl, effective-settings.json and identity files.",
+  "assets": {
+    "file_id": 39542,
+    "path": "ROM/119/51.DAT",
+    "sha256": "04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d",
+    "mapping": "Existing equipment-audit ui-catalog and caption asset hashes revalidated against current installed files. All five retained hashes match.",
+    "bar": "Observed64x64 texture UV rectangles exactly match menu buttonto components in the catalog. Source rectangles: left[16,0,48,16], right[0,16,40,16].",
+    "reuse": "comwin frame0 parts1/2 provide these source rectangles. Actual storage runtime element/frame selection is not identified; do not claim it uses comwin0. keytops3 frame48 has a15-pixel-high variant, which differs from the observed16-pixel bar.",
+    "captions": "All32 tested option-caption glyph UV rectangles uniquely matched font font among textures represented in the retained catalog. This is UV-correspondence evidence; runtime resource-pointer identity and whole-string frame ownership remain unresolved. Do not synthesize storage labels from unrelated command caption frames."
+  },
+  "bar_contract": {
+    "geometry": "Combined width88,height16. Options resting left1167.5; Auto top69.5, Manual85.5, Switch101.5. Selected bar shifts(-1,-1). Shadow shifts(+2,+2) from resting position.",
+    "argb": {
+      "normal": "a9616180",
+      "selected": "a9613c20",
+      "shadow": "a9010101",
+      "disabled_normal": "61616180",
+      "disabled_selected": "61613c20"
+    },
+    "labels_argb": {
+      "normal": "c0808080",
+      "selected": "c0805020",
+      "disabled_normal": "c0414180",
+      "disabled_selected": "c0412820",
+      "normal_shadow": "31808080",
+      "selected_shadow": "31805020"
+    },
+    "label_position": "Auto selected first visible glyph starts1171.5,69.5; shadow1173.5,71.5. This matches bar inset(+5,+1), shadow(+2,+2). Other glyphs have authored vertical offsets.",
+    "blend": "Relevant original draw records use enabled blending, D3D numeric factors5/2 and operation1 for bar layers. Preserve the existing original-UI material semantics; no new RGBA conversion rule inferred.",
+    "full_data": "semantic-bar-quads.json records observed box/UV/color data without guest stack addresses. Raw draw logs remain ignored.",
+    "limits": "Exact source element/frame and pointer modulation are not established. Values above describe captured states, not all UI buttons."
+  },
+  "options": {
+    "entry": "From Case inventory focus, Right alone does not focus Options. Keypad add enters itmsortw with Auto selected.",
+    "rows": [
+      "Auto",
+      "Manual",
+      "Switch"
+    ],
+    "focus": "Down selects Manual, then Switch. Escape returns to inventor with inventory focus. No option confirmed.",
+    "help": {
+      "Auto": [
+        "Auto-sort",
+        "Automatically rearrange items."
+      ],
+      "Manual": [
+        "Manual Sort",
+        "Manually rearrange items."
+      ],
+      "Switch": [
+        "Switch",
+        "Display a different storage system."
+      ]
+    },
+    "captures": [
+      "12-case-open",
+      "13-case-inventory",
+      "14-options",
+      "15-options-auto",
+      "16-options-manual",
+      "17-options-switch",
+      "18-options-cancel"
+    ]
+  },
+  "selector": {
+    "captures": [
+      "08d-safe",
+      "09-safe2-dim",
+      "10-satchel-dim",
+      "11-case-selected"
+    ],
+    "observed": "Safe available; Safe2 and Satchel dim but focusable. Selected dim row uses dim selected plate/text colors. Other available rows retain normal plates.",
+    "limits": "This batch does not identify exact caption elements or validate all fifteen labels at every state."
+  },
+  "ordering": {
+    "ordinary_items_capture": "03-items",
+    "storage_inventory_capture": "13-case-inventory",
+    "display_item_ids": [
+      16534,
+      12631,
+      12754,
+      12883,
+      13005,
+      536
+    ],
+    "display_physical_slots": [
+      5,
+      3,
+      4,
+      2,
+      1,
+      6
+    ],
+    "labels": [
+      "Onion Sword",
+      "Hume Tunic",
+      "Hume M Gloves",
+      "Hume Slacks",
+      "Hume M Boots",
+      "Adventurer Cpn."
+    ],
+    "observed": "Both views show the same order. Physical slots are unchanged and differ from display order.",
+    "unresolved": "No Manual/Auto perturbation occurred. Shared saved-order state versus coincident sorting policy remains unresolved. Native should preserve slot identity independently; do not hardcode this six-item order or reorder server slots."
+  },
+  "navigation_note": "Returning from Items preserves its root row. Right to page2 retained the numeric row and reached View House. An initial extra Down3 opened Config; capture labels record actual state. It was cancelled without changing settings.",
+  "architecture": "Reuse ViewHouseMenuPlugin, shared original-UI asset/material providers and existing navigation. One sprite/text owner; no duplicate fallback. ItemOrderStorePlugin sharing remains evidence-gated. Compose selectable Bevy Plugins/PluginGroups and preserve unrelated Items, chat and movement.",
+  "comparison": "Exact labels, order, focus and state colors. Future pane edges within2 logical pixels and text baselines within1. No fresh native paired art or sorting acceptance claimed.",
+  "cleanup": "Normal exit0; exact PID absent; account1003 offline; original pose, progress and inventory unchanged. No database restore operation was performed.",
+  "remaining": [
+    "Identify actual runtime caption/element ownership and pointer layers.",
+    "Establish Manual/Auto order sharing with a separately declared USER-file backup boundary.",
+    "Pair native art/order under matched settings."
+  ]
+}
