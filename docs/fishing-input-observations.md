@@ -183,3 +183,26 @@ HUD presentation, target clearing, other layouts, numerical damage, exact timing
 Evidence is in `artifacts/input-acceptance-20261105/fishing/bindings-native/validation.json`.
 The client exited normally, every tracked character field was restored exactly, and the temporary private keybind file was removed.
 The original startup setting was restored byte-for-byte with all trial accounts offline.
+
+## Rejection precedence and forced session end
+
+At the earlier rejected Northern San d'Oria location, F8 selected Ailbeche before `/fish` reported “You cannot fish here.”
+The target, panel, and cursor remained present, and player status stayed 0.
+Removing the rod at that location produced the same location refusal and preserved targeting.
+This differs from the missing-rod rejection at the valid shore, which cleared targeting.
+These observations establish rejection outcomes and precedence, without locating each check inside the client or server.
+
+After restoring the rod and moving to the proven Port San d'Oria shore, an accepted cast cleared Gallijaux and entered status 56.
+F8 during that cast did not select an NPC.
+A second `/fish` reported “You cannot use that command at this time” while the original cast continued to a real bite.
+This busy case had no selected target; it does not establish behavior for an externally forced target during fishing.
+
+During the resulting status-57 fight, the self-only server command `!logoff` ended the reference session.
+Control state changed to login status 0 with no player or zone, and a fresh frame showed the character-selection lobby.
+Fishing presentation was absent.
+This verifies server-induced session termination, rather than network loss or timeout behavior.
+Selecting Back in the lobby exited the process normally.
+
+Evidence is in `artifacts/input-acceptance-20261105/fishing/boundary-reference/observable-spec.json`.
+Every tracked character field was restored exactly; the original startup setting was restored with all trial accounts offline.
+Bait-only rejection, numerical damage, exact timing, raw packets, other layouts, and broader lifecycle cases remain unverified.
