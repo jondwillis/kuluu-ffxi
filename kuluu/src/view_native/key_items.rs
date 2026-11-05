@@ -371,6 +371,73 @@ mod tests {
     }
 
     #[test]
+    fn installed_plugin_isolates_viewed_ids_across_character_reentry() {
+        let (mut app, old_rx) = phased_app(true);
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.self_char_id = Some(3);
+            scene.snapshot.key_items = vec![1739];
+        }
+        set_menu(
+            &mut app,
+            &[
+                MenuKind::Root,
+                MenuKind::KeyItems { section: None },
+                MenuKind::KeyItemDetail { id: 1739 },
+            ],
+        );
+        app.update();
+        assert_eq!(pending(&app), [1739]);
+        drop(old_rx);
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::Launcher);
+        app.update();
+        assert!(pending(&app).is_empty());
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            panic!("closing the detail must preserve its parent menu");
+        };
+        assert!(!stack
+            .levels
+            .iter()
+            .any(|level| is_key_item_pane(level.kind)));
+
+        let (tx, mut new_rx) = tokio::sync::mpsc::channel(4);
+        app.insert_resource(CommandTx(tx));
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.self_char_id = Some(6);
+            scene.snapshot.key_items = vec![1740];
+            scene.snapshot.key_items_seen.clear();
+        }
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::InGame);
+        app.update();
+        assert!(sent(&mut new_rx).is_empty());
+        assert!(pending(&app).is_empty());
+
+        set_menu(
+            &mut app,
+            &[
+                MenuKind::Root,
+                MenuKind::KeyItems { section: None },
+                MenuKind::KeyItemDetail { id: 1740 },
+            ],
+        );
+        app.update();
+        assert_eq!(pending(&app), [1740]);
+        assert!(sent(&mut new_rx).is_empty());
+        set_menu(
+            &mut app,
+            &[MenuKind::Root, MenuKind::KeyItems { section: None }],
+        );
+        app.update();
+        assert_eq!(sent(&mut new_rx), [(3, vec![1740])]);
+        assert!(pending(&app).is_empty());
+    }
+
+    #[test]
     fn plugin_is_idle_outside_the_game() {
         let (mut app, mut rx) = phased_app(true);
         app.world_mut()
