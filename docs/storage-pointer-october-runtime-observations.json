@@ -1,0 +1,629 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.27.15",
+  "scope": "Fresh October outside View House selector, Safe child coverage, Escape continuity and completed close/reopen. Reference-only runtime observation.",
+  "status": "Bounded internal ordinal/lifecycle replay and settled geometry passed. First-emitted phase, consecutive emitted cadence and native paired acceptance remain open.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_version": "30261006_0",
+    "reference_app_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "original_installed_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "original_unpacked_DLL_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "pointer_asset": {
+      "file_id": 39542,
+      "path": "ROM/119/51.DAT",
+      "sha256": "04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d"
+    },
+    "source_changes": "Reused identified stock October app. No build, binary copy or reference source edit occurred. The current worktree was not used as behavioral authority.",
+    "process": {
+      "pid": 11039,
+      "driver": "pointer-october-runtime-01a19adb",
+      "home": "/Users/jon",
+      "control_port": 54379,
+      "account": 1003,
+      "character_id": 6
+    }
+  },
+  "settings": {
+    "profile": "baseline",
+    "effective_getters_verified": 36,
+    "viewport": [
+      1280,
+      720
+    ],
+    "muted": true,
+    "fps_divisor": 2,
+    "observed_clock_scale": 1,
+    "original_fonts": true,
+    "texture_and_DAT_overlays": "Launcher-selected empty-overrides directory, verified empty. Bundled textures disabled.",
+    "addons": "Empty addons.cfg; required control adapter and transient passive research observer only.",
+    "provenance": "Profile live_verified:false is a generated declaration. All36 corresponding runtime getters were independently read and matched. Sampler independently observed factor2/divisor2/clock1.",
+    "profile_sha256": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48",
+    "effective_settings_sha256": "a419f54afd7ad2379736d9ba5d5155a91778b1b1c61269d69f2effe63201eab1"
+  },
+  "prior_specs": [
+    {
+      "path": "docs/storage-pointer-timing-observations.json",
+      "sha256": "1a2aaa57eaf9c6a3347fa0cdb33ffb96ea141ce573385db8863ba1d4166645eb"
+    },
+    {
+      "path": "docs/storage-art-order-observations.json",
+      "sha256": "fe04ac287e4bdecffdf64dcbd219dcc5258ddabe38c76a327781173605f6c17b"
+    },
+    {
+      "path": "docs/storage-pointer-october-applicability.json",
+      "sha256": "60c0bb8df0886e1a7680197f331b866882820fe3c3726afb153d364d518d02b5"
+    }
+  ],
+  "predeclared": {
+    "settled_geometry_tolerance_logical_px": 2,
+    "timing": "Exact ordinal replay of recorded countdown/factor rule, not a numerical wall-clock tolerance.",
+    "rule": "At factor2, subtract2. Advance only below zero, select queued art, increment modulo6 and reset countdown3. Discard overshoot; one advance maximum.",
+    "coverage": "Outside selector steady samples, Safe child, Escape, completed selector closure and one reopen.",
+    "limits": "No first-emitted dwell, rapid reopen, arbitrary-rate or all-frame emitted correlation claim."
+  },
+  "scenario": {
+    "character": "Readability, WAR1/GM0, outside Northern San d\u2019Oria231,34HP/0MP/0TP. Empty Safe0/50.",
+    "fixture": "None. Original job, progression, inventory, equipment and position retained.",
+    "inputs": [
+      "Open Commands; right to page2; down3 to reviewed View House.",
+      "Confirm View House; review selected Mog Safe.",
+      "Confirm Safe once; inspect empty child; Escape once.",
+      "Escape selector to parent; wait135 callbacks before next step.",
+      "Confirm View House once; inspect reopened selector.",
+      "Escape twice to world; collect/remove sampler; normal shutdown."
+    ],
+    "world_review": "Initial candidate still showed DownloadingData. A fresh subsequent frame showed the settled world without modal before review approval and menu input.",
+    "forbidden_actions": "No item activation, transfer, sort, movement, service, time, GM, job or progression input."
+  },
+  "internal_sampling": {
+    "callback": "Existing frame event at Present after original game drawing. Ordinal counts sampler callbacks, not independently identified engine updates.",
+    "bounded_phases": 7,
+    "rows_per_phase": 120,
+    "total_rows": 840,
+    "sampler_errors": 0,
+    "pointer_read_errors": 0,
+    "active_selector_transitions_compared": 470,
+    "mismatches": 0,
+    "factors": [
+      2
+    ],
+    "divisors": [
+      2
+    ],
+    "clock_scales": [
+      1
+    ],
+    "art_order": "All six indices0,1,2,3,4,5 observed. Consecutive active selector states follow modulo6 and alternate countdown3/1.",
+    "sequence_scope": "One retained selector resource during Safe child and Escape; same six-entry resource on reopen.",
+    "authored_extents": {
+      "left": -32,
+      "top": -2,
+      "right": 0,
+      "bottom": 18,
+      "width": 32,
+      "height": 20
+    },
+    "settled_selector_anchor": [
+      1168,
+      54
+    ],
+    "phase_summary": [
+      {
+        "phase": "03-first-open",
+        "rows": 120,
+        "ordinal_range": [
+          2253,
+          2372
+        ],
+        "menus": [
+          "socialme",
+          "mogcont"
+        ],
+        "valid_selector_samples": 117,
+        "compared_active_transitions": 116,
+        "mismatches": [],
+        "first_selector": {
+          "ordinal": 2256,
+          "art_index": 0,
+          "countdown": 3,
+          "queued_index": 1
+        },
+        "art_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "anchors": [
+          [
+            1168,
+            54
+          ]
+        ],
+        "authored_extents": [
+          {
+            "left": -32,
+            "top": -2,
+            "right": 0,
+            "bottom": 18
+          }
+        ]
+      },
+      {
+        "phase": "04-safe-child",
+        "rows": 120,
+        "ordinal_range": [
+          2924,
+          3043
+        ],
+        "menus": [
+          "mogcont",
+          "inventor"
+        ],
+        "valid_selector_samples": 120,
+        "compared_active_transitions": 119,
+        "mismatches": [],
+        "first_selector": {
+          "ordinal": 2924,
+          "art_index": 4,
+          "countdown": 3,
+          "queued_index": 5
+        },
+        "art_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "anchors": [
+          [
+            1168,
+            54
+          ]
+        ],
+        "authored_extents": [
+          {
+            "left": -32,
+            "top": -2,
+            "right": 0,
+            "bottom": 18
+          }
+        ]
+      },
+      {
+        "phase": "05-safe-escape",
+        "rows": 120,
+        "ordinal_range": [
+          3634,
+          3753
+        ],
+        "menus": [
+          "inventor",
+          "mogcont"
+        ],
+        "valid_selector_samples": 120,
+        "compared_active_transitions": 119,
+        "mismatches": [],
+        "first_selector": {
+          "ordinal": 3634,
+          "art_index": 5,
+          "countdown": 3,
+          "queued_index": 0
+        },
+        "art_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "anchors": [
+          [
+            1168,
+            54
+          ]
+        ],
+        "authored_extents": [
+          {
+            "left": -32,
+            "top": -2,
+            "right": 0,
+            "bottom": 18
+          }
+        ]
+      },
+      {
+        "phase": "06-close-selector",
+        "rows": 120,
+        "ordinal_range": [
+          4085,
+          4204
+        ],
+        "menus": [
+          "mogcont",
+          "",
+          "socialme"
+        ],
+        "valid_selector_samples": 17,
+        "compared_active_transitions": 0,
+        "mismatches": [],
+        "first_selector": {
+          "ordinal": 4085,
+          "art_index": 2,
+          "countdown": 1,
+          "queued_index": 3
+        },
+        "art_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "anchors": [
+          [
+            1168,
+            54
+          ]
+        ],
+        "authored_extents": [
+          {
+            "left": -32,
+            "top": -2,
+            "right": 0,
+            "bottom": 18
+          }
+        ]
+      },
+      {
+        "phase": "07-reopen",
+        "rows": 120,
+        "ordinal_range": [
+          4565,
+          4684
+        ],
+        "menus": [
+          "socialme",
+          "mogcont"
+        ],
+        "valid_selector_samples": 117,
+        "compared_active_transitions": 116,
+        "mismatches": [],
+        "first_selector": {
+          "ordinal": 4568,
+          "art_index": 0,
+          "countdown": 3,
+          "queued_index": 1
+        },
+        "art_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "anchors": [
+          [
+            1168,
+            54
+          ]
+        ],
+        "authored_extents": [
+          {
+            "left": -32,
+            "top": -2,
+            "right": 0,
+            "bottom": 18
+          }
+        ]
+      },
+      {
+        "phase": "08-close-world",
+        "rows": 120,
+        "ordinal_range": [
+          5046,
+          5165
+        ],
+        "menus": [
+          "mogcont",
+          "",
+          "socialme"
+        ],
+        "valid_selector_samples": 17,
+        "compared_active_transitions": 0,
+        "mismatches": [],
+        "first_selector": {
+          "ordinal": 5046,
+          "art_index": 5,
+          "countdown": 3,
+          "queued_index": 0
+        },
+        "art_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "anchors": [
+          [
+            1168,
+            54
+          ]
+        ],
+        "authored_extents": [
+          {
+            "left": -32,
+            "top": -2,
+            "right": 0,
+            "bottom": 18
+          }
+        ]
+      },
+      {
+        "phase": "world",
+        "rows": 120,
+        "ordinal_range": [
+          1,
+          120
+        ],
+        "menus": [
+          ""
+        ],
+        "valid_selector_samples": 0,
+        "compared_active_transitions": 0,
+        "mismatches": [],
+        "first_selector": null,
+        "art_indices": [],
+        "anchors": [],
+        "authored_extents": []
+      }
+    ],
+    "ordinal_gaps": "Each buffer is consecutive. Gaps between bounded buffers are explicit and excluded from arithmetic replay."
+  },
+  "lifecycle": {
+    "safe_entry_and_escape": [
+      {
+        "phase": "04-safe-child",
+        "consecutive_ordinals": [
+          2926,
+          2927
+        ],
+        "selector_before": {
+          "current": 5,
+          "next": 0,
+          "countdown": 3
+        },
+        "selector_after": {
+          "current": 5,
+          "next": 0,
+          "countdown": 1
+        },
+        "same_retained_selector_identity": true,
+        "one_factor2_update_matches": true
+      },
+      {
+        "phase": "05-safe-escape",
+        "consecutive_ordinals": [
+          3636,
+          3637
+        ],
+        "selector_before": {
+          "current": 0,
+          "next": 1,
+          "countdown": 3
+        },
+        "selector_after": {
+          "current": 0,
+          "next": 1,
+          "countdown": 1
+        },
+        "same_retained_selector_identity": true,
+        "one_factor2_update_matches": true
+      }
+    ],
+    "child_coverage": "The retained selector state advances while Safe owns the active menu. The Safe screenshot shows the left child and retained right container list. This does not establish every emitted frame or universal hidden-menu behavior.",
+    "first_open_sample": {
+      "art_index": 0,
+      "countdown": 3,
+      "queued_index": 1
+    },
+    "reopen_sample": {
+      "art_index": 0,
+      "countdown": 3,
+      "queued_index": 1
+    },
+    "closure": "The selector closed to its parent and the retained pointer became undecodable before reopen. Menu/object addresses were reused on reopen. Address equality therefore does not establish retained lifetime.",
+    "initialization_reconciliation": "Static construction starts countdown3/queued0. Descriptor binding chooses art0, then setup performs an immediate update. First observed art0/countdown3/queued1 is compatible with an additional update before sampling. It is not the constructor state or proof of first emission.",
+    "closing_limit": "An old address remained decodable briefly after active menu changed. Decodability alone proves neither allocation nor emission; those closing rows were excluded from active replay."
+  },
+  "emitted_geometry": {
+    "captures": [
+      {
+        "capture": "03-first-open-draw.txt",
+        "pointer_quads": [
+          {
+            "box": [
+              1135.5,
+              51.5,
+              1167.5,
+              71.5
+            ],
+            "expected_box": [
+              1135.5,
+              51.5,
+              1167.5,
+              71.5
+            ],
+            "maximum_edge_residual_logical_px": 0.0,
+            "within_predeclared2px": true,
+            "color_argb": "c0808080",
+            "blend": [
+              5,
+              6,
+              1
+            ],
+            "normalized_uv": [
+              [
+                0.0,
+                0.67188
+              ],
+              [
+                0.5,
+                0.67188
+              ],
+              [
+                0.0,
+                0.98438
+              ],
+              [
+                0.5,
+                0.98438
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "capture": "05-safe-escape-draw.txt",
+        "pointer_quads": [
+          {
+            "box": [
+              1135.5,
+              51.5,
+              1167.5,
+              71.5
+            ],
+            "expected_box": [
+              1135.5,
+              51.5,
+              1167.5,
+              71.5
+            ],
+            "maximum_edge_residual_logical_px": 0.0,
+            "within_predeclared2px": true,
+            "color_argb": "c0808080",
+            "blend": [
+              5,
+              6,
+              1
+            ],
+            "normalized_uv": [
+              [
+                0.0,
+                0.67188
+              ],
+              [
+                0.5,
+                0.67188
+              ],
+              [
+                0.0,
+                0.98438
+              ],
+              [
+                0.5,
+                0.98438
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "capture": "07-reopen-draw.txt",
+        "pointer_quads": [
+          {
+            "box": [
+              1135.5,
+              51.5,
+              1167.5,
+              71.5
+            ],
+            "expected_box": [
+              1135.5,
+              51.5,
+              1167.5,
+              71.5
+            ],
+            "maximum_edge_residual_logical_px": 0.0,
+            "within_predeclared2px": true,
+            "color_argb": "c0808080",
+            "blend": [
+              5,
+              6,
+              1
+            ],
+            "normalized_uv": [
+              [
+                0.0,
+                0.34375
+              ],
+              [
+                0.5,
+                0.34375
+              ],
+              [
+                0.0,
+                0.65625
+              ],
+              [
+                0.5,
+                0.65625
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "pointer_quad_count_per_retained_draw": 1,
+    "maximum_edge_residual_logical_px": 0,
+    "expected_box": [
+      1135.5,
+      51.5,
+      1167.5,
+      71.5
+    ],
+    "argb": "c0808080",
+    "blend": "SRC_ALPHA5 / INV_SRC_ALPHA6, ADD1.",
+    "half_pixel_note": "Retained original draw coordinates include the half-pixel raster offset. Authored extents and logical anchor are reported separately.",
+    "correlation_gap": "Existing drawlog captures do not correlate their emitted UV phase with the sampler callback ordinal. Three settled frames qualify geometry/color/blend only, not consecutive emitted timing or all art phases."
+  },
+  "cleanup": {
+    "normal_reaped_exit_code": 0,
+    "forced_termination": false,
+    "exact_pid_absent": true,
+    "account_offline": true,
+    "control_port_free": true,
+    "database_scopes_exactly_restored": 31,
+    "USER_files_bytes_mode_mtime_restored": 38,
+    "independent_readback": true,
+    "restoration": "Fresh before and both after-states were preserved. Existing chars row restored by UPDATE only. No chars INSERT/DELETE. Database and USER restoration were independent.",
+    "release": "Root notified after independent verification; account, USER/settings, control and GPU lease fully released before offline analysis."
+  },
+  "limits": [
+    "Native paired acceptance is not supplied by this reference-only trial.",
+    "First-emitted phase/dwell, rapid close/reopen and arbitrary rates remain unverified.",
+    "Internal art state is not emitted UV identity. No all-frame phase/draw correlation was fabricated.",
+    "The empty Safe fixture does not establish populated children, Case focus or Options transitions for October.",
+    "Constructor and setup order remain the separately identified static contract; these first samples cannot locate exact creation versus draw scheduling."
+  ],
+  "evidence": {
+    "directory": "artifacts/storage-pointer-october-runtime-20261106",
+    "manifest": "artifacts/storage-pointer-october-runtime-20261106/evidence-manifest.json",
+    "manifest_sha256": "8221139b409f0deb50b03b5da7416cf73580d725cc0bfaa17240c366a9486d07",
+    "analysis_sha256": "45187b43b2a7c0874ed3a9092c011accc658786f30764de680eab36468640eb0",
+    "cleanup_sha256": "f55c186cddd77f86ba6eb11da6c3e0922ba053d87ef77f08fc27134919be8a68",
+    "independent_release_sha256": "07cea9d0113c38df7cffd63f596b66ebba053e98b196ed125789fedd8331e71c",
+    "raw_boundary": "Guest addresses, original layouts and draw stacks remain ignored."
+  }
+}
