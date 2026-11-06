@@ -884,9 +884,8 @@
   "alpha_boundary": "Apply the established source loader once and runtime modulation once. Texture-stage operations and blend operations remain separate; preserve provider-baked alpha contracts.",
   "acceptance": "Compare matched selected and ordinary category frames plus focused Auto/Manual states. Retain declared pane-edge2px and text-baseline1px tolerances; this research does not close them.",
   "remaining_witness": {
-    "scope": "For emitted Ability/Job Traits blend acceptance, capture one selected Traits and ordinary Job Abil. draw, then selected Job Abil.; preserve semantic row identity.",
-    "options": "Capture focused Auto then Manual without activating sorting. Correlate emitted draw frame and stable screenshots before claiming exact draw phase.",
-    "guards": "Use an owned stock October baseline session and existing passive adapter. Read before/after option, menu and actor identity. No guest writes or original calls."
+    "scope": "WAR1 category and Manual-focus witnesses are recorded in ability_witness. WHM Auto/Manual screenshots are sealed in docs/magic-two-row-sort-observations.json.",
+    "remaining": "Exact screenshot-to-draw phase and matched native visual acceptance remain open."
   },
   "research_manifest": {
     "path": "artifacts/catalogue-caption-composition-20261106/evidence-manifest.json",
@@ -898,5 +897,39 @@
     "new_runtime": false,
     "native_edits": false,
     "builds": false
+  },
+  "ability_witness": {
+    "fixture": "Restored WAR1, Readability, zone 231. Stock October baseline, muted, 1280x720. All four samples retained prefer_primary_icon=false.",
+    "category": "Job Traits selected with Job Abil. ordinary, then Job Abil. selected with Job Traits ordinary. Both complete draws matched six authored captions, 116 ordered components and 12 fixed shadows.",
+    "comparison": "Each component matched all four authored positions within 0.001 logical pixel and UV coordinates within 0.000011. Validation files enumerate emitted color and blend per component.",
+    "list": "Mighty Strikes selected. The toolbar reads “Turns all melee attacks into critical hits.” Manual is the sole visible sort option.",
+    "options": "Focusing Manual moves the cursor from Mighty Strikes to Manual. Toolbar: “Manual Sort” / “Manually rearrange abilities.” The list remains visible.",
+    "limit": "The passive samples bracketed each draw with stable screenshots. Exact screenshot-to-draw frame synchronization remains unmeasured. List icon binding is option-qualified; per-pixel icon acceptance remains open.",
+    "seals": {
+      "artifacts/ability-art-witness/reference-war/effective-settings.json": "36a1cbde14032dbd6a2a40ee27b817c2c20896a4a2ee56b39fb4b0a267f4cf18",
+      "artifacts/ability-art-witness/reference-war/identity.json": "c2b035cbefe559c89678661ed327ea0ef1f17c69bb16a5a09f392a7640fd80b6",
+      "artifacts/ability-art-witness/reference-war/profile.json": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48",
+      "artifacts/ability-art-witness/reference-war/cleanup.json": "69f2af1e1d0b361be5e57f58d12097112f95bc437754fdde612fdc90898a9b22",
+      "artifacts/ability-art-witness/reference-war/traits-art/observation.json": "5ad86946f85d66d25dd317634d62fdd028f299f1ad51d8b4f1302acfdc33c096",
+      "artifacts/ability-art-witness/reference-war/traits-art/before.png": "7d423a8859bb761b240319428d96e6b98c0c5bca3008b590b028d839f80a47d6",
+      "artifacts/ability-art-witness/reference-war/traits-art/after.png": "1b2164665e01f23d6d0d89524d98f6dc9db713184ba970bd5a624041c8666bf6",
+      "artifacts/ability-art-witness/reference-war/traits-art/draws.txt": "ed31003ef41d02450c8ff31048a31185ad447e2ec6080886e9920146558b14ed",
+      "artifacts/ability-art-witness/reference-war/job-art/observation.json": "d5b30868ef3674e2d35774d1fdd95ead01cdebd2b4ea02d46f9a6d82b8c26a1b",
+      "artifacts/ability-art-witness/reference-war/job-art/before.png": "ed25d4728bb62a6a47057ed3185048f9b55e2e06b819658d89914109a6e3f0c5",
+      "artifacts/ability-art-witness/reference-war/job-art/after.png": "bf00b10c62cb80e2c31c20218b00b1b430dc4981b89f8ffa8b970918c27c4112",
+      "artifacts/ability-art-witness/reference-war/job-art/draws.txt": "2d67a51a8549267f32413b6258fc4f09cbb01fdb3971c0ea54481c49627b3251",
+      "artifacts/ability-art-witness/reference-war/mighty-art/observation.json": "d214b0571a5908f3fe3ca5edb9b75f7b4bdf52a137c433e02ea22a1356b0eea0",
+      "artifacts/ability-art-witness/reference-war/mighty-art/before.png": "9666d4734267302212d8cda4bd00de797462f5732a10f7451727f0d2e5c64ec1",
+      "artifacts/ability-art-witness/reference-war/mighty-art/after.png": "d761646fd0a36943d01495b0c2a21c31a8d6cea74f941fcc4aea1508721f19e4",
+      "artifacts/ability-art-witness/reference-war/mighty-art/draws.txt": "27e8273deb6fb7910b125d7f88d44b6d6f22daea74fbf63d6b9a9050c2bba0da",
+      "artifacts/ability-art-witness/reference-war/manual-art/observation.json": "ff62c556c0aedf89e723e113eaf459c983f925879667c6e443d9bb900f66238f",
+      "artifacts/ability-art-witness/reference-war/manual-art/before.png": "2c399b857ebe52c31bbe8ed48ab168238099da444858e711b7211719d55914c2",
+      "artifacts/ability-art-witness/reference-war/manual-art/after.png": "fa631c7318a894b183174db4b80b5fbb6ff75253bee12bbc7bcbd1577dd3b82d",
+      "artifacts/ability-art-witness/reference-war/manual-art/draws.txt": "bf8883341943c3ee0b2fda1673d1de37e0f62a779e4f8f252c96df153251e713",
+      "artifacts/ability-art-witness/traits-art-validation.json": "f1983a2183470826734bb5fbb7cbb13cb63956e895ae1311bbccb27fe2e53d2e",
+      "artifacts/ability-art-witness/traits-art-validate.py": "7e93a384ff07694739ee7a9b4ec08150e1c599c496279a450416b6b97d8f9417",
+      "artifacts/ability-art-witness/job-art-validation.json": "d46a491bebc69795ed7037847015a9a7f41eb2670648fddd9cd1cc4a1640f7f9",
+      "artifacts/ability-art-witness/job-art-validate.py": "e0a46c1159a40620d9c5a7f9bb582b27a69dc538c0e9e04cf884fa0b3761dc4b"
+    }
   }
 }
