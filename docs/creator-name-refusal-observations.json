@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.7",
+  "scope": "October English character creator, name/world/pass confirmation and recovery from FFXI-3322.",
+  "conclusion": "The same dialog has several causes. It can appear before any name availability request and can repeat from a cached name/world result.",
+  "direct_observations": [
+    "O6 frame 21 shows FFXI-3322 after confirming Nameless with the pass unspecified. OK returns to name entry.",
+    "The second editor readback contained Rovalen. The world/pass header still showed Kuluobs. Frame 26 shows the same dialog. Frame 27 displays Rovalen after dismissal.",
+    "Neither attempt reached nation selection. The roster remained unchanged. The actual submitted name and any reply remain unresolved."
+  ],
+  "original_binary_discriminators": [
+    {
+      "route": "Name length",
+      "finding": "After pass/world validation, a name shorter than three bytes selects a different error. At least three bytes enter the local name check."
+    },
+    {
+      "route": "Local name check",
+      "finding": "A local dictionary match or unavailable name-check context can select FFXI-3322 directly. Both paths return to name entry before the creator operation."
+    },
+    {
+      "route": "Repeat a failed pair",
+      "finding": "After an eligible prior failure, the creator stores the name, world and error. Exact name and world matches can redisplay the cached error before another operation.",
+      "limits": "The comparison uses committed field values. Editor readback alone cannot establish whether either cached field changed."
+    },
+    {
+      "route": "Creator operation failure",
+      "finding": "The creator recognizes operation status 322 and stores it for retry. It also handles status 313 separately. Status alone leaves the origin of an operation failure unresolved."
+    }
+  ],
+  "selected_port_limits": [
+    "The captured port uses a replacement name predicate that returns no match when called with a valid dictionary handle. This limits positive dictionary-match coverage in that port.",
+    "The October game installation lacks data/dic/entryz.dic at the expected relative path during this offline inspection. A missing dictionary handle is a plausible cause of O6.",
+    "The effective dictionary handle, request transmission, operation status and cache hit were unrecorded. Neither O6 refusal can be assigned to a specific branch."
+  ],
+  "reproduction_and_acceptance": [
+    "Use the recorded October baseline, empty pass and the same world. Record the committed visible name separately from the editor buffer.",
+    "Require the exact code, the text “That name is taken. Choose a different one.”, an OK control and return to name entry.",
+    "For cause attribution, observe local dictionary readiness, local check outcome, cached-pair match, and outgoing request plus corresponding status. Collect these without altering the original checks.",
+    "A fresh unique name advancing beyond confirmation requires its own capture. Compare committed name, server result, nation choices and roster effects independently."
+  ],
+  "architecture": "The creator Bevy Plugin should own field confirmation, dialog state and recovery. Keep availability requests and replies distinct from local validation and cached errors.",
+  "sources": {
+    "session": {
+      "path": "artifacts/feature-census-o6/identity.json",
+      "sha256": "c25aced74a207cf0e8d7c0ba471c56f3ec85dca3be7a28776bac3ed264f8427f"
+    },
+    "baseline": {
+      "path": "artifacts/feature-census-o6/effective-settings.json",
+      "sha256": "6422d0b6e16dfbc3f3a1a55b1019a638e3629b198e2d8ee328388e513ad73778"
+    },
+    "creator_observations": {
+      "path": "docs/feature-census-october-creator.json",
+      "sha256": "4c238be2e1ede77334836d03c7a3ea144b6f5b37ece56a9a943d9d80b8cefaa3"
+    },
+    "frames": [
+      {
+        "path": "artifacts/feature-census-o6/21-pass-empty.png",
+        "sha256": "6957e4abfad1a7b2f3777eb533009aa618f7bacc1008beaaa84def38879b19ad"
+      },
+      {
+        "path": "artifacts/feature-census-o6/22-error-ok.png",
+        "sha256": "186820eb93d1631874bb55890a74113d05b83a24101f6bf2e561d65cb82abcfb"
+      },
+      {
+        "path": "artifacts/feature-census-o6/24-second-world.png",
+        "sha256": "ec96585703e592de6793c12853e2ff51a9ad27de6a1a5cba692aaa7fa2dbba58"
+      },
+      {
+        "path": "artifacts/feature-census-o6/25-second-pass.png",
+        "sha256": "1127be821957be6d77a48a10afae96fc82d66da7d4f5cfdcca859f12fc8145a0"
+      },
+      {
+        "path": "artifacts/feature-census-o6/26-second-check.png",
+        "sha256": "dcf72d125da50d646b1e71c3fbcefd315d85bfbab11d3867e6b6d781c838c63a"
+      },
+      {
+        "path": "artifacts/feature-census-o6/27-refused-back.png",
+        "sha256": "148d4e198790c2b045be8ea365a3c0843ce3afe71825ba2cb4b2f88078b41060"
+      }
+    ],
+    "offline_proof": {
+      "path": "artifacts/creator-name-refusal/proof.json",
+      "sha256": "554316132a080a9ff5f1d0ab2e55204d03cdbad54366bec1d05503d0c0544931"
+    },
+    "verification": "Ten reconstructed original code spans matched the retained unpacked image and had zero patch-manifest overlaps. Verified original labels identify the local name dictionary."
+  }
+}

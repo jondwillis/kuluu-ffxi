@@ -469,7 +469,9 @@
     "docs/casting-time-producer-observations.json",
     "docs/casting-time-rendered-trials.json",
     "docs/casting-time-dense-render-observations.json",
-    "docs/casting-time-runtime-producer-observations.json"
+    "docs/casting-time-runtime-producer-observations.json",
+    "docs/field-population-observations.json",
+    "docs/feature-census-october-nations.json"
   ],
   "discovery_registers": [
     "docs/feature-census-menu-data.json",
@@ -483,7 +485,8 @@
     "docs/feature-census-town-events.json",
     "docs/feature-census-battle-messages.json",
     "docs/feature-census-zone-event-data.json",
-    "docs/feature-census-zone-names.json"
+    "docs/feature-census-zone-names.json",
+    "docs/creator-name-refusal-observations.json"
   ],
   "layout_witness_summary": {
     "sources": [
@@ -493,6 +496,7 @@
     ],
     "archive_count": 460,
     "current_witnesses": [
+      "casttime",
       "cfilter",
       "chmkface",
       "chmkhair",
@@ -501,6 +505,7 @@
       "chmkpass",
       "chmkrace",
       "chmksize",
+      "chmktown",
       "cnqframe",
       "conf11l",
       "conf11m",
@@ -567,7 +572,7 @@
       "searchma",
       "shop"
     ],
-    "no_witness_from_these_sources": 389,
+    "no_witness_from_these_sources": 387,
     "limitation": "Counts identify layout names in bounded telemetry. A single name can serve multiple workflows. Other captures can cover additional states.",
     "o6_diagnostic_exemplars": {
       "loby2win": "artifacts/feature-census-o6/01-highlight.json",
@@ -582,7 +587,11 @@
       "ok": "artifacts/feature-census-o6/21-pass-empty.json",
       "lobycwin": "artifacts/feature-census-o6/36-title-config-open.json"
     },
-    "o6_diagnostics_outside_archives": []
+    "o6_diagnostics_outside_archives": [],
+    "additional_witnesses": {
+      "chmktown": "docs/feature-census-october-nations.json",
+      "casttime": "docs/casting-time-runtime-producer-observations.json"
+    }
   },
   "gameplay_area_index": [
     {
@@ -593,7 +602,7 @@
         "docs/feature-census-session.json",
         "docs/feature-census-creator-data.json"
       ],
-      "example_open_gate": "Observe actual creator selections and roster-preserving cancellation."
+      "example_open_gate": "Observe a separately scoped character registration outcome and recovery; the noncommitting preview is covered."
     },
     {
       "id": "world",

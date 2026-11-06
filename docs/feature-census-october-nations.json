@@ -1,0 +1,310 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.7",
+  "scope": "October O8 single-fixture creator preview, all three starting nations and cancellation.",
+  "scenario": "Readability-only roster, English baseline at 1280×720. Select Hume female, Face 2, Hair B, Medium and White Mage. Enter Kuluobs, select Nameless, leave the Gold World Pass unspecified, then press Enter.",
+  "comparison": {
+    "matched": "O6/O8 share the game DLL, executable, reference revision, account, original roster and all 36 effective baseline getter values.",
+    "fixture": "O8 staged one 626608-byte entryz.dic from the local retail PlayOnline Viewer installation under the trial PlayOnlineViewer/data/dic directory.",
+    "fixture_sha256": "c807401866087a60ec5a1bb2d70b0a2964a605ad9fb031c5ddd716ec95d3edf5",
+    "o6": "O6 showed FFXI-3322 twice. O6 had no corresponding dictionary readiness, committed pair, cache or request traces. Its second name readback differed from the displayed header.",
+    "o8": "At name entry the typed field objects were valid and both committed strings were empty. At the pass screen they matched Kuluobs and Nameless exactly.",
+    "dictionary_readings": "Both O8 probes reported a present dictionary handle equal to the resource buffer. The pass screen displayed Not specified. Enter advanced to chmktown.",
+    "inference": "The changed fixture and successful advance support the missing-dictionary explanation for O6. The two O6 refusal paths and request histories remain unresolved."
+  },
+  "interaction": [
+    "12 reports the town selector while the previous grassy scene remains on screen. The bottom instruction and nation crest appear before the settled first city view.",
+    "13 settles on the first nation. One Down selects the second row in 14. A second Down selects the third in 15. The active menu stays chmktown.",
+    "Each rendered row has a left pointer and orange selected lettering. Inactive rows use light lettering. A square nation crest sits at the upper right.",
+    "Each selection changes the heading, historical description, city preview and crest. The bottom instruction remains “Select a country to start in.”"
+  ],
+  "choices": [
+    {
+      "row": 1,
+      "option": "San d'Oria",
+      "heading": "The Kingdom of San d'Oria",
+      "crest": "red",
+      "scene": "Stone fortifications, towers, red banners and a broad avenue.",
+      "description_topics": "Elvaan, House d’Oraguille, Royal Knights and Temple Knights."
+    },
+    {
+      "row": 2,
+      "option": "Bastok",
+      "heading": "The Republic of Bastok",
+      "crest": "blue",
+      "scene": "Dark stone plaza, fountain and large industrial buildings. Scene brightness was sampled during a transition.",
+      "description_topics": "Humes, elected president, mythril, Galka, mines and forges."
+    },
+    {
+      "row": 3,
+      "option": "Windurst",
+      "heading": "The Federation of Windurst",
+      "crest": "green",
+      "scene": "Rounded structures, trees, paths and water beneath a golden sky.",
+      "description_topics": "Tarutaru, five ministries, Star Sibyl and restoration after war."
+    }
+  ],
+  "cancellation": [
+    "Escape from Windurst in 16 clears the active menu. The dark transitional frame retains the green crest and bottom instruction.",
+    "17 settles directly at the race list with Hume female selected. Face 2, Hair B and Size M remain visible beside the character preview.",
+    "Escape from race in 18 gives a black transition with an empty menu. Frame 19 settles at the lobby with Create Character selected.",
+    "The before and after rosters both contain only Readability. No nation was confirmed or character registered."
+  ],
+  "acceptance": [
+    "Use the same fixture, English profile, resolution and creator selections. Compare option labels, row order, selected row, menu IDs and adjacent Down/Escape transitions exactly.",
+    "Compare each matched row against its own heading, lore, crest, city scene and footer. Evaluate settled UI geometry within two reference pixels at 1280×720.",
+    "Separate the pass-to-nation and nation-to-race transition frames from settled frames. The samples do not establish transition duration or a camera trajectory.",
+    "Verify the nation preview path, retained appearance on cancel, return to lobby and unchanged roster. Nation confirmation and registration require separate matched evidence."
+  ],
+  "plugin_design": "Compose a nation-preview Bevy Plugin in the creator PluginGroup. The selected nation owns the row, lore, crest and preview. Release preview state on exit.",
+  "limits": [
+    "No Enter on a country, final confirmation, nation registration, spawn, repeated selection wrap, or alternative race path was exercised.",
+    "Observed city previews are pre-world scenes. They do not establish character visits to any of the three zones."
+  ],
+  "evidence": {
+    "base": "artifacts/feature-census-o8",
+    "identity": {
+      "path": "artifacts/feature-census-o8/identity.json",
+      "sha256": "953838635f8e0524b126eab8bb6430fdb8ea833b82118b7ff4823e919ff02c30"
+    },
+    "settings": {
+      "path": "artifacts/feature-census-o8/effective-settings.json",
+      "sha256": "88c55ba66f00f482c843c27fdd97dffd71102bcdbe7fd43ab726c963d17c8f1d"
+    },
+    "previous_settings": {
+      "path": "artifacts/feature-census-o6/effective-settings.json",
+      "sha256": "6422d0b6e16dfbc3f3a1a55b1019a638e3629b198e2d8ee328388e513ad73778"
+    },
+    "fixture": {
+      "path": "artifacts/feature-census-o8/dictionary.json",
+      "sha256": "e37928ac4f52783661a588115490f9648047549a168b5460fd69abab964ed1f8"
+    },
+    "probes": [
+      {
+        "path": "artifacts/feature-census-o8/probe-name.json",
+        "sha256": "35e20b77f3ad797230f904be5fd226e795b204189d120e695c798b8e3e3270a8"
+      },
+      {
+        "path": "artifacts/feature-census-o8/probe-pass.json",
+        "sha256": "0a3f9b37005078b9b8674233323f7d046934645cda716df030708332846c354e"
+      }
+    ],
+    "refusal_comparison": {
+      "path": "docs/creator-name-refusal-observations.json",
+      "sha256": "5efe2bceee1ffa26851265857360866c8d17fdb258668cfc009f108df558b0db"
+    },
+    "rosters": [
+      {
+        "path": "artifacts/feature-census-o8/roster-before.tsv",
+        "sha256": "b2e3a80f9e0382543385e4fd31d9144e74e766a85b0eeba978be1cb4130693da"
+      },
+      {
+        "path": "artifacts/feature-census-o8/roster-after.tsv",
+        "sha256": "b2e3a80f9e0382543385e4fd31d9144e74e766a85b0eeba978be1cb4130693da"
+      }
+    ],
+    "cleanup": {
+      "path": "artifacts/feature-census-o8/cleanup-verification.json",
+      "sha256": "f651b5a411ea1794946f5fd21a2135b1083efd3e1aea80145ba4484fcdffbd0b"
+    },
+    "frames": [
+      {
+        "frame": "01-highlight",
+        "state_sha256": "170b1a51c4c12b9262af23e032a61c02a602a48f885db8a66c4d44e56bff7995",
+        "png_sha256": "a40946a58de476397238697a8f5de895d2dcbae70399be088e0989580de13745",
+        "before": "loby2win",
+        "input": [
+          "down"
+        ],
+        "after": "loby2win"
+      },
+      {
+        "frame": "02-open",
+        "state_sha256": "ceaa871fb96a840fdc0388837962430dd08a7dd5efcaadc10b17ecfdcc144059",
+        "png_sha256": "7efdbbfeb59ec43fc9584c5027bfb5a906d7980f68ffa20f617083617c6cf574",
+        "before": "loby2win",
+        "input": [
+          "enter"
+        ],
+        "after": "loby2win"
+      },
+      {
+        "frame": "03-race",
+        "state_sha256": "24a63cf672931ed9ee85248774b9e334240f8bbff3bcdc827ffad26fe90c28d6",
+        "png_sha256": "e8710c716971154171f579e30f8752c4d28c538ba87e9de83ba23b0e4cff1c10",
+        "before": "chmkrace",
+        "input": [
+          "down"
+        ],
+        "after": "chmkrace"
+      },
+      {
+        "frame": "04-face",
+        "state_sha256": "6f51353d562829070e14bafdd9e642460989a2ea0636ca31d2661ca5fa3e27da",
+        "png_sha256": "4a6502f184099e6ba0556f0c6a04c5ac5129529e197a8c8682261f76613ff623",
+        "before": "chmkrace",
+        "input": [
+          "enter"
+        ],
+        "after": "chmkface"
+      },
+      {
+        "frame": "05-hair",
+        "state_sha256": "2583b969354aa7ba3110652df5e74f40a5bb39ad47c805c06afcb53bb63c5086",
+        "png_sha256": "29880bf23fd3869fd47b216038a529ee5eddaebee962ebf6e0a525615b2584b4",
+        "before": "chmkface",
+        "input": [
+          "down",
+          "enter"
+        ],
+        "after": "chmkhair"
+      },
+      {
+        "frame": "06-size",
+        "state_sha256": "6f96efc820382b51212999bfb9f0c2503b9aa2abb4119c5dfe4ad18824fc1673",
+        "png_sha256": "751b84b11c86a97f32f2772f6e5d0cd9a7f4a80b562483fa894cb615927c1857",
+        "before": "chmkhair",
+        "input": [
+          "down",
+          "enter"
+        ],
+        "after": "chmksize"
+      },
+      {
+        "frame": "07-job",
+        "state_sha256": "315b939f47e926a68cfb5202451951692f61f55e525cbc34431df1228f997ddb",
+        "png_sha256": "ef7c3aec07366b4261053c1a3d4364f64cad3581edc72e9a10497485670029c8",
+        "before": "chmksize",
+        "input": [
+          "down",
+          "enter"
+        ],
+        "after": "chmkjobs"
+      },
+      {
+        "frame": "08-name",
+        "state_sha256": "78d8d89c713393115585b9108f55a665eaf389fc1165d26f4a3e857de985eff8",
+        "png_sha256": "70f2c95a4ec5c23f5c6aacf0f521fe7677b1b9f6027cce932ce72a020565150d",
+        "before": "chmkjobs",
+        "input": [
+          "down",
+          "down",
+          "enter"
+        ],
+        "after": "chmkname"
+      },
+      {
+        "frame": "09-os-name",
+        "state_sha256": "021eee4bfda9d215fc90145921f315a1fda88fba2fa73fcf77a98af143479e99",
+        "png_sha256": "88ee55501a501c1a21fc5d46b7feb9e727ecf882568d13b9963ad344165987fc",
+        "before": "chmkname",
+        "input": [],
+        "after": "chmkname"
+      },
+      {
+        "frame": "10-world",
+        "state_sha256": "9c7c2ce5f1900b984c975d2ce94c4c494eeb7bf236c20b891b944a0ad6f2c2a2",
+        "png_sha256": "3d9793827376de436b0ab55272097aaef346d37feff1c0b7b967eec3cfe163ad",
+        "before": "chmkname",
+        "input": [
+          "enter"
+        ],
+        "after": "worldsel"
+      },
+      {
+        "frame": "11-pass",
+        "state_sha256": "bb422569f7a60b84d1bfda1aad8f4f444a3a50c9604c25d71915e97c68be1348",
+        "png_sha256": "50381dda65acf441d78fd101ef142463d8265e088ed4daf4270dd22a6468d048",
+        "before": "worldsel",
+        "input": [
+          "enter"
+        ],
+        "after": "chmkpass"
+      },
+      {
+        "frame": "12-name-result",
+        "state_sha256": "6af91ff84f16595bad1d66d1178b379ed28929da5f867bcadd8966f79500bc58",
+        "png_sha256": "230c4ed372c862e56a9fb50a2fb51cc8425d881f85482ea34a55689fecddaf0d",
+        "before": "chmkpass",
+        "input": [
+          "enter"
+        ],
+        "after": "chmktown"
+      },
+      {
+        "frame": "13-nation-default",
+        "state_sha256": "828340fb93b1eae045ffe69dc70e80c88a45d8878d618d660501e77297c04dbe",
+        "png_sha256": "42cef02ee9dbf63bd0c82c5f602b75201f6312aa0a4eeb38aa81bcb8a0d3f0e0",
+        "before": "chmktown",
+        "input": [],
+        "after": "chmktown"
+      },
+      {
+        "frame": "14-nation-second",
+        "state_sha256": "e2a5da903a05105bde15dc8e0d4b53bf72d057d977ac988e1d578ebabdf8992a",
+        "png_sha256": "621dd55dc87665f3a0ffb1f09cc186ea463baa3c26535659c19c71042c1ce377",
+        "before": "chmktown",
+        "input": [
+          "down"
+        ],
+        "after": "chmktown"
+      },
+      {
+        "frame": "15-nation-third",
+        "state_sha256": "e2a5da903a05105bde15dc8e0d4b53bf72d057d977ac988e1d578ebabdf8992a",
+        "png_sha256": "276d76418a7a7b3defbcab31d12628e7ba1d1c06f13774682549daca13ab0c3b",
+        "before": "chmktown",
+        "input": [
+          "down"
+        ],
+        "after": "chmktown"
+      },
+      {
+        "frame": "16-nation-cancel",
+        "state_sha256": "54c092b799d3b18a2f6689ff5020030f00707019b5e4b72f932d3e145cc0fca3",
+        "png_sha256": "5bf72172f23b58883e860d469a743c47b8b9a6e182556bbe7e5fe00bcb2cbd85",
+        "before": "chmktown",
+        "input": [
+          "escape"
+        ],
+        "after": ""
+      },
+      {
+        "frame": "17-cancel-settled",
+        "state_sha256": "94a5eac567e39e65be1415731ccda458878cb0e7ae99af390abc69e4002aa480",
+        "png_sha256": "bb04c2d1d12a430018dd637973f4fe06bf1234d537f2aaa7afea6d3fb74d3179",
+        "before": "chmkrace",
+        "input": [],
+        "after": "chmkrace"
+      },
+      {
+        "frame": "18-leave",
+        "state_sha256": "c9a8bb537801ac17ffc5ed9b85d1986f8bf2acf226bda0d903cfa0c58599c3e0",
+        "png_sha256": "7efdbbfeb59ec43fc9584c5027bfb5a906d7980f68ffa20f617083617c6cf574",
+        "before": "chmkrace",
+        "input": [
+          "escape"
+        ],
+        "after": ""
+      },
+      {
+        "frame": "19-lobby",
+        "state_sha256": "5fa4d9b83d63881414aa527dc95dcff1af1453b479c72fcca755979256be9a61",
+        "png_sha256": "5b89bcfe91ba279212861d18546d545226e9ffbeb91cce5d68ee15379814cb38",
+        "before": "loby2win",
+        "input": [],
+        "after": "loby2win"
+      },
+      {
+        "frame": "20-back",
+        "state_sha256": "97e1922e72a203b1d75d9947723727f4362724b3309ac3b0e2ff49ed9dc7e629",
+        "png_sha256": "e2ff8754f2dad4f1d7d46e067dcadd28610bc891caf76b71459a5c768d761bbf",
+        "before": "loby2win",
+        "input": [
+          "escape"
+        ],
+        "after": "loby2win"
+      }
+    ]
+  }
+}

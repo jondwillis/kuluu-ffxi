@@ -1,0 +1,179 @@
+{
+  "bead": "kuluu-next-mk45",
+  "scope": "Readability WAR1 GM0 original equipment. September West Ronfaure G6 pose. No engagement or actor mutation.",
+  "identity": "artifacts/feature-census-field1/identity.json",
+  "settings": "artifacts/feature-census-field1/effective-settings.json",
+  "inputs": "Enter the field, make one short forward step, try F8, wait, then try F8 again. Count map opcodes from title through field selection. No packet injection.",
+  "steps": [
+    {
+      "step": "field-enter",
+      "state": "artifacts/feature-census-field1/field-enter.json",
+      "state_sha256": "701c424406bb1859b634a61887ec0954ba0922c113e762665b9be43e91effe0b",
+      "frame_sha256": "69d705db92fed33eecbaacb1f49e893fb61ea456ed9e9685bf77cc6e96304208",
+      "player": [
+        6,
+        0,
+        0,
+        0
+      ],
+      "zone": 100,
+      "mob_updates": 0,
+      "outgoing_position": 0,
+      "outgoing_action": 0,
+      "nearby": [
+        {
+          "id": 6,
+          "index": 1024,
+          "name": "Readability",
+          "distance": 0
+        }
+      ],
+      "target": null
+    },
+    {
+      "step": "03-walk",
+      "state": "artifacts/feature-census-field1/03-walk.json",
+      "state_sha256": "9c65d053e0d706a757a14b4688990a08b9480905210adcc179353d13f819b931",
+      "frame_sha256": "6bb58e62f58ca4b0a26822ff9cd66eaa6a7f63906c7ca75d58607495abbb2a03",
+      "player": [
+        6,
+        1,
+        1,
+        34
+      ],
+      "zone": 100,
+      "mob_updates": 0,
+      "outgoing_position": 2,
+      "outgoing_action": 1,
+      "nearby": [
+        {
+          "id": 6,
+          "index": 1024,
+          "name": "Readability",
+          "distance": 0
+        }
+      ],
+      "target": null
+    },
+    {
+      "step": "04-f8",
+      "state": "artifacts/feature-census-field1/04-f8.json",
+      "state_sha256": "fce3aa9f02831c8126ce3ab4e71cc763f4b20904fb33a170b5f3cc1175eaec44",
+      "frame_sha256": "6a42e9b46344ed1bc015957d0e6d005c88c150892f9c54f26fce50ea238364c9",
+      "player": [
+        6,
+        1,
+        1,
+        34
+      ],
+      "zone": 100,
+      "mob_updates": 0,
+      "outgoing_position": 3,
+      "outgoing_action": 1,
+      "nearby": [
+        {
+          "id": 6,
+          "index": 1024,
+          "name": "Readability",
+          "distance": 0
+        }
+      ],
+      "target": null
+    },
+    {
+      "step": "05-settled",
+      "state": "artifacts/feature-census-field1/05-settled.json",
+      "state_sha256": "4ed9df79ef7c74b8051c032cd92cfa213540e938aa4909b340275b24f604030e",
+      "frame_sha256": "162961a895accf107b4ab56dbf726576add98f7b184b3d698cee2caa57c7e0fe",
+      "player": [
+        6,
+        1,
+        1,
+        34
+      ],
+      "zone": 100,
+      "mob_updates": 35,
+      "outgoing_position": 94,
+      "outgoing_action": 1,
+      "nearby": [
+        {
+          "id": 6,
+          "index": 1024,
+          "name": "Readability",
+          "distance": 0
+        },
+        {
+          "id": 17186865,
+          "index": 49,
+          "name": "Wild Rabbit",
+          "distance": 27.4544
+        },
+        {
+          "id": 17186864,
+          "index": 48,
+          "name": "Wild Rabbit",
+          "distance": 41.0211
+        },
+        {
+          "id": 17186862,
+          "index": 46,
+          "name": "Wild Rabbit",
+          "distance": 50.4095
+        }
+      ],
+      "target": null
+    },
+    {
+      "step": "06-mature-f8",
+      "state": "artifacts/feature-census-field1/06-mature-f8.json",
+      "state_sha256": "e6b9433dac7b265277c3c7b917bd8ea3d7fc3c2cd4df46e0d63f28b9e0e7d6ba",
+      "frame_sha256": "14e7bdd249057730e83897eb2d5468141ad06110b8a8f4de15978fdc4dc4202a",
+      "player": [
+        6,
+        1,
+        1,
+        34
+      ],
+      "zone": 100,
+      "mob_updates": 83,
+      "outgoing_position": 213,
+      "outgoing_action": 1,
+      "nearby": [
+        {
+          "id": 6,
+          "index": 1024,
+          "name": "Readability",
+          "distance": 0
+        },
+        {
+          "id": 17186865,
+          "index": 49,
+          "name": "Wild Rabbit",
+          "distance": 29.8742
+        },
+        {
+          "id": 17186864,
+          "index": 48,
+          "name": "Wild Rabbit",
+          "distance": 35.4144
+        },
+        {
+          "id": 17186862,
+          "index": 46,
+          "name": "Wild Rabbit",
+          "distance": 50.4095
+        }
+      ],
+      "target": {
+        "distance": 35.4144,
+        "id": 17186864,
+        "hpp": 100,
+        "name": "Wild Rabbit",
+        "index": 48
+      }
+    }
+  ],
+  "observation": "The first F8 saw only self although HP and job were already available. Later received mob updates and visible roaming rabbits preceded successful targeting. Player readiness alone cannot establish actor readiness.",
+  "limit": "This proves field population for the reference account during this trial. The native Cleanup trial used a different account and observation interval. Capture a native pre-decode opcode count before attributing the difference to packet delivery, decoding or policy.",
+  "tolerance": "Require target server identity and field position when comparing equivalent observations. Do not require the same mob count, roaming positions, or absolute delay across runs."
+}
