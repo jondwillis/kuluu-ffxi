@@ -122,18 +122,24 @@ pub struct FfxiParticleMaterial {
     #[sampler(2)]
     pub texture: Option<Handle<Image>>,
 
+    // Read only by a sky-pass layer (`set_sky_layer`); zero elsewhere.
+    #[uniform(3)]
+    sky: crate::skybox::SkyBackdrop,
+
     pub alpha_mode: AlphaMode,
     // element_sort.rs — added to the view distance in the transparent sort.
     pub sort_bias: f32,
     pub depth_write: bool,
     lamp_glow: bool,
     soft_glow: bool,
+    sky_layer: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct FfxiParticleMaterialKey {
     pub depth_write: bool,
     soft_glow: bool,
+    sky_layer: bool,
 }
 
 impl From<&FfxiParticleMaterial> for FfxiParticleMaterialKey {
@@ -141,6 +147,7 @@ impl From<&FfxiParticleMaterial> for FfxiParticleMaterialKey {
         Self {
             depth_write: m.depth_write,
             soft_glow: m.soft_glow,
+            sky_layer: m.sky_layer,
         }
     }
 }
@@ -205,7 +212,17 @@ impl FfxiParticleMaterial {
             depth_write,
             lamp_glow: false,
             soft_glow: false,
+            sky_layer: false,
+            sky: default(),
         }
+    }
+
+    /// Marks an additive element as drawn in the sky pass over `sky`, so it sums with the dome
+    /// in gamma as the reference's non-sRGB target does (sky_backdrop.wesl). Other blend modes
+    /// keep their linear output.
+    pub fn set_sky_layer(&mut self, sky: &crate::skybox::SkyBackdrop) {
+        self.sky_layer = self.alpha_mode == AlphaMode::Add;
+        self.sky = sky.clone();
     }
 }
 
@@ -237,6 +254,11 @@ impl Material for FfxiParticleMaterial {
         // CMoElem::PrepDX sets D3DRS_CULLMODE to D3DCULL_NONE for every particle element
         // (research/XIClient/src/XIClient/source/World/Generator/Effects/CMoElem.cpp CMoElem::PrepDX).
         descriptor.primitive.cull_mode = None;
+        if key.bind_group_data.sky_layer {
+            if let Some(fragment) = descriptor.fragment.as_mut() {
+                fragment.shader_defs.push("SKY_LAYER_ADD".into());
+            }
+        }
         if key.bind_group_data.soft_glow {
             if let Some(fragment) = descriptor.fragment.as_mut() {
                 fragment.shader_defs.push("SOFT_LAMP_GLOW".into());
@@ -297,6 +319,7 @@ fn update_lamp_glow_blending(
 impl Plugin for FfxiParticleMaterialPlugin {
     fn build(&self, app: &mut App) {
         embedded_asset!(app, "ffxi_particle.wesl");
+        bevy::shader::load_shader_library!(app, "sky_backdrop.wesl");
         app.add_plugins(MaterialPlugin::<FfxiParticleMaterial>::default())
             .add_systems(PostUpdate, update_lamp_glow_blending);
     }
@@ -305,6 +328,33 @@ impl Plugin for FfxiParticleMaterialPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_additive_elements_take_the_sky_layer_blend() {
+        let sky = crate::skybox::SkyBackdrop {
+            colors: [Vec4::splat(0.5); 8],
+            ..default()
+        };
+        let mut layer = |blend| {
+            let mut material = FfxiParticleMaterial::new(
+                blend,
+                None,
+                ParticleFog::Off,
+                0.0,
+                false,
+                D3mDrawPath::MmbUntextured,
+                false,
+            );
+            material.set_sky_layer(&sky);
+            (
+                FfxiParticleMaterialKey::from(&material).sky_layer,
+                material.sky,
+            )
+        };
+        assert_eq!(layer(D3mBlendMode::Additive), (true, sky.clone()));
+        assert!(!layer(D3mBlendMode::Blended).0);
+        assert!(!layer(D3mBlendMode::Subtractive).0);
+    }
 
     #[test]
     fn enhanced_glow_tracks_settings_and_new_materials() {

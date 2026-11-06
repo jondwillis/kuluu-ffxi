@@ -232,6 +232,30 @@ fn track_celestial_bodies(
     );
 }
 
+// The celestial set draws in the sky pass, so its additive glows sum with the dome in gamma
+// (FfxiParticleMaterial::set_sky_layer). Re-applied when the set respawns or the dome changes.
+fn mark_celestial_sky_layers(
+    store: Res<CelestialParticles>,
+    backdrop: Option<Res<crate::skybox::SkyBackdrop>>,
+    handles: Query<&MeshMaterial3d<crate::ffxi_particle_material::FfxiParticleMaterial>>,
+    mut mats: ResMut<Assets<crate::ffxi_particle_material::FfxiParticleMaterial>>,
+) {
+    let Some(backdrop) = backdrop else {
+        return;
+    };
+    if !store.is_changed() && !backdrop.is_changed() {
+        return;
+    }
+    for &entity in &store.entities {
+        let Ok(handle) = handles.get(entity) else {
+            continue;
+        };
+        if let Some(mut mat) = mats.get_mut(&handle.0) {
+            mat.set_sky_layer(&backdrop);
+        }
+    }
+}
+
 pub struct CelestialParticlesPlugin;
 
 impl Plugin for CelestialParticlesPlugin {
@@ -240,7 +264,11 @@ impl Plugin for CelestialParticlesPlugin {
             .init_resource::<DatCelestials>()
             .add_systems(
                 Update,
-                (sync_celestial_particles, track_celestial_bodies)
+                (
+                    sync_celestial_particles,
+                    mark_celestial_sky_layers,
+                    track_celestial_bodies,
+                )
                     .chain()
                     .after(crate::sun_moon::sun_moon_system)
                     // The simulator bakes each generator's colour into its mesh, so the

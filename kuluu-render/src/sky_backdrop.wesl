@@ -5,10 +5,6 @@ struct SkyBackdrop {
     altitudes_packed: array<vec4<f32>, 2>,
 };
 
-fn encode(l: vec3<f32>) -> vec3<f32> {
-    return select(1.055 * pow(l, vec3<f32>(1.0 / 2.4)) - 0.055, l * 12.92, l <= vec3<f32>(0.0031308));
-}
-
 fn decode(g: vec3<f32>) -> vec3<f32> {
     return select(pow((g + 0.055) / 1.055, vec3<f32>(2.4)), g / 12.92, g <= vec3<f32>(0.04045));
 }
@@ -31,12 +27,13 @@ fn sky_backdrop(sky: SkyBackdrop, ray: vec3<f32>) -> vec3<f32> {
     return mix(rings.colors[lo].rgb, rings.colors[hi].rgb, t);
 }
 
-// A sky-pass layer blending SRCALPHA/ONE into the reference's non-sRGB target adds a
-// gamma-encoded amount; added to Bevy's linear frame as is, it lifts a dark night sky several
-// times too far. The sum is formed in gamma against the dome behind the fragment, and only its
-// linear difference is returned, with the zero alpha Bevy's premultiplied Add mode expects.
-fn sky_layer_add(sky: SkyBackdrop, ray: vec3<f32>, linear_rgb: vec3<f32>, alpha: f32) -> vec4<f32> {
+// A sky-pass layer blending SRCALPHA/ONE into the reference's non-sRGB target adds its
+// gamma-encoded stage output; added to Bevy's linear frame as is, it lifts a dark night sky
+// several times too far. The sum is formed in gamma against the dome behind the fragment, and
+// only its linear difference is returned, with the zero alpha Bevy's premultiplied Add mode
+// expects. `gamma_rgb` is the stage output as retail stores it, not a linear colour.
+fn sky_layer_add(sky: SkyBackdrop, ray: vec3<f32>, gamma_rgb: vec3<f32>, alpha: f32) -> vec4<f32> {
     let behind = sky_backdrop(sky, ray);
-    let added = encode(linear_rgb) * alpha;
+    let added = gamma_rgb * alpha;
     return vec4<f32>(decode(min(behind + added, vec3<f32>(1.0))) - decode(behind), 0.0);
 }

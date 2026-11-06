@@ -227,7 +227,7 @@ fn sky_canopy_stages(texel_g: vec3<f32>, texel_a: f32, vertex: vec4<f32>) -> vec
 @if(FFXI_SKY_CANOPY_ADD)
 fn canopy_output(c: vec4<f32>, world_position: vec3<f32>) -> vec4<f32> {
     let ray = normalize(world_position - view_bindings::view.world_position);
-    return sky_layer_add(sky, ray, c.rgb, c.a);
+    return sky_layer_add(sky, ray, encode_srgb(c.rgb), c.a);
 }
 @if(!FFXI_SKY_CANOPY_ADD)
 fn canopy_output(c: vec4<f32>, world_position: vec3<f32>) -> vec4<f32> {

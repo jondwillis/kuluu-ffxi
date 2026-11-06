@@ -2,6 +2,7 @@ import bevy_pbr::render::mesh_functions;
 import bevy_pbr::render::view_transformations::position_world_to_clip;
 import bevy_pbr::render::mesh_view_bindings as view_bindings;
 import bevy_pbr::render::mesh_view_types;
+import kuluu_render::sky_backdrop::{SkyBackdrop, sky_layer_add};
 @if(DISTANCE_FOG)
 import bevy_pbr::render::fog as fog_fns;
 
@@ -51,6 +52,7 @@ struct ParticleUniform {
 @group(constants::MATERIAL_BIND_GROUP) @binding(0) var<uniform> data: ParticleUniform;
 @group(constants::MATERIAL_BIND_GROUP) @binding(1) var particle_texture: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(2) var particle_sampler: sampler;
+@group(constants::MATERIAL_BIND_GROUP) @binding(3) var<uniform> sky: SkyBackdrop;
 
 const PREMULTIPLY_NONE: f32 = 0.0;
 const PREMULTIPLY_ADD: f32 = 1.0;
@@ -193,6 +195,10 @@ fn stage1(s0: vec4<f32>, d: vec4<f32>, f: vec4<f32>) -> vec4<f32> {
     );
 }
 
+fn encode_srgb(l: vec3<f32>) -> vec3<f32> {
+    return select(1.055 * pow(l, vec3<f32>(1.0 / 2.4)) - 0.055, l * 12.92, l <= vec3<f32>(0.0031308));
+}
+
 // D3D blends the fixed-function result as stored bytes; the view target is linear.
 fn srgb_to_linear(c: vec3<f32>) -> vec3<f32> {
     return select(pow((c + 0.055) / 1.055, vec3<f32>(2.4)), c / 12.92, c <= vec3<f32>(0.04045));
@@ -208,6 +214,12 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
         || data.params.w == PATH_MMB_TEXTURED)
     {
         texel = textureSample(particle_texture, particle_sampler, in.uv);
+        // The sky-layer sum needs the stage output as retail stores it, so the sampled sRGB
+        // texel goes back to its stored value before the stage math.
+        @if(SKY_LAYER_ADD)
+        {
+            texel = vec4<f32>(encode_srgb(texel.rgb), texel.a);
+        }
     }
     let staged = stage1(stage0(d, texel, in.factor), d, in.factor);
 
@@ -219,6 +231,11 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     let color = apply_element_fog(core, in.world_position.xyz, data.params.y);
 
     if data.params.x == PREMULTIPLY_ADD {
+        @if(SKY_LAYER_ADD)
+        {
+            let ray = normalize(in.world_position.xyz - view_bindings::view.world_position);
+            return sky_layer_add(sky, ray, color.rgb, color.a);
+        }
         @if(SOFT_LAMP_GLOW)
         return vec4<f32>(color.rgb * color.a / (vec3<f32>(1.0) + color.rgb * color.a), 0.0);
         @if(!SOFT_LAMP_GLOW)
