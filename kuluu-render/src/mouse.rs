@@ -423,12 +423,17 @@ pub fn mouse_camera_system(
         if let (Some((Some(anchor), saturation)), Some(cursor), Ok(window)) =
             (drag, pointer.cursor_pos, windows.single())
         {
-            let mut axis = mouse_drag_aim_axis(cursor, anchor, window.size(), saturation);
-            if mode == CameraMode::Chase {
-                // The reference drag follows the third-person axis choices as its arrow keys do.
-                let axes = axes.as_deref().copied().unwrap_or_default();
-                axis *= Vec2::new(axes.third_person_x.sign(), axes.third_person_y.sign());
-            }
+            // The reference drag follows the view's axis choices as its arrow keys do.
+            let axes = axes.as_deref().copied().unwrap_or_default();
+            let axis = mouse_drag_aim_axis(cursor, anchor, window.size(), saturation)
+                * match mode {
+                    CameraMode::Chase => {
+                        Vec2::new(axes.third_person_x.sign(), axes.third_person_y.sign())
+                    }
+                    CameraMode::FirstPerson => {
+                        Vec2::new(axes.first_person_x.sign(), axes.first_person_y.sign())
+                    }
+                };
             if mode == CameraMode::FirstPerson && first_person_input.is_some() {
                 first_person_input.as_deref_mut().unwrap().pointer = Vec2::new(-axis.x, axis.y);
             } else {
@@ -1064,11 +1069,12 @@ mod tests {
         }
     }
 
-    /// The reference's default inverted third-person axes reverse the drag: a cursor right of the
-    /// press turns the view right, and one below it tilts the view down.
+    /// The drag follows the current view's axis choices. The reference's default inverted
+    /// third-person axes reverse it: a cursor right of the press turns the view right, and one below
+    /// it tilts the view down. First person reads its own axes.
     #[test]
     fn mouse_camera_drag_follows_the_axis_choices() {
-        let drag = |axes: crate::camera::CameraAxes, cursor: Vec2| {
+        let drag_in = |mode: CameraMode, axes: crate::camera::CameraAxes, cursor: Vec2| {
             let mut app = aim_test_app(MousePointer {
                 right: true,
                 right_dragged: true,
@@ -1079,7 +1085,7 @@ mod tests {
                 cursor_pos: Some(cursor),
                 ..Default::default()
             });
-            app.insert_resource(axes);
+            app.insert_resource(axes).insert_resource(mode);
             let before = {
                 let chase = app.world().resource::<ChaseCamera>();
                 (chase.yaw, chase.pitch)
@@ -1089,6 +1095,7 @@ mod tests {
             let after = app.world().resource::<ChaseCamera>();
             (after.yaw - before.0, after.pitch - before.1)
         };
+        let drag = |axes, cursor| drag_in(CameraMode::Chase, axes, cursor);
         let right = Vec2::new(500.0, 300.0);
         let below = Vec2::new(400.0, 400.0);
         assert!(drag(normal_axes(), right).0 > 0.0);
@@ -1102,6 +1109,18 @@ mod tests {
             drag(inverted, below).1 > 0.0,
             "inverted down drag lifts the eye"
         );
+
+        use crate::camera::AxisSense;
+        let first_inverted = crate::camera::CameraAxes {
+            first_person_x: AxisSense::Inverted,
+            first_person_y: AxisSense::Inverted,
+            ..normal_axes()
+        };
+        let fp = |axes, cursor| drag_in(CameraMode::FirstPerson, axes, cursor);
+        assert!(fp(normal_axes(), right).0 > 0.0);
+        assert!(fp(first_inverted, right).0 < 0.0);
+        assert!(fp(normal_axes(), below).1 < 0.0);
+        assert!(fp(first_inverted, below).1 > 0.0);
     }
 
     #[test]
