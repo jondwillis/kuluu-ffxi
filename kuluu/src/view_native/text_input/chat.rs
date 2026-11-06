@@ -341,6 +341,89 @@ mod plugin_tests {
     }
 
     #[test]
+    fn direct_provider_chat_entry_requires_current_owner_input_and_projection() {
+        use kuluu_render::hud::menu_navigation::{
+            MenuProviders, MenuRoute, ProviderMenuInputAvailable,
+        };
+        for missing in ["owner", "input", "projection"] {
+            let (mut app, mut rx) = help_desk_app();
+            match missing {
+                "owner" => {
+                    app.world_mut()
+                        .resource_mut::<kuluu_render::hud::help_desk::HelpDeskPresentationReady>()
+                        .0 = false;
+                    let owner = app
+                        .world()
+                        .resource::<MenuProviders>()
+                        .owner(MenuRoute::HelpDesk)
+                        .unwrap();
+                    app.world_mut()
+                        .resource_mut::<MenuProviders>()
+                        .unregister(MenuRoute::HelpDesk, owner)
+                        .unwrap();
+                }
+                "input" => {
+                    app.world_mut()
+                        .remove_resource::<ProviderMenuInputAvailable>();
+                }
+                "projection" => {
+                    app.world_mut()
+                        .resource_mut::<kuluu_render::hud::help_desk::HelpDeskPresentationReady>()
+                        .0 = false;
+                }
+                _ => unreachable!(),
+            }
+            app.update();
+            type_menu_command(&mut app, "sd");
+            assert!(
+                matches!(app.world().resource::<InputMode>(), InputMode::World),
+                "{missing}"
+            );
+            assert!(
+                app.world().resource::<SceneState>().local_toasts.is_empty(),
+                "{missing}"
+            );
+            assert!(sent(&mut rx).is_empty(), "{missing}");
+        }
+    }
+
+    #[test]
+    fn direct_provider_submit_drops_buffered_keys_and_retains_lifecycle_cleanup() {
+        use kuluu_render::hud::menu_navigation::{MenuPageId, MenuRoute};
+        let (mut app, mut rx) = help_desk_app();
+        app.insert_resource(InputMode::Chat(ChatBuffer::with_prefix("/supportdesk")));
+        write(&mut app, Key::Enter);
+        write(&mut app, Key::Enter);
+        write(&mut app, Key::ArrowDown);
+        write(&mut app, Key::Escape);
+        app.update();
+        assert_eq!(
+            menu_kinds(&app),
+            [MenuKind::Provided {
+                route: MenuRoute::HelpDesk,
+                page: MenuPageId::ROOT
+            }]
+        );
+        assert_eq!(help_desk_cursor(&app), 0);
+        map_key(&mut app, KeyCode::Escape, Key::Escape);
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        type_menu_command(&mut app, "helpdesk");
+        assert_eq!(help_desk_cursor(&app), 0);
+        app.world_mut().resource_mut::<SceneState>().snapshot.stage =
+            kuluu_snapshot::Stage::Disconnected;
+        app.update();
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        assert!(app.world().resource::<SceneState>().local_toasts.is_empty());
+        assert!(sent(&mut rx).is_empty());
+    }
+
+    #[test]
     fn ordinary_map_command_opens_silently_and_closes_directly_to_world() {
         use kuluu_render::hud::map_screen::{MapScreenState, MapSubMode};
         let (mut app, mut rx) = map_app();

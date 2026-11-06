@@ -899,8 +899,11 @@ fn apply_chat_action(
                     SlashOutcome::OpenMenu(MenuKind::Map) => {
                         Some(InputMode::Menu(MenuStack::direct(MenuKind::Map)))
                     }
-                    SlashOutcome::OpenMenu(kind @ MenuKind::Provided { route: kuluu_render::hud::menu_navigation::MenuRoute::HelpDesk, .. }) => {
-                        slash_writers.provider_menu.open_direct(*kind)
+                    SlashOutcome::OpenProviderDirect { route, page } => {
+                        slash_writers.provider_menu.open_direct(MenuKind::Provided {
+                            route: *route,
+                            page: *page,
+                        })
                     }
                     SlashOutcome::OpenMenu(kind) => {
                         let mut stack = MenuStack::root();

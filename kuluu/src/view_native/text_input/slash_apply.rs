@@ -805,8 +805,8 @@ pub(super) fn apply_slash_outcome(
                 }
             }
         }
-        // Observed direct Map and Help Desk entry add no command feedback.
-        SlashOutcome::OpenMenu(kuluu_render::MenuKind::Map | kuluu_render::MenuKind::Provided { route: kuluu_render::hud::menu_navigation::MenuRoute::HelpDesk, .. }) => {}
+        SlashOutcome::OpenProviderDirect { .. }
+        | SlashOutcome::OpenMenu(kuluu_render::MenuKind::Map) => {}
         SlashOutcome::OpenMenu(kind) => {
             let label: std::borrow::Cow<'static, str> = match kind {
                 kuluu_render::MenuKind::Provided { route, .. } => route.root_label().into(),

@@ -187,10 +187,10 @@ pub(crate) const HELP_DESK_COMMANDS: &[Command] = &[
         set: CommandSet::Retail,
         usage: "",
         summary: "open Help Desk",
-        handler: |_| SlashOutcome::OpenMenu(MenuKind::Provided {
+        handler: |_| SlashOutcome::OpenProviderDirect {
             route: kuluu_render::hud::menu_navigation::MenuRoute::HelpDesk,
             page: kuluu_render::hud::menu_navigation::MenuPageId::ROOT,
-        }),
+        },
     },
 ];
 
@@ -1202,6 +1202,12 @@ pub enum SlashOutcome {
     ApplyKeybinds(KeybindUpdate),
 
     OpenMenu(MenuKind),
+
+    /// Silent parentless provider entry; the host bridge validates current ownership and page readiness.
+    OpenProviderDirect {
+        route: kuluu_render::hud::menu_navigation::MenuRoute,
+        page: kuluu_render::hud::menu_navigation::MenuPageId,
+    },
 
     /// The action wants retail's sub-target cursor: `<st>` and its narrowed
     /// forms, or an action typed with no target argument.
@@ -3571,6 +3577,53 @@ mod tests {
             })
             .collect();
         CommandSurface::new(CommandTable::from_entries(entries))
+    }
+
+    #[test]
+    fn help_desk_alias_registration_emits_silent_direct_provider_intent() {
+        use ffxi_dat::main_dll::{ClientCommand, CommandTable};
+        use kuluu_render::hud::menu_navigation::{MenuPageId, MenuRoute};
+        let surface = CommandSurface::new(CommandTable::from_entries(
+            ["supportdesk", "sd", "helpdesk"]
+                .into_iter()
+                .map(|name| ClientCommand {
+                    name: name.into(),
+                    id: 42,
+                    flags: 0,
+                })
+                .collect(),
+        ));
+        let mut registry = SlashCommandRegistry::default();
+        registry.register("Help Desk", HELP_DESK_COMMANDS).unwrap();
+        for word in ["supportdesk", "sd", "helpdesk"] {
+            let parse = |registry: &SlashCommandRegistry| {
+                parse_slash_with(
+                    &format!("/{word}"),
+                    registry,
+                    &surface,
+                    &[],
+                    origin(),
+                    None,
+                    None,
+                    None,
+                    &[],
+                    kuluu_render::fishing_spot::FishingGate::Ready,
+                    None,
+                    None,
+                )
+            };
+            assert!(matches!(
+                parse(&registry),
+                SlashOutcome::OpenProviderDirect {
+                    route: MenuRoute::HelpDesk,
+                    page: MenuPageId::ROOT
+                }
+            ));
+            assert!(matches!(
+                parse(&SlashCommandRegistry::default()),
+                SlashOutcome::SystemMessage(_)
+            ));
+        }
     }
 
     fn parse_slash_t(

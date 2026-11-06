@@ -722,6 +722,66 @@ mod tests {
             )
             .is_some());
     }
+    #[test]
+    fn direct_provider_bridge_validates_arbitrary_page_without_taking_legacy_menu_ownership() {
+        use bevy::ecs::system::SystemState;
+        for missing in [
+            "none",
+            "owner",
+            "input",
+            "projection",
+            "route",
+            "page",
+            "closing",
+        ] {
+            let (mut providers, _) = fixture();
+            if missing == "owner" {
+                providers.unregister(ROUTE, OWNER).unwrap();
+            }
+            if missing == "projection" {
+                providers.clear_route(ROUTE);
+            }
+            let mut world = World::new();
+            world.insert_resource(providers);
+            world.insert_resource(ProviderMenuBoundary {
+                close: missing == "closing",
+            });
+            world.init_resource::<Messages<ProviderMenuAction>>();
+            if missing != "input" {
+                world.insert_resource(ProviderMenuInputAvailable);
+            }
+            let kind = MenuKind::Provided {
+                route: if missing == "route" {
+                    MenuRoute::Quests
+                } else {
+                    ROUTE
+                },
+                page: if missing == "page" {
+                    MenuPageId(99)
+                } else {
+                    MenuPageId(1)
+                },
+            };
+            {
+                let mut state = SystemState::<ProviderMenuBridge>::new(&mut world);
+                let bridge = state.get_mut(&mut world).unwrap();
+                let opened = bridge.open_direct(kind);
+                if missing == "none" {
+                    let Some(InputMode::Menu(stack)) = opened else {
+                        panic!("ready non-root provider page did not open");
+                    };
+                    assert_eq!(stack.levels.len(), 1);
+                    assert_eq!(stack.current().unwrap().kind, kind);
+                    assert_eq!(stack.current().unwrap().cursor, 0);
+                } else {
+                    assert!(opened.is_none(), "{missing}");
+                }
+                assert!(bridge.open_direct(MenuKind::Map).is_none());
+            }
+            assert!(world.resource::<Messages<ProviderMenuAction>>().is_empty());
+        }
+    }
+
     fn dispatch_app(providers: MenuProviders, stack: MenuStack) -> App {
         use crate::view_native::gamepad_input::PadPressed;
         use crate::view_native::input::{

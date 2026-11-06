@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-7m8.30.1.3",
+  "scope": "Typed silent direct-provider entry, preserving the accepted Help Desk entry contract. No global menu ownership or deeper service acceptance.",
+  "reused_evidence": {
+    "specifications": [
+      "docs/feature-census-october-command-outcomes.json",
+      "docs/feature-census-october-helpdesk.json"
+    ],
+    "native_before": "docs/help-desk-entry-verification.json",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "reference_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "settings": "Original October English assets/fonts, empty overrides, verified baseline36,1280x720,divisor2. Reused from the accepted entry evidence; no new reference run."
+  },
+  "architecture": {
+    "request": "SlashOutcome::OpenProviderDirect { route, page } explicitly requests silent parentless entry.",
+    "owner": "HelpDeskMenuPlugin retains registration. NativeProviderMenuInputPlugin/ProviderMenuBridge validates current owner/input/page and creates the direct stack.",
+    "adapter": "ChatInputPlugin remains the serial slash adapter. Shared mod.rs and slash_apply.rs no longer name HelpDesk for origin or feedback.",
+    "preserved": "Existing OpenMenu root-origin/feedback and direct Map behavior, provider ownership/readiness, buffered input, lifecycle, profile omission and command ownership.",
+    "limits": "No new input reader, sender, plugin, cache or lifecycle owner. Legacy routing and precise pointer edges remain open under7m8.30.1/.1.1."
+  },
+  "identity": {
+    "manifest": "artifacts/provider-direct-entry-20261106/checkpoint-1.json",
+    "committed_source_base": "2e4b4fb",
+    "binary_sha256": "c8c585920daad30ba1e59fdb3d0b09553ad7595bae0c982c1e6f70d6d0ba544c",
+    "native_pid": 26799,
+    "snapshot_protocol": 57,
+    "muted": true,
+    "viewport_logical": [
+      1280,
+      720
+    ],
+    "capture_physical": [
+      2560,
+      1440
+    ],
+    "settings": "Baseline menu profile, Minimum30FPS,UI1/render1; town231 original WAR1/GM0 progress, matched pose. Effective graphics and server images are sealed."
+  },
+  "checks": {
+    "native_passed": 994,
+    "renderer_passed": 2017,
+    "renderer_ignored": 16,
+    "production_clippy": "Native/render lib/bins -D warnings passed.",
+    "native_build": "Passed native-window/debug-menu.",
+    "coverage": "Actual alias parser/registration omission, ChatInput missing owner/input/projection, buffered submit/Enter/Down/Escape and lifecycle; generic bridge route/page/owner/input/closing rejection, unchanged root/Back/Q&A/Map/Equipment tests.",
+    "comment_review": "Own changed comments reviewed against policy. Typed request documentation explains observable origin, feedback and validation."
+  },
+  "live": {
+    "case": "artifacts/provider-direct-entry-20261106/native-provider-direct-entry-v1",
+    "steps": 27,
+    "errors": 0,
+    "matched": "All3 aliases silently open the same direct entry; Escape reaches World. Root entry retains Commands and HelpDesk highlight. Q&A confirm and upper clamp preserve selection; lower clamp preserves Back. Back restores the root cursor; reopening resets child Q&A. Unrelated Map still opens and returns to World. Root inspected complete PNGs.",
+    "root_reopen_detail": "Observed native root reopening shows page1 row7 Trade; Right restores page2 HelpDesk. The replay inspected this state before continuing. No new cross-World cursor-memory fidelity claim.",
+    "network_scope": "Input tests require no game/service commands for provider entry. Live existing c2s_action logging is supplementary, not a comprehensive packet capture."
+  },
+  "rendered_acceptance": {
+    "predeclared_geometry_tolerance_logical_px": 2,
+    "maximum_ink_origin_error_vs_accepted_reference": 2.0,
+    "ink_origins_unchanged_from_native_before": true,
+    "detected_body_edge_delta_vs_reference": [
+      0.0,
+      2.0,
+      0.0,
+      0.0
+    ],
+    "detected_body_unchanged_from_native_before": true,
+    "geometry": "artifacts/provider-direct-entry-20261106/geometry.json",
+    "measurement_limit": "The initial unrestricted blue span included an isolated world pixel. Its artifact is retained; contiguous pane classification excludes that world pixel without changing thresholds or tolerance.",
+    "excluded": "Pointer animation phase, font raster/width, world pixels and precise press/release timing. Quiet capture intentionally removes old capture notices."
+  },
+  "cleanup": {
+    "normal_exit": 0,
+    "exact_pid_absent": true,
+    "account_offline": true,
+    "database_tables_exactly_restored": 31,
+    "USER_files_exactly_restored": 38,
+    "errors": []
+  },
+  "evidence": {
+    "path": "artifacts/provider-direct-entry-20261106/evidence-manifest.json",
+    "sha256": "ad0d6669d01440f1d5ae3be5843628cf84dbdc3b758e0102d1e32e6c5b11037d"
+  }
+}
