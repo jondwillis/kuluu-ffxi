@@ -1,0 +1,251 @@
+{
+  "batch": "October English player status effect names, graphics and descriptions",
+  "observation_bead": "kuluu-next-f6s0",
+  "implementation_owner": "kuluu-next-7m8.9.15",
+  "scope": "Every English row in the two resources selected together by the October status loader. Compare the existing native name lookup. Reuse dated visual evidence separately.",
+  "original": {
+    "version": "30261006_0",
+    "dll": {
+      "path": "build/game-installs/30261006_0/FFXiMain.dll",
+      "sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872"
+    },
+    "file_tables": [
+      {
+        "path": "build/game-installs/30261006_0/VTABLE.DAT",
+        "sha256": "58f2976f55f12a66e059f5672583e9820746ece8ef9e5f4e351ae9ca53dffde6"
+      },
+      {
+        "path": "build/game-installs/30261006_0/FTABLE.DAT",
+        "sha256": "15e834b6a0b6f9dc8ed05bd476650c6466fd61faec3834f9956047b80cbce10a"
+      }
+    ],
+    "english_names": {
+      "path": "build/game-installs/30261006_0/ROM/180/102.DAT",
+      "sha256": "d09721730c9a2b7d0f7afa426c4bb9db7a69172123a2da6d703218c24cdbf984",
+      "file_id": 55732,
+      "aliases": [
+        55725,
+        55726,
+        55727,
+        55728,
+        55729,
+        55730,
+        55731,
+        55732
+      ]
+    },
+    "english_graphics_and_help": {
+      "path": "build/game-installs/30261006_0/ROM/119/57.DAT",
+      "sha256": "269e1b36888c9f2c9f3b7b1750e51586d7d0a163cfef533da5bde7e98e11203d",
+      "file_id": 87
+    },
+    "lookup": "One original initializer selects the English graphics/help and names resources together. The original record reader selects graphics by file ordinal."
+  },
+  "name_dictionary": {
+    "rows": 1024,
+    "fields_per_row": 2,
+    "both_fields_nonempty_ordinals": [
+      0,
+      639
+    ],
+    "both_fields_empty_ordinals": [
+      640,
+      1023
+    ],
+    "inclusive_ranges": true,
+    "different_first_and_second": 129,
+    "distinct_nonempty_first": 558,
+    "examples": {
+      "0": [
+        "KO",
+        "KO'd"
+      ],
+      "1": [
+        "weakness",
+        "weakened"
+      ],
+      "2": [
+        "sleep",
+        "asleep"
+      ],
+      "3": [
+        "poison",
+        "poisoned"
+      ],
+      "40": [
+        "Protect",
+        "Protect"
+      ],
+      "44": [
+        "Mighty Strikes",
+        "Mighty Strikes"
+      ]
+    },
+    "literal_marker_ordinals": {
+      "(None)": [
+        255,
+        514,
+        520,
+        521,
+        636,
+        637,
+        638,
+        639
+      ],
+      "(Imagery)": [
+        244,
+        245,
+        246,
+        247,
+        248
+      ],
+      ".": [
+        372,
+        373,
+        374
+      ],
+      "ST_followed_by_ordinal": [
+        24,
+        25,
+        26,
+        27,
+        224,
+        225,
+        226
+      ],
+      "parenthesized_N_A": [
+        232
+      ]
+    },
+    "limit": "Repeated names and marker strings prevent interpreting the row count as a count of attainable effects."
+  },
+  "graphic_and_description_records": {
+    "slots": 640,
+    "size_px": [
+      32,
+      32
+    ],
+    "bitmap_depth_counts": {
+      "32": 598,
+      "8": 42
+    },
+    "different_bitmap_header_and_pixel_payloads": 234,
+    "different_graphic_names": 235,
+    "distinct_descriptions": 534,
+    "debug_description_count": 9,
+    "slot_vs_embedded_identifier_exceptions": [
+      [
+        233,
+        248
+      ],
+      [
+        234,
+        249
+      ],
+      [
+        613,
+        614
+      ]
+    ],
+    "semantics": "File slot selects the record. Three records contain a different embedded identifier. Distinct effects can share one bitmap.",
+    "size_limit": "32 by 32 measures the original graphic. Displayed dimensions depend on the viewport and settings."
+  },
+  "native_source_read": {
+    "paths": [
+      {
+        "path": "ffxi-dat/src/map_image.rs",
+        "sha256": "8439e9ffd454e9ef91e57fec80ca64bb44c78e025a0b2771c09196757ce42e85"
+      },
+      {
+        "path": "kuluu-render/src/hud/status_ribbon.rs",
+        "sha256": "cbfad3169b8f92de4a3f70ee4f5297601c82d3612b7ba11fb9adb1fb693563bf"
+      },
+      {
+        "path": "kuluu-render/src/hud/mod.rs",
+        "sha256": "92ebb8f2c5d3585988e8886587b13cfed406635c7a93bd90596662f580df8067"
+      },
+      {
+        "path": "ffxi-vocab/src/status_effects.rs",
+        "sha256": "8ed77bad314052c197e4ba3a7b7db30f435bad8ead58afa7a8a7e3e0ce639e09"
+      },
+      {
+        "path": "ffxi-vocab/build.rs",
+        "sha256": "98b3f469263d69282e1fc30296fda3d1184c4860766bb994867f887308d9157d"
+      },
+      {
+        "path": "kuluu/src/view_native/text_input/mod.rs",
+        "sha256": "281e6ded9f49faec390a41a7cdd850d46e245312a14c3ac007443376f87facbb"
+      }
+    ],
+    "generated_lookup": {
+      "path": "target/idx-check/debug/build/ffxi-vocab-5da7f027e7403ec6/out/status_names_table.rs",
+      "sha256": "4e0feadc6e47e4a6544f842299649ccdb447f91cc5554cceaaa1801be5f6d292"
+    },
+    "entries": 668,
+    "comparison_over_640_nonempty_primary_names": {
+      "case/punctuation": 127,
+      "different": 86,
+      "exact": 410,
+      "absent": 17
+    },
+    "normalization": "The case/punctuation bucket compares lowercase alphanumeric characters only. Different means the resulting spellings still disagree.",
+    "native_missing": "All 17 absent primary names are ST-number, dot, or (None) markers.",
+    "native_ids_outside_nonempty_primary_names": 45,
+    "examples": {
+      "2": [
+        "sleep",
+        "Sleep I"
+      ],
+      "0": [
+        "KO",
+        "Ko"
+      ]
+    },
+    "owners": "HudPlugin creates the ribbon. The DAT cache resolves English file 87 and rejects IDs above 639. The renderer allocates 32 slots in two rows.",
+    "interactions": "Shared text input handles effect selection. The cancellation policy and tooltip names use server-derived tables. The countdown and hover tooltip depend on optional native features.",
+    "limits": "These are source-level observations. The original resources supply neither a tested cancellation rule nor verified ribbon geometry."
+  },
+  "related_observations": [
+    {
+      "register": "docs/mighty-strikes-menu-observations.json",
+      "build": "September",
+      "capture": {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/07-activate.png",
+        "sha256": "0bb6360cb97aeebd6a7d663feb2b0fc1a80e64acebdcefbd55c496cf15126985"
+      },
+      "expiry_capture": {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/09-recast.png",
+        "sha256": "ca0c1117fdf1c86ffd3abdefe9d7ab28e19b1517dcdd16c6e4da08d7c4aa5003"
+      },
+      "result": "A single purple SP status icon and white numeric countdown appear below the help bar after WAR1 activates Mighty Strikes. Later chat reports effect expiry.",
+      "limits": "The later ability list still shows positive recast. These samples do not measure exact effect duration."
+    },
+    {
+      "register": "docs/feature-census-october-config-effects.json",
+      "build": "October",
+      "capture": {
+        "path": "artifacts/feature-census-o1/misc-3-open.png",
+        "sha256": "66a139802fb784e89783659f9555c55e68bfbb74f1bbde3e512c08d5530ba548"
+      },
+      "result": "Config > Misc. 3 shows Party Icon Display and Timer Display under Status Icons. Both show ON.",
+      "limits": "The frame establishes the setting labels and selected values. Toggle effects and October populated ribbon behavior require executable comparison."
+    }
+  ],
+  "open_comparison": "For one timed self effect, capture acquisition, stable display and expiry at matched settings. Repeat with Timer Display OFF. Compare one timed party effect separately.",
+  "acceptance": "Require exact effect identity and toggle outcomes. Match clock units only at equivalent remaining durations. Define geometry tolerances from repeat captures before native comparison.",
+  "architecture": "Reconcile the baseline countdown under the existing status HUD PluginGroup design. Give each equivalent status display one owner. Separate optional tooltip behavior and shared selection input.",
+  "research": [
+    {
+      "path": "artifacts/feature-census-status-effects/data.json",
+      "sha256": "13388775788a444439e7985d27401fc32a59d2bb8fbffd9f822cbe859e82e513"
+    },
+    {
+      "path": "artifacts/feature-census-status-effects/binary.json",
+      "sha256": "95014db97c71e0c894f24c71acf4d15bc945392475c982302b3fe53917a046e8"
+    }
+  ],
+  "replay": [
+    "python3 artifacts/feature-census-status-effects/count.py",
+    "reference/xi-on-anything/build/venv/bin/python artifacts/feature-census-status-effects/check_binary.py"
+  ]
+}

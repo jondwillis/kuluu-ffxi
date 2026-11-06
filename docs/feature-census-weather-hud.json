@@ -1,0 +1,155 @@
+{
+  "scope": "October environment weather keys, English menu glyph availability, forecast text and retained lower-left HUD observations.",
+  "related_beads": [
+    "kuluu-next-7m8.9.2",
+    "kuluu-next-7m8.22",
+    "kuluu-next-esh"
+  ],
+  "version": "30261006_0",
+  "pin": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+  "game_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+  "private_reproduction": "artifacts/feature-census-weather-hud/verify.py",
+  "proof_sha256": "5f6094ba31b818551f127ee2b3367f5aedc2c99b10426d04f8ed7ef6c208420b",
+  "weather_keys": {
+    "index_rule": "Twenty environment identifiers run from 0 through 19. The two banks describe the same index positions. A lookup switches banks while retaining the weather index.",
+    "bank_order": [
+      [
+        "fine",
+        "suny",
+        "clod",
+        "mist",
+        "dryw",
+        "heat",
+        "rain",
+        "squl",
+        "dust",
+        "sand",
+        "wind",
+        "stom",
+        "snow",
+        "bliz",
+        "thdr",
+        "bolt",
+        "aura",
+        "ligt",
+        "fogd",
+        "dark"
+      ],
+      [
+        "fin1",
+        "sun1",
+        "clo1",
+        "mis1",
+        "dry1",
+        "hea1",
+        "rai1",
+        "squ1",
+        "dus1",
+        "san1",
+        "win1",
+        "sto1",
+        "sno1",
+        "bli1",
+        "thd1",
+        "bol1",
+        "aur1",
+        "lig1",
+        "fog1",
+        "dar1"
+      ]
+    ],
+    "limit": "These are environment resource keys. Mapping them to forecast operands, actual server states or visible status icons requires further evidence."
+  },
+  "glyphs": {
+    "source": "ROM/119/51.DAT",
+    "sha256": "04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d",
+    "resource": "English menu archive; see artifacts/feature-census-layout-selection/proof.json for selector provenance.",
+    "evidence": "The original font lookup references the special glyph group. Its first eight texture references name fire, ice, wind, earth, thunder, water, holy and dark.",
+    "limit": "This establishes asset availability. The compass weather draw call, selected glyph, multiplicity, visibility and text accompanying each state remain open."
+  },
+  "forecast": {
+    "source": "ROM/25/40.DAT",
+    "sha256": "30f31bbb4b9503d1694c0e75b6fcde9f51eacc7fa1821a8372ffd9ba1d426506",
+    "almanack_intro_entry": 6569,
+    "forms": [
+      {
+        "entries": [
+          6570,
+          6572
+        ],
+        "conditions": "Primary, occasional secondary, slight chance of third"
+      },
+      {
+        "entries": [
+          6573,
+          6575
+        ],
+        "conditions": "Primary with a chance of secondary"
+      },
+      {
+        "entries": [
+          6576,
+          6578
+        ],
+        "conditions": "Primary with a possibility of the third condition"
+      },
+      {
+        "entries": [
+          6579,
+          6581
+        ],
+        "conditions": "Primary alone"
+      }
+    ],
+    "horizons": [
+      "Today",
+      "Tomorrow",
+      "Day after tomorrow"
+    ],
+    "scope": "Moogle’s Almanack forecast text for each horizon; all twelve templates contain runtime weather operands.",
+    "limit": "Entry availability leaves event access, participating NPCs, actual forecast selection, priority, timings and supplied weather values open."
+  },
+  "retained_hud": {
+    "source": "artifacts/feature-census-o13",
+    "identity_sha256": "b04d008dc7b3c4d782653c697d8756d8a5a92e47f9f23a5314a453fa20f4a012",
+    "executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2",
+    "fixture": "Stationary Readability, Northern San d'Oria, fixed heading and position throughout the retained O13 states.",
+    "frames": {
+      "cua-space": {
+        "png_sha256": "63b24fe84c60e3e38934cd295441fe51329edf3787a2b56dd1830214c6356527",
+        "json_sha256": "d84e9a40e43c74992e7b87423642c857069bc4b2a218f2e5885eae3c8098fadf"
+      },
+      "cua-empty-tab": {
+        "png_sha256": "d96a4e70fdeac13d27869ac8c4bbb297845d41d846e05693c852f4f1b294ab90",
+        "json_sha256": "7bbe9e592a75c12d06185bd41ad49365ce087ad68c4f9d029f6f6914f631ea66"
+      },
+      "cua-caret": {
+        "png_sha256": "afd3b6023f6eecdb5345646d6eb9a6e499441b61501b7954d83398c9d46ed01c",
+        "json_sha256": "830c560a52c159cf8c1131f882629d041e9575f98d692ef5a6da3422bd7403ce"
+      },
+      "cua-world": {
+        "png_sha256": "d3804de445212103ff21255b57d55ffa29c49b4bd2191c4d99c0a07b01de1599",
+        "json_sha256": "e6169f4cfe01ae686292c0aab0f40d4a0ded3dba075943457d318e7e16bfe68b"
+      }
+    },
+    "observations": [
+      "In the inline Say frame, a round emblem precedes 4:21 (I-7) below the small compass. N/E/S/W letters surround its face.",
+      "The root phrase picker covers this lower-left area. Compass, emblem and clock are visible again in the later inline draft at 5:29 (I-7).",
+      "The world frame shows 5:47 (I-7). No day name or identified weather value accompanies these samples."
+    ],
+    "limit": "O13 establishes presentation in one stationary fixture. Compass rotation, date rollover, the emblem identity and weather transitions require matched telemetry."
+  },
+  "native_leads": {
+    "owner": "kuluu-render/src/hud/weather_icon.rs",
+    "behavior": "Native code selects zero, one or two sprites and shows a text label for visible weather. Its mapping retains a legacy research citation.",
+    "status": "Treat sprite selection and accompanying text as comparison targets. Preserve the citation audit until matched reference states exist."
+  },
+  "acceptance": [
+    "On matched baseline settings, capture the same zone, fixed position, heading, game day, hour and weather identifier.",
+    "Use one clear, one single-element and one corresponding double-element state. Require exact glyph family, count, visible labels and ordering.",
+    "At the same 1280×720 HUD scale, require anchor positions within two pixels. Compare displayed hour, minute and grid exactly on a shared game minute.",
+    "Obtain one actual Almanack interaction. Record entry path, zone, horizon, condition substitutions, advance inputs and return destination before testing native parity."
+  ],
+  "design": "Use the proposed NavigationHudPlugin inside the baseline HUD PluginGroup. Keep clock and environment providers independent. Own compass, clock and weather presentation once. Forecast dialogue belongs to event presentation. Compare omission, relog and zone cleanup separately."
+}

@@ -104,12 +104,13 @@
       "id": "progress",
       "area": "EXP, levels, jobs, skills and status",
       "native_implementation": "Vitals/stats/skills/status pages and ChangeJob/OpenMogMenu session paths exist.",
-      "recorded_evidence": "Paired sampled Status/Equipment skill/stat/currency cases; contextual Mog House work is in progress.",
+      "recorded_evidence": "Status and Equipment have sampled skill, stat and currency comparisons. O14 records the original WAR1 to WAR2 transition after a 300 EXP reward.",
       "evidence_paths": [
         "docs/ui-menu-inventory.md",
+        "docs/feature-census-october-level-up.json",
         "kuluu-session/src/state.rs"
       ],
-      "remaining": "Level-up loop, job change/subjob progression and broad nonzero/capped states are not established by those samples.",
+      "remaining": "The native level-up replay, job and subjob changes, and other nonzero or capped states remain open.",
       "beads": [
         "kuluu-next-zdd.9",
         "kuluu-next-m6re",

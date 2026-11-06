@@ -527,7 +527,7 @@
   "open_controls": [
     "Profile activation and detailed allegiance, rank and title behavior; alternate or missing states.",
     "Change Jobs UI, eligible and ineligible jobs, main/sub swap, subjob selection, level caps and downstream resource updates.",
-    "Reach an actual level threshold; verify announcement, XP bar rollover, stat change, retained or unlocked options and subsequent party feedback.",
+    "O14 establishes a WAR1 to WAR2 threshold and settled sidebar. Verify job unlocks, party feedback and native presentation separately.",
     "Learn spells, weaponskills, active abilities or traits in play; note rejection, newly visible list entry, use and persistence.",
     "Inspect nonzero and capped skill values, crafting rank increases, eligible Magic Skl. and advanced jobs.",
     "Observe active Master Levels, Merit Points, Job Points and Alter Ego Points, including spending, insufficient balance and cancellation.",
@@ -545,5 +545,6 @@
       97
     ],
     "currency_label_matches": 196
-  }
+  },
+  "october_level_up": "docs/feature-census-october-level-up.json"
 }

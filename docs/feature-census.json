@@ -481,7 +481,9 @@
     "docs/casting-time-x-potion-observations.json",
     "docs/preparation-clock-october-samples.json",
     "docs/direct-command-native-comparison.json",
-    "docs/feature-census-october-phrase-picker.json"
+    "docs/feature-census-october-phrase-picker.json",
+    "docs/direct-map-verification.json",
+    "docs/feature-census-october-level-up.json"
   ],
   "discovery_registers": [
     "docs/feature-census-menu-data.json",
@@ -503,7 +505,9 @@
     "docs/feature-census-ability-names.json",
     "docs/feature-census-emotes.json",
     "docs/feature-census-phrase-dictionary.json",
-    "docs/feature-census-target-selectors.json"
+    "docs/feature-census-target-selectors.json",
+    "docs/feature-census-weather-hud.json",
+    "docs/feature-census-status-effects.json"
   ],
   "layout_witness_summary": {
     "sources": [
@@ -515,7 +519,8 @@
       "docs/feature-census-october-synthesis.json",
       "docs/feature-census-october-trust.json",
       "docs/feature-census-october-first-objective.json",
-      "docs/feature-census-october-phrase-picker.json"
+      "docs/feature-census-october-phrase-picker.json",
+      "docs/feature-census-october-level-up.json"
     ],
     "archive_count": 13,
     "distinct_layout_names": 499,
@@ -576,6 +581,7 @@
       "rem4li2",
       "scanlist",
       "socialme",
+      "statcom2",
       "textcol1",
       "tskill1",
       "worldsel"
@@ -606,8 +612,7 @@
       "scresult",
       "searchjo",
       "searchma",
-      "shop",
-      "statcom2"
+      "shop"
     ],
     "no_witness_from_these_sources": 413,
     "limitation": "The 499 names span 13 physical archives. Captures witness names only. Multiple payloads, modal states and workflows can share a name.",
@@ -642,6 +647,9 @@
     "o13_diagnostic_exemplars": {
       "fep": "artifacts/feature-census-o13/cua-empty-tab.json",
       "inline": "artifacts/feature-census-o13/cua-phrase.json"
+    },
+    "o14_diagnostic_exemplars": {
+      "statcom2": "artifacts/feature-census-o14/status-after-settled.json"
     }
   },
   "gameplay_area_index": [
@@ -661,7 +669,8 @@
       "registers": [
         "docs/feature-census-world.json",
         "docs/feature-census-camera.json",
-        "docs/feature-census-bindings.json"
+        "docs/feature-census-bindings.json",
+        "docs/feature-census-weather-hud.json"
       ],
       "example_open_gate": "Check October actor readiness, camera mode combinations and terrain in other zones."
     },
@@ -685,7 +694,8 @@
         "docs/feature-census-battle-messages.json",
         "docs/feature-census-october-trust.json",
         "docs/feature-census-ability-names.json",
-        "docs/combat-vitals-observations.json"
+        "docs/combat-vitals-observations.json",
+        "docs/feature-census-status-effects.json"
       ],
       "example_open_gate": "Observe offensive casting, weapon skills and explicit disengagement."
     },
@@ -694,9 +704,10 @@
       "title": "EXP, levels, jobs, skills and status",
       "registers": [
         "docs/feature-census-progression.json",
-        "docs/feature-census-combat.json"
+        "docs/feature-census-combat.json",
+        "docs/feature-census-october-level-up.json"
       ],
-      "example_open_gate": "Observe a level-up, job/subjob access and spending a nonzero currency."
+      "example_open_gate": "Observe job or subjob changes and spending a nonzero currency. Compare the WAR2 transition in native."
     },
     {
       "id": "story",
@@ -799,7 +810,8 @@
         "docs/feature-census-navigation.json",
         "docs/feature-census-october-map.json",
         "docs/feature-census-world.json",
-        "docs/direct-command-native-comparison.json"
+        "docs/direct-command-native-comparison.json",
+        "docs/direct-map-verification.json"
       ],
       "example_open_gate": "Record a complete transport trip and a tracked Wide Scan target."
     },

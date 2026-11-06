@@ -1,0 +1,195 @@
+{
+  "batch": "O14",
+  "bead": "kuluu-next-f6s0.12",
+  "related": [
+    "kuluu-next-onwb.3",
+    "kuluu-next-zdd.9",
+    "kuluu-next-zdd.26.2",
+    "kuluu-next-7m8.30.3"
+  ],
+  "scope": "One local WAR1 reaches WAR2 during the original Southern San d’Oria guide event. The local trial server supplies the reward.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "local_source_changes": "",
+    "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "character": "Readability",
+    "char_id": 6,
+    "account_id": 1003,
+    "pid": 50480,
+    "control_port": 54379,
+    "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2",
+    "driver": "survey-01a1a8eb; sole control driver"
+  },
+  "reproduction": [
+    "Start with First Step Forward available, WAR1 EXP450, full health and Rolandienne nearby. O14 used an offline fixture to set starting EXP and position.",
+    "Open Status and wait for the sidebar values. Open Quests → Objective List → Tutorial → Basics. Accept First Step Forward.",
+    "Use F8 to select Rolandienne. Interact, choose Pick it up., then Nope. Advance the guide dialogue to its ordinary conclusion.",
+    "After the award, open Status and wait for the populated sidebar. Compare it with the pre-award panel."
+  ],
+  "status_fields": [
+    "level",
+    "current_hp",
+    "max_hp",
+    "current_mp",
+    "max_mp",
+    "tp",
+    "str",
+    "dex",
+    "vit",
+    "agi",
+    "int",
+    "mnd",
+    "chr",
+    "exp",
+    "next_level"
+  ],
+  "before": [
+    1,
+    34,
+    34,
+    0,
+    0,
+    0,
+    8,
+    7,
+    6,
+    7,
+    5,
+    5,
+    6,
+    450,
+    500
+  ],
+  "after": [
+    2,
+    49,
+    49,
+    0,
+    0,
+    0,
+    8,
+    7,
+    6,
+    7,
+    5,
+    5,
+    6,
+    250,
+    750
+  ],
+  "method": "Reward samples request actor state, chat and screenshot sequentially. The sample interval varies with capture and control work. Each Status pair retains the early and settled panel.",
+  "transition": [
+    "The last pre-award sample was reward-090. Reward-091 sampled WAR1 and HP34; its later chat read included the 300 EXP award.",
+    "Reward-092 first sampled WAR2 and HP49. The EXP award is chat sequence 73. Other event reward messages share this interval.",
+    "The first Status opening showed Downloading data before the sidebar populated. The settled second sidebar displays WAR2, EXP250 and NEXTLevel750.",
+    "Separate server snapshots confirm WAR1 EXP450 to WAR2 EXP250. The same award also added 300 sparks, Memorandoll and six jerky in this fixture."
+  ],
+  "control": "O11 used the same guide choices and job with 0 starting EXP. Its ordinary 300 EXP reward left the character at WAR1, EXP300 and HP34. See docs/feature-census-october-first-objective.json.",
+  "native": "Session code already translates a LevelUp event with player identity. Status presentation, EXP rollover, effect origin and event feedback require a matched native run.",
+  "acceptance": [
+    "Require exact status and authoritative EXP values on this fixture. Preserve displayed attributes and current/max distinction.",
+    "Compare the event actor and reward cause. Verify single level advancement and one application of the reward.",
+    "Compare settled UI independently from the sampled transition. Use a timed reference trial before setting animation onset, duration or audio tolerances.",
+    "Capture through the later level announcement. Require one visible “Readability attains level 2!” line following the EXP award. Distinguish it from earlier HP and actor-level updates."
+  ],
+  "design": "Keep authoritative progression in session reconciliation. StatusUiPlugin projects settled values through the menu PluginGroup. Route effects, chat and audio through independently selectable Bevy plugins. Preserve local actor identity and clear transient presentation on disconnect.",
+  "limits": [
+    "Only a single level threshold and job were exercised. No party, subjob, learned ability, capped EXP, kill reward level-up or multi-level jump was tested.",
+    "Numeric acceptance covers this local trial and build. The displayed attributes do not establish a general growth formula."
+  ],
+  "files": {
+    "artifacts/feature-census-o14/identity.json": "c441150e6db6ec23e4d51d0bbe1415ec31bd70d0571526957110b39d9fe14051",
+    "artifacts/feature-census-o14/profile.json": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48",
+    "artifacts/feature-census-o14/effective-settings.json": "582eb991533c56028aa7ab425fc42a154f14e6337e2defa7e537e04bf9de1f17",
+    "artifacts/feature-census-o14/reservation.json": "105886125f1dfd27bd13cab66f84b7d3fcf362d2f45147c7a5ec532cb174b445",
+    "artifacts/feature-census-o14/snapshot-before/server.tsv": "a64f390f669ae6343e27121bde49e9502215d9df8a3cc2f0f2a43af3b86446f5",
+    "artifacts/feature-census-o14/snapshot-after/server.tsv": "b9b4e91f7ddfcbaf8d07f487f89ff548a6a9c3748d5c716d5edbc501384a0674",
+    "artifacts/feature-census-o14/cleanup-verification.json": "f651b5a411ea1794946f5fd21a2135b1083efd3e1aea80145ba4484fcdffbd0b"
+  },
+  "frames": {
+    "status-before": {
+      "png": "0b2f14a91700aff7e2226094e175aa883833be3119e2b00515311ede67586647",
+      "json": "5ce99090f205770f51c06dcf54a820da4a40d3b02aa1428015557207d0cd2813"
+    },
+    "status-before-settled": {
+      "png": "4c7c059911fbcd147ae863a629cd4f15f0f4005cff5473ca71bdcb212952ed54",
+      "json": "588500bf9ae04359fe6a4ba09b7899356a8e04f9f311a45a889ac8730fb36ea4"
+    },
+    "prompt": {
+      "png": "37ccf112f3c2454545ff74fc24ca25e1ad8361858845601dd6292781f10b7a1f",
+      "json": "41fa25a894c55359762d942ad528baccd5750e98325d0a5f18f508ffbd98607d"
+    },
+    "accept": {
+      "png": "7f875f8affadcb93c0e285318e24bc4b776bd2b725559039ace8c184741cb43b",
+      "json": "efd813c6165b7a6696798cdd432c21c0a864c2c358ce269671993d1e59f0550e"
+    },
+    "target": {
+      "png": "16b7754e6fe77de2422f5fd1d1f83391956a807a78cafb68a63828141ab126c1",
+      "json": "e57f65ab32ddf3a7d63e1d7b94d8ee7c41c97109af3e981968afda6610b0f547"
+    },
+    "pick-up-choice": {
+      "png": "b4553fe63bc46a3dfe855e10946afa0c7b59cd4f969522f9bb186475daa55a34",
+      "json": "dd672611a5255937fc023e6355c9985bf3f521085c35a2447897403560cc4ea1"
+    },
+    "explanation-choice": {
+      "png": "dc1a5f00ad9670e76d8a5366045487195dfa9cc2c71f14167aaf4788e3387a2f",
+      "json": "2b9f92f27f99736564a724973f9752985665c8ce355066005c969194034b0a42"
+    },
+    "reward-090": {
+      "png": "ed86ee9b357f9f803f7acc1c61e216d8716b17a640797d564c8b30d4e9069bfc",
+      "json": "8b47f30afb1c73f2e34d867955b49c34bc52c301ad58dc4428b8b2cc77445bd6"
+    },
+    "reward-091": {
+      "png": "9e242469747323b19c4c911f9fb173a6a75cc13308bf29b4ae66762d70dca19f",
+      "json": "b8f633c25ddc76ac775241a004d4edd3b2dc8bb9601be3560a50f44690931114"
+    },
+    "reward-092": {
+      "png": "8433809f1ac7ddc8dc99272a427d885048fb1ca7d10fb18c2d8ea63fdd966090",
+      "json": "56b3b04ca697eb52079be2b64f7eb5ec2cfc3940df698fc9f9563f894b21a7e0"
+    },
+    "reward-093": {
+      "png": "0ef6b4107ccdda2ec427754bdc247d6fc4d0971371c08962b45ca7b3a2654a56",
+      "json": "56b3b04ca697eb52079be2b64f7eb5ec2cfc3940df698fc9f9563f894b21a7e0"
+    },
+    "reward-094": {
+      "png": "23c6137e3b0f6e622df248b8501f68bf70dacefb2e8072282ad7de1653c263ed",
+      "json": "56b3b04ca697eb52079be2b64f7eb5ec2cfc3940df698fc9f9563f894b21a7e0"
+    },
+    "reward-095": {
+      "png": "7b522898ede1638267d01c159bbcef183c4997d2ce26f90d1d28973bda6fc68a",
+      "json": "56b3b04ca697eb52079be2b64f7eb5ec2cfc3940df698fc9f9563f894b21a7e0"
+    },
+    "reward-100": {
+      "png": "42df02e90a78f6acebdbbbfd10197cb9fa5b6644ae1f46309046c72108210d4f",
+      "json": "56b3b04ca697eb52079be2b64f7eb5ec2cfc3940df698fc9f9563f894b21a7e0"
+    },
+    "reward-107": {
+      "png": "b5c0c099950cb5a60af494011fd389cfb3b8f2e66db38b4d8cf8c7e6ed406078",
+      "json": "56b3b04ca697eb52079be2b64f7eb5ec2cfc3940df698fc9f9563f894b21a7e0"
+    },
+    "status-after": {
+      "png": "6067b8ea995a1250fabd9451de16f539f898d0b9f691a7ebcdc8819f6f7219a1",
+      "json": "0c1aedb40aaf2517f384091894c374e0fe476a1609ef440ad3ec172d9d0ae5fa"
+    },
+    "status-after-settled": {
+      "png": "8ffd4c7a1bd325bbffd2539d9cc66d2c405912a51f26fa7252ae89822da9d284",
+      "json": "1101b45df8f94cef7ee04615c7fe1d4e9e8a76b8e93d82890e729c82d430bcae"
+    },
+    "world-final": {
+      "png": "ad5bcf82a47394265f4232e73efe4bf33be75a297c6b0df10bb0066a0a975c8f",
+      "json": "4ad103afb0e73779082731214599df22e6d4676fbdd1c4acab409d97e52beeed"
+    },
+    "root-after": {
+      "png": "38669ff742c530c636d5bbd66c5cd9eb8dc583009adfeb5683f93e07d411d547",
+      "json": "81300dff9ba1ec26a88ad7c47bda23fddd064a9cdef486014543101fe1c1d3f0"
+    }
+  },
+  "sample_review": {
+    "pairs": 108,
+    "first": "reward-000",
+    "last": "reward-107",
+    "result": "Reward-000 through reward-107 stop at sequence 76. Actor level and HP already changed. The subsequent root-after frame and chat sequence 77 show “Readability attains level 2!” The event fade overlaps the resource change. No player-centered level-up graphic was positively identified.",
+    "interpretation": "State-to-feedback latency was not measured. The first retained announcement is a later sample, not proof that opening Commands caused it. Sparse captures cannot exclude a transient graphic. Audio was not captured."
+  }
+}
