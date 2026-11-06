@@ -7,6 +7,7 @@ pub mod actor_diag;
 pub mod atmosphere;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod audio;
+pub mod byte_space_ui;
 pub mod camera;
 pub mod first_person_aim;
 #[cfg(not(target_arch = "wasm32"))]

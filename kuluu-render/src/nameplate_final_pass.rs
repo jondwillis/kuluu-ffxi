@@ -1133,6 +1133,7 @@ impl Plugin for NameplateFinalPassPlugin {
                     draw_nameplate_final_pass
                         .after(Core3dSystems::PostProcess)
                         .before(bevy::ui_render::ui_pass)
+                        .before(crate::byte_space_ui::ByteSpaceUiPassSet)
                         .before(upscaling),
                 );
         }

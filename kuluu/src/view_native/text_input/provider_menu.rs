@@ -22,6 +22,7 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add(NativeProviderMenuInputPlugin)
             .add(super::engaged_action_menu::EngagedActionMenuPlugin)
             .add(super::combat_vitals::CombatVitalsProjectionPlugin)
+            .add(kuluu_render::byte_space_ui::ByteSpaceUiPlugin)
             .add(kuluu_render::hud::view_house::StoragePointerTimingPlugin)
             .add(
                 kuluu_render::hud::view_house::ViewHousePresentationPlugin::new(OnEnter(
@@ -876,12 +877,12 @@ mod tests {
         );
     }
     #[test]
-    fn selectable_native_groups_preserve_roots_when_either_provider_constituent_is_omitted() {
+    fn selectable_native_groups_preserve_roots_when_a_provider_or_renderer_is_omitted() {
         use bevy::state::app::StatesPlugin;
         use kuluu_render::hud::command_menu::{CommandMenuModelPlugin, CommandMenuProfile};
         use kuluu_render::hud::menu_navigation::MenuNavigationPlugin;
         for profile in [CommandMenuProfile::Baseline, CommandMenuProfile::Enhanced] {
-            for omitted in 0..3 {
+            for omitted in 0..4 {
                 let mut app = App::new();
                 app.add_plugins(StatesPlugin)
                     .init_state::<crate::view_native::AppPhase>()
@@ -896,7 +897,16 @@ mod tests {
                 if omitted == 2 {
                     group = group.disable::<MenuNavigationPlugin>();
                 }
+                if omitted == 3 {
+                    group = group.disable::<kuluu_render::byte_space_ui::ByteSpaceUiPlugin>();
+                }
                 app.add_plugins(group);
+                assert_eq!(
+                    app.is_plugin_added::<kuluu_render::byte_space_ui::ByteSpaceUiPlugin>(),
+                    omitted != 3
+                );
+                assert!(app
+                    .is_plugin_added::<super::super::combat_vitals::CombatVitalsProjectionPlugin>());
                 if omitted != 2 {
                     let (providers, _) = fixture();
                     app.insert_resource(providers);
@@ -905,7 +915,10 @@ mod tests {
                 let dynamic = app
                     .world()
                     .resource::<kuluu_render::hud::menu::DynamicMenu>();
-                assert_eq!(dynamic.root_provider_route(12).is_some(), omitted == 0);
+                assert_eq!(
+                    dynamic.root_provider_route(12).is_some(),
+                    omitted == 0 || omitted == 3
+                );
                 assert_eq!(
                     kuluu_render::hud::menu::entry_label(MenuKind::Root, 8, dynamic),
                     "Search"

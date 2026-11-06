@@ -791,6 +791,7 @@ impl Plugin for DistortionPassPlugin {
                     draw_distortion_fields
                         .after(Core3dSystems::PostProcess)
                         .before(bevy::ui_render::ui_pass)
+                        .before(crate::byte_space_ui::ByteSpaceUiPassSet)
                         .before(upscaling),
                 );
         }

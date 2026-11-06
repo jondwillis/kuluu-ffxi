@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "issue": "kuluu-next-z1zj.3",
+  "scope": "Scoped byte-space gauge renderer and unbaked atlas contract. The combat vitals panel is separate.",
+  "reference": {
+    "specification": "docs/combat-vitals-observations.json",
+    "sections": [
+      "october_same_frame_gauge_endpoint",
+      "october_same_frame_sampling"
+    ],
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "stock_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "capture_executable_sha256": "b46146ea269daad00dcf5d6866fc239cde9faef39fd34e34df992831d2b6fea9",
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "baseline": "Original October assets/fonts, empty overlays,36 effective settings,1280x720. One same-frame HP/MP/low-TP draw sequence. Readback flushes invalidate timing.",
+    "observed_pixel_fixture": "artifacts/combat-vitals-byte-space-20261106/o17-observable-oracle-input.json",
+    "original_sample_source_sha256": "d23962ebf5a662c7ddda58bd2c35b8b5386274664138aa5f2762fe4c34f55b9e",
+    "gauge_DAT_sha256": "04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d",
+    "original_texture_payload_sha256": "1ba4129246d7d9fcc4bbec65e4ce74431ac8358212b41a988c8beacad144b756"
+  },
+  "architecture": {
+    "owner": "ByteSpaceUiPlugin is a selectable NativeCommandMenuPlugins constituent. Omission preserves the projection and unrelated menus.",
+    "schedule": "Exactly one stock UI owner is replaced in each installed Core2d/Core3d schedule. ByteSpaceUiPassSet retains explicit nameplate/distortion predecessors, after PostProcess and before upscaling.",
+    "geometry": "ByteSpaceUiQuad requires local fractional LayoutConfig. Ordinary layout rounding is unchanged. Full-sheet UVs retain observed nearest magnification and linear minification.",
+    "LDR": "Split sorted UI phase at gauge markers. Copy actual destination rectangle into byte-compatible UNORM scratch, stage/blend, copy back and resume ordinary UI.",
+    "HDR": "For actual resolved linear Rgba16Float targets, encode into paired sRGB scratch, stage/blend through UNORM view, decode covered triangles back into the same HDR target. Preflight pipelines and bindings; no target flip or global color-space changes.",
+    "atlas": "PreparedUiQuad retains source-qualified unbaked UNORM image, loaded corner bytes, UVs and authored material. Legacy atlas consumers are unchanged.",
+    "lifecycle": "View/size/format changes replace scratch; missing images or pipelines skip owned draws. Camera usage leases preserve caller bits and restore added bits.",
+    "capability_boundary": "ByteSpaceUiAvailable reports installed runners. The parent must separately gate its whole panel on active target, art and pipeline readiness."
+  },
+  "sources": {
+    "final_test_manifest": "artifacts/combat-vitals-byte-space-20261106/checkpoint-6.json",
+    "native_binary_manifest": "artifacts/combat-vitals-byte-space-20261106/native-final-sources.json",
+    "native_binary_sha256": "845185776bcf6b95c23830db0c66551b639a742cc534f297d14496a0542e26c5",
+    "native_binary_record": "artifacts/combat-vitals-byte-space-20261106/native-binary.json",
+    "test_only_delta": "CP6 changes only the cfg(test) Bevy oracle from the native CP5 source freeze. Production source hashes match."
+  },
+  "checks": {
+    "native_tests_pass": 970,
+    "renderer_tests_pass": 1987,
+    "ignored_tests": 10,
+    "cpu_log": "/tmp/kuluu-drive/byte-space-cp6-tests.log",
+    "GPU_oracles_pass": 3,
+    "gpu_log": "/tmp/kuluu-drive/byte-space-cp6-gpu.log",
+    "endpoint_comparisons": 72,
+    "endpoint_contexts": [
+      "36 original samples on LDR",
+      "36 original samples through actual Rgba16Float HDR and8bit final output"
+    ],
+    "RGB_tolerance": 2,
+    "max_RGB_error": 1,
+    "gpu_results": "artifacts/combat-vitals-byte-space-20261106/checkpoint-6-results.json",
+    "production_clippy": "Both packages libraries/binaries, native-window/debug-menu, -D warnings pass.",
+    "clippy_log": "/tmp/kuluu-drive/byte-space-cp5-clippy.log",
+    "build_log": "/tmp/kuluu-drive/byte-space-cp5-build.log",
+    "covered": [
+      "Full-sheet minification and nearest magnification using the production sampler.",
+      "Packed vertex tint, stage saturation, opaque HP/MP and source-alpha/one TP.",
+      "Per-layer quantization, zero-source-red retention and exact surrounding bytes.",
+      "Actual2d/3d sorted-phase boundaries, ordinary UI before/after gauges and optional omission.",
+      "HDR untouched half-float bytes, conversion pipeline loss and recovery.",
+      "Missing source, viewport offsets, ancestor clipping, resize and usage/scratch teardown.",
+      "Fractional MP/TP centers, size and extracted UVs; ordinary siblings still round."
+    ],
+    "comment_review": "Changed comments and rustdoc were reviewed against docs/comment-policy.md."
+  },
+  "native_smokes": {
+    "runs": {
+      "native-scale1": {
+        "pid": 77434,
+        "binary_sha256": "845185776bcf6b95c23830db0c66551b639a742cc534f297d14496a0542e26c5",
+        "steps": 28,
+        "driver_errors": 0,
+        "exit_code": 0,
+        "exact_pid_absent": true,
+        "DB_scopes_exact": 31,
+        "USER_files_exact": 38,
+        "effective_graphics": {
+          "preset": "Minimum",
+          "fps_cap": 30,
+          "ui_scale": 1.0,
+          "render_scale": 1.0
+        },
+        "ui_runner_installation": "2026-11-06T07:27:05.652465Z  INFO kuluu_render::byte_space_ui: Byte-space UI runners installed core_2d=true core_3d=true",
+        "muted": true
+      },
+      "native-scale05": {
+        "pid": 81322,
+        "binary_sha256": "845185776bcf6b95c23830db0c66551b639a742cc534f297d14496a0542e26c5",
+        "steps": 28,
+        "driver_errors": 0,
+        "exit_code": 0,
+        "exact_pid_absent": true,
+        "DB_scopes_exact": 31,
+        "USER_files_exact": 38,
+        "effective_graphics": {
+          "preset": "Minimum",
+          "fps_cap": 30,
+          "ui_scale": 1.0,
+          "render_scale": 0.5
+        },
+        "ui_runner_installation": "2026-11-06T07:29:33.862850Z  INFO kuluu_render::byte_space_ui: Byte-space UI runners installed core_2d=true core_3d=true",
+        "muted": true
+      }
+    },
+    "inspected": "native-composition-contexts.png plus full06-root-entry and01a-self-targetframes",
+    "scope": "Ordinary-UI passthrough and complete native schedule. No gauge presenter/marker. Active distortion effect and broad referencefidelity remain unverified.",
+    "postflight_no_game_or_build_processes": true,
+    "postflight9538_unbound": true
+  },
+  "history": {
+    "CP3": "Raw Metal passed. Actual Bevy exposed unsafe Schedules resource_scope initialization.",
+    "CP4a": "2d/3d schedule/lifecycle passed. MP endpoint failed162vs169 under unchanged2 tolerance.",
+    "correction": "Preserve both fractional size and center with local layout configuration. No source texture, color model or tolerance change. All36 samples then passed."
+  },
+  "limits": [
+    "No combat vitals presenter or native game marker was installed. Parent z1zj remains open.",
+    "Native smoke covers whole-application scheduling and ordinary UI passthrough. Actual marker arithmetic uses separate GPU oracles.",
+    "Inactive distortion establishes schedule compatibility, not distortion effect parity.",
+    "Unsupported nonlinear HDR targets skip owned draws. Parent whole-panel readiness remains required.",
+    "Target alpha, original HDR, OS display calibration, universal MIP/LOD policy and high-tier TP cadence remain unaccepted.",
+    "No new whole-client font, scene, timing or broad fidelity claim.",
+    "Physical-controller isolation is not established by the supplied SDL mapping.",
+    "All smoke clients were muted, exited normally and restored31DB/watch scopes plus38USER files."
+  ]
+}

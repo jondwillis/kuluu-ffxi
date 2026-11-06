@@ -4,8 +4,10 @@
 
 mod alpha;
 mod layered;
+mod prepared;
 pub use alpha::UiAlphaMaterial;
 pub use layered::UiLayeredAdditiveMaterial;
+pub use prepared::{load_corner_rgba, tint_loaded_rgba, PreparedUiMaterial, PreparedUiQuad};
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -65,6 +67,8 @@ pub struct UiElementAtlas {
     sprites: HashMap<(String, usize), Option<Handle<Image>>>,
     elements: HashMap<(String, usize), Option<Vec<UiElementQuad>>>,
     regions: HashMap<(String, [u16; 4]), Option<Handle<Image>>>,
+    prepared: HashMap<(String, usize), Option<Vec<PreparedUiQuad>>>,
+    prepared_textures: HashMap<String, Option<Handle<Image>>>,
 }
 
 #[derive(Clone)]
@@ -406,6 +410,8 @@ impl UiElementAtlas {
         self.sprites.clear();
         self.elements.clear();
         self.regions.clear();
+        self.prepared.clear();
+        self.prepared_textures.clear();
     }
 }
 
@@ -688,6 +694,8 @@ mod tests {
                     (TEST_TEXTURE.to_string(), TEST_REGION),
                     Some(handle.clone()),
                 )]),
+                prepared: HashMap::new(),
+                prepared_textures: HashMap::new(),
             },
             handle,
         )
