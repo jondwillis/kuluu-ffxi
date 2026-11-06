@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.31",
+  "scope": "Independent CPU-only review of native slash-menuV1, frozenCP2. No production changes or new runtime.",
+  "reviewer": "survey-01a1a8eb;chat01a1a8eb-0de4-7ef3-846e-65462ea9c5d2",
+  "coverage_and_exit": "Before inspection, declare settled04 and one-Escape05 Commands,selection,help,34/0/0,Solo/target presence and scoped post-write action count. Check frozen build,source,settings,state and cleanup identities.",
+  "predefined_tolerance": "Exact surface presence, values, selected Switch Target, help and observed non-Trust action order; one-Escape persistence. No pixel/font/camera/timing/hit acceptance.",
+  "identity": {
+    "manifest": {
+      "path": "artifacts/attack-on-menu-20261106/checkpoint-2.json",
+      "sha256": "b44d2c53f1053017ed80d513ea0b84ac39bef68e87c8b6b294689e00aec9bed1"
+    },
+    "binary_sha256": "070d5b79d813a264518518f0af52d815b852f45315afd39c729c49a6100053eb",
+    "committed_source_base": "42d21693676c292afa54a4cb6bfcb065e6f1789c",
+    "private_git_base": "9bda1165e383f6e31e27aa88f464d92262a66c74",
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "pid": 22433,
+    "account": 1003,
+    "character": 6,
+    "zone": 100,
+    "target_id": 17186868,
+    "target_index": 52,
+    "target_name": "Wild Rabbit",
+    "prepared_range": 26.7188463864961,
+    "settings": "Isolated Minimum,30FPS requested,baseline menu,muted,logical1280x720,physical2560x1440; effectivegraphics retained.",
+    "settings_limit": "Controller isolation and original/native graphics equivalence are not established by configuration names.",
+    "source_review": "All eight overlay hashes and three trace/transport source hashes matchCP2."
+  },
+  "result": {
+    "04_settled": "One upper HP/MP/TP panel34/0/0. Commands header and exact help: Select a target to auto-attack. Switch Target selected; Magic,Abilities,Items,Disengage,Check in observed relative order. Solo and target remain visible.",
+    "05_one_escape": "Same Commands,help,selection,panel,Solo and target remain. No duplicate panel.",
+    "authoritative_state": "Ordinary /attack on produces engaging then engaged for17186868. Self34/0/0 and self status1 arrive before settled capture. Escape interval records only network stats.",
+    "feedback": "Wild Rabbit is out of range. No successful hit or combat-formula result is established.",
+    "verdict": "The bounded direct-slash Commands/help omission from V7 is corrected in this frozen build."
+  },
+  "reference_comparison": {
+    "reuse": "docs/combat-vitals-initial-runtime-review.json identifies applicable OctoberO20TP0 andO21TP1000 direct-slash evidence, settings and limits.",
+    "target_limit": "O20TunnelWorm17186871 andO21WildRabbit17186863 differ from native17186868. Compare accepted selected-monster engagement surfaces only, not target pose, range formula or exact rendered scene.",
+    "historical_limit": "Historical G6Enter evidence is not substituted for the October direct-slash contract.",
+    "excluded": "Trust,fullmenu/chrome/glyph equivalence,highTP,modal conflicts,refusals,timeouts,per-attempt response causality and broad lifecycle remain separate."
+  },
+  "action_count": {
+    "method": "Independently locate slash-on and explicit slash-off cleanup log bounds, then count existing post-write ACTION trace lines.",
+    "start_line": 183,
+    "end_line": 187,
+    "post_write_actions": [
+      {
+        "line": 185,
+        "text": "2026-11-06T12:13:39.625126Z DEBUG c2s_action: sent 0x01A ACTION opcode=26 action_id=2 kind=Attack unique_no=17186868 act_index=52"
+      }
+    ],
+    "count": 1,
+    "source_boundary": "Inspected frozen session action path logs only after send_encrypted succeeds. That transport awaits UDP send_to and checks full length.",
+    "limit": "One logged Attack before cleanup and no additional logged action through Escape. This is not server receipt, lower-layer retransmission counting or reference packet-count parity."
+  },
+  "cleanup_review": {
+    "saved_DB_scopes_equal": 31,
+    "saved_USER_content_hashes_equal": 38,
+    "implementation_attestation": "Normalexit0,exactPIDabsent,accountoffline,mode/time restoration and cleanupcomplete.",
+    "limit": "Survey independently compared saved DB/USER content; did not reacquire live resources."
+  },
+  "evidence": [
+    {
+      "path": "artifacts/attack-on-menu-20261106/native-slash-menu-v1/provenance.json",
+      "sha256": "a446b65deb931e6f1deb396b1593bc091afe46fff2e6112603edb8c049998e28"
+    },
+    {
+      "path": "artifacts/attack-on-menu-20261106/native-slash-menu-v1/effective-graphics.json",
+      "sha256": "ab6ae6a3f31f5c1b46af9e709da0fc3ee65c506e9a3764f735c2de255525e27d"
+    },
+    {
+      "path": "artifacts/attack-on-menu-20261106/native-slash-menu-v1/steps.json",
+      "sha256": "1f1cc1fa85fb1360310d2bc2d7a8f16a70d123a5d9828014e53759681795e96b"
+    },
+    {
+      "path": "artifacts/attack-on-menu-20261106/native-slash-menu-v1/requests.jsonl",
+      "sha256": "b75e4728044aa38c704212af2ceccea733262bfb87abd9b9187f839862c64150"
+    },
+    {
+      "path": "artifacts/attack-on-menu-20261106/native-slash-menu-v1/events.json",
+      "sha256": "cb4d413de674ca9d62b5d925d8dffb19ed6615e1b9f37fcdab6635241e103295"
+    },
+    {
+      "path": "artifacts/attack-on-menu-20261106/native-slash-menu-v1/04-engaged-settled.png",
+      "sha256": "4ad08bb713a5c6ab5219f875830cb53df6e29f59141229ccefd55ed536bd74c2"
+    },
+    {
+      "path": "artifacts/attack-on-menu-20261106/native-slash-menu-v1/05-engaged-escape.png",
+      "sha256": "3c34930d89824cee611b2f2533933b37b2c55c9061a414f8ccdb3e7609685004"
+    },
+    {
+      "path": "artifacts/attack-on-menu-20261106/native-slash-menu-v1/client.log",
+      "sha256": "abaac1080128ef59f47c001a5aff7ce65131870b9b8fdc3ab19a28afc9e25d5e"
+    },
+    {
+      "path": "artifacts/attack-on-menu-20261106/native-slash-menu-v1/action-count.json",
+      "sha256": "83488ee4c4bf5f54f86f70533ab9e9114ffc6e01e67c5c259b729e2b54e50394"
+    },
+    {
+      "path": "artifacts/attack-on-menu-20261106/native-slash-menu-v1/cleanup.json",
+      "sha256": "47670288d90499807252d5112f521f202d8d2baa32332eb8914a22ee42575844"
+    },
+    {
+      "path": "artifacts/attack-on-menu-20261106/native-slash-menu-v1/all-character-before.json",
+      "sha256": "9cccbd648cb6d2795d8d2287a98278b43fac40cfab77edcd240ed9779e4edc81"
+    },
+    {
+      "path": "artifacts/attack-on-menu-20261106/native-slash-menu-v1/all-character-restored.json",
+      "sha256": "ebb78dfdf5ec4f66b9efcd6b8dd22a9b409d5a18e810334ec0f7145f543eab90"
+    },
+    {
+      "path": "artifacts/attack-on-menu-20261106/native-slash-menu-v1/user-manifest.json",
+      "sha256": "f8b399b9faf02b0bd8920780bbc0799e358351223a6ab1ae16d5c39ed682e063"
+    },
+    {
+      "path": "artifacts/attack-on-menu-20261106/native-slash-menu-v1/user-restored.json",
+      "sha256": "0225cde4325f9ac0c2fa37f8e7aac0ed3286375f7c986d3dcc8b6199d4675166"
+    }
+  ]
+}
