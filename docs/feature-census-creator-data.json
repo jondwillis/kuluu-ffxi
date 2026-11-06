@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "batch": "D5 creator",
+  "bead": "kuluu-next-f6s0",
+  "classification": "Original October executable research. Presentation and input hypotheses require a live matched creator fixture.",
+  "game_version": "30261006_0",
+  "source_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+  "sources": {
+    "original_dll": "build/game-installs/30261006_0/FFXiMain.dll",
+    "sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "layout_archive": "build/game-installs/30261006_0/ROM/119/50.DAT",
+    "layout_sha256": "fc868f0413c42b96498c35fecd4250f2d7f514cf226838a0b14b762765f9cbbc"
+  },
+  "method": [
+    "Decode the packed original DLL text directly. Compare the entire result byte-for-byte with the retained October unpacked image.",
+    "Decode the original selector jump tables, resource arguments and result branches. Match the resource identifiers against the identified lobby archive.",
+    "The eight selected instruction/table spans have zero overlaps with all byte ranges in the generated patch manifest."
+  ],
+  "research": {
+    "directory": "artifacts/feature-census-d5-creator",
+    "verify": "verify_creator.py",
+    "sha256": "e47f39fc9858a98d6c0ffd754d34d7dc9aa85eb16615e2934f47baaba1a31f5a",
+    "helper_sha256": "f299d0e8f81c6fe3c9412b24d23555f77e6362c657365b64a8c5be9115a70570",
+    "result_sha256": "e815746c7c74d9e474302ce6f207a21bd3522708c21b1447997f7380a2031426"
+  },
+  "observations": [
+    {
+      "id": "creator.stages",
+      "static_finding": "Seven indexed branches request layouts for race, face, hair, size, job, name, then name plus server. The first five use the same selector request pattern.",
+      "live_check": "Expect race, face, hair, size and starting job to be distinct creator steps. Test their forward order against the October executable.",
+      "uncertainty": "A dispatch index is insufficient to establish obligatory steps, physical keys, text, or the initial selection."
+    },
+    {
+      "id": "creator.appearance-review",
+      "static_finding": "The first five selector objects each supply a current selection to a shared destination while the creator polls for completion.",
+      "live_check": "Change one appearance option, backtrack and revisit the selection. Record both the field value and preview.",
+      "uncertainty": "The inspected copies establish a shared selection snapshot only. Preview visuals and retention after cancel remain uncertain."
+    },
+    {
+      "id": "creator.race-options",
+      "static_finding": "The race selector removes eight numbered companion layouts. A range-checked eight-way dispatch then requests one indexed layout.",
+      "live_check": "Inspect each reachable race selection and correlate the active companion, preview and field label.",
+      "uncertainty": "The count describes selector presentations. Race names, sex combinations and availability need observable evidence."
+    },
+    {
+      "id": "creator.name-world",
+      "static_finding": "One branch requests the name layout alone. Another requests both the name and server layouts. A pass layout is requested on a separate conditional branch.",
+      "live_check": "Record what happens after entering a valid name and whether world or pass controls are reachable on the test server.",
+      "uncertainty": "World availability, pass requirements, duplicate-name feedback, locale and input constraints are unresolved."
+    },
+    {
+      "id": "creator.backward",
+      "static_finding": "An ordinary selector result contributes a signed delta to the active stage. Earlier-stage and boundary outcomes follow different paths. The name stage explicitly handles return to job.",
+      "live_check": "Use Back from the name step and inspect job selection. Separately test Back from the first stage without submitting.",
+      "uncertainty": "Button mapping, preservation of entered text and final Back destination remain unobserved."
+    },
+    {
+      "id": "creator.nation-options",
+      "static_finding": "The town branch reads the current selection and refreshes three numbered nation layouts. Values zero through two choose one companion each; other values request none.",
+      "live_check": "Record all reachable starting nations, selection preview, initial focus and cancel result.",
+      "uncertainty": "The code establishes three companion layouts. It does not identify translated nation labels, ownership bonuses or intro cutscenes."
+    },
+    {
+      "id": "creator.nation-confirm",
+      "static_finding": "One positive town-result branch calls the same yes/no layout helper used elsewhere. One return value loops to town setup. Another path proceeds to a subsequent operation.",
+      "live_check": "Navigate to the final town confirmation. Capture its wording, default and cancel outcome before any requested character submission.",
+      "uncertainty": "The inspected helper establishes a confirmation branch. It does not prove which key commits, whether a packet succeeds, or whether the roster changes."
+    }
+  ],
+  "related": [
+    "docs/feature-census-entry.json",
+    "docs/feature-census-layout-data.json"
+  ],
+  "acceptance": "Track exact selected field, preview, control ID, backtrack destination and retained values. Treat successful world entry and confirmed new roster identity as separate results.",
+  "scope_limit": "No creator session or character mutation occurred in this investigation. Character creation, deletion and account recovery remain separate unverified workflows."
+}

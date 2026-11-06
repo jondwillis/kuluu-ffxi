@@ -461,7 +461,8 @@
     "docs/feature-census-events.json",
     "docs/feature-census-october-potion.json",
     "docs/feature-census-october-map.json",
-    "docs/feature-census-entry.json"
+    "docs/feature-census-entry.json",
+    "docs/feature-census-camera.json"
   ],
   "discovery_registers": [
     "docs/feature-census-menu-data.json",
@@ -470,7 +471,10 @@
     "docs/feature-census-native-composition.json",
     "docs/feature-census-layout-data.json",
     "docs/feature-census-system-messages.json",
-    "docs/feature-census-menu-telemetry.json"
+    "docs/feature-census-menu-telemetry.json",
+    "docs/feature-census-creator-data.json",
+    "docs/feature-census-town-events.json",
+    "docs/feature-census-battle-messages.json"
   ],
   "layout_witness_summary": {
     "sources": [

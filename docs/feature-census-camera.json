@@ -1,0 +1,278 @@
+{
+  "batch": "D5",
+  "scope": "Retained first-person player input and visible aim contracts. October revalidation remains open.",
+  "details": "docs/first-person-eye-pose.md",
+  "rows": [
+    {
+      "id": "camera.view-entry",
+      "action": "Toggle into first person twice from the same standing medium Hume pose.",
+      "observed": "Settled eye rises were 1.649239 and 1.649345 yalms. The body-relative horizontal offsets were 0.507550 and 0.509114 yalms.",
+      "source_identity": "artifacts/first-person-pose-20261103/matched-reference/provenance.json",
+      "identity_sha256": "4d37e787dcd71a9baffcec9faa988af9694e5ccc76dc0c071c2c74306b285816",
+      "binary": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+      "evidence": [
+        {
+          "path": "artifacts/first-person-pose-20261103/matched-reference/entry1.png",
+          "sha256": "cb71c01ec0a5946d9ffc0f966f384603584ac502aabd7ca852efd152d24bae00"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/matched-reference/entry1.json",
+          "sha256": "f5a4ba0e09d82ce07c9b5e6c66f465ef6cb809536f5a061df90f442e6d961ada"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/matched-reference/entry2.png",
+          "sha256": "fa499571d299c4646263dcd5fc514662a857f8491fba4ed3dc61d4aff78d7cba"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/matched-reference/entry2.json",
+          "sha256": "f7ff005279d8d3962c48d96abc19ef2364c1cf5a48165630dad47ee675e53c46"
+        }
+      ]
+    },
+    {
+      "id": "camera.keyboard-glance",
+      "action": "Apply and release each directional look key in first person.",
+      "observed": "The camera glances then relaxes toward its neutral view. The controls share the free-look recovery path.",
+      "source_identity": "artifacts/first-person-pose-20261103/first-person-axis-reference/provenance.json",
+      "identity_sha256": "9476bd38ea9f230ce12c52159622fd9b48b5c9bcc7611564e434d9ad62a71b51",
+      "binary": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+      "evidence": [
+        {
+          "path": "artifacts/first-person-pose-20261103/first-person-axis-reference/left.png",
+          "sha256": "5374c76ae15b27233db65f79f989335b743f73c8ad2a1ead776c3be1ba8c90d1"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/first-person-axis-reference/left.json",
+          "sha256": "e24fd45cfa8e86bcfefa8eee30efe6573b8b91607eeb3072499553414f92d00d"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/first-person-axis-reference/right.png",
+          "sha256": "eb2fa6c64a671e03f840f9915f6862f757121e5d135718363192d805891d7423"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/first-person-axis-reference/right.json",
+          "sha256": "77028b43833bbd55e6b8e79eff929689a0c8f78f86ec18a913c2c46208052e7c"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/first-person-axis-reference/up.png",
+          "sha256": "f159bc2e777ca01b5f56dce99bc0864069c79376cecc5b6331b1c4dc39ff1457"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/first-person-axis-reference/up.json",
+          "sha256": "ce228a9419ad9847db3cb275aafdb5c8645e9bc8b84a33eace1c1b152b30e4e6"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/first-person-axis-reference/down.png",
+          "sha256": "72df72c8bf5eaea049ad22eb5178f2074d1e49ae4150fd8633b5211e1a414e50"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/first-person-axis-reference/down.json",
+          "sha256": "417ee01f4527bdb145ae7c0b7201085e11a208b9612e92f7bc06ba87dc4af346"
+        }
+      ]
+    },
+    {
+      "id": "camera.pointer-glance",
+      "action": "Hold the right mouse button, displace the pointer, then release in Type 1 controls.",
+      "observed": "The controlled horizontal and upward drags produce directional glances and release. Keyboard equivalence was compared with aligned onset and release edges.",
+      "source_identity": "artifacts/first-person-pose-20261103/first-person-pointer-controlled-reference-v2/provenance.json",
+      "identity_sha256": "9e1e8e3f945d10c1d4a892392c7a63213f694ae98df0ac1b532ccb01e8f46953",
+      "binary": "5d53da6d3c6d0565a83075145de53d5245a0d567c1125ed18400fb4c66490736",
+      "evidence": [
+        {
+          "path": "artifacts/first-person-pose-20261103/first-person-pointer-controlled-reference-v2/drag-left.png",
+          "sha256": "bfbf1fb2df0147831be13715e57c4747ec3e31ac7f196c8ee1c4916e4d415857"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/first-person-pointer-controlled-reference-v2/drag-left.json",
+          "sha256": "b0a166444776d5411b352b54b8945b16561cda2bb689081c2a00213cd99a2ccf"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/first-person-pointer-controlled-reference-v2/drag-right.png",
+          "sha256": "5b395db553308cafaaa98f0458f95d9c795ea98630914fa269f4352dfd494e93"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/first-person-pointer-controlled-reference-v2/drag-right.json",
+          "sha256": "f474d6226ee42baf241f3cfd0d155e6c3b1fa82028b1da46a9eda051a9bca6a6"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/first-person-pointer-controlled-reference-v2/drag-up.png",
+          "sha256": "350aab51fe6960e9087184bbde7f36f8a531665195ffd82bbd89d79f062f975c"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/first-person-pointer-controlled-reference-v2/drag-up.json",
+          "sha256": "1868ebb8c14b03f8f2294c653826d7c436a2b31ef84e2936a0193bc4a1213620"
+        }
+      ]
+    },
+    {
+      "id": "camera.walk-locked",
+      "action": "Target Matildie with F8, activate lock, then move forward.",
+      "observed": "Camera continues aiming at the NPC. Body-relative eye rise stays within the standing tolerance during movement.",
+      "source_identity": "artifacts/first-person-pose-20261103/lock-target-reference/provenance.json",
+      "identity_sha256": "78438fc6e08aa07fbcf3bb2c7560b9fe873103d844c4810be1365c3bbe000d0d",
+      "binary": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+      "evidence": [
+        {
+          "path": "artifacts/first-person-pose-20261103/lock-target-reference/lock-still.png",
+          "sha256": "285d55866450cf901fc1ca4ccb17d3461dd965189eff863062d579404081be53"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/lock-target-reference/lock-still.json",
+          "sha256": "0811c2525c06eca233729aed51f4cc7dc3818598ebf59392b0e2aff45ece37ee"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/lock-target-reference/lock-forward.png",
+          "sha256": "a5ffa7087b611b59998b008a1e48153fb415d40a07a60cff1157a8d786683cf0"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/lock-target-reference/lock-forward.json",
+          "sha256": "bd9a0fb73858d4e8eef0c2b77f258b7b157e619c48691d086aa30391021bebe8"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/lock-target-reference/free-forward.png",
+          "sha256": "a85eaffd1420f55011bbf3f973d5fdc1962bf0de79a618112968f8d160903102"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/lock-target-reference/free-forward.json",
+          "sha256": "364dc0aa67400a286b00477371cdbaa25f8e744204864950a4f76e3aee101926"
+        }
+      ]
+    },
+    {
+      "id": "camera.unlock",
+      "action": "Release lock while stationary after facing Matildie.",
+      "observed": "View returns gradually toward neutral. A settled endpoint alone misses the curved release trajectory.",
+      "source_identity": "artifacts/first-person-pose-20261103/lock-release-reference/provenance.json",
+      "identity_sha256": "b16420d16e121fd5922a9c69a4399f1e7c6cfdd59b11954c8fd8e503e737ce59",
+      "binary": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+      "evidence": [
+        {
+          "path": "artifacts/first-person-pose-20261103/lock-release-reference/lock-still.png",
+          "sha256": "cd4473ad9d69b1897510fea12c2921bdef3cd4188801329c62dd91e288f7a6fb"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/lock-release-reference/lock-still.json",
+          "sha256": "565cd12875fd8876364351919e41ba52fef32c19d677f5cc7b5243dfb66e0b8c"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/lock-release-reference/unlock-still.png",
+          "sha256": "f4fb3593291e6b7dad1fb67addc8bc5522cb2303b4041360054c37f0ec5b1b34"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/lock-release-reference/unlock-still.json",
+          "sha256": "7503ff0d4aef576ce80ca6f16aab003f980e2bf1da48782db7457769ce9d5ba4"
+        }
+      ]
+    },
+    {
+      "id": "camera.redirect",
+      "action": "During lock release, re-lock or briefly input an upward glance.",
+      "observed": "Re-lock smoothly redirects toward the target. Manual input alters the release view, then relaxes after release.",
+      "source_identity": "artifacts/first-person-pose-20261103/lock-release-interruption-reference/provenance.json",
+      "identity_sha256": "d2b644200c56c51d5249d6230d18502bbbd923bd734d5434dfbe933af1a08cdb",
+      "binary": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+      "evidence": [
+        {
+          "path": "artifacts/first-person-pose-20261103/lock-release-interruption-reference/relock-release.png",
+          "sha256": "0372b35ec9870a063188b86beb4e894deeb480063d20dc26ce7b8d4fb20c7994"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/lock-release-interruption-reference/relock-release.json",
+          "sha256": "0e1a4d039ca70e3dc6050c759b39cd5c706a812484a3f1ed5dc53b041cf7c343"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/lock-release-interruption-reference/manual-release.png",
+          "sha256": "07169adc237185289eff8b810d209f7aca97157978399f8c685281c99f1a7207"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/lock-release-interruption-reference/manual-release.json",
+          "sha256": "11c44fbcca934bc2411dd53878863a8ca2a7d0565650583c657acc90240c4346"
+        }
+      ]
+    },
+    {
+      "id": "camera.target-posture",
+      "action": "Lock a standing player, keep lock while the target heals, then re-lock. Repeat after the target stands.",
+      "observed": "Aim stays at the sampled relative height while lock is held. Re-lock samples the new posture. Standing 1.302209, healing 0.682725 yalms in this fixture.",
+      "source_identity": "artifacts/first-person-pose-20261103/target-posture-reference/provenance.json",
+      "identity_sha256": "2ec36ab84f9f2b13c939242a3c14f49f8c8c33be5322d7d57c2fbaa61a47aba9",
+      "binary": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+      "evidence": [
+        {
+          "path": "artifacts/first-person-pose-20261103/target-posture-reference/standing.png",
+          "sha256": "748b7d84c5462f8ac9b891bee67abc89569c2370476a534f89561d1a0e9d502a"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/target-posture-reference/standing.json",
+          "sha256": "0151af99ccb49b3b8374ef7a9a009acc9367c2a59ba568c8a2e5cbc8b79dc0d0"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/target-posture-reference/healing-held.png",
+          "sha256": "cfb0a2a70c655c551663ccb2e70603fb479dc53386c71fa3fdbacb503120da91"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/target-posture-reference/healing-held.json",
+          "sha256": "6a673b9729172713b8e8fbdda0af1887632ec9b525c55382f51616f22f9d7240"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/target-posture-reference/healing-relocked.png",
+          "sha256": "95afdb510ca89c6fb5254f441ebfa7b099e8fbb2e151fc66c3c13b8847cb4ea2"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/target-posture-reference/healing-relocked.json",
+          "sha256": "1f2d8b65531a0806ca0a5b0c1e436e02175a0bd58af21631a2326cc5458ed533"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/target-posture-reference/standing-held.png",
+          "sha256": "7c277eba29bc59b754c7531e09e29417c3352cb66b5db4b3abb09ecb14003e51"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/target-posture-reference/standing-held.json",
+          "sha256": "98163b20339f31f53643a668ae2cb5df7b8694a597e3af7b5855206f7b715d1f"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/target-posture-reference/standing-relocked.png",
+          "sha256": "13abf51bac812312cb07a678ac5a514eb3c9e3da9d86f33a2d8bfda568208165"
+        },
+        {
+          "path": "artifacts/first-person-pose-20261103/target-posture-reference/standing-relocked.json",
+          "sha256": "68e12333e2e9ed73337b9ea4751322ec5f8be9624df8910fdc1404c472dc322c"
+        }
+      ]
+    }
+  ],
+  "paired": [
+    {
+      "path": "artifacts/first-person-pose-20261103/matched-endpoint-comparison.json",
+      "sha256": "32e5ba5b4c9acdf5249e6290b6c0e59d498214fd2ab5003439a1584be976206a"
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/pc-size-verification.json",
+      "sha256": "4df99173130b97f152484356856364d9aa492dc180e7e740f8ce298318ae3022"
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/aim-native-timed/paired-axis-comparison.json",
+      "sha256": "c4b244a4de3807f86078ecab7d079a2f41e9831433208bd8e2aadf5e231baaf2"
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/npc-motion-native-live/anchor-comparison.json",
+      "sha256": "d1a6e6cba6b0a7171793045620b4814f3e8ced45f474cd0390bd4c7ee57cf04d"
+    }
+  ],
+  "tolerances": {
+    "standing": "0.03 yalm position and 0.005 radians orientation.",
+    "axes": "0.03 radians transient and 0.005 settled. Preserve release-edge timing differences.",
+    "named_npc": "Historical seven-target trial uses a 0.02-yalm height tolerance. Keep target ID, posture and position fixed."
+  },
+  "limits": [
+    "Combined native camera builds include source-specific work. Compare only the cited build and fixtures.",
+    "Pointer timing, terrain contact, chase-camera behavior, mount states and actor replacement need their own scenarios.",
+    "Differing world time excludes lighting comparison. Earlier failed target selection and unsupported desktop drags provide no positive evidence."
+  ],
+  "tracking": [
+    "kuluu-next-wws.16",
+    "kuluu-next-wws.16.2",
+    "kuluu-next-wws.16.3"
+  ]
+}

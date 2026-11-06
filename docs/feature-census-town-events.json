@@ -1,0 +1,338 @@
+{
+  "schema_version": 1,
+  "batch": "D5",
+  "scope": "Northern San d’Oria, zone 231. Event directory and English dialog table from the original October install. Names and words are discovery leads.",
+  "baseline": {
+    "manifest": "reference/baseline.json",
+    "source_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_build": "30261006_0",
+    "original_game_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "tables": {
+      "VTABLE.DAT": "58f2976f55f12a66e059f5672583e9820746ece8ef9e5f4e351ae9ca53dffde6",
+      "FTABLE.DAT": "15e834b6a0b6f9dc8ed05bd476650c6466fd61faec3834f9956047b80cbce10a"
+    }
+  },
+  "resources": {
+    "events": {
+      "file_id": 6051,
+      "path": "build/game-installs/30261006_0/ROM/21/40.DAT",
+      "sha256": "8b2046c13a219b3e3e90e9dae41a5bd5dec984088f4a2a358b7aed8096efa4d3",
+      "bytes": 605200
+    },
+    "dialog": {
+      "file_id": 6651,
+      "path": "build/game-installs/30261006_0/ROM/25/40.DAT",
+      "sha256": "30f31bbb4b9503d1694c0e75b6fcde9f51eacc7fa1821a8372ffd9ba1d426506",
+      "bytes": 1902064
+    }
+  },
+  "neighbor_text_controls": [
+    {
+      "file_id": 6650,
+      "path": "build/game-installs/30261006_0/ROM/25/39.DAT",
+      "sha256": "c5c6a1156cbe3e3e8aaf7d7f5b8abed6fc6e1dbd8409e22db948c66372a66902",
+      "bytes": 1797912
+    },
+    {
+      "file_id": 6652,
+      "path": "build/game-installs/30261006_0/ROM/25/41.DAT",
+      "sha256": "7976a79d3b0711228a7a63f7ea4df321ac23534f42fc3202f04b4dd2bdc34d1e",
+      "bytes": 1336916
+    }
+  ],
+  "local_research": {
+    "script": "artifacts/f6s0-town-events/census.py",
+    "sha256": "ac85cd8df016b67ae525f63b8d8a0490bdb7a011001c325258601e1e6355fd37"
+  },
+  "attachment_evidence": [
+    "The October file tables resolve both selected IDs. All 307 ordinary actor keys encode zone 231. One block uses a separate master key.",
+    "The event directory ends at EOF. Every event entry points within its own bounded bytecode body.",
+    "The text index spans its declared table and each slice is bounded. Its unique Royal Armory greeting matches the recorded Arlenne chat."
+  ],
+  "event_directory": {
+    "blocks": 308,
+    "zone_keyed_actor_blocks": 307,
+    "master_blocks": 1,
+    "total_entries": 3368,
+    "ordinary_id_entries": 1262,
+    "special_65534_entries": 1,
+    "special_65535_entries": 2105,
+    "distinct_ordinary_event_ids": 747,
+    "limit": "Entries can reuse identifiers and code. These counts describe event resources, not distinct stories or reachable interactions."
+  },
+  "text_vocabulary": {
+    "total_indices": 19421,
+    "unique_payloads": 12430,
+    "disjoint_counts": {
+      "byte-identical payload somewhere in an adjacent zone table": 11317,
+      "no two consecutive ASCII letters": 955,
+      "unclassified remaining text": 6808,
+      "residential-and-storage": 10,
+      "commerce-and-currency": 76,
+      "regional-and-campaign": 17,
+      "story-and-journal": 30,
+      "guild-craft-and-fishing": 60,
+      "travel-and-transport": 47,
+      "activities-and-seasonal": 64,
+      "combat-and-progress": 14,
+      "social-and-party": 23
+    },
+    "family_examples_by_index": {
+      "byte-identical payload somewhere in an adjacent zone table": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "no two consecutive ASCII letters": [
+        91,
+        92,
+        93,
+        94,
+        95,
+        96
+      ],
+      "unclassified remaining text": [
+        6709,
+        6710,
+        6711,
+        6712,
+        6713,
+        6714
+      ],
+      "residential-and-storage": [
+        6716,
+        6727,
+        6736,
+        13474,
+        13913,
+        13929
+      ],
+      "commerce-and-currency": [
+        6722,
+        7153,
+        7233,
+        7250,
+        7275,
+        7295
+      ],
+      "regional-and-campaign": [
+        6977,
+        6979,
+        7562,
+        7565,
+        7588,
+        7599
+      ],
+      "story-and-journal": [
+        6990,
+        7836,
+        11436,
+        11443,
+        11485,
+        11486
+      ],
+      "guild-craft-and-fishing": [
+        7050,
+        7070,
+        7072,
+        7083,
+        7085,
+        7086
+      ],
+      "travel-and-transport": [
+        7081,
+        7999,
+        8014,
+        10267,
+        10268,
+        10269
+      ],
+      "activities-and-seasonal": [
+        7647,
+        7648,
+        7657,
+        7663,
+        7666,
+        7677
+      ],
+      "combat-and-progress": [
+        13643,
+        13707,
+        13708,
+        13709,
+        13710,
+        13711
+      ],
+      "social-and-party": [
+        14740,
+        14741,
+        14742,
+        14743,
+        14744,
+        18318
+      ]
+    },
+    "word_rules_in_priority_order": [
+      {
+        "family": "residential-and-storage",
+        "english_terms": [
+          "mog house",
+          "mog safe",
+          "mog locker",
+          "mog garden",
+          "furnishing",
+          "flowerpot"
+        ]
+      },
+      {
+        "family": "travel-and-transport",
+        "english_terms": [
+          "home point",
+          "outpost",
+          "teleport",
+          "airship",
+          "chocobo",
+          "ferry",
+          "waypoint",
+          "survival guide"
+        ]
+      },
+      {
+        "family": "guild-craft-and-fishing",
+        "english_terms": [
+          "guild point",
+          "synthesis",
+          "guildmaster",
+          "craftsman",
+          "woodworking",
+          "smithing",
+          "alchemy",
+          "fishing",
+          "guild contract"
+        ]
+      },
+      {
+        "family": "combat-and-progress",
+        "english_terms": [
+          "weapon skill",
+          "job ability",
+          "merit point",
+          "job point",
+          "experience point",
+          "limit point",
+          "master level",
+          "skillchain",
+          "magic burst"
+        ]
+      },
+      {
+        "family": "social-and-party",
+        "english_terms": [
+          "linkshell",
+          "alliance",
+          "party member",
+          "fellowship",
+          "friend list"
+        ]
+      },
+      {
+        "family": "regional-and-campaign",
+        "english_terms": [
+          "conquest",
+          "signet",
+          "supply run",
+          "expeditionary force",
+          "campaign battle",
+          "imperial standing",
+          "colonization"
+        ]
+      },
+      {
+        "family": "story-and-journal",
+        "english_terms": [
+          "mission",
+          "quest",
+          "records of eminence",
+          "view cutscene"
+        ]
+      },
+      {
+        "family": "commerce-and-currency",
+        "english_terms": [
+          "gil",
+          "shop",
+          "buy",
+          "sell",
+          "auction",
+          "delivery box",
+          "royal armory"
+        ]
+      },
+      {
+        "family": "activities-and-seasonal",
+        "english_terms": [
+          "festival",
+          "event moogle",
+          "egg hunt",
+          "starlight",
+          "harvest festival",
+          "racing",
+          "ballista",
+          "monstrosity"
+        ]
+      }
+    ],
+    "selection": "Partition by missing ASCII word fragments, identical payload in either adjacent table, then first matching English word rule. Keep all remaining entries unclassified.",
+    "limits": "Shared wording can belong to real local interactions. The English lexical filter misses paraphrases, controls and other encodings. Matching a term cannot identify an event."
+  },
+  "correlations": [
+    {
+      "npc": "Arlenne",
+      "actor": 17723446,
+      "historical_source": "docs/vendor-shop-observations.md",
+      "recorded_chat": "artifacts/input-acceptance-20261105/shop/reference/chat-log.json",
+      "october_text_index": 11671,
+      "ordinary_event_ids_in_actor_block": [
+        535
+      ],
+      "observed": "Historical Northern San d’Oria vendor chat contains the greeting unique to this October dialog table. Confirm opened the shop and enabled quoted purchase and sale.",
+      "limit": "The capture does not identify event 535 as the greeting or shop opener. Its actor block alone cannot prove event dispatch."
+    },
+    {
+      "npc": "Elesca",
+      "actor": 17723403,
+      "historical_source": "artifacts/zdd10-npc-trade-20261030/findings.md",
+      "ordinary_event_ids_in_actor_block": [
+        567,
+        16,
+        0
+      ],
+      "observed": "Trade with Elesca returned to Commands and retained the offered item or gil.",
+      "limit": "Trade pane behavior does not establish which, if any, actor event ran. Talk, mission states and scripted rewards need trials."
+    },
+    {
+      "fixture": "Seekers prompt",
+      "historical_source": "docs/feature-census-events.json",
+      "candidate_indices": [
+        19387,
+        19390,
+        19393,
+        19396,
+        19399,
+        19402,
+        19405
+      ],
+      "observed": "The historical fixture offered viewing or deferring the cutscene. Seven October text entries contain both choice fragments.",
+      "limit": "The repeated labels leave the specific message and owning event ambiguous. Scope the triggering fixture before testing acceptance."
+    }
+  ],
+  "closure": "For a candidate, identify character state, NPC and triggering action. Capture event start, ordered dialogue or choices, visible result, cancellation and restoration.",
+  "unresolved": [
+    "Opcode dispatch, script-to-text references and server-side choice of event remain unclassified here.",
+    "Eligibility, repetition, story flags, conditional refusal, cutscene timing, rewards and completion cannot be inferred from asset presence.",
+    "The captured NPC trials use the historical September game build. Recheck equivalent interactions on the October executable."
+  ]
+}

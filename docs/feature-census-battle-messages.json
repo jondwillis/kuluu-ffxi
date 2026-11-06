@@ -1,0 +1,1540 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0",
+  "scope": "D5 October English battle/basic feedback resource. Classifications index potential observations. A record, alternate phrase or duplicate slot is not an individual mechanic.",
+  "identity": {
+    "game_version": "30261006_0",
+    "root": "build/game-installs/30261006_0",
+    "FFXiMain_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "VTABLE_sha256": "58f2976f55f12a66e059f5672583e9820746ece8ef9e5f4e351ae9ca53dffde6",
+    "FTABLE_sha256": "15e834b6a0b6f9dc8ed05bd476650c6466fd61faec3834f9956047b80cbce10a",
+    "file_id": 7027,
+    "path": "ROM/27/72.DAT",
+    "file_sha256": "c244b049f7998d4e7a36868e30c650ea022be82a1e8ad9c07fc0d1d259b82233",
+    "bytes": 59880
+  },
+  "method": [
+    "Resolve the VTABLE ROM byte and FTABLE little-endian word for 7027. Divide the word by 128 for directory, remainder for file.",
+    "Validate first word minus 0x10000000 against body length. XOR body bytes with 128; first offset divided by four yields record count.",
+    "Use zero-based original offset order. Slice each record up to the next higher distinct offset or body end. Preserve substitution and inflection bytes.",
+    "Check readable spans for topical evidence. Treat identical raw payloads as duplicates only for the distinct-payload count. Inclusive ranges assign every position exactly once."
+  ],
+  "counts": {
+    "positions": 1024,
+    "distinct_decoded_payloads": 778,
+    "candidate_families": 27,
+    "assigned_positions": 712,
+    "control_only": 201,
+    "explicit_debug": 17,
+    "diagnostic_shaped": 63,
+    "literal_dummy": 1,
+    "unclassified": 30
+  },
+  "families": [
+    {
+      "id": "battle-message.melee",
+      "indices": [
+        [
+          1,
+          1
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          14,
+          15
+        ],
+        [
+          30,
+          33
+        ],
+        [
+          44,
+          44
+        ],
+        [
+          63,
+          63
+        ],
+        [
+          67,
+          67
+        ],
+        [
+          69,
+          70
+        ],
+        [
+          97,
+          97
+        ],
+        [
+          132,
+          132
+        ],
+        [
+          248,
+          248
+        ],
+        [
+          282,
+          282
+        ],
+        [
+          373,
+          374
+        ],
+        [
+          383,
+          383
+        ],
+        [
+          535,
+          536
+        ],
+        [
+          592,
+          592
+        ],
+        [
+          606,
+          606
+        ],
+        [
+          756,
+          756
+        ],
+        [
+          781,
+          781
+        ]
+      ],
+      "candidate": "Hit, miss, critical, defense, retaliation, absorption, spikes and defeat.",
+      "probe": "Capture attacker, target and observer feedback. Compare a plain hit, defensive event and lethal hit against vitals and log."
+    },
+    {
+      "id": "battle-message.engagement",
+      "indices": [
+        [
+          4,
+          5
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          19,
+          19
+        ],
+        [
+          22,
+          22
+        ],
+        [
+          36,
+          37
+        ],
+        [
+          51,
+          51
+        ],
+        [
+          71,
+          72
+        ],
+        [
+          76,
+          76
+        ],
+        [
+          78,
+          78
+        ],
+        [
+          154,
+          155
+        ],
+        [
+          198,
+          198
+        ],
+        [
+          232,
+          235
+        ],
+        [
+          446,
+          447
+        ],
+        [
+          477,
+          477
+        ],
+        [
+          683,
+          689
+        ]
+      ],
+      "candidate": "Target visibility, claim, assistance, eligibility, attraction, forced choice and loss of claim.",
+      "probe": "Test target range and line of sight separately. Compare unreachable, claimed, party-owned and lost targets."
+    },
+    {
+      "id": "battle-message.ranged",
+      "indices": [
+        [
+          216,
+          220
+        ],
+        [
+          245,
+          245
+        ],
+        [
+          352,
+          355
+        ],
+        [
+          382,
+          382
+        ],
+        [
+          576,
+          577
+        ],
+        [
+          780,
+          780
+        ]
+      ],
+      "candidate": "Aiming, interrupted movement, incompatible ammunition, hit quality and ranged damage.",
+      "probe": "Try a matched weapon and ammunition against an eligible target. Repeat with occlusion, movement and missing gear."
+    },
+    {
+      "id": "battle-message.casting",
+      "indices": [
+        [
+          2,
+          3
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          16,
+          18
+        ],
+        [
+          34,
+          35
+        ],
+        [
+          40,
+          40
+        ],
+        [
+          42,
+          42
+        ],
+        [
+          47,
+          49
+        ],
+        [
+          82,
+          86
+        ],
+        [
+          93,
+          93
+        ],
+        [
+          113,
+          114
+        ],
+        [
+          227,
+          228
+        ],
+        [
+          230,
+          230
+        ],
+        [
+          236,
+          237
+        ],
+        [
+          309,
+          309
+        ],
+        [
+          313,
+          313
+        ],
+        [
+          327,
+          335
+        ],
+        [
+          341,
+          344
+        ],
+        [
+          430,
+          433
+        ],
+        [
+          454,
+          454
+        ],
+        [
+          533,
+          534
+        ],
+        [
+          570,
+          572
+        ],
+        [
+          642,
+          642
+        ],
+        [
+          647,
+          651
+        ],
+        [
+          653,
+          656
+        ],
+        [
+          716,
+          716
+        ]
+      ],
+      "candidate": "Start and interrupt, target rejection, resource requirements, drains, group casting, resistance and Immunobreak.",
+      "probe": "Observe an eligible spell, then interrupt it. Compare recast, low MP and resisted casts with action timing and vitals."
+    },
+    {
+      "id": "battle-message.statuses",
+      "indices": [
+        [
+          24,
+          26
+        ],
+        [
+          29,
+          29
+        ],
+        [
+          64,
+          64
+        ],
+        [
+          75,
+          75
+        ],
+        [
+          112,
+          112
+        ],
+        [
+          128,
+          128
+        ],
+        [
+          160,
+          169
+        ],
+        [
+          203,
+          206
+        ],
+        [
+          229,
+          229
+        ],
+        [
+          251,
+          251
+        ],
+        [
+          263,
+          264
+        ],
+        [
+          266,
+          267
+        ],
+        [
+          270,
+          270
+        ],
+        [
+          273,
+          273
+        ],
+        [
+          276,
+          281
+        ],
+        [
+          283,
+          287
+        ],
+        [
+          350,
+          351
+        ],
+        [
+          357,
+          359
+        ],
+        [
+          400,
+          405
+        ],
+        [
+          414,
+          417
+        ],
+        [
+          530,
+          532
+        ],
+        [
+          538,
+          538
+        ],
+        [
+          546,
+          546
+        ],
+        [
+          641,
+          641
+        ],
+        [
+          644,
+          646
+        ],
+        [
+          757,
+          757
+        ],
+        [
+          772,
+          772
+        ],
+        [
+          776,
+          776
+        ],
+        [
+          778,
+          779
+        ],
+        [
+          792,
+          792
+        ],
+        [
+          805,
+          806
+        ],
+        [
+          815,
+          821
+        ]
+      ],
+      "candidate": "Applied, resisted, removed and timed effects, recovery, countdown, death prevention, knockback and sacrifice variants.",
+      "probe": "Compare action result with the icon, timer and named recipient. Capture application, overlap, expiry and removal."
+    },
+    {
+      "id": "battle-message.weapon-skill-chain",
+      "indices": [
+        [
+          43,
+          43
+        ],
+        [
+          89,
+          90
+        ],
+        [
+          185,
+          194
+        ],
+        [
+          196,
+          197
+        ],
+        [
+          223,
+          223
+        ],
+        [
+          288,
+          302
+        ],
+        [
+          326,
+          326
+        ],
+        [
+          385,
+          398
+        ],
+        [
+          529,
+          529
+        ],
+        [
+          675,
+          675
+        ],
+        [
+          732,
+          732
+        ],
+        [
+          767,
+          770
+        ]
+      ],
+      "candidate": "Weapon-skill activation, TP refusal and named skillchains with damage or absorption.",
+      "probe": "Capture two ordered weapon skills and their chain result. Compare failure from low TP and a target absorbing the chain."
+    },
+    {
+      "id": "battle-message.magic-burst",
+      "indices": [
+        [
+          252,
+          252
+        ],
+        [
+          265,
+          265
+        ],
+        [
+          268,
+          269
+        ],
+        [
+          271,
+          272
+        ],
+        [
+          274,
+          275
+        ],
+        [
+          379,
+          379
+        ],
+        [
+          747,
+          755
+        ],
+        [
+          803,
+          804
+        ]
+      ],
+      "candidate": "Magic Burst notification varies with damage, recovery, drained resource or status.",
+      "probe": "Cast inside and outside an observed skillchain window. Compare visible burst, amount, target state and ordering."
+    },
+    {
+      "id": "battle-message.job-actions",
+      "indices": [
+        [
+          77,
+          77
+        ],
+        [
+          87,
+          88
+        ],
+        [
+          94,
+          94
+        ],
+        [
+          100,
+          103
+        ],
+        [
+          110,
+          110
+        ],
+        [
+          115,
+          123
+        ],
+        [
+          125,
+          127
+        ],
+        [
+          129,
+          129
+        ],
+        [
+          131,
+          131
+        ],
+        [
+          134,
+          135
+        ],
+        [
+          141,
+          151
+        ],
+        [
+          153,
+          153
+        ],
+        [
+          156,
+          159
+        ],
+        [
+          224,
+          226
+        ],
+        [
+          231,
+          231
+        ],
+        [
+          238,
+          238
+        ],
+        [
+          240,
+          244
+        ],
+        [
+          303,
+          306
+        ],
+        [
+          311,
+          312
+        ],
+        [
+          317,
+          324
+        ],
+        [
+          360,
+          367
+        ],
+        [
+          369,
+          370
+        ],
+        [
+          375,
+          378
+        ],
+        [
+          407,
+          409
+        ],
+        [
+          412,
+          413
+        ],
+        [
+          418,
+          418
+        ],
+        [
+          435,
+          441
+        ],
+        [
+          451,
+          453
+        ],
+        [
+          519,
+          523
+        ],
+        [
+          526,
+          528
+        ],
+        [
+          537,
+          537
+        ],
+        [
+          539,
+          539
+        ],
+        [
+          547,
+          547
+        ],
+        [
+          561,
+          562
+        ],
+        [
+          585,
+          591
+        ],
+        [
+          602,
+          603
+        ],
+        [
+          605,
+          605
+        ],
+        [
+          607,
+          608
+        ],
+        [
+          657,
+          660
+        ],
+        [
+          667,
+          672
+        ],
+        [
+          676,
+          676
+        ],
+        [
+          730,
+          730
+        ],
+        [
+          734,
+          734
+        ],
+        [
+          736,
+          739
+        ],
+        [
+          743,
+          743
+        ],
+        [
+          746,
+          746
+        ],
+        [
+          762,
+          762
+        ],
+        [
+          800,
+          802
+        ]
+      ],
+      "candidate": "Ability success, no effect, recast, buffs, ability resets, enmity, stealing and reward modifiers.",
+      "probe": "Use a job-specific ability in eligible and blocked states. Correlate help, result, target, recast and status. Distinguish abilities sharing text."
+    },
+    {
+      "id": "battle-message.jobs-pets",
+      "indices": [
+        [
+          57,
+          61
+        ],
+        [
+          107,
+          109
+        ],
+        [
+          136,
+          138
+        ],
+        [
+          210,
+          215
+        ],
+        [
+          221,
+          221
+        ],
+        [
+          315,
+          315
+        ],
+        [
+          336,
+          339
+        ],
+        [
+          345,
+          349
+        ],
+        [
+          434,
+          434
+        ],
+        [
+          574,
+          575
+        ],
+        [
+          581,
+          581
+        ],
+        [
+          661,
+          666
+        ],
+        [
+          745,
+          745
+        ],
+        [
+          798,
+          799
+        ]
+      ],
+      "candidate": "Main/support job eligibility, pet commands, charm evaluation, avatar and wyvern restrictions, automaton overload, luopan and rune requirements.",
+      "probe": "Inspect eligible jobs with and without their companion. Test one permission or resource gate at a time, followed by dismissal."
+    },
+    {
+      "id": "battle-message.corsair",
+      "indices": [
+        [
+          420,
+          429
+        ]
+      ],
+      "candidate": "Roll totals, Double-Up, bust, unavailable rolls and duplicate effects.",
+      "probe": "Capture a first roll and repeat, preserving displayed totals and recipient state. Compare existing-roll refusal and bust."
+    },
+    {
+      "id": "battle-message.dancer",
+      "indices": [
+        [
+          524,
+          525
+        ],
+        [
+          560,
+          560
+        ]
+      ],
+      "candidate": "Finishing-move count and gated action.",
+      "probe": "Observe an eligible Dancer action with and without accumulated finishing moves."
+    },
+    {
+      "id": "battle-message.experience",
+      "indices": [
+        [
+          8,
+          11
+        ],
+        [
+          21,
+          21
+        ],
+        [
+          38,
+          38
+        ],
+        [
+          50,
+          50
+        ],
+        [
+          53,
+          53
+        ],
+        [
+          105,
+          105
+        ],
+        [
+          253,
+          253
+        ],
+        [
+          310,
+          310
+        ],
+        [
+          314,
+          314
+        ],
+        [
+          368,
+          368
+        ],
+        [
+          371,
+          372
+        ],
+        [
+          380,
+          381
+        ],
+        [
+          718,
+          720
+        ],
+        [
+          735,
+          735
+        ],
+        [
+          795,
+          797
+        ],
+        [
+          807,
+          807
+        ],
+        [
+          809,
+          814
+        ],
+        [
+          822,
+          828
+        ]
+      ],
+      "candidate": "EXP, level loss/gain, limit and merit points, job/capacity progression, master chains, exemplar points and named rewards.",
+      "probe": "Use a character near one threshold. Capture visible deltas and status, then compare solo and eligible party variants."
+    },
+    {
+      "id": "battle-message.sync",
+      "indices": [
+        [
+          540,
+          545
+        ],
+        [
+          548,
+          556
+        ]
+      ],
+      "candidate": "Level Sync activation, membership refusals, EXP gating and delayed deactivation.",
+      "probe": "Observe leader and selected member, then leave range or zone in a guarded fixture. Inspect timer and restored levels."
+    },
+    {
+      "id": "battle-message.equipment-inventory",
+      "indices": [
+        [
+          39,
+          39
+        ],
+        [
+          55,
+          56
+        ],
+        [
+          91,
+          92
+        ],
+        [
+          104,
+          104
+        ],
+        [
+          111,
+          111
+        ],
+        [
+          199,
+          199
+        ],
+        [
+          222,
+          222
+        ],
+        [
+          246,
+          247
+        ],
+        [
+          307,
+          308
+        ],
+        [
+          340,
+          340
+        ],
+        [
+          356,
+          356
+        ],
+        [
+          410,
+          411
+        ],
+        [
+          445,
+          445
+        ],
+        [
+          512,
+          514
+        ],
+        [
+          758,
+          761
+        ],
+        [
+          774,
+          774
+        ],
+        [
+          808,
+          808
+        ]
+      ],
+      "candidate": "Equipment, consumable and key-item prerequisites, capacity, duplicate and subweapon restrictions.",
+      "probe": "Observe an eligible item and refusal with a full or incompatible inventory. Check counts and selection after cancellation."
+    },
+    {
+      "id": "battle-message.raise-death",
+      "indices": [
+        [
+          20,
+          20
+        ],
+        [
+          250,
+          250
+        ],
+        [
+          406,
+          406
+        ]
+      ],
+      "candidate": "Knockout and automatic revival.",
+      "probe": "Observe incapacitation with a known Reraise effect. Capture restoration, status expiration and nearby observer output."
+    },
+    {
+      "id": "battle-message.learning",
+      "indices": [
+        [
+          23,
+          23
+        ],
+        [
+          45,
+          45
+        ],
+        [
+          95,
+          96
+        ],
+        [
+          419,
+          419
+        ],
+        [
+          442,
+          444
+        ]
+      ],
+      "candidate": "Acquiring an ability or spell and reporting ineligibility or an already learned entry.",
+      "probe": "Use an eligible learning item and compare an already-known case. Confirm the learned list changes once."
+    },
+    {
+      "id": "battle-message.treasure",
+      "indices": [
+        [
+          98,
+          98
+        ],
+        [
+          139,
+          140
+        ],
+        [
+          593,
+          600
+        ],
+        [
+          604,
+          604
+        ],
+        [
+          673,
+          674
+        ],
+        [
+          790,
+          790
+        ],
+        [
+          793,
+          794
+        ]
+      ],
+      "candidate": "Obtaining items, discovery, stealing, additional effects and containers.",
+      "probe": "Record one loot drop and the actual inventory or pool result. Keep multiple recipient and ownership variants separate."
+    },
+    {
+      "id": "battle-message.pvp",
+      "indices": [
+        [
+          65,
+          65
+        ],
+        [
+          124,
+          124
+        ],
+        [
+          130,
+          130
+        ],
+        [
+          133,
+          133
+        ],
+        [
+          399,
+          399
+        ]
+      ],
+      "candidate": "Petra, Gate Breach and competitive state changes.",
+      "probe": "Verify the matching competition, player state, victory condition and allowed actions live."
+    },
+    {
+      "id": "battle-message.training",
+      "indices": [
+        [
+          558,
+          559
+        ],
+        [
+          566,
+          566
+        ],
+        [
+          578,
+          578
+        ],
+        [
+          583,
+          584
+        ],
+        [
+          601,
+          601
+        ],
+        [
+          609,
+          620
+        ],
+        [
+          625,
+          636
+        ],
+        [
+          643,
+          643
+        ]
+      ],
+      "candidate": "Progress, completion, trial reporting, training regime cancellation and separate prowess acquisition/boost variants.",
+      "probe": "Observe one eligible target advance and completion. Compare new bonus, increased bonus and abandoning an assignment."
+    },
+    {
+      "id": "battle-message.roe",
+      "indices": [
+        [
+          690,
+          699
+        ],
+        [
+          704,
+          707
+        ],
+        [
+          709,
+          710
+        ],
+        [
+          741,
+          742
+        ],
+        [
+          775,
+          775
+        ],
+        [
+          829,
+          829
+        ]
+      ],
+      "candidate": "Records of Eminence progress, timed or repeatable objectives, blocked rewards, bonuses, acceptance and achievement.",
+      "probe": "Activate an eligible objective, make partial progress, finish and claim. Check inventory failures and repeatable state."
+    },
+    {
+      "id": "battle-message.expedition",
+      "indices": [
+        [
+          54,
+          54
+        ],
+        [
+          448,
+          449
+        ],
+        [
+          557,
+          557
+        ],
+        [
+          563,
+          565
+        ],
+        [
+          567,
+          569
+        ],
+        [
+          573,
+          573
+        ],
+        [
+          579,
+          580
+        ],
+        [
+          582,
+          582
+        ]
+      ],
+      "candidate": "Dynamis time extension/warning, Besieged points, union eligibility, Maze pouch and other activity resources.",
+      "probe": "Use a named qualified instance and contrast warning, extension and expiry. Trace each other activity to its own caller."
+    },
+    {
+      "id": "battle-message.trust-mount",
+      "indices": [
+        [
+          700,
+          700
+        ],
+        [
+          717,
+          717
+        ],
+        [
+          773,
+          773
+        ],
+        [
+          777,
+          777
+        ]
+      ],
+      "candidate": "Trust or mount restrictions.",
+      "probe": "Compare equivalent outdoor and gated states with a learned Trust or mount. Compare the visible reason with actual action availability."
+    },
+    {
+      "id": "battle-message.monstrosity",
+      "indices": [
+        [
+          677,
+          682
+        ]
+      ],
+      "candidate": "Possession species, instinct unlock and return countdown candidates.",
+      "probe": "Observe an eligible Monstrosity character and a normal player at the relevant entry point."
+    },
+    {
+      "id": "battle-message.crafting",
+      "indices": [
+        [
+          256,
+          262
+        ],
+        [
+          721,
+          729
+        ],
+        [
+          782,
+          786
+        ]
+      ],
+      "candidate": "Flowerpot input history, guild-point bonuses, Craftsmanship bonus conditions and progress.",
+      "probe": "Inspect one eligible activity. Keep flowerpot, guild trade and Craftsmanship evaluations independent."
+    },
+    {
+      "id": "battle-message.capture-image",
+      "indices": [
+        [
+          515,
+          518
+        ]
+      ],
+      "candidate": "Recording a target image, failed capture or target restriction.",
+      "probe": "Identify the correct equipped tool and a test subject. Capture success, refusal and resulting item."
+    },
+    {
+      "id": "battle-message.seasonal",
+      "indices": [
+        [
+          1021,
+          1022
+        ]
+      ],
+      "candidate": "Late records contain flower-viewing text after a long region of control-only slots.",
+      "probe": "Find the original consumer and active event before inferring availability or gameplay effect."
+    },
+    {
+      "id": "battle-message.check",
+      "indices": [
+        [
+          170,
+          178
+        ],
+        [
+          249,
+          249
+        ],
+        [
+          712,
+          715
+        ],
+        [
+          731,
+          731
+        ]
+      ],
+      "candidate": "Relative difficulty, unknown strength, accuracy/attack/defense readouts and average item level.",
+      "probe": "Check two identified targets and compare actual displayed variants. Separate target evaluations from own stat queries."
+    }
+  ],
+  "control_only_signature_hex": "7f310007",
+  "control_only_ranges": [
+    [
+      621,
+      624
+    ],
+    [
+      637,
+      640
+    ],
+    [
+      702,
+      703
+    ],
+    [
+      830,
+      1020
+    ]
+  ],
+  "literal_dummy_ranges": [
+    [
+      0,
+      0
+    ]
+  ],
+  "explicit_debug_ranges": [
+    [
+      13,
+      13
+    ],
+    [
+      27,
+      27
+    ],
+    [
+      46,
+      46
+    ],
+    [
+      66,
+      66
+    ],
+    [
+      68,
+      68
+    ],
+    [
+      73,
+      74
+    ],
+    [
+      79,
+      81
+    ],
+    [
+      255,
+      255
+    ],
+    [
+      455,
+      458
+    ],
+    [
+      510,
+      511
+    ]
+  ],
+  "diagnostic_shaped_ranges": [
+    [
+      179,
+      184
+    ],
+    [
+      195,
+      195
+    ],
+    [
+      207,
+      209
+    ],
+    [
+      239,
+      239
+    ],
+    [
+      254,
+      254
+    ],
+    [
+      459,
+      476
+    ],
+    [
+      478,
+      509
+    ],
+    [
+      789,
+      789
+    ]
+  ],
+  "unclassified_ranges": [
+    [
+      28,
+      28
+    ],
+    [
+      41,
+      41
+    ],
+    [
+      52,
+      52
+    ],
+    [
+      62,
+      62
+    ],
+    [
+      99,
+      99
+    ],
+    [
+      106,
+      106
+    ],
+    [
+      152,
+      152
+    ],
+    [
+      200,
+      202
+    ],
+    [
+      316,
+      316
+    ],
+    [
+      325,
+      325
+    ],
+    [
+      384,
+      384
+    ],
+    [
+      450,
+      450
+    ],
+    [
+      652,
+      652
+    ],
+    [
+      701,
+      701
+    ],
+    [
+      708,
+      708
+    ],
+    [
+      711,
+      711
+    ],
+    [
+      733,
+      733
+    ],
+    [
+      740,
+      740
+    ],
+    [
+      744,
+      744
+    ],
+    [
+      763,
+      766
+    ],
+    [
+      771,
+      771
+    ],
+    [
+      787,
+      788
+    ],
+    [
+      791,
+      791
+    ],
+    [
+      1023,
+      1023
+    ]
+  ],
+  "qualification": "Diagnostic-shaped rows have abbreviated statistics, traces or counters. Their presentation and access remain unknown. Generic or ambiguous text remains unclassified.",
+  "cross_checks": [
+    {
+      "source": "docs/feature-census-combat.json",
+      "use": "Compare matched action and result captures. A compatible message template alone cannot establish timing or the generated output."
+    },
+    {
+      "source": "docs/feature-census-system-messages.json",
+      "use": "Correlate status and eligibility refusals across independently numbered tables. Preserve separate family IDs until matching observed trigger and producer."
+    },
+    {
+      "source": "docs/feature-census-october-quest-pages.json",
+      "use": "Journal pages establish navigation. The growth, progress and reward messages here require distinct live objective transitions."
+    }
+  ],
+  "acceptance": "Capture actor, target, observer, job, status, equipment, zone and settings. Require exact recipient, operation, substituted resource, amount, order, state delta and cleanup.",
+  "limits": "Resource indices establish no packet mapping, formula, duration, enabled expansion, target eligibility, actual effect, player visibility or native parity."
+}
