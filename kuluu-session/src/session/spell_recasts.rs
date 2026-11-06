@@ -324,6 +324,7 @@ pub(super) fn synthetic_metadata(recast_ms: u32) -> SpellMetadata {
         required_levels_by_job: [0; 24],
         job_permission_mask: 0,
         raw_target_specification: 0,
+        sort_rank: 0,
         primary_icon_selector: 0,
         alternate_icon_selector: 0,
         cast_time_ms: 2000,

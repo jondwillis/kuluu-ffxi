@@ -23,6 +23,7 @@ pub struct SpellCatalogEntry<'a> {
     pub category: MagicType,
     pub base_mp_cost: u16,
     pub cost_restriction_flags: u8,
+    pub sort_rank: u16,
     pub name: &'a str,
     pub help: &'a str,
 }
@@ -150,6 +151,7 @@ impl OriginalSpellCatalog {
             category: metadata.magic_type,
             base_mp_cost: metadata.base_mp_cost,
             cost_restriction_flags: metadata.cost_restriction_flags,
+            sort_rank: metadata.sort_rank,
             name,
             help,
         })
@@ -182,8 +184,21 @@ mod tests {
     }
 
     fn metadata_with_cost(records: &[(u8, u16, u8, u8, u8)]) -> Vec<u8> {
+        metadata_with_sort_rank(
+            &records
+                .iter()
+                .map(|&(category, base, flags, cast, recast)| {
+                    (category, base, flags, cast, recast, 0)
+                })
+                .collect::<Vec<_>>(),
+        )
+    }
+
+    fn metadata_with_sort_rank(records: &[(u8, u16, u8, u8, u8, u16)]) -> Vec<u8> {
         let mut body = vec![0; SPELL_BLOCK_SIZE];
-        for (index, (category, base, flags, cast, recast)) in records.iter().copied().enumerate() {
+        for (index, (category, base, flags, cast, recast, rank)) in
+            records.iter().copied().enumerate()
+        {
             let mut block = vec![0u8; SPELL_BLOCK_SIZE];
             block[..2].copy_from_slice(&((index + 1) as u16).to_le_bytes());
             block[2] = category;
@@ -191,6 +206,7 @@ mod tests {
             block[68] = flags;
             block[12] = cast;
             block[13] = recast;
+            block[62..64].copy_from_slice(&rank.to_le_bytes());
             let factor = (block[2].count_ones() as i32 - block[11].count_ones() as i32
                 + block[12].count_ones() as i32)
                 % 5;
@@ -259,6 +275,52 @@ mod tests {
     }
 
     #[test]
+    fn qualified_entry_projects_literal_rank_without_reordering_ids() {
+        for rank in [0u16, 255, 256, 65535] {
+            let catalog = synthetic(
+                &metadata_with_sort_rank(&[
+                    (1, 8, 1, 4, 20, rank),
+                    (1, 0, 0, 0, 0, 0),
+                    (1, 0, 0, 0, 0, 65535),
+                ]),
+                &text(&["Reserved", "First", "Second", "Third"]),
+                &text(&["Reserved", "Help", "", ""]),
+            )
+            .unwrap();
+            let entry = catalog.entry(SpellId(1)).unwrap();
+            assert_eq!(entry.sort_rank, rank);
+            assert_eq!(catalog.metadata(SpellId(1)).unwrap().sort_rank, rank);
+            assert_eq!(
+                (entry.name, entry.base_mp_cost, entry.cost_restriction_flags),
+                ("First", 8, 1)
+            );
+            assert_eq!(catalog.entry(SpellId(2)).unwrap().sort_rank, 0);
+            assert_eq!(catalog.entry(SpellId(3)).unwrap().sort_rank, 65535);
+        }
+    }
+
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified October spell assets"]
+    fn canonical_spell_sort_ranks_match_recorded_five_examples() {
+        let root = DatRoot::open(std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"))
+            .unwrap()
+            .with_overlays(Vec::new());
+        let catalog = OriginalSpellCatalog::open(&root).unwrap();
+        for (id, rank) in [(1, 1), (2, 2), (12, 16), (13, 17), (93, 12)] {
+            assert_eq!(
+                catalog.metadata(SpellId(id)).unwrap().sort_rank,
+                rank,
+                "spell{id}"
+            );
+            assert_eq!(
+                catalog.entry(SpellId(id)).unwrap().sort_rank,
+                rank,
+                "spell{id}"
+            );
+        }
+    }
+
+    #[test]
     fn qualified_ids_join_categories_and_literal_text_without_offsets() {
         let catalog = synthetic(
             &metadata(&[1, 0, 8]),
@@ -279,6 +341,7 @@ mod tests {
                     category,
                     base_mp_cost: 0,
                     cost_restriction_flags: 0,
+                    sort_rank: 0,
                     name,
                     help
                 })

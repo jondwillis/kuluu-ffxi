@@ -42,6 +42,8 @@ const OFF_COST_RESTRICTION_FLAGS: usize = 68;
 const OFF_REQUIRED_LEVELS_BY_JOB: usize = 14;
 const OFF_JOB_PERMISSION_MASK: usize = 92;
 const OFF_RAW_TARGET_SPECIFICATION: usize = 6;
+// Literal rank qualified in docs/magic-two-row-sort-observations.json.
+const OFF_SORT_RANK: usize = 62;
 // Literal icon selectors qualified in docs/catalogue-art-bindings-observations.json.
 const OFF_PRIMARY_ICON_SELECTOR: usize = 64;
 const OFF_ALTERNATE_ICON_SELECTOR: usize = 66;
@@ -109,6 +111,8 @@ pub struct SpellStatic {
     pub job_permission_mask: u32,
     /// Full decoded target word, preserving unnamed bits without applying target policy.
     pub raw_target_specification: u16,
+    /// Literal catalogue rank, without applying menu ordering or collision policy.
+    pub sort_rank: u16,
     /// Full literal word; the primary path does not use the alternate family split.
     pub primary_icon_selector: u16,
     /// Full literal word, including the 65535 fallback marker.
@@ -219,6 +223,7 @@ pub fn parse_spell_table(dat_bytes: &[u8]) -> Result<BTreeMap<u16, SpellStatic>,
                     block[OFF_RAW_TARGET_SPECIFICATION],
                     block[OFF_RAW_TARGET_SPECIFICATION + 1],
                 ]),
+                sort_rank: u16::from_le_bytes([block[OFF_SORT_RANK], block[OFF_SORT_RANK + 1]]),
                 primary_icon_selector: u16::from_le_bytes([
                     block[OFF_PRIMARY_ICON_SELECTOR],
                     block[OFF_PRIMARY_ICON_SELECTOR + 1],
@@ -392,6 +397,43 @@ mod tests {
             encode_spell(2, 2, 2, 8),
             encode_spell(3, 8, 8, 40),
         ]
+    }
+
+    #[test]
+    fn spell_sort_rank_preserves_full_word_without_changing_neighboring_metadata() {
+        let mut fields = vec![
+            (0, 2),
+            (2, 1),
+            (6, 0x34),
+            (7, 0x12),
+            (10, 8),
+            (12, 4),
+            (13, 20),
+            (60, 0x78),
+            (61, 0x56),
+            (64, 0xBC),
+            (65, 0x9A),
+            (66, 0xF0),
+            (67, 0xDE),
+            (68, 0xA5),
+            (92, 0x80),
+            (95, 0xFF),
+        ];
+        let mut blocks = well_formed_blocks();
+        blocks[2] = encode_block(&fields);
+        let baseline = parse_spell_table(&synth_spell_list(&blocks)).unwrap()[&2];
+        for rank in [0u16, 255, 256, 65535] {
+            let [low, high] = rank.to_le_bytes();
+            fields.extend([(62, low), (63, high)]);
+            blocks[2] = encode_block(&fields);
+            let record = parse_spell_table(&synth_spell_list(&blocks)).unwrap()[&2];
+            let mut expected = baseline;
+            expected.sort_rank = rank;
+            assert_eq!(record, expected);
+            assert_eq!(record.required_levels_by_job[23], 0x5678);
+            assert_eq!(record.primary_icon_selector, 0x9ABC);
+            assert_eq!(record.alternate_icon_selector, 0xDEF0);
+        }
     }
 
     #[test]

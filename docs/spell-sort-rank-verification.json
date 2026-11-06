@@ -1,0 +1,67 @@
+{
+  "bead": "kuluu-next-zdd.29.37",
+  "status": "accepted_passive_rank_adapter_only",
+  "scope": "Passive literal spell catalogue rank; no ordering or UI policy.",
+  "observable_specification": {
+    "commit": "0de4fc45c1a5d96e745df615389a79c026e03b3f",
+    "path": "docs/magic-two-row-sort-observations.json",
+    "sha256": "ac6cdb6f9c7b1183a7f76717a134a79f0a0ed372d5af22688fc86bd176fe41b0",
+    "retained_copy": "artifacts/spell-sort-rank-20261106/schema-at-0de4fc4.json",
+    "audit_manifest": "artifacts/magic-sort-binary/manifest.json",
+    "audit_manifest_sha256": "74e4cf1270e24529b637a69e090e9a817d1ff864aa61ae6b91b6a15f52f56244",
+    "root_verified_audit_seals": 12
+  },
+  "contract": {
+    "record": "Decoded100-byte mgc_ spell record",
+    "field": "Unsigned little-endian16 at decoded62..64",
+    "projection": "SpellStatic.sort_rank and SpellCatalogEntry.sort_rank preserve the complete literal.",
+    "transform": "Existing decoder unchanged. All1024 qualified installed records have nonnegative factors. Legacy negative-factor correction remains separate34.",
+    "ownership": "Existing ffxi-dat parser and OriginalSpellCatalog adapter; no new plugin/provider/sender/timer or source owner."
+  },
+  "source": {
+    "ffxi-dat/src/spell_info.rs": "40491a0a6b546a22892b2735f9dfa2f9e2ee73ed9511080adb772fe44b1baefb",
+    "ffxi-dat/src/spell_catalog.rs": "1b4fd386a54ff9b1455a954aa351a416896714dd7bbd26faf4ea5804dc2b6059",
+    "kuluu-session/src/session/spell_recasts.rs": "92554fb6483cab28dd3f62dcf31dc8d8b5336826345aba505895e628eb2efdc7"
+  },
+  "checkpoint": "artifacts/spell-sort-rank-20261106/checkpoint-1.json",
+  "checkpoint_sha256": "b98169b0f13e72a1c6f6034583f322724388f611b0dc89d5b74bc981f88eab67",
+  "verification": {
+    "spell_tests_including_explicit_canonical": {
+      "passed": 26,
+      "ignored": 0,
+      "failed": 0
+    },
+    "canonical_examples": {
+      "1": 1,
+      "2": 2,
+      "12": 16,
+      "13": 17,
+      "93": 12
+    },
+    "literal_width_vectors": [
+      0,
+      255,
+      256,
+      65535
+    ],
+    "affected_recast_tests": {
+      "passed": 7,
+      "ignored": 1,
+      "failed": 0
+    },
+    "production_clippy": "passed",
+    "all_targets_adapter_clippy": "passed",
+    "logs": {
+      "artifacts/spell-sort-rank-20261106/cp1-tests.log": "18322aeef66f7837bbd2be88d9874e3040951f642274096dafc9c518facb91dd",
+      "artifacts/spell-sort-rank-20261106/cp1-recasts.log": "19c0d4d6379427c491f036b6ba23bf2e0ac79b8486d59e0ed4ebc9b6057b8ded",
+      "artifacts/spell-sort-rank-20261106/cp1-production-clippy.log": "0986b4ef47994b10e65402a688a7a8fcdc72e2ab62effb163a0d7bb547922e69",
+      "artifacts/spell-sort-rank-20261106/cp1-adapter-clippy.log": "00caa766215e92213a4d5fefac2d012d7f6f297fe6372c27e4da378e5cc1c2db"
+    },
+    "comments": "Implementation owner and root reviewed authored contract comments; no task-status prose added."
+  },
+  "limits": [
+    "No new runtime observation or menu sort acceptance.",
+    "Rank collisions, malformed source ordering and relog persistence remain unqualified.",
+    "FullUI, source freshness and actor permission remain separate downstream gates."
+  ]
+}
