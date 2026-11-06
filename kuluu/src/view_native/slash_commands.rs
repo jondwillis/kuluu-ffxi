@@ -413,7 +413,11 @@ const COMMANDS: &[(&str, &[Command])] = &[
                         ) {
                             return SlashOutcome::SystemMessage(line);
                         }
-                        SlashOutcome::Command(AgentCommand::Engage { target_id: id })
+                        if c.rest == "on" {
+                            SlashOutcome::AttackOnCurrentTarget { target_id: id }
+                        } else {
+                            SlashOutcome::Command(AgentCommand::Engage { target_id: id })
+                        }
                     }
                     None => SlashOutcome::SystemMessage(format!("/{}: no target", c.cmd)),
                 },
@@ -1168,6 +1172,10 @@ fn is_extension_help(entry: &Command) -> bool {
 
 #[derive(Debug, Clone)]
 pub enum SlashOutcome {
+    /// Exact positive grammar carries context intent separately from command delivery.
+    AttackOnCurrentTarget {
+        target_id: u32,
+    },
     Command(AgentCommand),
     Commands(Vec<AgentCommand>),
 
@@ -4673,7 +4681,7 @@ mod tests {
         ];
         assert!(matches!(
             parse_slash_t("/attack on", &entities, origin(), Some(42), None),
-            SlashOutcome::Command(AgentCommand::Engage { target_id: 42 })
+            SlashOutcome::AttackOnCurrentTarget { target_id: 42 }
         ));
         assert!(matches!(
             parse_slash_t("/attack on", &entities, origin(), None, None),

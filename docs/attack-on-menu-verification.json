@@ -1,0 +1,269 @@
+{
+  "schema_version": 1,
+  "issue": "kuluu-next-zdd.31",
+  "status": "Bounded exact /attack on World-origin route verified after accepted engagement and one Escape.",
+  "scope": "Acquire the existing engaged Commands owner from a successfully submitted World-origin attack-on intent. Keep the Enter route and passive vitals presenter independent.",
+  "source": {
+    "checkpoint": {
+      "path": "artifacts/attack-on-menu-20261106/checkpoint-2.json",
+      "sha256": "b44d2c53f1053017ed80d513ea0b84ac39bef68e87c8b6b294689e00aec9bed1"
+    },
+    "committed_base": "42d21693676c292afa54a4cb6bfcb065e6f1789c",
+    "private_git_base": "9bda1165e383f6e31e27aa88f464d92262a66c74",
+    "overlay": {
+      "kuluu-render/src/input_mode.rs": "8232e5bcc73b2335433175a4d5ada27bca985ace559b26ea04fc450424701d4d",
+      "kuluu/src/view_native/input.rs": "eacf0719157cf32087a448e2b2b101458ebae46bbf8985817cbedddda6ae7fb9",
+      "kuluu/src/view_native/slash_commands.rs": "3ac393ec43fbf90a498862bade3078bcf85e4b2305c37510de59258bc808e15c",
+      "kuluu/src/view_native/text_input/mod.rs": "67cb851faf7a05646987803f69e6478d82680a198872c374f30aa96a927390a7",
+      "kuluu/src/view_native/text_input/slash_apply.rs": "603d5564fb899bd1bc0b9bc6ff8b3b4817f61df57574f39210e549a6e7f52e22",
+      "kuluu/src/view_native/text_input/chat.rs": "a25f3ed712698b0704dbe8c6630154b996a2ec7fc640f1a1341dce6a8bc227de",
+      "kuluu/src/view_native/text_input/target_action.rs": "64b6bc2c5fcb91f4d82bb5fc1b7693e808a40bcdb8506dc8acb6fd7eb6104713",
+      "kuluu/src/view_native/text_input/engaged_action_menu.rs": "5fc472aac20c1630b6af3eae19c4378cdf5231edc07edd385a0ec05514bb2c94"
+    },
+    "binary_sha256": "070d5b79d813a264518518f0af52d815b852f45315afd39c729c49a6100053eb",
+    "boundary": "CP2 and its recorded base identify these checks. Concurrent shared-HEAD changes are excluded."
+  },
+  "canonical_reference": {
+    "route_review": {
+      "path": "docs/combat-vitals-initial-runtime-review.json",
+      "sha256": "a10a947a4a3d7b85fce0b43d552295bb26d3e75cbee6e2b06f99c869f973e2ad"
+    },
+    "specifications": [
+      "docs/combat-vitals-tp-cadence-observations.json",
+      "docs/combat-vitals-high-tp-observations.json"
+    ],
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "baseline": "Original October English assets/fonts, empty overlays, all36 effective settings,1280x720 and divisor2.",
+    "O20": "Ordinary /attack on opens Commands with Switch Target selected and exact help at TP0. Original target is Tunnel Worm17186871.",
+    "O21": "Same slash route coexists with Commands and the combat panel at TP1000. Supports route context, not TP0 pixel comparison.",
+    "comparison": "Exact settled surfaces, selected action/help, non-Trust relative order and one-Escape behavior only. No scene, pixel, font, latency or frame-cadence tolerance."
+  },
+  "native_before": {
+    "case": "native-engaged-rabbit-v7",
+    "record": "docs/combat-vitals-initial-runtime-review.json",
+    "result": "Accepted slash engagement showed vitals34/0/0 but omitted Commands, header, help and action list before and after Escape."
+  },
+  "architecture": {
+    "owner": "Reuse selectable EngagedActionMenuPlugin in NativeCommandMenuPlugins; no new action/menu/input owner.",
+    "origin": "ChatOrigin defaults Unknown. Only existing World chat openers mark World. Resulting World mode alone cannot establish origin.",
+    "outcome": "Exact positive grammar yields SlashOutcome::AttackOnCurrentTarget. Existing slash application lowers it to the sole Engage sender.",
+    "receipt": "SlashApplyReceipt.attack_on_submitted is set only after successful try_send. This queue receipt does not establish transport write or server acceptance.",
+    "pending": "Capture token, self identity, selected target ID/index and zone generation. Require owner readiness, targetable matching mob, World mode and no competing modal.",
+    "acceptance": "Acquire existing TargetActionState/help only on matching Engaged goal and authoritative ATTACK. Server status alone cannot create arbitrary menu ownership.",
+    "cleanup": "Editor handoff, competing modes, provider/identity/zone/target/index loss, incompatible goals and observed matching-progress termination revoke pending ownership.",
+    "scope_boundary": "CombatVitalsPresentationPlugin remains passive. Shared dispatch/targeting extractions remain separate."
+  },
+  "checks": {
+    "native_CPU_pass": 985,
+    "renderer_CPU_pass": 2009,
+    "renderer_ignored": 14,
+    "failures": 0,
+    "production_clippy": "Passed.",
+    "native_build": "Passed.",
+    "logs": {
+      "tests": {
+        "path": "artifacts/attack-on-menu-20261106/check-logs/attack-on-menu-cp2-tests.log",
+        "sha256": "7fb7cc3a07220e6e7f5846ff71e306025928d9813bb97f817355edf94c44a6da",
+        "summary": [
+          "    Finished `test` profile [optimized + debuginfo] target(s) in 31.10s",
+          "test result: ok. 985 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.12s",
+          "test result: ok. 2009 passed; 0 failed; 14 ignored; 0 measured; 0 filtered out; finished in 1.74s"
+        ]
+      },
+      "clippy": {
+        "path": "artifacts/attack-on-menu-20261106/check-logs/attack-on-menu-cp2-clippy.log",
+        "sha256": "94a3dfff0bcad62afcef98964f6dcac19cb505843ce9f3f2780bddf419f8b84d",
+        "summary": [
+          "    Finished `dev` profile [optimized + debuginfo] target(s) in 18.89s"
+        ]
+      },
+      "build": {
+        "path": "artifacts/attack-on-menu-20261106/check-logs/attack-on-menu-cp2-build.log",
+        "sha256": "13164660916514cdb8b6838e44ed1549d94bc6747ea3bab65513db13b7e214e2",
+        "summary": [
+          "    Finished `dev` profile [optimized + debuginfo] target(s) in 1m 26s"
+        ]
+      }
+    },
+    "focused_coverage": [
+      "Actual World editor and Receiver prove one Engage, accepted menu acquisition and no additional accepted Escape command.",
+      "Unknown origin, other grammar, missing owner/presenter and unsupported pane compositions retain existing behavior.",
+      "Local range refusal and full/closed channels cannot arm pending ownership.",
+      "Provider/modal/self/zone/target/index loss, intervening editors, incompatible Following/Pathing and observed termination revoke pending state.",
+      "Initial None/Idle remains pending without an invented timeout.",
+      "Existing keyboard/pointer Enter-route retention and submission tests pass."
+    ],
+    "prior_Enter_live": "CP6 V9 ordinary Enter/Enter preserved Commands, Switch Target/help, vitals/Solo/target and one Escape. Evidence is pinned by the canonical runtime review; no fresh Enter live rerun is claimed."
+  },
+  "native_trial": {
+    "artifact": "artifacts/attack-on-menu-20261106/native-slash-menu-v1",
+    "provenance": {
+      "path": "artifacts/attack-on-menu-20261106/native-slash-menu-v1/provenance.json",
+      "sha256": "a446b65deb931e6f1deb396b1593bc091afe46fff2e6112603edb8c049998e28"
+    },
+    "pid": 22433,
+    "binary_sha256": "070d5b79d813a264518518f0af52d815b852f45315afd39c729c49a6100053eb",
+    "fixture": "Readability character6/account1003, WAR1/GM0, solo West Ronfaure100. A selected distant Wild Rabbit is approached by ordinary movement.",
+    "target_id": 17186868,
+    "target_index": 52,
+    "target_identity_readbacks": [
+      {
+        "id": 17186868,
+        "frame": "02a-initial-target-id.png",
+        "ocr": "02a-initial-target-id-ocr.json",
+        "at": 16.36312337499112,
+        "provenance": "Existing native Dev diagnostic; CPU-only local OCR. No original diagnostic counterpart claimed."
+      },
+      {
+        "id": 17186868,
+        "frame": "02b-qualified-target-id.png",
+        "ocr": "02b-qualified-target-id-ocr.json",
+        "at": 22.633341959037352,
+        "provenance": "Existing native Dev diagnostic; CPU-only local OCR. No original diagnostic counterpart claimed."
+      }
+    ],
+    "prepared_target_range": 26.7188463864961,
+    "range_boundary": "Recorded observation ages and range guards qualify native preparation. They do not establish synchronized reference/native pose or attack-hit range.",
+    "muted": true,
+    "menu_profile": "baseline",
+    "viewport": [
+      1280,
+      720
+    ],
+    "physical_pixels": [
+      2560,
+      1440
+    ],
+    "graphics": {
+      "preset": "Minimum",
+      "fps_cap": 30,
+      "ui_scale": 1.0,
+      "render_scale": 1.0
+    },
+    "effective_graphics": {
+      "path": "artifacts/attack-on-menu-20261106/native-slash-menu-v1/effective-graphics.json",
+      "sha256": "ab6ae6a3f31f5c1b46af9e709da0fc3ee65c506e9a3764f735c2de255525e27d"
+    },
+    "steps_record": {
+      "path": "artifacts/attack-on-menu-20261106/native-slash-menu-v1/steps.json",
+      "sha256": "1f1cc1fa85fb1360310d2bc2d7a8f16a70d123a5d9828014e53759681795e96b"
+    },
+    "request_record": {
+      "path": "artifacts/attack-on-menu-20261106/native-slash-menu-v1/requests.jsonl",
+      "sha256": "b75e4728044aa38c704212af2ceccea733262bfb87abd9b9187f839862c64150"
+    },
+    "state_record": {
+      "path": "artifacts/attack-on-menu-20261106/native-slash-menu-v1/events.json",
+      "sha256": "cb4d413de674ca9d62b5d925d8dffb19ed6615e1b9f37fcdab6635241e103295"
+    },
+    "matching_state_events": [
+      {
+        "type": "reactor_goal_changed",
+        "goal": {
+          "kind": "engaging",
+          "target_id": 17186868,
+          "attack_issued": false
+        },
+        "at": 23.51541225000983
+      },
+      {
+        "type": "reactor_goal_changed",
+        "goal": {
+          "kind": "engaged",
+          "target_id": 17186868,
+          "attack_issued": true
+        },
+        "at": 23.65671845903853
+      },
+      {
+        "type": "self_server_status",
+        "status": 1,
+        "mount_id": 0,
+        "at": 23.96201633400051
+      }
+    ],
+    "inspected_frames": [
+      {
+        "path": "artifacts/attack-on-menu-20261106/native-slash-menu-v1/03-attack-on.png",
+        "sha256": "8fc5e6c4f9b49153ff3985478acf6bf6c4a950fad225e72afd40624e1fd13614"
+      },
+      {
+        "path": "artifacts/attack-on-menu-20261106/native-slash-menu-v1/04-engaged-settled.png",
+        "sha256": "4ad08bb713a5c6ab5219f875830cb53df6e29f59141229ccefd55ed536bd74c2"
+      },
+      {
+        "path": "artifacts/attack-on-menu-20261106/native-slash-menu-v1/05-engaged-escape.png",
+        "sha256": "3c34930d89824cee611b2f2533933b37b2c55c9061a414f8ccdb3e7609685004"
+      }
+    ],
+    "visual_result": "Frames03/04/05 show Commands, Switch Target selected, help Select a target to auto-attack., upper34/0/0, Solo and engaged Wild Rabbit.",
+    "non_Trust_order": [
+      "Switch Target",
+      "Magic",
+      "Abilities",
+      "Items",
+      "Disengage",
+      "Check"
+    ],
+    "escape_result": "One Escape retains these settled surfaces and the selected engaged target.",
+    "feedback": "The Wild Rabbit is out of range. This is accepted engagement, not a successful attack hit.",
+    "harness": [
+      {
+        "path": "artifacts/attack-on-menu-20261106/harness/attack-menu-v1-run.py",
+        "sha256": "d64931518db18042485543e58e6f91c6f8370b3ef38143fe98a2483c4e448a16"
+      },
+      {
+        "path": "artifacts/attack-on-menu-20261106/harness/attack-menu-v1-driver.py",
+        "sha256": "57398dc722c521d07c887bda45dcb064073e89a094c8c0003e87ebe5ef23b13a"
+      }
+    ]
+  },
+  "submission_evidence": {
+    "log": {
+      "path": "artifacts/attack-on-menu-20261106/native-slash-menu-v1/client.log",
+      "sha256": "abaac1080128ef59f47c001a5aff7ce65131870b9b8fdc3ab19a28afc9e25d5e"
+    },
+    "typed_outcome_record": "2026-11-06T12:13:39.601615Z DEBUG kuluu::view_native::text_input: chat submit: slash buffer=/attack on outcome=AttackOnCurrentTarget { target_id: 17186868 }",
+    "post_transport_write_records_before_cleanup": [
+      "2026-11-06T12:13:39.625126Z DEBUG c2s_action: sent 0x01A ACTION opcode=26 action_id=2 kind=Attack unique_no=17186868 act_index=52"
+    ],
+    "count": 1,
+    "explicit_cleanup_boundary": "2026-11-06T12:13:44.732533Z DEBUG kuluu::view_native::text_input: chat submit: slash buffer=/attackoff outcome=Command(Action { target_id: 17186868, target_index: 52, kind: AttackOff })",
+    "inspection": "No additional c2s_action record occurs after the initial Attack and before explicit cleanup. This includes settled and one-Escape steps.",
+    "cleanup_actions": "AttackOff4 and ChangeTarget15 occur after the explicit /attackoff cleanup command and are excluded from the positive-route interval.",
+    "implementation": "Existing c2s_action diagnostics run after send_encrypted returns Ok. No new instrumentation or production hook was added.",
+    "proof_limit": "One successful-transport-write Attack record is not independent server receipt or a raw datagram/retransmission count. Matching ATTACK state is separate evidence."
+  },
+  "cleanup": {
+    "path": "artifacts/attack-on-menu-20261106/native-slash-menu-v1/cleanup.json",
+    "sha256": "47670288d90499807252d5112f521f202d8d2baa32332eb8914a22ee42575844",
+    "complete": true,
+    "pending": false,
+    "errors": [],
+    "normal_exit_code": 0,
+    "owned_pid_absent": true,
+    "account_offline": true,
+    "DB_watch_scopes": 31,
+    "USER_files": 38,
+    "result": "All31 before/restored DB snapshots independently match. Guard reports exact38USER restoration.",
+    "database_restore": {
+      "path": "artifacts/attack-on-menu-20261106/native-slash-menu-v1/all-character-restored.json",
+      "sha256": "ebb78dfdf5ec4f66b9efcd6b8dd22a9b409d5a18e810334ec0f7145f543eab90"
+    },
+    "USER_restore": {
+      "path": "artifacts/attack-on-menu-20261106/native-slash-menu-v1/user-restored.json",
+      "sha256": "0225cde4325f9ac0c2fa37f8e7aac0ed3286375f7c986d3dcc8b6199d4675166"
+    }
+  },
+  "limits": [
+    "Original pre-acceptance menu timing is unknown. No native onset or fixed-delay acceptance is claimed.",
+    "Snapshots coalesce and expose no per-attempt identity. Universal refusal, delivery correlation and timeout behavior remain unproved.",
+    "Conservative cleanup declines a stale pre-submission Following/Pathing snapshot. Engage delivery is unchanged; this is outside the observed idle-start fixture.",
+    "Initial None/Idle cannot prove refusal. No arbitrary timeout is introduced.",
+    "Trust availability/list placement remains separate under kuluu-next-1fs.",
+    "No high-TP, pulse cadence, complete combat lifetime or global modal/controller fidelity claim.",
+    "Current native target differs from O20 and prior V7/V9 actors. The comparison is semantic, not target-scene or pixel matching.",
+    "Existing capture/target diagnostics are native-only. Physical-controller isolation remains unverified."
+  ]
+}

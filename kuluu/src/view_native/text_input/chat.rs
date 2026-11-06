@@ -7,6 +7,9 @@ use super::*;
 /// Without this plugin chat mode takes no keys.
 pub struct ChatInputPlugin;
 
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub(super) struct ChatInputDispatchSet;
+
 impl Plugin for ChatInputPlugin {
     fn build(&self, app: &mut App) {
         use crate::view_native::AppPhase;
@@ -14,6 +17,7 @@ impl Plugin for ChatInputPlugin {
             .add_systems(
                 Update,
                 chat_input_system
+                    .in_set(ChatInputDispatchSet)
                     .after(super::text_input_system)
                     .before(super::mouse_nav_dispatch_system)
                     .run_if(in_state(AppPhase::InGame)),

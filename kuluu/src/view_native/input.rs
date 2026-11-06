@@ -703,7 +703,7 @@ pub fn handle_input_system(
     }
 
     if bindings.just_pressed(Action::OpenChatCommand, keys) {
-        *mode = InputMode::Chat(ChatBuffer::empty());
+        *mode = InputMode::Chat(ChatBuffer::from_world());
         return;
     }
     if just(Action::OpenMenu) {

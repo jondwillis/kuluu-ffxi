@@ -842,11 +842,17 @@ fn apply_chat_action(
     match action {
         ChatAction::Stay => {}
         ChatAction::Exit => {
+            if let Some(owner) = slash_writers.engaged_menu.as_deref_mut() {
+                owner.clear_pending();
+            }
             *mode = InputMode::World;
         }
         ChatAction::Submit => {
-            let buffer = match mode {
-                InputMode::Chat(b) => std::mem::take(&mut b.text),
+            if let Some(owner) = slash_writers.engaged_menu.as_deref_mut() {
+                owner.clear_pending();
+            }
+            let (buffer, origin) = match mode {
+                InputMode::Chat(b) => (std::mem::take(&mut b.text), b.origin),
                 _ => return,
             };
             let trimmed = buffer.trim();
@@ -855,6 +861,7 @@ fn apply_chat_action(
                 return;
             }
             slash_writers.chat_history.push(trimmed);
+            let mut attack_on_submitted = None;
             if trimmed.starts_with('/') {
                 let outcome = parse_slash_with(
                     trimmed,
@@ -928,7 +935,7 @@ fn apply_chat_action(
                     }
                     _ => None,
                 };
-                apply_slash_outcome(
+                let receipt = apply_slash_outcome(
                     outcome,
                     target,
                     cmd_tx,
@@ -944,6 +951,9 @@ fn apply_chat_action(
                     slash_writers,
                     draw_distance,
                 );
+                if origin == kuluu_render::input_mode::ChatOrigin::World {
+                    attack_on_submitted = receipt.attack_on_submitted;
+                }
                 if let Some(next) = mode_override {
                     *mode = next;
                     return;
@@ -964,6 +974,12 @@ fn apply_chat_action(
                 }
             }
             *mode = InputMode::World;
+            if let (Some(target_id), Some(owner)) = (
+                attack_on_submitted,
+                slash_writers.engaged_menu.as_deref_mut(),
+            ) {
+                owner.arm_slash(scene_state, target.id, target_id, fishing_gate.is_ready());
+            }
         }
     }
 }

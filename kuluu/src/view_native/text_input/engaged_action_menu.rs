@@ -38,6 +38,12 @@ impl Plugin for EngagedActionMenuPlugin {
                     .before(MenuHelpContentSet),
             )
             .add_systems(Update, reconcile.in_set(EngagedActionMenuSet::Reconcile))
+            .add_systems(
+                Update,
+                revoke_pending_for_editor
+                    .after(super::text_input_system)
+                    .before(super::chat::ChatInputDispatchSet),
+            )
             .add_systems(Update, finalize.in_set(EngagedActionMenuSet::Finalize));
     }
 }
@@ -52,14 +58,70 @@ struct OwnedContext {
     accepted: bool,
 }
 
+#[derive(Clone, Copy)]
+struct PendingSlashContext {
+    context: OwnedContext,
+    progressed: bool,
+    can_fish: bool,
+}
+
 #[derive(Resource, Default)]
 pub struct EngagedActionMenuOwner {
     next_token: u64,
     ready: bool,
     active: Option<OwnedContext>,
+    pending: Option<PendingSlashContext>,
 }
 
 impl EngagedActionMenuOwner {
+    pub(super) fn clear_pending(&mut self) {
+        self.pending = None;
+    }
+
+    /// Called after successful Attack-on submission from a World-origin editor has returned to World.
+    pub(super) fn arm_slash(
+        &mut self,
+        scene: &SceneState,
+        current_target: Option<u32>,
+        target_id: u32,
+        can_fish: bool,
+    ) {
+        let Some(self_id) = scene.snapshot.self_char_id.filter(|id| *id != 0) else {
+            return;
+        };
+        let Some(target) = scene.snapshot.entities.iter().find(|entity| {
+            entity.id == target_id
+                && entity.kind == kuluu_snapshot::EntityKind::Mob
+                && entity.is_targetable()
+        }) else {
+            return;
+        };
+        if !self.ready
+            || self.active.is_some()
+            || current_target != Some(target_id)
+            || scene.snapshot.stage != kuluu_snapshot::Stage::InZone
+            || scene.snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK
+        {
+            return;
+        }
+        self.next_token = self
+            .next_token
+            .checked_add(1)
+            .expect("menu token exhausted");
+        self.pending = Some(PendingSlashContext {
+            context: OwnedContext {
+                token: EngagedActionMenuToken(self.next_token),
+                self_id,
+                target_id,
+                target_index: target.act_index,
+                zone_generation: scene.snapshot.zone_generation,
+                accepted: false,
+            },
+            progressed: false,
+            can_fish,
+        });
+    }
+
     pub(super) fn retain_attack(
         &mut self,
         state: &mut TargetActionState,
@@ -85,6 +147,7 @@ impl EngagedActionMenuOwner {
             .expect("menu token exhausted");
         let token = EngagedActionMenuToken(self.next_token);
         state.engaged_menu = Some(token);
+        self.pending = None;
         self.active = Some(OwnedContext {
             token,
             self_id,
@@ -146,6 +209,38 @@ struct Lifecycle<'w, 's> {
     help: ResMut<'w, EngagedActionMenuHelp>,
 }
 
+fn context_valid(scene: &SceneState, target: Option<&Target>, owned: OwnedContext) -> bool {
+    scene.snapshot.stage == kuluu_snapshot::Stage::InZone
+        && scene.snapshot.self_char_id == Some(owned.self_id)
+        && scene.snapshot.zone_generation == owned.zone_generation
+        && scene.snapshot.entities.iter().any(|entity| {
+            entity.id == owned.target_id
+                && entity.act_index == owned.target_index
+                && entity.kind == kuluu_snapshot::EntityKind::Mob
+                && entity.is_targetable()
+        })
+        && target.is_some_and(|target| target.id == Some(owned.target_id))
+}
+
+fn accepted(scene: &SceneState, owned: OwnedContext) -> bool {
+    scene.snapshot.self_server_status == ffxi_proto::decode::animation::ATTACK
+        && matches!(scene.snapshot.current_goal,
+            Some(kuluu_snapshot::ReactorGoal::Engaged { target_id, .. })
+                if target_id == owned.target_id)
+}
+
+// Observe a new editor before it can submit and return to World within the same frame.
+fn revoke_pending_for_editor(
+    mut owner: Option<ResMut<EngagedActionMenuOwner>>,
+    mode: Option<Res<InputMode>>,
+) {
+    if mode.is_some_and(|mode| !matches!(*mode, InputMode::World)) {
+        if let Some(owner) = owner.as_deref_mut() {
+            owner.clear_pending();
+        }
+    }
+}
+
 impl Lifecycle<'_, '_> {
     fn update(&mut self) {
         self.help.0 = None;
@@ -158,13 +253,71 @@ impl Lifecycle<'_, '_> {
             if let Some(owner) = self.owner.as_deref_mut() {
                 owner.ready = false;
                 owner.active = None;
+                owner.pending = None;
             }
             return;
         };
-        let active = self.owner.as_ref().and_then(|owner| owner.active);
         if let Some(owner) = self.owner.as_deref_mut() {
             owner.ready = ready && !trade_open;
         }
+        // Initial Idle is not a refusal receipt. Coalesced snapshots cannot identify every queued attempt's termination.
+        if let Some(pending) = self.owner.as_ref().and_then(|owner| owner.pending) {
+            let owned = pending.context;
+            let valid = ready
+                && !trade_open
+                && matches!(&*mode, InputMode::World)
+                && self
+                    .scene
+                    .as_ref()
+                    .is_some_and(|scene| context_valid(scene, self.target.as_deref(), owned));
+            let goal = self
+                .scene
+                .as_ref()
+                .and_then(|scene| scene.snapshot.current_goal.as_ref());
+            let matching_progress = matches!(goal,
+                Some(kuluu_snapshot::ReactorGoal::Engaging { target_id, .. }
+                    | kuluu_snapshot::ReactorGoal::Engaged { target_id, .. })
+                    if *target_id == owned.target_id);
+            let incompatible_goal = !matches!(goal, None | Some(kuluu_snapshot::ReactorGoal::Idle))
+                && !matching_progress;
+            if !valid || incompatible_goal || (pending.progressed && !matching_progress) {
+                self.owner.as_deref_mut().unwrap().pending = None;
+            } else if self
+                .scene
+                .as_ref()
+                .is_some_and(|scene| accepted(scene, owned))
+            {
+                let scene = self.scene.as_deref().unwrap();
+                let ctx = kuluu_render::hud::action_model::context_for_target(
+                    Some(owned.target_id),
+                    &scene.snapshot.entities,
+                    scene.snapshot.self_pos.pos,
+                    Some(owned.self_id),
+                    false,
+                    kuluu_render::hud::menu::any_usable_item(&scene.snapshot),
+                    pending.can_fish,
+                    matches!(
+                        scene.snapshot.self_mount,
+                        Some(kuluu_snapshot::Mount::Other { .. })
+                    ),
+                );
+                let mut state = TargetActionState::open(ctx);
+                state.engaged_menu = Some(owned.token);
+                *mode = InputMode::TargetAction(state);
+                let owner = self.owner.as_deref_mut().unwrap();
+                owner.pending = None;
+                owner.active = Some(owned);
+            } else if matching_progress {
+                self.owner
+                    .as_deref_mut()
+                    .unwrap()
+                    .pending
+                    .as_mut()
+                    .unwrap()
+                    .progressed = true;
+            }
+        }
+        let active = self.owner.as_ref().and_then(|owner| owner.active);
         let Some(owned) = active else {
             // A removed capability cannot leave its retained context active.
             if let InputMode::TargetAction(state) = mode {
@@ -412,6 +565,481 @@ mod tests {
         (title, hint)
     }
 
+    fn slash_fixture(enabled: bool, panes: usize) -> (App, Receiver<AgentCommand>) {
+        use crate::view_native::AppPhase;
+        let (mut app, rx) = fixture(enabled, panes);
+        app.add_plugins(bevy::state::app::StatesPlugin)
+            .init_state::<AppPhase>()
+            .add_plugins(super::super::ChatInputPlugin);
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::InGame);
+        app.insert_resource(InputMode::World);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .current_goal = Some(kuluu_snapshot::ReactorGoal::Idle);
+        app.update();
+        (app, rx)
+    }
+
+    fn submit_attack_on(app: &mut App, world: bool) {
+        let mut buffer = if world {
+            ChatBuffer::from_world()
+        } else {
+            ChatBuffer::empty()
+        };
+        buffer.insert_text("/attack on");
+        app.insert_resource(InputMode::Chat(buffer));
+        key(app, Key::Enter);
+    }
+
+    #[test]
+    fn world_editor_attack_on_sends_once_then_accepts_existing_menu_and_escape_owner() {
+        let (mut app, mut rx) = slash_fixture(true, 1);
+        key(&mut app, Key::Space);
+        let InputMode::Chat(buffer) = app.world().resource::<InputMode>() else {
+            panic!("world chat opener");
+        };
+        assert_eq!(buffer.origin, kuluu_render::input_mode::ChatOrigin::World);
+        key(&mut app, Key::Character("/attack on".into()));
+        key(&mut app, Key::Enter);
+        assert_eq!(
+            rx.try_recv().unwrap(),
+            AgentCommand::Engage { target_id: MOB }
+        );
+        assert!(rx.try_recv().is_err());
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        assert!(
+            app.world()
+                .resource::<EngagedActionMenuOwner>()
+                .pending
+                .is_some()
+        );
+        app.update();
+        assert!(
+            app.world()
+                .resource::<EngagedActionMenuOwner>()
+                .pending
+                .is_some(),
+            "initial Idle is not a refusal receipt"
+        );
+        accept(&mut app);
+        assert!(state(&app).ctx.engaged);
+        let entries = kuluu_render::hud::overlay::RETAIL.resolve_target_actions(&state(&app).ctx);
+        assert_eq!(entries[state(&app).cursor].id, TargetActionId::SwitchTarget);
+        assert_eq!(
+            help(&mut app),
+            ("Commands".into(), "Select a target to auto-attack.".into())
+        );
+        let token = state(&app).engaged_menu;
+        key(&mut app, Key::Escape);
+        assert_eq!(state(&app).engaged_menu, token);
+        assert!(state(&app).ctx.engaged);
+        assert!(
+            rx.try_recv().is_err(),
+            "acceptance and Escape must not dispatch"
+        );
+    }
+
+    #[test]
+    fn authoritative_attack_without_matching_goal_does_not_accept_pending_context() {
+        let (mut app, mut rx) = slash_fixture(true, 1);
+        submit_attack_on(&mut app, true);
+        assert_eq!(
+            rx.try_recv().unwrap(),
+            AgentCommand::Engage { target_id: MOB }
+        );
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_server_status = ffxi_proto::decode::animation::ATTACK;
+        app.update();
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .current_goal = Some(kuluu_snapshot::ReactorGoal::Engaged {
+            target_id: MOB + 1,
+            attack_issued: true,
+        });
+        app.update();
+        assert!(
+            app.world()
+                .resource::<EngagedActionMenuOwner>()
+                .pending
+                .is_none()
+        );
+        accept(&mut app);
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        assert!(rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn other_attack_grammar_keeps_world_handoff_without_context_intent() {
+        for line in ["/attack", "/attack Wild Rabbit"] {
+            let (mut app, mut rx) = slash_fixture(true, 1);
+            let mut buffer = ChatBuffer::from_world();
+            buffer.insert_text(line);
+            app.insert_resource(InputMode::Chat(buffer));
+            key(&mut app, Key::Enter);
+            assert_eq!(
+                rx.try_recv().unwrap(),
+                AgentCommand::Engage { target_id: MOB }
+            );
+            assert!(
+                app.world()
+                    .resource::<EngagedActionMenuOwner>()
+                    .pending
+                    .is_none()
+            );
+            accept(&mut app);
+            assert!(matches!(
+                *app.world().resource::<InputMode>(),
+                InputMode::World
+            ));
+            assert!(rx.try_recv().is_err());
+        }
+    }
+
+    #[test]
+    fn unknown_editor_origin_or_missing_owner_never_acquires_slash_context() {
+        for (enabled, panes, world) in [
+            (true, 1, false),
+            (false, 1, true),
+            (true, 0, true),
+            (true, 2, true),
+        ] {
+            let (mut app, mut rx) = slash_fixture(enabled, panes);
+            submit_attack_on(&mut app, world);
+            assert_eq!(
+                rx.try_recv().unwrap(),
+                AgentCommand::Engage { target_id: MOB }
+            );
+            accept(&mut app);
+            assert!(matches!(
+                *app.world().resource::<InputMode>(),
+                InputMode::World
+            ));
+            assert!(rx.try_recv().is_err());
+        }
+        let (mut app, mut rx) = slash_fixture(true, 1);
+        accept(&mut app);
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        assert!(
+            rx.try_recv().is_err(),
+            "unsolicited status/goal cannot create an owner"
+        );
+    }
+
+    #[test]
+    fn refusal_and_full_or_closed_channels_never_arm_pending_context() {
+        for failure in ["range", "full", "closed"] {
+            let (mut app, mut rx) = slash_fixture(true, 1);
+            match failure {
+                "range" => {
+                    app.world_mut()
+                        .resource_mut::<SceneState>()
+                        .snapshot
+                        .entities[0]
+                        .pos
+                        .x = 40.0
+                }
+                "full" => {
+                    let tx = &app.world().resource::<CommandTx>().0;
+                    for _ in 0..16 {
+                        tx.try_send(AgentCommand::Cancel).unwrap();
+                    }
+                }
+                "closed" => rx.close(),
+                _ => unreachable!(),
+            }
+            submit_attack_on(&mut app, true);
+            assert!(
+                app.world()
+                    .resource::<EngagedActionMenuOwner>()
+                    .pending
+                    .is_none()
+            );
+            assert!(matches!(
+                *app.world().resource::<InputMode>(),
+                InputMode::World
+            ));
+            while let Ok(command) = rx.try_recv() {
+                assert_eq!(command, AgentCommand::Cancel);
+            }
+        }
+    }
+
+    #[test]
+    fn pending_context_is_revoked_by_modal_identity_target_and_provider_loss() {
+        for invalidation in [
+            "chat", "menu", "trade", "self", "index", "zone", "target", "entity", "pane", "scene",
+            "stage",
+        ] {
+            let (mut app, mut rx) = slash_fixture(true, 1);
+            submit_attack_on(&mut app, true);
+            assert_eq!(
+                rx.try_recv().unwrap(),
+                AgentCommand::Engage { target_id: MOB }
+            );
+            match invalidation {
+                "chat" => {
+                    app.insert_resource(InputMode::Chat(ChatBuffer::empty()));
+                }
+                "menu" => {
+                    app.insert_resource(InputMode::Menu(MenuStack::root()));
+                }
+                "trade" => {
+                    app.insert_resource(kuluu_render::hud::trade::TradeState {
+                        open: true,
+                        ..default()
+                    });
+                }
+                "self" => {
+                    app.world_mut()
+                        .resource_mut::<SceneState>()
+                        .snapshot
+                        .self_char_id = Some(4)
+                }
+                "index" => {
+                    app.world_mut()
+                        .resource_mut::<SceneState>()
+                        .snapshot
+                        .entities[0]
+                        .act_index += 1
+                }
+                "zone" => {
+                    app.world_mut()
+                        .resource_mut::<SceneState>()
+                        .snapshot
+                        .zone_generation += 1
+                }
+                "target" => app.world_mut().resource_mut::<Target>().id = None,
+                "entity" => app
+                    .world_mut()
+                    .resource_mut::<SceneState>()
+                    .snapshot
+                    .entities
+                    .clear(),
+                "pane" => {
+                    let mut query = app
+                        .world_mut()
+                        .query_filtered::<Entity, With<TargetActionMenu>>();
+                    let entity = query.single(app.world()).unwrap();
+                    app.world_mut().entity_mut(entity).despawn();
+                }
+                "scene" => {
+                    app.world_mut().remove_resource::<SceneState>();
+                }
+                "stage" => {
+                    app.world_mut().resource_mut::<SceneState>().snapshot.stage =
+                        kuluu_snapshot::Stage::Disconnected
+                }
+                _ => unreachable!(),
+            }
+            if invalidation == "scene" {
+                use bevy::ecs::system::RunSystemOnce;
+                app.world_mut().run_system_once(finalize).unwrap();
+            } else {
+                app.update();
+            }
+            assert!(
+                app.world()
+                    .resource::<EngagedActionMenuOwner>()
+                    .pending
+                    .is_none(),
+                "{invalidation}"
+            );
+            if invalidation != "scene" {
+                accept(&mut app);
+            }
+            assert!(
+                !matches!(
+                    *app.world().resource::<InputMode>(),
+                    InputMode::TargetAction(_)
+                ),
+                "{invalidation}"
+            );
+            if invalidation == "chat" {
+                assert!(matches!(
+                    *app.world().resource::<InputMode>(),
+                    InputMode::Chat(_)
+                ));
+            }
+            if invalidation == "menu" {
+                assert!(matches!(
+                    *app.world().resource::<InputMode>(),
+                    InputMode::Menu(_)
+                ));
+            }
+            assert!(rx.try_recv().is_err());
+        }
+    }
+
+    #[test]
+    fn incompatible_following_and_pathing_goals_revoke_pending_before_or_after_progress() {
+        for goal in [
+            kuluu_snapshot::ReactorGoal::Following {
+                target_id: MOB,
+                distance: 5.0,
+            },
+            kuluu_snapshot::ReactorGoal::Pathing {
+                x: 1.0,
+                y: 0.0,
+                z: 2.0,
+                waypoints_remaining: 1,
+            },
+        ] {
+            for progressed in [false, true] {
+                let (mut app, mut rx) = slash_fixture(true, 1);
+                submit_attack_on(&mut app, true);
+                assert_eq!(
+                    rx.try_recv().unwrap(),
+                    AgentCommand::Engage { target_id: MOB }
+                );
+                if progressed {
+                    app.world_mut()
+                        .resource_mut::<SceneState>()
+                        .snapshot
+                        .current_goal = Some(kuluu_snapshot::ReactorGoal::Engaging {
+                        target_id: MOB,
+                        attack_issued: false,
+                    });
+                    app.update();
+                }
+                assert!(
+                    app.world()
+                        .resource::<EngagedActionMenuOwner>()
+                        .pending
+                        .is_some()
+                );
+                app.world_mut()
+                    .resource_mut::<SceneState>()
+                    .snapshot
+                    .current_goal = Some(goal.clone());
+                app.update();
+                assert!(
+                    app.world()
+                        .resource::<EngagedActionMenuOwner>()
+                        .pending
+                        .is_none(),
+                    "{goal:?} after progress={progressed}"
+                );
+                accept(&mut app);
+                assert!(matches!(
+                    *app.world().resource::<InputMode>(),
+                    InputMode::World
+                ));
+                assert!(rx.try_recv().is_err());
+            }
+        }
+    }
+
+    #[test]
+    fn initial_none_and_idle_preserve_pending_until_matching_acceptance() {
+        for goal in [None, Some(kuluu_snapshot::ReactorGoal::Idle)] {
+            let (mut app, mut rx) = slash_fixture(true, 1);
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .current_goal = goal;
+            submit_attack_on(&mut app, true);
+            assert_eq!(
+                rx.try_recv().unwrap(),
+                AgentCommand::Engage { target_id: MOB }
+            );
+            app.update();
+            assert!(
+                app.world()
+                    .resource::<EngagedActionMenuOwner>()
+                    .pending
+                    .is_some()
+            );
+            accept(&mut app);
+            assert!(state(&app).ctx.engaged);
+            assert!(rx.try_recv().is_err());
+        }
+    }
+
+    #[test]
+    fn observed_matching_goal_termination_revokes_pending_without_a_timeout() {
+        let (mut app, mut rx) = slash_fixture(true, 1);
+        submit_attack_on(&mut app, true);
+        rx.try_recv().unwrap();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .current_goal = Some(kuluu_snapshot::ReactorGoal::Engaging {
+            target_id: MOB,
+            attack_issued: false,
+        });
+        app.update();
+        assert!(
+            app.world()
+                .resource::<EngagedActionMenuOwner>()
+                .pending
+                .unwrap()
+                .progressed
+        );
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .current_goal = Some(kuluu_snapshot::ReactorGoal::Idle);
+        app.update();
+        assert!(
+            app.world()
+                .resource::<EngagedActionMenuOwner>()
+                .pending
+                .is_none()
+        );
+        accept(&mut app);
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        assert!(rx.try_recv().is_err());
+    }
+
+    #[test]
+    fn intervening_unknown_editor_submission_cannot_reuse_old_pending_ownership() {
+        let (mut app, mut rx) = slash_fixture(true, 1);
+        submit_attack_on(&mut app, true);
+        rx.try_recv().unwrap();
+        let mut buffer = ChatBuffer::with_prefix("/attack on");
+        buffer.move_end();
+        app.insert_resource(InputMode::Chat(buffer));
+        key(&mut app, Key::Enter);
+        assert_eq!(
+            rx.try_recv().unwrap(),
+            AgentCommand::Engage { target_id: MOB }
+        );
+        assert!(
+            app.world()
+                .resource::<EngagedActionMenuOwner>()
+                .pending
+                .is_none()
+        );
+        accept(&mut app);
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        assert!(rx.try_recv().is_err());
+    }
+
     #[test]
     fn keyboard_and_pointer_preserve_one_context_and_submit_once() {
         for pointer in [false, true] {
@@ -588,11 +1216,12 @@ mod tests {
             *app.world().resource::<InputMode>(),
             InputMode::World
         ));
-        assert!(app
-            .world()
-            .resource::<EngagedActionMenuOwner>()
-            .active
-            .is_none());
+        assert!(
+            app.world()
+                .resource::<EngagedActionMenuOwner>()
+                .active
+                .is_none()
+        );
         assert!(app.world().resource::<EngagedActionMenuHelp>().0.is_none());
         assert!(rx.try_recv().is_err());
     }
@@ -616,11 +1245,12 @@ mod tests {
                 *app.world().resource::<InputMode>(),
                 InputMode::World
             ));
-            assert!(app
-                .world()
-                .resource::<EngagedActionMenuOwner>()
-                .active
-                .is_none());
+            assert!(
+                app.world()
+                    .resource::<EngagedActionMenuOwner>()
+                    .active
+                    .is_none()
+            );
             assert!(rx.try_recv().is_err());
         }
     }
@@ -735,11 +1365,12 @@ mod tests {
             InputMode::TargetAction(_)
         ));
         assert!(state(&app).engaged_menu.is_none());
-        assert!(app
-            .world()
-            .resource::<EngagedActionMenuOwner>()
-            .active
-            .is_none());
+        assert!(
+            app.world()
+                .resource::<EngagedActionMenuOwner>()
+                .active
+                .is_none()
+        );
         assert!(app.world().resource::<EngagedActionMenuHelp>().0.is_none());
         assert!(rx.try_recv().is_err());
     }
@@ -792,11 +1423,12 @@ mod tests {
                         buffer.text, expected,
                         "accepted={accepted}, slash={slash}, same_frame={same_frame_text}"
                     );
-                    assert!(app
-                        .world()
-                        .resource::<EngagedActionMenuOwner>()
-                        .active
-                        .is_none());
+                    assert!(
+                        app.world()
+                            .resource::<EngagedActionMenuOwner>()
+                            .active
+                            .is_none()
+                    );
                     assert!(app.world().resource::<EngagedActionMenuHelp>().0.is_none());
                     assert!(
                         rx.try_recv().is_err(),
@@ -902,10 +1534,11 @@ mod tests {
             *app.world().resource::<InputMode>(),
             InputMode::World
         ));
-        assert!(app
-            .world()
-            .resource::<EngagedActionMenuOwner>()
-            .active
-            .is_none());
+        assert!(
+            app.world()
+                .resource::<EngagedActionMenuOwner>()
+                .active
+                .is_none()
+        );
     }
 }

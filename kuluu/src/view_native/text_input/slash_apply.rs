@@ -1,6 +1,11 @@
 use super::*;
 use kuluu_render::ParityValue;
 
+#[derive(Default)]
+pub(super) struct SlashApplyReceipt {
+    pub attack_on_submitted: Option<u32>,
+}
+
 fn minimap_retail_desc(state: &kuluu_render::minimap::MinimapState, zone: Option<u16>) -> String {
     use kuluu_render::minimap::RetailStatus;
     let Some(z) = zone else {
@@ -28,6 +33,7 @@ fn minimap_retail_desc(state: &kuluu_render::minimap::MinimapState, zone: Option
 /// releases the camera lock like the H toggle; the lock is a client-side
 /// latch the wire cancel does not touch. Quit hands `/exit` to the logout flow,
 /// which sends the final requests and owns the exit.
+/// The receipt reports successful submission of the exact positive Attack grammar only.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn apply_slash_outcome(
     outcome: SlashOutcome,
@@ -43,10 +49,21 @@ pub(super) fn apply_slash_outcome(
     session_event_tx: Option<&crate::view_native::SessionEventTx>,
     slash_writers: &mut SlashWriters,
     draw_distance: &mut kuluu_render::dat_mzb::DrawDistance,
-) {
+) -> SlashApplyReceipt {
     #[cfg(not(unix))]
     let _ = session_event_tx;
+    let (outcome, attack_on) = match outcome {
+        SlashOutcome::AttackOnCurrentTarget { target_id } => (
+            SlashOutcome::Command(AgentCommand::Engage { target_id }),
+            Some(target_id),
+        ),
+        outcome => (outcome, None),
+    };
+    let mut receipt = SlashApplyReceipt::default();
     match outcome {
+        SlashOutcome::AttackOnCurrentTarget { .. } => {
+            unreachable!("positive grammar lowered before dispatch")
+        }
         SlashOutcome::FishingAttempt(gate) => {
             if gate.clears_target() {
                 target.id = None;
@@ -71,6 +88,8 @@ pub(super) fn apply_slash_outcome(
             let send_result = cmd_tx.try_send(cmd);
             if let Err(e) = send_result {
                 push_system_chat_line(scene_state, format!("command dropped (channel issue): {e}"));
+            } else {
+                receipt.attack_on_submitted = attack_on;
             }
         }
         SlashOutcome::Commands(cmds) => {
@@ -216,7 +235,7 @@ pub(super) fn apply_slash_outcome(
                      (`/endcutscene <csid>`) or use `/release`"
                         .into(),
                 );
-                return;
+                return receipt;
             };
 
             let self_char_id = scene_state.snapshot.self_char_id;
@@ -855,6 +874,7 @@ pub(super) fn apply_slash_outcome(
             // no command to apply until it is confirmed.
         }
     }
+    receipt
 }
 
 fn apply_sub_area(

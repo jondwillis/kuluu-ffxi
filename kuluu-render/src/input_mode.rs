@@ -137,9 +137,19 @@ pub struct MogHouseMenuOrigin {
     pub opened: bool,
 }
 
+/// Editor provenance qualifies optional post-submit handoffs; ordinary constructors default to Unknown.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum ChatOrigin {
+    #[default]
+    Unknown,
+    World,
+}
+
 #[derive(Debug, Clone, Default)]
 pub struct ChatBuffer {
     pub text: String,
+    /// The opener supplies this witness; submission cannot infer it from its return mode.
+    pub origin: ChatOrigin,
 
     /// UTF-8 byte offset of the insertion point.
     cursor: usize,
@@ -154,6 +164,13 @@ pub struct ChatBuffer {
 }
 
 impl ChatBuffer {
+    pub fn from_world() -> Self {
+        Self {
+            origin: ChatOrigin::World,
+            ..Self::default()
+        }
+    }
+
     pub fn empty() -> Self {
         Self::default()
     }

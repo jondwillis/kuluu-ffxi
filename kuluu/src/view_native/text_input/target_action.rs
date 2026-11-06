@@ -21,7 +21,7 @@ pub(super) fn handle_world_key(
     engaged_menu: Option<&mut EngagedActionMenuOwner>,
 ) -> Option<InputMode> {
     if bindings.matches_logical(Action::OpenChat, key) {
-        return Some(InputMode::Chat(ChatBuffer::empty()));
+        return Some(InputMode::Chat(ChatBuffer::from_world()));
     }
     if bindings.matches_logical(Action::ConfirmAction, key) {
         return match current_target {
