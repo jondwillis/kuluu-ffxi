@@ -374,6 +374,7 @@ fn export_geometry(
         let (name, panel) = match (role, title) {
             (Some(party_frame::RefRowText::Name), _) => ("solo-name", "solo"),
             (Some(party_frame::RefRowText::Hp), _) => ("solo-hp", "solo"),
+            (Some(party_frame::RefRowText::Mp), _) => ("solo-mp", "solo"),
             (Some(party_frame::RefRowText::Tp), _) => ("solo-tp", "solo"),
             (_, Some(t)) if t.party_no == 0 => ("solo-title", "solo"),
             _ if header => ("target-name", "target"),

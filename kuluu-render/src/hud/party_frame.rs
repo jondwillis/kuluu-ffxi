@@ -55,9 +55,9 @@ const REF_HP_BAR_W: f32 = 67.0;
 const REF_MP_BAR_W: f32 = 52.0;
 const REF_BAR_H: f32 = 5.0;
 const REF_BAR_GAP: f32 = 1.0;
-/// Right inset of the bars; TP draws in this column.
-const REF_TP_COLUMN: f32 = 10.0;
-/// The reference HP bar ends one pixel left of the TP column.
+/// Right inset of the bars; MP draws in this column.
+const REF_MP_COLUMN: f32 = 10.0;
+/// The reference HP bar ends one pixel left of the MP column.
 const REF_BAR_NUDGE_PX: f32 = 1.0;
 /// The reference name line overlaps the HP bar top; measured against the
 /// baseline-profile fight frames (kuluu-next-vty).
@@ -65,8 +65,8 @@ const REF_NAME_BAR_TOUCH_PX: f32 = 5.0;
 const REF_NAME_VALUE_GAP_PX: f32 = 4.0;
 /// The reference HP value sits about 2 px lower than the name glyphs.
 const REF_VALUE_DROP_PX: f32 = 2.0;
-/// The reference TP digit hangs about 3 px below the MP bar.
-const REF_TP_DROP_PX: f32 = 3.0;
+/// The reference MP digit hangs about 3 px below the MP bar.
+const REF_MP_DROP_PX: f32 = 3.0;
 const REF_PAD_X: f32 = 4.0;
 const REF_PAD_TOP: f32 = 1.0;
 const REF_PAD_BOTTOM: f32 = 5.0;
@@ -133,7 +133,7 @@ pub struct PartyFrameSettings {
     pub show_when_solo: bool,
     /// Draw the MP bar for no-MP jobs too.
     pub always_show_mp_bar: bool,
-    /// TP text on L1 rows / TP value on L2 rows.
+    /// Additional TP numeral on Reference rows; TP values on L1/L2 rows.
     pub show_tp: bool,
     /// Per-member distance to self (L1 name line).
     pub show_member_distance: bool,
@@ -1176,6 +1176,7 @@ pub(super) struct PartyMemberName;
 pub enum RefRowText {
     Name,
     Hp,
+    Mp,
     Tp,
     /// "(NSandOria)" under an out-of-zone member's name.
     Zone,
@@ -1243,13 +1244,12 @@ fn reference_name_budget(value: &str, scale: f32) -> usize {
     let advance = |size: f32| size * scale * style::MONO_ADVANCE_EM;
     let content = style::PANEL_WIDTH_PX - 2.0 - 2.0 * REF_PAD_X;
     let value_w = value.chars().count() as f32 * advance(style::text_size::VALUE);
-    let room = content - REF_TP_COLUMN * scale - value_w - REF_NAME_VALUE_GAP_PX;
+    let room = content - REF_MP_COLUMN * scale - value_w - REF_NAME_VALUE_GAP_PX;
     (room / advance(style::text_size::NAME)).floor().max(4.0) as usize
 }
 
-/// Reference row (kuluu-next-q7y.5): a name line with the HP value at its
-/// right, a thin HP bar under it, and a dim MP bar with the TP value at the
-/// right end. Bars keep the panel's right edge, inset by the TP column.
+/// Primary reference row: name and HP above the HP bar, then MP beside its gauge.
+/// MP stays visible; the native TP setting adds a separate numeral left of its gauge.
 fn spawn_row_ref(
     parent: &mut ChildSpawnerCommands,
     m: &kuluu_snapshot::PartyMember,
@@ -1332,7 +1332,7 @@ fn spawn_row_ref(
                     line,
                     Node {
                         margin: UiRect {
-                            right: Val::Px(REF_TP_COLUMN * sc),
+                            right: Val::Px(REF_MP_COLUMN * sc),
                             bottom: Val::Px(-REF_VALUE_DROP_PX * sc),
                             ..default()
                         },
@@ -1376,7 +1376,7 @@ fn spawn_row_ref(
         };
         row.spawn((
             Node {
-                margin: UiRect::right(Val::Px((REF_TP_COLUMN + REF_BAR_NUDGE_PX) * sc)),
+                margin: UiRect::right(Val::Px((REF_MP_COLUMN + REF_BAR_NUDGE_PX) * sc)),
                 ..bar_track(REF_HP_BAR_W * sc, hp_bar_h * sc)
             },
             BackgroundColor(hp_track),
@@ -1405,15 +1405,6 @@ fn spawn_row_ref(
                 style::spawn_bar_caps(hp, sc);
             }
         });
-        // A one-digit TP overlaps only the MP bar end, as on the reference,
-        // without adding height. Wider TP values follow the MP bar inline so
-        // they never cover either bar (kuluu-next-q7y.2).
-        let tp = format!("{}", m.tp);
-        let tp_inline = s.show_tp
-            && tp.chars().count() as f32 * style::text_size::VALUE * sc * style::MONO_ADVANCE_EM
-                > REF_TP_COLUMN * sc;
-        let tp_color = if m.tp >= 1000 { TP_FULL } else { theme::TEXT };
-        let tp_size = style::text_size::VALUE * sc;
         row.spawn(Node {
             flex_direction: FlexDirection::Row,
             align_items: AlignItems::Center,
@@ -1432,30 +1423,34 @@ fn spawn_row_ref(
             .with_children(|mp| {
                 fill_or_block(mp, out_of_zone, m.mp_pct as f32, MP_COLOR, "", 0.0);
             });
-            if tp_inline {
-                style::spawn_outlined(
-                    line,
-                    Node::default(),
-                    RefRowText::Tp,
-                    &tp,
-                    tp_size,
-                    tp_color,
-                );
-            }
         });
-        if s.show_tp && !tp_inline {
+        // Absolute numerals cannot move the gauge when their width or visibility changes.
+        style::spawn_outlined(
+            row,
+            Node {
+                position_type: PositionType::Absolute,
+                right: Val::Px(0.0),
+                bottom: Val::Px(-REF_MP_DROP_PX * sc),
+                ..default()
+            },
+            RefRowText::Mp,
+            &m.mp.to_string(),
+            style::text_size::VALUE * sc,
+            theme::TEXT,
+        );
+        if s.show_tp {
             style::spawn_outlined(
                 row,
                 Node {
                     position_type: PositionType::Absolute,
-                    right: Val::Px(0.0),
-                    bottom: Val::Px(-REF_TP_DROP_PX * sc),
+                    right: Val::Px((REF_MP_BAR_W + 2.0) * sc),
+                    bottom: Val::Px(-REF_MP_DROP_PX * sc),
                     ..default()
                 },
                 RefRowText::Tp,
-                &tp,
-                tp_size,
-                tp_color,
+                &m.tp.to_string(),
+                style::text_size::VALUE * sc,
+                if m.tp >= 1000 { TP_FULL } else { theme::TEXT },
             );
         }
     });
@@ -1803,7 +1798,7 @@ fn spawn_placeholder_row(
             .spawn(Node {
                 width: Val::Percent(100.0),
                 justify_content: JustifyContent::FlexEnd,
-                padding: UiRect::right(Val::Px(REF_TP_COLUMN * sc)),
+                padding: UiRect::right(Val::Px(REF_MP_COLUMN * sc)),
                 ..default()
             })
             .with_children(|row| {
@@ -2450,7 +2445,7 @@ mod tests {
                 let used = shown.chars().count() as f32 * advance(style::text_size::NAME)
                     + REF_NAME_VALUE_GAP_PX
                     + value.chars().count() as f32 * advance(style::text_size::VALUE)
-                    + REF_TP_COLUMN;
+                    + REF_MP_COLUMN;
                 assert!(
                     used <= content || shown.chars().count() <= 4,
                     "{shown} + {value} needs {used} of {content}"
@@ -2533,7 +2528,7 @@ mod tests {
         );
         assert!(
             rows.iter()
-                .all(|(role, _)| !matches!(role, RefRowText::Hp | RefRowText::Tp)),
+                .all(|(role, _)| !matches!(role, RefRowText::Hp | RefRowText::Mp | RefRowText::Tp)),
             "no values for an absent member: {rows:?}"
         );
         let name_of = |rows: &[(RefRowText, String)]| {
@@ -2558,13 +2553,19 @@ mod tests {
     #[test]
     fn reference_row_spawns_name_value_and_bars() {
         let mut app = App::new();
-        let member = test_member("Launchtwo");
+        let mut member = test_member("Launchtwo");
+        member.mp = 73;
+        member.mp_pct = 42;
+        member.tp = 1345;
         app.add_systems(Startup, move |mut commands: Commands| {
             commands.spawn(Node::default()).with_children(|host| {
                 spawn_row_ref(
                     host,
                     &member,
-                    &PartyFrameSettings::default(),
+                    &PartyFrameSettings {
+                        show_tp: false,
+                        ..default()
+                    },
                     member.name.clone().unwrap(),
                     Color::WHITE,
                     None,
@@ -2584,14 +2585,21 @@ mod tests {
             [
                 (RefRowText::Name, "Launchtwo".into()),
                 (RefRowText::Hp, "34".into()),
-                (RefRowText::Tp, "0".into())
+                (RefRowText::Mp, "73".into())
             ]
         );
+        let mp_color = world
+            .query::<(&RefRowText, &TextColor)>()
+            .iter(world)
+            .find(|(role, _)| **role == RefRowText::Mp)
+            .unwrap()
+            .1;
+        assert_eq!(mp_color.0, theme::TEXT, "TP cannot color the MP numeral");
         let strokes = world
             .query_filtered::<(), With<style::OutlineStroke>>()
             .iter(world)
             .count();
-        assert_eq!(strokes, 24, "name, HP, and TP are outlined");
+        assert_eq!(strokes, 24, "name, HP, and MP are outlined");
         let bars: Vec<(Val, Val)> = world
             .query::<&Node>()
             .iter(world)
@@ -2604,6 +2612,171 @@ mod tests {
             .iter(world)
             .any(|n| n.width == Val::Px(REF_HP_BAR_W) && n.height == Val::Px(hp_h)));
         assert!(bars.contains(&(Val::Px(REF_MP_BAR_W), Val::Px(REF_BAR_H))));
+    }
+
+    #[test]
+    fn reference_primary_resource_follows_roster_mp_independently_of_tp() {
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .init_resource::<Target>()
+            .init_resource::<crate::graphics_settings::GraphicsSettings>()
+            .insert_resource(PartyFrameSettings {
+                show_tp: false,
+                ..default()
+            })
+            .init_resource::<NameColorTable>()
+            .add_systems(Startup, spawn_party_frames)
+            .add_systems(Update, update_party_frame_system);
+        let mut member = test_member("Launchtwo");
+        member.party_no = ffxi_proto::decode::NO_PARTY;
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.self_char_id = Some(member.id);
+            scene.snapshot.zone_id = Some(member.zone_no);
+            scene.snapshot.party = vec![member];
+        }
+        for (hp, mp, mp_pct, tp) in [
+            (25, 0, 0, 462),
+            (34, 0, 0, 162),
+            (34, 73, 42, 1345),
+            (34, 73, 42, 5),
+            (34, 12, 7, 5),
+        ] {
+            {
+                let mut scene = app.world_mut().resource_mut::<SceneState>();
+                let member = &mut scene.snapshot.party[0];
+                member.hp = hp;
+                member.mp = mp;
+                member.mp_pct = mp_pct;
+                member.tp = tp;
+            }
+            app.update();
+            let world = app.world_mut();
+            let texts: Vec<_> = world
+                .query::<(&RefRowText, &Text)>()
+                .iter(world)
+                .map(|(role, text)| (*role, text.0.clone()))
+                .collect();
+            assert_eq!(
+                texts,
+                [
+                    (RefRowText::Name, "Launchtwo".into()),
+                    (RefRowText::Hp, hp.to_string()),
+                    (RefRowText::Mp, mp.to_string()),
+                ],
+                "HP={hp}, MP={mp}, TP={tp}"
+            );
+            let fills: Vec<_> = world
+                .query::<(&Node, &BackgroundColor)>()
+                .iter(world)
+                .filter(|(_, color)| color.0 == MP_COLOR)
+                .map(|(node, _)| node.width)
+                .collect();
+            assert_eq!(fills, [Val::Percent(mp_pct as f32)]);
+        }
+    }
+
+    #[test]
+    fn reference_tp_toggle_preserves_resource_and_gauge_anchors() {
+        let mut app = App::new();
+        app.init_resource::<SceneState>()
+            .init_resource::<Target>()
+            .init_resource::<crate::graphics_settings::GraphicsSettings>()
+            .init_resource::<PartyFrameSettings>()
+            .init_resource::<NameColorTable>()
+            .add_systems(Startup, spawn_party_frames)
+            .add_systems(Update, update_party_frame_system);
+        let mut member = test_member("Launchtwo");
+        member.hp = 30;
+        member.party_no = ffxi_proto::decode::NO_PARTY;
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.self_char_id = Some(member.id);
+            scene.snapshot.zone_id = Some(member.zone_no);
+            scene.snapshot.party = vec![member];
+        }
+        let geometry = |node: &Node| {
+            (
+                node.position_type,
+                node.width,
+                node.height,
+                node.left,
+                node.right,
+                node.top,
+                node.bottom,
+                node.margin,
+            )
+        };
+        let mut baseline = None;
+        for (mp, tp, show_tp) in [
+            (12, 0, false),
+            (12, 0, true),
+            (12, 0, false),
+            (73, 1345, false),
+            (73, 1345, true),
+            (73, 1345, false),
+            (0, 5, true),
+        ] {
+            app.world_mut().resource_mut::<PartyFrameSettings>().show_tp = show_tp;
+            {
+                let mut scene = app.world_mut().resource_mut::<SceneState>();
+                scene.snapshot.party[0].mp = mp;
+                scene.snapshot.party[0].tp = tp;
+                scene.snapshot.party[0].mp_pct = 100;
+            }
+            app.update();
+            let world = app.world_mut();
+            let mut anchors = Vec::new();
+            let mut tp_seen = false;
+            for (role, text, color, parent) in world
+                .query::<(&RefRowText, &Text, &TextColor, &ChildOf)>()
+                .iter(world)
+            {
+                let node = world.get::<Node>(parent.parent()).unwrap();
+                match role {
+                    RefRowText::Name => assert_eq!(text.0, "Launchtwo"),
+                    RefRowText::Hp => assert_eq!(text.0, "30"),
+                    RefRowText::Mp => {
+                        assert_eq!(text.0, mp.to_string());
+                        assert_eq!(color.0, theme::TEXT);
+                        assert_eq!(node.position_type, PositionType::Absolute);
+                        assert_eq!(node.right, Val::Px(0.0));
+                        assert_eq!(node.bottom, Val::Px(-REF_MP_DROP_PX));
+                    }
+                    RefRowText::Tp => {
+                        tp_seen = true;
+                        assert!(show_tp);
+                        assert_eq!(text.0, tp.to_string());
+                        assert_eq!(color.0, if tp >= 1000 { TP_FULL } else { theme::TEXT });
+                        assert_eq!(node.position_type, PositionType::Absolute);
+                        assert_eq!(node.right, Val::Px(REF_MP_BAR_W + 2.0));
+                        assert_eq!(node.bottom, Val::Px(-REF_MP_DROP_PX));
+                    }
+                    RefRowText::Zone => panic!("local row must not show a zone label"),
+                }
+                if *role != RefRowText::Tp {
+                    anchors.push((*role, geometry(node)));
+                }
+            }
+            assert_eq!(tp_seen, show_tp);
+            assert_eq!(anchors.len(), 3);
+            let tracks: Vec<_> = world
+                .query::<(&Node, &BackgroundColor)>()
+                .iter(world)
+                .filter(|(_, color)| color.0 == style::bar::MP_TRACK)
+                .map(|(node, _)| geometry(node))
+                .collect();
+            assert_eq!(tracks.len(), 1);
+            if let Some(expected) = &baseline {
+                assert_eq!(
+                    &(anchors, tracks),
+                    expected,
+                    "MP={mp}, TP={tp}, show_tp={show_tp}"
+                );
+            } else {
+                baseline = Some((anchors, tracks));
+            }
+        }
     }
 
     #[test]

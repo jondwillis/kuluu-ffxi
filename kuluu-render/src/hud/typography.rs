@@ -132,7 +132,7 @@ fn apply_role_fonts(
         use party_frame::RefRowText;
         let source = match role {
             RefRowText::Name => &named,
-            RefRowText::Hp | RefRowText::Tp => &italic,
+            RefRowText::Hp | RefRowText::Mp | RefRowText::Tp => &italic,
             RefRowText::Zone => &regular,
         };
         select(entity, source, false);

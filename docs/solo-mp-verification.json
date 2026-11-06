@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "scope": "Solo lower resource value displays authoritative MP; optional native TP is a separate numeral. No general party-frame or font fidelity closure.",
+  "reference_specification": "docs/solo-party-resource-observations.json",
+  "reference_batch": "MP-SOLO-03; September executable f864fbad and original DLL f2245d1c, pinned feca21f0, baseline1280x720. October parity is unverified.",
+  "native_source_manifest": "artifacts/view-house-implementation-20261105/native-v5-sources.json",
+  "native_binary_sha256": "b7b9dd76e94eb477ffbca609587f4584a2dcceb1f646c5f94affb10570212117",
+  "settings": "Saved Low,fps_cap30,1280x720 logical,2x physical,original retail UI assets. Baseline and Enhanced menu selections are recorded separately. Audio muted.",
+  "fixture": "Cleanup1001/char3; existing unlocked WHM1 selected offline,HP30/MP12. No progress/unlock,inventory,storage,pose or global setup. Runtime requires TP0/main_job3/level1. All31 scoped tables sealed before writes.",
+  "architecture": "Existing party frame owner consumes authoritative roster; RefRowText distinguishes MP and TP. Absolute numeral anchors preserve bars/name/HP layout. Shared typography/capture roles updated; no new command owner.",
+  "checks": {
+    "renderer": "1958 passed,7 existing ignored, including MP/TP roster and toggle anchor checks.",
+    "native": "940 passed.",
+    "clippy": "Production lib/bin strict checks passed with native-window,debug-menu. Expanded all-target run has preexisting test lints, recorded separately.",
+    "build": "Existing native executable built with native-window,debug-menu to expose existing host toggle. No renamed/copied application identity."
+  },
+  "runs": [
+    {
+      "directory": "artifacts/solo-mp-implementation-20261105/native-baseline-v5",
+      "pid": 62782,
+      "menu_profile": "baseline",
+      "frames": [
+        {
+          "path": "artifacts/solo-mp-implementation-20261105/native-baseline-v5/01-neutral.png",
+          "sha256": "dc4bb89f6c111fcdb0a51d20a03bd616c706f61cbfb682500bad78b605dc7ede"
+        }
+      ],
+      "cleanup": "Normal0/exactPIDabsent/accountoffline/all31scopesrestored",
+      "result": "Baseline renders HP30,MP12,separateTP0."
+    },
+    {
+      "directory": "artifacts/solo-mp-implementation-20261105/native-enhanced-v5",
+      "pid": 65806,
+      "menu_profile": "enhanced",
+      "frames": [
+        {
+          "path": "artifacts/solo-mp-implementation-20261105/native-enhanced-v5/07-tp-off.png",
+          "sha256": "faff8d2696e7122646a8a6d75f2b38b498682cb8afcf192952aebab6ca8f1ba9"
+        },
+        {
+          "path": "artifacts/solo-mp-implementation-20261105/native-enhanced-v5/09-tp-on.png",
+          "sha256": "4b029a07f6b5732024e2345724a19cdd93c166abc5fb704352cf02849235e1ca"
+        },
+        {
+          "path": "artifacts/solo-mp-implementation-20261105/native-enhanced-v5/11-tp-off-restored.png",
+          "sha256": "9350f71fe0fead056a993b160557d9429d8d1b41f98fdc9c3b841a58cef98cf9"
+        },
+        {
+          "path": "artifacts/solo-mp-implementation-20261105/native-enhanced-v5/13-native-prior-on-restored.png",
+          "sha256": "31cb2b0caeac322cc777b2edc684cab24f2ff28a280d22c478b238d4d54f2cbb"
+        }
+      ],
+      "cleanup": "Normal exit0, exactPID65806 absent, account1001offline, all31 scoped DB tables restored exactly. Prior native TPon visibly restored before shutdown.",
+      "result": "Ordinary Debug\u2192UI Settings click toggles verified off/on/off:30+12,30+0+12,30+12. Prior nativeon restored. Inspected original frames and crops; same name/HP/gauge positions."
+    }
+  ],
+  "limits": [
+    "Existing native show_tp defaulttrue preserved; reference priorflag0 does not establish original default.",
+    "Baseline menu has no native TP toggle control. Enhanced Debug UI Settings used only for off/on/off; baseline rendering separately captured.",
+    "No native /partyinfo slash implementation added.",
+    "Nonzero TP styling,party/alliance/Trust visibility,persistence and extraction acceptance remain open.",
+    "Current MP changes are exercised in headless roster checks; no live MP-consumption sequence accepted.",
+    "No numerical general geometry/font/color fidelity claimed."
+  ],
+  "bead": "kuluu-next-3z31 remains open for unmet acceptance."
+}
