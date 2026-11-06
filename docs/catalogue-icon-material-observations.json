@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "scope": "Prepared material schema completeness for three sampled icons, plus separate asset-family inventory. No runtime or universal icon acceptance.",
+  "reused_blend_contract": {
+    "path": "docs/catalogue-caption-composition-observations.json",
+    "sha256": "61c958a6a7a006447f31e8f04d15036546accc3f1f8b79abc655f121bb0e8083",
+    "immutable_raw_manifest": {
+      "path": "artifacts/catalogue-caption-composition-20261106/evidence-manifest.json",
+      "sha256": "7f98c1b3564f10cb98e935793c0403e73f35ceae2a2a4b75375a1bb25e4af6d9"
+    }
+  },
+  "exact_icons": [
+    {
+      "name": "Cure",
+      "namespace": "SpellID",
+      "id": 1,
+      "file_id": 39551,
+      "group": "menu    magiconw",
+      "frame": 86,
+      "component_count": 2,
+      "serialized_material_by_part": [
+        [
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "Mighty Strikes",
+      "namespace": "command_ordinal",
+      "id": 16,
+      "file_id": 39551,
+      "group": "menu    magiconw",
+      "frame": 593,
+      "component_count": 2,
+      "serialized_material_by_part": [
+        [
+          1,
+          0,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "Martial Arts",
+      "namespace": "command_ordinal",
+      "id": 1559,
+      "file_id": 39551,
+      "group": "menu    magiconw",
+      "frame": 42,
+      "component_count": 1,
+      "serialized_material_by_part": [
+        [
+          1,
+          0,
+          1,
+          1
+        ]
+      ]
+    }
+  ],
+  "shared_draw_path": "The original unit-scale element wrapper dispatches each component through the same material renderer used by category captions.",
+  "qualified_tuple": {
+    "serialized": [
+      1,
+      0,
+      1,
+      1
+    ],
+    "source": "SRC_ALPHA",
+    "destination": "INV_SRC_ALPHA",
+    "operation": "ADD",
+    "alpha": "Same qualified factor and operation assignment. Enabled alpha writes use As*As+Ad*(1-As).",
+    "precondition": "The accepted ordinary ADD entry state and direct branch contract remain unchanged."
+  },
+  "ownership": "Preserve every prepared part, authored order, loaded colors and serialized material fields. The provider does not infer tint or action eligibility.",
+  "family_inventory": [
+    {
+      "file_id": 39551,
+      "group": "menu    magiconw",
+      "asset_path": "ROM/280/15.DAT",
+      "asset_sha256": "ba5f943a71b9c63d5ef62a35b1a486a12a9dcd4670a4e570b98035a78e7ffa19",
+      "frames": 677,
+      "components": 1481,
+      "serialized_material_counts": {
+        "1,0,1,1": 1470,
+        "1,2,0,1": 1,
+        "1,0,2,2": 10
+      },
+      "scope": "Serialized asset inventory only. This does not qualify runtime reachability or every frame identity."
+    },
+    {
+      "file_id": 39560,
+      "group": "menu    magico2w",
+      "asset_path": "ROM/324/95.DAT",
+      "asset_sha256": "1a8e3fe8ab5ca3cfa8f20bdb683ac815450db4939eeed84b532a160177d2e185",
+      "frames": 89,
+      "components": 88,
+      "serialized_material_counts": {
+        "1,0,2,2": 88
+      },
+      "scope": "Serialized asset inventory only. This does not qualify runtime reachability or every frame identity."
+    }
+  ],
+  "unsupported_material": {
+    "serialized": [
+      1,
+      0,
+      2,
+      2
+    ],
+    "qualification": "Outside the previously accepted four-tuple mapping. This bounded inventory does not assign an emitted blend equation.",
+    "provider_behavior": "Retain a typed unsupported result until separately qualified. Never relabel this tuple as opaque, alpha-over or legacy additive by default."
+  },
+  "limits": [
+    "Exact sampled option selects these three frames only. Other metadata-selected frames remain separately scoped.",
+    "Family counts are serialized asset facts, not runtime reachability, rendered quality or provider composition acceptance.",
+    "No opaque tuple occurs in this inventory. That does not establish opaque behavior for another resource.",
+    "Existing label fallback and complete-subtree omission remain feature-owner decisions; this source audit adds no runtime policy."
+  ],
+  "research_manifest": {
+    "path": "artifacts/catalogue-icon-materials-20261106/evidence-manifest-v1.json",
+    "sha256": "874647cba6d1dce63c34f14c3b4bd67ef789a7e88eff28c01b6b759bddb9caea"
+  },
+  "validation": {
+    "exact_frames": 3,
+    "exact_components": 5,
+    "families": 2,
+    "original_draw_path_assertions": 2,
+    "native_edits": false,
+    "runtime": false,
+    "cargo": false
+  }
+}
