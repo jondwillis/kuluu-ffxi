@@ -21,9 +21,9 @@ enhanced-neural-uplift = ["dlss", "dep:kuluu-dlss-nr"]
 # status-effect name table.
 enhanced-buff-tooltips = []
 
-# Enhanced (non-retail) countdown text under each status-ribbon chip, plus the
-# wider chip pitch the label needs. Retail's ribbon is icons only, with no
-# remaining-time readout.
+# Optional countdown formatter and wider status-chip layout.
+# The original October client shows a single self-effect countdown with Timer Display.
+# See docs/feature-census-october-status-timer.json for the observed scope.
 enhanced-buff-timers = []
 
 # Enhanced (non-retail) spell cast bar: an addon-style filling progress bar

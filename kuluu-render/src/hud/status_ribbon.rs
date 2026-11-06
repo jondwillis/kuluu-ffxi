@@ -127,8 +127,7 @@ const MAX_VISIBLE: usize = 32;
 
 const ICON_SIZE_PX: f32 = 20.0;
 
-/// Retail packs the ribbon tight, so this is the whole gap between chips; only
-/// the enhanced countdown (the `timers` module) widens the pitch past it.
+/// Base gap between chips. The optional `timers` formatter widens their pitch.
 const MIN_ICON_GAP_PX: f32 = 2.0;
 
 /// Clearance between two wrapped rows of icons, on top of whatever line the
@@ -333,9 +332,10 @@ fn set_fallback_text(
     }
 }
 
-/// Enhanced (non-retail) countdown under every status chip. Retail draws no
-/// remaining-time text on the ribbon at all, so both the format and the extra
-/// chip pitch the label needs are gated here.
+/// Optional countdown formatter and wider chip layout.
+/// The original October client shows a single self-effect countdown with Timer Display.
+/// See `docs/feature-census-october-status-timer.json` for that observation's scope.
+/// This feature's multi-effect spacing and long-duration formats remain separate enhancements.
 #[cfg(feature = "enhanced-buff-timers")]
 pub mod timers {
     use super::*;
@@ -651,9 +651,8 @@ mod tests {
         }
     }
 
-    /// Retail draws no countdown on the ribbon, so a build without
-    /// `enhanced-buff-timers` spawns no label under a chip and does not
-    /// reserve the pitch/row space one would need.
+    /// A build without `enhanced-buff-timers` currently spawns no countdown labels
+    /// and reserves no additional timer space.
     #[cfg(not(feature = "enhanced-buff-timers"))]
     #[test]
     fn default_build_packs_the_ribbon_tight_with_no_countdown() {
