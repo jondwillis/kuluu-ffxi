@@ -3436,3 +3436,181 @@ fn position_update_identity_survives_metadata_and_advances_on_repeated_packets()
     });
     assert!(state.entities.is_empty());
 }
+
+#[test]
+fn self_vitals_readiness_requires_complete_self_attributes_even_when_all_zero() {
+    let mut s = SessionState {
+        char_id: Some(42),
+        stage: Stage::InZone,
+        ..Default::default()
+    };
+    s.apply_event(&AgentEvent::PartyTableReset {
+        members: vec![ffxi_proto::decode::GroupTblEntry {
+            unique_no: 42,
+            act_index: 1,
+            party_no: 0,
+            is_party_leader: false,
+            is_alliance_leader: false,
+            zone_no: 230,
+        }],
+    });
+    assert!(!s.self_vitals_ready);
+    assert_eq!((s.party[0].hp, s.party[0].mp, s.party[0].tp), (0, 0, 0));
+    s.apply_event(&AgentEvent::PartyMemberUpdated {
+        member: party_member(43, "Other", 1200),
+    });
+    assert!(!s.self_vitals_ready);
+    let zero = s.party[0].clone();
+    assert!(s.apply_event(&AgentEvent::PartyMemberUpdated {
+        member: zero.clone()
+    }));
+    assert!(s.self_vitals_ready);
+    assert!(!s.apply_event(&AgentEvent::PartyMemberUpdated { member: zero }));
+    s.apply_event(&AgentEvent::PartyTableReset { members: vec![] });
+    assert!(s.self_vitals_ready);
+    assert_eq!(s.party.len(), 1);
+    s.apply_event(&AgentEvent::PartyMemberUpdated {
+        member: party_member(42, "Self", 34),
+    });
+    assert!(s.self_vitals_ready);
+    assert_eq!((s.party[0].hp, s.party[0].mp, s.party[0].tp), (34, 50, 0));
+}
+
+#[test]
+fn self_vitals_readiness_resets_without_reusing_retained_rows() {
+    let fresh = || {
+        let mut s = SessionState {
+            char_id: Some(42),
+            stage: Stage::InZone,
+            ..Default::default()
+        };
+        s.apply_event(&AgentEvent::PartyMemberUpdated {
+            member: party_member(42, "Self", 34),
+        });
+        assert!(s.self_vitals_ready);
+        s
+    };
+    let mut s = fresh();
+    let connected = |id| AgentEvent::Connected {
+        account_id: 0,
+        char_id: id,
+        character: "Self".into(),
+        zone_id: 230,
+    };
+    s.apply_event(&connected(42));
+    assert!(
+        s.self_vitals_ready,
+        "same-self snapshot notification preserves acquisition"
+    );
+    s.apply_event(&connected(43));
+    assert!(!s.self_vitals_ready);
+    s.apply_event(&AgentEvent::PartyMemberUpdated {
+        member: party_member(42, "OldSelf", 99),
+    });
+    assert!(!s.self_vitals_ready);
+    s.apply_event(&connected(42));
+    assert!(
+        !s.self_vitals_ready,
+        "retained row does not revive readiness"
+    );
+
+    for event in [
+        AgentEvent::ZoneChanged {
+            from: Some(230),
+            to: 231,
+            myroom: None,
+            mog_zone_flag: false,
+        },
+        AgentEvent::Disconnected {
+            reason: "test".into(),
+        },
+        AgentEvent::StageChanged {
+            stage: Stage::Disconnected,
+        },
+        AgentEvent::StageChanged { stage: Stage::Idle },
+        AgentEvent::StageChanged {
+            stage: Stage::Authenticating,
+        },
+        AgentEvent::StageChanged {
+            stage: Stage::LobbyHandshake,
+        },
+        AgentEvent::StageChanged {
+            stage: Stage::MapBootstrap,
+        },
+        AgentEvent::StageChanged {
+            stage: Stage::Zoning,
+        },
+        AgentEvent::Reconnected { downtime_ms: 1 },
+        AgentEvent::EntityRemoved { id: 42 },
+    ] {
+        let mut s = fresh();
+        assert!(s.apply_event(&event));
+        assert!(!s.self_vitals_ready, "{event:?}");
+        s.apply_event(&AgentEvent::StageChanged {
+            stage: Stage::InZone,
+        });
+        s.apply_event(&AgentEvent::PartyTableReset { members: vec![] });
+        assert!(!s.self_vitals_ready, "{event:?}");
+        assert!(s.apply_event(&AgentEvent::PartyMemberUpdated {
+            member: party_member(42, "Self", 34),
+        }));
+        assert!(s.self_vitals_ready);
+    }
+}
+
+#[test]
+fn self_vitals_acquire_during_bootstrap_but_not_after_session_loss() {
+    let mut s = SessionState {
+        char_id: Some(42),
+        stage: Stage::Zoning,
+        ..Default::default()
+    };
+    let event = AgentEvent::PartyMemberUpdated {
+        member: party_member(42, "Self", 34),
+    };
+    s.apply_event(&event);
+    assert!(s.self_vitals_ready);
+    s.apply_event(&AgentEvent::StageChanged {
+        stage: Stage::Zoning,
+    });
+    assert!(s.self_vitals_ready);
+    s.apply_event(&AgentEvent::StageChanged {
+        stage: Stage::InZone,
+    });
+    assert!(s.self_vitals_ready);
+    s.apply_event(&AgentEvent::EntityRemoved { id: 43 });
+    assert!(s.self_vitals_ready);
+    s.apply_event(&AgentEvent::Disconnected {
+        reason: "test".into(),
+    });
+    s.apply_event(&event);
+    assert!(!s.self_vitals_ready);
+    s.apply_event(&AgentEvent::Connected {
+        account_id: 0,
+        char_id: 0,
+        character: String::new(),
+        zone_id: 0,
+    });
+    s.apply_event(&AgentEvent::StageChanged {
+        stage: Stage::InZone,
+    });
+    let mut zero_id = party_member(0, "", 34);
+    zero_id.mp = 0;
+    s.apply_event(&AgentEvent::PartyMemberUpdated { member: zero_id });
+    assert!(!s.self_vitals_ready);
+}
+
+#[test]
+fn legacy_session_json_does_not_assume_self_vitals_are_ready() {
+    let s = SessionState {
+        char_id: Some(42),
+        self_vitals_ready: true,
+        party: vec![party_member(42, "Self", 34)],
+        ..Default::default()
+    };
+    let mut value = serde_json::to_value(&s).unwrap();
+    value.as_object_mut().unwrap().remove("self_vitals_ready");
+    let old: SessionState = serde_json::from_value(value).unwrap();
+    assert!(!old.self_vitals_ready);
+    assert_eq!(old.party, s.party);
+}

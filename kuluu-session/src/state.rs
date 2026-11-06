@@ -442,6 +442,10 @@ pub struct SessionState {
     pub stage: Stage,
     pub account_id: Option<u32>,
     pub char_id: Option<u32>,
+    /// Complete self vitals arrived for this identity in the current map session.
+    /// Roster entries alone do not establish readiness.
+    #[serde(default)]
+    pub self_vitals_ready: bool,
     pub self_pet_targid: Option<u16>,
     pub character: Option<String>,
     pub zone_id: Option<u16>,
@@ -1683,6 +1687,10 @@ impl SessionState {
                 character,
                 zone_id,
             } => {
+                // Snapshot requests repeat Connected for the live self.
+                if self.char_id != Some(*char_id) || *char_id == 0 {
+                    self.self_vitals_ready = false;
+                }
                 self.account_id = Some(*account_id);
                 self.char_id = Some(*char_id);
                 self.character = Some(character.clone());
@@ -1690,7 +1698,16 @@ impl SessionState {
                 true
             }
             AgentEvent::StageChanged { stage } => {
-                let changed = self.stage != *stage || self.diagnostics.stage != Some(*stage);
+                // Bootstrap attributes can precede InZone; repeated stage notifications preserve their readiness.
+                let clears_vitals = !matches!(stage, Stage::InZone)
+                    && (self.stage != *stage
+                        || !matches!(stage, Stage::MapBootstrap | Stage::Zoning));
+                let changed = self.stage != *stage
+                    || self.diagnostics.stage != Some(*stage)
+                    || (clears_vitals && self.self_vitals_ready);
+                if clears_vitals {
+                    self.self_vitals_ready = false;
+                }
                 self.stage = *stage;
                 self.diagnostics.stage = Some(*stage);
                 changed
@@ -1726,6 +1743,7 @@ impl SessionState {
                 self.entity_index.clear();
                 self.entities.clear();
                 self.party.clear();
+                self.self_vitals_ready = false;
                 self.zone_generation = self.zone_generation.wrapping_add(1);
 
                 self.current_weather = None;
@@ -1992,6 +2010,10 @@ impl SessionState {
                 }
             }
             AgentEvent::EntityRemoved { id } => {
+                let readiness_changed = self.char_id == Some(*id) && self.self_vitals_ready;
+                if self.char_id == Some(*id) {
+                    self.self_vitals_ready = false;
+                }
                 let before = self.entities.len();
                 self.entities.retain(|e| e.id != *id);
                 if self.entities.len() != before {
@@ -2004,7 +2026,7 @@ impl SessionState {
                     self.pending_entity_upserts.remove(id);
                     self.pending_entity_removals.insert(*id);
                 }
-                self.entities.len() != before
+                self.entities.len() != before || readiness_changed
             }
             AgentEvent::OwnPetSynced { targid } => {
                 let changed = self.self_pet_targid != *targid;
@@ -2115,7 +2137,8 @@ impl SessionState {
             }
             AgentEvent::Disconnected { .. } => {
                 let cleared = self.clear_zone_scoped_interactions();
-                let changed = self.stage != Stage::Disconnected
+                let changed = self.self_vitals_ready
+                    || self.stage != Stage::Disconnected
                     || self.diagnostics.stage != Some(Stage::Disconnected)
                     || self.logout_countdown.is_some()
                     || self.voyage.is_some()
@@ -2126,6 +2149,7 @@ impl SessionState {
                     || self.mh_2f_unlocked.is_some()
                     || self.cs_mount_armed;
                 self.cs_mount_armed = false;
+                self.self_vitals_ready = false;
                 self.storage_access = None;
                 self.mh_2f_unlocked = None;
                 self.party_invite = None;
@@ -2215,6 +2239,14 @@ impl SessionState {
                 invitation_answered || before != self.party
             }
             AgentEvent::PartyMemberUpdated { member } => {
+                let readiness_changed = !self.self_vitals_ready
+                    && member.id != 0
+                    && self.char_id == Some(member.id)
+                    && matches!(
+                        self.stage,
+                        Stage::MapBootstrap | Stage::Zoning | Stage::InZone
+                    );
+                self.self_vitals_ready |= readiness_changed;
                 if let Some(existing) = self.party.iter_mut().find(|m| m.id == member.id) {
                     let preserved_name = if member.name.is_some() {
                         member.name.clone()
@@ -2244,7 +2276,7 @@ impl SessionState {
                         ..member.clone()
                     };
                     if *existing == merged {
-                        false
+                        readiness_changed
                     } else {
                         *existing = merged;
                         true
@@ -2255,6 +2287,7 @@ impl SessionState {
                 }
             }
             AgentEvent::Reconnected { downtime_ms } => {
+                self.self_vitals_ready = false;
                 let at_unix_ms = std::time::SystemTime::now()
                     .duration_since(std::time::UNIX_EPOCH)
                     .map(|d| d.as_millis() as u64)

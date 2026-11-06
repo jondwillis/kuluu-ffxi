@@ -86,6 +86,9 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         containers: project_containers(s),
         inventory_initial_load_complete: s.inventory.all_loaded,
         storage_access: s.storage_access.clone(),
+        self_vitals_ready: s.self_vitals_ready
+            && s.char_id
+                .is_some_and(|id| id != 0 && s.party.iter().any(|member| member.id == id)),
 
         stats: s.char_stats.map(char_stats_to_wire),
         bazaar: s.bazaar.as_ref().map(bazaar_to_wire),
@@ -1026,6 +1029,92 @@ pub fn reconnect_to_wire(r: &ReconnectInfo) -> wire::ReconnectInfo {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn self_vitals_projection_distinguishes_unknown_zero_and_current_values() {
+        let mut state = SessionState {
+            char_id: Some(42),
+            stage: Stage::InZone,
+            ..Default::default()
+        };
+        let mut member = PartyMember {
+            id: 42,
+            act_index: 1,
+            name: None,
+            hp: 0,
+            mp: 0,
+            tp: 0,
+            hp_pct: 0,
+            mp_pct: 0,
+            zone_no: 230,
+            main_job: 0,
+            main_job_lv: 0,
+            sub_job: 0,
+            sub_job_lv: 0,
+            is_party_leader: false,
+            is_alliance_leader: false,
+            party_no: ffxi_proto::decode::NO_PARTY,
+            in_mog_house: false,
+        };
+        state.party.push(member.clone());
+        let unknown = state_to_snapshot(&state);
+        assert!(!unknown.self_vitals_ready);
+        assert_eq!(
+            (
+                unknown.party[0].hp,
+                unknown.party[0].mp,
+                unknown.party[0].tp
+            ),
+            (0, 0, 0)
+        );
+        assert!(state.apply_event(&AgentEvent::PartyMemberUpdated {
+            member: member.clone()
+        }));
+        let zero = state_to_snapshot(&state);
+        assert!(zero.self_vitals_ready);
+        assert_eq!(zero.party, unknown.party);
+        member.hp = 25;
+        member.mp = 12;
+        member.tp = 390;
+        member.hp_pct = 73;
+        member.mp_pct = 40;
+        state.apply_event(&AgentEvent::PartyMemberUpdated { member });
+        let current = state_to_snapshot(&state);
+        assert!(current.self_vitals_ready);
+        let own = &current.party[0];
+        assert_eq!(
+            (own.hp, own.mp, own.tp, own.hp_pct, own.mp_pct),
+            (25, 12, 390, 73, 40)
+        );
+        state.apply_event(&AgentEvent::Disconnected {
+            reason: "test".into(),
+        });
+        let disconnected = state_to_snapshot(&state);
+        assert!(!disconnected.self_vitals_ready);
+        assert_eq!(disconnected.party, current.party);
+        state.apply_event(&AgentEvent::ZoneChanged {
+            from: Some(230),
+            to: 231,
+            myroom: None,
+            mog_zone_flag: false,
+        });
+        let zoned = state_to_snapshot(&state);
+        assert!(!zoned.self_vitals_ready);
+        assert!(zoned.party.is_empty());
+    }
+
+    #[test]
+    fn self_vitals_projection_requires_a_present_nonzero_self_row() {
+        let mut state = SessionState {
+            self_vitals_ready: true,
+            ..Default::default()
+        };
+        assert!(!state_to_snapshot(&state).self_vitals_ready);
+        state.char_id = Some(0);
+        assert!(!state_to_snapshot(&state).self_vitals_ready);
+        state.char_id = Some(42);
+        assert!(!state_to_snapshot(&state).self_vitals_ready);
+    }
 
     #[test]
     fn mount_is_read_from_the_animation_byte_not_the_stale_mount_index() {

@@ -120,7 +120,8 @@ use serde::{Deserialize, Serialize};
 // v50: Entity.position_update carries authored arrival timing and packet identity.
 // v51: SceneSnapshot.inventory_initial_load_complete exposes initial inventory stream completion.
 // v52: SceneSnapshot.storage_access separates observed display capacities and storage access facts.
-pub const PROTOCOL_VERSION: u32 = 52;
+// v53: SceneSnapshot.self_vitals_ready distinguishes authoritative self vitals from roster placeholders.
+pub const PROTOCOL_VERSION: u32 = 53;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1127,6 +1128,11 @@ pub struct SceneSnapshot {
     /// Acquisition facts from a valid capacity update; cleared on zone change or disconnect.
     #[serde(default)]
     pub storage_access: Option<StorageAccessFacts>,
+
+    /// Complete self vitals were acquired for this identity in the current map session.
+    /// False includes missing data and roster placeholders; numeric zero alone does not establish readiness.
+    #[serde(default)]
+    pub self_vitals_ready: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -2391,6 +2397,7 @@ mod tests {
             player_trade: PlayerTrade::default(),
             inventory_initial_load_complete: false,
             storage_access: None,
+            self_vitals_ready: false,
             diagnostics: Diagnostics {
                 stage: Some(Stage::InZone),
                 blowfish_status: Some(BlowfishStatus::Accepted),
@@ -2664,7 +2671,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 52;
+        const VERSION: u32 = 53;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -3106,6 +3113,7 @@ mod tests {
             "player_trade",
             "inventory_initial_load_complete",
             "storage_access",
+            "self_vitals_ready",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
@@ -3194,7 +3202,34 @@ mod tests {
         assert!(SceneSnapshot::default().storage_access.is_none());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    #[test]
+    fn self_vitals_readiness_survives_current_codecs_and_defaults_false_in_legacy_json() {
+        let snapshot = SceneSnapshot {
+            self_vitals_ready: true,
+            ..SceneSnapshot::default()
+        };
+        let bytes = postcard::to_allocvec(&snapshot).unwrap();
+        assert!(
+            postcard::from_bytes::<SceneSnapshot>(&bytes)
+                .unwrap()
+                .self_vitals_ready
+        );
+        let mut json = serde_json::to_value(&snapshot).unwrap();
+        assert!(
+            serde_json::from_value::<SceneSnapshot>(json.clone())
+                .unwrap()
+                .self_vitals_ready
+        );
+        json.as_object_mut().unwrap().remove("self_vitals_ready");
+        assert!(
+            !serde_json::from_value::<SceneSnapshot>(json)
+                .unwrap()
+                .self_vitals_ready
+        );
+        assert!(!SceneSnapshot::default().self_vitals_ready);
+    }
+
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     /// Postcard is positional, not self-describing: field ORDER and TYPES are
     /// the wire format. Any reorder/retype (and any append) changes these

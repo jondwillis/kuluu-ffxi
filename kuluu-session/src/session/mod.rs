@@ -5661,14 +5661,17 @@ pub async fn run_event_folder(
         );
         let changes_tx = &changes_tx;
         state_tx.send_if_modified(|s| {
+            let vitals_ready = s.self_vitals_ready;
             let changed = s.apply_event(&event);
             if changed {
+                // Self removal can clear readiness, which an entity delta cannot represent.
+                let other_changed = !entity_only || vitals_ready != s.self_vitals_ready;
                 let (upserts, removals) = s.take_pending_entities();
-                if !upserts.is_empty() || !removals.is_empty() || !entity_only {
+                if !upserts.is_empty() || !removals.is_empty() || other_changed {
                     let _ = changes_tx.send(crate::state::EntityChanges {
                         upserts,
                         removals,
-                        other_changed: !entity_only,
+                        other_changed,
                     });
                 }
             }

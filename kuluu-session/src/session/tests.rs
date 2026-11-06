@@ -5751,3 +5751,68 @@ async fn key_item_late_table_scenario() {
         "successful send must publish the updated local seen state"
     );
 }
+
+#[tokio::test]
+async fn event_folder_publishes_self_readiness_clear_without_losing_entity_fast_path() {
+    use crate::state::{Entity, EntityKind, SessionState, Stage, Vec3};
+
+    for (removed_id, present, expected_other_changed) in
+        [(7, true, true), (7, false, true), (8, true, false)]
+    {
+        let mut initial = SessionState {
+            char_id: Some(7),
+            stage: Stage::InZone,
+            self_vitals_ready: true,
+            ..Default::default()
+        };
+        if present {
+            initial.apply_event(&AgentEvent::EntityUpserted {
+                entity: Entity {
+                    id: removed_id,
+                    act_index: 1,
+                    kind: EntityKind::Pc,
+                    name: None,
+                    pos: Vec3::default(),
+                    heading: 0,
+                    hp_pct: Some(100),
+                    bt_target_id: 0,
+                    face_target: 0,
+                    position_update: None,
+                    name_vis: None,
+                    claim_id: 0,
+                    speed: 0,
+                    speed_base: 0,
+                    look: None,
+                    npc_state: None,
+                    status: 0,
+                    char_flags: Default::default(),
+                    mount_id: None,
+                    monstrosity: None,
+                    job_master_display: None,
+                },
+                pos_present: true,
+            });
+        }
+        initial.take_pending_entities();
+        let (state_tx, state_rx) = tokio::sync::watch::channel(initial);
+        let (events_tx, _observer) = EventSender::channel(1);
+        let fold_rx = events_tx.subscribe_fold();
+        let (changes_tx, mut changes_rx) = mpsc::unbounded_channel();
+        events_tx
+            .send(AgentEvent::EntityRemoved { id: removed_id })
+            .unwrap();
+        drop(events_tx);
+        run_event_folder(fold_rx, state_tx, changes_tx).await;
+
+        let batch = changes_rx
+            .try_recv()
+            .expect("changed state must publish a batch");
+        assert_eq!(batch.other_changed, expected_other_changed);
+        assert!(batch.upserts.is_empty());
+        assert_eq!(batch.removals.contains(&removed_id), present);
+        assert_eq!(batch.removals.len(), usize::from(present));
+        assert!(changes_rx.try_recv().is_err());
+        assert_eq!(state_rx.borrow().self_vitals_ready, removed_id != 7);
+        assert!(state_rx.borrow().entities.is_empty());
+    }
+}

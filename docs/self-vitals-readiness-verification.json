@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-z1zj.1",
+  "classification": "Native host data contract. The original client has no Kuluu snapshot-wire counterpart. No UI value or visibility change in this slice.",
+  "contract": [
+    "Roster-only self placeholders remain unready. Complete matching nonzero-character-ID self attributes establish readiness, even when all resources are zero.",
+    "Preserve readiness across solo roster resets and same-live-self Connected snapshot notifications.",
+    "Clear on self identity/zero ID, zone, session loss, disconnect/reconnect and self removal. Retained rows cannot revive readiness.",
+    "Bootstrap acquisition can precede InZone. Absent providers or a missing nonzero self row project false.",
+    "Any readiness transition forces the native event folder to publish non-entity change. Self removal cannot hide its scalar clear inside an entity-only delta. Unrelated removals retain the entity fast path."
+  ],
+  "architecture": "Existing SessionState reducer owns acquisition and lifetime. The existing session adapter exposes self_vitals_ready through SceneSnapshot. No protocol packet parser, new command sender, renderer owner or clock was added. Future CombatVitalsPresentationPlugin consumes this fact; its acceptance remains open.",
+  "compatibility": {
+    "snapshot_protocol": 53,
+    "json": "Missing self_vitals_ready defaults false. Existing numerical values are preserved.",
+    "postcard": "Current-codec/default-byte pins updated. Prior positional Postcard compatibility is not claimed.",
+    "consumers": "Native, relay and viewer sources use the shared protocol constant. Relay producers and browser consumers must be rebuilt together."
+  },
+  "checks": {
+    "vitals-ready-v9-final-tests.log": {
+      "sha256": "5e3cd305398518cb8c8c3a5e6d9b8eb6f97da00f2006591d9a56271a0424057b",
+      "summary": [
+        "    Finished `test` profile [optimized + debuginfo] target(s) in 39.92s",
+        "test result: ok. 691 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 12.92s",
+        "test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ]
+    },
+    "vitals-ready-v9-composition.log": {
+      "sha256": "3c075c9d6e3ebb2a89b61297ffedcd5a29ecaa38e47d5093d13ceb099c24ef66",
+      "summary": [
+        "    Finished `test` profile [optimized + debuginfo] target(s) in 4m 38s",
+        "test result: ok. 958 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.12s",
+        "test result: ok. 1960 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out; finished in 1.76s"
+      ]
+    },
+    "vitals-ready-v9-clippy.log": {
+      "sha256": "476d6155cbc86cb2d9fedfff0b3c0fb147a1c0f354f5e4f14bedc53c1fedb815",
+      "summary": [
+        "    Finished `dev` profile [optimized + debuginfo] target(s) in 38.78s"
+      ]
+    },
+    "vitals-ready-v9-build.log": {
+      "sha256": "0dfe20cd55f9de27265519614e5d6d394dd3f8d94d7d8503c30a23a81e2a1b97",
+      "summary": [
+        "    Finished `dev` profile [optimized + debuginfo] target(s) in 1m 25s"
+      ]
+    }
+  },
+  "source_manifest": "artifacts/self-vitals-readiness-20261105/source-manifest.json",
+  "production_build": {
+    "binary_sha256": "4310637fa7749e6d3c02910f900d4085a51de7623409d2207e2e937a7595d87c",
+    "path": "/Users/jon/src/kuluu/target/idx-check/debug/kuluu",
+    "source_manifest": "artifacts/self-vitals-readiness-20261105/source-manifest.json",
+    "field_observer_absent": true,
+    "features": [
+      "native-window",
+      "debug-menu"
+    ],
+    "protocol": 53
+  },
+  "coverage": [
+    "Reducer distinguishes roster skeleton and authoritative all-zero resources.",
+    "Non-self updates and zero character IDs do not arm readiness.",
+    "Identity/reset/reacquisition, bootstrap, solo preservation and retained rows are exercised.",
+    "Adapter preserves all integer/percentage values and requires a present nonzero self row.",
+    "Actual event-folder tests cover present-self removal, readiness-only self removal and unrelated entity removal.",
+    "JSON defaults, current Postcard roundtrip, protocol and field/default-byte pins are checked."
+  ],
+  "review": "Reviewed only six owned source files and new comments. New contracts explain identity, acquisition and delta limitations. Own hunks are formatted; unrelated pre-existing rustfmt differences in older tests/currencies code remain untouched. git diff --check passes.",
+  "verification_boundary": "No rendered claim is needed for this non-visual data contract. Existing Solo/Party rendering and numerical projection are unchanged. Full691session(1existingignored),24snapshot,958native and1960renderer(7existingignored) suites pass. Relay composition and production Clippy/build pass. No live client was launched for this slice.",
+  "limitations": [
+    "No new combat panel is drawn. z1zj remains open.",
+    "Data readiness means complete attributes were acquired in the current identity/session; it is not an elapsed-time freshness guarantee.",
+    "This does not establish original HP/MP/TP formulas, gauge appearance or combat timing."
+  ]
+}
