@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.35",
+  "scope": "Bounded original self actor-state producers, guarded transitions, command-restriction source, and native bridge inventory for ordinary admission.",
+  "status": "Producer and guarded-transition facts qualified statically. No complete native active-state or restriction lifecycle bridge is established. These inputs remain unknown for general native admission.",
+  "identity": {
+    "game_version": "30261006_0",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "installed_original_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_original_dll_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "stock_reference_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "verification": "Original byte assertions independently require the unpacked DLL hash. Prior accepted observations supply executable/settings identities. No client was launched."
+  },
+  "authority": "Original instructions establish these field flows and guards. Native code supplies source inventory only. Similar names, reconstructed comments and server enum labels establish no equivalence.",
+  "reused_specs": [
+    {
+      "path": "docs/ordinary-spell-admission-observations.json",
+      "sha256": "d3e66154a8edca47cea9636dc9df48eebf37270f5c3b4bfef48a1a72693b95b0"
+    },
+    {
+      "path": "docs/root-magic-mode-observations.json",
+      "sha256": "01a42289ddcb05f0b8b72e517340da8b1e88af7a6e79e41ad4982642043c1411"
+    },
+    {
+      "path": "docs/self-status-effect-source-observations.json",
+      "sha256": "4f8f9bfbb6e3596bd3631f18de376f35a95a9c182cec5335f6bd4eb4ce688983"
+    },
+    {
+      "path": "docs/self-status-effect-receipt-verification.json",
+      "sha256": "0ba5fb88291adc8b073178cbaaedb6eabd182a40040f3323db71a67e14c74aa3"
+    },
+    {
+      "path": "docs/magic-mode-receipt-verification.json",
+      "sha256": "ebcbe2edac9bf5930ee3c3b8e58b92394c5208dad0998778f4257ed697c78a8c"
+    }
+  ],
+  "actor_state_operands": {
+    "active": "The admission helpers resolve the current self actor and compare its active unsigned32 state operand. This is separate from its pending state and genuine effect-ID cache.",
+    "pending": "Received status can replace a pending unsigned32 state operand, subject to an original receive guard. Active promotion is separate processing.",
+    "local_alternate": "One transition path can choose a third local state operand instead of pending, under original actor/global control guards.",
+    "availability": "If current self lookup is absent, the original state predicates return false. This is original Boolean behavior, not proof that native unknown means an available unblocked actor.",
+    "code_width": "Do not narrow the active operand to a received byte. The evaluator tests exact values and ranges from that32-bit operand.",
+    "refusal_associations": [
+      {
+        "active_code": 6,
+        "admission_result": 9,
+        "refusal": "You cannot use that command while fishing."
+      },
+      {
+        "active_codes": [
+          5,
+          85
+        ],
+        "admission_result": 8,
+        "refusal": "You cannot use that command while mounted."
+      },
+      {
+        "active_codes": [
+          33,
+          7
+        ],
+        "admission_result": 10,
+        "refusal": "You cannot use that command while healing."
+      },
+      {
+        "active_code": 47,
+        "active_code_range_inclusive": [
+          63,
+          83
+        ],
+        "admission_result": 11,
+        "refusal": "You cannot perform that action while sitting."
+      }
+    ],
+    "label_limit": "These are exact admission/refusal associations. They do not define complete actor enum names, animation routines or all physical meanings of those values.",
+    "other_codes": "An active value outside these groups passes only these actor predicates. It does not grant spell permission or prove that restriction, recast, job or MP checks pass."
+  },
+  "confirmed_producer_and_transition_paths": [
+    {
+      "name": "Generic actor initialization",
+      "inputs": "Execution of the reviewed constructor and its initialization routine on the allocated actor.",
+      "output": "Both pending and active state are assigned0.",
+      "scope": "The self actor creation path calls this constructor before installing and seeding that actor.",
+      "limit": "This initialization instruction does not establish native idle reception, readiness, successful creation, or how long an initial value is visible."
+    },
+    {
+      "name": "LOGIN cache seed",
+      "inputs": "Original LOGIN status unsigned8 byte at serialized record offset31, body offset27.",
+      "output": "The original LOGIN handler copies this complete byte into its self controller seed cache.",
+      "limit": "The complete original LOGIN handler context and its prior branch conditions still apply. This is not an independent incoming active-state receipt."
+    },
+    {
+      "name": "Current self actor creation seed",
+      "inputs": "The reviewed newly allocated self actor and the available controller LOGIN seed cache.",
+      "output": "The same cached status byte, zero-extended, is assigned to both pending and active.",
+      "scope": "Equality is directly qualified at these two assignments during this creation path.",
+      "limit": "No later sampling window, stable-world lifetime, packet order or equality after actor updates follows from this initial equality."
+    },
+    {
+      "name": "CHAR_STATUS received update",
+      "inputs": "Original0x037 status byte and the current self actor; the reviewed receive control guard must allow replacement.",
+      "output": "The byte is zero-extended into pending. This update does not write the admission active-state operand.",
+      "limit": "A control bit can skip this pending write. Packet receipt alone does not prove pending changed, and does not prove active changed."
+    },
+    {
+      "name": "Actor setup promotion",
+      "inputs": "Execution reaches the reviewed actor setup branch while its setup/control guard permits initialization.",
+      "output": "Pending is copied to active and the setup/control flag is set.",
+      "limit": "Other entry guards and downstream setup paths remain. This is a conditional copy, not a universal next-frame or fixed-duration guarantee."
+    },
+    {
+      "name": "Guarded ordinary actor transition",
+      "inputs": "The actor update reaches its transition branch, with setup active, relevant actor/model availability checks and transition readiness satisfied.",
+      "output": "It normally selects pending. Under local/global control guards it selects the local alternate. The selected candidate replaces active.",
+      "ordering": "For a changed active value, the previous active value is retained and passed into the transition callback after replacement.",
+      "limit": "The guard meanings, all return paths and model/cadence effects are not fully specified here. Native Stage, loaded model, or one received status cannot stand in for these guards."
+    },
+    {
+      "name": "Conditional transition reversion",
+      "inputs": "A reviewed transition callback branch for selected active codes6,50 or56, with additional actor/model control predicates.",
+      "output": "When the checked callback result is false, the old active value passed into the callback is restored.",
+      "limit": "This proves current and pending can differ after attempted promotion. It does not claim every transition reverts or assign a public meaning to the callback guard."
+    }
+  ],
+  "safe_initial_boundary": {
+    "qualified": "The original self creation seed assignments establish pending==active==the cached LOGIN byte at that specific point.",
+    "not_qualified": "No current native event is synchronized to those original assignments. A decoded LOGIN byte, completed login, idle server receipt or settled screenshot is not a proven duration-wide active-state bridge.",
+    "implementation": "This research authorizes no native initial idle default, frame wait, copied state machine or permission fallback."
+  },
+  "restriction_context": {
+    "operand": "The evaluator reads one unsigned32 self-controller flags word and tests mask256.",
+    "getter_absence": "When the original controller pointer is zero, the getter returns0. Native missing context does not establish this specific original pointer-absence condition.",
+    "set_operation": "The original setter ORs its unsigned32 input mask into the existing flags. Other bits and a previously set256 remain.",
+    "clear_operation": "A reviewed generic helper applies flags &= ~mask, then runs the setter with0 for its separate side effects.",
+    "positive_LOGIN_sets": {
+      "guard": "The original LOGIN processing reaches the reviewed controller phase2 branch.",
+      "discriminator": "Unsigned32 LOGIN state at serialized record offset128, body offset124.",
+      "state_1": "Sets mask1 and mask256, with additional conditional processing.",
+      "state_4": "Sets mask8192 and mask256.",
+      "state_5": "Sets mask512 and mask256.",
+      "state_2": "The reviewed branch sets mask1 and does not set256.",
+      "state_3": "The reviewed branch sets mask512 and does not set256.",
+      "other_states": "The reviewed default branch sets mask1; this does not establish a clear.",
+      "critical_limit": "Branches2 and3 do not clear256. A branch that omits an OR cannot prove the resulting flag is0."
+    },
+    "clear_lifecycle_gap": "The bounded direct-call and exact-field audit did not qualify a complete producer/clear/reset history for mask256. Generic clear capability does not prove its use for256 in any particular scenario.",
+    "not_equivalent": "Do not substitute status-effect IDs, Silence, received status, current target, input blocking, a modal, Stage, or a Mog House Boolean for this retained controller flag.",
+    "native_source_lead": "ServerLoginMyroom decodes the raw LOGIN state word. Its current downstream room/context projection is not the original retained mask256, and its false Boolean cannot establish a clear.",
+    "positive_source_limit": "The original positive branches are identified source evidence. No matched native observation establishes their phase, setter timing, retention or reset equivalence."
+  },
+  "native_fact_inventory": {
+    "raw037": "received_self_server_status preserves the genuine received0x037 byte under the accepted host self/context lifetime. This is a source receipt, not original active-state execution.",
+    "legacy_status": "self_server_status also accepts local cutscene mount state and compatibility updates. Its value can differ from the genuine receipt; it does not supply original active-state provenance.",
+    "LOGIN_seed": "ServerLogin decodes PosHead.server_status at body27, matching the original serialized seed byte. The inspected LOGIN dispatch does not publish this value as a qualified active self-state receipt.",
+    "LOGIN_state": "ServerLoginMyroom.login_state retains the raw decoded unsigned32 discriminator at body124 within its optional decoded cluster. The session mainly derives room and transition facts; no original mask256 receipt exists.",
+    "actor_render": "EngageAnimationState, RestKind and renderer SnapshotActorState serve animation and pose selection. Their transitions and retained-source policy are not the reviewed original active-state machine.",
+    "Stage_and_effects": "Session Stage describes host connection/map lifecycle. Genuine32 effects and subtype9 icon data have different original operands. Neither supplies the internal action state or controller flag.",
+    "conclusion": "No inspected native source qualifies the complete actor/restriction bridge. Keep general native admission context unknown rather than aliasing these candidates.",
+    "source_inventory": {
+      "path": "artifacts/spell-admission-actor-context-20261106/native-source-inventory.json",
+      "sha256": "c74b0dcf34cbb5a3908f316a3577adbabf21286ce4a1b72117fc5fc26130f4c9"
+    }
+  },
+  "precise_remaining_cases": [
+    {
+      "gap": "Active state after received pending change",
+      "needed": "Qualify original guard/callback results and update ordering at actual admission sampling, including0\u21926 and6\u21920 transitions. Current raw byte alone cannot distinguish delayed or reverted promotion."
+    },
+    {
+      "gap": "Local alternate and direct state writers",
+      "needed": "Establish the relevant ordinary self control paths and their release before any native equivalence claim. The bounded displacement scan also finds unrelated structures; it is not an exhaustive actor-writer proof."
+    },
+    {
+      "gap": "Restriction256 reset and retention",
+      "needed": "Trace or observe initial flags and the actual mask256 clear/reset paths across permitted LOGIN states, zone changes and self replacement. Branches2/3 alone are insufficient."
+    },
+    {
+      "gap": "Safe initial native synchronization",
+      "needed": "Identify a native semantic event corresponding to the original creation seed assignments, or keep initial state unknown. A fixed delay or an idle receipt is insufficient."
+    },
+    {
+      "gap": "Matched native bridge acceptance",
+      "needed": "After a complete semantic provider exists, compare the same self/context and activation samples. No implementation or matched runtime was conducted here."
+    }
+  ],
+  "future_observation_boundary": "A later owner may use existing passive adapters to correlate received/pending/current and guard/callback outcomes at admission. No new hooks, runtime lease, fixtures or action use are requested here.",
+  "architecture_handoff": {
+    "target_contract": "A future typed SpellAdmissionActorContext must expose source-qualified current state and restriction availability, bound to self and zone/context generation.",
+    "owners": "Reuse existing session receipt and actor/action lifecycle owners after their bridge is qualified. The menu consumes facts and reruns admission on Enter.",
+    "prohibition": "Do not add another action machine, source watcher, timer, sender or fabricated default. Keep existing target/session compatibility outside qualified branches.",
+    "ordering_and_cleanup": "Only a proven state transition may update the context before menu admission. Original cleanup timing is unresolved; any conservative native invalidation must remain declared policy.",
+    "session_boundary": "Independent implementation must occur in a later session after root review. No implementation is authorized by this partial bridge."
+  },
+  "validation": {
+    "path": "artifacts/spell-admission-actor-context-20261106/validation.json",
+    "sha256": "59f7048fdf73409dee693c92be97aee179073635eec962dfd7a064d0c9a148ca",
+    "original_byte_assertions": 24,
+    "derived_actor_code_vectors": 256,
+    "derived_transition_counterexamples": 4,
+    "derived_flag_operation_vectors": 40,
+    "limits": "Static source assertions and derived examples only. No original execution, native tests, full actor-machine model, timing, pixel or lifecycle acceptance."
+  },
+  "resource_ownership": "CPU-only research. No clients, account, DB, USER, port, runtime lease, Cargo, native source/private output, index or Git operations.",
+  "research_manifest": {
+    "path": "artifacts/spell-admission-actor-context-20261106/evidence-manifest.json",
+    "sha256": "7990ed6f46a05cc78fc1858af155ff3a6234e88d0885cbd592f4b1f28d9e6112",
+    "boundary": "Guest addresses, offsets into guest objects, instructions, function layouts and xref candidates remain ignored. Canonical offsets describe serialized wire fields only."
+  }
+}
