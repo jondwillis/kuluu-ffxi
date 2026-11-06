@@ -654,5 +654,112 @@
       "No end-to-end sRGB, gamma, HDR, output-alpha or operating-system display claim is made.",
       "The separate TP pulse and layer-width contracts are preserved unchanged."
     ]
+  },
+  "october_same_frame_gauge_endpoint": {
+    "bead": "kuluu-next-f6s0.16",
+    "scope": "One engaged WHM1 upper-left HP/MP/low-TP frame. Captured translated Metal backbuffer.",
+    "identity": {
+      "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+      "reference_root": "/Users/jon/src/kuluu/artifacts/combat-vitals-endpoint-preflight/private-reference",
+      "stock_binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+      "instrumentation": {
+        "d3d8.c": "0fee503e86ae379c6763e7e38a14e42b9386000f1605cb5a37c7ed4fc7a9f3b3",
+        "gfx_metal.m": "fd8302b3448d099be159c3373634038cbbbd45397c114c78efddfcc0f886ed5b",
+        "gfx.h": "376a0c711b5f2e701b99cd8c3a86a6714f16a23636461ca7eb0263ee8e8caf12"
+      },
+      "binary_sha256": "b46146ea269daad00dcf5d6866fc239cde9faef39fd34e34df992831d2b6fea9",
+      "character": "Readability",
+      "char_id": 6,
+      "account_id": 1003,
+      "control_port": 54379,
+      "driver": "survey-01a1a8eb/sole reference control",
+      "scenario": "O17 WHM1 field gauge endpoints; TP earned in combat",
+      "cleanup_pending": false,
+      "drawlog": "/Users/jon/src/kuluu/artifacts/feature-census-o17/draw.log",
+      "pid": 91447,
+      "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2",
+      "settings_directory": "/Users/jon/src/kuluu/artifacts/combat-vitals-endpoint-preflight/private-reference/build/milestone-evidence/baseline-runtime",
+      "exit_code": -15,
+      "db_restore_pending": false,
+      "original_state_inventory_unchanged": false,
+      "owned_user_files_restored": true,
+      "changed_user_files": [],
+      "all_scoped_rows_restored": true,
+      "cleanup_note": "Normal shutdown closed control but stalled teardown. SIGTERM ended sole-owned PID. Account timed out naturally. Guarded restore and all31 scope/watch comparison passed; all38 USER hashes equal. No server restart."
+    },
+    "scenario": {
+      "zone": 100,
+      "character": 6,
+      "account": 1003,
+      "hp": 30,
+      "mp": 12,
+      "tp": 134,
+      "target": 17186864,
+      "frame": 91380,
+      "present": 91381,
+      "draws": {
+        "hp": 640,
+        "mp": 641,
+        "low_tp": 669
+      }
+    },
+    "baseline": "36 effective baseline getters verified. Original fonts, no replacements, control adapter, 1280x720. See profile.json and effective-settings.json.",
+    "instrumentation": "Private capture-only build. Exact compiled source hashes and objects are in private-reference/build-inputs.json. Shared canonical sources remained clean. Readback flushes invalidate timing measurements.",
+    "sampling": "Each role has 12 preselected interior samples, exact source bytes and before/after target. RGB tolerance was two code values per channel at every selected sample.",
+    "result": {
+      "byte_space_UNORM_max_RGB_error": {
+        "hp": 1,
+        "mp": 1,
+        "low_tp": 1
+      },
+      "texture_sRGB_only_max_error": {
+        "hp": 45,
+        "mp": 45,
+        "low_tp": 6
+      },
+      "target_sRGB_only_max_error": {
+        "hp": 74,
+        "mp": 74,
+        "low_tp": 29
+      },
+      "texture_and_target_sRGB_max_error": {
+        "hp": 74,
+        "mp": 74,
+        "low_tp": 29
+      }
+    },
+    "filtering": "HP is 1:1 and nearest/linear predictions coincide at selected samples. MP and low TP minify with linear filtering.",
+    "runtime_formats": "Actual sampled texture and view BC1_RGBA(130). Target, target view, layer and presented drawable BGRA8Unorm(80), 1280x720. Native BC support enabled. Layer describes sRGB IEC61966-2.1. Effects, sharpening, FPS overlay and HDR getters were zero.",
+    "control": "All three after/after-control XIF pairs match exactly. Original D3D state, four vertex bytes and bound compressed texture remain equal across the capture.",
+    "illustration": {
+      "role": "low_tp",
+      "before_RGB": [
+        100,
+        119,
+        153
+      ],
+      "after_RGB": [
+        100,
+        159,
+        232
+      ],
+      "contract": "Zero source red retains the destination red with SRCALPHA/ONE blending."
+    },
+    "texture_sha256": "1ba4129246d7d9fcc4bbec65e4ce74431ac8358212b41a988c8beacad144b756",
+    "evidence": {
+      "draw.log": "9d171c086f7e045e0a7d434b892d47181a7a30df8a951a880546a7936ff4cecc",
+      "draw.log.gauge.metal.txt": "a1a9cf80e4a5e32b1816ed6b0be3edbea4811557c841c938488b19754b4642f4",
+      "sample-results.json": "d23962ebf5a662c7ddda58bd2c35b8b5386274664138aa5f2762fe4c34f55b9e",
+      "capture-check-independent.json": "c8ad879ff61f3c554c201b1022e03ed5ca5abc460268d4644314e14048d785df"
+    },
+    "limits": [
+      "Raw target output only. Host compositor, display calibration and original Windows output remain unmeasured.",
+      "Target alpha is recorded but excluded from RGB acceptance.",
+      "One low-TP frame does not establish higher TP animation or cadence.",
+      "Native rendered comparison remains required."
+    ],
+    "plugin_direction": "Implement the observed stage and blending through CombatVitalsPresentationPlugin and its renderer adapter. Retain one exclusive owner and explicit baseline/enhanced PluginGroup composition.",
+    "cleanup": "Normal shutdown closed control but stalled teardown. SIGTERM ended sole-owned PID. Account timed out naturally. Guarded restore and all31 scope/watch comparison passed; all38 USER hashes equal. No server restart."
   }
 }
