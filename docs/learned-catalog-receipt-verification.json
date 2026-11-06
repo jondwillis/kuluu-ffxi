@@ -1,0 +1,465 @@
+{
+  "schema_version": 1,
+  "issue": "kuluu-next-zdd.29.2",
+  "status": "Bounded native learned-catalog receipt and trait-preservation prerequisite verified.",
+  "scope": "Preserve complete-source receipt facts and trait membership in the existing session and snapshot contracts. No new Magic or Ability UI is implemented.",
+  "authority": {
+    "kind": "Native host data-contract prerequisite",
+    "reference_counterpart": "No original readiness, trait naming, eligibility or category policy is asserted.",
+    "source_owner": "Existing session decoder, SessionState reducer, wire_translate adapter and snapshot codec.",
+    "architecture": "No new Bevy owner or input owner. Future AbilityMenuPlugin and MagicMenuPlugin remain separate. SessionBridge extraction remains tracked by 7m8.8."
+  },
+  "source": {
+    "checkpoint": {
+      "path": "artifacts/learned-catalog-receipt-20261106/checkpoint-1.json",
+      "sha256": "7972e2d62f6486a12ce623a39818b23f2b2eb73875daba836f753a50fd0b3011"
+    },
+    "committed_base": "9b4770d9536a508860cd88f35a899fb4ed7031c0",
+    "private_git_base": "9bda1165e383f6e31e27aa88f464d92262a66c74",
+    "overlay": {
+      "kuluu-session/src/state.rs": "d0f8a481f93a63fea73c31d651f0a87d2e71a58683e7ef59418e978a7ef3eff5",
+      "kuluu-session/src/state/tests.rs": "1dd3c5a158e0d3c44ea7c5ef41a5122f6e655098f4a31a55363c9c598be51203",
+      "kuluu-session/src/session/mod.rs": "ef1cbf08748855783b831dfb3e0ed8975e729fa7753b2a29e1cf0eb59ef0ea82",
+      "kuluu-session/src/session/tests.rs": "0bd05d4ac8c664462ad0b38daba9271c4030f85a1b2d12414f7c1d137a906b79",
+      "kuluu-session/src/wire_translate.rs": "97ab352b9a5a892e3e914cd5cbc8c63353273652a56cb28992cd52692bd7a38c",
+      "kuluu-snapshot/src/lib.rs": "ee704e6859651e3aeb2cce5e1a5ef8906ac95e3d9f164e1fcfe5fc105e6677a2"
+    },
+    "binary_sha256": "432006edbac893916950de78f9069da375546cc8ea32d1a9c3512d915c66065e"
+  },
+  "contract": {
+    "fields": [
+      "spells_known_received: bool",
+      "command_data_received: bool",
+      "job_traits_known: Option<Vec<u16>>"
+    ],
+    "complete_sources": "Valid complete SpellsKnown and CommandData decoder events qualify their corresponding receipt. Complete CommandData includes all four membership sets.",
+    "unknown_empty_distinction": "None means traits are unknown. Some([]) means a complete source reported no traits. The first complete empty source changes state and publishes.",
+    "legacy_command_event": "A legacy event with traits None still replaces WS, JA and pet vectors. It clears trait availability and complete CommandData receipt.",
+    "malformed_source": "Truncated source packets emit no learned event and establish no receipt.",
+    "lifecycle_invalidates": [
+      "Actual known nonzero account replacement or character replacement.",
+      "Zero character, disconnect, or inactive login stages Idle, Authenticating, LobbyHandshake and Disconnected."
+    ],
+    "lifecycle_preserves": [
+      "Same-character ZoneChanged, MapBootstrap, Zoning and InZone.",
+      "Same-character Connected replay with account 0 preserves the known account and receipts.",
+      "Same-character unknown-to-known account upgrade preserves receipt."
+    ],
+    "legacy_vectors": "Existing learned vectors keep their prior lifetime semantics; receipt invalidation does not newly clear them.",
+    "freshness_limit": "Receipt identifies a complete source, not general current job or weapon freshness."
+  },
+  "compatibility": {
+    "snapshot_protocol_version": 54,
+    "serde_defaults": "Missing fields in legacy JSON remain false or None.",
+    "postcard": "Appending positional Postcard fields is breaking. Matching version-54 consumers are required; JSON defaults do not provide old wire compatibility."
+  },
+  "checks": {
+    "executed_by": "Root in the frozen CP1 source tree; this documentation task ran no builds or tests.",
+    "cpu": [
+      {
+        "package": "native",
+        "passed": 985,
+        "ignored": 0
+      },
+      {
+        "package": "renderer",
+        "passed": 2009,
+        "ignored": 14
+      },
+      {
+        "package": "session",
+        "passed": 695,
+        "ignored": 1
+      },
+      {
+        "package": "snapshot",
+        "passed": 25,
+        "ignored": 0
+      }
+    ],
+    "failed": 0,
+    "production_clippy": "passed",
+    "native_build": "passed",
+    "logs": [
+      {
+        "path": "artifacts/learned-catalog-receipt-20261106/check-logs/learned-catalog-cp1-tests.log",
+        "sha256": "845395327571b7f0426c65b885f152a3df75f2ad1d91d54c813e994f11fd790a"
+      },
+      {
+        "path": "artifacts/learned-catalog-receipt-20261106/check-logs/learned-catalog-cp1-clippy.log",
+        "sha256": "0973ab10afe5cef038b1ca763b2f2f9b7f029ec69476bbf2c74ac63712c6d949"
+      },
+      {
+        "path": "artifacts/learned-catalog-receipt-20261106/check-logs/learned-catalog-cp1-build.log",
+        "sha256": "aff504451fdb8fa902706546b888c0a752f4b78cc3af6f7b7011e22e46ce1a15"
+      }
+    ],
+    "unit_proof": [
+      "Unknown, first-empty and positive complete sets; complete replacement and legacy traits None.",
+      "Truncated decoder sources cannot create receipt or replace acquired sets.",
+      "Reducer publication of first complete empty sources.",
+      "Identity, inactive-stage, disconnect and same-character zoning lifecycle.",
+      "Known-account preservation during account-0 Connected Snapshot replay.",
+      "Adapter publication of flags, optional traits and unchanged legacy sets.",
+      "Current JSON and Postcard codecs preserve unknown, empty and membership states."
+    ]
+  },
+  "native_trials": [
+    {
+      "name": "native-catalog-v1",
+      "provenance": {
+        "path": "artifacts/learned-catalog-receipt-20261106/native-catalog-v1/provenance.json",
+        "sha256": "deedb0f82acaa8ecee271b3bc806aa505b109406f5020b9cd68ce33333559981"
+      },
+      "events": {
+        "path": "artifacts/learned-catalog-receipt-20261106/native-catalog-v1/events.json",
+        "sha256": "24a223a0563decd8c96b815141f596304b9236d8c93ea8ffa912f9b6fda654a7"
+      },
+      "steps": {
+        "path": "artifacts/learned-catalog-receipt-20261106/native-catalog-v1/steps.json",
+        "sha256": "57afaff704799e4199e5f58059dc2938d98cad4d560ff12aad8074784a116c4e"
+      },
+      "step_count": 36,
+      "step_errors": [],
+      "binary_sha256": "432006edbac893916950de78f9069da375546cc8ea32d1a9c3512d915c66065e",
+      "pid": 82243,
+      "exit_code": 0,
+      "settings": {
+        "muted": true,
+        "menu_profile": "baseline",
+        "preset": "Minimum",
+        "fps_cap": 30,
+        "ui_scale": 1.0,
+        "render_scale": 1.0,
+        "logical_viewport": [
+          1280,
+          720
+        ],
+        "physical_capture": [
+          2560,
+          1440
+        ]
+      },
+      "fixture": {
+        "path": "artifacts/learned-catalog-receipt-20261106/native-catalog-v1/fixture.json",
+        "sha256": "2935ef7a96afb381f9d2c3a573e9e4c55e3c6a50390252a6769a93109df59ad9"
+      },
+      "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "server_images": {
+        "xi-trial-connect-1": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+        "xi-trial-world-1": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+        "xi-trial-map-1": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+        "xi-trial-search-1": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+        "xi-trial-database-1": "sha256:99c125f103f5d081ebbc9ffe064e63daf7f688ac33a5f7f29af2d7260a96debf"
+      },
+      "raw_source": {
+        "spells": {
+          "type": "spells_known_updated",
+          "ids": [],
+          "at": 7.014318500005174
+        },
+        "command_data": {
+          "weapon_skills": [],
+          "job_abilities": [
+            16
+          ],
+          "pet_abilities": [],
+          "traits": [],
+          "at": 7.173698749975301
+        }
+      },
+      "connected_events": [
+        {
+          "type": "connected",
+          "account_id": 0,
+          "char_id": 6,
+          "character": "Readability",
+          "zone_id": 0,
+          "at": 5.838310541992541
+        },
+        {
+          "type": "connected",
+          "account_id": 0,
+          "char_id": 6,
+          "character": "Readability",
+          "zone_id": 100,
+          "at": 11.891981167020276
+        }
+      ],
+      "snapshot_step": [
+        {
+          "label": "01-replay-snapshot",
+          "request": {
+            "label": "01-replay-snapshot",
+            "agent": {
+              "cmd": "snapshot"
+            },
+            "delay": 0.5,
+            "shot": false
+          },
+          "event_start": 140,
+          "event_end": 146,
+          "at": 12.394913292024285
+        }
+      ],
+      "harness": [
+        {
+          "path": "artifacts/learned-catalog-receipt-20261106/harness/catalog-v1-driver.py",
+          "sha256": "4e014549180a7e840a901ba8220403c97361d27fe503dbb044314611781c9807"
+        },
+        {
+          "path": "artifacts/learned-catalog-receipt-20261106/harness/catalog-v1-run.py",
+          "sha256": "7f751abef38d2674aeb326720ce91492e5f092b2c83803e0a24515dc7f468750"
+        }
+      ],
+      "inspected_frames": [
+        {
+          "path": "artifacts/learned-catalog-receipt-20261106/native-catalog-v1/06-root-entry.png",
+          "sha256": "2dc7165851e5be9dfabe02165db1d432f604d4c4e65158fe17f9b47c2caffb03",
+          "observation": "Help Desk opens with its retained Commands parent."
+        },
+        {
+          "path": "artifacts/learned-catalog-receipt-20261106/native-catalog-v1/21-unrelated-map.png",
+          "sha256": "7bdfb7a63a6007269ea7b5d4cbd96677db4fde05638da2136c18077872d847dc",
+          "observation": "West Ronfaure Map remains available."
+        },
+        {
+          "path": "artifacts/learned-catalog-receipt-20261106/native-catalog-v1/23-legacy-abilities.png",
+          "sha256": "fc5dc3835d29716ef6d9c05f35ea71d3eed821cf72db9583db1f528a936d83a4",
+          "observation": "Harness label is wrong: Region Info is selected, not Abilities."
+        },
+        {
+          "path": "artifacts/learned-catalog-receipt-20261106/native-catalog-v1/26-legacy-magic.png",
+          "sha256": "7c60f6f247a1ef366fd6f800feb34b5ee864deb8e9c007f0256297961723b781",
+          "observation": "Harness label is wrong: Status/Profile is open, not Magic."
+        }
+      ],
+      "coverage": "Raw catalog sources, Snapshot replay, Help Desk, Root and Map are valid. Intended Abilities/Magic coverage failed through retained-root cursor assumptions.",
+      "cleanup": {
+        "record": {
+          "path": "artifacts/learned-catalog-receipt-20261106/native-catalog-v1/cleanup.json",
+          "sha256": "a6153e1a79cb5bfc8e0ef1b745743a8f6835272854ef52a5cca349e89d57021d"
+        },
+        "complete": true,
+        "pending": false,
+        "account_offline": true,
+        "owned_pid_absent": true,
+        "database_tables_compared_equal": 31,
+        "user_manifest_entries": 38,
+        "database_differences": [],
+        "errors": [],
+        "before": {
+          "path": "artifacts/learned-catalog-receipt-20261106/native-catalog-v1/all-character-before.json",
+          "sha256": "9cccbd648cb6d2795d8d2287a98278b43fac40cfab77edcd240ed9779e4edc81"
+        },
+        "restored": {
+          "path": "artifacts/learned-catalog-receipt-20261106/native-catalog-v1/all-character-restored.json",
+          "sha256": "ebb78dfdf5ec4f66b9efcd6b8dd22a9b409d5a18e810334ec0f7145f543eab90"
+        },
+        "user_manifest": {
+          "path": "artifacts/learned-catalog-receipt-20261106/native-catalog-v1/user-manifest.json",
+          "sha256": "a4b0d5976613df5cb26305fc543944467961b9bb812ac5a01edbe621b73a65e8"
+        },
+        "user_restored": {
+          "path": "artifacts/learned-catalog-receipt-20261106/native-catalog-v1/user-restored.json",
+          "sha256": "0225cde4325f9ac0c2fa37f8e7aac0ed3286375f7c986d3dcc8b6199d4675166"
+        }
+      }
+    },
+    {
+      "name": "native-catalog-v2",
+      "provenance": {
+        "path": "artifacts/learned-catalog-receipt-20261106/native-catalog-v2/provenance.json",
+        "sha256": "ee64191d051c28290005b9249aaa61ab31f71a730f7831aabec687c20ccb2e64"
+      },
+      "events": {
+        "path": "artifacts/learned-catalog-receipt-20261106/native-catalog-v2/events.json",
+        "sha256": "e31f4bde3a652ed38c7741b529c2ab708e91eb87e58d8761a0382ed06be6baa8"
+      },
+      "steps": {
+        "path": "artifacts/learned-catalog-receipt-20261106/native-catalog-v2/steps.json",
+        "sha256": "1769e4119867234b184245f0a6b0e826af8c9bf62002768631c21b84cd39ffe0"
+      },
+      "step_count": 12,
+      "step_errors": [],
+      "binary_sha256": "432006edbac893916950de78f9069da375546cc8ea32d1a9c3512d915c66065e",
+      "pid": 88928,
+      "exit_code": 0,
+      "settings": {
+        "muted": true,
+        "menu_profile": "baseline",
+        "preset": "Minimum",
+        "fps_cap": 30,
+        "ui_scale": 1.0,
+        "render_scale": 1.0,
+        "logical_viewport": [
+          1280,
+          720
+        ],
+        "physical_capture": [
+          2560,
+          1440
+        ]
+      },
+      "fixture": {
+        "path": "artifacts/learned-catalog-receipt-20261106/native-catalog-v2/fixture.json",
+        "sha256": "43fdce8a9dc4cd8f9ac7f075a18cb6ff6331c37caafa284f06f62993c6782e76"
+      },
+      "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "server_images": {
+        "xi-trial-connect-1": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+        "xi-trial-world-1": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+        "xi-trial-map-1": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+        "xi-trial-search-1": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+        "xi-trial-database-1": "sha256:99c125f103f5d081ebbc9ffe064e63daf7f688ac33a5f7f29af2d7260a96debf"
+      },
+      "raw_source": {
+        "spells": {
+          "type": "spells_known_updated",
+          "ids": [],
+          "at": 4.239218917035032
+        },
+        "command_data": {
+          "weapon_skills": [],
+          "job_abilities": [
+            16
+          ],
+          "pet_abilities": [],
+          "traits": [],
+          "at": 4.475074750022031
+        }
+      },
+      "connected_events": [
+        {
+          "type": "connected",
+          "account_id": 0,
+          "char_id": 6,
+          "character": "Readability",
+          "zone_id": 0,
+          "at": 3.328794375003781
+        },
+        {
+          "type": "connected",
+          "account_id": 0,
+          "char_id": 6,
+          "character": "Readability",
+          "zone_id": 100,
+          "at": 9.109054417000152
+        }
+      ],
+      "snapshot_step": [
+        {
+          "label": "02-replay-snapshot",
+          "request": {
+            "label": "02-replay-snapshot",
+            "agent": {
+              "cmd": "snapshot"
+            },
+            "delay": 0.5,
+            "shot": false
+          },
+          "event_start": 143,
+          "event_end": 151,
+          "at": 9.618928875017446
+        }
+      ],
+      "harness": [
+        {
+          "path": "artifacts/learned-catalog-receipt-20261106/harness/catalog-v2-driver.py",
+          "sha256": "38e9e8dfaaaf915a41448a4490f2c70589ac3461c21b01718114ce5d850f14f4"
+        },
+        {
+          "path": "artifacts/learned-catalog-receipt-20261106/harness/catalog-v2-run.py",
+          "sha256": "2c2d65e249b22fe990be6a09b68113b4ed4eabaa0ec68ad4886fa046408d915b"
+        }
+      ],
+      "inspected_frames": [
+        {
+          "path": "artifacts/learned-catalog-receipt-20261106/native-catalog-v2/04-root-abilities-selected.png",
+          "sha256": "2080cb6ced885b735367222d742791c00da2951dbd1f1294f41f2cf2d56f164c",
+          "observation": "Abilities selected before Enter."
+        },
+        {
+          "path": "artifacts/learned-catalog-receipt-20261106/native-catalog-v2/05-abilities-list.png",
+          "sha256": "8e1ce855035d933fb2e10dc0c5d55cee4330afdc33f96d0a61ebfd6761695d41",
+          "observation": "Abilities displays Mighty Strikes; no ability is activated."
+        },
+        {
+          "path": "artifacts/learned-catalog-receipt-20261106/native-catalog-v2/06-abilities-parent.png",
+          "sha256": "fdd73a8f3fe9e24dc12218ce202706282e78cf92eea2d0fe0b25faba767c564f",
+          "observation": "Escape retains Abilities selection in Commands 1/2."
+        },
+        {
+          "path": "artifacts/learned-catalog-receipt-20261106/native-catalog-v2/09-root-magic-selected.png",
+          "sha256": "17f7f46a692af47507cb8ed2028d5abaf9647242f252033df6bb8199d8164b73",
+          "observation": "Magic selected before Enter."
+        },
+        {
+          "path": "artifacts/learned-catalog-receipt-20261106/native-catalog-v2/10-magic-list.png",
+          "sha256": "4e3c50bcfc23779998b2feb750e38bb388b0ff46fb1d8a3a23d1e68c6f3d479f",
+          "observation": "Magic displays (no spells learned yet); no spell is activated."
+        },
+        {
+          "path": "artifacts/learned-catalog-receipt-20261106/native-catalog-v2/11-magic-parent.png",
+          "sha256": "15f7552daf7b67fcbd0cd1dc12e11339fa42b2586e9fe5ecdfd4074c8d123730",
+          "observation": "Escape retains Magic selection in Commands 1/2."
+        },
+        {
+          "path": "artifacts/learned-catalog-receipt-20261106/native-catalog-v2/12-world.png",
+          "sha256": "656e8d237dfdcfada4197cc3dafc240cb0c9da0de2a159fc6db14acd0a2e21da",
+          "observation": "Further Escape closes the menu to World."
+        }
+      ],
+      "coverage": "Corrected selection was inspected before Enter. Legacy Abilities, empty Magic, retained parent selections and World cancellation are verified.",
+      "cleanup": {
+        "record": {
+          "path": "artifacts/learned-catalog-receipt-20261106/native-catalog-v2/cleanup.json",
+          "sha256": "886ab5ac861e9fd8e54ddb8a7691f0862cd8eb17a9aa18bfbd4d596d3cabcc23"
+        },
+        "complete": true,
+        "pending": false,
+        "account_offline": true,
+        "owned_pid_absent": true,
+        "database_tables_compared_equal": 31,
+        "user_manifest_entries": 38,
+        "database_differences": [],
+        "errors": [],
+        "before": {
+          "path": "artifacts/learned-catalog-receipt-20261106/native-catalog-v2/all-character-before.json",
+          "sha256": "9cccbd648cb6d2795d8d2287a98278b43fac40cfab77edcd240ed9779e4edc81"
+        },
+        "restored": {
+          "path": "artifacts/learned-catalog-receipt-20261106/native-catalog-v2/all-character-restored.json",
+          "sha256": "ebb78dfdf5ec4f66b9efcd6b8dd22a9b409d5a18e810334ec0f7145f543eab90"
+        },
+        "user_manifest": {
+          "path": "artifacts/learned-catalog-receipt-20261106/native-catalog-v2/user-manifest.json",
+          "sha256": "bdf3d6cc1abd408f34c5d279851ad0fe993811f1b3b30118d66d8f108d439bbf"
+        },
+        "user_restored": {
+          "path": "artifacts/learned-catalog-receipt-20261106/native-catalog-v2/user-restored.json",
+          "sha256": "0225cde4325f9ac0c2fa37f8e7aac0ed3286375f7c986d3dcc8b6199d4675166"
+        }
+      }
+    }
+  ],
+  "evidence_boundary": {
+    "live": "Both trials observed raw complete-source events with spells [], WS [], JA [16], pet [] and traits []. Existing Snapshot commands exercised account-0 Connected replay.",
+    "unit_only": "Reducer receipts, dirty publication, adapter/codec DTO fields and known-account preservation are established by focused tests.",
+    "not_live": "No relay DTO or known-account preservation was inspected live. Live Connected events report account 0.",
+    "unaffected_ui": "V1 validates Help Desk, Root and Map. Corrected V2 validates legacy Mighty Strikes and empty Magic with cancellation.",
+    "failed_attempt": "V1 screenshots labelled legacy Abilities and Magic show Region Info and Status. This is retained as a harness navigation coverage failure.",
+    "actions": "The trials use passive menu navigation. No ability, spell or GameAction activation is part of acceptance.",
+    "controller": "SDL_GAMECONTROLLERCONFIG was supplied. Its effect on Bevy/Gilrs is unverified; physical-controller isolation is not claimed."
+  },
+  "limits": [
+    "No trait names, eligibility, category policy or external reference fidelity claim.",
+    "No general job or weapon freshness policy.",
+    "No new spell or ability activation acceptance.",
+    "Legacy menu smoke checks establish preserved native composition, not reference UI fidelity."
+  ],
+  "documentation_checks": {
+    "json_parse": "passed",
+    "source_comments": "Read-only source review in this documentation phase; no source comments changed."
+  }
+}

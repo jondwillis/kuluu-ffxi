@@ -585,6 +585,19 @@ pub struct SessionState {
     #[serde(default)]
     pub pet_abilities_known: Vec<u16>,
 
+    /// Complete spell bitmap receipt, retained across zoning; not current-job freshness.
+    #[serde(default)]
+    pub spells_known_received: bool,
+
+    /// Qualifies all four command sets. Legacy events without traits leave this false.
+    /// Receipt does not establish current job or weapon freshness.
+    #[serde(default)]
+    pub command_data_received: bool,
+
+    /// None is unknown; Some(empty) is an acquired empty trait bitmap.
+    #[serde(default)]
+    pub job_traits_known: Option<Vec<u16>>,
+
     #[serde(default)]
     pub key_items: Vec<u16>,
 
@@ -1679,6 +1692,16 @@ impl SessionState {
         changed
     }
 
+    fn clear_learned_receipts(&mut self) -> bool {
+        let changed = self.spells_known_received
+            || self.command_data_received
+            || self.job_traits_known.is_some();
+        self.spells_known_received = false;
+        self.command_data_received = false;
+        self.job_traits_known = None;
+        changed
+    }
+
     pub fn apply_event(&mut self, event: &AgentEvent) -> bool {
         match event {
             AgentEvent::Connected {
@@ -1691,19 +1714,40 @@ impl SessionState {
                 if self.char_id != Some(*char_id) || *char_id == 0 {
                     self.self_vitals_ready = false;
                 }
-                self.account_id = Some(*account_id);
+                let same_character = self.char_id == Some(*char_id) && *char_id != 0;
+                let replaced_account = *account_id != 0
+                    && self
+                        .account_id
+                        .is_some_and(|previous| previous != 0 && previous != *account_id);
+                if !same_character || replaced_account {
+                    self.clear_learned_receipts();
+                }
+                // Same-character snapshot notifications use account zero and preserve known ownership.
+                self.account_id = if same_character && *account_id == 0 {
+                    self.account_id.filter(|id| *id != 0)
+                } else {
+                    (*account_id != 0).then_some(*account_id)
+                };
                 self.char_id = Some(*char_id);
                 self.character = Some(character.clone());
                 self.zone_id = Some(*zone_id);
                 true
             }
             AgentEvent::StageChanged { stage } => {
+                let learned_cleared = matches!(
+                    stage,
+                    Stage::Idle
+                        | Stage::Authenticating
+                        | Stage::LobbyHandshake
+                        | Stage::Disconnected
+                ) && self.clear_learned_receipts();
                 // Bootstrap attributes can precede InZone; repeated stage notifications preserve their readiness.
                 let clears_vitals = !matches!(stage, Stage::InZone)
                     && (self.stage != *stage
                         || !matches!(stage, Stage::MapBootstrap | Stage::Zoning));
                 let changed = self.stage != *stage
                     || self.diagnostics.stage != Some(*stage)
+                    || learned_cleared
                     || (clears_vitals && self.self_vitals_ready);
                 if clears_vitals {
                     self.self_vitals_ready = false;
@@ -2137,7 +2181,9 @@ impl SessionState {
             }
             AgentEvent::Disconnected { .. } => {
                 let cleared = self.clear_zone_scoped_interactions();
-                let changed = self.self_vitals_ready
+                let learned_cleared = self.clear_learned_receipts();
+                let changed = learned_cleared
+                    || self.self_vitals_ready
                     || self.stage != Stage::Disconnected
                     || self.diagnostics.stage != Some(Stage::Disconnected)
                     || self.logout_countdown.is_some()
@@ -2521,21 +2567,27 @@ impl SessionState {
                 changed
             }
             AgentEvent::SpellsKnownUpdated { ids } => {
-                let changed = self.spells_known != *ids;
+                let changed = !self.spells_known_received || self.spells_known != *ids;
                 self.spells_known = ids.clone();
+                self.spells_known_received = true;
                 changed
             }
             AgentEvent::CommandDataUpdated {
                 weapon_skills,
                 job_abilities,
                 pet_abilities,
+                traits,
             } => {
-                let changed = self.weaponskills_known != *weapon_skills
+                let changed = self.command_data_received != traits.is_some()
+                    || self.job_traits_known != *traits
+                    || self.weaponskills_known != *weapon_skills
                     || self.job_abilities_known != *job_abilities
                     || self.pet_abilities_known != *pet_abilities;
                 self.weaponskills_known = weapon_skills.clone();
                 self.job_abilities_known = job_abilities.clone();
                 self.pet_abilities_known = pet_abilities.clone();
+                self.command_data_received = traits.is_some();
+                self.job_traits_known = traits.clone();
                 changed
             }
             AgentEvent::KeyItemsUpdated {
@@ -3397,6 +3449,8 @@ pub enum AgentEvent {
         weapon_skills: Vec<u16>,
         job_abilities: Vec<u16>,
         pet_abilities: Vec<u16>,
+        #[serde(default)]
+        traits: Option<Vec<u16>>,
     },
 
     KeyItemsUpdated {

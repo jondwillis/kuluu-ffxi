@@ -3614,3 +3614,192 @@ fn legacy_session_json_does_not_assume_self_vitals_are_ready() {
     assert!(!old.self_vitals_ready);
     assert_eq!(old.party, s.party);
 }
+
+fn learned_catalog_state() -> SessionState {
+    SessionState {
+        account_id: Some(2),
+        char_id: Some(42),
+        stage: Stage::InZone,
+        spells_known: vec![1],
+        job_abilities_known: vec![16],
+        weaponskills_known: vec![32],
+        pet_abilities_known: vec![3],
+        spells_known_received: true,
+        command_data_received: true,
+        job_traits_known: Some(vec![7]),
+        ..Default::default()
+    }
+}
+
+#[test]
+fn learned_receipts_distinguish_first_empty_complete_replacement_and_legacy_traits() {
+    let mut state = SessionState::default();
+    assert!(!state.spells_known_received && !state.command_data_received);
+    assert_eq!(state.job_traits_known, None);
+    let spells = AgentEvent::SpellsKnownUpdated { ids: vec![] };
+    assert!(state.apply_event(&spells));
+    assert!(state.spells_known_received);
+    assert!(!state.apply_event(&spells));
+    let commands = AgentEvent::CommandDataUpdated {
+        weapon_skills: vec![],
+        job_abilities: vec![],
+        pet_abilities: vec![],
+        traits: Some(vec![]),
+    };
+    assert!(state.apply_event(&commands));
+    assert!(state.command_data_received);
+    assert_eq!(state.job_traits_known, Some(vec![]));
+    assert!(!state.apply_event(&commands));
+    assert!(state.apply_event(&AgentEvent::SpellsKnownUpdated { ids: vec![1, 9] }));
+    assert!(state.apply_event(&AgentEvent::CommandDataUpdated {
+        weapon_skills: vec![32],
+        job_abilities: vec![16],
+        pet_abilities: vec![3],
+        traits: Some(vec![7, 255]),
+    }));
+    assert_eq!(state.spells_known, [1, 9]);
+    assert_eq!(state.weaponskills_known, [32]);
+    assert_eq!(state.job_abilities_known, [16]);
+    assert_eq!(state.pet_abilities_known, [3]);
+    assert_eq!(state.job_traits_known, Some(vec![7, 255]));
+    let legacy: AgentEvent = serde_json::from_value(serde_json::json!({
+        "type":"command_data_updated", "weapon_skills":[16], "job_abilities":[], "pet_abilities":[]
+    }))
+    .unwrap();
+    assert!(state.apply_event(&legacy));
+    assert!(!state.command_data_received);
+    assert_eq!(state.job_traits_known, None);
+    assert_eq!(state.weaponskills_known, [16]);
+    assert!(state.job_abilities_known.is_empty() && state.pet_abilities_known.is_empty());
+    assert!(!state.apply_event(&legacy));
+}
+
+#[test]
+fn learned_receipt_lifecycle_preserves_same_identity_zoning_but_invalidates_login_and_disconnect() {
+    let connected = AgentEvent::Connected {
+        account_id: 2,
+        char_id: 42,
+        character: "Self".into(),
+        zone_id: 100,
+    };
+    let mut state = learned_catalog_state();
+    state.apply_event(&connected);
+    for stage in [Stage::Zoning, Stage::MapBootstrap, Stage::InZone] {
+        state.apply_event(&AgentEvent::StageChanged { stage });
+        assert!(state.spells_known_received && state.command_data_received);
+        assert_eq!(state.job_traits_known, Some(vec![7]));
+    }
+    state.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(100),
+        to: 101,
+        myroom: None,
+        mog_zone_flag: false,
+    });
+    state.apply_event(&connected);
+    assert!(state.spells_known_received && state.command_data_received);
+    assert_eq!(state.job_traits_known, Some(vec![7]));
+    for stage in [
+        Stage::Idle,
+        Stage::Authenticating,
+        Stage::LobbyHandshake,
+        Stage::Disconnected,
+    ] {
+        let mut state = learned_catalog_state();
+        state.stage = stage;
+        state.diagnostics.stage = Some(stage);
+        assert!(state.apply_event(&AgentEvent::StageChanged { stage }));
+        assert!(!state.spells_known_received && !state.command_data_received);
+        assert_eq!(state.job_traits_known, None);
+        assert_eq!(state.spells_known, [1]);
+        assert_eq!(state.weaponskills_known, [32]);
+    }
+    for (account_id, char_id) in [(3, 42), (2, 43), (2, 0), (0, 43)] {
+        let mut state = learned_catalog_state();
+        state.apply_event(&AgentEvent::Connected {
+            account_id,
+            char_id,
+            character: "Other".into(),
+            zone_id: 100,
+        });
+        assert!(!state.spells_known_received && !state.command_data_received);
+        assert_eq!(state.job_traits_known, None);
+        assert_eq!(state.spells_known, [1]);
+        assert_eq!(state.job_abilities_known, [16]);
+    }
+    let mut state = learned_catalog_state();
+    assert!(state.apply_event(&AgentEvent::Disconnected {
+        reason: "test".into()
+    }));
+    assert!(!state.spells_known_received && !state.command_data_received);
+    assert_eq!(state.job_traits_known, None);
+    state.apply_event(&connected);
+    assert!(!state.spells_known_received && !state.command_data_received);
+}
+
+#[test]
+fn legacy_session_json_keeps_missing_learned_receipts_and_traits_unknown() {
+    let state = learned_catalog_state();
+    let mut value = serde_json::to_value(&state).unwrap();
+    for key in [
+        "spells_known_received",
+        "command_data_received",
+        "job_traits_known",
+    ] {
+        value.as_object_mut().unwrap().remove(key);
+    }
+    let old: SessionState = serde_json::from_value(value).unwrap();
+    assert!(!old.spells_known_received && !old.command_data_received);
+    assert_eq!(old.job_traits_known, None);
+    assert_eq!(old.spells_known, state.spells_known);
+    assert_eq!(old.weaponskills_known, state.weaponskills_known);
+}
+
+#[test]
+fn readonly_snapshot_connected_replay_preserves_known_account_and_learned_receipts() {
+    let mut state = learned_catalog_state();
+    for event in [
+        AgentEvent::Connected {
+            account_id: 0,
+            char_id: 42,
+            character: "Self".into(),
+            zone_id: 100,
+        },
+        AgentEvent::StageChanged {
+            stage: Stage::InZone,
+        },
+        AgentEvent::PositionChanged {
+            pos: Position::default(),
+        },
+        AgentEvent::Diagnostics {
+            diagnostics: Diagnostics {
+                stage: Some(Stage::InZone),
+                ..Default::default()
+            },
+        },
+    ] {
+        state.apply_event(&event);
+    }
+    assert_eq!(state.account_id, Some(2));
+    assert_eq!(state.char_id, Some(42));
+    assert!(state.spells_known_received && state.command_data_received);
+    assert_eq!(state.job_traits_known, Some(vec![7]));
+    state.account_id = None;
+    state.apply_event(&AgentEvent::Connected {
+        account_id: 2,
+        char_id: 42,
+        character: "Self".into(),
+        zone_id: 100,
+    });
+    assert_eq!(state.account_id, Some(2));
+    assert!(state.spells_known_received && state.command_data_received);
+    state.apply_event(&AgentEvent::Connected {
+        account_id: 0,
+        char_id: 43,
+        character: "Other".into(),
+        zone_id: 100,
+    });
+    assert_eq!(state.account_id, None);
+    assert!(!state.spells_known_received && !state.command_data_received);
+    assert_eq!(state.job_traits_known, None);
+    assert_eq!(state.spells_known, [1]);
+}

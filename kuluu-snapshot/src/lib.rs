@@ -121,7 +121,8 @@ use serde::{Deserialize, Serialize};
 // v51: SceneSnapshot.inventory_initial_load_complete exposes initial inventory stream completion.
 // v52: SceneSnapshot.storage_access separates observed display capacities and storage access facts.
 // v53: SceneSnapshot.self_vitals_ready distinguishes authoritative self vitals from roster placeholders.
-pub const PROTOCOL_VERSION: u32 = 53;
+// v54: Learned-data receipt qualifiers and optional acquired traits.
+pub const PROTOCOL_VERSION: u32 = 54;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1133,6 +1134,19 @@ pub struct SceneSnapshot {
     /// False includes missing data and roster placeholders; numeric zero alone does not establish readiness.
     #[serde(default)]
     pub self_vitals_ready: bool,
+
+    /// Complete spell bitmap receipt; retained across zoning, not proof of current-job freshness.
+    #[serde(default)]
+    pub spells_known_received: bool,
+
+    /// Full four-set command receipt; false when an older producer omits traits.
+    /// Receipt does not establish current job or weapon freshness.
+    #[serde(default)]
+    pub command_data_received: bool,
+
+    /// None is unknown; Some(empty) is a received empty bitmap, without trait name or eligibility policy.
+    #[serde(default)]
+    pub job_traits_known: Option<Vec<u16>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -2398,6 +2412,9 @@ mod tests {
             inventory_initial_load_complete: false,
             storage_access: None,
             self_vitals_ready: false,
+            spells_known_received: false,
+            command_data_received: false,
+            job_traits_known: None,
             diagnostics: Diagnostics {
                 stage: Some(Stage::InZone),
                 blowfish_status: Some(BlowfishStatus::Accepted),
@@ -2671,7 +2688,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 53;
+        const VERSION: u32 = 54;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -3114,6 +3131,9 @@ mod tests {
             "inventory_initial_load_complete",
             "storage_access",
             "self_vitals_ready",
+            "spells_known_received",
+            "command_data_received",
+            "job_traits_known",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
@@ -3229,7 +3249,46 @@ mod tests {
         assert!(!SceneSnapshot::default().self_vitals_ready);
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    #[test]
+    fn learned_receipts_preserve_unknown_empty_and_membership_in_current_codecs() {
+        for traits in [None, Some(vec![]), Some(vec![7, 255])] {
+            let snapshot = SceneSnapshot {
+                spells_known_received: true,
+                command_data_received: traits.is_some(),
+                job_traits_known: traits.clone(),
+                spells_known: vec![1],
+                weaponskills_known: vec![32],
+                job_abilities_known: vec![16],
+                pet_abilities_known: vec![3],
+                ..Default::default()
+            };
+            let bytes = postcard::to_allocvec(&snapshot).unwrap();
+            let binary: SceneSnapshot = postcard::from_bytes(&bytes).unwrap();
+            assert!(binary.spells_known_received);
+            assert_eq!(binary.command_data_received, traits.is_some());
+            assert_eq!(binary.job_traits_known, traits);
+            let mut json = serde_json::to_value(&snapshot).unwrap();
+            let current: SceneSnapshot = serde_json::from_value(json.clone()).unwrap();
+            assert_eq!(current.job_traits_known, traits);
+            for key in [
+                "spells_known_received",
+                "command_data_received",
+                "job_traits_known",
+            ] {
+                json.as_object_mut().unwrap().remove(key);
+            }
+            let old_json: SceneSnapshot = serde_json::from_value(json).unwrap();
+            assert!(!old_json.spells_known_received && !old_json.command_data_received);
+            assert_eq!(old_json.job_traits_known, None);
+            assert_eq!(old_json.spells_known, [1]);
+            assert_eq!(old_json.weaponskills_known, [32]);
+        }
+        let bytes = postcard::to_allocvec(&SceneSnapshot::default()).unwrap();
+        assert_eq!(&bytes[bytes.len() - 3..], &[0, 0, 0]);
+        assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 3]).is_err());
+    }
+
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     /// Postcard is positional, not self-describing: field ORDER and TYPES are
     /// the wire format. Any reorder/retype (and any append) changes these

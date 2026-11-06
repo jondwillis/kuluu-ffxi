@@ -5816,3 +5816,104 @@ async fn event_folder_publishes_self_readiness_clear_without_losing_entity_fast_
         assert!(state_rx.borrow().entities.is_empty());
     }
 }
+
+#[test]
+fn complete_learned_packets_emit_receipts_and_preserve_all_four_command_sets() {
+    use crate::state::SessionState;
+    use ffxi_proto::map::s2c;
+    let mut state = SessionState::default();
+    for event in sub_packet_events(s2c::MAGIC_DATA, &[0; 128]) {
+        assert!(state.apply_event(&event));
+    }
+    assert!(state.spells_known_received && state.spells_known.is_empty());
+    for event in sub_packet_events(s2c::COMMAND_DATA, &[0; 224]) {
+        assert!(state.apply_event(&event));
+    }
+    assert!(state.command_data_received);
+    assert_eq!(state.job_traits_known, Some(vec![]));
+    let mut spells = [0u8; 128];
+    spells[1] = 2;
+    spells[127] = 128;
+    for event in sub_packet_events(s2c::MAGIC_DATA, &spells) {
+        state.apply_event(&event);
+    }
+    assert_eq!(state.spells_known, [9, 1023]);
+    let mut commands = [0u8; 224];
+    commands[0] = 2;
+    commands[64] = 16;
+    commands[128] = 64;
+    commands[192] = 128;
+    commands[223] = 128;
+    for event in sub_packet_events(s2c::COMMAND_DATA, &commands) {
+        state.apply_event(&event);
+    }
+    assert_eq!(state.weaponskills_known, [1]);
+    assert_eq!(state.job_abilities_known, [4]);
+    assert_eq!(state.pet_abilities_known, [6]);
+    assert_eq!(state.job_traits_known, Some(vec![7, 255]));
+    assert!(state.spells_known_received && state.command_data_received);
+}
+
+#[test]
+fn truncated_learned_packets_do_not_create_receipts_or_replace_acquired_sets() {
+    use crate::state::SessionState;
+    use ffxi_proto::map::s2c;
+    let mut state = SessionState::default();
+    for (opcode, body) in [
+        (s2c::MAGIC_DATA, vec![0u8; 127]),
+        (s2c::COMMAND_DATA, vec![0u8; 223]),
+    ] {
+        assert!(sub_packet_events(opcode, &body).is_empty());
+    }
+    assert!(!state.spells_known_received && !state.command_data_received);
+    assert_eq!(state.job_traits_known, None);
+    state.apply_event(&AgentEvent::SpellsKnownUpdated { ids: vec![9] });
+    state.apply_event(&AgentEvent::CommandDataUpdated {
+        weapon_skills: vec![32],
+        job_abilities: vec![16],
+        pet_abilities: vec![3],
+        traits: Some(vec![7]),
+    });
+    for opcode in [s2c::MAGIC_DATA, s2c::COMMAND_DATA] {
+        for event in sub_packet_events(opcode, &[0; 2]) {
+            state.apply_event(&event);
+        }
+    }
+    assert!(state.spells_known_received && state.command_data_received);
+    assert_eq!(state.spells_known, [9]);
+    assert_eq!(state.weaponskills_known, [32]);
+    assert_eq!(state.job_traits_known, Some(vec![7]));
+}
+
+#[tokio::test]
+async fn first_empty_learned_packet_publishes_non_entity_change_batch() {
+    use crate::state::SessionState;
+    use ffxi_proto::map::s2c;
+    for (opcode, bytes) in [(s2c::MAGIC_DATA, 128), (s2c::COMMAND_DATA, 224)] {
+        let initial = SessionState::default();
+        let (state_tx, state_rx) = tokio::sync::watch::channel(initial);
+        let (events_tx, _observer) = EventSender::channel(1);
+        let fold_rx = events_tx.subscribe_fold();
+        let (changes_tx, mut changes_rx) = mpsc::unbounded_channel();
+        let packet_events = sub_packet_events(opcode, &vec![0; bytes]);
+        assert_eq!(packet_events.len(), 1);
+        for event in packet_events {
+            events_tx.send(event).unwrap();
+        }
+        drop(events_tx);
+        run_event_folder(fold_rx, state_tx, changes_tx).await;
+        let batch = changes_rx
+            .try_recv()
+            .expect("first complete empty bitmap must publish");
+        assert!(batch.other_changed);
+        assert!(batch.upserts.is_empty() && batch.removals.is_empty());
+        assert!(changes_rx.try_recv().is_err());
+        let state = state_rx.borrow();
+        if opcode == s2c::MAGIC_DATA {
+            assert!(state.spells_known_received && state.spells_known.is_empty());
+        } else {
+            assert!(state.command_data_received);
+            assert_eq!(state.job_traits_known, Some(vec![]));
+        }
+    }
+}

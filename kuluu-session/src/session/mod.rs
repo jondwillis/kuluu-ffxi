@@ -2385,6 +2385,7 @@ fn handle_sub_packet(
                     weapon_skills: decode::collect_set_bits(c.weapon_skills),
                     job_abilities: decode::collect_set_bits(c.job_abilities),
                     pet_abilities: decode::collect_set_bits(c.pet_abilities),
+                    traits: Some(decode::collect_set_bits(c.traits)),
                 });
             }
         }

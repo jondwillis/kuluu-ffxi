@@ -72,6 +72,9 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         job_abilities_known: s.job_abilities_known.clone(),
         weaponskills_known: s.weaponskills_known.clone(),
         pet_abilities_known: s.pet_abilities_known.clone(),
+        spells_known_received: s.spells_known_received,
+        command_data_received: s.command_data_received,
+        job_traits_known: s.job_traits_known.clone(),
         key_items: s.key_items.clone(),
         key_items_seen: s.key_items_seen.clone(),
         job_levels: s
@@ -2068,5 +2071,68 @@ mod tests {
                 duration: ffxi_event::SCHEDULER_DURATION_FROM_DAT,
             }
         );
+    }
+    #[test]
+    fn learned_receipts_project_unknown_empty_positive_and_lifecycle_without_fabrication() {
+        let mut state = SessionState::default();
+        let snapshot = state_to_snapshot(&state);
+        assert!(!snapshot.spells_known_received && !snapshot.command_data_received);
+        assert_eq!(snapshot.job_traits_known, None);
+        state.apply_event(&AgentEvent::Connected {
+            account_id: 2,
+            char_id: 42,
+            character: "Self".into(),
+            zone_id: 100,
+        });
+        state.apply_event(&AgentEvent::StageChanged {
+            stage: Stage::InZone,
+        });
+        state.apply_event(&AgentEvent::SpellsKnownUpdated { ids: vec![] });
+        state.apply_event(&AgentEvent::CommandDataUpdated {
+            weapon_skills: vec![],
+            job_abilities: vec![],
+            pet_abilities: vec![],
+            traits: Some(vec![]),
+        });
+        let empty = state_to_snapshot(&state);
+        assert!(empty.spells_known_received && empty.command_data_received);
+        assert_eq!(empty.job_traits_known, Some(vec![]));
+        state.apply_event(&AgentEvent::SpellsKnownUpdated { ids: vec![1] });
+        state.apply_event(&AgentEvent::CommandDataUpdated {
+            weapon_skills: vec![32],
+            job_abilities: vec![16],
+            pet_abilities: vec![3],
+            traits: Some(vec![7]),
+        });
+        state.apply_event(&AgentEvent::ZoneChanged {
+            from: Some(100),
+            to: 101,
+            myroom: None,
+            mog_zone_flag: false,
+        });
+        let zoned = state_to_snapshot(&state);
+        assert!(zoned.spells_known_received && zoned.command_data_received);
+        assert_eq!(zoned.job_traits_known, Some(vec![7]));
+        assert_eq!(zoned.spells_known, [1]);
+        assert_eq!(zoned.weaponskills_known, [32]);
+        assert_eq!(zoned.job_abilities_known, [16]);
+        assert_eq!(zoned.pet_abilities_known, [3]);
+        state.apply_event(&AgentEvent::Disconnected {
+            reason: "test".into(),
+        });
+        let disconnected = state_to_snapshot(&state);
+        assert!(!disconnected.spells_known_received && !disconnected.command_data_received);
+        assert_eq!(disconnected.job_traits_known, None);
+        assert_eq!(disconnected.weaponskills_known, [32]);
+        state.apply_event(&AgentEvent::CommandDataUpdated {
+            weapon_skills: vec![16],
+            job_abilities: vec![],
+            pet_abilities: vec![],
+            traits: None,
+        });
+        let legacy = state_to_snapshot(&state);
+        assert!(!legacy.command_data_received);
+        assert_eq!(legacy.job_traits_known, None);
+        assert_eq!(legacy.weaponskills_known, [16]);
     }
 }
