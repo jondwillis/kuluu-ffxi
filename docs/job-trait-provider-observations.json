@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "bead": "kuluu-next-zdd.29.3",
-  "status": "CPU semantic handoff recorded; positive executable acceptance remains unverified",
+  "status": "Original observation complete for the bounded Monk1 positive scenario; root reviewed sealed evidence, rendered name/help/confirm/cancel, and cleanup. Native implementation and paired acceptance remain separate.",
   "scope": "Original October Job Traits membership, name projection and unavailable-source boundaries. No native implementation.",
   "identity": {
     "game_version": "30261006_0",
@@ -48,7 +48,7 @@
     "membership": "The list refreshes from received command membership. It retains command ordinals whose original metadata belongs to the Traits family. The menu does not derive membership from job or level.",
     "namespace": "The original Traits metadata family occupies command ordinals 1536 through 1791 inclusive. This is a command-ordinal namespace. It is distinct from the active-ability and weapon-skill numeric namespaces.",
     "names": "English list labels index the original shared name resource by the selected command ordinal. The help projection uses the same command ordinal in the paired help resource.",
-    "read_only": "The Traits confirm branch returns a refusal path before action setup. The row callback also selects a distinct Traits presentation branch. Exact visible confirmation feedback remains unobserved.",
+    "read_only": "In the qualified Monk1 list, confirming Martial Arts once keeps the selected row and help visible. It adds the exact chat message: Job traits are always active. The original static branch reaches this feedback path before action setup.",
     "availability": "The membership getter returns unavailable when the player object is absent or either of two received-source readiness conditions is false. A present empty set and unavailable source are distinct states.",
     "reconciliation": "A ready provider refresh reconciles membership with a retained ordering cache: removed entries disappear and newly present entries append. Traits are then filtered using metadata. General first-load ordering and later server-change ordering need executable qualification.",
     "unavailable_limit": "When the membership getter is unavailable, the refresh routine returns without reconciling cached rows. The observed code does not prove a universal clear-on-unavailable UI policy.",
@@ -73,28 +73,30 @@
       "family_local_index": 4,
       "name": "Defense Bonus",
       "help": "Improves defense against physical attacks."
+    },
+    {
+      "command_ordinal": 1559,
+      "family_local_index": 23,
+      "name": "Martial Arts",
+      "help": "Increases speed of hand-to-hand attacks.",
+      "positive_visible_example": "V4 original received membership and list projection both1559; literal name/help visually verified."
     }
   ],
   "interpretation_limits": [
     "Family-local indices here mean command ordinal minus 1536. They are not a claim about every external packet or server trait-ID representation.",
     "Original metadata reserves all 256 family positions. A reserved position or literal marker does not prove a player-eligible trait.",
-    "No positive October visible Traits row, help, confirmation feedback or cancel sequence has been captured yet.",
     "No pixel, timing, retail-server, all-job eligibility or full ordering claim is made.",
     "Static unavailable-source findings do not prove rendered behavior during disconnect or zoning.",
-    "V2 login_status2 and character launch phase done did not establish world/menu readiness. Downloading-data frames invalidate the attempted positive menu scenario. Do not infer empty Traits, a provider defect or a source lifecycle policy from this trial."
+    "V2 login_status2 and character launch phase done did not establish world/menu readiness. Downloading-data frames invalidate the attempted positive menu scenario. Do not infer empty Traits, a provider defect or a source lifecycle policy from this trial.",
+    "V3 proves eventual source readiness for this fixture, but the storyline query prevented a functional world/menu prerequisite. It supplies no visible Traits name/help/confirm/cancel proof.",
+    "V4 qualifies one positive trait only. Multirow ordering, other jobs/ranks, multiple providers, disconnection rendering and full external trait-ID mappings remain unobserved. No native paired fidelity acceptance is claimed."
   ],
-  "planned_positive_trial": {
-    "fixture": "Temporary Readability WAR10 is a candidate local-server fixture for Defense Bonus. Qualify actual trial tables and received membership before drawing conclusions. Preserve GM0, EXP and progress exactly; restore all scoped state.",
-    "route": "Open Commands, Abilities, Job Traits. Observe positive label/help. Confirm once to observe read-only feedback. Escape to category, root and world. Shut down normally.",
-    "predeclared_tolerance": "Exact visible name/help, received membership-to-command-ordinal match and cancel destination. No pixel or timing threshold. Record all effective baseline settings and actual source availability.",
-    "required_lease": "Parent runtime ACK plus fresh current process/account/port preflight, bounded reservation, fresh31 scoped DB snapshot and fresh38 USER file backup. No resources are reserved by this CPU batch."
-  },
   "research_manifest": {
     "path": "artifacts/job-trait-provider-20261106/evidence-manifest.json",
-    "sha256": "8a83e67286ed7a6c91375048caf94061c02e3dafd044056a80ac24fef4625758",
+    "sha256": "f5d0a8100a52421852d161c124fdb49088cad6fb03b53347b2056860884eb7f4",
     "scope": "Raw CPU proofs and both failed executable trial records remain ignored. Guest addresses and binary layouts remain within that research boundary."
   },
-  "implementation_boundary": "Address-free semantic handoff only. Independent native implementation occurs in a later session, separate from this binary research. Acceptance remains open.",
+  "implementation_boundary": "Address-free original semantic handoff only. Independent native implementation occurs in a later session, separate from this binary research. Native paired verification and broader unobserved branches remain separate acceptance.",
   "live_attempts": [
     {
       "root": "artifacts/job-trait-provider-20261106/live-reference",
@@ -109,21 +111,50 @@
       "result": "Stock October baseline36 settings verified. Three pre-shutdown samples received Traits membership1540/1590 but readiness[1,0], player.status4 and Downloading-data frames. Driver drove Commands before world/menu readiness; positive UI was not qualified.",
       "termination": "Driver requested /shutdown after missing-menu assertion. Wait70s expired. Listener then closed and exact process later disappeared. Exit code was not reaped; normal completion unverified.",
       "cleanup": "cleanup-final.json proves offline, exact owned PID absent, and all31 DB/38 USER restoration. GM0/WAR1 and disconnecting0 independently rechecked. Resources explicitly released."
+    },
+    {
+      "root": "artifacts/job-trait-provider-20261106/live-reference-v3",
+      "pid": 35723,
+      "result": "Corrected monotonic driver gated idle status0 and a fresh rendered frame. Both source readiness conditions became true before world/menu readiness. The post-frame guard found menu=query and a black scene, with storyline availability chat. No Commands/category/Traits input was sent. Positive Traits UI remains unverified.",
+      "timing_seconds_after_driver_start": {
+        "ready_source_while_status4": 30.302,
+        "status0_and_empty_menu": 31.428,
+        "pre_frame_status0_and_empty_menu": 31.5,
+        "post_frame_query_menu": 32.388,
+        "shutdown_requested": 32.524,
+        "forced_SIGTERM_after_exact_executable_check": 107.53,
+        "reaped_exit_code0": 107.576
+      },
+      "source_observation": "Ready original membership contained command ordinals1540 and1590. Availability changed from[1,0] to[1,1], demonstrating that the earlier unready state was transient in this attempt. No visible Traits rows were reached.",
+      "presentation": "Fresh frame00 showed a black scene, query menu panel and chat: You are now able to enjoy a new storyline, Rhapsodies of Vana’diel. No response was submitted. WAR10 causing this query is a fixture hypothesis, not an established original eligibility contract.",
+      "termination": "In-game /shutdown was requested. After75s without process exit, the driver rechecked the exact owned executable and sent SIGTERM only to PID35723. It retained Popen and reaped exitcode0. This is forced termination, not verified normal in-game shutdown. No SIGKILL.",
+      "cleanup": "Both afterstates saved before restoration. Account offline, exact PID/listener absent, all31 DB scopes and38 USER bytes/mode/timestamps restored. Changed columns: chars playtime/last_logout/lastupdate, char_flags disconnecting, char_jobs war, char_stats mlvl; char_recast gained one row. No progression fields changed. Current GM0/WAR1 confirmed.",
+      "cleanup_proof": "artifacts/job-trait-provider-20261106/live-reference-v3/cleanup.json"
+    },
+    {
+      "root": "artifacts/job-trait-provider-20261106/live-reference-v4",
+      "pid": 63743,
+      "result": "Qualified positive Monk1 Martial Arts visible name/help/read-only confirm/cancel; see positive_original_trial.",
+      "termination": "Normal /shutdown; retained/reaped exit0; no forced signals.",
+      "cleanup": "Fresh31DB38USER exact restoration and explicit resource release proven."
     }
   ],
-  "minimum_future_trial": "Acquire a new explicit lease. Require a fresh rendered world frame and confirmed command-menu readiness before menu actions; record both source readiness conditions. Then qualify actual Traits membership and visible row/help/confirm/cancel. Use a driver that retains the child until a reaped exit and runs restoration independently of scenario assertions.",
   "resource_release": {
     "owned_pids": [
       6688,
-      11218
+      11218,
+      35723,
+      63743
     ],
     "exact_processes_absent": true,
     "control54379_listener_absent": true,
     "account1003_offline": true,
-    "both31DB38USER_restored": true,
-    "current_GM0_WAR1_confirmed": true,
-    "normal_exit_not_verified": true,
-    "further_runtime": "No third attempt; lease explicitly released to root."
+    "all_four_fresh31DB38USER_restored": true,
+    "current_GM0_WAR1_MNK1_and_original_sword_association_confirmed": true,
+    "V1_V2_exit": "Unknown; preserved in attempt histories.",
+    "V3_termination": "Exact-owned SIGTERM after failed normal request, reaped0; no SIGKILL.",
+    "V4_termination": "Verified normal /shutdown, retained/reaped exit0, no forced signals.",
+    "further_runtime": "No fifth attempt; all leases explicitly released to root."
   },
   "operational_followup": {
     "classification": "Transient harness prerequisite failure, not evidence of persistent original-provider unavailability.",
@@ -131,5 +162,170 @@
     "timing_source": "Untouched file timestamps bound the operations; no exact call timing or universal startup latency is claimed.",
     "observer": "V2 installed no packet hooks. Bounded read-only control replies succeeded; no packet-blocking hypothesis is supported.",
     "next_probe": "Record monotonic transitions, require rendered world and expected idle status0, then issue one Commands key and require menuwind before category keys. Independently qualify both membership readiness conditions. No fixed sleep or forced readiness."
-  }
+  },
+  "positive_original_trial": {
+    "root": "artifacts/job-trait-provider-20261106/live-reference-v4",
+    "identity": {
+      "path": "artifacts/job-trait-provider-20261106/live-reference-v4/identity.json",
+      "sha256": "514f080ee6c395b71647aa6edabc5b79b2cc32c803252cbe28158ec2d233e8c1"
+    },
+    "effective_settings": {
+      "path": "artifacts/job-trait-provider-20261106/live-reference-v4/effective-settings.json",
+      "sha256": "06024ddb184c700ad62c1602040ada248743bd9b64fc0c08865ae27baa8ae933"
+    },
+    "profile": {
+      "path": "artifacts/job-trait-provider-20261106/live-reference-v4/profile.json",
+      "sha256": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48"
+    },
+    "fixture": {
+      "path": "artifacts/job-trait-provider-20261106/live-reference-v4/fixture.json",
+      "sha256": "3f847bed0329bb0c2d119b246e51addf952435ed6f571c880392faa9ff5fc015"
+    },
+    "timeline": {
+      "path": "artifacts/job-trait-provider-20261106/live-reference-v4/timeline.json",
+      "sha256": "69fb443e5890b6181cc8a917156b1b31393ee9dc62db5e5cab1e6e94f0bae75a"
+    },
+    "cleanup": {
+      "path": "artifacts/job-trait-provider-20261106/live-reference-v4/cleanup.json",
+      "sha256": "f202809a68b71880d2b8f39b5c1471775ebd727644e2a747de95f3c4da727506"
+    },
+    "driver": {
+      "path": "artifacts/job-trait-provider-20261106/live-reference-v4/driver.py",
+      "sha256": "7326e66980d1abdde2883f8c6998bf421bd5d54b8be37b9362412529b8dff90b"
+    },
+    "wrapper": {
+      "path": "artifacts/job-trait-provider-20261106/live-reference-v4/run.py",
+      "sha256": "cda22f913288803baf0f00a4a5077f987037ce16ada37331c5069b0afffad75f"
+    },
+    "scenario": "Readability1003/character6,GM0,unlockedMonk1,subjob0,Northern San d’Oria231,HP34,MP0,TP0,idle/no target. Stock October executable, baseline36 getter values, original fonts, empty DAT/texture overlays, no autoload, required control adapter,1280x720,fps divisor2,muted.",
+    "operational_fixture": "Actual local traits table has trait23/job2/level1/rank1/modifier173/value80/content_tagNULL/meritid0. Existing MNK1 unlocked126, allEXP0. Only char_stats.mjob1→2 and exact OnionSword main equip association removal were applied. All item inventory metadata, level fields, EXP, GM and progress remained untouched by setup. These server facts qualify a test fixture; they are not original-client eligibility authority.",
+    "prerequisites": "Fresh31 DB scopes and38USER files sealed. Both original source readiness conditions were1. World candidate still had Downloading data, so it was not accepted; a later fresh reviewed frame showed the rendered world without the banner or any modal. One subtract opened Commands with Status selected; root frame reviewed before category input.",
+    "route": [
+      "From Commands Status, fiveDown thenEnter opens the six-category Abilities menu with Job Traits selected.",
+      "Enter opens ability list with sole pink Martial Arts row, green ability icon and selected pointer. Category column remains visible. Help: Increases speed of hand-to-hand attacks. No TP/recast strip is visible.",
+      "Passive original-state snapshot reports ready membership[1559], list command ordinals[1559], Traits family. This binds received membership to the visible label/help.",
+      "One Enter keeps the list and selected row. It adds: Job traits are always active. No activation target prompt appears.",
+      "Escape closes the list, restores Job Traits selected and help: View bonuses and other traits of current jobs.",
+      "Escape returns Commands; anotherEscape returns World.",
+      "From World, /shutdown is sent. RetainedPopen reaps normal exit0; no forced signal."
+    ],
+    "timing_scope": "Monotonic timestamps document observation order and cleanup. No startup duration, animation cadence or response-time acceptance is claimed.",
+    "shutdown_seconds_after_driver_start": {
+      "shutdown-requested": 88.252733,
+      "reaped-exit": 121.196026
+    },
+    "tolerance": "Exact received command ordinal, visible row name/help, confirm message and cancel destinations. No pixel threshold or universal eligibility/order claim.",
+    "frames": {
+      "00-world": {
+        "png": {
+          "path": "artifacts/job-trait-provider-20261106/live-reference-v4/00-world.png",
+          "sha256": "5aa2c16e5fcfedb77cc08cf675a47cdfb8eb9948a467b195569bb051c63f33b0"
+        },
+        "state_chat_provider": {
+          "path": "artifacts/job-trait-provider-20261106/live-reference-v4/00-world.json",
+          "sha256": "723ba9ade16f4567dc45b2f681a4b6f95bbf4c8cfb7cf3597803e1786ad47d50"
+        }
+      },
+      "01-root": {
+        "png": {
+          "path": "artifacts/job-trait-provider-20261106/live-reference-v4/01-root.png",
+          "sha256": "50fada807dcec3397af46d75c9f916e27ca003f5afa139e2cf43e4bb9ac3ac05"
+        },
+        "state_chat_provider": {
+          "path": "artifacts/job-trait-provider-20261106/live-reference-v4/01-root.json",
+          "sha256": "a4f79a602a528b53e6537afb75e2eb5ad7fd1bf485a8bdd7a49f7320fa495074"
+        }
+      },
+      "02-abilities": {
+        "png": {
+          "path": "artifacts/job-trait-provider-20261106/live-reference-v4/02-abilities.png",
+          "sha256": "eae2ce7c8c70d3b50a37fe50740746c293f73dee1952b4d9745317fe2e046fe7"
+        },
+        "state_chat_provider": {
+          "path": "artifacts/job-trait-provider-20261106/live-reference-v4/02-abilities.json",
+          "sha256": "2a1c5b21b9dc85f357c1ed1f85dc2df63ddb25fc0a96f9a9debd805e8d75e303"
+        }
+      },
+      "03-traits": {
+        "png": {
+          "path": "artifacts/job-trait-provider-20261106/live-reference-v4/03-traits.png",
+          "sha256": "a66776938857aea76744f512c61e239ba2f7b073c1145dc545e9bbe629057c04"
+        },
+        "state_chat_provider": {
+          "path": "artifacts/job-trait-provider-20261106/live-reference-v4/03-traits.json",
+          "sha256": "21fa79e989f89e60034d75ad12ff4e1f265261273212c23984c596c906d4f8c7"
+        }
+      },
+      "04-confirm": {
+        "png": {
+          "path": "artifacts/job-trait-provider-20261106/live-reference-v4/04-confirm.png",
+          "sha256": "c3989703ccca4236ed221b85c44a01881b0fcf0748561a1628566c44be015295"
+        },
+        "state_chat_provider": {
+          "path": "artifacts/job-trait-provider-20261106/live-reference-v4/04-confirm.json",
+          "sha256": "787e801aa9e4e111f20c2ba1fd9682e58d3bb1d8f83bdfc86341c3db413026f9"
+        }
+      },
+      "05-after-confirm": {
+        "png": {
+          "path": "artifacts/job-trait-provider-20261106/live-reference-v4/05-after-confirm.png",
+          "sha256": "b583dc1abe39a4c008094062ce0f510691b703ade848f63521fe2a4f00f0bf7f"
+        },
+        "state_chat_provider": {
+          "path": "artifacts/job-trait-provider-20261106/live-reference-v4/05-after-confirm.json",
+          "sha256": "070bc064ffd6a637f156310b5b7a3d637f2b0b6f546defac55961e7b3d9b82a7"
+        }
+      },
+      "06-category-return": {
+        "png": {
+          "path": "artifacts/job-trait-provider-20261106/live-reference-v4/06-category-return.png",
+          "sha256": "47030eebf08c428467dec6d5f27919cef7cfabef6b65f60fde1f6e74aff77ece"
+        },
+        "state_chat_provider": {
+          "path": "artifacts/job-trait-provider-20261106/live-reference-v4/06-category-return.json",
+          "sha256": "7d0156e032424374d71b6ed794b6f4749680d7fec183b0cebbf83e19d713270d"
+        }
+      },
+      "07-root-return": {
+        "png": {
+          "path": "artifacts/job-trait-provider-20261106/live-reference-v4/07-root-return.png",
+          "sha256": "b0fada64b3e4eee68817381a3d18f989c26ab8c4dbe32990865c7580ff467ec9"
+        },
+        "state_chat_provider": {
+          "path": "artifacts/job-trait-provider-20261106/live-reference-v4/07-root-return.json",
+          "sha256": "44cd16a12d478f6dd06f64d9866dd6f877909eb09cd66c808223e967fa555007"
+        }
+      },
+      "08-world-return": {
+        "png": {
+          "path": "artifacts/job-trait-provider-20261106/live-reference-v4/08-world-return.png",
+          "sha256": "e52ed9629fdfac229dbf2f125a195603f60efd82ef3744cc5bbdea62a9744f34"
+        },
+        "state_chat_provider": {
+          "path": "artifacts/job-trait-provider-20261106/live-reference-v4/08-world-return.json",
+          "sha256": "db991b8425954598b81e9e774e5732675ffbe2f99a7df4dea4ab5afabd6963ed"
+        }
+      }
+    },
+    "reviewed_world": {
+      "png": {
+        "path": "artifacts/job-trait-provider-20261106/live-reference-v4/world-review-fresh.png",
+        "sha256": "32db69c2b83f160848526eda1a7a526034f2fb9df22733a67e2be01d14843706"
+      },
+      "state": {
+        "path": "artifacts/job-trait-provider-20261106/live-reference-v4/world-review-fresh.json",
+        "sha256": "ed091457d2da4b75385d71a596c158ce7d0fea8b96c887a4f9658507bc18a25d"
+      },
+      "review": {
+        "path": "artifacts/job-trait-provider-20261106/live-reference-v4/world-reviewed",
+        "sha256": "d38002d72e2b39bf957d6c3b5ea8fb11f0f50c7159276e61913cfc43afd17a90"
+      }
+    },
+    "root_review": {
+      "path": "artifacts/job-trait-provider-20261106/live-reference-v4/root-reviewed",
+      "sha256": "4dab996f4a5dfc82237b396eefbe99f662fa994be30d8a40385581bfea707dae"
+    },
+    "restoration": "Both afterstates saved before independent restoration. All31DB scopes and38USER bytes/mode/timestamps exactly restored; current accountoffline,GM0/WAR1/MNK1 and original sword association independently checked. ExactPID63743 and listener54379 absent; lease explicitly released."
+  },
+  "future_coverage": "No further trial is required for this single positive provider/name/help/read-only/cancel observation. Other trait families, multirow ordering and source-loss UI policies require separate scoped evidence before implementation claims."
 }
