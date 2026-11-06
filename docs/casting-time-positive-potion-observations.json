@@ -1,0 +1,177 @@
+{
+  "scope": "One October baseline stationary WAR1 Potion self-use with missing HP, char6 in zone 231.",
+  "dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+  "reference_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+  "capture_count": 139,
+  "legible_count": 28,
+  "observer_rows": 194,
+  "observer_overflow": 0,
+  "request_range": [
+    1,
+    139
+  ],
+  "gauge_ordinal_range": [
+    426,
+    564
+  ],
+  "result_serial_range": [
+    3,
+    141
+  ],
+  "boundaries": {
+    "before": {
+      "request": 7,
+      "gauge": 432,
+      "result_serial": 9,
+      "roi_sha256": "e2fd1fb5e6cb04994098d3712761137b7f22b1741c21bd913a6e746871a6f2cf"
+    },
+    "first_animation": {
+      "request": 8,
+      "gauge": 433,
+      "result_serial": 10,
+      "roi_sha256": "2de7da04be10b528781de34716a1fa7ce56934773eafcd84702a3e6a6bf5978e"
+    },
+    "first_wide_unlabeled_chrome": {
+      "request": 17,
+      "gauge": 442,
+      "result_serial": 19,
+      "roi_sha256": "b359b60747f8e806614a9d14aa0c165568e2e1eca4e84bc512da0bee8e860950"
+    },
+    "first_full_labeled_pane": {
+      "request": 20,
+      "gauge": 445,
+      "result_serial": 22,
+      "roi_sha256": "19cf6fcea9fba6545fddbe34264dc31501646f9e733bd587427b9ac7245b1123"
+    },
+    "last_full_labeled_pane": {
+      "request": 47,
+      "gauge": 472,
+      "result_serial": 49,
+      "roi_sha256": "f0acba117424ce36ac466a44bedb281cd56f3d7cc9f1c4886738cd21fe95bc5b"
+    },
+    "first_closing_chrome": {
+      "request": 48,
+      "gauge": 473,
+      "result_serial": 50,
+      "roi_sha256": "9e1de84781960c42e8f1a832d0a5c64703b89427258ca2c6b0bfd86d6c39cd02"
+    },
+    "last_animation": {
+      "request": 59,
+      "gauge": 484,
+      "result_serial": 61,
+      "roi_sha256": "4ea19db1d1c3feaca217b532b828ac3d2c80cb0a69debf9df82266c6c9f0ce09"
+    },
+    "background_restored": {
+      "request": 60,
+      "gauge": 485,
+      "result_serial": 62,
+      "roi_sha256": "bb078c3df67be69922d7c5b620e17c6fc8b15dfc9ae1f7860d92613f1e8cc478"
+    }
+  },
+  "opening_unlabeled_frames": 12,
+  "closing_unlabeled_frames": 12,
+  "visible_percent_by_consecutive_request_20_through_47": [
+    32,
+    34,
+    37,
+    40,
+    42,
+    44,
+    47,
+    50,
+    52,
+    55,
+    57,
+    60,
+    62,
+    64,
+    67,
+    69,
+    72,
+    75,
+    77,
+    80,
+    82,
+    85,
+    87,
+    89,
+    92,
+    94,
+    97,
+    100
+  ],
+  "filled_columns_by_same_request": [
+    21,
+    22,
+    24,
+    26,
+    27,
+    29,
+    30,
+    32,
+    34,
+    35,
+    37,
+    38,
+    40,
+    42,
+    43,
+    45,
+    46,
+    48,
+    50,
+    51,
+    53,
+    54,
+    56,
+    58,
+    59,
+    61,
+    62,
+    64
+  ],
+  "all_values_match_observer_at_request_ordinal": true,
+  "comparison": "Both O7 full-HP Potion attempts had the same 28 displayed values, fill widths and 12+12 opening/closing counts.",
+  "outcome": {
+    "hp_before_after": [
+      12,
+      34
+    ],
+    "mp_before_after": [
+      0,
+      0
+    ],
+    "chat_seq_6_7": [
+      "Potion use",
+      "22 HP recovery"
+    ],
+    "inventory_removed": {
+      "bag": 0,
+      "slot": 9,
+      "item": 4112,
+      "quantity": 1
+    },
+    "other_snapshot_rows": "Equal before and after."
+  },
+  "verification": "Read labels from original-scale contact sheet. Check every request against its observer ordinal. Full ROI differences versus request 1 exceed luminance 5 only on requests 8 through 59.",
+  "limits": [
+    "Single trial and one Potion. Use callback counts for dense comparison. GPU capture can change elapsed wall-clock duration.",
+    "Successful HP recovery and inventory consumption have dated snapshots. Their individual presentation frames remain unresolved."
+  ],
+  "sources": {
+    "artifacts/feature-census-o9/o9-potion-before.json": "76412b697216f4718499c8671b76aad1b2f65c8fa1ad136c149c74f56efc15ba",
+    "artifacts/feature-census-o9/o9-potion-after.json": "c99c09acdfea408e87d6f9518bddea1262d21e8620e77e2c44a1f2dc27b55fee",
+    "artifacts/feature-census-o9/o9-potion-chat.json": "e05430cf610f0b226ead68675e4e14ac9afde578a4c34499ecf8aa9c40e2f435",
+    "artifacts/feature-census-o9/o9-potion-observer.json": "5f63bd887e3f6234189e3cb372bf294af16af4ef13505c36e98a3789568b7cbf",
+    "artifacts/feature-census-o9/snapshot-before-potion/server.tsv": "7cebcafc9c24926391621f697f7ce43ac792e9675cce0c4a577b2a5622dfcc6e",
+    "artifacts/feature-census-o9/snapshot-after-potion/server.tsv": "c6d9ef3240408be1557ee146af226647dff7c32cf398755c572a8cb42f72be8a",
+    "artifacts/feature-census-o9/profile.json": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48",
+    "artifacts/feature-census-o9/effective-settings.json": "a419f54afd7ad2379736d9ba5d5155a91778b1b1c61269d69f2effe63201eab1",
+    "artifacts/feature-census-o9/observer-phases.json": "a0d67d0104b61dcfa9b11234ab4d736ae806682b52c056a3bdf026a2c94c2915",
+    "artifacts/feature-census-o7-dense/o9-potion/index.json": "4010c6f562cbd180f5bd5899be3409766fbc6cecaa5674f5f6a601c5a1d493e8",
+    "artifacts/feature-census-o7-dense/o9-potion/roi/measurements.json": "bc4e740c614a3a89286d26501c2b3045623215c7c8817619c0186e0285533417",
+    "artifacts/feature-census-o7-dense/o9-potion/roi/all.png": "d129a5a877f39b2619d01a4ef8dc6935a2039ecee448355855e17e5e785520e8",
+    "artifacts/feature-census-o9/identity.json": "e25793f1cf2f365293fa339de81ca1203e1476fff7389051f3c37cb26675d4bc",
+    "artifacts/feature-census-o9/cleanup-verification.json": "f651b5a411ea1794946f5fd21a2135b1083efd3e1aea80145ba4484fcdffbd0b"
+  }
+}

@@ -46,7 +46,7 @@
   "legible_frames": 180,
   "limits": [
     "Each active outcome has one dense trial. Sparse earlier trials used different fixture and movement conditions.",
-    "The menu-directed Potion and moving Potion both used full HP. A dense successful heal from Potion remains unobserved.",
+    "Both O7 Potion trials used full HP. O9 separately captured a successful heal with the same 28 visible values and matching fill widths.",
     "These trials cover one Cure and one Potion. Other action durations, profile settings, and resolutions remain open.",
     "The full-path hash register lives beside each original burst. Each ROI preserves only the upper-left 160 by 48 region.",
     "Observer menu activation can lead the first visible pixels. Residual stored percentage can persist after visual closure.",
@@ -1849,5 +1849,6 @@
         }
       ]
     }
-  ]
+  ],
+  "successful_item_followup": "docs/casting-time-positive-potion-observations.json"
 }

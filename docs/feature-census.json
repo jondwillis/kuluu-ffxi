@@ -471,7 +471,9 @@
     "docs/casting-time-dense-render-observations.json",
     "docs/casting-time-runtime-producer-observations.json",
     "docs/field-population-observations.json",
-    "docs/feature-census-october-nations.json"
+    "docs/feature-census-october-nations.json",
+    "docs/feature-census-october-synthesis.json",
+    "docs/casting-time-positive-potion-observations.json"
   ],
   "discovery_registers": [
     "docs/feature-census-menu-data.json",
@@ -513,6 +515,8 @@
       "chmkrace",
       "chmksize",
       "chmktown",
+      "cmbhlst",
+      "cmbmenu",
       "cnqframe",
       "conf11l",
       "conf11m",
@@ -550,14 +554,13 @@
       "scanlist",
       "socialme",
       "textcol1",
+      "tskill1",
       "worldsel"
     ],
     "historical_witnesses_without_current": [
       "ability",
       "bank",
       "bazaar",
-      "cmbhlst",
-      "cmbmenu",
       "comment",
       "dbnamese",
       "equip",
@@ -585,7 +588,7 @@
       "shop",
       "statcom2"
     ],
-    "no_witness_from_these_sources": 419,
+    "no_witness_from_these_sources": 418,
     "limitation": "The 499 names span 13 physical archives. Captures witness names only. Multiple payloads, modal states and workflows can share a name.",
     "o6_diagnostic_exemplars": {
       "loby2win": "artifacts/feature-census-o6/01-highlight.json",
@@ -603,7 +606,10 @@
     "o6_diagnostics_outside_archives": [],
     "additional_witnesses": {
       "chmktown": "docs/feature-census-october-nations.json",
-      "casttime": "docs/casting-time-runtime-producer-observations.json"
+      "casttime": "docs/casting-time-runtime-producer-observations.json",
+      "cmbhlst": "docs/feature-census-october-synthesis.json",
+      "cmbmenu": "docs/feature-census-october-synthesis.json",
+      "tskill1": "docs/feature-census-october-synthesis.json"
     }
   },
   "gameplay_area_index": [
@@ -632,7 +638,8 @@
       "title": "Items and equipment",
       "registers": [
         "docs/feature-census-items.json",
-        "docs/feature-census-october-potion.json"
+        "docs/feature-census-october-potion.json",
+        "docs/casting-time-positive-potion-observations.json"
       ],
       "example_open_gate": "Observe physical discard, quantity handling and populated recycle recovery."
     },
@@ -755,9 +762,10 @@
       "id": "craft",
       "title": "Crafting, gathering and fishing",
       "registers": [
-        "docs/feature-census-craft.json"
+        "docs/feature-census-craft.json",
+        "docs/feature-census-october-synthesis.json"
       ],
-      "example_open_gate": "Capture a successful synthesis, gathering attempt and successful fish landing."
+      "example_open_gate": "Observe a synthesis break or HQ result, a gathering attempt and a successful fish landing."
     },
     {
       "id": "worldsystems",

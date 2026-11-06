@@ -268,12 +268,12 @@
     {
       "id": "synthesis.populated",
       "evidence": "craft-data: menu-data.synthesis and extra-data: synthesis records",
-      "gate": "Eligible crystal, ingredients and at least one history entry.",
+      "gate": "Use a separately guarded fixture for each remaining outcome.",
       "questions": [
-        "Ingredient selection and cancellation",
-        "Normal and high-quality success, failure and material loss",
-        "Recipe favorites, ordering and persistence"
-      ]
+        "High-quality success, synthesis failure and material loss",
+        "Recipe favorites, ordering and cross-login persistence"
+      ],
+      "october_followup": "docs/feature-census-october-synthesis.json"
     },
     {
       "id": "gathering.field",
@@ -338,6 +338,7 @@
     ],
     "replay": "Compare activation and return focus on a fresh native build after a Synthesis provider exists.",
     "observation_bead": "kuluu-next-f6s0.8",
-    "shared_routing_bead": "kuluu-next-7m8.30"
+    "shared_routing_bead": "kuluu-next-7m8.30",
+    "implementation_bead": "kuluu-next-zdd.23.5"
   }
 }

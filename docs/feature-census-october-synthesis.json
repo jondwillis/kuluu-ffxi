@@ -1,0 +1,533 @@
+{
+  "schema_version": 1,
+  "batch": "O9",
+  "scope": "One canceled and one successful Wind Crystal synthesis, followed by same-session History inspection with materials exhausted.",
+  "tracking": [
+    "kuluu-next-f6s0",
+    "kuluu-next-zdd.23.3",
+    "kuluu-next-f6s0.8",
+    "kuluu-next-zdd.23.5"
+  ],
+  "historical_comparison": "docs/feature-census-craft.json",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "local_source_changes": "",
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "pid": 26923,
+    "control_port": 54379,
+    "driver": "survey-01a1a8eb; sole control driver",
+    "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2",
+    "settings_directory": "build/reference-october/build/milestone-evidence/baseline-runtime"
+  },
+  "fixture": [
+    "October 30261006_0. Readability, local trial account 1003, character 6, WAR1 in Northern San d’Oria (231).",
+    "Synthesis began after the separate Potion trial at 34/34 HP. The main bag contained ordinary equipment, an Adventurer Cpn., one Wind Crystal and one Arrowwood Log.",
+    "The initial synthesis history had no visible entries. Woodworking skill row 49 was absent."
+  ],
+  "observations": [
+    {
+      "id": "open",
+      "frames": [
+        "synth-root",
+        "synth-selected",
+        "synth-menu",
+        "synth-crystal"
+      ],
+      "behavior": [
+        "Commands page one shows Synthesis in fifth position. Its help reads “View the list of synthesis-related options.”",
+        "Enter opens a two-row menu. Crystal Synthesis is selected above History. Its help reads “Expend crystals and synthesize items.”",
+        "Enter opens Items 1/30 with Wind Crystal selected and the help “Select an item.”"
+      ]
+    },
+    {
+      "id": "assemble",
+      "frames": [
+        "synth-grid",
+        "synth-slot",
+        "synth-ineligible",
+        "synth-log",
+        "synth-added"
+      ],
+      "behavior": [
+        "Selecting Wind Crystal opens Synthesis with the action Carve and help “Select the items you wish to synthesize.”",
+        "The first of eight slots has focus. They form two rows of four, with OK above Cancel to their right.",
+        "Enter opens the material list with Onion Sword selected and help “Select materials for synthesis.”",
+        "The visible order is Onion Sword, Hume Tunic, Hume M Gloves, Hume Slacks, Hume M Boots, Adventurer Cpn., Wind Crystal, Arrowwood Log.",
+        "Enter on the dim Onion Sword retains the list, cursor and empty slot. Seven Down inputs select Arrowwood Log.",
+        "Enter returns to the grid and fills the first slot with the log icon and quantity 1. The material row turns orange."
+      ]
+    },
+    {
+      "id": "cancel",
+      "frames": [
+        "synth-cancel",
+        "synth-cancel-confirm",
+        "synth-parent",
+        "history-before",
+        "history-back"
+      ],
+      "behavior": [
+        "Escape focuses Cancel and shows “Cancel.” Enter returns to the Wind Crystal picker. Escape returns to Crystal Synthesis.",
+        "Down, Enter opens empty History with the first blank row highlighted. The ingredient grid is empty and OK is dim. Escape returns to History in the parent.",
+        "Recorded inventory and skill rows matched the pre-synthesis snapshot exactly."
+      ]
+    },
+    {
+      "id": "success",
+      "frames": [
+        "attempt-filled",
+        "attempt-cancel-highlight",
+        "attempt-ok",
+        "attempt-confirm",
+        "attempt-progress",
+        "attempt-settled",
+        "attempt-result"
+      ],
+      "behavior": [
+        "Repeat the same crystal and log selection. Escape focuses Cancel. Up focuses OK with help “Synthesize this combination of items.”",
+        "Enter closes the grid to Commands with Synthesis selected. A later frame shows the character kneeling, followed by a green effect around the hands.",
+        "The result frame shows the character standing, Commands still open, and two visible chat lines in order."
+      ],
+      "rendered_chat": [
+        "Readability's woodworking skill rises 0.1 points.",
+        "You synthesized a piece of arrowwood lumber."
+      ]
+    },
+    {
+      "id": "history",
+      "frames": [
+        "reopen-synthesis",
+        "history-after",
+        "history-inspect",
+        "history-leave",
+        "history-confirm-cancel",
+        "history-back-out",
+        "synthesis-back-out",
+        "commands-back-out"
+      ],
+      "behavior": [
+        "Reopen Synthesis, Down, Enter. The first History row reads “Arrowwood Lbr.” The card reads “Piece of arrowwood lumber” and “Processed arrowwood lumber.”",
+        "Carve and the first ingredient icon carry red crosses. OK is dim. The side options show Favorite and Unfavorite.",
+        "Enter on the row enters the recipe grid and focuses dim OK. The post-selection frame has an empty detail card.",
+        "Escape focuses Cancel. Three further Escape inputs retain that state. Enter returns to the highlighted history row and restores the product card.",
+        "Escape returns to the Synthesis parent. Escape returns to Commands at Synthesis. A final Escape closes Commands to the world."
+      ]
+    }
+  ],
+  "phase_samples": {
+    "format": "Each server.tsv contains main-bag location, slot, item ID and quantity, followed by skill ID, value and rank. The queries use one read-only transaction.",
+    "snapshot-after-potion": "Before synthesis, main-bag slot 7 held 4098 ×1, and slot 8 held 688 ×1. The only skill row was (29, 1, 7).",
+    "snapshot-after-cancel": "The inventory and skill rows equal snapshot-after-potion.",
+    "snapshot-after-craft": "Intermediate sample. Slot 7 was empty, slot 8 still held 688 ×1, and skill rows still matched.",
+    "snapshot-result": "Slot 7 held 705 ×1. Slot 8 was empty. Other inventory rows matched the pre-synthesis sample. Skill (49, 1, 0) appeared alongside (29, 1, 7).",
+    "file_observations": "All five mix.dat samples matched. Post-session comparison identified changed is.dat and timestamp.dat and a new cmb0.dat. Its bytes were preserved before restoration.",
+    "limits": "The single successful craft establishes one result and one skill gain. The snapshots bound observable phases. They do not measure animation duration or packet cadence."
+  },
+  "comparison": {
+    "scope": "Recreate the declared inventory and empty History in each client. Record crystal, log, lumber and skills before and after each branch.",
+    "predefined_tolerances": [
+      "Require exact row order, help, grid dimensions, selected control, destination and per-slot quantities for each matching input.",
+      "Cancel must preserve the entire observed inventory and skill snapshot. Reopening History after cancellation must still show an empty list.",
+      "For an ordinary successful one-lumber result, require one crystal and one log consumed and one lumber gained. Any skill message must agree with the server skill delta.",
+      "Compare poses, green effect and output ordering qualitatively. No numeric duration, geometry or pixel tolerance was measured.",
+      "With materials exhausted, compare the row, item card, red crosses, dim OK and Escape/Enter routing exactly."
+    ],
+    "open": [
+      "Direct Enter on dim OK was untested. Distinguish a disabled appearance from a verified input refusal.",
+      "Favorite/Unfavorite, multi-entry ordering, removing one ingredient, stack splitting, failure, HQ results and cross-login History require separate fixtures.",
+      "History appeared when reopened during this session. File changes alone cannot establish which file owns persistence.",
+      "The earlier native disabled root is recorded in docs/feature-census-craft.json. O9 has no matched native trial."
+    ]
+  },
+  "cleanup": {
+    "status": "Normal exit 0; account offline. The observation owner confirmed the PID and listener were absent. Guarded restoration verified 31 database scopes and 38 USER files.",
+    "evidence": "cleanup-verification.json and identity.json"
+  },
+  "evidence_root": "artifacts/feature-census-o9",
+  "input_method": "Chronological key arrays below are literal reference-control inputs. The probe used 90 ms hold and 150 ms gap. Empty arrays denote passive samples.",
+  "ordered_frame_pairs": [
+    {
+      "stem": "synth-root",
+      "keys": [
+        "subtract"
+      ],
+      "menu_before": "",
+      "menu_after": "menuwind",
+      "state_json_sha256": "5e18e78a1fa068464aa93aaa88074d0ec236f0d0055c9e4c12752e05c310ee14",
+      "png_sha256": "5c666ba05197fc84980308038a7dbfe1a38dfcbd832e9aca4aa1f8262a33c3c5"
+    },
+    {
+      "stem": "synth-selected",
+      "keys": [
+        "down",
+        "down",
+        "down",
+        "down"
+      ],
+      "menu_before": "menuwind",
+      "menu_after": "menuwind",
+      "state_json_sha256": "b9608ccbef053e9145c3d98215f8bb8f0d500d4ba9f6e52e4b7e07af3ce8f75c",
+      "png_sha256": "1c8a0eef08ffddd4569d9ff04e355c421f282920e20225ae0eefe9936db12555"
+    },
+    {
+      "stem": "synth-menu",
+      "keys": [
+        "enter"
+      ],
+      "menu_before": "menuwind",
+      "menu_after": "cmbmenu",
+      "state_json_sha256": "8565f043d4993a0db260502ee5ad0420ffb3baa36f138a28c3c1f63f70d89576",
+      "png_sha256": "b0c84bd325f5e0df5f734d1cdc27d02d786a0225dee2fac2d046ecb84820ffab"
+    },
+    {
+      "stem": "synth-crystal",
+      "keys": [
+        "enter"
+      ],
+      "menu_before": "cmbmenu",
+      "menu_after": "inventor",
+      "state_json_sha256": "1c0f7d2b8aef0b7e047a2385463922e10bd5081dc36c3942a7803e9cdd347e0e",
+      "png_sha256": "edaa9bdf91a5cdfdf3b150d099134ec6bac051d45552307110235f20ce3e67da"
+    },
+    {
+      "stem": "synth-grid",
+      "keys": [
+        "enter"
+      ],
+      "menu_before": "inventor",
+      "menu_after": "tskill1",
+      "state_json_sha256": "646e93e1044a31508b70b947670ae9c6115e49418c7db8570a8599b1d89fd0e2",
+      "png_sha256": "f392193e8fba1965deac7e142024dd08035724944053f79f2a23671d81e9b6ff"
+    },
+    {
+      "stem": "synth-slot",
+      "keys": [
+        "enter"
+      ],
+      "menu_before": "tskill1",
+      "menu_after": "inventor",
+      "state_json_sha256": "2d58c35657aca41d3d539bc48f63855ad8b2ee477d935ccfd5064a02cf17d906",
+      "png_sha256": "6d259c6e03179a6b785445839318910e6ea99df5dbd70f66988bc49686affe60"
+    },
+    {
+      "stem": "synth-ineligible",
+      "keys": [
+        "enter"
+      ],
+      "menu_before": "inventor",
+      "menu_after": "inventor",
+      "state_json_sha256": "aa2fe2f2f3a374033cf96117e2234046f23980632be859bf31b0170589397a38",
+      "png_sha256": "08b12f7e12a7fa87ac7ce51b9f78128da5379ac7d076e961391929acd4a9c72b"
+    },
+    {
+      "stem": "synth-log",
+      "keys": [
+        "down",
+        "down",
+        "down",
+        "down",
+        "down",
+        "down",
+        "down"
+      ],
+      "menu_before": "inventor",
+      "menu_after": "inventor",
+      "state_json_sha256": "f1411e561bd906a088305a6796daeddaade2a3c48913ba779c557a5057df99c8",
+      "png_sha256": "1bb4f9aaf3e2800348b211429cfebaf0de163e9184c081aae369fe92f70c45fc"
+    },
+    {
+      "stem": "synth-added",
+      "keys": [
+        "enter"
+      ],
+      "menu_before": "inventor",
+      "menu_after": "tskill1",
+      "state_json_sha256": "646e93e1044a31508b70b947670ae9c6115e49418c7db8570a8599b1d89fd0e2",
+      "png_sha256": "01624bfdc90b0b42622e237c6d02bb252d27014fbb9da8831a5be32abcf63e19"
+    },
+    {
+      "stem": "synth-cancel",
+      "keys": [
+        "escape"
+      ],
+      "menu_before": "tskill1",
+      "menu_after": "tskill1",
+      "state_json_sha256": "85dc3b21239aa3fc00709416c62d56b1c629253d230490283dd4a294070655c8",
+      "png_sha256": "2c5e7b945467975bb643e11c112e4eae201bea591454e36391e47dfa4066a731"
+    },
+    {
+      "stem": "synth-cancel-confirm",
+      "keys": [
+        "enter"
+      ],
+      "menu_before": "tskill1",
+      "menu_after": "inventor",
+      "state_json_sha256": "2d58c35657aca41d3d539bc48f63855ad8b2ee477d935ccfd5064a02cf17d906",
+      "png_sha256": "f9ac96aad89dd7362ca8fc94de2f7b15124ce64a6b2f50ec3a8e6d2f28e0e608"
+    },
+    {
+      "stem": "synth-parent",
+      "keys": [
+        "escape"
+      ],
+      "menu_before": "inventor",
+      "menu_after": "cmbmenu",
+      "state_json_sha256": "b54ed8f53254cf04af2e6ddcb5aa96e4fbc122b641c88ad7dcc0cf898d35cf83",
+      "png_sha256": "8a669bec4663f970bba1267a124914fdb1c775285cb61698321a29e256c32853"
+    },
+    {
+      "stem": "history-before",
+      "keys": [
+        "down",
+        "enter"
+      ],
+      "menu_before": "cmbmenu",
+      "menu_after": "cmbhlst",
+      "state_json_sha256": "cf3a5aacb7c0e7d0760ed4d590bfd5871c17b9f63f5e8191698b88e262dcd852",
+      "png_sha256": "a05bf962e7d2b9f57613c4deb5b9676971b4e5bb799b146b12d16f0e0ca11d09"
+    },
+    {
+      "stem": "history-back",
+      "keys": [
+        "escape"
+      ],
+      "menu_before": "cmbhlst",
+      "menu_after": "cmbmenu",
+      "state_json_sha256": "59396c0ff0e57fb1b90674a514f934ccb5794c9dd8476d85880d423245b4ce5f",
+      "png_sha256": "af79ae941b363556a02351ee4eab6e7f371d7e1940a74326d05a9ee7374e9bf3"
+    },
+    {
+      "stem": "attempt-crystal",
+      "keys": [
+        "up",
+        "enter"
+      ],
+      "menu_before": "cmbmenu",
+      "menu_after": "inventor",
+      "state_json_sha256": "9cbd088a5a1865e9f9f7aa68b0e7d72823775e2c8ea1028fb0afeca69f2c2e01",
+      "png_sha256": "70c203338bbe715261faabb193979fc3f8311aa9181ed5e6bc9a99a4bdd86aea"
+    },
+    {
+      "stem": "attempt-grid",
+      "keys": [
+        "enter"
+      ],
+      "menu_before": "inventor",
+      "menu_after": "tskill1",
+      "state_json_sha256": "646e93e1044a31508b70b947670ae9c6115e49418c7db8570a8599b1d89fd0e2",
+      "png_sha256": "9c46d8b90ad68f55d21a84d1fac31099269a5f93d7663f6f9b35e3119dbb1b25"
+    },
+    {
+      "stem": "attempt-slot",
+      "keys": [
+        "enter"
+      ],
+      "menu_before": "tskill1",
+      "menu_after": "inventor",
+      "state_json_sha256": "2d58c35657aca41d3d539bc48f63855ad8b2ee477d935ccfd5064a02cf17d906",
+      "png_sha256": "075e5018f7b11031190e26f4c4de832b1c83dbae517b21f52680735e78dc6f15"
+    },
+    {
+      "stem": "attempt-filled",
+      "keys": [
+        "down",
+        "down",
+        "down",
+        "down",
+        "down",
+        "down",
+        "down",
+        "enter"
+      ],
+      "menu_before": "inventor",
+      "menu_after": "tskill1",
+      "state_json_sha256": "1ae2f45c533ab2e8d9b9257219063bce9e771e0eb86c09abe41ffb013acd50bc",
+      "png_sha256": "d35d237070385d9460850c6bb46e87a953018c33a95982f439c3fad83b1e71b5"
+    },
+    {
+      "stem": "attempt-cancel-highlight",
+      "keys": [
+        "escape"
+      ],
+      "menu_before": "tskill1",
+      "menu_after": "tskill1",
+      "state_json_sha256": "85dc3b21239aa3fc00709416c62d56b1c629253d230490283dd4a294070655c8",
+      "png_sha256": "319c3319eeecc5f3606ca47022846c3e124147bc608a5979640fde98503b19ce"
+    },
+    {
+      "stem": "attempt-ok",
+      "keys": [
+        "up"
+      ],
+      "menu_before": "tskill1",
+      "menu_after": "tskill1",
+      "state_json_sha256": "9c6f0dbc9023d42d6e6a1d8046ea4d539e5e9022994e25bc6e794490cfe95f34",
+      "png_sha256": "0e84dd6aae7ea4cf915e6afe482c0bd8334f27473f729e98de470c6b26194721"
+    },
+    {
+      "stem": "attempt-confirm",
+      "keys": [
+        "enter"
+      ],
+      "menu_before": "tskill1",
+      "menu_after": "menuwind",
+      "state_json_sha256": "70f76df3b4f8a77aa9dd78c8c5159214e3f34901b7daaf6a9acd77170fc61c8f",
+      "png_sha256": "ab5101582c43759d1ed7055fb827297e13319e685ec50843777393266815f878"
+    },
+    {
+      "stem": "attempt-progress",
+      "keys": [],
+      "menu_before": "menuwind",
+      "menu_after": "menuwind",
+      "state_json_sha256": "d6b0c29c103531e585bbc8fd95dc3d06a1635af0eb1e37b0436a29819c3e0551",
+      "png_sha256": "57fba1656aabf0bcdf35c9dadbc3bd1f52c7b51c2fdecbdc73088e2d4806042c"
+    },
+    {
+      "stem": "attempt-settled",
+      "keys": [],
+      "menu_before": "menuwind",
+      "menu_after": "menuwind",
+      "state_json_sha256": "fb318fc3e59e561387a7c58f30328b5f7a3cec68ed9d2cf9b7fb8b9e6fe62362",
+      "png_sha256": "d3bd50d96fc2166ae87b659d89d48f8895a7bc028e6e6429c2e6280335a51482"
+    },
+    {
+      "stem": "attempt-result",
+      "keys": [],
+      "menu_before": "menuwind",
+      "menu_after": "menuwind",
+      "state_json_sha256": "9988bf8da889b17d522e0badb7ca50c2838f8eed6210640d5a5857f9394600ce",
+      "png_sha256": "f49cce09741580417d881b775e500b6dff8daaf0ef527b698623d8a0b1274e72"
+    },
+    {
+      "stem": "reopen-synthesis",
+      "keys": [
+        "enter"
+      ],
+      "menu_before": "menuwind",
+      "menu_after": "cmbmenu",
+      "state_json_sha256": "c8104cf85a61282934bed443cb9b31d1bc15d33dbaa2531a664cfdd7c3c40e0d",
+      "png_sha256": "4022632d22c6f4d9dd461213d6ae50aecc54095c663485135a14c204b30e579c"
+    },
+    {
+      "stem": "history-after",
+      "keys": [
+        "down",
+        "enter"
+      ],
+      "menu_before": "cmbmenu",
+      "menu_after": "cmbhlst",
+      "state_json_sha256": "3a26ac3c8d06fb29a15a4f179737a6d10c545780742bfe8ecdc9a9637d65043e",
+      "png_sha256": "90ff3230cff9e9d2acd3390b28de245a044728f66d97be79b1766d583758baaa"
+    },
+    {
+      "stem": "history-inspect",
+      "keys": [
+        "enter"
+      ],
+      "menu_before": "cmbhlst",
+      "menu_after": "tskill1",
+      "state_json_sha256": "b3f707398e260faf221a836b9aae999119283cdcc7c4a5c0abd313fbbf30d2a1",
+      "png_sha256": "e97af0dfd9a3e11cb313933838e7a88abf1d1b8a3e7528fa743c60d4d4da7653"
+    },
+    {
+      "stem": "history-leave",
+      "keys": [
+        "escape"
+      ],
+      "menu_before": "tskill1",
+      "menu_after": "tskill1",
+      "state_json_sha256": "9c80b62e3841836035959b6d727d20f728adc4a528f2a4b40b631b8bb5d7569b",
+      "png_sha256": "a3d8cdb75e890c8882c8923687dd48de95036b418913d8fc0ea22c91822661ae"
+    },
+    {
+      "stem": "history-parent",
+      "keys": [
+        "escape"
+      ],
+      "menu_before": "tskill1",
+      "menu_after": "tskill1",
+      "state_json_sha256": "9c80b62e3841836035959b6d727d20f728adc4a528f2a4b40b631b8bb5d7569b",
+      "png_sha256": "082af728a541769f9b581dd349888d497c0c836aadab02a6f7e873ab013eb7ef"
+    },
+    {
+      "stem": "history-root",
+      "keys": [
+        "escape"
+      ],
+      "menu_before": "tskill1",
+      "menu_after": "tskill1",
+      "state_json_sha256": "9c80b62e3841836035959b6d727d20f728adc4a528f2a4b40b631b8bb5d7569b",
+      "png_sha256": "02f352e11ab6d83cec39fc17b5e3f9ace8e47359e43ef6a00eacfdc8ce4930b0"
+    },
+    {
+      "stem": "history-world",
+      "keys": [
+        "escape"
+      ],
+      "menu_before": "tskill1",
+      "menu_after": "tskill1",
+      "state_json_sha256": "9c80b62e3841836035959b6d727d20f728adc4a528f2a4b40b631b8bb5d7569b",
+      "png_sha256": "ea1aa9ef337512d4e902639264ce1b729fe9e5ee285c27f6b93f8ff1f11b92b0"
+    },
+    {
+      "stem": "history-confirm-cancel",
+      "keys": [
+        "enter"
+      ],
+      "menu_before": "tskill1",
+      "menu_after": "cmbhlst",
+      "state_json_sha256": "bd790c7e80c6f7b470a39341164776f845ca7a097cecc64e768c3a813a817d8b",
+      "png_sha256": "29e9359582da8f7ca367233a51ef9bce57b5df29ec1af0104c284001abe3f6a7"
+    },
+    {
+      "stem": "history-back-out",
+      "keys": [
+        "escape"
+      ],
+      "menu_before": "cmbhlst",
+      "menu_after": "cmbmenu",
+      "state_json_sha256": "043b493815d49d48eb909f365aaf66029c01794a139bc1cf79f726f03683fc5f",
+      "png_sha256": "28a66a08a206b9fc9e946f90a84a976e9743b65708308e5ba53ad6028cb20abc"
+    },
+    {
+      "stem": "synthesis-back-out",
+      "keys": [
+        "escape"
+      ],
+      "menu_before": "cmbmenu",
+      "menu_after": "menuwind",
+      "state_json_sha256": "ae51260a1558c18b5e32f2e3015e6d492ac1d7ce7840a6fee82be603a9500c88",
+      "png_sha256": "08afbd849830e7e999dfc8f071d65ffc5267b787807e3452066362a0822e400b"
+    },
+    {
+      "stem": "commands-back-out",
+      "keys": [
+        "escape"
+      ],
+      "menu_before": "menuwind",
+      "menu_after": "",
+      "state_json_sha256": "72f02be7157a915a910c14fcaac489e9beb1f8ace303b86adb9d08e69e4815c6",
+      "png_sha256": "e33b4243ebbb5fa2675c2833de458efbeac9786d6d21fedb610edf6bcc657df5"
+    }
+  ],
+  "other_evidence_sha256": {
+    "identity.json": "e25793f1cf2f365293fa339de81ca1203e1476fff7389051f3c37cb26675d4bc",
+    "cleanup-verification.json": "f651b5a411ea1794946f5fd21a2135b1083efd3e1aea80145ba4484fcdffbd0b",
+    "profile.json": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48",
+    "effective-settings.json": "a419f54afd7ad2379736d9ba5d5155a91778b1b1c61269d69f2effe63201eab1",
+    "probe.py": "d9e39a3b8024df218db5ee46ce5b899d2325992d906237a22e9b5e5cd8c705dc",
+    "read-phase.py": "20cdd230b5014c1a21eb8116fb39d1e09fcc39e9c6108c84475c5b617251014d",
+    "user-added/cmb0.dat": "7bafd520ec67e22634b01a1ab32a307115461c4a590b23720e2d8c875aedd729",
+    "snapshot-after-cancel/mix.dat": "06ccb311f04a1a266d60af5a77510766be6110d3f8d5ae0cebbb582453676836",
+    "snapshot-after-cancel/server.tsv": "c6d9ef3240408be1557ee146af226647dff7c32cf398755c572a8cb42f72be8a",
+    "snapshot-after-craft/mix.dat": "06ccb311f04a1a266d60af5a77510766be6110d3f8d5ae0cebbb582453676836",
+    "snapshot-after-craft/server.tsv": "ac9f78e3b4dd33a5c95ad0b2be07f30a9088a1f6c3a68e44a1e680d61a5d9090",
+    "snapshot-after-potion/mix.dat": "06ccb311f04a1a266d60af5a77510766be6110d3f8d5ae0cebbb582453676836",
+    "snapshot-after-potion/server.tsv": "c6d9ef3240408be1557ee146af226647dff7c32cf398755c572a8cb42f72be8a",
+    "snapshot-before-potion/mix.dat": "06ccb311f04a1a266d60af5a77510766be6110d3f8d5ae0cebbb582453676836",
+    "snapshot-before-potion/server.tsv": "7cebcafc9c24926391621f697f7ce43ac792e9675cce0c4a577b2a5622dfcc6e",
+    "snapshot-result/mix.dat": "06ccb311f04a1a266d60af5a77510766be6110d3f8d5ae0cebbb582453676836",
+    "snapshot-result/server.tsv": "b5a6ceba1dd59c964865e66bc5979baf417d83c52a6bbca60eacdaa87bd6a237"
+  }
+}
