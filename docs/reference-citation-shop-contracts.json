@@ -1,0 +1,285 @@
+{
+  "batch": "UI-C3",
+  "bead": "kuluu-next-dwfc.9",
+  "index_commit": "8a038bb20b81bc8ba5b56cc4995abd9bb817a1f9",
+  "working_copy_base": "da1c63d8c5a70e17d4ac47b46e1f58caae1cf7fe",
+  "files": [
+    {
+      "path": "kuluu-render/src/hud/shop.rs",
+      "sha256": "d95d7dad56640e8e298a49e2d995a37a983615ca5e476a28cdcafa9c6b4db5c7",
+      "citations": [
+        {
+          "line": 8,
+          "line_sha256": "3fcd129525af62cf5b54080c67736f106f3398ec10fbda9f384cd3d7af5836bf",
+          "historical_sources": [
+            "research/XiPackets"
+          ],
+          "current_line_sha256": "3fcd129525af62cf5b54080c67736f106f3398ec10fbda9f384cd3d7af5836bf",
+          "topic": "Opening and closing",
+          "native_contract": "Module lines 3\u20139. The session assembles stock from 0x03e and 0x03c; the view reacts to a shop snapshot. CloseShop retires session shop state locally.",
+          "limits": "Visible outcomes only. No isolated packet-trigger capture, complete traffic around dismissal, GM-only command classification or proof of all vendors\u2019 event policies.",
+          "comparison": "Wire trace",
+          "historical_executable_support": "Arlenne confirm opened shopmain. Two Escapes from the list dismissed it. A subsequent world root accepted input."
+        },
+        {
+          "line": 12,
+          "line_sha256": "e2fd831fc6a120c8d3e788a00091c48f8af4c4ff32f6f7c4cca68e9551f20d46",
+          "historical_sources": [
+            "research/XIClient"
+          ],
+          "current_line_sha256": "e2fd831fc6a120c8d3e788a00091c48f8af4c4ff32f6f7c4cca68e9551f20d46",
+          "topic": "Menu identities and hierarchy",
+          "native_contract": "Module lines 11\u201314; ShopMode and ShopFocus at 44\u201377. Buy and Sell share a list view with distinct prompts; native also supports quantity focus.",
+          "limits": "Four menu identifiers and one-item navigation are witnessed. The original allocation/parent graph, simultaneous primitive lifetimes and quantity path are unresolved. October layout name availability alone cannot certify route behavior.",
+          "comparison": "One-item route",
+          "historical_executable_support": "Historical observations explicitly record shopmain \u2192 shop \u2192 shopbuy for Buy and shopmain \u2192 shop \u2192 shopsell for Sell. The sale first appraised the club while the list remained. The fresh prompt defaulted to Cancel."
+        },
+        {
+          "line": 35,
+          "line_sha256": "0e5009da817c5c737fd8ec51f0afb7983fee9c6f49f9b845c48ce0decf0916b3",
+          "historical_sources": [
+            "research/XiPackets"
+          ],
+          "current_line_sha256": "0e5009da817c5c737fd8ec51f0afb7983fee9c6f49f9b845c48ce0decf0916b3",
+          "topic": "Purchase header field",
+          "native_contract": "Lines 34\u201336 define SHOP_NO=0; input answer_confirm at 436\u2013465 supplies it to ShopBuy. Session codec.rs:73 writes LE u16 at [8,10) of the subpacket.",
+          "limits": "No decoded purchase bytes in the matched trial. A completed sale or purchase cannot establish field value, field never assigned, or whether the server inspects it.",
+          "comparison": "Wire trace",
+          "historical_executable_support": "An explicit Buy purchased one Ash Club for 74 gil; the default confirmation preserved currency and inventory."
+        }
+      ],
+      "current_sha256": "d95d7dad56640e8e298a49e2d995a37a983615ca5e476a28cdcafa9c6b4db5c7"
+    },
+    {
+      "path": "kuluu/src/view_native/text_input/shop.rs",
+      "sha256": "0fffdd1a5e3c8ba411cbf77b444b6c25fb2115426a5b7308f3e416e42d48335b",
+      "citations": [
+        {
+          "line": 86,
+          "line_sha256": "8a6ac7341e115f9274791e57dc3dedc249ed6a3e734e0c9fee0ad5ca3fc94934",
+          "historical_sources": [
+            "research/XiPackets"
+          ],
+          "current_line_sha256": "8a6ac7341e115f9274791e57dc3dedc249ed6a3e734e0c9fee0ad5ca3fc94934",
+          "topic": "Exit ownership and range",
+          "native_contract": "Input lines 85\u2013100 and 101\u2013193. Snapshot arrival waits behind other modes; stock absence releases Shop; dismissal suppresses reopening. CloseShop queue-full retains UI. Once active, known vendor missing or Euclidean distance >6 closes; vendor ID zero bypasses range.",
+          "limits": "GM relocation does not isolate walking from reload or prove distance, boundary inclusion, dimension, despawn, competing focus or close traffic. Queue saturation concerns native transport only.",
+          "comparison": "Range and focus",
+          "historical_executable_support": "Escapes dismissed; a large GM relocation settled to world. Historical matched report records both outcomes."
+        },
+        {
+          "line": 90,
+          "line_sha256": "33f3e97684c174a2a17b4e1287470852ca16906784935f23fdb1b3ba7f0911b8",
+          "historical_sources": [
+            "research/XIClient"
+          ],
+          "current_line_sha256": "33f3e97684c174a2a17b4e1287470852ca16906784935f23fdb1b3ba7f0911b8",
+          "topic": "Zone lifetime",
+          "native_contract": "Input lines 89\u201394 and 108\u2013128. Changed known zone ID resets screen; absence of stock clears dismissal/mode. OnExit(InGame) also resets. Session owns old catalogue invalidation.",
+          "limits": "Same-zone reload does not exercise the changed-ID condition. Guest GC_ZONE storage, exact invalidation frame, new vendor after crossing a boundary, and transport failure remain unverified.",
+          "comparison": "Zone boundary",
+          "historical_executable_support": "Explicit same-zone reload removed Buy/parent, root worked, same vendor reopened. Separate self-logoff removed shop; reference settled at lobby. Same-PID native reentry showed no stale shop."
+        }
+      ],
+      "current_sha256": "0fffdd1a5e3c8ba411cbf77b444b6c25fb2115426a5b7308f3e416e42d48335b"
+    }
+  ],
+  "source_authority": "Historical citations retain implementation provenance only. Identified executable observations support their recorded builds; source similarity and server behavior do not establish correctness.",
+  "transaction_identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "local_source_changes": "",
+    "reference_binary_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+    "game_FFXiMain_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+    "character": "Cleanup",
+    "account_id": 1001,
+    "char_id": 3,
+    "control_port": 54300,
+    "muted": true,
+    "profile": "baseline",
+    "scenario": "Matched Arlenne shop buy/appraise/cancel/sell/dismiss; same Cleanup fixture as native. LocalGM5/gil10000 setup,fulltrackedfixture restoration.",
+    "pid": 96984,
+    "exit_code": 0,
+    "remaining_pid": null
+  },
+  "lifecycle_identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "local_source_changes": "",
+    "reference_binary_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+    "game_FFXiMain_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+    "character": "Cleanup",
+    "char_id": 3,
+    "account_id": 1001,
+    "control_port": 54300,
+    "muted": true,
+    "profile": "baseline",
+    "scenario": "GM5 setup and actual Arlenne catalogue,explicit same-zone reload,root/reopen,server selflogoff. No transactions or currency changes. Exact pose/GM/MogHouse restoration;inventory,gear,health unchanged.",
+    "pid": 81115,
+    "exit_code": 0,
+    "remaining_pid": null
+  },
+  "settings": "Both historical trials retain muted baseline profiles and36 effective getters. Root independently compared every getter with its retained profile. Each set matches.",
+  "paired_native": {
+    "before": {
+      "reference_binary_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+      "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+      "native_source_commit": "18dcc493ce26821e7769f92eeff827c0fc5ba470",
+      "account_id": 1001,
+      "char_id": 3,
+      "same_fixture_verified": true,
+      "matched": [
+        "one74gilpurchase and17gilsale",
+        "cancel retains item andgil",
+        "dismiss,reopen andlarge same-zone range exit",
+        "root menu usable after close"
+      ],
+      "failed": [
+        "confirmation labels/default focus(zdd.25)",
+        "sale appraisal andprompt are separate reference stages",
+        "Buy/Sell picker selection retention",
+        "sell inventory row visibility andlayout"
+      ],
+      "economic_sequence_both": [
+        10000,
+        9926,
+        9943
+      ],
+      "reference_gil_after_logout": 9943,
+      "non_gil_inventory_unchanged_after_buy_and_sell": true,
+      "tracked_fixture_restored": true,
+      "normal_exit": true,
+      "exact_pid_absent": 96984,
+      "status": "Partial match;shop fidelity acceptance remains open.",
+      "scope": "No production change. No inference about rawpacketcount,physicalkeymapping,quantity,pointer,preciserange orotherlifecycle variants."
+    },
+    "after_prompt": {
+      "binary_sha256": "8412a66532f8dc0c77f858b8734228014eceac69a2b714e28e147d607cbf85bb",
+      "source_hashes": {
+        "kuluu/src/view_native/mod.rs": "57c1f32beb53b1144498cea96bb60e01edb556751e131db6024d18e60eda23d1",
+        "kuluu/src/view_native/text_input/shop.rs": "0fffdd1a5e3c8ba411cbf77b444b6c25fb2115426a5b7308f3e416e42d48335b",
+        "kuluu/src/view_native/text_input/mod.rs": "47ece4b1f9b7c17c0ce4d917f144703a4a9e6477925a51549f0e0ce3d45d78ed",
+        "kuluu/src/view_native/input.rs": "161540cd3d97fda53dd03383845bd570cb59552c5162452ed8f87acfc7dc6ec6",
+        "kuluu-render/src/hud/shop.rs": "d95d7dad56640e8e298a49e2d995a37a983615ca5e476a28cdcafa9c6b4db5c7",
+        "kuluu-session/src/session/mod.rs": "fadc95a8ed0a673cdf9a5383f5bf7c2a62cfee98d74aafecde433d627eb243d8",
+        "kuluu-session/src/state.rs": "d813e8b9d594a37a34eb8b2f6f0a9b3af23c708ac7973b9b2b8fae4e43312e1c"
+      },
+      "match_scope": "Prompt action labels/order, Cancel default and one-item semantic outcomes. No physical key binding, timing, pointer or quantity parity claim.",
+      "remaining_gaps": [
+        "appraisal staging",
+        "picker retention",
+        "sell-row visibility",
+        "panel layout/font",
+        "pointer/quantity branches",
+        "broader lifecycle acceptance"
+      ]
+    },
+    "lifecycle": {
+      "commit": "186f8d9",
+      "runtime_commit": "1c336e3",
+      "private_base": "9bda1165e383f6e31e27aa88f464d92262a66c74",
+      "source_sha256": {
+        "kuluu/src/view_native/text_input/shop.rs": "0fffdd1a5e3c8ba411cbf77b444b6c25fb2115426a5b7308f3e416e42d48335b",
+        "kuluu/src/view_native/text_input/mod.rs": "3671fb948e1946f9069df9cb85bbad4b27caaf660ee910f6dba0b5d5fd0790ae",
+        "kuluu/src/view_native/input.rs": "161540cd3d97fda53dd03383845bd570cb59552c5162452ed8f87acfc7dc6ec6",
+        "kuluu/src/view_native/logout_flow.rs": "4b8c1f5a2a762af5aa94ec499bfc0dae2e15182bdf98d66387edd68a427c5408",
+        "kuluu-render/src/hud/shop.rs": "d95d7dad56640e8e298a49e2d995a37a983615ca5e476a28cdcafa9c6b4db5c7",
+        "kuluu-render/src/input_mode.rs": "5d9464c0f323d03cc64313487efd83b03f65489e50b876f7899fddf674cb6f4e",
+        "kuluu-session/src/session/mod.rs": "48880366997a784c2519a4a5f4cd97c77f1a79d3685967f5018c4e49ada9eef0",
+        "kuluu-session/src/state.rs": "b7115384e8a93432077b8ebeb202a9162fcc029a5c3d3cf3cb6e80611fcd1468"
+      },
+      "binary_sha256": "6021c20babeadf6577a095d7b6934516ccab687721c0105f3071b86c5fb9cba2",
+      "checks_reused": "914native library tests,strictClippy/build from key-item-session-cleanup-20261105;ShopUiPlugin tests included. Source owners unchanged."
+    }
+  },
+  "architecture": {
+    "owner": "Existing ShopUiPlugin in kuluu/src/view_native/text_input/shop.rs.",
+    "contracts": "Session shop snapshots provide catalogue and vendor identity. ShopScreenState and InputMode own local navigation.",
+    "ordering": "Mode synchronization and pointer activation are chained after event-map synchronization and before handle_input. Shop input follows text input and precedes auto-enter.",
+    "cleanup": "OnExit(InGame) resets the owned screen and releases Shop mode. Snapshot absence also resets shop navigation.",
+    "composition": "Existing installed-owner, cleanup, and omission tests are included in the reused native suite. No new full-application omission comparison was performed.",
+    "target": "Reuse ShopUiPlugin as the single input/command owner. Extract remaining presentation and pointer-to-row intents through existing7m8.9.10.",
+    "profile": "Compose ShopUiPlugin and the selectable presentation owner through baseline/enhanced PluginGroups. Do not introduce a competing command or stock owner.",
+    "semantic_contracts": "Authoritative catalogue/vendor/appraisal snapshots feed ShopScreenState and row intents. Submission success controls local navigation; queue failure retains a retryable state.",
+    "acceptance": "Verify exclusive ownership, omission, missing providers and session/zone/deactivation cleanup. Preserve unrelated input and HUD surfaces."
+  },
+  "existing_work": {
+    "7m8.33": "Vendor observations, appraisal staging, retention, row visibility and lifecycle.",
+    "7m8.5": "Existing ShopUiPlugin ownership and cleanup.",
+    "7m8.9.10": "Presentation and pointer ownership.",
+    "zdd.25": "Corrected prompt labels and Cancel defaults.",
+    "7m7": "Stock invalidation at zone boundary.",
+    "v41": "Native queue failure handling."
+  },
+  "bounded_checks": {
+    "One-item route": "On selected October baseline open Arlenne with one eligible club and known gil. Record picker/list/prompt identity, focus, cancel, explicit buy/sell and list after each. Require exact order, labels, item/gil deltas and reopened picker. Frame geometry/timing require separately prescribed tolerances.",
+    "Wire trace": "On the same run align decoded inbound open/catalogue, outgoing commands, action times and complete trace boundaries. Separate Escape from the list and final dismissal. Compare 0x083 field bytes, quantity, row, number of requests and exact timing order; default cancel is a control. Bound absence of a close request to each captured interval. Universal semantics need original handler coverage.",
+    "Range and focus": "Open with a resolved vendor. Record continuous player/vendor positions and active menu during ordinary movement on both sides of native 6.0, then reverse. Record last-open and first-closed distances and coordinate precision. Compare within that measured bracket; if ordinary walking is unavailable classify it separately. Do not use GM warp as threshold. Capture a competing-focus or disappearing-vendor branch only if reachable.",
+    "Zone boundary": "Enter Buy, record source zone, catalogue, vendor and modal. Cross to a distinct zone under controlled setup; wait for settled world, use root, then open a distinguishable new vendor. Require exact absence of stale rows/focus and correct second stock. Separate forced same-zone reload and self-logoff from this check."
+  },
+  "evidence_sha256": {
+    "docs/reference-citation-audit.json": "1b95e20195f34302e43692d11314e6f58f8a84fcdd83fbffb3c5c9cfb72fd2dc",
+    "docs/feature-census-layout-data.json": "e6382e56365ea8f6da5635bc209015701533d02ba14f7776902c8604e02270d6",
+    "docs/shop-lifecycle-verification.json": "fb94c8d15038bc4a03f5a7ddad1b02f747e005c7fab2f662ee2dad39ca96ae2c",
+    "docs/vendor-shop-observations.md": "38523187c7d418baacb2bdb5c981da0c20ce5f41dd6078f698b03c8806901a3d",
+    "docs/feature-census-commerce.json": "2ec5bbb82f3dd1680b6a3a3f1f6e9d39f2761c8255087a3d0de930ebec8b12f2",
+    "artifacts/input-acceptance-20261105/shop/reference/02-shop-open.png": "15d75a1f420b5ca9121a871ceafdcc558eedaaafcab2eebbb836838388901b18",
+    "artifacts/input-acceptance-20261105/shop/reference/03-interaction-probe.png": "d53b7e5ca335b20255637b247527fb9148decc5b0248d37c547f31491c91fd1f",
+    "artifacts/input-acceptance-20261105/shop/reference/04-buy-list.png": "189baf1467641cebd737fca1f38ebace9fcdd2d316444c787936d261742a6d13",
+    "artifacts/input-acceptance-20261105/shop/reference/05-buy-confirm.png": "e3ffb4505d8ed8a3e09a192aed3171bb351e1c11c6d28b5246a1da480037c022",
+    "artifacts/input-acceptance-20261105/shop/reference/06-buy-completed.png": "6e90ad14ab0dbe6b4d32c922089b2b95506098ac57be2e2a74592359229e3813",
+    "artifacts/input-acceptance-20261105/shop/reference/07-sell-list.png": "697777e54c980847a3005bfd3556e586090e0faf9e9c8ccfe5a8f083be39a67c",
+    "artifacts/input-acceptance-20261105/shop/reference/08-club-selected.png": "62c2e50014adae13f14e7b2a23182688f7337e8133d8a29299c7d99478985c7b",
+    "artifacts/input-acceptance-20261105/shop/reference/09-club-appraisal.png": "f83bc1afad5ee4a2ff0536ee4fa6641f2fb0aea6c158e34a18dcfdb1577b871b",
+    "artifacts/input-acceptance-20261105/shop/reference/10-sale-prompt.png": "4fbd606273c60fbc570ecae710d53ab42dace2ba806080515c7711f4bb0cc905",
+    "artifacts/input-acceptance-20261105/shop/reference/11-default-sale-cancelled.png": "8a15b3af4ad2727669e0c54576bdb45b500432ebf88469637a277dce4f8ce8ab",
+    "artifacts/input-acceptance-20261105/shop/reference/12-sale-prompt-reopened.png": "c74578da3c64e3643e060380ebb6a4f948d8744a8a89b73689415330286d0db8",
+    "artifacts/input-acceptance-20261105/shop/reference/13-club-sold.png": "1c44e19bc6d7c98a9019ea18fd047717b008c97713218f84f62027292063a1c6",
+    "artifacts/input-acceptance-20261105/shop/reference/14-shop-dismissed.png": "6000c6c0d31b81cf4dd032f090361bb34aad8e97d42f77e4c34dfacae2a1c462",
+    "artifacts/input-acceptance-20261105/shop/reference/15-shop-reopened.png": "4795d454fa30b79bcbbcca0ed4b2142e157a99fa52501a4e23bd330bcc39614e",
+    "artifacts/input-acceptance-20261105/shop/reference/16-shop-reopened-confirmed.png": "5f39e2bdb2ab1500400f0835ccfce86c18f2a9a8ae2f5fba34c69e21dd2bbc84",
+    "artifacts/input-acceptance-20261105/shop/reference/17-range-exit.png": "95029eb2086c1ddb6504de4d632ed244abba9e0afb7708c85aec045fd9fb6295",
+    "artifacts/input-acceptance-20261105/shop/reference/18-buy-default-preparation.png": "44c9cdb4b95624a4ab0b5eb2dd60c2005b320aeff3f18f898de5a72d04006b55",
+    "artifacts/input-acceptance-20261105/shop/reference/19-reopen-for-default.png": "9082c2f2a55650b1ae1b8e5692ace90a9298f90751830533838f7ce04f5d2009",
+    "artifacts/input-acceptance-20261105/shop/reference/20-untouched-buy-default.png": "dcb1333726953b94e17d9c8f919e4c9f512f8b8a1d6240f84ca6912584431fbe",
+    "artifacts/input-acceptance-20261105/shop/reference/21-default-buy-cancelled.png": "d11d660488092335a030aae7e59760ea520d529936c40a7bb6e6a4f59de2721a",
+    "artifacts/input-acceptance-20261105/shop/reference/22-world-menu-after-shop.png": "4eb078c2425d1bfdfd76d7d4a94a0b7c43f0a93b4ac45095a0d38d2373bb7f86",
+    "artifacts/input-acceptance-20261105/shop/reference/observable-spec.json": "0dd00b8f42e826a7a1cfa367f29499636637529769b1c607f6143ce23bbe78cd",
+    "artifacts/input-acceptance-20261105/shop/reference/provenance.json": "c345dcf9b21c3efd9b6919c1c31cf6a1b655629f38c034f744ecb3d0de1c455c",
+    "artifacts/input-acceptance-20261105/shop/reference/reference-profile.json": "b6293176a7196ba82d33309bc72eab34ce4433ea278151abd152e7d87484ae81",
+    "artifacts/input-acceptance-20261105/shop/reference/effective-settings.json": "b9170c8ceeb88c111ae625035d0b2b1479058fd5a4ef95a42e2817cbd19d6fa4",
+    "artifacts/input-acceptance-20261105/shop/lifecycle-reference/00-vendor-fixture.png": "b87b7a7ebbb9f43a9de972ec7ec95f75b064b43fcb7048d441066804096ab365",
+    "artifacts/input-acceptance-20261105/shop/lifecycle-reference/01-shop-picker.png": "8ffb233130ee343fcf518e1a8ea6e47b46031856ece6155003a4cfe6dc3c13db",
+    "artifacts/input-acceptance-20261105/shop/lifecycle-reference/02-buy-list-before-zone.png": "e747f30cdac0b36476a1ca9cb64e953fa7ad001d153e478ca1ea136c20c6ef8f",
+    "artifacts/input-acceptance-20261105/shop/lifecycle-reference/03-world-after-zone.png": "0dc02d5b93108ee4ffd085bda2e7cfbe1ddd053dbfb379b0dc87f0c943c6c517",
+    "artifacts/input-acceptance-20261105/shop/lifecycle-reference/04-root-after-zone.png": "6891d5b4c8a5134916dd5cdd69f76f9167bcf81859ddc23e89798b6339baa9d2",
+    "artifacts/input-acceptance-20261105/shop/lifecycle-reference/05-shop-reopened-picker.png": "585fdb28296b3ff129c7d9c3c23953376f2a5d0bf92465b20645f771ee6f067b",
+    "artifacts/input-acceptance-20261105/shop/lifecycle-reference/06-buy-list-before-logoff.png": "15950eab0acfd0777a4e62716af8e4ab826caf190edc0186fa81deb1058ef696",
+    "artifacts/input-acceptance-20261105/shop/lifecycle-reference/07-lobby-after-logoff.png": "1e61489c9e4e80672e51413f27ab9e8f29080a87db890c0f5c30afb5467d963b",
+    "artifacts/input-acceptance-20261105/shop/lifecycle-reference/observable-spec.json": "68f10a6f291464e1fede808560ec7f578b4c64bbb0b3e0ff3ba520cb9f05cdfe",
+    "artifacts/input-acceptance-20261105/shop/lifecycle-reference/provenance.json": "da8f0200a2e8a8c066b0a790ec5031147fdb6dec399ecf10938c06c4ad528b86",
+    "artifacts/input-acceptance-20261105/shop/lifecycle-reference/reference-profile.json": "b6293176a7196ba82d33309bc72eab34ce4433ea278151abd152e7d87484ae81",
+    "artifacts/input-acceptance-20261105/shop/lifecycle-reference/effective-settings.json": "bf71addd791596c2e0418cca91bdbe16a6c6904cb406635d5099be284c19b439",
+    "artifacts/input-acceptance-20261105/shop/reference/comparison.json": "d7d41e1b8a5fd9204681da825cab44c6ba62335ada3e0d0915f2eeaf8f4dd889",
+    "artifacts/input-acceptance-20261105/shop/corrected-native/validation.json": "fdd49d7e031ea4e845b1a4033b601fa43810d7f0c1aa28ac76e33cf3f084fc1b",
+    "kuluu-session/src/session/codec.rs": "4b3e1d9deecfcb55658454ac74695baf10376c841d54e0d7f53c2082254d3976",
+    "kuluu-session/src/session/mod.rs": "c9e4b629aae09565d7155b50f94330c72bec0e33a3fe10d582ad7557770153ba"
+  },
+  "scope": "Five indexed shop citations across two unchanged files. Existing executable captures and current source review only.",
+  "disposition": "Partially observed historical contracts. Selected October, wire fields, exact range and different-zone behavior remain unresolved.",
+  "selected_build_boundary": {
+    "original_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "qualification": "The retained shop witnesses use different DLL and executable hashes. Their recorded outcomes remain historical evidence, not an October replay.",
+    "missing": "Repeat only required uncovered routes on the selected baseline. Revalidate affected font, item, menu and dispatch dependencies before reuse."
+  },
+  "comparison_tolerances": {
+    "semantic": "Exact route, labels, default focus, retained selection, item identity, quantity, gil deltas and stale-state absence.",
+    "requests": "Exact family, count, item/row/slot/quantity and covered field bytes. Negative traffic claims require bounded complete capture and positive controls.",
+    "range": "The native6.0 value is an unverified hypothesis. Record reference last-open and first-closed positions during ordinary movement before selecting a baseline cutoff.",
+    "visual": "No geometry, raster or timing tolerance is claimed by this desk audit. Define those tolerances before the corresponding matched trial."
+  },
+  "root_review": "Root verified both file hashes, all5 line hashes and every listed evidence hash. Root inspected original Buy/Cancel and appraised-list frames. No live resource access occurred.",
+  "research_artifact": {
+    "path": "artifacts/citation-ui-c3/shop.json",
+    "sha256": "60d18559b9beca3167707ebd962214c87ae0fb5eb92a2573cb34eb3b835845ad"
+  }
+}
