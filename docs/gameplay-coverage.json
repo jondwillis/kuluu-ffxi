@@ -274,9 +274,10 @@
     {
       "id": "navigation",
       "area": "Maps and transportation",
-      "native_implementation": "Map/Wide Scan/change-map/markers, zone/mount/rental/session paths exist.",
-      "recorded_evidence": "Scoped maps, zoneline tests and rental harness source; harness presence is not a successful current live run.",
+      "native_implementation": "Map, Wide Scan, markers, mount and rental paths exist. TransportPlugin loads ships and poses voyage scenery.",
+      "recorded_evidence": "Maps and zonelines have scoped checks. Original ferry event bindings and an interrupted historical native trip are recorded.",
       "evidence_paths": [
+        "docs/feature-census-ferry.json",
         "kuluu-session/tests/chocobo_rental_live.rs",
         "docs/ui-menu-inventory.md"
       ],

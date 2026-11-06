@@ -1,0 +1,144 @@
+{
+  "batch": "TR1",
+  "observation_bead": "kuluu-next-f6s0.15",
+  "scope": "Selbina and Mhaura ferry passage in the identified October client. Other Mhaura destinations appear only where needed to distinguish the selected route.",
+  "identity": {
+    "game": "30261006_0",
+    "game_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "full_zone_names": {
+      "file_id": 55465,
+      "path": "ROM/165/84.DAT",
+      "sha256": "3e08ec7076a9d7f99abda2ceff63fd19885e4eb15bbe9e7f996ad23755accd80"
+    }
+  },
+  "zones": {
+    "248": {
+      "label": "Selbina",
+      "events": {
+        "file_id": 6068,
+        "path": "ROM/21/57.DAT",
+        "sha256": "de44c99f4dfc887e219bf74da395e410fca40fc241f73faccf472d287339a6f3"
+      },
+      "english_dialog": {
+        "file_id": 6668,
+        "path": "ROM/25/57.DAT",
+        "sha256": "28fd8fee5c8cfe58a94561a95981aff49cf90c46bfe0023e7adf6da49569ecb9"
+      },
+      "dialog_rows": 8116
+    },
+    "221": {
+      "label": "Ship bound for Mhaura",
+      "events": {
+        "file_id": 6041,
+        "path": "ROM/21/30.DAT",
+        "sha256": "af9538fc97557ca285d9c87426b02483ac27d77185ddeeb86912589db7ebe104"
+      },
+      "english_dialog": {
+        "file_id": 6641,
+        "path": "ROM/25/30.DAT",
+        "sha256": "f12edc7e94dae5e96e7b6e5a28fb7b65d4de08b7d5700b728fed8126337ea79e"
+      },
+      "dialog_rows": 7365
+    },
+    "228": {
+      "label": "Ship bound for Mhaura",
+      "events": {
+        "file_id": 6048,
+        "path": "ROM/21/37.DAT",
+        "sha256": "420f339587efb63edcd0d4d785564d487f3f76dbc8013bd9d54fefe416f12a7a"
+      },
+      "english_dialog": {
+        "file_id": 6648,
+        "path": "ROM/25/37.DAT",
+        "sha256": "668b9425e82f344df4ceab2122d39d117d412820c604afb5d802e4b4599aaba6"
+      },
+      "dialog_rows": 7365
+    },
+    "249": {
+      "label": "Mhaura",
+      "events": {
+        "file_id": 6069,
+        "path": "ROM/21/58.DAT",
+        "sha256": "69ecf9bbf914ccb24d4a7661ca53d3336552abe30dedc9dc1bf870cbeb0c5c38"
+      },
+      "english_dialog": {
+        "file_id": 6669,
+        "path": "ROM/25/58.DAT",
+        "sha256": "daf0ab8a1db909ee7b531d8a9815e04fd840dd3c1bdf5b00dc59465d5c521a19"
+      },
+      "dialog_rows": 8444
+    },
+    "220": {
+      "label": "Ship bound for Selbina",
+      "events": {
+        "file_id": 6040,
+        "path": "ROM/21/29.DAT",
+        "sha256": "264e70f7cb8953b5fcd739935a9a0b465ca843c6c80a3be6bae2b9ce7e7db8d5"
+      },
+      "english_dialog": {
+        "file_id": 6640,
+        "path": "ROM/25/29.DAT",
+        "sha256": "5708517d60ad12e27834bf7dc0f9c08f5a80c195de2efeebe944071eab9fc2f0"
+      },
+      "dialog_rows": 7364
+    },
+    "227": {
+      "label": "Ship bound for Selbina",
+      "events": {
+        "file_id": 6047,
+        "path": "ROM/21/36.DAT",
+        "sha256": "da30856b72dcd495f2e7ac768c0efc62eeb8ce8fb6a2fe82b2a29dbe42c775e1"
+      },
+      "english_dialog": {
+        "file_id": 6647,
+        "path": "ROM/25/36.DAT",
+        "sha256": "ebba8027b44b0b5ce94e35ba4e18c4da2a24271b4eacf24ac11a2c517f044c26"
+      },
+      "dialog_rows": 7364
+    }
+  },
+  "zone_identity": "220 and 227 share the Selbina-bound label; 221 and 228 share the Mhaura-bound label. Each pair has distinct event and dialog resources. Compare numeric zone IDs on both clients.",
+  "terminal_observations_from_original": {
+    "Selbina": "Event 221 on actor 17793078 uses dialog 7039–7042: a substituted fare, passage choice, admission response and insufficient-gil response.",
+    "Mhaura": "Event 221 on actor 17797172 uses dialog 7129–7132 for the corresponding passage choice. Both ports compare an event input against 100 on the affirmative branch. The actual quoted fare and wallet change require a live observation.",
+    "guards": "Exit-counter event 229 gives counter guidance. In each port, events 225, 226 and 227 pair that guidance with approaching, open boarding and imminent-departure messages for the other port."
+  },
+  "deck_events": {
+    "220": "Master event 255 references docking in Selbina. Event 10 references unauthorized entry and return to Mhaura.",
+    "221": "Master event 512 references docking in Mhaura. Event 10 references unauthorized entry and return to Selbina.",
+    "limit": "A reference to the text establishes a scripted path. Runtime timing, actor motion and actual return require a session."
+  },
+  "additional_resource_leads": [
+    "Selbina 7030–7038 and 7303–7304 distinguish approaching, boarding, imminent departure, waiting, a full ship and timetable messages.",
+    "Mhaura 7133–7152 includes prepaid passage, customs guidance, two destination announcements, a sea-lane map choice and a full-ship message.",
+    "Decks 220 and 221, rows 7356–7363, include time remaining, docking, approaching, fishing and a merchant offer.",
+    "Paired direction tables differ byte-for-byte at rows 7355 and 7363 (220/227), and 7355 and 7364 (221/228). Both pairs differ visibly in greeting. Variant entry conditions remain open."
+  ],
+  "runtime_evidence": {
+    "october_reference": {
+      "file": "build/reference-october-state.json",
+      "sha256": "e9b263bd1435575afb1233d527cae9341e586329cee60e12cd7b3cae5bfb4ae8",
+      "scope": "Shadecheck was in Selbina (248). This state supplies no boarding or fare observation."
+    },
+    "legacy_native": {
+      "file": "/Users/jon/src/ffxi/artifacts/verify/ferry/journey-summary.json",
+      "sha256": "9c083fef74ca46e669f33c9bf9c89ee8fc9087f441080997256ded406bf3417d",
+      "scope": "The native fixture charged 100 gil and recorded 248 → 221 → 249. It includes a process swap, reconnect and explicit position correction."
+    }
+  },
+  "native_scope": "TransportPlugin loads ship models and poses the backdrop using voyage state. Its fallback uses a generated schedule. Session packet tests and a legacy journey do not establish current rendered acceptance.",
+  "acceptance": [
+    "Compare one uninterrupted crossing through normal inputs in both clients. Record terminal and deck zone IDs, display names, quoted fare and wallet delta.",
+    "Capture pier entry, ship arrival, boarding, free movement on the deck, docking and return of control at the destination. Require exact route, order and choice outcomes.",
+    "Use adjacent timestamped samples to bound each transition. An ETA string or a resource threshold does not measure sailing time.",
+    "Track prepaid, insufficient-gil, full-ship, unauthorized-entry and alternate-route cases separately."
+  ],
+  "binding_provenance": {
+    "validated_entries": 17,
+    "event_proof": "artifacts/feature-census-ferry/event-bindings.json",
+    "event_proof_sha256": "891835b78d301824c0b45591bd5ea0bda1dab2481cca6c98752cca01ed8d92fa",
+    "binary_proof": "artifacts/feature-census-ferry/proof.json",
+    "binary_proof_sha256": "1cee31337e67ebad0a0435fc95f2f6d4e6df19ec13fef32917a656bcbf75754c"
+  }
+}

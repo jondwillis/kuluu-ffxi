@@ -223,6 +223,7 @@
     },
     {
       "id": "navigation.boat",
+      "october_route_register": "docs/feature-census-ferry.json",
       "action": "Capture pier access, fare, wait, boarding, departure, on-deck movement, arrival and disembarkation in one trip.",
       "legacy_fixture": "/Users/jon/src/ffxi/artifacts/verify/ferry/journey-summary.json",
       "limit": "Older native fixture includes reconnect and a position correction. Its manifest explicitly records the absence of a fresh retail trial."
