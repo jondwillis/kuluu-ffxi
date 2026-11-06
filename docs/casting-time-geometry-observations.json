@@ -1,0 +1,374 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-7m8.9.18.1",
+  "scope": "Five visible readings from four preparations in the O4 Cure and O5 Potion trials. Geometry applies to these 1280×720 captures.",
+  "baseline": {
+    "game_root": "build/game-installs/30261006_0",
+    "game_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "sources": [
+      {
+        "path": "artifacts/feature-census-o4/identity.json",
+        "sha256": "6908a923fb741ae5a9827463f8bdf7f98c635ec9015d5d0ba324939de9dec9df"
+      },
+      {
+        "path": "artifacts/feature-census-o4/effective-settings.json",
+        "sha256": "7fd19b60b5a62efd3ef2ffe1cbc6f0562950479a4d04a3f49eb7c745f8de595d"
+      },
+      {
+        "path": "artifacts/feature-census-o4/profile.json",
+        "sha256": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48"
+      },
+      {
+        "path": "artifacts/feature-census-o5/identity.json",
+        "sha256": "4f79c0e3cc41f69a7c9dac79b1ce6f9cc05c97371597d4f4ebe4a1cfa50fddca"
+      },
+      {
+        "path": "artifacts/feature-census-o5/effective-settings.json",
+        "sha256": "698c8ad0fe029882b7c8cf7ad6ad08aa6dac82ee3c34593272d810204599a642"
+      },
+      {
+        "path": "artifacts/feature-census-o5/profile.json",
+        "sha256": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48"
+      }
+    ],
+    "screen_coordinates": "All boxes use [left,top,right,bottom), in original PNG pixels. Origin is the upper-left corner. Scale is one in these captures."
+  },
+  "geometry": {
+    "panel_body": [
+      16,
+      47,
+      144,
+      71
+    ],
+    "panel_size": [
+      128,
+      24
+    ],
+    "combined_visible_bounds": [
+      16,
+      44,
+      144,
+      71
+    ],
+    "anchor": "The pane stays near the upper left, below the help/title strip when present. The caption extends above the panel body. World-only casts use the same location.",
+    "caption": "Casting Time",
+    "caption_ink_box_in_20_percent_frame": [
+      43,
+      45,
+      115,
+      54
+    ],
+    "track_with_caps": [
+      24,
+      56,
+      96,
+      64
+    ],
+    "usable_track": [
+      28,
+      56,
+      92,
+      64
+    ],
+    "left_cap": [
+      24,
+      56,
+      28,
+      64
+    ],
+    "right_cap": [
+      92,
+      56,
+      96,
+      64
+    ],
+    "percentage_number_ink_in_20_percent_frame": [
+      107,
+      55,
+      121,
+      64
+    ],
+    "percent_glyph_ink_in_20_percent_frame": [
+      129,
+      55,
+      137,
+      64
+    ],
+    "appearance": "Pink fill grows left to right over a blue-grey track with gold-toned tips. A separate light numeral and percent glyph appear to its right.",
+    "geometry_limit": "Ink extents depend on glyphs and threshold. The track box includes near-background tip pixels. The 128×24 measurement excludes caption overhang."
+  },
+  "measuring_method": {
+    "script": {
+      "path": "/Users/jon/src/kuluu/artifacts/f6s0-casting-geometry/measure.py",
+      "sha256": "d93f50766a44305c36c8fd3a1234e89b218404d5ef0e6c5825d42c2b32b56300"
+    },
+    "steps": [
+      "Inspect the five original PNGs at native resolution. Read the percentage characters and identify the same location in all frames.",
+      "For stationary Cure, difference the active frame separately against both inactive control frames. Use a maximum RGB-channel difference greater than eight.",
+      "Check background variation on the adjacent wall at [150,35,250,82). Bound changed pixels in [0,38,150,80) and panel rows from y47.",
+      "For pale ink, require all channels at least 100 and maximum change over 30 against the settled control. Use separate caption, numeral and percent crops.",
+      "On y60 inside [28,92), count contiguous pixels from x28 with red above 180 and red minus blue above 30. Check the result against the displayed number."
+    ],
+    "control_results_in_order_before_after": [
+      {
+        "control_patch_max_channel_delta": 1,
+        "all_visible_over_threshold": [
+          16,
+          44,
+          144,
+          71
+        ],
+        "broad_panel_rows": [
+          16,
+          47,
+          144,
+          71
+        ]
+      },
+      {
+        "control_patch_max_channel_delta": 2,
+        "all_visible_over_threshold": [
+          16,
+          44,
+          144,
+          71
+        ],
+        "broad_panel_rows": [
+          16,
+          47,
+          144,
+          71
+        ]
+      }
+    ],
+    "original_art": {
+      "asset": {
+        "path": "build/game-installs/30261006_0/ROM/119/51.DAT",
+        "sha256": "04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d"
+      },
+      "discovery": "docs/feature-census-layout-data.json",
+      "observable_corroboration": "The original resources specify a 128×24 panel and 64×8 gauge. Caption artwork extends three pixels above the panel. Separate tips flank the gauge.",
+      "limit": "The asset dimensions support the measured screen extents. Layout metadata alone does not establish where the renderer places the gauge or when it updates."
+    }
+  },
+  "visible_samples": [
+    {
+      "scenario": "O4",
+      "frame": {
+        "path": "artifacts/feature-census-o4/09-casting.png",
+        "sha256": "fca993336c02aaf19b92dbb011e61bc075735fdf2ea603736f13590a9eb23b46"
+      },
+      "state": {
+        "path": "artifacts/feature-census-o4/09-casting.json",
+        "sha256": "ba5e4c59ee61b093cf59e0c88a88978033bdf1a0951c75dc5356a5c1ad4e72b7"
+      },
+      "read_percentage": 36,
+      "fill_extent_at_y60": [
+        28,
+        51
+      ],
+      "fill_width_px": 23,
+      "fill_center_rgb_at_x28": [
+        255,
+        155,
+        155
+      ]
+    },
+    {
+      "scenario": "O4",
+      "frame": {
+        "path": "artifacts/feature-census-o4/17-movement.png",
+        "sha256": "c6e198aa82204adc89f7c682f67d7b7260ded16c434899a68de6d68ae85bed34"
+      },
+      "state": {
+        "path": "artifacts/feature-census-o4/17-movement.json",
+        "sha256": "f79fbd514adc59fb307d6ba63d8c7ef9fb0a7ce4f38b8b7dddbe6ce88f5e7e36"
+      },
+      "read_percentage": 56,
+      "fill_extent_at_y60": [
+        28,
+        64
+      ],
+      "fill_width_px": 36,
+      "fill_center_rgb_at_x28": [
+        255,
+        155,
+        155
+      ]
+    },
+    {
+      "scenario": "O4",
+      "frame": {
+        "path": "artifacts/feature-census-o4/20-stationary-progress.png",
+        "sha256": "09fd8df7a3d030e334dea0f5b403ac175516e1cfdae04ebaa7699171b58b4b98"
+      },
+      "state": {
+        "path": "artifacts/feature-census-o4/20-stationary-progress.json",
+        "sha256": "271f0a984316211fcf1faf4b84197e50b8539d752b7e6a5930e65fb89c8a96f0"
+      },
+      "read_percentage": 20,
+      "fill_extent_at_y60": [
+        28,
+        41
+      ],
+      "fill_width_px": 13,
+      "fill_center_rgb_at_x28": [
+        255,
+        155,
+        155
+      ]
+    },
+    {
+      "scenario": "O5",
+      "frame": {
+        "path": "artifacts/feature-census-o5/10-confirm.png",
+        "sha256": "892de4f88d2ab714ae675399c0be5b97f32f554815a65e90507ab2184516a251"
+      },
+      "state": {
+        "path": "artifacts/feature-census-o5/10-confirm.json",
+        "sha256": "0e879bbf45a9b3aa6a0d3980afb6bd2f31bfc1be3e8b27a0a8d99da430575388"
+      },
+      "read_percentage": 37,
+      "fill_extent_at_y60": [
+        28,
+        52
+      ],
+      "fill_width_px": 24,
+      "fill_center_rgb_at_x28": [
+        255,
+        155,
+        155
+      ]
+    },
+    {
+      "scenario": "O5",
+      "frame": {
+        "path": "artifacts/feature-census-o5/11-using.png",
+        "sha256": "9a3a93a0dcb9c73ab98f60af1d625b63f8a539fd0443a227701d02bd851f54cd"
+      },
+      "state": {
+        "path": "artifacts/feature-census-o5/11-using.json",
+        "sha256": "de50571c4305a3cdc43e784c7b3df4dda088359c2f8ee17888b45d810cf8df26"
+      },
+      "read_percentage": 82,
+      "fill_extent_at_y60": [
+        28,
+        81
+      ],
+      "fill_width_px": 53,
+      "fill_center_rgb_at_x28": [
+        255,
+        155,
+        155
+      ]
+    }
+  ],
+  "transition_evidence": {
+    "O4/05-target": {
+      "path": "artifacts/feature-census-o4/05-target.png",
+      "sha256": "6fc94fce98680a68c0e698aaa88978145b3f2dfad2d7c65bca43ae1d5231fda7"
+    },
+    "O4/06-cancel": {
+      "path": "artifacts/feature-census-o4/06-cancel.png",
+      "sha256": "e7d5f0c2470a120dab29735c01d6c57e8904f21e0f0b3eb06ea9dfac679f89a9"
+    },
+    "O4/07-target": {
+      "path": "artifacts/feature-census-o4/07-target.png",
+      "sha256": "711109464743fdfebf86390e1e4640102e776e10a83a1867365352077dc13ac1"
+    },
+    "O4/08-confirm": {
+      "path": "artifacts/feature-census-o4/08-confirm.png",
+      "sha256": "9d7f7522ddbb32c09765235e255d5cf4d203e0393c23845a758d461b73b5e32b"
+    },
+    "O4/10-resolved": {
+      "path": "artifacts/feature-census-o4/10-resolved.png",
+      "sha256": "94ae83b2059325dcbd36904f4d9a34e5ae43b443de6fff55782669c18948ce8b"
+    },
+    "O4/11-low-mp": {
+      "path": "artifacts/feature-census-o4/11-low-mp.png",
+      "sha256": "ce0a6670605bd29ac5c93116b323ef69782cca88fb108d6e28809c50ab752250"
+    },
+    "O4/12-refusal": {
+      "path": "artifacts/feature-census-o4/12-refusal.png",
+      "sha256": "32ed932116772d707e373b06c12068ec752e7eb9e61272e1d298446e819c5944"
+    },
+    "O4/16-command-cast": {
+      "path": "artifacts/feature-census-o4/16-command-cast.png",
+      "sha256": "50f9e54986ef482e1996aa2c79593754a7266114802e557221707eacaa8b2f36"
+    },
+    "O4/18-settled": {
+      "path": "artifacts/feature-census-o4/18-settled.png",
+      "sha256": "febe989feda70eed5c083db0cf5502b1a75e2d45ff2b396b4245b7a6f61bb097"
+    },
+    "O4/19-stationary-start": {
+      "path": "artifacts/feature-census-o4/19-stationary-start.png",
+      "sha256": "e8643b821dcc98c7972916f234c3a733cf811fcd74d9ac498781026c3dc33a75"
+    },
+    "O4/21-stationary-settled": {
+      "path": "artifacts/feature-census-o4/21-stationary-settled.png",
+      "sha256": "8eacd324950020fa47065f0bf8ebae41bb999b99bf2be080307f82e427f337d8"
+    },
+    "O5/06-use": {
+      "path": "artifacts/feature-census-o5/06-use.png",
+      "sha256": "7b056995beb4df6b6f1c5fea6c6a97a86118a974e28d46f0128ff68719226ef0"
+    },
+    "O5/07-cancel": {
+      "path": "artifacts/feature-census-o5/07-cancel.png",
+      "sha256": "72ab6375abf9306655f6daf0f6876ca6c35e93246624ca79cb370b9638c21c8a"
+    },
+    "O5/09-target": {
+      "path": "artifacts/feature-census-o5/09-target.png",
+      "sha256": "435df5f59cd830559893b3ead2732c6a68345d5ae1a1467d924958c19e02df79"
+    },
+    "O5/12-settled": {
+      "path": "artifacts/feature-census-o5/12-settled.png",
+      "sha256": "ccc687c4929a6fe1cef0b679800af21e20eee49a173e6b7e09493c53ebc1f24d"
+    },
+    "O5/14-world": {
+      "path": "artifacts/feature-census-o5/14-world.png",
+      "sha256": "5ac5b332146342f4ec5acc9dcde3d947b59036bcf4b4c5b70fd23d80fddcf4c8"
+    }
+  },
+  "observed_lifecycle": [
+    {
+      "scenario": "Menu Cure success",
+      "sequence": "O4 05 target, 06 Escape, 07 target, 08 confirm, 09 at 36%, 10 resolved.",
+      "result": "Target selection and cancellation show no readable Casting Time. Confirm restores Magic categories. The next sampled progress reads 36%. Resolution clears the gauge; HP rises and MP falls.",
+      "limit": "Frame 08 contains transitional UI chrome without a legible Casting Time label or percentage. Treat onset as bounded between confirmation and frame 09."
+    },
+    {
+      "scenario": "Menu Cure refusal",
+      "sequence": "O4 11 low MP, 12 refusal.",
+      "result": "No readable gauge in the refusal sample. Insufficient MP leaves the spell uncast.",
+      "limit": "A brief transient between sampled frames remains possible."
+    },
+    {
+      "scenario": "Command Cure with movement",
+      "sequence": "O4 16 command, 17 movement at 56%, 18 settled.",
+      "result": "A readable gauge appears after the held movement input. The settled capture has interruption chat, no gauge and no MP expenditure.",
+      "limit": "The capture does not synchronize the start of movement, authoritative interruption and final gauge frame."
+    },
+    {
+      "scenario": "Stationary command Cure",
+      "sequence": "O4 19 stationary start, 20 at 20%, 21 settled.",
+      "result": "The first sample has no readable gauge. The second has the gauge over the world. The third has no gauge and MP has fallen."
+    },
+    {
+      "scenario": "Potion",
+      "sequence": "O5 06 subtarget, 07 cancel, 09 self subtarget, 10 confirmed at 37%, 11 at 82%, 12 settled.",
+      "result": "No gauge during pre-confirm selection or cancellation. The same pane shows two increasing readings over Items, then clears when the item is consumed and HP rises.",
+      "limit": "Item interruption, refusal and another item with a different preparation time remain open."
+    }
+  ],
+  "acceptance": {
+    "geometry": "At 1280×720, allow at most 2 logical pixels per pane edge. Require the exact role and label, one visible gauge, and correct cleanup.",
+    "comparison": "Compare fill endpoints and numeric text only for a synchronized matching reference progress sample. The five observed fill widths each lie within one pixel of 64 times the displayed percentage divided by 100.",
+    "timing": "Numeric time or percentage tolerances remain undefined until captures align frames to action start and terminal events. Do not derive timing from frame filename or host sleep duration."
+  },
+  "unresolved": [
+    "Exact first and last displayed percentage, refresh cadence, rounding, clock source, and repeatability across identical actions.",
+    "Exact duration and first/last visible frame on completion, interruption, refusal or interrupted item use.",
+    "Outside this 1280×720 scale, anchor behavior during resize, UI scale changes, different fonts, combat HUD, or overlapping active actions."
+  ]
+}

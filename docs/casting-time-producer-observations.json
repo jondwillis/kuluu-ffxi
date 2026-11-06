@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-7m8.9.18.1",
+  "scope": "October Casting Time presentation for confirmed self Cure and Potion under the recorded 1280×720 baseline.",
+  "identity": {
+    "game_root": "build/game-installs/30261006_0",
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "reference_source_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "reference_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "profile": "O4/O5 baseline, 36 getter values checked, 1280×720, divisor two, retail resources, control adapter only."
+  },
+  "basis": {
+    "original_research": "artifacts/casting-time-producer-research/report.json",
+    "research_sha256": "ef317150729883a133276b79e6b8083d35a3541d7651c627cc9fc3ad1a909ecb",
+    "verification": "Original October executable text was reconstructed from the identified packed DLL. Nineteen code spans were checked for patch-manifest overlap. Both resource records were checked.",
+    "runtime_sources": [
+      "docs/feature-census-october-cure.json",
+      "docs/feature-census-october-potion.json",
+      "docs/casting-time-geometry-observations.json"
+    ],
+    "geometry_source_sha256": "075ad21e79d791b024e2c7f8f10b86ec56bb91f63a90263e26660da7bbfa8be3"
+  },
+  "verified_contract": {
+    "source": "Ordinary spell and usable-item preparation use action-specific duration data. Both display a shared fractional gauge and an integer percentage.",
+    "starts": [
+      "Cure enters preparation from the self-character spell-start action and spell identity. Merely choosing the spell or its target does not establish a start.",
+      "Item use has its own eligibility gates and obtains the selected item’s preparation duration. These positive examples share presentation; their initiation paths differ."
+    ],
+    "clock": "Each active update subtracts the original game-clock delta from remaining time, with a minimum one-unit delta. Remaining time clamps at zero.",
+    "value": "For a positive starting budget, progress is (starting budget minus remaining budget) divided by starting budget. Store that fraction in single precision.",
+    "render": "Use the fraction for the track. Multiply that same stored fraction by 100 and truncate toward zero for the numeric readout.",
+    "budgets": [
+      {
+        "scenario": "O4 Cure, spell 1",
+        "units": 160
+      },
+      {
+        "scenario": "O5 Potion, item 4112",
+        "units": 80
+      }
+    ],
+    "end": "An update starting with nonpositive remaining time requests removal. A separate self-action terminal path can remove the display before natural expiry. Visible completion does not require showing 100%.",
+    "bounds": "The positive-budget contract covers these fixtures. A live zero-duration start or competing gauge replacement was not exercised."
+  },
+  "live_contract": [
+    {
+      "scenario": "Menu Cure success",
+      "sequence": "O4 05 target, 06 Escape, 07 target, 08 confirm, 09 at 36%, 10 resolved.",
+      "outcome": "Target selection and cancellation show no readable Casting Time. Confirm restores Magic categories. The next sampled progress reads 36%. Resolution clears the gauge; HP rises and MP falls."
+    },
+    {
+      "scenario": "Menu Cure refusal",
+      "sequence": "O4 11 low MP, 12 refusal.",
+      "outcome": "No readable gauge in the refusal sample. Insufficient MP leaves the spell uncast."
+    },
+    {
+      "scenario": "Command Cure with movement",
+      "sequence": "O4 16 command, 17 movement at 56%, 18 settled.",
+      "outcome": "A readable gauge appears after the held movement input. The settled capture has interruption chat, no gauge and no MP expenditure."
+    },
+    {
+      "scenario": "Stationary command Cure",
+      "sequence": "O4 19 stationary start, 20 at 20%, 21 settled.",
+      "outcome": "The first sample has no readable gauge. The second has the gauge over the world. The third has no gauge and MP has fallen."
+    },
+    {
+      "scenario": "Potion",
+      "sequence": "O5 06 subtarget, 07 cancel, 09 self subtarget, 10 confirmed at 37%, 11 at 82%, 12 settled.",
+      "outcome": "No gauge during pre-confirm selection or cancellation. The same pane shows two increasing readings over Items, then clears when the item is consumed and HP rises."
+    }
+  ],
+  "samples": [
+    {
+      "path": "artifacts/feature-census-o4/09-casting.png",
+      "sha256": "fca993336c02aaf19b92dbb011e61bc075735fdf2ea603736f13590a9eb23b46",
+      "percentage": 36
+    },
+    {
+      "path": "artifacts/feature-census-o4/17-movement.png",
+      "sha256": "c6e198aa82204adc89f7c682f67d7b7260ded16c434899a68de6d68ae85bed34",
+      "percentage": 56
+    },
+    {
+      "path": "artifacts/feature-census-o4/20-stationary-progress.png",
+      "sha256": "09fd8df7a3d030e334dea0f5b403ac175516e1cfdae04ebaa7699171b58b4b98",
+      "percentage": 20
+    },
+    {
+      "path": "artifacts/feature-census-o5/10-confirm.png",
+      "sha256": "892de4f88d2ab714ae675399c0be5b97f32f554815a65e90507ab2184516a251",
+      "percentage": 37
+    },
+    {
+      "path": "artifacts/feature-census-o5/11-using.png",
+      "sha256": "9a3a93a0dcb9c73ab98f60af1d625b63f8a539fd0443a227701d02bd851f54cd",
+      "percentage": 82
+    }
+  ],
+  "validation": "All five retained readings are compatible with the derived budgets and two-unit updates. The captures do not measure the clock delta for those frames.",
+  "comparison": {
+    "roles": "Require exact Casting Time caption, percentage role, one active gauge, and correct context and cleanup.",
+    "geometry": "At 1280×720 allow at most two logical pixels per pane edge. Use the companion geometry measurements for the track.",
+    "numerical": "For a readback synchronized to the same drawn update, require the exact truncated percentage. Unsynchronized samples have no numeric timing tolerance.",
+    "test_vectors": [
+      {
+        "action": "Cure",
+        "starting_units": 160,
+        "remaining_units": 102,
+        "expected_percentage": 36
+      },
+      {
+        "action": "Potion",
+        "starting_units": 80,
+        "remaining_units": 50,
+        "expected_percentage": 37
+      },
+      {
+        "action": "Potion",
+        "starting_units": 80,
+        "remaining_units": 14,
+        "expected_percentage": 82
+      }
+    ]
+  },
+  "open_tests": [
+    "Capture consecutive active and hidden updates with frame identity, live duration, remaining units, action start, terminal event and PNG or validated visible-pane readback.",
+    "Repeat stationary success and movement interruption. Bound the first and last visible percentages and establish action-to-render latency before timing comparison.",
+    "Exercise an item refusal and an interrupted item while preserving inventory. Record any action-specific terminal delay.",
+    "Check a second spell or item duration and verify what modifiers change the budget or cut short the gauge. Do not infer real-world duration from clock units.",
+    "Match the resulting evidence in native baseline before closing. Numerical timeline, unobserved protocol producers and modified/uncapped pacing remain open."
+  ]
+}
