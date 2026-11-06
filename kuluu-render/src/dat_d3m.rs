@@ -49,9 +49,9 @@ pub fn decoded_texture_to_image(t: &ffxi_dat::texture::DecodedTexture) -> Image 
 /// [`decoded_texture_to_image`] plus [`ffxi_dat::texture::resolve_dxt3_alpha_dither`], for the
 /// camera-follow celestial billboards.
 ///
-/// Same case as `zone_texture::decoded_sky_texture_to_image`: the celestial set rides a sphere
-/// of radius `CELESTIAL_DISTANCE` around the camera, so its on-screen size is set by its own
-/// scale rather than by distance, and its sheets are 4-bit-alpha DXT3 (`dat-sky-alpha-histogram`
+/// Same case as `zone_texture::decoded_sky_texture_to_image`: the celestial set rides fixed
+/// spheres around the camera (`SUN_DISTANCE`, `MOON_DISTANCE`), so its on-screen size is set by
+/// its own scale rather than by distance, and its sheets are 4-bit-alpha DXT3 (`dat-sky-alpha-histogram`
 /// on zone files 210/331: `weat/<type>/kasa` is 100% the nibble 7/8 dithered-opaque pair,
 /// `moonshap` a nibble ramp). kuluu-u5mm already made this call for `moonshap` on the
 /// moon-material path (moon_material.rs load_moon_sprite_sheet), so the two paths agree on the one sheet they share.

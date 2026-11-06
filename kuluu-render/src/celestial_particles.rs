@@ -13,11 +13,12 @@ use crate::snapshot::{effective_zone_file_id, SceneState};
 use crate::sun_moon::{moon_phase_frame, sun_direction, vana_day_index, DatCelestials, VanaSky};
 use crate::zone_clouds::find_weat_type;
 
-// research/xim EnvironmentManager.kt `sunMoonDistance = 900f // Measured in E. Saru`.
-// The celestial billboards ride a sphere of this radius centred on the camera, so their
-// on-screen size is set purely by the generator's own scale and mesh — there is no
+// The reference draws the sun-attached billboards 1000 and the moon-attached ones 900 from the
+// camera (draw-log translations at Selbina, every hour). Riding those spheres keeps each
+// billboard's on-screen size set by the generator's own scale and mesh, so there is no
 // disc-radius constant on our side.
-pub const CELESTIAL_DISTANCE: f32 = 900.0;
+pub const SUN_DISTANCE: f32 = 1000.0;
+pub const MOON_DISTANCE: f32 = 900.0;
 
 // Opt-in until kuluu-b98u lands. The DAT weather tree supplies the sun/moon glow dome
 // (`suns`/`moon`, BillBoardType::Camera), the moon sprite sheet and the lunar halo — but not
@@ -81,8 +82,8 @@ fn celestial_assets(weather_dir: &ffxi_dat::chunk::ChunkNode<'_>, bytes: &[u8]) 
     assets
 }
 
-// The celestial billboards hold a fixed on-screen size (they ride a sphere of radius
-// CELESTIAL_DISTANCE around the camera) and their sheets are 4-bit-alpha DXT3
+// The celestial billboards hold a fixed on-screen size (they ride spheres of radius
+// SUN_DISTANCE and MOON_DISTANCE around the camera) and their sheets are 4-bit-alpha DXT3
 // (`dat-sky-alpha-histogram` on zone files 210/331), so they take the undithering converter the
 // cloud canopy, star dome and moon material already use (kuluu-u5mm, kuluu-d9wv).
 fn celestial_generator_options() -> ZoneGeneratorOptions {
@@ -227,8 +228,8 @@ fn track_celestial_bodies(
     let cam_pos = cam.translation();
     let sun_dir = sun_direction(sky.hour);
     sim.set_celestial_origins(
-        cam_pos + sun_dir * CELESTIAL_DISTANCE,
-        cam_pos - sun_dir * CELESTIAL_DISTANCE,
+        cam_pos + sun_dir * SUN_DISTANCE,
+        cam_pos - sun_dir * MOON_DISTANCE,
     );
 }
 

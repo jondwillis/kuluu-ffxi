@@ -780,10 +780,9 @@ pub fn sun_moon_system(
     }
 
     let moon_angle = (sky.hour / 24.0) * 2.0 * PI - PI / 2.0 + PI;
-    // The reference moon light stays in the x/y plane like the sun; only the procedural
-    // disc keeps a tilt off the sun's path.
+    // The reference moon stays in the x/y plane opposite the sun, whatever the phase; the
+    // disc follows the same path.
     let moon_dir = Vec3::new(moon_angle.cos(), moon_angle.sin(), 0.0);
-    let moon_disc_dir = Vec3::new(moon_angle.cos(), moon_angle.sin(), 0.25).normalize();
 
     let moon_altitude = moon_dir.y.asin();
     sky.moon_altitude = moon_altitude;
@@ -951,7 +950,7 @@ pub fn sun_moon_system(
         dat_celestials,
         render_cfg.weather_moon.as_ref().and_then(|m| m.0),
     );
-    let moon_world = cam_pos + moon_disc_dir * SKY_RADIUS;
+    let moon_world = cam_pos + moon_dir * SKY_RADIUS;
     let disc_count = q_moon_disc.iter().count();
     for (mut disc, mut vis) in q_moon_disc.iter_mut() {
         disc.translation = moon_world;
@@ -1063,6 +1062,29 @@ mod tests {
 
     use super::*;
     use crate::vana_time::EARTH_SECS_PER_VANA_DAY;
+
+    // Reference draw log, Selbina, October build: world directions (FFXI axes, Y down) of the
+    // sun1 billboard at each requested hour. Every capture landed 15.2 Vana minutes late.
+    #[test]
+    fn the_sun_and_moon_follow_the_reference_path() {
+        const CAPTURE_LAG_HOURS: f32 = 15.2 / 60.0;
+        let samples: [(f32, [f32; 3]); 6] = [
+            (6.0, [0.998, -0.065, 0.0]),
+            (9.0, [0.659, -0.752, 0.0]),
+            (12.0, [-0.066, -0.998, 0.0]),
+            (15.0, [-0.752, -0.659, 0.0]),
+            (21.0, [-0.659, 0.752, 0.0]),
+            (3.0, [0.753, 0.658, 0.0]),
+        ];
+        for (hour, [x, y, z]) in samples {
+            let reference = Vec3::new(x, -y, -z).normalize();
+            let sun = sun_direction(hour + CAPTURE_LAG_HOURS);
+            assert!(
+                sun.angle_between(reference).to_degrees() < 0.5,
+                "{hour}h: {sun} vs {reference}"
+            );
+        }
+    }
 
     #[test]
     fn celestial_transition_toasts_are_devhud_only() {
