@@ -1,0 +1,80 @@
+{
+  "bead": "kuluu-next-zdd.29.30",
+  "scope": "Root Commands > Magic, Northern San d’Oria, Readability, WHM11, 12 MP, Cure and Cure II learned. Same login only.",
+  "comparison": "Require exact visible focus, row order, cost, timer text, confirmation default and menu transitions. Timing and geometry were outside this trial.",
+  "observations": [
+    "Cure II costs 24. Escape hides the counters on the category screen. Empty Black Magic displays No spells learned., cost 0 and Next 0:00. Returning to White selects Cure II and displays 24 again.",
+    "Manual mode permits picking a spell, moving the cursor, then cancelling or placing it. Enter on Cure, Down and Enter placed Cure second. Escape returned to Sort Options. Another Escape returned to browsing.",
+    "The order Cure II, Cure and focus on Cure survived a Black category visit and a full close to world followed by reopening. Sort Options reopened with Manual selected.",
+    "Auto opened Sort list? with No selected. Choosing Yes returned to browsing with Cure first and selected, followed by Cure II."
+  ],
+  "limits": [
+    "Only two White spells and empty Black were compared. Relog persistence, general sort keys, pagination, and nonzero Next lifetime remain unresolved.",
+    "The v2 observer counted 433 outgoing packets, including one opcode 0x01A. It retained no event timestamp, subtype, target or payload. Startup and log navigation preceded the accepted root sequence. Action attribution and no-action acceptance remain open. V1 counted 527 outgoing packets and zero opcode 0x01A."
+  ],
+  "captures": [
+    {
+      "directory": "artifacts/magic-sort-29-30/reference-self-cure",
+      "sha256": {
+        "identity.json": "f05cc1557da01b465b9f4faf486ed4a84b40b7ffa6652f779a27c0e9aaa5d04b",
+        "profile.json": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48",
+        "effective-settings.json": "698c8ad0fe029882b7c8cf7ad6ad08aa6dac82ee3c34593272d810204599a642",
+        "traffic.json": "2065bb0d295d9c8dcf020a26835d5c7ed7338007af9c0ab9ab920e128e460795",
+        "cleanup.json": "8cf5735f454dd39e38c532ef1d928b5f87a777442d3c4717afb2d8c549429d60",
+        "pickup.json": "9420db29620bea6ba44c0f791a609bb05ffb34b60312fce7dea7169410d985e8",
+        "pickup.png": "b641a436c551dc79365125699ca505cce2b9963197fccc6f826827c0b5d1671d",
+        "move.json": "6c502e96adcffdbad438e9568f3c6d532d0599c6f8feb0c4ef4a178402cf7f12",
+        "move.png": "b220eb8b8c2b36d9bee693288d7b9402a8e13c9401968391715fef3424844047",
+        "cancelmove.json": "5ac173ac2a26ab869727653944091fc33979733f9db31c73e2dfb8621306b01d",
+        "cancelmove.png": "18d16882984dba5bf48e9d391395cea3b006bb93a32648e719068f6eeedbdad0"
+      }
+    },
+    {
+      "directory": "artifacts/magic-sort-29-30-v2/reference-self-cure",
+      "sha256": {
+        "identity.json": "d2363a9c0e20057af1129f1b5c4af343453ab2ff7450ac5e535c1d62f87204b6",
+        "profile.json": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48",
+        "effective-settings.json": "698c8ad0fe029882b7c8cf7ad6ad08aa6dac82ee3c34593272d810204599a642",
+        "traffic.json": "adad72cc45cc93db11a44139a30c261c62b6650616a20972b39b4214f924c54f",
+        "cleanup.json": "f033b3834737c5e609dde04c92b8fd4ca46c82ac2253d1762dd7f89b33539ebd",
+        "realroot.json": "8a751a6fad8e856eea1ddd99afc5b6a158143f7cd336bf92b6b0d0beb1438241",
+        "realroot.png": "5f74959c12adbc2e9537a9b8d1e21bdb4a8dc991d086997fe9f3ac2fcf6b8c6a",
+        "picked.json": "1941ae07338391141c277d29f2e3bb861afd1fbb560c3d5155caef7a50f31157",
+        "picked.png": "02f811b71f48a7b63821c8bd545e748511f83aba2ada6b19c87fd84a31b7939c",
+        "moved.json": "8f9c290b19e599b70667e46a5c312478facf92d8359c08cc8057db792c0276e4",
+        "moved.png": "a9d73125dd860b4fc6672c2f5f651ac136e01abaf2cc871a591b464347e8056c",
+        "placed.json": "1941ae07338391141c277d29f2e3bb861afd1fbb560c3d5155caef7a50f31157",
+        "placed.png": "0cc55709a1a2438ddcad58f4169d195f2e598f003698ec2912a0eb91b651c5b7",
+        "exitman.json": "e31399255aa2239216f3248d16fb37d02c8c10f82cc03719c0e7781bf9927738",
+        "exitman.png": "c4b8288b1e99ab0decd5e7e059beb0a3b7ed80de357b645a761035129d6839d2",
+        "revisit.json": "cf3d8f9b48193acbf371fa89ccc29921e8e4fb9fc6ae6ca2d240c7997c5809ce",
+        "revisit.png": "966f7377b489296fd98d7c884851af5c99f60787c5efe766e26b6b247b127b8c",
+        "world.json": "58ed496fa474afd4e09dec65952f27e80c12d51b1fe05a746bbeca26d7fd33e0",
+        "world.png": "fffc29f01594fb7e3312b7de81bef8e90d79f2a028c523b777d9275690ab5e07",
+        "reopened.json": "cf3d8f9b48193acbf371fa89ccc29921e8e4fb9fc6ae6ca2d240c7997c5809ce",
+        "reopened.png": "a869b9c12a1736dac03a16480b56b43cf0c8c6154114bb73b234f9a320da29ab",
+        "sortagain.json": "941f47ce5b293cc800553d941632f8706e85a3e3056b88ab0e48732ce55dcee7",
+        "sortagain.png": "2b3261c2727207f58ecf4b95f2124cbb09af96627ef5db88b3477a5adb57d209",
+        "apply.json": "b121bcb11e922625fbe0b90da85b964b6b524537883f6307166ef61f129c05d5",
+        "apply.png": "042798d8e0d2a5116bb21c9415cd45940f7792ab1fe31c5ff05d937aba420bf5",
+        "confirmed.json": "b16463aab079d90a6e7e7c3f9ccb5eb1dae4a9f6448c24df330d94bf4f18cf32",
+        "confirmed.png": "3d7546f8f2d9f496b789af32d3a77571c2ebebdeaeb2f60ba749b99e2ebfbf2d",
+        "curetwo.json": "8f9c290b19e599b70667e46a5c312478facf92d8359c08cc8057db792c0276e4",
+        "curetwo.png": "234fa1bccb898bb8e60bdcdbf4f8708a05ae3cb4840874b14984a9365eed7f8d",
+        "cc.json": "8a6911eaab9b640bf96a633bfdfda28ad098cd7e26f3ecf4616584150fe656de",
+        "cc.png": "2c82dd9c4c2498809ac2f547bf85f6f83e28cd048cac10b4487d56ccc812f26d",
+        "blackempty.json": "cf3d8f9b48193acbf371fa89ccc29921e8e4fb9fc6ae6ca2d240c7997c5809ce",
+        "blackempty.png": "0ad7a2aed7f6a3b349c6d62817c6f16d5bcfa32d04975ce56500505260b0ea96",
+        "restoredfocus.json": "cf3d8f9b48193acbf371fa89ccc29921e8e4fb9fc6ae6ca2d240c7997c5809ce",
+        "restoredfocus.png": "824666e0fc8726e5d67d30d957e287b2802301e0c311aae0b396c754b423486c"
+      }
+    }
+  ],
+  "identity": {
+    "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2"
+  },
+  "cleanup": "Both runs reaped their client, confirmed the account offline, and restored all 31 database scopes and 38 USER files."
+}
