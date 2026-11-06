@@ -1,0 +1,412 @@
+{
+  "bead": "kuluu-next-f6s0",
+  "scope": "October 30261006_0. Examine physical DAT files in nine numbered ROM trees for original menu layout records.",
+  "game_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+  "scan": {
+    "ROM": {
+      "files": 49375,
+      "eligible_streams": 46232,
+      "exact_eligible_streams": 46229
+    },
+    "ROM2": {
+      "files": 651,
+      "eligible_streams": 461,
+      "exact_eligible_streams": 461
+    },
+    "ROM3": {
+      "files": 780,
+      "eligible_streams": 604,
+      "exact_eligible_streams": 604
+    },
+    "ROM4": {
+      "files": 891,
+      "eligible_streams": 755,
+      "exact_eligible_streams": 755
+    },
+    "ROM5": {
+      "files": 282,
+      "eligible_streams": 282,
+      "exact_eligible_streams": 282
+    },
+    "ROM6": {
+      "files": 86,
+      "eligible_streams": 86,
+      "exact_eligible_streams": 86
+    },
+    "ROM7": {
+      "files": 66,
+      "eligible_streams": 66,
+      "exact_eligible_streams": 66
+    },
+    "ROM8": {
+      "files": 67,
+      "eligible_streams": 67,
+      "exact_eligible_streams": 67
+    },
+    "ROM9": {
+      "files": 729,
+      "eligible_streams": 581,
+      "exact_eligible_streams": 581
+    }
+  },
+  "method": "Enumerates physical ROM*/number/*.DAT. Eligible first chunks are root or layout with valid size and aligned file length; tests every subsequent chunk header. Excludes other first chunk kinds, wrappers, nested streams outside linear boundaries, and other file formats.",
+  "archives": {
+    "ROM/0/1.DAT": {
+      "container": "menu",
+      "count": 385,
+      "sha256": "b3ecf0e59b9da9aa27f01bd9a2cb2aa8bf163a849506d9a30a60dff134666483",
+      "file_ids": [
+        1
+      ]
+    },
+    "ROM/0/2.DAT": {
+      "container": "lobb",
+      "count": 50,
+      "sha256": "f64946ad367aaccdc932effb1244238d7f406c60f01b3a9c2b68d96fa4431e67",
+      "file_ids": [
+        2
+      ]
+    },
+    "ROM/118/111.DAT": {
+      "container": "menu",
+      "count": 385,
+      "sha256": "ba35b544623d7d6501dc15b5bf15b33a6bdb6fdc4e2ecbf06f8dba038ddf932b",
+      "file_ids": [
+        78
+      ]
+    },
+    "ROM/118/112.DAT": {
+      "container": "lobb",
+      "count": 50,
+      "sha256": "c12a002f24216876f6a2b1cdf01b02c74dbd6e17b2d43cbdfb0f9248f226e581",
+      "file_ids": [
+        79
+      ]
+    },
+    "ROM/119/50.DAT": {
+      "container": "lobb",
+      "count": 56,
+      "sha256": "fc868f0413c42b96498c35fecd4250f2d7f514cf226838a0b14b762765f9cbbc",
+      "file_ids": [
+        39541
+      ]
+    },
+    "ROM/119/51.DAT": {
+      "container": "menu",
+      "count": 404,
+      "sha256": "04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d",
+      "file_ids": [
+        39542
+      ]
+    },
+    "ROM/176/74.DAT": {
+      "container": "lobb",
+      "count": 53,
+      "sha256": "931d652570ab0f497208c4b39d38a39763ad8f0f6136f31be4bc891a29a7c039",
+      "file_ids": [
+        55745
+      ]
+    },
+    "ROM/176/75.DAT": {
+      "container": "menu",
+      "count": 349,
+      "sha256": "786a0ca925c4fb870865c09245afdfeea7a6e7eeba0402cd62f2653a3ffa9a42",
+      "file_ids": [
+        55746
+      ]
+    },
+    "ROM/178/13.DAT": {
+      "container": "lobb",
+      "count": 52,
+      "sha256": "bc4ffedb4d348c21a11b281e530e8bdfa65682ae9de9f38f4ec94a9ea89ebee1",
+      "file_ids": [
+        56165
+      ]
+    },
+    "ROM/178/14.DAT": {
+      "container": "menu",
+      "count": 348,
+      "sha256": "ae0164da389e22cda1be45c11e44a1a22fcfb50c1480fe9ccbdc63d588cfdb55",
+      "file_ids": [
+        56166
+      ]
+    },
+    "ROM/216/123.DAT": {
+      "container": "prvd",
+      "count": 2,
+      "sha256": "696c2f9b1462cfcdf3a674f80e5adaba36e9e357089e933808597fcc103c9692",
+      "file_ids": [
+        92
+      ]
+    },
+    "ROM/91/15.DAT": {
+      "container": "menu",
+      "count": 404,
+      "sha256": "27c2d2c79cd896cd242dd2147c735554e1dcbb5e9a577e674a735c61157aa8b8",
+      "file_ids": [
+        39532
+      ]
+    },
+    "ROM/91/16.DAT": {
+      "container": "lobb",
+      "count": 56,
+      "sha256": "9456f64bf9c65452623811f0fdcbfec51330159e7439da58f450878c2ffbf5cc",
+      "file_ids": [
+        39533
+      ]
+    }
+  },
+  "totals": {
+    "layout_records": 2594,
+    "unique_names": 499,
+    "names_repeated": 491,
+    "repeated_names_all_payloads_identical": 438,
+    "repeated_names_with_different_payloads": 53,
+    "distinct_named_payloads": 558
+  },
+  "additional_name_to_archives": {
+    "abisort": [
+      "ROM/0/1.DAT",
+      "ROM/118/111.DAT"
+    ],
+    "blusort": [
+      "ROM/0/1.DAT",
+      "ROM/118/111.DAT"
+    ],
+    "chf": [
+      "ROM/0/2.DAT",
+      "ROM/118/112.DAT"
+    ],
+    "chs": [
+      "ROM/0/2.DAT",
+      "ROM/118/112.DAT"
+    ],
+    "cmbh": [
+      "ROM/0/1.DAT",
+      "ROM/118/111.DAT"
+    ],
+    "conf1": [
+      "ROM/0/1.DAT"
+    ],
+    "conf10": [
+      "ROM/0/1.DAT",
+      "ROM/118/111.DAT"
+    ],
+    "conf12": [
+      "ROM/0/1.DAT",
+      "ROM/118/111.DAT"
+    ],
+    "conf1win": [
+      "ROM/91/15.DAT"
+    ],
+    "conf2": [
+      "ROM/0/1.DAT",
+      "ROM/118/111.DAT"
+    ],
+    "conf3": [
+      "ROM/0/1.DAT",
+      "ROM/118/111.DAT"
+    ],
+    "conf5": [
+      "ROM/0/1.DAT",
+      "ROM/118/111.DAT",
+      "ROM/176/75.DAT"
+    ],
+    "conf5p1": [
+      "ROM/0/1.DAT",
+      "ROM/118/111.DAT"
+    ],
+    "conf5p2": [
+      "ROM/0/1.DAT",
+      "ROM/118/111.DAT"
+    ],
+    "config": [
+      "ROM/0/1.DAT",
+      "ROM/118/111.DAT"
+    ],
+    "dbaccoun": [
+      "ROM/0/2.DAT",
+      "ROM/118/112.DAT"
+    ],
+    "emosort": [
+      "ROM/0/1.DAT",
+      "ROM/118/111.DAT"
+    ],
+    "hnback": [
+      "ROM/0/2.DAT",
+      "ROM/118/112.DAT"
+    ],
+    "itmsort": [
+      "ROM/0/1.DAT",
+      "ROM/118/111.DAT"
+    ],
+    "jobcsel": [
+      "ROM/0/1.DAT",
+      "ROM/91/15.DAT"
+    ],
+    "keypad": [
+      "ROM/0/1.DAT",
+      "ROM/176/75.DAT",
+      "ROM/178/14.DAT",
+      "ROM/91/15.DAT"
+    ],
+    "lno": [
+      "ROM/0/1.DAT",
+      "ROM/118/111.DAT"
+    ],
+    "loby1": [
+      "ROM/0/2.DAT",
+      "ROM/118/112.DAT"
+    ],
+    "loby2": [
+      "ROM/0/2.DAT",
+      "ROM/118/112.DAT"
+    ],
+    "lobyconf": [
+      "ROM/0/2.DAT",
+      "ROM/118/112.DAT",
+      "ROM/176/74.DAT"
+    ],
+    "lscs": [
+      "ROM/0/1.DAT",
+      "ROM/118/111.DAT"
+    ],
+    "mgcsort": [
+      "ROM/0/1.DAT",
+      "ROM/118/111.DAT"
+    ],
+    "mp_mntp": [
+      "ROM/176/75.DAT",
+      "ROM/178/14.DAT"
+    ],
+    "mp_st": [
+      "ROM/0/1.DAT",
+      "ROM/118/111.DAT"
+    ],
+    "prty5": [
+      "ROM/0/1.DAT",
+      "ROM/91/15.DAT"
+    ],
+    "prty5de": [
+      "ROM/176/75.DAT"
+    ],
+    "prty5fr": [
+      "ROM/178/14.DAT"
+    ],
+    "prvdungp": [
+      "ROM/216/123.DAT"
+    ],
+    "prvdunsi": [
+      "ROM/216/123.DAT"
+    ],
+    "ptcbg": [
+      "ROM/0/2.DAT",
+      "ROM/118/112.DAT"
+    ],
+    "resyn": [
+      "ROM/0/1.DAT",
+      "ROM/91/15.DAT"
+    ],
+    "resynde": [
+      "ROM/176/75.DAT"
+    ],
+    "resynfr": [
+      "ROM/178/14.DAT"
+    ],
+    "sccommak": [
+      "ROM/176/75.DAT",
+      "ROM/178/14.DAT"
+    ]
+  },
+  "evidence": {
+    "artifacts/feature-census-layout-extension/results.json": "4459954f8e7297b32c672b788716707c0c42f733c58b4d5abb1f10512825f976",
+    "artifacts/feature-census-layout-extension/crosscheck.json": "7b5a65f1121c879e1bc36d01524e1db0fb9c76663dfb06cdb3fae87f9dce5a2f"
+  },
+  "limits": [
+    "A shared name can have multiple payloads. Loading rules, language selection and player reachability require separate evidence.",
+    "Only the menu namespace contributes to these counts. Other namespaces and file formats require separate classification."
+  ],
+  "non_menu_records": [
+    {
+      "path": "ROM/0/2.DAT",
+      "ids": [
+        2
+      ],
+      "sha256": "f64946ad367aaccdc932effb1244238d7f406c60f01b3a9c2b68d96fa4431e67",
+      "namespace": "tkdebug",
+      "name": "dbnamese"
+    },
+    {
+      "path": "ROM/108/93.DAT",
+      "ids": [
+        39534
+      ],
+      "sha256": "4ac95eb720001237ec8b8a7424007869e61552ed87529c1826ba99f1a8dadfad",
+      "namespace": "screens",
+      "name": "movc1"
+    },
+    {
+      "path": "ROM/108/94.DAT",
+      "ids": [
+        39535
+      ],
+      "sha256": "bc467df0dc2729fa2d8f54c171bb0c0720ea5e734cfdd0075cfea0e841a726b5",
+      "namespace": "screens",
+      "name": "movc2"
+    },
+    {
+      "path": "ROM/108/95.DAT",
+      "ids": [
+        39536
+      ],
+      "sha256": "e2c0c9fbaeeec51a87e88f660ba91eb963af182d7d456325a10b0bb526b04e82",
+      "namespace": "screens",
+      "name": "movc3"
+    },
+    {
+      "path": "ROM/108/96.DAT",
+      "ids": [
+        39537
+      ],
+      "sha256": "ed90c850cbf98c56f5a427a2723db6cc35892777e62e6223a60051a2e5e4959b",
+      "namespace": "screens",
+      "name": "movc4"
+    },
+    {
+      "path": "ROM/108/97.DAT",
+      "ids": [
+        39538
+      ],
+      "sha256": "d99f5d78893b8d1939d10416de340e1fe2622d7d8aec429d3c283c3bc599867d",
+      "namespace": "screens",
+      "name": "movc5"
+    },
+    {
+      "path": "ROM/108/98.DAT",
+      "ids": [
+        39539
+      ],
+      "sha256": "0891429b115d10c36a02b37b845e978adbf34df19c24965a5f4c512173ab8b74",
+      "namespace": "screens",
+      "name": "movc6"
+    },
+    {
+      "path": "ROM/108/99.DAT",
+      "ids": [
+        39540
+      ],
+      "sha256": "94927cb8481f3af45430799be37d3ca0e510d7cea2ba7342ed85e21e2d3f2ea1",
+      "namespace": "screens",
+      "name": "sqsoft"
+    },
+    {
+      "path": "ROM/118/112.DAT",
+      "ids": [
+        79
+      ],
+      "sha256": "c12a002f24216876f6a2b1cdf01b02c74dbd6e17b2d43cbdfb0f9248f226e581",
+      "namespace": "tkdebug",
+      "name": "dbnamese"
+    }
+  ]
+}

@@ -486,15 +486,18 @@
     "docs/feature-census-battle-messages.json",
     "docs/feature-census-zone-event-data.json",
     "docs/feature-census-zone-names.json",
-    "docs/creator-name-refusal-observations.json"
+    "docs/creator-name-refusal-observations.json",
+    "docs/feature-census-layout-extension.json"
   ],
   "layout_witness_summary": {
     "sources": [
       "docs/feature-census-layout-data.json",
       "docs/feature-census-menu-telemetry.json",
-      "docs/feature-census-october-creator.json"
+      "docs/feature-census-october-creator.json",
+      "docs/feature-census-layout-extension.json"
     ],
-    "archive_count": 460,
+    "archive_count": 13,
+    "distinct_layout_names": 499,
     "current_witnesses": [
       "casttime",
       "cfilter",
@@ -572,8 +575,8 @@
       "searchma",
       "shop"
     ],
-    "no_witness_from_these_sources": 387,
-    "limitation": "Counts identify layout names in bounded telemetry. A single name can serve multiple workflows. Other captures can cover additional states.",
+    "no_witness_from_these_sources": 426,
+    "limitation": "The 499 names span 13 physical archives. Captures witness names only. Multiple payloads, modal states and workflows can share a name.",
     "o6_diagnostic_exemplars": {
       "loby2win": "artifacts/feature-census-o6/01-highlight.json",
       "chmkrace": "artifacts/feature-census-o6/03-ready.json",
