@@ -311,5 +311,15 @@
     "kuluu-next-dwfc.4",
     "kuluu-next-8s0"
   ],
-  "outcome": "The retained sources establish three visible settings, a historical invite selection rule and a host mute contract. Gameplay audio output comparisons remain open."
+  "outcome": "The retained sources establish three visible settings, a historical invite selection rule and a host mute contract. Gameplay audio output comparisons remain open.",
+  "archived_output_check": {
+    "scope": {
+      "artifacts": 26048,
+      "reference/xi-on-anything/build/milestone-evidence": 555,
+      "build/reference-october/build/milestone-evidence": 8
+    },
+    "method": "Checked common media container signatures, including five gzip headers after decompression. Cross-checked common media suffixes outside installed assets and build caches.",
+    "result": "Four registered movies. Their SHA-256 hashes match and ffprobe reports one H.264 video stream in each. The search found no recorded gameplay audio stream.",
+    "limit": "Unknown containers, excluded directories and later recordings require separate checks."
+  }
 }
