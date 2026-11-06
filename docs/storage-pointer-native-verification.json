@@ -1,0 +1,270 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.27.13",
+  "scope": "Bounded native divisor2 storage selector pointer acceptance against October reference. No production implementation change in this verification.",
+  "production_source": {
+    "commit": "a723ec0de3426ac596e36b8cac8f53533c7a172f",
+    "pointer_implementation_commit": "1ad0cba",
+    "production_manifest": "artifacts/storage-pointer-native-20261106/checkpoint-production.json",
+    "production_manifest_sha256": "6c90835f2dc549fc0fa62dcd2ba7ac0113a2823b998df82e14173a1b34f3f831",
+    "probe_manifest": "artifacts/storage-pointer-native-20261106/checkpoint-probe.json",
+    "probe_manifest_sha256": "8e5439d68a2992dc7bbaa42432965a64c08b5aa3bb77c8dbba067f01d8be968e",
+    "probe_patch": "artifacts/storage-pointer-native-20261106/private-probe.patch",
+    "probe_patch_sha256": "fc5e86145aa53a99c7b7eca2539b1c548c1f76cdcd527709514d59702c695975",
+    "probe_boundary": "Temporary private read-only trace of existing timing/phase/owner/quad/computed-row state. No input, phase, visibility or pacing mutation. No maintained production hook.",
+    "binary_sha256": "2d7ffff405ec77101246e2b45c3710e9087a76b73a9beea1b99f7a12b76d0f2c",
+    "private_source_restored": "Committed pointer restored after owned PID exit. Output remains explicitly diagnostic until a deliberate subsequent build. No binary rename/copy."
+  },
+  "reference": {
+    "document": "docs/storage-pointer-october-runtime-observations.json",
+    "document_sha256": "f3bd6849932956fb44bf0b53d2e30759731aa9ac01d284cfbde680e267646793",
+    "commit": "af848d4",
+    "app_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game_version": "30261006_0",
+    "pin": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "installed_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "pointer_asset_sha256": "04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d",
+    "independent_rule": "Subtract the supplied clamped integer factor. Only a negative countdown selects the queued art, increments modulo6 and resets3. Discard overshoot; at most one advance. Factor2 produces two callbacks per art."
+  },
+  "settings": {
+    "menu_profile": "baseline",
+    "native_preset": "Minimum",
+    "native_fps_cap": 30,
+    "native_ui_scale": 1,
+    "render_scale": 1,
+    "viewport": [
+      1280,
+      720
+    ],
+    "physical_pixels": [
+      2560,
+      1440
+    ],
+    "muted": true,
+    "source_snapshot_protocol": 58,
+    "original_character": "Readability1003/6, WAR1/GM0, Northern San d’Oria231 outside, original pose/progression/inventory unchanged.",
+    "fixture_writes": false,
+    "reference": "Baseline36 live getters verified, divisor2/clock1, original fonts, no texture overrides or optional addons. Native Minimum world appearance is not a whole-scene parity assertion."
+  },
+  "scenario": [
+    "Open Commands page2/View House; inspect selected Safe.",
+    "Open empty Safe once, inspect child, Escape to selector.",
+    "Highlight Case without opening its child; completed selector/root closure to World.",
+    "Reopen Commands/View House; inspect selector and completed phase reset.",
+    "Escape to World and normal shutdown."
+  ],
+  "results": {
+    "samples": 1527,
+    "consecutive_ordinal_transitions": 1524,
+    "factor2_transitions": 1520,
+    "other_supported_native_transitions": 4,
+    "repeated_ordinal_no_step_checks": 1,
+    "mismatches": 0,
+    "all_six_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "factors_by_sample": {
+      "2": 1522,
+      "4": 5
+    },
+    "selector_geometry_settled_samples": 1205,
+    "computed_row_center": [
+      1208,
+      61.5
+    ],
+    "computed_row_size": [
+      104,
+      16
+    ],
+    "pointer_node_offset": [
+      11.5,
+      0
+    ],
+    "quad_extents": [
+      -32,
+      -2,
+      0,
+      18
+    ],
+    "derived_box": [
+      1135.5,
+      51.5,
+      1167.5,
+      71.5
+    ],
+    "reference_box": [
+      1135.5,
+      51.5,
+      1167.5,
+      71.5
+    ],
+    "maximum_edge_residual_logical_px": 0,
+    "predeclared_tolerance_logical_px": 2,
+    "boundary_evidence": [
+      [
+        {
+          "elapsed": 449.491260125,
+          "ordinal": 13276,
+          "consumed": 13276,
+          "factor": 2,
+          "count": 1,
+          "next": 0,
+          "current": 5,
+          "owner": "Some(7569v0)",
+          "selection": "Some(0)",
+          "frame": 5,
+          "drawn": 1,
+          "geometry": "Some((Vec2(1208.0, 61.5), Vec2(104.0, 16.0)))"
+        },
+        {
+          "elapsed": 449.525476834,
+          "ordinal": 13277,
+          "consumed": 13277,
+          "factor": 2,
+          "count": 3,
+          "next": 1,
+          "current": 0,
+          "owner": "None",
+          "selection": "None",
+          "frame": 0,
+          "drawn": 1,
+          "geometry": "None"
+        }
+      ],
+      [
+        {
+          "elapsed": 451.176951167,
+          "ordinal": 13326,
+          "consumed": 13326,
+          "factor": 2,
+          "count": 1,
+          "next": 1,
+          "current": 0,
+          "owner": "None",
+          "selection": "None",
+          "frame": 0,
+          "drawn": 0,
+          "geometry": "None"
+        },
+        {
+          "elapsed": 451.210298959,
+          "ordinal": 13327,
+          "consumed": 13327,
+          "factor": 2,
+          "count": 3,
+          "next": 2,
+          "current": 1,
+          "owner": "Some(7569v0)",
+          "selection": "Some(0)",
+          "frame": 1,
+          "drawn": 0,
+          "geometry": "Some((Vec2(1208.0, 61.5), Vec2(104.0, 16.0)))"
+        }
+      ]
+    ],
+    "completed_close_reopen": [
+      [
+        {
+          "elapsed": 476.084010042,
+          "ordinal": 14065,
+          "consumed": 14065,
+          "factor": 2,
+          "count": 3,
+          "next": 5,
+          "current": 4,
+          "owner": "Some(7581v0)",
+          "selection": "Some(6)",
+          "frame": 4,
+          "drawn": 1,
+          "geometry": "Some((Vec2(1208.0, 157.5), Vec2(104.0, 16.0)))"
+        },
+        {
+          "elapsed": 552.293508375,
+          "ordinal": 16325,
+          "consumed": 16325,
+          "factor": 2,
+          "count": 3,
+          "next": 1,
+          "current": 0,
+          "owner": "Some(7569v0)",
+          "selection": "Some(0)",
+          "frame": 0,
+          "drawn": 0,
+          "geometry": "Some((Vec2(0.0, 0.0), Vec2(0.0, 0.0)))"
+        }
+      ]
+    ],
+    "phase_absent_after_close": 2,
+    "single_drawn_max": 1,
+    "child_covered_samples": 50,
+    "visibility_note": "Trace runs before deferred removal/spawn. Boundary rows report prior entities; settled child has0 drawn and selector1. No claim that every trace is a rendered frame."
+  },
+  "asset_and_ownership": {
+    "atlas": "Reuse global UiElementAtlas and original six anc_s frames. Each authored frame is one non-additive32x20 quad. Native trace reports baked image modulation Color::WHITE; no second alpha or runtime c0808080 tint is applied by pointer presentation.",
+    "reference_draw": "Original emitted c0808080, SRC_ALPHA5/INV_SRC_ALPHA6/ADD1. Shared atlas prepares texture/diffuse modulation; raw ARGB is not directly comparable to baked ImageNode color.",
+    "test_contract": "Existing authored-frame test preserves shared image handle/color. Omission/source-loss/child tests retain one phase and one art-or-outlined fallback owner.",
+    "visual_review": "Reviewed native05 selector,06 Safe child,07 return,08 Case highlight,14 reopen, and original retained draw geometry. Selector hand is visible outside the right pane; no duplicate selector glyph. Child owns its separate left-list pointer.",
+    "limits": "No quantitative cross-client photometric acceptance or all-six emitted UV correlation. Shared atlas color fidelity is not expanded to unrelated components."
+  },
+  "retention_scope": {
+    "observation": "Highlight-only Case closed and reopened atSafe0. Case child was not entered.",
+    "classification": "Outside closed27.14 supported Case→child retention path. No regression or new reference policy inferred.",
+    "prior_contract": "docs/storage-pointer-timing-observations.json G11 and27.14 remain bounded to child-entry path. Unknown highlight-only reference behavior remains open."
+  },
+  "checks": {
+    "diagnostic_pointer_tests": 9,
+    "failures": 0,
+    "production_composition": "Previously verified4072 core tests and strict production Clippy/build on a723ec0. This evidence-only session does not claim a fresh full-suite run.",
+    "diagnostic_build": "Passed through scripts/cargo.py. Existing native executable identity/output reused.",
+    "schedule": "Full application launch and rendered selector/child/reopen succeeded without panic.",
+    "comment_review": "No production source comments changed. Temporary diagnostic added no comments; private file restored after trial."
+  },
+  "cleanup": {
+    "started_at_unix": 1793993556.2973802,
+    "trial_error": null,
+    "launch_status": {
+      "launched": true,
+      "pid": 24431
+    },
+    "account_offline": true,
+    "owned_pid_absent": true,
+    "database": "restored",
+    "user": "restored",
+    "errors": [],
+    "database_differences": [],
+    "pending": false,
+    "complete": true,
+    "finished_at_unix": 1793993558.461965
+  },
+  "independent_release": {
+    "database_scopes": 31,
+    "user_files": 38,
+    "database_equal": true,
+    "user_sha_mode_mtime_equal": true,
+    "pid_absent": true,
+    "ports_free": [
+      9538,
+      54379
+    ],
+    "account_offline": true
+  },
+  "remaining_acceptance": [
+    "First-emitted phase/dwell and consecutive emitted UV timing are uncorrelated in both traces.",
+    "Rapid close/reopen and arbitrary host rates remain open under parent27/27.7.",
+    "The factor4 native delayed samples match the static rule, not a new factor4 reference runtime comparison.",
+    "No new populated child, transfer, Options, Case-child retention or highlight-only reference acceptance.",
+    "Computed native settled geometry plus authored extents matches reference emitted coordinates; this is not a Present-correlated native draw trace."
+  ],
+  "evidence": {
+    "directory": "artifacts/storage-pointer-native-20261106",
+    "manifest": "artifacts/storage-pointer-native-20261106/evidence-manifest.json",
+    "manifest_sha256": "b4e65b76ceb28813e4736f5b438b1384794da4e88833840bb3a712a6e9fcbddb",
+    "files": 81,
+    "raw_boundary": "Screenshots, traces, fixtures and binary-derived layouts remain ignored; only this semantic verification document is committed."
+  }
+}
