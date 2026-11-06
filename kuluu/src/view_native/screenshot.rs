@@ -11,9 +11,33 @@ use bevy::window::{PrimaryWindow, WindowOccluded, WindowRef};
 
 use kuluu_render::snapshot::ToastEvent;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ScreenshotFeedback {
+    NotifyUser,
+    Quiet,
+}
+
 #[derive(Message, Debug, Clone)]
 pub struct ScreenshotRequest {
     pub path: PathBuf,
+    pub feedback: ScreenshotFeedback,
+}
+
+impl ScreenshotRequest {
+    pub fn user_requested(path: PathBuf) -> Self {
+        Self {
+            path,
+            feedback: ScreenshotFeedback::NotifyUser,
+        }
+    }
+
+    /// Automated capture must not add chat lines that change the captured layout.
+    pub fn automation(path: PathBuf) -> Self {
+        Self {
+            path,
+            feedback: ScreenshotFeedback::Quiet,
+        }
+    }
 }
 
 static DEFAULT_PATH_COUNTER: AtomicU32 = AtomicU32::new(0);
@@ -42,7 +66,7 @@ pub(crate) fn trigger_screenshot_from_socket(
     if seq != *last_seq {
         *last_seq = seq;
         let path = ctrl.screenshot_path().unwrap_or_else(next_default_path);
-        requests.write(ScreenshotRequest { path });
+        requests.write(ScreenshotRequest::automation(path));
     }
 }
 
@@ -182,9 +206,11 @@ pub fn process_screenshot_requests(
             commands
                 .spawn(Screenshot::primary_window())
                 .observe(save_to_disk(path));
-            toasts.write(ToastEvent::system(format!(
-                "/screenshot: capturing -> {display}"
-            )));
+            if req.feedback == ScreenshotFeedback::NotifyUser {
+                toasts.write(ToastEvent::system(format!(
+                    "/screenshot: capturing -> {display}"
+                )));
+            }
             continue;
         };
         // Phase 1: move the window's cameras to the image for the next frame.
@@ -219,9 +245,11 @@ pub fn process_screenshot_requests(
         } else {
             capture.waiting.push(path);
         }
-        toasts.write(ToastEvent::system(format!(
-            "/screenshot: capturing offscreen (window occluded) -> {display}"
-        )));
+        if req.feedback == ScreenshotFeedback::NotifyUser {
+            toasts.write(ToastEvent::system(format!(
+                "/screenshot: capturing offscreen (window occluded) -> {display}"
+            )));
+        }
     }
     if capture.restore.is_empty() {
         if let Some(entity) = capture.pinned_ui_camera.take() {
@@ -312,9 +340,8 @@ mod tests {
         let target = |app: &App| app.world().get::<RenderTarget>(camera).unwrap().clone();
         assert!(matches!(target(&app), RenderTarget::Window(_)));
 
-        app.world_mut().write_message(ScreenshotRequest {
-            path: "unused.png".into(),
-        });
+        app.world_mut()
+            .write_message(ScreenshotRequest::user_requested("unused.png".into()));
         app.update();
         assert!(
             matches!(target(&app), RenderTarget::Image(ref i) if i.scale_factor == 2.0),
@@ -349,9 +376,10 @@ mod tests {
         assert!(app.world().get::<IsDefaultUiCamera>(camera).is_none());
 
         app.world_mut().entity_mut(camera).insert(IsDefaultUiCamera);
-        app.world_mut().write_message(ScreenshotRequest {
-            path: "unused-explicit.png".into(),
-        });
+        app.world_mut()
+            .write_message(ScreenshotRequest::user_requested(
+                "unused-explicit.png".into(),
+            ));
         for _ in 0..3 {
             app.update();
         }
@@ -386,14 +414,12 @@ mod tests {
     #[test]
     fn consecutive_captures_preserve_implicit_ui_selection_until_final_restore() {
         let (mut app, camera) = parked_capture_app();
-        app.world_mut().write_message(ScreenshotRequest {
-            path: "unused-first.png".into(),
-        });
+        app.world_mut()
+            .write_message(ScreenshotRequest::user_requested("unused-first.png".into()));
         app.update();
         app.update();
-        app.world_mut().write_message(ScreenshotRequest {
-            path: "unused-next.png".into(),
-        });
+        app.world_mut()
+            .write_message(ScreenshotRequest::user_requested("unused-next.png".into()));
         app.update();
         assert_eq!(default_ui_camera(&mut app), Some(camera));
         assert!(matches!(
@@ -413,9 +439,10 @@ mod tests {
     #[test]
     fn selected_camera_despawn_drops_temporary_capture_ownership() {
         let (mut app, camera) = parked_capture_app();
-        app.world_mut().write_message(ScreenshotRequest {
-            path: "unused-despawn.png".into(),
-        });
+        app.world_mut()
+            .write_message(ScreenshotRequest::user_requested(
+                "unused-despawn.png".into(),
+            ));
         app.update();
         app.world_mut().entity_mut(camera).despawn();
         app.update();
@@ -424,6 +451,189 @@ mod tests {
         assert!(capture.restore.is_empty());
         assert!(capture.pinned_ui_camera.is_none());
         assert_eq!(default_ui_camera(&mut app), None);
+    }
+
+    #[test]
+    fn feedback_policy_preserves_visible_and_occluded_capture_pipeline() {
+        for occluded in [false, true] {
+            for feedback in [ScreenshotFeedback::Quiet, ScreenshotFeedback::NotifyUser] {
+                let mut app = App::new();
+                app.add_plugins(MinimalPlugins)
+                    .init_resource::<Assets<Image>>()
+                    .add_message::<ScreenshotRequest>()
+                    .add_message::<ToastEvent>()
+                    .add_message::<WindowOccluded>()
+                    .insert_resource(OccludedCapture {
+                        occluded,
+                        parked: false,
+                        ..default()
+                    })
+                    .add_systems(
+                        Update,
+                        (track_window_occlusion, process_screenshot_requests).chain(),
+                    );
+                app.world_mut().spawn((
+                    Window {
+                        resolution: bevy::window::WindowResolution::new(640, 400)
+                            .with_scale_factor_override(2.0),
+                        ..default()
+                    },
+                    PrimaryWindow,
+                ));
+                let camera = app
+                    .world_mut()
+                    .spawn((Camera::default(), RenderTarget::Window(WindowRef::Primary)))
+                    .id();
+                app.update();
+                let path = PathBuf::from("unused-feedback.png");
+                app.world_mut().write_message(ScreenshotRequest {
+                    path: path.clone(),
+                    feedback,
+                });
+                app.update();
+                let notices = app.world().resource::<Messages<ToastEvent>>();
+                let mut cursor = notices.get_cursor();
+                let text: Vec<_> = cursor
+                    .read(notices)
+                    .map(|event| event.line.text.clone())
+                    .collect();
+                let expected = if feedback == ScreenshotFeedback::Quiet {
+                    Vec::new()
+                } else if occluded {
+                    vec![
+                        "/screenshot: capturing offscreen (window occluded) -> unused-feedback.png"
+                            .to_owned(),
+                    ]
+                } else {
+                    vec!["/screenshot: capturing -> unused-feedback.png".to_owned()]
+                };
+                assert_eq!(text, expected);
+                if occluded {
+                    let capture = app.world().resource::<OccludedCapture>();
+                    assert_eq!(capture.waiting, [path]);
+                    assert!(
+                        matches!(app.world().get::<RenderTarget>(camera), Some(RenderTarget::Image(target)) if target.scale_factor == 2.0)
+                    );
+                    assert!(app.world().get::<IsDefaultUiCamera>(camera).is_some());
+                }
+                for _ in 0..2 {
+                    app.update();
+                    assert_eq!(
+                        cursor
+                            .read(app.world().resource::<Messages<ToastEvent>>())
+                            .count(),
+                        0
+                    );
+                }
+                let captures: Vec<_> = app
+                    .world_mut()
+                    .query::<&Screenshot>()
+                    .iter(app.world())
+                    .map(|shot| shot.0.clone())
+                    .collect();
+                assert_eq!(captures.len(), 1);
+                if occluded {
+                    assert!(
+                        matches!(&captures[0], RenderTarget::Image(target) if target.scale_factor == 2.0)
+                    );
+                    assert!(app.world().resource::<OccludedCapture>().waiting.is_empty());
+                    assert!(app.world().resource::<OccludedCapture>().restore.is_empty());
+                    assert!(app.world().get::<IsDefaultUiCamera>(camera).is_none());
+                } else {
+                    assert!(matches!(
+                        &captures[0],
+                        RenderTarget::Window(WindowRef::Primary)
+                    ));
+                }
+                assert!(matches!(
+                    app.world().get::<RenderTarget>(camera),
+                    Some(RenderTarget::Window(WindowRef::Primary))
+                ));
+                assert_eq!(default_ui_camera(&mut app), Some(camera));
+            }
+        }
+    }
+
+    #[test]
+    fn mixed_occluded_batch_notifies_only_user_request_and_captures_both() {
+        let (mut app, camera) = parked_capture_app();
+        app.world_mut()
+            .write_message(ScreenshotRequest::automation("unused-quiet.png".into()));
+        app.world_mut()
+            .write_message(ScreenshotRequest::user_requested("unused-user.png".into()));
+        app.update();
+        let notices = app.world().resource::<Messages<ToastEvent>>();
+        let mut cursor = notices.get_cursor();
+        let text: Vec<_> = cursor
+            .read(notices)
+            .map(|event| event.line.text.clone())
+            .collect();
+        assert_eq!(
+            text,
+            ["/screenshot: capturing offscreen (window occluded) -> unused-user.png"]
+        );
+        assert_eq!(
+            app.world().resource::<OccludedCapture>().waiting,
+            [
+                PathBuf::from("unused-quiet.png"),
+                PathBuf::from("unused-user.png")
+            ]
+        );
+        app.update();
+        assert_eq!(
+            app.world_mut()
+                .query::<&Screenshot>()
+                .iter(app.world())
+                .count(),
+            2
+        );
+        app.update();
+        assert!(matches!(
+            app.world().get::<RenderTarget>(camera),
+            Some(RenderTarget::Window(WindowRef::Primary))
+        ));
+        assert!(app.world().get::<IsDefaultUiCamera>(camera).is_none());
+    }
+
+    #[test]
+    fn socket_capture_sequence_emits_quiet_requests_with_explicit_and_default_paths() {
+        let control = kuluu_session::debug_control::DebugControl::new_shared();
+        let mut app = App::new();
+        app.add_message::<ScreenshotRequest>()
+            .insert_resource(super::super::DebugControlHandle(control.clone()))
+            .add_systems(Update, trigger_screenshot_from_socket);
+        control
+            .lock()
+            .unwrap()
+            .request_screenshot(Some("socket.png".into()));
+        app.update();
+        let messages = app.world().resource::<Messages<ScreenshotRequest>>();
+        let mut cursor = messages.get_cursor();
+        let requests: Vec<_> = cursor.read(messages).collect();
+        assert_eq!(requests.len(), 1);
+        assert_eq!(requests[0].path, PathBuf::from("socket.png"));
+        assert_eq!(requests[0].feedback, ScreenshotFeedback::Quiet);
+        app.update();
+        assert_eq!(
+            cursor
+                .read(app.world().resource::<Messages<ScreenshotRequest>>())
+                .count(),
+            0
+        );
+        control.lock().unwrap().request_screenshot(None);
+        app.update();
+        let requests: Vec<_> = cursor
+            .read(app.world().resource::<Messages<ScreenshotRequest>>())
+            .collect();
+        assert_eq!(requests.len(), 1);
+        assert_eq!(requests[0].feedback, ScreenshotFeedback::Quiet);
+        assert!(requests[0]
+            .path
+            .file_name()
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .starts_with("screenshot-"));
     }
 
     #[test]

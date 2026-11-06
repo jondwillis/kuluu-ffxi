@@ -339,9 +339,12 @@ mod tests {
                 Update,
                 |mut shots: MessageWriter<screenshot::ScreenshotRequest>,
                  mut heights: MessageWriter<debug_heights::DebugHeightsRequest>| {
-                    shots.write(screenshot::ScreenshotRequest {
-                        path: "unused.png".into(),
-                    });
+                    shots.write(screenshot::ScreenshotRequest::user_requested(
+                        "unused.png".into(),
+                    ));
+                    shots.write(screenshot::ScreenshotRequest::automation(
+                        "unused-quiet.png".into(),
+                    ));
                     heights.write(debug_heights::DebugHeightsRequest);
                 },
             );
@@ -365,7 +368,22 @@ mod tests {
             app.world()
                 .resource::<Messages<screenshot::ScreenshotRequest>>()
                 .len(),
-            1
+            2
+        );
+        let messages = app
+            .world()
+            .resource::<Messages<screenshot::ScreenshotRequest>>();
+        let mut cursor = messages.get_cursor();
+        let policies: Vec<_> = cursor
+            .read(messages)
+            .map(|request| request.feedback)
+            .collect();
+        assert_eq!(
+            policies,
+            [
+                screenshot::ScreenshotFeedback::NotifyUser,
+                screenshot::ScreenshotFeedback::Quiet
+            ]
         );
     }
 }

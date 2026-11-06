@@ -672,9 +672,9 @@ pub fn handle_input_system(
         if just(Action::Screenshot) {
             hud_capture
                 .screenshot
-                .write(super::screenshot::ScreenshotRequest {
-                    path: super::screenshot::next_default_path(),
-                });
+                .write(super::screenshot::ScreenshotRequest::user_requested(
+                    super::screenshot::next_default_path(),
+                ));
         }
     }
 

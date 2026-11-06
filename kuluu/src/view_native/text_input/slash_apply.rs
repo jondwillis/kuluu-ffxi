@@ -203,7 +203,7 @@ pub(super) fn apply_slash_outcome(
                 .unwrap_or_else(crate::view_native::screenshot::next_default_path);
             slash_writers
                 .screenshot
-                .write(crate::view_native::screenshot::ScreenshotRequest { path: resolved });
+                .write(crate::view_native::screenshot::ScreenshotRequest::user_requested(resolved));
         }
         SlashOutcome::PlayBgm { track_id } => {
             slash_writers
@@ -1335,5 +1335,62 @@ mod reqlogout_ack_tests {
             text: "hi".into(),
         };
         assert!(reqlogout_ack_text(&other).is_none());
+    }
+}
+
+#[cfg(test)]
+mod screenshot_feedback_tests {
+    use super::*;
+    use crate::view_native::screenshot::{ScreenshotFeedback, ScreenshotRequest};
+    use crate::view_native::{text_input::ChatInputPlugin, AppPhase};
+
+    #[test]
+    fn chat_screenshot_submit_retains_user_feedback_and_submits_no_game_command() {
+        for explicit in [false, true] {
+            let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+            let mut app = super::super::cs_input_lock_tests::gate_app(tx);
+            app.insert_resource(InputMode::World)
+                .add_plugins(bevy::state::app::StatesPlugin)
+                .init_state::<AppPhase>()
+                .add_plugins(ChatInputPlugin);
+            app.world_mut()
+                .resource_mut::<NextState<AppPhase>>()
+                .set(AppPhase::InGame);
+            app.update();
+            let command = if explicit {
+                "//screenshot manual.png"
+            } else {
+                "//screenshot"
+            };
+            app.insert_resource(InputMode::Chat(ChatBuffer::with_prefix(command)));
+            app.world_mut()
+                .resource_mut::<Messages<KeyboardInput>>()
+                .write(KeyboardInput {
+                    key_code: KeyCode::Enter,
+                    logical_key: Key::Enter,
+                    state: ButtonState::Pressed,
+                    text: None,
+                    repeat: false,
+                    window: Entity::PLACEHOLDER,
+                });
+            app.update();
+            let messages = app.world().resource::<Messages<ScreenshotRequest>>();
+            let mut cursor = messages.get_cursor();
+            let requests: Vec<_> = cursor.read(messages).collect();
+            assert_eq!(requests.len(), 1);
+            assert_eq!(requests[0].feedback, ScreenshotFeedback::NotifyUser);
+            if explicit {
+                assert_eq!(requests[0].path, std::path::PathBuf::from("manual.png"));
+            } else {
+                let name = requests[0].path.file_name().unwrap().to_str().unwrap();
+                assert!(name.starts_with("screenshot-") && name.ends_with(".png"));
+            }
+            assert!(matches!(
+                app.world().resource::<InputMode>(),
+                InputMode::World
+            ));
+            assert!(app.world().resource::<SceneState>().local_toasts.is_empty());
+            assert!(rx.try_recv().is_err());
+        }
     }
 }

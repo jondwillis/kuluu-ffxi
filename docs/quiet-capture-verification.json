@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.14",
+  "classification": "Independent native host capture correction. No original screenshot behavior counterpart or catalogue-layout fidelity claim.",
+  "reproduction": "Automated screenshot success notices grow chat in provider-root-ownership and mount-catalog-receipt artifacts.",
+  "behavior": {
+    "automation": "Debug control socket and key-drive screenshots use Quiet feedback. Both visible and occluded capture paths save without writing success ToastEvent chat lines.",
+    "manual": "PrintScreen Action and developer //screenshot use NotifyUser feedback. Existing success text is retained.",
+    "unchanged_contracts": "Capture pipeline, file paths, save errors/logging, occluded retarget/DPI/default-UI-camera pin and restore, modal/input and command ownership."
+  },
+  "architecture": "Existing CaptureFacilitiesPlugin remains the sole capture owner; typed per-request feedback policy. No new feature hook or camera owner.",
+  "identity": {
+    "source_manifest": "artifacts/quiet-capture-20261106/checkpoint-1.json",
+    "committed_source_base": "4c25a15",
+    "binary_sha256": "23e12cc7eff261265b71a6e3ac42113dea148e8f67d865796a4f73620559e9ee",
+    "native_pid": 58379,
+    "viewport_logical": [
+      1280,
+      720
+    ],
+    "physical_capture": [
+      2560,
+      1440
+    ],
+    "settings": "Muted, baseline menu profile, October original game assets, Minimum graphics,30FPS,render1/UI1. Effective graphics and server image identities sealed in provenance."
+  },
+  "checks": {
+    "native_tests_passed": 990,
+    "renderer_tests_passed": 2017,
+    "renderer_tests_ignored": 16,
+    "production_clippy": "Passed -D warnings for kuluu/kuluu-render lib/bins with native-window/debug-menu.",
+    "build": "Passed native-window/debug-menu build.",
+    "coverage": "Visible/occluded feedback matrix; mixed requests; socket explicit/default paths and sequence; automation key-drive, manual input and actual //screenshot parser; feature omission.",
+    "comment_review": "Own changed comments reviewed against docs/comment-policy.md; rationale remains accurate and useful."
+  },
+  "live": {
+    "case": "artifacts/quiet-capture-20261106/native-quiet-capture-v1",
+    "steps": 12,
+    "errors": 0,
+    "quiet_frames": [
+      "00-readability-world.png",
+      "01-quiet-world-a.png",
+      "02-quiet-world-b.png",
+      "03-quiet-world-c.png"
+    ],
+    "observed": "Four successive World captures have no screenshot notice or visible chat panel. Manual-short-feedback.png and07-manual-short-feedback.png show the retained yellow success notice.08-manual-chat-visible.png preserves the same manual notice without an automated-capture notice. Later quiet frames return to idle without capture-driven growth. Root visually reviewed these complete PNGs.",
+    "manual_commands": [
+      "//screenshot <case>/manual-feedback.png",
+      "//screenshot /tmp/quiet14-user.png"
+    ],
+    "long_path_limit": "First long manual path wraps; its saved frame shows only the last wrapped line. The shorter second command independently verifies the complete manual notice.",
+    "scope_limit": "Labels10/11 say commands but the actual screenshots show World; no Commands-menu transition or menu geometry acceptance is claimed. Enter during World selected a nearby Wild Rabbit; no attack/cast was submitted.",
+    "pixels": "No full-scene equality claim: world and time animate. Inspection is scoped to capture feedback and chat presentation."
+  },
+  "cleanup": {
+    "normal_exit": 0,
+    "exact_pid_absent": true,
+    "account_offline": true,
+    "database_tables_exactly_restored": 31,
+    "USER_files_exactly_restored": 38,
+    "errors": []
+  },
+  "evidence": {
+    "path": "artifacts/quiet-capture-20261106/evidence-manifest.json",
+    "sha256": "54f6842380067a217fef1acaa81744aec73aa80da1a05bb42f39f52698f321e2"
+  }
+}

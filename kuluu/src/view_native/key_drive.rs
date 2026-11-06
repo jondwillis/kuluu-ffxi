@@ -335,7 +335,7 @@ pub fn key_drive_system(
         match msg {
             KeyMsg::Screenshot(path) => {
                 if let Some(requests) = controls.captures.as_mut() {
-                    requests.write(super::screenshot::ScreenshotRequest { path });
+                    requests.write(super::screenshot::ScreenshotRequest::automation(path));
                 }
             }
             KeyMsg::Close => {
@@ -646,6 +646,14 @@ mod tests {
                     app.world().resource::<Messages<ScreenshotRequest>>().len(),
                     usize::from(expected_target.is_none()),
                 );
+                let captures = app.world().resource::<Messages<ScreenshotRequest>>();
+                let mut cursor = captures.get_cursor();
+                for request in cursor.read(captures) {
+                    assert_eq!(
+                        request.feedback,
+                        super::super::screenshot::ScreenshotFeedback::NotifyUser
+                    );
+                }
                 app.world_mut()
                     .resource_mut::<Messages<ScreenshotRequest>>()
                     .clear();
@@ -910,6 +918,10 @@ mod host_control_tests {
         let requests: Vec<_> = cursor.read(captures).collect();
         assert_eq!(requests.len(), 1);
         assert_eq!(requests[0].path, PathBuf::from("frame.png"));
+        assert_eq!(
+            requests[0].feedback,
+            super::super::screenshot::ScreenshotFeedback::Quiet
+        );
         assert_eq!(
             app.world()
                 .resource::<Messages<WindowCloseRequested>>()
