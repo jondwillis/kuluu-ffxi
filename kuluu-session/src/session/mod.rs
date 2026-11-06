@@ -20,7 +20,9 @@ use ffxi_dat::sysmes::{self, MesBasicDat};
 
 mod codec;
 mod key_items;
+mod spell_recasts;
 mod treasure;
+use spell_recasts::{ReceivedSpellRecasts, SpellMetadata};
 
 pub(crate) use codec::*;
 pub use codec::{
@@ -319,16 +321,16 @@ pub async fn run(
 
     // The spell DAT (ROM/118/114.DAT) is zone-invariant: load it once off the
     // runtime instead of re-reading it on every zone change inside the loop.
-    let spell_table: Option<std::sync::Arc<ffxi_dat::spell_info::SpellTable>> =
-        match cfg.dat_root.clone() {
-            Some(root) => tokio::task::spawn_blocking(move || {
-                ffxi_dat::spell_info::SpellTable::open_from_root(&root)
-            })
-            .await
-            .ok()
-            .map(std::sync::Arc::new),
-            None => None,
-        };
+    let (spell_table, spell_metadata) = match cfg.dat_root.clone() {
+        Some(root) => tokio::task::spawn_blocking(move || {
+            let legacy =
+                std::sync::Arc::new(ffxi_dat::spell_info::SpellTable::open_from_root(&root));
+            (Some(legacy), SpellMetadata::open(&root))
+        })
+        .await
+        .unwrap_or((None, SpellMetadata::Missing)),
+        None => (None, SpellMetadata::Missing),
+    };
 
     let mut pending_key_items_seen = key_items::PendingKeyItemsSeen::new(resolved_char_id);
     let mut spawn_fallback: Option<Vec3> = None;
@@ -348,6 +350,7 @@ pub async fn run(
             &mut cmd_rx,
             &event_tx,
             spell_table.clone(),
+            spell_metadata.clone(),
             &mut pending_key_items_seen,
         )
         .await?;
@@ -407,6 +410,7 @@ async fn run_map_session(
     cmd_rx: &mut mpsc::Receiver<AgentCommand>,
     event_tx: &EventSender,
     spell_table: Option<std::sync::Arc<ffxi_dat::spell_info::SpellTable>>,
+    spell_metadata: SpellMetadata,
     pending_key_items_seen: &mut key_items::PendingKeyItemsSeen,
 ) -> Result<MapOutcome> {
     map.send_bootstrap(bootstrap).await?;
@@ -484,6 +488,8 @@ async fn run_map_session(
     let mut mog = SelfMogState::default();
 
     let mut flood_shop = ShopSession::default();
+    let mut spell_recasts =
+        ReceivedSpellRecasts::new(bootstrap.char_id, spell_metadata, event_tx.clone());
 
     let mut flood_zone_messages: Vec<(u16, Vec<u8>)> = Vec::new();
     let self_login_received = drain_zone_flood(
@@ -517,6 +523,7 @@ async fn run_map_session(
         &mut flood_in_mog_house,
         &mut mog,
         &mut flood_shop,
+        &mut spell_recasts,
         spawn_fallback,
         &mut flood_zone_messages,
     )
@@ -592,6 +599,7 @@ async fn run_map_session(
                 &mut flood_in_mog_house,
                 &mut mog,
                 &mut flood_shop,
+                &mut spell_recasts,
                 spawn_fallback,
                 &mut flood_zone_messages,
             )
@@ -717,6 +725,7 @@ async fn run_map_session(
         mog,
         flood_zone_messages,
         spell_table,
+        spell_recasts,
         crate::search_client::SearchEndpoint {
             host: cfg.server.clone(),
             port: cfg.search_port,
@@ -787,6 +796,7 @@ async fn drain_zone_flood(
     was_in_mog_house: &mut bool,
     mog: &mut SelfMogState,
     shop: &mut ShopSession,
+    spell_recasts: &mut ReceivedSpellRecasts,
     zoneline_spawn_fallback: Option<Vec3>,
     flood_zone_messages: &mut Vec<(u16, Vec<u8>)>,
 ) -> bool {
@@ -847,6 +857,7 @@ async fn drain_zone_flood(
                         was_in_mog_house,
                         mog,
                         shop,
+                        spell_recasts,
                         zoneline_spawn_fallback,
                     );
                 }
@@ -1001,6 +1012,7 @@ fn handle_sub_packet(
 
     shop: &mut ShopSession,
 
+    spell_recasts: &mut ReceivedSpellRecasts,
     zoneline_spawn_fallback: Option<Vec3>,
 ) {
     use ffxi_proto::map::s2c;
@@ -1069,6 +1081,7 @@ fn handle_sub_packet(
                     mog_zone_flag: mog.mog_zone_flag,
                 });
 
+                spell_recasts.login(login.unique_no, login.zone_no, std::time::Instant::now());
                 if login.unique_no != 0 && login.unique_no == self_char_id {
                     if let Some(form_word) = login.self_login_form {
                         let _ = event_tx.send(AgentEvent::SelfLoginFormReceived {
@@ -1233,7 +1246,9 @@ fn handle_sub_packet(
                 if decode::PosHead::is_entity_despawn(op, sub.data) {
                     claim_cache.remove(&head.unique_no);
                     let _ = event_tx.send(AgentEvent::EntityRemoved { id: head.unique_no });
-
+                    if head.unique_no == self_char_id {
+                        spell_recasts.invalidate(std::time::Instant::now());
+                    }
                     return;
                 }
                 let kind = if op == s2c::CHAR_PC {
@@ -1635,6 +1650,13 @@ fn handle_sub_packet(
                     animation: h.animation,
                     outcome: h.first_outcome,
                 });
+                spell_recasts.finish(
+                    h.actor_id,
+                    h.action_kind,
+                    h.action_id,
+                    h.info,
+                    std::time::Instant::now(),
+                );
             }
             for line in decode_battle2_action(sub.data, name_cache, kind_cache, mes_basic.table()) {
                 let _ = event_tx.send(AgentEvent::ChatLine { line });
@@ -1714,6 +1736,7 @@ fn handle_sub_packet(
                 if cs.unique_no == self_char_id {
                     if self_char_id != 0 {
                         if let Some(effects) = cs.self_effects {
+                            spell_recasts.effects(cs.unique_no, effects);
                             let _ = event_tx.send(AgentEvent::SelfStatusEffectsReceived {
                                 char_id: cs.unique_no,
                                 effects,
@@ -2871,6 +2894,7 @@ async fn keepalive_loop(
     mut mog: SelfMogState,
     flood_zone_messages: Vec<(u16, Vec<u8>)>,
     spell_table: Option<std::sync::Arc<ffxi_dat::spell_info::SpellTable>>,
+    mut spell_recasts: ReceivedSpellRecasts,
     // The search server listens beside the auth/lobby ports on
     // session::Config::server, not on the per-zone map address.
     search_endpoint: crate::search_client::SearchEndpoint,
@@ -2991,11 +3015,6 @@ async fn keepalive_loop(
     let mut cast_in_flight: Option<CastInFlight> = None;
 
     let mut shop_session = ShopSession::default();
-
-    // This native throttle uses scraped base recastTime after a successful outgoing cast send.
-    // Received action durations and status-effect overrides currently leave this map unchanged.
-    let mut spell_recast_until: std::collections::HashMap<u16, std::time::Instant> =
-        std::collections::HashMap::new();
 
     loop {
         tokio::select! {
@@ -3493,22 +3512,14 @@ async fn keepalive_loop(
                                 }
                             }
                         }
-                        // Reject a spell still on its client-tracked recast (LSB
-                        // never sends magic recasts, so the client owns the timer).
+                        // Outgoing throttling does not publish Next. Received counters and local reset defaults retain separate provenance.
                         if let crate::state::ActionKind::CastMagic { spell_id, .. } = &kind {
-                            if let Some(&until) = spell_recast_until.get(&(*spell_id as u16)) {
-                                if std::time::Instant::now() < until {
-                                    let _ = event_tx.send(AgentEvent::ChatLine {
-                                        line: ChatLine {
-                                            spans: Vec::new(),
-                                            channel: ChatChannel::System,
-                                            sender: "<client>".into(),
-                                            text: "Unable to cast spells at this time.".into(),
-                                            server_ts: 0,
-                                        },
-                                    });
-                                    continue;
-                                }
+                            if spell_recasts.blocks_send(*spell_id as u16, std::time::Instant::now()).is_some() {
+                                let _ = event_tx.send(AgentEvent::ChatLine { line: ChatLine {
+                                    spans: Vec::new(), channel: ChatChannel::System, sender: "<client>".into(),
+                                    text: "Unable to cast spells at this time.".into(), server_ts: 0,
+                                }});
+                                continue;
                             }
                         }
                         let payload = match build_subpacket_action(
@@ -3549,17 +3560,10 @@ async fn keepalive_loop(
                                 let _ = event_tx.send(AgentEvent::DeathMenuUpdated { offer: None });
                             }
                             let now = std::time::Instant::now();
-                            // Start the client-side recast clock for a spell.
+                            // Preserve the legacy outbound throttle without publishing it as a received counter.
                             if let crate::state::ActionKind::CastMagic { spell_id, .. } = &kind {
-                                if let Some(rms) = ffxi_vocab::cast_time::spell_recast_time_ms(
-                                    *spell_id as u16,
-                                ) {
-                                    if rms > 0 {
-                                        spell_recast_until.insert(
-                                            *spell_id as u16,
-                                            now + std::time::Duration::from_millis(u64::from(rms)),
-                                        );
-                                    }
+                                if let Some(milliseconds) = ffxi_vocab::cast_time::spell_recast_time_ms(*spell_id as u16) {
+                                    spell_recasts.outgoing(*spell_id as u16, milliseconds, now);
                                 }
                             }
                             // The re-issue gate is optimistic (it guards our own
@@ -4677,6 +4681,7 @@ async fn keepalive_loop(
                 }
             }
             _ = tick.tick() => {
+                spell_recasts.publish(std::time::Instant::now());
                 // A Query without a reply fails visibly instead of pending forever.
                 let (expired, next) = recipient_lookup.expire(std::time::Instant::now());
                 if let Some(name) = expired {
@@ -5494,6 +5499,7 @@ async fn keepalive_loop(
                                 &mut self_in_mog_house,
                                 &mut mog,
                                 &mut shop_session,
+                                &mut spell_recasts,
                                 None,
                             );
 
@@ -5694,6 +5700,10 @@ pub async fn run_event_folder(
             let vitals_ready = s.self_vitals_ready;
             let status_receipt = s.received_self_server_status;
             let mode_receipts = (s.received_self_login_form, s.received_clistatus_main_job);
+            let recast_version = s
+                .spell_recasts
+                .as_ref()
+                .map(|value| (value.epoch, value.revision));
             let effects_receipt = s.received_self_status_effects;
             let changed = s.apply_event(&event);
             if changed {
@@ -5702,7 +5712,11 @@ pub async fn run_event_folder(
                     || vitals_ready != s.self_vitals_ready
                     || status_receipt != s.received_self_server_status
                     || mode_receipts != (s.received_self_login_form, s.received_clistatus_main_job)
-                    || effects_receipt != s.received_self_status_effects;
+                    || effects_receipt != s.received_self_status_effects
+                    || recast_version
+                        != s.spell_recasts
+                            .as_ref()
+                            .map(|value| (value.epoch, value.revision));
                 let (upserts, removals) = s.take_pending_entities();
                 if !upserts.is_empty() || !removals.is_empty() || other_changed {
                     let _ = changes_tx.send(crate::state::EntityChanges {
@@ -6171,6 +6185,8 @@ impl<'a> BattleBitReader<'a> {
 #[derive(Debug, Clone, Copy)]
 pub struct Battle2Header {
     pub actor_id: u32,
+    /// None preserves a truncated header distinction; zero is a complete received value.
+    pub info: Option<u32>,
     pub action_id: u32,
     pub action_kind: u8,
     pub primary_target_id: Option<u32>,
@@ -6245,7 +6261,7 @@ pub fn decode_battle2_header(data: &[u8]) -> Option<Battle2Header> {
     let _res_sum = br.read(4)?;
     let action_kind = br.read(4)? as u8;
     let action_id = br.read(32)? as u32;
-    let _info = br.read(32);
+    let info = br.read(32).map(|value| value as u32);
     // LSB rounds the packet to a 4-byte size (basic.h setSize), so a target carrying no results can
     // end the body before these trailing reads. Degrade to "no target" rather than dropping the
     // whole action — the sibling decode_battle2_action tolerates the same short payload.
@@ -6280,6 +6296,7 @@ pub fn decode_battle2_header(data: &[u8]) -> Option<Battle2Header> {
         });
     Some(Battle2Header {
         actor_id,
+        info,
         action_id,
         action_kind,
         primary_target_id,

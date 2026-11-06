@@ -2812,6 +2812,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::FishingServerPhase { .. } => (),
         AgentEvent::SelfServerStatus { .. } => (),
         AgentEvent::SelfStatusEffectsReceived { .. } => (),
+        AgentEvent::SpellRecastsUpdated { .. } => (),
         AgentEvent::SelfLoginFormReceived { .. } => (),
         AgentEvent::SelfCliStatusMainJobReceived { .. } => (),
         AgentEvent::CsMountArmed { .. } => (),
@@ -4610,4 +4611,144 @@ fn genuine_effect_receipt_survives_legacy_mount_status_suppression() {
         ffxi_proto::decode::animation::MOUNT
     );
     assert_eq!(state.received_self_status_effects, Some([None; 32]));
+}
+
+fn recast_update(epoch: u64, revision: u64) -> AgentEvent {
+    AgentEvent::SpellRecastsUpdated {
+        update: kuluu_snapshot::SpellRecastUpdate {
+            actor_id: 7,
+            epoch,
+            revision,
+            projection: Some(kuluu_snapshot::SpellRecastSnapshot {
+                actor_id: 7,
+                zone_id: 100,
+                epoch,
+                revision,
+                source: kuluu_snapshot::SpellRecastSource::QualifiedOriginalCatalog,
+                entries: vec![kuluu_snapshot::SpellRecastEntry {
+                    spell_id: 1,
+                    state: kuluu_snapshot::SpellRecastState::Received {
+                        next_seconds: 5,
+                        basis: kuluu_snapshot::SpellRecastBasis::ReceivedDuration,
+                    },
+                }],
+            }),
+        },
+    }
+}
+
+#[test]
+fn recast_projection_is_versioned_qualified_and_directly_adapted() {
+    let mut state = SessionState {
+        char_id: Some(7),
+        zone_id: Some(100),
+        stage: Stage::InZone,
+        ..Default::default()
+    };
+    assert!(state.apply_event(&recast_update(10, 1)));
+    assert!(!state.apply_event(&recast_update(10, 1)));
+    assert!(!state.apply_event(&recast_update(9, 99)));
+    let expected = state.spell_recasts.clone();
+    assert_eq!(
+        crate::wire_translate::state_to_snapshot(&state).spell_recasts,
+        expected
+    );
+    for mismatch in 0..5 {
+        let AgentEvent::SpellRecastsUpdated { mut update } = recast_update(10, 2) else {
+            unreachable!()
+        };
+        match mismatch {
+            0 => update.actor_id = 8,
+            1 => update.projection.as_mut().unwrap().actor_id = 8,
+            2 => update.projection.as_mut().unwrap().zone_id = 101,
+            3 => update.projection.as_mut().unwrap().epoch = 11,
+            _ => update.projection.as_mut().unwrap().revision = 3,
+        }
+        assert!(!state.apply_event(&AgentEvent::SpellRecastsUpdated { update }));
+        assert_eq!(state.spell_recasts, expected);
+    }
+    assert!(state.apply_event(&recast_update(10, 2)));
+    let mut json = serde_json::to_value(SessionState::default()).unwrap();
+    json.as_object_mut().unwrap().remove("spell_recasts");
+    assert!(serde_json::from_value::<SessionState>(json)
+        .unwrap()
+        .spell_recasts
+        .is_none());
+}
+
+#[test]
+fn recast_context_loss_keeps_stale_epoch_rejected_and_snapshot_replay_preserves() {
+    let seed = SessionState {
+        account_id: Some(1003),
+        char_id: Some(7),
+        zone_id: Some(100),
+        stage: Stage::InZone,
+        ..Default::default()
+    };
+    let mut live = seed.clone();
+    live.apply_event(&recast_update(10, 1));
+    for event in [
+        AgentEvent::Connected {
+            account_id: 0,
+            char_id: 7,
+            character: "Self".into(),
+            zone_id: 100,
+        },
+        AgentEvent::StageChanged {
+            stage: Stage::InZone,
+        },
+        AgentEvent::EntityRemoved { id: 8 },
+    ] {
+        live.apply_event(&event);
+        assert!(live.spell_recasts.is_some());
+    }
+    for event in [
+        AgentEvent::EntityRemoved { id: 7 },
+        AgentEvent::ZoneChanged {
+            from: Some(100),
+            to: 100,
+            myroom: None,
+            mog_zone_flag: false,
+        },
+        AgentEvent::StageChanged {
+            stage: Stage::Zoning,
+        },
+        AgentEvent::StageChanged {
+            stage: Stage::MapBootstrap,
+        },
+        AgentEvent::StageChanged { stage: Stage::Idle },
+        AgentEvent::StageChanged {
+            stage: Stage::Authenticating,
+        },
+        AgentEvent::StageChanged {
+            stage: Stage::LobbyHandshake,
+        },
+        AgentEvent::StageChanged {
+            stage: Stage::Disconnected,
+        },
+        AgentEvent::Disconnected {
+            reason: "test".into(),
+        },
+        AgentEvent::Connected {
+            account_id: 1004,
+            char_id: 7,
+            character: "Self".into(),
+            zone_id: 100,
+        },
+        AgentEvent::Connected {
+            account_id: 0,
+            char_id: 8,
+            character: "Other".into(),
+            zone_id: 100,
+        },
+    ] {
+        let mut state = live.clone();
+        state.apply_event(&event);
+        assert!(state.spell_recasts.is_none(), "{event:?}");
+        state.char_id = Some(7);
+        state.zone_id = Some(100);
+        state.stage = Stage::InZone;
+        assert!(!state.apply_event(&recast_update(10, 999)));
+        assert!(state.apply_event(&recast_update(11, 1)));
+    }
 }

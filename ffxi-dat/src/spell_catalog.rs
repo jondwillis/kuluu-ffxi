@@ -128,13 +128,16 @@ impl OriginalSpellCatalog {
         })
     }
 
+    /// Returns the complete record from the qualified metadata asset, without learned or use permission.
+    pub fn metadata(&self, id: SpellId) -> Result<&SpellStatic, SpellCatalogLookupError> {
+        self.metadata
+            .get(&id.0)
+            .ok_or(SpellCatalogLookupError::MissingMetadata(id))
+    }
+
     /// Reserved ID zero lacks metadata even when its text slot exists. Literal entries remain unchanged.
     pub fn entry(&self, id: SpellId) -> Result<SpellCatalogEntry<'_>, SpellCatalogLookupError> {
-        let metadata = self
-            .metadata
-            .get(&id.0)
-            .copied()
-            .ok_or(SpellCatalogLookupError::MissingMetadata(id))?;
+        let metadata = self.metadata(id)?;
         let name = self
             .names
             .get(id.0)
@@ -310,8 +313,8 @@ mod tests {
         }
         assert_eq!(
             (
-                catalog.metadata[&2].cast_time_ms,
-                catalog.metadata[&2].recast_ms
+                catalog.metadata(SpellId(2)).unwrap().cast_time_ms,
+                catalog.metadata(SpellId(2)).unwrap().recast_ms
             ),
             (2000, 5000)
         );

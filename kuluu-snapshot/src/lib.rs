@@ -126,7 +126,8 @@ use serde::{Deserialize, Serialize};
 // v56: Optional dedicated advertised MountID catalog.
 // v57: Independent optional LOGIN self word and CLISTATUS main-job receipts.
 // v58: Optional ordered genuine CHAR_STATUS self-effect slots.
-pub const PROTOCOL_VERSION: u32 = 58;
+// v59: Versioned sampled spell recasts, separate from provisional outgoing throttling.
+pub const PROTOCOL_VERSION: u32 = 59;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1172,6 +1173,94 @@ pub struct SceneSnapshot {
     /// Outer None is unknown; each inner None is an empty slot, independent from status icons.
     #[serde(default)]
     pub received_self_status_effects: Option<[Option<u16>; 32]>,
+
+    /// Sampled counters from the serial session owner. UI must not run a second countdown.
+    /// Zero is a counter value, not current casting permission or received readiness.
+    #[serde(default)]
+    pub spell_recasts: Option<SpellRecastSnapshot>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum SpellRecastSource {
+    QualifiedOriginalCatalog,
+    MissingSource,
+    RejectedSource,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum SpellRecastUnavailable {
+    MissingMetadata,
+    MissingEffects,
+    MissingDuration,
+    UnsupportedDuration,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum SpellRecastBasis {
+    ReceivedDuration,
+    MetadataFallback,
+    EffectOverride,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum SpellRecastState {
+    LocalResetZero,
+    Received {
+        next_seconds: u16,
+        basis: SpellRecastBasis,
+    },
+    Unavailable(SpellRecastUnavailable),
+}
+
+impl SpellRecastState {
+    pub fn next_seconds(self) -> Option<u16> {
+        match self {
+            Self::LocalResetZero => Some(0),
+            Self::Received { next_seconds, .. } => Some(next_seconds),
+            Self::Unavailable(_) => None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SpellRecastEntry {
+    pub spell_id: u16,
+    pub state: SpellRecastState,
+}
+
+/// Native current-zone policy; reset zeros are local defaults, without original lifecycle equivalence.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SpellRecastSnapshot {
+    pub actor_id: u32,
+    pub zone_id: u16,
+    pub epoch: u64,
+    pub revision: u64,
+    /// Qualifies the exact spell assets only, not the whole installation.
+    pub source: SpellRecastSource,
+    /// Sparse replacements; qualified metadata-backed absent entries have a local reset zero.
+    pub entries: Vec<SpellRecastEntry>,
+}
+
+impl SpellRecastSnapshot {
+    pub fn state(&self, spell_id: u16) -> SpellRecastState {
+        if self.source != SpellRecastSource::QualifiedOriginalCatalog
+            || !(1..=1023).contains(&spell_id)
+        {
+            return SpellRecastState::Unavailable(SpellRecastUnavailable::MissingMetadata);
+        }
+        self.entries
+            .iter()
+            .find(|entry| entry.spell_id == spell_id)
+            .map_or(SpellRecastState::LocalResetZero, |entry| entry.state)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SpellRecastUpdate {
+    pub actor_id: u32,
+    pub epoch: u64,
+    pub revision: u64,
+    pub projection: Option<SpellRecastSnapshot>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -2445,6 +2534,7 @@ mod tests {
             received_self_login_form: None,
             received_clistatus_main_job: None,
             received_self_status_effects: None,
+            spell_recasts: None,
             diagnostics: Diagnostics {
                 stage: Some(Stage::InZone),
                 blowfish_status: Some(BlowfishStatus::Accepted),
@@ -2718,7 +2808,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 58;
+        const VERSION: u32 = 59;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -3169,6 +3259,7 @@ mod tests {
             "received_self_login_form",
             "received_clistatus_main_job",
             "received_self_status_effects",
+            "spell_recasts",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
@@ -3323,7 +3414,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     /// Postcard is positional, not self-describing: field ORDER and TYPES are
     /// the wire format. Any reorder/retype (and any append) changes these
@@ -3480,6 +3571,63 @@ mod tests {
         }
         let bytes = postcard::to_allocvec(&SceneSnapshot::default()).unwrap();
         assert_eq!(bytes.last(), Some(&0));
+        assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 1]).is_err());
+    }
+    #[test]
+    fn spell_recast_sparse_defaults_and_received_zero_remain_distinct_in_codecs() {
+        let projection = SpellRecastSnapshot {
+            actor_id: 7,
+            zone_id: 100,
+            epoch: 1,
+            revision: 2,
+            source: SpellRecastSource::QualifiedOriginalCatalog,
+            entries: vec![
+                SpellRecastEntry {
+                    spell_id: 1,
+                    state: SpellRecastState::Received {
+                        next_seconds: 0,
+                        basis: SpellRecastBasis::MetadataFallback,
+                    },
+                },
+                SpellRecastEntry {
+                    spell_id: 2,
+                    state: SpellRecastState::Unavailable(SpellRecastUnavailable::MissingEffects),
+                },
+            ],
+        };
+        assert_eq!(projection.state(1).next_seconds(), Some(0));
+        assert_eq!(projection.state(3), SpellRecastState::LocalResetZero);
+        assert_eq!(projection.state(2).next_seconds(), None);
+        for id in [0, 1024] {
+            assert_eq!(projection.state(id).next_seconds(), None);
+        }
+        let mut missing = projection.clone();
+        missing.source = SpellRecastSource::MissingSource;
+        assert_eq!(missing.state(3).next_seconds(), None);
+        let snapshot = SceneSnapshot {
+            spell_recasts: Some(projection),
+            ..Default::default()
+        };
+        let bytes = postcard::to_allocvec(&snapshot).unwrap();
+        assert_eq!(
+            postcard::from_bytes::<SceneSnapshot>(&bytes)
+                .unwrap()
+                .spell_recasts,
+            snapshot.spell_recasts
+        );
+        let mut json = serde_json::to_value(&snapshot).unwrap();
+        assert_eq!(
+            serde_json::from_value::<SceneSnapshot>(json.clone())
+                .unwrap()
+                .spell_recasts,
+            snapshot.spell_recasts
+        );
+        json.as_object_mut().unwrap().remove("spell_recasts");
+        assert!(serde_json::from_value::<SceneSnapshot>(json)
+            .unwrap()
+            .spell_recasts
+            .is_none());
+        let bytes = postcard::to_allocvec(&SceneSnapshot::default()).unwrap();
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 1]).is_err());
     }
 }

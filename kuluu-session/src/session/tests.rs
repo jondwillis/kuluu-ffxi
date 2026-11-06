@@ -153,6 +153,7 @@ fn sub_packet_events_for_actor(
         &mut false,
         &mut SelfMogState::default(),
         &mut ShopSession::default(),
+        &mut ReceivedSpellRecasts::new(self_char_id, SpellMetadata::Missing, tx.clone()),
         None,
     );
     let mut out = Vec::new();
@@ -3740,6 +3741,7 @@ fn shop_session_events_from(
             &mut false,
             &mut SelfMogState::default(),
             &mut shop,
+            &mut ReceivedSpellRecasts::new(0, SpellMetadata::Missing, tx.clone()),
             None,
         );
     }
@@ -4868,6 +4870,7 @@ async fn bootstrap_scenario(scenario: BootstrapReply) {
             &mut command_rx,
             &events,
             None,
+            SpellMetadata::Missing,
             &mut key_items::PendingKeyItemsSeen::new(bootstrap.char_id),
         ),
     )
@@ -5021,6 +5024,7 @@ async fn enterzone_in_gameok_reply() {
             &mut command_rx,
             &events,
             None,
+            SpellMetadata::Missing,
             &mut key_items::PendingKeyItemsSeen::new(bootstrap.char_id),
         ),
     )
@@ -5717,6 +5721,7 @@ async fn key_item_late_table_scenario() {
             &mut command_rx,
             &events,
             None,
+            SpellMetadata::Missing,
             &mut pending,
         ),
     )
@@ -6313,5 +6318,208 @@ async fn effect_receipt_only_self_removal_forces_full_snapshot_publication() {
             );
         }
         assert!(changes_rx.try_recv().is_err());
+    }
+}
+
+fn feed_recast_packet(
+    opcode: u16,
+    body: &[u8],
+    tx: &EventSender,
+    owner: &mut ReceivedSpellRecasts,
+) {
+    let self_char_id = 7;
+    let names = &ffxi_dat::autotranslate_names::InstalledNames::default();
+    handle_sub_packet(
+        &framing::SubPacket {
+            opcode,
+            sequence: 0,
+            data: body,
+        },
+        tx,
+        &mut Vec::new(),
+        &mut crate::event_dialog::CutsceneScope::default(),
+        self_char_id,
+        "Tester",
+        &mut None,
+        &mut std::collections::HashMap::new(),
+        &mut std::collections::HashMap::new(),
+        &mut std::collections::HashMap::new(),
+        &mut std::collections::HashMap::new(),
+        &mut std::collections::HashMap::new(),
+        &mut 0,
+        &mut Position::default(),
+        &mut false,
+        &mut NpcNameResolver::new(None),
+        &mut EmoteTextResolver::new(None),
+        names,
+        &mut treasure::SysMesResolver::new(None),
+        &mut MesBasicResolver::new(None),
+        &mut treasure::TreasurePool::default(),
+        &mut false,
+        &mut SelfMogState::default(),
+        &mut ShopSession::default(),
+        owner,
+        None,
+    );
+}
+
+fn recast_battle_body(actor: u32, kind: u8, id: u32, info: Option<u32>) -> Vec<u8> {
+    let mut writer = BattleBitWriter::new(8);
+    writer.write(u64::from(actor), 32);
+    writer.write(0, 6);
+    writer.write(0, 4);
+    writer.write(u64::from(kind), 4);
+    writer.write(u64::from(id), 32);
+    if let Some(info) = info {
+        writer.write(u64::from(info), 32);
+    }
+    writer.into_bytes()
+}
+
+#[test]
+fn battle_header_preserves_complete_zero_and_five_separately_from_truncated_info() {
+    for info in [None, Some(0), Some(5), Some(0xABCD0005)] {
+        let header = decode_battle2_header(&recast_battle_body(7, 4, 1, info)).unwrap();
+        assert_eq!(header.info, info);
+        assert_eq!(
+            (header.actor_id, header.action_kind, header.action_id),
+            (7, 4, 1)
+        );
+    }
+}
+
+#[tokio::test]
+async fn ordered_packet_recasts_survive_owner_transfer_and_publish_through_the_folder() {
+    use crate::state::{SessionState, Stage};
+    use ffxi_proto::map::s2c;
+    use kuluu_snapshot::{SpellRecastBasis, SpellRecastState};
+    use std::time::Duration;
+    let (tx, mut observer) = EventSender::channel(64);
+    let fold = tx.subscribe_fold();
+    let mut owner =
+        ReceivedSpellRecasts::new(7, spell_recasts::synthetic_metadata(5000), tx.clone());
+    let mut login = login_fixture_body(7, [0.0; 3]);
+    login[44..48].copy_from_slice(&100u32.to_le_bytes());
+    feed_recast_packet(s2c::LOGIN, &login, &tx, &mut owner);
+    owner.outgoing(1, 30_000, std::time::Instant::now());
+    feed_recast_packet(
+        s2c::CHAR_STATUS,
+        &self_effect_source_body(7),
+        &tx,
+        &mut owner,
+    );
+    feed_recast_packet(
+        s2c::BATTLE2,
+        &recast_battle_body(7, 4, 1, Some(5)),
+        &tx,
+        &mut owner,
+    );
+    let observed: Vec<_> = std::iter::from_fn(|| observer.try_recv().ok()).collect();
+    let effect = observed
+        .iter()
+        .position(|e| matches!(e, AgentEvent::SelfStatusEffectsReceived { .. }))
+        .unwrap();
+    let action = observed
+        .iter()
+        .position(|e| {
+            matches!(
+                e,
+                AgentEvent::ActionStarted {
+                    actor_id: 7,
+                    action_kind: 4,
+                    action_id: 1,
+                    ..
+                }
+            )
+        })
+        .unwrap();
+    let received = observed.iter().position(|e| matches!(e, AgentEvent::SpellRecastsUpdated { update } if update.projection.as_ref().is_some_and(|p| matches!(p.state(1), SpellRecastState::Received { next_seconds: 5, basis: SpellRecastBasis::ReceivedDuration })))).unwrap();
+    assert!(effect < action && action < received);
+    let mut received_state = SessionState {
+        char_id: Some(7),
+        zone_id: Some(100),
+        stage: Stage::MapBootstrap,
+        ..Default::default()
+    };
+    for event in &observed {
+        received_state.apply_event(event);
+    }
+    let projection = crate::wire_translate::state_to_snapshot(&received_state)
+        .spell_recasts
+        .unwrap();
+    assert_eq!(
+        projection.state(1),
+        SpellRecastState::Received {
+            next_seconds: 5,
+            basis: SpellRecastBasis::ReceivedDuration,
+        }
+    );
+    let mut continuation_owner = owner;
+    let after_finish = std::time::Instant::now();
+    assert_eq!(
+        continuation_owner.blocks_send(1, after_finish),
+        Some(spell_recasts::SendBlock::ReceivedRecast)
+    );
+    continuation_owner.publish(after_finish + Duration::from_secs(5));
+    assert_eq!(
+        continuation_owner.blocks_send(1, after_finish + Duration::from_secs(5)),
+        None
+    );
+    let (state_tx, state_rx) = tokio::sync::watch::channel(SessionState {
+        char_id: Some(7),
+        zone_id: Some(100),
+        stage: Stage::MapBootstrap,
+        ..Default::default()
+    });
+    let (changes_tx, mut changes_rx) = mpsc::unbounded_channel();
+    drop(continuation_owner);
+    drop(tx);
+    run_event_folder(fold, state_tx, changes_tx).await;
+    assert!(changes_rx.try_recv().unwrap().other_changed);
+    // Owner teardown publishes a versioned clear after the received zero.
+    assert!(state_rx.borrow().spell_recasts.is_none());
+}
+
+#[tokio::test]
+async fn recast_only_self_removal_forces_full_snapshot_without_entity_changes() {
+    use crate::state::{SessionState, Stage};
+    use kuluu_snapshot::{SpellRecastSnapshot, SpellRecastSource};
+    for removed in [7, 8] {
+        let initial = SessionState {
+            char_id: Some(7),
+            zone_id: Some(100),
+            stage: Stage::InZone,
+            spell_recasts: Some(SpellRecastSnapshot {
+                actor_id: 7,
+                zone_id: 100,
+                epoch: 1,
+                revision: 1,
+                source: SpellRecastSource::QualifiedOriginalCatalog,
+                entries: vec![],
+            }),
+            ..Default::default()
+        };
+        assert!(!initial.self_vitals_ready && initial.entities.is_empty());
+        let (state_tx, state_rx) = tokio::sync::watch::channel(initial);
+        let (events, _observer) = EventSender::channel(1);
+        let fold = events.subscribe_fold();
+        let (changes_tx, mut changes_rx) = mpsc::unbounded_channel();
+        events
+            .send(AgentEvent::EntityRemoved { id: removed })
+            .unwrap();
+        drop(events);
+        run_event_folder(fold, state_tx, changes_tx).await;
+        if removed == 7 {
+            let changes = changes_rx
+                .try_recv()
+                .expect("scalar-only clear needs a full snapshot");
+            assert!(
+                changes.other_changed && changes.upserts.is_empty() && changes.removals.is_empty()
+            );
+            assert!(state_rx.borrow().spell_recasts.is_none());
+        } else {
+            assert!(changes_rx.try_recv().is_err());
+            assert!(state_rx.borrow().spell_recasts.is_some());
+        }
     }
 }

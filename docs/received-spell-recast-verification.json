@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.25",
+  "scope": "Received spell recast source, admission ownership and immutable sampled projection. Full Magic/Abilities menu replacement remains separate.",
+  "architecture": {
+    "owner": "One pure serial ReceivedSpellRecasts instance is created before bootstrap flood and moved intact into keepalive. Existing packet/event-folder/Snapshot adapters carry its semantic output.",
+    "ordered_inputs": "The common handler consumes genuine complete self effects and qualifying self magic finishes in packet order. No racing watcher or broadcast subscriber supplies causal inputs.",
+    "clock": "One injected monotonic owner computes60-unit countdowns. Existing100ms session tick publishes changed ceiling seconds, validity, source/context and replacement revisions.",
+    "ui_contract": "Snapshot consumers read projected seconds. They own no countdown. Zero is a counter value, not universal permission or received readiness.",
+    "compatibility": "The same owner retains the legacy outgoing base-recast throttle as provisional. It never publishes authoritative Next. A qualified received replacement, including zero, removes that provisional entry.",
+    "qualification": "Session-scoped OriginalSpellCatalog requires exact81/55702/55734 assets. Legacy casting metadata stays separate. Missing or rejected qualified source cannot fabricate authoritative zero.",
+    "lifetime": "Actor/zone epochs and versioned clears are conservative native policy. Reducer rejects stale/wrong-context projections; repeated same-context account-zero snapshots preserve them. Epochs/version floors are live process state.",
+    "profiles": "No Bevy registration, input owner, renderer timer or profile composition changed. Existing transport and Snapshot bridge remain the integration boundary; optional UI omission does not own or stop the ledger."
+  },
+  "source": {
+    "committed_base": "1f1b457f18ce1fd1696b9305013d533fb6389178",
+    "manifest": "artifacts/received-spell-recasts-20261106/checkpoint-2.json",
+    "manifest_sha256": "58f182fb035a0ee2838ed18e9f4032a8fbb40d414adc7d90fa0c70eae33d8580",
+    "source_paths": 664,
+    "overlay_sha256": {
+      "ffxi-dat/src/spell_catalog.rs": "e679b6adc4699b82e7619d48c005a92eb047475e0c71f9f25366d14d6d262a08",
+      "kuluu-session/src/session/spell_recasts.rs": "8087293e9d78f2537259e019754dbc88eb449dcea515a1b68aead5fec83503c5",
+      "kuluu-session/src/session/mod.rs": "9fca230a12d3e4f171c5dfdde15e624a196ec2852d0045e432837635c1811d46",
+      "kuluu-session/src/session/tests.rs": "299eaef06f4ebb0a7e048747096ab8c6dc4b786b6b5dd14feb796e3ed70bbc31",
+      "kuluu-session/src/state.rs": "1cad71b6a21513c0349e603d4e6453e03c1748cdc5c8f44a9a6ec812a539d0c8",
+      "kuluu-session/src/state/tests.rs": "90f65f3e8d3362246ae43949b92578e4eee2f3b8ba864898703a67a3875cb59a",
+      "kuluu-session/src/wire_translate.rs": "d909017ce8a2f13dae371c7ab9c8c8e2b9ac93a22a57b6e86405e3224ec7efeb",
+      "kuluu-snapshot/src/lib.rs": "ad49cf85836ac927e7e1f595fc968a8df95f588bd7f84ee89e1a8ca9a65106d7"
+    },
+    "binary_sha256": "acd626355cca7b181899b7bdaaf13e87836bee785efd347dd5c3d64a5d9ad921",
+    "snapshot_protocol": 59,
+    "source_reuse": "Independent implementation from the recorded semantic specifications. Guest addresses/layouts and original research remain outside client code.",
+    "concurrent_work": "Private freeze uses committed production sources plus these eight overlays. Concurrent shader, celestial, build-hygiene and reference updates were excluded and preserved."
+  },
+  "reference": {
+    "documents": [
+      {
+        "path": "docs/spell-counter-source-observations.json",
+        "sha256": "7c28c37b2bd6f499c15aacbb8f19fb8fa1ba9fe1a80dab50120e416e3ef61bc7"
+      },
+      {
+        "path": "docs/spell-counter-positive-observations.json",
+        "sha256": "3eab5d6c279770ac0a3a4102094c514c0da2eb310f886880ea8362c0bd15f6fe"
+      },
+      {
+        "path": "docs/self-status-effect-source-observations.json",
+        "sha256": "4f8f9bfbb6e3596bd3631f18de376f35a95a9c182cec5335f6bd4eb4ce688983"
+      },
+      {
+        "path": "docs/spell-cost-metadata-observations.json",
+        "sha256": "0fa124c0c75fc138045ac69d4ac15fc1cdcda3909e247ed95d640fd33497f36f"
+      }
+    ],
+    "game_version": "30261006_0",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "reference_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "original_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "applicability": "Reused identified baseline19 ordinary WHM1/Cure-only self-cast with complete empty effects, cost8 and received finish duration5. No new reference timing run was needed.",
+    "sampling": "Original visible Next05\u219200 with actual0.305\u20130.435s samples. Recorded finish-to-expiry bracket4.674\u20135.635s contains5; this existing bracket was retained before native input."
+  },
+  "native_trial": {
+    "pid": 2170,
+    "case": "artifacts/received-spell-recasts-20261106/native-positive-cure-v1",
+    "muted": "Launcher default --mute; AudioMuteState bgm:true/sfx:true mean muted. Harness asserts these flags; master1 does not override mute.",
+    "settings": {
+      "menu_profile": "baseline",
+      "graphics": "Minimum",
+      "fps_cap": 30,
+      "ui_scale": 1,
+      "render_scale": 1,
+      "logical_viewport": [
+        1280,
+        720
+      ],
+      "physical_capture": [
+        2560,
+        1440
+      ]
+    },
+    "fixture": "Temporary offline Readability1003/6 WHM1/Cure-only, HP12/MP12, GM0, no effects/subjob. Original safe town231 pose retained. Full31DB38USER guarded restoration.",
+    "controls": "Review legacy Magic and self-target picker, then cancel. From World submit ordinary /ma \"Cure\" <me> once. Collect countdown through zero; inspect legacy Abilities without activation.",
+    "learned_membership": [
+      1
+    ],
+    "source_qualification": "Received complete empty32-slot effects and genuine WHM job/form sources. Initial qualified sparse reset projections survive account-zero snapshot replay.",
+    "ordinary_cast_sends": 1,
+    "received_start_and_finish": {
+      "actor_id": 6,
+      "target_id": 6,
+      "finish_spell_id": 1,
+      "start_count": 1,
+      "finish_count": 1
+    },
+    "resource_changes": {
+      "HP": [
+        12,
+        23
+      ],
+      "MP": [
+        12,
+        4
+      ],
+      "Cure_recovery": 11
+    },
+    "countdown": [
+      {
+        "seconds": 5,
+        "basis": "ReceivedDuration",
+        "at": 117.97520158300176,
+        "revision": 2
+      },
+      {
+        "seconds": 4,
+        "basis": "ReceivedDuration",
+        "at": 119.07438837498194,
+        "revision": 3
+      },
+      {
+        "seconds": 3,
+        "basis": "ReceivedDuration",
+        "at": 120.0744860409759,
+        "revision": 4
+      },
+      {
+        "seconds": 2,
+        "basis": "ReceivedDuration",
+        "at": 120.97561533300905,
+        "revision": 5
+      },
+      {
+        "seconds": 1,
+        "basis": "ReceivedDuration",
+        "at": 122.07430304097943,
+        "revision": 6
+      },
+      {
+        "seconds": 0,
+        "basis": "ReceivedDuration",
+        "at": 122.97565283300355,
+        "revision": 7
+      }
+    ],
+    "positive_before_received_finish": false,
+    "first_positive_after_finish_seconds": 6.832997314631939e-06,
+    "finish_to_zero_seconds": 5.000458082999103,
+    "last_positive_after_received_start_seconds": 6.53015254100319,
+    "expiry_inside_recorded_reference_bracket": true,
+    "outgoing_timer_exclusion": "A positive1 remains6.530s after received cast start. Its earlier outgoing request cannot explain that through a five-second outgoing-only timer.",
+    "counter_boundary": "These are semantic projection observer timestamps. Full raw32 header info was not emitted; ActionStarted.outcome.info is a separate field. ReceivedDuration basis establishes the supported nonzero low-word duration.",
+    "visual_review": [
+      "World and unchanged Commands root.",
+      "Legacy Cure list, self picker and cancellation.",
+      "Resolved Cure shows HP23/MP4 and recovery11.",
+      "Legacy Benediction list without activation, then World."
+    ],
+    "menu_limit": "Legacy lists are still flat and lack original category/counter presentation. This trial does not close root29 or accept a new Provided menu.",
+    "steps": 12,
+    "step_errors": 0
+  },
+  "checks": {
+    "core": {
+      "passed": 4085,
+      "ignored": 18,
+      "packages": {
+        "ffxi-proto": 307,
+        "kuluu": 994,
+        "kuluu-render": 2017,
+        "kuluu-session": 737,
+        "kuluu-snapshot": 30
+      }
+    },
+    "strict_clippy": "Six packages, production lib/bins, -Dwarnings, passed.",
+    "explicit_October_assets": "5qualified DAT catalog tests and4renderer cache tests passed. Canonical Cure fallback versus received override test passed separately with --include-ignored.",
+    "native_build": "Passed through scripts/cargo.py,1m41s. Existing executable/output identity reused.",
+    "first_run": "Checkpoint1 compiled. Fifteen embedded socket tests were sandbox-denied; one new test dropped its broadcast observer before send.unwrap. Checkpoint2 retains the test observer and passes with local socket access.",
+    "root_comment_review": "Reviewed the authored throttle comment against current code and docs/comment-policy.md. It distinguishes outgoing throttling, received counters and local reset defaults. Delegated source comments received model review.",
+    "scope": "No broad DAT suite claim; known unrelated default-install journal qualification remains outside this slice."
+  },
+  "cleanup": {
+    "started_at_unix": 1793996139.399544,
+    "trial_error": null,
+    "launch_status": {
+      "launched": true,
+      "pid": 2170
+    },
+    "account_offline": true,
+    "owned_pid_absent": true,
+    "database": "restored",
+    "user": "restored",
+    "errors": [],
+    "database_differences": [],
+    "pending": false,
+    "complete": true,
+    "finished_at_unix": 1793996146.3623471
+  },
+  "independent_release": {
+    "database_scopes": 31,
+    "user_files": 38,
+    "database_equal": true,
+    "user_sha_mode_mtime_equal": true,
+    "pid_absent": true,
+    "ports_free": [
+      9538,
+      54379
+    ],
+    "account_offline": true
+  },
+  "limits": [
+    "Original flag4 reset producer and full original lifecycle remain unqualified; native context resets are explicit policy.",
+    "Extreme clocks, unsupported signed/overflow duration and modifier runtime are not accepted from this ordinary fixture.",
+    "Missing effects/duration/metadata invalidates the attributable authoritative entry and preserves the separately named provisional compatibility guard.",
+    "Foreign/zero LOGIN protection applies to the pure ledger. Pre-existing generic LOGIN\u2192ZoneChanged handling remains unchanged.",
+    "Current complete-effect cache semantics do not prove ongoing effect freshness.",
+    "Projection/Snapshot tests prove the read-only wire path; this trial captures live raw source/projection events, not a separate live relay consumer or rendered Next.",
+    "Cure VFX logs unhandled DAT2801 opcodes0x31/0x32; existing dwfc.4 audit holds that passive witness. Scheduler code was unchanged."
+  ],
+  "evidence": {
+    "directory": "artifacts/received-spell-recasts-20261106",
+    "manifest": "artifacts/received-spell-recasts-20261106/evidence-manifest.json",
+    "manifest_sha256": "d69c9414ad544b64a755df7dca437d106abebcae3894aa86cc5e4e8bef88b461",
+    "files": 78,
+    "raw_boundary": "Screenshots, fixture/USER data, logs and raw packet research remain ignored. Only this semantic verification document and scoped source are committed."
+  }
+}

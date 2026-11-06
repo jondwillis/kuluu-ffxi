@@ -635,6 +635,14 @@ pub struct SessionState {
     #[serde(default)]
     pub received_self_status_effects: Option<[Option<u16>; 32]>,
 
+    /// Read-only projection of the serial transport owner's counter ledger.
+    #[serde(default)]
+    pub spell_recasts: Option<kuluu_snapshot::SpellRecastSnapshot>,
+    /// Transient transport version floor; retained after projection removal.
+    #[serde(skip)]
+    #[doc(hidden)]
+    pub spell_recast_version: (u64, u64),
+
     /// 0x037's `mount_id`, paired with `self_server_status`: which mount we are on,
     /// while that byte says we are on one at all.
     #[serde(default)]
@@ -1712,6 +1720,12 @@ impl SessionState {
         changed
     }
 
+    fn clear_spell_recasts(&mut self) -> bool {
+        // Keep the epoch floor after clear, including same-zone replacement and self removal.
+        self.spell_recast_version.1 = u64::MAX;
+        self.spell_recasts.take().is_some()
+    }
+
     fn clear_self_effect_receipt(&mut self) -> bool {
         self.received_self_status_effects.take().is_some()
     }
@@ -1760,6 +1774,7 @@ impl SessionState {
                 if !same_character || replaced_account || self.zone_id != Some(*zone_id) {
                     self.clear_magic_mode_receipts();
                     self.clear_self_effect_receipt();
+                    self.clear_spell_recasts();
                 }
                 // Same-character snapshot notifications use account zero and preserve known ownership.
                 self.account_id = if same_character && *account_id == 0 {
@@ -1791,6 +1806,7 @@ impl SessionState {
                 let status_cleared =
                     clears_status && self.received_self_server_status.take().is_some();
                 let mode_receipts_cleared = clears_status && self.clear_magic_mode_receipts();
+                let recasts_cleared = clears_status && self.clear_spell_recasts();
                 let effects_cleared = clears_status && self.clear_self_effect_receipt();
                 // Bootstrap attributes can precede InZone; repeated stage notifications preserve their readiness.
                 let clears_vitals = !matches!(stage, Stage::InZone)
@@ -1801,6 +1817,7 @@ impl SessionState {
                     || learned_cleared
                     || status_cleared
                     || mode_receipts_cleared
+                    || recasts_cleared
                     || effects_cleared
                     || (clears_vitals && self.self_vitals_ready);
                 if clears_vitals {
@@ -1864,6 +1881,7 @@ impl SessionState {
                 self.received_self_server_status = None;
                 self.clear_magic_mode_receipts();
                 self.clear_self_effect_receipt();
+                self.clear_spell_recasts();
                 self.cs_mount_armed = false;
                 self.clear_zone_scoped_interactions();
 
@@ -2116,12 +2134,14 @@ impl SessionState {
                         || self.received_self_server_status.is_some()
                         || self.received_self_login_form.is_some()
                         || self.received_clistatus_main_job.is_some()
-                        || self.received_self_status_effects.is_some());
+                        || self.received_self_status_effects.is_some()
+                        || self.spell_recasts.is_some());
                 if self.char_id == Some(*id) {
                     self.self_vitals_ready = false;
                     self.received_self_server_status = None;
                     self.clear_magic_mode_receipts();
                     self.clear_self_effect_receipt();
+                    self.clear_spell_recasts();
                 }
                 let before = self.entities.len();
                 self.entities.retain(|e| e.id != *id);
@@ -2248,9 +2268,11 @@ impl SessionState {
                 let cleared = self.clear_zone_scoped_interactions();
                 let learned_cleared = self.clear_learned_receipts();
                 let mode_receipts_cleared = self.clear_magic_mode_receipts();
+                let recasts_cleared = self.clear_spell_recasts();
                 let effects_cleared = self.clear_self_effect_receipt();
                 let changed = learned_cleared
                     || mode_receipts_cleared
+                    || recasts_cleared
                     || effects_cleared
                     || self.received_self_server_status.is_some()
                     || self.self_vitals_ready
@@ -2933,6 +2955,32 @@ impl SessionState {
                 // refuses SHOP_BUY while InEvent. `ShopClosed` owns its close.
                 let changed = self.dialog.is_some();
                 self.dialog = None;
+                changed
+            }
+            AgentEvent::SpellRecastsUpdated { update } => {
+                let version = (update.epoch, update.revision);
+                if update.actor_id == 0
+                    || self.char_id != Some(update.actor_id)
+                    || version <= self.spell_recast_version
+                {
+                    return false;
+                }
+                if let Some(projection) = &update.projection {
+                    if projection.actor_id != update.actor_id
+                        || projection.epoch != update.epoch
+                        || projection.revision != update.revision
+                        || self.zone_id != Some(projection.zone_id)
+                        || !matches!(
+                            self.stage,
+                            Stage::MapBootstrap | Stage::Zoning | Stage::InZone
+                        )
+                    {
+                        return false;
+                    }
+                }
+                self.spell_recast_version = version;
+                let changed = self.spell_recasts != update.projection;
+                self.spell_recasts = update.projection.clone();
                 changed
             }
             AgentEvent::SelfStatusEffectsReceived { char_id, effects } => {
@@ -3702,6 +3750,10 @@ pub enum AgentEvent {
         phase: Option<u8>,
     },
 
+    /// Immutable projection from the serial transport recast owner.
+    SpellRecastsUpdated {
+        update: kuluu_snapshot::SpellRecastUpdate,
+    },
     /// Complete CHAR_STATUS effect slots with their received actor identity.
     SelfStatusEffectsReceived {
         char_id: u32,
