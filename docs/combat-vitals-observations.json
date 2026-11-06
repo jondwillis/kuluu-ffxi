@@ -468,5 +468,89 @@
       "With HP and MP independently empty, partial and full, compare identical supplied percentages against both clients. Check the original textured gradient and clipping.",
       "Use the separate G6 pixel measurements only for their observed resource values. Positive MP, low HP and October final pixel colors need matched runtime frames."
     ]
+  },
+  "october_gauge_corner_color_contract": {
+    "source": "Original October 30261006_0 shape loader, painter and material selector. Private proof SHA-256 946a113718a8114c58f75bd8eeb00b8e5b7431b0462f49a3e8a915f1e6f783ec.",
+    "component_load": [
+      "Read each stored corner in RGBA order. For each RGB byte v, use min(255,v+1), including zero.",
+      "Keep alpha 0 and 255 unchanged. For 1 through 254, use min(255,floor(1.5 × (v+1))).",
+      "Pack adjusted channels in ARGB order. Apply the active fill tint once to each loaded corner before drawing. Restore the original loaded vertex colors afterward."
+    ],
+    "tint": "For each RGBA channel, use min(255,floor(loaded × matching tint byte / 128)). A zero tint channel produces zero vertex output.",
+    "example_rgba": {
+      "top": {
+        "raw": [
+          96,
+          32,
+          32,
+          112
+        ],
+        "loaded": [
+          97,
+          33,
+          33,
+          169
+        ],
+        "hp": [
+          97,
+          33,
+          33,
+          169
+        ],
+        "mp": [
+          97,
+          57,
+          33,
+          169
+        ],
+        "low_tp": [
+          0,
+          24,
+          45,
+          169
+        ]
+      },
+      "bottom": {
+        "raw": [
+          96,
+          24,
+          24,
+          96
+        ],
+        "loaded": [
+          97,
+          25,
+          25,
+          145
+        ],
+        "hp": [
+          97,
+          25,
+          25,
+          145
+        ],
+        "mp": [
+          97,
+          43,
+          25,
+          145
+        ],
+        "low_tp": [
+          0,
+          18,
+          34,
+          145
+        ]
+      }
+    },
+    "material": [
+      "HP and MP override the stored material with mode 8. The selected branch turns off alpha blending for this draw. Their vertex alpha still undergoes loading and tinting.",
+      "TP uses the stored gauge material. The selected blend factors weight the source by source alpha and the destination by one. This applies to low TP and the higher-tier layers."
+    ],
+    "low_tp_red": "Low TP produces zero vertex red at all four corners. The blend retains existing destination red. The September RGB sample does not establish October intermediate or destination values.",
+    "acceptance": [
+      "Require exact loaded and tinted corner tuples in these fixtures. Check raw alpha 0, 1, 169 and 255 and RGB zero/255 as boundary cases.",
+      "Compare original and native renders with matched underlying scene, texture, layer order and blend mode before accepting final pixels. Positive MP and higher-tier TP remain open."
+    ]
   }
 }
