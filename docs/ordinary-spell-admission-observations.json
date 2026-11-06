@@ -1,0 +1,312 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.32",
+  "scope": "Original pre-target spell admission order, local refusal mapping, and source provenance. Ordinary root activation is the implementation planning scope.",
+  "status": "Static contract qualified. Missing native admission facts and original lifecycle bridges remain prerequisites; no native or live acceptance is claimed.",
+  "identity": {
+    "game_version": "30261006_0",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "installed_original_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_original_dll_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "stock_reference_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "verification": "Original instruction extraction hard-checks the unpacked DLL. Reused executable observations independently record their app, DLL, pin, baseline36, original fonts and empty overlays."
+  },
+  "authority": "Hash-identified original instructions, original DAT literals, and reused executable observations establish behavior. Native sources establish available facts only.",
+  "reused_contracts": [
+    {
+      "path": "docs/root-magic-list-observations.json",
+      "sha256": "70454297c4c559d8dff952bf17b1a5c3f155c0a7b2b004719f5afd062af54abc"
+    },
+    {
+      "path": "docs/root-magic-mode-observations.json",
+      "sha256": "01a42289ddcb05f0b8b72e517340da8b1e88af7a6e79e41ad4982642043c1411"
+    },
+    {
+      "path": "docs/spell-cost-metadata-observations.json",
+      "sha256": "0fa124c0c75fc138045ac69d4ac15fc1cdcda3909e247ed95d640fd33497f36f"
+    },
+    {
+      "path": "docs/spell-job-target-metadata-observations.json",
+      "sha256": "6ae6e41ab5a2187f25aaaefb2e55398a078f17a150488b589fc767f064977d8d"
+    },
+    {
+      "path": "docs/self-status-effect-source-observations.json",
+      "sha256": "4f8f9bfbb6e3596bd3631f18de376f35a95a9c182cec5335f6bd4eb4ce688983"
+    },
+    {
+      "path": "docs/self-status-effect-receipt-verification.json",
+      "sha256": "0ba5fb88291adc8b073178cbaaedb6eabd182a40040f3323db71a67e14c74aa3"
+    },
+    {
+      "path": "docs/received-spell-recast-verification.json",
+      "sha256": "c341e8dca32bef7a6475ca1078bfac57a2b65823f93102c8f989474409a90f35"
+    },
+    {
+      "path": "docs/magic-mode-receipt-verification.json",
+      "sha256": "ebcbe2edac9bf5930ee3c3b8e58b92394c5208dad0998778f4257ed697c78a8c"
+    },
+    {
+      "path": "docs/magic-two-row-focus-observations.json",
+      "sha256": "3ffc1dc1ec09007f27ade9bb72f8c5d9ae34bed8d31b7a1fc620ef478d5a1193"
+    },
+    {
+      "path": "docs/magic-preexisting-self-target-observations.json",
+      "sha256": "d4a66a093f22950c5e9b0fc417082f61bc8b2ba8cf2cb6b4c4d67f07a8378722"
+    }
+  ],
+  "entry_boundary": {
+    "ordinary_route": "Require the separately qualified current self actor-form and CLISTATUS main-job witness before selecting ordinary root browse mode. This study does not infer that witness from a selected spell.",
+    "construction": "Browse membership and row focusability are separate from admission. Selected pink can remain visible when admission fails.",
+    "enter": "Enter resolves the selected SpellID and reruns this evaluator. A nonzero result takes its local refusal path before target setup.",
+    "success": "Result0 begins metadata-driven target selection. It does not establish a valid recipient, actual cast, successful server receipt, or resource consumption.",
+    "existing_target": "A preselected self target does not bypass target selection in the retained October Cure observation. Cancel restores the list and preserves that preexisting target."
+  },
+  "ordered_predicates": [
+    {
+      "order": 1,
+      "predicate": "Spell metadata source absent.",
+      "result": 1
+    },
+    {
+      "order": 2,
+      "predicate": "Current self internal actor action-state equals6.",
+      "result": 9
+    },
+    {
+      "order": 3,
+      "predicate": "Current self internal actor action-state equals5 or85.",
+      "result": 8
+    },
+    {
+      "order": 4,
+      "predicate": "Current self internal actor action-state equals33 or7.",
+      "result": 10
+    },
+    {
+      "order": 5,
+      "predicate": "Current self internal actor action-state equals47 or one of63..83 inclusive.",
+      "result": 11
+    },
+    {
+      "order": 6,
+      "predicate": "Original self command-restriction mask256 is set.",
+      "result": 7
+    },
+    {
+      "order": 7,
+      "predicate": "Signed16-bit per-spell countdown is positive. Spell IDs896..1023 return12; other IDs return4.",
+      "result": [
+        12,
+        4
+      ]
+    },
+    {
+      "order": 8,
+      "predicate": "The original complete ability-recast receipt readiness bit is absent.",
+      "result": 2
+    },
+    {
+      "order": 9,
+      "predicate": "The original job permission helper rejects its complete input tuple.",
+      "result": 2
+    },
+    {
+      "order": 10,
+      "predicate": "The self statistics accessor exists and unsigned16 computed MP cost exceeds its current MP.",
+      "result": 3
+    },
+    {
+      "order": 11,
+      "predicate": "For spell IDs512..735, the original Blue-set change countdown is positive.",
+      "result": 6
+    },
+    {
+      "order": 12,
+      "predicate": "For spell IDs512..735, the selected spell is absent from the20 applicable set entries.",
+      "result": 5
+    },
+    {
+      "order": 13,
+      "predicate": "For spell IDs736..767, both effect485 and effect505 are absent.",
+      "result": 2
+    },
+    {
+      "order": 14,
+      "predicate": "All preceding checks pass or their original conditional checks do not apply.",
+      "result": 0
+    }
+  ],
+  "precedence_contract": {
+    "first_match": "Return the first nonzero result in the listed order. Equal result numbers from separate predicates do not merge their input provenance.",
+    "known_absent_stats": "Original known-absent statistics skips only the MP comparison. It does not skip earlier permission or later special-family predicates.",
+    "unknown_native_input": "Unknown native evidence is not an original result code. If an earlier necessary predicate is unknown, a later known failure cannot establish the original first refusal.",
+    "no_defaults": "Do not convert missing action state, receipt readiness, recast, effects, job tuple, or statistics to an idle, ready, zero, or empty fact.",
+    "metadata_failure": "Result1 selects an empty original literal. No visible metadata-unavailable refusal is qualified."
+  },
+  "job_permission_inputs": {
+    "required": "Coherent received main/sub job codes and levels;24 unsigned16 required levels indexed directly by job code; separate unsigned32 permission mask; unsigned8 restriction flags; category; genuine self effects; supplementary per-main-job unsigned16 operand.",
+    "unrestricted_branch": "When the restriction byte is0, a satisfied main required-level comparison accepts. Otherwise a satisfied subjob comparison accepts. If neither accepts, the supplementary main-job branch tests its permission bit, main level at least99, and required level no greater than its supplementary operand.",
+    "zero_mask": "Mask0 is not a universal prohibition. Its bit participates in the supplementary branch; it does not replace ordinary required-level checks.",
+    "other_branches": "Restriction bits and active effects change the helper path. This publication preserves their dependency without deriving universal permissions from two Cure examples.",
+    "widths": "Preserve large required levels550/1200 and literal65535. Job codes beyond0..23 are unqualified; do not wrap, clamp, or subtract1.",
+    "known_absent_supplementary": "The original unavailable supplementary-cache accessor supplies operand0. Native unknown reception must not silently claim that original known-absence state."
+  },
+  "original_to_native_sources": {
+    "actor_action_state": {
+      "original": "The predicate reads the current self internal32-bit actor action state. Actor lookup absence makes these original Boolean helpers false.",
+      "distinct": "The received CHAR_STATUS0x037 server-status byte is written to a different actor field. No equality or transition bridge to the internal action-state operand is qualified.",
+      "native": "received_self_server_status preserves that received byte only. Legacy server status, animation, mount state and Stage do not establish equivalence.",
+      "gap": "kuluu-next-zdd.29.35"
+    },
+    "command_restriction": {
+      "original": "A self-controller flags word supplies mask256. Original LOGIN processing includes a setter; paired set/clear helpers exist.",
+      "unknown": "Complete initial value, all flag producers, conditional clears and reset lifecycle remain unqualified.",
+      "not_equivalent": "No proven native counterpart exists. Silence, status-effect IDs, modal UI, input blocking and Stage cannot substitute.",
+      "gap": "kuluu-next-zdd.29.35"
+    },
+    "job_tuple": {
+      "original": "A complete CLISTATUS0x061 handler copies four consecutive unsigned8 fields: main job, main level, subjob, subjob level.",
+      "native_proven": "CliStatus decodes all four. The current session publishes only received main job; its CharStatsUpdated projection omits the remaining tuple fields.",
+      "other_sources": "JOB_INFO0x01B and party attributes expose related job/level fields. Their freshness equivalence to this CLISTATUS operand is unqualified.",
+      "gap": "kuluu-next-zdd.29.36"
+    },
+    "early_readiness": {
+      "original": "The complete ABIL_RECAST0x119 handler copies31 records and its trailing pair of words, then sets the exact readiness bit consumed here.",
+      "clarification": "This bit is not set by the reviewed CLISTATUS writer. Earlier broad job-source readiness wording does not establish CLISTATUS reception as its producer.",
+      "native_proven": "decode_abil_recast stops at a partial record and filters zero timers. AbilityRecastsUpdated and the retained vector do not publish complete0x119 source readiness.",
+      "not_equivalent": "Neither nonempty recasts nor command_data_received establishes this source. Complete received zero timers can still establish readiness.",
+      "gap": "kuluu-next-zdd.29.36"
+    },
+    "supplementary_progression": {
+      "original": "MISCDATA0x063 subtype5 copies a148-byte cache and marks its availability. The evaluator reads a job-indexed unsigned16 operand from the available cache.",
+      "meaning_limit": "A specific job-points or master-level label is not established here.",
+      "native_proven": "Current MISCDATA projection handles subtype9 status icons, not this subtype5 cache. JOB_INFO unsigned8 job_levels and another entity check-result master_lv are different sources.",
+      "gap": "kuluu-next-zdd.29.36"
+    },
+    "effects": {
+      "original": "The reviewed helper consumes the genuine self32-slot reconstructed effect-ID cache.",
+      "native_proven": "received_self_status_effects preserves unknown versus known empty. Only reconstructed255 is empty;0,511,767 and1023 are present.",
+      "not_equivalent": "MISCDATA subtype9 icon data, server status and internal actor action state are different facts.",
+      "lifecycle_limit": "The existing adapter retains its last complete receipt until reset. This is a conservative native lifecycle, not universal original freshness proof."
+    },
+    "spell_recast": {
+      "original": "The evaluator compares a signed16 per-SpellID counter with0 before readiness, permission and MP.",
+      "native_proven": "The accepted received-spell-recast contract supplies attributed completion/context and one monotonic countdown owner. Positive remaining time is supported within that contract.",
+      "limit": "Missing or unattributable projection is not a known0. Original resetflag4 and complete lifecycle remain unqualified. No new UI timer or outgoing throttle is specified."
+    },
+    "current_mp": {
+      "original": "When the original self statistics accessor exists, compare current MP with the computed unsigned16 cost. Known absence skips that comparison.",
+      "native_proven": "GROUP_LIST and GROUP_ATTR party-attribute receipts project current MP. PartyMemberUpdated marks self_vitals_ready for a matching nonzero self in an active map stage.",
+      "limits": "Use qualified self-vitals readiness and identity, not maxMP from CLISTATUS. Full original statistics writer/reset equivalence is not established by this source inventory. Native unknown is not original known absence."
+    },
+    "static_metadata_and_cost": {
+      "source": "Reuse the accepted spell metadata and current-cost observable contracts. They retain category, full restriction byte, required levels, separate mask, target word and effect-dependent cost.",
+      "limits": "Base MP alone is not a general current-cost result. Equipment-derived indirect effects and unsupported modifier branches remain bounded by those contracts."
+    }
+  },
+  "refusal_literals": {
+    "namespace": 7,
+    "resource_file_id": 55646,
+    "resource_path": "build/game-installs/30261006_0/ROM/165/70.DAT",
+    "sha256": "461a985be105cfc30a80d5ac3614bfad8b166b6970e556bb6caac3c896190828",
+    "rows": [
+      {
+        "result": 1,
+        "text_index": 86,
+        "text": ""
+      },
+      {
+        "result": 2,
+        "text_index": 87,
+        "text": "Incorrect job, job level too low, or required ability not activated."
+      },
+      {
+        "result": 3,
+        "text_index": 88,
+        "text": "Not enough MP."
+      },
+      {
+        "result": 4,
+        "text_index": 89,
+        "text": "You must wait longer to use that spell."
+      },
+      {
+        "result": 5,
+        "text_index": 181,
+        "text": "You cannot cast blue magic spells that have not been set."
+      },
+      {
+        "result": 6,
+        "text_index": 183,
+        "text": "Your blue magic spells have recently been reset. Unable to cast spell."
+      },
+      {
+        "result": 7,
+        "text_index": 68,
+        "text": "You cannot use that command here."
+      },
+      {
+        "result": 8,
+        "text_index": 75,
+        "text": "You cannot use that command while mounted."
+      },
+      {
+        "result": 9,
+        "text_index": 77,
+        "text": "You cannot use that command while fishing."
+      },
+      {
+        "result": 10,
+        "text_index": 81,
+        "text": "You cannot use that command while healing."
+      },
+      {
+        "result": 11,
+        "text_index": 160,
+        "text": "You cannot perform that action while sitting."
+      },
+      {
+        "result": 12,
+        "text_index": 191,
+        "text": "You are unable to use Trust magic at this time."
+      }
+    ],
+    "limit": "Exact original text selection is qualified. No new chat appearance, latency, or opaque message-selector namespace is proposed."
+  },
+  "reused_runtime": {
+    "two_row": "Stock October WHM11, MP12, Cure1 cost8 and CureII2 cost24. Both rows focus; selected CureII remains pink and Enter refuses Not enough MP. Cure enters picker; cancel preserves resources.",
+    "preselected": "Stock October WHM1 with preselected self ID6 still enters Cure picker. Escape restores list with self target retained.",
+    "limits": "Only these receipt-qualified fixtures and their recorded settings are reused. No actor-state, readiness, progression, Blue, special-form or equipment live trial occurred here."
+  },
+  "prerequisites": {
+    "actor_context_bridge": "kuluu-next-zdd.29.35",
+    "received_job_context": "kuluu-next-zdd.29.36"
+  },
+  "architecture_handoff": {
+    "data_owners": "Reuse the existing original asset adapter, protocol/session receipt adapters, reducer and SceneSnapshot projection. New source prerequisites specify typed facts, explicit availability, identity and lifecycle.",
+    "consumer": "The independently selected Magic menu owner may consume the reviewed facts after prerequisites. Preserve its existing exclusive action dispatcher and target-selection owner.",
+    "ordering": "Receive and reduce authoritative receipts before publishing the composed snapshot. Recheck admission on Enter; do not cache permission from row color.",
+    "ownership": "Keep one recast owner and one action-submission owner. This research creates no plugin, cache, sender, native policy or implementation.",
+    "session_boundary": "Independent implementation must occur in a later session after specification review."
+  },
+  "validation": {
+    "path": "artifacts/ordinary-spell-admission-20261106/validation.json",
+    "sha256": "f2fb3685f32cf3cf6c84e47d6355b59b312be7b80a7eb27c5f322d32b07bf47a",
+    "original_checks": 12,
+    "refusal_bindings": 12,
+    "derived_precedence_vectors": 16,
+    "limits": "Original static checks and derived models passed. No original execution, native tests, builds, timing or pixel acceptance was performed."
+  },
+  "limits": [
+    "Special actor forms and contextual filtered construction are outside ordinary activation acceptance.",
+    "Blue-set membership/timers, exceptional effect-gated families and positive progression/restriction branches have static boundaries only.",
+    "No target validity, equipment eligibility, cast packets, costs charged, success, cancellation lifecycle or server acceptance is inferred.",
+    "All source loss, reset and cross-packet freshness unknowns remain explicit. Missing inputs do not authorize a guessed ordinary fallback."
+  ],
+  "resource_ownership": "CPU-only research. No client, runtime, account, DB, USER, control-port, build, private output, production source or Git operation occurred.",
+  "research_manifest": {
+    "path": "artifacts/ordinary-spell-admission-20261106/evidence-manifest.json",
+    "sha256": "cd68a0339c4c769fadb6ba88bb17a7dd78e10defa67962a88ef73bead5fbdb49",
+    "boundary": "Guest addresses, layouts, raw instructions and table parsing remain ignored. This canonical specification is address-free."
+  }
+}
