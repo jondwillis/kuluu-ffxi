@@ -396,6 +396,7 @@ pub fn mouse_camera_system(
     windows: Query<&Window, With<PrimaryWindow>>,
     time: Res<Time>,
     mut chase: ResMut<ChaseCamera>,
+    axes: Option<Res<crate::camera::CameraAxes>>,
 
     mut prev_drag: Local<bool>,
     mut first_person_input: Option<ResMut<crate::first_person_aim::FirstPersonAimInput>>,
@@ -422,7 +423,12 @@ pub fn mouse_camera_system(
         if let (Some((Some(anchor), saturation)), Some(cursor), Ok(window)) =
             (drag, pointer.cursor_pos, windows.single())
         {
-            let axis = mouse_drag_aim_axis(cursor, anchor, window.size(), saturation);
+            let mut axis = mouse_drag_aim_axis(cursor, anchor, window.size(), saturation);
+            if mode == CameraMode::Chase {
+                // The reference drag follows the third-person axis choices as its arrow keys do.
+                let axes = axes.as_deref().copied().unwrap_or_default();
+                axis *= Vec2::new(axes.third_person_x.sign(), axes.third_person_y.sign());
+            }
             if mode == CameraMode::FirstPerson && first_person_input.is_some() {
                 first_person_input.as_deref_mut().unwrap().pointer = Vec2::new(-axis.x, axis.y);
             } else {
@@ -536,7 +542,7 @@ mod tests {
         app.update();
         app.update();
         let turned = app.world().resource::<ChaseCamera>().yaw;
-        assert!(turned > 0.0);
+        assert_ne!(turned, 0.0, "the held drag turns the camera");
         app.world_mut().get_mut::<Window>(window).unwrap().focused = false;
         app.update();
         assert_eq!(app.world().resource::<ChaseCamera>().yaw, turned);
@@ -778,7 +784,8 @@ mod tests {
 
     #[test]
     fn mouse_camera_aim_follows_the_cursor_quadrants() {
-        // Right of centre, vertically centred: yaw only.
+        // Right of centre, vertically centred: yaw only. Under normal axes the eye orbits toward
+        // +yaw, turning the view left.
         let mut app = aim_test_app(MousePointer {
             right: true,
             right_dragged: true,
@@ -1043,8 +1050,58 @@ mod tests {
         app.insert_resource(pointer)
             .insert_resource(CameraMode::Chase)
             .insert_resource(ChaseCamera::default())
+            .insert_resource(normal_axes())
             .add_systems(Update, mouse_camera_system);
         app
+    }
+
+    fn normal_axes() -> crate::camera::CameraAxes {
+        use crate::camera::AxisSense;
+        crate::camera::CameraAxes {
+            third_person_x: AxisSense::Normal,
+            third_person_y: AxisSense::Normal,
+            ..Default::default()
+        }
+    }
+
+    /// The reference's default inverted third-person axes reverse the drag: a cursor right of the
+    /// press turns the view right, and one below it tilts the view down.
+    #[test]
+    fn mouse_camera_drag_follows_the_axis_choices() {
+        let drag = |axes: crate::camera::CameraAxes, cursor: Vec2| {
+            let mut app = aim_test_app(MousePointer {
+                right: true,
+                right_dragged: true,
+                right_track: DragTrack {
+                    press_pos: Some(Vec2::new(400.0, 300.0)),
+                    ..Default::default()
+                },
+                cursor_pos: Some(cursor),
+                ..Default::default()
+            });
+            app.insert_resource(axes);
+            let before = {
+                let chase = app.world().resource::<ChaseCamera>();
+                (chase.yaw, chase.pitch)
+            };
+            app.update();
+            app.update();
+            let after = app.world().resource::<ChaseCamera>();
+            (after.yaw - before.0, after.pitch - before.1)
+        };
+        let right = Vec2::new(500.0, 300.0);
+        let below = Vec2::new(400.0, 400.0);
+        assert!(drag(normal_axes(), right).0 > 0.0);
+        assert!(drag(normal_axes(), below).1 < 0.0);
+        let inverted = crate::camera::CameraAxes::default();
+        assert!(
+            drag(inverted, right).0 < 0.0,
+            "inverted right drag turns the view right"
+        );
+        assert!(
+            drag(inverted, below).1 > 0.0,
+            "inverted down drag lifts the eye"
+        );
     }
 
     #[test]
