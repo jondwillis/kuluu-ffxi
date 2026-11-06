@@ -164,6 +164,39 @@
       }
     ]
   },
+  "native_weapon_skill_menu": {
+    "batch": "WS1",
+    "bead": "kuluu-next-zdd.29.1",
+    "owner_paths": {
+      "kuluu-render/src/hud/menu.rs": "10ac02a767326b8709e0bc76ac4b08f44c7e3af092ee9a88dceb805b2c405517",
+      "kuluu/src/view_native/slash_commands.rs": "334c66d1d8df2a7b7249de05cff397b0457d88774685eb82f5b7df779c2c9e9f"
+    },
+    "method": "Join the two identified generated tables by numeric ID. Compare each weapon skill with the ability lookup used by both menu row builders.",
+    "projected_rows": {
+      "missing": 17,
+      "different_name": 192,
+      "same_name": 0
+    },
+    "examples": [
+      {
+        "id": 1,
+        "original": "Combo",
+        "menu_lookup": null
+      },
+      {
+        "id": 16,
+        "original": "Wasp Sting",
+        "menu_lookup": "Mighty Strikes"
+      },
+      {
+        "id": 32,
+        "original": "Fast Blade",
+        "menu_lookup": "Warcry"
+      }
+    ],
+    "dispatch": "Retained rows carry the weapon skill ID. Slash dispatch resolves the weapon skill vocabulary independently.",
+    "live_gate": "Equip a matching weapon on a character with a confirmed learned skill. Compare populated rows, cancellation, return cursor and slash selection in both clients."
+  },
   "observed_mighty_strikes": {
     "menu": "Abilities > Job Abil.",
     "original_ordinal": 528,
