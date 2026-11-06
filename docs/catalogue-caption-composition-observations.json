@@ -1,0 +1,902 @@
+{
+  "schema_version": 1,
+  "parent_bead": "kuluu-next-zdd.29.29",
+  "implementation_owner": "kuluu-next-zdd.29.28",
+  "scope": "Bounded original selected/ordinary category composition and authored Magic/Ability Options. No native rendering acceptance.",
+  "identity": {
+    "build/game-installs/30261006_0/FFXiMain.dll": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "build/reference-october/generated/FFXiMain.unpacked.dll": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "build/reference-october/meta/FFXiMain.2026-10-05.meta.json": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+  },
+  "asset_identity": {
+    "resource_file_id": 39542,
+    "path": "ROM/119/51.DAT",
+    "sha256": "04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d"
+  },
+  "retained_trial_seals": {
+    "identity.json": "f05cc1557da01b465b9f4faf486ed4a84b40b7ffa6652f779a27c0e9aaa5d04b",
+    "profile.json": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48",
+    "effective-settings.json": "698c8ad0fe029882b7c8cf7ad6ad08aa6dac82ee3c34593272d810204599a642",
+    "cleanup.json": "8cf5735f454dd39e38c532ef1d928b5f87a777442d3c4717afb2d8c549429d60",
+    "traffic.json": "2065bb0d295d9c8dcf020a26835d5c7ed7338007af9c0ab9ab920e128e460795"
+  },
+  "reused_spec": {
+    "path": "docs/catalogue-art-bindings-observations.json",
+    "sha256": "10de8881a8204c61c6ceb974c32847f63338bd96107d83e4b154fa8f7ff3b9c4"
+  },
+  "serialized_blend_mapping": {
+    "tuple_schema": [
+      "alpha_blend_enabled",
+      "serialized_source_selector",
+      "serialized_destination_selector",
+      "serialized_operation_selector"
+    ],
+    "namespace_warning": "Serialized selector values are not D3D blend-factor or blend-operation enum values. Dispatch the complete tuple through the qualified original branch.",
+    "direct_branch_preconditions": "Original native blend-operation capability branch enabled. ADD is the ordinary incoming operation; the helper restores ADD after each direct-path draw.",
+    "mappings": [
+      {
+        "serialized": [
+          1,
+          0,
+          1,
+          1
+        ],
+        "roles": "Category and Options bodies, fixed button shadows, ordinary header components.",
+        "emitted": {
+          "source": "SRC_ALPHA",
+          "source_value": 5,
+          "destination": "INV_SRC_ALPHA",
+          "destination_value": 6,
+          "operation": "ADD",
+          "operation_value": 1
+        },
+        "rgba_equation": "clamp(S * As + D * (1 - As))",
+        "alpha_equation": "clamp(As * As + Ad * (1 - As))"
+      },
+      {
+        "serialized": [
+          1,
+          0,
+          2,
+          1
+        ],
+        "roles": "Caption plates and foreground glyphs.",
+        "emitted": {
+          "source": "SRC_ALPHA",
+          "source_value": 5,
+          "destination": "ONE",
+          "destination_value": 2,
+          "operation": "ADD",
+          "operation_value": 1
+        },
+        "rgba_equation": "clamp(S * As + D)",
+        "alpha_equation": "clamp(As * As + Ad)"
+      },
+      {
+        "serialized": [
+          1,
+          2,
+          0,
+          1
+        ],
+        "roles": "Magic, most Ability, and Auto/Manual caption glyph shadows.",
+        "emitted": {
+          "source": "SRC_ALPHA",
+          "source_value": 5,
+          "destination": "ONE",
+          "destination_value": 2,
+          "operation": "REVERSE_SUBTRACT",
+          "operation_value": 3
+        },
+        "rgba_equation": "clamp(D - S * As)",
+        "alpha_equation": "clamp(Ad - As * As)"
+      },
+      {
+        "serialized": [
+          1,
+          1,
+          0,
+          1
+        ],
+        "roles": "Job Traits caption glyph shadows.",
+        "emitted": {
+          "source": "SRC_ALPHA",
+          "source_value": 5,
+          "destination": "ONE",
+          "destination_value": 2,
+          "operation": "REVERSE_SUBTRACT",
+          "operation_value": 3
+        },
+        "rgba_equation": "clamp(D - S * As)",
+        "alpha_equation": "clamp(Ad - As * As)",
+        "convergence": "This tuple and the other glyph-shadow tuple reach the same direct destination-factor and reverse-operation state writes."
+      }
+    ],
+    "coverage": "These four tuples cover all fourteen category captions, declared Mount variants, both category bodies and both Options bodies/captions.",
+    "operation_restore": "The original helper restores ADD after direct-path draws. Ordinary ADD branches do not independently overwrite an arbitrary incoming operation before drawing.",
+    "capability_off": "The original fallback uses invert, textured-add, then invert passes for reverse subtraction. This contract does not substitute a single ordinary alpha pass.",
+    "capability_off_limit": "Intermediate UNORM quantization can differ. No fallback-path pixel or bit-exact oracle acceptance is claimed.",
+    "alpha_contract": {
+      "qualified_scope": "Inspected pinned-reference D3D8 front-end and Metal pipeline source, combined with original emitted draw-state mappings.",
+      "front_end_states": {
+        "blend_enable": 27,
+        "source_blend": 19,
+        "destination_blend": 20,
+        "blend_operation": 171,
+        "color_write_mask": 168
+      },
+      "separate_alpha_states": "No consumption of D3D9 separate-alpha enable/source/destination/operation states206..209 occurs in this reference pipeline.",
+      "backend_assignment": "Metal assigns the same source factor, destination factor and operation to RGB and alpha. No separate alpha equation is substituted.",
+      "effective_separate_alpha": "Disabled by the qualified pipeline structure. This is source qualification, not a sampled render-state206 value.",
+      "write_mask": "The pipeline honors state168 RGBA write-mask bits. Apply the equation only to enabled channels; preserve disabled channels.",
+      "write_mask_limit": "Retained draw logs do not expose state168. Its exact value for each retained draw was not sampled here.",
+      "input_definition": "S is post-texture-stage source RGBA; As is its alpha. D and Ad are destination RGBA and alpha before blending.",
+      "texture_stage": "Retained caption draws use MODULATE2X for color and alpha before frame-buffer blending. Loader alpha adjustment and per-draw tint occur once beforehand.",
+      "x8_limit": "X8 targets affect destination-alpha factor emulation. None of these mappings uses DEST_ALPHA or INV_DEST_ALPHA.",
+      "precision_limit": "Blend factors and equations are qualified. Exact interpolation, UNORM rounding and write-mask history are separate validation concerns.",
+      "provenance_limit": "This alpha contract describes the modified pinned reference pipeline. Opaque screenshots do not independently establish original hardware alpha results."
+    },
+    "primary_api_context": [
+      {
+        "title": "Microsoft Render Target Alpha",
+        "url": "https://learn.microsoft.com/en-us/windows/win32/direct3d9/render-target-alpha",
+        "use": "API context: disabling separate alpha uses color factors and operations for alpha. Local reference source independently establishes its effective pipeline."
+      },
+      {
+        "title": "Microsoft D3DRENDERSTATETYPE",
+        "url": "https://learn.microsoft.com/en-us/windows/win32/direct3d9/d3drenderstatetype",
+        "use": "Names and roles of separate-alpha controls. This API documentation does not establish runtime client state."
+      }
+    ],
+    "implementation_requirement": "Preserve separate alpha behavior exactly as qualified. A conventional source-over alpha equation would differ from this original/reference pipeline."
+  },
+  "blend_source_validation": {
+    "reference/xi-on-anything/runtime/portable/d3d8.c": "ab8a98f13c0cf7db2aa1c2e117cee9d1935cd7d2c95c1e5e848ad3a0d017d6bf",
+    "reference/xi-on-anything/runtime/portable/gfx_metal.m": "abf3de0f50ea36bb61c29501d6c60ec44a31738e2eb9853c03b94bb2adcefd94",
+    "reference/xi-on-anything/runtime/portable/gfx.h": "5ed7c1ba272cc8767a1778b3c9d64a5e1714f966456cd0755b05be8a0e484b77"
+  },
+  "category_composition": {
+    "body_bindings": [
+      {
+        "descriptor": "mgcmenu",
+        "group": "menu    comwin",
+        "frame": 7,
+        "size": [
+          112,
+          138
+        ],
+        "fixed_shadow_parts": 16
+      },
+      {
+        "descriptor": "abimenu",
+        "group": "menu    comwin",
+        "frame": 5,
+        "size": [
+          112,
+          106
+        ],
+        "fixed_shadow_parts": 12
+      }
+    ],
+    "body_role": "The body owns the background and two fixed shadow quads per row. Each caption owns its plate and both glyph layers.",
+    "shadow_geometry": "Body shadow origins are[18,8+16*r], with adjacent48x16 and40x16 quads. Caption resting origins are[16,6+16*r].",
+    "draw_order": "Draw the body and all fixed shadows before the authored captions. Preserve each caption component order.",
+    "ordinary": {
+      "packed_runtime_argb": "80808080",
+      "offset_from_resting": [
+        0,
+        0
+      ]
+    },
+    "selected_active_normal": {
+      "packed_runtime_argb": "80805020",
+      "offset_from_resting": [
+        -1,
+        -1
+      ],
+      "scope": "The normal active selectable-row branch. Selected state alone does not override disabled or hidden state."
+    },
+    "disabled_branch_limit": "A separate original branch uses selected offset[+1,+1] and modulation40402810. No universal category eligibility rule is assigned here.",
+    "channel_rule": "Multiply each loaded source channel by its runtime channel, shift right7, then saturate to255. Channel128 is neutral.",
+    "roles": [
+      {
+        "label": "White Magic",
+        "frame": 8,
+        "parts": {
+          "plate": [
+            0,
+            1
+          ],
+          "glyph_shadow": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "glyph_foreground": [
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21
+          ]
+        },
+        "shadow_serialized_blend": [
+          1,
+          2,
+          0,
+          1
+        ],
+        "preserve_full_geometry": true
+      },
+      {
+        "label": "Black Magic",
+        "frame": 9,
+        "parts": {
+          "plate": [
+            0,
+            1
+          ],
+          "glyph_shadow": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "glyph_foreground": [
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21
+          ]
+        },
+        "shadow_serialized_blend": [
+          1,
+          2,
+          0,
+          1
+        ],
+        "preserve_full_geometry": true
+      },
+      {
+        "label": "Songs",
+        "frame": 14,
+        "parts": {
+          "plate": [
+            0,
+            1
+          ],
+          "glyph_shadow": [
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "glyph_foreground": [
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        },
+        "shadow_serialized_blend": [
+          1,
+          2,
+          0,
+          1
+        ],
+        "preserve_full_geometry": true
+      },
+      {
+        "label": "Ninjutsu",
+        "frame": 12,
+        "parts": {
+          "plate": [
+            0,
+            1
+          ],
+          "glyph_shadow": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "glyph_foreground": [
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17
+          ]
+        },
+        "shadow_serialized_blend": [
+          1,
+          2,
+          0,
+          1
+        ],
+        "preserve_full_geometry": true
+      },
+      {
+        "label": "Summoning",
+        "frame": 11,
+        "parts": {
+          "plate": [
+            0,
+            1
+          ],
+          "glyph_shadow": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "glyph_foreground": [
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        },
+        "shadow_serialized_blend": [
+          1,
+          2,
+          0,
+          1
+        ],
+        "preserve_full_geometry": true
+      },
+      {
+        "label": "Blue Magic",
+        "frame": 15,
+        "parts": {
+          "plate": [
+            0,
+            1
+          ],
+          "glyph_shadow": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "glyph_foreground": [
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        },
+        "shadow_serialized_blend": [
+          1,
+          2,
+          0,
+          1
+        ],
+        "preserve_full_geometry": true
+      },
+      {
+        "label": "Geomancy",
+        "frame": 496,
+        "parts": {
+          "plate": [
+            0,
+            1
+          ],
+          "glyph_shadow": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "glyph_foreground": [
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17
+          ]
+        },
+        "shadow_serialized_blend": [
+          1,
+          2,
+          0,
+          1
+        ],
+        "preserve_full_geometry": true
+      },
+      {
+        "label": "Trust",
+        "frame": 505,
+        "parts": {
+          "plate": [
+            0,
+            1
+          ],
+          "glyph_shadow": [
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "glyph_foreground": [
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        },
+        "shadow_serialized_blend": [
+          1,
+          2,
+          0,
+          1
+        ],
+        "preserve_full_geometry": true
+      },
+      {
+        "label": "Job Traits",
+        "frame": 164,
+        "parts": {
+          "plate": [
+            0,
+            1
+          ],
+          "glyph_shadow": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "glyph_foreground": [
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19
+          ]
+        },
+        "shadow_serialized_blend": [
+          1,
+          1,
+          0,
+          1
+        ],
+        "preserve_full_geometry": true
+      },
+      {
+        "label": "Job Abil.",
+        "frame": 161,
+        "parts": {
+          "plate": [
+            0,
+            1
+          ],
+          "glyph_shadow": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "glyph_foreground": [
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17
+          ]
+        },
+        "shadow_serialized_blend": [
+          1,
+          2,
+          0,
+          1
+        ],
+        "preserve_full_geometry": true
+      },
+      {
+        "label": "Weapon Skl.",
+        "frame": 160,
+        "parts": {
+          "plate": [
+            0,
+            1
+          ],
+          "glyph_shadow": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "glyph_foreground": [
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21
+          ]
+        },
+        "shadow_serialized_blend": [
+          1,
+          2,
+          0,
+          1
+        ],
+        "preserve_full_geometry": true
+      },
+      {
+        "label": "Ranged Atk.",
+        "frame": 162,
+        "parts": {
+          "plate": [
+            0,
+            1
+          ],
+          "glyph_shadow": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "glyph_foreground": [
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21
+          ]
+        },
+        "shadow_serialized_blend": [
+          1,
+          2,
+          0,
+          1
+        ],
+        "preserve_full_geometry": true
+      },
+      {
+        "label": "Mount",
+        "frame": 551,
+        "parts": {
+          "plate": [
+            0,
+            1
+          ],
+          "glyph_shadow": [
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "glyph_foreground": [
+            7,
+            8,
+            9,
+            10,
+            11
+          ]
+        },
+        "shadow_serialized_blend": [
+          1,
+          2,
+          0,
+          1
+        ],
+        "preserve_full_geometry": true
+      },
+      {
+        "label": "Pet Command",
+        "frame": 163,
+        "parts": {
+          "plate": [
+            0,
+            1
+          ],
+          "glyph_shadow": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "glyph_foreground": [
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21
+          ]
+        },
+        "shadow_serialized_blend": [
+          1,
+          2,
+          0,
+          1
+        ],
+        "preserve_full_geometry": true
+      }
+    ],
+    "retained_magic_draw": {
+      "source": "artifacts/magic-sort-29-30/reference-self-cure/art-white/draws.txt",
+      "sha256": "ae9d098f0f04829843aed8a0561ad481b05902a0729e15f37c69d39c1fdeb1bc",
+      "matched_categories": 8,
+      "matched_caption_parts": 144,
+      "matched_fixed_shadow_parts": 16,
+      "selected_white_origin": [
+        1166.5,
+        52.5
+      ],
+      "ordinary_black_origin": [
+        1167.5,
+        69.5
+      ],
+      "selected_argb": {
+        "plate": "a9613c20",
+        "glyph_shadow": "31805020",
+        "glyph_foreground": "c0805020"
+      },
+      "ordinary_argb": {
+        "plate": "a9616180",
+        "glyph_shadow": "31808080",
+        "glyph_foreground": "c0808080"
+      },
+      "fixed_shadow_argb": "a9010101",
+      "texture_color_and_alpha_stage": "MODULATE2X texture and diffuse.",
+      "emitted_blends": {
+        "fixed_shadow": "SRC_ALPHA / INV_SRC_ALPHA, ADD",
+        "plate_and_foreground": "SRC_ALPHA / ONE, ADD",
+        "magic_glyph_shadow": "SRC_ALPHA / ONE, REVERSE_SUBTRACT"
+      },
+      "temporal_limit": "The retained observer marks draw_phase_correlated=false. Asset/log equality qualifies captured geometry and state, not a first-frame or animation cadence."
+    },
+    "traits_shadow_exception": "Job Traits uses[1,1,0,1], others[1,2,0,1]. Both converge to the qualified direct reverse-subtract blend; preserve original metadata.",
+    "ability_runtime_limit": "Shared selected/ordinary dispatch and authored roles are source-qualified. No fresh frame-correlated Ability draw was collected here."
+  },
+  "options_bindings": [
+    {
+      "descriptor": "mgcsortw",
+      "resource_file_id": 39542,
+      "body": {
+        "group": "menu    windowps",
+        "frame": 462,
+        "size": [
+          112,
+          58
+        ],
+        "contents": "Background, fixed button shadows, authored Options heading and Sort hint. These are not empty plates."
+      },
+      "rows": [
+        {
+          "label": "Auto",
+          "group": "menu    windowps",
+          "frame": 144,
+          "resting_origin_relative_to_body": [
+            16,
+            22
+          ]
+        },
+        {
+          "label": "Manual",
+          "group": "menu    windowps",
+          "frame": 145,
+          "resting_origin_relative_to_body": [
+            16,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "descriptor": "abisortw",
+      "resource_file_id": 39542,
+      "body": {
+        "group": "menu    windowps",
+        "frame": 463,
+        "size": [
+          112,
+          42
+        ],
+        "contents": "Background, fixed button shadows, authored Options heading and Sort hint. These are not empty plates."
+      },
+      "rows": [
+        {
+          "label": "Manual",
+          "group": "menu    windowps",
+          "frame": 145,
+          "resting_origin_relative_to_body": [
+            16,
+            22
+          ]
+        }
+      ]
+    }
+  ],
+  "options_composition": "The body includes fixed button shadows. Auto and Manual are complete authored captions; suppress duplicate text and plates only when their complete composition is ready.",
+  "icon_option_witnesses": [
+    {
+      "path": "artifacts/magic-sort-29-30/reference-self-cure/art-world/observation.json",
+      "sha256": "eb93c8c9b3ea2832c2be4cfcaf6938dcc6ba7511a5be4f28727bd524eca98795",
+      "case": "option-only",
+      "semantic_option": "prefer_primary_icon=false",
+      "qualification": "Stable semantic option read before and after; not inferred from artwork.",
+      "draw_phase_correlated": null,
+      "artifact_seals": {
+        "before.png": "42437480ed9d665b9076be6eb5fa34db2f295957a570d0611831deb7a48b2e53",
+        "after.png": "89e8b2c9df00a05a9ab22e62bd0e1bfe16a78dd0b193e8d7bcad504611bbec41"
+      }
+    },
+    {
+      "path": "artifacts/magic-sort-29-30/reference-self-cure/art-white/observation.json",
+      "sha256": "055de358882eba2bb8391f456f3542c0e25fd2e55c853b7b5ab7070a434a88f0",
+      "case": "white-category",
+      "semantic_option": "prefer_primary_icon=false",
+      "qualification": "Stable semantic option read before and after; not inferred from artwork.",
+      "draw_phase_correlated": false,
+      "artifact_seals": {
+        "before.png": "c1d5ef3a3e400cfd338d03416057d1a34b3be6516fa1959307b2e19ef8c260bc",
+        "after.png": "64a95bc9bee784bec4dd666edcf88054cfbfe2f34d624921aa8d30db42c3e07f",
+        "draws.txt": "ae9d098f0f04829843aed8a0561ad481b05902a0729e15f37c69d39c1fdeb1bc"
+      }
+    },
+    {
+      "path": "artifacts/magic-sort-29-30/reference-self-cure/art-list/observation.json",
+      "sha256": "84fdfe71f34925c9a0f9e8b1dbacb1adb74d53b1f36783d1834daaa1507c5d7d",
+      "case": "cure-list",
+      "semantic_option": "prefer_primary_icon=false",
+      "qualification": "Stable semantic option read before and after; not inferred from artwork.",
+      "draw_phase_correlated": false,
+      "artifact_seals": {
+        "before.png": "fd54bc9489c414a7821a6639564c64d13692910095795fbad9122f41a80dd871",
+        "after.png": "a05abfd5bf1103b429b4aeed9f38401833647e6b1407c5f24c67ead88af47919",
+        "draws.txt": "dc76020f68400d1f68e524dbeff17d9f87253b8736fd7726a01c145a23d24076"
+      }
+    }
+  ],
+  "sampled_icon_choice": {
+    "Cure_SpellID1": {
+      "file_id": 39551,
+      "group": "menu    magiconw",
+      "frame": 86
+    },
+    "Mighty_Strikes_commandOrdinal16": {
+      "file_id": 39551,
+      "group": "menu    magiconw",
+      "frame": 593
+    },
+    "Martial_Arts_commandOrdinal1559": {
+      "file_id": 39551,
+      "group": "menu    magiconw",
+      "frame": 42
+    }
+  },
+  "icon_limits": "The sampled option is not a universal default. Other profiles, option changes, source loss and alternate settings require separate contracts.",
+  "implementation_boundary": "Reuse the single source-coherent atlas. Preserve prepared per-component colors, material fields and complete geometry. Do not reduce composition to an alpha/additive boolean.",
+  "alpha_boundary": "Apply the established source loader once and runtime modulation once. Texture-stage operations and blend operations remain separate; preserve provider-baked alpha contracts.",
+  "acceptance": "Compare matched selected and ordinary category frames plus focused Auto/Manual states. Retain declared pane-edge2px and text-baseline1px tolerances; this research does not close them.",
+  "remaining_witness": {
+    "scope": "For emitted Ability/Job Traits blend acceptance, capture one selected Traits and ordinary Job Abil. draw, then selected Job Abil.; preserve semantic row identity.",
+    "options": "Capture focused Auto then Manual without activating sorting. Correlate emitted draw frame and stable screenshots before claiming exact draw phase.",
+    "guards": "Use an owned stock October baseline session and existing passive adapter. Read before/after option, menu and actor identity. No guest writes or original calls."
+  },
+  "research_manifest": {
+    "path": "artifacts/catalogue-caption-composition-20261106/evidence-manifest.json",
+    "sha256": "7f98c1b3564f10cb98e935793c0403e73f35ceae2a2a4b75375a1bb25e4af6d9"
+  },
+  "validation": {
+    "original_instruction_assertions": 8,
+    "source_log_parts": 160,
+    "new_runtime": false,
+    "native_edits": false,
+    "builds": false
+  }
+}
