@@ -174,13 +174,13 @@
       "id": "trust",
       "area": "Trust, pets and companions",
       "native_implementation": "Pet/action/mount data paths and generic spell machinery exist; target-action Trust activation is explicitly unimplemented.",
-      "recorded_evidence": "Fresh G1A self-context opens Trust empty list in reference; native self context omits Trust. Populated summon/pet gameplay remains unverified.",
+      "recorded_evidence": "Fresh G1A self-context opens Trust empty list in reference; native self context omits Trust. October O10 observes Kupipi summon, Party and Release. See docs/feature-census-october-trust.json.",
       "evidence_paths": [
         "kuluu/src/view_native/text_input/target_action.rs",
         "kuluu-render/src/hud/action_model.rs",
         "docs/trust-context-observations.json"
       ],
-      "remaining": "Trust availability/summon/party/cleanup and job-specific pet commands require canonical scenarios.",
+      "remaining": "Natural Trust learning, companion combat, native summon/release and job-specific pet commands remain open.",
       "beads": [
         "kuluu-next-1fs",
         "kuluu-next-6asw"
@@ -679,7 +679,7 @@
           "kuluu-next-mk45",
           "kuluu-next-z1zj"
         ],
-        "next": "Fix and verify the lower-right MP numeral, engaged Commands lifetime and upper-left HP/MP/TP presentation independently."
+        "next": "Engaged Commands after Attack and one Escape passed the matched native check in docs/engaged-menu-verification.json. Lower-right MP and upper-left battle vitals have separate acceptance."
       },
       {
         "contract": "Usable action and journal menus",
@@ -714,7 +714,7 @@
           "kuluu-next-1fs",
           "kuluu-next-zdd.6"
         ],
-        "scope": "Populated Trust summoning, companion cleanup, party menu actions and trade command grammar need further executable observations."
+        "scope": "O10 covers one populated Trust summon and Release. Other companion cleanup, party menu actions and trade command grammar remain open."
       },
       {
         "beads": [

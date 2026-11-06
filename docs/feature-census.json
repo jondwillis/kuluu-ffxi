@@ -689,7 +689,8 @@
         "docs/feature-census-journals.json",
         "docs/feature-census-october-quest-pages.json",
         "docs/feature-census-october-addon-pages.json",
-        "docs/feature-census-town-events.json"
+        "docs/feature-census-town-events.json",
+        "docs/feature-census-october-first-objective.json"
       ],
       "example_open_gate": "Observe cancelling an active objective and completing a repeatable or multi-step objective."
     },
@@ -718,9 +719,10 @@
       "registers": [
         "docs/feature-census-combat.json",
         "docs/feature-census-action-data.json",
-        "docs/feature-census-menu-data.json"
+        "docs/feature-census-menu-data.json",
+        "docs/feature-census-october-trust.json"
       ],
-      "example_open_gate": "Observe the unlock, summon, party changes and dismissal of one usable companion."
+      "example_open_gate": "Observe learning a Trust through play, companion combat and a job-specific pet command."
     },
     {
       "id": "trade",
