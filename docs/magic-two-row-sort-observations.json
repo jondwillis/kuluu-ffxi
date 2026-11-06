@@ -32,7 +32,13 @@
         "manual.png": "aa861f6316c06c10675f300e5dc2ad2e6c866dd69868ee3603a7d68d5fa43a3a",
         "manual.json": "c011b136883a212b385ffe9aa919843c8c85b5d087b2c36edeac1613e1897e09",
         "manualstart.png": "48d1c8901ffecee0d16c3204ddf8d573e950120fabcfd3fa63404cdaf9d79a98",
-        "manualstart.json": "cb52549243d3e5b7fda8ae473e920deb05c2e4b2edd865b55c3ffa3a962884d0"
+        "manualstart.json": "cb52549243d3e5b7fda8ae473e920deb05c2e4b2edd865b55c3ffa3a962884d0",
+        "reenter.json": "d540cea31b92f6279635fbf54bfbfc64431ee46c170fe272ee67f1f16f536a6e",
+        "reenter.png": "5139c0b9a511d1ebe1f62ade14267753d6d002e6b1aca3111c00bf95178f5f9b",
+        "leave1.json": "679e27c2418577b487be149f8ffcb7f609461eeea2740031f78cd47078ef5993",
+        "leave1.png": "25ffa9abce9d2b9175cc824213d5e533359830c82f50fbfef783f3d80015937e",
+        "leave2.json": "a89125a2266a741c322ecb2adbb9ca859a5267dfd849bd3c4809b29ec90c9950",
+        "leave2.png": "7ff574b5a902fbcc76ce569b7b951be51bbeef231e6661c3e480d1c13078aed7"
       }
     },
     {
@@ -78,7 +84,15 @@
         "yes.png": "b58dde4ae8759b93e171d870191c40bdea7e9a8ad2f32d9352b3b852c3b45475",
         "yes.json": "e4e06906772cf43b189479ff64f1769a95d3dbd3da50f648753658874451e742",
         "exitoptions.png": "09cdc344b1518e6f90dc5019f70f420177a270b57baebcece575d822991eea41",
-        "exitoptions.json": "14bab9fd3f9547bf9e27a5a0799bb079cb29700d16d8f70fc1439c60c40fcc0a"
+        "exitoptions.json": "14bab9fd3f9547bf9e27a5a0799bb079cb29700d16d8f70fc1439c60c40fcc0a",
+        "spells.json": "cf3d8f9b48193acbf371fa89ccc29921e8e4fb9fc6ae6ca2d240c7997c5809ce",
+        "spells.png": "1da7623612fc625db11e6be1801a266acbe428f3f117e5b11eb2eff3eaf6f822",
+        "options.json": "941f47ce5b293cc800553d941632f8706e85a3e3056b88ab0e48732ce55dcee7",
+        "options.png": "48ff3e3a53faa089662c9f4a073fce5512349dc95a1504b9d416fa69dcd2856e",
+        "man.json": "5d4a452a0c521c386e1b94f37662320e12a47fb701e9acaa7d1d7dbac2b1852a",
+        "man.png": "64d4a5ab20cfd9c7a24adb870441d35cb419b91f53f66130d10c5b314ac63b61",
+        "select.json": "6de609b9e9defbc2c17993067535162f7a39a26e9f87732d4993e8c5eab491c9",
+        "select.png": "5735d71667efda0f4f5b864c5ea1741ac64a4daa65a17da28e9bf695d560498d"
       }
     },
     {
@@ -111,7 +125,29 @@
         "restored.json": "d59a7ee9309be7124ffcf394e6744c8c67ee8a7586a49f4cdbe2ef73f5378913",
         "world.png": "d2df0e80b8719473bdcf72d5a976ce1b4108a487aa7828aa463dff50e18d5959",
         "world.json": "c379f9f70fe1ecff512d73426d9f56794fd610c3897b0f6c9b37196d3283f95f",
-        "cleanup.json": "83169678ff388cc3d05cdbd677753b995a16d67b21751a8e8dffa951ac0c39e3"
+        "cleanup.json": "83169678ff388cc3d05cdbd677753b995a16d67b21751a8e8dffa951ac0c39e3",
+        "options.json": "ac61abd5cc49eeac06767353f1992aecb5f47ab939191ac7ed58ec0ee5670cb4",
+        "options.png": "357ad6b33d80586b11dd7eddbbb26e32b222f6a0d129758ca392e6189845163e",
+        "opts.json": "781f073b07c41c4bebb4abc248e973cf76771fea409900d1a4f8af81507fa8d5",
+        "opts.png": "0958e8a65d0ec41c71ecfb4bed0fd8dd467a228e88c39b35bda1dde4e12d37e4",
+        "manual.json": "8daa3dfc7e8584bb70ba011df62ef66b9cc654647546b2f96a3451d337cb2e43",
+        "manual.png": "970f97ba3cc853f5b04788e6f3911fec9603f200208d8f941d5f1168cefcc1af",
+        "pick.json": "cb972e6c3c21ed7c7991f3dff9ce5c043d9d7590cf37f24e583414b9599a9919",
+        "pick.png": "98839fec193b59c7f9ecd9e4013b3275554738b64cb0c9dab63a01792eb57aef",
+        "mid.json": "9e2f92f79fad2fe44f65c3d79f856427515867876cd57043a832512e69968a46",
+        "mid.png": "abc5575b5c1dbf42cc4e588ebdb6f276d7b44b6a6450c035ada4f94a284da3d8",
+        "dest.json": "028a6952299e066d31dc6bfd9aef098a2564a3a2aa7d3a2135b0a86deffa9b99",
+        "dest.png": "bd9bf66f6f72e00f102e11a5feb710d32edd693797f1c6cdca8ca79f321c14b6",
+        "reversepick.json": "483bb68c5b6fc348af77ef41eb5a6992e284a206de8280cb78b301cd51220da3",
+        "reversepick.png": "bbe137075e832149fac3b1fde16aa5338a3042c35cfd1a4b51f8db8f9e5f3549",
+        "up1.json": "2f55fb5d362f498211cd1849c371a9073e6057dd46c9469d2d5ca839520aab7a",
+        "up1.png": "71da65005fd23c69edcbd98db6394ad0957829e4c086e2f48d9676c06d209ded",
+        "up2.json": "2232bdb38d67d37b7ea3652f6f6c4e3ff36bcbf009b778fc9ae747f2adce2550",
+        "up2.png": "4db60c368d66c9946d9484daa240c5eaa7ef905f36c50fe94d1202591ed69f68",
+        "q1.json": "6c78c49985e1b52e2fcfda937727bd95236fce566557592ef59e7e7493284312",
+        "q1.png": "adffc9073cff5b8e06736525a401d820186b230abfbb1be238791ebecaef3352",
+        "q2.json": "16359ed0f1e01ba85a5e64cf6f7cb46c3536ffbb6c4f359154842bebbf7210a1",
+        "q2.png": "25551a1530273f6b0438389825af6c7e3185bf2da86b020452504e2d35bfeaf7"
       }
     }
   ],
@@ -153,9 +189,19 @@
       "transform": "Read key bytes at record offsets 2, 11 and 12. Compute abs(popcount(byte2) - popcount(byte11) + popcount(byte12)) modulo 5.",
       "rotation": "Select left rotation widths [1, 7, 2, 6, 3] by that index. Rotate each byte except the three key bytes.",
       "field": "Read the unsigned little-endian 16-bit catalogue rank at decoded record offsets 62 and 63. Preserve its full width.",
-      "native_adapter": "SpellStatic currently omits rank. Expose the decoded rank through the spell catalogue adapter. Its consumer needs only spell identity and rank.",
+      "native_adapter": "At audit, SpellStatic omitted rank. Commit 4eb9dbc implemented the field.",
       "decoder_scope": "The existing native rotation matches these installed records. All 1024 encoded factors were nonnegative. Negative-factor inputs require the absolute-value rule above.",
       "schema_provenance": "docs/catalogue-art-bindings-observations.json qualifies the original record transform. The separate sort trace qualifies the rank field."
+    },
+    "cost_during_sort": {
+      "comparison": "Require exact displayed Cost at each named frame, independently of the selected spell after placement. Next stayed 0:00 throughout.",
+      "source": "The original row-change and list-activation callbacks publish current cost. Manual placement rebuilds order. The captures below establish when the displayed value changes. See docs/spell-counter-source-observations.json.",
+      "two_row_cancel": "V1: Cure II cost 24 through options, Manual selection and pickup. Moving to Cure showed 8. Cancelling pickup kept 8 through options and browse.",
+      "two_row_commit": "V2: Cure cost 8 through pickup. Moving to Cure II showed 24. Placing Cure there kept 24 through returning to options. Returning to browse refreshed Cure to 8.",
+      "three_row_options": "Raise showed 150 through options, confirmation, No and Escape. Yes returned to browse with Cura focused and cost 30.",
+      "three_row_manual": "Cura stayed at 30 through options, Manual and pickup. Moving across Raise and Raise II showed 150. Placement focused Cura but retained 150.",
+      "three_row_reverse": "Picking Cura again retained 150. Both upward moves, placement back at first, and escape to options showed 150. Returning to browse refreshed Cura to 30.",
+      "limit": "Raise and Raise II both cost 150. Those transitions cannot distinguish a refresh to an equal value. Nonzero Next behavior remains open."
     }
   },
   "three_row_reference": {
