@@ -1,0 +1,1297 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.29",
+  "scope": "Original icon metadata selectors, authored category captions, exact category help and header literals. Static research with retained reference frames; no native art acceptance.",
+  "status": "Conditional icon and exact descriptor/caption/help bindings qualified. Runtime icon-option choice and full selected-category draw composition remain unresolved.",
+  "identity": {
+    "game_version": "30261006_0",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_binaries": {
+      "build/game-installs/30261006_0/FFXiMain.dll": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "build/reference-october/generated/FFXiMain.unpacked.dll": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+      "build/reference-october/meta/FFXiMain.2026-10-05.meta.json": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+    },
+    "original_asset_hashes": {
+      "ROM/119/51.DAT": "04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d",
+      "ROM/280/15.DAT": "ba5f943a71b9c63d5ef62a35b1a486a12a9dcd4670a4e570b98035a78e7ffa19",
+      "ROM/324/95.DAT": "1a8e3fe8ab5ca3cfa8f20bdb683ac815450db4939eeed84b532a160177d2e185",
+      "ROM/118/114.DAT": "cea25d834e122d1d4caa38a044cb4f68a4085129b7732edd6df19a02817d5d16",
+      "ROM/165/75.DAT": "9a9e84766a959ca2d5641d06f8b12aeeab8be7c8babf74bf31d958ad46139fec",
+      "ROM/165/76.DAT": "ac0aa1aff5bf77e1d4bb8c84141b4e302616d9cf98c75a263ea9ba16a3e9aeb0",
+      "VTABLE.DAT": "58f2976f55f12a66e059f5672583e9820746ece8ef9e5f4e351ae9ca53dffde6",
+      "FTABLE.DAT": "15e834b6a0b6f9dc8ed05bd476650c6466fd61faec3834f9956047b80cbce10a"
+    },
+    "source_reuse": "Original UI assets match the retained caption-audit hashes. Fresh extraction checks serialized component geometry, colors, blends and all named selectors.",
+    "runtime_scope": "Retained October stock-app observations supply visible context. Their identities/settings remain in the reused canonical documents. No client launched here."
+  },
+  "authority": "Identified original instructions, original metadata and original serialized UI resources establish these bindings. Existing parser inventories locate candidates, not correctness authority.",
+  "reused_specs": [
+    {
+      "path": "docs/ui-atlas-source-verification.json",
+      "sha256": "77b91b775935789db5288e6e8b120e5a2b1bf5baf7c331fd97bf74d3f322fd07"
+    },
+    {
+      "path": "docs/item-inline-elements.md",
+      "sha256": "56ca49c355c5eba912f04ef6ae2f927ad83f2310abb284866ecd9c5d4895b9a2"
+    },
+    {
+      "path": "docs/storage-art-order-observations.json",
+      "sha256": "fe04ac287e4bdecffdf64dcbd219dcc5258ddabe38c76a327781173605f6c17b"
+    },
+    {
+      "path": "docs/storage-pointer-october-runtime-observations.json",
+      "sha256": "f3bd6849932956fb44bf0b53d2e30759731aa9ac01d284cfbde680e267646793"
+    },
+    {
+      "path": "docs/magic-category-provider-observations.json",
+      "sha256": "62244dc8344a39504d27656cefcba4217c36510126a0ccff8b70f74c200d318e"
+    },
+    {
+      "path": "docs/job-trait-provider-observations.json",
+      "sha256": "4704144928407f3ad9918257a875e0f840bf613758200324f78304b397ac8670"
+    },
+    {
+      "path": "docs/abilities-category-transition-observations.json",
+      "sha256": "f3f0fc3765a4ab6c80a317a368b3839d741e14c6b74e1772115c6856798f3c14"
+    }
+  ],
+  "icon_binding_contract": {
+    "identity": "Spell icons resolve selected SpellID metadata. Ability and trait icons resolve the selected original command ordinal. These are distinct namespaces.",
+    "source_schema": {
+      "metadata_file_id": 81,
+      "path": "ROM/118/114.DAT",
+      "spell_record": "Complete decoded100-byte mgc_ record. Primary selector is unsigned16 at byte64; alternate selector is unsigned16 at byte66.",
+      "command_record": "Complete decoded48-byte command record. Primary selector is unsigned8 at byte3; alternate selector is unsigned16 at byte4.",
+      "offset_boundary": "These are serialized decoded DAT offsets, not guest memory layouts.",
+      "serialized_command_source": {
+        "file_id": 81,
+        "path": "ROM/118/114.DAT",
+        "sha256": "cea25d834e122d1d4caa38a044cb4f68a4085129b7732edd6df19a02817d5d16",
+        "section": {
+          "name_ascii": "comm",
+          "kind_decimal": 83,
+          "kind_hex": "0x53",
+          "section_header_bytes": 16,
+          "complete_section_bytes": 135184,
+          "record_payload_bytes": 135168,
+          "record_width_bytes": 48,
+          "physical_records": 2816,
+          "padding_in_record_payload_bytes": 0,
+          "unique_matching_section": true
+        },
+        "chunk_admission": "Walk complete serialized chunks. The kind is the low7 bits of the header word at byte4. Its next19 bits encode total chunk length in16-byte units, including the16-byte header.",
+        "decoding": {
+          "scope": "Decode each complete48-byte command record independently before field extraction. The same original decoder accepts complete100-byte spell records.",
+          "key_source_byte_offsets": [
+            2,
+            11,
+            12
+          ],
+          "key_expression": "abs(popcount(encoded_byte2) - popcount(encoded_byte11) + popcount(encoded_byte12)) modulo5.",
+          "rotation_bits_by_key_index": [
+            1,
+            7,
+            2,
+            6,
+            3
+          ],
+          "operation": "Rotate each unsigned byte left by the selected bit count. Preserve byte offsets2,11,12 unchanged. No row renumbering, text lookup or icon-choice logic occurs in this transform.",
+          "decoder_observation": "Original loader requests section kind83, processes48-byte records and stops after135168 payload bytes. All five rotation choices occur in these installed command records."
+        },
+        "identity_field": {
+          "byte_offset": 0,
+          "width_bytes": 2,
+          "encoding": "Unsigned little-endian16-bit command record ID after decoding."
+        },
+        "ordinal_mapping": "Original commandOrdinal equals the zero-based physical record ordinal. Record byte start is48 times commandOrdinal within the comm record payload. No family-relative subtraction, name-table offset or learned-membership remapping.",
+        "exact_metadata_domain_inclusive": [
+          0,
+          2815
+        ],
+        "identity_validation": "Every one of2816 decoded record IDs equals its physical ordinal. A qualified adapter validates this complete identity chain before publishing lookup results.",
+        "fields": {
+          "primary_icon_selector": {
+            "byte_offset": 3,
+            "width_bytes": 1,
+            "encoding": "Unsigned8-bit integer."
+          },
+          "alternate_icon_selector": {
+            "byte_offset": 4,
+            "width_bytes": 2,
+            "encoding": "Unsigned little-endian16-bit integer."
+          }
+        },
+        "record_zero": "Command record0 exists in the asset. The original membership reconciler separately skips generic command0. Do not conflate metadata presence with display or action eligibility.",
+        "upper_boundary": "Command2815 has a complete ID-matching record. Command2816 and greater have no record in this qualified section, even when the separate name/help table contains text.",
+        "name_table_distinction": "The English command name/help resources contain5888 entries. Their text extent does not establish command metadata extent, icon fields or availability.",
+        "namespace_reuse": {
+          "path": "docs/trait-membership-namespace-observations.json",
+          "sha256": "f5769cfae62eac4bc613e06072b2535bb32310e7711dff53ea48eeffa80f4ad7",
+          "qualified_trait_mapping": "Raw trait position0..255 maps to commandOrdinal1536 plus that position. All and only metadata positions1536..1791 have family4.",
+          "limit": "This does not establish additional native ability, pet or weapon-skill transport namespace conversions."
+        },
+        "boundary_records": [
+          {
+            "ordinal": 0,
+            "record_id": 0,
+            "family_or_category": 3,
+            "primary_selector": 46,
+            "alternate_selector": 46,
+            "alternate_branch_resolved": {
+              "file_id": 39551,
+              "frame": 46
+            }
+          },
+          {
+            "ordinal": 1,
+            "record_id": 1,
+            "family_or_category": 3,
+            "primary_selector": 46,
+            "alternate_selector": 590,
+            "alternate_branch_resolved": {
+              "file_id": 39551,
+              "frame": 590
+            }
+          },
+          {
+            "ordinal": 16,
+            "record_id": 16,
+            "family_or_category": 3,
+            "primary_selector": 45,
+            "alternate_selector": 593,
+            "alternate_branch_resolved": {
+              "file_id": 39551,
+              "frame": 593
+            }
+          },
+          {
+            "ordinal": 1535,
+            "record_id": 1535,
+            "family_or_category": 18,
+            "primary_selector": 46,
+            "alternate_selector": 46,
+            "alternate_branch_resolved": {
+              "file_id": 39551,
+              "frame": 46
+            }
+          },
+          {
+            "ordinal": 1536,
+            "record_id": 1536,
+            "family_or_category": 4,
+            "primary_selector": 46,
+            "alternate_selector": 46,
+            "alternate_branch_resolved": {
+              "file_id": 39551,
+              "frame": 46
+            }
+          },
+          {
+            "ordinal": 1559,
+            "record_id": 1559,
+            "family_or_category": 4,
+            "primary_selector": 42,
+            "alternate_selector": 42,
+            "alternate_branch_resolved": {
+              "file_id": 39551,
+              "frame": 42
+            }
+          },
+          {
+            "ordinal": 1791,
+            "record_id": 1791,
+            "family_or_category": 4,
+            "primary_selector": 46,
+            "alternate_selector": 46,
+            "alternate_branch_resolved": {
+              "file_id": 39551,
+              "frame": 46
+            }
+          },
+          {
+            "ordinal": 1792,
+            "record_id": 1792,
+            "family_or_category": 20,
+            "primary_selector": 46,
+            "alternate_selector": 46,
+            "alternate_branch_resolved": {
+              "file_id": 39551,
+              "frame": 46
+            }
+          },
+          {
+            "ordinal": 2815,
+            "record_id": 2815,
+            "family_or_category": 20,
+            "primary_selector": 46,
+            "alternate_selector": 46,
+            "alternate_branch_resolved": {
+              "file_id": 39551,
+              "frame": 46
+            }
+          }
+        ],
+        "malformed_limit": "Truncated, duplicate or conflicting sections and mismatched record IDs do not qualify this source. This is adapter admission, not observed original malformed-input safety."
+      },
+      "serialized_spell_selector_confirmation": {
+        "section_name_ascii": "mgc_",
+        "section_kind_decimal": 73,
+        "section_kind_hex": "0x49",
+        "section_header_bytes": 16,
+        "complete_section_bytes": 102416,
+        "record_payload_bytes": 102400,
+        "record_width_bytes": 100,
+        "physical_records": 1024,
+        "ordinal_mapping": "SpellID equals the physical record ordinal. Every decoded record ID matches0..1023. Existing reserved-zero and catalog admission behavior remains unchanged.",
+        "fields": {
+          "primary_icon_selector": {
+            "byte_offset": 64,
+            "width_bytes": 2,
+            "encoding": "Unsigned little-endian16-bit integer."
+          },
+          "alternate_icon_selector": {
+            "byte_offset": 66,
+            "width_bytes": 2,
+            "encoding": "Unsigned little-endian16-bit integer."
+          }
+        },
+        "width_preservation": "Both fields retain full u16 values. The observed primary maximum64 does not narrow its original word load to u8.",
+        "decoding": "Use the same per-record byte rotation defined above, with a complete100-byte record and the same three preserved key-byte offsets.",
+        "source_reuse": "Existing category/MP/restriction/cast/recast parsing remains unchanged. This addendum qualifies icon fields and their literal source only."
+      },
+      "actual_selector_bounds": {
+        "mgc_": {
+          "records": 1024,
+          "primary_selector_range": [
+            0,
+            64
+          ],
+          "alternate_selector_range": [
+            16,
+            65535
+          ],
+          "alternate_nonsentinel_range": [
+            16,
+            1062
+          ],
+          "alternate_sentinel65535_count": 513,
+          "alternate_resolved_ranges": {
+            "39560": [
+              0,
+              62
+            ],
+            "39551": [
+              0,
+              675
+            ]
+          }
+        },
+        "comm": {
+          "records": 2816,
+          "primary_selector_range": [
+            16,
+            65
+          ],
+          "alternate_selector_range": [
+            18,
+            1085
+          ],
+          "alternate_nonsentinel_range": [
+            18,
+            1085
+          ],
+          "alternate_sentinel65535_count": 0,
+          "alternate_resolved_ranges": {
+            "39560": [
+              64,
+              85
+            ],
+            "39551": [
+              18,
+              663
+            ]
+          }
+        },
+        "resource_frame_counts": {
+          "39551_magiconw": 677,
+          "39560_magico2w": 89
+        },
+        "all_actual_choices_in_bounds": true,
+        "scope": "All2816 command and1024 spell primary and resolved alternate choices fit the identified resources. These are asset facts, not universal parser caps.",
+        "full_width_examples": [
+          {
+            "namespace": "SpellID",
+            "id": 66,
+            "primary": 5,
+            "alternate": 549
+          },
+          {
+            "namespace": "SpellID",
+            "id": 927,
+            "primary": 22,
+            "alternate": 1062,
+            "alternate_file_id": 39560,
+            "alternate_frame": 62
+          },
+          {
+            "namespace": "command_ordinal",
+            "id": 890,
+            "primary": 47,
+            "alternate": 1085,
+            "alternate_file_id": 39560,
+            "alternate_frame": 85
+          }
+        ]
+      },
+      "adapter_test_proposal": [
+        "Select one unique complete comm kind83/namecomm section in identified source81; require2816 complete48-byte records.",
+        "Decode per record and require all record IDs equal their physical ordinals, including0,16,1536,1559,1791 and2815.",
+        "Check that text entry2816 or a5888-entry name table does not create command metadata.",
+        "Preserve unsigned8 primary command selectors and full unsigned16 alternate command selectors. Preserve both full u16 spell selectors.",
+        "Cover alternate65535 fallback before the1000 family split, plus actual549/1062/1085 and synthetic16-bit boundaries.",
+        "Verify every actual resolved selector against its selected original resource extent without inventing a fallback.",
+        "Reject incomplete/mismatched source qualification separately from an absent per-ID lookup or unavailable runtime icon option."
+      ]
+    },
+    "chooser": "The original helper reads a separate original setting. If true, it chooses the primary selector. Otherwise it considers the alternate.",
+    "alternate_rules": [
+      "Alternate65535 falls back to the primary selector.",
+      "Alternate below1000 selects that frame in menu magiconw.",
+      "Alternate1000 or greater selects alternate minus1000 in menu magico2w."
+    ],
+    "groups": [
+      {
+        "file_id": 39551,
+        "path": "ROM/280/15.DAT",
+        "element_group": "menu    magiconw",
+        "frames": 677
+      },
+      {
+        "file_id": 39560,
+        "path": "ROM/324/95.DAT",
+        "element_group": "menu    magico2w",
+        "frames": 89
+      }
+    ],
+    "not_category_inference": "Neither primary nor alternate icon is derived from spell category or a generic ability/trait symbol.",
+    "records": [
+      {
+        "name": "Cure",
+        "namespace": "SpellID",
+        "id": 1,
+        "primary_selector": 6,
+        "alternate_selector": 86,
+        "primary": {
+          "file_id": 39551,
+          "element_group": "menu    magiconw",
+          "frame": 6,
+          "authored_extent": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "component_count": 1,
+          "components": [
+            {
+              "part": 0,
+              "positions": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  16,
+                  0
+                ],
+                [
+                  0,
+                  16
+                ],
+                [
+                  16,
+                  16
+                ]
+              ],
+              "source_rectangle": {
+                "width": 32,
+                "height": 32,
+                "x": 0,
+                "y": 0
+              },
+              "flip_mode": 0,
+              "colors_serialized_four_bytes_per_vertex": [
+                "7f7f7f7f",
+                "7f7f7f7f",
+                "7f7f7f7f",
+                "7f7f7f7f"
+              ],
+              "blend_bytes": [
+                1,
+                0,
+                1,
+                1
+              ],
+              "texture_reference": "white   White"
+            }
+          ]
+        },
+        "alternate": {
+          "file_id": 39551,
+          "element_group": "menu    magiconw",
+          "frame": 86,
+          "authored_extent": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "component_count": 2,
+          "components": [
+            {
+              "part": 0,
+              "positions": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  16,
+                  0
+                ],
+                [
+                  0,
+                  16
+                ],
+                [
+                  16,
+                  16
+                ]
+              ],
+              "source_rectangle": {
+                "width": 32,
+                "height": 32,
+                "x": 0,
+                "y": 0
+              },
+              "flip_mode": 0,
+              "colors_serialized_four_bytes_per_vertex": [
+                "7f7f7f7f",
+                "7f7f7f7f",
+                "7f7f7f7f",
+                "7f7f7f7f"
+              ],
+              "blend_bytes": [
+                1,
+                0,
+                1,
+                1
+              ],
+              "texture_reference": "white   White"
+            },
+            {
+              "part": 1,
+              "positions": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  16,
+                  0
+                ],
+                [
+                  0,
+                  16
+                ],
+                [
+                  16,
+                  16
+                ]
+              ],
+              "source_rectangle": {
+                "width": 32,
+                "height": 32,
+                "x": 0,
+                "y": 0
+              },
+              "flip_mode": 0,
+              "colors_serialized_four_bytes_per_vertex": [
+                "7f7f7f7f",
+                "7f7f7f7f",
+                "7f7f7f7f",
+                "7f7f7f7f"
+              ],
+              "blend_bytes": [
+                1,
+                0,
+                1,
+                1
+              ],
+              "texture_reference": "white   Cure"
+            }
+          ]
+        },
+        "choice_qualification": "Exact branch depends on an original setting not sampled in retained evidence. No default branch is inferred."
+      },
+      {
+        "name": "Mighty Strikes",
+        "namespace": "command_ordinal",
+        "id": 16,
+        "primary_selector": 45,
+        "alternate_selector": 593,
+        "primary": {
+          "file_id": 39551,
+          "element_group": "menu    magiconw",
+          "frame": 45,
+          "authored_extent": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "component_count": 1,
+          "components": [
+            {
+              "part": 0,
+              "positions": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  16,
+                  0
+                ],
+                [
+                  0,
+                  16
+                ],
+                [
+                  16,
+                  16
+                ]
+              ],
+              "source_rectangle": {
+                "width": 16,
+                "height": 16,
+                "x": 16,
+                "y": 16
+              },
+              "flip_mode": 0,
+              "colors_serialized_four_bytes_per_vertex": [
+                "40407f7f",
+                "40407f7f",
+                "40407f7f",
+                "40407f7f"
+              ],
+              "blend_bytes": [
+                1,
+                0,
+                1,
+                1
+              ],
+              "texture_reference": "menu    magicon1"
+            }
+          ]
+        },
+        "alternate": {
+          "file_id": 39551,
+          "element_group": "menu    magiconw",
+          "frame": 593,
+          "authored_extent": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "component_count": 2,
+          "components": [
+            {
+              "part": 0,
+              "positions": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  16,
+                  0
+                ],
+                [
+                  0,
+                  16
+                ],
+                [
+                  16,
+                  16
+                ]
+              ],
+              "source_rectangle": {
+                "width": 32,
+                "height": 32,
+                "x": 0,
+                "y": 0
+              },
+              "flip_mode": 0,
+              "colors_serialized_four_bytes_per_vertex": [
+                "40407f7f",
+                "40407f7f",
+                "40407f7f",
+                "40407f7f"
+              ],
+              "blend_bytes": [
+                1,
+                0,
+                1,
+                1
+              ],
+              "texture_reference": "white   wm"
+            },
+            {
+              "part": 1,
+              "positions": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  16,
+                  0
+                ],
+                [
+                  0,
+                  16
+                ],
+                [
+                  16,
+                  16
+                ]
+              ],
+              "source_rectangle": {
+                "width": 32,
+                "height": 32,
+                "x": 32,
+                "y": 0
+              },
+              "flip_mode": 0,
+              "colors_serialized_four_bytes_per_vertex": [
+                "7f7f7f7f",
+                "7f7f7f7f",
+                "7f7f7f7f",
+                "7f7f7f7f"
+              ],
+              "blend_bytes": [
+                1,
+                0,
+                1,
+                1
+              ],
+              "texture_reference": "misc    ws"
+            }
+          ]
+        },
+        "choice_qualification": "Exact branch depends on an original setting not sampled in retained evidence. No default branch is inferred."
+      },
+      {
+        "name": "Martial Arts",
+        "namespace": "command_ordinal",
+        "id": 1559,
+        "primary_selector": 42,
+        "alternate_selector": 42,
+        "primary": {
+          "file_id": 39551,
+          "element_group": "menu    magiconw",
+          "frame": 42,
+          "authored_extent": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "component_count": 1,
+          "components": [
+            {
+              "part": 0,
+              "positions": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  16,
+                  0
+                ],
+                [
+                  0,
+                  16
+                ],
+                [
+                  16,
+                  16
+                ]
+              ],
+              "source_rectangle": {
+                "width": 16,
+                "height": 16,
+                "x": 16,
+                "y": 16
+              },
+              "flip_mode": 0,
+              "colors_serialized_four_bytes_per_vertex": [
+                "407f407f",
+                "407f407f",
+                "407f407f",
+                "407f407f"
+              ],
+              "blend_bytes": [
+                1,
+                0,
+                1,
+                1
+              ],
+              "texture_reference": "menu    magicon1"
+            }
+          ]
+        },
+        "alternate": {
+          "file_id": 39551,
+          "element_group": "menu    magiconw",
+          "frame": 42,
+          "authored_extent": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "component_count": 1,
+          "components": [
+            {
+              "part": 0,
+              "positions": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  16,
+                  0
+                ],
+                [
+                  0,
+                  16
+                ],
+                [
+                  16,
+                  16
+                ]
+              ],
+              "source_rectangle": {
+                "width": 16,
+                "height": 16,
+                "x": 16,
+                "y": 16
+              },
+              "flip_mode": 0,
+              "colors_serialized_four_bytes_per_vertex": [
+                "407f407f",
+                "407f407f",
+                "407f407f",
+                "407f407f"
+              ],
+              "blend_bytes": [
+                1,
+                0,
+                1,
+                1
+              ],
+              "texture_reference": "menu    magicon1"
+            }
+          ]
+        },
+        "choice_qualification": "Both original branches resolve the same authored element."
+      }
+    ],
+    "geometry": "Every inspected icon component occupies0,0 through16,16 logical units. Some textures supply32x32 source rectangles to that16x16 authored quad.",
+    "draw_modulation": "Both reviewed spell and command row renderers pass packed80808080 and unit scale to the authored element draw. Selected text color does not replace icon component colors.",
+    "component_completeness": "Use every authored component in order. Cure86 and MightyStrikes593 each have two layers; cropping one layer loses source artwork.",
+    "blend": "Every inspected icon component stores blend bytes[1,0,1,1]. The traced normal-alpha branch selects D3D source5 and destination6. This is not a fresh emitted-state or universal blend-operation acceptance claim.",
+    "choice_gap": "Retained baseline36 getters cover port enhancements, not the original icon-choice setting. The setting value was not sampled. Cure6 versus86 and MightyStrikes45 versus593 remain conditional bindings.",
+    "convergent_trait": "MartialArts1559 has primary42 and alternate42, so this setting does not change its qualified icon frame."
+  },
+  "category_caption_and_help_bindings": {
+    "descriptor_source": {
+      "file_id": 39542,
+      "path": "ROM/119/51.DAT",
+      "menus": [
+        "menu    mgcmenu",
+        "menu    abimenu"
+      ]
+    },
+    "caption_kind": "Authored UI elements, including plates, shadow glyphs and foreground glyphs. They are not runtime text labels drawn over an empty button.",
+    "caption_group": "menu    keytops3",
+    "caption_frame_count": 566,
+    "help_source": {
+      "namespace": 12,
+      "file_id": 55651,
+      "path": "ROM/165/75.DAT",
+      "sha256": "9a9e84766a959ca2d5641d06f8b12aeeab8be7c8babf74bf31d958ad46139fec",
+      "encoding_scope": "The selected exact literals are ASCII. Other file bytes were not assigned a universal text-encoding policy."
+    },
+    "binding": "Each category descriptor binds its caption selector and decimal help-table index. The paired original help resource supplies the exact literal below.",
+    "ordered_rows": [
+      {
+        "menu": "mgcmenu",
+        "label": "White Magic",
+        "caption_resource_file_id": 39542,
+        "element_group": "menu    keytops3",
+        "frame": 8,
+        "descriptor_state_frames": [
+          {
+            "state": 0,
+            "frame": 8
+          }
+        ],
+        "help_resource_file_id": 55651,
+        "help_index": 303,
+        "help_literal": "View list of white magic.",
+        "authored_component_count": 22,
+        "authored_component_union": [
+          0,
+          0,
+          88,
+          17
+        ]
+      },
+      {
+        "menu": "mgcmenu",
+        "label": "Black Magic",
+        "caption_resource_file_id": 39542,
+        "element_group": "menu    keytops3",
+        "frame": 9,
+        "descriptor_state_frames": [
+          {
+            "state": 0,
+            "frame": 9
+          }
+        ],
+        "help_resource_file_id": 55651,
+        "help_index": 304,
+        "help_literal": "View list of black magic.",
+        "authored_component_count": 22,
+        "authored_component_union": [
+          0,
+          0,
+          88,
+          17
+        ]
+      },
+      {
+        "menu": "mgcmenu",
+        "label": "Songs",
+        "caption_resource_file_id": 39542,
+        "element_group": "menu    keytops3",
+        "frame": 14,
+        "descriptor_state_frames": [
+          {
+            "state": 0,
+            "frame": 14
+          }
+        ],
+        "help_resource_file_id": 55651,
+        "help_index": 305,
+        "help_literal": "View list of bard songs.",
+        "authored_component_count": 12,
+        "authored_component_union": [
+          0,
+          0,
+          88,
+          17
+        ]
+      },
+      {
+        "menu": "mgcmenu",
+        "label": "Ninjutsu",
+        "caption_resource_file_id": 39542,
+        "element_group": "menu    keytops3",
+        "frame": 12,
+        "descriptor_state_frames": [
+          {
+            "state": 0,
+            "frame": 12
+          }
+        ],
+        "help_resource_file_id": 55651,
+        "help_index": 306,
+        "help_literal": "View list of ninjutsu.",
+        "authored_component_count": 18,
+        "authored_component_union": [
+          0,
+          0,
+          88,
+          17
+        ]
+      },
+      {
+        "menu": "mgcmenu",
+        "label": "Summoning",
+        "caption_resource_file_id": 39542,
+        "element_group": "menu    keytops3",
+        "frame": 11,
+        "descriptor_state_frames": [
+          {
+            "state": 0,
+            "frame": 11
+          }
+        ],
+        "help_resource_file_id": 55651,
+        "help_index": 307,
+        "help_literal": "View list of summoning magic.",
+        "authored_component_count": 20,
+        "authored_component_union": [
+          0,
+          0,
+          88,
+          17
+        ]
+      },
+      {
+        "menu": "mgcmenu",
+        "label": "Blue Magic",
+        "caption_resource_file_id": 39542,
+        "element_group": "menu    keytops3",
+        "frame": 15,
+        "descriptor_state_frames": [
+          {
+            "state": 0,
+            "frame": 15
+          }
+        ],
+        "help_resource_file_id": 55651,
+        "help_index": 637,
+        "help_literal": "View list of blue magic. Exceeding certain values (8/16/24) allows the bestowal of Job Trait effects.",
+        "authored_component_count": 20,
+        "authored_component_union": [
+          0,
+          0,
+          88,
+          17
+        ]
+      },
+      {
+        "menu": "mgcmenu",
+        "label": "Geomancy",
+        "caption_resource_file_id": 39542,
+        "element_group": "menu    keytops3",
+        "frame": 496,
+        "descriptor_state_frames": [
+          {
+            "state": 0,
+            "frame": 496
+          }
+        ],
+        "help_resource_file_id": 55651,
+        "help_index": 698,
+        "help_literal": "View list of geomancy.",
+        "authored_component_count": 18,
+        "authored_component_union": [
+          0,
+          0,
+          88,
+          17
+        ]
+      },
+      {
+        "menu": "mgcmenu",
+        "label": "Trust",
+        "caption_resource_file_id": 39542,
+        "element_group": "menu    keytops3",
+        "frame": 505,
+        "descriptor_state_frames": [
+          {
+            "state": 0,
+            "frame": 505
+          }
+        ],
+        "help_resource_file_id": 55651,
+        "help_index": 718,
+        "help_literal": "Display a list of Trust magic.",
+        "authored_component_count": 12,
+        "authored_component_union": [
+          0,
+          0,
+          88,
+          16
+        ]
+      },
+      {
+        "menu": "abimenu",
+        "label": "Job Traits",
+        "caption_resource_file_id": 39542,
+        "element_group": "menu    keytops3",
+        "frame": 164,
+        "descriptor_state_frames": [
+          {
+            "state": 0,
+            "frame": 164
+          }
+        ],
+        "help_resource_file_id": 55651,
+        "help_index": 279,
+        "help_literal": "View bonuses and other traits of current jobs.",
+        "authored_component_count": 20,
+        "authored_component_union": [
+          0,
+          0,
+          88,
+          15
+        ]
+      },
+      {
+        "menu": "abimenu",
+        "label": "Job Abil.",
+        "caption_resource_file_id": 39542,
+        "element_group": "menu    keytops3",
+        "frame": 161,
+        "descriptor_state_frames": [
+          {
+            "state": 0,
+            "frame": 161
+          }
+        ],
+        "help_resource_file_id": 55651,
+        "help_index": 280,
+        "help_literal": "Activate special abilities of current jobs.",
+        "authored_component_count": 18,
+        "authored_component_union": [
+          0,
+          0,
+          88,
+          15
+        ]
+      },
+      {
+        "menu": "abimenu",
+        "label": "Weapon Skl.",
+        "caption_resource_file_id": 39542,
+        "element_group": "menu    keytops3",
+        "frame": 160,
+        "descriptor_state_frames": [
+          {
+            "state": 0,
+            "frame": 160
+          }
+        ],
+        "help_resource_file_id": 55651,
+        "help_index": 281,
+        "help_literal": "Use TP to perform special attacks associated with equipped weapon type.",
+        "authored_component_count": 22,
+        "authored_component_union": [
+          0,
+          0,
+          88,
+          17
+        ]
+      },
+      {
+        "menu": "abimenu",
+        "label": "Ranged Atk.",
+        "caption_resource_file_id": 39542,
+        "element_group": "menu    keytops3",
+        "frame": 162,
+        "descriptor_state_frames": [
+          {
+            "state": 0,
+            "frame": 162
+          }
+        ],
+        "help_resource_file_id": 55651,
+        "help_index": 282,
+        "help_literal": "Attack current target with ranged weapon.",
+        "authored_component_count": 22,
+        "authored_component_union": [
+          0,
+          0,
+          88,
+          17
+        ]
+      },
+      {
+        "menu": "abimenu",
+        "label": "Mount",
+        "caption_resource_file_id": 39542,
+        "element_group": "menu    keytops3",
+        "frame": 551,
+        "descriptor_state_frames": [
+          {
+            "state": 0,
+            "frame": 551
+          },
+          {
+            "state": 4,
+            "frame": 552
+          }
+        ],
+        "help_resource_file_id": 55651,
+        "help_index": 996,
+        "help_literal": "Call forth your mount.",
+        "authored_component_count": 12,
+        "authored_component_union": [
+          0,
+          0,
+          88,
+          15
+        ]
+      },
+      {
+        "menu": "abimenu",
+        "label": "Pet Command",
+        "caption_resource_file_id": 39542,
+        "element_group": "menu    keytops3",
+        "frame": 163,
+        "descriptor_state_frames": [
+          {
+            "state": 0,
+            "frame": 163
+          }
+        ],
+        "help_resource_file_id": 55651,
+        "help_index": 505,
+        "help_literal": "Issue command to pet monster.",
+        "authored_component_count": 22,
+        "authored_component_union": [
+          0,
+          0,
+          88,
+          15
+        ]
+      }
+    ],
+    "mount_variant": "The original Mount row declares state0/frame551 and state4/frame552. The source binding is qualified; this audit does not name universal state4 eligibility policy.",
+    "geometry": "Authored component unions are reported, not a new row-height or panel-layout rule. Several captions include shadow ink beyond their plate height.",
+    "styling_limit": "Full serialized component colors/blend bytes are sealed in the ignored extraction. Final selected/dim modulation, animation shifts and opacity require their separate generic owner and matched draws.",
+    "no_double_caption": "A consumer using the complete authored element must not draw the same caption again as runtime text."
+  },
+  "header_literals": {
+    "source": {
+      "namespace": 13,
+      "file_id": 55652,
+      "path": "ROM/165/76.DAT",
+      "sha256": "ac0aa1aff5bf77e1d4bb8c84141b4e302616d9cf98c75a263ea9ba16a3e9aeb0"
+    },
+    "entries": [
+      {
+        "namespace": 13,
+        "file_id": 55652,
+        "index": 68,
+        "literal": "Abilities"
+      },
+      {
+        "namespace": 13,
+        "file_id": 55652,
+        "index": 76,
+        "literal": "Magic List"
+      },
+      {
+        "namespace": 13,
+        "file_id": 55652,
+        "index": 77,
+        "literal": "Magic"
+      }
+    ],
+    "observed_roles": [
+      {
+        "surface": "Opened Magic category page",
+        "literal": "Magic List",
+        "source_index": 76
+      },
+      {
+        "surface": "Magic spell list and inspected cancel/confirm frames",
+        "literal": "Magic List",
+        "source_index": 76
+      },
+      {
+        "surface": "Abilities category and inspected ability/trait lists",
+        "literal": "Abilities",
+        "source_index": 68
+      }
+    ],
+    "limits": "These literals are distinct from category caption art. Do not substitute a category name as a header without separate evidence.",
+    "role_provenance": {
+      "path": "artifacts/catalogue-art-bindings-20261106/header-role-reconciliation.json",
+      "sha256": "b68bd526dbbeb3a07d8cc75b9cd6b30e9506610ee946ca1025abe32723681167",
+      "basis": "Direct O4, G1A and f6s0.17 rendered-frame inspection. Opened category is already Magic List; no transition-only inference.",
+      "namespace_distinction": "Magic Spells is the category side-column header. It is separate from the top-left screen title.",
+      "unassigned_literal": "Index77 remains literal Magic. Its presence does not assign it to the opened category surface."
+    }
+  },
+  "runtime_text_boundary": {
+    "list_names": "Cure, Mighty Strikes and Martial Arts remain runtime text from their already-qualified SpellID/command-ordinal name resources.",
+    "help": "Category help and selected-row help remain runtime text from their respective original tables.",
+    "no_screenshot_asset": "Retained frames corroborate context only. No screenshot or private generated atlas becomes a game asset."
+  },
+  "color_and_ownership_contract": {
+    "original_channel_rule": "The original packed-color helper multiplies each source and runtime channel, shifts right7 and saturates to255. Runtime channel128 is neutral.",
+    "neutral_validation": "All256 byte values retain identity under neutral128; zero modulation clears each tested channel.",
+    "single_owner": "Reuse the source-coherent global UiElementAtlas and complete authored-element composition. Do not create a private atlas, cache or baked screenshot substitute.",
+    "alpha": "Keep authored per-component alpha and the established full-element loader conversion once. Do not add a second source-alpha multiplier after composition.",
+    "selection": "Existing menu state ownership supplies selected/dim behavior. This metadata binding does not create another animation, focus or opacity owner.",
+    "lifecycle": "Retire held element images when the selected DAT source generation changes. Reuse the qualified global source-loss/replacement contract."
+  },
+  "retained_visual_evidence": [
+    {
+      "path": "artifacts/feature-census-o4/03-magic.png",
+      "sha256": "abdef9c2441fa3f89b7dc15182f4acfa2286da510758dd0ad2b0e87dee7aec3e"
+    },
+    {
+      "path": "artifacts/feature-census-o4/04-white.png",
+      "sha256": "e982e10b910ecf62c8c224b684dad6f4d4ad81d60acb04573bb5658fac5adc90"
+    },
+    {
+      "path": "artifacts/job-trait-provider-20261106/live-reference-v4/02-abilities.png",
+      "sha256": "eae2ce7c8c70d3b50a37fe50740746c293f73dee1952b4d9745317fe2e046fe7"
+    },
+    {
+      "path": "artifacts/job-trait-provider-20261106/live-reference-v4/03-traits.png",
+      "sha256": "a66776938857aea76744f512c61e239ba2f7b073c1145dc545e9bbe629057c04"
+    },
+    {
+      "path": "artifacts/abilities-category-transitions-20261106/14-jobability-list.png",
+      "sha256": "663ae893fced483477344a46da767b00f332203ac1bc6052c9f215a2cbe1d01a"
+    }
+  ],
+  "validation": {
+    "original_byte_assertions": 10,
+    "resource_family_checks": 2,
+    "help_header_table_checks": 2,
+    "icon_records": 3,
+    "icon_branches": 6,
+    "category_caption_help_pairs": 14,
+    "neutral_channel_vectors": 256,
+    "zero_channel_vectors": 6,
+    "result": "Static assertions, current asset hashes, source selector extraction and exact help literals passed. No runtime, native build or pixel acceptance occurred.",
+    "path": "artifacts/catalogue-art-bindings-20261106/validation.json",
+    "sha256": "c3050f2082f3338b3d53bc4d298caf7a774364e4603c4c13c0150a1b2df56770",
+    "serialized_source_addendum": {
+      "path": "artifacts/catalogue-art-bindings-20261106/command-source-validation.json",
+      "sha256": "8a940733494411d3c64019a9282f85c82ff48c1c89aa86ef182bad47cbf1d73c",
+      "original_instruction_assertions": 12,
+      "decoded_record_identities_checked": 3840,
+      "all_actual_resolved_selectors_in_bounds": true,
+      "derived_field_width_roundtrips": 30,
+      "kind": "Static assertions and derived decoding vectors, not native tests or original runtime."
+    }
+  },
+  "limits": [
+    "The original icon-choice setting remains unsampled for Cure and Mighty Strikes. No branch is selected by assumption.",
+    "Final category selected/dim draw colors and blend-operation state are not newly qualified by source colors alone.",
+    "No new six-frame pointer cadence or list layout rule is introduced. Reuse their separate specifications.",
+    "No universal icon mapping beyond these three records is claimed, although the qualified chooser rule is shared.",
+    "No native/reference runtime, source edits, builds, private outputs, account, USER, control, index, commit, closure or resource lease occurred."
+  ],
+  "research_manifest": {
+    "path": "artifacts/catalogue-art-bindings-20261106/evidence-manifest.json",
+    "sha256": "01b21d390c9cd5337f60d78bfb4b88b8d6f05a68bc5f867eddfcc35124444341",
+    "boundary": "Guest addresses, layouts, instruction traces and complete raw component data remain ignored. This document exposes semantic bindings and serialized asset fields only."
+  }
+}
