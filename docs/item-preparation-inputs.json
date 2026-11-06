@@ -22,13 +22,14 @@
     {"id":4112,"name":"Potion","preparation_value":4,"budget_units":80,"evidence":"Original record and O7/O9 runtime producer samples."},
     {"id":4116,"name":"Hi-Potion","preparation_value":4,"budget_units":80,"evidence":"Original record and verified consumer. Runtime use remains open."},
     {"id":4124,"name":"Max-Potion","preparation_value":8,"budget_units":160,"evidence":"Original record and verified consumer. Runtime use remains open."},
-    {"id":4120,"name":"X-Potion","preparation_value":16,"budget_units":320,"evidence":"Original record and verified consumer. Runtime use remains open."}
+    {"id":4120,"name":"X-Potion","preparation_value":16,"budget_units":320,"evidence":"Original record, verified consumer and O12 runtime use."}
   ],
   "observed_scenarios": [
     {"source":"docs/feature-census-october-potion.json","coverage":"Ordinary Items context, self targeting, cancellation and confirmation. Gauge precedes HP recovery and row removal."},
     {"source":"docs/casting-time-runtime-producer-observations.json","coverage":"O7 ordinary item control, local progress and outcomes at divisor two."},
     {"source":"docs/casting-time-dense-render-observations.json","coverage":"O7 full-HP attempts. Both Potion gauges displayed 32% through 100% before the final refusal outcome."},
-    {"source":"docs/casting-time-positive-potion-observations.json","coverage":"O9 stationary use. The same 28 legible samples, fill widths and transition lengths accompany HP 12 to 34 and consumption of one Potion."}
+    {"source":"docs/casting-time-positive-potion-observations.json","coverage":"O9 stationary use. The same 28 legible samples, fill widths and transition lengths accompany HP 12 to 34 and consumption of one Potion."},
+    {"source":"docs/casting-time-x-potion-observations.json","coverage":"O12 used X-Potion with missing HP. All 148 legible frames matched the producer across a 320-unit preparation."}
   ],
   "acceptance": [
     "Use exact item identity and initial budget for these four data rows. Verify runtime behavior separately for each newly exercised item.",
@@ -39,7 +40,7 @@
   "open": [
     "The original ordinary branch skips gauge initialization for zero duration. A zero-duration ordinary activation and alternate item routes need executable observations.",
     "The traces do not synchronize transport submission, incoming messages, HP and inventory writes to individual presentation frames.",
-    "The original consumer establishes static budgets for the other items. Capture a missing-HP Max-Potion or X-Potion scenario to measure its rendered sequence.",
+    "Hi-Potion and Max-Potion still have static budgets only. O12 verifies the second duration through X-Potion.",
     "Other eligibility combinations, send failure, exceptional container routes, other actors and action modifiers remain outside this scope."
   ]
 }

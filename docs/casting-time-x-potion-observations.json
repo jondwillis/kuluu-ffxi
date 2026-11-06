@@ -1,0 +1,312 @@
+{
+  "batch": "O12",
+  "bead": "kuluu-next-7m8.9.18.2",
+  "scope": "One successful stationary X-Potion self-use in Northern San d\u2019Oria on the October English baseline.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2",
+    "character": "Readability",
+    "char_id": 6,
+    "account_id": 1003,
+    "pid": 9399,
+    "driver": "survey-01a1a8eb; sole control driver",
+    "control_port": 54379,
+    "settings_directory": "build/reference-october/build/milestone-evidence/baseline-runtime"
+  },
+  "input": {
+    "command": "/item \"X-Potion\" <me>",
+    "job": "WAR1",
+    "status_before": 0,
+    "zone_id": 231,
+    "item_id": 4120,
+    "bag": 0,
+    "slot": 7,
+    "quantity_before": 1
+  },
+  "preregistered_hypotheses": [
+    "The original resource value 16 predicts an initial budget of 320 game-clock units, four times the ordinary Potion budget.",
+    "Require at least 230 consecutive captures. Independently read digits and measure fill, then compare each to its request-ordinal observer record.",
+    "Measure opening, legible and closing intervals. Determine the initial displayed value from the captured image."
+  ],
+  "method": {
+    "criteria": {
+      "path": "artifacts/feature-census-o12-pixels/README.md",
+      "sha256": "067f58024a9f578c7922257c212167f10229e193e63da9269d2d70cce574fff9"
+    },
+    "extractor": {
+      "path": "artifacts/feature-census-o12-pixels/extract.py",
+      "sha256": "3b633355e318f925abd559782f1f56350b2abbc1aaea140298cc1d51c9164df6"
+    },
+    "independence": "Digit templates came from earlier visually transcribed O7 samples. The extractor writes pixel results before loading the O12 observer.",
+    "calibration": "All 208 previously transcribed dense O7/O9 samples matched. O12 single digits 8, 8 and 9 were checked visually on sheet 1.",
+    "manual_review": "All four sheets inspected. A separate red symbol appears at the right edge of the ROI and persists after gauge closure.",
+    "fill_tolerance": "At y60, measure contiguous pink columns from x28. Accept at most 0.50001 pixel deviation from 64 times the observer fraction."
+  },
+  "result": {
+    "requests": 240,
+    "request_range": [
+      1,
+      240
+    ],
+    "gauge_ordinal_range": [
+      10,
+      249
+    ],
+    "capture_serial_range": [
+      3,
+      242
+    ],
+    "missing_or_failed_captures": 0,
+    "phase_observer_rows": 659,
+    "overflow": 0,
+    "initial_budget": 320,
+    "active_ordinals_inclusive": [
+      16,
+      176
+    ],
+    "decrements_to_zero": 160,
+    "units_per_decrement": 2,
+    "kind": 1,
+    "opening_chrome_requests_inclusive": [
+      8,
+      19
+    ],
+    "legible_requests_inclusive": [
+      20,
+      167
+    ],
+    "closing_chrome_requests_inclusive": [
+      168,
+      179
+    ],
+    "opening_frames": 12,
+    "legible_frames": 148,
+    "closing_frames": 12,
+    "exact_digit_matches": 148,
+    "fill_tolerance_matches": 148,
+    "selected_boundaries": [
+      {
+        "phase": "active budget, no visible pane",
+        "request": 7,
+        "ordinal": 16,
+        "serial": 9,
+        "displayed_percentage": null,
+        "filled_columns": null,
+        "roi_sha256": "478b7fe285f168b949d5422439e2aad41e2ac3c1eefe8fca507d56e5b2fd3f20"
+      },
+      {
+        "phase": "opening begins",
+        "request": 8,
+        "ordinal": 17,
+        "serial": 10,
+        "displayed_percentage": null,
+        "filled_columns": null,
+        "roi_sha256": "335e46469d2ff59885e91ee566c9772a89c1e2d26b96b3b0639966a5ad9342bb"
+      },
+      {
+        "phase": "wide opening chrome",
+        "request": 17,
+        "ordinal": 26,
+        "serial": 19,
+        "displayed_percentage": null,
+        "filled_columns": null,
+        "roi_sha256": "9e7d432572cc72c093e8500f5ee70ccafb928b1dbc7069fdc025d3266459c312"
+      },
+      {
+        "phase": "last opening chrome",
+        "request": 19,
+        "ordinal": 28,
+        "serial": 21,
+        "displayed_percentage": null,
+        "filled_columns": null,
+        "roi_sha256": "6e410de0901d9e855511d8ff68ec679a6117874ca60c4b0feb72d5fb32c65fb6"
+      },
+      {
+        "phase": "first readable single digit",
+        "request": 20,
+        "ordinal": 29,
+        "serial": 22,
+        "displayed_percentage": 8,
+        "filled_columns": 5,
+        "roi_sha256": "125bfe1af97b395280ee2b2b647ee5db69500c15fd306ec093c6c002f492b554"
+      },
+      {
+        "phase": "same digit, wider fill",
+        "request": 21,
+        "ordinal": 30,
+        "serial": 23,
+        "displayed_percentage": 8,
+        "filled_columns": 6,
+        "roi_sha256": "41d358e361d3234a494e0a9e24e5d6c6dcc3784a49959544fd5f201cfc4e8469"
+      },
+      {
+        "phase": "next single digit",
+        "request": 22,
+        "ordinal": 31,
+        "serial": 24,
+        "displayed_percentage": 9,
+        "filled_columns": 6,
+        "roi_sha256": "477967719eefd8c5e70bd16c549bf58199b5d82e8f8b6a4874d3b9ba1c765558"
+      },
+      {
+        "phase": "first two-digit readout",
+        "request": 23,
+        "ordinal": 32,
+        "serial": 25,
+        "displayed_percentage": 10,
+        "filled_columns": 6,
+        "roi_sha256": "cb5378366b2c7402c7bf5ba6897b176c07dd8393e1b05449ee1a354c8fffd04b"
+      },
+      {
+        "phase": "99%, full track",
+        "request": 166,
+        "ordinal": 175,
+        "serial": 168,
+        "displayed_percentage": 99,
+        "filled_columns": 64,
+        "roi_sha256": "06322e87b882ed5d5d2d71d0e8fc4e163455cc630b73e4b3e9fdb282b4be5063"
+      },
+      {
+        "phase": "100%, full track",
+        "request": 167,
+        "ordinal": 176,
+        "serial": 169,
+        "displayed_percentage": 100,
+        "filled_columns": 64,
+        "roi_sha256": "feb0addf13734f86b17d7b0239462511d95e9ccf803282277a5c9ec663de6ab4"
+      },
+      {
+        "phase": "closing begins",
+        "request": 168,
+        "ordinal": 177,
+        "serial": 170,
+        "displayed_percentage": null,
+        "filled_columns": null,
+        "roi_sha256": "2b6ff49338500c0e30fc2ad8babf3fac27cbc0b13c8faee31db9b142e57def1c"
+      },
+      {
+        "phase": "last closing chrome",
+        "request": 179,
+        "ordinal": 188,
+        "serial": 181,
+        "displayed_percentage": null,
+        "filled_columns": null,
+        "roi_sha256": "10eec311e3eec27446aacbf3a4e83d65a446a8406523cb74f9c8ccfce849b3ad"
+      },
+      {
+        "phase": "pane absent",
+        "request": 180,
+        "ordinal": 189,
+        "serial": 182,
+        "displayed_percentage": null,
+        "filled_columns": null,
+        "roi_sha256": "32b56ae77508fddb0d6d75f75aa219f018c72689124f2d57dbba6e3180c453fb"
+      }
+    ],
+    "hp_before_after": [
+      12,
+      34
+    ],
+    "mp_before_after": [
+      0,
+      0
+    ],
+    "settled_chat": [
+      "X-Potion use",
+      "22 HP recovery"
+    ],
+    "inventory_delta": "Only bag 0 slot 7, item 4120 quantity 1 disappears between the scoped server TSV snapshots."
+  },
+  "comparison": "O9 Potion used 80 units and 40 decrements. O12 X-Potion used 320 and 160. Both had 12 opening and 12 closing frames.",
+  "implementation_acceptance": [
+    "Match the X-Potion resource selection, 320-unit budget, 160 two-unit decrements and single activation in this fixture.",
+    "At matched ordinals compare all 148 displayed percentages and fill widths against pixels.json. Preserve repeated percentages while fill advances.",
+    "Check the measured opening, closing and eventual HP and inventory outcome independently."
+  ],
+  "limits": [
+    "Readback overhead excludes normal host latency and real-time duration estimates.",
+    "The snapshots establish settled HP recovery and consumption. Their precise presentation frames remain unknown.",
+    "Other item durations, interruptions and modified pacing need their own trials. This trial alone does not establish a universal timing multiplier.",
+    "The adjacent red symbol was outside the primary gauge body. Its identity and trigger were not determined here."
+  ],
+  "sources": [
+    {
+      "path": "artifacts/feature-census-o12/identity.json",
+      "sha256": "03551b42cb0f4f35a3128b3daf71327a1fe94db5800cd7ec6c87737a0b75431f"
+    },
+    {
+      "path": "artifacts/feature-census-o12/profile.json",
+      "sha256": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48"
+    },
+    {
+      "path": "artifacts/feature-census-o12/effective-settings.json",
+      "sha256": "c2aa374a7ee7e88f295fd23e789fbafd0a5155d3613529879a42ff7a2a7f39ad"
+    },
+    {
+      "path": "artifacts/feature-census-o12/reservation.json",
+      "sha256": "e01afd51858b9d40b28706e7d0c2e80ec9189af183051360ba2301d10666ad71"
+    },
+    {
+      "path": "artifacts/feature-census-o12/dense/x-potion/index.json",
+      "sha256": "61ed7b28d4450159bd8bfd2ae443ca2f52a25a9c17c5ee84709cc1796b36ba97"
+    },
+    {
+      "path": "artifacts/feature-census-o12/dense-trigger.py",
+      "sha256": "1595711d68e3c0b24e953234683c7ad4173e5148bc3cd313af3745bc59e21050"
+    },
+    {
+      "path": "artifacts/feature-census-o12/observer-phases.json",
+      "sha256": "dd69afae0104025a836db56686533b97c1a89b2d4296366b43a3fc8d5a7e57e3"
+    },
+    {
+      "path": "artifacts/feature-census-o12/x-potion-observer.json",
+      "sha256": "31df67bd4f3bfb4fa1250348b9c17f555402675ebf5b272621ad654bdc1fe810"
+    },
+    {
+      "path": "artifacts/feature-census-o12/x-potion-before.json",
+      "sha256": "eaf377e22a8b15d5136069515bc0e746bd16c33ae1e5bd8c2dc1b91acc3b681e"
+    },
+    {
+      "path": "artifacts/feature-census-o12/x-potion-after.json",
+      "sha256": "15b217b090725fb3328f791c92dc5b093ee3e866bfcdd33437f790934a20d34f"
+    },
+    {
+      "path": "artifacts/feature-census-o12/x-potion-chat.json",
+      "sha256": "695733d9f68b466b3b54c060c6cf1324fb4632c21de0ddfef5f1b3f5583a3ca6"
+    },
+    {
+      "path": "artifacts/feature-census-o12/snapshot-before-item/server.tsv",
+      "sha256": "bcc25e9278d3d50c9c87c494190ddfbe8c9ab6de849658006dc44c33a16ab371"
+    },
+    {
+      "path": "artifacts/feature-census-o12/snapshot-after-item/server.tsv",
+      "sha256": "e075c8675ae0cbef369992f934bf1a4175e09b8ee6e9ea30df5105de7e710337"
+    },
+    {
+      "path": "artifacts/feature-census-o12/pixels/pixels.json",
+      "sha256": "658215c41f13c901df22b18a994fc75425d4db6a9730ff9400f22d1adbdf9edf"
+    },
+    {
+      "path": "artifacts/feature-census-o12/pixels/comparison.json",
+      "sha256": "2b6f0eafb86cc16fb8b830658460517c35fd05e656061536d38da084482a0d33"
+    },
+    {
+      "path": "artifacts/feature-census-o12/pixels/sheet-01.png",
+      "sha256": "495c2cf7fb45a6d4b0b47653b551eaa26e8c00e802907732e23b871e53ce815d"
+    },
+    {
+      "path": "artifacts/feature-census-o12/pixels/sheet-02.png",
+      "sha256": "8c874065f08fcbe12025aa18ede76358d5e904e9072c400d98aee08729eb25c6"
+    },
+    {
+      "path": "artifacts/feature-census-o12/pixels/sheet-03.png",
+      "sha256": "7644c4725d1c37ff36779cb9a608849677c065b570f926324a6e452c62415478"
+    },
+    {
+      "path": "artifacts/feature-census-o12/pixels/sheet-04.png",
+      "sha256": "4eaace090562b68e01140264e4811ceef2c4acf23e8062a2ceef3adc7b2944bd"
+    }
+  ]
+}

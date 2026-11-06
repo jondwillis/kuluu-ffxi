@@ -477,7 +477,9 @@
     "docs/feature-census-october-trust.json",
     "docs/feature-census-october-first-objective.json",
     "docs/feature-census-target-panel.json",
-    "docs/combat-vitals-observations.json"
+    "docs/combat-vitals-observations.json",
+    "docs/casting-time-x-potion-observations.json",
+    "docs/preparation-clock-october-samples.json"
   ],
   "discovery_registers": [
     "docs/feature-census-menu-data.json",
@@ -496,7 +498,8 @@
     "docs/feature-census-layout-extension.json",
     "docs/feature-census-layout-witnesses-t2.json",
     "docs/spell-name-comparison.json",
-    "docs/feature-census-ability-names.json"
+    "docs/feature-census-ability-names.json",
+    "docs/feature-census-emotes.json"
   ],
   "layout_witness_summary": {
     "sources": [
@@ -712,7 +715,8 @@
       "title": "Chat, search and linkshells",
       "registers": [
         "docs/feature-census-social.json",
-        "docs/feature-census-config.json"
+        "docs/feature-census-config.json",
+        "docs/feature-census-emotes.json"
       ],
       "example_open_gate": "Observe equipped Linkshell membership, populated result actions and non-ASCII input."
     },

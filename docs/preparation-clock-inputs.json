@@ -86,7 +86,7 @@
   ],
   "fixtures_still_required": [
     "Pair a native stationary Cure/Potion with baseline divisor-two output. Include timestamps, step ordinals, action and pixel timing; retain refusal and interruption comparisons.",
-    "Capture original raw adjusted timer intervals, scalar, four-sample window, engine counter, published factor and gauge remaining across a real irregular interval.",
+    "O12 captured raw ring, scale, engine counter and preparation together. Obtain an interval that changes the published factor. See docs/preparation-clock-october-samples.json.",
     "Capture a div-one reference run and a separately identified player-uncapped run only if those profiles enter acceptance. Measure transitions, timer reset and first-update phase separately."
   ],
   "limits": "Bevy Update order, renderer presentation time, actor/network action arrival, and the original pacer sampling instant can differ. The mapping between these phases requires paired evidence."

@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-7m8.9.18.3",
+  "fixture": "October English selected executable, baseline 1280\u00d7720, divisor two. Readability uses one X-Potion as WAR1.",
+  "source": {
+    "executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "trace": {
+      "path": "artifacts/feature-census-o12/x-potion-observer.json",
+      "sha256": "31df67bd4f3bfb4fa1250348b9c17f555402675ebf5b272621ad654bdc1fe810"
+    },
+    "settings": {
+      "path": "artifacts/feature-census-o12/effective-settings.json",
+      "sha256": "c2aa374a7ee7e88f295fd23e789fbafd0a5155d3613529879a42ff7a2a7f39ad"
+    },
+    "sampler": {
+      "path": "artifacts/feature-census-o12-clock/install-o7-compatible.lua",
+      "sha256": "1db4939546680431937b3011c5a7c924fbfe345c0348b595646da9db5a0b06b3"
+    },
+    "offline_review": {
+      "path": "artifacts/feature-census-o12-clock/x-potion-review.json",
+      "sha256": "1bed3221587b66ece37b5170de89886d2599ea52474021cf722daeebb1b2c956"
+    },
+    "original_clock_contract": "docs/preparation-clock-inputs.json"
+  },
+  "coverage": {
+    "recorded_callbacks": 659,
+    "callback_ordinals": [
+      7,
+      665
+    ],
+    "engine_counters": [
+      3112,
+      3770
+    ],
+    "consecutive_transitions": 658,
+    "overflow": 0,
+    "scale": 1,
+    "divisor": 2,
+    "published_factor": 2,
+    "four_sample_replay_mismatches": 0,
+    "history_rotation": "Every transition advances the original engine counter and the four-slot ring index by one. Each other ring slot keeps its previous bits.",
+    "interval_at_reset_ms_counts": {
+      "34": 520,
+      "35": 137,
+      "36": 1
+    },
+    "latest_rate_sample_ms_inferred_counts": {
+      "34": 522,
+      "35": 136,
+      "36": 1
+    },
+    "quantization": "The interval counts at reset use differences of cumulative adjusted milliseconds. The separately inferred latest sample uses the binary32 ring value and observed scale.",
+    "difference": "In 657 of 658 consecutive comparisons the inferred sample matches the reset interval after rounding to milliseconds. At ordinal 549, the ring indicates 34 ms and the reset interval is 35 ms."
+  },
+  "preparation": [
+    "At ordinal 16, engine counter 3121, the item gauge first becomes active with 320 units remaining.",
+    "Ordinals 17 through 176 consume two units each. The last active row has zero remaining, followed by inactive state at ordinal 177.",
+    "All 160 updated rows match the published two-unit step. Gauge activity describes internal state. Visible panel boundaries require the saved image sequence."
+  ],
+  "acceptance": [
+    "Replay the four binary32 history slots for every recorded row. Require exact integer-step equality for all 659 rows.",
+    "Require exact counter increments, ring rotation and unchanged non-current slots over all 658 transitions.",
+    "For X-Potion require one initialization row and 160 decrements from 320 to zero. Compare first and final visible pixels separately."
+  ],
+  "limits": [
+    "The sampled clock varies by milliseconds within steady pacing. Every published factor remains two. A reference interval changing the integer factor remains unobserved.",
+    "This fixture measures the original update counter and current frame history. Startup ring seeding, different divisors, frame stalls and native paired acceptance remain open."
+  ]
+}

@@ -1,0 +1,321 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0",
+  "scope": "October English static emote dispatch, aliases, arguments, special branches and native-source comparison.",
+  "evidence_level": "Original binary dispatch verified. No matched October execution of a canned emote was identified in the retained command trials.",
+  "provenance": {
+    "baseline": {
+      "path": "reference/baseline.json",
+      "sha256": "85aea04ad68a0cc60e22eb73524c872bf079e34c5c471d775956adb0603c3b44"
+    },
+    "existing_command_register": {
+      "path": "docs/feature-census-commands.json",
+      "sha256": "eb83a2c86127581f72b4507ac7f3b7513b2719ac7ef1095ac190cd273ded0cc5"
+    },
+    "october_social_observations": {
+      "path": "docs/feature-census-social.json",
+      "sha256": "a84821a0b5aafaac9e73caaf584146816b55b43ecc796150ba221536a1a49424"
+    },
+    "research": {
+      "path": "artifacts/feature-census-emotes/proof.json",
+      "sha256": "a5e84a61624d17283b460cef031913beb0bbed3abeb6954b99da7349958cc3c2"
+    },
+    "native_input_comparison": {
+      "path": "kuluu/src/view_native/slash_commands.rs",
+      "sha256": "334c66d1d8df2a7b7249de05cff397b0457d88774685eb82f5b7df779c2c9e9f"
+    }
+  },
+  "counts": {
+    "primary_slash_spellings": 277,
+    "primary_gesture_spellings": 51,
+    "distinct_gesture_dispatch_ids": 48,
+    "additional_slash_verbs_found_for_this_handler": 0,
+    "extra_spellings_within_gestures": 3,
+    "bell_argument_spellings": 51,
+    "distinct_bell_note_choices": 25
+  },
+  "lookup": "Joined original slash-command rows to the original command-ID dispatch table. All 48 IDs select the same gesture handler. Three pairs share an ID.",
+  "gesture_groups": [
+    [
+      "/point"
+    ],
+    [
+      "/bow"
+    ],
+    [
+      "/salute"
+    ],
+    [
+      "/kneel"
+    ],
+    [
+      "/laugh"
+    ],
+    [
+      "/cry"
+    ],
+    [
+      "/no"
+    ],
+    [
+      "/nod",
+      "/yes"
+    ],
+    [
+      "/wave"
+    ],
+    [
+      "/goodbye",
+      "/farewell"
+    ],
+    [
+      "/welcome"
+    ],
+    [
+      "/joy"
+    ],
+    [
+      "/cheer"
+    ],
+    [
+      "/clap"
+    ],
+    [
+      "/praise"
+    ],
+    [
+      "/smile"
+    ],
+    [
+      "/poke"
+    ],
+    [
+      "/slap"
+    ],
+    [
+      "/stagger"
+    ],
+    [
+      "/sigh"
+    ],
+    [
+      "/comfort"
+    ],
+    [
+      "/surprised"
+    ],
+    [
+      "/amazed"
+    ],
+    [
+      "/stare"
+    ],
+    [
+      "/blush"
+    ],
+    [
+      "/angry"
+    ],
+    [
+      "/disgusted",
+      "/upset"
+    ],
+    [
+      "/muted"
+    ],
+    [
+      "/doze"
+    ],
+    [
+      "/panic"
+    ],
+    [
+      "/grin"
+    ],
+    [
+      "/dance"
+    ],
+    [
+      "/dance1"
+    ],
+    [
+      "/dance2"
+    ],
+    [
+      "/dance3"
+    ],
+    [
+      "/dance4"
+    ],
+    [
+      "/think"
+    ],
+    [
+      "/fume"
+    ],
+    [
+      "/doubt"
+    ],
+    [
+      "/sulk"
+    ],
+    [
+      "/psych"
+    ],
+    [
+      "/huh"
+    ],
+    [
+      "/shocked"
+    ],
+    [
+      "/hurray"
+    ],
+    [
+      "/toss"
+    ],
+    [
+      "/bell"
+    ],
+    [
+      "/jobemote"
+    ],
+    [
+      "/aim"
+    ]
+  ],
+  "modifiers": [
+    "The original parser recognizes exact tokens text, motion and both. Omission also selects the combined mode. These are argument spellings.",
+    "For ordinary gestures, the handler can pass an unrecognized first token to the target resolver. A recognized mode can precede a target token.",
+    "The selected handler constructs the gesture request. Targetless, selected-target, explicit-target, self-target, local animation and nearby players’ log output still require paired evidence."
+  ],
+  "special_branches": {
+    "dance_and_specials": "/hurray, /dance1 through /dance4 and /aim attach distinct gesture parameters. /dance has its own identity.",
+    "bell": "An omitted argument selects the same note as c4 or 1. Named and numeric alternatives below share a note selection within each row.",
+    "bell_alias_groups": [
+      [
+        "b3+",
+        "c4",
+        "1"
+      ],
+      [
+        "d4",
+        "2"
+      ],
+      [
+        "e4",
+        "f4-",
+        "3"
+      ],
+      [
+        "e4+",
+        "f4",
+        "4"
+      ],
+      [
+        "g4",
+        "5"
+      ],
+      [
+        "a4",
+        "6"
+      ],
+      [
+        "b4",
+        "c5-",
+        "7"
+      ],
+      [
+        "b4+",
+        "c5",
+        "8"
+      ],
+      [
+        "c4+",
+        "d4-"
+      ],
+      [
+        "d4+",
+        "e4-"
+      ],
+      [
+        "f4+",
+        "g4-"
+      ],
+      [
+        "g4+",
+        "a4-"
+      ],
+      [
+        "a4+",
+        "b4-"
+      ],
+      [
+        "c3"
+      ],
+      [
+        "d3"
+      ],
+      [
+        "e3",
+        "f3-"
+      ],
+      [
+        "f3",
+        "e3+"
+      ],
+      [
+        "g3"
+      ],
+      [
+        "a3"
+      ],
+      [
+        "b3",
+        "c4-"
+      ],
+      [
+        "c3+",
+        "d3-"
+      ],
+      [
+        "d3+",
+        "e3-"
+      ],
+      [
+        "f3+",
+        "g3-"
+      ],
+      [
+        "g3+",
+        "a3-"
+      ],
+      [
+        "a3+",
+        "b3-"
+      ]
+    ],
+    "bell_limits": "The bell handler resets the mode and target after accepting a note. Rejected note arguments exit before its normal request. Audible pitch and equipment gates remain unmeasured.",
+    "job": "The job gesture requires a first argument at its handler. It compares the argument with two localized name resources for each candidate job index from 1 through 23.",
+    "job_limits": "After a match the job branch selects the job-specific parameter and resets mode. Which indices have usable entries and which key items permit performance need live tests.",
+    "chat": "/emote and /em are free-form chat entries outside the canned-gesture handler. A separate prefix recognizer lists /message and /me alongside chat entries.",
+    "chat_limit": "The prefix recognizer checks a following space. Its positive result alone cannot establish a gesture or free-form emote alias for /me."
+  },
+  "native_source_comparison": [
+    "The native generic mode parser accepts omission, motion and text. Explicit both is an original argument omitted by this parser.",
+    "Native bell parsing advertises c4 through c6, prefix accidentals and raw numbers 6 through 30. The original table includes c3+, d3-, and numbers 1 through 8.",
+    "The native job parser supplies the player’s main job for an empty argument. The original job handler exits before its normal request when the job argument is missing.",
+    "These are static disagreements. A retained side-by-side outcome, session permissions, target and observer are still needed for behavioral acceptance."
+  ],
+  "acceptance": [
+    "Start with /wave, /wave text, /wave motion, /wave both and /wave motion <t>. Record outgoing action, local motion, local chat and a nearby observer independently.",
+    "For bell, try no argument, 1, c4, c3+, d3-, 30 and c6 with an eligible character. Repeat one accepted note without the required equipment.",
+    "For job gestures, compare omitted job, known long/short spellings and an invalid argument. Record local refusal, packet presence, observer output and unlock state.",
+    "Require exact command/alias grouping and exact outgoing mode, note equivalence and request presence for verified fixtures. Do not infer sound from a packet."
+  ],
+  "architecture": "A baseline EmoteCommandPlugin should resolve gesture requests before network dispatch. Keep free-form chat separate. The existing CommandMenuPlugins extraction can route menu selections into the same typed gesture intent.",
+  "uncovered": [
+    "Other dispatchers can produce posture, chair, jump or other animations. This batch does not enumerate all character motion.",
+    "Menu-driven selection, reordering, persistence, localized input, macro substitution, case normalization before dispatch and remote visibility remain open."
+  ]
+}
