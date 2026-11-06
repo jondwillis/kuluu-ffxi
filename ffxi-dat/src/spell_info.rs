@@ -38,6 +38,10 @@ const OFF_RECAST: usize = 0x0D;
 // Decoded DAT fields qualified in docs/spell-cost-metadata-observations.json.
 const OFF_BASE_MP_COST: usize = 10;
 const OFF_COST_RESTRICTION_FLAGS: usize = 68;
+// Decoded DAT fields qualified in docs/spell-job-target-metadata-observations.json.
+const OFF_REQUIRED_LEVELS_BY_JOB: usize = 14;
+const OFF_JOB_PERMISSION_MASK: usize = 92;
+const OFF_RAW_TARGET_SPECIFICATION: usize = 6;
 const ROTATE_KEY_BYTES: [usize; 3] = [0x02, 0x0B, 0x0C];
 
 // research/xim SpellListSection.kt MagicType — the client's own cast-animation class,
@@ -96,8 +100,23 @@ pub struct SpellStatic {
     pub base_mp_cost: u16,
     /// Full decoded byte, without interpreting unknown bits or assigning permission.
     pub cost_restriction_flags: u8,
+    /// Literal words indexed by original job code; 65535 remains a present value.
+    pub required_levels_by_job: [u16; 24],
+    /// Full raw mask, distinct from cost restriction flags; zero does not mean unavailable.
+    pub job_permission_mask: u32,
+    /// Full decoded target word, preserving unnamed bits without applying target policy.
+    pub raw_target_specification: u16,
     pub cast_time_ms: u32,
     pub recast_ms: u32,
+}
+
+impl SpellStatic {
+    /// Returns the literal word for original job codes 0 through 23, without assigning eligibility.
+    pub fn required_level_for_job(&self, job_code: u8) -> Option<u16> {
+        self.required_levels_by_job
+            .get(usize::from(job_code))
+            .copied()
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -173,6 +192,19 @@ pub fn parse_spell_table(dat_bytes: &[u8]) -> Result<BTreeMap<u16, SpellStatic>,
                     block[OFF_BASE_MP_COST + 1],
                 ]),
                 cost_restriction_flags: block[OFF_COST_RESTRICTION_FLAGS],
+                required_levels_by_job: std::array::from_fn(|job| {
+                    let offset = OFF_REQUIRED_LEVELS_BY_JOB + job * 2;
+                    u16::from_le_bytes([block[offset], block[offset + 1]])
+                }),
+                job_permission_mask: u32::from_le_bytes(
+                    block[OFF_JOB_PERMISSION_MASK..OFF_JOB_PERMISSION_MASK + 4]
+                        .try_into()
+                        .unwrap(),
+                ),
+                raw_target_specification: u16::from_le_bytes([
+                    block[OFF_RAW_TARGET_SPECIFICATION],
+                    block[OFF_RAW_TARGET_SPECIFICATION + 1],
+                ]),
                 cast_time_ms,
                 recast_ms,
             },
@@ -338,6 +370,95 @@ mod tests {
             encode_spell(2, 2, 2, 8),
             encode_spell(3, 8, 8, 40),
         ]
+    }
+
+    fn job_target_record(levels: [u16; 24], job_mask: u32, target: u16) -> Vec<u8> {
+        let mut fields = vec![(0, 2), (2, 1), (10, 8), (68, 0xA5), (12, 4), (13, 20)];
+        fields.extend(
+            target
+                .to_le_bytes()
+                .into_iter()
+                .enumerate()
+                .map(|(i, byte)| (6 + i, byte)),
+        );
+        for (job, level) in levels.into_iter().enumerate() {
+            fields.extend(
+                level
+                    .to_le_bytes()
+                    .into_iter()
+                    .enumerate()
+                    .map(|(i, byte)| (14 + job * 2 + i, byte)),
+            );
+        }
+        fields.extend(
+            job_mask
+                .to_le_bytes()
+                .into_iter()
+                .enumerate()
+                .map(|(i, byte)| (92 + i, byte)),
+        );
+        encode_block(&fields)
+    }
+
+    #[test]
+    fn required_levels_preserve_every_word_position_and_direct_job_code() {
+        for job in 0..24 {
+            for level in [0u16, 1, 255, 256, 550, 1200, 32768, u16::MAX] {
+                let mut levels = [0xA55A; 24];
+                levels[job] = level;
+                let mut blocks = well_formed_blocks();
+                blocks[2] = job_target_record(levels, 0x8000_0008, 0x8040);
+                let table = parse_spell_table(&synth_spell_list(&blocks)).unwrap();
+                let spell = table[&2];
+                assert_eq!(
+                    spell.required_levels_by_job, levels,
+                    "job{job}/level{level}"
+                );
+                for code in 0..24 {
+                    assert_eq!(
+                        spell.required_level_for_job(code),
+                        Some(levels[usize::from(code)])
+                    );
+                }
+                for code in 24..=u8::MAX {
+                    assert_eq!(spell.required_level_for_job(code), None);
+                }
+                assert_eq!(spell.job_permission_mask, 0x8000_0008);
+                assert_eq!(spell.raw_target_specification, 0x8040);
+            }
+        }
+    }
+
+    #[test]
+    fn job_mask_and_target_word_preserve_all_bits_without_changing_cost_or_timing() {
+        let masks = (0..32)
+            .map(|bit| 1u32 << bit)
+            .chain([0, u32::MAX, 0xA55A_5AA5]);
+        for mask in masks {
+            let targets = (0..16).map(|bit| 1u16 << bit).chain([0, u16::MAX, 0xA55A]);
+            for target in targets {
+                let mut blocks = well_formed_blocks();
+                blocks[2] = job_target_record([65535; 24], mask, target);
+                let table = parse_spell_table(&synth_spell_list(&blocks)).unwrap();
+                let spell = table[&2];
+                assert_eq!(spell.job_permission_mask, mask);
+                assert_eq!(spell.raw_target_specification, target);
+                assert_eq!(spell.required_levels_by_job, [65535; 24]);
+                assert_eq!(
+                    (
+                        spell.magic_type,
+                        spell.base_mp_cost,
+                        spell.cost_restriction_flags,
+                        spell.cast_time_ms,
+                        spell.recast_ms
+                    ),
+                    (MagicType::WhiteMagic, 8, 0xA5, 1000, 5000)
+                );
+                assert_eq!(table[&1].required_levels_by_job, [0; 24]);
+                assert_eq!(table[&1].job_permission_mask, 0);
+                assert_eq!(table[&1].raw_target_specification, 0);
+            }
+        }
     }
 
     #[test]

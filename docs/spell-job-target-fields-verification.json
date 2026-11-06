@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.27",
+  "scope": "Passive literal spell job/target fields. No eligibility, target, UI, packet or timer policy changes.",
+  "spec": {
+    "path": "docs/spell-job-target-metadata-observations.json",
+    "commit": "b2c3a15",
+    "sha256": "6ae6e41ab5a2187f25aaaefb2e55398a078f17a150488b589fc767f064977d8d"
+  },
+  "source": {
+    "base": "b2c3a15b356ac3add161067792b9378a33a5b142",
+    "manifest": "artifacts/spell-job-target-fields-20261106/checkpoint-1.json",
+    "manifest_sha256": "8a80b0970f22c5787ff1d812b44c4a04f26cbfc26d6e64f7d727f69002c7fa47",
+    "source_paths": 664,
+    "overlay_sha256": {
+      "ffxi-dat/src/spell_info.rs": "e7abf41936a797917161d158fc298d5f1a31100982dc43638d593ac71522922a",
+      "ffxi-dat/src/spell_catalog.rs": "7e54e97afad98aa5e7099b0c0568e06485e1ab5a25c03242201e67706dd4773c",
+      "kuluu-session/src/session/spell_recasts.rs": "8a6798d707692ade91f54cf2aa717a5b272cb702583f0d23644157ba13b7eca1"
+    },
+    "baseline": "Includes separately committed celestial change4920963; excludes in-progressUI28 and all uncommitted foreign work.",
+    "isolation": "Owned idx-check output and compiler lock freshly idle before private freeze. Other native74403 uses idx-jw and was preserved."
+  },
+  "fields": {
+    "required_levels_by_job": "24 unsigned16 words, direct original job codes0..23. Present0/550/1200/65535 preserved.",
+    "job_permission_mask": "Full unsigned32 literal mask, separate from the restriction byte. Zero is not unavailability.",
+    "raw_target_specification": "Full unsigned16 literal word, including unnamed high bits. No target-class interpretation.",
+    "access": "required_level_for_job(u8) returns Some(raw word) for0..23 andNone for24..255; no wrap, clamp or one-based remapping.",
+    "parser_boundary": "Read after existing complete100-byte record decoder and SpellID/ordinal validation. Existing category, MP, restriction byte and cast/recast stay unchanged.",
+    "qualified_access": "Existing OriginalSpellCatalog.metadata exposes extended SpellStatic. Exact81/55702/55734 triple, lookup/zero/dummy/source failures and renderer cache lifetime remain unchanged."
+  },
+  "checks": {
+    "parser_tests": 12,
+    "canonical_catalog_tests": 6,
+    "renderer_cache_tests": 4,
+    "core": {
+      "passed": 4086,
+      "ignored": 18,
+      "packages": {
+        "ffxi-proto": 307,
+        "kuluu": 994,
+        "kuluu-render": 2018,
+        "kuluu-session": 737,
+        "kuluu-snapshot": 30
+      }
+    },
+    "clippy": "Six-package production lib/bin -Dwarnings passed.",
+    "explicit_assets": "FFXI_DAT_PATH points to30261006_0 with empty overlays. New ignored29-example test explicitly ran.",
+    "coverage": [
+      "All24word positions independently cover0/1/255/256/550/1200/32768/65535.",
+      "Every permission and target bit, zero/full and mixed masks round-trip without narrowing.",
+      "28 present original records plus reserved0 absence cover8categories and all observed target/mask values.",
+      "Cure1/CureII2 retain target63, zero permission mask and exact job-code3/23 values.",
+      "Reserved0/missing1024+/dummy512/finaldot1023 preserve existing lookup rules.",
+      "Existing text/category/MP/restriction/timing and source-qualification/cache tests pass."
+    ],
+    "comment_review": "Delegated author reviewed only owned comments against docs/comment-policy.md; root reviewed the three-file diff and semantic limits.",
+    "existing_warning": "Committed celestial test source emits unused_mut during tests; no all-targetClippy-clean claim. Foreign source was preserved."
+  },
+  "architecture": {
+    "owners": "Existing SpellStatic parser and qualified OriginalSpellCatalog. Existing renderer catalog plugin/cache consumes the same data; no new cache/plugin/command/input/clock owner.",
+    "protocol": 59,
+    "snapshot_change": false,
+    "composition": "No registration or scheduling change. Full existing core integration checks cover the extended type and constructor changes.",
+    "runtime": "No new game-visible counterpart is needed for unused literal fields. Future UI28 must verify any policy/presentation that consumes them. Existing native binary acd62635 remains the earlier98c15bb source build; it was not relabeled or rebuilt by this data-only check."
+  },
+  "limits": [
+    "No general eligibility, supplementary progression or target-controller meaning from literal fields.",
+    "Original out-of-range job behavior remains unknown; None is this Rust accessor contract.",
+    "No new native menu/fidelity, modifier, action or lifecycle acceptance.",
+    "No broad unrelated DAT suite rerun; existing journal qualification issue remains separate."
+  ],
+  "evidence": {
+    "directory": "artifacts/spell-job-target-fields-20261106",
+    "manifest": "artifacts/spell-job-target-fields-20261106/evidence-manifest.json",
+    "manifest_sha256": "a396f7f157045533ec922187de4cdbef2c783eed5eb7a220032af0b10f5c2219",
+    "files": 5,
+    "raw_boundary": "Source snapshots/logs remain ignored. No raw guest layouts, binary dumps or game assets are committed."
+  }
+}

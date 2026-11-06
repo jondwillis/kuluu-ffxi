@@ -489,5 +489,161 @@ mod tests {
         }
     }
 
-
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified October spell assets"]
+    fn canonical_spell_job_target_fields_match_all_twenty_nine_recorded_examples() {
+        let root = DatRoot::open(std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"))
+            .unwrap()
+            .with_overlays(Vec::new());
+        let catalog = OriginalSpellCatalog::open(&root).unwrap();
+        type Example<'a> = (u16, &'a str, u32, u16, &'a [(u8, u16)]);
+        let examples: &[Example<'_>] = &[
+            (0, "(NULL)", 0, 63, &[]),
+            (
+                1,
+                "Cure",
+                0,
+                63,
+                &[(3, 1), (5, 3), (7, 5), (20, 5), (23, 1)],
+            ),
+            (
+                2,
+                "Cure II",
+                0,
+                63,
+                &[(3, 11), (5, 14), (7, 17), (20, 17), (23, 11)],
+            ),
+            (7, "Curaga", 0, 5, &[(3, 16), (23, 16)]),
+            (12, "Raise", 0, 157, &[(3, 25), (5, 38), (7, 50), (20, 35)]),
+            (14, "Poisona", 0, 29, &[(3, 6), (20, 10), (23, 6)]),
+            (21, "Holy", 0, 32, &[(3, 50), (7, 55), (23, 50)]),
+            (
+                53,
+                "Blink",
+                0,
+                1,
+                &[(3, 19), (5, 23), (20, 29), (22, 35), (23, 19)],
+            ),
+            (
+                144,
+                "Fire",
+                0,
+                32,
+                &[(4, 13), (5, 19), (8, 23), (20, 16), (21, 19), (23, 13)],
+            ),
+            (
+                148,
+                "Fire V",
+                2097184,
+                32,
+                &[(4, 86), (5, 100), (20, 91), (21, 100), (23, 86)],
+            ),
+            (288, "Fire Spirit", 0, 1, &[(15, 1)]),
+            (338, "Utsusemi: Ichi", 0, 1, &[(13, 12), (23, 12)]),
+            (340, "Utsusemi: San", 8192, 1, &[(13, 100), (23, 62)]),
+            (367, "Death", 16, 32, &[(4, 1200)]),
+            (368, "Foe Requiem", 0, 32, &[(10, 7), (23, 7)]),
+            (493, "Temper", 4194304, 1, &[(5, 95), (22, 550), (23, 95)]),
+            (512, "dummy", 0, 32, &[]),
+            (513, "Venom Shell", 0, 32, &[(16, 42)]),
+            (768, "Indi-Regen", 0, 1, &[(21, 15), (23, 15)]),
+            (848, "Reraise IV", 8, 1, &[(3, 100)]),
+            (855, "Enlight II", 128, 1, &[(7, 100)]),
+            (856, "Endark II", 256, 1, &[(8, 100)]),
+            (857, "Sandstorm II", 1048576, 5, &[(20, 100)]),
+            (865, "Fira III", 2097152, 32, &[(21, 1200)]),
+            (871, "Fire Threnody II", 1024, 32, &[(10, 100)]),
+            (881, "Aspir III", 2097168, 32, &[(4, 550), (21, 550)]),
+            (882, "Distract III", 32, 32, &[(5, 550)]),
+            (
+                898,
+                "Kupipi",
+                0,
+                1,
+                &[
+                    (1, 1),
+                    (2, 1),
+                    (3, 1),
+                    (4, 1),
+                    (5, 1),
+                    (6, 1),
+                    (7, 1),
+                    (8, 1),
+                    (9, 1),
+                    (10, 1),
+                    (11, 1),
+                    (12, 1),
+                    (13, 1),
+                    (14, 1),
+                    (15, 1),
+                    (16, 1),
+                    (17, 1),
+                    (18, 1),
+                    (19, 1),
+                    (20, 1),
+                    (21, 1),
+                    (22, 1),
+                ],
+            ),
+            (1023, ".", 0, 1, &[]),
+        ];
+        assert_eq!(examples.len(), 29);
+        for &(id, name, mask, target, requirements) in examples {
+            if id == 0 {
+                assert_eq!(
+                    catalog.metadata(SpellId(id)),
+                    Err(SpellCatalogLookupError::MissingMetadata(SpellId(id)))
+                );
+                continue;
+            }
+            let record = catalog.metadata(SpellId(id)).unwrap();
+            let mut levels = [65535; 24];
+            for &(job, value) in requirements {
+                levels[usize::from(job)] = value;
+            }
+            assert_eq!(record.required_levels_by_job, levels, "spell{id}");
+            for code in 0..24 {
+                assert_eq!(
+                    record.required_level_for_job(code),
+                    Some(levels[usize::from(code)]),
+                    "spell{id}/job{code}"
+                );
+            }
+            assert_eq!(record.required_level_for_job(24), None);
+            assert_eq!(record.required_level_for_job(u8::MAX), None);
+            assert_eq!(record.job_permission_mask, mask, "spell{id}");
+            assert_eq!(record.raw_target_specification, target, "spell{id}");
+            assert_eq!(catalog.entry(SpellId(id)).unwrap().name, name);
+        }
+        for id in [0, 1024, u16::MAX] {
+            assert_eq!(
+                catalog.metadata(SpellId(id)),
+                Err(SpellCatalogLookupError::MissingMetadata(SpellId(id)))
+            );
+        }
+        for (id, name) in [(512, "dummy"), (1023, ".")] {
+            assert_eq!(catalog.entry(SpellId(id)).unwrap().name, name);
+            assert_eq!(
+                catalog
+                    .metadata(SpellId(id))
+                    .unwrap()
+                    .required_levels_by_job,
+                [65535; 24]
+            );
+        }
+        assert_eq!(
+            catalog
+                .metadata(SpellId(1))
+                .unwrap()
+                .required_level_for_job(3),
+            Some(1)
+        );
+        assert_eq!(
+            catalog
+                .metadata(SpellId(2))
+                .unwrap()
+                .required_level_for_job(3),
+            Some(11)
+        );
+    }
 }
