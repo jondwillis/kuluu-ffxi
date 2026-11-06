@@ -1807,6 +1807,15 @@ fn handle_sub_packet(
                 decode::CliStatus::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
             {
                 if self_char_id != 0 {
+                    let _ = event_tx.send(AgentEvent::SelfCliStatusJobsReceived {
+                        char_id: self_char_id,
+                        jobs: kuluu_snapshot::CliStatusJobContext {
+                            main_job: cs.mjob_no,
+                            main_level: cs.mjob_lv,
+                            sub_job: cs.sjob_no,
+                            sub_level: cs.sjob_lv,
+                        },
+                    });
                     let _ = event_tx.send(AgentEvent::SelfCliStatusMainJobReceived {
                         char_id: self_char_id,
                         main_job: cs.mjob_no,
@@ -1926,6 +1935,14 @@ fn handle_sub_packet(
             }
         }
         s2c::MISCDATA => {
+            if self_char_id != 0 {
+                if let Some(operands) = decode::MiscDataJobOperands::decode(sub.data) {
+                    let _ = event_tx.send(AgentEvent::SelfJobSupplementReceived {
+                        char_id: self_char_id,
+                        operands: operands.words,
+                    });
+                }
+            }
             if let Some((icons, expiries)) = decode_miscdata_status_icons(sub.data) {
                 let _ = event_tx.send(AgentEvent::StatusIconsUpdated { icons, expiries });
             }
@@ -1944,6 +1961,11 @@ fn handle_sub_packet(
         s2c::ABIL_RECAST => {
             let recasts = decode_abil_recast(sub.data);
             let _ = event_tx.send(AgentEvent::AbilityRecastsUpdated { recasts });
+            if self_char_id != 0 && decode::AbilRecast::is_complete_source(sub.data) {
+                let _ = event_tx.send(AgentEvent::SelfAbilityRecastsReceived {
+                    char_id: self_char_id,
+                });
+            }
         }
         // Wide-scan (tracking): the server frames a list with 0x0F6 ListStart, a
         // run of 0x0F4 entries, then 0x0F6 ListEnd; 0x0F5 streams the tracked
@@ -5705,6 +5727,11 @@ pub async fn run_event_folder(
                 .as_ref()
                 .map(|value| (value.epoch, value.revision));
             let effects_receipt = s.received_self_status_effects;
+            let admission_receipts = (
+                s.received_clistatus_jobs,
+                s.ability_recasts_received,
+                s.received_miscdata_job_operands,
+            );
             let changed = s.apply_event(&event);
             if changed {
                 // Self removal can clear scalar receipts and readiness, which an entity delta cannot represent.
@@ -5713,6 +5740,12 @@ pub async fn run_event_folder(
                     || status_receipt != s.received_self_server_status
                     || mode_receipts != (s.received_self_login_form, s.received_clistatus_main_job)
                     || effects_receipt != s.received_self_status_effects
+                    || admission_receipts
+                        != (
+                            s.received_clistatus_jobs,
+                            s.ability_recasts_received,
+                            s.received_miscdata_job_operands,
+                        )
                     || recast_version
                         != s.spell_recasts
                             .as_ref()

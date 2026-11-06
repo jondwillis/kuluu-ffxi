@@ -177,7 +177,7 @@ mod tests {
             entry[4..8].copy_from_slice(&12u32.to_le_bytes());
             entry.extend_from_slice(text.as_bytes());
             entry.push(0);
-            while entry.len() % 4 != 0 {
+            while !entry.len().is_multiple_of(4) {
                 entry.push(0);
             }
             index.extend_from_slice(&(body.len() as u32).to_le_bytes());

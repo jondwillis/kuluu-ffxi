@@ -6104,12 +6104,10 @@ async fn complete_clistatus_job_zero_publishes_without_manufacturing_login_form(
         }
         drop(events_tx);
         run_event_folder(fold_rx, state_tx, changes_tx).await;
-        if previous.is_none() {
-            let batch = changes_rx
-                .try_recv()
-                .expect("first genuine zero job must publish");
-            assert!(batch.other_changed && batch.upserts.is_empty() && batch.removals.is_empty());
-        }
+        let batch = changes_rx
+            .try_recv()
+            .expect("first complete zero job tuple must publish");
+        assert!(batch.other_changed && batch.upserts.is_empty() && batch.removals.is_empty());
         assert!(changes_rx.try_recv().is_err());
         assert_eq!(state_rx.borrow().received_clistatus_main_job, Some(0));
         assert_eq!(state_rx.borrow().received_self_login_form, None);
@@ -6521,5 +6519,224 @@ async fn recast_only_self_removal_forces_full_snapshot_without_entity_changes() 
             assert!(changes_rx.try_recv().is_err());
             assert!(state_rx.borrow().spell_recasts.is_some());
         }
+    }
+}
+
+#[test]
+fn packet_fold_emits_atomic_job_context_before_legacy_compatibility_mirror() {
+    use crate::state::{SessionState, Stage};
+    use ffxi_proto::map::s2c;
+    let names = ffxi_dat::autotranslate_names::InstalledNames::default();
+    for jobs in [[0, 0, 0, 0], [255, 254, 253, 252], [3, 11, 1, 5]] {
+        for len in [82, 108, 112] {
+            let mut body = vec![0; len];
+            body[8..12].copy_from_slice(&jobs);
+            let events = sub_packet_events_for_actor(s2c::CLISTATUS, &body, &names, 7);
+            let context = kuluu_snapshot::CliStatusJobContext {
+                main_job: jobs[0],
+                main_level: jobs[1],
+                sub_job: jobs[2],
+                sub_level: jobs[3],
+            };
+            assert!(
+                matches!(events.first(), Some(AgentEvent::SelfCliStatusJobsReceived { char_id: 7, jobs }) if *jobs == context)
+            );
+            assert!(
+                matches!(events.get(1), Some(AgentEvent::SelfCliStatusMainJobReceived { char_id: 7, main_job }) if *main_job == context.main_job)
+            );
+            let mut state = SessionState {
+                char_id: Some(7),
+                stage: Stage::InZone,
+                ..Default::default()
+            };
+            assert!(state.apply_event(&events[0]));
+            assert_eq!(state.received_clistatus_jobs, Some(context));
+            assert_eq!(state.received_clistatus_main_job, Some(context.main_job));
+            assert!(!state.apply_event(&events[1]));
+        }
+    }
+    for len in 0..82 {
+        assert!(
+            !sub_packet_events_for_actor(s2c::CLISTATUS, &vec![0; len], &names, 7)
+                .iter()
+                .any(|e| matches!(e, AgentEvent::SelfCliStatusJobsReceived { .. }))
+        );
+    }
+}
+
+#[test]
+fn packet_fold_qualifies_complete_ability_and_subtype_five_sources_independently() {
+    use crate::state::{SessionState, Stage};
+    use ffxi_proto::map::s2c;
+    let names = ffxi_dat::autotranslate_names::InstalledNames::default();
+    let ready = |events: &[AgentEvent]| {
+        events
+            .iter()
+            .any(|e| matches!(e, AgentEvent::SelfAbilityRecastsReceived { char_id: 7 }))
+    };
+    for len in 0..256 {
+        let events = sub_packet_events_for_actor(s2c::ABIL_RECAST, &vec![255; len], &names, 7);
+        assert!(matches!(
+            events.first(),
+            Some(AgentEvent::AbilityRecastsUpdated { .. })
+        ));
+        assert!(!ready(&events));
+    }
+    for len in [256, 260] {
+        for fill in [0, 255] {
+            for recipient in [0, 7] {
+                let events = sub_packet_events_for_actor(
+                    s2c::ABIL_RECAST,
+                    &vec![fill; len],
+                    &names,
+                    recipient,
+                );
+                assert!(matches!(
+                    events.first(),
+                    Some(AgentEvent::AbilityRecastsUpdated { .. })
+                ));
+                assert_eq!(ready(&events), recipient != 0);
+            }
+        }
+    }
+    let mut body = [0xA5; 156];
+    body[..2].copy_from_slice(&5u16.to_le_bytes());
+    let operands = std::array::from_fn(|job| [0u16, 255, 256, 550, 1200, 32768, 65535][job % 7]);
+    for (job, word) in operands.iter().enumerate() {
+        body[12 + 6 * job..14 + 6 * job].copy_from_slice(&word.to_le_bytes());
+    }
+    let mut state = SessionState {
+        char_id: Some(7),
+        stage: Stage::InZone,
+        ..Default::default()
+    };
+    for event in sub_packet_events_for_actor(s2c::ABIL_RECAST, &[0; 256], &names, 7) {
+        state.apply_event(&event);
+    }
+    for len in [152, 156] {
+        let events = sub_packet_events_for_actor(s2c::MISCDATA, &body[..len], &names, 7);
+        assert!(events.iter().any(|e| matches!(e, AgentEvent::SelfJobSupplementReceived { char_id: 7, operands: actual } if *actual == operands)));
+        for event in events {
+            state.apply_event(&event);
+        }
+    }
+    for len in 0..152 {
+        let events = sub_packet_events_for_actor(s2c::MISCDATA, &body[..len], &names, 7);
+        assert!(!events
+            .iter()
+            .any(|e| matches!(e, AgentEvent::SelfJobSupplementReceived { .. })));
+        for event in events {
+            state.apply_event(&event);
+        }
+    }
+    for subtype in [0u16, 9, 256, 261, 65535] {
+        body[..2].copy_from_slice(&subtype.to_le_bytes());
+        let events = sub_packet_events_for_actor(s2c::MISCDATA, &body, &names, 7);
+        assert!(!events
+            .iter()
+            .any(|e| matches!(e, AgentEvent::SelfJobSupplementReceived { .. })));
+        for event in events {
+            state.apply_event(&event);
+        }
+    }
+    for event in sub_packet_events_for_actor(s2c::ABIL_RECAST, &[0; 255], &names, 7) {
+        state.apply_event(&event);
+    }
+    assert!(state.ability_recasts_received);
+    assert_eq!(state.received_miscdata_job_operands, Some(operands));
+    assert_eq!(state.received_clistatus_jobs, None);
+    body[..2].copy_from_slice(&5u16.to_le_bytes());
+    assert!(
+        !sub_packet_events_for_actor(s2c::MISCDATA, &body, &names, 0)
+            .iter()
+            .any(|e| matches!(e, AgentEvent::SelfJobSupplementReceived { .. }))
+    );
+}
+
+#[tokio::test]
+async fn each_admission_receipt_alone_forces_full_publication_on_self_removal() {
+    use crate::state::{SessionState, Stage};
+    for kind in 0..3 {
+        for removed in [7, 8] {
+            let mut initial = SessionState {
+                char_id: Some(7),
+                stage: Stage::InZone,
+                ..Default::default()
+            };
+            match kind {
+                0 => {
+                    initial.received_clistatus_jobs = Some(kuluu_snapshot::CliStatusJobContext {
+                        main_job: 0,
+                        main_level: 0,
+                        sub_job: 0,
+                        sub_level: 0,
+                    })
+                }
+                1 => initial.ability_recasts_received = true,
+                _ => initial.received_miscdata_job_operands = Some([0; 24]),
+            }
+            let (state_tx, state_rx) = tokio::sync::watch::channel(initial);
+            let (events_tx, _observer) = EventSender::channel(1);
+            let fold_rx = events_tx.subscribe_fold();
+            let (changes_tx, mut changes_rx) = mpsc::unbounded_channel();
+            events_tx
+                .send(AgentEvent::EntityRemoved { id: removed })
+                .unwrap();
+            drop(events_tx);
+            run_event_folder(fold_rx, state_tx, changes_tx).await;
+            if removed == 7 {
+                let batch = changes_rx
+                    .try_recv()
+                    .expect("receipt-only clear must publish");
+                assert!(
+                    batch.other_changed && batch.upserts.is_empty() && batch.removals.is_empty()
+                );
+                let state = state_rx.borrow();
+                assert_eq!(state.received_clistatus_jobs, None);
+                assert!(!state.ability_recasts_received);
+                assert_eq!(state.received_miscdata_job_operands, None);
+            }
+            assert!(changes_rx.try_recv().is_err());
+        }
+    }
+}
+
+#[tokio::test]
+async fn first_admission_receipt_publishes_once_without_entity_changes() {
+    use crate::state::{SessionState, Stage};
+    for event in [
+        AgentEvent::SelfCliStatusJobsReceived {
+            char_id: 7,
+            jobs: kuluu_snapshot::CliStatusJobContext {
+                main_job: 0,
+                main_level: 0,
+                sub_job: 0,
+                sub_level: 0,
+            },
+        },
+        AgentEvent::SelfAbilityRecastsReceived { char_id: 7 },
+        AgentEvent::SelfJobSupplementReceived {
+            char_id: 7,
+            operands: [0; 24],
+        },
+    ] {
+        let initial = SessionState {
+            char_id: Some(7),
+            stage: Stage::InZone,
+            ..Default::default()
+        };
+        let (state_tx, _state_rx) = tokio::sync::watch::channel(initial);
+        let (events_tx, _observer) = EventSender::channel(1);
+        let fold_rx = events_tx.subscribe_fold();
+        let (changes_tx, mut changes_rx) = mpsc::unbounded_channel();
+        events_tx.send(event.clone()).unwrap();
+        events_tx.send(event).unwrap();
+        drop(events_tx);
+        run_event_folder(fold_rx, state_tx, changes_tx).await;
+        let batch = changes_rx
+            .try_recv()
+            .expect("first source receipt must publish");
+        assert!(batch.other_changed && batch.upserts.is_empty() && batch.removals.is_empty());
+        assert!(changes_rx.try_recv().is_err());
     }
 }

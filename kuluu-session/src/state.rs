@@ -635,6 +635,18 @@ pub struct SessionState {
     #[serde(default)]
     pub received_self_status_effects: Option<[Option<u16>; 32]>,
 
+    /// Coherent CLISTATUS job context, independent from legacy job information.
+    #[serde(default)]
+    pub received_clistatus_jobs: Option<kuluu_snapshot::CliStatusJobContext>,
+
+    /// Complete ABIL_RECAST reception, independent from the filtered timer vector.
+    #[serde(default)]
+    pub ability_recasts_received: bool,
+
+    /// Complete subtype-five per-job words; None remains unknown.
+    #[serde(default)]
+    pub received_miscdata_job_operands: Option<[u16; 24]>,
+
     /// Read-only projection of the serial transport owner's counter ledger.
     #[serde(default)]
     pub spell_recasts: Option<kuluu_snapshot::SpellRecastSnapshot>,
@@ -1730,12 +1742,23 @@ impl SessionState {
         self.received_self_status_effects.take().is_some()
     }
 
+    fn clear_spell_admission_receipts(&mut self) -> bool {
+        let changed = self.received_clistatus_jobs.is_some()
+            || self.ability_recasts_received
+            || self.received_miscdata_job_operands.is_some();
+        self.received_clistatus_jobs = None;
+        self.ability_recasts_received = false;
+        self.received_miscdata_job_operands = None;
+        changed
+    }
+
     fn clear_magic_mode_receipts(&mut self) -> bool {
-        let changed = self.received_self_login_form.is_some()
-            || self.received_clistatus_main_job.is_some();
+        let changed =
+            self.received_self_login_form.is_some() || self.received_clistatus_main_job.is_some();
         self.received_self_login_form = None;
         self.received_clistatus_main_job = None;
-        changed
+        let admission_cleared = self.clear_spell_admission_receipts();
+        changed || admission_cleared
     }
 
     fn clear_learned_receipts(&mut self) -> bool {
@@ -2135,6 +2158,9 @@ impl SessionState {
                         || self.received_self_login_form.is_some()
                         || self.received_clistatus_main_job.is_some()
                         || self.received_self_status_effects.is_some()
+                        || self.received_clistatus_jobs.is_some()
+                        || self.ability_recasts_received
+                        || self.received_miscdata_job_operands.is_some()
                         || self.spell_recasts.is_some());
                 if self.char_id == Some(*id) {
                     self.self_vitals_ready = false;
@@ -3011,6 +3037,50 @@ impl SessionState {
                 self.received_self_login_form = Some(*form_word);
                 changed
             }
+            AgentEvent::SelfCliStatusJobsReceived { char_id, jobs } => {
+                if *char_id == 0
+                    || self.char_id != Some(*char_id)
+                    || !matches!(
+                        self.stage,
+                        Stage::MapBootstrap | Stage::Zoning | Stage::InZone
+                    )
+                {
+                    return false;
+                }
+                let changed = self.received_clistatus_jobs != Some(*jobs)
+                    || self.received_clistatus_main_job != Some(jobs.main_job);
+                self.received_clistatus_jobs = Some(*jobs);
+                self.received_clistatus_main_job = Some(jobs.main_job);
+                changed
+            }
+            AgentEvent::SelfAbilityRecastsReceived { char_id } => {
+                if *char_id == 0
+                    || self.char_id != Some(*char_id)
+                    || !matches!(
+                        self.stage,
+                        Stage::MapBootstrap | Stage::Zoning | Stage::InZone
+                    )
+                {
+                    return false;
+                }
+                let changed = !self.ability_recasts_received;
+                self.ability_recasts_received = true;
+                changed
+            }
+            AgentEvent::SelfJobSupplementReceived { char_id, operands } => {
+                if *char_id == 0
+                    || self.char_id != Some(*char_id)
+                    || !matches!(
+                        self.stage,
+                        Stage::MapBootstrap | Stage::Zoning | Stage::InZone
+                    )
+                {
+                    return false;
+                }
+                let changed = self.received_miscdata_job_operands != Some(*operands);
+                self.received_miscdata_job_operands = Some(*operands);
+                changed
+            }
             AgentEvent::SelfCliStatusMainJobReceived { char_id, main_job } => {
                 if *char_id == 0
                     || self.char_id != Some(*char_id)
@@ -3021,7 +3091,15 @@ impl SessionState {
                 {
                     return false;
                 }
-                let changed = self.received_clistatus_main_job != Some(*main_job);
+                let contradicts_tuple = self
+                    .received_clistatus_jobs
+                    .is_some_and(|jobs| jobs.main_job != *main_job);
+                // Retain matching legacy updates without inventing levels; invalidate contradictory tuples atomically.
+                if contradicts_tuple {
+                    self.received_clistatus_jobs = None;
+                }
+                let changed =
+                    contradicts_tuple || self.received_clistatus_main_job != Some(*main_job);
                 self.received_clistatus_main_job = Some(*main_job);
                 changed
             }
@@ -3768,6 +3846,20 @@ pub enum AgentEvent {
     SelfCliStatusMainJobReceived {
         char_id: u32,
         main_job: u8,
+    },
+    /// Complete CLISTATUS tuple with its host-bound recipient, since this source has no wire actor ID.
+    SelfCliStatusJobsReceived {
+        char_id: u32,
+        jobs: kuluu_snapshot::CliStatusJobContext,
+    },
+    /// Complete ABIL_RECAST source with its host-bound recipient, independent from timer values.
+    SelfAbilityRecastsReceived {
+        char_id: u32,
+    },
+    /// Complete subtype-five words with their host-bound recipient, without inferred gameplay meaning.
+    SelfJobSupplementReceived {
+        char_id: u32,
+        operands: [u16; 24],
     },
     /// The whole 0x037 animation byte for self (`ANIMATION_*` in
     /// vendor/server/data/enums/animation.yaml). The server owns this — it

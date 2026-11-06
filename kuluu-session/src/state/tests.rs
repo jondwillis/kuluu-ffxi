@@ -2815,6 +2815,9 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::SpellRecastsUpdated { .. } => (),
         AgentEvent::SelfLoginFormReceived { .. } => (),
         AgentEvent::SelfCliStatusMainJobReceived { .. } => (),
+        AgentEvent::SelfCliStatusJobsReceived { .. } => (),
+        AgentEvent::SelfAbilityRecastsReceived { .. } => (),
+        AgentEvent::SelfJobSupplementReceived { .. } => (),
         AgentEvent::CsMountArmed { .. } => (),
         AgentEvent::FishingPhaseChanged { .. } => (),
         AgentEvent::FishingProgress { .. } => (),
@@ -4751,4 +4754,275 @@ fn recast_context_loss_keeps_stale_epoch_rejected_and_snapshot_replay_preserves(
         assert!(!state.apply_event(&recast_update(10, 999)));
         assert!(state.apply_event(&recast_update(11, 1)));
     }
+}
+
+fn admission_jobs() -> kuluu_snapshot::CliStatusJobContext {
+    kuluu_snapshot::CliStatusJobContext {
+        main_job: 3,
+        main_level: 255,
+        sub_job: 23,
+        sub_level: 0,
+    }
+}
+
+fn admission_receipt_events(char_id: u32) -> [AgentEvent; 3] {
+    [
+        AgentEvent::SelfCliStatusJobsReceived {
+            char_id,
+            jobs: admission_jobs(),
+        },
+        AgentEvent::SelfAbilityRecastsReceived { char_id },
+        AgentEvent::SelfJobSupplementReceived {
+            char_id,
+            operands: [65535; 24],
+        },
+    ]
+}
+
+fn assert_admission_receipts(state: &SessionState, present: bool) {
+    assert_eq!(
+        state.received_clistatus_jobs,
+        present.then_some(admission_jobs())
+    );
+    assert_eq!(state.ability_recasts_received, present);
+    assert_eq!(
+        state.received_miscdata_job_operands,
+        present.then_some([65535; 24])
+    );
+}
+
+#[test]
+fn admission_receipts_require_current_nonzero_actor_and_active_map_stage() {
+    for stage in [
+        Stage::Idle,
+        Stage::Authenticating,
+        Stage::LobbyHandshake,
+        Stage::MapBootstrap,
+        Stage::Zoning,
+        Stage::InZone,
+        Stage::Disconnected,
+    ] {
+        for current in [None, Some(0), Some(7), Some(8)] {
+            for recipient in [0, 7, 8] {
+                let mut state = SessionState {
+                    char_id: current,
+                    stage,
+                    ..Default::default()
+                };
+                let qualifies = recipient != 0
+                    && current == Some(recipient)
+                    && matches!(stage, Stage::MapBootstrap | Stage::Zoning | Stage::InZone);
+                for event in admission_receipt_events(recipient) {
+                    assert_eq!(state.apply_event(&event), qualifies);
+                    assert!(!state.apply_event(&event));
+                }
+                assert_admission_receipts(&state, qualifies);
+            }
+        }
+    }
+}
+
+#[test]
+fn tuple_and_compatible_main_byte_are_atomic_and_legacy_events_never_invent_levels() {
+    let mut state = magic_receipt_state();
+    let legacy = |main_job| AgentEvent::SelfCliStatusMainJobReceived {
+        char_id: 7,
+        main_job,
+    };
+    assert!(state.apply_event(&legacy(3)));
+    assert_eq!(state.received_clistatus_jobs, None);
+    let mut jobs = admission_jobs();
+    assert!(state.apply_event(&AgentEvent::SelfCliStatusJobsReceived { char_id: 7, jobs }));
+    assert_eq!(state.received_clistatus_main_job, Some(jobs.main_job));
+    assert_eq!(state.received_clistatus_jobs, Some(jobs));
+    assert!(!state.apply_event(&legacy(jobs.main_job)));
+    for (main_level, sub_job, sub_level) in [(0, 23, 0), (0, 255, 0), (0, 255, 255)] {
+        jobs.main_level = main_level;
+        jobs.sub_job = sub_job;
+        jobs.sub_level = sub_level;
+        assert!(state.apply_event(&AgentEvent::SelfCliStatusJobsReceived { char_id: 7, jobs }));
+        assert_eq!(state.received_clistatus_jobs, Some(jobs));
+        assert_eq!(state.received_clistatus_main_job, Some(jobs.main_job));
+        assert!(!state.apply_event(&legacy(jobs.main_job)));
+    }
+    assert!(state.apply_event(&legacy(255)));
+    assert_eq!(state.received_clistatus_jobs, None);
+    assert_eq!(state.received_clistatus_main_job, Some(255));
+    assert!(!state.apply_event(&legacy(255)));
+}
+
+#[test]
+fn admission_receipts_follow_conservative_context_resets_and_replay_retention() {
+    for (account, actor, zone, preserve) in [
+        (0, 7, 100, true),
+        (1, 7, 100, true),
+        (2, 7, 100, false),
+        (0, 8, 100, false),
+        (1, 0, 100, false),
+        (0, 7, 101, false),
+    ] {
+        let mut state = magic_receipt_state();
+        for event in admission_receipt_events(7) {
+            state.apply_event(&event);
+        }
+        state.apply_event(&AgentEvent::Connected {
+            account_id: account,
+            char_id: actor,
+            character: "Self".into(),
+            zone_id: zone,
+        });
+        assert_admission_receipts(&state, preserve);
+    }
+    for from in [
+        Stage::MapBootstrap,
+        Stage::Zoning,
+        Stage::InZone,
+        Stage::Idle,
+        Stage::Disconnected,
+    ] {
+        for to in [
+            Stage::Idle,
+            Stage::Authenticating,
+            Stage::LobbyHandshake,
+            Stage::Disconnected,
+            Stage::MapBootstrap,
+            Stage::Zoning,
+            Stage::InZone,
+        ] {
+            let mut state = magic_receipt_state();
+            for event in admission_receipt_events(7) {
+                state.apply_event(&event);
+            }
+            state.stage = from;
+            state.diagnostics.stage = Some(from);
+            state.apply_event(&AgentEvent::StageChanged { stage: to });
+            let preserve = to == Stage::InZone
+                || (from == to && matches!(to, Stage::MapBootstrap | Stage::Zoning));
+            assert_admission_receipts(&state, preserve);
+        }
+    }
+    for event in [
+        AgentEvent::ZoneChanged {
+            from: Some(100),
+            to: 101,
+            myroom: None,
+            mog_zone_flag: false,
+        },
+        AgentEvent::Disconnected {
+            reason: "fixture".into(),
+        },
+        AgentEvent::EntityRemoved { id: 7 },
+    ] {
+        let mut state = magic_receipt_state();
+        for event in admission_receipt_events(7) {
+            state.apply_event(&event);
+        }
+        assert!(state.apply_event(&event));
+        assert_admission_receipts(&state, false);
+    }
+}
+
+#[test]
+fn legacy_vectors_and_other_receipts_do_not_populate_or_clear_admission_sources() {
+    for present in [false, true] {
+        let mut state = magic_receipt_state();
+        if present {
+            for event in admission_receipt_events(7) {
+                state.apply_event(&event);
+            }
+        }
+        for event in [
+            AgentEvent::JobInfoUpdated {
+                info: JobInfoState {
+                    mjob_no: 23,
+                    sjob_no: 3,
+                    unlocked: u32::MAX,
+                    sub_job_unlocked: true,
+                    job_levels: [255; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
+                },
+            },
+            AgentEvent::PartyMemberUpdated {
+                member: party_member(7, "Self", 100),
+            },
+            AgentEvent::CommandDataUpdated {
+                weapon_skills: vec![1],
+                job_abilities: vec![2],
+                pet_abilities: vec![3],
+                traits: Some(vec![4]),
+            },
+            AgentEvent::AbilityRecastsUpdated {
+                recasts: vec![(1, 999)],
+            },
+            AgentEvent::AbilityRecastsUpdated { recasts: vec![] },
+            AgentEvent::StatusIconsUpdated {
+                icons: vec![47],
+                expiries: vec![],
+            },
+            AgentEvent::SelfServerStatus {
+                status: 1,
+                mount_id: 0,
+            },
+            AgentEvent::SelfStatusEffectsReceived {
+                char_id: 7,
+                effects: [None; 32],
+            },
+            AgentEvent::EntityRemoved { id: 8 },
+        ] {
+            state.apply_event(&event);
+            assert_admission_receipts(&state, present);
+        }
+        assert!(state.command_data_received);
+    }
+}
+
+#[test]
+fn admission_state_json_defaults_do_not_derive_tuple_levels_from_legacy_main() {
+    let mut state = magic_receipt_state();
+    state.received_clistatus_main_job = Some(3);
+    for event in admission_receipt_events(7) {
+        state.apply_event(&event);
+    }
+    let mut json = serde_json::to_value(&state).unwrap();
+    for key in [
+        "received_clistatus_jobs",
+        "ability_recasts_received",
+        "received_miscdata_job_operands",
+    ] {
+        json.as_object_mut().unwrap().remove(key);
+    }
+    let legacy: SessionState = serde_json::from_value(json).unwrap();
+    assert_eq!(legacy.received_clistatus_main_job, Some(3));
+    assert_admission_receipts(&legacy, false);
+    for event in admission_receipt_events(7) {
+        let decoded: AgentEvent =
+            serde_json::from_value(serde_json::to_value(&event).unwrap()).unwrap();
+        let mut state = magic_receipt_state();
+        assert!(state.apply_event(&decoded));
+    }
+}
+
+#[test]
+fn admission_zero_tuple_and_words_are_present_receipts() {
+    let mut state = magic_receipt_state();
+    let jobs = kuluu_snapshot::CliStatusJobContext {
+        main_job: 0,
+        main_level: 0,
+        sub_job: 0,
+        sub_level: 0,
+    };
+    for event in [
+        AgentEvent::SelfCliStatusJobsReceived { char_id: 7, jobs },
+        AgentEvent::SelfJobSupplementReceived {
+            char_id: 7,
+            operands: [0; 24],
+        },
+        AgentEvent::SelfAbilityRecastsReceived { char_id: 7 },
+    ] {
+        assert!(state.apply_event(&event));
+        assert!(!state.apply_event(&event));
+    }
+    assert_eq!(state.received_clistatus_jobs, Some(jobs));
+    assert_eq!(state.received_clistatus_main_job, Some(0));
+    assert_eq!(state.received_miscdata_job_operands, Some([0; 24]));
+    assert!(state.ability_recasts_received);
 }

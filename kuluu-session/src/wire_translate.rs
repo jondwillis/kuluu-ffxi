@@ -80,6 +80,9 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         received_self_login_form: s.received_self_login_form,
         received_clistatus_main_job: s.received_clistatus_main_job,
         received_self_status_effects: s.received_self_status_effects,
+        received_clistatus_jobs: s.received_clistatus_jobs,
+        ability_recasts_received: s.ability_recasts_received,
+        received_miscdata_job_operands: s.received_miscdata_job_operands,
         spell_recasts: s.spell_recasts.clone(),
         key_items: s.key_items.clone(),
         key_items_seen: s.key_items_seen.clone(),
@@ -2221,6 +2224,42 @@ mod tests {
                 state_to_snapshot(&state).received_self_status_effects,
                 receipt
             );
+        }
+    }
+    #[test]
+    fn admission_receipts_project_independently_from_legacy_sources() {
+        let jobs = kuluu_snapshot::CliStatusJobContext {
+            main_job: 255,
+            main_level: 254,
+            sub_job: 253,
+            sub_level: 252,
+        };
+        for present in [false, true] {
+            let state = crate::state::SessionState {
+                received_clistatus_jobs: present.then_some(jobs),
+                ability_recasts_received: present,
+                received_miscdata_job_operands: present.then_some([65535; 24]),
+                job_info: Some(crate::state::JobInfoState {
+                    mjob_no: 1,
+                    sjob_no: 0,
+                    unlocked: 0,
+                    sub_job_unlocked: false,
+                    job_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
+                }),
+                ability_recasts: vec![(1, 99)],
+                ..Default::default()
+            };
+            let snapshot = state_to_snapshot(&state);
+            assert_eq!(
+                snapshot.received_clistatus_jobs,
+                state.received_clistatus_jobs
+            );
+            assert_eq!(snapshot.ability_recasts_received, present);
+            assert_eq!(
+                snapshot.received_miscdata_job_operands,
+                state.received_miscdata_job_operands
+            );
+            assert_eq!(snapshot.main_job, 1);
         }
     }
 }

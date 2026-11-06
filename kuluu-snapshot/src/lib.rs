@@ -127,7 +127,8 @@ use serde::{Deserialize, Serialize};
 // v57: Independent optional LOGIN self word and CLISTATUS main-job receipts.
 // v58: Optional ordered genuine CHAR_STATUS self-effect slots.
 // v59: Versioned sampled spell recasts, separate from provisional outgoing throttling.
-pub const PROTOCOL_VERSION: u32 = 59;
+// v60: Coherent CLISTATUS jobs, complete ability-cache readiness, and subtype-five words.
+pub const PROTOCOL_VERSION: u32 = 60;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1178,6 +1179,27 @@ pub struct SceneSnapshot {
     /// Zero is a counter value, not current casting permission or received readiness.
     #[serde(default)]
     pub spell_recasts: Option<SpellRecastSnapshot>,
+
+    /// Coherent CLISTATUS job bytes in the native actor and zone receipt scope.
+    #[serde(default)]
+    pub received_clistatus_jobs: Option<CliStatusJobContext>,
+
+    /// Complete ABIL_RECAST reception, independent from filtered timers and permission.
+    #[serde(default)]
+    pub ability_recasts_received: bool,
+
+    /// Complete subtype-five word source. None is unknown and does not establish original source absence.
+    #[serde(default)]
+    pub received_miscdata_job_operands: Option<[u16; 24]>,
+}
+
+/// Four job bytes received together from one successfully decoded CLISTATUS body.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CliStatusJobContext {
+    pub main_job: u8,
+    pub main_level: u8,
+    pub sub_job: u8,
+    pub sub_level: u8,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -2534,6 +2556,9 @@ mod tests {
             received_self_login_form: None,
             received_clistatus_main_job: None,
             received_self_status_effects: None,
+            received_clistatus_jobs: None,
+            ability_recasts_received: false,
+            received_miscdata_job_operands: None,
             spell_recasts: None,
             diagnostics: Diagnostics {
                 stage: Some(Stage::InZone),
@@ -2808,7 +2833,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 59;
+        const VERSION: u32 = 60;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -3260,6 +3285,9 @@ mod tests {
             "received_clistatus_main_job",
             "received_self_status_effects",
             "spell_recasts",
+            "received_clistatus_jobs",
+            "ability_recasts_received",
+            "received_miscdata_job_operands",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
@@ -3414,7 +3442,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     /// Postcard is positional, not self-describing: field ORDER and TYPES are
     /// the wire format. Any reorder/retype (and any append) changes these
@@ -3629,6 +3657,80 @@ mod tests {
             .is_none());
         let bytes = postcard::to_allocvec(&SceneSnapshot::default()).unwrap();
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 1]).is_err());
+    }
+    #[test]
+    fn admission_receipts_preserve_zero_widths_and_unknown_legacy_json() {
+        let context = CliStatusJobContext {
+            main_job: 255,
+            main_level: 0,
+            sub_job: 23,
+            sub_level: 254,
+        };
+        for present in [false, true] {
+            let snapshot = SceneSnapshot {
+                received_clistatus_main_job: Some(3),
+                received_clistatus_jobs: present.then_some(context),
+                ability_recasts_received: present,
+                received_miscdata_job_operands: present.then_some([65535; 24]),
+                ..Default::default()
+            };
+            let bytes = postcard::to_allocvec(&snapshot).unwrap();
+            let decoded: SceneSnapshot = postcard::from_bytes(&bytes).unwrap();
+            assert_eq!(
+                decoded.received_clistatus_jobs,
+                snapshot.received_clistatus_jobs
+            );
+            assert_eq!(decoded.ability_recasts_received, present);
+            assert_eq!(
+                decoded.received_miscdata_job_operands,
+                snapshot.received_miscdata_job_operands
+            );
+            let mut json = serde_json::to_value(&snapshot).unwrap();
+            let decoded: SceneSnapshot = serde_json::from_value(json.clone()).unwrap();
+            assert_eq!(
+                decoded.received_clistatus_jobs,
+                snapshot.received_clistatus_jobs
+            );
+            assert_eq!(decoded.ability_recasts_received, present);
+            assert_eq!(
+                decoded.received_miscdata_job_operands,
+                snapshot.received_miscdata_job_operands
+            );
+            for key in [
+                "received_clistatus_jobs",
+                "ability_recasts_received",
+                "received_miscdata_job_operands",
+            ] {
+                json.as_object_mut().unwrap().remove(key);
+            }
+            let legacy: SceneSnapshot = serde_json::from_value(json).unwrap();
+            assert_eq!(legacy.received_clistatus_main_job, Some(3));
+            assert_eq!(legacy.received_clistatus_jobs, None);
+            assert!(!legacy.ability_recasts_received);
+            assert_eq!(legacy.received_miscdata_job_operands, None);
+        }
+        let zeros = SceneSnapshot {
+            received_clistatus_jobs: Some(CliStatusJobContext {
+                main_job: 0,
+                main_level: 0,
+                sub_job: 0,
+                sub_level: 0,
+            }),
+            received_miscdata_job_operands: Some([0; 24]),
+            ability_recasts_received: true,
+            ..Default::default()
+        };
+        let decoded: SceneSnapshot =
+            postcard::from_bytes(&postcard::to_allocvec(&zeros).unwrap()).unwrap();
+        assert_eq!(
+            decoded.received_clistatus_jobs,
+            zeros.received_clistatus_jobs
+        );
+        assert_eq!(decoded.received_miscdata_job_operands, Some([0; 24]));
+        assert!(decoded.ability_recasts_received);
+        let bytes = postcard::to_allocvec(&SceneSnapshot::default()).unwrap();
+        assert_eq!(&bytes[bytes.len() - 3..], &[0, 0, 0]);
+        assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 3]).is_err());
     }
 }
 

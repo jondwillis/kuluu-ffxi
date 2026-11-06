@@ -853,3 +853,31 @@ mod self_effect_slot_tests {
         }
     }
 }
+
+#[cfg(test)]
+mod coherent_job_context_tests {
+    use super::*;
+
+    #[test]
+    fn existing_clistatus_gate_preserves_all_four_bytes_without_normalization() {
+        let mut body = [0; 112];
+        for len in 0..82 {
+            assert!(CliStatus::decode(&body[..len]).is_err());
+        }
+        for jobs in [[0, 0, 0, 0], [255, 254, 253, 252], [3, 11, 1, 5]] {
+            body[8..12].copy_from_slice(&jobs);
+            for len in [82, 108, 112] {
+                let decoded = CliStatus::decode(&body[..len]).unwrap();
+                assert_eq!(
+                    [
+                        decoded.mjob_no,
+                        decoded.mjob_lv,
+                        decoded.sjob_no,
+                        decoded.sjob_lv
+                    ],
+                    jobs
+                );
+            }
+        }
+    }
+}

@@ -89,6 +89,13 @@ impl<'a> MountData<'a> {
 pub struct AbilRecast;
 
 impl AbilRecast {
+    /// Qualified complete source span, including both trailing words.
+    pub const COMPLETE_SOURCE_SIZE: usize = 256;
+
+    pub fn is_complete_source(body: &[u8]) -> bool {
+        body.len() >= Self::COMPLETE_SOURCE_SIZE
+    }
+
     pub const ENTRY_COUNT: usize = 31;
     pub const ENTRY_STRIDE: usize = 8;
     pub const TIMER_OFFSET: usize = 0;
@@ -236,5 +243,76 @@ mod mount_data_tests {
                 matches!(MountData::decode(&[0; 8][..len]), Err(DecodeError::Truncated(8, got)) if got == len)
             );
         }
+    }
+}
+
+/// Selected unsigned words from complete MISCDATA subtype five reception.
+/// Unselected bytes are opaque; missing reception does not establish original absence.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MiscDataJobOperands {
+    pub words: [u16; 24],
+}
+
+impl MiscDataJobOperands {
+    pub const COMPLETE_SOURCE_SIZE: usize = 152;
+
+    pub fn decode(body: &[u8]) -> Option<Self> {
+        if body.len() < Self::COMPLETE_SOURCE_SIZE
+            || u16::from_le_bytes(body[..2].try_into().ok()?) != 5
+        {
+            return None;
+        }
+        let words = std::array::from_fn(|job| {
+            let offset = 12 + 6 * job;
+            u16::from_le_bytes([body[offset], body[offset + 1]])
+        });
+        Some(Self { words })
+    }
+}
+
+#[cfg(test)]
+mod admission_receipt_tests {
+    use super::*;
+
+    #[test]
+    fn ability_readiness_requires_every_record_and_both_trailing_words() {
+        for len in 0..256 {
+            assert!(!AbilRecast::is_complete_source(&vec![255; len]));
+        }
+        for len in [256, 257, 264] {
+            for fill in [0, 255] {
+                assert!(AbilRecast::is_complete_source(&vec![fill; len]));
+            }
+        }
+    }
+
+    #[test]
+    fn subtype_five_requires_exact_discriminator_and_complete_last_word() {
+        let mut body = [0xA5; 160];
+        body[..2].copy_from_slice(&5u16.to_le_bytes());
+        for len in 0..152 {
+            assert!(MiscDataJobOperands::decode(&body[..len]).is_none());
+        }
+        for subtype in [0u16, 9, 256, 261, 65535] {
+            body[..2].copy_from_slice(&subtype.to_le_bytes());
+            assert!(MiscDataJobOperands::decode(&body).is_none());
+        }
+        body[..2].copy_from_slice(&5u16.to_le_bytes());
+        for value in [0u16, 255, 256, 550, 1200, 32768, 65535] {
+            for job in 0..24 {
+                let mut sample = body;
+                sample[12 + 6 * job..14 + 6 * job].copy_from_slice(&value.to_le_bytes());
+                let expected = std::array::from_fn(|slot| if slot == job { value } else { 0xA5A5 });
+                for len in [152, 160] {
+                    assert_eq!(
+                        MiscDataJobOperands::decode(&sample[..len]).unwrap().words,
+                        expected
+                    );
+                }
+            }
+        }
+        let mut zeros = [0; 152];
+        zeros[..2].copy_from_slice(&5u16.to_le_bytes());
+        assert_eq!(MiscDataJobOperands::decode(&zeros).unwrap().words, [0; 24]);
     }
 }

@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "status": "accepted_passive_source_adapter_only",
+  "bead": "kuluu-next-zdd.29.36",
+  "implementation_actor": "impl-spell-job-receipts-01a19adb",
+  "purpose": "Verify passive spell-admission source receipts without implementing admission or UI policy.",
+  "provenance": {
+    "accepted_schema_commit": "083fdbe",
+    "canonical_schema": "docs/spell-admission-receipt-schema-observations.json",
+    "canonical_schema_sha256": "d9dff9bccd4f5b02bae97e925cfcbb98419a27f85292c966a45fabbdf65a2ba1",
+    "implementation_basis": "Reviewed address-free semantic schema only; independent from original binary research.",
+    "raw_binary_research_inspected_by_implementation_owner": false,
+    "reference_limits": "Build-specific serialized source evidence; no new gameplay or original lifecycle observations.",
+    "reference_identity": {
+      "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+      "game_build": "30261006_0",
+      "game_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "settings_scenario_scope": "Serialized source audit inherited from sealed schema. No new executable/settings/runtime observation."
+    }
+  },
+  "source_files": [
+    {
+      "path": "ffxi-proto/src/decode/abilities.rs",
+      "sha256": "d3e5aabebb6158ba0518dff517649dabb79c7c8bf81aec3e4dbec077f426e34d"
+    },
+    {
+      "path": "ffxi-proto/src/decode/status.rs",
+      "sha256": "dbcb24e96f6274c07c679b4e89b56fa8acdad13d3ffe10222be686964301f33b"
+    },
+    {
+      "path": "kuluu-session/src/state.rs",
+      "sha256": "ef1476e9234191dcde6420493d0e98129692d1acc54ee2a38a812703308fc0e1"
+    },
+    {
+      "path": "kuluu-session/src/state/tests.rs",
+      "sha256": "1b002a0539fde44af6885deb88b504409e78524e07833a9e2a88231bf768e7a0"
+    },
+    {
+      "path": "kuluu-session/src/session/mod.rs",
+      "sha256": "80ebeca8d17eec86dd2b79b4054861794bcd531f0bac359cf2fc1493ba7ad109"
+    },
+    {
+      "path": "kuluu-session/src/session/tests.rs",
+      "sha256": "76be34158d2a555cbccfd7f44558b03e6ca9beb9773975dde4da9b684104b0a6"
+    },
+    {
+      "path": "kuluu-session/src/wire_translate.rs",
+      "sha256": "d0b3948c53445b1ef3e32158b607c025c16e58f57b3acb6232738a65c5d2c81d"
+    },
+    {
+      "path": "kuluu-snapshot/src/lib.rs",
+      "sha256": "b5e0456e0a5b173a985429d8d386308dd16cedfc46aa5c3da66c0e3a86683866"
+    }
+  ],
+  "contracts": {
+    "clistatus": {
+      "existing_successful_decoder_minimum_body_bytes": 82,
+      "tuple_body_bytes": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "tuple_order": [
+        "main_job",
+        "main_level",
+        "sub_job",
+        "sub_level"
+      ],
+      "representation": "Option<CliStatusJobContext>; every received byte is preserved as u8, including zero and255.",
+      "qualification_limit": "Tuple prefix is12 body bytes. Existing82-byte decode gate remains unchanged; original handler108-byte completion is not claimed.",
+      "atomicity": "Full tuple event precedes legacy main-job mirror. One reducer application updates all four bytes and the compatible main-job receipt.",
+      "legacy_policy": "Equal legacy mirror is unchanged. Legacy-only input never invents levels; contradictory main invalidates a retained tuple atomically, while matching main retains it."
+    },
+    "ability_recasts": {
+      "minimum_complete_body_bytes": 256,
+      "complete_span": "Thirty-one eight-byte records and two trailing four-byte words.",
+      "representation": "ability_recasts_received:bool, initially false.",
+      "qualification": "Complete all-zero and all-ones bodies qualify. Extra framed bytes are accepted. Partial later bodies do not clear readiness.",
+      "legacy_policy": "Existing partial-compatible timer vector remains unchanged and is emitted first. Vector contents do not set or clear the new readiness."
+    },
+    "miscdata_subtype_five": {
+      "minimum_complete_body_bytes": 152,
+      "discriminator": "Exact little-endian unsigned16 value5 at body bytes0..2.",
+      "representation": "Option<[u16;24]>; None is unknown and Some(all-zero) is received data.",
+      "selection": "For direct job indices0..23, read one little-endian unsigned16 word at body12+6*job. Final word occupies body150..152.",
+      "qualification": "Opaque bytes need not be zero. Extra framed bytes are accepted. Partial or wrong-subtype sources neither publish nor clear this receipt.",
+      "limits": "No invented six-byte record for the final job; no job-point, master-level, source-absence or gameplay interpretation.",
+      "legacy_policy": "Subtype-nine status-icon decoding remains independent and unchanged."
+    },
+    "recipient_binding": {
+      "wire_actor_id_available": false,
+      "source": "Existing host-bound map-session self recipient.",
+      "reducer_requirement": "Nonzero event recipient equal to current self, in MapBootstrap, Zoning or InZone.",
+      "rejected_inputs": "Unknown, zero or wrong self, and inactive session stages, cannot publish these source facts."
+    },
+    "lifecycle": {
+      "classification": "Conservative native policy; not original lifecycle proof.",
+      "clear": "Actual actor replacement or zero self, known nonzero account replacement, zone replacement, ZoneChanged, self EntityRemoved and Disconnected. Inactive stage events clear receipts; transitions into MapBootstrap or Zoning clear receipts.",
+      "retain": "Repeated active stages, progression into InZone, same-context Connected including account-zero replay, and later partial or wrong-subtype packets retain complete facts.",
+      "publication": "First receipts and changes publish scalar state. Receipt-only self removal forces full publication even without an entity row.",
+      "unknown": "Late same-self packets across zones have no qualified wire epoch. Original reset, retention and cross-packet freshness remain unresolved."
+    },
+    "snapshot": {
+      "protocol_version": 60,
+      "new_fields": [
+        "received_clistatus_jobs",
+        "ability_recasts_received",
+        "received_miscdata_job_operands"
+      ],
+      "json_missing_defaults": [
+        null,
+        false,
+        null
+      ],
+      "shared_type_owner": "kuluu-snapshot; no protocol dependency added to that crate.",
+      "codec_policy": "Additive positional fields require rebuilt consumers. Schema, current roundtrip, default bytes and deliberate truncated-old-form rejection are covered by test source."
+    }
+  },
+  "verification": {
+    "child_direct_checks": [
+      {
+        "name": "Eight-file hashes match held receipt candidate",
+        "result": "passed"
+      },
+      {
+        "name": "Rustfmt syntax parsing of all eight source files",
+        "result": "passed"
+      },
+      {
+        "name": "git diff --check",
+        "result": "passed"
+      },
+      {
+        "name": "Authored comment review against docs/comment-policy.md",
+        "result": "passed"
+      }
+    ],
+    "root_checkpoint_three": {
+      "overlay_count": 20,
+      "additional_change": "One catalogue_text test-only is_multiple_of lint fix outside these eight receipt files.",
+      "all_targets_clippy": {
+        "status": "failed_separately_tracked",
+        "detail": "Six-package all-targets check reports17 preexisting/new UI test-only lints. Three held UI test lints corrected separately in checkpoint4. Four receipt/data adapter packages pass strict all-targets.",
+        "follow_up": "kuluu-next-10fy",
+        "not_a_workspace_ci_pass": true
+      },
+      "source_frozen": true
+    },
+    "authored_test_coverage": [
+      "CLISTATUS truncations0..81, accepted82/108/extra, all four byte positions and high values.",
+      "Tuple-first event order and atomic compatibility; legacy-only absence, matching retention and contradiction invalidation.",
+      "ABIL_RECAST truncations0..255, complete256/extra and zero/all-ones contents.",
+      "Subtype-five truncations0..151, exact discriminator, rejected wrong subtypes, all24 word positions and full unsigned16 values.",
+      "Wrong/zero/unknown self, inactive stages, repeated receipts and unrelated legacy source independence.",
+      "Conservative actor/account/zone resets, same-context account-zero replay and retained active stages.",
+      "First scalar receipt publishes once; each receipt alone forces full publication on self removal.",
+      "Session and Snapshot legacy JSON defaults, protocol60 schema/default bytes, current positional codecs and projection independence."
+    ],
+    "runtime_comparison": "Not performed for this passive source candidate; no new client binary or gameplay acceptance is claimed.",
+    "root_verified_checks": {
+      "checkpoint_two": "artifacts/spell-admission-job-receipts-20261106/checkpoint-2.json",
+      "core_tests": {
+        "passed": 4126,
+        "ignored": 24,
+        "failed": 0
+      },
+      "explicit_october_canonical_tests": {
+        "passed": 5,
+        "failed": 0
+      },
+      "six_package_production_clippy": "passed",
+      "four_adapter_packages_all_targets_strict_clippy": "passed at checkpoint3",
+      "source_review": "Root reviewed production decoder, reducer, event ordering, bridge and snapshot changes against the recorded schema. Child reviewed authored comments; root re-reviewed contract comments.",
+      "test_only_lint_correction": "ffxi-dat/src/catalogue_text.rs uses is_multiple_of in its fixture encoder; no production behavior change."
+    },
+    "evidence_logs": {
+      "artifacts/spell-admission-job-receipts-20261106/cp2-core.log": "3cfbc34ff39c7a1597002e7a381958a89f9a4693ca00dc4951138e13494c6536",
+      "artifacts/spell-admission-job-receipts-20261106/cp2-canonical.log": "b1b2adbe1954cb9970e76b35edee2bf2de535fd00810a8875b9213142a42c226",
+      "artifacts/spell-admission-job-receipts-20261106/cp2-clippy.log": "43b0ba68896b9e96407a0c009a705be0a1bf37bbb87633ae149e1de64c42b3ea",
+      "artifacts/spell-admission-job-receipts-20261106/cp2-all-targets-clippy.log": "b73d6a22ca371b3e54f988e4e675b993c446d93291747faa873723aa650a0bf5",
+      "artifacts/spell-admission-job-receipts-20261106/cp3-alltargets-clippy.log": "bfaafe7afa69ef5e8e4543c3ef0cc2f973e38ddce3bd439934db77fe88cb47f8",
+      "artifacts/spell-admission-job-receipts-20261106/cp3-adapters-alltargets-clippy.log": "122b410b3f4690d55686805d5c630d52b4587a524ea3718e3c3accc9d4c89bf0"
+    },
+    "source_manifests": {
+      "artifacts/spell-admission-job-receipts-20261106/checkpoint-1.json": "2e2a10da9f0a6371ce330aaeeb7cfa808e0dc7570829756db9336a0cf2c1c9af",
+      "artifacts/spell-admission-job-receipts-20261106/checkpoint-2.json": "8e904b1a3a395d384ff2ab0ccb5777d80f4aca65952154a90a4de82e6724c252",
+      "artifacts/spell-admission-job-receipts-20261106/checkpoint-3.json": "5138aa8e0247c2849b62326daf0708bce161374f3ffa35f673d140b65aff096a",
+      "artifacts/spell-admission-job-receipts-20261106/checkpoint-4.json": "f6a638409d1f761bd5d743efcd2431297ab2d31d941f60038a76150b7ea6739b"
+    }
+  },
+  "remaining_gates": [
+    "Actor action state and command restriction input provenance remain separate in kuluu-next-zdd.29.35.",
+    "Ordinary spell admission, refusal precedence, UI use and paired runtime acceptance remain separate downstream work.",
+    "Original lifecycle, cross-packet freshness and original full-handler completion are not established by host tests.",
+    "Broader native/render all-targets lint debt remains tracked separately in kuluu-next-10fy."
+  ],
+  "self_review": [
+    "All packet offsets are body-relative; framing remains the existing transport owner.",
+    "Unknown reception remains distinct from received zeros and original known absence.",
+    "The unchanged82-byte native CLISTATUS gate is not described as108-byte original handler completion.",
+    "Native lifecycle policy is explicitly separated from original source behavior.",
+    "No admission, UI, clock, command sender or new plugin owner was introduced."
+  ],
+  "root_review_actor": "impl-01a19adb"
+}
