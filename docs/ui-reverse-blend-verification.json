@@ -1,0 +1,63 @@
+{
+  "bead": "kuluu-next-zdd.29.38",
+  "status": "accepted_qualified_backend_extension_only",
+  "scope": "One qualified UI blend mode; no catalogue presentation or whole-client fidelity acceptance.",
+  "specification": {
+    "commit": "aa6c8fc",
+    "path": "docs/catalogue-caption-composition-observations.json",
+    "sha256": "94d1cf4486008b22c298aeecf5aad7c873a69f3ee67c12774c7dd2fdb575b237",
+    "retained_copy": "artifacts/ui-reverse-blend-20261106/schema-at-aa6c8fc.json",
+    "root_verified_new_raw_seals": 27,
+    "root_verified_additional_source_runtime_seals": 23
+  },
+  "contract": {
+    "variant": "ByteSpaceUiBlend::SourceAlphaReverseSubtract",
+    "source_factor": "SrcAlpha",
+    "destination_factor": "One",
+    "operation": "ReverseSubtract",
+    "rgb": "clamp(D - S * As)",
+    "alpha": "clamp(Ad - As * As)",
+    "native_write_mask": "ALL, unchanged existing backend policy. Actual reference per-draw mask was not sampled.",
+    "unchanged": "Texture MODULATE2X, prepared corners/UVs, geometry, scratch/copy ordering, existing three modes and selectable sole UI runner."
+  },
+  "source": {
+    "kuluu-render/src/byte_space_ui.rs": "b18847631f75a9bee66e479caa6aa51ac4bcc5ef201f133598612b0a7a0b0b58",
+    "kuluu-render/src/byte_space_ui/metal_oracle.rs": "3628fa4ef3d92651c37e4371ce2a88e14502811533982370ea892022ef3981d3",
+    "kuluu-render/src/byte_space_ui/bevy_phase_oracle.rs": "7cf7afe4640ee3fe852d462844d99b6142b650667f8729640769ba50b9472538"
+  },
+  "checkpoint": "artifacts/ui-reverse-blend-20261106/checkpoint-1.json",
+  "checkpoint_sha256": "f2db5df53b1581de02809465eb6088e4a7729419b4d1e2140aa234e950b4a220",
+  "verification": {
+    "cpu_and_composition": {
+      "passed": 12,
+      "ignored": 6,
+      "failed": 0
+    },
+    "explicit_metal_pixel_oracle": "passed across four supported formats, old/new modes, tints, alpha, minification and repeated blends; per-byte tolerance2 inherited.",
+    "explicit_bevy_reverse_oracle": "passed actual2D/3D/HDR order, overlaps, surrounding output and optional owner.",
+    "explicit_bevy_existing_oracle": "passed existing additive, optional owner, lifecycle and HDR behavior.",
+    "strict_six_package_production_clippy": "passed",
+    "alltargets_clippy": {
+      "result": "failed separately tracked baseline",
+      "test_only_warnings": 14,
+      "new_changed_assertion_warnings": 0,
+      "follow_up": "kuluu-next-10fy",
+      "scope": "Same14 preexisting native/render test assertions seen before38. Three previous new catalogue lints are fixed; no blanket allowances."
+    },
+    "comments": "Implementation owner and root reviewed authored comments.",
+    "logs": {
+      "artifacts/ui-reverse-blend-20261106/cp1-cpu.log": "88f0efa411c35c4d8327a328154fd7f7f4df447ac44e29d865bdfd6544819bb4",
+      "artifacts/ui-reverse-blend-20261106/cp1-metal.log": "c2bcae144294b0aa85bfef40ee05ae322f7439a24e259d9ed3d5f6bdc9729a89",
+      "artifacts/ui-reverse-blend-20261106/cp1-bevy-reverse.log": "611e8cf5e906dcdd9ff417a0f21ba48437864b442239f37e9e033092031cc32f",
+      "artifacts/ui-reverse-blend-20261106/cp1-bevy-existing.log": "ea4c135354b7bdbae05bc0a4ecaa4719025278da768b3f6d1592f3059ed04f69",
+      "artifacts/ui-reverse-blend-20261106/cp1-production-clippy.log": "44158b3b3ae7dadf334366e94936461dce621e0bca18fda055320f1f7333b088",
+      "artifacts/ui-reverse-blend-20261106/cp1-alltargets-clippy.log": "273aaf3709d372a0228973dd4c697e0c0d493bf1319825cd40db55f3b04ce1a3"
+    }
+  },
+  "limits": [
+    "No reference per-draw write-mask acceptance.",
+    "No original hardware alpha or capability-off invert/add/invert quantization acceptance.",
+    "GPU tests use declared native ALL-channel writes; no performance/timing acceptance.",
+    "Visible catalogue UI acceptance remains separate28."
+  ]
+}

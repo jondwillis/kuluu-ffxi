@@ -40,6 +40,8 @@ pub enum ByteSpaceUiBlend {
     Opaque,
     SourceAlphaAdditive,
     SourceAlphaOver,
+    /// Applies clamp(D - S * As) to RGBA, including Ad - As * As.
+    SourceAlphaReverseSubtract,
 }
 
 /// Attach to a layout Node without an ImageNode; the ordinary UI stack supplies its draw order.
@@ -525,6 +527,18 @@ fn pipeline_descriptor(
                             src_factor: BlendFactor::SrcAlpha,
                             dst_factor: BlendFactor::One,
                             operation: BlendOperation::Add,
+                        },
+                    }),
+                    ByteSpaceUiBlend::SourceAlphaReverseSubtract => Some(BlendState {
+                        color: BlendComponent {
+                            src_factor: BlendFactor::SrcAlpha,
+                            dst_factor: BlendFactor::One,
+                            operation: BlendOperation::ReverseSubtract,
+                        },
+                        alpha: BlendComponent {
+                            src_factor: BlendFactor::SrcAlpha,
+                            dst_factor: BlendFactor::One,
+                            operation: BlendOperation::ReverseSubtract,
                         },
                     }),
                 },
@@ -1328,6 +1342,34 @@ mod tests {
             Some(TextureFormat::Bgra8Unorm)
         );
         assert_eq!(supported_format(TextureFormat::Rgba16Float), None);
+    }
+
+    #[test]
+    fn reverse_subtract_maps_both_channels_and_keeps_native_all_channel_writes() {
+        for format in [
+            TextureFormat::Rgba8Unorm,
+            TextureFormat::Rgba8UnormSrgb,
+            TextureFormat::Bgra8Unorm,
+            TextureFormat::Bgra8UnormSrgb,
+        ] {
+            let raw_format = supported_format(format).unwrap();
+            let descriptor = pipeline_descriptor(
+                Handle::default(),
+                BindGroupLayoutDescriptor::new("test", &[]),
+                raw_format,
+                ByteSpaceUiBlend::SourceAlphaReverseSubtract,
+            );
+            let target = descriptor.fragment.unwrap().targets[0].clone().unwrap();
+            assert_eq!(target.format, raw_format);
+            assert_eq!(target.write_mask, ColorWrites::ALL);
+            let blend = target.blend.unwrap();
+            for component in [blend.color, blend.alpha] {
+                assert_eq!(component.src_factor, BlendFactor::SrcAlpha);
+                assert_eq!(component.dst_factor, BlendFactor::One);
+                assert_eq!(component.operation, BlendOperation::ReverseSubtract);
+            }
+        }
+        assert!(supported_format(TextureFormat::Rgba16Float).is_none());
     }
 
     #[test]

@@ -45,6 +45,9 @@ fn cpu_pixel(
             ByteSpaceUiBlend::SourceAlphaAdditive => {
                 source[channel] * source[3] + f64::from(destination[channel]) / 255.0
             }
+            ByteSpaceUiBlend::SourceAlphaReverseSubtract => {
+                f64::from(destination[channel]) / 255.0 - source[channel] * source[3]
+            }
         };
         (value.clamp(0.0, 1.0) * 255.0).round() as u8
     })
@@ -102,6 +105,39 @@ fn source_alpha_over_preserves_transparent_texels_and_weights_the_destination() 
 }
 
 #[test]
+fn reverse_subtract_preserves_transparency_and_clamps_rgb_and_squared_alpha() {
+    let reverse = ByteSpaceUiBlend::SourceAlphaReverseSubtract;
+    for destination in [[17, 231, 84, 255], [250, 3, 119, 21], [0; 4]] {
+        assert_eq!(
+            cpu_pixel(destination, 2, [128; 4], 0x8080_8080, reverse, false),
+            destination
+        );
+        assert_eq!(
+            cpu_pixel(destination, 4, [128; 4], 0x0080_8080, reverse, false),
+            destination
+        );
+    }
+    let destination = [200, 180, 160, 200];
+    let loaded = [128, 128, 128, 64];
+    assert_eq!(
+        cpu_pixel(destination, 4, loaded, 0x8080_8080, reverse, false),
+        [145, 120, 94, 136]
+    );
+    assert_eq!(
+        cpu_pixel([10, 50, 60, 21], 4, loaded, 0x8080_8080, reverse, false),
+        [0; 4]
+    );
+    assert_eq!(
+        cpu_pixel(destination, 4, loaded, 0x8000_0000, reverse, false),
+        [200, 180, 160, 136]
+    );
+    assert_eq!(
+        cpu_pixel(destination, 3, loaded, 0x8080_8080, reverse, true),
+        [191, 169, 146, 184]
+    );
+}
+
+#[test]
 #[ignore = "Requires the root owner's explicit Metal GPU lease"]
 fn metal_patch_oracle_preserves_arbitrary_destination_bytes_and_original_sampling() {
     bevy::tasks::block_on(async {
@@ -129,6 +165,9 @@ fn metal_patch_oracle_preserves_arbitrary_destination_bytes_and_original_samplin
                 (0x8000_60b0, ByteSpaceUiBlend::SourceAlphaAdditive),
                 (0xc080_8080, ByteSpaceUiBlend::SourceAlphaOver),
                 (0x4080_8080, ByteSpaceUiBlend::SourceAlphaOver),
+                (0x8080_8080, ByteSpaceUiBlend::SourceAlphaReverseSubtract),
+                (0x4080_e080, ByteSpaceUiBlend::SourceAlphaReverseSubtract),
+                (0x0000_60b0, ByteSpaceUiBlend::SourceAlphaReverseSubtract),
             ] {
                 for repetitions in [1, 2] {
                     for minified in [false, true] {
@@ -139,7 +178,11 @@ fn metal_patch_oracle_preserves_arbitrary_destination_bytes_and_original_samplin
                                     (x * 31) as u8,
                                     (y * 67 + x * 11) as u8,
                                     (255 - x * 29) as u8,
-                                    255,
+                                    if blend == ByteSpaceUiBlend::SourceAlphaReverseSubtract {
+                                        [0, 21, 64, 127, 200, 255, 93, 231][x as usize]
+                                    } else {
+                                        255
+                                    },
                                 ]);
                             }
                         }
@@ -177,7 +220,7 @@ fn metal_patch_oracle_preserves_arbitrary_destination_bytes_and_original_samplin
                                         minified,
                                     );
                                 }
-                                for channel in 0..3 {
+                                for channel in 0..4 {
                                     assert!(
                                         actual[index + channel].abs_diff(expected[channel]) <= 2,
                                         "{format:?} {blend:?} minified={minified} tint={tint:08x} x={x} y={y} c={channel}: actual={} expected={}",
@@ -185,7 +228,11 @@ fn metal_patch_oracle_preserves_arbitrary_destination_bytes_and_original_samplin
                                         expected[channel]
                                     );
                                 }
-                                if blend == ByteSpaceUiBlend::SourceAlphaOver && !minified && x < 4
+                                if matches!(
+                                    blend,
+                                    ByteSpaceUiBlend::SourceAlphaOver
+                                        | ByteSpaceUiBlend::SourceAlphaReverseSubtract
+                                ) && ((!minified && x < 4) || tint >> 24 == 0)
                                 {
                                     assert_eq!(
                                         &actual[index..index + 4],
