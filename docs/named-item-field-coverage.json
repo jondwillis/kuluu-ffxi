@@ -194,6 +194,9 @@
     "artifacts/named-item-field-prep/helper-review.json": "fc5d41719a08f16e19fd6d4b575302271b9b7c06ea17828f163c2c2dedc0e2e5",
     "artifacts/named-item-field-prep/helper-manifest.json": "97a593c7aad5c6d1a26391396375ca1767302b47a9f7ce4ab75de1657aff3176",
     "artifacts/named-item-field-prep/persistence-review.json": "b9641f587e1b0126e29cf0e6e2758342843187984dd58dbe67016b4a5c9ca644",
-    "artifacts/named-item-field-prep/source-manifest.json": "7bd1a77c554bab5a195feb57fbe32561e62f5305fea0f8d940adc19c402a11d1"
-  }
+    "artifacts/named-item-field-prep/source-manifest.json": "7bd1a77c554bab5a195feb57fbe32561e62f5305fea0f8d940adc19c402a11d1",
+    "artifacts/feature-census-o23/helper-identities-final.json": "bff5667342efa5f637de7b961cc68ec9d4693341254f97921c11cb5cafb2edf1",
+    "artifacts/feature-census-o23/actions-recipe.json": "d08724c0fae2e6e2b56d84bd254de01aaec70027e43ddd74741aee17867ebd5b"
+  },
+  "reproduction_recipe": "artifacts/feature-census-o23/actions-recipe.json"
 }
