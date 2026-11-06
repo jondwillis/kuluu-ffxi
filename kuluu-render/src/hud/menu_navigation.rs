@@ -92,12 +92,36 @@ pub struct MenuRowSelection {
     pub row: MenuRowId,
 }
 
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub enum MenuSurface {
+    #[default]
+    Generic,
+    /// The route owner draws its surface and must require its presenter before publishing.
+    FeatureOwned,
+}
+
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct MenuPresentation {
+    pub surface: MenuSurface,
+    /// Numerator and denominator for the shared header.
+    pub counter: Option<(usize, usize)>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MenuPageContent {
+    pub title: String,
+    pub rows: Vec<MenuProviderRow>,
+    pub vertical: MenuVerticalPolicy,
+    pub presentation: MenuPresentation,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MenuProjection {
     pub key: MenuProjectionKey,
     pub title: String,
     pub rows: Vec<MenuProviderRow>,
     pub vertical: MenuVerticalPolicy,
+    pub presentation: MenuPresentation,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -155,8 +179,7 @@ impl MenuProviders {
         Ok(())
     }
 
-    /// Validation failures preserve the previous projection and generation.
-    /// Identical content and navigation policy retain their key; changes receive a fresh generation.
+    /// Publishes a generic page without a header counter.
     pub fn publish(
         &mut self,
         route: MenuRoute,
@@ -166,6 +189,34 @@ impl MenuProviders {
         title: String,
         rows: Vec<MenuProviderRow>,
     ) -> Result<MenuProjectionKey, MenuProviderError> {
+        self.publish_presented(
+            route,
+            owner,
+            page,
+            MenuPageContent {
+                title,
+                rows,
+                vertical,
+                presentation: MenuPresentation::default(),
+            },
+        )
+    }
+
+    /// Validation failures preserve the previous projection and generation.
+    /// Identical content, navigation policy, and presentation retain their key; changes receive a fresh generation.
+    pub fn publish_presented(
+        &mut self,
+        route: MenuRoute,
+        owner: MenuProviderId,
+        page: MenuPageId,
+        content: MenuPageContent,
+    ) -> Result<MenuProjectionKey, MenuProviderError> {
+        let MenuPageContent {
+            title,
+            rows,
+            vertical,
+            presentation,
+        } = content;
         self.require_owner(route, owner)?;
         let mut identities = BTreeSet::new();
         for row in &rows {
@@ -174,7 +225,11 @@ impl MenuProviders {
             }
         }
         if let Some(existing) = self.projection(route, page) {
-            if existing.title == title && existing.rows == rows && existing.vertical == vertical {
+            if existing.title == title
+                && existing.rows == rows
+                && existing.vertical == vertical
+                && existing.presentation == presentation
+            {
                 return Ok(existing.key);
             }
         }
@@ -194,6 +249,7 @@ impl MenuProviders {
                 title,
                 rows,
                 vertical,
+                presentation,
             },
         );
         self.generation = generation;
@@ -509,6 +565,16 @@ mod tests {
         let mut providers = MenuProviders::default();
         providers.register(MenuRoute::Missions, OWNER).unwrap();
         let key = publish(&mut providers, vec![row(1, true)]);
+        assert_eq!(
+            providers
+                .projection(MenuRoute::Missions, PAGE)
+                .unwrap()
+                .presentation,
+            MenuPresentation {
+                surface: MenuSurface::Generic,
+                counter: None
+            }
+        );
         let generation = providers.generation;
         assert_eq!(publish(&mut providers, vec![row(1, true)]), key);
         assert_eq!(providers.generation, generation);
@@ -704,6 +770,110 @@ mod tests {
             providers.resolve(selection(key, 1)),
             Err(MenuSelectionError::StaleProjection)
         );
+    }
+
+    #[test]
+    fn presentation_and_counter_changes_invalidate_previous_input() {
+        let mut providers = MenuProviders::default();
+        providers.register(MenuRoute::Missions, OWNER).unwrap();
+        let generic = publish(&mut providers, vec![row(1, true)]);
+        let mut content = MenuPageContent {
+            title: "Missions".into(),
+            rows: vec![row(1, true)],
+            vertical: MenuVerticalPolicy::Wrap,
+            presentation: MenuPresentation {
+                surface: MenuSurface::FeatureOwned,
+                counter: None,
+            },
+        };
+        let custom = providers
+            .publish_presented(MenuRoute::Missions, OWNER, PAGE, content.clone())
+            .unwrap();
+        assert_ne!(generic, custom);
+        assert_eq!(
+            providers.resolve(selection(generic, 1)),
+            Err(MenuSelectionError::StaleProjection)
+        );
+        assert_eq!(
+            providers
+                .publish_presented(MenuRoute::Missions, OWNER, PAGE, content.clone())
+                .unwrap(),
+            custom
+        );
+        content.presentation.counter = Some((0, 50));
+        let counted = providers
+            .publish_presented(MenuRoute::Missions, OWNER, PAGE, content.clone())
+            .unwrap();
+        assert_ne!(custom, counted);
+        content.presentation.counter = Some((1, 50));
+        let changed_count = providers
+            .publish_presented(MenuRoute::Missions, OWNER, PAGE, content)
+            .unwrap();
+        assert_ne!(counted, changed_count);
+        assert_eq!(
+            providers.resolve(selection(counted, 1)),
+            Err(MenuSelectionError::StaleProjection)
+        );
+        let reset = publish(&mut providers, vec![row(1, true)]);
+        assert_ne!(reset, changed_count);
+        assert_eq!(
+            providers
+                .projection(MenuRoute::Missions, PAGE)
+                .unwrap()
+                .presentation,
+            MenuPresentation::default()
+        );
+    }
+
+    #[test]
+    fn custom_surface_suppression_is_specific_to_the_projected_page() {
+        let mut providers = MenuProviders::default();
+        providers.register(MenuRoute::Missions, OWNER).unwrap();
+        providers
+            .publish_presented(
+                MenuRoute::Missions,
+                OWNER,
+                PAGE,
+                MenuPageContent {
+                    title: "Custom".into(),
+                    rows: Vec::new(),
+                    vertical: MenuVerticalPolicy::Clamp,
+                    presentation: MenuPresentation {
+                        surface: MenuSurface::FeatureOwned,
+                        counter: None,
+                    },
+                },
+            )
+            .unwrap();
+        let mut dynamic = DynamicMenu {
+            provider: providers.projection(MenuRoute::Missions, PAGE).cloned(),
+            ..Default::default()
+        };
+        let kind = MenuKind::Provided {
+            route: MenuRoute::Missions,
+            page: PAGE,
+        };
+        assert!(super::super::menu::generic_menu_suppressed(kind, &dynamic));
+        assert!(!super::super::menu::generic_menu_suppressed(
+            MenuKind::Root,
+            &dynamic
+        ));
+        assert!(!super::super::menu::generic_menu_suppressed(
+            MenuKind::Provided {
+                route: MenuRoute::Missions,
+                page: MenuPageId(1),
+            },
+            &dynamic
+        ));
+        assert!(!super::super::menu::generic_menu_suppressed(
+            MenuKind::Provided {
+                route: MenuRoute::Quests,
+                page: PAGE,
+            },
+            &dynamic
+        ));
+        dynamic.provider.as_mut().unwrap().presentation = MenuPresentation::default();
+        assert!(!super::super::menu::generic_menu_suppressed(kind, &dynamic));
     }
 
     fn projection_app() -> App {

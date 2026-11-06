@@ -20,6 +20,13 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add_group(kuluu_render::hud::command_menu::CommandMenuPlugins)
             .add_group(kuluu_render::journal_metadata::JournalMetadataPlugins)
             .add(NativeProviderMenuInputPlugin)
+            .add(kuluu_render::hud::view_house::StoragePointerTimingPlugin)
+            .add(
+                kuluu_render::hud::view_house::ViewHousePresentationPlugin::new(OnEnter(
+                    crate::view_native::AppPhase::InGame,
+                )),
+            )
+            .add(super::view_house::ViewHouseMenuPlugin)
     }
 }
 
@@ -833,7 +840,8 @@ mod tests {
             for omitted in 0..3 {
                 let mut app = App::new();
                 app.add_plugins(StatesPlugin)
-                    .init_state::<crate::view_native::AppPhase>();
+                    .init_state::<crate::view_native::AppPhase>()
+                    .init_resource::<Assets<Image>>();
                 app.insert_resource(InputMode::Menu(MenuStack::root()));
                 let mut group = NativeCommandMenuPlugins
                     .build()

@@ -258,7 +258,15 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
             .and_then(|projection| projection.rows.get(cursor))
             .map(|row| row.help.clone())
             .unwrap_or_default(),
-        MenuKind::Root => root_entry_help(menu::entry_label(kind, cursor, dynamic)).to_string(),
+        MenuKind::Root => {
+            if dynamic.root_provider_route(cursor)
+                == Some(super::menu_navigation::MenuRoute::ViewHouse)
+            {
+                "View contents of Mog House, Mog Case, and other such storage.".into()
+            } else {
+                root_entry_help(menu::entry_label(kind, cursor, dynamic)).to_string()
+            }
+        }
         MenuKind::Items | MenuKind::UsableItems => "Select an item.".to_string(),
         MenuKind::Magic => "Select a spell.".to_string(),
         MenuKind::Abilities => "Select an ability.".to_string(),
@@ -310,6 +318,23 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
         MenuKind::Status => status_entry_help(menu::entry_label(kind, cursor, dynamic)).to_string(),
         _ => "Select an option.".to_string(),
     }
+}
+
+fn provider_bar_content(
+    kind: MenuKind,
+    cursor: usize,
+    dynamic: &DynamicMenu,
+) -> Option<BarContent> {
+    let projection = dynamic.provider_projection(kind)?;
+    Some(BarContent {
+        title: projection.title.clone(),
+        counter: projection.presentation.counter,
+        hint: projection
+            .rows
+            .get(cursor)
+            .map(|row| row.help.clone())
+            .unwrap_or_default(),
+    })
 }
 
 pub const ITEM_DROP_HELP: &str = "Dispose of item. Most items will be placed in the recycle bin. \
@@ -546,16 +571,18 @@ pub fn update_menu_help_bar(
                             hint,
                         }
                     }
-                    None => match crate::hud::macro_menu::macro_help(l.kind, l.cursor) {
-                        Some((title, hint)) => BarContent {
+                    None => match (
+                        provider_bar_content(l.kind, l.cursor, &dynamic),
+                        crate::hud::macro_menu::macro_help(l.kind, l.cursor),
+                    ) {
+                        (Some(content), _) => content,
+                        (None, Some((title, hint))) => BarContent {
                             title,
                             counter: None,
                             hint,
                         },
-                        None => BarContent {
-                            title: if let Some(projection) = dynamic.provider_projection(l.kind) {
-                                projection.title.clone()
-                            } else if l.kind == MenuKind::Root {
+                        (None, None) => BarContent {
+                            title: if l.kind == MenuKind::Root {
                                 root_help_title(menu::entry_label(l.kind, l.cursor, &dynamic))
                                     .to_string()
                             } else {
@@ -802,6 +829,103 @@ fn buff_bar_content(snap: &kuluu_snapshot::SceneSnapshot, cursor: usize) -> Opti
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn view_house_root_help_requires_an_available_provider() {
+        use super::super::menu_navigation::{
+            MenuPageId, MenuProviderId, MenuProviders, MenuRoute, MenuVerticalPolicy,
+        };
+        let mut providers = MenuProviders::default();
+        let route = MenuRoute::ViewHouse;
+        let owner = MenuProviderId("root-help-test");
+        providers.register(route, owner).unwrap();
+        let key = providers
+            .publish(
+                route,
+                owner,
+                MenuPageId::ROOT,
+                MenuVerticalPolicy::Clamp,
+                "View House".into(),
+                Vec::new(),
+            )
+            .unwrap();
+        let mut dynamic = DynamicMenu::default();
+        assert_eq!(
+            entry_help(MenuKind::Root, 15, &dynamic),
+            "This command is not available yet."
+        );
+        dynamic.provider_roots.insert(route, key);
+        assert_eq!(
+            entry_help(MenuKind::Root, 15, &dynamic),
+            "View contents of Mog House, Mog Case, and other such storage."
+        );
+        assert_eq!(
+            entry_help(MenuKind::Root, 8, &dynamic),
+            "Search for other players according to various conditions."
+        );
+        dynamic.provider_roots.clear();
+        assert_eq!(
+            entry_help(MenuKind::Root, 15, &dynamic),
+            "This command is not available yet."
+        );
+    }
+
+    #[test]
+    fn provider_header_uses_only_the_projected_page_title_help_and_counter() {
+        use crate::hud::menu_navigation::{
+            MenuPageContent, MenuPageId, MenuPresentation, MenuProviderId, MenuProviderRow,
+            MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuSurface, MenuVerticalPolicy,
+        };
+        let mut providers = MenuProviders::default();
+        let route = MenuRoute::ViewHouse;
+        let owner = MenuProviderId("header-test");
+        providers.register(route, owner).unwrap();
+        providers
+            .publish_presented(
+                route,
+                owner,
+                MenuPageId::ROOT,
+                MenuPageContent {
+                    title: "Storage header".into(),
+                    rows: vec![MenuProviderRow {
+                        id: MenuRowId(1),
+                        label: "Entry".into(),
+                        help: "Browse details.".into(),
+                        enabled: true,
+                        action: MenuRowAction::ReadOnly,
+                    }],
+                    vertical: MenuVerticalPolicy::Clamp,
+                    presentation: MenuPresentation {
+                        surface: MenuSurface::FeatureOwned,
+                        counter: Some((1, 50)),
+                    },
+                },
+            )
+            .unwrap();
+        let dynamic = DynamicMenu {
+            provider: providers.projection(route, MenuPageId::ROOT).cloned(),
+            ..Default::default()
+        };
+        let kind = MenuKind::Provided {
+            route,
+            page: MenuPageId::ROOT,
+        };
+        let header = provider_bar_content(kind, 0, &dynamic).unwrap();
+        assert_eq!(header.title, "Storage header");
+        assert_eq!(header.counter, Some((1, 50)));
+        assert_eq!(header.hint, "Browse details.");
+        assert!(provider_bar_content(MenuKind::Root, 0, &dynamic).is_none());
+        assert!(provider_bar_content(
+            MenuKind::Provided {
+                route,
+                page: MenuPageId(1)
+            },
+            0,
+            &dynamic
+        )
+        .is_none());
+        assert_eq!(provider_bar_content(kind, 1, &dynamic).unwrap().hint, "");
+    }
 
     #[test]
     fn equipment_help_tracks_internal_slot_indices_and_candidate_focus() {

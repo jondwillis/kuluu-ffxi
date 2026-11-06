@@ -1,0 +1,1548 @@
+//! Native storage browsing owns selection without acquiring an item-command publisher.
+
+use std::sync::Arc;
+
+use bevy::prelude::*;
+use ffxi_dat::DatRoot;
+use kuluu_render::hud::item_dat_root::ItemDatRoot;
+use kuluu_render::hud::item_detail::SortOptions;
+use kuluu_render::hud::menu_navigation::{
+    MenuActionId, MenuNavigationSet, MenuPageContent, MenuPageId, MenuPresentation, MenuProviderId,
+    MenuProviderRow, MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuSurface,
+    MenuVerticalPolicy, ProviderMenuInputAvailable,
+};
+use kuluu_render::hud::view_house::{
+    StorageComposition, StoragePane, StorageView, ViewHouseItemIdentity,
+    ViewHousePresentationAvailable, ViewHouseRowHovered, ViewHouseRowPressed,
+    ViewHouseRowSelection, ViewHouseScreen,
+};
+use kuluu_render::{Action, Bindings, InputMode, MenuKind, SceneState};
+use kuluu_snapshot::{InventoryItem, SceneSnapshot, Stage};
+
+use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
+use super::{KeyEventStreams, WorldKeyClaims};
+use crate::view_native::{input::handle_input_system, AppPhase};
+
+const OWNER: MenuProviderId = MenuProviderId("native-view-house");
+const ROUTE: MenuRoute = MenuRoute::ViewHouse;
+const VISIBLE_ROWS: usize = 10;
+
+#[derive(Clone, Copy)]
+struct Container {
+    id: u8,
+    label: &'static str,
+    help: &'static str,
+}
+
+const CONTAINERS: [Container; 15] = [
+    Container { id: 1, label: "Mog Safe", help: "View content of Mog Safe. Items can only be removed or stored when inside your Mog House or Rent-a-Room." },
+    Container { id: 9, label: "Mog Safe 2", help: "View content of Mog Safe. Items can only be removed or stored when inside your Mog House." },
+    Container { id: 2, label: "Storage", help: "View content of Storage. Items can only be removed or stored when inside your Mog House." },
+    Container { id: 4, label: "Mog Locker", help: "View content of Mog Locker. Items can only be removed or stored when inside your Mog House." },
+    Container { id: 5, label: "Mog Satchel", help: "Remove or store items in your Mog Satchel." },
+    Container { id: 6, label: "Mog Sack", help: "Remove or store items in your Mog Sack." },
+    Container { id: 7, label: "Mog Case", help: "Remove or store items in your Mog Case." },
+    Container { id: 8, label: "Mog Wardrobe", help: "Remove or store items in your Mog Wardrobe." },
+    Container { id: 10, label: "Mog Wardrobe 2", help: "Remove or store items in your second Mog Wardrobe." },
+    Container { id: 11, label: "Mog Wardrobe 3", help: "Remove or store items in your third Mog Wardrobe." },
+    Container { id: 12, label: "Mog Wardrobe 4", help: "Remove or store items in your fourth Mog Wardrobe." },
+    Container { id: 13, label: "Mog Wardrobe 5", help: "Remove or store items in your fifth Mog Wardrobe." },
+    Container { id: 14, label: "Mog Wardrobe 6", help: "Remove or store items in your sixth Mog Wardrobe." },
+    Container { id: 15, label: "Mog Wardrobe 7", help: "Remove or store items in your seventh Mog Wardrobe." },
+    Container { id: 16, label: "Mog Wardrobe 8", help: "Remove or store items in your eighth Mog Wardrobe." },
+];
+
+pub struct ViewHouseMenuPlugin;
+
+#[derive(Resource, Default)]
+struct ViewHouseRuntime {
+    context: Option<(u32, u64, bool)>,
+    source: Option<Arc<DatRoot>>,
+    suppress_keys: bool,
+    available: bool,
+    remembered_container: Option<u8>,
+    selector_open: bool,
+}
+
+impl Plugin for ViewHouseMenuPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<MenuProviders>()
+            .init_resource::<ViewHouseScreen>()
+            .init_resource::<ViewHouseRuntime>()
+            .init_resource::<WorldKeyClaims>()
+            .add_message::<ProviderMenuAction>()
+            .add_message::<ViewHouseRowHovered>()
+            .add_message::<ViewHouseRowPressed>();
+        app.world_mut()
+            .resource_mut::<MenuProviders>()
+            .register(ROUTE, OWNER)
+            .expect("View House requires one route owner");
+        app.add_systems(
+            Update,
+            (reconcile, publish)
+                .chain()
+                .after(crate::item_order_store::sync_item_order)
+                .in_set(MenuNavigationSet::Providers)
+                .run_if(in_state(AppPhase::InGame)),
+        )
+        .add_systems(
+            Update,
+            storage_keys
+                .after(handle_input_system)
+                .before(super::text_input_system)
+                .run_if(in_state(AppPhase::InGame)),
+        )
+        .add_systems(
+            Update,
+            storage_pointer
+                .after(MenuNavigationSet::Pointer)
+                .after(super::text_input_system)
+                .before(super::mouse_nav_dispatch_system)
+                .run_if(in_state(AppPhase::InGame)),
+        )
+        .add_systems(
+            Update,
+            (restore_container_selection, open_container, publish)
+                .chain()
+                .in_set(NativeProviderMenuSet::Effects)
+                .run_if(in_state(AppPhase::InGame)),
+        )
+        .add_systems(OnExit(AppPhase::InGame), reset);
+    }
+}
+
+fn owns_mode(mode: &InputMode) -> bool {
+    matches!(mode, InputMode::Menu(stack) if stack.current().is_some_and(|level|
+        level.kind == MenuKind::Provided { route: ROUTE, page: MenuPageId::ROOT }))
+}
+
+fn source_matches(previous: Option<&Arc<DatRoot>>, current: Option<&Arc<DatRoot>>) -> bool {
+    match (previous, current) {
+        (Some(previous), Some(current)) => Arc::ptr_eq(previous, current),
+        (None, None) => true,
+        _ => false,
+    }
+}
+
+fn bump(screen: &mut ViewHouseScreen) {
+    screen.revision = screen
+        .revision
+        .checked_add(1)
+        .expect("storage revision exhausted");
+}
+
+fn ready(snapshot: &SceneSnapshot) -> bool {
+    snapshot.stage == Stage::InZone
+        && snapshot.self_char_id.is_some()
+        && snapshot.inventory_initial_load_complete
+        && snapshot.storage_access.is_some()
+}
+
+fn selectable(snapshot: &SceneSnapshot, container: Container) -> bool {
+    if !ready(snapshot) {
+        return false;
+    }
+    let known_container = snapshot.containers.iter().any(|bag| bag.id == container.id);
+    known_container
+        && match container.id {
+            9 => snapshot.mh_2f_unlocked == Some(true),
+            5 => snapshot
+                .storage_access
+                .as_ref()
+                .is_some_and(|facts| facts.satchel_selectable),
+            _ => true,
+        }
+}
+
+fn composition(snapshot: &SceneSnapshot, container: u8) -> StorageComposition {
+    let bank = match container {
+        1 | 2 | 9 => snapshot.self_in_mog_house(),
+        4 => {
+            snapshot.self_in_mog_house()
+                && snapshot
+                    .storage_access
+                    .as_ref()
+                    .is_some_and(|facts| facts.locker_access)
+        }
+        _ => true,
+    };
+    if bank {
+        StorageComposition::Bank
+    } else {
+        StorageComposition::ReadOnly
+    }
+}
+
+fn capacity(snapshot: &SceneSnapshot, container: u8) -> Option<u16> {
+    // The observed Locker display uses its legacy capacity even when wide access is zero.
+    if container == 4 {
+        return snapshot
+            .storage_access
+            .as_ref()?
+            .legacy_display_capacities
+            .get(4)
+            .copied();
+    }
+    snapshot
+        .containers
+        .iter()
+        .find(|bag| bag.id == container)
+        .map(|bag| bag.capacity)
+}
+
+fn items(snapshot: &SceneSnapshot, container: u8) -> Option<Vec<InventoryItem>> {
+    let mut items: Vec<_> = snapshot
+        .containers
+        .iter()
+        .find(|bag| bag.id == container)?
+        .items
+        .iter()
+        .filter(|item| item.index != 0 && item.item_no != 0 && item.quantity != 0)
+        .cloned()
+        .collect();
+    items.sort_by_key(|item| item.index);
+    Some(items)
+}
+
+fn storage_view(
+    snapshot: &SceneSnapshot,
+    container: Container,
+    inventory_order: &[u8],
+) -> Option<StorageView> {
+    if !selectable(snapshot, container) {
+        return None;
+    }
+    let mut inventory = items(snapshot, 0)?;
+    inventory.sort_by_key(|item| {
+        inventory_order
+            .iter()
+            .position(|slot| *slot == item.index)
+            .unwrap_or(usize::MAX)
+    });
+    Some(StorageView {
+        container: container.id,
+        caption: container.label.into(),
+        composition: composition(snapshot, container.id),
+        focused: StoragePane::Storage,
+        storage: items(snapshot, container.id)?,
+        storage_capacity: capacity(snapshot, container.id)?,
+        inventory,
+        inventory_capacity: capacity(snapshot, 0)?,
+        storage_cursor: 0,
+        inventory_cursor: 0,
+        storage_start: 0,
+        inventory_start: 0,
+    })
+}
+
+fn preserve_cursor(previous: &[InventoryItem], cursor: usize, next: &[InventoryItem]) -> usize {
+    previous
+        .get(cursor)
+        .and_then(|selected| {
+            next.iter().position(|item| {
+                ViewHouseItemIdentity::from(item) == ViewHouseItemIdentity::from(selected)
+            })
+        })
+        .unwrap_or_else(|| cursor.min(next.len().saturating_sub(1)))
+}
+
+fn clamp_start(cursor: usize, start: usize) -> usize {
+    start
+        .min(cursor)
+        .max(cursor.saturating_sub(VISIBLE_ROWS - 1))
+}
+
+#[allow(clippy::too_many_arguments)]
+fn reconcile(
+    scene: Res<SceneState>,
+    mode: Res<InputMode>,
+    root: Option<Res<ItemDatRoot>>,
+    presenter: Option<Res<ViewHousePresentationAvailable>>,
+    input: Option<Res<ProviderMenuInputAvailable>>,
+    sort: Option<Res<SortOptions>>,
+    mut runtime: ResMut<ViewHouseRuntime>,
+    mut screen: ResMut<ViewHouseScreen>,
+    mut providers: ResMut<MenuProviders>,
+) {
+    runtime.suppress_keys = false;
+    let snapshot = &scene.snapshot;
+    let source = root.as_ref().and_then(|root| root.0.as_ref());
+    let context = snapshot
+        .self_char_id
+        .map(|id| (id, snapshot.zone_generation, snapshot.self_in_mog_house()));
+    let changed = runtime.context.is_some()
+        && (runtime.context != context || !source_matches(runtime.source.as_ref(), source));
+    runtime.context = context;
+    runtime.source = source.cloned();
+    runtime.available = !changed
+        && ready(snapshot)
+        && source.is_some()
+        && presenter.is_some()
+        && input.is_some()
+        && sort.is_some();
+    if changed
+        || !ready(snapshot)
+        || source.is_none()
+        || presenter.is_none()
+        || input.is_none()
+        || sort.is_none()
+    {
+        runtime.suppress_keys = owns_mode(&mode);
+        runtime.remembered_container = None;
+        runtime.selector_open = false;
+        if screen.active.take().is_some() || changed {
+            bump(&mut screen);
+        }
+        providers.clear_route(ROUTE);
+        return;
+    }
+    if !owns_mode(&mode) {
+        if screen.active.take().is_some() {
+            bump(&mut screen);
+        }
+        return;
+    }
+    if let Some(previous) = screen.active.as_ref() {
+        let next = CONTAINERS
+            .iter()
+            .find(|entry| entry.id == previous.container)
+            .and_then(|container| storage_view(snapshot, *container, &sort.as_ref()?.order));
+        let next = next.map(|mut next| {
+            next.focused = if next.composition == StorageComposition::Bank {
+                previous.focused
+            } else {
+                StoragePane::Storage
+            };
+            next.storage_cursor =
+                preserve_cursor(&previous.storage, previous.storage_cursor, &next.storage);
+            next.inventory_cursor = preserve_cursor(
+                &previous.inventory,
+                previous.inventory_cursor,
+                &next.inventory,
+            );
+            next.storage_start = clamp_start(next.storage_cursor, previous.storage_start);
+            next.inventory_start = clamp_start(next.inventory_cursor, previous.inventory_start);
+            next
+        });
+        if screen.active != next {
+            screen.active = next;
+            bump(&mut screen);
+        }
+    }
+}
+
+fn publish(
+    scene: Res<SceneState>,
+    screen: Res<ViewHouseScreen>,
+    runtime: Res<ViewHouseRuntime>,
+    mut providers: ResMut<MenuProviders>,
+) {
+    if !runtime.available || runtime.suppress_keys || !ready(&scene.snapshot) {
+        return;
+    }
+    let active = screen.active.as_ref();
+    let (title, counter, active_help) = active
+        .map(|view| {
+            if view.focused == StoragePane::Inventory {
+                let suffix = if view.container == 7 { "." } else { "" };
+                (
+                    "Items".into(),
+                    Some((view.inventory.len(), usize::from(view.inventory_capacity))),
+                    Some(format!("Move an item to your {}{suffix}", view.caption)),
+                )
+            } else {
+                (
+                    view.caption.clone(),
+                    Some((view.storage.len(), usize::from(view.storage_capacity))),
+                    Some(
+                        if view.composition == StorageComposition::Bank
+                            && view.storage.get(view.storage_cursor).is_some()
+                        {
+                            "Move an item to your inventory.".into()
+                        } else {
+                            String::new()
+                        },
+                    ),
+                )
+            }
+        })
+        .unwrap_or_else(|| ("View House".into(), None, None));
+    let rows = CONTAINERS
+        .iter()
+        .map(|container| MenuProviderRow {
+            id: MenuRowId(u64::from(container.id)),
+            label: container.label.into(),
+            help: active_help.clone().unwrap_or_else(|| container.help.into()),
+            enabled: selectable(&scene.snapshot, *container),
+            action: MenuRowAction::Domain(MenuActionId(u64::from(container.id))),
+        })
+        .collect();
+    providers
+        .publish_presented(
+            ROUTE,
+            OWNER,
+            MenuPageId::ROOT,
+            MenuPageContent {
+                title,
+                rows,
+                vertical: MenuVerticalPolicy::Clamp,
+                presentation: MenuPresentation {
+                    surface: MenuSurface::FeatureOwned,
+                    counter,
+                },
+            },
+        )
+        .expect("View House owns its unique container rows");
+}
+
+fn restore_container_selection(
+    mut mode: ResMut<InputMode>,
+    providers: Res<MenuProviders>,
+    mut runtime: ResMut<ViewHouseRuntime>,
+) {
+    let active = runtime.available && !runtime.suppress_keys && owns_mode(&mode);
+    let opening = active && !runtime.selector_open;
+    runtime.selector_open = active;
+    if !opening {
+        return;
+    }
+    let Some(container) = runtime.remembered_container else {
+        return;
+    };
+    let row = providers
+        .projection(ROUTE, MenuPageId::ROOT)
+        .filter(|projection| projection.presentation.surface == MenuSurface::FeatureOwned)
+        .and_then(|projection| {
+            projection
+                .rows
+                .iter()
+                .position(|row| row.id == MenuRowId(u64::from(container)))
+        });
+    let Some(row) = row else {
+        runtime.remembered_container = None;
+        return;
+    };
+    if let InputMode::Menu(stack) = &mut *mode {
+        if let Some(level) = stack.current_mut() {
+            level.cursor = row;
+        }
+    }
+}
+
+fn open_container(
+    mut actions: MessageReader<ProviderMenuAction>,
+    scene: Res<SceneState>,
+    mode: Res<InputMode>,
+    providers: Res<MenuProviders>,
+    mut runtime: ResMut<ViewHouseRuntime>,
+    sort: Option<Res<SortOptions>>,
+    mut screen: ResMut<ViewHouseScreen>,
+) {
+    for action in actions.read() {
+        let Some(sort) = sort.as_ref() else { continue };
+        if !owns_mode(&mode)
+            || !runtime.available
+            || runtime.suppress_keys
+            || screen.active.is_some()
+            || action.selection.projection.route != ROUTE
+            || action.selection.projection.page != MenuPageId::ROOT
+            || !providers
+                .resolve(action.selection)
+                .is_ok_and(|row| row.action == MenuRowAction::Domain(action.action))
+        {
+            continue;
+        }
+        let InputMode::Menu(stack) = &*mode else {
+            continue;
+        };
+        let selected = stack.current().and_then(|level| {
+            providers
+                .projection(ROUTE, MenuPageId::ROOT)?
+                .rows
+                .get(level.cursor)
+        });
+        if selected.is_none_or(|row| row.id != action.selection.row) {
+            continue;
+        }
+        let Some(container) = CONTAINERS.iter().find(|container| {
+            u64::from(container.id) == action.action.0 && action.selection.row.0 == action.action.0
+        }) else {
+            continue;
+        };
+        if let Some(view) = storage_view(&scene.snapshot, *container, &sort.order) {
+            // Conservative native scope: only a successfully opened child updates retained container memory.
+            runtime.remembered_container = Some(container.id);
+            screen.active = Some(view);
+            bump(&mut screen);
+        }
+    }
+}
+
+fn navigate_storage(
+    view: &mut StorageView,
+    key: &bevy::input::keyboard::Key,
+    bindings: &Bindings,
+) -> bool {
+    if bindings.matches_logical(Action::NavCancel, key) {
+        return true;
+    }
+    if view.composition == StorageComposition::Bank {
+        if bindings.matches_logical(Action::NavRight, key) {
+            view.focused = StoragePane::Inventory;
+        }
+        if bindings.matches_logical(Action::NavLeft, key) {
+            view.focused = StoragePane::Storage;
+        }
+    }
+    let (rows, cursor, start) = match view.focused {
+        StoragePane::Storage => (
+            &view.storage,
+            &mut view.storage_cursor,
+            &mut view.storage_start,
+        ),
+        StoragePane::Inventory => (
+            &view.inventory,
+            &mut view.inventory_cursor,
+            &mut view.inventory_start,
+        ),
+    };
+    if bindings.matches_logical(Action::NavUp, key) {
+        *cursor = cursor.saturating_sub(1);
+    }
+    if bindings.matches_logical(Action::NavDown, key) {
+        *cursor = (*cursor + 1).min(rows.len().saturating_sub(1));
+    }
+    *start = clamp_start(*cursor, *start);
+    false
+}
+
+fn storage_keys(
+    mut events: KeyEventStreams,
+    mode: Res<InputMode>,
+    bindings: Res<Bindings>,
+    runtime: Res<ViewHouseRuntime>,
+    cutscene: Option<Res<kuluu_render::cutscene::CutsceneMode>>,
+    scene: Res<SceneState>,
+    mut claims: ResMut<WorldKeyClaims>,
+    mut screen: ResMut<ViewHouseScreen>,
+) {
+    let keys: Vec<_> = events
+        .keyboard
+        .read()
+        .chain(events.pad.read().map(|event| &event.0))
+        .filter(|event| event.state == bevy::input::ButtonState::Pressed)
+        .map(|event| event.logical_key.clone())
+        .collect();
+    let active = owns_mode(&mode) && screen.active.is_some();
+    if !active && !runtime.suppress_keys {
+        return;
+    }
+    if cutscene.as_ref().is_some_and(|mode| mode.active) && scene.snapshot.dialog.is_some() {
+        return;
+    }
+    for key in keys {
+        // Claims cover the entire batch, including keys following the cancel that closes the pane.
+        claims.claim(&key);
+        if let Some(view) = screen.active.as_mut().filter(|_| active) {
+            let before = view.clone();
+            if navigate_storage(view, &key, &bindings) {
+                screen.active = None;
+                bump(&mut screen);
+            } else if screen.active.as_ref() != Some(&before) {
+                bump(&mut screen);
+            }
+        }
+    }
+}
+
+fn select_pointer(screen: &mut ViewHouseScreen, selection: ViewHouseRowSelection) {
+    if screen.revision != selection.revision {
+        return;
+    }
+    let Some(view) = screen.active.as_mut() else {
+        return;
+    };
+    if view.focused != selection.pane {
+        return;
+    }
+    let (rows, cursor, start) = match selection.pane {
+        StoragePane::Storage => (
+            &view.storage,
+            &mut view.storage_cursor,
+            &mut view.storage_start,
+        ),
+        StoragePane::Inventory => (
+            &view.inventory,
+            &mut view.inventory_cursor,
+            &mut view.inventory_start,
+        ),
+    };
+    let item = rows.get(selection.row).map(ViewHouseItemIdentity::from);
+    if item != selection.item || (item.is_none() && (!rows.is_empty() || selection.row != 0)) {
+        return;
+    }
+    if *cursor != selection.row {
+        *cursor = selection.row;
+        *start = clamp_start(*cursor, *start);
+        bump(screen);
+    }
+}
+
+fn storage_pointer(
+    mut hovered: MessageReader<ViewHouseRowHovered>,
+    mut pressed: MessageReader<ViewHouseRowPressed>,
+    mode: Res<InputMode>,
+    providers: Res<MenuProviders>,
+    mut screen: ResMut<ViewHouseScreen>,
+) {
+    let selections: Vec<_> = hovered
+        .read()
+        .map(|event| event.0)
+        .chain(pressed.read().map(|event| event.0))
+        .collect();
+    if !owns_mode(&mode)
+        || !providers
+            .projection(ROUTE, MenuPageId::ROOT)
+            .is_some_and(|projection| projection.presentation.surface == MenuSurface::FeatureOwned)
+    {
+        return;
+    }
+    for selection in selections {
+        select_pointer(&mut screen, selection);
+    }
+}
+
+fn reset(
+    mut screen: ResMut<ViewHouseScreen>,
+    mut runtime: ResMut<ViewHouseRuntime>,
+    mut providers: ResMut<MenuProviders>,
+) {
+    screen.active = None;
+    bump(&mut screen);
+    *runtime = ViewHouseRuntime::default();
+    providers.clear_route(ROUTE);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bevy::input::keyboard::{Key, KeyboardInput};
+    use kuluu_render::MenuStack;
+    use kuluu_snapshot::{ContainerView, StorageAccessFacts};
+
+    fn snapshot(inside: bool, positive: bool) -> SceneSnapshot {
+        let mut snapshot = SceneSnapshot {
+            stage: Stage::InZone,
+            self_char_id: Some(3),
+            inventory_initial_load_complete: true,
+            mh_2f_unlocked: Some(positive),
+            storage_access: Some(StorageAccessFacts {
+                legacy_display_capacities: vec![30; 18],
+                satchel_selectable: positive,
+                locker_access: inside && positive,
+            }),
+            ..default()
+        };
+        if inside {
+            snapshot.myroom = Some(kuluu_snapshot::MyRoom {
+                model: 1,
+                sub_map: 0,
+            });
+        }
+        for id in 0..18 {
+            snapshot.containers.push(ContainerView {
+                id,
+                capacity: match id {
+                    0 => 30,
+                    1 | 9 => 50,
+                    2 | 6 => 0,
+                    4 | 5 if !positive => 0,
+                    _ => 80,
+                },
+                items: Vec::new(),
+            });
+        }
+        if let Some(facts) = snapshot.storage_access.as_mut() {
+            facts.legacy_display_capacities[4] = if positive { 30 } else { 0 };
+        }
+        snapshot
+    }
+
+    fn mode() -> InputMode {
+        let mut stack = MenuStack::root();
+        stack.current_mut().unwrap().cursor = 15;
+        stack.push(MenuKind::Provided {
+            route: ROUTE,
+            page: MenuPageId::ROOT,
+        });
+        InputMode::Menu(stack)
+    }
+
+    fn item(index: u8, item_no: u16) -> InventoryItem {
+        InventoryItem {
+            container: 0,
+            index,
+            item_no,
+            quantity: 1,
+            locked: false,
+            unselectable: false,
+            charges_remaining: None,
+            next_use_vana_ts: None,
+            use_delay_end_vana_ts: None,
+            ready: None,
+        }
+    }
+
+    fn six_item_snapshot() -> SceneSnapshot {
+        let mut data = snapshot(false, true);
+        data.containers[0].items = [13005, 12883, 12631, 12754, 16534, 536]
+            .into_iter()
+            .enumerate()
+            .map(|(index, id)| item(index as u8 + 1, id))
+            .collect();
+        data
+    }
+
+    fn policy_app(data: SceneSnapshot) -> (App, std::path::PathBuf) {
+        let path = std::env::temp_dir().join(format!(
+            "kuluu-view-house-order-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        std::fs::create_dir(&path).unwrap();
+        std::fs::write(path.join("VTABLE.DAT"), [1]).unwrap();
+        std::fs::write(path.join("FTABLE.DAT"), [0, 0]).unwrap();
+        let source = Arc::new(DatRoot::open(&path).unwrap().with_overlays(Vec::new()));
+        let mut providers = MenuProviders::default();
+        providers.register(ROUTE, OWNER).unwrap();
+        let mut app = App::new();
+        app.init_resource::<SortOptions>()
+            .insert_resource(providers)
+            .insert_resource(ViewHouseScreen::default())
+            .insert_resource(ViewHouseRuntime::default())
+            .insert_resource(SceneState {
+                snapshot: data,
+                ..default()
+            })
+            .insert_resource(ItemDatRoot(Some(source)))
+            .insert_resource(ProviderMenuInputAvailable)
+            .insert_resource(ViewHousePresentationAvailable)
+            .insert_resource(mode())
+            .add_systems(
+                Update,
+                (reconcile, publish)
+                    .chain()
+                    .in_set(MenuNavigationSet::Providers)
+                    .after(crate::item_order_store::sync_item_order),
+            );
+        (app, path)
+    }
+
+    fn retention_app() -> (App, std::path::PathBuf) {
+        let (mut app, path) = policy_app(snapshot(false, true));
+        app.add_message::<ProviderMenuAction>().add_systems(
+            Update,
+            (restore_container_selection, open_container, publish)
+                .chain()
+                .in_set(NativeProviderMenuSet::Effects)
+                .after(MenuNavigationSet::Providers),
+        );
+        app.update();
+        (app, path)
+    }
+
+    fn queue_container(app: &mut App, container: u8) {
+        let projection = app
+            .world()
+            .resource::<MenuProviders>()
+            .projection(ROUTE, MenuPageId::ROOT)
+            .unwrap();
+        let row = projection
+            .rows
+            .iter()
+            .position(|row| row.id == MenuRowId(u64::from(container)))
+            .unwrap();
+        let action = ProviderMenuAction {
+            selection: kuluu_render::hud::menu_navigation::MenuRowSelection {
+                projection: projection.key,
+                row: MenuRowId(u64::from(container)),
+            },
+            action: MenuActionId(u64::from(container)),
+        };
+        {
+            let mut mode = app.world_mut().resource_mut::<InputMode>();
+            let InputMode::Menu(stack) = &mut *mode else {
+                panic!("expected selector");
+            };
+            stack.current_mut().unwrap().cursor = row;
+        }
+        app.world_mut().write_message(action);
+    }
+
+    fn close_selector(app: &mut App) {
+        {
+            let mut mode = app.world_mut().resource_mut::<InputMode>();
+            let InputMode::Menu(stack) = &mut *mode else {
+                panic!("expected selector");
+            };
+            stack.pop();
+        }
+        app.update();
+    }
+
+    fn enter_selector(app: &mut App) {
+        let mut mode = app.world_mut().resource_mut::<InputMode>();
+        let InputMode::Menu(stack) = &mut *mode else {
+            panic!("expected parent menu");
+        };
+        stack.push(MenuKind::Provided {
+            route: ROUTE,
+            page: MenuPageId::ROOT,
+        });
+    }
+
+    #[test]
+    fn completed_case_child_path_restores_before_presentation_and_rejects_stale_safe_action() {
+        #[derive(Resource, Default)]
+        struct Seen(Vec<usize>);
+        let (mut app, path) = retention_app();
+        queue_container(&mut app, 7);
+        app.update();
+        assert_eq!(
+            app.world()
+                .resource::<ViewHouseScreen>()
+                .active
+                .as_ref()
+                .unwrap()
+                .container,
+            7
+        );
+        assert_eq!(
+            app.world()
+                .resource::<ViewHouseRuntime>()
+                .remembered_container,
+            Some(7)
+        );
+        {
+            let mut screen = app.world_mut().resource_mut::<ViewHouseScreen>();
+            assert!(navigate_storage(
+                screen.active.as_mut().unwrap(),
+                &Key::Escape,
+                &Bindings::default()
+            ));
+            screen.active = None;
+        }
+        app.update();
+        close_selector(&mut app);
+        app.init_resource::<Seen>().add_systems(
+            Update,
+            (|mode: Res<InputMode>, mut seen: ResMut<Seen>| {
+                if owns_mode(&mode) {
+                    let InputMode::Menu(stack) = &*mode else {
+                        unreachable!()
+                    };
+                    seen.0.push(stack.current().unwrap().cursor);
+                }
+            })
+            .in_set(MenuNavigationSet::Presentation)
+            .after(NativeProviderMenuSet::Effects),
+        );
+        enter_selector(&mut app);
+        queue_container(&mut app, 1);
+        app.update();
+        assert_eq!(app.world().resource::<Seen>().0, vec![6]);
+        assert!(app.world().resource::<ViewHouseScreen>().active.is_none());
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            unreachable!()
+        };
+        assert_eq!(stack.levels[0].cursor, 15);
+        std::fs::remove_dir_all(path).unwrap();
+    }
+
+    #[test]
+    fn highlight_only_does_not_create_or_replace_child_qualified_memory() {
+        let (mut app, path) = retention_app();
+        {
+            let mut mode = app.world_mut().resource_mut::<InputMode>();
+            let InputMode::Menu(stack) = &mut *mode else {
+                unreachable!()
+            };
+            stack.current_mut().unwrap().cursor = 6;
+        }
+        app.update();
+        close_selector(&mut app);
+        enter_selector(&mut app);
+        app.update();
+        assert_eq!(
+            app.world()
+                .resource::<ViewHouseRuntime>()
+                .remembered_container,
+            None
+        );
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            unreachable!()
+        };
+        assert_eq!(stack.current().unwrap().cursor, 0);
+        queue_container(&mut app, 7);
+        app.update();
+        app.world_mut().resource_mut::<ViewHouseScreen>().active = None;
+        {
+            let mut mode = app.world_mut().resource_mut::<InputMode>();
+            let InputMode::Menu(stack) = &mut *mode else {
+                unreachable!()
+            };
+            stack.current_mut().unwrap().cursor = 8;
+        }
+        app.update();
+        close_selector(&mut app);
+        enter_selector(&mut app);
+        app.update();
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            unreachable!()
+        };
+        assert_eq!(stack.current().unwrap().cursor, 6);
+        std::fs::remove_dir_all(path).unwrap();
+    }
+
+    #[test]
+    fn retained_disabled_row_restores_focus_without_activating_a_child() {
+        let (mut app, path) = retention_app();
+        queue_container(&mut app, 9);
+        app.update();
+        app.world_mut().resource_mut::<ViewHouseScreen>().active = None;
+        close_selector(&mut app);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .mh_2f_unlocked = Some(false);
+        enter_selector(&mut app);
+        app.update();
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            unreachable!()
+        };
+        assert_eq!(stack.current().unwrap().cursor, 1);
+        let projection = app
+            .world()
+            .resource::<MenuProviders>()
+            .projection(ROUTE, MenuPageId::ROOT)
+            .unwrap();
+        assert!(!projection.rows[1].enabled);
+        assert!(app.world().resource::<ViewHouseScreen>().active.is_none());
+        std::fs::remove_dir_all(path).unwrap();
+    }
+
+    #[test]
+    fn missing_retained_identity_clears_memory_without_using_a_stale_row_offset() {
+        let (mut app, path) = retention_app();
+        let mut providers = app.world_mut().remove_resource::<MenuProviders>().unwrap();
+        let projection = providers
+            .projection(ROUTE, MenuPageId::ROOT)
+            .unwrap()
+            .clone();
+        providers
+            .publish_presented(
+                ROUTE,
+                OWNER,
+                MenuPageId::ROOT,
+                MenuPageContent {
+                    title: projection.title,
+                    rows: projection
+                        .rows
+                        .into_iter()
+                        .filter(|row| row.id != MenuRowId(7))
+                        .collect(),
+                    vertical: projection.vertical,
+                    presentation: projection.presentation,
+                },
+            )
+            .unwrap();
+        let mut isolated = App::new();
+        isolated
+            .insert_resource(providers)
+            .insert_resource(mode())
+            .insert_resource(ViewHouseRuntime {
+                available: true,
+                remembered_container: Some(7),
+                ..default()
+            })
+            .add_systems(Update, restore_container_selection);
+        isolated.update();
+        assert_eq!(
+            isolated
+                .world()
+                .resource::<ViewHouseRuntime>()
+                .remembered_container,
+            None
+        );
+        let InputMode::Menu(stack) = isolated.world().resource::<InputMode>() else {
+            unreachable!()
+        };
+        assert_eq!(stack.current().unwrap().cursor, 0);
+        std::fs::remove_dir_all(path).unwrap();
+    }
+
+    #[test]
+    fn context_session_source_and_provider_loss_clear_retention_without_changing_other_menu_cursor()
+    {
+        for boundary in 0..10 {
+            let (mut app, path) = retention_app();
+            queue_container(&mut app, 7);
+            app.update();
+            close_selector(&mut app);
+            match boundary {
+                0 => {
+                    app.world_mut()
+                        .resource_mut::<SceneState>()
+                        .snapshot
+                        .zone_generation += 1
+                }
+                1 => {
+                    app.world_mut()
+                        .resource_mut::<SceneState>()
+                        .snapshot
+                        .self_char_id = Some(4)
+                }
+                2 => {
+                    app.world_mut().resource_mut::<SceneState>().snapshot.stage =
+                        Stage::Disconnected
+                }
+                3 => {
+                    app.world_mut().resource_mut::<ItemDatRoot>().0 = None;
+                }
+                4 => {
+                    app.world_mut()
+                        .remove_resource::<ViewHousePresentationAvailable>();
+                }
+                5 => {
+                    app.world_mut()
+                        .remove_resource::<ProviderMenuInputAvailable>();
+                }
+                6 => {
+                    app.world_mut().remove_resource::<SortOptions>();
+                }
+                7 => app.world_mut().resource_mut::<SceneState>().snapshot = snapshot(true, true),
+                8 => {
+                    app.world_mut().resource_mut::<ItemDatRoot>().0 = Some(Arc::new(
+                        DatRoot::open(&path).unwrap().with_overlays(Vec::new()),
+                    ))
+                }
+                _ => {
+                    app.add_systems(Update, reset.before(MenuNavigationSet::Providers));
+                }
+            }
+            app.update();
+            let runtime = app.world().resource::<ViewHouseRuntime>();
+            assert_eq!(runtime.remembered_container, None, "boundary {boundary}");
+            assert!(!runtime.selector_open, "boundary {boundary}");
+            if boundary < 9 {
+                assert!(
+                    app.world()
+                        .resource::<MenuProviders>()
+                        .projection(ROUTE, MenuPageId::ROOT)
+                        .is_none(),
+                    "boundary {boundary}"
+                );
+            }
+            let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+                unreachable!()
+            };
+            assert_eq!(stack.current().unwrap().cursor, 15, "boundary {boundary}");
+            std::fs::remove_dir_all(path).unwrap();
+        }
+    }
+
+    #[test]
+    fn g7_inventory_order_preserves_the_six_physical_instances() {
+        let data = six_item_snapshot();
+        let before = data.containers.clone();
+        let view = storage_view(&data, CONTAINERS[6], &[5, 3, 4, 2, 1, 6]).unwrap();
+        assert_eq!(
+            view.inventory
+                .iter()
+                .map(|item| item.index)
+                .collect::<Vec<_>>(),
+            [5, 3, 4, 2, 1, 6]
+        );
+        assert_eq!(
+            view.inventory
+                .iter()
+                .map(|item| item.item_no)
+                .collect::<Vec<_>>(),
+            [16534, 12631, 12754, 12883, 13005, 536]
+        );
+        assert_eq!(data.containers, before);
+    }
+
+    #[test]
+    fn shared_order_host_fallback_keeps_duplicates_unlisted_slots_and_unknown_metadata_instances() {
+        let mut data = snapshot(false, true);
+        data.containers[0].items = vec![
+            item(4, u16::MAX),
+            item(1, 536),
+            item(3, 16534),
+            item(2, 12631),
+        ];
+        data.containers[7].items = vec![
+            InventoryItem {
+                container: 7,
+                ..item(3, 536)
+            },
+            InventoryItem {
+                container: 7,
+                ..item(1, 16534)
+            },
+        ];
+        let view = storage_view(&data, CONTAINERS[6], &[3, 3, 99, 1]).unwrap();
+        assert_eq!(
+            view.inventory
+                .iter()
+                .map(|item| item.index)
+                .collect::<Vec<_>>(),
+            [3, 1, 2, 4]
+        );
+        assert_eq!(view.inventory[3].item_no, u16::MAX);
+        assert_eq!(
+            view.storage
+                .iter()
+                .map(|item| item.index)
+                .collect::<Vec<_>>(),
+            [1, 3]
+        );
+        assert_eq!(view.inventory.len(), 4);
+    }
+
+    #[test]
+    fn shared_order_reconciliation_retains_selection_and_rejects_the_previous_revision() {
+        let data = six_item_snapshot();
+        let original = data.containers.clone();
+        let original_order = vec![5, 3, 4, 2, 1, 6];
+        let mut view = storage_view(&data, CONTAINERS[6], &original_order).unwrap();
+        view.focused = StoragePane::Inventory;
+        let selected = ViewHouseItemIdentity::from(&view.inventory[0]);
+        let (mut app, path) = policy_app(data);
+        app.world_mut().resource_mut::<SortOptions>().order = original_order;
+        app.world_mut().resource_mut::<ViewHouseScreen>().active = Some(view);
+        app.world_mut().resource_mut::<ViewHouseScreen>().revision = 7;
+        app.update();
+        assert_eq!(app.world().resource::<ViewHouseScreen>().revision, 7);
+        let old_pointer = ViewHouseRowSelection {
+            revision: 7,
+            pane: StoragePane::Inventory,
+            row: 0,
+            item: Some(selected),
+        };
+        app.world_mut().resource_mut::<SortOptions>().order = vec![3, 5, 4, 2, 1, 6];
+        app.update();
+        {
+            let screen = app.world().resource::<ViewHouseScreen>();
+            assert_eq!(screen.revision, 8);
+            let view = screen.active.as_ref().unwrap();
+            assert_eq!(view.inventory_cursor, 1);
+            assert_eq!(
+                ViewHouseItemIdentity::from(&view.inventory[view.inventory_cursor]),
+                selected
+            );
+        }
+        select_pointer(
+            &mut app.world_mut().resource_mut::<ViewHouseScreen>(),
+            old_pointer,
+        );
+        assert_eq!(
+            app.world()
+                .resource::<ViewHouseScreen>()
+                .active
+                .as_ref()
+                .unwrap()
+                .inventory_cursor,
+            1
+        );
+        assert_eq!(app.world().resource::<ViewHouseScreen>().revision, 8);
+        assert_eq!(
+            app.world().resource::<SceneState>().snapshot.containers,
+            original
+        );
+        drop(app);
+        std::fs::remove_dir_all(path).unwrap();
+    }
+
+    #[test]
+    fn missing_shared_order_disables_the_route_and_clears_active_inventory() {
+        let data = six_item_snapshot();
+        let view = storage_view(&data, CONTAINERS[6], &[]).unwrap();
+        let (mut app, path) = policy_app(data);
+        app.world_mut().resource_mut::<ViewHouseScreen>().active = Some(view);
+        app.update();
+        let key = app
+            .world()
+            .resource::<MenuProviders>()
+            .projection(ROUTE, MenuPageId::ROOT)
+            .unwrap()
+            .key;
+        let revision = app.world().resource::<ViewHouseScreen>().revision;
+        app.world_mut().remove_resource::<SortOptions>();
+        app.update();
+        assert!(!app.world().resource::<ViewHouseRuntime>().available);
+        assert!(app.world().resource::<ViewHouseRuntime>().suppress_keys);
+        assert!(app.world().resource::<ViewHouseScreen>().active.is_none());
+        assert_eq!(
+            app.world().resource::<ViewHouseScreen>().revision,
+            revision + 1
+        );
+        assert!(app
+            .world()
+            .resource::<MenuProviders>()
+            .projection(ROUTE, MenuPageId::ROOT)
+            .is_none());
+        app.init_resource::<SortOptions>();
+        app.update();
+        assert!(app.world().resource::<ViewHouseRuntime>().available);
+        assert_ne!(
+            app.world()
+                .resource::<MenuProviders>()
+                .projection(ROUTE, MenuPageId::ROOT)
+                .unwrap()
+                .key,
+            key
+        );
+        drop(app);
+        std::fs::remove_dir_all(path).unwrap();
+    }
+
+    #[test]
+    fn g4_and_g5_container_matrix_keeps_availability_and_composition_separate() {
+        for inside in [false, true] {
+            for positive in [false, true] {
+                let snapshot = snapshot(inside, positive);
+                let outcomes: Vec<_> = CONTAINERS
+                    .iter()
+                    .map(|container| {
+                        storage_view(&snapshot, *container, &[]).map(|view| view.composition)
+                    })
+                    .collect();
+                use StorageComposition::{Bank, ReadOnly};
+                let house = if inside { Bank } else { ReadOnly };
+                assert_eq!(
+                    outcomes,
+                    vec![
+                        Some(house),
+                        positive.then_some(house),
+                        Some(house),
+                        Some(if inside && positive { Bank } else { ReadOnly }),
+                        positive.then_some(Bank),
+                        Some(Bank),
+                        Some(Bank),
+                        Some(Bank),
+                        Some(Bank),
+                        Some(Bank),
+                        Some(Bank),
+                        Some(Bank),
+                        Some(Bank),
+                        Some(Bank),
+                        Some(Bank),
+                    ]
+                );
+                let locker = storage_view(&snapshot, CONTAINERS[3], &[]).unwrap();
+                assert_eq!(locker.storage_capacity, if positive { 30 } else { 0 });
+                if positive && !inside {
+                    assert!(!snapshot.storage_access.as_ref().unwrap().locker_access);
+                    assert_eq!(snapshot.container(4).unwrap().capacity, 80);
+                    assert_eq!(locker.storage_capacity, 30);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn readiness_never_converts_missing_container_or_access_into_known_empty() {
+        let mut data = snapshot(false, true);
+        assert!(storage_view(&data, CONTAINERS[0], &[]).is_some());
+        data.containers.retain(|bag| bag.id != 1);
+        assert!(storage_view(&data, CONTAINERS[0], &[]).is_none());
+        assert!(
+            storage_view(&data, CONTAINERS[5], &[]).is_some(),
+            "known zero Sack remains available"
+        );
+        data.storage_access = None;
+        assert!(CONTAINERS
+            .iter()
+            .all(|container| storage_view(&data, *container, &[]).is_none()));
+        data = snapshot(false, true);
+        data.stage = Stage::Disconnected;
+        assert!(!ready(&data));
+    }
+
+    #[test]
+    fn inventory_focus_clamps_and_cancel_keeps_container_and_root_cursor() {
+        let mut data = snapshot(true, false);
+        data.containers[0].items = (1..=6)
+            .map(|index| item(index, 100 + u16::from(index)))
+            .collect();
+        let mut view = storage_view(&data, CONTAINERS[0], &[]).unwrap();
+        let bindings = Bindings::default();
+        assert!(!navigate_storage(&mut view, &Key::ArrowRight, &bindings));
+        assert_eq!(view.focused, StoragePane::Inventory);
+        navigate_storage(&mut view, &Key::ArrowUp, &bindings);
+        assert_eq!(view.inventory_cursor, 0);
+        for _ in 0..8 {
+            navigate_storage(&mut view, &Key::ArrowDown, &bindings);
+        }
+        assert_eq!(view.inventory_cursor, 5);
+        navigate_storage(&mut view, &Key::ArrowLeft, &bindings);
+        assert_eq!(view.focused, StoragePane::Storage);
+        assert!(navigate_storage(&mut view, &Key::Escape, &bindings));
+        let InputMode::Menu(stack) = mode() else {
+            unreachable!()
+        };
+        assert_eq!(stack.current().unwrap().cursor, 0);
+        assert_eq!(stack.levels[0].cursor, 15);
+    }
+
+    #[test]
+    fn pointer_selection_requires_current_revision_pane_and_item_instance() {
+        let mut data = snapshot(false, true);
+        data.containers[0].items = vec![item(1, 100), item(2, 200)];
+        let mut view = storage_view(&data, CONTAINERS[6], &[]).unwrap();
+        view.focused = StoragePane::Inventory;
+        let mut screen = ViewHouseScreen {
+            revision: 7,
+            active: Some(view),
+        };
+        let valid = ViewHouseRowSelection {
+            revision: 7,
+            pane: StoragePane::Inventory,
+            row: 1,
+            item: Some(ViewHouseItemIdentity {
+                container: 0,
+                index: 2,
+                item_no: 200,
+            }),
+        };
+        for invalid in [
+            ViewHouseRowSelection {
+                revision: 6,
+                ..valid
+            },
+            ViewHouseRowSelection {
+                pane: StoragePane::Storage,
+                ..valid
+            },
+            ViewHouseRowSelection {
+                item: Some(ViewHouseItemIdentity {
+                    container: 0,
+                    index: 2,
+                    item_no: 201,
+                }),
+                ..valid
+            },
+            ViewHouseRowSelection {
+                row: 9,
+                item: None,
+                ..valid
+            },
+        ] {
+            select_pointer(&mut screen, invalid);
+            assert_eq!(screen.revision, 7);
+        }
+        select_pointer(&mut screen, valid);
+        assert_eq!(screen.active.as_ref().unwrap().inventory_cursor, 1);
+        assert_eq!(screen.revision, 8);
+        select_pointer(&mut screen, valid);
+        assert_eq!(screen.revision, 8);
+    }
+
+    #[test]
+    fn storage_input_claims_cancel_and_following_enter_without_a_command_resource() {
+        let mut app = App::new();
+        app.init_resource::<SortOptions>();
+        app.insert_resource(mode())
+            .insert_resource(Bindings::default())
+            .insert_resource(ViewHouseRuntime::default())
+            .insert_resource(SceneState {
+                snapshot: snapshot(false, true),
+                ..default()
+            })
+            .insert_resource(ViewHouseScreen {
+                revision: 1,
+                active: storage_view(&snapshot(false, true), CONTAINERS[0], &[]),
+            })
+            .init_resource::<WorldKeyClaims>()
+            .add_message::<KeyboardInput>()
+            .add_message::<crate::view_native::gamepad_input::PadKeyEvent>()
+            .add_systems(Update, storage_keys);
+        for (logical_key, key_code) in
+            [(Key::Escape, KeyCode::Escape), (Key::Enter, KeyCode::Enter)]
+        {
+            app.world_mut().write_message(KeyboardInput {
+                key_code,
+                logical_key,
+                state: bevy::input::ButtonState::Pressed,
+                text: None,
+                repeat: false,
+                window: Entity::PLACEHOLDER,
+            });
+        }
+        app.update();
+        assert!(app.world().resource::<ViewHouseScreen>().active.is_none());
+        assert!(owns_mode(app.world().resource::<InputMode>()));
+        assert_eq!(
+            app.world().resource::<WorldKeyClaims>().0,
+            vec![Key::Escape, Key::Enter]
+        );
+    }
+
+    #[test]
+    fn missing_presenter_and_source_replacement_disable_the_owned_projection() {
+        let path =
+            std::env::temp_dir().join(format!("kuluu-view-house-policy-{}", std::process::id()));
+        std::fs::create_dir_all(&path).unwrap();
+        std::fs::write(path.join("VTABLE.DAT"), [1]).unwrap();
+        std::fs::write(path.join("FTABLE.DAT"), [0, 0]).unwrap();
+        let source = Arc::new(DatRoot::open(&path).unwrap().with_overlays(Vec::new()));
+        let mut providers = MenuProviders::default();
+        providers.register(ROUTE, OWNER).unwrap();
+        let mut app = App::new();
+        app.init_resource::<SortOptions>();
+        app.insert_resource(providers)
+            .insert_resource(ViewHouseScreen::default())
+            .insert_resource(ViewHouseRuntime::default())
+            .insert_resource(SceneState {
+                snapshot: snapshot(false, true),
+                ..default()
+            })
+            .insert_resource(ItemDatRoot(Some(source)))
+            .insert_resource(ProviderMenuInputAvailable)
+            .insert_resource(mode())
+            .add_systems(Update, (reconcile, publish).chain());
+        app.update();
+        assert!(app
+            .world()
+            .resource::<MenuProviders>()
+            .projection(ROUTE, MenuPageId::ROOT)
+            .is_none());
+        app.insert_resource(ViewHousePresentationAvailable);
+        app.update();
+        let key = app
+            .world()
+            .resource::<MenuProviders>()
+            .projection(ROUTE, MenuPageId::ROOT)
+            .unwrap()
+            .key;
+        app.world_mut().resource_mut::<ViewHouseScreen>().active =
+            storage_view(&snapshot(false, true), CONTAINERS[0], &[]);
+        app.insert_resource(ItemDatRoot(Some(Arc::new(
+            DatRoot::open(&path).unwrap().with_overlays(Vec::new()),
+        ))));
+        app.update();
+        assert!(app.world().resource::<ViewHouseRuntime>().suppress_keys);
+        assert!(app.world().resource::<ViewHouseScreen>().active.is_none());
+        assert!(app
+            .world()
+            .resource::<MenuProviders>()
+            .projection(ROUTE, MenuPageId::ROOT)
+            .is_none());
+        app.update();
+        assert_ne!(
+            app.world()
+                .resource::<MenuProviders>()
+                .projection(ROUTE, MenuPageId::ROOT)
+                .unwrap()
+                .key,
+            key
+        );
+        app.world_mut()
+            .remove_resource::<ViewHousePresentationAvailable>();
+        app.update();
+        assert!(app
+            .world()
+            .resource::<MenuProviders>()
+            .projection(ROUTE, MenuPageId::ROOT)
+            .is_none());
+        std::fs::remove_dir_all(path).unwrap();
+    }
+
+    #[test]
+    fn queued_open_rejects_changed_parent_cursor_mode_and_generation() {
+        for boundary in 0..4 {
+            let mut app = App::new();
+            app.init_resource::<SortOptions>();
+            let mut providers = MenuProviders::default();
+            providers.register(ROUTE, OWNER).unwrap();
+            let content = MenuPageContent {
+                title: "View House".into(),
+                rows: vec![
+                    MenuProviderRow {
+                        id: MenuRowId(1),
+                        label: "Mog Safe".into(),
+                        help: String::new(),
+                        enabled: true,
+                        action: MenuRowAction::Domain(MenuActionId(1)),
+                    },
+                    MenuProviderRow {
+                        id: MenuRowId(9),
+                        label: "Mog Safe 2".into(),
+                        help: String::new(),
+                        enabled: true,
+                        action: MenuRowAction::Domain(MenuActionId(9)),
+                    },
+                ],
+                vertical: MenuVerticalPolicy::Clamp,
+                presentation: MenuPresentation {
+                    surface: MenuSurface::FeatureOwned,
+                    counter: None,
+                },
+            };
+            let key = providers
+                .publish_presented(ROUTE, OWNER, MenuPageId::ROOT, content.clone())
+                .unwrap();
+            let action = ProviderMenuAction {
+                selection: kuluu_render::hud::menu_navigation::MenuRowSelection {
+                    projection: key,
+                    row: MenuRowId(1),
+                },
+                action: MenuActionId(1),
+            };
+            let mut mode = mode();
+            match boundary {
+                1 => {
+                    if let InputMode::Menu(stack) = &mut mode {
+                        stack.current_mut().unwrap().cursor = 1;
+                    }
+                }
+                2 => {
+                    if let InputMode::Menu(stack) = &mut mode {
+                        stack.pop();
+                    }
+                }
+                3 => {
+                    providers.clear_route(ROUTE);
+                    providers
+                        .publish_presented(ROUTE, OWNER, MenuPageId::ROOT, content)
+                        .unwrap();
+                }
+                _ => {}
+            }
+            app.insert_resource(providers)
+                .insert_resource(mode)
+                .insert_resource(SceneState {
+                    snapshot: snapshot(false, true),
+                    ..default()
+                })
+                .insert_resource(ViewHouseRuntime {
+                    available: true,
+                    ..default()
+                })
+                .insert_resource(ViewHouseScreen::default())
+                .add_message::<ProviderMenuAction>()
+                .add_systems(Update, open_container);
+            app.world_mut().write_message(action);
+            app.update();
+            assert_eq!(
+                app.world().resource::<ViewHouseScreen>().active.is_some(),
+                boundary == 0
+            );
+        }
+    }
+}

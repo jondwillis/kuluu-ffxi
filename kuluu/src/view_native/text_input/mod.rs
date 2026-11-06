@@ -49,6 +49,7 @@ mod map_screen;
 mod menu;
 
 pub mod provider_menu;
+pub mod view_house;
 use menu::{confirm_menu_at_cursor, handle_menu_key};
 use provider_menu::ProviderMenuBridge;
 
@@ -2939,7 +2940,10 @@ mod cs_input_lock_tests {
         app.insert_resource(kuluu_render::hud::chat_panel::BattleScroll::default());
         app.insert_resource(kuluu_render::hud::chat_panel::DebugScroll::default());
         app.insert_resource(kuluu_render::hud::menu::DynamicMenu::default());
-        app.add_systems(Update, text_input_system.in_set(provider_menu::NativeProviderMenuSet::Dispatch));
+        app.add_systems(
+            Update,
+            text_input_system.in_set(provider_menu::NativeProviderMenuSet::Dispatch),
+        );
         app
     }
 

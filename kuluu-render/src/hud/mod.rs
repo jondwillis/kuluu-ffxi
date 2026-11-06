@@ -58,9 +58,10 @@ pub mod style;
 pub mod target_action_menu;
 pub mod target_panel;
 pub mod trade;
-pub mod typography;
 pub mod treasure_pool;
+pub mod typography;
 pub mod vana_clock;
+pub mod view_house;
 pub mod weather_icon;
 pub mod zone_flash;
 

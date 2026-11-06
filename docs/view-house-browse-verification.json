@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "scope": "Native ViewHouse read-only browsing, explicit access facts, saved item order, authored captions and Options header correction. Storage transfers and full fidelity remain open.",
+  "reference": {
+    "pin": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "executable_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+    "game_dll_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+    "ui_dat_sha256": "04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d",
+    "settings": "Recorded September baseline, original fonts and UI art, no overlays,1280x720. October launcher migration does not extend these observations.",
+    "specifications": [
+      "docs/view-house-container-observations.json",
+      "docs/storage-access-observations.json",
+      "docs/storage-art-order-observations.json",
+      "docs/storage-opening-feedback-observations.json",
+      "docs/storage-pointer-timing-observations.json"
+    ]
+  },
+  "architecture": {
+    "input_owner": "ViewHouseMenuPlugin within selectable NativeCommandMenuPlugins; shared provider input and ordered reconciliation remain authoritative.",
+    "presentation_owner": "ViewHousePresentationPlugin; generic menu suppresses only its feature-owned surface.",
+    "providers": "SceneSnapshot, initial inventory readiness, StorageAccessFacts, ItemDatRoot and SortOptions. Shared UiElementAtlas supplies optional authored art.",
+    "commands": "Browsing has no item use/drop/transfer/sort publisher. Unobserved actions remain unavailable.",
+    "cleanup": "Missing providers, stale projections, changed source/context, zone and disconnect disable or clear the owned projection. Pointer phase is distinct from container selection."
+  },
+  "native_runs": [
+    {
+      "artifact_directory": "artifacts/view-house-implementation-20261105/native-outside-positive-v3",
+      "pid": 46267,
+      "source_manifest": "artifacts/view-house-implementation-20261105/native-v3-sources.json",
+      "settings": "Saved Low/fps0, baseline menu profile; matched before/after, no timing claim.1280x720 logical,2x physical.",
+      "result": "All15 captions; outside Safe2/Locker read-only; Satchel/Case bank composition; shared inventory order5,3,4,2,1,6 and nested Escape. Header overlap reproduced.",
+      "cleanup": "Normal exit0, exact PID absent, account1001 offline, all31 scoped database tables restored exactly.",
+      "ownership": "Cleanup char3/account1001; private HOME/socket. Native may read USER/3. No USER6/tig or shared reference settings mutation."
+    },
+    {
+      "artifact_directory": "artifacts/view-house-implementation-20261105/native-inside-positive-v4",
+      "pid": 73616,
+      "source_manifest": "artifacts/view-house-implementation-20261105/native-v4-sources.json",
+      "settings": "Saved Low/fps0, baseline menu profile; matched before/after, no timing claim.1280x720 logical,2x physical.",
+      "result": "Safe2/Locker/Satchel/Safe bank composition; inventory6/30 with recorded order and Sword detail; movement clamps at Coupon. Header and shadows clear at100%.",
+      "cleanup": "Normal exit0, exact PID absent, account1001 offline, all31 scoped database tables restored exactly.",
+      "ownership": "Cleanup char3/account1001; private HOME/socket. Native may read USER/3. No USER6/tig or shared reference settings mutation."
+    },
+    {
+      "artifact_directory": "artifacts/view-house-implementation-20261105/native-inside-positive-150-v4",
+      "pid": 84584,
+      "source_manifest": "artifacts/view-house-implementation-20261105/native-v4-sources.json",
+      "settings": "Saved Low/fps0, baseline menu profile; matched before/after, no timing claim.1280x720 logical,2x physical.",
+      "result": "Authored15-row captions and Options header clear at150%; nested cancellation returns World.",
+      "cleanup": "Normal exit0, exact PID absent, account1001 offline, all31 scoped database tables restored exactly.",
+      "ownership": "Cleanup char3/account1001; private HOME/socket. Native may read USER/3. No USER6/tig or shared reference settings mutation."
+    },
+    {
+      "artifact_directory": "artifacts/view-house-implementation-20261105/native-outside-negative-filled-v4",
+      "pid": 74426,
+      "source_manifest": "artifacts/view-house-implementation-20261105/native-v4-sources.json",
+      "settings": "Saved Low/fps0, baseline menu profile; matched before/after, no timing claim.1280x720 logical,2x physical.",
+      "result": "Safe2 and Satchel dim/inert on Enter. Outside Safe shows Coupon1/50 and detail; Enter does not transfer. Nested Escape returns World.",
+      "cleanup": "Normal exit0, exact PID absent, account1001 offline, all31 scoped database tables restored exactly.",
+      "ownership": "Cleanup char3/account1001; private HOME/socket. Native may read USER/3. No USER6/tig or shared reference settings mutation."
+    },
+    {
+      "artifact_directory": "artifacts/view-house-implementation-20261105/native-outside-positive-v5",
+      "pid": 53924,
+      "source_manifest": "artifacts/view-house-implementation-20261105/native-v5-sources.json",
+      "settings": "Saved Low with explicit fps_cap30,baseline menus,1280x720 logical,2x physical; exclusive GPU handoff from discovery.",
+      "result": "Authored storage pointer visible and animating across18 bounded captures; Case row follows selection; selector hand hidden while child pane covers it and restored on Escape. Completed closure/reopen reproduces separate selection bug:Safe replacesCase. Sparse screenshots do not establish exact cadence, first phase or continuous hidden phase.",
+      "cleanup": "Normal exit0, exact PID53924 absent, account1001 offline, all31 scoped database tables restored exactly."
+    },
+    {
+      "artifact_directory": "artifacts/view-house-implementation-20261105/native-outside-positive-v6",
+      "pid": 5831,
+      "source_manifest": "artifacts/view-house-implementation-20261105/native-v6-sources.json",
+      "settings": "Saved Low,fps_cap30,baseline menus,1280x720 logical,2x physical. Settled behavior only; no cadence claim.",
+      "result": "03 selectsCase;04 opensCase bank0/80 with recorded inventory6/30;05 Escape retainsCase;06 completed selector closure returnsCommands2/2 for more than1s;07 reopen retainsCase, correcting v5 Safe reset. Pointer hides in child and returns to selectedCase. Header remains clear.",
+      "cleanup": "Normal exit0, exact PID5831 absent, account1001 offline, all31 scoped database tables restored exactly."
+    }
+  ],
+  "header_fallback": {
+    "manifest": "artifacts/view-house-implementation-20261105/fallback-header/diagnostic-manifest.json",
+    "scales": [
+      1.0,
+      1.5
+    ],
+    "method": "Private GPU diagnostic using production presentation, navigation and help plugins without atlas/DAT provider. No diagnostic shipped. Private harness restored byte-identically.",
+    "result": "Both renders inspected. Header fits above Auto without overlap or clipping. Button origins unchanged."
+  },
+  "scope_limits": [
+    "No full pane/text numerical fidelity acceptance. Existing tolerances remain unchanged.",
+    "No deposits, retrieval, stack splitting or sort confirmation accepted.",
+    "Locker refusal feedback remains separate.",
+    "Selector pointer v5 implementation is not covered by v3/v4 captures; timing and rendered validation remain open.",
+    "Options header native correction acceptance is separate from general reference font parity.",
+    "Completed Case reopen now matches the recorded retained-selection state. Highlight-only memory is a conservative native policy; rapid closing/reopen and other unobserved histories remain open. Pointer first-emitted phase and cadence remain separately unverified."
+  ],
+  "checks": "v4 renderer1947 passed/7 existing ignored; native940 passed; strict Clippy/build passed. v5 renderer1958 passed/7 existing ignored and native940 passed. v6 native945/0/0 with native-window,debug-menu; production lib/bin strict Clippy and executable build passed. Expanded v5 all-target Clippy reported14 preexisting test diagnostics and one new pointer-test borrow lint. The new lint was fixed with lexical scope; no all-target clean claim."
+}

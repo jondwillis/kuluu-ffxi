@@ -24,6 +24,7 @@ pub use super::command_menu::{
 use super::command_menu::{RootMenuModel, ROOT_ENTRIES};
 use super::menu_navigation::{
     MenuProjection, MenuProjectionKey, MenuProviderHovered, MenuRoute, MenuRowSelection,
+    MenuSurface,
 };
 
 const COMMUNICATION_ENTRIES: &[&str] = &[COMM_EMOTE_LIST];
@@ -842,6 +843,13 @@ pub fn renders_bespoke_screen(kind: MenuKind) -> bool {
             | MenuKind::MacroEditor { .. }
             | MenuKind::MacroEdit { .. }
     )
+}
+
+pub(crate) fn generic_menu_suppressed(kind: MenuKind, dynamic: &DynamicMenu) -> bool {
+    renders_bespoke_screen(kind)
+        || dynamic
+            .provider_projection(kind)
+            .is_some_and(|projection| projection.presentation.surface == MenuSurface::FeatureOwned)
 }
 
 #[derive(Component)]
@@ -1697,9 +1705,7 @@ pub fn update_main_menu(
         hide(&mut node);
         return;
     };
-    // The Equipment / Items screens render their own framed multi-panel layout;
-    // suppress the generic two-pane while one is on top.
-    if renders_bespoke_screen(top_kind) {
+    if generic_menu_suppressed(top_kind, &dynamic) {
         hide(&mut node);
         return;
     }
