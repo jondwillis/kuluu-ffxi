@@ -872,5 +872,63 @@
       "Active distortion behavior and unsupported nonlinear target paths."
     ],
     "result": "Bounded adapter acceptance independently reconciled. Parent combat-panel acceptance remains open."
+  },
+  "october_battle_numerals": {
+    "bead": "kuluu-next-z1zj.4",
+    "identity": {
+      "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+      "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "archive": "build/game-installs/30261006_0/ROM/119/51.DAT",
+      "archive_sha256": "04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d",
+      "runtime_frame": 91380,
+      "drawlog_sha256": "9d171c086f7e045e0a7d434b892d47181a7a30df8a951a880546a7936ff4cecc",
+      "baseline": "Same O17 identity and 36 effective baseline settings as the gauge endpoint capture."
+    },
+    "format": "Use decimal text padded on the left with spaces to a minimum width of four for each resource. Zero gives three spaces and a single 0; no leading zeroes. For nonnegative TP cap at 3000 before formatting. No HP/MP truncation to four digits was observed in the original formatter.",
+    "glyphs": "Use group font    fontshp  from the selected original menu layout. Space is element0. Decimal digits 0…9 are elements16…25 in order. Each uses its original component and font texture.",
+    "placement": "Use the same right anchor at panel origin +123 on all three rows, with top offsets +7/+17/+27. Process characters from units toward the left. Before each draw subtract8 for a digit or3 for a space. Original digit quad width9 height11, space width4 height8. Thus neighboring digit quads overlap geometrically by1px. Last digit left is origin +115; its right edge is origin +124.",
+    "example_at_1280x720": "Panel origin (16,48). For HP30 draw 0/3/space/space at x131,123,120,117, y55. MP12 uses 2/1/space/space at identical x, y65. TP134 uses 4/3/1/space at x131,123,115,112, y75. For 0 the derived units/space/space/space lefts are 131,128,125,122.",
+    "corner_chain": {
+      "all_glyphs_and_spaces": "Each element has one quad. All four stored RGBA tuples are [127,127,127,127]. Shape loading produces [128,128,128,192].",
+      "painter": "Apply [128,128,128,192] tint once per loaded RGBA channel, multiply then divide by128, saturating to255. The resulting RGBA tuple is [128,128,128,255].",
+      "runtime_check": "All 48 submitted corners in frame91380 have packed ARGB FF808080."
+    },
+    "draw_material": {
+      "selector": "Numeric glyph painter supplies zero material override. Each digit or space uses its authored shape component. All twelve O17 call stacks include the authored component submission path.",
+      "digits": "Enable blending using SRCALPHA and INVSRCALPHA with ADD. For a surviving fragment, output RGB = source RGB × source alpha + destination RGB × (1 − source alpha).",
+      "spaces": "Enable blending using SRCALPHA and ONE with ADD. The authored space rectangle samples transparent font texels. Preserve advance separately from coverage.",
+      "stage": "The original UI pass sets stage0 to saturate(2 × texture × interpolated vertex) independently for both RGB and alpha, then disables both stage1 operations.",
+      "fragment_test": "The UI pass sets greater-than and reference zero. All twelve O17 draws show alpha testing enabled, so fragments failing greater-than-zero leave the destination. These calls do not establish alpha testing for every text renderer.",
+      "sampling": "All twelve draws report DXT3, 256×256, nearest magnification and linear minification. Numeral UV dimensions 19×23 over 9×11 minify at the observed scale. Space uses 4×8 over 4×8. Mip behavior and final target-alpha acceptance remain unmeasured.",
+      "scope": "Original selected shape/material branches plus observed effective O17 state. The painter itself does not establish globally invariant blend operation, alpha-test enablement or filtering."
+    },
+    "texture": {
+      "name": "font    font    ",
+      "block": "BC2/DXT3",
+      "dimensions": [
+        256,
+        256
+      ],
+      "payload_sha256": "cf02c1ebe799fe93dc9f8ed01e6c710d4de544be40847083c5bda3e548175f43",
+      "zero_alpha_in_space_4x8": true
+    },
+    "witness": "All 12 O17 quads matched selected character, draw order, bounds, atlas UV, effective corners, blend factors and correct resource-specific painter call. Original English resource verified independently for all ten digits.",
+    "limits": [
+      "Digits5–9 and a standalone zero number are original resource/formatter evidence; O17 frame91380 contains glyph zero only in HP30.",
+      "No per-glyph before/after framebuffer bracket, final-pixel tolerance, higher scale, alternate language or native presentation acceptance follows from these observations.",
+      "Do not generalize the selected font, minimum field width or placement to lower-right party text, menus, or an enhanced overlay."
+    ],
+    "acceptance": [
+      "At matched scale require exact displayed values, row order, 8/3 pixel advances, right anchor, chosen element and full-sheet UV. Use the existing original layout/texture for shape.",
+      "Check empty resource independently. Keep the single 0 at the units position, with leading spaces on its left.",
+      "Check 30, 12 and 134 in one frame; include distinct unit, tens and hundreds placement. Preserve digit overlap draw order."
+    ],
+    "private_proof": {
+      "path": "artifacts/combat-vitals-numeral-audit/proof-v2.json",
+      "sha256": "283cbbfd9bdbfc060aed1670f601a55534d0732f3cbe9e2656c1d0280d7a4874",
+      "semantic_sha256": "3e076e62cf82214786fa9f4db56b9f085707a6a8b529137db2c3a2986d3d3db2"
+    },
+    "plugin_direction": "Use a reusable original numeric-art provider through CombatVitalsPresentationPlugin and its renderer adapter. Add the proven source-alpha-over material explicitly. Preserve digit order, overlapping geometry and spacing. Keep one provider and presentation owner through baseline/enhanced PluginGroups. Missing required art or pipeline disables the whole owned panel. Separate general stack-count and bundled-text policies.",
+    "native_status": "Numeric-provider implementation and matched native glyph rendering remain open."
   }
 }
