@@ -26,7 +26,13 @@
         "move.json": "6c502e96adcffdbad438e9568f3c6d532d0599c6f8feb0c4ef4a178402cf7f12",
         "move.png": "b220eb8b8c2b36d9bee693288d7b9402a8e13c9401968391715fef3424844047",
         "cancelmove.json": "5ac173ac2a26ab869727653944091fc33979733f9db31c73e2dfb8621306b01d",
-        "cancelmove.png": "18d16882984dba5bf48e9d391395cea3b006bb93a32648e719068f6eeedbdad0"
+        "cancelmove.png": "18d16882984dba5bf48e9d391395cea3b006bb93a32648e719068f6eeedbdad0",
+        "options.png": "2ad6d721c0ec74efbac1346740169aa3690538bd59de1cf5c86c2d2a2601710a",
+        "options.json": "5b6318a34a0aa8e5babacb3b1976c137357bd025d49287f6e6b2c2d0db28a04e",
+        "manual.png": "aa861f6316c06c10675f300e5dc2ad2e6c866dd69868ee3603a7d68d5fa43a3a",
+        "manual.json": "c011b136883a212b385ffe9aa919843c8c85b5d087b2c36edeac1613e1897e09",
+        "manualstart.png": "48d1c8901ffecee0d16c3204ddf8d573e950120fabcfd3fa63404cdaf9d79a98",
+        "manualstart.json": "cb52549243d3e5b7fda8ae473e920deb05c2e4b2edd865b55c3ffa3a962884d0"
       }
     },
     {
@@ -66,7 +72,13 @@
         "blackempty.json": "cf3d8f9b48193acbf371fa89ccc29921e8e4fb9fc6ae6ca2d240c7997c5809ce",
         "blackempty.png": "0ad7a2aed7f6a3b349c6d62817c6f16d5bcfa32d04975ce56500505260b0ea96",
         "restoredfocus.json": "cf3d8f9b48193acbf371fa89ccc29921e8e4fb9fc6ae6ca2d240c7997c5809ce",
-        "restoredfocus.png": "824666e0fc8726e5d67d30d957e287b2802301e0c311aae0b396c754b423486c"
+        "restoredfocus.png": "824666e0fc8726e5d67d30d957e287b2802301e0c311aae0b396c754b423486c",
+        "auto.png": "00a4b12f5c119cb2c6ae1f4a663e741503793ad54d77abefb74faa47fe791f33",
+        "auto.json": "5936dcb0b176512faeabeefe3678f1a2dac49ead0f0461e0fd0470a4accfe2dc",
+        "yes.png": "b58dde4ae8759b93e171d870191c40bdea7e9a8ad2f32d9352b3b852c3b45475",
+        "yes.json": "e4e06906772cf43b189479ff64f1769a95d3dbd3da50f648753658874451e742",
+        "exitoptions.png": "09cdc344b1518e6f90dc5019f70f420177a270b57baebcece575d822991eea41",
+        "exitoptions.json": "14bab9fd3f9547bf9e27a5a0799bb079cb29700d16d8f70fc1439c60c40fcc0a"
       }
     }
   ],
@@ -76,5 +88,26 @@
     "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
     "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2"
   },
-  "cleanup": "Both runs reaped their client, confirmed the account offline, and restored all 31 database scopes and 38 USER files."
+  "cleanup": "Both runs reaped their client, confirmed the account offline, and restored all 31 database scopes and 38 USER files.",
+  "sort_contract": {
+    "source": "Original October FFXiMain.dll, identified above. Unpacked image SHA256 e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf. October spell catalogue ROM/118/114.DAT SHA256 cea25d834e122d1d4caa38a044cb4f68a4085129b7732edd6df19a02817d5d16.",
+    "binary_derived": [
+      "Confirmed Auto rebuilds the applicable learned spell order by ascending catalogue rank. For a category sort, other categories retain their relative order.",
+      "Manual moves the picked spell into the destination position. Intervening spells shift one position and keep their relative order. Choosing the same position preserves the order.",
+      "No and cancel dismiss the Auto confirmation without applying the sort. The resulting focus after these dismissals lacks a captured frame."
+    ],
+    "discriminating_checks": [
+      "With White IDs 12, 13 and 93 learned and eligible, confirm Auto. Expect 93, 12, 13 from catalogue ranks 12, 16, 17 respectively.",
+      "From 93, 12, 13, move the first spell to the third position. Expect 12, 13, 93. Move the third back to first. Expect 93, 12, 13."
+    ],
+    "scope": "These three-row checks are binary-derived expectations. Runtime captures cover adjacent moves and Auto on Cure and Cure II. Rank collisions, malformed catalogue data and cross-login persistence remain outside scope.",
+    "observed_navigation": [
+      "From White list, + opens Sort Options. Initial Auto focus shows “Auto-sort” and “Automatically rearrange spells and songs by type.”",
+      "Down selects Manual. The toolbar shows “Manual Sort” and “Manually rearrange items.” Enter returns focus to the list.",
+      "Before pickup: “Magic List” and “Select a spell or song to move.” After pickup: “Magic List” and “Select a spell or song to switch places with.”",
+      "Escape during destination selection cancels pickup and restores the move prompt. Escape from source selection returns to Sort Options. Escape again returns to browsing.",
+      "After a committed move, Manual stays active at the move prompt. Reopening options in this login retained Manual. Up selected Auto.",
+      "Enter on Auto showed “Sort list?” with Yes above No and No focused. Up and Enter applied Auto and returned to browsing."
+    ]
+  }
 }
