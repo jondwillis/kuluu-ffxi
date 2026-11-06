@@ -1,0 +1,138 @@
+{
+  "issue": "kuluu-next-zdd.29.1.1",
+  "classification": "Native label namespace correction. Full reference menu fidelity remains open.",
+  "specification": {
+    "weapon_skills": {
+      "1": "Combo",
+      "16": "Wasp Sting",
+      "32": "Fast Blade"
+    },
+    "job_ability_16": "Mighty Strikes",
+    "invariants": "Preserve learned membership, unknown omission, alphabetical sorting, flat WS suffix and typed action IDs."
+  },
+  "authority": {
+    "original_names": "docs/feature-census-ability-names.json",
+    "resource": "ROM/181/72.DAT",
+    "sha256": "8cdddf5a38b7393b9fc5e02672a10bca5f1eedec1a15764d18c80be811732e3c",
+    "reference_menu": "artifacts/feature-census-o16",
+    "reference_commit": "1d4c56a",
+    "observed": "Original October reference displays Fast Blade with original Onion Sword and temporary Sword skill50. Confirmation without a target refuses outside battle. Escape restores the Weapon Skl. category.",
+    "catalog": "Native replacement vocabulary is LSB-SQL generated. Original resource independently validates the three accepted names; not all generated strings."
+  },
+  "implementation": {
+    "file": "kuluu-render/src/hud/menu.rs",
+    "change": "Replace only two weapon-skill branch lookups with weapon_skill_names. Job/pet providers and action dispatch are unchanged.",
+    "sha256": "0584eafefba67ea9318b0a6cb32dcb204dbcd03827ffbdbda52b881778b9021c",
+    "ownership": "Existing HUD row-provider and target-action owners retained. No new sender or plugin boundary. Extraction7m8.13.1 and parentzdd.29 remain open."
+  },
+  "checks": {
+    "native_pass": 964,
+    "renderer_pass": 1967,
+    "renderer_existing_ignored": 7,
+    "clippy": "Production library/binary targets pass -D warnings.",
+    "build": "native-window,debug-menu; protocol53; passed.",
+    "logs": [
+      "/tmp/kuluu-drive/ws-label-v11-tests.log",
+      "/tmp/kuluu-drive/ws-label-v11-clippy.log",
+      "/tmp/kuluu-drive/ws-label-v11-build.log"
+    ],
+    "regressions": [
+      "weapon_skill_group_uses_skill_names_and_preserves_learned_ids",
+      "flat_abilities_use_skill_names_without_changing_job_abilities_or_membership"
+    ],
+    "coverage": "Actual grouped provider and flat refresh system verify learned IDs1,16,32, unknown omission, exact names and typed IDs, independent JA16, and stale-row removal after an unknown-only update."
+  },
+  "trials": {
+    "before": {
+      "pid": 46580,
+      "binary_sha256": "6c363d6c51723922b7040f324f0367a87c7435046107385995947804a02960d6",
+      "source_commit": "9bda1165e383f6e31e27aa88f464d92262a66c74",
+      "source_manifest": "artifacts/combat-vitals-core-20261105/source-manifest.json",
+      "viewport": [
+        1280,
+        720
+      ],
+      "physical_pixels": [
+        2560,
+        1440
+      ],
+      "muted": true,
+      "effective_graphics": "Launcher minimal-ui: isolated Minimum, 30 FPS. Provenance Low settings describe prepared HOME, not effective launcher HOME.",
+      "install": "build/game-installs/30261006_0",
+      "fixture": "Readability WAR1, original equipped Onion Sword16534, temporary char_skills(6,3,50,0), zone231 pose(-17.577,-0.199,82.559),rotation164.",
+      "learned_event": {
+        "type": "command_data_updated",
+        "weapon_skills": [
+          32
+        ],
+        "job_abilities": [
+          16
+        ],
+        "pet_abilities": [],
+        "at": 7.058269499975722
+      },
+      "flat_capture": "artifacts/weapon-skill-label-20261105/native-before/03-flat-abilities.png",
+      "group_capture": "artifacts/weapon-skill-label-20261105/native-before/08-grouped-weapon-skills.png",
+      "cancel_capture": "artifacts/weapon-skill-label-20261105/native-before/09-group-return.png",
+      "flat_observed": [
+        "Warcry (WS)",
+        "Mighty Strikes"
+      ],
+      "group_observed": "Warcry",
+      "menu_event_types": [
+        "net_stats"
+      ],
+      "cleanup": "Normal exit0, exact PID absent, account offline; 31 DB scopes and 38 USER files restored exactly, including content, mode, mtime and atime.",
+      "artifacts": "artifacts/weapon-skill-label-20261105/native-before"
+    },
+    "after": {
+      "pid": 75126,
+      "binary_sha256": "b94d491cc1cfea750d859df3f4255db2990382ddafe56b0d26ea31043bf8e720",
+      "source_commit": "9bda1165e383f6e31e27aa88f464d92262a66c74",
+      "source_manifest": "artifacts/weapon-skill-label-20261105/native-after-sources.json",
+      "viewport": [
+        1280,
+        720
+      ],
+      "physical_pixels": [
+        2560,
+        1440
+      ],
+      "muted": true,
+      "effective_graphics": "Launcher minimal-ui: isolated Minimum, 30 FPS. Provenance Low settings describe prepared HOME, not effective launcher HOME.",
+      "install": "build/game-installs/30261006_0",
+      "fixture": "Readability WAR1, original equipped Onion Sword16534, temporary char_skills(6,3,50,0), zone231 pose(-17.577,-0.199,82.559),rotation164.",
+      "learned_event": {
+        "type": "command_data_updated",
+        "weapon_skills": [
+          32
+        ],
+        "job_abilities": [
+          16
+        ],
+        "pet_abilities": [],
+        "at": 7.1107292079832405
+      },
+      "flat_capture": "artifacts/weapon-skill-label-20261105/native-after/03-flat-abilities.png",
+      "group_capture": "artifacts/weapon-skill-label-20261105/native-after/08-grouped-weapon-skills.png",
+      "cancel_capture": "artifacts/weapon-skill-label-20261105/native-after/09-group-return.png",
+      "flat_observed": [
+        "Fast Blade (WS)",
+        "Mighty Strikes"
+      ],
+      "group_observed": "Fast Blade",
+      "menu_event_types": [
+        "net_stats"
+      ],
+      "cleanup": "Normal exit0, exact PID absent, account offline; 31 DB scopes and 38 USER files restored exactly, including content, mode, mtime and atime.",
+      "artifacts": "artifacts/weapon-skill-label-20261105/native-after"
+    }
+  },
+  "limitations": [
+    "Live populated membership is WS32 and JA16. Combo and Wasp Sting have source regression coverage only.",
+    "Native flat root route and grouped self-context route differ from the original category route. Native grouped capture targets self; original O16 has no target.",
+    "No skill was activated. No wire capture was collected. The event windows contain only net_stats; no game action event was observed. Dispatch source is unchanged.",
+    "Full category layout, icon/help, selected-target, action refusal, slash comparison and architectural acceptance remain in zdd.29.1/zdd.29.",
+    "October native DAT layouts are probed, not a fully verified client profile. No timing or graphics fidelity claim."
+  ]
+}

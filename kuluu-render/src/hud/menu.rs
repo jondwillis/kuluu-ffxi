@@ -1116,7 +1116,7 @@ pub fn refresh_dynamic_menu_rows(
                 })
             }));
             out.extend(snap.weaponskills_known.iter().filter_map(|&id| {
-                ffxi_vocab::ability_names::lookup(id).map(|name| DynamicMenuRow {
+                ffxi_vocab::weapon_skill_names::lookup(id).map(|name| DynamicMenuRow {
                     label: format!("{name} (WS)"),
                     action: DynamicMenuAction::Weaponskill { skill_id: id },
                 })
@@ -1588,7 +1588,7 @@ pub fn ability_group_rows(
             .weaponskills_known
             .iter()
             .filter_map(|&id| {
-                ffxi_vocab::ability_names::lookup(id).map(|name| DynamicMenuRow {
+                ffxi_vocab::weapon_skill_names::lookup(id).map(|name| DynamicMenuRow {
                     label: name.to_string(),
                     action: DynamicMenuAction::Weaponskill { skill_id: id },
                 })
@@ -2176,6 +2176,108 @@ pub fn debug_panel_state(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn weapon_skill_group_uses_skill_names_and_preserves_learned_ids() {
+        use crate::hud::action_model::AbilityGroup;
+        let snap = kuluu_snapshot::SceneSnapshot {
+            weaponskills_known: vec![32, u16::MAX, 16, 1],
+            job_abilities_known: vec![16],
+            ..Default::default()
+        };
+        assert_eq!(
+            ability_group_rows(&snap, AbilityGroup::WeaponSkill),
+            vec![
+                DynamicMenuRow {
+                    label: "Combo".into(),
+                    action: DynamicMenuAction::Weaponskill { skill_id: 1 },
+                },
+                DynamicMenuRow {
+                    label: "Fast Blade".into(),
+                    action: DynamicMenuAction::Weaponskill { skill_id: 32 },
+                },
+                DynamicMenuRow {
+                    label: "Wasp Sting".into(),
+                    action: DynamicMenuAction::Weaponskill { skill_id: 16 },
+                },
+            ]
+        );
+        assert_eq!(
+            ability_group_rows(&snap, AbilityGroup::JobAbilities),
+            vec![DynamicMenuRow {
+                label: "Mighty Strikes".into(),
+                action: DynamicMenuAction::JobAbility { ability_id: 16 },
+            }]
+        );
+        assert_eq!(snap.weaponskills_known, [32, u16::MAX, 16, 1]);
+        let unknown = kuluu_snapshot::SceneSnapshot {
+            weaponskills_known: vec![u16::MAX],
+            ..Default::default()
+        };
+        assert!(ability_group_rows(&unknown, AbilityGroup::WeaponSkill).is_empty());
+    }
+
+    #[test]
+    fn flat_abilities_use_skill_names_without_changing_job_abilities_or_membership() {
+        let mut stack = MenuStack::root();
+        stack.push(MenuKind::Abilities);
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .insert_resource(InputMode::Menu(stack))
+            .insert_resource(crate::snapshot::SceneState {
+                snapshot: kuluu_snapshot::SceneSnapshot {
+                    weaponskills_known: vec![32, u16::MAX, 16, 1],
+                    job_abilities_known: vec![16],
+                    ..Default::default()
+                },
+                ..Default::default()
+            })
+            .init_resource::<crate::hud::item_detail::SortOptions>()
+            .init_resource::<crate::hud::item_screen::ItemScreenContainer>()
+            .init_resource::<DynamicMenu>()
+            .add_systems(Update, refresh_dynamic_menu_rows);
+        app.update();
+        assert_eq!(
+            app.world().resource::<DynamicMenu>().rows,
+            vec![
+                DynamicMenuRow {
+                    label: "Combo (WS)".into(),
+                    action: DynamicMenuAction::Weaponskill { skill_id: 1 },
+                },
+                DynamicMenuRow {
+                    label: "Fast Blade (WS)".into(),
+                    action: DynamicMenuAction::Weaponskill { skill_id: 32 },
+                },
+                DynamicMenuRow {
+                    label: "Mighty Strikes".into(),
+                    action: DynamicMenuAction::JobAbility { ability_id: 16 },
+                },
+                DynamicMenuRow {
+                    label: "Wasp Sting (WS)".into(),
+                    action: DynamicMenuAction::Weaponskill { skill_id: 16 },
+                },
+            ]
+        );
+        assert_eq!(
+            app.world()
+                .resource::<crate::snapshot::SceneState>()
+                .snapshot
+                .weaponskills_known,
+            [32, u16::MAX, 16, 1]
+        );
+        app.world_mut()
+            .resource_mut::<crate::snapshot::SceneState>()
+            .snapshot
+            .weaponskills_known = vec![u16::MAX];
+        app.update();
+        assert_eq!(
+            app.world().resource::<DynamicMenu>().rows,
+            vec![DynamicMenuRow {
+                label: "Mighty Strikes".into(),
+                action: DynamicMenuAction::JobAbility { ability_id: 16 },
+            }]
+        );
+    }
 
     #[test]
     fn action_recast_remaining_gates_on_cooldown_abilities() {
