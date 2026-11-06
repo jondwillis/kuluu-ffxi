@@ -4,6 +4,8 @@ pub mod archive;
 pub mod autotranslate_names;
 pub mod bone;
 pub mod camera;
+pub mod catalogue_icons;
+pub mod catalogue_text;
 pub mod chunk;
 pub mod command_text;
 mod qualified_text;

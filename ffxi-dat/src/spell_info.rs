@@ -42,6 +42,9 @@ const OFF_COST_RESTRICTION_FLAGS: usize = 68;
 const OFF_REQUIRED_LEVELS_BY_JOB: usize = 14;
 const OFF_JOB_PERMISSION_MASK: usize = 92;
 const OFF_RAW_TARGET_SPECIFICATION: usize = 6;
+// Literal icon selectors qualified in docs/catalogue-art-bindings-observations.json.
+const OFF_PRIMARY_ICON_SELECTOR: usize = 64;
+const OFF_ALTERNATE_ICON_SELECTOR: usize = 66;
 const ROTATE_KEY_BYTES: [usize; 3] = [0x02, 0x0B, 0x0C];
 
 // research/xim SpellListSection.kt MagicType — the client's own cast-animation class,
@@ -106,11 +109,22 @@ pub struct SpellStatic {
     pub job_permission_mask: u32,
     /// Full decoded target word, preserving unnamed bits without applying target policy.
     pub raw_target_specification: u16,
+    /// Full literal word; the primary path does not use the alternate family split.
+    pub primary_icon_selector: u16,
+    /// Full literal word, including the 65535 fallback marker.
+    pub alternate_icon_selector: u16,
     pub cast_time_ms: u32,
     pub recast_ms: u32,
 }
 
 impl SpellStatic {
+    pub fn icon_selectors(&self) -> crate::catalogue_icons::CatalogueIconSelectors {
+        crate::catalogue_icons::CatalogueIconSelectors {
+            primary: self.primary_icon_selector,
+            alternate: self.alternate_icon_selector,
+        }
+    }
+
     /// Returns the literal word for original job codes 0 through 23, without assigning eligibility.
     pub fn required_level_for_job(&self, job_code: u8) -> Option<u16> {
         self.required_levels_by_job
@@ -204,6 +218,14 @@ pub fn parse_spell_table(dat_bytes: &[u8]) -> Result<BTreeMap<u16, SpellStatic>,
                 raw_target_specification: u16::from_le_bytes([
                     block[OFF_RAW_TARGET_SPECIFICATION],
                     block[OFF_RAW_TARGET_SPECIFICATION + 1],
+                ]),
+                primary_icon_selector: u16::from_le_bytes([
+                    block[OFF_PRIMARY_ICON_SELECTOR],
+                    block[OFF_PRIMARY_ICON_SELECTOR + 1],
+                ]),
+                alternate_icon_selector: u16::from_le_bytes([
+                    block[OFF_ALTERNATE_ICON_SELECTOR],
+                    block[OFF_ALTERNATE_ICON_SELECTOR + 1],
                 ]),
                 cast_time_ms,
                 recast_ms,
@@ -370,6 +392,119 @@ mod tests {
             encode_spell(2, 2, 2, 8),
             encode_spell(3, 8, 8, 40),
         ]
+    }
+
+    #[test]
+    fn spell_icon_selectors_preserve_full_words_without_changing_legacy_decode() {
+        for primary in [0u16, 64, 255, 256, 1000, 0x8000, u16::MAX] {
+            for alternate in [0u16, 86, 999, 1000, 1062, u16::MAX] {
+                let [primary_low, primary_high] = primary.to_le_bytes();
+                let [alternate_low, alternate_high] = alternate.to_le_bytes();
+                let mut blocks = well_formed_blocks();
+                blocks[2] = encode_block(&[
+                    (0, 2),
+                    (2, 1),
+                    (10, 8),
+                    (68, 0xA5),
+                    (12, 4),
+                    (13, 20),
+                    (64, primary_low),
+                    (65, primary_high),
+                    (66, alternate_low),
+                    (67, alternate_high),
+                ]);
+                let table = parse_spell_table(&synth_spell_list(&blocks)).unwrap();
+                let spell = table[&2];
+                assert_eq!(
+                    (spell.primary_icon_selector, spell.alternate_icon_selector),
+                    (primary, alternate)
+                );
+                assert_eq!(
+                    spell.icon_selectors(),
+                    crate::catalogue_icons::CatalogueIconSelectors { primary, alternate }
+                );
+                assert_eq!(
+                    (
+                        spell.magic_type,
+                        spell.base_mp_cost,
+                        spell.cost_restriction_flags,
+                        spell.cast_time_ms,
+                        spell.recast_ms
+                    ),
+                    (MagicType::WhiteMagic, 8, 0xA5, 1000, 5000)
+                );
+            }
+        }
+    }
+
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified October spell assets"]
+    fn canonical_spell_icon_selectors_cover_all_physical_records_and_conditional_resource_bounds() {
+        use crate::catalogue_icons::{
+            CatalogueIconFamily, CatalogueIconOption, CatalogueIconSelectors,
+        };
+        use crate::qualified_text::read_resource;
+        use crate::spell_catalog::{
+            OriginalSpellCatalog, SpellCatalogLookupError, SpellId, SPELL_HELP_FILE_ID,
+            SPELL_NAMES_FILE_ID,
+        };
+        let root = DatRoot::open(std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"))
+            .unwrap()
+            .with_overlays(Vec::new());
+        let bytes = read_resource(&root, SPELL_LIST_FILE_ID).unwrap();
+        let names = read_resource(&root, SPELL_NAMES_FILE_ID).unwrap();
+        let help = read_resource(&root, SPELL_HELP_FILE_ID).unwrap();
+        let catalog = OriginalSpellCatalog::from_bytes(&bytes, &names, &help).unwrap();
+        let section = chunk::walk(&bytes)
+            .map(Result::unwrap)
+            .find(is_spell_list_chunk)
+            .unwrap();
+        assert_eq!(section.data.len(), 1024 * 100);
+        assert_eq!(catalog.len(), 1023);
+        for (ordinal, raw) in section.data.chunks_exact(100).enumerate() {
+            let mut decoded = raw.to_vec();
+            decode_block(&mut decoded);
+            assert_eq!(
+                u16::from_le_bytes([decoded[0], decoded[1]]) as usize,
+                ordinal
+            );
+            let selectors = CatalogueIconSelectors {
+                primary: u16::from_le_bytes([decoded[64], decoded[65]]),
+                alternate: u16::from_le_bytes([decoded[66], decoded[67]]),
+            };
+            if ordinal == 0 {
+                assert_eq!(
+                    catalog.metadata(SpellId(0)),
+                    Err(SpellCatalogLookupError::MissingMetadata(SpellId(0)))
+                );
+            } else {
+                assert_eq!(
+                    catalog
+                        .metadata(SpellId(ordinal as u16))
+                        .unwrap()
+                        .icon_selectors(),
+                    selectors
+                );
+            }
+            assert_eq!(selectors.resolve(None), None);
+            for option in [CatalogueIconOption::Primary, CatalogueIconOption::Alternate] {
+                let icon = selectors.resolve(Some(option)).unwrap();
+                let extent = match icon.family {
+                    CatalogueIconFamily::Magiconw => 677,
+                    CatalogueIconFamily::Magico2w => 89,
+                };
+                assert!(icon.frame < extent, "spell{ordinal}/{option:?}");
+            }
+        }
+        for (id, primary, alternate) in [(1, 6, 86), (66, 5, 549), (927, 22, 1062)] {
+            assert_eq!(
+                catalog.metadata(SpellId(id)).unwrap().icon_selectors(),
+                CatalogueIconSelectors { primary, alternate }
+            );
+        }
+        for id in [1024, u16::MAX] {
+            assert!(catalog.metadata(SpellId(id)).is_err());
+        }
     }
 
     fn job_target_record(levels: [u16; 24], job_mask: u32, target: u16) -> Vec<u8> {

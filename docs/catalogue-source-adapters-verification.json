@@ -1,0 +1,67 @@
+{
+  "beads": [
+    "kuluu-next-zdd.29.31",
+    "kuluu-next-zdd.29.33"
+  ],
+  "scope": "Passive icon selectors and shared catalogue text providers. Native menu integration and rendered acceptance remain open on28.",
+  "source": {
+    "committed_base": "257c91cda6dcdd385bbd8ca3be88c842e5125cfc",
+    "checkpoint": "artifacts/catalogue-source-adapters-20261106/checkpoint-1.json",
+    "source_paths": 670,
+    "overlays": 18,
+    "boundary": "Eleven previously reviewed UI overlays plus seven passive adapter files. Foreign uncommitted changes are excluded."
+  },
+  "specification": {
+    "path": "docs/catalogue-art-bindings-observations.json",
+    "sha256": "10de8881a8204c61c6ceb974c32847f63338bd96107d83e4b154fa8f7ff3b9c4"
+  },
+  "checks": {
+    "targeted_catalogue": {
+      "passed": 27,
+      "ignored": 6
+    },
+    "qualified_catalogue_including_ignored": {
+      "passed": 33,
+      "ignored": 0
+    },
+    "spell_parser_including_ignored": {
+      "passed": 14,
+      "ignored": 0
+    },
+    "core": {
+      "passed": 4108,
+      "ignored": 22
+    },
+    "clippy": {
+      "result": "pass",
+      "scope": "Six packages; production lib and bins; -D warnings"
+    }
+  },
+  "qualified_assets": {
+    "command_records": 2816,
+    "physical_spell_records": 1024,
+    "category_hints": 14,
+    "header_literals": 3,
+    "game_version": "30261006_0",
+    "overlays": "Explicit empty overlay roots in canonical tests"
+  },
+  "architecture": {
+    "icon_adapter": "Existing DAT boundary; explicit icon choice; no default, eligibility policy, or runtime cache.",
+    "text_provider": "One source-Arc cache; independent table results; monotonic generation; selectable group before Providers.",
+    "preserved": "Legacy spell decoder and menu-text profile guard; existing command text pair; current input and action owners."
+  },
+  "limits": [
+    "No new native executable or runtime launch. Retained acd626 remains available for native-before capture.",
+    "No runtime icon-option choice or final selected-state art composition is established.",
+    "Native menu composition, exact header/help consumption, and paired rendered acceptance remain28.",
+    "Unknown source inputs remain unknown; adapter tests do not establish cast permission."
+  ],
+  "files": {
+    "artifacts/catalogue-source-adapters-20261106/logs/targeted.log": "88f19dea130c6777b22f4e9ef7f8a578d07ec5ac98b676ce8dcc8b08418a7567",
+    "artifacts/catalogue-source-adapters-20261106/logs/canonical.log": "f3311fa3ab86ce65c3cc126aef6439ee142cffd3218aada473c233574c23009e",
+    "artifacts/catalogue-source-adapters-20261106/logs/spell-parser.log": "30f636581527ee6b76de988a86b37bca7355d27edc0b13630b5cf801fc8bfb4c",
+    "artifacts/catalogue-source-adapters-20261106/logs/core.log": "8e709e22778138c2a9fb651b609c59799602f581e8b6f461fcd73e4ffea4c61a",
+    "artifacts/catalogue-source-adapters-20261106/logs/clippy.log": "676ebc023421744e4770e12b110788f54ab2e9e3d7b07443920e6874dc8da2d5",
+    "artifacts/catalogue-source-adapters-20261106/checkpoint-1.json": "b26f2752f5bbc8f0eb89c3606815857d22e7a6b8a4340cf31cf2f680b8013d4c"
+  }
+}
