@@ -1,0 +1,56 @@
+{
+  "bead": "kuluu-next-f6s0.17",
+  "identity": {
+    "launched": true,
+    "pid": 92107,
+    "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "control_port": 54379,
+    "command": [
+      "python3",
+      "scripts/run-reference.py",
+      "--reference-profile",
+      "baseline",
+      "--reference-root",
+      "/Users/jon/src/kuluu/build/reference-october",
+      "--accept-agreement",
+      "--credentials",
+      "reference/xi-on-anything/build/milestone-evidence/p1-party-login.json",
+      "--character",
+      "Readability",
+      "--window",
+      "1280x720"
+    ],
+    "launched_at_unix": 1793995558.738343,
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2",
+    "settings_directory": "build/reference-october/build/milestone-evidence/baseline-runtime"
+  },
+  "artifacts": "artifacts/magic-two-row-f6s0-17/reference-self-cure",
+  "fixture": "Readability 6 in zone 231, WHM11, HP12 MP12, no subjob, sealed empty effect rows, learned IDs 1 and 2.",
+  "entry": "Deferred level-triggered Rhapsodies prompt. First menu sequence reached playermo; cancelled to world. Accepted sequence starts at r0, verifying Commands and Magic category before list entry.",
+  "comparison": "Exact row labels, order, selected spell, cost, Next, menu, target and resources. Compare relative visible styling on settled frames. No latency or exact pixel claim.",
+  "checks": {
+    "03-first": "Cure selected pink, Cure II unfocused gray. Cost 8, Next 0:00.",
+    "04-second": "Down selects Cure II pink; Cure becomes white. Cost 24, Next 0:00.",
+    "05-refuse": "Enter retains Cure II in list, target absent, MP12 HP12. Chat: Not enough MP.",
+    "06-first": "Up selects Cure again.",
+    "07-picker": "Enter opens targeting, self ID6.",
+    "08-cancel": "Escape restores Cure list, temporary target clears, HP12 MP12."
+  },
+  "scope_limit": "Other recipients and refusal causes require separate observation. Native comparison pending.",
+  "sha256": {
+    "03-first.png": "8d9328fea6eba1e597fb40b84734f15c7e4c3031d397dc9d96bde75bce968d7c",
+    "03-first.json": "e1bd6f939d826e77fadeea34b2908e7c66ed803a3ebcdb292455661d4b438ea3",
+    "04-second.png": "6702c6b705ce6a356cd9bd5724b3d78da084588d9e08eaeb7d3481436d776cc7",
+    "04-second.json": "5f184e14e349620433f2b29a372a4ad9bd82c402455fbd49eb45b654459d47d4",
+    "05-refuse.png": "3027375c1516e1269680033e3d8a4e90b9fd1f82d81055c8bcb57bce1fe3159e",
+    "05-refuse.json": "2011dedb7ace712259b251cc89ed3ac13fce5b4b6c6eb955396dcd3503069011",
+    "06-first.png": "082999179cd71f365c84bf4422bd983ee37a47e2aebb19d6be0bdcc0cf0ef762",
+    "06-first.json": "96fc1cfc0f4b9f073fe1021a92190455d38548975f44e37c935bff5e40578469",
+    "07-picker.png": "59eed988b371a306c1beb357f9e73f59e96a99840673e01ceae4504f9bed99f4",
+    "07-picker.json": "a3231829c76449b38406ccdf7b33371f5a6ea019ec481b4342c58e0b5d172834",
+    "08-cancel.png": "6e8a0f96864a8e63e214f9f9f81dfdb5e1547009b035e25fdde20d4d7cf1ee27",
+    "08-cancel.json": "07c0222b296d3bd3e97da80d537ae78f78bb39c94273b5ec4449bf726fa175e1"
+  }
+}
