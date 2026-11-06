@@ -467,8 +467,11 @@ impl Plugin for HudPlugin {
             Update,
             (
                 target_action_menu::update_target_action_menu,
-                target_action_menu::target_action_mouse_hover_system,
-                target_action_menu::target_action_mouse_click_system,
+                target_action_menu::target_action_mouse_hover_system
+                    .in_set(target_action_menu::TargetActionPointerSet),
+                target_action_menu::target_action_mouse_click_system
+                    .in_set(target_action_menu::TargetActionPointerSet)
+                    .after(target_action_menu::target_action_mouse_hover_system),
                 item_screen::update_item_screen_layout,
                 item_screen::update_item_screen.after(menu::refresh_dynamic_menu_rows),
                 item_screen::update_item_scrollbar.after(item_screen::update_item_screen),

@@ -762,8 +762,13 @@ impl PassiveCursorState {
     }
 }
 
+/// Identifies one target-action context retained by the optional native lifetime owner.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EngagedActionMenuToken(pub u64);
+
 #[derive(Debug, Clone, Default)]
 pub struct TargetActionState {
+    pub engaged_menu: Option<EngagedActionMenuToken>,
     pub cursor: usize,
     pub ctx: crate::hud::action_model::TargetActionContext,
     pub sub: Option<SubActionStack>,
@@ -786,6 +791,7 @@ impl TargetActionState {
 
     pub fn open(ctx: crate::hud::action_model::TargetActionContext) -> Self {
         Self {
+            engaged_menu: None,
             cursor: 0,
             ctx,
             sub: None,

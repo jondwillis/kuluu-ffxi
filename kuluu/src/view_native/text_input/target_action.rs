@@ -18,6 +18,7 @@ pub(super) fn handle_world_key(
     check_target: &mut kuluu_render::hud::check_view::CheckTarget,
     trade_requests: TradeRequests<'_>,
     lock_on: &mut kuluu_render::LockOn,
+    engaged_menu: Option<&mut EngagedActionMenuOwner>,
 ) -> Option<InputMode> {
     if bindings.matches_logical(Action::OpenChat, key) {
         return Some(InputMode::Chat(ChatBuffer::empty()));
@@ -59,6 +60,7 @@ pub(super) fn handle_world_key(
                         check_target,
                         trade_requests,
                         lock_on,
+                        engaged_menu,
                     )
                 }
             }
@@ -80,6 +82,7 @@ pub(super) fn handle_world_key(
                 check_target,
                 trade_requests,
                 lock_on,
+                engaged_menu,
             ),
         };
     }
@@ -104,6 +107,7 @@ fn open_target_action_menu(
     check_target: &mut kuluu_render::hud::check_view::CheckTarget,
     trade_requests: TradeRequests<'_>,
     lock_on: &mut kuluu_render::LockOn,
+    engaged_menu: Option<&mut EngagedActionMenuOwner>,
 ) -> Option<InputMode> {
     use kuluu_render::hud::action_model;
     let ctx = action_model::context_for_target(
@@ -132,6 +136,7 @@ fn open_target_action_menu(
             check_target,
             trade_requests,
             lock_on,
+            engaged_menu,
         );
     }
     Some(InputMode::TargetAction(state))
@@ -140,6 +145,7 @@ fn open_target_action_menu(
 #[allow(clippy::too_many_arguments)]
 pub(super) fn handle_target_action_key(
     key: &Key,
+    key_code: KeyCode,
     bindings: &Bindings,
     state: &mut kuluu_render::input_mode::TargetActionState,
     scene_state: &mut SceneState,
@@ -149,9 +155,17 @@ pub(super) fn handle_target_action_key(
     check_target: &mut kuluu_render::hud::check_view::CheckTarget,
     trade_requests: TradeRequests<'_>,
     lock_on: &mut kuluu_render::LockOn,
+    mut engaged_menu: Option<&mut EngagedActionMenuOwner>,
 ) -> Option<InputMode> {
     use kuluu_render::hud::action_model::{ActionEntryKind, TargetActionId};
     use kuluu_render::input_mode::SubAction;
+
+    if let Some(next) = engaged_menu
+        .as_deref_mut()
+        .and_then(|owner| owner.chat_handoff(state, key, key_code, bindings))
+    {
+        return Some(next);
+    }
 
     if let Some(SubAction::AbilitiesGroup(group)) = state.sub.as_ref().and_then(|s| s.current()) {
         return handle_abilities_group_key(
@@ -243,9 +257,13 @@ pub(super) fn handle_target_action_key(
             check_target,
             trade_requests,
             lock_on,
+            engaged_menu,
         );
     }
     if bindings.matches_logical(Action::NavCancel, key) {
+        if engaged_menu.is_some_and(|owner| owner.retains_cancel(state)) {
+            return None;
+        }
         return Some(InputMode::World);
     }
     None
@@ -264,6 +282,7 @@ pub(super) fn confirm_target_action_at_cursor(
     check_target: &mut kuluu_render::hud::check_view::CheckTarget,
     trade_requests: TradeRequests<'_>,
     lock_on: &mut kuluu_render::LockOn,
+    engaged_menu: Option<&mut EngagedActionMenuOwner>,
 ) -> Option<InputMode> {
     use kuluu_render::hud::action_model::TargetActionId;
 
@@ -293,13 +312,20 @@ pub(super) fn confirm_target_action_at_cursor(
                         &scene_state.snapshot.party,
                     ) {
                         push_system_chat_line(scene_state, line);
-                    } else if let Err(err) =
-                        cmd_tx.try_send(AgentCommand::Engage { target_id: e.id })
-                    {
-                        push_system_chat_line(
-                            scene_state,
-                            format!("[menu] Attack dispatch dropped: {err}"),
-                        );
+                    } else {
+                        match cmd_tx.try_send(AgentCommand::Engage { target_id: e.id }) {
+                            Ok(()) => {
+                                if engaged_menu
+                                    .is_some_and(|owner| owner.retain_attack(state, scene_state, e))
+                                {
+                                    return None;
+                                }
+                            }
+                            Err(err) => push_system_chat_line(
+                                scene_state,
+                                format!("[menu] Attack dispatch dropped: {err}"),
+                            ),
+                        }
                     }
                 }
                 None => push_system_chat_line(scene_state, "[menu] Attack: no target".to_string()),
@@ -605,6 +631,7 @@ mod mounted_tests {
             &mut Default::default(),
             None,
             &mut Default::default(),
+            None,
         )
         .is_none());
         assert!(state.dismount_confirm);

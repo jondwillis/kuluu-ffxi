@@ -8,6 +8,9 @@ use crate::hud::overlay::ActiveOverlay;
 use crate::hud::style::{self, theme};
 use crate::input_mode::{InputMode, SubAction};
 
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct TargetActionPointerSet;
+
 const MAX_ROWS: usize = 7;
 
 const SUBMENU_ARROW: &str = ">";

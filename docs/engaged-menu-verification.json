@@ -1,0 +1,357 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-mk45",
+  "status": "Verified bounded accepted-Attack and single-Escape semantic contract.",
+  "reference": {
+    "specification": "docs/solo-combat-loop-observations.json",
+    "before_and_limits": "docs/engaged-menu-before-observations.json",
+    "pin": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "executable_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+    "original_game_dll_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+    "frames": [
+      "artifacts/gameplay-breadth-20261105/G6-reference/05-attack-request.png",
+      "artifacts/gameplay-breadth-20261105/G6-reference/06-attack-result.png",
+      "artifacts/gameplay-breadth-20261105/G6-reference/07-close-combat-menu.png"
+    ],
+    "provenance": "September original game fonts; isolated baseline effective settings and executable identities recorded in the specification. G6 historical trigger-side-effect uncertainty remains under6asw.1."
+  },
+  "native": {
+    "pid": 73042,
+    "binary_sha256": "e07490d79e533f194938013d1bf3732a983f9a31d3299f4ac84d28e23fd54885",
+    "build": "artifacts/engaged-menu-implementation-20261105/native-v7-build.json",
+    "source_manifest": "artifacts/engaged-menu-implementation-20261105/native-v7-sources.json",
+    "settings": {
+      "menu_profile": "baseline",
+      "graphics_profile": "saved",
+      "effective_preset": "Low",
+      "fps_cap": 30,
+      "ui_scale": 1.0,
+      "job_display": false,
+      "muted": true,
+      "logical_viewport": [
+        1280,
+        720
+      ],
+      "physical_capture": [
+        2560,
+        1440
+      ]
+    },
+    "fixture": "Cleanup account1001/character3, existing WAR1,GM0,HP34/MP0,zone100,DB(-205,-50.5,210),heading131. Different reference rabbit/camera/time; semantic comparisons only.",
+    "target": 17186863,
+    "provenance": "artifacts/engaged-menu-implementation-20261105/native-after-v7/provenance.json"
+  },
+  "observed": [
+    {
+      "case": "ordinary accepted Attack",
+      "result": "matched",
+      "render": "Commands remains visible. Switch Target selected. Required non-Trust rows: Switch Target, Magic, Abilities, Items, Disengage, Check. Help reads Select a target to auto-attack.",
+      "events": "Fresh target17186863 then server status1 before capture. No direct Engage/Action/Move/DebugDrive input."
+    },
+    {
+      "case": "one Escape while accepted",
+      "result": "matched",
+      "render": "Same Commands rows, Switch Target selection, help, target and engaged status remain.",
+      "events": "Latest server status1 and same server target checked before and after both captures. Idle status0 occurs only after ordinary Disengage."
+    },
+    {
+      "case": "normal Disengage",
+      "result": "passed native regression",
+      "render": "Down four selects Disengage. Enter closes owned Commands; authoritative server status0 and targetNone follow."
+    },
+    {
+      "case": "idle open/cancel/reopen",
+      "result": "passed native regression",
+      "render": "Enter/Escape/Enter restores ordinary idle Attack context."
+    },
+    {
+      "case": "world chat openers and movement",
+      "result": "passed native regression",
+      "render": "Space opens an empty editor. Slash opens exactly one slash. Escape clears/closes the editor. Ordinary W changes position; no chat is submitted."
+    }
+  ],
+  "authoritative_events": [
+    {
+      "type": "self_server_status",
+      "status": 0,
+      "mount_id": 0,
+      "at": 5.417993958981242
+    },
+    {
+      "type": "self_server_status",
+      "status": 0,
+      "mount_id": 0,
+      "at": 5.922193792008329
+    },
+    {
+      "type": "target_changed",
+      "target_id": 17186863,
+      "at": 51.02575558400713
+    },
+    {
+      "type": "self_server_status",
+      "status": 1,
+      "mount_id": 0,
+      "at": 51.37469808396418
+    },
+    {
+      "type": "target_changed",
+      "target_id": null,
+      "at": 53.78168116696179
+    },
+    {
+      "type": "self_server_status",
+      "status": 0,
+      "mount_id": 0,
+      "at": 53.78172624995932
+    }
+  ],
+  "engagement_gates": [
+    {
+      "at": 51.40887795900926,
+      "target": 17186863,
+      "status_event": {
+        "type": "self_server_status",
+        "status": 1,
+        "mount_id": 0,
+        "at": 51.37469808396418
+      },
+      "source": "Continuous authoritative events; no inference from local Engaged badge."
+    },
+    {
+      "at": 51.81611758400686,
+      "target": 17186863,
+      "status_event": {
+        "type": "self_server_status",
+        "status": 1,
+        "mount_id": 0,
+        "at": 51.37469808396418
+      },
+      "source": "Continuous authoritative events; no inference from local Engaged badge."
+    },
+    {
+      "at": 51.85433349997038,
+      "target": 17186863,
+      "status_event": {
+        "type": "self_server_status",
+        "status": 1,
+        "mount_id": 0,
+        "at": 51.37469808396418
+      },
+      "source": "Continuous authoritative events; no inference from local Engaged badge."
+    },
+    {
+      "at": 52.00552299997071,
+      "target": 17186863,
+      "status_event": {
+        "type": "self_server_status",
+        "status": 1,
+        "mount_id": 0,
+        "at": 51.37469808396418
+      },
+      "source": "Continuous authoritative events; no inference from local Engaged badge."
+    },
+    {
+      "at": 52.3952202500077,
+      "target": 17186863,
+      "status_event": {
+        "type": "self_server_status",
+        "status": 1,
+        "mount_id": 0,
+        "at": 51.37469808396418
+      },
+      "source": "Continuous authoritative events; no inference from local Engaged badge."
+    },
+    {
+      "at": 52.432408416992985,
+      "target": 17186863,
+      "status_event": {
+        "type": "self_server_status",
+        "status": 1,
+        "mount_id": 0,
+        "at": 51.37469808396418
+      },
+      "source": "Continuous authoritative events; no inference from local Engaged badge."
+    },
+    {
+      "at": 52.57533024996519,
+      "target": 17186863,
+      "status_event": {
+        "type": "self_server_status",
+        "status": 1,
+        "mount_id": 0,
+        "at": 51.37469808396418
+      },
+      "source": "Continuous authoritative events; no inference from local Engaged badge."
+    },
+    {
+      "at": 52.71833558398066,
+      "target": 17186863,
+      "status_event": {
+        "type": "self_server_status",
+        "status": 1,
+        "mount_id": 0,
+        "at": 51.37469808396418
+      },
+      "source": "Continuous authoritative events; no inference from local Engaged badge."
+    },
+    {
+      "at": 52.85261316696415,
+      "target": 17186863,
+      "status_event": {
+        "type": "self_server_status",
+        "status": 1,
+        "mount_id": 0,
+        "at": 51.37469808396418
+      },
+      "source": "Continuous authoritative events; no inference from local Engaged badge."
+    },
+    {
+      "at": 52.984008624975104,
+      "target": 17186863,
+      "status_event": {
+        "type": "self_server_status",
+        "status": 1,
+        "mount_id": 0,
+        "at": 51.37469808396418
+      },
+      "source": "Continuous authoritative events; no inference from local Engaged badge."
+    },
+    {
+      "at": 53.380118583969306,
+      "target": 17186863,
+      "status_event": {
+        "type": "self_server_status",
+        "status": 1,
+        "mount_id": 0,
+        "at": 51.37469808396418
+      },
+      "source": "Continuous authoritative events; no inference from local Engaged badge."
+    }
+  ],
+  "frames": [
+    {
+      "path": "artifacts/engaged-menu-implementation-20261105/native-after-v7/02-probe-context.png",
+      "sha256": "c97084722e4590e230b81450e56b7e4f7ed08a8518f47b5d351c701e80426788",
+      "inspection": "Root inspected rendered output."
+    },
+    {
+      "path": "artifacts/engaged-menu-implementation-20261105/native-after-v7/02-probe-accepted.png",
+      "sha256": "a313ec9877ff13e1aec68e7bba6772f4cac7f8abd145a60161c9b8768411793b",
+      "inspection": "Root inspected rendered output."
+    },
+    {
+      "path": "artifacts/engaged-menu-implementation-20261105/native-after-v7/02-probe-one-escape.png",
+      "sha256": "f092b961e1325c4f7269e877a252698b34622226828ba133c9b9cc246e777b0e",
+      "inspection": "Root inspected rendered output."
+    },
+    {
+      "path": "artifacts/engaged-menu-implementation-20261105/native-after-v7/02-probe-disengage-selected.png",
+      "sha256": "cefdfad51ac30df3859671395a7f2c979dec74b1730a0e9ec401cce984272f0f",
+      "inspection": "Root inspected rendered output."
+    },
+    {
+      "path": "artifacts/engaged-menu-implementation-20261105/native-after-v7/02-probe-idle.png",
+      "sha256": "67860fb548ce42a00001e85e7495c5a9b3a75f4cf327a4b52d0f5222b7bd24f7",
+      "inspection": "Root inspected rendered output."
+    },
+    {
+      "path": "artifacts/engaged-menu-implementation-20261105/native-after-v7/02-probe-idle-reopen.png",
+      "sha256": "69161b45b3e94ae0b968dd930f2cd7020957b33457c91382831e6bfc819e0aa8",
+      "inspection": "Root inspected rendered output."
+    },
+    {
+      "path": "artifacts/engaged-menu-implementation-20261105/native-after-v7/02-probe-world-chat-space.png",
+      "sha256": "b4e39b7d4be9e2eb32ebacda846d8ecfab7e2c933343a0e5c47fcf398a4a6889",
+      "inspection": "Root inspected rendered output."
+    },
+    {
+      "path": "artifacts/engaged-menu-implementation-20261105/native-after-v7/02-probe-world-chat-slash.png",
+      "sha256": "3c94d1efbf662bdef76cbdb3dcfded49a3e993c50fd86b29a1f35977fcb3f4d2",
+      "inspection": "Root inspected rendered output."
+    },
+    {
+      "path": "artifacts/engaged-menu-implementation-20261105/native-after-v7/02-probe-world-movement.png",
+      "sha256": "65e99e5b4bb2bc19c63dd19fa909c4ba05b5e3550c8d46a5ab1436596af213b0",
+      "inspection": "Root inspected rendered output."
+    }
+  ],
+  "checks": {
+    "checks": {
+      "engaged-menu-v7-render.log": {
+        "sha256": "449abc834774caf46fe4d9646cde6d7b482b5317941d9937af4e358e1ba6a09f",
+        "last_lines": [
+          "test zone_sfx::tests::real_dat_every_sub_ten_frame_one_shot_is_a_singleton ... ok",
+          "",
+          "test result: ok. 1959 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out; finished in 1.87s",
+          "",
+          "target hygiene: skipped (Cache must be below this workspace: /Users/jon/src/kuluu/target/idx-check)"
+        ]
+      },
+      "engaged-menu-v7-native-rerun.log": {
+        "sha256": "e6cb900bd39c8c65d24c34474c421375f4412656196b817d1d6bd1c93f1ca3c6",
+        "last_lines": [
+          "test view_native::text_input::auto_enter_tests::a_recent_manual_advance_holds_the_fire ... ok",
+          "",
+          "test result: ok. 954 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.12s",
+          "",
+          "target hygiene: skipped (Cache must be below this workspace: /Users/jon/src/kuluu/target/idx-check)"
+        ]
+      },
+      "engaged-menu-v7-clippy.log": {
+        "sha256": "d565f41831e0f36102e099ceedd03042b7718c23bab40c2af4311fb23b4217ea",
+        "last_lines": [
+          "    Checking kuluu-session v0.8.0 (/private/tmp/kuluu-f5dh/kuluu-session)",
+          "    Checking kuluu-render v0.8.0 (/private/tmp/kuluu-f5dh/kuluu-render)",
+          "    Checking kuluu v0.8.0 (/private/tmp/kuluu-f5dh/kuluu)",
+          "    Finished `dev` profile [optimized + debuginfo] target(s) in 22.57s",
+          "target hygiene: skipped (Cache must be below this workspace: /Users/jon/src/kuluu/target/idx-check)"
+        ]
+      }
+    },
+    "comment_review": "Reviewed only the eight owned files. Comments explain the optional capability, context token, handoff ownership and pending-idle uncertainty. No cleanup of foreign edits.",
+    "format": "Scoped rustfmt --check and git diff --check pass."
+  },
+  "composition": "Nine new native tests cover keyboard and descendant pointer activation through existing dispatch, exact command counts, server acceptance, pending cancel/no reopen, provider omission/duplicates, failure, lifecycle cleanup, Trade revocation and actual chat-editor handoff. One renderer test covers typed help authorization. Full application launched without schedule conflicts.",
+  "architecture": "Optional EngagedActionMenuPlugin lives in NativeCommandMenuPlugins. Typed context token and authoritative acceptance own lifetime only. Existing action dispatcher, renderer and MenuHelpBar retain exclusive ownership. Central target-action extraction remains7m8.13.1.",
+  "limits": [
+    "No pixel, font, camera, scene, animation, cadence or input-latency fidelity claim.",
+    "Trust availability and populated behavior remain1fs; upper-left vitals remainz1zj.",
+    "Repeated Escape/confirmation, queued refusal, modal/controller variants and chat return-to-Commands reference policy remain unverified.",
+    "Pending Attack presence is covered by recorded reference05 and headless ownership/help tests; the short pending interval was not separately captured in this native trial.",
+    "Exact no-duplicate/no-cancel submission assertions are headless dispatcher tests. Passive live events establish target/status, not a complete wire-packet audit.",
+    "Earlier G8 provenance uncertainty and invalid diagnostic24 Escape comparison remain explicit in the before document."
+  ],
+  "cleanup": {
+    "exit_code": 0,
+    "exact_pid_absent": true,
+    "account_offline": true,
+    "tracked_tables_exactly_restored": 31,
+    "before_snapshot_sha256": "8b2c57054a3af58e786f6469f8c2b51c0b108aac840e51a1a00a531c9c59ed6c",
+    "restored_snapshot_sha256": "d2f88c55eb4e58c0c713ecb5a135b98cacb1c7d736b748130fab9d043d2339f7",
+    "no_global_server_mutation": true,
+    "field_opcode_observer_source_and_binary_absent": true
+  },
+  "artifacts": [
+    {
+      "path": "artifacts/engaged-menu-implementation-20261105/native-after-v7/events.json",
+      "sha256": "dbacde629feb8d4f8005576e6fb6fb4095598c8a1199bfb52460d25c9709345c"
+    },
+    {
+      "path": "artifacts/engaged-menu-implementation-20261105/native-after-v7/steps.json",
+      "sha256": "2b2864798fa975ae0232e54d54b5ca93eb1ec0acba1d2ad2ac8ecb631a204e74"
+    },
+    {
+      "path": "artifacts/engaged-menu-implementation-20261105/native-after-v7/provenance.json",
+      "sha256": "c5c42403d0f60555165a036f536eb1e06b99c18eb67a3b1c847fe254f774c5e6"
+    },
+    {
+      "path": "artifacts/engaged-menu-implementation-20261105/native-after-v7/combat-menu-native-run-v7.py",
+      "sha256": "4d9774aa682a8ee938ce96553d6d4e74f6490f085575fb1279bbf110ef6c653d"
+    },
+    {
+      "path": "artifacts/engaged-menu-implementation-20261105/native-after-v7/combat-menu-native-driver-v7.py",
+      "sha256": "2c1bd60d9fc44fedde4fdbfd36475a4d65a3716c8b826a7b94fee5a3aab15678"
+    }
+  ]
+}

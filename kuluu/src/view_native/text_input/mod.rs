@@ -48,6 +48,9 @@ mod map_screen;
 
 mod menu;
 
+pub mod engaged_action_menu;
+use engaged_action_menu::EngagedActionMenuOwner;
+
 pub mod provider_menu;
 pub mod view_house;
 use menu::{confirm_menu_at_cursor, handle_menu_key};
@@ -96,6 +99,7 @@ pub struct CaptureMode {
 #[derive(SystemParam)]
 pub struct SlashWriters<'w, 's> {
     pub provider_menu: ProviderMenuBridge<'w>,
+    pub engaged_menu: Option<ResMut<'w, EngagedActionMenuOwner>>,
     pub command_surface: Res<'w, crate::view_native::command_surface::CommandSurface>,
     pub slash_registry: Res<'w, crate::view_native::slash_commands::SlashCommandRegistry>,
     pub load_mmb: MessageWriter<'w, LoadMmbRequest>,
@@ -230,6 +234,7 @@ pub(crate) struct SessionGates<'w> {
 #[derive(SystemParam)]
 pub struct MenuConfirmWriters<'w> {
     pub provider_menu: ProviderMenuBridge<'w>,
+    pub engaged_menu: Option<ResMut<'w, EngagedActionMenuOwner>>,
     pub graphics: ResMut<'w, kuluu_render::GraphicsSettings>,
     pub status_page: ResMut<'w, kuluu_render::hud::status_panel::StatusPageOpen>,
     pub hud_panels: ResMut<'w, kuluu_render::hud::HudPanels>,
@@ -389,6 +394,7 @@ pub(crate) fn text_input_system(
                     &mut slash_writers.check_target,
                     slash_writers.trade_requests.as_deref_mut(),
                     &mut slash_writers.lock_on,
+                    slash_writers.engaged_menu.as_deref_mut(),
                 ) {
                     *mode = next;
                 }
@@ -498,6 +504,7 @@ pub(crate) fn text_input_system(
             InputMode::TargetAction(state) => {
                 if let Some(next) = handle_target_action_key(
                     &ev.logical_key,
+                    ev.key_code,
                     &bindings,
                     state,
                     &mut scene_state,
@@ -507,6 +514,7 @@ pub(crate) fn text_input_system(
                     &mut slash_writers.check_target,
                     slash_writers.trade_requests.as_deref_mut(),
                     &mut slash_writers.lock_on,
+                    slash_writers.engaged_menu.as_deref_mut(),
                 ) {
                     *mode = next;
                 }
@@ -1820,6 +1828,7 @@ pub fn mouse_nav_dispatch_system(
                 &mut check_target,
                 trade_requests.as_deref_mut(),
                 &mut lock_on,
+                menu_writers.engaged_menu.as_deref_mut(),
             ) {
                 *mode = next;
             }
