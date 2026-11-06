@@ -1,0 +1,289 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.15",
+  "status": "Bounded original layout observation and native one-way ownership proposal complete; root review pending. No layout implementation or native paired acceptance.",
+  "scope": "Named magic, ability and mount catalogue pane anchoring against chat at1280\u00d7720, including empty/populated and Traits confirm-chat states.",
+  "predeclared_acceptance": {
+    "pane_edge_tolerance_logical_pixels": 2,
+    "height_logical_pixels": 200,
+    "viewport": [
+      1280,
+      720
+    ],
+    "limits": "No arbitrary viewport, first-emitted timing, chat animation cadence or native geometry acceptance."
+  },
+  "identity": {
+    "game_version": "30261006_0",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "stock_reference_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "original_DLL": {
+      "path": "build/game-installs/30261006_0/FFXiMain.dll",
+      "sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872"
+    },
+    "unpacked_original": {
+      "path": "build/reference-october/generated/FFXiMain.unpacked.dll",
+      "sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf"
+    },
+    "authored_resident_UI": {
+      "path": "build/game-installs/30261006_0/ROM/118/111.DAT",
+      "sha256": "ba35b544623d7d6501dc15b5bf15b33a6bdb6fdc4e2ecbf06f8dba038ddf932b"
+    },
+    "retained_baselines": [
+      {
+        "identity": {
+          "path": "artifacts/feature-census-o4/identity.json",
+          "sha256": "6908a923fb741ae5a9827463f8bdf7f98c635ec9015d5d0ba324939de9dec9df"
+        },
+        "profile": {
+          "path": "artifacts/feature-census-o4/profile.json",
+          "sha256": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48"
+        },
+        "effective36": {
+          "path": "artifacts/feature-census-o4/effective-settings.json",
+          "sha256": "7fd19b60b5a62efd3ef2ffe1cbc6f0562950479a4d04a3f49eb7c745f8de595d"
+        }
+      },
+      {
+        "identity": {
+          "path": "artifacts/feature-census-o16/identity.json",
+          "sha256": "fa0bfe96c7f54c17a559cfbcf6dcd384405aa72e486d6e2c1c959c5ed112b607"
+        },
+        "profile": {
+          "path": "artifacts/feature-census-o16/profile.json",
+          "sha256": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48"
+        },
+        "effective36": {
+          "path": "artifacts/feature-census-o16/effective-settings.json",
+          "sha256": "a419f54afd7ad2379736d9ba5d5155a91778b1b1c61269d69f2effe63201eab1"
+        }
+      },
+      {
+        "identity": {
+          "path": "artifacts/job-trait-provider-20261106/live-reference-v4/identity.json",
+          "sha256": "514f080ee6c395b71647aa6edabc5b79b2cc32c803252cbe28158ec2d233e8c1"
+        },
+        "profile": {
+          "path": "artifacts/job-trait-provider-20261106/live-reference-v4/profile.json",
+          "sha256": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48"
+        },
+        "effective36": {
+          "path": "artifacts/job-trait-provider-20261106/live-reference-v4/effective-settings.json",
+          "sha256": "06024ddb184c700ad62c1602040ada248743bd9b64fc0c08865ae27baa8ae933"
+        }
+      },
+      {
+        "identity": {
+          "path": "artifacts/abilities-category-transitions-20261106/identity.json",
+          "sha256": "9a70c68c9ae105cdb64cbf4c1e094e2738fe83a8dbb6a6c95f935b597f761229"
+        },
+        "profile": {
+          "path": "artifacts/abilities-category-transitions-20261106/profile.json",
+          "sha256": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48"
+        },
+        "effective36": {
+          "path": "artifacts/abilities-category-transitions-20261106/effective-settings.json",
+          "sha256": "8962a64d72dcd7924de2616dfb4d397a9a1c21c4f9a3a93e0349b98bf0d32491"
+        }
+      }
+    ],
+    "settings_scope": "All four capture batches identify the same October executable/DLL, baseline36, original fonts, empty texture/DAT overlays, no autoload, control adapter,1280\u00d7720 and fps divisor2. Scenarios differ in chat state and qualified actor/job as recorded."
+  },
+  "original_trace": {
+    "descriptor_binding": "The original named magic, ability and mount descriptors all select the same relative above-anchor group. The original manager binds that group directly to logwindo; chat configuration can remap it to logwin2. This binding is established by original constant descriptors and manager initialization, not pane color.",
+    "helper_inputs": "Resolved anchor rectangle; current child rectangle and its height; anchor frame exposure/alignment mode; optional child context vertical limit. The helper preserves child horizontal position and size.",
+    "exposure_modes": "The primary chat update changes its frame alignment mode according to its layout exposure state. Exposed chat takes the above-top branch. Collapsed/inside alignment takes the anchor-bottom branch. This is not a universal rule based on the count of visible text lines.",
+    "equation": {
+      "symbols": "A is the selected resolved chat anchor rectangle. H is catalogue authored body height. L is an optional child-context minimum top when its vertical limit is nondegenerate. Coordinates use half-open logical rectangles.",
+      "exposed_chat": "candidate_top = A.top - H - 2",
+      "collapsed_inside_chat": "candidate_top = A.bottom - H",
+      "clamp": "top = max(16, candidate_top, L when active); bottom = top + H",
+      "horizontal": "Keep the catalogue authored/current left and width. In all matched frames left=16,width=182.",
+      "baseline_values": "H=200. For collapsed context in these captures, A.bottom=viewport_height-16=704, giving top504/bottom704. Exposed contexts use the resolved chat top, not an absolute catalogue Y."
+    },
+    "authored_dimensions": "Direct original resident-menu data and the original frame-size loader establish182\u00d7200 for named magic and ability bodies. Mount selects the same relative helper; its retained frame independently measures182\u00d7200. Its authored Mount resource location was not resolved in the bounded resident-file inventory.",
+    "viewport_insets": "Original frame positioning translates bottom-relative authored geometry from its baseline coordinate space; default log geometry ends16logicalpixels above the viewport bottom in this1280\u00d7720 baseline. The relative helper itself reads resolved chat geometry rather than hardcoding viewport height.",
+    "why_confirm_moves_traits": "Traits before chat is in collapsed mode at[16,504,198,704]. After confirm it uses exposed chat and moves to[16,480,198,680]. Height remains200. Mount/Pet remain collapsed despite a previous visible red refusal line; visible text alone cannot determine the anchor exposure mode.",
+    "ordering": "Original menu creation and later relative-anchor refresh both call the shared helper. This proves ongoing geometric dependence; it does not measure the first emitted frame or refresh latency."
+  },
+  "edge_validation": {
+    "method": "Reused sealed candidate pane intervals only after original descriptor/helper/authored-size trace and visual review identified those rectangles. Midbody horizontal extent independently checks the182px authored width. Chat seam is measured separately acrossx250..1050, excluding catalogue. Exposed-chat bright bevel is one raster row inside its nominal outer edge; use it directly, retaining that1px residual within the predeclared2px tolerance. No chat-height inference from visible text lines. Collapsed context uses source-defined bottom inset16.",
+    "measurements": [
+      {
+        "label": "Traits before",
+        "source": "artifacts/job-trait-provider-20261106/live-reference-v4/03-traits.png",
+        "sha256": "a66776938857aea76744f512c61e239ba2f7b073c1145dc545e9bbe629057c04",
+        "measured_pane_half_open": [
+          16,
+          504,
+          198,
+          704
+        ],
+        "independent_chat_bevel_row": null,
+        "mode": "collapsed-chat-bottom",
+        "predicted_pane_half_open": [
+          16,
+          504,
+          198,
+          704
+        ],
+        "maximum_edge_error_logical_px": 0,
+        "passes_predeclared_2px": true
+      },
+      {
+        "label": "Traits after confirm",
+        "source": "artifacts/job-trait-provider-20261106/live-reference-v4/04-confirm.png",
+        "sha256": "c3989703ccca4236ed221b85c44a01881b0fcf0748561a1628566c44be015295",
+        "measured_pane_half_open": [
+          16,
+          480,
+          198,
+          680
+        ],
+        "independent_chat_bevel_row": 683,
+        "mode": "exposed-chat",
+        "predicted_pane_half_open": [
+          16,
+          481,
+          198,
+          681
+        ],
+        "maximum_edge_error_logical_px": 1,
+        "passes_predeclared_2px": true
+      },
+      {
+        "label": "Mount empty",
+        "source": "artifacts/abilities-category-transitions-20261106/08-mount-confirm.png",
+        "sha256": "493abc5ca5537824ecfb9d6464175ffab6abbd1f96b5a04ed53790d4de73227e",
+        "measured_pane_half_open": [
+          16,
+          504,
+          198,
+          704
+        ],
+        "independent_chat_bevel_row": null,
+        "mode": "collapsed-chat-bottom",
+        "predicted_pane_half_open": [
+          16,
+          504,
+          198,
+          704
+        ],
+        "maximum_edge_error_logical_px": 0,
+        "passes_predeclared_2px": true
+      },
+      {
+        "label": "Pet empty",
+        "source": "artifacts/abilities-category-transitions-20261106/11-pet-confirm.png",
+        "sha256": "c3545ffac224619414eb52e0b9f35ef87ecc977ed92f58d9d97ecfbccd543b26",
+        "measured_pane_half_open": [
+          16,
+          504,
+          198,
+          704
+        ],
+        "independent_chat_bevel_row": null,
+        "mode": "collapsed-chat-bottom",
+        "predicted_pane_half_open": [
+          16,
+          504,
+          198,
+          704
+        ],
+        "maximum_edge_error_logical_px": 0,
+        "passes_predeclared_2px": true
+      },
+      {
+        "label": "WS",
+        "source": "artifacts/feature-census-o16/04-list.png",
+        "sha256": "da0307c0b6521a875e9d2e908c5d1b64e273573cf33e24ab6e450b7e416d23c0",
+        "measured_pane_half_open": [
+          16,
+          368,
+          198,
+          568
+        ],
+        "independent_chat_bevel_row": 571,
+        "mode": "exposed-chat",
+        "predicted_pane_half_open": [
+          16,
+          369,
+          198,
+          569
+        ],
+        "maximum_edge_error_logical_px": 1,
+        "passes_predeclared_2px": true
+      },
+      {
+        "label": "Magic",
+        "source": "artifacts/feature-census-o4/04-white.png",
+        "sha256": "e982e10b910ecf62c8c224b684dad6f4d4ad81d60acb04573bb5658fac5adc90",
+        "measured_pane_half_open": [
+          16,
+          432,
+          198,
+          632
+        ],
+        "independent_chat_bevel_row": 635,
+        "mode": "exposed-chat",
+        "predicted_pane_half_open": [
+          16,
+          433,
+          198,
+          633
+        ],
+        "maximum_edge_error_logical_px": 1,
+        "passes_predeclared_2px": true
+      }
+    ],
+    "all_six_pass_predeclared_2px": true,
+    "maximum_edge_error_logical_px": 1,
+    "independence": "Catalogue candidates were retained as leads until named descriptor binding, original helper branches, authored dimensions and visual inspection identified the catalogue rectangles. Active chat bevels are measured separately across wide columns outside the catalogue. The one-pixel bevel residual is retained, not fitted away.",
+    "exposed_examples": "Independent bright chat bevel rows683,571,635 predict Traits-after,WS,Magic edges with1pixel residual. Their nominal outer chat edges are682,570,634. Collapsed examples use the source-defined bottom attachment and have0pixel residual.",
+    "limits": "Nominal chat bounds were not sampled internally during those captures. Context assignment combines original static exposure branches with retained visible frame presence. No color threshold alone is treated as authored proof."
+  },
+  "native_inventory": {
+    "files": {
+      "kuluu-render/src/hud/chat_panel.rs": "be9225561f130bd39a8b68f03d728e77422fa1a3cbe8b6fc5b04ea9e1283dc7c",
+      "kuluu-render/src/hud/mod.rs": "361793e8385dc4394e0adbf8646f27b7c29a021ad9e4cd2f7905cfc578608dbd"
+    },
+    "current_owner": "HudPlugin registers chat layout and update systems.",
+    "ChatPanelGroup": "Auto-sized flex parent for Social/Battle/Debug panels. Its final visible geometry follows children, tabs, layout mode, decay and visibility.",
+    "ChatArea": "Only horizontal and panel_height fields. panel_height is a height limit supplied to update_chat_panel, not a final rendered rectangle.",
+    "current_order": "Update: panel_column::layout_panel_column_system precedes apply_chat_layout, which precedes update_chat_panel. The latter writes actual child height and visibility. Final ComputedNode and UiGlobalTransform result from subsequent UI layout, not from ChatArea.",
+    "obstacles": "apply_chat_layout reads visible MainMenu and ColumnPanel computed bounds. A catalogue using either marker can change the chat region, which can then move the same catalogue. Existing obstacle reads in Update observe completed computed geometry, not proof of same-frame layout."
+  },
+  "proposed_one_way_contract": {
+    "classification": "Architectural proposal for later independent implementation, not existing native behavior or measured native acceptance.",
+    "producer": "The chat layout owner publishes a resolved logical ChatGeometry snapshot, including current viewport/scale context, exposure state, actual relevant chat bounds, collapsed fallback bottom, and a generation/revision. Include tabs/tools/input only according to an explicit owner-defined baseline contract.",
+    "consumer": "A feature-owned catalogue anchor reads that snapshot and authored pane dimensions. It applies the qualified above-top or collapsed-bottom attachment. It does not derive placement from ChatArea.panel_height, text line count or a copied absolute Y.",
+    "no_feedback": "Exclude catalogue-owned panels from the MainMenu/ColumnPanel obstacle input used to resolve chat geometry, even if they reuse panel styling. Catalogue placement must not mutate chat geometry, chat height or the obstacle set from which its own anchor was produced.",
+    "semantic_order": "Resolve chat content/exposure and final logical bounds \u2192 publish a revision-stable ChatGeometry \u2192 place catalogue \u2192 final presentation. A consumer of ComputedNode bounds must use an explicitly completed layout generation. Current Update ordering alone does not provide fresh same-frame computed bounds. A later implementation must choose and verify its scheduling; no implicit stale-frame acceptance is granted.",
+    "lifecycle": "Recompute on viewport/DPI/UI-scale, chat layout/settings, channel visibility, decay/expansion, tools/input and context changes. Clear or invalidate publication on absent chat owner, scene replacement or deactivation. Catalogue teardown releases its own focus/presentation; it does not resize or clear chat. Preserve an explicit collapsed versus unavailable state.",
+    "ownership_checks": "One chat geometry producer and one catalogue placement owner. Verify catalogue omission leaves chat unchanged; toggling catalogue cannot change published chat bounds. Verify chat expansion/decay and tab/input changes move only the dependent catalogue, without oscillation. Native implementation/paired screenshots and lifecycle checks remain separate."
+  },
+  "limitations": [
+    "Mount authored resource location unresolved; retained Mount body dimensions and descriptor/helper binding are qualified.",
+    "Alternate chat configuration/logwin2 remap and optional vertical context clamp are statically identified but not covered by the six frames.",
+    "Arbitrary viewport, DPI/UI-scale changes, live animated chat transitions and first-emitted timing remain unverified.",
+    "No root29.14 source/capture implementation files changed. No runtime/build/Git/resource lease or production source mutation in this task."
+  ],
+  "evidence": {
+    "lead_manifest": {
+      "path": "artifacts/catalogue-layout-20261106/candidate-pane-intervals.json",
+      "sha256": "ff302f91e8afeba8b0cfdd668881c67dc34dce97c42a7ed5dc0e02c21ddbccde"
+    },
+    "measurements": {
+      "path": "artifacts/catalogue-layout-research-20261106/measurements.json",
+      "sha256": "73a1b542a5533957b8e7c1d0533ae3bb9e29a3e90c4f6ef27b594210121e697e"
+    },
+    "native_inventory": {
+      "path": "artifacts/catalogue-layout-research-20261106/native-inventory.json",
+      "sha256": "12ac6c85287784b27d83cc0a785e04b2b90c9bf1c9ffbff66f4bce5307db7b5b"
+    },
+    "raw_proof_manifest": {
+      "path": "artifacts/catalogue-layout-research-20261106/evidence-manifest.json",
+      "sha256": "c2a7cc351328d942281b7e27e62ab001b7dd972490b43e49f0dbece990625dd2"
+    },
+    "raw_boundary": "Guest addresses, descriptor fields, binary layouts and disassembly remain in ignored research artifacts. Canonical statements are semantic."
+  }
+}
