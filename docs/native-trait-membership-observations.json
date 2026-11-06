@@ -1,0 +1,292 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.4",
+  "status": "Bounded native receipt observation reviewed and complete. No native Traits UI implementation or general mapping acceptance.",
+  "scope": "Match one native complete CommandData trait membership point against the recorded original Monk1 Martial Arts observation.",
+  "identity": {
+    "native_executable": "target/idx-check/debug/kuluu",
+    "native_executable_sha256": "49b384b1809387669891c3293a3812d21419d750790075085fedc87c837b6737",
+    "native_source_commit": "33d78f5",
+    "source_identity_basis": "Root supplied existing executable association; current executable hash independently checked. No build or source changes in this task.",
+    "game_version": "30261006_0",
+    "original_game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "server_images": {
+      "xi-trial-connect-1": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+      "xi-trial-world-1": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+      "xi-trial-map-1": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+      "xi-trial-search-1": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+      "xi-trial-database-1": "sha256:99c125f103f5d081ebbc9ffe064e63daf7f688ac33a5f7f29af2d7260a96debf"
+    },
+    "pid": 2639,
+    "driver": "trait-research-01a19adb",
+    "account_id": 1003,
+    "character_id": 6,
+    "character": "Readability"
+  },
+  "settings": {
+    "menu_profile": "baseline",
+    "graphics": {
+      "preset": "Minimum",
+      "shadow_map_size": 1024,
+      "shadow_cascade_count": 2,
+      "shadow_max_distance": 100.0,
+      "anti_aliasing": "Off",
+      "dlss_quality": "Auto",
+      "neural_uplift": false,
+      "nr_intensity": 1.01,
+      "nr_local_tone_strength": 1.0,
+      "nr_structure_strength": 1.0,
+      "dlss_menu_enabled": false,
+      "job_display": false,
+      "mob_hp_under": false,
+      "ignore_knockback_self": false,
+      "texture_filtering": "Vanilla",
+      "bloom_intensity": 0.0,
+      "volumetric_fog": false,
+      "fog_step_count": 32,
+      "draw_distance_scale": 0.5,
+      "vsync": true,
+      "vibration": true,
+      "fps_cap": 30,
+      "fov_deg": 57.49583,
+      "ui_scale": 1.0,
+      "camera_spring": true,
+      "camera_leash_yalms": 0.0,
+      "chat_layout": "Unified",
+      "debug_chat": false,
+      "dynamic_lights": "Off",
+      "shadowed_lights": 0,
+      "light_flicker": false,
+      "model_light_count": 4,
+      "character_render_path": "FfxiFaithful",
+      "realistic_character_lighting": false,
+      "faithful_shadow_receive": false,
+      "character_shadow_cast": false,
+      "zone_shadow_cast": false,
+      "depth_of_field": false,
+      "dof_aperture_f_stops": 2.8,
+      "zone_line_display": "Off",
+      "enhanced_actor_arrival": false,
+      "minimap_radar": "Vanilla",
+      "render_scale": 1.0,
+      "fullscreen": false,
+      "windowed_fullscreen": false
+    },
+    "logical_viewport": [
+      1280,
+      720
+    ],
+    "physical_capture": [
+      2560,
+      1440
+    ],
+    "isolated_home": "/tmp/kuluu-trait-membership-native-mnk1-home",
+    "audio": "Launcher default --mute; no --sound.",
+    "controller_limit": "SDL_GAMECONTROLLERCONFIG supplied. Its effect on native Bevy/Gilrs is unverified; no physical-controller isolation is claimed.",
+    "comparison_limit": "Minimum graphics at30FPS qualify receipt and genuine World only. No pixel, camera, lighting, timing or UI geometry comparison is claimed."
+  },
+  "fixture": {
+    "scenario": "GM0,unlockedMonk1,subjob0,idle in Northern San d\u2019Oria231. Same character/location and minimal setup as original V4.",
+    "fresh_preflight": "No client/compiler/9538listener/owned agent socket. Account1003offline, currentWAR1/mlvl1/MNK1 unlocked126. Actual local traits row23/job2/level1/rank1/mod173/value80/contentNULL/merit0 checked. Existing executable hash matched root-provided identity.",
+    "setup": "Only char_stats.mjob1\u21922 and removal of exact main OnionSword char_equip association(0,slot5,container0). All inventory rows/metadata, all level fields, EXP, GM and progression unchanged by setup. No chars fixture write.",
+    "scope": "Fresh31 DB table scopes plus38USER files sealed; both complete afterstates saved before independent restoration. Local server data qualifies a fixture and is not original-client eligibility authority."
+  },
+  "inputs": [
+    "Launch existing native executable with explicit Readability credentials path, isolated Minimum30FPS saved settings and baseline menu profile.",
+    "Wait zone-in flood drained and inventory/spell/complete CommandData receipts.",
+    "Capture and visually review genuine rendered World. No menu, movement, target, slash or action command submitted. Screenshot uses existing host diagnostic.",
+    "Request normal shutdown through existing native agent, retainPopen and reapexit0."
+  ],
+  "observed_native_receipts": {
+    "type": "command_data_updated",
+    "complete_receipt_count": 2,
+    "receipts": [
+      {
+        "type": "command_data_updated",
+        "weapon_skills": [],
+        "job_abilities": [
+          17
+        ],
+        "pet_abilities": [],
+        "traits": [
+          23
+        ],
+        "at": 3.3239357090205885
+      },
+      {
+        "type": "command_data_updated",
+        "weapon_skills": [],
+        "job_abilities": [
+          17
+        ],
+        "pet_abilities": [],
+        "traits": [
+          23
+        ],
+        "at": 4.481368584034499
+      }
+    ],
+    "job_info": [
+      {
+        "type": "job_info_updated",
+        "info": {
+          "mjob_no": 2,
+          "sjob_no": 0,
+          "unlocked": 126,
+          "sub_job_unlocked": false,
+          "job_levels": [
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "at": 3.8284449169877917
+      }
+    ],
+    "genuine_status": [
+      {
+        "type": "self_server_status",
+        "status": 0,
+        "mount_id": 0,
+        "at": 3.3239514590241015
+      },
+      {
+        "type": "self_server_status",
+        "status": 0,
+        "mount_id": 0,
+        "at": 3.8284507500356995
+      }
+    ],
+    "zone": [
+      {
+        "type": "zone_changed",
+        "from": null,
+        "to": 231,
+        "myroom": null,
+        "mog_zone_flag": false,
+        "at": 3.323819542012643
+      },
+      {
+        "type": "zone_changed",
+        "from": null,
+        "to": 231,
+        "myroom": null,
+        "mog_zone_flag": false,
+        "at": 3.323974333994556
+      }
+    ],
+    "interpretation": "Both complete source events contain raw Traits[23]. This is a raw source-membership observation, not a live relay snapshot, menu row, name lookup or source-loss policy claim."
+  },
+  "matched_original": {
+    "specification": {
+      "path": "docs/job-trait-provider-observations.json",
+      "sha256": "4704144928407f3ad9918257a875e0f840bf613758200324f78304b397ac8670"
+    },
+    "scenario": "positive_original_trial V4: same Monk1 character and minimal fixture.",
+    "original_reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_reference_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "original_ready_membership": [
+      1559
+    ],
+    "original_actual_list_ordinals": [
+      1559
+    ],
+    "visible_name": "Martial Arts",
+    "visible_help": "Increases speed of hand-to-hand attacks.",
+    "confirm_feedback": "Job traits are always active."
+  },
+  "bounded_semantic_contract": {
+    "supported_point": {
+      "native_raw_trait": 23,
+      "original_command_ordinal": 1559,
+      "name": "Martial Arts",
+      "help": "Increases speed of hand-to-hand attacks."
+    },
+    "conversion_scope": "For this matched positive point only, native raw23 corresponds to original command1559. Their arithmetic difference is1536; one fixture does not qualify applying that arithmetic to every native trait.",
+    "consumer_boundary": "A later independent semantic adapter may expose this qualified point to the independently selectable AbilityMenuPlugin. No production provider/menu owner changed in this observation.",
+    "tolerance": "Exact raw membership and qualified actor/job fixture; exact original name/help/confirm/cancel evidence reused. No pixel or timing threshold."
+  },
+  "limits": [
+    "No native Traits menu was opened. Native naming, help, confirm, cancel and layout fidelity remain separate.",
+    "No general raw-to-command conversion, other trait IDs, multirow ordering, ranks or all-job eligibility is established.",
+    "No source unavailable/known-empty/clear-versus-retain policy is inferred from this positive receipt.",
+    "No game action was submitted. Native client traffic and host screenshot diagnostic are not claimed absent.",
+    "The supplied SDL controller configuration is not proof of Bevy/Gilrs physical-controller isolation."
+  ],
+  "cleanup": {
+    "normal_shutdown": true,
+    "exit_code": 0,
+    "forced_signal": false,
+    "exact_pid_absent": true,
+    "key9538_listener_absent": true,
+    "owned_agent_inactive": true,
+    "account1003_offline": true,
+    "all31_DB_scopes_restored": true,
+    "all38_USER_bytes_mode_timestamps_restored": true,
+    "current_GM0_WAR1_MNK1_and_original_sword_association_verified": true,
+    "resource_release": "Explicitly released account/USER/GPU/runtime/executable/output to root after verification.",
+    "proof": {
+      "path": "artifacts/native-trait-membership-20261106/cleanup.json",
+      "sha256": "cd78f0cff7e14e5581b48af072d5ecc0f7916e6db8d202060f0e60c188cdee42"
+    }
+  },
+  "evidence": {
+    "provenance": {
+      "path": "artifacts/native-trait-membership-20261106/provenance.json",
+      "sha256": "6c1d329c73aa03f8877588a485662943b8c13c57c1e59d4faac1dc18312c6a2b"
+    },
+    "raw_events": {
+      "path": "artifacts/native-trait-membership-20261106/events.json",
+      "sha256": "d9d7d9fee826e285c7c68f1e71765aaf207088601067ab46b4d3bf3e25352bb7"
+    },
+    "world": {
+      "path": "artifacts/native-trait-membership-20261106/00-readability-world.png",
+      "sha256": "c9eb7e7e14c67ccc1a23d98160d8110c28687af6905fe813f31a1d2ed237da05"
+    },
+    "world_review": {
+      "path": "artifacts/native-trait-membership-20261106/world-reviewed",
+      "sha256": "f66393747043c5a33b2b3eb183d5df83dc56b73e1af781bd3e974d5d36079be2"
+    },
+    "effective_graphics": {
+      "path": "artifacts/native-trait-membership-20261106/effective-graphics.json",
+      "sha256": "ab6ae6a3f31f5c1b46af9e709da0fc3ee65c506e9a3764f735c2de255525e27d"
+    },
+    "fixture": {
+      "path": "artifacts/native-trait-membership-20261106/fixture.json",
+      "sha256": "3f847bed0329bb0c2d119b246e51addf952435ed6f571c880392faa9ff5fc015"
+    },
+    "driver": {
+      "path": "artifacts/native-trait-membership-20261106/driver.py",
+      "sha256": "19a22df3c2e755546a612c70797c193bb3cf993bb403785d550e3a9113e6cc14"
+    },
+    "wrapper": {
+      "path": "artifacts/native-trait-membership-20261106/run.py",
+      "sha256": "3f18b0b8305ce18d23a1c9ba36417a26acebbf8f77eff76fb892007e003ed1d8"
+    },
+    "manifest": {
+      "path": "artifacts/native-trait-membership-20261106/evidence-manifest.json",
+      "sha256": "4a6f6ce33bcd13f697d761c0e5cd6c8f8a7fcbd4040aa77b6a679c949e92631e"
+    }
+  }
+}
