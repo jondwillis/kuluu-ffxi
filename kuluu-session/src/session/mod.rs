@@ -2984,11 +2984,8 @@ async fn keepalive_loop(
 
     let mut shop_session = ShopSession::default();
 
-    // Per-spell recast expiry, tracked entirely client-side: LSB's 0x119 sends
-    // ability recasts only (RECAST_ABILITY), never magic, so the client owns
-    // spell-recast timing from the scraped base recastTime — as retail's client
-    // does. (Base recast doesn't model recast-down gear, so this can over-block
-    // a hasted caster; refine when recast-down is modeled.)
+    // This native throttle uses scraped base recastTime after a successful outgoing cast send.
+    // Received action durations and status-effect overrides currently leave this map unchanged.
     let mut spell_recast_until: std::collections::HashMap<u16, std::time::Instant> =
         std::collections::HashMap::new();
 
