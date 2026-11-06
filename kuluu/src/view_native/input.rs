@@ -1238,11 +1238,12 @@ pub fn dispatch_movement_system(
         let mut yaw_d = 0.0;
         let yaw_step = camera_orbit_yaw_rate_rad_per_sec(1.0, FOLLOW_ACTOR_FREE_RUN_DEFAULT, aim_rig)
             * time.delta_secs();
+        // The eye orbits toward +yaw, which turns the view left, as the reference's left arrow does.
         if camera_keys && bindings.pressed(Action::CameraYawLeft, keys) {
-            yaw_d -= yaw_step;
+            yaw_d += yaw_step;
         }
         if camera_keys && bindings.pressed(Action::CameraYawRight, keys) {
-            yaw_d += yaw_step;
+            yaw_d -= yaw_step;
         }
         yaw_d += pad_cam.x * yaw_step;
         if yaw_d != 0.0 {
@@ -4388,6 +4389,30 @@ mod tests {
             hold(&mut drive, key);
             assert_ne!(aim(&drive), before, "{key:?} turns a free camera");
         }
+    }
+
+    /// The reference's left arrow turns the view left, so the eye orbits toward +yaw
+    /// (`snapshot_chase_camera_system` places it at `(sin yaw, cos yaw)` from the anchor); the right arrow mirrors it.
+    #[test]
+    fn camera_arrows_turn_the_view_their_own_way() {
+        let mut drive = MoveDrive::new();
+        let turn = |drive: &mut MoveDrive, key: KeyCode| {
+            let before = drive.camera_yaw();
+            drive.press(key);
+            drive.tick();
+            drive.tick();
+            drive.release(key);
+            drive.tick();
+            drive.camera_yaw() - before
+        };
+        assert!(
+            turn(&mut drive, KeyCode::ArrowLeft) > 0.0,
+            "left turns the view left"
+        );
+        assert!(
+            turn(&mut drive, KeyCode::ArrowRight) < 0.0,
+            "right turns the view right"
+        );
     }
 
     #[test]
