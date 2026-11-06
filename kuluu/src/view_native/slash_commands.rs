@@ -392,11 +392,11 @@ const COMMANDS: &[(&str, &[Command])] = &[
             Command {
                 names: &["attack"],
                 set: CommandSet::Retail,
-                usage: "[name]",
+                usage: "[on|name]",
                 summary: "engage target (reactor goal)",
 
                 handler: |c| match resolve_action_target(
-                    c.rest,
+                    if c.rest == "on" { "" } else { c.rest },
                     c.entities,
                     c.self_pos,
                     c.current_target,
@@ -4663,6 +4663,61 @@ mod tests {
             }
             other => panic!("expected Engage, got {other:?}"),
         }
+    }
+
+    #[test]
+    fn attack_on_uses_current_target_instead_of_an_entity_named_on() {
+        let entities = vec![
+            ent(42, "Mob", EntityKind::Mob, 5.0, 0.0),
+            ent(7, "on", EntityKind::Mob, 1.0, 0.0),
+        ];
+        assert!(matches!(
+            parse_slash_t("/attack on", &entities, origin(), Some(42), None),
+            SlashOutcome::Command(AgentCommand::Engage { target_id: 42 })
+        ));
+        assert!(matches!(
+            parse_slash_t("/attack on", &entities, origin(), None, None),
+            SlashOutcome::SystemMessage(message) if message == "/attack: no target"
+        ));
+    }
+
+    #[test]
+    fn attack_other_arguments_keep_existing_native_name_resolution() {
+        let entities = vec![
+            ent(42, "Mob", EntityKind::Mob, 5.0, 0.0),
+            ent(7, "on", EntityKind::Mob, 1.0, 0.0),
+            ent(8, "off", EntityKind::Mob, 2.0, 0.0),
+            ent(9, "toggle", EntityKind::Mob, 3.0, 0.0),
+            ent(10, "on guard", EntityKind::Mob, 4.0, 0.0),
+        ];
+        for (input, expected) in [
+            ("/attack Mob", 42),
+            ("/attack On", 7),
+            ("/attack ON", 7),
+            ("/attack off", 8),
+            ("/attack toggle", 9),
+            ("/attack on guard", 10),
+        ] {
+            assert!(
+                matches!(
+                    parse_slash_t(input, &entities, origin(), Some(42), None),
+                    SlashOutcome::Command(AgentCommand::Engage { target_id }) if target_id == expected
+                ),
+                "{input}"
+            );
+        }
+    }
+
+    #[test]
+    fn attack_on_preserves_current_target_engage_prechecks() {
+        let entities = vec![
+            ent(42, "Bao Bat", EntityKind::Mob, 40.0, 0.0),
+            ent(7, "on", EntityKind::Mob, 1.0, 0.0),
+        ];
+        assert!(matches!(
+            parse_slash_t("/attack on", &entities, origin(), Some(42), None),
+            SlashOutcome::SystemMessage(message) if message == "Bao Bat is too far away."
+        ));
     }
 
     #[test]

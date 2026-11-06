@@ -1,0 +1,267 @@
+{
+  "schema_version": 1,
+  "issue": "kuluu-next-z45g",
+  "date": "2026-11-06",
+  "status": "Bounded lowercase /attack on parser route verified by unit regressions and V7 ordinary native engagement.",
+  "scope": "Only exact standalone lowercase on maps to the existing current-target resolver. Other arguments retain native name resolution.",
+  "reference": [
+    {
+      "path": "docs/combat-vitals-tp-cadence-observations.json",
+      "sha256": "d0a34a04565eaeb5e65340eb8c14089e40ee12a4749b768308cb4718938de54c",
+      "scenario": "O20: lowercase /attack on activates engagement against selected Tunnel Worm17186871.",
+      "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+      "original_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "scope": "Positive activation only; no successful hit or other attack grammar is inferred."
+    },
+    {
+      "path": "docs/combat-vitals-high-tp-observations.json",
+      "sha256": "da0897b598f9c8f3e6adbd3260ceb822d7d3f14ad1329123cf08d124952306be",
+      "scenario": "O21: lowercase /attack on activates engagement against selected Wild Rabbit17186863 at TP1000.",
+      "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+      "original_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "scope": "Positive activation only; no successful hit or other attack grammar is inferred."
+    }
+  ],
+  "implementation": {
+    "source": "kuluu/src/view_native/slash_commands.rs",
+    "source_sha256": "058fe97067721f5a1a194322b0bed794e71b938b1239439a3a50fab20c52a1a5",
+    "owner": "Existing builtin slash registry and semantic AgentCommand::Engage path; no new sender, packet owner, plugin, or input route.",
+    "grammar": "rest == \"on\" passes an empty argument to resolve_action_target; range/claim prechecks remain unchanged.",
+    "usage": "[on|name]",
+    "preserved_native_extensions": "Named targets, case variants, off, toggle and multiword names keep existing resolution. Their original-game provenance remains unverified.",
+    "deferred_architecture": [
+      "kuluu-next-7m8.30.1",
+      "kuluu-next-7m8.13"
+    ]
+  },
+  "source_identity": {
+    "checkpoint": {
+      "path": "artifacts/combat-vitals-presenter-20261106/checkpoint-6.json",
+      "sha256": "a5eb99eeb9ae15c32a5806978452407e4f570b9101c6998b5a65c2eb4484ae37"
+    },
+    "committed_base": "48cfeefc9193f17330205561b9d7fd466a9a7bd8",
+    "private_git_base": "9bda1165e383f6e31e27aa88f464d92262a66c74",
+    "binary_sha256": "c639261ada8d35834640f7e6056f3465d5911614a2b0b1cac3457c644ec41146",
+    "native_game_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "limit": "CP6 contains other presenter changes; this document scopes acceptance to the unchanged parser source hash."
+  },
+  "checks": {
+    "focused_attack": {
+      "native_pass": 12,
+      "renderer_filtered_pass": 11,
+      "log": {
+        "path": "artifacts/combat-vitals-presenter-20261106/check-logs/combat-panel-cp5-attack-tests.log",
+        "sha256": "8f660345ed08379c0127a1fa1e30c0cd06c4c19c0687907817c2d04fa8627537",
+        "summary": [
+          "    Finished `test` profile [optimized + debuginfo] target(s) in 30.51s",
+          "test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 963 filtered out; finished in 0.00s",
+          "test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 2010 filtered out; finished in 0.03s"
+        ]
+      }
+    },
+    "slash_regressions": {
+      "native_pass": 130,
+      "log": {
+        "path": "artifacts/combat-vitals-presenter-20261106/check-logs/combat-panel-cp5-slash-tests.log",
+        "sha256": "b50f71aa9690156f472cc4e72debf5ad234085d4fba663ecc0aa1ff6352e5e71",
+        "summary": [
+          "    Finished `test` profile [optimized + debuginfo] target(s) in 0.36s",
+          "test result: ok. 130 passed; 0 failed; 0 ignored; 0 measured; 845 filtered out; finished in 0.01s",
+          "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2021 filtered out; finished in 0.00s"
+        ]
+      }
+    },
+    "full_cp6": {
+      "native_pass": 975,
+      "renderer_pass": 2008,
+      "renderer_ignored": 14,
+      "log": {
+        "path": "artifacts/combat-vitals-presenter-20261106/check-logs/combat-panel-cp6-tests.log",
+        "sha256": "e049a77b55f9b5db9ea17f94915621969b7de2a3bdcbd5a907683af46c37f1d5",
+        "summary": [
+          "    Finished `test` profile [optimized + debuginfo] target(s) in 2m 04s",
+          "test result: ok. 975 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.11s",
+          "test result: ok. 2008 passed; 0 failed; 14 ignored; 0 measured; 0 filtered out; finished in 1.83s"
+        ]
+      }
+    },
+    "production_clippy": {
+      "status": "pass",
+      "log": {
+        "path": "artifacts/combat-vitals-presenter-20261106/check-logs/combat-panel-cp6-clippy.log",
+        "sha256": "ed420cab60ecef2eb095ff6de4ff5a63253d5b02063fc47cd588127836a5b19a",
+        "summary": [
+          "    Finished `dev` profile [optimized + debuginfo] target(s) in 18.81s"
+        ]
+      }
+    },
+    "native_build": {
+      "status": "pass",
+      "log": {
+        "path": "artifacts/combat-vitals-presenter-20261106/check-logs/combat-panel-cp6-build.log",
+        "sha256": "ce1680a94ec04e290e60b9744f6750c215e37e2a4774ae7f41ddd1221cdd242f",
+        "summary": [
+          "    Finished `dev` profile [optimized + debuginfo] target(s) in 1m 24s"
+        ]
+      }
+    },
+    "parser_regressions": [
+      "Current target42 wins over a closer distinct entity7 named on.",
+      "Missing current target does not fall back to the entity named on; this preserves native no-target handling, without original text provenance.",
+      "On, ON, off, toggle, named and multiword arguments preserve native name resolution.",
+      "The selected current target still receives the existing range rejection."
+    ],
+    "command_count_scope": "The handler returns one Engage outcome through its existing path. Runtime events show one activation sequence; wire submission count was not separately instrumented."
+  },
+  "native_v7": {
+    "directory": "artifacts/combat-vitals-presenter-20261106/native-engaged-rabbit-v7",
+    "pid": 51306,
+    "account": 1003,
+    "character": 6,
+    "name": "Readability",
+    "zone": 100,
+    "configuration": {
+      "menu_profile": "baseline",
+      "graphics_record": {
+        "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-rabbit-v7/effective-graphics.json",
+        "sha256": "ab6ae6a3f31f5c1b46af9e709da0fc3ee65c506e9a3764f735c2de255525e27d"
+      },
+      "logical_viewport": [
+        1280,
+        720
+      ],
+      "physical_capture": [
+        2560,
+        1440
+      ],
+      "render_scale": 1.0,
+      "requested_fps_cap": 30
+    },
+    "preparation": "Ordinary /target Wild Rabbit, existing native Dev target diagnostic with CPU-only OCR, lock-on and bounded ordinary movement. No direct agent game action.",
+    "selected_id": 17186863,
+    "selected_range_before_attack": 24.550444402475275,
+    "selected_id_readbacks": [
+      {
+        "id": 17186863,
+        "frame": "02a-initial-target-id.png",
+        "ocr": "02a-initial-target-id-ocr.json",
+        "at": 14.051137708011083,
+        "provenance": "Existing native Dev diagnostic; CPU-only local OCR. No original diagnostic counterpart claimed."
+      },
+      {
+        "id": 17186863,
+        "frame": "02b-qualified-target-id.png",
+        "ocr": "02b-qualified-target-id-ocr.json",
+        "at": 22.440137874975335,
+        "provenance": "Existing native Dev diagnostic; CPU-only local OCR. No original diagnostic counterpart claimed."
+      }
+    ],
+    "ordinary_command": "/attack on",
+    "activation_events_zero_based": [
+      {
+        "index": 397,
+        "type": "reactor_goal_changed",
+        "goal": {
+          "kind": "engaging",
+          "target_id": 17186863,
+          "attack_issued": false
+        },
+        "at": 23.30208416597452
+      },
+      {
+        "index": 398,
+        "type": "target_changed",
+        "target_id": 17186863,
+        "at": 23.33185533300275
+      },
+      {
+        "index": 399,
+        "type": "reactor_goal_changed",
+        "goal": {
+          "kind": "engaged",
+          "target_id": 17186863,
+          "attack_issued": true
+        },
+        "at": 23.331879707984626
+      },
+      {
+        "index": 403,
+        "type": "self_server_status",
+        "status": 1,
+        "mount_id": 0,
+        "at": 23.590093458013143
+      }
+    ],
+    "result": "The same target reaches Engaging then Engaged, followed by authoritative self status1. Screenshot03 shows drawn weapon and upper-left34/0/0.",
+    "followup": "Settled04 and one-Escape05 require status1. They support the parent presence slice, without closing Commands/help coexistence.",
+    "feedback": "The server reports The Wild Rabbit is out of range. This is accepted engagement, not evidence of a successful attack hit.",
+    "artifacts": [
+      {
+        "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-rabbit-v7/provenance.json",
+        "sha256": "4ba0b015ffd25fb498e46bd4f3db2b454938df8f171cd435710e358b59a433df"
+      },
+      {
+        "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-rabbit-v7/steps.json",
+        "sha256": "4cc131e1cad5700c6e7806f81548683aca7bcb47e94278b9e9b3da37d4e0c2dd"
+      },
+      {
+        "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-rabbit-v7/requests.jsonl",
+        "sha256": "b75e4728044aa38c704212af2ceccea733262bfb87abd9b9187f839862c64150"
+      },
+      {
+        "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-rabbit-v7/events.json",
+        "sha256": "3fb8188aefb08e7e35284aeb9eb3ef4a6cf6fddc5664508d6a809eb4c75ba14c"
+      },
+      {
+        "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-rabbit-v7/02a-initial-target-id.png",
+        "sha256": "7057cd2ac6ca4141b4e00dc9e3fb846457e3f72b0f0c738747164b923e1c79d6"
+      },
+      {
+        "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-rabbit-v7/02a-initial-target-id-ocr.json",
+        "sha256": "307bebff0d9bbda4c33e3d8b89d2df2862eef0c3d1beae99cf510d4693b4cd76"
+      },
+      {
+        "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-rabbit-v7/02b-qualified-target-id.png",
+        "sha256": "4674be213068aead9eef465e7d10d11827d31b81bdcf8b2f0f20775e607de4a5"
+      },
+      {
+        "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-rabbit-v7/02b-qualified-target-id-ocr.json",
+        "sha256": "4e7bcc67935c1301a35bfa42dc1f8507dcdf02c43e2d3959becfa2c4f26c92cb"
+      },
+      {
+        "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-rabbit-v7/03-attack-on.png",
+        "sha256": "2f8657bae647f0d28102bf349e99a6575f9765ba338304131c5ad45f5325fe22"
+      },
+      {
+        "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-rabbit-v7/04-engaged-settled.png",
+        "sha256": "58bd4fdd0d6ff4ee795b3f084497d3c7959d1298cbc0548b76072d95f2f85652"
+      },
+      {
+        "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-rabbit-v7/05-engaged-escape.png",
+        "sha256": "3cb45790fde0e6808fa1eabbacb3fa1f15812b9609ed2ae9c5b882263e18d598"
+      },
+      {
+        "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-rabbit-v7/cleanup.json",
+        "sha256": "8ef6ec52e9a0047e1b9dd543489c09a2cefd3f42e2643bcc59aa4e6771900a5a"
+      }
+    ],
+    "cleanup": {
+      "normal_exit": 0,
+      "exact_pid_absent": true,
+      "account_offline": true,
+      "database_scopes_equal": 31,
+      "user_files_restored": 38,
+      "errors": [],
+      "verification": "Offline review rechecked31-table snapshot equality and38 recorded USER content hashes; cleanup records metadata restoration."
+    }
+  },
+  "limits": [
+    "O20 and O21 independently establish the positive command. They cover different targets and TP contexts; V7 matches positive targeting/engagement semantics only.",
+    "The earlier failed native trial did not independently establish current-target eligibility and is not used as live success evidence.",
+    "No original casefolding, off/toggle, name-target extension, refusal text, range formula, combat hit, or timing parity is claimed.",
+    "Native Dev diagnostic and OCR are verification aids, not original-game interfaces. Actor positions follow snapshot lifetime rather than an arbitrary event-age expiry.",
+    "Native baseline configuration and source identities are recorded; matching one DLL hash does not prove complete installation or rendering provenance.",
+    "Commands/help coexistence, final panel rendering fidelity, high-TP timing and lifecycle remain open on the parent.",
+    "This record scopes acceptance to the parser correction; separately tracked presentation and architectural acceptance remains open."
+  ]
+}
