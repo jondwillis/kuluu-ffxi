@@ -553,6 +553,7 @@
     "docs/casting-time-rendered-trials.json",
     "docs/casting-time-dense-render-observations.json"
   ],
+  "treasure_evidence": "docs/feature-census-treasure.json",
   "october_weapon_skill": {"source": "docs/feature-census-ability-names.json", "section": "october_fast_blade", "scope": "Populated Fast Blade at zero TP, out-of-battle menu and slash refusal, and return cursor."},
   "october_trust": "docs/feature-census-october-trust.json"
 }

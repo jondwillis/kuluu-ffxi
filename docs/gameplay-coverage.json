@@ -243,7 +243,7 @@
     {
       "id": "loot-recovery",
       "area": "Treasure, death, Raise and recovery",
-      "native_implementation": "Treasure lot/pass commands/HUD and death/Home Point/Raise/Tractor paths exist.",
+      "native_implementation": "Treasure session commands and a display panel exist. Player input for lot/pass needs verification. Death/Home Point/Raise/Tractor paths exist.",
       "recorded_evidence": "Both clients recovered to 34 HP after victory. The reference awarded a seal. The native fight produced no observed inventory change.",
       "evidence_paths": [
         "kuluu-session/src/state.rs",

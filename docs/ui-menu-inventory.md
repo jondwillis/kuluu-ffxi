@@ -135,7 +135,7 @@ Do not count a visible row as a working capability.
 | Compass, clock, weather | `compass.rs`, `vana_clock.rs`, `weather_icon.rs` | Reference frames show compact lower-left widgets. Native minimap/clock composition differs. `7m8.20/.22`. |
 | Nameplates and indicators | nameplate modules; target indicators | Shared data and selectable presentation: `7m8.18`, `7m8.12`. Font/texture provenance matters. |
 | Casting Time | Optional native `cast_bar.rs` | The October baseline displays a compact upper-left gauge during Cure. Native baseline appearance and lifecycle need paired verification. See [Cure observations](feature-census-october-cure.json). |
-| Treasure pool | `treasure_pool.rs` | Native lot/pass surface exists; full reference interaction coverage is unverified here. |
+| Treasure pool | `treasure_pool.rs` | Panel displays lot/pass state. Session commands exist. Player input and paired party behavior still require verification. |
 | Zone flash and event stage | `zone_flash.rs`, `stage_bar.rs`, cutscene modules | Native presentation exists; lifecycle and suppression ownership: `7m8.25`. |
 | Hover cards and diagnostics | `entity_hover_card.rs`, `diagnostics.rs`, debug panels | Explicit native extensions. `7m8.19` separates diagnostics from shared providers. |
 | Performance/entity/target lists | native HUD modules | Host diagnostics; optional omission must preserve session, targeting, and rendering. `7m8.19`. |

@@ -1,0 +1,56 @@
+{
+  "batch": "L1",
+  "owner": "kuluu-next-7m8.9.16",
+  "september_solo_award": {
+    "identity": "G6, September Readability/Wild Rabbit. See identity-verification-postrun.json and docs/solo-combat-loop-observations.json.",
+    "evidence_root": "artifacts/gameplay-breadth-20261105/G6-reference",
+    "sha256": {
+      "identity-verification-postrun.json": "a376cfc4bc00dd4bdc1c704d75e246e012e66a8ebaed14fabe50d37d9b718261",
+      "effective-settings.json": "a2bf37baf2c8acfcc61e17371034e0344bb9467b6373ac6114bb3ab2c00b2e9e",
+      "final-trace.json": "073d6ab8d149037bf3252ce50c04b08a6f73dc91d1be721392f9000774a95cf8",
+      "13-outcome.png": "b2bf62fb7d8b8a47923d5778e4144f2a15cce929dc35039d873f9b99d8c87cd8",
+      "13-outcome.json": "dc00a27c45469c7defac9ee0c26a4bb4ecef1027683715ffd551ae30ba4c1da7",
+      "19-obtained-seal.png": "0d824d030e13eace1936c781365ec9c3e148299b2cf2285366ed2ace5bf45629",
+      "post-victory-db.tsv": "bd1e6ec8d74656c3e418babca65100ad2a78baf79ae9d6c5d31adfcc4ae68dde"
+    },
+    "trace": {
+      "captured_packets": 1869,
+      "dropped": 0,
+      "observer_frame": 9088,
+      "inbound_order_hex": [
+        "0x29",
+        "0x2d",
+        "0x61",
+        "0xd2",
+        "0x20",
+        "0x1d",
+        "0xd3",
+        "0xe"
+      ],
+      "inventory": {
+        "item": 1126,
+        "bag": 0,
+        "slot": 7,
+        "quantity": 1
+      }
+    },
+    "observed": "Find and obtain chat appear consecutively after victory. The item update occurs between trophy list and solution in the same observer frame. Items subsequently shows the seal.",
+    "limits": "The trophy packets retain opcode and length only. No outgoing 0x041 or 0x042 appears during this trace. A solo award cannot establish party selection, lot values or timing."
+  },
+  "october_original_help_candidates": {
+    "file": "ROM/165/75.DAT",
+    "file_id": 55651,
+    "sha256": "9a9e84766a959ca2d5641d06f8b12aeeab8be7c8babf74bf31d958ad46139fec",
+    "method": "Use the variable-length October help decoder documented in docs/feature-census-menu-data.json. Candidate indices are zero-based.",
+    "decisions": {
+      "27,28": "Distribute versus acquire pooled treasure.",
+      "300,301,302": "Cast lots on an item, or forfeit. Help 302 explicitly permits passing after casting lots.",
+      "389,392,401,403,404": "Inspect or set distribution, pool items for lots, or select a representative.",
+      "922": "Relinquish rights on all spoils for which the player has yet to cast lots."
+    },
+    "limits": "These are original help meanings. Their controls, availability, confirmation and visible results require executable trials."
+  },
+  "native_boundary": "The HUD draws nonempty pool rows with personal lot/pass and winner state. The session accepts TreasureLot and TreasurePass. Source search found no native player-input constructor for either command.",
+  "party_trial": "Reserve two separate accounts on one server. Capture each member’s initial pool, same item and slot. Lot with A, then pass with A. Let B receive it. Compare chat, personal status, winner, inventory and cleared slot. Test bulk relinquishment with multiple undecided slots separately.",
+  "acceptance": "Match item and slot identity, available controls, enabled state, decision order, recipient and quantity exactly. Record random rolls as observations. A later timing trial must predeclare its sampling interval."
+}
