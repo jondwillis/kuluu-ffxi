@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-z1zj.5",
+  "scope": "Original pulse-update ownership and one measured October baseline callback scenario.",
+  "identity": {
+    "original_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "diagnostic_executable_sha256": "6729e51b58df75f4fa4e0567da5692eb54815cda37c2e87b4e95056f043b25b6",
+    "build_inputs_sha256": "c16e47c4848b4076bfc32b177b6396bf1859ed2acec5e6c9ebe91c88d269ed6b",
+    "settings": "Baseline; all36 recorded effective getters agree between O19 and O20. Requested divisor2;1280x720; original fonts, empty replacements, control adapter only, no autoload.",
+    "character": "Readability WAR1 GM0 field fixture",
+    "zone": "West Ronfaure100",
+    "target": "Tunnel Worm17186871, index55; sampled distance25.7597. Actual retained evidence corrects the earlier Rabbit planning description.",
+    "proof": "artifacts/combat-vitals-pulse-cadence-audit/measured-proof.json",
+    "proof_sha256": "48eda0e81143011268652fc2301015ad8c0dbf24cee7ec30457f6856c0e4ef44"
+  },
+  "original_contract": {
+    "ownership": "One shared panel controller is created by the original UI factory. It supplies distinct setup, pulse-update and paint callbacks. The original shared-controller teardown invokes its destructor and clears the owner reference.",
+    "setup": "Setup resolves the label/fill resources and panel geometry, then resets remembered TP to0. It does not directly write phase or direction in this callback. The mapping from ordinary engage/reopen transitions to setup invocations is not established here.",
+    "update_admission": "The original UI pass walks the active-node list. Each returned node receives one update callback on this traversal only when two node-state gates are clear and both handler and its attached node exist. The semantic names of those two gates are unresolved. Do not label them pause or hide by assumption.",
+    "focus_argument": "Dispatcher supplies a focused/nonfocused flag. The TP callback does not read that argument.",
+    "per_update_timebase": "The TP callback performs one existing multiplicative phase step per admitted callback. It reads no elapsed-time value and applies no delta-time multiplier. It does not call the separate generic game-tick helpers seen in neighboring timer controllers.",
+    "provider_absent": "If the self-vitals provider is absent, the callback returns without updating pulse state or remembered TP.",
+    "low_tp": "Below1000 TP, the update freezes phase and direction while updating remembered TP. Callback invocation can continue while phase remains constant. Do not infer callback inactivity from a static low-TP bar.",
+    "entry": "When remembered TP is below1000 and current TP is at least1000, the next admitted update initializes phase1 and increasing direction without a multiplicative step on that entry.",
+    "high_tp": "Subsequent admitted updates above threshold use the already specified multiply/turnaround/packed-alpha contract. Crossing2000/3000 while already above1000 does not reset the pulse.",
+    "paint_order": "On the identified main UI path, the update/input traversal is called before a separate paint traversal. The paint traversal visits nine layers and admits a node only in its matching layer. Further callback-draw gates can suppress painting independently from update admission.",
+    "paint_purity": "The TP paint callback reads the stored pulse tint and draws the existing TP layers. It does not advance phase. Paint can return early when the self-vitals provider is absent.",
+    "lifetime_limit": "Controller destruction at shared UI teardown is verified. Closing, hiding, disengaging, reopening, zoning or losing focus is not proved to destroy/reset this controller. Setup is a separate reset boundary. Keep these mappings open."
+  },
+  "scenario": {
+    "input": "Recorded ordinary /attack on for a selected distant Tunnel Worm. This establishes the admitted engagement UI/callback scenario, not a successful attack hit.",
+    "rendered_witness": "01-engaged-visible.png shows drawn weapon, Commands battle choices including Switch Target and Disengage, upper-left HP34 MP0 TP0, and selected Tunnel Worm.",
+    "state_samples": "All40 retained sampled player states keep HP34 MP0 TP0 and identical position.38 show status1/playermo; first2 show status0/empty menu.",
+    "feedback": "Saved chat includes Unable to see the Tunnel Worm. No hit, damage, TP gain or high-TP mutation was established.",
+    "clock_limit": "The callback trace uses CLOCK_MONOTONIC. Polling relative seconds are separate samples; no unrecorded cross-clock calibration is inferred."
+  },
+  "counts": {
+    "present_calls": 293,
+    "setup_calls": 1,
+    "update_calls": 276,
+    "paint_calls": 264,
+    "destructor_calls": 0,
+    "paired_spans": 834,
+    "event_records": 1668,
+    "one_thread": true,
+    "one_opaque_instance_generation": true,
+    "errors": "All inflight, overflow, dropped-event/call, clock-error and thread-error fields are0; all entry/return pairs validate."
+  },
+  "ordering": [
+    "All541 selected callback spans begin after the preceding D3D8 Present return and end before the next Present entry.",
+    "There are292 complete consecutive Present-entry intervals. Sixteen initial intervals have no selected callback.",
+    "One interval has setup then update. The next11 intervals have update only. The final264 intervals have update then paint.",
+    "Exactly one update occurs in each of the276 callback-bearing complete intervals. Twelve updates occur before the first paint.",
+    "In every painted interval, the same controller completes update before entering paint. No paint occurs without that interval update.",
+    "No observed callback nests inside D3D8 Present or crosses the next Present entry. This is a measured relationship for this scenario only."
+  ],
+  "timing": {
+    "measurement": "CLOCK_MONOTONIC timestamps from the opt-in callback/Present observer. Entry and return records are paired.",
+    "update_gap_median_ms": 34.16,
+    "paint_gap_median_ms": 34.169,
+    "painted_plateau_complete_intervals": 264,
+    "painted_plateau_duration_seconds": 9.032814,
+    "plateau_entries_per_measured_second": 29.22677252,
+    "boundary": "Initial and final partial Present intervals are excluded. These values describe this instrumented run only.",
+    "overhead": "The observer adds mutex and timestamp operations. Host load was not isolated. No universal 30/60 Hz or latency tolerance follows."
+  },
+  "inactive_controls": "Town idle, Commands and self-action full windows each recorded 293 Presents and zero selected callbacks. Present-only mode leaves callbacks unobserved.",
+  "native_design": {
+    "step_semantics": "Use the separate original-backed per-update arithmetic unchanged. This measurement proves callback scheduling while low TP keeps the visible pulse static; it does not dynamically validate high-TP phase mutation.",
+    "ownership": "A selected CombatVitalsPresentationPlugin owns one semantic pulse driver and stored phase/tint. Order vitals reconciliation, admitted callback-equivalent pulse steps, then paint. Painting consumes state and must not itself advance phase.",
+    "important_startup_behavior": "A driver advancing only when paint occurs would omit12 observed startup updates. Preserve update admission independently from paint; unobserved visibility gates remain open.",
+    "profile_selection": "Keep baseline/enhanced PluginGroup composition and exclusive ownership. Match the verified baseline scenario before extending the driver to other pacing profiles.",
+    "acceptance": "For this scenario, exact per-admitted-interval update counts and update-before-paint order apply. Use measured intervals with declared instrumentation; retain existing2-code RGB acceptance independently. No native implementation or rendered parity is established by this counter."
+  },
+  "acceptance": "Require exact admitted update counts and update-before-paint ordering for the matched scenario. Keep the separate two-code RGB tolerance.",
+  "limits": [
+    "No successful disengage/reengage or second steady capture completed. A state row labeled after-disengage still reports status1/playermo and cannot prove reset.",
+    "No controller destruction or new generation appears within the trace. Ordinary close/hide/zone/pause/teardown mappings remain open.",
+    "No other divisor, uncapped mode, monitor refresh, host load, original Windows runtime or enhanced profile was measured.",
+    "Generated profile live_verified flags remain false. Baseline qualification uses matching retained launch arguments and separate36 effective getter captures; this desk audit did not query live settings.",
+    "No high-TP phase values, direction, packed-alpha mutations or pulse pixels were captured by this ECX-only counter.",
+    "The diagnostic counts selected indirect calls only. It neither changes guest state nor proves every possible direct call route is covered.",
+    "HP/MP/TP preservation is sampled and visible; this is not a byte-for-byte claim about all gameplay/account state."
+  ],
+  "cleanup": "O19 and O20 each exited normally. All 31 guarded database scopes and 38 USER hashes were restored. Resources were released.",
+  "provenance": {
+    "artifacts/combat-vitals-pulse-cadence-audit/semantic-handoff.json": "479d73d5919b0d5c629c15eedea1f4f222ec3fbcfde2fe81465f484793d8f589",
+    "artifacts/combat-vitals-pulse-cadence-audit/research-provenance.json": "e12401b26a4d0d462872d594e9a87d35ca760834eef15fa04fba976d17238b0b",
+    "artifacts/combat-vitals-pulse-cadence-audit/measured-handoff.json": "3b7bf2ad5afb738a5c9b2413b6cff9980ddb03805f881f31d6baf638b863ef9c",
+    "artifacts/combat-vitals-pulse-cadence-audit/measured-proof.json": "48eda0e81143011268652fc2301015ad8c0dbf24cee7ec30457f6856c0e4ef44",
+    "artifacts/combat-vitals-pulse-cadence-audit/reviewed/manifest.json": "3a19fc0f0278466881a7ce32fcbec4bc3be2aa27a3285c53afe4450e60d64d86",
+    "artifacts/feature-census-o19/identity.json": "165c42311bef97dd273e7ee5d0985f817c69cf44e403a69253891214fb5990c5",
+    "artifacts/feature-census-o20/identity.json": "367115bf22f288cdfe61eec33511e7e29c95a320e7b30c46f2703d175001c003",
+    "artifacts/feature-census-o20/01-engaged.jsonl": "f656fa6b63f7f71330adcf76de065389d7feb392d421db9b88e463764e174e1c",
+    "artifacts/feature-census-o20/01-engaged-visible.png": "37182ec4e157b192e54c5d8b449695b4bf486c87102b4518f7aaa14965d09655"
+  },
+  "native_status": "Clock implementation and matched high-TP rendering remain open on the parent."
+}

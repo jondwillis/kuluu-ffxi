@@ -929,6 +929,15 @@
       "semantic_sha256": "3e076e62cf82214786fa9f4db56b9f085707a6a8b529137db2c3a2986d3d3db2"
     },
     "plugin_direction": "Use a reusable original numeric-art provider through CombatVitalsPresentationPlugin and its renderer adapter. Add the proven source-alpha-over material explicitly. Preserve digit order, overlapping geometry and spacing. Keep one provider and presentation owner through baseline/enhanced PluginGroups. Missing required art or pipeline disables the whole owned panel. Separate general stack-count and bundled-text policies.",
-    "native_status": "Numeric-provider implementation and matched native glyph rendering remain open."
+    "native_status": "Numeric-provider implementation and matched native glyph rendering remain open.",
+    "additional_zero_witness": {
+      "frame": "artifacts/feature-census-o20/01-engaged-visible.png",
+      "sha256": "37182ec4e157b192e54c5d8b449695b4bf486c87102b4518f7aaa14965d09655",
+      "visible": "Upper-left HP34, MP0 and TP0 in the same October baseline. This adds a visible standalone-zero witness, without new per-glyph draw or pixel measurements."
+    }
+  },
+  "october_tp_callback_cadence": {
+    "specification": "docs/combat-vitals-tp-cadence-observations.json",
+    "scope": "Original per-callback step ownership and measured O20 baseline update/paint/Present mapping. Other pacing and high-TP mutation remain unmeasured."
   }
 }
