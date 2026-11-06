@@ -1,6 +1,9 @@
 use bevy::prelude::*;
 use ffxi_proto::decode::animation;
 use kuluu_render::hud::combat_vitals::{CombatResource, CombatTp, CombatVitals, CombatVitalsFrame};
+use kuluu_render::hud::combat_vitals_driver::{
+    CombatVitalsPulseDriverSet, CombatVitalsUpdateInput,
+};
 use kuluu_render::SceneState;
 use kuluu_snapshot::{ReactorGoal, SceneSnapshot, Stage};
 
@@ -14,19 +17,48 @@ pub struct CombatVitalsProjectionSet;
 impl Plugin for CombatVitalsProjectionPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<CombatVitalsFrame>()
+            .init_resource::<CombatVitalsUpdateInput>()
             .configure_sets(
                 Update,
-                CombatVitalsProjectionSet.after(EngagedActionMenuSet::Finalize),
+                CombatVitalsProjectionSet
+                    .after(EngagedActionMenuSet::Finalize)
+                    .before(CombatVitalsPulseDriverSet),
             )
             .add_systems(Update, project.in_set(CombatVitalsProjectionSet));
     }
 }
 
-fn project(scene: Option<Res<SceneState>>, mut frame: ResMut<CombatVitalsFrame>) {
+fn project(
+    scene: Option<Res<SceneState>>,
+    mut frame: ResMut<CombatVitalsFrame>,
+    mut update: ResMut<CombatVitalsUpdateInput>,
+) {
     let next = scene.as_ref().and_then(|scene| resolved(&scene.snapshot));
+    let available_tp = scene
+        .as_ref()
+        .and_then(|scene| provider_tp(&scene.snapshot));
+    let next_update = CombatVitalsUpdateInput {
+        available_tp,
+        admitted: next.is_some(),
+    };
+    if *update != next_update {
+        *update = next_update;
+    }
     if frame.0 != next {
         frame.0 = next;
     }
+}
+
+fn provider_tp(snapshot: &SceneSnapshot) -> Option<CombatTp> {
+    if snapshot.stage != Stage::InZone || !snapshot.self_vitals_ready {
+        return None;
+    }
+    let self_id = snapshot.self_char_id.filter(|id| *id != 0)?;
+    snapshot
+        .party
+        .iter()
+        .find(|member| member.id == self_id)
+        .map(|member| CombatTp::new(member.tp))
 }
 
 fn resolved(snapshot: &SceneSnapshot) -> Option<CombatVitals> {
@@ -274,6 +306,64 @@ mod tests {
         );
         app.update();
         assert!(app.world().resource::<CombatVitalsFrame>().0.is_some());
+    }
+
+    #[test]
+    fn provider_availability_survives_unqualified_context_but_not_source_loss() {
+        let mut app = app();
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.current_goal = None;
+            scene.snapshot.self_server_status = animation::NONE;
+        }
+        app.update();
+        assert_eq!(app.world().resource::<CombatVitalsFrame>().0, None);
+        assert_eq!(
+            *app.world().resource::<CombatVitalsUpdateInput>(),
+            CombatVitalsUpdateInput {
+                available_tp: Some(CombatTp::new(390)),
+                admitted: false,
+            }
+        );
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_vitals_ready = false;
+        app.update();
+        assert_eq!(
+            *app.world().resource::<CombatVitalsUpdateInput>(),
+            CombatVitalsUpdateInput::default()
+        );
+    }
+
+    #[test]
+    fn driver_consumes_current_qualified_projection_once_per_update() {
+        use kuluu_render::hud::combat_vitals_driver::{
+            CombatVitalsPulseDriverPlugin, CombatVitalsPulseFrame,
+        };
+        let mut app = app();
+        app.add_plugins(CombatVitalsPulseDriverPlugin);
+        app.world_mut().resource_mut::<SceneState>().snapshot.party[0].tp = 1000;
+        app.update();
+        assert_eq!(
+            *app.world().resource::<CombatVitalsPulseFrame>(),
+            CombatVitalsPulseFrame {
+                alpha: 0,
+                admitted_updates: 1,
+                provider_updates: 1,
+            }
+        );
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_server_status = animation::NONE;
+        app.update();
+        assert_eq!(
+            app.world()
+                .resource::<CombatVitalsPulseFrame>()
+                .admitted_updates,
+            1
+        );
     }
 
     #[test]

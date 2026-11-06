@@ -1,0 +1,346 @@
+{
+  "schema_version": 1,
+  "issue": "kuluu-next-z1zj",
+  "date": "2026-11-06",
+  "status": "Initial TP-zero ordinary Attack presence, Commands/help coexistence, and one-Escape preservation verified. Broader acceptance remains separate.",
+  "scope": "Initial passive upper-left HP/MP/TP presentation through ordinary Attack and one engaged Escape.",
+  "reference": {
+    "specifications": [
+      {
+        "path": "docs/combat-vitals-observations.json",
+        "sha256": "46119d15ff02874ef88c911efaebe082c00e2968834a738b3387d058b948957e"
+      },
+      {
+        "path": "docs/solo-combat-loop-observations.json",
+        "sha256": "a3af183dc3be29d4186fe9f7b9e3db8859d82ecacf0855b259d87213a143f7f9"
+      },
+      {
+        "path": "docs/combat-vitals-tp-cadence-observations.json",
+        "sha256": "d0a34a04565eaeb5e65340eb8c14089e40ee12a4749b768308cb4718938de54c"
+      },
+      {
+        "path": "docs/combat-vitals-high-tp-observations.json",
+        "sha256": "da0897b598f9c8f3e6adbd3260ceb822d7d3f14ad1329123cf08d124952306be"
+      }
+    ],
+    "sections": [
+      "G6 ordinary Enter/Attack, combat context, and single Escape",
+      "october_painter_contract",
+      "october_hp_mp_style_contract",
+      "october_tp_style_contract",
+      "october_battle_numerals"
+    ],
+    "baseline_presence_identity": {
+      "character": "Readability",
+      "char_id": 6,
+      "account_id": 1003,
+      "scenario": "G6 original WAR1/GM0/gear; temporary West Ronfaure100 pose(-186.333,-50.709,193.006),rot131; all char6 gameplay tables snapshotted",
+      "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+      "game_DLL_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+      "binary_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+      "baseline": "See profile.json and effective-settings.json at 1280x720."
+    },
+    "october_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "build_limit": "G6 presence uses the September build. October art/arithmetic contracts have separate identities; no cross-build pixel equivalence is inferred.",
+    "baseline_result": "The recorded ordinary Attack route shows upper-left HP/MP/TP, selected Switch Target and exact help. One engaged Escape retains that context."
+  },
+  "source_identity": {
+    "checkpoint": {
+      "path": "artifacts/combat-vitals-presenter-20261106/checkpoint-6.json",
+      "sha256": "a5eb99eeb9ae15c32a5806978452407e4f570b9101c6998b5a65c2eb4484ae37"
+    },
+    "committed_base": "48cfeefc9193f17330205561b9d7fd466a9a7bd8",
+    "private_git_base": "9bda1165e383f6e31e27aa88f464d92262a66c74",
+    "presenter_and_integration_sha256": {
+      "kuluu-render/src/hud/combat_vitals_presentation.rs": "1f676fdac6794c7fb53d650238c33002260816a9bc7562665057a2e73064731b",
+      "kuluu-render/src/hud/combat_vitals_driver.rs": "71e7fd419c33da6b15ff94bda6287154b93e0adae55837ae8990eba87e4263d4",
+      "kuluu-render/src/hud/combat_vitals.rs": "cd28adb0f150548b82db0cc74fece899c0dbc206650d80c3e41a62b0fe08e35d",
+      "kuluu-render/src/hud/mod.rs": "361793e8385dc4394e0adbf8646f27b7c29a021ad9e4cd2f7905cfc578608dbd",
+      "kuluu-render/src/original_numeric_art.rs": "0704ce30e7eeeeb30fe0c646a2d1a1f062ec968dfa349a83a24a28a2a4164bc0",
+      "kuluu-render/src/combat_vitals_panel_gate.rs": "37c7de855c03f28239c9f58e8b49f8f9c06d7a4dbb6e0e0e95e7e343f3a21228",
+      "kuluu/src/view_native/text_input/provider_menu.rs": "29390dfe317b7d5bd0e600ac828bc384ce620751fbd0b26a88cf7a9fb82de46b",
+      "kuluu/src/view_native/text_input/combat_vitals.rs": "d87b81ffb1a5b145cf1b56b30738ff7519862ea671f203d6fb9446a039b278e0"
+    },
+    "dependency_identity": "The checkpoint manifest identifies all Rust, Cargo and shader inputs, including byte-space and atlas dependencies.",
+    "binary_sha256": "c639261ada8d35834640f7e6056f3465d5911614a2b0b1cac3457c644ec41146",
+    "game_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "scope_limit": "All claims below cover frozen CP6 and this binary. Later edits require affected checks again."
+  },
+  "architecture": {
+    "composition": "NativeCommandMenuPlugins selects independent projection, pulse driver, byte-space adapter, numeric art, whole-panel gate, and presenter plugins.",
+    "semantic_projection": "InZone, self_vitals_ready, nonzero present self, authoritative ATTACK and nonzero Engaged goal qualify the visible frame. Current HP/MP/TP and supplied percentages remain authoritative.",
+    "driver": "Provider TP availability is separate from admitted context. One qualified native Update precedes presentation; absent providers preserve controller state.",
+    "counter_limit": "admitted_updates counts admissions, including missing-provider cases. provider_updates counts arithmetic calls, including low TP. Neither is a phase-step counter.",
+    "paint_independence": "Painting consumes stored alpha and does not advance it. Host-only root/art/GPU loss does not gate admitted updates.",
+    "owners": "The presenter owns one passive root, no input or commands. Solo/party, target HUD, menu input, engagement and shared help retain their existing owners.",
+    "ordering": "Engagement Finalize precedes projection, then pulse driver, then presentation. Numeric-art preparation precedes presentation; chrome and layout follow.",
+    "surface": "Root(16,48),128x44 logical units; fractional content geometry compensates the shared one-pixel frame border. Shared PLAIN chrome is bounded reuse.",
+    "painter_order": "HP opaque, MP opaque, optional original labels/tracks, original HP/MP/TP numerals, then additive TP base and overlay.",
+    "geometry": "Fill origin(25,8/18/28),64*fraction by6, unchanged full-sheet UVs; numeral right anchors(123,7/17/27).",
+    "source_coherence": "Source Arc/epoch and numeric revision qualify the surface. matches_source rejects replacement between preparation and presentation.",
+    "gate": "Every emitted numeral and positive-area byte-space fill belongs in required_quads. Current target dependency failure suppresses the complete candidate surface while warming.",
+    "passive_contract": "All descendants inherit visibility, disable picking and retain fractional layout; the gate owns root visibility.",
+    "lifecycle": "Values and target changes retain the root; source/self/zone identity changes rebuild it. Missing mandatory providers or frame remove the owned surface.",
+    "optional_labels": "Original framesus8 labels/tracks are optional. No bundled-text substitute or deeper asset-readiness claim is introduced."
+  },
+  "checks": {
+    "full_cpu": {
+      "native_pass": 975,
+      "renderer_pass": 2008,
+      "renderer_ignored": 14,
+      "log": {
+        "path": "artifacts/combat-vitals-presenter-20261106/check-logs/combat-panel-cp6-tests.log",
+        "sha256": "e049a77b55f9b5db9ea17f94915621969b7de2a3bdcbd5a907683af46c37f1d5",
+        "summary": [
+          "    Finished `test` profile [optimized + debuginfo] target(s) in 2m 04s",
+          "test result: ok. 975 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.11s",
+          "test result: ok. 2008 passed; 0 failed; 14 ignored; 0 measured; 0 filtered out; finished in 1.83s"
+        ]
+      }
+    },
+    "manual_asset_test": {
+      "pass": 1,
+      "test": "hud::combat_vitals_presentation::tests::original_assets_build_complete_ordered_candidate_and_reject_a_source_race",
+      "log": {
+        "path": "artifacts/combat-vitals-presenter-20261106/check-logs/combat-panel-cp6-assets.log",
+        "sha256": "543acc3a9bd21909c53f91b6c08ce1fcf7d15c3984ad4c61e651feb89daaab44",
+        "summary": [
+          "    Finished `test` profile [optimized + debuginfo] target(s) in 0.82s",
+          "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 975 filtered out; finished in 0.00s",
+          "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2021 filtered out; finished in 0.07s"
+        ]
+      }
+    },
+    "production_clippy": {
+      "status": "pass",
+      "log": {
+        "path": "artifacts/combat-vitals-presenter-20261106/check-logs/combat-panel-cp6-clippy.log",
+        "sha256": "ed420cab60ecef2eb095ff6de4ff5a63253d5b02063fc47cd588127836a5b19a",
+        "summary": [
+          "    Finished `dev` profile [optimized + debuginfo] target(s) in 18.81s"
+        ]
+      }
+    },
+    "native_build": {
+      "status": "pass",
+      "log": {
+        "path": "artifacts/combat-vitals-presenter-20261106/check-logs/combat-panel-cp6-build.log",
+        "sha256": "ce1680a94ec04e290e60b9744f6750c215e37e2a4774ae7f41ddd1221cdd242f",
+        "summary": [
+          "    Finished `dev` profile [optimized + debuginfo] target(s) in 1m 24s"
+        ]
+      }
+    },
+    "covered_contracts": [
+      "Baseline/enhanced group selection and independently omitted projection, driver, gate and presenter preserve unrelated input/menu ownership.",
+      "Missing mandatory providers remove an existing surface; omitted presenter creates no surface.",
+      "Painter order, supplied percentages, exact fractional widths/UVs, zero values and TP layer ordering are tested.",
+      "Source replacement invalidates gauge/labels; replacement after numeric preparation is rejected atomically.",
+      "Target/value changes retain root identity; source/numeric identity changes rebuild it.",
+      "Pulse-only updates retain entities and required draw membership while changing only the animated base tint.",
+      "Passive descendants preserve gate visibility ownership and correct properties on chrome children."
+    ],
+    "separate_prerequisite_records": [
+      {
+        "path": "docs/combat-vitals-core-verification.json",
+        "sha256": "eb6f21c7ab54fc9b1eacc27a4cd3a8417508e5e3245647d74e33058a86fbafd5"
+      },
+      {
+        "path": "docs/combat-vitals-byte-space-verification.json",
+        "sha256": "17cb2856782bdb7ef04b576a2a8e708c1029aead6e0ee79f0971d8c4b3463854"
+      },
+      {
+        "path": "docs/combat-vitals-panel-gate-verification.json",
+        "sha256": "1e6b86fbf8c1f68fb6398bb40a74deb7daf48075dda49eb8932eb1787eea4ce7"
+      },
+      {
+        "path": "docs/original-numeric-art-verification.json",
+        "sha256": "a62121eabb613374a0f2ae32063b5af05406e5ed65729dc0c2d154d5b2ef595f"
+      }
+    ],
+    "review": "Focused source and authored-comment reviews found no material defect. Structural tests do not establish rendered fidelity."
+  },
+  "native_v9": {
+    "directory": "artifacts/combat-vitals-presenter-20261106/native-engaged-menu-v9",
+    "pid": 67825,
+    "character": {
+      "account": 1003,
+      "character": 6,
+      "name": "Readability"
+    },
+    "zone": 100,
+    "target_id": 17186863,
+    "prepared_range": 24.36415015185609,
+    "menu_profile": "baseline",
+    "logical_viewport": [
+      1280,
+      720
+    ],
+    "physical_capture": [
+      2560,
+      1440
+    ],
+    "graphics": {
+      "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-menu-v9/effective-graphics.json",
+      "sha256": "ab6ae6a3f31f5c1b46af9e709da0fc3ee65c506e9a3764f735c2de255525e27d"
+    },
+    "render_scale": 1.0,
+    "requested_fps_cap": 30,
+    "runner_installation": "2026-11-06T11:39:46.957366Z  INFO kuluu_render::byte_space_ui: Byte-space UI runners installed core_2d=true core_3d=true",
+    "preparation": "Ordinary target command, existing native Dev diagnostic plus CPU-only OCR, lock-on and bounded normal movement. No direct agent game actions.",
+    "input_route": [
+      "Enter opens the idle action context",
+      "Enter activates its Attack row",
+      "No-input settled capture05 requires authoritative status1",
+      "One Escape capture06 also requires status1"
+    ],
+    "activation_events_zero_based": [
+      {
+        "index": 728,
+        "type": "reactor_goal_changed",
+        "goal": {
+          "kind": "engaging",
+          "target_id": 17186863,
+          "attack_issued": false
+        },
+        "at": 31.785069249977823
+      },
+      {
+        "index": 729,
+        "type": "target_changed",
+        "target_id": 17186863,
+        "at": 31.941943166952115
+      },
+      {
+        "index": 730,
+        "type": "reactor_goal_changed",
+        "goal": {
+          "kind": "engaged",
+          "target_id": 17186863,
+          "attack_issued": true
+        },
+        "at": 31.94194824999431
+      },
+      {
+        "index": 732,
+        "type": "party_member_updated",
+        "member": {
+          "id": 6,
+          "act_index": 1024,
+          "name": null,
+          "hp": 34,
+          "mp": 0,
+          "tp": 0,
+          "hp_pct": 100,
+          "mp_pct": 0,
+          "zone_no": 0,
+          "main_job": 1,
+          "main_job_lv": 1,
+          "sub_job": 0,
+          "sub_job_lv": 0,
+          "is_party_leader": false,
+          "is_alliance_leader": false,
+          "party_no": 3,
+          "in_mog_house": false
+        },
+        "at": 32.40443608397618
+      },
+      {
+        "index": 735,
+        "type": "self_server_status",
+        "status": 1,
+        "mount_id": 0,
+        "at": 32.404447833949234
+      }
+    ],
+    "visual_review": {
+      "method": "Independent offline inspection of both saved full frames; no new client/GPU execution.",
+      "05_no_input_settled": "Upper-left HP/MP/TP values are 34/0/0. Commands selects Switch Target, with exact help: Select a target to auto-attack. Solo and Wild Rabbit target remain visible.",
+      "06_one_escape": "The same panel values, selected Switch Target, exact help, Solo and target persist after one Escape, with authoritative status1 still the latest recorded status.",
+      "scope": "Exact settled presence, values, selection/help and one-Escape result. No image similarity, edge, glyph or timing tolerance is asserted."
+    },
+    "state_limit": "Server feedback reports Wild Rabbit out of range. Accepted engagement does not establish a successful hit or combat formula.",
+    "evidence": [
+      {
+        "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-menu-v9/provenance.json",
+        "sha256": "19e0152c83e95fdb64dab4b6d8ec97062ff2f662d15573c056dd66d2eb59e283"
+      },
+      {
+        "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-menu-v9/steps.json",
+        "sha256": "94dcb83353f4ac83cfabad81db6ee29d8492c6de2a9ee14bdd7b257ab67a451b"
+      },
+      {
+        "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-menu-v9/requests.jsonl",
+        "sha256": "edbb6b1f81eeff950d43a76bde79f01e7a41a04537a0270a3e522db5c5f06048"
+      },
+      {
+        "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-menu-v9/events.json",
+        "sha256": "735fa2c6d8d05604a6ffd12b3048e88c2a367c94a66fc5cdaca8e2b7fff4db8b"
+      },
+      {
+        "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-menu-v9/02b-qualified-target-id.png",
+        "sha256": "db8209ac6ce797916686941146093d708766f0f5a14bd4a9a94166252d81c7ce"
+      },
+      {
+        "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-menu-v9/02b-qualified-target-id-ocr.json",
+        "sha256": "de257b51a0b5c3fced5d06d1275e0c3b7843b889bb5595250d6d0b6ffaf5d49e"
+      },
+      {
+        "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-menu-v9/03-idle-action-menu.png",
+        "sha256": "33766329393d120af137b53e76942a721bb9d70710c5ef1603dbd7ba85111cec"
+      },
+      {
+        "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-menu-v9/04-attack-menu-submit.png",
+        "sha256": "f0176ed78eeb556b7167b17827acd70d313aba05b4a8572726ffd163888be60f"
+      },
+      {
+        "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-menu-v9/05-engaged-menu-settled.png",
+        "sha256": "090bd7808c5c0a671580e50f6971952765b234f7b426c66a3b7a51abcfa3fe9c"
+      },
+      {
+        "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-menu-v9/06-engaged-menu-escape.png",
+        "sha256": "731fb564f1912a46e9c14077c420b29d295a937bcb95415e25042ef2af4bb937"
+      },
+      {
+        "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-menu-v9/cleanup.json",
+        "sha256": "ace3bad3033a6e038f26c753912a35635d6c9e685d1cb82166fdefdceb9f9e49"
+      }
+    ],
+    "harness": {
+      "driver_sha256": "96fe2cbfa956291c68211d548e554269b42b7230929bc165916470a1086fcdbe",
+      "wrapper_sha256": "d67929a18223e6476bb75346ca4afd788d04d90761d4661b77155631e0f20318",
+      "archive": "artifacts/combat-vitals-presenter-20261106/native-engaged-menu-v9/harness"
+    },
+    "cleanup": {
+      "normal_exit": 0,
+      "exact_pid_absent": true,
+      "account_offline": true,
+      "database_scopes_equal": 31,
+      "user_files_restored": 38,
+      "complete": true,
+      "errors": [],
+      "offline_recheck": "Saved snapshots of all 31 database scopes match. All 38 restored USER content hashes match their sealed manifest; wrapper records mode/atime/mtime verification."
+    }
+  },
+  "native_v7_slash": {
+    "record": {
+      "path": "docs/attack-on-verification.json",
+      "sha256": "9bb1aeff11ea5489148b177cf2e7589040304f3d8cbb641dab237768f1f64aa2"
+    },
+    "result": "Same CP6 binary; ordinary lowercase /attack on accepted the selected target and displayed34/0/0 through one Escape.",
+    "gap": "Commands/help were absent on that direct slash route. Discovery tracks that separate route/coexistence gap; V9 does not erase it."
+  },
+  "limits": [
+    "No 0.9 pixel-similarity acceptance or full chrome fidelity is claimed. Shared procedural chrome and optional label materials need separate pixel acceptance.",
+    "V9 verifies TP0 only. Native high-TP admission/Present pairing, animated tint/pixels and cadence remain unverified.",
+    "Reengage/reopen, target/zone/controller resets, defeat/disengage lifetime, modal coexistence, repeated Escape and other pacing profiles remain outside this live slice.",
+    "Trust/pet/party branches and full Commands menu equivalence remain separate; this record covers selected action/help and panel coexistence only.",
+    "Source identity and native baseline configuration do not prove complete installation, original Windows, display, or enhancement parity.",
+    "Host diagnostic/OCR and offscreen screenshot controls have no claimed original UI counterpart.",
+    "The presenter and driver emit no commands by design; runtime command/packet counts were not independently instrumented in this panel trial."
+  ],
+  "followups": [
+    "kuluu-next-mt6g: native high-TP admission, Present pairing, pixels and broader lifecycle verification.",
+    "Separate slash-route Commands/help auto-open mismatch is being deduplicated by discovery."
+  ]
+}

@@ -10,6 +10,8 @@ pub mod chat_panel;
 pub mod check_view;
 pub mod chrome;
 pub mod combat_vitals;
+pub mod combat_vitals_driver;
+pub mod combat_vitals_presentation;
 pub mod command_menu;
 pub mod compass;
 pub mod death_prompt;

@@ -23,9 +23,11 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add(NativeProviderMenuInputPlugin)
             .add(super::engaged_action_menu::EngagedActionMenuPlugin)
             .add(super::combat_vitals::CombatVitalsProjectionPlugin)
+            .add(kuluu_render::hud::combat_vitals_driver::CombatVitalsPulseDriverPlugin)
             .add(kuluu_render::byte_space_ui::ByteSpaceUiPlugin)
             .add(kuluu_render::original_numeric_art::OriginalNumericArtPlugin)
             .add(CombatVitalsPanelGatePlugin)
+            .add(kuluu_render::hud::combat_vitals_presentation::CombatVitalsPresentationPlugin)
             .add(kuluu_render::hud::view_house::StoragePointerTimingPlugin)
             .add(
                 kuluu_render::hud::view_house::ViewHousePresentationPlugin::new(OnEnter(
@@ -885,7 +887,7 @@ mod tests {
         use kuluu_render::hud::command_menu::{CommandMenuModelPlugin, CommandMenuProfile};
         use kuluu_render::hud::menu_navigation::MenuNavigationPlugin;
         for profile in [CommandMenuProfile::Baseline, CommandMenuProfile::Enhanced] {
-            for omitted in 0..6 {
+            for omitted in 0..8 {
                 let mut app = App::new();
                 app.add_plugins(StatesPlugin)
                     .init_state::<crate::view_native::AppPhase>()
@@ -909,7 +911,21 @@ mod tests {
                 if omitted == 5 {
                     group = group.disable::<kuluu_render::original_numeric_art::OriginalNumericArtPlugin>();
                 }
+                if omitted == 6 {
+                    group = group.disable::<kuluu_render::hud::combat_vitals_driver::CombatVitalsPulseDriverPlugin>();
+                }
+                if omitted == 7 {
+                    group = group.disable::<kuluu_render::hud::combat_vitals_presentation::CombatVitalsPresentationPlugin>();
+                }
                 app.add_plugins(group);
+                assert_eq!(
+                    app.is_plugin_added::<kuluu_render::hud::combat_vitals_presentation::CombatVitalsPresentationPlugin>(),
+                    omitted != 7
+                );
+                assert_eq!(
+                    app.world().contains_resource::<kuluu_render::hud::combat_vitals_driver::CombatVitalsPulseFrame>(),
+                    omitted != 6
+                );
                 assert_eq!(
                     app.world().contains_resource::<kuluu_render::original_numeric_art::OriginalNumericArt>(),
                     omitted != 5
@@ -934,7 +950,7 @@ mod tests {
                     .resource::<kuluu_render::hud::menu::DynamicMenu>();
                 assert_eq!(
                     dynamic.root_provider_route(12).is_some(),
-                    omitted == 0 || omitted == 3 || omitted == 4 || omitted == 5
+                    omitted == 0 || omitted == 3 || omitted == 4 || omitted == 5 || omitted == 6 || omitted == 7
                 );
                 assert_eq!(
                     kuluu_render::hud::menu::entry_label(MenuKind::Root, 8, dynamic),

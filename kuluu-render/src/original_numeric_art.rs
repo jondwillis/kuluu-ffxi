@@ -76,6 +76,14 @@ impl OriginalNumericArt {
         self.revision
     }
 
+    /// Rejects cached art when the selected source changed after asset preparation.
+    pub fn matches_source(&self, root: &UiElementDatRoot) -> bool {
+        match (self.source.as_ref(), root.0.as_ref()) {
+            (Some(previous), Some(current)) => Arc::ptr_eq(previous, current),
+            _ => false,
+        }
+    }
+
     /// Emits no fallback. Each returned quad belongs in the complete panel's required draw list.
     pub fn emit(&self, value: u32, right_anchor: Vec2) -> Option<Vec<NumericArtDraw>> {
         let glyphs = self.glyphs.as_ref()?;
@@ -299,6 +307,9 @@ mod tests {
         let mut art = OriginalNumericArt::default();
         art.sync_source(Some(&source));
         let revision = art.revision();
+        assert!(art.matches_source(&UiElementDatRoot(Some(source.clone()))));
+        assert!(!art.matches_source(&UiElementDatRoot(Some(replacement.clone()))));
+        assert!(!art.matches_source(&UiElementDatRoot(None)));
         art.glyphs = Some(vec![glyph(true)]);
         art.sync_source(Some(&source));
         assert!(art.is_ready());
@@ -309,6 +320,7 @@ mod tests {
         art.glyphs = Some(vec![glyph(true)]);
         art.sync_source(None);
         assert!(!art.is_ready());
+        assert!(!art.matches_source(&UiElementDatRoot(Some(source.clone()))));
         assert_eq!(art.revision(), revision + 2);
         let mut app = App::new();
         app.add_plugins(OriginalNumericArtPlugin);
