@@ -1,15 +1,9 @@
 //! Paired command text from the exact English resources identified by the A2 observations.
 
-use std::path::PathBuf;
-
-use sha2::{Digest, Sha256};
-
 use crate::archive::DatRoot;
-use crate::key_item_text::{
-    read_u32_le, KeyItemTextError, ENTRY_COUNT_OFFSET, ENTRY_SIZE_OFFSET, HEADER_SIZE_OFFSET,
-    INDEX_SIZE_OFFSET,
-};
-use crate::menu_text::{parse_menu_text, MenuTextTable};
+use crate::menu_text::MenuTextTable;
+use crate::qualified_text::{qualified_table, read_resource, ResourceSpec};
+pub use crate::qualified_text::QualifiedTextError as CommandTextError;
 
 pub const COMMAND_NAMES_FILE_ID: u32 = 55701;
 pub const COMMAND_HELP_FILE_ID: u32 = 55733;
@@ -32,111 +26,26 @@ pub struct OriginalCommandTextTable {
     help: MenuTextTable,
 }
 
-#[derive(Debug, thiserror::Error)]
-pub enum CommandTextError {
-    #[error("cannot resolve command text file ID {file_id}: {source}")]
-    Resolve {
-        file_id: u32,
-        #[source]
-        source: crate::DatError,
-    },
-    #[error("cannot read command text file ID {file_id} at {}: {source}", path.display())]
-    Read {
-        file_id: u32,
-        path: PathBuf,
-        #[source]
-        source: std::io::Error,
-    },
-    #[error("command text file ID {file_id} has unqualified SHA256 {sha256}")]
-    WrongResource { file_id: u32, sha256: String },
-    #[error("command text file ID {file_id} has an unsupported fixed-row shape")]
-    Shape { file_id: u32 },
-    #[error("cannot decode command text file ID {file_id}: {source}")]
-    Parse {
-        file_id: u32,
-        #[source]
-        source: KeyItemTextError,
-    },
-}
-
-#[derive(Clone, Copy)]
-struct ResourceSpec<'a> {
-    file_id: u32,
-    sha256: &'a str,
-    stride: usize,
-    count: usize,
-}
-
 // Resource identity qualifies only these assets, independent of the install's profile name.
 const RESOURCES: [ResourceSpec<'static>; 2] = [
     ResourceSpec {
         file_id: COMMAND_NAMES_FILE_ID,
         sha256: "8cdddf5a38b7393b9fc5e02672a10bca5f1eedec1a15764d18c80be811732e3c",
-        stride: 80,
+        stride: Some(80),
         count: COMMAND_TEXT_ENTRY_COUNT,
     },
     ResourceSpec {
         file_id: COMMAND_HELP_FILE_ID,
         sha256: "9acff14604595107645c72975685f8de724d7295ee00af21dafbc3672b7f7d39",
-        stride: 256,
+        stride: Some(256),
         count: COMMAND_TEXT_ENTRY_COUNT,
     },
 ];
 
-fn digest(bytes: &[u8]) -> String {
-    Sha256::digest(bytes)
-        .iter()
-        .map(|byte| format!("{byte:02x}"))
-        .collect()
-}
-
-fn qualified_table(
-    bytes: &[u8],
-    spec: ResourceSpec<'_>,
-) -> Result<MenuTextTable, CommandTextError> {
-    let sha256 = digest(bytes);
-    if sha256 != spec.sha256 {
-        return Err(CommandTextError::WrongResource {
-            file_id: spec.file_id,
-            sha256,
-        });
-    }
-    let header = read_u32_le(bytes, HEADER_SIZE_OFFSET).map(|v| v as usize);
-    let fixed_size = spec
-        .count
-        .checked_mul(spec.stride)
-        .and_then(|size| header.and_then(|header| header.checked_add(size)));
-    if header != Some(0x40)
-        || read_u32_le(bytes, INDEX_SIZE_OFFSET) != Some(0)
-        || read_u32_le(bytes, ENTRY_SIZE_OFFSET).map(|v| v as usize) != Some(spec.stride)
-        || read_u32_le(bytes, ENTRY_COUNT_OFFSET).map(|v| v as usize) != Some(spec.count)
-        || fixed_size != Some(bytes.len())
-    {
-        return Err(CommandTextError::Shape {
-            file_id: spec.file_id,
-        });
-    }
-    parse_menu_text(bytes).map_err(|source| CommandTextError::Parse {
-        file_id: spec.file_id,
-        source,
-    })
-}
-
 impl OriginalCommandTextTable {
     pub fn open(root: &DatRoot) -> Result<Self, CommandTextError> {
-        let read = |file_id| {
-            let location = root
-                .resolve(file_id)
-                .map_err(|source| CommandTextError::Resolve { file_id, source })?;
-            let path = location.path_under(root);
-            std::fs::read(&path).map_err(|source| CommandTextError::Read {
-                file_id,
-                path,
-                source,
-            })
-        };
-        let names = read(COMMAND_NAMES_FILE_ID)?;
-        let help = read(COMMAND_HELP_FILE_ID)?;
+        let names = read_resource(root, COMMAND_NAMES_FILE_ID)?;
+        let help = read_resource(root, COMMAND_HELP_FILE_ID)?;
         Self::from_bytes(&names, &help)
     }
 
@@ -180,7 +89,8 @@ impl OriginalCommandTextTable {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::key_item_text::MAGIC;
+    use crate::key_item_text::{MAGIC, HEADER_SIZE_OFFSET, ENTRY_SIZE_OFFSET, ENTRY_COUNT_OFFSET};
+    use crate::qualified_text::digest;
 
     fn fixed_table(texts: &[&str], stride: usize) -> Vec<u8> {
         let mut bytes = vec![0; 0x40];
@@ -215,7 +125,7 @@ mod tests {
         ResourceSpec {
             sha256: &spec.0,
             count: spec.1,
-            stride: spec.2,
+            stride: Some(spec.2),
             file_id: spec.3,
         }
     }

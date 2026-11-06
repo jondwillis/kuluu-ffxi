@@ -18,6 +18,7 @@ pub mod celestial_particles;
 pub mod character_shadow;
 pub mod combat_stance;
 pub mod command_text;
+pub mod spell_catalog;
 pub mod components;
 pub mod cursor;
 pub mod cutscene;

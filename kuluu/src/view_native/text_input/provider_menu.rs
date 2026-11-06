@@ -21,6 +21,7 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add_group(kuluu_render::hud::command_menu::CommandMenuPlugins)
             .add_group(kuluu_render::journal_metadata::JournalMetadataPlugins)
             .add_group(kuluu_render::command_text::OriginalCommandTextPlugins)
+            .add_group(kuluu_render::spell_catalog::OriginalSpellCatalogPlugins)
             .add(NativeProviderMenuInputPlugin)
             .add(super::engaged_action_menu::EngagedActionMenuPlugin)
             .add(super::combat_vitals::CombatVitalsProjectionPlugin)
@@ -1069,7 +1070,7 @@ mod tests {
         use kuluu_render::hud::command_menu::{CommandMenuModelPlugin, CommandMenuProfile};
         use kuluu_render::hud::menu_navigation::MenuNavigationPlugin;
         for profile in [CommandMenuProfile::Baseline, CommandMenuProfile::Enhanced] {
-            for omitted in 0..9 {
+            for omitted in 0..10 {
                 let mut app = App::new();
                 app.add_plugins(StatesPlugin)
                     .init_state::<crate::view_native::AppPhase>()
@@ -1102,7 +1103,14 @@ mod tests {
                 if omitted == 8 {
                     group = group.disable::<kuluu_render::command_text::OriginalCommandTextPlugin>();
                 }
+                if omitted == 9 {
+                    group = group.disable::<kuluu_render::spell_catalog::OriginalSpellCatalogPlugin>();
+                }
                 app.add_plugins(group);
+                assert_eq!(
+                    app.world().contains_resource::<kuluu_render::spell_catalog::OriginalSpellCatalog>(),
+                    omitted != 9
+                );
                 assert_eq!(
                     app.world().contains_resource::<kuluu_render::command_text::OriginalCommandText>(),
                     omitted != 8
@@ -1139,7 +1147,7 @@ mod tests {
                     .resource::<kuluu_render::hud::menu::DynamicMenu>();
                 assert_eq!(
                     dynamic.root_provider_route(12).is_some(),
-                    omitted == 0 || omitted == 3 || omitted == 4 || omitted == 5 || omitted == 6 || omitted == 7 || omitted == 8
+                    omitted == 0 || omitted == 3 || omitted == 4 || omitted == 5 || omitted == 6 || omitted == 7 || omitted == 8 || omitted == 9
                 );
                 assert_eq!(
                     kuluu_render::hud::menu::entry_label(MenuKind::Root, 8, dynamic),

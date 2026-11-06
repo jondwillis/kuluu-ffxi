@@ -6,6 +6,8 @@ pub mod bone;
 pub mod camera;
 pub mod chunk;
 pub mod command_text;
+mod qualified_text;
+pub mod spell_catalog;
 pub mod cib;
 pub mod client_profile;
 pub mod d3m;

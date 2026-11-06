@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.13",
+  "status": "Passive original spell resource boundary verified",
+  "classification": "Host DAT resource adapter and cache; no game-visible category or cast-policy change",
+  "specifications": [
+    "docs/magic-category-provider-observations.json",
+    "docs/root-magic-list-observations.json"
+  ],
+  "source_manifest": "artifacts/spell-catalog-resource-20261106/checkpoint-1.json",
+  "contract": {
+    "source": "Exact original metadata81,names55702,help55734 hashes. Paired1024textslots and1023metadata-backedIDs1..1023. Asset provenance only, not whole-build compatibility.",
+    "identity": "SpellId selects original category/name/help without command-family offset. Reserved0 andoutofrange are explicit missingmetadata; literal dot/dummy/emptytext preserved.",
+    "non_authority": "No learned membership, currentMP/cost/recast, job permission, row enabledness or cast authority is supplied.",
+    "shared_reader": "Private qualified_text reader shared with commandtext; originalCommandTextError alias/variants/fields and tableAPIs preserved. Diagnostics use neutral text-resource wording. Commandstrides80/256 remainpinned; qualifiedspelltext uses bounded positive self-describedfixedstride with exacthash/count/header/index/extent.",
+    "owner": "OriginalSpellCatalogPlugin is independently selectable in NativeCommandMenuPlugins, beforeMenuNavigationSet::Providers. No input/modal/action/render owner.",
+    "lifetime": "Atomic triple by ItemDatRoot Arc identity; replaceArc for install/overlay changes. SameArc caches success/error across actor/zone; removal clearscatalog and advancesgeneration."
+  },
+  "checks": {
+    "explicit_october_spell_dat": {
+      "passed": 3,
+      "failed": 0,
+      "coverage": "All1023IDs, ten representativeexamples/eightcategories, exactCure/help/category, missingmetadata/literals/qualification/errorpaths."
+    },
+    "explicit_october_spell_provider": {
+      "passed": 4,
+      "failed": 0,
+      "coverage": "Realassets beforeProviders, atomicreplacement/recovery/removal, sameArc/errorcache, sourceabsence/omission/inputpreservation."
+    },
+    "explicit_october_command_dat_regression": {
+      "passed": 3,
+      "failed": 0
+    },
+    "explicit_october_command_provider_regression": {
+      "passed": 4,
+      "failed": 0
+    },
+    "native_full": {
+      "passed": 986,
+      "failed": 0
+    },
+    "renderer_full": {
+      "passed": 2017,
+      "failed": 0,
+      "ignored": 16
+    },
+    "production_clippy": "ffxi-dat/native/render productionlib/bins -D warnings passed20.95s"
+  },
+  "limitations": [
+    "No broadffxi-datsuite greenclaim: unrelateddefaultmixedmissionasset failure remains h9kv.",
+    "No newnative runtimebinary/liveframe was required or claimed for this passiveprovider; directqualifiedassets and fullappcomposition coveritscontract.",
+    "CategoryUI, ordinary/filteredmode witness, cost/recast/admission andlayout acceptance remainopen."
+  ],
+  "review": "Root reviewed seven scoped source changes andchangedcomments. No unrelatedlegacyformat or concurrentwork staged.",
+  "evidence": [
+    {
+      "path": "artifacts/spell-catalog-resource-20261106/checkpoint-1.json",
+      "sha256": "af8c44d48dc992b8f3f27162467efb69579e9dc4740a4396495d9eee1e2c8d6f"
+    },
+    {
+      "path": "artifacts/spell-catalog-resource-20261106/check-logs/spell-catalog-cp1-catalog.log",
+      "sha256": "52aede1e9905f63e1eb552f0b488eb7d36fb17b7951080ce7d6521276dd827d5"
+    },
+    {
+      "path": "artifacts/spell-catalog-resource-20261106/check-logs/spell-catalog-cp1-clippy.log",
+      "sha256": "e37cc500d7b4da0909a2159d0282a0f2d706de0f6a0c448367e6cf0de4620653"
+    },
+    {
+      "path": "artifacts/spell-catalog-resource-20261106/check-logs/spell-catalog-cp1-command-regressions.log",
+      "sha256": "d1d01a77249b0683d194cae740c79e36d36579d3fbd000b0c5a9d6858286ca61"
+    },
+    {
+      "path": "artifacts/spell-catalog-resource-20261106/check-logs/spell-catalog-cp1-composition.log",
+      "sha256": "aab5175d48e9cb00b38599393a100fe4ddfa1a76b05236cddf62971de66a9884"
+    }
+  ]
+}
