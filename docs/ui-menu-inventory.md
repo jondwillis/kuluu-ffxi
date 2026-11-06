@@ -45,7 +45,7 @@ The reference draws Commands at the upper right, below Network and beside the He
 Each page has twelve rows. Reference rows have rounded button backgrounds and an arrow cursor.
 Native uses a generic text list and `>` cursor. Row order alone does not close this visual difference.
 
-Inside the recorded own-Mog-House fixture, reference row twelve changes from Map to Mog House; native still shows Map.
+Inside the recorded own-Mog-House fixture, reference row twelve changes from Map to Mog House; the November 4 native capture still showed Map. Later contextual routing is tracked under `7m8.30`.
 The paired captures are under `artifacts/fidelity-survey-20261104/moghouse-root-context/`.
 The later `viewhouse-inside-reference/` captures show root activation opening `myroom` at Storage; Escape restores the same Commands row.
 This contextual model gap belongs to `7m8.30`; the world layout below does not cover every context.
@@ -71,7 +71,7 @@ Feature input also has dedicated owners, including `TradeUiPlugin` and `MacroInp
 | 2 / 1 | Missions | Live native activation remains inert; fresh reference covers seven category openings and one Add-ons arrow transition; mission details remain unobserved | `zdd.23`; shared routing `7m8.30` |
 | 2 / 2 | Quests | Live native activation remains inert; fresh reference covers empty Completed lists and nested RoE browsing; objective activation remains unobserved | `zdd.23`; shared routing `7m8.30` |
 | 2 / 3 | Key Items | Examine and seen-state match the recorded fixture; pane placement, retained Commands, category caption, and marker art differ | `menu.rs`, `key_item_detail.rs`, `key_items.rs`; `7m8.30.4` |
-| 2 / 4 | View House | Native activation is missing. Reference supports populated outside browsing; one inside-house coupon deposit/retrieve is observed | `zdd.23`; `zdd.2` historical observations |
+| 2 / 4 | View House | November 5 native storage trials open the provider-backed selector. Reference covers populated outside browsing and one inside-house coupon transfer. See [housing](feature-census-housing.json) | `zdd.23`; `zdd.2` historical observations |
 | 2 / 5 | Bazaar | Verified inert own management; reference price-list and comment cancellation observed; other-player browsing exists separately | `bazaar_view.rs`; `zdd.23.4` |
 | 2 / 6 | Macros | Partial: editor, field saving, button/line clipboard, and keyboard bar execution paths exist; remaining branches are scoped separately | `macro_menu.rs`, `macro_editor.rs`, native `MacroInputPlugin`; `zdd.20` |
 | 2 / 7 | Config | Original category shell exists; Advanced opens native settings; enhanced composition adds Graphics inside Config | `menu.rs`, `command_menu.rs`; `rmo`, `7m8.14`, `7m8.16` |
@@ -82,7 +82,7 @@ Feature input also has dedicated owners, including `TradeUiPlugin` and `MacroInp
 | 2 / 12 | Log Out | Implemented session request and optional enhanced countdown | session bridge; `7m8.29` |
 
 Issue identifiers in tables omit the common `kuluu-next-` prefix.
-Eight root screens are explicitly disabled by `command_menu::root_entry_disabled`.
+Eight labels use a disabled fallback. Runtime routing checks the active provider before applying that fallback, including for View House.
 Party actions and Search criteria remain unavailable. Some macro options remain unavailable; the editor and bar are implemented.
 Do not count a visible row as a working capability.
 

@@ -1,0 +1,533 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0",
+  "batch": "D6",
+  "scope": "Four original English name tables in the selected install. Use the 300 slots as a resource denominator for candidate zone identities. Track travel and playable status independently.",
+  "identity": {
+    "game": "30261006_0",
+    "install": "build/game-installs/30261006_0",
+    "hashes": {
+      "FFXiMain.dll": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "VTABLE.DAT": "58f2976f55f12a66e059f5672583e9820746ece8ef9e5f4e351ae9ca53dffde6",
+      "FTABLE.DAT": "15e834b6a0b6f9dc8ed05bd476650c6466fd61faec3834f9956047b80cbce10a"
+    }
+  },
+  "method": [
+    "Resolve each file with the VTABLE ROM byte and FTABLE little-endian word. Folder equals word divided by 128 and filename uses the remainder.",
+    "For d_msg, verify magic and file size. XOR the body with 255, then resolve the eight-byte offset/length index into bounded records.",
+    "Read string field zero at its descriptor offset plus 28. Preserve original bytes through the first NUL, excluding that terminator.",
+    "For XISTRING, check magic and the file size at 0x20. Read count, index size and string size at 0x24, 0x28 and 0x2C.",
+    "These files have count × 12 index bytes beginning at 0x38. Each record contains string offset, byte length including NUL, then a zero word.",
+    "The string block occupies the last string-size bytes. Assert every indexed slice fits and ends in NUL. Record ordinal is its candidate zone ID.",
+    "Hash each ordered entry as uint32le ID, uint32le payload length and original name bytes. Exclude only empty, unknown and none from named-position counts."
+  ],
+  "tables": [
+    {
+      "file_id": 55465,
+      "format": "d_msg",
+      "role": "full name candidates",
+      "path": "ROM/165/84.DAT",
+      "sha256": "3e08ec7076a9d7f99abda2ceff63fd19885e4eb15bbe9e7f996ad23755accd80",
+      "positions": 300,
+      "first_id": 0,
+      "last_id": 299,
+      "empty": [
+        199,
+        210,
+        214,
+        219,
+        286
+      ],
+      "unknown": [
+        0
+      ],
+      "none": [
+        49
+      ],
+      "other_named_positions": 293,
+      "distinct_other_names": 291,
+      "duplicate_named_groups": [
+        [
+          220,
+          227
+        ],
+        [
+          221,
+          228
+        ]
+      ],
+      "ordered_id_name_sha256": "02fb46a4cfc255218f16c87b71b52d3d1608d59f87d1ea59b630478a75165ac2"
+    },
+    {
+      "file_id": 55466,
+      "format": "d_msg",
+      "role": "short name candidates",
+      "path": "ROM/165/85.DAT",
+      "sha256": "dd0d0ebe617ef0fc5a7a1248bf10bb52462e451063ab3c56982a4f0a9d0d2eff",
+      "positions": 300,
+      "first_id": 0,
+      "last_id": 299,
+      "empty": [
+        199,
+        210,
+        214,
+        219,
+        286
+      ],
+      "unknown": [
+        0
+      ],
+      "none": [
+        49
+      ],
+      "other_named_positions": 293,
+      "distinct_other_names": 288,
+      "duplicate_named_groups": [
+        [
+          220,
+          227
+        ],
+        [
+          221,
+          228
+        ],
+        [
+          223,
+          224,
+          225,
+          226
+        ]
+      ],
+      "ordered_id_name_sha256": "223de98da1252dbedb50f64dff044b19db76a34ccf498283090a6bbe41deaadc"
+    },
+    {
+      "file_id": 65,
+      "format": "XISTRING",
+      "role": "full name candidates",
+      "path": "ROM/97/53.DAT",
+      "sha256": "ba96e6ec8d26c9bb8022b4b826bd8e37c4b5c1697c0409e455608b55afa3f4e2",
+      "positions": 256,
+      "first_id": 0,
+      "last_id": 255,
+      "empty": [
+        129,
+        132,
+        133,
+        136,
+        137,
+        138,
+        155,
+        156,
+        164,
+        171,
+        175,
+        182,
+        189,
+        199,
+        210,
+        214,
+        219,
+        222,
+        229
+      ],
+      "unknown": [
+        0
+      ],
+      "none": [
+        15,
+        45,
+        49,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99
+      ],
+      "other_named_positions": 213,
+      "distinct_other_names": 208,
+      "duplicate_named_groups": [
+        [
+          216,
+          253
+        ],
+        [
+          217,
+          254
+        ],
+        [
+          218,
+          255
+        ],
+        [
+          220,
+          227
+        ],
+        [
+          221,
+          228
+        ]
+      ],
+      "ordered_id_name_sha256": "021f41477b260ccfbdfdcbfaa39f107d58bbb1040a04bdb524a6db3824a9ba79"
+    },
+    {
+      "file_id": 66,
+      "format": "XISTRING",
+      "role": "short name candidates",
+      "path": "ROM/97/54.DAT",
+      "sha256": "1002f7467de0480d27c68092c143784305c0e83c433e7d7c1a7fcdbfe149cabb",
+      "positions": 256,
+      "first_id": 0,
+      "last_id": 255,
+      "empty": [
+        129,
+        132,
+        133,
+        136,
+        137,
+        138,
+        155,
+        156,
+        164,
+        171,
+        175,
+        182,
+        189,
+        199,
+        210,
+        214,
+        219,
+        222,
+        229
+      ],
+      "unknown": [
+        0
+      ],
+      "none": [
+        15,
+        45,
+        49,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99
+      ],
+      "other_named_positions": 213,
+      "distinct_other_names": 205,
+      "duplicate_named_groups": [
+        [
+          216,
+          253
+        ],
+        [
+          217,
+          254
+        ],
+        [
+          218,
+          255
+        ],
+        [
+          220,
+          227
+        ],
+        [
+          221,
+          228
+        ],
+        [
+          223,
+          224,
+          225,
+          226
+        ]
+      ],
+      "ordered_id_name_sha256": "d329e4924944916218a41c63dca7a21576b3262a483cf49036e8659e71251eae"
+    }
+  ],
+  "cross_table_overlap": [
+    {
+      "file_ids": [
+        65,
+        55465
+      ],
+      "compared_positions": 256,
+      "equal": 211,
+      "different": 45,
+      "different_id_ranges": [
+        [
+          15,
+          15
+        ],
+        [
+          45,
+          45
+        ],
+        [
+          80,
+          99
+        ],
+        [
+          129,
+          129
+        ],
+        [
+          132,
+          133
+        ],
+        [
+          136,
+          138
+        ],
+        [
+          155,
+          156
+        ],
+        [
+          164,
+          164
+        ],
+        [
+          171,
+          171
+        ],
+        [
+          175,
+          175
+        ],
+        [
+          182,
+          183
+        ],
+        [
+          189,
+          189
+        ],
+        [
+          215,
+          218
+        ],
+        [
+          222,
+          222
+        ],
+        [
+          229,
+          229
+        ],
+        [
+          253,
+          255
+        ]
+      ],
+      "larger_table_only": [
+        [
+          256,
+          299
+        ]
+      ]
+    },
+    {
+      "file_ids": [
+        66,
+        55466
+      ],
+      "compared_positions": 256,
+      "equal": 211,
+      "different": 45,
+      "different_id_ranges": [
+        [
+          15,
+          15
+        ],
+        [
+          45,
+          45
+        ],
+        [
+          80,
+          99
+        ],
+        [
+          129,
+          129
+        ],
+        [
+          132,
+          133
+        ],
+        [
+          136,
+          138
+        ],
+        [
+          155,
+          156
+        ],
+        [
+          164,
+          164
+        ],
+        [
+          171,
+          171
+        ],
+        [
+          175,
+          175
+        ],
+        [
+          182,
+          183
+        ],
+        [
+          189,
+          189
+        ],
+        [
+          215,
+          218
+        ],
+        [
+          222,
+          222
+        ],
+        [
+          229,
+          229
+        ],
+        [
+          253,
+          255
+        ]
+      ],
+      "larger_table_only": [
+        [
+          256,
+          299
+        ]
+      ]
+    }
+  ],
+  "contradiction_examples": [
+    {
+      "id": 80,
+      "smaller_name": "none",
+      "larger_name": "Southern San d'Oria [S]"
+    },
+    {
+      "id": 183,
+      "smaller_name": "The Last Stand",
+      "larger_name": "Maquette Abdhaljs-LegionA"
+    },
+    {
+      "id": 253,
+      "smaller_name": "San d'Oria Residential Area",
+      "larger_name": "Abyssea - Uleguerand"
+    }
+  ],
+  "duplicate_examples": [
+    {
+      "ids": [
+        220,
+        227
+      ],
+      "scope": "Full and short ship names repeat; the numeric IDs remain distinct."
+    },
+    {
+      "ids": [
+        223,
+        224,
+        225,
+        226
+      ],
+      "scope": "Four different full names share the same short Airship label."
+    }
+  ],
+  "confirmed_state_examples": [
+    {
+      "id": 231,
+      "name": "Northern San d'Oria",
+      "short_name_in_data": "NSandOria",
+      "player": "Readability",
+      "evidence": "artifacts/feature-census-o4/01-ready.json",
+      "sha256": "fe18ad8ac4c8be7d7d2366bf4121e0cd240a31d86e9a4e38bc98e9e57b65fd28",
+      "state_location": "after",
+      "scope": "October (30261006_0)"
+    },
+    {
+      "id": 232,
+      "name": "Port San d'Oria",
+      "short_name_in_data": "PSandOria",
+      "player": "Cleanup",
+      "evidence": "artifacts/fishing-direction-reference-20261105/reference/journal.json",
+      "sha256": "8adb3e91b070d1722b0314140ae5d25171095dab285d460558523a30be4a8087",
+      "state_location": "first state result",
+      "scope": "September historical"
+    },
+    {
+      "id": 248,
+      "name": "Selbina",
+      "short_name_in_data": "Selbina",
+      "player": "Shadecheck",
+      "evidence": "build/reference-october-state.json",
+      "sha256": "e9b263bd1435575afb1233d527cae9341e586329cee60e12cd7b3cae5bfb4ae8",
+      "state_location": "root",
+      "scope": "October (30261006_0)"
+    }
+  ],
+  "runtime_limit": "The three checked states confirm player presence in their listed builds. Other IDs can be reachable, inaccessible or unused. No per-zone travel audit was performed.",
+  "map_preview": {
+    "page_evidence": "docs/feature-census-october-map.json",
+    "page_sha256": "fd3c222bd22e907a52392d9a07d4f9ec9685e1fcebf669914382ba8ef1e16150",
+    "retained_state": "artifacts/feature-census-o5/map-10-settled.json",
+    "state_sha256": "39bf910fc82427d7133c0b1334dc4f7bb9f8a941417c8d0664ab5d25cd25d16c",
+    "player_zone_id": 231,
+    "preview_name": "Southern San d'Oria",
+    "preview_zone_id_from_name": 230,
+    "menu_list_ids": [
+      230,
+      231,
+      232,
+      233
+    ],
+    "interpretation": "Selecting a different map changed its displayed name. Actor location stayed in zone 231. The menu list alone does not establish travel."
+  },
+  "discovery_limits": [
+    "Neither pair establishes which table a specific original UI reads for a conflicting ID. Blank and placeholder positions retain their numeric identities.",
+    "293 named positions in the larger full-name table include reused names. The number of distinct playable zones requires entry, entitlement and server evidence.",
+    "Native party-frame short-name loading in ffxi-dat/src/zone_short_names.rs references file 66. A route-specific paired trial is needed to assess observed abbreviation behavior.",
+    "Names may identify transit, battlefields, staged maps or rooms. Group travel variants by route, state and availability after direct observation."
+  ],
+  "next_check": "Compare the original party row for a remote member in a conflicting or greater-than-255 zone. Record actual zone ID, label, setting, character and observer."
+}

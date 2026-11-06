@@ -1,0 +1,1215 @@
+{
+  "schema_version": 1,
+  "batch": "D6",
+  "bead": "kuluu-next-f6s0",
+  "scope": "World identity in paired frames. A visited zone is a distinct actor zone ID/name within one game build. Frame counts include repeated visits and repeated captures.",
+  "method": [
+    "Start with the frozen 24-directory menu telemetry sample. Include additional trial directories with an exact supported executable and DLL pair in their provenance.",
+    "Require login status 2, exact player ID and name, numeric zone ID and nonempty zone name. Check actor identity against launch state and available fixture identity.",
+    "Accept same-stem state snapshots, driver-corroborated initial-state/initial-world pairs, and journal captures directly adjacent to a state record. Count each frame at most once.",
+    "Read only the actor-state zone. Map labels, intended travel, fixture coordinates, destination metadata, NPC zones and deployment targets cannot qualify."
+  ],
+  "build_hashes": {
+    "October": {
+      "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+      "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e"
+    },
+    "September": {
+      "binary_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+      "game_DLL_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+      "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e"
+    }
+  },
+  "research": "/Users/jon/src/kuluu/artifacts/feature-census-d6-visits/probe.py",
+  "sources": [
+    {
+      "path": "artifacts/feature-census-o1",
+      "build": "October",
+      "source_kind": "telemetry",
+      "provenance": "artifacts/feature-census-o1/identity.json",
+      "pngs": 101,
+      "qualified": 0,
+      "excluded": {
+        "action label lacks actor state": 101
+      }
+    },
+    {
+      "path": "artifacts/feature-census-o3",
+      "build": "October",
+      "source_kind": "telemetry",
+      "provenance": "artifacts/feature-census-o3/identity.json",
+      "pngs": 103,
+      "qualified": 0,
+      "excluded": {
+        "action label lacks actor state": 103
+      }
+    },
+    {
+      "path": "artifacts/feature-census-o4",
+      "build": "October",
+      "source_kind": "telemetry",
+      "provenance": "artifacts/feature-census-o4/identity.json",
+      "pngs": 24,
+      "qualified": 23,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/feature-census-o5",
+      "build": "October",
+      "source_kind": "telemetry",
+      "provenance": "artifacts/feature-census-o5/identity.json",
+      "pngs": 29,
+      "qualified": 28,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/fidelity-survey-20261104/help-first-use",
+      "build": "September",
+      "source_kind": "telemetry",
+      "provenance": "artifacts/fidelity-survey-20261104/help-first-use/identity.json",
+      "pngs": 21,
+      "qualified": 0,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 21
+      }
+    },
+    {
+      "path": "artifacts/fidelity-survey-20261104/journals-reference",
+      "build": "September",
+      "source_kind": "telemetry",
+      "provenance": "artifacts/fidelity-survey-20261104/journals-reference/identity.json",
+      "pngs": 36,
+      "qualified": 35,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/fidelity-survey-20261104/region-bazaar-reference",
+      "build": "September",
+      "source_kind": "telemetry",
+      "provenance": "artifacts/fidelity-survey-20261104/region-bazaar-reference/identity.json",
+      "pngs": 20,
+      "qualified": 19,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/fidelity-survey-20261104/remaining-roots-reference",
+      "build": "September",
+      "source_kind": "telemetry",
+      "provenance": "artifacts/fidelity-survey-20261104/remaining-roots-reference/identity.json",
+      "pngs": 22,
+      "qualified": 21,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/fidelity-survey-20261104/search-level",
+      "build": "September",
+      "source_kind": "telemetry",
+      "provenance": "artifacts/fidelity-survey-20261104/search-level/identity.json",
+      "pngs": 22,
+      "qualified": 21,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/fidelity-survey-20261104/search-query-reference",
+      "build": "September",
+      "source_kind": "telemetry",
+      "provenance": "artifacts/fidelity-survey-20261104/search-query-reference/identity.json",
+      "pngs": 20,
+      "qualified": 19,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/fidelity-survey-20261104/search-reference",
+      "build": "September",
+      "source_kind": "telemetry",
+      "provenance": "artifacts/fidelity-survey-20261104/search-reference/identity.json",
+      "pngs": 20,
+      "qualified": 19,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/fidelity-survey-20261104/viewhouse-inside-reference",
+      "build": "September",
+      "source_kind": "telemetry",
+      "provenance": "artifacts/fidelity-survey-20261104/viewhouse-inside-reference/identity.json",
+      "pngs": 12,
+      "qualified": 11,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/fidelity-survey-20261104/viewhouse-outside-filled-reference",
+      "build": "September",
+      "source_kind": "telemetry",
+      "provenance": "artifacts/fidelity-survey-20261104/viewhouse-outside-filled-reference/identity.json",
+      "pngs": 9,
+      "qualified": 8,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/fidelity-survey-20261104/viewhouse-transfer-reference",
+      "build": "September",
+      "source_kind": "telemetry",
+      "provenance": "artifacts/fidelity-survey-20261104/viewhouse-transfer-reference/identity.json",
+      "pngs": 13,
+      "qualified": 12,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/gameplay-breadth-20261105/G10-reference",
+      "build": "September",
+      "source_kind": "telemetry",
+      "provenance": "artifacts/gameplay-breadth-20261105/G10-reference/identity.json",
+      "pngs": 17,
+      "qualified": 16,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/gameplay-breadth-20261105/G1A-reference",
+      "build": "September",
+      "source_kind": "telemetry",
+      "provenance": "artifacts/gameplay-breadth-20261105/G1A-reference/identity.json",
+      "pngs": 25,
+      "qualified": 24,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/gameplay-breadth-20261105/G2-reference",
+      "build": "September",
+      "source_kind": "telemetry",
+      "provenance": "artifacts/gameplay-breadth-20261105/G2-reference/identity.json",
+      "pngs": 20,
+      "qualified": 19,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/gameplay-breadth-20261105/G3B-reference",
+      "build": "September",
+      "source_kind": "telemetry",
+      "provenance": "artifacts/gameplay-breadth-20261105/G3B-reference/identity.json",
+      "pngs": 21,
+      "qualified": 14,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 7
+      }
+    },
+    {
+      "path": "artifacts/gameplay-breadth-20261105/G3C-reference",
+      "build": "September",
+      "source_kind": "telemetry",
+      "provenance": "artifacts/gameplay-breadth-20261105/G3C-reference/identity.json",
+      "pngs": 23,
+      "qualified": 17,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 6
+      }
+    },
+    {
+      "path": "artifacts/gameplay-breadth-20261105/G4-outside-reference",
+      "build": "September",
+      "source_kind": "telemetry",
+      "provenance": "artifacts/gameplay-breadth-20261105/G4-outside-reference/identity.json",
+      "pngs": 51,
+      "qualified": 45,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 6
+      }
+    },
+    {
+      "path": "artifacts/gameplay-breadth-20261105/G7B-reference",
+      "build": "September",
+      "source_kind": "telemetry",
+      "provenance": "artifacts/gameplay-breadth-20261105/G7B-reference/identity.json",
+      "pngs": 23,
+      "qualified": 22,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/gameplay-breadth-20261105/G7C-reference",
+      "build": "September",
+      "source_kind": "telemetry",
+      "provenance": "artifacts/gameplay-breadth-20261105/G7C-reference/identity.json",
+      "pngs": 25,
+      "qualified": 24,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/gameplay-breadth-20261105/MP-SOLO-03",
+      "build": "September",
+      "source_kind": "telemetry",
+      "provenance": "artifacts/gameplay-breadth-20261105/MP-SOLO-03/identity.json",
+      "pngs": 9,
+      "qualified": 0,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 9
+      }
+    },
+    {
+      "path": "artifacts/storage-pointer-contract-20261105/live-reference",
+      "build": "September",
+      "source_kind": "telemetry",
+      "provenance": "artifacts/storage-pointer-contract-20261105/live-reference/identity.json",
+      "pngs": 22,
+      "qualified": 12,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 10
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/first-person-axis-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/first-person-axis-reference/provenance.json",
+      "pngs": 6,
+      "qualified": 5,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/first-person-pointer-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/first-person-pointer-reference/provenance.json",
+      "pngs": 2,
+      "qualified": 0,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 2
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/galka-large-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/galka-large-reference/provenance.json",
+      "pngs": 5,
+      "qualified": 4,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/galka-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/galka-reference/provenance.json",
+      "pngs": 5,
+      "qualified": 4,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/lock-movement-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/lock-movement-reference/provenance.json",
+      "pngs": 6,
+      "qualified": 5,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/lock-release-interruption-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/lock-release-interruption-reference/provenance.json",
+      "pngs": 8,
+      "qualified": 7,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/lock-release-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/lock-release-reference/provenance.json",
+      "pngs": 6,
+      "qualified": 5,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/lock-target-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/lock-target-reference/provenance.json",
+      "pngs": 6,
+      "qualified": 5,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/matched-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/matched-reference/provenance.json",
+      "pngs": 5,
+      "qualified": 4,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/npc-patrol-countdown-reference-v5",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/npc-patrol-countdown-reference-v5/provenance.json",
+      "pngs": 4,
+      "qualified": 1,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 3
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/npc-patrol-locomotion-reference-v8",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/npc-patrol-locomotion-reference-v8/provenance.json",
+      "pngs": 2,
+      "qualified": 1,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/npc-patrol-locomotion-reference-v9",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/npc-patrol-locomotion-reference-v9/provenance.json",
+      "pngs": 2,
+      "qualified": 1,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/npc-patrol-motion-reference-v3",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/npc-patrol-motion-reference-v3/provenance.json",
+      "pngs": 7,
+      "qualified": 1,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 6
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/npc-patrol-motion-reference-v4",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/npc-patrol-motion-reference-v4/provenance.json",
+      "pngs": 7,
+      "qualified": 1,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 6
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/npc-patrol-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/npc-patrol-reference/provenance.json",
+      "pngs": 2,
+      "qualified": 0,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 2
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/npc-patrol-reference-v2",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/npc-patrol-reference-v2/provenance.json",
+      "pngs": 52,
+      "qualified": 1,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 51
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/npc-patrol-selector-reference-v6",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/npc-patrol-selector-reference-v6/provenance.json",
+      "pngs": 3,
+      "qualified": 1,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 2
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/npc-patrol-wrap-reference-v7",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/npc-patrol-wrap-reference-v7/provenance.json",
+      "pngs": 2,
+      "qualified": 1,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/npc-walk-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/npc-walk-reference/provenance.json",
+      "pngs": 3,
+      "qualified": 0,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 3
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/supported-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/supported-reference/provenance.json",
+      "pngs": 7,
+      "qualified": 4,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 3
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/target-anchor-bone-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/target-anchor-bone-reference/provenance.json",
+      "pngs": 4,
+      "qualified": 0,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 4
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/target-anchor-family-selection-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/target-anchor-family-selection-reference/provenance.json",
+      "pngs": 1,
+      "qualified": 0,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/target-anchor-identities-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/target-anchor-identities-reference/provenance.json",
+      "pngs": 1,
+      "qualified": 0,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/target-anchor-look-state-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/target-anchor-look-state-reference/provenance.json",
+      "pngs": 4,
+      "qualified": 0,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 4
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/target-anchor-mobs-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/target-anchor-mobs-reference/provenance.json",
+      "pngs": 1,
+      "qualified": 0,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/target-anchor-mobs-reference-v2",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/target-anchor-mobs-reference-v2/provenance.json",
+      "pngs": 3,
+      "qualified": 2,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/target-anchor-mobs-reference-v3",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/target-anchor-mobs-reference-v3/provenance.json",
+      "pngs": 3,
+      "qualified": 2,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/target-anchor-mobs-reference-v4",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/target-anchor-mobs-reference-v4/provenance.json",
+      "pngs": 3,
+      "qualified": 2,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/target-anchor-mobs-reference-v5",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/target-anchor-mobs-reference-v5/provenance.json",
+      "pngs": 3,
+      "qualified": 2,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/target-anchor-mobs-reference-v6",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/target-anchor-mobs-reference-v6/provenance.json",
+      "pngs": 1,
+      "qualified": 0,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/target-anchor-mobs-reference-v7",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/target-anchor-mobs-reference-v7/provenance.json",
+      "pngs": 3,
+      "qualified": 2,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/target-anchor-model-position-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/target-anchor-model-position-reference/provenance.json",
+      "pngs": 1,
+      "qualified": 0,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/target-anchor-motion-payload-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/target-anchor-motion-payload-reference/provenance.json",
+      "pngs": 4,
+      "qualified": 0,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 4
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/target-anchor-motion-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/target-anchor-motion-reference/provenance.json",
+      "pngs": 4,
+      "qualified": 0,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 4
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/target-anchor-motion-resource-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/target-anchor-motion-resource-reference/provenance.json",
+      "pngs": 4,
+      "qualified": 0,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 4
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/target-anchor-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/target-anchor-reference/provenance.json",
+      "pngs": 8,
+      "qualified": 7,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/target-anchor-scales-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/target-anchor-scales-reference/provenance.json",
+      "pngs": 1,
+      "qualified": 0,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/target-anchor-selector-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/target-anchor-selector-reference/provenance.json",
+      "pngs": 1,
+      "qualified": 0,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/first-person-pose-20261103/target-posture-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/first-person-pose-20261103/target-posture-reference/provenance.json",
+      "pngs": 6,
+      "qualified": 5,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 1
+      }
+    },
+    {
+      "path": "artifacts/fishing-confirm-implementation-20261105/reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/fishing-confirm-implementation-20261105/reference/provenance.json",
+      "pngs": 227,
+      "qualified": 211,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 16
+      }
+    },
+    {
+      "path": "artifacts/fishing-direction-reference-20261105/reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/fishing-direction-reference-20261105/reference/provenance.json",
+      "pngs": 19,
+      "qualified": 11,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 8
+      }
+    },
+    {
+      "path": "artifacts/fishing-direction-reference-20261105/reference-golden",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/fishing-direction-reference-20261105/reference-golden/provenance.json",
+      "pngs": 14,
+      "qualified": 11,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 3
+      }
+    },
+    {
+      "path": "artifacts/fishing-recovery-reference-20261105/reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/fishing-recovery-reference-20261105/reference/provenance.json",
+      "pngs": 9,
+      "qualified": 4,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 5
+      }
+    },
+    {
+      "path": "artifacts/fishing-recovery-reference-20261105/reference-130",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/fishing-recovery-reference-20261105/reference-130/provenance.json",
+      "pngs": 14,
+      "qualified": 7,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 7
+      }
+    },
+    {
+      "path": "artifacts/gameplay-breadth-20261105/G6-reference",
+      "build": "September",
+      "source_kind": "postrun-identity",
+      "provenance": "artifacts/gameplay-breadth-20261105/G6-reference/identity-verification-postrun.json",
+      "pngs": 33,
+      "qualified": 19,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 14
+      }
+    },
+    {
+      "path": "artifacts/input-acceptance-20261105/delivery/lifecycle-disconnect-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/input-acceptance-20261105/delivery/lifecycle-disconnect-reference/provenance.json",
+      "pngs": 5,
+      "qualified": 0,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 5
+      }
+    },
+    {
+      "path": "artifacts/input-acceptance-20261105/delivery/lifecycle-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/input-acceptance-20261105/delivery/lifecycle-reference/provenance.json",
+      "pngs": 8,
+      "qualified": 0,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 8
+      }
+    },
+    {
+      "path": "artifacts/input-acceptance-20261105/delivery/reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/input-acceptance-20261105/delivery/reference/provenance.json",
+      "pngs": 9,
+      "qualified": 0,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 9
+      }
+    },
+    {
+      "path": "artifacts/input-acceptance-20261105/fishing/boundary-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/input-acceptance-20261105/fishing/boundary-reference/provenance.json",
+      "pngs": 23,
+      "qualified": 7,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 16
+      }
+    },
+    {
+      "path": "artifacts/input-acceptance-20261105/fishing/cadence-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/input-acceptance-20261105/fishing/cadence-reference/provenance.json",
+      "pngs": 36,
+      "qualified": 18,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 18
+      }
+    },
+    {
+      "path": "artifacts/input-acceptance-20261105/fishing/cleanup-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/input-acceptance-20261105/fishing/cleanup-reference/provenance.json",
+      "pngs": 9,
+      "qualified": 9,
+      "excluded": {}
+    },
+    {
+      "path": "artifacts/input-acceptance-20261105/fishing/controls-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/input-acceptance-20261105/fishing/controls-reference/provenance.json",
+      "pngs": 29,
+      "qualified": 4,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 25
+      }
+    },
+    {
+      "path": "artifacts/input-acceptance-20261105/fishing/lifecycle-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/input-acceptance-20261105/fishing/lifecycle-reference/provenance.json",
+      "pngs": 15,
+      "qualified": 3,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 12
+      }
+    },
+    {
+      "path": "artifacts/input-acceptance-20261105/fishing/port-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/input-acceptance-20261105/fishing/port-reference/provenance.json",
+      "pngs": 29,
+      "qualified": 4,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 25
+      }
+    },
+    {
+      "path": "artifacts/input-acceptance-20261105/fishing/startup-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/input-acceptance-20261105/fishing/startup-reference/provenance.json",
+      "pngs": 8,
+      "qualified": 0,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 8
+      }
+    },
+    {
+      "path": "artifacts/input-acceptance-20261105/fishing/target-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/input-acceptance-20261105/fishing/target-reference/provenance.json",
+      "pngs": 9,
+      "qualified": 0,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 9
+      }
+    },
+    {
+      "path": "artifacts/input-acceptance-20261105/keyitems/isolation-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/input-acceptance-20261105/keyitems/isolation-reference/provenance.json",
+      "pngs": 6,
+      "qualified": 0,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 6
+      }
+    },
+    {
+      "path": "artifacts/input-acceptance-20261105/keyitems/lifecycle-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/input-acceptance-20261105/keyitems/lifecycle-reference/provenance.json",
+      "pngs": 17,
+      "qualified": 0,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 17
+      }
+    },
+    {
+      "path": "artifacts/input-acceptance-20261105/keyitems/reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/input-acceptance-20261105/keyitems/reference/provenance.json",
+      "pngs": 13,
+      "qualified": 0,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 13
+      }
+    },
+    {
+      "path": "artifacts/input-acceptance-20261105/party/corrected-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/input-acceptance-20261105/party/corrected-reference/provenance.json",
+      "pngs": 3,
+      "qualified": 0,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 3
+      }
+    },
+    {
+      "path": "artifacts/input-acceptance-20261105/party/reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/input-acceptance-20261105/party/reference/provenance.json",
+      "pngs": 8,
+      "qualified": 0,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 8
+      }
+    },
+    {
+      "path": "artifacts/input-acceptance-20261105/shop/lifecycle-reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/input-acceptance-20261105/shop/lifecycle-reference/provenance.json",
+      "pngs": 8,
+      "qualified": 0,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 8
+      }
+    },
+    {
+      "path": "artifacts/input-acceptance-20261105/shop/reference",
+      "build": "September",
+      "source_kind": "provenance",
+      "provenance": "artifacts/input-acceptance-20261105/shop/reference/provenance.json",
+      "pngs": 21,
+      "qualified": 0,
+      "excluded": {
+        "no qualifying co-recorded in-world actor state": 21
+      }
+    }
+  ],
+  "results": {
+    "October": {
+      "distinct_zones": 1,
+      "paired_frames": 51,
+      "excluded_pngs": {
+        "action label lacks actor state": 204,
+        "no qualifying co-recorded in-world actor state": 2
+      },
+      "zones": [
+        {
+          "id": 231,
+          "name": "Northern San d'Oria",
+          "paired_frames": 51,
+          "distinct_directories": [
+            "artifacts/feature-census-o4",
+            "artifacts/feature-census-o5"
+          ],
+          "characters": [
+            [
+              6,
+              "Readability"
+            ]
+          ],
+          "exemplar": {
+            "png": "artifacts/feature-census-o4/01-ready.png",
+            "png_sha256": "61ebe54009431c47ece4918625551be06034cb24551b08a52acfa8661c33438c",
+            "source": "artifacts/feature-census-o4/01-ready.json",
+            "source_sha256": "fe18ad8ac4c8be7d7d2366bf4121e0cd240a31d86e9a4e38bc98e9e57b65fd28",
+            "locator": "after",
+            "provenance": "artifacts/feature-census-o4/identity.json",
+            "provenance_sha256": "6908a923fb741ae5a9827463f8bdf7f98c635ec9015d5d0ba324939de9dec9df",
+            "character_id": 6,
+            "character_name": "Readability"
+          }
+        }
+      ]
+    },
+    "September": {
+      "distinct_zones": 4,
+      "paired_frames": 739,
+      "excluded_pngs": {
+        "no qualifying co-recorded in-world actor state": 460
+      },
+      "zones": [
+        {
+          "id": 100,
+          "name": "West Ronfaure",
+          "paired_frames": 29,
+          "distinct_directories": [
+            "artifacts/first-person-pose-20261103/target-anchor-mobs-reference-v2",
+            "artifacts/first-person-pose-20261103/target-anchor-mobs-reference-v3",
+            "artifacts/first-person-pose-20261103/target-anchor-mobs-reference-v4",
+            "artifacts/first-person-pose-20261103/target-anchor-mobs-reference-v5",
+            "artifacts/first-person-pose-20261103/target-anchor-mobs-reference-v7",
+            "artifacts/gameplay-breadth-20261105/G6-reference"
+          ],
+          "characters": [
+            [
+              6,
+              "Readability"
+            ]
+          ],
+          "exemplar": {
+            "png": "artifacts/first-person-pose-20261103/target-anchor-mobs-reference-v2/0-Wild_Rabbit.png",
+            "png_sha256": "a163649d97b206ffaa5b536f004ad2d7e8a9c122c76cd8349d1d4962e621c354",
+            "source": "artifacts/first-person-pose-20261103/target-anchor-mobs-reference-v2/0-Wild_Rabbit.json",
+            "source_sha256": "aba563620a90c0bc4e7f1723966394871ea77b767485c89e4220518e088015af",
+            "locator": "final_state",
+            "provenance": "artifacts/first-person-pose-20261103/target-anchor-mobs-reference-v2/provenance.json",
+            "provenance_sha256": "0286c1d7492aa3e28e5c75eb5557bfbcb0f71c894217e8f8c2cb76b3b422f2ef",
+            "character_id": 6,
+            "character_name": "Readability"
+          }
+        },
+        {
+          "id": 231,
+          "name": "Northern San d'Oria",
+          "paired_frames": 413,
+          "distinct_directories": [
+            "artifacts/fidelity-survey-20261104/journals-reference",
+            "artifacts/fidelity-survey-20261104/region-bazaar-reference",
+            "artifacts/fidelity-survey-20261104/remaining-roots-reference",
+            "artifacts/fidelity-survey-20261104/search-level",
+            "artifacts/fidelity-survey-20261104/search-query-reference",
+            "artifacts/fidelity-survey-20261104/search-reference",
+            "artifacts/fidelity-survey-20261104/viewhouse-inside-reference",
+            "artifacts/fidelity-survey-20261104/viewhouse-outside-filled-reference",
+            "artifacts/fidelity-survey-20261104/viewhouse-transfer-reference",
+            "artifacts/gameplay-breadth-20261105/G10-reference",
+            "artifacts/gameplay-breadth-20261105/G1A-reference",
+            "artifacts/gameplay-breadth-20261105/G2-reference",
+            "artifacts/gameplay-breadth-20261105/G3B-reference",
+            "artifacts/gameplay-breadth-20261105/G3C-reference",
+            "artifacts/gameplay-breadth-20261105/G4-outside-reference",
+            "artifacts/gameplay-breadth-20261105/G7B-reference",
+            "artifacts/gameplay-breadth-20261105/G7C-reference",
+            "artifacts/storage-pointer-contract-20261105/live-reference",
+            "artifacts/first-person-pose-20261103/first-person-axis-reference",
+            "artifacts/first-person-pose-20261103/galka-large-reference",
+            "artifacts/first-person-pose-20261103/galka-reference",
+            "artifacts/first-person-pose-20261103/lock-movement-reference",
+            "artifacts/first-person-pose-20261103/lock-release-interruption-reference",
+            "artifacts/first-person-pose-20261103/lock-release-reference",
+            "artifacts/first-person-pose-20261103/lock-target-reference",
+            "artifacts/first-person-pose-20261103/matched-reference",
+            "artifacts/first-person-pose-20261103/supported-reference",
+            "artifacts/first-person-pose-20261103/target-anchor-reference",
+            "artifacts/first-person-pose-20261103/target-posture-reference"
+          ],
+          "characters": [
+            [
+              6,
+              "Readability"
+            ]
+          ],
+          "exemplar": {
+            "png": "artifacts/fidelity-survey-20261104/journals-reference/01-root.png",
+            "png_sha256": "d1808df4adb7bb539b0d2f33c7202d557d4ec4317b2d5cd534abcbd1bcecf0c8",
+            "source": "artifacts/fidelity-survey-20261104/journals-reference/01-root.json",
+            "source_sha256": "107bb8b8e98f6ee031d9331b920c6e26b376ba4ef13a3381bfcd3f76fd9d7a98",
+            "locator": "state",
+            "provenance": "artifacts/fidelity-survey-20261104/journals-reference/identity.json",
+            "provenance_sha256": "ff1290ff7ba1746fdece151a0652f5d76f6e62f784059a7b925656093de726bd",
+            "character_id": 6,
+            "character_name": "Readability"
+          }
+        },
+        {
+          "id": 232,
+          "name": "Port San d'Oria",
+          "paired_frames": 289,
+          "distinct_directories": [
+            "artifacts/fishing-confirm-implementation-20261105/reference",
+            "artifacts/fishing-direction-reference-20261105/reference",
+            "artifacts/fishing-direction-reference-20261105/reference-golden",
+            "artifacts/fishing-recovery-reference-20261105/reference",
+            "artifacts/fishing-recovery-reference-20261105/reference-130",
+            "artifacts/input-acceptance-20261105/fishing/boundary-reference",
+            "artifacts/input-acceptance-20261105/fishing/cadence-reference",
+            "artifacts/input-acceptance-20261105/fishing/cleanup-reference",
+            "artifacts/input-acceptance-20261105/fishing/controls-reference",
+            "artifacts/input-acceptance-20261105/fishing/lifecycle-reference",
+            "artifacts/input-acceptance-20261105/fishing/port-reference"
+          ],
+          "characters": [
+            [
+              3,
+              "Cleanup"
+            ]
+          ],
+          "exemplar": {
+            "png": "artifacts/fishing-confirm-implementation-20261105/reference/06-partial-cast-0.png",
+            "png_sha256": "7ceb4cf161fdecd29652b351f6017921d9be436bb2fd984d2f7ca816eff26662",
+            "source": "artifacts/fishing-confirm-implementation-20261105/reference/input-journal.json",
+            "source_sha256": "717be1988a380049ced1927fa218797d5cc2dc43fc2e95b79e5e07811a925513",
+            "locator": "capture[5] adjacent state[6].result",
+            "provenance": "artifacts/fishing-confirm-implementation-20261105/reference/provenance.json",
+            "provenance_sha256": "b4c919e8d4838f8e938d6b932fd5b284e41343a484be8f1d325b44df6a1fd9ed",
+            "character_id": 3,
+            "character_name": "Cleanup"
+          }
+        },
+        {
+          "id": 235,
+          "name": "Bastok Markets",
+          "paired_frames": 8,
+          "distinct_directories": [
+            "artifacts/first-person-pose-20261103/npc-patrol-countdown-reference-v5",
+            "artifacts/first-person-pose-20261103/npc-patrol-locomotion-reference-v8",
+            "artifacts/first-person-pose-20261103/npc-patrol-locomotion-reference-v9",
+            "artifacts/first-person-pose-20261103/npc-patrol-motion-reference-v3",
+            "artifacts/first-person-pose-20261103/npc-patrol-motion-reference-v4",
+            "artifacts/first-person-pose-20261103/npc-patrol-reference-v2",
+            "artifacts/first-person-pose-20261103/npc-patrol-selector-reference-v6",
+            "artifacts/first-person-pose-20261103/npc-patrol-wrap-reference-v7"
+          ],
+          "characters": [
+            [
+              6,
+              "Readability"
+            ]
+          ],
+          "exemplar": {
+            "png": "artifacts/first-person-pose-20261103/npc-patrol-countdown-reference-v5/initial-world.png",
+            "png_sha256": "073cb6958395eac7b2ce060fe9ab22e9dfa8c373703f504e16848d245e8e3e26",
+            "source": "artifacts/first-person-pose-20261103/npc-patrol-countdown-reference-v5/initial-state.json",
+            "source_sha256": "d41eaaaad19e9f3d8af7428a2495d62621865a8e745543b8cc193584ddcf9e87",
+            "locator": "initial pair, driver corroborated",
+            "provenance": "artifacts/first-person-pose-20261103/npc-patrol-countdown-reference-v5/provenance.json",
+            "provenance_sha256": "3323f94676be4bc0fe87ca1bf85673396553a9135cbd324e1ee9117ce1e2c4d1",
+            "character_id": 6,
+            "character_name": "Readability"
+          }
+        }
+      ]
+    }
+  },
+  "additional_documented_visit": {
+    "build": "October",
+    "id": 248,
+    "name": "Selbina",
+    "character": "Shadecheck",
+    "character_id": 7,
+    "status": 2,
+    "evidence": [
+      {
+        "path": "docs/reference-october-update.md",
+        "sha256": "8fade8b3d2f5dc8b2f3270033e63e217f8121110ef8f9a086bb5de5330a56673"
+      },
+      {
+        "path": "build/reference-october-state.json",
+        "sha256": "e9b263bd1435575afb1233d527cae9341e586329cee60e12cd7b3cae5bfb4ae8"
+      },
+      {
+        "path": "build/reference-october-smoke.png",
+        "sha256": "deaf83b3985ea51dfa6aba716e8a48aaa96dbeff1a0ead89cc315dfeef307219"
+      },
+      {
+        "path": "build/reference-october-menu-state.json",
+        "sha256": "755a738529e3c9353cc4ab5523135c7a89ee04529d0c1cb0037776acf9b59159"
+      },
+      {
+        "path": "build/reference-october-menu.png",
+        "sha256": "72993860cfc73cfa27b113f26b82b0586b8f0e1b25bf2b5da71b0756304e9723"
+      }
+    ],
+    "qualification": "Named migration smoke documents selected build and confirms actor identity in world. Historical run record lacks both executable and DLL hashes together. Excluded from strict counts; report separately."
+  },
+  "limits": [
+    "A witness proves presence in one fixture only. It does not establish normal travel, playable terrain completeness, quest progress, unrestricted access or zone-specific features.",
+    "Different Mog House interiors can reuse an outdoor host zone ID. These counts do not infer a separate zone from interior visuals.",
+    "Other builds, native captures and sources lacking a precise hash/actor/frame chain remain outside the strict totals."
+  ]
+}

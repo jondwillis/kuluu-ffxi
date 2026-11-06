@@ -1,0 +1,7578 @@
+{
+  "schema_version": 1,
+  "batch": "D6",
+  "scope": "Enumerate the two event-file locator hypotheses over every unsigned 16-bit input. Strictly validate all resulting installed files. Distinguish structural evidence from runtime eligibility.",
+  "baseline_manifest": "reference/baseline.json",
+  "reference_source_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+  "game_version": "30261006_0",
+  "game_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+  "install_root": "build/game-installs/30261006_0",
+  "file_tables": [
+    {
+      "rom": 1,
+      "vtable": {
+        "path": "build/game-installs/30261006_0/VTABLE.DAT",
+        "size": 109701,
+        "sha256": "58f2976f55f12a66e059f5672583e9820746ece8ef9e5f4e351ae9ca53dffde6"
+      },
+      "ftable": {
+        "path": "build/game-installs/30261006_0/FTABLE.DAT",
+        "size": 219402,
+        "sha256": "15e834b6a0b6f9dc8ed05bd476650c6466fd61faec3834f9956047b80cbce10a"
+      }
+    },
+    {
+      "rom": 2,
+      "vtable": {
+        "path": "build/game-installs/30261006_0/ROM2/VTABLE2.DAT",
+        "size": 109701,
+        "sha256": "797cc131b36bc9cbd3bfd94a025010634f98940a62ead32655e383e0a1fae727"
+      },
+      "ftable": {
+        "path": "build/game-installs/30261006_0/ROM2/FTABLE2.DAT",
+        "size": 219402,
+        "sha256": "0eb86f2edca6abfad95ed1e50d4745570f7517f8b1c81aa54a4486d753f5dd68"
+      }
+    },
+    {
+      "rom": 3,
+      "vtable": {
+        "path": "build/game-installs/30261006_0/ROM3/VTABLE3.DAT",
+        "size": 109701,
+        "sha256": "bdf0f2b729f44309639394663a39cc2a16eeffeac066353d0cbbb14c45632685"
+      },
+      "ftable": {
+        "path": "build/game-installs/30261006_0/ROM3/FTABLE3.DAT",
+        "size": 219402,
+        "sha256": "d8b5f9d7501183079137b15e5f59131865a5083e27d1039590275ae419913060"
+      }
+    },
+    {
+      "rom": 4,
+      "vtable": {
+        "path": "build/game-installs/30261006_0/ROM4/VTABLE4.DAT",
+        "size": 109701,
+        "sha256": "cef63187021844e139157082733016efafe364236c2fdc7399d56207fb6bc270"
+      },
+      "ftable": {
+        "path": "build/game-installs/30261006_0/ROM4/FTABLE4.DAT",
+        "size": 219402,
+        "sha256": "e1cb357e20f056b044ac1b8873e0192395aeb1294968750898a229a400e047a1"
+      }
+    },
+    {
+      "rom": 5,
+      "vtable": {
+        "path": "build/game-installs/30261006_0/ROM5/VTABLE5.DAT",
+        "size": 109701,
+        "sha256": "6098201ebffebab8606c7b5b4c73a48190a69d77b6f6a31fef6cd1118dc8d212"
+      },
+      "ftable": {
+        "path": "build/game-installs/30261006_0/ROM5/FTABLE5.DAT",
+        "size": 219402,
+        "sha256": "93b2578c4d45064425aff83fd7a8b135892b9aaa6ac12c33a42ec6e534324e5a"
+      }
+    },
+    {
+      "rom": 6,
+      "vtable": {
+        "path": "build/game-installs/30261006_0/ROM6/VTABLE6.DAT",
+        "size": 109701,
+        "sha256": "e242a2c0f893747d092c2b16fb8a0ab979584a1a2df97eb04e7e5b4daed5e7d9"
+      },
+      "ftable": {
+        "path": "build/game-installs/30261006_0/ROM6/FTABLE6.DAT",
+        "size": 219402,
+        "sha256": "de7c67da3185a3a63413866e08d794266bcb8481d8fd27e93dcde3d3cace827e"
+      }
+    },
+    {
+      "rom": 7,
+      "vtable": {
+        "path": "build/game-installs/30261006_0/ROM7/VTABLE7.DAT",
+        "size": 109701,
+        "sha256": "7838d77f672177f3dbf573e316ab67e18073d3c648fa5885375d05f8f8a1b843"
+      },
+      "ftable": {
+        "path": "build/game-installs/30261006_0/ROM7/FTABLE7.DAT",
+        "size": 219402,
+        "sha256": "c42ee5071fd06312349d9595d9373d54a0e4c6dfe9db37c46a6d98a858f6db3a"
+      }
+    },
+    {
+      "rom": 8,
+      "vtable": {
+        "path": "build/game-installs/30261006_0/ROM8/VTABLE8.DAT",
+        "size": 109701,
+        "sha256": "16f82a1933e807d2fa39b88186f43e3f80ff242ed7d608d2f5af837921680fd8"
+      },
+      "ftable": {
+        "path": "build/game-installs/30261006_0/ROM8/FTABLE8.DAT",
+        "size": 219402,
+        "sha256": "d6865985c245d1cdda29ee4262abe05c7a35d73f6dd98d250173a42e7895157e"
+      }
+    },
+    {
+      "rom": 9,
+      "vtable": {
+        "path": "build/game-installs/30261006_0/ROM9/VTABLE9.DAT",
+        "size": 109701,
+        "sha256": "6f01645bed91059947542eaf3b3aeefef1f55b07c8c2312256c43533d6cd2d33"
+      },
+      "ftable": {
+        "path": "build/game-installs/30261006_0/ROM9/FTABLE9.DAT",
+        "size": 219402,
+        "sha256": "040c20a8fbe1a29e3556370c86c8492a485da460ff0dff42806f90b3d4f516c6"
+      }
+    }
+  ],
+  "locator": {
+    "source": "ffxi-dat/src/event_locate.rs",
+    "sha256": "d2075436cc6b4b793de63b39ef8080f2d24130fdeb2d041376c35421aeeb58d2",
+    "rule": "For 0..255, add 5820. For 256..65535, add 84735. Resolve each ID against installed table pairs. Retain every ownership collision.",
+    "table_entries": 109701,
+    "scope_limit": "The project locator is a search hypothesis. Its use beyond the known zone range collides with unrelated installed resources."
+  },
+  "structural_checks": [
+    "The block-size directory has to end exactly at EOF. Each block contains bounded arrays, a bounded code body and zero to three alignment bytes.",
+    "Each event entry offset must fall inside its owning code body. Actor identifiers provide an independent check against the candidate zone.",
+    "A master-only directory or shared identical file supplies no ordinary actor key to corroborate its zone identity.",
+    "The historical town register used nine low zone-key bits. This census retains twelve bits after the actor key shift to expose conflicts."
+  ],
+  "counts": {
+    "numeric_inputs": 65536,
+    "dispositions": {
+      "ambiguous_zero_block_directory": 27,
+      "structural_with_matching_zone_key": 271,
+      "structural_master_only": 14,
+      "structural_with_conflicting_or_mixed_zone_keys": 10,
+      "directory_with_unverified_offsets": 1,
+      "unclaimed_file_id": 13681,
+      "non_event_format": 10962,
+      "file_id_beyond_installed_tables": 40570
+    },
+    "by_interval": {
+      "0..255": {
+        "ambiguous_zero_block_directory": 3,
+        "directory_with_unverified_offsets": 1,
+        "structural_master_only": 6,
+        "structural_with_conflicting_or_mixed_zone_keys": 10,
+        "structural_with_matching_zone_key": 236
+      },
+      "256..299": {
+        "structural_master_only": 8,
+        "structural_with_matching_zone_key": 35,
+        "unclaimed_file_id": 1
+      },
+      "300..511": {
+        "unclaimed_file_id": 212
+      },
+      "512..65535": {
+        "ambiguous_zero_block_directory": 24,
+        "file_id_beyond_installed_tables": 40570,
+        "non_event_format": 10962,
+        "unclaimed_file_id": 13468
+      }
+    },
+    "primary_0_299": {
+      "ambiguous_zero_block_directory": 3,
+      "directory_with_unverified_offsets": 1,
+      "structural_master_only": 14,
+      "structural_with_conflicting_or_mixed_zone_keys": 10,
+      "structural_with_matching_zone_key": 271,
+      "unclaimed_file_id": 1
+    },
+    "primary_directory_totals": {
+      "blocks": 22087,
+      "master_blocks": 296,
+      "entries": 209144,
+      "ordinary_entries": 62362,
+      "special_65534": 469,
+      "special_65535": 146313
+    },
+    "resolved_file_slots": 11285,
+    "distinct_payloads_all_slots": 3779,
+    "resolved_zero_byte_slots": 0,
+    "mapped_missing_paths": 0,
+    "unique_paths": 4173,
+    "table_ownership_collisions": 0,
+    "unique_primary_payloads": 289
+  },
+  "candidate_zone_mapping_0_299": [
+    {
+      "zone_candidate": 0,
+      "file_id": 5820,
+      "disposition": "ambiguous_zero_block_directory",
+      "file": "ROM3/0/66.DAT",
+      "bytes": 4,
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    },
+    {
+      "zone_candidate": 1,
+      "file_id": 5821,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/67.DAT",
+      "bytes": 640,
+      "sha256": "7da57f2377a6624d4694780b1dd6b36aaf6270b4f255caac794b760777fa1e9a",
+      "blocks": 5,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "1": 4
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 14,
+      "ordinary_entries": 8,
+      "special_65534": 1,
+      "special_65535": 5,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 2,
+      "file_id": 5822,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/68.DAT",
+      "bytes": 36092,
+      "sha256": "0ef14c6a994961298f34d36bde1017eaaf9454bf8b86803e32ae9ea54b25ad75",
+      "blocks": 27,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "2": 26
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 169,
+      "ordinary_entries": 69,
+      "special_65534": 2,
+      "special_65535": 98,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 3,
+      "file_id": 5823,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/69.DAT",
+      "bytes": 240,
+      "sha256": "3ea4a56ba7dee6fbf4c386fa64270893b1e4532f21b7112a969bc8ef052969b3",
+      "blocks": 3,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "3": 2
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 9,
+      "ordinary_entries": 5,
+      "special_65534": 1,
+      "special_65535": 3,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 4,
+      "file_id": 5824,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/70.DAT",
+      "bytes": 127840,
+      "sha256": "09e07563fa295a6e183ac353de8b73fab8b34489bda6a9bd1e035f30a484251b",
+      "blocks": 55,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "4": 54
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 820,
+      "ordinary_entries": 114,
+      "special_65534": 4,
+      "special_65535": 702,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 5,
+      "file_id": 5825,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/71.DAT",
+      "bytes": 136076,
+      "sha256": "e732299a910b082df7c817cff60ee860fa70b6fdcd521eef16cd29854e3545f6",
+      "blocks": 28,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "5": 27
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 179,
+      "ordinary_entries": 47,
+      "special_65534": 1,
+      "special_65535": 131,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 6,
+      "file_id": 5826,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/72.DAT",
+      "bytes": 29056,
+      "sha256": "37e5b0cec04f6cf5b78d077e8373b97168e467afcde543e2a795235f3fc7e02f",
+      "blocks": 18,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "6": 17
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 624,
+      "ordinary_entries": 61,
+      "special_65534": 1,
+      "special_65535": 562,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 7,
+      "file_id": 5827,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/73.DAT",
+      "bytes": 128136,
+      "sha256": "9d282847094eb6e3d55ab4a9ac46a6a35003e4465ccdb8b819ece9f3762dd6f4",
+      "blocks": 20,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "7": 19
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 58,
+      "ordinary_entries": 37,
+      "special_65534": 1,
+      "special_65535": 20,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 8,
+      "file_id": 5828,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/74.DAT",
+      "bytes": 31648,
+      "sha256": "bb255f86fb8c88d7432e23a59bbfdfc605c6f66c831de33f81fac213fe16c021",
+      "blocks": 18,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "8": 17
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 526,
+      "ordinary_entries": 55,
+      "special_65534": 1,
+      "special_65535": 470,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 9,
+      "file_id": 5829,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/75.DAT",
+      "bytes": 92744,
+      "sha256": "9fc66db552bf9865aea5cf08e74ac2e83c3080e054a5bc8e7435c4fec52c5bd5",
+      "blocks": 48,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "9": 47
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 448,
+      "ordinary_entries": 129,
+      "special_65534": 7,
+      "special_65535": 312,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 10,
+      "file_id": 5830,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/76.DAT",
+      "bytes": 26264,
+      "sha256": "78654703d169b05feb054d4f1ee3e3eb5d7dd33401802d5cfe63db68029fc2c7",
+      "blocks": 18,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "10": 17
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 152,
+      "ordinary_entries": 45,
+      "special_65534": 4,
+      "special_65535": 103,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 11,
+      "file_id": 5831,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/77.DAT",
+      "bytes": 60752,
+      "sha256": "247355a0c7cd0efa4f43612c09e0417fe81e538e074dc2f8567ea88ce7f9c419",
+      "blocks": 49,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "11": 48
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 785,
+      "ordinary_entries": 166,
+      "special_65534": 3,
+      "special_65535": 616,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 12,
+      "file_id": 5832,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/78.DAT",
+      "bytes": 54728,
+      "sha256": "7be73525325e98ea042886a9f0b2891f747cd67d1e55821b48b5b1a52fa96e3b",
+      "blocks": 14,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "12": 13
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 31,
+      "ordinary_entries": 16,
+      "special_65534": 1,
+      "special_65535": 14,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 13,
+      "file_id": 5833,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/79.DAT",
+      "bytes": 117076,
+      "sha256": "98643dcd0f31c8744036854d809ebe4234f2095e596f2bd56c5ca60de06aa360",
+      "blocks": 70,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "13": 69
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 2665,
+      "ordinary_entries": 260,
+      "special_65534": 3,
+      "special_65535": 2402,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 14,
+      "file_id": 5834,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/80.DAT",
+      "bytes": 23344,
+      "sha256": "a97849c3a95452b3b64b2d875b7e8e2c408e873469cd83ec4e63062cd4155c83",
+      "blocks": 35,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "14": 34
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 191,
+      "ordinary_entries": 84,
+      "special_65534": 1,
+      "special_65535": 106,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 15,
+      "file_id": 5835,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/19/80.DAT",
+      "bytes": 633548,
+      "sha256": "988b5a6d8be79a907fe9365490d9706a658c65fc801132b4967b5d605da8b987",
+      "blocks": 152,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "15": 151
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 473,
+      "ordinary_entries": 318,
+      "special_65534": 1,
+      "special_65535": 154,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 16,
+      "file_id": 5836,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/82.DAT",
+      "bytes": 36292,
+      "sha256": "7d48757dc9127f358e5c65a9ffabfd79992877873ba2fb342ddf282965185888",
+      "blocks": 16,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "16": 15
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 59,
+      "ordinary_entries": 42,
+      "special_65534": 1,
+      "special_65535": 16,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 17,
+      "file_id": 5837,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/83.DAT",
+      "bytes": 23616,
+      "sha256": "747d8b4c76712bbd4b634de324e64a9e025671b9bcbfaabdacc14889ab52924d",
+      "blocks": 27,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "17": 26
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 333,
+      "ordinary_entries": 53,
+      "special_65534": 8,
+      "special_65535": 272,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 18,
+      "file_id": 5838,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/84.DAT",
+      "bytes": 36272,
+      "sha256": "7b21d99bd3205c67e783319548efde95b6ffd79bed112f3b46e36057aa687bf8",
+      "blocks": 16,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "18": 15
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 59,
+      "ordinary_entries": 42,
+      "special_65534": 1,
+      "special_65535": 16,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 19,
+      "file_id": 5839,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/85.DAT",
+      "bytes": 23632,
+      "sha256": "546841cc9e40c5555f439a17a31000f78af637e7182713595253bf4f9c7347a1",
+      "blocks": 27,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "19": 26
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 333,
+      "ordinary_entries": 53,
+      "special_65534": 8,
+      "special_65535": 272,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 20,
+      "file_id": 5840,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/86.DAT",
+      "bytes": 36280,
+      "sha256": "473d1379deefa0fe3413d8f4ce1503d02203296ab61d10b9ab42cd05d992621c",
+      "blocks": 16,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "20": 15
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 59,
+      "ordinary_entries": 42,
+      "special_65534": 1,
+      "special_65535": 16,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 21,
+      "file_id": 5841,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/87.DAT",
+      "bytes": 23620,
+      "sha256": "1df8f01d35c350688101737b5d9bdfc48dcd13beffe5d8823bbab3fac8e2f300",
+      "blocks": 27,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "21": 26
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 333,
+      "ordinary_entries": 53,
+      "special_65534": 8,
+      "special_65535": 272,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 22,
+      "file_id": 5842,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/88.DAT",
+      "bytes": 20608,
+      "sha256": "62b8a21dd3cde8d01524a8f9af3a087377e306b6494164ce58fa92aa5ea4f6bb",
+      "blocks": 28,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "22": 27
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 416,
+      "ordinary_entries": 54,
+      "special_65534": 1,
+      "special_65535": 361,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 23,
+      "file_id": 5843,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/89.DAT",
+      "bytes": 29712,
+      "sha256": "c7733328d97dd630a165dce979d0bc830850291658a10c4152557e2722a7030f",
+      "blocks": 26,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "23": 25
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 451,
+      "ordinary_entries": 55,
+      "special_65534": 4,
+      "special_65535": 392,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 24,
+      "file_id": 5844,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/90.DAT",
+      "bytes": 203500,
+      "sha256": "625f1f431f39e8c08044597b31cf3a9e6ea24f85819349e19412930b77433fab",
+      "blocks": 53,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "24": 52
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 693,
+      "ordinary_entries": 85,
+      "special_65534": 3,
+      "special_65535": 605,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 25,
+      "file_id": 5845,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/91.DAT",
+      "bytes": 212684,
+      "sha256": "60446db5d7a35e326a122ec58f419d4fa3ed021a48a107c7b41afca96f5a2b2e",
+      "blocks": 62,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "25": 61
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 1308,
+      "ordinary_entries": 144,
+      "special_65534": 4,
+      "special_65535": 1160,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 26,
+      "file_id": 5846,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/92.DAT",
+      "bytes": 373024,
+      "sha256": "330497428f7de3dff8d1166747e547cd5ac957ab6f7c8903221dfad5bdc51a14",
+      "blocks": 148,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "26": 147
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 2238,
+      "ordinary_entries": 639,
+      "special_65534": 1,
+      "special_65535": 1598,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 27,
+      "file_id": 5847,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/93.DAT",
+      "bytes": 21396,
+      "sha256": "8c092a915ee11fa81c3ad20092a327c36049a78e814cfc8cb4507a94195c1f31",
+      "blocks": 33,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "27": 32
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 180,
+      "ordinary_entries": 49,
+      "special_65534": 1,
+      "special_65535": 130,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 28,
+      "file_id": 5848,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/94.DAT",
+      "bytes": 32116,
+      "sha256": "6413eca8f435cb60986088b8118d5a0d6e18a069f4cb404cc57ffb94ad73bf18",
+      "blocks": 31,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "28": 30
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 605,
+      "ordinary_entries": 49,
+      "special_65534": 1,
+      "special_65535": 555,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 29,
+      "file_id": 5849,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/95.DAT",
+      "bytes": 76932,
+      "sha256": "94f26d0c5029abaf96398a4730271a1994ddecd6a2f2ccf2b3a88bd3129200c8",
+      "blocks": 24,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "29": 23
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 189,
+      "ordinary_entries": 76,
+      "special_65534": 2,
+      "special_65535": 111,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 30,
+      "file_id": 5850,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/96.DAT",
+      "bytes": 84116,
+      "sha256": "9ba6459e35ad6af080efb5f6dda7977f29338fbf1d47a879a790395ad25e4050",
+      "blocks": 28,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "30": 27
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 280,
+      "ordinary_entries": 83,
+      "special_65534": 1,
+      "special_65535": 196,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 31,
+      "file_id": 5851,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/97.DAT",
+      "bytes": 35080,
+      "sha256": "253a986bfa1160fed7cc220f1940c7fb255b69c4567c8c31e1c94948a139a21b",
+      "blocks": 47,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "31": 46
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 490,
+      "ordinary_entries": 95,
+      "special_65534": 1,
+      "special_65535": 394,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 32,
+      "file_id": 5852,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/98.DAT",
+      "bytes": 66572,
+      "sha256": "5e4cadfdb8e13226b2cd87396d86eb115a4b37fcdb680f0020b519ce9b8c64ab",
+      "blocks": 50,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "32": 49
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 741,
+      "ordinary_entries": 167,
+      "special_65534": 2,
+      "special_65535": 572,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 33,
+      "file_id": 5853,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/99.DAT",
+      "bytes": 91732,
+      "sha256": "9acd5ba862ec1817eadbf535e033ac4c72e8b273b484d9d0fe8f804bae0ae342",
+      "blocks": 78,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "33": 77
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 695,
+      "ordinary_entries": 172,
+      "special_65534": 5,
+      "special_65535": 518,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 34,
+      "file_id": 5854,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/100.DAT",
+      "bytes": 72392,
+      "sha256": "e5aee76995714d1704c66923eedc0fab38006bad2772c7b5e8e509ee8b487f71",
+      "blocks": 37,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "34": 36
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 288,
+      "ordinary_entries": 89,
+      "special_65534": 6,
+      "special_65535": 193,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 35,
+      "file_id": 5855,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/101.DAT",
+      "bytes": 93412,
+      "sha256": "fec228d264d4e7c96e691937d3ee170aa53cd2a700c1d29b39b19ae0e5cfc70b",
+      "blocks": 55,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "35": 54
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 546,
+      "ordinary_entries": 208,
+      "special_65534": 3,
+      "special_65535": 335,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 36,
+      "file_id": 5856,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/102.DAT",
+      "bytes": 93532,
+      "sha256": "bea3c12c38d88bbedbfebb487ea459476e64d08f92c8e8b4edacd75008b5ba7e",
+      "blocks": 62,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "36": 61
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 806,
+      "ordinary_entries": 200,
+      "special_65534": 3,
+      "special_65535": 603,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 37,
+      "file_id": 5857,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/103.DAT",
+      "bytes": 27588,
+      "sha256": "6f7476fe29755783399fb74ac30b9b62685e37e8f11b6b543117276c7325fddf",
+      "blocks": 36,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "37": 35
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 81,
+      "ordinary_entries": 44,
+      "special_65534": 1,
+      "special_65535": 36,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 38,
+      "file_id": 5858,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/104.DAT",
+      "bytes": 36876,
+      "sha256": "8d20cc8a59092ed59bf7a9328e412ac4c5ee8dfca530c999fb837c077cc5cf04",
+      "blocks": 34,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "38": 33
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 84,
+      "ordinary_entries": 49,
+      "special_65534": 1,
+      "special_65535": 34,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 39,
+      "file_id": 5859,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/105.DAT",
+      "bytes": 1356,
+      "sha256": "12d0641005fe4e0b545883b1fdd34b845e743ddf688fe0dd6540395f7eef7326",
+      "blocks": 4,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "39": 3
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 9,
+      "ordinary_entries": 4,
+      "special_65534": 1,
+      "special_65535": 4,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 40,
+      "file_id": 5860,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/106.DAT",
+      "bytes": 1356,
+      "sha256": "a8fcfb25a0e8e35ff413f66a349fd5e5a41b1c7c6780cc17e2e1b78749df3fa9",
+      "blocks": 4,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "40": 3
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 9,
+      "ordinary_entries": 4,
+      "special_65534": 1,
+      "special_65535": 4,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 41,
+      "file_id": 5861,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/107.DAT",
+      "bytes": 1356,
+      "sha256": "6bd7a87a5a04826715b0e2a5851166ff052d1ce2ae17797a681525feba177825",
+      "blocks": 4,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "41": 3
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 9,
+      "ordinary_entries": 4,
+      "special_65534": 1,
+      "special_65535": 4,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 42,
+      "file_id": 5862,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/108.DAT",
+      "bytes": 1356,
+      "sha256": "a5ab811956a87a404474d830f582bfc72da87f0ee2b6c75818cc60da0778b849",
+      "blocks": 4,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "42": 3
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 9,
+      "ordinary_entries": 4,
+      "special_65534": 1,
+      "special_65535": 4,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 43,
+      "file_id": 5863,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/109.DAT",
+      "bytes": 18888,
+      "sha256": "6553af399f6ceb05955a68790f7f379dd8b0d95e17cceee6606188a27cf107fc",
+      "blocks": 14,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "43": 13
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 37,
+      "ordinary_entries": 22,
+      "special_65534": 1,
+      "special_65535": 14,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 44,
+      "file_id": 5864,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM3/0/110.DAT",
+      "bytes": 12220,
+      "sha256": "c9c1a3beb658601b3265a88952e5c3207b13ac16c71172f9f615178561af9ee7",
+      "blocks": 5,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "44": 4
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 23,
+      "ordinary_entries": 17,
+      "special_65534": 1,
+      "special_65535": 5,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 45,
+      "file_id": 5865,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/19/110.DAT",
+      "bytes": 636388,
+      "sha256": "761e421ba362e30febeaa50db2bbaf4cb655e092c084e1453481cd14480b434f",
+      "blocks": 158,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "45": 157
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 491,
+      "ordinary_entries": 330,
+      "special_65534": 1,
+      "special_65535": 160,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 46,
+      "file_id": 5866,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM4/0/51.DAT",
+      "bytes": 224,
+      "sha256": "7799a103a7fe8416fcc86cf6cb38b4bc335fd53ebdee9a88d6abbe85d042ffed",
+      "blocks": 2,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "46": 1
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 8,
+      "ordinary_entries": 5,
+      "special_65534": 1,
+      "special_65535": 2,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 47,
+      "file_id": 5867,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM4/0/52.DAT",
+      "bytes": 224,
+      "sha256": "5e7d6d2b45e9953542387ad907b8985acf36315c12b1d861fe5d51fdeec709e5",
+      "blocks": 2,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "47": 1
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 8,
+      "ordinary_entries": 5,
+      "special_65534": 1,
+      "special_65535": 2,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 48,
+      "file_id": 5868,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM4/0/53.DAT",
+      "bytes": 128040,
+      "sha256": "c6026b17bff1c3a21f9d3b7dda3d5121e333188821da3355c580c65ec87b37e6",
+      "blocks": 117,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "48": 116
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 786,
+      "ordinary_entries": 339,
+      "special_65534": 1,
+      "special_65535": 446,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 49,
+      "file_id": 5869,
+      "disposition": "ambiguous_zero_block_directory",
+      "file": "ROM4/0/54.DAT",
+      "bytes": 4,
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    },
+    {
+      "zone_candidate": 50,
+      "file_id": 5870,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM4/0/55.DAT",
+      "bytes": 933556,
+      "sha256": "1f9a6df84fbbb1b03157f70ad540e2bba25f2c1aa42d9e162601ad7baaa9f852",
+      "blocks": 480,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "50": 479
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 6304,
+      "ordinary_entries": 2312,
+      "special_65534": 1,
+      "special_65535": 3991,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 51,
+      "file_id": 5871,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM4/0/56.DAT",
+      "bytes": 178368,
+      "sha256": "2426fa9e0f5376555152f87e8040844e8596f729d66f031bfc1096878ede980d",
+      "blocks": 182,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "51": 181
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 1433,
+      "ordinary_entries": 325,
+      "special_65534": 1,
+      "special_65535": 1107,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 52,
+      "file_id": 5872,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM4/0/57.DAT",
+      "bytes": 73700,
+      "sha256": "0ae75cf3ff54e794ea4e1e19a587164a98650d8d384be54fd0dc79d8fa194fa5",
+      "blocks": 30,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "52": 29
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 159,
+      "ordinary_entries": 88,
+      "special_65534": 1,
+      "special_65535": 70,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 53,
+      "file_id": 5873,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM4/0/58.DAT",
+      "bytes": 229836,
+      "sha256": "cbca3a7487e39e621f46d56eb8563da34c9276e5e39efff5b601392f3deeb99e",
+      "blocks": 113,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "53": 112
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 909,
+      "ordinary_entries": 365,
+      "special_65534": 1,
+      "special_65535": 543,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 54,
+      "file_id": 5874,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM4/0/59.DAT",
+      "bytes": 198204,
+      "sha256": "fdefa2810ce9dd2e649d2b6db305fae6d4869fe63c284e1cae00ef92fa2f8d7e",
+      "blocks": 105,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "54": 104
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 1396,
+      "ordinary_entries": 300,
+      "special_65534": 1,
+      "special_65535": 1095,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 55,
+      "file_id": 5875,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM4/0/60.DAT",
+      "bytes": 1200,
+      "sha256": "dc3a69e5e7e58ee326cf59e74bd2840db5aef00a16bb0cf42576b4dfb75dcc09",
+      "blocks": 4,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "55": 3
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 12,
+      "ordinary_entries": 7,
+      "special_65534": 1,
+      "special_65535": 4,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 56,
+      "file_id": 5876,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM4/0/61.DAT",
+      "bytes": 2000,
+      "sha256": "6d520a28c16f1b882d089252ce40f9db6ead10f585d0b0e9c4cc24b5ebff51a8",
+      "blocks": 4,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "56": 3
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 12,
+      "ordinary_entries": 7,
+      "special_65534": 1,
+      "special_65535": 4,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 57,
+      "file_id": 5877,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM4/0/62.DAT",
+      "bytes": 25296,
+      "sha256": "aa5709410e738064a7ddc44574c0e8fb11dc8a1947e4776fa3fc9e2a52df5c59",
+      "blocks": 37,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "57": 36
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 173,
+      "ordinary_entries": 62,
+      "special_65534": 1,
+      "special_65535": 110,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 58,
+      "file_id": 5878,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM4/0/63.DAT",
+      "bytes": 224,
+      "sha256": "32fa5d6f6017dd164d90651cec8f576460e7aa8a60d345a01b87d4f066bdfed2",
+      "blocks": 2,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "58": 1
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 8,
+      "ordinary_entries": 5,
+      "special_65534": 1,
+      "special_65535": 2,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 59,
+      "file_id": 5879,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM4/0/64.DAT",
+      "bytes": 224,
+      "sha256": "327e96c53ea13730fc07a163cd81ac2689f2dc9dccd76a0da02e6fa0e870fd34",
+      "blocks": 2,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "59": 1
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 8,
+      "ordinary_entries": 4,
+      "special_65534": 1,
+      "special_65535": 3,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 60,
+      "file_id": 5880,
+      "disposition": "structural_master_only",
+      "file": "ROM4/0/65.DAT",
+      "bytes": 632,
+      "sha256": "4a4362c93f7d1e9d57a0bda7629d30206d0b9ea83ba24d98d8ab9423971211d8",
+      "blocks": 1,
+      "master_blocks": 1,
+      "zone_key_counts": {},
+      "duplicate_actor_keys": 0,
+      "entries": 7,
+      "ordinary_entries": 5,
+      "special_65534": 1,
+      "special_65535": 1,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 61,
+      "file_id": 5881,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM4/0/66.DAT",
+      "bytes": 240416,
+      "sha256": "828f0c9d274aa7ff3ebc4bbc26f2eb5c9ad2c41bcdc3db2c2915dfb74ffbbb3d",
+      "blocks": 88,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "61": 87
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 1688,
+      "ordinary_entries": 202,
+      "special_65534": 1,
+      "special_65535": 1485,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 62,
+      "file_id": 5882,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM4/0/67.DAT",
+      "bytes": 23780,
+      "sha256": "50318b1ff0bb44de6b0d9cd3bf3aea7e10bbd703c9128937eafcce3e06f9f517",
+      "blocks": 35,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "62": 34
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 106,
+      "ordinary_entries": 68,
+      "special_65534": 1,
+      "special_65535": 37,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 63,
+      "file_id": 5883,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM4/0/68.DAT",
+      "bytes": 1252,
+      "sha256": "0238568c4baf20ff7e2e4309101ffcf909c2384162cb3b1bf4efd2b40fc73d66",
+      "blocks": 3,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "63": 2
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 12,
+      "ordinary_entries": 8,
+      "special_65534": 1,
+      "special_65535": 3,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 64,
+      "file_id": 5884,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM4/0/69.DAT",
+      "bytes": 20604,
+      "sha256": "330ee23c0f008a6cfdac386c23598d4705c411416f800904ec72b96defe38576",
+      "blocks": 22,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "64": 21
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 136,
+      "ordinary_entries": 56,
+      "special_65534": 1,
+      "special_65535": 79,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 65,
+      "file_id": 5885,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM4/0/70.DAT",
+      "bytes": 113560,
+      "sha256": "ed6a646e5d5da017c0726ba536dfdf79b0bffb0fe641b45ee71b6b5530b1a445",
+      "blocks": 57,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "65": 56
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 574,
+      "ordinary_entries": 121,
+      "special_65534": 2,
+      "special_65535": 451,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 66,
+      "file_id": 5886,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM4/0/71.DAT",
+      "bytes": 4912,
+      "sha256": "b79895147feefacaf554a7463f9341bce611fd87811fef205c4ac2b1dce31edc",
+      "blocks": 32,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "66": 31
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 72,
+      "ordinary_entries": 39,
+      "special_65534": 1,
+      "special_65535": 32,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 67,
+      "file_id": 5887,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM4/0/72.DAT",
+      "bytes": 76516,
+      "sha256": "1c476ac67267d6b8611543ea588c02448e2e0c6a966dde04d53988a581741ce0",
+      "blocks": 105,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "67": 104
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 898,
+      "ordinary_entries": 177,
+      "special_65534": 1,
+      "special_65535": 720,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 68,
+      "file_id": 5888,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM4/0/73.DAT",
+      "bytes": 159712,
+      "sha256": "9ffb11ffe0fb4785d833d5ed0c460ba133007782964a35964e911d327f2ea556",
+      "blocks": 87,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "68": 86
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 992,
+      "ordinary_entries": 217,
+      "special_65534": 1,
+      "special_65535": 774,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 69,
+      "file_id": 5889,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM4/0/74.DAT",
+      "bytes": 2060,
+      "sha256": "11ca425951b53278fc079200d8d5380c3a78983e16ea9169f8592eef5702ce97",
+      "blocks": 6,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "69": 5
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 20,
+      "ordinary_entries": 13,
+      "special_65534": 1,
+      "special_65535": 6,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 70,
+      "file_id": 5890,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM4/0/75.DAT",
+      "bytes": 705916,
+      "sha256": "0bc879483c358a707cf054f05d9e107e663d65e1e0336bbe52378f0b6241bb5b",
+      "blocks": 223,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "70": 222
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 1533,
+      "ordinary_entries": 787,
+      "special_65534": 2,
+      "special_65535": 744,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 71,
+      "file_id": 5891,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM4/0/76.DAT",
+      "bytes": 35696,
+      "sha256": "b5e5273015f826f3e3eafc71fc8aa882c82e4c4dcbed1a054e4b424a323dc407",
+      "blocks": 41,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "71": 40
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 139,
+      "ordinary_entries": 93,
+      "special_65534": 1,
+      "special_65535": 45,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 72,
+      "file_id": 5892,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM4/0/77.DAT",
+      "bytes": 92048,
+      "sha256": "d5a966eeb5c90ae37e48d38028246f4057546b3db4128d843a6e764c330bfbf0",
+      "blocks": 72,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "72": 71
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 740,
+      "ordinary_entries": 244,
+      "special_65534": 1,
+      "special_65535": 495,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 73,
+      "file_id": 5893,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM4/0/78.DAT",
+      "bytes": 37840,
+      "sha256": "1f00e0d975a0327494607bc902eec774d7d6272fdf31a4a8dc34e3cfa1d0880e",
+      "blocks": 18,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "73": 17
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 65,
+      "ordinary_entries": 44,
+      "special_65534": 1,
+      "special_65535": 20,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 74,
+      "file_id": 5894,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM4/0/79.DAT",
+      "bytes": 37796,
+      "sha256": "10982914b565799c5980b4b47e8b526c66bf4b6032dc1af282a1ac9666807d52",
+      "blocks": 18,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "74": 17
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 65,
+      "ordinary_entries": 44,
+      "special_65534": 1,
+      "special_65535": 20,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 75,
+      "file_id": 5895,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM4/0/80.DAT",
+      "bytes": 37680,
+      "sha256": "b9793991e2b05be58ed0d1d68e4cb61c723be4c5506c83c1250774a6bb68ed42",
+      "blocks": 18,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "75": 17
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 64,
+      "ordinary_entries": 43,
+      "special_65534": 1,
+      "special_65535": 20,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 76,
+      "file_id": 5896,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM4/0/81.DAT",
+      "bytes": 37552,
+      "sha256": "da19a76cf60467b7b82b5c17c38d5ba21d4b3254622e022c73b2af48e942834c",
+      "blocks": 18,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "76": 17
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 62,
+      "ordinary_entries": 41,
+      "special_65534": 1,
+      "special_65535": 20,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 77,
+      "file_id": 5897,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM4/0/82.DAT",
+      "bytes": 17432,
+      "sha256": "41055fcbded6611b35773ca6af3d4afe106828651b58fc702652d4b24af8a483",
+      "blocks": 31,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "77": 30
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 136,
+      "ordinary_entries": 49,
+      "special_65534": 1,
+      "special_65535": 86,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 78,
+      "file_id": 5898,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM4/0/83.DAT",
+      "bytes": 67420,
+      "sha256": "5f73ed0b181a078268e1f44f2055eddc695f2da25379f6f9e816563d163564ba",
+      "blocks": 33,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "78": 32
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 488,
+      "ordinary_entries": 108,
+      "special_65534": 1,
+      "special_65535": 379,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 79,
+      "file_id": 5899,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM4/0/84.DAT",
+      "bytes": 226184,
+      "sha256": "620c94a3de704b74a9e0950df428b3c216e1d5492c850b73eabc4137e859004a",
+      "blocks": 95,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "79": 94
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 1007,
+      "ordinary_entries": 263,
+      "special_65534": 1,
+      "special_65535": 743,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 80,
+      "file_id": 5900,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/17.DAT",
+      "bytes": 713764,
+      "sha256": "6b50b52cceacecbf9e17b4be1385dab4a19bc846e85381c01ffcac0de9b87a89",
+      "blocks": 373,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "80": 372
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 5174,
+      "ordinary_entries": 1186,
+      "special_65534": 1,
+      "special_65535": 3987,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 81,
+      "file_id": 5901,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/18.DAT",
+      "bytes": 211224,
+      "sha256": "9b729b4ed8c55a3ceea7b406423a255c5d861d0f15cc4ed90efb2bfc3a9517cf",
+      "blocks": 70,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "81": 69
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 527,
+      "ordinary_entries": 157,
+      "special_65534": 1,
+      "special_65535": 369,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 82,
+      "file_id": 5902,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/19.DAT",
+      "bytes": 289248,
+      "sha256": "5b5013cae44791abd417bba0689baca2d50b915915228064385780ed84fdbeb5",
+      "blocks": 150,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "82": 149
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 1048,
+      "ordinary_entries": 328,
+      "special_65534": 1,
+      "special_65535": 719,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 83,
+      "file_id": 5903,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/20.DAT",
+      "bytes": 216188,
+      "sha256": "3b4ab8a16840bfa801b50f53604ebc64ad5c223e8c58bfc4531605ea2ae93dce",
+      "blocks": 94,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "83": 93
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 489,
+      "ordinary_entries": 176,
+      "special_65534": 1,
+      "special_65535": 312,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 84,
+      "file_id": 5904,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/21.DAT",
+      "bytes": 380108,
+      "sha256": "75237d1c093cb7dff490304d63197644494fafd6eb165aadb48d1d3cab9931d2",
+      "blocks": 174,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "84": 173
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 1459,
+      "ordinary_entries": 324,
+      "special_65534": 1,
+      "special_65535": 1134,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 85,
+      "file_id": 5905,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/22.DAT",
+      "bytes": 124220,
+      "sha256": "66b9ac1510cd6db1e951cd564b05a2d5d71b9dae1cf77a0b80d2162aa8a5a110",
+      "blocks": 80,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "85": 79
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 1046,
+      "ordinary_entries": 141,
+      "special_65534": 1,
+      "special_65535": 904,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 86,
+      "file_id": 5906,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/23.DAT",
+      "bytes": 5404,
+      "sha256": "b80dcb8b11d994e3f71b42debcaad6490be893e13cb1cbb9583093eaca9acb86",
+      "blocks": 43,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "86": 42
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 91,
+      "ordinary_entries": 45,
+      "special_65534": 0,
+      "special_65535": 46,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 87,
+      "file_id": 5907,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/24.DAT",
+      "bytes": 510112,
+      "sha256": "383fbfdd14b65826c90ff3270e9155ff6d955d7e5438193485abe5f768f7ec17",
+      "blocks": 276,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "87": 275
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 2186,
+      "ordinary_entries": 860,
+      "special_65534": 1,
+      "special_65535": 1325,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 88,
+      "file_id": 5908,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/25.DAT",
+      "bytes": 243664,
+      "sha256": "20420d742c97c552b95349ca813f9a0880b90421211e639a960e1c6c43dd8758",
+      "blocks": 141,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "88": 140
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 776,
+      "ordinary_entries": 248,
+      "special_65534": 1,
+      "special_65535": 527,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 89,
+      "file_id": 5909,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/26.DAT",
+      "bytes": 286524,
+      "sha256": "46de6acd245f4fa040f1367fe2bb340eed6d498bc2726f26527ffeb691658450",
+      "blocks": 120,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "89": 119
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 908,
+      "ordinary_entries": 268,
+      "special_65534": 1,
+      "special_65535": 639,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 90,
+      "file_id": 5910,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/27.DAT",
+      "bytes": 208880,
+      "sha256": "1640c3e2be773d169d82b7c8a80cc135542636c1cb8705e237af1ceb98652cf8",
+      "blocks": 90,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "90": 89
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 492,
+      "ordinary_entries": 175,
+      "special_65534": 1,
+      "special_65535": 316,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 91,
+      "file_id": 5911,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/28.DAT",
+      "bytes": 292920,
+      "sha256": "9b04ad2c910c0ff070af22eaf5db3e07642d5a7e2c98bb1bf76546e5e7ad9cb3",
+      "blocks": 114,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "91": 113
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 807,
+      "ordinary_entries": 175,
+      "special_65534": 1,
+      "special_65535": 631,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 92,
+      "file_id": 5912,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/29.DAT",
+      "bytes": 67792,
+      "sha256": "c6015947dbf24e9dfea9f336961b27526b291d519282c0011fd2b8a22de961dc",
+      "blocks": 35,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "92": 34
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 188,
+      "ordinary_entries": 46,
+      "special_65534": 1,
+      "special_65535": 141,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 93,
+      "file_id": 5913,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/30.DAT",
+      "bytes": 4584,
+      "sha256": "1933bf7d6f300aa4e82e41307b4c631d2c62a29ff7e7716cb7f8f3e9242cf85f",
+      "blocks": 19,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "93": 18
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 62,
+      "ordinary_entries": 21,
+      "special_65534": 0,
+      "special_65535": 41,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 94,
+      "file_id": 5914,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/31.DAT",
+      "bytes": 668988,
+      "sha256": "24a1aa9b53fb184f4a0e2abeaa76a87238c9dbac59cf36843df834472064943e",
+      "blocks": 338,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "94": 337
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 4737,
+      "ordinary_entries": 988,
+      "special_65534": 1,
+      "special_65535": 3748,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 95,
+      "file_id": 5915,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/32.DAT",
+      "bytes": 299484,
+      "sha256": "1232151340f43cfde183544c489fd6e5e4221d85c01f4ea954e4e5aecc2b10d0",
+      "blocks": 142,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "95": 141
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 2383,
+      "ordinary_entries": 339,
+      "special_65534": 1,
+      "special_65535": 2043,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 96,
+      "file_id": 5916,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/33.DAT",
+      "bytes": 323936,
+      "sha256": "cf3a9dd15e1a0a2304caf60893314a7c83870ec1863174169a5d89774f2035d0",
+      "blocks": 162,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "96": 161
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 2157,
+      "ordinary_entries": 368,
+      "special_65534": 1,
+      "special_65535": 1788,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 97,
+      "file_id": 5917,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/34.DAT",
+      "bytes": 212820,
+      "sha256": "d790ad68aff9d8f2c7e9e5e8b50517158d6eaef73e21bb0a03a998798da1f8bf",
+      "blocks": 117,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "97": 116
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 939,
+      "ordinary_entries": 220,
+      "special_65534": 1,
+      "special_65535": 718,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 98,
+      "file_id": 5918,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/35.DAT",
+      "bytes": 466652,
+      "sha256": "a66c36b0236d6aa1e5bc859fa836f51a1407efe9e8417f51569763e04c4a18c7",
+      "blocks": 213,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "98": 212
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 1737,
+      "ordinary_entries": 470,
+      "special_65534": 1,
+      "special_65535": 1266,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 99,
+      "file_id": 5919,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/36.DAT",
+      "bytes": 118284,
+      "sha256": "ad8ccb9cbdd1b76b669ccdf4de399dabac5d5983157fa4dc0b8f30498a3aef5f",
+      "blocks": 75,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "99": 74
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 700,
+      "ordinary_entries": 144,
+      "special_65534": 1,
+      "special_65535": 555,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 100,
+      "file_id": 5920,
+      "disposition": "structural_with_conflicting_or_mixed_zone_keys",
+      "file": "ROM/20/37.DAT",
+      "bytes": 227288,
+      "sha256": "34c02afe0b1bdc9f8b33460c127e0d0d90cdc743ad5e07121bbf0f64461852ec",
+      "blocks": 76,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "100": 70,
+        "4095": 5
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 353,
+      "ordinary_entries": 229,
+      "special_65534": 1,
+      "special_65535": 123,
+      "out_of_body_offsets": 0,
+      "other_actor_ids": [
+        2147483633,
+        2147483634,
+        2147483635,
+        2147483636,
+        2147483637
+      ]
+    },
+    {
+      "zone_candidate": 101,
+      "file_id": 5921,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/38.DAT",
+      "bytes": 125708,
+      "sha256": "81ea31a3c924109567238b3e1b06837a0c00b837fb0454c98c2902710732a41d",
+      "blocks": 71,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "101": 70
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 238,
+      "ordinary_entries": 161,
+      "special_65534": 1,
+      "special_65535": 76,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 102,
+      "file_id": 5922,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/39.DAT",
+      "bytes": 237720,
+      "sha256": "1556c7b6019719b7496c4f5bccc83638fcd96f190efc597fc42fbe952f12ef0b",
+      "blocks": 173,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "102": 172
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 1890,
+      "ordinary_entries": 325,
+      "special_65534": 1,
+      "special_65535": 1564,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 103,
+      "file_id": 5923,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/40.DAT",
+      "bytes": 259228,
+      "sha256": "fd39c30fe5106e84c36c36937b2289a25cf0f58e552bd43e4c447bd4fee5bedb",
+      "blocks": 74,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "103": 73
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 486,
+      "ordinary_entries": 166,
+      "special_65534": 1,
+      "special_65535": 319,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 104,
+      "file_id": 5924,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/41.DAT",
+      "bytes": 334596,
+      "sha256": "41a145b3f15c946a6552d6c75861e4fb9ac7880e824c9275cb73dcfab6bbdea1",
+      "blocks": 119,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "104": 118
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 826,
+      "ordinary_entries": 226,
+      "special_65534": 1,
+      "special_65535": 599,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 105,
+      "file_id": 5925,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/42.DAT",
+      "bytes": 309740,
+      "sha256": "511e8685693b902d4587f3602bd08b4c650e69e922ec08a3b21c369b39cd5f29",
+      "blocks": 157,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "105": 156
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 1250,
+      "ordinary_entries": 354,
+      "special_65534": 1,
+      "special_65535": 895,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 106,
+      "file_id": 5926,
+      "disposition": "structural_with_conflicting_or_mixed_zone_keys",
+      "file": "ROM/20/43.DAT",
+      "bytes": 239944,
+      "sha256": "672fdf522a796832fe74d137af6193b38aa5cb4d70c39476072d7c76487a2a61",
+      "blocks": 96,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "106": 90,
+        "4095": 5
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 444,
+      "ordinary_entries": 226,
+      "special_65534": 2,
+      "special_65535": 216,
+      "out_of_body_offsets": 0,
+      "other_actor_ids": [
+        2147483633,
+        2147483634,
+        2147483635,
+        2147483636,
+        2147483637
+      ]
+    },
+    {
+      "zone_candidate": 107,
+      "file_id": 5927,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/44.DAT",
+      "bytes": 132636,
+      "sha256": "ebd8bd2ba47c1fc73d366610d1345ca09dcc4044e537a6d05ea775c38a1bd389",
+      "blocks": 69,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "107": 68
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 272,
+      "ordinary_entries": 154,
+      "special_65534": 1,
+      "special_65535": 117,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 108,
+      "file_id": 5928,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/45.DAT",
+      "bytes": 158824,
+      "sha256": "4a1342c9d77e093e36f938ec2393df214b621a2c036d575e5bac712fb2990f9c",
+      "blocks": 98,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "108": 97
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 574,
+      "ordinary_entries": 178,
+      "special_65534": 1,
+      "special_65535": 395,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 109,
+      "file_id": 5929,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/46.DAT",
+      "bytes": 244368,
+      "sha256": "e37db555d63cbed1ff4da2e6a7ec97cc107ac90565738b59e95065a4be4792a6",
+      "blocks": 71,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "109": 70
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 260,
+      "ordinary_entries": 159,
+      "special_65534": 1,
+      "special_65535": 100,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 110,
+      "file_id": 5930,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/47.DAT",
+      "bytes": 225560,
+      "sha256": "b51f2aa43618033ce30ee881419a37dca16ac1459a82b1f3ff19601c3a2fa1ba",
+      "blocks": 84,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "110": 83
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 436,
+      "ordinary_entries": 192,
+      "special_65534": 1,
+      "special_65535": 243,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 111,
+      "file_id": 5931,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/48.DAT",
+      "bytes": 415404,
+      "sha256": "19f152a11025ceb58775b334096bde32f51fcd149d0cdba81ce9f2781eb07487",
+      "blocks": 134,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "111": 133
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 2894,
+      "ordinary_entries": 368,
+      "special_65534": 2,
+      "special_65535": 2524,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 112,
+      "file_id": 5932,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/49.DAT",
+      "bytes": 278816,
+      "sha256": "a46bbb2ed049081d21543a9c4d60b572f2ea4e5be44a867c693562d3f2a7bf4a",
+      "blocks": 122,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "112": 121
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 1415,
+      "ordinary_entries": 328,
+      "special_65534": 1,
+      "special_65535": 1086,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 113,
+      "file_id": 5933,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/5.DAT",
+      "bytes": 215860,
+      "sha256": "ea9980b131a7fd61333562fc37f487845b25c182e5ca8efc42822f0c9d6c279f",
+      "blocks": 62,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "113": 61
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 281,
+      "ordinary_entries": 140,
+      "special_65534": 2,
+      "special_65535": 139,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 114,
+      "file_id": 5934,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/6.DAT",
+      "bytes": 157340,
+      "sha256": "ab553d15fad8de1f71b01155bee87dbb2b679e944de604b9df5e201ce94eba1a",
+      "blocks": 43,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "114": 42
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 162,
+      "ordinary_entries": 112,
+      "special_65534": 1,
+      "special_65535": 49,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 115,
+      "file_id": 5935,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/52.DAT",
+      "bytes": 261760,
+      "sha256": "817ee228cb7c68b46bd73770deee48bbcdc911bf032c20c019b1f502018d4a5a",
+      "blocks": 131,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "115": 130
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 657,
+      "ordinary_entries": 202,
+      "special_65534": 1,
+      "special_65535": 454,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 116,
+      "file_id": 5936,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/53.DAT",
+      "bytes": 143580,
+      "sha256": "3dae2e54bda20ed9fe65d38566c711b6a2b45bc7557e68ddd6df3685d9c3f7bd",
+      "blocks": 103,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "116": 102
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 482,
+      "ordinary_entries": 172,
+      "special_65534": 1,
+      "special_65535": 309,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 117,
+      "file_id": 5937,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/54.DAT",
+      "bytes": 161684,
+      "sha256": "8b89ae5cbba64ad245ecbde294df6bfd1ee43ff3d1ac880491c811f426d6a548",
+      "blocks": 110,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "117": 109
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 591,
+      "ordinary_entries": 182,
+      "special_65534": 1,
+      "special_65535": 408,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 118,
+      "file_id": 5938,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/55.DAT",
+      "bytes": 255384,
+      "sha256": "e27186bf05f0b8035c336bb6e288ed0b88af0e5b8d05bb95e9e969716e145cbb",
+      "blocks": 72,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "118": 71
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 466,
+      "ordinary_entries": 163,
+      "special_65534": 1,
+      "special_65535": 302,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 119,
+      "file_id": 5939,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/56.DAT",
+      "bytes": 244004,
+      "sha256": "d80261f08e5c423c2068c396f9d969e8d6dd3b4181e392d1cece01067014d666",
+      "blocks": 69,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "119": 68
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 249,
+      "ordinary_entries": 143,
+      "special_65534": 1,
+      "special_65535": 105,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 120,
+      "file_id": 5940,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/57.DAT",
+      "bytes": 238668,
+      "sha256": "9e64dbd7c30c0e1d153847cb818cb405b677dc59cef899abde954f2d7c92da5a",
+      "blocks": 88,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "120": 87
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 498,
+      "ordinary_entries": 196,
+      "special_65534": 1,
+      "special_65535": 301,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 121,
+      "file_id": 5941,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/7.DAT",
+      "bytes": 227156,
+      "sha256": "f31d89dd5c47c4dec3862b0afb9a3994b408b2239012ba4de9715153c347c29f",
+      "blocks": 69,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "121": 68
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 309,
+      "ordinary_entries": 148,
+      "special_65534": 2,
+      "special_65535": 159,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 122,
+      "file_id": 5942,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/8.DAT",
+      "bytes": 134088,
+      "sha256": "41cea4bc1f5497d0bef002c37d20c8a165be831b827a5dd5b17416398bc7a648",
+      "blocks": 58,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "122": 57
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 338,
+      "ordinary_entries": 120,
+      "special_65534": 2,
+      "special_65535": 216,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 123,
+      "file_id": 5943,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/9.DAT",
+      "bytes": 234780,
+      "sha256": "6c483ee4276133fedacaca98b5485c8942648cb0896ab65c2cf57a53f3ccd175",
+      "blocks": 82,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "123": 81
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 299,
+      "ordinary_entries": 168,
+      "special_65534": 2,
+      "special_65535": 129,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 124,
+      "file_id": 5944,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/10.DAT",
+      "bytes": 158204,
+      "sha256": "37abd133ac952f3bb9a57fec1c75db877ceabf738a6d52656294be3d42e6382d",
+      "blocks": 48,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "124": 47
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 178,
+      "ordinary_entries": 122,
+      "special_65534": 2,
+      "special_65535": 54,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 125,
+      "file_id": 5945,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/11.DAT",
+      "bytes": 134132,
+      "sha256": "7c0b8f71be3d0aec82d705808acf100fad7ae366b7e42d566f178ed61b76d4b2",
+      "blocks": 57,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "125": 56
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 271,
+      "ordinary_entries": 138,
+      "special_65534": 3,
+      "special_65535": 130,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 126,
+      "file_id": 5946,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/63.DAT",
+      "bytes": 477768,
+      "sha256": "76a5ff3b98dcdc3eb53e150058fe25c31b91e9a000ba3377fd8cc90f5f9dfe92",
+      "blocks": 127,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "126": 126
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 1116,
+      "ordinary_entries": 264,
+      "special_65534": 1,
+      "special_65535": 851,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 127,
+      "file_id": 5947,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/64.DAT",
+      "bytes": 118848,
+      "sha256": "dc050ecd53ddf9cf0d74813bcb5e8eb9c48b7b35031a09dad62b1c5033ffea51",
+      "blocks": 37,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "127": 36
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 140,
+      "ordinary_entries": 102,
+      "special_65534": 1,
+      "special_65535": 37,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 128,
+      "file_id": 5948,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/12.DAT",
+      "bytes": 60592,
+      "sha256": "f2116d9e3632eaaefce0e67ed8e3d427c2aab931e2d960ffcf234482ae68ad97",
+      "blocks": 44,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "128": 43
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 226,
+      "ordinary_entries": 109,
+      "special_65534": 2,
+      "special_65535": 115,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 129,
+      "file_id": 5949,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/66.DAT",
+      "bytes": 4604,
+      "sha256": "b4f55f6fa170dd50ab990a5e94babb82883d6c19e29d04fa6c81e0960e334ed8",
+      "blocks": 14,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "129": 13
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 46,
+      "ordinary_entries": 31,
+      "special_65534": 1,
+      "special_65535": 14,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 130,
+      "file_id": 5950,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/13.DAT",
+      "bytes": 190168,
+      "sha256": "fe634fa005c62a2fecc36b2b8158aa7b05ec82b9e42358f5e6129d688dcc2489",
+      "blocks": 68,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "130": 67
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 351,
+      "ordinary_entries": 176,
+      "special_65534": 2,
+      "special_65535": 173,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 131,
+      "file_id": 5951,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/68.DAT",
+      "bytes": 21580,
+      "sha256": "4705f9edc53e8e57b92a8ea341b16962744924738c82f97c6d40d32b5267cdf4",
+      "blocks": 4,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "131": 3
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 12,
+      "ordinary_entries": 6,
+      "special_65534": 1,
+      "special_65535": 5,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 132,
+      "file_id": 5952,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/69.DAT",
+      "bytes": 638076,
+      "sha256": "05979f548a0d0a1784eceb6c9e3c54b6a15c53f83170ea59edb759f5b03ea461",
+      "blocks": 167,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "132": 166
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 468,
+      "ordinary_entries": 297,
+      "special_65534": 1,
+      "special_65535": 170,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 133,
+      "file_id": 5953,
+      "disposition": "structural_master_only",
+      "file": "ROM9/8/68.DAT",
+      "bytes": 36,
+      "sha256": "56cf41468717e6aaa9c75125e7e95602a9a2ad1c4e6a3daf77960a3e9b6cd55d",
+      "blocks": 1,
+      "master_blocks": 1,
+      "zone_key_counts": {},
+      "duplicate_actor_keys": 0,
+      "entries": 2,
+      "ordinary_entries": 0,
+      "special_65534": 1,
+      "special_65535": 1,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 134,
+      "file_id": 5954,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/14.DAT",
+      "bytes": 1356,
+      "sha256": "fbbd6371be901b7f417e3f922958a95270c70d510a86f5853f686ed03f951365",
+      "blocks": 4,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "134": 3
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 9,
+      "ordinary_entries": 4,
+      "special_65534": 1,
+      "special_65535": 4,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 135,
+      "file_id": 5955,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/15.DAT",
+      "bytes": 1356,
+      "sha256": "495c8d39635e402abb7ff6f96e76c58d0faf5c651246a9c110fca50a83bb80fd",
+      "blocks": 4,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "135": 3
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 9,
+      "ordinary_entries": 4,
+      "special_65534": 1,
+      "special_65535": 4,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 136,
+      "file_id": 5956,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/73.DAT",
+      "bytes": 307856,
+      "sha256": "6d798b07623cf138ff81359acdad3e9b4d5fb8c76a53dde9ac4d916ace9db6d2",
+      "blocks": 180,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "136": 179
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 1927,
+      "ordinary_entries": 347,
+      "special_65534": 1,
+      "special_65535": 1579,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 137,
+      "file_id": 5957,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/74.DAT",
+      "bytes": 480432,
+      "sha256": "89c6755ecfd40c4003fde49809c6e438cedc84ea5b313b13253f92232f5398f0",
+      "blocks": 230,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "137": 229
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 4496,
+      "ordinary_entries": 687,
+      "special_65534": 1,
+      "special_65535": 3808,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 138,
+      "file_id": 5958,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/75.DAT",
+      "bytes": 156020,
+      "sha256": "64d3264b13ee6ba7b4c2bc28cdb63c9863df987414ebfbaff74dc1206aa4d54e",
+      "blocks": 113,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "138": 112
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 845,
+      "ordinary_entries": 220,
+      "special_65534": 1,
+      "special_65535": 624,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 139,
+      "file_id": 5959,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/76.DAT",
+      "bytes": 23448,
+      "sha256": "e42c1dc0b65de22bb6ea4e5465e4a9aef850a5057821c3e4700066d609098507",
+      "blocks": 42,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "139": 41
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 215,
+      "ordinary_entries": 64,
+      "special_65534": 2,
+      "special_65535": 149,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 140,
+      "file_id": 5960,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/77.DAT",
+      "bytes": 80168,
+      "sha256": "7a5275c2017b4672094ef718712a91ce85132918956783775b178340912df5f1",
+      "blocks": 55,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "140": 54
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 428,
+      "ordinary_entries": 65,
+      "special_65534": 1,
+      "special_65535": 362,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 141,
+      "file_id": 5961,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/78.DAT",
+      "bytes": 10344,
+      "sha256": "52c8f738394927bb6b5a1f2cb968fc1aa98fcd5c82cf5c333bd9deb461eb5100",
+      "blocks": 7,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "141": 6
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 16,
+      "ordinary_entries": 8,
+      "special_65534": 1,
+      "special_65535": 7,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 142,
+      "file_id": 5962,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/79.DAT",
+      "bytes": 90884,
+      "sha256": "7d6b653fef2cae1307b726622c48ac222286e4d84b6667faa0356cbfd4cadd51",
+      "blocks": 38,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "142": 37
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 299,
+      "ordinary_entries": 53,
+      "special_65534": 1,
+      "special_65535": 245,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 143,
+      "file_id": 5963,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/80.DAT",
+      "bytes": 90060,
+      "sha256": "4e2fcc0f8d5a6e4612372deb3699befe340ffda65b5167baa397bc95966b6f87",
+      "blocks": 50,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "143": 49
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 578,
+      "ordinary_entries": 150,
+      "special_65534": 1,
+      "special_65535": 427,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 144,
+      "file_id": 5964,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/81.DAT",
+      "bytes": 17080,
+      "sha256": "3279ec49ff0446d0ade873b826f5b8a6fd862eb4213522f3934256ea1a680473",
+      "blocks": 23,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "144": 22
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 136,
+      "ordinary_entries": 40,
+      "special_65534": 1,
+      "special_65535": 95,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 145,
+      "file_id": 5965,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/82.DAT",
+      "bytes": 62508,
+      "sha256": "6b893935da5666e0bcf80978e35ff8444cc23f09976819581f8ac6849670c507",
+      "blocks": 22,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "145": 21
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 114,
+      "ordinary_entries": 41,
+      "special_65534": 1,
+      "special_65535": 72,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 146,
+      "file_id": 5966,
+      "disposition": "structural_with_conflicting_or_mixed_zone_keys",
+      "file": "ROM/20/83.DAT",
+      "bytes": 15180,
+      "sha256": "06bf73f7741bf74686466a12ba84fae6059dafabf3fb79fc2e9d2e75788b3f8d",
+      "blocks": 23,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "146": 17,
+        "4095": 5
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 109,
+      "ordinary_entries": 32,
+      "special_65534": 1,
+      "special_65535": 76,
+      "out_of_body_offsets": 0,
+      "other_actor_ids": [
+        2147483633,
+        2147483634,
+        2147483635,
+        2147483636,
+        2147483637
+      ]
+    },
+    {
+      "zone_candidate": 147,
+      "file_id": 5967,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/84.DAT",
+      "bytes": 20100,
+      "sha256": "c47d7fa5a1cfe430aefebeceef94fb38c4bf11c760cd54db97ba55e802e479df",
+      "blocks": 48,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "147": 47
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 146,
+      "ordinary_entries": 67,
+      "special_65534": 1,
+      "special_65535": 78,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 148,
+      "file_id": 5968,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/85.DAT",
+      "bytes": 56120,
+      "sha256": "c002ce40f0b25d5bc438974931877b26f936d1bfb6b2ccd517529a50498b3f39",
+      "blocks": 30,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "148": 29
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 134,
+      "ordinary_entries": 43,
+      "special_65534": 1,
+      "special_65535": 90,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 149,
+      "file_id": 5969,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/86.DAT",
+      "bytes": 34288,
+      "sha256": "8ec87b8804920c8f707bda0a95fc32b4b76a4e7154b13df9ba8c587682b12ead",
+      "blocks": 47,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "149": 46
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 425,
+      "ordinary_entries": 121,
+      "special_65534": 1,
+      "special_65535": 303,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 150,
+      "file_id": 5970,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/87.DAT",
+      "bytes": 15864,
+      "sha256": "0db25a14e9e9d48f5dd51ddefb497637f89956c77237bf5db430a65d27f6c34f",
+      "blocks": 28,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "150": 27
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 209,
+      "ordinary_entries": 45,
+      "special_65534": 1,
+      "special_65535": 163,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 151,
+      "file_id": 5971,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/88.DAT",
+      "bytes": 104952,
+      "sha256": "835c0bdba928a38f1455b4f6539d04c87d37dc53a73a016573a02a18b6927872",
+      "blocks": 69,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "151": 68
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 411,
+      "ordinary_entries": 125,
+      "special_65534": 2,
+      "special_65535": 284,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 152,
+      "file_id": 5972,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/89.DAT",
+      "bytes": 16352,
+      "sha256": "f7f216e75d68c7c596f2ca7639a3d710f2ee55ad7599b73aa2d5f95a75237aee",
+      "blocks": 25,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "152": 24
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 258,
+      "ordinary_entries": 51,
+      "special_65534": 1,
+      "special_65535": 206,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 153,
+      "file_id": 5973,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/16.DAT",
+      "bytes": 197288,
+      "sha256": "4222ec9468a1dcf6bafa5aa9d28ac1cd772dc97b1825e0b316c73f761b39bb63",
+      "blocks": 65,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "153": 64
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 672,
+      "ordinary_entries": 149,
+      "special_65534": 1,
+      "special_65535": 522,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 154,
+      "file_id": 5974,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/17.DAT",
+      "bytes": 18532,
+      "sha256": "6eeda25f2df6c4a978fdff8094ba151dbae5f1abefdf58a4eeab27e66dbd5a7b",
+      "blocks": 21,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "154": 20
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 129,
+      "ordinary_entries": 35,
+      "special_65534": 2,
+      "special_65535": 92,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 155,
+      "file_id": 5975,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/92.DAT",
+      "bytes": 145952,
+      "sha256": "ddf7340f1a46226dc7a857952e53af11e1c8e4f01f2cc400fd180820294372ca",
+      "blocks": 51,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "155": 50
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 375,
+      "ordinary_entries": 125,
+      "special_65534": 1,
+      "special_65535": 249,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 156,
+      "file_id": 5976,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/93.DAT",
+      "bytes": 61456,
+      "sha256": "22a7e2098459cdb4affc2979ad44b0702ebb6640769fd2cfd89d3947f119a821",
+      "blocks": 45,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "156": 44
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 385,
+      "ordinary_entries": 113,
+      "special_65534": 1,
+      "special_65535": 271,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 157,
+      "file_id": 5977,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/94.DAT",
+      "bytes": 44732,
+      "sha256": "257af81ed59d2b55eff4959875196256bbcb85fe84d1c68a683ecd216364440e",
+      "blocks": 26,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "157": 25
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 117,
+      "ordinary_entries": 88,
+      "special_65534": 1,
+      "special_65535": 28,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 158,
+      "file_id": 5978,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/95.DAT",
+      "bytes": 94536,
+      "sha256": "4f694b5ff27d165c08719eb313590d217a842d95ea72401ef43f3ed466786785",
+      "blocks": 35,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "158": 34
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 137,
+      "ordinary_entries": 99,
+      "special_65534": 1,
+      "special_65535": 37,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 159,
+      "file_id": 5979,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/18.DAT",
+      "bytes": 144016,
+      "sha256": "fada5ee2c77a9baf4490399aa390b552cc60933356cb6284d8cc978aa0c46a9d",
+      "blocks": 94,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "159": 93
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 471,
+      "ordinary_entries": 175,
+      "special_65534": 1,
+      "special_65535": 295,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 160,
+      "file_id": 5980,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/19.DAT",
+      "bytes": 107568,
+      "sha256": "24173c9eb25a1ddefe5e6ac9d6bf1ec4883bc862b7aed37359edb55eb29e2357",
+      "blocks": 44,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "160": 43
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 151,
+      "ordinary_entries": 106,
+      "special_65534": 1,
+      "special_65535": 44,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 161,
+      "file_id": 5981,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/98.DAT",
+      "bytes": 19784,
+      "sha256": "dc406914c9fadd34b3ce78b118d7ac3361677661de39b492d9c5ba0d542ce98f",
+      "blocks": 20,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "161": 19
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 160,
+      "ordinary_entries": 101,
+      "special_65534": 2,
+      "special_65535": 57,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 162,
+      "file_id": 5982,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/99.DAT",
+      "bytes": 151872,
+      "sha256": "1b8d3b55efa4bb67d521cee9ae1394d26e5ee93b38f2597e94eee46f8b1c6929",
+      "blocks": 44,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "162": 43
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 1491,
+      "ordinary_entries": 128,
+      "special_65534": 1,
+      "special_65535": 1362,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 163,
+      "file_id": 5983,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/20.DAT",
+      "bytes": 62664,
+      "sha256": "880f1b9aefeb7977c0e843eb099c6c2d23def11b38ef6b1c9b32dca58c2109a4",
+      "blocks": 91,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "163": 90
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 1224,
+      "ordinary_entries": 175,
+      "special_65534": 1,
+      "special_65535": 1048,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 164,
+      "file_id": 5984,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/101.DAT",
+      "bytes": 215548,
+      "sha256": "cfb65a05e94d574f398691a5be60b39cd3141560ce48fe436b079ff427757520",
+      "blocks": 86,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "164": 85
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 617,
+      "ordinary_entries": 174,
+      "special_65534": 1,
+      "special_65535": 442,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 165,
+      "file_id": 5985,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/102.DAT",
+      "bytes": 62988,
+      "sha256": "992fe58d5e5d6b8378873b259ad2b79f10030110f938f1cee048247fa11ac36a",
+      "blocks": 67,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "165": 66
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 917,
+      "ordinary_entries": 127,
+      "special_65534": 1,
+      "special_65535": 789,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 166,
+      "file_id": 5986,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/103.DAT",
+      "bytes": 106348,
+      "sha256": "f1b718aa4aa9974b2c634402c47dbbad9d1e27f6d0a5e2f878b20b855406a8ef",
+      "blocks": 60,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "166": 59
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 352,
+      "ordinary_entries": 134,
+      "special_65534": 1,
+      "special_65535": 217,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 167,
+      "file_id": 5987,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/104.DAT",
+      "bytes": 65096,
+      "sha256": "a6b294887e9da00a34b334c3826feb02b6017a0b01c9b1119ad11cf0bfa93fe3",
+      "blocks": 50,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "167": 49
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 224,
+      "ordinary_entries": 139,
+      "special_65534": 1,
+      "special_65535": 84,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 168,
+      "file_id": 5988,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/21.DAT",
+      "bytes": 36716,
+      "sha256": "1f51b5f04d7e2260e728e496c87378faf7b7608af7744c2fd1909bb7613e74de",
+      "blocks": 68,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "168": 67
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 560,
+      "ordinary_entries": 120,
+      "special_65534": 1,
+      "special_65535": 439,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 169,
+      "file_id": 5989,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/106.DAT",
+      "bytes": 114540,
+      "sha256": "e7ed1834deb93d03b36da72e86b7132ec143a29ee209c73c2dc259c8e8bca6ec",
+      "blocks": 67,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "169": 66
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 279,
+      "ordinary_entries": 140,
+      "special_65534": 1,
+      "special_65535": 138,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 170,
+      "file_id": 5990,
+      "disposition": "structural_with_conflicting_or_mixed_zone_keys",
+      "file": "ROM2/13/22.DAT",
+      "bytes": 74200,
+      "sha256": "97feb642e5a8785bbcaf378ef1bfd32809d3fb11074ccfef85e4ed254d63bdae",
+      "blocks": 95,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "170": 89,
+        "4095": 5
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 1398,
+      "ordinary_entries": 281,
+      "special_65534": 1,
+      "special_65535": 1116,
+      "out_of_body_offsets": 0,
+      "other_actor_ids": [
+        2147483633,
+        2147483634,
+        2147483635,
+        2147483636,
+        2147483637
+      ]
+    },
+    {
+      "zone_candidate": 171,
+      "file_id": 5991,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/108.DAT",
+      "bytes": 142740,
+      "sha256": "be5166bb7fb53bbdc066d6833a76c8b239ce717783f205685e28de6f11f0c70f",
+      "blocks": 53,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "171": 52
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 217,
+      "ordinary_entries": 110,
+      "special_65534": 1,
+      "special_65535": 106,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 172,
+      "file_id": 5992,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/109.DAT",
+      "bytes": 80284,
+      "sha256": "1514c634737844a0a5d80df957d4fbcdc392cf6dc7efdb3ce086a387443323ce",
+      "blocks": 59,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "172": 58
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 792,
+      "ordinary_entries": 178,
+      "special_65534": 1,
+      "special_65535": 613,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 173,
+      "file_id": 5993,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/23.DAT",
+      "bytes": 104044,
+      "sha256": "5495619b11cc8a50857903677f2d9e1cae483bbd47a6d9b605b10dd4b0aebcc6",
+      "blocks": 35,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "173": 34
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 161,
+      "ordinary_entries": 89,
+      "special_65534": 1,
+      "special_65535": 71,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 174,
+      "file_id": 5994,
+      "disposition": "structural_with_conflicting_or_mixed_zone_keys",
+      "file": "ROM2/13/24.DAT",
+      "bytes": 122108,
+      "sha256": "4d1347089c89385377cfac318bf4ec4a6fd14c1747d28c2fe75bdd4da194e07b",
+      "blocks": 63,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "174": 57,
+        "4095": 5
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 209,
+      "ordinary_entries": 129,
+      "special_65534": 1,
+      "special_65535": 79,
+      "out_of_body_offsets": 0,
+      "other_actor_ids": [
+        2147483633,
+        2147483634,
+        2147483635,
+        2147483636,
+        2147483637
+      ]
+    },
+    {
+      "zone_candidate": 175,
+      "file_id": 5995,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/112.DAT",
+      "bytes": 199876,
+      "sha256": "71e2b3692b7832e4250a0ff73603f5cb848e7d916e499136b5a6d2312a88397d",
+      "blocks": 95,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "175": 94
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 1001,
+      "ordinary_entries": 295,
+      "special_65534": 1,
+      "special_65535": 705,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 176,
+      "file_id": 5996,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/25.DAT",
+      "bytes": 80012,
+      "sha256": "ee2b50f6117fb2570d46a268a1b5e0c8fb1ecdf8244f419aa0ab698860a5c34b",
+      "blocks": 70,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "176": 69
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 332,
+      "ordinary_entries": 145,
+      "special_65534": 2,
+      "special_65535": 185,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 177,
+      "file_id": 5997,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/26.DAT",
+      "bytes": 121656,
+      "sha256": "5b988a034e82f7f581bcab7f4a20116e2638e3fa1bc92dfe031db3411426b223",
+      "blocks": 35,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "177": 34
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 118,
+      "ordinary_entries": 82,
+      "special_65534": 1,
+      "special_65535": 35,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 178,
+      "file_id": 5998,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/27.DAT",
+      "bytes": 176252,
+      "sha256": "3bc4ba211fe1c4e1a94a4298cbd8706051508573b5f95995a4830b66a84add61",
+      "blocks": 44,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "178": 43
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 201,
+      "ordinary_entries": 127,
+      "special_65534": 1,
+      "special_65535": 73,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 179,
+      "file_id": 5999,
+      "disposition": "structural_with_conflicting_or_mixed_zone_keys",
+      "file": "ROM2/13/28.DAT",
+      "bytes": 65044,
+      "sha256": "776e46c0f897e7431c0c30095f40910dc2e211f24737f9f41f5ea02332408e0d",
+      "blocks": 79,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "179": 73,
+        "4095": 5
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 799,
+      "ordinary_entries": 165,
+      "special_65534": 1,
+      "special_65535": 633,
+      "out_of_body_offsets": 0,
+      "other_actor_ids": [
+        2147483633,
+        2147483634,
+        2147483635,
+        2147483636,
+        2147483637
+      ]
+    },
+    {
+      "zone_candidate": 180,
+      "file_id": 6000,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/29.DAT",
+      "bytes": 12292,
+      "sha256": "cc7725ec60f0e01b3c0eeeebf39de61ae7292d25baa955a6edf13836a2e216d1",
+      "blocks": 18,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "180": 17
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 102,
+      "ordinary_entries": 36,
+      "special_65534": 1,
+      "special_65535": 65,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 181,
+      "file_id": 6001,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/30.DAT",
+      "bytes": 21788,
+      "sha256": "815a335b03e0ddbef14748c60c5b011e63298e92e93b2280e66415716aed79ee",
+      "blocks": 22,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "181": 21
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 197,
+      "ordinary_entries": 45,
+      "special_65534": 3,
+      "special_65535": 149,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 182,
+      "file_id": 6002,
+      "disposition": "structural_with_conflicting_or_mixed_zone_keys",
+      "file": "ROM/20/119.DAT",
+      "bytes": 136300,
+      "sha256": "13272dd4821ca5f4bd925d26c35e7960ad8c367cdafb462246f674e39c31a68f",
+      "blocks": 86,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "182": 80,
+        "4095": 5
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 1163,
+      "ordinary_entries": 275,
+      "special_65534": 1,
+      "special_65535": 887,
+      "out_of_body_offsets": 0,
+      "other_actor_ids": [
+        2147483633,
+        2147483634,
+        2147483635,
+        2147483636,
+        2147483637
+      ]
+    },
+    {
+      "zone_candidate": 183,
+      "file_id": 6003,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/120.DAT",
+      "bytes": 2984,
+      "sha256": "1d7d37d6a3b45b24136daa66711456b875e5a5abc5b4ee043fb45d3aab2d4784",
+      "blocks": 6,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "183": 5
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 26,
+      "ordinary_entries": 19,
+      "special_65534": 1,
+      "special_65535": 6,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 184,
+      "file_id": 6004,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/121.DAT",
+      "bytes": 254296,
+      "sha256": "5008f94b40a168161b003514b1e47af3f8e213d9cb847f8d846c37129d8df8a2",
+      "blocks": 95,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "184": 94
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 642,
+      "ordinary_entries": 214,
+      "special_65534": 4,
+      "special_65535": 424,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 185,
+      "file_id": 6005,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/31.DAT",
+      "bytes": 1356,
+      "sha256": "2e9a10c6bbfe4a6c7b664e140aa56bb6519aa7826688a654d21373988e903391",
+      "blocks": 4,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "185": 3
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 9,
+      "ordinary_entries": 4,
+      "special_65534": 1,
+      "special_65535": 4,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 186,
+      "file_id": 6006,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/32.DAT",
+      "bytes": 1356,
+      "sha256": "82caa33c29e7b6d3fa6bea5d04dd2a4b91b94799f49a4e6574c8269f168fd2a3",
+      "blocks": 4,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "186": 3
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 9,
+      "ordinary_entries": 4,
+      "special_65534": 1,
+      "special_65535": 4,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 187,
+      "file_id": 6007,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/33.DAT",
+      "bytes": 1356,
+      "sha256": "a7917a0187c2deff2d1b2bd70cca7ec6bcdf058def4bb62c1949ac22423fd5a5",
+      "blocks": 4,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "187": 3
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 9,
+      "ordinary_entries": 4,
+      "special_65534": 1,
+      "special_65535": 4,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 188,
+      "file_id": 6008,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/34.DAT",
+      "bytes": 1356,
+      "sha256": "b700124f63c5f39446025c2d2e591eb47bb34f77ecd5b34b1faeac9a085bc60b",
+      "blocks": 4,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "188": 3
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 9,
+      "ordinary_entries": 4,
+      "special_65534": 1,
+      "special_65535": 4,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 189,
+      "file_id": 6009,
+      "disposition": "structural_master_only",
+      "file": "ROM/20/126.DAT",
+      "bytes": 36,
+      "sha256": "56cf41468717e6aaa9c75125e7e95602a9a2ad1c4e6a3daf77960a3e9b6cd55d",
+      "blocks": 1,
+      "master_blocks": 1,
+      "zone_key_counts": {},
+      "duplicate_actor_keys": 0,
+      "entries": 2,
+      "ordinary_entries": 0,
+      "special_65534": 1,
+      "special_65535": 1,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 190,
+      "file_id": 6010,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/20/127.DAT",
+      "bytes": 128776,
+      "sha256": "b88e73178cc0151cb1d36d25e570b6f179801024c8a98a8f2b07ff9769249153",
+      "blocks": 53,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "190": 52
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 376,
+      "ordinary_entries": 123,
+      "special_65534": 1,
+      "special_65535": 252,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 191,
+      "file_id": 6011,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/0.DAT",
+      "bytes": 112940,
+      "sha256": "3a0f9c405e389285a4a11c687a8e467668e8a97e47d3e64e1d4aedcc67f2780b",
+      "blocks": 44,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "191": 43
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 188,
+      "ordinary_entries": 119,
+      "special_65534": 1,
+      "special_65535": 68,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 192,
+      "file_id": 6012,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/1.DAT",
+      "bytes": 73652,
+      "sha256": "550446db7ee12a1e15e3aff1ad24161c12d64dfef64b578a0c52468da14038e5",
+      "blocks": 59,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "192": 58
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 662,
+      "ordinary_entries": 136,
+      "special_65534": 1,
+      "special_65535": 525,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 193,
+      "file_id": 6013,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/2.DAT",
+      "bytes": 152124,
+      "sha256": "42430082a5873b20992f551d6b6ce487a63611d4e49cbcdcfd7b73c6c11490fa",
+      "blocks": 41,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "193": 40
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 175,
+      "ordinary_entries": 98,
+      "special_65534": 1,
+      "special_65535": 76,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 194,
+      "file_id": 6014,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/3.DAT",
+      "bytes": 118568,
+      "sha256": "9ab54b60b925b3773476890238e333057f2fc18499020c8aacd74b2a887d6141",
+      "blocks": 63,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "194": 62
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 418,
+      "ordinary_entries": 125,
+      "special_65534": 1,
+      "special_65535": 292,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 195,
+      "file_id": 6015,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/4.DAT",
+      "bytes": 172684,
+      "sha256": "75883184adee08e9bb077c6dccd83de06e816048bb379fca68116276d0df7cc1",
+      "blocks": 123,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "195": 122
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 435,
+      "ordinary_entries": 189,
+      "special_65534": 1,
+      "special_65535": 245,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 196,
+      "file_id": 6016,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/5.DAT",
+      "bytes": 129696,
+      "sha256": "302eae0c960ea9ee4d86b9a72a26ddee0bc2951c794a72a6285f3fe9b5d87411",
+      "blocks": 47,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "196": 46
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 249,
+      "ordinary_entries": 117,
+      "special_65534": 1,
+      "special_65535": 131,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 197,
+      "file_id": 6017,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/6.DAT",
+      "bytes": 112060,
+      "sha256": "c5091e52e9f8a966ba48c05a8c9af0490e7c100af0527e69d1a00a11095ed124",
+      "blocks": 52,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "197": 51
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 199,
+      "ordinary_entries": 122,
+      "special_65534": 1,
+      "special_65535": 76,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 198,
+      "file_id": 6018,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/7.DAT",
+      "bytes": 120104,
+      "sha256": "42c56ae5c31832c0ad6c5ab6fc9a42d1acb4fe2d6b1d1ae02d89d8b5dcd4464e",
+      "blocks": 60,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "198": 59
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 220,
+      "ordinary_entries": 111,
+      "special_65534": 1,
+      "special_65535": 108,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 199,
+      "file_id": 6019,
+      "disposition": "ambiguous_zero_block_directory",
+      "file": "ROM/21/8.DAT",
+      "bytes": 4,
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    },
+    {
+      "zone_candidate": 200,
+      "file_id": 6020,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/9.DAT",
+      "bytes": 123476,
+      "sha256": "64cebe74192c7fa52f91b37a782b389d716435fdbaf2404f24ccd209ec0d0eb0",
+      "blocks": 70,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "200": 69
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 274,
+      "ordinary_entries": 151,
+      "special_65534": 1,
+      "special_65535": 122,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 201,
+      "file_id": 6021,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/35.DAT",
+      "bytes": 19432,
+      "sha256": "9bef01d8e64864df4a6e607d4ecc29d1bdbf393ba764541a9f630a9edec4320a",
+      "blocks": 17,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "201": 16
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 167,
+      "ordinary_entries": 28,
+      "special_65534": 1,
+      "special_65535": 138,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 202,
+      "file_id": 6022,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/36.DAT",
+      "bytes": 18204,
+      "sha256": "b8456c97c226feeb322ba58eb0965c830a11443830235b75c2150fd8e244e61d",
+      "blocks": 16,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "202": 15
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 154,
+      "ordinary_entries": 26,
+      "special_65534": 1,
+      "special_65535": 127,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 203,
+      "file_id": 6023,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/37.DAT",
+      "bytes": 17744,
+      "sha256": "c5f5ccddbb515747976f2ecefc22a50c44639c59bef6951f3dbe16ba09fea274",
+      "blocks": 21,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "203": 20
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 150,
+      "ordinary_entries": 37,
+      "special_65534": 1,
+      "special_65535": 112,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 204,
+      "file_id": 6024,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/13.DAT",
+      "bytes": 123132,
+      "sha256": "92e6a4afa700b80ae2d2667c0854d5e85ea681b410533e472e5b585c7d613d25",
+      "blocks": 123,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "204": 122
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 576,
+      "ordinary_entries": 173,
+      "special_65534": 1,
+      "special_65535": 402,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 205,
+      "file_id": 6025,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/38.DAT",
+      "bytes": 193920,
+      "sha256": "d4e32274a6c47c18e03487fe00f6d3ea2f436648700815242f46d221923ccc0c",
+      "blocks": 77,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "205": 76
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 301,
+      "ordinary_entries": 151,
+      "special_65534": 2,
+      "special_65535": 148,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 206,
+      "file_id": 6026,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/15.DAT",
+      "bytes": 75364,
+      "sha256": "576c60bd6bd1beaaf259e84ec2b30d2fe5f94a1bfc75cbeeda8ceedc3946205f",
+      "blocks": 37,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "206": 36
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 328,
+      "ordinary_entries": 74,
+      "special_65534": 2,
+      "special_65535": 252,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 207,
+      "file_id": 6027,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/39.DAT",
+      "bytes": 12504,
+      "sha256": "c16ce208f2e21fbd7168c6890f6bbe6e896f3fb37604390076066e52fbd95de2",
+      "blocks": 12,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "207": 11
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 61,
+      "ordinary_entries": 20,
+      "special_65534": 1,
+      "special_65535": 40,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 208,
+      "file_id": 6028,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/40.DAT",
+      "bytes": 215584,
+      "sha256": "9febbabf5c8b7c047e596f8375cb874bd4225494af7dce9ce98ec71de9b0c7eb",
+      "blocks": 62,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "208": 61
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 731,
+      "ordinary_entries": 138,
+      "special_65534": 1,
+      "special_65535": 592,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 209,
+      "file_id": 6029,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/41.DAT",
+      "bytes": 15792,
+      "sha256": "0c7ae319b8f2ac1942f75fce65fb40f9a280dfd99e5079e8db710f4873e08bc5",
+      "blocks": 16,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "209": 15
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 127,
+      "ordinary_entries": 24,
+      "special_65534": 1,
+      "special_65535": 102,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 210,
+      "file_id": 6030,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/19.DAT",
+      "bytes": 534752,
+      "sha256": "760b5358f4d4f30eaf961a7b964f984d34d48abd75b4621c6c993e80a863effd",
+      "blocks": 119,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "210": 118
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 365,
+      "ordinary_entries": 188,
+      "special_65534": 1,
+      "special_65535": 176,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 211,
+      "file_id": 6031,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/42.DAT",
+      "bytes": 12564,
+      "sha256": "127cfebbd2fed893f8c580b9080a7ab07f652251ce472d877e1d3f1b04cf4f29",
+      "blocks": 12,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "211": 11
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 55,
+      "ordinary_entries": 20,
+      "special_65534": 1,
+      "special_65535": 34,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 212,
+      "file_id": 6032,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/43.DAT",
+      "bytes": 62920,
+      "sha256": "f89de6cce1e34c742e1504bd0bf480ad85a1e4502a8ff2659b4078cec24f28a6",
+      "blocks": 47,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "212": 46
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 207,
+      "ordinary_entries": 116,
+      "special_65534": 1,
+      "special_65535": 90,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 213,
+      "file_id": 6033,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/44.DAT",
+      "bytes": 52452,
+      "sha256": "f5c8a0f47590a16f2addf1ad6a8711b6d080b6b7f13acad1169eca85621616ed",
+      "blocks": 26,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "213": 25
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 105,
+      "ordinary_entries": 78,
+      "special_65534": 1,
+      "special_65535": 26,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 214,
+      "file_id": 6034,
+      "disposition": "structural_master_only",
+      "file": "ROM/21/23.DAT",
+      "bytes": 44,
+      "sha256": "1e998e03bc12e1ab9e086ea0af7cbe35c8ae2bb9f8157dca6da80f99f4d3da1e",
+      "blocks": 1,
+      "master_blocks": 1,
+      "zone_key_counts": {},
+      "duplicate_actor_keys": 0,
+      "entries": 2,
+      "ordinary_entries": 1,
+      "special_65534": 0,
+      "special_65535": 1,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 215,
+      "file_id": 6035,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/24.DAT",
+      "bytes": 657884,
+      "sha256": "fd5c3b2c7b819992981abcc05002685d19560d04c97706d75fdff82fbfa32773",
+      "blocks": 181,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "215": 180
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 542,
+      "ordinary_entries": 353,
+      "special_65534": 1,
+      "special_65535": 188,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 216,
+      "file_id": 6036,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/25.DAT",
+      "bytes": 665612,
+      "sha256": "f69af774982249fb67b3ee6d4aa3f4ceba9d6d56ff48c48a58d407475e1bd05f",
+      "blocks": 185,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "216": 184
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 847,
+      "ordinary_entries": 443,
+      "special_65534": 1,
+      "special_65535": 403,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 217,
+      "file_id": 6037,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/26.DAT",
+      "bytes": 660472,
+      "sha256": "2d70e8e95e956b0e55825987e700ae07d0ba2d6d80ca225335a5483921f70fdb",
+      "blocks": 182,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "217": 181
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 596,
+      "ordinary_entries": 381,
+      "special_65534": 1,
+      "special_65535": 214,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 218,
+      "file_id": 6038,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/27.DAT",
+      "bytes": 652212,
+      "sha256": "301b56d5ae52fc32e8caaf7c7355546c77e55a647592e8cb35184b736e68f5bc",
+      "blocks": 168,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "218": 167
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 514,
+      "ordinary_entries": 334,
+      "special_65534": 1,
+      "special_65535": 179,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 219,
+      "file_id": 6039,
+      "disposition": "structural_master_only",
+      "file": "ROM/21/28.DAT",
+      "bytes": 44,
+      "sha256": "1e998e03bc12e1ab9e086ea0af7cbe35c8ae2bb9f8157dca6da80f99f4d3da1e",
+      "blocks": 1,
+      "master_blocks": 1,
+      "zone_key_counts": {},
+      "duplicate_actor_keys": 0,
+      "entries": 2,
+      "ordinary_entries": 1,
+      "special_65534": 0,
+      "special_65535": 1,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 220,
+      "file_id": 6040,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/29.DAT",
+      "bytes": 312,
+      "sha256": "264e70f7cb8953b5fcd739935a9a0b465ca843c6c80a3be6bae2b9ce7e7db8d5",
+      "blocks": 5,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "220": 4
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 10,
+      "ordinary_entries": 4,
+      "special_65534": 1,
+      "special_65535": 5,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 221,
+      "file_id": 6041,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/30.DAT",
+      "bytes": 352,
+      "sha256": "af9538fc97557ca285d9c87426b02483ac27d77185ddeeb86912589db7ebe104",
+      "blocks": 5,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "221": 4
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 11,
+      "ordinary_entries": 5,
+      "special_65534": 1,
+      "special_65535": 5,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 222,
+      "file_id": 6042,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/31.DAT",
+      "bytes": 57792,
+      "sha256": "72993b59cf15b6be177809014383ac5435ca45369d629adaf2f458a60e8439fd",
+      "blocks": 35,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "222": 34
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 318,
+      "ordinary_entries": 95,
+      "special_65534": 1,
+      "special_65535": 222,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 223,
+      "file_id": 6043,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/32.DAT",
+      "bytes": 3180,
+      "sha256": "6d2fc8f2b1cec35369591ab768c24748a3deb9b381c9f4df6e6b5dafcac9f589",
+      "blocks": 9,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "223": 8
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 27,
+      "ordinary_entries": 17,
+      "special_65534": 1,
+      "special_65535": 9,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 224,
+      "file_id": 6044,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/33.DAT",
+      "bytes": 3180,
+      "sha256": "8d471cbb3c2649cc70d5f0b2c33623382912385f6652bbc688daa6bd85218457",
+      "blocks": 9,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "224": 8
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 27,
+      "ordinary_entries": 17,
+      "special_65534": 1,
+      "special_65535": 9,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 225,
+      "file_id": 6045,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/34.DAT",
+      "bytes": 3548,
+      "sha256": "55ad9a4b0d48599e4942d2b2fd1711b5e71c03e70aa68329a62de73243282f7a",
+      "blocks": 10,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "225": 9
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 30,
+      "ordinary_entries": 19,
+      "special_65534": 1,
+      "special_65535": 10,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 226,
+      "file_id": 6046,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/45.DAT",
+      "bytes": 3180,
+      "sha256": "229d737f6cc698aef74092fafd5ccfb3c9c463f2e9c00b2290681a2f1a13b59d",
+      "blocks": 9,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "226": 8
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 27,
+      "ordinary_entries": 17,
+      "special_65534": 1,
+      "special_65535": 9,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 227,
+      "file_id": 6047,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/36.DAT",
+      "bytes": 284,
+      "sha256": "da30856b72dcd495f2e7ac768c0efc62eeb8ce8fb6a2fe82b2a29dbe42c775e1",
+      "blocks": 4,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "227": 3
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 9,
+      "ordinary_entries": 4,
+      "special_65534": 1,
+      "special_65535": 4,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 228,
+      "file_id": 6048,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/37.DAT",
+      "bytes": 352,
+      "sha256": "420f339587efb63edcd0d4d785564d487f3f76dbc8013bd9d54fefe416f12a7a",
+      "blocks": 5,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "228": 4
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 11,
+      "ordinary_entries": 5,
+      "special_65534": 1,
+      "special_65535": 5,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 229,
+      "file_id": 6049,
+      "disposition": "structural_master_only",
+      "file": "ROM/21/38.DAT",
+      "bytes": 348,
+      "sha256": "1aa4c6ef38399980db81e67491e99885b6e3e0befbc1be1fee6696f870339c05",
+      "blocks": 1,
+      "master_blocks": 1,
+      "zone_key_counts": {},
+      "duplicate_actor_keys": 0,
+      "entries": 7,
+      "ordinary_entries": 5,
+      "special_65534": 1,
+      "special_65535": 1,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 230,
+      "file_id": 6050,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/39.DAT",
+      "bytes": 913848,
+      "sha256": "23a2cbe502c9f074da1da54df5dd74e0bb4fb277dd661e21a297c8c718c7a1a4",
+      "blocks": 502,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "230": 501
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 4819,
+      "ordinary_entries": 1551,
+      "special_65534": 1,
+      "special_65535": 3267,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 231,
+      "file_id": 6051,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/40.DAT",
+      "bytes": 605200,
+      "sha256": "8b2046c13a219b3e3e90e9dae41a5bd5dec984088f4a2a358b7aed8096efa4d3",
+      "blocks": 308,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "231": 307
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 3368,
+      "ordinary_entries": 1262,
+      "special_65534": 1,
+      "special_65535": 2105,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 232,
+      "file_id": 6052,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/41.DAT",
+      "bytes": 321508,
+      "sha256": "093afee1d4f23f84a4f99adc8ee042f98b088014b093826b8be12d7e9fc9b634",
+      "blocks": 161,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "232": 160
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 1264,
+      "ordinary_entries": 504,
+      "special_65534": 1,
+      "special_65535": 759,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 233,
+      "file_id": 6053,
+      "disposition": "structural_with_conflicting_or_mixed_zone_keys",
+      "file": "ROM/21/42.DAT",
+      "bytes": 240404,
+      "sha256": "1273bdb2d5a2d2b464e369d1fdebea948fd00c563b2ac79421e719903fa9e836",
+      "blocks": 113,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "233": 107,
+        "4095": 5
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 2454,
+      "ordinary_entries": 712,
+      "special_65534": 1,
+      "special_65535": 1741,
+      "out_of_body_offsets": 0,
+      "other_actor_ids": [
+        2147483585,
+        2147483586,
+        2147483587,
+        2147483588,
+        2147483589
+      ]
+    },
+    {
+      "zone_candidate": 234,
+      "file_id": 6054,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/43.DAT",
+      "bytes": 640692,
+      "sha256": "9338ee1d0c13b4c66a2a4eec7718e3356913f87bc181920b057ebd774565eb19",
+      "blocks": 294,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "234": 293
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 3078,
+      "ordinary_entries": 1017,
+      "special_65534": 1,
+      "special_65535": 2060,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 235,
+      "file_id": 6055,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/44.DAT",
+      "bytes": 519776,
+      "sha256": "26e44838a8eb302aef42b48162d53fe866b8dad519db4b65ae056130dcbab971",
+      "blocks": 211,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "235": 210
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 1626,
+      "ordinary_entries": 869,
+      "special_65534": 1,
+      "special_65535": 756,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 236,
+      "file_id": 6056,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/45.DAT",
+      "bytes": 492232,
+      "sha256": "f9f72788b7be140b6ea143321d8e31556a83196b725f499038f84605c8170c3c",
+      "blocks": 245,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "236": 244
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 1737,
+      "ordinary_entries": 736,
+      "special_65534": 1,
+      "special_65535": 1000,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 237,
+      "file_id": 6057,
+      "disposition": "structural_with_conflicting_or_mixed_zone_keys",
+      "file": "ROM/21/46.DAT",
+      "bytes": 461448,
+      "sha256": "20cff0c0c269fc3aeca64866f0c2393dd9a1933f4a576f3daf48986005ab68aa",
+      "blocks": 202,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "237": 196,
+        "4095": 5
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 2680,
+      "ordinary_entries": 1092,
+      "special_65534": 2,
+      "special_65535": 1586,
+      "out_of_body_offsets": 0,
+      "other_actor_ids": [
+        2147483633,
+        2147483634,
+        2147483635,
+        2147483636,
+        2147483637
+      ]
+    },
+    {
+      "zone_candidate": 238,
+      "file_id": 6058,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/47.DAT",
+      "bytes": 668520,
+      "sha256": "5fb3b3839bb666d7e24f5c5beedf10dc446c5c07ba96b712476f0dfd93bc0f32",
+      "blocks": 340,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "238": 339
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 4989,
+      "ordinary_entries": 1561,
+      "special_65534": 1,
+      "special_65535": 3427,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 239,
+      "file_id": 6059,
+      "disposition": "structural_with_conflicting_or_mixed_zone_keys",
+      "file": "ROM/21/48.DAT",
+      "bytes": 448176,
+      "sha256": "a5bd31efd5045703a95dda2bbc9bef37ad8456393e65bc893de28adfbfb4fde3",
+      "blocks": 275,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "239": 269,
+        "4095": 5
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 4105,
+      "ordinary_entries": 1085,
+      "special_65534": 1,
+      "special_65535": 3019,
+      "out_of_body_offsets": 0,
+      "other_actor_ids": [
+        2147483633,
+        2147483634,
+        2147483635,
+        2147483636,
+        2147483637
+      ]
+    },
+    {
+      "zone_candidate": 240,
+      "file_id": 6060,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/49.DAT",
+      "bytes": 516688,
+      "sha256": "7ddb100ed551a87a26c54bf79324105d2b35e1f74f864f986442fca8a1b564da",
+      "blocks": 235,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "240": 234
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 3687,
+      "ordinary_entries": 1251,
+      "special_65534": 1,
+      "special_65535": 2435,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 241,
+      "file_id": 6061,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/50.DAT",
+      "bytes": 665184,
+      "sha256": "61a654934b666005c0297f01ff8d689d1e2d8bc0871401f0ed2c8f0dca3699e5",
+      "blocks": 384,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "241": 383
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 4823,
+      "ordinary_entries": 1568,
+      "special_65534": 1,
+      "special_65535": 3254,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 242,
+      "file_id": 6062,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/51.DAT",
+      "bytes": 186300,
+      "sha256": "38fea062827633c0e4a435bf0fcc23e098c0d31139ecd3c042e2db1977b7ed0f",
+      "blocks": 114,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "242": 113
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 2727,
+      "ordinary_entries": 758,
+      "special_65534": 1,
+      "special_65535": 1968,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 243,
+      "file_id": 6063,
+      "disposition": "directory_with_unverified_offsets",
+      "file": "ROM/21/52.DAT",
+      "bytes": 709960,
+      "sha256": "a309ea4b799d0f65928fa8ca1fd2aa92b6d0a2387e2418da0e142fc7ac2c0137",
+      "blocks": 301,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "243": 300
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 4337,
+      "ordinary_entries": 1190,
+      "special_65534": 2,
+      "special_65535": 3145,
+      "out_of_body_offsets": 1,
+      "offset_anomalies": [
+        {
+          "actor": 17772835,
+          "event_id": 65535,
+          "entry_offset": 18692,
+          "body_size": 18692
+        }
+      ]
+    },
+    {
+      "zone_candidate": 244,
+      "file_id": 6064,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/53.DAT",
+      "bytes": 682752,
+      "sha256": "c529cb9ce4dc0112979ff13c77ae8278381d60174d12f6d552390930086b7ee5",
+      "blocks": 238,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "244": 237
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 3583,
+      "ordinary_entries": 1418,
+      "special_65534": 1,
+      "special_65535": 2164,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 245,
+      "file_id": 6065,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/54.DAT",
+      "bytes": 633344,
+      "sha256": "470143ddcf3c04b275f47387e9682f4dca0210397ac4395b681926f0a5d8419f",
+      "blocks": 290,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "245": 289
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 5880,
+      "ordinary_entries": 1083,
+      "special_65534": 1,
+      "special_65535": 4796,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 246,
+      "file_id": 6066,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/55.DAT",
+      "bytes": 371584,
+      "sha256": "90e57282816719b3d489cd6bb409e86692a1dd0d156cb272f7dbcac68ce11e6e",
+      "blocks": 119,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "246": 118
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 1444,
+      "ordinary_entries": 711,
+      "special_65534": 1,
+      "special_65535": 732,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 247,
+      "file_id": 6067,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/46.DAT",
+      "bytes": 327576,
+      "sha256": "68cd461d760d09afb05f375593d686c3ae597a5900c6f24f7387f9a7d8d086bc",
+      "blocks": 130,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "247": 129
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 1197,
+      "ordinary_entries": 459,
+      "special_65534": 1,
+      "special_65535": 737,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 248,
+      "file_id": 6068,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/57.DAT",
+      "bytes": 202996,
+      "sha256": "de44c99f4dfc887e219bf74da395e410fca40fc241f73faccf472d287339a6f3",
+      "blocks": 105,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "248": 104
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 864,
+      "ordinary_entries": 315,
+      "special_65534": 1,
+      "special_65535": 548,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 249,
+      "file_id": 6069,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/58.DAT",
+      "bytes": 246536,
+      "sha256": "69ecf9bbf914ccb24d4a7661ca53d3336552abe30dedc9dc1bf870cbeb0c5c38",
+      "blocks": 172,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "249": 171
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 1275,
+      "ordinary_entries": 494,
+      "special_65534": 1,
+      "special_65535": 780,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 250,
+      "file_id": 6070,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/47.DAT",
+      "bytes": 257928,
+      "sha256": "f6b35da3338e42a361932f944a89c5a308a0682b6511a661edbee6c80b35b2af",
+      "blocks": 119,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "250": 118
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 1290,
+      "ordinary_entries": 435,
+      "special_65534": 1,
+      "special_65535": 854,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 251,
+      "file_id": 6071,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/48.DAT",
+      "bytes": 40144,
+      "sha256": "ff7f748c422dca026d1baca10e430915103a533409cd87ac3b3865b159bcdc33",
+      "blocks": 35,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "251": 34
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 366,
+      "ordinary_entries": 82,
+      "special_65534": 1,
+      "special_65535": 283,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 252,
+      "file_id": 6072,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM2/13/49.DAT",
+      "bytes": 294740,
+      "sha256": "9660c2101f449e66753c5515e5b84d69dc2924467f57d7a1df8f5055c133cfdd",
+      "blocks": 123,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "252": 122
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 1233,
+      "ordinary_entries": 553,
+      "special_65534": 1,
+      "special_65535": 679,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 253,
+      "file_id": 6073,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/62.DAT",
+      "bytes": 655216,
+      "sha256": "95ed6d5d1ab0ea472bef23e0c174e8f521fc0c2625de1a5a664063d7273801bb",
+      "blocks": 183,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "253": 182
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 562,
+      "ordinary_entries": 371,
+      "special_65534": 1,
+      "special_65535": 190,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 254,
+      "file_id": 6074,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/63.DAT",
+      "bytes": 654776,
+      "sha256": "c8ffe21d7ed90716ab17cdb2783f0b7af0c452e95343294d6e70439b88f927a6",
+      "blocks": 166,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "254": 165
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 485,
+      "ordinary_entries": 314,
+      "special_65534": 1,
+      "special_65535": 170,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 255,
+      "file_id": 6075,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/21/64.DAT",
+      "bytes": 39192,
+      "sha256": "19e278192fb24c2511ada62b6a819679c44a7f281f5285b02e2bbe6c18f5e685",
+      "blocks": 12,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "255": 11
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 87,
+      "ordinary_entries": 43,
+      "special_65534": 1,
+      "special_65535": 43,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 256,
+      "file_id": 84991,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM9/5/53.DAT",
+      "bytes": 1445736,
+      "sha256": "3c90e82273dbced75b0f9cb74d2d49777708ea23020efe2f3825d30a77963176",
+      "blocks": 288,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "256": 287
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 3499,
+      "ordinary_entries": 1395,
+      "special_65534": 1,
+      "special_65535": 2103,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 257,
+      "file_id": 84992,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM9/5/54.DAT",
+      "bytes": 994392,
+      "sha256": "edaa07aed75855bc075de109e7aebd870fe53a39574228837333fc438f7eb697",
+      "blocks": 278,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "257": 277
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 3825,
+      "ordinary_entries": 1464,
+      "special_65534": 1,
+      "special_65535": 2360,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 258,
+      "file_id": 84993,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM9/5/55.DAT",
+      "bytes": 161160,
+      "sha256": "5468e9924da377714a5bd00edc07b7e1cb562757cb8870a4ca43d1e01955f2fa",
+      "blocks": 107,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "258": 106
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 821,
+      "ordinary_entries": 288,
+      "special_65534": 1,
+      "special_65535": 532,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 259,
+      "file_id": 84994,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM9/5/56.DAT",
+      "bytes": 19864,
+      "sha256": "419db98086d1726e18f349d4a4260554bee5cc95d1150f5dba2281f2c2a9d29e",
+      "blocks": 26,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "259": 25
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 59,
+      "ordinary_entries": 32,
+      "special_65534": 1,
+      "special_65535": 26,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 260,
+      "file_id": 84995,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM9/5/57.DAT",
+      "bytes": 93776,
+      "sha256": "988784e920c1483333750d4893aac5809b0cf9752b690fa4740bc773924ac4bb",
+      "blocks": 53,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "260": 52
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 182,
+      "ordinary_entries": 82,
+      "special_65534": 1,
+      "special_65535": 99,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 261,
+      "file_id": 84996,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM9/5/58.DAT",
+      "bytes": 254304,
+      "sha256": "82e3f54442cdd7443965c84c8fed14de497e46a276e3d4d3064f9a27e97c0830",
+      "blocks": 108,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "261": 107
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 1096,
+      "ordinary_entries": 221,
+      "special_65534": 1,
+      "special_65535": 874,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 262,
+      "file_id": 84997,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM9/5/59.DAT",
+      "bytes": 197692,
+      "sha256": "b3bc1dca38bebde0e0aee64d7d78233623f1df025f8cecc9c845f3ed153f9860",
+      "blocks": 92,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "262": 91
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 596,
+      "ordinary_entries": 160,
+      "special_65534": 1,
+      "special_65535": 435,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 263,
+      "file_id": 84998,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM9/5/60.DAT",
+      "bytes": 285732,
+      "sha256": "1a37a266fb53ae2c4fd2ed4d7f5e2786edb38c5acc4bad212f205aa22806d1d6",
+      "blocks": 119,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "263": 118
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 1264,
+      "ordinary_entries": 292,
+      "special_65534": 1,
+      "special_65535": 971,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 264,
+      "file_id": 84999,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM9/5/61.DAT",
+      "bytes": 21556,
+      "sha256": "6a43af1d496f085c3efea1073eb739374c166772151a6ea48d30c63695578daa",
+      "blocks": 26,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "264": 25
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 58,
+      "ordinary_entries": 31,
+      "special_65534": 1,
+      "special_65535": 26,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 265,
+      "file_id": 85000,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM9/5/62.DAT",
+      "bytes": 222372,
+      "sha256": "88ec1372e22e9e7174a3742c12e2bcd4473eacb5adb780c6604a5b64aa06c17f",
+      "blocks": 113,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "265": 112
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 647,
+      "ordinary_entries": 190,
+      "special_65534": 1,
+      "special_65535": 456,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 266,
+      "file_id": 85001,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM9/5/63.DAT",
+      "bytes": 245632,
+      "sha256": "71413a538336bf92ccc03b48d98dc5db32adf85bc5cd29089688c9b10e1614d7",
+      "blocks": 125,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "266": 124
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 650,
+      "ordinary_entries": 214,
+      "special_65534": 1,
+      "special_65535": 435,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 267,
+      "file_id": 85002,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM9/5/64.DAT",
+      "bytes": 258124,
+      "sha256": "d327e928ebf5e4ff835eb0e5452a8ba9f0b4c0f51b637bf7b6150e85c06bf628",
+      "blocks": 81,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "267": 80
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 673,
+      "ordinary_entries": 201,
+      "special_65534": 1,
+      "special_65535": 471,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 268,
+      "file_id": 85003,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM9/5/65.DAT",
+      "bytes": 63756,
+      "sha256": "859f5aee7acc3d9ce5cc98ca7b40622d003d3d852b52a48216c873ea747fa529",
+      "blocks": 50,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "268": 49
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 214,
+      "ordinary_entries": 57,
+      "special_65534": 1,
+      "special_65535": 156,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 269,
+      "file_id": 85004,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM9/5/66.DAT",
+      "bytes": 52508,
+      "sha256": "df7dee18ba3383afe4a69808729f01264001e199ec921b9f4239e737f3dca431",
+      "blocks": 46,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "269": 45
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 226,
+      "ordinary_entries": 46,
+      "special_65534": 1,
+      "special_65535": 179,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 270,
+      "file_id": 85005,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM9/5/67.DAT",
+      "bytes": 98108,
+      "sha256": "e3d2822ebaae93ca4e640f06eaa2c47e81dfde29f38b600adf12adfada8ee681",
+      "blocks": 84,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "270": 83
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 426,
+      "ordinary_entries": 129,
+      "special_65534": 1,
+      "special_65535": 296,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 271,
+      "file_id": 85006,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM9/5/68.DAT",
+      "bytes": 26388,
+      "sha256": "f84e1f2269ad14cf9542516f95c56ac5fd8ee104e99bceadcf1feeed629e465e",
+      "blocks": 33,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "271": 32
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 72,
+      "ordinary_entries": 38,
+      "special_65534": 1,
+      "special_65535": 33,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 272,
+      "file_id": 85007,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM9/5/69.DAT",
+      "bytes": 58584,
+      "sha256": "dc94795e8fc6dfc93432ab32c9bc44a7f87ac478651c4d76d9e1c256950c7a01",
+      "blocks": 55,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "272": 54
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 248,
+      "ordinary_entries": 69,
+      "special_65534": 1,
+      "special_65535": 178,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 273,
+      "file_id": 85008,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM9/5/70.DAT",
+      "bytes": 58772,
+      "sha256": "dc48f7eb36473a51fd26acb19582e370a2b60e07fcc1c5c15e08fc1750a556cd",
+      "blocks": 46,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "273": 45
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 176,
+      "ordinary_entries": 54,
+      "special_65534": 1,
+      "special_65535": 121,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 274,
+      "file_id": 85009,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM9/5/71.DAT",
+      "bytes": 91564,
+      "sha256": "da05cfed58ef3c06b82e7b0cc42dad86a0c90f8082d3897e34ad66778c3958de",
+      "blocks": 68,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "274": 67
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 711,
+      "ordinary_entries": 100,
+      "special_65534": 1,
+      "special_65535": 610,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 275,
+      "file_id": 85010,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM9/5/72.DAT",
+      "bytes": 17204,
+      "sha256": "c67da7def3d4f00859f9ae2c24d890aa0c0b14d18b7cce1046466dd94ea86574",
+      "blocks": 17,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "275": 16
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 39,
+      "ordinary_entries": 21,
+      "special_65534": 1,
+      "special_65535": 17,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 276,
+      "file_id": 85011,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM9/5/73.DAT",
+      "bytes": 104492,
+      "sha256": "3dc539fa34b718a775365aed2fffcc6f55447d36b5717b78047fc1d72edcbaea",
+      "blocks": 38,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "276": 37
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 157,
+      "ordinary_entries": 63,
+      "special_65534": 1,
+      "special_65535": 93,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 277,
+      "file_id": 85012,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM9/5/74.DAT",
+      "bytes": 110108,
+      "sha256": "3f1f6c8ee8866ea8660d2c4318cf9fb5551b27fcd6252943635cbc49e00b0b44",
+      "blocks": 39,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "277": 38
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 440,
+      "ordinary_entries": 92,
+      "special_65534": 1,
+      "special_65535": 347,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 278,
+      "file_id": 85013,
+      "disposition": "structural_master_only",
+      "file": "ROM/375/125.DAT",
+      "bytes": 160,
+      "sha256": "1432cfb310d2b123ff8db3acf5737898b7dc8de1143d05b904b23901f5d9cf79",
+      "blocks": 1,
+      "master_blocks": 1,
+      "zone_key_counts": {},
+      "duplicate_actor_keys": 0,
+      "entries": 4,
+      "ordinary_entries": 2,
+      "special_65534": 1,
+      "special_65535": 1,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 279,
+      "file_id": 85014,
+      "disposition": "structural_master_only",
+      "file": "ROM9/5/76.DAT",
+      "bytes": 152,
+      "sha256": "d38259b9abd2907e16291fd84f566e485529ac8579b8be31dc2ebf0643dc8de8",
+      "blocks": 1,
+      "master_blocks": 1,
+      "zone_key_counts": {},
+      "duplicate_actor_keys": 0,
+      "entries": 4,
+      "ordinary_entries": 2,
+      "special_65534": 1,
+      "special_65535": 1,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 280,
+      "file_id": 85015,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/303/28.DAT",
+      "bytes": 525204,
+      "sha256": "faf830d86a7fb52f54b53025d0b593d7335d062fb795216b3bca12049ed874b0",
+      "blocks": 166,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "280": 165
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 1791,
+      "ordinary_entries": 484,
+      "special_65534": 90,
+      "special_65535": 1217,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 281,
+      "file_id": 85016,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/315/104.DAT",
+      "bytes": 191600,
+      "sha256": "7cddc69e335476b0a735a57b16481467b93d032be43e4627394f1938c3c65a16",
+      "blocks": 66,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "281": 65
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 887,
+      "ordinary_entries": 240,
+      "special_65534": 1,
+      "special_65535": 646,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 282,
+      "file_id": 85017,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/315/105.DAT",
+      "bytes": 65476,
+      "sha256": "8a579660eff91407bdeedb518ff5ede314bb6683a7a9c513d6d94e38e8e08b00",
+      "blocks": 15,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "282": 14
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 177,
+      "ordinary_entries": 57,
+      "special_65534": 1,
+      "special_65535": 119,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 283,
+      "file_id": 85018,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/374/96.DAT",
+      "bytes": 38104,
+      "sha256": "17c8d32eac945a105cd4a69aca4d2a2b715fdefc9f47604d51c8610cfd5b4f1a",
+      "blocks": 32,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "283": 31
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 752,
+      "ordinary_entries": 98,
+      "special_65534": 1,
+      "special_65535": 653,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 284,
+      "file_id": 85019,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/303/29.DAT",
+      "bytes": 82520,
+      "sha256": "6626ab1ae7017a03ee4f4575b5cdeb4c016714f4aef5b1f1feb81cf7c0abe82d",
+      "blocks": 42,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "284": 41
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 670,
+      "ordinary_entries": 118,
+      "special_65534": 1,
+      "special_65535": 551,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 285,
+      "file_id": 85020,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/306/56.DAT",
+      "bytes": 19856,
+      "sha256": "149229ef86a2790c84aa0ef19e21406356b113037880a59c7523c9f3151bba5b",
+      "blocks": 14,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "285": 13
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 41,
+      "ordinary_entries": 21,
+      "special_65534": 1,
+      "special_65535": 19,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 286,
+      "file_id": 85021,
+      "disposition": "unclaimed_file_id"
+    },
+    {
+      "zone_candidate": 287,
+      "file_id": 85022,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/362/20.DAT",
+      "bytes": 2440,
+      "sha256": "a1a4b4cbb5ce1a5854c9577cfc0a9df8f42fb1539dda422b1851e3d5bfa2f4a8",
+      "blocks": 6,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "287": 5
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 26,
+      "ordinary_entries": 19,
+      "special_65534": 1,
+      "special_65535": 6,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 288,
+      "file_id": 85023,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/332/104.DAT",
+      "bytes": 55124,
+      "sha256": "4c4cf29fac099c68926c16157b31390a82230e0a669b2892be02404328f22e3b",
+      "blocks": 22,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "288": 21
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 83,
+      "ordinary_entries": 40,
+      "special_65534": 1,
+      "special_65535": 42,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 289,
+      "file_id": 85024,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/337/61.DAT",
+      "bytes": 71420,
+      "sha256": "a6f12488b56348ba4c2ba53b54cd253c2492227943e44921e9b59e20c31d907c",
+      "blocks": 36,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "289": 35
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 162,
+      "ordinary_entries": 79,
+      "special_65534": 1,
+      "special_65535": 82,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 290,
+      "file_id": 85025,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/342/78.DAT",
+      "bytes": 19932,
+      "sha256": "7909b6d524a23bac5f87604d3196047956b9d8a026ae77b6ac2c9fe8bfabadcc",
+      "blocks": 12,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "290": 11
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 100,
+      "ordinary_entries": 48,
+      "special_65534": 1,
+      "special_65535": 51,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 291,
+      "file_id": 85026,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/342/79.DAT",
+      "bytes": 245144,
+      "sha256": "2df03a03b23a78afd459d98911f22da36ffc1f17f8c54f2ec29724fd52009535",
+      "blocks": 98,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "291": 97
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 2745,
+      "ordinary_entries": 279,
+      "special_65534": 1,
+      "special_65535": 2465,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 292,
+      "file_id": 85027,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/353/56.DAT",
+      "bytes": 2068,
+      "sha256": "2ef8c78950e3bb473fdb673533109a8a011fc90c2f5478490b1540c37dc38ec7",
+      "blocks": 2,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "292": 1
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 8,
+      "ordinary_entries": 5,
+      "special_65534": 1,
+      "special_65535": 2,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 293,
+      "file_id": 85028,
+      "disposition": "structural_with_matching_zone_key",
+      "file": "ROM/342/80.DAT",
+      "bytes": 70288,
+      "sha256": "d41c8daba3f84f0fb293f2a31620f298b13bae2216dc24e9f51e0c70918bd3fa",
+      "blocks": 27,
+      "master_blocks": 1,
+      "zone_key_counts": {
+        "293": 26
+      },
+      "duplicate_actor_keys": 0,
+      "entries": 303,
+      "ordinary_entries": 95,
+      "special_65534": 1,
+      "special_65535": 207,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 294,
+      "file_id": 85029,
+      "disposition": "structural_master_only",
+      "file": "ROM/354/111.DAT",
+      "bytes": 152,
+      "sha256": "d38259b9abd2907e16291fd84f566e485529ac8579b8be31dc2ebf0643dc8de8",
+      "blocks": 1,
+      "master_blocks": 1,
+      "zone_key_counts": {},
+      "duplicate_actor_keys": 0,
+      "entries": 4,
+      "ordinary_entries": 2,
+      "special_65534": 1,
+      "special_65535": 1,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 295,
+      "file_id": 85030,
+      "disposition": "structural_master_only",
+      "file": "ROM/355/6.DAT",
+      "bytes": 152,
+      "sha256": "d38259b9abd2907e16291fd84f566e485529ac8579b8be31dc2ebf0643dc8de8",
+      "blocks": 1,
+      "master_blocks": 1,
+      "zone_key_counts": {},
+      "duplicate_actor_keys": 0,
+      "entries": 4,
+      "ordinary_entries": 2,
+      "special_65534": 1,
+      "special_65535": 1,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 296,
+      "file_id": 85031,
+      "disposition": "structural_master_only",
+      "file": "ROM/355/34.DAT",
+      "bytes": 152,
+      "sha256": "d38259b9abd2907e16291fd84f566e485529ac8579b8be31dc2ebf0643dc8de8",
+      "blocks": 1,
+      "master_blocks": 1,
+      "zone_key_counts": {},
+      "duplicate_actor_keys": 0,
+      "entries": 4,
+      "ordinary_entries": 2,
+      "special_65534": 1,
+      "special_65535": 1,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 297,
+      "file_id": 85032,
+      "disposition": "structural_master_only",
+      "file": "ROM/355/49.DAT",
+      "bytes": 152,
+      "sha256": "d38259b9abd2907e16291fd84f566e485529ac8579b8be31dc2ebf0643dc8de8",
+      "blocks": 1,
+      "master_blocks": 1,
+      "zone_key_counts": {},
+      "duplicate_actor_keys": 0,
+      "entries": 4,
+      "ordinary_entries": 2,
+      "special_65534": 1,
+      "special_65535": 1,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 298,
+      "file_id": 85033,
+      "disposition": "structural_master_only",
+      "file": "ROM/361/87.DAT",
+      "bytes": 152,
+      "sha256": "d38259b9abd2907e16291fd84f566e485529ac8579b8be31dc2ebf0643dc8de8",
+      "blocks": 1,
+      "master_blocks": 1,
+      "zone_key_counts": {},
+      "duplicate_actor_keys": 0,
+      "entries": 4,
+      "ordinary_entries": 2,
+      "special_65534": 1,
+      "special_65535": 1,
+      "out_of_body_offsets": 0
+    },
+    {
+      "zone_candidate": 299,
+      "file_id": 85034,
+      "disposition": "structural_master_only",
+      "file": "ROM/378/101.DAT",
+      "bytes": 160,
+      "sha256": "1432cfb310d2b123ff8db3acf5737898b7dc8de1143d05b904b23901f5d9cf79",
+      "blocks": 1,
+      "master_blocks": 1,
+      "zone_key_counts": {},
+      "duplicate_actor_keys": 0,
+      "entries": 4,
+      "ordinary_entries": 2,
+      "special_65534": 1,
+      "special_65535": 1,
+      "out_of_body_offsets": 0
+    }
+  ],
+  "higher_structural_candidates": [
+    {
+      "zone_candidate": 1188,
+      "file_id": 85923,
+      "disposition": "ambiguous_zero_block_directory",
+      "file": "ROM/332/107.DAT",
+      "bytes": 4,
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    },
+    {
+      "zone_candidate": 1189,
+      "file_id": 85924,
+      "disposition": "ambiguous_zero_block_directory",
+      "file": "ROM/337/64.DAT",
+      "bytes": 4,
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    },
+    {
+      "zone_candidate": 1190,
+      "file_id": 85925,
+      "disposition": "ambiguous_zero_block_directory",
+      "file": "ROM/342/87.DAT",
+      "bytes": 4,
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    },
+    {
+      "zone_candidate": 1191,
+      "file_id": 85926,
+      "disposition": "ambiguous_zero_block_directory",
+      "file": "ROM/342/88.DAT",
+      "bytes": 4,
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    },
+    {
+      "zone_candidate": 1192,
+      "file_id": 85927,
+      "disposition": "ambiguous_zero_block_directory",
+      "file": "ROM/353/59.DAT",
+      "bytes": 4,
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    },
+    {
+      "zone_candidate": 1193,
+      "file_id": 85928,
+      "disposition": "ambiguous_zero_block_directory",
+      "file": "ROM/342/89.DAT",
+      "bytes": 4,
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    },
+    {
+      "zone_candidate": 1194,
+      "file_id": 85929,
+      "disposition": "ambiguous_zero_block_directory",
+      "file": "ROM/354/114.DAT",
+      "bytes": 4,
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    },
+    {
+      "zone_candidate": 1195,
+      "file_id": 85930,
+      "disposition": "ambiguous_zero_block_directory",
+      "file": "ROM/355/9.DAT",
+      "bytes": 4,
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    },
+    {
+      "zone_candidate": 1196,
+      "file_id": 85931,
+      "disposition": "ambiguous_zero_block_directory",
+      "file": "ROM/355/37.DAT",
+      "bytes": 4,
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    },
+    {
+      "zone_candidate": 1197,
+      "file_id": 85932,
+      "disposition": "ambiguous_zero_block_directory",
+      "file": "ROM/355/52.DAT",
+      "bytes": 4,
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    },
+    {
+      "zone_candidate": 1198,
+      "file_id": 85933,
+      "disposition": "ambiguous_zero_block_directory",
+      "file": "ROM/361/90.DAT",
+      "bytes": 4,
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    },
+    {
+      "zone_candidate": 1199,
+      "file_id": 85934,
+      "disposition": "ambiguous_zero_block_directory",
+      "file": "ROM/378/104.DAT",
+      "bytes": 4,
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    },
+    {
+      "zone_candidate": 1488,
+      "file_id": 86223,
+      "disposition": "ambiguous_zero_block_directory",
+      "file": "ROM/332/108.DAT",
+      "bytes": 4,
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    },
+    {
+      "zone_candidate": 1489,
+      "file_id": 86224,
+      "disposition": "ambiguous_zero_block_directory",
+      "file": "ROM/337/65.DAT",
+      "bytes": 4,
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    },
+    {
+      "zone_candidate": 1490,
+      "file_id": 86225,
+      "disposition": "ambiguous_zero_block_directory",
+      "file": "ROM/342/90.DAT",
+      "bytes": 4,
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    },
+    {
+      "zone_candidate": 1491,
+      "file_id": 86226,
+      "disposition": "ambiguous_zero_block_directory",
+      "file": "ROM/342/91.DAT",
+      "bytes": 4,
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    },
+    {
+      "zone_candidate": 1492,
+      "file_id": 86227,
+      "disposition": "ambiguous_zero_block_directory",
+      "file": "ROM/353/60.DAT",
+      "bytes": 4,
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    },
+    {
+      "zone_candidate": 1493,
+      "file_id": 86228,
+      "disposition": "ambiguous_zero_block_directory",
+      "file": "ROM/342/92.DAT",
+      "bytes": 4,
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    },
+    {
+      "zone_candidate": 1494,
+      "file_id": 86229,
+      "disposition": "ambiguous_zero_block_directory",
+      "file": "ROM/354/115.DAT",
+      "bytes": 4,
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    },
+    {
+      "zone_candidate": 1495,
+      "file_id": 86230,
+      "disposition": "ambiguous_zero_block_directory",
+      "file": "ROM/355/10.DAT",
+      "bytes": 4,
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    },
+    {
+      "zone_candidate": 1496,
+      "file_id": 86231,
+      "disposition": "ambiguous_zero_block_directory",
+      "file": "ROM/355/38.DAT",
+      "bytes": 4,
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    },
+    {
+      "zone_candidate": 1497,
+      "file_id": 86232,
+      "disposition": "ambiguous_zero_block_directory",
+      "file": "ROM/355/53.DAT",
+      "bytes": 4,
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    },
+    {
+      "zone_candidate": 1498,
+      "file_id": 86233,
+      "disposition": "ambiguous_zero_block_directory",
+      "file": "ROM/361/91.DAT",
+      "bytes": 4,
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    },
+    {
+      "zone_candidate": 1499,
+      "file_id": 86234,
+      "disposition": "ambiguous_zero_block_directory",
+      "file": "ROM/378/105.DAT",
+      "bytes": 4,
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    }
+  ],
+  "all_disposition_ranges_inclusive": {
+    "ambiguous_zero_block_directory": [
+      [
+        0,
+        0
+      ],
+      [
+        49,
+        49
+      ],
+      [
+        199,
+        199
+      ],
+      [
+        1188,
+        1199
+      ],
+      [
+        1488,
+        1499
+      ]
+    ],
+    "directory_with_unverified_offsets": [
+      [
+        243,
+        243
+      ]
+    ],
+    "file_id_beyond_installed_tables": [
+      [
+        24966,
+        65535
+      ]
+    ],
+    "non_event_format": [
+      [
+        556,
+        585
+      ],
+      [
+        587,
+        599
+      ],
+      [
+        856,
+        885
+      ],
+      [
+        887,
+        899
+      ],
+      [
+        1156,
+        1185
+      ],
+      [
+        1187,
+        1187
+      ],
+      [
+        1456,
+        1485
+      ],
+      [
+        1487,
+        1487
+      ],
+      [
+        1756,
+        1785
+      ],
+      [
+        1787,
+        1799
+      ],
+      [
+        2056,
+        2638
+      ],
+      [
+        3080,
+        3080
+      ],
+      [
+        3090,
+        3334
+      ],
+      [
+        3812,
+        3846
+      ],
+      [
+        4324,
+        4358
+      ],
+      [
+        4836,
+        4870
+      ],
+      [
+        5348,
+        5382
+      ],
+      [
+        5860,
+        5894
+      ],
+      [
+        6372,
+        6406
+      ],
+      [
+        6884,
+        6918
+      ],
+      [
+        7396,
+        7430
+      ],
+      [
+        7908,
+        7942
+      ],
+      [
+        8420,
+        8454
+      ],
+      [
+        8932,
+        8966
+      ],
+      [
+        9444,
+        9478
+      ],
+      [
+        9956,
+        9990
+      ],
+      [
+        10468,
+        10502
+      ],
+      [
+        10980,
+        11014
+      ],
+      [
+        11492,
+        11526
+      ],
+      [
+        12004,
+        12038
+      ],
+      [
+        12516,
+        12550
+      ],
+      [
+        13028,
+        13062
+      ],
+      [
+        13540,
+        13574
+      ],
+      [
+        14052,
+        15293
+      ],
+      [
+        15300,
+        15364
+      ],
+      [
+        15672,
+        15702
+      ],
+      [
+        15762,
+        15763
+      ],
+      [
+        15772,
+        15784
+      ],
+      [
+        15804,
+        16358
+      ],
+      [
+        16404,
+        16958
+      ],
+      [
+        17004,
+        17169
+      ],
+      [
+        17504,
+        17752
+      ],
+      [
+        17970,
+        18002
+      ],
+      [
+        18004,
+        18008
+      ],
+      [
+        18033,
+        18033
+      ],
+      [
+        18227,
+        18289
+      ],
+      [
+        18291,
+        18353
+      ],
+      [
+        18355,
+        18417
+      ],
+      [
+        18419,
+        18481
+      ],
+      [
+        18483,
+        18545
+      ],
+      [
+        18547,
+        18609
+      ],
+      [
+        18611,
+        18673
+      ],
+      [
+        18675,
+        18737
+      ],
+      [
+        18739,
+        18801
+      ],
+      [
+        18803,
+        18865
+      ],
+      [
+        18867,
+        18929
+      ],
+      [
+        18931,
+        18993
+      ],
+      [
+        18995,
+        19057
+      ],
+      [
+        19059,
+        19121
+      ],
+      [
+        19123,
+        19185
+      ],
+      [
+        19187,
+        19249
+      ],
+      [
+        19251,
+        19313
+      ],
+      [
+        19315,
+        19377
+      ],
+      [
+        19379,
+        19441
+      ],
+      [
+        19443,
+        19505
+      ],
+      [
+        19507,
+        19569
+      ],
+      [
+        19571,
+        19633
+      ],
+      [
+        19635,
+        19697
+      ],
+      [
+        19699,
+        19761
+      ],
+      [
+        19763,
+        19825
+      ],
+      [
+        19827,
+        19889
+      ],
+      [
+        19891,
+        19953
+      ],
+      [
+        19955,
+        20017
+      ],
+      [
+        20019,
+        20081
+      ],
+      [
+        20083,
+        20145
+      ],
+      [
+        20147,
+        20209
+      ],
+      [
+        20211,
+        20273
+      ],
+      [
+        20275,
+        20337
+      ],
+      [
+        20339,
+        20401
+      ],
+      [
+        20403,
+        20513
+      ],
+      [
+        20517,
+        20518
+      ],
+      [
+        20520,
+        20539
+      ],
+      [
+        20543,
+        20545
+      ],
+      [
+        20548,
+        20749
+      ],
+      [
+        20751,
+        20764
+      ],
+      [
+        20766,
+        20813
+      ],
+      [
+        20817,
+        20818
+      ],
+      [
+        20820,
+        20839
+      ],
+      [
+        20843,
+        20845
+      ],
+      [
+        20848,
+        21049
+      ],
+      [
+        21051,
+        21064
+      ],
+      [
+        21066,
+        21113
+      ],
+      [
+        21117,
+        21118
+      ],
+      [
+        21120,
+        21139
+      ],
+      [
+        21143,
+        21145
+      ],
+      [
+        21148,
+        21349
+      ],
+      [
+        21351,
+        21364
+      ],
+      [
+        21366,
+        21413
+      ],
+      [
+        21417,
+        21418
+      ],
+      [
+        21420,
+        21439
+      ],
+      [
+        21443,
+        21445
+      ],
+      [
+        21448,
+        21649
+      ],
+      [
+        21651,
+        21664
+      ],
+      [
+        21666,
+        21713
+      ],
+      [
+        21717,
+        21718
+      ],
+      [
+        21720,
+        21739
+      ],
+      [
+        21743,
+        21745
+      ],
+      [
+        21748,
+        21949
+      ],
+      [
+        21951,
+        21964
+      ],
+      [
+        21966,
+        22013
+      ],
+      [
+        22017,
+        22018
+      ],
+      [
+        22020,
+        22039
+      ],
+      [
+        22043,
+        22045
+      ],
+      [
+        22048,
+        22249
+      ],
+      [
+        22251,
+        22264
+      ],
+      [
+        22266,
+        22313
+      ],
+      [
+        22317,
+        22318
+      ],
+      [
+        22320,
+        22339
+      ],
+      [
+        22343,
+        22345
+      ],
+      [
+        22348,
+        22549
+      ],
+      [
+        22551,
+        22564
+      ],
+      [
+        22566,
+        22611
+      ],
+      [
+        22620,
+        22639
+      ],
+      [
+        22649,
+        22849
+      ],
+      [
+        22851,
+        22864
+      ],
+      [
+        22866,
+        22911
+      ],
+      [
+        22920,
+        22939
+      ],
+      [
+        22949,
+        23149
+      ],
+      [
+        23151,
+        23164
+      ],
+      [
+        23166,
+        23211
+      ],
+      [
+        23220,
+        23239
+      ],
+      [
+        23249,
+        23449
+      ],
+      [
+        23451,
+        23464
+      ],
+      [
+        23466,
+        23511
+      ],
+      [
+        23520,
+        23539
+      ],
+      [
+        23549,
+        23749
+      ],
+      [
+        23751,
+        23764
+      ],
+      [
+        23766,
+        23811
+      ],
+      [
+        23820,
+        23839
+      ],
+      [
+        23849,
+        24049
+      ],
+      [
+        24051,
+        24064
+      ],
+      [
+        24066,
+        24111
+      ],
+      [
+        24120,
+        24139
+      ],
+      [
+        24149,
+        24349
+      ],
+      [
+        24351,
+        24364
+      ],
+      [
+        24366,
+        24411
+      ],
+      [
+        24420,
+        24439
+      ],
+      [
+        24449,
+        24649
+      ],
+      [
+        24651,
+        24664
+      ],
+      [
+        24666,
+        24795
+      ]
+    ],
+    "structural_master_only": [
+      [
+        60,
+        60
+      ],
+      [
+        133,
+        133
+      ],
+      [
+        189,
+        189
+      ],
+      [
+        214,
+        214
+      ],
+      [
+        219,
+        219
+      ],
+      [
+        229,
+        229
+      ],
+      [
+        278,
+        279
+      ],
+      [
+        294,
+        299
+      ]
+    ],
+    "structural_with_conflicting_or_mixed_zone_keys": [
+      [
+        100,
+        100
+      ],
+      [
+        106,
+        106
+      ],
+      [
+        146,
+        146
+      ],
+      [
+        170,
+        170
+      ],
+      [
+        174,
+        174
+      ],
+      [
+        179,
+        179
+      ],
+      [
+        182,
+        182
+      ],
+      [
+        233,
+        233
+      ],
+      [
+        237,
+        237
+      ],
+      [
+        239,
+        239
+      ]
+    ],
+    "structural_with_matching_zone_key": [
+      [
+        1,
+        48
+      ],
+      [
+        50,
+        59
+      ],
+      [
+        61,
+        99
+      ],
+      [
+        101,
+        105
+      ],
+      [
+        107,
+        132
+      ],
+      [
+        134,
+        145
+      ],
+      [
+        147,
+        169
+      ],
+      [
+        171,
+        173
+      ],
+      [
+        175,
+        178
+      ],
+      [
+        180,
+        181
+      ],
+      [
+        183,
+        188
+      ],
+      [
+        190,
+        198
+      ],
+      [
+        200,
+        213
+      ],
+      [
+        215,
+        218
+      ],
+      [
+        220,
+        228
+      ],
+      [
+        230,
+        232
+      ],
+      [
+        234,
+        236
+      ],
+      [
+        238,
+        238
+      ],
+      [
+        240,
+        242
+      ],
+      [
+        244,
+        277
+      ],
+      [
+        280,
+        285
+      ],
+      [
+        287,
+        293
+      ]
+    ],
+    "unclaimed_file_id": [
+      [
+        286,
+        286
+      ],
+      [
+        300,
+        555
+      ],
+      [
+        586,
+        586
+      ],
+      [
+        600,
+        855
+      ],
+      [
+        886,
+        886
+      ],
+      [
+        900,
+        1155
+      ],
+      [
+        1186,
+        1186
+      ],
+      [
+        1200,
+        1455
+      ],
+      [
+        1486,
+        1486
+      ],
+      [
+        1500,
+        1755
+      ],
+      [
+        1786,
+        1786
+      ],
+      [
+        1800,
+        2055
+      ],
+      [
+        2639,
+        3079
+      ],
+      [
+        3081,
+        3089
+      ],
+      [
+        3335,
+        3811
+      ],
+      [
+        3847,
+        4323
+      ],
+      [
+        4359,
+        4835
+      ],
+      [
+        4871,
+        5347
+      ],
+      [
+        5383,
+        5859
+      ],
+      [
+        5895,
+        6371
+      ],
+      [
+        6407,
+        6883
+      ],
+      [
+        6919,
+        7395
+      ],
+      [
+        7431,
+        7907
+      ],
+      [
+        7943,
+        8419
+      ],
+      [
+        8455,
+        8931
+      ],
+      [
+        8967,
+        9443
+      ],
+      [
+        9479,
+        9955
+      ],
+      [
+        9991,
+        10467
+      ],
+      [
+        10503,
+        10979
+      ],
+      [
+        11015,
+        11491
+      ],
+      [
+        11527,
+        12003
+      ],
+      [
+        12039,
+        12515
+      ],
+      [
+        12551,
+        13027
+      ],
+      [
+        13063,
+        13539
+      ],
+      [
+        13575,
+        14051
+      ],
+      [
+        15294,
+        15299
+      ],
+      [
+        15365,
+        15671
+      ],
+      [
+        15703,
+        15761
+      ],
+      [
+        15764,
+        15771
+      ],
+      [
+        15785,
+        15803
+      ],
+      [
+        16359,
+        16403
+      ],
+      [
+        16959,
+        17003
+      ],
+      [
+        17170,
+        17503
+      ],
+      [
+        17753,
+        17969
+      ],
+      [
+        18003,
+        18003
+      ],
+      [
+        18009,
+        18032
+      ],
+      [
+        18034,
+        18226
+      ],
+      [
+        18290,
+        18290
+      ],
+      [
+        18354,
+        18354
+      ],
+      [
+        18418,
+        18418
+      ],
+      [
+        18482,
+        18482
+      ],
+      [
+        18546,
+        18546
+      ],
+      [
+        18610,
+        18610
+      ],
+      [
+        18674,
+        18674
+      ],
+      [
+        18738,
+        18738
+      ],
+      [
+        18802,
+        18802
+      ],
+      [
+        18866,
+        18866
+      ],
+      [
+        18930,
+        18930
+      ],
+      [
+        18994,
+        18994
+      ],
+      [
+        19058,
+        19058
+      ],
+      [
+        19122,
+        19122
+      ],
+      [
+        19186,
+        19186
+      ],
+      [
+        19250,
+        19250
+      ],
+      [
+        19314,
+        19314
+      ],
+      [
+        19378,
+        19378
+      ],
+      [
+        19442,
+        19442
+      ],
+      [
+        19506,
+        19506
+      ],
+      [
+        19570,
+        19570
+      ],
+      [
+        19634,
+        19634
+      ],
+      [
+        19698,
+        19698
+      ],
+      [
+        19762,
+        19762
+      ],
+      [
+        19826,
+        19826
+      ],
+      [
+        19890,
+        19890
+      ],
+      [
+        19954,
+        19954
+      ],
+      [
+        20018,
+        20018
+      ],
+      [
+        20082,
+        20082
+      ],
+      [
+        20146,
+        20146
+      ],
+      [
+        20210,
+        20210
+      ],
+      [
+        20274,
+        20274
+      ],
+      [
+        20338,
+        20338
+      ],
+      [
+        20402,
+        20402
+      ],
+      [
+        20514,
+        20516
+      ],
+      [
+        20519,
+        20519
+      ],
+      [
+        20540,
+        20542
+      ],
+      [
+        20546,
+        20547
+      ],
+      [
+        20750,
+        20750
+      ],
+      [
+        20765,
+        20765
+      ],
+      [
+        20814,
+        20816
+      ],
+      [
+        20819,
+        20819
+      ],
+      [
+        20840,
+        20842
+      ],
+      [
+        20846,
+        20847
+      ],
+      [
+        21050,
+        21050
+      ],
+      [
+        21065,
+        21065
+      ],
+      [
+        21114,
+        21116
+      ],
+      [
+        21119,
+        21119
+      ],
+      [
+        21140,
+        21142
+      ],
+      [
+        21146,
+        21147
+      ],
+      [
+        21350,
+        21350
+      ],
+      [
+        21365,
+        21365
+      ],
+      [
+        21414,
+        21416
+      ],
+      [
+        21419,
+        21419
+      ],
+      [
+        21440,
+        21442
+      ],
+      [
+        21446,
+        21447
+      ],
+      [
+        21650,
+        21650
+      ],
+      [
+        21665,
+        21665
+      ],
+      [
+        21714,
+        21716
+      ],
+      [
+        21719,
+        21719
+      ],
+      [
+        21740,
+        21742
+      ],
+      [
+        21746,
+        21747
+      ],
+      [
+        21950,
+        21950
+      ],
+      [
+        21965,
+        21965
+      ],
+      [
+        22014,
+        22016
+      ],
+      [
+        22019,
+        22019
+      ],
+      [
+        22040,
+        22042
+      ],
+      [
+        22046,
+        22047
+      ],
+      [
+        22250,
+        22250
+      ],
+      [
+        22265,
+        22265
+      ],
+      [
+        22314,
+        22316
+      ],
+      [
+        22319,
+        22319
+      ],
+      [
+        22340,
+        22342
+      ],
+      [
+        22346,
+        22347
+      ],
+      [
+        22550,
+        22550
+      ],
+      [
+        22565,
+        22565
+      ],
+      [
+        22612,
+        22619
+      ],
+      [
+        22640,
+        22648
+      ],
+      [
+        22850,
+        22850
+      ],
+      [
+        22865,
+        22865
+      ],
+      [
+        22912,
+        22919
+      ],
+      [
+        22940,
+        22948
+      ],
+      [
+        23150,
+        23150
+      ],
+      [
+        23165,
+        23165
+      ],
+      [
+        23212,
+        23219
+      ],
+      [
+        23240,
+        23248
+      ],
+      [
+        23450,
+        23450
+      ],
+      [
+        23465,
+        23465
+      ],
+      [
+        23512,
+        23519
+      ],
+      [
+        23540,
+        23548
+      ],
+      [
+        23750,
+        23750
+      ],
+      [
+        23765,
+        23765
+      ],
+      [
+        23812,
+        23819
+      ],
+      [
+        23840,
+        23848
+      ],
+      [
+        24050,
+        24050
+      ],
+      [
+        24065,
+        24065
+      ],
+      [
+        24112,
+        24119
+      ],
+      [
+        24140,
+        24148
+      ],
+      [
+        24350,
+        24350
+      ],
+      [
+        24365,
+        24365
+      ],
+      [
+        24412,
+        24419
+      ],
+      [
+        24440,
+        24448
+      ],
+      [
+        24650,
+        24650
+      ],
+      [
+        24665,
+        24665
+      ],
+      [
+        24796,
+        24965
+      ]
+    ]
+  },
+  "duplicate_primary_payloads": {
+    "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119": [
+      0,
+      49,
+      199
+    ],
+    "56cf41468717e6aaa9c75125e7e95602a9a2ad1c4e6a3daf77960a3e9b6cd55d": [
+      133,
+      189
+    ],
+    "1e998e03bc12e1ab9e086ea0af7cbe35c8ae2bb9f8157dca6da80f99f4d3da1e": [
+      214,
+      219
+    ],
+    "1432cfb310d2b123ff8db3acf5737898b7dc8de1143d05b904b23901f5d9cf79": [
+      278,
+      299
+    ],
+    "d38259b9abd2907e16291fd84f566e485529ac8579b8be31dc2ebf0643dc8de8": [
+      279,
+      294,
+      295,
+      296,
+      297,
+      298
+    ]
+  },
+  "duplicate_table_claims": [],
+  "all_slot_duplicate_summary": {
+    "multi_slot_path_groups": 289,
+    "multi_slot_hash_groups": 351,
+    "slots_on_reused_paths": 7401,
+    "slots_with_repeated_payload": 7857
+  },
+  "duplicate_primary_paths": {},
+  "file_digest_manifest": {
+    "sha256": "85894c7c2b1915577adbb4203c9478178ad5533ed397ec8fd728322251b730ab",
+    "recipe": "In ascending candidate order, hash UTF-8 lines of zone, file ID, relative path, byte count, payload SHA256 and disposition. Separate fields with tabs. End each line with LF. Include every resolved existing file."
+  },
+  "local_research": {
+    "script": "artifacts/f6s0-zone-event-directory/census.py",
+    "sha256": "8799d23b2011c4819eeca783386519c770cc6a6b274370dfd58f87693631554e"
+  },
+  "reference_witness": {
+    "register": "docs/feature-census-town-events.json",
+    "zone": 231,
+    "limit": "Northern San d\u2019Oria has additional actor identity and greeting corroboration. Other directory rows need their own player-facing evidence."
+  },
+  "limits": [
+    "Non-event-format means the file failed this strict parser. Unsupported directory formats remain possible.",
+    "Empty or missing slots do not establish absence of a zone, server event or different client resource.",
+    "A validated file identifies event entry candidates. Branch reachability, event names, outcomes, quests and physically visited zones remain unmeasured.",
+    "This census follows the two locator bases. It does not search the entire install for unreferenced or relocated directories outside those inputs."
+  ]
+}

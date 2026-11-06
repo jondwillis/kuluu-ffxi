@@ -462,7 +462,9 @@
     "docs/feature-census-october-potion.json",
     "docs/feature-census-october-map.json",
     "docs/feature-census-entry.json",
-    "docs/feature-census-camera.json"
+    "docs/feature-census-camera.json",
+    "docs/feature-census-october-creator.json",
+    "docs/feature-census-zone-visits.json"
   ],
   "discovery_registers": [
     "docs/feature-census-menu-data.json",
@@ -474,16 +476,26 @@
     "docs/feature-census-menu-telemetry.json",
     "docs/feature-census-creator-data.json",
     "docs/feature-census-town-events.json",
-    "docs/feature-census-battle-messages.json"
+    "docs/feature-census-battle-messages.json",
+    "docs/feature-census-zone-event-data.json",
+    "docs/feature-census-zone-names.json"
   ],
   "layout_witness_summary": {
     "sources": [
       "docs/feature-census-layout-data.json",
-      "docs/feature-census-menu-telemetry.json"
+      "docs/feature-census-menu-telemetry.json",
+      "docs/feature-census-october-creator.json"
     ],
     "archive_count": 460,
     "current_witnesses": [
       "cfilter",
+      "chmkface",
+      "chmkhair",
+      "chmkjobs",
+      "chmkname",
+      "chmkpass",
+      "chmkrace",
+      "chmksize",
       "cnqframe",
       "conf11l",
       "conf11m",
@@ -505,6 +517,8 @@
       "fxfilter",
       "inventor",
       "iuse",
+      "loby2win",
+      "lobycwin",
       "magic",
       "map0",
       "maplist",
@@ -513,11 +527,13 @@
       "mgcmenu",
       "miss00",
       "missionm",
+      "ok",
       "quest00",
       "quest01",
       "scanlist",
       "socialme",
-      "textcol1"
+      "textcol1",
+      "worldsel"
     ],
     "historical_witnesses_without_current": [
       "ability",
@@ -533,7 +549,6 @@
       "itmsort2",
       "itmsortw",
       "link5",
-      "loby2win",
       "mapframe",
       "mogcont",
       "myroom",
@@ -547,7 +562,186 @@
       "searchma",
       "shop"
     ],
-    "no_witness_from_these_sources": 399,
-    "limitation": "Counts identify layout names in bounded telemetry. A single name can serve multiple workflows. Other captures can cover additional states."
-  }
+    "no_witness_from_these_sources": 389,
+    "limitation": "Counts identify layout names in bounded telemetry. A single name can serve multiple workflows. Other captures can cover additional states.",
+    "o6_diagnostic_exemplars": {
+      "loby2win": "artifacts/feature-census-o6/01-highlight.json",
+      "chmkrace": "artifacts/feature-census-o6/03-ready.json",
+      "chmkface": "artifacts/feature-census-o6/05-face.json",
+      "chmkhair": "artifacts/feature-census-o6/07-hair.json",
+      "chmksize": "artifacts/feature-census-o6/09-size.json",
+      "chmkjobs": "artifacts/feature-census-o6/11-jobs.json",
+      "chmkname": "artifacts/feature-census-o6/13-name.json",
+      "worldsel": "artifacts/feature-census-o6/19-name-next.json",
+      "chmkpass": "artifacts/feature-census-o6/20-world-choice.json",
+      "ok": "artifacts/feature-census-o6/21-pass-empty.json",
+      "lobycwin": "artifacts/feature-census-o6/36-title-config-open.json"
+    },
+    "o6_diagnostics_outside_archives": []
+  },
+  "gameplay_area_index": [
+    {
+      "id": "access",
+      "title": "Install, login, character and zone entry",
+      "registers": [
+        "docs/feature-census-entry.json",
+        "docs/feature-census-session.json",
+        "docs/feature-census-creator-data.json"
+      ],
+      "example_open_gate": "Observe actual creator selections and roster-preserving cancellation."
+    },
+    {
+      "id": "world",
+      "title": "Walk, camera, zones and world readability",
+      "registers": [
+        "docs/feature-census-world.json",
+        "docs/feature-census-camera.json",
+        "docs/feature-census-bindings.json"
+      ],
+      "example_open_gate": "Check October actor readiness, camera mode combinations and terrain in other zones."
+    },
+    {
+      "id": "inventory",
+      "title": "Items and equipment",
+      "registers": [
+        "docs/feature-census-items.json",
+        "docs/feature-census-october-potion.json"
+      ],
+      "example_open_gate": "Observe physical discard, quantity handling and populated recycle recovery."
+    },
+    {
+      "id": "combat",
+      "title": "Combat, magic and abilities",
+      "registers": [
+        "docs/feature-census-combat.json",
+        "docs/feature-census-october-cure.json",
+        "docs/feature-census-action-data.json",
+        "docs/feature-census-battle-messages.json"
+      ],
+      "example_open_gate": "Observe offensive casting, weapon skills and explicit disengagement."
+    },
+    {
+      "id": "progress",
+      "title": "EXP, levels, jobs, skills and status",
+      "registers": [
+        "docs/feature-census-progression.json",
+        "docs/feature-census-combat.json"
+      ],
+      "example_open_gate": "Observe a level-up, job/subjob access and spending a nonzero currency."
+    },
+    {
+      "id": "story",
+      "title": "NPC dialogue, quests, missions and RoE",
+      "registers": [
+        "docs/feature-census-events.json",
+        "docs/feature-census-journals.json",
+        "docs/feature-census-october-quest-pages.json",
+        "docs/feature-census-october-addon-pages.json",
+        "docs/feature-census-town-events.json"
+      ],
+      "example_open_gate": "Observe accepting an objective and updating or completing it."
+    },
+    {
+      "id": "party",
+      "title": "Party and alliance play",
+      "registers": [
+        "docs/feature-census-social.json",
+        "docs/feature-census-combat.json"
+      ],
+      "example_open_gate": "Observe alliance creation, member actions, cooperative battle and distribution."
+    },
+    {
+      "id": "social",
+      "title": "Chat, search and linkshells",
+      "registers": [
+        "docs/feature-census-social.json",
+        "docs/feature-census-config.json"
+      ],
+      "example_open_gate": "Observe equipped Linkshell membership, populated result actions and non-ASCII input."
+    },
+    {
+      "id": "trust",
+      "title": "Trust, pets and companions",
+      "registers": [
+        "docs/feature-census-combat.json",
+        "docs/feature-census-action-data.json",
+        "docs/feature-census-menu-data.json"
+      ],
+      "example_open_gate": "Observe the unlock, summon, party changes and dismissal of one usable companion."
+    },
+    {
+      "id": "trade",
+      "title": "NPC and player trading",
+      "registers": [
+        "docs/feature-census-commerce.json",
+        "docs/feature-census-command-trials.json"
+      ],
+      "example_open_gate": "Compare multi-item offers, refusal and the disputed named command separately from menu activation."
+    },
+    {
+      "id": "economy",
+      "title": "Vendors, auction, bazaar and delivery",
+      "registers": [
+        "docs/feature-census-commerce.json",
+        "docs/feature-census-system-messages.json"
+      ],
+      "example_open_gate": "Exercise publication of Bazaar wares, delivery sending and further market refusals."
+    },
+    {
+      "id": "house",
+      "title": "Mog House, storage and job access",
+      "registers": [
+        "docs/feature-census-housing.json",
+        "docs/feature-census-events.json"
+      ],
+      "example_open_gate": "Exercise a furnishing placement, garden activity and guest restrictions in eligible rooms."
+    },
+    {
+      "id": "loot-recovery",
+      "title": "Treasure, death, Raise and recovery",
+      "registers": [
+        "docs/feature-census-combat.json",
+        "docs/feature-census-session.json"
+      ],
+      "example_open_gate": "Observe lot/pass, expiry, post-KO choices and recovery in a real party."
+    },
+    {
+      "id": "macros",
+      "title": "Macros and repeated-action controls",
+      "registers": [
+        "docs/feature-census-macros.json",
+        "docs/feature-census-bindings.json"
+      ],
+      "example_open_gate": "Execute multiple lines, substitutions and equipment sets with verified persistence."
+    },
+    {
+      "id": "navigation",
+      "title": "Maps and transportation",
+      "registers": [
+        "docs/feature-census-navigation.json",
+        "docs/feature-census-october-map.json",
+        "docs/feature-census-world.json"
+      ],
+      "example_open_gate": "Record a complete transport trip and a tracked Wide Scan target."
+    },
+    {
+      "id": "craft",
+      "title": "Crafting, gathering and fishing",
+      "registers": [
+        "docs/feature-census-craft.json"
+      ],
+      "example_open_gate": "Capture a successful synthesis, gathering attempt and successful fish landing."
+    },
+    {
+      "id": "worldsystems",
+      "title": "Regions and advanced content",
+      "registers": [
+        "docs/feature-census-navigation.json",
+        "docs/feature-census-menu-data.json",
+        "docs/feature-census-system-messages.json"
+      ],
+      "example_open_gate": "Observe a regional activity, instance entry and PvP registration in eligible states."
+    }
+  ],
+  "gameplay_area_scope": "These are the 17 families in the earlier breadth inventory. Each linked register gives the source class and applicable build. Additional families may occur in original resources."
 }

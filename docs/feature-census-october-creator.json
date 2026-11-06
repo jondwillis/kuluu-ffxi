@@ -1,0 +1,568 @@
+{
+  "schema_version": 1,
+  "batch": "O6",
+  "bead": "kuluu-next-f6s0",
+  "game_version": "30261006_0",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "account_id": 1003,
+    "control_port": 54379,
+    "settings_directory": "build/reference-october/build/milestone-evidence/baseline-runtime",
+    "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2"
+  },
+  "evidence_root": "artifacts/feature-census-o6",
+  "provenance": [
+    "identity.json",
+    "effective-settings.json",
+    "profile.json",
+    "probe.py",
+    "second-name-input.json"
+  ],
+  "scope": "One fresh creator route from the title menu on local server Nameless. Two name-check refusals and reverse navigation through all appearance choices.",
+  "ordered_visible_choices": {
+    "race_gender": [
+      "Hume \u2642",
+      "Hume \u2640",
+      "Elvaan \u2642",
+      "Elvaan \u2640",
+      "Tarutaru \u2642",
+      "Tarutaru \u2640",
+      "Mithra \u2640",
+      "Galka \u2642"
+    ],
+    "face": [
+      "Face 1",
+      "Face 2",
+      "Face 3",
+      "Face 4",
+      "Face 5",
+      "Face 6",
+      "Face 7",
+      "Face 8"
+    ],
+    "hair_color": [
+      "Hair A",
+      "Hair B"
+    ],
+    "size": [
+      "Small",
+      "Medium",
+      "Large"
+    ],
+    "initial_job": [
+      "Warrior",
+      "Monk",
+      "White Mage",
+      "Black Mage",
+      "Red Mage",
+      "Thief"
+    ]
+  },
+  "rows": [
+    {
+      "frame": "00-lobby",
+      "png_sha256": "0a1a9009ac14c1fdb176666253b9d34d6319b9900d86d5370757e59b0eac6a2c",
+      "visible_focus": "Select Character",
+      "observed": "Title menu; Select Character initially focused."
+    },
+    {
+      "frame": "01-highlight",
+      "png_sha256": "b0e6bd0bdd023c5e55ba6fba3e6b8a410173f7d626eac7a17c1b25d6ddcc1104",
+      "visible_focus": "Create Character",
+      "observed": "Down highlights Create Character.",
+      "state_sha256": "cc635f5bc6f90323ad7ba1c44f345784852ca74160f92ddad063605dc45c315a",
+      "keys": [
+        "down"
+      ],
+      "before_menu": "loby2win",
+      "after_menu": "loby2win",
+      "after_chat_input": ""
+    },
+    {
+      "frame": "02-open",
+      "png_sha256": "7efdbbfeb59ec43fc9584c5027bfb5a906d7980f68ffa20f617083617c6cf574",
+      "visible_focus": null,
+      "observed": "Black frame after Enter. Diagnostic still reads loby2win.",
+      "state_sha256": "15af3f9c2d0c249741bbf097c8bbd0613aab883c843ab3b9593df01a6d9645a0",
+      "keys": [
+        "enter"
+      ],
+      "before_menu": "loby2win",
+      "after_menu": "loby2win",
+      "after_chat_input": ""
+    },
+    {
+      "frame": "03-ready",
+      "png_sha256": "431345fd66b1705deab223ef4534c527556f99ee2afd0e9caba3fdc99e2e5fbe",
+      "visible_focus": "Hume \u2642",
+      "observed": "Race list appears over an animated outdoor character preview. The preview, race/gender caption, stats and appearance summary are visible.",
+      "state_sha256": "359cda3f48c1348851bdf5616168ca6ca7509f3eccf2712df0384c0f959765bf",
+      "keys": [],
+      "before_menu": "chmkrace",
+      "after_menu": "chmkrace",
+      "after_chat_input": ""
+    },
+    {
+      "frame": "04-race-variant",
+      "png_sha256": "947f5e24ee3dbd8bb31724dd3dd8b6d2820571a41e80465d461c5234fcb6a3b6",
+      "visible_focus": "Hume \u2640",
+      "observed": "Down changes selected race/gender and the visible character model.",
+      "state_sha256": "ee09055e9f07beff53a0b2a42f4b4646f83988f0337eab86aadc8c557c4053c7",
+      "keys": [
+        "down"
+      ],
+      "before_menu": "chmkrace",
+      "after_menu": "chmkrace",
+      "after_chat_input": ""
+    },
+    {
+      "frame": "05-face",
+      "png_sha256": "35116d7c20c97ce31aced13fbcab4185d118b82f32c52a71756a5d8f24644cf1",
+      "visible_focus": "Face 1",
+      "observed": "Face list opens at Face 1.",
+      "state_sha256": "cc453cdcc98c42d6847b32b40e7e09f137777e59a5ba25476705bf03c33a6d56",
+      "keys": [
+        "enter"
+      ],
+      "before_menu": "chmkrace",
+      "after_menu": "chmkface",
+      "after_chat_input": ""
+    },
+    {
+      "frame": "06-face-change",
+      "png_sha256": "5b8f7d5d74a3d9b5965a78132db7ae689f4abd672f2309b9d8e26097546a4f33",
+      "visible_focus": "Face 2",
+      "observed": "Down moves to Face 2; preview and appearance summary reflect the selection.",
+      "state_sha256": "c78400f1c2859a02683414dbafe439992f6555568a3469c5cac2e82e8352f95b",
+      "keys": [
+        "down"
+      ],
+      "before_menu": "chmkface",
+      "after_menu": "chmkface",
+      "after_chat_input": ""
+    },
+    {
+      "frame": "07-hair",
+      "png_sha256": "1d7105ed0c78178cb7d2edd9b39cab85bddf722911f5bd7220902daf9ecb09e7",
+      "visible_focus": "Hair A",
+      "observed": "Hair-color screen opens on Hair A.",
+      "state_sha256": "50f40181522af4462a20313c282a4430014e96b30357e53f1ee5cb29f5b3881b",
+      "keys": [
+        "enter"
+      ],
+      "before_menu": "chmkface",
+      "after_menu": "chmkhair",
+      "after_chat_input": ""
+    },
+    {
+      "frame": "08-hair-change",
+      "png_sha256": "59a7e21c0e037a57484aaab24383effacddb9e667daaffa3af0cc924b71be2e6",
+      "visible_focus": "Hair B",
+      "observed": "Down selects Hair B. The model now shows darker hair.",
+      "state_sha256": "23a055a1664d42df16417b3cf69718e6f12a48a170ce3378dedbb38fb16c325e",
+      "keys": [
+        "down"
+      ],
+      "before_menu": "chmkhair",
+      "after_menu": "chmkhair",
+      "after_chat_input": ""
+    },
+    {
+      "frame": "09-size",
+      "png_sha256": "e22cd5511600302649d246d998df41d41fdb631d04f7371d62bc908f75843a3e",
+      "visible_focus": "Small",
+      "observed": "Size screen opens on Small.",
+      "state_sha256": "a9e6e162ff03acee72c8a253e4d92f9883d7b683e619d42322af26e36e817e59",
+      "keys": [
+        "enter"
+      ],
+      "before_menu": "chmkhair",
+      "after_menu": "chmksize",
+      "after_chat_input": ""
+    },
+    {
+      "frame": "10-size-change",
+      "png_sha256": "3d5e0c3ff97445c0be86d6d66f42b646f088e0ea386c55370bf9d9471f8e3b45",
+      "visible_focus": "Medium",
+      "observed": "Down selects Medium. Summary shows size M. Camera changes prevent an isolated measurement of model scaling.",
+      "state_sha256": "6f6f5b7776e1940ed2a36dc602bd91442d23a96c816556281d36ff7fe516bc12",
+      "keys": [
+        "down"
+      ],
+      "before_menu": "chmksize",
+      "after_menu": "chmksize",
+      "after_chat_input": ""
+    },
+    {
+      "frame": "11-jobs",
+      "png_sha256": "3e7e1274b4c8e5951aeffaac8b1ede46e3d68df3246bc1a566cf2fb7947ec745",
+      "visible_focus": "Warrior",
+      "observed": "Starting-job list opens on Warrior.",
+      "state_sha256": "62e62ef344ac6cb6d30df8aaaa4e1597f94ac21a83e3375333dfdd6583002b72",
+      "keys": [
+        "enter"
+      ],
+      "before_menu": "chmksize",
+      "after_menu": "chmkjobs",
+      "after_chat_input": ""
+    },
+    {
+      "frame": "12-job-change",
+      "png_sha256": "639500c4f92cb61542e90e866b165089bb3cf7712142f6cd4d94b3c4dbf910d8",
+      "visible_focus": "White Mage",
+      "observed": "Two Down inputs select White Mage. Stat values change in the preview.",
+      "state_sha256": "0eecef4ea412c759be82c57b96042e9c837ce3c8a6b64ea6da701861eb7d69b0",
+      "keys": [
+        "down",
+        "down"
+      ],
+      "before_menu": "chmkjobs",
+      "after_menu": "chmkjobs",
+      "after_chat_input": ""
+    },
+    {
+      "frame": "13-name",
+      "png_sha256": "2d2beb39e4f164fe5161ca13b6a1c8c9a4e5493618c8acb646f7846a9808762f",
+      "visible_focus": "empty name",
+      "observed": "Name entry opens with an empty field and Namingway random-name help.",
+      "state_sha256": "2ff6aeb4c3e8912a36fedf96262778244ad4f1ae5eeeb6e6960eb8766bf2ff1b",
+      "keys": [
+        "enter"
+      ],
+      "before_menu": "chmkjobs",
+      "after_menu": "chmkname",
+      "after_chat_input": ""
+    },
+    {
+      "frame": "14-name-back",
+      "png_sha256": "502f09e021726cd19b4f2e1ed0419d8c7d602e42f5df7c6c6ee6e65aa4f17433",
+      "visible_focus": "White Mage",
+      "observed": "Escape restores the job list and retains White Mage.",
+      "state_sha256": "afd98c1b4a4f721ead2d9c03da6e78adaf5ecd3a9abd6ee9544053b079b46ad3",
+      "keys": [
+        "escape"
+      ],
+      "before_menu": "chmkname",
+      "after_menu": "chmkjobs",
+      "after_chat_input": ""
+    },
+    {
+      "frame": "15-name-return",
+      "png_sha256": "2c5a4f1cf7aac44f37a84ce57de9cf4791a070029155b4117b6824e344a512c4",
+      "visible_focus": "empty name",
+      "observed": "Enter returns to the empty name field.",
+      "state_sha256": "2ff6aeb4c3e8912a36fedf96262778244ad4f1ae5eeeb6e6960eb8766bf2ff1b",
+      "keys": [
+        "enter"
+      ],
+      "before_menu": "chmkjobs",
+      "after_menu": "chmkname",
+      "after_chat_input": ""
+    },
+    {
+      "frame": "16-random-name",
+      "png_sha256": "42fbf1f30fb538c4d5515143a2375e77fedfafeae55ce93b98df011f380c1411",
+      "visible_focus": "empty name",
+      "observed": "Adapter keypad add leaves the sampled Name field and diagnostic string empty. Help advertises random naming.",
+      "state_sha256": "cd4fe7b7ca22f5225673b93bac227b2211c1be3c8c36f930730dd123ff997dc1",
+      "keys": [
+        "add"
+      ],
+      "before_menu": "chmkname",
+      "after_menu": "chmkname",
+      "after_chat_input": ""
+    },
+    {
+      "frame": "17-name-typed",
+      "png_sha256": "1b296ae9ec0ecb413e62eedcb34d44b5624bebfa82d2ae531bdb559bad1ad933",
+      "visible_focus": "empty name",
+      "observed": "Adapter letter-key taps leave both the sampled field and diagnostic string empty.",
+      "state_sha256": "53aa5bbcac12d716b504300237f84dc7f5dfae5610781d7f92e2f03c9ff73472",
+      "keys": [
+        "k",
+        "u",
+        "l",
+        "u",
+        "o",
+        "b",
+        "s"
+      ],
+      "before_menu": "chmkname",
+      "after_menu": "chmkname",
+      "after_chat_input": ""
+    },
+    {
+      "frame": "18-os-text",
+      "png_sha256": "3b8e317778ef8bb24da0e4d226e39788143968c9f726522df8270329d2244df2",
+      "visible_focus": "Kuluobs",
+      "observed": "OS text entry through CUA produces matching visible Kuluobs and diagnostic chat_input. The capture itself sent no additional keys.",
+      "state_sha256": "dfc24a9ffaf9e32218f5234c62305a1a9f6f73957af9f93174a9d1c69ed42db4",
+      "keys": [],
+      "before_menu": "chmkname",
+      "after_menu": "chmkname",
+      "after_chat_input": "Kuluobs"
+    },
+    {
+      "frame": "19-name-next",
+      "png_sha256": "94673f765b306cd64f9e4c95710c519244b722af1a7194b8fa8a292099bb0b19",
+      "visible_focus": "Nameless",
+      "observed": "Enter opens the world selector. Kuluobs appears as the name. The only visible selectable world is Nameless.",
+      "state_sha256": "a5119ba01654938337ed4f1a20257a5bab27abeb997b67645d37b6c9f010e871",
+      "keys": [
+        "enter"
+      ],
+      "before_menu": "chmkname",
+      "after_menu": "worldsel",
+      "after_chat_input": ""
+    },
+    {
+      "frame": "20-world-choice",
+      "png_sha256": "3f92434772bbdd06b9fbd29e2e5b826b12eb6008e87f324f2781b0bba71e8df0",
+      "visible_focus": "Not specified.",
+      "observed": "Enter selects Nameless. Gold World Pass shows Not specified. Help describes the optional password.",
+      "state_sha256": "25f1fe0ac7bc0db957d7ff28fcb65b49d8c5f8688396dbfea54356729c0fa275",
+      "keys": [
+        "enter"
+      ],
+      "before_menu": "worldsel",
+      "after_menu": "chmkpass",
+      "after_chat_input": ""
+    },
+    {
+      "frame": "21-pass-empty",
+      "png_sha256": "6957e4abfad1a7b2f3777eb533009aa618f7bacc1008beaaa84def38879b19ad",
+      "visible_focus": "OK",
+      "observed": "Enter with pass unspecified opens FFXI-3322. The message says the name is taken and requests another.",
+      "state_sha256": "d47508d21dc7662335c21defdcc196fd26bb0f8f3ed49e21a03b2cad1b250696",
+      "keys": [
+        "enter"
+      ],
+      "before_menu": "chmkpass",
+      "after_menu": "ok",
+      "after_chat_input": ""
+    },
+    {
+      "frame": "22-error-ok",
+      "png_sha256": "186820eb93d1631874bb55890a74113d05b83a24101f6bf2e561d65cb82abcfb",
+      "visible_focus": "Kuluobs",
+      "observed": "Acknowledging OK returns to Name, retaining Kuluobs.",
+      "state_sha256": "914df451382348d1acb2ec83a38a827a01c6bcfb57b75ef88f1b379c38cd7778",
+      "keys": [
+        "enter"
+      ],
+      "before_menu": "ok",
+      "after_menu": "chmkname",
+      "after_chat_input": "Kuluobs"
+    },
+    {
+      "frame": "23-second-name",
+      "png_sha256": "1d9c376b4cd38e53d823bda0ecea9f7bb450a74d30678a4a4574428bf3989e7c",
+      "visible_focus": "Kuluobs",
+      "observed": "Reference chat_input returned Rovalen. This frame still visibly shows Kuluobs in Name while the state reads Rovalen.",
+      "state_sha256": "c7d9340e572ab79374dce10cc2821800cb296849a7aaad5ee72755c1f70ee5ee",
+      "keys": [],
+      "before_menu": "chmkname",
+      "after_menu": "chmkname",
+      "after_chat_input": "Rovalen"
+    },
+    {
+      "frame": "24-second-world",
+      "png_sha256": "ec96585703e592de6793c12853e2ff51a9ad27de6a1a5cba692aaa7fa2dbba58",
+      "visible_focus": "Nameless",
+      "observed": "Enter again opens the world selector. The visible name header still reads Kuluobs.",
+      "state_sha256": "eaf851ad05303682be23ede3e388ec0c31af1a16df996dc358b96ee79fd545d4",
+      "keys": [
+        "enter"
+      ],
+      "before_menu": "chmkname",
+      "after_menu": "worldsel",
+      "after_chat_input": ""
+    },
+    {
+      "frame": "25-second-pass",
+      "png_sha256": "1127be821957be6d77a48a10afae96fc82d66da7d4f5cfdcca859f12fc8145a0",
+      "visible_focus": "Not specified.",
+      "observed": "Nameless accepted again. The visible name header remains Kuluobs on the pass screen.",
+      "state_sha256": "25f1fe0ac7bc0db957d7ff28fcb65b49d8c5f8688396dbfea54356729c0fa275",
+      "keys": [
+        "enter"
+      ],
+      "before_menu": "worldsel",
+      "after_menu": "chmkpass",
+      "after_chat_input": ""
+    },
+    {
+      "frame": "26-second-check",
+      "png_sha256": "dcf72d125da50d646b1e71c3fbcefd315d85bfbab11d3867e6b6d781c838c63a",
+      "visible_focus": "OK",
+      "observed": "Enter again opens the same FFXI-3322 error. The actual outbound name is unresolved.",
+      "state_sha256": "d47508d21dc7662335c21defdcc196fd26bb0f8f3ed49e21a03b2cad1b250696",
+      "keys": [
+        "enter"
+      ],
+      "before_menu": "chmkpass",
+      "after_menu": "ok",
+      "after_chat_input": ""
+    },
+    {
+      "frame": "27-refused-back",
+      "png_sha256": "148d4e198790c2b045be8ea365a3c0843ce3afe71825ba2cb4b2f88078b41060",
+      "visible_focus": "Rovalen",
+      "observed": "OK returns to Name. The visible field and diagnostic now both read Rovalen.",
+      "state_sha256": "2c6d027d0297e41964637197210b168d0ebb1a0cfba406821b10b09b9a4ab383",
+      "keys": [
+        "enter"
+      ],
+      "before_menu": "ok",
+      "after_menu": "chmkname",
+      "after_chat_input": "Rovalen"
+    },
+    {
+      "frame": "28-back-job",
+      "png_sha256": "f89420937f231be5e3d09289c8bf81dc1d4ae022377c1de7379bad3ed3c57023",
+      "visible_focus": "White Mage",
+      "observed": "Escape returns to the job list, with White Mage retained.",
+      "state_sha256": "415ea13827cdc07212c61b28ca16749740e5c4d1fdb39e3e0f1337523f2f2579",
+      "keys": [
+        "escape"
+      ],
+      "before_menu": "chmkname",
+      "after_menu": "chmkjobs",
+      "after_chat_input": ""
+    },
+    {
+      "frame": "29-back-size",
+      "png_sha256": "7be5d6a91add10541286d72f70fda8d399c9f33c2af408a8fa0ee4816f067f9d",
+      "visible_focus": "Medium",
+      "observed": "Escape returns to size, with Medium retained.",
+      "state_sha256": "9c7bbd31ee753788429f3e3800f8fa773bfefc1dab7a7dfb06da70648b6ea364",
+      "keys": [
+        "escape"
+      ],
+      "before_menu": "chmkjobs",
+      "after_menu": "chmksize",
+      "after_chat_input": ""
+    },
+    {
+      "frame": "30-back-hair",
+      "png_sha256": "1fb6ca4079fe935b496da43a023bb008e834d7d055dab99a77abcf7332c0a808",
+      "visible_focus": "Hair B",
+      "observed": "Escape returns to hair, with Hair B retained.",
+      "state_sha256": "d10dd52c3b150c6d495cb01ba8d4ad0cdb2ddfa8b0342d9cb741d4b562f7db2f",
+      "keys": [
+        "escape"
+      ],
+      "before_menu": "chmksize",
+      "after_menu": "chmkhair",
+      "after_chat_input": ""
+    },
+    {
+      "frame": "31-back-face",
+      "png_sha256": "3b0f3d75bcc8feca6809f682278e2f07976fc5da5261d124b481e134e909d222",
+      "visible_focus": "Face 2",
+      "observed": "Escape returns to face, with Face 2 retained.",
+      "state_sha256": "a96760bbb955a4746db8985ec78ca0f6e4bd7e7da11b78af70bac0224f80cf91",
+      "keys": [
+        "escape"
+      ],
+      "before_menu": "chmkhair",
+      "after_menu": "chmkface",
+      "after_chat_input": ""
+    },
+    {
+      "frame": "32-back-race",
+      "png_sha256": "25605006d3d5ac98ffc81f7471f4d6dc8b278e433b971af7c850d72e2e087947",
+      "visible_focus": "Hume \u2640",
+      "observed": "Escape returns to race/gender, with Hume female retained.",
+      "state_sha256": "5f1d2977eb1edc734c17b89e6d58bddd2fe3c0e1509faa7fa97b6dd78066c31c",
+      "keys": [
+        "escape"
+      ],
+      "before_menu": "chmkface",
+      "after_menu": "chmkrace",
+      "after_chat_input": ""
+    },
+    {
+      "frame": "33-back-out",
+      "png_sha256": "7efdbbfeb59ec43fc9584c5027bfb5a906d7980f68ffa20f617083617c6cf574",
+      "visible_focus": null,
+      "observed": "Escape leaves the race menu. The captured frame is black and active menu empty. Settled destination requires a later frame.",
+      "state_sha256": "74b0307d89be184b802959f7e18c04691021b4837531be875de414d05c5ccaa4",
+      "keys": [
+        "escape"
+      ],
+      "before_menu": "chmkrace",
+      "after_menu": "",
+      "after_chat_input": ""
+    }
+  ],
+  "count": 34,
+  "refusal": {
+    "code": "FFXI-3322",
+    "text": "That name is taken. Choose a different one.",
+    "occurrences": [
+      21,
+      26
+    ],
+    "scope": "Two visible errors. No outgoing name-request payload was recorded. The displayed message establishes no actual name conflict or definitive server cause."
+  },
+  "limits": [
+    "The name field advertised keypad + for random naming. One adapter attempt left the field empty. Physical keypad behavior remains unresolved.",
+    "The native OS text path and reference chat_input exercised distinct mechanisms. The second diagnostic/visible-field mismatch prevents attributing both refusals to distinct submitted strings.",
+    "The preview animates and changes framing continuously. Its sampled frames do not isolate exact camera choreography or asset scaling.",
+    "Other races, face options, jobs, entry validation rules, alternate worlds, supplied Gold World Passes, nation selection and final registration remain open."
+  ],
+  "acceptance": "Match visible labels, order, focus, changed selections, reverse retention and error return. Require settled destination before asserting exit. Check submitted name independently of diagnostic text.",
+  "plugin_direction": "Compose the creator screens through the baseline lobby PluginGroup. Separate focused text editing, preview selection, world/pass selection and name-validation results. Give each accepted action one submission owner.",
+  "lobby_followup": {
+    "result": "Cancellation returned to the title with Create Character highlighted. Title Config opened a distinct six-section panel. Escape restored the title at Config.",
+    "fields": [
+      "Title Music",
+      "Title Music and Sound Effects Volume",
+      "Logout Destination",
+      "Background Aspect Ratio",
+      "Gamepad Settings",
+      "Display Settings"
+    ],
+    "fixture": "Title Screen selected for logout. Aspect ratio reads 16:9. No value changes or external programs.",
+    "evidence": [
+      {
+        "frame": "34-lobby-return.png",
+        "sha256": "1f6d4964ac11e5eca5de2b693f8fc13b5980feb87b7e59f41538c8efbd2f8115",
+        "menu": "loby2win"
+      },
+      {
+        "frame": "35-title-config.png",
+        "sha256": "d08bb1c24725efcca48fda6548eac11b1e1a48929eb7e9537fe8fae916f8c0d9",
+        "menu": "loby2win"
+      },
+      {
+        "frame": "36-title-config-open.png",
+        "sha256": "db7d0284d7f8a6416cfc5a6d9786d12612d84b5a952c01a501cc8f2fe6da5d0a",
+        "menu": "lobycwin"
+      },
+      {
+        "frame": "37-config-exit.png",
+        "sha256": "b0d4b16269b04736c25fd9cbdc3ef61f1c023c3ba264549c7ee2fd991f48428c",
+        "menu": "loby2win"
+      },
+      {
+        "frame": "38-title-back.png",
+        "sha256": "929550a6559c65227673b8370fd43e624c2fc59f760f69be9e1a324e1f47ae85",
+        "menu": "loby2win"
+      }
+    ]
+  },
+  "cleanup": {
+    "exit_code": 0,
+    "pid_absent": true,
+    "port_absent": true,
+    "account_offline": true,
+    "roster_rows": 1,
+    "db_scopes": 31,
+    "db_restore_required": false,
+    "user_files": 38
+  }
+}

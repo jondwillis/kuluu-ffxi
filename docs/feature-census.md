@@ -6,7 +6,7 @@ Use the [gameplay map](gameplay-coverage.json) for native implementation leads a
 
 | Player workflow | Evidence and remaining boundary |
 | --- | --- |
-| Enter the game, zone, log out, or recover after defeat | [Entry](feature-census-entry.json) and [session transitions](feature-census-session.json) cover character selection, world entry and ordinary or forced departure. The [creator dispatch](feature-census-creator-data.json) identifies candidate stages. Preview and cancellation still require an October walkthrough. Network loss and reconnect need their own trials. |
+| Enter the game, zone, log out, or recover after defeat | [Entry](feature-census-entry.json) and [session transitions](feature-census-session.json) cover character selection, world entry and ordinary or forced departure. The [October creator](feature-census-october-creator.json) reached name validation and returned to the title. Nation selection remains open. Network loss and reconnect need their own trials. |
 | Move, observe the world, and navigate | [World](feature-census-world.json) and [camera](feature-census-camera.json) cover terrain, actor changes, first-person input and lock behavior. The [navigation register](feature-census-navigation.json) distinguishes map controls from actual travel. Full ferry, airship and mount trips remain open. |
 | Carry, examine, sort and equip items | [Item scenarios](feature-census-items.json) record selection, paging, ordering and equipment identity. The [October Potion trial](feature-census-october-potion.json) covers use and target cancellation. Stack merging and populated recycling remain open. |
 | Fight, use magic or abilities, and collect spoils | [Combat scenarios](feature-census-combat.json) include a matched solo fight. The [October Cure trial](feature-census-october-cure.json) covers casting, interruption and insufficient MP. Trust, party lot/pass, and weapon skills require eligible fixtures. |
@@ -31,10 +31,16 @@ The counts below use different units. A menu row, command spelling, action recor
 | [Command names](feature-census-commands.json) | 277 primary spellings in 209 groups | Binary groups nominate spellings for trials. The secondary name sequence also contains `/yl`. |
 | [Menu help and labels](feature-census-menu-data.json) | 1,625 positions, including 73 empty | The [remaining positions](feature-census-menu-data-remainder.json) include 35 tokens whose callers remain unresolved. |
 | [Action resources](feature-census-action-data.json) | 1,023 nonzero spell slots and 2,815 nonzero command slots | Availability depends on actor, job, unlocks and game state. One record can serve many workflows. |
-| [Layout names](feature-census-layout-data.json) | 460 distinct records in two October interface archives | The [capture cross-check](feature-census-menu-telemetry.json) and command trials identify 35 on October and 26 more on September. 399 lack a witness in these sources. |
+| [Layout names](feature-census-layout-data.json) | 460 distinct records in two October interface archives | The [capture cross-check](feature-census-menu-telemetry.json), command trials and creator identify 46 on October and 25 more on September. 389 lack a witness in these sources. |
 | [System messages](feature-census-system-messages.json) | 527 positions in two original resources | 486 positions suggest 26 families. The register distinguishes unknown callers, placeholders, debug labels and blank records. |
 | [Battle feedback](feature-census-battle-messages.json) | 1,024 October message positions | 712 entries suggest 27 feedback families. Runtime probes must establish triggers, recipients, display and controls. |
 | [Native composition](feature-census-native-composition.json) | 61 registrations in eight audited builders | Native-only controls, shared providers and optional enhancements have separate dispositions. |
+
+## Geographic coverage
+
+The [October zone-name tables](feature-census-zone-names.json) have 300 slots and 293 named IDs. Five are blank and two hold placeholders. Multiple IDs can use the same display name. The [event-directory audit](feature-census-zone-event-data.json) records which files resolve and which have ambiguous or missing event data.
+
+The [visited-zone register](feature-census-zone-visits.json) counts an area when a frame and actor state identify the same in-world character. Its 87 source directories confirm Northern San d’Oria on October. Historical captures also establish West Ronfaure, Port San d’Oria and Bastok Markets. The October migration smoke places Shadecheck in Selbina with weaker build provenance. Map previews count separately from player visits.
 
 ## Completion audit
 
