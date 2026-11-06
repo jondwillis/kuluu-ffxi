@@ -527,6 +527,14 @@ pub struct MenuStack {
 }
 
 impl MenuStack {
+    /// Opens one level without a parent. Its close handler can return directly to World.
+    pub fn direct(kind: MenuKind) -> Self {
+        Self {
+            levels: vec![MenuLevel { kind, cursor: 0 }],
+            ..Default::default()
+        }
+    }
+
     pub fn root() -> Self {
         Self {
             levels: vec![MenuLevel {
@@ -861,6 +869,16 @@ mod tests {
             !stack.take_absorb_open_minus(),
             "subsequent '-' presses flip pages normally"
         );
+    }
+
+    #[test]
+    fn direct_map_has_one_level_and_no_opening_key_absorption() {
+        let mut stack = MenuStack::direct(MenuKind::Map);
+        assert_eq!(stack.levels.len(), 1);
+        assert_eq!(stack.current().unwrap().kind, MenuKind::Map);
+        assert_eq!(stack.current().unwrap().cursor, 0);
+        assert!(!stack.take_absorb_open_minus());
+        assert!(!stack.pop());
     }
 
     #[test]

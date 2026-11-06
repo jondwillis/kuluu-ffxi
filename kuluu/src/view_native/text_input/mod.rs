@@ -887,6 +887,9 @@ fn apply_chat_action(
                 }
 
                 let mode_override = match &outcome {
+                    SlashOutcome::OpenMenu(MenuKind::Map) => {
+                        Some(InputMode::Menu(MenuStack::direct(MenuKind::Map)))
+                    }
                     SlashOutcome::OpenMenu(kind) => {
                         let mut stack = MenuStack::root();
                         stack.push(*kind);

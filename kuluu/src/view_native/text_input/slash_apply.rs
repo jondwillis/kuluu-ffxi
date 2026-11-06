@@ -786,6 +786,8 @@ pub(super) fn apply_slash_outcome(
                 }
             }
         }
+        // The observed direct Map command opens without chat feedback.
+        SlashOutcome::OpenMenu(kuluu_render::MenuKind::Map) => {}
         SlashOutcome::OpenMenu(kind) => {
             let label: std::borrow::Cow<'static, str> = match kind {
                 kuluu_render::MenuKind::Provided { route, .. } => route.root_label().into(),

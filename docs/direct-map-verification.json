@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-7m8.20.2",
+  "status": "Verified scoped direct Map entry, feedback and cancellation repair.",
+  "specification": "docs/feature-census-october-command-outcomes.json",
+  "native_before": "docs/direct-command-native-comparison.json",
+  "identities": {
+    "reference_pin": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "reference_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "native_before_sha256": "e07490d79e533f194938013d1bf3732a983f9a31d3299f4ac84d28e23fd54885",
+    "native_after_sha256": "6791fbde67d8a33e0a797280b4d0cb20456c92b09d1ce16a604d154605bb85a0",
+    "native_pid": 39003,
+    "sources": "artifacts/engaged-menu-implementation-20261105/native-v8-sources.json",
+    "build": "artifacts/engaged-menu-implementation-20261105/native-v8-build.json"
+  },
+  "fixture": "Same original Readability1003/6,soloWAR1,Northern San dOria231,pose(-17.577,-0.199,82.559),rotation164. Guard verifies original O1 missions/quests/eminence/keyitems fingerprints. No progress changes. Explicit October data. Reference original baseline1280x720; native minimal-ui Minimum30,ui_scale1,baseline menu1280x720/physical2560x1440,muted.",
+  "results": [
+    {
+      "case": "direct /map",
+      "input": "Ordinary keyboard text /map then Enter.",
+      "match": "Northern San dOria map with Markers selected; no [menu] opened Map or other command-feedback line. One Escape returns World.",
+      "frames": [
+        "02-direct-map.png",
+        "03-direct-one-escape.png"
+      ]
+    },
+    {
+      "case": "Commands origin preserved",
+      "input": "From World, Minus opens Commands. Down eleven selects Map. Enter opens Map. Escape returns Commands.",
+      "match": "Map remains selected on the same Commands page. Another Escape closes Commands.",
+      "frames": [
+        "05-root-map-selected.png",
+        "06-root-map-open.png",
+        "07-root-map-return.png",
+        "08-root-close.png"
+      ]
+    }
+  ],
+  "feedback_method": "Inspect fresh frames for command feedback, excluding the screenshot diagnostic lines. Actual ChatInputPlugin tests independently assert unchanged chat/toast counts and zero outgoing commands.",
+  "architecture": "ChatInputPlugin remains the sole typed-command input/dispatch owner. MenuStack::direct expresses a parentless entry and is used only for observed Map slash routing. Existing Map handlers own nested and top-level cancellation. Existing root-origin stack remains unchanged. No new game command publisher or renderer owner.",
+  "checks": {
+    "checks": {
+      "direct-map-v8-tests.log": {
+        "sha256": "a26e93a94195991f1da9fbbf790e9745216f0b7d2e117ce0fe4f1c3b37a7dd3c",
+        "last_lines": [
+          "test weather_particles::tests::real_dat_every_precipitation_tag_ships_generators ... ok",
+          "test zone_sfx::tests::real_dat_every_sub_ten_frame_one_shot_is_a_singleton ... ok",
+          "",
+          "test result: ok. 1960 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out; finished in 2.24s",
+          "",
+          "target hygiene: skipped (Cache must be below this workspace: /Users/jon/src/kuluu/target/idx-check)"
+        ]
+      },
+      "direct-map-v8-clippy.log": {
+        "sha256": "416208a6c97127586eba3bfe65704ed46712784813af54dbfea148c12d9552d9",
+        "last_lines": [
+          "target hygiene: skipped (Cache must be below this workspace: /Users/jon/src/kuluu/target/idx-check)",
+          "    Checking kuluu-render v0.8.0 (/private/tmp/kuluu-f5dh/kuluu-render)",
+          "    Checking kuluu v0.8.0 (/private/tmp/kuluu-f5dh/kuluu)",
+          "    Finished `dev` profile [optimized + debuginfo] target(s) in 22.03s",
+          "target hygiene: skipped (Cache must be below this workspace: /Users/jon/src/kuluu/target/idx-check)"
+        ]
+      }
+    },
+    "comment_review": "Reviewed both new comments. They describe direct stack ownership and silent Map dispatch.",
+    "format": "Own inserted lines reviewed; rustfmt check passes the other3 files. One pre-existing Fish wrapping difference at slash_apply.rs54 remains untouched. git diff --check passes."
+  },
+  "test_coverage": "Four new native tests drive actual world input and chat editor through Map handlers. They cover silent direct opening, oneEscape World, retained target/no outgoing commands, root row retention, nested Markers cancel, and unchanged /equip parent/feedback. One renderer constructor test. Full native958 and renderer1960 pass(7existingignored); productionClippy -Dwarnings/build pass.",
+  "limits": [
+    "Map initial zoom, overlapping header/help, typography and geometry remain existing7m8.20 work. No appearance, scene or timing parity claimed.",
+    "Other unsupported direct journal/KeyItems/region/help commands remain open implementation tasks.",
+    "Nested Markers cancellation is a headless regression check here; broader Map nested-screen reference acceptance remains7m8.20.1.",
+    "Native October KNOWN_CLIENTS warning remains explicit. No build-wide compatibility claim."
+  ],
+  "cleanup": {
+    "normal_exit": 0,
+    "exact_pid_absent": true,
+    "account_offline": true,
+    "db_scopes_restored": 31,
+    "user_files_restored": 38,
+    "user_metadata": "Content,mode,mtime,atime verified/restored.",
+    "no_global_server_mutations": true,
+    "snapshots": [
+      "9cccbd648cb6d2795d8d2287a98278b43fac40cfab77edcd240ed9779e4edc81",
+      "ebb78dfdf5ec4f66b9efcd6b8dd22a9b409d5a18e810334ec0f7145f543eab90"
+    ],
+    "resources": "Explicitly released to discovery after cleanup."
+  },
+  "inspected_frames": [
+    {
+      "path": "artifacts/direct-map-after-20261105/02-direct-map.png",
+      "sha256": "97fda262d4009f90ba5997d120515a2410c70241d9a6740bba7fa8fdf2a0ec7f"
+    },
+    {
+      "path": "artifacts/direct-map-after-20261105/03-direct-one-escape.png",
+      "sha256": "216545070caaf3cc09dad5426b69991ec376250429bf37799d0b8269ca935b8d"
+    },
+    {
+      "path": "artifacts/direct-map-after-20261105/05-root-map-selected.png",
+      "sha256": "6baad7d8af7457d3ce3642c7350382706fb0ac11a18f0327dade832fb6e44131"
+    },
+    {
+      "path": "artifacts/direct-map-after-20261105/06-root-map-open.png",
+      "sha256": "67dc8276e82b1ddc9a990e615e26a4878218e3ca286337089b54516b6a33735d"
+    },
+    {
+      "path": "artifacts/direct-map-after-20261105/07-root-map-return.png",
+      "sha256": "bf85e9e7526120faa08d33e7c32ee7709cb352ee78b5727955ff1c53295a8657"
+    },
+    {
+      "path": "artifacts/direct-map-after-20261105/08-root-close.png",
+      "sha256": "19ba9f5c0ab96410c4273070479dbe4cfc50ccaac09c3178d3011f1a16d9c4eb"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "artifacts/direct-map-after-20261105/provenance.json",
+      "sha256": "a06f17a676de42e00972c8eae546c353d0706875b3f4515d30edeacf63f72f95"
+    },
+    {
+      "path": "artifacts/direct-map-after-20261105/steps.json",
+      "sha256": "675a9e061f863509c3917c708a8bfbb5128027ed51895f2c880054873069a315"
+    },
+    {
+      "path": "artifacts/direct-map-after-20261105/events.json",
+      "sha256": "f9da61c8d73e27932f2ad6a677dff12764c15e5522fdc3635d84bdf15fc5b9c0"
+    },
+    {
+      "path": "artifacts/direct-map-after-20261105/direct-map-native-run.py",
+      "sha256": "a37af8e2d56d6b8dab7eb685df400b2671c8cfea9f835a9c1384f32d92ac98b8"
+    },
+    {
+      "path": "artifacts/direct-map-after-20261105/direct-map-native-driver.py",
+      "sha256": "10d037d0750a9f8cfc5febf00a6c823f527ead5d448c3382d1ba2700ec2a9dd6"
+    }
+  ]
+}

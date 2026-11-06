@@ -154,6 +154,180 @@ mod plugin_tests {
         }
     }
 
+    fn map_app() -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
+        use crate::view_native::input::{AutoRun, TabCycleStack, WorldInputClaim};
+        let (mut app, rx) = app(true);
+        app.init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<crate::view_native::gamepad_input::PadPressed>()
+            .init_resource::<WorldInputClaim>()
+            .init_resource::<AutoRun>()
+            .init_resource::<TabCycleStack>()
+            .init_resource::<kuluu_render::CameraMode>()
+            .init_resource::<kuluu_render::CameraTransition>()
+            .init_resource::<kuluu_render::ChaseCamera>()
+            .init_resource::<kuluu_render::CursorLockRequest>()
+            .init_resource::<kuluu_render::combat_stance::WalkMode>()
+            .init_resource::<kuluu_render::hud_hide::HudHidden>()
+            .add_message::<bevy::window::WindowCloseRequested>()
+            .add_systems(
+                Update,
+                crate::view_native::input::handle_input_system
+                    .before(super::super::text_input_system),
+            );
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.stage = kuluu_snapshot::Stage::InZone;
+            scene.snapshot.self_char_id = Some(3);
+            scene.snapshot.zone_id = Some(231);
+        }
+        app.update();
+        (app, rx)
+    }
+
+    fn map_key(app: &mut App, key_code: KeyCode, logical_key: Key) {
+        {
+            let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+            keys.clear();
+            keys.press(key_code);
+        }
+        app.world_mut()
+            .resource_mut::<Messages<KeyboardInput>>()
+            .write(KeyboardInput {
+                key_code,
+                logical_key,
+                state: ButtonState::Pressed,
+                text: None,
+                repeat: false,
+                window: Entity::PLACEHOLDER,
+            });
+        app.update();
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .reset_all();
+    }
+
+    fn type_menu_command(app: &mut App, command: &str) {
+        map_key(app, KeyCode::Slash, Key::Character("/".into()));
+        assert_eq!(chat_text(app).as_deref(), Some("/"));
+        for c in command.chars() {
+            let code = match c {
+                'a' => KeyCode::KeyA,
+                'e' => KeyCode::KeyE,
+                'i' => KeyCode::KeyI,
+                'm' => KeyCode::KeyM,
+                'p' => KeyCode::KeyP,
+                'q' => KeyCode::KeyQ,
+                'u' => KeyCode::KeyU,
+                _ => panic!("test command key not specified: {c}"),
+            };
+            map_key(app, code, Key::Character(c.to_string().into()));
+        }
+        assert_eq!(chat_text(app), Some(format!("/{command}")));
+        map_key(app, KeyCode::Enter, Key::Enter);
+    }
+
+    fn menu_kinds(app: &App) -> Vec<MenuKind> {
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            panic!("expected an open menu");
+        };
+        stack.levels.iter().map(|level| level.kind).collect()
+    }
+
+    #[test]
+    fn ordinary_map_command_opens_silently_and_closes_directly_to_world() {
+        use kuluu_render::hud::map_screen::{MapScreenState, MapSubMode};
+        let (mut app, mut rx) = map_app();
+        app.world_mut().resource_mut::<Target>().id = Some(77);
+        let before_chat = app.world().resource::<SceneState>().snapshot.chat.len();
+        let before_toasts = app.world().resource::<SceneState>().local_toasts.len();
+        type_menu_command(&mut app, "map");
+        assert_eq!(menu_kinds(&app), [MenuKind::Map]);
+        let map = app.world().resource::<MapScreenState>();
+        assert_eq!(map.mode, MapSubMode::Command);
+        assert_eq!(map.cursor, 0);
+        assert_eq!(app.world().resource::<Target>().id, Some(77));
+        assert_eq!(
+            app.world().resource::<SceneState>().snapshot.chat.len(),
+            before_chat
+        );
+        assert_eq!(
+            app.world().resource::<SceneState>().local_toasts.len(),
+            before_toasts
+        );
+        assert!(sent(&mut rx).is_empty());
+        map_key(&mut app, KeyCode::Escape, Key::Escape);
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        assert_eq!(app.world().resource::<Target>().id, Some(77));
+        assert_eq!(
+            app.world().resource::<SceneState>().local_toasts.len(),
+            before_toasts
+        );
+        assert!(sent(&mut rx).is_empty());
+    }
+
+    #[test]
+    fn root_map_cancel_retains_its_parent_row() {
+        let (mut app, mut rx) = map_app();
+        let mut stack = MenuStack::root();
+        stack.current_mut().unwrap().cursor = 11;
+        app.insert_resource(InputMode::Menu(stack));
+        map_key(&mut app, KeyCode::Enter, Key::Enter);
+        assert_eq!(menu_kinds(&app), [MenuKind::Root, MenuKind::Map]);
+        map_key(&mut app, KeyCode::Escape, Key::Escape);
+        assert_eq!(menu_kinds(&app), [MenuKind::Root]);
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            unreachable!()
+        };
+        assert_eq!(stack.current().unwrap().cursor, 11);
+        assert!(sent(&mut rx).is_empty());
+    }
+
+    #[test]
+    fn direct_map_nested_cancel_returns_to_map_before_world() {
+        use kuluu_render::hud::map_screen::{MapScreenState, MapSubMode};
+        let (mut app, mut rx) = map_app();
+        type_menu_command(&mut app, "map");
+        map_key(&mut app, KeyCode::Enter, Key::Enter);
+        assert_eq!(
+            app.world().resource::<MapScreenState>().mode,
+            MapSubMode::Markers
+        );
+        map_key(&mut app, KeyCode::Escape, Key::Escape);
+        assert_eq!(menu_kinds(&app), [MenuKind::Map]);
+        assert_eq!(
+            app.world().resource::<MapScreenState>().mode,
+            MapSubMode::Command
+        );
+        assert_eq!(app.world().resource::<MapScreenState>().cursor, 0);
+        map_key(&mut app, KeyCode::Escape, Key::Escape);
+        assert!(matches!(
+            *app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        assert!(sent(&mut rx).is_empty());
+        assert!(app.world().resource::<SceneState>().local_toasts.is_empty());
+    }
+
+    #[test]
+    fn non_map_menu_command_keeps_its_existing_parent_and_feedback() {
+        let (mut app, mut rx) = map_app();
+        type_menu_command(&mut app, "equip");
+        assert_eq!(menu_kinds(&app), [MenuKind::Root, MenuKind::Equipment]);
+        assert_eq!(
+            app.world()
+                .resource::<SceneState>()
+                .local_toasts
+                .last()
+                .unwrap()
+                .text,
+            "[menu] opened Equipment"
+        );
+        assert!(sent(&mut rx).is_empty());
+    }
+
     /// Space opens the line in the shared world handler; letters typed in the
     /// same frame land in the line, and the opening Space does not.
     #[test]
