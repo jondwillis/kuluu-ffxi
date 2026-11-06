@@ -1,0 +1,231 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-mk45",
+  "status": "Confirmed native before-state; no lifetime implementation in this observation.",
+  "reference_specification": "docs/solo-combat-loop-observations.json; G6 original frames05/06/07, Septemberfeca21f0/f864fbad/f2245d1c baseline.",
+  "native": {
+    "source_commit": "1ad0cba client source plus temporary metadata-only private observer",
+    "binary_sha256": "f57469249770564821ac360693ed96bfbbba9bd633608fc6f2331d52c3174b9f",
+    "manifest": "artifacts/engaged-menu-implementation-20261105/field-diagnostic/manifest.json",
+    "run_directory": "artifacts/engaged-menu-implementation-20261105/native-diagnostic-field",
+    "pid": 85113,
+    "settings": {
+      "preset": "Low",
+      "shadow_map_size": 1024,
+      "shadow_cascade_count": 2,
+      "shadow_max_distance": 200.0,
+      "anti_aliasing": "Off",
+      "dlss_quality": "Auto",
+      "neural_uplift": false,
+      "nr_intensity": 1.01,
+      "nr_local_tone_strength": 1.0,
+      "nr_structure_strength": 1.0,
+      "dlss_menu_enabled": false,
+      "job_display": false,
+      "mob_hp_under": false,
+      "ignore_knockback_self": false,
+      "texture_filtering": "Vanilla",
+      "bloom_intensity": 0.0,
+      "volumetric_fog": false,
+      "fog_step_count": 32,
+      "draw_distance_scale": 1.0,
+      "vsync": true,
+      "vibration": true,
+      "fps_cap": 30,
+      "fov_deg": 57.49583,
+      "ui_scale": 1.0,
+      "camera_spring": true,
+      "camera_leash_yalms": 0.0,
+      "chat_layout": "Unified",
+      "debug_chat": false,
+      "dynamic_lights": "Vanilla",
+      "shadowed_lights": 2,
+      "light_flicker": true,
+      "model_light_count": 8,
+      "character_render_path": "FfxiFaithful",
+      "realistic_character_lighting": false,
+      "faithful_shadow_receive": true,
+      "character_shadow_cast": false,
+      "zone_shadow_cast": false,
+      "depth_of_field": false,
+      "dof_aperture_f_stops": 2.8,
+      "zone_line_display": "Off",
+      "enhanced_actor_arrival": false,
+      "minimap_radar": "Vanilla",
+      "render_scale": 1.0,
+      "fullscreen": false,
+      "windowed_fullscreen": false
+    },
+    "viewport": [
+      1280,
+      720
+    ],
+    "physical_pixels": [
+      2560,
+      1440
+    ],
+    "menu_profile": "baseline",
+    "audio": "muted",
+    "fixture": "Cleanup1001/char3, existingWAR1/GM0/HP34/MP0, G6fieldpose100. Camera reoriented through ordinaryLeft/Right, no player approach or directEngage/Action/Move/DebugDrive."
+  },
+  "observations": {
+    "pending_reference": "Original05 retains Commands with Attack selected and Start auto-attack. help while acceptance is pending.",
+    "accepted_reference": "Original06/07 retain Commands with SwitchTarget selected and Select a target to auto-attack. help, including oneEscape.",
+    "accepted_native": "22 ordinaryTab+Enter opensAttack;23 ordinaryEnter yields target_changed17186864 at1072.60 and serverstatus1 at1072.97.23capture completes1073.88 and showsEngaged/Locked butCommands absent. This confirms immediate accepted-Attack lifetime defect.",
+    "excluded_attempts": "Earlier rabbits64/63 despawned or were out of native engage range, and some inputs selected no target. These are not accepted engagement evidence; no new idle-cancel defect is asserted.",
+    "cleanup_input_limit": "A26Disengage request was queued but has no execution step record; do not attribute cleanup to it.",
+    "escape_limit": "Serverstatus0 arrives1143.41, before24Escape input window1148.05..1148.58. The UI still showsEngaged/Locked and25manuallyopensSwitchTarget from native local context, but24is not a valid authoritative-engagement Escape comparison. Do not infer that badge proves current server status. SingleEscape acceptance remains open; future bounded driver must gate status1 and same target immediately before Escape.",
+    "manual_reopen_limit": "25 manualEnter displays SwitchTarget/Magic/Abilities/Items/Disengage/Check using native local context after latest serverstatus0. This proves existing row construction, not accepted engagement at25."
+  },
+  "authoritative_events": [
+    {
+      "type": "self_server_status",
+      "status": 0,
+      "mount_id": 0,
+      "at": 6.645739291969221
+    },
+    {
+      "type": "self_server_status",
+      "status": 0,
+      "mount_id": 0,
+      "at": 6.646042249980383
+    },
+    {
+      "type": "target_changed",
+      "target_id": 17186864,
+      "at": 1072.6017843339941
+    },
+    {
+      "type": "self_server_status",
+      "status": 1,
+      "mount_id": 0,
+      "at": 1072.9727727919817
+    },
+    {
+      "type": "self_server_status",
+      "status": 0,
+      "mount_id": 0,
+      "at": 1143.414825083979
+    }
+  ],
+  "selected_frames": [
+    {
+      "label": "02-mature-passive",
+      "step": {
+        "label": "02-mature-passive",
+        "request": {
+          "label": "02-mature-passive",
+          "delay": 15
+        },
+        "event_start": 227,
+        "event_end": 254,
+        "at": 64.2182737919502
+      },
+      "sha256": "79f86d8eab3784da664dbd5aeaa69ab133d0efdf1a1a7c50a590dbcf4d5bdef6"
+    },
+    {
+      "label": "22-original-view-rabbit",
+      "step": {
+        "label": "22-original-view-rabbit",
+        "request": {
+          "label": "22-original-view-rabbit",
+          "keys": [
+            "Tab",
+            "Enter"
+          ]
+        },
+        "event_start": 2679,
+        "event_end": 2682,
+        "at": 1014.0498345840024
+      },
+      "sha256": "5720e36df45e1f25e4e8cf9e6fe0eab4f1cdb429f8c913bc73d435fe0568091d"
+    },
+    {
+      "label": "23-attack-original-view",
+      "step": {
+        "label": "23-attack-original-view",
+        "request": {
+          "label": "23-attack-original-view",
+          "keys": [
+            "Enter"
+          ],
+          "delay": 0.8
+        },
+        "event_start": 2813,
+        "event_end": 2827,
+        "at": 1073.882576708973
+      },
+      "sha256": "f5239e3da02bd829cbfd9ee9ed8e13ce7584a37f8cde881d6c1d7d256427f652"
+    },
+    {
+      "label": "24-engaged-one-escape",
+      "step": {
+        "label": "24-engaged-one-escape",
+        "request": {
+          "label": "24-engaged-one-escape",
+          "keys": [
+            "Escape"
+          ],
+          "delay": 0.5
+        },
+        "event_start": 2999,
+        "event_end": 3000,
+        "at": 1148.5848656669841
+      },
+      "sha256": "5d9444c227313ba796d666e32fa0cf080d029d12ab8e3311a30e64405db3a924"
+    },
+    {
+      "label": "25-disengage-context",
+      "step": {
+        "label": "25-disengage-context",
+        "request": {
+          "label": "25-disengage-context",
+          "keys": [
+            "Enter"
+          ]
+        },
+        "event_start": 3092,
+        "event_end": 3094,
+        "at": 1191.2948908339604
+      },
+      "sha256": "f45e2cd93b1d54d1b32f4312a567e28964ac677d2b1d9a4a9a58f7fbcb4326d1"
+    }
+  ],
+  "diagnostic": {
+    "source_restored_exactly": true,
+    "result": "Native pre-domain decode receives0x00E and publishes/renderedWildRabbits in this run. Initial earlier empty-field trial remains unexplained.",
+    "limits": "Counts include parsed subpackets from successfully decrypted/inflated datagrams, including possible retransmissions. Sent counts prove local socket success, not server acceptance. Malformed framing/decryption failures are not counted. No packet payloads logged. No latency/cadence or entire-decoder fidelity claim.",
+    "production_hook": "None; private source restored after diagnostic build; next production build must remove the observer from the local executable.",
+    "metadata_sample_count": 594,
+    "first_metadata_sample": {
+      "utc": "2026-11-06T01:13:02.397107Z",
+      "totals": {
+        "received:0x00E": 1,
+        "sent:0x015": 8,
+        "sent:0x01A": 1
+      }
+    },
+    "last_metadata_sample": {
+      "utc": "2026-11-06T01:33:24.200106Z",
+      "totals": {
+        "received:0x00E": 852,
+        "sent:0x015": 7809,
+        "sent:0x01A": 2
+      }
+    },
+    "full_metadata_log": {
+      "path": "artifacts/engaged-menu-implementation-20261105/native-diagnostic-field/client.log",
+      "sha256": "461656cb3777530bf03dfead68ae0ad5687d3b54bb2c0d3c0e43a10eac684d15"
+    }
+  },
+  "cleanup": {
+    "exit_code": 0,
+    "exact_pid_absent": true,
+    "account_offline": true,
+    "scoped_tables_restored": 31,
+    "no_global_changes": true,
+    "user6_and_reference_settings": "untouched",
+    "gpu": "explicitly handed back forO9"
+  },
+  "implementation_contract": "mk45 Bead design records per-context preservation, optional plugin ownership, authoritative acceptance, exact known help and cleanup before implementation."
+}
