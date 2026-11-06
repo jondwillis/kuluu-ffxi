@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.16",
+  "scope": "Original root Magic browse-versus-filtered mode witness, genuine received sources, and native fact inventory. No cost or recast research.",
+  "status": "Static mode-input contract qualified. Native equivalent receipt is missing; source lifecycle and special-form runtime remain unqualified.",
+  "identity": {
+    "game_version": "30261006_0",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_dll": {
+      "path": "build/game-installs/30261006_0/FFXiMain.dll",
+      "sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872"
+    },
+    "unpacked_original": {
+      "path": "build/reference-october/generated/FFXiMain.unpacked.dll",
+      "sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf"
+    },
+    "current_independent_hash_checks": "Installed DLL and unpacked original matched the recorded identities. Prior root-route evidence supplies reference executable and runtime provenance.",
+    "prior_route_specification": {
+      "path": "docs/root-magic-list-observations.json",
+      "sha256": "70454297c4c559d8dff952bf17b1a5c3f155c0a7b2b004719f5afd062af54abc"
+    }
+  },
+  "authority": "Original instructions establish predicate, packet registration, received copies, and root caller. Generated adapters locate candidates only. Native and server sources supply inventory, not original correctness.",
+  "original_predicate": {
+    "inputs": [
+      "Current self actor object, when present.",
+      "Dedicated unsigned 16-bit self-login actor-form word stored on that object.",
+      "Separate cached main-job byte from the self-character statistics source."
+    ],
+    "filtered_mode": "True when an available current actor has a nonzero actor-form word, or the cached main-job byte equals23.",
+    "browse_mode": "The root category caller passes browse mode when this predicate returns false. The selected category and empty exclusion mask remain unchanged.",
+    "form_bounds": "The predicate tests the complete word against zero. Every nonzero value takes the same branch; no species mask or selected-bit test occurs.",
+    "job_bounds": "The fallback compares the complete job byte with23. It does not restrict ordinary mode to WAR, WHM, or another fixture job.",
+    "absent_actor": "With no current actor object, the original still compares its cached main-job byte with23. It does not return an explicit unknown result.",
+    "zero_job": "A cached job byte of zero compares unequal to23. This is instruction behavior, not proof that zero is a received or valid job.",
+    "no_readiness_check": "This predicate has no separate received/readiness test for either input. Startup defaults and freshness cannot be inferred from its Boolean result.",
+    "meaning_limit": "The actor-form word is a dedicated self-login mode input. Its wider gameplay meaning and individual nonzero values are not qualified by this branch."
+  },
+  "genuine_sources": {
+    "actor_form_word": {
+      "source": "Original server LOGIN packet0x00A.",
+      "writer": "Its registered original handler copies the complete received word into the current self object. Zero replaces nonzero; no mask or conversion is applied.",
+      "dispatch": "The receive dispatcher resolves the registered opcode handler and passes its current self object and received packet. That same object is installed as the predicate accessor context.",
+      "native_protocol_lead": "The vendored server names the corresponding field IsMonstrosity. Its constructor writes31 when its Monstrosity object exists. This is a server compatibility lead, not proof of all original form semantics.",
+      "distinct_from_nameplate": "The original root predicate reads this LOGIN-derived self word, not a CHAR_PC Model-block nameplate flag. No equivalence between those received facts was established."
+    },
+    "main_job_byte": {
+      "source": "Original server CLISTATUS packet0x061.",
+      "writer": "The registered original handler copies its received main-job byte into the cache read by the predicate.",
+      "comparison": "The predicate tests code23 independently of the actor-form word.",
+      "source_limit": "This traces a genuine input writer. It does not prove every indirect initialization, bulk reset, or alternative writer is absent."
+    }
+  },
+  "native_fact_inventory": {
+    "self_login": "ServerLogin decodes other LOGIN facts but exposes no corresponding actor-form word. No session event, SessionState receipt, or SceneSnapshot field retains it.",
+    "entity_nameplate": "Session Entity.monstrosity is optional CHAR_PC Model-block data. Wire projection converts absent data to false. It is a different source and cannot establish this self-login witness.",
+    "clistatus_decode": "CliStatus decodes the matching main-job byte. The session CLISTATUS branch builds CharStatsRaw without that byte, so its provenance is discarded before snapshot publication.",
+    "snapshot_main_job": "SceneSnapshot.main_job comes from optional SessionState.job_info, received through JOB_INFO packet0x01B; absent job_info projects zero.",
+    "job_equivalence_limit": "The JOB_INFO field is in the job-code namespace, but its synchronization and freshness equivalence to the original CLISTATUS cache is not established. It cannot replace the missing form input.",
+    "current_lifecycle_inventory": "The inspected reducer retains job_info across zone, inactive-stage and disconnect transitions. Presence therefore does not itself prove current-actor receipt freshness.",
+    "conclusion": "Existing native facts do not establish an exact root Magic mode witness. Neither main_job!=23 nor Entity.monstrosity=false proves ordinary browse mode.",
+    "source_hashes": {
+      "ffxi-proto/src/decode/login.rs": "5fcffee34d2c9e20d4e170e7433e8276ad8d449ec989d2e6285aa71311833634",
+      "ffxi-proto/src/decode/status.rs": "b6aaf5bdde2bc5b079323973118828ab78994752f74817a8e28cbb2aee1af1ab",
+      "ffxi-proto/src/decode/entity.rs": "fcf993bee4b49c3eb29b2d4b7c6c869396599a6356ccd38ecbc262020f566152",
+      "kuluu-session/src/session/mod.rs": "f71b8d8a74f9ae24337b813762999e651a678fe58bc4654350ef832b5e9d5b13",
+      "kuluu-session/src/state.rs": "6900a7cc370821a0998dc3f8eb894fabf4b22c264e1a101e28b8576585de053e",
+      "kuluu-session/src/wire_translate.rs": "2d960f1e6b06796bb45bdfca78de1f79ab529f5c7b80a6d95df3e174549de352"
+    }
+  },
+  "source_availability_and_lifecycle": {
+    "qualified": "An executed complete LOGIN handler replaces the word on its current object. An executed CLISTATUS handler replaces the cached job byte.",
+    "unknown": [
+      "Original actor allocation defaults and any bulk initialization affecting the form word.",
+      "Original reset/retention across zones, disconnect, actor replacement, and login-stage changes.",
+      "Relative delivery order and freshness of LOGIN, CLISTATUS and JOB_INFO during transitions.",
+      "Whether every special gameplay form is represented by this word, job23, or another downstream restriction."
+    ],
+    "implementation_boundary": "A future semantic provider needs a qualified current-self mode witness or an explicit retained legacy route. Missing data must not be silently interpreted as ordinary mode.",
+    "policy_limit": "This handoff does not specify native clear/retain timing, unsupported-mode ownership, fallback UI, or activation permission."
+  },
+  "static_vectors": [
+    {
+      "actor_present": true,
+      "form_word": 0,
+      "received_main_job_code": 1,
+      "filtered_mode": false,
+      "browse_mode": true,
+      "runtime_observed": false
+    },
+    {
+      "actor_present": true,
+      "form_word": 0,
+      "received_main_job_code": 3,
+      "filtered_mode": false,
+      "browse_mode": true,
+      "runtime_observed": false
+    },
+    {
+      "actor_present": true,
+      "form_word": 0,
+      "received_main_job_code": 0,
+      "filtered_mode": false,
+      "browse_mode": true,
+      "runtime_observed": false
+    },
+    {
+      "actor_present": true,
+      "form_word": 0,
+      "received_main_job_code": 23,
+      "filtered_mode": true,
+      "browse_mode": false,
+      "runtime_observed": false
+    },
+    {
+      "actor_present": true,
+      "form_word": 1,
+      "received_main_job_code": 1,
+      "filtered_mode": true,
+      "browse_mode": false,
+      "runtime_observed": false
+    },
+    {
+      "actor_present": true,
+      "form_word": 31,
+      "received_main_job_code": 3,
+      "filtered_mode": true,
+      "browse_mode": false,
+      "runtime_observed": false
+    },
+    {
+      "actor_present": true,
+      "form_word": 32768,
+      "received_main_job_code": 1,
+      "filtered_mode": true,
+      "browse_mode": false,
+      "runtime_observed": false
+    },
+    {
+      "actor_present": true,
+      "form_word": 65535,
+      "received_main_job_code": 255,
+      "filtered_mode": true,
+      "browse_mode": false,
+      "runtime_observed": false
+    },
+    {
+      "actor_present": false,
+      "form_word": null,
+      "received_main_job_code": 1,
+      "filtered_mode": false,
+      "browse_mode": true,
+      "runtime_observed": false
+    },
+    {
+      "actor_present": false,
+      "form_word": null,
+      "received_main_job_code": 23,
+      "filtered_mode": true,
+      "browse_mode": false,
+      "runtime_observed": false
+    }
+  ],
+  "reused_runtime": {
+    "O4": "October ordinary root Cure list exposes Sort Options, corroborating browse mode for that captured WHM fixture. Identity and settings remain in the prior route specification.",
+    "G1A": "The earlier WAR1 category/empty-list captures remain bounded route evidence. They do not measure this actor-form word or qualify special modes.",
+    "limits": "No new runtime occurred. Neither fixture proves a universal ordinary-mode condition, nor does either sample nonzero form or job23."
+  },
+  "validation": {
+    "path": "artifacts/root-magic-mode-20261106/validation.json",
+    "sha256": "2c570d53f795df4c9138e2913bfba6cb5d8edc38b86493ffe372d3df2d5c5bca",
+    "checks": "15 original instruction-byte assertions cover predicate, root branch, genuine packet bindings, copies, and current-object receive dispatch. Ten static vectors cover zero/nonzero, byte23, absent actor and zero job.",
+    "limits": "Vectors model the traced branch. They are not executable gameplay observations or lifecycle tests."
+  },
+  "research_manifest": {
+    "path": "artifacts/root-magic-mode-20261106/evidence-manifest.json",
+    "sha256": "37a511c940e651998c97ac8ae9039256892f9c3c9332509d55a033e520e64b9f",
+    "boundary": "Guest addresses, packet layouts, disassembly and byte assertions remain under ignored artifacts. Canonical output is address-free."
+  },
+  "resource_ownership": "Static research only. No native source changes, builds, runtime, accounts, database gameplay operations, USER/settings edits, or Git operations."
+}

@@ -1,0 +1,437 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.17",
+  "scope": "Original selected-spell MP Cost and Next sources, local admission checks, and native timer provenance. Static research and retained O4 frames only.",
+  "status": "Cost arithmetic and local recast source/update contracts qualified within stated bounds. Modifier runtime, exact scheduling and lifecycle acceptance remain unverified.",
+  "identity": {
+    "game_version": "30261006_0",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_dll": {
+      "path": "build/game-installs/30261006_0/FFXiMain.dll",
+      "sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872"
+    },
+    "unpacked_original": {
+      "path": "build/reference-october/generated/FFXiMain.unpacked.dll",
+      "sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf"
+    },
+    "independent_checks": {
+      "build/game-installs/30261006_0/FFXiMain.dll": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "build/reference-october/generated/FFXiMain.unpacked.dll": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+      "build/game-installs/30261006_0/ROM/118/114.DAT": "cea25d834e122d1d4caa38a044cb4f68a4085129b7732edd6df19a02817d5d16"
+    },
+    "prior_route_spec": {
+      "path": "docs/root-magic-list-observations.json",
+      "sha256": "70454297c4c559d8dff952bf17b1a5c3f155c0a7b2b004719f5afd062af54abc"
+    },
+    "runtime_provenance": "Retained O4 executable identity, settings and original assets remain in docs/feature-census-october-cure.json. No new runtime occurred."
+  },
+  "authority": "Hash-checked original instructions and original installed metadata establish these static facts. Generated adapters locate candidates only. Native and server source supply compatibility inventory.",
+  "cost_presentation": {
+    "inputs": [
+      "Selected SpellID resolves original spell metadata.",
+      "Original base MP cost, category discriminator and spell restriction flags.",
+      "The current cached32 self status-effect IDs."
+    ],
+    "calculation": "The presentation callback calls the current-cost helper and publishes its unsigned16-bit result to the MP Cost field.",
+    "current_not_base": "With no matching modifier, current cost equals base. Matching effects can change it to zero,90%,120%,200%,50% or150%, as detailed below.",
+    "rounding": "Each percentage operation multiplies the current intermediate value by its percentage, divides by100, and rounds upward when a remainder exists.",
+    "update_trigger": "Changing the selected list row calls the cost-refresh callback. The generic list activation/update notification also invokes it when its flag equals1.",
+    "cadence_limit": "The traced callback reads current cached effects when invoked. Continuous effect-change invalidation and exact frame ordering are not established here.",
+    "metadata_absent": "When the list has no rows or selected metadata lookup fails, the cost-refresh callback returns without assigning a new cost.",
+    "availability": "The helper receives a status-ID array, without a separate readiness argument. No matching effect produces base cost even if receipt freshness is unproven.",
+    "not_current_mp": "Current MP is not an input to the displayed cost. The separate admission path compares available MP with this computed result."
+  },
+  "cost_modifier_contract": {
+    "namespace": "Effect numbers below are original status-effect IDs. Names and wider gameplay meanings are deliberately unassigned.",
+    "priority_zero": "Effect47 or229 makes the result zero before category branches.",
+    "white_category1": [
+      "If effect358 or401 exists, use the White modifier branch.",
+      "In that branch, effect366 plus spell flag mask1 doubles the base and disables the ordinary90% reduction.",
+      "Effect360 then halves the current intermediate result. Otherwise apply90% only when doubling did not occur.",
+      "Without358/401, effect377 gives90%; otherwise359/402 gives120%; otherwise retain base."
+    ],
+    "black_category2": [
+      "If effect359 or402 exists, use the Black modifier branch.",
+      "In that branch, effect367 plus spell flag mask2 doubles the base and disables the ordinary90% reduction.",
+      "Effect361 then halves the current intermediate result. Otherwise apply90% only when doubling did not occur.",
+      "Without359/402, effect377 gives90%; otherwise358/401 gives120%; otherwise retain base."
+    ],
+    "other_categories": "Outside categories1/2, retain base, except helper discriminator99 with effect583 applies150%.",
+    "category99_limit": "This helper branch is static arithmetic. No root category99 row or corresponding live spell was demonstrated.",
+    "bounded_examples": [
+      {
+        "base_mp": 8,
+        "category": 1,
+        "flags": 0,
+        "effect_ids": [],
+        "current_cost": 8,
+        "runtime_observed": false
+      },
+      {
+        "base_mp": 8,
+        "category": 1,
+        "flags": 0,
+        "effect_ids": [
+          47
+        ],
+        "current_cost": 0,
+        "runtime_observed": false
+      },
+      {
+        "base_mp": 8,
+        "category": 1,
+        "flags": 0,
+        "effect_ids": [
+          358
+        ],
+        "current_cost": 8,
+        "runtime_observed": false
+      },
+      {
+        "base_mp": 8,
+        "category": 1,
+        "flags": 0,
+        "effect_ids": [
+          359
+        ],
+        "current_cost": 10,
+        "runtime_observed": false
+      },
+      {
+        "base_mp": 9,
+        "category": 1,
+        "flags": 1,
+        "effect_ids": [
+          358,
+          366
+        ],
+        "current_cost": 18,
+        "runtime_observed": false
+      },
+      {
+        "base_mp": 9,
+        "category": 1,
+        "flags": 1,
+        "effect_ids": [
+          358,
+          366,
+          360
+        ],
+        "current_cost": 9,
+        "runtime_observed": false
+      },
+      {
+        "base_mp": 9,
+        "category": 2,
+        "flags": 2,
+        "effect_ids": [
+          359,
+          367,
+          361
+        ],
+        "current_cost": 9,
+        "runtime_observed": false
+      },
+      {
+        "base_mp": 9,
+        "category": 2,
+        "flags": 0,
+        "effect_ids": [
+          359
+        ],
+        "current_cost": 9,
+        "runtime_observed": false
+      },
+      {
+        "base_mp": 9,
+        "category": 6,
+        "flags": 0,
+        "effect_ids": [
+          358
+        ],
+        "current_cost": 9,
+        "runtime_observed": false
+      },
+      {
+        "base_mp": 9,
+        "category": 99,
+        "flags": 0,
+        "effect_ids": [
+          583
+        ],
+        "current_cost": 14,
+        "runtime_observed": false
+      },
+      {
+        "base_mp": 9,
+        "category": 1,
+        "flags": 0,
+        "effect_ids": [
+          377
+        ],
+        "current_cost": 9,
+        "runtime_observed": false
+      },
+      {
+        "base_mp": 8,
+        "category": 1,
+        "flags": 0,
+        "effect_ids": [
+          401
+        ],
+        "current_cost": 8,
+        "runtime_observed": false
+      }
+    ],
+    "limits": "These vectors derive from traced instructions. They do not demonstrate live effects, stacking histories, equipment interaction, server deductions or universal cost policy."
+  },
+  "cost_effect_source": {
+    "genuine_writer": "Original CHAR_STATUS packet0x037 handler decodes32 self effect IDs into the cache supplied to the cost helper.",
+    "identity_gate": "The handler requires a current self actor and matching received actor identity before replacing these IDs.",
+    "encoding_semantics": "Each effect uses its low byte plus packed high bits. The empty representation becomes a sentinel excluded from the modifier tests.",
+    "initialization": "The original initialization routine fills the32-entry cache with empty sentinels.",
+    "limits": "All indirect writers, zone/disconnect reset timing, extended icon equivalence and exact effect freshness remain outside this proof."
+  },
+  "next_presentation": {
+    "key": "Selected SpellID directly indexes a separate1024-entry spell countdown. It is not an ability recast-group ID.",
+    "counter": "The slot is a signed16-bit count in60 units per nominal second.",
+    "conversion": "For nonnegative counts, displayed seconds equal ceiling(remaining_units/60). Zero therefore presents0:00.",
+    "static_vectors": [
+      {
+        "remaining_units": 0,
+        "display_seconds": 0
+      },
+      {
+        "remaining_units": 1,
+        "display_seconds": 1
+      },
+      {
+        "remaining_units": 59,
+        "display_seconds": 1
+      },
+      {
+        "remaining_units": 60,
+        "display_seconds": 1
+      },
+      {
+        "remaining_units": 61,
+        "display_seconds": 2
+      },
+      {
+        "remaining_units": 299,
+        "display_seconds": 5
+      },
+      {
+        "remaining_units": 300,
+        "display_seconds": 5
+      }
+    ],
+    "update_trigger": "The active list update callback resolves its current selected SpellID and refreshes the Next seconds field.",
+    "empty_rows": "When the list has no rows, that callback skips the selected-spell counter assignment.",
+    "format_limit": "O4 confirms the visible0:00 form. Positive multi-second formatting and exact update latency were not exercised.",
+    "permission_limit": "A displayed zero is a local counter result. It does not establish server readiness, a received ready source, or cast permission."
+  },
+  "recast_initialization_and_writers": {
+    "reset": "A dedicated reset routine clears all1024 spell countdown slots and a separate additional timer.",
+    "reset_trigger_limit": "The traced list notification invokes that reset when its flags include4. The complete producer and lifecycle meaning of that notification remain unqualified.",
+    "setter_requirements": "The setter requires an in-range SpellID and an available original spell metadata table.",
+    "zero_overrides": "Active effect48 or230 forces the selected countdown to zero instead of loading a duration.",
+    "explicit_duration": "A nonzero supplied recast duration is converted from seconds to60-unit countdown ticks.",
+    "fallback": "When supplied duration is zero, the original metadata recast byte is multiplied by15. This corresponds to quarter-second metadata units.",
+    "replacement": "Each setter call replaces the selected slot. It does not add duration or preserve a previous maximum.",
+    "width_limit": "The slot stores16 bits and consumers test it as signed. Overflowing or malformed durations are not normalized into a universal native contract.",
+    "no_catalog_readiness": "The countdown getter reads its slot without a received/readiness flag. A reset zero and an expired zero are not distinguished."
+  },
+  "genuine_recast_update_path": {
+    "packet": "Original BATTLE2 packet0x028 receiver decodes the action header, including its32-bit info/recast value.",
+    "dispatch": "Actor dispatch constructs a queued action callback. Its spell path carries the received spell identifier and duration into the recast setter.",
+    "key_conversion": "The action context stores SpellID plus1, then the queued callback subtracts1 before indexing the spell timer.",
+    "actor_qualifier": "Before writing recast, the queued callback requires the actor to match the original designated actor handle.",
+    "qualifier_limit": "The handle equality implementation is traced. Special control, possession or actor replacement histories were not exercised.",
+    "duration_width": "This action context retains the low16 bits of the received duration and passes a signed value to the setter.",
+    "finish_route": "The ordinary magic-finish action category maps to this spell callback path. The update is downstream of received action processing.",
+    "not_outbound_send": "This traced update does not begin at the local outbound cast request.",
+    "limits": "All interruption variants, callback delays, action failure branches and complete packet-to-lifecycle ordering remain unverified."
+  },
+  "recast_clock": {
+    "consumer": "The countdown updater visits positive slots, subtracts the original integer elapsed-unit output, and clamps negative results to zero.",
+    "producer": "The original clock computes60 divided by its measured rate, adds fractional carry, and separates integer units from the retained remainder.",
+    "distinct_from_pointer": "This elapsed output is taken before the four-sample smoothing, divisor floor and cap used by the separate pointer timing path.",
+    "pacing": "This is elapsed-clock scaling. It does not establish a universal fixed60Hz update requirement or permit changing native application pacing.",
+    "caller_scope": "The reviewed normal application update routes call this countdown updater.",
+    "limits": "Extreme clock steps, nonstandard clock speed, uncapped port overrides, suspend behavior and complete startup/reset phase are not qualified."
+  },
+  "presentation_admission_and_acceptance": {
+    "cost_admission": "The spell status evaluator calls the same current-cost helper, then rejects when available current MP is below that cost.",
+    "missing_statistics": "If the original self statistics accessor is absent, this MP comparison is skipped. A zero status result cannot prove complete source readiness.",
+    "recast_admission": "A positive countdown produces a local refusal result. Trust-range spells use a distinct result code.",
+    "confirmation": "The existing Enter path reruns the spell status evaluator before beginning target selection.",
+    "server_acceptance": "Neither the counters, selected color nor successful local checks establish target validity, server admission or actual MP deduction."
+  },
+  "original_metadata_examples": [
+    {
+      "spell_id": 1,
+      "category": 1,
+      "mp_cost": 8,
+      "base_recast_quarter_seconds": 20,
+      "base_recast_seconds": 5.0,
+      "job_level_requirements": {
+        "3": 1,
+        "5": 3,
+        "7": 5,
+        "20": 5,
+        "23": 1
+      },
+      "special_flags": 1,
+      "job_permission_mask": 0
+    },
+    {
+      "spell_id": 144,
+      "category": 2,
+      "mp_cost": 7,
+      "base_recast_quarter_seconds": 8,
+      "base_recast_seconds": 2.0,
+      "job_level_requirements": {
+        "4": 13,
+        "5": 19,
+        "8": 23,
+        "20": 16,
+        "21": 19,
+        "23": 13
+      },
+      "special_flags": 0,
+      "job_permission_mask": 0
+    },
+    {
+      "spell_id": 338,
+      "category": 4,
+      "mp_cost": 0,
+      "base_recast_quarter_seconds": 120,
+      "base_recast_seconds": 30.0,
+      "job_level_requirements": {
+        "13": 12,
+        "23": 12
+      },
+      "special_flags": 0,
+      "job_permission_mask": 0
+    },
+    {
+      "spell_id": 513,
+      "category": 6,
+      "mp_cost": 86,
+      "base_recast_quarter_seconds": 180,
+      "base_recast_seconds": 45.0,
+      "job_level_requirements": {
+        "16": 42
+      },
+      "special_flags": 0,
+      "job_permission_mask": 0
+    },
+    {
+      "spell_id": 736,
+      "category": 6,
+      "mp_cost": 138,
+      "base_recast_quarter_seconds": 120,
+      "base_recast_seconds": 30.0,
+      "job_level_requirements": {
+        "16": 95
+      },
+      "special_flags": 0,
+      "job_permission_mask": 0
+    },
+    {
+      "spell_id": 768,
+      "category": 7,
+      "mp_cost": 37,
+      "base_recast_quarter_seconds": 48,
+      "base_recast_seconds": 12.0,
+      "job_level_requirements": {
+        "21": 15,
+        "23": 15
+      },
+      "special_flags": 0,
+      "job_permission_mask": 0
+    },
+    {
+      "spell_id": 898,
+      "category": 8,
+      "mp_cost": 0,
+      "base_recast_quarter_seconds": 192,
+      "base_recast_seconds": 48.0,
+      "job_level_requirements": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1,
+        "6": 1,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1,
+        "11": 1,
+        "12": 1,
+        "13": 1,
+        "14": 1,
+        "15": 1,
+        "16": 1,
+        "17": 1,
+        "18": 1,
+        "19": 1,
+        "20": 1,
+        "21": 1,
+        "22": 1
+      },
+      "special_flags": 0,
+      "job_permission_mask": 0
+    }
+  ],
+  "native_inventory": {
+    "private_timer": "keepalive_loop owns spell_recast_until, initialized empty for each invocation. It is keyed by SpellID and compared with host Instant before sending casts.",
+    "start_trigger": "A successful outbound send inserts now plus ffxi_vocab base recastTime. Received finish, interruption and refusal paths do not update this map.",
+    "metadata_provenance": "ffxi_vocab recast values are scraped from vendored server SQL. The existing original DAT SpellStatic separately exposes base recast_ms.",
+    "publication": "The private map is not published through SessionState or SceneSnapshot. ability_recasts is a different key namespace and source.",
+    "received_gap": "decode_battle2_header reads the action header info field into discarded _info. It does not publish the received spell recast duration.",
+    "ability_packet": "The current vendored0x119 constructor reads RECAST_ABILITY. This supports only that constructor scope; it does not prove no magic duration arrives elsewhere.",
+    "current_mp": "Native snapshots already expose self vitals and self_vitals_ready. These are separate from base or computed spell cost.",
+    "effects": "Native status_icons comes from MISCDATA icon data. It has no explicit receipt-readiness field, and original CHAR_STATUS effect-cache equivalence is not established here.",
+    "cost_metadata": "The qualified OriginalSpellCatalog exposes category/name/help. It does not yet expose base MP cost or the cost-helper restriction flags.",
+    "lifecycle": "The existing private timer belongs to the keepalive invocation. Exact equivalence to original reset/retention is not established.",
+    "source_hashes": {
+      "kuluu-session/src/session/mod.rs": "f71b8d8a74f9ae24337b813762999e651a678fe58bc4654350ef832b5e9d5b13",
+      "kuluu-session/src/state.rs": "6900a7cc370821a0998dc3f8eb894fabf4b22c264e1a101e28b8576585de053e",
+      "kuluu-session/src/wire_translate.rs": "2d960f1e6b06796bb45bdfca78de1f79ab529f5c7b80a6d95df3e174549de352",
+      "ffxi-vocab/src/cast_time.rs": "3d51bbb517304d9545ce122fe0f8fbf7fcd2e5d4cb6642ef30649ed853526248",
+      "ffxi-dat/src/spell_info.rs": "03a48d8047adbf37effcb040d193e22d57072cee7a6aae6d45fc645a80dff460",
+      "ffxi-dat/src/spell_catalog.rs": "1f40c98275f2d4ce40fbc249bff01f103088529245fc8d2a5ace2b5d72930b59",
+      "vendor/server/src/map/packets/s2c/0x119_abil_recast.cpp": "3d1e173128a7e98ed13dc72d696703bb4ebfde6b6e247b41ccfa6d13cdeccb09"
+    }
+  },
+  "comment_provenance_audit": {
+    "claim": "session/mod.rs says base-recast client timing works as retail does.",
+    "finding": "The original does maintain local counters, but its traced received-duration trigger, metadata fallback and effect overrides differ from native outbound-send base timing.",
+    "conclusion": "The full equivalence claim is unsupported. Ability-only0x119 construction does not establish the existing native timer policy.",
+    "ownership": "No production comments or source were changed during this research."
+  },
+  "reused_O4": {
+    "specification": {
+      "path": "docs/feature-census-october-cure.json",
+      "sha256": "2afb0ceb6c9522b6e464d75008ceae62dc319ea291cc7b147c262b5b5c810ad0"
+    },
+    "known_frame": "Cure selected at MP12 shows MP Cost8 and Next0:00. The installed original Cure metadata has base MP8 and base recast5seconds.",
+    "refusal": "The retained MP4 refusal frame keeps Cure selected and reports Not enough MP.",
+    "limit": "These fixtures demonstrate one unmodified cost and local refusal. They do not qualify modified costs, positive Next timing or general server policy."
+  },
+  "validation": {
+    "path": "artifacts/spell-counters-20261106/validation.json",
+    "sha256": "e5b5fb88963da96a133e73c2cd3fcb2634249991fd880a371a66e89f42176770",
+    "checks": "23 byte assertions, original table bindings,12 bounded cost vectors and7 Next conversion vectors passed. Original metadata extraction validates1024 IDs.",
+    "runtime_limit": "All vectors are static models. No new executable observation, build or gameplay mutation occurred."
+  },
+  "research_manifest": {
+    "path": "artifacts/spell-counters-20261106/evidence-manifest.json",
+    "sha256": "e71255359be24c41be78a8924dd89bc26996e3ef49c0d1410818051a0676bb92",
+    "boundary": "Guest addresses, layouts, disassembly and byte assertions remain ignored. Canonical output contains semantic contracts only."
+  },
+  "resource_ownership": "No native edits, builds, clients, accounts, USER/settings changes, gameplay DB changes, Git operations, or runtime resource leases."
+}
