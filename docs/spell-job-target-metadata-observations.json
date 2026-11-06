@@ -1,0 +1,614 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.26",
+  "scope": "Three remaining literal original spell metadata fields and their reviewed evaluator/target-setup bindings. No native behavior implementation.",
+  "status": "Decoded source schema, full widths, direct job indexing and numeric target consumption qualified. Universal target-class labels remain unqualified.",
+  "identity": {
+    "game_version": "30261006_0",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sources": {
+      "build/game-installs/30261006_0/FFXiMain.dll": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "build/reference-october/generated/FFXiMain.unpacked.dll": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+      "build/reference-october/meta/FFXiMain.2026-10-05.meta.json": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+      "build/game-installs/30261006_0/ROM/118/114.DAT": "cea25d834e122d1d4caa38a044cb4f68a4085129b7732edd6df19a02817d5d16",
+      "build/game-installs/30261006_0/ROM/181/73.DAT": "de54143568c38b13112376b4d19638a6127136bffcfd089b9b4a79936ea2e534",
+      "build/game-installs/30261006_0/ROM/181/75.DAT": "f45765bbdba6cadd296f3d1931f05f980a05b13f40910feb9fd72a12cf271fdf"
+    },
+    "verification": "Installed DLL, unpacked original, metadata and original DAT resources independently hash-checked. No runtime or build.",
+    "settings": "Static original instructions and installed assets only. No new rendered or timing comparison requires runtime settings."
+  },
+  "authority": "Identified original instructions and original decoded DAT records establish these facts. No community implementation or reconstructed source establishes correctness.",
+  "reused_specs": [
+    {
+      "path": "docs/root-magic-list-observations.json",
+      "sha256": "70454297c4c559d8dff952bf17b1a5c3f155c0a7b2b004719f5afd062af54abc"
+    },
+    {
+      "path": "docs/spell-cost-metadata-observations.json",
+      "sha256": "0fa124c0c75fc138045ac69d4ac15fc1cdcda3909e247ed95d640fd33497f36f"
+    },
+    {
+      "path": "docs/magic-category-provider-observations.json",
+      "sha256": "62244dc8344a39504d27656cefcba4217c36510126a0ccff8b70f74c200d318e"
+    }
+  ],
+  "preserved_scope": "Category, text, MP, restriction-byte and timing fields retain their existing specifications. They were not reopened or redefined.",
+  "decoded_asset_record_schema": {
+    "source": "Original file81, ROM/118/114.DAT, mgc_ spell-list section after the existing record decoder.",
+    "record_size_bytes": 100,
+    "offset_origin": "Zero-based byte offset within one complete decoded serialized DAT spell record. These are asset offsets, not guest object layouts.",
+    "qualification": "Select the qualified section, decode the complete record and validate its SpellID against the physical ordinal before reading fields.",
+    "fields": {
+      "required_levels_by_job": {
+        "byte_offset": 14,
+        "element_count": 24,
+        "element_width_bytes": 2,
+        "total_width_bytes": 48,
+        "encoding": "Unsigned little-endian16-bit elements.",
+        "index": "Direct original job code, zero through23. No subtraction or one-based remapping."
+      },
+      "job_permission_mask": {
+        "byte_offset": 92,
+        "width_bytes": 4,
+        "encoding": "Unsigned little-endian32-bit bitfield. Preserve all32 bits.",
+        "index": "Bit position equals the original job code. Code3 tests mask8, not mask4."
+      },
+      "raw_target_specification": {
+        "byte_offset": 6,
+        "width_bytes": 2,
+        "encoding": "Unsigned little-endian16-bit bitfield. Preserve all16 bits."
+      }
+    },
+    "namespace": "All fields belong to the same SpellID record already used for category, name/help, cost and recast. No category-relative ID conversion.",
+    "extent": "All1024 physical ordinals decode to matching IDs. Existing qualified catalog policy excludes reserved slot0 and does not synthesize metadata for IDs1024 or greater.",
+    "complete_record": "Require the existing complete100-byte record and source validation. Field-prefix availability does not replace decoder completeness."
+  },
+  "required_levels": {
+    "width": "Keep raw u16 values. The original uses unsigned word comparisons against applicable current or supplementary level data.",
+    "indexing": "The original indexes the24-word array directly with current main or subjob code. Original arbitrary out-of-range job behavior is not qualified.",
+    "observed_non65535_range": [
+      1,
+      1200
+    ],
+    "observed_65535_count": 20299,
+    "observed_zero_count": 0,
+    "slot0": "Every physical record has65535 at job-code0.",
+    "large_values": [
+      {
+        "spell_id": 367,
+        "name": "Death",
+        "original_job_code": 4,
+        "required_value": 1200
+      },
+      {
+        "spell_id": 493,
+        "name": "Temper",
+        "original_job_code": 22,
+        "required_value": 550
+      }
+    ],
+    "65535": "A present raw word. It exceeds ordinary unsigned8-bit job levels in the reviewed comparison. Do not erase its record or infer missing source.",
+    "zero": "No installed required-level word equals zero. Preserve representable zero in the adapter; no new zero gameplay policy is established.",
+    "not_a_cap": "Observed1..1200 and65535 do not justify u8 conversion, a99 cap, or rejecting future representable u16 values.",
+    "consumer_boundary": "Filtered construction and row status use these inputs differently, as recorded in the reused root Magic specification. Metadata alone does not establish inclusion or cast permission."
+  },
+  "job_permission_mask": {
+    "width": "Separate unsigned32-bit field. It is not the unsigned8-bit cost/restriction byte.",
+    "not_a_whitelist": "A zero mask does not mean unavailable. Cure and CureII both have zero here and retain ordinary required-level paths.",
+    "consumers": "Reviewed filtered and status helpers test the bit for the current main job. Set bits participate in supplementary progression branches; they are not universal allowed-job flags.",
+    "indexing_examples": [
+      {
+        "original_job_code": 3,
+        "bit_mask": 8
+      },
+      {
+        "original_job_code": 4,
+        "bit_mask": 16
+      },
+      {
+        "original_job_code": 21,
+        "bit_mask": 2097152
+      },
+      {
+        "original_job_code": 22,
+        "bit_mask": 4194304
+      }
+    ],
+    "histogram_all1024_records": {
+      "0": 968,
+      "2097184": 6,
+      "8192": 1,
+      "16": 7,
+      "4194304": 1,
+      "8": 2,
+      "128": 1,
+      "256": 2,
+      "1048576": 16,
+      "2097152": 6,
+      "1024": 8,
+      "2097168": 1,
+      "32": 5
+    },
+    "mixed_examples": [
+      {
+        "spell_id": 148,
+        "name": "Fire V",
+        "mask": 2097184,
+        "set_job_code_bits": [
+          5,
+          21
+        ]
+      },
+      {
+        "spell_id": 881,
+        "name": "Aspir III",
+        "mask": 2097168,
+        "set_job_code_bits": [
+          4,
+          21
+        ]
+      }
+    ],
+    "preservation": "Preserve unobserved high bits too. The observed mask range does not narrow the serialized width or define behavior for unsupported job codes."
+  },
+  "raw_target_specification": {
+    "width": "Full unsigned16-bit literal target word. This remains distinct from learned membership, local status and actor relation data.",
+    "original_consumption": "After a successful row-status recheck, Enter reads this word, applies the original category/effect modifier, then passes the unsigned16-bit result to target setup.",
+    "qualified_numeric_source_masks": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      64,
+      128
+    ],
+    "setup_combination": "The reviewed setup walks a terminated translation table. Matching source masks contribute to internal target-filter words by bitwise union.",
+    "mask64": "Recognized by original setup, although no installed target word sets it.",
+    "upper_bits": "No installed target word sets bits8..15. The reviewed translation table has no entries for them. Preserve them in the asset adapter without inventing names or rejecting the record.",
+    "category_modifier": [
+      {
+        "category_discriminator": 5,
+        "raw_target_word": 1,
+        "effect_id": 409,
+        "resulting_target_word": 5,
+        "other_condition": "Matching effect present in the reviewed32-entry effect source."
+      },
+      {
+        "category_discriminator": 7,
+        "raw_target_word": 1,
+        "effect_id": 584,
+        "resulting_target_word": 5,
+        "other_condition": "Restriction-byte mask32 is clear and matching effect is present."
+      }
+    ],
+    "modifier_limit": "These numeric branches are static source facts. They establish no live effect availability, category-wide target policy or permission to activate.",
+    "histogram_all1024_records": {
+      "63": 8,
+      "5": 61,
+      "157": 6,
+      "29": 22,
+      "32": 512,
+      "1": 415
+    },
+    "names_unqualified": "This bounded trace does not qualify universal self/player/party/ally/enemy/dead labels for every source bit. Keep numeric masks unnamed where evidence is absent.",
+    "separate_state": "Target setup also reads actor context. A target word alone cannot establish current-target validity, reach, relation, selection flow or server acceptance."
+  },
+  "representative_records": [
+    {
+      "spell_id": 0,
+      "name": "(NULL)",
+      "category": 0,
+      "job_permission_mask": 0,
+      "target_specification": 63,
+      "required_levels_by_original_job_code": {},
+      "other_level_slots": 65535
+    },
+    {
+      "spell_id": 1,
+      "name": "Cure",
+      "category": 1,
+      "job_permission_mask": 0,
+      "target_specification": 63,
+      "required_levels_by_original_job_code": {
+        "3": 1,
+        "5": 3,
+        "7": 5,
+        "20": 5,
+        "23": 1
+      },
+      "other_level_slots": 65535
+    },
+    {
+      "spell_id": 2,
+      "name": "Cure II",
+      "category": 1,
+      "job_permission_mask": 0,
+      "target_specification": 63,
+      "required_levels_by_original_job_code": {
+        "3": 11,
+        "5": 14,
+        "7": 17,
+        "20": 17,
+        "23": 11
+      },
+      "other_level_slots": 65535
+    },
+    {
+      "spell_id": 7,
+      "name": "Curaga",
+      "category": 1,
+      "job_permission_mask": 0,
+      "target_specification": 5,
+      "required_levels_by_original_job_code": {
+        "3": 16,
+        "23": 16
+      },
+      "other_level_slots": 65535
+    },
+    {
+      "spell_id": 12,
+      "name": "Raise",
+      "category": 1,
+      "job_permission_mask": 0,
+      "target_specification": 157,
+      "required_levels_by_original_job_code": {
+        "3": 25,
+        "5": 38,
+        "7": 50,
+        "20": 35
+      },
+      "other_level_slots": 65535
+    },
+    {
+      "spell_id": 14,
+      "name": "Poisona",
+      "category": 1,
+      "job_permission_mask": 0,
+      "target_specification": 29,
+      "required_levels_by_original_job_code": {
+        "3": 6,
+        "20": 10,
+        "23": 6
+      },
+      "other_level_slots": 65535
+    },
+    {
+      "spell_id": 21,
+      "name": "Holy",
+      "category": 1,
+      "job_permission_mask": 0,
+      "target_specification": 32,
+      "required_levels_by_original_job_code": {
+        "3": 50,
+        "7": 55,
+        "23": 50
+      },
+      "other_level_slots": 65535
+    },
+    {
+      "spell_id": 53,
+      "name": "Blink",
+      "category": 1,
+      "job_permission_mask": 0,
+      "target_specification": 1,
+      "required_levels_by_original_job_code": {
+        "3": 19,
+        "5": 23,
+        "20": 29,
+        "22": 35,
+        "23": 19
+      },
+      "other_level_slots": 65535
+    },
+    {
+      "spell_id": 144,
+      "name": "Fire",
+      "category": 2,
+      "job_permission_mask": 0,
+      "target_specification": 32,
+      "required_levels_by_original_job_code": {
+        "4": 13,
+        "5": 19,
+        "8": 23,
+        "20": 16,
+        "21": 19,
+        "23": 13
+      },
+      "other_level_slots": 65535
+    },
+    {
+      "spell_id": 148,
+      "name": "Fire V",
+      "category": 2,
+      "job_permission_mask": 2097184,
+      "target_specification": 32,
+      "required_levels_by_original_job_code": {
+        "4": 86,
+        "5": 100,
+        "20": 91,
+        "21": 100,
+        "23": 86
+      },
+      "other_level_slots": 65535
+    },
+    {
+      "spell_id": 288,
+      "name": "Fire Spirit",
+      "category": 3,
+      "job_permission_mask": 0,
+      "target_specification": 1,
+      "required_levels_by_original_job_code": {
+        "15": 1
+      },
+      "other_level_slots": 65535
+    },
+    {
+      "spell_id": 338,
+      "name": "Utsusemi: Ichi",
+      "category": 4,
+      "job_permission_mask": 0,
+      "target_specification": 1,
+      "required_levels_by_original_job_code": {
+        "13": 12,
+        "23": 12
+      },
+      "other_level_slots": 65535
+    },
+    {
+      "spell_id": 340,
+      "name": "Utsusemi: San",
+      "category": 4,
+      "job_permission_mask": 8192,
+      "target_specification": 1,
+      "required_levels_by_original_job_code": {
+        "13": 100,
+        "23": 62
+      },
+      "other_level_slots": 65535
+    },
+    {
+      "spell_id": 367,
+      "name": "Death",
+      "category": 2,
+      "job_permission_mask": 16,
+      "target_specification": 32,
+      "required_levels_by_original_job_code": {
+        "4": 1200
+      },
+      "other_level_slots": 65535
+    },
+    {
+      "spell_id": 368,
+      "name": "Foe Requiem",
+      "category": 5,
+      "job_permission_mask": 0,
+      "target_specification": 32,
+      "required_levels_by_original_job_code": {
+        "10": 7,
+        "23": 7
+      },
+      "other_level_slots": 65535
+    },
+    {
+      "spell_id": 493,
+      "name": "Temper",
+      "category": 1,
+      "job_permission_mask": 4194304,
+      "target_specification": 1,
+      "required_levels_by_original_job_code": {
+        "5": 95,
+        "22": 550,
+        "23": 95
+      },
+      "other_level_slots": 65535
+    },
+    {
+      "spell_id": 512,
+      "name": "dummy",
+      "category": 6,
+      "job_permission_mask": 0,
+      "target_specification": 32,
+      "required_levels_by_original_job_code": {},
+      "other_level_slots": 65535
+    },
+    {
+      "spell_id": 513,
+      "name": "Venom Shell",
+      "category": 6,
+      "job_permission_mask": 0,
+      "target_specification": 32,
+      "required_levels_by_original_job_code": {
+        "16": 42
+      },
+      "other_level_slots": 65535
+    },
+    {
+      "spell_id": 768,
+      "name": "Indi-Regen",
+      "category": 7,
+      "job_permission_mask": 0,
+      "target_specification": 1,
+      "required_levels_by_original_job_code": {
+        "21": 15,
+        "23": 15
+      },
+      "other_level_slots": 65535
+    },
+    {
+      "spell_id": 848,
+      "name": "Reraise IV",
+      "category": 1,
+      "job_permission_mask": 8,
+      "target_specification": 1,
+      "required_levels_by_original_job_code": {
+        "3": 100
+      },
+      "other_level_slots": 65535
+    },
+    {
+      "spell_id": 855,
+      "name": "Enlight II",
+      "category": 1,
+      "job_permission_mask": 128,
+      "target_specification": 1,
+      "required_levels_by_original_job_code": {
+        "7": 100
+      },
+      "other_level_slots": 65535
+    },
+    {
+      "spell_id": 856,
+      "name": "Endark II",
+      "category": 2,
+      "job_permission_mask": 256,
+      "target_specification": 1,
+      "required_levels_by_original_job_code": {
+        "8": 100
+      },
+      "other_level_slots": 65535
+    },
+    {
+      "spell_id": 857,
+      "name": "Sandstorm II",
+      "category": 1,
+      "job_permission_mask": 1048576,
+      "target_specification": 5,
+      "required_levels_by_original_job_code": {
+        "20": 100
+      },
+      "other_level_slots": 65535
+    },
+    {
+      "spell_id": 865,
+      "name": "Fira III",
+      "category": 2,
+      "job_permission_mask": 2097152,
+      "target_specification": 32,
+      "required_levels_by_original_job_code": {
+        "21": 1200
+      },
+      "other_level_slots": 65535
+    },
+    {
+      "spell_id": 871,
+      "name": "Fire Threnody II",
+      "category": 5,
+      "job_permission_mask": 1024,
+      "target_specification": 32,
+      "required_levels_by_original_job_code": {
+        "10": 100
+      },
+      "other_level_slots": 65535
+    },
+    {
+      "spell_id": 881,
+      "name": "Aspir III",
+      "category": 2,
+      "job_permission_mask": 2097168,
+      "target_specification": 32,
+      "required_levels_by_original_job_code": {
+        "4": 550,
+        "21": 550
+      },
+      "other_level_slots": 65535
+    },
+    {
+      "spell_id": 882,
+      "name": "Distract III",
+      "category": 2,
+      "job_permission_mask": 32,
+      "target_specification": 32,
+      "required_levels_by_original_job_code": {
+        "5": 550
+      },
+      "other_level_slots": 65535
+    },
+    {
+      "spell_id": 898,
+      "name": "Kupipi",
+      "category": 8,
+      "job_permission_mask": 0,
+      "target_specification": 1,
+      "required_levels_by_original_job_code": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1,
+        "6": 1,
+        "7": 1,
+        "8": 1,
+        "9": 1,
+        "10": 1,
+        "11": 1,
+        "12": 1,
+        "13": 1,
+        "14": 1,
+        "15": 1,
+        "16": 1,
+        "17": 1,
+        "18": 1,
+        "19": 1,
+        "20": 1,
+        "21": 1,
+        "22": 1
+      },
+      "other_level_slots": 65535
+    },
+    {
+      "spell_id": 1023,
+      "name": ".",
+      "category": 8,
+      "job_permission_mask": 0,
+      "target_specification": 1,
+      "required_levels_by_original_job_code": {},
+      "other_level_slots": 65535
+    }
+  ],
+  "representative_coverage": "Twenty-nine records cover all eight categories, reserved zero, dummy, final dot, Cure1/CureII2, every observed target word and permission-mask value, and large levels550/1200.",
+  "adapter_and_parser_proposal": {
+    "owner": "Extend the existing SpellStatic and OriginalSpellCatalog asset projection. Reuse current parser/renderer ownership; no new cache, plugin, timer or command owner.",
+    "semantic_fields": [
+      "required_levels_by_job: [u16;24]",
+      "job_permission_mask: u32",
+      "raw_target_specification: u16"
+    ],
+    "access": "An accessor may accept a typed original job code and return None for an index beyond23. Do not clamp, wrap or subtract1.",
+    "raw_values": "Preserve literal65535, zero and unknown bits. If a convenience interpretation is added later, retain the complete raw value.",
+    "missing_source": "Keep existing asset, extent, hash, decode and lookup errors distinct from valid numeric zeros or present placeholder records.",
+    "proposed_checks": [
+      "Parse Cure1 and CureII2 exactly, including job-code23, target63 and zero permission mask.",
+      "Cover one representative per category and all observed target/mask values.",
+      "Check each of24 word positions independently, including0,255,256,550,1200,32768 and65535.",
+      "Preserve32-bit mixed/high mask values and16-bit unknown target bits without narrowing.",
+      "Require complete records and preserve category/text/MP/restriction/timing projections unchanged.",
+      "Verify reserved0, missing1024+, dummy512 and dot1023 follow existing catalog presence rules.",
+      "Test unavailable source separately from zero-valued fields; no new eligibility or fallback policy."
+    ],
+    "implementation_gate": "Independent implementation belongs to a later separate session after review. These proposals are not native tests or acceptance."
+  },
+  "validation": {
+    "byte_assertions": 12,
+    "decoded_record_identities": 1024,
+    "static_field_width_vectors": 231,
+    "representative_records": 29,
+    "target_table_entries_checked": 8,
+    "result": "All original-byte, source-identity, extraction and static width checks passed. No original-execution or native behavior vectors were run.",
+    "path": "artifacts/spell-job-target-metadata-20261106/validation.json",
+    "sha256": "2799bb8b1e19e3d941f6b5e81cde28adf8376c8ca551975aaa72b9798e5a1c52"
+  },
+  "limits": [
+    "Original arbitrary invalid IDs, malformed records and out-of-range job indexing remain unqualified.",
+    "Raw required levels, permission masks and target words do not establish learned membership or general eligibility.",
+    "Universal target-class names and complete target-controller policy require separate evidence before related implementation.",
+    "No new current-cost, admission, target-flow, lifecycle, styling or native-fidelity acceptance claim.",
+    "No native source, private build/output, runtime, account, USER, control, index, commit or resource-lease changes occurred."
+  ],
+  "research_manifest": {
+    "path": "artifacts/spell-job-target-metadata-20261106/evidence-manifest.json",
+    "sha256": "866cc51d777af3265eaedcdcb58563489b7c7f7bfa6c3ed874b24e7f9d07ff44",
+    "boundary": "Guest addresses, instruction dumps and internal target-filter layouts remain ignored. Canonical offsets describe serialized decoded DAT records only."
+  }
+}
