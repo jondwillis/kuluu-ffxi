@@ -760,6 +760,7 @@
       "Native rendered comparison remains required."
     ],
     "plugin_direction": "Implement the observed stage and blending through CombatVitalsPresentationPlugin and its renderer adapter. Retain one exclusive owner and explicit baseline/enhanced PluginGroup composition.",
-    "cleanup": "Normal shutdown closed control but stalled teardown. SIGTERM ended sole-owned PID. Account timed out naturally. Guarded restore and all31 scope/watch comparison passed; all38 USER hashes equal. No server restart."
+    "cleanup": "Normal shutdown closed control but stalled teardown. SIGTERM ended sole-owned PID. Account timed out naturally. Guarded restore and all31 scope/watch comparison passed; all38 USER hashes equal. No server restart.",
+    "original_texture_match": "Captured2048-byte BC1 level0 equals original DAT39542 ROM/119/51.DAT payload at0x202e55 exactly. Chunk0x202e00 +16-byte chunk header + body0x45. Independent mapping/proof artifacts/feature-census-o17-desk-proof/proof.json, SHA2568a2654591992af4bfd0ed47bf2823022057237c87aac75b6962752a7fdb5c79d."
   }
 }

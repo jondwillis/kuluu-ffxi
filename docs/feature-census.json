@@ -485,7 +485,8 @@
     "docs/direct-map-verification.json",
     "docs/feature-census-october-level-up.json",
     "docs/feature-census-october-status-timer.json",
-    "docs/feature-census-status-ribbon-captures.json"
+    "docs/feature-census-status-ribbon-captures.json",
+    "docs/feature-census-october-helpdesk.json"
   ],
   "discovery_registers": [
     "docs/feature-census-menu-data.json",
