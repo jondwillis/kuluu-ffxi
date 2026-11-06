@@ -320,5 +320,24 @@
     "Synthetic timeout boundaries and the traced September binary warning contract are separately identified in native-warning and warning.",
     "The source inventory reported an inert native synthesis root for the recorded snapshot. Recheck current native behavior before a new implementation claim."
   ],
-  "comparison": "Match inputs, context, target cleanup, open panes, authoritative terminal result and return controls. Use the same bite parameters for quantitative reel and recovery checks."
+  "comparison": "Match inputs, context, target cleanup, open panes, authoritative terminal result and return controls. Use the same bite parameters for quantitative reel and recovery checks.",
+  "synthesis_native_comparison": {
+    "historical_build": "a50fad2ed0c72da1a1e24fcbbe2ef6504590ed8555b5750e3d4f281eb145a23b",
+    "scenario": "Readability, Northern San d’Oria. Select Synthesis on Commands page one and press Enter. The native client keeps Commands open and shows unavailable help.",
+    "limits": "Functional comparison only. The historical run used Custom graphics and a baseline menu profile.",
+    "sources": {
+      "artifacts/fidelity-survey-20261104/remaining-roots-native/identity.json": "a4527e5452bdf2bd1dd62d3651fb2381ea34abefc2d999add55c7e5124a1fe9b",
+      "artifacts/fidelity-survey-20261104/remaining-roots-native/02-synthesis-before.png": "de59de3843d2df2f07f94c069bd793420af3e9c94206429fcdb1ecc48e04c5e6",
+      "artifacts/fidelity-survey-20261104/remaining-roots-native/03-synthesis-activate.png": "9d32a3aaa250a3ebf1a05747a75d9cde5c34446deb29a123b8a091f1d1a6edda"
+    },
+    "source_revision": "fe0b2f024b472ab587fc65df8d163d1c6408868e",
+    "current_source": [
+      "kuluu-render/src/hud/command_menu.rs lists Synthesis fifth and marks it disabled.",
+      "kuluu-render/src/hud/menu.rs enables a disabled row when root_provider_route resolves an active provider.",
+      "kuluu-render/src/hud/menu_navigation.rs lists Missions, Quests and ViewHouse in MenuRoute::ALL. Synthesis has no registered route."
+    ],
+    "replay": "Compare activation and return focus on a fresh native build after a Synthesis provider exists.",
+    "observation_bead": "kuluu-next-f6s0.8",
+    "shared_routing_bead": "kuluu-next-7m8.30"
+  }
 }
