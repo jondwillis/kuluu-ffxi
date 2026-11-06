@@ -1,0 +1,147 @@
+{
+  "bead": "kuluu-next-f6s0.17",
+  "scope": "Stock October, stationary WHM1 Cure only, root Commands, preexisting self target, no other target selected.",
+  "identity": {
+    "launched": true,
+    "pid": 79096,
+    "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "control_port": 54379,
+    "command": [
+      "python3",
+      "scripts/run-reference.py",
+      "--reference-profile",
+      "baseline",
+      "--reference-root",
+      "/Users/jon/src/kuluu/build/reference-october",
+      "--accept-agreement",
+      "--credentials",
+      "reference/xi-on-anything/build/milestone-evidence/p1-party-login.json",
+      "--character",
+      "Readability",
+      "--window",
+      "1280x720"
+    ],
+    "launched_at_unix": 1793995066.0426428,
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2",
+    "settings_directory": "build/reference-october/build/milestone-evidence/baseline-runtime"
+  },
+  "directory": "artifacts/magic-pretarget-f6s0-17/reference-self-cure",
+  "acceptance": "Exact target ID, destination, spell and resource changes. No timing or pixel measurement.",
+  "observed": [
+    {
+      "step": "01-pretarget",
+      "menu": "",
+      "target": 6,
+      "hp": 12,
+      "mp": 12
+    },
+    {
+      "step": "02-root",
+      "menu": "menuwind",
+      "target": 6,
+      "hp": 12,
+      "mp": 12
+    },
+    {
+      "step": "03-category",
+      "menu": "mgcmenu",
+      "target": 6,
+      "hp": 12,
+      "mp": 12
+    },
+    {
+      "step": "04-list",
+      "menu": "magic",
+      "target": 6,
+      "hp": 12,
+      "mp": 12
+    },
+    {
+      "step": "05-picker",
+      "menu": "",
+      "target": 6,
+      "hp": 12,
+      "mp": 12
+    },
+    {
+      "step": "06-cancel",
+      "menu": "magic",
+      "target": 6,
+      "hp": 12,
+      "mp": 12
+    },
+    {
+      "step": "11-picker",
+      "menu": "",
+      "target": 6,
+      "hp": 12,
+      "mp": 12
+    },
+    {
+      "step": "12-confirm",
+      "menu": "mgcmenu",
+      "target": 6,
+      "hp": 12,
+      "mp": 12
+    },
+    {
+      "step": "13-resolved",
+      "menu": "mgcmenu",
+      "target": 6,
+      "hp": 23,
+      "mp": 4
+    }
+  ],
+  "limits": [
+    "Two learned spells with different admission in one category require a separately qualified fixture.",
+    "A different valid recipient was not available in the owned single-player fixture.",
+    "No native comparison. Concurrent native build permitted; only settled semantic outcomes used."
+  ],
+  "sha256": {
+    "00-world.png": "4161e5c29170f49fc2abb5304f6c321e71e51fbdc12d64edf3d82a3d1c544889",
+    "01-pretarget.json": "05b43f2f10a983fe756c6817de0da11b536409a52cef9d7defdf9ccb454631de",
+    "01-pretarget.png": "a55dd68582fd78ea3494da14860abf1cbf04b64f0465959640eb3ccd073eec4e",
+    "02-root.json": "bac34cf5c16b3b171a1986248a57a9546b863896b9255f7bdf6b7c9a3825739a",
+    "02-root.png": "b0b094b2f7b983c849f3ebbb1bea748110848696ae565f3434f8fd0241a4f909",
+    "03-category.json": "41b191c1beb5c4ef41210a789c00da6f2bbf2a7b9c414f9fed7575bf6de6cf14",
+    "03-category.png": "99b6e023c9368b17e0ab04cebb4dfc58c0df27c7d8eba8272027b4a62ab7082a",
+    "04-list.json": "00275943bdac3edd886db8703c643f7023ad4d1f064ee678c0ec7f282a0a43cd",
+    "04-list.png": "5261e92240a730e16e102db78c5818a01dfabcbc6a34b4eedd5c83350fef3e09",
+    "05-picker.json": "3781099feaaa040bf88266ec947a9bcf37aed7fb9385330f9a60cb0b87bcb9ab",
+    "05-picker.png": "e64bf0edd47caae9fe465d668dc9879effa77f9cfad8acbb921941b6d41414e1",
+    "06-cancel.json": "6e59ddeead6be433c762ad2d1f7bd268eb48d7a097739e39725ba33ff3265151",
+    "06-cancel.png": "1acf095d12776abb59818f466a06f72876bf2a856cf8790cf70f02d0eca206af",
+    "11-picker.json": "3781099feaaa040bf88266ec947a9bcf37aed7fb9385330f9a60cb0b87bcb9ab",
+    "11-picker.png": "d22ac9b12b9e45946b0444089d8b4b211488abea2bd2202f85f93a1b58b37b26",
+    "12-confirm.json": "07a8c4bc93e65a0adaee40fba51711fb7ea2e76320a1bd15da84be27dcd392d0",
+    "12-confirm.png": "c6ca94aef76f1d4db206614f981dcf34285875480dde733155804c833d477673",
+    "13-resolved.json": "e189d9c109cff89c515a22d4b044c55830973ceed6594d5566735aec2781bb3a",
+    "13-resolved.png": "fa4bf0d51aaec1f0cfadc4f5b70bb6b3e042fd1e0d609726f8387d335454f654",
+    "identity.json": "cdd55b0661e144d50da7e53f0bf4eedbd24bf3892f3a6930841804c2638de412",
+    "profile.json": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48",
+    "effective-settings.json": "708627945dda40c8476bea8e1a3022a52e63da1ca95e9fc752dfbd825b1d3087",
+    "fixture.json": "61870e1ab6ac354bdd9dfe6f1647d55238fc4810cb6e115faaac6b0e97ae0b27",
+    "cleanup.json": "007ab4b6895784dede537bcc891ff18c7d04ae08ffa56ab82b579db7375b07d4",
+    "all-character-before.json": "9cccbd648cb6d2795d8d2287a98278b43fac40cfab77edcd240ed9779e4edc81",
+    "all-character-after.json": "d0a70435341add77b34deab7206c4986e084c0c2a8e68ce2def0b730419cffbd",
+    "all-character-restored.json": "ebb78dfdf5ec4f66b9efcd6b8dd22a9b409d5a18e810334ec0f7145f543eab90",
+    "user-manifest.json": "ceab3b318eef90bcecba383afb10e571db84a9461f0e876cb91f37de3a7bce1b",
+    "user-after.json": "7e71c1e36c3918957385c9c32fe34c4632416129e36b4151e50ee66fe67ae303",
+    "user-restored.json": "0225cde4325f9ac0c2fa37f8e7aac0ed3286375f7c986d3dcc8b6199d4675166"
+  },
+  "cleanup": {
+    "guard_report": "Normal reaped exit0; account offline, PID absent,31 database scopes and38 USER bytes/mode/mtime restored.",
+    "root_artifact_review": "Compared sealed before/restored31 DB scope states and38 USER hashes. Current files were not reread during the later reference lease.",
+    "root_visual_review": [
+      "06-cancel.png retains selected Cure and self target.",
+      "12-confirm.png returns to White Magic category with self retained and casting underway."
+    ],
+    "artifact_checks": {
+      "database_scopes_equal": 31,
+      "USER_hashes_equal": 38,
+      "frame_state_hashes_verified": 19
+    }
+  }
+}
