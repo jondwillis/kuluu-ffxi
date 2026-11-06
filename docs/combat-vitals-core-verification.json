@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-z1zj.2",
+  "status": "Verified pure arithmetic and native projection slice; no surface painting.",
+  "reference_contract": "docs/combat-vitals-observations.json",
+  "reference_contract_sha256": "2554d9d8c213d7ded97f064e278ed767b4236b9c13c025102043467318ef1baa",
+  "sections": [
+    "october_painter_contract",
+    "october_tp_style_contract"
+  ],
+  "identities": "Identified original October DLL and separate September G6 rendered fixtures are recorded in the contract. Static arithmetic is not a rendered or timing comparison.",
+  "model": [
+    "Exact current HP/MP integers and separately supplied percentages; no maximum estimates.",
+    "Cap TP at3000, minimum text width4 and exact %1001 ordered layers/tints.",
+    "Pure caller-driven pulse stores f32 after extra-precision threshold comparison, uses strict turnarounds and retains overshoot.",
+    "Alpha truncates stored f32 via wider multiplication, caps before subtraction and preserves low8bits. No clock callback is scheduled."
+  ],
+  "projection": "Optional CombatVitalsProjectionPlugin in NativeCommandMenuPlugins, after EngagedActionMenuSet::Finalize. Require InZone, nonzero self identity with row, self_vitals_ready, authoritative ATTACK and nonzero Engaged goal. Publish optional typed frame; clear on missing/lost sources. Target is informational and does not define pulse identity. No InputMode/selected-target/menu-token/input/command ownership.",
+  "tests": "Five pure-model tests cover all recorded resource, TP boundary/tint, phase/alpha and precision cases. Six native tests cover updates, real zero values, authority/provider/identity/zone/session/goal loss and menu/target-resource independence.",
+  "checks": {
+    "combat-vitals-v10-core-tests.log": {
+      "sha256": "b53c724273e63b7f0a245de9259c13e940b3f86ab867bace6f4313fccf91f34c",
+      "summary": [
+        "    Finished `test` profile [optimized + debuginfo] target(s) in 2m 07s",
+        "test result: ok. 964 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.11s",
+        "test result: ok. 1965 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out; finished in 1.95s"
+      ]
+    },
+    "combat-vitals-v10-core-clippy.log": {
+      "sha256": "254ab3c372e8d2d2926decb17d9ff4651148360ae9ffa228cb629ccc70114d58",
+      "summary": [
+        "    Finished `dev` profile [optimized + debuginfo] target(s) in 19.58s"
+      ]
+    },
+    "combat-vitals-v10-core-build-final.log": {
+      "sha256": "27875ed3364a57b786a9994d458be3592d6ca2140ac8187c9c3b15aeeb836c83",
+      "summary": [
+        "    Finished `dev` profile [optimized + debuginfo] target(s) in 40.20s"
+      ]
+    }
+  },
+  "source_manifest": "artifacts/combat-vitals-core-20261105/source-manifest.json",
+  "build": {
+    "sha256": "6c363d6c51723922b7040f324f0367a87c7435046107385995947804a02960d6",
+    "path": "/Users/jon/src/kuluu/target/idx-check/debug/kuluu",
+    "features": [
+      "native-window",
+      "debug-menu"
+    ],
+    "protocol": 53
+  },
+  "review": "Reviewed five owned files and new contracts/comments. New files are rustfmt clean; module/group additions preserve unrelated source. git diff --check passes. Two formatting-only native-module adjustments followed the test/Clippy run; final production build uses the formatted source.",
+  "limits": [
+    "No combat-vitals entities are drawn yet. Parentz1zj remains open.",
+    "No pulse callback mapping or wall-clock cadence accepted.",
+    "Projection gates support the observed initial context; no universal modal/target-switch lifecycle fidelity claim.",
+    "Original art/material/framebuffer integration remains separate. No final-RGB or pixel claim from arithmetic.",
+    "This slice adds no command publisher or game protocol parser. Existing Solo/Party/UI behavior is unchanged."
+  ],
+  "runtime": "No live trial required for this non-visual model/projection slice. Future rendered acceptance must use matched reference cases and source/build identities."
+}

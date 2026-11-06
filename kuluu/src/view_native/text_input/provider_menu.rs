@@ -21,6 +21,7 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add_group(kuluu_render::journal_metadata::JournalMetadataPlugins)
             .add(NativeProviderMenuInputPlugin)
             .add(super::engaged_action_menu::EngagedActionMenuPlugin)
+            .add(super::combat_vitals::CombatVitalsProjectionPlugin)
             .add(kuluu_render::hud::view_house::StoragePointerTimingPlugin)
             .add(
                 kuluu_render::hud::view_house::ViewHousePresentationPlugin::new(OnEnter(

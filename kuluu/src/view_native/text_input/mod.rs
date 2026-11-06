@@ -48,6 +48,7 @@ mod map_screen;
 
 mod menu;
 
+pub mod combat_vitals;
 pub mod engaged_action_menu;
 use engaged_action_menu::EngagedActionMenuOwner;
 

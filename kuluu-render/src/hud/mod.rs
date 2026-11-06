@@ -9,6 +9,7 @@ pub mod chat_input;
 pub mod chat_panel;
 pub mod check_view;
 pub mod chrome;
+pub mod combat_vitals;
 pub mod command_menu;
 pub mod compass;
 pub mod death_prompt;
