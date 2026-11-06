@@ -118,5 +118,11 @@
     "native_pair": "Repeat the qualified scenario in native. Pair its explicit admissions and paints with the reference step sequence and declared pacing.",
     "remaining": "A one-tier cycle supports that tier and context only. Target switches, reopen/reset, other tiers and pacing profiles need their own acceptance.",
     "ownership": "This observation remains within the existing parent z1zj coverage gap. No new runtime lease or speculative implementation task was created."
+  },
+  "subsequent_high_tp_observation": {
+    "specification": "docs/combat-vitals-high-tp-observations.json",
+    "bead": "kuluu-next-z1zj.8",
+    "scope": "O21 separately captures activation and complete state/submitted-paint cycles at exactly1000 TP. N2 limitations remain scoped to its own counter.",
+    "native_status": "Matched native high-TP rendering, other tiers, lifecycle and other pacing remain open."
   }
 }

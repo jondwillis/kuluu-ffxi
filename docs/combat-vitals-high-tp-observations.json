@@ -1,0 +1,426 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-z1zj.8",
+  "survey_epic": "kuluu-next-f6s0",
+  "scope": "N3: one October baseline activation at exactly1000 TP, including complete recorded state and submitted-paint cycles.",
+  "status": "Reference observation. Native high-TP replay and final pixel acceptance remain open on the parent.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "stock_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "diagnostic_executable_sha256": "922b03e21e3697d1dd25ac101bb64f2554b661580d1bd3d52880651e183a71f4",
+    "observer_patch_sha256": "fdb05b62c3e45fdc7a88a3c66030ae262196d7cc0b210962fcec22bbf33b9672",
+    "local_changes": "Private read-only callback and draw observers. Original callbacks execute once. No guest writes, forced callbacks or GPU readbacks.",
+    "baseline": "All36 effective getters verified. Original fonts, empty texture/DAT replacements, control adapter only, no autoload;1280x720 and requested divisor2.",
+    "server": "Local trial map image3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db.",
+    "session": "Readability account1003/character6;WAR1/GM0;West Ronfaure100;PID78014;survey sole driver;control54379.",
+    "settings_directory": "/Users/jon/src/kuluu/artifacts/combat-vitals-high-tp-audit/private-reference/build/milestone-evidence/baseline-runtime"
+  },
+  "reproduction": [
+    "Acknowledge exclusive account, GPU, process, control, build, settings and USER ownership on kie1 before staging or launching.",
+    "Seal the31 database scopes and38 USER files. Preserve GM0. Stage one Daedalus Wing4202 in empty base-inventory slot7.",
+    "Use the recorded safe field pose. Launch the identified private reference with baseline settings, then verify character, effective settings and rendering.",
+    "Issue /item \"Daedalus Wing\" <me>. Require actual client TP1000 before arming the observer.",
+    "Select the recorded distant Wild Rabbit17186863/index47. Its selected distance was28.4546; no approach input was sent.",
+    "Arm the ten-second counter before ordinary /attack on. Retain all controller, callback, Present and TP submission records.",
+    "Stop on HP below80percent, identity drift, TP change or trace error. Do not infer successful attacks from engagement UI.",
+    "After export, use /attack off, close the action menu and issue normal /shutdown. Capture after-state, restore and verify the sealed scopes."
+  ],
+  "fixture_result": {
+    "item": "Ordinary exact-name self-use reported1000 TP after approximately3.25 seconds of polling. Chat reported Daedalus Wing use.",
+    "engagement": "Feedback reported Unable to see the Wild Rabbit. The rendered witness shows drawn weapon, Commands, battle choices and the upper-left34/0/1000 panel.",
+    "state": "All40 retained player samples have HP34,MP0,TP1000 and identical position.38 show status1;first2 show status0.",
+    "boundary": "This is panel activation, not a successful hit or combat-formula observation."
+  },
+  "counts": {
+    "present_calls": 293,
+    "setup_calls": 1,
+    "update_calls": 276,
+    "paint_calls": 264,
+    "destructor_calls": 0,
+    "paired_spans_including_present": 834,
+    "callback_spans": 541,
+    "event_records": 1668,
+    "submitted_tp_draws": 528,
+    "combined_records": 2196,
+    "exact_corner_argb_comparisons": 2112,
+    "identity": "One thread and one opaque controller generation throughout.",
+    "integrity": "All sequence, pairing and controller checks pass. Inflight, overflow, drop, clock, thread and snapshot error fields are0."
+  },
+  "update_contract": {
+    "activation": "First admitted update changes rememberedTP0 to1000, initializes phase1 and increasing direction, and stores packed alpha0.",
+    "step": "Each following admitted update multiplies phase by1.25 while increasing, or0.75 while decreasing. Store the resulting float32 phase.",
+    "turns": "Compare the unrounded multiplication product with strict thresholds2 and1, then retain the float32 phase. Reverse direction without clamping overshoot.",
+    "alpha": "Truncate phase times127 toward zero. Apply the original signed upper cap255, subtract127, and keep the low byte as alpha.",
+    "lower_wrap": "There is no lower clamp. The first lower turnaround phase0.7724761962890625 produces packed alpha227.",
+    "rgb": "At exactly1000 TP, stored animated tint RGB is(0,96,176). All276 phase bits, direction, rememberedTP and packed tint results match.",
+    "timebase": "One arithmetic action per admitted callback, with no elapsed-time factor. Paint reads stored state and does not advance it.",
+    "provider_limit": "Current TP is corroborated by sampled client state and update-return rememberedTP. This observer does not trace every provider access.",
+    "source_limit": "Other TP tiers retain their separate original-backed specification. This run exercises exactly1000 only.",
+    "activation_boundary": "The trace starts after Wing self-use. It observes rememberedTP0 with currentTP already1000, not natural TP gain during active painting."
+  },
+  "cycles": {
+    "first_activation_turn_cycle": {
+      "definition": "Start in increasing direction; observe upper reversal then lower reversal and return to increasing. Exact starting phase recurrence is not required.",
+      "all_steps_have_submitted_draws": false,
+      "start_call": 19,
+      "upper_turn_call": 27,
+      "lower_turn_call": 35,
+      "elapsed_entry_ns": 272896000,
+      "steps_including_start": 9,
+      "steps": [
+        {
+          "call": 19,
+          "present": 17,
+          "phase": 1.0,
+          "direction": "increasing",
+          "remembered_tp": 1000,
+          "packed_alpha": 0,
+          "paint_call": null
+        },
+        {
+          "call": 21,
+          "present": 18,
+          "phase": 1.25,
+          "direction": "increasing",
+          "remembered_tp": 1000,
+          "packed_alpha": 31,
+          "paint_call": null
+        },
+        {
+          "call": 23,
+          "present": 19,
+          "phase": 1.5625,
+          "direction": "increasing",
+          "remembered_tp": 1000,
+          "packed_alpha": 71,
+          "paint_call": null
+        },
+        {
+          "call": 25,
+          "present": 20,
+          "phase": 1.953125,
+          "direction": "increasing",
+          "remembered_tp": 1000,
+          "packed_alpha": 121,
+          "paint_call": null
+        },
+        {
+          "call": 27,
+          "present": 21,
+          "phase": 2.44140625,
+          "direction": "decreasing",
+          "remembered_tp": 1000,
+          "packed_alpha": 128,
+          "paint_call": null
+        },
+        {
+          "call": 29,
+          "present": 22,
+          "phase": 1.8310546875,
+          "direction": "decreasing",
+          "remembered_tp": 1000,
+          "packed_alpha": 105,
+          "paint_call": null
+        },
+        {
+          "call": 31,
+          "present": 23,
+          "phase": 1.373291015625,
+          "direction": "decreasing",
+          "remembered_tp": 1000,
+          "packed_alpha": 47,
+          "paint_call": null
+        },
+        {
+          "call": 33,
+          "present": 24,
+          "phase": 1.02996826171875,
+          "direction": "decreasing",
+          "remembered_tp": 1000,
+          "packed_alpha": 3,
+          "paint_call": null
+        },
+        {
+          "call": 35,
+          "present": 25,
+          "phase": 0.7724761962890625,
+          "direction": "increasing",
+          "remembered_tp": 1000,
+          "packed_alpha": 227,
+          "paint_call": null
+        }
+      ],
+      "boundary": "All nine recorded updates precede the first paint. This is a controller-state cycle only."
+    },
+    "first_fully_submitted_lower_to_lower_cycle": {
+      "definition": "Start in increasing direction; observe upper reversal then lower reversal and return to increasing. Exact starting phase recurrence is not required.",
+      "all_steps_have_submitted_draws": true,
+      "start_call": 55,
+      "upper_turn_call": 67,
+      "lower_turn_call": 79,
+      "elapsed_entry_ns": 280822000,
+      "steps_including_start": 9,
+      "steps": [
+        {
+          "call": 55,
+          "present": 33,
+          "phase": 0.9945323467254639,
+          "direction": "increasing",
+          "remembered_tp": 1000,
+          "packed_alpha": 255,
+          "paint_call": 56
+        },
+        {
+          "call": 58,
+          "present": 34,
+          "phase": 1.2431654930114746,
+          "direction": "increasing",
+          "remembered_tp": 1000,
+          "packed_alpha": 30,
+          "paint_call": 59
+        },
+        {
+          "call": 61,
+          "present": 35,
+          "phase": 1.5539568662643433,
+          "direction": "increasing",
+          "remembered_tp": 1000,
+          "packed_alpha": 70,
+          "paint_call": 62
+        },
+        {
+          "call": 64,
+          "present": 36,
+          "phase": 1.9424461126327515,
+          "direction": "increasing",
+          "remembered_tp": 1000,
+          "packed_alpha": 119,
+          "paint_call": 65
+        },
+        {
+          "call": 67,
+          "present": 37,
+          "phase": 2.4280576705932617,
+          "direction": "decreasing",
+          "remembered_tp": 1000,
+          "packed_alpha": 128,
+          "paint_call": 68
+        },
+        {
+          "call": 70,
+          "present": 38,
+          "phase": 1.8210432529449463,
+          "direction": "decreasing",
+          "remembered_tp": 1000,
+          "packed_alpha": 104,
+          "paint_call": 71
+        },
+        {
+          "call": 73,
+          "present": 39,
+          "phase": 1.3657824993133545,
+          "direction": "decreasing",
+          "remembered_tp": 1000,
+          "packed_alpha": 46,
+          "paint_call": 74
+        },
+        {
+          "call": 76,
+          "present": 40,
+          "phase": 1.024336814880371,
+          "direction": "decreasing",
+          "remembered_tp": 1000,
+          "packed_alpha": 3,
+          "paint_call": 77
+        },
+        {
+          "call": 79,
+          "present": 41,
+          "phase": 0.7682526111602783,
+          "direction": "increasing",
+          "remembered_tp": 1000,
+          "packed_alpha": 226,
+          "paint_call": 80
+        }
+      ],
+      "boundary": "Every recorded update in this nine-step cycle has both submitted TP layers. Final framebuffer pixels remain unmeasured."
+    }
+  },
+  "paint_contract": {
+    "state_consumption": "All264 paints consume their same-interval completed update unchanged. Both draw snapshots and paint return retain that state.",
+    "layers": "At1000 TP, every paint submits animated low base, then fixed middle overlay. Both fill64 by6 logical units.",
+    "source_order": [
+      30,
+      31
+    ],
+    "geometry": {
+      "submitted_xy": [
+        [
+          40.5,
+          75.5
+        ],
+        [
+          104.5,
+          75.5
+        ],
+        [
+          40.5,
+          81.5
+        ],
+        [
+          104.5,
+          81.5
+        ]
+      ],
+      "effective_edges": [
+        41,
+        76,
+        105,
+        82
+      ],
+      "uv": [
+        [
+          0,
+          0.015625
+        ],
+        [
+          1,
+          0.015625
+        ],
+        [
+          0,
+          0.109375
+        ],
+        [
+          1,
+          0.109375
+        ]
+      ],
+      "viewports": [
+        0,
+        0,
+        1280,
+        720
+      ]
+    },
+    "asset": {
+      "level0_fnv1a64": "62246ee7e150d7ba",
+      "level0_sha256": "1ba4129246d7d9fcc4bbec65e4ce74431ac8358212b41a988c8beacad144b756",
+      "format": "64x64 BC1 original gauge"
+    },
+    "corner_rule": "For each channel use min(255,floor(loaded_channel times tint_channel divided by128)). Do not supply packed pulse alpha directly as vertex alpha.",
+    "animated_base": "Submitted RGB is top(0,24,45),bottom(0,18,34). Loaded alpha169/145 is multiplied by the current packed pulse alpha.",
+    "fixed_overlay": "Submitted RGB is top(0,45,24),bottom(0,34,18), with fixed alpha169/145.",
+    "examples": [
+      {
+        "present": 29,
+        "phase": 1.8859281539916992,
+        "packed_alpha": 112,
+        "base_top": 147,
+        "base_bottom": 126
+      },
+      {
+        "present": 30,
+        "phase": 2.357410192489624,
+        "packed_alpha": 128,
+        "base_top": 169,
+        "base_bottom": 145
+      },
+      {
+        "present": 33,
+        "phase": 0.9945323467254639,
+        "packed_alpha": 255,
+        "base_top": 255,
+        "base_bottom": 255
+      },
+      {
+        "present": 88,
+        "phase": 1.0076268911361694,
+        "packed_alpha": 0,
+        "base_top": 0,
+        "base_bottom": 0
+      }
+    ],
+    "material": "SRCALPHA/ONE/ADD;RGBA write mask;alpha test GREATER0;stage0 MODULATE2X texture/diffuse for RGB and alpha;stage1 disabled.",
+    "sampling": "Submitted state reports nearest magnification, linear minification and mip filter0. No new mip-selection or framebuffer acceptance follows.",
+    "checks": "All528 draw records and2112 corner ARGBs match exactly. Four base paints have zero alpha; saturation and wrapped-alpha paints are retained."
+  },
+  "scheduling": {
+    "order": "Every selected callback lies after the preceding Present return and before the next Present entry. Update always precedes paint.",
+    "intervals": {
+      "paired_spans": 834,
+      "selected_callback_spans": 541,
+      "complete_present_intervals": 292,
+      "patterns": {
+        "none": 16,
+        "setup,update": 1,
+        "update": 11,
+        "update,paint": 264
+      },
+      "startup_updates_before_first_paint": 12,
+      "timestamp_zero_duration_callback_spans": 53,
+      "update_median_gap_ms": 34.185,
+      "paint_median_gap_ms": 34.145,
+      "painted_plateau_intervals": 264,
+      "painted_plateau_duration_s": 9.033802,
+      "measured_plateau_hz": 29.223576075720942
+    },
+    "startup": "Twelve admitted updates precede the first paint. The first activation state cycle is entirely pre-paint; a later full cycle has submitted layers at every step.",
+    "clock": "CLOCK_MONOTONIC counters.53 callback spans have equal entry/return timestamps; sequence order remains strict.",
+    "overhead": "Observer mutexes, timestamps, state reads and draw metadata add overhead. Host load is unisolated. Rates describe this instrumented run only.",
+    "limits": "No universal30/60Hz, fixed startup delay, fixed duration or input-latency tolerance is inferred.",
+    "turnaround_count": {
+      "upper": 35,
+      "lower": 34
+    }
+  },
+  "comparison": {
+    "predefined": "Exact phase bits, direction, rememberedTP, packed tint, admitted-step count, callback order, layer order and corner bytes.",
+    "rgb": "Retain the separate two-code RGB tolerance from the existing matched gauge adapter acceptance. This capture adds no framebuffer comparison.",
+    "native": "Replay a qualified1000-TP activation and complete painted rise/fall cycle. Compare explicit native admissions and passive paints with the recorded sequence.",
+    "composition": "Use CombatVitalsPresentationPlugin through the selected HUD PluginGroup. Keep one pulse owner and separate provider availability, admission and paint readiness.",
+    "ordering": "Reconcile authoritative self data, admit pulse updates, then paint. Missing art or GPU readiness must not silently redefine provider availability.",
+    "lifecycle": "Keep target-switch, reopen, hide, zone and teardown parity separately open. Do not infer resets from this activation."
+  },
+  "limits": [
+    "Other TP tiers, tier transitions and falling below1000 are not dynamically measured.",
+    "No second pacing profile, display refresh, original Windows runtime or enhancement profile is covered.",
+    "No new final-pixel, render-target alpha, HDR or operating-system display acceptance is established.",
+    "Selected indirect callback and filtered TP submission coverage does not exclude other uninstrumented routes.",
+    "Native high-TP rendering and admission pairing remain unverified.",
+    "Pause, focus loss, successful disengage/reopen and controller destruction are not dynamically observed."
+  ],
+  "cleanup": "Normal exit0;exactPID absent;control port closed;account offline;all31 database scopes and38 USER files restored. Runtime handed to implementation on kie1.",
+  "related_specs": [
+    "docs/combat-vitals-observations.json",
+    "docs/combat-vitals-tp-cadence-observations.json",
+    "docs/combat-vitals-byte-space-verification.json"
+  ],
+  "provenance": {
+    "artifacts/feature-census-o21/identity.json": "f9b36dfd267824e791f555f2ebeff7bc4cf9ccc9cca3cddc09ec78568188b878",
+    "artifacts/feature-census-o21/profile.json": "b87b2c9b4ed72e2e5cc8e3bcce7cc289221ffcf13a9af9871ab5ebf6b4ab398f",
+    "artifacts/feature-census-o21/effective-settings.json": "f64c693441aa9b19a18c14f042900dcbabbd64dd87708910e8d1b502e9d1bab2",
+    "artifacts/feature-census-o21/01-wing.json": "21076407ead4c5185e04907a5fb0e05725533845d968c436a3b5936feb127e47",
+    "artifacts/feature-census-o21/01-wing.png": "1c5a691052c99f24e0367b0f9679d947a55607033c04ba9bbd9a043bda3462a2",
+    "artifacts/feature-census-o21/02-target.json": "885df7809076c4c65ecd5f802e5908e03f7d746d1965d5f13d6c21d7a051184e",
+    "artifacts/feature-census-o21/02-engaged.jsonl": "7a46e2967df6a941f52ce10fc28decfd06eb738ff869f1d43315dcf5ea2c6ac5",
+    "artifacts/feature-census-o21/02-engaged.json": "325261f82562c0f8f51af0829937cccce0e3efb837e70bb652128c948fd10cb3",
+    "artifacts/feature-census-o21/02-engaged-visible.png": "4e172d3effcdc93d2d45eaec3f96d22aa4aefe90c36074dc4ac50e62375d470b",
+    "artifacts/feature-census-o21/verify/restored.json": "aa71b60d149da1a17c95195046da05e34898b7842d32ff77ae2242706d9b1152",
+    "artifacts/feature-census-o21/user-restored.json": "d3554584c2f96a45a721bf57f80ef5d39b1b79e09214e9fa1f79431fb64f38d3",
+    "artifacts/combat-vitals-high-tp-audit/reviewed/manifest.json": "c1729579901cf0c3fa21acfee39e3c6a85f18218d05c551df949ef125eac377b",
+    "artifacts/combat-vitals-high-tp-audit/reviewed/tp-high-observer.private.patch": "fdb05b62c3e45fdc7a88a3c66030ae262196d7cc0b210962fcec22bbf33b9672",
+    "artifacts/combat-vitals-high-tp-audit/private-reference/build-inputs.json": "b71f10f22658b82c21a0aa0964739e4dea59c609b3c9b68104d6170db8e95343",
+    "artifacts/combat-vitals-high-tp-audit/original-field-provenance.json": "5638d89822817cf7ddba1d4dd7c896c9b6a60e9eee85d01f50416df7a85586b2",
+    "artifacts/combat-vitals-high-tp-audit/root-identity-review.json": "4b269cdd7b9758fc6b4e7f32c179df27bc8fe7a99f0997ff328efe14229887ba",
+    "artifacts/combat-vitals-high-tp-audit/root-order-review.json": "4eb2796b13fa17c145d52e644f3126d64d2bc54a30468bdf3b9d220b222204c0",
+    "artifacts/combat-vitals-high-tp-audit/independent-draw-review.py": "5b83544ad2ea9555e95f329df0309901fc9cdf9040aa249402df92a9a5f8782c",
+    "artifacts/combat-vitals-high-tp-audit/independent-draw-review.json": "839b0983923b041c7fe2390170bb412f234b032289f4fdadcc5a79640a89d6c8",
+    "artifacts/combat-vitals-high-tp-audit/analyze-high-tp.py": "b64268880a88a480b9d4fae569014c25475a6a14058463058883f0feadb0d7c7",
+    "artifacts/combat-vitals-high-tp-audit/o21-analysis.json": "47a074da722fb5629a54026ff5a2cf2680ef268042b5e4457ad68eabecf6efb8",
+    "artifacts/combat-vitals-high-tp-audit/analysis-proof.json": "5f2ea4e2e4a525cc259f5e9a3c328910793c9c753589e15bef2cfb055e7be266",
+    "artifacts/combat-vitals-high-tp-audit/semantic-handoff.json": "10b740293f302be260810cb4b40720ed8a843b9810f4e5b0ca7bfc11509eeff7",
+    "artifacts/combat-vitals-high-tp-audit/analysis-manifest.json": "0aa71d529a34c1e0ce671bb93c5fb2cd1e326c81d8cefb90e85642492441607a"
+  }
+}

@@ -486,7 +486,9 @@
     "docs/feature-census-october-level-up.json",
     "docs/feature-census-october-status-timer.json",
     "docs/feature-census-status-ribbon-captures.json",
-    "docs/feature-census-october-helpdesk.json"
+    "docs/feature-census-october-helpdesk.json",
+    "docs/combat-vitals-tp-cadence-observations.json",
+    "docs/combat-vitals-high-tp-observations.json"
   ],
   "discovery_registers": [
     "docs/feature-census-menu-data.json",
@@ -700,7 +702,9 @@
         "docs/combat-vitals-observations.json",
         "docs/feature-census-status-effects.json",
         "docs/feature-census-october-status-timer.json",
-        "docs/feature-census-status-ribbon-captures.json"
+        "docs/feature-census-status-ribbon-captures.json",
+        "docs/combat-vitals-tp-cadence-observations.json",
+        "docs/combat-vitals-high-tp-observations.json"
       ],
       "example_open_gate": "Observe offensive casting, in-battle weapon skill execution and explicit disengagement."
     },
