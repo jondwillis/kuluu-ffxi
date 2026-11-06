@@ -52,5 +52,64 @@
   },
   "native_boundary": "The HUD draws nonempty pool rows with personal lot/pass and winner state. The session accepts TreasureLot and TreasurePass. Source search found no native player-input constructor for either command.",
   "party_trial": "Reserve two separate accounts on one server. Capture each member’s initial pool, same item and slot. Lot with A, then pass with A. Let B receive it. Compare chat, personal status, winner, inventory and cleared slot. Test bulk relinquishment with multiple undecided slots separately.",
-  "acceptance": "Match item and slot identity, available controls, enabled state, decision order, recipient and quantity exactly. Record random rolls as observations. A later timing trial must predeclare its sampling interval."
+  "acceptance": "Match item and slot identity, available controls, enabled state, decision order, recipient and quantity exactly. Record random rolls as observations. A later timing trial must predeclare its sampling interval.",
+  "october_item_decision": {
+    "issue": "kuluu-next-7m8.9.16.1",
+    "authority": "October original FFXiMain.dll paired with original English menu and error resources. Static callback behavior; live party feedback remains to be captured.",
+    "layouts": {
+      "archive": "ROM/119/51.DAT",
+      "file_id": 39542,
+      "sha256": "04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d",
+      "records": {
+        "loot": {
+          "bytes": 768,
+          "sha256": "4d08a55c478f45265f9ef772765c4cfef6b3f421aecf93cf845ec40d6d02e7ab",
+          "declared_rows": 10
+        },
+        "lootope": {
+          "bytes": 288,
+          "sha256": "69f4623f5a52051c48ccb1626ff735cbabeb9f1b88409b4e125d12a4d3f6011a",
+          "declared_rows": 2
+        },
+        "lnowin": {
+          "bytes": 192,
+          "sha256": "cb2f0fdd6bfaf364e5ee1ab2376c0bb603e43a089a0da7debf51aded7385f71e",
+          "declared_rows": 1
+        }
+      }
+    },
+    "selection": "Confirm an occupied loot row to open lootope. Verify the selected item ID and pool slot again before acting. Close a stale decision.",
+    "lot": "For a restricted duplicate, refuse before testing free space. Otherwise choose the lowest empty main inventory slot starting at 1. An existing partial stack alone cannot satisfy this check.",
+    "refusals": {
+      "duplicate": {
+        "record": 126,
+        "text": "You can only hold one item of this type."
+      },
+      "full": {
+        "record": 125,
+        "text": "You cannot cast lots. Your inventory is full."
+      },
+      "source": "ROM/165/70.DAT",
+      "sha256": "461a985be105cfc30a80d5ac3614bfad8b166b6970e556bb6caac3c896190828"
+    },
+    "requests": "A successful lot sends 0x041 with the pool index at byte 4 and the selected inventory slot at byte 5. Pass sends 0x042 with the pool index at byte 4. Both are eight bytes on the wire. Leave other payload bytes unconstrained.",
+    "native_divergence": "The session lot encoder only writes the pool index. Its inventory byte is always zero. The pass encoder writes the pool index.",
+    "live_gates": [
+      "Match one pool item with first empty main-bag slot 7. Compare selection, input, both requests and visible result.",
+      "Repeat lot with a full bag and then with an already-owned restricted item. Require the associated exact error and no outgoing lot.",
+      "Replace a pool slot while its decision is open. Verify the selected identity, dismissal and absence of a request for the replacement.",
+      "Open the bulk choice with at least one undecided item and one previously lotted item. Check cancellation first, then confirm and compare both items."
+    ],
+    "operation_exit": "Both successful decisions and both lot refusals close the item decision window.",
+    "bulk": "The single lnowin choice uses help 922. Confirm examines ten pool slots and passes on undecided entries. Prior personal decisions are skipped. The callback then reactivates the parent.",
+    "binary_proof": {
+      "path": "artifacts/feature-census-treasure-bindings/proof.json",
+      "sha256": "babc0504da5c203e2b4ef63a29689c8aa2a144346d29b8d94f048880238a3bf8"
+    },
+    "bulk_open": "The pool list attaches lnowin as a companion window. A list focus event moves focus to that window. The physical input and focus styling require a live capture.",
+    "companion_proof": {
+      "path": "artifacts/feature-census-treasure-bindings/companion.json",
+      "sha256": "d1f585c04b71009c8e100902fcec4b5942f3eb014533fbeb4b5833d82af43cbb"
+    }
+  }
 }
