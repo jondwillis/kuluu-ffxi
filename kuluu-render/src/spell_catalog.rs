@@ -292,7 +292,9 @@ mod tests {
         app.add_systems(
             Update,
             (|cache: Res<OriginalSpellCatalog>| {
-                assert_eq!(cache.entry(SpellId(1)).unwrap().name, "Cure");
+                let entry = cache.entry(SpellId(1)).unwrap();
+                assert_eq!(entry.name, "Cure");
+                assert_eq!((entry.base_mp_cost, entry.cost_restriction_flags), (8, 1));
             })
             .in_set(MenuNavigationSet::Providers),
         );
@@ -363,6 +365,12 @@ mod tests {
                 .name,
             "Fire"
         );
+        let entry = cache_app
+            .world()
+            .resource::<OriginalSpellCatalog>()
+            .entry(SpellId(144))
+            .unwrap();
+        assert_eq!((entry.base_mp_cost, entry.cost_restriction_flags), (7, 0));
         cache_app.world_mut().remove_resource::<ItemDatRoot>();
         cache_app.update();
         assert!(matches!(

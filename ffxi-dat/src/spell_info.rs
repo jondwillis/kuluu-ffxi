@@ -35,6 +35,9 @@ const OFF_SPELL_ID: usize = 0x00;
 const OFF_MAGIC_TYPE: usize = 0x02;
 const OFF_CAST_TIME: usize = 0x0C;
 const OFF_RECAST: usize = 0x0D;
+// Decoded DAT fields qualified in docs/spell-cost-metadata-observations.json.
+const OFF_BASE_MP_COST: usize = 10;
+const OFF_COST_RESTRICTION_FLAGS: usize = 68;
 const ROTATE_KEY_BYTES: [usize; 3] = [0x02, 0x0B, 0x0C];
 
 // research/xim SpellListSection.kt MagicType — the client's own cast-animation class,
@@ -85,9 +88,14 @@ impl MagicType {
     }
 }
 
+/// Decoded record fields; the consuming asset adapter owns source qualification.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SpellStatic {
     pub magic_type: MagicType,
+    /// Literal unmodified scalar; zero is valid and no installed maximum is imposed.
+    pub base_mp_cost: u16,
+    /// Full decoded byte, without interpreting unknown bits or assigning permission.
+    pub cost_restriction_flags: u8,
     pub cast_time_ms: u32,
     pub recast_ms: u32,
 }
@@ -160,6 +168,11 @@ pub fn parse_spell_table(dat_bytes: &[u8]) -> Result<BTreeMap<u16, SpellStatic>,
             spell_id,
             SpellStatic {
                 magic_type,
+                base_mp_cost: u16::from_le_bytes([
+                    block[OFF_BASE_MP_COST],
+                    block[OFF_BASE_MP_COST + 1],
+                ]),
+                cost_restriction_flags: block[OFF_COST_RESTRICTION_FLAGS],
                 cast_time_ms,
                 recast_ms,
             },
@@ -325,6 +338,61 @@ mod tests {
             encode_spell(2, 2, 2, 8),
             encode_spell(3, 8, 8, 40),
         ]
+    }
+
+    #[test]
+    fn base_mp_and_full_cost_flags_survive_decode_keys_without_installed_caps() {
+        for base in [0u16, 1, 255, 256, 257, 418, 666, 0x8000, u16::MAX] {
+            for flags in [0, 1, 2, 3, 5, 6, 16, 32, 64, 128, u8::MAX] {
+                let [low, high] = base.to_le_bytes();
+                let mut blocks = well_formed_blocks();
+                blocks[2] = encode_block(&[
+                    (OFF_SPELL_ID, 2),
+                    (OFF_MAGIC_TYPE, 2),
+                    (OFF_BASE_MP_COST, low),
+                    (OFF_BASE_MP_COST + 1, high),
+                    (OFF_COST_RESTRICTION_FLAGS, flags),
+                    (OFF_CAST_TIME, 4),
+                    (OFF_RECAST, 20),
+                ]);
+                let table = parse_spell_table(&synth_spell_list(&blocks)).unwrap();
+                let spell = table[&2];
+                assert_eq!(spell.base_mp_cost, base, "base {base}, flags {flags}");
+                assert_eq!(spell.cost_restriction_flags, flags);
+                assert_eq!(spell.magic_type, MagicType::BlackMagic);
+                assert_eq!((spell.cast_time_ms, spell.recast_ms), (1000, 5000));
+                assert_eq!(
+                    (table[&1].base_mp_cost, table[&1].cost_restriction_flags),
+                    (0, 0)
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn cost_data_does_not_bypass_reserved_or_mismatched_spell_identity() {
+        let mut blocks = well_formed_blocks();
+        blocks[0] = encode_block(&[
+            (OFF_BASE_MP_COST, 255),
+            (OFF_BASE_MP_COST + 1, 255),
+            (OFF_COST_RESTRICTION_FLAGS, 255),
+        ]);
+        assert!(!parse_spell_table(&synth_spell_list(&blocks))
+            .unwrap()
+            .contains_key(&0));
+        blocks[2] = encode_block(&[
+            (OFF_SPELL_ID, 9),
+            (OFF_BASE_MP_COST, 255),
+            (OFF_BASE_MP_COST + 1, 255),
+            (OFF_COST_RESTRICTION_FLAGS, 255),
+        ]);
+        assert_eq!(
+            parse_spell_table(&synth_spell_list(&blocks)),
+            Err(SpellTableError::IndexMismatch {
+                position: 2,
+                spell_id: 9
+            })
+        );
     }
 
     #[test]

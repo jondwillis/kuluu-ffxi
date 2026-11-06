@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.24",
+  "scope": "Literal original base MP and full restriction flags through existing asset parser/catalog/cache. Passive source data only.",
+  "specification": {
+    "path": "docs/spell-cost-metadata-observations.json",
+    "sha256": "0fa124c0c75fc138045ac69d4ac15fc1cdcda3909e247ed95d640fd33497f36f"
+  },
+  "contract": {
+    "parser": "SpellStatic now preserves base_mp_cost:u16 and cost_restriction_flags:u8 after existing decoded-record/SpellID validation.",
+    "catalog": "The qualified OriginalSpellCatalog retains full parsed metadata, and entry exposes the literal fields with existing category/name/help.",
+    "zero_and_placeholders": "Valid zeros and full flag bits remain data. Reserved0/out-of-range/source errors remain typed failures. Dot/dummy entries are preserved.",
+    "preserved": "Original triple hash/extent qualification, cast/recast metadata, literal text/category, source-generation/error caching, source replacement/omission and input neutrality.",
+    "ownership": "Existing parser and OriginalSpellCatalogPlugin remain the only owners; no new provider/cache/plugin.",
+    "boundary": "These fields do not compute current cost, establish learned/effect readiness, eligibility, admission, timers or MP deduction."
+  },
+  "checks": {
+    "source_manifest": "artifacts/magic-cost-inputs-20261106/checkpoint-2.json",
+    "committed_base": "8da321f",
+    "integration_context": "This exact private snapshot also includes uncommitted genuine self-effect receipt21. The source scopes are separate and listed in the manifest.",
+    "original_assets": "Explicit FFXI_DAT_PATH=/Users/jon/src/kuluu/build/game-installs/30261006_0; exact original resource81/55702/55734 qualification unchanged.",
+    "catalog_and_provider": "5DAT catalog tests and4renderer provider/cache tests passed, including the21 recorded examples across8categories.",
+    "parser": "10tests passed, including unsigned boundaries/high-byte decode-key behavior, ID validation and original cast/recast cases.",
+    "core_full_passes": {
+      "protocol": 307,
+      "native": 994,
+      "renderer": 2017,
+      "session": 725,
+      "snapshot": 29
+    },
+    "core_existing_ignored": {
+      "renderer": 16,
+      "session": 1
+    },
+    "production_clippy": "All six affected packages lib/bins passed -D warnings with native-window/debug-menu.",
+    "review_correction": "Review caught a synthetic encoder negative-factor fallback mismatch; it was corrected before the successful asset checks. Production decoding policy is unchanged.",
+    "initial_compile_correction": "An unrelated new event inventory arm in integration slice21 was missing at checkpoint1. Checkpoint2 adds its explicit arm; successful checks use checkpoint2.",
+    "comment_review": "Own changed comments reviewed against policy; literal data scope and ownership remain clear."
+  },
+  "runtime_boundary": "No UI or action consumes the new fields yet. Direct asset/contracts/composition checks establish this passive extension; no new runtime parity or cost-policy claim.",
+  "limits": "No broad ffxi-dat suite result is claimed. Existing unrelated default-install journal qualification issue h9kv remains separate. Unsupported asset hashes retain typed source errors.",
+  "evidence": {
+    "path": "artifacts/magic-cost-inputs-20261106/metadata-check-manifest.json",
+    "sha256": "8a7dbb0ca08062d7e248da1fe06bac57fc79ae2f5743cc96ddebe8981a10e6ae"
+  }
+}

@@ -1,4 +1,4 @@
-//! Source-qualified spell identity, category, and literal English text.
+//! Source-qualified spell metadata and literal English text.
 
 use std::collections::BTreeMap;
 
@@ -6,7 +6,9 @@ use crate::archive::DatRoot;
 use crate::command_text::CommandTextError;
 use crate::menu_text::MenuTextTable;
 use crate::qualified_text::{qualified_table, qualify_hash, read_resource, ResourceSpec};
-use crate::spell_info::{parse_spell_table, MagicType, SpellTableError, SPELL_LIST_FILE_ID};
+use crate::spell_info::{
+    parse_spell_table, MagicType, SpellStatic, SpellTableError, SPELL_LIST_FILE_ID,
+};
 
 pub const SPELL_NAMES_FILE_ID: u32 = 55702;
 pub const SPELL_HELP_FILE_ID: u32 = 55734;
@@ -19,6 +21,8 @@ pub struct SpellId(pub u16);
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SpellCatalogEntry<'a> {
     pub category: MagicType,
+    pub base_mp_cost: u16,
+    pub cost_restriction_flags: u8,
     pub name: &'a str,
     pub help: &'a str,
 }
@@ -41,7 +45,7 @@ pub enum SpellCatalogError {
 
 #[derive(Debug, Clone)]
 pub struct OriginalSpellCatalog {
-    categories: BTreeMap<u16, MagicType>,
+    metadata: BTreeMap<u16, SpellStatic>,
     names: MenuTextTable,
     help: MenuTextTable,
 }
@@ -117,12 +121,8 @@ impl OriginalSpellCatalog {
         }
         let names = spell_text(names, SPELL_NAMES_FILE_ID, spec.names_hash, spec.text_count)?;
         let help = spell_text(help, SPELL_HELP_FILE_ID, spec.help_hash, spec.text_count)?;
-        let categories = metadata
-            .into_iter()
-            .map(|(id, entry)| (id, entry.magic_type))
-            .collect();
         Ok(Self {
-            categories,
+            metadata,
             names,
             help,
         })
@@ -130,8 +130,8 @@ impl OriginalSpellCatalog {
 
     /// Reserved ID zero lacks metadata even when its text slot exists. Literal entries remain unchanged.
     pub fn entry(&self, id: SpellId) -> Result<SpellCatalogEntry<'_>, SpellCatalogLookupError> {
-        let category = self
-            .categories
+        let metadata = self
+            .metadata
             .get(&id.0)
             .copied()
             .ok_or(SpellCatalogLookupError::MissingMetadata(id))?;
@@ -144,7 +144,9 @@ impl OriginalSpellCatalog {
             .get(id.0)
             .ok_or(SpellCatalogLookupError::MissingText(id))?;
         Ok(SpellCatalogEntry {
-            category,
+            category: metadata.magic_type,
+            base_mp_cost: metadata.base_mp_cost,
+            cost_restriction_flags: metadata.cost_restriction_flags,
             name,
             help,
         })
@@ -152,11 +154,11 @@ impl OriginalSpellCatalog {
 
     /// Counts metadata-backed entries, excluding the reserved text slot zero.
     pub fn len(&self) -> usize {
-        self.categories.len()
+        self.metadata.len()
     }
 
     pub fn is_empty(&self) -> bool {
-        self.categories.is_empty()
+        self.metadata.is_empty()
     }
 }
 
@@ -168,19 +170,34 @@ mod tests {
     use crate::spell_info::{SPELL_BLOCK_SIZE, SPELL_LIST_CHUNK_NAME, SPELL_LIST_SECTION_KIND};
 
     fn metadata(categories: &[u8]) -> Vec<u8> {
+        metadata_with_cost(
+            &categories
+                .iter()
+                .map(|&category| (category, 0, 0, 0, 0))
+                .collect::<Vec<_>>(),
+        )
+    }
+
+    fn metadata_with_cost(records: &[(u8, u16, u8, u8, u8)]) -> Vec<u8> {
         let mut body = vec![0; SPELL_BLOCK_SIZE];
-        for (index, category) in categories.iter().copied().enumerate() {
+        for (index, (category, base, flags, cast, recast)) in records.iter().copied().enumerate() {
             let mut block = vec![0u8; SPELL_BLOCK_SIZE];
             block[..2].copy_from_slice(&((index + 1) as u16).to_le_bytes());
             block[2] = category;
-            let factor = (category.count_ones() as i32) % 5;
+            block[10..12].copy_from_slice(&base.to_le_bytes());
+            block[68] = flags;
+            block[12] = cast;
+            block[13] = recast;
+            let factor = (block[2].count_ones() as i32 - block[11].count_ones() as i32
+                + block[12].count_ones() as i32)
+                % 5;
             let rotate = match factor {
                 0 => 7,
                 1 => 1,
                 2 => 6,
                 3 => 2,
                 4 => 5,
-                _ => unreachable!(),
+                _ => 0,
             };
             for (offset, byte) in block.iter_mut().enumerate() {
                 if ![2, 11, 12].contains(&offset) {
@@ -257,6 +274,8 @@ mod tests {
                 catalog.entry(SpellId(id)),
                 Ok(SpellCatalogEntry {
                     category,
+                    base_mp_cost: 0,
+                    cost_restriction_flags: 0,
                     name,
                     help
                 })
@@ -268,6 +287,40 @@ mod tests {
                 Err(SpellCatalogLookupError::MissingMetadata(SpellId(id)))
             );
         }
+    }
+
+    #[test]
+    fn qualified_catalog_retains_full_metadata_and_cost_bits_for_literal_rows() {
+        let catalog = synthetic(
+            &metadata_with_cost(&[
+                (1, 0, 0, 4, 8),
+                (2, u16::MAX, u8::MAX, 8, 20),
+                (8, 666, 128, 2, 3),
+            ]),
+            &text(&["Reserved", "Zero", "dummy", "."]),
+            &text(&["Reserved", "Help", "Literal dummy", "."]),
+        )
+        .unwrap();
+        for (id, base, flags) in [(1, 0, 0), (2, u16::MAX, u8::MAX), (3, 666, 128)] {
+            let entry = catalog.entry(SpellId(id)).unwrap();
+            assert_eq!(
+                (entry.base_mp_cost, entry.cost_restriction_flags),
+                (base, flags)
+            );
+        }
+        assert_eq!(
+            (
+                catalog.metadata[&2].cast_time_ms,
+                catalog.metadata[&2].recast_ms
+            ),
+            (2000, 5000)
+        );
+        assert_eq!(catalog.entry(SpellId(2)).unwrap().name, "dummy");
+        assert_eq!(catalog.entry(SpellId(3)).unwrap().name, ".");
+        assert_eq!(
+            catalog.entry(SpellId(0)),
+            Err(SpellCatalogLookupError::MissingMetadata(SpellId(0)))
+        );
     }
 
     #[test]
@@ -377,7 +430,61 @@ mod tests {
             (338, MagicType::Ninjutsu, "Utsusemi: Ichi", "Uses the ninja tool \"shihei.\" Creates shadow images that each absorb a single attack directed at you."),
             (512, MagicType::BlueMagic, "dummy", "a line help text"),
         ] {
-            assert_eq!(catalog.entry(SpellId(id)), Ok(SpellCatalogEntry { category, name, help }));
+            let entry = catalog.entry(SpellId(id)).unwrap();
+            assert_eq!((entry.category, entry.name, entry.help), (category, name, help));
         }
     }
+
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified October spell assets"]
+    fn canonical_spell_cost_fields_match_all_twenty_one_recorded_examples() {
+        let root = DatRoot::open(std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"))
+            .unwrap()
+            .with_overlays(Vec::new());
+        let catalog = OriginalSpellCatalog::open(&root).unwrap();
+        assert_eq!(catalog.len(), 1023);
+        for (id, category, name, base, flags) in [
+            (1, MagicType::WhiteMagic, "Cure", 8, 1),
+            (144, MagicType::BlackMagic, "Fire", 7, 0),
+            (368, MagicType::Songs, "Foe Requiem", 0, 0),
+            (338, MagicType::Ninjutsu, "Utsusemi: Ichi", 0, 0),
+            (288, MagicType::Summoning, "Fire Spirit", 10, 0),
+            (513, MagicType::BlueMagic, "Venom Shell", 86, 0),
+            (768, MagicType::Geomancy, "Indi-Regen", 37, 0),
+            (898, MagicType::Trust, "Kupipi", 0, 0),
+            (220, MagicType::BlackMagic, "Poison", 5, 2),
+            (14, MagicType::WhiteMagic, "Poisona", 8, 5),
+            (253, MagicType::BlackMagic, "Sleep", 19, 6),
+            (478, MagicType::WhiteMagic, "Embrava", 1, 9),
+            (502, MagicType::BlackMagic, "Kaustra", 1, 10),
+            (218, MagicType::BlackMagic, "Meteor", 418, 16),
+            (798, MagicType::Geomancy, "Geo-Regen", 74, 32),
+            (828, MagicType::BlackMagic, "Fira", 93, 64),
+            (367, MagicType::BlackMagic, "Death", 1, 128),
+            (893, MagicType::WhiteMagic, "Full Cure", 1, 128),
+            (503, MagicType::BlackMagic, "Impact", 666, 0),
+            (512, MagicType::BlueMagic, "dummy", 1, 0),
+            (1023, MagicType::Trust, ".", 0, 0),
+        ] {
+            let entry = catalog.entry(SpellId(id)).unwrap();
+            assert_eq!(
+                (
+                    entry.category,
+                    entry.name,
+                    entry.base_mp_cost,
+                    entry.cost_restriction_flags
+                ),
+                (category, name, base, flags),
+                "spell {id}"
+            );
+        }
+        for id in [0, 1024, u16::MAX] {
+            assert_eq!(
+                catalog.entry(SpellId(id)),
+                Err(SpellCatalogLookupError::MissingMetadata(SpellId(id)))
+            );
+        }
+    }
+
+
 }
