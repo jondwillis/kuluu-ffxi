@@ -836,5 +836,41 @@
     "implementation_direction": "Keep any rounding adjustment local to the gauge feature. Preserve both fractional dimensions and center. General UI rounding, scales and mip behavior need their own evidence.",
     "proof": "artifacts/o17-sampling-review/fixture.json",
     "proof_sha256": "34dac1f7741a39cf0246af98bbc9fcf967a2212f052e52a96da5f388815f88c7"
+  },
+  "native_adapter_acceptance_review": {
+    "implementation_commit": "fbc21de",
+    "bead": "kuluu-next-z1zj.3",
+    "verification": "docs/combat-vitals-byte-space-verification.json",
+    "scope": "Gauge renderer endpoints and native composition. The combat panel presenter remains open under kuluu-next-z1zj.",
+    "fixture_reconciliation": "All three rectangles and 36 sample coordinates match O17. Before/after pixel values match the original XIF captures.",
+    "endpoint_reconciliation": {
+      "contexts": [
+        "LDR",
+        "native HDR with final eight-bit output"
+      ],
+      "samples_per_context": 36,
+      "tolerance_RGB_codes": 2,
+      "max_RGB_error": 1,
+      "per_context_channel_counts": {
+        "exact": 100,
+        "off_by_one": 8
+      },
+      "low_tp_destination_red": "All 12 low-TP sample reds retain their original destination values in each context."
+    },
+    "source_reconciliation": "CP6 and the native production freeze differ only in the test oracle. Recorded overlay hashes match the implementation commit.",
+    "smokes": "Two native runs used the same recorded binary at render scales 1 and 0.5. Each completed 28 ordinary input steps.",
+    "inspection": "Reviewed rendered Solo, self-target, nameplates, Help Desk, Map and return contexts. No gauge presenter or marker was exercised.",
+    "cleanup": "Each run records normal exit and exact process absence. All 31 saved database scopes and 38 USER hashes equal before.",
+    "evidence": {
+      "artifacts/byte-space-independent-review/data.json": "ec1facb68f380f7e69852ef1d8f151a4fcfc025a7e3995ba2f30a3a29b346bb7",
+      "artifacts/byte-space-independent-review/smokes.json": "c50ddab98987bed6b4fd45aa1cb4ceecdf3ed05ff642242fa28ea9df6e253c3d"
+    },
+    "remaining": [
+      "Actual combat-panel presentation and per-view whole-panel readiness.",
+      "High-tier TP cadence, target alpha and universal mip/LOD behavior.",
+      "Operating-system display processing and broader scene/font fidelity.",
+      "Active distortion behavior and unsupported nonlinear target paths."
+    ],
+    "result": "Bounded adapter acceptance independently reconciled. Parent combat-panel acceptance remains open."
   }
 }
