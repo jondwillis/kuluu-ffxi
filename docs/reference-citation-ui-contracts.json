@@ -125,5 +125,6 @@
   "comparison": "Require exact selected entity, target kind, row presence/order/enabled state, input origin, resulting event/menu and command count where available. No unmeasured range, pixel or timing tolerance is granted.",
   "architecture": "Reuse WorldInteractionPlugins and linked TargetActionMenuPlugin extraction. Resolve authoritative target and eligibility state before one input/dispatch owner. Route typed semantic actions through ordered SystemSets. Compose baseline/enhanced PluginGroups explicitly. Verify omission, stale-target/provider failure and zone/disconnect cleanup. Preserve DialogUiPlugin, TradeUiPlugin and fishing command ownership.",
   "coverage_exit": "All three scoped citations have dispositions and existing follow-up owners. The remaining 21 UI-cohort files and unmatched contracts keep dwfc.9 open.",
-  "priority": "Finish main-menu and core interaction parity before broader fishing trials. This batch creates no new implementation queue."
+  "priority": "Finish main-menu and core interaction parity before broader fishing trials. This batch creates no new implementation queue.",
+  "subsequent_batch": "docs/reference-citation-map-contracts.json"
 }

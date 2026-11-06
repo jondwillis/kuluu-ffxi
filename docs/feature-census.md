@@ -46,7 +46,7 @@ The [visited-zone register](feature-census-zone-visits.json) counts an area when
 
 ## Completion audit
 
-The [UI citation contract audit](reference-citation-ui-contracts.json) separates executable witnesses from inherited implementation claims. Its first batch covers three target-action citations. Remaining contracts stay open in Beads.
+The [UI citation contract audit](reference-citation-ui-contracts.json) separates executable witnesses from inherited implementation claims. Its first batch covers three target-action citations. The [map audit](reference-citation-map-contracts.json) covers five more citations in two contracts. Remaining contracts stay open in Beads.
 
 1. Identify the source build, language and enumeration method for every included discovery surface.
 2. Give every candidate a stable disposition: observed contract, alias, shared mechanism, explicit exclusion, or unresolved caller.

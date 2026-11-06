@@ -1,0 +1,107 @@
+{
+  "batch": "UI-C2",
+  "bead": "kuluu-next-dwfc.9",
+  "scope": "Five indexed map citations, deduplicated into two contracts. Existing captures and source review only.",
+  "index": "docs/reference-citation-audit.json",
+  "source": {
+    "path": "kuluu-render/src/hud/map_screen.rs",
+    "sha256": "842af54967c0c6e3a4c1b4ed00f2e2c70091d9d9f15657723f832d47197dfdbc",
+    "audit_head": "fbc21de533d4b4691d9df5c5588302d294040759",
+    "drift": "File and five indexed citation lines match the original index."
+  },
+  "authority": "Historical reconstructed-source citations retain provenance only. Native code and unit tests describe current behavior. Canonical observations are scoped separately below.",
+  "contracts": [
+    {
+      "id": "widescan-row-and-dot-policy",
+      "citation_lines": [
+        331,
+        367
+      ],
+      "symbols": [
+        "widescan_rows",
+        "widescan_entry_hidden"
+      ],
+      "disposition": "partial visible workflow, unresolved cited filtering contract",
+      "native_contracts": [
+        "Native rows use stable ascending squared horizontal offset. Filter hidden entries. Name precedence: nonempty entry name, local entity name by act_index, generic NPC/Mob/Unknown. Positive level appends (LvN). Each row keeps act_index and kind-derived palette.",
+        "Hide kind CHAR when entry name is empty and no same-index local entity has Some(name). Some(empty string) counts as present. Other kinds remain eligible."
+      ],
+      "observed": "October O5 map-04-scan and map-05-scan-settled display ten named first-viewport rows, Nonterene selected, pale row text and small green map dots. Escape returns the map menu to Wide Scan.",
+      "identity": {
+        "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+        "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+        "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+        "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2",
+        "character": "Readability",
+        "char_id": 6,
+        "account_id": 1003,
+        "pid": 36126
+      },
+      "evidence": {
+        "first_ten": [
+          "Nonterene",
+          "Guilerme",
+          "Bacherume",
+          "Phaviane",
+          "Sochiene",
+          "Ailbeche",
+          "Elesca",
+          "Miageau",
+          "Nouveil",
+          "Chasalvige"
+        ]
+      },
+      "uncertainty": [
+        "The captures do not identify each row type, relative offset, name source or corresponding dot.",
+        "Nearest-first ordering, stable ties, generic fallback/level labels and unnamed-character suppression remain unverified.",
+        "The native predicate treats a local Some(empty name) as present. Reference treatment remains unknown.",
+        "Dots have additional local-entity and viewed-map exclusions. A shared helper does not establish row/dot equivalence.",
+        "The observed row and dot colors require identified type controls before assigning a mismatch."
+      ],
+      "comparison": "Reuse the existing Map audit. Before comparison fix area, job, pose, named/unnamed and locally resolved status, scan order and known actor indexes. Compare ordered visible labels, selection/track target, row and extra-dot visibility per identified actor exactly. Capture positive and negative controls before classifying exclusions. No color or distance tolerance established here.",
+      "existing_work": [
+        "kuluu-next-7m8.20",
+        "kuluu-next-dwfc.9"
+      ]
+    },
+    {
+      "id": "event-map-through-hud-suppression",
+      "citation_lines": [
+        645,
+        875,
+        1964
+      ],
+      "symbols": [
+        "MapScreenRoot",
+        "MapPanelRoot",
+        "cutscene_hud_hide_keeps_the_map_roots_visible"
+      ],
+      "disposition": "unverified executable contract",
+      "native_contract": "Both map roots carry HudHideExempt. The native headless test expects their survival while a plain HUD root hides.",
+      "fixture_lead": "Identified October zone resources corroborate the candidate event and Ailevia marker data. This does not establish its runtime painting or opcode behavior.",
+      "uncertainty": [
+        "No accepted reference event-503 frame was located that simultaneously establishes event identity, hidden HUD, visible map and visible command panel.",
+        "Ordinary O2/O5 Map entry and direct native Map acceptance do not exercise this event state.",
+        "Original message-box positioning, compass visibility, camera-lock and event cleanup effects remain unverified."
+      ],
+      "comparison": [
+        "At event 503, capture pre-map, open, stable and close states with the same baseline and camera. Identify image, Ailevia marker, command panel, compass and message boxes separately.",
+        "Require exact presence, label, zone and order before comparing native. Establish geometry tolerance from repeated matched reference frames. Clock/transition duration remains a separate measurement.",
+        "Verify manual HUD toggles separately if claiming the shared native exemption matches them. Keep opcode effects separate from the composite observed event."
+      ],
+      "existing_work": [
+        "kuluu-next-7m8.20",
+        "kuluu-next-7m8.25",
+        "kuluu-next-7m8.9.2"
+      ]
+    }
+  ],
+  "native_acceptance_boundary": "docs/direct-map-verification.json establishes direct Map entry/feedback/cancel only. It does not close the two contracts above.",
+  "private_proof": {
+    "artifacts/citation-ui-c2/map-first.json": "ff370db140f6bdfbdf44942e131603ae6768a67ad95938a6b21d545c187698a7",
+    "artifacts/citation-ui-c2/map-rest.json": "9707efea36758704fbef91e962b88ab87bcf32fadcb9b0bb20aa5d1a9ba7ff9d"
+  },
+  "architecture": "Reuse MapPlugins and existing calibration providers. Full-map and minimap presentation must be independently selectable through baseline/enhanced PluginGroups. Keep one viewed-map provider, one input owner and one command publisher. Preserve typed row identities, HUD suppression intent and event-window lifecycle separately. Verify missing providers, omission, stale targets, zone/disconnect cleanup and unrelated UI.",
+  "coverage_exit": "All five scoped citations have explicit dispositions and existing owners. Across UI-C1/C2, two of the 22 indexed UI files were reviewed. Remaining 20 files and unmatched contracts keep the audit open.",
+  "resource_use": "Desk-only. No clients, GPU work, builds, settings, server mutations or new implementation Beads."
+}
