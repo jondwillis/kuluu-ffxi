@@ -779,6 +779,187 @@ mod tests {
             });
     }
 
+    #[derive(Clone, Copy)]
+    enum RootProbeInput {
+        ConfirmRoot,
+        Enter,
+        Escape,
+    }
+
+    #[derive(Resource, Default)]
+    struct RootProbe {
+        next: Option<RootProbeInput>,
+        consumed: Option<bool>,
+        legacy_handoffs: usize,
+    }
+
+    fn probe_root_bridge(
+        mut probe: ResMut<RootProbe>,
+        mut bridge: ProviderMenuBridge,
+        mut mode: ResMut<InputMode>,
+        dynamic: Res<kuluu_render::hud::menu::DynamicMenu>,
+    ) {
+        let Some(input) = probe.next.take() else {
+            return;
+        };
+        let InputMode::Menu(stack) = &mut *mode else {
+            panic!("expected retained menu");
+        };
+        let consumed = match input {
+            RootProbeInput::ConfirmRoot => bridge.confirm_root(stack, &dynamic),
+            RootProbeInput::Enter | RootProbeInput::Escape => {
+                let key = if matches!(input, RootProbeInput::Enter) {
+                    Key::Enter
+                } else {
+                    Key::Escape
+                };
+                let result = bridge.key(&key, &Bindings::default(), stack, &dynamic);
+                let consumed = result.is_some();
+                if let Some(Some(next)) = result {
+                    *mode = next;
+                }
+                consumed
+            }
+        };
+        probe.consumed = Some(consumed);
+        if !consumed {
+            probe.legacy_handoffs += 1;
+        }
+    }
+
+    fn root_probe(
+        app: &mut App,
+        input: RootProbeInput,
+        consumed: bool,
+        levels: usize,
+        legacy_handoffs: usize,
+    ) {
+        app.world_mut().resource_mut::<RootProbe>().next = Some(input);
+        app.update();
+        let probe = app.world().resource::<RootProbe>();
+        assert_eq!(probe.consumed, Some(consumed));
+        assert_eq!(probe.legacy_handoffs, legacy_handoffs);
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            panic!("root mode lost");
+        };
+        assert_eq!(stack.levels.len(), levels);
+        assert_eq!(stack.levels[0].kind, MenuKind::Root);
+        assert_eq!(stack.levels[0].cursor, 12);
+        assert_eq!(
+            stack.current().unwrap().kind,
+            if levels == 1 {
+                MenuKind::Root
+            } else {
+                MenuKind::Provided {
+                    route: ROUTE,
+                    page: MenuPageId::ROOT,
+                }
+            }
+        );
+        assert!(app
+            .world()
+            .resource::<Messages<ProviderMenuAction>>()
+            .is_empty());
+    }
+
+    #[test]
+    fn actual_projector_keeps_unready_root_exclusive_and_omission_restores_bridge_handoff() {
+        use bevy::state::app::StatesPlugin;
+        use kuluu_render::hud::command_menu::CommandMenuModelPlugin;
+        use kuluu_render::hud::menu_navigation::MenuNavigationPlugin;
+
+        for confirm in [RootProbeInput::ConfirmRoot, RootProbeInput::Enter] {
+            let mut app = App::new();
+            let mut stack = MenuStack::root();
+            stack.current_mut().unwrap().cursor = 12;
+            let mut scene = SceneState::default();
+            scene.snapshot.self_char_id = Some(7);
+            app.add_plugins(StatesPlugin)
+                .init_state::<crate::view_native::AppPhase>()
+                .insert_resource(InputMode::Menu(stack))
+                .insert_resource(scene)
+                .init_resource::<RootProbe>()
+                .add_plugins((
+                    CommandMenuModelPlugin::default(),
+                    MenuNavigationPlugin,
+                    NativeProviderMenuInputPlugin,
+                ))
+                .add_systems(
+                    Update,
+                    probe_root_bridge
+                        .in_set(NativeProviderMenuSet::Dispatch)
+                        .after(MenuNavigationSet::Projection),
+                );
+            app.world_mut()
+                .resource_mut::<MenuProviders>()
+                .register(ROUTE, OWNER)
+                .unwrap();
+            root_probe(&mut app, confirm, true, 1, 0);
+            assert!(app
+                .world()
+                .resource::<kuluu_render::hud::menu::DynamicMenu>()
+                .root_entry_disabled_at(12));
+
+            let publish = |app: &mut App| {
+                app.world_mut()
+                    .resource_mut::<MenuProviders>()
+                    .publish(
+                        ROUTE,
+                        OWNER,
+                        MenuPageId::ROOT,
+                        MenuVerticalPolicy::Clamp,
+                        "Ready".into(),
+                        vec![row(1, true, MenuRowAction::Domain(MenuActionId(99)))],
+                    )
+                    .unwrap()
+            };
+            let old = publish(&mut app);
+            root_probe(&mut app, confirm, true, 2, 0);
+            root_probe(&mut app, RootProbeInput::Escape, true, 1, 0);
+            app.world_mut()
+                .resource_mut::<MenuProviders>()
+                .clear_route(ROUTE);
+            root_probe(&mut app, confirm, true, 1, 0);
+            let new = publish(&mut app);
+            assert_ne!(old, new);
+            root_probe(&mut app, confirm, true, 2, 0);
+            root_probe(&mut app, RootProbeInput::Escape, true, 1, 0);
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .zone_generation += 1;
+            root_probe(&mut app, confirm, true, 1, 0);
+            assert!(app
+                .world()
+                .resource::<MenuProviders>()
+                .projection(ROUTE, MenuPageId::ROOT)
+                .is_none());
+            publish(&mut app);
+            root_probe(&mut app, confirm, true, 2, 0);
+            root_probe(&mut app, RootProbeInput::Escape, true, 1, 0);
+            app.world_mut()
+                .resource_mut::<MenuProviders>()
+                .unregister(ROUTE, OWNER)
+                .unwrap();
+            root_probe(&mut app, confirm, false, 1, 1);
+            app.world_mut()
+                .resource_mut::<MenuProviders>()
+                .register(ROUTE, OWNER)
+                .unwrap();
+            publish(&mut app);
+            app.world_mut()
+                .remove_resource::<ProviderMenuInputAvailable>();
+            root_probe(&mut app, confirm, false, 1, 2);
+            assert!(app
+                .world()
+                .resource::<MenuProviders>()
+                .projection(ROUTE, MenuPageId::ROOT)
+                .is_some());
+            app.insert_resource(ProviderMenuInputAvailable);
+            root_probe(&mut app, confirm, true, 2, 2);
+        }
+    }
+
     #[test]
     fn forced_handoff_consumes_physical_and_logical_input_before_world_reentry() {
         for context_change in [false, true] {

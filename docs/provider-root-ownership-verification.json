@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.9",
+  "classification": "Native-only exclusive menu ownership correction; no original source-loss policy claim",
+  "status": "Verified",
+  "source_manifest": "artifacts/provider-root-ownership-20261106/checkpoint-1.json",
+  "contract": {
+    "owners": "Registered route ownership is projected separately from published ROOT readiness while the host input owner exists.",
+    "unready": "Owned unavailable root remains disabled and is consumed without page push, domain action or legacy handoff.",
+    "ready": "Real ROOT projection permits entry and provider-specific help. Clearing projections preserves ownership and stale generation rejection.",
+    "omitted": "Unregister or input-owner omission restores prior bridge handoff; unrelated legacy rows remain unchanged.",
+    "architecture": "Existing MenuNavigationPlugin/DynamicMenu/NativeProviderMenuInputPlugin; no new feature, command owner or action policy."
+  },
+  "checks": {
+    "native": {
+      "passed": 986,
+      "failed": 0
+    },
+    "renderer": {
+      "passed": 2014,
+      "failed": 0,
+      "ignored": 15
+    },
+    "production_clippy": "Passed native/render lib/bins -D warnings,19.23s",
+    "build": "Passed native-window/debug-menu,1m25s",
+    "headless_scope": "Actual projector and bridge confirm_root/key Enter; installed-unready/ready/clear/republish/context loss/unregister/input omission. Probe counts bridge-declined handoffs, not full physical keyboard or synthetic legacy-action execution. Domain queue stays empty.",
+    "help": "Renderer tests preserve ready HelpDesk/ViewHouse help and unavailable help when only installed ownership exists."
+  },
+  "native_live": {
+    "root": "artifacts/provider-root-ownership-20261106/native-provider-root-v1",
+    "pid": 55059,
+    "binary_sha256": "7e8aa3582a81f7ce35d813b640f1546c7c5909c8c96330e52f1000cc651802ba",
+    "steps": 15,
+    "errors": 0,
+    "scenario": "Readability1003/char6,originalWAR1GM0,pose-onlyWestRonfaure100,Minimum30FPS/UI1/render1,muted,1280x720logical/2560x1440physical.",
+    "inspected": [
+      "02-direct-helpdesk",
+      "05-root-helpdesk-selected",
+      "06-root-helpdesk-open",
+      "10-root-page1",
+      "11-root-page1-corrected",
+      "12-map-selected",
+      "13-map-open",
+      "14-map-parent"
+    ],
+    "result": "Direct/supportdesk and rootHelpDesk preserve title/help/list and retainedrootbackdrop; cancel returnsWorld/parent. Rootpaging and existingMap open/cancel remain available.",
+    "input_scope_note": "Step10 Left did not change page2 despite its filename. Step11 Right reachedpage1/Trade7, visually reviewed before selectingMap. Preserved as driver-plan assumption correction and separate paging evidence; no Leftparity claim.",
+    "source_loss_scope": "No live source-loss or unavailable-owner injection. That native ownership contract is proved by headless app/bridge tests.",
+    "commands": "Existing successful c2s_action diagnostics show only startupSendResRdy20; no gameaction submitted.",
+    "protocol_scope": "Frozen executable protocol55; concurrent sharedMountreceipt56 work excluded from this tested source snapshot.",
+    "cleanup": {
+      "started_at_unix": 1793976602.456491,
+      "trial_error": null,
+      "launch_status": {
+        "launched": true,
+        "pid": 55059
+      },
+      "account_offline": true,
+      "owned_pid_absent": true,
+      "database": "restored",
+      "user": "restored",
+      "errors": [],
+      "database_differences": [],
+      "pending": false,
+      "complete": true,
+      "finished_at_unix": 1793976604.4732218
+    }
+  },
+  "limitations": [
+    "No reference-source-loss, 0.9pixel, physicalkeyboardlayout or newcategoryfidelity claim.",
+    "Magic/Abilities root category implementations and native Mountreceipt remain separate.",
+    "Passive white sunpolygon lead recorded underesh.2; sceneappearance outside menu acceptance."
+  ],
+  "review": "Root reviewed all four scoped changes and new/changed comments; unrelated dirty files preserved.",
+  "evidence": [
+    {
+      "path": "artifacts/provider-root-ownership-20261106/checkpoint-1.json",
+      "sha256": "5bd1f8b6c6cbb4c1ce66f92de1d203371f1f452cc3336500e66ac9862595e1d3"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/check-logs/provider-root-cp1-build.log",
+      "sha256": "ada9a8aa2d22cac01689eb907dd93ac92f86c8abca554616ead6f27b0f3ba056"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/check-logs/provider-root-cp1-clippy.log",
+      "sha256": "15fb5f771dea11a4cc95c0d1f4448022f16781ce386db80e8fc44878b5f5bae3"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/check-logs/provider-root-cp1-tests.log",
+      "sha256": "08d38b57f4f5b21b5cc5defec59160fa56c881989152455acb6543176423c7dd"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/native-provider-root-v1/harness/freeze-provider-root.py",
+      "sha256": "e867d023c2c63ba6e21d65259d826060fb3a16df6849950f55dc99914ba4a263"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/native-provider-root-v1/harness/provider-root-v1-driver.py",
+      "sha256": "875818e78848d5ae6a3e2bf2c4525720b139695a11b5cf5f91ebf9336f767432"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/native-provider-root-v1/harness/provider-root-v1-native-steps.jsonl",
+      "sha256": "9b42f028ffd2d2f81e2b0d8cb213b7b9896403019ee8928f9d6a461bb7bdf11c"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/native-provider-root-v1/harness/provider-root-v1-run.py",
+      "sha256": "a5a02ff21600193e3ec7ea394a60bbc1fbfb44b9858cfc3bd1b4d9d8bd1dafe6"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/native-provider-root-v1/provenance.json",
+      "sha256": "c3d1d0b520345dd485959b22f1d32f90978c4ba2f97bd6b101970b3660b14312"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/native-provider-root-v1/steps.json",
+      "sha256": "b37be11b1c8e8c5761aaa0433cf0157f7ab4b20850f602150a93c98dedfb847c"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/native-provider-root-v1/events.json",
+      "sha256": "16a63dcfee1b1beb4c08a817209a9eea08c1bc9fac9b385f2265544a4070a69d"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/native-provider-root-v1/requests.jsonl",
+      "sha256": "db9527e2cc71d1282f6b767f3eaf28f1679d6a832701aaba5a7aba855f6d22f5"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/native-provider-root-v1/fixture.json",
+      "sha256": "504906401c31a9d5bd3cd442961ada2e50c9b714f35443831da96b62f666f2e4"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/native-provider-root-v1/effective-graphics.json",
+      "sha256": "ab6ae6a3f31f5c1b46af9e709da0fc3ee65c506e9a3764f735c2de255525e27d"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/native-provider-root-v1/cleanup.json",
+      "sha256": "35e9ba782fceacfd02d3cc5f2e772ec65eb392c6b21a894e81bd3e8bd2c38bbe"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/native-provider-root-v1/client.log",
+      "sha256": "2fcfaf106e73dfa59fe80a59c5300ad7a8f77152bd8e6c8d8b255c5cfe94e02b"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/native-provider-root-v1/all-character-before.json",
+      "sha256": "9cccbd648cb6d2795d8d2287a98278b43fac40cfab77edcd240ed9779e4edc81"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/native-provider-root-v1/all-character-after.json",
+      "sha256": "aa75e8872713d1bdb2e7ad81a0ec12d1d436193bebd0c4ac8e793d2b03c57e80"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/native-provider-root-v1/all-character-restored.json",
+      "sha256": "ebb78dfdf5ec4f66b9efcd6b8dd22a9b409d5a18e810334ec0f7145f543eab90"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/native-provider-root-v1/user-manifest.json",
+      "sha256": "cec2a6e4e1c063808115ea50877e508f670e3ab8e35d524f573a590b8454a8d3"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/native-provider-root-v1/user-after.json",
+      "sha256": "4efbfe00a34ae32e0732cad50f30a214143b183428e81060c94c25bb155cb253"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/native-provider-root-v1/00-readability-world.png",
+      "sha256": "730052c0aa3931139d2e911b0f06c344b463519a560c99dfc85dc22bf40a645d"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/native-provider-root-v1/01-neutral.png",
+      "sha256": "e8f13766381e35c87cfae8cf28fd960f8a81718804a2305b5c7d99598afee4cf"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/native-provider-root-v1/02-direct-helpdesk.png",
+      "sha256": "7e6e17a3d0ba1cbb234e158d22e73cc645a9e0d012117ea908de1af1278b462e"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/native-provider-root-v1/03-direct-cancel-world.png",
+      "sha256": "68006063817764b8643b93ab24517a27fef7c54bcce809ec327be092c3fa4ab6"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/native-provider-root-v1/04-root.png",
+      "sha256": "6ad2b3c787c21d673961c88d4c841c6a36ae2e980405da311ffaace0ea5b84a2"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/native-provider-root-v1/05-root-helpdesk-selected.png",
+      "sha256": "e1e7a775882be9ef781b3e80bf58646f70f0cc9d226a58979635b9c57261fed3"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/native-provider-root-v1/06-root-helpdesk-open.png",
+      "sha256": "cb95ffcaff0f1215c20d9dd2f0460a115a2c7d6c7ce3e575c1f7881dbbaf6158"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/native-provider-root-v1/07-helpdesk-parent.png",
+      "sha256": "c972232760288bb2e993f9d0f7e1d55e4032a6309fbef38a290a8fd1808233f6"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/native-provider-root-v1/08-world.png",
+      "sha256": "d63cd15833cc1f10961e2e4ae323aeccfdda9cf3d1aa5d6efba312b960070a32"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/native-provider-root-v1/09-root-retained.png",
+      "sha256": "c4186f3953f899bde1227ce6e19cb1059adc00ddc3cdbe11aae713a8c9e108b2"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/native-provider-root-v1/10-root-page1.png",
+      "sha256": "161c8bb52302b8e6f46d4cf578689067afb4d594d92dde5f656737bae72d9c84"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/native-provider-root-v1/11-root-page1-corrected.png",
+      "sha256": "0066bee2d0b2a380c72dd9a3b0b05df091bb8168b77c7033b66685d7a6fb2964"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/native-provider-root-v1/12-map-selected.png",
+      "sha256": "167d17752795dbbf7874ec4d4d1bc8ae89f0a7329625e694164a05e72dad7e4d"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/native-provider-root-v1/13-map-open.png",
+      "sha256": "6eccc9b0fa91f77d388a48942bc84769df064269a4c243290a2db45eef8b26c3"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/native-provider-root-v1/14-map-parent.png",
+      "sha256": "aeada7ff51e92cb28de784702b217c16fb89a1ef89e9ff80384ebbbb2b9e430e"
+    },
+    {
+      "path": "artifacts/provider-root-ownership-20261106/native-provider-root-v1/15-world.png",
+      "sha256": "2689daa5bbf9193a8620857a9119d9432a7de6d23a072c0948e67792b38a4b02"
+    }
+  ]
+}

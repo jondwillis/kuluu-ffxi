@@ -23,8 +23,8 @@ pub use super::command_menu::{
 };
 use super::command_menu::{RootMenuModel, ROOT_ENTRIES};
 use super::menu_navigation::{
-    MenuProjection, MenuProjectionKey, MenuProviderHovered, MenuRoute, MenuRowSelection,
-    MenuSurface,
+    MenuPageId, MenuProjection, MenuProjectionKey, MenuProviderHovered, MenuProviderId, MenuRoute,
+    MenuRowSelection, MenuSurface,
 };
 
 const COMMUNICATION_ENTRIES: &[&str] = &[COMM_EMOTE_LIST];
@@ -280,6 +280,7 @@ pub struct DynamicMenu {
     pub(crate) root: RootMenuModel,
     pub(crate) provider: Option<MenuProjection>,
     pub(crate) provider_roots: std::collections::BTreeMap<MenuRoute, MenuProjectionKey>,
+    pub(crate) provider_owners: std::collections::BTreeMap<MenuRoute, MenuProviderId>,
 }
 
 impl DynamicMenu {
@@ -292,17 +293,24 @@ impl DynamicMenu {
             .filter(|projection| projection.key.route == route && projection.key.page == page)
     }
 
+    /// Installed ownership survives an unavailable root projection.
     pub fn root_provider_route(&self, cursor: usize) -> Option<MenuRoute> {
         let label = self.root.entries().get(cursor)?;
         let route = MenuRoute::from_root_label(label)?;
-        self.provider_roots.contains_key(&route).then_some(route)
+        self.provider_owners.contains_key(&route).then_some(route)
     }
 
     pub fn root_entry_disabled_at(&self, cursor: usize) -> bool {
         let Some(label) = self.root.entries().get(cursor) else {
             return true;
         };
-        root_entry_disabled(label) && self.root_provider_route(cursor).is_none()
+        if let Some(route) = self.root_provider_route(cursor) {
+            return self
+                .provider_roots
+                .get(&route)
+                .is_none_or(|key| key.route != route || key.page != MenuPageId::ROOT);
+        }
+        root_entry_disabled(label)
     }
 }
 
@@ -2451,6 +2459,7 @@ mod tests {
             .unwrap()
             .clone();
         let mut dynamic = app.world_mut().resource_mut::<DynamicMenu>();
+        dynamic.provider_owners.insert(route, owner);
         dynamic.provider_roots.insert(route, projection.key);
         dynamic.provider = Some(projection);
         MenuKind::Provided {

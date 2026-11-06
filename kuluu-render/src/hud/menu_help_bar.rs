@@ -262,11 +262,15 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
             .map(|row| row.help.clone())
             .unwrap_or_default(),
         MenuKind::Root => {
-            if dynamic.root_provider_route(cursor)
-                == Some(super::menu_navigation::MenuRoute::ViewHouse)
+            if !dynamic.root_entry_disabled_at(cursor)
+                && dynamic.root_provider_route(cursor)
+                    == Some(super::menu_navigation::MenuRoute::ViewHouse)
             {
                 "View contents of Mog House, Mog Case, and other such storage.".into()
-            } else if dynamic.root_provider_route(cursor) == Some(super::menu_navigation::MenuRoute::HelpDesk) {
+            } else if !dynamic.root_entry_disabled_at(cursor)
+                && dynamic.root_provider_route(cursor)
+                    == Some(super::menu_navigation::MenuRoute::HelpDesk)
+            {
                 super::help_desk::ROOT_HELP.into()
             } else {
                 root_entry_help(menu::entry_label(kind, cursor, dynamic)).to_string()
@@ -886,6 +890,7 @@ mod tests {
             entry_help(MenuKind::Root, 15, &dynamic),
             "This command is not available yet."
         );
+        dynamic.provider_owners.insert(route, owner);
         dynamic.provider_roots.insert(route, key);
         assert_eq!(
             entry_help(MenuKind::Root, 15, &dynamic),
@@ -896,8 +901,52 @@ mod tests {
             "Search for other players according to various conditions."
         );
         dynamic.provider_roots.clear();
+        assert_eq!(dynamic.root_provider_route(15), Some(route));
         assert_eq!(
             entry_help(MenuKind::Root, 15, &dynamic),
+            "This command is not available yet."
+        );
+        dynamic.provider_owners.clear();
+        assert_eq!(
+            entry_help(MenuKind::Root, 15, &dynamic),
+            "This command is not available yet."
+        );
+    }
+
+    #[test]
+    fn help_desk_root_help_requires_ready_root_not_only_installed_owner() {
+        use super::super::menu_navigation::{
+            MenuPageId, MenuProviderId, MenuProviders, MenuRoute, MenuVerticalPolicy,
+        };
+        let route = MenuRoute::HelpDesk;
+        let owner = MenuProviderId("help-readiness-test");
+        let mut providers = MenuProviders::default();
+        providers.register(route, owner).unwrap();
+        let key = providers
+            .publish(
+                route,
+                owner,
+                MenuPageId::ROOT,
+                MenuVerticalPolicy::Clamp,
+                "Help Desk".into(),
+                Vec::new(),
+            )
+            .unwrap();
+        let mut dynamic = DynamicMenu::default();
+        dynamic.provider_owners.insert(route, owner);
+        assert_eq!(
+            entry_help(MenuKind::Root, 19, &dynamic),
+            "This command is not available yet."
+        );
+        dynamic.provider_roots.insert(route, key);
+        assert_eq!(
+            entry_help(MenuKind::Root, 19, &dynamic),
+            super::super::help_desk::ROOT_HELP
+        );
+        dynamic.provider_roots.clear();
+        assert_eq!(dynamic.root_provider_route(19), Some(route));
+        assert_eq!(
+            entry_help(MenuKind::Root, 19, &dynamic),
             "This command is not available yet."
         );
     }

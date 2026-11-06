@@ -389,6 +389,11 @@ fn project_provider_menu(
     providers: Res<MenuProviders>,
     mut dynamic: ResMut<DynamicMenu>,
 ) {
+    let owners = if input.is_some() {
+        providers.owners.clone()
+    } else {
+        BTreeMap::new()
+    };
     let roots: BTreeMap<_, _> = if input.is_some() {
         MenuRoute::ALL
             .into_iter()
@@ -414,6 +419,9 @@ fn project_provider_menu(
     } else {
         None
     };
+    if dynamic.provider_owners != owners {
+        dynamic.provider_owners = owners;
+    }
     if dynamic.provider_roots != roots {
         dynamic.provider_roots = roots;
     }
@@ -930,6 +938,89 @@ mod tests {
     }
 
     #[test]
+    fn installed_root_ownership_survives_unready_pages_until_unregister_or_input_omission() {
+        let mut app = projection_app();
+        app.insert_resource(ProviderMenuInputAvailable);
+        app.update();
+        let old = app.world().resource::<DynamicMenu>().provider_roots[&MenuRoute::Missions];
+        assert!(!app
+            .world()
+            .resource::<DynamicMenu>()
+            .root_entry_disabled_at(12));
+        app.world_mut()
+            .resource_mut::<MenuProviders>()
+            .clear_route(MenuRoute::Missions);
+        app.update();
+        let dynamic = app.world().resource::<DynamicMenu>();
+        assert_eq!(dynamic.root_provider_route(12), Some(MenuRoute::Missions));
+        assert_eq!(
+            dynamic.provider_owners.get(&MenuRoute::Missions),
+            Some(&OWNER)
+        );
+        assert!(dynamic.provider_roots.is_empty());
+        assert!(dynamic.root_entry_disabled_at(12));
+        assert!(!dynamic.root_entry_disabled_at(8));
+        app.world_mut()
+            .resource_mut::<MenuProviders>()
+            .publish(
+                MenuRoute::Missions,
+                OWNER,
+                MenuPageId(9),
+                MenuVerticalPolicy::Clamp,
+                "Child only".into(),
+                vec![row(9, true)],
+            )
+            .unwrap();
+        app.update();
+        assert!(app
+            .world()
+            .resource::<DynamicMenu>()
+            .root_entry_disabled_at(12));
+        let new = publish(
+            &mut app.world_mut().resource_mut::<MenuProviders>(),
+            vec![row(7, true)],
+        );
+        app.update();
+        let dynamic = app.world().resource::<DynamicMenu>();
+        assert_ne!(old, new);
+        assert_eq!(dynamic.provider_roots.get(&MenuRoute::Missions), Some(&new));
+        assert!(!dynamic.root_entry_disabled_at(12));
+        app.world_mut()
+            .resource_mut::<MenuProviders>()
+            .unregister(MenuRoute::Missions, OWNER)
+            .unwrap();
+        app.update();
+        let dynamic = app.world().resource::<DynamicMenu>();
+        assert_eq!(dynamic.root_provider_route(12), None);
+        assert!(dynamic.provider_roots.is_empty());
+        assert!(dynamic.root_entry_disabled_at(12));
+        app.world_mut()
+            .resource_mut::<MenuProviders>()
+            .register(MenuRoute::Missions, OWNER)
+            .unwrap();
+        app.update();
+        let dynamic = app.world().resource::<DynamicMenu>();
+        assert_eq!(dynamic.root_provider_route(12), Some(MenuRoute::Missions));
+        assert!(dynamic.root_entry_disabled_at(12));
+        app.world_mut()
+            .remove_resource::<ProviderMenuInputAvailable>();
+        app.update();
+        let dynamic = app.world().resource::<DynamicMenu>();
+        assert_eq!(dynamic.root_provider_route(12), None);
+        assert!(dynamic.provider_owners.is_empty() && dynamic.provider_roots.is_empty());
+        assert_eq!(
+            app.world()
+                .resource::<MenuProviders>()
+                .owner(MenuRoute::Missions),
+            Some(OWNER)
+        );
+        assert_eq!(
+            super::super::menu::entry_label(MenuKind::Root, 8, dynamic),
+            "Search"
+        );
+    }
+
+    #[test]
     fn provided_presentation_uses_exact_active_route_and_page() {
         let mut app = projection_app();
         app.insert_resource(ProviderMenuInputAvailable);
@@ -968,6 +1059,7 @@ mod tests {
     #[test]
     fn context_loss_clears_projections_without_reusing_generations() {
         let mut app = projection_app();
+        app.insert_resource(ProviderMenuInputAvailable);
         let mut scene = crate::snapshot::SceneState::default();
         scene.snapshot.self_char_id = Some(1);
         app.insert_resource(scene);
@@ -988,11 +1080,19 @@ mod tests {
             .resource::<MenuProviders>()
             .projection(MenuRoute::Missions, PAGE)
             .is_none());
+        let dynamic = app.world().resource::<DynamicMenu>();
+        assert_eq!(dynamic.root_provider_route(12), Some(MenuRoute::Missions));
+        assert!(dynamic.root_entry_disabled_at(12));
         let new = publish(
             &mut app.world_mut().resource_mut::<MenuProviders>(),
             vec![row(7, true)],
         );
         assert_ne!(old, new);
+        app.update();
+        assert!(!app
+            .world()
+            .resource::<DynamicMenu>()
+            .root_entry_disabled_at(12));
         app.world_mut()
             .remove_resource::<crate::snapshot::SceneState>();
         app.update();
@@ -1001,6 +1101,9 @@ mod tests {
             .resource::<MenuProviders>()
             .projection(MenuRoute::Missions, PAGE)
             .is_none());
+        let dynamic = app.world().resource::<DynamicMenu>();
+        assert_eq!(dynamic.root_provider_route(12), Some(MenuRoute::Missions));
+        assert!(dynamic.root_entry_disabled_at(12));
     }
 
     #[test]
