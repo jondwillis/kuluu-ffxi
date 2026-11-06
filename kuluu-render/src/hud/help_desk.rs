@@ -1,0 +1,501 @@
+//! The observed Help Desk entry surface shares provider navigation, skin, and cursor assets.
+
+use std::sync::Arc;
+
+use bevy::picking::{events::PointerPress, hover::Hovered};
+use bevy::prelude::*;
+use bevy::ui_widgets::Button;
+use ffxi_dat::DatRoot;
+
+use super::menu::{DynamicMenu, MenuRowActivated};
+use super::menu_navigation::{
+    MenuNavigationSet, MenuPageId, MenuProviderHovered, MenuRoute, MenuRowSelection,
+};
+use super::{chrome, list_view, style};
+use crate::ui_element_atlas::{
+    spawn_element_quads, UiElementAtlas, UiElementDatRoot, UiElementQuad,
+};
+use crate::{InputMode, MenuKind};
+
+pub const ROOT_HELP: &str =
+    "Search for solutions to past problems or report new instances of trouble.";
+pub const HELP_DESK_ROWS: [(&str, &str); 6] = [
+    ("Q&A", "You can search Q&A by typing in keywords."),
+    ("Adventuring Primer", "Display the adventuring primer."),
+    ("Mentor Search", "Transferring to the Mentor Search."),
+    ("Help Desk", "Transferring to the Help Desk."),
+    ("Config", "Transferring to the Config Menu."),
+    ("Back", ""),
+];
+
+/// False until the selected cursor art can be drawn; providers must not publish without it.
+#[derive(Resource, Default)]
+pub struct HelpDeskPresentationReady(pub bool);
+
+#[derive(Resource, Default)]
+struct HelpDeskArt {
+    source: Option<Arc<DatRoot>>,
+    frames: Option<Vec<Vec<UiElementQuad>>>,
+    epoch: u64,
+}
+
+#[derive(Component)]
+struct Surface(u64);
+
+#[derive(Component)]
+struct Row {
+    index: usize,
+    selection: Option<MenuRowSelection>,
+}
+
+#[derive(Component)]
+struct Hand;
+
+#[derive(Component)]
+struct HandFrame(usize);
+
+pub struct HelpDeskPresentationPlugin;
+
+impl Plugin for HelpDeskPresentationPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<HelpDeskPresentationReady>()
+            .init_resource::<HelpDeskArt>()
+            .add_message::<PointerPress>()
+            .add_message::<MenuRowActivated>()
+            .add_message::<MenuProviderHovered>()
+            .add_systems(Update, load_art.before(MenuNavigationSet::Providers))
+            .add_systems(Update, pointer_intents.in_set(MenuNavigationSet::Pointer))
+            .add_systems(
+                Update,
+                update_surface
+                    .after(MenuNavigationSet::Presentation)
+                    .before(chrome::apply_panel_chrome),
+            );
+    }
+}
+
+fn same_source(previous: Option<&Arc<DatRoot>>, current: Option<&Arc<DatRoot>>) -> bool {
+    match (previous, current) {
+        (None, None) => true,
+        (Some(previous), Some(current)) => Arc::ptr_eq(previous, current),
+        _ => false,
+    }
+}
+
+fn drawable_frames(frames: &[Vec<UiElementQuad>]) -> bool {
+    frames.len() == list_view::POINTER_FRAMES
+        && frames
+            .iter()
+            .all(|frame| !frame.is_empty() && frame.iter().all(|quad| !quad.additive))
+}
+
+fn load_art(
+    root: Option<Res<UiElementDatRoot>>,
+    atlas: Option<ResMut<UiElementAtlas>>,
+    images: Option<ResMut<Assets<Image>>>,
+    mut art: ResMut<HelpDeskArt>,
+    mut ready: ResMut<HelpDeskPresentationReady>,
+) {
+    let current = root.as_ref().and_then(|root| root.0.as_ref());
+    if !same_source(art.source.as_ref(), current) {
+        art.source = current.cloned();
+        art.frames = None;
+        art.epoch = art
+            .epoch
+            .checked_add(1)
+            .expect("Help Desk source epoch exhausted");
+    }
+    let providers_present = atlas.is_some() && images.is_some();
+    if art.frames.is_none() {
+        if let (Some(mut atlas), Some(root), Some(mut images)) = (atlas, root.as_deref(), images) {
+            art.frames = (0..list_view::POINTER_FRAMES)
+                .map(|index| {
+                    atlas.ensure_element(list_view::POINTER_SIDE, index, root, &mut images)
+                })
+                .collect::<Option<Vec<_>>>()
+                .filter(|frames| drawable_frames(frames));
+        }
+    }
+    ready.0 = art.frames.is_some() && current.is_some() && providers_present;
+}
+
+fn row_top(index: usize) -> f32 {
+    if index == 0 {
+        16.0
+    } else {
+        80.0 + (index - 1) as f32 * 24.0
+    }
+}
+
+fn text_layout() -> TextLayout {
+    TextLayout {
+        linebreak: bevy::text::LineBreak::NoWrap,
+        ..default()
+    }
+}
+
+fn spawn_surface(commands: &mut Commands, art: &HelpDeskArt) {
+    let (mut node, background, border) = chrome::menu_frame();
+    node.position_type = PositionType::Absolute;
+    node.left = Val::Px(16.0);
+    node.top = Val::Px(48.0);
+    node.width = Val::Px(366.0);
+    node.height = Val::Px(248.0);
+    node.padding = UiRect::ZERO;
+    commands
+        .spawn((
+            crate::components::InGameEntity,
+            Surface(art.epoch),
+            node,
+            background,
+            border,
+            GlobalZIndex(style::WINDOW_Z),
+        ))
+        .with_children(|panel| {
+            for (index, (label, _)) in HELP_DESK_ROWS.iter().enumerate() {
+                panel
+                    .spawn((
+                        Row {
+                            index,
+                            selection: None,
+                        },
+                        Button,
+                        Hovered::default(),
+                        Node {
+                            position_type: PositionType::Absolute,
+                            left: Val::Px(0.0),
+                            top: Val::Px(row_top(index)),
+                            width: Val::Px(350.0),
+                            height: Val::Px(24.0),
+                            ..default()
+                        },
+                    ))
+                    .with_children(|row| {
+                        row.spawn((
+                            Node {
+                                position_type: PositionType::Absolute,
+                                left: Val::Px(12.0),
+                                top: Val::Px(6.0),
+                                width: Val::Px(7.0),
+                                height: Val::Px(7.0),
+                                border_radius: BorderRadius::all(Val::Percent(50.0)),
+                                ..default()
+                            },
+                            BackgroundColor(Color::srgb_u8(145, 170, 80)),
+                        ));
+                        row.spawn((
+                            Text::new(*label),
+                            text_layout(),
+                            style::text_font(14.0),
+                            style::text_outline(),
+                            TextColor(if index == 0 {
+                                style::theme::MUTED
+                            } else {
+                                style::theme::TEXT
+                            }),
+                            Node {
+                                position_type: PositionType::Absolute,
+                                left: Val::Px(28.0),
+                                // Q&A has a lower text baseline without moving its cursor or bullet.
+                                top: Val::Px(if index == 0 { 3.0 } else { 0.0 }),
+                                width: Val::Px(310.0),
+                                height: Val::Px(24.0),
+                                overflow: Overflow::clip(),
+                                ..default()
+                            },
+                        ));
+                    });
+            }
+            panel.spawn((
+                Text::new("Please enter a keyword."),
+                text_layout(),
+                style::text_font(14.0),
+                style::text_outline(),
+                TextColor(style::theme::MUTED),
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: Val::Px(48.0),
+                    top: Val::Px(44.0),
+                    width: Val::Px(302.0),
+                    height: Val::Px(24.0),
+                    overflow: Overflow::clip(),
+                    ..default()
+                },
+            ));
+            panel
+                .spawn((
+                    Hand,
+                    Node {
+                        position_type: PositionType::Absolute,
+                        left: Val::Px(16.0),
+                        ..default()
+                    },
+                ))
+                .with_children(|hand| {
+                    for (index, quads) in art
+                        .frames
+                        .as_ref()
+                        .expect("ready cursor art")
+                        .iter()
+                        .enumerate()
+                    {
+                        hand.spawn((
+                            HandFrame(index),
+                            if index == 0 {
+                                Visibility::Inherited
+                            } else {
+                                Visibility::Hidden
+                            },
+                            Node {
+                                position_type: PositionType::Absolute,
+                                ..default()
+                            },
+                        ))
+                        .with_children(|frame| spawn_element_quads(frame, quads.clone(), None));
+                    }
+                });
+        });
+}
+
+#[allow(clippy::too_many_arguments)]
+fn update_surface(
+    mut commands: Commands,
+    art: Res<HelpDeskArt>,
+    ready: Res<HelpDeskPresentationReady>,
+    mode: Option<Res<InputMode>>,
+    dynamic: Option<Res<DynamicMenu>>,
+    time: Option<Res<Time>>,
+    surfaces: Query<(Entity, &Surface)>,
+    mut rows: Query<&mut Row>,
+    mut hands: Query<&mut Node, With<Hand>>,
+    mut frames: Query<(&HandFrame, &mut Visibility)>,
+) {
+    let selected = mode.as_deref().and_then(|mode| {
+        let InputMode::Menu(stack) = mode else {
+            return None;
+        };
+        let level = stack.current()?;
+        let kind = MenuKind::Provided {
+            route: MenuRoute::HelpDesk,
+            page: MenuPageId::ROOT,
+        };
+        (level.kind == kind).then_some((kind, level.cursor))
+    });
+    let projection = selected.and_then(|(kind, _)| dynamic.as_ref()?.provider_projection(kind));
+    if !ready.0 || projection.is_none() {
+        for (entity, _) in &surfaces {
+            commands.entity(entity).despawn();
+        }
+        return;
+    }
+    if surfaces.is_empty() {
+        spawn_surface(&mut commands, &art);
+        return;
+    }
+    if surfaces.iter().any(|(_, surface)| surface.0 != art.epoch) {
+        for (entity, _) in &surfaces {
+            commands.entity(entity).despawn();
+        }
+        return;
+    }
+    let projection = projection.expect("active projection");
+    for mut row in &mut rows {
+        row.selection = projection
+            .rows
+            .get(row.index)
+            .map(|entry| MenuRowSelection {
+                projection: projection.key,
+                row: entry.id,
+            });
+    }
+    let cursor = selected.expect("active selection").1;
+    for mut hand in &mut hands {
+        hand.top = Val::Px(row_top(cursor) + 4.0);
+    }
+    let frame_index = time.map_or(0, |time| {
+        (time.elapsed_secs() / list_view::POINTER_FRAME_SECS) as usize % list_view::POINTER_FRAMES
+    });
+    for (frame, mut visibility) in &mut frames {
+        *visibility = if frame.0 == frame_index {
+            Visibility::Inherited
+        } else {
+            Visibility::Hidden
+        };
+    }
+}
+
+fn pointer_intents(
+    mut presses: MessageReader<PointerPress>,
+    mode: Option<Res<InputMode>>,
+    dynamic: Option<Res<DynamicMenu>>,
+    rows: Query<&Row>,
+    hovered: Query<(&Row, &Hovered), Changed<Hovered>>,
+    parents: Query<&ChildOf>,
+    mut hover: MessageWriter<MenuProviderHovered>,
+    mut activate: MessageWriter<MenuRowActivated>,
+) {
+    let pressed = super::primary_pressed_rows(&mut presses, &rows, &parents);
+    let active = mode.as_deref().is_some_and(|mode| {
+        let InputMode::Menu(stack) = mode else {
+            return false;
+        };
+        let kind = MenuKind::Provided {
+            route: MenuRoute::HelpDesk,
+            page: MenuPageId::ROOT,
+        };
+        stack.current().is_some_and(|level| level.kind == kind)
+            && dynamic
+                .as_ref()
+                .is_some_and(|dynamic| dynamic.provider_projection(kind).is_some())
+    });
+    if !active {
+        return;
+    }
+    for (row, state) in &hovered {
+        if state.0 {
+            if let Some(selection) = row.selection {
+                hover.write(MenuProviderHovered(selection));
+            }
+        }
+    }
+    for row in pressed {
+        if let Some(selection) = row.selection {
+            activate.write(MenuRowActivated {
+                slot: row.index,
+                provider: Some(selection),
+            });
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::menu_navigation::{
+        MenuPageContent, MenuPresentation, MenuProviderId, MenuProviderRow, MenuProviders,
+        MenuRowAction, MenuRowId, MenuSurface, MenuVerticalPolicy,
+    };
+    use super::*;
+
+    fn pointer_quad() -> UiElementQuad {
+        UiElementQuad {
+            image: Handle::default(),
+            rect: Rect::new(-32.0, -2.0, 0.0, 18.0),
+            color: Color::WHITE,
+            additive: false,
+            rotation: Rot2::IDENTITY,
+        }
+    }
+
+    #[test]
+    fn cursor_readiness_rejects_missing_empty_and_unsupported_frames() {
+        let mut frames = vec![vec![pointer_quad()]; list_view::POINTER_FRAMES];
+        assert!(drawable_frames(&frames));
+        frames[2][0].rect = Rect::new(-44.0, 5.0, 0.0, 44.0);
+        assert!(
+            drawable_frames(&frames),
+            "source-provider geometry is preserved"
+        );
+        frames[2][0].additive = true;
+        assert!(!drawable_frames(&frames));
+        frames[2].clear();
+        assert!(!drawable_frames(&frames));
+        frames[2].push(pointer_quad());
+        frames.pop();
+        assert!(!drawable_frames(&frames));
+        assert!(!drawable_frames(&[]));
+    }
+
+    #[test]
+    fn absent_asset_providers_leave_presentation_unavailable() {
+        let mut app = App::new();
+        app.add_plugins(HelpDeskPresentationPlugin);
+        app.update();
+        assert!(!app.world().resource::<HelpDeskPresentationReady>().0);
+        assert_eq!(
+            app.world_mut()
+                .query::<&Surface>()
+                .iter(app.world())
+                .count(),
+            0
+        );
+    }
+
+    #[test]
+    fn entry_owns_one_surface_and_clears_it_when_navigation_or_source_is_lost() {
+        let mut providers = MenuProviders::default();
+        let owner = MenuProviderId("help-desk-presenter-test");
+        providers.register(MenuRoute::HelpDesk, owner).unwrap();
+        providers
+            .publish_presented(
+                MenuRoute::HelpDesk,
+                owner,
+                MenuPageId::ROOT,
+                MenuPageContent {
+                    title: "Help Desk".into(),
+                    rows: HELP_DESK_ROWS
+                        .iter()
+                        .enumerate()
+                        .map(|(index, (label, help))| MenuProviderRow {
+                            id: MenuRowId(index as u64),
+                            label: (*label).into(),
+                            help: (*help).into(),
+                            enabled: true,
+                            action: MenuRowAction::ReadOnly,
+                        })
+                        .collect(),
+                    vertical: MenuVerticalPolicy::Clamp,
+                    presentation: MenuPresentation {
+                        surface: MenuSurface::FeatureOwned,
+                        retain_root_backdrop: true,
+                        counter: None,
+                    },
+                },
+            )
+            .unwrap();
+        let mut dynamic = DynamicMenu::default();
+        dynamic.provider = providers
+            .projection(MenuRoute::HelpDesk, MenuPageId::ROOT)
+            .cloned();
+        let kind = MenuKind::Provided {
+            route: MenuRoute::HelpDesk,
+            page: MenuPageId::ROOT,
+        };
+        let mut app = App::new();
+        app.insert_resource(HelpDeskPresentationReady(true))
+            .insert_resource(HelpDeskArt {
+                frames: Some(vec![vec![pointer_quad()]; list_view::POINTER_FRAMES]),
+                ..default()
+            })
+            .insert_resource(InputMode::Menu(crate::MenuStack::direct(kind)))
+            .insert_resource(dynamic)
+            .add_systems(Update, update_surface);
+        app.update();
+        app.update();
+        let world = app.world_mut();
+        assert_eq!(world.query::<&Surface>().iter(world).count(), 1);
+        let visible: Vec<_> = world
+            .query::<(&HandFrame, &Visibility)>()
+            .iter(world)
+            .filter(|(_, visibility)| **visibility != Visibility::Hidden)
+            .map(|(frame, _)| frame.0)
+            .collect();
+        assert_eq!(visible, [0]);
+        assert_eq!(world.query::<&Row>().iter(world).count(), 6);
+        world.resource_mut::<HelpDeskPresentationReady>().0 = false;
+        app.update();
+        assert_eq!(
+            app.world_mut()
+                .query::<&Surface>()
+                .iter(app.world())
+                .count(),
+            0
+        );
+        app.world_mut()
+            .resource_mut::<HelpDeskPresentationReady>()
+            .0 = true;
+        app.update();
+        app.insert_resource(InputMode::World);
+        app.update();
+        assert_eq!(app.world_mut().query::<&Row>().iter(app.world()).count(), 0);
+    }
+}

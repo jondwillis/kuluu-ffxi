@@ -388,6 +388,7 @@ fn publish(
                 vertical: MenuVerticalPolicy::Clamp,
                 presentation: MenuPresentation {
                     surface: MenuSurface::FeatureOwned,
+                    retain_root_backdrop: false,
                     counter,
                 },
             },
@@ -1491,6 +1492,7 @@ mod tests {
                 vertical: MenuVerticalPolicy::Clamp,
                 presentation: MenuPresentation {
                     surface: MenuSurface::FeatureOwned,
+                    retain_root_backdrop: false,
                     counter: None,
                 },
             };

@@ -29,6 +29,8 @@ impl PluginGroup for NativeCommandMenuPlugins {
                 )),
             )
             .add(super::view_house::ViewHouseMenuPlugin)
+            .add(kuluu_render::hud::help_desk::HelpDeskPresentationPlugin)
+            .add(super::help_desk::HelpDeskMenuPlugin)
     }
 }
 
@@ -100,7 +102,7 @@ impl Plugin for NativeProviderMenuInputPlugin {
 #[derive(SystemParam)]
 pub struct ProviderMenuBridge<'w> {
     providers: Option<Res<'w, MenuProviders>>,
-    boundary: Option<Res<'w, ProviderMenuBoundary>>,
+    boundary: Option<ResMut<'w, ProviderMenuBoundary>>,
     available: Option<Res<'w, ProviderMenuInputAvailable>>,
     actions: Option<ResMut<'w, Messages<ProviderMenuAction>>>,
 }
@@ -138,34 +140,41 @@ fn activate(
     providers: &MenuProviders,
     stack: &mut MenuStack,
     selection: MenuRowSelection,
-) -> Option<ProviderMenuAction> {
-    let level = stack.current()?;
+) -> NavigationResult {
+    let mut result = NavigationResult::default();
+    let Some(level) = stack.current() else {
+        return result;
+    };
     if level.kind
         != (MenuKind::Provided {
             route: selection.projection.route,
             page: selection.projection.page,
         })
     {
-        return None;
+        return result;
     }
-    let row = providers.resolve(selection).ok()?;
-    let projection = providers.projection(selection.projection.route, selection.projection.page)?;
-    let cursor = projection
-        .rows
-        .iter()
-        .position(|row| row.id == selection.row)?;
-    stack.current_mut()?.cursor = cursor;
+    let Ok(row) = providers.resolve(selection) else {
+        return result;
+    };
+    let Some(projection) = providers.projection(selection.projection.route, selection.projection.page) else {
+        return result;
+    };
+    let Some(cursor) = projection.rows.iter().position(|row| row.id == selection.row) else {
+        return result;
+    };
+    stack.current_mut().expect("active provided page").cursor = cursor;
     match row.action {
-        MenuRowAction::ReadOnly => None,
+        MenuRowAction::ReadOnly => {},
         MenuRowAction::OpenPage(page) => {
             let route = selection.projection.route;
             if providers.projection(route, page).is_some() {
                 stack.push(MenuKind::Provided { route, page });
             }
-            None
         }
-        MenuRowAction::Domain(action) => Some(ProviderMenuAction { selection, action }),
+        MenuRowAction::ClosePage => result.close = !stack.pop(),
+        MenuRowAction::Domain(action) => result.action = Some(ProviderMenuAction { selection, action }),
     }
+    result
 }
 
 fn navigate(
@@ -205,11 +214,11 @@ fn navigate(
         }
         NavigationInput::Confirm => {
             if let Some(selection) = active_selection(providers, stack) {
-                result.action = activate(providers, stack, selection);
+                result = activate(providers, stack, selection);
             }
         }
         NavigationInput::Activate(selection) => {
-            result.action = activate(providers, stack, selection);
+            result = activate(providers, stack, selection);
         }
         NavigationInput::Hover(selection) => {
             if selection.projection == projection.key && providers.resolve(selection).is_ok() {
@@ -239,6 +248,15 @@ impl ProviderMenuBridge<'_> {
         if let (Some(actions), Some(action)) = (&mut self.actions, action) {
             actions.write(action);
         }
+    }
+
+    pub(super) fn open_direct(&self, kind: MenuKind) -> Option<InputMode> {
+        let MenuKind::Provided { route, page } = kind else { return None; };
+        if self.closing() || self.available.is_none() { return None; }
+        let providers = self.providers.as_deref()?;
+        providers.owner(route)?;
+        providers.projection(route, page)?;
+        Some(InputMode::Menu(MenuStack::direct(kind)))
     }
 
     pub(super) fn confirm_root(
@@ -336,6 +354,11 @@ impl ProviderMenuBridge<'_> {
             ) {
                 let result = navigate(providers, stack, NavigationInput::Activate(selection));
                 self.emit(result.action);
+                if result.close {
+                    if let Some(boundary) = self.boundary.as_deref_mut() {
+                        boundary.close = true;
+                    }
+                }
             }
         }
         provided || selection.is_some()
@@ -504,6 +527,25 @@ mod tests {
             page: MenuPageId::ROOT,
         });
         (providers, stack)
+    }
+
+    #[test]
+    fn close_page_pointer_uses_the_current_generation_and_stack_origin() {
+        for direct in [false, true] {
+            let (mut providers, mut stack) = fixture();
+            providers.publish(ROUTE, OWNER, MenuPageId::ROOT, MenuVerticalPolicy::Clamp,
+                "Back".into(), vec![row(1, true, MenuRowAction::ClosePage)]).unwrap();
+            if direct { stack = MenuStack::direct(MenuKind::Provided { route: ROUTE, page: MenuPageId::ROOT }); }
+            let selection = active_selection(&providers, &stack).unwrap();
+            let result = navigate(&providers, &mut stack, NavigationInput::Activate(selection));
+            assert_eq!(result.close, direct);
+            assert!(result.action.is_none());
+            if !direct { assert_eq!(stack.current().unwrap().cursor, 12); }
+            let mut reopened = MenuStack::direct(MenuKind::Provided { route: ROUTE, page: MenuPageId::ROOT });
+            providers.clear_route(ROUTE);
+            assert_eq!(navigate(&providers, &mut reopened, NavigationInput::Activate(selection)), NavigationResult::default());
+            assert_eq!(reopened.levels.len(), 1);
+        }
     }
 
     #[test]

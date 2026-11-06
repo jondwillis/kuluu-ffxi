@@ -15,16 +15,18 @@ pub enum MenuRoute {
     Missions,
     Quests,
     ViewHouse,
+    HelpDesk,
 }
 
 impl MenuRoute {
-    pub const ALL: [Self; 3] = [Self::Missions, Self::Quests, Self::ViewHouse];
+    pub const ALL: [Self; 4] = [Self::Missions, Self::Quests, Self::ViewHouse, Self::HelpDesk];
 
     pub const fn root_label(self) -> &'static str {
         match self {
             Self::Missions => "Missions",
             Self::Quests => "Quests",
             Self::ViewHouse => "View House",
+            Self::HelpDesk => "Help Desk",
         }
     }
 
@@ -63,6 +65,8 @@ pub struct MenuActionId(pub u64);
 pub enum MenuRowAction {
     ReadOnly,
     OpenPage(MenuPageId),
+    /// Return through the current stack origin without submitting a domain action.
+    ClosePage,
     /// The route owner interprets this identifier and validates any domain effects.
     Domain(MenuActionId),
 }
@@ -103,6 +107,8 @@ pub enum MenuSurface {
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub struct MenuPresentation {
     pub surface: MenuSurface,
+    /// Keep the retained Commands root visible while this page owns input and help.
+    pub retain_root_backdrop: bool,
     /// Numerator and denominator for the shared header.
     pub counter: Option<(usize, usize)>,
 }
@@ -572,6 +578,7 @@ mod tests {
                 .presentation,
             MenuPresentation {
                 surface: MenuSurface::Generic,
+                retain_root_backdrop: false,
                 counter: None
             }
         );
@@ -783,6 +790,7 @@ mod tests {
             vertical: MenuVerticalPolicy::Wrap,
             presentation: MenuPresentation {
                 surface: MenuSurface::FeatureOwned,
+                retain_root_backdrop: false,
                 counter: None,
             },
         };
@@ -840,6 +848,7 @@ mod tests {
                     vertical: MenuVerticalPolicy::Clamp,
                     presentation: MenuPresentation {
                         surface: MenuSurface::FeatureOwned,
+                        retain_root_backdrop: false,
                         counter: None,
                     },
                 },

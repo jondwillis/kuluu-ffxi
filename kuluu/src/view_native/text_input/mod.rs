@@ -53,6 +53,7 @@ pub mod engaged_action_menu;
 use engaged_action_menu::EngagedActionMenuOwner;
 
 pub mod provider_menu;
+pub mod help_desk;
 pub mod view_house;
 use menu::{confirm_menu_at_cursor, handle_menu_key};
 use provider_menu::ProviderMenuBridge;
@@ -890,6 +891,9 @@ fn apply_chat_action(
                 let mode_override = match &outcome {
                     SlashOutcome::OpenMenu(MenuKind::Map) => {
                         Some(InputMode::Menu(MenuStack::direct(MenuKind::Map)))
+                    }
+                    SlashOutcome::OpenMenu(kind @ MenuKind::Provided { route: kuluu_render::hud::menu_navigation::MenuRoute::HelpDesk, .. }) => {
+                        slash_writers.provider_menu.open_direct(*kind)
                     }
                     SlashOutcome::OpenMenu(kind) => {
                         let mut stack = MenuStack::root();

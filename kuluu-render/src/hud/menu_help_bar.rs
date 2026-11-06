@@ -267,6 +267,8 @@ fn entry_help(kind: MenuKind, cursor: usize, dynamic: &DynamicMenu) -> String {
                 == Some(super::menu_navigation::MenuRoute::ViewHouse)
             {
                 "View contents of Mog House, Mog Case, and other such storage.".into()
+            } else if dynamic.root_provider_route(cursor) == Some(super::menu_navigation::MenuRoute::HelpDesk) {
+                super::help_desk::ROOT_HELP.into()
             } else {
                 root_entry_help(menu::entry_label(kind, cursor, dynamic)).to_string()
             }
@@ -928,6 +930,7 @@ mod tests {
                     vertical: MenuVerticalPolicy::Clamp,
                     presentation: MenuPresentation {
                         surface: MenuSurface::FeatureOwned,
+                        retain_root_backdrop: false,
                         counter: Some((1, 50)),
                     },
                 },

@@ -181,6 +181,19 @@ pub(crate) const PARTY_COMMANDS: &[Command] = &[
     },
 ];
 
+pub(crate) const HELP_DESK_COMMANDS: &[Command] = &[
+    Command {
+        names: &["supportdesk"],
+        set: CommandSet::Retail,
+        usage: "",
+        summary: "open Help Desk",
+        handler: |_| SlashOutcome::OpenMenu(MenuKind::Provided {
+            route: kuluu_render::hud::menu_navigation::MenuRoute::HelpDesk,
+            page: kuluu_render::hud::menu_navigation::MenuPageId::ROOT,
+        }),
+    },
+];
+
 /// Owns party slash input: registers [`PARTY_COMMANDS`] with the shared
 /// dispatcher. Submission order is the dispatcher's: one command per line.
 pub struct PartyInteractionPlugin;
@@ -1391,6 +1404,7 @@ pub enum KeybindUpdate {
 pub(crate) fn all_plugin_commands() -> SlashCommandRegistry {
     let mut registry = SlashCommandRegistry::default();
     registry.register("Party", PARTY_COMMANDS).unwrap();
+    registry.register("Help Desk", HELP_DESK_COMMANDS).unwrap();
     registry
 }
 

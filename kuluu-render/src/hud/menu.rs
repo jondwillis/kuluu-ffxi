@@ -1638,8 +1638,7 @@ pub fn ability_group_empty_hint(group: crate::hud::action_model::AbilityGroup) -
     }
 }
 
-/// What the single Command-menu column renders this frame: the current (top)
-/// level of the stack.
+/// The generic column can show its retained root while a feature owns input and help.
 struct PaneView {
     kind: MenuKind,
     cursor: usize,
@@ -1653,6 +1652,32 @@ fn current_view(stack: &MenuStack) -> Option<PaneView> {
     })
 }
 
+fn retained_root_backdrop(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<PaneView> {
+    let top = stack.current()?;
+    let presentation = dynamic.provider_projection(top.kind)?.presentation;
+    if presentation.surface != MenuSurface::FeatureOwned || !presentation.retain_root_backdrop {
+        return None;
+    }
+    stack
+        .levels
+        .iter()
+        .rev()
+        .skip(1)
+        .find(|level| level.kind == MenuKind::Root)
+        .map(|level| PaneView {
+            kind: level.kind,
+            cursor: level.cursor,
+        })
+}
+
+fn rendered_generic_view(stack: &MenuStack, dynamic: &DynamicMenu) -> Option<PaneView> {
+    let view = current_view(stack)?;
+    if generic_menu_suppressed(view.kind, dynamic) {
+        retained_root_backdrop(stack, dynamic)
+    } else {
+        Some(view)
+    }
+}
 #[allow(clippy::type_complexity)]
 pub fn update_main_menu(
     mode: Res<InputMode>,
@@ -1701,19 +1726,16 @@ pub fn update_main_menu(
             return;
         }
     };
-    let Some(top_kind) = stack.current().map(|l| l.kind) else {
+    let view = rendered_generic_view(stack, &dynamic);
+    let Some(rendered_kind) = view.as_ref().map(|view| view.kind) else {
         hide(&mut node);
         return;
     };
-    if generic_menu_suppressed(top_kind, &dynamic) {
-        hide(&mut node);
-        return;
-    }
     if node.display != Display::Flex {
         node.display = Display::Flex;
     }
-    let want_width = Val::Px(pane_width_for(top_kind));
-    let (want_padding, want_text) = pane_style_for(top_kind);
+    let want_width = Val::Px(pane_width_for(rendered_kind));
+    let (want_padding, want_text) = pane_style_for(rendered_kind);
     for mut pane_node in pane_q.iter_mut() {
         if pane_node.width != want_width {
             pane_node.width = want_width;
@@ -1727,8 +1749,6 @@ pub fn update_main_menu(
             font.font_size = want_text.into();
         }
     }
-
-    let view = current_view(stack);
 
     let key_item_texts = key_item_texts.as_deref();
     for (_, mut text) in title_q.iter_mut() {
@@ -1978,6 +1998,9 @@ pub fn menu_mouse_hover_system(
     let InputMode::Menu(stack) = &mut *mode else {
         return;
     };
+    if retained_root_backdrop(stack, &dynamic).is_some() {
+        return;
+    }
     let Some(level_idx) = stack.levels.len().checked_sub(1) else {
         return;
     };
@@ -2022,6 +2045,9 @@ pub fn menu_mouse_click_system(
     let InputMode::Menu(stack) = &*mode else {
         return;
     };
+    if retained_root_backdrop(stack, &dynamic).is_some() {
+        return;
+    }
     let Some(level) = stack.current() else {
         return;
     };
@@ -2386,6 +2412,192 @@ mod tests {
             .collect();
         rows.sort_by_key(|(slot, _)| *slot);
         rows
+    }
+
+    fn install_feature_owned_projection(app: &mut App, retain_root_backdrop: bool) -> MenuKind {
+        use super::super::menu_navigation::{
+            MenuPageContent, MenuPageId, MenuPresentation, MenuProviderId, MenuProviderRow,
+            MenuProviders, MenuRowAction, MenuRowId, MenuVerticalPolicy,
+        };
+        let route = MenuRoute::HelpDesk;
+        let owner = MenuProviderId("backdrop-test");
+        let mut providers = MenuProviders::default();
+        providers.register(route, owner).unwrap();
+        providers
+            .publish_presented(
+                route,
+                owner,
+                MenuPageId::ROOT,
+                MenuPageContent {
+                    title: "Help Desk".into(),
+                    rows: vec![MenuProviderRow {
+                        id: MenuRowId(0),
+                        label: "Q&A".into(),
+                        help: "You can search Q&A by typing in keywords.".into(),
+                        enabled: true,
+                        action: MenuRowAction::ReadOnly,
+                    }],
+                    vertical: MenuVerticalPolicy::Clamp,
+                    presentation: MenuPresentation {
+                        surface: MenuSurface::FeatureOwned,
+                        retain_root_backdrop,
+                        counter: None,
+                    },
+                },
+            )
+            .unwrap();
+        let projection = providers
+            .projection(route, MenuPageId::ROOT)
+            .unwrap()
+            .clone();
+        let mut dynamic = app.world_mut().resource_mut::<DynamicMenu>();
+        dynamic.provider_roots.insert(route, projection.key);
+        dynamic.provider = Some(projection);
+        MenuKind::Provided {
+            route,
+            page: MenuPageId::ROOT,
+        }
+    }
+
+    fn main_menu_display(app: &mut App) -> Display {
+        let world = app.world_mut();
+        world
+            .query_filtered::<&Node, With<MainMenu>>()
+            .single(world)
+            .unwrap()
+            .display
+    }
+
+    #[test]
+    fn feature_owned_page_can_retain_the_read_only_root_column_without_replacing_child_context() {
+        let mut app = root_menu_app(19);
+        let kind = install_feature_owned_projection(&mut app, true);
+        let mut stack = MenuStack::root();
+        stack.current_mut().unwrap().cursor = 19;
+        stack.push(kind);
+        app.insert_resource(InputMode::Menu(stack));
+        app.update();
+        assert_eq!(main_menu_display(&mut app), Display::Flex);
+        assert!(title_text(&mut app).contains("Commands"));
+        assert!(title_text(&mut app).contains("2/2"));
+        let labels = visible_rows(&mut app);
+        assert!(labels.iter().any(|(_, label)| label == ">Help Desk"));
+        assert!(!labels.iter().any(|(_, label)| label.contains("Q&A")));
+        let world = app.world_mut();
+        assert!(world
+            .query::<&ProviderMenuRow>()
+            .iter(world)
+            .all(|row| row.selection.is_none()));
+        let InputMode::Menu(stack) = world.resource::<InputMode>() else {
+            unreachable!()
+        };
+        assert_eq!(stack.current().unwrap().kind, kind);
+        assert_eq!(stack.current().unwrap().cursor, 0);
+        assert_eq!(stack.levels[0].cursor, 19);
+        let projection = world.resource::<DynamicMenu>().provider_projection(kind).unwrap();
+        assert_eq!(projection.title, "Help Desk");
+        assert_eq!(projection.rows[0].help, "You can search Q&A by typing in keywords.");
+    }
+
+    #[test]
+    fn direct_or_non_opted_in_feature_pages_keep_the_generic_column_suppressed() {
+        for retain in [false, true] {
+            let mut app = root_menu_app(19);
+            let kind = install_feature_owned_projection(&mut app, retain);
+            app.insert_resource(InputMode::Menu(MenuStack::direct(kind)));
+            app.update();
+            assert_eq!(main_menu_display(&mut app), Display::None);
+            if !retain {
+                let mut stack = MenuStack::root();
+                stack.current_mut().unwrap().cursor = 19;
+                stack.push(kind);
+                app.insert_resource(InputMode::Menu(stack));
+                app.update();
+                assert_eq!(main_menu_display(&mut app), Display::None);
+            }
+        }
+    }
+
+    #[test]
+    fn retained_root_backdrop_hover_and_click_do_not_emit_child_or_root_actions() {
+        use bevy::camera::NormalizedRenderTarget;
+        use bevy::picking::backend::HitData;
+        use bevy::picking::events::Pointer;
+        use bevy::picking::pointer::{Location, PointerButton, PointerId};
+        let mut app = root_menu_app(19);
+        let kind = install_feature_owned_projection(&mut app, true);
+        let mut stack = MenuStack::root();
+        stack.current_mut().unwrap().cursor = 19;
+        stack.push(kind);
+        app.insert_resource(InputMode::Menu(stack));
+        app.add_message::<MenuProviderHovered>()
+            .add_message::<MenuRowActivated>()
+            .add_message::<PointerPress>()
+            .add_systems(
+                Update,
+                (menu_mouse_hover_system, menu_mouse_click_system).after(update_main_menu),
+            );
+        app.update();
+        let world = app.world_mut();
+        let entity = world
+            .query::<(Entity, &MainMenuRow)>()
+            .iter(world)
+            .find(|(_, row)| row.slot == 7)
+            .map(|(entity, _)| entity)
+            .unwrap();
+        world.entity_mut(entity).insert(Hovered(true));
+        world
+            .resource_mut::<Messages<PointerPress>>()
+            .write(PointerPress {
+                entity,
+                pointer: Pointer::new(
+                    PointerId::Mouse,
+                    Location {
+                        target: NormalizedRenderTarget::None {
+                            width: 1280,
+                            height: 720,
+                        },
+                        position: Vec2::ZERO,
+                    },
+                ),
+                button: PointerButton::Primary,
+                hit: HitData::new(Entity::PLACEHOLDER, 0.0, None, None),
+                count: 1,
+            });
+        // Keep the press buffered across both updates so message expiry cannot hide replay.
+        app.world_mut().run_schedule(Update);
+        assert!(app
+            .world()
+            .resource::<Messages<MenuProviderHovered>>()
+            .is_empty());
+        assert!(app
+            .world()
+            .resource::<Messages<MenuRowActivated>>()
+            .is_empty());
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            unreachable!()
+        };
+        assert_eq!(stack.current().unwrap().kind, kind);
+        assert_eq!(stack.current().unwrap().cursor, 0);
+        assert_eq!(stack.levels[0].cursor, 19);
+        assert!(!app.world().resource::<Messages<PointerPress>>().is_empty());
+        {
+            let mut mode = app.world_mut().resource_mut::<InputMode>();
+            let InputMode::Menu(stack) = &mut *mode else {
+                unreachable!()
+            };
+            assert!(stack.pop());
+        }
+        app.world_mut().run_schedule(Update);
+        assert!(app
+            .world()
+            .resource::<Messages<MenuRowActivated>>()
+            .is_empty());
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            unreachable!()
+        };
+        assert_eq!(stack.current().unwrap().kind, MenuKind::Root);
+        assert_eq!(stack.current().unwrap().cursor, 19);
     }
 
     #[test]

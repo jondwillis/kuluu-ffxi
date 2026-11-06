@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "issue": "kuluu-next-zdd.23.7",
+  "scope": "Observed Help Desk entry, focus, help and cancellation. Deeper services remain unimplemented.",
+  "reference": {
+    "specifications": [
+      "docs/feature-census-october-command-outcomes.json",
+      "docs/feature-census-october-helpdesk.json"
+    ],
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "baseline": "Original October English assets and fonts. No replacement packs or overlays. All36 sampled settings verified. Output1280x720, divisor2.",
+    "observations": [
+      "O2: all three aliases open faqsub silently. One Escape reaches World.",
+      "O18: root entry retains Commands page2 with Help Desk highlighted. Q&A starts selected and dim.",
+      "The keyword instruction is separate from six selectable rows. Navigation clamps at both ends.",
+      "Q&A Enter changes nothing. Back and Escape restore the root cursor. Reopening from World resets Q&A."
+    ],
+    "source_commits": [
+      "e6b8252",
+      "11845dd"
+    ]
+  },
+  "native_before": {
+    "comparison": "docs/direct-command-native-comparison.json",
+    "artifact": "artifacts/direct-command-native-20261105",
+    "pid": 2237,
+    "result": "All three aliases reported unsupported. Root Help Desk lacked a ready provider."
+  },
+  "architecture": {
+    "features": [
+      "HelpDeskMenuPlugin",
+      "HelpDeskPresentationPlugin"
+    ],
+    "composition": "Constituents of NativeCommandMenuPlugins. Existing navigation, skin, font, atlas and input owners are reused.",
+    "navigation": "Shared provider coordinator owns traversal, qualified activation and ClosePage. Presentation emits no game or service requests.",
+    "backdrop": "MenuPresentation.retain_root_backdrop is opt-in and defaults false. Help Desk requests its existing Root ancestor as a read-only backdrop.",
+    "origin": "Direct entry uses a validated parentless stack. Root entry retains its parent cursor.",
+    "lifecycle": "Missing input, presenter or session revokes the route. Source identity changes replace owned art and surfaces.",
+    "remaining_extraction": "Shared slash-origin/feedback adapters remain under kuluu-next-7m8.30.1."
+  },
+  "checks": {
+    "full_native_pass": 970,
+    "full_renderer_pass": 1973,
+    "existing_renderer_ignored": 7,
+    "full_tests_log": "/tmp/kuluu-drive/helpdesk-final-tests-2.log",
+    "final_backdrop_replay_regression": "Passed separately after strengthening buffered-event coverage; production unchanged.",
+    "regression_log": "/tmp/kuluu-drive/helpdesk-final-focused.log",
+    "v2_targeted_renderer_pass": 3,
+    "v2_log": "/tmp/kuluu-drive/helpdesk-v2-focused.log",
+    "production_clippy": "Libraries and binaries pass -D warnings.",
+    "clippy_log": "/tmp/kuluu-drive/helpdesk-v2-clippy.log",
+    "build_log": "/tmp/kuluu-drive/helpdesk-v2-build.log",
+    "comment_review": "Changed prose reviewed against docs/comment-policy.md. No foreign comments were altered."
+  },
+  "trials": {
+    "v1": {
+      "build_record": "artifacts/help-desk-entry-20261106/binary.json",
+      "artifact": "artifacts/help-desk-entry-20261106/native-after",
+      "pid": 64875,
+      "binary_sha256": "e2e87f75e571f8eb697c8af89114097b9110e9e5c9af0a611b61e8df31331b2e",
+      "source_manifest": "artifacts/help-desk-entry-20261106/source-manifest.json",
+      "viewport": [
+        1280,
+        720
+      ],
+      "physical_pixels": [
+        2560,
+        1440
+      ],
+      "effective_graphics": {
+        "preset": "Minimum",
+        "fps_cap": 30,
+        "ui_scale": 1.0
+      },
+      "muted": true,
+      "fixture": "Readability WAR1/GM0, solo Northern San dOria231. Original progress retained; pose-only setup. No services, keyword submission or game actions.",
+      "driver": "Ordinary typed slash lines and keys. No agentchat bypass.",
+      "steps": 26,
+      "observed_event_types": {
+        "net_stats": 74
+      },
+      "cleanup": "Normal exit0, exact PID absent, accountoffline. All31 DB/watch scopes and38 USER files restored, including content, mode, mtime and atime."
+    },
+    "v2": {
+      "build_record": "artifacts/help-desk-entry-20261106/binary-v2.json",
+      "artifact": "artifacts/help-desk-entry-20261106/native-after-v2",
+      "pid": 87419,
+      "binary_sha256": "72b2a1eae5c5291bfb0a4a2b92a1d46a771971059bb75b9c37e7757991763b03",
+      "source_manifest": "artifacts/help-desk-entry-20261106/source-manifest-v2.json",
+      "viewport": [
+        1280,
+        720
+      ],
+      "physical_pixels": [
+        2560,
+        1440
+      ],
+      "effective_graphics": {
+        "preset": "Minimum",
+        "fps_cap": 30,
+        "ui_scale": 1.0
+      },
+      "muted": true,
+      "fixture": "Readability WAR1/GM0, solo Northern San dOria231. Original progress retained; pose-only setup. No services, keyword submission or game actions.",
+      "driver": "Ordinary typed slash lines and keys. No agentchat bypass.",
+      "steps": 26,
+      "observed_event_types": {
+        "net_stats": 74
+      },
+      "cleanup": "Normal exit0, exact PID absent, accountoffline. All31 DB/watch scopes and38 USER files restored, including content, mode, mtime and atime."
+    }
+  },
+  "rendered_acceptance": {
+    "geometry_tolerance_logical_px": 2,
+    "first_run": "Q&A origin was3px high. Acceptance failed; only its text baseline moved down3px.",
+    "final_geometry": "artifacts/help-desk-entry-20261106/v2-geometry.json",
+    "qa_origin_delta": [
+      1.0,
+      0.0
+    ],
+    "maximum_text_origin_error": 2.0,
+    "panel_detected_edge_delta": [
+      0.0,
+      2.0,
+      0.0,
+      0.0
+    ],
+    "focus": "Nine captured focus cases matched the observed row identities, including both clamped boundaries.",
+    "focus_artifact": "artifacts/help-desk-entry-20261106/v2-navigation-focus.json",
+    "inspected_comparisons": [
+      "artifacts/help-desk-entry-20261106/v2-entry-comparison.png",
+      "artifacts/help-desk-entry-20261106/v2-navigation-headers.png",
+      "artifacts/help-desk-entry-20261106/v2-return-contexts.png"
+    ],
+    "matched": [
+      "All three direct aliases, initial title/help/rows and dim Q&A.",
+      "Root-only retained Commands column with Help Desk selected.",
+      "Q&A confirmation, skipped prompt, exact row help and both clamped boundaries.",
+      "Back, Escape, preserved parent cursor, child reset after World reopening and direct World return.",
+      "Unrelated direct Map opening and one-Escape World return."
+    ]
+  },
+  "limits": [
+    "Keyword input and other row confirmations are not implemented or accepted here. No support submission was made.",
+    "The shared native - : page hint remains visible. Its separate correction is kuluu-next-7m8.9.19.",
+    "Root button styling, font raster, glyph widths and animated hand phase are not pixel acceptance claims.",
+    "A buffered pointer regression validates native isolation. Precise reference mouse press/release behavior remains unmeasured.",
+    "No wire capture was collected. Input tests require zero AgentCommand output; live event observations are supplementary.",
+    "October native layouts remain probed rather than fully verified compatibility.",
+    "SDL controller configuration does not establish physical-controller isolation."
+  ]
+}
