@@ -95,5 +95,28 @@
     "artifacts/feature-census-o20/01-engaged.jsonl": "f656fa6b63f7f71330adcf76de065389d7feb392d421db9b88e463764e174e1c",
     "artifacts/feature-census-o20/01-engaged-visible.png": "37182ec4e157b192e54c5d8b449695b4bf486c87102b4518f7aaa14965d09655"
   },
-  "native_status": "Clock implementation and matched high-TP rendering remain open on the parent."
+  "native_status": "Clock implementation and matched high-TP rendering remain open on the parent.",
+  "bounded_native_mapping_review": {
+    "supported": "Separate controller state from paint entities. Apply one original arithmetic step per qualified UI-update admission, before paint. Pair native admissions and Presents for the matched baseline context.",
+    "qualification": "Application-update/Present pairing alone does not identify original node admission. Keep known self-vitals availability, qualified panel context and paint/GPU readiness separate.",
+    "provider_absence": "The original missing-provider branch preserves phase, direction and remembered TP. A context-limited CombatVitalsFrame None value cannot identify that branch.",
+    "paint_readiness": "Continue admitted updates when only the host paint root, art or GPU readiness is unavailable. This is an explicit host continuity policy.",
+    "lifetime": "Target-switch, reopen, hide and zone retention/reset parity remains open. Preserve native controller state without claiming these transitions match the reference.",
+    "startup": "The twelve update-only intervals belong to the observed activation. Their count does not define a universal paint delay.",
+    "initial_scope": "A TP-zero presence slice can use the verified numeral and low-band contracts. It carries separate high-TP driver acceptance."
+  },
+  "minimum_high_tp_observation": {
+    "scope": "One identified original baseline panel activation at a declared high-TP tier, followed through one complete rising/falling pulse cycle.",
+    "fixture": "Use an acknowledged, guarded server-provided TP fixture. Record the state adjustment and restore it. Keep guest-state writes outside this observer.",
+    "record": [
+      "Arm before activation. Record controller identity, setup and each admitted update/paint against Present boundaries and monotonic timestamps.",
+      "Decode TP, remembered TP, phase, direction and packed tint before/after each update through the identified reference adapter.",
+      "Correlate each paint with its consumed state, layer/material and submitted vertex alpha. Preserve the twelve-update startup observation as an observed case.",
+      "Use low-overhead state counters for timing. Collect representative pixel captures separately when readback stalls affect cadence."
+    ],
+    "comparison": "Match step counts, update-before-paint order and original arithmetic/packed-alpha results. Retain the separate two-code RGB tolerance.",
+    "native_pair": "Repeat the qualified scenario in native. Pair its explicit admissions and paints with the reference step sequence and declared pacing.",
+    "remaining": "A one-tier cycle supports that tier and context only. Target switches, reopen/reset, other tiers and pacing profiles need their own acceptance.",
+    "ownership": "This observation remains within the existing parent z1zj coverage gap. No new runtime lease or speculative implementation task was created."
+  }
 }
