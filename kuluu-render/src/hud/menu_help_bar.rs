@@ -71,9 +71,8 @@ impl Plugin for MenuHelpBarPlugin {
 #[derive(Component)]
 pub struct MenuHelpHint;
 
-/// The persistent "- : page" affordance segment; shown while a menu is open,
-/// hidden during the status-ribbon buff bar. "-" flips the Command menu's two
-/// pages (and toggles map/list focus on the Map screen).
+/// The native "- : page" segment retains legacy menu policy, including root pages and Map pane switching.
+/// Provider-managed pages consume that key without a transition, so their hint stays hidden.
 #[derive(Component)]
 pub struct MenuHelpPaneSwitch;
 
@@ -730,10 +729,10 @@ pub fn update_menu_help_bar(
         node.display = Display::Flex;
     }
 
-    let equipment = matches!(&*mode, InputMode::Menu(stack) if stack.current().is_some_and(|l| matches!(l.kind, MenuKind::Equipment | MenuKind::EquipSlot(_) | MenuKind::EquipInventory | MenuKind::EquipmentStorage)));
+    let no_page_action = matches!(&*mode, InputMode::Menu(stack) if stack.current().is_some_and(|l| matches!(l.kind, MenuKind::Provided { .. } | MenuKind::Equipment | MenuKind::EquipSlot(_) | MenuKind::EquipInventory | MenuKind::EquipmentStorage)));
     for (mut node, page, counter) in &mut views.controls {
         let shown = if page {
-            is_menu && !equipment
+            is_menu && !no_page_action
         } else {
             counter && content.counter.is_some()
         };
@@ -959,6 +958,154 @@ mod tests {
         )
         .is_none());
         assert_eq!(provider_bar_content(kind, 1, &dynamic).unwrap().hint, "");
+    }
+
+    #[test]
+    fn provider_page_hint_is_hidden_without_changing_header_or_legacy_controls() {
+        use crate::hud::menu_navigation::{
+            MenuPageContent, MenuPageId, MenuPresentation, MenuProviderId, MenuProviderRow,
+            MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuVerticalPolicy,
+        };
+        use crate::input_mode::MenuStack;
+        let mut app = App::new();
+        app.init_resource::<Time<Real>>()
+            .init_resource::<InputMode>()
+            .init_resource::<DynamicMenu>()
+            .init_resource::<crate::snapshot::SceneState>()
+            .init_resource::<crate::hud::item_screen::ItemScreenContainer>()
+            .init_resource::<ItemMenuFocus>()
+            .init_resource::<crate::hud::check_view::CheckTarget>()
+            .init_resource::<crate::hud::auction::AuctionScreenState>()
+            .init_resource::<crate::hud::auction::AuctionSellInventory>()
+            .init_resource::<crate::hud::shop::ShopScreenState>()
+            .add_plugins(MenuHelpBarPlugin::new(Startup));
+        let page_display = |world: &mut World| {
+            world
+                .query_filtered::<&Node, With<MenuHelpPaneSwitch>>()
+                .single(world)
+                .unwrap()
+                .display
+        };
+        for route in MenuRoute::ALL {
+            let owner = MenuProviderId("hint-policy-test");
+            let mut providers = MenuProviders::default();
+            providers.register(route, owner).unwrap();
+            providers
+                .publish_presented(
+                    route,
+                    owner,
+                    MenuPageId::ROOT,
+                    MenuPageContent {
+                        title: "Owned header".into(),
+                        rows: vec![MenuProviderRow {
+                            id: MenuRowId(1),
+                            label: "Entry".into(),
+                            help: "Owned help.".into(),
+                            enabled: true,
+                            action: MenuRowAction::ReadOnly,
+                        }],
+                        vertical: MenuVerticalPolicy::Clamp,
+                        presentation: MenuPresentation {
+                            counter: Some((7, 50)),
+                            ..Default::default()
+                        },
+                    },
+                )
+                .unwrap();
+            app.world_mut().resource_mut::<DynamicMenu>().provider =
+                providers.projection(route, MenuPageId::ROOT).cloned();
+            let kind = MenuKind::Provided {
+                route,
+                page: MenuPageId::ROOT,
+            };
+            for root_origin in [false, true] {
+                let stack = if root_origin {
+                    let mut stack = MenuStack::root();
+                    stack.push(kind);
+                    stack
+                } else {
+                    MenuStack::direct(kind)
+                };
+                app.insert_resource(InputMode::Menu(stack));
+                app.update();
+                let world = app.world_mut();
+                assert_eq!(page_display(world), Display::None);
+                assert_eq!(
+                    world
+                        .query_filtered::<&Text, With<MenuHelpTitle>>()
+                        .single(world)
+                        .unwrap()
+                        .0,
+                    "Owned header"
+                );
+                assert_eq!(
+                    world
+                        .query_filtered::<&Text, With<MenuHelpHint>>()
+                        .single(world)
+                        .unwrap()
+                        .0,
+                    "Owned help."
+                );
+                assert_eq!(
+                    world
+                        .query_filtered::<&Text, With<MenuHelpCounter>>()
+                        .single(world)
+                        .unwrap()
+                        .0,
+                    "7"
+                );
+                assert_eq!(
+                    world
+                        .query_filtered::<&Text, With<MenuHelpCapacity>>()
+                        .single(world)
+                        .unwrap()
+                        .0,
+                    "/50"
+                );
+                assert_eq!(
+                    world
+                        .query_filtered::<&Node, With<MenuHelpCounterGroup>>()
+                        .single(world)
+                        .unwrap()
+                        .display,
+                    Display::Flex
+                );
+            }
+            app.world_mut().resource_mut::<DynamicMenu>().provider = None;
+            app.update();
+            assert_eq!(
+                page_display(app.world_mut()),
+                Display::None,
+                "provider loss must not advertise a transition"
+            );
+        }
+        for (kind, expected) in [
+            (MenuKind::Root, Display::Flex),
+            (MenuKind::Map, Display::Flex),
+            (MenuKind::Equipment, Display::None),
+            (MenuKind::EquipSlot(0), Display::None),
+            (MenuKind::EquipInventory, Display::None),
+            (MenuKind::EquipmentStorage, Display::None),
+        ] {
+            app.insert_resource(InputMode::Menu(MenuStack::direct(kind)));
+            app.update();
+            assert_eq!(
+                page_display(app.world_mut()),
+                expected,
+                "legacy policy for {kind:?}"
+            );
+        }
+        app.insert_resource(InputMode::World);
+        app.update();
+        let world = app.world_mut();
+        assert_eq!(
+            world
+                .query_filtered::<&Node, With<MenuHelpBar>>()
+                .single(world)
+                .unwrap()
+                .display,
+            Display::None
+        );
     }
 
     #[test]

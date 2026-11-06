@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "issue": "kuluu-next-7m8.9.19",
+  "status": "Scoped native correction verified by frozen CPU checks and rendered native trial.",
+  "classification": "Native-only misleading-affordance correction. Provider navigation consumes the page key without a transition; help must not advertise that inactive action.",
+  "scope": "Hide the hint for MenuKind::Provided. Preserve legacy root/Map hints and equipment exclusion. No navigation, title, help, counter or command-owner change.",
+  "source": {
+    "committed_base": "dd746ee6a0aa638ab26f2f66abb86a39d7c02cdb",
+    "private_git_base": "9bda1165e383f6e31e27aa88f464d92262a66c74",
+    "checkpoint": {
+      "path": "artifacts/menu-page-hint-20261106/checkpoint-1.json",
+      "sha256": "306682917e4e593f48d4d5de41a80efe2986b027676603ecae6c92207ac43ecb"
+    },
+    "changed_source": "kuluu-render/src/hud/menu_help_bar.rs",
+    "changed_source_sha256": "648cf08608b0f70ce571c9e58c05b0cb5dae555ff60b7135c052db356b04eb23",
+    "binary_sha256": "011569369c83ccd78c42e9c6211b4887f230573ead4f7d3f5b65fa4b64e7a67f",
+    "boundary": "Checks bind to CP1 and its recorded base. Concurrent shared-HEAD changes are excluded."
+  },
+  "architecture": {
+    "owner": "Existing MenuHelpBarPlugin and MenuHelpContentSet retain ownership and scheduling.",
+    "policy": "Provider-managed menu kinds suppress the hint independently of route name or projection availability.",
+    "isolation": "No new capability model, navigation owner, input handler or command sender. Shared HUD/help extraction remains kuluu-next-7m8.9."
+  },
+  "corroborating_reference": {
+    "existing_verification": {
+      "path": "docs/help-desk-entry-verification.json",
+      "sha256": "6d678a2e74f8bc031f5329a6af25e50a91264fdfbc535965d37e31c1a55b0440"
+    },
+    "specifications": [
+      "docs/feature-census-october-command-outcomes.json",
+      "docs/feature-census-october-helpdesk.json"
+    ],
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "baseline": "Original October English assets/fonts, empty overlays, all36 sampled settings verified,1280x720,divisor2.",
+    "scope": "O2 direct and O18 root Help Desk frames corroborate hint absence. They do not establish a global original-client hint policy."
+  },
+  "checks": {
+    "native_CPU_pass": 975,
+    "renderer_CPU_pass": 2009,
+    "renderer_ignored": 14,
+    "failures": 0,
+    "clippy": "Passed root-owned production check.",
+    "build": "Passed root-owned native build.",
+    "focused_regression": "provider_page_hint_is_hidden_without_changing_header_or_legacy_controls",
+    "regression_scope": "All provider routes, direct/root origins, exact projected title/help/counter, projection loss, legacy root/Map/equipment policy and World hiding.",
+    "logs": {
+      "tests": {
+        "path": "artifacts/menu-page-hint-20261106/check-logs/page-hint-cp1-tests.log",
+        "sha256": "61205a0054a9f4fac3a9d4d3d83c9b439d7c23f46cf5491edd21fa25a5823c3c",
+        "summary": [
+          "    Finished `test` profile [optimized + debuginfo] target(s) in 2m 06s",
+          "test result: ok. 975 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.10s",
+          "test result: ok. 2009 passed; 0 failed; 14 ignored; 0 measured; 0 filtered out; finished in 1.76s"
+        ]
+      },
+      "clippy": {
+        "path": "artifacts/menu-page-hint-20261106/check-logs/page-hint-cp1-clippy.log",
+        "sha256": "b35bae7bf8d8cfbc3fe8e9e7b280de32aeba50ad55548c0693b415484e50d8bd",
+        "summary": [
+          "    Finished `dev` profile [optimized + debuginfo] target(s) in 19.28s"
+        ]
+      },
+      "build": {
+        "path": "artifacts/menu-page-hint-20261106/check-logs/page-hint-cp1-build.log",
+        "sha256": "ada9a8aa2d22cac01689eb907dd93ac92f86c8abca554616ead6f27b0f3ba056",
+        "summary": [
+          "    Finished `dev` profile [optimized + debuginfo] target(s) in 1m 25s"
+        ]
+      }
+    },
+    "comment_review": "Owned pane-switch documentation reviewed against docs/comment-policy.md. Retained legacy hints are explicitly described as native."
+  },
+  "native_trial": {
+    "artifact": "artifacts/menu-page-hint-20261106/native-help-hint-v1",
+    "provenance": {
+      "path": "artifacts/menu-page-hint-20261106/native-help-hint-v1/provenance.json",
+      "sha256": "6c2e2fb21921a2e31748936ab58333ca59bb5d47e95edfbb12ca3c5ed7cc239e"
+    },
+    "pid": 93833,
+    "binary_sha256": "011569369c83ccd78c42e9c6211b4887f230573ead4f7d3f5b65fa4b64e7a67f",
+    "fixture": "Readability character6/account1003, solo WAR1/GM0, West Ronfaure100. Ordinary typed slash lines and keys; no combat action.",
+    "muted": true,
+    "menu_profile": "baseline",
+    "viewport": [
+      1280,
+      720
+    ],
+    "physical_pixels": [
+      2560,
+      1440
+    ],
+    "graphics": {
+      "preset": "Minimum",
+      "fps_cap": 30,
+      "ui_scale": 1.0,
+      "render_scale": 1.0
+    },
+    "effective_graphics": {
+      "path": "artifacts/menu-page-hint-20261106/native-help-hint-v1/effective-graphics.json",
+      "sha256": "ab6ae6a3f31f5c1b46af9e709da0fc3ee65c506e9a3764f735c2de255525e27d"
+    },
+    "steps": 29,
+    "steps_record": {
+      "path": "artifacts/menu-page-hint-20261106/native-help-hint-v1/steps.json",
+      "sha256": "92bed5e43eaaf3e6d472814c5bd1fd5f6697b14cd7883f7ee885bdd4a936080b"
+    },
+    "inspected_frames": [
+      {
+        "path": "artifacts/menu-page-hint-20261106/native-help-hint-v1/02-0-direct.png",
+        "sha256": "28f5b97ef98b6bac6bb2c8185a61ec472f2c40469e961d4b31b7db23db30e3ac",
+        "observation": "Direct Help Desk shows Q&A and expected title/help, with no counter or page hint."
+      },
+      {
+        "path": "artifacts/menu-page-hint-20261106/native-help-hint-v1/02a-direct-minus-no-transition.png",
+        "sha256": "8a1ebd9ff1b35cd38d2393b4a77d17753a9ce92a00a4e5c67e4dcddb0863633e",
+        "observation": "Minus retains Q&A, title/help and no hint. No page or pane transition is visible."
+      },
+      {
+        "path": "artifacts/menu-page-hint-20261106/native-help-hint-v1/06-root-entry.png",
+        "sha256": "c8d6b4e57609156e36f30ad4534916a3739452a942c2c05b455468f29c7e565e",
+        "observation": "Root-origin Help Desk has no hint. Commands2/2 backdrop retains Help Desk selection."
+      },
+      {
+        "path": "artifacts/menu-page-hint-20261106/native-help-hint-v1/04-root.png",
+        "sha256": "0764ab2548721092baf473c29acf874cdb626b338b6a08c0c5cadcc1dab9a5c0",
+        "observation": "Commands1/2 retains the native page hint and Status help."
+      },
+      {
+        "path": "artifacts/menu-page-hint-20261106/native-help-hint-v1/21-unrelated-map.png",
+        "sha256": "8fe147d00de2671be2149d857cb8252675d7852f16586f761b16ee5f9168c06e",
+        "observation": "Map retains the native page hint and Markers selection."
+      },
+      {
+        "path": "artifacts/menu-page-hint-20261106/native-help-hint-v1/03-0-direct-escape.png",
+        "sha256": "35b0bc2ef7ee6e865ae2847762ba878a30a146882da960945630228dfbd3c045",
+        "observation": "One direct Escape removes Help Desk and the help bar, returning World."
+      },
+      {
+        "path": "artifacts/menu-page-hint-20261106/native-help-hint-v1/15-back-parent.png",
+        "sha256": "38d316f4901093465e720984f4c4bbc816d74b17eadaba663b4e5f31da4c6dfb",
+        "observation": "Back restores Commands2/2 at Help Desk with root help and native page hint."
+      },
+      {
+        "path": "artifacts/menu-page-hint-20261106/native-help-hint-v1/19-child-escape.png",
+        "sha256": "0c009a53401335e2479cf1667b5c0cf3738c5587992308ccf90f00b1b34a05df",
+        "observation": "Child Escape restores Commands2/2 at Help Desk with root help and native page hint."
+      },
+      {
+        "path": "artifacts/menu-page-hint-20261106/native-help-hint-v1/22-unrelated-map-return.png",
+        "sha256": "d2beee30de103b4440d627ad22a0dd1a7e9d1fa7682885a6eb2717e17e425589",
+        "observation": "Map Escape removes map/help and returns World."
+      }
+    ],
+    "counter_boundary": "Help Desk correctly has no counter. Nonempty provider counter preservation is CPU harness evidence.",
+    "harness": [
+      {
+        "path": "artifacts/menu-page-hint-20261106/harness/page-hint-v1-run.py",
+        "sha256": "caac743bec65505bbfd0f080403d9f32a1f1198e231cb2eef0e338973100914e"
+      },
+      {
+        "path": "artifacts/menu-page-hint-20261106/harness/page-hint-v1-driver.py",
+        "sha256": "b234a59c59964f3dbf3d9a96a3a110827599d9d603a6ea64d6455968eb3950c9"
+      }
+    ]
+  },
+  "cleanup": {
+    "path": "artifacts/menu-page-hint-20261106/native-help-hint-v1/cleanup.json",
+    "sha256": "b40f73bf6cf4bf6c504af4d6c314040792892fe6e53942c335666efb73721564",
+    "complete": true,
+    "pending": false,
+    "errors": [],
+    "normal_exit_code": 0,
+    "owned_pid_absent": true,
+    "account_offline": true,
+    "database_scopes": 31,
+    "database_differences": [],
+    "USER_files": 38,
+    "result": "All31 DB/watch snapshots equal restored values. Guard reports all38 USER files restored.",
+    "database_restore": {
+      "path": "artifacts/menu-page-hint-20261106/native-help-hint-v1/all-character-restored.json",
+      "sha256": "ebb78dfdf5ec4f66b9efcd6b8dd22a9b409d5a18e810334ec0f7145f543eab90"
+    },
+    "user_restore": {
+      "path": "artifacts/menu-page-hint-20261106/native-help-hint-v1/user-restored.json",
+      "sha256": "0225cde4325f9ac0c2fa37f8e7aac0ed3286375f7c986d3dcc8b6199d4675166"
+    }
+  },
+  "limits": [
+    "Root and Map retain native affordances; original-client provenance for that policy is not claimed.",
+    "No new geometry, font, timing or complete Help Desk service acceptance.",
+    "Native terrain/zone differs from retained reference fixtures. No scene or pixel comparison follows.",
+    "Capture diagnostics appear in local chat. Screenshots alone do not prove packet absence or zero diagnostic lines.",
+    "Physical-controller isolation remains unverified, as recorded in provenance."
+  ]
+}
