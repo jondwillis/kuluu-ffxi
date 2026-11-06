@@ -277,8 +277,8 @@
     },
     {
       "id": "gathering.field",
-      "evidence": "coverage: craft family names gathering as unverified. No canonical point interaction was identified in the scoped reports.",
-      "gate": "Identify original interactable logging, harvesting, mining or excavation point with suitable tools, then test each distinct interaction.",
+      "evidence": "Original October events bind five result messages at each of four named field point types. See docs/feature-census-gathering.json.",
+      "gate": "Capture ordinary tool input at an active point. Match the selected result, inventory change, motion and point lifecycle in both clients.",
       "questions": [
         "Approach and targeting",
         "Tool prerequisites and refusal",

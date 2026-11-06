@@ -290,12 +290,14 @@
       "id": "craft",
       "area": "Crafting, gathering and fishing",
       "native_implementation": "Fishing has a native state machine and multiple fresh canonical direction/recovery observations. Synthesis root is disabled.",
-      "recorded_evidence": "Empty crystal/history reference UI plus substantial but scoped fishing contract work.",
+      "recorded_evidence": "October Arrowwood Lumber synthesis and populated History, four original gathering result scripts, and scoped fishing direction and recovery evidence.",
       "evidence_paths": [
+        "docs/feature-census-gathering.json",
+        "docs/feature-census-october-synthesis.json",
         "docs/fishing-contract-audit.json",
         "artifacts/fidelity-survey-20261104/remaining-roots-reference/observable-spec.json"
       ],
-      "remaining": "Usable synthesis, recipes/success/failure, gathering and full fishing state/presentation acceptance.",
+      "remaining": "Additional recipes and synthesis failure, ordinary gathering attempts and successful fish landing. The October synthesis trial covers one lumber result.",
       "beads": [
         "kuluu-next-dwfc.2",
         "kuluu-next-7m8.9.13"

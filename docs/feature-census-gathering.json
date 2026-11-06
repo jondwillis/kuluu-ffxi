@@ -1,0 +1,112 @@
+{
+  "batch": "GATH1",
+  "observation_owner": "kuluu-next-f6s0",
+  "implementation_issue": "kuluu-next-7m8.13.2",
+  "identity": {
+    "game": "30261006_0",
+    "dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "point_proof": "artifacts/feature-census-gathering/point-bindings.json",
+    "point_proof_sha256": "3894363cf6aabebdb484abeb199d6536951fa6c7d7fb0f49db750a7f6bd474af",
+    "item_file_id": 73,
+    "item_file": "ROM/118/106.DAT",
+    "item_file_sha256": "72c1ce149a09aae8710d9fe2df4923948f4674e50f2a8309895ae4b97ede4a23"
+  },
+  "tools": {
+    "605": {
+      "name": "Pickaxe",
+      "encoded_record_sha256": "a7198b69a252f7b5a5db978601e51c589ca078c7e160dc7e971a72adb79e9a1a"
+    },
+    "1020": {
+      "name": "Sickle",
+      "encoded_record_sha256": "f5302e4dee16d84f25903f94577d5c24d3d8265a0e5b2c1f71f27f7ede28f950"
+    },
+    "1021": {
+      "name": "Hatchet",
+      "encoded_record_sha256": "43c5aba53c125a6ae1dbb49643a790a1cd80540328dbfdb75754896be872533e"
+    }
+  },
+  "points": [
+    {
+      "area": "Zeruhn Mines",
+      "zone": 172,
+      "target": "Mining Point",
+      "named_entity_count": 6,
+      "result_actor": 17481845,
+      "result_event": 165,
+      "tool_id": 605,
+      "messages": {
+        "nothing": 7377,
+        "yield": 7375,
+        "tool_break": 7374,
+        "yield_and_tool_break": 7376,
+        "full_inventory": 7378
+      }
+    },
+    {
+      "area": "Ghelsba Outpost",
+      "zone": 140,
+      "target": "Logging Point",
+      "named_entity_count": 4,
+      "result_actor": 17350975,
+      "result_event": 100,
+      "tool_id": 1021,
+      "messages": {
+        "nothing": 7772,
+        "yield": 7770,
+        "tool_break": 7769,
+        "yield_and_tool_break": 7771,
+        "full_inventory": 7773
+      }
+    },
+    {
+      "area": "West Sarutabaruta",
+      "zone": 115,
+      "target": "Harvesting Point",
+      "named_entity_count": 6,
+      "result_actor": 17248846,
+      "result_event": 901,
+      "tool_id": 1020,
+      "messages": {
+        "nothing": 7468,
+        "yield": 7466,
+        "tool_break": 7465,
+        "yield_and_tool_break": 7467,
+        "full_inventory": 7469
+      }
+    },
+    {
+      "area": "Tahrongi Canyon",
+      "zone": 117,
+      "target": "Excavation Point",
+      "named_entity_count": 6,
+      "result_actor": 17257055,
+      "result_event": 901,
+      "tool_id": 605,
+      "messages": {
+        "nothing": 7462,
+        "yield": 7460,
+        "tool_break": 7459,
+        "yield_and_tool_break": 7461,
+        "full_inventory": 7463
+      }
+    }
+  ],
+  "original_result_selection": "Full inventory takes precedence. Otherwise the presence of an item and the break flag independently select one of four messages. The excavation point in Tahrongi uses mining wording and the same Pickaxe as Zeruhn.",
+  "limits": "The named entities share a label; only the listed actor in each sample has the identified result event. The separate tool-hint text has no matching literal in these zone actor constant tables. Placement, approach, range, yield rates, breakage, inventory mutations, animations, point removal and respawn need field captures.",
+  "native_comparison": "The native /item command advertises a name and target. Its handler parses numeric container and slot. Native also has a separate NPC trade-confirmation route. Neither source path demonstrates a successful gathering attempt.",
+  "motion_provenance": "Native emote motion mappings still cite XIM in ffxi-vocab/src/emote_anim.rs and kuluu-render/src/scheduler_runtime.rs. Original point-result script evidence does not establish which motion plays. Track motion revalidation on kuluu-next-dwfc.4.",
+  "acceptance": [
+    "Use each listed zone with its named tool in main inventory. Locate an active point and record its actual entity identity. Capture interacting without a tool, then target it with the owned tool.",
+    "For a successful attempt, record command and target, request family, result text, inventory quantities before and after, tool motion and next point availability. Separate an ordinary attempt from any seeded server outcome.",
+    "Compare exact item and target identity, message branch and inventory delta. Sample depletion and respawn separately; set timestamp and positional tolerances before a timed trial."
+  ],
+  "item_command": {
+    "help": "October English command help 55687, row 46, specifies an item name and target. Ownership and usage restrictions apply.",
+    "exchange": "For a qualifying base-inventory item and an eligible NPC within range, send one item with the actual inventory slot, target ID/index and quantity one. This exchange uses 0x036 and bypasses ordinary item preparation. The Handover menu can offer multiple entries.",
+    "ordinary_use": "The normal use path sends 0x037. The October baseline accepted /item \"X-Potion\" <me> and completed preparation. See docs/casting-time-x-potion-observations.json.",
+    "native_case": "With that exact ordinary command, parse_use_item attempts to parse X-Potion as a numeric container and returns local bad-container feedback. This native result follows from the parser; a matched run is pending.",
+    "direct_original_proof": "artifacts/feature-census-gathering-command/proof.json",
+    "proof_sha256": "e4786906b22d1baba46015998d287c71466939f5797330800bb8d9683bf05058",
+    "gate": "Observe the command at an active field point before assigning its actual request and outcome to that fixture."
+  }
+}
