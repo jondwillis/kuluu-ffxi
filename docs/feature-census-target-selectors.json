@@ -1,0 +1,134 @@
+{
+  "scope": "October English command substitution dictionary, interactive selector comparisons, and a separate direct action resolver used by emotes.",
+  "source": {
+    "original": "30261006_0/FFXiMain.dll",
+    "sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "table_sha256": "072643fd8ae198fe9c4ec9def25145fd202a747b3795999f6da76465f991127b",
+    "original_text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "private_reproduction": "artifacts/feature-census-target-selectors/verify.py",
+    "proof_sha256": "dc42862aba45e092ed2b9f4e1ed4d053ad2405e45ce27bb399bc4472c106fa3a"
+  },
+  "coverage": {
+    "dictionary_entries": 45,
+    "target_related_entries": 28,
+    "other_entries": 17,
+    "separate_interactive_branches": 5,
+    "distinct_spellings_or_prefixes": 50,
+    "limit": "Bounded to these recognizers. Acceptance depends on the command, entity availability and surrounding state."
+  },
+  "target_substitutions": {
+    "current_and_self": [
+      "<t>",
+      "<me>"
+    ],
+    "roster_by_slot": [
+      "<p0>",
+      "<p1>",
+      "<p2>",
+      "<p3>",
+      "<p4>",
+      "<p5>",
+      "<a10>",
+      "<a11>",
+      "<a12>",
+      "<a13>",
+      "<a14>",
+      "<a15>",
+      "<a20>",
+      "<a21>",
+      "<a22>",
+      "<a23>",
+      "<a24>",
+      "<a25>"
+    ],
+    "slot_rule": "One shared lookup selects consecutive slots 0 through 17. Slot 0 and self use different lookup paths.",
+    "other_contextual_targets": [
+      "<r>",
+      "<bt>",
+      "<pet>",
+      "<scan>",
+      "<ht>",
+      "<lastst>",
+      "<ft>",
+      "<focust>"
+    ],
+    "direct_action_resolver": [
+      "<t>",
+      "<lastst>",
+      "<me>",
+      "<bt>",
+      "<pet>",
+      "<scan>",
+      "<ht>",
+      "<ft>"
+    ],
+    "conditional_results": [
+      "The direct action resolver uses separate current-target and self lookups.",
+      "The last-subtarget path checks stored identity before use. The scan path checks selection state and entity availability.",
+      "Other dictionary entries can produce substitution text. Their presence alone cannot establish a valid action recipient."
+    ]
+  },
+  "interactive": {
+    "tokens": [
+      "<st>",
+      "<stpc>",
+      "<stnpc>",
+      "<stpt>",
+      "<stal>"
+    ],
+    "observation": "The command scanner assigns each spelling a distinct selection mode and candidate filter before evaluating shared state gates.",
+    "unknowns": "Exact candidate membership, first highlight, cycling order, refusal, cancellation, last-selection update and persistence require interactive trials."
+  },
+  "other_substitutions": {
+    "tokens_or_prefixes": [
+      "<pethpp>",
+      "<petmpp>",
+      "<pettp>",
+      "<tp>",
+      "<hp>",
+      "<mp>",
+      "<hpp>",
+      "<mpp>",
+      "<job>",
+      "<mjob>",
+      "<sjob>",
+      "<pos>",
+      "<gatebreach>",
+      "<petra>",
+      "<fthpp>",
+      "<recast=",
+      "<rc="
+    ],
+    "evidence": "The two recast prefixes share a dispatch branch. Operand syntax and formatting remain open.",
+    "case": "The dictionary compares whole closed spellings byte-for-byte. Upstream normalization and user-visible case behavior remain unverified."
+  },
+  "runtime": {
+    "source": "docs/feature-census-october-cure.json",
+    "source_sha256": "2afb0ceb6c9522b6e464d75008ceae62dc319ea291cc7b147c262b5b5c810ad0",
+    "identity": "artifacts/feature-census-o4/identity.json",
+    "fixture": "Readability, WHM1, baseline settings, no addons. A stationary /magic \"Cure\" <me> reduced MP from 16 to 8.",
+    "limit": "The separately observed spell-menu targeting and cancellation cannot establish slash-command subtarget behavior."
+  },
+  "native_leads": {
+    "source": "kuluu/src/view_native/slash_commands.rs",
+    "available": "Native parsing recognizes the 18 roster slots, five interactive forms, self, current, battle target and pet.",
+    "unresolved": [
+      "<ft>",
+      "<ht>",
+      "<r>",
+      "<scan>",
+      "<lastst>",
+      "<focust>"
+    ],
+    "limit": "These six use the native explicitly unresolved path. Their visible baseline outcomes require matched fixtures."
+  },
+  "next_checks": [
+    "Use one populated party and two selectable entities. Record self, another party member, an empty slot and current target.",
+    "Run the same action with each interactive spelling. Record candidate identities, initial selection, cancel destination and accepted action count.",
+    "Test <lastst> before any selection, after accepting, after cancelling and after target departure.",
+    "Record exact spelling, uppercase variant, unknown token and missing entity in command and macro paths."
+  ],
+  "acceptance": "Require exact recipient identity, eligible candidate set, cursor destination, feedback text and accepted action count for each matched fixture. Cancel must match the reference count.",
+  "design": "Compose command parsing, targeting and action dispatch through baseline Bevy Plugins in a PluginGroup. Let targeting own pending selection and retained identities. Resolve before dispatch. Clear state on matched lifecycle transitions. Verify exclusive submission, optional UI omission and unrelated command behavior."
+}

@@ -1,0 +1,546 @@
+{
+  "schema_version": 1,
+  "batch": "English word-completion dictionary desk survey",
+  "bead": "kuluu-next-f6s0",
+  "related_beads": [
+    "kuluu-next-9kpq",
+    "kuluu-next-29v"
+  ],
+  "scope": "All grouped entries of the October English phrase dictionary.",
+  "exit_criteria": [
+    "Validate every group header and entry through exact end of file.",
+    "Identify original resource ownership, root counts, dynamic operands, duplicates and native key dispositions.",
+    "Separate file contents from observed availability and editing behavior."
+  ],
+  "version": "30261006_0",
+  "original_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+  "resource": {
+    "path": "build/game-installs/30261006_0/ROM/168/25.DAT",
+    "sha256": "da32340ebfdcf1f5df4f0352867cde7ce5bf9b38f2511e089be2658f2f8fb8d6",
+    "file_id": 55665
+  },
+  "resource_size": 36798,
+  "structure": "The file contains consecutive 76-byte group headers. Each declares a category label, entry count and payload length. Entry keys have type, language, group and index bytes.",
+  "validation": "Every group uses type 2 and language 2. Groups run from 1 through 42. Indices restart at 1 without holes. All lengths and CP932 terminators fit.",
+  "dictionary_counts": {
+    "groups": 42,
+    "entry_count": 2685,
+    "counts": {
+      "literal": 1254,
+      "one_space": 148,
+      "@J": 22,
+      "@A": 237,
+      "@C": 311,
+      "@Y": 713
+    },
+    "distinct_raw_values": 2444,
+    "raw_repeated_values": 88,
+    "duplicate_rows_including_first": 329
+  },
+  "original_lookup": "The original word-completion loader selects this resource by language. Its entry reader resolves hexadecimal @ operands and maintains separate sorted category storage.",
+  "dynamic_inputs": {
+    "families": {
+      "@A": "area name",
+      "@J": "job name",
+      "@C": "spell name",
+      "@Y": "action name"
+    },
+    "sources": {
+      "A": {
+        "path": "build/game-installs/30261006_0/ROM/165/84.DAT",
+        "sha256": "3e08ec7076a9d7f99abda2ceff63fd19885e4eb15bbe9e7f996ad23755accd80",
+        "file_id": 55465
+      },
+      "J": {
+        "path": "build/game-installs/30261006_0/ROM/165/86.DAT",
+        "sha256": "35dccaa74b08ada9b02fda92ad4a595f81cde32e0562bb6e6652ca697472d469",
+        "file_id": 55467
+      },
+      "C": {
+        "path": "build/game-installs/30261006_0/ROM/181/73.DAT",
+        "sha256": "de54143568c38b13112376b4d19638a6127136bffcfd089b9b4a79936ea2e534",
+        "file_id": 55702
+      },
+      "Y": {
+        "path": "build/game-installs/30261006_0/ROM/181/72.DAT",
+        "sha256": "8cdddf5a38b7393b9fc5e02672a10bca5f1eedec1a15764d18c80be811732e3c",
+        "file_id": 55701
+      }
+    },
+    "examples": {
+      "@J": {
+        "group": 16,
+        "entry": 1,
+        "raw": "@J6",
+        "ordinal": 6,
+        "joined": "Thief"
+      },
+      "@A": {
+        "group": 20,
+        "entry": 1,
+        "raw": "@A68",
+        "ordinal": 104,
+        "joined": "Jugner Forest"
+      },
+      "@C": {
+        "group": 27,
+        "entry": 1,
+        "raw": "@C2B",
+        "ordinal": 43,
+        "joined": "Protect"
+      },
+      "@Y": {
+        "group": 31,
+        "entry": 1,
+        "raw": "@Y223",
+        "ordinal": 547,
+        "joined": "Provoke"
+      }
+    },
+    "scope": "All 1,283 operands select nonempty original name rows. The original handler also recognizes M. This English file contains zero @M entries."
+  },
+  "groups": [
+    {
+      "id": 1,
+      "label": "Greetings",
+      "entries": 20,
+      "classes": {
+        "literal": 20
+      }
+    },
+    {
+      "id": 2,
+      "label": "Questions",
+      "entries": 12,
+      "classes": {
+        "literal": 12
+      }
+    },
+    {
+      "id": 3,
+      "label": "Answers",
+      "entries": 15,
+      "classes": {
+        "literal": 15
+      }
+    },
+    {
+      "id": 4,
+      "label": "Check",
+      "entries": 8,
+      "classes": {
+        "literal": 8
+      }
+    },
+    {
+      "id": 5,
+      "label": "Tactics",
+      "entries": 31,
+      "classes": {
+        "literal": 31
+      }
+    },
+    {
+      "id": 6,
+      "label": "Controller",
+      "entries": 19,
+      "classes": {
+        "one_space": 17,
+        "literal": 2
+      }
+    },
+    {
+      "id": 7,
+      "label": "Keyboard",
+      "entries": 20,
+      "classes": {
+        "one_space": 19,
+        "literal": 1
+      }
+    },
+    {
+      "id": 8,
+      "label": "Game Terms",
+      "entries": 207,
+      "classes": {
+        "literal": 191,
+        "one_space": 16
+      }
+    },
+    {
+      "id": 9,
+      "label": "Modes of Transport",
+      "entries": 3,
+      "classes": {
+        "literal": 3
+      }
+    },
+    {
+      "id": 10,
+      "label": "Races",
+      "entries": 7,
+      "classes": {
+        "literal": 7
+      }
+    },
+    {
+      "id": 11,
+      "label": "Settings & Setup",
+      "entries": 25,
+      "classes": {
+        "one_space": 4,
+        "literal": 21
+      }
+    },
+    {
+      "id": 12,
+      "label": "Titles",
+      "entries": 52,
+      "classes": {
+        "literal": 40,
+        "one_space": 12
+      }
+    },
+    {
+      "id": 13,
+      "label": "Text Commands",
+      "entries": 211,
+      "classes": {
+        "literal": 211
+      }
+    },
+    {
+      "id": 14,
+      "label": "Locations",
+      "entries": 19,
+      "classes": {
+        "literal": 19
+      }
+    },
+    {
+      "id": 15,
+      "label": "Groups",
+      "entries": 12,
+      "classes": {
+        "literal": 4,
+        "one_space": 8
+      }
+    },
+    {
+      "id": 16,
+      "label": "Jobs",
+      "entries": 22,
+      "classes": {
+        "@J": 22
+      }
+    },
+    {
+      "id": 17,
+      "label": "Time",
+      "entries": 52,
+      "classes": {
+        "literal": 51,
+        "one_space": 1
+      }
+    },
+    {
+      "id": 18,
+      "label": "Trade",
+      "entries": 11,
+      "classes": {
+        "literal": 11
+      }
+    },
+    {
+      "id": 19,
+      "label": "Organize",
+      "entries": 16,
+      "classes": {
+        "literal": 15,
+        "one_space": 1
+      }
+    },
+    {
+      "id": 20,
+      "label": "Place Names",
+      "entries": 226,
+      "classes": {
+        "@A": 208,
+        "one_space": 6,
+        "literal": 12
+      }
+    },
+    {
+      "id": 21,
+      "label": "Reasons",
+      "entries": 16,
+      "classes": {
+        "literal": 16
+      }
+    },
+    {
+      "id": 22,
+      "label": "Languages",
+      "entries": 22,
+      "classes": {
+        "literal": 22
+      }
+    },
+    {
+      "id": 23,
+      "label": "Online Status",
+      "entries": 5,
+      "classes": {
+        "one_space": 4,
+        "literal": 1
+      }
+    },
+    {
+      "id": 24,
+      "label": "Skills",
+      "entries": 41,
+      "classes": {
+        "literal": 41
+      }
+    },
+    {
+      "id": 25,
+      "label": "Shops",
+      "entries": 20,
+      "classes": {
+        "one_space": 12,
+        "literal": 8
+      }
+    },
+    {
+      "id": 26,
+      "label": "Fiends",
+      "entries": 25,
+      "classes": {
+        "literal": 25
+      }
+    },
+    {
+      "id": 27,
+      "label": "Spells",
+      "entries": 192,
+      "classes": {
+        "@C": 192
+      }
+    },
+    {
+      "id": 28,
+      "label": "Songs",
+      "entries": 30,
+      "classes": {
+        "literal": 30
+      }
+    },
+    {
+      "id": 29,
+      "label": "Equipment",
+      "entries": 77,
+      "classes": {
+        "literal": 53,
+        "one_space": 24
+      }
+    },
+    {
+      "id": 30,
+      "label": "General Terms",
+      "entries": 215,
+      "classes": {
+        "literal": 215
+      }
+    },
+    {
+      "id": 31,
+      "label": "Job Abilities",
+      "entries": 244,
+      "classes": {
+        "@Y": 243,
+        "literal": 1
+      }
+    },
+    {
+      "id": 32,
+      "label": "Job Traits",
+      "entries": 85,
+      "classes": {
+        "@Y": 84,
+        "literal": 1
+      }
+    },
+    {
+      "id": 33,
+      "label": "Weapon Skills",
+      "entries": 233,
+      "classes": {
+        "@Y": 233
+      }
+    },
+    {
+      "id": 34,
+      "label": "Ninjutsu",
+      "entries": 13,
+      "classes": {
+        "literal": 13
+      }
+    },
+    {
+      "id": 35,
+      "label": "Avatars",
+      "entries": 15,
+      "classes": {
+        "literal": 15
+      }
+    },
+    {
+      "id": 36,
+      "label": "Pet Commands",
+      "entries": 100,
+      "classes": {
+        "@Y": 100
+      }
+    },
+    {
+      "id": 37,
+      "label": "Equipment Area",
+      "entries": 16,
+      "classes": {
+        "literal": 16
+      }
+    },
+    {
+      "id": 38,
+      "label": "Blue Magic",
+      "entries": 119,
+      "classes": {
+        "@C": 119
+      }
+    },
+    {
+      "id": 39,
+      "label": "Place Names 2",
+      "entries": 93,
+      "classes": {
+        "literal": 46,
+        "@A": 29,
+        "one_space": 18
+      }
+    },
+    {
+      "id": 40,
+      "label": "Game Terms 2",
+      "entries": 70,
+      "classes": {
+        "literal": 64,
+        "one_space": 6
+      }
+    },
+    {
+      "id": 41,
+      "label": "Expansions",
+      "entries": 13,
+      "classes": {
+        "literal": 13
+      }
+    },
+    {
+      "id": 42,
+      "label": "Job Abilities2",
+      "entries": 53,
+      "classes": {
+        "@Y": 53
+      }
+    }
+  ],
+  "native_comparison": {
+    "source": {
+      "path": "target/idx-check/debug/build/ffxi-proto-6105ca4e55260147/out/autotranslate_table.rs",
+      "sha256": "f61858f6d8ad762f963f85cc4591067b6c4a0327c03ee53f3feba69472000a8b"
+    },
+    "method": "Compare exact four-byte dictionary keys. Join @ operands by hexadecimal ordinal against the four original English name tables before comparing text.",
+    "group_headers_exact": 42,
+    "entry_dispositions": {
+      "literal/equal": 1250,
+      "one_space/absent": 148,
+      "@J/equal": 22,
+      "@A/equal": 237,
+      "literal/different": 2,
+      "@C/equal": 311,
+      "literal/absent": 2,
+      "@Y/equal": 697,
+      "@Y/absent": 16
+    },
+    "missing_nonblank": {
+      "Songs": [
+        30
+      ],
+      "Weapon Skills": [
+        218,
+        233
+      ],
+      "Game Terms 2": [
+        70
+      ],
+      "weapon_skill_indices": "inclusive range"
+    },
+    "literal_differences": [
+      {
+        "group": 22,
+        "entry": 21,
+        "raw": "The Japanese Assist Channel is \"/assistj\".",
+        "resource_join": "The Japanese Assist Channel is \"/assistj\".",
+        "native": "The Japanese Assist Channel is \" / assistj \"."
+      },
+      {
+        "group": 22,
+        "entry": 22,
+        "raw": "The English Assist Channel is \"/assiste\".",
+        "resource_join": "The English Assist Channel is \"/assiste\".",
+        "native": "The English Assist Channel is \" / assiste \"."
+      }
+    ],
+    "other_native_keys_same_type_and_language": 0,
+    "scope": "This compares the existing generated lookup table. UI availability, filtering, input handling and cross-language message delivery require executable observations."
+  },
+  "command_group": "All 211 Text Commands entries match spellings in the independent October command manifest. Their dictionary rows document vocabulary only.",
+  "empty_or_hidden": "148 entries contain exactly one ASCII space. Whether a specific row is hidden, selectable or replaced at runtime remains open.",
+  "picker_evidence": {
+    "dated_observation_sources_searched": [
+      "docs/feature-census-macros.json",
+      "docs/feature-census-social.json",
+      "artifacts/feature-census-chat-input-desk/inventory.json"
+    ],
+    "unobserved": [
+      "Macro editor completion and cross-language availability.",
+      "Complete category ordering, eligibility and one-space entry treatment.",
+      "No-match fallback, dynamic spell insertion, and sent or received rendering."
+    ],
+    "bounded_next_check": "Identify two runtime positions beyond the file count and verify one dynamically resolved spell insertion.",
+    "october_runtime": "O13 on Readability showed 44 category positions. Greetings displayed 20 entries. Selecting Congratulations! inserted an unsent token. Prefix he produced 30 results.",
+    "interpretation": "The file supplies 42 groups. The source of the difference from 44 runtime positions remains unresolved."
+  },
+  "replay": [
+    "python3 artifacts/feature-census-phrase-dictionary/extract.py",
+    "reference/xi-on-anything/build/venv/bin/python artifacts/feature-census-phrase-dictionary/check_loader.py"
+  ],
+  "research": [
+    {
+      "path": "artifacts/feature-census-phrase-dictionary/details.json",
+      "sha256": "4a1025bcc8820266745960bb3f533e2282dca56e4670ebdb640c0078aa840895"
+    },
+    {
+      "path": "artifacts/feature-census-phrase-dictionary/loader.json",
+      "sha256": "5b0947621d95a0f355460104e8546660ebb81b6abeca290bd4ffee8e02603d1f"
+    }
+  ],
+  "cross_links": [
+    "docs/feature-census-commands.json",
+    "docs/feature-census-ability-names.json",
+    "docs/feature-census-macros.json",
+    "docs/build-input-provenance.json",
+    "docs/feature-census-october-phrase-picker.json"
+  ]
+}

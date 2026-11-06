@@ -479,7 +479,9 @@
     "docs/feature-census-target-panel.json",
     "docs/combat-vitals-observations.json",
     "docs/casting-time-x-potion-observations.json",
-    "docs/preparation-clock-october-samples.json"
+    "docs/preparation-clock-october-samples.json",
+    "docs/direct-command-native-comparison.json",
+    "docs/feature-census-october-phrase-picker.json"
   ],
   "discovery_registers": [
     "docs/feature-census-menu-data.json",
@@ -499,7 +501,9 @@
     "docs/feature-census-layout-witnesses-t2.json",
     "docs/spell-name-comparison.json",
     "docs/feature-census-ability-names.json",
-    "docs/feature-census-emotes.json"
+    "docs/feature-census-emotes.json",
+    "docs/feature-census-phrase-dictionary.json",
+    "docs/feature-census-target-selectors.json"
   ],
   "layout_witness_summary": {
     "sources": [
@@ -510,7 +514,8 @@
       "docs/feature-census-layout-witnesses-t2.json",
       "docs/feature-census-october-synthesis.json",
       "docs/feature-census-october-trust.json",
-      "docs/feature-census-october-first-objective.json"
+      "docs/feature-census-october-first-objective.json",
+      "docs/feature-census-october-phrase-picker.json"
     ],
     "archive_count": 13,
     "distinct_layout_names": 499,
@@ -548,7 +553,9 @@
       "equip",
       "evitem",
       "faqsub",
+      "fep",
       "fxfilter",
+      "inline",
       "inventor",
       "iuse",
       "loby2win",
@@ -602,7 +609,7 @@
       "shop",
       "statcom2"
     ],
-    "no_witness_from_these_sources": 415,
+    "no_witness_from_these_sources": 413,
     "limitation": "The 499 names span 13 physical archives. Captures witness names only. Multiple payloads, modal states and workflows can share a name.",
     "o6_diagnostic_exemplars": {
       "loby2win": "artifacts/feature-census-o6/01-highlight.json",
@@ -631,6 +638,10 @@
       "query": "artifacts/feature-census-o11/guide-dialogue.json",
       "rem4li2": "artifacts/feature-census-o11/request-explanation.json",
       "equip": "artifacts/feature-census-o11/completed-quests.json"
+    },
+    "o13_diagnostic_exemplars": {
+      "fep": "artifacts/feature-census-o13/cua-empty-tab.json",
+      "inline": "artifacts/feature-census-o13/cua-phrase.json"
     }
   },
   "gameplay_area_index": [
@@ -696,7 +707,8 @@
         "docs/feature-census-october-quest-pages.json",
         "docs/feature-census-october-addon-pages.json",
         "docs/feature-census-town-events.json",
-        "docs/feature-census-october-first-objective.json"
+        "docs/feature-census-october-first-objective.json",
+        "docs/direct-command-native-comparison.json"
       ],
       "example_open_gate": "Observe cancelling an active objective and completing a repeatable or multi-step objective."
     },
@@ -716,7 +728,9 @@
       "registers": [
         "docs/feature-census-social.json",
         "docs/feature-census-config.json",
-        "docs/feature-census-emotes.json"
+        "docs/feature-census-emotes.json",
+        "docs/feature-census-october-phrase-picker.json",
+        "docs/feature-census-phrase-dictionary.json"
       ],
       "example_open_gate": "Observe equipped Linkshell membership, populated result actions and non-ASCII input."
     },
@@ -773,7 +787,8 @@
       "title": "Macros and repeated-action controls",
       "registers": [
         "docs/feature-census-macros.json",
-        "docs/feature-census-bindings.json"
+        "docs/feature-census-bindings.json",
+        "docs/feature-census-target-selectors.json"
       ],
       "example_open_gate": "Execute multiple lines, substitutions and equipment sets with verified persistence."
     },
@@ -783,7 +798,8 @@
       "registers": [
         "docs/feature-census-navigation.json",
         "docs/feature-census-october-map.json",
-        "docs/feature-census-world.json"
+        "docs/feature-census-world.json",
+        "docs/direct-command-native-comparison.json"
       ],
       "example_open_gate": "Record a complete transport trip and a tracked Wide Scan target."
     },

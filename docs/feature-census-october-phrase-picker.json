@@ -1,0 +1,195 @@
+{
+  "batch": "O13 English Say composition and phrase picker",
+  "bead": "kuluu-next-f6s0.11",
+  "scope": "One stationary character, empty and he-prefixed drafts, first visible page only. No submitted message.",
+  "version": "30261006_0",
+  "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+  "reference_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+  "original_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+  "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2",
+  "fixture": "Readability (6), WAR1, Northern San d'Oria (231), login status 2.",
+  "evidence_root": "artifacts/feature-census-o13",
+  "manifests": {
+    "identity.json": "b04d008dc7b3c4d782653c697d8756d8a5a92e47f9f23a5314a453fa20f4a012",
+    "profile.json": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48",
+    "effective-settings.json": "7d2fe9a840dfecd2e5c303c3f76879b6c0203a7ca185c2dc7968ced0baf6b2ae",
+    "cleanup-verification.json": "f651b5a411ea1794946f5fd21a2135b1083efd3e1aea80145ba4484fcdffbd0b"
+  },
+  "method": "CUA keys came from the driver action record. Same-stem JSON is a subsequent read-only state sample. Its empty keys array records the sampling call.",
+  "steps": [
+    {
+      "stem": "idle",
+      "input": "initial sample",
+      "result": "World and recent chat lines.",
+      "menu": "",
+      "diagnostic_chat_input": "",
+      "frame_sha256": "9f48fbf39134d724cc9824c2f75263d5d890db0c80e104f97b57756066d7b26f",
+      "sample_sha256": "6bc6a96ba0181ccecc0d52b1ff238e6414b036bca7b8cafa76d5409cb92c544d"
+    },
+    {
+      "stem": "space-open",
+      "input": "PID-posted Space",
+      "result": "World remains visible.",
+      "menu": "",
+      "diagnostic_chat_input": "",
+      "frame_sha256": "e05c8856e5fd60f02fbdae18456c1fb49946f01519eeaba75b953662a2a8e81f",
+      "sample_sha256": "5649732fbbdb305bb4e2c620c925396f1cb2a21c114ba0cc8736fbb2d6a47deb"
+    },
+    {
+      "stem": "empty-tab",
+      "input": "PID-posted Tab",
+      "result": "World remains visible.",
+      "menu": "",
+      "diagnostic_chat_input": "",
+      "frame_sha256": "2cdf4200b8064b531026ad929f98e6ab39b74b8270678c1a6b6461167cb2b113",
+      "sample_sha256": "843f24759e39806abda098765d6c468132d50c9a4937b0df916a527e5712c7bb"
+    },
+    {
+      "stem": "cua-space",
+      "input": "CUA Space",
+      "result": "Empty Say draft with caret.",
+      "menu": "inline",
+      "diagnostic_chat_input": "",
+      "frame_sha256": "63b24fe84c60e3e38934cd295441fe51329edf3787a2b56dd1830214c6356527",
+      "sample_sha256": "d84e9a40e43c74992e7b87423642c857069bc4b2a218f2e5885eae3c8098fadf"
+    },
+    {
+      "stem": "completion-empty",
+      "input": "control Tab",
+      "result": "Empty Say draft remains visible.",
+      "menu": "inline",
+      "diagnostic_chat_input": "",
+      "frame_sha256": "54733315ab370c6960727fb0fba1a74f00184442a5592e89eefce22e5137e5a1",
+      "sample_sha256": "13a2105e39d8376b933075bbc2645cc8a62f3b351aadef78620138f63c0baa05"
+    },
+    {
+      "stem": "cua-empty-tab",
+      "input": "CUA Tab",
+      "result": "Category picker opens at lower left above the input. Category names appear inside brackets.",
+      "menu": "fep",
+      "diagnostic_chat_input": "",
+      "frame_sha256": "d96a4e70fdeac13d27869ac8c4bbb297845d41d846e05693c852f4f1b294ab90",
+      "sample_sha256": "7bbe9e592a75c12d06185bd41ad49365ce087ad68c4f9d029f6f6914f631ea66",
+      "counter": "1/44",
+      "visible_rows": [
+        "Greetings",
+        "Questions",
+        "Answers",
+        "Check",
+        "Tactics",
+        "Controller",
+        "Keyboard"
+      ],
+      "preview": "【Greetings】"
+    },
+    {
+      "stem": "cua-right",
+      "input": "CUA Right",
+      "result": "Same category rows, counter, highlight and preview.",
+      "menu": "fep",
+      "diagnostic_chat_input": "",
+      "frame_sha256": "86fb3dad8ec66561443eff60df8559a6c0334d144b9fe5bd82d2a6433c3226d7",
+      "sample_sha256": "7bbe9e592a75c12d06185bd41ad49365ce087ad68c4f9d029f6f6914f631ea66"
+    },
+    {
+      "stem": "cua-greetings",
+      "input": "CUA Return",
+      "result": "Greetings opens. The first phrase is highlighted and previewed in green.",
+      "menu": "fep",
+      "diagnostic_chat_input": "",
+      "frame_sha256": "245e7b33ad5d14bac94058dfd214e260d33babe0be7df35989c0a9f9a1c07bae",
+      "sample_sha256": "7bbe9e592a75c12d06185bd41ad49365ce087ad68c4f9d029f6f6914f631ea66",
+      "counter": "1/20",
+      "visible_rows": [
+        "All right!",
+        "Congratulations!",
+        "Excuse me...",
+        "Good bye.",
+        "Good evening!",
+        "Good job!",
+        "Good luck!"
+      ],
+      "preview": "All right!"
+    },
+    {
+      "stem": "cua-phrase",
+      "input": "CUA Down, Return",
+      "result": "Picker closes. The Say draft shows Congratulations! in blue with a trailing caret. Diagnostics wrap the token in braces.",
+      "menu": "inline",
+      "diagnostic_chat_input": "{Congratulations!}",
+      "frame_sha256": "a1f7921d59a00c9de90f746526eb55bab0ae32659362cf635ba1dd316913fa80",
+      "sample_sha256": "8b353f518014b0b4514a8b2372f81a1a3c82ac1554a9cbc26a8d12c6e0698bdd"
+    },
+    {
+      "stem": "cua-prefix",
+      "input": "CUA Escape, h, e, Tab",
+      "result": "The he prefix opens a result list. Head is highlighted. The green lower preview reads head.",
+      "menu": "fep",
+      "diagnostic_chat_input": "",
+      "frame_sha256": "00a2f1885d6df2823e1de9fcb42a16e345868a628fba27750368bb29b5d705d4",
+      "sample_sha256": "7bbe9e592a75c12d06185bd41ad49365ce087ad68c4f9d029f6f6914f631ea66",
+      "counter": "1/30",
+      "visible_rows": [
+        "Head",
+        "Head Butt",
+        "Headband",
+        "Heady Artifice",
+        "Heal!",
+        "Healer's Roll",
+        "Healing"
+      ],
+      "preview": "head"
+    },
+    {
+      "stem": "cua-cancel-prefix",
+      "input": "CUA Escape",
+      "result": "Picker closes to an empty Say draft.",
+      "menu": "inline",
+      "diagnostic_chat_input": "",
+      "frame_sha256": "fec4756ee15457ef8b88e0eb9254b53949870a44f70f3bbd89c10632cfaca2a7",
+      "sample_sha256": "d84e9a40e43c74992e7b87423642c857069bc4b2a218f2e5885eae3c8098fadf"
+    },
+    {
+      "stem": "cua-caret",
+      "input": "CUA h, e, Left, x",
+      "result": "Say draft reads hxe. The rendered caret sits between x and e.",
+      "menu": "inline",
+      "diagnostic_chat_input": "hxe",
+      "frame_sha256": "afd3b6023f6eecdb5345646d6eb9a6e499441b61501b7954d83398c9d46ed01c",
+      "sample_sha256": "830c560a52c159cf8c1131f882629d041e9575f98d692ef5a6da3422bd7403ce"
+    },
+    {
+      "stem": "cua-clear",
+      "input": "CUA Escape",
+      "result": "Say remains open with an empty draft.",
+      "menu": "inline",
+      "diagnostic_chat_input": "",
+      "frame_sha256": "8c5d296d8688fef2609fd08384be7562e1afb056f488b71f5efb96fb4847e47f",
+      "sample_sha256": "d84e9a40e43c74992e7b87423642c857069bc4b2a218f2e5885eae3c8098fadf"
+    },
+    {
+      "stem": "cua-world",
+      "input": "CUA Escape",
+      "result": "Inline composer closes and the world HUD remains.",
+      "menu": "",
+      "diagnostic_chat_input": "",
+      "frame_sha256": "d3804de445212103ff21255b57d55ffa29c49b4bd2191c4d99c0a07b01de1599",
+      "sample_sha256": "e6169f4cfe01ae686292c0aab0f40d4a0ded3dba075943457d318e7e16bfe68b"
+    }
+  ],
+  "chat_result": "All 14 retained chat-log samples contain the same five lines. No new message appeared.",
+  "dictionary": "docs/feature-census-phrase-dictionary.json counts 42 resource groups. The empty picker counter shows 44 positions; the identities and origins of the remaining positions require traversal.",
+  "limits": [
+    "Only the first seven rows were visible in each sampled list. The full root order, wrap behavior and prefix matching policy remain open.",
+    "The prefix-key sequence has one final sample. Intermediate editor states and exact timing remain unobserved.",
+    "Token submission, network encoding, receiving-client rendering, other languages, macro editing and paired native acceptance remain open.",
+    "Input-method differences apply to these attempts on the pinned host."
+  ],
+  "acceptance": [
+    "Use the same English baseline and fixture. Compare exact list counters, first seven labels, capitalization, punctuation and selected row.",
+    "Require exact menu, draft, insertion position and return destination after each sampled transition. Compare the colored preview separately from committed text.",
+    "Require zero newly logged messages. Verify single input ownership when moving between the world, editor and picker."
+  ],
+  "design": "Compose chat input, dictionary lookup and picker presentation through the baseline Bevy PluginGroup. Route input to one active owner. Commit a selected phrase to the draft before returning control. Clear composition on exit.",
+  "implementation_bead": "kuluu-next-3l5b"
+}

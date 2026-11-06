@@ -284,7 +284,7 @@
     "result": "All 15 sampled mission title resources have identical bytes. The October objective resource differs in 30 of 4088 records. The first tutorial objective record matches.",
     "scope": "Asset comparison only. Runtime eligibility, ordering, acceptance and award behavior require observed scenarios."
   },
-  "native": "Compare direct routes under f6s0.4. Root journal behavior and authoritative provider data have separate acceptance under zdd.26 and 5syp.",
+  "native": "The matched native trial refused /mission and /quest. See docs/direct-command-native-comparison.json and zdd.26. Root journal behavior and authoritative provider data have separate acceptance under zdd.26 and 5syp.",
   "october_followup": {
     "identity": "artifacts/feature-census-o3/identity.json",
     "effective_settings": "artifacts/feature-census-o3/effective-settings.json",

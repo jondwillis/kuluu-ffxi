@@ -405,5 +405,11 @@
   ],
   "native_scope": "PartyInteractionPlugin, ChatInputPlugin and menu or presentation plugins have separate ownership Beads. Source presence and a historical match cover only their documented branches.",
   "comparison": "Match exact entry, focus, navigation, name, role, result count, chat mode and content, and return state. Compare timing only with repeated matched trials.",
-  "bead_prefix": "kuluu-next-"
+  "bead_prefix": "kuluu-next-",
+  "october_phrase_composition": {
+    "scenario": "docs/feature-census-october-phrase-picker.json",
+    "dictionary": "docs/feature-census-phrase-dictionary.json",
+    "native_acceptance": "kuluu-next-3l5b",
+    "observed": "Ordinary Space opens Say. Tab opens categories or matches the current prefix. Confirm inserts one phrase into the draft. Two Escapes clear and close a nonempty editor."
+  }
 }
