@@ -1,0 +1,358 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.11",
+  "scope": "Original Commands Magic list construction, row-status styling and pre-target admission. Static research extends the qualified eight-category mapping.",
+  "status": "Root and contextual Magic construction contracts reviewed and qualified. Disabled styling, action permissions and unobserved runtime branches remain separately bounded.",
+  "identity": {
+    "game_version": "30261006_0",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_dll": {
+      "path": "build/game-installs/30261006_0/FFXiMain.dll",
+      "sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872"
+    },
+    "unpacked_original": {
+      "path": "build/reference-october/generated/FFXiMain.unpacked.dll",
+      "sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf"
+    },
+    "stock_reference_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "independent_current_hash_checks": "Installed DLL, unpacked original, and stock reference executable hashes were independently checked in this research session.",
+    "function_metadata": {
+      "path": "build/reference-october/meta/FFXiMain.2026-10-05.meta.json",
+      "sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+    },
+    "resources": [
+      {
+        "file_id": 55702,
+        "path": "build/game-installs/30261006_0/ROM/181/73.DAT",
+        "sha256": "de54143568c38b13112376b4d19638a6127136bffcfd089b9b4a79936ea2e534"
+      },
+      {
+        "file_id": 55734,
+        "path": "build/game-installs/30261006_0/ROM/181/75.DAT",
+        "sha256": "f45765bbdba6cadd296f3d1931f05f980a05b13f40910feb9fd72a12cf271fdf"
+      },
+      {
+        "file_id": 81,
+        "path": "build/game-installs/30261006_0/ROM/118/114.DAT",
+        "sha256": "cea25d834e122d1d4caa38a044cb4f68a4085129b7732edd6df19a02817d5d16"
+      }
+    ],
+    "VTABLE.DAT": {
+      "path": "build/game-installs/30261006_0/VTABLE.DAT",
+      "sha256": "58f2976f55f12a66e059f5672583e9820746ece8ef9e5f4e351ae9ca53dffde6"
+    },
+    "FTABLE.DAT": {
+      "path": "build/game-installs/30261006_0/FTABLE.DAT",
+      "sha256": "15e834b6a0b6f9dc8ed05bd476650c6466fd61faec3834f9956047b80cbce10a"
+    }
+  },
+  "authority": [
+    "Original named-menu descriptors, constructors, category callbacks, list builder, row renderer and Enter path were traced in the hash-checked original DLL.",
+    "Generated adapter comments locate candidates. Original instruction bytes and direct original DAT inspection establish the static findings.",
+    "No native implementation, community code or server table establishes original behavior."
+  ],
+  "root_route": {
+    "entry": "Commands Magic opens the named mgcmenu resource. Its original descriptor binds the traced eight-category callback.",
+    "categories_reference": "docs/magic-category-provider-observations.json",
+    "category_mapping": [
+      {
+        "label": "White Magic",
+        "discriminator": 1
+      },
+      {
+        "label": "Black Magic",
+        "discriminator": 2
+      },
+      {
+        "label": "Songs",
+        "discriminator": 5
+      },
+      {
+        "label": "Ninjutsu",
+        "discriminator": 4
+      },
+      {
+        "label": "Summoning",
+        "discriminator": 3
+      },
+      {
+        "label": "Blue Magic",
+        "discriminator": 6
+      },
+      {
+        "label": "Geomancy",
+        "discriminator": 7
+      },
+      {
+        "label": "Trust",
+        "discriminator": 8
+      }
+    ],
+    "ordinary_arguments": {
+      "category": "Selected category discriminator.",
+      "mode": "Browse with Sort Options.",
+      "excluded_categories": []
+    },
+    "mode_selection": "The category caller chooses browse mode when the original alternative actor-form predicate is false. Otherwise it selects filtered mode.",
+    "predicate": "The alternative branch tests a nonzero original actor-form indicator or main job code23. The indicator\u2019s broader meaning remains unqualified.",
+    "fixture_scope": "O4 shows Sort/Auto/Manual Options. The original builder opens that Options branch only in browse mode, corroborating this fixture\u2019s caller mode.",
+    "ordinary_inclusion": [
+      "Refresh the retained spell ordering from the available learned source.",
+      "Reject categories named by the caller\u2019s exclusion mask. The root mask excludes none.",
+      "Keep rows whose metadata category matches the selected category.",
+      "Browse mode bypasses the later job, level, Blue-set and special-family row filters."
+    ],
+    "not_inclusion_filters": [
+      "Current MP and spell recast do not remove ordinary root rows.",
+      "Current job, required level and Blue Magic setup do not remove ordinary browse rows.",
+      "No equipment slot, selected target, target distance or target relation is read by this root row-inclusion branch."
+    ],
+    "source_limits": "Unavailable learned-source refresh preserves cached ordering. This is not a specification to clear the list or manufacture received-empty data.",
+    "metadata_limit": "The builder requires original spell metadata. Missing metadata or text has no newly invented native fallback policy.",
+    "visibility_limit": "Membership and category matching qualify row construction in this mode. They do not establish enabled styling or action permission."
+  },
+  "context_routes": {
+    "binding": "The named playermo descriptor binds the shared contextual action dispatcher reviewed here.",
+    "magic": {
+      "category": "All categories.",
+      "mode": "Filtered, without Sort Options.",
+      "excluded_categories": [
+        "Trust"
+      ],
+      "construction": "Additional job, level and special-spell inclusion checks apply."
+    },
+    "trust": {
+      "category": "Trust only.",
+      "mode": "Filtered, without Sort Options.",
+      "excluded_categories": [],
+      "construction": "Additional job, level and special-spell inclusion checks apply."
+    },
+    "filtered_conditions": [
+      "The original job source must be available.",
+      "A per-job required-level check accepts the current main or subjob, with a supplementary main-job progression branch.",
+      "For spell IDs512..735, a current Blue Magic job and matching selected spell-set entry are required.",
+      "The reviewed source checks20 Blue Magic set entries from the applicable main or subjob source.",
+      "Two restriction flags additionally require primary job20 or primary job21."
+    ],
+    "distinction": "These filters belong to filtered construction. Copying them into ordinary root browse mode would remove rows that its builder retains.",
+    "other_internal_callers": "Another category-selection callback and direct helpers use filtered mode with other arguments. Their existence does not replace the named root route contract.",
+    "runtime_scope": "G1A self-context Trust supplies an empty-state example. Positive self-context or other-target lists remain unobserved."
+  },
+  "row_status_and_styling": {
+    "separate_owner": "The row renderer calls a separate self/spell status evaluator after row construction.",
+    "ordinary_rows": "A nonzero evaluator result changes an otherwise ordinary nonselected row to the disabled gray text color.",
+    "selected_exception": "Rows already using the selected pink color bypass that dim-color rewrite. Selection therefore remains visible even when activation is refused.",
+    "manual_exception": "Manual-order movement can apply its own orange highlight after status coloring. This does not grant action permission.",
+    "packed_original_colors": {
+      "ordinary": "80808080",
+      "disabled": "80404040",
+      "selected": "80803040",
+      "manual_moving": "80804020"
+    },
+    "color_limit": "These are original packed text colors. No final-opacity, alpha-composition or native pixel acceptance is inferred.",
+    "evaluator_inputs": [
+      "Original self actor action-state and one self restriction flag.",
+      "Job-source readiness, main/subjob identities and levels, and supplementary progression data.",
+      "Spell per-job required levels, restriction flags, category and job permission mask.",
+      "Active status-effect IDs, including cost and job-permission modifiers.",
+      "Current spell recast, current MP when its statistics source exists, and computed MP cost.",
+      "Blue Magic selected spell-set entries and spell-set change timer."
+    ],
+    "nonzero_results": [
+      {
+        "result": 1,
+        "condition": "Original spell metadata unavailable."
+      },
+      {
+        "result": 2,
+        "condition": "Job-source unavailable, job/level permission fails, or the exceptional Blue Magic effect condition fails."
+      },
+      {
+        "result": 3,
+        "condition": "Available current MP is below the computed spell MP cost."
+      },
+      {
+        "result": 4,
+        "condition": "Positive spell recast timer outside the Trust ID interval."
+      },
+      {
+        "result": 5,
+        "condition": "An ordinary Blue Magic spell is absent from the selected job spell-set slots."
+      },
+      {
+        "result": 6,
+        "condition": "The Blue Magic spell-set change timer is positive."
+      },
+      {
+        "result": 7,
+        "condition": "The original self restriction flag is set."
+      },
+      {
+        "result": 8,
+        "condition": "Self actor action-state equals5 or85."
+      },
+      {
+        "result": 9,
+        "condition": "Self actor action-state equals6."
+      },
+      {
+        "result": 10,
+        "condition": "Self actor action-state equals7 or33."
+      },
+      {
+        "result": 11,
+        "condition": "Self actor action-state equals47 or one of63..83."
+      },
+      {
+        "result": 12,
+        "condition": "Positive spell recast timer inside spell IDs896..1023."
+      }
+    ],
+    "blue_exception": "Spell IDs736..767 require active effect485 or505 in the reviewed status path. Exact effect names and general gameplay meaning are not inferred here.",
+    "state_namespace": "Actor action-state codes above are not status-effect IDs. Their enum labels remain unqualified in this handoff.",
+    "missing_stats": "The reviewed MP comparison is skipped if its self statistics accessor is absent. A zero result cannot prove every input is available or fresh.",
+    "targets": "This status evaluator does not validate a selected target\u2019s distance, relation, world position or server acceptance.",
+    "equipment": "No equipment inventory or equipment-slot lookup appears in the reviewed inclusion/status/cost helpers. Indirect gameplay modifiers and downstream casting remain unqualified."
+  },
+  "enter_and_action_boundary": {
+    "recheck": "Enter resolves the selected spell ID and reruns the same status evaluator before beginning target selection.",
+    "refusal": "A nonzero result selects a corresponding original refusal message and returns without starting target selection.",
+    "success": "A zero result proceeds to metadata-driven target-selection setup. Further target and casting checks remain separate.",
+    "permission_limit": "Present row, selected pink styling and a zero local status result do not establish universal cast permission or server acceptance."
+  },
+  "semantic_metadata_facts": [
+    {
+      "fact": "Spell identity and category discriminator",
+      "uses": [
+        "Root and contextual category filtering.",
+        "Retained spell ID selects original name/help and recast entry."
+      ]
+    },
+    {
+      "fact": "Per-job required levels and job restriction mask",
+      "uses": [
+        "Filtered-mode row inclusion.",
+        "Independent row-status check, including supplementary main-job progression conditions."
+      ]
+    },
+    {
+      "fact": "Spell restriction flags",
+      "uses": [
+        "Filtered mode requires primary job20 for one flag and primary job21 for another.",
+        "Row-status job permission also combines these flags with active effect conditions."
+      ]
+    },
+    {
+      "fact": "Base MP cost and MP-cost classification",
+      "uses": [
+        "Independent MP-cost calculation, including status-effect modifiers.",
+        "Compared with current MP when the corresponding self statistics are available."
+      ]
+    },
+    {
+      "fact": "Spell target specification",
+      "uses": [
+        "Used after a successful row-status check to begin target selection.",
+        "It does not filter ordinary root rows in the reviewed builder."
+      ]
+    }
+  ],
+  "bounded_metadata_examples": [
+    {
+      "spell_id": 1,
+      "name": "Cure",
+      "category": "White Magic",
+      "base_mp_cost": 8,
+      "required_levels_by_original_job_code": {
+        "3": 1,
+        "5": 3,
+        "7": 5,
+        "20": 5,
+        "23": 1
+      },
+      "scope": "Direct original metadata. WHM1 and base cost8 match O4; other jobs and levels are static facts, not live eligibility trials."
+    },
+    {
+      "spell_id": 513,
+      "name": "Venom Shell",
+      "category": "Blue Magic",
+      "required_level_for_job16": 42,
+      "base_mp_cost": 86,
+      "scope": "Static metadata only. Root inclusion and contextual set filtering remain distinct from its action checks."
+    }
+  ],
+  "bounded_static_models": [
+    {
+      "case": "ordinary_root_known_Cure_on_WAR1",
+      "included": true,
+      "row_status": "job unavailable",
+      "runtime_observed": false
+    },
+    {
+      "case": "context_known_Cure_on_WAR1",
+      "included": false,
+      "runtime_observed": false
+    },
+    {
+      "case": "context_general_magic_excludes_Trust",
+      "included": false,
+      "runtime_observed": false
+    },
+    {
+      "case": "root_White_excludes_Black_category",
+      "included": false,
+      "runtime_observed": false
+    },
+    {
+      "case": "root_unknown_spell_not_synthesized",
+      "included": false,
+      "runtime_observed": false
+    }
+  ],
+  "reused_executable_evidence": {
+    "G1A": "docs/magic-category-provider-observations.json records the September eight-category, empty White/Trust and self-context differences with their identities.",
+    "O4": "docs/feature-census-october-cure.json records the matching October route, Cure/help/cost8, target cancellation, cast and insufficient-MP refusal.",
+    "reviewed_frames": [
+      {
+        "path": "artifacts/feature-census-o4/03-magic.png",
+        "sha256": "abdef9c2441fa3f89b7dc15182f4acfa2286da510758dd0ad2b0e87dee7aec3e"
+      },
+      {
+        "path": "artifacts/feature-census-o4/04-white.png",
+        "sha256": "e982e10b910ecf62c8c224b684dad6f4d4ad81d60acb04573bb5658fac5adc90"
+      },
+      {
+        "path": "artifacts/feature-census-o4/12-refusal.png",
+        "sha256": "32ed932116772d707e373b06c12068ec752e7eb9e61272e1d298446e819c5944"
+      }
+    ],
+    "selected_refusal": "Fresh inspection of retained O4 frame12 confirms Cure stays pink at MP4 while chat says Not enough MP.",
+    "limits": "No new executable observation was made. No cross-job learned-spell list, positive contextual list or special actor-form menu was executed."
+  },
+  "validation": {
+    "path": "artifacts/root-magic-list-20261106/validation.json",
+    "sha256": "0d98e39f4d676d774c97f550084d2b77c3281e8b37e73bc1885d9fa48a6ef98c",
+    "checks": "Named root/context bindings, exact caller arguments, category/mask comparisons, bypass branch, selected-color exception and Enter recheck are instruction-checked.",
+    "models": "Five bounded inclusion models distinguish learned/category matching, contextual filtering and status. They are static derivations, not runtime observations.",
+    "metadata": "Original deobfuscation validated all1024 metadata IDs. Bounded semantic fields were extracted directly from the same identified DAT."
+  },
+  "research_manifest": {
+    "path": "artifacts/root-magic-list-20261106/evidence-manifest.json",
+    "sha256": "19fb2a1a5d80109250901a79921efc4141c6a2e6f1baa1f394d79ab1ff5769d0",
+    "boundary": "Guest addresses, layouts, raw disassembly and parsing models remain ignored. Canonical output describes semantic contracts only."
+  },
+  "implementation_boundary": {
+    "projection_owner": "A future independently selectable MagicMenuPlugin may consume the qualified root/category/list contract.",
+    "data_owners": "Existing session and original DAT adapters own authoritative learned, readiness, job, spell and status facts.",
+    "activation": "Keep the existing exclusive action dispatcher. Do not infer usable or castable from constructed rows or selected styling.",
+    "scope": "Ordinary root row projection can use its qualified browse-mode contract. Correct disabled and special/context modes require their separately identified inputs.",
+    "handoff": "Independent native implementation occurs in a later session after root review. No production changes occurred here."
+  },
+  "remaining": [
+    "Positive cross-job learned rows, disabled nonselected rows and Blue Magic setup behavior need matched executable qualification.",
+    "The alternative actor-form indicator\u2019s full semantics and runtime histories remain unqualified.",
+    "Exact job/status modifier policies require independent bounded implementation and acceptance; metadata alone is insufficient.",
+    "Positive contextual/other-target lists, equipment effects, target validity, casting, source-loss UI and lifecycle acceptance remain separate."
+  ],
+  "resource_ownership": "Static-only session. No client, build, account, database, USER, settings, runtime-output lease or Git operation occurred."
+}
