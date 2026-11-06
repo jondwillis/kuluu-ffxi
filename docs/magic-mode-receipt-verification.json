@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.18",
+  "classification": "Independent protocol/session receipt preservation from the reviewed semantic mode source contract. No new Magic route, mode inference or action permission.",
+  "specification": {
+    "path": "docs/root-magic-mode-observations.json",
+    "sha256": "01a42289ddcb05f0b8b72e517340da8b1e88af7a6e79e41ad4982642043c1411"
+  },
+  "contract": {
+    "LOGIN": "Optional complete self word from LOGIN, qualified by matching nonzero received actor identity. Emit after ZoneChanged invalidation. Truncation stays unknown; received zero is present.",
+    "CLISTATUS": "Independent optional main-job byte from the complete existing CLISTATUS decoder. Its event names the host-bound recipient; the packet has no actor ID.",
+    "native_lifetime": "Accept only matching bound nonzero actor during MapBootstrap/Zoning/InZone. Clear on new bootstrap/zoning, inactive stages, zone/context loss, disconnect, zero/self removal and actual actor/account replacement. Preserve repeated active stages and same-context account-zero replay.",
+    "policy_limit": "These conservative native freshness rules are explicit policy. Original clear/retain timing and special-form lifecycle remain unqualified.",
+    "publication": "Reducer dirty/full snapshot propagation includes receipt-only self removal. Wire projection retains both optional facts independently from legacy main_job and entity nameplate data.",
+    "protocol": "SceneSnapshot positional protocol57. JSON missing fields default unknown. Rebuild matching Postcard consumers together.",
+    "ownership": "Existing protocol decoders, session event folder/reducer and Snapshot ingestion owners. No new plugin, source selection policy, command sender or timer."
+  },
+  "checks": {
+    "manifest": "artifacts/magic-mode-receipt-20261106/checkpoint-1.json",
+    "committed_base": "044094d",
+    "tests_passed": {
+      "ffxi_proto": 304,
+      "native": 990,
+      "renderer": 2017,
+      "session": 718,
+      "snapshot": 28
+    },
+    "ignored": {
+      "renderer": 16,
+      "session": 1
+    },
+    "production_clippy": "All five packages lib/bins with native-window/debug-menu passed -D warnings.",
+    "native_build": "Passed native-window/debug-menu.",
+    "coverage": "Decoder boundaries, zero/high bits, genuine dispatch and wrong-self LOGIN ordering; independent job receipt; current-actor lifecycle and account-zero replay; first-zero/repeated publication; receipt-only removal; JSON/schema/current positional codec and wire projection.",
+    "comment_review": "Changed comments reviewed against docs/comment-policy.md; provenance and native-policy limits remain explicit."
+  },
+  "live": {
+    "case": "artifacts/magic-mode-receipt-20261106/native-magic-mode-receipt-v1",
+    "binary_sha256": "19feebc7efdda718906c726264f6a17524976420ba6d2566dc1e5d10b68f9cab",
+    "pid": 89291,
+    "snapshot_protocol": 57,
+    "muted": true,
+    "viewport_logical": [
+      1280,
+      720
+    ],
+    "capture_physical": [
+      2560,
+      1440
+    ],
+    "settings": "Baseline menu profile; October game; Minimum30FPS, UI1/render1. Effective settings and server image identities are sealed.",
+    "source_events": [
+      {
+        "type": "self_login_form_received",
+        "char_id": 6,
+        "form_word": 0,
+        "at": 5.826936041994486
+      },
+      {
+        "type": "self_login_form_received",
+        "char_id": 6,
+        "form_word": 0,
+        "at": 5.94724283303367
+      },
+      {
+        "type": "self_cli_status_main_job_received",
+        "char_id": 6,
+        "main_job": 1,
+        "at": 7.066757875028998
+      }
+    ],
+    "source_scope": "Genuine LOGIN form0 and independent CLISTATUS job1 reached the native raw event stream for character6. Adapter/reducer/codec behavior is tested; no live relay DTO claim.",
+    "ui_observations": "World, Commands, existing Mighty Strikes list, existing empty Magic list and cancellation remain unchanged. Root reviewed complete PNGs. No ability or spell was activated.",
+    "steps": 10,
+    "errors": 0,
+    "limits": "Ordinary WAR1 only. No nonordinary gameplay, original lifecycle equivalence or completed Magic/Abilities category parity."
+  },
+  "cleanup": {
+    "normal_exit": 0,
+    "exact_pid_absent": true,
+    "account_offline": true,
+    "database_tables_exactly_restored": 31,
+    "USER_files_exactly_restored": 38,
+    "errors": []
+  },
+  "evidence": {
+    "path": "artifacts/magic-mode-receipt-20261106/evidence-manifest.json",
+    "sha256": "155c1a4da69c6e1236a79f1078c3620b66990afe8ce9bca75792befcbf6f2d2c"
+  }
+}

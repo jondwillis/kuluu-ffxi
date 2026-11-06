@@ -77,6 +77,8 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         job_traits_known: s.job_traits_known.clone(),
         mounts_known: s.mounts_known.clone(),
         received_self_server_status: s.received_self_server_status,
+        received_self_login_form: s.received_self_login_form,
+        received_clistatus_main_job: s.received_clistatus_main_job,
         key_items: s.key_items.clone(),
         key_items_seen: s.key_items_seen.clone(),
         job_levels: s
@@ -2174,6 +2176,32 @@ mod tests {
                 reason: "fixture".into(),
             });
             assert_eq!(state_to_snapshot(&state).mounts_known, None);
+        }
+    }
+
+    #[test]
+    fn magic_mode_receipts_project_independently_from_legacy_main_job() {
+        for (form, job) in [
+            (None, None),
+            (Some(0), None),
+            (None, Some(0)),
+            (Some(31), Some(23)),
+            (Some(u16::MAX), Some(u8::MAX)),
+        ] {
+            let state = crate::state::SessionState {
+                received_self_login_form: form,
+                received_clistatus_main_job: job,
+                ..Default::default()
+            };
+            let snapshot = state_to_snapshot(&state);
+            assert_eq!(
+                (
+                    snapshot.received_self_login_form,
+                    snapshot.received_clistatus_main_job
+                ),
+                (form, job)
+            );
+            assert_eq!(snapshot.main_job, 0);
         }
     }
 }

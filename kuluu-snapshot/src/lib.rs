@@ -124,7 +124,8 @@ use serde::{Deserialize, Serialize};
 // v54: Learned-data receipt qualifiers and optional acquired traits.
 // v55: Optional genuine self status receipt, separate from legacy presentation status.
 // v56: Optional dedicated advertised MountID catalog.
-pub const PROTOCOL_VERSION: u32 = 56;
+// v57: Independent optional LOGIN self word and CLISTATUS main-job receipts.
+pub const PROTOCOL_VERSION: u32 = 57;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1156,6 +1157,15 @@ pub struct SceneSnapshot {
     /// Actor-scoped receipt, retained across same-character zoning, without current-use permission.
     #[serde(default)]
     pub mounts_known: Option<Vec<u8>>,
+
+    /// Genuine LOGIN self word within the native current-actor and zone receipt scope.
+    /// None is unknown; this is separate from entity nameplate flags and mode inference.
+    #[serde(default)]
+    pub received_self_login_form: Option<u16>,
+
+    /// Independent complete CLISTATUS main-job receipt, separate from JOB_INFO main_job.
+    #[serde(default)]
+    pub received_clistatus_main_job: Option<u8>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -2426,6 +2436,8 @@ mod tests {
             job_traits_known: None,
             received_self_server_status: None,
             mounts_known: None,
+            received_self_login_form: None,
+            received_clistatus_main_job: None,
             diagnostics: Diagnostics {
                 stage: Some(Stage::InZone),
                 blowfish_status: Some(BlowfishStatus::Accepted),
@@ -2699,7 +2711,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 56;
+        const VERSION: u32 = 57;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -3147,6 +3159,8 @@ mod tests {
             "job_traits_known",
             "received_self_server_status",
             "mounts_known",
+            "received_self_login_form",
+            "received_clistatus_main_job",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
@@ -3297,11 +3311,11 @@ mod tests {
             assert_eq!(old_json.weaponskills_known, [32]);
         }
         let bytes = postcard::to_allocvec(&SceneSnapshot::default()).unwrap();
-        assert_eq!(&bytes[bytes.len() - 5..], &[0, 0, 0, 0, 0]);
-        assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 5]).is_err());
+        assert_eq!(&bytes[bytes.len() - 7..], &[0, 0, 0, 0, 0, 0, 0]);
+        assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "000000000000000000000000000000001919000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     /// Postcard is positional, not self-describing: field ORDER and TYPES are
     /// the wire format. Any reorder/retype (and any append) changes these
@@ -3377,6 +3391,58 @@ mod tests {
         let bytes = postcard::to_allocvec(&SceneSnapshot::default()).unwrap();
         assert_eq!(bytes.last(), Some(&0));
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 1]).is_err());
+    }
+
+    #[test]
+    fn independent_magic_mode_receipts_round_trip_and_legacy_json_stays_unknown() {
+        for (form, job) in [
+            (None, None),
+            (Some(0), None),
+            (None, Some(0)),
+            (Some(31), Some(23)),
+            (Some(u16::MAX), Some(u8::MAX)),
+        ] {
+            let snapshot = SceneSnapshot {
+                received_self_login_form: form,
+                received_clistatus_main_job: job,
+                ..Default::default()
+            };
+            let bytes = postcard::to_allocvec(&snapshot).unwrap();
+            let decoded: SceneSnapshot = postcard::from_bytes(&bytes).unwrap();
+            assert_eq!(
+                (
+                    decoded.received_self_login_form,
+                    decoded.received_clistatus_main_job
+                ),
+                (form, job)
+            );
+            let mut json = serde_json::to_value(&snapshot).unwrap();
+            let decoded: SceneSnapshot = serde_json::from_value(json.clone()).unwrap();
+            assert_eq!(
+                (
+                    decoded.received_self_login_form,
+                    decoded.received_clistatus_main_job
+                ),
+                (form, job)
+            );
+            json.as_object_mut()
+                .unwrap()
+                .remove("received_self_login_form");
+            json.as_object_mut()
+                .unwrap()
+                .remove("received_clistatus_main_job");
+            let legacy: SceneSnapshot = serde_json::from_value(json).unwrap();
+            assert_eq!(
+                (
+                    legacy.received_self_login_form,
+                    legacy.received_clistatus_main_job
+                ),
+                (None, None)
+            );
+        }
+        let bytes = postcard::to_allocvec(&SceneSnapshot::default()).unwrap();
+        assert_eq!(&bytes[bytes.len() - 2..], &[0, 0]);
+        assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 2]).is_err());
     }
 }
 

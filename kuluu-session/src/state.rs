@@ -621,6 +621,15 @@ pub struct SessionState {
     #[serde(default)]
     pub received_self_server_status: Option<u8>,
 
+    /// Genuine LOGIN self word within the conservatively retained current actor and zone receipt scope.
+    /// None is unknown; this does not infer a Magic mode or permission.
+    #[serde(default)]
+    pub received_self_login_form: Option<u16>,
+
+    /// Independent complete CLISTATUS main-job receipt; JOB_INFO does not populate this fact.
+    #[serde(default)]
+    pub received_clistatus_main_job: Option<u8>,
+
     /// 0x037's `mount_id`, paired with `self_server_status`: which mount we are on,
     /// while that byte says we are on one at all.
     #[serde(default)]
@@ -1698,6 +1707,14 @@ impl SessionState {
         changed
     }
 
+    fn clear_magic_mode_receipts(&mut self) -> bool {
+        let changed = self.received_self_login_form.is_some()
+            || self.received_clistatus_main_job.is_some();
+        self.received_self_login_form = None;
+        self.received_clistatus_main_job = None;
+        changed
+    }
+
     fn clear_learned_receipts(&mut self) -> bool {
         let changed = self.spells_known_received
             || self.command_data_received
@@ -1731,6 +1748,9 @@ impl SessionState {
                     self.clear_learned_receipts();
                     self.received_self_server_status = None;
                 }
+                if !same_character || replaced_account || self.zone_id != Some(*zone_id) {
+                    self.clear_magic_mode_receipts();
+                }
                 // Same-character snapshot notifications use account zero and preserve known ownership.
                 self.account_id = if same_character && *account_id == 0 {
                     self.account_id.filter(|id| *id != 0)
@@ -1760,6 +1780,7 @@ impl SessionState {
                     && matches!(stage, Stage::MapBootstrap | Stage::Zoning));
                 let status_cleared =
                     clears_status && self.received_self_server_status.take().is_some();
+                let mode_receipts_cleared = clears_status && self.clear_magic_mode_receipts();
                 // Bootstrap attributes can precede InZone; repeated stage notifications preserve their readiness.
                 let clears_vitals = !matches!(stage, Stage::InZone)
                     && (self.stage != *stage
@@ -1768,6 +1789,7 @@ impl SessionState {
                     || self.diagnostics.stage != Some(*stage)
                     || learned_cleared
                     || status_cleared
+                    || mode_receipts_cleared
                     || (clears_vitals && self.self_vitals_ready);
                 if clears_vitals {
                     self.self_vitals_ready = false;
@@ -1828,6 +1850,7 @@ impl SessionState {
                 self.self_casting = None;
                 self.self_server_status = 0;
                 self.received_self_server_status = None;
+                self.clear_magic_mode_receipts();
                 self.cs_mount_armed = false;
                 self.clear_zone_scoped_interactions();
 
@@ -2076,10 +2099,14 @@ impl SessionState {
             }
             AgentEvent::EntityRemoved { id } => {
                 let readiness_changed = self.char_id == Some(*id)
-                    && (self.self_vitals_ready || self.received_self_server_status.is_some());
+                    && (self.self_vitals_ready
+                        || self.received_self_server_status.is_some()
+                        || self.received_self_login_form.is_some()
+                        || self.received_clistatus_main_job.is_some());
                 if self.char_id == Some(*id) {
                     self.self_vitals_ready = false;
                     self.received_self_server_status = None;
+                    self.clear_magic_mode_receipts();
                 }
                 let before = self.entities.len();
                 self.entities.retain(|e| e.id != *id);
@@ -2205,7 +2232,9 @@ impl SessionState {
             AgentEvent::Disconnected { .. } => {
                 let cleared = self.clear_zone_scoped_interactions();
                 let learned_cleared = self.clear_learned_receipts();
+                let mode_receipts_cleared = self.clear_magic_mode_receipts();
                 let changed = learned_cleared
+                    || mode_receipts_cleared
                     || self.received_self_server_status.is_some()
                     || self.self_vitals_ready
                     || self.stage != Stage::Disconnected
@@ -2887,6 +2916,34 @@ impl SessionState {
                 // refuses SHOP_BUY while InEvent. `ShopClosed` owns its close.
                 let changed = self.dialog.is_some();
                 self.dialog = None;
+                changed
+            }
+            AgentEvent::SelfLoginFormReceived { char_id, form_word } => {
+                if *char_id == 0
+                    || self.char_id != Some(*char_id)
+                    || !matches!(
+                        self.stage,
+                        Stage::MapBootstrap | Stage::Zoning | Stage::InZone
+                    )
+                {
+                    return false;
+                }
+                let changed = self.received_self_login_form != Some(*form_word);
+                self.received_self_login_form = Some(*form_word);
+                changed
+            }
+            AgentEvent::SelfCliStatusMainJobReceived { char_id, main_job } => {
+                if *char_id == 0
+                    || self.char_id != Some(*char_id)
+                    || !matches!(
+                        self.stage,
+                        Stage::MapBootstrap | Stage::Zoning | Stage::InZone
+                    )
+                {
+                    return false;
+                }
+                let changed = self.received_clistatus_main_job != Some(*main_job);
+                self.received_clistatus_main_job = Some(*main_job);
                 changed
             }
             AgentEvent::SelfServerStatus { status, mount_id } => {
@@ -3614,6 +3671,16 @@ pub enum AgentEvent {
         phase: Option<u8>,
     },
 
+    /// Genuine LOGIN word with its received actor identity.
+    SelfLoginFormReceived {
+        char_id: u32,
+        form_word: u16,
+    },
+    /// CLISTATUS has no actor ID; char_id is the host-bound recipient identity.
+    SelfCliStatusMainJobReceived {
+        char_id: u32,
+        main_job: u8,
+    },
     /// The whole 0x037 animation byte for self (`ANIMATION_*` in
     /// vendor/server/data/enums/animation.yaml). The server owns this — it
     /// starts and ends resting on its own (damage, status effects) — so the

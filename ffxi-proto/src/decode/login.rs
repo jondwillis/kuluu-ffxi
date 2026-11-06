@@ -76,6 +76,10 @@ pub struct ServerLogin {
     pub act_index: u16,
     pub zone_no: u16,
 
+    /// Complete LOGIN IsMonstrosity word; None when this optional field is truncated.
+    /// This is distinct from CHAR_PC nameplate flags.
+    pub self_login_form: Option<u16>,
+
     pub game_time: Option<u32>,
 
     pub pos_head: PosHead,
@@ -237,6 +241,8 @@ impl ServerLogin {
 
     pub(crate) const SUB_AREA_OFFSET: usize = 0x5C;
 
+    pub const SELF_LOGIN_FORM_OFFSET: usize = 0x7A;
+
     pub(crate) const EVENT_NUM_OFFSET: usize = 0x5E;
     pub(crate) const EVENT_PARA_OFFSET: usize = 0x60;
     pub(crate) const EVENT_MODE_OFFSET: usize = 0x62;
@@ -342,6 +348,9 @@ impl ServerLogin {
             unique_no: pos_head.unique_no,
             act_index: pos_head.act_index,
             zone_no: zone_u32 as u16,
+            self_login_form: body
+                .get(Self::SELF_LOGIN_FORM_OFFSET..Self::SELF_LOGIN_FORM_OFFSET + 2)
+                .map(|bytes| u16::from_le_bytes([bytes[0], bytes[1]])),
             game_time,
             pos_head,
             music_num,
@@ -433,6 +442,11 @@ pin_s2c_offset!(
     ServerLogin::WEATHER_OFFSET_TIME_OFFSET,
     lsb::WEATHER_OFFSET_TIME,
     "GP_SERV_COMMAND_LOGIN.WeatherOffsetTime"
+);
+pin_s2c_offset!(
+    ServerLogin::SELF_LOGIN_FORM_OFFSET,
+    lsb::IS_MONSTROSITY,
+    "GP_SERV_COMMAND_LOGIN.IsMonstrosity"
 );
 pin_s2c_offset!(
     ServerLogin::DEAD_COUNTER_OFFSET,
@@ -892,5 +906,36 @@ mod voyage_tests {
         body[START..START + 4].fill(0);
         assert_eq!(ZoneInVoyage::decode(&body), None);
         assert_eq!(ZoneInVoyage::decode(&[0; FULL]), None);
+    }
+}
+
+#[cfg(test)]
+mod self_login_form_tests {
+    use super::*;
+
+    #[test]
+    fn login_form_optional_word_preserves_zero_high_bits_and_boundary() {
+        for form_word in [0u16, 1, 31, 0x8000, u16::MAX] {
+            let mut body = vec![0; ServerLogin::SELF_LOGIN_FORM_OFFSET + 2];
+            body[ServerLogin::SELF_LOGIN_FORM_OFFSET..].copy_from_slice(&form_word.to_le_bytes());
+            assert_eq!(
+                ServerLogin::decode(&body).unwrap().self_login_form,
+                Some(form_word)
+            );
+            body.extend([0xAA; 4]);
+            assert_eq!(
+                ServerLogin::decode(&body).unwrap().self_login_form,
+                Some(form_word)
+            );
+        }
+        for len in ServerLogin::SIZE..ServerLogin::SELF_LOGIN_FORM_OFFSET + 2 {
+            let body = vec![0xFF; len];
+            assert_eq!(ServerLogin::decode(&body).unwrap().self_login_form, None);
+        }
+        for len in 0..ServerLogin::SIZE {
+            assert!(
+                matches!(ServerLogin::decode(&vec![0; len]), Err(DecodeError::Truncated(ServerLogin::SIZE, got)) if got == len)
+            );
+        }
     }
 }

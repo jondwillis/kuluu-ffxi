@@ -1069,6 +1069,15 @@ fn handle_sub_packet(
                     mog_zone_flag: mog.mog_zone_flag,
                 });
 
+                if login.unique_no != 0 && login.unique_no == self_char_id {
+                    if let Some(form_word) = login.self_login_form {
+                        let _ = event_tx.send(AgentEvent::SelfLoginFormReceived {
+                            char_id: login.unique_no,
+                            form_word,
+                        });
+                    }
+                }
+
                 if let Some(v) = login.voyage {
                     let _ = event_tx.send(AgentEvent::VoyageSynced {
                         voyage: kuluu_snapshot::Voyage {
@@ -1766,6 +1775,12 @@ fn handle_sub_packet(
             if let Ok(cs) =
                 decode::CliStatus::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
             {
+                if self_char_id != 0 {
+                    let _ = event_tx.send(AgentEvent::SelfCliStatusMainJobReceived {
+                        char_id: self_char_id,
+                        main_job: cs.mjob_no,
+                    });
+                }
                 let _ = event_tx.send(AgentEvent::CharStatsUpdated {
                     stats: crate::state::CharStatsRaw {
                         hp_max: cs.hp_max,
@@ -5673,12 +5688,15 @@ pub async fn run_event_folder(
         state_tx.send_if_modified(|s| {
             let vitals_ready = s.self_vitals_ready;
             let status_receipt = s.received_self_server_status;
+            let mode_receipts = (s.received_self_login_form, s.received_clistatus_main_job);
             let changed = s.apply_event(&event);
             if changed {
                 // Self removal can clear scalar receipts and readiness, which an entity delta cannot represent.
                 let other_changed = !entity_only
                     || vitals_ready != s.self_vitals_ready
-                    || status_receipt != s.received_self_server_status;
+                    || status_receipt != s.received_self_server_status
+                    || mode_receipts
+                        != (s.received_self_login_form, s.received_clistatus_main_job);
                 let (upserts, removals) = s.take_pending_entities();
                 if !upserts.is_empty() || !removals.is_empty() || other_changed {
                     let _ = changes_tx.send(crate::state::EntityChanges {

@@ -745,3 +745,22 @@ mod char_status_tests {
         assert_eq!(CharStatus::decode(&body).unwrap().allegiance, 9);
     }
 }
+
+#[cfg(test)]
+mod received_main_job_tests {
+    use super::*;
+
+    #[test]
+    fn clistatus_main_job_requires_complete_stat_block_and_preserves_every_byte() {
+        for main_job in [0, 1, 23, 255] {
+            let mut body = vec![0; CliStatus::NEEDED];
+            body[CliStatus::MJOB_NO_OFFSET] = main_job;
+            assert_eq!(CliStatus::decode(&body).unwrap().mjob_no, main_job);
+            body.extend([0xAA; 2]);
+            assert_eq!(CliStatus::decode(&body).unwrap().mjob_no, main_job);
+        }
+        for len in 0..CliStatus::NEEDED {
+            assert!(CliStatus::decode(&vec![0; len]).is_err());
+        }
+    }
+}

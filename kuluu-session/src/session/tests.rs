@@ -114,6 +114,15 @@ fn sub_packet_events_with_names(
     body: &[u8],
     names: &ffxi_dat::autotranslate_names::InstalledNames,
 ) -> Vec<AgentEvent> {
+    sub_packet_events_for_actor(opcode, body, names, 0)
+}
+
+fn sub_packet_events_for_actor(
+    opcode: u16,
+    body: &[u8],
+    names: &ffxi_dat::autotranslate_names::InstalledNames,
+    self_char_id: u32,
+) -> Vec<AgentEvent> {
     let (tx, mut rx) = crate::event_bus::EventSender::channel(64);
     handle_sub_packet(
         &framing::SubPacket {
@@ -124,7 +133,7 @@ fn sub_packet_events_with_names(
         &tx,
         &mut Vec::new(),
         &mut crate::event_dialog::CutsceneScope::default(),
-        0,
+        self_char_id,
         "Tester",
         &mut None,
         &mut std::collections::HashMap::new(),
@@ -5997,5 +6006,161 @@ async fn mount_packet_folder_publishes_first_empty_and_complete_replacements_onl
         }
         assert!(changes_rx.try_recv().is_err());
         assert_eq!(state_rx.borrow().mounts_known, Some(expected));
+    }
+}
+
+#[test]
+fn login_form_dispatch_is_optional_self_qualified_and_follows_zone_invalidation() {
+    use crate::state::{SessionState, Stage};
+    use ffxi_proto::{decode::ServerLogin, map::s2c};
+    let names = ffxi_dat::autotranslate_names::InstalledNames::default();
+    for (received_actor, recipient) in [(7, 7), (8, 7), (0, 7), (7, 0)] {
+        for form_word in [0u16, 31, 0x8000, u16::MAX] {
+            let mut body = login_fixture_body(received_actor, [0.0; 3]);
+            body.resize(ServerLogin::SELF_LOGIN_FORM_OFFSET + 2, 0);
+            body[ServerLogin::SELF_LOGIN_FORM_OFFSET..].copy_from_slice(&form_word.to_le_bytes());
+            let events = sub_packet_events_for_actor(s2c::LOGIN, &body, &names, recipient);
+            let receipt = events
+                .iter()
+                .position(|event| matches!(event, AgentEvent::SelfLoginFormReceived { .. }));
+            if received_actor == 7 && recipient == 7 {
+                let receipt = receipt.expect("matching LOGIN must publish genuine form");
+                let zone = events
+                    .iter()
+                    .position(|event| matches!(event, AgentEvent::ZoneChanged { .. }))
+                    .unwrap();
+                assert!(zone < receipt);
+                let mut state = SessionState {
+                    char_id: Some(7),
+                    stage: Stage::InZone,
+                    received_self_login_form: Some(1),
+                    received_clistatus_main_job: Some(23),
+                    ..Default::default()
+                };
+                for event in events {
+                    state.apply_event(&event);
+                }
+                assert_eq!(state.received_self_login_form, Some(form_word));
+                assert_eq!(state.received_clistatus_main_job, None);
+            } else {
+                assert_eq!(receipt, None);
+            }
+            body.pop();
+            assert!(
+                !sub_packet_events_for_actor(s2c::LOGIN, &body, &names, recipient)
+                    .iter()
+                    .any(|event| matches!(event, AgentEvent::SelfLoginFormReceived { .. }))
+            );
+        }
+    }
+}
+
+#[tokio::test]
+async fn complete_clistatus_job_zero_publishes_without_manufacturing_login_form() {
+    use crate::state::{SessionState, Stage};
+    use ffxi_proto::map::s2c;
+    let names = ffxi_dat::autotranslate_names::InstalledNames::default();
+    for len in 0..82 {
+        assert!(
+            !sub_packet_events_for_actor(s2c::CLISTATUS, &vec![0; len], &names, 7)
+                .iter()
+                .any(|event| matches!(event, AgentEvent::SelfCliStatusMainJobReceived { .. }))
+        );
+    }
+    assert!(
+        !sub_packet_events_for_actor(s2c::CLISTATUS, &[0; 82], &names, 0)
+            .iter()
+            .any(|event| matches!(event, AgentEvent::SelfCliStatusMainJobReceived { .. }))
+    );
+    let mut positive = [0; 82];
+    positive[8] = 23;
+    let events = sub_packet_events_for_actor(s2c::CLISTATUS, &positive, &names, 7);
+    assert!(events.iter().any(|event| matches!(
+        event,
+        AgentEvent::SelfCliStatusMainJobReceived {
+            char_id: 7,
+            main_job: 23
+        }
+    )));
+    for previous in [None, Some(0)] {
+        let initial = SessionState {
+            char_id: Some(7),
+            stage: Stage::InZone,
+            char_stats: Some(Default::default()),
+            received_clistatus_main_job: previous,
+            ..Default::default()
+        };
+        let (state_tx, state_rx) = tokio::sync::watch::channel(initial);
+        let (events_tx, _observer) = EventSender::channel(1);
+        let fold_rx = events_tx.subscribe_fold();
+        let (changes_tx, mut changes_rx) = mpsc::unbounded_channel();
+        for event in sub_packet_events_for_actor(s2c::CLISTATUS, &[0; 82], &names, 7) {
+            events_tx.send(event).unwrap();
+        }
+        drop(events_tx);
+        run_event_folder(fold_rx, state_tx, changes_tx).await;
+        if previous.is_none() {
+            let batch = changes_rx
+                .try_recv()
+                .expect("first genuine zero job must publish");
+            assert!(batch.other_changed && batch.upserts.is_empty() && batch.removals.is_empty());
+        }
+        assert!(changes_rx.try_recv().is_err());
+        assert_eq!(state_rx.borrow().received_clistatus_main_job, Some(0));
+        assert_eq!(state_rx.borrow().received_self_login_form, None);
+    }
+}
+
+#[tokio::test]
+async fn event_folder_publishes_mode_receipt_only_self_removal() {
+    use crate::state::{SessionState, Stage};
+    for (form, job) in [(Some(0), None), (None, Some(0)), (Some(31), Some(23))] {
+        for removed in [7, 8] {
+            let initial = SessionState {
+                char_id: Some(7),
+                stage: Stage::InZone,
+                received_self_login_form: form,
+                received_clistatus_main_job: job,
+                ..Default::default()
+            };
+            assert!(
+                !initial.self_vitals_ready
+                    && initial.received_self_server_status.is_none()
+                    && initial.entities.is_empty()
+            );
+            let (state_tx, state_rx) = tokio::sync::watch::channel(initial);
+            let (events_tx, _observer) = EventSender::channel(1);
+            let fold_rx = events_tx.subscribe_fold();
+            let (changes_tx, mut changes_rx) = mpsc::unbounded_channel();
+            events_tx
+                .send(AgentEvent::EntityRemoved { id: removed })
+                .unwrap();
+            drop(events_tx);
+            run_event_folder(fold_rx, state_tx, changes_tx).await;
+            if removed == 7 {
+                let batch = changes_rx
+                    .try_recv()
+                    .expect("mode receipt clear must publish");
+                assert!(
+                    batch.other_changed && batch.upserts.is_empty() && batch.removals.is_empty()
+                );
+                assert_eq!(
+                    (
+                        state_rx.borrow().received_self_login_form,
+                        state_rx.borrow().received_clistatus_main_job
+                    ),
+                    (None, None)
+                );
+            } else {
+                assert_eq!(
+                    (
+                        state_rx.borrow().received_self_login_form,
+                        state_rx.borrow().received_clistatus_main_job
+                    ),
+                    (form, job)
+                );
+            }
+            assert!(changes_rx.try_recv().is_err());
+        }
     }
 }

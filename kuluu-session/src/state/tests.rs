@@ -2811,6 +2811,8 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::FishHookedSize { .. } => (),
         AgentEvent::FishingServerPhase { .. } => (),
         AgentEvent::SelfServerStatus { .. } => (),
+        AgentEvent::SelfLoginFormReceived { .. } => (),
+        AgentEvent::SelfCliStatusMainJobReceived { .. } => (),
         AgentEvent::CsMountArmed { .. } => (),
         AgentEvent::FishingPhaseChanged { .. } => (),
         AgentEvent::FishingProgress { .. } => (),
@@ -4178,4 +4180,251 @@ fn mount_catalog_is_not_manufactured_by_current_mount_or_legacy_json() {
     let event: AgentEvent = serde_json::from_value(serde_json::to_value(event).unwrap()).unwrap();
     assert!(state.apply_event(&event));
     assert_eq!(state.mounts_known, Some(vec![0, 63]));
+}
+
+fn magic_receipt_state() -> SessionState {
+    SessionState {
+        char_id: Some(7),
+        account_id: Some(1),
+        zone_id: Some(100),
+        stage: Stage::InZone,
+        ..Default::default()
+    }
+}
+
+#[test]
+fn magic_source_receipts_are_independent_qualified_and_zero_is_dirty_once() {
+    for stage in [
+        Stage::Idle,
+        Stage::Authenticating,
+        Stage::LobbyHandshake,
+        Stage::Disconnected,
+        Stage::MapBootstrap,
+        Stage::Zoning,
+        Stage::InZone,
+    ] {
+        for bound in [None, Some(0), Some(7), Some(8)] {
+            let mut state = SessionState {
+                char_id: bound,
+                stage,
+                ..Default::default()
+            };
+            let qualified = bound == Some(7)
+                && matches!(stage, Stage::MapBootstrap | Stage::Zoning | Stage::InZone);
+            let form = AgentEvent::SelfLoginFormReceived {
+                char_id: 7,
+                form_word: 0,
+            };
+            assert_eq!(state.apply_event(&form), qualified);
+            assert_eq!(state.received_self_login_form, qualified.then_some(0));
+            assert_eq!(state.received_clistatus_main_job, None);
+            assert!(!state.apply_event(&form));
+            let job = AgentEvent::SelfCliStatusMainJobReceived {
+                char_id: 7,
+                main_job: 0,
+            };
+            assert_eq!(state.apply_event(&job), qualified);
+            assert_eq!(state.received_clistatus_main_job, qualified.then_some(0));
+            assert!(!state.apply_event(&job));
+            assert_eq!(
+                state.apply_event(&AgentEvent::SelfLoginFormReceived {
+                    char_id: 7,
+                    form_word: 0x8000
+                }),
+                qualified
+            );
+            assert_eq!(
+                state.apply_event(&AgentEvent::SelfCliStatusMainJobReceived {
+                    char_id: 7,
+                    main_job: 23
+                }),
+                qualified
+            );
+            assert_eq!(state.received_self_login_form, qualified.then_some(0x8000));
+            assert_eq!(state.received_clistatus_main_job, qualified.then_some(23));
+        }
+    }
+    let mut state = magic_receipt_state();
+    assert!(!state.apply_event(&AgentEvent::SelfLoginFormReceived {
+        char_id: 0,
+        form_word: 1
+    }));
+    assert!(
+        !state.apply_event(&AgentEvent::SelfCliStatusMainJobReceived {
+            char_id: 0,
+            main_job: 23
+        })
+    );
+}
+
+#[test]
+fn magic_receipt_lifecycle_is_current_zone_and_preserves_same_context_replays() {
+    for (account, character, zone, preserve) in [
+        (0, 7, 100, true),
+        (1, 7, 100, true),
+        (2, 7, 100, false),
+        (0, 8, 100, false),
+        (1, 0, 100, false),
+        (0, 7, 101, false),
+    ] {
+        let mut state = magic_receipt_state();
+        state.received_self_login_form = Some(0);
+        state.received_clistatus_main_job = Some(1);
+        state.apply_event(&AgentEvent::Connected {
+            account_id: account,
+            char_id: character,
+            character: "Self".into(),
+            zone_id: zone,
+        });
+        assert_eq!(
+            (
+                state.received_self_login_form,
+                state.received_clistatus_main_job
+            ),
+            (preserve.then_some(0), preserve.then_some(1))
+        );
+    }
+    let mut state = magic_receipt_state();
+    state.account_id = None;
+    state.received_self_login_form = Some(31);
+    state.received_clistatus_main_job = Some(23);
+    state.apply_event(&AgentEvent::Connected {
+        account_id: 1,
+        char_id: 7,
+        character: "Self".into(),
+        zone_id: 100,
+    });
+    assert_eq!(
+        (
+            state.received_self_login_form,
+            state.received_clistatus_main_job
+        ),
+        (Some(31), Some(23))
+    );
+    for from in [Stage::MapBootstrap, Stage::Zoning, Stage::InZone] {
+        for to in [
+            Stage::Idle,
+            Stage::Authenticating,
+            Stage::LobbyHandshake,
+            Stage::Disconnected,
+            Stage::MapBootstrap,
+            Stage::Zoning,
+            Stage::InZone,
+        ] {
+            let mut state = magic_receipt_state();
+            state.stage = from;
+            state.received_self_login_form = Some(0);
+            state.received_clistatus_main_job = Some(1);
+            state.apply_event(&AgentEvent::StageChanged { stage: to });
+            let preserve = to == Stage::InZone
+                || (from == to && matches!(to, Stage::MapBootstrap | Stage::Zoning));
+            assert_eq!(
+                (
+                    state.received_self_login_form,
+                    state.received_clistatus_main_job
+                ),
+                (preserve.then_some(0), preserve.then_some(1)),
+                "{from:?} -> {to:?}"
+            );
+        }
+    }
+    for event in [
+        AgentEvent::ZoneChanged {
+            from: Some(100),
+            to: 101,
+            myroom: None,
+            mog_zone_flag: false,
+        },
+        AgentEvent::Disconnected {
+            reason: "fixture".into(),
+        },
+        AgentEvent::EntityRemoved { id: 7 },
+    ] {
+        let mut state = magic_receipt_state();
+        state.received_self_login_form = Some(0);
+        state.received_clistatus_main_job = Some(0);
+        assert!(state.apply_event(&event));
+        assert_eq!(
+            (
+                state.received_self_login_form,
+                state.received_clistatus_main_job
+            ),
+            (None, None)
+        );
+    }
+    let mut state = magic_receipt_state();
+    state.received_self_login_form = Some(0);
+    state.received_clistatus_main_job = Some(1);
+    state.apply_event(&AgentEvent::EntityRemoved { id: 8 });
+    assert_eq!(
+        (
+            state.received_self_login_form,
+            state.received_clistatus_main_job
+        ),
+        (Some(0), Some(1))
+    );
+}
+
+#[test]
+fn magic_receipts_legacy_json_defaults_unknown_and_legacy_job_does_not_substitute() {
+    let mut state = magic_receipt_state();
+    state.apply_event(&AgentEvent::CharStatsUpdated {
+        stats: CharStatsRaw::default(),
+    });
+    state.apply_event(&AgentEvent::JobInfoUpdated {
+        info: JobInfoState {
+            mjob_no: 23,
+            sjob_no: 0,
+            unlocked: 0,
+            sub_job_unlocked: false,
+            job_levels: [0; ffxi_proto::decode::JobInfo::MAX_JOBTYPE],
+        },
+    });
+    assert_eq!(
+        (
+            state.received_self_login_form,
+            state.received_clistatus_main_job
+        ),
+        (None, None)
+    );
+    let mut json = serde_json::to_value(&state).unwrap();
+    json.as_object_mut()
+        .unwrap()
+        .remove("received_self_login_form");
+    json.as_object_mut()
+        .unwrap()
+        .remove("received_clistatus_main_job");
+    let state: SessionState = serde_json::from_value(json).unwrap();
+    assert_eq!(
+        (
+            state.received_self_login_form,
+            state.received_clistatus_main_job
+        ),
+        (None, None)
+    );
+}
+
+#[test]
+fn repeated_inactive_stage_clears_independent_mode_receipts_once() {
+    for stage in [
+        Stage::Idle,
+        Stage::Authenticating,
+        Stage::LobbyHandshake,
+        Stage::Disconnected,
+    ] {
+        let mut state = magic_receipt_state();
+        state.stage = stage;
+        state.diagnostics.stage = Some(stage);
+        state.received_self_login_form = Some(0);
+        state.received_clistatus_main_job = Some(0);
+        assert!(state.apply_event(&AgentEvent::StageChanged { stage }));
+        assert_eq!(
+            (
+                state.received_self_login_form,
+                state.received_clistatus_main_job
+            ),
+            (None, None)
+        );
+        assert!(!state.apply_event(&AgentEvent::StageChanged { stage }));
+    }
 }
