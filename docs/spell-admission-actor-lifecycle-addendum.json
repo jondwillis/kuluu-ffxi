@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.35",
+  "scope": "Narrow follow-up: original controller construction/reset boundary and remaining actor-state source inputs. Historical partial specification remains unchanged.",
+  "status": "An actual restriction-word clear boundary is now qualified. The complete native bridge and scene-to-reset synchronization remain unqualified;35 stays open.",
+  "identity": {
+    "game_version": "30261006_0",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "installed_original_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_original_dll_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "stock_app_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "verification": "The static byte assertions require the identified unpacked DLL. No app was launched or changed."
+  },
+  "reused_specs": [
+    {
+      "path": "docs/spell-admission-actor-context-observations.json",
+      "sha256": "52df33f512b5555a17635493a370c358a062541267240bdfd5bdf5d5ae25fcec"
+    },
+    {
+      "path": "docs/ordinary-spell-admission-observations.json",
+      "sha256": "d3e66154a8edca47cea9636dc9df48eebf37270f5c3b4bfef48a1a72693b95b0"
+    },
+    {
+      "path": "docs/magic-mode-receipt-verification.json",
+      "sha256": "ebcbe2edac9bf5930ee3c3b8e58b92394c5208dad0998778f4257ed697c78a8c"
+    }
+  ],
+  "confirmed_restriction_reset_contract": [
+    {
+      "boundary": "Outer controller-owner initialization",
+      "guard": "The reviewed prerequisite initialization must succeed before the bulk reset executes.",
+      "effect": "Its complete owner-region zero-fill covers the selected controller restriction word.",
+      "limit": "This is an executed initialization boundary, not a received LOGIN field or proof that every zone transition invokes it."
+    },
+    {
+      "boundary": "Selected controller-entry initialization",
+      "guard": "The requested entry index must be within the available owner entry count.",
+      "ordering": "The original selects the entry and makes it current, then zero-fills the complete entry before subsequent setup calls.",
+      "effect": "The entire restriction word, including256, is0 immediately after that zero-fill.",
+      "limit": "Later initialization callbacks and LOGIN can modify state. The assignment alone does not qualify end-of-login flags or a stable zero interval."
+    },
+    {
+      "boundary": "Initialization caller chain",
+      "effect": "The reviewed startup chain invokes outer initialization, then selected entry initialization before returning success.",
+      "limit": "No mapping from every native bootstrap/zoning event to this original execution path is established."
+    },
+    {
+      "boundary": "Controller teardown",
+      "guard": "The reviewed teardown path must execute for the selected active entry.",
+      "effect": "The entry is marked inactive and the current controller pointer becomes absent. Owner release also clears its owner pointer.",
+      "getter_consequence": "The original restriction getter returns0 when its controller pointer is absent.",
+      "limit": "Pointer absence does not prove the old word was cleared. Native unknown context must not become an available clear flag."
+    }
+  ],
+  "LOGIN_setter_reconciliation": {
+    "unchanged_positive_sets": "The reviewed LOGIN state1,4 and5 branches set256 after their original phase guard.",
+    "unchanged_nonclears": "State2 and3 omit256 setters. They do not themselves clear an existing256 bit.",
+    "qualified_conditional_result": "A directly witnessed reset followed by those assignments can produce a clear256 bit for2/3. The reset must be established independently.",
+    "no_universal_inference": "Receiving state2, entering a field, reporting a normal Stage, or showing no room does not establish that reset execution.",
+    "remaining": "A complete source history between construction, LOGIN, ordinary updates, zone handoff and teardown remains unqualified."
+  },
+  "actor_state_followup": {
+    "confirmed": "The prior pending/current copy, local alternate selection and callback reversion remain the relevant active-state producer paths.",
+    "guard_inputs": "The transition branches also consume actor-local control state, model/resource availability checks and virtual-method results.",
+    "resource_check": "One reviewed helper traverses model-associated entries and invokes a predicate on selected references before reporting success.",
+    "reversion_check": "The callback condition inspects model routine/slot state and a local control word before retaining or restoring the active value.",
+    "unmapped_inputs": "Those resource/control/virtual-method results are not supplied by the retained LOGIN or0x037 status byte alone.",
+    "native_bridge_limit": "No qualified semantic equivalence from native model readiness, RestKind, EngageAnimationState, Stage or packet receipt was established.",
+    "bounded_stop": "The resource and model state machines were not expanded. This handoff does not reproduce them or assign names to their private flags.",
+    "conclusion": "The exact active admission operand cannot presently be reconstructed from the qualified native receipt facts. A raw status alias remains unsupported."
+  },
+  "precise_remaining_inputs": [
+    {
+      "name": "original_controller_generation_boundary",
+      "needed": "A qualified execution event for selected-entry reset, linked to the same self and scene as the native receipt context.",
+      "not_equivalent": "A LOGIN packet or native zone-generation increment alone."
+    },
+    {
+      "name": "restriction_word_history",
+      "needed": "Actual retained256 value after initialization and through relevant LOGIN/zone transitions, with any intervening setters or reset execution distinguished.",
+      "not_equivalent": "State2/3, room false, or a missing controller."
+    },
+    {
+      "name": "active_state_transition_outcome",
+      "needed": "The original transition guard, local-alternate selection and reversion outcome at the point relevant to admission.",
+      "not_equivalent": "Last status byte, pending equality in one frame, native model loaded, or a fixed elapsed delay."
+    },
+    {
+      "name": "received_source_revision",
+      "needed": "An existing qualified incoming source trace for historical LOGIN state/status and0x037 status, with order and self/context binding.",
+      "not_equivalent": "Pending, current or game_state.player.status relabeled as a received packet byte."
+    }
+  ],
+  "minimal_future_executable_witness": {
+    "authorization": "No runtime lease, fixture, input or probe execution is requested or authorized by this preparation.",
+    "first_case": "A fresh owned session must retain its initialization/LOGIN provenance and guarded actor/restriction samples in the same self/scene episode.",
+    "restriction_case": "Use a separately approved normal route that changes the relevant LOGIN environment and recreates or retains the controller.",
+    "restriction_question": "Determine whether256 clears by a qualified controller reset, a different write, or pointer absence. A normal destination screenshot alone is insufficient.",
+    "actor_case": "A separately approved ordinary self state change must record pending/current around the guarded promotion, then around its return.",
+    "actor_question": "Observe actual transition delay, local override or reversion without forcing resource readiness. Preserve any unobserved branch as unknown.",
+    "existing_observer": "The prepared guarded memory adapter can supply pending/current/restriction values and control context. It was not run.",
+    "received_gap": "That adapter cannot recover historical packet input. Reuse an already reviewed incoming trace if available; otherwise keep received_source_revision unavailable.",
+    "sampling_limit": "Sequential passive samples are not exact admission-time correlation. One coincident frame does not qualify a universal native bridge.",
+    "no_infrastructure": "No new hooks, original calls, state writes, timers or binary patches are proposed. Further capability requires its own reviewed demonstrated need."
+  },
+  "implementation_boundary": {
+    "accepted_source_fact": "An executed controller-entry zero-fill is a genuine restriction reset. Positive LOGIN setters retain their existing conditional semantics.",
+    "still_blocked": "General ordinary admission needs the unresolved actor and restriction context. This partial contract does not authorize guessed permission or an idle/clear default.",
+    "current_compatibility": "Existing target/session compatibility remains with its current owners. This source audit creates no new action machine, sender or menu policy.",
+    "later_session": "Root reviews the observable contract before any separate independent implementation."
+  },
+  "validation": {
+    "path": "artifacts/spell-admission-actor-followup-20261106/validation.json",
+    "sha256": "dcd737d5a19f4d22eb69591c0bae0ad2b8b7e74676e47af82206b628847a76c1",
+    "original_byte_and_span_assertions": 14,
+    "derived_assignment_vectors": 30,
+    "limits": "Static byte checks and bounded assignment models only. No original execution, native test, scene/reset pairing or native fidelity acceptance."
+  },
+  "resource_ownership": "CPU-only. No clients, server, account, DB, USER, control resources, Cargo, native source/private output, index or Git operations.",
+  "research_manifest": {
+    "path": "artifacts/spell-admission-actor-followup-20261106/evidence-manifest.json",
+    "sha256": "e7ac7df8830e8563967b30b81004a8b76f964eb1b9b1c018cb81577740f3c7cf",
+    "boundary": "Guest addresses, layouts, region extents, instruction dumps and call graphs remain ignored. The canonical contract is address-free."
+  }
+}
