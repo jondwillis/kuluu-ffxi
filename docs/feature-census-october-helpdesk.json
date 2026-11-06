@@ -278,7 +278,20 @@
   "acceptance": [
     "Require exact labels, help, ordering, cursor transitions, menu return and zero added chat for these inputs.",
     "Use the existing two-pixel panel and row tolerance at 1280 by 720. Judge animated hand position by focused row.",
-    "Verify one input owner, optional omission and clear owned state on zone or disconnect. Compare direct entry separately from Commands entry."
+    "Verify one input owner, optional omission and clear owned state on zone or disconnect. Compare direct entry separately from Commands entry.",
+    "From Commands, retain the page-two backdrop and Help Desk selection while the child owns input/help. Direct origin omits that backdrop."
   ],
-  "cleanup": "PID79901 exited normally with code0. Account offline. All31 tracked/watch scopes and38 USER hashes equal sealed before state."
+  "cleanup": "PID79901 exited normally with code0. Account offline. All31 tracked/watch scopes and38 USER hashes equal sealed before state.",
+  "origin_dependent_presentation": {
+    "root_origin": "While faqsub is active, retain the right Commands page-two column with Help Desk highlighted. The left child owns the hand cursor and toolbar help.",
+    "direct_origin": "Direct /supportdesk opens the left faqsub panel with no right Commands column in the retained O2 frame.",
+    "child_help": "At initial Q&A selection, toolbar Help Desk / You can search Q&A by typing in keywords. remains associated with the child.",
+    "evidence": {
+      "artifacts/feature-census-o18/04-enter.png": "06e830faaeebf9d6d480f78401982497f922ce220c5646f3e6d1eab2bd540d24",
+      "artifacts/feature-census-o1/cmd-supportdesk.png": "7e652ee038a5990958ca764a7832ef79842115dcef2b52f62c977e6137dc77be"
+    },
+    "comparison": "Exact Commands-column presence and selected parent row by origin. Keep the previously declared two-pixel panel and row tolerance.",
+    "limits": "Visibility and selection only. This pair does not test input interaction with the retained parent, occlusion arbitration or other child features.",
+    "plugin_direction": "HelpDeskMenuPlugin supplies explicit origin and retained parent presentation through the shared provider contract. Keep one child input/help owner. Direct-origin selection omits the parent backdrop. Compose through the command-menu PluginGroup and preserve unrelated provider defaults."
+  }
 }
