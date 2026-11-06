@@ -293,5 +293,35 @@
     "comparison": "Exact Commands-column presence and selected parent row by origin. Keep the previously declared two-pixel panel and row tolerance.",
     "limits": "Visibility and selection only. This pair does not test input interaction with the retained parent, occlusion arbitration or other child features.",
     "plugin_direction": "HelpDeskMenuPlugin supplies explicit origin and retained parent presentation through the shared provider contract. Keep one child input/help owner. Direct-origin selection omits the parent backdrop. Compose through the command-menu PluginGroup and preserve unrelated provider defaults."
+  },
+  "native_acceptance_review": {
+    "implementation_commit": "4dfe0d4",
+    "verification": "docs/help-desk-entry-verification.json",
+    "build": "72b2a1eae5c5291bfb0a4a2b92a1d46a771971059bb75b9c37e7757991763b03",
+    "scope": "O2/O18 entry, aliases, selected help, clamped navigation, origin-dependent backdrop, cancellation and return. One ordinary WAR1 town fixture at1280x720.",
+    "independent_review": [
+      "Inspected entry, navigation-header and return-context comparisons against the original frames.",
+      "Recomputed all seven ink-origin deltas with the recorded RGB threshold at native physical coordinates divided by two. Each reproduces the reported value and passes the unchanged two-logical-pixel limit.",
+      "Reviewed panel detected-edge deltas (0,+2,0,0) within the same limit.",
+      "Frozen14 overlay source hashes match the reviewed files. The binary record binds the frozen manifest hash.",
+      "Recorded all31 database/watch scopes and38 USER content hashes match their before values. Provenance records normal exit0 and exact PID absence."
+    ],
+    "independent_measurement": "artifacts/help-desk-entry-review/independent-geometry.json",
+    "evidence": {
+      "artifacts/help-desk-entry-20261106/source-manifest-v2.json": "453d5263a7b98ffccb438e6b96e061a0a81eaae0a50dfd702d02a5e168cfbb6c",
+      "artifacts/help-desk-entry-20261106/binary-v2.json": "51505f1564b8878e94bcc9319a104beee943660ce75d2c6dcec810a0a514322e",
+      "artifacts/help-desk-entry-20261106/v2-geometry.json": "a40c1c2816ffb6463d231550862f0ae09988100c351c297d8a9dd6cacd727b03",
+      "artifacts/help-desk-entry-20261106/v2-navigation-focus.json": "39321543df8814339cafb09a5d4ad9ac5291aa5ea089e3b10ed806df4c9d778c",
+      "artifacts/help-desk-entry-20261106/native-after-v2/provenance.json": "d898b408b7e746cc351c4b62906143d3733405eeccbe489527627763576d5670",
+      "artifacts/help-desk-entry-review/independent-geometry.json": "498bfe2db59de195ea719d2dd6a5a466aa59cd1b88be0968a94efd722ca79768"
+    },
+    "remaining": [
+      "Keyword search, deeper support services and other row confirmations.",
+      "Font glyph widths/raster, root button styling and animated cursor phase.",
+      "Shared native page hint under kuluu-next-7m8.9.19.",
+      "Reference pointer press/release policy and shared dispatch extraction under kuluu-next-7m8.30.1.",
+      "Full October native layout compatibility and other player/zone/controller fixtures."
+    ],
+    "result": "Scoped entry/navigation/cancellation acceptance verified. Broader Help Desk and overall client fidelity remain open."
   }
 }
