@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.10",
+  "status": "Original static provider observation and native representation inventory reviewed and complete. Positive Mount use/lifecycle and native paired acceptance remain separate.",
+  "identity": {
+    "game_version": "30261006_0",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "stock_reference_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "original_DLL": {
+      "path": "build/game-installs/30261006_0/FFXiMain.dll",
+      "sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872"
+    },
+    "unpacked_original": {
+      "path": "build/reference-october/generated/FFXiMain.unpacked.dll",
+      "sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf"
+    },
+    "metadata": {
+      "path": "build/reference-october/meta/FFXiMain.2026-10-05.meta.json",
+      "sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+    }
+  },
+  "method": "Direct static research of the identified original DLL plus original file-table/resource inspection. Community implementations and reconstructed source are not correctness authorities.",
+  "reused_executable_observation": {
+    "specification": {
+      "path": "docs/abilities-category-transition-observations.json",
+      "sha256": "f3f0fc3765a4ab6c80a317a368b3839d741e14c6b74e1772115c6856798f3c14"
+    },
+    "commit": "548fbd5",
+    "scope": "Original October WAR1/GM0/no target/no pet/no ranged-ammo, Northern San d\u2019Oria, existing acquisition/progression state; baseline36, original fonts/assets, no autoload, control adapter,1280x720,fps divisor2.",
+    "category_help": "Call forth your mount.",
+    "confirmed_output": "mount list displays No mounts available.; blank help; Option +:Sort/Manual and Next0:00. Escape restores Mount selected. No mount row/use was activated.",
+    "frames": {
+      "07-mount-highlight": {
+        "png": {
+          "path": "artifacts/abilities-category-transitions-20261106/07-mount-highlight.png",
+          "sha256": "bc039c04e7911c7a597245467887747846730498d39ad627f49b3280efd1a403"
+        },
+        "state": {
+          "path": "artifacts/abilities-category-transitions-20261106/07-mount-highlight.json",
+          "sha256": "b9cb74be5a958450a61f482fae5f0c7b7440b195f00d5d8363ad60e287e88b5f"
+        }
+      },
+      "08-mount-confirm": {
+        "png": {
+          "path": "artifacts/abilities-category-transitions-20261106/08-mount-confirm.png",
+          "sha256": "493abc5ca5537824ecfb9d6464175ffab6abbd1f96b5a04ed53790d4de73227e"
+        },
+        "state": {
+          "path": "artifacts/abilities-category-transitions-20261106/08-mount-confirm.json",
+          "sha256": "603a4de9ceedff2dcab92dc341ad322a40034e85e3ed66c88e0339e62143b82f"
+        }
+      },
+      "09-mount-cancel": {
+        "png": {
+          "path": "artifacts/abilities-category-transitions-20261106/09-mount-cancel.png",
+          "sha256": "11a291d1c67a47b3b58360e6cc690b2fadd9aeae291e066ca2a29a3f01e92796"
+        },
+        "state": {
+          "path": "artifacts/abilities-category-transitions-20261106/09-mount-cancel.json",
+          "sha256": "7e304c6867468323e113068b9ce27c5290f401730d9d13d2c5435d69c2da7715"
+        }
+      }
+    },
+    "coverage_limit": "The Mount source-ready flag was not sampled in that trial. This is visible empty-list evidence, not proof that the received source was present and zero."
+  },
+  "original_semantic_contract": {
+    "membership_source": "A dedicated server-advertised64-position Mount bitmap. The original registers a separate received Mount source handler for packet0x0AE, stores its complete membership and marks an independent readiness condition.",
+    "source_available": "The Mount membership accessor is unavailable when the player object is absent or that Mount readiness condition is false. It is separate from both command-data readiness conditions.",
+    "known_empty_vs_absent": "A received ready bitmap with no bits is a known empty source. An absent/not-ready source is unknown. The menu membership predicate maps absent source to false, so its list construction can produce the same empty display for both. Preserve this distinction in a semantic provider; the empty screenshot cannot recover it.",
+    "key_items": "The traced original list membership path does not read a key-item source or compute a key-item offset. Server-side acquisition may influence advertised bits, but no universal key-item arithmetic is established.",
+    "list_construction": "The list resets its row count, walks a64-entry MountID order and includes IDs whose dedicated membership bit is set. The row stores the MountID itself.",
+    "row_identity": "MountID is a separate zero-based namespace. Names, icons and selected help use that same MountID in dedicated Mount resources. No command-family or trait-name offset is used.",
+    "ordering": "Default order initializes IDs0 through63. A per-character saved manual order is loaded through the existing USER settings adapter. Moving a row reorders those IDs and rebuilds the filtered visible list. No universal alphabetical or acquisition-time order is established.",
+    "acquisition_vs_activation": "Membership filtering is separate from current use checks. Row presentation and confirmation call context/action/recast checks after membership. A listed mount is not thereby proven usable now.",
+    "activation_limit": "Static confirmation branches reject failures before submitting an activation. Positive use, target behavior, exact refusal texts and outcome are outside this evidence. Context-check flags are not assigned guessed meanings.",
+    "lifecycle_limit": "A complete handler update replaces the advertised membership and sets ready. Disconnect/zone reset ownership and live update cadence are not qualified. Do not infer a native clear/retain policy."
+  },
+  "original_resources": {
+    "names_and_icons": {
+      "path": "build/game-installs/30261006_0/ROM/351/84.DAT",
+      "sha256": "b9cd537602334f56161dcbf2c3c430997bc82085e8f55b3192da4851bb3ac107",
+      "file_id": 55681,
+      "count": 39,
+      "stride": 80
+    },
+    "help": {
+      "path": "build/game-installs/30261006_0/ROM/351/85.DAT",
+      "sha256": "a3197d11c86bdf1522d1349e5e00685dacda76e868f3ca80d31f5ae4b7caf914",
+      "file_id": 55682,
+      "count": 39,
+      "stride": 256
+    },
+    "mapping": "Both installed resources contain39 entries. MountID directly selects the row; name uses its text field, icon uses its integer field, and help uses the same ID in the paired resource.",
+    "static_examples": [
+      {
+        "mount_id": 0,
+        "name": "Chocobo",
+        "icon": 86,
+        "help": "Calls forth your personal chocobo."
+      },
+      {
+        "mount_id": 1,
+        "name": "Raptor",
+        "icon": 87,
+        "help": "Calls forth a raptor."
+      },
+      {
+        "mount_id": 2,
+        "name": "Tiger",
+        "icon": 87,
+        "help": "Calls forth a tiger."
+      }
+    ],
+    "limits": "These are original installed data and dispatch bindings, not positive emitted Mount rows. The64 membership positions exceed39 installed metadata rows. Out-of-range resource getters return no value; do not invent names/help for those positions."
+  },
+  "future_consumer_boundary": "A later independent Mount provider should preserve optional source availability and dedicated MountID membership. AbilityMenuPlugin may project only qualified metadata. Key-item-derived acquisition policies, activation eligibility, ordering persistence and source-loss UI behavior require their own supported contracts.",
+  "limits": [
+    "No new runtime, build, account, USER, fixture, production source or Git mutations in this task.",
+    "No positive emitted Mount row/help/use, mount acquisition, sorting or source lifecycle was exercised.",
+    "The earlier empty-list capture does not establish the Mount packet was received.",
+    "No retail-server, universal key-item or command-family conversion claim."
+  ],
+  "acceptance": "Static identity/proof checks plus reused bounded empty/cancel observation. Native implementation and paired acceptance are separate.",
+  "native_representation_audit": {
+    "scope": "Read-only source inventory after original semantic contract recorded. No native implementation or mutation.",
+    "files": {
+      "ffxi-proto/src/decode/abilities.rs": "b0351d71a8073a87912b0f686edb59982625216f7b8e4de699bb0c61d446016e",
+      "kuluu-session/src/session/mod.rs": "b587d3f62d0c3bb491e3632186e62a2b9457070489d064f83cc38503fab8fd04",
+      "kuluu-session/src/state.rs": "09927eda0d62726d247b0a00975896c3f7cf0156e107f3063065ea3244334899",
+      "ffxi-proto/src/map.rs": "2538a6358b51007468f88b975005582e780f7b770e99979a437c2f4a3582058f"
+    },
+    "facts": [
+      "CommandData decoder exposes four families: weapon skills, job abilities, pet abilities and traits.",
+      "No dedicated received Mount membership decode/event/catalog/readiness field or packet0x0AE dispatch found in the inspected protocol/session/application source. Unhandled sub-packets fall through to trace logging.",
+      "Existing entity/current mount identity and mount recast data describe current state or timing, not advertised Mount list membership."
+    ],
+    "missing_contract": "A dedicated optional advertised MountID catalog with complete-source receipt/readiness is required to represent the original Mount provider. Existing key-item, command data, current mount identity or recast fields do not establish it.",
+    "limit": "This inventory is scoped to recorded source hashes. It is not runtime evidence or a complete native feature census."
+  },
+  "research_manifest": {
+    "path": "artifacts/mount-provider-research-20261106/evidence-manifest.json",
+    "sha256": "1f4ed1fdcbbf5a8d59ad69d49d0eec47c7364f5571aa18100b90c6da6d3e802a",
+    "scope": "Raw guest addresses, packet layouts, disassembly and decoding details remain ignored. Semantic contract above is address-free."
+  }
+}
