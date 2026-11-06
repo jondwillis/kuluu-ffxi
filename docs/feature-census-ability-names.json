@@ -164,6 +164,24 @@
       }
     ]
   },
+  "september_empty_weapon_skill_menu": {
+    "scenario": "September baseline, Readability WAR1, Northern San d\u2019Oria. HP 34, MP 0, TP 0.",
+    "enter": "From Abilities, confirm Weapon Skl. The lower-left list reads No abilities available. The top Abilities help body is empty. The upper-right shows the sort option and Manual.",
+    "tp_panel": "The empty list opens a separate TP panel immediately above the lower-right Solo panel. It shows TP and 0. The underlying Solo row remains visible.",
+    "cancel": "Escape closes the list and separate TP panel. It restores the six-category Abilities menu with Weapon Skl. highlighted.",
+    "category_help": "Use TP to perform special attacks associated with equipped weapon type.",
+    "limits": "The images establish the contextual TP display for this menu. They do not establish a third bar in the Solo row, weapon skill dispatch, or October behavior.",
+    "root": "artifacts/gameplay-breadth-20261105/G1A-reference",
+    "sha256": {
+      "identity.json": "4e41817d86522ce9869fcf30facefb8cee918a4cf249b06c9e81f7f90a14008f",
+      "effective-settings.json": "0bb3093300df6d0f8b252050de76fa7309719af78b1405928568f46fc8186e3a",
+      "profile.json": "b6293176a7196ba82d33309bc72eab34ce4433ea278151abd152e7d87484ae81",
+      "14-weapon-skill-empty.png": "7ef0c73de4999724927ab6331aacacda147972f85e624c43c2de8a6404f1850e",
+      "14-weapon-skill-empty.json": "34b2177c1d298fa74a38c646d643280aee0896733dc248724be1b4eadab1d492",
+      "15-weaponskill-escape.png": "78da2f3a3b4bf9b156c88643f1d32c7f08cc8ad8e3e8c1bc0cc9769c1c55d45a",
+      "15-weaponskill-escape.json": "1f79bb8b81fbe1d1cf0ffb45bcff0c2a1b94aca290fea1a589ea75087cd8632e"
+    }
+  },
   "native_weapon_skill_menu": {
     "batch": "WS1",
     "bead": "kuluu-next-zdd.29.1",
