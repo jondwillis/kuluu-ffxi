@@ -1,0 +1,400 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.22",
+  "scope": "Original base MP and cost-restriction metadata for the existing asset adapter. No current-cost, readiness or permission implementation.",
+  "status": "Two semantic fields qualified for the identified original asset. Wider restriction meanings and modified-cost runtime remain separately bounded.",
+  "identity": {
+    "game_version": "30261006_0",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_dll": {
+      "path": "build/game-installs/30261006_0/FFXiMain.dll",
+      "sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872"
+    },
+    "unpacked_original": {
+      "path": "build/reference-october/generated/FFXiMain.unpacked.dll",
+      "sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf"
+    },
+    "resources": {
+      "55702": {
+        "path": "build/game-installs/30261006_0/ROM/181/73.DAT",
+        "sha256": "de54143568c38b13112376b4d19638a6127136bffcfd089b9b4a79936ea2e534"
+      },
+      "55734": {
+        "path": "build/game-installs/30261006_0/ROM/181/75.DAT",
+        "sha256": "f45765bbdba6cadd296f3d1931f05f980a05b13f40910feb9fd72a12cf271fdf"
+      },
+      "81": {
+        "path": "build/game-installs/30261006_0/ROM/118/114.DAT",
+        "sha256": "cea25d834e122d1d4caa38a044cb4f68a4085129b7732edd6df19a02817d5d16"
+      }
+    },
+    "verification": "Installed DLL, unpacked original and original resource hashes were independently checked during this static session."
+  },
+  "authority": "Original instruction consumers and hash-qualified installed metadata establish these facts. Native parser source supplies ownership inventory only; scraped server tables are not authority.",
+  "reused_contracts": {
+    "metadata_category_and_text": {
+      "path": "docs/magic-category-provider-observations.json",
+      "sha256": "62244dc8344a39504d27656cefcba4217c36510126a0ccff8b70f74c200d318e"
+    },
+    "computed_cost": {
+      "path": "docs/spell-counter-source-observations.json",
+      "sha256": "7c28c37b2bd6f499c15aacbb8f19fb8fa1ba9fe1a80dab50120e416e3ef61bc7"
+    },
+    "positive_Cure": {
+      "path": "docs/spell-counter-positive-observations.json",
+      "sha256": "3eab5d6c279770ac0a3a4102094c514c0da2eb310f886880ea8362c0bd15f6fe"
+    }
+  },
+  "semantic_fields": {
+    "base_mp_cost": {
+      "meaning": "Unmodified MP scalar read from the selected SpellID metadata record and passed to the original current-cost helper.",
+      "width": "Unsigned16-bit integer.",
+      "representable_range": [
+        0,
+        65535
+      ],
+      "observed_range": [
+        0,
+        666
+      ],
+      "zero": "A literal zero is valid base MP data. It is not an absent-source marker.",
+      "observed_zero_count": 286,
+      "maximum_example": {
+        "spell_id": 503,
+        "name": "Impact",
+        "base_mp_cost": 666
+      },
+      "range_limit": "Observed maximum666 is asset inventory, not a universal cap or a parser rejection threshold."
+    },
+    "cost_restriction_flags": {
+      "meaning": "The full unsigned8-bit spell restriction byte supplied to the current-cost helper.",
+      "width": "Unsigned8-bit bitfield.",
+      "representable_range": [
+        0,
+        255
+      ],
+      "cost_consumed_masks": [
+        1,
+        2
+      ],
+      "mask1": "The qualified White-category cost branch tests mask1 when its matching effect conditions apply.",
+      "mask2": "The qualified Black-category cost branch tests mask2 when its matching effect conditions apply.",
+      "preservation": "Preserve the full byte. Installed records contain additional bits and combinations; extracting only the two cost-consumed bits loses source data.",
+      "observed_value_histogram": {
+        "1": 65,
+        "0": 854,
+        "4": 17,
+        "5": 8,
+        "2": 22,
+        "16": 1,
+        "6": 4,
+        "128": 2,
+        "9": 1,
+        "10": 1,
+        "32": 30,
+        "64": 18
+      },
+      "other_bits": "Other bits have separate consumers or unknown meanings. This contract does not name them or assign eligibility policy.",
+      "distinct_field": "This byte is distinct from the separate per-job permission mask. Do not substitute, merge or derive it from that mask.",
+      "zero": "Zero is a valid empty restriction bitfield, not missing metadata."
+    }
+  },
+  "original_binding": {
+    "selection": "The selected-row getter resolves its retained SpellID into the same original metadata table used for category and recast metadata.",
+    "cost_caller": "The MP Cost callback reads the base word, category discriminator and restriction byte from that selected record, then calls the current-cost helper.",
+    "unsigned_result": "The callback preserves the low unsigned16-bit computed result for presentation. Percentage paths explicitly normalize the unsigned16-bit input.",
+    "namespace": "Names, help, category, base MP and restriction flags join by the same SpellID. No category-relative or command-family offset applies.",
+    "current_cost_limit": "Base MP is an input. The current-cost helper also reads effects; base MP alone does not establish modified cost or actual server deduction."
+  },
+  "extent_and_boundaries": {
+    "physical_slots": 1024,
+    "metadata_backed_nonzero_ids": {
+      "first": 1,
+      "last": 1023,
+      "count": 1023,
+      "complete_contiguous_extent": true
+    },
+    "identity_check": "Every decoded record identity equals its physical ordinal. All eight qualified category discriminators occur among IDs1..1023.",
+    "category_counts": {
+      "1": 200,
+      "2": 201,
+      "3": 22,
+      "4": 43,
+      "5": 113,
+      "6": 256,
+      "7": 60,
+      "8": 128
+    },
+    "reserved_zero": {
+      "spell_id": 0,
+      "category": 0,
+      "base_mp": 0,
+      "restriction_mask": 0,
+      "name": "(NULL)"
+    },
+    "zero_limit": "Slot0 exists and contains zero category/base/flags with reserved text. Native parse_spell_table excludes it; qualified catalog entry0 is missing metadata.",
+    "upper_bound": "The qualified native catalog contains no metadata for SpellID1024 or larger. It does not manufacture zero-valued cost data for those lookups.",
+    "original_invalid_limit": "The original selected-row getter assumes a retained valid row and has no general arbitrary-ID bounds check. Malformed caller behavior is unqualified.",
+    "zero_base_records": "Among nonzero IDs,286 records have base MP0. Valid named Songs, Ninjutsu and Trust examples demonstrate that zero is not a placeholder test.",
+    "placeholders": "All48 literal-dot names still have metadata records. ID512 has literal name dummy and base MP1; ID1023 has literal dot and base MP0.",
+    "placeholder_limit": "Preserve literal fields. Metadata presence, nonempty text, placeholder names and base cost do not establish learned membership or action eligibility.",
+    "invalid_sources": "Missing assets, hash mismatch, malformed metadata and unsupported extent remain source errors under the qualified catalog. No numeric fallback is specified."
+  },
+  "representative_entries": [
+    {
+      "spell_id": 1,
+      "category": 1,
+      "base_mp_cost": 8,
+      "cost_restriction_flags": 1,
+      "name": "Cure"
+    },
+    {
+      "spell_id": 144,
+      "category": 2,
+      "base_mp_cost": 7,
+      "cost_restriction_flags": 0,
+      "name": "Fire"
+    },
+    {
+      "spell_id": 368,
+      "category": 5,
+      "base_mp_cost": 0,
+      "cost_restriction_flags": 0,
+      "name": "Foe Requiem"
+    },
+    {
+      "spell_id": 338,
+      "category": 4,
+      "base_mp_cost": 0,
+      "cost_restriction_flags": 0,
+      "name": "Utsusemi: Ichi"
+    },
+    {
+      "spell_id": 288,
+      "category": 3,
+      "base_mp_cost": 10,
+      "cost_restriction_flags": 0,
+      "name": "Fire Spirit"
+    },
+    {
+      "spell_id": 513,
+      "category": 6,
+      "base_mp_cost": 86,
+      "cost_restriction_flags": 0,
+      "name": "Venom Shell"
+    },
+    {
+      "spell_id": 768,
+      "category": 7,
+      "base_mp_cost": 37,
+      "cost_restriction_flags": 0,
+      "name": "Indi-Regen"
+    },
+    {
+      "spell_id": 898,
+      "category": 8,
+      "base_mp_cost": 0,
+      "cost_restriction_flags": 0,
+      "name": "Kupipi"
+    },
+    {
+      "spell_id": 220,
+      "category": 2,
+      "base_mp_cost": 5,
+      "cost_restriction_flags": 2,
+      "name": "Poison"
+    },
+    {
+      "spell_id": 14,
+      "category": 1,
+      "base_mp_cost": 8,
+      "cost_restriction_flags": 5,
+      "name": "Poisona"
+    },
+    {
+      "spell_id": 253,
+      "category": 2,
+      "base_mp_cost": 19,
+      "cost_restriction_flags": 6,
+      "name": "Sleep"
+    },
+    {
+      "spell_id": 478,
+      "category": 1,
+      "base_mp_cost": 1,
+      "cost_restriction_flags": 9,
+      "name": "Embrava"
+    },
+    {
+      "spell_id": 502,
+      "category": 2,
+      "base_mp_cost": 1,
+      "cost_restriction_flags": 10,
+      "name": "Kaustra"
+    },
+    {
+      "spell_id": 218,
+      "category": 2,
+      "base_mp_cost": 418,
+      "cost_restriction_flags": 16,
+      "name": "Meteor"
+    },
+    {
+      "spell_id": 798,
+      "category": 7,
+      "base_mp_cost": 74,
+      "cost_restriction_flags": 32,
+      "name": "Geo-Regen"
+    },
+    {
+      "spell_id": 828,
+      "category": 2,
+      "base_mp_cost": 93,
+      "cost_restriction_flags": 64,
+      "name": "Fira"
+    },
+    {
+      "spell_id": 367,
+      "category": 2,
+      "base_mp_cost": 1,
+      "cost_restriction_flags": 128,
+      "name": "Death"
+    },
+    {
+      "spell_id": 893,
+      "category": 1,
+      "base_mp_cost": 1,
+      "cost_restriction_flags": 128,
+      "name": "Full Cure"
+    },
+    {
+      "spell_id": 503,
+      "category": 2,
+      "base_mp_cost": 666,
+      "cost_restriction_flags": 0,
+      "name": "Impact"
+    },
+    {
+      "spell_id": 512,
+      "category": 6,
+      "base_mp_cost": 1,
+      "cost_restriction_flags": 0,
+      "name": "dummy"
+    },
+    {
+      "spell_id": 1023,
+      "category": 8,
+      "base_mp_cost": 0,
+      "cost_restriction_flags": 0,
+      "name": "."
+    }
+  ],
+  "Cure_evidence": {
+    "spell_id": 1,
+    "base_mp_cost": 8,
+    "cost_restriction_flags": 1,
+    "static": "Original instructions bind these fields to the same selected Cure record as its category/name/help.",
+    "runtime": "The positive original WHM1/no-effect/self-Cure trial shows MP Cost8 and deductions8. It does not exercise a modified-cost branch."
+  },
+  "native_owner_inventory": {
+    "parser": "ffxi_dat::spell_info::parse_spell_table owns original record decoding and identity validation. SpellStatic currently retains category, cast time and recast only.",
+    "parser_scope": "The generic parser skips zero IDs and rejects nonzero ordinal mismatches. It does not itself qualify asset hashes or the complete1023-entry extent.",
+    "qualified_catalog": "ffxi_dat::spell_catalog::OriginalSpellCatalog qualifies metadata/name/help hashes, validates contiguous IDs1..1023, and owns typed lookup failures.",
+    "current_projection": "The qualified catalog currently reduces parsed records to categories. Its entry exposes category/name/help but loses base MP and restriction flags.",
+    "render_cache": "kuluu_render::spell_catalog::OriginalSpellCatalogPlugin owns the existing source-scoped success/failure cache and source generation through its selectable group.",
+    "source_hashes": {
+      "ffxi-dat/src/spell_info.rs": "03a48d8047adbf37effcb040d193e22d57072cee7a6aae6d45fc645a80dff460",
+      "ffxi-dat/src/spell_catalog.rs": "1f40c98275f2d4ce40fbc249bff01f103088529245fc8d2a5ace2b5d72930b59",
+      "kuluu-render/src/spell_catalog.rs": "99c1409920a195e77b1e2ee52c4f79c0919ea99a933f1313d2b36bffa5e983bb"
+    }
+  },
+  "later_adapter_boundary": {
+    "direction": "Extend the existing SpellStatic parser fields and qualified OriginalSpellCatalog entry. Retain the existing renderer provider/cache and source-generation ownership.",
+    "data_contract": "Expose the literal unsigned16-bit base MP scalar and full unsigned8-bit restriction flags for a qualified SpellID.",
+    "absence": "Retain typed source and lookup failures. Distinguish missing fields from valid zeros.",
+    "ownership": "This asset adapter does not own learned membership, received effects, computed cost, timers, casting admission or commands.",
+    "no_new_owner": "No new provider, cache, plugin or timing owner is required for these two fields.",
+    "implementation": "Independent adapter implementation belongs to a later session after root review. No native source changed here."
+  },
+  "qualification_limits": [
+    "Only the identified original asset hashes and original instruction consumers are qualified.",
+    "The two cost masks are numeric source facts. Universal gameplay names and other restriction-bit meanings remain unqualified.",
+    "No modified-cost runtime, effect readiness, job permission, target acceptance, recast policy or native UI fidelity claim.",
+    "No behavior is specified for arbitrary malformed original getter calls or unsupported future asset revisions."
+  ],
+  "validation": {
+    "path": "artifacts/spell-cost-metadata-20261106/validation.json",
+    "sha256": "c3986978f93bbd44e8adae82aa939d277331fcd808f793761df33539260245d3",
+    "checks": "Ten original byte assertions bind table, selected-record fields, masks and unsigned projection. All1024 ordinals and1023 nonzero records validate.",
+    "examples": "Twenty-one bounded examples cover all eight categories, both cost masks, mixed flags, high bits, zero base, maximum base and placeholders."
+  },
+  "research_manifest": {
+    "path": "artifacts/spell-cost-metadata-20261106/evidence-manifest.json",
+    "sha256": "017d94c2129bd64b77fe7ddc8c6b44f55011b68da94df7da88f796b0635081d8",
+    "boundary": "Guest layouts, instruction addresses, raw extraction and binary details remain ignored. This canonical document is address-free."
+  },
+  "resource_ownership": "Static research only. No native/parser edits, changes to prior counter documentation, runtime, build, index, staging, commit, closure or leases.",
+  "decoded_asset_record_schema": {
+    "scope": "Asset-format mapping for the identified source81 spell-list records, after the existing block decoder has decoded each record.",
+    "record_size_bytes": 100,
+    "offset_origin": "Zero-based byte offset from the start of one decoded spell-list record in the DAT asset.",
+    "stage": "Use the existing spell-list section selection, record decoding and SpellID identity validation before reading these fields.",
+    "fields": {
+      "base_mp_cost": {
+        "byte_offset": 10,
+        "width_bytes": 2,
+        "encoding": "Unsigned little-endian16-bit integer.",
+        "representable_range": [
+          0,
+          65535
+        ]
+      },
+      "cost_restriction_flags": {
+        "byte_offset": 68,
+        "width_bytes": 1,
+        "encoding": "Unsigned8-bit bitfield; preserve every bit.",
+        "representable_range": [
+          0,
+          255
+        ]
+      }
+    },
+    "join": "Both fields belong to the same decoded record whose SpellID already keys category, cast/recast metadata and text lookup.",
+    "examples": [
+      {
+        "spell_id": 1,
+        "name": "Cure",
+        "base_mp_cost": 8,
+        "cost_restriction_flags": 1
+      },
+      {
+        "spell_id": 220,
+        "name": "Poison",
+        "base_mp_cost": 5,
+        "cost_restriction_flags": 2
+      },
+      {
+        "spell_id": 367,
+        "name": "Death",
+        "base_mp_cost": 1,
+        "cost_restriction_flags": 128
+      }
+    ],
+    "proof_linkage": {
+      "validation": "artifacts/spell-cost-metadata-20261106/validation.json",
+      "validation_sha256": "c3986978f93bbd44e8adae82aa939d277331fcd808f793761df33539260245d3",
+      "checks": [
+        "selected_metadata_base_and_mask",
+        "current_cost_helper_call",
+        "cost_unsigned16_projection",
+        "black_cost_mask2",
+        "white_cost_mask1"
+      ],
+      "extraction": "The sealed extraction reads these decoded asset fields across all1024 ordinal slots. Validation covers1023 nonzero records and representative field values.",
+      "manifest": "artifacts/spell-cost-metadata-20261106/evidence-manifest.json",
+      "manifest_sha256": "017d94c2129bd64b77fe7ddc8c6b44f55011b68da94df7da88f796b0635081d8"
+    },
+    "boundary": "These offsets describe serialized DAT records. They expose no guest memory addresses, guest object layout or implementation code.",
+    "limits": "This schema is bound to the recorded asset hash and existing decoder. It does not extend field semantics or qualify unsupported assets."
+  }
+}
