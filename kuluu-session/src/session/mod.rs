@@ -1712,6 +1712,14 @@ fn handle_sub_packet(
                 decode::CharStatus::decode(sub.data).inspect_err(|e| warn_decode_err(sub.opcode, e))
             {
                 if cs.unique_no == self_char_id {
+                    if self_char_id != 0 {
+                        if let Some(effects) = cs.self_effects {
+                            let _ = event_tx.send(AgentEvent::SelfStatusEffectsReceived {
+                                char_id: cs.unique_no,
+                                effects,
+                            });
+                        }
+                    }
                     // Self speed lands here, not in CHAR_PC — including bind's 0
                     // (vendor/server/scripts/effects/bind.lua setBaseSpeed(0)).
                     self_pos.speed = cs.speed.min(u16::from(u8::MAX)) as u8;
@@ -5686,14 +5694,15 @@ pub async fn run_event_folder(
             let vitals_ready = s.self_vitals_ready;
             let status_receipt = s.received_self_server_status;
             let mode_receipts = (s.received_self_login_form, s.received_clistatus_main_job);
+            let effects_receipt = s.received_self_status_effects;
             let changed = s.apply_event(&event);
             if changed {
                 // Self removal can clear scalar receipts and readiness, which an entity delta cannot represent.
                 let other_changed = !entity_only
                     || vitals_ready != s.self_vitals_ready
                     || status_receipt != s.received_self_server_status
-                    || mode_receipts
-                        != (s.received_self_login_form, s.received_clistatus_main_job);
+                    || mode_receipts != (s.received_self_login_form, s.received_clistatus_main_job)
+                    || effects_receipt != s.received_self_status_effects;
                 let (upserts, removals) = s.take_pending_entities();
                 if !upserts.is_empty() || !removals.is_empty() || other_changed {
                     let _ = changes_tx.send(crate::state::EntityChanges {

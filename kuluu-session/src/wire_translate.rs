@@ -79,6 +79,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         received_self_server_status: s.received_self_server_status,
         received_self_login_form: s.received_self_login_form,
         received_clistatus_main_job: s.received_clistatus_main_job,
+        received_self_status_effects: s.received_self_status_effects,
         key_items: s.key_items.clone(),
         key_items_seen: s.key_items_seen.clone(),
         job_levels: s
@@ -2202,6 +2203,23 @@ mod tests {
                 (form, job)
             );
             assert_eq!(snapshot.main_job, 0);
+        }
+    }
+    #[test]
+    fn genuine_effect_slots_project_without_substituting_status_icons() {
+        let mut effects = [None; 32];
+        effects[0] = Some(0);
+        effects[31] = Some(1023);
+        for receipt in [None, Some([None; 32]), Some(effects)] {
+            let state = crate::state::SessionState {
+                received_self_status_effects: receipt,
+                status_icons: vec![47, 229],
+                ..Default::default()
+            };
+            assert_eq!(
+                state_to_snapshot(&state).received_self_status_effects,
+                receipt
+            );
         }
     }
 }

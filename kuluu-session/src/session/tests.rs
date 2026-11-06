@@ -6164,3 +6164,154 @@ async fn event_folder_publishes_mode_receipt_only_self_removal() {
         }
     }
 }
+
+fn self_effect_source_body(actor: u32) -> [u8; 80] {
+    let mut body = [0; 80];
+    body[..32].fill(255);
+    body[32..36].copy_from_slice(&actor.to_le_bytes());
+    body[38] = 100;
+    body
+}
+
+#[test]
+fn genuine_effect_dispatch_is_complete_self_qualified_and_precedes_legacy_status() {
+    use crate::state::{SessionState, Stage};
+    use ffxi_proto::map::s2c;
+    let names = ffxi_dat::autotranslate_names::InstalledNames::default();
+    for (actor, recipient) in [(7, 7), (8, 7), (0, 7), (7, 0), (0, 0)] {
+        let mut body = self_effect_source_body(actor);
+        body[0] = 0;
+        body[72] = 0xE4;
+        body[79] = 0xC0;
+        let events = sub_packet_events_for_actor(s2c::CHAR_STATUS, &body, &names, recipient);
+        let effects = events
+            .iter()
+            .position(|event| matches!(event, AgentEvent::SelfStatusEffectsReceived { .. }));
+        if actor == 7 && recipient == 7 {
+            let position = effects.expect("complete self source must publish effects");
+            let animation = events
+                .iter()
+                .position(|event| matches!(event, AgentEvent::SelfServerStatus { .. }))
+                .unwrap();
+            assert!(position < animation);
+            let mut state = SessionState {
+                char_id: Some(7),
+                stage: Stage::InZone,
+                cs_mount_armed: true,
+                self_server_status: ffxi_proto::decode::animation::MOUNT,
+                ..Default::default()
+            };
+            for event in &events {
+                state.apply_event(event);
+            }
+            let slots = state.received_self_status_effects.unwrap();
+            assert_eq!(&slots[..4], &[Some(0), Some(511), Some(767), Some(1023)]);
+            assert_eq!(slots[31], Some(1023));
+            assert_eq!(
+                state.self_server_status,
+                ffxi_proto::decode::animation::MOUNT
+            );
+        } else {
+            assert_eq!(effects, None);
+        }
+        for len in 0..80 {
+            assert!(!sub_packet_events_for_actor(
+                s2c::CHAR_STATUS,
+                &body[..len],
+                &names,
+                recipient
+            )
+            .iter()
+            .any(|event| matches!(event, AgentEvent::SelfStatusEffectsReceived { .. })));
+        }
+    }
+}
+
+#[tokio::test]
+async fn genuine_complete_empty_effect_source_publishes_once_without_icon_inference() {
+    use crate::state::{SessionState, Stage};
+    use ffxi_proto::map::s2c;
+    let names = ffxi_dat::autotranslate_names::InstalledNames::default();
+    for previous in [None, Some([None; 32])] {
+        let initial = SessionState {
+            char_id: Some(7),
+            stage: Stage::InZone,
+            received_self_status_effects: previous,
+            status_icons: vec![47, 229],
+            ..Default::default()
+        };
+        let (state_tx, state_rx) = tokio::sync::watch::channel(initial);
+        let (events_tx, _observer) = EventSender::channel(1);
+        let fold_rx = events_tx.subscribe_fold();
+        let (changes_tx, mut changes_rx) = mpsc::unbounded_channel();
+        for _ in 0..2 {
+            let source = sub_packet_events_for_actor(
+                s2c::CHAR_STATUS,
+                &self_effect_source_body(7),
+                &names,
+                7,
+            );
+            let event = source
+                .into_iter()
+                .find(|event| matches!(event, AgentEvent::SelfStatusEffectsReceived { .. }))
+                .unwrap();
+            events_tx.send(event).unwrap();
+        }
+        drop(events_tx);
+        run_event_folder(fold_rx, state_tx, changes_tx).await;
+        if previous.is_none() {
+            let batch = changes_rx
+                .try_recv()
+                .expect("first complete empty effects must publish");
+            assert!(batch.other_changed && batch.upserts.is_empty() && batch.removals.is_empty());
+        }
+        assert!(changes_rx.try_recv().is_err());
+        assert_eq!(
+            state_rx.borrow().received_self_status_effects,
+            Some([None; 32])
+        );
+        assert_eq!(state_rx.borrow().status_icons, vec![47, 229]);
+    }
+}
+
+#[tokio::test]
+async fn effect_receipt_only_self_removal_forces_full_snapshot_publication() {
+    use crate::state::{SessionState, Stage};
+    for removed in [7, 8] {
+        let initial = SessionState {
+            char_id: Some(7),
+            stage: Stage::InZone,
+            received_self_status_effects: Some([None; 32]),
+            ..Default::default()
+        };
+        assert!(
+            initial.entities.is_empty()
+                && !initial.self_vitals_ready
+                && initial.received_self_server_status.is_none()
+                && initial.received_self_login_form.is_none()
+                && initial.received_clistatus_main_job.is_none()
+        );
+        let (state_tx, state_rx) = tokio::sync::watch::channel(initial);
+        let (events_tx, _observer) = EventSender::channel(1);
+        let fold_rx = events_tx.subscribe_fold();
+        let (changes_tx, mut changes_rx) = mpsc::unbounded_channel();
+        events_tx
+            .send(AgentEvent::EntityRemoved { id: removed })
+            .unwrap();
+        drop(events_tx);
+        run_event_folder(fold_rx, state_tx, changes_tx).await;
+        if removed == 7 {
+            let batch = changes_rx
+                .try_recv()
+                .expect("receipt-only self removal must publish");
+            assert!(batch.other_changed && batch.upserts.is_empty() && batch.removals.is_empty());
+            assert_eq!(state_rx.borrow().received_self_status_effects, None);
+        } else {
+            assert_eq!(
+                state_rx.borrow().received_self_status_effects,
+                Some([None; 32])
+            );
+        }
+        assert!(changes_rx.try_recv().is_err());
+    }
+}

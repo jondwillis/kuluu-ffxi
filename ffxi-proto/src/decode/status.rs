@@ -1,13 +1,14 @@
 use super::*;
 use crate::s2c_layout::clistatus as lsb;
 
-/// s2c 0x037 GP_SERV_SERVERSTATUS (char status). Only the fields we consume are
-/// decoded: the subject id, its HP%, the death/homepoint counters, the animation
-/// (`server_status`) byte, and the fishing hook-delay timer.
-/// vendor/server/src/map/packets/char_status.cpp
+/// s2c 0x037 GP_SERV_SERVERSTATUS (char status).
+/// Effect slots require their complete source prefix; an incomplete tail leaves that field unknown.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct CharStatus {
     pub unique_no: u32,
+    /// Ordered effect slots from a complete source; outer None means unknown.
+    /// Only decoded 255 becomes an empty slot; zero remains a present ID.
+    pub self_effects: Option<[Option<u16>; 32]>,
     pub hpp: u8,
     pub dead_counter1: u32,
     pub dead_counter2: u32,
@@ -44,6 +45,10 @@ pub struct CharStatus {
 }
 
 impl CharStatus {
+    // These payload-relative spans exclude the four-byte subrecord header.
+    pub(crate) const EFFECT_LOW_OFFSET: usize = 0;
+    pub(crate) const EFFECT_HIGH_OFFSET: usize = 72;
+    pub(crate) const EFFECT_SOURCE_LEN: usize = Self::EFFECT_HIGH_OFFSET + 8;
     pub(crate) const UNIQUE_NO_OFFSET: usize = 0x20;
     pub(crate) const FLAGS0_OFFSET: usize = 0x24;
     /// `flags0_t.hpp : 8` at bits 16..24 (vendor/server/src/map/packets/char_status.cpp flags0_t).
@@ -85,6 +90,15 @@ impl CharStatus {
         let flags0 = rd(Self::FLAGS0_OFFSET);
         Ok(Self {
             unique_no: rd(Self::UNIQUE_NO_OFFSET),
+            self_effects: body
+                .get(Self::EFFECT_HIGH_OFFSET..Self::EFFECT_SOURCE_LEN)
+                .map(|high| {
+                    std::array::from_fn(|slot| {
+                        let upper = u16::from((high[slot / 4] >> (2 * (slot % 4))) & 3);
+                        let id = u16::from(body[Self::EFFECT_LOW_OFFSET + slot]) | (upper << 8);
+                        (id != 255).then_some(id)
+                    })
+                }),
             hpp: ((flags0 >> Self::HPP_SHIFT) & Self::HPP_MASK) as u8,
             dead_counter1: rd(Self::DEAD_COUNTER1_OFFSET),
             dead_counter2: rd(Self::DEAD_COUNTER2_OFFSET),
@@ -619,6 +633,7 @@ mod char_status_tests {
         let secs = |dc1: u32| {
             CharStatus {
                 unique_no: 0,
+                self_effects: None,
                 hpp: 0,
                 dead_counter1: dc1,
                 dead_counter2: 0,
@@ -761,6 +776,80 @@ mod received_main_job_tests {
         }
         for len in 0..CliStatus::NEEDED {
             assert!(CliStatus::decode(&vec![0; len]).is_err());
+        }
+    }
+}
+
+#[cfg(test)]
+mod self_effect_slot_tests {
+    use super::*;
+
+    fn source() -> [u8; 80] {
+        let mut body = [0; 80];
+        body[..32].fill(255);
+        body[32..36].copy_from_slice(&7u32.to_le_bytes());
+        body
+    }
+
+    #[test]
+    fn self_effect_slots_preserve_packed_groups_zero_and_high_ff_values() {
+        let mut body = source();
+        body[72] = 0xE4;
+        body[79] = 0x1B;
+        body[4] = 0;
+        let decoded = CharStatus::decode(&body).unwrap();
+        assert_eq!(decoded.unique_no, 7);
+        let slots = decoded.self_effects.unwrap();
+        assert_eq!(&slots[..4], &[None, Some(511), Some(767), Some(1023)]);
+        assert_eq!(slots[4], Some(0));
+        assert_eq!(&slots[28..], &[Some(1023), Some(767), Some(511), None]);
+        assert_eq!(&slots[5..28], &[None; 23]);
+        body[72..80].fill(0);
+        body[4] = 255;
+        assert_eq!(
+            CharStatus::decode(&body).unwrap().self_effects,
+            Some([None; 32])
+        );
+    }
+
+    #[test]
+    fn self_effect_source_requires_every_high_byte_and_ignores_trailing_fields() {
+        let body = source();
+        for len in 0..CharStatus::MIN_LEN {
+            assert!(
+                matches!(CharStatus::decode(&body[..len]), Err(DecodeError::Truncated(64, got)) if got == len)
+            );
+        }
+        for len in CharStatus::MIN_LEN..80 {
+            assert_eq!(CharStatus::decode(&body[..len]).unwrap().self_effects, None);
+        }
+        assert_eq!(
+            CharStatus::decode(&body).unwrap().self_effects,
+            Some([None; 32])
+        );
+        let mut extended = body.to_vec();
+        extended.extend([0xFF; 16]);
+        assert_eq!(
+            CharStatus::decode(&extended).unwrap().self_effects,
+            Some([None; 32])
+        );
+    }
+
+    #[test]
+    fn self_effect_slot_values_cover_all_ten_bit_values_in_every_position() {
+        for slot in 0..32 {
+            for id in 0u16..=1023 {
+                let mut body = source();
+                body[slot] = id as u8;
+                body[72 + slot / 4] = ((id >> 8) as u8) << (2 * (slot % 4));
+                let mut expected = [None; 32];
+                expected[slot] = (id != 255).then_some(id);
+                assert_eq!(
+                    CharStatus::decode(&body).unwrap().self_effects,
+                    Some(expected),
+                    "slot={slot}, id={id}"
+                );
+            }
         }
     }
 }

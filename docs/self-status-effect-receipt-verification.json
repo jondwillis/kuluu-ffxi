@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.21",
+  "scope": "Genuine complete ordered self CHAR_STATUS effect receipts, independent from legacy icon data. No cost, timer, action or rendering policy change.",
+  "specification": {
+    "path": "docs/self-status-effect-source-observations.json",
+    "sha256": "4f8f9bfbb6e3596bd3631f18de376f35a95a9c182cec5335f6bd4eb4ce688983"
+  },
+  "contract": {
+    "source": "CharStatus.self_effects is optional32 ordered optional10-bit IDs. Complete low/high source required; only reconstructed255 normalizes empty. Other IDs, duplicates and zero remain present.",
+    "dispatch": "Only matching nonzero self emits SelfStatusEffectsReceived. Emission precedes legacy animation suppression.",
+    "state": "SessionState and SceneSnapshot.received_self_status_effects preserve unknown versus complete empty. They do not derive from status_icons or local animation writes.",
+    "native_lifetime": "Matching current nonzero actor and active map stage required. Clear on new bootstrap/zoning, zone/context loss, inactive stages, disconnect, self removal/zero and actual actor/account replacement. Preserve repeated active stages and same-context account-zero replay.",
+    "partial": "Incomplete source emits no replacement. The last complete receipt remains until a qualified update or lifecycle invalidation. This is retained received data, not a current-effect freshness guarantee.",
+    "publication": "Receipt-only self removal forces scalar/full-snapshot publication even when no entity row or other readiness remains.",
+    "protocol": "Positional Snapshot58; missing JSON defaults unknown. Rebuild matching consumers together.",
+    "policy_limit": "Conservative native receipt lifetime is explicit policy; original reset timing, malformed-input safety and extended icon equivalence remain unqualified.",
+    "ownership": "Existing protocol decoder, session event folder/reducer and wire Snapshot ingestion. No new plugin/cache/source-policy or command owner."
+  },
+  "checks": {
+    "manifest": "artifacts/magic-cost-inputs-20261106/checkpoint-2.json",
+    "base": "8da321f",
+    "integration_context": "Includes passive literal metadata24, committed separately0d20080. Exact source scopes and hashes are sealed.",
+    "full_passes": {
+      "protocol": 307,
+      "native": 994,
+      "renderer": 2017,
+      "session": 725,
+      "snapshot": 29
+    },
+    "existing_ignored": {
+      "renderer": 16,
+      "session": 1
+    },
+    "production_clippy": "All six affected packages lib/bins passed -D warnings.",
+    "native_build": "Passed native-window/debug-menu.",
+    "coverage": "32768decoder slot/value vectors, mixed high groups/sentinel boundaries, complete/partial sources, wrong-self/suppression independence, first-empty and replacement publication, lifecycle/account-zero replay, local status/icon independence, receipt-only removal, JSON/schema/current codecs/projection.",
+    "compile_correction": "Checkpoint1 missed the new variant in an exhaustive event inventory test. Root added its explicit arm; successful checks use checkpoint2.",
+    "comment_review": "Changed comments reviewed against policy; complete-source, semantic slot and native lifetime limits remain explicit."
+  },
+  "live": {
+    "case": "artifacts/magic-cost-inputs-20261106/native-magic-cost-inputs-v1",
+    "binary_sha256": "b574ad2a0a1ebad872fe4ae4c06d69c24ed964fb2c1362e3a2b9d46c6bade071",
+    "pid": 77542,
+    "snapshot_protocol": 58,
+    "muted": true,
+    "viewport_logical": [
+      1280,
+      720
+    ],
+    "capture_physical": [
+      2560,
+      1440
+    ],
+    "settings": "Original October assets, baseline menu profile, Minimum30FPS,UI1/render1, WAR1/GM0. Effective graphics/server image identities sealed in provenance.",
+    "complete_initial_source_events": [
+      {
+        "type": "self_status_effects_received",
+        "char_id": 6,
+        "effects": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "at": 6.057830000005197
+      },
+      {
+        "type": "self_status_effects_received",
+        "char_id": 6,
+        "effects": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "at": 6.567697624966968
+      }
+    ],
+    "observed": "Two complete genuine source events for character6 each contain32 empty slots. Unknown source and known empty remain distinct in reducer/DTO tests.",
+    "ui": "World, Commands, existing Mighty Strikes list, existing empty Magic list and cancellation were visually reviewed unchanged. No ability or spell activated.",
+    "steps": 10,
+    "errors": 0,
+    "limits": "Live raw events only; no live relay DTO claim. No nonempty gameplay modifier, cost calculation, timer replacement, current-effect freshness or original lifecycle acceptance."
+  },
+  "cleanup": {
+    "normal_exit": 0,
+    "exact_pid_absent": true,
+    "account_offline": true,
+    "database_tables_exactly_restored": 31,
+    "USER_files_exactly_restored": 38,
+    "errors": []
+  },
+  "evidence": {
+    "path": "artifacts/magic-cost-inputs-20261106/evidence-manifest.json",
+    "sha256": "7be9d94d2b87b9ccf63b64a0e1e7888f969865063d62d23d2c66628fa81bff71"
+  }
+}

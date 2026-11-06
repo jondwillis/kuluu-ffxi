@@ -630,6 +630,11 @@ pub struct SessionState {
     #[serde(default)]
     pub received_clistatus_main_job: Option<u8>,
 
+    /// Genuine self CHAR_STATUS slots in the current actor and zone receipt scope.
+    /// Empty slots remain distinct from unknown reception and MISCDATA icon data.
+    #[serde(default)]
+    pub received_self_status_effects: Option<[Option<u16>; 32]>,
+
     /// 0x037's `mount_id`, paired with `self_server_status`: which mount we are on,
     /// while that byte says we are on one at all.
     #[serde(default)]
@@ -1707,6 +1712,10 @@ impl SessionState {
         changed
     }
 
+    fn clear_self_effect_receipt(&mut self) -> bool {
+        self.received_self_status_effects.take().is_some()
+    }
+
     fn clear_magic_mode_receipts(&mut self) -> bool {
         let changed = self.received_self_login_form.is_some()
             || self.received_clistatus_main_job.is_some();
@@ -1750,6 +1759,7 @@ impl SessionState {
                 }
                 if !same_character || replaced_account || self.zone_id != Some(*zone_id) {
                     self.clear_magic_mode_receipts();
+                    self.clear_self_effect_receipt();
                 }
                 // Same-character snapshot notifications use account zero and preserve known ownership.
                 self.account_id = if same_character && *account_id == 0 {
@@ -1781,6 +1791,7 @@ impl SessionState {
                 let status_cleared =
                     clears_status && self.received_self_server_status.take().is_some();
                 let mode_receipts_cleared = clears_status && self.clear_magic_mode_receipts();
+                let effects_cleared = clears_status && self.clear_self_effect_receipt();
                 // Bootstrap attributes can precede InZone; repeated stage notifications preserve their readiness.
                 let clears_vitals = !matches!(stage, Stage::InZone)
                     && (self.stage != *stage
@@ -1790,6 +1801,7 @@ impl SessionState {
                     || learned_cleared
                     || status_cleared
                     || mode_receipts_cleared
+                    || effects_cleared
                     || (clears_vitals && self.self_vitals_ready);
                 if clears_vitals {
                     self.self_vitals_ready = false;
@@ -1851,6 +1863,7 @@ impl SessionState {
                 self.self_server_status = 0;
                 self.received_self_server_status = None;
                 self.clear_magic_mode_receipts();
+                self.clear_self_effect_receipt();
                 self.cs_mount_armed = false;
                 self.clear_zone_scoped_interactions();
 
@@ -2102,11 +2115,13 @@ impl SessionState {
                     && (self.self_vitals_ready
                         || self.received_self_server_status.is_some()
                         || self.received_self_login_form.is_some()
-                        || self.received_clistatus_main_job.is_some());
+                        || self.received_clistatus_main_job.is_some()
+                        || self.received_self_status_effects.is_some());
                 if self.char_id == Some(*id) {
                     self.self_vitals_ready = false;
                     self.received_self_server_status = None;
                     self.clear_magic_mode_receipts();
+                    self.clear_self_effect_receipt();
                 }
                 let before = self.entities.len();
                 self.entities.retain(|e| e.id != *id);
@@ -2233,8 +2248,10 @@ impl SessionState {
                 let cleared = self.clear_zone_scoped_interactions();
                 let learned_cleared = self.clear_learned_receipts();
                 let mode_receipts_cleared = self.clear_magic_mode_receipts();
+                let effects_cleared = self.clear_self_effect_receipt();
                 let changed = learned_cleared
                     || mode_receipts_cleared
+                    || effects_cleared
                     || self.received_self_server_status.is_some()
                     || self.self_vitals_ready
                     || self.stage != Stage::Disconnected
@@ -2916,6 +2933,20 @@ impl SessionState {
                 // refuses SHOP_BUY while InEvent. `ShopClosed` owns its close.
                 let changed = self.dialog.is_some();
                 self.dialog = None;
+                changed
+            }
+            AgentEvent::SelfStatusEffectsReceived { char_id, effects } => {
+                if *char_id == 0
+                    || self.char_id != Some(*char_id)
+                    || !matches!(
+                        self.stage,
+                        Stage::MapBootstrap | Stage::Zoning | Stage::InZone
+                    )
+                {
+                    return false;
+                }
+                let changed = self.received_self_status_effects != Some(*effects);
+                self.received_self_status_effects = Some(*effects);
                 changed
             }
             AgentEvent::SelfLoginFormReceived { char_id, form_word } => {
@@ -3671,6 +3702,11 @@ pub enum AgentEvent {
         phase: Option<u8>,
     },
 
+    /// Complete CHAR_STATUS effect slots with their received actor identity.
+    SelfStatusEffectsReceived {
+        char_id: u32,
+        effects: [Option<u16>; 32],
+    },
     /// Genuine LOGIN word with its received actor identity.
     SelfLoginFormReceived {
         char_id: u32,

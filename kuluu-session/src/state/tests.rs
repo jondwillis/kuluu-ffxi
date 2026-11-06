@@ -2811,6 +2811,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::FishHookedSize { .. } => (),
         AgentEvent::FishingServerPhase { .. } => (),
         AgentEvent::SelfServerStatus { .. } => (),
+        AgentEvent::SelfStatusEffectsReceived { .. } => (),
         AgentEvent::SelfLoginFormReceived { .. } => (),
         AgentEvent::SelfCliStatusMainJobReceived { .. } => (),
         AgentEvent::CsMountArmed { .. } => (),
@@ -4427,4 +4428,186 @@ fn repeated_inactive_stage_clears_independent_mode_receipts_once() {
         );
         assert!(!state.apply_event(&AgentEvent::StageChanged { stage }));
     }
+}
+
+#[test]
+fn self_effect_receipt_requires_current_actor_stage_and_publishes_complete_empty_once() {
+    for stage in [
+        Stage::Idle,
+        Stage::Authenticating,
+        Stage::LobbyHandshake,
+        Stage::Disconnected,
+        Stage::MapBootstrap,
+        Stage::Zoning,
+        Stage::InZone,
+    ] {
+        for bound in [None, Some(0), Some(7), Some(8)] {
+            let mut state = SessionState {
+                char_id: bound,
+                stage,
+                ..Default::default()
+            };
+            let qualified = bound == Some(7)
+                && matches!(stage, Stage::MapBootstrap | Stage::Zoning | Stage::InZone);
+            let empty = AgentEvent::SelfStatusEffectsReceived {
+                char_id: 7,
+                effects: [None; 32],
+            };
+            assert_eq!(state.apply_event(&empty), qualified);
+            assert_eq!(
+                state.received_self_status_effects,
+                qualified.then_some([None; 32])
+            );
+            assert!(!state.apply_event(&empty));
+            let mut effects = [None; 32];
+            effects[0] = Some(0);
+            effects[4] = Some(511);
+            effects[5] = Some(511);
+            effects[31] = Some(1023);
+            assert_eq!(
+                state.apply_event(&AgentEvent::SelfStatusEffectsReceived {
+                    char_id: 7,
+                    effects
+                }),
+                qualified
+            );
+            assert_eq!(
+                state.received_self_status_effects,
+                qualified.then_some(effects)
+            );
+        }
+    }
+    let mut state = magic_receipt_state();
+    assert!(!state.apply_event(&AgentEvent::SelfStatusEffectsReceived {
+        char_id: 0,
+        effects: [None; 32]
+    }));
+}
+
+#[test]
+fn self_effect_receipt_uses_conservative_context_lifetime_without_icon_or_mode_coupling() {
+    for (account, character, zone, preserve) in [
+        (0, 7, 100, true),
+        (1, 7, 100, true),
+        (2, 7, 100, false),
+        (0, 8, 100, false),
+        (1, 0, 100, false),
+        (0, 7, 101, false),
+    ] {
+        let mut state = magic_receipt_state();
+        state.received_self_status_effects = Some([None; 32]);
+        state.apply_event(&AgentEvent::Connected {
+            account_id: account,
+            char_id: character,
+            character: "Self".into(),
+            zone_id: zone,
+        });
+        assert_eq!(
+            state.received_self_status_effects,
+            preserve.then_some([None; 32])
+        );
+    }
+    for from in [
+        Stage::MapBootstrap,
+        Stage::Zoning,
+        Stage::InZone,
+        Stage::Idle,
+        Stage::Disconnected,
+    ] {
+        for to in [
+            Stage::Idle,
+            Stage::Authenticating,
+            Stage::LobbyHandshake,
+            Stage::Disconnected,
+            Stage::MapBootstrap,
+            Stage::Zoning,
+            Stage::InZone,
+        ] {
+            let mut state = magic_receipt_state();
+            state.stage = from;
+            state.diagnostics.stage = Some(from);
+            state.received_self_status_effects = Some([None; 32]);
+            assert!(state.apply_event(&AgentEvent::StageChanged { stage: to }) || from == to);
+            let preserve = to == Stage::InZone
+                || (from == to && matches!(to, Stage::MapBootstrap | Stage::Zoning));
+            assert_eq!(
+                state.received_self_status_effects,
+                preserve.then_some([None; 32]),
+                "{from:?}->{to:?}"
+            );
+            if !preserve {
+                assert!(!state.apply_event(&AgentEvent::StageChanged { stage: to }));
+            }
+        }
+    }
+    for event in [
+        AgentEvent::ZoneChanged {
+            from: Some(100),
+            to: 101,
+            myroom: None,
+            mog_zone_flag: false,
+        },
+        AgentEvent::Disconnected {
+            reason: "fixture".into(),
+        },
+        AgentEvent::EntityRemoved { id: 7 },
+    ] {
+        let mut state = magic_receipt_state();
+        state.received_self_status_effects = Some([None; 32]);
+        assert!(state.apply_event(&event));
+        assert_eq!(state.received_self_status_effects, None);
+        assert_eq!(state.received_clistatus_main_job, None);
+        assert_eq!(state.received_self_login_form, None);
+    }
+    let mut state = magic_receipt_state();
+    let mut effects = [None; 32];
+    effects[0] = Some(47);
+    effects[31] = Some(583);
+    state.received_self_status_effects = Some(effects);
+    state.apply_event(&AgentEvent::EntityRemoved { id: 8 });
+    state.apply_event(&AgentEvent::StatusIconsUpdated {
+        icons: vec![229],
+        expiries: vec![],
+    });
+    state.apply_event(&AgentEvent::SelfLoginFormReceived {
+        char_id: 7,
+        form_word: 31,
+    });
+    state.apply_event(&AgentEvent::SelfCliStatusMainJobReceived {
+        char_id: 7,
+        main_job: 23,
+    });
+    state.apply_event(&AgentEvent::CsMountArmed {
+        status: ffxi_proto::decode::animation::MOUNT,
+        mount_id: 3,
+    });
+    state.apply_event(&AgentEvent::TargetChanged { target_id: None });
+    assert_eq!(state.received_self_status_effects, Some(effects));
+    let mut json = serde_json::to_value(&state).unwrap();
+    json.as_object_mut()
+        .unwrap()
+        .remove("received_self_status_effects");
+    let legacy: SessionState = serde_json::from_value(json).unwrap();
+    assert_eq!(legacy.received_self_status_effects, None);
+}
+
+#[test]
+fn genuine_effect_receipt_survives_legacy_mount_status_suppression() {
+    let mut state = magic_receipt_state();
+    state.cs_mount_armed = true;
+    state.self_server_status = ffxi_proto::decode::animation::MOUNT;
+    state.received_self_status_effects = None;
+    state.apply_event(&AgentEvent::SelfStatusEffectsReceived {
+        char_id: 7,
+        effects: [None; 32],
+    });
+    state.apply_event(&AgentEvent::SelfServerStatus {
+        status: 0,
+        mount_id: 0,
+    });
+    assert_eq!(
+        state.self_server_status,
+        ffxi_proto::decode::animation::MOUNT
+    );
+    assert_eq!(state.received_self_status_effects, Some([None; 32]));
 }
