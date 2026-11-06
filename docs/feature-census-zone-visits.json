@@ -1211,5 +1211,33 @@
     "A witness proves presence in one fixture only. It does not establish normal travel, playable terrain completeness, quest progress, unrestricted access or zone-specific features.",
     "Different Mog House interiors can reuse an outdoor host zone ID. These counts do not infer a separate zone from interior visuals.",
     "Other builds, native captures and sources lacking a precise hash/actor/frame chain remain outside the strict totals."
+  ],
+  "additional_current_witnesses": [
+    {
+      "zone": {
+        "name": "West Ronfaure",
+        "id": 100
+      },
+      "actor": "Readability 6",
+      "fixture": "Placed before login. Travel route unobserved.",
+      "identity": "artifacts/feature-census-o10/identity.json",
+      "evidence": {
+        "artifacts/feature-census-o10/post-release-world.json": "f44e0d1609353f6dd77892e1a619b769646f117015a06c456bb9699c6177f71f",
+        "artifacts/feature-census-o10/post-release-world.png": "8dc7d63f70110da67db4c54322f57b5e33a05f96983f18f95412ba97096b99f1"
+      }
+    },
+    {
+      "zone": {
+        "id": 230,
+        "name": "Southern San d'Oria"
+      },
+      "actor": "Readability 6",
+      "fixture": "Placed before login. Travel route unobserved.",
+      "identity": "artifacts/feature-census-o11/identity.json",
+      "evidence": {
+        "artifacts/feature-census-o11/guide-dialogue.json": "0c508b51b568e7be91a74409ffae35d24314524b34e3ab015896a9d692276925",
+        "artifacts/feature-census-o11/guide-dialogue.png": "42ce88ed73c0a9f1ae9c7c9d8ac6b28943f36f810a88648661be50ee58b1b26e"
+      }
+    }
   ]
 }

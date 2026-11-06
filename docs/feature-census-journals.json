@@ -327,8 +327,9 @@
     },
     "adjacent_registers": [
       "docs/feature-census-october-quest-pages.json",
-      "docs/feature-census-october-addon-pages.json"
+      "docs/feature-census-october-addon-pages.json",
+      "docs/feature-census-october-first-objective.json"
     ],
-    "unresolved": "Objective acceptance, ongoing progress, rewards, completed quest details and additional layouts require separate scenarios."
+    "unresolved": "O11 covers undertaking and completing First Step Forward. Active cancellation, partial progress, repeatable rewards and completed regional quest details remain open."
   }
 }

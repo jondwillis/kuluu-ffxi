@@ -474,7 +474,8 @@
     "docs/feature-census-october-nations.json",
     "docs/feature-census-october-synthesis.json",
     "docs/casting-time-positive-potion-observations.json",
-    "docs/feature-census-october-trust.json"
+    "docs/feature-census-october-trust.json",
+    "docs/feature-census-october-first-objective.json"
   ],
   "discovery_registers": [
     "docs/feature-census-menu-data.json",
@@ -501,7 +502,10 @@
       "docs/feature-census-menu-telemetry.json",
       "docs/feature-census-october-creator.json",
       "docs/feature-census-layout-extension.json",
-      "docs/feature-census-layout-witnesses-t2.json"
+      "docs/feature-census-layout-witnesses-t2.json",
+      "docs/feature-census-october-synthesis.json",
+      "docs/feature-census-october-trust.json",
+      "docs/feature-census-october-first-objective.json"
     ],
     "archive_count": 13,
     "distinct_layout_names": 499,
@@ -520,6 +524,7 @@
       "cmbhlst",
       "cmbmenu",
       "cnqframe",
+      "comyn",
       "conf11l",
       "conf11m",
       "conf12wi",
@@ -535,6 +540,7 @@
       "conf7",
       "configwi",
       "conftxtc",
+      "equip",
       "evitem",
       "faqsub",
       "fxfilter",
@@ -552,8 +558,10 @@
       "missionm",
       "ok",
       "playermo",
+      "query",
       "quest00",
       "quest01",
+      "rem4li2",
       "scanlist",
       "socialme",
       "textcol1",
@@ -566,7 +574,6 @@
       "bazaar",
       "comment",
       "dbnamese",
-      "equip",
       "evitem01",
       "guide00",
       "guide01",
@@ -590,7 +597,7 @@
       "shop",
       "statcom2"
     ],
-    "no_witness_from_these_sources": 418,
+    "no_witness_from_these_sources": 415,
     "limitation": "The 499 names span 13 physical archives. Captures witness names only. Multiple payloads, modal states and workflows can share a name.",
     "o6_diagnostic_exemplars": {
       "loby2win": "artifacts/feature-census-o6/01-highlight.json",
@@ -613,6 +620,12 @@
       "cmbmenu": "docs/feature-census-october-synthesis.json",
       "tskill1": "docs/feature-census-october-synthesis.json",
       "playermo": "docs/feature-census-october-trust.json"
+    },
+    "o11_diagnostic_exemplars": {
+      "comyn": "artifacts/feature-census-o11/detail.json",
+      "query": "artifacts/feature-census-o11/guide-dialogue.json",
+      "rem4li2": "artifacts/feature-census-o11/request-explanation.json",
+      "equip": "artifacts/feature-census-o11/completed-quests.json"
     }
   },
   "gameplay_area_index": [
@@ -678,7 +691,7 @@
         "docs/feature-census-october-addon-pages.json",
         "docs/feature-census-town-events.json"
       ],
-      "example_open_gate": "Observe accepting an objective and updating or completing it."
+      "example_open_gate": "Observe cancelling an active objective and completing a repeatable or multi-step objective."
     },
     {
       "id": "party",

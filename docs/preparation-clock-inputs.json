@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-7m8.9.18.3",
+  "scenario": "Selected October ordinary in-world self Cure and Potion, English reference baseline, 1280\u00d7720, frame divisor two.",
+  "basis": {
+    "binary_research": {
+      "path": "artifacts/feature-census-clock-input/report.json",
+      "sha256": "c5c01f7af21d6a1f60aa6036a6b7e2b41696d63c60980943f9d7dcd51ece07a8"
+    },
+    "runtime": {
+      "path": "docs/casting-time-runtime-producer-observations.json",
+      "sha256": "5594eb28d8b33e695fd60e07386872d9da9c1573247494e4794725f8da18a772"
+    },
+    "other_build_pointer": {
+      "path": "docs/storage-pointer-timing-observations.json",
+      "sha256": "1a2aaa57eaf9c6a3347fa0cdb33ffb96ea141ce573385db8863ba1d4166645eb"
+    },
+    "native_checkout": "c16c3063120239151f84f2b1a06f932ab748d7a7 (main). Source file digests are in the research report."
+  },
+  "original_contract": [
+    "The original pacer runs continuously. Preparation consumes its published game-clock step on each active gauge update. Starting a cast does not create a fresh pacing history.",
+    "The timer reads wrapping unsigned milliseconds, subtracts its prior sample and excluded intervals, and substitutes one millisecond for zero elapsed. Its default speed scalar is one.",
+    "Measured rate is 1000 divided by adjusted elapsed milliseconds. The current raw sample is 60 divided by the product of measured rate and speed scalar.",
+    "The pacer waits and resamples short intervals according to the configured divisor. Insert the resulting raw sample in a four-element ring.",
+    "Sum the four stored binary32 samples, storing the sum at binary32 precision after each addition. Multiply by one quarter and truncate toward zero.",
+    "Raise that integer to the configured divisor, then limit it to 20. Preparation reads the resulting factor with a separate minimum of one.",
+    "Subtract the step once from positive remaining time and clamp at zero. A later update can close the pane, or a terminal action can close it earlier."
+  ],
+  "conversion_examples": {
+    "scope": "Derived unit examples. These represent complete four-sample windows at normal scale, after pacing.",
+    "milliseconds_to_factor_divisor_2": [
+      {
+        "window_ms": [
+          34,
+          34,
+          34,
+          34
+        ],
+        "expected": 2
+      },
+      {
+        "window_ms": [
+          34,
+          34,
+          34,
+          100
+        ],
+        "expected": 3
+      },
+      {
+        "window_ms": [
+          34,
+          34,
+          34,
+          2000
+        ],
+        "expected": 20
+      }
+    ],
+    "derive_only": "The three steady stationary Cure runs support the first factor. O7 did not retain a literal four-sample window or demonstrate either stall."
+  },
+  "observed": [
+    "O7 recorded 2205 consecutive-within-phase callbacks across twelve phases. Each recorded divisor and published factor was two.",
+    "All three stationary Cure producer runs advanced 160 units in 80 updates. Potion used an 80-unit budget. Four Potion starts exposed a pre-decrement initialization row.",
+    "All 572 recomputed progress rows matched the producer. The twelve phases contain 576 active callbacks. Rendered first and last states require the separate pixel series.",
+    "O7 exported host time rounded to whole seconds. Sparse capture nanoseconds bracket control round trips. Neither establishes raw frame intervals or exact guest update times.",
+    "G10 storage pointer diagnostics used another original build. Across 1680 callbacks it observed divisor two, factor two and scale one. It corroborates only the steady example."
+  ],
+  "port_distinction": [
+    "The pinned host backs the timer with monotonic milliseconds and restores the configured divisor field on present. Normal divisor two uses the original getter.",
+    "Player-selected uncapped mode can replace the original getter with a fractional host step. The gauge call site is classified as fractional in default split mode.",
+    "An addon-requested zero divisor follows a different host path. Uncapped, addon override and alternate positive divisors have no O7 preparation traces."
+  ],
+  "native_inputs": [
+    "Time<Real>.elapsed() supplies a wrapping millisecond sample after conversion. FramepaceSettings configures requested native display cadence. Effective elapsed time requires measurement.",
+    "StoragePointerTimingPlugin already emits an optional ordinal and integer factor from wrapping elapsed milliseconds. It retains shared timing history between storage callbacks.",
+    "The storage provider seeds four twos, schedules approximately 30 callbacks per second, and coalesces missed deadlines. These are native policies awaiting paired preparation verification.",
+    "Fishing PromptClock averages four floating-point elapsed durations locally. It has different startup and sampling semantics."
+  ],
+  "design": "Provide a shared game-clock Bevy Plugin with one active provider per profile. Publish an optional ordered step before preparation. Consumers apply each ordinal at most once. Preserve independent storage/prompt omission.",
+  "acceptance": [
+    "Replay the saved aligned producer sequence. Require exact budgets, integer factors, remaining units, callback ordering and uninterrupted three-run Cure progress.",
+    "On a native 30 FPS profile, bind actor action start, clock ordinal, consumed factor, remaining units, rendered percentage and terminal feedback within one scenario.",
+    "With faster native Updates, require repeated or absent reference-clock ordinals to cause zero extra decrements. Verify a paired run at matched settings before claiming parity.",
+    "For a delayed-input test, predeclare the three sample windows above. Require exact integer outputs in replay. Captured irregular reference intervals require their own evidence."
+  ],
+  "fixtures_still_required": [
+    "Pair a native stationary Cure/Potion with baseline divisor-two output. Include timestamps, step ordinals, action and pixel timing; retain refusal and interruption comparisons.",
+    "Capture original raw adjusted timer intervals, scalar, four-sample window, engine counter, published factor and gauge remaining across a real irregular interval.",
+    "Capture a div-one reference run and a separately identified player-uncapped run only if those profiles enter acceptance. Measure transitions, timer reset and first-update phase separately."
+  ],
+  "limits": "Bevy Update order, renderer presentation time, actor/network action arrival, and the original pacer sampling instant can differ. The mapping between these phases requires paired evidence."
+}

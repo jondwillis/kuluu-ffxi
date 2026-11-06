@@ -1,0 +1,1384 @@
+{
+  "schema_version": 1,
+  "batch": "O11",
+  "observation_bead": "kuluu-next-f6s0.10",
+  "related": [
+    "kuluu-next-5syp",
+    "kuluu-next-zdd.26",
+    "kuluu-next-zdd.26.1",
+    "kuluu-next-zdd.26.2"
+  ],
+  "scope": "First Step Forward: decline, accept, Current list, natural Rolandienne event completion, rewards and selected unlocked journal pages. No native comparison.",
+  "selected_build": "30261006_0",
+  "prior_evidence": [
+    "docs/feature-census-journals.json",
+    "docs/journal-metadata-observations.json"
+  ],
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "local_source_changes": "",
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "pid": 65278,
+    "control_port": 54379,
+    "driver": "survey-01a1a8eb; sole control driver",
+    "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2",
+    "settings_directory": "build/reference-october/build/milestone-evidence/baseline-runtime"
+  },
+  "resources": {
+    "root_chat": "01a1a8eb-0de4-7ef3-846e-65462ea9c5d2",
+    "implementation_chat": "01a19adb-e08f-7a10-93e1-6b604203348a",
+    "coordination_bead": "kuluu-next-kie1",
+    "observation_actor": "survey-01a1a8eb",
+    "specification_actor": "survey-journal-01a1a8eb",
+    "reservation": "artifacts/feature-census-o11/reservation.json",
+    "server": "Local trial image3177d4f6aeff; database xidb.",
+    "account": 1003,
+    "character_id": 6,
+    "driver": "survey-01a1a8eb; sole reference control54379 driver.",
+    "cleanup_owner": "survey-01a1a8eb",
+    "native_process": "None used in this batch."
+  },
+  "fixture": {
+    "character": "Readability",
+    "job": "WAR1",
+    "solo": true,
+    "zone": {
+      "id": 230,
+      "name": "Southern San d'Oria"
+    },
+    "initial_position": {
+      "x": -85.278,
+      "y": -49.208,
+      "z": 1.001,
+      "rotation": 64
+    },
+    "guide": {
+      "name": "Rolandienne",
+      "entity_id": 17719638,
+      "entity_index": 342,
+      "initial_distance_yalms": 1.5
+    },
+    "before": {
+      "hp": 34,
+      "mp": 0,
+      "tp": 0,
+      "war_level": 1,
+      "war_exp": 0,
+      "sparks": 0,
+      "objective_1_active": false,
+      "number_completed": 0
+    },
+    "setup_limit": "The trial starts beside Rolandienne. This batch does not verify travel to Southern San d'Oria or guide discovery.",
+    "transaction_scope": "Each server.tsv contains one consistent read-only transaction. Separate phases are samples, not a continuous transaction or an atomic frame/state pair."
+  },
+  "observations": [
+    {
+      "id": "browse-and-detail",
+      "frames": [
+        "quests",
+        "objectives",
+        "tutorial",
+        "basics",
+        "detail"
+      ],
+      "behavior": [
+        "Subtract, Right, Down, Enter opens Quests from the initial world state.",
+        "Three Down inputs and Enter select Objective List. Enter selects Tutorial, then Basics.",
+        "The initial Objective List shows Tutorial and Other. Tutorial initially shows only Basics.",
+        "Basics initially shows First Step Forward with0/1 and the selected pink title.",
+        "Enter opens its detail and a Set objective? confirmation. The original menu ID is comyn.",
+        "Yes is selected on the left. No is the right-hand choice.",
+        "The detail lists the four guide names and locations, Number Required0/1, Not Repeatable, and rewards100 Spa. and300 EXP."
+      ],
+      "detail_text": "Speak to one of the following Records of Eminence guides: Rolandienne in Southern San d'Oria (G-10), Isakoth in Bastok Markets (E-11), Fhelm Jobeizat in Windurst Woods (J-10), Eternal Flame in Western Adoulin (H-11)."
+    },
+    {
+      "id": "no-then-yes",
+      "frames": [
+        "detail",
+        "decline",
+        "detail-again",
+        "accept",
+        "active-in-basics",
+        "basics-return"
+      ],
+      "behavior": [
+        "Right then Enter chooses No. The confirmation closes, leaving the objective detail visible.",
+        "The decline sample retains chat sequence5. No undertaking feedback appears in that sample.",
+        "Enter reopens Set objective? with Yes selected. Enter accepts.",
+        "The confirmation closes and the detail remains visible. Chat sequence6 reports undertaking First Step Forward.",
+        "The passive active-in-basics sample still shows the detail, despite its filename. Escape returns to the Basics list.",
+        "The active server snapshot records the changed RoE state. Inventory, EXP, level and sparks remain unchanged."
+      ],
+      "limits": [
+        "There is no server transaction immediately after No. Its acceptance result is supported by the choice, closed prompt and absent undertaking feedback.",
+        "This trial does not test Escape from the Yes/No prompt, objective cancellation after acceptance, or active-objective removal."
+      ]
+    },
+    {
+      "id": "active-current",
+      "frames": [
+        "basics-return",
+        "quest-return",
+        "current-list",
+        "world"
+      ],
+      "behavior": [
+        "Three Escape inputs from Basics return through Tutorial and Objective List to Quests.",
+        "Up then Enter opens the RoE Current list. It reads1/30 and contains First Step Forward0/1.",
+        "Three Escape inputs close Current, Quests and Commands, returning to the world."
+      ],
+      "limits": [
+        "Nested pages share quest01. Menu ID alone does not identify list, detail or navigation depth."
+      ]
+    },
+    {
+      "id": "guide-choices",
+      "frames": [
+        "target-guide",
+        "guide-talk",
+        "guide-settled",
+        "guide-dialogue",
+        "pick-up",
+        "scene-a-03",
+        "request-explanation"
+      ],
+      "behavior": [
+        "F8 targets Rolandienne at1.5yalms. Numpad Enter starts the interaction.",
+        "The first interaction samples have a blank menu ID. A later query sample shows the event choice.",
+        "What will you do? lists Pick it up., Watch and wait., and Walk away. Pick it up. is initially selected.",
+        "Enter chooses Pick it up. The event advances through dialogue and camera changes.",
+        "Well, are you? lists Of course. and Nope., with Of course. initially selected.",
+        "Down then Enter chooses Nope. Rolandienne begins the explanation branch."
+      ],
+      "unselected_choices": [
+        "Watch and wait.",
+        "Walk away.",
+        "Of course."
+      ],
+      "limits": [
+        "Unselected branches are visible choices only. Their outcomes remain unobserved.",
+        "Escape, event cancellation, controller and pointer choice routing remain unobserved."
+      ]
+    },
+    {
+      "id": "guide-scene",
+      "frames": [
+        "scene-a-00",
+        "scene-a-01",
+        "scene-a-02",
+        "scene-a-03",
+        "request-explanation",
+        "scene-b-05",
+        "scene-c-00",
+        "scene-d-00",
+        "scene-e-00",
+        "scene-g-00"
+      ],
+      "behavior": [
+        "The event uses shots of Readability, Rolandienne, and both characters in the outdoor scene.",
+        "Sampled shots include a Rolandienne close-up, a player close-up, and wider opposing views.",
+        "A small doll creature appears beside the player. The player raises a hand to their face in a sampled shot.",
+        "Rolandienne explains objectives, sparks, periodic objective selection, additional objectives, and rewards.",
+        "The later scene says the Memorandoll has bonded to the player. An invisible-eyes message follows.",
+        "Enter advances sampled rem4li2 dialogue pages. Query menus require explicit choices."
+      ],
+      "limits": [
+        "These are sampled scene states, not a complete animation, camera-path, audio or frame-timing specification.",
+        "Blank menu IDs occur between dialogue samples. They do not establish event completion or released input ownership.",
+        "Diagnostic chat repeats dialogue in several modes and contains formatting artifacts. Rendered frames define visible wording and line presentation."
+      ]
+    },
+    {
+      "id": "completion-and-rewards",
+      "frames": [
+        "reward-check",
+        "scene-h-00",
+        "check-final"
+      ],
+      "behavior": [
+        "The reward-check sample still has chat sequence69, without completion rewards.",
+        "The later scene-h-00 sample shows the Memorandoll nodding, followed by completion and reward feedback.",
+        "The completion message names First Step Forward. First-time feedback awards300 sparks for a total of300.",
+        "The client reports300 experience points and Obtained key item: Memorandoll.",
+        "Two visible feedback lines each announce strip of meat jerky x6.",
+        "The final transaction contains one new stack: Inventory slot7, item4376, quantity6. It does not contain twelve jerky.",
+        "WAR EXP changes from0 to300. WAR remains level1, with HP34 and MP0.",
+        "The keyitems blob changes and the client displays the Memorandoll acquisition message. The Key Items menu was not opened."
+      ],
+      "displayed_vs_granted": {
+        "detail_rewards": {
+          "sparks": 100,
+          "exp": 300
+        },
+        "observed_first_time_grant": {
+          "sparks": 300,
+          "exp": 300,
+          "jerky_quantity": 6,
+          "jerky_stacks": 1
+        },
+        "interpretation": "Preserve the displayed base reward and actual first-time grant separately. This fixture does not establish a universal reward formula."
+      },
+      "feedback_sequences": {
+        "complete": 71,
+        "sparks": 72,
+        "exp": 73,
+        "jerky_first": 74,
+        "memorandoll": 75,
+        "jerky_second": 76
+      }
+    },
+    {
+      "id": "completed-current-and-summary",
+      "frames": [
+        "completed-quest-summary",
+        "completed-current"
+      ],
+      "behavior": [
+        "Quests now shows RoE Current0/30, Sparks300, and Number Completed1.",
+        "Unity Accolades, Deeds, Plaudits and the dim Vana'Bout row remain at0 in this sample.",
+        "Entering Current shows0/30 and No current objectives.",
+        "First Step Forward therefore leaves the active list after completion in this fixture."
+      ],
+      "limits": [
+        "The Number Completed counter concerns RoE. This batch does not open the ordinary Completed Quests branch."
+      ]
+    },
+    {
+      "id": "selected-unlocks",
+      "frames": [
+        "unlocked-list",
+        "unlocked-tutorial",
+        "unlocked-basics",
+        "objective-completed-detail"
+      ],
+      "behavior": [
+        "Objective List now shows additional categories in its first visible page. Tutorial now shows additional subcategories.",
+        "Basics now shows additional objectives while retaining First Step Forward at1/1.",
+        "Enter on completed First Step Forward opens a dim-title detail with Number Required1/1 and Not Repeatable.",
+        "The completed detail still displays100 Spa. and300 EXP. It shows no Set objective? prompt."
+      ],
+      "visible_root_categories": [
+        "Tutorial",
+        "Combat (Wide Area)",
+        "Combat (Region)",
+        "Fishing",
+        "Crafting",
+        "Harvesting",
+        "Content",
+        "Achievements"
+      ],
+      "visible_tutorial_rows": [
+        "Basics",
+        "Synthesis",
+        "Quests 1",
+        "Quests (Artifact 1)",
+        "Quests (Artifact 2)",
+        "Quests (Artifact 3)",
+        "Level Cap Increase",
+        "Quests (Growth)"
+      ],
+      "visible_basics_rows": [
+        {
+          "title": "First Step Forward",
+          "progress": "1/1"
+        },
+        {
+          "title": "Vanquish One Enemy",
+          "progress": "0/1"
+        },
+        {
+          "title": "Undertake a FoV Training Regime",
+          "progress": "0/1"
+        },
+        {
+          "title": "Heal Without Using Magic",
+          "progress": "0/1"
+        },
+        {
+          "title": "Deeds are the Best!",
+          "progress": "0/1"
+        },
+        {
+          "title": "Call Forth an Alter Ego",
+          "progress": "0/1"
+        },
+        {
+          "title": "Stepping into an Ambuscade",
+          "progress": "0/1"
+        },
+        {
+          "title": "Exploring the Trove",
+          "progress": "0/1"
+        }
+      ],
+      "limits": [
+        "These are the selected visible pages. Scrollbars indicate further rows; no exhaustive unlock or category inventory is claimed.",
+        "The fixture supports a before/after unlock correlation, not a general eligibility predicate for every objective."
+      ]
+    },
+    {
+      "id": "incidental-equipment-detour",
+      "frames": [
+        "completed-root",
+        "completed-quests",
+        "completed-quest-summary"
+      ],
+      "behavior": [
+        "Subtract reopens Commands at a remembered row. Enter opens Equipment, despite the completed-quests capture label.",
+        "Escape, Right, Enter then opens Quests. No equipment change is recorded."
+      ],
+      "limit": "The mislabeled Equipment frame is excluded from RoE state acceptance. It is retained as an input and cursor-history detour."
+    }
+  ],
+  "ordered_inputs": [
+    {
+      "stem": "quests",
+      "keys": [
+        "subtract",
+        "right",
+        "down",
+        "enter"
+      ],
+      "menu_before": "",
+      "menu_after": "quest00",
+      "chat_last": 5
+    },
+    {
+      "stem": "objectives",
+      "keys": [
+        "down",
+        "down",
+        "down",
+        "enter"
+      ],
+      "menu_before": "quest00",
+      "menu_after": "quest01",
+      "chat_last": 5
+    },
+    {
+      "stem": "tutorial",
+      "keys": [
+        "enter"
+      ],
+      "menu_before": "quest01",
+      "menu_after": "quest01",
+      "chat_last": 5
+    },
+    {
+      "stem": "basics",
+      "keys": [
+        "enter"
+      ],
+      "menu_before": "quest01",
+      "menu_after": "quest01",
+      "chat_last": 5
+    },
+    {
+      "stem": "detail",
+      "keys": [
+        "enter"
+      ],
+      "menu_before": "quest01",
+      "menu_after": "comyn",
+      "chat_last": 5
+    },
+    {
+      "stem": "decline",
+      "keys": [
+        "right",
+        "enter"
+      ],
+      "menu_before": "comyn",
+      "menu_after": "quest01",
+      "chat_last": 5
+    },
+    {
+      "stem": "detail-again",
+      "keys": [
+        "enter"
+      ],
+      "menu_before": "quest01",
+      "menu_after": "comyn",
+      "chat_last": 5
+    },
+    {
+      "stem": "accept",
+      "keys": [
+        "enter"
+      ],
+      "menu_before": "comyn",
+      "menu_after": "quest01",
+      "chat_last": 6
+    },
+    {
+      "stem": "active-in-basics",
+      "keys": [],
+      "menu_before": "quest01",
+      "menu_after": "quest01",
+      "chat_last": 6
+    },
+    {
+      "stem": "basics-return",
+      "keys": [
+        "escape"
+      ],
+      "menu_before": "quest01",
+      "menu_after": "quest01",
+      "chat_last": 6
+    },
+    {
+      "stem": "quest-return",
+      "keys": [
+        "escape",
+        "escape",
+        "escape"
+      ],
+      "menu_before": "quest01",
+      "menu_after": "quest00",
+      "chat_last": 6
+    },
+    {
+      "stem": "current-list",
+      "keys": [
+        "up",
+        "enter"
+      ],
+      "menu_before": "quest00",
+      "menu_after": "quest01",
+      "chat_last": 6
+    },
+    {
+      "stem": "world",
+      "keys": [
+        "escape",
+        "escape",
+        "escape"
+      ],
+      "menu_before": "quest01",
+      "menu_after": "",
+      "chat_last": 6
+    },
+    {
+      "stem": "target-guide",
+      "keys": [
+        "f8"
+      ],
+      "menu_before": "",
+      "menu_after": "",
+      "chat_last": 6
+    },
+    {
+      "stem": "guide-talk",
+      "keys": [
+        "numpadenter"
+      ],
+      "menu_before": "",
+      "menu_after": "",
+      "chat_last": 6
+    },
+    {
+      "stem": "guide-settled",
+      "keys": [],
+      "menu_before": "",
+      "menu_after": "",
+      "chat_last": 6
+    },
+    {
+      "stem": "guide-dialogue",
+      "keys": [],
+      "menu_before": "query",
+      "menu_after": "query",
+      "chat_last": 6
+    },
+    {
+      "stem": "pick-up",
+      "keys": [
+        "enter"
+      ],
+      "menu_before": "query",
+      "menu_after": "",
+      "chat_last": 6
+    },
+    {
+      "stem": "scene-1",
+      "keys": [],
+      "menu_before": "",
+      "menu_after": "",
+      "chat_last": 6
+    },
+    {
+      "stem": "scene-next",
+      "keys": [],
+      "menu_before": "rem4li2",
+      "menu_after": "rem4li2",
+      "chat_last": 9
+    },
+    {
+      "stem": "request-explanation",
+      "keys": [
+        "down",
+        "enter"
+      ],
+      "menu_before": "query",
+      "menu_after": "rem4li2",
+      "chat_last": 18
+    },
+    {
+      "stem": "reward-world",
+      "keys": [],
+      "menu_before": "rem4li2",
+      "menu_after": "rem4li2",
+      "chat_last": 69
+    },
+    {
+      "stem": "reward-check",
+      "keys": [],
+      "menu_before": "",
+      "menu_after": "",
+      "chat_last": 69
+    },
+    {
+      "stem": "check-final",
+      "keys": [],
+      "menu_before": "",
+      "menu_after": "",
+      "chat_last": 76
+    },
+    {
+      "stem": "completed-root",
+      "keys": [
+        "subtract"
+      ],
+      "menu_before": "",
+      "menu_after": "menuwind",
+      "chat_last": 76
+    },
+    {
+      "stem": "completed-quests",
+      "keys": [
+        "enter"
+      ],
+      "menu_before": "menuwind",
+      "menu_after": "equip",
+      "chat_last": 76
+    },
+    {
+      "stem": "completed-quest-summary",
+      "keys": [
+        "escape",
+        "right",
+        "enter"
+      ],
+      "menu_before": "equip",
+      "menu_after": "quest00",
+      "chat_last": 76
+    },
+    {
+      "stem": "completed-current",
+      "keys": [
+        "down",
+        "down",
+        "enter"
+      ],
+      "menu_before": "quest00",
+      "menu_after": "quest01",
+      "chat_last": 76
+    },
+    {
+      "stem": "unlocked-list",
+      "keys": [
+        "escape",
+        "down",
+        "enter"
+      ],
+      "menu_before": "quest01",
+      "menu_after": "quest01",
+      "chat_last": 76
+    },
+    {
+      "stem": "unlocked-tutorial",
+      "keys": [
+        "enter"
+      ],
+      "menu_before": "quest01",
+      "menu_after": "quest01",
+      "chat_last": 76
+    },
+    {
+      "stem": "unlocked-basics",
+      "keys": [
+        "enter"
+      ],
+      "menu_before": "quest01",
+      "menu_after": "quest01",
+      "chat_last": 76
+    },
+    {
+      "stem": "objective-completed-detail",
+      "keys": [
+        "enter"
+      ],
+      "menu_before": "quest01",
+      "menu_after": "quest01",
+      "chat_last": 76
+    },
+    {
+      "stem": "journal-close",
+      "keys": [
+        "escape",
+        "escape",
+        "escape",
+        "escape",
+        "escape",
+        "escape"
+      ],
+      "menu_before": "quest01",
+      "menu_after": "",
+      "chat_last": 76
+    }
+  ],
+  "scene_advance_samples": [
+    {
+      "group": "a",
+      "samples": [
+        {
+          "stem": "scene-a-00",
+          "menu": "rem4li2",
+          "advance_after_frame": true
+        },
+        {
+          "stem": "scene-a-01",
+          "menu": "rem4li2",
+          "advance_after_frame": true
+        },
+        {
+          "stem": "scene-a-02",
+          "menu": "rem4li2",
+          "advance_after_frame": true
+        },
+        {
+          "stem": "scene-a-03",
+          "menu": "query",
+          "advance_after_frame": false
+        }
+      ]
+    },
+    {
+      "group": "b",
+      "samples": [
+        {
+          "stem": "scene-b-00",
+          "menu": "rem4li2",
+          "advance_after_frame": true
+        },
+        {
+          "stem": "scene-b-01",
+          "menu": "rem4li2",
+          "advance_after_frame": true
+        },
+        {
+          "stem": "scene-b-02",
+          "menu": "rem4li2",
+          "advance_after_frame": true
+        },
+        {
+          "stem": "scene-b-03",
+          "menu": "rem4li2",
+          "advance_after_frame": true
+        },
+        {
+          "stem": "scene-b-04",
+          "menu": "rem4li2",
+          "advance_after_frame": true
+        },
+        {
+          "stem": "scene-b-05",
+          "menu": "",
+          "advance_after_frame": false
+        }
+      ]
+    },
+    {
+      "group": "c",
+      "samples": [
+        {
+          "stem": "scene-c-00",
+          "menu": "rem4li2",
+          "advance_after_frame": true
+        },
+        {
+          "stem": "scene-c-01",
+          "menu": "rem4li2",
+          "advance_after_frame": true
+        },
+        {
+          "stem": "scene-c-02",
+          "menu": "",
+          "advance_after_frame": false
+        }
+      ]
+    },
+    {
+      "group": "d",
+      "samples": [
+        {
+          "stem": "scene-d-00",
+          "menu": "rem4li2",
+          "advance_after_frame": true
+        },
+        {
+          "stem": "scene-d-01",
+          "menu": "rem4li2",
+          "advance_after_frame": true
+        },
+        {
+          "stem": "scene-d-02",
+          "menu": "",
+          "advance_after_frame": false
+        }
+      ]
+    },
+    {
+      "group": "e",
+      "samples": [
+        {
+          "stem": "scene-e-00",
+          "menu": "rem4li2",
+          "advance_after_frame": true
+        },
+        {
+          "stem": "scene-e-01",
+          "menu": "rem4li2",
+          "advance_after_frame": true
+        },
+        {
+          "stem": "scene-e-02",
+          "menu": "rem4li2",
+          "advance_after_frame": true
+        },
+        {
+          "stem": "scene-e-03",
+          "menu": "rem4li2",
+          "advance_after_frame": true
+        },
+        {
+          "stem": "scene-e-04",
+          "menu": "rem4li2",
+          "advance_after_frame": true
+        },
+        {
+          "stem": "scene-e-05",
+          "menu": "rem4li2",
+          "advance_after_frame": true
+        },
+        {
+          "stem": "scene-e-06",
+          "menu": "",
+          "advance_after_frame": false
+        }
+      ]
+    },
+    {
+      "group": "f",
+      "samples": [
+        {
+          "stem": "scene-f-00",
+          "menu": "rem4li2",
+          "advance_after_frame": true
+        },
+        {
+          "stem": "scene-f-01",
+          "menu": "rem4li2",
+          "advance_after_frame": true
+        },
+        {
+          "stem": "scene-f-02",
+          "menu": "",
+          "advance_after_frame": false
+        }
+      ]
+    },
+    {
+      "group": "g",
+      "samples": [
+        {
+          "stem": "scene-g-00",
+          "menu": "rem4li2",
+          "advance_after_frame": true
+        },
+        {
+          "stem": "scene-g-01",
+          "menu": "",
+          "advance_after_frame": false
+        }
+      ]
+    },
+    {
+      "group": "h",
+      "samples": [
+        {
+          "stem": "scene-h-00",
+          "menu": "",
+          "advance_after_frame": false
+        }
+      ]
+    }
+  ],
+  "input_and_sampling_limits": [
+    "Main probe inputs use90ms holds and150ms gaps, then a default400ms settle before the after-state sample.",
+    "The main helper samples state, then screenshot, then chat. These observations are sequential.",
+    "Dialogue automation samples state, chat and screenshot. It advances only rem4li2 with Enter70ms, gap120ms, followed by800ms sleep.",
+    "The dialogue helper stops on another menu or a blank menu. Repeated helper invocations resume after passive scene progression.",
+    "Stored keys describe each probe call. Scene advance flags describe the following automated input; capture names are not authoritative outcomes.",
+    "No synthetic completion, progress injection or direct event-option calls appear in these observation helpers.",
+    "This evidence does not measure input latency, dialogue duration, camera interpolation, or animation cadence."
+  ],
+  "transaction_samples": [
+    {
+      "phase": "before",
+      "path": "artifacts/feature-census-o11/snapshot-before/server.tsv",
+      "sha256": "7a168d77244cffe0329f5f3a04d74724c2374a4fabc46be3648d5d4d9a2da81c",
+      "war_level": 1,
+      "war_exp": 0,
+      "hp": 34,
+      "mp": 0,
+      "sparks": 0,
+      "jerky_stacks": [],
+      "eminence_sha256": "182a1c0c5b24b5c7864676c8b9776fad26041adf276fb3cda84b1770e6282a72",
+      "keyitems_sha256": "4ab7cee33aa7b6b352be264ffd202c44fa5e028f423efe5f7d3ca632d6687779"
+    },
+    {
+      "phase": "active",
+      "path": "artifacts/feature-census-o11/snapshot-active/server.tsv",
+      "sha256": "76e7790e870deb3d9e2b5087b6efabc73887a23c0659c7f56b5b8e562dec5e21",
+      "war_level": 1,
+      "war_exp": 0,
+      "hp": 34,
+      "mp": 0,
+      "sparks": 0,
+      "jerky_stacks": [],
+      "eminence_sha256": "8f13711fda99b91813642d5307143482886090a9384dfb9b3767ef179eb94dec",
+      "keyitems_sha256": "4ab7cee33aa7b6b352be264ffd202c44fa5e028f423efe5f7d3ca632d6687779"
+    },
+    {
+      "phase": "after-guide",
+      "path": "artifacts/feature-census-o11/snapshot-after-guide/server.tsv",
+      "sha256": "76e7790e870deb3d9e2b5087b6efabc73887a23c0659c7f56b5b8e562dec5e21",
+      "war_level": 1,
+      "war_exp": 0,
+      "hp": 34,
+      "mp": 0,
+      "sparks": 0,
+      "jerky_stacks": [],
+      "eminence_sha256": "8f13711fda99b91813642d5307143482886090a9384dfb9b3767ef179eb94dec",
+      "keyitems_sha256": "4ab7cee33aa7b6b352be264ffd202c44fa5e028f423efe5f7d3ca632d6687779"
+    },
+    {
+      "phase": "settled",
+      "path": "artifacts/feature-census-o11/snapshot-settled/server.tsv",
+      "sha256": "76e7790e870deb3d9e2b5087b6efabc73887a23c0659c7f56b5b8e562dec5e21",
+      "war_level": 1,
+      "war_exp": 0,
+      "hp": 34,
+      "mp": 0,
+      "sparks": 0,
+      "jerky_stacks": [],
+      "eminence_sha256": "8f13711fda99b91813642d5307143482886090a9384dfb9b3767ef179eb94dec",
+      "keyitems_sha256": "4ab7cee33aa7b6b352be264ffd202c44fa5e028f423efe5f7d3ca632d6687779"
+    },
+    {
+      "phase": "reward",
+      "path": "artifacts/feature-census-o11/snapshot-reward/server.tsv",
+      "sha256": "76e7790e870deb3d9e2b5087b6efabc73887a23c0659c7f56b5b8e562dec5e21",
+      "war_level": 1,
+      "war_exp": 0,
+      "hp": 34,
+      "mp": 0,
+      "sparks": 0,
+      "jerky_stacks": [],
+      "eminence_sha256": "8f13711fda99b91813642d5307143482886090a9384dfb9b3767ef179eb94dec",
+      "keyitems_sha256": "4ab7cee33aa7b6b352be264ffd202c44fa5e028f423efe5f7d3ca632d6687779"
+    },
+    {
+      "phase": "check-final",
+      "path": "artifacts/feature-census-o11/snapshot-check-final/server.tsv",
+      "sha256": "d0ac0d1f6731f1e60f12fd58ae62dd0ae1d905e95a1bb3f02d27286feca6d892",
+      "war_level": 1,
+      "war_exp": 300,
+      "hp": 34,
+      "mp": 0,
+      "sparks": 300,
+      "jerky_stacks": [
+        {
+          "location": 0,
+          "slot": 7,
+          "item_id": 4376,
+          "quantity": 6
+        }
+      ],
+      "eminence_sha256": "67d1895e3ed6bfa1629dca72b622e139961f3d0e2b84f1974977f10992ef0841",
+      "keyitems_sha256": "949141916d0aae9dd285869035db12b4768f17aac298db3cf56681a102bce5a7"
+    }
+  ],
+  "comparison": {
+    "status": "Reference-only. Native behavior and paired verification remain open.",
+    "predefined_tolerances": [
+      "Exact objective title, description, choice labels, selected choice, progress, target and active-count transitions.",
+      "Exact No and Yes outcomes, visible Current membership, completed status and selected unlock-page row order.",
+      "Exact observed reward feedback order and integer deltas for this local-trial fixture.",
+      "Preserve one six-jerky stack despite the two captured feedback lines.",
+      "Compare stable authoritative state with its matched render. Record sample order and reject ambiguous transition claims.",
+      "No new pixel, geometry, timing, audio or whole-client fidelity acceptance."
+    ],
+    "acceptance_checks": [
+      "Reproduce No without undertaking feedback, then accept Yes once and show Current1/30 with First Step Forward0/1.",
+      "Preserve detail/list depth and Escape transitions despite shared quest01 IDs.",
+      "Match the two sampled guide choices and the Nope explanation branch through the original event adapter.",
+      "Keep event ownership through transient blank menu IDs; do not infer completion from those samples alone.",
+      "Reconcile completion once: Current0/30, Number Completed1, completed1/1, and the selected newly visible rows.",
+      "Display100sparks/300EXP in objective details while projecting the actual first-time300sparks/300EXP outcome.",
+      "Update authoritative inventory, keyitem, currency and EXP surfaces once per state change. Feedback duplication must not duplicate grants.",
+      "Keep WARlevel1 for the recorded EXP0to300fixture. Do not infer a level-up from receiving EXP.",
+      "Require a matched native replay and rendered inspection before closing the affected implementation acceptance."
+    ]
+  },
+  "architecture": {
+    "existing_owners": "JournalMetadataPlugins supplies immutable metadata. SessionBridgePlugin owns authoritative snapshot publication. Existing menu navigation and event adapters retain their contracts.",
+    "target": "QuestJournalPlugin owns typed RoE browse, detail, confirmation, current and completion projection. Compose it through CommandMenuPlugins and selectable client PluginGroups.",
+    "semantic_contracts": [
+      "Objective identity, category path, ordered row identity, title and description.",
+      "Unavailable/partial/ready metadata and generation-scoped active/completed/progress snapshots.",
+      "Displayed base rewards, server-granted rewards and event feedback as separate fields.",
+      "One objective command intent, confirmation outcome, typed menu depth and retained cursor.",
+      "Event choice, scene ownership and completion result behind the reference event adapter."
+    ],
+    "ordering": "Reconcile authoritative RoE, inventory, currency, keyitem and EXP updates before journal projection. Resolve navigation and one intent before presentation.",
+    "exclusive_ownership": "One progress writer, command publisher, confirmation owner and equivalent journal surface. Reuse existing event/camera/input owners; do not duplicate them.",
+    "integration_limits": "Client presentation must not synthesize rewards or eligibility from this one fixture. Keep binary layouts and event internals inside adapters.",
+    "lifecycle": "Close transient confirmation and clear journal focus on verified session-generation changes. Broader zone/disconnect and event-cancellation policy still needs evidence.",
+    "composition_checks": "Omission must preserve unrelated Items, Equipment, chat and movement. Disable replaced owners atomically. Verify missing-provider behavior and baseline/enhanced compositions separately.",
+    "shared_extraction": "Reuse existing shared menu navigation and event ownership work. Link any concrete missing adapter rather than adding another command dispatcher."
+  },
+  "cleanup": {
+    "owner": "survey-01a1a8eb",
+    "evidence": "artifacts/feature-census-o11/cleanup-verification.json",
+    "normal_exit_code": 0,
+    "account_offline": true,
+    "restored_db_scopes": 31,
+    "restored_user_files": 38,
+    "user_scope": "Character USER6 plus shared tig.dat; bytes, modes and timestamps under the owning cleanup procedure.",
+    "process": "Root verified PID65278 absent and control54379 listener absent after normal exit.",
+    "important_distinction": "state-after.tsv and inventory-after.tsv record the natural reward changes before guarded database restoration. They must not be described as unchanged gameplay state.",
+    "closure_scope": "The root reports31/31 database scopes and38/38 owned USER files restored. This specification performs no cleanup or live verification."
+  },
+  "remaining": [
+    "Other guides and alternative event choices.",
+    "Objective cancellation, capacity failure, claimed-later rewards and simultaneous objectives.",
+    "General eligibility, scrolling, category cycles and further unlocked pages.",
+    "Timed/repeatable records, positive multi-step progress, reconnect and zone retention.",
+    "Precise event/camera/animation/audio behavior and native paired verification."
+  ],
+  "evidence_root": "artifacts/feature-census-o11",
+  "evidence_sha256": [
+    {
+      "stem": "accept",
+      "json_sha256": "6a44330afa2df80d2161860913172cf9143f0be3b0b5ca26b205a4bf4c9b656d",
+      "png_sha256": "6262f91a39b175e87bb01d142c759a667eb986f3aac9d0a8da522f293ac68c36"
+    },
+    {
+      "stem": "active-in-basics",
+      "json_sha256": "705c924d74ab8e99b8a40390dc4764fd7d930f06b1be2ef74d7ab156f37c5d8d",
+      "png_sha256": "40f428c2c455bc69faa0fb80ef5c5b720849b86c00611c844bcfde8d41bfcf2f"
+    },
+    {
+      "stem": "basics-return",
+      "json_sha256": "e68ce6501859dbedba579d05e28783f8445426a4158f72cc53fe651d8971a90f",
+      "png_sha256": "314fdc8464e7d3fa904be8c5d05a42ac376fd4fc6e080f39d2b05014e626faf3"
+    },
+    {
+      "stem": "basics",
+      "json_sha256": "530f612ea9546fa791b9430c1bf736e67fa4bf04eec857546f3e01148cdb1446",
+      "png_sha256": "d200619bf4f20882078f316e870c2e1923cd68ba5c813ec433cdefc0171dd916"
+    },
+    {
+      "stem": "check-final",
+      "json_sha256": "366e7d9ccd6872ea80bd6c40071984eeec7d216ad014f70f63a7ec353548ae5a",
+      "png_sha256": "73d3665a56cf23f151cb08422b5b3f2336bb3f963a1fbd4e14819e0a3a18dc41"
+    },
+    {
+      "stem": "completed-current",
+      "json_sha256": "1f57131e7cb6431acfc82f88af7d9097a7d61fb19bc025f36581ad1df779e016",
+      "png_sha256": "07488dc7a97ff68050def67484c1002baca0152c90561d1f86ff3d8fee70d1c7"
+    },
+    {
+      "stem": "completed-quest-summary",
+      "json_sha256": "6a102371740dfa68cc7911b9b700e1660378f6748ce0475e411f5c8ebf303ea4",
+      "png_sha256": "3dcffe4ae88b7356e63abecd42932ebe62e621efb06bbfd62b781e61f86838e8"
+    },
+    {
+      "stem": "completed-quests",
+      "json_sha256": "ef57a337764adc28cf280b058a14c0012eb47df11be739d11f4f1ab17e51e125",
+      "png_sha256": "be431656dfd60b6e4151077fc01bd15bb27755db9d72229be5a2dd650afd783e"
+    },
+    {
+      "stem": "completed-root",
+      "json_sha256": "ea8c36d02bf034b2f711d34ac5132435b38777a6ebe61236572867dd8eb47523",
+      "png_sha256": "31fbe7f5d7ea856cee339b1bcf685307f70705cd7bdff2daa95a72fcf0b12039"
+    },
+    {
+      "stem": "current-list",
+      "json_sha256": "232886cf6ccab4a592521aac6a9145cbf87af95a19c1d8ff0fe2be7c7b100a55",
+      "png_sha256": "93cb9c64d01d6c8d5e8f3e05069c0c96f02da9746a0009eea286a597b792670d"
+    },
+    {
+      "stem": "decline",
+      "json_sha256": "96a3f66d2f6ea572d78bdea935fdef74c986a6da3fb5357417bc2584b6c8125d",
+      "png_sha256": "f6a8c9e814e2127ce60b1563f08514ab079d71446d3dff35340eb164ca18c736"
+    },
+    {
+      "stem": "detail-again",
+      "json_sha256": "9e69e7f3c0649e2d5b0207ebbcc1a571383e70b050da1a3de829d13d26d96e62",
+      "png_sha256": "d743bdedb1a0e5f044f01f59898fd6f4d028d8a57cb29823ca873868b837d8d1"
+    },
+    {
+      "stem": "detail",
+      "json_sha256": "9e69e7f3c0649e2d5b0207ebbcc1a571383e70b050da1a3de829d13d26d96e62",
+      "png_sha256": "11e90e5f2bdd73fdeeae196ec39f4be43c31fff679a96c93b4e2d512a25c09aa"
+    },
+    {
+      "stem": "guide-dialogue",
+      "json_sha256": "0c508b51b568e7be91a74409ffae35d24314524b34e3ab015896a9d692276925",
+      "png_sha256": "42ce88ed73c0a9f1ae9c7c9d8ac6b28943f36f810a88648661be50ee58b1b26e"
+    },
+    {
+      "stem": "guide-settled",
+      "json_sha256": "2b1b9fe991c653b300671250193a4dcd3833fe6e584fef670790527986666660",
+      "png_sha256": "f6066507b389194241d8b51b241182466497ad3495db1a000be5222a4d3f4eb1"
+    },
+    {
+      "stem": "guide-talk",
+      "json_sha256": "198b7e6a385a2e5538c2bf9dfbde7a14172808b775dce0b47f81ca1f17991f72",
+      "png_sha256": "bc18604ab18686ddfeaf88ad80f4d4848ee306230b2f001270f21313862b2c77"
+    },
+    {
+      "stem": "journal-close",
+      "json_sha256": "b20cb2c8d221b89ebb0ad04ebe93a793d52aed940a0ef98ce0782a686c21f262",
+      "png_sha256": "0fbde1bd8448c8d3cf2e8ad422373421866dfe04f89699e11be9fe9774ef7599"
+    },
+    {
+      "stem": "objective-completed-detail",
+      "json_sha256": "41db5fb86b9b191be549ff2cb8008fe4c6e8741c3e87de1c9b100cb7054ac6e9",
+      "png_sha256": "d75f06cc77a956b3105d8f79c88f809bc1b8bdbbd31914f8e295ab2e02304933"
+    },
+    {
+      "stem": "objectives",
+      "json_sha256": "c70967f9321a4d4d94f00b9599fb5235c16e4f51eab00075f9286deebb8a88f7",
+      "png_sha256": "66d6c1f5549a7bf1c6e76048a064338d1dcbc382dde85a49d4c8ed8edf158159"
+    },
+    {
+      "stem": "pick-up",
+      "json_sha256": "6cc5c5dbd830079e7883918e11f2577b3540d18ac26db47c8fb6698d5991e50d",
+      "png_sha256": "6f0fce523589bbc3bbf2139c161671047858fb0dc4c445a0c83e85163b24e43b"
+    },
+    {
+      "stem": "quest-return",
+      "json_sha256": "3335b2263e66a87249a5bb4ed926bc78c707630f5c55411a665806849ceaf7bc",
+      "png_sha256": "d4208e9c3aea472adf553534d7deb45edd2157901cbc22e7a8a590d17555bc5e"
+    },
+    {
+      "stem": "quests",
+      "json_sha256": "0aef380b40b0a3660157554d884592ff1eb3b50094b3f3d1e0c445aeee24431f",
+      "png_sha256": "a3c7591a57c15f80f470726e560e2166c803ab9960cd85c84c4ec051e2777712"
+    },
+    {
+      "stem": "request-explanation",
+      "json_sha256": "c1a084801f42eafca9fe7b8cb3be218ca50d59b7e2ba7ee0326ae17c0fb20e4e",
+      "png_sha256": "c7d580b59bce64d6870e31a790cc4a6d2722ca2280ea4cfe417ff06ce8a5d913"
+    },
+    {
+      "stem": "reward-check",
+      "json_sha256": "ffa908057bdaa24c2a76191075e0f3c9f7d36998c67811bbc799d90665b32554",
+      "png_sha256": "aa3a933ebcd3772bf3702a2e0ccc94b687c88376c5ec70c6b2a53f08ed12d22f"
+    },
+    {
+      "stem": "reward-world",
+      "json_sha256": "46205c71dbc2a86076646aa1b3a6c941a3a4048cbd6ebef0f6019e17134fe395",
+      "png_sha256": "c5bbffb3005871904386953e9157986d3cb1204d96b8a993d81a9d6837a5d913"
+    },
+    {
+      "stem": "scene-1",
+      "json_sha256": "d2adff6183286d2c8ac7ed6c431ff13ad6b53adf472984eacc8bc76cab99f9c9",
+      "png_sha256": "5211ae96048d8ce14eb6e7706d3422950e8989d8241eca88871027f94b185ba7"
+    },
+    {
+      "stem": "scene-a-00",
+      "json_sha256": "fce215a83c25110e925fb9fc0cda64d21e14fdf1043e91b515b4f60ee7fefa82",
+      "png_sha256": "85d50476f17574d0f3d3dce3b33ec73049e7d158c19a38f03ae355a535cea7da"
+    },
+    {
+      "stem": "scene-a-01",
+      "json_sha256": "655b043faf1aefa5729eb7435d17c60f3c0ddf386d3d2336e5e43a3ead0ca1c0",
+      "png_sha256": "928c615a83f591d1c857a3ec173731481ac11b7315d13f7222c3b525ae11a3ac"
+    },
+    {
+      "stem": "scene-a-02",
+      "json_sha256": "d080b5a31dc2bb1bd46d254fc3bda84f2a2952e396a841956f54dcef0d66cc6b",
+      "png_sha256": "bb2b7007b8c97fef67164d8d75daeb064354d55638ba49e37576e12b2b619ac1"
+    },
+    {
+      "stem": "scene-a-03",
+      "json_sha256": "b5ff8edd416d588b1f499303d92516f1f3b1cfe300ab483e73f6a34b6be99cd5",
+      "png_sha256": "26a89b36a211b9ff19842a024602e87344844d85064d1abe277078ecc676a3a6"
+    },
+    {
+      "stem": "scene-b-00",
+      "json_sha256": "fd252922b5c8b4950c1d0ce677e6939f58de569c644f551f28fcc90193950c2f",
+      "png_sha256": "e3bb42787c4c6e27f00ca831f71c9bab8161416ed96f087b6a579bcf6f3baa47"
+    },
+    {
+      "stem": "scene-b-01",
+      "json_sha256": "fe4b16d7839a0a090280a3f87e22f02d25b23f5cbb5072a8976b4133db597c06",
+      "png_sha256": "afe599fb136d6629cba73eefb94ae1be308e127b19b19ffd86ccb421e8addbf0"
+    },
+    {
+      "stem": "scene-b-02",
+      "json_sha256": "9adfebe9f108c394fe85289cbe13a8ce1b58a51dac3ca08d6e7edaf16af2d23d",
+      "png_sha256": "9dfa830570f78b91f60d788510cbe2f0873e8a51100d91a5f1f965e4278c46bf"
+    },
+    {
+      "stem": "scene-b-03",
+      "json_sha256": "48eb1806d29e0e5da580ee6ae8d12f0a168f495e4d859111690af55f2d9267d3",
+      "png_sha256": "fff8ec6a719888c78cb5b8b330078ea037929b1d59b91b7847066c71b0abf6d1"
+    },
+    {
+      "stem": "scene-b-04",
+      "json_sha256": "da38f3408bd1dd42bbf61ae29e24a042eb055446496d78a025b12b5490b9ce8a",
+      "png_sha256": "3edd1272a9a03fc083abeb5494a31b3b984ac41a569c0d7823447fc17f7a1ed2"
+    },
+    {
+      "stem": "scene-b-05",
+      "json_sha256": "f41e0b1c54cf2db91841fd7eaf82936add863e3e860d9357e45bcac3c3f0b324",
+      "png_sha256": "bf04489d7c05384670107d68efe7dd57b0bdc82011c272d4dd809764f4ec3878"
+    },
+    {
+      "stem": "scene-c-00",
+      "json_sha256": "b856c18bb3f195d7b9bbf766b1daed0aa1715c717086bf1eb8760f6d42028934",
+      "png_sha256": "1dc3ef6960db51321916b77873a0a33ce7387bb28b1041e7390efe9a8ab18962"
+    },
+    {
+      "stem": "scene-c-01",
+      "json_sha256": "80ee1f02d46a90a87c005037e52d008112bd24a9fba1c038c848bcccf8f05cb2",
+      "png_sha256": "108f78b2fd112c3c3d11b3dff9d9f504dddcf579e8c0976f2adf45061a4e7b77"
+    },
+    {
+      "stem": "scene-c-02",
+      "json_sha256": "9d83dbc8a905643a2757a2fc3050faf2105febf95cbf4814775569107c751e76",
+      "png_sha256": "d0f0bb1b3b179548e169fc7cb3bcc83590d3d1a422ea9f3ef4347b3059f1ae21"
+    },
+    {
+      "stem": "scene-d-00",
+      "json_sha256": "96fe1921c7188e0b68fb2435e66df2d6b17a745a8d06329fed964b00b52ea475",
+      "png_sha256": "3532ec8c45b6aae06caf4f1a216617f613b5120a4bbb4d70eb943b5116164d91"
+    },
+    {
+      "stem": "scene-d-01",
+      "json_sha256": "ead690e14fa39bd0fc42572dd6582f25803128aa0a944d9495af38726c9b56e0",
+      "png_sha256": "92e88e2e356183801b3882f33d731f1f3dbd9590d0d1da9163b82fd0cf4339df"
+    },
+    {
+      "stem": "scene-d-02",
+      "json_sha256": "bd40284f8e2de031aa0c7c73ba8682f21bb5cae66cc9f3a6a3ef229bc04de7da",
+      "png_sha256": "aa52786ab54597b9b9f9d381bfb6d485e31eefb73c7241c08ae328f987926be4"
+    },
+    {
+      "stem": "scene-e-00",
+      "json_sha256": "4e1aea2fbc8965d348ebe6cffaf6bc7335403e31c5c37ec6c8c7de3e62cfe9f9",
+      "png_sha256": "c02ebf4d11c5f4d2002028ffc7003086f9545a64c27fd02930dbd266594744da"
+    },
+    {
+      "stem": "scene-e-01",
+      "json_sha256": "fafa3f3dfdde372bccc73676132041a847dec5d9f6f26c53fa88296d96875b78",
+      "png_sha256": "d234e575dea0e8f1b1095fc01e8d6ec8fdad0dba81f0be35f57a06e272c393b1"
+    },
+    {
+      "stem": "scene-e-02",
+      "json_sha256": "e7a4f41fa36d828894cd88d97e92b338f638b816a2222120a287ca8ec60cd345",
+      "png_sha256": "e5a53e499fe9b7f724c63f40c4e03a27a50d3525aa4140aa7bb0700a1901a416"
+    },
+    {
+      "stem": "scene-e-03",
+      "json_sha256": "cfbe2558faa69b5910e9322e97d1ba2c5d7561dcce83ad759a8bb908d2695ee9",
+      "png_sha256": "86be0d9f9f8999b77102f79b44b56c7631433e23afcc634c0ae5e54dfe5d56b4"
+    },
+    {
+      "stem": "scene-e-04",
+      "json_sha256": "c80ca1ad94ea7f33d0cacc366a5c8ca60463a6b11efc7257f3e882f32cac867b",
+      "png_sha256": "b9b911dc18f259ecb6d33406d4eb920881bb151734b4deb91bdfbbab1a20a3d9"
+    },
+    {
+      "stem": "scene-e-05",
+      "json_sha256": "267d34f48eb66d9258e67613237fe4774e06090eff7b5eef8fea4bd5a929edd9",
+      "png_sha256": "4fa8bcc01104262724618047a18624d77505491ec0d6ba7b286af10f58b02a50"
+    },
+    {
+      "stem": "scene-e-06",
+      "json_sha256": "df1eb711901f3816552388c0f16943bc2a6386fd2f37f7bd08d2021a8e3d3979",
+      "png_sha256": "dbf6e87448bda6faa989764ff3d8abf9879fae2d728f45096260835b5dd30dc1"
+    },
+    {
+      "stem": "scene-f-00",
+      "json_sha256": "7d44be12d869925bce41f7c25cb1b9486616b31e252e32f0b908a9d9402de821",
+      "png_sha256": "21522a9bd08376e6c43120dd0b147f56d2f060eabc175d745289338baf03ccbd"
+    },
+    {
+      "stem": "scene-f-01",
+      "json_sha256": "f4e1cecdeb12966a1a3a1126d678f29f2b87cce820771095a6e8c00898d77679",
+      "png_sha256": "450198a242f8addf39e2b08223172ea7ec13412b744e4bbb162b86a54795e68a"
+    },
+    {
+      "stem": "scene-f-02",
+      "json_sha256": "77de2bfc2323b4e86ac43174105356641df72e118c7d2347c781b1ab4d532e71",
+      "png_sha256": "4e885f6078e2f4c46480cf60fad422234d4e01b873289c3e1189a952fcb4bb2a"
+    },
+    {
+      "stem": "scene-g-00",
+      "json_sha256": "f3bddc154d729d565928f28d9a99efcc52a903dc59affd1c19160879292c3126",
+      "png_sha256": "209aec93f9649100a3c13cab0d9dea86041d7f4c280b2138844e6e85a103b0e8"
+    },
+    {
+      "stem": "scene-g-01",
+      "json_sha256": "c2c7c170cf38d7416afce878d27c34f9a1b1fe55b2d05c9d159c67796f8c974e",
+      "png_sha256": "dff73199b5118b30237ed83e5463f906953a26ea6d6be15af25a6bd76f6a0b90"
+    },
+    {
+      "stem": "scene-h-00",
+      "json_sha256": "c291cdf63053d93b81312614f104d305dd17ce4c7c3b829152e985c3c9ae79de",
+      "png_sha256": "6143b14329d3a1feaacbf419a2547d60fa546df3ab9c08db6791f2d2df6529c2"
+    },
+    {
+      "stem": "scene-next",
+      "json_sha256": "4003c2c3f899d19d1749be8b205c18c8b744f4984c5b9790c4636ccc47296b6d",
+      "png_sha256": "41d090109a8444b1c5160e73f7b4dfc61db0c14e6783c645612c792d2ba1f273"
+    },
+    {
+      "stem": "target-guide",
+      "json_sha256": "72140629d595e2768b7e0a564792974b9f0b7bac2c303930c9d484ee8d9d424b",
+      "png_sha256": "e53e4e9a0d5cd7322d946825e767b74f9a2ccf3359e2e0931cdfedb8087f2123"
+    },
+    {
+      "stem": "tutorial",
+      "json_sha256": "530f612ea9546fa791b9430c1bf736e67fa4bf04eec857546f3e01148cdb1446",
+      "png_sha256": "397a50d260d71835376232b777e00e470f77d89f4efcb8a791cd76207bd6a5d1"
+    },
+    {
+      "stem": "unlocked-basics",
+      "json_sha256": "41db5fb86b9b191be549ff2cb8008fe4c6e8741c3e87de1c9b100cb7054ac6e9",
+      "png_sha256": "63018d8246078e0ff1b2ce69729315d7924e064b7289a434dacc59ed87988625"
+    },
+    {
+      "stem": "unlocked-list",
+      "json_sha256": "904a7eaec2ff51b69d8b8cadbc437f4378fc3110ad9c16cb096be4307436d866",
+      "png_sha256": "e1996ddd9d615dc33aaac2f1b8fdbdb169f81b83cc32b1341550f84d303bb03e"
+    },
+    {
+      "stem": "unlocked-tutorial",
+      "json_sha256": "41db5fb86b9b191be549ff2cb8008fe4c6e8741c3e87de1c9b100cb7054ac6e9",
+      "png_sha256": "fa0fc0cd0cc9fef21fd25a947cc37863adb683c48dbc8b964d0b6efc92a939a6"
+    },
+    {
+      "stem": "world",
+      "json_sha256": "f521dc69c6c3551a9e6aa4e8899ff07936ca9a239f9aea8b1c1ecb7953516107",
+      "png_sha256": "a549ccd9bd00fa8b14f20c27c7626a4b5e286d36bb6858da336a0ab2eb399d76"
+    }
+  ],
+  "other_evidence_sha256": {
+    "identity.json": "8d88d886c00a9caa4a5db9822d65b32a434ce1230558f4a3bdae9ce69db5c52c",
+    "reservation.json": "fe66f8b94556ea1b1c5058afa45c70279a466b7034ba123b4b337d1d463307e4",
+    "profile.json": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48",
+    "effective-settings.json": "698c8ad0fe029882b7c8cf7ad6ad08aa6dac82ee3c34593272d810204599a642",
+    "probe.py": "0a160d005e0225d965b4573b4428b6c74939b46d6488706cd08548b1b4eb220b",
+    "dialogue.py": "ae1c9aebcc438e7c3fe05a2efea705689b01884a0d31aee2d3f4741f6cea4090",
+    "read-phase.py": "053c19388182e0e219b89ac447c3b752f332e443a2ca50e7b4e0572e53725c85",
+    "start-actors.json": "b34ffbc798352bc2e6d7d392235f4a36559455a7b26d195b4be85b876bffd204",
+    "cleanup-verification.json": "f651b5a411ea1794946f5fd21a2135b1083efd3e1aea80145ba4484fcdffbd0b",
+    "state-before.tsv": "25b9edd8fd953a19c558fa2012c7f60b7e20aaa5afc117ef7b3c3163362b49ea",
+    "state-after.tsv": "6a7c612d2c5c377d70201de531af53ba9912c29cf9cd3880c3a1511dff062b86",
+    "inventory-before.tsv": "becc665b230f95d5ec1c0731292204255895759231bcd9db369b9eb5b10a2ea8",
+    "inventory-after.tsv": "50e1ed26f73f98b2a0292b601a3b0f0bde6979ac1d747fc1e8fb86ca0d326893"
+  },
+  "input_chronology": [
+    {
+      "probe_stems": [
+        "quests",
+        "objectives",
+        "tutorial",
+        "basics",
+        "detail",
+        "decline",
+        "detail-again",
+        "accept",
+        "active-in-basics",
+        "basics-return",
+        "quest-return",
+        "current-list",
+        "world",
+        "target-guide",
+        "guide-talk",
+        "guide-settled",
+        "guide-dialogue",
+        "pick-up",
+        "scene-1",
+        "scene-next"
+      ]
+    },
+    {
+      "dialogue_group": "a"
+    },
+    {
+      "probe_stems": [
+        "request-explanation"
+      ]
+    },
+    {
+      "dialogue_groups": [
+        "b",
+        "c",
+        "d",
+        "e",
+        "f"
+      ]
+    },
+    {
+      "probe_stems": [
+        "reward-world"
+      ]
+    },
+    {
+      "dialogue_group": "g"
+    },
+    {
+      "probe_stems": [
+        "reward-check"
+      ]
+    },
+    {
+      "dialogue_group": "h"
+    },
+    {
+      "probe_stems": [
+        "check-final",
+        "completed-root",
+        "completed-quests",
+        "completed-quest-summary",
+        "completed-current",
+        "unlocked-list",
+        "unlocked-tutorial",
+        "unlocked-basics",
+        "objective-completed-detail",
+        "journal-close"
+      ]
+    }
+  ]
+}

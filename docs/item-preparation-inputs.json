@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-7m8.9.18.2",
+  "scope": "Ordinary local inventory item preparation on the October English baseline. Potion has executable trials. Other item budgets come from original resource records and their consumer.",
+  "identity": {
+    "patch": "30261006_0",
+    "dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "reference_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "original_research_report": "artifacts/feature-census-item-duration/report.json",
+    "research_sha256": "4eba93a865b841e848fc639b8710809f97c04c4ace0b229596b2ae6ee450c3aa"
+  },
+  "semantic_sequence": [
+    {"phase":"Select", "behavior":"The selected inventory container and slot identify the item. Target confirmation supplies the intended target. O5 cancellation returns to the selector."},
+    {"phase":"Prepare", "behavior":"After local eligibility checks, read the selected item's preparation value. A positive value starts one item gauge with 20 game-clock units per value unit."},
+    {"phase":"Request", "behavior":"The ordinary item-use path starts the gauge before submitting the use request. The request identifies target, container and slot. The item record supplies the duration."},
+    {"phase":"Start feedback", "behavior":"Incoming ordinary local item-start feedback proceeds to actor presentation. The examined item-start branch preserves the progress already underway."},
+    {"phase":"End", "behavior":"The gauge can expire naturally. A local item action on the terminal branch can request earlier removal. Opening and closing chrome extend beyond legible progress."},
+    {"phase":"Outcome", "behavior":"Item effect, inventory consumption and failure chat have separate evidence. Full-HP refusal and successful healing both displayed 100% in dense Potion trials."}
+  ],
+  "examples": [
+    {"id":4112,"name":"Potion","preparation_value":4,"budget_units":80,"evidence":"Original record and O7/O9 runtime producer samples."},
+    {"id":4116,"name":"Hi-Potion","preparation_value":4,"budget_units":80,"evidence":"Original record and verified consumer. Runtime use remains open."},
+    {"id":4124,"name":"Max-Potion","preparation_value":8,"budget_units":160,"evidence":"Original record and verified consumer. Runtime use remains open."},
+    {"id":4120,"name":"X-Potion","preparation_value":16,"budget_units":320,"evidence":"Original record and verified consumer. Runtime use remains open."}
+  ],
+  "observed_scenarios": [
+    {"source":"docs/feature-census-october-potion.json","coverage":"Ordinary Items context, self targeting, cancellation and confirmation. Gauge precedes HP recovery and row removal."},
+    {"source":"docs/casting-time-runtime-producer-observations.json","coverage":"O7 ordinary item control, local progress and outcomes at divisor two."},
+    {"source":"docs/casting-time-dense-render-observations.json","coverage":"O7 full-HP attempts. Both Potion gauges displayed 32% through 100% before the final refusal outcome."},
+    {"source":"docs/casting-time-positive-potion-observations.json","coverage":"O9 stationary use. The same 28 legible samples, fill widths and transition lengths accompany HP 12 to 34 and consumption of one Potion."}
+  ],
+  "acceptance": [
+    "Use exact item identity and initial budget for these four data rows. Verify runtime behavior separately for each newly exercised item.",
+    "For ordinary Potion use, initialize progress once. Preserve progress when the self item-start feedback arrives.",
+    "In matched baseline captures, compare the original O7/O9 label sequence, fill widths and 12-frame opening and closing intervals.",
+    "Test successful healing, full-HP refusal and movement separately. Apply authoritative HP and inventory changes only when their respective updates arrive."
+  ],
+  "open": [
+    "The original ordinary branch skips gauge initialization for zero duration. A zero-duration ordinary activation and alternate item routes need executable observations.",
+    "The traces do not synchronize transport submission, incoming messages, HP and inventory writes to individual presentation frames.",
+    "The original consumer establishes static budgets for the other items. Capture a missing-HP Max-Potion or X-Potion scenario to measure its rendered sequence.",
+    "Other eligibility combinations, send failure, exceptional container routes, other actors and action modifiers remain outside this scope."
+  ]
+}
