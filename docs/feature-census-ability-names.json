@@ -182,6 +182,72 @@
       "15-weaponskill-escape.json": "1f79bb8b81fbe1d1cf0ffb45bcff0c2a1b94aca290fea1a589ea75087cd8632e"
     }
   },
+  "october_fast_blade": {
+    "batch": "O16",
+    "observation_bead": "kuluu-next-f6s0.14",
+    "implementation_bead": "kuluu-next-zdd.29.1",
+    "identity": "October 30261006_0, reference feca21f0ad3393a44d6b87f328949f805cecd60e, WAR1 Readability, idle without a target in Northern San d’Oria. Baseline 1280×720; all 36 effective settings checked.",
+    "fixture": "Keep Onion Sword 16534 equipped in main from Inventory slot 5. Supply Sword 5.0. HP 34, MP 0 and TP 0. Guarded trial row (charid 6, skillid 3, value 50, rank 0).",
+    "route": [
+      "Open Commands, choose Abilities, then Weapon Skl.",
+      "The list selects its sole pink Fast Blade row with a sword icon. The help reads: Delivers a twofold attack. Damage varies with TP. Skillchain attribute: Scission",
+      "The separate TP panel reads 0 above Solo. The upper-right offers Sort and Manual.",
+      "Confirm once. The list and selection stay open. The chat adds: You can only use that command during battle.",
+      "Escape returns to the Weapon Skl. category and removes the separate TP panel. Two more Escapes return through Commands to the world.",
+      "From the world with no selected target, submit /ws \"Fast Blade\" <t>. The same battle-only message appears; the menu remains closed."
+    ],
+    "native_gate": "Require exact skill name, displayed help, list membership, refusal text, contextual TP visibility and cancel destination under the same scenario. Keep target acquisition, positive TP, damage and Combo separate.",
+    "capture_root": "artifacts/feature-census-o16",
+    "sha256": {
+      "identity.json": "fa0bfe96c7f54c17a559cfbcf6dcd384405aa72e486d6e2c1c959c5ed112b607",
+      "profile.json": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48",
+      "effective-settings.json": "a419f54afd7ad2379736d9ba5d5155a91778b1b1c61269d69f2effe63201eab1",
+      "cleanup-verification.json": "22d2b0333e21b85f3bef85f7f5ac5036c30a2bda677f8d7a795fd22e51c322ec",
+      "eligibility-evidence.json": "bd9158aed1a9122fc0bcc75abb95f91104eec2fed32361242becc751c54c805a"
+    },
+    "frame_hash_order": [
+      "png",
+      "state_and_chat_json"
+    ],
+    "frames": {
+      "01-root": [
+        "f00ae7050f0581078b4ec9a38961e05d2b9be9c4fa411ef30140394fe8bf26b7",
+        "4a500cb06b7072dd9e897c32d3510fbbbdd6fc676498349736585a72d108faa0"
+      ],
+      "02-abilities": [
+        "1ee2209cf587d61d60cabd4ce34ba38db08d3927575687e11b6a523f53be8b3e",
+        "9f1a8ab6fdd01ef4292e88916a2f3ce548a374986cff4e45d57777d6c683546b"
+      ],
+      "03-category": [
+        "ba00a160a679688a7b39f86c515131a3ea7f8dfdc1aaf182453303dc27675e3f",
+        "dfe6f2e4568287bf47fdea11ac8d7a5a32e45110b23adaec448ebe34f0f657c0"
+      ],
+      "04-list": [
+        "da0307c0b6521a875e9d2e908c5d1b64e273573cf33e24ab6e450b7e416d23c0",
+        "a65775c7e6af52420f3418e5636a4320a547f25089ab059c21d6c153ca3005e0"
+      ],
+      "05-confirm": [
+        "6b937229d7636d9a382f1e40dffff7fcdfccd893a2b1bd3d132c07a287ae0cd5",
+        "2a94992d0190f0bb5e6118a16b420045f757e9c3638e671a46a60f108aab2671"
+      ],
+      "06-category-return": [
+        "aa1ed8167ac9e0ca2a5385c5e4d0dc22ab2162d185089bc0ef4366c75db2fc9d",
+        "74306f8607b3b4154a895c04058ea70fd29f44beb8fe33090944df4d2a7da769"
+      ],
+      "07-root-return": [
+        "f1416ea0ebb33fd1be30f872ef60386c966aba99138872a82a5e065bda945084",
+        "77e37700d45011a7a390df2c40949f1252ab541002c224bf9dd3aef989bab2f9"
+      ],
+      "08-world": [
+        "87826fd1d3040692757092dd6fcfdc856ce0df8a4419ca0076c4f273fb6849b6",
+        "0dc2ca51098b49ff66fb0074b730f09e506baefb8acd34ee101c90c1ef7c7745"
+      ],
+      "09-slash-no-target": [
+        "a01762687a3a0e4c49816d52ee28f89f1ceafe718cd921e3cbc13a1666aca439",
+        "52d4edbf211818aff7b780bd7e3efbc085bda128a4ca5041625fce0f8b4ff9c9"
+      ]
+    }
+  },
   "native_weapon_skill_menu": {
     "batch": "WS1",
     "bead": "kuluu-next-zdd.29.1",
