@@ -552,5 +552,107 @@
       "Require exact loaded and tinted corner tuples in these fixtures. Check raw alpha 0, 1, 169 and 255 and RGB zero/255 as boundary cases.",
       "Compare original and native renders with matched underlying scene, texture, layer order and blend mode before accepting final pixels. Positive MP and higher-tier TP remain open."
     ]
+  },
+  "october_gauge_texture_stage_contract": {
+    "authority": {
+      "kind": "Independent original October30261006_0 binary research. No new live client observation.",
+      "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "verification": "Original packed text equals the analyzed unpacked text. Gauge, material, submit, UI-pass and gamma spans have no configured patch overlap.",
+      "raw_provenance": "artifacts/combat-vitals-material-stage-audit/research-provenance.json"
+    },
+    "scope": "Gauge sampling and blending after the separately specified corner loading and tinting. HP, MP and TP share the verified UI texture-stage setup.",
+    "texture_stages": {
+      "stage0_rgb": {
+        "operation": "MODULATE2X",
+        "arguments": [
+          "texture sample RGB",
+          "interpolated post-tint vertex RGB"
+        ],
+        "formula": "source_rgb = saturate(2 * texture_rgb * vertex_rgb)"
+      },
+      "stage0_alpha": {
+        "operation": "MODULATE2X",
+        "arguments": [
+          "texture sample alpha",
+          "interpolated post-tint vertex alpha"
+        ],
+        "formula": "source_alpha = saturate(2 * texture_alpha * vertex_alpha)"
+      },
+      "normalization": "The equations use normalized channel values in the original pipeline arithmetic space. Saturate limits each channel to0through1.",
+      "stage1": "Color and alpha operations are disabled. No second texture-stage contribution is established for this pass.",
+      "separation": "The earlier integer corner-color adjustment and tint happen before these texture-stage operations. Do not apply those adjustments twice."
+    },
+    "hp_mp_override8": {
+      "selection": "The supplied override selects the original alpha-blending-disabled branch.",
+      "rgb_output": "For a fragment that passes other tests, write the stage0 source RGB. Destination RGB and vertex alpha do not weight this color blend.",
+      "alpha_role": "Stage0 still computes source alpha. Blending disabled does not mean texture alpha, vertex alpha or fragment tests are bypassed.",
+      "limits": "Alpha-test enablement is inherited. The checked pass sets a greater-than-zero comparison and reference0, but does not itself enable that test."
+    },
+    "tp_authored_material": {
+      "stored_material": [
+        1,
+        0,
+        2,
+        1
+      ],
+      "selection": "Enable blending with source factor SRCALPHA and destination factor ONE. The selected operation is additive.",
+      "rgb_output": "destination_rgb_after = saturate(source_rgb * source_alpha + destination_rgb_before)",
+      "alpha_source": "Use the already2x-modulated stage0 source alpha. Do not substitute untextured vertex alpha or ordinary1x texture modulation.",
+      "consequence": "Low-tier red vertex output is0. Its additive contribution cannot remove destination red; underlying scene red can remain visible.",
+      "limits": "Final render-target alpha and separate-alpha behavior were not resolved by this bounded audit. RGB blending is the implementation-ready contract."
+    },
+    "gamma_srgb": {
+      "established": [
+        "The inspected per-gauge, component, material and UI-pass paths install no distinct HP/MP-versus-TP gamma or sRGB conversion.",
+        "A separate original display gamma-ramp path exists. It builds RGB lookup tables and conditionally submits them outside gauge material selection.",
+        "That submission requires a valid device and a display-mode gate. Its current gate and calibration values were not sampled."
+      ],
+      "not_established": [
+        "Whether the selected translated reference decodes this texture as sRGB before modulation.",
+        "Whether source/destination RGB are encoded or linear when the blend executes.",
+        "Render-target write encoding, presentation conversion, active gamma ramp and operating-system color management.",
+        "A complete texture-sample-to-screenshot RGB transfer function."
+      ],
+      "implementation_gate": "Do not infer gamma correction from a color mismatch or assume a linear-light Bevy blend matches the reference. Endpoint acceptance remains open.",
+      "precise_next_evidence": "Obtain one matching October gauge draw-state capture with texture sample/view format, RGB/alpha stage state, blend state, destination value and render-target/presentation encoding.",
+      "capture_scope": "Use the same scene, texture, corner values, tint, scale and destination background for HP/MP override8 and an authored TP layer."
+    },
+    "historical_corroboration": {
+      "path": "artifacts/gameplay-breadth-20261105/G7B-reference/08d-safe-draws.txt",
+      "draws": [
+        1256,
+        1259
+      ],
+      "observed": "Shared UI draws retain stage0MODULATE2X for both RGB and alpha, with texture/diffuse arguments and stage1disabled. Disabled and additive blending are both captured.",
+      "limit": "These are September lower-right/shared UI draws. They corroborate stage behavior, not October upper-left endpoint color or gamma."
+    },
+    "API_interpretation": {
+      "purpose": "Microsoft API definitions identify operation and blend enums only. Client-state authority remains the original binary and captured draw records.",
+      "references": [
+        "https://learn.microsoft.com/en-us/windows/win32/direct3d9/d3dtextureop",
+        "https://learn.microsoft.com/en-us/windows/win32/direct3d9/d3dta",
+        "https://learn.microsoft.com/en-us/windows/win32/direct3d9/d3dblend"
+      ]
+    },
+    "acceptance": [
+      "Require stage0texture-times-vertex-times2 for RGB and alpha, with per-channel saturation before the blend.",
+      "Require disabled color blending for HP/MP override8 and source-alpha additive RGB blending for the authored TP material.",
+      "Vary texture alpha and vertex alpha independently. Zero texture alpha must not behave like an opaque source-alpha input.",
+      "Preserve loaded/tinted corner bytes and original element97. Do not change their values to compensate for an unmeasured gamma endpoint.",
+      "Compare intermediate source values separately from final pixels. Match underlying destination color and layer order for additive TP.",
+      "Keep endpoint gamma, render-target alpha and October paired pixel acceptance open until the named missing states are recorded."
+    ],
+    "bevy_direction": {
+      "owner": "CombatVitalsPresentationPlugin consumes one shared original-UI material provider through the HUD PluginGroup.",
+      "contract": "Separate post-tint vertex colors, texture-stage source RGB/alpha, blend selection and unresolved endpoint encoding.",
+      "ordering": "Original corner loading and tint precede sampling/modulation; source-stage saturation precedes the selected blend.",
+      "exclusive_ownership": "One material path owns each gauge layer. HP/MP disable blending without removing the shared texture-stage alpha computation.",
+      "composition": "Verify omission and preserved Solo/Party, targeting and chat. Keep any explicit enhanced color treatment outside the observed baseline contract."
+    },
+    "limits": [
+      "No live client, new draw capture, GPU probe, build or native render was performed.",
+      "No end-to-end sRGB, gamma, HDR, output-alpha or operating-system display claim is made.",
+      "The separate TP pulse and layer-width contracts are preserved unchanged."
+    ]
   }
 }
