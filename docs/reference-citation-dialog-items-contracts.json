@@ -1,0 +1,165 @@
+{
+  "batch": "UI-C4",
+  "index_base": "8a038bb20b81bc8ba5b56cc4995abd9bb817a1f9",
+  "working_copy_base": "f0cc5c34d226e5d8a498acb033e3ccb3ff0a34c3",
+  "files": [
+    {
+      "path": "kuluu-render/src/hud/dialog.rs",
+      "sha256": "914d6530c775a8b2548e8acf9154c8f861ca644ca22ab0d36aa4e947fe1ebab1",
+      "citations": [
+        {
+          "line": 81,
+          "line_sha256": "729f97e92ea741bcd35af63e5a7d17042b520dabfffbbb8de75e807e68f701f8",
+          "historical_sources": [
+            "research/XiEvents"
+          ],
+          "current_line_sha256": "729f97e92ea741bcd35af63e5a7d17042b520dabfffbbb8de75e807e68f701f8",
+          "subject": "Cutscene HUD suppression and dialog visibility",
+          "current_contract": "spawn_dialog_panel marks its root HudHideExempt. apply_hud_hidden excludes it during either manual or cutscene hiding. update_dialog_panel_system displays a snapshot dialog unless delivery owns the screen. Exemption alone cannot force visible content.",
+          "witnesses": [
+            "historical_house",
+            "native_cutscene",
+            "october_data"
+          ],
+          "disposition": "Partial scene context only. Archived reference frames show Moogle speech in chat and changed framing; neither a decoded 0x67 transition nor an exempt dialog panel was identified there. Native Ailbeche has visible dialogue with HUD suppressed. CTkMsgBase, the asserted field test, manual hide and blanket lifetime are unverified.",
+          "acceptance": "Capture an eligible October event with observed hide and restore cues. Pair consecutive rendered frames with ordered event diagnostics. Record HUD elements, message channel, box visibility and reappearance through start, speech and end. Require exact visibility and channel at each settled state. Test manual hide separately before expanding that contract.",
+          "beads": [
+            "7m8.4",
+            "7m8.25",
+            "8ig"
+          ]
+        },
+        {
+          "line": 464,
+          "line_sha256": "3243da0ecd66442e75e74c999dbcce953c075c3ab6a940e4111a64e0efc808eb",
+          "historical_sources": [
+            "research/cexi-docs"
+          ],
+          "current_line_sha256": "3243da0ecd66442e75e74c999dbcce953c075c3ab6a940e4111a64e0efc808eb",
+          "subject": "Timed speech versus manual advance affordance",
+          "current_contract": "format_body lines 452 onward gives plain speech a literal \u25b6 Enter to continue when no choices or auto_advance exist. Any Some duration suppresses the hint. Options show prompt only. Free text uses a separate branch. Session event_dialog.rs obtains auto_advance from prompt.auto_seconds(); optional auto-enter explicitly excludes already timed speech.",
+          "witnesses": [
+            "historical_house",
+            "october_data"
+          ],
+          "disposition": "Original town DAT and recorded choices identify event material. Neither binds each cited 7F 34/35/36 NN code to a measured advance, clock, marker, or English key hint. The comment\u2019s \u25bc differs from the native \u25b6 text. No independently established reference mismatch for this comparison.",
+          "acceptance": "Select one independently identified instance of each control variant and one manual control. Keep auto-enter enhancements off. Capture frames and input trace from first full line to next line, once hands-off and once with confirm. Compare indicator presence, shape, text, channel and ordered transitions exactly. Measure first/last eligible frame before defining numeric timing tolerance.",
+          "beads": [
+            "7m8.4",
+            "7m8.25"
+          ]
+        }
+      ],
+      "current_sha256": "2ef684ceace87dffac5a594e04bf6dca4e27fe62bb155ba9f58b56ceb1a44c8f",
+      "drift": "Four test-only DialogCursor initializers gained ..Default::default() after the citation sites. Both indexed citation lines and production statements match the audit base."
+    },
+    {
+      "path": "kuluu-render/src/hud/item_detail.rs",
+      "sha256": "1fbb0b09ef05ad6733872f70655b269112879559134297f4bcae867df8de8dbe",
+      "citations": [
+        {
+          "line": 410,
+          "line_sha256": "d85422b9629c2c24ede663e9f6caf3800b2b22df5f674f284927fcceee0d1363",
+          "historical_sources": [
+            "research/XiPackets"
+          ],
+          "current_line_sha256": "d85422b9629c2c24ede663e9f6caf3800b2b22df5f674f284927fcceee0d1363",
+          "subject": "Standing inventory consolidation after new arrivals",
+          "current_contract": "HudPlugin runs auto_consolidate_inventory_system on scene/sort change. Requires sort.auto, InZone, no dialog and container zero. Two eligible partial slots with equal item number suffice, even if no slot frees. Excludes locked or unselectable entries. Identical ordered slot/index/item/quantity fingerprint is suppressed. It records fingerprint before dispatch. Shared input forwards InventorySortRequested to StackInventory; lifecycle drains the fingerprint.",
+          "witnesses": [
+            "manual_sort",
+            "standing_sort_limit"
+          ],
+          "disposition": "Manual Auto \u2192 Yes produced one sampled outgoing 0x3a last-packet value for container zero. A last-packet sample cannot count sends. Six distinct items changed display order, while physical slots remained stable. No incoming duplicates occurred. Confirmation and standing Sort ON are distinct triggers. The cited comment understates later manual packet evidence and incorrectly describes the native predicate as requiring a free slot.",
+          "acceptance": "Use matched October inventory and known stack maximum. Separately record explicit Auto/Yes and an arrival without confirmation, with standing config OFF then ON. Pair full outbound packet stream, physical slot/quantity transitions and visible list order. Try two partials whose sum exceeds one stack capacity. Compare request count, container, slot quantities, order and repeated unchanged frames exactly. Lock/dialog gates and rejection retry stay unverified until independently exercised.",
+          "beads": [
+            "zdd.16",
+            "zdd.19",
+            "rmo",
+            "7m8.26",
+            "7m8.26.1"
+          ]
+        }
+      ],
+      "current_sha256": "1fbb0b09ef05ad6733872f70655b269112879559134297f4bcae867df8de8dbe"
+    }
+  ],
+  "evidence": {
+    "historical_house": {
+      "identity": [
+        "Mog House and Seekers frames are from historical October 27 trials on the prior game version. Bead di0 identifies the pinned checkout with local modifications.",
+        "The older frames have no complete per-trial effective-settings identity here. They support historical scene and choice observations pending October replay."
+      ],
+      "scenario": "First visit Mog House tutorial and topic selection, including Launchtwo.",
+      "files": {
+        "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/01-moghouse.png": "8a09ca26a77ec22aaeeee0b39777086db795b01bb16655ed00b662427159003b",
+        "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/02-query.png": "e4014d33330a9e08681d8a0ed439ab86f9aec003961441ab753ea28fb274d823",
+        "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/07-confirm.png": "f65cac4b115db0d8a366d91580fb04639b43499e3149cece9c08f55cafa767d6",
+        "reference/xi-on-anything/build/milestone-evidence/delivery-take-20261027/08-free.png": "1b62ff4d3f824ed1f62d52187e7540584db9b8b8378f59b3302eefeb58da67bc"
+      }
+    },
+    "native_cutscene": {
+      "identity": "Native-only 7m8.25 Ailbeche event. Never use as a reference witness.",
+      "files": {
+        "artifacts/7m825-cutscene-20261029/n2-event.png": "9414961611e70f2c34cbcc563c1aaee3be57957c5a112fd5346000ea1888c6e5",
+        "artifacts/7m825-cutscene-20261029/n3-after.png": "0fb70068c08f246726572242cfba16cd9329a64fadb6ce5f5d6e14d867e2eea8"
+      }
+    },
+    "october_data": {
+      "identity": {
+        "manifest": "reference/baseline.json",
+        "source_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+        "game_build": "30261006_0",
+        "original_game_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+        "tables": {
+          "VTABLE.DAT": "58f2976f55f12a66e059f5672583e9820746ece8ef9e5f4e351ae9ca53dffde6",
+          "FTABLE.DAT": "15e834b6a0b6f9dc8ed05bd476650c6466fd61faec3834f9956047b80cbce10a"
+        }
+      },
+      "scenario": "Zone 231 event/text data; static lead only.",
+      "files": {
+        "docs/feature-census-town-events.json": "53760400f7f6263c887c3b8be97057b647e608cc32d550d4a2c564c1656fbb26"
+      }
+    },
+    "manual_sort": {
+      "identity": "Historical baseline launcher at feca21f0ad3393a44d6b87f328949f805cecd60e, Readability zone 231, port 54377, PID 13329. Report omits full per-run executable/DLL hashes and effective settings.",
+      "scenario": "Manual Auto \u2192 Yes. Outgoing last(0x3a) nil before, 3a04810000000000 afterward; six distinct items; slot order unchanged.",
+      "files": {
+        "artifacts/zdd19-items-20261031/findings.md": "9b60d45ce627c6f19dd63f5664ad9add7639d96d273c63f7252d6c22f0cdf100",
+        "artifacts/zdd19-items-20261031/04-items-settled.png": "fc134beb98fa3ae20503968698b95ed54dca79e6394f315b7c9cf8472ab2d1f8",
+        "artifacts/zdd19-items-20261031/08-yes.png": "da2c67eb35fe1ed54ec2dcbec0ae6d05aab5250a9b86418044685d8f237a8074",
+        "artifacts/zdd19-items-20261031/actions.jsonl": "3b7ca8e426cca400d1d23fb9992beb7a0bb5f63b57ba74707d7af0c1c5361ada"
+      }
+    },
+    "standing_sort_limit": {
+      "identity": "Same pin and character, port 54377, PID 64175. Config Inventory Sort OFF \u2192 ON \u2192 restored OFF. No reported matched incoming-stack fixture or effective-getter readback.",
+      "files": {
+        "artifacts/zdd16-sort-20261031/findings.md": "06a83c67f7d69eab8c3bcaa43c53326b41bf981b4e65e35ef66e1afe8f66ffc7",
+        "artifacts/zdd16-sort-20261031/20-auto-settled.png": "b2e8cf2b375726b22f8f5b3af9cd2fc0c044a45d16116da7d40a78589e93afd9",
+        "artifacts/zdd16-sort-20261031/29-yes-settled.png": "fb045fe67cd9175c8618bbd83407c2f437ba6adc43eb7e98355ca087fd62bcf8",
+        "artifacts/zdd16-sort-20261031/56-items-sorton.png": "c7ea7215a9f21588a9b0b14714f273c417b21a50c49bf99f1fd431ba05366fc9",
+        "artifacts/zdd16-sort-20261031/74-off-settled.png": "4cd1624c1a6ac383528a9277eb433432e8db19a087b4c8b8284e0d789fc922fc"
+      }
+    }
+  },
+  "architecture": {
+    "dialog": "Reuse DialogUiPlugin and existing cutscene providers. Typed dialog content, choices and auto-advance policy remain separate from the renderer visibility decision.",
+    "inventory": "Reuse Items integration and linked7m8.26/7m8.26.1 extraction. One request owner dispatches inventory consolidation; presentation must not duplicate requests.",
+    "ordering": "Reconcile authoritative dialog/inventory state, resolve selected policy and input, submit commands, then present. Keep data freshness and pending-state lifetimes explicit.",
+    "composition": "Expose owners through baseline/enhanced PluginGroups. Keep auto-enter enhancements explicit and disabled in baseline timed-speech trials.",
+    "cleanup": "Verify omission, one exclusive owner, missing providers and zone/disconnect/deactivation cleanup. Do not infer lifecycle parity from native tests."
+  },
+  "source_policy": "Legacy identifiers preserve implementation history only. Historical scenes and packet samples remain qualified leads where identities are incomplete. No verified new cross-client regression.",
+  "bead": "kuluu-next-dwfc.9",
+  "scope": "Three indexed claims across dialog and inventory presentation. Desk review only; no new executable observations.",
+  "comparison_tolerances": {
+    "semantics": "Exact dialog/HUD visibility, message channel, indicator presence, target line, request family/count, inventory identity and slot quantities.",
+    "timing": "No advance duration tolerance is claimed. Record first/last eligible frames and declare tolerance before a matched timing trial.",
+    "visual": "No font, raster or geometry tolerance is claimed. Historical captures with incomplete settings need revalidation before appearance acceptance."
+  },
+  "root_review": "Root checked3 citation hashes, current files, all listed evidence hashes and the test-only dialog diff. Native free-slot wording differs from its current predicate.",
+  "research_artifact": {
+    "path": "artifacts/citation-ui-c4/contracts.json",
+    "sha256": "6aef1ecc531a6c394469dc7b7a1c98015e8619ea475b433f47f52bda9bbedea6"
+  }
+}
