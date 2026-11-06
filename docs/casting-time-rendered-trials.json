@@ -1,0 +1,4442 @@
+{
+  "schema_version": 1,
+  "scope": "O7 saved rendered gauge trials only; no client inputs or production edits during analysis.",
+  "coverage_exit_criteria": [
+    "Inspect all seven completed trace sequences and their ROI contact sheets.",
+    "Transcribe every legible percentage; retain source hashes, sample ordinals, timing brackets and unreadable frames.",
+    "Separate rendered evidence from observer internals and distinguish successful, refused and interrupted outcomes."
+  ],
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "local_source_changes": "",
+    "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "character": "Readability",
+    "char_id": 6,
+    "account_id": 1003,
+    "control_port": 54379,
+    "driver": "survey-01a1a8eb; sole control driver",
+    "scenario": "O7 limited gauge trial: WHM1, Cure, three Potions, HP1/MP12. USER6/tig protected; separate guarded DB restoration.",
+    "cleanup_pending": true,
+    "pid": 19189,
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2",
+    "settings_directory": "build/reference-october/build/milestone-evidence/baseline-runtime"
+  },
+  "settings_sources": [
+    {
+      "path": "artifacts/feature-census-o7/identity.json",
+      "sha256": "6a2b839294590004f5ad5127b86dd02933c5ecffdb5e9cf26b05163cf9ae218c"
+    },
+    {
+      "path": "artifacts/feature-census-o7/profile.json",
+      "sha256": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48"
+    },
+    {
+      "path": "artifacts/feature-census-o7/effective-settings.json",
+      "sha256": "dc5458f13c2244b01c87a283b65211a86cea73316a41fbbd6c042829f8ee6535"
+    }
+  ],
+  "method": {
+    "roi_original_pixels": [
+      0,
+      32,
+      160,
+      80
+    ],
+    "coordinates": "Half-open original 1280x720 pixels; ROI y must add 32.",
+    "pixel_classifier": "artifacts/feature-census-o7-pixels/pixels.py",
+    "pixel_classifier_source": {
+      "path": "artifacts/feature-census-o7-pixels/pixels.py",
+      "sha256": "bcb1a863748534abd15bfa179a92b8817bceaca63b74463ac63ffaf2763f8fbf"
+    },
+    "calibration": "Five positive and 48 negative archived O4/O5 frames. Every O7 contact sheet was visually inspected.",
+    "percentage_method": "Digits manually transcribed from saved pixels; no percentage inferred from fill or guest memory.",
+    "ordinal_definition": "O7_GAUGE ordinal increments once per registered reference frame callback. Reads bracket capture calls; image cannot be assigned one exact ordinal.",
+    "capture": "Serial capture calls; XIF ROI retained losslessly, full XIF discarded. No full-frame scene evidence exists for these burst samples.",
+    "reproduction": "python3 artifacts/f6s0-casting-rendered/build.py; python3 artifacts/feature-census-o7-pixels/review.py <trial-directory>"
+  },
+  "geometry": {
+    "previous_contract": "docs/casting-time-geometry-observations.json",
+    "observation": "All 37 legible samples retain the calibrated caption, percent and contiguous fill positions.",
+    "caption_ink_box": [
+      43,
+      45,
+      115,
+      54
+    ],
+    "percent_ink_box": [
+      129,
+      55,
+      137,
+      64
+    ],
+    "fill_scan_original_y": 60,
+    "fill_scan_original_x_half_open": [
+      28,
+      92
+    ],
+    "panel_body_prior_observation": [
+      16,
+      47,
+      144,
+      71
+    ],
+    "panel_limit": "Stable panes visually align with O4/O5. This batch measures glyph and fill masks; it does not independently re-fit every panel edge.",
+    "animation_limit": "Opening and closing chrome changes width and shape. Unreadable frames are preserved as unknown animation states, not absent UI."
+  },
+  "tolerances": {
+    "inherited": "Use the predefined pixel tolerances in docs/casting-time-geometry-observations.json for matched native acceptance.",
+    "new_measurement_rule": "Exact saved pixel coordinates; caption/percent thresholds are classifier gates, not fidelity tolerances.",
+    "temporal_acceptance": "No exact onset, duration, update cadence or terminal percentage tolerance established by this sparse capture batch."
+  },
+  "limitations": [
+    "No sampled 0% or 100% establishes either endpoint behavior.",
+    "About 239 ms between ordinary returned samples skips intermediate rendered updates. Capture calls span multiple observer ordinals.",
+    "Host monotonic timings bracket calls; they are not synchronized server timestamps or exact render presentation times.",
+    "Visibility means legible caption and percentage in a sample. An unreadable frame can contain animated pane chrome.",
+    "First and last sampled percentages are bounds on observed coverage, not lifecycle extrema.",
+    "Two Cure successes and two stationary Potion attempts differ in initial HP and outcome; they are not identical repeated conditions.",
+    "Potion consumption and recovery rules need inventory evidence outside this ROI.",
+    "The stored identity reports cleanup_pending; this desk analysis does not assert resource restoration."
+  ],
+  "trials": [
+    {
+      "id": "spell-success1",
+      "sources": [
+        {
+          "path": "artifacts/feature-census-o7/spell-success1/identity.json",
+          "sha256": "6a2b839294590004f5ad5127b86dd02933c5ecffdb5e9cf26b05163cf9ae218c"
+        },
+        {
+          "path": "artifacts/feature-census-o7/spell-success1/parameters.json",
+          "sha256": "a4c7868b5b763780cda82ecd577d3f9099a8f0bdfa3d08967e61aee7bf184638"
+        },
+        {
+          "path": "artifacts/feature-census-o7/spell-success1/trace.jsonl",
+          "sha256": "89d3ca9abc0ff6a0688d0479ecf31dbc0125fa096d494a118bd27c13ea960450"
+        },
+        {
+          "path": "artifacts/feature-census-o7/spell-success1/before.json",
+          "sha256": "562d9bc33063817c151e95e9e93e14790c1e4ebec6a3e24dae434c238117aadd"
+        },
+        {
+          "path": "artifacts/feature-census-o7/spell-success1/after.json",
+          "sha256": "b7cb17ca86a3ccc8487b40d01efda8e5a7f4cf00c0d412fe458ffd8a4fa7050d"
+        },
+        {
+          "path": "artifacts/feature-census-o7/spell-success1/chat-after.json",
+          "sha256": "9189a07120816ed0b0a4f04899edf9fab8bca17e802effdb38982d94a42eebce"
+        }
+      ],
+      "sample_count": 22,
+      "legible_sample_count": 10,
+      "first_visible": {
+        "index": 3,
+        "ordinal_before": 3321,
+        "ordinal_after": 3326,
+        "visible": true,
+        "template_scores": {
+          "percent": 0.977,
+          "caption": 0.952
+        },
+        "path": "artifacts/feature-census-o7/spell-success1/roi-0003.png",
+        "sha256": "aabf18baaca34afde58296826f783077d0011ba74a4f5749e4236bcb2f6214cc",
+        "capture_host_ms": [
+          607.723,
+          710.134
+        ],
+        "displayed_percent_visual": 17,
+        "fill_columns": 11,
+        "caption_bright_ink_bbox": [
+          43,
+          45,
+          115,
+          54
+        ],
+        "percent_bright_ink_bbox": [
+          129,
+          55,
+          137,
+          64
+        ],
+        "fill_center_rgb_at_x28_y60": [
+          255,
+          155,
+          155
+        ]
+      },
+      "last_visible": {
+        "index": 12,
+        "ordinal_before": 3384,
+        "ordinal_after": 3389,
+        "visible": true,
+        "template_scores": {
+          "percent": 0.977,
+          "caption": 0.952
+        },
+        "path": "artifacts/feature-census-o7/spell-success1/roi-0012.png",
+        "sha256": "33f8b851172c2f8f7296e1ee4ca6c49956b7360357e53a12285fc6a98eb06447",
+        "capture_host_ms": [
+          2758.197,
+          2859.651
+        ],
+        "displayed_percent_visual": 96,
+        "fill_columns": 62,
+        "caption_bright_ink_bbox": [
+          43,
+          45,
+          115,
+          54
+        ],
+        "percent_bright_ink_bbox": [
+          129,
+          55,
+          137,
+          64
+        ],
+        "fill_center_rgb_at_x28_y60": [
+          255,
+          155,
+          155
+        ]
+      },
+      "onset_outer_bracket": {
+        "host_ms_outer_bracket": [
+          369.139,
+          710.134
+        ],
+        "observer_ordinal_outer_bracket": [
+          3314,
+          3326
+        ],
+        "sample_indices": [
+          2,
+          3
+        ]
+      },
+      "last_legible_to_first_unreadable_outer_bracket": {
+        "host_ms_outer_bracket": [
+          2758.197,
+          3099.594
+        ],
+        "observer_ordinal_outer_bracket": [
+          3384,
+          3396
+        ],
+        "sample_indices": [
+          12,
+          13
+        ]
+      },
+      "return_spacing_ms": {
+        "median": 238.9425,
+        "max": 313.628208
+      },
+      "hp_mp_before_after": [
+        [
+          1,
+          12
+        ],
+        [
+          12,
+          4
+        ]
+      ],
+      "position_before_after": [
+        {
+          "heading": -2.25783,
+          "z": -0.199,
+          "y": 82.559,
+          "x": -17.577
+        },
+        {
+          "heading": -2.25783,
+          "z": -0.199,
+          "y": 82.559,
+          "x": -17.577
+        }
+      ],
+      "chat": {
+        "last": 7,
+        "lines": [
+          {
+            "mode": 52,
+            "text": "Readability starts casting Cure on Readability.1",
+            "seq": 6
+          },
+          {
+            "mode": 129,
+            "text": "Readability's healing magic skill rises 0.1 points.1",
+            "seq": 7
+          }
+        ]
+      },
+      "movement_calls": [],
+      "samples": [
+        {
+          "index": 0,
+          "ordinal_before": 3298,
+          "ordinal_after": 3303,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-success1/roi-0000.png",
+          "sha256": "1da520b66bdf3d77154bab57111ae4263abff3ae6774ddf51a7a0111cd2fc080",
+          "capture_host_ms": [
+            -177.424,
+            -75.496
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 1,
+          "ordinal_before": 3307,
+          "ordinal_after": 3312,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-success1/roi-0001.png",
+          "sha256": "4fd36eee5d683f065887123ca790871c03129ed6d9989309d4103cd954447cdc",
+          "capture_host_ms": [
+            130.797,
+            238.132
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 2,
+          "ordinal_before": 3314,
+          "ordinal_after": 3319,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-success1/roi-0002.png",
+          "sha256": "d4db917130e3d2cfa1f1c0aadab5d27afe62c4cbfe863fff563e590a8b86f8ae",
+          "capture_host_ms": [
+            369.139,
+            471.191
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 3,
+          "ordinal_before": 3321,
+          "ordinal_after": 3326,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.977,
+            "caption": 0.952
+          },
+          "path": "artifacts/feature-census-o7/spell-success1/roi-0003.png",
+          "sha256": "aabf18baaca34afde58296826f783077d0011ba74a4f5749e4236bcb2f6214cc",
+          "capture_host_ms": [
+            607.723,
+            710.134
+          ],
+          "displayed_percent_visual": 17,
+          "fill_columns": 11,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 4,
+          "ordinal_before": 3328,
+          "ordinal_after": 3333,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.977,
+            "caption": 0.952
+          },
+          "path": "artifacts/feature-census-o7/spell-success1/roi-0004.png",
+          "sha256": "0cc4f33586e6e02b93c047b6eea772d789960ebd55a1e66499f85d63daaa32a3",
+          "capture_host_ms": [
+            846.026,
+            948.494
+          ],
+          "displayed_percent_visual": 26,
+          "fill_columns": 17,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 5,
+          "ordinal_before": 3335,
+          "ordinal_after": 3340,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.977,
+            "caption": 0.952
+          },
+          "path": "artifacts/feature-census-o7/spell-success1/roi-0005.png",
+          "sha256": "9d30d5eaacfa140b0f3e6698a71836fe3c8bb7b39fe0c60b433ba9088ff45c52",
+          "capture_host_ms": [
+            1085.907,
+            1188.05
+          ],
+          "displayed_percent_visual": 34,
+          "fill_columns": 22,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 6,
+          "ordinal_before": 3342,
+          "ordinal_after": 3347,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.977,
+            "caption": 0.952
+          },
+          "path": "artifacts/feature-census-o7/spell-success1/roi-0006.png",
+          "sha256": "555d4c9db8fc8d35c5156d7d63939d7f2f7528421739de7af5a765a151aed317",
+          "capture_host_ms": [
+            1324.61,
+            1427.898
+          ],
+          "displayed_percent_visual": 43,
+          "fill_columns": 28,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 7,
+          "ordinal_before": 3349,
+          "ordinal_after": 3354,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.977,
+            "caption": 0.952
+          },
+          "path": "artifacts/feature-census-o7/spell-success1/roi-0007.png",
+          "sha256": "25b9d74406d6c3db8f976737f98695a56dd77fe48c614017e56e8fab3930670b",
+          "capture_host_ms": [
+            1565.018,
+            1667.008
+          ],
+          "displayed_percent_visual": 52,
+          "fill_columns": 34,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 8,
+          "ordinal_before": 3356,
+          "ordinal_after": 3361,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.977,
+            "caption": 0.952
+          },
+          "path": "artifacts/feature-census-o7/spell-success1/roi-0008.png",
+          "sha256": "00a1474d156f25bf02ae1d6f17b71ef29e29cccbd6791dfc9dbe9c7bfa43115c",
+          "capture_host_ms": [
+            1803.118,
+            1905.107
+          ],
+          "displayed_percent_visual": 61,
+          "fill_columns": 39,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 9,
+          "ordinal_before": 3363,
+          "ordinal_after": 3368,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.977,
+            "caption": 0.952
+          },
+          "path": "artifacts/feature-census-o7/spell-success1/roi-0009.png",
+          "sha256": "cdfd41ef924b5a2453215ea97100cbf30ac90ff0ef42dc09750b5bb7d306ef36",
+          "capture_host_ms": [
+            2040.531,
+            2142.735
+          ],
+          "displayed_percent_visual": 69,
+          "fill_columns": 45,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 10,
+          "ordinal_before": 3370,
+          "ordinal_after": 3375,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.977,
+            "caption": 0.952
+          },
+          "path": "artifacts/feature-census-o7/spell-success1/roi-0010.png",
+          "sha256": "8aed0fcad881891b9a58d1a2248c04767430a4ddb7b7758b0cf6e55cffe068b2",
+          "capture_host_ms": [
+            2280.22,
+            2381.59
+          ],
+          "displayed_percent_visual": 78,
+          "fill_columns": 50,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 11,
+          "ordinal_before": 3377,
+          "ordinal_after": 3382,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.977,
+            "caption": 0.952
+          },
+          "path": "artifacts/feature-census-o7/spell-success1/roi-0011.png",
+          "sha256": "5bdd6c52e35db1a49c79c77cdb348d3dd9013fb6e0f8f12bb78ea0512907db92",
+          "capture_host_ms": [
+            2517.623,
+            2620.457
+          ],
+          "displayed_percent_visual": 87,
+          "fill_columns": 56,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 12,
+          "ordinal_before": 3384,
+          "ordinal_after": 3389,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.977,
+            "caption": 0.952
+          },
+          "path": "artifacts/feature-census-o7/spell-success1/roi-0012.png",
+          "sha256": "33f8b851172c2f8f7296e1ee4ca6c49956b7360357e53a12285fc6a98eb06447",
+          "capture_host_ms": [
+            2758.197,
+            2859.651
+          ],
+          "displayed_percent_visual": 96,
+          "fill_columns": 62,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 13,
+          "ordinal_before": 3391,
+          "ordinal_after": 3396,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.025
+          },
+          "path": "artifacts/feature-census-o7/spell-success1/roi-0013.png",
+          "sha256": "419a30602cd0200eae0a76b20c49f2cddf6b0d6b1c97cd2ac5d967a23c7a1433",
+          "capture_host_ms": [
+            2996.311,
+            3099.594
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 14,
+          "ordinal_before": 3398,
+          "ordinal_after": 3403,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-success1/roi-0014.png",
+          "sha256": "33a211528beb3f06c390474e1392214837ae69b48e5761af177c04645a3cdeb6",
+          "capture_host_ms": [
+            3236.641,
+            3338.794
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 15,
+          "ordinal_before": 3405,
+          "ordinal_after": 3410,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-success1/roi-0015.png",
+          "sha256": "757fa9b8813778655f37dc8163c9abcf2d170c4f8dea7459a5dac5676be261dd",
+          "capture_host_ms": [
+            3475.922,
+            3581.657
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 16,
+          "ordinal_before": 3412,
+          "ordinal_after": 3417,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-success1/roi-0016.png",
+          "sha256": "ae08fdd0e3eb4315a643baa7bb93b4ca2586825ccbd5330ae87ab5bd7cf7db54",
+          "capture_host_ms": [
+            3715.237,
+            3816.781
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 17,
+          "ordinal_before": 3419,
+          "ordinal_after": 3424,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-success1/roi-0017.png",
+          "sha256": "4488d3d5ee47a5bbf2ae9125a2828dca0e55466d55b048c200b23202a49c62d5",
+          "capture_host_ms": [
+            3953.762,
+            4055.721
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 18,
+          "ordinal_before": 3426,
+          "ordinal_after": 3431,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-success1/roi-0018.png",
+          "sha256": "d3cc5511ff4f83d81a6847b0e1eb09c8898ce876e528aeb7f66460513899a9cb",
+          "capture_host_ms": [
+            4192.347,
+            4294.484
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 19,
+          "ordinal_before": 3433,
+          "ordinal_after": 3438,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-success1/roi-0019.png",
+          "sha256": "ef7dfb59c975b57d1060904977bd26f28cc24028b5b872d21f49acc6b00f9e50",
+          "capture_host_ms": [
+            4431.561,
+            4533.18
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 20,
+          "ordinal_before": 3440,
+          "ordinal_after": 3445,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-success1/roi-0020.png",
+          "sha256": "db4ed7148013c8ffbaf397cd56a50505307f4b6b0f0cdb3b0249e9872628ac94",
+          "capture_host_ms": [
+            4670.363,
+            4773.118
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 21,
+          "ordinal_before": 3447,
+          "ordinal_after": 3452,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-success1/roi-0021.png",
+          "sha256": "45290b87a3902e20a08ec3583bd980a95db3a801746c06ef249c2a90306bc584",
+          "capture_host_ms": [
+            4910.561,
+            5012.272
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        }
+      ],
+      "outcome": "Cure completes: HP 1 to 12, MP 12 to 4; healing skill gain reported."
+    },
+    {
+      "id": "spell-refused",
+      "sources": [
+        {
+          "path": "artifacts/feature-census-o7/spell-refused/identity.json",
+          "sha256": "6a2b839294590004f5ad5127b86dd02933c5ecffdb5e9cf26b05163cf9ae218c"
+        },
+        {
+          "path": "artifacts/feature-census-o7/spell-refused/parameters.json",
+          "sha256": "00dd29f804a2eaf6308b8903a5c6ed57d056a5189e8f740f1fbd8898d6f1c0ad"
+        },
+        {
+          "path": "artifacts/feature-census-o7/spell-refused/trace.jsonl",
+          "sha256": "b77b582706e7bd5d6a3cec35c85729c9de42c065767ace2824f561e12383f065"
+        },
+        {
+          "path": "artifacts/feature-census-o7/spell-refused/before.json",
+          "sha256": "b7cb17ca86a3ccc8487b40d01efda8e5a7f4cf00c0d412fe458ffd8a4fa7050d"
+        },
+        {
+          "path": "artifacts/feature-census-o7/spell-refused/after.json",
+          "sha256": "b7cb17ca86a3ccc8487b40d01efda8e5a7f4cf00c0d412fe458ffd8a4fa7050d"
+        },
+        {
+          "path": "artifacts/feature-census-o7/spell-refused/chat-after.json",
+          "sha256": "b3e6fc0becd1894e6bee8589da4283bc83832a12cbc810c9d058590a239f15cc"
+        }
+      ],
+      "sample_count": 10,
+      "legible_sample_count": 0,
+      "first_visible": null,
+      "last_visible": null,
+      "onset_outer_bracket": null,
+      "last_legible_to_first_unreadable_outer_bracket": null,
+      "return_spacing_ms": {
+        "median": 238.697333,
+        "max": 305.689042
+      },
+      "hp_mp_before_after": [
+        [
+          12,
+          4
+        ],
+        [
+          12,
+          4
+        ]
+      ],
+      "position_before_after": [
+        {
+          "heading": -2.25783,
+          "z": -0.199,
+          "y": 82.559,
+          "x": -17.577
+        },
+        {
+          "heading": -2.25783,
+          "z": -0.199,
+          "y": 82.559,
+          "x": -17.577
+        }
+      ],
+      "chat": {
+        "last": 9,
+        "lines": [
+          {
+            "mode": 122,
+            "text": "Readability does not have enough MP to cast Cure.1",
+            "seq": 9
+          }
+        ]
+      },
+      "movement_calls": [],
+      "samples": [
+        {
+          "index": 0,
+          "ordinal_before": 4793,
+          "ordinal_after": 4798,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-refused/roi-0000.png",
+          "sha256": "ac735bceb5df7727a4fdedb29157fcedaf5471da024292c9cd6e5cf73fef76f4",
+          "capture_host_ms": [
+            -177.447,
+            -74.953
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 1,
+          "ordinal_before": 4802,
+          "ordinal_after": 4807,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-refused/roi-0001.png",
+          "sha256": "2ccd121bb9f5831b00f49aa1464cc51a79d51db6b7f099f7f711d485ad4fdbd1",
+          "capture_host_ms": [
+            128.727,
+            230.736
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 2,
+          "ordinal_before": 4809,
+          "ordinal_after": 4814,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-refused/roi-0002.png",
+          "sha256": "14e5e94c27e7a6520fdec113c6c09d2c4c547c69ea9e2d180f2c090d780c9e22",
+          "capture_host_ms": [
+            367.341,
+            469.85
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 3,
+          "ordinal_before": 4816,
+          "ordinal_after": 4821,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-refused/roi-0003.png",
+          "sha256": "806f9e22873f242771531fd255069000cbdbedc42ebd9da15575c20834690333",
+          "capture_host_ms": [
+            606.315,
+            708.547
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 4,
+          "ordinal_before": 4823,
+          "ordinal_after": 4828,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-refused/roi-0004.png",
+          "sha256": "70c7b4520709017406ff635848cb4adcc50644a83c8760242a35b73719907b3a",
+          "capture_host_ms": [
+            845.331,
+            946.637
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 5,
+          "ordinal_before": 4830,
+          "ordinal_after": 4835,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-refused/roi-0005.png",
+          "sha256": "77a3d0ccb58ab7eb069f3fc58303ab21853ece02f8d1cb478f191a96767e6b7d",
+          "capture_host_ms": [
+            1085.474,
+            1186.943
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 6,
+          "ordinal_before": 4837,
+          "ordinal_after": 4842,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-refused/roi-0006.png",
+          "sha256": "f9bbf609a46c2842691959c41322c631f1c4108b0a4918878d0a758a7b5c34ad",
+          "capture_host_ms": [
+            1323.967,
+            1425.564
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 7,
+          "ordinal_before": 4844,
+          "ordinal_after": 4849,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-refused/roi-0007.png",
+          "sha256": "fb6b1aa03dcc47a20ce6053ed192f9fc75f3c2267cf7ddc4145ae69bf4497a12",
+          "capture_host_ms": [
+            1560.692,
+            1665.187
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 8,
+          "ordinal_before": 4851,
+          "ordinal_after": 4856,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-refused/roi-0008.png",
+          "sha256": "093e1f96c07ed5f5c63d4bb2d2d204fe3b5fb1f0daf24fd98965262ae7ad3c2a",
+          "capture_host_ms": [
+            1801.862,
+            1902.966
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 9,
+          "ordinal_before": 4858,
+          "ordinal_after": 4863,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-refused/roi-0009.png",
+          "sha256": "beb49ba4cf2d73e83403e9f9c4efdbf95048eeab30ee6eb4c9be7a984f2247da",
+          "capture_host_ms": [
+            2039.359,
+            2141.497
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        }
+      ],
+      "outcome": "Insufficient MP chat; no legible gauge in ten sampled frames."
+    },
+    {
+      "id": "item-move",
+      "sources": [
+        {
+          "path": "artifacts/feature-census-o7/item-move/identity.json",
+          "sha256": "6a2b839294590004f5ad5127b86dd02933c5ecffdb5e9cf26b05163cf9ae218c"
+        },
+        {
+          "path": "artifacts/feature-census-o7/item-move/parameters.json",
+          "sha256": "1751b3a7a4b44131cd3694176c7a2f016ce234c1fa0e1d4a70b0fe1ce81bd4de"
+        },
+        {
+          "path": "artifacts/feature-census-o7/item-move/trace.jsonl",
+          "sha256": "1b6abb27df358357f072fd61596c1aab5f8ab481e3020a5384c5eabfc507302b"
+        },
+        {
+          "path": "artifacts/feature-census-o7/item-move/before.json",
+          "sha256": "b7cb17ca86a3ccc8487b40d01efda8e5a7f4cf00c0d412fe458ffd8a4fa7050d"
+        },
+        {
+          "path": "artifacts/feature-census-o7/item-move/after.json",
+          "sha256": "6f4efedd410e19b7e06ec4b2a9c2e5f4b2a45632a0da8d823a26011c94f19921"
+        },
+        {
+          "path": "artifacts/feature-census-o7/item-move/chat-after.json",
+          "sha256": "ed320bbef75a189efc62697c2bec7a717f73c425ab1b845e1b25726f4eef06ee"
+        }
+      ],
+      "sample_count": 22,
+      "legible_sample_count": 3,
+      "first_visible": {
+        "index": 3,
+        "ordinal_before": 4909,
+        "ordinal_after": 4914,
+        "visible": true,
+        "template_scores": {
+          "percent": 0.977,
+          "caption": 0.933
+        },
+        "path": "artifacts/feature-census-o7/item-move/roi-0003.png",
+        "sha256": "f8da04c251672e2fe613fb889ce7960cb2ebd3f898010423272d983f7748334b",
+        "capture_host_ms": [
+          674.836,
+          778.117
+        ],
+        "displayed_percent_visual": 47,
+        "fill_columns": 30,
+        "caption_bright_ink_bbox": [
+          43,
+          45,
+          115,
+          54
+        ],
+        "percent_bright_ink_bbox": [
+          129,
+          55,
+          137,
+          64
+        ],
+        "fill_center_rgb_at_x28_y60": [
+          255,
+          155,
+          155
+        ]
+      },
+      "last_visible": {
+        "index": 5,
+        "ordinal_before": 4923,
+        "ordinal_after": 4928,
+        "visible": true,
+        "template_scores": {
+          "percent": 0.977,
+          "caption": 0.909
+        },
+        "path": "artifacts/feature-census-o7/item-move/roi-0005.png",
+        "sha256": "6c5704c38c91fdff45e2f716a72e43147a8958216cce187ab933dd7379b78b77",
+        "capture_host_ms": [
+          1154.565,
+          1254.348
+        ],
+        "displayed_percent_visual": 82,
+        "fill_columns": 53,
+        "caption_bright_ink_bbox": [
+          43,
+          45,
+          115,
+          54
+        ],
+        "percent_bright_ink_bbox": [
+          129,
+          55,
+          137,
+          64
+        ],
+        "fill_center_rgb_at_x28_y60": [
+          255,
+          155,
+          155
+        ]
+      },
+      "onset_outer_bracket": {
+        "host_ms_outer_bracket": [
+          369.696,
+          778.117
+        ],
+        "observer_ordinal_outer_bracket": [
+          4900,
+          4914
+        ],
+        "sample_indices": [
+          2,
+          3
+        ]
+      },
+      "last_legible_to_first_unreadable_outer_bracket": {
+        "host_ms_outer_bracket": [
+          1154.565,
+          1561.955
+        ],
+        "observer_ordinal_outer_bracket": [
+          4923,
+          4937
+        ],
+        "sample_indices": [
+          5,
+          6
+        ]
+      },
+      "return_spacing_ms": {
+        "median": 239.296917,
+        "max": 307.817708
+      },
+      "hp_mp_before_after": [
+        [
+          12,
+          4
+        ],
+        [
+          12,
+          4
+        ]
+      ],
+      "position_before_after": [
+        {
+          "heading": -2.25783,
+          "z": -0.199,
+          "y": 82.559,
+          "x": -17.577
+        },
+        {
+          "heading": -2.28541,
+          "z": -0.199,
+          "y": 83.3305,
+          "x": -18.2519
+        }
+      ],
+      "chat": {
+        "last": 11,
+        "lines": [
+          {
+            "mode": 90,
+            "text": "Readability uses a potion.1",
+            "seq": 10
+          },
+          {
+            "mode": 121,
+            "text": "The potion fails to activate.1",
+            "seq": 11
+          }
+        ]
+      },
+      "movement_calls": [
+        {
+          "down": true,
+          "host_ms": [
+            541.205,
+            607.19
+          ]
+        },
+        {
+          "down": false,
+          "host_ms": [
+            1324.268,
+            1392.294
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "index": 0,
+          "ordinal_before": 4884,
+          "ordinal_after": 4889,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-move/roi-0000.png",
+          "sha256": "0809dd6970630e3c8bd36ab52361c8cde19cd3eb145db8aaca966e9ec1c42506",
+          "capture_host_ms": [
+            -176.013,
+            -73.157
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 1,
+          "ordinal_before": 4893,
+          "ordinal_after": 4898,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-move/roi-0001.png",
+          "sha256": "6d709f81d60a4b061e86b097a860510518f90a1caec18fa2e9df79755a9fa96f",
+          "capture_host_ms": [
+            130.204,
+            234.66
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 2,
+          "ordinal_before": 4900,
+          "ordinal_after": 4905,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.038
+          },
+          "path": "artifacts/feature-census-o7/item-move/roi-0002.png",
+          "sha256": "b8f2ee76f240127e8e02b422d1876d649f88f4fd3921518652940f075bca13e5",
+          "capture_host_ms": [
+            369.696,
+            470.841
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 3,
+          "ordinal_before": 4909,
+          "ordinal_after": 4914,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.977,
+            "caption": 0.933
+          },
+          "path": "artifacts/feature-census-o7/item-move/roi-0003.png",
+          "sha256": "f8da04c251672e2fe613fb889ce7960cb2ebd3f898010423272d983f7748334b",
+          "capture_host_ms": [
+            674.836,
+            778.117
+          ],
+          "displayed_percent_visual": 47,
+          "fill_columns": 30,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 4,
+          "ordinal_before": 4916,
+          "ordinal_after": 4921,
+          "visible": true,
+          "template_scores": {
+            "percent": 1.0,
+            "caption": 0.914
+          },
+          "path": "artifacts/feature-census-o7/item-move/roi-0004.png",
+          "sha256": "8aece61adf7be32b748344c8ffc1bf7b22feee4737a697c4ece47f96a3f24c64",
+          "capture_host_ms": [
+            914.746,
+            1017.761
+          ],
+          "displayed_percent_visual": 64,
+          "fill_columns": 42,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 5,
+          "ordinal_before": 4923,
+          "ordinal_after": 4928,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.977,
+            "caption": 0.909
+          },
+          "path": "artifacts/feature-census-o7/item-move/roi-0005.png",
+          "sha256": "6c5704c38c91fdff45e2f716a72e43147a8958216cce187ab933dd7379b78b77",
+          "capture_host_ms": [
+            1154.565,
+            1254.348
+          ],
+          "displayed_percent_visual": 82,
+          "fill_columns": 53,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 6,
+          "ordinal_before": 4932,
+          "ordinal_after": 4937,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.049
+          },
+          "path": "artifacts/feature-census-o7/item-move/roi-0006.png",
+          "sha256": "b903b1732580bdf40364952ed97919a7843890d50dee5a1c7704ae21b094fcb5",
+          "capture_host_ms": [
+            1459.79,
+            1561.955
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 7,
+          "ordinal_before": 4939,
+          "ordinal_after": 4944,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-move/roi-0007.png",
+          "sha256": "9e68899f80496a8d2aae4a0c924e5edceef575a4915e1a69d24a9fc61b0dc9b9",
+          "capture_host_ms": [
+            1697.963,
+            1803.389
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 8,
+          "ordinal_before": 4946,
+          "ordinal_after": 4951,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-move/roi-0008.png",
+          "sha256": "30004431339e45a0af690f0f9b880b3e6130d5ba37e739eef0b5f034f3eb15d1",
+          "capture_host_ms": [
+            1939.838,
+            2039.995
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 9,
+          "ordinal_before": 4953,
+          "ordinal_after": 4958,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-move/roi-0009.png",
+          "sha256": "906ad74a78d1e99ed5e9a08ab4b80128da37995513f699f3f27362ae576f60bf",
+          "capture_host_ms": [
+            2178.9,
+            2280.003
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 10,
+          "ordinal_before": 4960,
+          "ordinal_after": 4965,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-move/roi-0010.png",
+          "sha256": "4b6c503565ed0d683ea5edbdcc6f7733a7d144a2afb22659546abf10b3e96fe2",
+          "capture_host_ms": [
+            2415.151,
+            2518.657
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 11,
+          "ordinal_before": 4967,
+          "ordinal_after": 4972,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-move/roi-0011.png",
+          "sha256": "80b877a8578ebed4474448b1b9d80c1561f9834eb9b1ae22bf30a14888882c31",
+          "capture_host_ms": [
+            2654.847,
+            2755.348
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 12,
+          "ordinal_before": 4974,
+          "ordinal_after": 4979,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-move/roi-0012.png",
+          "sha256": "0b7ed4202b63a4fc2a54db59be2d668accc929331071ee824ff08f5e103853ff",
+          "capture_host_ms": [
+            2892.245,
+            2994.603
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 13,
+          "ordinal_before": 4981,
+          "ordinal_after": 4986,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-move/roi-0013.png",
+          "sha256": "2a07ad6f7aeb4a185416f2585f0abe389d39856d9186d3a2d32da1af1ee137f8",
+          "capture_host_ms": [
+            3132.061,
+            3233.9
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 14,
+          "ordinal_before": 4988,
+          "ordinal_after": 4993,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-move/roi-0014.png",
+          "sha256": "4c26a39dbdc2f03b8b8fed525a3f24ecf66c370bea4fb8076142682761f6945e",
+          "capture_host_ms": [
+            3371.767,
+            3473.764
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 15,
+          "ordinal_before": 4995,
+          "ordinal_after": 5000,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-move/roi-0015.png",
+          "sha256": "b4f144177f3bd574b448520c6f23935756082866fa85d571f212c24df97eaf80",
+          "capture_host_ms": [
+            3608.997,
+            3711.881
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 16,
+          "ordinal_before": 5002,
+          "ordinal_after": 5007,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-move/roi-0016.png",
+          "sha256": "ff77bc8b99f7f5996875dc5825ef5b1498ceb5353996c063e9130ae1b5be7de8",
+          "capture_host_ms": [
+            3848.107,
+            3952.892
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 17,
+          "ordinal_before": 5009,
+          "ordinal_after": 5014,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-move/roi-0017.png",
+          "sha256": "ad539627c738fcb1a18f84f62ee1c776ebb3772a6437b2cc27755cd294532332",
+          "capture_host_ms": [
+            4087.54,
+            4190.584
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 18,
+          "ordinal_before": 5016,
+          "ordinal_after": 5021,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-move/roi-0018.png",
+          "sha256": "cae36370595700ed177eecf887ac2aa87a497457149fd9f8a49f0f99a9ce2cc4",
+          "capture_host_ms": [
+            4324.95,
+            4427.988
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 19,
+          "ordinal_before": 5023,
+          "ordinal_after": 5028,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-move/roi-0019.png",
+          "sha256": "058d22b9e00263afbad53bdec1e08c988ce4c8ef22c00f4c682d50f3dcf62fb6",
+          "capture_host_ms": [
+            4563.975,
+            4667.715
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 20,
+          "ordinal_before": 5030,
+          "ordinal_after": 5035,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-move/roi-0020.png",
+          "sha256": "609f285b0def987eb50617bb6efc3ff7e6ccbfcc9aad5033a99a34e1822dd8c0",
+          "capture_host_ms": [
+            4803.666,
+            4905.297
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 21,
+          "ordinal_before": 5037,
+          "ordinal_after": 5042,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-move/roi-0021.png",
+          "sha256": "b56d41ccc756f0a5c56a0670e1f8dab2db8f5a56f11ab4a7c719ebddf0faaad1",
+          "capture_host_ms": [
+            5042.264,
+            5146.584
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        }
+      ],
+      "outcome": "Potion fails to activate chat; HP unchanged; held movement recorded."
+    },
+    {
+      "id": "item-still1",
+      "sources": [
+        {
+          "path": "artifacts/feature-census-o7/item-still1/identity.json",
+          "sha256": "6a2b839294590004f5ad5127b86dd02933c5ecffdb5e9cf26b05163cf9ae218c"
+        },
+        {
+          "path": "artifacts/feature-census-o7/item-still1/parameters.json",
+          "sha256": "ef58a79eaf121bfe2cb6615112e720721307778f68493dbdf6c3ef2fa909bac6"
+        },
+        {
+          "path": "artifacts/feature-census-o7/item-still1/trace.jsonl",
+          "sha256": "2048e71e9f873571e1285e3d13cb6c19a675b9fd9b0bc87005ca35da6cb70c3f"
+        },
+        {
+          "path": "artifacts/feature-census-o7/item-still1/before.json",
+          "sha256": "6f4efedd410e19b7e06ec4b2a9c2e5f4b2a45632a0da8d823a26011c94f19921"
+        },
+        {
+          "path": "artifacts/feature-census-o7/item-still1/after.json",
+          "sha256": "59b1f5e2203ecae17d328a106f87df5706e605b0be08699ceb452b3ff1b0f9c4"
+        },
+        {
+          "path": "artifacts/feature-census-o7/item-still1/chat-after.json",
+          "sha256": "fdbf93f75b1f3e1b528d596847d58f536c14e1a2e0dbca4cb7d1600d19836a65"
+        }
+      ],
+      "sample_count": 22,
+      "legible_sample_count": 4,
+      "first_visible": {
+        "index": 3,
+        "ordinal_before": 6216,
+        "ordinal_after": 6221,
+        "visible": true,
+        "template_scores": {
+          "percent": 0.953,
+          "caption": 0.919
+        },
+        "path": "artifacts/feature-census-o7/item-still1/roi-0003.png",
+        "sha256": "9f0ffb229d4ba0ecb2a55856af87209ed976a2fb3722b70e14537339b8f4d1a5",
+        "capture_host_ms": [
+          607.344,
+          710.431
+        ],
+        "displayed_percent_visual": 42,
+        "fill_columns": 27,
+        "caption_bright_ink_bbox": [
+          43,
+          45,
+          115,
+          54
+        ],
+        "percent_bright_ink_bbox": [
+          129,
+          55,
+          137,
+          64
+        ],
+        "fill_center_rgb_at_x28_y60": [
+          255,
+          155,
+          155
+        ]
+      },
+      "last_visible": {
+        "index": 6,
+        "ordinal_before": 6237,
+        "ordinal_after": 6242,
+        "visible": true,
+        "template_scores": {
+          "percent": 0.953,
+          "caption": 0.919
+        },
+        "path": "artifacts/feature-census-o7/item-still1/roi-0006.png",
+        "sha256": "254dbb0836e73f6a44a1d21e319f40939a4395ef3417f4fdbbdd234255c39b77",
+        "capture_host_ms": [
+          1323.238,
+          1426.017
+        ],
+        "displayed_percent_visual": 94,
+        "fill_columns": 61,
+        "caption_bright_ink_bbox": [
+          43,
+          45,
+          115,
+          54
+        ],
+        "percent_bright_ink_bbox": [
+          129,
+          55,
+          137,
+          64
+        ],
+        "fill_center_rgb_at_x28_y60": [
+          255,
+          155,
+          155
+        ]
+      },
+      "onset_outer_bracket": {
+        "host_ms_outer_bracket": [
+          369.401,
+          710.431
+        ],
+        "observer_ordinal_outer_bracket": [
+          6209,
+          6221
+        ],
+        "sample_indices": [
+          2,
+          3
+        ]
+      },
+      "last_legible_to_first_unreadable_outer_bracket": {
+        "host_ms_outer_bracket": [
+          1323.238,
+          1666.057
+        ],
+        "observer_ordinal_outer_bracket": [
+          6237,
+          6249
+        ],
+        "sample_indices": [
+          6,
+          7
+        ]
+      },
+      "return_spacing_ms": {
+        "median": 238.5405,
+        "max": 309.276208
+      },
+      "hp_mp_before_after": [
+        [
+          12,
+          4
+        ],
+        [
+          30,
+          4
+        ]
+      ],
+      "position_before_after": [
+        {
+          "heading": -2.28541,
+          "z": -0.199,
+          "y": 83.3305,
+          "x": -18.2519
+        },
+        {
+          "heading": -2.28541,
+          "z": -0.199,
+          "y": 83.3305,
+          "x": -18.2519
+        }
+      ],
+      "chat": {
+        "last": 13,
+        "lines": [
+          {
+            "mode": 90,
+            "text": "Readability uses a potion.1",
+            "seq": 12
+          },
+          {
+            "mode": 31,
+            "text": "Readability recovers 18 HP.1",
+            "seq": 13
+          }
+        ]
+      },
+      "movement_calls": [],
+      "samples": [
+        {
+          "index": 0,
+          "ordinal_before": 6193,
+          "ordinal_after": 6198,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-still1/roi-0000.png",
+          "sha256": "1a3704cd316f7e8c6349b4dcf4597894273aab4bba712cc1e63e3d8ed77a8eb8",
+          "capture_host_ms": [
+            -179.217,
+            -76.708
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 1,
+          "ordinal_before": 6202,
+          "ordinal_after": 6207,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-still1/roi-0001.png",
+          "sha256": "26e2d92cd77408cf376279cd74c3f78496dca80f87ba44dfb2b6e00d54a9ac1f",
+          "capture_host_ms": [
+            128.86,
+            232.568
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 2,
+          "ordinal_before": 6209,
+          "ordinal_after": 6214,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.038
+          },
+          "path": "artifacts/feature-census-o7/item-still1/roi-0002.png",
+          "sha256": "1d0cec06c273a269cc18cd8012840eb1d26573ad1de1dbd1c6fef781bfd269ed",
+          "capture_host_ms": [
+            369.401,
+            472.346
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 3,
+          "ordinal_before": 6216,
+          "ordinal_after": 6221,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.953,
+            "caption": 0.919
+          },
+          "path": "artifacts/feature-census-o7/item-still1/roi-0003.png",
+          "sha256": "9f0ffb229d4ba0ecb2a55856af87209ed976a2fb3722b70e14537339b8f4d1a5",
+          "capture_host_ms": [
+            607.344,
+            710.431
+          ],
+          "displayed_percent_visual": 42,
+          "fill_columns": 27,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 4,
+          "ordinal_before": 6223,
+          "ordinal_after": 6228,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.953,
+            "caption": 0.919
+          },
+          "path": "artifacts/feature-census-o7/item-still1/roi-0004.png",
+          "sha256": "0eb98929802ffd9cfeeb25f71f910dd22cc556860becf7598c370cb894e17138",
+          "capture_host_ms": [
+            847.253,
+            949.725
+          ],
+          "displayed_percent_visual": 60,
+          "fill_columns": 38,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 5,
+          "ordinal_before": 6230,
+          "ordinal_after": 6235,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.953,
+            "caption": 0.919
+          },
+          "path": "artifacts/feature-census-o7/item-still1/roi-0005.png",
+          "sha256": "c8911f85b9cd8fd8a31cddc36ac8bb94336c0a8a85ae4c5f639ab0331b0470e6",
+          "capture_host_ms": [
+            1085.881,
+            1187.621
+          ],
+          "displayed_percent_visual": 77,
+          "fill_columns": 50,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 6,
+          "ordinal_before": 6237,
+          "ordinal_after": 6242,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.953,
+            "caption": 0.919
+          },
+          "path": "artifacts/feature-census-o7/item-still1/roi-0006.png",
+          "sha256": "254dbb0836e73f6a44a1d21e319f40939a4395ef3417f4fdbbdd234255c39b77",
+          "capture_host_ms": [
+            1323.238,
+            1426.017
+          ],
+          "displayed_percent_visual": 94,
+          "fill_columns": 61,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 7,
+          "ordinal_before": 6244,
+          "ordinal_after": 6249,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-still1/roi-0007.png",
+          "sha256": "bad962567947a79dd330c27ecfe0a1f0566929e97e3dd247cd8b3d066ef2cdcf",
+          "capture_host_ms": [
+            1564.912,
+            1666.057
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 8,
+          "ordinal_before": 6251,
+          "ordinal_after": 6256,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-still1/roi-0008.png",
+          "sha256": "e09bc4cc0efdb70d41b808b9c011146c6d1c4c59ad3714865b8c2c394e46e74e",
+          "capture_host_ms": [
+            1801.645,
+            1903.726
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 9,
+          "ordinal_before": 6258,
+          "ordinal_after": 6263,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-still1/roi-0009.png",
+          "sha256": "036d434e8eb8e49633555d85b01578ab0b1b76c9fdd7f5843a9c66ab5a45ccb7",
+          "capture_host_ms": [
+            2039.57,
+            2141.798
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 10,
+          "ordinal_before": 6265,
+          "ordinal_after": 6270,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-still1/roi-0010.png",
+          "sha256": "cfd94ce728fe17dc321f766daf1b607c9b0cee628ca1923401d44aacf5e5d4b3",
+          "capture_host_ms": [
+            2278.961,
+            2381.887
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 11,
+          "ordinal_before": 6272,
+          "ordinal_after": 6277,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-still1/roi-0011.png",
+          "sha256": "1786384c2f2c3516f5c235b98f5426814ee242e2965114c9254fe772da6a8209",
+          "capture_host_ms": [
+            2515.108,
+            2618.445
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 12,
+          "ordinal_before": 6279,
+          "ordinal_after": 6284,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-still1/roi-0012.png",
+          "sha256": "d0effc25b73df6973262eb2ca86edf9c8df8e9d8749ecbfab4f9508c8cc07a70",
+          "capture_host_ms": [
+            2754.563,
+            2857.604
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 13,
+          "ordinal_before": 6286,
+          "ordinal_after": 6291,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-still1/roi-0013.png",
+          "sha256": "7bf1e853416f5066ce663c09e9af4d2bcd79c824b2eea09638d7be699a628921",
+          "capture_host_ms": [
+            2992.619,
+            3096.163
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 14,
+          "ordinal_before": 6293,
+          "ordinal_after": 6298,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-still1/roi-0014.png",
+          "sha256": "ea3b54e49799b25bac61677a973bdea27525ad54cfe9a3ba38ef16f822e232eb",
+          "capture_host_ms": [
+            3231.241,
+            3333.48
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 15,
+          "ordinal_before": 6300,
+          "ordinal_after": 6305,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-still1/roi-0015.png",
+          "sha256": "255f99ac187835b2404602a59bd983f919aaad571eb39572a83bc6748fc09e80",
+          "capture_host_ms": [
+            3469.669,
+            3574.46
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 16,
+          "ordinal_before": 6307,
+          "ordinal_after": 6312,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-still1/roi-0016.png",
+          "sha256": "8f0d9bdd0141f103e81505113dcfae04ab73ec673f07a0bcef4578efb683f98f",
+          "capture_host_ms": [
+            3709.078,
+            3811.574
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 17,
+          "ordinal_before": 6314,
+          "ordinal_after": 6319,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-still1/roi-0017.png",
+          "sha256": "7ff81ca752e60842c9db69f199c7ad23cd17119ac69845dae4d60e68600ab71d",
+          "capture_host_ms": [
+            3948.596,
+            4050.115
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 18,
+          "ordinal_before": 6321,
+          "ordinal_after": 6326,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-still1/roi-0018.png",
+          "sha256": "e9380289ae12afb947102d69ac120e4a2136dce7116eb1eec22968058a2a2338",
+          "capture_host_ms": [
+            4187.675,
+            4289.56
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 19,
+          "ordinal_before": 6328,
+          "ordinal_after": 6333,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-still1/roi-0019.png",
+          "sha256": "7e6cce4bd0a27d05452f66bc516df0dbbe087a33ae925733045bb49a5380ed70",
+          "capture_host_ms": [
+            4428.318,
+            4528.071
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 20,
+          "ordinal_before": 6335,
+          "ordinal_after": 6340,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-still1/roi-0020.png",
+          "sha256": "14dfdb3d37dd187a3b4fd2d02f6554ca1472003f769cdd001fb741143035a497",
+          "capture_host_ms": [
+            4666.473,
+            4770.382
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 21,
+          "ordinal_before": 6342,
+          "ordinal_after": 6347,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-still1/roi-0021.png",
+          "sha256": "b3db31921f0eb2f5620dc753b46bcfd359a3a50a9fa6a54c09ee82b2a9c8cf6b",
+          "capture_host_ms": [
+            4905.13,
+            5007.464
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        }
+      ],
+      "outcome": "Potion use and 18 HP recovery chat; HP 12 to 30."
+    },
+    {
+      "id": "item-still2",
+      "sources": [
+        {
+          "path": "artifacts/feature-census-o7/item-still2/identity.json",
+          "sha256": "6a2b839294590004f5ad5127b86dd02933c5ecffdb5e9cf26b05163cf9ae218c"
+        },
+        {
+          "path": "artifacts/feature-census-o7/item-still2/parameters.json",
+          "sha256": "8b3b5a8968a61b7743e2313575b9422666867c1b8e0255524fb92bae7a55a4b9"
+        },
+        {
+          "path": "artifacts/feature-census-o7/item-still2/trace.jsonl",
+          "sha256": "3eea6b9960fb0d2f734715c104019cd00da21aef1ab2baa9ef946dfa03b4ae9b"
+        },
+        {
+          "path": "artifacts/feature-census-o7/item-still2/before.json",
+          "sha256": "59b1f5e2203ecae17d328a106f87df5706e605b0be08699ceb452b3ff1b0f9c4"
+        },
+        {
+          "path": "artifacts/feature-census-o7/item-still2/after.json",
+          "sha256": "59b1f5e2203ecae17d328a106f87df5706e605b0be08699ceb452b3ff1b0f9c4"
+        },
+        {
+          "path": "artifacts/feature-census-o7/item-still2/chat-after.json",
+          "sha256": "4325f9508b187582186b7089ccda933266d791e8794ed8a1e9e64f782652a2d9"
+        }
+      ],
+      "sample_count": 22,
+      "legible_sample_count": 4,
+      "first_visible": {
+        "index": 3,
+        "ordinal_before": 6390,
+        "ordinal_after": 6395,
+        "visible": true,
+        "template_scores": {
+          "percent": 0.953,
+          "caption": 0.919
+        },
+        "path": "artifacts/feature-census-o7/item-still2/roi-0003.png",
+        "sha256": "7519306907c88eefe9b107a088543f164ead38d6dd8967322dd9f6a796b819c8",
+        "capture_host_ms": [
+          603.838,
+          706.797
+        ],
+        "displayed_percent_visual": 42,
+        "fill_columns": 27,
+        "caption_bright_ink_bbox": [
+          43,
+          45,
+          115,
+          54
+        ],
+        "percent_bright_ink_bbox": [
+          129,
+          55,
+          137,
+          64
+        ],
+        "fill_center_rgb_at_x28_y60": [
+          255,
+          155,
+          155
+        ]
+      },
+      "last_visible": {
+        "index": 6,
+        "ordinal_before": 6411,
+        "ordinal_after": 6416,
+        "visible": true,
+        "template_scores": {
+          "percent": 0.953,
+          "caption": 0.919
+        },
+        "path": "artifacts/feature-census-o7/item-still2/roi-0006.png",
+        "sha256": "7c3ce0da8578c1e04a4e42f0aca0cc725d7d841c059ec30d3bf7f95345aa925c",
+        "capture_host_ms": [
+          1324.628,
+          1424.995
+        ],
+        "displayed_percent_visual": 94,
+        "fill_columns": 61,
+        "caption_bright_ink_bbox": [
+          43,
+          45,
+          115,
+          54
+        ],
+        "percent_bright_ink_bbox": [
+          129,
+          55,
+          137,
+          64
+        ],
+        "fill_center_rgb_at_x28_y60": [
+          255,
+          155,
+          155
+        ]
+      },
+      "onset_outer_bracket": {
+        "host_ms_outer_bracket": [
+          366.977,
+          706.797
+        ],
+        "observer_ordinal_outer_bracket": [
+          6383,
+          6395
+        ],
+        "sample_indices": [
+          2,
+          3
+        ]
+      },
+      "last_legible_to_first_unreadable_outer_bracket": {
+        "host_ms_outer_bracket": [
+          1324.628,
+          1665.771
+        ],
+        "observer_ordinal_outer_bracket": [
+          6411,
+          6423
+        ],
+        "sample_indices": [
+          6,
+          7
+        ]
+      },
+      "return_spacing_ms": {
+        "median": 238.752459,
+        "max": 305.283791
+      },
+      "hp_mp_before_after": [
+        [
+          30,
+          4
+        ],
+        [
+          30,
+          4
+        ]
+      ],
+      "position_before_after": [
+        {
+          "heading": -2.28541,
+          "z": -0.199,
+          "y": 83.3305,
+          "x": -18.2519
+        },
+        {
+          "heading": -2.28541,
+          "z": -0.199,
+          "y": 83.3305,
+          "x": -18.2519
+        }
+      ],
+      "chat": {
+        "last": 14,
+        "lines": [
+          {
+            "mode": 122,
+            "text": "Unable to use item.1",
+            "seq": 14
+          }
+        ]
+      },
+      "movement_calls": [],
+      "samples": [
+        {
+          "index": 0,
+          "ordinal_before": 6367,
+          "ordinal_after": 6372,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-still2/roi-0000.png",
+          "sha256": "c2edcc190a63cbf2b11e91350ffb3598814966fc9efc8a513dfa4d927a339dd3",
+          "capture_host_ms": [
+            -178.645,
+            -76.248
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 1,
+          "ordinal_before": 6376,
+          "ordinal_after": 6381,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-still2/roi-0001.png",
+          "sha256": "7a78e2197ac9834bf05b71d2a3fe6550dbbc2a6230e10281a383f6517f072f37",
+          "capture_host_ms": [
+            128.099,
+            229.036
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 2,
+          "ordinal_before": 6383,
+          "ordinal_after": 6388,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.038
+          },
+          "path": "artifacts/feature-census-o7/item-still2/roi-0002.png",
+          "sha256": "5807706a10ef7cbd1d846583cc22a73dfb459376494e3692d5e43f4f4864006c",
+          "capture_host_ms": [
+            366.977,
+            468.311
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 3,
+          "ordinal_before": 6390,
+          "ordinal_after": 6395,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.953,
+            "caption": 0.919
+          },
+          "path": "artifacts/feature-census-o7/item-still2/roi-0003.png",
+          "sha256": "7519306907c88eefe9b107a088543f164ead38d6dd8967322dd9f6a796b819c8",
+          "capture_host_ms": [
+            603.838,
+            706.797
+          ],
+          "displayed_percent_visual": 42,
+          "fill_columns": 27,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 4,
+          "ordinal_before": 6397,
+          "ordinal_after": 6402,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.953,
+            "caption": 0.919
+          },
+          "path": "artifacts/feature-census-o7/item-still2/roi-0004.png",
+          "sha256": "e0c482b6b80a30838ecedb30105e19d3dec414b617218a8036cb5b4e9a9d9001",
+          "capture_host_ms": [
+            845.779,
+            946.674
+          ],
+          "displayed_percent_visual": 60,
+          "fill_columns": 38,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 5,
+          "ordinal_before": 6404,
+          "ordinal_after": 6409,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.953,
+            "caption": 0.919
+          },
+          "path": "artifacts/feature-census-o7/item-still2/roi-0005.png",
+          "sha256": "d3771d835a8e7e5e260054c942ee9abb86a0d4cc55b39282e343e51bc1d6edcd",
+          "capture_host_ms": [
+            1084.033,
+            1188.241
+          ],
+          "displayed_percent_visual": 77,
+          "fill_columns": 50,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 6,
+          "ordinal_before": 6411,
+          "ordinal_after": 6416,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.953,
+            "caption": 0.919
+          },
+          "path": "artifacts/feature-census-o7/item-still2/roi-0006.png",
+          "sha256": "7c3ce0da8578c1e04a4e42f0aca0cc725d7d841c059ec30d3bf7f95345aa925c",
+          "capture_host_ms": [
+            1324.628,
+            1424.995
+          ],
+          "displayed_percent_visual": 94,
+          "fill_columns": 61,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 7,
+          "ordinal_before": 6418,
+          "ordinal_after": 6423,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-still2/roi-0007.png",
+          "sha256": "c3e0f7c107a48882eb616d4c1755cad86807176214bb374b7f9c72ca784d9b25",
+          "capture_host_ms": [
+            1562.776,
+            1665.771
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 8,
+          "ordinal_before": 6425,
+          "ordinal_after": 6430,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-still2/roi-0008.png",
+          "sha256": "1978467c541225d05cb6e79013047f6adebf35c3a7b8093d9f5e5f6bc24672b8",
+          "capture_host_ms": [
+            1799.736,
+            1902.322
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 9,
+          "ordinal_before": 6432,
+          "ordinal_after": 6437,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-still2/roi-0009.png",
+          "sha256": "e7ddd22da06ad97fb69de09df01cfca7f43c2f8e0b56be257183350843749214",
+          "capture_host_ms": [
+            2039.277,
+            2140.751
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 10,
+          "ordinal_before": 6439,
+          "ordinal_after": 6444,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-still2/roi-0010.png",
+          "sha256": "06da3fb62b6b9f86f21334bc9e47f6d8012071ce64f36e801bc83309baab0aab",
+          "capture_host_ms": [
+            2277.816,
+            2382.026
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 11,
+          "ordinal_before": 6446,
+          "ordinal_after": 6451,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-still2/roi-0011.png",
+          "sha256": "fd6d41dc572e9fed23860eed09fb02f0258e30cd5c94a1e48a4b5a786a612738",
+          "capture_host_ms": [
+            2519.616,
+            2620.779
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 12,
+          "ordinal_before": 6453,
+          "ordinal_after": 6458,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-still2/roi-0012.png",
+          "sha256": "a248f799155cc28a266918e74d6da0510778d73cb0b8533c6009546029ee77d2",
+          "capture_host_ms": [
+            2759.16,
+            2859.76
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 13,
+          "ordinal_before": 6460,
+          "ordinal_after": 6465,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-still2/roi-0013.png",
+          "sha256": "1f8e19d46f149e72374d3129782f2297e4cafa7ab236b7f33d5cd21f1d209a96",
+          "capture_host_ms": [
+            2997.843,
+            3100.127
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 14,
+          "ordinal_before": 6467,
+          "ordinal_after": 6472,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-still2/roi-0014.png",
+          "sha256": "3601d009c46d56f5b63e8f096037968404c7e84827d78b7afdb788305afff46e",
+          "capture_host_ms": [
+            3236.548,
+            3338.639
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 15,
+          "ordinal_before": 6474,
+          "ordinal_after": 6479,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-still2/roi-0015.png",
+          "sha256": "ac0dbe5c541881077fe9fb4783d0ca89b28bde91fd1319642aab92d779eaabed",
+          "capture_host_ms": [
+            3475.705,
+            3583.151
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 16,
+          "ordinal_before": 6481,
+          "ordinal_after": 6486,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-still2/roi-0016.png",
+          "sha256": "dc8b7998765ce7a7fcd057e8f61cafaf1ef7478b5f712608761114e22ee9fec6",
+          "capture_host_ms": [
+            3714.785,
+            3817.188
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 17,
+          "ordinal_before": 6488,
+          "ordinal_after": 6493,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-still2/roi-0017.png",
+          "sha256": "2f7f8bdac55112030c910c70a0a645c68271f57298cc25af12be290eb843c620",
+          "capture_host_ms": [
+            3953.078,
+            4055.633
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 18,
+          "ordinal_before": 6495,
+          "ordinal_after": 6500,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-still2/roi-0018.png",
+          "sha256": "8a197a9f77c95265782a8d1d86c56d07d466a7152c4afaa4c9dc70e38fe63344",
+          "capture_host_ms": [
+            4191.987,
+            4294.274
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 19,
+          "ordinal_before": 6502,
+          "ordinal_after": 6507,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-still2/roi-0019.png",
+          "sha256": "384fe5062f470df35c13ca9186acaac86781a90e2a41bcefa3f013885d3baa4a",
+          "capture_host_ms": [
+            4431.561,
+            4532.427
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 20,
+          "ordinal_before": 6509,
+          "ordinal_after": 6514,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-still2/roi-0020.png",
+          "sha256": "168eb14e461b404f82f23aa3d65fd9a0ba2caaa66efe6a0a69c08568a2e290a8",
+          "capture_host_ms": [
+            4668.044,
+            4772.757
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 21,
+          "ordinal_before": 6516,
+          "ordinal_after": 6521,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/item-still2/roi-0021.png",
+          "sha256": "121aa7b430db24654ea1854fdb0b56e59d043641e5f3fc5bad55d48ac224b449",
+          "capture_host_ms": [
+            4908.116,
+            5009.938
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        }
+      ],
+      "outcome": "Unable to use item chat at full HP; gauge still sampled through 94%."
+    },
+    {
+      "id": "spell-move",
+      "sources": [
+        {
+          "path": "artifacts/feature-census-o7/spell-move/identity.json",
+          "sha256": "6a2b839294590004f5ad5127b86dd02933c5ecffdb5e9cf26b05163cf9ae218c"
+        },
+        {
+          "path": "artifacts/feature-census-o7/spell-move/parameters.json",
+          "sha256": "d16da1cd3775ca9f2afc14363e8813472c6b54f1b4ad4bcb7a1556947d9eb8f1"
+        },
+        {
+          "path": "artifacts/feature-census-o7/spell-move/trace.jsonl",
+          "sha256": "556844d09ae41a5df32644e631094987b42c8d5a8dff76013e9b618ea3c57b0d"
+        },
+        {
+          "path": "artifacts/feature-census-o7/spell-move/before.json",
+          "sha256": "d4950bbaf0a4b89dd181bfb390c1def87f65edcc23cfe700ed60664a72ca3b05"
+        },
+        {
+          "path": "artifacts/feature-census-o7/spell-move/after.json",
+          "sha256": "74970a679152bb3563b07761181c32ac47f49a03f237e1f6a2f3df3c60a7a4f8"
+        },
+        {
+          "path": "artifacts/feature-census-o7/spell-move/chat-after.json",
+          "sha256": "f830c5f295fefd541e4935720769d1abdba7ebaaa6b433cde4386d57f8d00fba"
+        }
+      ],
+      "sample_count": 22,
+      "legible_sample_count": 7,
+      "first_visible": {
+        "index": 3,
+        "ordinal_before": 8377,
+        "ordinal_after": 8382,
+        "visible": true,
+        "template_scores": {
+          "percent": 0.953,
+          "caption": 0.919
+        },
+        "path": "artifacts/feature-census-o7/spell-move/roi-0003.png",
+        "sha256": "b240e44e2b560d8d823ad52b5d1a5673cd7ce474cf59ab4cb77de69b0ef1988b",
+        "capture_host_ms": [
+          675.998,
+          777.788
+        ],
+        "displayed_percent_visual": 18,
+        "fill_columns": 12,
+        "caption_bright_ink_bbox": [
+          43,
+          45,
+          115,
+          54
+        ],
+        "percent_bright_ink_bbox": [
+          129,
+          55,
+          137,
+          64
+        ],
+        "fill_center_rgb_at_x28_y60": [
+          255,
+          155,
+          155
+        ]
+      },
+      "last_visible": {
+        "index": 9,
+        "ordinal_before": 8421,
+        "ordinal_after": 8426,
+        "visible": true,
+        "template_scores": {
+          "percent": 0.977,
+          "caption": 0.904
+        },
+        "path": "artifacts/feature-census-o7/spell-move/roi-0009.png",
+        "sha256": "9cd99fa733f12e9826182b790e0cddf5cc67700ac0b43b213c22399bcd43c533",
+        "capture_host_ms": [
+          2175.598,
+          2276.824
+        ],
+        "displayed_percent_visual": 73,
+        "fill_columns": 47,
+        "caption_bright_ink_bbox": [
+          43,
+          45,
+          115,
+          54
+        ],
+        "percent_bright_ink_bbox": [
+          129,
+          55,
+          137,
+          64
+        ],
+        "fill_center_rgb_at_x28_y60": [
+          255,
+          155,
+          155
+        ]
+      },
+      "onset_outer_bracket": {
+        "host_ms_outer_bracket": [
+          368.543,
+          777.788
+        ],
+        "observer_ordinal_outer_bracket": [
+          8368,
+          8382
+        ],
+        "sample_indices": [
+          2,
+          3
+        ]
+      },
+      "last_legible_to_first_unreadable_outer_bracket": {
+        "host_ms_outer_bracket": [
+          2175.598,
+          2514.586
+        ],
+        "observer_ordinal_outer_bracket": [
+          8421,
+          8433
+        ],
+        "sample_indices": [
+          9,
+          10
+        ]
+      },
+      "return_spacing_ms": {
+        "median": 238.969209,
+        "max": 308.214375
+      },
+      "hp_mp_before_after": [
+        [
+          30,
+          16
+        ],
+        [
+          30,
+          16
+        ]
+      ],
+      "position_before_after": [
+        {
+          "heading": -2.28541,
+          "z": -0.199,
+          "y": 83.3305,
+          "x": -18.2519
+        },
+        {
+          "heading": -2.28458,
+          "z": -0.199,
+          "y": 84.2374,
+          "x": -19.0377
+        }
+      ],
+      "chat": {
+        "last": 16,
+        "lines": [
+          {
+            "mode": 52,
+            "text": "Readability starts casting Cure on Readability.1",
+            "seq": 15
+          },
+          {
+            "mode": 122,
+            "text": "Readability's casting is interrupted.1",
+            "seq": 16
+          }
+        ]
+      },
+      "movement_calls": [
+        {
+          "down": true,
+          "host_ms": [
+            540.135,
+            606.667
+          ]
+        },
+        {
+          "down": false,
+          "host_ms": [
+            1326.101,
+            1392.499
+          ]
+        }
+      ],
+      "samples": [
+        {
+          "index": 0,
+          "ordinal_before": 8352,
+          "ordinal_after": 8357,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-move/roi-0000.png",
+          "sha256": "c3ab031003873b6c73cde42bd483d8e23ed33a3ac12d3e4897a82889340d0e8c",
+          "capture_host_ms": [
+            -174.864,
+            -72.939
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 1,
+          "ordinal_before": 8361,
+          "ordinal_after": 8366,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-move/roi-0001.png",
+          "sha256": "28009b18a12b514e84fcd29076838e8dfe86f8e28f3bc8f9bcad29dc9bbe98fc",
+          "capture_host_ms": [
+            129.541,
+            233.465
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 2,
+          "ordinal_before": 8368,
+          "ordinal_after": 8373,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-move/roi-0002.png",
+          "sha256": "6e7324b9852a1410bbbd21a30f3ac469d972a9de23f4e91d4f49ab6c60cf3d92",
+          "capture_host_ms": [
+            368.543,
+            470.655
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 3,
+          "ordinal_before": 8377,
+          "ordinal_after": 8382,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.953,
+            "caption": 0.919
+          },
+          "path": "artifacts/feature-census-o7/spell-move/roi-0003.png",
+          "sha256": "b240e44e2b560d8d823ad52b5d1a5673cd7ce474cf59ab4cb77de69b0ef1988b",
+          "capture_host_ms": [
+            675.998,
+            777.788
+          ],
+          "displayed_percent_visual": 18,
+          "fill_columns": 12,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 4,
+          "ordinal_before": 8384,
+          "ordinal_after": 8389,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.953,
+            "caption": 0.919
+          },
+          "path": "artifacts/feature-census-o7/spell-move/roi-0004.png",
+          "sha256": "f9537e3759e72e1edda2579e2ed8345f2a96ff41f88b87cbfe30eeccfdf5f913",
+          "capture_host_ms": [
+            912.998,
+            1014.564
+          ],
+          "displayed_percent_visual": 27,
+          "fill_columns": 18,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 5,
+          "ordinal_before": 8391,
+          "ordinal_after": 8396,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.953,
+            "caption": 0.919
+          },
+          "path": "artifacts/feature-census-o7/spell-move/roi-0005.png",
+          "sha256": "d5c3982d91d347cbda9461ca5f3182d21a831259892a1c3943ed125348631b0e",
+          "capture_host_ms": [
+            1151.552,
+            1253.652
+          ],
+          "displayed_percent_visual": 36,
+          "fill_columns": 23,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 6,
+          "ordinal_before": 8400,
+          "ordinal_after": 8405,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.953,
+            "caption": 0.9
+          },
+          "path": "artifacts/feature-census-o7/spell-move/roi-0006.png",
+          "sha256": "a3f76634c3a75b7aa09ed68115fee56b8ff70c7d47fa175b5da8cce89d83aaef",
+          "capture_host_ms": [
+            1461.328,
+            1561.866
+          ],
+          "displayed_percent_visual": 47,
+          "fill_columns": 30,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 7,
+          "ordinal_before": 8407,
+          "ordinal_after": 8412,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.953,
+            "caption": 0.914
+          },
+          "path": "artifacts/feature-census-o7/spell-move/roi-0007.png",
+          "sha256": "1640f1e525748a4954a08f60273749169704dd4c5e3c73837a691fdb29635739",
+          "capture_host_ms": [
+            1699.327,
+            1799.451
+          ],
+          "displayed_percent_visual": 56,
+          "fill_columns": 36,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 8,
+          "ordinal_before": 8414,
+          "ordinal_after": 8419,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.977,
+            "caption": 0.909
+          },
+          "path": "artifacts/feature-census-o7/spell-move/roi-0008.png",
+          "sha256": "563776e8884139e8c9032781c8e437dee0d485c3c225103e5d51a11b94a6ab55",
+          "capture_host_ms": [
+            1936.04,
+            2037.528
+          ],
+          "displayed_percent_visual": 64,
+          "fill_columns": 42,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 9,
+          "ordinal_before": 8421,
+          "ordinal_after": 8426,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.977,
+            "caption": 0.904
+          },
+          "path": "artifacts/feature-census-o7/spell-move/roi-0009.png",
+          "sha256": "9cd99fa733f12e9826182b790e0cddf5cc67700ac0b43b213c22399bcd43c533",
+          "capture_host_ms": [
+            2175.598,
+            2276.824
+          ],
+          "displayed_percent_visual": 73,
+          "fill_columns": 47,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 10,
+          "ordinal_before": 8428,
+          "ordinal_after": 8433,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-move/roi-0010.png",
+          "sha256": "a4b06c18ea82a8fea3cb125beda22ea89ec18b734c3fa9bfe331ef8cfcd4e381",
+          "capture_host_ms": [
+            2412.043,
+            2514.586
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 11,
+          "ordinal_before": 8435,
+          "ordinal_after": 8440,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-move/roi-0011.png",
+          "sha256": "030dc61e865bc1ab811ae0f6ac05fd7c803f4a1c6fb06449f35d0021e598a948",
+          "capture_host_ms": [
+            2653.913,
+            2754.325
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 12,
+          "ordinal_before": 8442,
+          "ordinal_after": 8447,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-move/roi-0012.png",
+          "sha256": "478addf14511a13415376f38a6ad21bfc11ff5b1c70dc686daa06709093baac2",
+          "capture_host_ms": [
+            2892.431,
+            2993.197
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 13,
+          "ordinal_before": 8449,
+          "ordinal_after": 8454,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-move/roi-0013.png",
+          "sha256": "929a70d622e8a1a4b9ff96e582ecc044c7fb6f083dbeb2564b7179beb94314ea",
+          "capture_host_ms": [
+            3131.099,
+            3235.756
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 14,
+          "ordinal_before": 8456,
+          "ordinal_after": 8461,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-move/roi-0014.png",
+          "sha256": "8ceb82b55fc390c40dda7ecec343f3f2d9ca8d79a37e7156db45341ef15f8b39",
+          "capture_host_ms": [
+            3373.792,
+            3474.808
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 15,
+          "ordinal_before": 8463,
+          "ordinal_after": 8468,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-move/roi-0015.png",
+          "sha256": "5fac983c65ff469a17654d21e729644b9e48f0d388a4ffe1dd124100a50fa219",
+          "capture_host_ms": [
+            3610.482,
+            3712.439
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 16,
+          "ordinal_before": 8470,
+          "ordinal_after": 8475,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-move/roi-0016.png",
+          "sha256": "84aa4f2ac77e60116dec3fa0e8714cbeb03d9e72cd41ff89e75d0d30340d4c44",
+          "capture_host_ms": [
+            3849.015,
+            3952.16
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 17,
+          "ordinal_before": 8477,
+          "ordinal_after": 8482,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-move/roi-0017.png",
+          "sha256": "026adfa6c82b515c5a9055f73224066b6f2af5ea1c1ca5b8850e1c43aef06dba",
+          "capture_host_ms": [
+            4092.808,
+            4189.888
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 18,
+          "ordinal_before": 8484,
+          "ordinal_after": 8489,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-move/roi-0018.png",
+          "sha256": "fda7bf9e35c907668f9f4d4bd86d89ac183ba86730ad1b776c52c785c61575b8",
+          "capture_host_ms": [
+            4326.225,
+            4428.858
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 19,
+          "ordinal_before": 8491,
+          "ordinal_after": 8496,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-move/roi-0019.png",
+          "sha256": "0c1247b937ae46efba5237dafbefde0ff48adcdc93767f0dadda54b69be27b5d",
+          "capture_host_ms": [
+            4565.922,
+            4668.86
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 20,
+          "ordinal_before": 8498,
+          "ordinal_after": 8503,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-move/roi-0020.png",
+          "sha256": "26ab4ea6d95562e8f9d56cd7634a72496383e61c4f71ab6db2e9f16d3353807f",
+          "capture_host_ms": [
+            4805.578,
+            4907.712
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 21,
+          "ordinal_before": 8505,
+          "ordinal_after": 8510,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-move/roi-0021.png",
+          "sha256": "9ec9882aa7a4d159879b8e6c206baf549c28a9b2558706f2a85a8337eada28b0",
+          "capture_host_ms": [
+            5045.325,
+            5145.607
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        }
+      ],
+      "outcome": "Casting interrupted chat; MP unchanged; held movement recorded."
+    },
+    {
+      "id": "spell-success2",
+      "sources": [
+        {
+          "path": "artifacts/feature-census-o7/spell-success2/identity.json",
+          "sha256": "6a2b839294590004f5ad5127b86dd02933c5ecffdb5e9cf26b05163cf9ae218c"
+        },
+        {
+          "path": "artifacts/feature-census-o7/spell-success2/parameters.json",
+          "sha256": "b76cf34a79546f65b762373adb30b16f15f239db3dd5ae45d06426be9375e1cd"
+        },
+        {
+          "path": "artifacts/feature-census-o7/spell-success2/trace.jsonl",
+          "sha256": "6a20040d87310c50058298bb300826508e087d7622230801cc047590e8f6a5df"
+        },
+        {
+          "path": "artifacts/feature-census-o7/spell-success2/before.json",
+          "sha256": "74970a679152bb3563b07761181c32ac47f49a03f237e1f6a2f3df3c60a7a4f8"
+        },
+        {
+          "path": "artifacts/feature-census-o7/spell-success2/after.json",
+          "sha256": "92665392094d2d0221215262dc1d873a8474e9fa4aac48c2972969c4ce4b0d65"
+        },
+        {
+          "path": "artifacts/feature-census-o7/spell-success2/chat-after.json",
+          "sha256": "fd4d5c032f86808f9842ef2adff8183812f04b1214d6924ba630d2758efa6525"
+        }
+      ],
+      "sample_count": 22,
+      "legible_sample_count": 9,
+      "first_visible": {
+        "index": 4,
+        "ordinal_before": 8561,
+        "ordinal_after": 8566,
+        "visible": true,
+        "template_scores": {
+          "percent": 0.977,
+          "caption": 0.904
+        },
+        "path": "artifacts/feature-census-o7/spell-success2/roi-0004.png",
+        "sha256": "97f72bb1973f99197e5e5b3354a389813e9c54fe9bf7b5ecff34a78f0178e525",
+        "capture_host_ms": [
+          849.539,
+          949.86
+        ],
+        "displayed_percent_visual": 22,
+        "fill_columns": 14,
+        "caption_bright_ink_bbox": [
+          43,
+          45,
+          115,
+          54
+        ],
+        "percent_bright_ink_bbox": [
+          129,
+          55,
+          137,
+          64
+        ],
+        "fill_center_rgb_at_x28_y60": [
+          255,
+          155,
+          155
+        ]
+      },
+      "last_visible": {
+        "index": 12,
+        "ordinal_before": 8617,
+        "ordinal_after": 8622,
+        "visible": true,
+        "template_scores": {
+          "percent": 0.977,
+          "caption": 0.904
+        },
+        "path": "artifacts/feature-census-o7/spell-success2/roi-0012.png",
+        "sha256": "4f5f1d7a35e21fefd194c6ba719cb55d0a9e3aec3b38aab07c7db0d9e32c4dcb",
+        "capture_host_ms": [
+          2759.675,
+          2861.281
+        ],
+        "displayed_percent_visual": 92,
+        "fill_columns": 59,
+        "caption_bright_ink_bbox": [
+          43,
+          45,
+          115,
+          54
+        ],
+        "percent_bright_ink_bbox": [
+          129,
+          55,
+          137,
+          64
+        ],
+        "fill_center_rgb_at_x28_y60": [
+          255,
+          155,
+          155
+        ]
+      },
+      "onset_outer_bracket": {
+        "host_ms_outer_bracket": [
+          607.692,
+          949.86
+        ],
+        "observer_ordinal_outer_bracket": [
+          8554,
+          8566
+        ],
+        "sample_indices": [
+          3,
+          4
+        ]
+      },
+      "last_legible_to_first_unreadable_outer_bracket": {
+        "host_ms_outer_bracket": [
+          2759.675,
+          3100.308
+        ],
+        "observer_ordinal_outer_bracket": [
+          8617,
+          8629
+        ],
+        "sample_indices": [
+          12,
+          13
+        ]
+      },
+      "return_spacing_ms": {
+        "median": 239.307708,
+        "max": 308.72
+      },
+      "hp_mp_before_after": [
+        [
+          30,
+          16
+        ],
+        [
+          30,
+          8
+        ]
+      ],
+      "position_before_after": [
+        {
+          "heading": -2.28458,
+          "z": -0.199,
+          "y": 84.2374,
+          "x": -19.0377
+        },
+        {
+          "heading": -2.28458,
+          "z": -0.199,
+          "y": 84.2374,
+          "x": -19.0377
+        }
+      ],
+      "chat": {
+        "last": 17,
+        "lines": [
+          {
+            "mode": 52,
+            "text": "Readability starts casting Cure on Readability.1",
+            "seq": 17
+          }
+        ]
+      },
+      "movement_calls": [],
+      "samples": [
+        {
+          "index": 0,
+          "ordinal_before": 8531,
+          "ordinal_after": 8536,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-success2/roi-0000.png",
+          "sha256": "555bef324b7741b810ae3ff594b7c0185316cd8209c64c0761aaf07c4c6496fe",
+          "capture_host_ms": [
+            -178.512,
+            -77.403
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 1,
+          "ordinal_before": 8540,
+          "ordinal_after": 8545,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-success2/roi-0001.png",
+          "sha256": "9a12c49d8de5cafc331f01818b9e91345742f057484092f5921d677b34085bd4",
+          "capture_host_ms": [
+            129.131,
+            231.317
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 2,
+          "ordinal_before": 8547,
+          "ordinal_after": 8552,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-success2/roi-0002.png",
+          "sha256": "05000ca7d1a0d765687815dc09df226eb190de10a74c8756ef094ffc07c9b2e5",
+          "capture_host_ms": [
+            370.564,
+            470.915
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 3,
+          "ordinal_before": 8554,
+          "ordinal_after": 8559,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-success2/roi-0003.png",
+          "sha256": "7fb2f42f543247cf86fbb91b3218cf1e7377aaca8b6f9d2bff2e3761b05075a2",
+          "capture_host_ms": [
+            607.692,
+            710.486
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 4,
+          "ordinal_before": 8561,
+          "ordinal_after": 8566,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.977,
+            "caption": 0.904
+          },
+          "path": "artifacts/feature-census-o7/spell-success2/roi-0004.png",
+          "sha256": "97f72bb1973f99197e5e5b3354a389813e9c54fe9bf7b5ecff34a78f0178e525",
+          "capture_host_ms": [
+            849.539,
+            949.86
+          ],
+          "displayed_percent_visual": 22,
+          "fill_columns": 14,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 5,
+          "ordinal_before": 8568,
+          "ordinal_after": 8573,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.977,
+            "caption": 0.904
+          },
+          "path": "artifacts/feature-census-o7/spell-success2/roi-0005.png",
+          "sha256": "1adf1cef9364cd2c91eac395cc3070b6e107ac22f0f33ae13838305cf7c79bde",
+          "capture_host_ms": [
+            1086.758,
+            1188.786
+          ],
+          "displayed_percent_visual": 31,
+          "fill_columns": 20,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 6,
+          "ordinal_before": 8575,
+          "ordinal_after": 8580,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.977,
+            "caption": 0.904
+          },
+          "path": "artifacts/feature-census-o7/spell-success2/roi-0006.png",
+          "sha256": "0e6c1b72f18052f7bd0e55a3f6ce4adf5a1d9cfe42a3f3552201053258fb4ffc",
+          "capture_host_ms": [
+            1325.113,
+            1427.046
+          ],
+          "displayed_percent_visual": 40,
+          "fill_columns": 26,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 7,
+          "ordinal_before": 8582,
+          "ordinal_after": 8587,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.977,
+            "caption": 0.904
+          },
+          "path": "artifacts/feature-census-o7/spell-success2/roi-0007.png",
+          "sha256": "94ce4013cb8e4dc3a027f5bcccf7a62caa49ccbc0ebd2d08b8b293a895a351c5",
+          "capture_host_ms": [
+            1563.223,
+            1665.494
+          ],
+          "displayed_percent_visual": 48,
+          "fill_columns": 31,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 8,
+          "ordinal_before": 8589,
+          "ordinal_after": 8594,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.977,
+            "caption": 0.904
+          },
+          "path": "artifacts/feature-census-o7/spell-success2/roi-0008.png",
+          "sha256": "c2a7957d673ff7e4c9184c2c3eeba21a137ea4b00d421498e0bf282bcdf21203",
+          "capture_host_ms": [
+            1802.029,
+            1904.53
+          ],
+          "displayed_percent_visual": 57,
+          "fill_columns": 37,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 9,
+          "ordinal_before": 8596,
+          "ordinal_after": 8601,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.977,
+            "caption": 0.904
+          },
+          "path": "artifacts/feature-census-o7/spell-success2/roi-0009.png",
+          "sha256": "29fa7f959d80929b5bd6707be25a875837e4952820ec485c8812ac48c7d8ca5a",
+          "capture_host_ms": [
+            2041.275,
+            2143.456
+          ],
+          "displayed_percent_visual": 66,
+          "fill_columns": 42,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 10,
+          "ordinal_before": 8603,
+          "ordinal_after": 8608,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.977,
+            "caption": 0.904
+          },
+          "path": "artifacts/feature-census-o7/spell-success2/roi-0010.png",
+          "sha256": "4c3c6e27352f87340d09e1403b28af2a11d29415849b7f8b964a0ad760ab06c6",
+          "capture_host_ms": [
+            2279.39,
+            2382.86
+          ],
+          "displayed_percent_visual": 75,
+          "fill_columns": 48,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 11,
+          "ordinal_before": 8610,
+          "ordinal_after": 8615,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.977,
+            "caption": 0.904
+          },
+          "path": "artifacts/feature-census-o7/spell-success2/roi-0011.png",
+          "sha256": "d19c66080ebf858de8103b9f30d40b93d0949925a1de87de8b71b7ac65ad063f",
+          "capture_host_ms": [
+            2518.474,
+            2621.658
+          ],
+          "displayed_percent_visual": 83,
+          "fill_columns": 54,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 12,
+          "ordinal_before": 8617,
+          "ordinal_after": 8622,
+          "visible": true,
+          "template_scores": {
+            "percent": 0.977,
+            "caption": 0.904
+          },
+          "path": "artifacts/feature-census-o7/spell-success2/roi-0012.png",
+          "sha256": "4f5f1d7a35e21fefd194c6ba719cb55d0a9e3aec3b38aab07c7db0d9e32c4dcb",
+          "capture_host_ms": [
+            2759.675,
+            2861.281
+          ],
+          "displayed_percent_visual": 92,
+          "fill_columns": 59,
+          "caption_bright_ink_bbox": [
+            43,
+            45,
+            115,
+            54
+          ],
+          "percent_bright_ink_bbox": [
+            129,
+            55,
+            137,
+            64
+          ],
+          "fill_center_rgb_at_x28_y60": [
+            255,
+            155,
+            155
+          ]
+        },
+        {
+          "index": 13,
+          "ordinal_before": 8624,
+          "ordinal_after": 8629,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-success2/roi-0013.png",
+          "sha256": "7ee416d60bf5467b8c5358479905acfc041520b9e2b1b64c389db3d23b6d01a8",
+          "capture_host_ms": [
+            2998.011,
+            3100.308
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 14,
+          "ordinal_before": 8631,
+          "ordinal_after": 8636,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-success2/roi-0014.png",
+          "sha256": "bfc5b827b888ff80401f7ef541245f381bac0cbb2eb2b97296a8ab23f74413d9",
+          "capture_host_ms": [
+            3237.029,
+            3340.31
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 15,
+          "ordinal_before": 8638,
+          "ordinal_after": 8643,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-success2/roi-0015.png",
+          "sha256": "fd8b5063c5cb1366065fcd342f13dcfef9094531fd002340cb619383d65c410e",
+          "capture_host_ms": [
+            3475.589,
+            3579.368
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 16,
+          "ordinal_before": 8645,
+          "ordinal_after": 8650,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-success2/roi-0016.png",
+          "sha256": "9a5b64c244d284df6a7ca1ecac40425806e281672dca5c532e20491c637821ce",
+          "capture_host_ms": [
+            3716.704,
+            3819.313
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 17,
+          "ordinal_before": 8652,
+          "ordinal_after": 8657,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-success2/roi-0017.png",
+          "sha256": "b418ce722c6c99026318f0eab83060f0fa38a3c7eedb4b332513c5ebac75c299",
+          "capture_host_ms": [
+            3955.897,
+            4058.07
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 18,
+          "ordinal_before": 8659,
+          "ordinal_after": 8664,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-success2/roi-0018.png",
+          "sha256": "d5abaaafe61d79173edce02ee5663f8f9ec5f6b04231d9af3eccf7cafa6edce3",
+          "capture_host_ms": [
+            4194.041,
+            4297.378
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 19,
+          "ordinal_before": 8666,
+          "ordinal_after": 8671,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-success2/roi-0019.png",
+          "sha256": "6fd16d71b6b3ef3dd88c17dcc1d1152023f2b0e51fdddccc743c89860f39a383",
+          "capture_host_ms": [
+            4434.822,
+            4536.836
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 20,
+          "ordinal_before": 8673,
+          "ordinal_after": 8678,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-success2/roi-0020.png",
+          "sha256": "30466eddf38651831cb52cb6e1a2dd0a5e9da7f7941cb854aa7a9d04f536a518",
+          "capture_host_ms": [
+            4672.111,
+            4774.957
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        },
+        {
+          "index": 21,
+          "ordinal_before": 8680,
+          "ordinal_after": 8685,
+          "visible": false,
+          "template_scores": {
+            "percent": 0.0,
+            "caption": 0.0
+          },
+          "path": "artifacts/feature-census-o7/spell-success2/roi-0021.png",
+          "sha256": "e606810e6715aa19e222587c89c075150be7e292c9d864b335e1b6a5c0284d4e",
+          "capture_host_ms": [
+            4911.439,
+            5015.031
+          ],
+          "displayed_percent_visual": null,
+          "fill_columns": null
+        }
+      ],
+      "outcome": "Cure consumes eight MP at full HP; no recovery line captured."
+    }
+  ]
+}

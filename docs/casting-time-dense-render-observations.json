@@ -1,0 +1,1853 @@
+{
+  "scope": "Four completed dense October O7 bursts. Each includes a pre-action world or menu background and the entire visible casting window animation.",
+  "acceptance_before_review": [
+    "Find first visible window pixel, first wide frame, first recognizable resting pane, first and last legible values, and final window pixel.",
+    "Verify all request, result, serial and observer ordinal transitions. Retain lossless ROIs and their file hashes.",
+    "Read labels from the contact sheets. Compare them to observer values only after transcription."
+  ],
+  "identity": {
+    "path": "artifacts/feature-census-o7/identity.json",
+    "sha256": "06bcaa42a6b74b631567fc8c8003ea3a7dac54636759f1339f0b653980965f2f"
+  },
+  "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+  "original_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+  "executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+  "settings": {
+    "path": "artifacts/feature-census-o7/effective-settings.json",
+    "sha256": "dc5458f13c2244b01c87a283b65211a86cea73316a41fbbd6c042829f8ee6535"
+  },
+  "profile": {
+    "path": "artifacts/feature-census-o7/profile.json",
+    "sha256": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48"
+  },
+  "original_geometry_contract": "docs/casting-time-geometry-observations.json",
+  "capture_grid": {
+    "resolution": [
+      1280,
+      720
+    ],
+    "roi_half_open": [
+      0,
+      32,
+      160,
+      80
+    ],
+    "capture_format": 22,
+    "request_index": "One-based. Each request completed by the following callback. Result serial increased by one throughout each trial.",
+    "gauge_ordinal": "Reference frame callback ordinal sampled when requesting the image. Stored percentage corroborates all 180 legible frames at this ordinal.",
+    "method": "Visually inspect every indexed lossless ROI. Classify caption and percentage masks against O4/O5. Measure contiguous fill pixels from original x28 at y60.",
+    "codes": "Opening begins with a violet line at the center. The last three opening images have wide chrome. The stable 128x24 body first appears with text.",
+    "closing": "Three wide chrome images follow the last readable value. The window contracts until a short violet line disappears.",
+    "boundary_check": "Compare original pixel x79/y59 and the surrounding line across adjacent frames. Check the full contact sheet for moving scenery or other menus.",
+    "wall_clock_limit": "GPU readback can change game speed. Compare callback counts and recorded percentages here. Normal wall-clock duration requires a separate measurement."
+  },
+  "trial_count": 4,
+  "captured_frames": 556,
+  "legible_frames": 180,
+  "limits": [
+    "Each active outcome has one dense trial. Sparse earlier trials used different fixture and movement conditions.",
+    "The menu-directed Potion and moving Potion both used full HP. A dense successful heal from Potion remains unobserved.",
+    "These trials cover one Cure and one Potion. Other action durations, profile settings, and resolutions remain open.",
+    "The full-path hash register lives beside each original burst. Each ROI preserves only the upper-left 160 by 48 region.",
+    "Observer menu activation can lead the first visible pixels. Residual stored percentage can persist after visual closure.",
+    "No refused or canceled action produced a dense run in this four-trial scope. Sparse O7 evidence covers those controls separately."
+  ],
+  "trials": [
+    {
+      "id": "dense-item",
+      "outcome": "Item menu self-confirm at full HP. Unable to use item, unchanged HP/MP.",
+      "local_chat_seq_of_action_or_result": 19,
+      "hp_mp_before_after": [
+        [
+          30,
+          8
+        ],
+        [
+          30,
+          8
+        ]
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/feature-census-o7-dense/dense-item/index.json",
+          "sha256": "2e424784811f8dbf91a3b418e0382bc9792e4763cee972c7d352c235e702cfcc"
+        },
+        {
+          "path": "artifacts/feature-census-o7-dense/dense-item/roi/measurements.json",
+          "sha256": "9189e8376b2434888b5ff47501a618884b6cd0e03c760db27d8417b1c70f74eb"
+        },
+        {
+          "path": "artifacts/feature-census-o7-dense/dense-item/roi/all.png",
+          "sha256": "5f66aeca75f769332c98815babd61cc131c60830e97d189e007293f18127bb4f"
+        },
+        {
+          "path": "artifacts/feature-census-o7/dense-item-before.json",
+          "sha256": "bb6746c7b2221caaedfc77543a849cfe20c1843be8a8f1b5554431acc236cdfc"
+        },
+        {
+          "path": "artifacts/feature-census-o7/dense-item-after.json",
+          "sha256": "38a14aba74235f87112717b3b8058f12ce8c94259e2294582008cf5114bf84ca"
+        },
+        {
+          "path": "artifacts/feature-census-o7/dense-item-chat.json",
+          "sha256": "8577d93a40359192355b545ee9b47038bd9747e8b43abf0ff1bac63932a664fc"
+        },
+        {
+          "path": "artifacts/feature-census-o7/dense-item-observer.json",
+          "sha256": "249c8b7174bbfc98a8e254cbab6c757a83c1350e80973deee69f0e7c7f4494c0"
+        }
+      ],
+      "original_files": "%03d.xif for request indices 1 through 139. SHA256 values in roi/measurements.json.",
+      "continuity": {
+        "request_ordinal_inclusive": [
+          1,
+          139
+        ],
+        "result_ordinal_inclusive": [
+          2,
+          140
+        ],
+        "result_serial_inclusive": [
+          153,
+          291
+        ],
+        "gauge_ordinal_inclusive": [
+          16793,
+          16931
+        ],
+        "failed_or_missing": 0
+      },
+      "boundaries": {
+        "last_background_before_open": {
+          "request": 6,
+          "result_ordinal": 7,
+          "gauge_ordinal_at_request": 16798,
+          "result_serial": 158,
+          "roi_sha256": "44b99c3a79d32b2cdf8be14bfb70fdd4ad8327f1e63892e182152b8b0592afa7",
+          "center_rgb_x79_y59": [
+            27,
+            28,
+            31
+          ]
+        },
+        "first_visible_animation": {
+          "request": 7,
+          "result_ordinal": 8,
+          "gauge_ordinal_at_request": 16799,
+          "result_serial": 159,
+          "roi_sha256": "4d3ece8f36da30bf1e5c5f183bef674f9226d4b0f506723d9e72ff4314ed0d51",
+          "center_rgb_x79_y59": [
+            29,
+            25,
+            55
+          ]
+        },
+        "first_wide_unlabeled_chrome": {
+          "request": 16,
+          "result_ordinal": 17,
+          "gauge_ordinal_at_request": 16808,
+          "result_serial": 168,
+          "roi_sha256": "4963304953bcd2df8a34907aaf071f8b48a460f993fc26c627f35c3003196484",
+          "center_rgb_x79_y59": [
+            37,
+            36,
+            69
+          ]
+        },
+        "first_recognizable_resting_pane": {
+          "request": 19,
+          "result_ordinal": 20,
+          "gauge_ordinal_at_request": 16811,
+          "result_serial": 171,
+          "roi_sha256": "898b7cc689240c2fac7765877c65f9f1009f6ab91b6da193137538f267824570",
+          "center_rgb_x79_y59": [
+            131,
+            129,
+            160
+          ]
+        },
+        "first_legible_caption_percentage_and_track": {
+          "request": 19,
+          "result_ordinal": 20,
+          "gauge_ordinal_at_request": 16811,
+          "result_serial": 171,
+          "roi_sha256": "898b7cc689240c2fac7765877c65f9f1009f6ab91b6da193137538f267824570",
+          "center_rgb_x79_y59": [
+            131,
+            129,
+            160
+          ]
+        },
+        "last_legible_caption_percentage_and_track": {
+          "request": 46,
+          "result_ordinal": 47,
+          "gauge_ordinal_at_request": 16838,
+          "result_serial": 198,
+          "roi_sha256": "09f72000ffcd7adf534d7eab37701710195928719a942a8ed61118470a1b0a05",
+          "center_rgb_x79_y59": [
+            255,
+            157,
+            157
+          ]
+        },
+        "first_unlabeled_closing_chrome": {
+          "request": 47,
+          "result_ordinal": 48,
+          "gauge_ordinal_at_request": 16839,
+          "result_serial": 199,
+          "roi_sha256": "b6e5bde10bff2f27e571bd391810cdf48e71befc4e0a1c4673288f669a07f8a8",
+          "center_rgb_x79_y59": [
+            37,
+            36,
+            68
+          ]
+        },
+        "last_visible_animation": {
+          "request": 58,
+          "result_ordinal": 59,
+          "gauge_ordinal_at_request": 16850,
+          "result_serial": 210,
+          "roi_sha256": "6d918b96ef2ba61433d28c235b3ab25c25779e3ab3f5756c0cbc0978cd2276ab",
+          "center_rgb_x79_y59": [
+            87,
+            79,
+            124
+          ]
+        },
+        "first_background_after_close": {
+          "request": 59,
+          "result_ordinal": 60,
+          "gauge_ordinal_at_request": 16851,
+          "result_serial": 211,
+          "roi_sha256": "bb6825d68668b09a26a66cfc952f58da654684f951c509806adb121639c93bb9",
+          "center_rgb_x79_y59": [
+            16,
+            13,
+            38
+          ]
+        }
+      },
+      "opening_unlabeled_frames": 12,
+      "closing_unlabeled_frames": 12,
+      "legible_values": [
+        {
+          "request": 19,
+          "gauge_ordinal": 16811,
+          "visible_percent": 32,
+          "filled_columns": 21
+        },
+        {
+          "request": 20,
+          "gauge_ordinal": 16812,
+          "visible_percent": 34,
+          "filled_columns": 22
+        },
+        {
+          "request": 21,
+          "gauge_ordinal": 16813,
+          "visible_percent": 37,
+          "filled_columns": 24
+        },
+        {
+          "request": 22,
+          "gauge_ordinal": 16814,
+          "visible_percent": 40,
+          "filled_columns": 26
+        },
+        {
+          "request": 23,
+          "gauge_ordinal": 16815,
+          "visible_percent": 42,
+          "filled_columns": 27
+        },
+        {
+          "request": 24,
+          "gauge_ordinal": 16816,
+          "visible_percent": 44,
+          "filled_columns": 29
+        },
+        {
+          "request": 25,
+          "gauge_ordinal": 16817,
+          "visible_percent": 47,
+          "filled_columns": 30
+        },
+        {
+          "request": 26,
+          "gauge_ordinal": 16818,
+          "visible_percent": 50,
+          "filled_columns": 32
+        },
+        {
+          "request": 27,
+          "gauge_ordinal": 16819,
+          "visible_percent": 52,
+          "filled_columns": 34
+        },
+        {
+          "request": 28,
+          "gauge_ordinal": 16820,
+          "visible_percent": 55,
+          "filled_columns": 35
+        },
+        {
+          "request": 29,
+          "gauge_ordinal": 16821,
+          "visible_percent": 57,
+          "filled_columns": 37
+        },
+        {
+          "request": 30,
+          "gauge_ordinal": 16822,
+          "visible_percent": 60,
+          "filled_columns": 38
+        },
+        {
+          "request": 31,
+          "gauge_ordinal": 16823,
+          "visible_percent": 62,
+          "filled_columns": 40
+        },
+        {
+          "request": 32,
+          "gauge_ordinal": 16824,
+          "visible_percent": 64,
+          "filled_columns": 42
+        },
+        {
+          "request": 33,
+          "gauge_ordinal": 16825,
+          "visible_percent": 67,
+          "filled_columns": 43
+        },
+        {
+          "request": 34,
+          "gauge_ordinal": 16826,
+          "visible_percent": 69,
+          "filled_columns": 45
+        },
+        {
+          "request": 35,
+          "gauge_ordinal": 16827,
+          "visible_percent": 72,
+          "filled_columns": 46
+        },
+        {
+          "request": 36,
+          "gauge_ordinal": 16828,
+          "visible_percent": 75,
+          "filled_columns": 48
+        },
+        {
+          "request": 37,
+          "gauge_ordinal": 16829,
+          "visible_percent": 77,
+          "filled_columns": 50
+        },
+        {
+          "request": 38,
+          "gauge_ordinal": 16830,
+          "visible_percent": 80,
+          "filled_columns": 51
+        },
+        {
+          "request": 39,
+          "gauge_ordinal": 16831,
+          "visible_percent": 82,
+          "filled_columns": 53
+        },
+        {
+          "request": 40,
+          "gauge_ordinal": 16832,
+          "visible_percent": 85,
+          "filled_columns": 54
+        },
+        {
+          "request": 41,
+          "gauge_ordinal": 16833,
+          "visible_percent": 87,
+          "filled_columns": 56
+        },
+        {
+          "request": 42,
+          "gauge_ordinal": 16834,
+          "visible_percent": 89,
+          "filled_columns": 58
+        },
+        {
+          "request": 43,
+          "gauge_ordinal": 16835,
+          "visible_percent": 92,
+          "filled_columns": 59
+        },
+        {
+          "request": 44,
+          "gauge_ordinal": 16836,
+          "visible_percent": 94,
+          "filled_columns": 61
+        },
+        {
+          "request": 45,
+          "gauge_ordinal": 16837,
+          "visible_percent": 97,
+          "filled_columns": 62
+        },
+        {
+          "request": 46,
+          "gauge_ordinal": 16838,
+          "visible_percent": 100,
+          "filled_columns": 64
+        }
+      ]
+    },
+    {
+      "id": "dense-cure-move",
+      "outcome": "Self-cast with movement. Interruption line, unchanged MP.",
+      "local_chat_seq_of_action_or_result": 21,
+      "hp_mp_before_after": [
+        [
+          30,
+          8
+        ],
+        [
+          30,
+          8
+        ]
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/feature-census-o7-dense/dense-cure-move/index.json",
+          "sha256": "f1bc932da1e963bbbba44006d6e0fa33add2cb26dfc81ac6990f2fe6630d9c02"
+        },
+        {
+          "path": "artifacts/feature-census-o7-dense/dense-cure-move/roi/measurements.json",
+          "sha256": "e93f460d010b3a70631f0536579c9e7b88c387d2b22b6bf156e415e3fa6f6a2d"
+        },
+        {
+          "path": "artifacts/feature-census-o7-dense/dense-cure-move/roi/all.png",
+          "sha256": "aa82168dfbc67ca6873bec8200db7cb5741ceca023fa7e1cb5bce75269b58ce5"
+        },
+        {
+          "path": "artifacts/feature-census-o7/dense-cure-move-before.json",
+          "sha256": "bb6746c7b2221caaedfc77543a849cfe20c1843be8a8f1b5554431acc236cdfc"
+        },
+        {
+          "path": "artifacts/feature-census-o7/dense-cure-move-after.json",
+          "sha256": "db87869c60ae1368741077aa6b2d132f29e9171a08d2cd4abc653d7f5000fda6"
+        },
+        {
+          "path": "artifacts/feature-census-o7/dense-cure-move-chat.json",
+          "sha256": "87dc82b5d7cb2b1c31a9c9dc1c2c9aae413c6e0b56b3e850bee1cdb46daf7b4c"
+        },
+        {
+          "path": "artifacts/feature-census-o7/dense-cure-move-observer.json",
+          "sha256": "1e0ac44a2f3674a808ab10d6db9e02c10fc872d4f7e85e52a0d381868515d0a1"
+        }
+      ],
+      "original_files": "%03d.xif for request indices 1 through 139. SHA256 values in roi/measurements.json.",
+      "continuity": {
+        "request_ordinal_inclusive": [
+          1,
+          139
+        ],
+        "result_ordinal_inclusive": [
+          2,
+          140
+        ],
+        "result_serial_inclusive": [
+          293,
+          431
+        ],
+        "gauge_ordinal_inclusive": [
+          18739,
+          18877
+        ],
+        "failed_or_missing": 0
+      },
+      "boundaries": {
+        "last_background_before_open": {
+          "request": 8,
+          "result_ordinal": 9,
+          "gauge_ordinal_at_request": 18746,
+          "result_serial": 300,
+          "roi_sha256": "04206bd434b9aee6c5e7ac71923acc09cdbbfc40740dda4afd1d25050f4989ab",
+          "center_rgb_x79_y59": [
+            31,
+            31,
+            35
+          ]
+        },
+        "first_visible_animation": {
+          "request": 9,
+          "result_ordinal": 10,
+          "gauge_ordinal_at_request": 18747,
+          "result_serial": 301,
+          "roi_sha256": "50c143329c58e384bd173d3a82d8157256b5ab3526f239d3cb4ab5ebb17d2b7d",
+          "center_rgb_x79_y59": [
+            31,
+            26,
+            57
+          ]
+        },
+        "first_wide_unlabeled_chrome": {
+          "request": 18,
+          "result_ordinal": 19,
+          "gauge_ordinal_at_request": 18756,
+          "result_serial": 310,
+          "roi_sha256": "fab3bc8fb0a1a79d84a4282c9500263ac4ab66b00c99b7a43d5a940fc553ff85",
+          "center_rgb_x79_y59": [
+            38,
+            37,
+            68
+          ]
+        },
+        "first_recognizable_resting_pane": {
+          "request": 21,
+          "result_ordinal": 22,
+          "gauge_ordinal_at_request": 18759,
+          "result_serial": 313,
+          "roi_sha256": "10de2578a08bfcecde42048e86b8c9f9dea5368c5295107ee719c54877d49ec3",
+          "center_rgb_x79_y59": [
+            134,
+            134,
+            159
+          ]
+        },
+        "first_legible_caption_percentage_and_track": {
+          "request": 21,
+          "result_ordinal": 22,
+          "gauge_ordinal_at_request": 18759,
+          "result_serial": 313,
+          "roi_sha256": "10de2578a08bfcecde42048e86b8c9f9dea5368c5295107ee719c54877d49ec3",
+          "center_rgb_x79_y59": [
+            134,
+            134,
+            159
+          ]
+        },
+        "last_legible_caption_percentage_and_track": {
+          "request": 76,
+          "result_ordinal": 77,
+          "gauge_ordinal_at_request": 18814,
+          "result_serial": 368,
+          "roi_sha256": "076920b1dc383af1aae1c6cc9b720cb646a89f3d7645adc2f26f362945830909",
+          "center_rgb_x79_y59": [
+            255,
+            157,
+            157
+          ]
+        },
+        "first_unlabeled_closing_chrome": {
+          "request": 77,
+          "result_ordinal": 78,
+          "gauge_ordinal_at_request": 18815,
+          "result_serial": 369,
+          "roi_sha256": "d9b87fec6747b1bba37da2a1d0711ce2a61292c5bcc0f9db4407328db49c6145",
+          "center_rgb_x79_y59": [
+            37,
+            36,
+            67
+          ]
+        },
+        "last_visible_animation": {
+          "request": 88,
+          "result_ordinal": 89,
+          "gauge_ordinal_at_request": 18826,
+          "result_serial": 380,
+          "roi_sha256": "000e6445a9fd99d7eade14f14f78ca1c282959a50c848d49d97e887866247dbf",
+          "center_rgb_x79_y59": [
+            88,
+            80,
+            119
+          ]
+        },
+        "first_background_after_close": {
+          "request": 89,
+          "result_ordinal": 90,
+          "gauge_ordinal_at_request": 18827,
+          "result_serial": 381,
+          "roi_sha256": "97743b538b107e59b3e4830b5a66d69c237401e3911168b32d6c59502ef84968",
+          "center_rgb_x79_y59": [
+            19,
+            17,
+            16
+          ]
+        }
+      },
+      "opening_unlabeled_frames": 12,
+      "closing_unlabeled_frames": 12,
+      "legible_values": [
+        {
+          "request": 21,
+          "gauge_ordinal": 18759,
+          "visible_percent": 16,
+          "filled_columns": 10
+        },
+        {
+          "request": 22,
+          "gauge_ordinal": 18760,
+          "visible_percent": 17,
+          "filled_columns": 11
+        },
+        {
+          "request": 23,
+          "gauge_ordinal": 18761,
+          "visible_percent": 18,
+          "filled_columns": 12
+        },
+        {
+          "request": 24,
+          "gauge_ordinal": 18762,
+          "visible_percent": 20,
+          "filled_columns": 13
+        },
+        {
+          "request": 25,
+          "gauge_ordinal": 18763,
+          "visible_percent": 21,
+          "filled_columns": 14
+        },
+        {
+          "request": 26,
+          "gauge_ordinal": 18764,
+          "visible_percent": 22,
+          "filled_columns": 14
+        },
+        {
+          "request": 27,
+          "gauge_ordinal": 18765,
+          "visible_percent": 23,
+          "filled_columns": 15
+        },
+        {
+          "request": 28,
+          "gauge_ordinal": 18766,
+          "visible_percent": 25,
+          "filled_columns": 16
+        },
+        {
+          "request": 29,
+          "gauge_ordinal": 18767,
+          "visible_percent": 26,
+          "filled_columns": 17
+        },
+        {
+          "request": 30,
+          "gauge_ordinal": 18768,
+          "visible_percent": 27,
+          "filled_columns": 18
+        },
+        {
+          "request": 31,
+          "gauge_ordinal": 18769,
+          "visible_percent": 28,
+          "filled_columns": 18
+        },
+        {
+          "request": 32,
+          "gauge_ordinal": 18770,
+          "visible_percent": 30,
+          "filled_columns": 19
+        },
+        {
+          "request": 33,
+          "gauge_ordinal": 18771,
+          "visible_percent": 31,
+          "filled_columns": 20
+        },
+        {
+          "request": 34,
+          "gauge_ordinal": 18772,
+          "visible_percent": 32,
+          "filled_columns": 21
+        },
+        {
+          "request": 35,
+          "gauge_ordinal": 18773,
+          "visible_percent": 33,
+          "filled_columns": 22
+        },
+        {
+          "request": 36,
+          "gauge_ordinal": 18774,
+          "visible_percent": 34,
+          "filled_columns": 22
+        },
+        {
+          "request": 37,
+          "gauge_ordinal": 18775,
+          "visible_percent": 36,
+          "filled_columns": 23
+        },
+        {
+          "request": 38,
+          "gauge_ordinal": 18776,
+          "visible_percent": 37,
+          "filled_columns": 24
+        },
+        {
+          "request": 39,
+          "gauge_ordinal": 18777,
+          "visible_percent": 38,
+          "filled_columns": 25
+        },
+        {
+          "request": 40,
+          "gauge_ordinal": 18778,
+          "visible_percent": 40,
+          "filled_columns": 26
+        },
+        {
+          "request": 41,
+          "gauge_ordinal": 18779,
+          "visible_percent": 41,
+          "filled_columns": 26
+        },
+        {
+          "request": 42,
+          "gauge_ordinal": 18780,
+          "visible_percent": 42,
+          "filled_columns": 27
+        },
+        {
+          "request": 43,
+          "gauge_ordinal": 18781,
+          "visible_percent": 43,
+          "filled_columns": 28
+        },
+        {
+          "request": 44,
+          "gauge_ordinal": 18782,
+          "visible_percent": 44,
+          "filled_columns": 29
+        },
+        {
+          "request": 45,
+          "gauge_ordinal": 18783,
+          "visible_percent": 46,
+          "filled_columns": 30
+        },
+        {
+          "request": 46,
+          "gauge_ordinal": 18784,
+          "visible_percent": 47,
+          "filled_columns": 30
+        },
+        {
+          "request": 47,
+          "gauge_ordinal": 18785,
+          "visible_percent": 48,
+          "filled_columns": 31
+        },
+        {
+          "request": 48,
+          "gauge_ordinal": 18786,
+          "visible_percent": 50,
+          "filled_columns": 32
+        },
+        {
+          "request": 49,
+          "gauge_ordinal": 18787,
+          "visible_percent": 51,
+          "filled_columns": 33
+        },
+        {
+          "request": 50,
+          "gauge_ordinal": 18788,
+          "visible_percent": 52,
+          "filled_columns": 34
+        },
+        {
+          "request": 51,
+          "gauge_ordinal": 18789,
+          "visible_percent": 53,
+          "filled_columns": 34
+        },
+        {
+          "request": 52,
+          "gauge_ordinal": 18790,
+          "visible_percent": 55,
+          "filled_columns": 35
+        },
+        {
+          "request": 53,
+          "gauge_ordinal": 18791,
+          "visible_percent": 56,
+          "filled_columns": 36
+        },
+        {
+          "request": 54,
+          "gauge_ordinal": 18792,
+          "visible_percent": 57,
+          "filled_columns": 37
+        },
+        {
+          "request": 55,
+          "gauge_ordinal": 18793,
+          "visible_percent": 58,
+          "filled_columns": 38
+        },
+        {
+          "request": 56,
+          "gauge_ordinal": 18794,
+          "visible_percent": 60,
+          "filled_columns": 38
+        },
+        {
+          "request": 57,
+          "gauge_ordinal": 18795,
+          "visible_percent": 61,
+          "filled_columns": 39
+        },
+        {
+          "request": 58,
+          "gauge_ordinal": 18796,
+          "visible_percent": 62,
+          "filled_columns": 40
+        },
+        {
+          "request": 59,
+          "gauge_ordinal": 18797,
+          "visible_percent": 63,
+          "filled_columns": 41
+        },
+        {
+          "request": 60,
+          "gauge_ordinal": 18798,
+          "visible_percent": 64,
+          "filled_columns": 42
+        },
+        {
+          "request": 61,
+          "gauge_ordinal": 18799,
+          "visible_percent": 66,
+          "filled_columns": 42
+        },
+        {
+          "request": 62,
+          "gauge_ordinal": 18800,
+          "visible_percent": 67,
+          "filled_columns": 43
+        },
+        {
+          "request": 63,
+          "gauge_ordinal": 18801,
+          "visible_percent": 68,
+          "filled_columns": 44
+        },
+        {
+          "request": 64,
+          "gauge_ordinal": 18802,
+          "visible_percent": 69,
+          "filled_columns": 45
+        },
+        {
+          "request": 65,
+          "gauge_ordinal": 18803,
+          "visible_percent": 71,
+          "filled_columns": 46
+        },
+        {
+          "request": 66,
+          "gauge_ordinal": 18804,
+          "visible_percent": 72,
+          "filled_columns": 46
+        },
+        {
+          "request": 67,
+          "gauge_ordinal": 18805,
+          "visible_percent": 73,
+          "filled_columns": 47
+        },
+        {
+          "request": 68,
+          "gauge_ordinal": 18806,
+          "visible_percent": 75,
+          "filled_columns": 48
+        },
+        {
+          "request": 69,
+          "gauge_ordinal": 18807,
+          "visible_percent": 76,
+          "filled_columns": 49
+        },
+        {
+          "request": 70,
+          "gauge_ordinal": 18808,
+          "visible_percent": 77,
+          "filled_columns": 50
+        },
+        {
+          "request": 71,
+          "gauge_ordinal": 18809,
+          "visible_percent": 78,
+          "filled_columns": 50
+        },
+        {
+          "request": 72,
+          "gauge_ordinal": 18810,
+          "visible_percent": 80,
+          "filled_columns": 51
+        },
+        {
+          "request": 73,
+          "gauge_ordinal": 18811,
+          "visible_percent": 81,
+          "filled_columns": 52
+        },
+        {
+          "request": 74,
+          "gauge_ordinal": 18812,
+          "visible_percent": 82,
+          "filled_columns": 53
+        },
+        {
+          "request": 75,
+          "gauge_ordinal": 18813,
+          "visible_percent": 83,
+          "filled_columns": 54
+        },
+        {
+          "request": 76,
+          "gauge_ordinal": 18814,
+          "visible_percent": 85,
+          "filled_columns": 54
+        }
+      ]
+    },
+    {
+      "id": "dense-cure",
+      "outcome": "Stationary self-cast at full HP. Eight MP consumed, no HP change. Delayed chat reports zero recovery.",
+      "local_chat_seq_of_action_or_result": 22,
+      "hp_mp_before_after": [
+        [
+          30,
+          8
+        ],
+        [
+          30,
+          0
+        ]
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/feature-census-o7-dense/dense-cure/index.json",
+          "sha256": "818461ddb3f368638261df5f9c83474e2e086fefbba0713f1d7c0095512e68ff"
+        },
+        {
+          "path": "artifacts/feature-census-o7-dense/dense-cure/roi/measurements.json",
+          "sha256": "3cd63f96323b949bf6ae508b8af7eb137fd9e837219f0af529369e9b5fbd930f"
+        },
+        {
+          "path": "artifacts/feature-census-o7-dense/dense-cure/roi/all.png",
+          "sha256": "f16709d1c9994a98c760c407ff652a10175b48edb6ceef26258babbe04977bee"
+        },
+        {
+          "path": "artifacts/feature-census-o7/dense-cure-before.json",
+          "sha256": "db87869c60ae1368741077aa6b2d132f29e9171a08d2cd4abc653d7f5000fda6"
+        },
+        {
+          "path": "artifacts/feature-census-o7/dense-cure-after.json",
+          "sha256": "a659927a11474db86058f492601a6578c5ad5afd8731213808be482aa5cb38b5"
+        },
+        {
+          "path": "artifacts/feature-census-o7/dense-cure-chat.json",
+          "sha256": "0fbeb567825ec5886c3af43657ff57260ab53e7c5f992313eae758fee196df6c"
+        },
+        {
+          "path": "artifacts/feature-census-o7/dense-cure-observer.json",
+          "sha256": "799b01b1ab5a2d255e8601a4304e7f8859b52714a0ed8975377e84b199e8dd5f"
+        }
+      ],
+      "original_files": "%03d.xif for request indices 1 through 139. SHA256 values in roi/measurements.json.",
+      "continuity": {
+        "request_ordinal_inclusive": [
+          1,
+          139
+        ],
+        "result_ordinal_inclusive": [
+          2,
+          140
+        ],
+        "result_serial_inclusive": [
+          432,
+          570
+        ],
+        "gauge_ordinal_inclusive": [
+          18972,
+          19110
+        ],
+        "failed_or_missing": 0
+      },
+      "boundaries": {
+        "last_background_before_open": {
+          "request": 15,
+          "result_ordinal": 16,
+          "gauge_ordinal_at_request": 18986,
+          "result_serial": 446,
+          "roi_sha256": "c099005c10b5ad6df65c095016c830d7c1e207bb0c955a26bfa0acedbb7c547d",
+          "center_rgb_x79_y59": [
+            19,
+            17,
+            16
+          ]
+        },
+        "first_visible_animation": {
+          "request": 16,
+          "result_ordinal": 17,
+          "gauge_ordinal_at_request": 18987,
+          "result_serial": 447,
+          "roi_sha256": "ab02037a7b084e7efcb27fd437deb0fbcd5fdb1dc9eeac105792e5cd000b1687",
+          "center_rgb_x79_y59": [
+            27,
+            21,
+            50
+          ]
+        },
+        "first_wide_unlabeled_chrome": {
+          "request": 25,
+          "result_ordinal": 26,
+          "gauge_ordinal_at_request": 18996,
+          "result_serial": 456,
+          "roi_sha256": "9d182049cb762679aad2f307944b93d18552ec2bd1dee1f9dbe435afbb43ea9c",
+          "center_rgb_x79_y59": [
+            37,
+            36,
+            68
+          ]
+        },
+        "first_recognizable_resting_pane": {
+          "request": 28,
+          "result_ordinal": 29,
+          "gauge_ordinal_at_request": 18999,
+          "result_serial": 459,
+          "roi_sha256": "d2091b9940bf3e4f939c237eac857e73d18fb275eb9b181bb0bd88dc5fba6799",
+          "center_rgb_x79_y59": [
+            131,
+            130,
+            155
+          ]
+        },
+        "first_legible_caption_percentage_and_track": {
+          "request": 28,
+          "result_ordinal": 29,
+          "gauge_ordinal_at_request": 18999,
+          "result_serial": 459,
+          "roi_sha256": "d2091b9940bf3e4f939c237eac857e73d18fb275eb9b181bb0bd88dc5fba6799",
+          "center_rgb_x79_y59": [
+            131,
+            130,
+            155
+          ]
+        },
+        "last_legible_caption_percentage_and_track": {
+          "request": 95,
+          "result_ordinal": 96,
+          "gauge_ordinal_at_request": 19066,
+          "result_serial": 526,
+          "roi_sha256": "55ecbdc3fc49e07075a5fb5626fa8045ff7bb8eee3bed4434f106af39febbb9c",
+          "center_rgb_x79_y59": [
+            255,
+            157,
+            157
+          ]
+        },
+        "first_unlabeled_closing_chrome": {
+          "request": 96,
+          "result_ordinal": 97,
+          "gauge_ordinal_at_request": 19067,
+          "result_serial": 527,
+          "roi_sha256": "796cbb54b1b3b6290810d63c21e49742d30c340fd51e7235cb76de04685e6599",
+          "center_rgb_x79_y59": [
+            37,
+            36,
+            67
+          ]
+        },
+        "last_visible_animation": {
+          "request": 107,
+          "result_ordinal": 108,
+          "gauge_ordinal_at_request": 19078,
+          "result_serial": 538,
+          "roi_sha256": "3d60678c5691a44b150ed22d8e62e7218c61024ca7097fb8076f24300a92f7f1",
+          "center_rgb_x79_y59": [
+            88,
+            80,
+            119
+          ]
+        },
+        "first_background_after_close": {
+          "request": 108,
+          "result_ordinal": 109,
+          "gauge_ordinal_at_request": 19079,
+          "result_serial": 539,
+          "roi_sha256": "59d59957e7cc4b57abe98f95a5559474098384baf5130d3c7e9c49d9f3308985",
+          "center_rgb_x79_y59": [
+            19,
+            17,
+            16
+          ]
+        }
+      },
+      "opening_unlabeled_frames": 12,
+      "closing_unlabeled_frames": 12,
+      "legible_values": [
+        {
+          "request": 28,
+          "gauge_ordinal": 18999,
+          "visible_percent": 16,
+          "filled_columns": 10
+        },
+        {
+          "request": 29,
+          "gauge_ordinal": 19000,
+          "visible_percent": 17,
+          "filled_columns": 11
+        },
+        {
+          "request": 30,
+          "gauge_ordinal": 19001,
+          "visible_percent": 18,
+          "filled_columns": 12
+        },
+        {
+          "request": 31,
+          "gauge_ordinal": 19002,
+          "visible_percent": 20,
+          "filled_columns": 13
+        },
+        {
+          "request": 32,
+          "gauge_ordinal": 19003,
+          "visible_percent": 21,
+          "filled_columns": 14
+        },
+        {
+          "request": 33,
+          "gauge_ordinal": 19004,
+          "visible_percent": 22,
+          "filled_columns": 14
+        },
+        {
+          "request": 34,
+          "gauge_ordinal": 19005,
+          "visible_percent": 23,
+          "filled_columns": 15
+        },
+        {
+          "request": 35,
+          "gauge_ordinal": 19006,
+          "visible_percent": 25,
+          "filled_columns": 16
+        },
+        {
+          "request": 36,
+          "gauge_ordinal": 19007,
+          "visible_percent": 26,
+          "filled_columns": 17
+        },
+        {
+          "request": 37,
+          "gauge_ordinal": 19008,
+          "visible_percent": 27,
+          "filled_columns": 18
+        },
+        {
+          "request": 38,
+          "gauge_ordinal": 19009,
+          "visible_percent": 28,
+          "filled_columns": 18
+        },
+        {
+          "request": 39,
+          "gauge_ordinal": 19010,
+          "visible_percent": 30,
+          "filled_columns": 19
+        },
+        {
+          "request": 40,
+          "gauge_ordinal": 19011,
+          "visible_percent": 31,
+          "filled_columns": 20
+        },
+        {
+          "request": 41,
+          "gauge_ordinal": 19012,
+          "visible_percent": 32,
+          "filled_columns": 21
+        },
+        {
+          "request": 42,
+          "gauge_ordinal": 19013,
+          "visible_percent": 33,
+          "filled_columns": 22
+        },
+        {
+          "request": 43,
+          "gauge_ordinal": 19014,
+          "visible_percent": 34,
+          "filled_columns": 22
+        },
+        {
+          "request": 44,
+          "gauge_ordinal": 19015,
+          "visible_percent": 36,
+          "filled_columns": 23
+        },
+        {
+          "request": 45,
+          "gauge_ordinal": 19016,
+          "visible_percent": 37,
+          "filled_columns": 24
+        },
+        {
+          "request": 46,
+          "gauge_ordinal": 19017,
+          "visible_percent": 38,
+          "filled_columns": 25
+        },
+        {
+          "request": 47,
+          "gauge_ordinal": 19018,
+          "visible_percent": 40,
+          "filled_columns": 26
+        },
+        {
+          "request": 48,
+          "gauge_ordinal": 19019,
+          "visible_percent": 41,
+          "filled_columns": 26
+        },
+        {
+          "request": 49,
+          "gauge_ordinal": 19020,
+          "visible_percent": 42,
+          "filled_columns": 27
+        },
+        {
+          "request": 50,
+          "gauge_ordinal": 19021,
+          "visible_percent": 43,
+          "filled_columns": 28
+        },
+        {
+          "request": 51,
+          "gauge_ordinal": 19022,
+          "visible_percent": 44,
+          "filled_columns": 29
+        },
+        {
+          "request": 52,
+          "gauge_ordinal": 19023,
+          "visible_percent": 46,
+          "filled_columns": 30
+        },
+        {
+          "request": 53,
+          "gauge_ordinal": 19024,
+          "visible_percent": 47,
+          "filled_columns": 30
+        },
+        {
+          "request": 54,
+          "gauge_ordinal": 19025,
+          "visible_percent": 48,
+          "filled_columns": 31
+        },
+        {
+          "request": 55,
+          "gauge_ordinal": 19026,
+          "visible_percent": 50,
+          "filled_columns": 32
+        },
+        {
+          "request": 56,
+          "gauge_ordinal": 19027,
+          "visible_percent": 51,
+          "filled_columns": 33
+        },
+        {
+          "request": 57,
+          "gauge_ordinal": 19028,
+          "visible_percent": 52,
+          "filled_columns": 34
+        },
+        {
+          "request": 58,
+          "gauge_ordinal": 19029,
+          "visible_percent": 53,
+          "filled_columns": 34
+        },
+        {
+          "request": 59,
+          "gauge_ordinal": 19030,
+          "visible_percent": 55,
+          "filled_columns": 35
+        },
+        {
+          "request": 60,
+          "gauge_ordinal": 19031,
+          "visible_percent": 56,
+          "filled_columns": 36
+        },
+        {
+          "request": 61,
+          "gauge_ordinal": 19032,
+          "visible_percent": 57,
+          "filled_columns": 37
+        },
+        {
+          "request": 62,
+          "gauge_ordinal": 19033,
+          "visible_percent": 58,
+          "filled_columns": 38
+        },
+        {
+          "request": 63,
+          "gauge_ordinal": 19034,
+          "visible_percent": 60,
+          "filled_columns": 38
+        },
+        {
+          "request": 64,
+          "gauge_ordinal": 19035,
+          "visible_percent": 61,
+          "filled_columns": 39
+        },
+        {
+          "request": 65,
+          "gauge_ordinal": 19036,
+          "visible_percent": 62,
+          "filled_columns": 40
+        },
+        {
+          "request": 66,
+          "gauge_ordinal": 19037,
+          "visible_percent": 63,
+          "filled_columns": 41
+        },
+        {
+          "request": 67,
+          "gauge_ordinal": 19038,
+          "visible_percent": 64,
+          "filled_columns": 42
+        },
+        {
+          "request": 68,
+          "gauge_ordinal": 19039,
+          "visible_percent": 66,
+          "filled_columns": 42
+        },
+        {
+          "request": 69,
+          "gauge_ordinal": 19040,
+          "visible_percent": 67,
+          "filled_columns": 43
+        },
+        {
+          "request": 70,
+          "gauge_ordinal": 19041,
+          "visible_percent": 68,
+          "filled_columns": 44
+        },
+        {
+          "request": 71,
+          "gauge_ordinal": 19042,
+          "visible_percent": 69,
+          "filled_columns": 45
+        },
+        {
+          "request": 72,
+          "gauge_ordinal": 19043,
+          "visible_percent": 71,
+          "filled_columns": 46
+        },
+        {
+          "request": 73,
+          "gauge_ordinal": 19044,
+          "visible_percent": 72,
+          "filled_columns": 46
+        },
+        {
+          "request": 74,
+          "gauge_ordinal": 19045,
+          "visible_percent": 73,
+          "filled_columns": 47
+        },
+        {
+          "request": 75,
+          "gauge_ordinal": 19046,
+          "visible_percent": 75,
+          "filled_columns": 48
+        },
+        {
+          "request": 76,
+          "gauge_ordinal": 19047,
+          "visible_percent": 76,
+          "filled_columns": 49
+        },
+        {
+          "request": 77,
+          "gauge_ordinal": 19048,
+          "visible_percent": 77,
+          "filled_columns": 50
+        },
+        {
+          "request": 78,
+          "gauge_ordinal": 19049,
+          "visible_percent": 78,
+          "filled_columns": 50
+        },
+        {
+          "request": 79,
+          "gauge_ordinal": 19050,
+          "visible_percent": 80,
+          "filled_columns": 51
+        },
+        {
+          "request": 80,
+          "gauge_ordinal": 19051,
+          "visible_percent": 81,
+          "filled_columns": 52
+        },
+        {
+          "request": 81,
+          "gauge_ordinal": 19052,
+          "visible_percent": 82,
+          "filled_columns": 53
+        },
+        {
+          "request": 82,
+          "gauge_ordinal": 19053,
+          "visible_percent": 83,
+          "filled_columns": 54
+        },
+        {
+          "request": 83,
+          "gauge_ordinal": 19054,
+          "visible_percent": 85,
+          "filled_columns": 54
+        },
+        {
+          "request": 84,
+          "gauge_ordinal": 19055,
+          "visible_percent": 86,
+          "filled_columns": 55
+        },
+        {
+          "request": 85,
+          "gauge_ordinal": 19056,
+          "visible_percent": 87,
+          "filled_columns": 56
+        },
+        {
+          "request": 86,
+          "gauge_ordinal": 19057,
+          "visible_percent": 88,
+          "filled_columns": 57
+        },
+        {
+          "request": 87,
+          "gauge_ordinal": 19058,
+          "visible_percent": 89,
+          "filled_columns": 58
+        },
+        {
+          "request": 88,
+          "gauge_ordinal": 19059,
+          "visible_percent": 91,
+          "filled_columns": 58
+        },
+        {
+          "request": 89,
+          "gauge_ordinal": 19060,
+          "visible_percent": 92,
+          "filled_columns": 59
+        },
+        {
+          "request": 90,
+          "gauge_ordinal": 19061,
+          "visible_percent": 93,
+          "filled_columns": 60
+        },
+        {
+          "request": 91,
+          "gauge_ordinal": 19062,
+          "visible_percent": 94,
+          "filled_columns": 61
+        },
+        {
+          "request": 92,
+          "gauge_ordinal": 19063,
+          "visible_percent": 96,
+          "filled_columns": 62
+        },
+        {
+          "request": 93,
+          "gauge_ordinal": 19064,
+          "visible_percent": 97,
+          "filled_columns": 62
+        },
+        {
+          "request": 94,
+          "gauge_ordinal": 19065,
+          "visible_percent": 98,
+          "filled_columns": 63
+        },
+        {
+          "request": 95,
+          "gauge_ordinal": 19066,
+          "visible_percent": 100,
+          "filled_columns": 64
+        }
+      ]
+    },
+    {
+      "id": "dense-item-move",
+      "outcome": "Item command with movement at full HP. Unable to use item, unchanged HP/MP.",
+      "local_chat_seq_of_action_or_result": 23,
+      "hp_mp_before_after": [
+        [
+          30,
+          0
+        ],
+        [
+          30,
+          0
+        ]
+      ],
+      "evidence": [
+        {
+          "path": "artifacts/feature-census-o7-dense/dense-item-move/index.json",
+          "sha256": "10add812e2e61566266fdaea965af046c59de1a049a847047e51fd32fce2b3ee"
+        },
+        {
+          "path": "artifacts/feature-census-o7-dense/dense-item-move/roi/measurements.json",
+          "sha256": "a33a7223dfb16055531c6885486b615662b0c60c31deb9f750d35d91181cae7b"
+        },
+        {
+          "path": "artifacts/feature-census-o7-dense/dense-item-move/roi/all.png",
+          "sha256": "f867dbd377b6a240ff18f50987753f5fa304d09f15a6810e01fadb9065db22df"
+        },
+        {
+          "path": "artifacts/feature-census-o7/dense-item-move-before.json",
+          "sha256": "a659927a11474db86058f492601a6578c5ad5afd8731213808be482aa5cb38b5"
+        },
+        {
+          "path": "artifacts/feature-census-o7/dense-item-move-after.json",
+          "sha256": "9781aaf414c88f74418e34b5de55642b84c863a11077a70fb8ef295737fd697e"
+        },
+        {
+          "path": "artifacts/feature-census-o7/dense-item-move-chat.json",
+          "sha256": "cc58a41a942651d64a79317353859942da4bafa9ec2c1562cda718ca2ac3f2e8"
+        },
+        {
+          "path": "artifacts/feature-census-o7/dense-item-move-observer.json",
+          "sha256": "053c690ff6001444c70f42133a88e6c06234096ebab6309d1bb9a93b2bc83deb"
+        }
+      ],
+      "original_files": "%03d.xif for request indices 1 through 139. SHA256 values in roi/measurements.json.",
+      "continuity": {
+        "request_ordinal_inclusive": [
+          1,
+          139
+        ],
+        "result_ordinal_inclusive": [
+          2,
+          140
+        ],
+        "result_serial_inclusive": [
+          571,
+          709
+        ],
+        "gauge_ordinal_inclusive": [
+          19165,
+          19303
+        ],
+        "failed_or_missing": 0
+      },
+      "boundaries": {
+        "last_background_before_open": {
+          "request": 7,
+          "result_ordinal": 8,
+          "gauge_ordinal_at_request": 19171,
+          "result_serial": 577,
+          "roi_sha256": "f2ea36afd97c20eb877e24a70cc40285615b9150493d7ef4dc2db3b5be1e514c",
+          "center_rgb_x79_y59": [
+            19,
+            17,
+            16
+          ]
+        },
+        "first_visible_animation": {
+          "request": 8,
+          "result_ordinal": 9,
+          "gauge_ordinal_at_request": 19172,
+          "result_serial": 578,
+          "roi_sha256": "d1c24ba22585b8954f2ac0069bff41ea7dd3cb90a3c6292413af4dd5a77f2bff",
+          "center_rgb_x79_y59": [
+            27,
+            21,
+            50
+          ]
+        },
+        "first_wide_unlabeled_chrome": {
+          "request": 17,
+          "result_ordinal": 18,
+          "gauge_ordinal_at_request": 19181,
+          "result_serial": 587,
+          "roi_sha256": "839c938eeffa14db42385d97e54ca3a3d98f230b50ddd6cfa12646a65e332827",
+          "center_rgb_x79_y59": [
+            37,
+            36,
+            68
+          ]
+        },
+        "first_recognizable_resting_pane": {
+          "request": 20,
+          "result_ordinal": 21,
+          "gauge_ordinal_at_request": 19184,
+          "result_serial": 590,
+          "roi_sha256": "fc76b80986e4198ca95caf7157def2a48d1fecb3eb3ac2f3575812c21f897ce9",
+          "center_rgb_x79_y59": [
+            131,
+            130,
+            155
+          ]
+        },
+        "first_legible_caption_percentage_and_track": {
+          "request": 20,
+          "result_ordinal": 21,
+          "gauge_ordinal_at_request": 19184,
+          "result_serial": 590,
+          "roi_sha256": "fc76b80986e4198ca95caf7157def2a48d1fecb3eb3ac2f3575812c21f897ce9",
+          "center_rgb_x79_y59": [
+            131,
+            130,
+            155
+          ]
+        },
+        "last_legible_caption_percentage_and_track": {
+          "request": 47,
+          "result_ordinal": 48,
+          "gauge_ordinal_at_request": 19211,
+          "result_serial": 617,
+          "roi_sha256": "aceaf594371e56dbe86f07cb60e12a93d199763e3e73b04775cdc62d5cde1049",
+          "center_rgb_x79_y59": [
+            255,
+            157,
+            157
+          ]
+        },
+        "first_unlabeled_closing_chrome": {
+          "request": 48,
+          "result_ordinal": 49,
+          "gauge_ordinal_at_request": 19212,
+          "result_serial": 618,
+          "roi_sha256": "d212dfaf044870d4c580b5d2c829e6f6a9d832cf20ac24ec2da595a226858497",
+          "center_rgb_x79_y59": [
+            38,
+            36,
+            68
+          ]
+        },
+        "last_visible_animation": {
+          "request": 59,
+          "result_ordinal": 60,
+          "gauge_ordinal_at_request": 19223,
+          "result_serial": 629,
+          "roi_sha256": "557422807596350caff9ba98e0e17ca0d41a4733383916826fb8ebb2a45f75ee",
+          "center_rgb_x79_y59": [
+            90,
+            83,
+            123
+          ]
+        },
+        "first_background_after_close": {
+          "request": 60,
+          "result_ordinal": 61,
+          "gauge_ordinal_at_request": 19224,
+          "result_serial": 630,
+          "roi_sha256": "870323b89457edd1372ea2b612c04daa9ea831a880b282c163e6a608d7091b13",
+          "center_rgb_x79_y59": [
+            29,
+            29,
+            36
+          ]
+        }
+      },
+      "opening_unlabeled_frames": 12,
+      "closing_unlabeled_frames": 12,
+      "legible_values": [
+        {
+          "request": 20,
+          "gauge_ordinal": 19184,
+          "visible_percent": 32,
+          "filled_columns": 21
+        },
+        {
+          "request": 21,
+          "gauge_ordinal": 19185,
+          "visible_percent": 34,
+          "filled_columns": 22
+        },
+        {
+          "request": 22,
+          "gauge_ordinal": 19186,
+          "visible_percent": 37,
+          "filled_columns": 24
+        },
+        {
+          "request": 23,
+          "gauge_ordinal": 19187,
+          "visible_percent": 40,
+          "filled_columns": 26
+        },
+        {
+          "request": 24,
+          "gauge_ordinal": 19188,
+          "visible_percent": 42,
+          "filled_columns": 27
+        },
+        {
+          "request": 25,
+          "gauge_ordinal": 19189,
+          "visible_percent": 44,
+          "filled_columns": 29
+        },
+        {
+          "request": 26,
+          "gauge_ordinal": 19190,
+          "visible_percent": 47,
+          "filled_columns": 30
+        },
+        {
+          "request": 27,
+          "gauge_ordinal": 19191,
+          "visible_percent": 50,
+          "filled_columns": 32
+        },
+        {
+          "request": 28,
+          "gauge_ordinal": 19192,
+          "visible_percent": 52,
+          "filled_columns": 34
+        },
+        {
+          "request": 29,
+          "gauge_ordinal": 19193,
+          "visible_percent": 55,
+          "filled_columns": 35
+        },
+        {
+          "request": 30,
+          "gauge_ordinal": 19194,
+          "visible_percent": 57,
+          "filled_columns": 37
+        },
+        {
+          "request": 31,
+          "gauge_ordinal": 19195,
+          "visible_percent": 60,
+          "filled_columns": 38
+        },
+        {
+          "request": 32,
+          "gauge_ordinal": 19196,
+          "visible_percent": 62,
+          "filled_columns": 40
+        },
+        {
+          "request": 33,
+          "gauge_ordinal": 19197,
+          "visible_percent": 64,
+          "filled_columns": 42
+        },
+        {
+          "request": 34,
+          "gauge_ordinal": 19198,
+          "visible_percent": 67,
+          "filled_columns": 43
+        },
+        {
+          "request": 35,
+          "gauge_ordinal": 19199,
+          "visible_percent": 69,
+          "filled_columns": 45
+        },
+        {
+          "request": 36,
+          "gauge_ordinal": 19200,
+          "visible_percent": 72,
+          "filled_columns": 46
+        },
+        {
+          "request": 37,
+          "gauge_ordinal": 19201,
+          "visible_percent": 75,
+          "filled_columns": 48
+        },
+        {
+          "request": 38,
+          "gauge_ordinal": 19202,
+          "visible_percent": 77,
+          "filled_columns": 50
+        },
+        {
+          "request": 39,
+          "gauge_ordinal": 19203,
+          "visible_percent": 80,
+          "filled_columns": 51
+        },
+        {
+          "request": 40,
+          "gauge_ordinal": 19204,
+          "visible_percent": 82,
+          "filled_columns": 53
+        },
+        {
+          "request": 41,
+          "gauge_ordinal": 19205,
+          "visible_percent": 85,
+          "filled_columns": 54
+        },
+        {
+          "request": 42,
+          "gauge_ordinal": 19206,
+          "visible_percent": 87,
+          "filled_columns": 56
+        },
+        {
+          "request": 43,
+          "gauge_ordinal": 19207,
+          "visible_percent": 89,
+          "filled_columns": 58
+        },
+        {
+          "request": 44,
+          "gauge_ordinal": 19208,
+          "visible_percent": 92,
+          "filled_columns": 59
+        },
+        {
+          "request": 45,
+          "gauge_ordinal": 19209,
+          "visible_percent": 94,
+          "filled_columns": 61
+        },
+        {
+          "request": 46,
+          "gauge_ordinal": 19210,
+          "visible_percent": 97,
+          "filled_columns": 62
+        },
+        {
+          "request": 47,
+          "gauge_ordinal": 19211,
+          "visible_percent": 100,
+          "filled_columns": 64
+        }
+      ]
+    }
+  ]
+}

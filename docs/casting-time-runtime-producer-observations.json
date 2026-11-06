@@ -1,0 +1,717 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-7m8.9.18.1",
+  "scope": "O7 October self-targeted Cure and Potion with the observer at divisor two. Twelve bounded trial phases.",
+  "provenance": {
+    "session_identity": {
+      "path": "artifacts/feature-census-o7/identity.json",
+      "sha256": "06bcaa42a6b74b631567fc8c8003ea3a7dac54636759f1339f0b653980965f2f"
+    },
+    "effective_settings": {
+      "path": "artifacts/feature-census-o7/effective-settings.json",
+      "sha256": "dc5458f13c2244b01c87a283b65211a86cea73316a41fbbd6c042829f8ee6535"
+    },
+    "phase_list": {
+      "path": "artifacts/feature-census-o7/observer-phases.json",
+      "sha256": "ceaea5dffbb75c6f8e0d25f6d47ff9b70775cde2e2f1ae07bef8c25e15cf4e95"
+    },
+    "observer": {
+      "path": "artifacts/feature-census-o7-observer/install.lua",
+      "sha256": "b58f48dc2f8048049dfb9175586b84447b37a096fa3388de75558cff5cc55dbe"
+    },
+    "capture_callback": {
+      "path": "artifacts/feature-census-o7-dense/arm.lua",
+      "sha256": "1800564a89d2bf4d2c93b8484366f55a8556187c339f5efdc80e185930185660"
+    },
+    "binary_contract": "docs/casting-time-producer-observations.json",
+    "sparse_rendered_observations": "docs/casting-time-rendered-trials.json"
+  },
+  "coverage": {
+    "phases": 12,
+    "callbacks": 2205,
+    "active_callbacks": 576,
+    "computed_progress_callbacks": 572,
+    "initial_stale_fraction_callbacks": 4,
+    "dense_serials": 556,
+    "continuity": "Every phase has consecutive ordinals, zero overflow and valid gauge reads. Inter-phase intervals were outside each recording.",
+    "clock": "All 2,205 reads report factor two and divisor two. The exported host clock advances by zero or one between adjacent rows. Its control JSON precision precludes per-frame wall timing."
+  },
+  "findings": [
+    "Three stationary Cure trials showed 80 consecutive active callbacks. Each progressed from 158 remaining to zero, in steps of two from a 160-unit budget.",
+    "Movement-interrupted Cure stopped with 30 or 24 units left. Its last computed values were 81% and 85%.",
+    "All five item trials used an 80-unit budget. Four exposed a full-budget initialization callback with the previous fraction before the first decrement.",
+    "All ten active intervals retained final progress in the inactive object throughout the subsequent recorded interval. Cancel and refused Cure had zero active callbacks.",
+    "Of ten active intervals, seven reached zero remaining before becoming inactive. Item movement and interrupted Cure also produced earlier termination.",
+    "Item gauge progression alone cannot establish activation or consumption. Result chat, actor state and inventory require independent comparison."
+  ],
+  "dense_join": "For each inclusive range, result serial and producer ordinal at request increase by one per request. The next callback acknowledged each serial. Threshold-positive identifies the calibrated legible pane. Earlier transition pixels require independent visual inspection.",
+  "acceptance": [
+    "For matched positive Cure and Potion, require starting budgets 160 and 80. Match a two-unit decrement per active update under the verified divisor-two and factor-two settings.",
+    "For each updated row, compare remaining units exactly. Compare the exported progress fraction within 0.000001. Compare truncated integer results exactly after rounding the fraction to binary32.",
+    "Compare cancellation and insufficient-MP refusal against zero producer activations. Compare interrupted Cure against early removal. Compare the three stationary Cure runs against the full 80 updated rows.",
+    "Use independent rendered frames for caption, readout, fill and disappearance. Compare each item outcome against its chat and inventory evidence before asserting success."
+  ],
+  "limits": [
+    "The first initialized item fraction can retain earlier state. Its presence was not established as a readable first percentage.",
+    "World timing, other FPS divisors, other action durations, competing actions and simultaneous gauges remain unmeasured.",
+    "Recorded percentages are observer diagnostics. A terminal value may persist after closure. Rendered evidence governs visible acceptance."
+  ],
+  "phases": {
+    "cancel": {
+      "observer": {
+        "path": "artifacts/feature-census-o7/cancel-observer.json",
+        "sha256": "41357b099d597676a8554e191244437252d23ebbf50c1636fd14a7cbc07da4dc"
+      },
+      "callbacks": 229,
+      "ordinals": [
+        634,
+        862
+      ],
+      "exported_clock_range": [
+        433015,
+        433023
+      ],
+      "menu_active_callbacks": 0
+    },
+    "dense-cure-move": {
+      "observer": {
+        "path": "artifacts/feature-census-o7/dense-cure-move-observer.json",
+        "sha256": "1e0ac44a2f3674a808ab10d6db9e02c10fc872d4f7e85e52a0d381868515d0a1"
+      },
+      "callbacks": 230,
+      "ordinals": [
+        18736,
+        18965
+      ],
+      "exported_clock_range": [
+        433634,
+        433642
+      ],
+      "menu_active_callbacks": 68,
+      "prior_inactive": {
+        "ordinal": 18746,
+        "total": 80,
+        "remaining": 0,
+        "fraction": 1,
+        "stored_percent": 100,
+        "kind": 1
+      },
+      "first_active": {
+        "ordinal": 18747,
+        "total": 160,
+        "remaining": 158,
+        "fraction": 0.0125,
+        "stored_percent": 1,
+        "kind": 0
+      },
+      "last_active": {
+        "ordinal": 18814,
+        "total": 160,
+        "remaining": 24,
+        "fraction": 0.85,
+        "stored_percent": 85,
+        "kind": 0
+      },
+      "next_inactive": {
+        "ordinal": 18815,
+        "total": 160,
+        "remaining": 24,
+        "fraction": 0.85,
+        "stored_percent": 85,
+        "kind": 0
+      },
+      "render_join": {
+        "index": {
+          "path": "artifacts/feature-census-o7-dense/dense-cure-move/index.json",
+          "sha256": "f1bc932da1e963bbbba44006d6e0fa33add2cb26dfc81ac6990f2fe6630d9c02"
+        },
+        "roi_measurements": {
+          "path": "artifacts/feature-census-o7-dense/dense-cure-move/roi/measurements.json",
+          "sha256": "e93f460d010b3a70631f0536579c9e7b88c387d2b22b6bf156e415e3fa6f6a2d"
+        },
+        "requests": [
+          1,
+          139
+        ],
+        "result_serials": [
+          293,
+          431
+        ],
+        "gauge_ordinals_at_request": [
+          18739,
+          18877
+        ],
+        "threshold_positive_requests": [
+          21,
+          76
+        ],
+        "threshold_positive_count": 56,
+        "threshold_positive_gauge_ordinals": [
+          18759,
+          18814
+        ],
+        "threshold_positive_serials": [
+          313,
+          368
+        ]
+      }
+    },
+    "dense-cure": {
+      "observer": {
+        "path": "artifacts/feature-census-o7/dense-cure-observer.json",
+        "sha256": "799b01b1ab5a2d255e8601a4304e7f8859b52714a0ed8975377e84b199e8dd5f"
+      },
+      "callbacks": 190,
+      "ordinals": [
+        18969,
+        19158
+      ],
+      "exported_clock_range": [
+        433642,
+        433649
+      ],
+      "menu_active_callbacks": 80,
+      "prior_inactive": {
+        "ordinal": 18986,
+        "total": 160,
+        "remaining": 24,
+        "fraction": 0.85,
+        "stored_percent": 85,
+        "kind": 0
+      },
+      "first_active": {
+        "ordinal": 18987,
+        "total": 160,
+        "remaining": 158,
+        "fraction": 0.0125,
+        "stored_percent": 1,
+        "kind": 0
+      },
+      "last_active": {
+        "ordinal": 19066,
+        "total": 160,
+        "remaining": 0,
+        "fraction": 1,
+        "stored_percent": 100,
+        "kind": 0
+      },
+      "next_inactive": {
+        "ordinal": 19067,
+        "total": 160,
+        "remaining": 0,
+        "fraction": 1,
+        "stored_percent": 100,
+        "kind": 0
+      },
+      "render_join": {
+        "index": {
+          "path": "artifacts/feature-census-o7-dense/dense-cure/index.json",
+          "sha256": "818461ddb3f368638261df5f9c83474e2e086fefbba0713f1d7c0095512e68ff"
+        },
+        "roi_measurements": {
+          "path": "artifacts/feature-census-o7-dense/dense-cure/roi/measurements.json",
+          "sha256": "3cd63f96323b949bf6ae508b8af7eb137fd9e837219f0af529369e9b5fbd930f"
+        },
+        "requests": [
+          1,
+          139
+        ],
+        "result_serials": [
+          432,
+          570
+        ],
+        "gauge_ordinals_at_request": [
+          18972,
+          19110
+        ],
+        "threshold_positive_requests": [
+          28,
+          95
+        ],
+        "threshold_positive_count": 68,
+        "threshold_positive_gauge_ordinals": [
+          18999,
+          19066
+        ],
+        "threshold_positive_serials": [
+          459,
+          526
+        ]
+      }
+    },
+    "dense-item-move": {
+      "observer": {
+        "path": "artifacts/feature-census-o7/dense-item-move-observer.json",
+        "sha256": "053c690ff6001444c70f42133a88e6c06234096ebab6309d1bb9a93b2bc83deb"
+      },
+      "callbacks": 229,
+      "ordinals": [
+        19162,
+        19390
+      ],
+      "exported_clock_range": [
+        433649,
+        433657
+      ],
+      "menu_active_callbacks": 41,
+      "prior_inactive": {
+        "ordinal": 19170,
+        "total": 160,
+        "remaining": 0,
+        "fraction": 1,
+        "stored_percent": 100,
+        "kind": 0
+      },
+      "first_active": {
+        "ordinal": 19171,
+        "total": 80,
+        "remaining": 80,
+        "fraction": 1,
+        "stored_percent": 100,
+        "kind": 1
+      },
+      "last_active": {
+        "ordinal": 19211,
+        "total": 80,
+        "remaining": 0,
+        "fraction": 1,
+        "stored_percent": 100,
+        "kind": 1
+      },
+      "next_inactive": {
+        "ordinal": 19212,
+        "total": 80,
+        "remaining": 0,
+        "fraction": 1,
+        "stored_percent": 100,
+        "kind": 1
+      },
+      "initial_previous_fraction": true,
+      "render_join": {
+        "index": {
+          "path": "artifacts/feature-census-o7-dense/dense-item-move/index.json",
+          "sha256": "10add812e2e61566266fdaea965af046c59de1a049a847047e51fd32fce2b3ee"
+        },
+        "roi_measurements": {
+          "path": "artifacts/feature-census-o7-dense/dense-item-move/roi/measurements.json",
+          "sha256": "a33a7223dfb16055531c6885486b615662b0c60c31deb9f750d35d91181cae7b"
+        },
+        "requests": [
+          1,
+          139
+        ],
+        "result_serials": [
+          571,
+          709
+        ],
+        "gauge_ordinals_at_request": [
+          19165,
+          19303
+        ],
+        "threshold_positive_requests": [
+          20,
+          47
+        ],
+        "threshold_positive_count": 28,
+        "threshold_positive_gauge_ordinals": [
+          19184,
+          19211
+        ],
+        "threshold_positive_serials": [
+          590,
+          617
+        ]
+      }
+    },
+    "dense-item": {
+      "observer": {
+        "path": "artifacts/feature-census-o7/dense-item-observer.json",
+        "sha256": "249c8b7174bbfc98a8e254cbab6c757a83c1350e80973deee69f0e7c7f4494c0"
+      },
+      "callbacks": 199,
+      "ordinals": [
+        16790,
+        16988
+      ],
+      "exported_clock_range": [
+        433568,
+        433574
+      ],
+      "menu_active_callbacks": 40,
+      "prior_inactive": {
+        "ordinal": 16798,
+        "total": 160,
+        "remaining": 0,
+        "fraction": 1,
+        "stored_percent": 100,
+        "kind": 0
+      },
+      "first_active": {
+        "ordinal": 16799,
+        "total": 80,
+        "remaining": 78,
+        "fraction": 0.025,
+        "stored_percent": 2,
+        "kind": 1
+      },
+      "last_active": {
+        "ordinal": 16838,
+        "total": 80,
+        "remaining": 0,
+        "fraction": 1,
+        "stored_percent": 100,
+        "kind": 1
+      },
+      "next_inactive": {
+        "ordinal": 16839,
+        "total": 80,
+        "remaining": 0,
+        "fraction": 1,
+        "stored_percent": 100,
+        "kind": 1
+      },
+      "render_join": {
+        "index": {
+          "path": "artifacts/feature-census-o7-dense/dense-item/index.json",
+          "sha256": "2e424784811f8dbf91a3b418e0382bc9792e4763cee972c7d352c235e702cfcc"
+        },
+        "roi_measurements": {
+          "path": "artifacts/feature-census-o7-dense/dense-item/roi/measurements.json",
+          "sha256": "9189e8376b2434888b5ff47501a618884b6cd0e03c760db27d8417b1c70f74eb"
+        },
+        "requests": [
+          1,
+          139
+        ],
+        "result_serials": [
+          153,
+          291
+        ],
+        "gauge_ordinals_at_request": [
+          16793,
+          16931
+        ],
+        "threshold_positive_requests": [
+          19,
+          46
+        ],
+        "threshold_positive_count": 28,
+        "threshold_positive_gauge_ordinals": [
+          16811,
+          16838
+        ],
+        "threshold_positive_serials": [
+          171,
+          198
+        ]
+      }
+    },
+    "item-move": {
+      "observer": {
+        "path": "artifacts/feature-census-o7/item-move-observer.json",
+        "sha256": "d1c4789ccecc9feac50e1887b075c058db7f6e9cbdd9553147ceb9c456bd6d07"
+      },
+      "callbacks": 176,
+      "ordinals": [
+        4874,
+        5049
+      ],
+      "exported_clock_range": [
+        433160,
+        433166
+      ],
+      "menu_active_callbacks": 40,
+      "prior_inactive": {
+        "ordinal": 4892,
+        "total": 160,
+        "remaining": 0,
+        "fraction": 1,
+        "stored_percent": 100,
+        "kind": 0
+      },
+      "first_active": {
+        "ordinal": 4893,
+        "total": 80,
+        "remaining": 80,
+        "fraction": 1,
+        "stored_percent": 100,
+        "kind": 1
+      },
+      "last_active": {
+        "ordinal": 4932,
+        "total": 80,
+        "remaining": 2,
+        "fraction": 0.975,
+        "stored_percent": 97,
+        "kind": 1
+      },
+      "next_inactive": {
+        "ordinal": 4933,
+        "total": 80,
+        "remaining": 2,
+        "fraction": 0.975,
+        "stored_percent": 97,
+        "kind": 1
+      },
+      "initial_previous_fraction": true
+    },
+    "item-still1": {
+      "observer": {
+        "path": "artifacts/feature-census-o7/item-still1-observer.json",
+        "sha256": "53bede5f18bb3ef0fbc50a0fb7293d7abf63c43c6f53a281656de0b9e866d4ce"
+      },
+      "callbacks": 172,
+      "ordinals": [
+        6183,
+        6354
+      ],
+      "exported_clock_range": [
+        433205,
+        433211
+      ],
+      "menu_active_callbacks": 41,
+      "prior_inactive": {
+        "ordinal": 6201,
+        "total": 80,
+        "remaining": 2,
+        "fraction": 0.975,
+        "stored_percent": 97,
+        "kind": 1
+      },
+      "first_active": {
+        "ordinal": 6202,
+        "total": 80,
+        "remaining": 80,
+        "fraction": 0.975,
+        "stored_percent": 97,
+        "kind": 1
+      },
+      "last_active": {
+        "ordinal": 6242,
+        "total": 80,
+        "remaining": 0,
+        "fraction": 1,
+        "stored_percent": 100,
+        "kind": 1
+      },
+      "next_inactive": {
+        "ordinal": 6243,
+        "total": 80,
+        "remaining": 0,
+        "fraction": 1,
+        "stored_percent": 100,
+        "kind": 1
+      },
+      "initial_previous_fraction": true
+    },
+    "item-still2": {
+      "observer": {
+        "path": "artifacts/feature-census-o7/item-still2-observer.json",
+        "sha256": "f74e2b5477b1b496fb8ac6ffcfff98d005cc7856a1a34328c2ddd0919e96114d"
+      },
+      "callbacks": 173,
+      "ordinals": [
+        6358,
+        6530
+      ],
+      "exported_clock_range": [
+        433211,
+        433217
+      ],
+      "menu_active_callbacks": 41,
+      "prior_inactive": {
+        "ordinal": 6375,
+        "total": 80,
+        "remaining": 0,
+        "fraction": 1,
+        "stored_percent": 100,
+        "kind": 1
+      },
+      "first_active": {
+        "ordinal": 6376,
+        "total": 80,
+        "remaining": 80,
+        "fraction": 1,
+        "stored_percent": 100,
+        "kind": 1
+      },
+      "last_active": {
+        "ordinal": 6416,
+        "total": 80,
+        "remaining": 0,
+        "fraction": 1,
+        "stored_percent": 100,
+        "kind": 1
+      },
+      "next_inactive": {
+        "ordinal": 6417,
+        "total": 80,
+        "remaining": 0,
+        "fraction": 1,
+        "stored_percent": 100,
+        "kind": 1
+      },
+      "initial_previous_fraction": true
+    },
+    "spell-move": {
+      "observer": {
+        "path": "artifacts/feature-census-o7/spell-move-observer.json",
+        "sha256": "af34ca0d0f447eb0347095286531ede31b75d308839467f2713cac03f941d473"
+      },
+      "callbacks": 176,
+      "ordinals": [
+        8342,
+        8517
+      ],
+      "exported_clock_range": [
+        433279,
+        433285
+      ],
+      "menu_active_callbacks": 65,
+      "prior_inactive": {
+        "ordinal": 8365,
+        "total": 80,
+        "remaining": 0,
+        "fraction": 1,
+        "stored_percent": 100,
+        "kind": 1
+      },
+      "first_active": {
+        "ordinal": 8366,
+        "total": 160,
+        "remaining": 158,
+        "fraction": 0.0125,
+        "stored_percent": 1,
+        "kind": 0
+      },
+      "last_active": {
+        "ordinal": 8430,
+        "total": 160,
+        "remaining": 30,
+        "fraction": 0.8125,
+        "stored_percent": 81,
+        "kind": 0
+      },
+      "next_inactive": {
+        "ordinal": 8431,
+        "total": 160,
+        "remaining": 30,
+        "fraction": 0.8125,
+        "stored_percent": 81,
+        "kind": 0
+      }
+    },
+    "spell-refused": {
+      "observer": {
+        "path": "artifacts/feature-census-o7/spell-refused-observer.json",
+        "sha256": "4d6059b01a72537d1d7b4ea4bd233a2af969f67e929ac32fd1ad71617454e2b6"
+      },
+      "callbacks": 87,
+      "ordinals": [
+        4784,
+        4870
+      ],
+      "exported_clock_range": [
+        433157,
+        433160
+      ],
+      "menu_active_callbacks": 0
+    },
+    "spell-success1": {
+      "observer": {
+        "path": "artifacts/feature-census-o7/spell-success1-observer.json",
+        "sha256": "969709cfc9aa79fcb465f101cee28d9beba44156b8e99bdc5040b0a153949e96"
+      },
+      "callbacks": 172,
+      "ordinals": [
+        3288,
+        3459
+      ],
+      "exported_clock_range": [
+        433106,
+        433112
+      ],
+      "menu_active_callbacks": 80,
+      "prior_inactive": {
+        "ordinal": 3310,
+        "total": 0,
+        "remaining": 0,
+        "fraction": 0,
+        "stored_percent": 0,
+        "kind": 0
+      },
+      "first_active": {
+        "ordinal": 3311,
+        "total": 160,
+        "remaining": 158,
+        "fraction": 0.0125,
+        "stored_percent": 1,
+        "kind": 0
+      },
+      "last_active": {
+        "ordinal": 3390,
+        "total": 160,
+        "remaining": 0,
+        "fraction": 1,
+        "stored_percent": 100,
+        "kind": 0
+      },
+      "next_inactive": {
+        "ordinal": 3391,
+        "total": 160,
+        "remaining": 0,
+        "fraction": 1,
+        "stored_percent": 100,
+        "kind": 0
+      }
+    },
+    "spell-success2": {
+      "observer": {
+        "path": "artifacts/feature-census-o7/spell-success2-observer.json",
+        "sha256": "07359e758bdd8eeed596d0c020ff5ac21b9022a4a51224a76168577ff5144d59"
+      },
+      "callbacks": 172,
+      "ordinals": [
+        8521,
+        8692
+      ],
+      "exported_clock_range": [
+        433285,
+        433291
+      ],
+      "menu_active_callbacks": 80,
+      "prior_inactive": {
+        "ordinal": 8546,
+        "total": 160,
+        "remaining": 30,
+        "fraction": 0.8125,
+        "stored_percent": 81,
+        "kind": 0
+      },
+      "first_active": {
+        "ordinal": 8547,
+        "total": 160,
+        "remaining": 158,
+        "fraction": 0.0125,
+        "stored_percent": 1,
+        "kind": 0
+      },
+      "last_active": {
+        "ordinal": 8626,
+        "total": 160,
+        "remaining": 0,
+        "fraction": 1,
+        "stored_percent": 100,
+        "kind": 0
+      },
+      "next_inactive": {
+        "ordinal": 8627,
+        "total": 160,
+        "remaining": 0,
+        "fraction": 1,
+        "stored_percent": 100,
+        "kind": 0
+      }
+    }
+  }
+}

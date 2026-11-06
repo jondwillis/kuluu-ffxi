@@ -464,7 +464,12 @@
     "docs/feature-census-entry.json",
     "docs/feature-census-camera.json",
     "docs/feature-census-october-creator.json",
-    "docs/feature-census-zone-visits.json"
+    "docs/feature-census-zone-visits.json",
+    "docs/casting-time-geometry-observations.json",
+    "docs/casting-time-producer-observations.json",
+    "docs/casting-time-rendered-trials.json",
+    "docs/casting-time-dense-render-observations.json",
+    "docs/casting-time-runtime-producer-observations.json"
   ],
   "discovery_registers": [
     "docs/feature-census-menu-data.json",
