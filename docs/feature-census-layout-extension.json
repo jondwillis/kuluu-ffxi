@@ -408,5 +408,23 @@
       "namespace": "tkdebug",
       "name": "dbnamese"
     }
-  ]
+  ],
+  "english_startup": {
+    "basis": "October original DLL startup path and identified English port selection.",
+    "menu": {
+      "file_id": 39542,
+      "archive": "ROM/119/51.DAT"
+    },
+    "lobby": {
+      "file_id": 39541,
+      "archive": "ROM/119/50.DAT"
+    },
+    "interpretation": "The normal selector requests these two archives. On a cache miss the loader reads and parses the selected resource.",
+    "scope": "The pair contains 460 distinct names. Other entry points can request additional resources. Their activation requires separate evidence.",
+    "limit": "The binary path cannot establish a successful file read or a rendered element in a particular session.",
+    "research": {
+      "path": "artifacts/feature-census-layout-selection/proof.json",
+      "sha256": "d25bb844dc2962b1d854443f0370e68b29667ced3b189d564286bb235ea4cb23"
+    }
+  }
 }

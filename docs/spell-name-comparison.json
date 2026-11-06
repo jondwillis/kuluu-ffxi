@@ -1,0 +1,112 @@
+{
+  "scope": "English installed spell names compared by numeric ID with the generated Kuluu spell-name table. Reachability and spell-name parsing in the original client require live checks.",
+  "game_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+  "reference_resource": {
+    "file": "build/game-installs/30261006_0/ROM/181/73.DAT",
+    "sha256": "de54143568c38b13112376b4d19638a6127136bffcfd089b9b4a79936ea2e534",
+    "file_id": 55702,
+    "slots": 1024
+  },
+  "native_input": {
+    "path": "target/idx-check/debug/build/ffxi-vocab-5da7f027e7403ec6/out/spell_names_table.rs",
+    "sha256": "a63152bf04fc442172089324f595baca623ac642641c0582e541e211b469de66",
+    "rows": 892,
+    "producer": "ffxi-vocab/build.rs reads vendor/server/sql/spell_list.sql.",
+    "display": "kuluu-render/src/hud/menu.rs projects learned spell IDs with spell_names::lookup. Missing entries drop out of this list.",
+    "command": "parse_cast in kuluu/src/view_native/slash_commands.rs uses spell_names::id_for for text names. That lookup ignores ASCII case."
+  },
+  "counts": {
+    "absent": 132,
+    "exact": 692,
+    "case_only": 110,
+    "different_spelling": 90
+  },
+  "examples": [
+    {
+      "id": 1,
+      "reference_resource": "Cure",
+      "native_table": "Cure",
+      "native_reverse_lookup_for_resource_label": 1
+    },
+    {
+      "id": 81,
+      "reference_resource": "Recall-Jugner",
+      "native_table": "Recall-jugner",
+      "native_reverse_lookup_for_resource_label": 81
+    },
+    {
+      "id": 266,
+      "reference_resource": "Absorb-STR",
+      "native_table": "Absorb-str",
+      "native_reverse_lookup_for_resource_label": 266
+    },
+    {
+      "id": 318,
+      "reference_resource": "Monomi: Ichi",
+      "native_table": "Monomi Ichi",
+      "native_reverse_lookup_for_resource_label": null
+    },
+    {
+      "id": 338,
+      "reference_resource": "Utsusemi: Ichi",
+      "native_table": "Utsusemi Ichi",
+      "native_reverse_lookup_for_resource_label": null
+    },
+    {
+      "id": 363,
+      "reference_resource": "Sleepga",
+      "native_table": null,
+      "native_reverse_lookup_for_resource_label": 273
+    },
+    {
+      "id": 700,
+      "reference_resource": "Nat. Meditation",
+      "native_table": null,
+      "native_reverse_lookup_for_resource_label": null
+    },
+    {
+      "id": 898,
+      "reference_resource": "Kupipi",
+      "native_table": "Kupipi",
+      "native_reverse_lookup_for_resource_label": 898
+    },
+    {
+      "id": 934,
+      "reference_resource": "D. Shantotto",
+      "native_table": "D Shantotto",
+      "native_reverse_lookup_for_resource_label": null
+    },
+    {
+      "id": 1004,
+      "reference_resource": "Excenmille [S]",
+      "native_table": "Excenmille S",
+      "native_reverse_lookup_for_resource_label": null
+    }
+  ],
+  "method": "Compare the first string of each fixed-size original record with the generated label at the same ID. Separate ASCII case changes from other differences.",
+  "uncertainties": [
+    "Names can repeat in original data. Matching spell text alone cannot identify a unique action.",
+    "An installed record can represent a placeholder, unused row or server-specific capability.",
+    "Cure has witnessed reference list and action feedback. Test representative differing labels with eligible learned spells before native behavior acceptance.",
+    "Preserve the identified server vocabulary as an explicit server/profile contract wherever required."
+  ],
+  "acceptance": "Match learned IDs, displayed punctuation, capitalization, category, selected spell and command outcome individually in paired captures. Require exact IDs and text.",
+  "paired_help_resource": {
+    "path": "build/game-installs/30261006_0/ROM/181/75.DAT",
+    "sha256": "f45765bbdba6cadd296f3d1931f05f980a05b13f40910feb9fd72a12cf271fdf",
+    "file_id": 55734,
+    "rows": 1024,
+    "stride": 256
+  },
+  "original_name_distribution": {
+    "empty": 0,
+    "(NULL)": 1,
+    ".": 48,
+    "dummy": 1,
+    "jet-stream-attack": 17,
+    "other_named_slots": 957,
+    "distinct_other_names": 955
+  },
+  "candidate": "Kupipi (898) has paired help describing an alter ego. Its eligibility, summon, party behavior and dismissal require a separate fixture.",
+  "cure_workflow": "docs/feature-census-october-cure.json"
+}

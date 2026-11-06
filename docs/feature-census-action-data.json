@@ -91,13 +91,15 @@
     ],
     "bounded_matches": [
       "White Magic and Trust opened empty lists with different root and contextual Trust presentations.",
-      "Job Traits and Weapon Skl. exposed empty states. Job Abil. offered Mighty Strikes and supported target selection, cancellation, activation and recast refusal."
+      "Job Traits and Weapon Skl. exposed empty states. Job Abil. offered Mighty Strikes and supported target selection, cancellation, activation and recast refusal.",
+      "October WHM1 displayed Cure at MP Cost 8. The matching original spell name and help use index 1."
     ],
-    "unresolved_join": "Numeric markers remain unassigned to semantic menu labels. Eight structural classes and eight labels alone cannot establish a bijection. The 21 command markers have no observed one-to-one menu mapping."
+    "unresolved_join": "Numeric markers remain unassigned to semantic menu labels. Eight structural classes and eight labels alone cannot establish a bijection. The 21 command markers have no observed one-to-one menu mapping.",
+    "spell_name_comparison": "docs/spell-name-comparison.json"
   },
   "unverified_workflows": [
     "Compare known and unknown spell states within each category across jobs, levels, available MP and target eligibility.",
-    "Capture ordinary cast start, interruption, resolution, recast refusal and cancellation with a populated list.",
+    "Observe offensive targeting, other cast categories and live nonzero spell recast. October Cure covers self-target selection, cancellation, interruption and resolution.",
     "Determine whether job traits, weapon skills, ranged attacks, mounts and pet commands resolve through the counted command member.",
     "Distinguish learned Trusts, summons, job pets and pet-command targets or dismissal through separate fixtures.",
     "Account for reserved, obsolete, NPC-only and unreachable slots before estimating how many records a player can use."

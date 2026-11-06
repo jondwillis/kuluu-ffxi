@@ -487,18 +487,22 @@
     "docs/feature-census-zone-event-data.json",
     "docs/feature-census-zone-names.json",
     "docs/creator-name-refusal-observations.json",
-    "docs/feature-census-layout-extension.json"
+    "docs/feature-census-layout-extension.json",
+    "docs/feature-census-layout-witnesses-t2.json",
+    "docs/spell-name-comparison.json"
   ],
   "layout_witness_summary": {
     "sources": [
       "docs/feature-census-layout-data.json",
       "docs/feature-census-menu-telemetry.json",
       "docs/feature-census-october-creator.json",
-      "docs/feature-census-layout-extension.json"
+      "docs/feature-census-layout-extension.json",
+      "docs/feature-census-layout-witnesses-t2.json"
     ],
     "archive_count": 13,
     "distinct_layout_names": 499,
     "current_witnesses": [
+      "abimenu",
       "casttime",
       "cfilter",
       "chmkface",
@@ -550,22 +554,27 @@
     ],
     "historical_witnesses_without_current": [
       "ability",
-      "abimenu",
       "bank",
       "bazaar",
       "cmbhlst",
       "cmbmenu",
       "comment",
       "dbnamese",
+      "equip",
+      "evitem01",
       "guide00",
       "guide01",
       "itmsort2",
       "itmsortw",
       "link5",
       "mapframe",
+      "mcrmenu",
+      "mcrselec",
+      "mnstorag",
       "mogcont",
       "myroom",
       "playermo",
+      "prty1",
       "ptc6yesn",
       "region",
       "scchar",
@@ -573,9 +582,10 @@
       "scresult",
       "searchjo",
       "searchma",
-      "shop"
+      "shop",
+      "statcom2"
     ],
-    "no_witness_from_these_sources": 426,
+    "no_witness_from_these_sources": 419,
     "limitation": "The 499 names span 13 physical archives. Captures witness names only. Multiple payloads, modal states and workflows can share a name.",
     "o6_diagnostic_exemplars": {
       "loby2win": "artifacts/feature-census-o6/01-highlight.json",
