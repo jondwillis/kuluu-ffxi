@@ -202,6 +202,16 @@
       "three_row_manual": "Cura stayed at 30 through options, Manual and pickup. Moving across Raise and Raise II showed 150. Placement focused Cura but retained 150.",
       "three_row_reverse": "Picking Cura again retained 150. Both upward moves, placement back at first, and escape to options showed 150. Returning to browse refreshed Cura to 30.",
       "limit": "Raise and Raise II both cost 150. Those transitions cannot distinguish a refresh to an equal value. Nonzero Next behavior remains open."
+    },
+    "next_during_sort": {
+      "provenance": "Pinned October original binary. Local audit manifest artifacts/magic-sort-binary/next-dispatch-manifest.json SHA256 c37f78c068f64b2980abb2db203c8fd6ffad26ee610b4d0972547bfbd3a19876.",
+      "dispatch": "The menu manager updates eligible open windows with either foreground or background focus. The generic list forwards both updates to Magic.",
+      "guard": "A populated Magic list writes Next before testing the foreground flag or the browse/manual mode. Empty lists skip this assignment.",
+      "selection": "Resolve the current list cursor through the displayed row and current spell order. Read that spell’s countdown on each applicable update.",
+      "options": "While Options or its confirmation owns focus, the eligible underlying list reads the spell at its retained cursor.",
+      "manual": "Before pickup, Next follows the source cursor. During destination selection it follows the destination cursor. After placement it follows the moved spell at that position.",
+      "example": "Moving Cura onto Raise II can retain Raise II’s displayed Cost. On the next list update, Next reads Cura’s countdown.",
+      "limit": "Source-qualified dispatch and identity only. All saved sort timers showed 0:00. Positive countdown, frame latency and hidden-window scheduling remain outside runtime acceptance."
     }
   },
   "three_row_reference": {
