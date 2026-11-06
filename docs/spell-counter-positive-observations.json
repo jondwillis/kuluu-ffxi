@@ -1,0 +1,331 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.19",
+  "status": "Bounded positive original self-Cure MP and Next observation captured. Native comparison, modified costs and general recast policy remain separate.",
+  "identity": {
+    "game_version": "30261006_0",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "reference_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "original_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "process_pid": 74551,
+    "control_port": 54379,
+    "source_scope": "Reused exact executable without building or copying. Pin supplied by root; no Git operations occurred. Current adapter source hashes are recorded separately.",
+    "server_images": {
+      "xi-trial-connect-1": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+      "xi-trial-world-1": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+      "xi-trial-map-1": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+      "xi-trial-search-1": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+      "xi-trial-database-1": "sha256:99c125f103f5d081ebbc9ffe064e63daf7f688ac33a5f7f29af2d7260a96debf",
+      "exact_pid_absent": true,
+      "control_listener_absent": true
+    },
+    "launch": {
+      "path": "artifacts/spell-counter-positive-20261106/reference-self-cure/launch-status.json",
+      "sha256": "c92cff9738c316fa3a29c13f5be81e10563c342392496fbc0448e196ee2d17ac"
+    },
+    "observer_source_identities": {
+      "path": "artifacts/spell-counter-positive-20261106/reference-self-cure/observer-source-identities.json",
+      "sha256": "5947d609356de9f5f3fffd22e444a931b541541848d2b99aedb8f36c0b9d5fac"
+    }
+  },
+  "settings": {
+    "profile": {
+      "path": "artifacts/spell-counter-positive-20261106/reference-self-cure/profile.json",
+      "sha256": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48"
+    },
+    "effective": "All36 baseline graphics getter values matched launcher configuration. Baseline profile metadata alone was not used as live verification.",
+    "provenance": "Original game fonts/assets, empty texture and DAT override directories, automatic addons disabled, required existing control adapter. Muted audio.",
+    "timing_limit": "Divisor2 is recorded in launch/profile arguments. Render-frame timestamps were not sampled; no frame-exact30Hz timing claim is made.",
+    "live_getters": {
+      "path": "artifacts/spell-counter-positive-20261106/reference-self-cure/effective-settings.json",
+      "sha256": "b2b78c811327983f04c5311c81f7e1a8617f92eb1752d4818825e086b7fd3230"
+    }
+  },
+  "pre_capture_contract": {
+    "record": "Bead comment recorded before fixture application and capture. Root granted exclusive account1003/character6/USER6/tig/control54379 and reference runtime ownership.",
+    "initial_conditions": "Ordinary WHM1, learned Cure only, GM0, HP12/MP12, no active effects, self-target, stable safe Northern San d Oria pose.",
+    "checks": "Exact labels, MP Cost8, SpellID1 and MP deduction8. Compare observed countdown integers with static ceiling semantics; record actual sample intervals.",
+    "planned_sampling": "Nominal100ms polling without timer accelerators. Capture and RPC overhead determine actual temporal resolution.",
+    "restoration": "Before mutation, seal31 database scopes and38 USER files. Require normal exact-process exit and account offline before after-snapshots and restoration."
+  },
+  "fixture": {
+    "character": "Readability",
+    "account_id": 1003,
+    "character_id": 6,
+    "zone_id": 231,
+    "job_code": 3,
+    "job_level": 1,
+    "gm_level": 0,
+    "learned_spell_ids": [
+      1
+    ],
+    "initial_hp": 12,
+    "initial_mp": 12,
+    "position": "Original Northern San d Oria pose retained. Every sampled position matched during the counter series.",
+    "effects": "All32 original self CHAR_STATUS effect slots contained the empty sentinel before casting and throughout the counter series.",
+    "temporary_changes": "Offline O4-compatible main job, HP/MP and learned Cure fixture. No GM elevation, packet injection or timer acceleration.",
+    "effect_prerequisite": {
+      "path": "artifacts/spell-counter-positive-20261106/reference-self-cure/effect-prerequisite.json",
+      "sha256": "ebf3b35460006b1f57fd5396840cc12f042b7e7f0099f45b5ad924f284934924"
+    },
+    "fixture_snapshot": {
+      "path": "artifacts/spell-counter-positive-20261106/reference-self-cure/fixture.json",
+      "sha256": "61870e1ab6ac354bdd9dfe6f1647d55238fc4810cb6e115faaac6b0e97ae0b27"
+    }
+  },
+  "ordered_observation": [
+    "Open Commands, Magic, White Magic. Cure is selected with MP Cost8 and Next0:00.",
+    "Enter target selection. The observed target is Readability, character6, at zero distance.",
+    "Confirm once. The first Cure succeeds, changes HP12 to23 and MP12 to4, and reports recovery11HP.",
+    "Confirmation returns to the Magic category menu. This first series does not expose the positive Next panel.",
+    "Exit menus and recover MP using normal resting. Stop resting at HP30/MP16 and recheck ordinary idle state.",
+    "Reopen Magic/White/Cure, select self, and confirm once. Immediately reenter White Magic during casting to keep Cure counters visible.",
+    "Observe MP16 to8, unchanged MP Cost8, and Next0:05 through0:00. The second Cure succeeds at full HP and reports recovery0HP.",
+    "Close menus, release keys, request normal shutdown, verify exact exit/account offline, then restore all guarded state."
+  ],
+  "packet_observer": {
+    "facility": "Existing xi.packets.last API, queried through the existing reference control Lua command. No observer hook or maintained instrumentation was added.",
+    "scope": "Latest cached outbound action request and inbound BATTLE2 action per opcode. This is not an exhaustive packet stream or packet-count proof.",
+    "provenance": "The adapter caches accepted post-addon packet bytes and a host monotonic timestamp. Baseline disables autoload; this trial injected or modified no packets.",
+    "clock": "Second-trial observer timestamps were formatted as decimal strings to preserve millisecond precision through JSON serialization.",
+    "first_trial_limit": "The first trial returned timestamps as JSON numbers with visibly coarser precision. Its RPC brackets remain recorded; precise intervals use the second trial.",
+    "pre_confirmation": "First-trial baseline had no cached inbound BATTLE2 action. An older outbound action existed, so no claim of zero action traffic is made.",
+    "second_trial_baseline": "The cache retained first-trial Cure request/finish packets. Distinct observer timestamps identify the new second-trial packets.",
+    "new_request": "New outbound request targets character6 with cast category3 and parameter1.",
+    "new_start": "Received self action category8 begins casting. Its info value is zero.",
+    "new_finish": "Received self action category4 carries SpellID1 and info value5, matching the qualified seconds-duration interpretation.",
+    "interval_seconds": {
+      "request_to_start": 0.22499999997671694,
+      "start_to_finish": 2.4020000000018626,
+      "request_to_finish": 2.6269999999785796
+    },
+    "limits": "Cache polling may miss intervening packets. Packet processing time, original callback execution, MP receipt and rendered presentation remain distinct events."
+  },
+  "visible_results": {
+    "cost": "MP Cost is8 before casting, during positive Next, and after expiry.",
+    "mp": "First cast deducts8 from12. Second cast deducts8 from16. The counter series first observes MP8 with the first positive Next sample.",
+    "next_sequence": [
+      "0:05",
+      "0:04",
+      "0:03",
+      "0:02",
+      "0:01",
+      "0:00"
+    ],
+    "pre_finish": "Reopened Cure shows Next0:00 while casting before the positive transition.",
+    "first_positive": "First visible positive sample is cast-counter-007.png, with MP8 and Next0:05.",
+    "expiry": "Last positive sample is cast-counter-021.png at0:01. First subsequent zero is cast-counter-022.png.",
+    "selected_style": "Cure remains selected pink throughout this counter series. This is selection styling, not general enabled or permission evidence.",
+    "transition_samples": [
+      {
+        "frame": "cast-counter-000.png",
+        "request_elapsed": 0.8024830829817802,
+        "response_elapsed": 1.0127211670042016,
+        "next_text": null,
+        "mp": 16,
+        "hp": 30,
+        "menu": "magic"
+      },
+      {
+        "frame": "cast-counter-001.png",
+        "request_elapsed": 1.1404043330112472,
+        "response_elapsed": 1.353775791998487,
+        "next_text": "0:00",
+        "mp": 16,
+        "hp": 30,
+        "menu": "magic"
+      },
+      {
+        "frame": "cast-counter-007.png",
+        "request_elapsed": 3.166300292010419,
+        "response_elapsed": 3.3675234169932082,
+        "next_text": "0:05",
+        "mp": 8,
+        "hp": 30,
+        "menu": "magic"
+      },
+      {
+        "frame": "cast-counter-010.png",
+        "request_elapsed": 4.136568417015951,
+        "response_elapsed": 4.333262083004229,
+        "next_text": "0:04",
+        "mp": 8,
+        "hp": 30,
+        "menu": "magic"
+      },
+      {
+        "frame": "cast-counter-013.png",
+        "request_elapsed": 5.12444724998204,
+        "response_elapsed": 5.3113559579942375,
+        "next_text": "0:03",
+        "mp": 8,
+        "hp": 30,
+        "menu": "magic"
+      },
+      {
+        "frame": "cast-counter-016.png",
+        "request_elapsed": 6.119040582969319,
+        "response_elapsed": 6.344719624961726,
+        "next_text": "0:02",
+        "mp": 8,
+        "hp": 30,
+        "menu": "magic"
+      },
+      {
+        "frame": "cast-counter-019.png",
+        "request_elapsed": 7.1198901669704355,
+        "response_elapsed": 7.345401500002481,
+        "next_text": "0:01",
+        "mp": 8,
+        "hp": 30,
+        "menu": "magic"
+      },
+      {
+        "frame": "cast-counter-022.png",
+        "request_elapsed": 8.110296792001463,
+        "response_elapsed": 8.344897000002675,
+        "next_text": "0:00",
+        "mp": 8,
+        "hp": 30,
+        "menu": "magic"
+      }
+    ]
+  },
+  "sampling_and_timing": {
+    "origin": "Driver monotonic time zero is the second target-confirm Enter request.",
+    "actual_sample_interval_seconds": {
+      "min": 0.30491783301113173,
+      "median": 0.33792125002946705,
+      "max": 0.43486991699319333
+    },
+    "visible_positive_onset_bracket": [
+      2.846911375003401,
+      3.3675234169932082
+    ],
+    "visible_expiry_bracket": [
+      7.773559541965369,
+      8.344897000002675
+    ],
+    "received_finish_first_observation_bracket": [
+      2.710356249997858,
+      3.0994468749850057
+    ],
+    "expiry_after_received_finish_bounds_seconds": [
+      4.674112666980363,
+      5.634540750004817
+    ],
+    "interpretation": "The observed integer sequence and bounded expiry are consistent with a five-second countdown initiated after received finish processing.",
+    "outbound_start_comparison": "Next remains positive more than seven seconds after the new outbound request was first observed. A five-second timer starting at outbound send differs.",
+    "precision": "Screenshot operations are bracketed by host request/response times. These are observation bounds, not original frame or callback timestamps.",
+    "no_tolerance_fitting": "Five seconds falls within the measured finish-to-expiry bounds. No tolerance was relaxed or fitted to a preferred timer policy.",
+    "limits": "This trial cannot resolve sub-frame offset, exact first emitted counter frame, timer quantization error or every callback ordering."
+  },
+  "static_contract_relation": {
+    "specification": "docs/spell-counter-source-observations.json",
+    "supported": "This ordinary no-effect Cure fixture supports current cost8, genuine received duration5, and positive per-spell Next through expiry.",
+    "not_distinguished": "Received duration5 equals the installed Cure base recast5. This trial does not distinguish duration override from fallback when they agree.",
+    "not_qualified": [
+      "Modified MP costs or recast effects.",
+      "Haste, equipment, different spells/jobs, interruptions or cast failures.",
+      "Counter lifecycle across zones, disconnect, ownership loss or missing metadata.",
+      "Target validity and universal server acceptance outside these successful self-Cure casts.",
+      "Native timer replacement, UI parity or safe publication readiness."
+    ]
+  },
+  "visual_evidence": {
+    "04-white": {
+      "path": "artifacts/spell-counter-positive-20261106/reference-self-cure/04-white.png",
+      "sha256": "97de8d29264ed7ec33194a8fb8f1d580d8c9136f8fafcc11f372bdf367e76088"
+    },
+    "05-target": {
+      "path": "artifacts/spell-counter-positive-20261106/reference-self-cure/05-target.png",
+      "sha256": "8cea1e2a44d278526801df1d4dfc913f7b6430965dc6cfb1c4b9cd2d53405deb"
+    },
+    "cast-012": {
+      "path": "artifacts/spell-counter-positive-20261106/reference-self-cure/cast-012.png",
+      "sha256": "867e1b5b53cb83c36aa818ed2ace77b836299a575c714e3d21bf433fdaea1be1"
+    },
+    "cast-032": {
+      "path": "artifacts/spell-counter-positive-20261106/reference-self-cure/cast-032.png",
+      "sha256": "5fcc13232063b1498d35fefc9df65d4621f255b2d51cc53dc9f1c8e5b85ef058"
+    },
+    "09-repeat-white": {
+      "path": "artifacts/spell-counter-positive-20261106/reference-self-cure/09-repeat-white.png",
+      "sha256": "a7e3fe1306f6b03ad5e92e5ec565e63ed388c1e1b4695b363d28f29501d0a9c3"
+    },
+    "cast-counter-006": {
+      "path": "artifacts/spell-counter-positive-20261106/reference-self-cure/cast-counter-006.png",
+      "sha256": "0bb3cac81cbb88bfb9bf03e2a2bb1bd012b8386796f9cc6bde569a06206bdc79"
+    },
+    "cast-counter-007": {
+      "path": "artifacts/spell-counter-positive-20261106/reference-self-cure/cast-counter-007.png",
+      "sha256": "adba4a7655786e229772362433e039ff59859e074a8dc5ae1b646e16760a7abe"
+    },
+    "cast-counter-010": {
+      "path": "artifacts/spell-counter-positive-20261106/reference-self-cure/cast-counter-010.png",
+      "sha256": "a79a4f17af542d68ac67fd9be4b3cfcb9ab5afaf4c96e03c6d611472f1b636ca"
+    },
+    "cast-counter-013": {
+      "path": "artifacts/spell-counter-positive-20261106/reference-self-cure/cast-counter-013.png",
+      "sha256": "293ead6a7c84bcb8b9dc74494232997969f7595ca49d623784ee0fec4d40021c"
+    },
+    "cast-counter-016": {
+      "path": "artifacts/spell-counter-positive-20261106/reference-self-cure/cast-counter-016.png",
+      "sha256": "62f96b4da72ae8105ec30e19220c0e3c7b70b4a681b456c5d1da31ffb6504918"
+    },
+    "cast-counter-019": {
+      "path": "artifacts/spell-counter-positive-20261106/reference-self-cure/cast-counter-019.png",
+      "sha256": "0c78ce11fedecc11d1cba88c08f81cf1b149430aa3ad27d6d7eeb178617ae6ba"
+    },
+    "cast-counter-021": {
+      "path": "artifacts/spell-counter-positive-20261106/reference-self-cure/cast-counter-021.png",
+      "sha256": "7d12dba1155989fce87a48a24a0b41dfe18e4a34cf648ce58595dced84ac5f82"
+    },
+    "cast-counter-022": {
+      "path": "artifacts/spell-counter-positive-20261106/reference-self-cure/cast-counter-022.png",
+      "sha256": "0b24971f555007e9c39084875518c3349edcf470417f9f7dce92c381f547dc9c"
+    },
+    "cast-counter-029": {
+      "path": "artifacts/spell-counter-positive-20261106/reference-self-cure/cast-counter-029.png",
+      "sha256": "be9e17e65d12bb284bb337d4706c569b3818f7cd6f3a40313f00b50d236b85bc"
+    }
+  },
+  "analysis": {
+    "timing": {
+      "path": "artifacts/spell-counter-positive-20261106/reference-self-cure/timing-analysis.json",
+      "sha256": "d1fb55e2c356befd3505e0296d07f19dcdc68ab7877ed55dbd9d59a6e8ceec7f"
+    },
+    "validation": {
+      "path": "artifacts/spell-counter-positive-20261106/reference-self-cure/validation.json",
+      "sha256": "40685db87e39c4176c622aae21d72d5270f577628ef4184507d2a2486fead853"
+    },
+    "OCR": "OCR indexed every counter frame. Key positive values and boundary frames were visually inspected independently."
+  },
+  "cleanup": {
+    "normal_exit_code": 0,
+    "exact_pid_reaped_and_absent": true,
+    "control_listener_absent": true,
+    "account_offline": true,
+    "database_scopes_exactly_restored": 31,
+    "USER_files_exactly_restored": 38,
+    "errors": [],
+    "evidence": {
+      "path": "artifacts/spell-counter-positive-20261106/reference-self-cure/cleanup.json",
+      "sha256": "cb68cdeb4a7bb3480a5bfb22b85d543e4caefc33ea4f8ae96c095f03949b765f"
+    },
+    "restored_database": {
+      "path": "artifacts/spell-counter-positive-20261106/reference-self-cure/all-character-restored.json",
+      "sha256": "ebb78dfdf5ec4f66b9efcd6b8dd22a9b409d5a18e810334ec0f7145f543eab90"
+    },
+    "restored_USER": {
+      "path": "artifacts/spell-counter-positive-20261106/reference-self-cure/user-restored.json",
+      "sha256": "0225cde4325f9ac0c2fa37f8e7aac0ed3286375f7c986d3dcc8b6199d4675166"
+    },
+    "scope_limit": "All sealed scopes matched. This does not assert restoration of untracked global server state; no global time or shared settings changes were requested."
+  },
+  "evidence_manifest": {
+    "path": "artifacts/spell-counter-positive-20261106/reference-self-cure/evidence-manifest.json",
+    "sha256": "a95e80b2e5c464fa45048be8ed5e66b43d9f266c5a28cd10a1879782fc5f112b"
+  },
+  "resource_ownership": "Owned runtime/account/USER lease released after verified cleanup. No native source, executable build, index, staging, commit or other account operations."
+}
