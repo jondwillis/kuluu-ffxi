@@ -1,0 +1,164 @@
+{
+  "batch": "UI-C5",
+  "bead": "kuluu-next-dwfc.9",
+  "index_commit": "8a038bb20b81bc8ba5b56cc4995abd9bb817a1f9",
+  "working_base": "1c00fe0ca44f96ec3781a82874d28023c9a01321",
+  "files": [
+    {
+      "path": "kuluu-render/src/hud/weather_icon.rs",
+      "sha256": "eb52e1b50f5b853e6f57fe053cba939470cacc4b8fdf2d1650c328f4f1e7f07a",
+      "citations": [
+        {
+          "line": 11,
+          "line_sha256": "23538bb1251485fc634b2fd2a43f20e07f96deb7c7ae30f4625781d5ea85893d",
+          "historical_sources": [
+            "research/xim"
+          ],
+          "current_line_sha256": "23538bb1251485fc634b2fd2a43f20e07f96deb7c7ae30f4625781d5ea85893d",
+          "topic": "Elemental glyph selection and multiplicity",
+          "native_contract": "weather_sprite uses fire/ice/wind/earth/thunder/water/light/dark indices 0\u20137. A single condition draws one glyph, the stronger partner two. On dirty snapshot, update resolves the selected group through the atlas, displays label and omits unavailable slots. Two 14\u00d714 slots have 3 px gap.",
+          "evidence_limits": "October archive confirms indices and texture identities. The identified environment lookup has 20 keys. Their connection to compass drawing, per-state glyph choice, adjacent label, sizing and counts remains unwitnessed.",
+          "check_group": "weather"
+        },
+        {
+          "line": 132,
+          "line_sha256": "3a8a0934df11ebcdbb2f15a7646a1f41e273f52b6a85ab8f0acfbb97dcab3004",
+          "historical_sources": [
+            "research/xim"
+          ],
+          "current_line_sha256": "3a8a0934df11ebcdbb2f15a7646a1f41e273f52b6a85ab8f0acfbb97dcab3004",
+          "topic": "Neutral condition suppression",
+          "native_contract": "Missing weather defaults to None. None/Sunshine/Clouds/Fog hide the entire panel before setting label. One active elemental state should change it to Flex.",
+          "evidence_limits": "Original lookup names the first four conditions. O13 compass/clock has no correlated weather value. An unlabeled frame cannot verify any of the four, or state clearing after a visible glyph.",
+          "check_group": "weather"
+        },
+        {
+          "line": 182,
+          "line_sha256": "e04d9bc10d7e123e42c01c94a2485bd7bc1921b2c0507c4ec3a443dcc33f2f1c",
+          "historical_sources": [
+            "research/xim"
+          ],
+          "current_line_sha256": "e04d9bc10d7e123e42c01c94a2485bd7bc1921b2c0507c4ec3a443dcc33f2f1c",
+          "topic": "Unit-test source for same eight single/double pairs",
+          "native_contract": "Pure test asserts the returned index/count for each enum pair and a nonempty native label. It exercises neither drawing nor string equality with the original.",
+          "evidence_limits": "Duplicate contract of line 11; use one observation series. Eight authored glyphs alone do not validate 16 selector cases.",
+          "check_group": "weather"
+        }
+      ],
+      "current_sha256": "eb52e1b50f5b853e6f57fe053cba939470cacc4b8fdf2d1650c328f4f1e7f07a",
+      "matches_index": true
+    },
+    {
+      "path": "kuluu-render/src/hud/zone_flash.rs",
+      "sha256": "63a0eadb1ddd200ce5108546803266e8f7b56a0815f82335d3225de1b3dcbf72",
+      "citations": [
+        {
+          "line": 30,
+          "line_sha256": "8686ac04869bd0c2112f416885f69a48831a6c93ee8d58ce61827e5c1f3537e1",
+          "historical_sources": [
+            "research/xim"
+          ],
+          "current_line_sha256": "8686ac04869bd0c2112f416885f69a48831a6c93ee8d58ce61827e5c1f3537e1",
+          "topic": "Mog House zone arrival banner",
+          "native_contract": "Any present MyRoom uses Mog House 2F for sub_map==2, otherwise Mog House 1F. A known zone whose zone ID or MyRoom tuple changes starts/restarts the flash. Outside uses resolver, underscores replaced with spaces, or Zone #id. Native holds 1.5 s then fades linearly over 1 s, 300 px width, top 20%.",
+          "evidence_limits": "Historical first-floor occupancy and house root establish house context. They do not witness an arrival title, 1F/2F labels, an unknown-floor fallback, retriggering or fade. Static names, player chat, house menu and map labels cannot stand in for transient arrival pixels.",
+          "check_group": "house"
+        }
+      ],
+      "current_sha256": "63a0eadb1ddd200ce5108546803266e8f7b56a0815f82335d3225de1b3dcbf72",
+      "matches_index": true
+    }
+  ],
+  "weather_original": {
+    "version": "30261006_0",
+    "pin": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "glyphs": {
+      "source": "ROM/119/51.DAT",
+      "sha256": "04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d",
+      "resource": "English menu archive; see artifacts/feature-census-layout-selection/proof.json for selector provenance.",
+      "evidence": "The original font lookup references the special glyph group. Its first eight texture references name fire, ice, wind, earth, thunder, water, holy and dark.",
+      "limit": "This establishes asset availability. The compass weather draw call, selected glyph, multiplicity, visibility and text accompanying each state remain open."
+    },
+    "weather_keys": {
+      "index_rule": "Twenty environment identifiers run from 0 through 19. The two banks describe the same index positions. A lookup switches banks while retaining the weather index.",
+      "limit": "These are environment resource keys. Mapping them to forecast operands, actual server states or visible status icons requires further evidence.",
+      "count": 20
+    }
+  },
+  "weather_runtime": {
+    "source": "artifacts/feature-census-o13",
+    "identity_sha256": "b04d008dc7b3c4d782653c697d8756d8a5a92e47f9f23a5314a453fa20f4a012",
+    "executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2",
+    "fixture": "Stationary Readability, Northern San d'Oria, fixed heading and position throughout the retained O13 states.",
+    "frames": {
+      "cua-space": {
+        "png_sha256": "63b24fe84c60e3e38934cd295441fe51329edf3787a2b56dd1830214c6356527",
+        "json_sha256": "d84e9a40e43c74992e7b87423642c857069bc4b2a218f2e5885eae3c8098fadf"
+      },
+      "cua-empty-tab": {
+        "png_sha256": "d96a4e70fdeac13d27869ac8c4bbb297845d41d846e05693c852f4f1b294ab90",
+        "json_sha256": "7bbe9e592a75c12d06185bd41ad49365ce087ad68c4f9d029f6f6914f631ea66"
+      },
+      "cua-caret": {
+        "png_sha256": "afd3b6023f6eecdb5345646d6eb9a6e499441b61501b7954d83398c9d46ed01c",
+        "json_sha256": "830c560a52c159cf8c1131f882629d041e9575f98d692ef5a6da3422bd7403ce"
+      },
+      "cua-world": {
+        "png_sha256": "d3804de445212103ff21255b57d55ffa29c49b4bd2191c4d99c0a07b01de1599",
+        "json_sha256": "e6169f4cfe01ae686292c0aab0f40d4a0ded3dba075943457d318e7e16bfe68b"
+      }
+    },
+    "observations": [
+      "In the inline Say frame, a round emblem precedes 4:21 (I-7) below the small compass. N/E/S/W letters surround its face.",
+      "The root phrase picker covers this lower-left area. Compass, emblem and clock are visible again in the later inline draft at 5:29 (I-7).",
+      "The world frame shows 5:47 (I-7). No day name or identified weather value accompanies these samples."
+    ],
+    "limit": "O13 establishes presentation in one stationary fixture. Compass rotation, date rollover, the emblem identity and weather transitions require matched telemetry."
+  },
+  "house_witnesses": {
+    "root": {
+      "files": {
+        "artifacts/fidelity-survey-20261104/viewhouse-inside-reference/identity.json": "e6423ff40b06812211f6ac1c9b86a11d8af91f0d50b2c5c9a514642a44702ef6",
+        "artifacts/fidelity-survey-20261104/viewhouse-inside-reference/observable-spec.json": "a97bc66ceebcf5c9178d5025ce61cd99fc6fc5244f5e81d27ae2d5ccc768611c"
+      },
+      "identity_and_scope": "Readability in Northern San d\u2019Oria; historical baseline, binary f864fbad\u2026, FFXiMain f2245d1c\u2026. Exact identities, scenario and limits in the recorded specification."
+    },
+    "door": {
+      "files": {
+        "artifacts/c3q1-ref-20261029/mh-door-no-exit.png": "59ab8a235ff491dd863a1393cd8abd30a847102d8dc07867a4c2939e23f61818"
+      },
+      "identity_and_scope": "Historical Launchone, Northern San d\u2019Oria Mog House 1F. See bz2 for attempted approaches and missing server exit request."
+    }
+  },
+  "evidence_sha256": {
+    "docs/feature-census-weather-hud.json": "822839729a4fed8f98a21108937c9d8e43f3834efa04f40948b3f27ab7c9745b",
+    "artifacts/feature-census-weather-hud/proof.json": "5f6094ba31b818551f127ee2b3367f5aedc2c99b10426d04f8ed7ef6c208420b",
+    "docs/feature-census-world.json": "6b7ac134e16510a96fcb29e259cc9be8cfb4dd7675dd3bdea417a52234fd86ad",
+    "docs/feature-census-housing.json": "d34c54f260c921d9031c7ef31024dea619e1b25a7b84ca38e20ab15085ba67b3",
+    "docs/ui-menu-inventory.md": "c7ce0ad8b65835c421f2d5eb8c036ad5fbaee61146b37dd374d203565a03307b",
+    "kuluu-render/src/hud/mod.rs": "361793e8385dc4394e0adbf8646f27b7c29a021ad9e4cd2f7905cfc578608dbd",
+    "artifacts/fidelity-survey-20261104/viewhouse-inside-reference/identity.json": "e6423ff40b06812211f6ac1c9b86a11d8af91f0d50b2c5c9a514642a44702ef6",
+    "artifacts/fidelity-survey-20261104/viewhouse-inside-reference/observable-spec.json": "a97bc66ceebcf5c9178d5025ce61cd99fc6fc5244f5e81d27ae2d5ccc768611c",
+    "artifacts/c3q1-ref-20261029/mh-door-no-exit.png": "59ab8a235ff491dd863a1393cd8abd30a847102d8dc07867a4c2939e23f61818"
+  },
+  "checks": {
+    "weather": [
+      "With matched baseline resolution, UI scale, heading, zone and world HUD, correlate effective weather ID to rendered lower-left pixels. Begin with one neutral \u2192 single \u2192 double \u2192 neutral sequence; record atomic transitions, then extend only to unsampled IDs.",
+      "Require exact settled glyph identity, count, order and presence/absence of panel/text per sampled ID. Separate missing telemetry and missing native art from effective neutral weather. For matched raster compare bounding edges within one physical pixel; record viewport and scale. Do not infer animation tolerance from stills."
+    ],
+    "house": [
+      "Capture frame-continuous outdoor \u2192 own-house 1F and an eligible 1F \u2192 2F transition; record zone ID, room/floor, presentation state, timestamp and imagery before loading through settled HUD. Separate loading captions, chat messages and actual titles.",
+      "Require exact observed title presence, spelling, floor and transition count. Bound onset, fade start and disappearance to one adjacent captured frame interval at fixed cadence. Compare bounds within one physical pixel at matched viewport. Establish a measured reference curve before evaluating native alpha. Missing 2F access remains explicitly uncovered."
+    ]
+  },
+  "design": "HudPlugin currently spawns weather beneath CompassClockCluster and owns both update paths; weather updater appears twice in registrations. Keep a single owner under scoped compass/clock HUD composition (7m8.9.2, 7m8.20/.22, esh). Zone flash state/render also belong to HudPlugin; use 7m8.25 for lifecycle/suppression. Keep ZoneNameResolver available to map and party consumers if optional presentation is omitted. Registration review alone establishes no duplicate rendered widgets. Compose selectable weather/compass and zone-title owners through baseline/enhanced PluginGroups. Preserve one writer, required-provider behavior, omission and zone/disconnect cleanup.",
+  "status": "All four history sites mapped. Selected October asset subset supported; direct weather-state and transient floor-title matches remain open. No new verified mismatch or backlog.",
+  "research_artifact": {
+    "path": "artifacts/citation-ui-c5/contracts.json",
+    "sha256": "22564aa320c32a160313155d6520c51153137785df4eb6dc2d8097cda25fc0ae"
+  },
+  "source_authority": "Historical source citations preserve provenance only. Original resource availability does not prove the caller, visible selection, timing or rendered acceptance.",
+  "root_review": "Both current file hashes, all4 citation-line hashes and every listed evidence hash match. No new resource or live queries were used."
+}

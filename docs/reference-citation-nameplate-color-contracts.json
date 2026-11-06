@@ -1,0 +1,173 @@
+{
+  "scope": "UI-C6 on kuluu-next-dwfc.9; 10 indexed sites, one file. Historical citations retained solely for attribution. No new live/server queries, builds, production changes or Beads.",
+  "snapshot_commit": "8a038bb20b81bc8ba5b56cc4995abd9bb817a1f9",
+  "working_head": "1c00fe0ca44f96ec3781a82874d28023c9a01321",
+  "native_file": "kuluu-render/src/nameplate_color.rs",
+  "index_sha256": "276d8b55b0a3e1ab079636059f316a45f5a160ff9196cab918cf6133effae16c",
+  "working_sha256": "276d8b55b0a3e1ab079636059f316a45f5a160ff9196cab918cf6133effae16c",
+  "sites": [
+    {
+      "line": 5,
+      "line_sha256": "d9359e0aac7133fd6d9150bd53364b7405f1f4e14054f168f598a10f51a2b26c",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "current_line_sha256": "d9359e0aac7133fd6d9150bd53364b7405f1f4e14054f168f598a10f51a2b26c",
+      "native_contract": "NameColorTable and name_color_choice",
+      "disposition": "Group lookup/first 23 substantiated; update cadence, fallback presentation and actor-driven selection broadly unmeasured."
+    },
+    {
+      "line": 16,
+      "line_sha256": "cad62d6d7db3c95d96a357512c7050a2c8e229f62dd917283d24974884e6f53b",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "current_line_sha256": "cad62d6d7db3c95d96a357512c7050a2c8e229f62dd917283d24974884e6f53b",
+      "native_contract": "NAME_COLOR_COUNT",
+      "disposition": "Native takes 23 elements from the beginning. October original initializes and, when found, reads those 23; DAT has 25. Matched source bound only."
+    },
+    {
+      "line": 43,
+      "line_sha256": "68f7306cbc1c76ee348857087a01c7040fd20409245aa0ab23468338e5b24492",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "current_line_sha256": "68f7306cbc1c76ee348857087a01c7040fd20409245aa0ab23468338e5b24492",
+      "native_contract": "GM_COLOR_INDICES and MIN_GM_LEVEL",
+      "disposition": "PC flags only. Raw levels 3\u20137 index rows12\u201316 in the current array. Levels0\u20132 and >7 fall through. Do not infer GM roles from raw palette colors or the fallback row comments."
+    },
+    {
+      "line": 159,
+      "line_sha256": "795ad17c9b5fe8c1e69665ccfc25722bc2e8de921431ebfe899e6f55c1576fa4",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "current_line_sha256": "795ad17c9b5fe8c1e69665ccfc25722bc2e8de921431ebfe899e6f55c1576fa4",
+      "native_contract": "quad_color",
+      "disposition": "Nudge each unsaturated RGB byte by one, double and clamp; alpha0/255 special, otherwise truncate clamped 1.5*(a+1). Original DAT provides inputs; CPU decoded values, material state and pixel match each require separate evidence."
+    },
+    {
+      "line": 176,
+      "line_sha256": "a3ad8ab1d46fd1ffdafc649c98cb29a4a2687226528780c7b46552624da9e2fb",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "current_line_sha256": "a3ad8ab1d46fd1ffdafc649c98cb29a4a2687226528780c7b46552624da9e2fb",
+      "native_contract": "ALPHA_LEGACY_SCALE",
+      "disposition": "Same conversion as line159, not an independent defect. Every original palette quad has alpha0x7f. Data alone cannot prove endpoint/saturation or arbitrary partial-alpha rule."
+    },
+    {
+      "line": 259,
+      "line_sha256": "83774badf27851676c426bb8f1d0ddac04f8fc1c70ada9be383a8e6d6a8a7f07",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "current_line_sha256": "83774badf27851676c426bb8f1d0ddac04f8fc1c70ada9be383a8e6d6a8a7f07",
+      "native_contract": "name_color_choice",
+      "disposition": "Priorities: pre-claim; allegiances2\u20136 return rows18\u201322; mob claim; non-self party/alliance; PC yell>seeking>anonymous>normal; nonPC charm without pet\u2192party; mob/NPC. Mob claim uses self/own party row6, other row7 or alliance-party row6/7 float mean. Native adapts charm/monster flags and omits overridden/team branches. Its comment flags a possible allegiance-vs-claim divergence; direct original ordering remains open."
+    },
+    {
+      "line": 371,
+      "line_sha256": "212d944e15dd691bb15ff7e09243616d301fa7e947a0fcf2c58725755cdb792d",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "current_line_sha256": "212d944e15dd691bb15ff7e09243616d301fa7e947a0fcf2c58725755cdb792d",
+      "native_contract": "pc_flags_are_real",
+      "disposition": "0x0D PC flags and 0x0E actor flags have different native treatment; normal NPC selection ignores PC-only seeking/yell/anonymous/GM flags. Historical NPC General suppression bit evidence does not verify 0x0E color flag clearing or field lifetime."
+    },
+    {
+      "line": 381,
+      "line_sha256": "8e2ea539dcffb56359a472bcd41add9748889c0d407749f3e32813f088d81549",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "current_line_sha256": "8e2ea539dcffb56359a472bcd41add9748889c0d407749f3e32813f088d81549",
+      "native_contract": "pre_claim_color",
+      "disposition": "Doors or transport first\u21924, death\u21929, then qualifying PC GM lookup. Possible overlaps and living/death/claim transitions lack calibrated October comparisons."
+    },
+    {
+      "line": 414,
+      "line_sha256": "a755dab9b6e369ab250106c3732b9af7fe5e409ae07d24611879ba1f769ce7d7",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "current_line_sha256": "a755dab9b6e369ab250106c3732b9af7fe5e409ae07d24611879ba1f769ce7d7",
+      "native_contract": "is_party_claimed; audio.rs",
+      "disposition": "Pre-claim exclusions apply, then own/allied mob claim can enable battle music; nation color does not short circuit this predicate. Battle music is a different consumer; muted nameplate and combat captures do not establish the music trigger or exclusion order."
+    },
+    {
+      "line": 455,
+      "line_sha256": "ddf641f37c0612be00d031123c1d9f5e327faadc1baafc94aa085dfdd0b12988",
+      "historical_sources": [
+        "research/XIClient"
+      ],
+      "current_line_sha256": "ddf641f37c0612be00d031123c1d9f5e327faadc1baafc94aa085dfdd0b12988",
+      "native_contract": "ICON_NEUTRAL_DIFFUSE; linkshell_tint; nameplate_billboard raster",
+      "disposition": "Constant 0x80; pearl glyph0x92 alone uses doubled/clamped linkshell RGB from flags, other glyphs get white when blitted. Marker presence is not original diffuse proof; shade/tint/ordering on October remain open."
+    }
+  ],
+  "original_data": {
+    "file_id": 39542,
+    "path": "build/game-installs/30261006_0/ROM/119/51.DAT",
+    "sha256": "04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d",
+    "count": 25,
+    "component_count_per_row": 1,
+    "four_vertices_equal_each_row": true,
+    "interpretation": "The original resource contains25 authored one-quad rows. Individual asset bytes remain in private research artifacts. Their renderer roles and output colors remain unresolved."
+  },
+  "original_binary": {
+    "input": {
+      "path": "build/game-installs/30261006_0/FFXiMain.dll",
+      "sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872"
+    },
+    "unpacked_text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "reference_pin": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "span_sha256": "61771adf91944dcedaba1e11c6da622cc3b7d0c48da70d1a4819c44b989ba95e",
+    "patch_overlap": false,
+    "finding": "The identified original loader initializes23 packed entries, then reads resource rows0 through22 when the group resolves. This verifies bounds, not actor roles or rendered fallback."
+  },
+  "retained_observations": [
+    "September DLL f2245d1c\u2026 with f864fbad\u2026 executable: Readability in zone248 on historical 1280x720 baseline; targeted Conflux suppresses overhead while ordinary NPC/PC labels appear. Local reference changes disclosed in provenance; fifteen queried settings. Historical native counterpart different character, retained enhancements and 2x capture scale. Visibility only.",
+    "October O20 Readability GM0 WAR1 in zone100, neutral then distant Tunnel Worm engaged, 1280x720 divisor2, 36 verified settings; private executable6729e51b\u2026 with cadence hook. No matched nameplate-specific interior pixels, row register or icon sample.",
+    "Target-panel T3 includes visible target names, ownership and bar evidence in separate HUD surface. Neither panel text nor enhanced minimap proves overhead glyph color, priority, alpha or lifecycle. Other October menu/numeral combiner observations concern different draw paths."
+  ],
+  "existing_work": [
+    "dwfc.9 citation verification; stale snapshots checked, no status inferred.",
+    "7m8.18 nameplate provider/presentation composition. 8dq objects/suppression, yrp self New Adventurer icon and b9m5.2 glyph outline are neighboring contracts. 7m8.9.1 target panel owns its own evidence."
+  ],
+  "design": "Reuse NameColorPlugin installed by ViewerCorePlugin (kuluu-render/src/lib.rs:325). It owns NameColorTable and Update loader. Expose one actor-color decision provider and compose NameColorPlugin, NameplateIconsPlugin and one active presenter through proposed NameplatePlugins (7m8.18). Order semantic updates after actor/party/claim state and palette availability, before billboard raster. Preserve separate audio claim contract, HUD target/party/map consumers and optional enhanced minimap. Reset departed actors, party/claim context, and stale rasters on zone/despawn/profile replacement; nameplate suppression must remain independent. Check omission/replacement without duplicate presenter or losing unrelated HUD/audio. Expose baseline/enhanced PluginGroups explicitly; keep optional minimap/audio consumers independent from the baseline overhead presenter.",
+  "acceptance": [
+    "Exact source row bytes, index/count and keyed fixture inputs. Confirm same authoritative actor ID/index, kind, flags, claimant, membership and setting provenance on both clients. Require an isolated original renderer datum or matched framebuffer measurement before accepting transformation, role or override policy.",
+    "For first visual trial use ordinary living PC, ordinary NPC and unclaimed mob, then same mob before/after claim. Select stationary readable labels with same baseline/viewport/render target and glyph mask. Predeclare sRGB error \u22642 per channel for \u226595% of comparable interior opaque glyph pixels; require \u226520 interior pixels per role, excludes outline/background. Insufficient matching geometry is unmeasurable. For semi-transparent text first match background and alpha or use render input metadata.",
+    "For status priorities change one state then one overlapping pair; require exact chosen row and unchanged unrelated labels. For alliance blend compare claimant and party number independently; require exact packed result if available, do not silently substitute float average. Test retained/cleared color after death, unclaim, despawn and zone.",
+    "Measure linkshell/other glyph separately at same sprite interior mask; require exact marker identity and source tint. For music use independent event/audio observation and control, retaining muted visibility coverage separately. No evidence here establishes matched percentage."
+  ],
+  "source_hashes": {
+    "artifacts/nameplate-visibility-20261102/npc-name-flag-provenance.json": "7cf2b6989a3c4cf40f226c3d3de62a270c10c634f49840add8f1f020fa35ccf2",
+    "artifacts/nameplate-visibility-20261102/npc-name-flag-binary.json": "b5e9203a5a4aa40573cdf490b19c6681c1fd588b2239ae2d8cd9020bc7b38b85",
+    "artifacts/nameplate-visibility-20261102/reference-name-flags-settings.json": "654308eba8312a8cf5d7d2a9a8849b7aee771322cf9449c0e2447c98eb494cdf",
+    "artifacts/nameplate-visibility-20261102/reference-conflux-flag-targeted.png": "f8467a15032bf46f6a8e4c0c0008f655cb05f47b3a3d0e95661698f6a6cb234a",
+    "artifacts/nameplate-visibility-20261102/native-conflux-flag-targeted.png": "cd9dd1827f2e27d2bfb5381fdd0300ec204eb2672a20c0fa2c5e1a728e12ec49",
+    "docs/feature-census-target-panel.json": "038faae7897b523200689cd9b71db27c45b83ea2e28bcf1fc34f3f310f8502cd",
+    "docs/feature-census-native-composition.json": "d419d26107bc801a307df948b573230f798093d9f04fd60a5fe7c6737be34c80",
+    "artifacts/feature-census-o20/00-world.png": "8058bdd562c654a8bd917c3e48b61120f4ae898de241c084d0b9d8a4c8524331",
+    "artifacts/feature-census-o20/01-engaged-visible.png": "37182ec4e157b192e54c5d8b449695b4bf486c87102b4518f7aaa14965d09655",
+    "artifacts/feature-census-o20/identity.json": "367115bf22f288cdfe61eec33511e7e29c95a320e7b30c46f2703d175001c003",
+    "artifacts/feature-census-o20/effective-settings.json": "7e602e2c69680e2a75bc535f266e554709cee8d7255accaa18a973b8284a1aeb",
+    "artifacts/gameplay-breadth-20261105/beads-before.json": "f86f5510383b2704162933bd31d656d296a2ef07c34f75f5451daf9675545ac2"
+  },
+  "bead": "kuluu-next-dwfc.9",
+  "fallback_difference": {
+    "classification": "Verified internal source difference; observable fidelity gap unverified.",
+    "native": "Native provides distinct fallback colors per role when the palette is unavailable.",
+    "original": "Original initializes23 uniform packed entries before the resource lookup.",
+    "limit": "No matched missing-palette rendering was observed. Keep the renderer conversion and visible fallback contract open."
+  },
+  "source_authority": "Retired citations retain attribution only. Native role selection describes current implementation. Original table bounds do not establish rendered color or actor-state precedence.",
+  "research_artifact": {
+    "path": "artifacts/citation-ui-c6/audit.json",
+    "sha256": "c9a79c32891c5fc4755e72a828abff0855b60d1365422ef4cf9c8fe338deda7b"
+  },
+  "root_review": "Root verified current file, all10 indexed citation lines and every listed evidence hash. Raw original bytes and guest locations remain outside this specification."
+}
