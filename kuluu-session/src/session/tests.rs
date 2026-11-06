@@ -5917,3 +5917,29 @@ async fn first_empty_learned_packet_publishes_non_entity_change_batch() {
         }
     }
 }
+
+#[tokio::test]
+async fn event_folder_publishes_receipt_only_self_removal() {
+    let initial = crate::state::SessionState {
+        char_id: Some(7),
+        stage: crate::state::Stage::InZone,
+        received_self_server_status: Some(0),
+        self_vitals_ready: false,
+        ..Default::default()
+    };
+    let (state_tx, state_rx) = tokio::sync::watch::channel(initial);
+    let (events_tx, _observer) = EventSender::channel(1);
+    let fold_rx = events_tx.subscribe_fold();
+    let (changes_tx, mut changes_rx) = mpsc::unbounded_channel();
+    events_tx.send(AgentEvent::EntityRemoved { id: 7 }).unwrap();
+    drop(events_tx);
+    run_event_folder(fold_rx, state_tx, changes_tx).await;
+    let batch = changes_rx
+        .try_recv()
+        .expect("receipt clear must publish a full snapshot batch");
+    assert!(batch.other_changed);
+    assert!(batch.upserts.is_empty() && batch.removals.is_empty());
+    assert!(changes_rx.try_recv().is_err());
+    assert_eq!(state_rx.borrow().received_self_server_status, None);
+    assert!(!state_rx.borrow().self_vitals_ready);
+}

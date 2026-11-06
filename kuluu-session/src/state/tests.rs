@@ -3803,3 +3803,214 @@ fn readonly_snapshot_connected_replay_preserves_known_account_and_learned_receip
     assert_eq!(state.job_traits_known, None);
     assert_eq!(state.spells_known, [1]);
 }
+
+fn status_receipt_state() -> SessionState {
+    SessionState {
+        char_id: Some(7),
+        account_id: Some(1),
+        stage: Stage::InZone,
+        ..Default::default()
+    }
+}
+
+#[test]
+fn genuine_status_receipt_distinguishes_zero_and_preserves_legacy_mount_guard() {
+    use ffxi_proto::decode::animation::CHOCOBO;
+    let zero = AgentEvent::SelfServerStatus {
+        status: 0,
+        mount_id: 0,
+    };
+    let mut state = status_receipt_state();
+    assert_eq!(state.received_self_server_status, None);
+    assert!(state.apply_event(&zero));
+    assert_eq!(state.received_self_server_status, Some(0));
+    assert!(!state.apply_event(&zero));
+    assert!(state.apply_event(&AgentEvent::SelfServerStatus {
+        status: 1,
+        mount_id: 0
+    }));
+    assert_eq!(state.received_self_server_status, Some(1));
+    state.received_self_server_status = None;
+    state.apply_event(&AgentEvent::TargetChanged { target_id: None });
+    assert_eq!(state.received_self_server_status, None);
+    state.apply_event(&AgentEvent::CsMountArmed {
+        status: CHOCOBO,
+        mount_id: 2,
+    });
+    assert_eq!(state.received_self_server_status, None);
+    assert!(state.apply_event(&zero));
+    assert_eq!(state.received_self_server_status, Some(0));
+    assert_eq!(
+        (state.self_server_status, state.self_mount_id),
+        (CHOCOBO, 2)
+    );
+    assert!(state.cs_mount_armed);
+    assert!(!state.apply_event(&zero));
+    state.apply_event(&AgentEvent::TargetChanged { target_id: None });
+    state.apply_event(&AgentEvent::CsMountArmed {
+        status: CHOCOBO,
+        mount_id: 3,
+    });
+    assert_eq!(state.received_self_server_status, Some(0));
+    assert!(state.apply_event(&AgentEvent::SelfServerStatus {
+        status: CHOCOBO,
+        mount_id: 3
+    }));
+    assert_eq!(state.received_self_server_status, Some(CHOCOBO));
+    assert!(!state.cs_mount_armed);
+}
+
+#[test]
+fn status_receipt_requires_bound_self_and_active_stage() {
+    for stage in [
+        Stage::Idle,
+        Stage::Authenticating,
+        Stage::LobbyHandshake,
+        Stage::Disconnected,
+        Stage::MapBootstrap,
+        Stage::Zoning,
+        Stage::InZone,
+    ] {
+        for id in [None, Some(0), Some(7)] {
+            let mut state = SessionState {
+                char_id: id,
+                stage,
+                ..Default::default()
+            };
+            state.apply_event(&AgentEvent::SelfServerStatus {
+                status: 1,
+                mount_id: 0,
+            });
+            let qualified = id == Some(7)
+                && matches!(stage, Stage::MapBootstrap | Stage::Zoning | Stage::InZone);
+            assert_eq!(state.received_self_server_status, qualified.then_some(1));
+            assert_eq!(state.self_server_status, 1);
+        }
+    }
+}
+
+#[test]
+fn status_receipt_lifecycle_preserves_replays_but_clears_context_loss() {
+    for (account, character, preserve) in [
+        (0, 7, true),
+        (1, 7, true),
+        (2, 7, false),
+        (0, 8, false),
+        (1, 0, false),
+    ] {
+        let mut state = status_receipt_state();
+        state.received_self_server_status = Some(0);
+        state.apply_event(&AgentEvent::Connected {
+            account_id: account,
+            char_id: character,
+            character: "Self".into(),
+            zone_id: 100,
+        });
+        assert_eq!(state.received_self_server_status, preserve.then_some(0));
+    }
+    let mut state = status_receipt_state();
+    state.account_id = None;
+    state.received_self_server_status = Some(0);
+    state.apply_event(&AgentEvent::Connected {
+        account_id: 1,
+        char_id: 7,
+        character: "Self".into(),
+        zone_id: 100,
+    });
+    assert_eq!(state.received_self_server_status, Some(0));
+    for from in [Stage::MapBootstrap, Stage::Zoning, Stage::InZone] {
+        for to in [
+            Stage::Idle,
+            Stage::Authenticating,
+            Stage::LobbyHandshake,
+            Stage::Disconnected,
+            Stage::MapBootstrap,
+            Stage::Zoning,
+            Stage::InZone,
+        ] {
+            let mut state = status_receipt_state();
+            state.stage = from;
+            state.received_self_server_status = Some(0);
+            state.apply_event(&AgentEvent::StageChanged { stage: to });
+            let preserve = to == Stage::InZone
+                || (from == to && matches!(to, Stage::MapBootstrap | Stage::Zoning));
+            assert_eq!(
+                state.received_self_server_status,
+                preserve.then_some(0),
+                "{from:?} -> {to:?}"
+            );
+        }
+    }
+    for event in [
+        AgentEvent::ZoneChanged {
+            from: Some(100),
+            to: 101,
+            myroom: None,
+            mog_zone_flag: false,
+        },
+        AgentEvent::EntityRemoved { id: 7 },
+        AgentEvent::Disconnected {
+            reason: "fixture".into(),
+        },
+    ] {
+        let mut state = status_receipt_state();
+        state.received_self_server_status = Some(0);
+        assert!(!state.self_vitals_ready && state.entities.is_empty());
+        assert!(state.apply_event(&event));
+        assert_eq!(state.received_self_server_status, None);
+    }
+    let mut state = status_receipt_state();
+    state.received_self_server_status = Some(0);
+    state.apply_event(&AgentEvent::EntityRemoved { id: 8 });
+    assert_eq!(state.received_self_server_status, Some(0));
+}
+
+#[test]
+fn status_receipt_legacy_state_json_defaults_unknown() {
+    let mut json = serde_json::to_value(status_receipt_state()).unwrap();
+    json.as_object_mut()
+        .unwrap()
+        .remove("received_self_server_status");
+    let state: SessionState = serde_json::from_value(json).unwrap();
+    assert_eq!(state.received_self_server_status, None);
+}
+
+#[test]
+fn derived_attack_status_does_not_create_or_overwrite_genuine_receipt() {
+    for receipt in [None, Some(0)] {
+        let mut state = status_receipt_state();
+        state.received_self_server_status = receipt;
+        state.apply_event(&AgentEvent::ReactorGoalChanged {
+            goal: ReactorGoalSnapshot::Engaging {
+                target_id: 99,
+                attack_issued: true,
+            },
+        });
+        assert!(state.apply_event(&AgentEvent::TargetChanged {
+            target_id: Some(99)
+        }));
+        assert_eq!(
+            state.self_server_status,
+            ffxi_proto::decode::animation::ATTACK
+        );
+        assert_eq!(state.received_self_server_status, receipt);
+    }
+}
+
+#[test]
+fn repeated_inactive_stage_still_clears_status_receipt() {
+    for stage in [
+        Stage::Idle,
+        Stage::Authenticating,
+        Stage::LobbyHandshake,
+        Stage::Disconnected,
+    ] {
+        let mut state = status_receipt_state();
+        state.stage = stage;
+        state.diagnostics.stage = Some(stage);
+        state.received_self_server_status = Some(0);
+        assert!(state.apply_event(&AgentEvent::StageChanged { stage }));
+        assert_eq!(state.received_self_server_status, None);
+        assert!(!state.apply_event(&AgentEvent::StageChanged { stage }));
+    }
+}

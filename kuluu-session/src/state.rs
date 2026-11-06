@@ -607,13 +607,14 @@ pub struct SessionState {
     #[serde(default)]
     pub self_fishing: Option<SelfFishing>,
 
-    /// The server's animation byte for self. 0x037 CHAR_STATUS carries it
-    /// directly; the engage edge arrives as the 0x058 battle-target push, because
-    /// the server never sends its own 0x0E update (zone_entities.cpp
-    /// UpdateEntityPacket skips the entity's own player). Authority for our own
-    /// combat stance and rest state.
+    /// Legacy presentation status, updated by server receipts, target changes, and local mount cues.
     #[serde(default)]
     pub self_server_status: u8,
+
+    /// Last genuine self 0x037 status in the current actor and zone receipt scope.
+    /// None is unknown. This receipt does not establish current battle permission or freshness.
+    #[serde(default)]
+    pub received_self_server_status: Option<u8>,
 
     /// 0x037's `mount_id`, paired with `self_server_status`: which mount we are on,
     /// while that byte says we are on one at all.
@@ -1721,6 +1722,7 @@ impl SessionState {
                         .is_some_and(|previous| previous != 0 && previous != *account_id);
                 if !same_character || replaced_account {
                     self.clear_learned_receipts();
+                    self.received_self_server_status = None;
                 }
                 // Same-character snapshot notifications use account zero and preserve known ownership.
                 self.account_id = if same_character && *account_id == 0 {
@@ -1741,6 +1743,16 @@ impl SessionState {
                         | Stage::LobbyHandshake
                         | Stage::Disconnected
                 ) && self.clear_learned_receipts();
+                let clears_status = matches!(
+                    stage,
+                    Stage::Idle
+                        | Stage::Authenticating
+                        | Stage::LobbyHandshake
+                        | Stage::Disconnected
+                ) || (self.stage != *stage
+                    && matches!(stage, Stage::MapBootstrap | Stage::Zoning));
+                let status_cleared =
+                    clears_status && self.received_self_server_status.take().is_some();
                 // Bootstrap attributes can precede InZone; repeated stage notifications preserve their readiness.
                 let clears_vitals = !matches!(stage, Stage::InZone)
                     && (self.stage != *stage
@@ -1748,6 +1760,7 @@ impl SessionState {
                 let changed = self.stage != *stage
                     || self.diagnostics.stage != Some(*stage)
                     || learned_cleared
+                    || status_cleared
                     || (clears_vitals && self.self_vitals_ready);
                 if clears_vitals {
                     self.self_vitals_ready = false;
@@ -1807,6 +1820,7 @@ impl SessionState {
                 self.delivery_box = DeliveryBoxState::default();
                 self.self_casting = None;
                 self.self_server_status = 0;
+                self.received_self_server_status = None;
                 self.cs_mount_armed = false;
                 self.clear_zone_scoped_interactions();
 
@@ -2054,9 +2068,11 @@ impl SessionState {
                 }
             }
             AgentEvent::EntityRemoved { id } => {
-                let readiness_changed = self.char_id == Some(*id) && self.self_vitals_ready;
+                let readiness_changed = self.char_id == Some(*id)
+                    && (self.self_vitals_ready || self.received_self_server_status.is_some());
                 if self.char_id == Some(*id) {
                     self.self_vitals_ready = false;
+                    self.received_self_server_status = None;
                 }
                 let before = self.entities.len();
                 self.entities.retain(|e| e.id != *id);
@@ -2183,6 +2199,7 @@ impl SessionState {
                 let cleared = self.clear_zone_scoped_interactions();
                 let learned_cleared = self.clear_learned_receipts();
                 let changed = learned_cleared
+                    || self.received_self_server_status.is_some()
                     || self.self_vitals_ready
                     || self.stage != Stage::Disconnected
                     || self.diagnostics.stage != Some(Stage::Disconnected)
@@ -2195,6 +2212,7 @@ impl SessionState {
                     || self.mh_2f_unlocked.is_some()
                     || self.cs_mount_armed;
                 self.cs_mount_armed = false;
+                self.received_self_server_status = None;
                 self.self_vitals_ready = false;
                 self.storage_access = None;
                 self.mh_2f_unlocked = None;
@@ -2855,11 +2873,22 @@ impl SessionState {
                 changed
             }
             AgentEvent::SelfServerStatus { status, mount_id } => {
+                let scoped = self.char_id.is_some_and(|id| id != 0)
+                    && matches!(
+                        self.stage,
+                        Stage::MapBootstrap | Stage::Zoning | Stage::InZone
+                    );
+                let receipt_changed = scoped && self.received_self_server_status != Some(*status);
+                if scoped {
+                    self.received_self_server_status = Some(*status);
+                }
                 if self.cs_mount_armed && !ffxi_proto::decode::animation::is_mounted(*status) {
-                    return false;
+                    return receipt_changed;
                 }
                 self.cs_mount_armed = false;
-                let changed = self.self_server_status != *status || self.self_mount_id != *mount_id;
+                let changed = receipt_changed
+                    || self.self_server_status != *status
+                    || self.self_mount_id != *mount_id;
                 self.self_server_status = *status;
                 self.self_mount_id = *mount_id;
                 changed

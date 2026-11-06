@@ -1,0 +1,233 @@
+{
+  "bead": "kuluu-next-zdd.29.1.2",
+  "kind": "Native host receipt prerequisite; no reference-dependent policy change",
+  "contract": {
+    "field": "received_self_server_status: Option<u8>",
+    "source": "Genuine self CharStatus-derived SelfServerStatus event with bound nonzero actor and active map stage",
+    "unknown": "No genuine byte received in actor/zone receipt scope",
+    "presentation": "Legacy derived self_server_status and mount guard remain separate",
+    "not_claimed": [
+      "Current battle permission or action freshness",
+      "Weapon-skill admission or category parity",
+      "Original readiness equivalence",
+      "Live relay snapshot inspection"
+    ]
+  },
+  "implementation": {
+    "owner": "Pure SessionState reducer and wire_translate/SceneSnapshot. Existing native bridge owns integration; no new command or UI owner.",
+    "protocol_version": 55,
+    "json_legacy": "Missing field defaults to None",
+    "postcard": "Appended positional field; matching rebuilt consumers required"
+  },
+  "checks": {
+    "cp1": "artifacts/received-status-20261106/checkpoint-1.json",
+    "tests": {
+      "native": 985,
+      "renderer": 2009,
+      "session": 703,
+      "snapshot": 26,
+      "renderer_ignored": 14,
+      "session_ignored": 1,
+      "failed": 0
+    },
+    "cp2": "artifacts/received-status-20261106/checkpoint-2.json",
+    "cp2_difference": "Excluded incidental formatting and import reorder only; production behavior unchanged.",
+    "production_clippy": "Passed in isolated source snapshot",
+    "build": {
+      "result": "passed",
+      "log": "artifacts/received-status-20261106/check-logs/received-status-cp2-build.log",
+      "binary_sha256": "49b384b1809387669891c3293a3812d21419d750790075085fedc87c837b6737"
+    },
+    "native_live": {
+      "root": "artifacts/received-status-20261106/native-received-status-v1",
+      "pid": 89660,
+      "steps": 13,
+      "errors": 0,
+      "raw_self_status_events": [
+        {
+          "type": "self_server_status",
+          "status": 0,
+          "mount_id": 0,
+          "at": 5.757966040982865
+        },
+        {
+          "type": "self_server_status",
+          "status": 0,
+          "mount_id": 0,
+          "at": 6.260743832972366
+        }
+      ],
+      "inspected": [
+        "00-readability-world",
+        "03-root-initial",
+        "05-abilities-selected-corrected",
+        "06-abilities-list",
+        "09-root-reopened",
+        "10-magic-selected",
+        "11-magic-list",
+        "12-magic-parent",
+        "13-world"
+      ],
+      "result": "Original native flat Mighty Strikes list and empty Magic list preserved; cancel returns parent/World; receipt implementation changes no UI or command policy.",
+      "harness_correction": "Step04 used unsupported ArrowDown names and left Status selected. Preserved frame proves no navigation. Step05 used documented Down keys and selected Abilities before Enter. This is a harness input correction, not a native product failure.",
+      "commands": "Existing successful c2s_action write diagnostics contain only startup SendResRdy20. No ability/spell/attack action submitted.",
+      "snapshot_scope": "Raw genuine source events are live proof. Optional reducer value, adapter, dirty publication and codec/version55 are unit proof; no live relay DTO inspection.",
+      "exit_code": 0,
+      "exact_pid_absent": true,
+      "account_offline": true,
+      "restoration": "All31 DB scopes and38 USER content/mode/mtime/atime exactly restored; cleanup complete/errors[]."
+    }
+  },
+  "review": {
+    "root": "Corrected missing SessionState declaration and misplaced codec test before checks. Reviewed all changed comments and scoped diff.",
+    "independent": "Read-only six-file review found no remaining concrete defect."
+  },
+  "schema_version": 1,
+  "status": "Native host receipt prerequisite verified; reference-derived WS policy and category acceptance remain open.",
+  "evidence": [
+    {
+      "path": "artifacts/received-status-20261106/checkpoint-1.json",
+      "sha256": "bb3ccf06240a8ee52a6a202b12a21a97cb1f5411bbb4246022c214fee9740dc5"
+    },
+    {
+      "path": "artifacts/received-status-20261106/checkpoint-2.json",
+      "sha256": "224aa258df78204fedcc302f94090f067a0f252a1c508b3fc8d8d0c6007af383"
+    },
+    {
+      "path": "artifacts/received-status-20261106/check-logs/received-status-cp1-tests.log",
+      "sha256": "d50034db28b78938db6da8da46ed48d2fce8fba4b0fef2b0087d01765bd6fdca"
+    },
+    {
+      "path": "artifacts/received-status-20261106/check-logs/received-status-cp2-build.log",
+      "sha256": "a6990623f780b57f0ab71f03a1a9186e9f00e31e8b3bac3cc9d971587e555465"
+    },
+    {
+      "path": "artifacts/received-status-20261106/check-logs/received-status-cp2-clippy.log",
+      "sha256": "f850656a8f20c8b9eebc4cae33f6cd2d3330abc9f0cb246efede3a6cb2e1759f"
+    },
+    {
+      "path": "artifacts/received-status-20261106/check-logs/received-status-cp2-private-clippy.log",
+      "sha256": "37230e6785dea0c310a47e3073b756538fcb9e253edc2c22ded5ec8202d10c1f"
+    },
+    {
+      "path": "artifacts/received-status-20261106/native-received-status-v1/harness/freeze-received-status.py",
+      "sha256": "d9b67e373012d6f8ea5682573e4ee1d332b4268f2669eefa12cb9a13ffcbc601"
+    },
+    {
+      "path": "artifacts/received-status-20261106/native-received-status-v1/harness/received-status-v1-driver.py",
+      "sha256": "66c03dfa557973ca6ab384b94a2afc2760955f516b28cd01a4e245add183d156"
+    },
+    {
+      "path": "artifacts/received-status-20261106/native-received-status-v1/harness/received-status-v1-native-steps.jsonl",
+      "sha256": "d899937e8239eddc6f98319ad17ab0feccd90e2e57d36b7dce7cf2c32770d34d"
+    },
+    {
+      "path": "artifacts/received-status-20261106/native-received-status-v1/harness/received-status-v1-run.py",
+      "sha256": "2ef17fc50f98d60505ce0e6eac9176f099f640b4221af00b6149f20adc647c05"
+    },
+    {
+      "path": "artifacts/received-status-20261106/native-received-status-v1/provenance.json",
+      "sha256": "80f9f9ef061255a9e28f0d07da63241bf8159be334c2b81a92017a3c64a7d53b"
+    },
+    {
+      "path": "artifacts/received-status-20261106/native-received-status-v1/steps.json",
+      "sha256": "abff4fdc4a0635d93bba53c856cbb2d69b511486bc41b3470f89f8277faa6b11"
+    },
+    {
+      "path": "artifacts/received-status-20261106/native-received-status-v1/events.json",
+      "sha256": "76923f73a5e0a6a69f2a1594df327a8a2eef8611b4a338c48fcfd49e3d33dc8f"
+    },
+    {
+      "path": "artifacts/received-status-20261106/native-received-status-v1/requests.jsonl",
+      "sha256": "e0f77f4d6c96dfdd9cfea310d6ed03716c5edb5c6c8e799e6475ea86b708cfce"
+    },
+    {
+      "path": "artifacts/received-status-20261106/native-received-status-v1/fixture.json",
+      "sha256": "2cd91e12eff757548917f107bdde620503772f694b137107c26e3ec8065841c9"
+    },
+    {
+      "path": "artifacts/received-status-20261106/native-received-status-v1/effective-graphics.json",
+      "sha256": "ab6ae6a3f31f5c1b46af9e709da0fc3ee65c506e9a3764f735c2de255525e27d"
+    },
+    {
+      "path": "artifacts/received-status-20261106/native-received-status-v1/cleanup.json",
+      "sha256": "c17b0507e828cd02bf0eb2417e7b00301446f18a18125131d4fd888b17dd639e"
+    },
+    {
+      "path": "artifacts/received-status-20261106/native-received-status-v1/client.log",
+      "sha256": "60475ecf279fa7cbd17d0912beddf578a9d455d30c4f07afa2395599ddc5bead"
+    },
+    {
+      "path": "artifacts/received-status-20261106/native-received-status-v1/all-character-before.json",
+      "sha256": "9cccbd648cb6d2795d8d2287a98278b43fac40cfab77edcd240ed9779e4edc81"
+    },
+    {
+      "path": "artifacts/received-status-20261106/native-received-status-v1/all-character-after.json",
+      "sha256": "5021334964b9558351059adea292f496d690bff8bd3982edbc862db5dc766275"
+    },
+    {
+      "path": "artifacts/received-status-20261106/native-received-status-v1/all-character-restored.json",
+      "sha256": "ebb78dfdf5ec4f66b9efcd6b8dd22a9b409d5a18e810334ec0f7145f543eab90"
+    },
+    {
+      "path": "artifacts/received-status-20261106/native-received-status-v1/user-manifest.json",
+      "sha256": "0e8b776a696e69783d323469270ba3b09527a15805bf0bcc2592f6ab7b4735bf"
+    },
+    {
+      "path": "artifacts/received-status-20261106/native-received-status-v1/user-after.json",
+      "sha256": "3d5bc37da131406b7da026311e732ccb11784711e17bd8a4b309ee42204d4ce2"
+    },
+    {
+      "path": "artifacts/received-status-20261106/native-received-status-v1/00-readability-world.png",
+      "sha256": "606c87320b76ba881d3150661d78f2e548271e2567356bbc9a21a6db46130e0f"
+    },
+    {
+      "path": "artifacts/received-status-20261106/native-received-status-v1/01-neutral.png",
+      "sha256": "b6a43c7f8e2bee1a46efa298630ee7dfdbf18c4206ceb26a8a40a8556c60ef1f"
+    },
+    {
+      "path": "artifacts/received-status-20261106/native-received-status-v1/03-root-initial.png",
+      "sha256": "958890e7ba938dfd71b14cd70500cbbe7701c90b72d47c06d637a39ba3ef458a"
+    },
+    {
+      "path": "artifacts/received-status-20261106/native-received-status-v1/04-abilities-selected.png",
+      "sha256": "3412d361a6145de296dddb6846054cea4629443cbb3604a7535c7380ba503bd4"
+    },
+    {
+      "path": "artifacts/received-status-20261106/native-received-status-v1/05-abilities-selected-corrected.png",
+      "sha256": "7b8170c20a371f1a1e7c09d82785fc8045da07498177c422a059e9e192803689"
+    },
+    {
+      "path": "artifacts/received-status-20261106/native-received-status-v1/06-abilities-list.png",
+      "sha256": "8be952883b063b6f4efc55324d7ab415765c752e6c60a56d459b124297cefcb8"
+    },
+    {
+      "path": "artifacts/received-status-20261106/native-received-status-v1/07-abilities-parent.png",
+      "sha256": "fb4c35339117d2d7a25fc92c83ea4939318fcc99a8d607dedaa97a38f8a11510"
+    },
+    {
+      "path": "artifacts/received-status-20261106/native-received-status-v1/08-world.png",
+      "sha256": "1957f2df9b0899df5a874ef5b364eccdc38953df2a4c2581c7624edf0c7c842f"
+    },
+    {
+      "path": "artifacts/received-status-20261106/native-received-status-v1/09-root-reopened.png",
+      "sha256": "886daad5a82036e91050b904752921748d1d8ca080019163c01b971b1ece5bf4"
+    },
+    {
+      "path": "artifacts/received-status-20261106/native-received-status-v1/10-magic-selected.png",
+      "sha256": "f944aa97b77a27fe2cf3e0752bbdf953071dd88328427ff48e62165691601476"
+    },
+    {
+      "path": "artifacts/received-status-20261106/native-received-status-v1/11-magic-list.png",
+      "sha256": "39c83b4ba8934d5cc6fd53c33a90c34e1a7cf764b26ede94461ad70a6f9a7ad4"
+    },
+    {
+      "path": "artifacts/received-status-20261106/native-received-status-v1/12-magic-parent.png",
+      "sha256": "7a933cf2bb1f18f696925784075564052e6d34b4ae6e2eef5a07ad832ce31ad4"
+    },
+    {
+      "path": "artifacts/received-status-20261106/native-received-status-v1/13-world.png",
+      "sha256": "f79043c12b6efbe0652d327a0cd38be2fad2da9559f894c3eba06d611609e4f6"
+    }
+  ]
+}

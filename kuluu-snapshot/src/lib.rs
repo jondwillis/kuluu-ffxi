@@ -122,7 +122,8 @@ use serde::{Deserialize, Serialize};
 // v52: SceneSnapshot.storage_access separates observed display capacities and storage access facts.
 // v53: SceneSnapshot.self_vitals_ready distinguishes authoritative self vitals from roster placeholders.
 // v54: Learned-data receipt qualifiers and optional acquired traits.
-pub const PROTOCOL_VERSION: u32 = 54;
+// v55: Optional genuine self status receipt, separate from legacy presentation status.
+pub const PROTOCOL_VERSION: u32 = 55;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1043,10 +1044,7 @@ pub struct SceneSnapshot {
     #[serde(default)]
     pub self_fishing: Option<SelfFishing>,
 
-    /// The server's animation byte for self, from 0x037 CHAR_STATUS
-    /// (`vendor/server/src/map/packets/char_status.cpp CCharStatusPacket::CCharStatusPacket` — `PChar->animation`).
-    /// Authoritative for the rest stance: CHAR_PC carries `Entity::animation` for
-    /// other players, but self's own state only arrives here.
+    /// Legacy presentation status, including derived target and local mount updates.
     #[serde(default)]
     pub self_server_status: u8,
 
@@ -1147,6 +1145,11 @@ pub struct SceneSnapshot {
     /// None is unknown; Some(empty) is a received empty bitmap, without trait name or eligibility policy.
     #[serde(default)]
     pub job_traits_known: Option<Vec<u16>>,
+
+    /// Last genuine self 0x037 status in the current actor and zone receipt scope.
+    /// None is unknown. A received byte does not establish current battle permission or freshness.
+    #[serde(default)]
+    pub received_self_server_status: Option<u8>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -2415,6 +2418,7 @@ mod tests {
             spells_known_received: false,
             command_data_received: false,
             job_traits_known: None,
+            received_self_server_status: None,
             diagnostics: Diagnostics {
                 stage: Some(Stage::InZone),
                 blowfish_status: Some(BlowfishStatus::Accepted),
@@ -2688,7 +2692,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 54;
+        const VERSION: u32 = 55;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -3134,6 +3138,7 @@ mod tests {
             "spells_known_received",
             "command_data_received",
             "job_traits_known",
+            "received_self_server_status",
         ];
         want.sort();
         assert_eq!(got, want, "SceneSnapshot fields changed: additive-only, update this pin deliberately and rebuild relay consumers together");
@@ -3284,11 +3289,11 @@ mod tests {
             assert_eq!(old_json.weaponskills_known, [32]);
         }
         let bytes = postcard::to_allocvec(&SceneSnapshot::default()).unwrap();
-        assert_eq!(&bytes[bytes.len() - 3..], &[0, 0, 0]);
-        assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 3]).is_err());
+        assert_eq!(&bytes[bytes.len() - 4..], &[0, 0, 0, 0]);
+        assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 4]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     /// Postcard is positional, not self-describing: field ORDER and TYPES are
     /// the wire format. Any reorder/retype (and any append) changes these
@@ -3319,6 +3324,29 @@ mod tests {
             speed::anim_rate_scale(1) > 0.0 && speed::anim_rate_scale(0) == 1.0,
             "a nonzero base keeps a positive scale"
         );
+    }
+    #[test]
+    fn genuine_status_receipt_json_defaults_and_current_binary_round_trip() {
+        for receipt in [None, Some(0), Some(1)] {
+            let snapshot = SceneSnapshot {
+                received_self_server_status: receipt,
+                ..Default::default()
+            };
+            let bytes = postcard::to_allocvec(&snapshot).unwrap();
+            let decoded: SceneSnapshot = postcard::from_bytes(&bytes).unwrap();
+            assert_eq!(decoded.received_self_server_status, receipt);
+            let mut json = serde_json::to_value(&snapshot).unwrap();
+            let current: SceneSnapshot = serde_json::from_value(json.clone()).unwrap();
+            assert_eq!(current.received_self_server_status, receipt);
+            json.as_object_mut()
+                .unwrap()
+                .remove("received_self_server_status");
+            let legacy: SceneSnapshot = serde_json::from_value(json).unwrap();
+            assert_eq!(legacy.received_self_server_status, None);
+        }
+        let bytes = postcard::to_allocvec(&SceneSnapshot::default()).unwrap();
+        assert_eq!(bytes.last(), Some(&0));
+        assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 1]).is_err());
     }
 }
 

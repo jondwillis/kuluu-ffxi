@@ -5663,10 +5663,13 @@ pub async fn run_event_folder(
         let changes_tx = &changes_tx;
         state_tx.send_if_modified(|s| {
             let vitals_ready = s.self_vitals_ready;
+            let status_receipt = s.received_self_server_status;
             let changed = s.apply_event(&event);
             if changed {
-                // Self removal can clear readiness, which an entity delta cannot represent.
-                let other_changed = !entity_only || vitals_ready != s.self_vitals_ready;
+                // Self removal can clear scalar receipts and readiness, which an entity delta cannot represent.
+                let other_changed = !entity_only
+                    || vitals_ready != s.self_vitals_ready
+                    || status_receipt != s.received_self_server_status;
                 let (upserts, removals) = s.take_pending_entities();
                 if !upserts.is_empty() || !removals.is_empty() || other_changed {
                     let _ = changes_tx.send(crate::state::EntityChanges {

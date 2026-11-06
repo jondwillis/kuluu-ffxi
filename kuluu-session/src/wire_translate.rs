@@ -75,6 +75,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         spells_known_received: s.spells_known_received,
         command_data_received: s.command_data_received,
         job_traits_known: s.job_traits_known.clone(),
+        received_self_server_status: s.received_self_server_status,
         key_items: s.key_items.clone(),
         key_items_seen: s.key_items_seen.clone(),
         job_levels: s
@@ -2134,5 +2135,19 @@ mod tests {
         assert!(!legacy.command_data_received);
         assert_eq!(legacy.job_traits_known, None);
         assert_eq!(legacy.weaponskills_known, [16]);
+    }
+
+    #[test]
+    fn genuine_status_receipt_is_projected_without_display_inference() {
+        for receipt in [None, Some(0), Some(1)] {
+            let state = crate::state::SessionState {
+                self_server_status: 5,
+                received_self_server_status: receipt,
+                ..Default::default()
+            };
+            let snapshot = state_to_snapshot(&state);
+            assert_eq!(snapshot.received_self_server_status, receipt);
+            assert_eq!(snapshot.self_server_status, 5);
+        }
     }
 }
