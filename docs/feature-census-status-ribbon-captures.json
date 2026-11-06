@@ -1,0 +1,154 @@
+{
+  "batch": "O15 retained status ribbon captures",
+  "implementation_bead": "kuluu-next-7m8.9.15",
+  "scope": "Two single-effect self trials on Readability, WAR1, Northern San d’Oria. Both used the baseline profile at 1280 by 720.",
+  "october_x_potion": {
+    "build": {
+      "original_game": "30261006_0",
+      "original_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "reference_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+      "identity": {
+        "path": "artifacts/feature-census-o12/identity.json",
+        "sha256": "03551b42cb0f4f35a3128b3daf71327a1fe94db5800cd7ec6c87737a0b75431f"
+      },
+      "settings": {
+        "path": "artifacts/feature-census-o12/effective-settings.json",
+        "sha256": "c2aa374a7ee7e88f295fd23e789fbafd0a5155d3613529879a42ff7a2a7f39ad"
+      }
+    },
+    "frames": [
+      {
+        "request": 144,
+        "capture_serial": 146,
+        "path": "artifacts/feature-census-o12/dense/x-potion/144.xif",
+        "sha256": "c3c030a4e6b98fc9c07bb4866de30bad9d4fadbfda1955133ea2720fab6aa4fb"
+      },
+      {
+        "request": 145,
+        "capture_serial": 147,
+        "path": "artifacts/feature-census-o12/dense/x-potion/145.xif",
+        "sha256": "77a664f800bc7bde59364143f9c47ed61a840e24a8a8fa4daaeade9447283b45"
+      },
+      {
+        "request": 154,
+        "capture_serial": 156,
+        "path": "artifacts/feature-census-o12/dense/x-potion/154.xif",
+        "sha256": "32479b1be820386d2f2aff04fe152645def76f59a1c3512a93af78f8700e79c6"
+      },
+      {
+        "request": 168,
+        "capture_serial": 170,
+        "path": "artifacts/feature-census-o12/dense/x-potion/168.xif",
+        "sha256": "7e50b6ca6e89599134299f775dd5d6978802f5fcb91d6b8ea8c0b2a527a5c74f"
+      },
+      {
+        "request": 240,
+        "capture_serial": 242,
+        "path": "artifacts/feature-census-o12/dense/x-potion/240.xif",
+        "sha256": "3c05b3e90a600b4a497efac320486226d46f0283ea127b4982801d7e94bb2a5c"
+      }
+    ],
+    "before": {
+      "path": "artifacts/feature-census-o12/pre-use.png",
+      "sha256": "b41ab5c05eb43ad9302d16101b7326db9bcc92c504509567557acb80afad60b8"
+    },
+    "after": {
+      "path": "artifacts/feature-census-o12/post-use.png",
+      "sha256": "7b6d553e23a68a8d0a7ad91ecfae1b9661ce3bca04ad50d41e1558e7a5812e73"
+    },
+    "chat": {
+      "path": "artifacts/feature-census-o12/post-use.json",
+      "sha256": "059b8b5566cfdaec85d7552ff85a3079bf6f7cee68aad00b3346254742817f2a"
+    },
+    "burst": {
+      "path": "artifacts/feature-census-o12/dense/x-potion/index.json",
+      "sha256": "61ed7b28d4450159bd8bfd2ae443ca2f52a25a9c17c5ee84709cc1796b36ba97"
+    },
+    "observation": [
+      "Self-use of one X-Potion increased HP from 12 to 34.",
+      "Samples 1–144 lack the crossed-flask graphic. It appears at 145, pulses and persists through 240. The closing casting pane partially obscures it at 168–170.",
+      "The sampled graphic is red over a flask. The ordinary post-use capture shows its absence.",
+      "Chat sequences 6 and 7 report X-Potion use and recovery. Sequence 8 reports that Readability is no longer medicated."
+    ],
+    "identity_check": {
+      "resources": "docs/feature-census-status-effects.json",
+      "match_source": {
+        "path": "artifacts/feature-census-o15-desk/match.py",
+        "sha256": "067a0a3417d6ceba2f63e515efb47d83be95bdd5f8616885c86f42bc55ac5376"
+      },
+      "method": "Compared the sample 240 red-pixel mask against every distinct English status bitmap. Tested 23–25 pixel square resizes and nearby integer origins.",
+      "strongest_fit": {
+        "x": 144,
+        "y": 50,
+        "width": 24,
+        "height": 24,
+        "red_mask_intersection_over_union": 0.912,
+        "slots": [
+          155,
+          159
+        ]
+      },
+      "next_distinct_graphic": {
+        "slot": 177,
+        "red_mask_intersection_over_union": 0.763
+      },
+      "interpretation": "Slots 155 and 159 share the same art. The later medicated expiry message identifies medicine in this trial. No packet-level ID was retained."
+    },
+    "limits": "Bright samples showed no legible countdown beneath this icon. Expiry falls between the dense burst and the later screenshot. Neither exact duration nor a general timer rule was measured."
+  },
+  "september_mighty_strikes": {
+    "build": {
+      "original_dll_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+      "reference_executable_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+      "identity": {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/identity.json",
+        "sha256": "d9e26055bab982aacc71068dac741c6e0fd4204757d3a1934ab7130833bae2bb"
+      },
+      "settings": {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/effective-settings.json",
+        "sha256": "9cfefc2d98f40d25110f03f00e0d0f8f5503a9363396c5ed956a49015f82bf01"
+      }
+    },
+    "captures": {
+      "06-target-again": {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/06-target-again.png",
+        "sha256": "777732e638f11e181f81e72b70e0ef3f307376b1a7a08b7f274d3f2fb4853512"
+      },
+      "07-activate": {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/07-activate.png",
+        "sha256": "0bb6360cb97aeebd6a7d663feb2b0fc1a80e64acebdcefbd55c496cf15126985"
+      },
+      "09-recast": {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/09-recast.png",
+        "sha256": "ca0c1117fdf1c86ffd3abdefe9d7ab28e19b1517dcdd16c6e4da08d7c4aa5003"
+      }
+    },
+    "packet_traces": {
+      "after-first": {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/after-first-trace.json",
+        "sha256": "f78e78f0a1782b28d9a67cef45c27b02f1bbc3d39f7fb9576bb7c68fdd74647c"
+      },
+      "post-activation": {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/post-activation-trace.json",
+        "sha256": "50697aaecb96d40dc9dda3449fcab763e8748ae1ee03f886c11299f8135ada7c"
+      },
+      "after-refusal": {
+        "path": "artifacts/gameplay-breadth-20261105/G10-reference/after-refusal-trace.json",
+        "sha256": "e5bf01d7447555b3ec4439a2c0f39961663d0c903baeeaf8ae7cbef37363aad4"
+      }
+    },
+    "observation": [
+      "Activation shows a purple SP icon and white numeric countdown under the help bar. Later chat reports Mighty Strikes wearing off while the ability remains on recast.",
+      "The first trace ends at frame 745 with 63 outgoing movement updates.",
+      "At frame 1313 two inbound 0x37 records each contain 44 followed by 31 empty effect bytes. At frame 2621 both records contain 32 empty effect bytes."
+    ],
+    "limits": "The trace and screenshots identify effect 44. The retained 0x63 records lack payload bytes. No exact expiry countdown or October Mighty Strikes behavior was measured."
+  },
+  "comparison": "Require the correct icon and presence transitions for each fixture. Establish timer settings and matched remaining time before comparing labels or cadence.",
+  "cross_links": [
+    "docs/feature-census-status-effects.json",
+    "docs/casting-time-x-potion-observations.json",
+    "docs/mighty-strikes-menu-observations.json",
+    "docs/feature-census-october-config-effects.json"
+  ]
+}

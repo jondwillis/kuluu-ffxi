@@ -214,7 +214,8 @@
       "command_candidates": [
         "command.autotarget",
         "command.mutebgm",
-        "command.mutese"
+        "command.mutese",
+        "command.statustimer"
       ],
       "observed_input_examples": [
         "menu.20-config-highlight",
@@ -387,7 +388,6 @@
     "command.stagger",
     "command.stare",
     "command.statusparty",
-    "command.statustimer",
     "command.sulk",
     "command.surprised",
     "command.target",
@@ -430,8 +430,8 @@
   ],
   "counts": {
     "root_context_entries": 25,
-    "command_groups_with_family_lead": 73,
-    "command_groups_without_family_lead": 136,
+    "command_groups_with_family_lead": 74,
+    "command_groups_without_family_lead": 135,
     "input_rows_tied_to_specific_root": 32,
     "other_input_rows": 13
   },
@@ -483,7 +483,9 @@
     "docs/direct-command-native-comparison.json",
     "docs/feature-census-october-phrase-picker.json",
     "docs/direct-map-verification.json",
-    "docs/feature-census-october-level-up.json"
+    "docs/feature-census-october-level-up.json",
+    "docs/feature-census-october-status-timer.json",
+    "docs/feature-census-status-ribbon-captures.json"
   ],
   "discovery_registers": [
     "docs/feature-census-menu-data.json",
@@ -695,7 +697,9 @@
         "docs/feature-census-october-trust.json",
         "docs/feature-census-ability-names.json",
         "docs/combat-vitals-observations.json",
-        "docs/feature-census-status-effects.json"
+        "docs/feature-census-status-effects.json",
+        "docs/feature-census-october-status-timer.json",
+        "docs/feature-census-status-ribbon-captures.json"
       ],
       "example_open_gate": "Observe offensive casting, weapon skills and explicit disengagement."
     },

@@ -1,0 +1,361 @@
+{
+  "batch": "O15 October status timer",
+  "observation_bead": "kuluu-next-f6s0.13",
+  "implementation_bead": "kuluu-next-7m8.9.15.1",
+  "coordination_bead": "kuluu-next-kie1",
+  "cleanup_verification": {"file": "cleanup-verification.json", "sha256": "f651b5a411ea1794946f5fd21a2135b1083efd3e1aea80145ba4484fcdffbd0b"},
+  "scenario": "Readability, WAR1, Northern San d’Oria, activates Mighty Strikes once. The same effect spans ON, OFF, repeated OFF, restored ON and natural expiry.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2",
+    "settings_directory": "build/reference-october/build/milestone-evidence/baseline-runtime",
+    "char_id": 6,
+    "account_id": 1003,
+    "control_port": 54379,
+    "pid": 71553,
+    "driver": "survey-01a1a8eb; sole control driver"
+  },
+  "evidence_root": "artifacts/feature-census-o15",
+  "identity_sha256": "1e3fffd324bc263f393e659ae60ec890dbda404dca93afa39dfdfbb4350dbff4",
+  "profile_sha256": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48",
+  "effective_settings_sha256": "6ac3bcf0772c8433876949d7eb0c70d018718b16b45a4979892f863d8162171e",
+  "reproduction": [
+    "Focus Config > Misc. 3 > Status Icons > Timer Display. Confirm the red underline beneath ON. Exit to the field.",
+    "Use /ja \"Mighty Strikes\" <me>. Observe the purple SP icon and white number at its lower edge.",
+    "While the effect persists, submit /statustimer off twice. Then submit /statustimer on. Capture the ribbon after each command.",
+    "Wait for natural expiry. Submit /statustimer with no argument. Reopen Timer Display, select ON and press Enter. Check the settled underline."
+  ],
+  "sample_columns": [
+    "capture",
+    "SP_icon_visible",
+    "legible_number"
+  ],
+  "rendered_samples": [
+    [
+      "neutral",
+      false,
+      null
+    ],
+    [
+      "activate",
+      false,
+      null
+    ],
+    [
+      "on-first",
+      true,
+      42
+    ],
+    [
+      "on-second",
+      true,
+      40
+    ],
+    [
+      "off-command",
+      true,
+      null
+    ],
+    [
+      "off-stable",
+      true,
+      null
+    ],
+    [
+      "off-again",
+      true,
+      null
+    ],
+    [
+      "off-repeat",
+      true,
+      null
+    ],
+    [
+      "on-command",
+      true,
+      34
+    ],
+    [
+      "on-restored",
+      true,
+      32
+    ],
+    [
+      "expiry-00",
+      true,
+      29
+    ],
+    [
+      "expiry-01",
+      true,
+      27
+    ],
+    [
+      "expiry-02",
+      true,
+      24
+    ],
+    [
+      "expiry-03",
+      true,
+      22
+    ],
+    [
+      "expiry-04",
+      true,
+      19
+    ],
+    [
+      "expiry-05",
+      true,
+      17
+    ],
+    [
+      "expiry-06",
+      true,
+      15
+    ],
+    [
+      "expiry-07",
+      true,
+      14
+    ],
+    [
+      "expiry-08",
+      true,
+      12
+    ],
+    [
+      "expiry-09",
+      true,
+      10
+    ],
+    [
+      "expiry-10",
+      true,
+      7
+    ],
+    [
+      "expiry-11",
+      true,
+      null
+    ],
+    [
+      "expiry-12",
+      true,
+      null
+    ],
+    [
+      "expiry-13",
+      true,
+      null
+    ],
+    [
+      "expiry-14",
+      false,
+      null
+    ]
+  ],
+  "sample_notes": [
+    "null means no legible number in that screenshot. The activation command frame still shows an empty ribbon.",
+    "The four OFF frames retain the icon without its number. The next ON frame shows 34 during the same activation.",
+    "The last three icon-positive samples show dim SP artwork with no legible number. The following sample shows an empty ribbon and expiry feedback."
+  ],
+  "normalized_chat": [
+    {
+      "first_sample": "on-first",
+      "seq": 6,
+      "text": "Readability uses Mighty Strikes."
+    },
+    {
+      "first_sample": "off-command",
+      "seq": 7,
+      "text": "Status icon timers are disabled."
+    },
+    {
+      "first_sample": "off-again",
+      "seq": 8,
+      "text": "Status icon timers are disabled."
+    },
+    {
+      "first_sample": "on-command",
+      "seq": 9,
+      "text": "Status icon timers are enabled."
+    },
+    {
+      "first_sample": "expiry-14",
+      "seq": 10,
+      "text": "Readability's Mighty Strikes effect wears off."
+    },
+    {
+      "first_sample": "toggle-default",
+      "seq": 11,
+      "text": "Status icon timers are disabled."
+    },
+    {
+      "first_sample": "confirm-on",
+      "seq": 12,
+      "text": "Status icon timers are enabled."
+    }
+  ],
+  "menu_state": [
+    {
+      "capture": "timer-row",
+      "cursor": "ON",
+      "red_underline": "ON"
+    },
+    {
+      "capture": "config-off",
+      "cursor": "ON",
+      "red_underline": "OFF"
+    },
+    {
+      "capture": "menu-restored-settled",
+      "cursor": "ON",
+      "red_underline": "ON"
+    }
+  ],
+  "menu_observation": "The no-argument command disabled timers from ON. Config subsequently showed its red underline under OFF while the gold cursor still highlighted ON. Enter restored ON.",
+  "runtime_versus_vocabulary": "The command manifest records /statustimer as vocabulary. This trial separately verifies explicit off, repeated off, explicit on and the no-argument ON-to-OFF transition.",
+  "limits": [
+    "The samples establish visible values and ordered changes. Sparse control captures leave the initial value, rounding, exact duration, flash cadence and final cutoff unresolved.",
+    "Crossing a sample boundary during collection limits timing precision. Command and capture timestamps are host observations.",
+    "Party effects, other jobs, input errors, OFF-to-ON bare-command toggling and persistence after restart remain untested here."
+  ],
+  "acceptance": [
+    "For the same timed effect, require a visible icon under both settings and a descending numeric label in the early ON samples.",
+    "Require the label to disappear on OFF and return on ON while the effect remains active. Check feedback for both OFF submissions.",
+    "Compare Config focus and committed value separately. Check natural disappearance against the effect expiry message."
+  ],
+  "related": [
+    "docs/feature-census-status-ribbon-captures.json",
+    "docs/feature-census-status-effects.json",
+    "docs/feature-census-october-config-effects.json",
+    "docs/feature-census-commands.json"
+  ],
+  "evidence": {
+    "timer-row": {
+      "png_sha256": "71f5f10a35385f61de9ab89590e953229c67caba7f1776691d940cd39d238656",
+      "json_sha256": "06184dd86335dfe3dc648a81830085470a00e653fa5de57023c15cc1669630ed"
+    },
+    "neutral": {
+      "png_sha256": "a1d7073d13230e3e7a6a0f967b3f1308a03ddf6f9b70b63522dd276e45475bb0",
+      "json_sha256": "cb58e600ee6e41f2574d7b44fa75697b3504f8af945edc75ba0397d9ec20ab1a"
+    },
+    "activate": {
+      "png_sha256": "ab8ca66ebf16bd37e120e09afcdef1825574644869bee6639117e941b8d801cf",
+      "json_sha256": "22cbcc55ef18d8e03aff116823928df1758ecc2e5f22781df8afe845e7622c91"
+    },
+    "on-first": {
+      "png_sha256": "738cfca2b72634fa59c5c8817e86fc2614715652ab6eb99d6d2fa466b19b0e26",
+      "json_sha256": "a0300aee7f11e502febf43d9ff8f9966a5f9fd74075c09351bf136b2b70d5fae"
+    },
+    "on-second": {
+      "png_sha256": "81aac6fc9813bc1d22e50dde9abce894beb83d6f953b06cdd9b23399ca5cef2d",
+      "json_sha256": "75a02cb67e44b3366199b403da1392b24303e74b8638ca89ccc4796392de08a5"
+    },
+    "off-command": {
+      "png_sha256": "36e0d96d4361276a5b5a1599df3403b5ac3f70c4346f345484497a0b77a51d22",
+      "json_sha256": "f1ff99a8d095de9ca9ea3756699fe5de18401ac98730f080ec3780db79434191"
+    },
+    "off-stable": {
+      "png_sha256": "b5910c2192e194565b5d5da8f7d460be9fe6ef580d63322a06b37556fa30fb55",
+      "json_sha256": "9cf9be954bad7b1f78fde5e5b569c4f80bfc655272a9a818165aa1ab0332db47"
+    },
+    "off-again": {
+      "png_sha256": "2173b1e57c813bb204f2aa257eb13935fe4a64a48d32406613514f465143ea06",
+      "json_sha256": "992e50c054afb0b682be508b59b600c3400cf8e6a320f9b16e951f779e77db23"
+    },
+    "off-repeat": {
+      "png_sha256": "ccf7256c9a997c87733d954cdd692788421be84c3dd5e220163d5830c155b8f1",
+      "json_sha256": "96ebd922e644dbfb1e4d7a3395ff3b7c6b6093f860ad46995f6369a7f2c1748e"
+    },
+    "on-command": {
+      "png_sha256": "db3e49dceadf7b260e829876eaedf6e9b178e6153082c24c6201c83de912a4e9",
+      "json_sha256": "dd0ac593820b182a3396525f2629d86067a7606a5d4baf16fa2c1172be108e10"
+    },
+    "on-restored": {
+      "png_sha256": "833a2906f73d3291f55f606689bae70522aa553875f8e8d73b2e0bb41509a19e",
+      "json_sha256": "b2cc7a8ad13ceb9b848e32b667c7014505bb6ae7d6e39596cdf6412ce31da822"
+    },
+    "expiry-00": {
+      "png_sha256": "b1e3c777b638144d0af7b48d0a595d50079433d98f4058958b26cda9f4724e6e",
+      "json_sha256": "8de493508b581596506a9ca4b59a0555e1b92a33d5deb98be248861078149052"
+    },
+    "expiry-01": {
+      "png_sha256": "650a442966a4c53489c7cd8c603cf87fb85e57537e01394e9b657b509577f995",
+      "json_sha256": "0604b7850131642847a76a246f95b8a590b902d57e44c50e56aff2363f9b4b87"
+    },
+    "expiry-02": {
+      "png_sha256": "b28441e62c9b6aa414e2076d4083aa24c15b03180d607c17176aa06a3a0815eb",
+      "json_sha256": "7601a58a84bd36bc1d8011bd9458edf9c021e3c9529c8f3b7c73a139a733666e"
+    },
+    "expiry-03": {
+      "png_sha256": "eeca5bdd3e0e94664d734ecb938b3fa0a59120c89a9cd48b7847e98bc3aeac13",
+      "json_sha256": "4576316463b5b5d1df9952766ef711f06031422fc9a23c24e4cc908a80d9c384"
+    },
+    "expiry-04": {
+      "png_sha256": "df3bc4229cec972138c5c3bd2bf13b94666eb7e5c38674f6ce3f52bd9075e4b4",
+      "json_sha256": "06783968d08fd19582ec3657c0011f5abca94107ba72c16157b19032f01160d7"
+    },
+    "expiry-05": {
+      "png_sha256": "b20010f19ebc6ff88e1d177998218658d5a00efdd07577230548b5aa012de17a",
+      "json_sha256": "e505900c5a90076a3bbb8f3115bba63e83d08dbb7af2e5d805a43c82d3ee2d97"
+    },
+    "expiry-06": {
+      "png_sha256": "4f991e0a3da37e759e5f2927a69bf1d815b2cc02e789306afb2b3eb4af0b80bd",
+      "json_sha256": "36d21675af29bf6ed44ee2722da3ef4c2e42e2703472854dddc23f9b7013bb1f"
+    },
+    "expiry-07": {
+      "png_sha256": "d41bc3739dfac9ac3caaa9bb8b910cace830c0d0b51a8cffb84486ed64dc7d0c",
+      "json_sha256": "10a0fb904de41411bce0a08091205a11822176c9f439278dec6ae4c56aa98807"
+    },
+    "expiry-08": {
+      "png_sha256": "06d5aae9e45fc50983152d8b8408c5a1f38ea43db3f84623bf60e30d342ce650",
+      "json_sha256": "77fd18c498281696dca18e4cb5df0730d3df587a8d615f1eddb5311fd59d2b0a"
+    },
+    "expiry-09": {
+      "png_sha256": "c3fea3294b82077c6e503656f650a248602434ba883c066cbed235a9ab97544f",
+      "json_sha256": "9f1d5fff1eae00fe89af4bd76f61a4df98a1b37c3b32daace8cc0d2a680afbd0"
+    },
+    "expiry-10": {
+      "png_sha256": "c7c985dbaae36c727c358fb02f80a4cba71bc81955477ba1a1d3b2f75baaef22",
+      "json_sha256": "d5d1b4f68fdbecc60c49b6d3f46762a711d7810ec676f65f2e033de8aff18a18"
+    },
+    "expiry-11": {
+      "png_sha256": "2292991b1d5704dba47cf7164ec6ee7a13adb22bddfdf4484abec8827c8bc538",
+      "json_sha256": "bac00baa9c74e0f0b51d2fa6502edc22a1486763a84868437aeda06d7f4e8de8"
+    },
+    "expiry-12": {
+      "png_sha256": "8bebd0b5ca101623fe27e6d5232ee7f93509ca486410b61059837850c9f95de0",
+      "json_sha256": "2834c9ac9c81d1b9b353d396215b7050aa68baf8825f64030e14d84af8f8910a"
+    },
+    "expiry-13": {
+      "png_sha256": "2e5287b8d2a82191ce76d895077a0f19c2c03001fc418d6f8a28f874e8a12df7",
+      "json_sha256": "86e5aa2427b99b41d7ff04d1d3da953fcb1a5f57312543d3652dbbbd54a6823b"
+    },
+    "expiry-14": {
+      "png_sha256": "2b6374a5b1b9feb751bce633ae6fa1c6c935a14b74c708201c930128b7244c8c",
+      "json_sha256": "5f642ed39d932777c0f69d37d07d6c877c8a27c7e16331878709ec9f625a08e1"
+    },
+    "toggle-default": {
+      "png_sha256": "028a4edd70793194f14e3283513e93c9fa1a171fda91691c49be3c7e9a517591",
+      "json_sha256": "e3c01e77be9aa84f2be6b7c066cf29d7460e4df9a3c33a447008dd6cffef5cc8"
+    },
+    "config-off": {
+      "png_sha256": "c146fc6505750e2aaaedd35165b698b028fef2a0ece667e03d77b904868de361",
+      "json_sha256": "eb1d0601b5ba137055997371f21ec620f186808249c95eb3cf72f0422c28e798"
+    },
+    "menu-restored-settled": {
+      "png_sha256": "05660968ce27d138af56fa2c27f1f83717af1b6755801f729778888de0915d79",
+      "json_sha256": "6d4a038f05487bf0b5bfb82d3d66d8739433471e30ca3cdb1fc5fa16ded18445"
+    },
+    "confirm-on": {
+      "png_sha256": "82d3349cbaa3c81e363bf2c163299a4387246770bb18807903cbc4e86428d0a6",
+      "json_sha256": "ff5de4323c6702e029d537bac9e3b961be61b14013e94a9713a180f642cb4b9a"
+    }
+  }
+}

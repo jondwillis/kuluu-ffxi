@@ -229,9 +229,19 @@
       },
       "result": "Config > Misc. 3 shows Party Icon Display and Timer Display under Status Icons. Both show ON.",
       "limits": "The frame establishes the setting labels and selected values. Toggle effects and October populated ribbon behavior require executable comparison."
+    },
+    {
+      "register": "docs/feature-census-october-status-timer.json",
+      "build": "October",
+      "result": "A populated Mighty Strikes timer disappears on OFF and resumes on ON while the same icon remains visible. Expiry removes the icon."
+    },
+    {
+      "register": "docs/feature-census-status-ribbon-captures.json",
+      "build": "October and historical September, separately identified",
+      "result": "O12 Medicated identification uses the matching crossed-flask artwork and explicit expiry feedback. G10 connects Mighty Strikes status 44 to its historical ribbon."
     }
   ],
-  "open_comparison": "For one timed self effect, capture acquisition, stable display and expiry at matched settings. Repeat with Timer Display OFF. Compare one timed party effect separately.",
+  "open_comparison": "Run a matched native self-effect trial, then a separate party effect. Multi-effect layout, long-duration formatting, tooltip interaction and relog persistence remain open.",
   "acceptance": "Require exact effect identity and toggle outcomes. Match clock units only at equivalent remaining durations. Define geometry tolerances from repeat captures before native comparison.",
   "architecture": "Reconcile the baseline countdown under the existing status HUD PluginGroup design. Give each equivalent status display one owner. Separate optional tooltip behavior and shared selection input.",
   "research": [
