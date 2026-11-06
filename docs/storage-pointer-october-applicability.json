@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.27.13",
+  "scope": "Static October applicability audit of the recorded September original pointer timing/factor/phase mechanism. No native code review or new runtime acceptance.",
+  "historical_specification": {
+    "path": "docs/storage-pointer-timing-observations.json",
+    "sha256": "1a2aaa57eaf9c6a3347fa0cdb33ffb96ea141ce573385db8863ba1d4166645eb"
+  },
+  "historical_scope": "The historical document and its179 G10 plus1097 storage lifecycle transitions remain September executable evidence. This addendum does not rewrite or relabel them.",
+  "identities": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "september": {
+      "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+      "local_source_changes_at_G10": "",
+      "reference_app_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+      "original_installed_DLL_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+      "original_unpacked_DLL_sha256": "5c6c462ba3d316c0980687fc4264f58afcd344b3cadf2e4bef3949286c5d5dde",
+      "metadata_sha256": "e0f92592c8c629a9171f039f4d0bc5d242754093dd4e6bacdc7ae902a3ef1aaa",
+      "current_readback": "App, installed DLL, unpacked DLL and metadata hashes were independently checked during this audit.",
+      "G10_settings": "Verified baseline36,1280x720, original fonts, empty overrides, no autoload. Launcher arguments explicitly request --fps-divisor2.",
+      "G10_settings_files": {
+        "identity.json": "d9e26055bab982aacc71068dac741c6e0fd4204757d3a1934ab7130833bae2bb",
+        "profile.json": "b6293176a7196ba82d33309bc72eab34ce4433ea278151abd152e7d87484ae81",
+        "effective-settings.json": "9cfefc2d98f40d25110f03f00e0d0f8f5503a9363396c5ed956a49015f82bf01",
+        "reservation.json": "115f937eda396f90b42774dbcc41aa30cd0adb9f368f8421733c5884d901aa03"
+      }
+    },
+    "october": {
+      "game_version": "30261006_0",
+      "installed_original_DLL": {
+        "path": "build/game-installs/30261006_0/FFXiMain.dll",
+        "sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872"
+      },
+      "unpacked_original_DLL": {
+        "path": "build/reference-october/generated/FFXiMain.unpacked.dll",
+        "sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf"
+      },
+      "original_metadata": {
+        "path": "build/reference-october/meta/FFXiMain.2026-10-05.meta.json",
+        "sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+      },
+      "stock_reference_app": {
+        "path": "build/reference-october/build/Final Fantasy XI.app/Contents/MacOS/Final Fantasy XI",
+        "sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55"
+      }
+    },
+    "baseline_requirement": "Any later runtime comparison must verify effective baseline settings, original fonts/assets and callback/pacing context afresh. No settings or active client was queried during this static audit."
+  },
+  "method": {
+    "authority": "Direct original September-versus-October instruction and literal comparison using hash-checked original unpacked images and dated metadata. Reconstructed/community implementations are not correctness authorities.",
+    "reviewed_roles": 24,
+    "byte_identical_functions": 18,
+    "changed_role_count": 6,
+    "change_scope": "Other reviewed roles retain instruction structure; differences are direct call target relocations. The complete main loop includes unrelated relocated calls, so only the relevant factor-producer slice is accepted for timing equivalence.",
+    "factor_producer_slice_instructions": 122,
+    "factor_producer_changes": "Two call operands now target the relocated, byte-identical integer conversion helper. All other instructions/operands in that slice agree.",
+    "conversion_and_allocation": "Integer conversion, allocation and deallocation thunks are byte-identical at their relocated October locations. Guest locations and detailed proof remain ignored."
+  },
+  "applicable_semantic_contract": {
+    "clock_inputs": "Original normal speed defaults to1. Measured rate uses1000 divided by elapsed milliseconds, with zero elapsed treated as1millisecond. The clock methods and binding are unchanged.",
+    "factor_production": "Scale measured rate, form the sixtieth-rate sample, update the four-sample history, accumulate with float32 stores, average and truncate toward zero. Raise the integer factor to the configured divisor and cap it at20.",
+    "consumer_factor": "The pointer getter independently clamps its normal finite factor to at least1, then uses the same truncation-toward-zero conversion. Its separate fractional timing output does not drive the pointer.",
+    "constructor_defaults": "Timing object starts with factor1/divisor2. New pointer starts countdown3 and queued index0.",
+    "inactive": "Disabled animation or absent pointer resource preserves its local phase state.",
+    "phase_update": "Subtract the converted step from the signed local countdown. Advance only when the result is negative; zero does not advance. Select queued art, increment/wrap at the sequence terminator and reset countdown3.",
+    "delayed_update": "At most one art advance per invocation. Negative overshoot is discarded; no catch-up remainder is preserved.",
+    "finite_derived_cases": "From reset3: factors1,2,3 require4,2,2 calls respectively; factors4 through20 advance on the first call. These are static rule consequences, not new live rate measurements.",
+    "construction_order": "Create, bind resource, position and immediately update before ordinary drawing. Binding the animated descriptor selects initial art without resetting an existing countdown/queue.",
+    "reassignment": "Explicit reassignment sets resource/enabled/queued index and resets countdown3, preserving current art in the setter; the reviewed wrapper immediately updates.",
+    "retained_selection": "The ordinary retained-selection chain repositions the pointer without resetting phase fields.",
+    "visibility_order": "The same generic menu path updates pointer state before subsequent visibility/foreground checks. Updated internal state does not prove emitted geometry.",
+    "teardown": "Generic menu-content teardown destroys the pointer. Reconstruction receives fresh object-local phase state."
+  },
+  "phase_reconciliation": "The September first sampled art0/countdown3/queued1 remains compatible with the October generic instructions: constructor3/queued0, setup factor2\u2192countdown1, ordinary update underflows/reselectsart0/queues1/resets3. This is static compatibility, not a new October first-observed or first-emitted sample.",
+  "constant_and_binding_checks": {
+    "literals": [
+      {
+        "role": "minimum_one",
+        "value": 1.0,
+        "unchanged": true
+      },
+      {
+        "role": "raw_sixtieth_rate",
+        "value": 60.0,
+        "unchanged": true
+      },
+      {
+        "role": "four_sample_mean",
+        "value": 0.25,
+        "unchanged": true
+      },
+      {
+        "role": "maximum_factor",
+        "value": 20.0,
+        "unchanged": true
+      },
+      {
+        "role": "clock_milliseconds",
+        "value": 1000.0,
+        "unchanged": true
+      }
+    ],
+    "clock_method_binding_unchanged": true
+  },
+  "asset_applicability": {
+    "historical_specification": {
+      "path": "docs/storage-art-order-observations.json",
+      "sha256": "fe04ac287e4bdecffdf64dcbd219dcc5258ddabe38c76a327781173605f6c17b"
+    },
+    "october_resource": {
+      "path": "build/game-installs/30261006_0/ROM/119/51.DAT",
+      "sha256": "04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d"
+    },
+    "matches_historical_G7_resource_sha256": true,
+    "scope": "The recorded UI resource is byte-identical in the October install. This supports reuse of the resource-backed art data. It does not independently prove current emitted frame order, selector resource binding or every rendered phase."
+  },
+  "host_port_provenance": {
+    "files": [
+      {
+        "path": "build/reference-october/runtime/portable/user32.c",
+        "sha256": "69dc29f8589596bcc124063ef0e5bb785554c0601579849dec133b26dc18853d",
+        "historical_sha256": "69dc29f8589596bcc124063ef0e5bb785554c0601579849dec133b26dc18853d",
+        "matches": true
+      },
+      {
+        "path": "build/reference-october/host/frame.c",
+        "sha256": "2a890ee5d0d1ec7eff7bb927edf50c4e42482f535fb14aebb70a4c0448094437",
+        "historical_sha256": "2a890ee5d0d1ec7eff7bb927edf50c4e42482f535fb14aebb70a4c0448094437",
+        "matches": true
+      },
+      {
+        "path": "build/reference-october/host/host64.c",
+        "sha256": "685048c2355a698a5e027714ec87c7522ac1cb29f66389de4935d9ce806c66d8",
+        "historical_sha256": "685048c2355a698a5e027714ec87c7522ac1cb29f66389de4935d9ce806c66d8",
+        "matches": true
+      }
+    ],
+    "all_three_match_recorded_September_source_hashes": true,
+    "scope": "Portable timer, host frame and host64 source identities match historical provenance. App identity differs as expected. These checks are not wall-clock measurement, callback correlation or proof of original Windows equivalence."
+  },
+  "no_semantic_difference_found": "Within the accepted original pointer arithmetic, factor-producer slice, clock/defaults and reviewed generic phase/lifecycle chains, no semantic change was found. Binary-wide equivalence is not claimed.",
+  "bounded_unknowns": [
+    "No new October client run, Present trace, draw capture or internal phase sample.",
+    "The September Case/bank/Options continuity and completed-close/reopen traces remain September-specific measurements. Generic mechanism compatibility does not independently remeasure October storage-owner scheduling or object lifetime.",
+    "Exact first-visible/emitted art phase and dwell, rapid reopen during closing, all emitted phases and unobserved factor rates remain open.",
+    "No universal15Hz rule or two-Bevy-updates-per-art rule follows. Original invocation cadence and native host callback mapping remain separate.",
+    "No nonfinite factors, corrupted resources, overflow, unusual divisors, speed changes or complete startup-history reset policy.",
+    "No native source1ad0cba behavior, host adapter, visual geometry, profile omission or paired acceptance was tested."
+  ],
+  "root_handoff": {
+    "supported_reuse": "Reuse the historical original-compatible finite arithmetic and generic object-local phase specification for the identified October build, with the explicit static-only qualification above.",
+    "required_later_acceptance": "Keep native/live acceptance and existing first-emitted/storage-specific limits open. Match current effective baseline, callback scope, divisor and relevant native/reference scenarios before claiming fidelity.",
+    "ownership": "Root retains native implementation/task ownership. Scoped child research did not claim or close .27.13 or its parent.",
+    "resources": "No clients, builds, account/DB/USER/ports, source/index/commits or shared runtime resources used. The separate .29.19 reference lease was not touched."
+  },
+  "evidence": {
+    "comparison": {
+      "path": "artifacts/storage-pointer-october-applicability-20261106/comparison.json",
+      "sha256": "99f856d0e6aecd5211fd1fea4f634fd3b8a3e060c0280305bee6db7c51580ba9"
+    },
+    "contract_checks": {
+      "path": "artifacts/storage-pointer-october-applicability-20261106/contract-checks.json",
+      "sha256": "527447ec3dd2c507765ff713008851c8a1298a17d3e38e1fd07e019d9305ba20"
+    },
+    "host_identities": {
+      "path": "artifacts/storage-pointer-october-applicability-20261106/host-identities.json",
+      "sha256": "0604e8c2aaf9a608e012df236f3647766654a66a33f594b368c977f892c23485"
+    },
+    "raw_proof_manifest": {
+      "path": "artifacts/storage-pointer-october-applicability-20261106/evidence-manifest.json",
+      "sha256": "c7d5bc579d4a8d59b73ab8361cefb19eeafe3ca006c9abf9ed47a7e7b8ea91d9"
+    },
+    "boundary": "Guest addresses, binary layouts, instruction differences and comparison scripts stay in ignored research artifacts."
+  }
+}
