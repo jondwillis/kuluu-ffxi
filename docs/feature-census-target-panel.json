@@ -1,0 +1,74 @@
+{
+  "batch": "T3",
+  "scope": "Target names, ownership, HP track and lock decoration in three recorded scenarios. Reuse original captures at 1280×720.",
+  "beads": [
+    "kuluu-next-7m8.9.1",
+    "kuluu-next-e6w9",
+    "kuluu-next-e6w9.2",
+    "kuluu-next-1fs"
+  ],
+  "source_sets": {
+    "historical": {
+      "artifacts/target-panel-audit-20261103/reference-normal-provenance.json": "fecfdfb7e1962764f93e5315558a2d2f51b022d1be87a5823ea8e49ebadd0d79",
+      "artifacts/target-panel-audit-20261103/reference-normal-effective-settings.json": "9c84c51c57f7eeec57b9cb34c4b31dc243d843c7a943436bf2df7e91240ba680",
+      "artifacts/target-panel-audit-20261103/reference-normal-homepoint.png": "882d1b9e69fbf35d1f60380d04b8e44437a90ef8e6c217c92f818aa5c82d170c",
+      "artifacts/target-panel-audit-20261103/reference-normal-phantom-box.png": "dc838b0b91c25dcbea0825de8dc9f946cf0213d91cb97bf67b297383a5e78d82",
+      "artifacts/target-panel-audit-20261103/reference-conflux-locked.png": "3d44c1b340c0122a5612f6f86569581a2ce34bcf8ea2758af39ce32388f4bd11",
+      "artifacts/target-panel-audit-20261103/measurements.json": "fdcd82285c4d6f7a4fccc62dba55e19bc08594cf7e179577808e65878362d4dc",
+      "artifacts/target-panel-audit-20261103/final-spacing-verification.json": "fe1acdbfedc7d9a8b700f13dd31eabc4b2f6f67350ddb8e6a4a171b593ee86b4",
+      "artifacts/target-panel-audit-20261103/hp-final-verification.json": "2493b5138d24c72ba260ae87cf245b4a9aebef6781f096964d0c8b26fc7d7b58",
+      "artifacts/target-panel-audit-20261103/lock-final-verification.json": "a0dd14443302a1f0bd53fe663cbf524b96c4a28ca0c84a4b0805696ce534cb66"
+    },
+    "companion": {
+      "artifacts/feature-census-o10/identity.json": "bf6c7ea17145771f3e33b4bc56db2abd0069f944e95b5fc8e6cac28c8d7e0bc7",
+      "artifacts/feature-census-o10/effective-settings.json": "c830c2e46f8a771486221ed97e710ad4f5ea8f54ff0c1a25003d0ecc45ec18d4",
+      "artifacts/feature-census-o10/target-member.png": "16a1c75f03e29446c95f0f841ea7660f27c3f0fdbe8cbb0f3025bd8bd39ce95f",
+      "artifacts/feature-census-o10/target-member.json": "1ce57501acbc8a7ccb90a39a0c4dce51aba47f992364835eb6b75709a3e9c4fc",
+      "artifacts/feature-census-o10/post-release-f2.png": "9fb35f0f79b559ffdf8a589cf8b3a832eddd46909f7bbb159da419a91a90ca19",
+      "artifacts/feature-census-o10/post-release-f2.json": "48496381a292f4983ac2c3967973df595c09798ae14db75c92cbe22a3f1cb3b4"
+    },
+    "guide": {
+      "artifacts/feature-census-o11/identity.json": "8d88d886c00a9caa4a5db9822d65b32a434ce1230558f4a3bdae9ce69db5c52c",
+      "artifacts/feature-census-o11/effective-settings.json": "698c8ad0fe029882b7c8cf7ad6ad08aa6dac82ee3c34593272d810204599a642",
+      "artifacts/feature-census-o11/target-guide.png": "e53e4e9a0d5cd7322d946825e767b74f9a2ccf3359e2e0931cdfedb8087f2123",
+      "artifacts/feature-census-o11/target-guide.json": "72140629d595e2768b7e0a564792974b9f0b7bac2c303930c9d484ee8d9d424b"
+    }
+  },
+  "observations": [
+    {
+      "source": "historical",
+      "build": "30260903_0",
+      "access": "Readability, GM0. Normal supported selection; twelve frames before capture. Provenance lists local source changes.",
+      "normal": "Home Point #2 shows a one-line green name without a gauge. Phantom gems Box shows two green lines above a full gauge. The break precedes Box.",
+      "lock": "Locked Veridical Conflux shows two green lines, red lower arrows and a red highlight around the panel. See the separate lock verification for geometry and exclusions."
+    },
+    {
+      "source": "companion",
+      "build": "30261006_0",
+      "reproduce": "Summon Kupipi and press F2. Release, wait until Solo, then press F2 again.",
+      "before": "Target 17188864, index 1792, HP percentage 100. Cyan Kupipi appears above the separate cyan line (Readability). A full gauge appears below those lines.",
+      "after": "F2 yields no target. The target panel disappears. The Solo panel remains visible."
+    },
+    {
+      "source": "guide",
+      "build": "30261006_0",
+      "reproduce": "Stand near Rolandienne in Southern San d’Oria and press F8 before starting her event.",
+      "result": "Target 17719638, index 342, HP percentage 100. The panel shows one green name above a full gauge."
+    }
+  ],
+  "native": {
+    "prior": "The September comparison covered short and wrapped names, HP visibility, lock and clear. Read each verification manifest for its binary identity and case exclusions.",
+    "lead": "At 0ced3f0, kuluu-render/src/hud/target_panel.rs format_header reads the entity name alone. Check companion ownership propagation and rendered output in a matched native run.",
+    "unknown": "No matched native Kupipi owner-line result in this batch."
+  },
+  "acceptance": [
+    "Match target identity, displayed name, owner punctuation, line order and track presence exactly for each October fixture.",
+    "Confirm the cleared companion panel and retained Solo row after F2. Match the guide without an owner line.",
+    "Keep September lock geometry and wrapping scoped to those historical cases. Reobserve on October before current-build acceptance."
+  ],
+  "design": "Reuse the target panel owner and selectable TargetPanelPlugin extraction in 7m8.9.1. Resolve target and owner identity from reconciled session state before presentation. Clear both on target loss or disconnect. Keep party selection and Trust dispatch independently owned.",
+  "limits": [
+    "Only one owned companion and one guide have October witnesses here. Other pets, player targets and subtargets require separate checks.",
+    "Unequal font provenance and historical builds limit pixel comparisons. No new color, timing or whole-layout tolerance was measured."
+  ]
+}

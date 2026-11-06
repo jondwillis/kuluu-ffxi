@@ -1,0 +1,116 @@
+{
+  "bead": "kuluu-next-z1zj",
+  "batch": "Upper-left combat vitals, G6 desk review",
+  "scope": "All 33 saved G6 PNGs, including 28 original captures and five inspection contact sheets. Eight frames show readable upper-left values.",
+  "identity": {
+    "character": "Readability",
+    "char_id": 6,
+    "account_id": 1003,
+    "scenario": "G6 original WAR1/GM0/gear; temporary West Ronfaure100 pose(-186.333,-50.709,193.006),rot131; all char6 gameplay tables snapshotted",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_DLL_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+    "binary_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+    "baseline": "See profile.json and effective-settings.json at 1280x720."
+  },
+  "sources": [
+    {
+      "path": "artifacts/gameplay-breadth-20261105/G6-reference/identity.json",
+      "sha256": "e4e0e8f41b594be71a290d804596101b55dcada4a21bbd0113447375c827368a"
+    },
+    {
+      "path": "artifacts/gameplay-breadth-20261105/G6-reference/identity-verification-postrun.json",
+      "sha256": "a376cfc4bc00dd4bdc1c704d75e246e012e66a8ebaed14fabe50d37d9b718261"
+    },
+    {
+      "path": "artifacts/gameplay-breadth-20261105/G6-reference/effective-settings.json",
+      "sha256": "a2bf37baf2c8acfcc61e17371034e0344bb9467b6373ac6114bb3ab2c00b2e9e"
+    },
+    {
+      "path": "artifacts/gameplay-breadth-20261105/G6-reference/profile.json",
+      "sha256": "b6293176a7196ba82d33309bc72eab34ce4433ea278151abd152e7d87484ae81"
+    },
+    {
+      "path": "artifacts/gameplay-breadth-20261105/G6-reference/actions.jsonl",
+      "sha256": "1b39ec55c80320db4c49d5c2eacd50dec60a20aecbfdc1b618d64a527905a0c5"
+    },
+    {
+      "path": "artifacts/gameplay-breadth-20261105/G6-reference/06-attack-result.png",
+      "sha256": "baa6c426f037e03685bce76e6b1053b4f6fc0d118973369e7757daa6f6b0f571"
+    },
+    {
+      "path": "artifacts/gameplay-breadth-20261105/G6-reference/combat-00.png",
+      "sha256": "9e7f00a61cbf0ca4db3e54e7a10b04e87a59fa56e267b9c5e2d4cbfdd952d174"
+    },
+    {
+      "path": "artifacts/gameplay-breadth-20261105/G6-reference/combat-02.png",
+      "sha256": "bf1ee5f5eaf6e96c29a16088d9c0f23ce565ecb4c69e4ea585017ff52a219887"
+    },
+    {
+      "path": "artifacts/gameplay-breadth-20261105/G6-reference/combat-watch.json",
+      "sha256": "b7dc914faca4fd5accd6a0bd079b432741f14271972c438017be92c189a54a88"
+    }
+  ],
+  "frame_register": {
+    "path": "artifacts/feature-census-z1zj/g6-index.json",
+    "sha256": "8b4341ffa49bebdcdceb7d9427f5292a6ce5c5340799b288a23fadfb8a7bf1f4"
+  },
+  "visible": {
+    "order": [
+      "HP",
+      "MP",
+      "TP"
+    ],
+    "displayed_values_and_widths": [
+      {
+        "frames": "06 through 12",
+        "values": [
+          34,
+          0,
+          0
+        ],
+        "hpp": 100,
+        "hp_pink_columns": 63,
+        "tp_blue_columns": 0
+      },
+      {
+        "frame": "combat-00",
+        "values": [
+          25,
+          0,
+          390
+        ],
+        "hpp": 73,
+        "hp_pink_columns": 46,
+        "tp_blue_columns": 24
+      }
+    ],
+    "bounds_1280x720_half_open": [
+      16,
+      48,
+      144,
+      92
+    ],
+    "rows": "The window sits below Commands help. On each row, the label is left, decorated track center and pale integer right. Row centers are 10 pixels apart.",
+    "scan": "Scan x42 through 105 inclusive on y59 for pink and y79 for blue. Count contiguous qualifying pixels from x42. The decorative tips extend outside that scan.",
+    "colors": "At x55/y59 the full and partial HP fill reads RGB 255,155,155. At x55/y79 the 390 TP fill reads RGB 126,162,237.",
+    "zero_mp": "The MP label and 0 numeral remain visible throughout all eight frames. Its empty track shows textured background through the bar.",
+    "lifecycle": [
+      "The panel is absent in idle context and the initial Attack request sample with player status 0.",
+      "All seven numbered status-1 frames show the panel. One Escape leaves both the panel and engaged Commands visible.",
+      "The final readable combat-watch frame has status 1 and the rabbit at 9% HP.",
+      "Combat-watch frame 02 shows shrinking chrome without readable values after the rabbit disappears. The nearby state has HP 25, MP 0, TP 462 and status 0.",
+      "The settled outcome and subsequent healing, Commands and Items captures have no upper-left combat vitals."
+    ]
+  },
+  "acceptance": [
+    "Match upper-left presence and all three integers exactly in the two represented states.",
+    "Compare the measured filled spans and color samples on these original frames only. Terrain visible through empty tracks changes across frames.",
+    "Keep the lower-right player panel independent. Evaluate other UI scales and background-dependent colors separately."
+  ],
+  "limits": [
+    "Only two readable HP/TP combinations and zero MP were captured. Nonzero MP, low HP, TP at or above 1000 and other jobs remain unobserved here.",
+    "The G6 trace cannot fix exact transition latency or a universal visibility predicate.",
+    "The separate October painter research is a data lead for upper TP tiers. These G6 frames provide no direct high-tier color or pulse acceptance."
+  ],
+  "october_research": "artifacts/feature-census-z1zj/october-painter.json"
+}
