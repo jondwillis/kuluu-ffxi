@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.23",
+  "scope": "Original October CHAR_STATUS self-effect source, ordered ID reconstruction, empty normalization and safe complete-input prerequisite. Static research only.",
+  "status": "Qualified for complete, self-matching source records. Malformed original behavior and native acceptance remain unverified.",
+  "identity": {
+    "game_version": "30261006_0",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_inputs": {
+      "build/game-installs/30261006_0/FFXiMain.dll": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "build/reference-october/generated/FFXiMain.unpacked.dll": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+      "build/reference-october/meta/FFXiMain.2026-10-05.meta.json": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+    },
+    "settings": "No process launched. Render, font, enhancement, addon, overlay and viewport settings do not qualify these original-instruction facts. No live or rendered acceptance is claimed."
+  },
+  "authority": "Hash-checked original instructions establish this contract. Generated metadata locates original functions. No reconstructed implementation or community packet description establishes correctness.",
+  "prior_evidence": {
+    "path": "docs/spell-counter-source-observations.json",
+    "sha256": "7c28c37b2bd6f499c15aacbb8f19fb8fa1ba9fe1a80dab50120e416e3ef61bc7",
+    "reuse": "Revalidated the genuine CHAR_STATUS registration, self gate, effect cache writer and initialization. This addendum supplies complete packing and empty-slot details missing from that document."
+  },
+  "observable_contract": {
+    "source": "The original registered CHAR_STATUS packet 0x037 handler writes the same 32-slot self-effect cache consumed by the selected-spell current-cost path.",
+    "qualification": [
+      "A current self actor must resolve.",
+      "The received actor identity must exactly equal the current self actor identity.",
+      "The source adapter must qualify one complete received record and all required effect fields before publishing a complete snapshot."
+    ],
+    "identity_failure": "The original returns before effect replacement when the self actor is absent or the actor identity differs. This is no new qualified self snapshot, not a known-empty result.",
+    "slots": 32,
+    "order": "Source slot order is preserved. Slot 0 is first; slot 31 is last. Do not sort, compact, deduplicate or discard zero.",
+    "logical_fields": {
+      "effect_low_bytes": 32,
+      "effect_high_bytes": 8,
+      "high_bits_per_slot": 2,
+      "source_actor_identity": "One complete received actor identity, compared with current self actor identity."
+    },
+    "packing": "Four consecutive slots share each high byte. Its least-significant two bits belong to the first slot, followed by successive two-bit groups.",
+    "reconstruction": "For each slot, concatenate its two high bits above its unsigned low byte. The result has 10 bits and ranges from 0 through 1023.",
+    "empty_normalization": "Only low byte 255 with both high bits zero is empty. Equivalently, only reconstructed value 255 is empty.",
+    "boundary_examples": [
+      {
+        "low": 0,
+        "high": 0,
+        "result": 0
+      },
+      {
+        "low": 254,
+        "high": 0,
+        "result": 254
+      },
+      {
+        "low": 255,
+        "high": 0,
+        "result": null
+      },
+      {
+        "low": 0,
+        "high": 1,
+        "result": 256
+      },
+      {
+        "low": 255,
+        "high": 1,
+        "result": 511
+      },
+      {
+        "low": 255,
+        "high": 2,
+        "result": 767
+      },
+      {
+        "low": 255,
+        "high": 3,
+        "result": 1023
+      }
+    ],
+    "original_internal_representation": "The original writes unsigned 16-bit 65535 for an empty slot. Other reconstructed IDs are stored unchanged. Initialization fills all 32 cache entries with that internal empty representation.",
+    "proposed_semantic_output": "Option<[Option<u16>;32]>",
+    "outer_option": "None means this input does not establish a complete qualified self-effect snapshot. It must not imply32 empty slots.",
+    "inner_option": "None means the exact qualified empty representation for that slot. Some(0) remains a present numeric ID.",
+    "known_empty": "A complete, self-matching source with every reconstructed slot equal to255 establishes Some([None;32]).",
+    "update_extent": "For the qualified handler branch, the loop replaces all 32 slots before proceeding to other actor updates. It does not merge only nonempty entries. Cross-thread publication atomicity is not established."
+  },
+  "complete_source_bounds": {
+    "logical_minimum": "All 32 low bytes, all 8 packed-high bytes, and the complete actor identity must be present in their original record fields. The record discriminator and envelope must independently qualify CHAR_STATUS.",
+    "adapter_binding": "Header-inclusive source origin, exact field spans and the minimum source-prefix bound are sealed in the ignored reference-adapter proof. These layout details are not native UI policy.",
+    "last_slot": "The final slot consumes the final low byte and the most-significant two bits of the final packed-high byte. A missing final high byte cannot establish any complete 32-slot snapshot.",
+    "larger_records": "Trailing fields do not change this32-slot decoding. This proof does not establish the universal full CHAR_STATUS record size.",
+    "partial_input": "Absent required source bytes or incomplete envelope means unknown to the semantic adapter. Zero-filling, partial publication and truncating to a smaller known list are unsupported.",
+    "original_limit": "The traced handler has no local length guard before the fixed 32-slot reads. The dispatcher provides a subrecord-start pointer and derives its advance from the header. No malformed, truncated or inconsistent-envelope safety behavior is qualified.",
+    "ownership": "The packet/reference adapter owns record identity, completeness, self matching and decoding. Consumers receive semantic optional IDs without guest addresses or layouts.",
+    "isolated_protocol_adapter_contract": {
+      "path": "artifacts/self-status-effects-source-20261106/protocol-adapter-contract.json",
+      "sha256": "c40f53d7e91b51f03420bdab314d31a1c97f4543742776c539cb8099b3e4d9d4",
+      "scope": "Declarative packet-relative fields, header origin, widths, completeness and packing only. Safe for independent adapter consumption without opening raw instruction proof."
+    }
+  },
+  "validation": {
+    "kind": "Byte assertions and derived static model vectors. The vectors did not execute the original client.",
+    "original_instruction_checks": 11,
+    "slot_value_vectors": 32768,
+    "coverage": "Every one of 1024 low/high combinations in every one of 32 positions, including all four high groups and all 32 one-hot positions.",
+    "shared_high_byte_patterns": 4,
+    "completeness": "Every shorter source prefix was rejected by the static adapter model. Complete-prefix and trailing-byte cases preserved the selected last-slot value.",
+    "identity_rejections": 2,
+    "zero_is_present": true,
+    "result": "All static assertions and vectors passed. This does not establish live packet receipt, effect availability or native behavior."
+  },
+  "limits": [
+    "No native source, build, client, account, USER file or server mutation occurred.",
+    "No live status was applied, removed or interpreted. Numeric presence does not establish gameplay eligibility or modifier meaning.",
+    "All indirect cache writers, zone/disconnect reset, refresh cadence and extended-icon equivalence remain outside this proof.",
+    "Original malformed-input behavior remains unknown; safe adapter admission is an explicit boundary, not a fidelity claim.",
+    "No independent current vendor 0x037 source/header was available. It is not required as correctness authority.",
+    "No source-lifecycle, cost recalculation, stale-cache retention or UI policy follows from the outer option.",
+    "Any independent implementation belongs to a later separate session and requires its own tests and matched acceptance."
+  ],
+  "evidence": {
+    "manifest": "artifacts/self-status-effects-source-20261106/evidence-manifest.json",
+    "manifest_sha256": "98fb4f72f0b5445e2729cfb45432676a1b0affa8ce339a10b922e60a06bdd8f4",
+    "validation_sha256": "d4fef99bf7e08e6b6870bc5a38dab138e950f98685b09a2231cd6f79dae63db5",
+    "raw_boundary": "Wire layouts, guest addresses, original instruction dumps and transient derivation code remain ignored."
+  }
+}
