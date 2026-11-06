@@ -2793,6 +2793,7 @@ fn _agentevent_is_additive_only(x: &AgentEvent) {
         AgentEvent::SelfLookUpdated { .. } => (),
         AgentEvent::SpellsKnownUpdated { .. } => (),
         AgentEvent::CommandDataUpdated { .. } => (),
+        AgentEvent::MountsKnownUpdated { .. } => (),
         AgentEvent::KeyItemsUpdated { .. } => (),
         AgentEvent::ReactorGoalChanged { .. } => (),
         AgentEvent::HumanInControl { .. } => (),
@@ -4013,4 +4014,168 @@ fn repeated_inactive_stage_still_clears_status_receipt() {
         assert_eq!(state.received_self_server_status, None);
         assert!(!state.apply_event(&AgentEvent::StageChanged { stage }));
     }
+}
+
+#[test]
+fn mount_catalog_acquisition_requires_active_bound_actor_and_replaces_complete_source() {
+    for stage in [
+        Stage::Idle,
+        Stage::Authenticating,
+        Stage::LobbyHandshake,
+        Stage::Disconnected,
+        Stage::MapBootstrap,
+        Stage::Zoning,
+        Stage::InZone,
+    ] {
+        for id in [None, Some(0), Some(7)] {
+            let mut state = SessionState {
+                char_id: id,
+                stage,
+                ..Default::default()
+            };
+            let qualified = id == Some(7)
+                && matches!(stage, Stage::MapBootstrap | Stage::Zoning | Stage::InZone);
+            assert_eq!(
+                state.apply_event(&AgentEvent::MountsKnownUpdated { ids: vec![] }),
+                qualified
+            );
+            assert_eq!(state.mounts_known, qualified.then(Vec::new));
+            assert!(!state.apply_event(&AgentEvent::MountsKnownUpdated { ids: vec![] }));
+            assert_eq!(
+                state.apply_event(&AgentEvent::MountsKnownUpdated {
+                    ids: vec![0, 7, 8, 63]
+                }),
+                qualified
+            );
+            assert_eq!(state.mounts_known, qualified.then(|| vec![0, 7, 8, 63]));
+            assert!(!state.apply_event(&AgentEvent::MountsKnownUpdated {
+                ids: vec![0, 7, 8, 63]
+            }));
+            assert_eq!(
+                state.apply_event(&AgentEvent::MountsKnownUpdated { ids: vec![2] }),
+                qualified
+            );
+            assert_eq!(state.mounts_known, qualified.then(|| vec![2]));
+        }
+    }
+}
+
+#[test]
+fn mount_catalog_is_actor_scoped_across_map_and_scene_lifetimes() {
+    for from in [Stage::MapBootstrap, Stage::Zoning, Stage::InZone] {
+        for to in [
+            Stage::MapBootstrap,
+            Stage::Zoning,
+            Stage::InZone,
+            Stage::Idle,
+            Stage::Authenticating,
+            Stage::LobbyHandshake,
+            Stage::Disconnected,
+        ] {
+            let mut state = SessionState {
+                char_id: Some(7),
+                stage: from,
+                mounts_known: Some(vec![0, 63]),
+                weaponskills_known: vec![32],
+                ..Default::default()
+            };
+            state.apply_event(&AgentEvent::StageChanged { stage: to });
+            let retained = matches!(to, Stage::MapBootstrap | Stage::Zoning | Stage::InZone);
+            assert_eq!(
+                state.mounts_known,
+                retained.then(|| vec![0, 63]),
+                "{from:?} -> {to:?}"
+            );
+            assert_eq!(state.weaponskills_known, [32]);
+        }
+    }
+    for stage in [
+        Stage::Idle,
+        Stage::Authenticating,
+        Stage::LobbyHandshake,
+        Stage::Disconnected,
+    ] {
+        let mut state = SessionState {
+            stage,
+            mounts_known: Some(vec![]),
+            ..Default::default()
+        };
+        state.apply_event(&AgentEvent::StageChanged { stage });
+        assert_eq!(state.mounts_known, None);
+    }
+    let mut state = SessionState {
+        char_id: Some(7),
+        stage: Stage::InZone,
+        mounts_known: Some(vec![1]),
+        ..Default::default()
+    };
+    state.apply_event(&AgentEvent::ZoneChanged {
+        from: Some(100),
+        to: 101,
+        myroom: None,
+        mog_zone_flag: false,
+    });
+    assert_eq!(state.mounts_known, Some(vec![1]));
+    state.apply_event(&AgentEvent::EntityRemoved { id: 7 });
+    assert_eq!(state.mounts_known, Some(vec![1]));
+    state.apply_event(&AgentEvent::Disconnected {
+        reason: "fixture".into(),
+    });
+    assert_eq!(state.mounts_known, None);
+}
+
+#[test]
+fn mount_catalog_connected_replay_preserves_actor_but_replacement_clears() {
+    for (previous_account, account, character, preserve) in [
+        (Some(1), 0, 7, true),
+        (Some(1), 1, 7, true),
+        (None, 1, 7, true),
+        (Some(1), 2, 7, false),
+        (Some(1), 0, 8, false),
+        (Some(1), 1, 0, false),
+    ] {
+        let mut state = SessionState {
+            char_id: Some(7),
+            account_id: previous_account,
+            stage: Stage::InZone,
+            mounts_known: Some(vec![0, 63]),
+            ..Default::default()
+        };
+        state.apply_event(&AgentEvent::Connected {
+            account_id: account,
+            char_id: character,
+            character: "Self".into(),
+            zone_id: 100,
+        });
+        assert_eq!(state.mounts_known, preserve.then(|| vec![0, 63]));
+        if account == 0 && character == 7 {
+            assert_eq!(state.account_id, previous_account);
+        }
+    }
+}
+
+#[test]
+fn mount_catalog_is_not_manufactured_by_current_mount_or_legacy_json() {
+    let mut state = SessionState {
+        char_id: Some(7),
+        stage: Stage::InZone,
+        ..Default::default()
+    };
+    state.apply_event(&AgentEvent::CsMountArmed {
+        status: ffxi_proto::decode::animation::CHOCOBO,
+        mount_id: 1,
+    });
+    state.apply_event(&AgentEvent::SelfServerStatus {
+        status: ffxi_proto::decode::animation::CHOCOBO,
+        mount_id: 1,
+    });
+    assert_eq!(state.mounts_known, None);
+    let mut json = serde_json::to_value(&state).unwrap();
+    json.as_object_mut().unwrap().remove("mounts_known");
+    let legacy: SessionState = serde_json::from_value(json).unwrap();
+    assert_eq!(legacy.mounts_known, None);
+    let event = AgentEvent::MountsKnownUpdated { ids: vec![0, 63] };
+    let event: AgentEvent = serde_json::from_value(serde_json::to_value(event).unwrap()).unwrap();
+    assert!(state.apply_event(&event));
+    assert_eq!(state.mounts_known, Some(vec![0, 63]));
 }

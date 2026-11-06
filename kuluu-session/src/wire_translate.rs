@@ -75,6 +75,7 @@ pub fn state_to_snapshot(s: &SessionState) -> wire::SceneSnapshot {
         spells_known_received: s.spells_known_received,
         command_data_received: s.command_data_received,
         job_traits_known: s.job_traits_known.clone(),
+        mounts_known: s.mounts_known.clone(),
         received_self_server_status: s.received_self_server_status,
         key_items: s.key_items.clone(),
         key_items_seen: s.key_items_seen.clone(),
@@ -2148,6 +2149,31 @@ mod tests {
             let snapshot = state_to_snapshot(&state);
             assert_eq!(snapshot.received_self_server_status, receipt);
             assert_eq!(snapshot.self_server_status, 5);
+        }
+    }
+
+    #[test]
+    fn mount_catalog_projection_preserves_unknown_empty_and_acquired_ids() {
+        for mounts in [None, Some(vec![]), Some(vec![0, 7, 63])] {
+            let mut state = crate::state::SessionState {
+                char_id: Some(7),
+                stage: crate::state::Stage::InZone,
+                mounts_known: mounts.clone(),
+                self_mount_id: 2,
+                ..Default::default()
+            };
+            assert_eq!(state_to_snapshot(&state).mounts_known, mounts);
+            state.apply_event(&crate::state::AgentEvent::ZoneChanged {
+                from: Some(100),
+                to: 101,
+                myroom: None,
+                mog_zone_flag: false,
+            });
+            assert_eq!(state_to_snapshot(&state).mounts_known, mounts);
+            state.apply_event(&crate::state::AgentEvent::Disconnected {
+                reason: "fixture".into(),
+            });
+            assert_eq!(state_to_snapshot(&state).mounts_known, None);
         }
     }
 }

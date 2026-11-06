@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.12",
+  "status": "Passive native acquisition and DTO prerequisite verified",
+  "classification": "Independent native implementation from recorded original semantic contract and existing LSB packet body contract; no source import",
+  "specification": "docs/mount-provider-observations.json",
+  "source_manifest": "artifacts/mount-catalog-receipt-20261106/checkpoint-1.json",
+  "contract": {
+    "packet": "Dedicated s2c0x0AE complete8-byte MountID membership, LSB-first0..63. Truncated0..7bytes rejected; extra padding ignored.",
+    "unknown_empty": "mounts_known:Option<Vec<u8>>. None is unknown, Some(empty) is a received completeempty catalog.",
+    "source": "MountsKnownUpdated accepted only with boundnonzeroactor and activeMapBootstrap/Zoning/InZone. Firstempty receipt changes/publishes fullsnapshot.",
+    "lifetime": "Explicit native actor-scoped retention across samecharacterzone/bootstrap/self-scene-removal and account0replay; clear on actualidentity/knownaccountreplacement/zerocharacter/disconnect/inactivelogin. Not original lifecycle fidelity.",
+    "not_inferred": "No keyitem/currentmountedID/trait/command-family derivation. Received membership does not prove metadata availability or current use permission.",
+    "architecture": "Existing pureSessionState reducer, wire_translate/SceneSnapshot and nativeSessionBridge; no request/action/input/UI owner added.",
+    "protocol": 56,
+    "codec": "LegacyJSON missingfield defaultsNone; positionalPostcard append requires matching rebuilt consumers."
+  },
+  "checks": {
+    "protocol": 302,
+    "native": 986,
+    "renderer": 2014,
+    "session": 710,
+    "snapshot": 27,
+    "total_passed": 4039,
+    "failed": 0,
+    "renderer_ignored": 15,
+    "session_ignored": 1,
+    "production_clippy": "Fivepackages lib/bins -D warnings passed22.05s",
+    "native_build": "native-window/debug-menu passed1m26s",
+    "independent_review": "Read-only review found no remaining concrete defect.",
+    "targeted_coverage": "All64onehot/empty/allones/boundary/truncation/padding, actualdispatch/folder publication, lifecycle/replay/nonmanufacturing, adapter/JSON/Postcard/schema/defaultpins."
+  },
+  "native_live": {
+    "root": "artifacts/mount-catalog-receipt-20261106/native-mount-catalog-v1",
+    "pid": 88268,
+    "binary_sha256": "288e4e4ab0e2c08e022d2aea0d50199d1de9f476f5f80f2885245b0b9ab1ae09",
+    "steps": 12,
+    "errors": [],
+    "source_receipts": [
+      {
+        "type": "mounts_known_updated",
+        "ids": [],
+        "at": 7.23798233299749
+      }
+    ],
+    "receipt_context": "Rawevents show boundcharacter6 and InZone preceding the dedicatedempty receipt. Snapshotreplayafterreceipt preservesnativecontract in reducer tests.",
+    "rendered": "FreshWorld/Commands; existingMightyStrikes flatlist andemptyMagic list open/cancel withoutregression. No newMountmenu implemented.",
+    "scenario": "WAR1/GM0Readability1003/char6,pose-onlyWestRonfaure100,Minimum30FPS/UI1/render1,muted,1280x720logical/2560x1440physical.",
+    "commands": "Existing successfulc2s_action diagnostic contains onlystartupSendResRdy20. No ability/spell/attack/mountaction submitted.",
+    "snapshot_scope": "Raw dedicatedsource is liveproof. Optionalreducer/DTO and codec/version56 are unitproof; no live relay DTO inspection or original readiness equivalence.",
+    "cleanup": {
+      "started_at_unix": 1793977856.300579,
+      "trial_error": null,
+      "launch_status": {
+        "launched": true,
+        "pid": 88268
+      },
+      "account_offline": true,
+      "owned_pid_absent": true,
+      "database": "restored",
+      "user": "restored",
+      "errors": [],
+      "database_differences": [],
+      "pending": false,
+      "complete": true,
+      "finished_at_unix": 1793977858.3692212
+    }
+  },
+  "limitations": [
+    "NativeMount list/use and original readiness/lifecycle equivalence remain separate.",
+    "Spell/catalog/category UI and permission acceptance remain open.",
+    "Source29.13 sharedwork excluded from this frozen executable."
+  ],
+  "review": "Root reviewed all eight source changes and changedcomments; unrelateddirtywork preserved.",
+  "evidence": [
+    {
+      "path": "artifacts/mount-catalog-receipt-20261106/checkpoint-1.json",
+      "sha256": "81d7f169b65b9b6e074a268c937de836758bb8c5b7e7cf42df9e6f301500ee03"
+    },
+    {
+      "path": "artifacts/mount-catalog-receipt-20261106/check-logs/mount-catalog-cp1-build.log",
+      "sha256": "e293cb10704156b8a928407973a9f306c28dcd7dbec29f5211e79c7b1cc65432"
+    },
+    {
+      "path": "artifacts/mount-catalog-receipt-20261106/check-logs/mount-catalog-cp1-clippy.log",
+      "sha256": "465f8d37fba67ebd213b6c7d0a68b9ee296eb9e071067c5387d5e5cd72bb362e"
+    },
+    {
+      "path": "artifacts/mount-catalog-receipt-20261106/check-logs/mount-catalog-cp1-tests.log",
+      "sha256": "507c94e48cd6659cc802db31b497b3bf78b460043eadbe7aef281b24a2630c93"
+    },
+    {
+      "path": "artifacts/mount-catalog-receipt-20261106/native-mount-catalog-v1/harness/freeze-mount-catalog.py",
+      "sha256": "f5db2a4a056b268068c7ea88d1de0c5ae205957cdbfd77e31d1186af77050f4e"
+    },
+    {
+      "path": "artifacts/mount-catalog-receipt-20261106/native-mount-catalog-v1/harness/mount-catalog-v1-driver.py",
+      "sha256": "a3ff44d45da4d8dd5e25e4bf12a1ced0bccce692fdf37efd6dcd403641853fcb"
+    },
+    {
+      "path": "artifacts/mount-catalog-receipt-20261106/native-mount-catalog-v1/harness/mount-catalog-v1-native-steps.jsonl",
+      "sha256": "d899937e8239eddc6f98319ad17ab0feccd90e2e57d36b7dce7cf2c32770d34d"
+    },
+    {
+      "path": "artifacts/mount-catalog-receipt-20261106/native-mount-catalog-v1/harness/mount-catalog-v1-run.py",
+      "sha256": "0c03e3bcd1d947586546e47c894feb71685da690606892583841d3d3ed2661c0"
+    },
+    {
+      "path": "artifacts/mount-catalog-receipt-20261106/native-mount-catalog-v1/provenance.json",
+      "sha256": "0bc6edafccf4637b50636d5fed52e11f8fff27efe12a2f213a296844a30f6ae3"
+    },
+    {
+      "path": "artifacts/mount-catalog-receipt-20261106/native-mount-catalog-v1/steps.json",
+      "sha256": "068ff2694b2278af8c7ee776eeab5b08dc88fd75cafb966af9583b313be7778b"
+    },
+    {
+      "path": "artifacts/mount-catalog-receipt-20261106/native-mount-catalog-v1/events.json",
+      "sha256": "836ac7dbc673835e9334188e4a036ba1f45ba9a76b1b67be8626982cb892f578"
+    },
+    {
+      "path": "artifacts/mount-catalog-receipt-20261106/native-mount-catalog-v1/requests.jsonl",
+      "sha256": "a10a732788c9ac9a8e332c92a9ea63c4106a864281991bfda68350eac5a3b947"
+    },
+    {
+      "path": "artifacts/mount-catalog-receipt-20261106/native-mount-catalog-v1/fixture.json",
+      "sha256": "9628ce7d99a834e0053d944e56bc64f4fc4b476c841a4b0a88dc965e046d99fc"
+    },
+    {
+      "path": "artifacts/mount-catalog-receipt-20261106/native-mount-catalog-v1/effective-graphics.json",
+      "sha256": "ab6ae6a3f31f5c1b46af9e709da0fc3ee65c506e9a3764f735c2de255525e27d"
+    },
+    {
+      "path": "artifacts/mount-catalog-receipt-20261106/native-mount-catalog-v1/cleanup.json",
+      "sha256": "45d0df80c313c55ac3c460c11601b27d14f38f93d7e2ce5f20910da1d626388a"
+    },
+    {
+      "path": "artifacts/mount-catalog-receipt-20261106/native-mount-catalog-v1/client.log",
+      "sha256": "ebf33fc1e8eb36f830e8391e5df308b936ef727c6c19cf769d4a360d7f247b9a"
+    },
+    {
+      "path": "artifacts/mount-catalog-receipt-20261106/native-mount-catalog-v1/all-character-before.json",
+      "sha256": "9cccbd648cb6d2795d8d2287a98278b43fac40cfab77edcd240ed9779e4edc81"
+    },
+    {
+      "path": "artifacts/mount-catalog-receipt-20261106/native-mount-catalog-v1/all-character-after.json",
+      "sha256": "f5bc8186c174a7a7d8edf67fc089fa4578dfeb23e69ddebf5cb931565fe46f43"
+    },
+    {
+      "path": "artifacts/mount-catalog-receipt-20261106/native-mount-catalog-v1/all-character-restored.json",
+      "sha256": "ebb78dfdf5ec4f66b9efcd6b8dd22a9b409d5a18e810334ec0f7145f543eab90"
+    },
+    {
+      "path": "artifacts/mount-catalog-receipt-20261106/native-mount-catalog-v1/user-manifest.json",
+      "sha256": "1564294eeb4a5c29524e612e2ef149e0df7297f44bab8077889ea0576433f059"
+    },
+    {
+      "path": "artifacts/mount-catalog-receipt-20261106/native-mount-catalog-v1/user-after.json",
+      "sha256": "cc0690e17302b3d40914e879e88a757bfdaadbce11c098cbe23504685dd67db5"
+    },
+    {
+      "path": "artifacts/mount-catalog-receipt-20261106/native-mount-catalog-v1/00-readability-world.png",
+      "sha256": "4758486e3e4eaeac04f73db9a9da7613e3c902c3da515b8153b05aa59e087629"
+    },
+    {
+      "path": "artifacts/mount-catalog-receipt-20261106/native-mount-catalog-v1/01-neutral.png",
+      "sha256": "88d1102bdc86cbb937db42191e27e9061030fc3f0a532ca2c58849d0c885ade1"
+    },
+    {
+      "path": "artifacts/mount-catalog-receipt-20261106/native-mount-catalog-v1/03-root-initial.png",
+      "sha256": "d7c774a4c21bf90356bc8f9e28cd319f06ad985331f66769f1d1bac1da135643"
+    },
+    {
+      "path": "artifacts/mount-catalog-receipt-20261106/native-mount-catalog-v1/04-abilities-selected.png",
+      "sha256": "490da282e514e5a30bab99c748a2b6f810e84617dd9050206e53975e347c8e84"
+    },
+    {
+      "path": "artifacts/mount-catalog-receipt-20261106/native-mount-catalog-v1/05-abilities-list.png",
+      "sha256": "692a1b0e24035fface63a04e1c5d135a460ce247b366d47731d5bd0d84c61c1d"
+    },
+    {
+      "path": "artifacts/mount-catalog-receipt-20261106/native-mount-catalog-v1/06-abilities-parent.png",
+      "sha256": "5bd1dc49648e9719eaa5da5cb6dbdbd45e89dacf6d9696625d311b5ea485e837"
+    },
+    {
+      "path": "artifacts/mount-catalog-receipt-20261106/native-mount-catalog-v1/07-world.png",
+      "sha256": "c0d72c03b1ad30c76abf63b5bb2c5b37c032d308d48bcc24bd2047c4a78a98f5"
+    },
+    {
+      "path": "artifacts/mount-catalog-receipt-20261106/native-mount-catalog-v1/08-root-reopened.png",
+      "sha256": "7050b8958e20f8c84fdd257369a036eebc3cf33bbcc9c4fc9fbce04caa1248e3"
+    },
+    {
+      "path": "artifacts/mount-catalog-receipt-20261106/native-mount-catalog-v1/09-magic-selected.png",
+      "sha256": "77517dec2b16d2d62e7f0e7d3bdc2d9d9c1c48c4012642d4d89af7b1c1cdb454"
+    },
+    {
+      "path": "artifacts/mount-catalog-receipt-20261106/native-mount-catalog-v1/10-magic-list.png",
+      "sha256": "76a2d75ac03ae80800cb7bc89d9892f353077d7525d2cca4b5b1810e029b5fe4"
+    },
+    {
+      "path": "artifacts/mount-catalog-receipt-20261106/native-mount-catalog-v1/11-magic-parent.png",
+      "sha256": "4e599495f4d45ec5a5c3933b4bb41c91648e02a2e0eb8f5c6e3a36974271b528"
+    },
+    {
+      "path": "artifacts/mount-catalog-receipt-20261106/native-mount-catalog-v1/12-world.png",
+      "sha256": "a3d9c2a6bb4a306723627b668f843b0564e094ec0af2a1ebae17d2fe0f26e883"
+    }
+  ]
+}

@@ -5943,3 +5943,59 @@ async fn event_folder_publishes_receipt_only_self_removal() {
     assert_eq!(state_rx.borrow().received_self_server_status, None);
     assert!(!state_rx.borrow().self_vitals_ready);
 }
+
+#[test]
+fn mount_packet_dispatch_rejects_truncation_and_retains_padded_complete_ids() {
+    use ffxi_proto::map::s2c;
+    for len in 0..8 {
+        assert!(sub_packet_events(s2c::MOUNT_DATA, &[0; 8][..len]).is_empty());
+    }
+    let events = sub_packet_events(s2c::MOUNT_DATA, &[0x81, 1, 0, 0, 0, 0, 0, 0x80, 255, 255]);
+    assert_eq!(events.len(), 1);
+    assert!(matches!(&events[0], AgentEvent::MountsKnownUpdated { ids } if ids == &[0, 7, 8, 63]));
+}
+
+#[tokio::test]
+async fn mount_packet_folder_publishes_first_empty_and_complete_replacements_only() {
+    use crate::state::{SessionState, Stage};
+    use ffxi_proto::map::s2c;
+    for (previous, body, expected, changed) in [
+        (None, [0; 8], vec![], true),
+        (Some(vec![]), [0; 8], vec![], false),
+        (Some(vec![7]), [0; 8], vec![], true),
+        (Some(vec![]), [1, 0, 0, 0, 0, 0, 0, 128], vec![0, 63], true),
+        (
+            Some(vec![0, 63]),
+            [1, 0, 0, 0, 0, 0, 0, 128],
+            vec![0, 63],
+            false,
+        ),
+    ] {
+        let initial = SessionState {
+            char_id: Some(7),
+            stage: Stage::InZone,
+            mounts_known: previous,
+            ..Default::default()
+        };
+        let (state_tx, state_rx) = tokio::sync::watch::channel(initial);
+        let (events_tx, _observer) = EventSender::channel(1);
+        let fold_rx = events_tx.subscribe_fold();
+        let (changes_tx, mut changes_rx) = mpsc::unbounded_channel();
+        let events = sub_packet_events(s2c::MOUNT_DATA, &body);
+        assert_eq!(events.len(), 1);
+        for event in events {
+            events_tx.send(event).unwrap();
+        }
+        drop(events_tx);
+        run_event_folder(fold_rx, state_tx, changes_tx).await;
+        if changed {
+            let batch = changes_rx
+                .try_recv()
+                .expect("complete changed mount catalog must publish");
+            assert!(batch.other_changed);
+            assert!(batch.upserts.is_empty() && batch.removals.is_empty());
+        }
+        assert!(changes_rx.try_recv().is_err());
+        assert_eq!(state_rx.borrow().mounts_known, Some(expected));
+    }
+}

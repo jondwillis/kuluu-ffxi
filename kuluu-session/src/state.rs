@@ -598,6 +598,11 @@ pub struct SessionState {
     #[serde(default)]
     pub job_traits_known: Option<Vec<u16>>,
 
+    /// Complete advertised MountID catalog for this actor; None is unknown, Some(empty) is received empty.
+    /// Retained across same-character zoning; membership does not establish current use permission.
+    #[serde(default)]
+    pub mounts_known: Option<Vec<u8>>,
+
     #[serde(default)]
     pub key_items: Vec<u16>,
 
@@ -1696,10 +1701,12 @@ impl SessionState {
     fn clear_learned_receipts(&mut self) -> bool {
         let changed = self.spells_known_received
             || self.command_data_received
-            || self.job_traits_known.is_some();
+            || self.job_traits_known.is_some()
+            || self.mounts_known.is_some();
         self.spells_known_received = false;
         self.command_data_received = false;
         self.job_traits_known = None;
+        self.mounts_known = None;
         changed
     }
 
@@ -2582,6 +2589,16 @@ impl SessionState {
                         }
                     }
                 }
+                changed
+            }
+            AgentEvent::MountsKnownUpdated { ids } => {
+                if !self.char_id.is_some_and(|id| id != 0)
+                    || !matches!(self.stage, Stage::MapBootstrap | Stage::Zoning | Stage::InZone)
+                {
+                    return false;
+                }
+                let changed = self.mounts_known.as_ref() != Some(ids);
+                self.mounts_known = Some(ids.clone());
                 changed
             }
             AgentEvent::SpellsKnownUpdated { ids } => {
@@ -3468,6 +3485,11 @@ pub enum AgentEvent {
     /// `CZoneEntities::UpdateEntityPacket`).
     SelfLookUpdated {
         look: ffxi_proto::decode::LookData,
+    },
+
+    /// A complete dedicated Mount bitmap receipt, without activation or metadata policy.
+    MountsKnownUpdated {
+        ids: Vec<u8>,
     },
 
     SpellsKnownUpdated {

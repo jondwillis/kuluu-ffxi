@@ -2377,6 +2377,15 @@ fn handle_sub_packet(
                 let _ = event_tx.send(AgentEvent::SpellsKnownUpdated { ids: m.known_ids() });
             }
         }
+        s2c::MOUNT_DATA => {
+            if let Ok(mounts) = decode::MountData::decode(sub.data)
+                .inspect_err(|e| warn_decode_err(sub.opcode, e))
+            {
+                let _ = event_tx.send(AgentEvent::MountsKnownUpdated {
+                    ids: mounts.known_ids(),
+                });
+            }
+        }
         s2c::COMMAND_DATA => {
             if let Ok(c) = decode::CommandData::decode(sub.data)
                 .inspect_err(|e| warn_decode_err(sub.opcode, e))

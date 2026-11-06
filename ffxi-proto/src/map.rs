@@ -631,6 +631,8 @@ pub mod s2c {
 
     pub const COMMAND_DATA: u16 = 0x0AC;
 
+    pub const MOUNT_DATA: u16 = 0x0AE;
+
     pub const ABIL_RECAST: u16 = 0x119;
     pub const ENTITY_UPDATE1: u16 = 0x067;
     pub const ENTITY_UPDATE2: u16 = 0x068;

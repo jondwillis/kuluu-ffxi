@@ -55,6 +55,33 @@ impl<'a> CommandData<'a> {
     }
 }
 
+/// Complete advertised MountID bitmap from the 8-byte s2c 0x0AE body.
+/// Membership does not establish current mount-use permission.
+#[derive(Debug, Clone, Copy)]
+pub struct MountData<'a> {
+    pub bitmap: &'a [u8; 8],
+}
+
+impl<'a> MountData<'a> {
+    pub const SIZE: usize = 8;
+
+    pub fn decode(body: &'a [u8]) -> Result<Self, DecodeError> {
+        if body.len() < Self::SIZE {
+            return Err(DecodeError::Truncated(Self::SIZE, body.len()));
+        }
+        Ok(Self {
+            bitmap: body[..Self::SIZE].try_into().unwrap(),
+        })
+    }
+
+    pub fn known_ids(&self) -> Vec<u8> {
+        collect_set_bits(self.bitmap)
+            .into_iter()
+            .map(|id| id as u8)
+            .collect()
+    }
+}
+
 /// s2c 0x119 GP_SERV_COMMAND_ABIL_RECAST: `recasttimer_t Timers[31]`, then the
 /// mount recast pair. `Timer` counts down in seconds and `TimerId` is the
 /// recast group; an entry with `Timer == 0` is an unused slot.
@@ -179,5 +206,35 @@ mod command_data_tests {
             CommandData::decode(&buf),
             Err(DecodeError::Truncated(CommandData::SIZE, n)) if n == CommandData::SIZE - 1
         ));
+    }
+}
+
+#[cfg(test)]
+mod mount_data_tests {
+    use super::*;
+
+    #[test]
+    fn complete_mount_bitmap_preserves_all_zero_based_positions() {
+        assert!(MountData::decode(&[0; 8]).unwrap().known_ids().is_empty());
+        assert_eq!(
+            MountData::decode(&[255; 8]).unwrap().known_ids(),
+            (0u8..64).collect::<Vec<_>>()
+        );
+        for id in 0u8..64 {
+            let mut body = [0; 8];
+            body[usize::from(id) / 8] = 1 << (id % 8);
+            assert_eq!(MountData::decode(&body).unwrap().known_ids(), [id]);
+        }
+        let body = [0x81, 1, 0, 0, 0, 0, 0, 0x80, 255, 255];
+        assert_eq!(MountData::decode(&body).unwrap().known_ids(), [0, 7, 8, 63]);
+    }
+
+    #[test]
+    fn every_truncated_mount_body_is_rejected() {
+        for len in 0..MountData::SIZE {
+            assert!(
+                matches!(MountData::decode(&[0; 8][..len]), Err(DecodeError::Truncated(8, got)) if got == len)
+            );
+        }
     }
 }
