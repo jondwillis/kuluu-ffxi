@@ -1,7 +1,7 @@
 #![cfg(feature = "enhanced-cast-bar")]
-//! Enhanced (non-retail) spell cast bar. Retail's classic client shows no
-//! filling cast bar; this addon-style widget reproduces one from the reactor's
-//! optimistic `SelfCasting` projection (spell name + castTime).
+//! Optional centered spell-name widget driven by the reactor's optimistic `SelfCasting` projection.
+//! The original October client also has an upper-left Casting Time gauge.
+//! See `docs/feature-census-october-cure.json`; this widget does not implement that baseline surface.
 
 use bevy::prelude::*;
 use kuluu_snapshot::SelfCasting;

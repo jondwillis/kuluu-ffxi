@@ -26,10 +26,9 @@ enhanced-buff-tooltips = []
 # See docs/feature-census-october-status-timer.json for the observed scope.
 enhanced-buff-timers = []
 
-# Enhanced (non-retail) spell cast bar: an addon-style filling progress bar
-# shown while the player casts. Retail's classic client has no built-in cast
-# bar (players get one via Windower/Ashita); this reproduces it from the
-# scraped spell castTime.
+# Optional centered spell-name widget driven by native SelfCasting progress.
+# The original October client has a built-in upper-left Casting Time gauge.
+# See docs/feature-census-october-cure.json; this feature does not implement that baseline surface.
 enhanced-cast-bar = []
 
 # Enhanced (non-retail) mob/pet HP readout on nameplates: the green bar under
