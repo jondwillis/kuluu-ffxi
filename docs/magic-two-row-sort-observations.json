@@ -108,6 +108,21 @@
       "Escape during destination selection cancels pickup and restores the move prompt. Escape from source selection returns to Sort Options. Escape again returns to browsing.",
       "After a committed move, Manual stays active at the move prompt. Reopening options in this login retained Manual. Up selected Auto.",
       "Enter on Auto showed “Sort list?” with Yes above No and No focused. Up and Enter applied Auto and returned to browsing."
-    ]
+    ],
+    "audit": {
+      "local_manifest": "artifacts/magic-sort-binary/manifest.json",
+      "sha256": "74e4cf1270e24529b637a69e090e9a817d1ff864aa61ae6b91b6a15f52f56244",
+      "reproduce_from_repository_root": "python3 artifacts/magic-sort-binary/reproduce.py",
+      "coverage": "Six original instruction traces cover confirmation, category preservation, rank ordering and both insertion directions. The manifest seals inputs, tooling and trace outputs."
+    },
+    "serialized_rank_schema": {
+      "resource": "ROM/118/114.DAT, mgc_ payload after its 16-byte chunk header. Each of the 1024 spell records occupies 100 bytes.",
+      "transform": "Read key bytes at record offsets 2, 11 and 12. Compute abs(popcount(byte2) - popcount(byte11) + popcount(byte12)) modulo 5.",
+      "rotation": "Select left rotation widths [1, 7, 2, 6, 3] by that index. Rotate each byte except the three key bytes.",
+      "field": "Read the unsigned little-endian 16-bit catalogue rank at decoded record offsets 62 and 63. Preserve its full width.",
+      "native_adapter": "SpellStatic currently omits rank. Expose the decoded rank through the spell catalogue adapter. Its consumer needs only spell identity and rank.",
+      "decoder_scope": "The existing native rotation matches these installed records. All 1024 encoded factors were nonnegative. Negative-factor inputs require the absolute-value rule above.",
+      "schema_provenance": "docs/catalogue-art-bindings-observations.json qualifies the original record transform. The separate sort trace qualifies the rank field."
+    }
   }
 }
