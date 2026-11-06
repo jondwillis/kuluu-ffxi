@@ -230,9 +230,10 @@
     },
     {
       "id": "navigation.airship",
+      "october_route_register": "docs/feature-census-airships.json",
       "action": "Capture airship-pass requirements, fare and refusal, pier admission, boarding, transport and disembarkation.",
       "legacy_fixture": "/Users/jon/src/ffxi/artifacts/verify/transport/airship-retest-summary.json",
-      "limit": "Older native funded/decline fixture describes fare and admission only."
+      "limit": "Older native captures cover fare and admission. The final-summary and final-success records supersede the interim funded retest."
     },
     {
       "id": "navigation.event-vehicle",

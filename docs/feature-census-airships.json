@@ -1,0 +1,173 @@
+{
+  "batch": "TR2",
+  "bead": "kuluu-next-f6s0",
+  "scope": "Four two-way Jeuno airship routes, five terminals and the passenger lost-item interaction. Original October game resources and scripts constitute static evidence.",
+  "identity": {
+    "game": "30261006_0",
+    "game_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e"
+  },
+  "resources": {
+    "223": {
+      "name": "San d'Oria-Jeuno Airship",
+      "path": "ROM/25/32.DAT",
+      "file_id": 6643,
+      "sha256": "56719bb47674b016d42cea824e98624ed2306f2e2ef1cd4c6af6686288d3f5f9",
+      "rows": 7251
+    },
+    "224": {
+      "name": "Bastok-Jeuno Airship",
+      "path": "ROM/25/33.DAT",
+      "file_id": 6644,
+      "sha256": "7573371520a53b89cb7e32ec220eb4577ce13def3582657e5e2e1d73a2ebb8cb",
+      "rows": 7250
+    },
+    "225": {
+      "name": "Windurst-Jeuno Airship",
+      "path": "ROM/25/34.DAT",
+      "file_id": 6645,
+      "sha256": "85de43593d383a29a3d2227be0663dfa57476129acb5307dcb322f040b39a5bf",
+      "rows": 7267
+    },
+    "226": {
+      "name": "Kazham-Jeuno Airship",
+      "path": "ROM2/18/31.DAT",
+      "file_id": 6646,
+      "sha256": "261e9cd595bd4fee2a1ae8bf83a37ab424a7f50732e37bc744e187b4ee97fce0",
+      "rows": 7250
+    },
+    "232": {
+      "name": "Port San d'Oria",
+      "path": "ROM/25/41.DAT",
+      "file_id": 6652,
+      "sha256": "7976a79d3b0711228a7a63f7ea4df321ac23534f42fc3202f04b4dd2bdc34d1e",
+      "rows": 12265
+    },
+    "236": {
+      "name": "Port Bastok",
+      "path": "ROM/25/45.DAT",
+      "file_id": 6656,
+      "sha256": "1c4473f15c94c2502e5fdd0556b9fb4f80964342417921344a28a5674da93952",
+      "rows": 14219
+    },
+    "240": {
+      "name": "Port Windurst",
+      "path": "ROM/25/49.DAT",
+      "file_id": 6660,
+      "sha256": "051224cdc6d43a541a708b11615c1510f408e9cecc6aa829886cfb66c2162fbe",
+      "rows": 16935
+    },
+    "246": {
+      "name": "Port Jeuno",
+      "path": "ROM/25/55.DAT",
+      "file_id": 6666,
+      "sha256": "fcc5c15893b3bdbe5ad853486d260e6b676d88096df66303e93a597bda0dffa9",
+      "rows": 9547
+    },
+    "250": {
+      "name": "Kazham",
+      "path": "ROM2/18/55.DAT",
+      "file_id": 6670,
+      "sha256": "ee3035cef47ed140afa96c5810b4dced0418f80e2c1114992e46d98cdcef23f8",
+      "rows": 11911
+    }
+  },
+  "method": "Resolve each event and English dialog resource through the owning VTABLE/FTABLE pair, including ROM2 for Kazham. Resolve dialog operands through their actor-local constant table.",
+  "deck_arrival_text": {
+    "223": [
+      7235,
+      7236
+    ],
+    "224": [
+      7234,
+      7235
+    ],
+    "225": [
+      7075,
+      7076
+    ],
+    "226": [
+      7075,
+      7076
+    ],
+    "order": "Each pair announces imminent arrival at Jeuno or the other named terminal. Actual direction and timing require a trip."
+  },
+  "passenger_task": {
+    "port_offer_examples": {
+      "232": 8538,
+      "236": 8875,
+      "240": 12808,
+      "250": 10684
+    },
+    "port_evidence": "Port text offers to return a lost item. In Port San d’Oria, the player can review the passenger’s appearance and acknowledge remembering it. A later line describes missing the flight.",
+    "deck_choices": {
+      "223": {
+        "choice": 7240,
+        "script_count": 8
+      },
+      "224": {
+        "choice": 7239,
+        "script_count": 8
+      },
+      "225": {
+        "choice": 7080,
+        "script_count": 8
+      },
+      "226": {
+        "choice": 7080,
+        "script_count": 8
+      }
+    },
+    "deck_evidence": "Eight actor entries per deck call a shared routine within their own script that offers the return choice. Verify the matching recipient, other recipients, cancellation and the reward live.",
+    "proof": {
+      "path": "artifacts/feature-census-airship/deck-choices.json",
+      "sha256": "6d5bbf2baaed5ff373f7a6ea21eb1a9ae8904cba46b8c1cfed87d10adc9ce296"
+    }
+  },
+  "native_history": {
+    "port": "Port Jeuno, Zedduva, character Verilamp. The final historical native run showed a 200-gil Yes/No prompt and ended the admission event. The final summary and balance record show 49,751 → 49,551 gil.",
+    "decline": "On an earlier build, declining left the character outside with the original balance.",
+    "limits": "The legacy setup needed an explicit entry-event completion. These runs cover admission only. Current native builds and original flight behavior require separate checks.",
+    "evidence": [
+      {
+        "path": "/Users/jon/src/ffxi/artifacts/verify/transport/final-summary.json",
+        "sha256": "f2445fa3f64cb56ae027f0379c2d7b0f6519d51b74d1588ff34e1c9b8a3e7caf"
+      },
+      {
+        "path": "/Users/jon/src/ffxi/artifacts/verify/transport/airship-final-success-events.jsonl",
+        "sha256": "011b7570efb7eb00077fc868d0a35418a862706974e775ae3f8a13ed8db4ee8e"
+      },
+      {
+        "path": "/Users/jon/src/ffxi/artifacts/verify/transport/airship-final-success-gil-db.log",
+        "sha256": "803abcf75c1a8fa514d7edcfaa813dbb7eb4d6e1f57b9a6ac6ea8ec19dc2c97e"
+      },
+      {
+        "path": "/Users/jon/src/ffxi/artifacts/verify/transport/airship-retest-summary.json",
+        "sha256": "afaaf9478b76543b8b3495048bfcb3a27e22daf24cf8be288f4e081489fa561c"
+      }
+    ]
+  },
+  "native_owner": "Reuse TransportPlugin for ship actors and voyage scenery. Keep terminal choices and passenger interactions under their existing event, dialog and targeting owners.",
+  "acceptance": [
+    "Record route, terminal actor, pass ownership, available gil, quoted fare and wallet delta. Compare choice order, refusal and admission exactly.",
+    "Record actual flight direction and the destination port. Each named airship zone serves both directions. Capture takeoff, on-deck control and return of control after landing.",
+    "For the passenger task, capture the offered appearance, review choice, on-deck recipient selection and inventory or reward result. Record wrong-recipient and missed-flight branches separately."
+  ],
+  "limits": "No original airship trip, passenger reward, terminal wallet mutation or elapsed time was observed in this desk batch.",
+  "terminal_event_bindings": {
+    "232": "Actor 17727510: event 604 offers the fare choice with 200 loaded. Separate events 517 and 716 address missing requirements and insufficient gil.",
+    "236": "Actor 17743957: event 141 quotes the fare and asks for confirmation. Event 142 covers required item plus gil or approaching the wrong side.",
+    "240": "Actor 17760334: event 181 acknowledges the requirement and offers boarding or waiting for another flight. Events 183 and 184 describe missing item or required payment.",
+    "246": "Four actors have distinct fare events 36–39, revoked-boarding events 40–43 and requirement events 44–47. The selected terminal matters.",
+    "250": "Actor 17801244: event 116 quotes passage to Jeuno and offers boarding. Event 67 covers the departures-only side. Rows 9999–10000 mention insufficient gil and a missing pass; their triggers remain unverified."
+  },
+  "additional_port_jeuno_leads": {
+    "customs": "Rows 7098–7101 describe exit and paying to re-enter. Rows 7108–7113 describe contraband, confiscation, temporary suspension and clearance. Capture exit and valid re-entry before testing suspension separately.",
+    "outlands_counter": "Rows 7389–7405 describe buying a pass or presenting three keys for verification, rejection of unsuitable items, and issuance. The text contains substituted item and price fields. Keep pass acquisition separate from the per-flight fare."
+  },
+  "terminal_proof": {
+    "terminal-entries.json": "1d467206dec7e456688f3e1ff3777d08cf274ae1115a22f88d32fa9d20c83a27",
+    "terminal-proof.json": "b2fa43df3353cb775ef3526ea32d9c1058266aa47fc0930a7ad1a1662d2fac97",
+    "directory": "artifacts/feature-census-airship"
+  }
+}
