@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "issue": "kuluu-next-z1zj.7",
+  "status": "Bounded provider/gate acceptance passed, including CPU, Metal GPU and muted full native application composition.",
+  "scope": "Original battle numeral art provider, pure field emission, HP/MP minimum-width formatting and explicit source-alpha-over renderer mode. No combat-panel presenter.",
+  "reference": {
+    "specification": "docs/combat-vitals-observations.json",
+    "section": "october_battle_numerals",
+    "specification_sha256": "46119d15ff02874ef88c911efaebe082c00e2968834a738b3387d058b948957e",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "baseline": "Same O17 identity and 36 effective baseline settings as the gauge endpoint capture.",
+    "original_archive": "build/game-installs/30261006_0/ROM/119/51.DAT",
+    "original_archive_sha256": "04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d",
+    "original_texture_payload_sha256": "cf02c1ebe799fe93dc9f8ed01e6c710d4de544be40847083c5bda3e548175f43",
+    "original_texture": "font    font, BC2/DXT3, 256x256",
+    "observation_scope": "Original October resource and formatter evidence plus twelve O17 numeric draws in frame91380. No per-glyph framebuffer bracket."
+  },
+  "source_identity": {
+    "checkpoint_manifest": "artifacts/original-numeric-art-20261106/checkpoint-4.json",
+    "checkpoint_manifest_sha256": "5379881a47807d6ccd66ebc07f18af64c00a59b0055bd6777b4ae1742f305f21",
+    "committed_base": "c87e23be60f4e61cf392baa83f352dc4e17d8ba9",
+    "private_git_base": "9bda1165e383f6e31e27aa88f464d92262a66c74",
+    "overlay": {
+      "kuluu-render/src/original_numeric_art.rs": "b3a44b59c8cdd6fdaafa4e3ff23914435a03c8a35f43b0bc11a50375f48c17ab",
+      "kuluu-render/src/hud/combat_vitals.rs": "cd28adb0f150548b82db0cc74fece899c0dbc206650d80c3e41a62b0fe08e35d",
+      "kuluu-render/src/combat_vitals_panel_gate.rs": "893d052914d6983403ef4fb9693d6a5b60b9b00c243fa4af2c059bd926321dbf",
+      "kuluu-render/src/byte_space_ui.rs": "ec8b5c285e9c96ba72e8d3173b51465a1f959613da0947835359ea98adab150b",
+      "kuluu-render/src/byte_space_ui.wesl": "e40922bff201d675bffeb6639625b1bb1daafe948d17c8a9b829df474fa37c18",
+      "kuluu-render/src/byte_space_ui_convert.wesl": "a3b95ef5e2538755d576bbf9917b6bbb7dba06e3c84475cc6c60fac80e558966",
+      "kuluu-render/src/byte_space_ui/metal_oracle.rs": "74df4c109294de9b52584b0a97bc66096ce8f316e02a3c3a8346f408a9d0c023",
+      "kuluu-render/src/byte_space_ui/bevy_phase_oracle.rs": "3ade3593df4ec14a3edcab96f877b755e3759aa1860f2ec16f263f37449f374f",
+      "kuluu-render/src/ui_element_atlas.rs": "62db5ea7a7c76a1ffbef372fc516652fa700a2a09584ec8ceb1a8e0c2d052119",
+      "kuluu-render/src/ui_element_atlas/prepared.rs": "ab8c8f6c3102c8a28db8a4f6a4b6de64ef9501457724a753d631ca088b5f2bde",
+      "kuluu-render/src/lib.rs": "328aed69e9e31732ba68073c6cb9400f6ee979a7a35dcb91210e1c2c27d7686c",
+      "kuluu-render/src/nameplate_final_pass.rs": "e325549202a0c0e3109fa37fc4a6b48ea668671536ed1c7a371835fe718f3870",
+      "kuluu-render/src/distortion_pass.rs": "af1b1cefb1361ea3cd18888d7a3b201132aeec24b4175735f1dce47d4d7cddc5",
+      "kuluu/src/view_native/text_input/provider_menu.rs": "4543cc3d878b108e320367cbeb1226042d903f8ba4d83a944846f010ecb34918"
+    },
+    "scope_note": "CP4 hashes identify these checks. Later native-group omission test changes are test-only and require their own root check record."
+  },
+  "implementation": {
+    "owner": "OriginalNumericArtPlugin is an independently selectable NativeCommandMenuPlugins constituent. It emits no entities, input or commands.",
+    "contracts": "OriginalNumericArtSet orders asset preparation. OriginalNumericArt exposes structural readiness, source revision and pure draw emission.",
+    "source_coherence": "Reuse UiElementAtlas prepared assets. Replace the source Arc for install/build/overlay changes, including same-path changes. Missing providers or image handles clear local art.",
+    "selection": "Space uses fontshp element0. Decimal digits0 through9 use elements16 through25. The configured original fixture resolves this group only from file39542.",
+    "format": "All three resources use decimal text padded left to minimum width4. HP/MP retain additional digits. TP capping at3000 remains in CombatTp.",
+    "placement": "Emission takes a caller-supplied right anchor. Process units first; subtract8 per digit and3 per space. Preserve authored9x11 digit and4x8 space rectangles.",
+    "color": "Prepared loading changes stored127/127/127/127 to128/128/128/192. Apply0xc0808080 once, yielding effective RGBA128/128/128/255.",
+    "material": {
+      "legacy_tuple_order": [
+        "alpha_blend_enabled",
+        "source_blend_factor",
+        "dest_blend_factor",
+        "blend_operation"
+      ],
+      "digits": [
+        "true",
+        "Texture",
+        "Frame",
+        "Frame"
+      ],
+      "spaces": [
+        "true",
+        "Texture",
+        "Zero",
+        "Frame"
+      ],
+      "interpretation": "Legacy selector names validate original stored tuples. They do not define portable blend semantics. The observed digit equation selects SourceAlphaOver; transparent spaces select SourceAlphaAdditive.",
+      "digit_RGB": "source_RGB * source_alpha + destination_RGB * (1 - source_alpha)",
+      "space_RGB": "source_RGB * source_alpha + destination_RGB",
+      "stage": "Preserve saturate(2 * sampled_texture * post-tint_vertex) for RGB and alpha. Opaque and source-alpha-additive modes retain their existing equations."
+    },
+    "readiness": "Structural readiness does not establish pipeline readiness. The complete panel must register every mandatory emitted glyph in CombatVitalsPanelRequest.required_quads.",
+    "fallback": "No bundled font, reconstructed label or item-count text fallback is added."
+  },
+  "checks": {
+    "native_CPU_pass": 970,
+    "renderer_CPU_pass": 1997,
+    "renderer_ignored": 13,
+    "CPU_failures": 0,
+    "manual_original_asset_pass": 1,
+    "original_asset_scope": "All11 selectors, shared original atlas, geometry, UV dimensions, loaded corners and authored material validation.",
+    "GPU_pass": 5,
+    "GPU_failures": 0,
+    "GPU_tests": [
+      "byte_space_ui::bevy_phase_oracle::actual_bevy_combat_panel_gate_warms_and_suppresses_complete_owned_surface",
+      "byte_space_ui::bevy_phase_oracle::actual_bevy_phase_preserves_order_two_layers_surroundings_and_optional_ownership",
+      "byte_space_ui::bevy_phase_oracle::actual_bevy_prepared_gauge_matches_all_36_observed_o17_rgb_endpoints",
+      "byte_space_ui::bevy_phase_oracle::actual_original_numerals_preserve_atlas_shape_spaces_and_units_first_overlap",
+      "byte_space_ui::metal_oracle::metal_patch_oracle_preserves_arbitrary_destination_bytes_and_original_sampling"
+    ],
+    "production_clippy": "Root-owned production Clippy check passed for kuluu-render and kuluu.",
+    "logs": {
+      "tests": {
+        "path": "artifacts/original-numeric-art-20261106/check-logs/original-numeric-cp4-tests.log",
+        "sha256": "1ca6a3411c368b2181bd84c36f7fe8ee9c66f339b9ba1d832cd245c9a5a231a0"
+      },
+      "gpu": {
+        "path": "artifacts/original-numeric-art-20261106/check-logs/original-numeric-cp4-gpu.log",
+        "sha256": "e375f6fd5ef67cd654a7319db129022d2a306087d947430593c1e50528660f5f"
+      },
+      "assets": {
+        "path": "artifacts/original-numeric-art-20261106/check-logs/original-numeric-cp4-assets.log",
+        "sha256": "f0028cf43401ee54c9f0f6d751904d078dcd8d37467e9e719e9a6e7c5b5da77a"
+      },
+      "clippy": {
+        "path": "artifacts/original-numeric-art-20261106/check-logs/original-numeric-cp4-clippy.log",
+        "sha256": "b4bdf54de0cf29a9e9d1f26cb98ba4d904f447ac8f0d93561b1fdc1013dd99ea"
+      }
+    },
+    "numeral_GPU_scope": "Same varying-background fixture runs against actual LDR main and HDR Rgba16Float main. Compare decoded original-asset bilinear/source-over arithmetic with at most2 code values per RGB channel.",
+    "tolerance_boundary": "The two-code allowance measures native GPU arithmetic rounding. It is not an original per-glyph framebuffer tolerance.",
+    "preservation": "Transparent regions and pixels outside numeric art remain unchanged. Existing opaque/additive, gauge endpoint and complete-panel gate oracles pass.",
+    "comment_review": "Owned source and comments reviewed against docs/comment-policy.md. Root retained final build, native composition and commit ownership."
+  },
+  "rendered_inspection": {
+    "directory": "artifacts/original-numeric-art-20261106/rendered-cp4",
+    "dimensions": [
+      192,
+      64
+    ],
+    "readback_format": "RGBA8, top-left origin,768 bytes per row",
+    "observer": "Root implementation owner inspected saved LDR/HDR PNGs.",
+    "result": "Identical recognizable original digit shapes, spaces and units-first overlap. Both RGBA files and both PNG files have matching respective hashes.",
+    "artifacts": {
+      "artifacts/original-numeric-art-20261106/rendered-cp4/numeric-hdr.json": {
+        "sha256": "80aa90d10cd09a81cacef4c6a7d1347c52075d32af1b001232a7d78cd3461365",
+        "bytes": 193
+      },
+      "artifacts/original-numeric-art-20261106/rendered-cp4/numeric-hdr.png": {
+        "sha256": "92cecb62ee7ad4a22b5fcb1a44db03d86a8982477a13b43c83e1c24e8af4ec0c",
+        "bytes": 5856
+      },
+      "artifacts/original-numeric-art-20261106/rendered-cp4/numeric-hdr.rgba": {
+        "sha256": "df3829b793882b49894c37c46ade7e6486436811b908da4b4d03212ca2f934dd",
+        "bytes": 49152
+      },
+      "artifacts/original-numeric-art-20261106/rendered-cp4/numeric-ldr.json": {
+        "sha256": "552710c1ae4a7f5f9347bad96204e9d5e8790ad456a7066c3536f8d5ac75d147",
+        "bytes": 196
+      },
+      "artifacts/original-numeric-art-20261106/rendered-cp4/numeric-ldr.png": {
+        "sha256": "92cecb62ee7ad4a22b5fcb1a44db03d86a8982477a13b43c83e1c24e8af4ec0c",
+        "bytes": 5856
+      },
+      "artifacts/original-numeric-art-20261106/rendered-cp4/numeric-ldr.rgba": {
+        "sha256": "df3829b793882b49894c37c46ade7e6486436811b908da4b4d03212ca2f934dd",
+        "bytes": 49152
+      }
+    },
+    "generation": "KULUU_NUMERIC_ORACLE_ARTIFACTS optionally saves the existing test readback. No additional render or capture occurs."
+  },
+  "native_composition": {
+    "status": "passed",
+    "runs": [
+      {
+        "case": "native-scale1",
+        "pid": 35478,
+        "exit_code": 0,
+        "exact_pid_absent": true,
+        "steps": 28,
+        "driver_errors": 0,
+        "database_scopes_exactly_restored": 31,
+        "USER_files_exactly_restored": 38,
+        "binary_sha256": "f1dce8326fef4f26618797cf85d996d04cf9a7e0c00b02a5cce66c50d6d93d02",
+        "render_scale": 1.0,
+        "muted": true,
+        "settings": "artifacts/original-numeric-art-20261106/native-scale1/effective-graphics.json",
+        "provenance": "artifacts/original-numeric-art-20261106/native-scale1/provenance.json"
+      },
+      {
+        "case": "native-scale05",
+        "pid": 39143,
+        "exit_code": 0,
+        "exact_pid_absent": true,
+        "steps": 28,
+        "driver_errors": 0,
+        "database_scopes_exactly_restored": 31,
+        "USER_files_exactly_restored": 38,
+        "binary_sha256": "f1dce8326fef4f26618797cf85d996d04cf9a7e0c00b02a5cce66c50d6d93d02",
+        "render_scale": 0.5,
+        "muted": true,
+        "settings": "artifacts/original-numeric-art-20261106/native-scale05/effective-graphics.json",
+        "provenance": "artifacts/original-numeric-art-20261106/native-scale05/provenance.json"
+      }
+    ],
+    "source_manifest": "artifacts/original-numeric-art-20261106/checkpoint-4.json",
+    "observer": "Root inspected direct/root Help Desk, self target, Map, Solo, world and nameplates in both runs.",
+    "scope": "Full native application scheduling/composition and ordinary UI preservation. No presenter or byte-space markers appear here; numeric/gate acceptance is separate GPU evidence.",
+    "limits": [
+      "Capture paths appear in chat as a known screenshot artifact.",
+      "Self-target white highlight/ring already occurs in accepted prior .3 smoke; its parity is outside this change.",
+      "No active distortion effect, pulse or combat-panel composition is accepted."
+    ],
+    "evidence": "artifacts/original-numeric-art-20261106/native-composition-results.json",
+    "evidence_sha256": "2c3e9b1c134c0809b6992013d8b5fc9c9a6a14e1b856c9793ba23f9c0f004fd5"
+  },
+  "limits": [
+    "No complete combat-vitals panel is drawn by this provider.",
+    "Panel visibility, chrome, layer ordering with gauges and supplied row anchors remain presenter acceptance.",
+    "No pulse cadence, transition timing, high-TP rendered sequence or lifecycle continuity is accepted here.",
+    "No original per-glyph framebuffer RGB tolerance, target-alpha acceptance or display calibration claim is made.",
+    "Selected October English resources and tested scale do not establish alternate languages, resource eras, mip policies or higher-scale fidelity.",
+    "Numeric art does not change Solo/Party, menus or item-count font policy."
+  ],
+  "independent_group_omission": {
+    "status": "passed",
+    "manifest": "artifacts/original-numeric-art-20261106/checkpoint-5.json",
+    "scope": "Test-only split of gate omission4 and numeral provider omission5 in baseline and enhanced groups. Production code unchanged from CP4.",
+    "log": "artifacts/original-numeric-art-20261106/check-logs/original-numeric-cp5-omission.log",
+    "sha256": "d2d5c461ffbc7ee0f4b57a238da5263a99b1aa35bb426249c0a834f19fe8678d"
+  },
+  "final_source_note": {
+    "manifest": "artifacts/original-numeric-art-20261106/checkpoint-6.json",
+    "delta_from_CP4": [
+      "CP5 splits independent gate and numeral provider omission cases; focused native test passes.",
+      "CP6 reorders one gate import with workspace edition2021 rustfmt. No executable statement or comments changed."
+    ],
+    "runtime_scope": "CP4 exact binary ran both live checks. CP5/6 do not change behavior; final gate compile/test recorded separately.",
+    "final_gate_check": {
+      "status": "passed",
+      "count": 5,
+      "scope": "Final CP6 gate tests after import ordering only. Production behavior unchanged from GPU/live CP4.",
+      "log": "artifacts/original-numeric-art-20261106/check-logs/original-numeric-cp6-format-test.log",
+      "sha256": "69b319edfb0f90c23ca84056d7ab235bb7705987048d1cde858a08f3f4e654aa"
+    }
+  }
+}

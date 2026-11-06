@@ -251,6 +251,10 @@ fn node(x: f32, y: f32, width: f32, height: f32) -> Node {
 }
 
 fn headless_app(selected: bool) -> App {
+    headless_with_panel_gate(selected, false)
+}
+
+fn headless_with_panel_gate(selected: bool, gate: bool) -> App {
     let mut app = App::new();
     app.add_plugins(
         DefaultPlugins
@@ -275,6 +279,9 @@ fn headless_app(selected: bool) -> App {
     if selected {
         app.add_plugins(ByteSpaceUiPlugin);
     }
+    if gate {
+        app.add_plugins(crate::combat_vitals_panel_gate::CombatVitalsPanelGatePlugin);
+    }
     app.finish();
     app.cleanup();
     assert_eq!(
@@ -291,39 +298,19 @@ fn headless_app(selected: bool) -> App {
 
 fn byte_pipelines_ready(app: &App) -> bool {
     let world = app.sub_app(RenderApp).world();
-    let Some(gpu) = world.get_resource::<ByteSpaceGpu>() else {
-        return false;
-    };
     let Some(quads) = world.get_resource::<ExtractedQuads>() else {
         return false;
     };
-    let Some(cache) = world.get_resource::<PipelineCache>() else {
+    if quads.0.is_empty() {
         return false;
-    };
-    let Some(images) = world.get_resource::<RenderAssets<GpuImage>>() else {
-        return false;
-    };
-    let hdr = quads.0.values().any(|quad| {
-        world
-            .get::<ViewTarget>(quad.camera)
-            .is_some_and(|target| target.main_texture_format() == TextureFormat::Rgba16Float)
-    });
-    let conversions_ready = !hdr
-        || gpu.conversions.is_some_and(|(seed, restore)| {
-            cache.get_render_pipeline(seed).is_some()
-                && cache.get_render_pipeline(restore).is_some()
-        });
-    conversions_ready
-        && !quads.0.is_empty()
-        && !gpu.pipelines.is_empty()
-        && gpu
-            .pipelines
-            .values()
-            .all(|id| cache.get_render_pipeline(*id).is_some())
-        && quads
-            .0
-            .values()
-            .all(|quad| images.get(quad.image).is_some())
+    }
+    let mut required: HashMap<Entity, Vec<MainEntity>> = HashMap::new();
+    for quad in quads.0.values() {
+        required.entry(quad.camera).or_default().push(quad.main);
+    }
+    required
+        .iter()
+        .all(|(camera, members)| required_quads_ready(world, *camera, members))
 }
 
 fn capture(
@@ -1091,4 +1078,655 @@ fn assert_hdr_outside(
             }
         }
     }
+}
+
+#[test]
+#[ignore = "Requires the root owner's explicit Metal GPU lease"]
+fn actual_bevy_combat_panel_gate_warms_and_suppresses_complete_owned_surface() {
+    use crate::combat_vitals_panel_gate::CombatVitalsPanelRequest;
+    for (adapter, gate) in [(true, true), (true, false), (false, true)] {
+        let mut app = headless_with_panel_gate(adapter, gate);
+        let (target, ordinary, source, missing) = {
+            let mut images = app.world_mut().resource_mut::<Assets<Image>>();
+            let mut target =
+                Image::new_target_texture(SIZE.x, SIZE.y, TextureFormat::Rgba8UnormSrgb, None);
+            target.texture_descriptor.usage |= TextureUsages::COPY_SRC;
+            let image = |bytes, format| {
+                Image::new(
+                    Extent3d {
+                        width: 1,
+                        height: 1,
+                        depth_or_array_layers: 1,
+                    },
+                    TextureDimension::D2,
+                    bytes,
+                    format,
+                    RenderAssetUsages::default(),
+                )
+            };
+            let missing = images.reserve_handle();
+            (
+                images.add(target),
+                images.add(image(vec![100, 50, 60, 255], TextureFormat::Rgba8UnormSrgb)),
+                images.add(image(vec![255; 4], TextureFormat::Rgba8Unorm)),
+                missing,
+            )
+        };
+        let camera = app
+            .world_mut()
+            .spawn((
+                Camera3d::default(),
+                bevy::camera::Hdr,
+                Tonemapping::None,
+                DebandDither::Disabled,
+                RenderTarget::Image(target.clone().into()),
+                Transform::from_xyz(0.0, 0.0, 5.0),
+            ))
+            .id();
+        let backdrop = app
+            .world_mut()
+            .spawn((
+                node(0.0, 0.0, 64.0, 32.0),
+                UiTargetCamera(camera),
+                GlobalZIndex(-1),
+                ImageNode {
+                    image_mode: NodeImageMode::Stretch,
+                    ..ImageNode::new(ordinary)
+                },
+            ))
+            .id();
+        let root = app
+            .world_mut()
+            .spawn((node(0.0, 0.0, 64.0, 32.0), UiTargetCamera(camera)))
+            .id();
+        let mut owned = vec![];
+        for x in [2.0, 8.0, 14.0] {
+            let entity = app
+                .world_mut()
+                .spawn((
+                    node(x, 2.0, 4.0, 4.0),
+                    BackgroundColor(Color::srgb(0.0, 1.0, 0.0)),
+                    ChildOf(root),
+                ))
+                .id();
+            owned.push(entity);
+        }
+        let prepared = PreparedUiQuad {
+            image: missing.clone(),
+            rect: Rect::new(0.0, 0.0, 1.0, 1.0),
+            rotation: Rot2::IDENTITY,
+            uvs: [Vec2::ZERO, Vec2::X, Vec2::Y, Vec2::ONE],
+            loaded_colors: [[97, 33, 33, 169]; 4],
+            material: crate::ui_element_atlas::PreparedUiMaterial {
+                alpha_blend_enabled: true,
+                source_blend_factor: ffxi_dat::ui_element::BlendFactor::Texture,
+                dest_blend_factor: ffxi_dat::ui_element::BlendFactor::Zero,
+                blend_operation: ffxi_dat::ui_element::BlendFactor::Frame,
+            },
+        };
+        let fill = app
+            .world_mut()
+            .spawn((
+                node(8.0, 8.0, 16.0, 8.0),
+                ChildOf(root),
+                ByteSpaceUiQuad {
+                    prepared: prepared.clone(),
+                    tint_argb: 0x8000_60b0,
+                    blend: ByteSpaceUiBlend::SourceAlphaAdditive,
+                },
+            ))
+            .id();
+        let empty = app
+            .world_mut()
+            .spawn((
+                node(8.0, 20.0, 0.0, 6.0),
+                ChildOf(root),
+                ByteSpaceUiQuad {
+                    prepared,
+                    tint_argb: 0x8000_60b0,
+                    blend: ByteSpaceUiBlend::SourceAlphaAdditive,
+                },
+            ))
+            .id();
+        app.world_mut()
+            .entity_mut(root)
+            .insert(CombatVitalsPanelRequest {
+                instance: 1,
+                source_revision: 1,
+                required_quads: vec![fill, empty],
+            });
+        let hidden = capture(&mut app, target.clone(), false, Some([100, 50, 60]));
+        assert_complete_panel(&hidden, false);
+        app.world_mut()
+            .get_mut::<ByteSpaceUiQuad>(fill)
+            .unwrap()
+            .prepared
+            .image = source.clone();
+        app.world_mut()
+            .get_mut::<CombatVitalsPanelRequest>(root)
+            .unwrap()
+            .source_revision = 2;
+        let selected = adapter && gate;
+        let visible = capture(&mut app, target.clone(), selected, Some([100, 50, 60]));
+        assert_complete_panel(&visible, selected);
+        if !selected {
+            continue;
+        }
+        app.world_mut()
+            .get_mut::<ByteSpaceUiQuad>(fill)
+            .unwrap()
+            .prepared
+            .image = missing.clone();
+        app.world_mut()
+            .get_mut::<CombatVitalsPanelRequest>(root)
+            .unwrap()
+            .source_revision = 3;
+        assert_complete_panel(
+            &capture(&mut app, target.clone(), false, Some([100, 50, 60])),
+            false,
+        );
+        app.world_mut()
+            .get_mut::<ByteSpaceUiQuad>(fill)
+            .unwrap()
+            .prepared
+            .image = source;
+        assert_complete_panel(
+            &capture(&mut app, target.clone(), true, Some([100, 50, 60])),
+            true,
+        );
+
+        let unavailable_shader = app.world().resource::<Assets<Shader>>().reserve_handle();
+        let (shader, pipelines) = {
+            let mut gpu = app
+                .sub_app_mut(RenderApp)
+                .world_mut()
+                .resource_mut::<ByteSpaceGpu>();
+            (
+                std::mem::replace(&mut gpu.shader, unavailable_shader),
+                std::mem::take(&mut gpu.pipelines),
+            )
+        };
+        assert_complete_panel(
+            &capture(&mut app, target.clone(), false, Some([100, 50, 60])),
+            false,
+        );
+        {
+            let mut gpu = app
+                .sub_app_mut(RenderApp)
+                .world_mut()
+                .resource_mut::<ByteSpaceGpu>();
+            gpu.shader = shader;
+            gpu.pipelines = pipelines;
+        }
+        assert_complete_panel(
+            &capture(&mut app, target.clone(), true, Some([100, 50, 60])),
+            true,
+        );
+        let unavailable = app.world().resource::<Assets<Shader>>().reserve_handle();
+        let (conversion_shader, conversions) = {
+            let mut gpu = app
+                .sub_app_mut(RenderApp)
+                .world_mut()
+                .resource_mut::<ByteSpaceGpu>();
+            (
+                std::mem::replace(&mut gpu.conversion_shader, unavailable),
+                gpu.conversions.take(),
+            )
+        };
+        assert_complete_panel(
+            &capture(&mut app, target.clone(), false, Some([100, 50, 60])),
+            false,
+        );
+        {
+            let mut gpu = app
+                .sub_app_mut(RenderApp)
+                .world_mut()
+                .resource_mut::<ByteSpaceGpu>();
+            gpu.conversion_shader = conversion_shader;
+            gpu.conversions = conversions;
+        }
+        assert_complete_panel(
+            &capture(&mut app, target.clone(), true, Some([100, 50, 60])),
+            true,
+        );
+        for space in [CompositingSpace::Srgb, CompositingSpace::Oklab] {
+            app.world_mut().entity_mut(camera).insert(space);
+            let pixels = capture(&mut app, target.clone(), false, None);
+            assert_gate_target_space(&app, camera, None);
+            assert_complete_panel(&pixels, true);
+        }
+        app.world_mut().get_mut::<Node>(fill).unwrap().width = Val::Px(0.0);
+        app.world_mut()
+            .entity_mut(camera)
+            .remove::<CompositingSpace>();
+        let all_empty = capture(&mut app, target.clone(), false, Some([100, 50, 60]));
+        for x in [3, 9, 15] {
+            let index = ((3 * SIZE.x + x) * 4) as usize;
+            assert_ne!(&all_empty[index..index + 3], &all_empty[..3]);
+        }
+        let index = ((9 * SIZE.x + 10) * 4) as usize;
+        assert_eq!(&all_empty[index..index + 3], &all_empty[..3]);
+        app.world_mut().get_mut::<Node>(fill).unwrap().width = Val::Px(16.0);
+        assert_complete_panel(
+            &capture(&mut app, target.clone(), true, Some([100, 50, 60])),
+            true,
+        );
+
+        app.world_mut().get_mut::<Camera>(camera).unwrap().is_active = false;
+        let camera2 = app
+            .world_mut()
+            .spawn((Camera2d, RenderTarget::Image(target.clone().into())))
+            .id();
+        for entity in [root, backdrop] {
+            app.world_mut()
+                .entity_mut(entity)
+                .insert(UiTargetCamera(camera2));
+        }
+        assert_complete_panel(
+            &capture(&mut app, target.clone(), true, Some([100, 50, 60])),
+            true,
+        );
+        for space in [CompositingSpace::Srgb, CompositingSpace::Oklab] {
+            app.world_mut()
+                .entity_mut(camera2)
+                .insert((bevy::camera::Hdr, space));
+            let pixels = capture(&mut app, target.clone(), false, None);
+            assert_gate_target_space(&app, camera2, Some(space));
+            assert_complete_panel(&pixels, false);
+            app.world_mut()
+                .entity_mut(camera2)
+                .remove::<(bevy::camera::Hdr, CompositingSpace)>();
+            let restored = capture(&mut app, target.clone(), true, Some([100, 50, 60]));
+            assert_gate_target_space(&app, camera2, None);
+            assert_complete_panel(&restored, true);
+        }
+        let fill_quad = app.world().get::<ByteSpaceUiQuad>(fill).unwrap().clone();
+        let empty_quad = app.world().get::<ByteSpaceUiQuad>(empty).unwrap().clone();
+        for entity in [fill, empty] {
+            app.world_mut()
+                .entity_mut(entity)
+                .remove::<ByteSpaceUiQuad>();
+        }
+        app.world_mut()
+            .get_mut::<CombatVitalsPanelRequest>(root)
+            .unwrap()
+            .required_quads
+            .clear();
+        let no_quads = capture(&mut app, target.clone(), false, Some([100, 50, 60]));
+        assert_ne!(
+            &no_quads[((3 * SIZE.x + 3) * 4) as usize..][..3],
+            &no_quads[..3]
+        );
+        assert_eq!(
+            &no_quads[((9 * SIZE.x + 10) * 4) as usize..][..3],
+            &no_quads[..3]
+        );
+        assert!(
+            !app.world()
+                .get::<CameraMainTextureUsages>(camera2)
+                .unwrap()
+                .0
+                .contains(TextureUsages::COPY_DST)
+        );
+        for space in [CompositingSpace::Srgb, CompositingSpace::Oklab] {
+            app.world_mut()
+                .entity_mut(camera2)
+                .insert((bevy::camera::Hdr, space));
+            let pixels = capture(&mut app, target.clone(), false, None);
+            assert_gate_target_space(&app, camera2, Some(space));
+            assert_complete_panel(&pixels, false);
+            app.world_mut()
+                .entity_mut(camera2)
+                .remove::<(bevy::camera::Hdr, CompositingSpace)>();
+            let restored = capture(&mut app, target.clone(), false, Some([100, 50, 60]));
+            assert_gate_target_space(&app, camera2, None);
+            for x in [3, 9, 15] {
+                let index = ((3 * SIZE.x + x) * 4) as usize;
+                assert_ne!(&restored[index..index + 3], &restored[..3]);
+            }
+            let index = ((9 * SIZE.x + 10) * 4) as usize;
+            assert_eq!(&restored[index..index + 3], &restored[..3]);
+        }
+        app.world_mut().entity_mut(fill).insert(fill_quad);
+        app.world_mut().entity_mut(empty).insert(empty_quad);
+        app.world_mut()
+            .get_mut::<CombatVitalsPanelRequest>(root)
+            .unwrap()
+            .required_quads = vec![fill, empty];
+        assert_complete_panel(
+            &capture(&mut app, target.clone(), true, Some([100, 50, 60])),
+            true,
+        );
+        app.world_mut()
+            .resource_mut::<Assets<Image>>()
+            .get_mut(&target)
+            .unwrap()
+            .resize(Extent3d {
+                width: 128,
+                height: 64,
+                depth_or_array_layers: 1,
+            });
+        let resized = capture(&mut app, target.clone(), true, Some([100, 50, 60]));
+        assert_complete_panel_width(&resized, 128, true);
+        app.world_mut()
+            .entity_mut(root)
+            .remove::<CombatVitalsPanelRequest>();
+        assert_complete_panel_width(
+            &capture(&mut app, target.clone(), false, Some([100, 50, 60])),
+            128,
+            false,
+        );
+        assert_eq!(
+            app.world().get::<Visibility>(root),
+            Some(&Visibility::Hidden)
+        );
+        app.world_mut().entity_mut(root).despawn();
+        for entity in owned {
+            assert!(app.world().get_entity(entity).is_err());
+        }
+        assert_complete_panel_width(
+            &capture(&mut app, target, false, Some([100, 50, 60])),
+            128,
+            false,
+        );
+    }
+}
+
+fn assert_gate_target_space(app: &App, camera: Entity, expected: Option<CompositingSpace>) {
+    let render_entity = app
+        .world()
+        .get::<bevy::render::sync_world::RenderEntity>(camera)
+        .unwrap()
+        .id();
+    assert_eq!(
+        app.sub_app(RenderApp)
+            .world()
+            .get::<ResolvedCompositingSpace>(render_entity)
+            .unwrap()
+            .0,
+        expected,
+    );
+}
+
+fn assert_complete_panel(pixels: &[u8], visible: bool) {
+    assert_complete_panel_width(pixels, SIZE.x, visible);
+}
+
+fn assert_complete_panel_width(pixels: &[u8], width: u32, visible: bool) {
+    let rgb = |x, y| &pixels[((y * width + x) * 4) as usize..][..3];
+    for x in [3, 9, 15] {
+        assert_eq!(
+            rgb(x, 3) != rgb(0, 0),
+            visible,
+            "ordinary owned part at x={x}"
+        );
+    }
+    assert_eq!(rgb(10, 9) != rgb(0, 0), visible, "required fill");
+    assert_eq!(rgb(30, 20), rgb(0, 0), "unrelated UI remains intact");
+}
+
+#[test]
+#[ignore = "Requires the root owner's Metal GPU lease and explicit FFXI_DAT_PATH"]
+fn actual_original_numerals_preserve_atlas_shape_spaces_and_units_first_overlap() {
+    for use_hdr in [false, true] {
+        original_numeral_shape(use_hdr);
+    }
+}
+
+fn original_numeral_shape(use_hdr: bool) {
+    use crate::original_numeric_art::{OriginalNumericArt, OriginalNumericArtPlugin};
+    let mut app = headless_app(true);
+    // The shared fixture is finalized; this provider has no finish-stage work.
+    OriginalNumericArtPlugin.build(&mut app);
+    app.insert_resource(crate::ui_element_atlas::UiElementDatRoot(Some(Arc::new(
+        ffxi_dat::DatRoot::open(
+            std::env::var_os("FFXI_DAT_PATH").expect("original numeric resources are required"),
+        )
+        .unwrap()
+        .with_overlays(Vec::new()),
+    ))));
+    app.init_resource::<crate::ui_element_atlas::UiElementAtlas>();
+    app.update();
+    assert!(app.world().resource::<OriginalNumericArt>().is_ready());
+    let size = UVec2::new(192, 64);
+    let mut background = Vec::new();
+    for y in 0..size.y {
+        for x in 0..size.x {
+            background.extend_from_slice(&[
+                (x * 13 % 251) as u8,
+                (y * 17 % 251) as u8,
+                ((x + y) * 7 % 251) as u8,
+                255,
+            ]);
+        }
+    }
+    let (target, backdrop) = {
+        let mut images = app.world_mut().resource_mut::<Assets<Image>>();
+        let mut target =
+            Image::new_target_texture(size.x, size.y, TextureFormat::Rgba8UnormSrgb, None);
+        target.texture_descriptor.usage |= TextureUsages::COPY_SRC;
+        let mut backdrop = Image::new(
+            Extent3d {
+                width: size.x,
+                height: size.y,
+                depth_or_array_layers: 1,
+            },
+            TextureDimension::D2,
+            background,
+            TextureFormat::Rgba8UnormSrgb,
+            RenderAssetUsages::default(),
+        );
+        backdrop.sampler = bevy::image::ImageSampler::nearest();
+        (images.add(target), images.add(backdrop))
+    };
+    let camera = app
+        .world_mut()
+        .spawn((
+            Camera3d::default(),
+            Tonemapping::None,
+            DebandDither::Disabled,
+            RenderTarget::Image(target.clone().into()),
+            Transform::from_xyz(0.0, 0.0, 5.0),
+        ))
+        .id();
+    if use_hdr {
+        app.world_mut().entity_mut(camera).insert(bevy::camera::Hdr);
+    }
+    let expected_format = if use_hdr {
+        TextureFormat::Rgba16Float
+    } else {
+        TextureFormat::Rgba8UnormSrgb
+    };
+    let root = app
+        .world_mut()
+        .spawn((
+            Node {
+                width: Val::Px(size.x as f32),
+                height: Val::Px(size.y as f32),
+                ..default()
+            },
+            UiTargetCamera(camera),
+        ))
+        .with_children(|parent| {
+            parent.spawn((
+                node(0.0, 0.0, size.x as f32, size.y as f32),
+                ImageNode {
+                    image_mode: NodeImageMode::Stretch,
+                    ..ImageNode::new(backdrop)
+                },
+            ));
+        })
+        .id();
+    let before = capture(&mut app, target.clone(), false, None);
+    assert_eq!(
+        main_target(&app, camera).main_texture_format(),
+        expected_format
+    );
+    let mut draws = Vec::new();
+    for (value, top) in [(30, 5.0), (12, 20.0), (134, 35.0), (0, 50.0)] {
+        draws.extend(
+            app.world()
+                .resource::<OriginalNumericArt>()
+                .emit(value, Vec2::new(139.0, top))
+                .unwrap(),
+        );
+    }
+    // A separate field covers every original decimal glyph without changing the resource's minimum field width.
+    draws.extend(
+        app.world()
+            .resource::<OriginalNumericArt>()
+            .emit(1_234_567_890, Vec2::new(100.0, 50.0))
+            .unwrap(),
+    );
+    let mut expected = before.clone();
+    let mut covered = vec![false; (size.x * size.y) as usize];
+    {
+        let images = app.world().resource::<Assets<Image>>();
+        for draw in &draws {
+            let prepared = &draw.quad.prepared;
+            assert_eq!(prepared.loaded_colors, [[128, 128, 128, 192]; 4]);
+            let image = images.get(&prepared.image).unwrap();
+            assert_eq!(image.texture_descriptor.format, TextureFormat::Rgba8Unorm);
+            assert_eq!(
+                (
+                    image.texture_descriptor.size.width,
+                    image.texture_descriptor.size.height
+                ),
+                (256, 256)
+            );
+            let bytes = image.data.as_ref().unwrap();
+            let tinted = tint_loaded_rgba(prepared.loaded_colors[0], draw.quad.tint_argb);
+            assert_eq!(tinted, [128, 128, 128, 255]);
+            for y in 0..size.y {
+                for x in 0..size.x {
+                    let center = Vec2::new(x as f32 + 0.5, y as f32 + 0.5);
+                    if center.cmplt(draw.rect.min).any() || center.cmpge(draw.rect.max).any() {
+                        continue;
+                    }
+                    let fraction = (center - draw.rect.min) / draw.rect.size();
+                    let uv = prepared.uvs[0].lerp(prepared.uvs[1], fraction.x).lerp(
+                        prepared.uvs[2].lerp(prepared.uvs[3], fraction.x),
+                        fraction.y,
+                    );
+                    let sample =
+                        numeral_bilinear(bytes, uv * Vec2::splat(256.0) - Vec2::splat(0.5));
+                    let source: [f64; 4] = std::array::from_fn(|channel| {
+                        (sample[channel] / 255.0 * f64::from(tinted[channel]) / 255.0 * 2.0)
+                            .min(1.0)
+                    });
+                    let pixel = (y * size.x + x) as usize;
+                    covered[pixel] = true;
+                    let index = pixel * 4;
+                    for channel in 0..3 {
+                        let destination = f64::from(expected[index + channel]) / 255.0;
+                        let output = match draw.quad.blend {
+                            ByteSpaceUiBlend::SourceAlphaOver => {
+                                source[channel] * source[3] + destination * (1.0 - source[3])
+                            }
+                            ByteSpaceUiBlend::SourceAlphaAdditive => {
+                                source[channel] * source[3] + destination
+                            }
+                            ByteSpaceUiBlend::Opaque => {
+                                panic!("numeric art must use its authored blend")
+                            }
+                        };
+                        expected[index + channel] = (output.clamp(0.0, 1.0) * 255.0).round() as u8;
+                    }
+                }
+            }
+        }
+    }
+    app.world_mut().entity_mut(root).with_children(|parent| {
+        for draw in &draws {
+            parent.spawn((
+                node(
+                    draw.rect.min.x,
+                    draw.rect.min.y,
+                    draw.rect.width(),
+                    draw.rect.height(),
+                ),
+                draw.quad.clone(),
+            ));
+        }
+    });
+    let actual = capture(&mut app, target, true, None);
+    if let Some(directory) = std::env::var_os("KULUU_NUMERIC_ORACLE_ARTIFACTS") {
+        let directory = std::path::PathBuf::from(directory);
+        std::fs::create_dir_all(&directory).unwrap();
+        let stem = if use_hdr {
+            "numeric-hdr"
+        } else {
+            "numeric-ldr"
+        };
+        std::fs::write(directory.join(format!("{stem}.rgba")), &actual).unwrap();
+        let metadata = serde_json::json!({
+            "width": size.x,
+            "height": size.y,
+            "row_bytes": size.x * 4,
+            "format": "RGBA8",
+            "origin": "top-left",
+            "main_texture_format": format!("{expected_format:?}"),
+            "file": format!("{stem}.rgba"),
+            "byte_length": actual.len(),
+        });
+        std::fs::write(
+            directory.join(format!("{stem}.json")),
+            serde_json::to_vec_pretty(&metadata).unwrap(),
+        )
+        .unwrap();
+    }
+    assert_eq!(
+        main_target(&app, camera).main_texture_format(),
+        expected_format
+    );
+    let mut changed = 0;
+    let mut unchanged_inside = 0;
+    for pixel in 0..covered.len() {
+        let index = pixel * 4;
+        if !covered[pixel] {
+            assert_eq!(
+                &actual[index..index + 4],
+                &before[index..index + 4],
+                "outside numeric art"
+            );
+        } else {
+            // This tolerance checks native raster arithmetic against decoded assets, not reference framebuffer acceptance.
+            for channel in 0..3 {
+                assert!(
+                    actual[index + channel].abs_diff(expected[index + channel]) <= 2,
+                    "glyph shape x={} y={} channel={channel}: actual={} expected={}",
+                    pixel % size.x as usize,
+                    pixel / size.x as usize,
+                    actual[index + channel],
+                    expected[index + channel]
+                );
+            }
+            if actual[index..index + 3] == before[index..index + 3] {
+                unchanged_inside += 1;
+            } else {
+                changed += 1;
+            }
+        }
+    }
+    assert!(changed > 40, "font strokes must reach the target");
+    assert!(
+        unchanged_inside > 40,
+        "transparent glyph regions must preserve the backdrop"
+    );
+}
+
+fn numeral_bilinear(bytes: &[u8], position: Vec2) -> [f64; 4] {
+    let x = position.x.floor() as i32;
+    let y = position.y.floor() as i32;
+    let fraction = position - position.floor();
+    std::array::from_fn(|channel| {
+        let fetch = |x: i32, y: i32| -> f64 {
+            f64::from(bytes[((y.clamp(0, 255) * 256 + x.clamp(0, 255)) * 4) as usize + channel])
+        };
+        let top =
+            fetch(x, y) * f64::from(1.0 - fraction.x) + fetch(x + 1, y) * f64::from(fraction.x);
+        let bottom = fetch(x, y + 1) * f64::from(1.0 - fraction.x)
+            + fetch(x + 1, y + 1) * f64::from(fraction.x);
+        top * f64::from(1.0 - fraction.y) + bottom * f64::from(fraction.y)
+    })
 }

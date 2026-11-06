@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "issue": "kuluu-next-z1zj.6",
+  "parent_issue": "kuluu-next-z1zj",
+  "date": "2026-11-06",
+  "status": "Bounded provider/gate acceptance passed, including CPU, Metal GPU and muted full native application composition.",
+  "scope": "Feature-local whole-panel dependency gate. This record does not verify a completed combat-vitals presenter.",
+  "reference_boundary": {
+    "classification": "Independently specified native host contract; no original-game counterpart is claimed.",
+    "semantic_dependencies": [
+      "docs/combat-vitals-observations.json",
+      "docs/combat-vitals-byte-space-verification.json"
+    ],
+    "reference_research": "No original binary research was used for this gate implementation or verification."
+  },
+  "identities": {
+    "checkpoint": "artifacts/original-numeric-art-20261106/checkpoint-4.json",
+    "checkpoint_sha256": "5379881a47807d6ccd66ebc07f18af64c00a59b0055bd6777b4ae1742f305f21",
+    "committed_base": "c87e23be60f4e61cf392baa83f352dc4e17d8ba9",
+    "private_git_base": "9bda1165e383f6e31e27aa88f464d92262a66c74",
+    "source_scope": "Committed Rust/Cargo/shader sources plus explicit byte-space adapter overlays. No compiler/client active during copy.",
+    "overlay_sha256": {
+      "kuluu-render/src/original_numeric_art.rs": "b3a44b59c8cdd6fdaafa4e3ff23914435a03c8a35f43b0bc11a50375f48c17ab",
+      "kuluu-render/src/hud/combat_vitals.rs": "cd28adb0f150548b82db0cc74fece899c0dbc206650d80c3e41a62b0fe08e35d",
+      "kuluu-render/src/combat_vitals_panel_gate.rs": "893d052914d6983403ef4fb9693d6a5b60b9b00c243fa4af2c059bd926321dbf",
+      "kuluu-render/src/byte_space_ui.rs": "ec8b5c285e9c96ba72e8d3173b51465a1f959613da0947835359ea98adab150b",
+      "kuluu-render/src/byte_space_ui.wesl": "e40922bff201d675bffeb6639625b1bb1daafe948d17c8a9b829df474fa37c18",
+      "kuluu-render/src/byte_space_ui_convert.wesl": "a3b95ef5e2538755d576bbf9917b6bbb7dba06e3c84475cc6c60fac80e558966",
+      "kuluu-render/src/byte_space_ui/metal_oracle.rs": "74df4c109294de9b52584b0a97bc66096ce8f316e02a3c3a8346f408a9d0c023",
+      "kuluu-render/src/byte_space_ui/bevy_phase_oracle.rs": "3ade3593df4ec14a3edcab96f877b755e3759aa1860f2ec16f263f37449f374f",
+      "kuluu-render/src/ui_element_atlas.rs": "62db5ea7a7c76a1ffbef372fc516652fa700a2a09584ec8ceb1a8e0c2d052119",
+      "kuluu-render/src/ui_element_atlas/prepared.rs": "ab8c8f6c3102c8a28db8a4f6a4b6de64ef9501457724a753d631ca088b5f2bde",
+      "kuluu-render/src/lib.rs": "328aed69e9e31732ba68073c6cb9400f6ee979a7a35dcb91210e1c2c27d7686c",
+      "kuluu-render/src/nameplate_final_pass.rs": "e325549202a0c0e3109fa37fc4a6b48ea668671536ed1c7a371835fe718f3870",
+      "kuluu-render/src/distortion_pass.rs": "af1b1cefb1361ea3cd18888d7a3b201132aeec24b4175735f1dce47d4d7cddc5",
+      "kuluu/src/view_native/text_input/provider_menu.rs": "4543cc3d878b108e320367cbeb1226042d903f8ba4d83a944846f010ecb34918"
+    },
+    "dependency_versions": {
+      "bevy": "0.20.0",
+      "wgpu": "30.0.1"
+    },
+    "identity_limit": "Checks cover the frozen CP4 overlay, including numeric-art integration. Later source changes require separate checks."
+  },
+  "host_contract": {
+    "owner": "CombatVitalsPanelGatePlugin owns request-root visibility and suppression of owned TransparentUi entries.",
+    "selection": "NativeCommandMenuPlugins selects the gate independently of ByteSpaceUiPlugin and numeric-art providers.",
+    "request": "CombatVitalsPanelRequest carries publisher instance/source_revision and required_quads on the owned root.",
+    "provenance": "Instance and source_revision describe publisher provenance; they do not validate source bytes or game identity.",
+    "installation_marker": "CombatVitalsPanelGateAvailable exists only after registration with RenderApp. It does not report target or asset readiness.",
+    "presenter_obligations": [
+      "Require the installation marker and the appropriate byte-space runner before spawning the owned surface.",
+      "Use Inherited or Hidden visibility for every owned descendant. Visible bypasses a hidden ancestor.",
+      "Enumerate all required byte-space quads; update source provenance with prepared assets.",
+      "Remove the request or despawn the owned root on context loss; despawn owned entities if the installation marker disappears."
+    ],
+    "ordering": [
+      "Enable candidate roots before UI preparation and visibility propagation, so hidden dependency failures do not prevent pipeline warmup.",
+      "Queue candidate quads and sort phases before ByteSpaceUiPreparationSet prepares target scratch.",
+      "CombatVitalsPanelGateSet runs after that boundary and before the entire RenderSystems::Prepare stage, before stock UI batching."
+    ],
+    "readiness": "Validate the actual computed UI target through UiViewTarget, installed Core2d/Core3d owner, and resolved target format/compositing space.",
+    "required_draw_readiness": "Nonempty required quads also need matching ownership/camera, current UNORM image, gauge/conversion pipelines, target usages, and matching scratch.",
+    "empty_geometry": "Zero-area required quads do not block readiness. An empty request still validates target support but needs no per-draw COPY_DST lease or scratch.",
+    "failure": "Remove every owned phase entry before batching when required dependencies fail. Preserve unrelated UI and warm candidates.",
+    "membership": "Rebuild descendant membership each extraction. Duplicate required IDs, nonmember requirements, camera mismatch, or overlapping roots fail closed.",
+    "cleanup": "New request roots start Hidden, including existing layout roots. Removing a request hides a surviving root; despawn removes descendants."
+  },
+  "checks": {
+    "executor": "Root agent; this documentation task did not execute builds, tests, GPU work, or clients.",
+    "cpu": {
+      "status": "pass",
+      "native_pass": 970,
+      "renderer_pass": 1997,
+      "renderer_ignored": 13,
+      "log": {
+        "path": "artifacts/original-numeric-art-20261106/check-logs/original-numeric-cp4-tests.log",
+        "sha256": "1ca6a3411c368b2181bd84c36f7fe8ee9c66f339b9ba1d832cd245c9a5a231a0",
+        "summary": [
+          "    Finished `test` profile [optimized + debuginfo] target(s) in 2m 01s",
+          "test result: ok. 970 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.10s",
+          "test result: ok. 1997 passed; 0 failed; 13 ignored; 0 measured; 0 filtered out; finished in 1.73s"
+        ]
+      }
+    },
+    "clippy": {
+      "status": "pass",
+      "scope": "Root-owned production check",
+      "log": {
+        "path": "artifacts/original-numeric-art-20261106/check-logs/original-numeric-cp4-clippy.log",
+        "sha256": "b4bdf54de0cf29a9e9d1f26cb98ba4d904f447ac8f0d93561b1fdc1013dd99ea",
+        "summary": [
+          "    Finished `dev` profile [optimized + debuginfo] target(s) in 18.32s"
+        ]
+      }
+    },
+    "gpu": {
+      "status": "pass",
+      "backend": "Metal",
+      "passed": 5,
+      "failed": 0,
+      "ignored_in_explicit_run": 0,
+      "log": {
+        "path": "artifacts/original-numeric-art-20261106/check-logs/original-numeric-cp4-gpu.log",
+        "sha256": "e375f6fd5ef67cd654a7319db129022d2a306087d947430593c1e50528660f5f",
+        "summary": [
+          "    Finished `test` profile [optimized + debuginfo] target(s) in 0.68s",
+          "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 970 filtered out; finished in 0.00s",
+          "test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 2005 filtered out; finished in 8.37s"
+        ]
+      },
+      "tests": [
+        "byte_space_ui::bevy_phase_oracle::actual_bevy_combat_panel_gate_warms_and_suppresses_complete_owned_surface",
+        "byte_space_ui::bevy_phase_oracle::actual_bevy_phase_preserves_order_two_layers_surroundings_and_optional_ownership",
+        "byte_space_ui::bevy_phase_oracle::actual_bevy_prepared_gauge_matches_all_36_observed_o17_rgb_endpoints",
+        "byte_space_ui::bevy_phase_oracle::actual_original_numerals_preserve_atlas_shape_spaces_and_units_first_overlap",
+        "byte_space_ui::metal_oracle::metal_patch_oracle_preserves_arbitrary_destination_bytes_and_original_sampling"
+      ]
+    },
+    "review": "Owned source comments and rustdoc reviewed against docs/comment-policy.md; no material defect found."
+  },
+  "gate_gpu_scenarios": [
+    "Synthetic ordinary owned parts and a required byte-space fill disappear together while the source is missing; unrelated backdrop remains.",
+    "Candidate extraction warms dependencies while owned phase entries are suppressed; adding the source reveals the complete surface.",
+    "Source loss and recovery suppress and restore ordinary owned parts with the required fill.",
+    "Missing gauge shader/pipeline suppresses the whole panel; restoring it recovers the complete surface.",
+    "Missing HDR conversion shader/pipelines suppresses the whole panel; restoring them recovers the complete surface.",
+    "Core3d HDR nonlinear requests resolve to linear in Bevy; the fixture asserts actual resolved None before requiring panel visibility.",
+    "Camera2d HDR with actual resolved Srgb and Oklab suppresses the whole panel with positive-area required quads.",
+    "Each unsupported Camera2d case restores LDR and verifies normal complete-panel visibility.",
+    "A zero-width required quad does not block positive-area required draws; all-zero geometry permits ordinary owned parts.",
+    "With no ByteSpaceUiQuad nodes and an empty requirement list, supported LDR permits ordinary parts without COPY_DST.",
+    "Empty/no-byte-space-node requests still suppress ordinary owned parts for both actual unsupported HDR spaces.",
+    "Core3d-to-Core2d target change uses the current camera; target resize preserves readiness and unrelated UI.",
+    "Gate omission and adapter omission keep owned roots hidden while unrelated UI remains.",
+    "Removing a request hides the surviving root; root despawn removes owned descendants."
+  ],
+  "fixture_corrections": [
+    {
+      "problem": "Default ImageNode Auto preserved the 1x1 backdrop aspect in a 64x32 node, leaving the first pixel clear.",
+      "correction": "Use NodeImageMode::Stretch for the unrelated full-target backdrop, as in the established phase fixture.",
+      "acceptance_change": "None. Expected background bytes, capture bounds, and settling criteria stayed unchanged."
+    },
+    {
+      "problem": "The first unsupported-space case assumed a Camera3d nonlinear request remained nonlinear.",
+      "correction": "Assert actual Core3d resolved None, then require visibility. Test actual Camera2d HDR Srgb/Oklab with positive and empty requests.",
+      "acceptance_change": "None. Unsupported actual targets must still hide the whole panel; supported normalized targets must remain visible."
+    }
+  ],
+  "acceptance_limits": [
+    "The fixture uses synthetic ordinary parts, not the final panel labels, tracks, or numeral layout.",
+    "Ordinary font/material resource readiness is not validated; only enumerated byte-space draw dependencies are checked.",
+    "Settled readbacks do not establish startup/recovery latency, original timing, or a fixed visibility deadline.",
+    "The gate does not acquire vitals, choose engagement policy, send commands, parse protocol, or own camera/font/pulse policy.",
+    "Parent numeric, pulse, layout, live engagement, and reference-matched panel acceptance remain separate."
+  ],
+  "independent_group_omission": {
+    "status": "passed",
+    "manifest": "artifacts/original-numeric-art-20261106/checkpoint-5.json",
+    "scope": "Test-only split of gate omission4 and numeral provider omission5 in baseline and enhanced groups. Production code unchanged from CP4.",
+    "log": "artifacts/original-numeric-art-20261106/check-logs/original-numeric-cp5-omission.log",
+    "sha256": "d2d5c461ffbc7ee0f4b57a238da5263a99b1aa35bb426249c0a834f19fe8678d"
+  },
+  "native_composition": {
+    "status": "passed",
+    "runs": [
+      {
+        "case": "native-scale1",
+        "pid": 35478,
+        "exit_code": 0,
+        "exact_pid_absent": true,
+        "steps": 28,
+        "driver_errors": 0,
+        "database_scopes_exactly_restored": 31,
+        "USER_files_exactly_restored": 38,
+        "binary_sha256": "f1dce8326fef4f26618797cf85d996d04cf9a7e0c00b02a5cce66c50d6d93d02",
+        "render_scale": 1.0,
+        "muted": true,
+        "settings": "artifacts/original-numeric-art-20261106/native-scale1/effective-graphics.json",
+        "provenance": "artifacts/original-numeric-art-20261106/native-scale1/provenance.json"
+      },
+      {
+        "case": "native-scale05",
+        "pid": 39143,
+        "exit_code": 0,
+        "exact_pid_absent": true,
+        "steps": 28,
+        "driver_errors": 0,
+        "database_scopes_exactly_restored": 31,
+        "USER_files_exactly_restored": 38,
+        "binary_sha256": "f1dce8326fef4f26618797cf85d996d04cf9a7e0c00b02a5cce66c50d6d93d02",
+        "render_scale": 0.5,
+        "muted": true,
+        "settings": "artifacts/original-numeric-art-20261106/native-scale05/effective-graphics.json",
+        "provenance": "artifacts/original-numeric-art-20261106/native-scale05/provenance.json"
+      }
+    ],
+    "source_manifest": "artifacts/original-numeric-art-20261106/checkpoint-4.json",
+    "observer": "Root inspected direct/root Help Desk, self target, Map, Solo, world and nameplates in both runs.",
+    "scope": "Full native application scheduling/composition and ordinary UI preservation. No presenter or byte-space markers appear here; numeric/gate acceptance is separate GPU evidence.",
+    "limits": [
+      "Capture paths appear in chat as a known screenshot artifact.",
+      "Self-target white highlight/ring already occurs in accepted prior .3 smoke; its parity is outside this change.",
+      "No active distortion effect, pulse or combat-panel composition is accepted."
+    ],
+    "evidence": "artifacts/original-numeric-art-20261106/native-composition-results.json",
+    "evidence_sha256": "2c3e9b1c134c0809b6992013d8b5fc9c9a6a14e1b856c9793ba23f9c0f004fd5"
+  },
+  "final_source_note": {
+    "manifest": "artifacts/original-numeric-art-20261106/checkpoint-6.json",
+    "delta_from_CP4": [
+      "CP5 splits independent gate and numeral provider omission cases; focused native test passes.",
+      "CP6 reorders one gate import with workspace edition2021 rustfmt. No executable statement or comments changed."
+    ],
+    "runtime_scope": "CP4 exact binary ran both live checks. CP5/6 do not change behavior; final gate compile/test recorded separately.",
+    "final_gate_check": {
+      "status": "passed",
+      "count": 5,
+      "scope": "Final CP6 gate tests after import ordering only. Production behavior unchanged from GPU/live CP4.",
+      "log": "artifacts/original-numeric-art-20261106/check-logs/original-numeric-cp6-format-test.log",
+      "sha256": "69b319edfb0f90c23ca84056d7ab235bb7705987048d1cde858a08f3f4e654aa"
+    }
+  }
+}

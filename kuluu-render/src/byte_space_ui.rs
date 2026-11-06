@@ -39,6 +39,7 @@ use crate::ui_element_atlas::{PreparedUiQuad, tint_loaded_rgba};
 pub enum ByteSpaceUiBlend {
     Opaque,
     SourceAlphaAdditive,
+    SourceAlphaOver,
 }
 
 /// Attach to a layout Node without an ImageNode; the ordinary UI stack supplies its draw order.
@@ -64,6 +65,10 @@ pub struct ByteSpaceUiPlugin;
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct ByteSpaceUiPassSet;
 
+/// Target scratch is ready after this boundary, before any UI batching starts.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct ByteSpaceUiPreparationSet;
+
 #[derive(Resource, Default)]
 struct UsageLease(HashSet<Entity>);
 
@@ -79,6 +84,12 @@ impl Plugin for ByteSpaceUiPlugin {
         let render = app.sub_app_mut(RenderApp);
         render
             .init_resource::<ExtractedQuads>()
+            .configure_sets(
+                Render,
+                ByteSpaceUiPreparationSet
+                    .after(RenderSystems::PhaseSort)
+                    .before(RenderSystems::Prepare),
+            )
             .add_render_command::<TransparentUi, SkipByteSpace>()
             .add_systems(
                 ExtractSchedule,
@@ -86,10 +97,7 @@ impl Plugin for ByteSpaceUiPlugin {
             )
             .add_systems(RenderStartup, init_gpu)
             .add_systems(Render, queue_quads.in_set(RenderSystems::Queue))
-            .add_systems(
-                Render,
-                prepare_scratch.in_set(RenderSystems::PrepareBindGroups),
-            );
+            .add_systems(Render, prepare_scratch.in_set(ByteSpaceUiPreparationSet));
     }
 
     fn finish(&self, app: &mut App) {
@@ -495,6 +503,18 @@ fn pipeline_descriptor(
                 format,
                 blend: match blend {
                     ByteSpaceUiBlend::Opaque => None,
+                    ByteSpaceUiBlend::SourceAlphaOver => Some(BlendState {
+                        color: BlendComponent {
+                            src_factor: BlendFactor::SrcAlpha,
+                            dst_factor: BlendFactor::OneMinusSrcAlpha,
+                            operation: BlendOperation::Add,
+                        },
+                        alpha: BlendComponent {
+                            src_factor: BlendFactor::SrcAlpha,
+                            dst_factor: BlendFactor::OneMinusSrcAlpha,
+                            operation: BlendOperation::Add,
+                        },
+                    }),
                     ByteSpaceUiBlend::SourceAlphaAdditive => Some(BlendState {
                         color: BlendComponent {
                             src_factor: BlendFactor::SrcAlpha,
@@ -671,6 +691,81 @@ fn prepare_scratch(
             },
         );
     }
+}
+
+/// Checks current render dependencies without drawing or consuming queued candidates.
+pub(crate) fn required_quads_ready(world: &World, camera: Entity, required: &[MainEntity]) -> bool {
+    let Some(ui) = world.get::<UiCameraView>(camera) else {
+        return false;
+    };
+    if world.get::<UiViewTarget>(ui.0).map(|target| target.0) != Some(camera) {
+        return false;
+    }
+    let (Some(target), Some(_camera)) = (
+        world.get::<ViewTarget>(camera),
+        world.get::<ExtractedCamera>(camera),
+    ) else {
+        return false;
+    };
+    let Some(format) = patch_format(
+        target.main_texture_format(),
+        world.get::<ResolvedCompositingSpace>(camera),
+    ) else {
+        return false;
+    };
+    if required.is_empty() {
+        return true;
+    }
+    let hdr = target.main_texture_format() == TextureFormat::Rgba16Float;
+    let usage = if hdr {
+        TextureUsages::TEXTURE_BINDING | TextureUsages::RENDER_ATTACHMENT
+    } else {
+        TextureUsages::COPY_SRC | TextureUsages::COPY_DST
+    };
+    if !target.main_texture().usage().contains(usage) {
+        return false;
+    }
+    let (Some(gpu), Some(cache), Some(quads), Some(images)) = (
+        world.get_resource::<ByteSpaceGpu>(),
+        world.get_resource::<PipelineCache>(),
+        world.get_resource::<ExtractedQuads>(),
+        world.get_resource::<RenderAssets<GpuImage>>(),
+    ) else {
+        return false;
+    };
+    let size = UVec2::new(
+        target.main_texture().width(),
+        target.main_texture().height(),
+    );
+    let Some(scratch) = gpu.scratch.get(&camera).filter(|scratch| {
+        scratch.size == size
+            && scratch.format == format
+            && scratch.target_format == target.main_texture_format()
+    }) else {
+        return false;
+    };
+    if hdr
+        && !gpu.conversions.is_some_and(|(seed, restore)| {
+            scratch.srgb_view.is_some()
+                && cache.get_render_pipeline(seed).is_some()
+                && cache.get_render_pipeline(restore).is_some()
+        })
+    {
+        return false;
+    }
+    required.iter().all(|main| {
+        let Some(quad) = quads.0.values().find(|quad| quad.main == *main) else {
+            return false;
+        };
+        quad.camera == camera
+            && images
+                .get(quad.image)
+                .is_some_and(|image| image.texture_descriptor.format == TextureFormat::Rgba8Unorm)
+            && gpu
+                .pipelines
+                .get(&(format, quad.blend))
+                .is_some_and(|id| cache.get_render_pipeline(*id).is_some())
+    })
 }
 
 fn byte_space_ui_pass(
@@ -1196,6 +1291,20 @@ mod tests {
                 .blend
                 .is_none()
         );
+        let over = pipeline_descriptor(
+            Handle::default(),
+            layout.clone(),
+            TextureFormat::Rgba8Unorm,
+            ByteSpaceUiBlend::SourceAlphaOver,
+        );
+        let over = over.fragment.unwrap().targets[0]
+            .as_ref()
+            .unwrap()
+            .blend
+            .unwrap();
+        assert_eq!(over.color.src_factor, BlendFactor::SrcAlpha);
+        assert_eq!(over.color.dst_factor, BlendFactor::OneMinusSrcAlpha);
+        assert_eq!(over.color.operation, BlendOperation::Add);
         let additive = pipeline_descriptor(
             Handle::default(),
             layout,

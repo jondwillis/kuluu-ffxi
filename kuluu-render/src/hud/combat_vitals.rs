@@ -24,7 +24,7 @@ pub struct CombatResource {
 
 impl CombatResource {
     pub fn text(self) -> String {
-        self.current.to_string()
+        format!("{:4}", self.current)
     }
 
     pub fn fraction(self) -> f32 {
@@ -174,11 +174,11 @@ mod tests {
     #[test]
     fn current_resources_use_supplied_percentages_without_estimating_maxima() {
         for (value, percentage, text, fraction) in [
-            (34, 100, "34", 1.0),
-            (25, 73, "25", 0.73),
-            (12, 40, "12", 0.4),
-            (0, 0, "0", 0.0),
-            (0, 73, "0", 0.73),
+            (34, 100, "  34", 1.0),
+            (25, 73, "  25", 0.73),
+            (12, 40, "  12", 0.4),
+            (0, 0, "   0", 0.0),
+            (0, 73, "   0", 0.73),
         ] {
             let resource = CombatResource {
                 current: value,

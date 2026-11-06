@@ -8,6 +8,8 @@ pub mod atmosphere;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod audio;
 pub mod byte_space_ui;
+pub mod original_numeric_art;
+pub mod combat_vitals_panel_gate;
 pub mod camera;
 pub mod first_person_aim;
 #[cfg(not(target_arch = "wasm32"))]

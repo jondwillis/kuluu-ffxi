@@ -5,7 +5,7 @@ const WIDTH: u32 = 8;
 const HEIGHT: u32 = 2;
 const TEXELS: [[u8; 4]; 4] = [
     [10, 20, 30, 255],
-    [60, 70, 80, 128],
+    [60, 70, 80, 0],
     [110, 120, 130, 255],
     [210, 220, 230, 64],
 ];
@@ -38,12 +38,67 @@ fn cpu_pixel(
     std::array::from_fn(|channel| {
         let value = match blend {
             ByteSpaceUiBlend::Opaque => source[channel],
+            ByteSpaceUiBlend::SourceAlphaOver => {
+                source[channel] * source[3]
+                    + f64::from(destination[channel]) / 255.0 * (1.0 - source[3])
+            }
             ByteSpaceUiBlend::SourceAlphaAdditive => {
                 source[channel] * source[3] + f64::from(destination[channel]) / 255.0
             }
         };
         (value.clamp(0.0, 1.0) * 255.0).round() as u8
     })
+}
+
+#[test]
+fn source_alpha_over_preserves_transparent_texels_and_weights_the_destination() {
+    for destination in [[17, 231, 84, 255], [250, 3, 119, 21], [0, 0, 0, 0]] {
+        assert_eq!(
+            cpu_pixel(
+                destination,
+                2,
+                [128, 128, 128, 255],
+                0x8080_8080,
+                ByteSpaceUiBlend::SourceAlphaOver,
+                false
+            ),
+            destination
+        );
+        let opaque = cpu_pixel(
+            destination,
+            4,
+            [128, 128, 128, 255],
+            0x8080_8080,
+            ByteSpaceUiBlend::Opaque,
+            false,
+        );
+        assert_eq!(
+            cpu_pixel(
+                destination,
+                4,
+                [128, 128, 128, 255],
+                0x8080_8080,
+                ByteSpaceUiBlend::SourceAlphaOver,
+                false
+            ),
+            opaque
+        );
+        let partial = cpu_pixel(
+            destination,
+            4,
+            [128, 128, 128, 64],
+            0x8080_8080,
+            ByteSpaceUiBlend::SourceAlphaOver,
+            false,
+        );
+        let alpha = 128.0 / 255.0;
+        for channel in 0..3 {
+            let source = (f64::from(TEXELS[2][channel]) * 256.0 / 255.0).min(255.0);
+            let expected =
+                (source * alpha + f64::from(destination[channel]) * (1.0 - alpha)).round() as u8;
+            assert_eq!(partial[channel], expected);
+        }
+    }
 }
 
 #[test]
@@ -72,6 +127,8 @@ fn metal_patch_oracle_preserves_arbitrary_destination_bytes_and_original_samplin
                 (0x8080_8080, ByteSpaceUiBlend::Opaque),
                 (0x8080_e080, ByteSpaceUiBlend::Opaque),
                 (0x8000_60b0, ByteSpaceUiBlend::SourceAlphaAdditive),
+                (0xc080_8080, ByteSpaceUiBlend::SourceAlphaOver),
+                (0x4080_8080, ByteSpaceUiBlend::SourceAlphaOver),
             ] {
                 for repetitions in [1, 2] {
                     for minified in [false, true] {
@@ -126,6 +183,14 @@ fn metal_patch_oracle_preserves_arbitrary_destination_bytes_and_original_samplin
                                         "{format:?} {blend:?} minified={minified} tint={tint:08x} x={x} y={y} c={channel}: actual={} expected={}",
                                         actual[index + channel],
                                         expected[channel]
+                                    );
+                                }
+                                if blend == ByteSpaceUiBlend::SourceAlphaOver && !minified && x < 4
+                                {
+                                    assert_eq!(
+                                        &actual[index..index + 4],
+                                        &before,
+                                        "transparent source must preserve destination"
                                     );
                                 }
                                 if blend == ByteSpaceUiBlend::SourceAlphaAdditive {
