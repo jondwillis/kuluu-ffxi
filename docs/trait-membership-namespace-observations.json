@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.8",
+  "scope": "Original complete command-data trait bitmap positions and their command namespace. Static research only; no native adapter implementation.",
+  "status": "General packet-derived namespace conversion reviewed and qualified. Display eligibility, complete provider equivalence and unobserved runtime branches remain open.",
+  "identity": {
+    "game_version": "30261006_0",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_dll": {
+      "path": "build/game-installs/30261006_0/FFXiMain.dll",
+      "sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872"
+    },
+    "unpacked_original": {
+      "path": "build/reference-october/generated/FFXiMain.unpacked.dll",
+      "sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf"
+    },
+    "stock_reference_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "verification": "Original DLL, unpacked image and stock reference executable were hash-checked during the immediately preceding Magic research. Original names/help hashes were rechecked here.",
+    "resources": [
+      {
+        "file_id": 81,
+        "path": "build/game-installs/30261006_0/ROM/118/114.DAT",
+        "sha256": "cea25d834e122d1d4caa38a044cb4f68a4085129b7732edd6df19a02817d5d16"
+      },
+      {
+        "file_id": 55701,
+        "path": "build/game-installs/30261006_0/ROM/181/72.DAT",
+        "sha256": "8cdddf5a38b7393b9fc5e02672a10bca5f1eedec1a15764d18c80be811732e3c"
+      },
+      {
+        "file_id": 55733,
+        "path": "build/game-installs/30261006_0/ROM/181/74.DAT",
+        "sha256": "9acff14604595107645c72975685f8de724d7295ee00af21dafbc3672b7f7d39"
+      }
+    ]
+  },
+  "method": [
+    "Direct original instruction inspection with llvm-objdump and hash-identified original DAT inspection. Generated adapter references locate candidates only.",
+    "Independent native source inspection describes the comparison target. Native code and server tables are not original-client correctness authorities.",
+    "All256 one-hot vectors and mixed boundary vectors use deterministic models of the traced instructions. They do not execute original code or native tests."
+  ],
+  "packet_namespace": {
+    "packet_kind": 172,
+    "native_input": "Raw trait bitmap positions supplied by a complete native CommandData receipt.",
+    "raw_position_inclusive": [
+      0,
+      255
+    ],
+    "original_command_ordinal_inclusive": [
+      1536,
+      1791
+    ],
+    "conversion": "original_command_ordinal = 1536 + raw_trait_position",
+    "inverse": "raw_trait_position = original_command_ordinal - 1536, restricted to the qualified original command interval.",
+    "bit_order": "Logical bitmap positions advance through each byte from its least-significant bit, then through subsequent bytes.",
+    "bounds": "The qualified conversion covers exactly256 input positions. Values outside0..255 are outside this packet-derived trait domain.",
+    "zero": "Raw trait position0 maps to command1536. It is not the generic command ordinal0 that the original reconciler skips.",
+    "set_order": "The conversion preserves ascending numeric order and is one-to-one within its qualified domain. This does not define rendered row order.",
+    "external_ids": "Raw bitmap positions, original command ordinals and external server trait identifiers are separate namespaces. No universal server-ID mapping is established."
+  },
+  "original_metadata_family": {
+    "discriminator": 4,
+    "semantic_family": "Traits",
+    "exact_set": "All and only original command metadata positions1536..1791 have the Traits family discriminator4 in the identified DAT.",
+    "position_count": 256,
+    "proof": "Fresh inspection enumerated all2816 command metadata positions. The exact family4 set equals the inclusive256-position interval.",
+    "join": "The original Traits category dispatch selects family4, and the original list builder filters command metadata by that family discriminator.",
+    "eligibility_limit": "Exact family membership is a classification result. It does not establish learned membership, source readiness, named content or current display eligibility.",
+    "reserved_example": "Command1536 has literal dot name/help. Several later family positions also have dot text; metadata presence alone cannot create an available trait row.",
+    "future_consumer": "A metadata-aware consumer can validate the recorded family contract. Different DAT identities require revalidation; this handoff does not prescribe placeholder filtering."
+  },
+  "proof_chain": [
+    {
+      "step": "Original packet registration",
+      "result": "The original registers its complete command-data bitmap handler for packet kind172."
+    },
+    {
+      "step": "Received bitmap placement",
+      "result": "The handler copies the received command bitmap without renumbering or reversing its bits."
+    },
+    {
+      "step": "Original membership traversal",
+      "result": "The original command reconciler tests least-significant bits first and retains the resulting full command ordinals."
+    },
+    {
+      "step": "Native comparison target",
+      "result": "The independently inspected native decoder exposes the trait family as raw positions0..255, using the same least-significant-bit enumeration."
+    },
+    {
+      "step": "Namespace join",
+      "result": "Every packet-derived native trait position maps to original command ordinal1536 plus that position."
+    }
+  ],
+  "bounded_vectors": [
+    {
+      "raw_trait_position": 0,
+      "original_command_ordinal": 1536,
+      "name": ".",
+      "help": "."
+    },
+    {
+      "raw_trait_position": 1,
+      "original_command_ordinal": 1537,
+      "name": "Accuracy Bonus",
+      "help": "Improves accuracy of physical attacks."
+    },
+    {
+      "raw_trait_position": 4,
+      "original_command_ordinal": 1540,
+      "name": "Defense Bonus",
+      "help": "Improves defense against physical attacks."
+    },
+    {
+      "raw_trait_position": 7,
+      "original_command_ordinal": 1543,
+      "name": "Max HP Boost",
+      "help": "Increases your maximum HP."
+    },
+    {
+      "raw_trait_position": 8,
+      "original_command_ordinal": 1544,
+      "name": "Max MP Boost",
+      "help": "Increases your maximum MP."
+    },
+    {
+      "raw_trait_position": 23,
+      "original_command_ordinal": 1559,
+      "name": "Martial Arts",
+      "help": "Increases speed of hand-to-hand attacks."
+    },
+    {
+      "raw_trait_position": 127,
+      "original_command_ordinal": 1663,
+      "name": "Smite",
+      "help": "Grants a bonus to attack when wielding a hand-to-hand or two-handed weapon."
+    },
+    {
+      "raw_trait_position": 128,
+      "original_command_ordinal": 1664,
+      "name": ".",
+      "help": "."
+    },
+    {
+      "raw_trait_position": 255,
+      "original_command_ordinal": 1791,
+      "name": ".",
+      "help": "."
+    }
+  ],
+  "reused_live_point": {
+    "native_document": "docs/native-trait-membership-observations.json",
+    "native_document_sha256": "c4f8fef09549ee9d63125c65f6e8ef0010a9115b3abfe4f5ad87631b3ff2a478",
+    "original_document": "docs/job-trait-provider-observations.json",
+    "original_document_sha256": "4704144928407f3ad9918257a875e0f840bf613758200324f78304b397ac8670",
+    "fixture": "Matched GM0 Monk1, subjob0, characterReadability in Northern San d\u2019Oria. Both trials recorded genuine rendered World and isolated cleanup.",
+    "native_receipt": "Two complete native command-data events contain trait position23. No native Traits menu was observed.",
+    "original_projection": "Original ready membership and sole visible Traits row both use command1559, Martial Arts, with literal name/help and read-only confirm/cancel.",
+    "relationship": "23 plus1536 equals1559. This observed point corroborates the independently traced full-range bitmap mapping."
+  },
+  "membership_and_source_limits": {
+    "full_packet": "The qualified transformation concerns the complete received command-data trait region, without claiming acceptance of truncated or malformed original packets.",
+    "unknown_empty": "A complete received empty bitmap maps to an empty packet-derived set. Missing receipt remains unknown under the existing native source contract.",
+    "readiness": "Original membership access has additional player/readiness conditions. This conversion does not equate those conditions with native receipt flags.",
+    "other_source": "Another original producer can add command membership using explicit command identities. Packet-derived traits alone do not prove the entire final original membership set.",
+    "ordering": "Original cached order can preserve existing positions while reconciling changes. Neither numeric mapping nor one live row establishes general display ordering.",
+    "lifecycle": "The mapping defines no new zone, disconnect, source-loss, refresh or cache-reset policy.",
+    "eligibility": "No current-job, level, equipment, activation or action-permission rule follows from this namespace conversion."
+  },
+  "validation": {
+    "path": "artifacts/trait-membership-namespace-20261106/validation.json",
+    "sha256": "beeb3dc02154e5f7b2a3c5dabcee2f3c144b4f554ea2dd89f34cf1ef03bc39fe",
+    "one_hot_cases": 256,
+    "one_hot_mismatches": 0,
+    "mixed_input": [
+      0,
+      7,
+      8,
+      23,
+      127,
+      128,
+      255
+    ],
+    "mixed_original_output": [
+      1536,
+      1543,
+      1544,
+      1559,
+      1663,
+      1664,
+      1791
+    ],
+    "complete_empty_output": [],
+    "metadata_exact_family_set_equals_range": true,
+    "classification": "Static original instruction proofs plus deterministic semantic models; not original CPU execution or a new native test run."
+  },
+  "native_comparison_sources": {
+    "ffxi-proto/src/decode/abilities.rs": "b0351d71a8073a87912b0f686edb59982625216f7b8e4de699bb0c61d446016e",
+    "kuluu-session/src/session/mod.rs": "b587d3f62d0c3bb491e3632186e62a2b9457070489d064f83cc38503fab8fd04",
+    "kuluu-session/src/session/tests.rs": "6b006fc6b6120ac75d956067c58e0d525fd1f093d85b6c0c2944a07616277dd5",
+    "docs/native-trait-membership-observations.json": "c4f8fef09549ee9d63125c65f6e8ef0010a9115b3abfe4f5ad87631b3ff2a478",
+    "docs/job-trait-provider-observations.json": "4704144928407f3ad9918257a875e0f840bf613758200324f78304b397ac8670"
+  },
+  "research_manifest": {
+    "path": "artifacts/trait-membership-namespace-20261106/evidence-manifest.json",
+    "sha256": "b9ae46ec624334c836a42d1a19a3e6f2b4923200e782984c89049ded0fb23fc7",
+    "boundary": "Raw packet layout, addresses, disassembly and semantic-model probes remain ignored. Canonical documentation contains logical namespaces and evidence only."
+  },
+  "implementation_boundary": {
+    "future_owner": "A pure trait namespace adapter may feed the future independently selectable AbilityMenuPlugin after authoritative learned-source reconciliation.",
+    "ownership": "SessionBridge keeps receipt and membership ownership. This conversion adds no request, input, command or action owner.",
+    "policy": "Use the qualified general conversion rather than a Martial Arts-only mapping. Keep classification and display eligibility separate.",
+    "handoff": "Independent native implementation occurs in a later session after root review. No production code was edited."
+  },
+  "remaining": [
+    "General positive rendered trait ordering and multirow behavior.",
+    "Full original producer-fragment reconciliation and source-readiness equivalence.",
+    "Source-loss rendering, lifecycle acceptance and unsupported metadata/resource fallback.",
+    "Native Traits UI name/help/read-only/cancel and paired acceptance."
+  ],
+  "resource_ownership": "No runtime, build, account, database, USER or capture lease was acquired. No Git action or native implementation occurred."
+}

@@ -1,0 +1,307 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.5",
+  "scope": "Original October Magic category discriminators and spell name/help projection. Research only; no native implementation.",
+  "status": "Static category/text contracts reviewed and qualified. Positive executable coverage remains limited to the reused scenarios; native implementation and paired acceptance remain separate.",
+  "identity": {
+    "game_version": "30261006_0",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_dll": {
+      "path": "build/game-installs/30261006_0/FFXiMain.dll",
+      "sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872"
+    },
+    "unpacked_original": {
+      "path": "build/reference-october/generated/FFXiMain.unpacked.dll",
+      "sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf"
+    },
+    "stock_reference_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "independent_current_hash_checks": "Installed DLL, unpacked original, and stock reference executable hashes were independently checked in this research session.",
+    "function_metadata": {
+      "path": "build/reference-october/meta/FFXiMain.2026-10-05.meta.json",
+      "sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+    },
+    "resources": [
+      {
+        "file_id": 55702,
+        "path": "build/game-installs/30261006_0/ROM/181/73.DAT",
+        "sha256": "de54143568c38b13112376b4d19638a6127136bffcfd089b9b4a79936ea2e534"
+      },
+      {
+        "file_id": 55734,
+        "path": "build/game-installs/30261006_0/ROM/181/75.DAT",
+        "sha256": "f45765bbdba6cadd296f3d1931f05f980a05b13f40910feb9fd72a12cf271fdf"
+      },
+      {
+        "file_id": 81,
+        "path": "build/game-installs/30261006_0/ROM/118/114.DAT",
+        "sha256": "cea25d834e122d1d4caa38a044cb4f68a4085129b7732edd6df19a02817d5d16"
+      }
+    ],
+    "VTABLE.DAT": {
+      "path": "build/game-installs/30261006_0/VTABLE.DAT",
+      "sha256": "58f2976f55f12a66e059f5672583e9820746ece8ef9e5f4e351ae9ca53dffde6"
+    },
+    "FTABLE.DAT": {
+      "path": "build/game-installs/30261006_0/FTABLE.DAT",
+      "sha256": "15e834b6a0b6f9dc8ed05bd476650c6466fd61faec3834f9956047b80cbce10a"
+    }
+  },
+  "method": [
+    "Direct original x86 disassembly with the existing llvm-objdump tool. Generated adapter comments locate candidates; original instruction bytes establish the traced contracts.",
+    "Original file tables independently resolve the three DAT resources. Their current hashes match the recorded October identities.",
+    "Original metadata slots and text resources were inspected directly. No community implementation or native parser establishes correctness.",
+    "No client launch, build, account, database, USER, settings or production-source mutation occurred."
+  ],
+  "reused_executable_evidence": [
+    {
+      "batch": "G1A",
+      "directory": "artifacts/gameplay-breadth-20261105/G1A-reference",
+      "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+      "reference_executable_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+      "original_dll_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+      "settings": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2",
+      "profile_sha256": "b6293176a7196ba82d33309bc72eab34ce4433ea278151abd152e7d87484ae81",
+      "effective_settings_sha256": "0bb3093300df6d0f8b252050de76fa7309719af78b1405928568f46fc8186e3a",
+      "coverage": "Eight labels/order and initial White Magic selection. WAR1 White Magic and Trust empty lists, distinct contextual Trust presentation, cancellation."
+    },
+    {
+      "batch": "O4",
+      "directory": "artifacts/feature-census-o4",
+      "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+      "reference_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+      "original_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "settings": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2",
+      "profile_sha256": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48",
+      "effective_settings_sha256": "7fd19b60b5a62efd3ef2ffe1cbc6f0562950479a4d04a3f49eb7c745f8de595d",
+      "coverage": "October frame03 independently shows all eight labels/order and White Magic default. Frame04 shows sole Cure with matching literal help, cost8 and next0:00."
+    }
+  ],
+  "category_projection": {
+    "visible_header": "Magic Spells",
+    "screen_title": "Magic List",
+    "initial_selection": "White Magic",
+    "initial_help": "View list of white magic.",
+    "entries": [
+      {
+        "menu_row": 1,
+        "label": "White Magic",
+        "metadata_discriminator": 1,
+        "metadata_positions_excluding_zero": 200
+      },
+      {
+        "menu_row": 2,
+        "label": "Black Magic",
+        "metadata_discriminator": 2,
+        "metadata_positions_excluding_zero": 201
+      },
+      {
+        "menu_row": 3,
+        "label": "Songs",
+        "metadata_discriminator": 5,
+        "metadata_positions_excluding_zero": 113
+      },
+      {
+        "menu_row": 4,
+        "label": "Ninjutsu",
+        "metadata_discriminator": 4,
+        "metadata_positions_excluding_zero": 43
+      },
+      {
+        "menu_row": 5,
+        "label": "Summoning",
+        "metadata_discriminator": 3,
+        "metadata_positions_excluding_zero": 22
+      },
+      {
+        "menu_row": 6,
+        "label": "Blue Magic",
+        "metadata_discriminator": 6,
+        "metadata_positions_excluding_zero": 256
+      },
+      {
+        "menu_row": 7,
+        "label": "Geomancy",
+        "metadata_discriminator": 7,
+        "metadata_positions_excluding_zero": 60
+      },
+      {
+        "menu_row": 8,
+        "label": "Trust",
+        "metadata_discriminator": 8,
+        "metadata_positions_excluding_zero": 128
+      }
+    ],
+    "join": "The original category callback dispatches these discriminators. The original list builder compares its category selector directly with each spell metadata category field.",
+    "ordering_limit": "The category order differs from numeric discriminator order. Structural counts alone did not establish this mapping.",
+    "zero_selector": "An internal zero selector skips category filtering. It does not identify a ninth visible category.",
+    "default_limit": "Initial selection is observed for the recorded histories. Retained category selection after other histories remains unqualified."
+  },
+  "spell_identity_and_text": {
+    "logical_extent": {
+      "total_metadata_positions": 1024,
+      "nonzero_positions": 1023
+    },
+    "identity": "Received spell identity selects its original metadata record. Retained list rows resolve back to that spell identity.",
+    "names": {
+      "file_id": 55702,
+      "slots": 1024,
+      "join": "The list renderer resolves the retained spell ID directly in the original spell-name resource. No category-relative or command-family offset is applied."
+    },
+    "help": {
+      "file_id": 55734,
+      "slots": 1024,
+      "join": "The selected-row help path resolves the same spell ID directly in the separate original spell-help resource."
+    },
+    "locale": "The recorded English resource selection is qualified. Other original locale resource IDs and text variants remain outside this handoff.",
+    "availability": "Asset availability, literal text, metadata position, learned membership and current action eligibility are distinct facts.",
+    "missing_policy": "Missing or unsupported source data remains unqualified. This research does not define native fallback, cache clearing, or substitution behavior.",
+    "literal_limits": "Names include48 literal dots and at least one dummy entry. Their metadata categories do not prove availability or player eligibility."
+  },
+  "membership_and_readiness": {
+    "source": "The original membership getter requires a player object and one spell-source readiness condition. It otherwise returns unavailable.",
+    "unknown_empty": "Unavailable source and a received empty membership set are distinct. Mere metadata availability cannot establish learned spells.",
+    "refresh": "With an available source, the original reconciler removes absent IDs from retained ordering and appends newly present IDs.",
+    "unavailable_cache": "If the source is unavailable, refresh returns without reconciling cached ordering. This does not establish rendered disconnect or zoning behavior.",
+    "listing_modes": "The original list builder has caller-selected modes. One mode bypasses job checks during row construction; another applies additional job and special-spell conditions.",
+    "eligibility": "Separate per-spell checks also affect rendering or activation. A matching category and learned bit do not establish universal cast permission.",
+    "unqualified_details": [
+      "Complete producer packet decoding and namespace conversion are not established here.",
+      "Readiness transitions, clearing rules and source-loss rendering need independent executable qualification.",
+      "Full job, subjob, level, Blue Magic setup, equipment and special-mode eligibility remain outside this metadata handoff.",
+      "Initial multirow ordering, Auto and Manual persistence, and category-specific activation remain unverified."
+    ]
+  },
+  "bounded_examples": [
+    {
+      "spell_id": 1,
+      "category_discriminator": 1,
+      "category": "White Magic",
+      "name": "Cure",
+      "help": "Restores target's HP. Afflatus Solace: Grants the effect of \"Stoneskin.\"",
+      "qualification": "Original O4 visibly confirms Cure in White Magic and the matching literal help. This single fixture does not establish universal eligibility."
+    },
+    {
+      "spell_id": 144,
+      "category_discriminator": 2,
+      "category": "Black Magic",
+      "name": "Fire",
+      "help": "Deals fire damage to an enemy.",
+      "qualification": "Static original metadata/text only; learned membership, current eligibility and executable visibility are unverified."
+    },
+    {
+      "spell_id": 368,
+      "category_discriminator": 5,
+      "category": "Songs",
+      "name": "Foe Requiem",
+      "help": "Deals sonic damage to enemies.",
+      "qualification": "Static original metadata/text only; learned membership, current eligibility and executable visibility are unverified."
+    },
+    {
+      "spell_id": 320,
+      "category_discriminator": 4,
+      "category": "Ninjutsu",
+      "name": "Katon: Ichi",
+      "help": "Uses the ninja tool \"uchitake.\" Deals fire damage to an enemy and lowers its resistance against water.",
+      "qualification": "Static original metadata/text only; learned membership, current eligibility and executable visibility are unverified."
+    },
+    {
+      "spell_id": 288,
+      "category_discriminator": 3,
+      "category": "Summoning",
+      "name": "Fire Spirit",
+      "help": "Summons a Fire Spirit to fight by your side.",
+      "qualification": "Static original metadata/text only; learned membership, current eligibility and executable visibility are unverified."
+    },
+    {
+      "spell_id": 513,
+      "category_discriminator": 6,
+      "category": "Blue Magic",
+      "name": "Venom Shell",
+      "help": "Poisons enemies within range and gradually reduces their HP.",
+      "qualification": "Static original metadata/text only; learned membership, current eligibility and executable visibility are unverified."
+    },
+    {
+      "spell_id": 768,
+      "category_discriminator": 7,
+      "category": "Geomancy",
+      "name": "Indi-Regen",
+      "help": "Gradually restores HP for party members within range.",
+      "qualification": "Static original metadata/text only; learned membership, current eligibility and executable visibility are unverified."
+    },
+    {
+      "spell_id": 898,
+      "category_discriminator": 8,
+      "category": "Trust",
+      "name": "Kupipi",
+      "help": "Calls an alter ego of Kupipi.",
+      "qualification": "Static original metadata/text only; learned membership, current eligibility and executable visibility are unverified."
+    },
+    {
+      "spell_id": 338,
+      "category_discriminator": 4,
+      "category": "Ninjutsu",
+      "name": "Utsusemi: Ichi",
+      "help": "Uses the ninja tool \"shihei.\" Creates shadow images that each absorb a single attack directed at you.",
+      "qualification": "Static original metadata/text only; learned membership, current eligibility and executable visibility are unverified."
+    },
+    {
+      "spell_id": 512,
+      "category_discriminator": 6,
+      "category": "Blue Magic",
+      "name": "dummy",
+      "help": "a line help text",
+      "qualification": "Literal dummy metadata/text demonstrates why a reserved slot must not become an available spell automatically."
+    }
+  ],
+  "reused_runtime_semantics": {
+    "G1A": "WAR1 White Magic and Trust open with No spells learned., MP Cost0, Next0:00, Sort/Auto/Manual. Escape restores the selected category.",
+    "context_limit": "G1A self-context Trust shows No spells available. without category or Sort Options columns. Do not apply root presentation universally.",
+    "O4": "WHM1 exposes Cure in White Magic. Target cancellation restores Cure without spending MP; confirmed self-cast consumes8MP.",
+    "limits": "O4 establishes one White Magic spell fixture. It does not establish populated Black, Songs, Ninjutsu, Summoning, Blue, Geomancy or Trust lists."
+  },
+  "validation": {
+    "path": "artifacts/magic-category-provider-20261106/validation.json",
+    "sha256": "befce35c3c8136c78e299501d3b07c827280b4477738d78c8daa91faa7c4e0aa",
+    "checks": "Original image hashes, eight dispatch entries, direct category comparison, same-ID help path, English resources and all1024 metadata ordinal positions validated.",
+    "retained_frame_hashes": [
+      {
+        "path": "artifacts/feature-census-o4/03-magic.png",
+        "sha256": "abdef9c2441fa3f89b7dc15182f4acfa2286da510758dd0ad2b0e87dee7aec3e"
+      },
+      {
+        "path": "artifacts/feature-census-o4/04-white.png",
+        "sha256": "e982e10b910ecf62c8c224b684dad6f4d4ad81d60acb04573bb5658fac5adc90"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G1A-reference/03-magic-open.png",
+        "sha256": "1f86525636c72847d83e169bc5df304eb287a6539471589f544a7ea5a4bdf5de"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G1A-reference/04-white-empty.png",
+        "sha256": "b0fc1b92def90ab9bedc1b39a356c7b3ce1d65ba507d584028d93a1198600bca"
+      },
+      {
+        "path": "artifacts/gameplay-breadth-20261105/G1A-reference/06-trust-empty.png",
+        "sha256": "b893fd6c93f372c0eb7c0c39ec9244beaa161eb432e53c6f41bbe13d274d2d0f"
+      }
+    ]
+  },
+  "research_manifest": {
+    "path": "artifacts/magic-category-provider-20261106/evidence-manifest.json",
+    "sha256": "37b40d8c4a26eb430abe3e37d0056f8c1d9e4a463f44aaad163d6e7539a11b44",
+    "boundary": "Raw original addresses, layouts, disassembly and parsing probes remain ignored. This canonical handoff contains semantic identities and observations only."
+  },
+  "implementation_direction": {
+    "owner": "Future MagicMenuPlugin may consume typed spell metadata and original spell-text adapters. SessionBridge retains authoritative learned-ID and receipt ownership.",
+    "composition": "Keep category/list/context projection independently selectable. Preserve shared navigation, exclusive command ownership, and unrelated menus.",
+    "handoff": "Independent native implementation belongs to a later session. This research does not authorize production edits.",
+    "acceptance": "Require exact labels, category order, retained spell identity and literal name/help for the qualified fixtures. No timing or pixel tolerance is inferred."
+  },
+  "remaining_executable_coverage": [
+    "Populated lists outside the O4 Cure fixture and per-category permission/refusal paths.",
+    "Received-empty versus unavailable UI behavior and source changes during active lists.",
+    "Multiple spell ordering, selection restoration, Auto/Manual effects, and cancellation across every context.",
+    "Any native paired category/name/help, geometry, timing or input acceptance."
+  ],
+  "resource_ownership": "No runtime, build, account, USER or capture lease was acquired. Other agents retain their resources."
+}

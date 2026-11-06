@@ -1,0 +1,379 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.6",
+  "status": "Bounded original observation reviewed and complete. Independent native implementation and paired acceptance remain separate.",
+  "scope": "October WAR1 Ranged Atk., Mount and Pet Command category confirmation/cancel transitions. Optional October Job Abil. list/help/cancel revalidation, without ability activation.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "account": 1003,
+    "character": 6,
+    "control_port": 54379,
+    "driver": "trait-research-01a19adb",
+    "muted": true,
+    "viewport": [
+      1280,
+      720
+    ],
+    "home": "/Users/jon",
+    "source_changes": "Stock October executable identity reused from O16. No build or reference source changes in this session.",
+    "pid": 11302,
+    "baseline": "36 effective getters verified; original fonts, empty DAT/texture overlays, no autoload, required control adapter, fps divisor2",
+    "exit_code": 0
+  },
+  "effective_settings": {
+    "profile": {
+      "path": "artifacts/abilities-category-transitions-20261106/profile.json",
+      "sha256": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48"
+    },
+    "getters36": {
+      "path": "artifacts/abilities-category-transitions-20261106/effective-settings.json",
+      "sha256": "8962a64d72dcd7924de2616dfb4d397a9a1c21c4f9a3a93e0349b98bf0d32491"
+    },
+    "fonts": "Original baseline fonts, no replacement-font selection.",
+    "assets": "Empty texture/DAT overlay directories.",
+    "addons": "Required control adapter and reviewed passive packet metadata observer; no autoload.",
+    "viewport": [
+      1280,
+      720
+    ],
+    "fps_divisor": 2,
+    "audio": "Default launcher mute.",
+    "source_scope": "Hash-checked stock October executable and original DLL as recorded in identity; reference pin feca21f0ad3393a44d6b87f328949f805cecd60e. No reference source/build changes in this task."
+  },
+  "predeclared_tolerance": "Exact category labels/help, resulting menu/visible feedback/target state and cancellation destination. No pixel threshold, timing SLA or universal eligibility claim.",
+  "initial_scenario": {
+    "character": "Readability1003/character6; WAR1/subjob0/GM0; Northern San d\u2019Oria231; HP34/MP0/TP0; idle/no selected target.",
+    "equipment": "Fresh actual DB preflight found no ranged or ammunition equip associations. No pet_id or pet_type. Main Onion Sword and original armor retained.",
+    "mount_state": "Existing acquisition/key-item/progression state retained and sealed; no mount acquisition fixture or progression write. Empty displayed list does not establish global mount ownership or eligibility policy.",
+    "writes": "No fixture, level, EXP, GM or progression writes. Only ordinary bounded category navigation/confirmation/cancellation and final shutdown.",
+    "world_guard": "Both readiness conditions observed ready; first candidate still displayed Downloading data and was not approved. A later fresh World frame was visually reviewed with no banner/modal and idle status0 before Commands input.",
+    "scoped_backup": "Fresh31 DB scopes and38USER files sealed; both afterstates retained before independent exact restoration."
+  },
+  "category_order": [
+    "Job Traits",
+    "Job Abil.",
+    "Weapon Skl.",
+    "Ranged Atk.",
+    "Mount",
+    "Pet Command"
+  ],
+  "observed_routes": [
+    {
+      "category": "Ranged Atk.",
+      "highlight_help": "Attack current target with ranged weapon.",
+      "input": "From reviewed highlighted category, Enter once with no target/ranged weapon/ammo.",
+      "result_class": "No-target refusal on category menu; not a list transition.",
+      "result_menu": "abimenu",
+      "visible_feedback": "You must specify a valid target.",
+      "chat_mode": 123,
+      "presentation": "Ranged Atk. stays highlighted with the same help. No list or target-selection surface appears.",
+      "cancel": "Escape returns Commands with Abilities selected. Enter reopens Abilities with Ranged Atk. still selected.",
+      "frames": [
+        "03-ranged-highlight",
+        "04-ranged-confirm",
+        "05-ranged-cancel",
+        "06-abilities-reopen"
+      ],
+      "limits": "No valid-target or equipped-ranged branch was tested. No precedence among equipment/target checks is inferred beyond this no-target example."
+    },
+    {
+      "category": "Mount",
+      "highlight_help": "Call forth your mount.",
+      "input": "From reviewed highlighted category, Enter once.",
+      "result_class": "Empty displayed Mount list.",
+      "result_menu": "mount",
+      "visible_empty_text": "No mounts available.",
+      "presentation": "Blank top help body; left list wraps the empty text across two lines. Category column is absent. Upper-right Option offers +:Sort and Manual. A separate lower-right Next0:00 strip appears above Solo. No TP strip.",
+      "cancel": "Escape closes the list and restores Abilities with Mount selected and its category help.",
+      "frames": [
+        "07-mount-highlight",
+        "08-mount-confirm",
+        "09-mount-cancel"
+      ],
+      "limits": "No mount row, summon/use, sort action, acquisition or positive eligibility branch was tested. No new chat line appeared on category confirmation."
+    },
+    {
+      "category": "Pet Command",
+      "highlight_help": "Issue command to pet monster.",
+      "input": "From reviewed highlighted category, Enter once with no pet.",
+      "result_class": "Empty displayed ability list in Pet Command context.",
+      "result_menu": "ability",
+      "visible_empty_text": "No abilities available.",
+      "presentation": "Blank top help body; left list wraps the empty text across two lines. Category column is absent. A lower-right Next0:00 strip appears above Solo. No Option/Sort/Manual panel is visible in this capture. No TP strip.",
+      "cancel": "Escape closes the list and restores Abilities with Pet Command selected and its category help.",
+      "frames": [
+        "10-pet-highlight",
+        "11-pet-confirm",
+        "12-pet-cancel"
+      ],
+      "limits": "No pet, positive command row, pet action or pet-specific eligibility branch was tested. No new chat line appeared on category confirmation."
+    },
+    {
+      "category": "Job Abil.",
+      "highlight_help": "Activate special abilities of current jobs.",
+      "input": "Enter once opens the list. Selected Mighty Strikes was not confirmed or activated.",
+      "result_class": "Populated ability list.",
+      "result_menu": "ability",
+      "visible_row": "Mighty Strikes",
+      "selected_help": "Turns all melee attacks into critical hits.",
+      "presentation": "Selected pink row with icon/pointer, left list, absent category column, Option +:Sort/Manual, lower-right Next0:00 strip.",
+      "cancel": "Escape restores Job Abil. selected and its category help; two further Escapes return Commands then World.",
+      "frames": [
+        "13-jobability-highlight",
+        "14-jobability-list",
+        "15-jobability-cancel",
+        "16-commands-return",
+        "17-world-return"
+      ],
+      "limits": "This revalidates October list/help/cancel only; activation, targeting and recast refusal use earlier separately scoped evidence."
+    }
+  ],
+  "input_order": "Commands opened once from reviewed World. Abilities opened from Status via fiveDown/Enter. Ranged highlighted with threeDown, confirmed once, cancelled to Commands and reopened. Mount highlighted with oneDown, confirmed once and cancelled. Pet Command highlighted with oneDown, confirmed once and cancelled. Job Abil. highlighted with fourUp, entered once and cancelled without activating its selected row. Two Escapes return World.",
+  "selection_lifecycle": "This session preserves the selected category across leaving Abilities to Commands and reentering: Ranged Atk. was retained. This does not establish disconnect/zone/session persistence or a universal reset policy.",
+  "packet_and_action_scope": {
+    "observer": {
+      "path": "artifacts/abilities-category-transitions-20261106/packet-observer.json",
+      "sha256": "3d3da93f144ce4339424131e10e7f2861c70d7decc3ca9e80e0e379bd7b67d98"
+    },
+    "result": "Zero outgoing action-family records during the installed reviewed-menu window; zero observer errors.",
+    "method": "A bounded metadata-only outgoing packet callback observes the known action-family identifier. It returns nil, changes no event fields, injects no packets and is removed before shutdown.",
+    "target": "All retained before/after states show no selected target and idle status0. No target-selection prompt or positive use was entered.",
+    "limits": "No claim of zero overall network traffic. Internal pending-action fields are not exposed by this observation and remain unqualified. No universal no-action claim for positive branches."
+  },
+  "architecture_handoff": "Later independently implemented AbilityMenuPlugin should consume typed category transitions and one existing input/command path. The observed categories have different transitions; do not replace them with uniform inert lists. Native owner extraction/composition and paired verification remain separate. This session made no production changes.",
+  "unobserved": [
+    "Ranged with a selected target, valid ranged equipment/ammunition, range/refusal or combat outcome.",
+    "Any positive mount row, mount acquisition, mounted state, sorting or summon/use.",
+    "Any live pet or positive pet-command row/action.",
+    "Native category/menu behavior and fidelity; geometry/timing thresholds.",
+    "Source-loss/pending-action internals and all session/zone/reset branches."
+  ],
+  "cleanup": {
+    "normal_shutdown": true,
+    "exit_code": 0,
+    "forced_signal": false,
+    "exact_PID11302_absent": true,
+    "control54379_listener_absent": true,
+    "account1003_offline": true,
+    "current_WAR1_GM0_noPet_verified": true,
+    "all31_DB_scopes_restored": true,
+    "all38_USER_bytes_mode_timestamps_restored": true,
+    "explicit_resource_release": true,
+    "proof": {
+      "path": "artifacts/abilities-category-transitions-20261106/cleanup.json",
+      "sha256": "2979a9fb23eb43d535858e77be0e468119280dcc6eb28ac810c9c2b36d3418ed"
+    }
+  },
+  "evidence": {
+    "frames": {
+      "00-world": {
+        "png": {
+          "path": "artifacts/abilities-category-transitions-20261106/00-world.png",
+          "sha256": "e87adf15b2f7507776ae82a77fc62604c1f3c9f60ea5931cc2370df7711edbe7"
+        },
+        "state_chat": {
+          "path": "artifacts/abilities-category-transitions-20261106/00-world.json",
+          "sha256": "f9556b73d12cb21377c6b22a2f19ce20a4b5a17f7cfcee51a5499a328d814672"
+        }
+      },
+      "01-root": {
+        "png": {
+          "path": "artifacts/abilities-category-transitions-20261106/01-root.png",
+          "sha256": "d75c445eec52e10ab9861196a3fc3c80bdc52e3c1c897e4b29e10c34b73a2d02"
+        },
+        "state_chat": {
+          "path": "artifacts/abilities-category-transitions-20261106/01-root.json",
+          "sha256": "292b09ac795d13e1430f8957501047b8119df61d87643301658596248b051645"
+        }
+      },
+      "02-abilities": {
+        "png": {
+          "path": "artifacts/abilities-category-transitions-20261106/02-abilities.png",
+          "sha256": "d29840b78bcfd74b86871ee2a0446ab4825005e3b5eae096517d377a6e5e1abf"
+        },
+        "state_chat": {
+          "path": "artifacts/abilities-category-transitions-20261106/02-abilities.json",
+          "sha256": "90b770848e307bb637310ec3481ad798c586c680988573167d944bfc3d597d5a"
+        }
+      },
+      "03-ranged-highlight": {
+        "png": {
+          "path": "artifacts/abilities-category-transitions-20261106/03-ranged-highlight.png",
+          "sha256": "d94687fb8ac3a9afd13d0c523fb0f4821d53f4a457c71a5312dd1809d978ed90"
+        },
+        "state_chat": {
+          "path": "artifacts/abilities-category-transitions-20261106/03-ranged-highlight.json",
+          "sha256": "f8c8df7f70974166ac9c6967ceeb8748769c9c64a89b1147450332d66bd04aea"
+        }
+      },
+      "04-ranged-confirm": {
+        "png": {
+          "path": "artifacts/abilities-category-transitions-20261106/04-ranged-confirm.png",
+          "sha256": "cebcd44de6486b71e5cb8259aa94e137c32d7709827cb5b98ec48158bae71ae8"
+        },
+        "state_chat": {
+          "path": "artifacts/abilities-category-transitions-20261106/04-ranged-confirm.json",
+          "sha256": "7a2a09860c1d1ff2322f2fe530b1c28df31fa44166ec7e65164d9ab7a599a2b5"
+        }
+      },
+      "05-ranged-cancel": {
+        "png": {
+          "path": "artifacts/abilities-category-transitions-20261106/05-ranged-cancel.png",
+          "sha256": "41f63bd43c668710d98b6a6e67933429554f4f524a768d55f9af9f2b0371f22e"
+        },
+        "state_chat": {
+          "path": "artifacts/abilities-category-transitions-20261106/05-ranged-cancel.json",
+          "sha256": "458394a0d10cfc0dc5388576af60c0d5671cb25b8707e629b8c4fa6a8f9a3506"
+        }
+      },
+      "06-abilities-reopen": {
+        "png": {
+          "path": "artifacts/abilities-category-transitions-20261106/06-abilities-reopen.png",
+          "sha256": "ce516e793b8840d90c3a768d6fb018c5530dae7a781bf5f8561c545cd3c8744f"
+        },
+        "state_chat": {
+          "path": "artifacts/abilities-category-transitions-20261106/06-abilities-reopen.json",
+          "sha256": "f3324a6e99b217aa00d92ee8229923d0ff7c91449ee6b2dc398821010823237c"
+        }
+      },
+      "07-mount-highlight": {
+        "png": {
+          "path": "artifacts/abilities-category-transitions-20261106/07-mount-highlight.png",
+          "sha256": "bc039c04e7911c7a597245467887747846730498d39ad627f49b3280efd1a403"
+        },
+        "state_chat": {
+          "path": "artifacts/abilities-category-transitions-20261106/07-mount-highlight.json",
+          "sha256": "b9cb74be5a958450a61f482fae5f0c7b7440b195f00d5d8363ad60e287e88b5f"
+        }
+      },
+      "08-mount-confirm": {
+        "png": {
+          "path": "artifacts/abilities-category-transitions-20261106/08-mount-confirm.png",
+          "sha256": "493abc5ca5537824ecfb9d6464175ffab6abbd1f96b5a04ed53790d4de73227e"
+        },
+        "state_chat": {
+          "path": "artifacts/abilities-category-transitions-20261106/08-mount-confirm.json",
+          "sha256": "603a4de9ceedff2dcab92dc341ad322a40034e85e3ed66c88e0339e62143b82f"
+        }
+      },
+      "09-mount-cancel": {
+        "png": {
+          "path": "artifacts/abilities-category-transitions-20261106/09-mount-cancel.png",
+          "sha256": "11a291d1c67a47b3b58360e6cc690b2fadd9aeae291e066ca2a29a3f01e92796"
+        },
+        "state_chat": {
+          "path": "artifacts/abilities-category-transitions-20261106/09-mount-cancel.json",
+          "sha256": "7e304c6867468323e113068b9ce27c5290f401730d9d13d2c5435d69c2da7715"
+        }
+      },
+      "10-pet-highlight": {
+        "png": {
+          "path": "artifacts/abilities-category-transitions-20261106/10-pet-highlight.png",
+          "sha256": "f3e408207cceb12c3a327a5558e6e0f91d5852d3926bdca01fb55432b99eb68e"
+        },
+        "state_chat": {
+          "path": "artifacts/abilities-category-transitions-20261106/10-pet-highlight.json",
+          "sha256": "f92d3bcc4960231bebd80f7796b9bd03918ffc1940acc4c6a30c2fbe83615ea1"
+        }
+      },
+      "11-pet-confirm": {
+        "png": {
+          "path": "artifacts/abilities-category-transitions-20261106/11-pet-confirm.png",
+          "sha256": "c3545ffac224619414eb52e0b9f35ef87ecc977ed92f58d9d97ecfbccd543b26"
+        },
+        "state_chat": {
+          "path": "artifacts/abilities-category-transitions-20261106/11-pet-confirm.json",
+          "sha256": "0959f602db3f62c120dea9767bba4a8124d846048d417a6daa8df8a179ff14a2"
+        }
+      },
+      "12-pet-cancel": {
+        "png": {
+          "path": "artifacts/abilities-category-transitions-20261106/12-pet-cancel.png",
+          "sha256": "d4df56f9dbb03cbfe1d342ad19a167329511095069da5a51da01109487fee241"
+        },
+        "state_chat": {
+          "path": "artifacts/abilities-category-transitions-20261106/12-pet-cancel.json",
+          "sha256": "185f935a48b296e8542c05c7b2e2ba384863222d4419e1b1772f302c3a7f129f"
+        }
+      },
+      "13-jobability-highlight": {
+        "png": {
+          "path": "artifacts/abilities-category-transitions-20261106/13-jobability-highlight.png",
+          "sha256": "9083bd9961caa5728a09d7f4cb63bfea83d5107587edc15faff722e0d298a4c9"
+        },
+        "state_chat": {
+          "path": "artifacts/abilities-category-transitions-20261106/13-jobability-highlight.json",
+          "sha256": "d1a2488697a025029f671bd5a1307de3035ff7008f6f0a3b6bd94c080449d20f"
+        }
+      },
+      "14-jobability-list": {
+        "png": {
+          "path": "artifacts/abilities-category-transitions-20261106/14-jobability-list.png",
+          "sha256": "663ae893fced483477344a46da767b00f332203ac1bc6052c9f215a2cbe1d01a"
+        },
+        "state_chat": {
+          "path": "artifacts/abilities-category-transitions-20261106/14-jobability-list.json",
+          "sha256": "d2a9a9d96323ffb2b6d42bf83c31bb8da7d815dcaff5b4ae58b31de6a604b1e2"
+        }
+      },
+      "15-jobability-cancel": {
+        "png": {
+          "path": "artifacts/abilities-category-transitions-20261106/15-jobability-cancel.png",
+          "sha256": "c650fce7b9393e06e197b6ae2ad0869897aabfca3c98d48087f93c027bd6b205"
+        },
+        "state_chat": {
+          "path": "artifacts/abilities-category-transitions-20261106/15-jobability-cancel.json",
+          "sha256": "cedee516aeed27f3a8c7dc6b12c628457baab1e012e210b753a729fd7e735e8f"
+        }
+      },
+      "16-commands-return": {
+        "png": {
+          "path": "artifacts/abilities-category-transitions-20261106/16-commands-return.png",
+          "sha256": "8a7d58cf7a2ae2a40a61995734933e04c4a31d5b6168bf448ba177a818b04028"
+        },
+        "state_chat": {
+          "path": "artifacts/abilities-category-transitions-20261106/16-commands-return.json",
+          "sha256": "c6366dd6327f971afd74441e01f538a0d1c9ac1fd4adfe92e6425d24825c156b"
+        }
+      },
+      "17-world-return": {
+        "png": {
+          "path": "artifacts/abilities-category-transitions-20261106/17-world-return.png",
+          "sha256": "051c467c19b55f30807961c4609b960f3b16535e20373a8ba54d811cd88f3b7b"
+        },
+        "state_chat": {
+          "path": "artifacts/abilities-category-transitions-20261106/17-world-return.json",
+          "sha256": "2d103c6b4c597f4630621cc391dc9fcf482120dc717ec837846c27949413ea0a"
+        }
+      }
+    },
+    "reviewed_world": {
+      "png": {
+        "path": "artifacts/abilities-category-transitions-20261106/world-fresh.png",
+        "sha256": "389582545f4ee197b825249b78e3b77f6f7812cbc78598be1d1a0bc52151618e"
+      },
+      "state": {
+        "path": "artifacts/abilities-category-transitions-20261106/world-fresh.json",
+        "sha256": "ad1cb35b01f436d850b4051d8c59c140a5b37d5cd7f56688c7e6c8add694476a"
+      },
+      "review": {
+        "path": "artifacts/abilities-category-transitions-20261106/world-reviewed",
+        "sha256": "463a6ce0dc35b840585335980057de4a591272d589e5a67896ad9684a4d5ba93"
+      }
+    },
+    "fixture": {
+      "path": "artifacts/abilities-category-transitions-20261106/fixture.json",
+      "sha256": "a88787298165b84ec8c274173ffbd2ef16d16c872e8d1a48a1c145e201cd203b"
+    },
+    "timeline": {
+      "path": "artifacts/abilities-category-transitions-20261106/timeline.json",
+      "sha256": "a110a1782115664a39e016a5e1c85257f8063d899e672d0e7ee265f65808f0bf"
+    },
+    "manifest": {
+      "path": "artifacts/abilities-category-transitions-20261106/evidence-manifest.json",
+      "sha256": "83f4a4e2dc0323b88d4e9338cf3699f0ad0ac6dda2f02f9debeb74a1e74c2a6d"
+    }
+  }
+}
