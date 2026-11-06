@@ -1,0 +1,129 @@
+{
+  "batch": "UI-C1",
+  "bead": "kuluu-next-dwfc.9",
+  "scope": "Three indexed citations in the target-action model. Desk reconciliation of existing executable evidence and current native contracts.",
+  "index": {
+    "path": "docs/reference-citation-audit.json",
+    "sha256": "1b95e20195f34302e43692d11314e6f58f8a84fcdd83fbffb3c5c9cfb72fd2dc",
+    "snapshot_commit": "8a038bb20b81bc8ba5b56cc4995abd9bb817a1f9"
+  },
+  "source": {
+    "path": "kuluu-render/src/hud/action_model.rs",
+    "indexed_sha256": "dfcc6e4b7a4b2b799c67fe33c294d954956e57494051c62912665699fa4e7679",
+    "current_sha256": "dfcc6e4b7a4b2b799c67fe33c294d954956e57494051c62912665699fa4e7679",
+    "audit_head": "e6b825229cdf6b710a8237fe0a600fec0c51c63d"
+  },
+  "authority": "The historical citations preserve implementation provenance. They supply no correctness authority. Observable claims below come from identified executable captures.",
+  "citations": [
+    {
+      "line": 50,
+      "line_sha256": "a597a701c04d9d35c10137baa89d1d189478b86d2ce478f73b8d64cf78193223",
+      "contract": "Direct world confirm and generic sole-entry reduction.",
+      "disposition": "partial",
+      "observed": "October O11 and O14 acquired Rolandienne at 1.5 and delivered one subsequent NumpadEnter. Her event followed without a second world confirm.",
+      "reference_identity": {
+        "commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+        "executable": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+        "game_DLL": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+        "settings": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2"
+      },
+      "limits": [
+        "The direct native NPC path bypasses sole_auto_confirm_entry. Its witness does not validate that helper.",
+        "The six-yalm, 3D distance boundary and same-frame acquisition policy remain unobserved.",
+        "No October targetable-door confirm witness was located.",
+        "Synthetic lone Check, Chat, SwitchTarget and Dismount lists establish native policy only."
+      ],
+      "evidence": {
+        "artifacts/feature-census-o14/identity.json": "c441150e6db6ec23e4d51d0bbe1415ec31bd70d0571526957110b39d9fe14051",
+        "artifacts/feature-census-o14/effective-settings.json": "582eb991533c56028aa7ab425fc42a154f14e6337e2defa7e537e04bf9de1f17",
+        "artifacts/feature-census-o14/target.json": "e57f65ab32ddf3a7d63e1d7b94d8ee7c41c97109af3e981968afda6610b0f547",
+        "artifacts/feature-census-o14/target.png": "16b7754e6fe77de2422f5fd1d1f83391956a807a78cafb68a63828141ab126c1",
+        "artifacts/feature-census-o14/talk.json": "9a0b2866f279ba34c3877df6a372e410956e091d18bcc182f438d53fd2a9de93",
+        "artifacts/feature-census-o14/talk.png": "0311b7ef26d293662d3cea92c2fd7dc61ae719856ae71acf251f8381e515751b",
+        "artifacts/feature-census-o14/event-013.json": "734ad4f9fceb36f7268c37c4da3092308abdb82c42b595069d1b85eee058a961",
+        "artifacts/feature-census-o14/event-013.png": "95d66b8f069d86bf99252e38d32091d2a0e6bb15376868fd88305544e25baef8",
+        "artifacts/feature-census-o14/dialog-011.json": "9f9f32866b8b25cb4bb54b4da33f60fe8493c59dc6e514ef465be0a4a8149e10",
+        "artifacts/feature-census-o14/dialog-011.png": "8557272bb2e9a016136e426b4c7ca374f0e90b830a2725bdd38cf2d1106ecb1e"
+      },
+      "next_existing_work": [
+        "kuluu-next-7m8.13.1",
+        "kuluu-next-dwfc.9"
+      ]
+    },
+    {
+      "line": 93,
+      "line_sha256": "d13ee2b874e12990764fba77367dff95d8293a18042d7b3c8ab5c51d7aef2697",
+      "contract": "Fish availability in the target-action menu.",
+      "disposition": "unverified",
+      "observed": "Retained September /fish trials establish accepted cast and equipment/location refusals. They do not establish target-action menu row presence.",
+      "native_contract": "The row is omitted unless FishingSpot is Ready. Current producer includes rod, bait, busy state and forward water geometry, with a distinct unloaded-geometry branch.",
+      "limits": [
+        "Citation summary omits bait. Original menu omission versus disabled-row behavior requires its own fixture.",
+        "No October counterpart for these menu gates was located."
+      ],
+      "next_existing_work": [
+        "kuluu-next-dwfc.2",
+        "kuluu-next-9hub",
+        "kuluu-next-7m8.9.17"
+      ]
+    },
+    {
+      "line": 170,
+      "line_sha256": "71d146387dcb679e6bc0d7a85417ce7e5f3ee0ba4c00d5f322179f0a38a4377b",
+      "contract": "Fish target-kind independence in the target-action model.",
+      "disposition": "unverified",
+      "observed": "Retained September /fish with a selected NPC can clear it and start casting. This does not establish a Fish menu row for that target.",
+      "native_contract": "The model accepts all target kinds for Fish. Ordinary selected NPC keyboard confirmation bypasses that model. Pointer and mounted contexts have separate paths.",
+      "limits": [
+        "Compare keyboard and pointer menu entry separately.",
+        "Do not generalize slash-command acceptance into menu vocabulary."
+      ],
+      "next_existing_work": [
+        "kuluu-next-dwfc.2",
+        "kuluu-next-7m8.13.1",
+        "kuluu-next-7m8.30.7"
+      ]
+    }
+  ],
+  "retained_historical_reference": {
+    "build": "September only",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "executable_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+    "original_dll_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+    "settings": "Cleanup, character 3/account 1001, local trial; clean reference source, verified 36 baseline getters, original DATs, empty overrides, control addon, muted 1280x720, Compact 2 readback."
+  },
+  "native_contracts": {
+    "world_confirm": [
+      "World ConfirmAction first suppresses a selected target if the target resource changed. On later confirm, any EntityKind::Npc bypasses the menu resolver.",
+      "If its 3D squared distance is at most 36, try_send Talk with target ID and action index. Out-of-range NPC gives no command or mode transition here.",
+      "NPC classification precedes door-look classification. An NPC with a door look takes this same bypass, including when fishing is available. No server reply or event consequence is guaranteed.",
+      "For remaining cases use the RETAIL overlay. Empty list returns no mode change. Multiple entries, or one disabled/unlisted entry, open TargetAction.",
+      "Exactly one enabled Open, Check, Chat, Dismount or SwitchTarget invokes the regular cursor-confirm dispatcher. Disabled extra rows still count toward length.",
+      "Dispatch differs by action. Open sends Talk. Check sends CheckTarget and can open PC inspection. Chat opens text input. SwitchTarget opens subtarget selection. Dismount attempts to open a confirmation pane.",
+      "The helper returns an entry but the caller uses only is_some(). The scoped temporary TargetActionState can be dropped if its selected handler returns no transition.",
+      "With current RETAIL composition, a non-NPC door-look yields Open when fishing unavailable, or Open plus Fish when available. Out-of-range sole Open is disabled.",
+      "Generic lone Check, Chat, SwitchTarget and Dismount are synthetic list cases here. Standard mounted self/no-target yields Chat plus Dismount. Current dispatcher hardcodes RETAIL and does not use arbitrary filtered overlay lists."
+    ],
+    "fishing": {
+      "availability": [
+        "FishingSpot supplies Ready for the model. Death, reactor engagement, ongoing self-fishing or dialog produces Busy.",
+        "The ranged and ammo slots must each contain an item classified as fishing gear. Empty slots or other items block Ready. The citation summary omits bait.",
+        "Nonbusy snapshots with loaded geometry require the forward water probe. Dry geometry overrides equipment failure. With zero geometry triangles, the equipment-stage answer remains.",
+        "At construction the target-action model omits Fish if can_fish is false. If included, Fish is a plain enabled row, ordered after Disengage and before Check."
+      ],
+      "target_independence": [
+        "Fish passes the model target-kind predicate unconditionally. It does not use target range. The mounted self/no-target override can bypass the standard list.",
+        "World Enter on a selected ordinary NPC routes to Talk in range and bypasses this menu. With no selected target it opens the target-action path. Pointer context construction evaluates the model independently.",
+        "The open menu stores a context snapshot. Confirming Fish sends AgentCommand::Fish; slash eligibility, target clearing and menu row selection are separate paths."
+      ]
+    }
+  },
+  "private_evidence": {
+    "artifacts/citation-ui-c1/auto-confirm.json": "42f3e503e41837e442d3fec4bf23de440b212296bd5460a2bde605e00566af8a",
+    "artifacts/citation-ui-c1/fishing-gates.json": "889f88e7e6a1bd503d7a4102d222f6aeed6f0eeff9ce9393f66edeb2792c72c5"
+  },
+  "comparison": "Require exact selected entity, target kind, row presence/order/enabled state, input origin, resulting event/menu and command count where available. No unmeasured range, pixel or timing tolerance is granted.",
+  "architecture": "Reuse WorldInteractionPlugins and linked TargetActionMenuPlugin extraction. Resolve authoritative target and eligibility state before one input/dispatch owner. Route typed semantic actions through ordered SystemSets. Compose baseline/enhanced PluginGroups explicitly. Verify omission, stale-target/provider failure and zone/disconnect cleanup. Preserve DialogUiPlugin, TradeUiPlugin and fishing command ownership.",
+  "coverage_exit": "All three scoped citations have dispositions and existing follow-up owners. The remaining 21 UI-cohort files and unmatched contracts keep dwfc.9 open.",
+  "priority": "Finish main-menu and core interaction parity before broader fishing trials. This batch creates no new implementation queue."
+}
