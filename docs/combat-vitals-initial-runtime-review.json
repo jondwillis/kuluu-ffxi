@@ -1,0 +1,282 @@
+{
+  "schema_version": 1,
+  "scope": "Independent offline review of frozen CP6 native V7 and V9. No client launch, new build, fixture mutation or production change.",
+  "tracking": {
+    "survey": "kuluu-next-f6s0",
+    "coordination": "kuluu-next-kie1",
+    "slash_route_gap": "kuluu-next-zdd.31",
+    "remaining_presenter_comparison": "kuluu-next-mt6g",
+    "bounded_closed_work": [
+      "kuluu-next-z1zj",
+      "kuluu-next-mk45",
+      "kuluu-next-z45g"
+    ]
+  },
+  "reviewer": {
+    "actor": "survey-01a1a8eb",
+    "chat": "01a1a8eb-0de4-7ef3-846e-65462ea9c5d2",
+    "implementation_actor": "impl-01a19adb",
+    "implementation_chat": "01a19adb-e08f-7a10-93e1-6b604203348a"
+  },
+  "coverage": {
+    "declared_before_review": "Settled TP0 panel presence, Commands selection/help, Solo/target coexistence, and one Escape for two engagement routes.",
+    "exit_criteria": "Check source/build/settings identity, saved frames and state transitions. Compare existing route-specific reference evidence. Record mismatches separately from accepted bounded work.",
+    "tolerance": "Exact settled presence, displayed values, selected action, help text, relative non-Trust action order and one-Escape persistence. No new pixel, font, geometry, camera, latency or frame-cadence tolerance.",
+    "method": "Offline visual inspection of full saved frames plus event, request, provenance and cleanup review. No image similarity measurement."
+  },
+  "identity": {
+    "checkpoint": {
+      "path": "artifacts/combat-vitals-presenter-20261106/checkpoint-6.json",
+      "sha256": "a5eb99eeb9ae15c32a5806978452407e4f570b9101c6998b5a65c2eb4484ae37"
+    },
+    "build_record": {
+      "path": "artifacts/combat-vitals-presenter-20261106/native-build-cp6.json",
+      "sha256": "f004f5b5b7c9dc2fdd723e4b7ada488a210889f64e049ae9e3b7d60b0672808c"
+    },
+    "binary_sha256": "c639261ada8d35834640f7e6056f3465d5911614a2b0b1cac3457c644ec41146",
+    "committed_base": "48cfeefc9193f17330205561b9d7fd466a9a7bd8",
+    "private_git_base": "9bda1165e383f6e31e27aa88f464d92262a66c74",
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "character": "Readability, account1003/character6, solo WAR1, GM0",
+    "zone": 100,
+    "server_map_connect_world_search_image": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+    "test_scope": "Implementation reports CPU tests, Clippy and build. This review does not rerun them or infer parity from them."
+  },
+  "reference_comparison": [
+    {
+      "name": "October O20 direct slash route, TP0",
+      "record": "docs/combat-vitals-tp-cadence-observations.json",
+      "frame": {
+        "path": "artifacts/feature-census-o20/01-engaged-visible.png",
+        "sha256": "37182ec4e157b192e54c5d8b449695b4bf486c87102b4518f7aaa14965d09655"
+      },
+      "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+      "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "baseline": "Recorded 36 effective baseline settings, original fonts, empty texture/DAT overlays, control adapter only,1280x720,divisor2.",
+      "observation": "Ordinary /attack on from World shows upper34/0/0, Commands, selected Switch Target and help: Select a target to auto-attack.",
+      "limit": "Tunnel Worm17186871 differs from native Wild Rabbit17186863. Camera, pose and time are unmatched. Semantic route/surface comparison only."
+    },
+    {
+      "name": "October O21 direct slash route, TP1000",
+      "record": "docs/combat-vitals-high-tp-observations.json",
+      "observation": "Same native target identity Wild Rabbit17186863/index47. Commands and combat panel coexist after ordinary /attack on.",
+      "limit": "TP1000 and an instrumented reference executable. Supports direct-route menu context, not TP0 pixel comparison."
+    },
+    {
+      "name": "Historical G6 Enter route",
+      "record": "docs/engaged-menu-before-observations.json",
+      "frame": {
+        "path": "artifacts/gameplay-breadth-20261105/G6-reference/07-close-combat-menu.png",
+        "sha256": "b6abf8cb653a987890fbddab92cb7e2d704cad7f8a6efe2dbda8ae6640764a31"
+      },
+      "game_DLL_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+      "binary_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+      "observation": "Commands/help, selected Switch Target, upper34/0/0, Solo and target persist through one Escape.",
+      "limit": "September game DLL; not a new October Enter-route reference capture. Historical fixture uncertainty6asw.1 remains separate."
+    }
+  ],
+  "results": {
+    "V7": {
+      "panel": "One upper-left HP/MP/TP panel reads34/0/0 in settled and one-Escape frames. Solo and Wild Rabbit remain visible.",
+      "gap": "Commands header, help and action list are absent in both frames. October direct-route reference displays them.",
+      "state": "Ordinary text input submits /attack on; events record engaging then engaged, self party34/0/0 and authoritative self status1. Out-of-range feedback does not establish a successful hit.",
+      "escape": "One Escape retains engagement, target and the panel. It cannot establish missing menu persistence.",
+      "tracking": "kuluu-next-zdd.31 owns the verified route-specific gap."
+    },
+    "V9": {
+      "panel": "One upper-left HP/MP/TP panel reads34/0/0 in settled and one-Escape frames. Solo and Wild Rabbit remain visible.",
+      "menu": "Commands selects Switch Target. Exact help: Select a target to auto-attack. Magic, Abilities, Items, Disengage and Check follow in observed relative order.",
+      "escape": "One Escape preserves Commands, selection, help, panel and target while authoritative status1 remains recorded.",
+      "state": "Ordinary Enter then Enter route; engaging at31.785069, engaged at31.941948, self status1 at32.404448; settled frame follows.",
+      "scope": "Supports the bounded initial Enter-route result. Trust is separately tracked; full list, layout and glyph equivalence are not accepted here."
+    }
+  },
+  "implementation_direction": {
+    "current_owner": "EngagedActionMenuPlugin inside NativeCommandMenuPlugins. Existing plugin reuse; no new extraction is required for this route correction.",
+    "observed_source_path": "kuluu/src/view_native/text_input/engaged_action_menu.rs",
+    "source_sha256": "18ea9eeecccd61012a28731e4f96a1ea50d62c64cf22e527b8f803c3904eb489",
+    "diagnosis": "Frozen lifecycle reconciles retained action-menu ownership. A direct slash route lacks that retained origin/context. This is source diagnosis, distinct from the observed gap.",
+    "contract": "Preserve typed self/target/index/zone-generation ownership. Reconcile accepted engagement before menu/help projection. One owner submits engagement and consumes input.",
+    "composition": "Baseline and enhanced PluginGroups must select one route/input/menu/help owner. CombatVitalsPresentationPlugin remains passive. Preserve unrelated modes and unavailable capabilities.",
+    "acceptance": "Matched direct slash route opens expected Commands, selected Switch Target, exact help and non-Trust relative order alongside panel/Solo/target. One Escape retains them. Retest Enter route. Verify cleanup and omission without duplicate commands.",
+    "packet_limit": "Saved native input/state logs do not establish exact outgoing packet counts or network receipt."
+  },
+  "trials": [
+    {
+      "name": "native-engaged-rabbit-v7",
+      "pid": 51306,
+      "route": "Ordinary /attack on from World with selected target",
+      "target_id": 17186863,
+      "prepared_range": 24.550444402475275,
+      "range_caveat": "Preparation coordinates have recorded observation ages. This is not a synchronized pose comparison.",
+      "settings": {
+        "menu_profile": "baseline",
+        "effective_home": "/tmp/kuluu-combat-panel-v7-native-engaged-rabbit-v7-home",
+        "graphics": {
+          "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-rabbit-v7/effective-graphics.json",
+          "sha256": "ab6ae6a3f31f5c1b46af9e709da0fc3ee65c506e9a3764f735c2de255525e27d"
+        },
+        "logical_viewport": [
+          1280,
+          720
+        ],
+        "physical_capture": [
+          2560,
+          1440
+        ],
+        "muted": true
+      },
+      "cleanup_review": {
+        "independent_saved_DB_scopes_equal": 31,
+        "independent_saved_USER_content_hashes_equal": 38,
+        "mode_atime_mtime": "Wrapper attests restoration; offline comparison here verifies content hashes only.",
+        "exit_code": 0,
+        "exact_pid_absent": true,
+        "account_offline": true,
+        "scope": "Saved evidence review; no new live account or process probe."
+      },
+      "evidence": [
+        {
+          "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-rabbit-v7/provenance.json",
+          "sha256": "4ba0b015ffd25fb498e46bd4f3db2b454938df8f171cd435710e358b59a433df"
+        },
+        {
+          "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-rabbit-v7/steps.json",
+          "sha256": "4cc131e1cad5700c6e7806f81548683aca7bcb47e94278b9e9b3da37d4e0c2dd"
+        },
+        {
+          "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-rabbit-v7/requests.jsonl",
+          "sha256": "b75e4728044aa38c704212af2ceccea733262bfb87abd9b9187f839862c64150"
+        },
+        {
+          "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-rabbit-v7/events.json",
+          "sha256": "3fb8188aefb08e7e35284aeb9eb3ef4a6cf6fddc5664508d6a809eb4c75ba14c"
+        },
+        {
+          "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-rabbit-v7/cleanup.json",
+          "sha256": "8ef6ec52e9a0047e1b9dd543489c09a2cefd3f42e2643bcc59aa4e6771900a5a"
+        },
+        {
+          "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-rabbit-v7/all-character-before.json",
+          "sha256": "9cccbd648cb6d2795d8d2287a98278b43fac40cfab77edcd240ed9779e4edc81"
+        },
+        {
+          "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-rabbit-v7/all-character-restored.json",
+          "sha256": "ebb78dfdf5ec4f66b9efcd6b8dd22a9b409d5a18e810334ec0f7145f543eab90"
+        },
+        {
+          "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-rabbit-v7/user-manifest.json",
+          "sha256": "b0845cc7b4eed88e1405cc8d7fd1b465a388a2d735dd3089a3eb7da09332980b"
+        },
+        {
+          "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-rabbit-v7/user-restored.json",
+          "sha256": "0225cde4325f9ac0c2fa37f8e7aac0ed3286375f7c986d3dcc8b6199d4675166"
+        },
+        {
+          "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-rabbit-v7/04-engaged-settled.png",
+          "sha256": "58bd4fdd0d6ff4ee795b3f084497d3c7959d1298cbc0548b76072d95f2f85652"
+        },
+        {
+          "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-rabbit-v7/05-engaged-escape.png",
+          "sha256": "3cb45790fde0e6808fa1eabbacb3fa1f15812b9609ed2ae9c5b882263e18d598"
+        }
+      ]
+    },
+    {
+      "name": "native-engaged-menu-v9",
+      "pid": 67825,
+      "route": "Enter opens idle action context; Enter activates Attack",
+      "target_id": 17186863,
+      "prepared_range": 24.36415015185609,
+      "range_caveat": "Preparation coordinates have recorded observation ages. This is not a synchronized pose comparison.",
+      "settings": {
+        "menu_profile": "baseline",
+        "effective_home": "/tmp/kuluu-combat-panel-v9-native-engaged-menu-v9-home",
+        "graphics": {
+          "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-menu-v9/effective-graphics.json",
+          "sha256": "ab6ae6a3f31f5c1b46af9e709da0fc3ee65c506e9a3764f735c2de255525e27d"
+        },
+        "logical_viewport": [
+          1280,
+          720
+        ],
+        "physical_capture": [
+          2560,
+          1440
+        ],
+        "muted": true
+      },
+      "cleanup_review": {
+        "independent_saved_DB_scopes_equal": 31,
+        "independent_saved_USER_content_hashes_equal": 38,
+        "mode_atime_mtime": "Wrapper attests restoration; offline comparison here verifies content hashes only.",
+        "exit_code": 0,
+        "exact_pid_absent": true,
+        "account_offline": true,
+        "scope": "Saved evidence review; no new live account or process probe."
+      },
+      "evidence": [
+        {
+          "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-menu-v9/provenance.json",
+          "sha256": "19e0152c83e95fdb64dab4b6d8ec97062ff2f662d15573c056dd66d2eb59e283"
+        },
+        {
+          "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-menu-v9/steps.json",
+          "sha256": "94dcb83353f4ac83cfabad81db6ee29d8492c6de2a9ee14bdd7b257ab67a451b"
+        },
+        {
+          "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-menu-v9/requests.jsonl",
+          "sha256": "edbb6b1f81eeff950d43a76bde79f01e7a41a04537a0270a3e522db5c5f06048"
+        },
+        {
+          "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-menu-v9/events.json",
+          "sha256": "735fa2c6d8d05604a6ffd12b3048e88c2a367c94a66fc5cdaca8e2b7fff4db8b"
+        },
+        {
+          "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-menu-v9/cleanup.json",
+          "sha256": "ace3bad3033a6e038f26c753912a35635d6c9e685d1cb82166fdefdceb9f9e49"
+        },
+        {
+          "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-menu-v9/all-character-before.json",
+          "sha256": "9cccbd648cb6d2795d8d2287a98278b43fac40cfab77edcd240ed9779e4edc81"
+        },
+        {
+          "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-menu-v9/all-character-restored.json",
+          "sha256": "ebb78dfdf5ec4f66b9efcd6b8dd22a9b409d5a18e810334ec0f7145f543eab90"
+        },
+        {
+          "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-menu-v9/user-manifest.json",
+          "sha256": "efd1530e8510a352a45d93a9bf910659df5ea4a6234fd4326e5f00115f85c6e9"
+        },
+        {
+          "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-menu-v9/user-restored.json",
+          "sha256": "0225cde4325f9ac0c2fa37f8e7aac0ed3286375f7c986d3dcc8b6199d4675166"
+        },
+        {
+          "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-menu-v9/05-engaged-menu-settled.png",
+          "sha256": "090bd7808c5c0a671580e50f6971952765b234f7b426c66a3b7a51abcfa3fe9c"
+        },
+        {
+          "path": "artifacts/combat-vitals-presenter-20261106/native-engaged-menu-v9/06-engaged-menu-escape.png",
+          "sha256": "731fb564f1912a46e9c14077c420b29d295a937bcb95415e25042ef2af4bb937"
+        }
+      ]
+    }
+  ],
+  "open_comparisons": [
+    "Native high-TP admission and Present pairing, animated tint, final pixels and pacing remain mt6g.",
+    "Reengage, repeated Escape, target/zone/controller changes, defeat/disengage lifetime and modal coexistence remain outside this slice.",
+    "No original Windows or whole-client fidelity claim. No percentage measured.",
+    "The lower Solo player panel second bar is MP. The separate upper combat panel includes HP, MP and TP."
+  ],
+  "related_records": [
+    {
+      "path": "docs/combat-vitals-presentation-verification.json",
+      "sha256": "1fe5ecfad335abfd0f9568bf73571cab92e1221acc43f1e2d13c85ab4188a06b"
+    },
+    {
+      "path": "docs/attack-on-verification.json",
+      "sha256": "9bb1aeff11ea5489148b177cf2e7589040304f3d8cbb641dab237768f1f64aa2"
+    }
+  ]
+}
