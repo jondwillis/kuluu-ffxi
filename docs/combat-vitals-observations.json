@@ -237,5 +237,179 @@
       "Keep the exclusive battle-vitals Bevy plugin separate from the Solo/Party row. Reconcile local vitals before deriving the presentation. Verify omission and cleanup."
     ],
     "limits": "The painter consumes supplied values. Packet sources, handling an absent percentage, the visibility trigger and animation timing need separate evidence."
+  },
+  "october_tp_style_contract": {
+    "authority": {
+      "kind": "Independent direct research of the identified original October30261006_0 DLL. No new client execution.",
+      "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "verification": "Unpacked code equals the original packed text. Verified setup, paint, update, conversion and resource-registration spans have no configured patch overlap.",
+      "constants": "All five phase/opacity constants also match bytes read directly from the original packed DLL.",
+      "research": "artifacts/combat-vitals-tp-style-audit/research-provenance.json"
+    },
+    "scope": "Upper-left local-character TP gauge after visibility is established. This supplements the existing layer-width contract without changing it.",
+    "tints": {
+      "format": "Packed ARGB renderer modulation inputs. These are not final pixel RGB or a new color-space conversion rule.",
+      "low": "0x800060b0",
+      "middle": "0x8000b060",
+      "high": "0x802060d0",
+      "application": [
+        {
+          "tp": "0 through999",
+          "base": "Low tint, fixed alpha byte128; no animated full base.",
+          "overlay": "None."
+        },
+        {
+          "tp": "1000 through1999",
+          "base": "Full low-tint base with the derived animated alpha byte.",
+          "overlay": "Middle tint, fixed alpha byte128; width follows the existing remainder rule."
+        },
+        {
+          "tp": "2000 through2999",
+          "base": "Full middle-tint base with the derived animated alpha byte.",
+          "overlay": "High tint, fixed alpha byte128; width follows the existing remainder rule."
+        },
+        {
+          "tp": "3000 after capping",
+          "base": "Full high-tint base with the derived animated alpha byte.",
+          "overlay": "None."
+        }
+      ]
+    },
+    "phase": {
+      "state": "One float32 phase and increasing/decreasing direction belong to the panel instance.",
+      "entry": "When prior TP is below1000 and current TP reaches1000, set phase1 and direction increasing. Do not multiply on that entry update.",
+      "initialization": "The original setup resets prior TP to0. Its first update with TP at or above1000 therefore takes the entry rule.",
+      "increasing": "Multiply phase by1.25. Reverse to decreasing only after the multiplied value exceeds2. Equality at2 retains increasing.",
+      "decreasing": "Multiply phase by0.75. Reverse to increasing only after the multiplied value falls below1. Equality at1 retains decreasing.",
+      "turnaround": "Do not clamp phase at1 or2. Multiplication can overshoot either threshold.",
+      "precision": "Store phase as float32 after multiplication. The original compares the multiplied value before discarding its extra arithmetic precision.",
+      "below_threshold": "Below1000, retain phase and direction while updating prior TP. The visible low-tier fill uses its fixed tint.",
+      "tier_changes": "Transitions between1000,2000 and3000 do not reset phase while TP remains at or above1000.",
+      "cadence": "These are per original update callback rules. Update frequency and wall-clock pulse duration remain unmeasured."
+    },
+    "base_alpha": {
+      "conversion": "Truncate phase times127 toward zero. Cap that integer at255, subtract127, then retain its low8bits as the packed alpha byte.",
+      "formula": "alpha_byte = (min(trunc(phase * 127), 255) - 127) modulo256",
+      "upper_cap": "The upper integer cap occurs before subtracting127. It is not a phase clamp.",
+      "lower_boundary": "There is no lower integer clamp. A phase below1 can produce a negative subtraction result that wraps when packed.",
+      "rgb": "Replace only the full base tint alpha byte. Retain the selected low, middle or high RGB modulation bytes.",
+      "visual_limit": "Packed-byte wrapping is original static behavior. Its final shader/blend appearance has not been correlated with high-TP runtime frames."
+    },
+    "derived_examples": {
+      "kind": "Static arithmetic examples, not measured animation samples.",
+      "scenario": "Start below1000, then hold TP at1000or more. The first row is the entry update.",
+      "columns": [
+        "update_since_entry",
+        "stored_phase",
+        "next_direction",
+        "alpha_byte"
+      ],
+      "rows": [
+        [
+          1,
+          1,
+          "increasing",
+          0
+        ],
+        [
+          2,
+          1.25,
+          "increasing",
+          31
+        ],
+        [
+          3,
+          1.5625,
+          "increasing",
+          71
+        ],
+        [
+          4,
+          1.953125,
+          "increasing",
+          121
+        ],
+        [
+          5,
+          2.44140625,
+          "decreasing",
+          128
+        ],
+        [
+          6,
+          1.8310546875,
+          "decreasing",
+          105
+        ],
+        [
+          7,
+          1.373291015625,
+          "decreasing",
+          47
+        ],
+        [
+          8,
+          1.02996826171875,
+          "decreasing",
+          3
+        ],
+        [
+          9,
+          0.7724761962890625,
+          "increasing",
+          227
+        ]
+      ],
+      "interpretation": "The original packed sequence includes an alpha-byte wrap. Replacing it with a clamped triangle or sinusoid would change the recorded rule."
+    },
+    "original_bar": {
+      "status": "Static original resource binding established. No live high-tier resource-object capture is claimed.",
+      "file_id": 39542,
+      "path": "ROM/119/51.DAT",
+      "sha256": "04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d",
+      "group": "menu    windowps",
+      "element_index_zero_based": 97,
+      "texture": "menu    gauge",
+      "source_rectangle_xywh": [
+        0,
+        1,
+        64,
+        6
+      ],
+      "authored_quad_xywh": [
+        0,
+        0,
+        64,
+        6
+      ],
+      "binding": "The original resource registry selects windowps. Combat-vitals setup selects its zero-based element97 for all three gauge fills.",
+      "reuse": "Reuse this original element through UiElementAtlas and the existing original-UI material provider. Preserve authored component colors and blend policy.",
+      "catalog": "artifacts/equipment-audit-20261103/ui-catalog.json",
+      "catalog_reuse": "The retained catalog element is applicable because its original DAT SHA matches the identified October asset.",
+      "limits": "This element supplies the fill art. It does not establish full panel chrome, visibility, runtime failure handling or high-tier pixel output."
+    },
+    "acceptance": [
+      "Require exact tier RGB modulation, base/overlay order, fixed overlay alpha and the existing width cases.",
+      "Require exact phase entry, direction, strict turnarounds and packed alpha bytes in the listed derived examples.",
+      "Do not reset phase at2000or3000when TP remains above the first threshold. Reset on the recorded below-to-above crossing.",
+      "Preserve the original element identity and authored material semantics. Do not substitute flat geometry as an unrecorded baseline policy.",
+      "Separate arithmetic verification from runtime acceptance. Capture each high-tier boundary and a consecutive pulse sequence before accepting rendered opacity or cadence.",
+      "Use recorded timestamps and original update counts for any later temporal comparison. No new timing tolerance or final-RGB claim is made."
+    ],
+    "bevy_direction": {
+      "owner": "CombatVitalsPresentationPlugin remains the exclusive upper-left surface owner through the HUD PluginGroup.",
+      "contracts": "Resolved local TP, prior threshold state, panel-local phase/direction, layered fill widths, packed modulation and original element identity.",
+      "ordering": "Reconcile local vitals before threshold/phase updates, then derive layers and present. Preserve shared original-UI atlas/material ownership.",
+      "isolation": "Keep Solo/Party numerals, optional showtp and Equipment pointer animation independent. This rule does not establish their pulse contracts.",
+      "composition": "One phase updater and one gauge surface owner. Verify omission, provider readiness, teardown and preserved unrelated HUD behavior.",
+      "lifecycle_limit": "Do not infer phase continuity across destruction, reopening, zone changes or missing local data beyond the original setup and update rules."
+    },
+    "caveats": [
+      "September G6 frames only show low TP up to390. They cannot verify October high-tier colors or opacity.",
+      "No new live scene, frame trace or native paired render was collected.",
+      "Original update frequency, high-tier pulse wall-clock duration and update/paint scheduling remain open.",
+      "The visible effect of overshoot and packed alpha wrapping remains a required runtime comparison.",
+      "Negative TP and malformed values are outside this contract. Existing nonnegative TP capping and width rules remain separate."
+    ]
   }
 }
