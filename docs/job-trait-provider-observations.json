@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.3",
+  "status": "CPU semantic handoff recorded; positive executable acceptance remains unverified",
+  "scope": "Original October Job Traits membership, name projection and unavailable-source boundaries. No native implementation.",
+  "identity": {
+    "game_version": "30261006_0",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_dll": {
+      "path": "build/game-installs/30261006_0/FFXiMain.dll",
+      "sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872"
+    },
+    "unpacked_original": {
+      "path": "build/reference-october/generated/FFXiMain.unpacked.dll",
+      "sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf"
+    },
+    "stock_reference_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "names": {
+      "path": "build/game-installs/30261006_0/ROM/181/72.DAT",
+      "sha256": "8cdddf5a38b7393b9fc5e02672a10bca5f1eedec1a15764d18c80be811732e3c"
+    },
+    "help": {
+      "path": "build/game-installs/30261006_0/ROM/181/74.DAT",
+      "sha256": "9acff14604595107645c72975685f8de724d7295ee00af21dafbc3672b7f7d39"
+    },
+    "command_metadata": {
+      "path": "build/game-installs/30261006_0/ROM/118/114.DAT",
+      "sha256": "cea25d834e122d1d4caa38a044cb4f68a4085129b7732edd6df19a02817d5d16"
+    }
+  },
+  "reused_evidence": [
+    {
+      "source": "docs/feature-census-combat.json; G1A reference",
+      "coverage": "September WAR1 empty Job Traits, retained category pane, no TP/recast pane, Escape returns to selected category. This is an empty-state example, not positive October membership."
+    },
+    {
+      "source": "docs/feature-census-ability-names.json; A2",
+      "coverage": "October shared names/help resource identity and fixed records. Empirical JA and weapon-skill offsets do not establish a trait mapping."
+    },
+    {
+      "source": "artifacts/feature-census-o16/identity.json; profile.json; effective-settings.json",
+      "coverage": "October stock executable and 36 effective baseline settings. Original fonts, empty overlays, required control adapter and no autoload. WAR1 Sword fixture covers Weapon Skl., not Traits."
+    }
+  ],
+  "method": "Direct disassembly of the hash-checked original unpacked DLL and direct original DAT inspection. No reconstructed implementation is used as a correctness authority.",
+  "observed_contract": {
+    "category": "Selecting the first Abilities category opens the shared ability list with the distinct Traits family selector.",
+    "membership": "The list refreshes from received command membership. It retains command ordinals whose original metadata belongs to the Traits family. The menu does not derive membership from job or level.",
+    "namespace": "The original Traits metadata family occupies command ordinals 1536 through 1791 inclusive. This is a command-ordinal namespace. It is distinct from the active-ability and weapon-skill numeric namespaces.",
+    "names": "English list labels index the original shared name resource by the selected command ordinal. The help projection uses the same command ordinal in the paired help resource.",
+    "read_only": "The Traits confirm branch returns a refusal path before action setup. The row callback also selects a distinct Traits presentation branch. Exact visible confirmation feedback remains unobserved.",
+    "availability": "The membership getter returns unavailable when the player object is absent or either of two received-source readiness conditions is false. A present empty set and unavailable source are distinct states.",
+    "reconciliation": "A ready provider refresh reconciles membership with a retained ordering cache: removed entries disappear and newly present entries append. Traits are then filtered using metadata. General first-load ordering and later server-change ordering need executable qualification.",
+    "unavailable_limit": "When the membership getter is unavailable, the refresh routine returns without reconciling cached rows. The observed code does not prove a universal clear-on-unavailable UI policy.",
+    "eligibility": "Traits family filtering has no menu-side job/level gate. Other command families have extra checks. Family-specific positive membership must come from the authoritative source.",
+    "source_fragments": "One producer supplies the initial command-membership region. Another supplies the remaining command IDs and marks a separate readiness condition. Their complete packet lifecycle is not established here."
+  },
+  "bounded_original_labels": [
+    {
+      "command_ordinal": 1537,
+      "family_local_index": 1,
+      "name": "Accuracy Bonus",
+      "help": "Improves accuracy of physical attacks."
+    },
+    {
+      "command_ordinal": 1538,
+      "family_local_index": 2,
+      "name": "Evasion Bonus",
+      "help": "Improves evasion against physical attacks."
+    },
+    {
+      "command_ordinal": 1540,
+      "family_local_index": 4,
+      "name": "Defense Bonus",
+      "help": "Improves defense against physical attacks."
+    }
+  ],
+  "interpretation_limits": [
+    "Family-local indices here mean command ordinal minus 1536. They are not a claim about every external packet or server trait-ID representation.",
+    "Original metadata reserves all 256 family positions. A reserved position or literal marker does not prove a player-eligible trait.",
+    "No positive October visible Traits row, help, confirmation feedback or cancel sequence has been captured yet.",
+    "No pixel, timing, retail-server, all-job eligibility or full ordering claim is made.",
+    "Static unavailable-source findings do not prove rendered behavior during disconnect or zoning.",
+    "V2 login_status2 and character launch phase done did not establish world/menu readiness. Downloading-data frames invalidate the attempted positive menu scenario. Do not infer empty Traits, a provider defect or a source lifecycle policy from this trial."
+  ],
+  "planned_positive_trial": {
+    "fixture": "Temporary Readability WAR10 is a candidate local-server fixture for Defense Bonus. Qualify actual trial tables and received membership before drawing conclusions. Preserve GM0, EXP and progress exactly; restore all scoped state.",
+    "route": "Open Commands, Abilities, Job Traits. Observe positive label/help. Confirm once to observe read-only feedback. Escape to category, root and world. Shut down normally.",
+    "predeclared_tolerance": "Exact visible name/help, received membership-to-command-ordinal match and cancel destination. No pixel or timing threshold. Record all effective baseline settings and actual source availability.",
+    "required_lease": "Parent runtime ACK plus fresh current process/account/port preflight, bounded reservation, fresh31 scoped DB snapshot and fresh38 USER file backup. No resources are reserved by this CPU batch."
+  },
+  "research_manifest": {
+    "path": "artifacts/job-trait-provider-20261106/evidence-manifest.json",
+    "sha256": "8a83e67286ed7a6c91375048caf94061c02e3dafd044056a80ac24fef4625758",
+    "scope": "Raw CPU proofs and both failed executable trial records remain ignored. Guest addresses and binary layouts remain within that research boundary."
+  },
+  "implementation_boundary": "Address-free semantic handoff only. Independent native implementation occurs in a later session, separate from this binary research. Acceptance remains open.",
+  "live_attempts": [
+    {
+      "root": "artifacts/job-trait-provider-20261106/live-reference",
+      "pid": 6688,
+      "result": "Startup control connection raced before listener readiness. Driver exited before observations. No positive trait UI evidence.",
+      "termination": "Normal shutdown could not be sent before driver exit. Exact process and listener later absent; exit code and cause of disappearance are unverified. Do not classify as normal exit.",
+      "cleanup": "cleanup-final.json proves offline, exact owned PID absent and all31 DB/38 USER restoration. char_flags.disconnecting changed and was restored by UPDATE."
+    },
+    {
+      "root": "artifacts/job-trait-provider-20261106/live-reference-v2",
+      "pid": 11218,
+      "result": "Stock October baseline36 settings verified. Three pre-shutdown samples received Traits membership1540/1590 but readiness[1,0], player.status4 and Downloading-data frames. Driver drove Commands before world/menu readiness; positive UI was not qualified.",
+      "termination": "Driver requested /shutdown after missing-menu assertion. Wait70s expired. Listener then closed and exact process later disappeared. Exit code was not reaped; normal completion unverified.",
+      "cleanup": "cleanup-final.json proves offline, exact owned PID absent, and all31 DB/38 USER restoration. GM0/WAR1 and disconnecting0 independently rechecked. Resources explicitly released."
+    }
+  ],
+  "minimum_future_trial": "Acquire a new explicit lease. Require a fresh rendered world frame and confirmed command-menu readiness before menu actions; record both source readiness conditions. Then qualify actual Traits membership and visible row/help/confirm/cancel. Use a driver that retains the child until a reaped exit and runs restoration independently of scenario assertions.",
+  "resource_release": {
+    "owned_pids": [
+      6688,
+      11218
+    ],
+    "exact_processes_absent": true,
+    "control54379_listener_absent": true,
+    "account1003_offline": true,
+    "both31DB38USER_restored": true,
+    "current_GM0_WAR1_confirmed": true,
+    "normal_exit_not_verified": true,
+    "further_runtime": "No third attempt; lease explicitly released to root."
+  },
+  "operational_followup": {
+    "classification": "Transient harness prerequisite failure, not evidence of persistent original-provider unavailability.",
+    "observation_span": "The three V2 readiness samples span about4.498s before scenario assertion. The subsequent70s shutdown wait collected no further readiness samples.",
+    "timing_source": "Untouched file timestamps bound the operations; no exact call timing or universal startup latency is claimed.",
+    "observer": "V2 installed no packet hooks. Bounded read-only control replies succeeded; no packet-blocking hypothesis is supported.",
+    "next_probe": "Record monotonic transitions, require rendered world and expected idle status0, then issue one Commands key and require menuwind before category keys. Independently qualify both membership readiness conditions. No fixed sleep or forced readiness."
+  }
+}
