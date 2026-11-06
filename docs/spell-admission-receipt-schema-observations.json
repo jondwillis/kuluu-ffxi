@@ -1,0 +1,263 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.36",
+  "scope": "Serialized incoming receipt schemas and admission input bindings. Research preparation only; independent receipt implementation remains a later handoff.",
+  "status": "Field spans, complete source bounds and direct job indexing qualified statically. Original reset/retention and cross-packet freshness remain unknown.",
+  "identity": {
+    "game_version": "30261006_0",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "installed_original_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_original_dll_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "stock_reference_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "verification": "Original byte assertions independently verify the unpacked DLL hash. No executable was launched or copied."
+  },
+  "authority": "Original opcode registrations, incoming copies, readiness setters, cache accessors and admission consumers establish original behavior. Existing native decoders establish host integration facts only.",
+  "reused_specs": [
+    {
+      "path": "docs/ordinary-spell-admission-observations.json",
+      "sha256": "d3e66154a8edca47cea9636dc9df48eebf37270f5c3b4bfef48a1a72693b95b0"
+    },
+    {
+      "path": "docs/root-magic-mode-observations.json",
+      "sha256": "01a42289ddcb05f0b8b72e517340da8b1e88af7a6e79e41ad4982642043c1411"
+    },
+    {
+      "path": "docs/magic-mode-receipt-verification.json",
+      "sha256": "ebcbe2edac9bf5930ee3c3b8e58b92394c5208dad0998778f4257ed697c78a8c"
+    },
+    {
+      "path": "docs/spell-job-target-metadata-observations.json",
+      "sha256": "6ae6e41ab5a2187f25aaaefb2e55398a078f17a150488b589fc767f064977d8d"
+    }
+  ],
+  "wire_origin": {
+    "direction": "server_to_client",
+    "scope": "One already-framed, decrypted map subrecord.",
+    "record_offset_zero": "First byte of the four-byte subrecord header.",
+    "header_bytes": 4,
+    "body_offset_zero": "First byte immediately after that header. Existing decode methods receive this body.",
+    "relation": "record_offset = body_offset +4. Lengths below exclude transport framing and enclosing aggregate packets.",
+    "endianness": "Little-endian for all multibyte fields.",
+    "framing": "Opcode, declared framing extent and sequence validation remain with the existing framer. These schemas must not reinterpret an unframed buffer.",
+    "unknown_padding": "Unlisted bytes are not zero requirements, sentinels or admission operands."
+  },
+  "packets": [
+    {
+      "name": "CLISTATUS",
+      "opcode": 97,
+      "opcode_hex": "0x061",
+      "semantic_fact": "One source-coherent tuple of four raw unsigned8 values: main job, main level, subjob, subjob level.",
+      "fields": [
+        {
+          "name": "main_job",
+          "type": "u8",
+          "body_offset": 8,
+          "record_offset": 12,
+          "byte_length": 1
+        },
+        {
+          "name": "main_level",
+          "type": "u8",
+          "body_offset": 9,
+          "record_offset": 13,
+          "byte_length": 1
+        },
+        {
+          "name": "subjob",
+          "type": "u8",
+          "body_offset": 10,
+          "record_offset": 14,
+          "byte_length": 1
+        },
+        {
+          "name": "subjob_level",
+          "type": "u8",
+          "body_offset": 11,
+          "record_offset": 15,
+          "byte_length": 1
+        }
+      ],
+      "bounds": {
+        "tuple_field_prefix_body_bytes": 12,
+        "tuple_field_prefix_record_bytes": 16,
+        "existing_native_decoder_minimum_body_bytes": 82,
+        "existing_native_decoder_minimum_record_bytes": 86,
+        "reviewed_original_handler_read_prefix_body_bytes": 108,
+        "reviewed_original_handler_read_prefix_record_bytes": 112
+      },
+      "extent_distinction": "The tuple is fully present at body12. The existing CliStatus decoder requires body82 for its other fields. The reviewed original handler also reads opaque later data through body108. These are different completeness claims.",
+      "adapter_proposal": "Reuse the existing successful CliStatus decode path and its82-byte gate. Publish all four decoded fields atomically, preserving current main-job receipt compatibility. Do not weaken the existing decoder gate merely because the tuple prefix is shorter.",
+      "original_copy": "An executed original handler replaces all four cached bytes. No per-byte readiness or validity normalization is applied by those copies.",
+      "zero_and_unknown": "A received zero is a present byte. Do not treat mainjob0 or subjob0 as unknown reception. Numeric validity and spell permission are separate.",
+      "unqualified_job_codes": "Preserve raw codes0..255. Admission metadata access is qualified only for job indices0..23; unsupported indices must not wrap or clamp."
+    },
+    {
+      "name": "ABIL_RECAST",
+      "opcode": 281,
+      "opcode_hex": "0x119",
+      "semantic_fact": "Completion of the original ability-recast source. This supplies the early admission readiness predicate independently of CLISTATUS.",
+      "records": {
+        "count": 31,
+        "body_offset": 0,
+        "record_offset": 4,
+        "record_stride_bytes": 8,
+        "total_bytes": 248,
+        "order": "Serialized source order, indices0..30. Preserve its full extent when establishing completion.",
+        "field_interpretation": "Entry contents are opaque for this admission-readiness contract. The existing timer/group projection remains separate."
+      },
+      "trailing_fields": [
+        {
+          "name": "trailing_word_0",
+          "type": "u32",
+          "body_offset": 248,
+          "record_offset": 252,
+          "byte_length": 4
+        },
+        {
+          "name": "trailing_word_1",
+          "type": "u32",
+          "body_offset": 252,
+          "record_offset": 256,
+          "byte_length": 4
+        }
+      ],
+      "bounds": {
+        "complete_source_body_bytes": 256,
+        "complete_source_record_bytes": 260,
+        "accept_extra_framed_bytes": true
+      },
+      "original_copy": "The original handler copies31 complete eight-byte records and both trailing unsigned32 words, calls their consumers, then sets the consumed ready bit.",
+      "ready_semantics": "A complete source establishes received readiness even when every payload byte is0. No nonempty timer, positive duration or particular trailing value is required by the ready setter.",
+      "adapter_proposal": "Add a separately qualified complete-receipt fact. Keep the current partial-compatible decode_abil_recast and filtered AbilityRecastsUpdated behavior intact. Do not replace, re-time or reinterpret its legacy vector.",
+      "not_a_timer_contract": "No countdown units, recast-group policy, mount meaning or value sentinel is established here for opaque record/trailing fields. Their completeness is the relevant operand.",
+      "partial": "Body lengths0..255 do not establish complete receipt. A partial legacy timer vector does not establish readiness. A partial later packet is not a qualified original clear event."
+    },
+    {
+      "name": "MISCDATA_subtype5",
+      "opcode": 99,
+      "opcode_hex": "0x063",
+      "semantic_fact": "Optional complete supplementary cache and24 directly indexed unsigned16 per-job admission operands. No job-points or master-level label is assigned.",
+      "discriminator": {
+        "type": "u16",
+        "body_offset": 0,
+        "record_offset": 4,
+        "byte_length": 2,
+        "required_value": 5
+      },
+      "cache": {
+        "body_offset": 4,
+        "record_offset": 8,
+        "byte_length": 148,
+        "uninterpreted_prefix_bytes": 8
+      },
+      "job_operand_selection": {
+        "count": 24,
+        "original_job_code_min": 0,
+        "original_job_code_max": 23,
+        "type": "u16",
+        "endianness": "little",
+        "first_cache_offset": 8,
+        "first_body_offset": 12,
+        "first_record_offset": 16,
+        "stride_bytes": 6,
+        "width_bytes": 2,
+        "formula": "body_offset =12 +6*original_job_code; record_offset =16 +6*original_job_code. Read exactly two bytes.",
+        "last_job_code": 23,
+        "last_body_span_half_open": [
+          150,
+          152
+        ],
+        "last_record_span_half_open": [
+          154,
+          156
+        ],
+        "indexing": "Original job code is the direct index. Do not subtract1, wrap or clamp.",
+        "structure_limit": "The6-byte selector stride does not establish24 complete six-byte structures. Only these24 unsigned16 words and the complete148-byte copied cache are qualified."
+      },
+      "bounds": {
+        "complete_source_body_bytes": 152,
+        "complete_source_record_bytes": 156,
+        "discriminator_prefix_body_bytes": 2,
+        "accept_extra_framed_bytes": true
+      },
+      "original_copy": "The subtype5 branch copies the complete148-byte cache, then sets its availability bit. The guarded accessor returns that cache only while its ready bit is set.",
+      "admission_binding": "If the guarded cache exists, admission selects its current main-job operand. Original known absence instead supplies operand0 to the job helper. Native unknown reception does not establish original known absence.",
+      "adapter_proposal": "Qualify subtype5 and its complete source before projecting all24 words atomically. Keep current subtype9 status icons independent and unchanged. Preserve an outer unknown separately from a received all-zero array.",
+      "other_subtypes": "Wrong subtype is not a zero-valued subtype5 cache or a clear event. Discriminator0,9,256 or65535 must not match5.",
+      "partial": "A present discriminator with fewer than152 body bytes does not establish the complete source. Do not publish a partial array or default missing words to0."
+    }
+  ],
+  "self_and_actor_binding": {
+    "original": "Reviewed handlers copy these source spans into self-context caches without reading a packet actor-ID field or comparing a received actor ID. These are self-status sources, not arbitrary entity updates.",
+    "native_recipient": "The existing session dispatch already binds CLISTATUS emission to its nonzero self_char_id. These new source facts must use that same authenticated map-session recipient and actor/context binding.",
+    "wire_limit": "These spans provide no independent wrong-self identifier. Do not reinterpret HP, a job byte, a timer group, a trailing word or subtype data as an actor ID.",
+    "host_guard": "Before retaining or publishing a receipt, require its host-bound recipient to equal the current nonzero self identity in the qualified active map context. A stale event for another actor must not populate the current self cache.",
+    "wrong_self_boundary": "Unknown or zero binding cannot publish a qualified self receipt. Wrong-recipient rejection is a host identity guard, not a fabricated wire equality check.",
+    "action_state_limit": "These sources do not establish the internal actor action-state or command restriction mask. That bridge remains kuluu-next-zdd.29.35.",
+    "source_coherence": "Do not combine received CLISTATUS main job with unrelated JOB_INFO or party levels as one tuple. Keep119 completion and subtype5 availability independent from tuple reception."
+  },
+  "complete_admission_bindings": [
+    {
+      "input": "main/sub job and level",
+      "source": "CLISTATUS tuple",
+      "consumer": "Ordinary job permission helper and current main-job cache selector."
+    },
+    {
+      "input": "early ready predicate",
+      "source": "Complete ABIL_RECAST receipt",
+      "consumer": "After spell countdown, before job permission and MP. This source is not CLISTATUS readiness."
+    },
+    {
+      "input": "supplementary main-job unsigned16 operand",
+      "source": "Complete subtype5 cache selected by the coherent current main-job code",
+      "consumer": "Supplementary permission branch. No direct cast admission is implied by receipt."
+    }
+  ],
+  "proposed_native_lifecycle": {
+    "classification": "Explicit conservative native receipt policy, reused from the accepted self mode receipt contract. It is not original lifecycle evidence.",
+    "reuse": "Use existing session/reducer/Snapshot identity and zone scope. Accept only the bound self during MapBootstrap, Zoning or InZone.",
+    "reset": "Clear on new bootstrap/zoning context, inactive stage, disconnect, self removal, zero/self replacement and actual account/actor replacement, following the reviewed receipt policy.",
+    "retain": "Retain repeated active-stage and same-context account-zero replay behavior already specified by the accepted adapter contract. A repeated complete identical source is still known reception.",
+    "partial": "A malformed, wrong-subtype or partial receipt must not manufacture received zeros or an original clear. Preserve unknown versus retained complete facts through the declared owner policy.",
+    "publication": "Receipt-only changes must propagate. Project source availability independently from legacy job_info, party attributes, recast vectors, icons, row styling and permission.",
+    "ownership": "Existing decoder/session packet folder/reducer/Snapshot bridge remain sole owners. No new plugin, sender, timer, cache watcher or admission implementation is added by this schema."
+  },
+  "original_lifecycle_unknowns": [
+    "Original allocation defaults and bulk initialization of these caches and readiness bits.",
+    "All original clear/reset paths across login, zone, disconnect, self replacement or account changes.",
+    "Cross-packet ordering and freshness relationship among LOGIN, CLISTATUS, ABIL_RECAST, MISCDATA, JOB_INFO and party attributes.",
+    "Behavior on malformed/truncated subrecords reaching an original handler. The reviewed copy routines perform no local length guard; native bounds checks are safety qualification, not observed original rejection.",
+    "A late packet carries no qualified source epoch that distinguishes old and new self context. Conservative native reset policy does not prove exact original acceptance timing."
+  ],
+  "proposed_adapter_checks": [
+    "Preserve all four CLISTATUS byte positions, zeros and high values atomically. Exercise field-prefix, existing decoder and original-read bounds separately.",
+    "Establish119 readiness only at complete256-byte body extent, including all31 record spans and both trailing words. All-zero and extra framed bytes remain complete.",
+    "Preserve legacy partial-compatible119 timer vector behavior. Its contents cannot infer the new completion fact.",
+    "Require subtype5 as a full unsigned16 value and the152-byte body extent. Exercise every24 word position with0,255,256,550,1200,32768 and65535.",
+    "Keep unknown, known all-zero and partial retention distinct. Wrong subtype9 continues its existing icon path without a subtype5 fact.",
+    "Exercise matching, wrong, zero and unknown host self bindings, actor/account/zone replacement, repeated receipts and receipt-only publication.",
+    "Test snapshot JSON/positional codec and all affected consumers together. Host tests do not establish original lifecycle or gameplay permission."
+  ],
+  "validation": {
+    "path": "artifacts/spell-admission-receipt-schema-20261106/validation.json",
+    "sha256": "78e9e14cce0951e68c8f49e6b35082368e3234cbd446d33891a03583d0a6f166",
+    "original_instruction_byte_assertions": 20,
+    "schema_vectors": {
+      "tuple_position_width_vectors": 24,
+      "119_record_vectors": 31,
+      "119_trailing_width_vectors": 12,
+      "wrong_subtype_vectors": 13,
+      "progression_position_width_vectors": 168,
+      "truncation_vectors": 420,
+      "host_binding_policy_vectors": 6
+    },
+    "limits": "Static source assertions and derived schema/policy vectors only. No runtime, native tests or original gameplay trial occurred."
+  },
+  "implementation_boundary": "Root reviews this preparation before delegating an independent later-session adapter. No receipt code or admission policy is implemented here.",
+  "resource_ownership": "CPU-only. No clients, account, DB, USER, control port, Cargo, native source/private output, index, commit or runtime lease was used.",
+  "research_manifest": {
+    "path": "artifacts/spell-admission-receipt-schema-20261106/evidence-manifest.json",
+    "sha256": "26621918593a9864ca3d7f4f306b64d7da0cb7c032c11f5d5e2c66b25291d282",
+    "boundary": "Guest addresses, binary layouts, instructions and original parsing assertions remain ignored. Canonical offsets describe serialized wire fields only."
+  }
+}
