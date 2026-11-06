@@ -217,16 +217,14 @@ impl ChaseCamera {
     pub const MIN_XZ_STANDOFF: f32 = 3.0;
 
     /// Retail's chase camera works in a much tighter band than a modern MMO's.
-    /// Three independent references put the nominal radius at 6, and none of
-    /// them admits anything like a 20-yalm pull-back:
+    /// Two references put the nominal radius at 6, and neither admits anything
+    /// like a 20-yalm pull-back:
     ///
     /// - research/XIClient/src/XIClient/source/World/Camera/CameraManager.cpp CameraManager::UpdatePlayerFollowingCamera normalises the
     ///   orbit rate against it — `angle = 6.0f / eyeToTargetDistance * angle`.
     /// - Same file:822, the camera-follow easing changes regime above 6.
-    /// - research/xim/src/jsMain/kotlin/xim/poc/camera/PolarCamera.kt PolarCamera `maximumRadius = 6f`.
     ///
-    /// The resting distance is nearer still: CameraManager.cpp CameraManager::CalculateDefaultCameraPosition v10 places the
-    /// default eye at `{-3, 0, 0}` behind the actor, and :404 falls back to -4.
+    /// The resting eye is nearer still: see [`Self::RESTING_STANDOFF`].
     ///
     /// This is load-bearing for camera collision, not just feel. Zone collision
     /// is authored coarsely — Lower Jeuno has ceiling over x=15.7 and none over
@@ -250,15 +248,72 @@ impl ChaseCamera {
     }
 }
 
+/// One camera axis's Config > Mouse/Cam. choice. `Normal` keeps the control's own direction;
+/// `Inverted` reverses it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum AxisSense {
+    #[default]
+    Normal,
+    Inverted,
+}
+
+impl AxisSense {
+    pub fn sign(self) -> f32 {
+        match self {
+            Self::Normal => 1.0,
+            Self::Inverted => -1.0,
+        }
+    }
+}
+
+/// The Mouse/Cam. camera axis choices, read by the keyboard camera keys. Under `Normal`, the
+/// left key turns the view right and the up key tilts it down; the reference applies both
+/// directions and their inversions to its keys. A fresh reference character starts with both
+/// third-person axes inverted and both first-person axes normal.
+#[derive(Resource, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CameraAxes {
+    pub third_person_x: AxisSense,
+    pub third_person_y: AxisSense,
+    pub first_person_x: AxisSense,
+    pub first_person_y: AxisSense,
+}
+
+impl Default for CameraAxes {
+    fn default() -> Self {
+        Self {
+            third_person_x: AxisSense::Inverted,
+            third_person_y: AxisSense::Inverted,
+            first_person_x: AxisSense::Normal,
+            first_person_y: AxisSense::Normal,
+        }
+    }
+}
+
+impl ChaseCamera {
+    /// The reference seats its zone-in eye this far behind the anchor, horizontally.
+    pub const RESTING_STANDOFF: f32 = 4.0;
+
+    /// The same eye's height above the anchor: 20.56 degrees down at the standoff.
+    pub const RESTING_RISE: f32 = 1.5;
+
+    /// The polar pitch of the reference's zone-in eye.
+    pub fn resting_pitch() -> f32 {
+        Self::RESTING_RISE.atan2(Self::RESTING_STANDOFF)
+    }
+
+    /// The polar radius of the reference's zone-in eye.
+    pub fn resting_distance() -> f32 {
+        Self::RESTING_RISE.hypot(Self::RESTING_STANDOFF)
+    }
+}
+
 impl Default for ChaseCamera {
     fn default() -> Self {
         Self {
             yaw: 0.0,
 
-            pitch: 0.15,
-            // Rests fully zoomed out, as XIM does (`previousRadius = radiusMax`,
-            // PolarCamera.kt PolarCamera previousRadius). Was 18.0, which is now past DIST_MAX.
-            distance: Self::DIST_MAX,
+            pitch: Self::resting_pitch(),
+            distance: Self::resting_distance(),
             smoothing: 0.18,
             synced_initial: false,
             snap_to_anchor: false,
@@ -504,7 +559,7 @@ impl Default for CameraTransition {
             target_mode: CameraMode::Chase,
             // What a first-person toggle restores to before the player has zoomed;
             // same value as the resting chase distance.
-            saved_chase_dist: ChaseCamera::DIST_MAX,
+            saved_chase_dist: ChaseCamera::resting_distance(),
         }
     }
 }
@@ -575,6 +630,7 @@ pub fn spawn_camera(mut commands: Commands, settings: Res<GraphicsSettings>) {
     build_operator_camera(&mut commands, &settings, None);
 
     commands.insert_resource(ChaseCamera::default());
+    commands.init_resource::<CameraAxes>();
 }
 
 /// DLSS SR replaces both MSAA and TAA (settings.msaa() reports Off for

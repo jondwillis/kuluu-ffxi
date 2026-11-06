@@ -36,6 +36,7 @@ pub struct MoveEnvParams<'w, 's> {
     pub pointer: Res<'w, kuluu_render::MousePointer>,
     pub pad: Res<'w, super::gamepad_input::PadStickIntent>,
     pub first_person_aim: Option<ResMut<'w, kuluu_render::first_person_aim::FirstPersonAimInput>>,
+    pub camera_axes: Option<Res<'w, kuluu_render::camera::CameraAxes>>,
     // Focus-less GUI driving (kuluu-0pof): remote movement injection.
     pub(crate) debug_ctrl: Option<Res<'w, super::DebugControlHandle>>,
     /// Stair-capture drive channel (FFXI_STAIR_DRIVE): forward/strafe holds plus
@@ -257,14 +258,19 @@ pub fn reset_interaction_flags_on_zone_change(
     target.id = None;
     *rest = kuluu_render::combat_stance::RestStance::default();
     // The reference puts the camera back to its login pose on every zone-in: behind the
-    // character's new facing at the resting pitch. Its zoom is kept.
+    // character's new facing at the resting pitch and distance. Its zoom is kept.
     // Snap rather than smooth: the player teleported, so a lerp would smear the eye across the
     // two zones' coordinates.
     chase.yaw = kuluu_render::yaw_for_heading(state.snapshot.self_pos.heading);
-    chase.pitch = match *camera_mode {
-        CameraMode::FirstPerson => kuluu_render::camera::first_person_default_pitch(),
-        _ => ChaseCamera::default().pitch,
-    };
+    match *camera_mode {
+        CameraMode::FirstPerson => {
+            chase.pitch = kuluu_render::camera::first_person_default_pitch();
+        }
+        _ => {
+            chase.pitch = ChaseCamera::resting_pitch();
+            chase.distance = ChaseCamera::resting_distance();
+        }
+    }
     chase.snap_to_anchor = true;
 }
 
@@ -1209,13 +1215,14 @@ pub fn dispatch_movement_system(
     // when the actor's free-run byte holds (RVA 0x1EFC8), and no key reaches the tilt. The analog axes,
     // pad stick and mouse, keep turning a locked camera.
     let camera_keys = !in_picker && lock_on.target_id.is_none();
+    let axes = env.camera_axes.as_deref().copied().unwrap_or_default();
     let pitch_up = camera_keys && bindings.pressed(Action::CameraPitchUp, keys);
     let pitch_down = camera_keys && bindings.pressed(Action::CameraPitchDown, keys);
     let aim_rig = matches!(*camera_mode, CameraMode::Chase).then_some(chase.distance);
     if matches!(*camera_mode, CameraMode::FirstPerson) && env.first_person_aim.is_some() {
         let left = camera_keys && bindings.pressed(Action::CameraYawLeft, keys);
         let right = camera_keys && bindings.pressed(Action::CameraYawRight, keys);
-        let signs = Vec2::ONE;
+        let signs = Vec2::new(axes.first_person_x.sign(), axes.first_person_y.sign());
         env.first_person_aim.as_deref_mut().unwrap().keyboard_pad = Vec2::new(
             (i32::from(left) - i32::from(right)) as f32 * signs.x - pad_cam.x,
             (i32::from(pitch_up) - i32::from(pitch_down)) as f32 * signs.y + pad_cam.y,
@@ -1228,24 +1235,23 @@ pub fn dispatch_movement_system(
                 + (PITCH_BOTH_KEYS_TARGET - chase.pitch) * PITCH_BOTH_KEYS_DECAY)
                 .clamp(pitch_lo, pitch_hi);
         } else {
-            let height_axis = (i32::from(pitch_up) - i32::from(pitch_down)) as f32 + pad_cam.y;
+            let height_axis = (i32::from(pitch_up) - i32::from(pitch_down)) as f32
+                * axes.third_person_y.sign()
+                + pad_cam.y;
             let height_d = camera_height_pitch_rate_rad_per_sec(height_axis, chase.pitch, aim_rig);
             if height_d != 0.0 {
                 chase.pitch = (chase.pitch + height_d * time.delta_secs()).clamp(pitch_lo, pitch_hi);
             }
         }
 
-        let mut yaw_d = 0.0;
         let yaw_step = camera_orbit_yaw_rate_rad_per_sec(1.0, FOLLOW_ACTOR_FREE_RUN_DEFAULT, aim_rig)
             * time.delta_secs();
-        // The eye orbits toward +yaw, which turns the view left, as the reference's left arrow does.
-        if camera_keys && bindings.pressed(Action::CameraYawLeft, keys) {
-            yaw_d += yaw_step;
-        }
-        if camera_keys && bindings.pressed(Action::CameraYawRight, keys) {
-            yaw_d -= yaw_step;
-        }
-        yaw_d += pad_cam.x * yaw_step;
+        // The eye orbits toward +yaw, which turns the view left: a normal left key turns it right.
+        let yaw_left = camera_keys && bindings.pressed(Action::CameraYawLeft, keys);
+        let yaw_right = camera_keys && bindings.pressed(Action::CameraYawRight, keys);
+        let key_yaw =
+            (i32::from(yaw_right) - i32::from(yaw_left)) as f32 * axes.third_person_x.sign();
+        let yaw_d = (key_yaw + pad_cam.x) * yaw_step;
         if yaw_d != 0.0 {
             chase.yaw += yaw_d;
         }
@@ -4391,27 +4397,56 @@ mod tests {
         }
     }
 
-    /// The reference's left arrow turns the view left, so the eye orbits toward +yaw
-    /// (`snapshot_chase_camera_system` places it at `(sin yaw, cos yaw)` from the anchor); the right arrow mirrors it.
+    /// The camera keys follow the Mouse/Cam. axis choices. A normal left arrow turns the view
+    /// right (the eye orbits toward -yaw) and a normal up arrow lifts the eye; inverted, each turns
+    /// the other way. A fresh character's inverted third-person axes are the default.
     #[test]
-    fn camera_arrows_turn_the_view_their_own_way() {
-        let mut drive = MoveDrive::new();
-        let turn = |drive: &mut MoveDrive, key: KeyCode| {
-            let before = drive.camera_yaw();
+    fn camera_arrows_follow_the_axis_choices() {
+        use kuluu_render::camera::{AxisSense, CameraAxes};
+        let turn = |axes: CameraAxes, key: KeyCode| {
+            let mut drive = MoveDrive::new();
+            drive.app.world_mut().insert_resource(axes);
+            let before = {
+                let chase = drive.app.world().resource::<ChaseCamera>();
+                (chase.yaw, chase.pitch)
+            };
             drive.press(key);
             drive.tick();
             drive.tick();
             drive.release(key);
             drive.tick();
-            drive.camera_yaw() - before
+            let chase = drive.app.world().resource::<ChaseCamera>();
+            (chase.yaw - before.0, chase.pitch - before.1)
+        };
+        let normal = CameraAxes {
+            third_person_x: AxisSense::Normal,
+            third_person_y: AxisSense::Normal,
+            ..CameraAxes::default()
         };
         assert!(
-            turn(&mut drive, KeyCode::ArrowLeft) > 0.0,
-            "left turns the view left"
+            turn(normal, KeyCode::ArrowLeft).0 < 0.0,
+            "normal left turns the view right"
         );
         assert!(
-            turn(&mut drive, KeyCode::ArrowRight) < 0.0,
-            "right turns the view right"
+            turn(normal, KeyCode::ArrowRight).0 > 0.0,
+            "normal right turns the view left"
+        );
+        assert!(
+            turn(normal, KeyCode::ArrowUp).1 > 0.0,
+            "normal up lifts the eye"
+        );
+        let default = CameraAxes::default();
+        assert!(
+            turn(default, KeyCode::ArrowLeft).0 > 0.0,
+            "inverted left turns the view left"
+        );
+        assert!(
+            turn(default, KeyCode::ArrowRight).0 < 0.0,
+            "inverted right turns the view right"
+        );
+        assert!(
+            turn(default, KeyCode::ArrowUp).1 < 0.0,
+            "inverted up lowers the eye"
         );
     }
 

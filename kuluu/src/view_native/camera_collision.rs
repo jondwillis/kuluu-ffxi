@@ -165,10 +165,10 @@ pub fn camera_collides_with_mmb(source: CameraCollisionSource, in_mog_house: boo
     source.uses_mmb() || in_mog_house
 }
 
-// research/xim/src/jsMain/kotlin/xim/poc/camera/PolarCamera.kt getAdjustedRadiusFromCollision collisionDistance —
-// `(distance - 0.25f).coerceAtLeast(0.5f)`: pad off the wall, but never pull the
-// camera closer than 0.5 to the anchor (tiny interiors like the Mog House would
-// otherwise collapse it inside the character model).
+// An eye that hits a wall stops this far short of it, but never closer than
+// CAMERA_MIN_DISTANCE to the anchor (tiny interiors like the Mog House would otherwise
+// collapse it inside the character model). Both values are unverified against the
+// reference; an unobstructed reference eye keeps its full distance.
 const WALL_PAD: f32 = 0.25;
 
 const CAMERA_MIN_DISTANCE: f32 = 0.5;
@@ -598,7 +598,10 @@ pub fn rotate_about(point: Vec2, center: Vec2, d: f32) -> Vec2 {
 }
 
 fn clamped_camera_distance(hit_t: f32, wanted: f32) -> f32 {
-    (hit_t - WALL_PAD).min(wanted).max(CAMERA_MIN_DISTANCE)
+    if hit_t >= wanted {
+        return wanted;
+    }
+    (hit_t - WALL_PAD).max(CAMERA_MIN_DISTANCE)
 }
 
 pub fn draw_camera_collision_debug(
@@ -719,6 +722,11 @@ mod tests {
     fn camera_distance_pads_off_walls_and_caps_at_wanted() {
         assert_eq!(clamped_camera_distance(3.0, 6.0), 3.0 - WALL_PAD);
         assert_eq!(clamped_camera_distance(100.0, 6.0), 6.0);
+        assert_eq!(
+            clamped_camera_distance(6.0, 6.0),
+            6.0,
+            "an unobstructed eye keeps its full distance"
+        );
     }
 
     #[test]
@@ -781,7 +789,7 @@ mod tests {
         );
 
         let anchor = player_pos + Vec3::Y * third_person_anchor_y(None);
-        let expected_dist = clamped_camera_distance(chase.orbit_radius(), chase.orbit_radius());
+        let expected_dist = chase.orbit_radius();
         let cos_p = chase.pitch.cos();
         let sin_p = chase.pitch.sin();
         let dir = Vec3::new(
