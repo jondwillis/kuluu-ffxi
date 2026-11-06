@@ -173,12 +173,10 @@ const WALL_PAD: f32 = 0.25;
 
 const CAMERA_MIN_DISTANCE: f32 = 0.5;
 
-/// How far below the pivot the eye may sit at full down-tilt, yalms. Retail adds the tilt to
-/// the eye's world Y and rolls the camera back toward the player when you force it down
-/// (CameraManager::UpdatePlayerFollowingCamera), so its reachable envelope never parks a full
-/// boom under the anchor; the zone BVH raycast cannot see unauthored floor gaps, so without this
-/// a fully lowered eye slips under the floor and views through it from below.
-const EYE_FLOOR_BELOW_PIVOT: f32 = 0.5;
+/// How far below the pivot the eye may sit when tilted up, yalms: the reference's eye floor. The
+/// zone BVH raycast cannot see unauthored floor gaps, so the boom is cut short here too, not just
+/// by [`ChaseCamera::orbit_radius`].
+const EYE_FLOOR_BELOW_PIVOT: f32 = ChaseCamera::EYE_FLOOR_BELOW_ANCHOR;
 
 const OUTWARD_LERP: f32 = 0.18;
 
@@ -393,7 +391,7 @@ pub fn resolve_camera(
                 * camera_orbit_yaw_rate_rad_per_sec(1.0, false, Some(held.distance()))
                 / camera_orbit_yaw_rate_rad_per_sec(1.0, true, None);
             let tilt_rate =
-                camera_height_pitch_rate_rad_per_sec(1.0, last_pitch, Some(chase.distance));
+                camera_height_pitch_rate_rad_per_sec(1.0, last_pitch, Some(chase.orbit_radius()));
             let rise = if tilt_rate == 0.0 {
                 0.0
             } else {

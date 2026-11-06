@@ -268,7 +268,7 @@ pub fn reset_interaction_flags_on_zone_change(
         }
         _ => {
             chase.pitch = ChaseCamera::resting_pitch();
-            chase.distance = ChaseCamera::resting_distance();
+            chase.distance = ChaseCamera::RESTING_STANDOFF;
         }
     }
     chase.snap_to_anchor = true;
@@ -1218,7 +1218,7 @@ pub fn dispatch_movement_system(
     let axes = env.camera_axes.as_deref().copied().unwrap_or_default();
     let pitch_up = camera_keys && bindings.pressed(Action::CameraPitchUp, keys);
     let pitch_down = camera_keys && bindings.pressed(Action::CameraPitchDown, keys);
-    let aim_rig = matches!(*camera_mode, CameraMode::Chase).then_some(chase.distance);
+    let aim_rig = matches!(*camera_mode, CameraMode::Chase).then_some(chase.orbit_radius());
     if matches!(*camera_mode, CameraMode::FirstPerson) && env.first_person_aim.is_some() {
         let left = camera_keys && bindings.pressed(Action::CameraYawLeft, keys);
         let right = camera_keys && bindings.pressed(Action::CameraYawRight, keys);
@@ -1345,7 +1345,7 @@ pub fn dispatch_movement_system(
         let sweep = qe_sweep(
             qe_dir(rotate_left, rotate_right, locked),
             first_person,
-            chase.distance,
+            chase.orbit_radius(),
             time.delta_secs(),
         );
         turn_camera_alone(&mut chase, first_person, sweep);
@@ -1506,7 +1506,7 @@ pub fn dispatch_movement_system(
         qe_sweep(
             resolved.rotate_dir,
             false,
-            chase.distance,
+            chase.orbit_radius(),
             time.delta_secs(),
         )
     };
@@ -1612,7 +1612,7 @@ pub fn dispatch_movement_system(
         chase.yaw += camera_orbit_yaw_rate_rad_per_sec(
             drive_axis,
             FOLLOW_ACTOR_FREE_RUN_DEFAULT,
-            (!first_person).then_some(chase.distance),
+            (!first_person).then_some(chase.orbit_radius()),
         ) * time.delta_secs();
     }
     if let Some(handle) = env.stair_drive.as_ref() {

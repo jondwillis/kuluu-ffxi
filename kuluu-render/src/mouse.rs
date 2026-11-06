@@ -438,7 +438,7 @@ pub fn mouse_camera_system(
                 first_person_input.as_deref_mut().unwrap().pointer = Vec2::new(-axis.x, axis.y);
             } else {
                 let rig = match mode {
-                    CameraMode::Chase => Some(chase.distance),
+                    CameraMode::Chase => Some(chase.orbit_radius()),
                     CameraMode::FirstPerson => None,
                 };
                 let yaw_before = chase.yaw;
