@@ -1,0 +1,292 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.4",
+  "scope": "Completed matched direct-command comparison. This document records failures; it does not mark implementation parity complete.",
+  "reference": {
+    "specification": "docs/feature-census-october-command-outcomes.json",
+    "specification_sha256": "fd06f1fca7808852d318b22f983ffc0b88c7cd4080d46f72b9cbdaa4dbbacd1f",
+    "identity": {
+      "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+      "local_source_changes": "",
+      "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+      "character": "Readability",
+      "char_id": 6,
+      "account_id": 1003,
+      "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2"
+    },
+    "evidence_root": "artifacts/feature-census-o1",
+    "sampling": "Original1.1s delay is sampling cadence, not latency acceptance."
+  },
+  "native": {
+    "pid": 2237,
+    "binary_sha256": "e07490d79e533f194938013d1bf3732a983f9a31d3299f4ac84d28e23fd54885",
+    "implementation_commit": "c16c306",
+    "source_manifest": "artifacts/engaged-menu-implementation-20261105/native-v7-sources.json",
+    "game_path": "/Users/jon/src/kuluu/build/game-installs/30261006_0",
+    "game_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "menu_profile": "baseline",
+    "effective_graphics": {
+      "preset": "Minimum",
+      "fps_cap": 30,
+      "ui_scale": 1.0
+    },
+    "runtime_home": "/Users/jon/src/kuluu/artifacts/verification-runtime/native-ui-guyk42lb",
+    "muted": true,
+    "viewport": [
+      1280,
+      720
+    ],
+    "capture_pixels": [
+      2560,
+      1440
+    ],
+    "provenance": "artifacts/direct-command-native-20261105/provenance.json",
+    "client_profile_caveat": "Native logs October as unknown in KNOWN_CLIENTS. It probes DAT layouts. This is not a verified-build compatibility claim."
+  },
+  "fixture": {
+    "character": "Readability",
+    "account": 1003,
+    "character_id": 6,
+    "job": "WAR1/solo",
+    "zone": 231,
+    "pose": [
+      -17.577,
+      -0.199,
+      82.559
+    ],
+    "rotation": 164,
+    "progress": "Guard matched original O1 SHA256 fingerprints for missions,quests,eminence,keyitems before login. Discovery also verified restored O11 full baseline rows/metadata against O1. No progress was changed.",
+    "state_before": "artifacts/direct-command-native-20261105/state-before.tsv",
+    "state_before_sha256": "fc4850a7748fa65988869de7fe50371fdb94a4646e0f2e0847df8949a8511c62",
+    "reference_state_sha256": "fc4850a7748fa65988869de7fe50371fdb94a4646e0f2e0847df8949a8511c62"
+  },
+  "input": "Each line typed through ordinary keyboard-drive text events, then Enter. Agent chat was not used; it bypasses the client parser. Capture initial result, first Escape result, then a separately labelled cleanup Escape. No menu children or game/service actions selected.",
+  "results": [
+    {
+      "command": "/mission",
+      "opening_frame": "artifacts/direct-command-native-20261105/02-mission.png",
+      "first_escape_frame": "artifacts/direct-command-native-20261105/02-mission-one-escape.png",
+      "comparison": "failed",
+      "inspection": "Root inspected opening output and first-Escape state.",
+      "native": "One local command-feedback line: /mission: not supported yet. No requested menu opens. First Escape remains in World.",
+      "reference": "Opens the recorded menu directly, with no added chat. One Escape returns World.",
+      "follow_up": "kuluu-next-zdd.26"
+    },
+    {
+      "command": "/quest",
+      "opening_frame": "artifacts/direct-command-native-20261105/03-quest.png",
+      "first_escape_frame": "artifacts/direct-command-native-20261105/03-quest-one-escape.png",
+      "comparison": "failed",
+      "inspection": "Root inspected opening output and first-Escape state.",
+      "native": "One local command-feedback line: /quest: not supported yet. No requested menu opens. First Escape remains in World.",
+      "reference": "Opens the recorded menu directly, with no added chat. One Escape returns World.",
+      "follow_up": "kuluu-next-zdd.26"
+    },
+    {
+      "command": "/keyitem",
+      "opening_frame": "artifacts/direct-command-native-20261105/04-keyitem.png",
+      "first_escape_frame": "artifacts/direct-command-native-20261105/04-keyitem-one-escape.png",
+      "comparison": "failed",
+      "inspection": "Root inspected opening output and first-Escape state.",
+      "native": "One local command-feedback line: /keyitem: not supported yet. No requested menu opens. First Escape remains in World.",
+      "reference": "Opens the recorded menu directly, with no added chat. One Escape returns World.",
+      "follow_up": "kuluu-next-7m8.30.4.1"
+    },
+    {
+      "command": "/map",
+      "opening_frame": "artifacts/direct-command-native-20261105/05-map.png",
+      "first_escape_frame": "artifacts/direct-command-native-20261105/05-map-one-escape.png",
+      "comparison": "failed",
+      "inspection": "Root inspected opening output and first-Escape state.",
+      "native": "Northern San dOria map opens with Markers selected. One additional local command line: [menu] opened Map. One Escape opens Commands page1 with Status selected. A separately recorded cleanup Escape closes Commands.",
+      "reference": "Northern San dOria map opens with Markers selected. No added command chat. One Escape returns World.",
+      "follow_up": "kuluu-next-7m8.20.2"
+    },
+    {
+      "command": "/regionmap",
+      "opening_frame": "artifacts/direct-command-native-20261105/06-regionmap.png",
+      "first_escape_frame": "artifacts/direct-command-native-20261105/06-regionmap-one-escape.png",
+      "comparison": "failed",
+      "inspection": "Root inspected opening output and first-Escape state.",
+      "native": "One local command-feedback line: /regionmap: not supported yet. No requested menu opens. First Escape remains in World.",
+      "reference": "Opens the recorded menu directly, with no added chat. One Escape returns World.",
+      "follow_up": "kuluu-next-zdd.23.6"
+    },
+    {
+      "command": "/rmap",
+      "opening_frame": "artifacts/direct-command-native-20261105/07-rmap.png",
+      "first_escape_frame": "artifacts/direct-command-native-20261105/07-rmap-one-escape.png",
+      "comparison": "failed",
+      "inspection": "Root inspected opening output and first-Escape state.",
+      "native": "One local command-feedback line: /regionmap: not supported yet. No requested menu opens. First Escape remains in World.",
+      "reference": "Opens the recorded menu directly, with no added chat. One Escape returns World.",
+      "follow_up": "kuluu-next-zdd.23.6"
+    },
+    {
+      "command": "/supportdesk",
+      "opening_frame": "artifacts/direct-command-native-20261105/08-supportdesk.png",
+      "first_escape_frame": "artifacts/direct-command-native-20261105/08-supportdesk-one-escape.png",
+      "comparison": "failed",
+      "inspection": "Root inspected opening output and first-Escape state.",
+      "native": "One local command-feedback line: /supportdesk: not supported yet. No requested menu opens. First Escape remains in World.",
+      "reference": "Opens the recorded menu directly, with no added chat. One Escape returns World.",
+      "follow_up": "kuluu-next-zdd.23.7"
+    },
+    {
+      "command": "/sd",
+      "opening_frame": "artifacts/direct-command-native-20261105/09-sd.png",
+      "first_escape_frame": "artifacts/direct-command-native-20261105/09-sd-one-escape.png",
+      "comparison": "failed",
+      "inspection": "Root inspected opening output and first-Escape state.",
+      "native": "One local command-feedback line: /supportdesk: not supported yet. No requested menu opens. First Escape remains in World.",
+      "reference": "Opens the recorded menu directly, with no added chat. One Escape returns World.",
+      "follow_up": "kuluu-next-zdd.23.7"
+    },
+    {
+      "command": "/helpdesk",
+      "opening_frame": "artifacts/direct-command-native-20261105/10-helpdesk.png",
+      "first_escape_frame": "artifacts/direct-command-native-20261105/10-helpdesk-one-escape.png",
+      "comparison": "failed",
+      "inspection": "Root inspected opening output and first-Escape state.",
+      "native": "One local command-feedback line: /supportdesk: not supported yet. No requested menu opens. First Escape remains in World.",
+      "reference": "Opens the recorded menu directly, with no added chat. One Escape returns World.",
+      "follow_up": "kuluu-next-zdd.23.7"
+    }
+  ],
+  "feedback_method": "Read exact newly introduced command text in inspected frames. Exclude /screenshot diagnostic lines and earlier command outputs. Command results are local UI feedback, not proof of a complete wire audit.",
+  "cleanup": {
+    "normal_exit": 0,
+    "exact_pid_absent": true,
+    "account_offline": true,
+    "db_scopes_exactly_restored": 31,
+    "user_files_exactly_restored": 38,
+    "user_metadata": "Content,mode,mtime,atime verified and restored. Newly created USER6 files are removed only inside the exclusive scope.",
+    "no_global_mutations": true,
+    "snapshot_sha256": "9cccbd648cb6d2795d8d2287a98278b43fac40cfab77edcd240ed9779e4edc81",
+    "restored_sha256": "ebb78dfdf5ec4f66b9efcd6b8dd22a9b409d5a18e810334ec0f7145f543eab90"
+  },
+  "limits": [
+    "No pixel,font,zoom,scene,cadence or latency acceptance. Map zoom/header differences remain existing Map presentation work.",
+    "Eight absent routes cannot establish their positive menu contents or deeper navigation. Those implementations remain open.",
+    "The native KNOWN_CLIENTS warning remains explicit; no October-wide compatibility claim.",
+    "No commands with arguments, concurrent modals, repeated activation or user support requests."
+  ],
+  "follow_ups": {
+    "map": "kuluu-next-7m8.20.2",
+    "keyitem": "kuluu-next-7m8.30.4.1",
+    "region": "kuluu-next-zdd.23.6",
+    "helpdesk": "kuluu-next-zdd.23.7",
+    "journals": "kuluu-next-zdd.26"
+  },
+  "artifacts": [
+    {
+      "path": "artifacts/direct-command-native-20261105/provenance.json",
+      "sha256": "1c0a1b936595af5e34b124fd765d4bd0a2fb67aa065a17542b204dab33ff5310"
+    },
+    {
+      "path": "artifacts/direct-command-native-20261105/steps.json",
+      "sha256": "76165cfc79750216ed99a8e25e46827eaa390af083bf2ad9440ab9900a4d865a"
+    },
+    {
+      "path": "artifacts/direct-command-native-20261105/events.json",
+      "sha256": "b0ce0a46ce052ba231f4f13ad8e3c89a95a6f7b7b7ac97f2429c6ce8383d1673"
+    },
+    {
+      "path": "artifacts/direct-command-native-20261105/direct-command-native-run.py",
+      "sha256": "897087088560a9178b2ac5bbc09ab0c8000b93db624f561f9c68bcf7d5b17fed"
+    },
+    {
+      "path": "artifacts/direct-command-native-20261105/direct-command-native-driver.py",
+      "sha256": "6914488589f17bf4f8c7f5405ec7e0a14986485d7b94e3cb82cfdc5c9722db31"
+    },
+    {
+      "path": "artifacts/direct-command-native-20261105/unsupported-command-inspection.png",
+      "sha256": "91e869027bdb4edcbf6fc0252e9a604e2a59e3289158b39495ec707308b2ea9d"
+    },
+    {
+      "path": "artifacts/direct-command-native-20261105/escape-state-inspection.png",
+      "sha256": "3f644d4a63d373ebeac5e6d560214a0f23b7cb56b9b48bb8c60c7deb0e456133"
+    },
+    {
+      "path": "artifacts/direct-command-native-20261105/00-readability-world.png",
+      "sha256": "45e1339292cca3b7ad7831fa58c5e6bd468b5b500dd06db9ef416a88ac514e31"
+    },
+    {
+      "path": "artifacts/direct-command-native-20261105/01-neutral.png",
+      "sha256": "b5f8be7e9d2644cc13c5a4b5beb32b182123c03bd8603e98d3a4cd7358c65ded"
+    },
+    {
+      "path": "artifacts/direct-command-native-20261105/02-mission-one-escape.png",
+      "sha256": "93a8d7621d85282960c27e2941970b94021f8f52453e764ae6e95498086e3249"
+    },
+    {
+      "path": "artifacts/direct-command-native-20261105/02-mission.png",
+      "sha256": "d60ddd7946d14476de00ecb56e7c836c2c31ba997865a9a9683d28d426286d39"
+    },
+    {
+      "path": "artifacts/direct-command-native-20261105/03-quest-one-escape.png",
+      "sha256": "a5f46f6c349d1df27a036cfd60021729e66a238ebc94ec09f20bddb702349ae8"
+    },
+    {
+      "path": "artifacts/direct-command-native-20261105/03-quest.png",
+      "sha256": "c71620f117fcbf94e83f9b39499de7ceaee44d09ab05b65652c7a79e4e4d73a0"
+    },
+    {
+      "path": "artifacts/direct-command-native-20261105/04-keyitem-one-escape.png",
+      "sha256": "a96eeb9474827d1aa9b66cb232b495e4d171c69d8a424a95aa322fe340036480"
+    },
+    {
+      "path": "artifacts/direct-command-native-20261105/04-keyitem.png",
+      "sha256": "9864182ddd60d701f63a4a4af51268c6caa8b31fd6f7f29e2b41e2280eceaa9e"
+    },
+    {
+      "path": "artifacts/direct-command-native-20261105/05-map-one-escape.png",
+      "sha256": "7359386c74ec15fcc27e2821a8763b374769dce772997ae83e0db6ff9fa222a6"
+    },
+    {
+      "path": "artifacts/direct-command-native-20261105/05-map.png",
+      "sha256": "66d236f52887ad4cc4f5d4b1af35500cd03f15e5eb929efde0b1376e08b9ed90"
+    },
+    {
+      "path": "artifacts/direct-command-native-20261105/06-regionmap-one-escape.png",
+      "sha256": "2ba807fdc3e6fdd470cb6095395270e81076ec13bd35fd1621c7afaf156c347a"
+    },
+    {
+      "path": "artifacts/direct-command-native-20261105/06-regionmap.png",
+      "sha256": "7897adeab751b84f198d3a0801015fe5aa20e261cac0e60e0852ff599ad03b89"
+    },
+    {
+      "path": "artifacts/direct-command-native-20261105/07-rmap-one-escape.png",
+      "sha256": "ba6192fa1888058257023e914010922c9b6895063a002aaebec6da3e79287cb2"
+    },
+    {
+      "path": "artifacts/direct-command-native-20261105/07-rmap.png",
+      "sha256": "b9a4db4deb5baf5f04ad28fdc3a8d45ae5cc0cdee85d3e349a3984e890216881"
+    },
+    {
+      "path": "artifacts/direct-command-native-20261105/08-supportdesk-one-escape.png",
+      "sha256": "fc9ae98c02f03b6b70682edda20670e9e78194156a34aa897a0b15afbe7be5c1"
+    },
+    {
+      "path": "artifacts/direct-command-native-20261105/08-supportdesk.png",
+      "sha256": "a99f391775adb303e51e6c7ca87fd21c2e68efa8b6b514725cf0b49fa6d8537f"
+    },
+    {
+      "path": "artifacts/direct-command-native-20261105/09-sd-one-escape.png",
+      "sha256": "30699d7f8940ee3ca346bb81f033ff6764599f1448515866dfecec7daf8d2b26"
+    },
+    {
+      "path": "artifacts/direct-command-native-20261105/09-sd.png",
+      "sha256": "ba73edf428292e9ec33089f69439820cad297cce21d449cb0cd124c5a3fc5927"
+    },
+    {
+      "path": "artifacts/direct-command-native-20261105/10-helpdesk-one-escape.png",
+      "sha256": "a958393d0c517a4a499e96b921f2e8f53fb4513493d3b0c48e23d6cd2c09c883"
+    },
+    {
+      "path": "artifacts/direct-command-native-20261105/10-helpdesk.png",
+      "sha256": "9cc7a3208e41d95e81995050488a4c1a8599340f83d8c925cce90d2b4a37e15e"
+    }
+  ]
+}
