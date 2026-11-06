@@ -488,7 +488,8 @@
     "docs/feature-census-status-ribbon-captures.json",
     "docs/feature-census-october-helpdesk.json",
     "docs/combat-vitals-tp-cadence-observations.json",
-    "docs/combat-vitals-high-tp-observations.json"
+    "docs/combat-vitals-high-tp-observations.json",
+    "docs/named-item-town-observations.json"
   ],
   "discovery_registers": [
     "docs/feature-census-menu-data.json",
@@ -685,7 +686,8 @@
       "registers": [
         "docs/feature-census-items.json",
         "docs/feature-census-october-potion.json",
-        "docs/casting-time-positive-potion-observations.json"
+        "docs/casting-time-positive-potion-observations.json",
+        "docs/named-item-town-observations.json"
       ],
       "example_open_gate": "Observe physical discard, quantity handling and populated recycle recovery."
     },
@@ -771,7 +773,8 @@
       "title": "NPC and player trading",
       "registers": [
         "docs/feature-census-commerce.json",
-        "docs/feature-census-command-trials.json"
+        "docs/feature-census-command-trials.json",
+        "docs/named-item-town-observations.json"
       ],
       "example_open_gate": "Compare multi-item offers, refusal and the disputed named command separately from menu activation."
     },
@@ -829,7 +832,8 @@
       "title": "Crafting, gathering and fishing",
       "registers": [
         "docs/feature-census-craft.json",
-        "docs/feature-census-october-synthesis.json"
+        "docs/feature-census-october-synthesis.json",
+        "docs/named-item-town-observations.json"
       ],
       "example_open_gate": "Observe a synthesis break or HQ result, a gathering attempt and a successful fish landing."
     },

@@ -108,5 +108,11 @@
     "direct_original_proof": "artifacts/feature-census-gathering-command/proof.json",
     "proof_sha256": "e4786906b22d1baba46015998d287c71466939f5797330800bb8d9683bf05058",
     "gate": "Observe the command at an active field point before assigning its actual request and outcome to that fixture."
+  },
+  "subsequent_named_item_town_trial": {
+    "specification": "docs/named-item-town-observations.json",
+    "bead": "kuluu-next-7m8.13.2.1",
+    "scope": "O22 records self-use, two errors and an ordinary NPC offer. It does not establish a resource-point result.",
+    "remaining": "The separate naturally available point, safe pose and matched native comparison remain open."
   }
 }

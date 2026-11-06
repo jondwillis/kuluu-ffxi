@@ -1,0 +1,571 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-7m8.13.2.1",
+  "parent": "kuluu-next-7m8.13.2",
+  "batch": "NIT1 town/O22",
+  "scope": "Two quoted named self-use controls, missing ownership, absent target and one non-resource NPC offer. Actual resource-point behavior remains open.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "driver": "survey-01a1a8eb/sole reference control",
+    "server": "local trial 3177d4f6aeff",
+    "account_id": 1003,
+    "char_id": 6,
+    "pid": 27205,
+    "control_port": 54379,
+    "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2",
+    "settings_directory": "/Users/jon/src/kuluu/build/reference-october/build/milestone-evidence/baseline-runtime"
+  },
+  "source_identity": {
+    "launcher_sha256": "48abdb61026e2fca732d4fb89aa3a90beb91f6d4d95576732d0825020edde6f3",
+    "original_game_dlls": {
+      "FFXi.dll": "760f8245173c85976ddf2b0828f90a11db6a2987e96982efc58df812dff5b2a4",
+      "FFXiMain.dll": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872"
+    },
+    "local_changes": "Stock executable unchanged. Read-only bounded packet and frame callbacks installed through the existing control addon.",
+    "observer_boundary": "Plaintext pre-encryption callback before later filtering and network write. An observed request is not proof of transport delivery or server receipt."
+  },
+  "fixture": {
+    "character": "Readability account1003/character6,WAR1/GM0;HP34,MP0,initialTP0;Southern San d'Oria230.",
+    "pose": "Guarded offline pose x=-85.278,y=1.001,z=-49.208,rotation64. No EXP, level, GM or global-clock change.",
+    "inventory": [
+      {
+        "container": 0,
+        "slot": 7,
+        "id": 4202,
+        "name": "Daedalus Wing",
+        "quantity": 1,
+        "original_stack_limit": 1
+      },
+      {
+        "container": 0,
+        "slot": 8,
+        "id": 4376,
+        "name": "Meat Jerky",
+        "quantity": 1,
+        "original_stack_limit": 12
+      },
+      {
+        "container": 0,
+        "slot": 9,
+        "id": 1021,
+        "name": "Hatchet",
+        "quantity": 1,
+        "original_stack_limit": 99
+      }
+    ],
+    "missing": "Sickle1020 is absent from every guarded inventory location. Original English names and capacities were verified independently from identified original item records.",
+    "npc": "Rolandienne17719638/index342,1.5 recorded distance. She is a non-resource NPC; this does not imply the client must refuse an offer.",
+    "effects": "The sealed before snapshot contains no char_effects rows. That table remains protected with all other owned character state."
+  },
+  "reproduction": [
+    "Reserve the account, process, GPU, control port, settings and USER files on kie1. Seal all31 database scopes and38 USER files.",
+    "Stage only the declared pose and unique items. Launch the identified stock reference with baseline settings and verify all36 effective getters.",
+    "Install the bounded read-only observer and verify fixture items through the reference adapter. Confirm an idle, healthy character and empty menu.",
+    "Issue /item \"Daedalus Wing\" <me>. Record one ordinary-use request, exact slot and target, consumption and TP result.",
+    "Issue /item \"Sickle\" <me>. Record feedback and all outgoing item candidates during the bounded observation window.",
+    "Use ordinary Escape to clear the target. Verify no selected actor, then issue /item \"Hatchet\" <t>.",
+    "Select the identified in-range Rolandienne. Issue /item \"Hatchet\" <t> once; record request, inventory, chat and menu independently.",
+    "Issue /item \"Meat Jerky\" <me> as the post-control while Rolandienne remains selected. Require an actual ordinary-use request.",
+    "Freeze and export every observer row. Remove only its keyed callbacks, verify removal, then shut down normally and restore the sealed scopes."
+  ],
+  "observations": [
+    {
+      "case": "01-wing",
+      "input": "/item \"Daedalus Wing\" <me>",
+      "packets": [
+        {
+          "ordinal": 27,
+          "id": "0x37",
+          "sequence": 407,
+          "frame": 305,
+          "size": 20,
+          "target_id": 6,
+          "target_index": 1024,
+          "base_slot": 7,
+          "container": 0
+        }
+      ],
+      "inventory_before": [
+        [
+          7,
+          4202,
+          1
+        ],
+        [
+          8,
+          4376,
+          1
+        ],
+        [
+          9,
+          1021,
+          1
+        ]
+      ],
+      "inventory_after": [
+        [
+          7,
+          0,
+          0
+        ],
+        [
+          8,
+          4376,
+          1
+        ],
+        [
+          9,
+          1021,
+          1
+        ]
+      ],
+      "before_target": null,
+      "after_target": {
+        "id": 6,
+        "index": 1024,
+        "distance": 0,
+        "hpp": 100,
+        "name": "Readability"
+      },
+      "tp_before_after": [
+        0,
+        1000
+      ],
+      "new_chat": [
+        {
+          "seq": 6,
+          "mode": 90,
+          "text": "Readability uses a daedalus wing.1"
+        }
+      ],
+      "marker_frames": [
+        300,
+        304,
+        474
+      ],
+      "submitted_to_settled_counts": {
+        "0x15": 15,
+        "0x37": 1
+      }
+    },
+    {
+      "case": "02-missing",
+      "input": "/item \"Sickle\" <me>",
+      "packets": [],
+      "inventory_before": [
+        [
+          7,
+          0,
+          0
+        ],
+        [
+          8,
+          4376,
+          1
+        ],
+        [
+          9,
+          1021,
+          1
+        ]
+      ],
+      "inventory_after": [
+        [
+          7,
+          0,
+          0
+        ],
+        [
+          8,
+          4376,
+          1
+        ],
+        [
+          9,
+          1021,
+          1
+        ]
+      ],
+      "before_target": {
+        "id": 6,
+        "index": 1024,
+        "distance": 0,
+        "hpp": 100,
+        "name": "Readability"
+      },
+      "after_target": {
+        "id": 6,
+        "index": 1024,
+        "distance": 0,
+        "hpp": 100,
+        "name": "Readability"
+      },
+      "tp_before_after": [
+        1000,
+        1000
+      ],
+      "new_chat": [
+        {
+          "seq": 7,
+          "mode": 157,
+          "text": ">> /item \"Sickle\" <me>"
+        },
+        {
+          "seq": 8,
+          "mode": 157,
+          "text": "...A command error occurred."
+        }
+      ],
+      "marker_frames": [
+        935,
+        939,
+        1107
+      ],
+      "submitted_to_settled_counts": {
+        "0x15": 14
+      }
+    },
+    {
+      "case": "03-absent",
+      "input": "/item \"Hatchet\" <t>",
+      "packets": [],
+      "inventory_before": [
+        [
+          7,
+          0,
+          0
+        ],
+        [
+          8,
+          4376,
+          1
+        ],
+        [
+          9,
+          1021,
+          1
+        ]
+      ],
+      "inventory_after": [
+        [
+          7,
+          0,
+          0
+        ],
+        [
+          8,
+          4376,
+          1
+        ],
+        [
+          9,
+          1021,
+          1
+        ]
+      ],
+      "before_target": null,
+      "after_target": null,
+      "tp_before_after": [
+        1000,
+        1000
+      ],
+      "new_chat": [
+        {
+          "seq": 9,
+          "mode": 157,
+          "text": ">> /item \"Hatchet\" <t>"
+        },
+        {
+          "seq": 10,
+          "mode": 157,
+          "text": "...A command error occurred."
+        }
+      ],
+      "marker_frames": [
+        1623,
+        1627,
+        1794
+      ],
+      "submitted_to_settled_counts": {
+        "0x15": 14
+      }
+    },
+    {
+      "case": "04-offer",
+      "input": "/item \"Hatchet\" <t>",
+      "packets": [
+        {
+          "ordinal": 198,
+          "id": "0x36",
+          "sequence": 577,
+          "frame": 2355,
+          "size": 64,
+          "target_id": 17719638,
+          "target_index": 342,
+          "base_slot": 9,
+          "quantity": 1,
+          "entries": 1
+        }
+      ],
+      "inventory_before": [
+        [
+          7,
+          0,
+          0
+        ],
+        [
+          8,
+          4376,
+          1
+        ],
+        [
+          9,
+          1021,
+          1
+        ]
+      ],
+      "inventory_after": [
+        [
+          7,
+          0,
+          0
+        ],
+        [
+          8,
+          4376,
+          1
+        ],
+        [
+          9,
+          1021,
+          1
+        ]
+      ],
+      "before_target": {
+        "id": 17719638,
+        "index": 342,
+        "distance": 1.5,
+        "hpp": 100,
+        "name": "Rolandienne"
+      },
+      "after_target": {
+        "id": 17719638,
+        "index": 342,
+        "distance": 1.5,
+        "hpp": 100,
+        "name": "Rolandienne"
+      },
+      "tp_before_after": [
+        1000,
+        1000
+      ],
+      "new_chat": [],
+      "marker_frames": [
+        2340,
+        2344,
+        2513
+      ],
+      "submitted_to_settled_counts": {
+        "0x15": 14,
+        "0x36": 1
+      }
+    },
+    {
+      "case": "05-jerky",
+      "input": "/item \"Meat Jerky\" <me>",
+      "packets": [
+        {
+          "ordinal": 232,
+          "id": "0x37",
+          "sequence": 610,
+          "frame": 2747,
+          "size": 20,
+          "target_id": 6,
+          "target_index": 1024,
+          "base_slot": 8,
+          "container": 0
+        }
+      ],
+      "inventory_before": [
+        [
+          7,
+          0,
+          0
+        ],
+        [
+          8,
+          4376,
+          1
+        ],
+        [
+          9,
+          1021,
+          1
+        ]
+      ],
+      "inventory_after": [
+        [
+          7,
+          0,
+          0
+        ],
+        [
+          8,
+          0,
+          0
+        ],
+        [
+          9,
+          1021,
+          1
+        ]
+      ],
+      "before_target": {
+        "id": 17719638,
+        "index": 342,
+        "distance": 1.5,
+        "hpp": 100,
+        "name": "Rolandienne"
+      },
+      "after_target": {
+        "id": 17719638,
+        "index": 342,
+        "distance": 1.5,
+        "hpp": 100,
+        "name": "Rolandienne"
+      },
+      "tp_before_after": [
+        1000,
+        1000
+      ],
+      "new_chat": [
+        {
+          "seq": 11,
+          "mode": 90,
+          "text": "Readability uses a strip of meat jerky.1"
+        }
+      ],
+      "marker_frames": [
+        2737,
+        2741,
+        2910
+      ],
+      "submitted_to_settled_counts": {
+        "0x15": 14,
+        "0x37": 1
+      }
+    }
+  ],
+  "observable_contracts": {
+    "self_use": "Each quoted canonical name resolves its unique owned item. Wing and Jerky emit one20-byte0x037 request to self6/index1024,container0,slots7 and8 respectively.",
+    "effects": "The respective slots empty. Wing changes sampledTP0 to1000. Jerky displays ordinary use feedback; no food-stat formula is specified.",
+    "missing_ownership": "Unowned Sickle with a valid self target echoes the command and reports ...A command error occurred. No0x036 or0x037 reaches the observer.",
+    "absent_target": "Owned Hatchet with a separately verified absent<t> gives the same error. No item request reaches the observer; the item remains.",
+    "npc_offer": "Owned Hatchet targeting Rolandienne emits one64-byte0x036 offer:target17719638/index342,base slot9,quantity1,one entry. The tool remains and no new chat appears.",
+    "eligibility_boundary": "The client emits an offer targeting the non-resource NPC at the pre-encryption hook. Do not reject this observed route merely because the target is not a gathering point.",
+    "selected_target": "Jerky explicitly targets self in its request while the selected Rolandienne remains unchanged. Request targeting and cursor selection are distinct.",
+    "feedback_boundary": "Control chat text can retain encoded suffix artifacts. Rendered error screenshots corroborate the visible command error; do not copy use-message suffix artifacts into native text."
+  },
+  "capture_qualification": {
+    "continuity": {
+      "rows": 286,
+      "ids": {
+        "0x15": 283,
+        "0x37": 2,
+        "0x36": 1
+      },
+      "local_ordinals": [
+        1,
+        286
+      ],
+      "packet_sequence": [
+        382,
+        664
+      ],
+      "sequence_step_histogram": {
+        "1": 282,
+        "0": 3
+      },
+      "handler_errors": 0,
+      "dropped": 0,
+      "all_blocked_injected_modified_false": true,
+      "both_hooks_removed": true,
+      "status_slices_exact_against_full": true
+    },
+    "controls": "Two ordinary0x037 controls bracket the refusals and NPC offer. Each control resolves its known slot and consumes that item.",
+    "negatives": "Both submitted-to-settled negative intervals retain14 background0x015 callbacks and zero item callbacks. All sampled absent-target states remain targetless.",
+    "window": "The driver waits until host monotonic elapsed reaches at least5.2seconds before final reads. Exact final elapsed was not retained.",
+    "boundaries": "Status-read and marked intervals differ by at most one background row. All three item requests agree in both interval definitions.",
+    "limit": "These are bounded hook observations. No indefinite-silence, latency, network-write or receipt claim is made."
+  },
+  "comparison": {
+    "semantics": "Require exact quoted input, owned identity/container/slot, resolved action targetID/index, quantity, request family/count, consumption and error outcome.",
+    "selection": "Check explicit self-use without replacing the unrelated selected NPC. Preserve the verified targetless negative separately.",
+    "negative_controls": "Require valid pre/post ordinary-use controls, active background callbacks, continuous local ordinals and zero observer errors or drops.",
+    "presentation": "Require readable matching error meaning and unchanged menu/selection outcomes. No geometry, font, raster or latency tolerance is claimed.",
+    "native_status": "No matched native named-item trial occurred in O22. The existing numeric container/slot parser mismatch remains implementation work."
+  },
+  "plugin_direction": {
+    "owner": "Reuse the action-dispatch integration and linked7m8.13.1 extraction. Implement the named-item client route through ItemActionDispatchPlugin under the input PluginGroup.",
+    "contracts": "Authoritative inventory and canonical item identity feed named resolution. A resolved action target and owned slot produce one semantic UseItem or NPC-offer intent.",
+    "ownership": "One publisher submits each command. Reuse existing item-use and NPC-trade session adapters; preserve trade-pane ownership and unrelated slash commands.",
+    "ordering": "Reconcile inventory and target state, resolve the command, submit once, then present feedback. Clear deferred intents on cancel, disconnect and zone transitions.",
+    "profiles": "Expose baseline/enhanced PluginGroups and explicit numeric diagnostic compatibility. Verify omission, exclusive ownership and defined missing-provider behavior.",
+    "limits": "Do not invent duplicate-name, alternate-bag, case-fold, range or NPC eligibility policy from these unique-item scenarios."
+  },
+  "remaining_coverage": [
+    "One naturally available, visible, in-range resource point and its actual named tool offer/result remain unobserved.",
+    "A client-side refusal for another ineligible target is not established by Rolandienne. Her observed offer is a distinct outcome.",
+    "Case folding, duplicate ownership, alternate containers, quantities, range boundaries and target-cursor cancellation remain outside O22.",
+    "Food effects, gathering yields, tool break, response animations, server receipt and matched native behavior remain separately open."
+  ],
+  "cleanup": {
+    "pid": 27205,
+    "exit_code": 0,
+    "cleanup_pending": false,
+    "scoped_table_count": 31,
+    "restored_user_hash_count": 38,
+    "verification": "Disk-only before/restored table and saved USER hash comparison. Root confirmed process absence and account offline at release."
+  },
+  "handoff": "O22 exited normally and released runtime to implementation for its TP0 trial. The separate field observation requires the next acknowledged lease.",
+  "prior_evidence": [
+    "docs/casting-time-x-potion-observations.json",
+    "docs/feature-census-gathering.json",
+    "docs/combat-vitals-high-tp-observations.json"
+  ],
+  "provenance": {
+    "artifacts/feature-census-o22/identity.json": "db932e47bca6eedfd26e66514bd66945caa6557778ef8a2a3e1c245813ffb6d2",
+    "artifacts/feature-census-o22/reservation.json": "04f27a5e2e97c07d5b52b1322416d3abbe61a31f8b62315da91db21d463978e2",
+    "artifacts/feature-census-o22/profile.json": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48",
+    "artifacts/feature-census-o22/effective-settings.json": "698c8ad0fe029882b7c8cf7ad6ad08aa6dac82ee3c34593272d810204599a642",
+    "artifacts/feature-census-o22/installed.json": "1e2a032ee37c0ed6c9ce0bc7caa9047c91e7538a12b08557ae1c40c793a5d0a4",
+    "artifacts/feature-census-o22/installed.png": "fbaccb2cc6ba8edcf7634f3c41a90ff5db3df070392a4682772b59c8c303b5c2",
+    "artifacts/feature-census-o22/clear-target.json": "3ce1874f5e10d4bb955215fde768a0d3ed5ada168b8cab15d03d9dcfc928bd81",
+    "artifacts/feature-census-o22/target.json": "330ad766d2add6eef5dd992c4def64c801ef1aaa106292608d3dc8097db9da89",
+    "artifacts/feature-census-o22/01-wing.json": "d721f149f72d9ec8fac06f9c508d5cdbac5bd454b66f3e881ecf1a2ba97df829",
+    "artifacts/feature-census-o22/01-wing.png": "ade69ae9cebebe24335d7353c107038eff332593227ee61bc4aaf498e6e74cfb",
+    "artifacts/feature-census-o22/02-missing.json": "aea2944d1c7e33af071a5d37ddf0c24f234b55195eaaeeab6bd64d1df8848a36",
+    "artifacts/feature-census-o22/02-missing.png": "09e3c45d2b7c31f16ba5eb2cb1c905e64d3d239b7856015251b0dff54263ec60",
+    "artifacts/feature-census-o22/03-absent.json": "eff46927152658443c6c4e3b4c63939fd44a2ec89af41df445195ef0a8002309",
+    "artifacts/feature-census-o22/03-absent.png": "6dedd592b166950127d3c8eac819a9d8f1e1873de99f54e0cffba5497f10dafd",
+    "artifacts/feature-census-o22/04-offer.json": "98b58da3e6aae50388ddf196f91044952f48df5b8df822d3be3fb7678c3d697f",
+    "artifacts/feature-census-o22/04-offer.png": "ae4661777985e83dcf19523791a1fe8d53690457c1d214137cf76d3e5e63a8ff",
+    "artifacts/feature-census-o22/05-jerky.json": "5c88134ee84185a694241ffa39c914f75bc8ade3de985cf3eb68670e20dab212",
+    "artifacts/feature-census-o22/05-jerky.png": "81517e9cd4791f4c52a9728b88cb207a561e261c066b3baf00c0120775efc6ee",
+    "artifacts/feature-census-o22/packet-window.json": "3c960f6424dc1a316d5564019ade03dedd8af10d9b5e976644675698de35299e",
+    "artifacts/feature-census-o22/before/before.json": "6b72f6fdd27580984148e333ff05a9a46a1813807814f1ee5709f9c9bb072384",
+    "artifacts/feature-census-o22/setup/fixture-after.json": "9b32c4720e287450b81eebbae5b34b9858bb05e13bb053f80a5cf2aeb4c36692",
+    "artifacts/feature-census-o22/after/after.json": "e8b72c1503a705fea38301568b8b48ff398354c8eb4c442a2c0eee5bc1b09aff",
+    "artifacts/feature-census-o22/verify/restored.json": "dcb1210b3486e7f5ca12c1af0b6348710293d8198091187c6f291d751912613b",
+    "artifacts/feature-census-o22/user-manifest.json": "7e9662f26c212ae63ae3ddfaefd16cbce54ae5cb10cdf7b3ea61ea5dfc3e8fc5",
+    "artifacts/feature-census-o22/user-restored.json": "d3554584c2f96a45a721bf57f80ef5d39b1b79e09214e9fa1f79431fb64f38d3",
+    "artifacts/feature-census-o22/control.py": "edfa3c46815c096e3375dd7415e238a3826558e65180faff02944596bb779649",
+    "artifacts/named-item-intake/fixture-plan-v2.json": "da0560fc5d0c9fd31e0b60b2ced167149413cca55604764dc8145c68279b32a0",
+    "artifacts/named-item-intake/observer-api.json": "81d4160d048ec7bcd4f8e8c9f7d7f79ec49406eb8a40135386aa12275f0af4a0",
+    "artifacts/named-item-intake/observer.lua": "4002611eee66af8838a13568465e3f9cec946f6128c5d9ddcaad94f8c54a87c8",
+    "artifacts/named-item-intake/o22-analysis.py": "0f5c726e68c506414983aef8559c90d8ad993635c24cd3d1b6f8c3dfaac2a9d9",
+    "artifacts/named-item-intake/o22-analysis.json": "8c01bf23b5b388abe4bc4d44c9808b17a6a4372bbae784a83300b2e4947f62e8"
+  }
+}
