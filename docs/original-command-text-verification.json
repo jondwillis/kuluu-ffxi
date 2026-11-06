@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.7",
+  "classification": "Passive host DAT resource provider; no game-visible menu/input/action policy change",
+  "source_manifest": "artifacts/original-command-text-20261106/checkpoint-1.json",
+  "observations": [
+    "docs/feature-census-ability-names.json",
+    "docs/job-trait-provider-observations.json"
+  ],
+  "contract": {
+    "qualified_source": "Exact original English command names55701/help55733 asset hashes, fixed5888 paired records. Asset qualification only, no whole-build compatibility.",
+    "identity": "CommandOrdinal indexes paired name/help directly. No family conversion, filtering, generated fallback or eligibility policy.",
+    "owner": "OriginalCommandTextPlugin is an independently selectable NativeCommandMenuPlugins constituent; it has no input, command, menu stack or render owner.",
+    "ordering": "OriginalCommandTextSet before MenuNavigationSet::Providers",
+    "lifetime": "ItemDatRoot Arc identity owns atomic pair and generation; replace Arc for install/overlay changes, including same path. Same Arc caches success/error across session and zone; source loss clears pair.",
+    "availability": "MissingSource, Resource(error), MissingEntry distinct from literal empty/dot/numbered text."
+  },
+  "checks": {
+    "ffxi_dat_full": {
+      "passed": 707,
+      "failed": 1,
+      "ignored": 1,
+      "failure": "Existing canonical_installed_mission_resources_match_observed_rows_and_title_hashes reads default hxi with overlays; first canonicalasset matches, later55721 is unqualified. Production/new provider unchanged by this failure; followup h9kv."
+    },
+    "native_full": {
+      "passed": 985,
+      "failed": 0
+    },
+    "renderer_full": {
+      "passed": 2012,
+      "failed": 0,
+      "ignored": 15
+    },
+    "explicit_october_dat": {
+      "passed": 3,
+      "failed": 0,
+      "ignored": 0,
+      "includes": "Exact canonical528 Mighty Strikes,32 Fast Blade,1559 Martial Arts name/help"
+    },
+    "explicit_october_provider": {
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "includes": "Realpair ready before providers, success/error/success atomic replacement, removal, omission and unchanged input"
+    },
+    "production_clippy": {
+      "result": "passed",
+      "scope": "ffxi-dat, kuluu, kuluu-render production lib/bins, native-window/debug-menu, -D warnings",
+      "elapsed_seconds": 20.84
+    }
+  },
+  "limitations": [
+    "No broadffxi-dat-green claim due independently recorded defaultassetfailure.",
+    "No new native runtime binary or live relay DTO inspection claimed. CPU fullappcomposition and explicit resource tests verify this passive boundary.",
+    "Category navigation, rendered list fidelity, namespace policies and action eligibility remain separate."
+  ],
+  "review": "Root reviewed all five source changes and comments; no incidental recursive formatting or unrelated changes accepted.",
+  "evidence": [
+    {
+      "path": "artifacts/original-command-text-20261106/checkpoint-1.json",
+      "sha256": "3271ed2b2aabd61912c02b6c632e881ec9cc1746eca62e223652bf0a7ad5bcbb"
+    },
+    {
+      "path": "artifacts/original-command-text-20261106/check-logs/command-text-cp1-clippy.log",
+      "sha256": "1b1ced2550e6f24db33c544c853ed9fd44a414a900e08b86d3aee45ba6424f6f"
+    },
+    {
+      "path": "artifacts/original-command-text-20261106/check-logs/command-text-cp1-composition.log",
+      "sha256": "a8f25bcfdbcb3a5442c73ee5c2b38bbfc0c08a252e0f0af3458922bb2f77ced6"
+    },
+    {
+      "path": "artifacts/original-command-text-20261106/check-logs/command-text-cp1-real-dat.log",
+      "sha256": "214e1951a8e1cccbbc12fb50742f9d204ce681560ad1e950683ebcd7ce23f33c"
+    },
+    {
+      "path": "artifacts/original-command-text-20261106/check-logs/command-text-cp1-real-provider.log",
+      "sha256": "caa2d114e8beb9dd62c38a386f00e3f5430aaaab5bd84418eb05c536d04a79b5"
+    },
+    {
+      "path": "artifacts/original-command-text-20261106/check-logs/command-text-cp1-tests.log",
+      "sha256": "7d0773eeef2a6dfdc04bf10d8f79654e8e1181079b43ae454e0fc0375e8fb08c"
+    }
+  ]
+}

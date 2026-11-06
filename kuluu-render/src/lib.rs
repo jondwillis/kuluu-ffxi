@@ -17,6 +17,7 @@ pub mod celestial_particles;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod character_shadow;
 pub mod combat_stance;
+pub mod command_text;
 pub mod components;
 pub mod cursor;
 pub mod cutscene;
