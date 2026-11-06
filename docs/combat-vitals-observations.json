@@ -411,5 +411,62 @@
       "The visible effect of overshoot and packed alpha wrapping remains a required runtime comparison.",
       "Negative TP and malformed values are outside this contract. Existing nonnegative TP capping and width rules remain separate."
     ]
+  },
+  "october_hp_mp_style_contract": {
+    "source": "October 30261006_0. Private proof artifacts/feature-census-battle-hpmp/proof.json, SHA-256 c76b34ed28cb848b7b706b98762036e363aef4359ea83ec2b0c46365c119dacc.",
+    "fill_element": "menu    windowps, zero-based element 97, one 64-by-6 quad.",
+    "modulation": {
+      "hp": "0x80808080",
+      "mp": "0x8080e080",
+      "rule": "Each loaded vertex byte becomes min(255, floor(byte × matching packed tint byte / 128)). HP preserves each channel. MP scales green by 1.75.",
+      "branches": "The painter supplies the same tint for empty, partial and full resources. Full-size and scaled draw paths both apply vertex modulation."
+    },
+    "material": "HP and MP select an explicit material override (8). Its selected branch disables alpha blending. TP instead uses the material from its element.",
+    "geometry": {
+      "coordinate_space": "Panel-local original UI units, before output scaling.",
+      "fill_origins": {
+        "hp": [
+          25,
+          8
+        ],
+        "mp": [
+          25,
+          18
+        ],
+        "tp": [
+          25,
+          28
+        ]
+      },
+      "numeral_origins": {
+        "hp": [
+          123,
+          7
+        ],
+        "mp": [
+          123,
+          17
+        ],
+        "tp": [
+          123,
+          27
+        ]
+      },
+      "numeral_tint": "0xc0808080",
+      "label_track_element": "English menu    framesus, zero-based element 8 when available; draw at (+4,+8) with neutral 0x80808080.",
+      "label_track_parts": "Six label glyph quads, three 64-by-8 tracks and six 4-by-8 end caps."
+    },
+    "draw_order": [
+      "HP fill",
+      "MP fill",
+      "Available label and track element",
+      "HP, MP and TP numerals",
+      "TP fill layers"
+    ],
+    "acceptance": [
+      "Check exact element identities, material selection and anchor offsets at matched scale.",
+      "With HP and MP independently empty, partial and full, compare identical supplied percentages against both clients. Check the original textured gradient and clipping.",
+      "Use the separate G6 pixel measurements only for their observed resource values. Positive MP, low HP and October final pixel colors need matched runtime frames."
+    ]
   }
 }
