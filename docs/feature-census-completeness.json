@@ -1,0 +1,265 @@
+{
+  "schema_version": 1,
+  "scope": "Independent read-only desk review of English October selected build. Ranking emphasizes breadth and actionable comparative evidence. Original data, historical reference, current runtime, native existence and paired verification are distinct. Blocked coverage denotes missing evidence/fixture; tracker status is separately recorded.",
+  "goal": "kuluu-next-f6s0",
+  "verdict": "Bounded scenario handoffs are demonstrated. No defensible global enumerable set of all player-observable features has been closed.",
+  "evidence_boundary": "This desk review validates source snapshots and tracker state. Native implementation leads are documented source or historical runtime snapshots, not a new current-build paired trial.",
+  "coverage_units": {
+    "root_context_entries": 25,
+    "command_groups_with_family_lead": 74,
+    "command_groups_without_family_lead": 135,
+    "input_rows_tied_to_specific_root": 32,
+    "other_input_rows": 13
+  },
+  "layouts": {
+    "distinct": 499,
+    "current_selected_witnesses": 60,
+    "historical_only": 26,
+    "no_witness_in_bounded_sources": 413,
+    "startup_archive_names": 460,
+    "limit": "Names can identify shared rendering, unrelated state or unused resources. No name-to-feature bijection."
+  },
+  "geography": "293 named zone IDs in 300 slots. Frozen strict sample plus O10/O11 verifies three October zones; no claim to exhaust every later capture. 271 structural event directories match zone keys across numeric scan. Neither physical visits nor directory matches enumerate event branch outcomes.",
+  "ranked_areas": [
+    {
+      "rank": 1,
+      "area": "Combat \u2192 loot \u2192 recovery and learned actions",
+      "named_discovery": "Combat, magic and abilities",
+      "executable_observed": "Solo outcomes sampled in both clients; original-only ability, Trust and level-up samples extend coverage.",
+      "native_implementation_snapshot": "Engage/disengage, ActionKind casts/job abilities/weapon skills, dynamic lists and authoritative result handling exist.",
+      "paired_limits_and_gates": "The original awarded a seal; paired native victory had no observed item delta. No paired drop-positive recovery loop, in-combat learned skill result or party lot/pass here.",
+      "next_bounded_trial": "Stage a known eligible fighter and capture accrued TP \u2192 named skill \u2192 result; separately resolve the positive loot/recovery fixture.",
+      "existing_work": [
+        {
+          "id": "kuluu-next-zdd.29.1",
+          "title": "Resolve learned weapon skill names in the native action menu",
+          "status": "open",
+          "priority": 1
+        },
+        {
+          "id": "kuluu-next-6asw",
+          "title": "Observe the core fight loot and recovery player loop",
+          "status": "open",
+          "priority": 1
+        }
+      ],
+      "evidence": [
+        "docs/feature-census-combat.json",
+        "docs/feature-census-treasure.json",
+        "docs/feature-census-october-level-up.json"
+      ]
+    },
+    {
+      "rank": 2,
+      "area": "Quest, mission and objective progression",
+      "named_discovery": "NPC dialogue, quests, missions and RoE",
+      "executable_observed": "First Step Forward acceptance/guide/reward witnessed on October; selected journal group projections and authenticated rows documented.",
+      "native_implementation_snapshot": "NPC dialogue and event choices exist. JournalMetadataPlugins acquires mission titles and ordered rows. Native journal browse and authoritative progress projection remain open.",
+      "paired_limits_and_gates": "Native metadata providers and some row contracts exist. End-to-end accept \u2192 track \u2192 objective update \u2192 turn-in \u2192 re-open for ordinary quests/missions lacks general paired acceptance.",
+      "next_bounded_trial": "Finish an eligible nonempty journal path through the existing provider and browse tasks, then trace one ordinary quest through completion.",
+      "existing_work": [
+        {
+          "id": "kuluu-next-5syp",
+          "title": "Observe authoritative journal data and category list mapping",
+          "status": "in_progress",
+          "priority": 1
+        },
+        {
+          "id": "kuluu-next-zdd.26",
+          "title": "Implement the observed Missions and Quests journal browse slice",
+          "status": "open",
+          "priority": 1
+        }
+      ],
+      "evidence": [
+        "docs/feature-census-journals.json",
+        "docs/feature-census-october-first-objective.json"
+      ]
+    },
+    {
+      "rank": 3,
+      "area": "Solo companion and team actions",
+      "named_discovery": "Trust, pets and companions",
+      "executable_observed": "October Kupipi summon/release and roster change. Natural acquisition, companion combat orders and job-specific pets are separate gates.",
+      "native_implementation_snapshot": "Pet/action/mount data paths and generic spell machinery exist; target-action Trust activation is explicitly unimplemented.",
+      "paired_limits_and_gates": "Native generic spell/pet state exists; self-target Trust entry missing in documented fixture. No matched native summon-combat-release loop.",
+      "next_bounded_trial": "Use the recorded learned-Kupipi fixture to unblock the existing Trust entry, then sample first assisted combat.",
+      "existing_work": [
+        {
+          "id": "kuluu-next-1fs",
+          "title": "Native lacks the /trade text command and the Trust entry in the command menu",
+          "status": "open",
+          "priority": 2
+        }
+      ],
+      "evidence": [
+        "docs/feature-census-october-trust.json"
+      ]
+    },
+    {
+      "rank": 4,
+      "area": "Party submenu, alliance play and shared outcomes",
+      "named_discovery": "Party and alliance play",
+      "executable_observed": "Paired two-character invite/join/leave and corrected empty roster are established.",
+      "native_implementation_snapshot": "PartyInteractionPlugin supports slash invite/join/decline/leave/breakup; roster HUD exists. Party submenu action rows remain inert.",
+      "paired_limits_and_gates": "Slash actions and roster exist; submenu action rows inert. Alliance, cooperation and distribution require multiple eligible characters.",
+      "next_bounded_trial": "Reuse the two-character membership fixture for one menu-driven invite and leader action. Reserve party loot for a separately eligible drop.",
+      "existing_work": [
+        {
+          "id": "kuluu-next-zdd.6",
+          "title": "Observe and implement Party submenu actions",
+          "status": "open",
+          "priority": 2
+        },
+        {
+          "id": "kuluu-next-6asw",
+          "title": "Observe the core fight loot and recovery player loop",
+          "status": "open",
+          "priority": 1
+        }
+      ],
+      "evidence": [
+        "docs/party-membership-observations.md",
+        "docs/feature-census-treasure.json"
+      ]
+    },
+    {
+      "rank": 5,
+      "area": "Inter-zone journeys and accessible geography",
+      "named_discovery": "Maps and transportation",
+      "executable_observed": "Map/zone-line checks exist; original terminal event data and interrupted native ferry route supply route leads.",
+      "native_implementation_snapshot": "Map, Wide Scan, markers, mount and rental paths exist. TransportPlugin loads ships and poses voyage scenery.",
+      "paired_limits_and_gates": "TransportPlugin handles ship scenery. No complete selected-build ferry, airship or mount trip acceptance. Named areas and map previews never establish traversal.",
+      "next_bounded_trial": "Use existing observation with one uninterrupted fare \u2192 deck \u2192 destination \u2192 movement sequence; do not launch a parallel travel backlog.",
+      "existing_work": [
+        {
+          "id": "kuluu-next-f6s0.15",
+          "title": "Observe one uninterrupted Selbina to Mhaura ferry trip on October",
+          "status": "open",
+          "priority": 2
+        }
+      ],
+      "evidence": [
+        "docs/feature-census-navigation.json",
+        "docs/feature-census-ferry.json",
+        "docs/feature-census-airships.json",
+        "docs/feature-census-zone-visits.json"
+      ]
+    },
+    {
+      "rank": 6,
+      "area": "Gathering, synthesis, fishing and NPC item use",
+      "named_discovery": "Crafting, gathering and fishing",
+      "executable_observed": "October one Arrowwood Lumber outcome and history; four original gathering result scripts. Fishing direction/recovery sampled.",
+      "native_implementation_snapshot": "Fishing has a native state machine and multiple fresh canonical direction/recovery observations. Synthesis root is disabled.",
+      "paired_limits_and_gates": "Synthesis root disabled in snapshot. No ordinary point use/result, broad synthesis success/failure, or verified catch landing from the limited corpus.",
+      "next_bounded_trial": "Start with an owned eligible tool and one named point through the open named-item handoff; preserve misses, breakage and result separately.",
+      "existing_work": [
+        {
+          "id": "kuluu-next-7m8.13.2",
+          "title": "Resolve owned item names and eligible NPC exchanges through /item",
+          "status": "open",
+          "priority": 1
+        }
+      ],
+      "evidence": [
+        "docs/feature-census-gathering.json",
+        "docs/feature-census-craft.json",
+        "docs/feature-census-october-synthesis.json"
+      ]
+    },
+    {
+      "rank": 7,
+      "area": "Creation completion, recovery and reconnect",
+      "named_discovery": "Install, login, character and zone entry",
+      "executable_observed": "Original creation choices and nation previews observed after dictionary setup. Login, zone startup and selected normal/forced departure observed.",
+      "native_implementation_snapshot": "Native launcher/install/login/character selection and creation paths exist.",
+      "paired_limits_and_gates": "Creation controls exist; previews do not prove successful registration, deletion/recovery or transport-loss reconnect. Working trial fixture and authorization for persistent account changes required.",
+      "next_bounded_trial": "Use the existing scenario register; treat launcher composition as related implementation, not a completed registration or permission for a destructive test.",
+      "existing_work": [
+        {
+          "id": "kuluu-next-7m8.27",
+          "title": "Compose launcher workflows around shared session and authentication adapters",
+          "status": "open",
+          "priority": 2
+        }
+      ],
+      "evidence": [
+        "docs/feature-census-entry.json",
+        "docs/feature-census-october-nations.json",
+        "docs/feature-census-session.json"
+      ]
+    },
+    {
+      "rank": 8,
+      "area": "Regional warfare, advanced jobs, PvP and instances",
+      "named_discovery": "Regions and advanced content",
+      "executable_observed": "Region pages and some original content data establish names and gateways.",
+      "native_implementation_snapshot": "Region Info root is disabled; server event/battle primitives may serve advanced content without dedicated acceptance.",
+      "paired_limits_and_gates": "Region root disabled in gameplay snapshot. Most Campaign/Besieged/Colonization, PvP and instance success paths lack adequate prerequisites or any original/paired scenario. Native status remains unknown outside documented components.",
+      "next_bounded_trial": "Start with the existing Conquest provider + command task, not individual tasks for every expansion label.",
+      "existing_work": [
+        {
+          "id": "kuluu-next-zdd.23.6.1",
+          "title": "Observe authoritative Conquest data and cold or warm entry requests",
+          "status": "in_progress",
+          "priority": 1
+        },
+        {
+          "id": "kuluu-next-zdd.23.6",
+          "title": "Open the observed Conquest view from region-map commands",
+          "status": "open",
+          "priority": 1
+        }
+      ],
+      "evidence": [
+        "docs/gameplay-coverage.json"
+      ]
+    }
+  ],
+  "completion_gates": [
+    "Declare source and language boundaries: 17 families are an index, not an exhaustive game taxonomy. Document unscanned entry points, gated server drives, expansions, gamepad layouts and locale scope.",
+    "Disposition every candidate with source, stable feature ID, alias/exclusion or reason unresolved. 135 command groups still lack a nominated family; absence of a root-menu link is not absence of a feature.",
+    "Record longitudinal branch outcomes, especially role, prior quest, target, refusal, cancellation and transitions. Journal triggers, travel gates and external service eligibility cannot be inferred from labels.",
+    "Link each feature to exact-build evidence and independent native/paired status; dirty/source-only implementation cannot substitute for runtime. Prior September captures need dependency reconciliation or replay.",
+    "Maintain separate totals for observed semantics versus matched implementation. A spec can be complete for a declared scenario while paired implementation remains open.",
+    "Only close an explicitly bounded scope once every candidate has an evidenced disposition and each outstanding gated branch has a named fixture/owner. Global all-features closure needs a justified completeness argument covering non-menu, server and event triggers."
+  ],
+  "small_queue_policy": "Prioritize evidence that unblocks existing player workflows. Avoid separate speculative tasks for every layout, command alias or expansion label. Current Conquest and combat-menu handoffs take precedence over opening another live batch.",
+  "direct_observation_summary": {
+    "closed": 15,
+    "open": 1,
+    "open_id": "kuluu-next-f6s0.15",
+    "scope": "Direct observation children only. Other observations, contracts and implementation comparisons remain outside this count."
+  },
+  "provenance": {
+    "private_review": {
+      "path": "artifacts/feature-census-completeness-review/report.json",
+      "sha256": "af2a8da563b0fff6ad46e818070541983210c7ca68fa653f2c62bc24ee4867db"
+    },
+    "source_sha256": {
+      "docs/feature-census-airships.json": "9e2d64606bc72042395c5b25659b408e30b74ed3e7c93f539facb28c1a2d6ffc",
+      "docs/feature-census-combat.json": "c1ce49306bcce9a07a2f73c28861e58d1916502fe27c56d806d2ae8b98dbed86",
+      "docs/feature-census-craft.json": "ce9ef15135baea2c073a548f6d178adafbdbc69b1088ddd3b1977bceb2739fc7",
+      "docs/feature-census-entry.json": "1909f5cf38eb646df6d037918b69f222134ca5f48e376a4b438b0bac89ab9005",
+      "docs/feature-census-ferry.json": "c2b2363724da2ff4129328986ace39c5849fb451b94299b2df2d3e9c3372464a",
+      "docs/feature-census-gathering.json": "c5784f9b12990acafa4a66457750e37a065cded1633530437eb6fe48a7facba0",
+      "docs/feature-census-journals.json": "4c19072db7aa4124f102370af5b706b4f52a84267e517011448feb75aee2414f",
+      "docs/feature-census-navigation.json": "b8320ef95a4e81efee0d91ec2b6007be819ded22e077aa0f1c8a9512ee597387",
+      "docs/feature-census-october-first-objective.json": "443a37741fcd862f7ae6b7212bc680d28f0f919fc4acf19cefdfba650c332c86",
+      "docs/feature-census-october-level-up.json": "6be16c5d93d90489c8c4306c028420d470c9120f7dc132309195882f0ec926e7",
+      "docs/feature-census-october-nations.json": "3a123c891fd01b418578c962184e24dca692e718f83bfadb27f9233772d655e1",
+      "docs/feature-census-october-synthesis.json": "a65db8aebe94501a1d532c1de9e26ede1859e1b75f3316743be95fb1bacf04d4",
+      "docs/feature-census-october-trust.json": "9f5082b2d3b7325ca9a99d30787563182c6982a51c498e18cb6f0f672d41f6bc",
+      "docs/feature-census-session.json": "deba776056cc0b87a57fd76f6c179dc32a9944b3a79026315b589800b6c92c5a",
+      "docs/feature-census-treasure.json": "24c970726de00b99da52951b87530172d0b305498b36f1158e57987f16487fd6",
+      "docs/feature-census-zone-event-data.json": "f377812fcc79a0332d71ed399f14a2666261f6f4be76b3b5ad7537d5bcfcefcb",
+      "docs/feature-census-zone-visits.json": "19691324bd39bf1cef459ae9a3e667fc785aebc2da6a66c2a7e93820bb604299",
+      "docs/feature-census.json": "5f98ac401825fd4477bd7b7e373ed8d54b167a2cfd504ee993e1ffc139b9a576",
+      "docs/feature-census.md": "1a40a4482935dc7440fd13015c203efa6366975e347252b34a50b3ed22b2b53f",
+      "docs/gameplay-coverage.json": "c53b30c9e3cb40dd6ffe63128bcc2843b2da4058af6d64cc8c7687e9eccb8ff0",
+      "docs/party-membership-observations.md": "ab39ecccf242265ba9d24e0254c412a0d6fe2a52ce99eb40bf31ef6f1b747ce3"
+    },
+    "review_note": "feature-census.md digest identifies the preceding committed text; this session subsequently corrected its bounded combat-panel and citation-audit status. Other source digests matched current files. Tracker statuses independently rechecked before publication."
+  }
+}

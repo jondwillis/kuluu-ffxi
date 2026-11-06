@@ -1,0 +1,325 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.23.6.1",
+  "implementation": "kuluu-next-zdd.23.6",
+  "coordination": "kuluu-next-kie1",
+  "scope": "CQN-D1 original October binary research followed by CQN-L1/O24 executable observation. One English solo WAR1 in Northern San d\u2019Oria. No native Conquest implementation or paired verification.",
+  "predeclared_coverage": {
+    "bead": "kuluu-next-zdd.23.6.1",
+    "batch": "CQN-L1",
+    "coverage": [
+      "Observer before character selection if available; distinguish first observed open from empty cache.",
+      "Idle control, first /regionmap, immediate /rmap, second selected region if reachable, one10second later /regionmap, selector parent route if bounded.",
+      "Exact semantic labels/CP/help/back, scoped request/response occurrence/ordering. No packet injection/provider writes/shared world changes."
+    ],
+    "exit": [
+      "Freeze/export/remove observer with zeroerrors/drops; normal shutdown.",
+      "Saved31DB/38USER restoration; source/settings/scenario provenance.",
+      "Hand off observed contract; nonzeroCP/alternateowner/delay/lifecycle remain open without qualified fixture."
+    ],
+    "timing": "Original static refresh gate >120 whole adjusted client seconds. Ten-second reopen is warm-path sample only; no expiry or wall-clock SLA acceptance."
+  },
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "reference_root": "/Users/jon/src/kuluu/build/reference-october",
+    "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "pid": 2322,
+    "driver": "survey-01a1a8eb/sole reference control",
+    "char_id": 6,
+    "account_id": 1003,
+    "control_port": 54379,
+    "settings_directory": "/Users/jon/src/kuluu/build/reference-october/build/milestone-evidence/baseline-runtime",
+    "server_images_postcapture": {
+      "xi-trial-connect-1": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+      "xi-trial-world-1": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+      "xi-trial-map-1": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+      "xi-trial-search-1": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+      "xi-trial-database-1": "sha256:99c125f103f5d081ebbc9ffe064e63daf7f688ac33a5f7f29af2d7260a96debf"
+    },
+    "baseline": "36 effective getter values verified at title before character selection; original fonts; empty texture/DAT overlays; no autoload; control adapter plus reviewed passive packet observer;1280x720;fps divisor2",
+    "automatic_character_selection": false,
+    "character": "Readability,soloWAR1,GM0;job/level from live state and GM level from sealed pre-run database snapshot."
+  },
+  "provenance": {
+    "reference_pin_role": "Pinned host port of the identified original DLL. Build-specific evidence; not a retail or original Windows equivalence claim.",
+    "port_and_addons": "Baseline profile, original fonts, empty texture/DAT overlays, no autoload. Control adapter plus passive observer in its Lua state. No Windower/Ashita addon supplied this page.",
+    "instrumentation": "Original/current bytes retained only for identified Conquest request/reply families. All other traffic retained header metadata only. No injection, event mutation, blocking or provider writes.",
+    "binary_research": "Raw guest addresses, disassembly, original layouts and private decoding remain in ignored research artifacts. Canonical statements below distinguish static policy from runtime observations.",
+    "CUA_limit": "Display-name discovery opened a different private build at blank sign-in. Closed without authentication or pointer input; exact process isolation then verified. Exclude that interval from timing claims."
+  },
+  "observed_contract": [
+    {
+      "id": "conquest.entry.direct",
+      "input": "From World, submit /regionmap or /rmap.",
+      "result": "Conquest opens with San d\u2019Oria selected, controlling-nation help and Conquest Points0. One Escape returns World.",
+      "coverage": "First direct open, immediate alias reopen and another direct reopen after a measured10.054287-second host idle. No command-generated chat in retained log."
+    },
+    {
+      "id": "conquest.data.entry",
+      "input": "Observer installed at title, then ordinary Select Character, Readability and login confirmation.",
+      "result": "One matching client request and one incoming response occur during world entry before the first direct-open marker.",
+      "meaning": "The first observed UI opening reuses already received data. It is not a proven empty-cache opening or proof that every login requests this data."
+    },
+    {
+      "id": "conquest.data.warm",
+      "input": "First /regionmap, immediate /rmap, and predeclared ten-second warm reopening.",
+      "result": "No matching request or reply in their marked intervals. Idle controls also contain none.",
+      "meaning": "Do not send unconditionally per alias activation. The ten-second wait is not a cache-expiry or latency measurement."
+    },
+    {
+      "id": "conquest.entry.selector",
+      "input": "Numpad Minus opens Commands; Down10 highlights Region Info; Enter opens its selector; Enter activates Conquest.",
+      "result": "The same Conquest surface opens. A second matching request and response occur within the final Enter interval. Both response bodies are identical.",
+      "meaning": "Entry origin and elapsed time differ from the direct trials. This does not establish separate request policies for direct and selector entry."
+    },
+    {
+      "id": "conquest.cursor.rankings",
+      "input": "From the selected San d\u2019Oria marker, one Numpad6 press with80ms hold.",
+      "result": "Cursor moves off the marker. Help is empty; Balance of Power shows San d\u2019Oria1, Bastok2 and Windurst2. CP remains0.",
+      "meaning": "Rankings depend on cursor context. The two tied values cannot distinguish their individual provider lanes."
+    },
+    {
+      "id": "conquest.cursor.region",
+      "input": "From that saved cursor, Numpad4, Numpad2, Numpad2 with80ms holds.",
+      "result": "Ronfaure is selected. Additional locality labels appear. Help says San d\u2019Oria controls the region. Regional Control shows San d\u2019Oria, next tally in54days, and Minimal influence for all three nations. CP remains0.",
+      "meaning": "Record54days as the fixture output. Its encoding and relationship to game/server time remain unverified. Uniform control and influence do not establish all region/nation mappings."
+    },
+    {
+      "id": "conquest.back.selector",
+      "input": "Escape from selector-origin Conquest; Escape again; Escape again.",
+      "result": "State reports region, then Commands with Region Info visibly selected, then World.",
+      "limit": "First return frame retains Region Info help but its list is not yet visibly settled. October selector-cursor retention is not accepted from that frame. Historical Batch S remains separate."
+    }
+  ],
+  "request_and_data_evidence": {
+    "trace": {
+      "events": 1039,
+      "outbound": 804,
+      "inbound": 235,
+      "errors": 0,
+      "drops": 0,
+      "short_selected_payloads": 0,
+      "ordinals": "Global and each direction are contiguous.",
+      "raw_retention": "Only the two selected families retain payload bytes."
+    },
+    "selected_occurrences": [
+      {
+        "direction": "out",
+        "ordinal": 42,
+        "observer_frame": 2184,
+        "game_packet_size": 4
+      },
+      {
+        "direction": "in",
+        "ordinal": 256,
+        "observer_frame": 2341,
+        "game_packet_size": 180
+      },
+      {
+        "direction": "out",
+        "ordinal": 642,
+        "observer_frame": 6902,
+        "game_packet_size": 4
+      },
+      {
+        "direction": "in",
+        "ordinal": 643,
+        "observer_frame": 6905,
+        "game_packet_size": 180
+      }
+    ],
+    "reply_concordance": "Two180-byte game packets contain identical176-byte response bodies. Original consumer analysis identifies distinct player-points, rank and regional-marker inputs. CP0 and rank values1/2/2 agree with the visible surfaces.",
+    "availability": "Static original consumer analysis distinguishes absent response data from numerical zero. Points presentation can be suppressed when unavailable. Runtime unavailable/delayed branches were not exercised.",
+    "observer_boundary": "Outgoing callbacks precede original plaintext encryption. Incoming callbacks follow decryption, before return to the guest. Later handlers can affect packets. A callback is not a successful socket write, server receipt or proof of guest consumption.",
+    "time_boundary": "Observer frames are callback ordinals, independent of the original clock. Host monotonic time measures the explicit warm wait only."
+  },
+  "original_binary_contracts": {
+    "classification": "Static findings from the identified original DLL, independently reproduced. These are not additional runtime trials.",
+    "cache": "A shared refresh path can reuse the accepted response and suppress duplicate requests while one is pending. Its age gate uses more than120 whole adjusted client seconds since an accepted response. An independent path can invalidate its timestamp.",
+    "availability": "The cache has separate response availability. Opening and presentation must not manufacture a zero-valued authoritative snapshot.",
+    "cursor": "The inspected keyboard path supplies two continuous axes from Numpad4/6 and Numpad8/2. Runtime confirms right, left and downward movement in this scenario.",
+    "limits": "No measured wall-clock expiry, timeout, missing-response recovery, request cancellation or zone/reconnect invalidation policy. Other input modes and complete map hit-testing remain unverified."
+  },
+  "implementation_direction": {
+    "current_owner": "Region Info is disabled in kuluu-render/src/hud/command_menu.rs; shared root/menu dispatch owns its entry. Direct aliases lack the observed Conquest implementation.",
+    "target": "Proposed RegionInfoMenuPlugin exposed through the command-menu PluginGroup, reusing ChatInputPlugin and shared navigation/help/skin. Proposed types are not existing APIs.",
+    "semantic_contracts": [
+      "One direct-open intent shared by both aliases, with explicit direct versus selector origin.",
+      "Separate authoritative player Conquest Points and world-region/ranking snapshots, each with availability and update provenance.",
+      "One request/cache owner; consumers do not independently request or fabricate absent values.",
+      "Cursor/map projection chooses selected-region, ranking and regional-control surfaces from the same qualified data."
+    ],
+    "ordering": "Reconcile provider availability and qualified responses before cursor/navigation, activation, help and presentation. Keep protocol state independent of Bevy; plugin owns its client integration.",
+    "ownership_and_cleanup": "One input, request, Back and presentation owner per profile. Clear owned modal/cursor/provider scope on disconnect or zone transition according to subsequently verified contracts. Do not invent expiry/reset rules.",
+    "composition": "Baseline and enhanced PluginGroups select one owner. Omission preserves World/Map, other Region Info pages, Currencies, chat and movement. Reuse shared extraction7m8.30; do not duplicate it."
+  },
+  "comparison_tolerances": {
+    "predefined": "Exact semantic labels, supplied values, selected region, surface presence, request occurrence/order and Back destination for matched fixtures. No guessed zero for absent data.",
+    "presentation": "No pixel, font, geometry, opacity, panning speed, clock or response-latency tolerance defined. No similarity percentage measured.",
+    "native_acceptance": [
+      "Replay both aliases from World with qualified authoritative data and one Escape to World.",
+      "Show supplied CP, selected marker/controller help and context-dependent rankings/region details for an adequately mapped fixture.",
+      "Preserve direct/selector origins without duplicate requests or competing help/input owners.",
+      "Check absent providers, omission, disconnect/zone cleanup and unrelated workflows. Keep unobserved provider policy open.",
+      "Perform matched rendered and request comparisons before fidelity closure. Existing source or CPU tests do not satisfy them."
+    ]
+  },
+  "remaining_evidence_gates": [
+    "Nonzero CP and distinct nation/region ownership; uniform or zero data cannot bind full provider mapping.",
+    "Untied rank values to distinguish country lanes, and complete region/locality identity mapping.",
+    "Tally/influence encoding and changes;54days is only the observed output.",
+    "Empty, partial, delayed and missing responses; pending duplicate behavior at runtime; expiry boundary and reset triggers.",
+    "October selector list/cursor after a fully settled Escape; other input modes and cursor edges.",
+    "Zone, reconnect and character lifecycle; native implementation and paired acceptance."
+  ],
+  "cleanup": {
+    "complete": true,
+    "normal_exit": 0,
+    "exact_pid_absent": true,
+    "account_offline": true,
+    "DB_scopes_restored": 31,
+    "USER_files_restored": 38,
+    "mode_mtime_content_readback": true,
+    "atime_restored_after_readback": true,
+    "observer_all_three_handlers_removed": true,
+    "errors": [],
+    "before": "artifacts/gameplay-breadth-20261105/G8-native/CQN-L1-before/before.json",
+    "after": "artifacts/gameplay-breadth-20261105/G8-native/CQN-L1-after/after.json",
+    "restored": "artifacts/gameplay-breadth-20261105/G8-native/CQN-L1-restored/restored.json",
+    "resource_release": "CQN-L1 normal cleanup; no retained client session"
+  },
+  "evidence": [
+    {
+      "path": "artifacts/feature-census-o24/identity.json",
+      "sha256": "1777fc52210402d07255b5a171d73cf2f544b27555553e6627fbaefaf7a519af"
+    },
+    {
+      "path": "artifacts/feature-census-o24/reservation.json",
+      "sha256": "21108a113993b651f05d49e0c1b20547391aa8f539b7cf165e2cd919cd470de0"
+    },
+    {
+      "path": "artifacts/feature-census-o24/profile.json",
+      "sha256": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48"
+    },
+    {
+      "path": "artifacts/feature-census-o24/effective-settings.json",
+      "sha256": "91e079854827a2dd940794e5996879ac038caaf8cae3b888c35052f9d10224ab"
+    },
+    {
+      "path": "artifacts/feature-census-o24/00-observer-install.png",
+      "sha256": "659c1703616afe18cff26e54b1ae90059accddda9779dbb14cad403fcb1224a7"
+    },
+    {
+      "path": "artifacts/feature-census-o24/02-character-selection.png",
+      "sha256": "eebcc2865deecb24ba0c5a598d9731176c063d864bde6c436c8d36b48be3812d"
+    },
+    {
+      "path": "artifacts/feature-census-o24/world-entry-samples.json",
+      "sha256": "e930d468c2c88000170e6a5e79159bf7b2393025aee2e5ec6b0ecb07c01ae384"
+    },
+    {
+      "path": "artifacts/feature-census-o24/07-first-regionmap.png",
+      "sha256": "085f8519b0076462aaae22568b50aefc91716853c19df933d12178429e238345"
+    },
+    {
+      "path": "artifacts/feature-census-o24/08-direct-escape-world.png",
+      "sha256": "84da49a634445cf604c9a35bcbb9673dc262c071c8bc33cc4efe5c1c7ca6aae8"
+    },
+    {
+      "path": "artifacts/feature-census-o24/09-immediate-rmap.png",
+      "sha256": "de74e322b6fc12f9df3cc96bf1c640e8535d58cce878c9841a19886466caf690"
+    },
+    {
+      "path": "artifacts/feature-census-o24/12-tensecond-regionmap.png",
+      "sha256": "9a1af3f7570a34b4afb76ad77c60885cc0c4761163578b8fcd41c2039554899c"
+    },
+    {
+      "path": "artifacts/feature-census-o24/16-region-info-selector.png",
+      "sha256": "55c7d89f56153683591786c935ecc358e87f0c480898a49f365fa46c54f0fcab"
+    },
+    {
+      "path": "artifacts/feature-census-o24/17-selector-conquest.png",
+      "sha256": "02cbea35c4c92834bbb457aefa8d30412cffbd6f1bab2f82400766a2cd0c1a2e"
+    },
+    {
+      "path": "artifacts/feature-census-o24/18-numpad6-off-marker.png",
+      "sha256": "6ed3a6893f2e7ea1ff9a513be4cc353c2126f47a634a3b6b73ba5ed803048b2c"
+    },
+    {
+      "path": "artifacts/feature-census-o24/19-numpad-second-marker.png",
+      "sha256": "aeb80dcb99581f36543fed02a76b8c0db8a68782dbe1b4d14669dc37ca59e0ee"
+    },
+    {
+      "path": "artifacts/feature-census-o24/20-selector-back.png",
+      "sha256": "587eb78b9fddaae154d65185c398babba25cb61fb7638c354776c2f2607869d2"
+    },
+    {
+      "path": "artifacts/feature-census-o24/21-selector-back-commands.png",
+      "sha256": "b59d57bba86971e506c043b9f9e13238c622737e95c55c98b3c4ac7c2a3554cb"
+    },
+    {
+      "path": "artifacts/feature-census-o24/actions.jsonl",
+      "sha256": "247f84963a5f3bc04705f228732b873e4c7ff7a0b3a48bb38aa1c8294ea5a1b6"
+    },
+    {
+      "path": "artifacts/feature-census-o24/warm-wait.json",
+      "sha256": "b30ec7bae48d663c4c59efab3474a38ffc8835046eca85c5dd2512c73612ab55"
+    },
+    {
+      "path": "artifacts/feature-census-o24/packet-events.json",
+      "sha256": "4cfffa0a2c1beca2008983b2abc2c03b75f441a1e28026e48611f2aa3f96fa53"
+    },
+    {
+      "path": "artifacts/feature-census-o24/observer-summary.json",
+      "sha256": "0610c5e519e96aef78aeff725ea95e7f27fbe89feb4703208e068bfc2e2b50c7"
+    },
+    {
+      "path": "artifacts/feature-census-o24/chat-log.json",
+      "sha256": "0ea08e9b76db05a82893484175c6cdf855a434d75e151cffdcc88edb0015440c"
+    },
+    {
+      "path": "artifacts/feature-census-o24/cleanup.json",
+      "sha256": "ea96bb36865112cb5ee333e92a6f8f3fd264e252f39b1355e881836d27e8c478"
+    },
+    {
+      "path": "artifacts/feature-census-o24/cua-resolution.json",
+      "sha256": "6162cd94ee752c1d460a6c2be698a95d028c9639f8a26f433f01e88fb0432768"
+    },
+    {
+      "path": "artifacts/gameplay-breadth-20261105/G8-native/CQN-L1-before/before.json",
+      "sha256": "81c52e6d37802e6add49958d4a1ebe793abf7e76045731ce0aad025d23288a9d"
+    },
+    {
+      "path": "artifacts/gameplay-breadth-20261105/G8-native/CQN-L1-after/after.json",
+      "sha256": "873d5b9923675b4bd8652567fe302831fa4694aa69e55ffa1acd0b25864a7116"
+    },
+    {
+      "path": "artifacts/gameplay-breadth-20261105/G8-native/CQN-L1-restored/restored.json",
+      "sha256": "d8ee348802cc374d03e9c132b9e7563f9eac82745760af54b42e64bd82a63a84"
+    }
+  ],
+  "private_research": [
+    {
+      "path": "artifacts/conquest-provider-research/proof.json",
+      "sha256": "e7cd780c86ff8f956cc31a9726cb41b2324afef9c50dc574f572f7902790fcb9"
+    },
+    {
+      "path": "artifacts/conquest-provider-research/cursor-proof.json",
+      "sha256": "ec69692a04e5c3ec37616ba9db307a772029e7ad3636a75faa4a87e9bea99b0f"
+    },
+    {
+      "path": "artifacts/conquest-provider-research/runtime-analysis.json",
+      "sha256": "1e409139bbbbbe34c07e27e9a75f5ce3fa113fbce35e1c30c5351e4a0b88883a"
+    },
+    {
+      "path": "artifacts/conquest-provider-research/observer.lua",
+      "sha256": "5652d81907c9c7bad1a3a083eca9341f813735eb46cadfcb2626a484608f5bcd"
+    },
+    {
+      "path": "artifacts/conquest-provider-research/observer-api.json",
+      "sha256": "0b151a62c6c3c14496918276c8a7acc003c19dad04a610c282f5353cb02ba999"
+    }
+  ],
+  "prior_evidence": "October O2 direct aliases and historical Batch S remain applicable only within their source identities. This trial adds traffic, cursor and October selector observations."
+}
