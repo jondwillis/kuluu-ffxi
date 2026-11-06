@@ -112,5 +112,130 @@
     "The G6 trace cannot fix exact transition latency or a universal visibility predicate.",
     "The separate October painter research is a data lead for upper TP tiers. These G6 frames provide no direct high-tier color or pulse acceptance."
   ],
-  "october_research": "artifacts/feature-census-z1zj/october-painter.json"
+  "october_research": "artifacts/feature-census-z1zj/october-painter.json",
+  "october_painter_contract": {
+    "authority": "Direct research of the original English October 30261006_0 game DLL, SHA-256 042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872. The registered painter and update spans match the unpacked original. No configured patch overlaps them.",
+    "scope": "Upper-left battle panel for the local character. These rules apply after the panel becomes visible. The September frames above provide separate rendered evidence.",
+    "hp_mp": "Display each current resource as a decimal integer. For each gauge, multiply its separately supplied unsigned percentage by 0.01. HP 25 with percentage 73 therefore draws 0.73. A positive MP numeral requires its own MP percentage for the track.",
+    "tp_number": "For nonnegative TP, cap the input at 3000 before formatting and painting. The decimal numerals use a minimum field width of four.",
+    "tp_layers": [
+      {
+        "tp": "0 through 999",
+        "paint": "Draw one low-tier fill with fraction TP / 1000."
+      },
+      {
+        "tp": "1000 through 1999",
+        "paint": "Draw a full low-tier base with animated opacity. Then draw the middle-tier overlay at (TP % 1001) / 1000."
+      },
+      {
+        "tp": "2000 through 2999",
+        "paint": "Draw a full middle-tier base with animated opacity. Then draw the high-tier overlay at (TP % 1001) / 1000."
+      },
+      {
+        "tp": "3000 after capping",
+        "paint": "Draw one full high-tier fill with animated opacity."
+      }
+    ],
+    "boundary_examples": "Each row gives input TP, displayed TP and layer widths in thousandths, from base to overlay.",
+    "cases": [
+      [
+        0,
+        0,
+        [
+          0
+        ]
+      ],
+      [
+        390,
+        390,
+        [
+          390
+        ]
+      ],
+      [
+        999,
+        999,
+        [
+          999
+        ]
+      ],
+      [
+        1000,
+        1000,
+        [
+          1000,
+          1000
+        ]
+      ],
+      [
+        1001,
+        1001,
+        [
+          1000,
+          0
+        ]
+      ],
+      [
+        1999,
+        1999,
+        [
+          1000,
+          998
+        ]
+      ],
+      [
+        2000,
+        2000,
+        [
+          1000,
+          999
+        ]
+      ],
+      [
+        2001,
+        2001,
+        [
+          1000,
+          1000
+        ]
+      ],
+      [
+        2002,
+        2002,
+        [
+          1000,
+          0
+        ]
+      ],
+      [
+        2999,
+        2999,
+        [
+          1000,
+          997
+        ]
+      ],
+      [
+        3000,
+        3000,
+        [
+          1000
+        ]
+      ],
+      [
+        3100,
+        3000,
+        [
+          1000
+        ]
+      ]
+    ],
+    "appearance": "The original selects three distinct TP tints. Animation affects the full base at and above 1000. September pixels establish the low-tier appearance only.",
+    "acceptance": [
+      "Require exact labels, tier, layer order and thousandths in the listed semantic cases. Allow ordinary floating-point representation when converting to fractions.",
+      "For September rendered acceptance, use the two measured fixtures and scan lines above. For October, capture positive MP and each high-tier transition before accepting colors, opacity cadence or screen-space widths.",
+      "Keep the exclusive battle-vitals Bevy plugin separate from the Solo/Party row. Reconcile local vitals before deriving the presentation. Verify omission and cleanup."
+    ],
+    "limits": "The painter consumes supplied values. Packet sources, handling an absent percentage, the visibility trigger and animation timing need separate evidence."
+  }
 }
