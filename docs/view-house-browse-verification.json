@@ -93,5 +93,14 @@
     "Options header native correction acceptance is separate from general reference font parity.",
     "Completed Case reopen now matches the recorded retained-selection state. Highlight-only memory is a conservative native policy; rapid closing/reopen and other unobserved histories remain open. Pointer first-emitted phase and cadence remain separately unverified."
   ],
-  "checks": "v4 renderer1947 passed/7 existing ignored; native940 passed; strict Clippy/build passed. v5 renderer1958 passed/7 existing ignored and native940 passed. v6 native945/0/0 with native-window,debug-menu; production lib/bin strict Clippy and executable build passed. Expanded v5 all-target Clippy reported14 preexisting test diagnostics and one new pointer-test borrow lint. The new lint was fixed with lexical scope; no all-target clean claim."
+  "checks": "v4 renderer1947 passed/7 existing ignored; native940 passed; strict Clippy/build passed. v5 renderer1958 passed/7 existing ignored and native940 passed. v6 native945/0/0 with native-window,debug-menu; production lib/bin strict Clippy and executable build passed. Expanded v5 all-target Clippy reported14 preexisting test diagnostics and one new pointer-test borrow lint. The new lint was fixed with lexical scope; no all-target clean claim.",
+  "offline_measurement": {
+    "report": "artifacts/view-house-implementation-20261105/measurement/measurement-report.json",
+    "scope": "Selected September reference/native outside populated Safe and outside Case frames;1280x720logical,UIscale1. Different characters/3D scenes; UI-only comparison.",
+    "observed": "Storage/inventory/detail painted rectangles coincide in sampled boundary readings. Selector and Options bottom edges differ by\u22121 logicalpixel.",
+    "uncertainty": "\u00b11logicalpixel per individual boundary reading, conservatively\u00b12 for relative offsets; no cancellation assumed. Observed\u22121 gives interval[-3,1].",
+    "edge_acceptance": "UNKNOWN overall: affected bottom-edge intervals exceed declared inclusive2pixel tolerance. No tolerance change.",
+    "text_acceptance": "UNKNOWN: glyph ink extents and threshold-sensitive correlations do not establish <=1pixel baseline alignment. Native/reference font identity equivalence is unproven.",
+    "exclusions": "150% unmatched reference, exact timing/cadence and whole-surface appearance."
+  }
 }
