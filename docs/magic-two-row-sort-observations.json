@@ -9,7 +9,7 @@
     "Auto opened Sort list? with No selected. Choosing Yes returned to browsing with Cure first and selected, followed by Cure II."
   ],
   "limits": [
-    "Only two White spells and empty Black were compared. Relog persistence, general sort keys, pagination, and nonzero Next lifetime remain unresolved.",
+    "The two-row counter checks cover White and empty Black. Relog persistence, pagination and nonzero Next lifetime remain unresolved.",
     "The v2 observer counted 433 outgoing packets, including one opcode 0x01A. It retained no event timestamp, subtype, target or payload. Startup and log navigation preceded the accepted root sequence. Action attribution and no-action acceptance remain open. V1 counted 527 outgoing packets and zero opcode 0x01A."
   ],
   "captures": [
@@ -80,6 +80,39 @@
         "exitoptions.png": "09cdc344b1518e6f90dc5019f70f420177a270b57baebcece575d822991eea41",
         "exitoptions.json": "14bab9fd3f9547bf9e27a5a0799bb079cb29700d16d8f70fc1439c60c40fcc0a"
       }
+    },
+    {
+      "directory": "artifacts/magic-sort-three/reference-three",
+      "sha256": {
+        "identity.json": "7015b7871576392ee17c14b4e6adc012e7ae3e4faa721a2de044828ec0718659",
+        "effective-settings.json": "da5bd2e5bab867f91e0f80292dc27a623cccf7d84bc8241fa593eba504607fbf",
+        "profile.json": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48",
+        "traffic.json": "10ad00710892ab3984c8e54647baa60569a13e58e749d3ccd761781ab9831d92",
+        "fixture.json": "9e142c70f09488bf3a7b7bc85134ff969521e4ef5a09e0f793b7667b22fc4527",
+        "root.png": "fe583b5c88f098f6bad113140c264a4bf0c3a5722a21d10cb02bf187ce0e804b",
+        "root.json": "caf155427aff304bb14a0a1b91d44ae394413913c988889827edfd0a08fb7f20",
+        "list.png": "1b377c2451e5b9d6cf48c0c447b3f2d242eef61d830e09e7a41afcd9b07bc9d7",
+        "list.json": "5730a2402568c8841051f5d50cfc162a366e2ff01abce4419cf280f61e15d0cd",
+        "prompt.png": "a42e95530cc44d1f142b696f161efa40344ecafe4604133cdb4a5f826fc4193f",
+        "prompt.json": "e332b797bbc384f9b89e68cd69f7b1009a9a46eb047216e9606c67c0eaf487c3",
+        "decline.png": "609ea5d48daf154add93fd710ad76c0881e43a80023bfad4e75422d1c0a311a4",
+        "decline.json": "2dc6e1004a99260f5ed9d5ad6b8821065f15c4bd9247af93b8798352a3161f7a",
+        "dismiss.png": "4358dc8a19d9c6775881189d4b11fc6aed433e06f7af01bccf55934b03604495",
+        "dismiss.json": "d5e88870c0e80067545895e9abc25040f06cddaf2193229295a6a6dabc7a2c49",
+        "yes.png": "097b15506cc9d1867a68e92ba38b19fad8863cde543c41d41a82bcf27c2bbc57",
+        "yes.json": "1abd4553fa6299d78af4973ba273940e8a0ef179fdaf2f7fa37a1095b0f26057",
+        "sorted.png": "e115eb311ddbcf0b6d819f376d13473a89b4f3212e57e902ba369a32e7dce131",
+        "sorted.json": "ca294fe3c02e783f55e8ab1439c57465d06808c000f42796d5c69a669774de85",
+        "source.png": "953e25cc0abcfc83626d9680bc17bc39a605e029df1d1d1cb22ef684f5fb99c6",
+        "source.json": "b1053d5ade544953133d9aac1107c53504bb2d7dee6445a6bca8f1eed722a7d6",
+        "moved.png": "c4a5e8b50c89c20342c21243ebad5be0714475358f256db0a4bb020d4bcfd5e3",
+        "moved.json": "92be9cee0c32bfa82e7f0e393bfdfba4e0c21a70cbd3ca1d756e09b8f253699a",
+        "restored.png": "8eee5f19d2544c25f575b4ad2f262e7021f96a29f43866448d90e65d67778186",
+        "restored.json": "d59a7ee9309be7124ffcf394e6744c8c67ee8a7586a49f4cdbe2ef73f5378913",
+        "world.png": "d2df0e80b8719473bdcf72d5a976ce1b4108a487aa7828aa463dff50e18d5959",
+        "world.json": "c379f9f70fe1ecff512d73426d9f56794fd610c3897b0f6c9b37196d3283f95f",
+        "cleanup.json": "83169678ff388cc3d05cdbd677753b995a16d67b21751a8e8dffa951ac0c39e3"
+      }
     }
   ],
   "identity": {
@@ -88,19 +121,19 @@
     "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
     "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2"
   },
-  "cleanup": "Both runs reaped their client, confirmed the account offline, and restored all 31 database scopes and 38 USER files.",
+  "cleanup": "All three runs reaped their client, confirmed the account offline and restored 31 database scopes and 38 USER files.",
   "sort_contract": {
     "source": "Original October FFXiMain.dll, identified above. Unpacked image SHA256 e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf. October spell catalogue ROM/118/114.DAT SHA256 cea25d834e122d1d4caa38a044cb4f68a4085129b7732edd6df19a02817d5d16.",
     "binary_derived": [
       "Confirmed Auto rebuilds the applicable learned spell order by ascending catalogue rank. For a category sort, other categories retain their relative order.",
       "Manual moves the picked spell into the destination position. Intervening spells shift one position and keep their relative order. Choosing the same position preserves the order.",
-      "No and cancel dismiss the Auto confirmation without applying the sort. The resulting focus after these dismissals lacks a captured frame."
+      "No and cancel dismiss the Auto confirmation without applying the sort."
     ],
     "discriminating_checks": [
       "With White IDs 12, 13 and 93 learned and eligible, confirm Auto. Expect 93, 12, 13 from catalogue ranks 12, 16, 17 respectively.",
       "From 93, 12, 13, move the first spell to the third position. Expect 12, 13, 93. Move the third back to first. Expect 93, 12, 13."
     ],
-    "scope": "These three-row checks are binary-derived expectations. Runtime captures cover adjacent moves and Auto on Cure and Cure II. Rank collisions, malformed catalogue data and cross-login persistence remain outside scope.",
+    "scope": "Three-row reference captures now cover the rank discriminator, both insertion directions, and dismissal focus. Rank collisions, malformed data and cross-login persistence remain outside scope.",
     "observed_navigation": [
       "From White list, + opens Sort Options. Initial Auto focus shows “Auto-sort” and “Automatically rearrange spells and songs by type.”",
       "Down selects Manual. The toolbar shows “Manual Sort” and “Manually rearrange items.” Enter returns focus to the list.",
@@ -124,5 +157,14 @@
       "decoder_scope": "The existing native rotation matches these installed records. All 1024 encoded factors were nonnegative. Negative-factor inputs require the absolute-value rule above.",
       "schema_provenance": "docs/catalogue-art-bindings-observations.json qualifies the original record transform. The separate sort trace qualifies the rank field."
     }
+  },
+  "three_row_reference": {
+    "fixture": "Readability, GM0, WHM56, MP12, Northern San d’Oria. Only White spells Raise (12), Raise II (13) and Cura (93) learned. HP regenerated during observation.",
+    "observed": [
+      "Before sorting: Raise, Raise II, Cura. Confirming No returned to Sort Options focused on Auto. Escape from a fresh confirmation did the same. Both retained the order.",
+      "Yes returned to browsing. Order: Cura, Raise, Raise II. Cursor at first row, Cura.",
+      "Manual first-to-third: Raise, Raise II, Cura. Cursor on Cura at third. Third-to-first: Cura, Raise, Raise II. Cursor on Cura at first."
+    ],
+    "traffic": "Observer attached after readiness in the root menu. Zero outgoing opcode 0x01A among 191 outgoing packets through returning to world. Earlier v2 packet remains unattributed."
   }
 }
