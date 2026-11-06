@@ -114,5 +114,11 @@
     "bead": "kuluu-next-7m8.13.2.1",
     "scope": "O22 records self-use, two errors and an ordinary NPC offer. It does not establish a resource-point result.",
     "remaining": "The separate naturally available point, safe pose and matched native comparison remain open."
+  },
+  "named_item_field_coverage": {
+    "specification": "docs/named-item-field-coverage.json",
+    "bead": "kuluu-next-7m8.13.2.1",
+    "result": "O23 reached the entrance and bounded scout exits, but no qualified in-range point. No item or point effect occurred.",
+    "remaining": "Actual eligible point offer and matched native behavior remain open."
   }
 }

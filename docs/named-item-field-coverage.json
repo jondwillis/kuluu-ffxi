@@ -1,0 +1,199 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-7m8.13.2.1",
+  "batch": "NIT1 field/O23",
+  "scope": "A baseline entrance, known point-slot reads and two bounded ordinary scouts. No qualifying point offer completed.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game_dlls": {
+      "FFXi.dll": "760f8245173c85976ddf2b0828f90a11db6a2987e96982efc58df812dff5b2a4",
+      "FFXiMain.dll": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872"
+    },
+    "launcher_sha256": "48abdb61026e2fca732d4fb89aa3a90beb91f6d4d95576732d0825020edde6f3",
+    "server": "local trial 3177d4f6aeff",
+    "account_id": 1003,
+    "char_id": 6,
+    "character": "Readability",
+    "pid": 85348,
+    "control_port": 54379,
+    "settings_directory": "/Users/jon/src/kuluu/build/reference-october/build/milestone-evidence/baseline-runtime",
+    "driver": "survey-01a1a8eb/sole reference control",
+    "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2"
+  },
+  "classification": "Blocked resource-point coverage; not a verified missing client feature or a zone-wide absence claim.",
+  "predefined_exit": "One actual naturally available in-range point offer/result, or a recorded availability, route, safety or guard blocker.",
+  "fixture": {
+    "character": "Readability WAR1 GM0;HP34,MP0,TP0. No level,EXP or GM change.",
+    "zone": 140,
+    "entrance_server_axes": [
+      99,
+      0,
+      -34,
+      191
+    ],
+    "entrance_control_axes": {
+      "heading": -1.59515,
+      "x": 99,
+      "z": 0.255126,
+      "y": -34
+    },
+    "items": "One Wing4202/base7,Jerky4376/base8,Hatchet1021/base9. No item was used.",
+    "provenance_boundary": "The entrance is a deployed fixture setup lead. Client state and screenshots establish the observed landing; fixture scripts are not client behavior authorities."
+  },
+  "observations": {
+    "baseline": "All36 effective getters match the recorded profile;original fonts,empty replacements,control adapter only,1280x720,requested divisor2.",
+    "entrance": "The client renders a grounded entrance with HP34 and status0. Initial list contains self,Goblin Footprint and an Orcish Grunt.",
+    "list_limit": "The host list includes named loaded actors with nonzero Render.Flags0. A large requested radius does not load the whole zone.",
+    "known_point_reads": "Identified candidate slots319..322 returned no loaded actor data. This separately checks the host render filter; no target, spawn or guest-state write occurred.",
+    "first_scout": {
+      "route": "Select Goblin Footprint17350985/index329,ordinary /lockon on and short Numpad8 holds. No Trigger.",
+      "exit": "scout waypoint reached",
+      "final": {
+        "zone": {
+          "name": "Ghelsba Outpost",
+          "id": 140
+        },
+        "character_launch": {
+          "phase": "done",
+          "name": "Readability"
+        },
+        "login_status": 2,
+        "menu": "",
+        "chat_input": "",
+        "target": {
+          "index": 329,
+          "distance": 3.37305,
+          "id": 17350985,
+          "hpp": 100,
+          "name": "Goblin Footprint"
+        },
+        "player": {
+          "index": 1024,
+          "hp": 34,
+          "mp": 0,
+          "tp": 0,
+          "hpp": 100,
+          "job": 1,
+          "id": 6,
+          "level": 1,
+          "position": {
+            "heading": -1.54062,
+            "x": 100.093,
+            "z": 0,
+            "y": -0.174515
+          },
+          "name": "Readability",
+          "status": 0
+        }
+      },
+      "limit": "Only the named stationary footprint was excluded from the conservative nearby-entity guard. Other non-PC actors within20 would stop the scout."
+    },
+    "second_scout": {
+      "route": "Ordinary /lockon off,one short left calibration,then a final bounded scout with position readback.",
+      "exit": "left direction/path guard",
+      "final": {
+        "zone": {
+          "name": "Ghelsba Outpost",
+          "id": 140
+        },
+        "character_launch": {
+          "phase": "done",
+          "name": "Readability"
+        },
+        "login_status": 2,
+        "menu": "",
+        "chat_input": "",
+        "target": {
+          "index": 329,
+          "distance": 14.6383,
+          "id": 17350985,
+          "hpp": 100,
+          "name": "Goblin Footprint"
+        },
+        "player": {
+          "index": 1024,
+          "hp": 34,
+          "mp": 0,
+          "tp": 0,
+          "hpp": 100,
+          "job": 1,
+          "id": 6,
+          "level": 1,
+          "position": {
+            "heading": 2.22103,
+            "x": 89.7451,
+            "z": 0.059358,
+            "y": 13.4479
+          },
+          "name": "Readability",
+          "status": 0
+        }
+      },
+      "limit": "The planned left displacement exceeded the declared cross-axis bound. The driver stopped; no further waypoint batch followed."
+    },
+    "health": "All retained scout states preserve HP34/status0. No attack, item use, offer, point activation or gathering event occurred.",
+    "type_limit": "Raw type2 appears for both the footprint and Orcish Grunts. Do not use the control npc label as a hostility classification.",
+    "passive_target_witness": "The selected Goblin Footprint label wraps onto two lines in the lower-right target pane. This is a scoped display witness, not native parity."
+  },
+  "setup_failure": {
+    "result": "The first transaction rolled back before launch because expected integer coordinate strings differed from float(7,3) output strings.",
+    "resolution": "All31 scopes matched the original seal after rollback. NUMERIC_SCALE3 was verified; only expected coordinate formatting changed. The retry committed exact scoped equality.",
+    "limit": "No comparison tolerance was relaxed and no failed setup client launched."
+  },
+  "blocker": {
+    "name": "Qualified naturally available in-range point or approach fixture remains missing.",
+    "evidence": "No point appeared in the captured loaded set. The final ordinary scout stopped at its direction/path guard.",
+    "unblock": "Obtain a qualified ordinary approach or a safe live-discovered point-adjacent fixture under a fresh acknowledged lease. Verify actual point ID/index,range,grounding and nearby actors.",
+    "not_established": [
+      "Zone-wide point absence",
+      "Server gathering eligibility",
+      "Named tool refusal at a point",
+      "Successful resource result",
+      "Native matching behavior"
+    ]
+  },
+  "comparison_boundary": {
+    "operational": "Entrance pose tolerance1yalm,HP34/status0 and nearby20yalm exclusion are fixture stop conditions,not fidelity acceptance.",
+    "future_offer": "Use the existing exact command/item/slot/target/family/count acceptance. Keep native replay open.",
+    "guard": "Retain31 database scopes and38 USER files. Natural shared-point effects were acknowledged, but none occurred in O23."
+  },
+  "plugin_direction": "Reuse the ItemActionDispatchPlugin direction and input PluginGroup from the town specification. This blocked capture defines no new behavior or extraction owner.",
+  "cleanup": "Normal exit0;owned PID absent;54379 closed;account offline;all31 database scopes and38 USER files exactly restored. No observer hooks were installed. Runtime released to implementation V4.",
+  "related_specs": [
+    "docs/named-item-town-observations.json",
+    "docs/feature-census-gathering.json"
+  ],
+  "provenance": {
+    "artifacts/feature-census-o23/identity.json": "61f480e11d1868db422a177b677998636f03dc107e386d0517c58d94dab2a346",
+    "artifacts/feature-census-o23/reservation.json": "c8ff12675cbbe4e197daa7dd592f3a76622ebc95f54f0e75fadc45b95c71f5fa",
+    "artifacts/feature-census-o23/profile.json": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48",
+    "artifacts/feature-census-o23/effective-settings.json": "f15d957ae75134ecbc2b2d50bcbdec305a28a0f49853a70000bb75a3150d1cae",
+    "artifacts/feature-census-o23/00-world.json": "0cb5f0f2c2e80239dbeae06496462f16666af6ffe7c87c235efd0ed36d68006b",
+    "artifacts/feature-census-o23/00-world.png": "1782089453982e85a80667acb301267b6027484e1d2e2dae77d17726ae1fd2ba",
+    "artifacts/feature-census-o23/01-discovery.json": "e5258382eb1c58191126979d981cd1f9a657deaf3cfabcc9a8d064d95f3d24d7",
+    "artifacts/feature-census-o23/01-discovery.png": "fe6a44cf9b4531a3cd0fd2bc7aca8c6bcf7a43e02fd012a0b43307d134b98a51",
+    "artifacts/feature-census-o23/02-known-point-reads.json": "a3b3ac4ea6e491b56d4a96da386509e5a53f4c9424140b44190d99d21d286378",
+    "artifacts/feature-census-o23/02-known-point-reads.png": "778cb784da0fb9f4b4f2899da7e759426ccf3a327ab3b379de4eb870f8ca46d1",
+    "artifacts/feature-census-o23/03-scout-classification.json": "d58d3eb422a4a97e952dbdc7aa4dfd267c4cdb5c1792dc7b71f01608cdee3cdf",
+    "artifacts/feature-census-o23/04-scout-lockon.json": "4e0a2a3266443fbc86aebdef6575ae8536a2b5bed3ba8e1aa75f3ee101a229ff",
+    "artifacts/feature-census-o23/05-scout-approach.json": "2b29e455b4bd1464ca90465edd578f12aa7739144e8f4c83e23bf00bb0fbaa58",
+    "artifacts/feature-census-o23/05-scout-approach.png": "5f020f1a18da0ba068ff70123cdd709faae60ace00ae3b9d5b1063332cfba915",
+    "artifacts/feature-census-o23/06-left-calibration.json": "5a3078caf8e86c0bab19d3a0906da8c2fc05951c989dd654c71b390027bc2f94",
+    "artifacts/feature-census-o23/07-final-scout.json": "b768df533cac986af294cdb3cfa7e18ee36890597fdeb2fe922947161fb5a374",
+    "artifacts/feature-census-o23/07-final-scout.png": "fce0ca95c6da864230f829347b1dfaed1881f0f2bd3b8b5b2a2464c444aa34d4",
+    "artifacts/feature-census-o23/08-field-exit.json": "9cdf23b5d340c9e54e2c25e40878e01faa18ec0841708f09b8075bdf1d14ea4c",
+    "artifacts/feature-census-o23/before/before.json": "e1e216ee1951264e4e2e2af775dca91019a5193722f320b5e90fb8f3c3cc9470",
+    "artifacts/feature-census-o23/rollback-verification/before.json": "f99f6ebea5772a49b181c931c32734fceab56d9b7502df13eba1212aee1da8eb",
+    "artifacts/feature-census-o23/setup-rolled-back-integer-format/fixture-after.json": "2433327a5c9c2357c0e19426ae71d1a83cf194c87b99d432efaad44b43d5e605",
+    "artifacts/feature-census-o23/setup/fixture-after.json": "93d6204acb710e58db03c6e50ad185ad0165437a81ba11ede8dff9c9d4cead59",
+    "artifacts/feature-census-o23/verify/restored.json": "604f69f0fdb20587c346363b2febd037350de0c4cc9555401034aa9208c593e1",
+    "artifacts/feature-census-o23/user-manifest.json": "29609ae3b4c9bdc4d4d9cc19657940ddbc141a3b5d3dc1c5e4bf76e7edd40d68",
+    "artifacts/feature-census-o23/user-restored.json": "d3554584c2f96a45a721bf57f80ef5d39b1b79e09214e9fa1f79431fb64f38d3",
+    "artifacts/feature-census-o23/setup.py": "0e33e98be196a7e4361e6198b4e2f545cf80c768fd0498d0362edf6002e5d85a",
+    "artifacts/named-item-field-prep/helper-review.json": "fc5d41719a08f16e19fd6d4b575302271b9b7c06ea17828f163c2c2dedc0e2e5",
+    "artifacts/named-item-field-prep/helper-manifest.json": "97a593c7aad5c6d1a26391396375ca1767302b47a9f7ce4ab75de1657aff3176",
+    "artifacts/named-item-field-prep/persistence-review.json": "b9641f587e1b0126e29cf0e6e2758342843187984dd58dbe67016b4a5c9ca644",
+    "artifacts/named-item-field-prep/source-manifest.json": "7bd1a77c554bab5a195feb57fbe32561e62f5305fea0f8d940adc19c402a11d1"
+  }
+}

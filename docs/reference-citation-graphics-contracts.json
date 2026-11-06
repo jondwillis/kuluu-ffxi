@@ -1,0 +1,216 @@
+{
+  "batch": "UI-C7",
+  "bead": "kuluu-next-dwfc.9",
+  "index": "8a038bb20b81bc8ba5b56cc4995abd9bb817a1f9",
+  "working_base": "f2257a4f66deb5596229d75978b48b827492ebe8",
+  "file": {
+    "path": "kuluu-render/src/graphics/settings.rs",
+    "sha256": "11adb157131b4d9e02e295c932a1b9f40c9780c5e88f6524ad76b7cc2bc3a0ac",
+    "citations": [
+      {
+        "line": 432,
+        "line_sha256": "e5ed7f950a49a58cf536bdb5e65f64bdae1cc0ac8b1ac9997763c6c3842d790b",
+        "historical_sources": [
+          "xim-unqualified"
+        ],
+        "current_line_sha256": "e5ed7f950a49a58cf536bdb5e65f64bdae1cc0ac8b1ac9997763c6c3842d790b",
+        "subject": "TextureFiltering::mipmaps",
+        "native": "Vanilla is labeled Bilinear, has anisotropy 1, no generated mip chain. 2/4/8/16\u00d7 host choices enable mips; zone models, clouds and actor texture consumers use this setting.",
+        "limits": "October O17 HUD draws recorded nearest magnification and linear minification. UI draws do not characterize model/zone/cloud texture creation, sampler choice or mip chain. Host setting label and a legacy visual target do not verify original 3D behavior.",
+        "check": "filter"
+      },
+      {
+        "line": 564,
+        "line_sha256": "3d3b0a7efc6d0f5ec6b26b6f8f63ff9d17f2e57e8fae029b00c8b439d7c60b65",
+        "historical_sources": [
+          "research/XIClient"
+        ],
+        "current_line_sha256": "3d3b0a7efc6d0f5ec6b26b6f8f63ff9d17f2e57e8fae029b00c8b439d7c60b65",
+        "subject": "GraphicsField::bool_parity",
+        "native": "CharacterShadowReceive is tagged VanillaOn. faithful_shadow_receive feeds skinned actor lighting. Casting onto ground and receiving shadows on the actor are separate behaviors.",
+        "limits": "A putative actor-decal producer cannot establish receiving a projected directional/light shadow on an actor. No matched actor receiver illumination toggle or original producer proof located here.",
+        "check": "shadow"
+      },
+      {
+        "line": 772,
+        "line_sha256": "690efd59cf3638c064983f8425dc2fb93437e51056d2b66a73368c9adc2b4b7e",
+        "historical_sources": [
+          "research/XIClient"
+        ],
+        "current_line_sha256": "690efd59cf3638c064983f8425dc2fb93437e51056d2b66a73368c9adc2b4b7e",
+        "subject": "zone_shadow_cast field part 1",
+        "native": "Serialized default false; enables cascade casting for zone placements; CharacterShadowPlugin and actor-receive uniform are separate. Maximum enables zone_shadow_cast while lower presets disable it.",
+        "limits": "Historical citation claims original per-instance decal and absence of zone shadow map. No equivalent canonical original call/negative coverage. The comment \u201cno preset turns it on\u201d contradicts the Maximum preset and regression test. This is a native documentation discrepancy.",
+        "check": "shadow"
+      },
+      {
+        "line": 774,
+        "line_sha256": "9b79a73c5cede1a5a65e36eb15e94803c5cb45140fc8ae8fe3e19fbc3dd2e10e",
+        "historical_sources": [
+          "research/XIClient"
+        ],
+        "current_line_sha256": "9b79a73c5cede1a5a65e36eb15e94803c5cb45140fc8ae8fe3e19fbc3dd2e10e",
+        "subject": "zone_shadow_cast field part 2",
+        "native": "Same field and callers as line 772. The second citation attributes a rendering call route; Additional comment calls zone-placement cascades the dominant town render cost.",
+        "limits": "No original call-chain proof supplied by retained UI or resource trials. Native Minimum results neither rank town GPU work nor isolate redraws per cascade. Keep visual, call-route and performance claims separate.",
+        "check": "shadow"
+      },
+      {
+        "line": 832,
+        "line_sha256": "713e82113852d2a9cc5f7b5e2ac8f6d8fe6ee3e3ee85056806b952447ff7fd71",
+        "historical_sources": [
+          "research/XIClient"
+        ],
+        "current_line_sha256": "713e82113852d2a9cc5f7b5e2ac8f6d8fe6ee3e3ee85056806b952447ff7fd71",
+        "subject": "Projection half-height",
+        "native": "RETAIL_PROJECTION_HALF_HEIGHT=192 feeds atan-based focal/vertical-FOV conversion, inverse conversion, cutscene-camera and scheduler updates.",
+        "limits": "Repeatable historical host projection matrices establish two ordinary camera endpoints. Matrix ratios alone cannot resolve absolute numerator versus focal scaling, an original camera/effect implementation, or generalize across aspect ratios.",
+        "check": "projection"
+      },
+      {
+        "line": 834,
+        "line_sha256": "ff228fcc32053822aa5362343c54ea86d931fb849006fc58641162d51bb3b844",
+        "historical_sources": [
+          "research/XIClient"
+        ],
+        "current_line_sha256": "ff228fcc32053822aa5362343c54ea86d931fb849006fc58641162d51bb3b844",
+        "subject": "Reset focal length",
+        "native": "RETAIL_DEFAULT_FOCAL_LENGTH=350 gives native DEFAULT_FOV_DEG=57.49583 through the 192-based formula. Presets use the same scalar. Native cutscene code supports varying focal input.",
+        "limits": "No correlated reset or original focal value in the cited camera witness. The observed first-person/chase projection endpoints differ from each other and cannot establish a universal 350 reset or a particular event animation.",
+        "check": "projection"
+      }
+    ],
+    "current_sha256": "11adb157131b4d9e02e295c932a1b9f40c9780c5e88f6524ad76b7cc2bc3a0ac",
+    "matches_index": true
+  },
+  "evidence": {
+    "october_o13": {
+      "identity_sha256": "b04d008dc7b3c4d782653c697d8756d8a5a92e47f9f23a5314a453fa20f4a012",
+      "executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+      "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2",
+      "fixture": "Stationary Readability, Northern San d'Oria, fixed heading and position throughout the retained O13 states."
+    },
+    "o13_port_getters": {
+      "gameshadows": 0,
+      "aniso": 1,
+      "filter": 0,
+      "shadow": 0,
+      "scene_shadows": 0,
+      "scene_lamp_shadows": 0
+    },
+    "o13_limit": "Port getter settings establish effective configuration only. They do not identify the original sampler or effects on each actor and placement.",
+    "historical_camera": {
+      "pid": 76070,
+      "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+      "binary_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+      "adapter_hashes": {
+        "runtime/portable/audio_policy.h": "2c041046e35bf22fd9ccc1a98755f785c4dc4cf8ae56ff1308fa5ccaa0b8acd2",
+        "tests/audio_policy_test.c": "a9ed78ea3a8d34931345f04ce9b4ba9b98e9ee6e02271ff3a8b7d65403c543c1",
+        "docs/running.md": "ef81f434f63ccf75f0390b62b6d9d4c21710b416a7d25c0dc0403a839d44e2dc",
+        "host/addons/ashita_native.c": "9bbc78ccb06a7f1c821513d0f04b2a7e2826b6114ab64bf912206217150601b2",
+        "host/addons/lua_xi.c": "ca3755acba70dfddcb34971e3883ad070468e0fddac476e6b6c5b4e8e9582c4b",
+        "host/addons/win32_ffi.c": "b3de75db09e71b807f05ac23228a1c70a8738642af18481379933dd2b8fc6624",
+        "host/addons/windower_native.c": "c0f1e85c91394554808bebf717c22e4079d9ee2e6e8177691139a575d271735f",
+        "host/sewave.c": "831f5b5e6efac536e82687629b6df2b1b0f16caf515d1fc78c91745b069d6e48",
+        "runtime/portable/dsound.c": "fbb0de6961ffcb9d9ddcefd60139855b0ee54e7c2ccf5eb7f495ca043d6a1441"
+      },
+      "game_FFXiMain_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+      "profile": "baseline",
+      "audio": "muted;launcher default and existing audio policy",
+      "viewport": [
+        1280,
+        720
+      ],
+      "assets": "retail DATs;empty overrides;no addons beyond host controls",
+      "scenario": "Readability original GM0/appearance/gear; temporary offline pose matches Cleanup at zone231(-12.922,-.199,79.869),rotation6. Two mature V entry/return cycles after Defense24 and5seconds; wrapper restores original pose after exact normal exit. Existing observer-capable shared reference bundle reused without build or source changes.",
+      "matrix_observer_available": true,
+      "exit_code": 0,
+      "remaining_pid": null
+    },
+    "settled_vertical_fov_radians": {
+      "entry1": 1.2021496411476198,
+      "return1": 0.6174759361616644,
+      "entry2": 1.2021496411476198,
+      "return2": 0.6174759361616644
+    },
+    "projection_limit": "These are effective host projection samples, not direct original focal parameters; selected October replay or dependency revalidation remains necessary.",
+    "host_resource_profile": {
+      "beads": [
+        "kuluu-next-t9qt",
+        "kuluu-next-t9qt.1",
+        "kuluu-next-t9qt.2"
+      ],
+      "build": {
+        "executable": "target/debug/kuluu",
+        "sha256": "a50fad2ed0c72da1a1e24fcbbe2ef6504590ed8555b5750e3d4f281eb145a23b",
+        "recipe": "Existing executable; complete original build recipe and source identity unverified. Current Cargo configuration is separate static evidence.",
+        "current_static_profile": "dev opt-level=1; dependencies opt-level=3; debug=line-tables-only",
+        "resolved_bevy": "0.20.0"
+      },
+      "scenario": {
+        "character": "Readability",
+        "zone": 231,
+        "window": "hidden; logical1280x720, physical2560x1440",
+        "graphics": "Minimum; isolated settings; no shared settings mutation",
+        "active_clients": 1,
+        "motion": "Stationary root menu; natural world/time and thermal drift uncontrolled"
+      },
+      "initial_measurement": {
+        "metric": "100 * process CPU-time delta / monotonic wall-time; aggregate logical-core percent",
+        "windows_seconds": 12,
+        "requested_fps": [
+          30,
+          60,
+          30
+        ],
+        "cpu_percent": [
+          96.3,
+          96.2,
+          94.4
+        ],
+        "rss_kib": [
+          1667456,
+          1667760,
+          1667776
+        ],
+        "limits": [
+          "No equivalent high/custom comparison; cannot attribute a reduction from reported250percent.",
+          "Delivered FPS/frame-time not measured; requests acknowledged only.",
+          "Short exploratory windows; no general performance conclusion.",
+          "Two-second sample mostly contains waiting leaf stacks; not a useful CPU-hotspot attribution.",
+          "R2 source trace: agent SetFps updates session target_fps only; no native renderer consumer was found. R1 acknowledged requests did not prove cap changes."
+        ]
+      },
+      "followup": "All three phases retained about29FPS. Agent SetFps changes session data; no native limiter consumer was found. The CPU differences cannot establish a frame-cap effect."
+    },
+    "source_sha256": {
+      "docs/native-resource-audit.json": "159f5587ba92e3106011ebc114968bcb4c431171917b94e90ce22218423ec79e",
+      "docs/feature-census-camera.json": "e13ceeb78f024dd8fc5b8e0a50a714571d2254544188a14e6ec27283e57c48c6",
+      "docs/combat-vitals-observations.json": "46119d15ff02874ef88c911efaebe082c00e2968834a738b3387d058b948957e",
+      "docs/first-person-eye-pose.md": "ac841b3b5aa7d5e72aeb74b2ecd476e32a667dd236aa02e8cd41a119e286948b",
+      "artifacts/feature-census-o13/effective-settings.json": "7d2fe9a840dfecd2e5c303c3f76879b6c0203a7ca185c2dc7968ced0baf6b2ae",
+      "artifacts/feature-census-o13/identity.json": "b04d008dc7b3c4d782653c697d8756d8a5a92e47f9f23a5314a453fa20f4a012",
+      "artifacts/first-person-pose-20261103/matched-reference/provenance.json": "4d37e787dcd71a9baffcec9faa988af9694e5ccc76dc0c071c2c74306b285816",
+      "artifacts/first-person-pose-20261103/matched-reference/pose-summary.json": "6be1bc8663a76f9531b922fd4c37e7c0a4305cd5145624e5f2c7876981264789",
+      "artifacts/first-person-pose-20261103/matched-reference/effective-settings.json": "b904272ebbca1aa335c7acc8f62ce675534855cb01bca884c4b08e928e82d734",
+      "artifacts/first-person-pose-20261103/matched-reference/entry1.json": "f5a4ba0e09d82ce07c9b5e6c66f465ef6cb809536f5a061df90f442e6d961ada",
+      "artifacts/first-person-pose-20261103/matched-reference/entry2.json": "f7ff005279d8d3962c48d96abc19ef2364c1cf5a48165630dad47ee675e53c46",
+      "artifacts/first-person-pose-20261103/matched-reference/return1.json": "6985a8f9abeeaa49e1b1c4dd3021524604190d6afb04a294921283e2f489be3e",
+      "artifacts/first-person-pose-20261103/matched-reference/return2.json": "69ca09a3d2f40d56ebbaa34f5d11dc08622bc9f70c857b1ec5c9defd262c9e6f"
+    }
+  },
+  "checks": {
+    "filter": "At fixed pose and viewport capture representative 3D draws for actor, zone and cloud from selected reference. Record texture identity, mip levels, actual min/mag/mip filters and anisotropy at both magnified and minified scales. Compare sampler fields and selected texture level exactly. Existing UI tolerance applies only to O17\u2019s samples.",
+    "shadow": "Use a fixed lit outdoor pose with actor, ground and zone occluder. Distinguish ground contact/decal, actor receiving light occlusion, and placement casting via per-draw identities and shadow targets. Compare presence, caster/receiver membership and order exactly; matched image edges within one physical pixel. General absence needs original path coverage beyond one scene.",
+    "projection": "Collect original focal and projection together at reset and at multiple distinct focal inputs. Match mode, pose, viewport and aspect. Compare observed vertical radians within 0.001 and projected fixed landmarks within one physical pixel; evaluate cutscene progression separately. Without correlated focal inputs keep constants unresolved.",
+    "resource": "Use isolated Minimum/30 for non-3D UI checks. Use explicitly matched saved settings for graphics and timing. Hold executable, scene, visibility, resolution and concurrency fixed for any profile A/B. Record delivered frames, CPU intervals and GPU timings before attributing cost."
+  },
+  "owners": "Reuse ViewerCorePlugin graphics settings, existing texture consumers, CharacterShadowPlugin, zone-placement shadow application and camera/cutscene projection owners. Compose optional shadow cascades/anisotropy through profile selection. Preserve independent actor cast/receive toggles, unrelated lighting, and the shared settings editor. Existing camera tracking wws.16/.2/.3, resource t9qt/.1/.2, citation dwfc.9. Expose selectable capabilities through baseline/enhanced PluginGroups. Preserve exclusive owners, optional omission, missing-provider behavior and lifecycle cleanup.",
+  "result": "Six legacy citation claims mapped. Native preset documentation conflict identified. No optimization percentage, original-default match or new behavior regression established.",
+  "source_authority": "Retired citations preserve implementation history only. UI samplers, host profile samples and camera endpoints each retain their measured scope.",
+  "root_review": "Root checked the unchanged file, all6 citation lines and every evidence hash. Cargo.lock resolves Bevy0.20.0. Maximum explicitly enables zone_shadow_cast despite the contradictory comment.",
+  "research_artifact": {
+    "path": "artifacts/citation-ui-c7/contracts.json",
+    "sha256": "b8805037623ee4e5fd6981b8607dd931d83a2b9df5253815f3dbe4975c5e696f"
+  }
+}
