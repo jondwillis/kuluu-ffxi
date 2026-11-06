@@ -1,0 +1,200 @@
+{
+  "batch": "A2",
+  "bead": "kuluu-next-f6s0",
+  "scope": "October English action names and help. Compare generated Kuluu ability and weapon skill labels at empirically aligned ordinals.",
+  "exit_criteria": [
+    "Verify all fixed records and file-table identities.",
+    "Classify literal markers, duplicates and native differences.",
+    "Match the Mighty Strikes name and help to the dated G10 frame."
+  ],
+  "game_version": "30261006_0",
+  "sources": {
+    "names": {
+      "path": "build/game-installs/30261006_0/ROM/181/72.DAT",
+      "sha256": "8cdddf5a38b7393b9fc5e02672a10bca5f1eedec1a15764d18c80be811732e3c",
+      "file_id": 55701,
+      "stride": 80,
+      "entries": 5888
+    },
+    "help": {
+      "path": "build/game-installs/30261006_0/ROM/181/74.DAT",
+      "sha256": "9acff14604595107645c72975685f8de724d7295ee00af21dafbc3672b7f7d39",
+      "file_id": 55733,
+      "stride": 256,
+      "entries": 5888
+    },
+    "dll": {
+      "path": "build/game-installs/30261006_0/FFXiMain.dll",
+      "sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872"
+    },
+    "ftable": {
+      "path": "build/game-installs/30261006_0/FTABLE.DAT",
+      "sha256": "15e834b6a0b6f9dc8ed05bd476650c6466fd61faec3834f9956047b80cbce10a"
+    },
+    "vtable": {
+      "path": "build/game-installs/30261006_0/VTABLE.DAT",
+      "sha256": "58f2976f55f12a66e059f5672583e9820746ece8ef9e5f4e351ae9ca53dffde6"
+    }
+  },
+  "method": [
+    "Validate the d_msg header, zero index size, fixed stride, count and file length.",
+    "Each record contains one typed text column. Decode its NUL-delimited payload at row-relative offset 40 with strict CP932.",
+    "Resolve VTABLE ownership and little-endian FTABLE location independently for both resources.",
+    "Classify exact dot, empty and numbered labels before grouping all other rows by exact spelling.",
+    "Vote across matching literal names for each offset. Compare every generated entry at the most frequent offset.",
+    "Compare case, spacing and punctuation by removing non-alphanumeric characters and lowercasing."
+  ],
+  "literal_coverage": {
+    "name_rows": {
+      "empty": 0,
+      "dot": 802,
+      "numbered": 3660,
+      "other": 1426
+    },
+    "help_rows": {
+      "empty": 0,
+      "dot": 819,
+      "numbered": 3660,
+      "other": 1409
+    },
+    "numbered_rule": "All numbered labels equal # followed by the ordinal minus 1536. Paired help contains the same marker.",
+    "other_distinct_names": 1295,
+    "repeated_other_name_groups": 125,
+    "rows_in_repeated_other_name_groups": 256,
+    "native_ability_aligned_ordinals": 616,
+    "native_weapon_skill_aligned_ordinals": 209,
+    "other_named_ordinals_outside_both_native_tables": 601,
+    "example_duplicate": {
+      "label": "Berserk",
+      "ordinals": [
+        543,
+        1817
+      ]
+    },
+    "name_help_class_pairs": {
+      "dot / dot": 801,
+      "other / other": 1408,
+      "other / dot": 18,
+      "dot / other": 1,
+      "numbered / numbered": 3660
+    }
+  },
+  "native_table_comparison": {
+    "ability": {
+      "generated": {
+        "path": "target/idx-check/debug/build/ffxi-vocab-5da7f027e7403ec6/out/ability_names_table.rs",
+        "sha256": "2a6db5c5b7f4851ee1a0db12c910e05c99a80238bb8ec66997d4c62fbb0c55bf"
+      },
+      "total": 616,
+      "id_extent": [
+        16,
+        970
+      ],
+      "offset": 512,
+      "exact_offset_votes": [
+        [
+          512,
+          577
+        ],
+        [
+          1136,
+          7
+        ],
+        [
+          1237,
+          6
+        ]
+      ],
+      "dispositions": {
+        "exact": 577,
+        "case_spacing_punctuation": 37,
+        "other_spelling": 2
+      },
+      "other_spelling": [
+        {
+          "native_id": 524,
+          "original_ordinal": 1036,
+          "native": "Level X Holy",
+          "original": "Level ? Holy",
+          "class": "other_spelling"
+        },
+        {
+          "native_id": 699,
+          "original_ordinal": 1211,
+          "native": "Random Needles",
+          "original": "??? Needles",
+          "class": "other_spelling"
+        }
+      ]
+    },
+    "weapon_skill": {
+      "generated": {
+        "path": "target/idx-check/debug/build/ffxi-vocab-5da7f027e7403ec6/out/weapon_skill_names_table.rs",
+        "sha256": "3fb8c5d36050586d17c521b251684e762540debc4498a3568457b69724b44c0e"
+      },
+      "total": 209,
+      "id_extent": [
+        1,
+        240
+      ],
+      "offset": 0,
+      "exact_offset_votes": [
+        [
+          0,
+          173
+        ]
+      ],
+      "dispositions": {
+        "exact": 173,
+        "case_spacing_punctuation": 36
+      },
+      "other_spelling": []
+    },
+    "offset_field": "Add the offset to the generated ID for the original file ordinal. Vote pairs are [offset, matching literal label count].",
+    "weapon_skill_examples": [
+      {
+        "native_id": 1,
+        "ordinal": 1,
+        "label": "Combo"
+      },
+      {
+        "native_id": 32,
+        "ordinal": 32,
+        "label": "Fast Blade"
+      }
+    ]
+  },
+  "observed_mighty_strikes": {
+    "menu": "Abilities > Job Abil.",
+    "original_ordinal": 528,
+    "native_ability_id": 16,
+    "rendered_name": "Mighty Strikes",
+    "rendered_help": "Turns all melee attacks into critical hits.",
+    "reference_note": {
+      "path": "docs/mighty-strikes-menu-observations.json",
+      "sha256": "d729663478f48a63f81b5739050428aca073cc533998c1692055bcbe1a4214c2"
+    },
+    "frame": {
+      "path": "artifacts/gameplay-breadth-20261105/G10-reference/03-mighty.png",
+      "sha256": "314ceaa81f1197435c83fc5b081b2d401c50174127aa3bebc797cb82985cbb6b"
+    },
+    "state": {
+      "path": "artifacts/gameplay-breadth-20261105/G10-reference/03-mighty.json",
+      "sha256": "8a2d8f10b58f78ced568189f92546b19024747ac4e13c8e84f604f1d5a8b326e"
+    },
+    "historical_dll_sha256": "f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4",
+    "historical_executable_sha256": "f864fbad908dc802aaafe1e501cce6a03b2ea14c912572684037002520606434",
+    "evidence_scope": "The September G10 frame matches both strings in the October resources. October execution and native display need separate observations."
+  },
+  "limits": [
+    "This shared resource also contains trait, pet and other action labels. Eligibility and ownership require observations for each family.",
+    "An unmatched named row can belong to another family. It cannot establish a missing Kuluu player action.",
+    "Native comparisons cover generated source representations. Rendered labels, slash dispatch and action results require matched client scenarios.",
+    "No populated weapon skill menu was observed in this desk batch."
+  ],
+  "reproduce": "python3 artifacts/feature-census-a2/inspect.py",
+  "detail_manifest": {
+    "path": "artifacts/feature-census-a2/details.json",
+    "sha256": "95bd191efbcbb1f5394a0c82cedc03a39bc0edfbd394d9749256f39280f1dea8"
+  }
+}

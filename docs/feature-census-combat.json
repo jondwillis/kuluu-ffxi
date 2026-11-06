@@ -541,8 +541,8 @@
   "unverified": [
     "Manual Disengage and Switch Target activation. G6 logged disengage_requested=false. Only automatic target-defeat disengagement was observed.",
     "Ranged attack, populated weapon skills, TP cost, chains, bursts and attack refusal branches.",
-    "Offensive and multi-target spells, multi-row sorting, nonzero recast countdown, other interruption causes and native paired acceptance.",
-    "Trust unlock, summon, active-party changes, dismissal, pet controls, mounts and job-specific replacements.",
+    "Offensive and multi-target spells, multi-row sorting, cast refusal while recast is active, other interruption causes and native paired acceptance.",
+    "Natural Trust unlock, multiple Trusts, combat AI, other party roles, pet commands, mounts and job-specific replacements.",
     "Party treasure pool, lot, pass, expiry, full inventory and party distribution. G6 awarded one solo seal.",
     "Exact timing, camera, animation and effects remain separate gates."
   ],
@@ -552,5 +552,6 @@
   "progress_evidence": [
     "docs/casting-time-rendered-trials.json",
     "docs/casting-time-dense-render-observations.json"
-  ]
+  ],
+  "october_trust": "docs/feature-census-october-trust.json"
 }

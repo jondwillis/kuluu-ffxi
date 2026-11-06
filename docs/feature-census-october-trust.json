@@ -1,0 +1,502 @@
+{
+  "schema_version": 1,
+  "batch": "O10",
+  "observation_bead": "kuluu-next-f6s0.9",
+  "related": [
+    "kuluu-next-6asw",
+    "kuluu-next-1fs"
+  ],
+  "scope": "One learned Trust, Kupipi. Command-menu targeting and cancellation, self-context summon, party targeting, Release and the first post-release list inspection.",
+  "prior_evidence": [
+    "docs/trust-context-observations.json",
+    "docs/casting-time-runtime-producer-observations.json"
+  ],
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "local_source_changes": "",
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "pid": 48541,
+    "control_port": 54379,
+    "driver": "survey-01a1a8eb; sole control driver",
+    "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2",
+    "settings_directory": "build/reference-october/build/milestone-evidence/baseline-runtime"
+  },
+  "fixture": "October game 30261006_0. Readability, character 6, account 1003, WAR1, solo and stationary in West Ronfaure (100). HP 34, MP 0. Kupipi learned.",
+  "observations": [
+    {
+      "id": "root",
+      "frames": [
+        "root",
+        "magic",
+        "trust-category",
+        "trust-root-list",
+        "select-root",
+        "cancel-root",
+        "category-back",
+        "root-back",
+        "world-back"
+      ],
+      "behavior": [
+        "Open Commands, choose Magic and move from White Magic to Trust. The category help reads “Display a list of Trust magic.”",
+        "The categories appear in order: White Magic, Black Magic, Songs, Ninjutsu, Summoning, Blue Magic, Geomancy, Trust.",
+        "Enter opens the left-hand Magic List with one selected pink entry, Kupipi. Help reads “Calls an alter ego of Kupipi.”",
+        "The root route shows Sort with Auto and Manual at upper right. The cost panel above Solo reads MP Cost 0 and Next 0:00.",
+        "Enter shows Kupipi and “Select target of spell.” A purple cursor is above the player. The target panel and diagnostic both identify Readability.",
+        "Escape returns to Kupipi with target cleared. Chat sequence stays at 5 and the party stays Solo.",
+        "Three more Escape inputs return to the Trust category, Commands at Magic, then the world."
+      ]
+    },
+    {
+      "id": "self-context",
+      "frames": [
+        "self-target",
+        "self-context",
+        "context-trust",
+        "context-select",
+        "summon-confirm",
+        "summoning",
+        "summoned"
+      ],
+      "behavior": [
+        "F1 targets self. Numpad Enter opens the lower-left context menu with Chat selected.",
+        "The rows are Chat, Magic, Abilities, Trust, Items, Trade, Check. Three Down inputs and Enter open the Trust list directly.",
+        "The context route retains the self target panel. Its list shows the same spell, help, cost and initial Next value. The root Sort controls are absent.",
+        "Enter selects the self target. A second Enter confirms and returns to the context menu with Trust selected.",
+        "Yellow chat reports “Readability starts casting Kupipi on Readability.” The character raises their arms amid yellow lights.",
+        "The next passive sample shows Casting Time at 42% in the upper left. The self target, Solo row and Trust context remain visible.",
+        "The following sample shows the gauge gone. Cyan party dialogue from Kupipi appears. The panel now reads Party with Readability above Kupipi.",
+        "The two rows show HP/MP 34/0 and 27/22 respectively. The target panel still identifies Readability."
+      ],
+      "chat_witness": {
+        "seq": 7,
+        "speaker": "Kupipi",
+        "text": "You can entrust e～verything to the meticulous Kupipi!"
+      }
+    },
+    {
+      "id": "member",
+      "frames": [
+        "context-close",
+        "target-member",
+        "member-context",
+        "release-row"
+      ],
+      "behavior": [
+        "Escape closes the summon context. F2 targets Kupipi and highlights the second party row. The target panel shows Kupipi and (Readability).",
+        "Numpad Enter opens the member context with Magic selected. Its rows are Magic, Abilities, Trust, Items, Release.",
+        "Four Down inputs select Release. Help reads “Release an alter ego under your service.”"
+      ]
+    },
+    {
+      "id": "release",
+      "frames": [
+        "release-select",
+        "release-settled",
+        "released",
+        "post-release-list",
+        "post-release-context",
+        "post-release-world",
+        "post-release-f2"
+      ],
+      "behavior": [
+        "Enter on Release produces Kupipi’s cyan farewell. Release remains highlighted while Kupipi remains targeted and listed in the first two samples.",
+        "The later released sample shows Solo, only Readability, and no target panel. The lower-left context now highlights Trust among the seven self-context labels.",
+        "Enter opens the Kupipi list. Its help and MP Cost 0 persist. The positive recast display reads Next 2:37.",
+        "Escape returns to Trust in context. Escape closes context. F2 leaves the player without a target, with only the Solo row."
+      ],
+      "chat_witness": {
+        "seq": 9,
+        "speaker": "Kupipi",
+        "text": "What a wo～nderful time I had!"
+      }
+    }
+  ],
+  "actor_samples": {
+    "summoned-actors": {
+      "index": 1792,
+      "id": 17188864,
+      "name": "Kupipi",
+      "type": "npc",
+      "hpp": 100,
+      "distance": 1.5,
+      "spawn_flags": 4366
+    },
+    "released-actors": {
+      "index": 1792,
+      "id": 17188864,
+      "name": "Kupipi",
+      "type": "npc",
+      "hpp": 100,
+      "distance": 1.5,
+      "spawn_flags": 4098
+    },
+    "final-actors": {
+      "index": 1792,
+      "id": 17188864,
+      "name": "Kupipi",
+      "type": "npc",
+      "hpp": 100,
+      "distance": 1.5,
+      "spawn_flags": 4098
+    }
+  },
+  "interpretation": [
+    "The actor enumeration sampled a radius of 50 with a maximum of 64 entries. Its post-release Kupipi row persists after party and target removal.",
+    "Use party membership, target eligibility and rendered state to verify dismissal. The remaining diagnostic row establishes neither a selectable companion nor a despawn lifetime.",
+    "Chat line records include control characters and empty records. Rendered text and chat sequence changes identify the announcement, greeting and farewell."
+  ],
+  "comparison": {
+    "tolerances": [
+      "Require exact row order, focus, labels, prompts and return destinations for the two entry routes. Root cancellation must leave the actor solo without a cast.",
+      "Compare the self cast, intermediate gauge and subsequent two-row party in that order. Read the native party values against its authoritative member data.",
+      "For the matching fixture, F2 must select Kupipi before Release. Release must yield one farewell, eventual Solo, target clearance and a subsequent F2 miss.",
+      "Require a positive minutes:seconds Next value on prompt post-release inspection. Compare exact countdown values only at matched authoritative samples.",
+      "Compare placement by region and casting effects by presence. The 42% gauge value and Next 2:37 are sampled observations, not independent timing targets."
+    ],
+    "open": [
+      "This trial has one companion, field and level. Other alter egos, party positions, full parties, combat, interrupted casts and zone changes remain open.",
+      "No recast attempt at positive Next, no observed expiry, and no measurement of network, gauge, join or dismissal latency.",
+      "The root route canceled before confirmation. The context route confirmed. A completed root-route summon and a canceled context-route selection require separate checks.",
+      "A native run on the matching fixture remains pending. Reuse the menu, casting, party and targeting Bevy plugins with one owner per action."
+    ]
+  },
+  "cleanup": {
+    "verification": {
+      "exit_code": 0,
+      "offline": true,
+      "verified_db_scopes": 31,
+      "verified_user_files": 38
+    },
+    "process": "The observation owner confirmed PID 48541 and listener 54379 absent after normal exit.",
+    "fixture": "All 31 guarded database scopes and 38 USER/tig files verified after restoration."
+  },
+  "evidence_root": "artifacts/feature-census-o10",
+  "input_method": "The recorded keys used 90 ms holds and 150 ms gaps. Empty arrays indicate passive samples. Screenshots followed state reads.",
+  "ordered_frame_pairs": [
+    {
+      "stem": "field-ready",
+      "keys": [],
+      "menu_before": "",
+      "menu_after": "",
+      "target_after": null,
+      "state_json_sha256": "6325e5c4012f27d3dbf8564bb0216296ac29e702ed2a9558f81ca3552a7eab71",
+      "png_sha256": "e7d13ad4fd87ca7c0b4cd9d90345b0332d0ebe2aa6ac219102f98602aa7b85ec"
+    },
+    {
+      "stem": "root",
+      "keys": [
+        "subtract"
+      ],
+      "menu_before": "",
+      "menu_after": "menuwind",
+      "target_after": null,
+      "state_json_sha256": "9047c3e2d1c74f0875f8d82335c18b9c44ba784026958de2186303ebd5d53c58",
+      "png_sha256": "db231898b42967970713d5ff520f694ea21f81e8dbd0e7efed4e7a64f2f3bcb9"
+    },
+    {
+      "stem": "magic",
+      "keys": [
+        "down",
+        "down",
+        "enter"
+      ],
+      "menu_before": "menuwind",
+      "menu_after": "mgcmenu",
+      "target_after": null,
+      "state_json_sha256": "80cb63a0379977efb03dfab24b0e2f3ad01a1b3e6cc418c727ba1ecb8354b533",
+      "png_sha256": "d3895e8da3451f7b80b9933974f885b20d81dabf6605b757c046e226d3294298"
+    },
+    {
+      "stem": "trust-category",
+      "keys": [
+        "down",
+        "down",
+        "down",
+        "down",
+        "down",
+        "down",
+        "down"
+      ],
+      "menu_before": "mgcmenu",
+      "menu_after": "mgcmenu",
+      "target_after": null,
+      "state_json_sha256": "a537a5cf7062a4d260c1670419757687e40b8a7c14519461b8e0470273e22dd3",
+      "png_sha256": "eac69d9bc9c6b8532358dc6c02dd61d6a25cbba5b6e0648583ae51f0efd0ede9"
+    },
+    {
+      "stem": "trust-root-list",
+      "keys": [
+        "enter"
+      ],
+      "menu_before": "mgcmenu",
+      "menu_after": "magic",
+      "target_after": null,
+      "state_json_sha256": "db2eabae33f9c4815618842f8f39d982c18fa7743f7dcfd602601fcc95d456bf",
+      "png_sha256": "d129ded2fcd7d32b2ba7a57d88984301acb662337c109519bb87c1dd17ae2a1d"
+    },
+    {
+      "stem": "select-root",
+      "keys": [
+        "enter"
+      ],
+      "menu_before": "magic",
+      "menu_after": "",
+      "target_after": "Readability",
+      "state_json_sha256": "4a8b5978e2167b77515a4b077f6e109ba2f73489506a9ee04ab13b3cbb220c4f",
+      "png_sha256": "b47fb6921b5b1437f4388e0cb06e71199601b22778d789267a39f5a5a133b0f8"
+    },
+    {
+      "stem": "cancel-root",
+      "keys": [
+        "escape"
+      ],
+      "menu_before": "",
+      "menu_after": "magic",
+      "target_after": null,
+      "state_json_sha256": "170f39969f3b19d8997c725ff4f1c2ea88453e1208f42c3eca524cfbb760529f",
+      "png_sha256": "c38834db066246eb355787ab75ca4c68e3ac6de60225d7203a963ebfe4a5a544"
+    },
+    {
+      "stem": "category-back",
+      "keys": [
+        "escape"
+      ],
+      "menu_before": "magic",
+      "menu_after": "mgcmenu",
+      "target_after": null,
+      "state_json_sha256": "632a085706387762cfad3b309685e2705e8852255c3dce9f022d8cc04086e1fd",
+      "png_sha256": "dd4ff80a5a1ee087e726c24e5562653bd9dc923a4071ab0a2cfba386e0a5d856"
+    },
+    {
+      "stem": "root-back",
+      "keys": [
+        "escape"
+      ],
+      "menu_before": "mgcmenu",
+      "menu_after": "menuwind",
+      "target_after": null,
+      "state_json_sha256": "8e1e16791e2294466d84d41d4360552bac68f0c3f2c2340973a3bfcf3d824b36",
+      "png_sha256": "6cb55f247fb0197c820cbe6dff43fd938368f533e4dbb22f4ab9018437a2c961"
+    },
+    {
+      "stem": "world-back",
+      "keys": [
+        "escape"
+      ],
+      "menu_before": "menuwind",
+      "menu_after": "",
+      "target_after": null,
+      "state_json_sha256": "3661cb9393d1dafee92e635ae38c0a6c4e4c8d95b78a5f14236aa78bcc3c75fb",
+      "png_sha256": "8dc9acde501016415546864da064a1560bd84aa2d17a0596c061a6002c217176"
+    },
+    {
+      "stem": "self-target",
+      "keys": [
+        "f1"
+      ],
+      "menu_before": "",
+      "menu_after": "",
+      "target_after": "Readability",
+      "state_json_sha256": "25a41cdb638285dc754e6a6ac69b7398bce30111fee35a5b00838a7a8c117d27",
+      "png_sha256": "311ef1098fb3856fb1e70f2049bbc0092853c927bfe034a8596d04fae08a387b"
+    },
+    {
+      "stem": "self-context",
+      "keys": [
+        "numpadenter"
+      ],
+      "menu_before": "",
+      "menu_after": "playermo",
+      "target_after": "Readability",
+      "state_json_sha256": "1ba6ed8acdd6bdb40f31cf48a1aaac3dcc24c084dec7e1b07d7dfd6c4d7fd543",
+      "png_sha256": "a1780edaa35a53933afec0937f04a76e75e7a006a5a7e872b7aa19c150771c6c"
+    },
+    {
+      "stem": "context-trust",
+      "keys": [
+        "down",
+        "down",
+        "down",
+        "enter"
+      ],
+      "menu_before": "playermo",
+      "menu_after": "magic",
+      "target_after": "Readability",
+      "state_json_sha256": "4bcf4c5407ef9f7b84466e4887a04750acd95c47daaa187d959787bb50886dac",
+      "png_sha256": "c51c5d16c2d21b9288dd9bc87700d34853ebfd1b10af16249640d66fded120f4"
+    },
+    {
+      "stem": "context-select",
+      "keys": [
+        "enter"
+      ],
+      "menu_before": "magic",
+      "menu_after": "",
+      "target_after": "Readability",
+      "state_json_sha256": "a175347097748de814eb7237b1ca35991af93a2459a7cc9f1a734bb64a94443f",
+      "png_sha256": "82f3fb735ce24a9dfb03375d45bbc43269fb041cfbe0eba6a26cf350e0eb80c7"
+    },
+    {
+      "stem": "summon-confirm",
+      "keys": [
+        "enter"
+      ],
+      "menu_before": "",
+      "menu_after": "playermo",
+      "target_after": "Readability",
+      "state_json_sha256": "cd1310361eebec1bb00fd0c38f3247363956f21db4feb2825d79f5c54551049a",
+      "png_sha256": "6659ac12faceaf37c7be793e2dc442748b0b9ce269aed38da235b477cc9981ed"
+    },
+    {
+      "stem": "summoning",
+      "keys": [],
+      "menu_before": "playermo",
+      "menu_after": "playermo",
+      "target_after": "Readability",
+      "state_json_sha256": "07bd16b76c66165cceab41f21ed1cc886944cb552f03a4beb72f4336b6582484",
+      "png_sha256": "94f2235d8598f33dc30218e020d4e8ce6deb124cdef6be3c3ca7c181a17b028e"
+    },
+    {
+      "stem": "summoned",
+      "keys": [],
+      "menu_before": "playermo",
+      "menu_after": "playermo",
+      "target_after": "Readability",
+      "state_json_sha256": "918dd6280cb67c1b75b0d61fec82a818a33ffa23c04955a5b2f79d6f0b1c6568",
+      "png_sha256": "07f292fab95729c0ff17662c49185ba194d5782b769fe4bcccea351a88b93294"
+    },
+    {
+      "stem": "context-close",
+      "keys": [
+        "escape"
+      ],
+      "menu_before": "playermo",
+      "menu_after": "",
+      "target_after": "Readability",
+      "state_json_sha256": "2da07e531da97cfb723cf5177f1be5a9b383df596d6bec9caea5d3766166d887",
+      "png_sha256": "bf3e423d729b9448ce4598c498a83a010c54b10363c1869507ade899c13cb10f"
+    },
+    {
+      "stem": "target-member",
+      "keys": [
+        "f2"
+      ],
+      "menu_before": "",
+      "menu_after": "",
+      "target_after": "Kupipi",
+      "state_json_sha256": "1ce57501acbc8a7ccb90a39a0c4dce51aba47f992364835eb6b75709a3e9c4fc",
+      "png_sha256": "16a1c75f03e29446c95f0f841ea7660f27c3f0fdbe8cbb0f3025bd8bd39ce95f"
+    },
+    {
+      "stem": "member-context",
+      "keys": [
+        "numpadenter"
+      ],
+      "menu_before": "",
+      "menu_after": "playermo",
+      "target_after": "Kupipi",
+      "state_json_sha256": "14955deb878ce43f94cfe6fceba28a23a62afcb6dbe9ba71528845455a77fda3",
+      "png_sha256": "f0f959742dac255635cfe4fd51726bae92fb6834f3fb69861c3529d2684424df"
+    },
+    {
+      "stem": "release-row",
+      "keys": [
+        "down",
+        "down",
+        "down",
+        "down"
+      ],
+      "menu_before": "playermo",
+      "menu_after": "playermo",
+      "target_after": "Kupipi",
+      "state_json_sha256": "dfe25d142cd249d7cbd7fcdf5f7847999fcfaead36c940d5998abe9d951dc935",
+      "png_sha256": "8bdfb04bb83223bb3c677599345b7835c12ed6f5bf335a534f75e05c606656d4"
+    },
+    {
+      "stem": "release-select",
+      "keys": [
+        "enter"
+      ],
+      "menu_before": "playermo",
+      "menu_after": "playermo",
+      "target_after": "Kupipi",
+      "state_json_sha256": "2f14acc3b6f08befa49649410affe08faca5fe1c61776f4abd743dc497cdd68d",
+      "png_sha256": "47d641c98182518e5cd20d5ed83dbd343c566cfe143269074e5707e6965b88f3"
+    },
+    {
+      "stem": "release-settled",
+      "keys": [],
+      "menu_before": "playermo",
+      "menu_after": "playermo",
+      "target_after": "Kupipi",
+      "state_json_sha256": "df83ce7fe7c1f95fd233e3a5b2e7cacd492403ff8c4d4dbb3a257556868e0414",
+      "png_sha256": "dc03f08d6b19b15cd1d86959727ae86ac935ebe4362027bc07f9665d7888945e"
+    },
+    {
+      "stem": "released",
+      "keys": [],
+      "menu_before": "playermo",
+      "menu_after": "playermo",
+      "target_after": null,
+      "state_json_sha256": "7ce49921272919c64a41d4625188652157486446c5d58315a820c0c6d52509ee",
+      "png_sha256": "57d353b7b49f7da7601f015c5b28048b145fe8f13632762e9ba9d50e76ccf2da"
+    },
+    {
+      "stem": "post-release-list",
+      "keys": [
+        "enter"
+      ],
+      "menu_before": "playermo",
+      "menu_after": "magic",
+      "target_after": null,
+      "state_json_sha256": "9a4cc289f9bc30ca5ad2913dc687c654fb9029ecaeb0b2d40342000347f68b3a",
+      "png_sha256": "3a7355201f7d07e6328a4634145febd6cf2ad8ab826bd9f37ee41ce2a5a514dd"
+    },
+    {
+      "stem": "post-release-context",
+      "keys": [
+        "escape"
+      ],
+      "menu_before": "magic",
+      "menu_after": "playermo",
+      "target_after": null,
+      "state_json_sha256": "7c5db78468b513bc4f88e85a26e74ae0b87ac8dc3f03c6592ddc9a1936452261",
+      "png_sha256": "0b22ec723750379014a306d7cf09fb1cd57545a0becacfa0e2d775663a2cd89f"
+    },
+    {
+      "stem": "post-release-world",
+      "keys": [
+        "escape"
+      ],
+      "menu_before": "playermo",
+      "menu_after": "",
+      "target_after": null,
+      "state_json_sha256": "f44e0d1609353f6dd77892e1a619b769646f117015a06c456bb9699c6177f71f",
+      "png_sha256": "8dc7d63f70110da67db4c54322f57b5e33a05f96983f18f95412ba97096b99f1"
+    },
+    {
+      "stem": "post-release-f2",
+      "keys": [
+        "f2"
+      ],
+      "menu_before": "",
+      "menu_after": "",
+      "target_after": null,
+      "state_json_sha256": "48496381a292f4983ac2c3967973df595c09798ae14db75c92cbe22a3f1cb3b4",
+      "png_sha256": "9fb35f0f79b559ffdf8a589cf8b3a832eddd46909f7bbb159da419a91a90ca19"
+    }
+  ],
+  "other_evidence_sha256": {
+    "identity.json": "bf6c7ea17145771f3e33b4bc56db2abd0069f944e95b5fc8e6cac28c8d7e0bc7",
+    "profile.json": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48",
+    "effective-settings.json": "c830c2e46f8a771486221ed97e710ad4f5ea8f54ff0c1a25003d0ecc45ec18d4",
+    "reservation.json": "2dfa1cd326b75ceb3318ba27f61dbfc1140c426c84c14f29f41644a149d1298c",
+    "probe.py": "d9e39a3b8024df218db5ee46ce5b899d2325992d906237a22e9b5e5cd8c705dc",
+    "actors.py": "dcbd7bd2ac7a990bc8e4f21779c24ca7f8f0a5fe3595b004e16c7add97304f3c",
+    "cleanup-verification.json": "f651b5a411ea1794946f5fd21a2135b1083efd3e1aea80145ba4484fcdffbd0b",
+    "summoned-actors.json": "06a75d97b79d4d7960600762305a3c9622dec3f94dc81177226c1ead315300f1",
+    "released-actors.json": "0feba90112f18d43635cd2906f74ddc267c4b7b1d6f0561818782e06a40b4bd1",
+    "final-actors.json": "b3db59fd052f21ce16ed7dcbd768fe0a8e1fc9922f68decf2c7a768175ea9dd0"
+  }
+}

@@ -473,7 +473,8 @@
     "docs/field-population-observations.json",
     "docs/feature-census-october-nations.json",
     "docs/feature-census-october-synthesis.json",
-    "docs/casting-time-positive-potion-observations.json"
+    "docs/casting-time-positive-potion-observations.json",
+    "docs/feature-census-october-trust.json"
   ],
   "discovery_registers": [
     "docs/feature-census-menu-data.json",
@@ -491,7 +492,8 @@
     "docs/creator-name-refusal-observations.json",
     "docs/feature-census-layout-extension.json",
     "docs/feature-census-layout-witnesses-t2.json",
-    "docs/spell-name-comparison.json"
+    "docs/spell-name-comparison.json",
+    "docs/feature-census-ability-names.json"
   ],
   "layout_witness_summary": {
     "sources": [
@@ -549,6 +551,7 @@
       "miss00",
       "missionm",
       "ok",
+      "playermo",
       "quest00",
       "quest01",
       "scanlist",
@@ -576,7 +579,6 @@
       "mnstorag",
       "mogcont",
       "myroom",
-      "playermo",
       "prty1",
       "ptc6yesn",
       "region",
@@ -609,7 +611,8 @@
       "casttime": "docs/casting-time-runtime-producer-observations.json",
       "cmbhlst": "docs/feature-census-october-synthesis.json",
       "cmbmenu": "docs/feature-census-october-synthesis.json",
-      "tskill1": "docs/feature-census-october-synthesis.json"
+      "tskill1": "docs/feature-census-october-synthesis.json",
+      "playermo": "docs/feature-census-october-trust.json"
     }
   },
   "gameplay_area_index": [
@@ -650,7 +653,9 @@
         "docs/feature-census-combat.json",
         "docs/feature-census-october-cure.json",
         "docs/feature-census-action-data.json",
-        "docs/feature-census-battle-messages.json"
+        "docs/feature-census-battle-messages.json",
+        "docs/feature-census-october-trust.json",
+        "docs/feature-census-ability-names.json"
       ],
       "example_open_gate": "Observe offensive casting, weapon skills and explicit disengagement."
     },
@@ -680,7 +685,8 @@
       "title": "Party and alliance play",
       "registers": [
         "docs/feature-census-social.json",
-        "docs/feature-census-combat.json"
+        "docs/feature-census-combat.json",
+        "docs/feature-census-october-trust.json"
       ],
       "example_open_gate": "Observe alliance creation, member actions, cooperative battle and distribution."
     },
