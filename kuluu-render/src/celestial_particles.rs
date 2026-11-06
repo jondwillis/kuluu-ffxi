@@ -233,8 +233,9 @@ fn track_celestial_bodies(
     );
 }
 
-// The celestial set draws in the sky pass, so its additive glows sum with the dome in gamma
-// (FfxiParticleMaterial::set_sky_layer). Re-applied when the set respawns or the dome changes.
+// The celestial set draws in the sky pass without fog, and its additive glows sum with the dome
+// in gamma (FfxiParticleMaterial::set_sky_layer). Re-applied when the set respawns or the dome
+// changes.
 fn mark_celestial_sky_layers(
     store: Res<CelestialParticles>,
     backdrop: Option<Res<crate::skybox::SkyBackdrop>>,

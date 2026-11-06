@@ -217,10 +217,12 @@ impl FfxiParticleMaterial {
         }
     }
 
-    /// Marks an additive element as drawn in the sky pass over `sky`, so it sums with the dome
-    /// in gamma as the reference's non-sRGB target does (sky_backdrop.wesl). Other blend modes
-    /// keep their linear output.
+    /// Marks an element as drawn in the sky pass over `sky`. The reference draws that pass with
+    /// fog disabled, whatever the element's own flag, so the far sun and moon keep their colour.
+    /// An additive element also sums with the dome in gamma, as the reference's non-sRGB target
+    /// does (sky_backdrop.wesl). Other blend modes keep their linear output.
     pub fn set_sky_layer(&mut self, sky: &crate::skybox::SkyBackdrop) {
+        self.data.params.y = ParticleFog::Off.selector();
         self.sky_layer = self.alpha_mode == AlphaMode::Add;
         self.sky = sky.clone();
     }
@@ -330,22 +332,23 @@ mod tests {
     use super::*;
 
     #[test]
-    fn only_additive_elements_take_the_sky_layer_blend() {
+    fn sky_layers_drop_fog_and_only_additive_ones_blend_in_gamma() {
         let sky = crate::skybox::SkyBackdrop {
             colors: [Vec4::splat(0.5); 8],
             ..default()
         };
-        let mut layer = |blend| {
+        let layer = |blend| {
             let mut material = FfxiParticleMaterial::new(
                 blend,
                 None,
-                ParticleFog::Off,
+                ParticleFog::Zone,
                 0.0,
                 false,
                 D3mDrawPath::MmbUntextured,
                 false,
             );
             material.set_sky_layer(&sky);
+            assert_eq!(material.data.params.y, FOG_OFF);
             (
                 FfxiParticleMaterialKey::from(&material).sky_layer,
                 material.sky,
