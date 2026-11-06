@@ -762,5 +762,79 @@
     "plugin_direction": "Implement the observed stage and blending through CombatVitalsPresentationPlugin and its renderer adapter. Retain one exclusive owner and explicit baseline/enhanced PluginGroup composition.",
     "cleanup": "Normal shutdown closed control but stalled teardown. SIGTERM ended sole-owned PID. Account timed out naturally. Guarded restore and all31 scope/watch comparison passed; all38 USER hashes equal. No server restart.",
     "original_texture_match": "Captured2048-byte BC1 level0 equals original DAT39542 ROM/119/51.DAT payload at0x202e55 exactly. Chunk0x202e00 +16-byte chunk header + body0x45. Independent mapping/proof artifacts/feature-census-o17-desk-proof/proof.json, SHA2568a2654591992af4bfd0ed47bf2823022057237c87aac75b6962752a7fdb5c79d."
+  },
+  "october_same_frame_sampling": {
+    "scope": "Same O17 frame 91380, draws 640/641/669. Desk refinement from existing captured geometry and pixels.",
+    "texture": "Original full 64x64 BC1 sheet, 2048 level-zero bytes; source hash 1ba4129246d7d9fcc4bbec65e4ce74431ac8358212b41a988c8beacad144b756.",
+    "effective_screen_rectangles": {
+      "hp": [
+        41,
+        56,
+        105,
+        62
+      ],
+      "mp": [
+        41,
+        66,
+        70.4400024,
+        72
+      ],
+      "low_tp": [
+        41,
+        76,
+        49.5760002,
+        82
+      ]
+    },
+    "coordinates": "These are effective projected screen edges, after the pinned renderer pixel-center adjustment. Evaluate each integer pixel at x+0.5,y+0.5. Preserve fractional width and center together.",
+    "uv_corners": [
+      [
+        0,
+        0.015625
+      ],
+      [
+        1,
+        0.015625
+      ],
+      [
+        0,
+        0.109375
+      ],
+      [
+        1,
+        0.109375
+      ]
+    ],
+    "partial_width": "The two captured partial fills compress the same full U0..1 range into its captured width. Do not crop U to the fill fraction.",
+    "measured_filters": "Draw log records MAG1 and MIN2. The identified pinned Metal sampler maps these to nearest magnification and linear minification.",
+    "level0_fit": "Bilinear sampling of decoded level0 at u*64-0.5,v*64-0.5 fits all selected MP and low-TP endpoints within one RGB code. HP 1:1 predictions do not distinguish nearest from linear.",
+    "lod_limits": "The diagnostic did not record MIP selection, LOD bias/clamps or texture mip count. A level0 fit for these 36 samples does not establish universal mip policy.",
+    "diagnostic": {
+      "pixel": [
+        55,
+        67
+      ],
+      "role": "mp",
+      "measured_after_RGB": [
+        169,
+        106,
+        61
+      ],
+      "measured_geometry_prediction_RGB": [
+        169,
+        106,
+        61
+      ],
+      "rounded_width_29_prediction_RGB": [
+        163,
+        106,
+        62
+      ],
+      "interpretation": "Width rounding is a numerical discriminator. Native extracted corners and full rerun must confirm the cause."
+    },
+    "acceptance": "Preserve the existing maximum two-code RGB error at every selected sample. Verify actual projected corners/UV before changing decoding or filter policy.",
+    "implementation_direction": "Keep any rounding adjustment local to the gauge feature. Preserve both fractional dimensions and center. General UI rounding, scales and mip behavior need their own evidence.",
+    "proof": "artifacts/o17-sampling-review/fixture.json",
+    "proof_sha256": "34dac1f7741a39cf0246af98bbc9fcf967a2212f052e52a96da5f388815f88c7"
   }
 }
