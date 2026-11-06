@@ -540,7 +540,7 @@
   ],
   "unverified": [
     "Manual Disengage and Switch Target activation. G6 logged disengage_requested=false. Only automatic target-defeat disengagement was observed.",
-    "Ranged attack, populated weapon skills, TP cost, chains, bursts and attack refusal branches.",
+    "Ranged attack, in-battle weapon skill target selection, successful execution, TP cost, chains, bursts and other attack refusals.",
     "Offensive and multi-target spells, multi-row sorting, cast refusal while recast is active, other interruption causes and native paired acceptance.",
     "Natural Trust unlock, multiple Trusts, combat AI, other party roles, pet commands, mounts and job-specific replacements.",
     "Party treasure pool, lot, pass, expiry, full inventory and party distribution. G6 awarded one solo seal.",
@@ -553,5 +553,6 @@
     "docs/casting-time-rendered-trials.json",
     "docs/casting-time-dense-render-observations.json"
   ],
+  "october_weapon_skill": {"source": "docs/feature-census-ability-names.json", "section": "october_fast_blade", "scope": "Populated Fast Blade at zero TP, out-of-battle menu and slash refusal, and return cursor."},
   "october_trust": "docs/feature-census-october-trust.json"
 }

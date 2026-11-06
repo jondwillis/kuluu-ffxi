@@ -701,7 +701,7 @@
         "docs/feature-census-october-status-timer.json",
         "docs/feature-census-status-ribbon-captures.json"
       ],
-      "example_open_gate": "Observe offensive casting, weapon skills and explicit disengagement."
+      "example_open_gate": "Observe offensive casting, in-battle weapon skill execution and explicit disengagement."
     },
     {
       "id": "progress",
