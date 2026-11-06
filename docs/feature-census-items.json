@@ -343,7 +343,7 @@
     "docs/key-item-character-isolation.json records native session-lifetime contracts. Match identity changes via a separate executable trial."
   ],
   "open": [
-    "Exercise a consumable from Items, including target selection, invalid target, quantity decrement, ineligible use and interruption.",
+    "Invalid and preselected targets, multi-count stacks, nonfinal row removal, field cooldown and dense gauge capture during successful healing.",
     "Observe actual discard and quantity/default confirmation, recycle recovery and expiration after a real session boundary.",
     "Check partial-stack merge, overflow, temporary bags, and granted bag access in matched indoor/outdoor states.",
     "Check manual reorder across pages and Escape with a picked item.",
@@ -367,5 +367,10 @@
       "id": "config.misc-3.style-lock"
     }
   ],
-  "october_followup": "docs/feature-census-october-potion.json"
+  "october_followup": "docs/feature-census-october-potion.json",
+  "october_reference": "O5 recorded target cancellation, one Potion consumed and HP rising from 12 to 34. O7 separately captured movement failure and full-HP refusal.",
+  "progress_evidence": [
+    "docs/casting-time-rendered-trials.json",
+    "docs/casting-time-dense-render-observations.json"
+  ]
 }

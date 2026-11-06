@@ -220,15 +220,15 @@
       }
     },
     "interpretation": [
-      "The creation names suggest race, face, hair, size, job, name, server, starting town and a pass-related surface. Their order, gating and purpose need runtime observation.",
-      "Eight numbered race resources and three nation resources count identifiers. Player option counts, sex variants and selectable combinations remain unresolved.",
+      "The original names nominated creation stages. O6 and O8 document the observed order and transitions for the selected Hume female fixture.",
+      "O6 records eight displayed race/sex entries. O8 records three selectable nations. Other combinations require separate trials.",
       "A deletion identifier and title-menu row justify a targeted observation of the confirmation flow. Recovery has no independently validated entry point in this register."
     ]
   },
   "unverified": [
     "Auth handshake or service screen, bad password, user agreement decline and reacceptance. Keep host launcher forms separate.",
-    "Create Character entry, race/sex eligibility, face, hair, size, job, name restrictions, proposed world, nation, pass-related fields, backtracking and preview.",
-    "Creation commit/cancel and resulting roster change. Existing-character world entry does not satisfy creation acceptance.",
+    "Alternative race, appearance and job paths, random naming, name validation, other worlds and a supplied Gold World Pass.",
+    "Confirm a starting nation, register the character and observe the resulting roster and spawn. O8 exercised cancellation before registration.",
     "Delete Character selection, confirmation text, refusal and cancel branches. Actual deletion and character recovery remain unwitnessed.",
     "Name collisions, inactive slots, entitlement limits, recovery service boundary, server disconnect and reconnect."
   ],
@@ -238,7 +238,10 @@
   ],
   "related": [
     "docs/feature-census-session.json",
-    "docs/reference-october-update.md"
+    "docs/reference-october-update.md",
+    "docs/feature-census-october-creator.json",
+    "docs/feature-census-october-nations.json"
   ],
-  "acceptance": "Use a dedicated approved fixture. Match visible fields, choice order, backtrack retention, confirmation, cancel and roster result independently. Destructive routes require specific ownership and authorization."
+  "acceptance": "Use a dedicated approved fixture. Match visible fields, choice order, backtrack retention, confirmation, cancel and roster result independently. Destructive routes require specific ownership and authorization.",
+  "october_reference": "Create Character reached the three nation previews. Escape returned to Race with the appearance retained. Exiting restored title focus to Create Character."
 }

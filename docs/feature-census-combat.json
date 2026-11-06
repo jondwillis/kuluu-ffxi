@@ -541,11 +541,16 @@
   "unverified": [
     "Manual Disengage and Switch Target activation. G6 logged disengage_requested=false. Only automatic target-defeat disengagement was observed.",
     "Ranged attack, populated weapon skills, TP cost, chains, bursts and attack refusal branches.",
-    "Populated spell lists, targeting, cast start, interruption, resolution, authoritative MP changes, recast and failure.",
+    "Offensive and multi-target spells, multi-row sorting, nonzero recast countdown, other interruption causes and native paired acceptance.",
     "Trust unlock, summon, active-party changes, dismissal, pet controls, mounts and job-specific replacements.",
     "Party treasure pool, lot, pass, expiry, full inventory and party distribution. G6 awarded one solo seal.",
     "Exact timing, camera, animation and effects remain separate gates."
   ],
   "acceptance": "Require exact semantic labels, selection, destination, target identity and authoritative state within a matched fixture. Retain G6/G10 scoped tolerances. Treat random drops as inputs.",
-  "october_followup": "docs/feature-census-october-cure.json"
+  "october_followup": "docs/feature-census-october-cure.json",
+  "october_reference": "WHM1 selected Cure, cancelled its self target and returned to Cure. A completed self-cast spent eight MP. Movement interrupted a separate cast without spending MP.",
+  "progress_evidence": [
+    "docs/casting-time-rendered-trials.json",
+    "docs/casting-time-dense-render-observations.json"
+  ]
 }
