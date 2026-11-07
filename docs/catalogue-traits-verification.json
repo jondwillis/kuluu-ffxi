@@ -1,0 +1,722 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.28.2",
+  "parent": "kuluu-next-zdd.29.28",
+  "status": "Functional checks passed. Full rendered acceptance FAILED. The task remains in progress.",
+  "scope": "October MNK1 Martial Arts membership, read-only confirmation, cancellation, and bounded saved-frame measurements. Production source was unchanged.",
+  "acceptance_summary": {
+    "membership_name_help_and_cancel": "PASS",
+    "one_visible_confirmation_notice": "PASS; internal toast push-count is unobserved.",
+    "postarm_game_action_guards": "PASS",
+    "pane_edges": "PASS within 2 logical pixels.",
+    "matching_ink_proxy": "PASS within 1 logical pixel where measured.",
+    "semantic_font_baselines": "UNMEASURED",
+    "category_side_Abilities_heading": "MISSING; full rendered acceptance FAILS.",
+    "notice_after_cancel": "Timing unmatched; not classified as a native failure.",
+    "remaining_issue": "kuluu-next-zdd.29.28.2.1 remains open; source qualification was requested."
+  },
+  "reference": {
+    "applicability": {
+      "path": "artifacts/catalogue-traits-20261107/reference-applicability.json",
+      "sha256": "c5d24bc22c326b9753ecd4bcf69cbd89ca22f339794d01955e73ab91ef02be67"
+    },
+    "semantic_document": {
+      "path": "docs/job-trait-provider-observations.json",
+      "sha256": "4704144928407f3ad9918257a875e0f840bf613758200324f78304b397ac8670"
+    },
+    "seals": {
+      "total": 36,
+      "positive_trial_files": 30,
+      "source_research_files": 6,
+      "basis": "Root independently reverified the 36 seals. The reviewed record keeps the 30 trial references separate from 6 source/research references."
+    },
+    "identity": {
+      "game_version": "30261006_0",
+      "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+      "original_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "stock_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55"
+    },
+    "scenario": "Readability1003/character6,GM0,unlockedMonk1,subjob0,Northern San d\u2019Oria231,HP34,MP0,TP0,idle/no target. Stock October executable, baseline36 getter values, original fonts, empty DAT/texture overlays, no autoload, required control adapter,1280x720,fps divisor2,muted.",
+    "key_frames": {
+      "03-traits": {
+        "png": {
+          "path": "artifacts/job-trait-provider-20261106/live-reference-v4/03-traits.png",
+          "sha256": "a66776938857aea76744f512c61e239ba2f7b073c1145dc545e9bbe629057c04"
+        },
+        "state_chat_provider": {
+          "path": "artifacts/job-trait-provider-20261106/live-reference-v4/03-traits.json",
+          "sha256": "21fa79e989f89e60034d75ad12ff4e1f265261273212c23984c596c906d4f8c7"
+        }
+      },
+      "04-confirm": {
+        "png": {
+          "path": "artifacts/job-trait-provider-20261106/live-reference-v4/04-confirm.png",
+          "sha256": "c3989703ccca4236ed221b85c44a01881b0fcf0748561a1628566c44be015295"
+        },
+        "state_chat_provider": {
+          "path": "artifacts/job-trait-provider-20261106/live-reference-v4/04-confirm.json",
+          "sha256": "787e801aa9e4e111f20c2ba1fd9682e58d3bb1d8f83bdfc86341c3db413026f9"
+        }
+      },
+      "06-category-return": {
+        "png": {
+          "path": "artifacts/job-trait-provider-20261106/live-reference-v4/06-category-return.png",
+          "sha256": "47030eebf08c428467dec6d5f27919cef7cfabef6b65f60fde1f6e74aff77ece"
+        },
+        "state_chat_provider": {
+          "path": "artifacts/job-trait-provider-20261106/live-reference-v4/06-category-return.json",
+          "sha256": "7d0156e032424374d71b6ed794b6f4749680d7fec183b0cebbf83e19d713270d"
+        }
+      }
+    },
+    "timing_limit": "Monotonic timestamps document observation order and cleanup. No startup duration, animation cadence or response-time acceptance is claimed."
+  },
+  "native_identity": {
+    "provenance": {
+      "path": "artifacts/catalogue-traits-20261107/native-v1/provenance.json",
+      "sha256": "ccc1aa99dc79da41de592de03e40442de959a71c5407e8848434974840f1e01a"
+    },
+    "approved_plan": {
+      "path": "artifacts/catalogue-traits-20261107/plan.root-reviewed.json",
+      "sha256": "50f05e758a35853763d1e85622acb7555ace9b51d8905f8cc787a7384ffcf2a2"
+    },
+    "source_equivalence": {
+      "path": "artifacts/catalogue-traits-20261107/source-equivalence.json",
+      "sha256": "bf1b603b31c89e344cae3cbd57e59ff8fe562d9de70d190474fa7d8768e2f8dd"
+    },
+    "source_manifest": {
+      "path": "artifacts/world-confirm-32-3-1/native-candidate-plan/source-checkpoint-v3.json",
+      "sha256": "7502e7ba0a260a27324e0be91018e9f390a71aa639b37549c67935d511f11f7e"
+    },
+    "build_identity": {
+      "path": "artifacts/world-confirm-32-3-1/native-candidate-plan/build-identity-v3.json",
+      "sha256": "01cc59f359f6dafb7538e876c66cab2164151efd50ea7ae4a5945b8bfef527c3"
+    },
+    "binary_sha256": "aadd29889c418649b659a653c51264b727d2cf1e4611b76af306ae12f3d9d096",
+    "source_root": "/tmp/kuluu-world-keyboard-32-3",
+    "committed_base": "2c69fb7726a1bd14c5199bd7063c336fe41d0b62",
+    "protocol_version": 62,
+    "reuse": "Existing aadd binary; no compilation or production change for this verification.",
+    "settings": {
+      "record": {
+        "path": "artifacts/catalogue-traits-20261107/native-v1/settings-after.json",
+        "sha256": "c91e2c55aef5b842ca0a528811cb2ca56235d332f8c6a9663a4003df0422b7dc"
+      },
+      "graphics": "Minimum",
+      "fps_cap": 30,
+      "logical_window": [
+        1280,
+        720
+      ],
+      "capture_pixels": [
+        2560,
+        1440
+      ],
+      "keybinds": "Standard without overrides.",
+      "audio": "Muted; native bgm and sfx mute flags are true.",
+      "menu_profile": "baseline",
+      "isolation": "Fresh private game, HOME, and38 USER files. Foreign clients were preserved."
+    }
+  },
+  "fixture": {
+    "record": {
+      "path": "artifacts/catalogue-traits-20261107/native-v1/fixture.json",
+      "sha256": "7be5202aac53febb19cf01d6cbff05a5a39a17a00263e2506ae7975de45db835"
+    },
+    "account_id": 1003,
+    "character_id": 6,
+    "name": "Readability",
+    "job": "MNK1, subjob 0, GM0.",
+    "zone_id": 231,
+    "initial_hp": 34,
+    "mp": 0,
+    "tp": 0,
+    "intentional_changes": [
+      "UPDATE char_stats.mjob from1 to 2.",
+      "Remove only the main equip association: equip slot 0, inventory slot 5, container 0, Onion Sword 16534."
+    ],
+    "preserved": "No char_jobs, char_spells, item metadata, level, EXP, HP, MP, GM or progression fixture changes.",
+    "safety": "Trigger/FK checks and an exact predicted one-cell/one-row delta. Keyed restoration never deletes or replaces chars."
+  },
+  "functional_results": {
+    "result_record": {
+      "path": "artifacts/catalogue-traits-20261107/native-v1/result.json",
+      "sha256": "6710572b456e51a256e37e62b340034050a22386a342d149b9e052ce5c7694a2"
+    },
+    "review_basis": "Root inspected all 12 fresh result frames in order. Rendered observations remain separate from harness context checks.",
+    "membership": {
+      "received_raw_traits": [
+        23
+      ],
+      "qualified_mapping": "1536 +23 =1559",
+      "command_ordinal": 1559,
+      "visible_name": "Martial Arts",
+      "help": "Increases speed of hand-to-hand attacks.",
+      "basis": "Received membership plus the qualified namespace mapping and inspected row. No direct catalogue row-ID query is claimed."
+    },
+    "list": "One selected Martial Arts row, pointer, green icon, retained Job Traits category, and no TP/recast strip.",
+    "confirmation": {
+      "exact_message": "Job traits are always active.",
+      "visible_new_notice_count": 1,
+      "focus_retained": true,
+      "target_prompt_opened": false,
+      "internal_push_count": "Unobserved; current readback does not expose it."
+    },
+    "cancel_destinations": [
+      "Job Traits; View bonuses and other traits of current jobs.",
+      "Commands on Abilities.",
+      "World with no target."
+    ],
+    "input_result_pairs": [
+      {
+        "index": 0,
+        "key": "-",
+        "input_frame": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/frame-00-01.png",
+          "sha256": "8112489605d6cc152f1e54bad6470c9bab6171cc3b0151ef0a278fd17032a31a"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/frame-01-02.png",
+          "sha256": "517c59319c4587089799e5386979dd53e6eeecb7c42efd7c79a8aaadde0b16d0"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/observation-00.json",
+          "sha256": "7e7956a3774eab65152084199d879c7d959938e06b1064722453100c34f3d28d"
+        },
+        "functional_result": "Commands Status",
+        "review": "Root inspected this fresh frame in sequence; functional checks passed. Full rendered acceptance remains failed.",
+        "hp": 34,
+        "mp": 0,
+        "tp": 0
+      },
+      {
+        "index": 1,
+        "key": "Down",
+        "input_frame": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/frame-01-02.png",
+          "sha256": "517c59319c4587089799e5386979dd53e6eeecb7c42efd7c79a8aaadde0b16d0"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/frame-02-03.png",
+          "sha256": "dedeee5dec420617db25d711d4c65afb8db1ba02b9c02abf40d268d1f5c13276"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/observation-01.json",
+          "sha256": "be6a43a4fbd2782b7ba768b2d19b8a220f40e3d545ae787f8068dfe682275c43"
+        },
+        "functional_result": "Equipment",
+        "review": "Root inspected this fresh frame in sequence; functional checks passed. Full rendered acceptance remains failed.",
+        "hp": 34,
+        "mp": 0,
+        "tp": 0
+      },
+      {
+        "index": 2,
+        "key": "Down",
+        "input_frame": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/frame-02-03.png",
+          "sha256": "dedeee5dec420617db25d711d4c65afb8db1ba02b9c02abf40d268d1f5c13276"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/frame-03-04.png",
+          "sha256": "8771f5b1bf81fc27b3d0ae037519c56c81ad33243e0034d4fb061bd8193dd546"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/observation-02.json",
+          "sha256": "041eaa94680e7ba3725feace62dc01e306cbe7e176a10103763eb96201ac3003"
+        },
+        "functional_result": "Magic",
+        "review": "Root inspected this fresh frame in sequence; functional checks passed. Full rendered acceptance remains failed.",
+        "hp": 34,
+        "mp": 0,
+        "tp": 0
+      },
+      {
+        "index": 3,
+        "key": "Down",
+        "input_frame": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/frame-03-04.png",
+          "sha256": "8771f5b1bf81fc27b3d0ae037519c56c81ad33243e0034d4fb061bd8193dd546"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/frame-04-05.png",
+          "sha256": "f07d81e8f211869831b3c1863fffd8e4c1c7d73981bc5076301d208587dbc7f1"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/observation-03.json",
+          "sha256": "567ac2de3c8bce8a53fce404988300aabf232ab587eeb9be1966ee402331027a"
+        },
+        "functional_result": "Items",
+        "review": "Root inspected this fresh frame in sequence; functional checks passed. Full rendered acceptance remains failed.",
+        "hp": 34,
+        "mp": 0,
+        "tp": 0
+      },
+      {
+        "index": 4,
+        "key": "Down",
+        "input_frame": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/frame-04-05.png",
+          "sha256": "f07d81e8f211869831b3c1863fffd8e4c1c7d73981bc5076301d208587dbc7f1"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/frame-05-06.png",
+          "sha256": "2cfe0d7fb4baf4168b3403b30bddf1f2757dbb0133acf39b52966760ff7a4234"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/observation-04.json",
+          "sha256": "cfb687f351cf946aab10bc50bddeb7bb11a4d2bb00da9e4463498aa54986894e"
+        },
+        "functional_result": "Synthesis",
+        "review": "Root inspected this fresh frame in sequence; functional checks passed. Full rendered acceptance remains failed.",
+        "hp": 34,
+        "mp": 0,
+        "tp": 0
+      },
+      {
+        "index": 5,
+        "key": "Down",
+        "input_frame": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/frame-05-06.png",
+          "sha256": "2cfe0d7fb4baf4168b3403b30bddf1f2757dbb0133acf39b52966760ff7a4234"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/frame-06-07.png",
+          "sha256": "1cb4bf5a3fe18785a4b85298c6af82e3af5ca3839a4b22c2451c179bc670b48a"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/observation-05.json",
+          "sha256": "fd1087a943ba6b2309ea6fed2f443d83f876ee27b6e92f87af741d1b5dac7194"
+        },
+        "functional_result": "Abilities",
+        "review": "Root inspected this fresh frame in sequence; functional checks passed. Full rendered acceptance remains failed.",
+        "hp": 34,
+        "mp": 0,
+        "tp": 0
+      },
+      {
+        "index": 6,
+        "key": "Enter",
+        "input_frame": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/frame-06-07.png",
+          "sha256": "1cb4bf5a3fe18785a4b85298c6af82e3af5ca3839a4b22c2451c179bc670b48a"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/frame-07-08.png",
+          "sha256": "61f0816605599a3c9c8863611596a95eb5ff8ed9ba05140b36f2907d318d2b1e"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/observation-06.json",
+          "sha256": "15acb7310804643d57e795a6b2d6d6e1ca2cd231496f57aa49f69650b8096429"
+        },
+        "functional_result": "Six Abilities categories; Job Traits selected.",
+        "review": "Root inspected this fresh frame in sequence; functional checks passed. Full rendered acceptance remains failed.",
+        "hp": 34,
+        "mp": 0,
+        "tp": 0
+      },
+      {
+        "index": 7,
+        "key": "Enter",
+        "input_frame": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/frame-07-08.png",
+          "sha256": "61f0816605599a3c9c8863611596a95eb5ff8ed9ba05140b36f2907d318d2b1e"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/frame-08-09.png",
+          "sha256": "057eaa17ea811ce4f5b102fee9f4619d44c3062cf765f51e54be800705ca2d21"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/observation-07.json",
+          "sha256": "353a8d43dc34690150321f28ae812345a20a28be64f099d1b68e1d8f426928fb"
+        },
+        "functional_result": "Sole Martial Arts row; exact help; no counter; category retained.",
+        "review": "Root inspected this fresh frame in sequence; functional checks passed. Full rendered acceptance remains failed.",
+        "hp": 34,
+        "mp": 0,
+        "tp": 0
+      },
+      {
+        "index": 8,
+        "key": "Enter",
+        "input_frame": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/frame-08-09.png",
+          "sha256": "057eaa17ea811ce4f5b102fee9f4619d44c3062cf765f51e54be800705ca2d21"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/frame-09-10.png",
+          "sha256": "8853874a2896741539f10da83badf9e34f7dfca61ef707d4c3b40bc463f505ca"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/observation-08.json",
+          "sha256": "a58587b33285555947d8d04192aed5eb21e4c6e72ba5607c3371c07470ecd087"
+        },
+        "functional_result": "Read-only confirmation; one visible exact notice; Martial Arts retained.",
+        "review": "Root inspected this fresh frame in sequence; functional checks passed. Full rendered acceptance remains failed.",
+        "hp": 34,
+        "mp": 0,
+        "tp": 0
+      },
+      {
+        "index": 9,
+        "key": "Escape",
+        "input_frame": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/frame-09-10.png",
+          "sha256": "8853874a2896741539f10da83badf9e34f7dfca61ef707d4c3b40bc463f505ca"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/frame-10-11.png",
+          "sha256": "cc57b6cf581d25ad421733205a44c5816836e6818bd44b8544779ffa8156ee46"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/observation-09.json",
+          "sha256": "054115376d614668da46ed73ef7646f1a3d514ff702a782066753d46a048cf70"
+        },
+        "functional_result": "Job Traits selected with expected category help.",
+        "review": "Root inspected this fresh frame in sequence; functional checks passed. Full rendered acceptance remains failed.",
+        "hp": 34,
+        "mp": 0,
+        "tp": 0
+      },
+      {
+        "index": 10,
+        "key": "Escape",
+        "input_frame": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/frame-10-11.png",
+          "sha256": "cc57b6cf581d25ad421733205a44c5816836e6818bd44b8544779ffa8156ee46"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/frame-11-12.png",
+          "sha256": "b9e1ce78f3913b6c02d5bb0eb26fbf2822aa43330c0f97d676956b6cdfd4a44c"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/observation-10.json",
+          "sha256": "709b4e12c7e049eae7e9187a27fc80808a795f6207b05cbd949969e189b25358"
+        },
+        "functional_result": "Commands Abilities selected.",
+        "review": "Root inspected this fresh frame in sequence; functional checks passed. Full rendered acceptance remains failed.",
+        "hp": 34,
+        "mp": 0,
+        "tp": 0
+      },
+      {
+        "index": 11,
+        "key": "Escape",
+        "input_frame": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/frame-11-12.png",
+          "sha256": "b9e1ce78f3913b6c02d5bb0eb26fbf2822aa43330c0f97d676956b6cdfd4a44c"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/frame-12-13.png",
+          "sha256": "ec646c153fc6316c4bf16b2259092540ef78a8bb8911b2f339ca2afc49d30fdf"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/observation-11.json",
+          "sha256": "b0a7e789734000c5059e72bc2d9e8e1adb3c944765a1507fe4457747a6f2e17b"
+        },
+        "functional_result": "World with no target.",
+        "review": "Root inspected this fresh frame in sequence; functional checks passed. Full rendered acceptance remains failed.",
+        "hp": 34,
+        "mp": 0,
+        "tp": 0
+      }
+    ]
+  },
+  "measurements": {
+    "record": {
+      "path": "artifacts/catalogue-traits-20261107/native-measurement-v1/measurements.json",
+      "sha256": "fda341fc325e802dabc2a1ca6e55f9456ce09febad07cd08358ecca003145cdd"
+    },
+    "header_gap": {
+      "path": "artifacts/catalogue-traits-20261107/native-measurement-v1/header-gap.json",
+      "sha256": "81e6ae3fe97f0f14e6e6ad814bdafceee157413e7bc10e70e8cdab87479f7b34"
+    },
+    "script": {
+      "path": "artifacts/catalogue-traits-20261107/native-measurement-v1/measure.py",
+      "sha256": "cf62b865161f17ebb35e8df6b71af73d2ea9226823cb05438de410db7d39d3c4"
+    },
+    "normalization": {
+      "input": [
+        2560,
+        1440
+      ],
+      "output": [
+        1280,
+        720
+      ],
+      "filter": "Pillow BOX, average each aligned2x2 block; no registration or coordinate shift.",
+      "uncertainty": "Filtering changes antialias thresholds. Native physical coordinates retain0.5logical-pixel granularity; normalized ink thresholds may vary1pixel. Pane probes are checked independently of text."
+    },
+    "tolerances": {
+      "pane_edges_logical_px": 2,
+      "semantic_text_baselines_logical_px": 1
+    },
+    "list_before_confirm": {
+      "actual": [
+        16,
+        504,
+        198,
+        704
+      ],
+      "expected": [
+        16,
+        504,
+        198,
+        704
+      ],
+      "edge_delta": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "within2": true
+    },
+    "list_after_confirm": {
+      "actual": [
+        16,
+        479,
+        198,
+        679
+      ],
+      "expected": [
+        16,
+        480,
+        198,
+        680
+      ],
+      "edge_delta": [
+        0,
+        -1,
+        0,
+        -1
+      ],
+      "within2": true
+    },
+    "category": {
+      "actual": [
+        1152,
+        48,
+        1264,
+        154
+      ],
+      "expected": [
+        1152,
+        48,
+        1264,
+        154
+      ],
+      "size": [
+        112,
+        106
+      ],
+      "edge_delta": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "ink_proxy": {
+      "title_and_help_core144_delta": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "confirmed_trait_core144_delta": [
+        0,
+        -1,
+        0,
+        -1
+      ],
+      "notice_core144_delta": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "scope": "Within1 logical pixel as an ink proxy only. These bounds do not identify semantic font baselines."
+    },
+    "semantic_font_baselines": "UNMEASURED. Neither screenshot directly identifies the semantic font baseline; ink bounds and same-glyph registration are reported separately.",
+    "discarded_probe": "The background-sensitive absolute hue probe mislocated the dim category top. The record preserves it beside the symmetric-edge method.",
+    "missing_heading": {
+      "issue": "kuluu-next-zdd.29.28.2.1",
+      "status": "open",
+      "finding": "Missing category-side Abilities heading in all3 native frames. Main top-left Abilities title is present and is a different role.",
+      "verdict": "Concrete missing visible role; keep full matched-render acceptance open. Pane geometry and measured title/help/row ink results remain separately valid.",
+      "role": "Category-side Abilities heading. The separate top-left toolbar title is present.",
+      "affected_frames": [
+        {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/frame-08-09.png",
+          "sha256": "057eaa17ea811ce4f5b102fee9f4619d44c3062cf765f51e54be800705ca2d21"
+        },
+        {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/frame-09-10.png",
+          "sha256": "8853874a2896741539f10da83badf9e34f7dfca61ef707d4c3b40bc463f505ca"
+        },
+        {
+          "path": "artifacts/catalogue-traits-20261107/native-v1/frame-10-11.png",
+          "sha256": "cc57b6cf581d25ad421733205a44c5816836e6818bd44b8544779ffa8156ee46"
+        }
+      ],
+      "source_gate": "Literal role, source, font/material and exact origin require the requested recorded contract before corrective implementation."
+    },
+    "notice_return": {
+      "elapsed_seconds_after_confirmation": 33.942553207976744,
+      "visible": false,
+      "classification": "UNMATCHED timing. Original06 retains the notice, but the native return frame was 33.94 seconds later.",
+      "limit": "No notice lifetime parity or native decay defect is established."
+    }
+  },
+  "invariants": {
+    "baseline": {
+      "path": "artifacts/catalogue-traits-20261107/native-v1/baseline-armed.json",
+      "sha256": "addf836bf6523ad71e4dcdbb8aad3a238fdf5144b017a3b8f0fa9b2ef5f8b3e5"
+    },
+    "checked_saved_query_responses": 60,
+    "checked_resource_records": 48,
+    "self_char_id": 6,
+    "zone_id": 231,
+    "zone_generation": 2,
+    "published_position": {
+      "x": -17.57699966430664,
+      "y": 82.55899810791016,
+      "z": -0.19900000095367432
+    },
+    "published_heading": 164,
+    "stationarity": "Position, heading and zone generation exactly match the armed native baseline. No cross-client coordinate or heading conversion is inferred.",
+    "mp": 0,
+    "tp": 0,
+    "target": "None throughout checked observations.",
+    "server_status": "Idle 0 during the guarded route. No setup dialogue was acknowledged.",
+    "hp_by_action": [
+      34,
+      34,
+      34,
+      34,
+      34,
+      34,
+      34,
+      34,
+      34,
+      34,
+      34,
+      34
+    ],
+    "hp_scope": "Positive HP; idle regeneration was permitted and recorded.",
+    "query_origins": {
+      "target": "ecs_target",
+      "input_mode": "ecs_input_mode",
+      "scene": "published_scene_snapshot"
+    },
+    "readback_limit": "Queued world_input is not a frame/packet barrier. It reports mode kind, not catalogue rows. Every physical key required a fresh Root frame ACK."
+  },
+  "zero_actions": {
+    "client_log": {
+      "path": "artifacts/catalogue-traits-20261107/native-v1/client.log",
+      "sha256": "7bc1b2db91b8ac51eff098d5bcaa312348614d649139c0be7b02f0f146109ba3"
+    },
+    "events": {
+      "path": "artifacts/catalogue-traits-20261107/native-v1/events.json",
+      "sha256": "e4af049a8408926e1c9cebc3e522ddd3dd3414756acf76fed39b3be509949a1b"
+    },
+    "startup": {
+      "kind": "SendResRdy",
+      "opcode": 26,
+      "action_id": 20,
+      "self_id": 6,
+      "act_index": 1024,
+      "line": "2026-11-07T23:21:33.890968Z DEBUG c2s_action: sent 0x01A ACTION opcode=26 action_id=20 kind=SendResRdy unique_no=6 act_index=1024"
+    },
+    "postarm_c2s_action_lines": 0,
+    "postarm_self_game_action_events": 0,
+    "basis": "Enabled action logs and selected self action/cast/fishing events were guarded after arming.",
+    "limit": "Not a complete packet capture or a zero-network-traffic claim. No-staged-packet metadata is not action evidence."
+  },
+  "cleanup": {
+    "record": {
+      "path": "artifacts/catalogue-traits-20261107/native-v1/cleanup.json",
+      "sha256": "8ccdf709dff074f796001c38517a835984d83818cb0ba65eb61d2d986e139d89"
+    },
+    "exit": {
+      "path": "artifacts/catalogue-traits-20261107/native-v1/exit.json",
+      "sha256": "dfed529b1ae847665359747b2fcb674023fd68e180fbbedd8ce435e93a8f2830"
+    },
+    "shutdown": {
+      "path": "artifacts/catalogue-traits-20261107/native-v1/shutdown-path.json",
+      "sha256": "e4c85c03e626364b76c1373c72756fd61b05b2bb95ed7df66a4552327beaf90e"
+    },
+    "pid": 61274,
+    "normal_exit_code": 0,
+    "exact_pid_absent": true,
+    "account_offline": true,
+    "offline_wait_seconds": 120,
+    "database_scopes": 31,
+    "database_before_equals_restored": true,
+    "private_USER_files": 38,
+    "USER_before_equals_restored": true,
+    "USER_fields": [
+      "sha256",
+      "size",
+      "mode",
+      "atime_ns",
+      "mtime_ns"
+    ],
+    "errors": [],
+    "records": {
+      "all-character-before": {
+        "path": "artifacts/catalogue-traits-20261107/native-v1/all-character-before.json",
+        "sha256": "9cccbd648cb6d2795d8d2287a98278b43fac40cfab77edcd240ed9779e4edc81"
+      },
+      "all-character-after": {
+        "path": "artifacts/catalogue-traits-20261107/native-v1/all-character-after.json",
+        "sha256": "6c5b2b393fca59d019b7b95dea1193b794e2c6676cb7bf2fa2022c9740b7ddf3"
+      },
+      "all-character-restored": {
+        "path": "artifacts/catalogue-traits-20261107/native-v1/all-character-restored.json",
+        "sha256": "ebb78dfdf5ec4f66b9efcd6b8dd22a9b409d5a18e810334ec0f7145f543eab90"
+      },
+      "user-before": {
+        "path": "artifacts/catalogue-traits-20261107/native-v1/user-before.json",
+        "sha256": "79bb124f54ba9b0b14e94db6a45767c0563710345a580d35ceab8cd4420fd2be"
+      },
+      "user-after": {
+        "path": "artifacts/catalogue-traits-20261107/native-v1/user-after.json",
+        "sha256": "d7a3b6039af5716e248c07f35b57f56666590ce74dafb4d5725f25bca664eaae"
+      },
+      "user-restored": {
+        "path": "artifacts/catalogue-traits-20261107/native-v1/user-restored.json",
+        "sha256": "79bb124f54ba9b0b14e94db6a45767c0563710345a580d35ceab8cd4420fd2be"
+      },
+      "sys-after": {
+        "path": "artifacts/catalogue-traits-20261107/native-v1/sys-after.json",
+        "sha256": "38e0b9de817f645c4bec37c0d4a3e58baecccb040f5718dc069a72c7385a0bed"
+      },
+      "settings-after": {
+        "path": "artifacts/catalogue-traits-20261107/native-v1/settings-after.json",
+        "sha256": "c91e2c55aef5b842ca0a528811cb2ca56235d332f8c6a9663a4003df0422b7dc"
+      }
+    },
+    "ordering": "All after snapshots preceded restoration. chars UPDATE-only and read-only watch/effect safeguards were retained."
+  },
+  "limits": [
+    "Full rendered acceptance fails until the missing category-side heading is qualified, corrected and rechecked.",
+    "Semantic font baselines remain unmeasured despite matching ink bounds.",
+    "No timing, animation cadence, notice lifetime or full-world pixel equivalence claim.",
+    "No broader Traits eligibility/order, other jobs, casts, admission, Blue, paging or complete catalogue parity.",
+    "No internal toast push-count or new diagnostic implementation.",
+    "Tasks 29.28.2 and 29.28 and parent29 remain open outside the bounded functional checks."
+  ],
+  "document_checks": {
+    "input_result_pairs": 12,
+    "restoration": "Saved 31 DB scopes and 38 USER records were independently compared for exact equality.",
+    "author_operations": "Only this new document was written. No artifacts, production source, Beads, index, commit or runtime operations.",
+    "postarm_self_action_events_independently_checked": 0
+  },
+  "followup": {
+    "heading_specification": "docs/catalogue-category-heading-observations.json",
+    "heading_child": "kuluu-next-zdd.29.28.2.1",
+    "state": "Source qualification completed after this captured trial. Correction and a fresh rendered check remain required. This document preserves the failed native-v1 before-state."
+  }
+}
