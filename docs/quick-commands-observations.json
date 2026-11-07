@@ -16,6 +16,53 @@
     "Magic": "Use magic. Press right directional button to list spells and songs by type.",
     "Items": "Use an item."
   },
+  "header_contract": {
+    "draw_ranges_inclusive": {
+      "Chat_help": [
+        730,
+        800
+      ],
+      "Chat_title": [
+        815,
+        822
+      ],
+      "Magic_help": [
+        730,
+        804
+      ],
+      "Magic_title": [
+        819,
+        826
+      ]
+    },
+    "origins_logical": {
+      "help": [
+        136,
+        24
+      ],
+      "title": [
+        20,
+        24
+      ]
+    },
+    "clip_xywh": {
+      "help": [
+        136,
+        0,
+        1008,
+        720
+      ],
+      "title": [
+        20,
+        0,
+        104,
+        720
+      ]
+    },
+    "glyphs": "Both titles and both help strings match every 16x16 quad and ASCII cell, including spaces. Successive origins follow the 95-entry proportional advance table in docs/catalogue-ordinary-font-observations.json. Comparison covers the characters in these strings.",
+    "material": "All sampled corners are 80808080. Use MODULATE2X color and alpha, GREATER 0, ONE/ONE ADD, nearest magnification and linear minification. Logical origins precede the raster half-pixel offset.",
+    "reuse": "Use the ordinary prepared glyphs in MenuHelpBar for Commands and the selected row help."
+  },
   "geometry": "Logical half-open panel [16,592,128,680) touches the chat top at y=680 in the retained draw. Five rows advance 16 pixels. Selected Chat button foreground [36,596,124,611). Ordinary Magic button [37,613,125,628). Chat selection pointer [5,595,37,615). Right indicator visible on Chat and Magic only. Reopen with log hidden shifts the panel downward.",
   "asset_bindings": "Draws 856\u2013864 use the selected-theme newtex/hfr1/vfr1/corner. Body payload matches theme file 14; some frame payloads also occur in other themes. Draws 865\u2013944 use file 39542 menu/buttonto for buttons, font/font for authored labels, menu/keytop for right indicators. Draw 945 uses 39542 anc/anc for the selection pointer. Texture upload hashes and matching candidates in bindings.json.",
   "acceptance": "Compare the same job, unlocks, inventory, language, viewport and chat exposure. Require exact row order, focus, help and indicators. Match panel, row and cursor geometry within two logical pixels. Check Down, hover without activation, Escape and reopening. Keep Trust eligibility separate.",
