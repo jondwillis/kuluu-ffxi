@@ -1083,7 +1083,9 @@ mod tests {
     #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue text"]
     fn canonical_positive_membership_uses_truthful_generic_rows_and_existing_composer_without_sending(
     ) {
-        use kuluu_snapshot::{ChatLinkshellItem, ChatLinkshellReference, ChatSourceValue};
+        use kuluu_snapshot::{
+            ChatItemMetadata, ChatLinkshellItem, ChatLinkshellReference, ChatSourceValue,
+        };
         let (mut app, mut rx) = canonical_chat_app();
         {
             let mut scene = app.world_mut().resource_mut::<SceneState>();
@@ -1092,10 +1094,20 @@ mod tests {
                 container: 0,
                 index: 1,
             });
+            let mut bytes = [0; 24];
+            for (index, code) in [40u8, 1, 20, 9, 22, 5, 62, 45, 8, 5, 12, 12, 63]
+                .into_iter()
+                .enumerate()
+            {
+                for offset in 0..6 {
+                    let bit = index * 6 + offset;
+                    bytes[9 + bit / 8] |= ((code >> (5 - offset)) & 1) << (7 - bit % 8);
+                }
+            }
             source.linkshells[0].item = ChatSourceValue::received(ChatLinkshellItem {
                 item_number: 513,
-                name: Some("Native Shell".into()),
-                extdata: None,
+                name: ffxi_proto::self_chat::linkshell_item_name(&bytes),
+                metadata: ChatItemMetadata::Received(bytes),
             });
             source.revision += 1;
         }

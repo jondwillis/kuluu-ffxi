@@ -3,8 +3,8 @@
 use crate::event_bus::EventSender;
 use crate::state::{AgentEvent, SessionState, Stage};
 use kuluu_snapshot::{
-    ChatLinkshellItem, ChatLinkshellReference, ChatLinkshellSource, ChatSourceValue,
-    SelfChatSources,
+    ChatItemMetadata, ChatLinkshellItem, ChatLinkshellReference, ChatLinkshellSource,
+    ChatSourceValue, SelfChatSources,
 };
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -23,11 +23,16 @@ pub enum ChatReceiptUpdate {
     Bypass(u16),
     Unity(u8),
     UnityReady,
-    Item {
+    FullItem {
         container: u8,
         index: u8,
         item_number: u16,
-        extdata: Option<[u8; 24]>,
+        extdata: [u8; 24],
+    },
+    BaseItem {
+        container: u8,
+        index: u8,
+        item_number: u16,
     },
     ItemRemoved {
         container: u8,
@@ -40,6 +45,8 @@ pub enum ChatReceiptUpdate {
 pub struct ChatReceiptState {
     floor: u64,
     items: BTreeMap<(u8, u8), ChatSourceValue<ChatLinkshellItem>>,
+    // Only admitted fresh initialization qualifies untouched records as known zero.
+    table_initialized: bool,
 }
 
 /// A new serial map owner can witness initialization only for its first fresh connection.
@@ -129,21 +136,20 @@ impl ChatReceiptScope {
                 s2c::ITEM_ATTR => {
                     decode::ItemAttr::decode(body)
                         .ok()
-                        .map(|item| ChatReceiptUpdate::Item {
+                        .map(|item| ChatReceiptUpdate::FullItem {
                             container: item.category,
                             index: item.index,
                             item_number: item.item_no,
-                            extdata: Some(item.extdata),
+                            extdata: item.extdata,
                         })
                 }
                 s2c::ITEM_LIST => {
                     decode::ItemList::decode(body)
                         .ok()
-                        .map(|item| ChatReceiptUpdate::Item {
+                        .map(|item| ChatReceiptUpdate::BaseItem {
                             container: item.category,
                             index: item.index,
                             item_number: item.item_no,
-                            extdata: None,
                         })
                 }
                 s2c::ITEM_NUM => decode::ItemNum::decode(body)
@@ -158,11 +164,18 @@ impl ChatReceiptScope {
         if let Some(update) = update {
             if let Some(source) = &mut self.pending_source {
                 // The bounded accumulator uses the live reducer, retaining origin and revision before self binding.
-                apply_current(source, &mut self.pending_items, &update);
+                apply_current(source, &mut self.pending_items, true, &update);
             } else {
                 self.emit(self_id, update, tx);
             }
         }
+    }
+}
+
+fn initialized_item() -> ChatLinkshellItem {
+    ChatLinkshellItem {
+        metadata: ChatItemMetadata::InitializedZero,
+        ..Default::default()
     }
 }
 
@@ -174,7 +187,7 @@ fn initialized_source(epoch: u64) -> SelfChatSources {
         revision: 1,
         linkshells: std::array::from_fn(|_| ChatLinkshellSource {
             reference: ChatSourceValue::initialized(ChatLinkshellReference::default()),
-            item: ChatSourceValue::initialized(ChatLinkshellItem::default()),
+            item: ChatSourceValue::initialized(initialized_item()),
         }),
         linkshell_bypass: ChatSourceValue::initialized(0),
         unity_affiliation: ChatSourceValue::initialized(0),
@@ -189,6 +202,7 @@ impl SessionState {
         };
         self.chat_receipts.floor = self.chat_receipts.floor.max(source.epoch);
         self.chat_receipts.items.clear();
+        self.chat_receipts.table_initialized = false;
         true
     }
     pub(crate) fn fold_chat_sources(&mut self, event: &AgentEvent) -> bool {
@@ -269,6 +283,7 @@ impl SessionState {
             source.self_id = self_id;
             source.zone_generation = self.zone_generation;
             self.chat_receipts.items = items.iter().cloned().collect();
+            self.chat_receipts.table_initialized = true;
             self.self_chat_sources = Some(source);
             return true;
         }
@@ -281,13 +296,19 @@ impl SessionState {
         {
             return false;
         }
-        apply_current(source, &mut self.chat_receipts.items, update)
+        apply_current(
+            source,
+            &mut self.chat_receipts.items,
+            self.chat_receipts.table_initialized,
+            update,
+        )
     }
 }
 
 fn apply_current(
     source: &mut SelfChatSources,
     items: &mut BTreeMap<(u8, u8), ChatSourceValue<ChatLinkshellItem>>,
+    table_initialized: bool,
     update: &ChatReceiptUpdate,
 ) -> bool {
     let before = source.clone();
@@ -309,7 +330,7 @@ fn apply_current(
             source.unity_affiliation = ChatSourceValue::received(*value & 31)
         }
         ChatReceiptUpdate::UnityReady => source.unity_ready = ChatSourceValue::received(true),
-        ChatReceiptUpdate::Item {
+        ChatReceiptUpdate::FullItem {
             container,
             index,
             item_number,
@@ -319,29 +340,66 @@ fn apply_current(
                 (*container, *index),
                 ChatSourceValue::received(ChatLinkshellItem {
                     item_number: *item_number,
-                    extdata: *extdata,
-                    name: extdata
-                        .as_ref()
-                        .and_then(ffxi_proto::self_chat::linkshell_item_name),
+                    metadata: ChatItemMetadata::Received(*extdata),
+                    name: ffxi_proto::self_chat::linkshell_item_name(extdata),
+                }),
+            );
+        }
+        ChatReceiptUpdate::BaseItem {
+            container,
+            index,
+            item_number,
+        } => {
+            let prior = items
+                .get(&(*container, *index))
+                .map(|item| item.value.clone())
+                .or_else(|| table_initialized.then(initialized_item));
+            let metadata = match prior {
+                Some(prior) if prior.item_number == *item_number => prior.metadata,
+                Some(_) => ChatItemMetadata::ClearedZero,
+                None => ChatItemMetadata::Unknown,
+            };
+            let name = metadata
+                .current_bytes()
+                .and_then(ffxi_proto::self_chat::linkshell_item_name);
+            items.insert(
+                (*container, *index),
+                ChatSourceValue::received(ChatLinkshellItem {
+                    item_number: *item_number,
+                    metadata,
+                    name,
                 }),
             );
         }
         ChatReceiptUpdate::ItemRemoved { container, index } => {
             items.insert(
                 (*container, *index),
-                ChatSourceValue::received(ChatLinkshellItem::default()),
+                ChatSourceValue::received(ChatLinkshellItem {
+                    metadata: ChatItemMetadata::ClearedZero,
+                    ..Default::default()
+                }),
             );
         }
     }
     for slot in &mut source.linkshells {
         let reference = slot.reference.value;
         slot.item = if reference.index == 0 {
-            ChatSourceValue::initialized(ChatLinkshellItem::default())
+            ChatSourceValue::initialized(if table_initialized {
+                initialized_item()
+            } else {
+                ChatLinkshellItem::default()
+            })
         } else {
             items
                 .get(&(reference.container, reference.index))
                 .cloned()
-                .unwrap_or_else(|| ChatSourceValue::initialized(ChatLinkshellItem::default()))
+                .unwrap_or_else(|| {
+                    ChatSourceValue::initialized(if table_initialized {
+                        initialized_item()
+                    } else {
+                        ChatLinkshellItem::default()
+                    })
+                })
         };
     }
     if *source == before {
@@ -395,11 +453,11 @@ mod tests {
         let mut extdata = [0; 24];
         extdata[9] = (27 << 2) | 3;
         extdata[10] = 0xf0;
-        ChatReceiptUpdate::Item {
+        ChatReceiptUpdate::FullItem {
             container: 0,
             index,
             item_number: number,
-            extdata: Some(extdata),
+            extdata,
         }
     }
     #[test]
@@ -606,5 +664,286 @@ mod tests {
         assert!(crate::wire_translate::state_to_snapshot(&state)
             .self_chat_sources
             .is_none());
+    }
+
+    #[test]
+    fn base_item_preserves_same_identity_metadata_and_clears_changed_identity() {
+        let mut state = state();
+        initialize(&mut state, 40);
+        state.apply_event(&event(40, slot(3)));
+        state.apply_event(&event(40, item(3, 513)));
+        let before = state.self_chat_sources.clone().unwrap();
+        assert!(!state.apply_event(&event(
+            40,
+            ChatReceiptUpdate::BaseItem {
+                container: 0,
+                index: 3,
+                item_number: 513,
+            }
+        )));
+        assert_eq!(state.self_chat_sources, Some(before.clone()));
+        assert_eq!(before.linkshell_name(0), Some("A"));
+        assert!(state.apply_event(&event(
+            40,
+            ChatReceiptUpdate::BaseItem {
+                container: 0,
+                index: 3,
+                item_number: 514,
+            }
+        )));
+        let source = state.self_chat_sources.as_ref().unwrap();
+        assert_eq!(source.linkshell(0), Some(true));
+        assert_eq!(source.linkshell_name(0), None);
+        assert_eq!(
+            source.linkshells[0].item.value.metadata,
+            ChatItemMetadata::ClearedZero
+        );
+        assert_eq!(
+            source.linkshells[0].item.value.metadata.current_bytes(),
+            Some(&[0; 24])
+        );
+        assert_eq!(source.linkshells[0].item.origin, ChatSourceOrigin::Received);
+        assert_eq!(source.unity_affiliation, before.unity_affiliation);
+        assert_eq!(source.linkshells[1], before.linkshells[1]);
+        assert!(state.apply_event(&event(
+            40,
+            ChatReceiptUpdate::FullItem {
+                container: 0,
+                index: 3,
+                item_number: 514,
+                extdata: [0; 24],
+            }
+        )));
+        assert_eq!(
+            state.self_chat_sources.as_ref().unwrap().linkshells[0]
+                .item
+                .value
+                .metadata,
+            ChatItemMetadata::Received([0; 24])
+        );
+        let received = state.self_chat_sources.clone();
+        assert!(!state.apply_event(&event(
+            40,
+            ChatReceiptUpdate::FullItem {
+                container: 0,
+                index: 3,
+                item_number: 514,
+                extdata: [0; 24],
+            }
+        )));
+        assert_eq!(state.self_chat_sources, received);
+    }
+
+    #[test]
+    fn metadata_clear_witnesses_do_not_invent_unknown_prior_identity() {
+        let mut state = state();
+        initialize(&mut state, 41);
+        state.apply_event(&event(41, slot(3)));
+        assert_eq!(
+            state.self_chat_sources.as_ref().unwrap().linkshells[0]
+                .item
+                .value
+                .metadata,
+            ChatItemMetadata::InitializedZero
+        );
+        state.chat_receipts.table_initialized = false;
+        state.apply_event(&event(
+            41,
+            ChatReceiptUpdate::BaseItem {
+                container: 0,
+                index: 3,
+                item_number: 513,
+            },
+        ));
+        assert_eq!(
+            state.self_chat_sources.as_ref().unwrap().linkshells[0]
+                .item
+                .value
+                .metadata,
+            ChatItemMetadata::Unknown
+        );
+        state.apply_event(&event(
+            41,
+            ChatReceiptUpdate::BaseItem {
+                container: 0,
+                index: 3,
+                item_number: 514,
+            },
+        ));
+        assert_eq!(
+            state.self_chat_sources.as_ref().unwrap().linkshells[0]
+                .item
+                .value
+                .metadata,
+            ChatItemMetadata::ClearedZero
+        );
+        state.apply_event(&event(
+            41,
+            ChatReceiptUpdate::ItemRemoved {
+                container: 0,
+                index: 3,
+            },
+        ));
+        let removed = state.self_chat_sources.as_ref().unwrap();
+        assert_eq!(removed.linkshell(0), Some(false));
+        assert_eq!(removed.linkshells[0].item.value.item_number, 0);
+        assert_eq!(
+            removed.linkshells[0].item.value.metadata,
+            ChatItemMetadata::ClearedZero
+        );
+        state.apply_event(&AgentEvent::Disconnected {
+            reason: "done".into(),
+        });
+        assert!(state.self_chat_sources.is_none());
+        assert!(!state.chat_receipts.table_initialized);
+        state.stage = Stage::Zoning;
+        assert!(!state.apply_event(&event(41, item(3, 513))));
+    }
+
+    #[test]
+    fn record_keys_and_shared_references_preserve_current_metadata_independently() {
+        let mut state = state();
+        initialize(&mut state, 42);
+        state.apply_event(&event(42, item(3, 513)));
+        for slot in 1..=2 {
+            state.apply_event(&event(
+                42,
+                ChatReceiptUpdate::Linkshell {
+                    slot,
+                    reference: ChatLinkshellReference {
+                        container: 0,
+                        index: 3,
+                    },
+                },
+            ));
+        }
+        let shared = state.self_chat_sources.as_ref().unwrap();
+        assert_eq!(shared.linkshell_name(0), Some("A"));
+        assert_eq!(shared.linkshells[0].item, shared.linkshells[1].item);
+        state.apply_event(&event(
+            42,
+            ChatReceiptUpdate::Linkshell {
+                slot: 2,
+                reference: ChatLinkshellReference {
+                    container: 1,
+                    index: 3,
+                },
+            },
+        ));
+        state.apply_event(&event(
+            42,
+            ChatReceiptUpdate::BaseItem {
+                container: 1,
+                index: 3,
+                item_number: 513,
+            },
+        ));
+        let source = state.self_chat_sources.as_ref().unwrap();
+        assert_eq!(source.linkshell_name(0), Some("A"));
+        assert_eq!(source.linkshell_name(1), None);
+        assert_eq!(
+            source.linkshells[1].item.value.metadata,
+            ChatItemMetadata::ClearedZero
+        );
+        state.apply_event(&event(
+            42,
+            ChatReceiptUpdate::FullItem {
+                container: 0,
+                index: 3,
+                item_number: 513,
+                extdata: [0; 24],
+            },
+        ));
+        let source = state.self_chat_sources.as_ref().unwrap();
+        assert_eq!(source.linkshell_name(0), None);
+        assert_eq!(
+            source.linkshells[0].item.value.metadata,
+            ChatItemMetadata::Received([0; 24])
+        );
+        assert_eq!(
+            source.linkshells[1].item.value.metadata,
+            ChatItemMetadata::ClearedZero
+        );
+    }
+
+    #[test]
+    fn packet_replay_preserves_partial_minima_quantity_semantics_and_atomic_rejection() {
+        use ffxi_proto::map::s2c;
+        let (tx, mut rx) = EventSender::channel(64);
+        let mut scope = ChatReceiptScope::new(true);
+        let mut state = state();
+        let mut apply =
+            |scope: &mut ChatReceiptScope, state: &mut SessionState, opcode, body: &[u8]| {
+                scope.observe(7, opcode, body, &tx);
+                let mut changed = false;
+                while let Ok(event) = rx.try_recv() {
+                    changed |= state.apply_event(&event);
+                }
+                changed
+            };
+        scope.login(7, 231, &tx);
+        apply(&mut scope, &mut state, 0, &[]);
+        apply(
+            &mut scope,
+            &mut state,
+            ffxi_proto::self_chat::LINKSHELL_SLOT_OPCODE,
+            &[1, 3, 0],
+        );
+        let mut full = [0; 37];
+        full[8..10].copy_from_slice(&513u16.to_le_bytes());
+        full[11] = 3;
+        full[13 + 9] = (27 << 2) | 3;
+        full[13 + 10] = 0xf0;
+        assert!(apply(&mut scope, &mut state, s2c::ITEM_ATTR, &full));
+        let original = state.self_chat_sources.clone();
+        for (opcode, minimum) in [
+            (s2c::ITEM_NUM, 8),
+            (s2c::ITEM_LIST, 12),
+            (s2c::ITEM_ATTR, 37),
+        ] {
+            for length in 0..minimum {
+                assert!(!apply(&mut scope, &mut state, opcode, &full[..length]));
+                assert_eq!(state.self_chat_sources, original);
+            }
+        }
+        let mut base = [0; 12];
+        base[4..6].copy_from_slice(&513u16.to_le_bytes());
+        base[7] = 3;
+        assert!(!apply(&mut scope, &mut state, s2c::ITEM_LIST, &base));
+        assert_eq!(
+            state.self_chat_sources, original,
+            "same-number zero quantity retains metadata"
+        );
+        let mut quantity = [0; 8];
+        quantity[..4].copy_from_slice(&2u32.to_le_bytes());
+        quantity[5] = 3;
+        quantity[6] = 255;
+        assert!(!apply(&mut scope, &mut state, s2c::ITEM_NUM, &quantity));
+        assert_eq!(state.self_chat_sources, original);
+        quantity[..4].fill(0);
+        assert!(apply(&mut scope, &mut state, s2c::ITEM_NUM, &quantity));
+        let cleared = state.self_chat_sources.clone();
+        quantity[0] = 1;
+        assert!(!apply(&mut scope, &mut state, s2c::ITEM_NUM, &quantity));
+        assert_eq!(
+            state.self_chat_sources, cleared,
+            "positive quantity cannot resurrect identity"
+        );
+        assert_eq!(
+            state.self_chat_sources.as_ref().unwrap().linkshell(0),
+            Some(false)
+        );
+        assert!(apply(&mut scope, &mut state, s2c::ITEM_LIST, &base));
+        assert_eq!(
+            state.self_chat_sources.as_ref().unwrap().linkshell(0),
+            Some(true)
+        );
+        assert_eq!(
+            state.self_chat_sources.as_ref().unwrap().linkshells[0]
+                .item
+                .value
+                .metadata,
+            ChatItemMetadata::ClearedZero
+        );
     }
 }

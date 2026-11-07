@@ -35,10 +35,31 @@ pub struct ChatLinkshellReference {
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ChatItemMetadata {
+    #[default]
+    Unknown,
+    InitializedZero,
+    ClearedZero,
+    Received([u8; 24]),
+}
+
+impl ChatItemMetadata {
+    pub fn current_bytes(&self) -> Option<&[u8; 24]> {
+        match self {
+            Self::Unknown => None,
+            Self::InitializedZero | Self::ClearedZero => Some(&[0; 24]),
+            Self::Received(bytes) => Some(bytes),
+        }
+    }
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ChatLinkshellItem {
     pub item_number: u16,
+    /// Projection from current metadata bytes; unknown metadata cannot qualify a cached name.
     pub name: Option<String>,
-    pub extdata: Option<[u8; 24]>,
+    #[serde(default)]
+    pub metadata: ChatItemMetadata,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -71,6 +92,9 @@ impl SelfChatSources {
             return None;
         }
         let slot = self.linkshells.get(slot)?;
+        if slot.item.value.metadata.current_bytes()?[9] == 0 {
+            return None;
+        }
         (slot.reference.value.index != 0 && slot.item.value.item_number != 0)
             .then_some(slot.item.value.name.as_deref())
             .flatten()
@@ -83,6 +107,57 @@ impl SelfChatSources {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn current_metadata_origins_roundtrip_and_legacy_name_cannot_qualify_unknown_bytes() {
+        let origins = [
+            ChatItemMetadata::Unknown,
+            ChatItemMetadata::InitializedZero,
+            ChatItemMetadata::ClearedZero,
+            ChatItemMetadata::Received([0; 24]),
+        ];
+        for (index, metadata) in origins.iter().enumerate() {
+            for other in &origins[index + 1..] {
+                assert_ne!(metadata, other);
+            }
+            assert_eq!(
+                serde_json::from_value::<ChatItemMetadata>(serde_json::to_value(metadata).unwrap())
+                    .unwrap(),
+                *metadata
+            );
+            assert_eq!(
+                postcard::from_bytes::<ChatItemMetadata>(&postcard::to_allocvec(metadata).unwrap())
+                    .unwrap(),
+                *metadata
+            );
+            assert_eq!(metadata.current_bytes(), (index != 0).then_some(&[0; 24]));
+        }
+        let legacy: ChatLinkshellItem = serde_json::from_value(serde_json::json!({
+            "item_number": 513, "name": "Stale", "extdata": vec![0; 24]
+        }))
+        .unwrap();
+        assert_eq!(legacy.metadata, ChatItemMetadata::Unknown);
+        let mut source = SelfChatSources {
+            self_id: 7,
+            zone_generation: 1,
+            epoch: 1,
+            revision: 1,
+            linkshells: std::array::from_fn(|_| ChatLinkshellSource {
+                reference: ChatSourceValue::received(ChatLinkshellReference {
+                    container: 0,
+                    index: 1,
+                }),
+                item: ChatSourceValue::received(legacy.clone()),
+            }),
+            linkshell_bypass: ChatSourceValue::initialized(0),
+            unity_affiliation: ChatSourceValue::received(2),
+            unity_ready: ChatSourceValue::received(true),
+        };
+        assert_eq!(source.linkshell(0), Some(true));
+        assert_eq!(source.linkshell_name(0), None);
+        assert!(source.unity());
+        source.linkshells[0].item.value.metadata = ChatItemMetadata::ClearedZero;
+        assert_eq!(source.linkshell_name(0), None);
+    }
     #[test]
     fn source_origins_round_trip_without_equating_initialization_with_receipt() {
         let initial = ChatSourceValue::initialized(0u8);

@@ -132,7 +132,8 @@ pub use self_chat::*;
 // v59: Versioned sampled spell recasts, separate from provisional outgoing throttling.
 // v60: Coherent CLISTATUS jobs, complete ability-cache readiness, and subtype-five words.
 // v61: Optional origin-tagged current self chat getter sources.
-pub const PROTOCOL_VERSION: u32 = 61;
+// v62: Chat item metadata distinguishes unknown, initialized, cleared and received bytes.
+pub const PROTOCOL_VERSION: u32 = 62;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -2842,7 +2843,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 61;
+        const VERSION: u32 = 62;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
