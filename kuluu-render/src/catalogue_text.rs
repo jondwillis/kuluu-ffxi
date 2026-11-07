@@ -4,7 +4,7 @@ use crate::hud::item_dat_root::ItemDatRoot;
 use crate::hud::menu_navigation::MenuNavigationSet;
 use bevy::app::PluginGroupBuilder;
 use bevy::prelude::*;
-pub use ffxi_dat::catalogue_text::{CatalogueCategoryHelp, CatalogueHeaderLiteral};
+pub use ffxi_dat::catalogue_text::{CatalogueCategoryHelp, CatalogueHeaderLiteral, WorldCommandsHelp};
 use ffxi_dat::catalogue_text::{CatalogueTextLookupError, OriginalCatalogueTextResources};
 use ffxi_dat::DatRoot;
 use std::sync::Arc;
@@ -32,6 +32,16 @@ impl OriginalCatalogueText {
             .as_ref()
             .ok_or(OriginalCatalogueTextUnavailable::MissingSource)?
             .help(category)
+            .map_err(OriginalCatalogueTextUnavailable::Lookup)
+    }
+    pub fn world_commands_help(
+        &self,
+        row: WorldCommandsHelp,
+    ) -> Result<&str, OriginalCatalogueTextUnavailable<'_>> {
+        self.resources
+            .as_ref()
+            .ok_or(OriginalCatalogueTextUnavailable::MissingSource)?
+            .world_commands_help(row)
             .map_err(OriginalCatalogueTextUnavailable::Lookup)
     }
     pub fn header(

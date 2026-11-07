@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "scope": "Bounded Commands and empty Chat/context category native comparison. No whole-client parity claim.",
+  "beads": [
+    "kuluu-next-zdd.32.3",
+    "kuluu-next-zdd.32.20",
+    "kuluu-next-zdd.32.22"
+  ],
+  "native_checkpoint": {
+    "path": "artifacts/catalogue-ui-20261107/quick32-checkpoint-16.json",
+    "sha256": "5df3d030a7997011afbaec2d43b92fff5db0cb4e1d23fc4236e521c5aab8a05b",
+    "binary_sha256": "bbd9a3a938c87506edcd921c217fc3a4aa3bba8d5981eb1f78dc56482d5da986"
+  },
+  "reference_specification": {
+    "path": "docs/quick-commands-observations.json",
+    "sections": [
+      "activation_contract",
+      "context_category_panes",
+      "context_category_draws"
+    ],
+    "capture_manifest_role": "activation_contract.capture_sha256 validates the retained collapsed-chat PNGs.",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "identity_artifacts": [
+      {
+        "path": "artifacts/quick-commands-32-returns/reference-self-cure/identity.json",
+        "sha256": "7e771528e6d3c8c7adb2ddbd3891cd1ad971724c05932809e2e4a31b40fe74f9"
+      },
+      {
+        "path": "artifacts/quick-commands-32-returns/reference-self-cure/effective-settings.json",
+        "sha256": "66e8342ee28d095be4b41d0438f4a568d2a23e398c0a7c451aa03d99f730dd0f"
+      },
+      {
+        "path": "artifacts/quick-commands-32-returns/reference-self-cure/profile.json",
+        "sha256": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48"
+      }
+    ]
+  },
+  "fixture": {
+    "character": "Readability",
+    "account": 1003,
+    "zone": 231,
+    "job": "WHM11",
+    "learned_spells": [
+      1,
+      2
+    ],
+    "hp": 12,
+    "mp": 12,
+    "gm": 0,
+    "target": "none",
+    "viewport_logical": [
+      1280,
+      720
+    ],
+    "native_ui_scale": 1,
+    "native_render_scale": 1,
+    "chat": "collapsed"
+  },
+  "settings": "Native/ref provenance and original reference capture manifests retain source/settings identities. Camera and lighting differ; no whole-image metric is asserted.",
+  "tolerance": "Predeclared two logical pixels for applicable panel/row/cursor/chat-anchor geometry; exact qualified art/material roles.",
+  "pairs": [
+    {
+      "pane": "commands",
+      "body_top_logical_both": 616,
+      "body_bottom_exclusive_logical_both": 704,
+      "edge_probe_x_logical": 40,
+      "reference": {
+        "path": "artifacts/quick-commands-32-returns/reference-self-cure/magic-cancel.png",
+        "sha256": "1c1736260d234e090763cf7e98be50308881cea9c14e3ecd9de97c4e775ccad6"
+      },
+      "native": {
+        "path": "artifacts/catalogue-ui-20261107/native-quick-after-cp12-v1/16-white-cancel.png",
+        "sha256": "cdc890a05edc7d702808919393d1c8f32d38b0cba91d267b69cdf99569089f3e"
+      },
+      "comparison": {
+        "path": "artifacts/catalogue-ui-20261107/paired-cp16-collapsed/commands.png",
+        "sha256": "89d202a87f9e4aefc3abbb334fd5dc8d054649629dd3b125e05449d5833d6f86"
+      }
+    },
+    {
+      "pane": "chat",
+      "body_top_logical_both": 584,
+      "body_bottom_exclusive_logical_both": 704,
+      "edge_probe_x_logical": 150,
+      "reference": {
+        "path": "artifacts/quick-commands-32-returns/reference-self-cure/chat-right.png",
+        "sha256": "e6b06a17593549c6ca2df757a1d7392138a815213dcbfdaf8dc08e838174d5a5"
+      },
+      "native": {
+        "path": "artifacts/catalogue-ui-20261107/native-quick-after-cp12-v1/07-chat-right.png",
+        "sha256": "a1bb5ee0c717cf24e6b11f6914eca964891eb8114d4a1c0a8ea788cc4fb3ef0a"
+      },
+      "comparison": {
+        "path": "artifacts/catalogue-ui-20261107/paired-cp16-collapsed/chat.png",
+        "sha256": "fd35dd59eae3fae52788cb3ef97802f25ac83ddfc4cb38efe9f51a2fe5f2db72"
+      }
+    },
+    {
+      "pane": "magic",
+      "body_top_logical_both": 584,
+      "body_bottom_exclusive_logical_both": 704,
+      "edge_probe_x_logical": 150,
+      "reference": {
+        "path": "artifacts/quick-commands-32-returns/reference-self-cure/magic-right.png",
+        "sha256": "86cc888d97286d5e91a6512d060b4f906c9558b5ccceb252b249b30b101b0587"
+      },
+      "native": {
+        "path": "artifacts/catalogue-ui-20261107/native-quick-after-cp12-v1/11-magic-right.png",
+        "sha256": "000b6137a0d200538e70449c72cab34a338bbf2c7a8b6439f6811d7b324d69bf"
+      },
+      "comparison": {
+        "path": "artifacts/catalogue-ui-20261107/paired-cp16-collapsed/magic.png",
+        "sha256": "0c53569fa05a583cddcee24c80d0819656aebb0893a693d10205999dabf5a52d"
+      }
+    },
+    {
+      "pane": "abilities",
+      "body_top_logical_both": 614,
+      "body_bottom_exclusive_logical_both": 704,
+      "edge_probe_x_logical": 40,
+      "reference": {
+        "path": "artifacts/quick-commands-32-returns/reference-self-cure/abilities-enter.png",
+        "sha256": "955425b5bfb329ad27b95649a179f545a0958408193ba350ad136c2f598c1254"
+      },
+      "native": {
+        "path": "artifacts/catalogue-ui-20261107/native-quick-after-cp12-v1/18-abilities-enter.png",
+        "sha256": "b2d0ee68a840aecbdc1deba0a8d9c0c4a703e244f7fdecd5cc3970b43e0dfbef"
+      },
+      "comparison": {
+        "path": "artifacts/catalogue-ui-20261107/paired-cp16-collapsed/abilities.png",
+        "sha256": "6637b87f91b942b4d8cf7bde06883fa5c93e49b7322f51dcfadfc8b1af4c6a6c"
+      }
+    }
+  ],
+  "comparison_method": "Identical logical crop [0,578,400,712]; reference enlarged2x nearest, native physical crop unchanged. Root inspected full images and all four crops.",
+  "edge_measurement": "Pixel probes at x40 or x150 show frame entry at each recorded top and exit at704 in both images. Canonical source checks establish assets/quads/materials; world-dependent blended RGB is not an exact raster target.",
+  "observed": [
+    "Five Commands, seven Chat, seven Magic and five Abilities captions are present.",
+    "Retained Magic parent and contextual overlay appear at matching collapsed anchors.",
+    "World click opens Commands with Chat focused.",
+    "Right Chat opens seven modes; Enter Say opens empty editor; Escape returns Commands Chat.",
+    "Right Magic opens seven categories; Down/Up moves firsttwo.",
+    "Enter White opens Cure and CureII without Sort; Down focuses CureII.",
+    "Escape spell list returns Commands Magic.",
+    "Enter Abilities opens five rows without retained parent; Down focuses WeaponSkills; Escape returns Commands Abilities."
+  ],
+  "not_performed": [
+    "spell cast",
+    "player chat send",
+    "leaf ability action"
+  ],
+  "limits": [
+    "Pointer phases differ. Art identity is qualified; original entry phase/cadence is not established here.",
+    "Pre-fix hover step21 stayed Abilities at Items logical60,691. Row opt-in correction and regression are32.22.",
+    "Native compass appears above/behind menu differently from reference; outside prepared menu art scope and unresolved.",
+    "Positive Chat labels/pearls32.16, broader actor/admission35 and original partial inventory lifecycle32.13 remain open.",
+    "CP18 verifies native hover, close/reopen and direct Chat pointer handoff. Live resize, pointer-specific reference return and broader positive Chat/admission coverage remain open."
+  ],
+  "cleanup": {
+    "path": "artifacts/catalogue-ui-20261107/native-quick-after-cp12-v1/cleanup.json",
+    "sha256": "e3e49b6ff48bb73fe276ed2db367371a2d33fcbe4b47f8137b22e6bdabd46431",
+    "trial_result": "Bounded queue deadline; partial diagnostic, not complete acceptance.",
+    "recovery": "Initial layout audit omitted expected .kuluu-lock. Failure preserved. Exact owned PID contents checked; private after-state collected before all31 database scopes restored. PID absent and account offline."
+  },
+  "status": "Partial verified evidence. Behavior tasks remain open for listed acceptance.",
+  "hover_correction": {
+    "checkpoint": {
+      "path": "artifacts/catalogue-ui-20261107/quick32-checkpoint-18.json",
+      "sha256": "1b7abb665e1ef991171cd897e5a26dd99871ad0e6e2e4b769009cfbc70f7c0ec",
+      "binary_sha256": "449de77b526bc05381fdc05c65bcf87685cade50b29b435e570ac34c5e168d2a"
+    },
+    "bead": "kuluu-next-zdd.32.22",
+    "production_change": "Shared prepared Row requires Bevy Hovered, preserving the existing input/provider owners.",
+    "checks": {
+      "presenter": "25 passed, including actual HoverMap to update_is_hovered to pointer_intents; no manual Hovered insertion.",
+      "native_input": "319 passed serially. CP17 parallel suite hit an unrelated preexisting view_house temporary-directory name collision.",
+      "strict_lint": "Renderer and native production Clippy passed; CP18 differs from CP17 only in getter documentation placement.",
+      "full_build": "Passed in88.954seconds."
+    },
+    "observed": [
+      "Commands Chat focus on world click.",
+      "Motion alone to logical60,691 selects Items without activation.",
+      "Escape closes Commands; repeat world click reopens with Chat selected.",
+      "Mouse press/release on Chat logical60,628 opens empty Say editor.",
+      "Escape from direct Chat editor returns World, as specified for direct root entry.",
+      "Reopen/Down/Right opens contextual Magic; motion to180,612 selects Black Magic without activation."
+    ],
+    "direct_chat_return": "CP16 exercised Right to ChatModes then Enter Say; CP18 clicked direct root Chat. The recorded activation_contract returns World for direct root Chat and Commands for selector entry. No route discrepancy found. Pointer-specific original return is not independently measured.",
+    "captures": [
+      {
+        "path": "artifacts/catalogue-ui-20261107/native-quick-hover-v2/06-open.png",
+        "sha256": "f61e4d7e65a48dc79f3179cdc33b2a7890554dded62eaa82a51dd297dd820470"
+      },
+      {
+        "path": "artifacts/catalogue-ui-20261107/native-quick-hover-v2/07-hover-items.png",
+        "sha256": "a2ed627ffadfa21b0fed9e3db5525da8b22e59d0b6216954d3b24a33c3963775"
+      },
+      {
+        "path": "artifacts/catalogue-ui-20261107/native-quick-hover-v2/08-close-menu.png",
+        "sha256": "f3439ae4465ddd25ac220beb35d12f899222cd69a56c61cb1e5be6b500b7e40d"
+      },
+      {
+        "path": "artifacts/catalogue-ui-20261107/native-quick-hover-v2/09-reopen-chat.png",
+        "sha256": "b1a98ca341f2d549fcd7e0af04d8d4a230af669fcb3bfc8641b797eac352970b"
+      },
+      {
+        "path": "artifacts/catalogue-ui-20261107/native-quick-hover-v2/10-pointer-chat.png",
+        "sha256": "fb50ee0f3d888daa2e11f7c14fb086ee60c5e1466da2c7d363907cbaa7850a9f"
+      },
+      {
+        "path": "artifacts/catalogue-ui-20261107/native-quick-hover-v2/11-editor-cancel.png",
+        "sha256": "93864be19029e5173976dd0930e1c70da6bf1c842c1667c76dbcdee5bb219d1a"
+      },
+      {
+        "path": "artifacts/catalogue-ui-20261107/native-quick-hover-v2/14-magic-open.png",
+        "sha256": "79745e9f78975fadee4815d7766676dc44567a87ea4f61ddb6c6c8950baf48d4"
+      },
+      {
+        "path": "artifacts/catalogue-ui-20261107/native-quick-hover-v2/15-hover-black.png",
+        "sha256": "9143fc13f0736cd524cb647b896370d3a0a1f178cd61999b34fd7e1cd2677691"
+      }
+    ],
+    "cleanup": {
+      "path": "artifacts/catalogue-ui-20261107/native-quick-hover-v2/cleanup.json",
+      "sha256": "e18666321384ecae4a5dc372f1555acfb189f11c5a6cb33868f1a1668f7149ed",
+      "result": "Normal exit0, exact PID absent, account offline, all31 database scopes restored, private USER/settings afterstate preserved; stock mutable USER untouched by private layout."
+    }
+  }
+}

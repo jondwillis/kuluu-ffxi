@@ -12,6 +12,7 @@ use super::menu::DynamicMenu;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum MenuRoute {
+    WorldCommands,
     Magic,
     Abilities,
     Missions,
@@ -21,7 +22,8 @@ pub enum MenuRoute {
 }
 
 impl MenuRoute {
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 7] = [
+        Self::WorldCommands,
         Self::Magic,
         Self::Abilities,
         Self::Missions,
@@ -32,6 +34,7 @@ impl MenuRoute {
 
     pub const fn root_label(self) -> &'static str {
         match self {
+            Self::WorldCommands => "Commands",
             Self::Magic => "Magic",
             Self::Abilities => "Abilities",
             Self::Missions => "Missions",
@@ -44,7 +47,7 @@ impl MenuRoute {
     pub fn from_root_label(label: &str) -> Option<Self> {
         Self::ALL
             .into_iter()
-            .find(|route| route.root_label() == label)
+            .find(|route| *route != Self::WorldCommands && route.root_label() == label)
     }
 }
 
@@ -448,6 +451,20 @@ fn project_provider_menu(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn context_commands_route_cannot_claim_an_ordinary_root_label() {
+        assert_eq!(super::MenuRoute::from_root_label("Commands"), None);
+        for route in super::MenuRoute::ALL
+            .into_iter()
+            .filter(|route| *route != super::MenuRoute::WorldCommands)
+        {
+            assert_eq!(
+                super::MenuRoute::from_root_label(route.root_label()),
+                Some(route)
+            );
+        }
+    }
+
     use super::*;
 
     const OWNER: MenuProviderId = MenuProviderId("missions");

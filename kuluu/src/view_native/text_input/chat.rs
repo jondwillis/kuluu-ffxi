@@ -14,11 +14,13 @@ impl Plugin for ChatInputPlugin {
     fn build(&self, app: &mut App) {
         use crate::view_native::AppPhase;
         app.init_resource::<ChatKeyHandoff>()
+            .init_resource::<kuluu_render::input_mode::DefaultChatMode>()
             .add_systems(
                 Update,
                 chat_input_system
                     .in_set(ChatInputDispatchSet)
                     .after(super::text_input_system)
+                    .after(super::chat_availability::ChatAvailabilitySet)
                     .before(super::mouse_nav_dispatch_system)
                     .run_if(in_state(AppPhase::InGame)),
             )
@@ -26,12 +28,123 @@ impl Plugin for ChatInputPlugin {
     }
 }
 
-/// How many of this frame's key events `text_input_system` handled before
-/// chat mode began. A world key that opens chat must not also reach the chat
-/// line, and keys typed after it in the same frame still belong to the line.
+/// Coordinates synchronous opening keys and one qualified deferred remainder with the sole editor reader.
 #[derive(Resource, Debug, Default)]
 pub struct ChatKeyHandoff {
     pub(super) consumed: Option<usize>,
+    candidate: Option<ChatCandidate>,
+    ready: Option<ChatTransfer>,
+    next_token: u64,
+}
+#[derive(Debug)]
+struct ChatCandidate {
+    selection: kuluu_render::hud::menu_navigation::MenuRowSelection,
+    after: usize,
+    keys: Vec<KeyboardInput>,
+    captured: bool,
+}
+#[derive(Debug)]
+struct ChatTransfer {
+    token: u64,
+    selection: kuluu_render::hud::menu_navigation::MenuRowSelection,
+    entry: kuluu_render::input_mode::WorldCommandsEntry,
+    keys: Vec<KeyboardInput>,
+}
+impl ChatKeyHandoff {
+    pub(super) fn begin_frame(&mut self) {
+        self.candidate = None;
+    }
+    pub(super) fn defer(
+        &mut self,
+        selection: kuluu_render::hud::menu_navigation::MenuRowSelection,
+        after: usize,
+    ) {
+        self.candidate = Some(ChatCandidate {
+            selection,
+            after,
+            keys: Vec::new(),
+            captured: false,
+        });
+    }
+    pub(super) fn commit(
+        &mut self,
+        selection: kuluu_render::hud::menu_navigation::MenuRowSelection,
+        entry: kuluu_render::input_mode::WorldCommandsEntry,
+        buffer: &mut ChatBuffer,
+    ) {
+        let Some(candidate) = self
+            .candidate
+            .take()
+            .filter(|candidate| candidate.selection == selection && candidate.captured)
+        else {
+            return;
+        };
+        self.next_token = self
+            .next_token
+            .checked_add(1)
+            .expect("chat transfer token exhausted");
+        buffer.key_transfer = Some(self.next_token);
+        self.ready = Some(ChatTransfer {
+            token: self.next_token,
+            selection,
+            entry,
+            keys: candidate.keys,
+        });
+    }
+    fn cancel(&mut self) {
+        self.candidate = None;
+        self.ready = None;
+        self.consumed = None;
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum ChatSendUnavailable {
+    Source,
+    Slot,
+}
+
+/// Resolve dynamic Linkshell routing at submission, independently of the selected default.
+pub(super) fn compose_kind(
+    channel: kuluu_render::input_mode::ChatComposeChannel,
+    source: Option<&super::chat_availability::SelfChatAvailability>,
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+) -> Result<u8, ChatSendUnavailable> {
+    use kuluu_render::input_mode::ChatComposeChannel as Channel;
+    match channel {
+        Channel::Say => Ok(0),
+        Channel::Party => Ok(4),
+        Channel::Shout => Ok(1),
+        Channel::Unity => Ok(33),
+        Channel::Linkshell1 | Channel::Linkshell2 => {
+            let source = source.ok_or(ChatSendUnavailable::Source)?;
+            let current = snapshot
+                .self_chat_sources
+                .as_ref()
+                .ok_or(ChatSendUnavailable::Source)?;
+            if snapshot.stage != kuluu_snapshot::Stage::InZone
+                || snapshot.self_char_id != Some(current.self_id)
+                || snapshot.zone_generation != current.zone_generation
+                || source.identity()
+                    != Some((current.self_id, current.zone_generation, current.epoch))
+                || source.revision() != Some(current.revision)
+            {
+                return Err(ChatSendUnavailable::Source);
+            }
+            match source.linkshell_bypass() {
+                Some(true) => Ok(24),
+                Some(false) => {
+                    let slot = usize::from(channel == Channel::Linkshell2);
+                    match source.linkshell(slot) {
+                        Some(true) => Ok(if slot == 0 { 5 } else { 27 }),
+                        Some(false) => Err(ChatSendUnavailable::Slot),
+                        None => Err(ChatSendUnavailable::Source),
+                    }
+                }
+                None => Err(ChatSendUnavailable::Source),
+            }
+        }
+    }
 }
 
 fn chat_input_system(
@@ -54,13 +167,48 @@ fn chat_input_system(
         .and_then(|handoff| handoff.consumed.take())
         .unwrap_or(0);
     let pad_synth: Vec<KeyboardInput> = events.pad.read().map(|e| e.0.clone()).collect();
-    let keys: Vec<KeyboardInput> = events
+    let current: Vec<KeyboardInput> = events
         .keyboard
         .read()
         .chain(pad_synth.iter())
-        .skip(skip)
         .cloned()
         .collect();
+    if let Some(handoff) = slash_writers.chat_handoff.as_deref_mut() {
+        if let Some(candidate) = handoff.candidate.as_mut() {
+            candidate.keys = current.iter().skip(candidate.after).cloned().collect();
+            candidate.captured = true;
+            handoff.ready = None;
+            return;
+        }
+    }
+    let transfer = slash_writers
+        .chat_handoff
+        .as_deref_mut()
+        .and_then(|handoff| handoff.ready.take());
+    let mut keys = Vec::new();
+    if let Some(transfer) = transfer {
+        let matching = matches!(&*mode, InputMode::Chat(buffer) if buffer.key_transfer == Some(transfer.token));
+        if matching {
+            if target.id.is_none()
+                && slash_writers.provider_menu.chat_transfer_valid(
+                    transfer.selection,
+                    transfer.entry,
+                    &scene_state.snapshot,
+                )
+            {
+                keys = transfer.keys;
+            }
+            if let InputMode::Chat(buffer) = &mut *mode {
+                buffer.key_transfer = None;
+            }
+        }
+    }
+    keys.extend(current.into_iter().skip(skip));
+    if let InputMode::Chat(buffer) = &mut *mode {
+        if buffer.channel.is_none() {
+            buffer.channel = slash_writers.default_chat_mode.as_ref().map(|mode| mode.0);
+        }
+    }
     for ev in keys {
         if ev.state != ButtonState::Pressed {
             continue;
@@ -106,11 +254,16 @@ fn chat_input_system(
 }
 
 /// A line open at logout is discarded; history is kept.
-fn release_chat_input(mut mode: ResMut<InputMode>, mut handoff: ResMut<ChatKeyHandoff>) {
+fn release_chat_input(
+    mut mode: ResMut<InputMode>,
+    mut handoff: ResMut<ChatKeyHandoff>,
+    mut default_mode: ResMut<kuluu_render::input_mode::DefaultChatMode>,
+) {
     if matches!(*mode, InputMode::Chat(_)) {
         *mode = InputMode::World;
     }
-    handoff.consumed = None;
+    handoff.cancel();
+    *default_mode = default();
 }
 
 #[cfg(test)]
@@ -155,6 +308,243 @@ mod plugin_tests {
         match app.world().resource::<InputMode>() {
             InputMode::Chat(buffer) => Some(buffer.text.clone()),
             _ => None,
+        }
+    }
+
+    #[test]
+    fn party_default_uses_existing_editor_and_sender_without_a_text_prefix() {
+        use kuluu_render::input_mode::{ChatComposeChannel, DefaultChatMode};
+        let (mut app, mut rx) = app(true);
+        app.world_mut().resource_mut::<DefaultChatMode>().0 = ChatComposeChannel::Party;
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Chat(ChatBuffer::from_world());
+        write(&mut app, Key::Character("hello".into()));
+        app.update();
+        assert_eq!(chat_text(&app).as_deref(), Some("hello"));
+        assert!(sent(&mut rx).is_empty());
+        write(&mut app, Key::Enter);
+        app.update();
+        let commands = sent(&mut rx);
+        assert!(
+            matches!(commands.as_slice(), [AgentCommand::Chat { kind: 4, text }] if text == "hello")
+        );
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+    }
+
+    #[test]
+    fn empty_party_editor_escape_sends_nothing_and_logout_resets_default() {
+        use kuluu_render::input_mode::{ChatComposeChannel, DefaultChatMode};
+        let (mut app, mut rx) = app(true);
+        app.world_mut().resource_mut::<DefaultChatMode>().0 = ChatComposeChannel::Party;
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Chat(ChatBuffer::empty());
+        write(&mut app, Key::Escape);
+        app.update();
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        assert!(sent(&mut rx).is_empty());
+        // The owner reset is exercised directly without depending on the default app phase.
+        use bevy::ecs::system::RunSystemOnce;
+        app.world_mut().run_system_once(release_chat_input).unwrap();
+        assert_eq!(
+            app.world().resource::<DefaultChatMode>().0,
+            ChatComposeChannel::Say
+        );
+    }
+
+    fn current_source() -> kuluu_snapshot::SelfChatSources {
+        use kuluu_snapshot::{
+            ChatLinkshellItem, ChatLinkshellReference, ChatLinkshellSource, ChatSourceValue,
+        };
+        kuluu_snapshot::SelfChatSources {
+            self_id: 7,
+            zone_generation: 3,
+            epoch: 1,
+            revision: 1,
+            linkshells: std::array::from_fn(|_| ChatLinkshellSource {
+                reference: ChatSourceValue::received(ChatLinkshellReference::default()),
+                item: ChatSourceValue::received(ChatLinkshellItem::default()),
+            }),
+            linkshell_bypass: ChatSourceValue::received(0),
+            unity_affiliation: ChatSourceValue::received(0),
+            unity_ready: ChatSourceValue::received(false),
+        }
+    }
+    fn compose(app: &mut App, channel: kuluu_render::input_mode::ChatComposeChannel, text: &str) {
+        let mut buffer = ChatBuffer::with_prefix(text);
+        buffer.channel = Some(channel);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::Chat(buffer);
+    }
+    #[test]
+    fn linkshell_submission_rechecks_the_current_slot_and_bypass_without_caching_a_kind() {
+        use kuluu_render::input_mode::ChatComposeChannel as Channel;
+        for (channel, slot, normal) in [(Channel::Linkshell1, 0, 5), (Channel::Linkshell2, 1, 27)] {
+            let (mut app, mut rx) = app(true);
+            app.add_plugins(super::super::chat_availability::ChatAvailabilityPlugin);
+            {
+                let mut scene = app.world_mut().resource_mut::<SceneState>();
+                scene.snapshot.stage = kuluu_snapshot::Stage::InZone;
+                scene.snapshot.self_char_id = Some(7);
+                scene.snapshot.zone_generation = 3;
+                let mut source = current_source();
+                source.linkshells[slot].reference.value.index = 1;
+                source.linkshells[slot].item.value.item_number = 513;
+                scene.snapshot.self_chat_sources = Some(source);
+            }
+            compose(&mut app, channel, "normal");
+            write(&mut app, Key::Enter);
+            app.update();
+            assert!(
+                matches!(sent(&mut rx).as_slice(), [AgentCommand::Chat { kind, text }] if *kind == normal && text == "normal")
+            );
+            compose(&mut app, channel, "bypass");
+            {
+                let mut scene = app.world_mut().resource_mut::<SceneState>();
+                let source = scene.snapshot.self_chat_sources.as_mut().unwrap();
+                source.linkshell_bypass.value = 256;
+                source.linkshells[slot].reference.value.index = 0;
+                source.revision += 1;
+            }
+            write(&mut app, Key::Enter);
+            app.update();
+            assert!(
+                matches!(sent(&mut rx).as_slice(), [AgentCommand::Chat { kind: 24, text }] if text == "bypass")
+            );
+            compose(&mut app, channel, "retained");
+            {
+                let mut scene = app.world_mut().resource_mut::<SceneState>();
+                let source = scene.snapshot.self_chat_sources.as_mut().unwrap();
+                source.linkshell_bypass.value = 0;
+                source.linkshells[1 - slot].reference.value.index = 1;
+                source.linkshells[1 - slot].item.value.item_number = 513;
+                source.revision += 1;
+            }
+            write(&mut app, Key::Enter);
+            app.update();
+            assert!(sent(&mut rx).is_empty());
+            assert_eq!(chat_text(&app).as_deref(), Some("retained"));
+            app.world_mut()
+                .resource_mut::<SceneState>()
+                .snapshot
+                .self_chat_sources = None;
+            write(&mut app, Key::Enter);
+            app.update();
+            assert!(sent(&mut rx).is_empty());
+            assert_eq!(chat_text(&app).as_deref(), Some("retained"));
+        }
+    }
+    #[test]
+    fn unity_and_shout_submit_through_the_existing_sender_without_a_slot_source() {
+        use kuluu_render::input_mode::ChatComposeChannel as Channel;
+        for (channel, expected) in [(Channel::Unity, 33), (Channel::Shout, 1)] {
+            let (mut app, mut rx) = app(true);
+            compose(&mut app, channel, "body");
+            write(&mut app, Key::Enter);
+            app.update();
+            assert!(
+                matches!(sent(&mut rx).as_slice(), [AgentCommand::Chat { kind, text }] if *kind == expected && text == "body")
+            );
+        }
+    }
+
+    #[test]
+    fn typed_literals_share_send_time_routing_and_keep_unavailable_source_text() {
+        let (mut app, mut rx) = app(true);
+        app.add_plugins(super::super::chat_availability::ChatAvailabilityPlugin);
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.stage = kuluu_snapshot::Stage::InZone;
+            scene.snapshot.self_char_id = Some(7);
+            scene.snapshot.zone_generation = 3;
+            let mut source = current_source();
+            source.linkshells[1].reference.value.index = 1;
+            source.linkshells[1].item.value.item_number = 513;
+            scene.snapshot.self_chat_sources = Some(source);
+        }
+        for (line, kind) in [("/linkshell2 hello", 27), ("/unity hello", 33)] {
+            *app.world_mut().resource_mut::<InputMode>() =
+                InputMode::Chat(ChatBuffer::with_prefix(line));
+            write(&mut app, Key::Enter);
+            app.update();
+            assert!(
+                matches!(sent(&mut rx).as_slice(), [AgentCommand::Chat { kind: actual, text }] if *actual == kind && text == "hello")
+            );
+        }
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .self_chat_sources = None;
+        *app.world_mut().resource_mut::<InputMode>() =
+            InputMode::Chat(ChatBuffer::with_prefix("/linkshell2 retained"));
+        write(&mut app, Key::Enter);
+        app.update();
+        assert!(sent(&mut rx).is_empty());
+        assert_eq!(chat_text(&app).as_deref(), Some("/linkshell2 retained"));
+    }
+    #[test]
+    fn new_empty_literals_use_diagnostics_without_sending_or_changing_the_default() {
+        use kuluu_render::input_mode::{ChatComposeChannel, DefaultChatMode};
+        let (mut app, mut rx) = app(true);
+        app.world_mut().resource_mut::<DefaultChatMode>().0 = ChatComposeChannel::Party;
+        for text in ["/linkshell2", "/linkshell2   ", "/unity", "/unity   "] {
+            *app.world_mut().resource_mut::<InputMode>() =
+                InputMode::Chat(ChatBuffer::with_prefix(text));
+            write(&mut app, Key::Enter);
+            app.update();
+            assert!(sent(&mut rx).is_empty());
+            assert_eq!(
+                app.world().resource::<DefaultChatMode>().0,
+                ChatComposeChannel::Party
+            );
+            assert!(!matches!(
+                app.world().resource::<InputMode>(),
+                InputMode::Chat(_)
+            ));
+        }
+    }
+
+    #[test]
+    fn linkshell_send_requires_a_current_projection_stamp_but_unity_and_shout_do_not_query_it() {
+        use kuluu_render::input_mode::ChatComposeChannel as Channel;
+        let (mut app, _) = app(true);
+        app.add_plugins(super::super::chat_availability::ChatAvailabilityPlugin);
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.stage = kuluu_snapshot::Stage::InZone;
+            scene.snapshot.self_char_id = Some(7);
+            scene.snapshot.zone_generation = 3;
+            let mut source = current_source();
+            source.linkshells[0].reference.value.index = 1;
+            source.linkshells[0].item.value.item_number = 513;
+            scene.snapshot.self_chat_sources = Some(source);
+        }
+        app.update();
+        let facade = app
+            .world()
+            .resource::<super::super::chat_availability::SelfChatAvailability>();
+        let snapshot = &app.world().resource::<SceneState>().snapshot;
+        assert_eq!(
+            compose_kind(Channel::Linkshell1, Some(facade), snapshot),
+            Ok(5)
+        );
+        for changed in 0..5 {
+            let mut current = snapshot.clone();
+            match changed {
+                0 => current.self_char_id = Some(8),
+                1 => current.zone_generation += 1,
+                2 => current.self_chat_sources.as_mut().unwrap().epoch += 1,
+                3 => current.self_chat_sources.as_mut().unwrap().revision += 1,
+                _ => current.stage = kuluu_snapshot::Stage::Disconnected,
+            }
+            assert_eq!(
+                compose_kind(Channel::Linkshell1, Some(facade), &current),
+                Err(ChatSendUnavailable::Source)
+            );
+            assert_eq!(compose_kind(Channel::Unity, Some(facade), &current), Ok(33));
+            assert_eq!(compose_kind(Channel::Shout, Some(facade), &current), Ok(1));
         }
     }
 
@@ -528,6 +918,8 @@ mod plugin_tests {
         write(&mut app, Key::Character("i".into()));
         app.update();
         assert_eq!(chat_text(&app).as_deref(), Some("hi"));
+        assert!(matches!(app.world().resource::<InputMode>(), InputMode::Chat(buffer) if buffer.key_transfer.is_none()));
+        assert!(app.world().resource::<ChatKeyHandoff>().ready.is_none());
     }
 
     #[test]

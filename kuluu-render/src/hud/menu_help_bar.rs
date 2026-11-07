@@ -114,7 +114,7 @@ impl CatalogueHelpViews<'_, '_> {
         let active = match mode {
             InputMode::Menu(stack) => stack.active_level().and_then(|level| match level.kind {
                 MenuKind::Provided {
-                    route: MenuRoute::Magic | MenuRoute::Abilities,
+                    route: MenuRoute::Magic | MenuRoute::Abilities | MenuRoute::WorldCommands,
                     ..
                 } => dynamic
                     .provider_projection(level.kind)
@@ -143,7 +143,7 @@ impl CatalogueHelpViews<'_, '_> {
             .zip(self.art.ordinary_line(hint, 1008.0));
         let Some(((art, title_art), hint_art)) = prepared else {
             self.clear();
-            return (true, true);
+            return if projection.route == MenuRoute::WorldCommands { (false, false) } else { (true, true) };
         };
         let camera = self.camera.single().ok().flatten().map(|camera| camera.0);
         let hide_title = matches!(&title_art, OrdinaryLineArt::Glyphs(_));

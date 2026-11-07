@@ -4,6 +4,7 @@ use kuluu_render::ParityValue;
 #[derive(Default)]
 pub(super) struct SlashApplyReceipt {
     pub attack_on_submitted: Option<u32>,
+    pub chat_retained: bool,
 }
 
 fn minimap_retail_desc(state: &kuluu_render::minimap::MinimapState, zone: Option<u16>) -> String {
@@ -33,7 +34,7 @@ fn minimap_retail_desc(state: &kuluu_render::minimap::MinimapState, zone: Option
 /// releases the camera lock like the H toggle; the lock is a client-side
 /// latch the wire cancel does not touch. Quit hands `/exit` to the logout flow,
 /// which sends the final requests and owns the exit.
-/// The receipt reports successful submission of the exact positive Attack grammar only.
+/// The receipt reports successful positive Attack submission or chat text retained for an unavailable route.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn apply_slash_outcome(
     outcome: SlashOutcome,
@@ -52,6 +53,21 @@ pub(super) fn apply_slash_outcome(
 ) -> SlashApplyReceipt {
     #[cfg(not(unix))]
     let _ = session_event_tx;
+    let outcome = match outcome {
+        SlashOutcome::SendChatChannel { channel, text } => {
+            if text.is_empty() { return SlashApplyReceipt::default(); }
+            let kind = match super::chat::compose_kind(channel, slash_writers.chat_availability.as_deref(), &scene_state.snapshot) {
+                Ok(kind) => kind,
+                Err(reason) => {
+                    tracing::warn!(prefix = channel.command_prefix(), ?reason, "chat route unavailable; editor retained");
+                    return SlashApplyReceipt { chat_retained: true, ..default() };
+                }
+            };
+            push_local_chat_line(scene_state, kind, text.clone());
+            SlashOutcome::Command(AgentCommand::Chat { kind, text })
+        }
+        outcome => outcome,
+    };
     let (outcome, attack_on) = match outcome {
         SlashOutcome::AttackOnCurrentTarget { target_id } => (
             SlashOutcome::Command(AgentCommand::Engage { target_id }),
@@ -61,8 +77,8 @@ pub(super) fn apply_slash_outcome(
     };
     let mut receipt = SlashApplyReceipt::default();
     match outcome {
-        SlashOutcome::AttackOnCurrentTarget { .. } => {
-            unreachable!("positive grammar lowered before dispatch")
+        SlashOutcome::AttackOnCurrentTarget { .. } | SlashOutcome::SendChatChannel { .. } => {
+            unreachable!("semantic submissions lowered before dispatch")
         }
         SlashOutcome::FishingAttempt(gate) => {
             if gate.clears_target() {

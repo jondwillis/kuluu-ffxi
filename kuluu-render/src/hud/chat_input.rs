@@ -78,7 +78,10 @@ pub fn update_chat_input(
             node.display = Display::Flex;
 
             let (before, after) = buffer.text.split_at(buffer.cursor());
-            let want = format!("> {before}_{after}");
+            let want = match buffer.channel {
+                Some(channel) => format!("{}> {before}_{after}", channel.label()),
+                None => format!("> {before}_{after}"),
+            };
             if **text != want {
                 **text = want;
             }
@@ -95,6 +98,27 @@ pub fn update_chat_input(
 mod tests {
     use super::*;
     use crate::input_mode::ChatBuffer;
+
+    #[test]
+    fn explicit_channel_label_does_not_change_editable_text() {
+        let mut app = App::new();
+        let mut buffer = ChatBuffer::with_prefix("hello");
+        buffer.channel = Some(crate::input_mode::ChatComposeChannel::Party);
+        app.insert_resource(InputMode::Chat(buffer))
+            .add_systems(Startup, spawn_chat_input)
+            .add_systems(Update, update_chat_input);
+        app.update();
+        let text = app
+            .world_mut()
+            .query_filtered::<&Text, With<ChatInputText>>()
+            .single(app.world())
+            .unwrap();
+        assert_eq!(text.0, "Party> hello_");
+        let InputMode::Chat(buffer) = app.world().resource::<InputMode>() else {
+            panic!("chat editor");
+        };
+        assert_eq!(buffer.text, "hello");
+    }
 
     #[test]
     fn moving_only_the_caret_updates_the_visible_input() {

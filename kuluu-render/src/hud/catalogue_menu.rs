@@ -102,7 +102,7 @@ pub struct CatalogueCommandMetadataId(pub u16);
 /// Shared art/source qualification for publication and painting. This is not per-view GPU readiness.
 #[derive(SystemParam)]
 pub struct CatalogueArtAccess<'w> {
-    art: Option<Res<'w, CatalogueArt>>,
+    pub(super) art: Option<Res<'w, CatalogueArt>>,
     ordinary_face: Option<Res<'w, CatalogueOrdinaryFaceSelection>>,
     anchor: Option<Res<'w, CatalogueChatAnchor>>,
     appearance: Option<Res<'w, CatalogueAppearance>>,
@@ -111,7 +111,7 @@ pub struct CatalogueArtAccess<'w> {
     ui: Option<Res<'w, UiElementDatRoot>>,
     runner: Option<Res<'w, ByteSpaceUiAvailable>>,
     gate: Option<Res<'w, CataloguePanelGateAvailable>>,
-    images: Option<Res<'w, Assets<Image>>>,
+    pub(super) images: Option<Res<'w, Assets<Image>>>,
 }
 impl CatalogueArtAccess<'_> {
     pub fn identity(&self) -> Option<CatalogueArtIdentity> {
@@ -198,6 +198,9 @@ impl CatalogueArtAccess<'_> {
         model: &CataloguePage,
         rows: &[super::menu_navigation::MenuProviderRow],
     ) -> Option<ResolvedArt> {
+        if matches!(model.context, CataloguePageContext::WorldMagicCategories | CataloguePageContext::WorldAbilityCategories) {
+            return None;
+        }
         let identity = self.identity()?;
         let art = self.art.as_deref()?;
         let kind = match route {
@@ -624,8 +627,44 @@ pub enum CataloguePhase {
     ManualSource,
     ManualDestination,
 }
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum CataloguePageContext {
+    #[default]
+    Ordinary,
+    WorldMagicCategories,
+    WorldAbilityCategories,
+    WorldMagicList,
+    WorldTrustList,
+}
+
+impl CataloguePageContext {
+    pub fn category_rect(
+        self,
+        chat: super::catalogue_layout::CatalogueChatGeometry,
+    ) -> Option<Rect> {
+        if !chat.viewport.is_finite()
+            || !chat.viewport.cmpgt(Vec2::ZERO).all()
+            || !chat.collapsed_bottom.is_finite()
+            || chat.exposed_top.is_some_and(|top| !top.is_finite())
+        {
+            return None;
+        }
+        let (x, height) = match self {
+            Self::WorldMagicCategories => (128.0, 120.0),
+            Self::WorldAbilityCategories => (16.0, 90.0),
+            _ => return None,
+        };
+        let bottom = chat.exposed_top.unwrap_or(chat.collapsed_bottom);
+        Some(Rect::from_corners(
+            Vec2::new(x, bottom - height),
+            Vec2::new(x + 112.0, bottom),
+        ))
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CataloguePage {
+    pub context: CataloguePageContext,
     pub phase: CataloguePhase,
     pub sort: Option<CatalogueSortView>,
     pub manual_picked: Option<super::menu_navigation::MenuRowId>,
@@ -644,6 +683,7 @@ pub struct CataloguePage {
 impl CataloguePage {
     pub fn new(phase: CataloguePhase) -> Self {
         Self {
+            context: CataloguePageContext::Ordinary,
             phase,
             sort: None,
             manual_picked: None,
@@ -696,16 +736,16 @@ pub struct CataloguePresentationAvailable {
 #[derive(Resource, Default)]
 pub struct CatalogueCursorReady(pub bool);
 #[derive(Resource, Default)]
-struct CursorArt {
+pub(super) struct CursorArt {
     source: Option<Arc<DatRoot>>,
-    epoch: u64,
-    frames: Option<Vec<Vec<UiElementQuad>>>,
+    pub(super) epoch: u64,
+    pub(super) frames: Option<Vec<Vec<UiElementQuad>>>,
 }
 
 pub struct MagicMenuPresentationPlugin;
 pub struct AbilityMenuPresentationPlugin;
 struct CataloguePresentationCorePlugin;
-fn install_core(app: &mut App) {
+pub(super) fn install_core(app: &mut App) {
     if !app.is_plugin_added::<CataloguePresentationCorePlugin>() {
         app.add_plugins(CataloguePresentationCorePlugin);
     }
@@ -808,14 +848,15 @@ struct Surface {
     self_top: Option<f32>,
 }
 #[derive(Component)]
-struct Row {
-    sort: bool,
-    inactive: bool,
-    slot: usize,
-    selection: MenuRowSelection,
+#[require(Hovered)]
+pub(super) struct Row {
+    pub(super) sort: bool,
+    pub(super) inactive: bool,
+    pub(super) slot: usize,
+    pub(super) selection: MenuRowSelection,
 }
 #[derive(Component)]
-struct CursorFrame(usize);
+pub(super) struct CursorFrame(pub(super) usize);
 fn text(
     parent: &mut ChildSpawnerCommands,
     label: impl Into<String>,
@@ -883,7 +924,7 @@ pub(super) fn spawn_prepared(
 }
 
 // Disabled styling follows native capability status; it does not establish original admission policy.
-fn caption_status(selected: bool, enabled: bool) -> (Vec2, u32) {
+pub(super) fn caption_status(selected: bool, enabled: bool) -> (Vec2, u32) {
     match (selected, enabled) {
         (true, true) => (Vec2::splat(-1.0), 0x80805020),
         (true, false) => (Vec2::ONE, 0x40402810),
@@ -892,13 +933,13 @@ fn caption_status(selected: bool, enabled: bool) -> (Vec2, u32) {
     }
 }
 
-fn pointer_first_corner(quads: &[UiElementQuad]) -> Option<Vec2> {
+pub(super) fn pointer_first_corner(quads: &[UiElementQuad]) -> Option<Vec2> {
     let quad = quads.first()?;
     let center = quad.rect.center();
     let corner = center + quad.rotation * (quad.rect.min - center);
     corner.is_finite().then_some(corner)
 }
-fn spawn_cursor_frames(
+pub(super) fn spawn_cursor_frames(
     parent: &mut ChildSpawnerCommands,
     frames: &[Vec<UiElementQuad>],
     target_first_corner: Vec2,
@@ -3769,6 +3810,193 @@ pub(super) mod tests {
             }
         }
     }
+    #[test]
+    fn prepared_rows_track_real_hover_updates_without_activation_and_keep_selection_validation() {
+        use super::super::menu_navigation::{
+            MenuProviderId, MenuProviderRow, MenuProviders, MenuRowAction, MenuRowId,
+            MenuSelectionError, MenuVerticalPolicy,
+        };
+        use bevy::picking::backend::HitData;
+        use bevy::picking::hover::{update_is_hovered, HoverMap};
+        use bevy::picking::pointer::PointerId;
+        let route = MenuRoute::Magic;
+        let page = MagicCategory::White.page();
+        let owner = MenuProviderId("prepared-hover-test");
+        let mut providers = MenuProviders::default();
+        providers.register(route, owner).unwrap();
+        let content = || {
+            vec![
+                MenuProviderRow {
+                    id: MenuRowId(10),
+                    label: "First".into(),
+                    help: String::new(),
+                    enabled: true,
+                    action: MenuRowAction::ReadOnly,
+                },
+                MenuProviderRow {
+                    id: MenuRowId(20),
+                    label: "Unavailable".into(),
+                    help: String::new(),
+                    enabled: false,
+                    action: MenuRowAction::ReadOnly,
+                },
+                MenuProviderRow {
+                    id: MenuRowId(30),
+                    label: "Last".into(),
+                    help: String::new(),
+                    enabled: true,
+                    action: MenuRowAction::ReadOnly,
+                },
+            ]
+        };
+        let key = providers
+            .publish(
+                route,
+                owner,
+                page,
+                MenuVerticalPolicy::Wrap,
+                "Magic List".into(),
+                content(),
+            )
+            .unwrap();
+        let mut app = App::new();
+        app.insert_resource(providers)
+            .insert_resource(InputMode::Menu(crate::MenuStack::direct(
+                MenuKind::Provided { route, page },
+            )))
+            .init_resource::<HoverMap>()
+            .add_message::<PointerPress>()
+            .add_message::<MenuProviderHovered>()
+            .add_message::<MenuRowActivated>()
+            .add_message::<CatalogueSortRequested>()
+            .add_systems(Update, (update_is_hovered, pointer_intents).chain());
+        let spawn = |app: &mut App, slot, row, inactive| {
+            app.world_mut()
+                .spawn((
+                    Button,
+                    Row {
+                        sort: false,
+                        inactive,
+                        slot,
+                        selection: MenuRowSelection {
+                            projection: key,
+                            row: MenuRowId(row),
+                        },
+                    },
+                ))
+                .id()
+        };
+        let first = spawn(&mut app, 0, 10, false);
+        let disabled = spawn(&mut app, 1, 20, false);
+        let last = spawn(&mut app, 2, 30, false);
+        let inactive = spawn(&mut app, 0, 10, true);
+        let descendant = app.world_mut().spawn(ChildOf(last)).id();
+        let hover = |app: &mut App, target: Entity| {
+            let mut hits = bevy::ecs::entity::EntityHashMap::default();
+            hits.insert(target, HitData::new(Entity::PLACEHOLDER, 0.0, None, None));
+            app.world_mut()
+                .resource_mut::<HoverMap>()
+                .insert(PointerId::Mouse, hits);
+            app.update();
+            app.world_mut()
+                .resource_mut::<Messages<MenuProviderHovered>>()
+                .drain()
+                .map(|event| event.0)
+                .collect::<Vec<_>>()
+        };
+        let events = hover(&mut app, descendant);
+        assert_eq!(
+            events,
+            [MenuRowSelection {
+                projection: key,
+                row: MenuRowId(30)
+            }]
+        );
+        assert_eq!(app.world().get::<Hovered>(last), Some(&Hovered(true)));
+        assert_eq!(
+            app.world()
+                .resource::<MenuProviders>()
+                .resolve(events[0])
+                .unwrap()
+                .id,
+            MenuRowId(30)
+        );
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            panic!("menu owner");
+        };
+        assert_eq!(
+            stack.current().unwrap().cursor,
+            0,
+            "only the provider input owner writes the cursor"
+        );
+        assert!(
+            hover(&mut app, descendant).is_empty(),
+            "unchanged hover does not repeat the intent"
+        );
+        let events = hover(&mut app, disabled);
+        assert_eq!(
+            events,
+            [MenuRowSelection {
+                projection: key,
+                row: MenuRowId(20)
+            }]
+        );
+        assert_eq!(
+            app.world().resource::<MenuProviders>().resolve(events[0]),
+            Err(MenuSelectionError::DisabledRow)
+        );
+        assert!(hover(&mut app, inactive).is_empty());
+        let events = hover(&mut app, first);
+        assert_eq!(
+            events,
+            [MenuRowSelection {
+                projection: key,
+                row: MenuRowId(10)
+            }]
+        );
+        app.world_mut()
+            .resource_mut::<MenuProviders>()
+            .clear_page(route, page);
+        let replacement = app
+            .world_mut()
+            .resource_mut::<MenuProviders>()
+            .publish(
+                route,
+                owner,
+                page,
+                MenuVerticalPolicy::Wrap,
+                "Magic List".into(),
+                content(),
+            )
+            .unwrap();
+        assert_ne!(key, replacement);
+        let events = hover(&mut app, descendant);
+        assert_eq!(
+            events,
+            [MenuRowSelection {
+                projection: key,
+                row: MenuRowId(30)
+            }]
+        );
+        assert_eq!(
+            app.world().resource::<MenuProviders>().resolve(events[0]),
+            Err(MenuSelectionError::StaleProjection)
+        );
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        assert!(hover(&mut app, first).is_empty());
+        app.world_mut().entity_mut(first).despawn();
+        app.world_mut().entity_mut(last).despawn();
+        assert!(hover(&mut app, disabled).is_empty());
+        assert!(app
+            .world()
+            .resource::<Messages<MenuRowActivated>>()
+            .is_empty());
+        assert!(app
+            .world()
+            .resource::<Messages<CatalogueSortRequested>>()
+            .is_empty());
+    }
+
     #[test]
     fn options_press_emits_one_qualified_request_and_inactive_list_press_is_inert() {
         use super::super::menu_navigation::{

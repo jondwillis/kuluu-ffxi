@@ -62,6 +62,7 @@ pub mod status_panel;
 pub mod status_ribbon;
 pub mod style;
 pub mod target_action_menu;
+pub mod world_commands;
 pub mod target_panel;
 pub mod trade;
 pub mod treasure_pool;

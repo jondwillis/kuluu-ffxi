@@ -508,7 +508,9 @@ pub fn click_to_target_system(
             if !action_model::build_target_action_entries(&ctx, &crate::hud::overlay::RETAIL)
                 .is_empty()
             {
-                *input_mode = InputMode::TargetAction(TargetActionState::open(ctx));
+                let mut state = TargetActionState::open(ctx);
+                state.witness_world_entry(target.id, table.self_id(), scene.snapshot.zone_generation);
+                *input_mode = InputMode::TargetAction(state);
             }
         }
     }

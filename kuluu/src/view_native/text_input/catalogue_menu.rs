@@ -13,7 +13,7 @@ use kuluu_render::hud::catalogue_layout::CatalogueChatAnchor;
 use kuluu_render::hud::catalogue_menu::{
     AbilityCategory, CatalogueArtAccess, CatalogueArtIdentity, CatalogueCommandMetadataId,
     CatalogueCounter, CatalogueCursorReady, CatalogueModels, CatalogueOptions, CataloguePage,
-    CataloguePhase, CataloguePresentationAvailable, CatalogueSortRequested, CatalogueSortView,
+    CataloguePhase, CataloguePageContext, CataloguePresentationAvailable, CatalogueSortRequested, CatalogueSortView,
     MagicCategory,
 };
 use kuluu_render::hud::menu_navigation::{
@@ -22,6 +22,7 @@ use kuluu_render::hud::menu_navigation::{
     MenuSurface, MenuVerticalPolicy, ProviderMenuInputAvailable,
 };
 use kuluu_render::spell_catalog::OriginalSpellCatalog;
+use kuluu_render::hud::world_commands::WorldCommandsArtAccess;
 use kuluu_snapshot::{SceneSnapshot, Stage};
 
 const MAGIC: MenuProviderId = MenuProviderId("native-root-magic");
@@ -152,6 +153,7 @@ impl Plugin for MagicMenuPlugin {
             (magic_sort_actions, magic_actions)
                 .chain()
                 .in_set(NativeProviderMenuSet::Effects)
+                .after(super::world_commands::WorldCommandsSet::Effects)
                 .run_if(in_state(AppPhase::InGame)),
         )
         .configure_sets(
@@ -195,6 +197,7 @@ impl Plugin for AbilityMenuPlugin {
             (ability_actions, publish_abilities)
                 .chain()
                 .in_set(NativeProviderMenuSet::Effects)
+                .after(super::world_commands::WorldCommandsSet::Effects)
                 .run_if(in_state(AppPhase::InGame)),
         )
         .add_systems(OnExit(AppPhase::InGame), clear_abilities);
@@ -411,6 +414,249 @@ fn reconcile_order(order: &mut Vec<u16>, ids: &[u16]) {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum ContextSpellUnavailable {
+    AbilityReceipt,
+    Jobs,
+    Supplementary,
+    BlueSelection,
+    Metadata,
+}
+
+#[derive(Clone, Copy, Debug)]
+enum ContextMagicSelector {
+    AllExceptTrust,
+    Trust,
+    Category(MagicCategory),
+}
+impl ContextMagicSelector {
+    fn includes_category(self, category: u8) -> bool {
+        match self {
+            Self::AllExceptTrust => category != 8,
+            Self::Trust => category == 8,
+            Self::Category(selected) => category == selected.discriminator(),
+        }
+    }
+}
+
+/// Context construction is separate from row styling and action admission.
+fn contextual_spell_included(
+    snapshot: &SceneSnapshot,
+    id: u16,
+    metadata: &ffxi_dat::spell_info::SpellStatic,
+    selector: ContextMagicSelector,
+) -> Result<bool, ContextSpellUnavailable> {
+    let category = metadata.magic_type as u8;
+    if !selector.includes_category(category) {
+        return Ok(false);
+    }
+    if !snapshot.ability_recasts_received {
+        return Err(ContextSpellUnavailable::AbilityReceipt);
+    }
+    let jobs = snapshot
+        .received_clistatus_jobs
+        .ok_or(ContextSpellUnavailable::Jobs)?;
+    let required = |job| {
+        metadata
+            .required_level_for_job(job)
+            .ok_or(ContextSpellUnavailable::Jobs)
+    };
+    let main_required = required(jobs.main_job)?;
+    let accepted = if metadata.job_permission_mask & (1u32 << jobs.main_job) != 0 {
+        if jobs.main_level < 99 {
+            false
+        } else {
+            let operand = snapshot
+                .received_miscdata_job_operands
+                .as_ref()
+                .and_then(|words| words.get(usize::from(jobs.main_job)))
+                .copied()
+                .ok_or(ContextSpellUnavailable::Supplementary)?;
+            main_required <= operand
+        }
+    } else {
+        main_required <= u16::from(jobs.main_level)
+            || required(jobs.sub_job)? <= u16::from(jobs.sub_level)
+    };
+    if !accepted {
+        return Ok(false);
+    }
+    if (512..=735).contains(&id) && (jobs.main_job == 16 || jobs.sub_job == 16) {
+        return Err(ContextSpellUnavailable::BlueSelection);
+    }
+    if metadata.cost_restriction_flags & 8 != 0 && jobs.main_job != 20 {
+        return Ok(false);
+    }
+    if metadata.cost_restriction_flags & 32 != 0 && jobs.main_job != 21 {
+        return Ok(false);
+    }
+    Ok(true)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn publish_contextual_magic(
+    snapshot: &SceneSnapshot,
+    catalog: &OriginalSpellCatalog,
+    text: &OriginalCatalogueText,
+    art: &CatalogueArtAccess,
+    world_art: &WorldCommandsArtAccess,
+    order: &[u16],
+    mode: Option<&InputMode>,
+    providers: &mut MenuProviders,
+    models: &mut CatalogueModels,
+) {
+    use kuluu_render::hud::world_commands::{MAGIC_ALL, MAGIC_TRUST};
+    let Ok(title) = text.header(CatalogueHeaderLiteral::MagicList) else {
+        return;
+    };
+    let mut selectors = vec![
+        (
+            MAGIC_ALL,
+            ContextMagicSelector::AllExceptTrust,
+            CataloguePageContext::WorldMagicList,
+        ),
+        (
+            MAGIC_TRUST,
+            ContextMagicSelector::Trust,
+            CataloguePageContext::WorldTrustList,
+        ),
+    ];
+    selectors.extend(
+        MagicCategory::ALL
+            .into_iter()
+            .filter(|category| *category != MagicCategory::Trust)
+            .map(|category| {
+                (
+                    kuluu_render::hud::world_commands::magic_category_page(category),
+                    ContextMagicSelector::Category(category),
+                    CataloguePageContext::WorldMagicList,
+                )
+            }),
+    );
+    for (page, selector, context) in selectors {
+        let build = || -> Result<_, ContextSpellUnavailable> {
+            if !snapshot.ability_recasts_received {
+                return Err(ContextSpellUnavailable::AbilityReceipt);
+            }
+            let mut rows = Vec::new();
+            let mut icons = std::collections::BTreeMap::new();
+            let mut dim = Vec::new();
+            for &id in order {
+                let metadata = catalog
+                    .catalog()
+                    .map_err(|_| ContextSpellUnavailable::Metadata)?
+                    .metadata(SpellId(id))
+                    .map_err(|_| ContextSpellUnavailable::Metadata)?;
+                if !contextual_spell_included(snapshot, id, metadata, selector)? {
+                    continue;
+                }
+                let entry = catalog
+                    .entry(SpellId(id))
+                    .map_err(|_| ContextSpellUnavailable::Metadata)?;
+                icons.insert(MenuRowId(u64::from(id)), metadata.icon_selectors());
+                dim.push(
+                    spell_cost(snapshot, catalog, id)
+                        .zip(self_mp(snapshot))
+                        .is_some_and(|(cost, mp)| mp < u32::from(cost))
+                        || spell_next(snapshot, id).is_some_and(|next| next > 0),
+                );
+                rows.push(row(
+                    u64::from(id),
+                    entry.name,
+                    entry.help,
+                    MenuRowAction::Domain(MenuActionId(u64::from(id))),
+                ));
+            }
+            Ok((rows, icons, dim))
+        };
+        let Ok((rows, icons, dim)) = build() else {
+            providers.clear_page(MenuRoute::Magic, page);
+            models.magic.remove(&page);
+            continue;
+        };
+        let selected = rows.get(selected_cursor(mode, MenuRoute::Magic, page));
+        let mut model = CataloguePage::new(CataloguePhase::Browse);
+        model.context = context;
+        model.empty = "No spells available.".into();
+        model.icons = Some(icons);
+        model.dim = dim;
+        model.counters = vec![CatalogueCounter::Magic {
+            cost: selected
+                .and_then(|row| spell_cost(snapshot, catalog, row.id.0 as u16))
+                .or_else(|| rows.is_empty().then_some(0)),
+            next: selected
+                .and_then(|row| spell_next(snapshot, row.id.0 as u16))
+                .or_else(|| rows.is_empty().then_some(0)),
+        }];
+        if !art.page_ready_with_title(MenuRoute::Magic, &model, title, &rows) {
+            providers.clear_page(MenuRoute::Magic, page);
+            models.magic.remove(&page);
+            continue;
+        }
+        publish_page(providers, MenuRoute::Magic, MAGIC, page, title, rows);
+        models.magic.insert(page, model);
+    }
+    publish_contextual_magic_categories(text, title, world_art, true, providers, models);
+}
+
+fn publish_contextual_magic_categories(
+    text: &OriginalCatalogueText,
+    title: &str,
+    world_art: &WorldCommandsArtAccess,
+    prepared: bool,
+    providers: &mut MenuProviders,
+    models: &mut CatalogueModels,
+) {
+    let context_page = kuluu_render::hud::world_commands::MAGIC_CATEGORIES;
+    let rows = MagicCategory::ALL
+        .into_iter()
+        .filter(|category| *category != MagicCategory::Trust)
+        .map(|category| {
+            let mut entry = row(
+                u64::from(category.discriminator()),
+                category.label(),
+                text.help(magic_help(category))
+                    .expect("Magic qualified every category hint before contextual publication"),
+                MenuRowAction::OpenPage(kuluu_render::hud::world_commands::magic_category_page(
+                    category,
+                )),
+            );
+            entry.enabled = providers
+                .projection(
+                    MenuRoute::Magic,
+                    kuluu_render::hud::world_commands::magic_category_page(category),
+                )
+                .is_some();
+            entry
+        })
+        .collect();
+    providers
+        .publish_presented(
+            MenuRoute::Magic,
+            MAGIC,
+            context_page,
+            MenuPageContent {
+                title: title.into(),
+                rows,
+                vertical: MenuVerticalPolicy::Wrap,
+                presentation: MenuPresentation {
+                    surface: if prepared
+                        && world_art.context_ready(CataloguePageContext::WorldMagicCategories)
+                    {
+                        MenuSurface::FeatureOwned
+                    } else {
+                        MenuSurface::Generic
+                    },
+                    ..default()
+                },
+            },
+        )
+        .expect("context category rows have unique discriminators");
+    let mut model = CataloguePage::new(CataloguePhase::Categories);
+    model.context = CataloguePageContext::WorldMagicCategories;
+    models.magic.insert(context_page, model);
+}
+
 #[allow(clippy::too_many_arguments)]
 fn publish_magic(
     scene: Option<Res<SceneState>>,
@@ -427,6 +673,7 @@ fn publish_magic(
     mut state: ResMut<MagicState>,
     mut memory: ResMut<CatalogueCategoryMemory>,
     art: CatalogueArtAccess,
+    world_art: WorldCommandsArtAccess,
 ) {
     if providers.owner(MenuRoute::Magic).is_none() {
         providers
@@ -500,13 +747,6 @@ fn publish_magic(
         || snapshot.received_clistatus_main_job.is_none()
         || !snapshot.spells_known_received
         || catalog.catalog().is_err()
-        || !art.help_ready(title, &hints)
-        || !art.page_ready_with_title(
-            MenuRoute::Magic,
-            &CataloguePage::new(CataloguePhase::Categories),
-            title,
-            &[],
-        )
         || !presentation_ready(
             MenuRoute::Magic,
             presenter.as_deref(),
@@ -519,6 +759,29 @@ fn publish_magic(
         models.magic.clear();
         memory.clear_magic();
         state.sort = MagicSortState::default();
+        return;
+    }
+    if !art.help_ready(title, &hints)
+        || !art.page_ready_with_title(
+            MenuRoute::Magic,
+            &CataloguePage::new(CataloguePhase::Categories),
+            title,
+            &[],
+        )
+    {
+        providers.clear_route(MenuRoute::Magic);
+        models.magic.clear();
+        memory.clear_magic();
+        state.sort = MagicSortState::default();
+        // CPU artwork loss keeps the qualified contextual categories readable without reviving ordinary pages.
+        publish_contextual_magic_categories(
+            catalogue_text,
+            title,
+            &world_art,
+            false,
+            &mut providers,
+            &mut models,
+        );
         return;
     }
     reconcile_order(&mut state.order, &snapshot.spells_known);
@@ -598,6 +861,7 @@ fn publish_magic(
             category.page(),
             rows,
             CataloguePage {
+                context: CataloguePageContext::Ordinary,
                 phase: CataloguePhase::Browse,
                 sort: None,
                 manual_picked: None,
@@ -665,6 +929,17 @@ fn publish_magic(
         mode.as_deref(),
         &art,
     );
+    publish_contextual_magic(
+        snapshot,
+        catalog,
+        catalogue_text,
+        &art,
+        &world_art,
+        &state.order,
+        mode.as_deref(),
+        &mut providers,
+        &mut models,
+    );
     state.sort.suppress_actions = false;
 }
 
@@ -691,6 +966,44 @@ fn qualified_sort_binding(bindings: &Bindings) -> bool {
     bindings.matches_keycode(Action::SelectActiveWindow, KeyCode::NumpadAdd)
 }
 
+fn publish_contextual_ability_categories(
+    title: &str,
+    rows: Vec<MenuProviderRow>,
+    world_art: &WorldCommandsArtAccess,
+    prepared: bool,
+    providers: &mut MenuProviders,
+    models: &mut CatalogueModels,
+) {
+    providers
+        .publish_presented(
+            MenuRoute::Abilities,
+            ABILITIES,
+            kuluu_render::hud::world_commands::ABILITY_CATEGORIES,
+            MenuPageContent {
+                title: title.into(),
+                rows,
+                vertical: MenuVerticalPolicy::Wrap,
+                presentation: MenuPresentation {
+                    surface: if prepared
+                        && world_art.context_ready(CataloguePageContext::WorldAbilityCategories)
+                    {
+                        MenuSurface::FeatureOwned
+                    } else {
+                        MenuSurface::Generic
+                    },
+                    ..default()
+                },
+            },
+        )
+        .expect("context categories retain unique ability identities");
+    let mut context_model = CataloguePage::new(CataloguePhase::Categories);
+    context_model.context = CataloguePageContext::WorldAbilityCategories;
+    models.abilities.insert(
+        kuluu_render::hud::world_commands::ABILITY_CATEGORIES,
+        context_model,
+    );
+}
+
 #[allow(clippy::too_many_arguments)]
 fn publish_abilities(
     scene: Option<Res<SceneState>>,
@@ -707,6 +1020,7 @@ fn publish_abilities(
     mut memory: ResMut<CatalogueCategoryMemory>,
     art: CatalogueArtAccess,
     bindings: Option<Res<Bindings>>,
+    world_art: WorldCommandsArtAccess,
 ) {
     let qualified = scene
         .as_ref()
@@ -751,13 +1065,6 @@ fn publish_abilities(
         || snapshot.job_traits_known.is_none()
         || snapshot.mounts_known.is_none()
         || text.table().is_err()
-        || !art.help_ready(title, &hints)
-        || !art.page_ready_with_title(
-            MenuRoute::Abilities,
-            &CataloguePage::new(CataloguePhase::Categories),
-            title,
-            &[],
-        )
         || !presentation_ready(
             MenuRoute::Abilities,
             presenter.as_deref(),
@@ -768,6 +1075,48 @@ fn publish_abilities(
     {
         providers.clear_route(MenuRoute::Abilities);
         models.abilities.clear();
+        return;
+    }
+    if !art.help_ready(title, &hints)
+        || !art.page_ready_with_title(
+            MenuRoute::Abilities,
+            &CataloguePage::new(CataloguePhase::Categories),
+            title,
+            &[],
+        )
+    {
+        providers.clear_route(MenuRoute::Abilities);
+        models.abilities.clear();
+        let rows = AbilityCategory::ALL
+            .into_iter()
+            .enumerate()
+            .skip(1)
+            .map(|(index, category)| {
+                let mut entry = row(
+                    category as u64,
+                    category.label(),
+                    hints[index],
+                    if category == AbilityCategory::Ranged {
+                        MenuRowAction::Domain(MenuActionId(RANGED))
+                    } else {
+                        MenuRowAction::OpenPage(category.page())
+                    },
+                );
+                entry.enabled = category == AbilityCategory::Ranged
+                    || providers
+                        .projection(MenuRoute::Abilities, category.page())
+                        .is_some();
+                entry
+            })
+            .collect();
+        publish_contextual_ability_categories(
+            title,
+            rows,
+            &world_art,
+            false,
+            &mut providers,
+            &mut models,
+        );
         return;
     }
     let now = kuluu_snapshot::recast_now_unix();
@@ -884,6 +1233,7 @@ fn publish_abilities(
             category.page(),
             rows,
             CataloguePage {
+                context: CataloguePageContext::Ordinary,
                 phase: CataloguePhase::Browse,
                 sort: None,
                 manual_picked: None,
@@ -910,7 +1260,7 @@ fn publish_abilities(
             false
         }
     });
-    let root = AbilityCategory::ALL
+    let root: Vec<MenuProviderRow> = AbilityCategory::ALL
         .into_iter()
         .enumerate()
         .map(|(index, c)| {
@@ -929,6 +1279,14 @@ fn publish_abilities(
             entry
         })
         .collect();
+    publish_contextual_ability_categories(
+        title,
+        root.iter().skip(1).cloned().collect(),
+        &world_art,
+        true,
+        &mut providers,
+        &mut models,
+    );
     publish_page(
         &mut providers,
         MenuRoute::Abilities,
@@ -1561,6 +1919,137 @@ mod tests {
     use bevy::state::app::StatesPlugin;
     use kuluu_render::hud::catalogue_layout::CatalogueChatGeometry;
     use kuluu_render::hud::menu_navigation::MenuNavigationPlugin;
+
+    fn filter_metadata() -> ffxi_dat::spell_info::SpellStatic {
+        use ffxi_dat::spell_info::{MagicType, SpellStatic};
+        let mut levels = [65535; 24];
+        levels[3] = 11;
+        SpellStatic {
+            magic_type: MagicType::WhiteMagic,
+            base_mp_cost: 24,
+            cost_restriction_flags: 1,
+            required_levels_by_job: levels,
+            job_permission_mask: 0,
+            raw_target_specification: 63,
+            sort_rank: 0,
+            primary_icon_selector: 0,
+            alternate_icon_selector: 65535,
+            cast_time_ms: 0,
+            recast_ms: 0,
+        }
+    }
+    fn filter_snapshot() -> SceneSnapshot {
+        SceneSnapshot {
+            ability_recasts_received: true,
+            received_clistatus_jobs: Some(kuluu_snapshot::CliStatusJobContext {
+                main_job: 3,
+                main_level: 11,
+                sub_job: 0,
+                sub_level: 0,
+            }),
+            ..default()
+        }
+    }
+    #[test]
+    fn contextual_filter_separates_cost_byte_job_mask_and_demand_driven_sources() {
+        let mut snapshot = filter_snapshot();
+        let mut metadata = filter_metadata();
+        let selector = ContextMagicSelector::AllExceptTrust;
+        assert_eq!(
+            contextual_spell_included(&snapshot, 2, &metadata, selector),
+            Ok(true)
+        );
+        snapshot
+            .received_clistatus_jobs
+            .as_mut()
+            .unwrap()
+            .main_level = 10;
+        assert_eq!(
+            contextual_spell_included(&snapshot, 2, &metadata, selector),
+            Ok(false)
+        );
+        snapshot.received_clistatus_jobs = Some(kuluu_snapshot::CliStatusJobContext {
+            main_job: 1,
+            main_level: 1,
+            sub_job: 3,
+            sub_level: 11,
+        });
+        assert_eq!(
+            contextual_spell_included(&snapshot, 2, &metadata, selector),
+            Ok(true)
+        );
+        metadata.job_permission_mask = 1 << 1;
+        assert_eq!(
+            contextual_spell_included(&snapshot, 2, &metadata, selector),
+            Ok(false)
+        );
+        snapshot
+            .received_clistatus_jobs
+            .as_mut()
+            .unwrap()
+            .main_level = 99;
+        assert_eq!(
+            contextual_spell_included(&snapshot, 2, &metadata, selector),
+            Err(ContextSpellUnavailable::Supplementary)
+        );
+        metadata.required_levels_by_job[1] = 65535;
+        snapshot.received_miscdata_job_operands = Some([65534; 24]);
+        assert_eq!(
+            contextual_spell_included(&snapshot, 2, &metadata, selector),
+            Ok(false)
+        );
+        snapshot.received_miscdata_job_operands = Some([65535; 24]);
+        assert_eq!(
+            contextual_spell_included(&snapshot, 2, &metadata, selector),
+            Ok(true)
+        );
+        snapshot.ability_recasts_received = false;
+        assert_eq!(
+            contextual_spell_included(&snapshot, 2, &metadata, selector),
+            Err(ContextSpellUnavailable::AbilityReceipt)
+        );
+        assert_eq!(
+            contextual_spell_included(&snapshot, 2, &metadata, ContextMagicSelector::Trust),
+            Ok(false)
+        );
+    }
+    #[test]
+    fn contextual_blue_unknown_is_demanded_only_after_earlier_predicates_and_in_range() {
+        let mut snapshot = filter_snapshot();
+        let mut metadata = filter_metadata();
+        metadata.magic_type = ffxi_dat::spell_info::MagicType::BlueMagic;
+        metadata.required_levels_by_job = [65535; 24];
+        metadata.required_levels_by_job[16] = 42;
+        let selector = ContextMagicSelector::AllExceptTrust;
+        assert_eq!(
+            contextual_spell_included(&snapshot, 513, &metadata, selector),
+            Ok(false)
+        );
+        snapshot.received_clistatus_jobs = Some(kuluu_snapshot::CliStatusJobContext {
+            main_job: 16,
+            main_level: 42,
+            sub_job: 0,
+            sub_level: 0,
+        });
+        assert_eq!(
+            contextual_spell_included(&snapshot, 513, &metadata, selector),
+            Err(ContextSpellUnavailable::BlueSelection)
+        );
+        assert_eq!(
+            contextual_spell_included(&snapshot, 736, &metadata, selector),
+            Ok(true)
+        );
+        metadata.cost_restriction_flags = 8;
+        assert_eq!(
+            contextual_spell_included(&snapshot, 736, &metadata, selector),
+            Ok(false)
+        );
+        snapshot.received_clistatus_jobs.as_mut().unwrap().main_job = 24;
+        assert_eq!(
+            contextual_spell_included(&snapshot, 736, &metadata, selector),
+            Err(ContextSpellUnavailable::Jobs)
+        );
+    }
 
     #[derive(Resource, Default)]
     struct Probe {

@@ -157,9 +157,46 @@ pub enum ChatOrigin {
     World,
 }
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum ChatComposeChannel {
+    #[default]
+    Say,
+    Party,
+    Linkshell1,
+    Linkshell2,
+    Unity,
+    Shout,
+}
+
+impl ChatComposeChannel {
+    pub const fn label(self) -> &'static str {
+        match self { Self::Say => "Say", Self::Party => "Party", Self::Linkshell1 => "Linkshell 1", Self::Linkshell2 => "Linkshell 2", Self::Unity => "Unity", Self::Shout => "Shout" }
+    }
+    pub const fn command_prefix(self) -> &'static str {
+        match self { Self::Say => "/say ", Self::Party => "/party ", Self::Linkshell1 => "/linkshell ", Self::Linkshell2 => "/linkshell2 ", Self::Unity => "/unity ", Self::Shout => "/shout " }
+    }
+
+}
+
+/// The existing chat editor owns this session-only default.
+#[derive(Resource, Debug, Clone, Copy, Default)]
+pub struct DefaultChatMode(pub ChatComposeChannel);
+
+#[derive(Debug, Clone)]
+pub struct CommandsChatReturn {
+    pub source: crate::hud::menu_navigation::MenuProjectionKey,
+    pub stack: MenuStack,
+    pub entry: WorldCommandsEntry,
+    pub selection: crate::hud::menu_navigation::MenuRowSelection,
+}
+
 #[derive(Debug, Clone, Default)]
 pub struct ChatBuffer {
     pub text: String,
+    pub channel: Option<ChatComposeChannel>,
+    pub commands_return: Option<CommandsChatReturn>,
+    /// Only the chat owner stamps a deferred transfer. New editors must omit this token.
+    pub key_transfer: Option<u64>,
     /// The opener supplies this witness; submission cannot infer it from its return mode.
     pub origin: ChatOrigin,
 
@@ -540,6 +577,7 @@ impl MenuKind {
 
 #[derive(Debug, Clone, Default)]
 pub struct MenuStack {
+    pub world_commands_caller: Option<WorldCommandsCaller>,
     pub levels: Vec<MenuLevel>,
     pub active_pane: Pane,
     pub equipment_container: u8,
@@ -559,6 +597,7 @@ impl MenuStack {
     /// Opens one level without a parent. Its close handler can return directly to World.
     pub fn direct(kind: MenuKind) -> Self {
         Self {
+            world_commands_caller: None,
             levels: vec![MenuLevel { kind, cursor: 0 }],
             ..Default::default()
         }
@@ -566,6 +605,7 @@ impl MenuStack {
 
     pub fn root() -> Self {
         Self {
+            world_commands_caller: None,
             levels: vec![MenuLevel {
                 kind: MenuKind::Root,
                 cursor: 0,
@@ -803,8 +843,27 @@ impl PassiveCursorState {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct EngagedActionMenuToken(pub u64);
 
+/// Scoped continuation policy; the stack itself retains the Commands parent and row.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WorldCommandsCaller {
+    Magic,
+    MagicCategories,
+    Abilities,
+    Trust,
+    Items,
+    ChatModes,
+}
+
+/// Existing World openers supply this witness; it does not classify original actor action-state.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct WorldCommandsEntry {
+    pub self_id: u32,
+    pub zone_generation: u64,
+}
+
 #[derive(Debug, Clone, Default)]
 pub struct TargetActionState {
+    pub world_commands_entry: Option<WorldCommandsEntry>,
     pub engaged_menu: Option<EngagedActionMenuToken>,
     pub cursor: usize,
     pub ctx: crate::hud::action_model::TargetActionContext,
@@ -821,6 +880,14 @@ impl TargetActionState {
     // FFXiMain.dll retail-2026-09 VA 0x10210ECB selects row 2; VA 0x10211398 accepts only row 1.
     pub const DISMOUNT_NO_ROW: usize = 1;
 
+    pub fn witness_world_entry(&mut self, target: Option<u32>, self_id: Option<u32>, zone_generation: u64) {
+        if target.is_none() && !self.ctx.has_target
+            && self.ctx.target_kind == crate::hud::action_model::TargetKindLite::None
+            && !self.ctx.engaged && !self.ctx.modern_mount && !self.ctx.can_fish
+        {
+            self.world_commands_entry = self_id.filter(|id| *id != 0).map(|self_id| WorldCommandsEntry { self_id, zone_generation });
+        }
+    }
     pub fn confirm_dismount(&mut self) {
         self.dismount_confirm = true;
         self.cursor = Self::DISMOUNT_NO_ROW;
@@ -828,6 +895,7 @@ impl TargetActionState {
 
     pub fn open(ctx: crate::hud::action_model::TargetActionContext) -> Self {
         Self {
+            world_commands_entry: None,
             engaged_menu: None,
             cursor: 0,
             ctx,

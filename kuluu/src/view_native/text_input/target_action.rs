@@ -125,6 +125,7 @@ fn open_target_action_menu(
         return None;
     }
     let mut state = kuluu_render::input_mode::TargetActionState::open(ctx);
+    state.witness_world_entry(current_target, self_id, scene_state.snapshot.zone_generation);
     if action_model::sole_auto_confirm_entry(&entries).is_some() {
         return confirm_target_action_at_cursor(
             &mut state,

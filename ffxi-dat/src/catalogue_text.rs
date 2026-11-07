@@ -64,6 +64,27 @@ impl CatalogueCategoryHelp {
     }
 }
 
+/// Descriptor help identifiers for the observed ordinary World Commands context.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum WorldCommandsHelp {
+    Chat,
+    Magic,
+    Abilities,
+    Trust,
+    Items,
+}
+impl WorldCommandsHelp {
+    fn index(self) -> u16 {
+        match self {
+            Self::Chat => 105,
+            Self::Magic => 360,
+            Self::Abilities => 359,
+            Self::Trust => 718,
+            Self::Items => 26,
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum CatalogueHeaderLiteral {
     Abilities,
@@ -138,6 +159,12 @@ impl OriginalCatalogueTextResources {
     ) -> Result<&str, CatalogueTextLookupError<'_>> {
         lookup(&self.help, CATALOGUE_HELP_FILE_ID, category.index())
     }
+    pub fn world_commands_help(
+        &self,
+        row: WorldCommandsHelp,
+    ) -> Result<&str, CatalogueTextLookupError<'_>> {
+        lookup(&self.help, CATALOGUE_HELP_FILE_ID, row.index())
+    }
     pub fn header(
         &self,
         header: CatalogueHeaderLiteral,
@@ -188,6 +215,45 @@ mod tests {
         bytes.extend_from_slice(&body);
         bytes
     }
+    #[test]
+    fn world_commands_help_uses_descriptor_ids_without_changing_category_lookup() {
+        let help = indexed(
+            719,
+            &[
+                (105, "Chat"),
+                (360, "Magic"),
+                (359, "Abilities"),
+                (718, "Trust"),
+                (26, "Items"),
+                (303, "White"),
+            ],
+        );
+        let headers = indexed(78, &[(76, "Magic List")]);
+        let resources = OriginalCatalogueTextResources::with_hashes(
+            &help,
+            &headers,
+            &digest(&help),
+            &digest(&headers),
+        );
+        for (row, expected) in [
+            (WorldCommandsHelp::Chat, "Chat"),
+            (WorldCommandsHelp::Magic, "Magic"),
+            (WorldCommandsHelp::Abilities, "Abilities"),
+            (WorldCommandsHelp::Trust, "Trust"),
+            (WorldCommandsHelp::Items, "Items"),
+        ] {
+            assert_eq!(resources.world_commands_help(row).unwrap(), expected);
+        }
+        assert_eq!(
+            resources.help(CatalogueCategoryHelp::WhiteMagic).unwrap(),
+            "White"
+        );
+        assert_eq!(
+            resources.header(CatalogueHeaderLiteral::MagicList).unwrap(),
+            "Magic List"
+        );
+    }
+
     #[test]
     fn indexed_resources_fail_independently_and_do_not_require_fixed_rows() {
         let help = indexed(

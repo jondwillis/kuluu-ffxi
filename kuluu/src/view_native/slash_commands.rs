@@ -677,7 +677,21 @@ const COMMANDS: &[(&str, &[Command])] = &[
                 set: CommandSet::Retail,
                 usage: "<text>",
                 summary: "linkshell chat",
-                handler: |c| chat_or_empty(c.rest, 5, "/l"),
+                handler: |c| chat_channel_or_empty(c.rest, kuluu_render::input_mode::ChatComposeChannel::Linkshell1, "/l"),
+            },
+            Command {
+                names: &["linkshell2"],
+                set: CommandSet::Retail,
+                usage: "<text>",
+                summary: "second linkshell chat",
+                handler: |c| chat_channel_or_empty(c.rest, kuluu_render::input_mode::ChatComposeChannel::Linkshell2, "/l2"),
+            },
+            Command {
+                names: &["unity"],
+                set: CommandSet::Retail,
+                usage: "<text>",
+                summary: "unity chat",
+                handler: |c| chat_channel_or_empty(c.rest, kuluu_render::input_mode::ChatComposeChannel::Unity, "/u"),
             },
             Command {
                 names: &["tell"],
@@ -1175,6 +1189,10 @@ pub enum SlashOutcome {
     /// Exact positive grammar carries context intent separately from command delivery.
     AttackOnCurrentTarget {
         target_id: u32,
+    },
+    SendChatChannel {
+        channel: kuluu_render::input_mode::ChatComposeChannel,
+        text: String,
     },
     Command(AgentCommand),
     Commands(Vec<AgentCommand>),
@@ -1751,6 +1769,21 @@ fn chat_or_empty(rest: &str, kind: u8, label: &str) -> SlashOutcome {
             kind,
             text: rest.to_string(),
         })
+    }
+}
+
+fn chat_channel_or_empty(
+    rest: &str,
+    channel: kuluu_render::input_mode::ChatComposeChannel,
+    label: &str,
+) -> SlashOutcome {
+    if rest.is_empty() {
+        SlashOutcome::SystemMessage(format!("{label}: empty message"))
+    } else {
+        SlashOutcome::SendChatChannel {
+            channel,
+            text: rest.into(),
+        }
     }
 }
 
@@ -3529,6 +3562,8 @@ mod tests {
             (&["join"], 0x0058),
             (&["decline"], 0x0059),
             (&["linkshell", "l"], 0x0006),
+            (&["linkshell2", "l2"], 0x0007),
+            (&["unity", "u"], 0x0008),
             (&["emote", "em"], 0x000b),
             (&["attack", "a"], 0x001d),
             (&["attackoff"], 0x001e),
@@ -3972,6 +4007,29 @@ mod tests {
             ),
             "/ws must remain the weaponskill command, not widescan"
         );
+    }
+
+    #[test]
+    fn linkshell_and_unity_aliases_preserve_typed_channel_intent_until_submit() {
+        use kuluu_render::input_mode::ChatComposeChannel as Channel;
+        for (aliases, expected) in [
+            (["linkshell", "l"], Channel::Linkshell1),
+            (["linkshell2", "l2"], Channel::Linkshell2),
+            (["unity", "u"], Channel::Unity),
+        ] {
+            for alias in aliases {
+                let outcome = parse_slash_t(&format!("/{alias} body"), &[], origin(), None, None);
+                assert!(
+                    matches!(outcome, SlashOutcome::SendChatChannel { channel, text } if channel == expected && text == "body")
+                );
+                for suffix in ["", "   "] {
+                    assert!(matches!(
+                        parse_slash_t(&format!("/{alias}{suffix}"), &[], origin(), None, None),
+                        SlashOutcome::SystemMessage(_)
+                    ));
+                }
+            }
+        }
     }
 
     #[test]

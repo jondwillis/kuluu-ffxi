@@ -29,6 +29,9 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add_group(kuluu_render::spell_catalog::OriginalSpellCatalogPlugins)
             .add(NativeProviderMenuInputPlugin)
             .add(super::engaged_action_menu::EngagedActionMenuPlugin)
+            .add(kuluu_render::hud::world_commands::WorldCommandsPresentationPlugin)
+            .add(super::world_commands::WorldCommandsPlugin)
+            .add(super::chat_availability::ChatAvailabilityPlugin)
             .add(super::combat_vitals::CombatVitalsProjectionPlugin)
             .add(kuluu_render::hud::combat_vitals_driver::CombatVitalsPulseDriverPlugin)
             .add(kuluu_render::byte_space_ui::ByteSpaceUiPlugin)
@@ -125,6 +128,7 @@ pub struct ProviderMenuBridge<'w> {
     actions: Option<ResMut<'w, Messages<ProviderMenuAction>>>,
     magic_sort:
         Option<ResMut<'w, Messages<kuluu_render::hud::catalogue_menu::CatalogueSortRequested>>>,
+    world_right: Option<ResMut<'w, Messages<kuluu_render::hud::world_commands::WorldCommandsRight>>>,
 }
 
 #[derive(Clone, Copy)]
@@ -194,6 +198,11 @@ fn activate(
         MenuRowAction::OpenPage(page) => {
             let route = selection.projection.route;
             if providers.projection(route, page).is_some() {
+                if route == MenuRoute::Magic && selection.projection.page == kuluu_render::hud::world_commands::MAGIC_CATEGORIES
+                    && stack.world_commands_caller == Some(kuluu_render::input_mode::WorldCommandsCaller::MagicCategories)
+                {
+                    stack.pop();
+                }
                 stack.push(MenuKind::Provided { route, page });
             }
         }
@@ -267,6 +276,51 @@ fn navigate(
 }
 
 impl ProviderMenuBridge<'_> {
+    pub(super) fn chat_return_valid(
+        &self,
+        checkpoint: &kuluu_render::input_mode::CommandsChatReturn,
+        snapshot: &kuluu_snapshot::SceneSnapshot,
+    ) -> bool {
+        self.available.is_some()
+            && checkpoint.selection.projection.route == MenuRoute::WorldCommands
+            && checkpoint.selection.projection.page == MenuPageId::ROOT
+            && checkpoint.selection.row
+                == kuluu_render::hud::world_commands::WorldCommand::Chat.id()
+            && checkpoint.stack.current().is_some_and(|level| {
+                level.kind
+                    == MenuKind::Provided {
+                        route: MenuRoute::WorldCommands,
+                        page: MenuPageId::ROOT,
+                    }
+            })
+            && snapshot.stage == kuluu_snapshot::Stage::InZone
+            && snapshot.self_char_id == Some(checkpoint.entry.self_id)
+            && snapshot.zone_generation == checkpoint.entry.zone_generation
+            && self.providers.as_ref().is_some_and(|providers| {
+                providers.resolve(checkpoint.selection).is_ok()
+                    && providers
+                        .projection(checkpoint.source.route, checkpoint.source.page)
+                        .is_some_and(|page| page.key == checkpoint.source)
+            })
+    }
+
+    pub(super) fn chat_transfer_valid(
+        &self,
+        selection: MenuRowSelection,
+        entry: kuluu_render::input_mode::WorldCommandsEntry,
+        snapshot: &kuluu_snapshot::SceneSnapshot,
+    ) -> bool {
+        self.available.is_some()
+            && selection.projection.route == MenuRoute::WorldCommands
+            && snapshot.stage == kuluu_snapshot::Stage::InZone
+            && snapshot.self_char_id == Some(entry.self_id)
+            && snapshot.zone_generation == entry.zone_generation
+            && self
+                .providers
+                .as_deref()
+                .is_some_and(|providers| providers.resolve(selection).is_ok())
+    }
+
     pub(super) fn target_origin_valid(
         &self,
         origin: Option<&kuluu_render::input_mode::ProviderTargetOrigin>,
@@ -412,6 +466,35 @@ impl ProviderMenuBridge<'_> {
         true
     }
 
+    pub(super) fn chat_opener_candidate(
+        &self,
+        key: &Key,
+        bindings: &Bindings,
+        stack: &MenuStack,
+    ) -> Option<MenuRowSelection> {
+        use kuluu_render::hud::world_commands::{WorldChatMode, WorldCommand, CHAT_MODES};
+        if self.closing()
+            || self.available.is_none()
+            || !bindings.matches_logical(Action::NavConfirm, key)
+        {
+            return None;
+        }
+        let providers = self.providers.as_deref()?;
+        let selection = active_selection(providers, stack)?;
+        if selection.projection.route != MenuRoute::WorldCommands {
+            return None;
+        }
+        let row = providers.resolve(selection).ok()?;
+        if row.action != MenuRowAction::Domain(MenuActionId(row.id.0)) {
+            return None;
+        }
+        ((selection.projection.page == MenuPageId::ROOT
+            && WorldCommand::from_id(row.id) == Some(WorldCommand::Chat))
+            || (selection.projection.page == CHAT_MODES
+                && WorldChatMode::from_id(row.id).is_some()))
+        .then_some(selection)
+    }
+
     /// Some means this owner consumed the key, even when it produces no transition.
     pub(super) fn key(
         &mut self,
@@ -456,6 +539,16 @@ impl ProviderMenuBridge<'_> {
                     return Some(None);
                 }
             }
+        }
+        if bindings.matches_logical(Action::NavRight, key)
+            && stack.current().is_some_and(|level| level.kind == MenuKind::Provided { route: MenuRoute::WorldCommands, page: MenuPageId::ROOT })
+        {
+            if let (Some(events), Some(providers), Some(_)) = (&mut self.world_right, self.providers.as_deref(), self.available.as_deref()) {
+                if let Some(selection) = active_selection(providers, stack) {
+                    events.write(kuluu_render::hud::world_commands::WorldCommandsRight(selection));
+                }
+            }
+            return Some(None);
         }
         let input = if bindings.matches_logical(Action::NavUp, key) {
             NavigationInput::Up
@@ -1611,7 +1704,7 @@ pub(super) mod tests {
         use kuluu_render::hud::command_menu::{CommandMenuModelPlugin, CommandMenuProfile};
         use kuluu_render::hud::menu_navigation::MenuNavigationPlugin;
         for profile in [CommandMenuProfile::Baseline, CommandMenuProfile::Enhanced] {
-            for omitted in 0..15 {
+            for omitted in 0..18 {
                 let mut app = App::new();
                 app.add_plugins(StatesPlugin)
                     .init_state::<crate::view_native::AppPhase>()
@@ -1668,7 +1761,19 @@ pub(super) mod tests {
                 if omitted == 14 {
                     group = group.disable::<kuluu_render::hud::catalogue_menu::CatalogueOrdinaryTypographyPlugin>();
                 }
+                if omitted == 15 {
+                    group = group.disable::<super::super::world_commands::WorldCommandsPlugin>();
+                }
+                if omitted == 16 {
+                    group = group.disable::<kuluu_render::hud::world_commands::WorldCommandsPresentationPlugin>();
+                }
+                if omitted == 17 {
+                    group = group.disable::<super::super::chat_availability::ChatAvailabilityPlugin>();
+                }
                 app.add_plugins(group);
+                assert_eq!(app.world().contains_resource::<super::super::chat_availability::SelfChatAvailability>(), omitted != 17);
+                assert_eq!(app.world().contains_resource::<kuluu_render::hud::world_commands::WorldCommandsPresentationAvailable>(), omitted != 16);
+                assert_eq!(app.is_plugin_added::<super::super::world_commands::WorldCommandsPlugin>(), omitted != 15);
                 assert_eq!(app.world().contains_resource::<kuluu_render::catalogue_art::CatalogueOrdinaryFaceSelection>(), omitted != 14);
                 assert_eq!(app.world().contains_resource::<kuluu_render::hud::catalogue_menu::CatalogueAppearance>(), omitted != 11);
                 assert_eq!(
