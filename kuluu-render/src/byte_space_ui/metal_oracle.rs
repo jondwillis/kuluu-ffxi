@@ -10,6 +10,13 @@ const TEXELS: [[u8; 4]; 4] = [
     [210, 220, 230, 64],
 ];
 
+#[derive(Clone, Copy)]
+struct AlphaOracleCase {
+    test: Option<ByteSpaceUiAlphaTest>,
+    sampled_alpha: u8,
+    diffuse_alpha: f32,
+}
+
 fn cpu_pixel(
     destination: [u8; 4],
     x: usize,
@@ -17,6 +24,18 @@ fn cpu_pixel(
     tint: u32,
     blend: ByteSpaceUiBlend,
     minified: bool,
+) -> [u8; 4] {
+    cpu_pixel_alpha_test(destination, x, loaded, tint, blend, minified, None)
+}
+
+fn cpu_pixel_alpha_test(
+    destination: [u8; 4],
+    x: usize,
+    loaded: [u8; 4],
+    tint: u32,
+    blend: ByteSpaceUiBlend,
+    minified: bool,
+    alpha_case: Option<AlphaOracleCase>,
 ) -> [u8; 4] {
     let coordinate = if minified {
         0.5 + (x - 3) as f64 * 2.0
@@ -26,7 +45,7 @@ fn cpu_pixel(
     let lower = coordinate.floor() as usize;
     let fraction = coordinate.fract();
     let color = tint_loaded_rgba(loaded, tint);
-    let source: [f64; 4] = std::array::from_fn(|channel| {
+    let mut source: [f64; 4] = std::array::from_fn(|channel| {
         let sample = if minified {
             f64::from(TEXELS[lower][channel]) * (1.0 - fraction)
                 + f64::from(TEXELS[lower + 1][channel]) * fraction
@@ -35,6 +54,13 @@ fn cpu_pixel(
         };
         (sample / 255.0 * f64::from(color[channel]) / 255.0 * 2.0).min(1.0)
     });
+    if let Some(case) = alpha_case {
+        source[3] =
+            (2.0 * f64::from(case.sampled_alpha) / 255.0 * f64::from(case.diffuse_alpha)).min(1.0);
+        if case.test.is_some() && (255.0 * source[3]).round() <= 0.0 {
+            return destination;
+        }
+    }
     std::array::from_fn(|channel| {
         let value = match blend {
             ByteSpaceUiBlend::Opaque => source[channel],
@@ -199,6 +225,227 @@ fn source_alpha_replace_ignores_destination_and_writes_zero_for_transparent_sour
 }
 
 #[test]
+fn alpha_test_compares_rounded_post_stage_alpha_and_keeps_unquantized_output() {
+    let destination = [17, 23, 31, 42];
+    for blend in [
+        ByteSpaceUiBlend::Opaque,
+        ByteSpaceUiBlend::Additive,
+        ByteSpaceUiBlend::SourceAlphaOver,
+        ByteSpaceUiBlend::SourceAlphaAdditive,
+        ByteSpaceUiBlend::SourceAlphaReverseSubtract,
+        ByteSpaceUiBlend::SourceAlphaReplace,
+    ] {
+        for minified in [false, true] {
+            for byte_alpha in [0.0, 0.25, 0.75] {
+                let tested = AlphaOracleCase {
+                    test: Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte),
+                    sampled_alpha: 64,
+                    diffuse_alpha: byte_alpha / 128.0,
+                };
+                let actual = cpu_pixel_alpha_test(
+                    destination,
+                    4,
+                    [97, 33, 33, 169],
+                    0x8080_8080,
+                    blend,
+                    minified,
+                    Some(tested),
+                );
+                if byte_alpha < 0.5 {
+                    assert_eq!(actual, destination);
+                } else {
+                    assert_eq!(
+                        actual,
+                        cpu_pixel_alpha_test(
+                            destination,
+                            4,
+                            [97, 33, 33, 169],
+                            0x8080_8080,
+                            blend,
+                            minified,
+                            Some(AlphaOracleCase {
+                                test: None,
+                                ..tested
+                            })
+                        )
+                    );
+                }
+            }
+        }
+    }
+    let case = AlphaOracleCase {
+        test: Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte),
+        sampled_alpha: 64,
+        diffuse_alpha: 0.75 / 128.0,
+    };
+    assert_eq!(
+        cpu_pixel_alpha_test(
+            [0; 4],
+            4,
+            [97, 33, 33, 169],
+            0x80a0_8080,
+            ByteSpaceUiBlend::SourceAlphaAdditive,
+            true,
+            Some(case)
+        )[0],
+        0
+    );
+    assert_eq!(
+        cpu_pixel_alpha_test(
+            [0; 4],
+            4,
+            [97, 33, 33, 169],
+            0x80a0_8080,
+            ByteSpaceUiBlend::SourceAlphaAdditive,
+            true,
+            Some(AlphaOracleCase {
+                diffuse_alpha: 1.0 / 128.0,
+                ..case
+            })
+        )[0],
+        1
+    );
+    let omitted = cpu_pixel_alpha_test(
+        destination,
+        2,
+        [97, 33, 33, 169],
+        0x8080_8080,
+        ByteSpaceUiBlend::Additive,
+        false,
+        Some(AlphaOracleCase {
+            test: None,
+            diffuse_alpha: 0.0,
+            ..case
+        }),
+    );
+    assert_ne!(omitted, destination);
+}
+
+#[test]
+#[ignore = "Requires the root owner's explicit Metal GPU lease"]
+fn metal_optional_alpha_test_uses_post_stage_rounding_and_preserves_old_modes() {
+    bevy::tasks::block_on(async {
+        let mut options = wgpu::InstanceDescriptor::new_without_display_handle();
+        options.backends = wgpu::Backends::METAL;
+        let instance = wgpu::Instance::new(options);
+        let adapter = instance
+            .request_adapter(&wgpu::RequestAdapterOptions::default())
+            .await
+            .unwrap();
+        assert_eq!(adapter.get_info().backend, wgpu::Backend::Metal);
+        let (device, queue) = adapter
+            .request_device(&wgpu::DeviceDescriptor::default())
+            .await
+            .unwrap();
+        for format in [
+            TextureFormat::Rgba8Unorm,
+            TextureFormat::Rgba8UnormSrgb,
+            TextureFormat::Bgra8Unorm,
+            TextureFormat::Bgra8UnormSrgb,
+        ] {
+            for blend in [
+                ByteSpaceUiBlend::Opaque,
+                ByteSpaceUiBlend::Additive,
+                ByteSpaceUiBlend::SourceAlphaOver,
+                ByteSpaceUiBlend::SourceAlphaAdditive,
+                ByteSpaceUiBlend::SourceAlphaReverseSubtract,
+                ByteSpaceUiBlend::SourceAlphaReplace,
+            ] {
+                for minified in [false, true] {
+                    for byte_alpha in [0.0, 0.25, 0.75] {
+                        for test in [None, Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte)] {
+                            let case = AlphaOracleCase {
+                                test,
+                                sampled_alpha: 64,
+                                diffuse_alpha: byte_alpha / 128.0,
+                            };
+                            let original: Vec<u8> = (0..WIDTH * HEIGHT)
+                                .flat_map(|p| {
+                                    [
+                                        (p * 13) as u8,
+                                        (p * 7) as u8,
+                                        (255 - p * 11) as u8,
+                                        (p * 17) as u8,
+                                    ]
+                                })
+                                .collect();
+                            let tint = 0x8040_e080;
+                            let actual = gpu_pixels(
+                                &device,
+                                &queue,
+                                format,
+                                &original,
+                                tint,
+                                blend,
+                                1,
+                                minified,
+                                Some(case),
+                            );
+                            for y in 0..HEIGHT as usize {
+                                for x in 0..WIDTH as usize {
+                                    let index = (y * WIDTH as usize + x) * 4;
+                                    let before: [u8; 4] =
+                                        original[index..index + 4].try_into().unwrap();
+                                    let inside = (if minified { 3..5 } else { 2..6 }).contains(&x);
+                                    if !inside || (test.is_some() && byte_alpha < 0.5) {
+                                        assert_eq!(
+                                            &actual[index..index + 4],
+                                            &before,
+                                            "discard/surroundings {format:?} {blend:?} byte_alpha={byte_alpha}"
+                                        );
+                                    } else {
+                                        let expected = cpu_pixel_alpha_test(
+                                            before,
+                                            x,
+                                            [97, 33, 33, 169],
+                                            tint,
+                                            blend,
+                                            minified,
+                                            Some(case),
+                                        );
+                                        for channel in 0..4 {
+                                            assert!(
+                                                actual[index + channel].abs_diff(expected[channel])
+                                                    <= 2,
+                                                "{format:?} {blend:?} tested={} minified={minified} byte_alpha={byte_alpha} x={x} c={channel}: actual={} expected={}",
+                                                test.is_some(),
+                                                actual[index + channel],
+                                                expected[channel]
+                                            );
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        let case = AlphaOracleCase {
+            test: Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte),
+            sampled_alpha: 64,
+            diffuse_alpha: 0.75 / 128.0,
+        };
+        let actual = gpu_pixels(
+            &device,
+            &queue,
+            TextureFormat::Rgba8Unorm,
+            &[0; (WIDTH * HEIGHT * 4) as usize],
+            0x80a0_8080,
+            ByteSpaceUiBlend::SourceAlphaAdditive,
+            1,
+            true,
+            Some(case),
+        );
+        assert_eq!(
+            actual[4 * 4],
+            0,
+            "accepted alpha remains unquantized before blending"
+        );
+    });
+}
+
+#[test]
 #[ignore = "Requires the root owner's explicit Metal GPU lease"]
 fn metal_patch_oracle_preserves_arbitrary_destination_bytes_and_original_sampling() {
     bevy::tasks::block_on(async {
@@ -267,6 +514,7 @@ fn metal_patch_oracle_preserves_arbitrary_destination_bytes_and_original_samplin
                             blend,
                             repetitions,
                             minified,
+                            None,
                         );
                         for y in 0..HEIGHT as usize {
                             for x in 0..WIDTH as usize {
@@ -343,6 +591,7 @@ fn gpu_pixels(
     blend: ByteSpaceUiBlend,
     repetitions: usize,
     minified: bool,
+    alpha_case: Option<AlphaOracleCase>,
 ) -> Vec<u8> {
     let raw_format = supported_format(format).unwrap();
     let make_texture = |format, width, height, usage| {
@@ -402,7 +651,14 @@ fn gpu_pixels(
     );
     queue.write_texture(
         source.as_image_copy(),
-        &TEXELS.concat(),
+        &TEXELS
+            .map(|mut texel| {
+                if let Some(case) = alpha_case {
+                    texel[3] = case.sampled_alpha;
+                }
+                texel
+            })
+            .concat(),
         TexelCopyBufferLayout {
             offset: 0,
             bytes_per_row: Some(16),
@@ -435,13 +691,15 @@ fn gpu_pixels(
             shader_location: 2,
         },
     ];
-    let production = pipeline_descriptor(
+    let production = pipeline_descriptor_alpha_test(
         Handle::default(),
         BindGroupLayoutDescriptor::new("oracle", &[]),
         raw_format,
         blend,
+        alpha_case.and_then(|case| case.test),
     );
-    let target = production.fragment.unwrap().targets[0].clone();
+    let fragment = production.fragment.unwrap();
+    let target = fragment.targets[0].clone();
     let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
         label: Some("byte-space oracle"),
         layout: None,
@@ -463,7 +721,7 @@ fn gpu_pixels(
         multisample: Default::default(),
         fragment: Some(wgpu::FragmentState {
             module: &shader,
-            entry_point: Some("fs"),
+            entry_point: fragment.entry_point.as_deref(),
             compilation_options: Default::default(),
             targets: &[target],
         }),
@@ -486,7 +744,10 @@ fn gpu_pixels(
             },
         ],
     });
-    let color = tint_loaded_rgba([97, 33, 33, 169], tint).map(|v| f32::from(v) / 255.0);
+    let mut color = tint_loaded_rgba([97, 33, 33, 169], tint).map(|v| f32::from(v) / 255.0);
+    if let Some(case) = alpha_case {
+        color[3] = case.diffuse_alpha;
+    }
     let half_width = if minified { 0.25 } else { 0.5 };
     let positions = [
         [-half_width, 1.0],

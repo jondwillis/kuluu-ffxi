@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.60",
+  "status": "Root CP1 CPU, explicit Metal, actual Bevy, prior GPU controls and strict production lint checks passed on the sealed source.",
+  "scope": "Optional host backend alpha test. No font provider, native text consumer or whole-menu fidelity change.",
+  "observable_contract": {
+    "path": "docs/catalogue-ordinary-font-observations.json",
+    "sha256": "c7dc1d13f2aea5307a1e69b12aa03b51ce6b7b3aea5f92ef1e17881166601424",
+    "accepted_commit": "3e82f88",
+    "section": "alpha_test"
+  },
+  "source": {
+    "kuluu-render/src/byte_space_ui.rs": "92bae6a5cf023eed97220a0c52263cd7e5584bcecae57f1adf2f5289a1a5966c",
+    "kuluu-render/src/byte_space_ui.wesl": "345c49564aa337ba0775de6f68b68c5e24e2dd50252a5bbbeaf27fd13e580570",
+    "kuluu-render/src/byte_space_ui/metal_oracle.rs": "9adba575c00dff5f5c4ad3b6fb06cc1802669b6443fe627c97fa13489d2c120b",
+    "kuluu-render/src/byte_space_ui/bevy_phase_oracle.rs": "eb3c21e5aed496025f4a5fd1b331475f811b5f7aa251976df8692ed8517c4f59"
+  },
+  "contract": {
+    "selection": "Optional ByteSpaceUiAlphaTest::GreaterZeroRoundedByte component on the quad entity.",
+    "omission": "Without the component, the existing no-test fragment entry remains selected.",
+    "comparison": "Compute existing clamped MODULATE2X RGBA. Discard the entire fragment when round(255 * post_stage_alpha) <= 0.",
+    "output": "Accepted fragments return the original post-stage RGBA without rounding or quantizing their color or alpha.",
+    "pipeline_identity": "Target format, blend and optional alpha test form the cache key. Queueing, readiness and drawing use that same key.",
+    "conversion": "HDR conversion pipelines continue through the no-test descriptor and their existing conversion fragment entries.",
+    "lifecycle": "Adding or removing the component changes selection at the next extraction. No new quad constructor field or renderer exists.",
+    "ownership": "The existing selectable ByteSpaceUiPlugin and renderer remain sole owners. CataloguePanelGate reuses the updated required_quads_ready function.",
+    "precision_limit": "Exact half-byte precision and tie behavior remain unqualified. Tests intentionally omit 0.5/255."
+  },
+  "checks": [
+    {
+      "name": "Formatting, whitespace and comment review",
+      "status": "Scoped rustfmt and git diff --check passed. Authored comments were reviewed against docs/comment-policy.md."
+    },
+    {
+      "name": "Independent arithmetic review",
+      "status": "Standalone f32 arithmetic rejects post-stage0 and0.25/255 and accepts0.75/255.",
+      "unquantized_probe": "The accepted weighted-red probe is0.4466 byte and rounds to0. Premature alpha quantization gives0.5955 byte and rounds to1.",
+      "limit": "This supports source review; compiled Rust and GPU execution remain pending."
+    },
+    {
+      "name": "CPU backend and material checks",
+      "status": "Passed:18 tests;13 GPU tests ignored. Targeted GPU checks ran separately.",
+      "command": "python3 scripts/cargo.py test -p kuluu-render --lib byte_space_ui::",
+      "coverage": "Descriptor selection, unchanged blend targets, no-test conversion entries, all blend modes, fractional post-stage alpha, minification and unquantized output.",
+      "log": {
+        "path": "/tmp/kuluu-drive/alpha60-cp1-cpu.log",
+        "sha256": "918798f6fcf822bc70905aaf5b853352ecb748a487c2b2e17f1bc6875c78026c"
+      }
+    },
+    {
+      "name": "Explicit Metal optional-alpha oracle",
+      "status": "Passed:1 test in0.87 seconds.",
+      "command": "python3 scripts/cargo.py test -p kuluu-render --lib metal_optional_alpha_test_uses_post_stage_rounding_and_preserves_old_modes -- --ignored --nocapture --test-threads=1",
+      "coverage": "Four normalized formats, six blends, nearest/minified samples, tested/untested selection and post-stage0/0.25/0.75byte alpha.",
+      "tolerance": "Discarded fragments and surrounding pixels require exact RGBA preservation. Accepted samples retain the existing two-byte per-channel tolerance.",
+      "unquantized_check": "A separate weighted-red probe requires exact zero, distinguishing retained0.75byte alpha from premature rounding to1byte.",
+      "log": {
+        "path": "/tmp/kuluu-drive/alpha60-cp1-metal.log",
+        "sha256": "1b108f58185c1b3f1ae585b13b2200ea4540f69f3f1ca598e05c91e59ebd1660"
+      }
+    },
+    {
+      "name": "Actual Bevy mixed selection and lifecycle",
+      "status": "Passed:1 test across2D LDR,3D LDR and3D HDR in2.16 seconds.",
+      "command": "python3 scripts/cargo.py test -p kuluu-render --lib actual_bevy_optional_alpha_test_is_per_quad_and_follows_component_lifecycle -- --ignored --nocapture --test-threads=1",
+      "coverage": "Mixed tested/untested ONE/ONE draws, zero-alpha nonzeroRGB, overlap order, ordinary foreground, component removal/reinsertion, omission,2D/3D/HDR.",
+      "tolerance": "Exact expected RGBA output; unchanged HDR bytes outside untested contributions remain exact.",
+      "log": {
+        "path": "/tmp/kuluu-drive/alpha60-cp1-bevy.log",
+        "sha256": "a2064ddaaba716d6148cd6390e5b6eb7ab7983e31a8611fc10c2f92c2acb922a"
+      }
+    },
+    {
+      "name": "Existing Metal and Bevy controls",
+      "status": "Passed:5 separate tests on the same checkpoint.",
+      "tests": [
+        "metal_patch_oracle_preserves_arbitrary_destination_bytes_and_original_sampling",
+        "actual_bevy_additive_keeps_zero_alpha_color_minification_and_ui_order",
+        "actual_bevy_phase_preserves_order_two_layers_surroundings_and_optional_ownership",
+        "actual_bevy_reverse_subtract_preserves_ui_order_surroundings_and_runner_ownership",
+        "actual_bevy_source_alpha_replace_preserves_ui_order_and_surroundings"
+      ],
+      "log": {
+        "path": "/tmp/kuluu-drive/alpha60-cp1-gpu-controls.log",
+        "sha256": "2a8779c2757a3f66167f343b8fc01e5cf24916fd95041474d2ee2ecac76cd4b0"
+      }
+    },
+    {
+      "name": "Strict production lint",
+      "status": "Strict kuluu-render production-library Clippy passed in2m02s.",
+      "command": "python3 scripts/cargo.py clippy -p kuluu-render --lib -- -D warnings",
+      "log": {
+        "path": "/tmp/kuluu-drive/alpha60-cp1-production-clippy.log",
+        "sha256": "8c5641d6834ad6ff696eba62127d3cb5dfed673d046cb31ccf0d761682598517"
+      }
+    }
+  ],
+  "execution": "Child ran no Cargo, GPU, clients, private snapshot mutation or Git mutation.",
+  "remaining": [
+    "Ordinary font raster identity, provider selection and native menu acceptance remain separate.",
+    "The qualified source57 comparison is scoped to the pinned observed path. No original hardware equivalence is claimed.",
+    "Exact0.5/255 tie precision remains unqualified. Tests deliberately avoid that boundary.",
+    "Exact GPU adapter identity and frame pacing were not recorded or accepted."
+  ],
+  "evidence": {
+    "checkpoint": {
+      "path": "artifacts/catalogue-ui-20261107/alpha60-checkpoint-1.json",
+      "sha256": "27e47e9b6a4210ddcdbb41e083e68f7b1f19239d7de23491fe99e2f4af2c22dc"
+    },
+    "logs": {
+      "cpu": {
+        "path": "/tmp/kuluu-drive/alpha60-cp1-cpu.log",
+        "sha256": "918798f6fcf822bc70905aaf5b853352ecb748a487c2b2e17f1bc6875c78026c"
+      },
+      "metal": {
+        "path": "/tmp/kuluu-drive/alpha60-cp1-metal.log",
+        "sha256": "1b108f58185c1b3f1ae585b13b2200ea4540f69f3f1ca598e05c91e59ebd1660"
+      },
+      "bevy": {
+        "path": "/tmp/kuluu-drive/alpha60-cp1-bevy.log",
+        "sha256": "a2064ddaaba716d6148cd6390e5b6eb7ab7983e31a8611fc10c2f92c2acb922a"
+      },
+      "gpu-controls": {
+        "path": "/tmp/kuluu-drive/alpha60-cp1-gpu-controls.log",
+        "sha256": "2a8779c2757a3f66167f343b8fc01e5cf24916fd95041474d2ee2ecac76cd4b0"
+      },
+      "production-clippy": {
+        "path": "/tmp/kuluu-drive/alpha60-cp1-production-clippy.log",
+        "sha256": "8c5641d6834ad6ff696eba62127d3cb5dfed673d046cb31ccf0d761682598517"
+      }
+    }
+  },
+  "environment": {
+    "os": {
+      "name": "macOS",
+      "version": "27.0.1",
+      "build": "26A434",
+      "architecture": "arm64"
+    },
+    "backend": "Metal selected explicitly and asserted by the Metal oracle. Exact adapter name was not recorded.",
+    "concurrency": "Concurrent GPU use was acknowledged for correctness-only readback checks. No timing acceptance was attempted.",
+    "measurement_scope": "These checks establish bounded GPU output correctness, not frame pacing, latency, throughput or original hardware precision.",
+    "resource_cleanup": "Root reports the GPU lease released after checks. Child acquired no GPU or client lease."
+  },
+  "review": "Root and child reviewed authored source comments. The optional API states existing default behavior and excludes exact-half precision claims."
+}

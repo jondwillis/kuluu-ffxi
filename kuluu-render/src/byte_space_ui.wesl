@@ -16,7 +16,20 @@ fn vs(@location(0) position: vec2<f32>, @location(1) uv: vec2<f32>, @location(2)
     return out;
 }
 
+fn post_stage(in: VertexOut) -> vec4<f32> {
+    return min(textureSample(sprite, sprite_sampler, in.uv) * in.color * 2.0, vec4<f32>(1.0));
+}
+
 @fragment
 fn fs(in: VertexOut) -> @location(0) vec4<f32> {
-    return min(textureSample(sprite, sprite_sampler, in.uv) * in.color * 2.0, vec4<f32>(1.0));
+    return post_stage(in);
+}
+
+@fragment
+fn fs_greater_zero_rounded_byte(in: VertexOut) -> @location(0) vec4<f32> {
+    let source = post_stage(in);
+    if round(255.0 * source.a) <= 0.0 {
+        discard;
+    }
+    return source;
 }

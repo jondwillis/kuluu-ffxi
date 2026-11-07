@@ -183,6 +183,50 @@ fn actual_bevy_additive_keeps_zero_alpha_color_minification_and_ui_order() {
 
 #[test]
 #[ignore = "Requires the root owner's explicit Metal GPU lease"]
+fn actual_bevy_optional_alpha_test_is_per_quad_and_follows_component_lifecycle() {
+    for (use_2d, use_hdr) in [(true, false), (false, false), (false, true)] {
+        let mut baseline_hdr = None;
+        let mut selected_hdr = None;
+        let baseline = render_blend_sampling_fixture(
+            false,
+            use_2d,
+            use_hdr,
+            &mut baseline_hdr,
+            ByteSpaceUiBlend::Additive,
+            BlendFixtureSampling::MixedAlphaTest,
+        );
+        let selected = render_blend_sampling_fixture(
+            true,
+            use_2d,
+            use_hdr,
+            &mut selected_hdr,
+            ByteSpaceUiBlend::Additive,
+            BlendFixtureSampling::MixedAlphaTest,
+        );
+        for y in 0..SIZE.y {
+            for x in 0..SIZE.x {
+                let index = ((y * SIZE.x + x) * 4) as usize;
+                let untested = (16..24).contains(&x) && (8..16).contains(&y);
+                let foreground = (18..22).contains(&x) && (10..14).contains(&y);
+                if untested && !foreground {
+                    assert_eq!(&selected[index..index + 3], &[100, 255, 252]);
+                } else {
+                    assert_eq!(&selected[index..index + 4], &baseline[index..index + 4]);
+                    if use_hdr {
+                        let offset = ((y * SIZE.x + x) * 8) as usize;
+                        assert_eq!(
+                            &selected_hdr.as_ref().unwrap()[offset..offset + 8],
+                            &baseline_hdr.as_ref().unwrap()[offset..offset + 8]
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+#[ignore = "Requires the root owner's explicit Metal GPU lease"]
 fn actual_bevy_source_alpha_replace_preserves_ui_order_and_surroundings() {
     for (use_2d, use_hdr) in [(false, false), (true, false), (false, true)] {
         let baseline = render_blend_fixture(
@@ -240,6 +284,7 @@ enum BlendFixtureSampling {
     Existing,
     ZeroAlpha,
     MinifiedZeroAlpha,
+    MixedAlphaTest,
 }
 
 fn render_blend_fixture(
@@ -287,7 +332,9 @@ fn render_blend_sampling_fixture(
         );
         let (width, bytes) = match sampling {
             BlendFixtureSampling::Existing => (1, vec![255; 4]),
-            BlendFixtureSampling::ZeroAlpha => (1, vec![255, 255, 255, 0]),
+            BlendFixtureSampling::ZeroAlpha | BlendFixtureSampling::MixedAlphaTest => {
+                (1, vec![255, 255, 255, 0])
+            }
             BlendFixtureSampling::MinifiedZeroAlpha => (
                 64,
                 [
@@ -353,6 +400,7 @@ fn render_blend_sampling_fixture(
             blend_operation: ffxi_dat::ui_element::BlendFactor::Frame,
         },
     };
+    let mut first_quad = None;
     app.world_mut()
         .spawn((
             Node {
@@ -375,7 +423,7 @@ fn render_blend_sampling_fixture(
                     ..ImageNode::new(ordinary.clone())
                 },
             ));
-            parent.spawn((
+            let mut first = parent.spawn((
                 node(8.0, 8.0, 16.0, 8.0),
                 ByteSpaceUiQuad {
                     prepared: prepared.clone(),
@@ -383,6 +431,10 @@ fn render_blend_sampling_fixture(
                     blend,
                 },
             ));
+            if sampling == BlendFixtureSampling::MixedAlphaTest {
+                first.insert(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte);
+            }
+            first_quad = Some(first.id());
             parent.spawn((
                 node(16.0, 8.0, 8.0, 8.0),
                 ByteSpaceUiQuad {
@@ -454,6 +506,51 @@ fn render_blend_sampling_fixture(
     );
     if selected && blend == ByteSpaceUiBlend::SourceAlphaAdditive {
         exercise_lifecycle(&mut app, &target, camera, &pixels);
+    }
+    if selected && sampling == BlendFixtureSampling::MixedAlphaTest {
+        let entity = first_quad.unwrap();
+        let extracted_test = |app: &App| {
+            app.sub_app(RenderApp)
+                .world()
+                .resource::<ExtractedQuads>()
+                .0
+                .values()
+                .find(|quad| quad.main.id() == entity)
+                .unwrap()
+                .alpha_test
+        };
+        assert_eq!(
+            extracted_test(&app),
+            Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte)
+        );
+        app.world_mut()
+            .entity_mut(entity)
+            .remove::<ByteSpaceUiAlphaTest>();
+        let untested = capture_labelled(
+            &mut app,
+            target.clone(),
+            true,
+            Some([100, 50, 60]),
+            "alpha test component removed",
+        );
+        assert_eq!(extracted_test(&app), None);
+        let probe = ((9 * SIZE.x + 10) * 4) as usize;
+        assert_ne!(&untested[probe..probe + 3], &pixels[probe..probe + 3]);
+        app.world_mut()
+            .entity_mut(entity)
+            .insert(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte);
+        let tested = capture_labelled(
+            &mut app,
+            target.clone(),
+            true,
+            Some([100, 50, 60]),
+            "alpha test component restored",
+        );
+        assert_eq!(
+            extracted_test(&app),
+            Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte)
+        );
+        assert_eq!(tested, pixels);
     }
     pixels
 }

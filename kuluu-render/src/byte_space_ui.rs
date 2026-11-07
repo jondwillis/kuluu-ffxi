@@ -48,6 +48,15 @@ pub enum ByteSpaceUiBlend {
     SourceAlphaReplace,
 }
 
+/// Selects the qualified post-MODULATE2X alpha comparison for one quad.
+/// Omission preserves drawing without an alpha test. Component changes apply at the next extraction.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum ByteSpaceUiAlphaTest {
+    /// Rejects fragments whose post-stage alpha rounds to zero after multiplication by 255.
+    /// Exact half-step precision is outside this contract.
+    GreaterZeroRoundedByte,
+}
+
 /// Attach to a layout Node without an ImageNode; the ordinary UI stack supplies its draw order.
 /// Fractional layout is required. An explicit LayoutConfig overrides this default and must preserve the intended geometry.
 #[derive(Component, Clone)]
@@ -230,6 +239,7 @@ struct ExtractedQuad {
     order: f32,
     image: AssetId<Image>,
     blend: ByteSpaceUiBlend,
+    alpha_test: Option<ByteSpaceUiAlphaTest>,
     vertices: Vec<Vertex>,
 }
 
@@ -249,6 +259,7 @@ fn extract_quads(
             &InheritedVisibility,
             &ComputedUiTargetCamera,
             Option<&CalculatedClip>,
+            Option<&ByteSpaceUiAlphaTest>,
         )>,
     >,
     map: Extract<UiCameraMap>,
@@ -258,7 +269,7 @@ fn extract_quads(
     }
     extracted.0.clear();
     let mut mapper = map.get_mapper();
-    for (entity, quad, node, order, transform, visibility, camera, clip) in &nodes {
+    for (entity, quad, node, order, transform, visibility, camera, clip, alpha_test) in &nodes {
         if !visibility.get() || node.size.cmple(Vec2::ZERO).any() {
             continue;
         }
@@ -284,6 +295,7 @@ fn extract_quads(
                 order: order.0 as f32 + bevy::ui_render::stack_z_offsets::IMAGE,
                 image: quad.prepared.image.id(),
                 blend: quad.blend,
+                alpha_test: alpha_test.copied(),
                 vertices,
             },
         );
@@ -376,7 +388,14 @@ struct ByteSpaceGpu {
     shader: Handle<Shader>,
     layout: BindGroupLayoutDescriptor,
     sampler: Sampler,
-    pipelines: HashMap<(TextureFormat, ByteSpaceUiBlend), CachedRenderPipelineId>,
+    pipelines: HashMap<
+        (
+            TextureFormat,
+            ByteSpaceUiBlend,
+            Option<ByteSpaceUiAlphaTest>,
+        ),
+        CachedRenderPipelineId,
+    >,
     scratch: HashMap<Entity, Scratch>,
     conversion_shader: Handle<Shader>,
     conversion_layout: BindGroupLayoutDescriptor,
@@ -486,6 +505,16 @@ fn pipeline_descriptor(
     format: TextureFormat,
     blend: ByteSpaceUiBlend,
 ) -> RenderPipelineDescriptor {
+    pipeline_descriptor_alpha_test(shader, layout, format, blend, None)
+}
+
+fn pipeline_descriptor_alpha_test(
+    shader: Handle<Shader>,
+    layout: BindGroupLayoutDescriptor,
+    format: TextureFormat,
+    blend: ByteSpaceUiBlend,
+    alpha_test: Option<ByteSpaceUiAlphaTest>,
+) -> RenderPipelineDescriptor {
     RenderPipelineDescriptor {
         label: Some("byte_space_ui".into()),
         layout: vec![layout],
@@ -504,7 +533,15 @@ fn pipeline_descriptor(
         },
         fragment: Some(FragmentState {
             shader,
-            entry_point: Some("fs".into()),
+            entry_point: Some(
+                match alpha_test {
+                    None => "fs",
+                    Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte) => {
+                        "fs_greater_zero_rounded_byte"
+                    }
+                }
+                .into(),
+            ),
             targets: vec![Some(ColorTargetState {
                 format,
                 blend: match blend {
@@ -623,15 +660,16 @@ fn queue_quads(
                 )),
             ));
         }
-        let key = (format, quad.blend);
+        let key = (format, quad.blend, quad.alpha_test);
         let pipeline = if let Some(id) = gpu.pipelines.get(&key) {
             *id
         } else {
-            let id = cache.queue_render_pipeline(pipeline_descriptor(
+            let id = cache.queue_render_pipeline(pipeline_descriptor_alpha_test(
                 gpu.shader.clone(),
                 gpu.layout.clone(),
                 format,
                 quad.blend,
+                quad.alpha_test,
             ));
             gpu.pipelines.insert(key, id);
             id
@@ -805,7 +843,7 @@ pub(crate) fn required_quads_ready(world: &World, camera: Entity, required: &[Ma
                 .is_some_and(|image| image.texture_descriptor.format == TextureFormat::Rgba8Unorm)
             && gpu
                 .pipelines
-                .get(&(format, quad.blend))
+                .get(&(format, quad.blend, quad.alpha_test))
                 .is_some_and(|id| cache.get_render_pipeline(*id).is_some())
     })
 }
@@ -971,7 +1009,7 @@ fn draw_patch(
     }
     let Some(pipeline) = gpu
         .pipelines
-        .get(&(format, quad.blend))
+        .get(&(format, quad.blend, quad.alpha_test))
         .and_then(|id| cache.get_render_pipeline(*id))
     else {
         return;
@@ -1370,6 +1408,53 @@ mod tests {
             Some(TextureFormat::Bgra8Unorm)
         );
         assert_eq!(supported_format(TextureFormat::Rgba16Float), None);
+    }
+
+    #[test]
+    fn optional_alpha_test_specializes_only_the_fragment_and_preserves_conversion_paths() {
+        for blend in [
+            ByteSpaceUiBlend::Opaque,
+            ByteSpaceUiBlend::Additive,
+            ByteSpaceUiBlend::SourceAlphaAdditive,
+            ByteSpaceUiBlend::SourceAlphaOver,
+            ByteSpaceUiBlend::SourceAlphaReverseSubtract,
+            ByteSpaceUiBlend::SourceAlphaReplace,
+        ] {
+            let layout = BindGroupLayoutDescriptor::new("test", &[]);
+            let ordinary = pipeline_descriptor(
+                Handle::default(),
+                layout.clone(),
+                TextureFormat::Rgba8Unorm,
+                blend,
+            );
+            let tested = pipeline_descriptor_alpha_test(
+                Handle::default(),
+                layout,
+                TextureFormat::Rgba8Unorm,
+                blend,
+                Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte),
+            );
+            assert_eq!(ordinary.vertex.entry_point, tested.vertex.entry_point);
+            let ordinary = ordinary.fragment.unwrap();
+            let tested = tested.fragment.unwrap();
+            assert_eq!(ordinary.entry_point.as_deref(), Some("fs"));
+            assert_eq!(
+                tested.entry_point.as_deref(),
+                Some("fs_greater_zero_rounded_byte")
+            );
+            assert_eq!(ordinary.targets, tested.targets);
+        }
+        for restore in [false, true] {
+            let conversion = conversion_pipeline(
+                Handle::default(),
+                BindGroupLayoutDescriptor::new("test", &[]),
+                restore,
+            );
+            assert_ne!(
+                conversion.fragment.unwrap().entry_point.as_deref(),
+                Some("fs_greater_zero_rounded_byte")
+            );
+        }
     }
 
     #[test]
