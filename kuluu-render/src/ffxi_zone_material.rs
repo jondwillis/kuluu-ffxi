@@ -778,7 +778,6 @@ fn update_zone_material_lighting(
                 &record,
                 zone.sun_dir,
                 zone.moon_dir,
-                sky.sun_altitude > 0.0,
                 sky.moon_altitude > 0.0,
             );
             let mut uniform = global.0.clone();

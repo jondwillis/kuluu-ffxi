@@ -373,11 +373,13 @@ pub(crate) struct LandscapeLighting {
 // not the zone's. Its OWN indoor flag decides how the moon slot is read: indoors the arc
 // is replaced by one static diffuse and the moon bytes are a signed direction rather than
 // a color (research/xim EnvironmentSection.kt getLightingParams).
+//
+// The outdoor sun is not gated on the horizon. Zone keyframes keep a sun diffuse for hours
+// after sunset, and the reference keeps lighting faces turned toward the set sun with it.
 pub(crate) fn landscape_lighting(
     rec: &ffxi_dat::weather::WeatherRecord,
     sun_dir: Vec3,
     moon_dir: Vec3,
-    sun_up: bool,
     moon_up: bool,
 ) -> LandscapeLighting {
     let ambient = Vec3::new(
@@ -412,7 +414,7 @@ pub(crate) fn landscape_lighting(
     LandscapeLighting {
         sun_dir,
         sun_color: s_hue,
-        sun_k: if sun_up { s_k } else { 0.0 },
+        sun_k: s_k,
         moon_dir,
         moon_color: m_hue,
         moon_k: if moon_up { m_k } else { 0.0 },
@@ -824,9 +826,8 @@ pub fn sun_moon_system(
     // blend (research/xim EnvironmentSection.kt modelLightMix); landscape feeds both
     // sun(dir0) and moon(dir1) slots from the terrain block.
     //
-    let sun_up = sky.sun_altitude > 0.0;
     let moon_up = sky.moon_altitude > 0.0;
-    let zone_land = dat.map(|rec| landscape_lighting(&rec, sun_dir, moon_dir, sun_up, moon_up));
+    let zone_land = dat.map(|rec| landscape_lighting(&rec, sun_dir, moon_dir, moon_up));
     let land = zone_land;
     let zone_sun_k = zone_land.map_or(0.0, |z| z.sun_k);
 
@@ -1258,8 +1259,8 @@ mod tests {
             [0.12, 0.08, 0.05, 1.0],
         );
 
-        let zone_lit = landscape_lighting(&zone, sun_dir, moon_dir, true, true);
-        let area_lit = landscape_lighting(&area, sun_dir, moon_dir, true, true);
+        let zone_lit = landscape_lighting(&zone, sun_dir, moon_dir, true);
+        let area_lit = landscape_lighting(&area, sun_dir, moon_dir, true);
 
         assert!((zone_lit.sun_k - 0.9).abs() < 1e-6);
         assert!((area_lit.sun_k - 0.3).abs() < 1e-6);
@@ -1284,21 +1285,23 @@ mod tests {
         indoor.indoors = true;
         indoor.indoor_light_dir_landscape = [0.0, 1.0, 0.0];
 
-        let lit = landscape_lighting(&indoor, sun_dir, moon_dir, true, true);
+        let lit = landscape_lighting(&indoor, sun_dir, moon_dir, true);
         assert_eq!(lit.moon_color, Vec3::ZERO);
         assert_eq!(lit.moon_k, 0.0);
         assert_eq!(lit.sun_dir, ffxi_dir_to_bevy([0.0, 1.0, 0.0]));
         assert!((lit.sun_k - 0.45).abs() < 1e-6);
     }
 
-    /// The celestial arc still gates the outdoor lights: a light below the horizon
-    /// contributes nothing, whatever area the player stands in.
+    /// A set sun keeps its keyframe diffuse, so faces turned toward it stay lit at dusk.
+    /// A moon below the horizon still contributes nothing.
     #[test]
-    fn landscape_lighting_gates_outdoor_lights_on_the_horizon() {
+    fn landscape_lighting_keeps_the_set_sun_and_gates_the_moon() {
         let rec = terrain_rec([0.9, 0.9, 0.9, 1.0], [0.3, 0.3, 0.5, 1.0], [0.2; 4]);
-        let lit = landscape_lighting(&rec, Vec3::Y, Vec3::NEG_Y, false, true);
-        assert_eq!(lit.sun_k, 0.0);
-        assert!(lit.moon_k > 0.0);
+        let set_sun = Vec3::new(1.0, -0.2, 0.0).normalize();
+        let lit = landscape_lighting(&rec, set_sun, -set_sun, false);
+        assert!((lit.sun_k - 0.9).abs() < 1e-6);
+        assert_eq!(lit.sun_dir, set_sun);
+        assert_eq!(lit.moon_k, 0.0);
     }
 
     #[test]
