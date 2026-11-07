@@ -451,7 +451,11 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         app.init_resource::<camera::CameraTransition>();
         app.init_resource::<camera::FirstPersonEntry>();
         app.init_resource::<camera::ViewFov>();
-        app.add_systems(Update, camera::apply_view_fov_system);
+        // After the view switch, so the projection changes on the switch frame itself.
+        app.add_systems(
+            Update,
+            camera::apply_view_fov_system.after(camera_transition_system),
+        );
 
         #[cfg(not(target_arch = "wasm32"))]
         app.add_systems(

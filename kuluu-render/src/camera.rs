@@ -434,6 +434,11 @@ impl ViewFov {
     /// 0x32A3D8`, M17) ≈ 24.1°.
     pub const MAX_FOCAL: f32 = 900.0;
 
+    /// The focal first person projects with, about 68.88°. The reference switches to it on the
+    /// frame first person starts, before the eye moves, and goes back to the third-person zoom on
+    /// the frame first person ends. Neither change eases.
+    pub const FIRST_PERSON_FOCAL: f32 = 280.0;
+
     /// The projection's vertical fov, in degrees, for a focal length over retail's fixed
     /// projection half-height: `FOV = 2·atan(192/focal)` (M17/Q7 pass of the disassembly docs; the
     /// formula itself is [web]-tier — XIClient `CMoElem::VirtOt1`, and it is what
@@ -563,12 +568,14 @@ impl WheelZoom {
     }
 }
 
-/// Pushes [`ViewFov`] into the operator camera's projection. Skipped while a running event
-/// holds the camera: `cutscene_camera::apply_frame` owns that fov per frame (focal-driven) and
-/// restores `settings.fov_deg` on release, so a zoom write would fight it mid-cutscene.
+/// Pushes [`ViewFov`] into the operator camera's projection, or [`ViewFov::FIRST_PERSON_FOCAL`]
+/// in first person; the third-person zoom stays stored for the return. Skipped while a running
+/// event holds the camera: `cutscene_camera::apply_frame` owns that fov per frame (focal-driven)
+/// and restores `settings.fov_deg` on release, so a zoom write would fight it mid-cutscene.
 pub fn apply_view_fov_system(
     mut view_fov: ResMut<ViewFov>,
     settings: Res<GraphicsSettings>,
+    mode: Res<CameraMode>,
     cutscene: Res<crate::cutscene::CutsceneMode>,
     mut last_base: Local<Option<f32>>,
     mut cam_q: Query<&mut Projection, With<OperatorCamera>>,
@@ -584,8 +591,12 @@ pub fn apply_view_fov_system(
     let Ok(mut proj) = cam_q.single_mut() else {
         return;
     };
+    let focal = match *mode {
+        CameraMode::FirstPerson => ViewFov::FIRST_PERSON_FOCAL,
+        CameraMode::Chase => view_fov.focal_length,
+    };
     if let Projection::Perspective(p) = &mut *proj {
-        p.fov = ViewFov::deg_for_focal(view_fov.focal_length).to_radians();
+        p.fov = ViewFov::deg_for_focal(focal).to_radians();
     }
 }
 
@@ -1502,6 +1513,65 @@ mod tests {
         assert!((round_trip - 437.0).abs() < 1e-3);
     }
 
+    /// The reference's V toggle (leash-parity-20261029 free-v-in, zoomed-v-out): the projection
+    /// jumps to focal 280 on the frame first person starts, while the view is still unchanged, and
+    /// back to the stored third-person zoom (350 or 422) on the frame it ends.
+    #[test]
+    fn first_person_projects_at_its_own_focal_and_returns_to_the_zoom() {
+        let mut app = App::new();
+        app.init_resource::<GraphicsSettings>()
+            .init_resource::<ViewFov>()
+            .init_resource::<CameraMode>()
+            .init_resource::<CameraTransition>()
+            .init_resource::<ChaseCamera>()
+            .init_resource::<crate::cutscene::CutsceneMode>()
+            .add_systems(
+                Update,
+                apply_view_fov_system.after(camera_transition_system),
+            )
+            .add_systems(Update, camera_transition_system);
+        let cam = app
+            .world_mut()
+            .spawn((
+                OperatorCamera,
+                Projection::from(PerspectiveProjection::default()),
+            ))
+            .id();
+        let fov_now = |app: &App| {
+            let Projection::Perspective(p) = app.world().get::<Projection>(cam).unwrap() else {
+                panic!("perspective projection expected")
+            };
+            p.fov.to_degrees()
+        };
+        let toggle = |app: &mut App| {
+            let mode = *app.world().resource::<CameraMode>();
+            app.world_mut()
+                .resource_mut::<CameraTransition>()
+                .begin(mode, ChaseCamera::RESTING_STANDOFF);
+            app.update();
+        };
+        app.update();
+        app.world_mut().resource_mut::<ViewFov>().focal_length = 422.0;
+        app.update();
+        assert!((fov_now(&app) - ViewFov::deg_for_focal(422.0)).abs() < 1e-4);
+
+        toggle(&mut app);
+        assert_eq!(
+            *app.world().resource::<CameraMode>(),
+            CameraMode::FirstPerson
+        );
+        assert!(
+            (fov_now(&app) - 68.8781).abs() < 1e-3,
+            "first person on its switch frame, got {}",
+            fov_now(&app)
+        );
+        assert_eq!(app.world().resource::<ViewFov>().focal_length, 422.0);
+
+        toggle(&mut app);
+        assert_eq!(*app.world().resource::<CameraMode>(), CameraMode::Chase);
+        assert!((fov_now(&app) - ViewFov::deg_for_focal(422.0)).abs() < 1e-4);
+    }
+
     /// An unrelated `GraphicsSettings` change must not stomp a live view zoom
     /// (the blink seen while walking with the Commands UI open): only a real
     /// `fov_deg` change re-seats, so the menu FOV row still wins. The app runs
@@ -1513,6 +1583,7 @@ mod tests {
             let mut app = App::new();
             app.init_resource::<GraphicsSettings>()
                 .init_resource::<ViewFov>()
+                .init_resource::<CameraMode>()
                 .init_resource::<crate::cutscene::CutsceneMode>();
             let cam = app
                 .world_mut()
