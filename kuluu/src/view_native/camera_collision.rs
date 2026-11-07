@@ -125,7 +125,8 @@ fn follow_focus(fast: Vec3, focus: Vec3, anchor: Vec3, dt: f32) -> (Vec3, Vec3) 
 /// One frame of the reference's free eye: it rides the focus's height and
 /// keeps its spot while the focus moves inside the distance band. Inside 3.0
 /// yalms (3D, then horizontally) it eases back out; past 6.0 it is drawn in
-/// horizontally in proportion to the excess.
+/// in proportion to the excess, horizontally from above the focus and in 3D
+/// from below it.
 fn follow_free_eye(
     mut eye: Vec3,
     previous_focus: Vec3,
@@ -150,6 +151,9 @@ fn follow_free_eye(
         .powf(ticks * 0.5);
     eye.x = focus.x + delta.x * keep;
     eye.z = focus.z + delta.z * keep;
+    if delta.y < 0.0 {
+        eye.y = focus.y + delta.y * keep;
+    }
     let horizontal = Vec2::new(eye.x - focus.x, eye.z - focus.z);
     if horizontal.length() < FREE_INNER_DISTANCE {
         let direction = horizontal
@@ -853,6 +857,31 @@ mod tests {
                     eye.distance(expected)
                 );
             }
+        }
+    }
+
+    #[test]
+    fn outer_band_lifts_an_eye_below_the_focus_and_keeps_one_above_it() {
+        // The reference walked 5.29 yalms away from an eye 3 yalms back: from
+        // 0.966 below the focus the eye rose 0.292, from 0.60 above it 0.004.
+        let dt = 1.0 / 30.0;
+        for (start_height, rise) in [(-0.966, 0.292), (0.598, 0.0)] {
+            let mut player = Vec3::ZERO;
+            let (mut fast, mut focus) = (player, player);
+            let mut eye = Vec3::new(0.0, start_height, 3.0);
+            for frame in 0..90 {
+                if frame < 32 {
+                    player.z -= 5.29 / 32.0;
+                }
+                let previous = focus;
+                (fast, focus) = follow_focus(fast, focus, player, dt);
+                eye = follow_free_eye(eye, previous, focus, dt, Vec3::Z);
+            }
+            assert!(
+                (eye.y - start_height - rise).abs() < 0.03,
+                "start={start_height}: eye={eye:?}"
+            );
+            assert!(((eye - focus).length() - FREE_OUTER_DISTANCE).abs() < 0.03);
         }
     }
 
