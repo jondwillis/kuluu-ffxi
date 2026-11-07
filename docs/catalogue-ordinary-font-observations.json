@@ -173,5 +173,95 @@
       "artifacts/catalogue-font-binding-57/reference-self-cure/font-uploads.txt": "32a12b3f6f7bd06d560b8536a0ed3e840a5c908f4be900d86e12b5ae06513b82",
       "artifacts/catalogue-font-binding-57/reference-self-cure/list.png": "ba71674b42b65d3f7e6ce9aa014f8c34246bff7835d6c9458a70946a4b784cd6"
     }
+  },
+  "ordinary_help_geometry": {
+    "scenario": "1280x720 October English original-font baseline. Across the listed frames, the first help quad starts at logical (136,24). The help viewport is [136,0,1144,720), independent of the displayed title across these cases. Other viewport sizes, title overflow, localization and the general title-width formula remain unqualified.",
+    "frames": [
+      {
+        "frame": "artifacts/ability-art-witness/reference-war/job-art/draws.txt",
+        "sha256": "2d67a51a8549267f32413b6258fc4f09cbb01fdb3971c0ea54481c49627b3251",
+        "first_draw": 804,
+        "last_draw": 846,
+        "text": "Activate special abilities of current jobs."
+      },
+      {
+        "frame": "artifacts/ability-art-witness/reference-war/manual-art/draws.txt",
+        "sha256": "bf8883341943c3ee0b2fda1673d1de37e0f62a779e4f8f252c96df153251e713",
+        "first_draw": 590,
+        "last_draw": 618,
+        "text": "Manually rearrange abilities."
+      },
+      {
+        "frame": "artifacts/ability-art-witness/reference-war/mighty-art/draws.txt",
+        "sha256": "27e8273deb6fb7910b125d7f88d44b6d6f22daea74fbf63d6b9a9050c2bba0da",
+        "first_draw": 591,
+        "last_draw": 633,
+        "text": "Turns all melee attacks into critical hits."
+      },
+      {
+        "frame": "artifacts/ability-art-witness/reference-war/traits-art/draws.txt",
+        "sha256": "ed31003ef41d02450c8ff31048a31185ad447e2ec6080886e9920146558b14ed",
+        "first_draw": 832,
+        "last_draw": 877,
+        "text": "View bonuses and other traits of current jobs."
+      },
+      {
+        "frame": "artifacts/catalogue-font-binding-57/reference-self-cure/draw.log",
+        "sha256": "ddae5bdcd5e634da4d1261c03b12f08247e80a117ac3d3fa9f94934cbbaf181b",
+        "first_draw": 965,
+        "last_draw": 1036,
+        "text": "Restores target's HP. Afflatus Solace: Grants the effect of \"Stoneskin.\""
+      },
+      {
+        "frame": "artifacts/catalogue-phase-trial-01/reference-self-cure/auto-confirmation/draws.txt",
+        "sha256": "94518a482ca5b9d2406c9923fa8b6828ca0e686f58b5c3976b21222bf87f6955",
+        "first_draw": 977,
+        "last_draw": 986,
+        "text": "Sort list?"
+      },
+      {
+        "frame": "artifacts/catalogue-phase-trial-01/reference-self-cure/manual-destination/draws.txt",
+        "sha256": "aeb112e223ca005933c72ce6e91b061ba04bacab0a5fa8542d794caf917ab035",
+        "first_draw": 971,
+        "last_draw": 1015,
+        "text": "Select a spell or song to switch places with."
+      },
+      {
+        "frame": "artifacts/catalogue-phase-trial-01/reference-self-cure/manual-source/draws.txt",
+        "sha256": "3b1c48d4610e3b09a9a32f4b87e319325518d1375990858ac3e2fa510af50ef7",
+        "first_draw": 977,
+        "last_draw": 1007,
+        "text": "Select a spell or song to move."
+      },
+      {
+        "frame": "artifacts/catalogue-phase-trial-01/reference-self-cure/retained-traits/draws.txt",
+        "sha256": "0c12ac2393d61f756ea26b6609c6fed5c70e799225f328b61e215bee84439b87",
+        "first_draw": 977,
+        "last_draw": 1014,
+        "text": "Improves defense against magic spells."
+      },
+      {
+        "frame": "artifacts/magic-options-trial-01/reference-self-cure/focused-magic-options/draws.txt",
+        "sha256": "3ea78bdb288c8c87ad92bcc6d1602e9fa30725cfb65318119ee0f769159581e0",
+        "first_draw": 975,
+        "last_draw": 1023,
+        "text": "Automatically rearrange spells and songs by type."
+      },
+      {
+        "frame": "artifacts/magic-sort-29-30/reference-self-cure/art-list/draws.txt",
+        "sha256": "dc76020f68400d1f68e524dbeff17d9f87253b8736fd7726a01c145a23d24076",
+        "first_draw": 865,
+        "last_draw": 936,
+        "text": "Restores target's HP. Afflatus Solace: Grants the effect of \"Stoneskin.\""
+      },
+      {
+        "frame": "artifacts/magic-sort-29-30/reference-self-cure/art-white/draws.txt",
+        "sha256": "ae9d098f0f04829843aed8a0561ad481b05902a0729e15f37c69d39c1fdeb1bc",
+        "first_draw": 997,
+        "last_draw": 1021,
+        "text": "View list of white magic."
+      }
+    ],
+    "title": "In 11 frames the title starts at logical (20,24) in viewport [20,0,124,720). Magic List, Abilities, Auto-sort and Manual Sort share that 104-pixel viewport. The sort confirmation has no matching title glyph run. The 12-pixel gap before the help viewport persists."
   }
 }
