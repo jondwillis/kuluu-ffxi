@@ -9,7 +9,7 @@ use crate::hud::style::{self, theme};
 pub struct MenuHelpScrollSet;
 
 #[derive(Component)]
-struct HintViewport;
+pub(super) struct HintViewport;
 #[derive(Component)]
 struct HintTrack;
 #[derive(Component)]
@@ -147,7 +147,7 @@ fn sync_repeat(
 fn scroll_hint(
     time: Res<Time<Real>>,
     bar: Query<&Node, (With<MenuHelpBar>, Without<RepeatPart>)>,
-    viewport: Query<&ComputedNode, With<HintViewport>>,
+    viewport: Query<(&ComputedNode, &Node), (With<HintViewport>, Without<RepeatPart>)>,
     hint: Query<(&Text, &TextLayoutInfo, &ComputedNode), With<MenuHelpHint>>,
     gap: Query<&TextLayoutInfo, With<RepeatGap>>,
     mut track: Query<(&mut Marquee, &mut UiTransform), With<HintTrack>>,
@@ -156,9 +156,12 @@ fn scroll_hint(
     let Ok((mut phase, mut transform)) = track.single_mut() else {
         return;
     };
-    let shown = bar.single().is_ok_and(|bar| bar.display != Display::None);
+    let shown = bar.single().is_ok_and(|bar| bar.display != Display::None)
+        && viewport
+            .single()
+            .is_ok_and(|(_, node)| node.display != Display::None);
     let (text, width, available, gap_width) = match (hint.single(), viewport.single()) {
-        (Ok((text, layout, node)), Ok(viewport)) => (
+        (Ok((text, layout, node)), Ok((viewport, _))) => (
             text.0.as_str(),
             layout.size.x * node.inverse_scale_factor(),
             viewport.size().x * viewport.inverse_scale_factor(),
@@ -282,6 +285,7 @@ mod tests {
         let bar = app.world_mut().spawn((MenuHelpBar, Node::default())).id();
         app.world_mut().spawn((
             HintViewport,
+            Node::default(),
             ComputedNode {
                 size: Vec2::new(400.0, 30.0),
                 inverse_scale_factor: 0.5,

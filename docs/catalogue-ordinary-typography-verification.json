@@ -1,0 +1,330 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.63",
+  "parent": "kuluu-next-zdd.29.28",
+  "status": "bounded_ordinary_english_typography_verified",
+  "scope": "Bounded ordinary English typography for existing catalogue rows and provider-managed Magic/Abilities title/help. Existing navigation, art, counters and actions retain their owners.",
+  "checkpoint": {
+    "path": "artifacts/catalogue-ui-20261107/font63-full-checkpoint-3.json",
+    "sha256": "9f3f206ad57f2c373d294098426b7ffed85e31c9dc67b058d925c09620f5d969",
+    "file_count": 674,
+    "source_alias": {
+      "path": "artifacts/catalogue-ui-20261107/font63-full-v6-source-cp3.json",
+      "sha256": "9f3f206ad57f2c373d294098426b7ffed85e31c9dc67b058d925c09620f5d969"
+    },
+    "committed_base": "e1a0ff520a067feda4f1d9abc89ca728d82bdfd7"
+  },
+  "relevant_source_and_dependencies": {
+    "kuluu-render/src/hud/catalogue_menu.rs": "32485ba3f64e718f72a8730aafb386d20aa83e501872825133dcb78a3ec6d526",
+    "kuluu-render/src/hud/menu_help_bar.rs": "a000b8388bc660edd7fabe8e984c5548c94404c5aab106cc5ff9fc472e398b8d",
+    "kuluu/src/view_native/text_input/catalogue_menu.rs": "edeac5f683fc5582433909d17477f1a4fe37049d1e3d7d0c6e92dd5b45d5a875",
+    "kuluu/src/view_native/text_input/provider_menu.rs": "954b8dc1b2f78ad44549d3dcd5cb42e05ba6745e8ee517405f8f98faa4b26708",
+    "kuluu-render/src/hud/catalogue_layout.rs": "6c2592126c6bfa2bfb28201673234b22444c94f7d5764186c6ae388a434f6ccc",
+    "kuluu-render/src/byte_space_ui/bevy_phase_oracle.rs": "44a5c0f48281a263650cd4acd8648d93fa57bee28b26b8f252b85b2f474154ea",
+    "kuluu-render/src/hud/menu_help_bar/marquee.rs": "103d65585e6a7ab0f677db67859a703dd311606361c88fbcbc82e440b9182973"
+  },
+  "specifications": [
+    {
+      "path": "docs/catalogue-ordinary-font-observations.json",
+      "sha256": "fcabcf1e4dea6a35cd5da7131d5c26b6066b697a80353db562619a4cd361700c"
+    },
+    {
+      "path": "docs/catalogue-ordinary-art-prepared-verification.json",
+      "sha256": "8766cd505f809037902cbe3f6663be7413794df4b754c74f961831a3bf7130a7"
+    },
+    {
+      "path": "docs/catalogue-ordinary-font-pixel-oracle-verification.json",
+      "sha256": "9180881cf8ad55473e886cbe1fbb483c2ba02b821dd66f54a901daacadbaec94"
+    },
+    {
+      "path": "docs/catalogue-menu-integration-verification.json",
+      "sha256": "393c67d86a350d9e516f6366af21781d65813ead2e4b9cca537d6a56c2aa24ec"
+    },
+    {
+      "path": "docs/catalogue-secondary-chrome-observations.json",
+      "sha256": "b78e36f545e2e4d3b86e8b05ffc1b697dec777198497265096dd9cea28cbabaa"
+    }
+  ],
+  "architecture": {
+    "selection": "CatalogueOrdinaryTypographyPlugin explicitly selects OctoberEnglish within NativeCommandMenuPlugins. Independent omission retains native typography compatibility; duplicate face ownership is rejected.",
+    "providers": "Existing CatalogueArtPlugin and UiElementAtlas qualify the source and publish shared glyph images. CatalogueArtAccess checks source coherence, generation, selected appearance/theme, ByteSpaceUi and the existing catalogue gate.",
+    "presentation": "Existing CatalogueMenuPlugin paints row glyphs through prepared byte-space quads. Shared MenuHelpBarPlugin remains the title/help writer and owns its bounded passive glyph subtree.",
+    "input": "Shared provider navigation remains the sole phase/input owner. Glyph descendants ignore picking; typography introduces no command sender or interaction coordinator.",
+    "lifecycle": "Art generation, face selection, projection, text, cursor and explicit/default camera handoff participate in rebuild identity. Mode/profile/source loss clears the owned help subtree. Native provider readiness includes supported ordinary glyph availability.",
+    "ordering": "Reuse existing CatalogueArtSet preparation and catalogue gate/backend ownership. No second font cache, renderer, pulse clock or layout authority is installed."
+  },
+  "bounded_contract": {
+    "font": "Qualified file39542 October English font moji, 95 printable ASCII cells and published proportional advances. Direct cells preserve neutral loaded corners, Additive ONE/ONE and GreaterZeroRoundedByte.",
+    "placement": "Use existing source-qualified row geometry and phase tints. Integer logical origins apply once; the standalone pixel oracle found no additional half-pixel subtraction necessary for host composition.",
+    "help": "At effective 1280x720 UI viewport: title origin (20,24), clip [20,0,124,720); help origin (136,24), clip [136,0,1144,720). Effective geometry divides logical window dimensions by finite positive UiScale.",
+    "compatibility": "Absent optional face, unsupported characters, oversized strings and unmatched viewport geometry retain existing native text compatibility. Missing supported glyph art does not silently select fallback text.",
+    "unchanged_scope": "Body/caption/icon/counter art and parent phase pointers retain prior owners. Ordinary glyphs replace only their qualified row/title/help text. No new scrolling, wrapping, pagination, locale or gameplay policy is asserted."
+  },
+  "checks": {
+    "cp2_renderer": {
+      "catalogue": {
+        "passed": 61,
+        "failed": 0,
+        "ignored": 9
+      },
+      "ordinary": {
+        "passed": 13,
+        "failed": 0,
+        "ignored": 4
+      },
+      "help_bar": {
+        "passed": 21,
+        "failed": 0,
+        "ignored": 0
+      }
+    },
+    "cp2_native": {
+      "normal_filter": {
+        "passed": 12,
+        "failed": 0,
+        "ignored": 17
+      },
+      "including_explicit_ignored_canonical": {
+        "passed": 29,
+        "failed": 0,
+        "ignored": 0
+      },
+      "exact_group_composition": {
+        "passed": 1,
+        "failed": 0,
+        "ignored": 0
+      },
+      "filter_limit": "An initial guessed group filter matched zero tests. The exact named group regression subsequently passed."
+    },
+    "cp3_help_bar": {
+      "passed": 23,
+      "failed": 0,
+      "ignored": 0,
+      "scope": "Effective UiScale viewport and camera handoff corrections."
+    },
+    "cp3_strict_production_clippy": {
+      "status": "passed",
+      "packages": [
+        "kuluu-render",
+        "kuluu"
+      ],
+      "features": [
+        "native-window"
+      ],
+      "targets": "production libraries",
+      "warnings": "denied",
+      "duration_seconds": 8.73
+    },
+    "cp3_native_build": {
+      "status": "passed",
+      "duration": "1m24s",
+      "record": {
+        "path": "artifacts/catalogue-ui-20261107/font-v6-build.json",
+        "sha256": "acab9dc0d526a64e2e0ae143f511339dd201ef66b0a125667688298d65dfde59"
+      },
+      "binary_sha256": "105d25ebc8e614b6f29a4ec95ab43e76a1a3cdd369a6d6218434b7b455f3c4f6"
+    },
+    "standalone_gpu_oracle": {
+      "status": "passed_separate_scope",
+      "document": {
+        "path": "docs/catalogue-ordinary-font-pixel-oracle-verification.json",
+        "sha256": "9180881cf8ad55473e886cbe1fbb483c2ba02b821dd66f54a901daacadbaec94"
+      },
+      "boundary": "Provider/backend synthetic 2D LDR, 3D LDR and 3D HDR at scales1/2. Its fixed2/255 channel criterion is not a native/reference screenshot tolerance."
+    },
+    "logs": [
+      {
+        "path": "/tmp/kuluu-drive/font63-full-cp1-render-cpu.log",
+        "sha256": "067bc6d94e899c7f1aac0732d1dd7520d11bb15ce70c1ba9f80f2f5228728740"
+      },
+      {
+        "path": "/tmp/kuluu-drive/font63-full-cp2-render-cpu.log",
+        "sha256": "f2dad20cb7c8f05fb87b412ff506723b928f0a20af329eb2537969b9f5f427fd"
+      },
+      {
+        "path": "/tmp/kuluu-drive/font63-full-cp2-native-cpu.log",
+        "sha256": "b13090643a69cbd3aea992c1a94bc13e2f2e73ff917eb68f3550ee711f0902ff"
+      },
+      {
+        "path": "/tmp/kuluu-drive/font63-full-cp2-native-canonical.log",
+        "sha256": "c6ceb851528327f9f0a8c83b691928ce08086a7e2d7a9ac5e356e533b5fd7baf"
+      },
+      {
+        "path": "/tmp/kuluu-drive/font63-full-cp2-production-clippy.log",
+        "sha256": "bb96e82d48b76c667e5afd1258d2bed69b8f2bfda2dab72bcace0e9195d25696"
+      },
+      {
+        "path": "/tmp/kuluu-drive/font63-full-cp3-help-cpu.log",
+        "sha256": "db021d344d30cad4f9be206cb992ee5c5b414b499727fd2d9d9fd3cbf23f85e2"
+      },
+      {
+        "path": "/tmp/kuluu-drive/font63-full-cp3-production-clippy.log",
+        "sha256": "1bd4668ed1d3dd27c9b19092033b55a6d892c2e50681f336037ae478920c6d07"
+      },
+      {
+        "path": "/tmp/kuluu-drive/catalogue-font-v6-build.log",
+        "sha256": "4544a12af7ea2a45546b2d62408bd4f4461abf5c0ff714976ce43f735baf93af"
+      },
+      {
+        "path": "/tmp/kuluu-drive/catalogue-font-v6-cp3-build.log",
+        "sha256": "ce1680a94ec04e290e60b9744f6750c215e37e2a4774ae7f41ddd1221cdd242f"
+      }
+    ],
+    "cp2_summary": {
+      "path": "artifacts/catalogue-ui-20261107/font63-full-cp2-checks.json",
+      "sha256": "2a2fc0c2985698a2556c208047da0245c47b6a7e97cad3fd06b5ee6e3453d005"
+    }
+  },
+  "prior_failures_and_superseded_work": [
+    {
+      "checkpoint": {
+        "path": "artifacts/catalogue-ui-20261107/font63-full-checkpoint-1.json",
+        "sha256": "10731bb8223009d5a4a52895be1b1f5e9a5e9b1672b002e5d692a6d49110d64e"
+      },
+      "result": "Renderer compilation failed E0507 when moving UiTargetCamera from a shared reference. Corrected by clone; this was not a rendered or asset failure."
+    },
+    {
+      "checkpoint": {
+        "path": "artifacts/catalogue-ui-20261107/font63-full-checkpoint-2.json",
+        "sha256": "1d2de9a9510163b8a47254a4826b474474fe82f024f1abf1eeb22ddc0176aa57"
+      },
+      "build": {
+        "path": "artifacts/catalogue-ui-20261107/font63-cp2-superseded-build.json",
+        "sha256": "0224779554a721a81fbc5cee33fe8512ddd045b23ccc52647c14f9d28ef9cc25"
+      },
+      "result": "Build passed but was superseded before any launch. Effective UiScale viewport and explicit help-camera handoff corrections required CP3. No CP2 native runtime evidence is claimed."
+    }
+  ],
+  "native_v6": {
+    "status": "bounded_matched_scene_geometry_and_shape_passed",
+    "preflight": {
+      "path": "artifacts/catalogue-ui-20261107/font-v6-preflight.json",
+      "sha256": "fce738239d95d2fead688766e475131498a57510d8efbcd26efc9b55a51ff3cf"
+    },
+    "capture_directory": "artifacts/catalogue-ui-20261107/native-font-v6",
+    "source_manifest_sha256": "9f3f206ad57f2c373d294098426b7ffed85e31c9dc67b058d925c09620f5d969",
+    "binary_sha256": "105d25ebc8e614b6f29a4ec95ab43e76a1a3cdd369a6d6218434b7b455f3c4f6",
+    "reported_provenance": {
+      "pid": 90034,
+      "muted": true,
+      "menu_profile": "baseline",
+      "viewport": [
+        1280,
+        720
+      ],
+      "physical_pixels": [
+        2560,
+        1440
+      ],
+      "account": 1003,
+      "character": "Readability",
+      "fixture": "Temporary WHM11, Cure/CureII, HP12/MP12; no cast planned."
+    },
+    "captures": "00 through30 captured and inspected by Root;31 is an agent snapshot without an image.32 queued normal shutdown.",
+    "inspection_boundary": "This documentation pass reads saved provenance and scenario steps. It does not independently measure or accept native screenshots.",
+    "scenarios": [
+      "World and menu return",
+      "Magic category/list with Cure and CureII selection",
+      "Options and Auto-sort confirmation No",
+      "Manual source/pick/destination/cancel without committed sort",
+      "Abilities categories and retained Traits with local confirm message"
+    ],
+    "glyph_position_measurement": {
+      "status": "passed",
+      "report": {
+        "path": "artifacts/catalogue-ui-20261107/font63-comparison/comparison.json",
+        "sha256": "67b89cacefc57d46822247040fe6c428d0a3497258d9281ccdeaac4d9e119362"
+      },
+      "script": {
+        "path": "artifacts/catalogue-ui-20261107/font63-comparison/compare.py",
+        "sha256": "c9a311caaccf68b850437e72520d83a785d7670d95dea57321cfb6c9afacca4c"
+      },
+      "summary": {
+        "nonempty_runs": 41,
+        "all_runs_within_1_logical_pixel": true,
+        "max_run_origin_error_logical": 0.0,
+        "min_run_shape_correlation": 0.9906585371902831,
+        "glyphs_measured": 636,
+        "spaces_inferred_from_adjacent_pens": 87,
+        "max_glyph_origin_error_logical": 0.0,
+        "glyph_measurements_below_0_90": 0
+      },
+      "method": "Match saved reference glyph-run contrast with native 2x capture reduced by BOX filtering. Search +/-3 logical pixels, exceeding the predefined1px positional tolerance. Reference origins use sealed draw geometry plus pinned half-pixel correction. Row positions are relative to independently measured native pane bevel. Spaces have no ink; infer their advances from adjacent glyph alignment.",
+      "inspected_diagnostics": [
+        "29-traits-row0.png",
+        "11-cure-help.png"
+      ],
+      "scope": "12 catalogue/category/sort/trait frames;41 nonempty title/help/row runs,636 visible glyphs and87 space advances. Empty sort-confirmation title has zero contrast above40. Title/help clips and adjacent rows have no ink overlap.",
+      "measurement_review_history": {
+        "path": "artifacts/catalogue-ui-20261107/font63-comparison/measurement-history.json",
+        "sha256": "caebbfc6ba5d7180f666e200b72489141c64bdc80733d43c97272c6543065694"
+      }
+    },
+    "rendered_pixel_comparison": {
+      "status": "scoped_two_part_acceptance_passed",
+      "scene": "Saved-frame contrast-shape registration passes at0 measured displacement. Lowest run correlation0.9906585371902831. This validates glyph geometry/shape and fit, not full RGB equality over differing world backgrounds. Status classes inspected; exact packed tint contract is checked in CPU and separate GPU composition.",
+      "known_background": "Independent actual qualified-glyph GPU oracle passes fixed2/255 channel tolerance at1x/2x on2D/3D/HDR targets; unaffected pixels exact. See separate committed oracle document.",
+      "limit": "No full world-backed pixel identity, universal typography or timing claim."
+    },
+    "wrapper_cleanup": {
+      "status": "complete",
+      "record": {
+        "path": "artifacts/catalogue-ui-20261107/native-font-v6/cleanup.json",
+        "sha256": "11036ebd996e6a5daf9cdcae4417aa48160b7090791aa27c93ef72238bc1002e"
+      },
+      "result": "Normal exit0 of owned PID90034; account1003 offline, guarded database/USER restoration complete, no errors."
+    },
+    "independent_restoration": {
+      "status": "passed",
+      "record": {
+        "path": "artifacts/catalogue-ui-20261107/native-font-v6/independent-restoration.json",
+        "sha256": "81e51bb493d90474866ab62ab4ad74690e969a3316223d53aa87ef8b177fcd2f"
+      },
+      "result": "Exact owned PID absent and account offline. All31 DB scopes and38 USER bytes/modes/mtimes matched saved state. Saved atimes reapplied after hashing. timestamp.dat atime differed beforehand; reader origin unproven."
+    },
+    "final_runtime_seals": {
+      "status": "sealed_after_normal_exit_and_restoration",
+      "records": [
+        {
+          "path": "artifacts/catalogue-ui-20261107/native-font-v6/provenance.json",
+          "sha256": "a822face8e66df2c3c99b1d5ffbea4c14b3fb4b2516f39cb876e69087776c7f1"
+        },
+        {
+          "path": "artifacts/catalogue-ui-20261107/native-font-v6/steps.json",
+          "sha256": "0526efefd37edbd6db80a4b325bd0bb94fb8b4c610556f6383a2f84446d3e5fe"
+        },
+        {
+          "path": "artifacts/catalogue-ui-20261107/native-font-v6/events.json",
+          "sha256": "81e8b4c9bb17f36d2cfd4891850dccf1041f3d01594665c26b66428ecba34f3b"
+        },
+        {
+          "path": "artifacts/catalogue-ui-20261107/native-font-v6/client.log",
+          "sha256": "0f8a2fddfe3224293e4600473db4a210dd29e785a5fc69b1e6371c4a1892459f"
+        },
+        {
+          "path": "artifacts/catalogue-ui-20261107/native-font-v6/cleanup.json",
+          "sha256": "11036ebd996e6a5daf9cdcae4417aa48160b7090791aa27c93ef72238bc1002e"
+        },
+        {
+          "path": "artifacts/catalogue-ui-20261107/native-font-v6/independent-restoration.json",
+          "sha256": "81e51bb493d90474866ab62ab4ad74690e969a3316223d53aa87ef8b177fcd2f"
+        }
+      ]
+    },
+    "packet_acceptance": {
+      "scope": "Native action debug log and saved input requests only; no complete packet capture claim.",
+      "logged_actions": [
+        "2026-11-07T09:54:45.497404Z DEBUG c2s_action: sent 0x01A ACTION opcode=26 action_id=20 kind=SendResRdy unique_no=6 act_index=1024"
+      ],
+      "result": "Only the startup SendResRdy ACTION appears. No spell or ability ACTION appears. Inputs cancel Auto-sort and manual pickup; no sort commit requested. Supported normal ShutdownOn follows the trial."
+    }
+  },
+  "remaining_acceptance": [
+    "Whole-menu functional and visual acceptance remains in kuluu-next-zdd.29.28 and parent29.",
+    "Twelfth-row and paging evidence remains in kuluu-next-zdd.29.58.",
+    "Other viewport formulas, generalized DPI, locale/nonASCII, oversized text and long scrolling hints retain explicit compatibility; bounded63 does not establish their fidelity.",
+    "Target-picker typography outside provider-managed menu mode remains compatibility.",
+    "No complete UI typography, frame pacing, gameplay or retail-service fidelity is claimed."
+  ],
+  "review": "Root reviewed owned source changes and comments against docs/comment-policy.md. Build, CPU/canonical/composition, strict production lint, independent GPU composition and live output have separate evidence scopes. Glyph-position comparison remains pending."
+}

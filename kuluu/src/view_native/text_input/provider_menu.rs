@@ -23,6 +23,7 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add_group(kuluu_render::command_text::OriginalCommandTextPlugins)
             .add_group(kuluu_render::catalogue_text::OriginalCatalogueTextPlugins)
             .add(kuluu_render::hud::catalogue_menu::CatalogueAppearancePlugin::matched_october())
+            .add(kuluu_render::hud::catalogue_menu::CatalogueOrdinaryTypographyPlugin)
             .add_group(kuluu_render::catalogue_art::CatalogueArtPlugins)
             .add(kuluu_render::catalogue_panel_gate::CataloguePanelGatePlugin)
             .add_group(kuluu_render::spell_catalog::OriginalSpellCatalogPlugins)
@@ -122,7 +123,8 @@ pub struct ProviderMenuBridge<'w> {
     boundary: Option<ResMut<'w, ProviderMenuBoundary>>,
     available: Option<Res<'w, ProviderMenuInputAvailable>>,
     actions: Option<ResMut<'w, Messages<ProviderMenuAction>>>,
-    magic_sort: Option<ResMut<'w, Messages<kuluu_render::hud::catalogue_menu::CatalogueSortRequested>>>,
+    magic_sort:
+        Option<ResMut<'w, Messages<kuluu_render::hud::catalogue_menu::CatalogueSortRequested>>>,
 }
 
 #[derive(Clone, Copy)]
@@ -174,15 +176,21 @@ fn activate(
     let Ok(row) = providers.resolve(selection) else {
         return result;
     };
-    let Some(projection) = providers.projection(selection.projection.route, selection.projection.page) else {
+    let Some(projection) =
+        providers.projection(selection.projection.route, selection.projection.page)
+    else {
         return result;
     };
-    let Some(cursor) = projection.rows.iter().position(|row| row.id == selection.row) else {
+    let Some(cursor) = projection
+        .rows
+        .iter()
+        .position(|row| row.id == selection.row)
+    else {
         return result;
     };
     stack.current_mut().expect("active provided page").cursor = cursor;
     match row.action {
-        MenuRowAction::ReadOnly => {},
+        MenuRowAction::ReadOnly => {}
         MenuRowAction::OpenPage(page) => {
             let route = selection.projection.route;
             if providers.projection(route, page).is_some() {
@@ -190,7 +198,9 @@ fn activate(
             }
         }
         MenuRowAction::ClosePage => result.close = !stack.pop(),
-        MenuRowAction::Domain(action) => result.action = Some(ProviderMenuAction { selection, action }),
+        MenuRowAction::Domain(action) => {
+            result.action = Some(ProviderMenuAction { selection, action })
+        }
     }
     result
 }
@@ -350,8 +360,12 @@ impl ProviderMenuBridge<'_> {
     }
 
     pub(super) fn open_direct(&self, kind: MenuKind) -> Option<InputMode> {
-        let MenuKind::Provided { route, page } = kind else { return None; };
-        if self.closing() || self.available.is_none() { return None; }
+        let MenuKind::Provided { route, page } = kind else {
+            return None;
+        };
+        if self.closing() || self.available.is_none() {
+            return None;
+        }
         let providers = self.providers.as_deref()?;
         providers.owner(route)?;
         providers.projection(route, page)?;
@@ -979,17 +993,42 @@ pub(super) mod tests {
     fn close_page_pointer_uses_the_current_generation_and_stack_origin() {
         for direct in [false, true] {
             let (mut providers, mut stack) = fixture();
-            providers.publish(ROUTE, OWNER, MenuPageId::ROOT, MenuVerticalPolicy::Clamp,
-                "Back".into(), vec![row(1, true, MenuRowAction::ClosePage)]).unwrap();
-            if direct { stack = MenuStack::direct(MenuKind::Provided { route: ROUTE, page: MenuPageId::ROOT }); }
+            providers
+                .publish(
+                    ROUTE,
+                    OWNER,
+                    MenuPageId::ROOT,
+                    MenuVerticalPolicy::Clamp,
+                    "Back".into(),
+                    vec![row(1, true, MenuRowAction::ClosePage)],
+                )
+                .unwrap();
+            if direct {
+                stack = MenuStack::direct(MenuKind::Provided {
+                    route: ROUTE,
+                    page: MenuPageId::ROOT,
+                });
+            }
             let selection = active_selection(&providers, &stack).unwrap();
             let result = navigate(&providers, &mut stack, NavigationInput::Activate(selection));
             assert_eq!(result.close, direct);
             assert!(result.action.is_none());
-            if !direct { assert_eq!(stack.current().unwrap().cursor, 12); }
-            let mut reopened = MenuStack::direct(MenuKind::Provided { route: ROUTE, page: MenuPageId::ROOT });
+            if !direct {
+                assert_eq!(stack.current().unwrap().cursor, 12);
+            }
+            let mut reopened = MenuStack::direct(MenuKind::Provided {
+                route: ROUTE,
+                page: MenuPageId::ROOT,
+            });
             providers.clear_route(ROUTE);
-            assert_eq!(navigate(&providers, &mut reopened, NavigationInput::Activate(selection)), NavigationResult::default());
+            assert_eq!(
+                navigate(
+                    &providers,
+                    &mut reopened,
+                    NavigationInput::Activate(selection)
+                ),
+                NavigationResult::default()
+            );
             assert_eq!(reopened.levels.len(), 1);
         }
     }
@@ -1572,7 +1611,7 @@ pub(super) mod tests {
         use kuluu_render::hud::command_menu::{CommandMenuModelPlugin, CommandMenuProfile};
         use kuluu_render::hud::menu_navigation::MenuNavigationPlugin;
         for profile in [CommandMenuProfile::Baseline, CommandMenuProfile::Enhanced] {
-            for omitted in 0..14 {
+            for omitted in 0..15 {
                 let mut app = App::new();
                 app.add_plugins(StatesPlugin)
                     .init_state::<crate::view_native::AppPhase>()
@@ -1594,7 +1633,8 @@ pub(super) mod tests {
                     group = group.disable::<CombatVitalsPanelGatePlugin>();
                 }
                 if omitted == 5 {
-                    group = group.disable::<kuluu_render::original_numeric_art::OriginalNumericArtPlugin>();
+                    group = group
+                        .disable::<kuluu_render::original_numeric_art::OriginalNumericArtPlugin>();
                 }
                 if omitted == 6 {
                     group = group.disable::<kuluu_render::hud::combat_vitals_driver::CombatVitalsPulseDriverPlugin>();
@@ -1603,13 +1643,16 @@ pub(super) mod tests {
                     group = group.disable::<kuluu_render::hud::combat_vitals_presentation::CombatVitalsPresentationPlugin>();
                 }
                 if omitted == 8 {
-                    group = group.disable::<kuluu_render::command_text::OriginalCommandTextPlugin>();
+                    group =
+                        group.disable::<kuluu_render::command_text::OriginalCommandTextPlugin>();
                 }
                 if omitted == 9 {
-                    group = group.disable::<kuluu_render::spell_catalog::OriginalSpellCatalogPlugin>();
+                    group =
+                        group.disable::<kuluu_render::spell_catalog::OriginalSpellCatalogPlugin>();
                 }
                 if omitted == 10 {
-                    group = group.disable::<kuluu_render::catalogue_text::OriginalCatalogueTextPlugin>();
+                    group = group
+                        .disable::<kuluu_render::catalogue_text::OriginalCatalogueTextPlugin>();
                 }
                 if omitted == 11 {
                     group = group
@@ -1622,7 +1665,11 @@ pub(super) mod tests {
                     group = group
                         .disable::<kuluu_render::catalogue_panel_gate::CataloguePanelGatePlugin>();
                 }
+                if omitted == 14 {
+                    group = group.disable::<kuluu_render::hud::catalogue_menu::CatalogueOrdinaryTypographyPlugin>();
+                }
                 app.add_plugins(group);
+                assert_eq!(app.world().contains_resource::<kuluu_render::catalogue_art::CatalogueOrdinaryFaceSelection>(), omitted != 14);
                 assert_eq!(app.world().contains_resource::<kuluu_render::hud::catalogue_menu::CatalogueAppearance>(), omitted != 11);
                 assert_eq!(
                     app.world()
@@ -1632,15 +1679,18 @@ pub(super) mod tests {
                 assert_eq!(app.is_plugin_added::<kuluu_render::catalogue_panel_gate::CataloguePanelGatePlugin>(), omitted != 13);
                 assert!(!app.world().contains_resource::<kuluu_render::catalogue_panel_gate::CataloguePanelGateAvailable>());
                 assert_eq!(
-                    app.world().contains_resource::<kuluu_render::catalogue_text::OriginalCatalogueText>(),
+                    app.world()
+                        .contains_resource::<kuluu_render::catalogue_text::OriginalCatalogueText>(),
                     omitted != 10
                 );
                 assert_eq!(
-                    app.world().contains_resource::<kuluu_render::spell_catalog::OriginalSpellCatalog>(),
+                    app.world()
+                        .contains_resource::<kuluu_render::spell_catalog::OriginalSpellCatalog>(),
                     omitted != 9
                 );
                 assert_eq!(
-                    app.world().contains_resource::<kuluu_render::command_text::OriginalCommandText>(),
+                    app.world()
+                        .contains_resource::<kuluu_render::command_text::OriginalCommandText>(),
                     omitted != 8
                 );
                 assert_eq!(
@@ -1664,7 +1714,8 @@ pub(super) mod tests {
                     omitted != 4
                 );
                 assert!(app
-                    .is_plugin_added::<super::super::combat_vitals::CombatVitalsProjectionPlugin>());
+                    .is_plugin_added::<super::super::combat_vitals::CombatVitalsProjectionPlugin>(
+                    ));
                 if omitted != 2 {
                     let (providers, _) = fixture();
                     app.insert_resource(providers);

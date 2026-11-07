@@ -500,9 +500,11 @@ fn publish_magic(
         || snapshot.received_clistatus_main_job.is_none()
         || !snapshot.spells_known_received
         || catalog.catalog().is_err()
-        || !art.page_ready(
+        || !art.help_ready(title, &hints)
+        || !art.page_ready_with_title(
             MenuRoute::Magic,
             &CataloguePage::new(CataloguePhase::Categories),
+            title,
             &[],
         )
         || !presentation_ready(
@@ -614,7 +616,7 @@ fn publish_magic(
         ));
     }
     pages.retain(|(page, rows, model)| {
-        if art.page_ready(MenuRoute::Magic, model, rows) {
+        if art.page_ready_with_title(MenuRoute::Magic, model, title, rows) {
             true
         } else {
             providers.clear_page(MenuRoute::Magic, *page);
@@ -749,9 +751,11 @@ fn publish_abilities(
         || snapshot.job_traits_known.is_none()
         || snapshot.mounts_known.is_none()
         || text.table().is_err()
-        || !art.page_ready(
+        || !art.help_ready(title, &hints)
+        || !art.page_ready_with_title(
             MenuRoute::Abilities,
             &CataloguePage::new(CataloguePhase::Categories),
+            title,
             &[],
         )
         || !presentation_ready(
@@ -898,7 +902,7 @@ fn publish_abilities(
         ));
     }
     pages.retain(|(page, rows, model)| {
-        if art.page_ready(MenuRoute::Abilities, model, rows) {
+        if art.page_ready_with_title(MenuRoute::Abilities, model, title, rows) {
             true
         } else {
             providers.clear_page(MenuRoute::Abilities, *page);
@@ -1134,7 +1138,7 @@ fn publish_magic_sort_pages(
                     confirmation: kind == MagicSortPage::Confirm,
                 });
             }
-            if !art.page_ready(MenuRoute::Magic, &model, &rows) {
+            if !art.page_ready_with_title(MenuRoute::Magic, &model, title, &rows) {
                 providers.clear_page(MenuRoute::Magic, page);
                 models.magic.remove(&page);
                 continue;
@@ -3646,5 +3650,76 @@ mod tests {
         snapshot.spell_recasts.as_mut().unwrap().source =
             kuluu_snapshot::SpellRecastSource::MissingSource;
         assert_eq!(spell_next(&snapshot, 1), None);
+    }
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue and ordinary font assets"]
+    fn canonical_ordinary_glyph_loss_unreadies_owned_routes_and_republication_retires_origins() {
+        use kuluu_render::catalogue_art::{
+            CatalogueArt, CatalogueOrdinaryFace, CatalogueOrdinaryFaceSelection,
+        };
+        let (mut app, mut rx) = canonical_app();
+        app.add_plugins(kuluu_render::hud::catalogue_menu::CatalogueOrdinaryTypographyPlugin);
+        app.update();
+        let before = app
+            .world()
+            .resource::<MenuProviders>()
+            .projection(MenuRoute::Magic, MagicCategory::White.page())
+            .unwrap()
+            .key;
+        let image = app
+            .world()
+            .resource::<CatalogueArt>()
+            .ordinary_glyph(Some(CatalogueOrdinaryFace::OctoberEnglish), 'C')
+            .unwrap()
+            .element
+            .parts()[0]
+            .prepared
+            .image
+            .clone();
+        let saved = app
+            .world_mut()
+            .resource_mut::<Assets<Image>>()
+            .remove(image.id())
+            .unwrap();
+        app.update();
+        let providers = app.world().resource::<MenuProviders>();
+        assert!(providers
+            .projection(MenuRoute::Magic, MenuPageId::ROOT)
+            .is_none());
+        assert!(providers
+            .projection(MenuRoute::Abilities, MenuPageId::ROOT)
+            .is_none());
+        assert!(providers
+            .resolve(MenuRowSelection {
+                projection: before,
+                row: MenuRowId(1)
+            })
+            .is_err());
+        root(&mut app, "Magic");
+        press(&mut app, Key::Enter);
+        assert!(
+            matches!(app.world().resource::<InputMode>(), InputMode::Menu(stack) if stack.current().unwrap().kind == MenuKind::Root)
+        );
+        app.world_mut()
+            .resource_mut::<Assets<Image>>()
+            .insert(image.id(), saved)
+            .unwrap();
+        app.update();
+        let after = app
+            .world()
+            .resource::<MenuProviders>()
+            .projection(MenuRoute::Magic, MagicCategory::White.page())
+            .unwrap()
+            .key;
+        assert_ne!(before, after);
+        app.world_mut()
+            .remove_resource::<CatalogueOrdinaryFaceSelection>();
+        app.update();
+        assert!(app
+            .world()
+            .resource::<MenuProviders>()
+            .projection(MenuRoute::Magic, MagicCategory::White.page())
+            .is_some());
+        assert!(rx.try_recv().is_err());
     }
 }

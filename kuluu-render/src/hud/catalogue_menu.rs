@@ -13,8 +13,8 @@ use super::{chrome, list_view, style};
 use crate::byte_space_ui::{ByteSpaceUiAvailable, ByteSpaceUiQuad};
 use crate::catalogue_art::{
     CatalogueArt, CatalogueArtTheme, CatalogueBody, CatalogueBodyProfile, CatalogueBodyStyle,
-    CatalogueCaption, CatalogueKind, CatalogueTheme, PreparedCatalogueElement,
-    PreparedCatalogueSurface,
+    CatalogueCaption, CatalogueKind, CatalogueOrdinaryFace, CatalogueOrdinaryFaceSelection,
+    CatalogueTheme, PreparedCatalogueElement, PreparedCatalogueSurface,
 };
 use crate::catalogue_panel_gate::{
     CataloguePanelGateAvailable, CataloguePanelImageDependencies, CataloguePanelRequest,
@@ -73,10 +73,26 @@ impl Plugin for CatalogueAppearancePlugin {
     }
 }
 
+/// Selects the observed English face. Omission retains native text compatibility.
+pub struct CatalogueOrdinaryTypographyPlugin;
+impl Plugin for CatalogueOrdinaryTypographyPlugin {
+    fn build(&self, app: &mut App) {
+        assert!(
+            !app.world()
+                .contains_resource::<CatalogueOrdinaryFaceSelection>(),
+            "catalogue ordinary face already selected"
+        );
+        app.insert_resource(CatalogueOrdinaryFaceSelection(Some(
+            CatalogueOrdinaryFace::OctoberEnglish,
+        )));
+    }
+}
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct CatalogueArtIdentity {
     pub generation: u64,
     pub appearance: CatalogueAppearance,
+    pub ordinary_face: Option<CatalogueOrdinaryFace>,
 }
 
 /// Full command metadata row, distinct from English text and outgoing action identifiers.
@@ -87,6 +103,8 @@ pub struct CatalogueCommandMetadataId(pub u16);
 #[derive(SystemParam)]
 pub struct CatalogueArtAccess<'w> {
     art: Option<Res<'w, CatalogueArt>>,
+    ordinary_face: Option<Res<'w, CatalogueOrdinaryFaceSelection>>,
+    anchor: Option<Res<'w, CatalogueChatAnchor>>,
     appearance: Option<Res<'w, CatalogueAppearance>>,
     theme: Option<Res<'w, CatalogueArtTheme>>,
     item: Option<Res<'w, ItemDatRoot>>,
@@ -114,7 +132,47 @@ impl CatalogueArtAccess<'_> {
         Some(CatalogueArtIdentity {
             generation: art.generation(),
             appearance,
+            ordinary_face: self.ordinary_face(),
         })
+    }
+    pub(super) fn ordinary_face(&self) -> Option<CatalogueOrdinaryFace> {
+        self.ordinary_face.as_deref().and_then(|face| face.0)
+    }
+    pub(super) fn ordinary_line(&self, text: &str, width: f32) -> Option<OrdinaryLineArt> {
+        let Some(face) = self.ordinary_face() else {
+            return Some(OrdinaryLineArt::Compatibility);
+        };
+        self.identity()?;
+        if self
+            .anchor
+            .as_deref()
+            .and_then(|anchor| anchor.geometry)
+            .is_some_and(|geometry| geometry.viewport != Vec2::new(1280.0, 720.0))
+        {
+            return Some(OrdinaryLineArt::Compatibility);
+        }
+        prepare_ordinary_line(
+            self.art.as_deref()?,
+            self.images.as_deref()?,
+            face,
+            text,
+            width,
+        )
+    }
+    pub fn help_ready(&self, title: &str, hints: &[&str]) -> bool {
+        self.ordinary_line(title, 104.0).is_some()
+            && hints
+                .iter()
+                .all(|hint| self.ordinary_line(hint, 1008.0).is_some())
+    }
+    pub fn page_ready_with_title(
+        &self,
+        route: MenuRoute,
+        model: &CataloguePage,
+        title: &str,
+        rows: &[super::menu_navigation::MenuProviderRow],
+    ) -> bool {
+        self.ordinary_line(title, 104.0).is_some() && self.page_ready(route, model, rows)
     }
     pub fn command_selectors(
         &self,
@@ -267,6 +325,19 @@ impl CatalogueArtAccess<'_> {
                 icons.insert(row.id, icon.clone());
             }
         }
+        let mut ordinary_rows = BTreeMap::new();
+        for row in rows {
+            self.ordinary_line(&row.help, 1008.0)?;
+        }
+        if model.phase != CataloguePhase::Categories {
+            for row in model
+                .sort
+                .as_ref()
+                .map_or(rows, |sort| sort.list_rows.as_slice())
+            {
+                ordinary_rows.insert(row.id, self.ordinary_line(&row.label, 146.0)?);
+            }
+        }
         let counter_lines = counter_lines(model)
             .into_iter()
             .enumerate()
@@ -280,6 +351,7 @@ impl CatalogueArtAccess<'_> {
             list,
             confirmation,
             counter_lines,
+            ordinary_rows,
         })
     }
 }
@@ -311,10 +383,48 @@ struct CounterLine {
     value: String,
     glyph_qualified: bool,
 }
-struct PositionedGlyph {
-    origin: Vec2,
-    element: PreparedCatalogueElement,
+pub(super) struct PositionedGlyph {
+    pub(super) origin: Vec2,
+    pub(super) element: PreparedCatalogueElement,
 }
+pub(super) enum OrdinaryLineArt {
+    Glyphs(Vec<PositionedGlyph>),
+    Compatibility,
+}
+
+fn prepare_ordinary_line(
+    art: &CatalogueArt,
+    images: &Assets<Image>,
+    face: CatalogueOrdinaryFace,
+    text: &str,
+    width: f32,
+) -> Option<OrdinaryLineArt> {
+    // Unsupported alphabets retain native typography; missing supported glyphs do not trigger fallback.
+    if !text
+        .chars()
+        .all(|character| (' '..='~').contains(&character))
+    {
+        return Some(OrdinaryLineArt::Compatibility);
+    }
+    let mut pen = 0.0;
+    let mut glyphs = Vec::new();
+    for character in text.chars() {
+        let glyph = art.ordinary_glyph(Some(face), character).ok()?;
+        if !element_present(glyph.element, images) {
+            return None;
+        }
+        glyphs.push(PositionedGlyph {
+            origin: Vec2::new(pen, 0.0),
+            element: glyph.element.clone(),
+        });
+        pen += glyph.advance;
+    }
+    if !glyphs.is_empty() && glyph_bounds(&glyphs).max.x > width {
+        return Some(OrdinaryLineArt::Compatibility);
+    }
+    Some(OrdinaryLineArt::Glyphs(glyphs))
+}
+
 enum CounterLineArt {
     Glyphs(Vec<PositionedGlyph>),
     Compatibility { label: &'static str, value: String },
@@ -400,6 +510,7 @@ struct ResolvedArt {
     list: Option<PreparedCatalogueElement>,
     confirmation: Option<OwnedArtSurface>,
     counter_lines: Vec<CounterLineArt>,
+    ordinary_rows: BTreeMap<super::menu_navigation::MenuRowId, OrdinaryLineArt>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -734,7 +845,7 @@ fn text(
     ));
 }
 
-fn spawn_prepared(
+pub(super) fn spawn_prepared(
     parent: &mut ChildSpawnerCommands,
     element: &PreparedCatalogueElement,
     origin: Vec2,
@@ -743,33 +854,34 @@ fn spawn_prepared(
 ) {
     for part in element.parts() {
         let rect = part.prepared.rect;
-        required.push(
-            parent
-                .spawn((
-                    Pickable::IGNORE,
-                    Visibility::Inherited,
-                    Node {
-                        position_type: PositionType::Absolute,
-                        left: Val::Px(origin.x + rect.min.x),
-                        top: Val::Px(origin.y + rect.min.y),
-                        width: Val::Px(rect.width()),
-                        height: Val::Px(rect.height()),
-                        ..default()
-                    },
-                    UiTransform {
-                        rotation: part.prepared.rotation,
-                        ..default()
-                    },
-                    ByteSpaceUiQuad {
-                        prepared: part.prepared.clone(),
-                        tint_argb: tint,
-                        blend: part.blend,
-                    },
-                ))
-                .id(),
-        );
+        let mut entity = parent.spawn((
+            Pickable::IGNORE,
+            Visibility::Inherited,
+            Node {
+                position_type: PositionType::Absolute,
+                left: Val::Px(origin.x + rect.min.x),
+                top: Val::Px(origin.y + rect.min.y),
+                width: Val::Px(rect.width()),
+                height: Val::Px(rect.height()),
+                ..default()
+            },
+            UiTransform {
+                rotation: part.prepared.rotation,
+                ..default()
+            },
+            ByteSpaceUiQuad {
+                prepared: part.prepared.clone(),
+                tint_argb: tint,
+                blend: part.blend,
+            },
+        ));
+        if let Some(test) = part.alpha_test {
+            entity.insert(test);
+        }
+        required.push(entity.id());
     }
 }
+
 // Disabled styling follows native capability status; it does not establish original admission policy.
 fn caption_status(selected: bool, enabled: bool) -> (Vec2, u32) {
     match (selected, enabled) {
@@ -1105,6 +1217,17 @@ fn row_color(selected: bool, dim: bool) -> Color {
 }
 
 pub const MANUAL_MOVING_TEXT_ARGB: u32 = 0x80804020;
+fn ordinary_row_tint(selected: bool, dim: bool, moving: bool) -> u32 {
+    if moving {
+        MANUAL_MOVING_TEXT_ARGB
+    } else if selected {
+        0x80803040
+    } else if dim {
+        0x80404040
+    } else {
+        0x80808080
+    }
+}
 fn spell_row_color(selected: bool, dim: bool, manual_moving: bool) -> Color {
     let status = row_color(selected, dim);
     if manual_moving {
@@ -1421,18 +1544,46 @@ fn paint(
                                     let offset = active_row_offset(model.phase, slot == cursor);
                                     r.spawn((Pickable::IGNORE, row_content_plane()))
                                         .with_children(|content| {
-                                            text(
-                                                content,
-                                                row.label.clone(),
-                                                34.0 + offset.x,
-                                                offset.y,
-                                                146.0,
-                                                spell_row_color(
-                                                    slot == cursor,
-                                                    model.dim.get(slot).copied().unwrap_or(false),
-                                                    model.manual_picked == Some(row.id),
+                                            match resolved.ordinary_rows.get(&row.id) {
+                                                Some(OrdinaryLineArt::Glyphs(glyphs)) => {
+                                                    let tint = ordinary_row_tint(
+                                                        slot == cursor,
+                                                        model
+                                                            .dim
+                                                            .get(slot)
+                                                            .copied()
+                                                            .unwrap_or(false),
+                                                        model.manual_picked == Some(row.id),
+                                                    );
+                                                    for glyph in glyphs {
+                                                        spawn_prepared(
+                                                            content,
+                                                            &glyph.element,
+                                                            Vec2::new(34.0, 0.0)
+                                                                + offset
+                                                                + glyph.origin,
+                                                            tint,
+                                                            &mut required,
+                                                        );
+                                                    }
+                                                }
+                                                _ => text(
+                                                    content,
+                                                    row.label.clone(),
+                                                    34.0 + offset.x,
+                                                    offset.y,
+                                                    146.0,
+                                                    spell_row_color(
+                                                        slot == cursor,
+                                                        model
+                                                            .dim
+                                                            .get(slot)
+                                                            .copied()
+                                                            .unwrap_or(false),
+                                                        model.manual_picked == Some(row.id),
+                                                    ),
                                                 ),
-                                            );
+                                            }
                                             spawn_prepared(
                                                 content,
                                                 resolved
@@ -1713,9 +1864,9 @@ fn pointer_intents(
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
-    fn synthetic_art(
+    pub(crate) fn synthetic_art(
         app: &mut App,
     ) -> (
         Arc<DatRoot>,
@@ -1890,6 +2041,43 @@ mod tests {
                 Ok(glyph),
             ));
         }
+        let ordinary_image = app
+            .world_mut()
+            .resource_mut::<Assets<Image>>()
+            .add(Image::default());
+        for character in ' '..='~' {
+            let glyph = crate::catalogue_art::CatalogueOrdinaryGlyph::from_char(character).unwrap();
+            let origin = Vec2::new(
+                (glyph.index() % 64) as f32 * 16.0,
+                (glyph.index() / 64) as f32 * 16.0,
+            );
+            let low = origin / Vec2::new(1024.0, 2048.0);
+            let high = (origin + Vec2::splat(16.0)) / Vec2::new(1024.0, 2048.0);
+            let mut quad = element.parts()[0].prepared.clone();
+            quad.image = ordinary_image.clone();
+            quad.rect = Rect::new(0.0, 0.0, 16.0, 16.0);
+            quad.rotation = Rot2::IDENTITY;
+            quad.uvs = [
+                low,
+                Vec2::new(high.x, low.y),
+                Vec2::new(low.x, high.y),
+                high,
+            ];
+            quad.loaded_colors = [[128; 4]; 4];
+            quad.material = None;
+            let direct = PreparedCatalogueElement::try_from_direct_quad(
+                quad,
+                crate::ui_element_atlas::PreparedUiSampling::ClampNearestMagLinearMin,
+                crate::byte_space_ui::ByteSpaceUiBlend::Additive,
+                Some(crate::byte_space_ui::ByteSpaceUiAlphaTest::GreaterZeroRoundedByte),
+                app.world().resource::<Assets<Image>>(),
+            )
+            .unwrap();
+            entries.push((
+                CatalogueArtKey::OrdinaryGlyph(CatalogueOrdinaryFace::OctoberEnglish, glyph),
+                Ok(direct),
+            ));
+        }
         entries.retain(|(key, _)| Some(*key) != omission);
         let mut art = CatalogueArt::default();
         let token = art.claim_provider::<SyntheticProvider>().unwrap();
@@ -1945,6 +2133,259 @@ mod tests {
         probe.browse = art.page_ready(MenuRoute::Magic, &model, &[]);
         model.phase = CataloguePhase::SortOptions;
         probe.focused = art.page_ready(MenuRoute::Magic, &model, &[]);
+    }
+    #[test]
+    fn ordinary_profile_is_optional_and_supported_missing_glyphs_never_fall_back() {
+        let mut app = App::new();
+        let (root, _) = synthetic_art(&mut app);
+        let mut params = bevy::ecs::system::SystemState::<CatalogueArtAccess>::new(app.world_mut());
+        assert!(matches!(
+            params
+                .get(app.world())
+                .unwrap()
+                .ordinary_line("Cure", 146.0),
+            Some(OrdinaryLineArt::Compatibility)
+        ));
+        app.add_plugins(CatalogueOrdinaryTypographyPlugin);
+        let art = params.get(app.world()).unwrap();
+        let Some(OrdinaryLineArt::Glyphs(glyphs)) = art.ordinary_line("Cure II", 146.0) else {
+            panic!("glyphs unavailable")
+        };
+        assert_eq!(
+            glyphs
+                .iter()
+                .map(|glyph| glyph.origin.x)
+                .collect::<Vec<_>>(),
+            [0.0, 10.0, 19.0, 25.0, 34.0, 41.0, 47.0]
+        );
+        assert!(matches!(
+            art.ordinary_line("é", 146.0),
+            Some(OrdinaryLineArt::Compatibility)
+        ));
+        assert!(matches!(
+            art.ordinary_line(&"W".repeat(30), 146.0),
+            Some(OrdinaryLineArt::Compatibility)
+        ));
+        let image = glyphs[0].element.parts()[0].prepared.image.clone();
+        let saved = app
+            .world_mut()
+            .resource_mut::<Assets<Image>>()
+            .remove(image.id())
+            .unwrap();
+        assert!(params
+            .get(app.world())
+            .unwrap()
+            .ordinary_line("Cure", 146.0)
+            .is_none());
+        assert!(params
+            .get(app.world())
+            .unwrap()
+            .ordinary_line(&"W".repeat(30), 146.0)
+            .is_none());
+        app.world_mut()
+            .resource_mut::<Assets<Image>>()
+            .insert(image.id(), saved)
+            .unwrap();
+        assert!(matches!(
+            params
+                .get(app.world())
+                .unwrap()
+                .ordinary_line("Cure", 146.0),
+            Some(OrdinaryLineArt::Glyphs(_))
+        ));
+        app.world_mut().remove_resource::<UiElementDatRoot>();
+        assert!(params
+            .get(app.world())
+            .unwrap()
+            .ordinary_line("Cure", 146.0)
+            .is_none());
+        app.insert_resource(UiElementDatRoot(Some(root)));
+        assert!(matches!(
+            params
+                .get(app.world())
+                .unwrap()
+                .ordinary_line("Cure", 146.0),
+            Some(OrdinaryLineArt::Glyphs(_))
+        ));
+        app.world_mut()
+            .remove_resource::<CatalogueOrdinaryFaceSelection>();
+        assert!(matches!(
+            params
+                .get(app.world())
+                .unwrap()
+                .ordinary_line("Cure", 146.0),
+            Some(OrdinaryLineArt::Compatibility)
+        ));
+    }
+
+    #[test]
+    fn ordinary_rows_replace_only_their_text_and_share_the_existing_surface_gate() {
+        use super::super::menu_navigation::{
+            MenuNavigationPlugin, MenuProviderId, MenuProviderRow, MenuProviders, MenuRowAction,
+            MenuRowId, MenuVerticalPolicy,
+        };
+        let mut app = App::new();
+        app.add_plugins(MenuNavigationPlugin)
+            .init_resource::<CatalogueModels>()
+            .init_resource::<CursorArt>()
+            .insert_resource(CatalogueCursorReady(true))
+            .insert_resource(super::super::menu_navigation::ProviderMenuInputAvailable)
+            .insert_resource(CatalogueChatAnchor {
+                revision: 1,
+                geometry: Some(super::super::catalogue_layout::CatalogueChatGeometry {
+                    viewport: Vec2::new(1280.0, 720.0),
+                    exposed_top: None,
+                    collapsed_bottom: 704.0,
+                }),
+            })
+            .insert_resource(InputMode::Menu(crate::MenuStack::direct(
+                MenuKind::Provided {
+                    route: MenuRoute::Magic,
+                    page: MagicCategory::White.page(),
+                },
+            )))
+            .add_systems(Update, paint.after(MenuNavigationSet::Presentation));
+        synthetic_art(&mut app);
+        synthetic_cursor(&mut app);
+        app.add_plugins(CatalogueOrdinaryTypographyPlugin);
+        let rows: Vec<_> = ["Cure", "Cure II"]
+            .into_iter()
+            .enumerate()
+            .map(|(index, label)| MenuProviderRow {
+                id: MenuRowId(index as u64 + 1),
+                label: label.into(),
+                help: "Restores HP.".into(),
+                enabled: true,
+                action: MenuRowAction::ReadOnly,
+            })
+            .collect();
+        let mut model = CataloguePage::new(CataloguePhase::Browse);
+        model.icons = Some(
+            rows.iter()
+                .map(|row| {
+                    (
+                        row.id,
+                        CatalogueIconSelectors {
+                            primary: row.id.0 as u16,
+                            alternate: row.id.0 as u16,
+                        },
+                    )
+                })
+                .collect(),
+        );
+        model.dim = vec![false, true];
+        app.world_mut()
+            .resource_mut::<CatalogueModels>()
+            .magic
+            .insert(MagicCategory::White.page(), model);
+        {
+            let mut providers = app.world_mut().resource_mut::<MenuProviders>();
+            let owner = MenuProviderId("ordinary-row-fixture");
+            providers.register(MenuRoute::Magic, owner).unwrap();
+            providers
+                .publish(
+                    MenuRoute::Magic,
+                    owner,
+                    MagicCategory::White.page(),
+                    MenuVerticalPolicy::Wrap,
+                    "Magic List".into(),
+                    rows,
+                )
+                .unwrap();
+        }
+        app.update();
+        let world = app.world_mut();
+        let request = world
+            .query::<&CataloguePanelRequest>()
+            .single(world)
+            .unwrap();
+        assert_eq!(request.required_quads.len(), 9 + 2 + 4 + 7);
+        let glyphs = request
+            .required_quads
+            .iter()
+            .filter(|entity| {
+                world
+                    .get::<crate::byte_space_ui::ByteSpaceUiAlphaTest>(**entity)
+                    .is_some()
+            })
+            .copied()
+            .collect::<Vec<_>>();
+        assert_eq!(glyphs.len(), 11);
+        for (index, entity) in glyphs.iter().enumerate() {
+            let quad = world.get::<ByteSpaceUiQuad>(*entity).unwrap();
+            assert_eq!(
+                quad.tint_argb,
+                if index < 4 { 0x80803040 } else { 0x80404040 }
+            );
+            let node = world.get::<Node>(*entity).unwrap();
+            if index == 0 {
+                assert_eq!((node.left, node.top), (Val::Px(33.0), Val::Px(-1.0)));
+            }
+            if index == 4 {
+                assert_eq!((node.left, node.top), (Val::Px(34.0), Val::Px(0.0)));
+            }
+        }
+        assert_eq!(world.query::<&Text>().iter(world).count(), 0);
+        app.world_mut()
+            .remove_resource::<CatalogueOrdinaryFaceSelection>();
+        app.update();
+        assert_eq!(
+            app.world_mut().query::<&Text>().iter(app.world()).count(),
+            2
+        );
+    }
+
+    #[test]
+    fn ordinary_quad_spawn_keeps_alpha_test_tint_and_logical_origin_once() {
+        let mut app = App::new();
+        synthetic_art(&mut app);
+        let line = prepare_ordinary_line(
+            app.world().resource::<CatalogueArt>(),
+            app.world().resource::<Assets<Image>>(),
+            CatalogueOrdinaryFace::OctoberEnglish,
+            "Cure",
+            146.0,
+        )
+        .unwrap();
+        let OrdinaryLineArt::Glyphs(glyphs) = line else {
+            panic!("unexpected fallback")
+        };
+        let mut required = Vec::new();
+        let mut commands = app.world_mut().commands();
+        commands.spawn(Node::default()).with_children(|parent| {
+            for glyph in glyphs {
+                spawn_prepared(
+                    parent,
+                    &glyph.element,
+                    Vec2::new(49.0, 435.0) + glyph.origin,
+                    0x80803040,
+                    &mut required,
+                );
+            }
+        });
+        app.world_mut().flush();
+        for (index, entity) in required.iter().enumerate() {
+            let world = app.world();
+            let node = world.get::<Node>(*entity).unwrap();
+            assert_eq!(
+                (node.left, node.top),
+                (Val::Px([49.0, 59.0, 68.0, 74.0][index]), Val::Px(435.0))
+            );
+            let quad = world.get::<ByteSpaceUiQuad>(*entity).unwrap();
+            assert_eq!(quad.tint_argb, 0x80803040);
+            assert!(quad.prepared.material.is_none());
+            assert_eq!(
+                world.get::<crate::byte_space_ui::ByteSpaceUiAlphaTest>(*entity),
+                Some(&crate::byte_space_ui::ByteSpaceUiAlphaTest::GreaterZeroRoundedByte)
+            );
+            assert!(world
+                .get::<bevy::ui::LayoutConfig>(*entity)
+                .is_some_and(|layout| !layout.use_rounding));
+        }
+        assert_eq!(ordinary_row_tint(true, true, false), 0x80803040);
+        assert_eq!(ordinary_row_tint(false, true, false), 0x80404040);
+        assert_eq!(ordinary_row_tint(false, false, false), 0x80808080);
+        assert_eq!(ordinary_row_tint(true, true, true), 0x80804020);
     }
     #[test]
     fn counter_glyphs_use_units_first_then_labels_with_exact_advances_and_loaded_offsets() {

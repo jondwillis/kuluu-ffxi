@@ -6,7 +6,15 @@
 
 mod marquee;
 
+use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
+use bevy::window::PrimaryWindow;
+
+use super::catalogue_menu::{
+    spawn_prepared, CatalogueArtAccess, CatalogueArtIdentity, OrdinaryLineArt,
+};
+use super::menu_navigation::{MenuProjectionKey, MenuRoute};
+use crate::catalogue_panel_gate::CataloguePanelRequest;
 pub use marquee::MenuHelpScrollSet;
 
 use crate::hud::item_detail::{ItemMenuFocus, SortOptionId};
@@ -70,6 +78,153 @@ impl Plugin for MenuHelpBarPlugin {
 
 #[derive(Component)]
 pub struct MenuHelpHint;
+
+#[derive(Component)]
+struct CatalogueHelpSurface {
+    projection: MenuProjectionKey,
+    cursor: usize,
+    art: CatalogueArtIdentity,
+    camera: Option<Entity>,
+    title: String,
+    hint: String,
+}
+
+#[derive(SystemParam)]
+pub struct CatalogueHelpViews<'w, 's> {
+    commands: Commands<'w, 's>,
+    art: CatalogueArtAccess<'w>,
+    surfaces: Query<'w, 's, (Entity, &'static CatalogueHelpSurface)>,
+    windows: Query<'w, 's, &'static Window, With<PrimaryWindow>>,
+    scale: Option<Res<'w, UiScale>>,
+    camera: Query<'w, 's, Option<&'static bevy::ui::UiTargetCamera>, With<MenuHelpBar>>,
+}
+impl CatalogueHelpViews<'_, '_> {
+    fn clear(&mut self) {
+        for (entity, _) in &self.surfaces {
+            self.commands.entity(entity).despawn();
+        }
+    }
+    fn update(
+        &mut self,
+        mode: &InputMode,
+        dynamic: &DynamicMenu,
+        title: &str,
+        hint: &str,
+    ) -> (bool, bool) {
+        let active = match mode {
+            InputMode::Menu(stack) => stack.active_level().and_then(|level| match level.kind {
+                MenuKind::Provided {
+                    route: MenuRoute::Magic | MenuRoute::Abilities,
+                    ..
+                } => dynamic
+                    .provider_projection(level.kind)
+                    .map(|projection| (projection.key, level.cursor)),
+                _ => None,
+            }),
+            _ => None,
+        };
+        // Fixed clip bounds are qualified only at this effective UI viewport; other sizes retain native layout.
+        let scale = self.scale.as_deref().map_or(1.0, |scale| scale.0);
+        let matched = scale.is_finite()
+            && scale > 0.0
+            && self.windows.single().is_ok_and(|window| {
+                Vec2::new(window.width(), window.height()) / scale == Vec2::new(1280.0, 720.0)
+            });
+        let Some((projection, cursor)) =
+            active.filter(|_| self.art.ordinary_face().is_some() && matched)
+        else {
+            self.clear();
+            return (false, false);
+        };
+        let prepared = self
+            .art
+            .identity()
+            .zip(self.art.ordinary_line(title, 104.0))
+            .zip(self.art.ordinary_line(hint, 1008.0));
+        let Some(((art, title_art), hint_art)) = prepared else {
+            self.clear();
+            return (true, true);
+        };
+        let camera = self.camera.single().ok().flatten().map(|camera| camera.0);
+        let hide_title = matches!(&title_art, OrdinaryLineArt::Glyphs(_));
+        let hide_hint = matches!(&hint_art, OrdinaryLineArt::Glyphs(_));
+        if self.surfaces.iter().any(|(_, surface)| {
+            surface.projection == projection
+                && surface.cursor == cursor
+                && surface.art == art
+                && surface.camera == camera
+                && surface.title == title
+                && surface.hint == hint
+        }) {
+            return (hide_title, hide_hint);
+        }
+        self.clear();
+        if !(hide_title || hide_hint) {
+            return (false, false);
+        }
+        let mut required = Vec::new();
+        let mut root = self.commands.spawn((
+            crate::components::InGameEntity,
+            CatalogueHelpSurface {
+                projection,
+                cursor,
+                art,
+                camera,
+                title: title.into(),
+                hint: hint.into(),
+            },
+            Pickable::IGNORE,
+            Node {
+                position_type: PositionType::Absolute,
+                left: Val::Px(0.0),
+                top: Val::Px(0.0),
+                width: Val::Px(1280.0),
+                height: Val::Px(720.0),
+                ..default()
+            },
+            GlobalZIndex(style::WINDOW_Z),
+        ));
+        if let Some(camera) = camera {
+            root.insert(bevy::ui::UiTargetCamera(camera));
+        }
+        root.with_children(|surface| {
+            for (x, width, line) in [(20.0, 104.0, title_art), (136.0, 1008.0, hint_art)] {
+                let OrdinaryLineArt::Glyphs(glyphs) = line else {
+                    continue;
+                };
+                surface
+                    .spawn((
+                        Pickable::IGNORE,
+                        Visibility::Inherited,
+                        Node {
+                            position_type: PositionType::Absolute,
+                            left: Val::Px(x),
+                            top: Val::Px(0.0),
+                            width: Val::Px(width),
+                            height: Val::Px(720.0),
+                            overflow: Overflow::clip(),
+                            ..default()
+                        },
+                    ))
+                    .with_children(|viewport| {
+                        for glyph in glyphs {
+                            spawn_prepared(
+                                viewport,
+                                &glyph.element,
+                                glyph.origin + Vec2::new(0.0, 24.0),
+                                0x80808080,
+                                &mut required,
+                            );
+                        }
+                    });
+            }
+        });
+        root.insert(CataloguePanelRequest {
+            required_quads: required,
+        });
+        (hide_title, hide_hint)
+    }
+}
 
 /// The native "- : page" segment retains legacy menu policy, including root pages and Map pane switching.
 /// Provider-managed pages consume that key without a transition, so their hint stays hidden.
@@ -534,8 +689,10 @@ pub fn update_menu_help_bar(
     auction_inv: Res<crate::hud::auction::AuctionSellInventory>,
     sources: HelpSources,
     mut views: HelpBarViews,
+    mut ordinary: CatalogueHelpViews,
 ) {
     let Ok(mut node) = views.bar.single_mut() else {
+        ordinary.clear();
         return;
     };
 
@@ -739,6 +896,7 @@ pub fn update_menu_help_bar(
     };
 
     let Some(content) = content else {
+        ordinary.clear();
         if node.display != Display::None {
             node.display = Display::None;
         }
@@ -746,6 +904,15 @@ pub fn update_menu_help_bar(
     };
     if node.display != Display::Flex {
         node.display = Display::Flex;
+    }
+
+    let (hide_title, hide_hint) = ordinary.update(&mode, &dynamic, &content.title, &content.hint);
+    for (mut legacy, title) in &mut views.legacy_nodes {
+        legacy.display = if if title { hide_title } else { hide_hint } {
+            Display::None
+        } else {
+            Display::Flex
+        };
     }
 
     let no_page_action = matches!(&*mode, InputMode::Menu(stack) if stack.current().is_some_and(|l| matches!(l.kind, MenuKind::Provided { .. } | MenuKind::Equipment | MenuKind::EquipSlot(_) | MenuKind::EquipInventory | MenuKind::EquipmentStorage)));
@@ -797,6 +964,17 @@ pub struct HelpBarViews<'w, 's> {
         (
             Without<MenuHelpBar>,
             Or<(With<MenuHelpPaneSwitch>, With<MenuHelpCounterGroup>)>,
+        ),
+    >,
+    legacy_nodes: Query<
+        'w,
+        's,
+        (&'static mut Node, Has<MenuHelpTitle>),
+        (
+            Or<(With<MenuHelpTitle>, With<marquee::HintViewport>)>,
+            Without<MenuHelpBar>,
+            Without<MenuHelpPaneSwitch>,
+            Without<MenuHelpCounterGroup>,
         ),
     >,
     texts: Query<
@@ -1594,5 +1772,324 @@ mod tests {
         picker.action = crate::input_mode::SubTargetAction::Spell(1);
         providers.clear_page(MenuRoute::Magic, MenuPageId(1));
         assert!(catalogue_spell_target_help(&picker, Some(&providers), &snapshot, true).is_none());
+    }
+    fn ordinary_help_fixture() -> App {
+        let mut app = App::new();
+        super::super::catalogue_menu::tests::synthetic_art(&mut app);
+        app.add_plugins(super::super::catalogue_menu::CatalogueOrdinaryTypographyPlugin)
+            .init_resource::<Time<Real>>()
+            .init_resource::<DynamicMenu>()
+            .init_resource::<crate::snapshot::SceneState>()
+            .init_resource::<crate::hud::item_screen::ItemScreenContainer>()
+            .init_resource::<ItemMenuFocus>()
+            .init_resource::<crate::hud::check_view::CheckTarget>()
+            .init_resource::<crate::hud::auction::AuctionScreenState>()
+            .init_resource::<crate::hud::auction::AuctionSellInventory>()
+            .init_resource::<crate::hud::shop::ShopScreenState>()
+            .add_plugins(MenuHelpBarPlugin::new(Startup));
+        app.world_mut().spawn((
+            Window {
+                resolution: (1280, 720).into(),
+                ..default()
+            },
+            PrimaryWindow,
+        ));
+        set_ordinary_help_page(&mut app, "Magic List", "Restores target's HP.");
+        app
+    }
+    fn set_ordinary_help_page(app: &mut App, title: &str, hint: &str) {
+        use super::super::menu_navigation::*;
+        let mut providers = MenuProviders::default();
+        let owner = MenuProviderId("ordinary-help-fixture");
+        providers.register(MenuRoute::Magic, owner).unwrap();
+        providers
+            .publish(
+                MenuRoute::Magic,
+                owner,
+                MenuPageId::ROOT,
+                MenuVerticalPolicy::Clamp,
+                title.into(),
+                vec![MenuProviderRow {
+                    id: MenuRowId(1),
+                    label: "White Magic".into(),
+                    help: hint.into(),
+                    enabled: true,
+                    action: MenuRowAction::ReadOnly,
+                }],
+            )
+            .unwrap();
+        app.world_mut().resource_mut::<DynamicMenu>().provider = providers
+            .projection(MenuRoute::Magic, MenuPageId::ROOT)
+            .cloned();
+        app.insert_resource(InputMode::Menu(crate::MenuStack::direct(
+            MenuKind::Provided {
+                route: MenuRoute::Magic,
+                page: MenuPageId::ROOT,
+            },
+        )));
+    }
+    fn legacy_title_display(world: &mut World) -> Display {
+        world
+            .query_filtered::<&Node, With<MenuHelpTitle>>()
+            .single(world)
+            .unwrap()
+            .display
+    }
+    #[test]
+    fn ordinary_help_uses_fixed_clips_one_writer_and_cleans_up_on_profile_or_mode_loss() {
+        let mut app = ordinary_help_fixture();
+        app.update();
+        assert_eq!(legacy_title_display(app.world_mut()), Display::None);
+        let world = app.world_mut();
+        let surface = world
+            .query_filtered::<Entity, With<CatalogueHelpSurface>>()
+            .single(world)
+            .unwrap();
+        assert!(world.get::<Pickable>(surface).is_some());
+        let request = world.get::<CataloguePanelRequest>(surface).unwrap();
+        assert_eq!(
+            request.required_quads.len(),
+            "Magic ListRestores target's HP.".chars().count()
+        );
+        for (index, entity) in request.required_quads.iter().enumerate() {
+            let parent = world.get::<ChildOf>(*entity).unwrap().parent();
+            let clip = world.get::<Node>(parent).unwrap();
+            assert_eq!(
+                (clip.left, clip.width, clip.height),
+                if index < 10 {
+                    (Val::Px(20.0), Val::Px(104.0), Val::Px(720.0))
+                } else {
+                    (Val::Px(136.0), Val::Px(1008.0), Val::Px(720.0))
+                }
+            );
+            assert_eq!(world.get::<Node>(*entity).unwrap().top, Val::Px(24.0));
+            assert_eq!(
+                world
+                    .get::<crate::byte_space_ui::ByteSpaceUiQuad>(*entity)
+                    .unwrap()
+                    .tint_argb,
+                0x80808080
+            );
+            assert!(world
+                .get::<crate::byte_space_ui::ByteSpaceUiAlphaTest>(*entity)
+                .is_some());
+        }
+        app.update();
+        assert_eq!(
+            app.world_mut()
+                .query_filtered::<Entity, With<CatalogueHelpSurface>>()
+                .iter(app.world())
+                .count(),
+            1
+        );
+        app.world_mut()
+            .remove_resource::<crate::catalogue_art::CatalogueOrdinaryFaceSelection>();
+        app.update();
+        assert_eq!(legacy_title_display(app.world_mut()), Display::Flex);
+        assert_eq!(
+            app.world_mut()
+                .query_filtered::<Entity, With<CatalogueHelpSurface>>()
+                .iter(app.world())
+                .count(),
+            0
+        );
+        app.insert_resource(crate::catalogue_art::CatalogueOrdinaryFaceSelection(Some(
+            crate::catalogue_art::CatalogueOrdinaryFace::OctoberEnglish,
+        )));
+        app.update();
+        set_ordinary_help_page(&mut app, "", "Sort list?");
+        app.update();
+        let world = app.world_mut();
+        let request = world
+            .query::<&CataloguePanelRequest>()
+            .single(world)
+            .unwrap();
+        assert_eq!(request.required_quads.len(), "Sort list?".chars().count());
+        app.insert_resource(InputMode::World);
+        app.update();
+        assert_eq!(
+            app.world_mut()
+                .query_filtered::<Entity, With<CatalogueHelpSurface>>()
+                .iter(app.world())
+                .count(),
+            0
+        );
+    }
+    #[test]
+    fn ordinary_help_supported_asset_loss_hides_both_and_restores_without_a_fallback() {
+        let mut app = ordinary_help_fixture();
+        app.update();
+        let image = app
+            .world()
+            .resource::<crate::catalogue_art::CatalogueArt>()
+            .ordinary_glyph(
+                Some(crate::catalogue_art::CatalogueOrdinaryFace::OctoberEnglish),
+                'M',
+            )
+            .unwrap()
+            .element
+            .parts()[0]
+            .prepared
+            .image
+            .clone();
+        let saved = app
+            .world_mut()
+            .resource_mut::<Assets<Image>>()
+            .remove(image.id())
+            .unwrap();
+        app.update();
+        assert_eq!(legacy_title_display(app.world_mut()), Display::None);
+        assert_eq!(
+            app.world_mut()
+                .query_filtered::<Entity, With<CatalogueHelpSurface>>()
+                .iter(app.world())
+                .count(),
+            0
+        );
+        app.world_mut()
+            .resource_mut::<Assets<Image>>()
+            .insert(image.id(), saved)
+            .unwrap();
+        app.update();
+        assert_eq!(
+            app.world_mut()
+                .query_filtered::<Entity, With<CatalogueHelpSurface>>()
+                .iter(app.world())
+                .count(),
+            1
+        );
+        set_ordinary_help_page(&mut app, "é", &"W".repeat(200));
+        app.update();
+        assert_eq!(legacy_title_display(app.world_mut()), Display::Flex);
+        assert_eq!(
+            app.world_mut()
+                .query_filtered::<Entity, With<CatalogueHelpSurface>>()
+                .iter(app.world())
+                .count(),
+            0
+        );
+        set_ordinary_help_page(&mut app, "Magic List", "Restores HP.");
+        app.world_mut()
+            .query_filtered::<&mut Window, With<PrimaryWindow>>()
+            .single_mut(app.world_mut())
+            .unwrap()
+            .resolution
+            .set(1024.0, 768.0);
+        app.update();
+        assert_eq!(legacy_title_display(app.world_mut()), Display::Flex);
+    }
+    #[test]
+    fn ordinary_help_matches_the_effective_ui_viewport_and_rejects_invalid_scales() {
+        let mut app = ordinary_help_fixture();
+        app.insert_resource(UiScale(2.0));
+        app.update();
+        assert_eq!(legacy_title_display(app.world_mut()), Display::Flex);
+        assert_eq!(
+            app.world_mut()
+                .query_filtered::<Entity, With<CatalogueHelpSurface>>()
+                .iter(app.world())
+                .count(),
+            0
+        );
+        {
+            let world = app.world_mut();
+            world
+                .query_filtered::<&mut Window, With<PrimaryWindow>>()
+                .single_mut(world)
+                .unwrap()
+                .resolution
+                .set(2560.0, 1440.0);
+        }
+        app.update();
+        assert_eq!(legacy_title_display(app.world_mut()), Display::None);
+        assert_eq!(
+            app.world_mut()
+                .query_filtered::<Entity, With<CatalogueHelpSurface>>()
+                .iter(app.world())
+                .count(),
+            1
+        );
+        for invalid in [0.0, -1.0, f32::NAN, f32::INFINITY] {
+            app.insert_resource(UiScale(invalid));
+            app.update();
+            assert_eq!(legacy_title_display(app.world_mut()), Display::Flex);
+            assert_eq!(
+                app.world_mut()
+                    .query_filtered::<Entity, With<CatalogueHelpSurface>>()
+                    .iter(app.world())
+                    .count(),
+                0
+            );
+        }
+        app.insert_resource(UiScale(2.0));
+        app.update();
+        assert_eq!(legacy_title_display(app.world_mut()), Display::None);
+    }
+
+    #[test]
+    fn ordinary_help_rebuilds_for_explicit_camera_change_and_default_camera_handoff() {
+        fn surface(world: &mut World) -> Entity {
+            world
+                .query_filtered::<Entity, With<CatalogueHelpSurface>>()
+                .single(world)
+                .unwrap()
+        }
+        let mut app = ordinary_help_fixture();
+        app.update();
+        let initial = surface(app.world_mut());
+        assert!(app
+            .world()
+            .get::<bevy::ui::UiTargetCamera>(initial)
+            .is_none());
+        let bar = app
+            .world_mut()
+            .query_filtered::<Entity, With<MenuHelpBar>>()
+            .single(app.world())
+            .unwrap();
+        let first_camera = app.world_mut().spawn_empty().id();
+        let second_camera = app.world_mut().spawn_empty().id();
+        for camera in [first_camera, second_camera] {
+            let previous = surface(app.world_mut());
+            app.world_mut()
+                .entity_mut(bar)
+                .insert(bevy::ui::UiTargetCamera(camera));
+            app.update();
+            let replacement = surface(app.world_mut());
+            assert_ne!(previous, replacement);
+            assert!(app.world().get::<CatalogueHelpSurface>(previous).is_none());
+            assert_eq!(
+                app.world()
+                    .get::<bevy::ui::UiTargetCamera>(replacement)
+                    .unwrap()
+                    .0,
+                camera
+            );
+            assert_eq!(
+                app.world()
+                    .get::<CatalogueHelpSurface>(replacement)
+                    .unwrap()
+                    .camera,
+                Some(camera)
+            );
+        }
+        let previous = surface(app.world_mut());
+        app.world_mut()
+            .entity_mut(bar)
+            .remove::<bevy::ui::UiTargetCamera>();
+        app.update();
+        let inherited = surface(app.world_mut());
+        assert_ne!(previous, inherited);
+        assert!(app
+            .world()
+            .get::<bevy::ui::UiTargetCamera>(inherited)
+            .is_none());
+        assert_eq!(
+            app.world()
+                .get::<CatalogueHelpSurface>(inherited)
+                .unwrap()
+                .camera,
+            None
+        );
+        assert_eq!(legacy_title_display(app.world_mut()), Display::None);
     }
 }
