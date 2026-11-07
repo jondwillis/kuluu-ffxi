@@ -86,6 +86,9 @@ pub struct DispatchLocals {
     /// Rising-edge memory for pad stick just_pressed emulation.
     pub pad_edges: PadEdges,
     pub walker: super::walker::Walker,
+    /// A server seed not yet placed on its floor. The reference shows the player on the floor from
+    /// the first frame after a zone-in, even when the server's point is above it.
+    ground_seed: bool,
     /// Continuous body facing (radians) while a standing Q/E turn is held. The
     /// body's wire heading is a u8, and re-deriving the facing from last tick's
     /// quantized heading would round the 1.15-unit-per-tick turn down to a
@@ -1157,6 +1160,7 @@ pub fn dispatch_movement_system(
         }
         prediction.initialized = true;
         locals.walker = super::walker::Walker::default();
+        locals.ground_seed = false;
     }
     prediction.snapshot_driven = snapshot_driven;
 
@@ -1551,6 +1555,7 @@ pub fn dispatch_movement_system(
         prediction.pos = snap_pos;
         prediction.initialized = true;
         locals.walker = super::walker::Walker::default();
+        locals.ground_seed = true;
         snap_pos
     } else {
         prediction.pos
@@ -1571,6 +1576,23 @@ pub fn dispatch_movement_system(
     // to fall onto, so standing at the server's z is the retail answer.
     let geometry_ready = kuluu_render::snapshot::effective_zone_file_id(&state.snapshot)
         .is_some_and(|file| env.collision.source_file_id() == Some(file));
+    let mut basis_pos = basis_pos;
+    if geometry_ready && std::mem::take(&mut locals.ground_seed) {
+        let column = Vec2::new(basis_pos.x, -basis_pos.y);
+        if let Some(floor) = env.collision.ground_raycast(column, -basis_pos.z) {
+            if (-floor - basis_pos.z).abs() > 1e-3 {
+                basis_pos.z = -floor;
+                // The free eye ignores drops, so the camera seats again on the floor.
+                chase.snap_to_anchor = true;
+                let _ = cmd_tx.0.try_send(AgentCommand::Move {
+                    x: basis_pos.x,
+                    y: basis_pos.y,
+                    z: basis_pos.z,
+                    heading: self_pos.heading,
+                });
+            }
+        }
+    }
 
     let locked_bearing: Option<f32> = lock_on.target_id.and_then(|id| {
         state
@@ -2399,6 +2421,30 @@ mod tests {
     use kuluu_render::KeyBind;
     use kuluu_snapshot::{Entity as WireEntity, EntityKind, Vec3 as WireVec3};
 
+    #[test]
+    fn a_seed_above_its_floor_lands_on_it_at_once() {
+        let (mut app, mut commands) = movement_app();
+        let file_id = {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.zone_id = Some(100);
+            scene.snapshot.self_pos.pos.z = -2.25;
+            kuluu_render::snapshot::effective_zone_file_id(&scene.snapshot)
+        };
+        app.insert_resource(zone_slab_collision(0.0, file_id));
+        app.world_mut()
+            .resource_mut::<kuluu_render::dat_mzb::LastAutoLoadedZone>()
+            .file_id = file_id;
+        app.update();
+        assert_eq!(app.world().resource::<LocalPlayerPrediction>().pos.z, 0.0);
+        let sent =
+            std::iter::from_fn(|| commands.try_recv().ok()).find_map(|command| match command {
+                AgentCommand::Move { z, .. } => Some(z),
+                _ => None,
+            });
+        assert_eq!(sent, Some(0.0));
+        assert!(app.world().resource::<ChaseCamera>().snap_to_anchor);
+    }
+
     fn movement_app() -> (App, mpsc::Receiver<AgentCommand>) {
         movement_app_with_schedule(Update)
     }
@@ -3216,6 +3262,14 @@ mod tests {
     /// A single up-facing slab at bevy y = `floor_y` spanning the origin
     /// column, enough for `ground_step`/`ground_nearest` to resolve.
     fn slab_collision(floor_y: f32) -> kuluu_render::dat_mzb::MzbCollisionGeometry {
+        zone_slab_collision(floor_y, None)
+    }
+
+    /// [`slab_collision`] loaded as zone `file_id`'s geometry.
+    fn zone_slab_collision(
+        floor_y: f32,
+        file_id: Option<u32>,
+    ) -> kuluu_render::dat_mzb::MzbCollisionGeometry {
         use kuluu_render::dat_mzb::{
             build_collision_geometry, MzbCollisionGeometry, MzbInstance, MzbSubMesh,
         };
@@ -3242,7 +3296,7 @@ mod tests {
             sub_area_link: 0,
             contact: None,
         };
-        MzbCollisionGeometry::from_block(build_collision_geometry(&[sub], &[inst], None))
+        MzbCollisionGeometry::from_block(build_collision_geometry(&[sub], &[inst], file_id))
     }
 
     /// A [`LoadMzbInFlight`] holding one outstanding zone-geometry load, as the
