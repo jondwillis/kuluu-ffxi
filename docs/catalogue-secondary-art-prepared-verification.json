@@ -1,0 +1,247 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.54",
+  "status": "verified_passive_capability",
+  "scope": "Passive source-qualified art preparation only. No renderer, dynamic counter font, input, source namespace or game behavior implementation.",
+  "dependencies": [
+    {
+      "bead": "kuluu-next-zdd.29.51",
+      "commit": "473bd1c",
+      "role": "Accepted secondary chrome observable contract. Complete source inventory remains ignored."
+    },
+    {
+      "bead": "kuluu-next-zdd.29.40",
+      "commit": "4b84117",
+      "role": "Accepted existing passive art provider and four complete right bodies."
+    },
+    {
+      "commit": "5f7afa0",
+      "role": "Accepted canonical Mighty Strikes icon test correction; no selector production change."
+    },
+    {
+      "bead": "kuluu-next-zdd.29.49",
+      "role": "Existing accepted rich atlas bindings API; no atlas source changes in54.",
+      "verification_document": "docs/catalogue-bindings-prepared-verification.json"
+    }
+  ],
+  "source": {
+    "kuluu-render/src/catalogue_art.rs": "70e94a79515ae166ad34d79eb76ea8f305ef2ef6f9ef91b37e47063ebdc30ddd",
+    "baseline_source_sha256": "f14d34bf4f07baa2232638f7d9d7a9458063f047c240a1d1e8157ee26bef3514"
+  },
+  "root_checkpoint": {
+    "path": "artifacts/catalogue-ui-20261107/right-art-checkpoint-6.json",
+    "sha256": "9c81802d387f61fd9d5ac1a522576da92e331e44a27cd8f9009f29da0c84f64f",
+    "committed_base": "e1a0ff520a067feda4f1d9abc89ca728d82bdfd7",
+    "private_git_base": "9bda1165e383f6e31e27aa88f464d92262a66c74",
+    "scope": "Combined root checkpoint includes unrelated consumer and gate work. This record covers only54 art preparation.",
+    "art_overlay_matches_frozen_source": true
+  },
+  "specifications": {
+    "docs/catalogue-secondary-chrome-observations.json": "ba5b06e689b1f442988645af30ee37edb1d161c4ce04a4ab8101be5977bac027",
+    "docs/catalogue-body-bank-observations.json": "11bef85c72413f72a89cebf4ad694e96304be917df8bac3060ec3f86233f31c2",
+    "docs/catalogue-body-sampler.json": "566e586505786bdc9e868f8a302af9bedb9ae27c1a9c232d9b2c605ff44ad3b5",
+    "docs/catalogue-phase-body-observations.json": "312ffe2dad83f66d94a33b516ff78a9a5c94f9648d50e4a94753ca6503f110dd",
+    "docs/catalogue-caption-icon-sampling.json": "836345c1d2cc61c4391b81a505102bb1f14f5bc4626a47d213e0c40808511f67",
+    "docs/catalogue-command-namespace-observations.json": "3e17414dbf78b1db2268b49ab69c7628168bbf223bd7ca19e345eb324f1b01ae"
+  },
+  "qualified_resources": [
+    {
+      "file_id": 13,
+      "path": "ROM/0/13.DAT",
+      "sha256": "9d88e0990c25080ee84434e71c881743147879c43964ce7c969e2e586f08b2e2"
+    },
+    {
+      "file_id": 39542,
+      "path": "ROM/119/51.DAT",
+      "sha256": "04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d"
+    },
+    {
+      "file_id": 39551,
+      "path": "ROM/280/15.DAT",
+      "sha256": "ba5f943a71b9c63d5ef62a35b1a486a12a9dcd4670a4e570b98035a78e7ffa19"
+    },
+    {
+      "file_id": 39560,
+      "path": "ROM/324/95.DAT",
+      "sha256": "1a8e3fe8ab5ca3cfa8f20bdb683ac815450db4939eeed84b532a160177d2e185"
+    },
+    {
+      "file_id": 14,
+      "path": "ROM/0/14.DAT",
+      "sha256": "d0d0f69dd8cedae8799482d13343baaf93a18d11e83c405f1bf95a2280260b96"
+    },
+    {
+      "file_id": 15,
+      "path": "ROM/0/15.DAT",
+      "sha256": "5bb688a07900b25800fd09898d3cdbb100679d97575be28bea9bd175d3738d9d"
+    },
+    {
+      "file_id": 16,
+      "path": "ROM/0/16.DAT",
+      "sha256": "6d88e4f8e6e1006c63e70ca76717d49fde2b154f363e2a417a77b6c023817c7d"
+    },
+    {
+      "file_id": 17,
+      "path": "ROM/0/17.DAT",
+      "sha256": "480bf93edc505b5224e9e076fe3ef56755a1c415c8ba1286052a136040bf2906"
+    },
+    {
+      "file_id": 18,
+      "path": "ROM/0/18.DAT",
+      "sha256": "89b66dcaaba5e62498c7a677b3c33c97dca5d661d4419bf84f31a373700a12b9"
+    },
+    {
+      "file_id": 19,
+      "path": "ROM/0/19.DAT",
+      "sha256": "3a81a1973d802055303f9f42d5e2bb4a78a136e7ece453f3be3bfa0b691b3e03"
+    },
+    {
+      "file_id": 20,
+      "path": "ROM/0/20.DAT",
+      "sha256": "5d83d4a0fe45dced950744bcfd5ea520a8997546e163de48ca237d3a708e03cc"
+    },
+    {
+      "file_id": 21,
+      "path": "ROM/0/21.DAT",
+      "sha256": "880a27a35415042254e42b7df646627fffb077f5c1985cd8fb73ce7feb29b564"
+    }
+  ],
+  "contract": {
+    "owner": "Existing CatalogueArtPlugin publishes one complete generation before MenuNavigationSet::Providers. Existing UiElementAtlas and ByteSpace UI remain the preparation and renderer owners.",
+    "selection": "Explicit CatalogueBodyStyle Standard or Highlighted, NormalFramed profile and qualified selected theme. None style, profile or theme remains unavailable.",
+    "new_bodies": [
+      {
+        "variant": "List",
+        "size": [
+          182,
+          200
+        ],
+        "parts": 9,
+        "composition": "One selected Win00 fill, then borders2,7,4,5,1,3,6,8. No authored tail."
+      },
+      {
+        "variant": "Counter",
+        "size": [
+          112,
+          42
+        ],
+        "parts": 7,
+        "composition": "One selected Win00 fill, then borders2,7,1,3,6,8. No authored tail."
+      },
+      {
+        "variant": "Confirmation",
+        "size": [
+          112,
+          42
+        ],
+        "parts": 11,
+        "composition": "One selected Win00 fill, borders2,7,1,3,6,8, then all four comwin1 authored shadow parts after its replaced fill."
+      }
+    ],
+    "new_captions": [
+      {
+        "variant": "Yes",
+        "element_file": 39542,
+        "group": "menu    windowps",
+        "frame": 68,
+        "parts": 8
+      },
+      {
+        "variant": "No",
+        "element_file": 39542,
+        "group": "menu    windowps",
+        "frame": 69,
+        "parts": 6
+      },
+      {
+        "variant": "Commands",
+        "element_file": 39542,
+        "group": "menu    comwin",
+        "frame": 16,
+        "parts": 11,
+        "texture_override": "menu    hfr1 resolves only from the explicitly selected qualified skin."
+      }
+    ],
+    "existing_bodies": {
+      "MagicCategories": 25,
+      "AbilityCategories": 21,
+      "MagicOptions": 29,
+      "AbilityOptions": 24
+    },
+    "publication_identity": "Private PublicationKey distinguishes Body(body,style,profile) from authored Frame(group,index). List and Counter share a diagnostic template key but never a publication identity.",
+    "preservation": "Complete ordered parts retain authored geometry, rotation, loaded corner colors, materials, full texture images and UVs. No64px crop or primitive-border substitution.",
+    "sampling": "Repeat U/V, nearest magnification and linear minification. Procedural128px fill and32px border textures retain out-of-unit UV spans. No new mip or filtering policy.",
+    "source_guards": "Qualified source hashes, matching UI/item source Arcs, selected-skin bindings and prepared image identity checks remain required. No selected-texture fallback.",
+    "lifecycle": "Existing exclusive provider token, source replacement/loss, generation publication, optional omission and independent command metadata remain unchanged.",
+    "consumer_boundary": "28 chooses pane placement, focus styles, dynamic labels/numerals and renderer scheduling. This passive capability does not infer those choices."
+  },
+  "verification": {
+    "checks_executed_by": "Root only; implementing actor ran no Cargo, asset test, GPU, private-tree or runtime operation.",
+    "current_frozen_source_checks": [
+      {
+        "name": "Catalogue CPU and explicit October canonical source checks",
+        "status": "passed",
+        "result": "48 passed; 0 failed; 0 ignored; explicit FFXI_DAT_PATH selected canonical October install with no overlays. Includes secondary bodies/captions and existing bodies/Mighty/Wasp regressions.",
+        "log": "/tmp/kuluu-drive/catalogue-right-art-cp6-render-tests.log",
+        "sha256": "a0d5715017ad03ebab7e4029c644c0667db2b528f93b0ffed3a37bbeb9d95114"
+      },
+      {
+        "name": "Strict production renderer library Clippy",
+        "status": "passed",
+        "result": "clippy -p kuluu-render --lib -- -D warnings",
+        "log": "/tmp/kuluu-drive/catalogue-right-art-cp6-production-clippy.log",
+        "sha256": "3e3b9653911daf4584b4d317d80eb3c85557603d4fd8526be18d9870cc182792"
+      },
+      {
+        "name": "Scoped source diff and comment review",
+        "status": "passed",
+        "result": "Root reviewed only54 module delta and own changed comments; git diff --check passed. Existing atlas and renderer owners retained."
+      }
+    ],
+    "test_contracts": [
+      {
+        "name": "secondary_procedural_bodies_keep_dimensions_order_and_distinct_publications",
+        "coverage": "New body counts, sizes, ordered borders, retained tail data, distinct publication identities, explicit style/profile requirements."
+      },
+      {
+        "name": "canonical_catalogue_surfaces_and_known_icons_are_complete",
+        "ignored_requirement": "Explicit FFXI_DAT_PATH with qualified October assets, no overlays; selected test skin14.",
+        "coverage": "All new bodies and captions, full textures and source pixels, loaded colors, geometry, rotation, UVs, samplers, material/blend, theme loss; existing four bodies and known icon regressions retained."
+      }
+    ],
+    "corrected_icon_regressions": [
+      {
+        "name": "Mighty Strikes",
+        "command_ordinal": 528,
+        "alternate_frame": 66,
+        "parts": 1
+      },
+      {
+        "name": "Wasp Sting",
+        "command_ordinal": 16,
+        "alternate_frame": 593,
+        "parts": 2
+      }
+    ],
+    "corrections_before_current_checkpoint": [
+      {
+        "kind": "Test compilation",
+        "observation": "One BlackMagic cache removal retained the old tuple key. It now uses PublicationKey::Frame. The pre-test compile failure prevented53 GPU execution; no fixture failure follows."
+      },
+      {
+        "kind": "Canonical expected-tail oracle",
+        "observation": "The oracle prepared comwin1 without selected-skin bindings and failed MissingTexture39542 newtex. Production already used explicit bindings. The oracle now uses the same qualified rich context; every shadow assertion remains. Current canonical rerun passed."
+      }
+    ],
+    "scoped_formatting": "rustfmt --edition2021 applied only to catalogue_art.rs.",
+    "own_comment_review": "Reviewed changed comments against docs/comment-policy.md. They explain profile scope and private publication identity. No material source issue remains identified by static review.",
+    "visible_acceptance": "Not performed or claimed for54; remains with28."
+  },
+  "limits": [
+    "No native rendered or paired visible fidelity acceptance.",
+    "No dynamic MP/Next/counter glyph emission or new renderer integration.",
+    "No general viewport, party-size, anchoring, cursor or source-namespace policy.",
+    "No arbitrary runtime theme or mip behavior claim.",
+    "Retained sampled Martial Arts icon preparation is not new direct original icon-emission evidence."
+  ]
+}

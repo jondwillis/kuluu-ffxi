@@ -41,7 +41,7 @@ const SOURCES: [(u32, &str); 4] = [
     ),
 ];
 
-// Accepted category-body skin identities; the selected theme remains explicit input.
+// Qualified body skin identities; the selected theme remains explicit input.
 const SKINS: [(u32, &str); 8] = [
     (
         14,
@@ -103,12 +103,15 @@ pub enum CatalogueKind {
     Abilities,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum CatalogueBody {
     MagicCategories,
     AbilityCategories,
     MagicOptions,
     AbilityOptions,
+    List,
+    Counter,
+    Confirmation,
 }
 /// Explicit template choice; no native focus decision is inferred by the asset provider.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -116,7 +119,7 @@ pub enum CatalogueBodyStyle {
     Standard,
     Highlighted,
 }
-/// Qualified profile for the normal framed right-hand catalogue surface.
+/// Qualified profile for the observed normal framed catalogue surfaces.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum CatalogueBodyProfile {
     NormalFramed,
@@ -134,12 +137,13 @@ impl CatalogueBodyStyle {
 impl CatalogueBody {
     fn size(self) -> Vec2 {
         Vec2::new(
-            112.0,
+            if self == Self::List { 182.0 } else { 112.0 },
             match self {
                 Self::MagicCategories => 138.0,
                 Self::AbilityCategories => 106.0,
                 Self::MagicOptions => 58.0,
-                Self::AbilityOptions => 42.0,
+                Self::AbilityOptions | Self::Counter | Self::Confirmation => 42.0,
+                Self::List => 200.0,
             },
         )
     }
@@ -149,6 +153,8 @@ impl CatalogueBody {
             Self::AbilityCategories => ("menu    comwin", 5),
             Self::MagicOptions => ("menu    windowps", 462),
             Self::AbilityOptions => ("menu    windowps", 463),
+            Self::List | Self::Counter => ("menu    win00", 0),
+            Self::Confirmation => ("menu    comwin", 1),
         }
     }
 }
@@ -171,6 +177,9 @@ pub enum CatalogueCaption {
     PetCommand,
     Auto,
     Manual,
+    Yes,
+    No,
+    Commands,
 }
 impl CatalogueCaption {
     fn binding(self) -> (&'static str, usize) {
@@ -191,6 +200,9 @@ impl CatalogueCaption {
             Self::PetCommand => 163,
             Self::Auto => return ("menu    windowps", 144),
             Self::Manual => return ("menu    windowps", 145),
+            Self::Yes => return ("menu    windowps", 68),
+            Self::No => return ("menu    windowps", 69),
+            Self::Commands => return ("menu    comwin", 16),
         };
         ("menu    keytops3", frame)
     }
@@ -339,9 +351,11 @@ pub enum CatalogueArtKey {
 impl CatalogueArtKey {
     fn binding(self) -> PublicationKey {
         match self {
-            Self::Body(body, style, profile) => (body.binding(), Some((style, profile))),
-            Self::Caption(caption) => (caption.binding(), None),
-            Self::Icon(icon) => ((icon.family.element_group(), usize::from(icon.frame)), None),
+            Self::Body(body, style, profile) => PublicationKey::Body(body, style, profile),
+            Self::Caption(caption) => PublicationKey::Frame(caption.binding()),
+            Self::Icon(icon) => {
+                PublicationKey::Frame((icon.family.element_group(), usize::from(icon.frame)))
+            }
         }
     }
 }
@@ -368,7 +382,20 @@ pub enum CatalogueArtPublication {
 }
 
 type FrameKey = (&'static str, usize);
-type PublicationKey = (FrameKey, Option<(CatalogueBodyStyle, CatalogueBodyProfile)>);
+// Procedural surfaces can share a template while retaining different dimensions and tails.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum PublicationKey {
+    Body(CatalogueBody, CatalogueBodyStyle, CatalogueBodyProfile),
+    Frame(FrameKey),
+}
+impl PublicationKey {
+    fn diagnostic_frame(self) -> FrameKey {
+        match self {
+            Self::Body(body, _, _) => body.binding(),
+            Self::Frame(frame) => frame,
+        }
+    }
+}
 type FrameResult = Result<PreparedCatalogueElement, CatalogueArtError>;
 
 #[derive(Default)]
@@ -539,10 +566,10 @@ impl CatalogueArt {
         match self.frames.get(&key) {
             Some(Ok(frame)) => Ok(frame),
             Some(Err(error)) => Err(error.clone()),
-            None => Err(CatalogueArtError::MissingElement {
-                group: key.0 .0,
-                frame: key.0 .1,
-            }),
+            None => {
+                let (group, frame) = key.diagnostic_frame();
+                Err(CatalogueArtError::MissingElement { group, frame })
+            }
         }
     }
     /// Missing style remains unavailable; the provider does not select a default window state.
@@ -554,13 +581,13 @@ impl CatalogueArt {
     ) -> Result<&PreparedCatalogueElement, CatalogueArtError> {
         let style = style.ok_or(CatalogueArtError::UnknownBodyStyle)?;
         let profile = profile.ok_or(CatalogueArtError::UnknownBodyProfile)?;
-        self.frame((body.binding(), Some((style, profile))))
+        self.frame(PublicationKey::Body(body, style, profile))
     }
     pub fn caption(
         &self,
         caption: CatalogueCaption,
     ) -> Result<&PreparedCatalogueElement, CatalogueArtError> {
-        self.frame((caption.binding(), None))
+        self.frame(PublicationKey::Frame(caption.binding()))
     }
     pub fn categories(
         &self,
@@ -633,7 +660,10 @@ impl CatalogueArt {
         &self,
         icon: CatalogueIcon,
     ) -> Result<&PreparedCatalogueElement, CatalogueArtError> {
-        self.frame(((icon.family.element_group(), usize::from(icon.frame)), None))
+        self.frame(PublicationKey::Frame((
+            icon.family.element_group(),
+            usize::from(icon.frame),
+        )))
     }
     pub fn command_icon(
         &self,
@@ -815,17 +845,24 @@ fn fit_template(
 }
 
 fn compose_framed_body(
-    authored: PreparedCatalogueElement,
+    authored: Option<PreparedCatalogueElement>,
     fill: PreparedUiQuad,
     borders: Vec<PreparedUiQuad>,
     images: &Assets<Image>,
 ) -> FrameResult {
-    if authored.parts.is_empty() {
+    if authored
+        .as_ref()
+        .is_some_and(|element| element.parts.is_empty())
+    {
         return Err(CatalogueArtError::EmptyElement);
     }
     let quads = std::iter::once(fill)
         .chain(borders)
-        .chain(authored.parts.into_iter().skip(1).map(|part| part.prepared))
+        .chain(
+            authored
+                .into_iter()
+                .flat_map(|element| element.parts.into_iter().skip(1).map(|part| part.prepared)),
+        )
         .collect();
     PreparedCatalogueElement::try_from_prepared(
         PreparedUiElement {
@@ -950,14 +987,18 @@ impl<'a> Preparation<'a> {
             texture_sources: textures.clone(),
             sampling: PreparedUiSampling::RepeatNearestMagLinearMin,
         };
-        let authored = self.frame_with_bindings(
-            39542,
-            body.binding(),
-            atlas,
-            root,
-            images,
-            Some(&authored_context),
-        )?;
+        let authored = if matches!(body, CatalogueBody::List | CatalogueBody::Counter) {
+            None
+        } else {
+            Some(self.frame_with_bindings(
+                39542,
+                body.binding(),
+                atlas,
+                root,
+                images,
+                Some(&authored_context),
+            )?)
+        };
         let template_context = PreparedUiBindingsContext {
             element_file_id: Some(theme.file_id()),
             texture_sources: textures,
@@ -1059,6 +1100,34 @@ impl<'a> Preparation<'a> {
             prepared.parts.into_iter().next().unwrap().prepared,
             template,
         ))
+    }
+    fn caption(
+        &mut self,
+        caption: CatalogueCaption,
+        atlas: &mut UiElementAtlas,
+        root: &UiElementDatRoot,
+        images: &mut Assets<Image>,
+    ) -> FrameResult {
+        if caption != CatalogueCaption::Commands {
+            return self.frame(39542, caption.binding(), atlas, root, images);
+        }
+        let theme = self.skin.as_ref().map_err(Clone::clone)?.0;
+        let context = PreparedUiBindingsContext {
+            element_file_id: Some(39542),
+            texture_sources: vec![PreparedUiTextureSource {
+                file_id: theme.file_id(),
+                name: "menu    hfr1".into(),
+            }],
+            sampling: PreparedUiSampling::RepeatNearestMagLinearMin,
+        };
+        self.frame_with_bindings(
+            39542,
+            caption.binding(),
+            atlas,
+            root,
+            images,
+            Some(&context),
+        )
     }
     fn frame(
         &mut self,
@@ -1296,6 +1365,9 @@ fn refresh(
         CatalogueBody::AbilityCategories,
         CatalogueBody::MagicOptions,
         CatalogueBody::AbilityOptions,
+        CatalogueBody::List,
+        CatalogueBody::Counter,
+        CatalogueBody::Confirmation,
     ] {
         for style in [
             CatalogueBodyStyle::Standard,
@@ -1307,14 +1379,16 @@ fn refresh(
             ));
         }
     }
-    for caption in MAGIC
-        .into_iter()
-        .chain(ABILITIES)
-        .chain([CatalogueCaption::Auto, CatalogueCaption::Manual])
-    {
+    for caption in MAGIC.into_iter().chain(ABILITIES).chain([
+        CatalogueCaption::Auto,
+        CatalogueCaption::Manual,
+        CatalogueCaption::Yes,
+        CatalogueCaption::No,
+        CatalogueCaption::Commands,
+    ]) {
         entries.push((
             CatalogueArtKey::Caption(caption),
-            preparation.frame(39542, caption.binding(), &mut atlas, &ui, &mut images),
+            preparation.caption(caption, &mut atlas, &ui, &mut images),
         ));
     }
     for (family, count) in [
@@ -1704,8 +1778,9 @@ mod tests {
             ability_options.captions[0].caption,
             CatalogueCaption::Manual
         );
-        art.frames
-            .remove(&(CatalogueCaption::BlackMagic.binding(), None));
+        art.frames.remove(&PublicationKey::Frame(
+            CatalogueCaption::BlackMagic.binding(),
+        ));
         assert!(matches!(
             art.categories(
                 CatalogueKind::Magic,
@@ -2205,7 +2280,7 @@ mod tests {
                 .collect();
             let authored =
                 PreparedCatalogueElement::try_from_quads(source.clone(), &images).unwrap();
-            let result = compose_framed_body(authored, fill, borders, &images).unwrap();
+            let result = compose_framed_body(Some(authored), fill, borders, &images).unwrap();
             assert_eq!(result.parts().len(), source.len() + expected.len());
             assert_eq!(result.parts()[0].prepared.loaded_colors, colors);
             assert_eq!(result.parts()[0].prepared.uvs[3], size / 128.0);
@@ -2248,6 +2323,111 @@ mod tests {
         .unwrap();
         assert_eq!(flipped.uvs[0], Vec2::splat(25.0 / 32.0));
         assert_eq!(flipped.uvs[3], Vec2::splat(1.0 / 32.0));
+    }
+
+    #[test]
+    fn secondary_procedural_bodies_keep_dimensions_order_and_distinct_publications() {
+        let fixture = Fixture::new();
+        let mut images = Assets::<Image>::default();
+        let image = images.add(Image::default());
+        let mut art = CatalogueArt::default();
+        let token = art.claim_provider::<()>().unwrap();
+        let mut entries = Vec::new();
+        for (body, count, tail_count) in [
+            (CatalogueBody::List, 9, 0),
+            (CatalogueBody::Counter, 7, 0),
+            (CatalogueBody::Confirmation, 11, 4),
+        ] {
+            let fill = fit_template(
+                quad(image.clone(), 0.0),
+                UVec2::ZERO,
+                0,
+                Rect::from_corners(Vec2::ZERO, body.size()),
+                UVec2::splat(128),
+            )
+            .unwrap();
+            let placements = border_rects(body.size());
+            let borders = placements
+                .iter()
+                .map(|(frame, rect)| {
+                    let mut q = quad(image.clone(), 0.0);
+                    q.loaded_colors = [[*frame as u8, 27, 93, 97]; 4];
+                    q.material = material([1, 0, 2, 1]);
+                    fit_template(q, UVec2::new(0, 1), 0, *rect, UVec2::splat(32)).unwrap()
+                })
+                .collect();
+            let source = (0..=tail_count)
+                .map(|i| quad(image.clone(), 10.0 * i as f32))
+                .collect::<Vec<_>>();
+            let authored =
+                (tail_count != 0).then(|| prepare_complete(source.clone(), &images).unwrap());
+            let complete = compose_framed_body(authored, fill, borders, &images).unwrap();
+            assert_eq!(complete.parts().len(), count);
+            assert_eq!(complete.parts()[0].prepared.rect.size(), body.size());
+            assert_eq!(complete.parts()[0].prepared.uvs[3], body.size() / 128.0);
+            for (part, (frame, rect)) in complete.parts()[1..].iter().zip(&placements) {
+                assert_eq!(part.prepared.rect, *rect);
+                assert_eq!(part.prepared.loaded_colors, [[*frame as u8, 27, 93, 97]; 4]);
+            }
+            for (part, q) in complete.parts()[1 + placements.len()..]
+                .iter()
+                .zip(source.iter().skip(1))
+            {
+                assert_eq!(part.prepared.rect, q.rect);
+                assert_eq!(part.prepared.uvs, q.uvs);
+                assert_eq!(part.prepared.loaded_colors, q.loaded_colors);
+                assert_eq!(part.prepared.material, q.material);
+            }
+            entries.push((
+                CatalogueArtKey::Body(
+                    body,
+                    CatalogueBodyStyle::Standard,
+                    CatalogueBodyProfile::NormalFramed,
+                ),
+                Ok(complete),
+            ));
+        }
+        assert_eq!(
+            CatalogueBody::List.binding(),
+            CatalogueBody::Counter.binding()
+        );
+        art.publish(
+            &token,
+            CatalogueArtPublication::Ready {
+                source: fixture.open(),
+                theme: Some(CatalogueTheme::from_file_id(14).unwrap()),
+                entries,
+                command_icons: None,
+            },
+        )
+        .unwrap();
+        for (body, count) in [
+            (CatalogueBody::List, 9),
+            (CatalogueBody::Counter, 7),
+            (CatalogueBody::Confirmation, 11),
+        ] {
+            assert_eq!(
+                art.body(
+                    body,
+                    Some(CatalogueBodyStyle::Standard),
+                    Some(CatalogueBodyProfile::NormalFramed)
+                )
+                .unwrap()
+                .parts()
+                .len(),
+                count
+            );
+            assert_eq!(
+                art.body(body, None, Some(CatalogueBodyProfile::NormalFramed))
+                    .unwrap_err(),
+                CatalogueArtError::UnknownBodyStyle
+            );
+            assert_eq!(
+                art.body(body, Some(CatalogueBodyStyle::Standard), None)
+                    .unwrap_err(),
+                CatalogueArtError::UnknownBodyProfile
+            );
+        }
     }
 
     #[test]
@@ -2351,7 +2531,30 @@ mod tests {
         let components = &group.elements[key.1].components;
         assert_eq!(element.parts().len(), components.len());
         for (part, component) in element.parts().iter().zip(components) {
-            let texture = find_texture(bytes, &component.texture_ref)
+            let center = part.prepared.rect.center();
+            let corners = [
+                part.prepared.rect.min,
+                Vec2::new(part.prepared.rect.max.x, part.prepared.rect.min.y),
+                Vec2::new(part.prepared.rect.min.x, part.prepared.rect.max.y),
+                part.prepared.rect.max,
+            ]
+            .map(|point| center + part.prepared.rotation * (point - center));
+            for (x, y) in component.positions {
+                assert!(corners
+                    .iter()
+                    .any(|corner| corner.distance(Vec2::new(f32::from(x), f32::from(y))) < 0.001));
+            }
+            let selected_texture = (key == CatalogueCaption::Commands.binding()
+                && component.texture_ref == "menu    hfr1")
+                .then(|| {
+                    find_texture(
+                        &dats.iter().find(|(file, _)| *file == 14).unwrap().1,
+                        &component.texture_ref,
+                    )
+                    .unwrap()
+                });
+            let texture = selected_texture
+                .or_else(|| find_texture(bytes, &component.texture_ref))
                 .or_else(|| {
                     dats.iter()
                         .find_map(|(_, bytes)| find_texture(bytes, &component.texture_ref))
@@ -2583,6 +2786,204 @@ mod tests {
             PreparedUiSampling::RepeatNearestMagLinearMin
         );
         let dats = read_ui_dats(&root);
+        let skin_bytes = std::fs::read(root.resolve(14).unwrap().path_under(&root)).unwrap();
+        let templates = find_ui_element_group(&skin_bytes, "menu    win00").unwrap();
+        let mut preparation = Preparation::with_theme(
+            &dats,
+            &root,
+            Some(CatalogueTheme::from_file_id(14).unwrap()),
+        );
+        let mut atlas = UiElementAtlas::default();
+        let mut expected_images = Assets::<Image>::default();
+        let ui = UiElementDatRoot(Some(root.clone()));
+        for (body, count, tail_count) in [
+            (CatalogueBody::List, 9, 0),
+            (CatalogueBody::Counter, 7, 0),
+            (CatalogueBody::Confirmation, 11, 4),
+        ] {
+            for style in [
+                CatalogueBodyStyle::Standard,
+                CatalogueBodyStyle::Highlighted,
+            ] {
+                let complete = art
+                    .body(body, Some(style), Some(CatalogueBodyProfile::NormalFramed))
+                    .unwrap();
+                assert_eq!(complete.parts().len(), count);
+                assert_eq!(
+                    complete.sampling(),
+                    PreparedUiSampling::RepeatNearestMagLinearMin
+                );
+                let fill = &complete.parts()[0].prepared;
+                let template = &templates.elements[style.template()].components[0];
+                assert_eq!(fill.rect, Rect::from_corners(Vec2::ZERO, body.size()));
+                assert_eq!(fill.uvs[3], body.size() / 128.0);
+                assert_eq!(
+                    fill.loaded_colors,
+                    template
+                        .colors
+                        .map(crate::ui_element_atlas::load_corner_rgba)
+                );
+                assert_eq!(
+                    complete.parts()[0].blend,
+                    catalogue_blend(fill.material).unwrap()
+                );
+                let fill_texture = find_texture(&skin_bytes, &template.texture_ref).unwrap();
+                let fill_image = app
+                    .world()
+                    .resource::<Assets<Image>>()
+                    .get(&fill.image)
+                    .unwrap();
+                assert_eq!(fill_image.size(), UVec2::splat(128));
+                assert_eq!(fill_image.data.as_ref().unwrap(), &fill_texture.rgba);
+                assert_eq!(
+                    fill.material,
+                    PreparedUiMaterial {
+                        alpha_blend_enabled: template.alpha_blend_enabled,
+                        source_blend_factor: template.source_blend_factor,
+                        dest_blend_factor: template.dest_blend_factor,
+                        blend_operation: template.blend_operation,
+                    }
+                );
+                let borders = border_rects(body.size());
+                for ((frame, rect), part) in borders.iter().zip(complete.parts().iter().skip(1)) {
+                    let (template_quad, component) = preparation
+                        .template_quad(
+                            *frame,
+                            &PreparedUiBindingsContext {
+                                element_file_id: Some(14),
+                                texture_sources: [
+                                    "menu    newtex",
+                                    "menu    hfr1",
+                                    "menu    corner",
+                                    "menu    vfr1",
+                                ]
+                                .map(|name| PreparedUiTextureSource {
+                                    file_id: 14,
+                                    name: name.into(),
+                                })
+                                .to_vec(),
+                                sampling: PreparedUiSampling::RepeatNearestMagLinearMin,
+                            },
+                            &mut atlas,
+                            &ui,
+                            &mut expected_images,
+                        )
+                        .unwrap();
+                    let expected = fit_template(
+                        template_quad,
+                        UVec2::new(
+                            u32::from(component.uv_offset_x),
+                            u32::from(component.uv_offset_y),
+                        ),
+                        component.flip_mode,
+                        *rect,
+                        UVec2::splat(32),
+                    )
+                    .unwrap();
+                    assert_eq!(part.prepared.rect, expected.rect);
+                    assert_eq!(part.prepared.rotation, expected.rotation);
+                    assert_eq!(part.prepared.uvs, expected.uvs);
+                    assert_eq!(part.prepared.loaded_colors, expected.loaded_colors);
+                    assert_eq!(part.prepared.material, expected.material);
+                    assert_eq!(part.blend, ByteSpaceUiBlend::SourceAlphaAdditive);
+                    let actual_image = app
+                        .world()
+                        .resource::<Assets<Image>>()
+                        .get(&part.prepared.image)
+                        .unwrap();
+                    let expected_image = expected_images.get(&expected.image).unwrap();
+                    assert_eq!(actual_image.size(), UVec2::splat(32));
+                    assert_eq!(actual_image.data, expected_image.data);
+                }
+                for part in &complete.parts()[..1 + borders.len()] {
+                    let image = app
+                        .world()
+                        .resource::<Assets<Image>>()
+                        .get(&part.prepared.image)
+                        .unwrap();
+                    assert!(matches!(
+                        image.size(),
+                        UVec2 { x: 32, y: 32 } | UVec2 { x: 128, y: 128 }
+                    ));
+                    let bevy::image::ImageSampler::Descriptor(sampler) = &image.sampler else {
+                        panic!("explicit sampler required");
+                    };
+                    assert_eq!(
+                        sampler.address_mode_u,
+                        bevy::image::ImageAddressMode::Repeat
+                    );
+                    assert_eq!(
+                        sampler.address_mode_v,
+                        bevy::image::ImageAddressMode::Repeat
+                    );
+                    assert_eq!(sampler.mag_filter, bevy::image::ImageFilterMode::Nearest);
+                    assert_eq!(sampler.min_filter, bevy::image::ImageFilterMode::Linear);
+                }
+                let tail = &complete.parts()[1 + borders.len()..];
+                assert_eq!(tail.len(), tail_count);
+                if tail_count != 0 {
+                    let authored_context = PreparedUiBindingsContext {
+                        element_file_id: Some(39542),
+                        texture_sources: [
+                            "menu    newtex",
+                            "menu    hfr1",
+                            "menu    corner",
+                            "menu    vfr1",
+                        ]
+                        .map(|name| PreparedUiTextureSource {
+                            file_id: 14,
+                            name: name.into(),
+                        })
+                        .to_vec(),
+                        sampling: PreparedUiSampling::RepeatNearestMagLinearMin,
+                    };
+                    let authored = preparation
+                        .frame_with_bindings(
+                            39542,
+                            body.binding(),
+                            &mut atlas,
+                            &ui,
+                            &mut expected_images,
+                            Some(&authored_context),
+                        )
+                        .unwrap();
+                    for (part, expected) in tail.iter().zip(authored.parts().iter().skip(1)) {
+                        assert_eq!(part.prepared.rect, expected.prepared.rect);
+                        assert_eq!(part.prepared.rotation, expected.prepared.rotation);
+                        assert_eq!(part.prepared.uvs, expected.prepared.uvs);
+                        assert_eq!(part.prepared.loaded_colors, expected.prepared.loaded_colors);
+                        assert_eq!(part.prepared.material, expected.prepared.material);
+                        assert_eq!(part.blend, expected.blend);
+                        assert_eq!(
+                            app.world()
+                                .resource::<Assets<Image>>()
+                                .get(&part.prepared.image)
+                                .unwrap()
+                                .data,
+                            expected_images.get(&expected.prepared.image).unwrap().data
+                        );
+                    }
+                }
+            }
+        }
+        let mut caption_sources = dats.clone();
+        caption_sources.insert(0, (14, skin_bytes.clone()));
+        for (caption, count) in [
+            (CatalogueCaption::Yes, 8),
+            (CatalogueCaption::No, 6),
+            (CatalogueCaption::Commands, 11),
+        ] {
+            let complete = art.caption(caption).unwrap();
+            assert_eq!(complete.parts().len(), count);
+            assert_component_sampling_and_full_sources(
+                complete,
+                39542,
+                caption.binding(),
+                &caption_sources,
+                app.world().resource::<Assets<Image>>(),
+            );
+        }
+
         let mut collision = dats.clone();
         let body_bytes = dats.iter().find(|(id, _)| *id == 39542).unwrap().1.clone();
         collision.insert(0, (13, body_bytes));
@@ -2920,6 +3321,24 @@ mod tests {
             Err(CatalogueArtError::UnknownTheme)
         ));
         assert!(art.caption(CatalogueCaption::WhiteMagic).is_ok());
+        assert!(matches!(
+            art.caption(CatalogueCaption::Commands),
+            Err(CatalogueArtError::UnknownTheme)
+        ));
+        for body in [
+            CatalogueBody::List,
+            CatalogueBody::Counter,
+            CatalogueBody::Confirmation,
+        ] {
+            assert!(matches!(
+                art.body(
+                    body,
+                    Some(CatalogueBodyStyle::Standard),
+                    Some(CatalogueBodyProfile::NormalFramed)
+                ),
+                Err(CatalogueArtError::UnknownTheme)
+            ));
+        }
         assert_eq!(
             art.command_selectors(CommandOrdinal(16)).unwrap(),
             selectors
