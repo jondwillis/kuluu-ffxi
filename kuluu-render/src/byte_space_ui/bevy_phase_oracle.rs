@@ -355,7 +355,85 @@ fn headless_app(selected: bool) -> App {
     headless_with_panel_gate(selected, false)
 }
 
+#[derive(Clone, Copy)]
+enum PanelGateKind {
+    Combat,
+    Catalogue,
+}
+impl PanelGateKind {
+    fn install(self, app: &mut App) {
+        match self {
+            Self::Combat => {
+                app.add_plugins(crate::combat_vitals_panel_gate::CombatVitalsPanelGatePlugin);
+            }
+            Self::Catalogue => {
+                app.add_plugins(crate::catalogue_panel_gate::CataloguePanelGatePlugin);
+            }
+        }
+    }
+    fn request(self, app: &mut App, root: Entity, required_quads: Vec<Entity>) {
+        match self {
+            Self::Combat => {
+                app.world_mut().entity_mut(root).insert(
+                    crate::combat_vitals_panel_gate::CombatVitalsPanelRequest {
+                        instance: 1,
+                        source_revision: 1,
+                        required_quads,
+                    },
+                );
+            }
+            Self::Catalogue => {
+                app.world_mut()
+                    .entity_mut(root)
+                    .insert(crate::catalogue_panel_gate::CataloguePanelRequest { required_quads });
+            }
+        }
+    }
+    fn revision(self, app: &mut App, root: Entity, revision: u64) {
+        if let Self::Combat = self {
+            app.world_mut()
+                .get_mut::<crate::combat_vitals_panel_gate::CombatVitalsPanelRequest>(root)
+                .unwrap()
+                .source_revision = revision;
+        }
+    }
+    fn required(self, app: &mut App, root: Entity, required_quads: Vec<Entity>) {
+        match self {
+            Self::Combat => {
+                app.world_mut()
+                    .get_mut::<crate::combat_vitals_panel_gate::CombatVitalsPanelRequest>(root)
+                    .unwrap()
+                    .required_quads = required_quads;
+            }
+            Self::Catalogue => {
+                app.world_mut()
+                    .get_mut::<crate::catalogue_panel_gate::CataloguePanelRequest>(root)
+                    .unwrap()
+                    .required_quads = required_quads;
+            }
+        }
+    }
+    fn remove(self, app: &mut App, root: Entity) {
+        match self {
+            Self::Combat => {
+                app.world_mut()
+                    .entity_mut(root)
+                    .remove::<crate::combat_vitals_panel_gate::CombatVitalsPanelRequest>();
+            }
+            Self::Catalogue => {
+                app.world_mut()
+                    .entity_mut(root)
+                    .remove::<crate::catalogue_panel_gate::CataloguePanelRequest>();
+            }
+        }
+    }
+}
+
 fn headless_with_panel_gate(selected: bool, gate: bool) -> App {
+    headless_with_selected_gate(selected, gate.then_some(PanelGateKind::Combat))
+}
+
+fn headless_with_selected_gate(selected: bool, gate: Option<PanelGateKind>) -> App {
     let mut app = App::new();
     app.add_plugins(
         DefaultPlugins
@@ -380,8 +458,8 @@ fn headless_with_panel_gate(selected: bool, gate: bool) -> App {
     if selected {
         app.add_plugins(ByteSpaceUiPlugin);
     }
-    if gate {
-        app.add_plugins(crate::combat_vitals_panel_gate::CombatVitalsPanelGatePlugin);
+    if let Some(gate) = gate {
+        gate.install(&mut app);
     }
     app.finish();
     app.cleanup();
@@ -1184,9 +1262,18 @@ fn assert_hdr_outside(
 #[test]
 #[ignore = "Requires the root owner's explicit Metal GPU lease"]
 fn actual_bevy_combat_panel_gate_warms_and_suppresses_complete_owned_surface() {
-    use crate::combat_vitals_panel_gate::CombatVitalsPanelRequest;
+    exercise_complete_panel_gate(PanelGateKind::Combat);
+}
+
+#[test]
+#[ignore = "Requires the root owner's explicit Metal GPU lease"]
+fn actual_bevy_catalogue_panel_gate_warms_and_suppresses_complete_owned_surface() {
+    exercise_complete_panel_gate(PanelGateKind::Catalogue);
+}
+
+fn exercise_complete_panel_gate(kind: PanelGateKind) {
     for (adapter, gate) in [(true, true), (true, false), (false, true)] {
-        let mut app = headless_with_panel_gate(adapter, gate);
+        let mut app = headless_with_selected_gate(adapter, gate.then_some(kind));
         let (target, ordinary, source, missing) = {
             let mut images = app.world_mut().resource_mut::<Assets<Image>>();
             let mut target =
@@ -1289,13 +1376,7 @@ fn actual_bevy_combat_panel_gate_warms_and_suppresses_complete_owned_surface() {
                 },
             ))
             .id();
-        app.world_mut()
-            .entity_mut(root)
-            .insert(CombatVitalsPanelRequest {
-                instance: 1,
-                source_revision: 1,
-                required_quads: vec![fill, empty],
-            });
+        kind.request(&mut app, root, vec![fill, empty]);
         let hidden = capture(&mut app, target.clone(), false, Some([100, 50, 60]));
         assert_complete_panel(&hidden, false);
         app.world_mut()
@@ -1303,10 +1384,7 @@ fn actual_bevy_combat_panel_gate_warms_and_suppresses_complete_owned_surface() {
             .unwrap()
             .prepared
             .image = source.clone();
-        app.world_mut()
-            .get_mut::<CombatVitalsPanelRequest>(root)
-            .unwrap()
-            .source_revision = 2;
+        kind.revision(&mut app, root, 2);
         let selected = adapter && gate;
         let visible = capture(&mut app, target.clone(), selected, Some([100, 50, 60]));
         assert_complete_panel(&visible, selected);
@@ -1318,10 +1396,7 @@ fn actual_bevy_combat_panel_gate_warms_and_suppresses_complete_owned_surface() {
             .unwrap()
             .prepared
             .image = missing.clone();
-        app.world_mut()
-            .get_mut::<CombatVitalsPanelRequest>(root)
-            .unwrap()
-            .source_revision = 3;
+        kind.revision(&mut app, root, 3);
         assert_complete_panel(
             &capture(&mut app, target.clone(), false, Some([100, 50, 60])),
             false,
@@ -1448,11 +1523,7 @@ fn actual_bevy_combat_panel_gate_warms_and_suppresses_complete_owned_surface() {
                 .entity_mut(entity)
                 .remove::<ByteSpaceUiQuad>();
         }
-        app.world_mut()
-            .get_mut::<CombatVitalsPanelRequest>(root)
-            .unwrap()
-            .required_quads
-            .clear();
+        kind.required(&mut app, root, vec![]);
         let no_quads = capture(&mut app, target.clone(), false, Some([100, 50, 60]));
         assert_ne!(
             &no_quads[((3 * SIZE.x + 3) * 4) as usize..][..3],
@@ -1490,10 +1561,7 @@ fn actual_bevy_combat_panel_gate_warms_and_suppresses_complete_owned_surface() {
         }
         app.world_mut().entity_mut(fill).insert(fill_quad);
         app.world_mut().entity_mut(empty).insert(empty_quad);
-        app.world_mut()
-            .get_mut::<CombatVitalsPanelRequest>(root)
-            .unwrap()
-            .required_quads = vec![fill, empty];
+        kind.required(&mut app, root, vec![fill, empty]);
         assert_complete_panel(
             &capture(&mut app, target.clone(), true, Some([100, 50, 60])),
             true,
@@ -1509,9 +1577,7 @@ fn actual_bevy_combat_panel_gate_warms_and_suppresses_complete_owned_surface() {
             });
         let resized = capture(&mut app, target.clone(), true, Some([100, 50, 60]));
         assert_complete_panel_width(&resized, 128, true);
-        app.world_mut()
-            .entity_mut(root)
-            .remove::<CombatVitalsPanelRequest>();
+        kind.remove(&mut app, root);
         assert_complete_panel_width(
             &capture(&mut app, target.clone(), false, Some([100, 50, 60])),
             128,

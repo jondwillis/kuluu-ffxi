@@ -1,0 +1,42 @@
+{
+  "bead": "kuluu-next-zdd.29.28",
+  "scope": "Independent selectable catalogue complete-surface render gate; presenter integration and live visual acceptance remain open.",
+  "contract": {
+    "owner": "CataloguePanelGatePlugin exclusively owns request-root visibility; complete requested descendant membership is rebuilt every extraction.",
+    "dependencies": "ByteSpaceUiPlugin preflight after ByteSpaceUiPreparationSet and PhaseSort, before UI preparation/batching. No combat plugin dependency.",
+    "omission": "Unselected gate or absent runner keeps request roots hidden; unrelated roots remain unaffected.",
+    "validation": "Actual target camera, required quad membership and duplicate/overlap checks; zero-area parts do not block. Source/asset qualification remains caller-owned.",
+    "cleanup": "Request removal hides surviving root; extraction clears old membership; owner disappearance hides surface."
+  },
+  "source": {
+    "kuluu-render/src/catalogue_panel_gate.rs": "aba1debeb1f3461ecba47069dd01e6e28561a69cc2e4656f2e780b2f6847e3dc",
+    "kuluu-render/src/byte_space_ui/bevy_phase_oracle.rs": "8caa4b646944d0aa479db5898e11a4dbdd935f20d7eade6dbf77fa8c9ad84fdd"
+  },
+  "checkpoint": "artifacts/catalogue-ui-20261106/gate-checkpoint-2.json",
+  "checkpoint_sha256": "60980a25a12ff747668fb6c61ef6fcc59ab47a4915d0bed912679003a5be8b9d",
+  "verification": {
+    "gate_cpu": "7 passed at gate checkpoint1.",
+    "combined_catalogue_cpu": "35 passed;3 ignored at checkpoint2.",
+    "actual_metal": "Both catalogue and existing combat whole-panel fixtures passed. Asset/pipeline/camera/target-space loss, omission, resize and lifecycle checks retained unchanged.",
+    "environment": "First sandbox run could not enumerate GPU; authorized host Metal run passed.",
+    "source_comments": "Agent and root reviewed new gate contracts and own test helpers.",
+    "logs": {
+      "artifacts/catalogue-ui-20261106/gate-cp2-cpu.log": "0e144e78cd0e786688e9bf6ffaf131aa70aed2af4b5524e0adb4c5b56ccfb090",
+      "artifacts/catalogue-ui-20261106/gate-cp2-gpu.log": "0afa24f92b67e9a5b8abad7f8395096868c7d0a1f21bd372837dcb117ba69989",
+      "artifacts/catalogue-ui-20261106/gate-cp2-gpu-metal.log": "41d10b6bc1a91431d5754ab77d349976549fcd93df3183fe1ce7fe73dcdf0566",
+      "artifacts/catalogue-ui-20261106/gate-cp2-alltargets-clippy.log": "331e66ffe3886812353133a75a78b507fc40b2da1ee586347d04aae17b273316",
+      "artifacts/catalogue-ui-20261106/gate-cp1-tests.log": "9834ddd186e1423a8e7a3194a02bf008dc9e9153066be59bea0a6ff1f8b099f3"
+    },
+    "production_clippy": "Renderer/data libraries passed on same production source before test-only oracle changes.",
+    "all_targets_clippy": {
+      "result": "19 pre-existing warnings; zero in new gate/provider/helpers",
+      "follow_up": "kuluu-next-10fy",
+      "scope": "Standalone renderer all-targets includes12 old renderer test warnings plus7 existing disallowed sleep calls. Prior six-package/native-feature all-target run surfaced14 overall warnings. Seven sleep sites verified in78e1d6b source. No allowances or unrelated fixes."
+    }
+  },
+  "limits": [
+    "No authored catalogue presenter integration or paired visible acceptance yet.",
+    "No source provenance validation by gate; caller supplies complete qualified parts.",
+    "No timing, performance or retail-hardware claim."
+  ]
+}
