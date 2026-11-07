@@ -109,6 +109,61 @@ pub struct LeashState {
     target_rise: Option<(u32, f32)>,
     /// How far the rendered view still sits from the chase rig's after a lock released.
     handoff: Option<Handoff>,
+    /// The look points the free eye last saw clearly, and whether it is walking back along them.
+    trail: EyeTrail,
+}
+
+/// The reference's last four look points with a clear line to the free eye, newest first. An eye
+/// that loses its line while the camera is idle walks back toward the oldest instead of snapping.
+#[derive(Clone, Copy, Default)]
+struct EyeTrail {
+    points: [Vec3; 4],
+    /// Points pushed since the trail was last cleared, as the reference's wrapping byte.
+    count: u8,
+    recovering: bool,
+}
+
+impl EyeTrail {
+    fn push(&mut self, look: Vec3) {
+        if look.distance(self.points[0]) < EYE_TRAIL_SPACING {
+            return;
+        }
+        self.points.copy_within(0..3, 1);
+        self.points[0] = look;
+        self.count = self.count.wrapping_add(1);
+    }
+
+    /// Whether the trail can start a recovery. The reference compares its count as a signed byte,
+    /// so only 4 through 127 pushes since the last clear qualify. A longer clear run snaps instead.
+    fn is_long(&self) -> bool {
+        self.count as i8 >= 4
+    }
+
+    fn clear(&mut self) {
+        self.count = 0;
+        self.recovering = false;
+    }
+
+    /// One frame of recovery: the eye eases toward the oldest point and stops close to it, or once
+    /// the look point has moved too far from it.
+    fn recover(&mut self, mut eye: Vec3, look: Vec3, dt: f32) -> Vec3 {
+        let oldest = self.points[3];
+        let ticks = dt.max(0.0) * super::input::RETAIL_MOVE_TICKS_PER_SEC;
+        let steps = ticks.ceil().clamp(0.0, 240.0);
+        let share = if steps > 0.0 { ticks / steps } else { 0.0 };
+        for _ in 0..steps as usize {
+            let gap = oldest - eye;
+            if gap.length() <= EYE_RECOVERY_SETTLED {
+                self.clear();
+                break;
+            }
+            eye += gap * EYE_RECOVERY_SHARE * share;
+        }
+        if oldest.distance(look) > EYE_RECOVERY_REACH {
+            self.clear();
+        }
+        eye
+    }
 }
 
 /// One frame of the reference's focus follow: two cascaded easing stages that
@@ -267,6 +322,18 @@ const EYE_CLEARANCE_REACH: f32 = 10.0;
 
 /// The clearance runs only on frames that move the eye further than this, yalms.
 const EYE_CLEARANCE_MOVED: f32 = 0.01;
+
+/// A clear look point joins the eye's trail once it lies further than this from the newest, yalms.
+const EYE_TRAIL_SPACING: f32 = 0.1;
+
+/// Each tick, a recovering eye covers this share of its gap to the oldest trail point.
+const EYE_RECOVERY_SHARE: f32 = 0.05;
+
+/// Recovery ends when the eye comes within this of the oldest trail point, yalms.
+const EYE_RECOVERY_SETTLED: f32 = 0.05;
+
+/// Recovery ends when the oldest trail point lies further than this from the look point, yalms.
+const EYE_RECOVERY_REACH: f32 = 10.0;
 
 const OUTWARD_LERP: f32 = 0.18;
 
@@ -609,6 +676,12 @@ pub fn resolve_camera(
         .pitch
         .is_some_and(|last| (last - chase.pitch).abs() > 1e-5);
     let mut eye_holdoff = 0.0;
+    // Camera input ends a recovery, as the reference's input countdown does.
+    let mut trail = leash_state.trail;
+    let held_off = leash_state.eye_height.is_some_and(|h| h.holdoff > 0.0);
+    if trail.recovering && (tilted || zoomed || manual_yaw != 0.0 || held_off) {
+        trail.clear();
+    }
     let eye = match (eye_prev, previous_focus) {
         (Some(e), Some(previous)) if !zoomed => {
             if locked {
@@ -637,7 +710,7 @@ pub fn resolve_camera(
                 );
                 eye_holdoff = height.holdoff;
                 if let Some(bvh) = zone_bvh.0.as_ref() {
-                    meet_terrain(e, eye, pivot, eye_holdoff, bvh)
+                    meet_terrain(e, eye, pivot, eye_holdoff, &mut trail, bvh)
                 } else {
                     let mut ground = Vec2::new(eye.x - pivot.x, eye.z - pivot.z);
                     if eye.y - pivot.y < -EYE_FLOOR_BELOW_PIVOT && chase.pitch < 0.0 {
@@ -648,6 +721,9 @@ pub fn resolve_camera(
                     let height = (eye.y - pivot.y).max(-EYE_FLOOR_BELOW_PIVOT);
                     pivot + Vec3::new(ground.x, height, ground.y)
                 }
+            } else if let (true, Some(bvh)) = (trail.recovering, zone_bvh.0.as_ref()) {
+                // Recovery replaces the band for the frame. The terrain test waits until it ends.
+                keep_clearance(e, trail.recover(e, pivot, dt), bvh)
             } else {
                 let (eye, height) = follow_free_eye(
                     e,
@@ -659,7 +735,7 @@ pub fn resolve_camera(
                 );
                 eye_holdoff = height.holdoff;
                 match zone_bvh.0.as_ref() {
-                    Some(bvh) => meet_terrain(e, eye, pivot, eye_holdoff, bvh),
+                    Some(bvh) => meet_terrain(e, eye, pivot, eye_holdoff, &mut trail, bvh),
                     None => eye,
                 }
             }
@@ -740,24 +816,40 @@ pub fn resolve_camera(
         locked: locked_view.map(|(lock, _)| lock),
         target_rise: locked_view.and_then(|(lock, rise)| rise.map(|rise| (lock.target, rise))),
         handoff,
+        trail,
     };
     chase.snap_to_anchor = false;
 }
 
-/// The reference's terrain test on the free eye, after its band and height steps. While camera
-/// input or a band push holds (`holdoff`), an eye that the ray from `look` finds behind geometry
-/// moves to the first hit plus [`EYE_HIT_STANDOFF`] toward `look`. An eye that moved from `start`
-/// then keeps [`EYE_CLEARANCE`] off the floor and ceiling straight above and below it. Held tilt
-/// past the floor therefore closes the eye in along the ground. The reference's idle recovery,
-/// which walks an occluded eye back toward an older clear look point, is not modelled.
-fn meet_terrain(start: Vec3, mut eye: Vec3, look: Vec3, holdoff: f32, bvh: &CollisionBvh) -> Vec3 {
+/// The reference's terrain test on the free eye, after its band and height steps. An eye that the
+/// ray from `look` finds behind geometry moves to the first hit plus [`EYE_HIT_STANDOFF`] toward
+/// `look`. While the camera is idle (`holdoff` spent) and `trail` is long enough
+/// ([`EyeTrail::is_long`]), the eye instead stays put and starts recovering along the trail
+/// ([`EyeTrail::recover`]). A clear line adds `look` to the trail. Held tilt past the floor
+/// therefore closes the eye in along the ground. [`keep_clearance`] runs last.
+fn meet_terrain(
+    start: Vec3,
+    mut eye: Vec3,
+    look: Vec3,
+    holdoff: f32,
+    trail: &mut EyeTrail,
+    bvh: &CollisionBvh,
+) -> Vec3 {
     let to_eye = eye - look;
     let reach = to_eye.length();
-    if holdoff > 0.0 && reach > 0.0 {
-        if let Some(t) = bvh.ray_cast(look, to_eye / reach, reach) {
-            eye = look + to_eye / reach * (t - EYE_HIT_STANDOFF);
+    if reach > 0.0 {
+        match bvh.ray_cast(look, to_eye / reach, reach) {
+            None => trail.push(look),
+            Some(_) if holdoff <= 0.0 && trail.is_long() => trail.recovering = true,
+            Some(t) => eye = look + to_eye / reach * (t - EYE_HIT_STANDOFF),
         }
     }
+    keep_clearance(start, eye, bvh)
+}
+
+/// An eye that moved from `start` keeps [`EYE_CLEARANCE`] off the floor and ceiling straight above
+/// and below it.
+fn keep_clearance(start: Vec3, mut eye: Vec3, bvh: &CollisionBvh) -> Vec3 {
     if eye.distance(start) > EYE_CLEARANCE_MOVED {
         if let Some(t) = bvh.ray_cast(eye, Vec3::NEG_Y, EYE_CLEARANCE_REACH) {
             eye.y = eye.y.max(eye.y - t + EYE_CLEARANCE);
@@ -1285,6 +1377,7 @@ mod tests {
         let focus = Vec3::Y * ANCHOR;
         let mut eye = Vec3::new(0.0, 6.341, 2.999);
         let mut height = None;
+        let mut trail = EyeTrail::default();
         let mut frames = vec![eye];
         for frame in 1..=REFERENCE[REFERENCE.len() - 1].0 {
             let tilted = TILT_FRAMES.contains(&frame);
@@ -1293,7 +1386,7 @@ mod tests {
                 eye.y -= CAMERA_EYE_RISE_YALMS_PER_SEC * dt;
             }
             let (next, held) = follow_free_eye(eye, focus, dt, Vec3::Z, height, tilted);
-            eye = meet_terrain(start, next, focus, held.holdoff, &floor);
+            eye = meet_terrain(start, next, focus, held.holdoff, &mut trail, &floor);
             height = Some(EyeHeight {
                 gap: (eye.y - focus.y).abs(),
                 ..held
@@ -1305,6 +1398,83 @@ mod tests {
             let gap = Vec2::new(at.y - up, Vec2::new(at.x, at.z).length() - out).length();
             assert!(gap < 0.05, "frame {frame}: {at:?} against ({up}, {out})");
         }
+    }
+
+    /// The reference's idle recovery (FFXiMain 30261006_0, camera loop 0x1001ee60): with four clear
+    /// look points behind it, an idle eye that loses its line stays put and eases 5% per tick toward
+    /// the oldest point. A held camera, a short trail, or a count wrapped past 127 snaps the eye to
+    /// the wall instead.
+    #[test]
+    fn an_idle_eye_behind_a_wall_walks_back_along_its_trail() {
+        let wall = CollisionBvh::from_world_triangles(vec![
+            [
+                Vec3::new(-50.0, -50.0, 1.0),
+                Vec3::new(50.0, -50.0, 1.0),
+                Vec3::new(-50.0, 50.0, 1.0),
+            ],
+            [
+                Vec3::new(50.0, -50.0, 1.0),
+                Vec3::new(50.0, 50.0, 1.0),
+                Vec3::new(-50.0, 50.0, 1.0),
+            ],
+        ]);
+        let look = Vec3::new(0.0, 1.0, 0.0);
+        let eye = Vec3::new(0.0, 1.0, 3.0);
+        let mut trail = EyeTrail::default();
+        for z in [3.0, 2.9, 2.5, 2.0, 1.5] {
+            trail.push(Vec3::new(0.0, 1.0, z));
+        }
+        assert_eq!(
+            trail.count, 4,
+            "a point within 0.1 of the newest is not pushed"
+        );
+        let oldest = trail.points[3];
+        assert_eq!(oldest, Vec3::new(0.0, 1.0, 3.0));
+
+        let mut short = EyeTrail { count: 3, ..trail };
+        let snapped = meet_terrain(eye, eye, look, 0.0, &mut short, &wall);
+        assert!(
+            (snapped.z - 0.5).abs() < 1e-4 && !short.recovering,
+            "{snapped}"
+        );
+        let mut held = trail;
+        let snapped = meet_terrain(eye, eye, look, 5.0, &mut held, &wall);
+        assert!(
+            (snapped.z - 0.5).abs() < 1e-4 && !held.recovering,
+            "{snapped}"
+        );
+
+        let mut idle = trail;
+        let start = Vec3::new(2.0, 1.0, 3.0);
+        assert_eq!(
+            meet_terrain(start, start, look, 0.0, &mut idle, &wall),
+            start
+        );
+        assert!(idle.recovering);
+        let next = idle.recover(start, look, 1.0 / 30.0);
+        let expected = start + (oldest - start) * (1.0 - 0.95 * 0.95);
+        assert!(next.distance(expected) < 1e-4, "{next} against {expected}");
+        assert!(idle.recovering);
+
+        let mut wrapped = EyeTrail {
+            count: 127,
+            ..trail
+        };
+        wrapped.push(Vec3::new(0.0, 1.0, 1.0));
+        assert_eq!(wrapped.count, 128);
+        let snapped = meet_terrain(eye, eye, look, 0.0, &mut wrapped, &wall);
+        assert!(
+            (snapped.z - 0.5).abs() < 1e-4 && !wrapped.recovering,
+            "a count past 127 reads as negative: {snapped}"
+        );
+
+        let mut far = trail;
+        far.recovering = true;
+        far.recover(start, look + Vec3::X * 20.0, 1.0 / 30.0);
+        assert!(
+            !far.recovering && far.count == 0,
+            "a far look point ends recovery"
+        );
     }
 
     #[test]
