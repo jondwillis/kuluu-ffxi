@@ -2722,6 +2722,7 @@ fn ground_height_correction_is_same_column_and_height_only() {
 #[allow(clippy::unneeded_struct_pattern)]
 fn _agentevent_is_additive_only(x: &AgentEvent) {
     match x {
+        AgentEvent::SelfChatSource { .. } => (),
         AgentEvent::Connected { .. } => (),
         AgentEvent::PartyInvitation { .. } => (),
         AgentEvent::StageChanged { .. } => (),
@@ -5025,4 +5026,27 @@ fn admission_zero_tuple_and_words_are_present_receipts() {
     assert_eq!(state.received_clistatus_main_job, Some(0));
     assert_eq!(state.received_miscdata_job_operands, Some([0; 24]));
     assert!(state.ability_recasts_received);
+}
+
+#[test]
+fn self_chat_receipt_wire_tag_and_received_zero_survive_serialization() {
+    let event = AgentEvent::SelfChatSource {
+        self_id: 7,
+        epoch: 9,
+        update: crate::chat_sources::ChatReceiptUpdate::Bypass(0),
+    };
+    let value = serde_json::to_value(&event).unwrap();
+    assert_eq!(value["type"], "self_chat_source");
+    assert_eq!(value["self_id"], 7);
+    assert_eq!(value["epoch"], 9);
+    assert_eq!(value["update"], serde_json::json!({"Bypass": 0}));
+    let decoded: AgentEvent = serde_json::from_value(value).unwrap();
+    assert!(matches!(
+        decoded,
+        AgentEvent::SelfChatSource {
+            self_id: 7,
+            epoch: 9,
+            update: crate::chat_sources::ChatReceiptUpdate::Bypass(0),
+        }
+    ));
 }

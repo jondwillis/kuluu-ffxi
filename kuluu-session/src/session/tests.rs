@@ -155,6 +155,7 @@ fn sub_packet_events_for_actor(
         &mut ShopSession::default(),
         &mut ReceivedSpellRecasts::new(self_char_id, SpellMetadata::Missing, tx.clone()),
         None,
+        &mut ChatReceiptScope::new(false),
     );
     let mut out = Vec::new();
     while let Ok(ev) = rx.try_recv() {
@@ -3743,6 +3744,7 @@ fn shop_session_events_from(
             &mut shop,
             &mut ReceivedSpellRecasts::new(0, SpellMetadata::Missing, tx.clone()),
             None,
+            &mut ChatReceiptScope::new(false),
         );
     }
     let mut out = Vec::new();
@@ -6358,6 +6360,7 @@ fn feed_recast_packet(
         &mut ShopSession::default(),
         owner,
         None,
+        &mut ChatReceiptScope::new(false),
     );
 }
 

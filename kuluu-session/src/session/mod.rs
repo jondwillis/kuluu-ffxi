@@ -1,5 +1,7 @@
 #![deny(unused_must_use)]
 
+use crate::chat_sources::ChatReceiptScope;
+
 pub(crate) mod event_transport;
 use crate::event_bus::EventSender;
 use anyhow::{anyhow, Context, Result};
@@ -443,6 +445,7 @@ async fn run_map_session(
     let mut server_last_seq: u16 = 0;
     let mut total_subs = 0usize;
     let mut pending_event_end: Vec<(u32, u16, u16)> = Vec::new();
+    let mut chat_receipts = ChatReceiptScope::new(iteration == 1);
     // Scoped owner of everything an event script's cues change; see
     // `CutsceneScope`. Declared with the session so every exit path out of it
     // — including the bootstrap flood — releases through the same object.
@@ -526,6 +529,7 @@ async fn run_map_session(
         &mut spell_recasts,
         spawn_fallback,
         &mut flood_zone_messages,
+        &mut chat_receipts,
     )
     .await;
     tracing::info!(
@@ -602,6 +606,7 @@ async fn run_map_session(
                 &mut spell_recasts,
                 spawn_fallback,
                 &mut flood_zone_messages,
+                &mut chat_receipts,
             )
             .await;
         };
@@ -731,6 +736,7 @@ async fn run_map_session(
             port: cfg.search_port,
         },
         pending_key_items_seen,
+        chat_receipts,
     )
     .await
 }
@@ -799,6 +805,7 @@ async fn drain_zone_flood(
     spell_recasts: &mut ReceivedSpellRecasts,
     zoneline_spawn_fallback: Option<Vec3>,
     flood_zone_messages: &mut Vec<(u16, Vec<u8>)>,
+    chat_receipts: &mut ChatReceiptScope,
 ) -> bool {
     let mut self_login_received = false;
     while std::time::Instant::now() < deadline {
@@ -859,6 +866,7 @@ async fn drain_zone_flood(
                         shop,
                         spell_recasts,
                         zoneline_spawn_fallback,
+                        chat_receipts,
                     );
                 }
                 // Post-send quiesce: the server's id only advances when it accepts one of our c2s
@@ -1014,8 +1022,10 @@ fn handle_sub_packet(
 
     spell_recasts: &mut ReceivedSpellRecasts,
     zoneline_spawn_fallback: Option<Vec3>,
+    chat_receipts: &mut ChatReceiptScope,
 ) {
     use ffxi_proto::map::s2c;
+    chat_receipts.observe(self_char_id, sub.opcode, sub.data, event_tx);
     match sub.opcode {
         s2c::LOGIN => {
             let decoded = decode::ServerLogin::decode(sub.data);
@@ -1081,6 +1091,9 @@ fn handle_sub_packet(
                     mog_zone_flag: mog.mog_zone_flag,
                 });
 
+                if login.unique_no == self_char_id {
+                    chat_receipts.login(self_char_id, login.zone_no, event_tx);
+                }
                 spell_recasts.login(login.unique_no, login.zone_no, std::time::Instant::now());
                 if login.unique_no != 0 && login.unique_no == self_char_id {
                     if let Some(form_word) = login.self_login_form {
@@ -2921,6 +2934,7 @@ async fn keepalive_loop(
     // session::Config::server, not on the per-zone map address.
     search_endpoint: crate::search_client::SearchEndpoint,
     pending_key_items_seen: &mut key_items::PendingKeyItemsSeen,
+    mut chat_receipts: ChatReceiptScope,
 ) -> Result<MapOutcome> {
     let mut last_recv = std::time::Instant::now();
 
@@ -5523,6 +5537,7 @@ async fn keepalive_loop(
                                 &mut shop_session,
                                 &mut spell_recasts,
                                 None,
+                                &mut chat_receipts,
                             );
 
                             if sub.opcode == ffxi_proto::map::s2c::BATTLE2 {

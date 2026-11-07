@@ -642,6 +642,10 @@ pub struct SessionState {
     /// Complete ABIL_RECAST reception, independent from the filtered timer vector.
     #[serde(default)]
     pub ability_recasts_received: bool,
+    #[serde(default)]
+    pub self_chat_sources: Option<kuluu_snapshot::SelfChatSources>,
+    #[serde(skip)]
+    pub chat_receipts: crate::chat_sources::ChatReceiptState,
 
     /// Complete subtype-five per-job words; None remains unknown.
     #[serde(default)]
@@ -1774,7 +1778,13 @@ impl SessionState {
     }
 
     pub fn apply_event(&mut self, event: &AgentEvent) -> bool {
+        let chat_changed = self.fold_chat_sources(event);
+        self.apply_base_event(event) || chat_changed
+    }
+
+    fn apply_base_event(&mut self, event: &AgentEvent) -> bool {
         match event {
+            AgentEvent::SelfChatSource { .. } => false,
             AgentEvent::Connected {
                 account_id,
                 char_id,
@@ -3317,6 +3327,12 @@ pub struct KnockbackHit {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum AgentEvent {
+    SelfChatSource {
+        self_id: u32,
+        epoch: u64,
+        update: crate::chat_sources::ChatReceiptUpdate,
+    },
+
     /// A party invitation arrived (`Some(inviter)`) or was answered (`None`).
     PartyInvitation {
         from: Option<String>,

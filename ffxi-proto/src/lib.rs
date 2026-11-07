@@ -14,3 +14,5 @@ pub mod packet_names;
 pub mod s2c_layout;
 pub mod search;
 pub mod zlib;
+
+pub mod self_chat;

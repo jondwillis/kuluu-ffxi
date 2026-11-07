@@ -7,6 +7,7 @@ pub mod agent_socket;
 pub mod auction;
 pub mod auth_binary;
 pub mod auth_client;
+pub mod chat_sources;
 pub mod config_dir;
 pub mod debug_control;
 pub mod delivery_box;

@@ -2,6 +2,9 @@
 
 use serde::{Deserialize, Serialize};
 
+pub mod self_chat;
+pub use self_chat::*;
+
 // v48: SceneSnapshot.equipped_refs preserves equipment instance identity
 // across containers, independently from resolved item numbers.
 // v47: SceneSnapshot.player_trade - player-to-player trade from s2c
@@ -128,7 +131,8 @@ use serde::{Deserialize, Serialize};
 // v58: Optional ordered genuine CHAR_STATUS self-effect slots.
 // v59: Versioned sampled spell recasts, separate from provisional outgoing throttling.
 // v60: Coherent CLISTATUS jobs, complete ability-cache readiness, and subtype-five words.
-pub const PROTOCOL_VERSION: u32 = 60;
+// v61: Optional origin-tagged current self chat getter sources.
+pub const PROTOCOL_VERSION: u32 = 61;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -1187,6 +1191,10 @@ pub struct SceneSnapshot {
     /// Complete ABIL_RECAST reception, independent from filtered timers and permission.
     #[serde(default)]
     pub ability_recasts_received: bool,
+
+    /// Explicit fresh local initialization and subsequent self chat getter receipts; omission is unknown.
+    #[serde(default)]
+    pub self_chat_sources: Option<SelfChatSources>,
 
     /// Complete subtype-five word source. None is unknown and does not establish original source absence.
     #[serde(default)]
@@ -2558,6 +2566,7 @@ mod tests {
             received_self_status_effects: None,
             received_clistatus_jobs: None,
             ability_recasts_received: false,
+            self_chat_sources: None,
             received_miscdata_job_operands: None,
             spell_recasts: None,
             diagnostics: Diagnostics {
@@ -2833,7 +2842,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 60;
+        const VERSION: u32 = 61;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -3287,6 +3296,7 @@ mod tests {
             "spell_recasts",
             "received_clistatus_jobs",
             "ability_recasts_received",
+            "self_chat_sources",
             "received_miscdata_job_operands",
         ];
         want.sort();
@@ -3442,7 +3452,7 @@ mod tests {
         assert!(postcard::from_bytes::<SceneSnapshot>(&bytes[..bytes.len() - 7]).is_err());
     }
 
-    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "00000000000000000000000000000000191900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+    const SNAPSHOT_DEFAULT_POSTCARD_HEX: &str = "0000000000000000000000000000000019190000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
 
     /// Postcard is positional, not self-describing: field ORDER and TYPES are
     /// the wire format. Any reorder/retype (and any append) changes these
