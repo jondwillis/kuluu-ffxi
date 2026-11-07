@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "bead": "kuluu-next-zdd.32.15",
-  "status": "Root reviewed the source format reconciliation and positive material evidence. Final compressed pixels and matched native rendering remain unverified.",
+  "status": "Bounded source research qualifies status glyphs, witnessed pearl material and final item513 upload-input blocks. Native rendering and compression equivalence remain unverified.",
   "scope": "Required English chat membership labels, slot names and per-item pearl artwork. No other UI fonts, inventory lifecycle or production implementation.",
   "authority": {
     "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
@@ -855,12 +855,12 @@
     "native_item_source": "ChatLinkshellItem already retains optional raw extdata and item number. Decode semantic pearl RGB in the protocol/session adapter, then expose it through the passive facade.",
     "no_new_packet": "Pearl tint requires facade projection from retained qualified data, not a new packet producer or UI-owned binary decoder.",
     "icon_reuse": "Reuse item identity and lookup infrastructure. Neither existing ItemIconCache output nor preserved staging RGBA is qualified as the final original pearl pixels.",
-    "host_gaps": "Existing icon decoding doubles palette alpha and uploads sRGB. Final compressed pixels remain unqualified; ByteSpaceUi also lacks the witnessed GREATER96 material.",
-    "gap_action": "First qualify the final compressed output or equivalent pixel projection. Then define bounded preparation and material capabilities without changing unrelated icon consumers.",
+    "host_gaps": "Existing icon decoding doubles palette alpha and uploads sRGB. The final-level addendum qualifies item513 upload-input blocks; no existing native decoder equivalence follows.",
+    "gap_action": "Use the qualified final-level identity to design bounded preparation and material capabilities. Verify native output before changing unrelated icon consumers.",
     "ownership": "The existing menu presenter owns placement and required quads. Passive providers own identity, source generation and availability. No new input, clock or sender owner."
   },
   "acceptance_remaining": [
-    "Qualify final compressed texture bytes and decoded pixel identity for the witnessed item513 pearl.",
+    "Compression encoder equivalence, Metal physical decoding and native compositing remain unverified despite the qualified item513 upload-input identity.",
     "Canonical provider checks cover all56 glyph frames, offsets, UVs, loaded colors, blend, test, blank space and source replacement.",
     "Matched native/reference positive names, Unity labels and pearls must establish rendered output and placement while preserving the empty-label behavior.",
     "Verify per-item source and semantic RGB projection through source loss, replacement and independent slot changes.",
@@ -873,7 +873,8 @@
     "cargo_gpu_or_clients": false,
     "production_edits": false,
     "source_vs_visual": "Source and resource projection do not establish positive matched native/reference rendering.",
-    "format_addendum": "Ten retained positive pearl draws and34 addendum seals verified; source format creation/staging/conversion/binding and port reporter operands checked."
+    "format_addendum": "Ten retained positive pearl draws and34 addendum seals verified; source format creation/staging/conversion/binding and port reporter operands checked.",
+    "final_level_addendum": "Independent Pillow12.2.0 decode reproduced the sealed4096-byte RGBA from1024 final DXT3 bytes; FNV, upload handle, draws and baseline checked."
   },
   "source_completion": {
     "scope": "Original palette staging upload is qualified. A later source trace identifies conversion into the final compressed texture; staging bytes are not final pixels.",
@@ -916,13 +917,14 @@
         ],
         "comparison_scope": "The HalfScaled candidate comparison concerns staging bytes only; neither candidate is established as the final DXT3 pixels."
       }
-    ]
+    ],
+    "historical_scope": "This section records the earlier staging-only checkpoint. final_level_addendum supersedes its final-pixel gap for the witnessed item513 path."
   },
   "review": {
     "source_specification": "Root reviewed the semantic specification and all56 manifest seals without mismatches.",
-    "acceptance_boundary": "Earlier Root review covered the partial source specification and its56 seals. This addendum corrects staging-versus-final texture scope; final pixel identity remains open.",
+    "acceptance_boundary": "Earlier source and format reviews remain historical. The final-level addendum resolves only the witnessed item513 upload-input and named-decoder pixel identity.",
     "positive_observation_owner": "kuluu-next-zdd.32.15.1",
-    "parent_status": "kuluu-next-zdd.32.15 remains open.",
+    "parent_status": "Root independently verified all30 final-level seals, the upload sequence and the Pillow12.2.0 decode. Bounded source research is complete; native/provider acceptance remains32.16.",
     "format_addendum": "Root reviewed the source reconciliation and independently verified all 34 addendum seals. No production decoder or material change follows automatically."
   },
   "positive_draw_reconciliation": {
@@ -951,9 +953,46 @@
     "backend_limit": "The inspected Metal mapping assigns DXT3 to BC2_RGBA. The diagnostic field is guest format metadata, not a measurement of physical framebuffer or compressed pixel identity.",
     "correction": "The earlier palette trace stopped at the intermediate upload. Its alpha-preservation finding remains valid there and does not establish final draw pixels.",
     "resolved": "A8R8G8B8 staging and bound DXT3 are compatible stages of the original source path. No format-reporting defect is established.",
-    "remaining_gap": "Capture or independently qualify the exact final compressed level and its decoded RGBA. Compression quantization and final pixel hashes are not established here.",
-    "needed_witness": "Seal the uploaded final level0 blocks and bind them to the positive item513 texture handle and original source identity. Preserve effective baseline settings and material.",
+    "remaining_gap": "Resolved for the witnessed item513 upload-input bytes and Pillow decode by final_level_addendum. Compression algorithm and framebuffer equivalence remain unverified.",
+    "needed_witness": "Satisfied for the witnessed item513 path by final_level_addendum; retain this historical request to explain the evidence sequence.",
     "acceptance_limit": "No native/reference framebuffer tolerance, alternative compression encoder equivalence or unrelated icon decoder fix is inferred.",
     "resources": "Read-only original/port source inspection and retained evidence checks. No new client, GPU, server, account, build or production edits."
+  },
+  "final_level_addendum": {
+    "manifest": {
+      "path": "artifacts/chat-status-art-32-15/final-level-addendum/manifest.json",
+      "sha256": "2189ddf918cf9c0a899950787bc17d318f5395e508e7a4c46078eee4e1caea22",
+      "file_count": 30
+    },
+    "prior_document_sha256": "a0ad3c375d02bab5dfea5cc79c87df02f10b462220da7c2f01dffb6d05757d3d",
+    "scenario": "Same pinned October executable/DLL, Readability, item513 in both equipped linkshell slots, baseline1280x720. This trial uses collapsed chat; earlier placement remains separately qualified.",
+    "source_item": "The fixture records item513 in slots7/8. The accepted source identifies file73 graphic recepi0513, SHA2568b9df160fdf69b4585cf4824204eb6f635877eb4c7902057027ad6ad18fe2e33.",
+    "upload_order": "texture_for_draw uploads the dirty level through gfx_tex_upload, then calls texture_replacement for level0. That function hashes and dumps the same guest byte slice. No intervening mutation appears.",
+    "upload_identity": {
+      "width": 32,
+      "height": 32,
+      "guest_format": "DXT3",
+      "bytes": 1024,
+      "fnv64": "28ffd0c1f4a9eafc",
+      "sha256": "81f76ac7caa3b1bb1e317237ea2e3029595cbd4d0b68d61c0c98d96a9f071f4c"
+    },
+    "binding": "Same-run terminal upload names texture0081baf8 with no replacement. Draws1103/1114 bind that handle and full UVs; earlier positive capture has the same upload FNV.",
+    "material": "Both draws witness GREATER96, blending disabled, MODULATE2X RGB/alpha, stage1 disabled and linear minification/magnification. Tints match the earlier two positive slots.",
+    "decoder": {
+      "name": "Pillow12.2.0 DDS DXT3",
+      "layout": "32x32 row-major RGBA8",
+      "bytes": 4096,
+      "sha256": "417727cb865c372d72e264c437576cbf2e0d772d0c81565900d5d8f74e39d7cf",
+      "independent_check": "verify.py synthesizes a DDS header, decodes the sealed blocks and compares every byte with pearl.rgba."
+    },
+    "settings": "baseline.py verifies all36 effective getters against the baseline profile. Empty texture/DAT overlays, original fonts, muted audio and pinned source identities are recorded.",
+    "cleanup": "Retained cleanup reports normal exit0, owned PID absent, account offline,31 DB scopes and38 private USER files restored. No client was launched during this independent review.",
+    "limits": [
+      "No alternative compression encoder equivalence.",
+      "No Metal physical decode or framebuffer tolerance.",
+      "No native material, sampling, compositing or placement acceptance.",
+      "No qualification of other item variants or malformed data.",
+      "Captured blocks remain ignored evidence, never production assets."
+    ]
   }
 }
