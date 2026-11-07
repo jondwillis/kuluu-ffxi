@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.63",
+  "status": "Root CP1 actual GPU oracle passed on the sealed source. Standalone provider/backend scope only.",
+  "scope": "Independent actual Bevy GPU pixel oracle for qualified ordinary glyphs. No production presenter, provider or native-world changes.",
+  "source": {
+    "kuluu-render/src/byte_space_ui/bevy_phase_oracle.rs": "44a5c0f48281a263650cd4acd8648d93fa57bee28b26b8f252b85b2f474154ea"
+  },
+  "test": "actual_qualified_ordinary_glyphs_match_independent_texel_composition",
+  "command": "python3 scripts/cargo.py test -p kuluu-render --lib actual_qualified_ordinary_glyphs_match_independent_texel_composition -- --ignored --nocapture --test-threads=1",
+  "inputs": {
+    "environment": "Explicit FFXI_DAT_PATH must identify the qualified October install. Overlays are empty.",
+    "provider": "Existing CatalogueArtPlugin, UiElementAtlas, coherent item/UI root and explicit OctoberEnglish face are installed before App.finish/cleanup.",
+    "specification": {
+      "path": "docs/catalogue-ordinary-font-observations.json",
+      "sha256": "fcabcf1e4dea6a35cd5da7131d5c26b6066b697a80353db562619a4cd361700c"
+    },
+    "resource": "File39542 DAT SHA04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d; exact font moji decoded at1024x2048."
+  },
+  "cases": {
+    "targets": [
+      "2D LDR",
+      "3D LDR",
+      "3D HDR"
+    ],
+    "scales": [
+      1,
+      2
+    ],
+    "canvas": "Synthetic320x128 logical pixels; physical geometry and target dimensions both scale. No native viewport/DPI policy is inferred.",
+    "strings": [
+      "Abilities",
+      "Improves defense against magic spells.",
+      "Cure",
+      "Cure II",
+      "Magic Def. Bonus"
+    ],
+    "tints": [
+      "80808080",
+      "80803040",
+      "80404040"
+    ],
+    "geometry": "Integer logical origins. No additional half-pixel subtraction. Help is explicitly clipped within this synthetic canvas.",
+    "semantics": "Direct authored material None, neutral128 corners, Additive, GreaterZeroRoundedByte, nearest magnification/linear minification, explicit host clamp addressing."
+  },
+  "independent_expected_output": {
+    "source": "Decode the qualified named DAT texture independently. Require the provider image bytes, dimensions and format to match it.",
+    "layout": "Derive cells from ASCII code minus32 and advances from the published95-entry JSON table, independently of provider UVs and metrics.",
+    "sampling": "Use source texel lookup at physical pixel centers for integer1x and nearest-magnified2x geometry.",
+    "composition": "Compute packed tint, clamped MODULATE2X, rounded-byte alpha rejection and ONE/ONE sums independently. Quantize output after each draw.",
+    "background": "Opaque known byteRGBA17,23,31,255.",
+    "foreground": "A separate opaque ordinary ImageNode must remain exactly above intersecting glyph pixels.",
+    "semantic_probe": "A separately labelled synthetic whiteRGB/zeroAlpha4px probe requires exact backdrop preservation. The qualified font texture remains unchanged.",
+    "real_transparency": "Count actual zero-alpha/nonzeroRGB source samples without assuming the font contains that pattern."
+  },
+  "acceptance": {
+    "affected_pixels": "Fixed2/255 maximum absolute error per channel for UNORM interpolation and conversion. No tolerance relaxation.",
+    "untouched_and_order": "Exact RGBA equality for untouched pixels, rejected probe and ordinary foreground.",
+    "positions": "Extracted clipped quad bounds within1logicalpixel of independently computed origins and clips.",
+    "source_view": "All glyph parts share the qualified image. Sampling, material absence, neutral colors, blend, alpha metadata, UVs and metrics are asserted."
+  },
+  "review": "Scoped rustfmt and git diff --check passed. The authored probe comment distinguishes synthetic semantics from actual raster content.",
+  "execution": "Child ran no Cargo, GPU, private copies, clients or Git mutation.",
+  "remaining": [
+    "The main63 consumer requires its own composition checks and matched native/reference comparison.",
+    "This synthetic GPU composition does not prove native-world pixel fidelity, complete65-draw replay, text policy or frame timing.",
+    "Non-ASCII, other locales, scrolling help, arbitrary scale and original address/mip behavior remain outside this check."
+  ],
+  "evidence": {
+    "checkpoint": {
+      "path": "artifacts/catalogue-ui-20261107/font63-oracle-checkpoint-1.json",
+      "sha256": "d75ff06ab10b6b3e808e702000f88402afef2a2eea80f8b5525fc9fe568096c3"
+    },
+    "checkpoint_files": 674,
+    "gpu_log": {
+      "path": "/tmp/kuluu-drive/font63-oracle-cp1-gpu.log",
+      "sha256": "73a537f520ceb61464a04c0c80e8ea6a966dbfecf2de5462cbf5bd5445d9323d"
+    },
+    "source57_json": {
+      "path": "docs/catalogue-ordinary-font-observations.json",
+      "sha256": "fcabcf1e4dea6a35cd5da7131d5c26b6066b697a80353db562619a4cd361700c"
+    },
+    "provider_commit": "334cd62",
+    "tested_provider_dependencies": {
+      "ffxi-dat/src/texture.rs": "aa0ee54d556889c52fc9318a478ff0ebcaf7390b471df63c6e43300a630f64a7",
+      "kuluu-render/src/catalogue_art.rs": "d6225cddc985e3bb15cd76db99b15af2521c70438447e23ecc03c7074c60ca13",
+      "kuluu-render/src/ui_element_atlas.rs": "f5ad6b11a043ae58e86cfab4cbc700d2dcfc2fd0d47dca61731498448e2a6b26",
+      "kuluu-render/src/ui_element_atlas/prepared.rs": "6a89bb9950760e5194756c9b37cccc5a325b5fdb832fa24941bcdc3e4ecc7da5",
+      "kuluu-render/src/ui_element_atlas/prepared/context.rs": "bfdbf08ce20752b6b848e054f8176b8e84e126acd0f459e31e777d20f804c75a",
+      "kuluu-render/src/byte_space_ui.rs": "a205bc25d2cb4578f9de6ff0e9f62bc4e17e36908d22f6d964bc6dc81b0c6059",
+      "kuluu-render/src/byte_space_ui.wesl": "345c49564aa337ba0775de6f68b68c5e24e2dd50252a5bbbeaf27fd13e580570"
+    },
+    "dependency_acceptance_documents": [
+      {
+        "path": "docs/catalogue-ordinary-art-prepared-verification.json",
+        "sha256": "8766cd505f809037902cbe3f6663be7413794df4b754c74f961831a3bf7130a7"
+      },
+      {
+        "path": "docs/byte-space-alpha-test-verification.json",
+        "sha256": "b4d1c134138094d458b38771c17a5a5242f7ad3daf9ee4f445ee4bec6cb790a5"
+      },
+      {
+        "path": "docs/direct-ui-material-verification.json",
+        "sha256": "da80c356cf728dfe79730b0459469a34086b2be4d8c2b7dc9f6298e99617fdc3"
+      }
+    ]
+  },
+  "result": {
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0,
+    "duration_seconds": 6.01,
+    "cases": 6,
+    "targets": [
+      "2D LDR",
+      "3D LDR",
+      "3D HDR"
+    ],
+    "scales": [
+      1,
+      2
+    ],
+    "positive_clipped_draws_per_case": 58,
+    "real_zero_alpha_nonzero_rgb_samples": {
+      "scale1": 1309,
+      "scale2": 5236,
+      "units": "Per-draw samples; overlapping glyph samples are not distinct screen pixels."
+    },
+    "pixel_tolerance": "The predeclared2/255 per-channel maximum passed. No tolerance changes occurred.",
+    "untouched_and_order": "Exact RGBA assertions passed for untouched pixels, the synthetic discard probe and opaque ordinary foreground.",
+    "positions": "Extracted clipped bounds passed the predefined1logicalpixel limit. Integer native origins required no extra half-pixel subtraction."
+  },
+  "environment": {
+    "os": {
+      "name": "macOS",
+      "version": "27.0.1",
+      "build": "26A434",
+      "architecture": "arm64"
+    },
+    "backend": "Metal explicitly selected and asserted in the accepted backend environment. Exact adapter name was not captured.",
+    "coordination": "Root executed a coordinated correctness-only GPU run under acknowledged non-timing scope.",
+    "measurement_limit": "No frame pacing, latency, throughput or native-world timing claim.",
+    "cleanup": "Root reports terminal success and GPU lease release after the run."
+  },
+  "scope_boundary": {
+    "production_change": "This slice changes only the ignored test and its optional fixture composition. Existing callers still omit the qualified root.",
+    "included": "Accepted62 CatalogueArt/Atlas preparation, qualified decoded English image, alpha-tested Additive backend and independent expected texel composition.",
+    "excluded": "The new63 row/title/help consumer was excluded from this checkpoint. Native/reference comparison remains pending.",
+    "claim": "This is standalone provider/backend pixel proof, not general native font fidelity or whole-menu acceptance."
+  }
+}

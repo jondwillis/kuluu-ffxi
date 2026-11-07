@@ -740,10 +740,14 @@ fn headless_with_panel_gate(selected: bool, gate: bool) -> App {
 }
 
 fn headless_with_selected_gate(selected: bool, gate: Option<PanelGateKind>) -> App {
-    headless_with_selected_gates(selected, gate.as_slice())
+    headless_with_selected_gates(selected, gate.as_slice(), None)
 }
 
-fn headless_with_selected_gates(selected: bool, gates: &[PanelGateKind]) -> App {
+fn headless_with_selected_gates(
+    selected: bool,
+    gates: &[PanelGateKind],
+    ordinary_root: Option<Arc<ffxi_dat::DatRoot>>,
+) -> App {
     let mut app = App::new();
     app.add_plugins(
         DefaultPlugins
@@ -767,6 +771,22 @@ fn headless_with_selected_gates(selected: bool, gates: &[PanelGateKind]) -> App 
     );
     if selected {
         app.add_plugins(ByteSpaceUiPlugin);
+    }
+    if let Some(root) = ordinary_root {
+        use crate::catalogue_art::{
+            CatalogueArtPlugin, CatalogueArtTheme, CatalogueOrdinaryFace,
+            CatalogueOrdinaryFaceSelection, CatalogueTheme,
+        };
+        app.insert_resource(crate::hud::item_dat_root::ItemDatRoot(Some(root.clone())))
+            .insert_resource(crate::ui_element_atlas::UiElementDatRoot(Some(root)))
+            .insert_resource(CatalogueArtTheme(Some(
+                CatalogueTheme::from_file_id(14).unwrap(),
+            )))
+            .insert_resource(CatalogueOrdinaryFaceSelection(Some(
+                CatalogueOrdinaryFace::OctoberEnglish,
+            )))
+            .init_resource::<crate::ui_element_atlas::UiElementAtlas>()
+            .add_plugins(CatalogueArtPlugin);
     }
     for gate in gates {
         gate.install(&mut app);
@@ -1780,7 +1800,7 @@ fn exercise_catalogue_cursor_gpu_readiness(dependencies: bool) {
         } else {
             &[PanelGateKind::Catalogue]
         };
-        let mut app = headless_with_selected_gates(true, gates);
+        let mut app = headless_with_selected_gates(true, gates, None);
         let image = |bytes, format| {
             Image::new(
                 Extent3d {
@@ -2653,6 +2673,395 @@ fn assert_complete_panel_width(pixels: &[u8], width: u32, visible: bool) {
     }
     assert_eq!(rgb(10, 9) != rgb(0, 0), visible, "required fill");
     assert_eq!(rgb(30, 20), rgb(0, 0), "unrelated UI remains intact");
+}
+
+struct OrdinaryGlyphOracleDraw {
+    entity: Entity,
+    origin: Vec2,
+    clip: Rect,
+    cell: UVec2,
+    tint: u32,
+}
+
+#[test]
+#[ignore = "Requires the root owner's Metal GPU lease and qualified October FFXI_DAT_PATH"]
+fn actual_qualified_ordinary_glyphs_match_independent_texel_composition() {
+    let source = Arc::new(
+        ffxi_dat::DatRoot::open(
+            std::env::var_os("FFXI_DAT_PATH").expect("set explicit qualified FFXI_DAT_PATH"),
+        )
+        .unwrap()
+        .with_overlays(Vec::new()),
+    );
+    let dats = crate::ui_element_atlas::read_ui_dats(&source);
+    let bytes = &dats.iter().find(|(file, _)| *file == 39542).unwrap().1;
+    assert_eq!(
+        ffxi_dat::resource_sha256(bytes),
+        "04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d"
+    );
+    let decoded = ffxi_dat::ui_element::find_texture(bytes, "font    moji").unwrap();
+    assert_eq!((decoded.width, decoded.height), (1024, 2048));
+    let spec: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../docs/catalogue-ordinary-font-observations.json"
+    ))
+    .unwrap();
+    let advances = spec["printable_ascii_advances"]["advance_by_code_point"]
+        .as_array()
+        .unwrap();
+    assert_eq!(advances.len(), 95);
+    for (use_2d, use_hdr) in [(true, false), (false, false), (false, true)] {
+        for scale in [1u32, 2] {
+            ordinary_glyph_composition_case(
+                source.clone(),
+                &decoded.rgba,
+                advances,
+                use_2d,
+                use_hdr,
+                scale,
+            );
+        }
+    }
+}
+
+fn ordinary_glyph_composition_case(
+    source: Arc<ffxi_dat::DatRoot>,
+    decoded: &[u8],
+    advances: &[serde_json::Value],
+    use_2d: bool,
+    use_hdr: bool,
+    scale: u32,
+) {
+    use crate::catalogue_art::{CatalogueArt, CatalogueOrdinaryFace};
+    use crate::ui_element_atlas::PreparedUiSampling;
+    let mut app = headless_with_selected_gates(true, &[], Some(source));
+    app.update();
+    let factor = scale as f32;
+    let size = UVec2::new(320, 128) * scale;
+    let background = [17, 23, 31, 255];
+    let overlay_color = [5, 90, 7, 255];
+    let (target, backdrop, overlay, transparent) = {
+        let mut images = app.world_mut().resource_mut::<Assets<Image>>();
+        let mut target =
+            Image::new_target_texture(size.x, size.y, TextureFormat::Rgba8UnormSrgb, None);
+        target.texture_descriptor.usage |= TextureUsages::COPY_SRC;
+        let solid = |rgba: [u8; 4], format| {
+            Image::new(
+                Extent3d {
+                    width: 1,
+                    height: 1,
+                    depth_or_array_layers: 1,
+                },
+                TextureDimension::D2,
+                rgba.to_vec(),
+                format,
+                RenderAssetUsages::default(),
+            )
+        };
+        (
+            images.add(target),
+            images.add(solid(background, TextureFormat::Rgba8UnormSrgb)),
+            images.add(solid(overlay_color, TextureFormat::Rgba8UnormSrgb)),
+            images.add(solid([255, 255, 255, 0], TextureFormat::Rgba8Unorm)),
+        )
+    };
+    let camera = if use_2d {
+        app.world_mut().spawn(Camera2d).id()
+    } else {
+        app.world_mut()
+            .spawn((
+                Camera3d::default(),
+                Tonemapping::None,
+                DebandDither::Disabled,
+                Transform::from_xyz(0.0, 0.0, 5.0),
+            ))
+            .id()
+    };
+    app.world_mut()
+        .entity_mut(camera)
+        .insert(RenderTarget::Image(target.clone().into()));
+    if use_hdr {
+        app.world_mut().entity_mut(camera).insert(bevy::camera::Hdr);
+    }
+    app.world_mut().spawn((
+        node(0.0, 0.0, size.x as f32, size.y as f32),
+        UiTargetCamera(camera),
+        GlobalZIndex(-1),
+        ImageNode {
+            image_mode: NodeImageMode::Stretch,
+            ..ImageNode::new(backdrop)
+        },
+    ));
+    let face = Some(CatalogueOrdinaryFace::OctoberEnglish);
+    let mut draws = Vec::new();
+    let mut image_id = None;
+    for (text, origin, clip_x, tint) in [
+        (
+            "Abilities",
+            Vec2::new(20.0, 24.0),
+            (20.0, 124.0),
+            0x8080_8080,
+        ),
+        (
+            "Improves defense against magic spells.",
+            Vec2::new(136.0, 24.0),
+            (136.0, 312.0),
+            0x8080_8080,
+        ),
+        ("Cure", Vec2::new(20.0, 56.0), (0.0, 320.0), 0x8080_3040),
+        ("Cure II", Vec2::new(20.0, 72.0), (0.0, 320.0), 0x8040_4040),
+        (
+            "Magic Def. Bonus",
+            Vec2::new(20.0, 88.0),
+            (0.0, 320.0),
+            0x8080_3040,
+        ),
+    ] {
+        let clip = Rect::new(clip_x.0, origin.y, clip_x.1, origin.y + 16.0);
+        let parent = app
+            .world_mut()
+            .spawn((
+                Node {
+                    overflow: Overflow::clip(),
+                    ..node(
+                        clip.min.x * factor,
+                        clip.min.y * factor,
+                        clip.width() * factor,
+                        16.0 * factor,
+                    )
+                },
+                UiTargetCamera(camera),
+            ))
+            .id();
+        let mut pen = origin.x;
+        for character in text.chars() {
+            let index = character as usize - 32;
+            let advance = advances[index].as_u64().unwrap() as f32;
+            let cell = UVec2::new((index % 64) as u32 * 16, (index / 64) as u32 * 16);
+            let part = {
+                let glyph = app
+                    .world()
+                    .resource::<CatalogueArt>()
+                    .ordinary_glyph(face, character)
+                    .unwrap();
+                assert_eq!(glyph.advance, advance);
+                assert_eq!(
+                    glyph.element.sampling(),
+                    PreparedUiSampling::ClampNearestMagLinearMin
+                );
+                assert_eq!(glyph.element.parts().len(), 1);
+                glyph.element.parts()[0].clone()
+            };
+            assert!(part.prepared.material.is_none());
+            assert_eq!(part.prepared.loaded_colors, [[128; 4]; 4]);
+            assert_eq!(part.prepared.rect, Rect::new(0.0, 0.0, 16.0, 16.0));
+            assert_eq!(part.blend, ByteSpaceUiBlend::Additive);
+            assert_eq!(
+                part.alpha_test,
+                Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte)
+            );
+            assert_eq!(
+                part.prepared.uvs[0] * Vec2::new(1024.0, 2048.0),
+                cell.as_vec2()
+            );
+            assert_eq!(
+                part.prepared.uvs[3] * Vec2::new(1024.0, 2048.0),
+                cell.as_vec2() + Vec2::splat(16.0)
+            );
+            if let Some(previous) = image_id {
+                assert_eq!(part.prepared.image.id(), previous);
+            }
+            image_id = Some(part.prepared.image.id());
+            let entity = app
+                .world_mut()
+                .spawn((
+                    node(
+                        (pen - clip.min.x) * factor,
+                        0.0,
+                        16.0 * factor,
+                        16.0 * factor,
+                    ),
+                    ChildOf(parent),
+                    ByteSpaceUiQuad {
+                        prepared: part.prepared,
+                        tint_argb: tint,
+                        blend: part.blend,
+                    },
+                    part.alpha_test.unwrap(),
+                ))
+                .id();
+            draws.push(OrdinaryGlyphOracleDraw {
+                entity,
+                origin: Vec2::new(pen, origin.y),
+                clip,
+                cell,
+                tint,
+            });
+            pen += advance;
+        }
+    }
+    let image = app
+        .world()
+        .resource::<Assets<Image>>()
+        .get(image_id.unwrap())
+        .unwrap();
+    assert_eq!(image.size(), UVec2::new(1024, 2048));
+    assert_eq!(image.texture_descriptor.format, TextureFormat::Rgba8Unorm);
+    assert_eq!(image.data.as_deref().unwrap(), decoded);
+    let bevy::image::ImageSampler::Descriptor(sampler) = &image.sampler else {
+        panic!("explicit sampler required")
+    };
+    assert_eq!(sampler.mag_filter, bevy::image::ImageFilterMode::Nearest);
+    assert_eq!(sampler.min_filter, bevy::image::ImageFilterMode::Linear);
+    assert_eq!(
+        sampler.address_mode_u,
+        bevy::image::ImageAddressMode::ClampToEdge
+    );
+    assert_eq!(
+        sampler.address_mode_v,
+        bevy::image::ImageAddressMode::ClampToEdge
+    );
+    // This synthetic probe checks semantic discard without assuming transparent font RGB values.
+    app.world_mut().spawn((
+        node(4.0 * factor, 4.0 * factor, 4.0 * factor, 4.0 * factor),
+        UiTargetCamera(camera),
+        ByteSpaceUiQuad {
+            prepared: PreparedUiQuad {
+                image: transparent,
+                rect: Rect::new(0.0, 0.0, 1.0, 1.0),
+                rotation: Rot2::IDENTITY,
+                uvs: [Vec2::ZERO, Vec2::X, Vec2::Y, Vec2::ONE],
+                loaded_colors: [[128; 4]; 4],
+                material: None,
+            },
+            tint_argb: 0x8080_8080,
+            blend: ByteSpaceUiBlend::Additive,
+        },
+        ByteSpaceUiAlphaTest::GreaterZeroRoundedByte,
+    ));
+    let overlay_rect = Rect::new(34.0, 60.0, 42.0, 68.0);
+    app.world_mut().spawn((
+        node(
+            overlay_rect.min.x * factor,
+            overlay_rect.min.y * factor,
+            overlay_rect.width() * factor,
+            overlay_rect.height() * factor,
+        ),
+        UiTargetCamera(camera),
+        GlobalZIndex(10),
+        ImageNode {
+            image_mode: NodeImageMode::Stretch,
+            ..ImageNode::new(overlay)
+        },
+    ));
+    let actual = capture_labelled(
+        &mut app,
+        target,
+        true,
+        Some([17, 23, 31]),
+        &format!("qualified ordinary glyphs 2d={use_2d} hdr={use_hdr} scale={scale}"),
+    );
+    let mut expected = background.repeat((size.x * size.y) as usize);
+    let mut touched = vec![false; (size.x * size.y) as usize];
+    let mut real_zero_alpha_rgb = 0;
+    for draw in &draws {
+        let diffuse = [16, 8, 0, 24].map(|shift| f64::from((draw.tint >> shift) & 255));
+        let rect =
+            Rect::from_corners(draw.origin, draw.origin + Vec2::splat(16.0)).intersect(draw.clip);
+        for y in 0..size.y {
+            for x in 0..size.x {
+                let position = Vec2::new((x as f32 + 0.5) / factor, (y as f32 + 0.5) / factor);
+                if position.cmplt(rect.min).any() || position.cmpge(rect.max).any() {
+                    continue;
+                }
+                let texel = draw.cell + (position - draw.origin).floor().as_uvec2();
+                let offset = ((texel.y * 1024 + texel.x) * 4) as usize;
+                let source: [f64; 4] = std::array::from_fn(|channel| {
+                    (f64::from(decoded[offset + channel]) * diffuse[channel] * 2.0 / 255.0)
+                        .min(255.0)
+                });
+                if source[3].round() <= 0.0 {
+                    real_zero_alpha_rgb +=
+                        usize::from(source[..3].iter().any(|channel| *channel > 0.0));
+                    continue;
+                }
+                let pixel = (y * size.x + x) as usize;
+                let offset = pixel * 4;
+                for channel in 0..4 {
+                    expected[offset + channel] = (f64::from(expected[offset + channel])
+                        + source[channel])
+                        .min(255.0)
+                        .round() as u8;
+                }
+                touched[pixel] |= source[..3].iter().any(|channel| *channel > 0.0);
+            }
+        }
+    }
+    for y in 0..size.y {
+        for x in 0..size.x {
+            let position = Vec2::new((x as f32 + 0.5) / factor, (y as f32 + 0.5) / factor);
+            let pixel = (y * size.x + x) as usize;
+            let offset = pixel * 4;
+            if position.cmpge(overlay_rect.min).all() && position.cmplt(overlay_rect.max).all() {
+                assert_eq!(
+                    &actual[offset..offset + 4],
+                    &overlay_color,
+                    "ordinary foreground remains above glyphs"
+                );
+            } else if !touched[pixel] {
+                assert_eq!(
+                    &actual[offset..offset + 4],
+                    &expected[offset..offset + 4],
+                    "untouched x={x} y={y}"
+                );
+            } else {
+                for channel in 0..4 {
+                    assert!(
+                        actual[offset + channel].abs_diff(expected[offset + channel]) <= 2,
+                        "font composition 2d={use_2d} hdr={use_hdr} scale={scale} x={x} y={y} c={channel}: actual={} expected={}",
+                        actual[offset + channel],
+                        expected[offset + channel]
+                    );
+                }
+            }
+        }
+    }
+    let world = app.sub_app(RenderApp).world();
+    let extracted = world.resource::<ExtractedQuads>();
+    let mut checked = 0;
+    for draw in &draws {
+        let expected =
+            Rect::from_corners(draw.origin, draw.origin + Vec2::splat(16.0)).intersect(draw.clip);
+        if expected.size().cmple(Vec2::ZERO).any() {
+            continue;
+        }
+        let quad = extracted
+            .0
+            .values()
+            .find(|quad| quad.main.id() == draw.entity)
+            .unwrap();
+        assert_eq!(
+            quad.alpha_test,
+            Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte)
+        );
+        let low = quad
+            .vertices
+            .iter()
+            .fold(Vec2::splat(f32::INFINITY), |p, v| p.min(v.position))
+            / factor;
+        let high = quad
+            .vertices
+            .iter()
+            .fold(Vec2::splat(f32::NEG_INFINITY), |p, v| p.max(v.position))
+            / factor;
+        assert!((low - expected.min).abs().cmple(Vec2::ONE).all());
+        assert!((high - expected.max).abs().cmple(Vec2::ONE).all());
+        checked += 1;
+    }
+    assert!(checked > 0);
+    assert!(touched.iter().any(|value| *value));
+    eprintln!(
+        "ordinary glyph oracle: scale={scale} draws={checked} real zero-alpha/nonzeroRGB samples={real_zero_alpha_rgb}"
+    );
 }
 
 #[test]
