@@ -1,0 +1,67 @@
+{
+  "scope": "WHM11 Readability, Northern San d\u2019Oria, Cure and Cure II. White Magic list to focused Options via numeric keypad plus.",
+  "menu": "mgcsortw",
+  "visible_focus": "Auto in both bracketing screenshots",
+  "loaded_theme_index": 0,
+  "loaded_theme_file_id": 14,
+  "matching_theme_template": 9,
+  "draw_number": 1176,
+  "width": 112,
+  "height": 58,
+  "vertices_xy_uv_argb": [
+    [
+      "1151.50",
+      "47.50",
+      "0.00000",
+      "0.00000",
+      "61313141"
+    ],
+    [
+      "1263.50",
+      "47.50",
+      "0.87500",
+      "0.00000",
+      "61313141"
+    ],
+    [
+      "1151.50",
+      "105.50",
+      "0.00000",
+      "0.45312",
+      "c0616180"
+    ],
+    [
+      "1263.50",
+      "105.50",
+      "0.87500",
+      "0.45312",
+      "c0616180"
+    ]
+  ],
+  "header": "#1176 prim 5 count 2 n 4 vs 144 rhw 1 rt bb 1280x720 00810048 vp 0,0 1280x720 atest 1 func 5 ref 0 blend 1 5/6 op 1 tss0 c5(2,1) a5(2,1) tss1 c1 tex 00810de8 128x128 fmt 827611204 filt 1/2 up 1 inset -1 z 0/0 func 4 fog 0/0 lit 0 caster 0 water 0",
+  "tolerances": {
+    "size_pixels": 0.001,
+    "uv": 1.1e-05,
+    "corner_bytes": "exact"
+  },
+  "limits": "Auto confirmation, manual source, manual destination and retained Job Traits category require separate samples.",
+  "identity": {
+    "pid": 96303,
+    "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2"
+  },
+  "sha256": {
+    "artifacts/magic-options-trial-01/reference-self-cure/focused-magic-options/before.png": "bca5023c449956cf7f5ec001603262bd81fee0daed70a4889d959fb65ff4386b",
+    "artifacts/magic-options-trial-01/reference-self-cure/focused-magic-options/after.png": "4cc8a29e33f513c83457eb2453943bc9210bc8d16cb85adaaa727e26b6f69bda",
+    "artifacts/magic-options-trial-01/reference-self-cure/focused-magic-options/draws.txt": "3ea78bdb288c8c87ad92bcc6d1602e9fa30725cfb65318119ee0f769159581e0",
+    "artifacts/magic-options-trial-01/reference-self-cure/focused-magic-options/observation.json": "ad0d9a0e2312ae18ed09d901206fd3b8f0ee32e94c0f9a4eb473e69005c17786",
+    "artifacts/magic-options-trial-01/reference-self-cure/identity.json": "e9247b7b44003885ae44667ad220fecc4dab7f916005ef578fe672ecd693dc89",
+    "artifacts/magic-options-trial-01/reference-self-cure/profile.json": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48",
+    "artifacts/magic-options-trial-01/reference-self-cure/effective-settings.json": "7c008f5d0911ca7ab220aed8ca5467981dc5a265ebbe0e9b55a96d15567ed7a4",
+    "artifacts/active-theme-witness/v3/SHA256SUMS": "3fad7ba354a7f82264f87b2309dd420b2a4db433d7bc9708379cc0471867101e",
+    "docs/catalogue-options-body-observations.json": "884f5a1c6a81215fce1c6d427014658f5fa117c2e9ddb2f90a83baeb8a629cd1",
+    "artifacts/magic-options-trial-01/reference-self-cure/cleanup.json": "afaf058a7f5431af9cfedf34a33467aef8b6bd9de78dc319d2e53fdb73506308"
+  }
+}
