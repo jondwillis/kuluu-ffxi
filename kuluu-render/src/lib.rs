@@ -274,6 +274,9 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
 
         #[cfg(not(target_arch = "wasm32"))]
         app.add_plugins(celestial_particles::CelestialParticlesPlugin);
+        // The DAT celestial set is native-only, so wasm keeps the hand-authored discs.
+        #[cfg(target_arch = "wasm32")]
+        app.add_plugins(sun_moon::ProceduralCelestialDiscsPlugin);
 
         #[cfg(not(target_arch = "wasm32"))]
         app.add_plugins(weather_particles::WeatherParticlesPlugin);

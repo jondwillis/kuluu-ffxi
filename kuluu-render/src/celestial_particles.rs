@@ -20,17 +20,12 @@ use crate::zone_clouds::find_weat_type;
 pub const SUN_DISTANCE: f32 = 1000.0;
 pub const MOON_DISTANCE: f32 = 900.0;
 
-// Opt-in until kuluu-b98u lands. The DAT weather tree supplies the sun/moon glow dome
-// (`suns`/`moon`, BillBoardType::Camera), the moon sprite sheet and the lunar halo — but not
-// necessarily the sun disc: in f_ro the disc comes from the screen-space lens-flare chain, while
-// other zones author a small-scale third `suns` generator for it (file 104 `weat/fine/sun2`,
-// init_scale 2.0). So retiring the hand-authored discs is a per-zone coverage question, not a
-// flip of this gate.
-const DAT_CELESTIALS_ENV: &str = "FFXI_DAT_CELESTIALS";
-
-fn dat_celestials_enabled() -> bool {
-    std::env::var_os(DAT_CELESTIALS_ENV).is_some()
-}
+// The DAT weather set is the baseline sun and moon: at Selbina the reference draws the `sun1` glow
+// dome at every hour and the moon and `kasa` quads at night, and no other disc. The weather tree
+// supplies the glow dome (`suns`/`moon`, BillBoardType::Camera), the moon sprite sheet and the
+// lunar halo. Where a zone authors a sun disc it is a small-scale `suns` generator in the same set
+// (file 104 `weat/fine/sun2`, init_scale 2.0); f_ro's disc comes from the screen-space lens-flare
+// chain instead.
 
 #[derive(Resource, Default)]
 pub struct CelestialParticles {
@@ -143,9 +138,6 @@ fn sync_celestial_particles(
     mut commands: Commands,
     dat_root: Res<crate::dat_root::SharedDatRoot>,
 ) {
-    if !dat_celestials_enabled() {
-        return;
-    }
     let Some(root) = dat_root.get() else {
         return;
     };

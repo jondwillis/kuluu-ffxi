@@ -124,11 +124,28 @@ pub fn vana_day_index(clock: &crate::vana_time::VanaClock) -> u64 {
 // Set while the zone DAT's own Sun/Moon-attached particle generators are live, so the
 // hand-authored disc primitives below stand down and retail's billboards are what the player
 // sees. Written by celestial_particles (native only); stays false on wasm and in zones that
-// ship no celestial set, where the procedural discs remain the fallback.
+// ship no celestial set.
 #[derive(Resource, Default, Clone, Copy, Debug)]
 pub struct DatCelestials {
     pub active: bool,
 }
+
+/// Selects the hand-authored sun and moon discs for skies without a DAT celestial set.
+///
+/// The reference draws no sun or moon where the active weather ships no Sun/Moon generators, so
+/// the baseline omits this plugin. The DAT set still owns the sky whenever it is live; the discs
+/// show only while [`DatCelestials`] is inactive.
+pub struct ProceduralCelestialDiscsPlugin;
+
+impl Plugin for ProceduralCelestialDiscsPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<ProceduralCelestialDiscs>();
+    }
+}
+
+/// Present when [`ProceduralCelestialDiscsPlugin`] is selected.
+#[derive(Resource, Default, Clone, Copy, Debug)]
+pub struct ProceduralCelestialDiscs;
 
 // Whether the active weather's celestial set (weat/<type>, with retail's suny fallback) carries
 // a moon. Retail draws the moon only from that set, so a weather without one (Selbina's clod)
@@ -566,10 +583,10 @@ fn celestial_moon_tint(
     rgb
 }
 
-// The hand-authored disc stands down for the DAT billboards and for a weather set without a
-// moon; an unread set leaves it to the sky alone.
-fn moon_disc_shown(moon_visible: bool, dat_celestials: bool, weather_moon: Option<bool>) -> bool {
-    moon_visible && !dat_celestials && weather_moon.unwrap_or(true)
+// The hand-authored disc stands down when it is not selected, for the DAT billboards and for a
+// weather set without a moon; an unread set leaves it to the sky alone.
+fn moon_disc_shown(moon_visible: bool, discs_stand_down: bool, weather_moon: Option<bool>) -> bool {
+    moon_visible && !discs_stand_down && weather_moon.unwrap_or(true)
 }
 
 #[derive(bevy::ecs::system::SystemParam)]
@@ -580,6 +597,7 @@ pub struct SunMoonRenderCfg<'w> {
     pub zone_weather: Res<'w, crate::weather::ZoneWeather>,
     pub zone_lighting: ResMut<'w, crate::weather::ZoneDirectionalLighting>,
     pub dat_celestials: Res<'w, DatCelestials>,
+    pub procedural_discs: Option<Res<'w, ProceduralCelestialDiscs>>,
     pub weather_moon: Option<Res<'w, WeatherMoon>>,
 }
 
@@ -928,8 +946,9 @@ pub fn sun_moon_system(
 
     // The zone DAT's own Sun/Moon billboards are retail's celestial bodies; where they run,
     // these hand-authored primitives would draw a second sun and moon on top of them.
-    let dat_celestials = render_cfg.dat_celestials.active;
-    let sun_visible = sky.sun_altitude > -0.05 && !dat_celestials;
+    let discs_stand_down =
+        render_cfg.dat_celestials.active || render_cfg.procedural_discs.is_none();
+    let sun_visible = sky.sun_altitude > -0.05 && !discs_stand_down;
     // No shipped zone DAT carries a sun sprite sheet (surveyed over all 298 resolvable zone
     // DATs, kuluu-nykm): retail's sun art is the Sun-attached StaticMesh generators sun0/sun1
     // (mesh `suns`/`sun2`, pinned by ffxi-dat particle_gen::tests
@@ -948,7 +967,7 @@ pub fn sun_moon_system(
     let moon_visible = sky.moon_altitude > 0.0 && sky.moon_illumination > 0.02;
     let disc_shown = moon_disc_shown(
         moon_visible,
-        dat_celestials,
+        discs_stand_down,
         render_cfg.weather_moon.as_ref().and_then(|m| m.0),
     );
     let moon_world = cam_pos + moon_dir * SKY_RADIUS;
@@ -1155,6 +1174,54 @@ mod tests {
         assert!(!moon_disc_shown(true, false, Some(false)));
         assert!(!moon_disc_shown(false, false, Some(true)));
         assert!(!moon_disc_shown(true, true, Some(true)));
+    }
+
+    // The baseline draws no hand-authored sun without the fallback selection, and the selection
+    // still yields to a live DAT set.
+    #[test]
+    fn the_sun_disc_shows_only_when_selected_and_the_dat_set_is_inactive() {
+        for (selected, dat_active, shown) in [
+            (false, false, false),
+            (false, true, false),
+            (true, false, true),
+            (true, true, false),
+        ] {
+            let mut app = App::new();
+            app.add_plugins((MinimalPlugins, AssetPlugin::default()))
+                .init_asset::<StandardMaterial>()
+                .init_asset::<crate::moon_material::MoonMaterial>()
+                .add_message::<crate::snapshot::ToastEvent>()
+                .init_resource::<VanaSky>()
+                .init_resource::<crate::graphics_settings::GraphicsSettings>()
+                .init_resource::<crate::moon_material::MoonSpriteFrames>()
+                .init_resource::<crate::moon_material::CelestialColorTables>()
+                .init_resource::<crate::weather::ZoneWeather>()
+                .init_resource::<crate::weather::ZoneDirectionalLighting>()
+                .insert_resource(DatCelestials { active: dat_active })
+                .insert_resource(crate::vana_time::VanaClock::anchored_at_hour(
+                    NOON_VANA_HOUR,
+                ))
+                .add_systems(Update, sun_moon_system);
+            if selected {
+                app.add_plugins(ProceduralCelestialDiscsPlugin);
+            }
+            let disc = app
+                .world_mut()
+                .spawn((
+                    SunDisc,
+                    MeshMaterial3d::<StandardMaterial>(Handle::default()),
+                    Visibility::Hidden,
+                    Transform::default(),
+                ))
+                .id();
+            app.update();
+            let vis = *app.world().get::<Visibility>(disc).unwrap();
+            assert_eq!(
+                vis == Visibility::Inherited,
+                shown,
+                "selected {selected}, DAT set active {dat_active}"
+            );
+        }
     }
 
     #[test]
