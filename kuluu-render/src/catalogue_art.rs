@@ -13,7 +13,7 @@ use ffxi_dat::command_text::CommandOrdinal;
 use ffxi_dat::ui_element::{find_texture, find_ui_element_group};
 use ffxi_dat::DatRoot;
 
-use crate::byte_space_ui::ByteSpaceUiBlend;
+use crate::byte_space_ui::{ByteSpaceUiAlphaTest, ByteSpaceUiBlend};
 use crate::hud::item_dat_root::ItemDatRoot;
 use crate::hud::menu_navigation::MenuNavigationSet;
 use crate::ui_element_atlas::{
@@ -207,6 +207,47 @@ impl CatalogueCaption {
         ("menu    keytops3", frame)
     }
 }
+/// The only qualified ordinary catalogue face. Selection remains explicit.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum CatalogueOrdinaryFace {
+    OctoberEnglish,
+}
+
+#[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CatalogueOrdinaryFaceSelection(pub Option<CatalogueOrdinaryFace>);
+
+/// Printable ASCII identity within the recorded ordinary font alphabet.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub struct CatalogueOrdinaryGlyph(char);
+impl CatalogueOrdinaryGlyph {
+    pub fn from_char(character: char) -> Result<Self, CatalogueArtError> {
+        if (' '..='~').contains(&character) {
+            Ok(Self(character))
+        } else {
+            Err(CatalogueArtError::UnsupportedOrdinaryGlyph(character))
+        }
+    }
+    pub fn character(self) -> char {
+        self.0
+    }
+    pub fn index(self) -> usize {
+        self.0 as usize - 32
+    }
+    pub fn advance(self) -> f32 {
+        f32::from(ORDINARY_ADVANCES[self.index()])
+    }
+}
+
+const ORDINARY_ADVANCES: [u8; 95] = [
+    7, 7, 7, 10, 8, 13, 11, 5, 8, 8, 9, 9, 5, 8, 5, 7, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 5, 5, 9, 9, 9,
+    9, 11, 11, 11, 10, 10, 10, 9, 11, 10, 6, 9, 11, 10, 12, 10, 11, 10, 12, 11, 10, 10, 10, 11, 14,
+    11, 11, 11, 8, 8, 8, 9, 9, 7, 9, 9, 9, 9, 9, 7, 9, 9, 5, 6, 9, 5, 12, 9, 10, 9, 9, 6, 8, 7, 9,
+    9, 11, 9, 9, 8, 7, 6, 7, 12,
+];
+const ORDINARY_TEXTURE: &str = "font    moji";
+const ORDINARY_PAYLOAD_SHA256: &str =
+    "a0ea6385b3bb44c37c6a2de9b03017f9d6feaaee21f423f85a748eb190cef4ab";
+
 const COUNTER_GLYPHS: &str = "0123456789:MP CostNex";
 
 /// Character identity within the observed English counter alphabet.
@@ -298,8 +339,12 @@ pub enum CatalogueArtError {
     PreparedTextureMismatch,
     UnsupportedMaterial([u8; 4]),
     MissingAuthoredMaterial,
+    UnexpectedAuthoredMaterial,
     UnknownIconOption,
     UnsupportedGlyph(char),
+    UnknownOrdinaryFace,
+    UnsupportedOrdinaryGlyph(char),
+    InvalidOrdinaryFont,
     CommandMetadata(String),
     MissingCommand(CommandOrdinal),
 }
@@ -329,6 +374,7 @@ pub fn catalogue_blend(
 pub struct PreparedCataloguePart {
     pub prepared: PreparedUiQuad,
     pub blend: ByteSpaceUiBlend,
+    pub alpha_test: Option<ByteSpaceUiAlphaTest>,
 }
 
 /// Complete ordered draw parts. Placement and tint remain consumer-owned.
@@ -356,6 +402,28 @@ impl PreparedCatalogueElement {
         complete.sampling = element.sampling;
         Ok(complete)
     }
+    /// Validates a direct semantic draw without inventing authored shape metadata.
+    pub fn try_from_direct_quad(
+        prepared: PreparedUiQuad,
+        sampling: PreparedUiSampling,
+        blend: ByteSpaceUiBlend,
+        alpha_test: Option<ByteSpaceUiAlphaTest>,
+        images: &Assets<Image>,
+    ) -> Result<Self, CatalogueArtError> {
+        if prepared.material.is_some() {
+            return Err(CatalogueArtError::UnexpectedAuthoredMaterial);
+        }
+        let bounds = prepared_quad_bounds(&prepared, images)?;
+        Ok(Self {
+            parts: vec![PreparedCataloguePart {
+                prepared,
+                blend,
+                alpha_test,
+            }],
+            bounds,
+            sampling,
+        })
+    }
     pub fn sampling(&self) -> PreparedUiSampling {
         self.sampling
     }
@@ -382,6 +450,7 @@ pub enum CatalogueArtKey {
     Body(CatalogueBody, CatalogueBodyStyle, CatalogueBodyProfile),
     Caption(CatalogueCaption),
     Glyph(CatalogueGlyph),
+    OrdinaryGlyph(CatalogueOrdinaryFace, CatalogueOrdinaryGlyph),
     Icon(CatalogueIcon),
 }
 impl CatalogueArtKey {
@@ -390,6 +459,7 @@ impl CatalogueArtKey {
             Self::Body(body, style, profile) => PublicationKey::Body(body, style, profile),
             Self::Caption(caption) => PublicationKey::Frame(caption.binding()),
             Self::Glyph(glyph) => PublicationKey::Frame(glyph.binding()),
+            Self::OrdinaryGlyph(face, glyph) => PublicationKey::OrdinaryGlyph(face, glyph),
             Self::Icon(icon) => {
                 PublicationKey::Frame((icon.family.element_group(), usize::from(icon.frame)))
             }
@@ -424,12 +494,14 @@ type FrameKey = (&'static str, usize);
 enum PublicationKey {
     Body(CatalogueBody, CatalogueBodyStyle, CatalogueBodyProfile),
     Frame(FrameKey),
+    OrdinaryGlyph(CatalogueOrdinaryFace, CatalogueOrdinaryGlyph),
 }
 impl PublicationKey {
     fn diagnostic_frame(self) -> FrameKey {
         match self {
             Self::Body(body, _, _) => body.binding(),
             Self::Frame(frame) => frame,
+            Self::OrdinaryGlyph(_, glyph) => (ORDINARY_TEXTURE, glyph.index()),
         }
     }
 }
@@ -438,6 +510,7 @@ type FrameResult = Result<PreparedCatalogueElement, CatalogueArtError>;
 #[derive(Default)]
 struct Sources {
     theme: Option<CatalogueTheme>,
+    ordinary_face: Option<CatalogueOrdinaryFace>,
     item: Option<Arc<DatRoot>>,
     ui: Option<Arc<DatRoot>>,
     atlas: bool,
@@ -453,6 +526,7 @@ fn same_arc(left: Option<&Arc<DatRoot>>, right: Option<&Arc<DatRoot>>) -> bool {
 impl Sources {
     fn same(&self, other: &Self) -> bool {
         self.theme == other.theme
+            && self.ordinary_face == other.ordinary_face
             && same_arc(self.item.as_ref(), other.item.as_ref())
             && same_arc(self.ui.as_ref(), other.ui.as_ref())
             && self.atlas == other.atlas
@@ -636,6 +710,20 @@ impl CatalogueArt {
         }
         Ok(PreparedCatalogueGlyph { element, advance })
     }
+    /// Ordinary advances are independent of the full 16-pixel cell width.
+    pub fn ordinary_glyph(
+        &self,
+        face: Option<CatalogueOrdinaryFace>,
+        character: char,
+    ) -> Result<PreparedCatalogueGlyph<'_>, CatalogueArtError> {
+        let face = face.ok_or(CatalogueArtError::UnknownOrdinaryFace)?;
+        let glyph = CatalogueOrdinaryGlyph::from_char(character)?;
+        let element = self.frame(PublicationKey::OrdinaryGlyph(face, glyph))?;
+        Ok(PreparedCatalogueGlyph {
+            element,
+            advance: glyph.advance(),
+        })
+    }
     pub fn categories(
         &self,
         kind: CatalogueKind,
@@ -781,36 +869,54 @@ fn prepare_complete(parts: Vec<PreparedUiQuad>, images: &Assets<Image>) -> Frame
     };
     let mut complete = Vec::with_capacity(parts.len());
     for prepared in parts {
-        if !prepared.rect.min.is_finite()
-            || !prepared.rect.max.is_finite()
-            || !prepared.rect.size().cmpge(Vec2::ZERO).all()
-            || !prepared.rotation.as_radians().is_finite()
-            || !prepared.uvs.iter().all(|uv| uv.is_finite())
-        {
-            return Err(CatalogueArtError::InvalidGeometry);
-        }
-        if images.get(&prepared.image).is_none() {
-            return Err(CatalogueArtError::MissingPreparedImage);
-        }
+        let quad_bounds = prepared_quad_bounds(&prepared, images)?;
+        bounds.min = bounds.min.min(quad_bounds.min);
+        bounds.max = bounds.max.max(quad_bounds.max);
         let blend = catalogue_blend(prepared.material)?;
-        let center = prepared.rect.center();
-        for corner in [
-            prepared.rect.min,
-            Vec2::new(prepared.rect.max.x, prepared.rect.min.y),
-            Vec2::new(prepared.rect.min.x, prepared.rect.max.y),
-            prepared.rect.max,
-        ] {
-            let position = center + prepared.rotation * (corner - center);
-            bounds.min = bounds.min.min(position);
-            bounds.max = bounds.max.max(position);
-        }
-        complete.push(PreparedCataloguePart { prepared, blend });
+        complete.push(PreparedCataloguePart {
+            prepared,
+            blend,
+            alpha_test: None,
+        });
     }
     Ok(PreparedCatalogueElement {
         parts: complete,
         bounds,
         sampling: PreparedUiSampling::BoundedLinearClamp,
     })
+}
+
+fn prepared_quad_bounds(
+    prepared: &PreparedUiQuad,
+    images: &Assets<Image>,
+) -> Result<Rect, CatalogueArtError> {
+    if !prepared.rect.min.is_finite()
+        || !prepared.rect.max.is_finite()
+        || !prepared.rect.size().cmpge(Vec2::ZERO).all()
+        || !prepared.rotation.as_radians().is_finite()
+        || !prepared.uvs.iter().all(|uv| uv.is_finite())
+    {
+        return Err(CatalogueArtError::InvalidGeometry);
+    }
+    if images.get(&prepared.image).is_none() {
+        return Err(CatalogueArtError::MissingPreparedImage);
+    }
+    let mut bounds = Rect {
+        min: Vec2::splat(f32::INFINITY),
+        max: Vec2::splat(f32::NEG_INFINITY),
+    };
+    let center = prepared.rect.center();
+    for corner in [
+        prepared.rect.min,
+        Vec2::new(prepared.rect.max.x, prepared.rect.min.y),
+        Vec2::new(prepared.rect.min.x, prepared.rect.max.y),
+        prepared.rect.max,
+    ] {
+        let position = center + prepared.rotation * (corner - center);
+        bounds.min = bounds.min.min(position);
+        bounds.max = bounds.max.max(position);
+    }
+    Ok(bounds)
 }
 
 fn border_rects(size: Vec2) -> Vec<(usize, Rect)> {
@@ -1358,8 +1464,116 @@ impl<'a> Preparation<'a> {
     }
 }
 
+fn prepare_ordinary_cell(
+    glyph: CatalogueOrdinaryGlyph,
+    image: Handle<Image>,
+) -> PreparedCatalogueElement {
+    let index = glyph.index();
+    let origin = Vec2::new((index % 64) as f32 * 16.0, (index / 64) as f32 * 16.0);
+    let extent = Vec2::new(1024.0, 2048.0);
+    let low = origin / extent;
+    let high = (origin + Vec2::splat(16.0)) / extent;
+    PreparedCatalogueElement {
+        parts: vec![PreparedCataloguePart {
+            prepared: PreparedUiQuad {
+                image,
+                rect: Rect::from_corners(Vec2::ZERO, Vec2::splat(16.0)),
+                rotation: Rot2::IDENTITY,
+                uvs: [
+                    low,
+                    Vec2::new(high.x, low.y),
+                    Vec2::new(low.x, high.y),
+                    high,
+                ],
+                loaded_colors: [[128; 4]; 4],
+                material: None,
+            },
+            blend: ByteSpaceUiBlend::Additive,
+            alpha_test: Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte),
+        }],
+        bounds: Rect::from_corners(Vec2::ZERO, Vec2::splat(16.0)),
+        sampling: PreparedUiSampling::ClampNearestMagLinearMin,
+    }
+}
+
+fn qualify_ordinary_payload(bytes: &[u8]) -> Result<(), CatalogueArtError> {
+    let payload = ffxi_dat::texture::encoded_dxt3_level0(bytes)
+        .map_err(|_| CatalogueArtError::InvalidOrdinaryFont)?;
+    if payload.width != 1024
+        || payload.height != 2048
+        || ffxi_dat::resource_sha256(payload.bytes) != ORDINARY_PAYLOAD_SHA256
+    {
+        return Err(CatalogueArtError::InvalidOrdinaryFont);
+    }
+    let fnv = payload
+        .bytes
+        .iter()
+        .fold(0xcbf29ce484222325u64, |hash, byte| {
+            (hash ^ u64::from(*byte)).wrapping_mul(0x100000001b3)
+        });
+    if fnv != 0x7d9fc1e8a2b894d2 {
+        return Err(CatalogueArtError::InvalidOrdinaryFont);
+    }
+    Ok(())
+}
+
+fn prepare_ordinary_texture(
+    dats: &[(u32, Vec<u8>)],
+    atlas: &mut UiElementAtlas,
+    root: &UiElementDatRoot,
+    images: &mut Assets<Image>,
+) -> Result<Handle<Image>, CatalogueArtError> {
+    qualify(39542, dats)?;
+    let bytes = &dats.iter().find(|(file, _)| *file == 39542).unwrap().1;
+    let mut chunks = ffxi_dat::chunk::walk(bytes).flatten().filter(|chunk| {
+        chunk.kind == ffxi_dat::ui_element::TEXTURE_KIND
+            && ffxi_dat::texture::extract_texture_tokens(chunk.data)
+                .is_some_and(|(namespace, local)| namespace == "font" && local == "moji")
+    });
+    let chunk = chunks
+        .next()
+        .ok_or(CatalogueArtError::InvalidOrdinaryFont)?;
+    if chunks.next().is_some() {
+        return Err(CatalogueArtError::InvalidOrdinaryFont);
+    }
+    let texture = ffxi_dat::texture::decode_texture(chunk.data)
+        .map_err(|_| CatalogueArtError::InvalidOrdinaryFont)?;
+    if texture.width != 1024
+        || texture.height != 2048
+        || texture.format_tag != ffxi_dat::texture::TexFormat::Dxt3
+    {
+        return Err(CatalogueArtError::InvalidOrdinaryFont);
+    }
+    qualify_ordinary_payload(chunk.data)?;
+    let expected = TextureIdentity::from_texture(texture);
+    let image = atlas
+        .ensure_prepared_texture_with_source(
+            &PreparedUiTextureSource {
+                file_id: 39542,
+                name: ORDINARY_TEXTURE.into(),
+            },
+            PreparedUiSampling::ClampNearestMagLinearMin,
+            root,
+            images,
+        )
+        .ok_or(CatalogueArtError::InvalidOrdinaryFont)?;
+    if !images.get(&image).is_some_and(|image| {
+        expected.matches(image)
+            && matches!(&image.sampler, bevy::image::ImageSampler::Descriptor(sampler)
+                if sampler.mag_filter == bevy::image::ImageFilterMode::Nearest
+                    && sampler.min_filter == bevy::image::ImageFilterMode::Linear
+                    && sampler.address_mode_u == bevy::image::ImageAddressMode::ClampToEdge
+                    && sampler.address_mode_v == bevy::image::ImageAddressMode::ClampToEdge)
+    }) {
+        return Err(CatalogueArtError::PreparedTextureMismatch);
+    }
+    Ok(image)
+}
+
+#[allow(clippy::too_many_arguments)]
 fn refresh(
     theme: Option<Res<CatalogueArtTheme>>,
+    ordinary_face: Option<Res<CatalogueOrdinaryFaceSelection>>,
     item: Option<Res<ItemDatRoot>>,
     ui: Option<Res<UiElementDatRoot>>,
     atlas: Option<ResMut<UiElementAtlas>>,
@@ -1369,6 +1583,7 @@ fn refresh(
 ) {
     let sources = Sources {
         theme: theme.as_ref().and_then(|theme| theme.0),
+        ordinary_face: ordinary_face.as_ref().and_then(|face| face.0),
         item: item.as_ref().and_then(|root| root.0.clone()),
         ui: ui.as_ref().and_then(|root| root.0.clone()),
         atlas: atlas.is_some(),
@@ -1443,6 +1658,22 @@ fn refresh(
         entries.push((
             CatalogueArtKey::Glyph(glyph),
             preparation.frame(39542, glyph.binding(), &mut atlas, &ui, &mut images),
+        ));
+    }
+    let ordinary = state
+        .sources
+        .ordinary_face
+        .ok_or(CatalogueArtError::UnknownOrdinaryFace)
+        .and_then(|_| prepare_ordinary_texture(&dats, &mut atlas, &ui, &mut images));
+    for character in ' '..='~' {
+        let glyph =
+            CatalogueOrdinaryGlyph::from_char(character).expect("printable ASCII character");
+        entries.push((
+            CatalogueArtKey::OrdinaryGlyph(CatalogueOrdinaryFace::OctoberEnglish, glyph),
+            ordinary
+                .as_ref()
+                .map(|image| prepare_ordinary_cell(glyph, image.clone()))
+                .map_err(Clone::clone),
         ));
     }
     for (family, count) in [
@@ -1543,6 +1774,180 @@ mod tests {
         .init_resource::<Assets<Image>>()
         .add_plugins(CatalogueArtPlugins);
         app
+    }
+
+    #[test]
+    fn ordinary_ascii_cells_advances_and_explicit_face_do_not_alias_shape_glyphs() {
+        let spec: serde_json::Value = serde_json::from_str(include_str!(
+            "../../docs/catalogue-ordinary-font-observations.json"
+        ))
+        .unwrap();
+        let advances = spec["printable_ascii_advances"]["advance_by_code_point"]
+            .as_array()
+            .unwrap();
+        let fixture = Fixture::new();
+        let mut images = Assets::<Image>::default();
+        let image = images.add(Image::default());
+        let face = CatalogueOrdinaryFace::OctoberEnglish;
+        let mut art = CatalogueArt::default();
+        let token = art.claim_provider::<()>().unwrap();
+        let mut keys = std::collections::BTreeSet::new();
+        let mut entries = Vec::new();
+        for (index, character) in (' '..='~').enumerate() {
+            let glyph = CatalogueOrdinaryGlyph::from_char(character).unwrap();
+            assert_eq!(glyph.character(), character);
+            assert_eq!(glyph.index(), index);
+            assert_eq!(glyph.advance(), advances[index].as_u64().unwrap() as f32);
+            let key = CatalogueArtKey::OrdinaryGlyph(face, glyph);
+            assert!(keys.insert(key.binding()));
+            if let Ok(counter) = CatalogueGlyph::from_char(character) {
+                assert_ne!(key.binding(), CatalogueArtKey::Glyph(counter).binding());
+            }
+            let direct = prepare_ordinary_cell(glyph, image.clone());
+            let element = PreparedCatalogueElement::try_from_direct_quad(
+                direct.parts()[0].prepared.clone(),
+                direct.sampling(),
+                ByteSpaceUiBlend::Additive,
+                Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte),
+                &images,
+            )
+            .unwrap();
+            let part = &element.parts()[0];
+            assert_eq!(element.parts().len(), 1);
+            assert_eq!(part.prepared.rect, Rect::new(0.0, 0.0, 16.0, 16.0));
+            assert_eq!(part.prepared.loaded_colors, [[128; 4]; 4]);
+            assert_eq!(part.prepared.material, None);
+            assert_eq!(part.blend, ByteSpaceUiBlend::Additive);
+            assert_eq!(
+                part.alpha_test,
+                Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte)
+            );
+            let origin = Vec2::new((index % 64) as f32 * 16.0, (index / 64) as f32 * 16.0);
+            assert_eq!(part.prepared.uvs[0] * Vec2::new(1024.0, 2048.0), origin);
+            assert_eq!(
+                part.prepared.uvs[3] * Vec2::new(1024.0, 2048.0),
+                origin + Vec2::splat(16.0)
+            );
+            entries.push((key, Ok(element)));
+        }
+        art.publish(
+            &token,
+            CatalogueArtPublication::Ready {
+                source: fixture.open(),
+                theme: None,
+                entries,
+                command_icons: None,
+            },
+        )
+        .unwrap();
+        for character in ' '..='~' {
+            assert!(art.ordinary_glyph(Some(face), character).is_ok());
+        }
+        assert_eq!(
+            art.ordinary_glyph(None, 'A').unwrap_err(),
+            CatalogueArtError::UnknownOrdinaryFace
+        );
+        for character in ['\n', '\u{7f}', 'é', '９'] {
+            assert_eq!(
+                art.ordinary_glyph(Some(face), character).unwrap_err(),
+                CatalogueArtError::UnsupportedOrdinaryGlyph(character)
+            );
+        }
+        assert_eq!(
+            [
+                "Cure",
+                "Cure II",
+                "Magic Def. Bonus",
+                "Improves defense against magic spells."
+            ]
+            .iter()
+            .map(|s| s.chars().count())
+            .sum::<usize>(),
+            65
+        );
+        art.publish(
+            &token,
+            CatalogueArtPublication::Unavailable {
+                error: CatalogueArtError::MissingSource,
+                command_icons: None,
+            },
+        )
+        .unwrap();
+        assert_eq!(
+            art.ordinary_glyph(Some(face), 'A').unwrap_err(),
+            CatalogueArtError::MissingSource
+        );
+    }
+
+    #[test]
+    fn direct_preparation_requires_absent_metadata_and_valid_image_geometry() {
+        let mut images = Assets::<Image>::default();
+        let image = images.add(Image::default());
+        let prepare = |quad| {
+            PreparedCatalogueElement::try_from_direct_quad(
+                quad,
+                PreparedUiSampling::ClampNearestMagLinearMin,
+                ByteSpaceUiBlend::Additive,
+                Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte),
+                &images,
+            )
+        };
+        let authored = quad(image.clone(), 0.0);
+        assert_eq!(
+            prepare(authored.clone()).unwrap_err(),
+            CatalogueArtError::UnexpectedAuthoredMaterial
+        );
+        let mut direct = authored;
+        direct.material = None;
+        assert!(prepare(direct.clone()).is_ok());
+        direct.uvs[0].x = f32::NAN;
+        assert_eq!(
+            prepare(direct.clone()).unwrap_err(),
+            CatalogueArtError::InvalidGeometry
+        );
+        direct.uvs[0].x = 0.0;
+        direct.image = Handle::default();
+        assert_eq!(
+            prepare(direct).unwrap_err(),
+            CatalogueArtError::MissingPreparedImage
+        );
+    }
+
+    #[test]
+    fn ordinary_face_input_changes_generation_without_requiring_a_font_or_theme_default() {
+        let fixture = Fixture::new();
+        let mut app = app(fixture.open());
+        app.update();
+        let initial = app.world().resource::<CatalogueArt>().generation();
+        app.insert_resource(CatalogueOrdinaryFaceSelection(Some(
+            CatalogueOrdinaryFace::OctoberEnglish,
+        )));
+        app.update();
+        assert_eq!(
+            app.world().resource::<CatalogueArt>().generation(),
+            initial + 1
+        );
+        app.world_mut()
+            .remove_resource::<CatalogueOrdinaryFaceSelection>();
+        app.update();
+        assert_eq!(
+            app.world().resource::<CatalogueArt>().generation(),
+            initial + 2
+        );
+        assert!(app
+            .world()
+            .get_resource::<CatalogueOrdinaryFaceSelection>()
+            .is_none());
+        assert_eq!(
+            prepare_ordinary_texture(
+                &[(39542, vec![0])],
+                &mut UiElementAtlas::default(),
+                &UiElementDatRoot(None),
+                &mut Assets::<Image>::default()
+            )
+            .unwrap_err(),
+            CatalogueArtError::UnqualifiedResource(39542)
+        );
     }
 
     #[test]
@@ -2717,6 +3122,7 @@ mod tests {
         let components = &group.elements[key.1].components;
         assert_eq!(element.parts().len(), components.len());
         for (part, component) in element.parts().iter().zip(components) {
+            assert_eq!(part.alpha_test, None);
             let center = part.prepared.rect.center();
             let corners = [
                 part.prepared.rect.min,
@@ -2799,6 +3205,283 @@ mod tests {
                 })
             );
         }
+    }
+
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified October font"]
+    fn canonical_ordinary_ascii_has_one_qualified_image_and_independent_face_lifetime() {
+        let root = Arc::new(
+            DatRoot::open(std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"))
+                .unwrap()
+                .with_overlays(Vec::new()),
+        );
+        let face = CatalogueOrdinaryFace::OctoberEnglish;
+        let mut app = app(root.clone());
+        app.update();
+        assert_eq!(
+            app.world()
+                .resource::<CatalogueArt>()
+                .ordinary_glyph(Some(face), 'A')
+                .unwrap_err(),
+            CatalogueArtError::UnknownOrdinaryFace
+        );
+        assert!(app
+            .world()
+            .resource::<CatalogueArt>()
+            .caption(CatalogueCaption::WhiteMagic)
+            .is_ok());
+        app.insert_resource(CatalogueOrdinaryFaceSelection(Some(face)));
+        app.update();
+        let dats = read_ui_dats(&root);
+        let bytes = &dats.iter().find(|(file, _)| *file == 39542).unwrap().1;
+        let texture = find_texture(bytes, ORDINARY_TEXTURE).unwrap();
+        let mut image_handle = None;
+        for character in ' '..='~' {
+            let glyph = app
+                .world()
+                .resource::<CatalogueArt>()
+                .ordinary_glyph(Some(face), character)
+                .unwrap();
+            let identity = CatalogueOrdinaryGlyph::from_char(character).unwrap();
+            assert_eq!(glyph.advance, identity.advance());
+            assert_eq!(
+                glyph.element.sampling(),
+                PreparedUiSampling::ClampNearestMagLinearMin
+            );
+            assert_eq!(glyph.element.parts().len(), 1);
+            let part = &glyph.element.parts()[0];
+            assert_eq!(part.prepared.material, None);
+            assert_eq!(part.prepared.loaded_colors, [[128; 4]; 4]);
+            assert_eq!(part.prepared.rect, Rect::new(0.0, 0.0, 16.0, 16.0));
+            assert_eq!(part.prepared.rotation, Rot2::IDENTITY);
+            assert_eq!(part.blend, ByteSpaceUiBlend::Additive);
+            assert_eq!(
+                part.alpha_test,
+                Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte)
+            );
+            let origin = Vec2::new(
+                (identity.index() % 64) as f32 * 16.0,
+                (identity.index() / 64) as f32 * 16.0,
+            );
+            assert_eq!(part.prepared.uvs[0] * Vec2::new(1024.0, 2048.0), origin);
+            assert_eq!(
+                part.prepared.uvs[3] * Vec2::new(1024.0, 2048.0),
+                origin + Vec2::splat(16.0)
+            );
+            if let Some(previous) = &image_handle {
+                assert_eq!(previous, &part.prepared.image);
+            }
+            image_handle = Some(part.prepared.image.clone());
+            let image = app
+                .world()
+                .resource::<Assets<Image>>()
+                .get(&part.prepared.image)
+                .unwrap();
+            assert_eq!(image.size(), UVec2::new(1024, 2048));
+            assert_eq!(image.data.as_ref().unwrap(), &texture.rgba);
+            let bevy::image::ImageSampler::Descriptor(sampler) = &image.sampler else {
+                panic!("explicit sampler required");
+            };
+            assert_eq!(sampler.mag_filter, bevy::image::ImageFilterMode::Nearest);
+            assert_eq!(sampler.min_filter, bevy::image::ImageFilterMode::Linear);
+            assert_eq!(
+                sampler.address_mode_u,
+                bevy::image::ImageAddressMode::ClampToEdge
+            );
+            assert_eq!(
+                sampler.address_mode_v,
+                bevy::image::ImageAddressMode::ClampToEdge
+            );
+        }
+        let initial_image = image_handle.unwrap();
+        app.world_mut()
+            .resource_scope(|world, mut atlas: Mut<UiElementAtlas>| {
+                let mut images = world.resource_mut::<Assets<Image>>();
+                images
+                    .get_mut(&initial_image)
+                    .unwrap()
+                    .data
+                    .as_mut()
+                    .unwrap()[0] ^= 1;
+                assert_eq!(
+                    prepare_ordinary_texture(
+                        &dats,
+                        &mut atlas,
+                        &UiElementDatRoot(Some(root.clone())),
+                        &mut images
+                    )
+                    .unwrap_err(),
+                    CatalogueArtError::PreparedTextureMismatch
+                );
+                images
+                    .get_mut(&initial_image)
+                    .unwrap()
+                    .data
+                    .as_mut()
+                    .unwrap()[0] ^= 1;
+            });
+        app.world_mut().remove_resource::<CatalogueArtTheme>();
+        app.update();
+        assert!(app
+            .world()
+            .resource::<CatalogueArt>()
+            .ordinary_glyph(Some(face), 'A')
+            .is_ok());
+        app.world_mut()
+            .remove_resource::<CatalogueOrdinaryFaceSelection>();
+        app.update();
+        assert_eq!(
+            app.world()
+                .resource::<CatalogueArt>()
+                .ordinary_glyph(Some(face), 'A')
+                .unwrap_err(),
+            CatalogueArtError::UnknownOrdinaryFace
+        );
+        assert!(app
+            .world()
+            .resource::<CatalogueArt>()
+            .caption(CatalogueCaption::WhiteMagic)
+            .is_ok());
+        app.insert_resource(CatalogueOrdinaryFaceSelection(Some(face)));
+        let replacement = Arc::new(
+            DatRoot::open(std::env::var_os("FFXI_DAT_PATH").unwrap())
+                .unwrap()
+                .with_overlays(Vec::new()),
+        );
+        app.insert_resource(ItemDatRoot(Some(replacement.clone())))
+            .insert_resource(UiElementDatRoot(Some(replacement.clone())));
+        app.update();
+        let art = app.world().resource::<CatalogueArt>();
+        assert!(art.matches_sources(
+            &ItemDatRoot(Some(replacement.clone())),
+            &UiElementDatRoot(Some(replacement))
+        ));
+        assert!(!art.matches_sources(
+            &ItemDatRoot(Some(root.clone())),
+            &UiElementDatRoot(Some(root))
+        ));
+        assert_ne!(
+            art.ordinary_glyph(Some(face), 'A').unwrap().element.parts()[0]
+                .prepared
+                .image,
+            initial_image
+        );
+        app.world_mut().remove_resource::<UiElementDatRoot>();
+        app.update();
+        assert_eq!(
+            app.world()
+                .resource::<CatalogueArt>()
+                .ordinary_glyph(Some(face), 'A')
+                .unwrap_err(),
+            CatalogueArtError::MissingSource
+        );
+    }
+
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH and KULUU_FONT57_EVIDENCE_ROOT with sealed observation artifacts"]
+    fn canonical_ordinary_cells_and_advances_replay_all_65_observed_projections() {
+        let root = Arc::new(
+            DatRoot::open(std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"))
+                .unwrap()
+                .with_overlays(Vec::new()),
+        );
+        let evidence = PathBuf::from(
+            std::env::var_os("KULUU_FONT57_EVIDENCE_ROOT").expect("set KULUU_FONT57_EVIDENCE_ROOT"),
+        );
+        let spec: serde_json::Value = serde_json::from_str(include_str!(
+            "../../docs/catalogue-ordinary-font-observations.json"
+        ))
+        .unwrap();
+        let projection_bytes =
+            std::fs::read(evidence.join("artifacts/catalogue-ordinary-font-57/projection.json"))
+                .unwrap();
+        assert_eq!(
+            ffxi_dat::resource_sha256(&projection_bytes),
+            spec["evidence"]["artifacts/catalogue-ordinary-font-57/projection.json"]
+                .as_str()
+                .unwrap()
+        );
+        let runs: serde_json::Value = serde_json::from_slice(&projection_bytes).unwrap();
+        let mut app = app(root);
+        app.insert_resource(CatalogueOrdinaryFaceSelection(Some(
+            CatalogueOrdinaryFace::OctoberEnglish,
+        )));
+        app.update();
+        let art = app.world().resource::<CatalogueArt>();
+        let mut checked = 0;
+        for (run_index, run) in runs.as_array().unwrap().iter().enumerate() {
+            let text = run["text"].as_str().unwrap();
+            let first = run["range"][0].as_u64().unwrap() as usize;
+            let last = run["range"][1].as_u64().unwrap() as usize;
+            assert_eq!(last - first + 1, text.chars().count());
+            let bytes = std::fs::read(evidence.join(run["frame"].as_str().unwrap())).unwrap();
+            assert_eq!(
+                ffxi_dat::resource_sha256(&bytes),
+                run["sha256"].as_str().unwrap()
+            );
+            let log = std::str::from_utf8(&bytes).unwrap();
+            let lines: Vec<_> = log.lines().collect();
+            let mut pen = 0.0;
+            let mut first_origin = Vec2::ZERO;
+            for (index, character) in text.chars().enumerate() {
+                let marker = format!("#{} ", first + index);
+                let header = lines
+                    .iter()
+                    .position(|line| line.starts_with(&marker))
+                    .unwrap();
+                let vertices: Vec<_> = lines[header + 1..]
+                    .iter()
+                    .filter(|line| {
+                        line.trim_start().starts_with('v')
+                            && line
+                                .trim_start()
+                                .as_bytes()
+                                .get(1)
+                                .is_some_and(u8::is_ascii_digit)
+                    })
+                    .take(4)
+                    .map(|line| line.split_whitespace().collect::<Vec<_>>())
+                    .collect();
+                assert_eq!(vertices.len(), 4);
+                let origin = Vec2::new(
+                    vertices[0][1].parse().unwrap(),
+                    vertices[0][2].parse().unwrap(),
+                );
+                if index == 0 {
+                    first_origin = origin;
+                }
+                let glyph = art
+                    .ordinary_glyph(Some(CatalogueOrdinaryFace::OctoberEnglish), character)
+                    .unwrap();
+                let part = &glyph.element.parts()[0];
+                let corners = [
+                    Vec2::ZERO,
+                    Vec2::new(16.0, 0.0),
+                    Vec2::new(0.0, 16.0),
+                    Vec2::splat(16.0),
+                ];
+                for (corner, vertex) in vertices.iter().enumerate() {
+                    let xy = Vec2::new(vertex[1].parse().unwrap(), vertex[2].parse().unwrap());
+                    assert_eq!(xy, first_origin + Vec2::new(pen, 0.0) + corners[corner]);
+                    let uv = Vec2::new(vertex[5].parse().unwrap(), vertex[6].parse().unwrap());
+                    let extent = Vec2::new(1024.0, 2048.0);
+                    assert_eq!((uv * extent).round(), part.prepared.uvs[corner] * extent);
+                    let tint = u32::from_str_radix(vertex[8], 16).unwrap();
+                    assert_eq!(
+                        tint,
+                        match run_index {
+                            0 | 2 => 0x80803040,
+                            1 => 0x80404040,
+                            3 => 0x80808080,
+                            _ => panic!("unrecorded run"),
+                        }
+                    );
+                }
+                pen += glyph.advance;
+                checked += 1;
+            }
+        }
+        assert_eq!(checked, 65);
     }
 
     #[test]

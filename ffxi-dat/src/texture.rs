@@ -218,7 +218,9 @@ pub fn decode_texture(body: &[u8]) -> std::result::Result<DecodedTexture, Textur
     }
 }
 
-fn decode_imginfo_a1(body: &[u8]) -> std::result::Result<DecodedTexture, TextureError> {
+fn parse_imginfo_a1_header(
+    body: &[u8],
+) -> std::result::Result<(u32, u32, TexFormat), TextureError> {
     if body.len() < imginfo::HEADER_SIZE {
         return Err(TextureError::Truncated {
             offset: 0,
@@ -247,6 +249,44 @@ fn decode_imginfo_a1(body: &[u8]) -> std::result::Result<DecodedTexture, Texture
 
     let magic = &body[imginfo::MAGIC_OFF..imginfo::MAGIC_END];
     let fmt = TexFormat::from_magic(magic).ok_or(TextureError::NoMagic)?;
+    Ok((width, height, fmt))
+}
+
+/// Borrowed level-zero DXT3 data from an existing supported texture header.
+/// Other formats are rejected; trailing mip levels or chunk padding are excluded.
+#[derive(Debug)]
+pub struct EncodedDxt3Level0<'a> {
+    pub width: u32,
+    pub height: u32,
+    pub bytes: &'a [u8],
+}
+
+pub fn encoded_dxt3_level0(
+    body: &[u8],
+) -> std::result::Result<EncodedDxt3Level0<'_>, TextureError> {
+    if body.first() != Some(&imginfo::FLG_DXT) {
+        return Err(TextureError::NoMagic);
+    }
+    let (width, height, format) = parse_imginfo_a1_header(body)?;
+    if format != TexFormat::Dxt3 {
+        return Err(TextureError::NoMagic);
+    }
+    let layout = dxt_layout(width, height, 16)?;
+    let pixels = &body[imginfo::HEADER_SIZE..];
+    let bytes = pixels.get(..layout.needed).ok_or(TextureError::Truncated {
+        offset: 0,
+        needed: layout.needed,
+        available: pixels.len(),
+    })?;
+    Ok(EncodedDxt3Level0 {
+        width,
+        height,
+        bytes,
+    })
+}
+
+fn decode_imginfo_a1(body: &[u8]) -> std::result::Result<DecodedTexture, TextureError> {
+    let (width, height, fmt) = parse_imginfo_a1_header(body)?;
     let pixel_off = imginfo::HEADER_SIZE;
     let pixels = &body[pixel_off..];
     let rgba = match fmt {
@@ -397,6 +437,38 @@ fn decode_color_block(block: &[u8; 8], out: &mut [u8; 64], punchthrough_alpha: b
     }
 }
 
+struct DxtLayout {
+    blocks_x: usize,
+    blocks_y: usize,
+    needed: usize,
+    rgba_len: usize,
+}
+
+fn dxt_layout(
+    width: u32,
+    height: u32,
+    block_size: usize,
+) -> std::result::Result<DxtLayout, TextureError> {
+    if width == 0 || height == 0 || !width.is_multiple_of(4) || !height.is_multiple_of(4) {
+        return Err(TextureError::BadDimensions { width, height });
+    }
+    let (w, h) = (width as usize, height as usize);
+    let overflow = || TextureError::SizeOverflow { width, height };
+    let total_pixels = w.checked_mul(h).ok_or_else(overflow)?;
+    let rgba_len = total_pixels.checked_mul(4).ok_or_else(overflow)?;
+    let (blocks_x, blocks_y) = (w / 4, h / 4);
+    let needed = blocks_x
+        .checked_mul(blocks_y)
+        .and_then(|blocks| blocks.checked_mul(block_size))
+        .ok_or_else(overflow)?;
+    Ok(DxtLayout {
+        blocks_x,
+        blocks_y,
+        needed,
+        rgba_len,
+    })
+}
+
 fn decode_dxt_common(
     blocks: &[u8],
     width: u32,
@@ -404,16 +476,13 @@ fn decode_dxt_common(
     block_size: usize,
     mut block_decode: impl FnMut(&[u8], &mut [u8; 64]),
 ) -> std::result::Result<Vec<u8>, TextureError> {
-    if width == 0 || height == 0 || !width.is_multiple_of(4) || !height.is_multiple_of(4) {
-        return Err(TextureError::BadDimensions { width, height });
-    }
-    let (w, h) = (width as usize, height as usize);
-    let total_pixels = w
-        .checked_mul(h)
-        .ok_or(TextureError::SizeOverflow { width, height })?;
-    let blocks_x = w / 4;
-    let blocks_y = h / 4;
-    let needed = blocks_x * blocks_y * block_size;
+    let layout = dxt_layout(width, height, block_size)?;
+    let (w, blocks_x, blocks_y, needed) = (
+        width as usize,
+        layout.blocks_x,
+        layout.blocks_y,
+        layout.needed,
+    );
     if blocks.len() < needed {
         return Err(TextureError::Truncated {
             offset: 0,
@@ -422,7 +491,7 @@ fn decode_dxt_common(
         });
     }
 
-    let mut rgba = vec![0u8; total_pixels * 4];
+    let mut rgba = vec![0u8; layout.rgba_len];
     let mut block = [0u8; 64];
     for by in 0..blocks_y {
         for bx in 0..blocks_x {
@@ -1009,6 +1078,86 @@ pub(crate) mod tests {
         assert_eq!(dec.format_tag, TexFormat::Dxt1);
 
         assert_eq!(&dec.rgba[0..4], &[255, 0, 0, 255]);
+    }
+
+    #[test]
+    fn encoded_dxt3_level_zero_reuses_header_and_checked_payload_bounds() {
+        use imginfo::*;
+        let mut body = vec![0; HEADER_SIZE];
+        body[0] = FLG_DXT;
+        body[WIDTH_OFF..HEIGHT_OFF].copy_from_slice(&4i32.to_le_bytes());
+        body[HEIGHT_OFF..DIMS_END].copy_from_slice(&4i32.to_le_bytes());
+        body[MAGIC_OFF..MAGIC_END].copy_from_slice(b"3TXD");
+        assert!(matches!(
+            encoded_dxt3_level0(&body),
+            Err(TextureError::Truncated { .. })
+        ));
+        body.extend_from_slice(&[7; 16]);
+        body.extend_from_slice(&[9; 12]);
+        let payload = encoded_dxt3_level0(&body).unwrap();
+        assert_eq!((payload.width, payload.height), (4, 4));
+        assert_eq!(payload.bytes, &[7; 16]);
+        assert_eq!(
+            decode_texture(&body).unwrap().rgba,
+            decode_dxt3_blocks(payload.bytes, 4, 4).unwrap()
+        );
+        body[MAGIC_OFF..MAGIC_END].copy_from_slice(b"1TXD");
+        assert!(matches!(
+            encoded_dxt3_level0(&body),
+            Err(TextureError::NoMagic)
+        ));
+        body[0] = FLG_PALETTE;
+        assert!(matches!(
+            encoded_dxt3_level0(&body),
+            Err(TextureError::NoMagic)
+        ));
+        assert!(matches!(
+            encoded_dxt3_level0(&[FLG_DXT; 4]),
+            Err(TextureError::Truncated { .. })
+        ));
+        assert!(matches!(
+            dxt_layout(u32::MAX - 3, u32::MAX - 3, 16),
+            Err(TextureError::SizeOverflow { .. })
+        ));
+        assert!(matches!(
+            dxt_layout(3, 4, 16),
+            Err(TextureError::BadDimensions { .. })
+        ));
+    }
+
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified October English menu file"]
+    fn canonical_ordinary_font_encoded_payload_matches_qualified_source() {
+        let root = crate::archive::DatRoot::open(
+            std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"),
+        )
+        .unwrap()
+        .with_overlays(Vec::new());
+        let bytes = std::fs::read(root.resolve(39542).unwrap().path_under(&root)).unwrap();
+        assert_eq!(
+            crate::resource_sha256(&bytes),
+            "04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d"
+        );
+        let mut chunks = crate::chunk::walk(&bytes).flatten().filter(|chunk| {
+            chunk.kind == crate::ui_element::TEXTURE_KIND
+                && extract_texture_tokens(chunk.data)
+                    .is_some_and(|(namespace, local)| namespace == "font" && local == "moji")
+        });
+        let chunk = chunks.next().unwrap();
+        assert!(chunks.next().is_none());
+        let payload = encoded_dxt3_level0(chunk.data).unwrap();
+        assert_eq!(
+            (payload.width, payload.height, payload.bytes.len()),
+            (1024, 2048, 1024 * 2048)
+        );
+        assert_eq!(
+            crate::resource_sha256(payload.bytes),
+            "a0ea6385b3bb44c37c6a2de9b03017f9d6feaaee21f423f85a748eb190cef4ab"
+        );
+        assert_eq!(
+            decode_texture(chunk.data).unwrap().rgba,
+            decode_dxt3_blocks(payload.bytes, payload.width, payload.height).unwrap()
+        );
     }
 
     #[test]

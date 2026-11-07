@@ -1,0 +1,212 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.62",
+  "status": "verified_passive_ordinary_glyph_preparation",
+  "scope": "Passive ordinary English catalogue glyph preparation through the existing art and atlas owners. No native consumer, presenter, help/text replacement, shader, layout or input change.",
+  "source": {
+    "ffxi-dat/src/texture.rs": "aa0ee54d556889c52fc9318a478ff0ebcaf7390b471df63c6e43300a630f64a7",
+    "kuluu-render/src/catalogue_art.rs": "d6225cddc985e3bb15cd76db99b15af2521c70438447e23ecc03c7074c60ca13",
+    "kuluu-render/src/ui_element_atlas/prepared/context.rs": "bfdbf08ce20752b6b848e054f8176b8e84e126acd0f459e31e777d20f804c75a"
+  },
+  "specifications": {
+    "docs/catalogue-ordinary-font-observations.json": "fcabcf1e4dea6a35cd5da7131d5c26b6066b697a80353db562619a4cd361700c",
+    "docs/catalogue-counter-art-prepared-verification.json": "dcf97627c9b1b4f733210945526868ddedb6923bdea864cc259de3ac9c8c76f2",
+    "docs/direct-ui-material-verification.json": "da80c356cf728dfe79730b0459469a34086b2be4d8c2b7dc9f6298e99617fdc3",
+    "docs/byte-space-alpha-test-verification.json": "b4d1c134138094d458b38771c17a5a5242f7ad3daf9ee4f445ee4bec6cb790a5"
+  },
+  "authority": {
+    "observation": "Accepted 57 semantic specification, including 95 ASCII advances and sealed live binding to 39542. Implementation uses the recorded contract; no new raw binary research.",
+    "identity_clarification": "Root approved exact full DAT identity plus exactly one eligible exact named chunk, accepted level-zero payload SHA/FNV and DXT3 dimensions. No invented reference chunk or decoded digest. Expected decoded identity is computed with the existing qualified decoder.",
+    "supported_face": "Only explicitly selected OctoberEnglish. Absence means unknown, not default registry policy."
+  },
+  "contract": {
+    "api": [
+      "CatalogueOrdinaryFace::OctoberEnglish",
+      "CatalogueOrdinaryFaceSelection(Option<CatalogueOrdinaryFace>)",
+      "CatalogueOrdinaryGlyph::from_char/character/index/advance",
+      "CatalogueArtKey::OrdinaryGlyph(face,glyph)",
+      "CatalogueArt::ordinary_glyph(Option<face>,character)",
+      "PreparedCatalogueElement::try_from_direct_quad",
+      "UiElementAtlas::ensure_prepared_texture_with_source",
+      "ffxi_dat::texture::encoded_dxt3_level0"
+    ],
+    "ownership": "Reuse exclusive CatalogueArtPlugin publication token and ordered CatalogueArtSet. Shared UiElementAtlas remains the sole prepared image cache. No parallel font registry or renderer owner.",
+    "identity": "Distinct typed ordinary glyph publication keys cannot alias counter shape glyphs or body/caption frames.",
+    "face_lifecycle": "Optional face input joins provider source identity. Face omission publishes ordinary unavailability while preserving existing shape art. Source Arc replacement/loss follows existing coherent UI/item source lifecycle and generations.",
+    "characters": "All 95 printable ASCII characters, U+0020..U+007E. Unsupported controls and non-ASCII remain explicit errors.",
+    "geometry": "Each glyph including space retains a full 16x16 local quad. Cell index = character - 32, with 64 cells per row. UVs address the full 1024x2048 texture. Proportional advance uses the recorded 95-entry table and is independent from cell width.",
+    "material": "Direct cells have None authored material, neutral 128 RGBA corners, semantic Additive and Some(GreaterZeroRoundedByte). No shape-loader color adjustment or fictitious shape tuple. Existing parsed shape parts retain alpha_test None.",
+    "sampling": "Nearest magnification and linear minification follow 57. ClampNearestMagLinearMin names an explicit host clamp-address choice; remaining defaults and level-zero-only image upload do not establish original address/mip behavior. Counter Repeat policy remains separate.",
+    "source_qualification": {
+      "file_id": 39542,
+      "DAT_sha256": "04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d",
+      "exact_texture": "font    moji",
+      "dimensions": [
+        1024,
+        2048
+      ],
+      "format": "DXT3",
+      "level0_sha256": "a0ea6385b3bb44c37c6a2de9b03017f9d6feaaee21f423f85a748eb190cef4ab",
+      "level0_fnv1a64": "7d9fc1e8a2b894d2",
+      "uniqueness": "Exactly one eligible exact namespace font and local name moji texture chunk.",
+      "prepared_identity": "Actual prepared image must match computed qualified decoded pixels, dimensions, Rgba8Unorm format and selected sampler. Foreign cached pixels or sampler cannot pass."
+    },
+    "performance": "Qualify source/payload/decoded image once per face/source refresh. Construct 95 cheap cell views sharing one full-texture Handle; no per-glyph hash or upload.",
+    "alternate_provider": "Public direct quad construction validates image/geometry and requires absent authored metadata, with explicit semantic blend, optional alpha-test and sampling. Existing alternate publication authority remains unchanged.",
+    "decoder_boundary": "Encoded DXT3 level-zero helper keeps binary offsets inside ffxi-dat. Header and checked DXT length validation are shared with existing decode paths. Trailing mip/padding excluded, unsupported formats rejected; valid decoder output unchanged.",
+    "consumer_boundary": "Future consumer owns strings, placement, tint, clipping, half-pixel conversion and actual-render acceptance. This provider chooses none of those.",
+    "source_absence": "An absent root defers after source synchronization without caching a lookup failure. Missing resources under a present source retain cached failure until source Arc replacement."
+  },
+  "verification": {
+    "executed_by": "Root owns Cargo, canonical assets, strict lint and any GPU/native checks. Source actor ran scoped rustfmt, static review and JSON validation only.",
+    "checks": [
+      {
+        "name": "ffxi-dat texture tests",
+        "status": "passed",
+        "passed": 25,
+        "failed": 0,
+        "ignored": 1,
+        "log": {
+          "path": "/tmp/kuluu-drive/ordinary62-cp2-cpu.log",
+          "sha256": "72eb750d134a028f23af025e5d80af0e6437779e370b776ec6d3310ca0970534"
+        }
+      },
+      {
+        "name": "Shared prepared atlas tests",
+        "status": "passed",
+        "passed": 30,
+        "failed": 0,
+        "ignored": 2,
+        "log": {
+          "path": "/tmp/kuluu-drive/ordinary62-cp2-cpu.log",
+          "sha256": "72eb750d134a028f23af025e5d80af0e6437779e370b776ec6d3310ca0970534"
+        }
+      },
+      {
+        "name": "Catalogue art and preserved consumers",
+        "status": "passed",
+        "passed": 58,
+        "failed": 0,
+        "ignored": 9,
+        "log": {
+          "path": "/tmp/kuluu-drive/ordinary62-cp2-cpu.log",
+          "sha256": "72eb750d134a028f23af025e5d80af0e6437779e370b776ec6d3310ca0970534"
+        }
+      },
+      {
+        "name": "Explicit canonical 95cells/payload/source/face/cache tests",
+        "status": "passed",
+        "log": {
+          "path": "/tmp/kuluu-drive/ordinary62-cp2-canonical.log",
+          "sha256": "2765934bab54b92f692d1099b5ace66e589e5c0b4b311ab41e6c06da09c262ee"
+        },
+        "result": "Seven explicit canonical checks passed: payload, 95 cells/one image/lifetime, 65 projection replay, prior catalogue full art, body components, numeric and vitals."
+      },
+      {
+        "name": "65 observed projection replay",
+        "status": "passed",
+        "requirements": "FFXI_DAT_PATH=qualified October install; KULUU_FONT57_EVIDENCE_ROOT=/Users/jon/src/kuluu for sealed ignored observation artifacts.",
+        "glyph_draws": 65,
+        "log": {
+          "path": "/tmp/kuluu-drive/ordinary62-cp2-canonical.log",
+          "sha256": "2765934bab54b92f692d1099b5ace66e589e5c0b4b311ab41e6c06da09c262ee"
+        }
+      },
+      {
+        "name": "Strict affected production Clippy",
+        "status": "passed",
+        "packages": [
+          "ffxi-dat",
+          "kuluu-render",
+          "kuluu"
+        ],
+        "features": [
+          "native-window"
+        ],
+        "targets": "production libraries",
+        "strictness": "-D warnings",
+        "duration_seconds": 28.75,
+        "log": {
+          "path": "/tmp/kuluu-drive/ordinary62-cp2-production-clippy.log",
+          "sha256": "a8d757e5bb7ccb10694499845ea17cd6b3ac91591afb983aa55d61d31b9a2dd9"
+        }
+      }
+    ],
+    "new_tests": [
+      "texture::tests::encoded_dxt3_level_zero_reuses_header_and_checked_payload_bounds",
+      "texture::tests::canonical_ordinary_font_encoded_payload_matches_qualified_source",
+      "ui_element_atlas::prepared::context::tests::explicit_full_texture_reuses_source_sampling_and_arc_scoped_cache_without_fallback",
+      "catalogue_art::tests::ordinary_ascii_cells_advances_and_explicit_face_do_not_alias_shape_glyphs",
+      "catalogue_art::tests::direct_preparation_requires_absent_metadata_and_valid_image_geometry",
+      "catalogue_art::tests::ordinary_face_input_changes_generation_without_requiring_a_font_or_theme_default",
+      "catalogue_art::tests::canonical_ordinary_ascii_has_one_qualified_image_and_independent_face_lifetime",
+      "catalogue_art::tests::canonical_ordinary_cells_and_advances_replay_all_65_observed_projections"
+    ],
+    "preserved_tests": "Existing complete 40/54 body/caption art, 56 counter glyphs, 61 material absence rejection and corrected Mighty 528/frame 66/one part versus Wasp 16/frame 593/two parts remain in place.",
+    "comment_review": "Root and independent source review passed. Own comments distinguish source qualification, direct semantic metadata, cache ownership and host address policy.",
+    "source_formatting": "rustfmt --edition 2021 on three owned source files only.",
+    "json_parse": "passed",
+    "precheck_corrections": [
+      "Root review found the new full-texture helper cached None when the root itself was absent. It now returns before insertion; omission regression requires an empty cache."
+    ],
+    "canonical_summary": {
+      "executions": 7,
+      "passed": 7,
+      "failed": 0,
+      "ignored": 0,
+      "log": {
+        "path": "/tmp/kuluu-drive/ordinary62-cp2-canonical.log",
+        "sha256": "2765934bab54b92f692d1099b5ace66e589e5c0b4b311ab41e6c06da09c262ee"
+      },
+      "asset_environment": "Explicit qualified October FFXI_DAT_PATH; theme14. Sealed 65 draw artifacts supplied through KULUU_FONT57_EVIDENCE_ROOT."
+    },
+    "logs": {
+      "cp2-cpu": {
+        "path": "/tmp/kuluu-drive/ordinary62-cp2-cpu.log",
+        "sha256": "72eb750d134a028f23af025e5d80af0e6437779e370b776ec6d3310ca0970534"
+      },
+      "cp2-canonical": {
+        "path": "/tmp/kuluu-drive/ordinary62-cp2-canonical.log",
+        "sha256": "2765934bab54b92f692d1099b5ace66e589e5c0b4b311ab41e6c06da09c262ee"
+      },
+      "cp2-production-clippy": {
+        "path": "/tmp/kuluu-drive/ordinary62-cp2-production-clippy.log",
+        "sha256": "a8d757e5bb7ccb10694499845ea17cd6b3ac91591afb983aa55d61d31b9a2dd9"
+      },
+      "cp1-cpu": {
+        "path": "/tmp/kuluu-drive/ordinary62-cp1-cpu.log",
+        "sha256": "0fdc67d0bad338700ddcdc48528306b60d8450ff28b3aa137afe9c496405b9b5"
+      }
+    },
+    "failed_history": {
+      "checkpoint": {
+        "path": "artifacts/catalogue-ui-20261107/ordinary62-checkpoint-1.json",
+        "sha256": "2ad4fd3739614d6312c7528886deb230c70beceecf0cafab32cb2181167e7f7d"
+      },
+      "log": {
+        "path": "/tmp/kuluu-drive/ordinary62-cp1-cpu.log",
+        "sha256": "0fdc67d0bad338700ddcdc48528306b60d8450ff28b3aa137afe9c496405b9b5"
+      },
+      "result": "ffxi-dat texture 25 passed/1 ignored. Renderer test compilation failed because the private snapshot omitted the published JSON include_str fixture. No renderer tests ran in that CP1 batch.",
+      "correction": "CP2 includes the exact published JSON test dependency and the independently reviewed absent-root early-return correction. No failure was recast as an asset or GPU defect."
+    }
+  },
+  "limits": [
+    "CP2 CPU, seven explicit canonical checks including 95 cells and 65 draw projections, and strict affected production Clippy passed. No GPU or native consumer ran for 62.",
+    "No native ordinary-font rendering or complete pixel/compositing acceptance.",
+    "All 95 advances are asset-qualified; only 65 retained draw projections support the fixture subset.",
+    "Non-ASCII, other locales, registry defaults, unavailable-font runtime behavior, general row color policy and long scrolling hints remain unqualified.",
+    "No new gameplay policy, renderer/shader, timing, transport or retail-service claim."
+  ],
+  "checkpoint": {
+    "path": "artifacts/catalogue-ui-20261107/ordinary62-checkpoint-2.json",
+    "sha256": "44440901d6d60c17d56817d9badffe659b95864e6e0719e70b98a77960924f1f",
+    "file_count": 674,
+    "committed_base": "e1a0ff520a067feda4f1d9abc89ca728d82bdfd7",
+    "private_git_base": "9bda1165e383f6e31e27aa88f464d92262a66c74",
+    "published_json_dependency": {
+      "path": "docs/catalogue-ordinary-font-observations.json",
+      "sha256": "fcabcf1e4dea6a35cd5da7131d5c26b6066b697a80353db562619a4cd361700c"
+    }
+  }
+}

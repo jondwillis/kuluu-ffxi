@@ -13,18 +13,30 @@ pub enum PreparedUiSampling {
     BoundedLinearClamp,
     /// Only U/V and mag/min are qualified here; remaining sampler fields use Bevy defaults.
     RepeatNearestMagLinearMin,
+    /// Mag/min follow the observed direct font draw; clamp addressing is a host choice.
+    ClampNearestMagLinearMin,
 }
 impl PreparedUiSampling {
     pub fn image_sampler(self) -> ImageSampler {
         match self {
             Self::BoundedLinearClamp => ImageSampler::linear(),
-            Self::RepeatNearestMagLinearMin => ImageSampler::Descriptor(ImageSamplerDescriptor {
-                address_mode_u: ImageAddressMode::Repeat,
-                address_mode_v: ImageAddressMode::Repeat,
-                mag_filter: ImageFilterMode::Nearest,
-                min_filter: ImageFilterMode::Linear,
-                ..Default::default()
-            }),
+            Self::RepeatNearestMagLinearMin | Self::ClampNearestMagLinearMin => {
+                ImageSampler::Descriptor(ImageSamplerDescriptor {
+                    address_mode_u: if self == Self::RepeatNearestMagLinearMin {
+                        ImageAddressMode::Repeat
+                    } else {
+                        ImageAddressMode::ClampToEdge
+                    },
+                    address_mode_v: if self == Self::RepeatNearestMagLinearMin {
+                        ImageAddressMode::Repeat
+                    } else {
+                        ImageAddressMode::ClampToEdge
+                    },
+                    mag_filter: ImageFilterMode::Nearest,
+                    min_filter: ImageFilterMode::Linear,
+                    ..Default::default()
+                })
+            }
         }
     }
 }
@@ -55,6 +67,46 @@ pub struct PreparedUiElement {
 }
 
 impl UiElementAtlas {
+    /// Returns the full image from one explicit resource without registering a legacy texture fallback.
+    /// The caller qualifies resource content. Source Arc replacement clears shared prepared caches.
+    pub fn ensure_prepared_texture_with_source(
+        &mut self,
+        selected: &PreparedUiTextureSource,
+        sampling: PreparedUiSampling,
+        root: &UiElementDatRoot,
+        images: &mut Assets<Image>,
+    ) -> Option<Handle<Image>> {
+        self.sync_source(root);
+        let source = root.0.as_ref()?;
+        let context = PreparedUiContext {
+            supplemental_texture: Some(selected.clone()),
+            sampling,
+        };
+        let key = (context, selected.name.clone());
+        if let Some(cached) = self.prepared_context_textures.get(&key) {
+            return cached.clone();
+        }
+        let result = (|| {
+            let bytes = self.load_prepared_file(selected.file_id, source)?;
+            let texture = find_texture(&bytes, &selected.name)?;
+            let mut image = Image::new(
+                Extent3d {
+                    width: texture.width,
+                    height: texture.height,
+                    depth_or_array_layers: 1,
+                },
+                TextureDimension::D2,
+                texture.rgba,
+                TextureFormat::Rgba8Unorm,
+                RenderAssetUsages::default(),
+            );
+            image.sampler = sampling.image_sampler();
+            Some(images.add(image))
+        })();
+        self.prepared_context_textures.insert(key, result.clone());
+        result
+    }
+
     /// Explicit context never adds its texture source to legacy or ordinary prepared lookups.
     /// Replace the root Arc after resource changes. The same Arc retains cached results, including failures.
     pub fn ensure_prepared_element_with_context(
@@ -314,7 +366,10 @@ fn context_uvs(
     flip: u8,
     sampling: PreparedUiSampling,
 ) -> Option<[Vec2; 4]> {
-    if sampling == PreparedUiSampling::BoundedLinearClamp {
+    if matches!(
+        sampling,
+        PreparedUiSampling::BoundedLinearClamp | PreparedUiSampling::ClampNearestMagLinearMin
+    ) {
         return source_uvs(size, rect, flip);
     }
     if size.x == 0 || size.y == 0 || flip > 3 {
@@ -495,6 +550,88 @@ mod tests {
         assert!(context_uvs(UVec2::ZERO, [0, 0, 1, 1], 0, repeat).is_none());
         assert!(context_uvs(UVec2::splat(128), [0, 0, 1, 1], 4, repeat).is_none());
     }
+    #[test]
+    fn explicit_full_texture_reuses_source_sampling_and_arc_scoped_cache_without_fallback() {
+        let fixture = Fixture::new();
+        let root = fixture.root();
+        let mut atlas = UiElementAtlas::default();
+        let mut images = Assets::<Image>::default();
+        let legacy = atlas
+            .ensure_prepared_element(GROUP, 1, &root, &mut images)
+            .unwrap();
+        let selected = PreparedUiTextureSource {
+            file_id: 14,
+            name: THEME.into(),
+        };
+        let sampling = PreparedUiSampling::ClampNearestMagLinearMin;
+        let image = atlas
+            .ensure_prepared_texture_with_source(&selected, sampling, &root, &mut images)
+            .unwrap();
+        assert_ne!(image, legacy[0].image);
+        assert_eq!(images.get(&image).unwrap().size(), UVec2::splat(128));
+        assert_eq!(
+            atlas.ensure_prepared_texture_with_source(&selected, sampling, &root, &mut images),
+            Some(image.clone())
+        );
+        let repeat = atlas
+            .ensure_prepared_texture_with_source(
+                &selected,
+                PreparedUiSampling::RepeatNearestMagLinearMin,
+                &root,
+                &mut images,
+            )
+            .unwrap();
+        assert_ne!(repeat, image);
+        let alternate = atlas
+            .ensure_prepared_texture_with_source(
+                &PreparedUiTextureSource {
+                    file_id: 15,
+                    name: THEME.into(),
+                },
+                sampling,
+                &root,
+                &mut images,
+            )
+            .unwrap();
+        assert_ne!(alternate, image);
+        assert_ne!(
+            images.get(&alternate).unwrap().data,
+            images.get(&image).unwrap().data
+        );
+        let ImageSampler::Descriptor(sampler) = &images.get(&image).unwrap().sampler else {
+            panic!("explicit sampler required");
+        };
+        assert_eq!(sampler.address_mode_u, ImageAddressMode::ClampToEdge);
+        assert_eq!(sampler.address_mode_v, ImageAddressMode::ClampToEdge);
+        assert_eq!(sampler.mag_filter, ImageFilterMode::Nearest);
+        assert_eq!(sampler.min_filter, ImageFilterMode::Linear);
+        assert!(context_uvs(UVec2::splat(128), [0, 0, 112, 138], 0, sampling).is_none());
+        let missing = PreparedUiTextureSource {
+            file_id: 16,
+            name: THEME.into(),
+        };
+        assert!(atlas
+            .ensure_prepared_texture_with_source(&missing, sampling, &root, &mut images)
+            .is_none());
+        fixture.write(16, &texture(THEME, 120));
+        assert!(atlas
+            .ensure_prepared_texture_with_source(&missing, sampling, &root, &mut images)
+            .is_none());
+        let replacement = fixture.root();
+        assert!(atlas
+            .ensure_prepared_texture_with_source(&missing, sampling, &replacement, &mut images)
+            .is_some());
+        assert!(atlas
+            .ensure_prepared_texture_with_source(
+                &selected,
+                sampling,
+                &UiElementDatRoot(None),
+                &mut images
+            )
+            .is_none());
+        assert!(atlas.prepared_context_textures.is_empty());
+    }
+
     #[test]
     fn supplemental_identity_sampling_and_full_sheet_handles_do_not_poison_legacy_caches() {
         let fixture = Fixture::new();
