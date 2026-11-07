@@ -629,6 +629,9 @@
     "settings": "October baseline, Readability WHM11, 1280x720, no target, 36 effective getters. Isolated USER, settings, cache and registry.",
     "magic": "Measured panel [128,512,240,632), abutting Commands at x128. This supersedes the screenshot estimate x130. Body, eight edge/corner draws, then fourteen shadow parts. Resting caption x149, first y517, stride 16.",
     "abilities": "Panel [16,542,128,632). Body, eight edge/corner draws, then ten shadows. Resting caption x32, first y548, stride 16. Pet Command draws before Mount despite appearing below it. Frame 20 overlays the pane after all captions. All twelve authored components match corner positions and UVs. Nine use source-alpha-over and three use source-alpha reverse subtraction.",
+    "body_style": "Both sampled focus rows use Highlighted (menu/win00 template 9, component 0) on the active Magic and Abilities child. Packed ARGB corners in TL, TR, BL, BR order are 61313141, 61313141, C0616180, C0616180. The retained Commands parent behind Magic uses Standard (template 0): 31414141, 31414141, 91808080, 91808080. Match the active theme texture separately. Palette equality alone does not distinguish physical banks or themes.",
+    "body_projection": "artifacts/quick-commands-32-category-art/body-projection.json",
+    "body_projection_sha256": "ef081b48c6a32bcb37bc983e54226d99b342b3dbf3cf9c25b2b1fcff0c43f599",
     "focus": "Moving focus from first to second moves the newly selected caption one pixel up and left, and restores the prior caption. Exact frame membership and UVs required; compare position within two logical pixels.",
     "part_projection": "matched.json records observed corner positions, packed tints, UVs, clip, alpha-test, blend op, texture dimensions and sampling per matched caption and frame 20. The two candidate comwin banks have equivalent authored components for these frames. Physical bank identity is undetermined.",
     "sha256": {
