@@ -1,0 +1,47 @@
+{
+  "bead": "kuluu-next-zdd.29.42",
+  "status": "accepted_qualified_backend_extension_only",
+  "specification": {
+    "commit": "ab12cc6",
+    "path": "docs/catalogue-icon-selector2-observations.json",
+    "sha256": "b0fd648f85dc111daf6cc4d46ee20cf47c57bcc7ee1ef008e5bc6d0de4a9f6db"
+  },
+  "contract": {
+    "variant": "ByteSpaceUiBlend::SourceAlphaReplace",
+    "source_factor": "SrcAlpha",
+    "destination_factor": "Zero",
+    "operation": "Add",
+    "rgb": "S * As",
+    "alpha": "As * As",
+    "zero_alpha": "Writes zero to all native enabled channels, never an Over no-op.",
+    "write_mask": "ALL unchanged native policy; reference per-draw mask unqualified."
+  },
+  "source": {
+    "kuluu-render/src/byte_space_ui.rs": "a314cb1805d89b95ca8847d0812a89d9945157e04e96ac9a9abbf1bc9e8a74a9",
+    "kuluu-render/src/byte_space_ui/metal_oracle.rs": "179a2acdbcc153789e1aef1445d998ea9c9acab7dd90189ee8053551e82a1ab3",
+    "kuluu-render/src/byte_space_ui/bevy_phase_oracle.rs": "29705e0058ffcdeea263e676d3b6ea45327993fab0d312e80008bcc9b12848be"
+  },
+  "checkpoints": {
+    "artifacts/ui-source-alpha-replace-20261106/checkpoint-1.json": "69f862713b86cf3750efddcc78a480c28bbb81b2e96a7846e219894cdcf60348",
+    "artifacts/ui-source-alpha-replace-20261106/checkpoint-2.json": "1f306f095a4422bcf4381ee5d05bdaea04581ff67a21158896cbd6edca8680d4"
+  },
+  "verification": {
+    "cpu": "14 passed;7 GPU tests ignored by default",
+    "explicit_metal": "Passed four formats, old/new modes, tints, repeated/minified sampling and transparent replacement. Inherited per-byte tolerance2.",
+    "actual_bevy": "Passed replacement order and surrounding pixels for2D,3D andHDR.",
+    "production_clippy": "Six packages with native-window/debug-menu passed at checkpoint2. Checkpoint1 failed one presenter lint, corrected separately.",
+    "logs": {
+      "artifacts/ui-source-alpha-replace-20261106/cp1-cpu.log": "954e26ea3d4fa6127a9e0bdef03f75dcf64927970caa5694bc3a6a5f6cfe29b0",
+      "artifacts/ui-source-alpha-replace-20261106/cp1-metal.log": "b8ee488bae5cce2ae7fc88b0b10d6361c954894c09d21b41c428fbf4d6bab0fb",
+      "artifacts/ui-source-alpha-replace-20261106/cp1-bevy.log": "fe7e9f286c4e6134c208f4d459645ff465817a282cc750672c45b0449b2ec2b8",
+      "artifacts/ui-source-alpha-replace-20261106/cp1-production-clippy-failed.log": "0e1a557c55c6fe4cddf507af47078183b1c3dd98585aa5a77f0a3be02146944c",
+      "artifacts/ui-source-alpha-replace-20261106/cp2-production-clippy.log": "f597b3bf4cc2447fe27fb9bc6f58bd5c8b4bfeabadcb941891803fdc60e52cd2"
+    },
+    "comments": "Root reviewed new variant comment against source-comment policy."
+  },
+  "limits": [
+    "No actual per-icon inherited texture-stage or reference per-draw write-mask claim.",
+    "No automatic promotion of fifth material tuple in catalogue provider.",
+    "Visible catalogue and matched reference acceptance remain open in28/40."
+  ]
+}

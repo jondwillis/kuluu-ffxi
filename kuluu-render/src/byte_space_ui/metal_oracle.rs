@@ -48,6 +48,7 @@ fn cpu_pixel(
             ByteSpaceUiBlend::SourceAlphaReverseSubtract => {
                 f64::from(destination[channel]) / 255.0 - source[channel] * source[3]
             }
+            ByteSpaceUiBlend::SourceAlphaReplace => source[channel] * source[3],
         };
         (value.clamp(0.0, 1.0) * 255.0).round() as u8
     })
@@ -138,6 +139,35 @@ fn reverse_subtract_preserves_transparency_and_clamps_rgb_and_squared_alpha() {
 }
 
 #[test]
+fn source_alpha_replace_ignores_destination_and_writes_zero_for_transparent_source() {
+    let replace = ByteSpaceUiBlend::SourceAlphaReplace;
+    for destination in [
+        [200, 180, 160, 200],
+        [17, 231, 84, 255],
+        [250, 3, 119, 21],
+        [0; 4],
+    ] {
+        let loaded = [128, 128, 128, 64];
+        assert_eq!(
+            cpu_pixel(destination, 4, loaded, 0x8080_8080, replace, false),
+            [55, 60, 66, 64]
+        );
+        assert_eq!(
+            cpu_pixel(destination, 3, loaded, 0x8080_8080, replace, true),
+            [9, 11, 14, 16]
+        );
+        assert_eq!(
+            cpu_pixel(destination, 2, [128; 4], 0x8080_8080, replace, false),
+            [0; 4]
+        );
+        assert_eq!(
+            cpu_pixel(destination, 4, loaded, 0x0080_8080, replace, false),
+            [0; 4]
+        );
+    }
+}
+
+#[test]
 #[ignore = "Requires the root owner's explicit Metal GPU lease"]
 fn metal_patch_oracle_preserves_arbitrary_destination_bytes_and_original_sampling() {
     bevy::tasks::block_on(async {
@@ -168,6 +198,9 @@ fn metal_patch_oracle_preserves_arbitrary_destination_bytes_and_original_samplin
                 (0x8080_8080, ByteSpaceUiBlend::SourceAlphaReverseSubtract),
                 (0x4080_e080, ByteSpaceUiBlend::SourceAlphaReverseSubtract),
                 (0x0000_60b0, ByteSpaceUiBlend::SourceAlphaReverseSubtract),
+                (0x8080_8080, ByteSpaceUiBlend::SourceAlphaReplace),
+                (0x4080_e080, ByteSpaceUiBlend::SourceAlphaReplace),
+                (0x0000_60b0, ByteSpaceUiBlend::SourceAlphaReplace),
             ] {
                 for repetitions in [1, 2] {
                     for minified in [false, true] {
@@ -178,7 +211,11 @@ fn metal_patch_oracle_preserves_arbitrary_destination_bytes_and_original_samplin
                                     (x * 31) as u8,
                                     (y * 67 + x * 11) as u8,
                                     (255 - x * 29) as u8,
-                                    if blend == ByteSpaceUiBlend::SourceAlphaReverseSubtract {
+                                    if matches!(
+                                        blend,
+                                        ByteSpaceUiBlend::SourceAlphaReverseSubtract
+                                            | ByteSpaceUiBlend::SourceAlphaReplace
+                                    ) {
                                         [0, 21, 64, 127, 200, 255, 93, 231][x as usize]
                                     } else {
                                         255
@@ -242,6 +279,11 @@ fn metal_patch_oracle_preserves_arbitrary_destination_bytes_and_original_samplin
                                 }
                                 if blend == ByteSpaceUiBlend::SourceAlphaAdditive {
                                     assert_eq!(actual[index], before[0]);
+                                }
+                                if blend == ByteSpaceUiBlend::SourceAlphaReplace
+                                    && ((!minified && x < 4) || tint >> 24 == 0)
+                                {
+                                    assert_eq!(&actual[index..index + 4], &[0; 4]);
                                 }
                             }
                         }

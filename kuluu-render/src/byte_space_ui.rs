@@ -42,6 +42,8 @@ pub enum ByteSpaceUiBlend {
     SourceAlphaOver,
     /// Applies clamp(D - S * As) to RGBA, including Ad - As * As.
     SourceAlphaReverseSubtract,
+    /// Replaces written channels with S * As, including zero-alpha source texels.
+    SourceAlphaReplace,
 }
 
 /// Attach to a layout Node without an ImageNode; the ordinary UI stack supplies its draw order.
@@ -539,6 +541,18 @@ fn pipeline_descriptor(
                             src_factor: BlendFactor::SrcAlpha,
                             dst_factor: BlendFactor::One,
                             operation: BlendOperation::ReverseSubtract,
+                        },
+                    }),
+                    ByteSpaceUiBlend::SourceAlphaReplace => Some(BlendState {
+                        color: BlendComponent {
+                            src_factor: BlendFactor::SrcAlpha,
+                            dst_factor: BlendFactor::Zero,
+                            operation: BlendOperation::Add,
+                        },
+                        alpha: BlendComponent {
+                            src_factor: BlendFactor::SrcAlpha,
+                            dst_factor: BlendFactor::Zero,
+                            operation: BlendOperation::Add,
                         },
                     }),
                 },
@@ -1370,6 +1384,31 @@ mod tests {
             }
         }
         assert!(supported_format(TextureFormat::Rgba16Float).is_none());
+    }
+
+    #[test]
+    fn source_alpha_replace_maps_rgb_and_squared_alpha_without_destination_weight() {
+        for format in [
+            TextureFormat::Rgba8Unorm,
+            TextureFormat::Rgba8UnormSrgb,
+            TextureFormat::Bgra8Unorm,
+            TextureFormat::Bgra8UnormSrgb,
+        ] {
+            let descriptor = pipeline_descriptor(
+                Handle::default(),
+                BindGroupLayoutDescriptor::new("test", &[]),
+                supported_format(format).unwrap(),
+                ByteSpaceUiBlend::SourceAlphaReplace,
+            );
+            let target = descriptor.fragment.unwrap().targets[0].clone().unwrap();
+            assert_eq!(target.write_mask, ColorWrites::ALL);
+            let blend = target.blend.unwrap();
+            for component in [blend.color, blend.alpha] {
+                assert_eq!(component.src_factor, BlendFactor::SrcAlpha);
+                assert_eq!(component.dst_factor, BlendFactor::Zero);
+                assert_eq!(component.operation, BlendOperation::Add);
+            }
+        }
     }
 
     #[test]

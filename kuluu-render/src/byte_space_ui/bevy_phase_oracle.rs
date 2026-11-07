@@ -110,6 +110,45 @@ fn actual_bevy_reverse_subtract_preserves_ui_order_surroundings_and_runner_owner
     }
 }
 
+#[test]
+#[ignore = "Requires the root owner's explicit Metal GPU lease"]
+fn actual_bevy_source_alpha_replace_preserves_ui_order_and_surroundings() {
+    for (use_2d, use_hdr) in [(false, false), (true, false), (false, true)] {
+        let baseline = render_blend_fixture(
+            false,
+            use_2d,
+            use_hdr,
+            &mut None,
+            ByteSpaceUiBlend::SourceAlphaReplace,
+        );
+        let selected = render_blend_fixture(
+            true,
+            use_2d,
+            use_hdr,
+            &mut None,
+            ByteSpaceUiBlend::SourceAlphaReplace,
+        );
+        for y in 0..SIZE.y {
+            for x in 0..SIZE.x {
+                let index = ((y * SIZE.x + x) * 4) as usize;
+                let first = (8..24).contains(&x) && (8..16).contains(&y);
+                let second = (16..24).contains(&x) && (8..16).contains(&y);
+                let foreground = (18..22).contains(&x) && (10..14).contains(&y);
+                if first && !foreground {
+                    let expected = if second { [0, 90, 48] } else { [0, 48, 90] };
+                    assert_eq!(
+                        &selected[index..index + 3],
+                        &expected,
+                        "2d={use_2d} HDR={use_hdr} x={x} y={y}"
+                    );
+                } else {
+                    assert_eq!(&selected[index..index + 4], &baseline[index..index + 4]);
+                }
+            }
+        }
+    }
+}
+
 fn render_fixture(
     selected: bool,
     use_2d: bool,
@@ -1689,7 +1728,8 @@ fn original_numeral_shape(use_hdr: bool) {
                                 source[channel] * source[3] + destination
                             }
                             ByteSpaceUiBlend::Opaque
-                            | ByteSpaceUiBlend::SourceAlphaReverseSubtract => {
+                            | ByteSpaceUiBlend::SourceAlphaReverseSubtract
+                            | ByteSpaceUiBlend::SourceAlphaReplace => {
                                 panic!("numeric art must use its authored blend")
                             }
                         };
