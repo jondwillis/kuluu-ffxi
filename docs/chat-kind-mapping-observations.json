@@ -156,5 +156,56 @@
     "limit": "Concurrent source snapshot for integration planning only."
   },
   "resources": "No client launch, account, server write, Cargo/GPU, private source/build output or Git operation. Held production source remains untouched.",
-  "review": "Accepted source-only mapping contract. Keep composer modes, send-time kinds, local refusal and delivery distinct. Existing codecs and unqualified dispatcher policies remain separate."
+  "review": "Accepted source-only mapping contract. Keep composer modes, send-time kinds, local refusal and delivery distinct. Existing codecs and unqualified dispatcher policies remain separate.",
+  "empty_literal_addendum": {
+    "status": "Root reviewed all 20 seals and the callback/dispatcher behavior. The bounded Enter caller does not establish every player-chat owner or visual lifecycle.",
+    "scope": "The listed lowercase literals with no body, or only trailing unquoted ASCII spaces. Callback converted-empty handling is independently qualified.",
+    "forms": [
+      "/linkshell",
+      "/l",
+      "/linkshell2",
+      "/l2",
+      "/unity",
+      "/u",
+      "/shout",
+      "/sh"
+    ],
+    "literal_parsing": "In this ordinary submit path, unquoted ASCII-space suffixes produce no second argument. They are not nonempty chat bodies.",
+    "callback_result": {
+      "Linkshell1": -6,
+      "Linkshell2": -7,
+      "Unity": -8,
+      "Shout": -2
+    },
+    "callback_effects": "Missing arguments and converted-empty text return the negative command ID before calling the common chat emitter.",
+    "no_packet": "These empty branches do not reach chat allocation or emission. They do not perform Linkshell slot revalidation or delivery checks.",
+    "no_callback_prefill": "The qualified empty callback branches do not call the composer mode setter or create a channel-prefilled edit buffer.",
+    "outer_submit": {
+      "negative_handling": "The common dispatcher stores the callback result. Negative results take its conditional diagnostic path and are returned unchanged.",
+      "mode_boundary": "This dispatcher has no negative-command-ID mapping to a channel mode or prefill. Default-mode selection remains the separately qualified selector/setter path.",
+      "diagnostics": "Conditional local error/diagnostic handling is not a packet result. Exact localized text and suppression presentation remain unqualified.",
+      "enter_path": "The reviewed original character-code13 path submits its active edit-owner line with ordinary submit argument0.",
+      "enter_result": "After submission, that path ignores the signed return value and clears its256-byte line storage.",
+      "enter_prefill": "There is no negative-result prefill branch in this reviewed Enter path.",
+      "wrapper_limit": "A reviewed generic action wrapper also discards the signed result. This does not establish every editor or script caller.",
+      "remaining": "Exact visible editor closing, reopening, all input-owner lifecycles and global mode invariance remain unverified. No broad UI policy follows from callback absence."
+    },
+    "whitespace_limit": "No Unicode trim rule is established. Tabs, other controls, nonbreaking spaces, quoting, mixed-case parsing and alternate preprocessing remain outside these literal forms.",
+    "nonempty_limit": "The callback tests converted byte length, not a generic whitespace predicate. Do not classify arbitrary supplied nonempty bytes as empty.",
+    "native_boundary": "Existing native empty-command prefill is compatibility behavior. This source does not qualify it as baseline behavior for these literals.",
+    "checks": {
+      "original_byte_assertions": 21,
+      "modeled_literal_cases": 32,
+      "method": "Static original byte checks and bounded ASCII-space parsing models. No original CPU or new live execution."
+    },
+    "validation": {
+      "path": "artifacts/chat-empty-literals-32-18/validation.json",
+      "sha256": "08a4fcce5f620cb753fd279c43cc999da4ebf29d1cbaeb6ededa82493234769e"
+    },
+    "manifest": {
+      "path": "artifacts/chat-empty-literals-32-18/evidence-manifest.json",
+      "sha256": "05e06d1b3744d84d102c05074c872ba0942159fcb443f05a4c51a0597bfd4bf8"
+    },
+    "resource_ownership": "No sender implementation, Cargo/GPU/runtime, Git, account/server mutation or private source/build output."
+  }
 }
