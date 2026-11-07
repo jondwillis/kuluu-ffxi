@@ -1,7 +1,9 @@
 use bevy::picking::Pickable;
 use bevy::prelude::*;
 
-use kuluu_render::dat_mzb::{LastAutoLoadedZone, LoadMzbInFlight, ZONE_SLOT_MAIN};
+use kuluu_render::dat_mzb::{
+    LastAutoLoadedZone, LoadMzbInFlight, MzbCollisionGeometry, ZONE_SLOT_MAIN,
+};
 use kuluu_render::SceneState;
 use kuluu_snapshot::{Stage, Vec3 as WireVec3};
 
@@ -196,6 +198,7 @@ fn drive_zone_overlay_fade(
     scene: Res<SceneState>,
     mzb_in_flight: Res<LoadMzbInFlight>,
     last_auto: Res<LastAutoLoadedZone>,
+    collision: Res<MzbCollisionGeometry>,
     cutscene: Res<kuluu_render::cutscene::CutsceneMode>,
     mut fade: ResMut<ZoneOverlayFade>,
     mut stash: ResMut<HudVisibilityStash>,
@@ -250,10 +253,19 @@ fn drive_zone_overlay_fade(
         // a zone transition, and gating on it re-raises the loading overlay
         // every time the player walks into a shop.
         && !mzb_in_flight.pending_in_slot(ZONE_SLOT_MAIN)
+        // The walker grounds the spawn and seats the camera on the first tick with this zone's
+        // collision, which lands a frame or two after the mesh. The reference shows no world
+        // frame before that pose.
+        && collision.source_file_id() == want_file_id
         && !hold_for_spawn(pos_real, correctable, fired.0);
 
     let prev = *fade;
     *fade = tick(*fade, dt, ready);
+    if matches!(prev, ZoneOverlayFade::Holding { .. })
+        && matches!(*fade, ZoneOverlayFade::FadingIn { .. })
+    {
+        tracing::debug!("zone-in: loading overlay fading in");
+    }
 
     if !matches!(prev, ZoneOverlayFade::Idle)
         && *fade == ZoneOverlayFade::Idle
