@@ -194,20 +194,11 @@ impl ChaseCamera {
     /// standoff, 18.05 degrees below level.
     pub const PITCH_MIN: f32 = -0.3151;
 
-    /// Retail has no pitch clamp, because retail has no pitch: tilting adds to
-    /// the eye's world Y (`CurrentEyePosition.y += offset`,
-    /// research/XIClient/src/XIClient/source/World/Camera/CameraManager.cpp CameraManager::UpdatePlayerFollowingCamera) and leaves
-    /// the horizontal offset alone. What bounds the tilt is
-    /// [`Self::MIN_XZ_STANDOFF`] against [`Self::DIST_MAX`], and for a polar eye
-    /// that is `acos(3/6)` — exactly 60°, against the 80° an uncited 1.40 used
-    /// to allow.
-    ///
-    /// The 20° is load-bearing for camera collision, not feel. At 80° the eye
-    /// sits 1.0 yalm horizontally from the anchor, so the anchor→eye segment is
-    /// short and near-vertical — it threads the unauthored gap in the Lower
-    /// Jeuno ceiling instead of hitting its underside (kuluu-64fh). At 60° the
-    /// segment can never be nearer than 3 horizontally and stays oblique.
-    pub const PITCH_MAX: f32 = std::f32::consts::FRAC_PI_3;
+    /// Retail has no pitch clamp, because retail has no pitch: a tilt adds to the eye's height and the
+    /// free eye's distance band pulls it back. Held up past the band's 6.0, the eye settles where the
+    /// pull matches the tilt, about 67 degrees up at Selbina. This bound only keeps the chase pitch
+    /// short of vertical, as [`Self::FP_PITCH_MAX`] does.
+    pub const PITCH_MAX: f32 = std::f32::consts::FRAC_PI_2 - 0.05;
 
     pub const FP_PITCH_MIN: f32 = -std::f32::consts::FRAC_PI_2 + 0.05;
 
@@ -246,8 +237,8 @@ impl ChaseCamera {
     /// The eye's distance from the anchor at the current pitch. The reference tilts by moving the
     /// eye's height at a fixed horizontal standoff, so a polar eye grows its radius with the tilt.
     /// Looking down, the radius stops at [`Self::DIST_MAX`] and the standoff then shrinks toward
-    /// [`Self::MIN_XZ_STANDOFF`]. Looking up, the eye stops at [`Self::EYE_FLOOR_BELOW_ANCHOR`]
-    /// and the standoff shrinks instead.
+    /// [`Self::MIN_XZ_STANDOFF`], past which the radius grows instead. Looking up, the eye stops at
+    /// [`Self::EYE_FLOOR_BELOW_ANCHOR`] and the standoff shrinks instead.
     pub fn orbit_radius(&self) -> f32 {
         Self::orbit_radius_at(self.distance, self.pitch)
     }
@@ -262,6 +253,7 @@ impl ChaseCamera {
         (standoff / cos_p)
             .max(Self::MIN_XZ_STANDOFF / cos_p)
             .clamp(Self::DIST_MIN, Self::DIST_MAX)
+            .max(Self::MIN_XZ_STANDOFF / cos_p)
     }
 }
 
@@ -1057,20 +1049,9 @@ mod tests {
 
         toggle_camera_mode(&mut mode, &mut chase);
         assert_eq!(chase.pitch, first_person_default_pitch());
-        chase.pitch = 1.5;
+        chase.pitch = 1.6;
         toggle_camera_mode(&mut mode, &mut chase);
         assert_eq!(chase.pitch, ChaseCamera::PITCH_MAX);
-    }
-
-    #[test]
-    fn pitch_max_is_the_standoff_expressed_as_an_angle() {
-        let derived = (ChaseCamera::MIN_XZ_STANDOFF / ChaseCamera::DIST_MAX).acos();
-        assert!(
-            (ChaseCamera::PITCH_MAX - derived).abs() < 1e-6,
-            "PITCH_MAX {} must stay the angle at which a DIST_MAX orbit still \
-             clears MIN_XZ_STANDOFF horizontally ({derived})",
-            ChaseCamera::PITCH_MAX
-        );
     }
 
     /// The reference's tilt envelope from the resting eye (Selbina, 2026-11-06): the standoff
@@ -1098,11 +1079,13 @@ mod tests {
             (h - 3.67).abs() < 0.02 && (v - 4.75).abs() < 0.02,
             "{h} {v}"
         );
-        let (h, v) = eye(ChaseCamera::PITCH_MAX);
+        let (h, v) = eye(60_f32.to_radians());
         assert!(
             (h - 3.0).abs() < 1e-3 && (v - 5.196).abs() < 1e-3,
             "{h} {v}"
         );
+        let (h, v) = eye(67_f32.to_radians());
+        assert!((h - 3.0).abs() < 1e-3 && v > 7.0, "{h} {v}");
         // Up past the floor the eye stays 0.978 below the anchor and closes in.
         let (h, v) = eye(-16.0_f32.to_radians());
         assert!((v + 0.978).abs() < 1e-3 && h < 4.0 && h > 3.0, "{h} {v}");
@@ -1127,8 +1110,8 @@ mod tests {
                 };
                 let r = chase.orbit_radius();
                 assert!(
-                    r <= ChaseCamera::DIST_MAX + 1e-5,
-                    "radius {r} escaped DIST_MAX at pitch {}",
+                    r <= ChaseCamera::DIST_MAX + 1e-5 || r * chase.pitch.cos() <= 3.0 + 1e-4,
+                    "radius {r} escaped DIST_MAX at pitch {} with standoff to spare",
                     chase.pitch
                 );
                 worst = worst.min(r * chase.pitch.cos());

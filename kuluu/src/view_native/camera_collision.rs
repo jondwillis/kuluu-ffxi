@@ -602,8 +602,9 @@ pub fn resolve_camera(
                 e + Vec3::Y * (pivot.y - previous.y)
             } else if tilted {
                 // A tilt lifts the eye by the rise the input system priced into its pitch step and
-                // leaves the standoff alone. Kuluu bounds it by the eye floor and a hard 6.0 radial
-                // cap; held past the cap, the reference eye overshoots and eases back on release.
+                // leaves the standoff alone. Held past the 6.0 band the eye climbs on against the
+                // band's pull and eases back on release, as the reference's does. Kuluu bounds the
+                // fall by the eye floor; the reference's eye meets the ground through its wall test.
                 let last_pitch = leash_state.pitch.unwrap_or(chase.pitch);
                 let tilt_rate = camera_height_pitch_rate_rad_per_sec(
                     1.0,
@@ -626,10 +627,7 @@ pub fn resolve_camera(
                     // Tilted on past the floor, the eye closes in at the floor's height.
                     ground = ground.clamp_length_max(EYE_FLOOR_BELOW_PIVOT / (-chase.pitch).tan());
                 }
-                let ceiling = (ChaseCamera::DIST_MAX.powi(2) - ground.length_squared())
-                    .max(0.0)
-                    .sqrt();
-                let height = (eye.y - pivot.y).clamp(-EYE_FLOOR_BELOW_PIVOT, ceiling);
+                let height = (eye.y - pivot.y).max(-EYE_FLOOR_BELOW_PIVOT);
                 pivot + Vec3::new(ground.x, height, ground.y)
             } else {
                 let (eye, height) = follow_free_eye(
@@ -1113,7 +1111,8 @@ mod tests {
     }
 
     /// The reference's held tilt key (Selbina, 2026-11-07): the eye rises 0.2133 yalm per 30 FPS
-    /// frame at its standoff, here 3.0 rather than the resting 4.0. Kuluu stops it 6.0 from the pivot.
+    /// frame at its standoff, here 3.0 rather than the resting 4.0. Held on past the 6.0 band, it
+    /// climbs ever slower against the band's pull and closes in, then settles.
     #[test]
     fn rendered_tilt_lifts_the_eye_at_the_reference_rate_and_keeps_its_standoff() {
         let (mut app, player, camera) = lock_app(false, Vec3::ZERO, Vec3::Z * 5.0);
@@ -1140,7 +1139,12 @@ mod tests {
             chase.pitch = (chase.pitch + step * dt).min(ChaseCamera::PITCH_MAX);
             app.update();
             let eye = camera_of(&app, camera).translation;
-            assert!((horizontal(eye) - 3.0).abs() < 1e-3, "{eye:?}");
+            let pivot = feet + Vec3::Y * third_person_anchor_y(None);
+            let inside_band = eye.distance(pivot) < ChaseCamera::DIST_MAX;
+            assert!(
+                horizontal(eye) < 3.0 + 1e-3 && (!inside_band || horizontal(eye) > 3.0 - 1e-3),
+                "{eye:?}"
+            );
             heights.push(eye.y - last.y);
             last = eye;
         }
@@ -1150,13 +1154,53 @@ mod tests {
                 "{heights:?}"
             );
         }
-        assert!(heights.last().unwrap().abs() < 1e-5, "{heights:?}");
-        let ceiling =
-            feet.y + third_person_anchor_y(None) + (ChaseCamera::DIST_MAX.powi(2) - 9.0).sqrt();
+        assert!(heights.last().unwrap().abs() < 1e-3, "{heights:?}");
+        let pivot = feet + Vec3::Y * third_person_anchor_y(None);
         assert!(
-            (last.y - ceiling).abs() < 1e-3,
-            "{last:?} against {ceiling}"
+            last.distance(pivot) > ChaseCamera::DIST_MAX + 0.5 && horizontal(last) < 2.9,
+            "{last:?} from {pivot:?}"
         );
+    }
+
+    /// The reference's eye held up past the band for 1.8 s and released (Selbina, 2026-11-07,
+    /// `artifacts/camera-tilt-20261107/tiltcurve-fix-down.txt` "hold 1.8"): height above the feet and
+    /// horizontal standoff per 30 FPS frame, with its anchor 1.14 above the feet.
+    #[test]
+    fn a_tilt_held_past_the_band_climbs_against_its_pull_and_eases_back() {
+        const ANCHOR: f32 = 1.14;
+        const RELEASE_FRAME: usize = 54;
+        const REFERENCE: [(usize, f32, f32); 10] = [
+            (24, 5.29, 3.0),
+            (30, 6.542, 2.988),
+            (36, 7.277, 2.861),
+            (42, 7.584, 2.77),
+            (48, 7.703, 2.73),
+            (54, 7.569, 2.723),
+            (60, 6.95, 2.826),
+            (66, 6.666, 2.903),
+            (72, 6.52, 2.947),
+            (78, 6.44, 2.97),
+        ];
+        let dt = 1.0 / 30.0;
+        let focus = Vec3::Y * ANCHOR;
+        let mut eye = Vec3::new(0.0, 0.17, 3.0);
+        let mut height = None;
+        let mut frames = Vec::new();
+        for frame in 0..=REFERENCE[REFERENCE.len() - 1].0 {
+            let tilted = frame > 0 && frame < RELEASE_FRAME;
+            if tilted {
+                eye.y += CAMERA_EYE_RISE_YALMS_PER_SEC * dt;
+            }
+            let (next, held) = follow_free_eye(eye, focus, dt, Vec3::Z, height, tilted);
+            eye = next;
+            height = Some(held);
+            frames.push(eye);
+        }
+        for (frame, up, out) in REFERENCE {
+            let at = frames[frame];
+            let gap = Vec2::new(at.y - up, Vec2::new(at.x, at.z).length() - out).length();
+            assert!(gap < 0.05, "frame {frame}: {at:?} against ({up}, {out})");
+        }
     }
 
     #[test]
