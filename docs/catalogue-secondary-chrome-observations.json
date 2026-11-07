@@ -151,7 +151,27 @@
           "menu    menu2fon"
         ]
       }
-    ]
+    ],
+    "caption_origins": {
+      "basis": "Local logical coordinates relative to pane fill. Authored sortyn descriptor and retained draw vertices agree.",
+      "Yes_rest_and_draw": [
+        15,
+        6
+      ],
+      "No_rest": [
+        15,
+        22
+      ],
+      "No_selected_draw": [
+        14,
+        21
+      ],
+      "Commands_rest_and_draw": [
+        0,
+        0
+      ],
+      "tint": "No uses selected orange modulation. Yes and Commands retain neutral modulation. Emitted ARGB at vertex zero of each row button: Yes a9616180, No a9613c20. First caption glyph: Yes 31808080, No 31805020. Commands first title glyph c0808080. Preserve authored per-vertex colors and alpha."
+    }
   },
   "binding": "Use authored +:Sort only for confirmed Standard Num+ binding. For Compact2/F or remaps, retain the actual configured hint. This is a native compatibility choice. Original remapped hint behavior remains unknown.",
   "acceptance": "Require exact layer order, row roles, presence, and focus. Compare all anchors and row spacing within one logical pixel at matched 1280x720 settings. Compare theme only in sealed theme 0/file 14 trials. Native paired acceptance remains open.",
@@ -341,5 +361,14 @@
       "path": "artifacts/catalogue-chrome-51/row-source.txt",
       "sha256": "ca7f4cf341871ea8e71387e2538839a5a71d6b4e3bca46e515f4c9394341f182"
     }
+  },
+  "phase_styles": {
+    "left_browse_and_manual": 9,
+    "left_under_options_or_confirmation": 0,
+    "counter": 0,
+    "confirmation": 9,
+    "focused_options_left_draw": 1116,
+    "focused_options_log": "artifacts/magic-options-trial-01/reference-self-cure/focused-magic-options/draws.txt",
+    "focused_options_sha256": "3ea78bdb288c8c87ad92bcc6d1602e9fa30725cfb65318119ee0f769159581e0"
   }
 }

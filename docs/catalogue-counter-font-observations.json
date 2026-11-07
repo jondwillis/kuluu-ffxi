@@ -1,0 +1,31 @@
+{
+  "bead": "kuluu-next-zdd.29.55",
+  "inherits": "docs/catalogue-secondary-chrome-observations.json",
+  "source": {
+    "file_id": 39542,
+    "path": "ROM/119/51.DAT",
+    "sha256": "04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d",
+    "group": "font    fontshp",
+    "texture": "font    font",
+    "texture_dimensions": [
+      256,
+      256
+    ],
+    "format": "DXT3",
+    "scope": "Installed English original menu asset. Use a glyph provider that preserves the authored quads, UVs, offsets and advances. Public font rendering has separate provenance."
+  },
+  "glyph_selection": "For the observed ASCII alphabet, select frame character code minus 32. Digits 0 through 9 map to frames 16 through 25. Colon maps to frame 26. Every digit has a 19x23 source rectangle and 9x11 destination. Colon has a 5x10 source and destination.",
+  "numeric_layout": "Start at pane x+105. Traverse formatted value from last character to first. Before drawing each glyph, move left by its authored width minus one. Digits advance 8 pixels and colon advances 4. The witness shows cost 8 and Next 0:00.",
+  "labels": "Draw MP Cost and Next left to right at x+5 and y+8 or y+26. Preserve the authored glyph offset. Space advances 3 pixels and x in Next draws two pixels below the line origin. Values precede their respective labels. Use group 9 messages 230/231 for English labels.",
+  "material": "Witness has vertex color c0808080 on all four vertices, alpha test greater than zero, source-alpha/inverse-source-alpha blending for non-space glyphs and source-alpha/one for the space, nearest magnification and linear minification.",
+  "evidence": {
+    "draws": "artifacts/catalogue-phase-trial-01/reference-self-cure/auto-confirmation/draws.txt",
+    "draws_sha256": "94518a482ca5b9d2406c9923fa8b6828ca0e686f58b5c3976b21222bf87f6955",
+    "first_draw": 1114,
+    "last_draw": 1129,
+    "comparison": "artifacts/catalogue-counter-font-55/comparison.json",
+    "comparison_sha256": "88dd709c442d17a9cdd452459a34755f9cea83ce3d65ce09f97e2468f42b9fec"
+  },
+  "limits": "All 16 emitted glyphs matched original frame UVs and destination sizes. Digits beyond 0 and 8 are asset-qualified here. Other languages, enhanced fonts and native GPU parity remain unverified.",
+  "acceptance": "Require exact text, order, frame, source rectangle, material and filtering. Require glyph origins within one logical pixel at the matched viewport. Validate actual counters and fallback boundaries through the catalogue plugin."
+}
