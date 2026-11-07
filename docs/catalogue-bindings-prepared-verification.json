@@ -1,0 +1,65 @@
+{
+  "bead": "kuluu-next-zdd.29.49",
+  "scope": "Host preparation capability. No game behavior or renderer scheduling changes. Catalogue artwork integration remains separate.",
+  "source": {
+    "kuluu-render/src/ui_element_atlas.rs": "f5ad6b11a043ae58e86cfab4cbc700d2dcfc2fd0d47dca61731498448e2a6b26",
+    "kuluu-render/src/ui_element_atlas/prepared.rs": "e58aac2ca970f430819acf10dcd1d79a0b728a02738d12f5d71cf3c4c41c6da2",
+    "kuluu-render/src/ui_element_atlas/prepared/context.rs": "7a7f29ef78db43bda8b2756ee326103be81b6e1f4b7ab82d8e25f45ed09d1669"
+  },
+  "manifest": {
+    "path": "artifacts/catalogue-body-prepared-20261106/bindings-checkpoint-2.json",
+    "sha256": "520ff52ed8742353df5e3afcce2703cfdaa1f2781f7cff3b29bd99d481f171b5",
+    "file_count": 673
+  },
+  "contract": {
+    "api": "UiElementAtlas::ensure_prepared_element_with_bindings",
+    "context": "PreparedUiBindingsContext",
+    "element_file_id": "Some selects one exact resource; missing file, group or element returns unavailable. None retains static source selection.",
+    "texture_sources": "Multiple exact normalized names. Duplicate names fail before loading; unused bindings remain lazy. Selected names never fall back.",
+    "cache": "Context, group, element index and texture name isolate prepared images. Source Arc replacement clears caches. Same Arc retains results, including failures.",
+    "legacy": "Existing single-binding API and lookup body remain byte-identical. Existing legacy preparation caches remain separate.",
+    "ownership": "Existing UiElementAtlas owns preparation. No new provider, renderer, command, input or profile owner."
+  },
+  "verification": [
+    {
+      "check": "Atlas tests, default install",
+      "result": "29 passed; two ignored. Existing default-install smoke tests are not October fidelity evidence."
+    },
+    {
+      "check": "Atlas tests, explicit October install",
+      "result": "29 passed; two ignored. FFXI_DAT_PATH=build/game-installs/30261006_0; no overlay override."
+    },
+    {
+      "check": "Explicit October category-body legacy regression",
+      "result": "One passed with FFXI_TEST_THEME_FILE_ID=14 and include-ignored. GPU layered test remains excluded."
+    },
+    {
+      "check": "Strict production library Clippy",
+      "result": "Passed."
+    },
+    {
+      "check": "Strict test-target Clippy",
+      "result": "Failed with exactly the same 19 diagnostic messages and source positions as gate-cp2-alltargets-clippy.log. No new diagnostics."
+    },
+    {
+      "check": "Comments and whitespace",
+      "result": "Root reviewed new API comments against docs/comment-policy.md. Scoped diff check passed."
+    }
+  ],
+  "corrections": [
+    "Cache review added group/index provenance to prevent same-name own-file texture collisions. Regression covers distinct static owners and explicit binding changes.",
+    "Initial test compile reported a constructor missing both new cache fields. The scoped test constructor was corrected before accepted checks."
+  ],
+  "logs": {
+    "/tmp/kuluu-drive/catalogue-bindings49-cp2-tests.log": "8f98145f6c4fd4b64d47c960d6d28d6a21d6e5239eea91d3196459394bc1fa7c",
+    "/tmp/kuluu-drive/catalogue-bindings49-october-tests.log": "51c95561cc956534e0aa59f292927efe75a0dec6798b988b8e81443e2e8e7c60",
+    "/tmp/kuluu-drive/catalogue-bindings49-canonical-test.log": "f5b1df66c4d70575deec84ac1c8f06b97a9e2162a37e90ed552a945a41a723ed",
+    "/tmp/kuluu-drive/catalogue-bindings49-clippy.log": "ad17dc3891c2b6e47063f28b8d379f96ba1e0402030aed7b550ec5810a4f3277",
+    "/tmp/kuluu-drive/catalogue-bindings49-test-clippy.log": "68353a2c3766aaf016a9244f9f90ca424850d854aa51dbc5617a135f4e5c4c3d"
+  },
+  "limitations": [
+    "No full catalogue artwork acceptance.40 must qualify selected bytes and complete procedural frames.",
+    "No new GPU blend or sampling behavior. Existing prepared sampling contract is reused.",
+    "Broader original texture registration and duplicate-name ordering remain unclaimed."
+  ]
+}

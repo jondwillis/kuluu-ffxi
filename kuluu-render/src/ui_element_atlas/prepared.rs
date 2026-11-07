@@ -1,5 +1,8 @@
 mod context;
-pub use context::{PreparedUiContext, PreparedUiElement, PreparedUiSampling, PreparedUiTextureSource};
+pub use context::{
+    PreparedUiBindingsContext, PreparedUiContext, PreparedUiElement, PreparedUiSampling,
+    PreparedUiTextureSource,
+};
 
 use bevy::asset::RenderAssetUsages;
 use bevy::image::ImageSampler;

@@ -8,8 +8,9 @@ mod prepared;
 pub use alpha::UiAlphaMaterial;
 pub use layered::UiLayeredAdditiveMaterial;
 pub use prepared::{
-    load_corner_rgba, tint_loaded_rgba, PreparedUiContext, PreparedUiElement, PreparedUiMaterial,
-    PreparedUiQuad, PreparedUiSampling, PreparedUiTextureSource,
+    load_corner_rgba, tint_loaded_rgba, PreparedUiBindingsContext, PreparedUiContext,
+    PreparedUiElement, PreparedUiMaterial, PreparedUiQuad, PreparedUiSampling,
+    PreparedUiTextureSource,
 };
 
 use std::collections::HashMap;
@@ -75,6 +76,11 @@ pub struct UiElementAtlas {
     prepared_context_elements: HashMap<(PreparedUiContext, String, usize), Option<Vec<PreparedUiQuad>>>,
     prepared_context_textures: HashMap<(PreparedUiContext, String), Option<Handle<Image>>>,
     prepared_supplemental_dats: HashMap<u32, Option<Arc<Vec<u8>>>>,
+    prepared_bindings_elements:
+        HashMap<(PreparedUiBindingsContext, String, usize), Option<Vec<PreparedUiQuad>>>,
+    // Element lookup identity preserves own-file precedence when static texture names collide.
+    prepared_bindings_textures:
+        HashMap<(PreparedUiBindingsContext, String, usize, String), Option<Handle<Image>>>,
 }
 
 #[derive(Clone)]
@@ -421,6 +427,8 @@ impl UiElementAtlas {
         self.prepared_context_elements.clear();
         self.prepared_context_textures.clear();
         self.prepared_supplemental_dats.clear();
+        self.prepared_bindings_elements.clear();
+        self.prepared_bindings_textures.clear();
     }
 }
 
@@ -708,6 +716,8 @@ mod tests {
                 prepared_context_elements: HashMap::new(),
                 prepared_context_textures: HashMap::new(),
                 prepared_supplemental_dats: HashMap::new(),
+                prepared_bindings_elements: HashMap::new(),
+                prepared_bindings_textures: HashMap::new(),
             },
             handle,
         )
