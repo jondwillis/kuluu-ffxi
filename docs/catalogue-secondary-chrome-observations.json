@@ -370,5 +370,44 @@
     "focused_options_left_draw": 1116,
     "focused_options_log": "artifacts/magic-options-trial-01/reference-self-cure/focused-magic-options/draws.txt",
     "focused_options_sha256": "3ea78bdb288c8c87ad92bcc6d1602e9fa30725cfb65318119ee0f769159581e0"
+  },
+  "focus_pointer_witnesses": {
+    "scope": "Two stable 1280x720 frames. Each complete draw log contains exactly one 32x20 pointer quad from the 64x64 cursor texture.",
+    "focused_options_auto": {
+      "pane_draw": 1176,
+      "pointer_draw": 1229,
+      "pane_vertex": [
+        1151.5,
+        47.5
+      ],
+      "pointer_vertex": [
+        1135.5,
+        67.5
+      ],
+      "resting_emitted_offset": [
+        -16,
+        20
+      ],
+      "underlying_list_pointer": false
+    },
+    "confirmation_no": {
+      "pane_draw": 1183,
+      "pointer_draw": 1219,
+      "pane_vertex": [
+        1151.5,
+        123.5
+      ],
+      "pointer_vertex": [
+        1134.5,
+        143.5
+      ],
+      "emitted_offset": [
+        -17,
+        20
+      ],
+      "underlying_options_pointer": false,
+      "underlying_list_pointer": false
+    },
+    "acceptance": "Emit exactly one visible menu pointer in each matched state. Preserve list selection when focus moves. Pointer motion during transitions and positions on other rows remain unmeasured."
   }
 }
