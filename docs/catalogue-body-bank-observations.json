@@ -1,0 +1,923 @@
+{
+  "schema_version": 2,
+  "bead": "kuluu-next-zdd.29.46",
+  "status": "Source contract awaiting root review; native and rendered acceptance remain open.",
+  "scope": "Complete four right catalogue bodies and selected-theme procedural frames. Left list is a separate follow-on appendix.",
+  "identity": {
+    "installed_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_DLL_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "retained_runtime": "Modified October reference port; original fonts; empty overlays; verified baseline settings; 1280x720. No retail hardware claim.",
+    "settings_source": "docs/catalogue-phase-body-observations.json"
+  },
+  "dependency_contract": {
+    "authored_names": [
+      "font    font",
+      "menu    buttonto",
+      "menu    hfr1",
+      "menu    menu2fon",
+      "menu    newtex"
+    ],
+    "procedural_additional_names": [
+      "menu    corner",
+      "menu    vfr1"
+    ],
+    "selected_theme_names": [
+      "menu    newtex",
+      "menu    hfr1",
+      "menu    corner",
+      "menu    vfr1"
+    ],
+    "static_owners": {
+      "font    font": 39542,
+      "menu    buttonto": 39542,
+      "menu    menu2fon": 39542
+    },
+    "selected_theme_file_ids": [
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21
+    ],
+    "static_file_ids": [
+      13,
+      39542,
+      39551,
+      39560
+    ],
+    "all_names_accounted_for": true,
+    "selected_static_collisions": false,
+    "lookup": "The original shared registry returns the first eligible exact 16-byte name. It skips entries marked unavailable.",
+    "priority_limit": "The theme loader flag affects upload batching; it does not establish selected-bank priority. Duplicate registration ordering outside these unique dependencies remains unqualified.",
+    "binding_requirement": "Use an explicit selected-bank context for all four theme names. Preserve static sheet ownership for the other three names.",
+    "cache_identity": "Include the selected bank, all explicit texture bindings, resource generation, and sampling. Missing required sources remain typed failures.",
+    "case_limit": "Raw win00 references use uppercase MENU; texture chunks use lowercase menu. No universal original case-folding rule is claimed."
+  },
+  "resources": [
+    {
+      "file_id": 13,
+      "path": "ROM/0/13.DAT",
+      "sha256": "9d88e0990c25080ee84434e71c881743147879c43964ce7c969e2e586f08b2e2",
+      "required_textures": []
+    },
+    {
+      "file_id": 39542,
+      "path": "ROM/119/51.DAT",
+      "sha256": "04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d",
+      "required_textures": [
+        {
+          "name": "menu    buttonto",
+          "format": 161,
+          "dimensions": [
+            64,
+            64
+          ],
+          "chunk_sha256": "10cb40d2cd13b43789622775c00247db266cbc8ca196b7712feae64c77bd4d66"
+        },
+        {
+          "name": "font    font",
+          "format": 161,
+          "dimensions": [
+            256,
+            256
+          ],
+          "chunk_sha256": "68027829bc8373d8340798e8fc1d32442ceb275e2d83900a0a4bec82b5981fbf"
+        },
+        {
+          "name": "menu    menu2fon",
+          "format": 161,
+          "dimensions": [
+            256,
+            256
+          ],
+          "chunk_sha256": "ec3cb7c21b73ae6bfe9d53cc6253d0f3d94b33e03de3f2948aee5fae9819d58e"
+        }
+      ]
+    },
+    {
+      "file_id": 39551,
+      "path": "ROM/280/15.DAT",
+      "sha256": "ba5f943a71b9c63d5ef62a35b1a486a12a9dcd4670a4e570b98035a78e7ffa19",
+      "required_textures": []
+    },
+    {
+      "file_id": 39560,
+      "path": "ROM/324/95.DAT",
+      "sha256": "1a8e3fe8ab5ca3cfa8f20bdb683ac815450db4939eeed84b532a160177d2e185",
+      "required_textures": []
+    },
+    {
+      "file_id": 14,
+      "path": "ROM/0/14.DAT",
+      "sha256": "d0d0f69dd8cedae8799482d13343baaf93a18d11e83c405f1bf95a2280260b96",
+      "format_tag": 161,
+      "format_bytes": "31545844",
+      "required_textures": [
+        {
+          "name": "menu    newtex",
+          "format": 161,
+          "dimensions": [
+            128,
+            128
+          ],
+          "chunk_sha256": "ca765f8762a66aadab9f22434061af197407e1e06ff954ffac2fa54494c3edd5"
+        },
+        {
+          "name": "menu    hfr1",
+          "format": 161,
+          "dimensions": [
+            32,
+            32
+          ],
+          "chunk_sha256": "1ddd9ef55fb97db41d14ec356bca7be72b289a035bc899dbf20cad40031d704e"
+        },
+        {
+          "name": "menu    corner",
+          "format": 161,
+          "dimensions": [
+            32,
+            32
+          ],
+          "chunk_sha256": "42c6e28580cee83f02724ddb60f6df9909b805f917c223fe1984c17e00b69696"
+        },
+        {
+          "name": "menu    vfr1",
+          "format": 161,
+          "dimensions": [
+            32,
+            32
+          ],
+          "chunk_sha256": "60867fb6bb54ec89b85212cdbac83c2b54cb2bf46273e7649a5bc6fdbabd585a"
+        }
+      ]
+    },
+    {
+      "file_id": 15,
+      "path": "ROM/0/15.DAT",
+      "sha256": "5bb688a07900b25800fd09898d3cdbb100679d97575be28bea9bd175d3738d9d",
+      "format_tag": 161,
+      "format_bytes": "31545844",
+      "required_textures": [
+        {
+          "name": "menu    newtex",
+          "format": 161,
+          "dimensions": [
+            128,
+            128
+          ],
+          "chunk_sha256": "467b3132c566057e1445b5ae85d2df2a24bdffb8ce69fbbf72a3157c6a4148a7"
+        },
+        {
+          "name": "menu    hfr1",
+          "format": 161,
+          "dimensions": [
+            32,
+            32
+          ],
+          "chunk_sha256": "2b7a1ae3dd28c09180b863880b724463f58044bbcd05abeb2ba11c8b5a15b814"
+        },
+        {
+          "name": "menu    corner",
+          "format": 161,
+          "dimensions": [
+            32,
+            32
+          ],
+          "chunk_sha256": "2667f01e9c158a4b6938a186dc7f82fafc279a90d18aaeb19b72f8f9395c5876"
+        },
+        {
+          "name": "menu    vfr1",
+          "format": 161,
+          "dimensions": [
+            32,
+            32
+          ],
+          "chunk_sha256": "7ef010934618d8fd9be595b3b3ca2fb2f265cb61297bc5a77a3d6bae8889f968"
+        }
+      ]
+    },
+    {
+      "file_id": 16,
+      "path": "ROM/0/16.DAT",
+      "sha256": "6d88e4f8e6e1006c63e70ca76717d49fde2b154f363e2a417a77b6c023817c7d",
+      "format_tag": 161,
+      "format_bytes": "31545844",
+      "required_textures": [
+        {
+          "name": "menu    newtex",
+          "format": 161,
+          "dimensions": [
+            128,
+            128
+          ],
+          "chunk_sha256": "65c40d3033485d47e59066b0a6d1e85f2d872e14b85dbeb487b90b328e9abd42"
+        },
+        {
+          "name": "menu    corner",
+          "format": 161,
+          "dimensions": [
+            32,
+            32
+          ],
+          "chunk_sha256": "42c6e28580cee83f02724ddb60f6df9909b805f917c223fe1984c17e00b69696"
+        },
+        {
+          "name": "menu    hfr1",
+          "format": 161,
+          "dimensions": [
+            32,
+            32
+          ],
+          "chunk_sha256": "1ddd9ef55fb97db41d14ec356bca7be72b289a035bc899dbf20cad40031d704e"
+        },
+        {
+          "name": "menu    vfr1",
+          "format": 161,
+          "dimensions": [
+            32,
+            32
+          ],
+          "chunk_sha256": "60867fb6bb54ec89b85212cdbac83c2b54cb2bf46273e7649a5bc6fdbabd585a"
+        }
+      ]
+    },
+    {
+      "file_id": 17,
+      "path": "ROM/0/17.DAT",
+      "sha256": "480bf93edc505b5224e9e076fe3ef56755a1c415c8ba1286052a136040bf2906",
+      "format_tag": 161,
+      "format_bytes": "31545844",
+      "required_textures": [
+        {
+          "name": "menu    hfr1",
+          "format": 161,
+          "dimensions": [
+            32,
+            32
+          ],
+          "chunk_sha256": "2b7a1ae3dd28c09180b863880b724463f58044bbcd05abeb2ba11c8b5a15b814"
+        },
+        {
+          "name": "menu    corner",
+          "format": 161,
+          "dimensions": [
+            32,
+            32
+          ],
+          "chunk_sha256": "2667f01e9c158a4b6938a186dc7f82fafc279a90d18aaeb19b72f8f9395c5876"
+        },
+        {
+          "name": "menu    newtex",
+          "format": 161,
+          "dimensions": [
+            128,
+            128
+          ],
+          "chunk_sha256": "6e090d0b80fc4493f82662693231b98fe14faf22aacaf295b2a954c526535c28"
+        },
+        {
+          "name": "menu    vfr1",
+          "format": 161,
+          "dimensions": [
+            32,
+            32
+          ],
+          "chunk_sha256": "7ef010934618d8fd9be595b3b3ca2fb2f265cb61297bc5a77a3d6bae8889f968"
+        }
+      ]
+    },
+    {
+      "file_id": 18,
+      "path": "ROM/0/18.DAT",
+      "sha256": "89b66dcaaba5e62498c7a677b3c33c97dca5d661d4419bf84f31a373700a12b9",
+      "format_tag": 161,
+      "format_bytes": "31545844",
+      "required_textures": [
+        {
+          "name": "menu    corner",
+          "format": 161,
+          "dimensions": [
+            32,
+            32
+          ],
+          "chunk_sha256": "42c6e28580cee83f02724ddb60f6df9909b805f917c223fe1984c17e00b69696"
+        },
+        {
+          "name": "menu    newtex",
+          "format": 161,
+          "dimensions": [
+            128,
+            128
+          ],
+          "chunk_sha256": "fc111e725f7f2fe8e0002022cf3f488fe036e02aa821ea62395447d55645d768"
+        },
+        {
+          "name": "menu    vfr1",
+          "format": 161,
+          "dimensions": [
+            32,
+            32
+          ],
+          "chunk_sha256": "60867fb6bb54ec89b85212cdbac83c2b54cb2bf46273e7649a5bc6fdbabd585a"
+        },
+        {
+          "name": "menu    hfr1",
+          "format": 161,
+          "dimensions": [
+            32,
+            32
+          ],
+          "chunk_sha256": "1ddd9ef55fb97db41d14ec356bca7be72b289a035bc899dbf20cad40031d704e"
+        }
+      ]
+    },
+    {
+      "file_id": 19,
+      "path": "ROM/0/19.DAT",
+      "sha256": "3a81a1973d802055303f9f42d5e2bb4a78a136e7ece453f3be3bfa0b691b3e03",
+      "format_tag": 161,
+      "format_bytes": "31545844",
+      "required_textures": [
+        {
+          "name": "menu    hfr1",
+          "format": 161,
+          "dimensions": [
+            32,
+            32
+          ],
+          "chunk_sha256": "c10d259f4314b4a5718d352ba4d2d93bd0d4847a0ff73d44eb38af7305ed5bf3"
+        },
+        {
+          "name": "menu    vfr1",
+          "format": 161,
+          "dimensions": [
+            32,
+            32
+          ],
+          "chunk_sha256": "828fd6ce56a5558892c9d2fa0199da1622072863b149b5a45750daeb46a37121"
+        },
+        {
+          "name": "menu    corner",
+          "format": 161,
+          "dimensions": [
+            32,
+            32
+          ],
+          "chunk_sha256": "d32319a65ab4e002c0c837d9231b4577a74647845cd51d9e23190ee2d0c32b35"
+        },
+        {
+          "name": "menu    newtex",
+          "format": 161,
+          "dimensions": [
+            128,
+            128
+          ],
+          "chunk_sha256": "7a5825b98ed6ddefbad07b017704d76907847744d453eb7684ec37d9c5c2a0c0"
+        }
+      ]
+    },
+    {
+      "file_id": 20,
+      "path": "ROM/0/20.DAT",
+      "sha256": "5d83d4a0fe45dced950744bcfd5ea520a8997546e163de48ca237d3a708e03cc",
+      "format_tag": 161,
+      "format_bytes": "31545844",
+      "required_textures": [
+        {
+          "name": "menu    newtex",
+          "format": 161,
+          "dimensions": [
+            128,
+            128
+          ],
+          "chunk_sha256": "342d96d3f2348c967a2bf1e77b251a8a2f699959df0751a5553c12012ec818ef"
+        },
+        {
+          "name": "menu    hfr1",
+          "format": 161,
+          "dimensions": [
+            32,
+            32
+          ],
+          "chunk_sha256": "9cdccf265c14209cfb161e794d351d6088a6376b89799138bcb7845927dcc404"
+        },
+        {
+          "name": "menu    vfr1",
+          "format": 161,
+          "dimensions": [
+            32,
+            32
+          ],
+          "chunk_sha256": "9964d95d6e89744496fc9768565297c56e27e72d76c192c6c621578f53e6579c"
+        },
+        {
+          "name": "menu    corner",
+          "format": 161,
+          "dimensions": [
+            32,
+            32
+          ],
+          "chunk_sha256": "3a8a065f9aca0d72f5a3bc55cd6579e0639958b792a334bc4a831d5d7266ab48"
+        }
+      ]
+    },
+    {
+      "file_id": 21,
+      "path": "ROM/0/21.DAT",
+      "sha256": "880a27a35415042254e42b7df646627fffb077f5c1985cd8fb73ce7feb29b564",
+      "format_tag": 161,
+      "format_bytes": "31545844",
+      "required_textures": [
+        {
+          "name": "menu    corner",
+          "format": 161,
+          "dimensions": [
+            32,
+            32
+          ],
+          "chunk_sha256": "8c0fa48c42fe7c1272d1d0e9f8100183886bf79736db92d655ca2405340dd5ac"
+        },
+        {
+          "name": "menu    vfr1",
+          "format": 161,
+          "dimensions": [
+            32,
+            32
+          ],
+          "chunk_sha256": "71e2324646d25128518f5bc84d28511a20de5a9759c1870eb88c0884266ec074"
+        },
+        {
+          "name": "menu    hfr1",
+          "format": 161,
+          "dimensions": [
+            32,
+            32
+          ],
+          "chunk_sha256": "a69fdd7a7fd9ed23373afa6f065f7811bf0d289f41b73378ca5f67a1b7892b06"
+        },
+        {
+          "name": "menu    newtex",
+          "format": 161,
+          "dimensions": [
+            128,
+            128
+          ],
+          "chunk_sha256": "420a69a58213218e1042c0bcd8fcb47a35158a3ea56c761c07ea8ee892875558"
+        }
+      ]
+    }
+  ],
+  "procedural_contract": {
+    "template_group": "menu    win00",
+    "style": "Explicit template 0 or 9, using the accepted .45 predicate. No default or universal focus mapping.",
+    "fill": "Replace authored part 0 with the selected template fill. Preserve requested geometry and full template corner endpoints.",
+    "remaining_authored_parts": "Preserve positions, UV offsets, flips, loaded corners, and all four material fields for parts after part 0.",
+    "border_enabled": "Retained right-body witnesses emit borders. The source also supports an explicit border-suppression input; its broader caller policy remains unqualified.",
+    "border_order": [
+      2,
+      7,
+      4,
+      5,
+      1,
+      3,
+      6,
+      8
+    ],
+    "border_geometry": {
+      "template2": "x=24,y=0,w=W-48,h=5",
+      "template7": "x=24,y=H-5,w=W-48,h=5",
+      "template4": "x=0,y=24,w=5,h=H-48; only when H>48",
+      "template5": "x=W-5,y=24,w=5,h=H-48; only when H>48",
+      "template1": "x=0,y=0,w=24,h=24",
+      "template3": "x=W-24,y=0,w=24,h=24",
+      "template6": "x=0,y=H-24,w=24,h=24",
+      "template8": "x=W-24,y=H-24,w=24,h=24"
+    },
+    "border_uv": "Use each template source origin and requested strip or corner extent, normalized by the bound 32x32 texture. Preserve repeat extents.",
+    "colors": "Raw component bytes are RGBA. Apply the existing corner loader once; captured ARGB values are outputs.",
+    "materials": "Preserve each selected template material. Recorded borders use SRC_ALPHA/ONE ADD with MODULATE2X texture stages.",
+    "sampler": "Repeat U/V; nearest magnification and linear minification, qualified by the existing component wrappers.",
+    "layer_order": "Procedural fill, ordered borders, then authored components after part 0.",
+    "retained_theme_limit": "Old retained theme identities remain unknown. Compatible template colors do not identify a skin. Fresh phase captures independently qualify file14.",
+    "template_inventory": "Eight selected skins each contain ten win00 templates. Full components and per-skin corners remain in sealed ignored validation data.",
+    "comparison_summary": [
+      {
+        "case": "traits",
+        "path": "artifacts/ability-art-witness/reference-war/traits-art/draws.txt",
+        "sha256": "ed31003ef41d02450c8ff31048a31185ad447e2ec6080886e9920146558b14ed",
+        "matched_border_quads": 8
+      },
+      {
+        "case": "white",
+        "path": "artifacts/magic-sort-29-30/reference-self-cure/art-white/draws.txt",
+        "sha256": "ae9d098f0f04829843aed8a0561ad481b05902a0729e15f37c69d39c1fdeb1bc",
+        "matched_border_quads": 8
+      },
+      {
+        "case": "magic-options",
+        "path": "artifacts/magic-sort-29-30/reference-self-cure/art-list/draws.txt",
+        "sha256": "dc76020f68400d1f68e524dbeff17d9f87253b8736fd7726a01c145a23d24076",
+        "matched_border_quads": 8
+      },
+      {
+        "case": "ability-options",
+        "path": "artifacts/ability-art-witness/reference-war/mighty-art/draws.txt",
+        "sha256": "27e8273deb6fb7910b125d7f88d44b6d6f22daea74fbf63d6b9a9050c2bba0da",
+        "matched_border_quads": 6
+      }
+    ],
+    "representative_emitted_comparisons": [
+      {
+        "draw": 953,
+        "template": 2,
+        "local_rect_xywh": [
+          24,
+          0,
+          64,
+          5
+        ],
+        "texture": "MENU    hfr1",
+        "xy_uv_argb": [
+          [
+            "1175.50",
+            "47.50",
+            "0.00000",
+            "0.03125",
+            "61808080"
+          ],
+          [
+            "1239.50",
+            "47.50",
+            "2.00000",
+            "0.03125",
+            "61808080"
+          ],
+          [
+            "1175.50",
+            "52.50",
+            "0.00000",
+            "0.18750",
+            "61808080"
+          ],
+          [
+            "1239.50",
+            "52.50",
+            "2.00000",
+            "0.18750",
+            "61808080"
+          ]
+        ]
+      },
+      {
+        "draw": 957,
+        "template": 1,
+        "local_rect_xywh": [
+          0,
+          0,
+          24,
+          24
+        ],
+        "texture": "MENU    corner",
+        "xy_uv_argb": [
+          [
+            "1151.50",
+            "47.50",
+            "0.03125",
+            "0.03125",
+            "00808080"
+          ],
+          [
+            "1175.50",
+            "47.50",
+            "0.78125",
+            "0.03125",
+            "61808080"
+          ],
+          [
+            "1151.50",
+            "71.50",
+            "0.03125",
+            "0.78125",
+            "00808080"
+          ],
+          [
+            "1175.50",
+            "71.50",
+            "0.78125",
+            "0.78125",
+            "00808080"
+          ]
+        ]
+      }
+    ]
+  },
+  "options_hfr1_contract": {
+    "role": "Three authored subtractive header decoration strips; separate from additive procedural frame strips.",
+    "serialized_material": [
+      1,
+      2,
+      0,
+      1
+    ],
+    "emitted_blend": "SRC_ALPHA/ONE REVERSE_SUBTRACT",
+    "source_extent": "Magic center width45; Ability center width40. Both use x0,y1,height4 from 32x32 hfr1.",
+    "uv_limit": "The Magic center U endpoint is45/32. The Ability center endpoint is40/32. Do not clamp or crop.",
+    "comparison_summary": [
+      {
+        "case": "magic",
+        "source": "artifacts/magic-sort-29-30/reference-self-cure/art-list/draws.txt",
+        "matched_parts": [
+          11,
+          12,
+          13
+        ]
+      },
+      {
+        "case": "ability",
+        "source": "artifacts/ability-art-witness/reference-war/mighty-art/draws.txt",
+        "matched_parts": [
+          9,
+          10,
+          11
+        ]
+      },
+      {
+        "case": "manual",
+        "source": "artifacts/ability-art-witness/reference-war/manual-art/draws.txt",
+        "matched_parts": [
+          9,
+          10,
+          11
+        ]
+      }
+    ],
+    "representative_emitted_center": {
+      "part": 11,
+      "draw": 1049,
+      "xy_uv_argb": [
+        [
+          "1184.50",
+          "47.50",
+          "0.00000",
+          "0.03125",
+          "61808080"
+        ],
+        [
+          "1229.50",
+          "47.50",
+          "1.40625",
+          "0.03125",
+          "61808080"
+        ],
+        [
+          "1184.50",
+          "51.50",
+          "0.00000",
+          "0.15625",
+          "61808080"
+        ],
+        [
+          "1229.50",
+          "51.50",
+          "1.40625",
+          "0.15625",
+          "61808080"
+        ]
+      ]
+    }
+  },
+  "left_list_follow_on": {
+    "scope": "Separate .28/shared-chrome follow-on; does not expand the .40 passive provider.",
+    "selected_theme_file_id": 14,
+    "texture": "Selected-theme menu newtex, 128x128 DXT1; same generic procedural fill path.",
+    "material": "SRC_ALPHA/INV_SRC_ALPHA ADD; MODULATE2X color and alpha; nearest mag/linear min.",
+    "observations": [
+      {
+        "case": "auto-confirmation",
+        "draw": 1070,
+        "box": [
+          15.5,
+          351.5,
+          197.5,
+          551.5
+        ],
+        "uvs": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            1.42188,
+            0.0
+          ],
+          [
+            0.0,
+            1.5625
+          ],
+          [
+            1.42188,
+            1.5625
+          ]
+        ],
+        "loaded_argb": [
+          "31414141",
+          "31414141",
+          "91808080",
+          "91808080"
+        ],
+        "template": 0,
+        "source": "artifacts/catalogue-phase-trial-01/reference-self-cure/auto-confirmation/draws.txt",
+        "sha256": "94518a482ca5b9d2406c9923fa8b6828ca0e686f58b5c3976b21222bf87f6955"
+      },
+      {
+        "case": "manual-source",
+        "draw": 1177,
+        "box": [
+          15.5,
+          351.5,
+          197.5,
+          551.5
+        ],
+        "uvs": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            1.42188,
+            0.0
+          ],
+          [
+            0.0,
+            1.5625
+          ],
+          [
+            1.42188,
+            1.5625
+          ]
+        ],
+        "loaded_argb": [
+          "61313141",
+          "61313141",
+          "c0616180",
+          "c0616180"
+        ],
+        "template": 9,
+        "source": "artifacts/catalogue-phase-trial-01/reference-self-cure/manual-source/draws.txt",
+        "sha256": "3b1c48d4610e3b09a9a32f4b87e319325518d1375990858ac3e2fa510af50ef7"
+      },
+      {
+        "case": "manual-destination",
+        "draw": 1185,
+        "box": [
+          15.5,
+          351.5,
+          197.5,
+          551.5
+        ],
+        "uvs": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            1.42188,
+            0.0
+          ],
+          [
+            0.0,
+            1.5625
+          ],
+          [
+            1.42188,
+            1.5625
+          ]
+        ],
+        "loaded_argb": [
+          "61313141",
+          "61313141",
+          "c0616180",
+          "c0616180"
+        ],
+        "template": 9,
+        "source": "artifacts/catalogue-phase-trial-01/reference-self-cure/manual-destination/draws.txt",
+        "sha256": "aeb112e223ca005933c72ce6e91b061ba04bacab0a5fa8542d794caf917ab035"
+      },
+      {
+        "case": "retained-traits",
+        "draw": 1238,
+        "box": [
+          15.5,
+          367.5,
+          197.5,
+          567.5
+        ],
+        "uvs": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            1.42188,
+            0.0
+          ],
+          [
+            0.0,
+            1.5625
+          ],
+          [
+            1.42188,
+            1.5625
+          ]
+        ],
+        "loaded_argb": [
+          "61313141",
+          "61313141",
+          "c0616180",
+          "c0616180"
+        ],
+        "template": 9,
+        "source": "artifacts/catalogue-phase-trial-01/reference-self-cure/retained-traits/draws.txt",
+        "sha256": "0c12ac2393d61f756ea26b6609c6fed5c70e799225f328b61e215bee84439b87"
+      }
+    ],
+    "limits": "These matched fills qualify opacity and repeated UVs for four retained states. They do not qualify complete list chrome or other themes."
+  },
+  "validation": {
+    "authored_component_resolution_instances": 552,
+    "border_quads": 30,
+    "hfr1_quads": 9,
+    "left_fills": 4,
+    "position_epsilon": 0.001,
+    "uv_epsilon": 1.1e-05,
+    "epsilon_scope": "Printed trace comparison only; no rendered acceptance tolerance changes."
+  },
+  "unknowns": [
+    "Duplicate-name registry insertion precedence beyond this collision-free resource set.",
+    "Original normalization stage for uppercase win00 identifiers.",
+    "Border-suppression caller policy outside the retained right-body witnesses.",
+    "Rendered parity across all eight skins; source inventory is not runtime coverage.",
+    "Animation phase, alpha-test policy, write masks, and unobserved resource replacement paths."
+  ],
+  "research_manifest": {
+    "path": "artifacts/catalogue-body-bank-20261106/evidence-manifest-v2.json",
+    "sha256": "1ee6e81f9b5da602eb98981252e1e079726f92db9a86b1d59264e039717565da"
+  },
+  "authored_body_summary": [
+    {
+      "group": "menu    comwin",
+      "frame": 5,
+      "component_count": 13,
+      "reference_counts": {
+        "menu    newtex": 1,
+        "menu    buttonto": 12
+      }
+    },
+    {
+      "group": "menu    comwin",
+      "frame": 7,
+      "component_count": 17,
+      "reference_counts": {
+        "menu    newtex": 1,
+        "menu    buttonto": 16
+      }
+    },
+    {
+      "group": "menu    windowps",
+      "frame": 462,
+      "component_count": 21,
+      "reference_counts": {
+        "menu    newtex": 1,
+        "menu    buttonto": 4,
+        "font    font": 6,
+        "menu    hfr1": 3,
+        "menu    menu2fon": 7
+      }
+    },
+    {
+      "group": "menu    windowps",
+      "frame": 463,
+      "component_count": 18,
+      "reference_counts": {
+        "menu    newtex": 1,
+        "menu    buttonto": 2,
+        "font    font": 6,
+        "menu    hfr1": 3,
+        "menu    menu2fon": 6
+      }
+    }
+  ],
+  "bulk_validation": {
+    "path": "artifacts/catalogue-body-bank-20261106/bulk-validation-metadata-v2.json",
+    "sha256": "9bd7516a69d36cbafd0d2a12941a9c0481907c8c35d152a5237851cd7ad506a9",
+    "contents": "Complete resource inventory, 69 authored components, 80 skin templates, full border comparisons, and nine Options header comparisons.",
+    "original_review_snapshot": {
+      "path": "artifacts/catalogue-body-bank-20261106/specification-at-root-review-v1.json",
+      "sha256": "68b72c517a17716e25133ae91964958be02406ca17e35f15a6fea91f3e64069b"
+    }
+  }
+}
