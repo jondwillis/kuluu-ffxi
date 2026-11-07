@@ -574,5 +574,51 @@
       "cleanup.json": "9ce43d5d2c5c6cccc07a53f8b7e3ff763e0eed2191b646b7f5f1ad913e1552f3"
     },
     "second_slot": "Repeat No Linkshell at +16 y."
+  },
+  "context_category_panes": {
+    "bead": "kuluu-next-zdd.32.4",
+    "scope": "October 30261006_0. Compare the retained self-cure Magic Right and Abilities Enter states. Use two logical pixels for placement and exact row order and parent visibility.",
+    "magic_right": {
+      "parent": "Commands visible",
+      "left": 130,
+      "body": "menu/frames 96, authored 112x120",
+      "caption_origin": "(21, 5 + 16r) relative to body",
+      "keytops3_frames": [
+        8,
+        9,
+        14,
+        12,
+        11,
+        15,
+        496
+      ],
+      "descriptor": "magselec, identical payload in ROM/0/1.DAT and ROM/119/51.DAT",
+      "descriptor_sha256": "673833f9163498a45037f7c90d009e894f709f390819801eeaf9d443a3af0591"
+    },
+    "abilities_enter": {
+      "parent": "Commands hidden",
+      "left": 16,
+      "body": "menu/comwin 4, authored 112x90",
+      "caption_origin": "(16, 6 + 16r) relative to body",
+      "keytops3_frames": [
+        161,
+        160,
+        162,
+        551,
+        163
+      ],
+      "rows": "Job Abilities, Weapon Skills, Ranged Attack, Mount, Pet Command",
+      "descriptor": "abiselec in ROM/119/51.DAT includes Mount. The older four-row descriptor in ROM/0/1.DAT omits Mount.",
+      "descriptor_sha256": "828d84022926314a668c2a4097c17f75b53c0ab2b01e0ecc32faa3afb448f61b",
+      "bank_comparison": "Both comwin banks decode to identical components for body frame 4 (11 parts) and auxiliary frame 20 (12 parts). The physical bank remains unidentified. Frame 20 contains hfr1 artwork. Its visible role remains unresolved."
+    },
+    "limits": "Origins describe resting descriptor positions. Selected caption translations require selected-state evidence.",
+    "retained_directory": "artifacts/quick-commands-32-returns/reference-self-cure",
+    "retained_sha256": {
+      "magic-right.png": "86cc888d97286d5e91a6512d060b4f906c9558b5ccceb252b249b30b101b0587",
+      "abilities-enter.png": "955425b5bfb329ad27b95649a179f545a0958408193ba350ad136c2f598c1254",
+      "identity.json": "7e771528e6d3c8c7adb2ddbd3891cd1ad971724c05932809e2e4a31b40fe74f9",
+      "effective-settings.json": "66e8342ee28d095be4b41d0438f4a568d2a23e398c0a7c451aa03d99f730dd0f"
+    }
   }
 }
