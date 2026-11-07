@@ -3,6 +3,8 @@ use super::reference_contact::{resolve_contact, ContactSource, ContactStatus};
 use bevy::prelude::*;
 
 pub const FRAME_SECONDS: f64 = 1.0 / 30.0;
+/// Requested movement at or below this length leaves a grounded actor unqueried.
+const IDLE_DISTANCE: f32 = 1.0e-7;
 
 /// Owns terrain cadence and falling; dispatch owns input and final position.
 #[derive(Debug)]
@@ -12,6 +14,8 @@ pub struct ReferenceMotion {
     fall_step: f32,
     grounded: bool,
     first_frame: bool,
+    /// Forces the next frame's queries even when the actor is grounded and idle.
+    refresh: bool,
     pub(crate) active: bool,
     pub(crate) advanced: bool,
 }
@@ -23,6 +27,7 @@ impl Default for ReferenceMotion {
             fall_step: 0.0,
             grounded: true,
             first_frame: true,
+            refresh: true,
             active: false,
             advanced: false,
         }
@@ -57,6 +62,13 @@ impl ReferenceMotion {
             self.elapsed = (self.elapsed - FRAME_SECONDS).max(0.0);
             self.advanced = true;
             let requested = std::mem::take(&mut self.pending);
+            // A grounded actor that has not moved keeps its height without a query. Re-querying
+            // can alternate at a curb edge: the fall misses the edge and the next query lifts
+            // the feet back onto it.
+            if self.grounded && !self.refresh && requested.length() <= IDLE_DISTANCE {
+                continue;
+            }
+            self.refresh = false;
             if self.grounded {
                 self.fall_step = 0.0;
             }
@@ -125,6 +137,40 @@ mod tests {
             }
             expected = Some(position);
         }
+    }
+    struct CountedFloor(std::cell::Cell<usize>);
+    impl ContactSource for CountedFloor {
+        fn candidates(&self, _: Vec3, _: Vec3) -> Option<Vec<ContactFace>> {
+            self.0.set(self.0.get() + 1);
+            Some(vec![ContactFace {
+                vertices: [
+                    Vec3::new(-20.0, 0.0, -20.0),
+                    Vec3::new(20.0, 0.0, -20.0),
+                    Vec3::new(0.0, 0.0, 20.0),
+                ],
+                normal: Vec3::Y,
+            }])
+        }
+    }
+    #[test]
+    fn grounded_idle_frames_skip_queries_until_reset() {
+        let floor = CountedFloor(Default::default());
+        let mut motion = ReferenceMotion::default();
+        let (feet, grounded, _) = motion.advance(&floor, Vec3::ZERO, Vec3::ZERO, 1.0 / 30.0);
+        assert!(grounded && feet.y.abs() < 1e-6);
+        let queried = floor.0.get();
+        assert!(queried > 0, "the first frame refreshes");
+        for _ in 0..30 {
+            let (feet, grounded, _) = motion.advance(&floor, Vec3::ZERO, Vec3::ZERO, 1.0 / 30.0);
+            assert!(grounded && feet == Vec3::ZERO);
+        }
+        assert_eq!(floor.0.get(), queried);
+        motion.advance(&floor, Vec3::ZERO, Vec3::X * 0.01, 1.0 / 30.0);
+        assert!(floor.0.get() > queried, "movement queries again");
+        let moved = floor.0.get();
+        motion.reset();
+        motion.advance(&floor, Vec3::ZERO, Vec3::ZERO, 1.0 / 30.0);
+        assert!(floor.0.get() > moved, "a reset refreshes");
     }
     #[test]
     fn reset_discards_pending_input_and_fall() {

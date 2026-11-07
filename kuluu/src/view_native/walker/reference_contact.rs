@@ -494,4 +494,55 @@ mod tests {
             }
         }
     }
+
+    /// A grounded idle actor beside a curb edge in zone 230 keeps the reference's height.
+    #[test]
+    fn idle_actor_at_a_curb_edge_holds_the_reference_height() {
+        const FILE_ID: u32 = 330;
+        const ASSET_SHA256: &str =
+            "4d17ce938e53da7a075d985aba5902723527884b6a86fd2046e90ea232e91433";
+        let Some(root) = ffxi_dat::archive::open_test_install() else {
+            return;
+        };
+        let root = root.with_overlays(vec![]);
+        let bytes = std::fs::read(root.resolve(FILE_ID).unwrap().path_under(&root)).unwrap();
+        let digest: String = Sha256::digest(&bytes)
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect();
+        if digest != ASSET_SHA256 {
+            eprintln!("SKIP curb-edge idle case: installed DAT hash differs ({digest})");
+            return;
+        }
+        bevy::tasks::AsyncComputeTaskPool::get_or_init(bevy::tasks::TaskPool::new);
+        let (meshes, instances) = load_mzb_placed(&root, FILE_ID, None).unwrap();
+        let geometry = MzbCollisionGeometry::from_block(build_collision_geometry(
+            &meshes,
+            &instances,
+            Some(FILE_ID),
+        ));
+        // The reference fell idle from a GM placement at 0.7, was pushed off the edge, and
+        // then held 1.70000 at (6.39793, -24.39383) for 4.5 s.
+        let mut motion = super::super::reference_motion::ReferenceMotion::default();
+        let mut feet = Vec3::new(6.3, -0.7, 24.6);
+        for _ in 0..60 {
+            feet = motion.advance(&geometry, feet, Vec3::ZERO, 1.0 / 30.0).0;
+        }
+        assert!(
+            feet.distance(Vec3::new(6.39793, -1.7, 24.39383)) < 0.002,
+            "{feet:?}"
+        );
+        // A walk that stops on the edge, where repeated idle queries alternate heights.
+        let mut motion = super::super::reference_motion::ReferenceMotion::default();
+        let mut feet = Vec3::new(6.2666698, -1.7, 24.6);
+        let mut heights = vec![];
+        for _ in 0..30 {
+            feet = motion.advance(&geometry, feet, Vec3::ZERO, 1.0 / 30.0).0;
+            heights.push(feet.y);
+        }
+        assert!(
+            heights[2..].iter().all(|&y| (y - heights[29]).abs() < 1e-6),
+            "{heights:?}"
+        );
+    }
 }
