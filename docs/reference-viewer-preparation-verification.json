@@ -283,5 +283,10 @@
       "path": "artifacts/reference-viewer-yr78/runtime/reference/frame-23-30.png",
       "sha256": "4b8caef3e520784ddaca4cab0dd2caa6c7ab7c96599c2acddd6dae11ad28a31a"
     }
-  ]
+  ],
+  "post_close_incidental_process": {
+    "path": "artifacts/reference-viewer-yr78/post-close-app-reopen.json",
+    "sha256": "79a9b62c5762029367dbdf16fa9b34dbecf7fc57e497f7853f33478b210398d5",
+    "summary": "CUA postclose inspection apparently reopened a bare Sign In process. It was closed normally; audio/default host settings were uncontrolled and are not baseline evidence."
+  }
 }
