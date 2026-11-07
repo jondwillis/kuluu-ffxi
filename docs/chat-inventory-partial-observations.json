@@ -1,0 +1,127 @@
+{
+  "bead": "kuluu-next-zdd.32.13",
+  "status": "Reviewed bounded source specification. Native correction32.13.1 and positive matched acceptance remain separate.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_dll_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "reference_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55"
+  },
+  "scope": "Original ITEM_NUM0x01E, ITEM_LIST0x01F and ITEM_ATTR0x020 item-record effects used by current Chat slot lookup. No transfer or sorting UI policy.",
+  "record_key": "Each update resolves one record by its container and index. Metadata is retained per record key, not moved globally by matching item number.",
+  "quantity_update": {
+    "opcode": "0x01E",
+    "nonzero": "Write the incoming quantity and opaque status byte. Retain item number and every other record byte, including extdata.",
+    "zero": "Write quantity/status, then clear the entire44-byte record. Item number, stored index, additional scalar and all24 extdata bytes become known zero.",
+    "absent_record": "A nonzero quantity update does not invent item identity. An initialized zero item number remains zero, so the Chat item predicate remains false.",
+    "status_limit": "The source qualifies a copied status byte. No lock, permission or equip meaning is inferred."
+  },
+  "base_item_update": {
+    "opcode": "0x01F",
+    "same_item_number": "Compare existing and incoming item numbers. On equality, retain all fields not explicitly overwritten, including all24 extdata bytes and the additional scalar.",
+    "changed_item_number": "On inequality, clear the entire44-byte record first. Then write incoming item number, quantity, status and stored index.",
+    "known_zero_metadata": "Changed identity initializes all24 extdata bytes to known zero. This is an actual clear witness, not unknown bytes or a received full extdata payload.",
+    "same_number_zero_quantity": "Zero quantity does not clear the record in this handler. A matching nonzero item number and its extdata survive.",
+    "different_number_zero_quantity": "The identity-change clear still occurs, followed by incoming base fields. A nonzero incoming item number remains nonzero even with quantity zero.",
+    "logical_identity_limit": "Equality here means item-number equality at this record key. It does not prove two same-number logical objects or names are identical."
+  },
+  "full_item_update": {
+    "opcode": "0x020",
+    "replace": "Clear the entire record unconditionally. Write incoming base fields and the additional scalar, then copy all24 incoming extdata bytes.",
+    "same_number": "A full update replaces extdata even when the item number is unchanged.",
+    "metadata_origin": "All24 bytes have a complete packet receipt after successful source admission. Zero bytes in that payload remain received bytes.",
+    "zero_quantity": "No quantity-zero deletion branch occurs. Item number, not quantity, controls the inspected Chat lookup predicate."
+  },
+  "chat_join": {
+    "references": "The slot reference supplies container and inventory index. The getter resolves that current record on each call.",
+    "availability": "A zero slot index or zero current item number is absent. The inspected getter does not test quantity.",
+    "metadata": "A present item exposes the current record extdata to the name path. The getter does not require a prior full-item packet.",
+    "ordering": "A slot update before an item update and an item update before a slot update use the same eventual record. Intermediate visibility follows actual update order.",
+    "independence": "Changing one container/index affects only slot references resolving that key. Two references to one key observe the same current record.",
+    "no_move_inference": "A new record key receives its own update history. Do not transfer extdata from another key merely because the item number matches."
+  },
+  "initialization_and_loss": {
+    "fresh": "The accepted inventory initialization clears the item table. Such bytes are known initialized zero, distinct from receiving zero extdata.",
+    "deletion": "ITEM_NUM quantity zero is a complete record-clear witness. A later base-item update compares against item number zero.",
+    "replacement": "ITEM_LIST identity change is another metadata-clear witness. Full-item receipt always replaces metadata.",
+    "native_unknown": "Missing legacy snapshot fields or unqualified lifecycle handoffs remain unknown. They do not witness original table initialization.",
+    "lifetime_limit": "This source review does not map every native zone, reconnect or account transition onto an original table reset."
+  },
+  "read_spans_and_gates": {
+    "convention": "Full packet spans include the4-byte header. These are observed reads, not proof of a safe malformed-packet contract.",
+    "handlers": {
+      "0x01E": {
+        "full_read_span": 11,
+        "body_read_span": 7,
+        "local_minimum_length_check": false,
+        "current_native_body_minimum": 8
+      },
+      "0x01F": {
+        "full_read_span": 13,
+        "body_read_span": 9,
+        "local_minimum_length_check": false,
+        "current_native_body_minimum": 12
+      },
+      "0x020": {
+        "full_read_span": 41,
+        "body_read_span": 37,
+        "local_minimum_length_check": false,
+        "current_native_body_minimum": 37
+      }
+    },
+    "dispatch": "The reviewed generic loop requires a nonzero encoded subpacket length, derives its4-byte-unit advance, and invokes the registered callback. No per-opcode minimum appears before these callbacks.",
+    "boundary_limit": "The loop comparison controls packet iteration. This does not establish safe short-record reads or complete outer transport validation.",
+    "native_policy": "Preserve existing complete native decoder minima and reject failed decodes without partial mutation. Do not shrink native minima from these source read spans."
+  },
+  "native_discrepancy": {
+    "observed_owner": "kuluu-session/src/chat_sources.rs",
+    "same_item_base": "Current Item(extdata=None) replaces the cached item with absent name/extdata, discarding metadata that the original retains on equal item number.",
+    "changed_identity": "Current extdataNone also conflates the original known-zero clear with unavailable or unreceived bytes.",
+    "quantity": "Ignoring positive quantity receipts preserves relevant item/name bytes, but does not track an independent received quantity fact. Quantity-zero clearing matches the inspected current-value effect.",
+    "acceptance_limit": "These are source comparison findings, not a claim that the native positive UI was rendered or that all inventory producers are complete."
+  },
+  "typed_update_recommendation": {
+    "variants": [
+      "FullItemRecord with complete extdata",
+      "BaseItemRecord retaining extdata only on equal current item number",
+      "QuantityStatus updating only those fields or clearing on quantity zero"
+    ],
+    "metadata_origin": "Track current metadata bytes separately from full-extdata receipt. Distinguish initialized zero, cleared zero, received full bytes and unknown source.",
+    "name_projection": "Decode from retained current bytes. The accepted malformed or leading-zero name limit remains; known-zero extdata does not justify inventing a display name.",
+    "pearl_projection": "Known-zero metadata can supply zero color nibbles through the qualified color adapter. It is not an absent or unknown extdata value.",
+    "publication": "Reuse the serial inventory join and existing snapshot owner. Do not create a second inventory cache or input owner.",
+    "revision": "Increment native semantic revision only when projected value, origin or full-receipt facts change. Identical projected updates may be no-ops; this is host policy, not an original revision counter.",
+    "unrelated_changes": "Positive quantity/status changes need not republish a Chat snapshot when no consumed value or source-origin fact changes. Preserve actual inventory ordering."
+  },
+  "required_checks": [
+    "Full metadata then same-number ITEM_LIST preserves bytes/name/RGB.",
+    "Full metadata then different-number ITEM_LIST yields known24-zero metadata and no full-metadata receipt for the replacement.",
+    "Same-number ITEM_LIST quantity zero preserves nonzero identity and metadata.",
+    "ITEM_NUM positive preserves metadata; zero clears it; subsequent positive quantity cannot resurrect identity.",
+    "Full same-number ITEM_ATTR replaces all metadata.",
+    "Container/index independence, shared references, slot-before-item and item-before-slot ordering.",
+    "Complete decode failure makes no changes; retain current native minima.",
+    "Initialized, cleared, received and omitted sources remain distinguishable through serialization and epoch cleanup.",
+    "Projected no-op and origin-only changes follow explicit host revision policy."
+  ],
+  "unqualified": [
+    "Malformed packet and out-of-range container/index behavior.",
+    "Every inventory producer, whole-inventory completion marker and all move/transfer operations.",
+    "All native lifecycle/reset correspondence.",
+    "Leading-zero or malformed original name scratch-buffer behavior.",
+    "Positive matched UI and packet-timing fidelity."
+  ],
+  "evidence": {
+    "manifest": "artifacts/chat-inventory-partials-32-13/manifest.json",
+    "sha256": "e69aa583b36884d0b941f60f10017054a5f005bb2cd0033c6e522cdf0904e8db",
+    "files": 20,
+    "checks": "Nineteen exact original byte assertions and full handler/control-flow review. Immutable accepted availability context retained.",
+    "runtime": false,
+    "production_edits": false
+  },
+  "review": {
+    "checks": "Independent review verified20 seals and19 exact original byte assertions, then reviewed handlers and getter predicates.",
+    "implementation_boundary": "Known current identity is required before an equality/inequality clear witness. Preserve metadata origin on equal base updates; keep Unknown, Initialized, Cleared and Received distinct.",
+    "correction": "kuluu-next-zdd.32.13.1"
+  }
+}
