@@ -1,0 +1,212 @@
+{
+  "cases": {
+    "auto-confirmation": {
+      "menu": "sortyn",
+      "theme_file": 14,
+      "matching_draws": [
+        {
+          "draw": "#1130",
+          "style": 0,
+          "xy_uv_argb": [
+            [
+              "1151.50",
+              "47.50",
+              "0.00000",
+              "0.00000",
+              "31414141"
+            ],
+            [
+              "1263.50",
+              "47.50",
+              "0.87500",
+              "0.00000",
+              "31414141"
+            ],
+            [
+              "1151.50",
+              "105.50",
+              "0.00000",
+              "0.45312",
+              "91808080"
+            ],
+            [
+              "1263.50",
+              "105.50",
+              "0.87500",
+              "0.45312",
+              "91808080"
+            ]
+          ]
+        }
+      ]
+    },
+    "manual-source": {
+      "menu": "magic",
+      "theme_file": 14,
+      "matching_draws": [
+        {
+          "draw": "#1124",
+          "style": 0,
+          "xy_uv_argb": [
+            [
+              "1151.50",
+              "47.50",
+              "0.00000",
+              "0.00000",
+              "31414141"
+            ],
+            [
+              "1263.50",
+              "47.50",
+              "0.87500",
+              "0.00000",
+              "31414141"
+            ],
+            [
+              "1151.50",
+              "105.50",
+              "0.00000",
+              "0.45312",
+              "91808080"
+            ],
+            [
+              "1263.50",
+              "105.50",
+              "0.87500",
+              "0.45312",
+              "91808080"
+            ]
+          ]
+        }
+      ]
+    },
+    "manual-destination": {
+      "menu": "magic",
+      "theme_file": 14,
+      "matching_draws": [
+        {
+          "draw": "#1132",
+          "style": 0,
+          "xy_uv_argb": [
+            [
+              "1151.50",
+              "47.50",
+              "0.00000",
+              "0.00000",
+              "31414141"
+            ],
+            [
+              "1263.50",
+              "47.50",
+              "0.87500",
+              "0.00000",
+              "31414141"
+            ],
+            [
+              "1151.50",
+              "105.50",
+              "0.00000",
+              "0.45312",
+              "91808080"
+            ],
+            [
+              "1263.50",
+              "105.50",
+              "0.87500",
+              "0.45312",
+              "91808080"
+            ]
+          ]
+        }
+      ]
+    },
+    "retained-traits": {
+      "menu": "ability",
+      "theme_file": 14,
+      "matching_draws": [
+        {
+          "draw": "#1089",
+          "style": 0,
+          "xy_uv_argb": [
+            [
+              "1151.50",
+              "47.50",
+              "0.00000",
+              "0.00000",
+              "31414141"
+            ],
+            [
+              "1263.50",
+              "47.50",
+              "0.87500",
+              "0.00000",
+              "31414141"
+            ],
+            [
+              "1151.50",
+              "153.50",
+              "0.00000",
+              "0.82812",
+              "91808080"
+            ],
+            [
+              "1263.50",
+              "153.50",
+              "0.87500",
+              "0.82812",
+              "91808080"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "sha256": {
+    "artifacts/catalogue-phase-trial-01/reference-self-cure/auto-confirmation/before.png": "c086554a137e2a5379ecca45a8d06fde1d077cd15fd2382c06b7f9981df9d9f5",
+    "artifacts/catalogue-phase-trial-01/reference-self-cure/auto-confirmation/after.png": "ab8ef5f06b1e80799d9cd13f03ff3d4c1a95b09e7c1fd6e6599707b597015160",
+    "artifacts/catalogue-phase-trial-01/reference-self-cure/auto-confirmation/draws.txt": "94518a482ca5b9d2406c9923fa8b6828ca0e686f58b5c3976b21222bf87f6955",
+    "artifacts/catalogue-phase-trial-01/reference-self-cure/auto-confirmation/observation.json": "0f8b21da92217658365cfb2e8144fef9050b3ba711e1c143ba91f5d6c0a9ebca",
+    "artifacts/catalogue-phase-trial-01/reference-self-cure/manual-source/before.png": "96e21338eec667258ea075250962681c7f6d068007ee3abc150e64f42d301a13",
+    "artifacts/catalogue-phase-trial-01/reference-self-cure/manual-source/after.png": "2605643df923828272970828125199733ff1d8e66568d83d14ef07fdacbd5be5",
+    "artifacts/catalogue-phase-trial-01/reference-self-cure/manual-source/draws.txt": "3b1c48d4610e3b09a9a32f4b87e319325518d1375990858ac3e2fa510af50ef7",
+    "artifacts/catalogue-phase-trial-01/reference-self-cure/manual-source/observation.json": "b9c003e79f04e28c005c24d60f1fec12ac6a363813d63d309fb0c1f6027545e2",
+    "artifacts/catalogue-phase-trial-01/reference-self-cure/manual-destination/before.png": "50305499f23d76f3ecb7a553a19f1b75345b85b908cccec53c00be81808a4bca",
+    "artifacts/catalogue-phase-trial-01/reference-self-cure/manual-destination/after.png": "a86e6a01f7e39876d5c5e917e3f9f48accc338845714b6af2bd45c7a7b78aa27",
+    "artifacts/catalogue-phase-trial-01/reference-self-cure/manual-destination/draws.txt": "aeb112e223ca005933c72ce6e91b061ba04bacab0a5fa8542d794caf917ab035",
+    "artifacts/catalogue-phase-trial-01/reference-self-cure/manual-destination/observation.json": "692cd61043e0b61a75b97fb8152f9198d0ee5499ad55f31ed9b3837e725881a5",
+    "artifacts/catalogue-phase-trial-01/reference-self-cure/retained-traits/before.png": "1e9aa7b3e4126f86c55b391ed14fb31da5e3889d05559c9135ddc1fe8ba3329d",
+    "artifacts/catalogue-phase-trial-01/reference-self-cure/retained-traits/after.png": "98907efc13a22ac87d7fe072c120e2a1d09245b517e2ca817d8e7ffa3d17bbdd",
+    "artifacts/catalogue-phase-trial-01/reference-self-cure/retained-traits/draws.txt": "0c12ac2393d61f756ea26b6609c6fed5c70e799225f328b61e215bee84439b87",
+    "artifacts/catalogue-phase-trial-01/reference-self-cure/retained-traits/observation.json": "375ac932cc96a720aa93e26a9b960c604b57ff5366b86247916dd5739264c03d",
+    "artifacts/catalogue-phase-trial-01/reference-self-cure/identity.json": "1c1b6fe2ebe70d0f452a9a2379a0635c91e82369782be84f5d756029270357f2",
+    "artifacts/catalogue-phase-trial-01/reference-self-cure/profile.json": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48",
+    "artifacts/catalogue-phase-trial-01/reference-self-cure/effective-settings.json": "698c8ad0fe029882b7c8cf7ad6ad08aa6dac82ee3c34593272d810204599a642",
+    "artifacts/catalogue-phase-trial-01/reference-self-cure/traffic.json": "f4a96425b8221bd23b56086fa76309c1d9fe1375cb7a47779a974fc0a5656f2d",
+    "artifacts/catalogue-phase-trial-01/reference-self-cure/cleanup.json": "ccc906926c641fb603613e4b272f4312411752b71629fff53ae66cc9db6a5a3c",
+    "artifacts/catalogue-phase-trial-01/reference-self-cure/review.png": "0c28478986b06aedcad27742ff93f611db41c72bfa248c1e157a621df4d3a562",
+    "artifacts/catalogue-phase-trial-01/route.py": "657e1f8a2286b830d06f471b73a94c799c8d2dc4460a386daceb5e7de32f9397",
+    "artifacts/active-theme-witness/v4/SHA256SUMS": "84ffa83a3c15acfe3e6fc21449af716285c17ecdb19075009edbb1c9d9984f0d",
+    "docs/catalogue-options-body-observations.json": "884f5a1c6a81215fce1c6d427014658f5fa117c2e9ddb2f90a83baeb8a629cd1"
+  },
+  "scenario": "WHM11 Readability with Cure and Cure II in Northern San d\u2019Oria. Baseline 1280x720. Active theme index 0, file ID 14.",
+  "surface": "First three states draw the 112x58 Options background. Retained Traits draws the 112x106 Abilities category background.",
+  "visual_review": [
+    "No highlighted in confirmation. Underlying Auto and Manual rows ordinary.",
+    "Source selection shows Cure and Cure II. Help requests a spell or song to move.",
+    "After pickup, help requests a spell or song to switch places with. Escape cancels pickup.",
+    "Retained Job Traits label stays orange while the Magic Def. Bonus list owns focus."
+  ],
+  "acceptance": "Exact four ARGB corners. Dimensions within 0.001 pixel. UV within 0.000011. One matching body draw in each frame.",
+  "traffic": {
+    "actions": 0,
+    "total": 90
+  },
+  "scope_limit": "These four menu states on file 14. The confirm dialog background and other themes require independent evidence.",
+  "identity": {
+    "pid": 8272,
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2"
+  }
+}
