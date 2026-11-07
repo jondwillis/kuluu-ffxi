@@ -1,0 +1,924 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.32.15",
+  "status": "Root-reviewed source-qualified partial contract. Positive runtime and effective pearl inherited-state acceptance remain open.",
+  "scope": "Required English chat membership labels, slot names and per-item pearl artwork. No other UI fonts, inventory lifecycle or production implementation.",
+  "authority": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "original_unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "method": "Direct original instructions and original resource bytes. Prior retained draw projections corroborate the empty status strings. No new client execution.",
+    "manifest": {
+      "path": "artifacts/chat-status-art-32-15/manifest.json",
+      "sha256": "6e5b1e7a6262dee8265be0d9fa653cb3554d143aeb7eb0685912723c4ddf1c49"
+    },
+    "guest_boundary": "Addresses and binary layouts stay in ignored reference adapters."
+  },
+  "dependencies": [
+    {
+      "path": "docs/quick-commands-observations.json",
+      "sha256": "fff361f571e7956d5a750bed76a55e4d04f625d82a9b9a58a9f2921b61c01f74"
+    },
+    {
+      "path": "docs/chat-mode-positive-observations.json",
+      "sha256": "9f7efbb9eabaf67be11f04d2d4ab1f9538f1f2b1f42291a9d07e904f458c53ea"
+    },
+    {
+      "path": "docs/catalogue-counter-font-observations.json",
+      "sha256": "e2b24a5f4ff3993b3feee59e38b69c9249b1353d3141580ab5dbce95903b0bcc"
+    },
+    {
+      "path": "docs/catalogue-counter-art-prepared-verification.json",
+      "sha256": "dcf97627c9b1b4f733210945526868ddedb6923bdea864cc259de3ac9c8c76f2"
+    }
+  ],
+  "status_font": {
+    "source": {
+      "logical_file_id": 39542,
+      "path": "ROM/119/51.DAT",
+      "sha256": "04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d",
+      "group": "font    fontshp",
+      "texture": "font    font",
+      "texture_format": "DXT3",
+      "texture_dimensions": [
+        256,
+        256
+      ],
+      "texture_chunk_sha256": "68027829bc8373d8340798e8fc1d32442ceb275e2d83900a0a4bec82b5981fbf",
+      "texture_payload_sha256": "cf02c1ebe799fe93dc9f8ed01e6c710d4de544be40847083c5bda3e548175f43"
+    },
+    "binding": "The status painter requests font table0. Original initialization binds that table to fontshp. Required ASCII selects character-code minus32.",
+    "alphabet": " '-ABCDEFGHIJKLMNOPQRSTUVWXYZ`abcdefghijklmnopqrstuvwxyz",
+    "character_count": 56,
+    "alphabet_scope": "All English upper/lower letters plus space, backtick, apostrophe and hyphen. This covers accepted self-slot decoding, positive Unity labels and bypass literals.",
+    "no_general_expansion": "Other printable characters, multibyte controls, languages and malformed text are outside this bounded publication contract.",
+    "geometry": "Preserve every authored glyph vertex, destination offset, UV rectangle, corner color and material. Each required frame has one part.",
+    "caller_transform": "Chat status uses scale1.0 on both axes and left alignment. Authored destination coordinates remain unit logical pixels; UV dimensions do not determine destination size.",
+    "advance": "Traverse left to right. Advance equals authored horizontal bounds width minus1, independently of the source rectangle width.",
+    "examples": [
+      {
+        "character": "N",
+        "destination_size": [
+          9,
+          11
+        ],
+        "source_size": [
+          19,
+          23
+        ],
+        "advance": 8
+      },
+      {
+        "character": "i",
+        "destination_size": [
+          5,
+          11
+        ],
+        "source_size": [
+          11,
+          23
+        ],
+        "advance": 4
+      },
+      {
+        "character": " ",
+        "destination_size": [
+          4,
+          8
+        ],
+        "source_size": [
+          4,
+          8
+        ],
+        "advance": 3
+      }
+    ],
+    "offsets": "Retain authored offsets before moving the pen. Do not center every glyph or replace its metrics with a common line box.",
+    "rounding": "The neutral unit-scale branch uses integer origins. The non-neutral branch accumulates scaled width-minus1 advances and converts each draw origin through the original integer conversion.",
+    "rounding_scope": "Required unit-scale integer origins have no fractional advance ambiguity. Negative, fractional-scale and overflow behavior are not generalized.",
+    "original_raster_coordinates": "Original shape submission subtracts0.5 from origin plus scaled authored vertices. Existing host coordinate conversion must prevent a second half-pixel adjustment.",
+    "colors": {
+      "serialized_corners": "All56 required parts have neutral127 in each serialized channel.",
+      "loaded_rgba": [
+        128,
+        128,
+        128,
+        192
+      ],
+      "load": "RGB increments once. Nonzero non255 alpha becomes min255,floor((alpha+1)*3/2).",
+      "draw_tint": "Per channel, multiply loaded byte by its runtime tint byte, divide128 with truncation, then saturate255.",
+      "emitted_argb": {
+        "neutral": "C0808080",
+        "positive_linkshell_or_bypass": "C0806060",
+        "unity_absent": "C0803040",
+        "unity_positive_preference_enabled": "C0808080",
+        "unity_positive_preference_disabled": "C0404040"
+      },
+      "limit": "Packed vertex colors are not framebuffer RGB tolerances."
+    },
+    "material": {
+      "non_space": "Source-alpha / inverse-source-alpha, ADD.",
+      "space": "Source-alpha / ONE, ADD.",
+      "texture_stage": "MODULATE2X for RGB and alpha.",
+      "alpha_test": "Enabled GREATER0 is qualified only for the retained empty status-label path. Positive effective draw state remains unverified.",
+      "sampling": "Repeat addressing; nearest magnification and linear minification.",
+      "blank": "The space4x8 source rectangle has zero RGBA throughout. It still emits its additive quad and advances3; it must not become missing text."
+    },
+    "metrics": [
+      {
+        "character": " ",
+        "frame": 0,
+        "authored_bounds": [
+          0,
+          0,
+          4,
+          8
+        ],
+        "advance": 3
+      },
+      {
+        "character": "'",
+        "frame": 7,
+        "authored_bounds": [
+          0,
+          0,
+          5,
+          7
+        ],
+        "advance": 4
+      },
+      {
+        "character": "-",
+        "frame": 13,
+        "authored_bounds": [
+          0,
+          0,
+          8,
+          8
+        ],
+        "advance": 7
+      },
+      {
+        "character": "A",
+        "frame": 33,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "B",
+        "frame": 34,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "C",
+        "frame": 35,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "D",
+        "frame": 36,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "E",
+        "frame": 37,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "F",
+        "frame": 38,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "G",
+        "frame": 39,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "H",
+        "frame": 40,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "I",
+        "frame": 41,
+        "authored_bounds": [
+          0,
+          0,
+          6,
+          11
+        ],
+        "advance": 5
+      },
+      {
+        "character": "J",
+        "frame": 42,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "K",
+        "frame": 43,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "L",
+        "frame": 44,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "M",
+        "frame": 45,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "N",
+        "frame": 46,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "O",
+        "frame": 47,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "P",
+        "frame": 48,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "Q",
+        "frame": 49,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "R",
+        "frame": 50,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "S",
+        "frame": 51,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "T",
+        "frame": 52,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "U",
+        "frame": 53,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "V",
+        "frame": 54,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "W",
+        "frame": 55,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "X",
+        "frame": 56,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "Y",
+        "frame": 57,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "Z",
+        "frame": 58,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "`",
+        "frame": 64,
+        "authored_bounds": [
+          0,
+          0,
+          5,
+          7
+        ],
+        "advance": 4
+      },
+      {
+        "character": "a",
+        "frame": 65,
+        "authored_bounds": [
+          0,
+          0,
+          8,
+          11
+        ],
+        "advance": 7
+      },
+      {
+        "character": "b",
+        "frame": 66,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "c",
+        "frame": 67,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "d",
+        "frame": 68,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "e",
+        "frame": 69,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "f",
+        "frame": 70,
+        "authored_bounds": [
+          0,
+          0,
+          7,
+          11
+        ],
+        "advance": 6
+      },
+      {
+        "character": "g",
+        "frame": 71,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          13
+        ],
+        "advance": 8
+      },
+      {
+        "character": "h",
+        "frame": 72,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "i",
+        "frame": 73,
+        "authored_bounds": [
+          0,
+          0,
+          5,
+          11
+        ],
+        "advance": 4
+      },
+      {
+        "character": "j",
+        "frame": 74,
+        "authored_bounds": [
+          0,
+          0,
+          8,
+          13
+        ],
+        "advance": 7
+      },
+      {
+        "character": "k",
+        "frame": 75,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "l",
+        "frame": 76,
+        "authored_bounds": [
+          0,
+          0,
+          6,
+          11
+        ],
+        "advance": 5
+      },
+      {
+        "character": "m",
+        "frame": 77,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "n",
+        "frame": 78,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "o",
+        "frame": 79,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "p",
+        "frame": 80,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          13
+        ],
+        "advance": 8
+      },
+      {
+        "character": "q",
+        "frame": 81,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          13
+        ],
+        "advance": 8
+      },
+      {
+        "character": "r",
+        "frame": 82,
+        "authored_bounds": [
+          0,
+          0,
+          7,
+          11
+        ],
+        "advance": 6
+      },
+      {
+        "character": "s",
+        "frame": 83,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "t",
+        "frame": 84,
+        "authored_bounds": [
+          0,
+          0,
+          6,
+          11
+        ],
+        "advance": 5
+      },
+      {
+        "character": "u",
+        "frame": 85,
+        "authored_bounds": [
+          0,
+          2,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "v",
+        "frame": 86,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "w",
+        "frame": 87,
+        "authored_bounds": [
+          0,
+          2,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "x",
+        "frame": 88,
+        "authored_bounds": [
+          0,
+          2,
+          9,
+          11
+        ],
+        "advance": 8
+      },
+      {
+        "character": "y",
+        "frame": 89,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          13
+        ],
+        "advance": 8
+      },
+      {
+        "character": "z",
+        "frame": 90,
+        "authored_bounds": [
+          0,
+          0,
+          9,
+          11
+        ],
+        "advance": 8
+      }
+    ],
+    "prior_draw_replay": {
+      "path": "artifacts/quick-commands-32-chat-art/reference-self-cure/mode-projection.json",
+      "sha256": "a4044a5cfc8be58a4a143ff990069264cbe37b44284960ad09cf6441ba8ca1c3",
+      "selections": 7,
+      "glyph_draws": 224,
+      "result": "Exact positions, UV bounds, vertex colors, space/non-space blend, alpha test and filters agree with the independently decoded frames.",
+      "limit": "Only No Linkshell and No Unity were rendered in those retained trials. Other required characters are original asset/source-qualified, not positive live witnesses."
+    }
+  },
+  "pearl_art": {
+    "selection": "The original paint path reads the actual item number from the current referenced slot record. It resolves that item through the original item-resource table.",
+    "not_fixed_caption": "The pearl is a per-item bitmap. No single atlas frame or invented linkshell item-range predicate replaces current item lookup.",
+    "qualified_examples": {
+      "logical_file_id": 73,
+      "path": "ROM/118/106.DAT",
+      "sha256": "72c1ce149a09aae8710d9fe2df4923948f4674e50f2a8309895ae4b97ede4a23",
+      "items": [
+        {
+          "item_number": 513,
+          "literal": "Linkshell",
+          "graphic_name": "recepi  0513    ",
+          "graphic_sha256": "8b9df160fdf69b4585cf4824204eb6f635877eb4c7902057027ad6ad18fe2e33",
+          "dimensions": [
+            32,
+            32
+          ]
+        },
+        {
+          "item_number": 514,
+          "literal": "Pearlsack",
+          "graphic_name": "recepi  0514    ",
+          "graphic_sha256": "179bd45392e4dc600f42dcce12667c056904e501ea0ec4edf26fd3f874b6698f",
+          "dimensions": [
+            32,
+            32
+          ]
+        },
+        {
+          "item_number": 515,
+          "literal": "Linkpearl",
+          "graphic_name": "recepi  0515    ",
+          "graphic_sha256": "c6903af5d80b53f8a946c225b40e83713c85ff27b45117977b5408cbbda1e069",
+          "dimensions": [
+            32,
+            32
+          ]
+        }
+      ],
+      "limit": "Linkshell, Pearlsack and Linkpearl are resource examples. Their names do not constrain every item accepted by the slot predicate."
+    },
+    "graphic": "The sealed examples contain32x32 indexed bitmaps with an embedded palette. The original item loader decodes the selected record before constructing its image.",
+    "projection": {
+      "source_uvs": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "source_size": [
+        32,
+        32
+      ],
+      "scale": 0.5,
+      "destination_size": [
+        16,
+        16
+      ],
+      "local_origins": [
+        [
+          79,
+          52
+        ],
+        [
+          79,
+          68
+        ]
+      ],
+      "raster": "Original scaled image vertices subtract0.5 from integer origins before adding the scaled full image dimensions.",
+      "tint": "Write the per-slot packed tint directly to all four image vertices. This is not the shape-loader color adjustment.",
+      "tint_transform": "Each source color nibble becomes56+13*nibble. Packed alpha is128. The adapter owns nibble layout; the presenter receives semantic RGB.",
+      "sampling": "The scaled branch sets linear minification and magnification, then restores linear minification and nearest magnification.",
+      "scaled_alpha_reference": 96,
+      "restored_alpha_reference": 0,
+      "texture_stage_boundary": "RGB/alpha texture-stage operations remain inherited from the enclosing UI path. Positive retained draws must confirm their effective state with the pearl."
+    },
+    "blend_and_test_boundary": {
+      "confirmed_setters": "The scaled image path changes alpha reference to96 and restores0. It does not independently set blend enable, test enable or comparison function.",
+      "qualified_predecessor": "A submitted recognized status glyph disables alpha blending afterward. The scaled pearl draw changes only its alpha reference and sampling states.",
+      "bounded_inference": "With the recorded ordinary UI alpha-test state and a submitted final glyph, the pearl uses blending disabled and GREATER96.",
+      "not_universal": "No universal icon material is asserted for missing glyphs, an empty string or unrelated image callers. A positive draw must confirm inherited state.",
+      "palette_limit": "Superseded by source_completion: original upload preserves raw palette alpha. No positive framebuffer or physical-device rounding claim follows.",
+      "menu_setup": "Original menu setup explicitly selects GREATER and alpha reference0. Alpha-test enable remains inherited; retained ordinary empty-label draws witness it enabled.",
+      "source_preservation": "No alpha-test enable or comparison-function write occurs between a submitted status glyph and its following pearl image draw."
+    }
+  },
+  "architecture_recommendation": {
+    "status": "Reuse the sole qualified atlas texture/cache and authored shape preparation. Publish a distinct bounded StatusGlyph capability with explicit alpha test and semantic blend metadata.",
+    "counter_preservation": "Existing CatalogueGlyph is a counter alphabet. Preserve its accepted API and material behavior; sharing a texture does not broaden its contract.",
+    "native_item_source": "ChatLinkshellItem already retains optional raw extdata and item number. Decode semantic pearl RGB in the protocol/session adapter, then expose it through the passive facade.",
+    "no_new_packet": "Pearl tint requires facade projection from retained qualified data, not a new packet producer or UI-owned binary decoder.",
+    "icon_reuse": "Reuse source identity and item lookup infrastructure. Existing decoded ItemIconCache bytes cannot be reused unchanged for the original pearl palette contract.",
+    "host_gaps": "Current icon decoding doubles palette alpha and uploads sRGB. Original pearl bytes preserve alpha; ByteSpaceUi requires UNORM and cannot yet express GREATER96.",
+    "gap_action": "Add a bounded original-palette preparation policy and compatible UNORM/material capability. Preserve existing icon consumers and avoid an independent item database/cache.",
+    "ownership": "The existing menu presenter owns placement and required quads. Passive providers own identity, source generation and availability. No new input, clock or sender owner."
+  },
+  "acceptance_remaining": [
+    "Positive observation under32.15.1 must qualify effective pearl alpha-test enable, comparison and texture-stage state. Root source/seal review is complete.",
+    "Canonical provider checks cover every56 glyph frame, offsets, UVs, loaded colors, blend, test, blank space and source replacement.",
+    "Matched positive LS names and Unity labels establish actual glyph output, clipping and placement without changing prior empty-label behavior.",
+    "A positive pearl draw confirms inherited blend/test state and the source-qualified palette projection before complete visible acceptance.",
+    "Verify the per-item icon and semantic RGB facade with source loss, replacement and independent slot changes.",
+    "Other languages, other fonts, arbitrary item types, inventory lifecycle and malformed-name policies remain outside this task."
+  ],
+  "checks": {
+    "read_only_script": "Passed56 required glyph projections,224 retained empty-label glyph draws and3 original item records.",
+    "manifest_files": 56,
+    "new_runtime": false,
+    "cargo_gpu_or_clients": false,
+    "production_edits": false,
+    "source_vs_visual": "Source and resource projection do not establish positive matched native/reference rendering."
+  },
+  "source_completion": {
+    "scope": "Additional original texture registration, creation and palette upload chain. No new runtime or native source edits.",
+    "previous_document_sha256": "9c2c230fd53bc8d0f640c7d517241bbf8596adbdaa4189cf382e5df7badfaf5e",
+    "previous_manifest_sha256": "bc16e8c033614e6387e682468b7eb556c4064210a2054fa85b5f7e5fe9b7ac9d",
+    "palette_result": "The original indexed32-bit palette upload preserves every BGRA byte, including alpha. It reverses source bitmap rows when writing top-down output.",
+    "source_qualification": "The original constructor clears the relevant format flags. The sampled icon header selects the8-bit indexed,32-bit palette branch and A8R8G8B8 texture output.",
+    "conversion_limit": "BGRA-to-RGBA below expresses channel naming for a host image. It is not an additional original color transform.",
+    "examples": [
+      {
+        "item_number": 513,
+        "original_upload_rgba_sha256": "f06d1b403398ef6c937482fd8d4f99c6bb25a2364d62a88f6d2f8eb4eaa29450",
+        "original_alpha_range": [
+          0,
+          128
+        ],
+        "halfscaled_candidate_rgba_sha256": "a4afe9156462d49b200d768400a73536b7c47f044b5bf8d33b6ca853bd2573cc",
+        "alpha_bytes_changed_by_halfscaled": 736
+      },
+      {
+        "item_number": 514,
+        "original_upload_rgba_sha256": "c83fb307b9f0f3e39c51ba4e05c9c9354a1c289198d413ad35ba7247c71ade52",
+        "original_alpha_range": [
+          0,
+          128
+        ],
+        "halfscaled_candidate_rgba_sha256": "d37bd254e541da27c2aa56c8e4318a8eb4437f6aa46b9341b2f33d1f257179f2",
+        "alpha_bytes_changed_by_halfscaled": 677
+      },
+      {
+        "item_number": 515,
+        "original_upload_rgba_sha256": "c482a14c17fe5047b9c6caeb94dd73394d7b508c0445d450d586cee126268f86",
+        "original_alpha_range": [
+          0,
+          128
+        ],
+        "halfscaled_candidate_rgba_sha256": "05b0f97af01d73fd973b5b84069931f244c2642aca70ef6725c0224e6fb344c3",
+        "alpha_bytes_changed_by_halfscaled": 639
+      }
+    ]
+  },
+  "review": {
+    "source_specification": "Root reviewed the semantic specification and all56 manifest seals without mismatches.",
+    "acceptance_boundary": "This review establishes the recorded source/resource scope. It does not establish positive matched rendering or effective pearl alpha-test enable and texture-stage state.",
+    "positive_observation_owner": "kuluu-next-zdd.32.15.1",
+    "parent_status": "kuluu-next-zdd.32.15 remains open."
+  }
+}
