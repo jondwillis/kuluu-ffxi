@@ -456,8 +456,11 @@ pub fn resolve_camera(
             let orbit = manual_yaw
                 * camera_orbit_yaw_rate_rad_per_sec(1.0, false, Some(held.distance()))
                 / camera_orbit_yaw_rate_rad_per_sec(1.0, true, None);
-            let tilt_rate =
-                camera_height_pitch_rate_rad_per_sec(1.0, last_pitch, Some(chase.orbit_radius()));
+            let tilt_rate = camera_height_pitch_rate_rad_per_sec(
+                1.0,
+                last_pitch,
+                Some(ChaseCamera::orbit_radius_at(chase.distance, last_pitch)),
+            );
             let rise = if tilt_rate == 0.0 {
                 0.0
             } else {
@@ -576,11 +579,28 @@ pub fn resolve_camera(
             if locked {
                 e + Vec3::Y * (pivot.y - previous.y)
             } else if tilted {
-                // A tilt moves the eye's height at its current standoff, inside the same envelope.
-                let standoff = Vec2::new(e.x - previous.x, e.z - previous.z).length();
-                pivot
-                    + boom_dir(chase.yaw, chase.pitch)
-                        * ChaseCamera::orbit_radius_at(standoff, chase.pitch)
+                // A tilt lifts the eye by the rise the input system priced into its pitch step and
+                // leaves the standoff alone. Kuluu bounds it by the eye floor and a hard 6.0 radial
+                // cap; held past the cap, the reference eye overshoots and eases back on release.
+                let last_pitch = leash_state.pitch.unwrap_or(chase.pitch);
+                let tilt_rate = camera_height_pitch_rate_rad_per_sec(
+                    1.0,
+                    last_pitch,
+                    Some(ChaseCamera::orbit_radius_at(chase.distance, last_pitch)),
+                );
+                let rise = (chase.pitch - last_pitch) / tilt_rate * CAMERA_EYE_RISE_YALMS_PER_SEC;
+                let fallback = boom_dir(chase.yaw, chase.pitch);
+                let eye = follow_free_eye(e + Vec3::Y * rise, previous, pivot, dt, fallback);
+                let mut ground = Vec2::new(eye.x - pivot.x, eye.z - pivot.z);
+                if eye.y - pivot.y < -EYE_FLOOR_BELOW_PIVOT && chase.pitch < 0.0 {
+                    // Tilted on past the floor, the eye closes in at the floor's height.
+                    ground = ground.clamp_length_max(EYE_FLOOR_BELOW_PIVOT / (-chase.pitch).tan());
+                }
+                let ceiling = (ChaseCamera::DIST_MAX.powi(2) - ground.length_squared())
+                    .max(0.0)
+                    .sqrt();
+                let height = (eye.y - pivot.y).clamp(-EYE_FLOOR_BELOW_PIVOT, ceiling);
+                pivot + Vec3::new(ground.x, height, ground.y)
             } else {
                 follow_free_eye(e, previous, pivot, dt, boom_dir(chase.yaw, chase.pitch))
             }
@@ -956,6 +976,53 @@ mod tests {
                 "spring={spring}: eye drifted inside band: {initial:?} -> {eye:?}"
             );
         }
+    }
+
+    /// The reference's held tilt key (Selbina, 2026-11-07): the eye rises 0.2133 yalm per 30 FPS
+    /// frame at its standoff, here 3.0 rather than the resting 4.0. Kuluu stops it 6.0 from the pivot.
+    #[test]
+    fn rendered_tilt_lifts_the_eye_at_the_reference_rate_and_keeps_its_standoff() {
+        let (mut app, player, camera) = lock_app(false, Vec3::ZERO, Vec3::Z * 5.0);
+        app.update();
+        let initial = camera_of(&app, camera).translation;
+        let toward = Vec3::new(initial.x, 0.0, initial.z).normalize();
+        app.world_mut()
+            .get_mut::<Transform>(player)
+            .unwrap()
+            .translation += toward * 1.5;
+        for _ in 0..600 {
+            app.update();
+        }
+        let feet = toward * 1.5;
+        let horizontal = |eye: Vec3| Vec2::new(eye.x - feet.x, eye.z - feet.z).length();
+        let mut last = camera_of(&app, camera).translation;
+        assert!((horizontal(last) - 3.0).abs() < 1e-3, "{last:?}");
+        let dt = TEST_FRAME.as_secs_f32();
+        let mut heights = Vec::new();
+        for _ in 0..120 {
+            let mut chase = app.world_mut().resource_mut::<ChaseCamera>();
+            let step =
+                camera_height_pitch_rate_rad_per_sec(1.0, chase.pitch, Some(chase.orbit_radius()));
+            chase.pitch = (chase.pitch + step * dt).min(ChaseCamera::PITCH_MAX);
+            app.update();
+            let eye = camera_of(&app, camera).translation;
+            assert!((horizontal(eye) - 3.0).abs() < 1e-3, "{eye:?}");
+            heights.push(eye.y - last.y);
+            last = eye;
+        }
+        for rise in &heights[..20] {
+            assert!(
+                (rise - CAMERA_EYE_RISE_YALMS_PER_SEC * dt).abs() < 1e-3,
+                "{heights:?}"
+            );
+        }
+        assert!(heights.last().unwrap().abs() < 1e-5, "{heights:?}");
+        let ceiling =
+            feet.y + third_person_anchor_y(None) + (ChaseCamera::DIST_MAX.powi(2) - 9.0).sqrt();
+        assert!(
+            (last.y - ceiling).abs() < 1e-3,
+            "{last:?} against {ceiling}"
+        );
     }
 
     #[test]

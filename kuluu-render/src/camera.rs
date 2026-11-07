@@ -186,7 +186,8 @@ pub struct ChaseCamera {
 
 impl ChaseCamera {
     /// The reference lowers its eye no further than this below the anchor. Tilted on past it,
-    /// the eye closes in to [`Self::MIN_XZ_STANDOFF`] at that height.
+    /// kuluu's eye closes in to [`Self::MIN_XZ_STANDOFF`] at that height. The reference keeps
+    /// closing, to about 1.15 yalms at a slightly higher eye, and springs back out on release.
     pub const EYE_FLOOR_BELOW_ANCHOR: f32 = 0.978;
 
     /// `-atan(EYE_FLOOR_BELOW_ANCHOR / MIN_XZ_STANDOFF)`: the eye on its floor at the minimum
