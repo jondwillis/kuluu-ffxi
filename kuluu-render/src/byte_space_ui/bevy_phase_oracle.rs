@@ -434,6 +434,10 @@ fn headless_with_panel_gate(selected: bool, gate: bool) -> App {
 }
 
 fn headless_with_selected_gate(selected: bool, gate: Option<PanelGateKind>) -> App {
+    headless_with_selected_gates(selected, gate.as_slice())
+}
+
+fn headless_with_selected_gates(selected: bool, gates: &[PanelGateKind]) -> App {
     let mut app = App::new();
     app.add_plugins(
         DefaultPlugins
@@ -458,7 +462,7 @@ fn headless_with_selected_gate(selected: bool, gate: Option<PanelGateKind>) -> A
     if selected {
         app.add_plugins(ByteSpaceUiPlugin);
     }
-    if let Some(gate) = gate {
+    for gate in gates {
         gate.install(&mut app);
     }
     app.finish();
@@ -498,6 +502,17 @@ fn capture(
     required_byte: bool,
     first_pixel: Option<[u8; 3]>,
 ) -> Vec<u8> {
+    capture_labelled(app, target, required_byte, first_pixel, "existing fixture")
+}
+
+fn capture_labelled(
+    app: &mut App,
+    target: Handle<Image>,
+    required_byte: bool,
+    first_pixel: Option<[u8; 3]>,
+    label: &str,
+) -> Vec<u8> {
+    eprintln!("capture stage={label} required_byte={required_byte} first_pixel={first_pixel:?}");
     let output = Arc::new(Mutex::new(None::<Vec<u8>>));
     let capture = output.clone();
     let readback = app
@@ -510,6 +525,10 @@ fn capture(
     let mut previous = None;
     let mut stable = 0;
     let mut last = None;
+    let mut observed = None;
+    let mut readbacks = 0;
+    let mut ready_readbacks = 0;
+    let mut matching_readbacks = 0;
     for _ in 0..240 {
         app.update();
         app.world()
@@ -522,7 +541,11 @@ fn capture(
             .unwrap();
         let pixels = output.lock().unwrap().take();
         if let Some(pixels) = pixels {
-            if required_byte && !byte_pipelines_ready(app) {
+            readbacks += 1;
+            observed = Some(pixels.clone());
+            let byte_ready = byte_pipelines_ready(app);
+            ready_readbacks += usize::from(byte_ready);
+            if required_byte && !byte_ready {
                 std::thread::sleep(std::time::Duration::from_millis(10));
                 continue;
             }
@@ -532,6 +555,7 @@ fn capture(
                     continue;
                 }
             }
+            matching_readbacks += 1;
             if previous.as_ref() == Some(&pixels) {
                 stable += 1;
             } else {
@@ -545,9 +569,59 @@ fn capture(
         }
         std::thread::sleep(std::time::Duration::from_millis(10));
     }
+    if stable < 2 {
+        let world = app.sub_app(RenderApp).world();
+        let gpu_images = world.resource::<RenderAssets<GpuImage>>();
+        let extracted = world.resource::<bevy::ui_render::ExtractedUiNodes>();
+        let phases = world.resource::<ViewSortedRenderPhases<TransparentUi>>();
+        eprintln!(
+            "capture failure stage={label} readbacks={readbacks} byte_ready={ready_readbacks} matching={matching_readbacks} stable={stable} byte_quads={} phase_items={}",
+            world.resource::<ExtractedQuads>().0.len(),
+            phases
+                .values()
+                .map(|phase| phase.items.len())
+                .sum::<usize>(),
+        );
+        for quad in world.resource::<ExtractedQuads>().0.values() {
+            eprintln!(
+                "byte main={:?} camera={:?} image={:?} gpu_image={}",
+                quad.main,
+                quad.camera,
+                quad.image,
+                gpu_images.get(quad.image).is_some(),
+            );
+        }
+        let cache = world.resource::<PipelineCache>();
+        if let Some(gpu) = world.get_resource::<ByteSpaceGpu>() {
+            for (key, pipeline) in &gpu.pipelines {
+                eprintln!(
+                    "byte pipeline={key:?} compiled={}",
+                    cache.get_render_pipeline(*pipeline).is_some(),
+                );
+            }
+        }
+        for (main, (camera, nodes)) in &extracted.uinodes {
+            for (entity, node) in nodes {
+                eprintln!(
+                    "ordinary main={main:?} camera={camera:?} render={entity:?} image={:?} gpu_image={}",
+                    node.image,
+                    gpu_images.get(node.image).is_some(),
+                );
+            }
+        }
+        if let Some(pixels) = observed {
+            for (x, y) in [(0, 0), (3, 3), (10, 9), (41, 5), (49, 5)] {
+                let offset = ((y * SIZE.x + x) * 4) as usize;
+                eprintln!(
+                    "last pixel stage={label} x={x} y={y} rgba={:?}",
+                    pixels.get(offset..offset + 4)
+                );
+            }
+        }
+    }
     assert!(
         stable >= 2,
-        "headless UI fixture did not settle with expected draws"
+        "headless UI fixture did not settle with expected draws: {label}"
     );
     app.world_mut().despawn(readback);
     last.unwrap()
@@ -1269,6 +1343,649 @@ fn actual_bevy_combat_panel_gate_warms_and_suppresses_complete_owned_surface() {
 #[ignore = "Requires the root owner's explicit Metal GPU lease"]
 fn actual_bevy_catalogue_panel_gate_warms_and_suppresses_complete_owned_surface() {
     exercise_complete_panel_gate(PanelGateKind::Catalogue);
+}
+
+#[derive(Resource)]
+struct WithheldCursorGpuImages {
+    withheld: std::collections::HashSet<bevy::asset::AssetId<Image>>,
+    held: HashMap<bevy::asset::AssetId<Image>, GpuImage>,
+}
+
+fn withhold_cursor_gpu_images(
+    mut control: ResMut<WithheldCursorGpuImages>,
+    mut images: ResMut<RenderAssets<GpuImage>>,
+) {
+    let withheld: Vec<_> = control.withheld.iter().copied().collect();
+    for id in withheld {
+        if let Some(image) = images.remove(id) {
+            assert!(control.held.insert(id, image).is_none());
+        }
+    }
+    let restore: Vec<_> = control
+        .held
+        .keys()
+        .filter(|id| !control.withheld.contains(id))
+        .copied()
+        .collect();
+    for id in restore {
+        let image = control.held.remove(&id).unwrap();
+        assert!(images.insert(id, image).is_none());
+    }
+}
+
+#[test]
+#[ignore = "Requires the root owner's explicit Metal GPU lease"]
+fn actual_bevy_catalogue_gate_before_ordinary_cursor_gpu_readiness() {
+    exercise_catalogue_cursor_gpu_readiness(false);
+}
+
+#[test]
+#[ignore = "Requires the root owner's explicit Metal GPU lease"]
+fn actual_bevy_catalogue_gate_requires_all_cursor_gpu_images_and_active_draw() {
+    exercise_catalogue_cursor_gpu_readiness(true);
+}
+
+#[derive(Resource)]
+struct PendingCursorPipeline {
+    main: MainEntity,
+    pipeline: CachedRenderPipelineId,
+}
+
+fn delay_cursor_pipeline(
+    pending: Option<Res<PendingCursorPipeline>>,
+    mut phases: ResMut<ViewSortedRenderPhases<TransparentUi>>,
+) {
+    let Some(pending) = pending else {
+        return;
+    };
+    for phase in phases.values_mut() {
+        for item in phase.items.values_mut() {
+            if item.entity.1 == pending.main {
+                item.pipeline = pending.pipeline;
+            }
+        }
+    }
+}
+
+fn assert_cursor_combat_probe(pixels: &[u8], selected: bool) {
+    if selected {
+        let offset = ((25 * SIZE.x + 55) * 4) as usize;
+        assert_eq!(&pixels[offset..offset + 3], &[0, 0, 255]);
+    }
+}
+
+fn exercise_pending_cursor_pipeline(app: &mut App, target: Handle<Image>, cursor: Entity) {
+    let missing_shader = app.world().resource::<Assets<Shader>>().reserve_handle();
+    let world = app.sub_app_mut(RenderApp).world_mut();
+    let main = MainEntity::from(cursor);
+    let source = world
+        .resource::<ViewSortedRenderPhases<TransparentUi>>()
+        .values()
+        .flat_map(|phase| phase.items.values())
+        .find(|item| item.entity.1 == main)
+        .unwrap()
+        .pipeline;
+    let cache = world.resource::<PipelineCache>();
+    let mut descriptor = cache.get_render_pipeline_descriptor(source).clone();
+    descriptor.vertex.shader = missing_shader.clone();
+    descriptor.fragment.as_mut().unwrap().shader = missing_shader;
+    let pipeline = cache.queue_render_pipeline(descriptor);
+    world.insert_resource(PendingCursorPipeline { main, pipeline });
+    app.sub_app_mut(RenderApp).add_systems(
+        Render,
+        delay_cursor_pipeline
+            .after(RenderSystems::Queue)
+            .before(RenderSystems::PhaseSort),
+    );
+    let pending = capture_labelled(
+        app,
+        target.clone(),
+        true,
+        Some([100, 50, 60]),
+        "cursor exact pipeline pending",
+    );
+    assert_complete_panel(&pending, false);
+    assert_cursor_combat_probe(&pending, true);
+    assert!(
+        app.sub_app(RenderApp)
+            .world()
+            .resource::<PipelineCache>()
+            .get_render_pipeline(pipeline)
+            .is_none()
+    );
+    app.sub_app_mut(RenderApp)
+        .world_mut()
+        .remove_resource::<PendingCursorPipeline>();
+    let ready = capture_labelled(
+        app,
+        target,
+        true,
+        Some([100, 50, 60]),
+        "cursor exact pipeline recovered",
+    );
+    assert_complete_panel(&ready, true);
+    assert_cursor_combat_probe(&ready, true);
+}
+
+fn exercise_catalogue_cursor_gpu_readiness(dependencies: bool) {
+    for (use_2d, use_hdr) in [(true, false), (false, false), (false, true)] {
+        let gates: &[_] = if dependencies {
+            &[PanelGateKind::Catalogue, PanelGateKind::Combat]
+        } else {
+            &[PanelGateKind::Catalogue]
+        };
+        let mut app = headless_with_selected_gates(true, gates);
+        let image = |bytes, format| {
+            Image::new(
+                Extent3d {
+                    width: 1,
+                    height: 1,
+                    depth_or_array_layers: 1,
+                },
+                TextureDimension::D2,
+                bytes,
+                format,
+                RenderAssetUsages::default(),
+            )
+        };
+        let (target, backdrop, source, cursor_image, inactive_image) = {
+            let mut images = app.world_mut().resource_mut::<Assets<Image>>();
+            let mut target =
+                Image::new_target_texture(SIZE.x, SIZE.y, TextureFormat::Rgba8UnormSrgb, None);
+            target.texture_descriptor.usage |= TextureUsages::COPY_SRC;
+            (
+                images.add(target),
+                images.add(image(vec![100, 50, 60, 255], TextureFormat::Rgba8UnormSrgb)),
+                images.add(image(vec![255; 4], TextureFormat::Rgba8Unorm)),
+                images.add(image(vec![0, 255, 255, 255], TextureFormat::Rgba8UnormSrgb)),
+                images.add(image(vec![255, 255, 0, 255], TextureFormat::Rgba8UnormSrgb)),
+            )
+        };
+        app.sub_app_mut(RenderApp)
+            .insert_resource(WithheldCursorGpuImages {
+                withheld: [cursor_image.id(), inactive_image.id()]
+                    .into_iter()
+                    .collect(),
+                held: HashMap::new(),
+            })
+            .add_systems(
+                Render,
+                withhold_cursor_gpu_images
+                    .after(RenderSystems::PrepareAssets)
+                    .before(RenderSystems::Queue),
+            );
+        for handle in [&cursor_image, &inactive_image] {
+            let images = app.world().resource::<Assets<Image>>();
+            let image = images.get(handle).unwrap();
+            assert_eq!(image.asset_usage, RenderAssetUsages::default());
+        }
+        let camera = if use_2d {
+            app.world_mut().spawn(Camera2d).id()
+        } else {
+            app.world_mut()
+                .spawn((
+                    Camera3d::default(),
+                    Tonemapping::None,
+                    DebandDither::Disabled,
+                    Transform::from_xyz(0.0, 0.0, 5.0),
+                ))
+                .id()
+        };
+        app.world_mut()
+            .entity_mut(camera)
+            .insert(RenderTarget::Image(target.clone().into()));
+        if use_hdr {
+            app.world_mut().entity_mut(camera).insert(bevy::camera::Hdr);
+        }
+        let clear = capture_labelled(
+            &mut app,
+            target.clone(),
+            false,
+            None,
+            &format!("stock control: 2d={use_2d} hdr={use_hdr} camera only"),
+        );
+        let backdrop_entity = app
+            .world_mut()
+            .spawn((
+                node(0.0, 0.0, 64.0, 32.0),
+                UiTargetCamera(camera),
+                GlobalZIndex(-1),
+                ImageNode::new(backdrop),
+            ))
+            .id();
+        let root = app
+            .world_mut()
+            .spawn((node(0.0, 0.0, 64.0, 32.0), UiTargetCamera(camera)))
+            .id();
+        let mut frames = Vec::new();
+        let mut cursor_nodes = Vec::new();
+        for (index, handle) in [cursor_image.clone(), inactive_image.clone()]
+            .into_iter()
+            .enumerate()
+        {
+            let frame = app
+                .world_mut()
+                .spawn((
+                    node(40.0 + index as f32 * 8.0, 4.0, 4.0, 4.0),
+                    ChildOf(root),
+                    if index == 0 {
+                        Visibility::Inherited
+                    } else {
+                        Visibility::Hidden
+                    },
+                ))
+                .id();
+            let cursor_node = app
+                .world_mut()
+                .spawn((
+                    node(0.0, 0.0, 4.0, 4.0),
+                    ImageNode::new(handle),
+                    ChildOf(frame),
+                ))
+                .id();
+            cursor_nodes.push(cursor_node);
+            frames.push(frame);
+        }
+        let fitted = capture_labelled(
+            &mut app,
+            target.clone(),
+            false,
+            None,
+            &format!(
+                "stock control: 2d={use_2d} hdr={use_hdr} Auto with withheld cursor GPU images"
+            ),
+        );
+        for y in 0..SIZE.y {
+            for x in 0..SIZE.x {
+                let offset = ((y * SIZE.x + x) * 4) as usize;
+                if (16..48).contains(&x) {
+                    assert_eq!(&fitted[offset..offset + 3], &[100, 50, 60]);
+                } else {
+                    assert_eq!(&fitted[offset..offset + 4], &clear[offset..offset + 4]);
+                }
+            }
+        }
+        app.world_mut()
+            .get_mut::<ImageNode>(backdrop_entity)
+            .unwrap()
+            .image_mode = NodeImageMode::Stretch;
+        let stretched = capture_labelled(
+            &mut app,
+            target.clone(),
+            false,
+            Some([100, 50, 60]),
+            &format!(
+                "stock control: 2d={use_2d} hdr={use_hdr} Stretch with withheld cursor GPU images"
+            ),
+        );
+        for pixel in stretched.chunks_exact(4) {
+            assert_eq!(&pixel[..3], &[100, 50, 60]);
+        }
+        for x in [2.0, 8.0, 14.0] {
+            app.world_mut().spawn((
+                node(x, 2.0, 4.0, 4.0),
+                BackgroundColor(Color::srgb(0.0, 1.0, 0.0)),
+                ChildOf(root),
+            ));
+        }
+        let fill = app
+            .world_mut()
+            .spawn((
+                node(8.0, 8.0, 16.0, 8.0),
+                ChildOf(root),
+                ByteSpaceUiQuad {
+                    prepared: PreparedUiQuad {
+                        image: source,
+                        rect: Rect::new(0.0, 0.0, 1.0, 1.0),
+                        rotation: Rot2::IDENTITY,
+                        uvs: [Vec2::ZERO, Vec2::X, Vec2::Y, Vec2::ONE],
+                        loaded_colors: [[97, 33, 33, 169]; 4],
+                        material: crate::ui_element_atlas::PreparedUiMaterial {
+                            alpha_blend_enabled: true,
+                            source_blend_factor: ffxi_dat::ui_element::BlendFactor::Texture,
+                            dest_blend_factor: ffxi_dat::ui_element::BlendFactor::Zero,
+                            blend_operation: ffxi_dat::ui_element::BlendFactor::Frame,
+                        },
+                    },
+                    tint_argb: 0x8000_60b0,
+                    blend: ByteSpaceUiBlend::SourceAlphaAdditive,
+                },
+            ))
+            .id();
+        PanelGateKind::Catalogue.request(&mut app, root, vec![fill]);
+        if dependencies {
+            app.world_mut().entity_mut(root).insert(
+                crate::catalogue_panel_gate::CataloguePanelImageDependencies {
+                    subtrees: frames.clone(),
+                },
+            );
+        }
+        if dependencies {
+            let combat = app
+                .world_mut()
+                .spawn((node(54.0, 24.0, 4.0, 4.0), UiTargetCamera(camera)))
+                .id();
+            app.world_mut().spawn((
+                node(0.0, 0.0, 4.0, 4.0),
+                BackgroundColor(Color::srgb(0.0, 0.0, 1.0)),
+                ChildOf(combat),
+            ));
+            PanelGateKind::Combat.request(&mut app, combat, vec![]);
+        }
+        let before = capture_labelled(
+            &mut app,
+            target.clone(),
+            true,
+            Some([100, 50, 60]),
+            &format!(
+                "cursor before: 2d={use_2d} hdr={use_hdr} CPU-ready withheld active GPU image"
+            ),
+        );
+        assert_complete_panel(&before, !dependencies);
+        assert_cursor_combat_probe(&before, dependencies);
+        let rgb = |pixels: &[u8], x, y| {
+            let offset = ((y * SIZE.x + x) * 4) as usize;
+            <[u8; 3]>::try_from(&pixels[offset..offset + 3]).unwrap()
+        };
+        assert_eq!(rgb(&before, 41, 5), rgb(&before, 0, 0));
+        assert_eq!(rgb(&before, 49, 5), rgb(&before, 0, 0));
+        let gpu_images = app
+            .sub_app(RenderApp)
+            .world()
+            .resource::<RenderAssets<GpuImage>>();
+        assert!(gpu_images.get(cursor_image.id()).is_none());
+        assert!(gpu_images.get(inactive_image.id()).is_none());
+        for handle in [&cursor_image, &inactive_image] {
+            let images = app.world().resource::<Assets<Image>>();
+            assert_eq!(
+                images.get(handle).unwrap().asset_usage,
+                RenderAssetUsages::default()
+            );
+        }
+        assert_eq!(
+            app.world().get::<Visibility>(frames[1]),
+            Some(&Visibility::Hidden)
+        );
+        assert_eq!(
+            app.sub_app(RenderApp)
+                .world()
+                .resource::<WithheldCursorGpuImages>()
+                .held
+                .len(),
+            2
+        );
+        app.sub_app_mut(RenderApp)
+            .world_mut()
+            .resource_mut::<WithheldCursorGpuImages>()
+            .withheld
+            .remove(&cursor_image.id());
+        let after = capture_labelled(
+            &mut app,
+            target.clone(),
+            true,
+            Some([100, 50, 60]),
+            &format!("cursor before: 2d={use_2d} hdr={use_hdr} active GPU image restored"),
+        );
+        assert_complete_panel(&after, !dependencies);
+        assert_cursor_combat_probe(&after, dependencies);
+        assert_eq!(
+            rgb(&after, 41, 5),
+            if dependencies {
+                [100, 50, 60]
+            } else {
+                [0, 255, 255]
+            }
+        );
+        assert_eq!(rgb(&after, 49, 5), rgb(&after, 0, 0));
+        let gpu_images = app
+            .sub_app(RenderApp)
+            .world()
+            .resource::<RenderAssets<GpuImage>>();
+        assert!(gpu_images.get(cursor_image.id()).is_some());
+        assert!(gpu_images.get(inactive_image.id()).is_none());
+        app.sub_app_mut(RenderApp)
+            .world_mut()
+            .resource_mut::<WithheldCursorGpuImages>()
+            .withheld
+            .clear();
+        let restored = capture_labelled(
+            &mut app,
+            target.clone(),
+            true,
+            Some([100, 50, 60]),
+            &format!("cursor before: 2d={use_2d} hdr={use_hdr} all GPU images restored"),
+        );
+        assert_complete_panel(&restored, true);
+        assert_cursor_combat_probe(&restored, dependencies);
+        assert_eq!(rgb(&restored, 41, 5), [0, 255, 255]);
+        assert_eq!(rgb(&restored, 49, 5), rgb(&restored, 0, 0));
+        if dependencies {
+            exercise_pending_cursor_pipeline(&mut app, target.clone(), cursor_nodes[0]);
+        }
+        let world = app.sub_app(RenderApp).world();
+        assert!(world.resource::<WithheldCursorGpuImages>().held.is_empty());
+        for handle in [&cursor_image, &inactive_image] {
+            assert!(
+                app.world()
+                    .resource::<Assets<Image>>()
+                    .contains(handle.id())
+            );
+            assert!(
+                world
+                    .resource::<RenderAssets<GpuImage>>()
+                    .get(handle.id())
+                    .is_some()
+            );
+        }
+        *app.world_mut().get_mut::<Visibility>(frames[0]).unwrap() = Visibility::Hidden;
+        *app.world_mut().get_mut::<Visibility>(frames[1]).unwrap() = Visibility::Inherited;
+        let switched = capture_labelled(
+            &mut app,
+            target.clone(),
+            true,
+            Some([100, 50, 60]),
+            &format!("cursor before: 2d={use_2d} hdr={use_hdr} second frame selected"),
+        );
+        assert_complete_panel(&switched, true);
+        assert_cursor_combat_probe(&switched, dependencies);
+        assert_eq!(rgb(&switched, 41, 5), rgb(&switched, 0, 0));
+        assert_eq!(rgb(&switched, 49, 5), [255, 255, 0]);
+        if dependencies {
+            app.world_mut().get_mut::<Node>(frames[1]).unwrap().overflow = Overflow::clip();
+            app.world_mut()
+                .get_mut::<Node>(cursor_nodes[1])
+                .unwrap()
+                .left = Val::Px(100.0);
+            let clipped = capture_labelled(
+                &mut app,
+                target.clone(),
+                true,
+                Some([100, 50, 60]),
+                "cursor fully clipped retains ready panel",
+            );
+            assert_complete_panel(&clipped, true);
+            assert_cursor_combat_probe(&clipped, true);
+            assert_eq!(rgb(&clipped, 49, 5), [100, 50, 60]);
+            app.world_mut().get_mut::<Node>(frames[1]).unwrap().overflow = Overflow::default();
+            app.world_mut()
+                .get_mut::<Node>(cursor_nodes[1])
+                .unwrap()
+                .left = Val::Px(200.0);
+            let outside = capture_labelled(
+                &mut app,
+                target.clone(),
+                true,
+                Some([100, 50, 60]),
+                "cursor outside camera retains ready panel",
+            );
+            assert_complete_panel(&outside, true);
+            assert_cursor_combat_probe(&outside, true);
+            assert_eq!(rgb(&outside, 49, 5), [100, 50, 60]);
+            app.world_mut()
+                .get_mut::<Node>(cursor_nodes[1])
+                .unwrap()
+                .left = Val::Px(0.0);
+            let texture_id = app
+                .sub_app(RenderApp)
+                .world()
+                .resource::<RenderAssets<GpuImage>>()
+                .get(inactive_image.id())
+                .unwrap()
+                .texture
+                .id();
+            app.sub_app_mut(RenderApp)
+                .world_mut()
+                .resource_mut::<WithheldCursorGpuImages>()
+                .withheld
+                .insert(inactive_image.id());
+            let lost = capture_labelled(
+                &mut app,
+                target.clone(),
+                true,
+                Some([100, 50, 60]),
+                "cursor active GPU image lost with CPU source retained",
+            );
+            assert_complete_panel(&lost, false);
+            assert_cursor_combat_probe(&lost, dependencies);
+            assert_eq!(rgb(&lost, 49, 5), [100, 50, 60]);
+            for handle in [&cursor_image, &inactive_image] {
+                assert_eq!(
+                    app.world()
+                        .resource::<Assets<Image>>()
+                        .get(handle)
+                        .unwrap()
+                        .asset_usage,
+                    RenderAssetUsages::default()
+                );
+            }
+            let world = app.sub_app(RenderApp).world();
+            assert!(
+                world
+                    .resource::<RenderAssets<GpuImage>>()
+                    .get(inactive_image.id())
+                    .is_none()
+            );
+            assert_eq!(
+                world
+                    .resource::<WithheldCursorGpuImages>()
+                    .held
+                    .get(&inactive_image.id())
+                    .unwrap()
+                    .texture
+                    .id(),
+                texture_id
+            );
+            app.sub_app_mut(RenderApp)
+                .world_mut()
+                .resource_mut::<WithheldCursorGpuImages>()
+                .withheld
+                .remove(&inactive_image.id());
+            let returned = capture_labelled(
+                &mut app,
+                target.clone(),
+                true,
+                Some([100, 50, 60]),
+                "cursor same active GPU image restored",
+            );
+            assert_complete_panel(&returned, true);
+            assert_cursor_combat_probe(&returned, dependencies);
+            assert_eq!(rgb(&returned, 49, 5), [255, 255, 0]);
+            assert_eq!(
+                app.sub_app(RenderApp)
+                    .world()
+                    .resource::<RenderAssets<GpuImage>>()
+                    .get(inactive_image.id())
+                    .unwrap()
+                    .texture
+                    .id(),
+                texture_id
+            );
+            for subtrees in [vec![frames[0], frames[0]], vec![backdrop_entity]] {
+                app.world_mut()
+                    .get_mut::<crate::catalogue_panel_gate::CataloguePanelImageDependencies>(root)
+                    .unwrap()
+                    .subtrees = subtrees;
+                let invalid = capture_labelled(
+                    &mut app,
+                    target.clone(),
+                    true,
+                    Some([100, 50, 60]),
+                    "cursor duplicate or foreign subtree rejected",
+                );
+                assert_complete_panel(&invalid, false);
+                assert_cursor_combat_probe(&invalid, true);
+            }
+            app.world_mut()
+                .get_mut::<crate::catalogue_panel_gate::CataloguePanelImageDependencies>(root)
+                .unwrap()
+                .subtrees = frames.clone();
+            let other_camera = app
+                .world_mut()
+                .spawn((
+                    Camera2d,
+                    Camera {
+                        is_active: false,
+                        ..default()
+                    },
+                ))
+                .id();
+            app.world_mut()
+                .entity_mut(frames[1])
+                .insert(UiTargetCamera(other_camera));
+            let inherited_camera = capture_labelled(
+                &mut app,
+                target.clone(),
+                true,
+                Some([100, 50, 60]),
+                "nested cursor camera override inherits root target",
+            );
+            for entity in [root, frames[0], frames[1], cursor_nodes[0], cursor_nodes[1]] {
+                assert_eq!(
+                    app.world()
+                        .get::<bevy::ui::ComputedUiTargetCamera>(entity)
+                        .unwrap()
+                        .get(),
+                    Some(camera)
+                );
+            }
+            assert_complete_panel(&inherited_camera, true);
+            assert_cursor_combat_probe(&inherited_camera, true);
+            app.world_mut()
+                .entity_mut(frames[1])
+                .remove::<UiTargetCamera>();
+            let recovered = capture_labelled(
+                &mut app,
+                target.clone(),
+                true,
+                Some([100, 50, 60]),
+                "cursor declaration recovered",
+            );
+            assert_complete_panel(&recovered, true);
+            assert_cursor_combat_probe(&recovered, true);
+            app.world_mut()
+                .remove_resource::<crate::catalogue_panel_gate::CataloguePanelGateAvailable>();
+            let unavailable = capture_labelled(
+                &mut app,
+                target.clone(),
+                false,
+                Some([100, 50, 60]),
+                "catalogue gate availability omitted",
+            );
+            assert_complete_panel(&unavailable, false);
+            assert_cursor_combat_probe(&unavailable, true);
+            app.world_mut()
+                .insert_resource(crate::catalogue_panel_gate::CataloguePanelGateAvailable);
+            let available = capture_labelled(
+                &mut app,
+                target,
+                true,
+                Some([100, 50, 60]),
+                "catalogue gate availability restored",
+            );
+            assert_complete_panel(&available, true);
+            assert_cursor_combat_probe(&available, true);
+        }
+    }
 }
 
 fn exercise_complete_panel_gate(kind: PanelGateKind) {

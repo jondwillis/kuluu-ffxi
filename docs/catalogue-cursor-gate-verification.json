@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.53",
+  "scope": "Host-only atomic surface readiness. No new reference policy, renderer, cursor art, sampling, geometry or animation.",
+  "status": "Verified host-only dependency gate. Native presenter acceptance remains open.",
+  "actual_cursor_owner": {
+    "producer": "hud/catalogue_menu.rs CursorArt loads every frame through UiElementAtlas.ensure_element.",
+    "cpu_readiness": "CatalogueCursorReady checks CPU Assets<Image> presence for all frames.",
+    "render_path": "spawn_element_quads(..., None) creates stock ImageNode descendants. It does not create UiAlphaMaterial nodes.",
+    "unrelated_alpha_path": "chrome.sync_alpha_body updates existing UiAlphaMaterial nodes. It does not convert the ordinary cursor."
+  },
+  "accepted_before": {
+    "manifest": {
+      "path": "artifacts/catalogue-ui-20261107/right-art-checkpoint-6.json",
+      "sha256": "9c81802d387f61fd9d5ac1a522576da92e331e44a27cd8f9009f29da0c84f64f",
+      "committed_base": "e1a0ff520a067feda4f1d9abc89ca728d82bdfd7",
+      "private_git_base": "9bda1165e383f6e31e27aa88f464d92262a66c74",
+      "sources": {
+        "kuluu-render/src/catalogue_panel_gate.rs": "aba1debeb1f3461ecba47069dd01e6e28561a69cc2e4656f2e780b2f6847e3dc",
+        "kuluu-render/src/byte_space_ui/bevy_phase_oracle.rs": "12357eb14b97d3ffe7fa7bef28c55776b39426c8749be899a60fac32039f7925"
+      }
+    },
+    "test": "actual_bevy_catalogue_gate_before_ordinary_cursor_gpu_readiness",
+    "log": {
+      "path": "/tmp/kuluu-drive/catalogue-cursor53-before-real-gpu-cp6.log",
+      "sha256": "d637ff8fbf65d97534d074d736ddab21b293a634b189010d1e5e55bc3fee6389"
+    },
+    "result": "Root actual GPU run passed. One test, three target cases, 2.05 seconds.",
+    "targets": [
+      "2D LDR",
+      "3D LDR",
+      "3D HDR"
+    ],
+    "preconditions": "Both cursor CPU images exist with default RenderAssetUsages. A test-only render hook withholds their actual GpuImage values after PrepareAssets and before Queue.",
+    "observation": "The ByteSpace-ready body and ordinary owned parts paint while the active cursor GPU image remains absent.",
+    "controls": [
+      "Auto1x1 backdrop fits the centered32x32 rectangle within64x32. Stretch fills64x32 exactly.",
+      "Active-image restoration, full restoration and second-frame selection confirm actual cursor geometry and GPU recovery."
+    ],
+    "limit": "This proves the host gate coverage gap. It does not establish reference cursor fidelity or native menu timing."
+  },
+  "candidate": {
+    "manifest": {
+      "path": "artifacts/catalogue-ui-20261107/right-art-checkpoint-7.json",
+      "sha256": "1530eb2590bfd1e7bbfbce4092e0a73a3de37b412a062c127633a26a34b40b0f",
+      "committed_base": "e1a0ff520a067feda4f1d9abc89ca728d82bdfd7",
+      "private_git_base": "9bda1165e383f6e31e27aa88f464d92262a66c74",
+      "sources": {
+        "kuluu-render/src/catalogue_panel_gate.rs": "3ecdcb43fbd9a3d95fb1f5b98e92451aa0dd12eaf51b51db5c0cb84c6c98331b",
+        "kuluu-render/src/byte_space_ui/bevy_phase_oracle.rs": "20cf78ee16280f50989eca26d6b0555d683011d6805ec50e0edd67c7ea181dfd"
+      }
+    },
+    "current_sources": {
+      "kuluu-render/src/catalogue_panel_gate.rs": "3ecdcb43fbd9a3d95fb1f5b98e92451aa0dd12eaf51b51db5c0cb84c6c98331b",
+      "kuluu-render/src/byte_space_ui/bevy_phase_oracle.rs": "fd88f54164be52d460eda0ce89eff39f2818e866ce896a65ef1c9da7bba5b2cd"
+    },
+    "api": {
+      "component": "CataloguePanelImageDependencies",
+      "field": "subtrees: Vec<Entity>",
+      "placement": "Attach beside CataloguePanelRequest on the owned panel root.",
+      "declarations": "Declare every animation frame subtree, including Hidden frames. Require unique, nonoverlapping descendants with nonempty stock ImageNode content.",
+      "optional_boundary": "Omitting this component preserves the existing ByteSpace-only dependency contract.",
+      "unsupported": "Sliced stock images, the transparent sentinel handle, foreign or overlapping subtrees and mismatched cameras fail closed."
+    },
+    "readiness": [
+      "Every declared frame image needs its actual RenderAssets<GpuImage> entry, independently of current visibility.",
+      "Contributing stock images need matching MainEntity, image identity, extracted camera, queued DrawUi entry and compiled exact cached pipeline.",
+      "Contribution follows inherited visibility, nontransparent color and positive actual visual-box area.",
+      "Current UI view uniform binding and offset must exist. Hidden frames need no extracted phase entry."
+    ],
+    "ordering": "After ByteSpace preparation, PhaseSort and PrepareResources; before PrepareBindGroups and stock prepare_uinodes batching.",
+    "warmup": "Selected candidates remain Inherited during extraction and queueing. The gate suppresses all owned phase items while dependencies warm.",
+    "deadlock_avoidance": "No hidden-frame phase requirement, UiBatch requirement or preexisting ImageNodeBindGroups requirement.",
+    "clipping": "Stock extraction queues clipped and off-camera images. Triangle clipping occurs later in stock preparation.",
+    "lifecycle": "Dependencies rebuild each extraction. Membership, actual GPU-image loss and camera changes invalidate readiness without cached publication.",
+    "cleanup": "Presenter owns CPU source qualification and removes the request or root on source/context loss. The gate oracle does not prove presenter cleanup.",
+    "ownership": "Existing stock renderer and CursorArt remain sole owners. Root owns consumer adoption; this candidate changes no presenter.",
+    "manifest_scope": "CP7 identifies the first failed fixture. accepted_candidate identifies the final root-tested source; all production gate revisions are byte-identical3ecd."
+  },
+  "local_review": {
+    "result": "Scoped rustfmt and git diff --check passed. Authored comments reviewed against docs/comment-policy.md.",
+    "execution": "Child ran no Cargo, GPU, client, private snapshot or Git mutation.",
+    "root": "Reviewed changed source/API comments and scheduling against resolved Bevy0.20. Scoped whitespace checks passed. No new renderer, cursor assets or input owner."
+  },
+  "remaining_acceptance": [
+    "Native presenter adoption and matched menu timing/render acceptance remain separate.",
+    "No full28 atomic-surface closure is claimed.",
+    "CPU source loss, including retained GPU assets, requires actual presenter cleanup verification.",
+    "Malformed mixed computed-camera state is not an actual GPU scenario. Nested camera overrides cannot produce that state.",
+    "Mixed computed-camera malformed state is guarded defensively but not produced by the actual GPU fixture. Nested UiTargetCamera inherits the root camera.",
+    "CPU image source-loss cleanup and ordinary Text readiness remain presenter-owned. The GPU gate does not claim those contracts."
+  ],
+  "failed_checks": [
+    {
+      "manifest_sha256": "1530eb2590bfd1e7bbfbce4092e0a73a3de37b412a062c127633a26a34b40b0f",
+      "log": {
+        "path": "/tmp/kuluu-drive/catalogue-cursor53-cp7-gpu.log",
+        "sha256": "dadb658b9571970ed4c6e63a3037be65d31a8d1c6dcb11517ca04106d3e4ce81"
+      },
+      "result": "CP7 before control passed. After fixture failed before evaluating production readiness.",
+      "cause": "The fixture installed CombatVitalsPanelGatePlugin after App.finish/cleanup. Bevy forbids adding plugins after finalization.",
+      "correction": "Install both gates through the fixture helper before finalization. Preserve every production source and after assertion.",
+      "remaining_status": "Corrected after fixture awaits root compilation and GPU execution."
+    },
+    {
+      "manifest": {
+        "path": "artifacts/catalogue-ui-20261107/right-art-checkpoint-8.json",
+        "sha256": "1cc043d71c864c068bd1370500e1fc024ae36c4d1811547f367232a3c1857692"
+      },
+      "log": {
+        "path": "/tmp/kuluu-drive/catalogue-cursor53-cp8-gpu.log",
+        "sha256": "0b5fa85d1ebaf463ab10c51f92ca0678d8030e00f666ffc054f392384d427dcf"
+      },
+      "result": "Before control passed. After fixture passed earlier GPU controls in2D, then failed an incorrect CPU-removal expectation.",
+      "cause": "Bevy RenderAssets ignores CPU AssetEvent::Removed while strong handles remain. Only Unused removes the uploaded dependency.",
+      "correction": "Re-withhold and restore the actual active-frame GpuImage. Preserve CPU images and assert GPU absence, whole-panel suppression, combat output and identical texture identity after recovery.",
+      "remaining_status": "Corrected after fixture awaits root compilation and GPU execution."
+    },
+    {
+      "manifest": {
+        "path": "artifacts/catalogue-ui-20261107/right-art-checkpoint-9.json",
+        "sha256": "b5ec9eea36346b95a6c950abb3ef7ffc22bb91964ab2bf62a97cd93ac4d7015c"
+      },
+      "log": {
+        "path": "/tmp/kuluu-drive/catalogue-cursor53-cp9-gpu.log",
+        "sha256": "a753561eb0bfb1770085314a074b1c8e82d9e8d512a133b80915536efdbe3925"
+      },
+      "result": "Before passed. After progressed through actual GPU loss/recovery and malformed subtree checks, then failed an invalid nested-camera expectation.",
+      "cause": "UiTargetCamera is ignored on non-root UI nodes. The computed camera remains inherited from the panel root.",
+      "correction": "Keep the nested override as an inheritance control. Assert actual computed root/frame/image cameras and continued complete panel readiness.",
+      "remaining_status": "Corrected after fixture awaits root compilation and GPU execution."
+    }
+  ],
+  "accepted_candidate": {
+    "manifest": {
+      "path": "artifacts/catalogue-ui-20261107/right-art-checkpoint-10.json",
+      "sha256": "83b21bf426e04cf59467af381d8186e53ac9ddd9a793ccd3a7222018f622cfd5",
+      "files": 673
+    },
+    "sources": {
+      "kuluu-render/src/catalogue_panel_gate.rs": "3ecdcb43fbd9a3d95fb1f5b98e92451aa0dd12eaf51b51db5c0cb84c6c98331b",
+      "kuluu-render/src/byte_space_ui/bevy_phase_oracle.rs": "fd88f54164be52d460eda0ce89eff39f2818e866ce896a65ef1c9da7bba5b2cd"
+    },
+    "scope": "Host gate API and GPU/CPU composition only. Presenter implementation and full28 fidelity remain separate."
+  },
+  "checks": [
+    {
+      "name": "Actual Metal before and after cursor readiness",
+      "status": "passed",
+      "result": "2 passed; 0 failed. Each covers2D LDR,3D LDR and3D HDR. After controls cover all-frame uploads, exact pending pipeline, frame switching, clipping/offcamera, same-image GPU loss/restoration, malformed declarations, nested-camera inheritance and gate availability.",
+      "log": {
+        "path": "/tmp/kuluu-drive/catalogue-cursor53-cp10-gpu.log",
+        "sha256": "dc8dbca9fa14116efa0dc425228e364f33368bf74ae3abba237190bb15f8c2cc"
+      }
+    },
+    {
+      "name": "Existing complete catalogue and combat GPU gates",
+      "status": "passed",
+      "result": "2 passed; 0 failed. Selected/omitted and independent ownership compositions preserved.",
+      "log": {
+        "path": "/tmp/kuluu-drive/catalogue-cursor53-cp10-existing-gpu-controls.log",
+        "sha256": "d8f1e4c78add9348e85df62cd49484974371652b23ab384a5a7e6d5b16dab62d"
+      }
+    },
+    {
+      "name": "CPU gate checks",
+      "status": "passed",
+      "result": "9 passed; 0 failed; 1 actual GPU test ignored here and passed separately.",
+      "log": {
+        "path": "/tmp/kuluu-drive/catalogue-cursor53-cp10-cpu.log",
+        "sha256": "0a2c842f6f9b7ea709cadfffc7d7d8b73d994c2bf3db03846ca83fe695cd017c"
+      }
+    },
+    {
+      "name": "Strict production renderer library Clippy",
+      "status": "passed",
+      "result": "Passed on byte-identical gate3ecd with accepted56 glyph provider.",
+      "log": {
+        "path": "/tmp/kuluu-drive/catalogue-counter56-cp9-clippy.log",
+        "sha256": "184da088a12a373a192cc58b6bd616fe26a2b659b53bca23e114edc6db9329c7"
+      }
+    },
+    {
+      "name": "Strict renderer test-target Clippy",
+      "status": "existing_baseline_failures",
+      "result": "19 diagnostics match the baseline message/path multiset exactly. No added or removed diagnostic. Oracle line positions moved with added tests. Broader lint acceptance remains10fy.",
+      "log": {
+        "path": "/tmp/kuluu-drive/catalogue-cursor53-cp10-tests-clippy.log",
+        "sha256": "71d006a806f2c2399a93082610673de13475f1629ef106431659db1a07a0b844"
+      },
+      "baseline": {
+        "path": "artifacts/catalogue-ui-20261106/gate-cp2-alltargets-clippy.log",
+        "sha256": "331e66ffe3886812353133a75a78b507fc40b2da1ee586347d04aae17b273316"
+      }
+    }
+  ]
+}

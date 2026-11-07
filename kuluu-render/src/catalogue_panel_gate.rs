@@ -2,16 +2,21 @@
 
 use std::collections::{HashMap, HashSet};
 
+use bevy::asset::AssetId;
 use bevy::ecs::{lifecycle::HookContext, world::DeferredWorld};
 use bevy::prelude::*;
-use bevy::render::render_phase::ViewSortedRenderPhases;
+use bevy::render::render_asset::RenderAssets;
+use bevy::render::render_phase::{DrawFunctions, ViewSortedRenderPhases};
+use bevy::render::render_resource::PipelineCache;
 use bevy::render::sync_world::MainEntity;
+use bevy::render::texture::GpuImage;
+use bevy::render::view::{ExtractedView, ViewUniformOffset, ViewUniforms};
 use bevy::render::{Extract, ExtractSchedule, Render, RenderApp, RenderSystems};
-use bevy::ui::{ComputedUiTargetCamera, UiSystems};
-use bevy::ui_render::{TransparentUi, UiCameraMap};
+use bevy::ui::{ComputedUiTargetCamera, UiSystems, VisualBox};
+use bevy::ui_render::{DrawUi, ExtractedUiNodes, TransparentUi, UiCameraMap, UiCameraView};
 
 use crate::byte_space_ui::{
-    required_quads_ready, ByteSpaceUiAvailable, ByteSpaceUiPreparationSet, ByteSpaceUiQuad,
+    ByteSpaceUiAvailable, ByteSpaceUiPreparationSet, ByteSpaceUiQuad, required_quads_ready,
 };
 
 /// Attach to the panel root. Keep the root's visibility under this plugin's ownership.
@@ -26,6 +31,19 @@ use crate::byte_space_ui::{
 #[component(on_add = hide_new_root)]
 pub struct CataloguePanelRequest {
     pub required_quads: Vec<Entity>,
+}
+
+/// Declares stock ImageNode subtrees required by this panel's atomic publication.
+/// Attach beside CataloguePanelRequest. Omission preserves the ByteSpace-only contract.
+/// Every declared subtree must contain an image and belong exclusively to this panel.
+/// Declare every animation frame, including frames currently Hidden.
+/// All frame images must be uploaded; hidden frames need no queued draw.
+/// Active images require their current stock draw and compiled pipeline.
+/// Sliced images and the transparent sentinel handle are unsupported.
+/// The caller retains source and animation ownership.
+#[derive(Component, Clone, Debug)]
+pub struct CataloguePanelImageDependencies {
+    pub subtrees: Vec<Entity>,
 }
 
 fn hide_new_root(mut world: DeferredWorld, context: HookContext) {
@@ -52,7 +70,14 @@ struct Panel {
     camera: Option<Entity>,
     members: HashSet<MainEntity>,
     required: Vec<MainEntity>,
+    images: Vec<RequiredImage>,
     valid: bool,
+}
+
+struct RequiredImage {
+    main: MainEntity,
+    image: AssetId<Image>,
+    contributes: bool,
 }
 
 impl Plugin for CataloguePanelGatePlugin {
@@ -67,7 +92,9 @@ impl Plugin for CataloguePanelGatePlugin {
                 CataloguePanelGateSet
                     .after(ByteSpaceUiPreparationSet)
                     .after(RenderSystems::PhaseSort)
-                    .before(RenderSystems::Prepare),
+                    // Uniforms prepare without visible draws; stock batching must follow suppression.
+                    .after(RenderSystems::PrepareResources)
+                    .before(RenderSystems::PrepareBindGroups),
             )
             .add_systems(
                 ExtractSchedule,
@@ -107,13 +134,22 @@ fn enable_candidates(
 
 fn extract_panels(
     mut panels: ResMut<Panels>,
-    roots: Extract<Query<(Entity, &CataloguePanelRequest, &ComputedUiTargetCamera)>>,
+    roots: Extract<
+        Query<(
+            Entity,
+            &CataloguePanelRequest,
+            &ComputedUiTargetCamera,
+            Option<&CataloguePanelImageDependencies>,
+        )>,
+    >,
     children: Extract<Query<&Children>>,
     nodes: Extract<
         Query<(
             &ComputedNode,
             &ComputedUiTargetCamera,
             Option<&ByteSpaceUiQuad>,
+            Option<&ImageNode>,
+            Option<&InheritedVisibility>,
         )>,
     >,
     cameras: Extract<Query<(Has<Camera2d>, Has<Camera3d>)>>,
@@ -122,7 +158,7 @@ fn extract_panels(
 ) {
     panels.0.clear();
     let mut mapper = map.get_mapper();
-    for (root, request, target) in &roots {
+    for (root, request, target, image_dependencies) in &roots {
         let mut members = HashSet::new();
         let mut pending = vec![root];
         while let Some(entity) = pending.pop() {
@@ -141,12 +177,12 @@ fn extract_panels(
             })
         });
         for member in &members {
-            if let Ok((_, camera, _)) = nodes.get(member.id()) {
+            if let Ok((_, camera, _, _, _)) = nodes.get(member.id()) {
                 valid &= camera.get() == target.get();
             }
         }
         let required = required_members(&members, &request.required_quads, |entity| {
-            let (node, camera, Some(_)) = nodes.get(entity).ok()? else {
+            let (node, camera, Some(_), _, _) = nodes.get(entity).ok()? else {
                 return None;
             };
             Some((
@@ -155,14 +191,141 @@ fn extract_panels(
             ))
         });
         valid &= required.is_some();
+        let mut required_images = Vec::new();
+        if let Some(dependencies) = image_dependencies {
+            let subtrees = image_subtrees(&members, &dependencies.subtrees, |entity| {
+                children
+                    .get(entity)
+                    .map_or_else(|_| Vec::new(), |c| c.iter().collect())
+            });
+            if let Some(subtrees) = subtrees {
+                for subtree in subtrees {
+                    let mut count = 0;
+                    for member in subtree {
+                        if let Ok((node, camera, _, Some(image), Some(visibility))) =
+                            nodes.get(member.id())
+                        {
+                            count += 1;
+                            valid &= camera.get() == target.get()
+                                && !image.image_mode.uses_slices()
+                                && image.image.id() != bevy::image::TRANSPARENT_IMAGE_HANDLE.id();
+                            let visual_box = match image.visual_box {
+                                VisualBox::ContentBox => node.content_box(),
+                                VisualBox::PaddingBox => node.padding_box(),
+                                VisualBox::BorderBox => node.border_box(),
+                            };
+                            required_images.push(RequiredImage {
+                                main: member,
+                                image: image.image.id(),
+                                contributes: visibility.get()
+                                    && visual_box.size().cmpgt(Vec2::ZERO).all()
+                                    && !image.color.is_fully_transparent(),
+                            });
+                        }
+                    }
+                    valid &= count > 0;
+                }
+            } else {
+                valid = false;
+            }
+        }
         panels.0.push(Panel {
             camera: mapper.map(target),
             members,
             required: required.unwrap_or_default(),
+            images: required_images,
             valid,
         });
     }
     reject_overlaps(&mut panels.0);
+}
+
+fn image_subtrees(
+    members: &HashSet<MainEntity>,
+    roots: &[Entity],
+    mut children: impl FnMut(Entity) -> Vec<Entity>,
+) -> Option<Vec<Vec<MainEntity>>> {
+    if roots.is_empty() {
+        return None;
+    }
+    let mut seen = HashSet::new();
+    let mut subtrees = Vec::new();
+    for root in roots {
+        let mut subtree = Vec::new();
+        let mut pending = vec![*root];
+        while let Some(entity) = pending.pop() {
+            let main = MainEntity::from(entity);
+            if !members.contains(&main) || !seen.insert(main) {
+                return None;
+            }
+            subtree.push(main);
+            pending.extend(children(entity));
+        }
+        subtrees.push(subtree);
+    }
+    Some(subtrees)
+}
+
+fn required_images_ready(world: &World, camera: Entity, required: &[RequiredImage]) -> bool {
+    if required.is_empty() {
+        return true;
+    }
+    let Some(images) = world.get_resource::<RenderAssets<GpuImage>>() else {
+        return false;
+    };
+    if required
+        .iter()
+        .any(|image| images.get(image.image).is_none())
+    {
+        return false;
+    }
+    if !required.iter().any(|image| image.contributes) {
+        return true;
+    }
+    let (Some(ui), Some(uniforms), Some(extracted), Some(phases), Some(cache), Some(draws)) = (
+        world.get::<UiCameraView>(camera),
+        world.get_resource::<ViewUniforms>(),
+        world.get_resource::<ExtractedUiNodes>(),
+        world.get_resource::<ViewSortedRenderPhases<TransparentUi>>(),
+        world.get_resource::<PipelineCache>(),
+        world.get_resource::<DrawFunctions<TransparentUi>>(),
+    ) else {
+        return false;
+    };
+    if uniforms.uniforms.binding().is_none() || world.get::<ViewUniformOffset>(ui.0).is_none() {
+        return false;
+    }
+    let Some(view) = world.get::<ExtractedView>(ui.0) else {
+        return false;
+    };
+    let Some(phase) = phases.get(&view.retained_view_entity) else {
+        return false;
+    };
+    let Some(draw_ui) = draws.read().get_id::<DrawUi>() else {
+        return false;
+    };
+    required
+        .iter()
+        .filter(|image| image.contributes)
+        .all(|image| {
+            let Some((target, nodes)) = extracted.uinodes.get(&image.main) else {
+                return false;
+            };
+            if *target != camera {
+                return false;
+            }
+            let matching: Vec<_> = nodes
+                .iter()
+                .filter(|(_, node)| node.image == image.image)
+                .collect();
+            !matching.is_empty()
+                && matching.into_iter().all(|(entity, _)| {
+                    phase.items.get(&(*entity, image.main)).is_some_and(|item| {
+                        item.draw_function == draw_ui
+                            && cache.get_render_pipeline(item.pipeline).is_some()
+                    })
+                })
+        })
 }
 
 fn required_members(
@@ -210,9 +373,10 @@ fn gate_panels(world: &mut World) {
         .iter()
         .filter(|panel| {
             !panel.valid
-                || !panel
-                    .camera
-                    .is_some_and(|camera| required_quads_ready(world, camera, &panel.required))
+                || !panel.camera.is_some_and(|camera| {
+                    required_quads_ready(world, camera, &panel.required)
+                        && required_images_ready(world, camera, &panel.images)
+                })
         })
         .flat_map(|panel| panel.members.iter().copied())
         .collect();
@@ -316,6 +480,42 @@ mod tests {
         assert_eq!(required_members(&members, &[], |_| None), Some(vec![]));
     }
     #[test]
+    fn image_subtrees_reject_empty_foreign_duplicate_and_overlapping_declarations() {
+        let mut world = World::new();
+        let a = world.spawn_empty().id();
+        let b = world.spawn_empty().id();
+        let c = world.spawn_empty().id();
+        let foreign = world.spawn_empty().id();
+        let members = [a, b, c].into_iter().map(MainEntity::from).collect();
+        let children = |entity| if entity == a { vec![b] } else { vec![] };
+        assert!(image_subtrees(&members, &[], children).is_none());
+        assert!(image_subtrees(&members, &[foreign], children).is_none());
+        assert!(image_subtrees(&members, &[a, a], children).is_none());
+        assert!(image_subtrees(&members, &[a, b], children).is_none());
+        assert_eq!(
+            image_subtrees(&members, &[a, c], children),
+            Some(vec![
+                vec![MainEntity::from(a), MainEntity::from(b)],
+                vec![MainEntity::from(c)]
+            ])
+        );
+        assert!(image_subtrees(&members, &[a], |_| vec![foreign]).is_none());
+    }
+
+    #[test]
+    fn undeclared_images_preserve_the_byte_space_only_readiness_contract() {
+        let mut world = World::new();
+        let camera = world.spawn_empty().id();
+        assert!(required_images_ready(&world, camera, &[]));
+        let image = RequiredImage {
+            main: MainEntity::from(camera),
+            image: AssetId::default(),
+            contributes: false,
+        };
+        assert!(!required_images_ready(&world, camera, &[image]));
+    }
+
+    #[test]
     fn runner_and_gate_loss_hide_only_requested_surface_on_the_next_update() {
         let mut app = App::new();
         app.insert_resource(CataloguePanelGateAvailable)
@@ -359,6 +559,7 @@ mod tests {
             camera: None,
             members: members.iter().copied().map(MainEntity::from).collect(),
             required: vec![],
+            images: vec![],
             valid: true,
         }
     }
