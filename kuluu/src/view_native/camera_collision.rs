@@ -20,11 +20,11 @@ use super::locked_camera::{
     TARGET_POINT_SLOT, WALL_RAY_RISE,
 };
 
-/// The lock-release catch: a released camera eases back behind the body at this
-/// rate (framerate-independent exponential) once the gap is inside
+/// The Q/E catch: the rig turns after an owed turn at this rate
+/// (framerate-independent exponential) once the gap is inside
 /// super::input::LOCK_CAM_ARRIVAL_GAP_RAD; wider gaps turn at
 /// super::input::LOCK_CAM_MAX_TURN_RAD_PER_SEC. A deliberate tuning — no retail
-/// number fixes how fast a released camera returns, and retail's own spring-back
+/// number fixes this rate, and retail's own spring-back
 /// consumer (engage FFXiMain.dll retail-2026-09 RVA 0xA6998 orbiting by −ref ×
 /// 6/max(dist, .01) at applier 0x1EBB0) is read in
 /// `.agents/skills/retail-observe/references/2026-10-07-camera-orbit-channels.md`
@@ -80,11 +80,6 @@ fn catch_step(gap: f32, dt: f32) -> f32 {
     }
 }
 
-/// One step of the released camera's turn home ([`catch_step`]).
-pub(crate) fn lock_turn(chase_yaw: f32, want: f32, dt: f32) -> f32 {
-    chase_yaw + catch_step(continuous_yaw(chase_yaw, want) - chase_yaw, dt)
-}
-
 /// Where the camera's focus and eye sit in the world, carried frame
 /// to frame; `yaw` is the chase yaw this system last wrote, so a different
 /// value next frame means the player turned the camera.
@@ -105,15 +100,8 @@ pub struct LeashState {
     pitch: Option<f32>,
     /// The point the camera looked at last frame: a lock begins from it.
     look: Option<Vec3>,
-    /// The previous frame was locked on: the release frame starts the release
-    /// ease and the handoff.
+    /// The previous frame was locked on: the release frame seeds the free eye and starts the handoff.
     was_locked: bool,
-    /// Yaw the just-released camera eases back to (behind the body's
-    /// heading): the lock leaves the rig on the locked view's bearing, and the
-    /// released camera closes that with a fast catch-up turn instead of
-    /// parking there or snapping. A manual turn, a new lock, or a zone snap
-    /// takes the camera back.
-    release_yaw: Option<f32>,
     /// Retail's locked camera ([`super::locked_camera`]) and the target it is locked on, while a lock
     /// holds.
     locked: Option<Lock>,
@@ -212,9 +200,8 @@ struct Lock {
 }
 
 /// The rendered eye and look point minus the chase rig's. Retail runs one camera, so its free camera
-/// starts wherever the lock left the eye. Kuluu's chase rig keeps its own distance and pitch through a
-/// lock, so on release the view eases from the locked camera back onto the rig instead of cutting to
-/// it, at the share per tick retail's look point follows its goal with
+/// starts wherever the lock left the eye, and the released rig starts there too. The look point eases
+/// from the locked one to the focus at the share per tick retail's look point follows its goal with
 /// ([`super::locked_camera::follow_share`]).
 #[derive(Clone, Copy, Default)]
 struct Handoff {
@@ -306,7 +293,7 @@ const TURN_OWED_SETTLED_RAD: f32 = 1e-3;
 /// chase.yaw (the mouse, the yaw keys, a stair warp) swings the eye around the focus to that yaw at
 /// once, whatever `camera_spring` says. A Q/E turn
 /// is paid separately (ChaseCamera::turn_owed): the rig swings round the
-/// player after it at the lock-release catch, with the spring on or off.
+/// player after it at the catch rate ([`catch_step`]), with the spring on or off.
 ///
 /// Locked on, retail's locked camera renders the view instead
 /// ([`super::locked_camera`]): it looks at the point midway between the player
@@ -316,11 +303,9 @@ const TURN_OWED_SETTLED_RAD: f32 = 1e-3;
 /// the way per tick, and a side step carries the player a few yalms before the
 /// camera follows. The mouse and the pad stick
 /// still turn and tilt that eye inside the cone. The chase rig runs on underneath on the
-/// locked view's bearing, its eye carried on the boom at its own distance and
-/// pitch, so the lock never changes the free camera. On release the view eases
-/// back onto the rig (LeashState::handoff) and the rig's yaw eases back behind
-/// the body's heading in well under a second (LeashState::release_yaw); a
-/// manual turn, a new lock, or a zone snap takes the camera back.
+/// locked view's bearing. On release the free eye starts at the locked eye and
+/// stays there until the follow moves it, as the reference's does. The look
+/// point eases from the locked one to the focus (LeashState::handoff).
 ///
 /// Init sync aligns yaw behind the player on the first frame.
 /// snap_to_anchor (zone/warp) resets the leash to the exact position.
@@ -465,7 +450,7 @@ pub fn resolve_camera(
 
     // Yaw something else wrote since last frame (arrows, mouse): the eye
     // branch below treats it as a manual turn, and it takes the camera back
-    // from the release ease and from a Q/E turn it still owes.
+    // from a Q/E turn it still owes.
     let manual_yaw = leash_state
         .yaw
         .map(|ly| continuous_yaw(ly, chase.yaw) - ly)
@@ -562,9 +547,8 @@ pub fn resolve_camera(
     };
     let locked = locked_view.is_some();
 
-    // Q/E's turn: the rig swings round the player toward the yaw the keys gave it, at the release catch,
-    // so it trails the player's turn a little and settles once they come up. A release ease under way
-    // turns with it, so the camera still comes home behind the turned body.
+    // Q/E's turn: the rig swings round the player toward the yaw the keys gave it, at the catch rate
+    // ([`catch_step`]), so it trails the player's turn a little and settles once they come up.
     if locked || chase.snap_to_anchor || manual_yaw != 0.0 {
         chase.turn_owed = 0.0;
     }
@@ -574,31 +558,22 @@ pub fn resolve_camera(
     };
     chase.turn_owed -= qe_catch;
     chase.yaw += qe_catch;
-    if let Some(release) = leash_state.release_yaw.as_mut() {
-        *release += qe_catch;
-    }
 
-    // Lock release: the rig is already where the free camera left it, on the
-    // lock's last bearing, and springs back behind the body's heading in well
-    // under a second.
-    if leash_state.was_locked && !locked && manual_yaw == 0.0 {
-        leash_state.release_yaw = Some(yaw_for_heading(scene_state.snapshot.self_pos.heading));
-    }
-    if let Some(release) = leash_state.release_yaw {
-        if manual_yaw != 0.0 || locked || chase.snap_to_anchor {
-            leash_state.release_yaw = None;
-        } else {
-            let next = lock_turn(chase.yaw, release, dt);
-            let settled = (continuous_yaw(next, release) - next).abs() < 1e-3;
-            chase.yaw = next;
-            if settled {
-                leash_state.release_yaw = None;
-            }
+    // Lock release: the reference's one camera keeps the locked eye, so the free eye starts there with
+    // its height hold measured from it. Its yaw is the locked bearing, which the rig already holds.
+    if let (true, false, Some(last)) = (leash_state.was_locked, locked, leash_state.locked) {
+        if !chase.snap_to_anchor {
+            let pivot = Vec3::new(focus.x, pivot_y, focus.y);
+            leash_state.eye = Some(last.view.eye);
+            leash_state.eye_height = Some(EyeHeight {
+                gap: (last.view.eye.y - pivot.y).abs(),
+                holdoff: 0.0,
+            });
         }
     }
 
     // A turn of the yaw swings the whole rig — eye and focus together — so nothing jumps: arrows,
-    // mouse drag, Q/E's catch or the release ease wrote chase.yaw since last frame. Swapping that swing
+    // mouse drag or Q/E's catch wrote chase.yaw since last frame. Swapping that swing
     // for an orbit against the request is what made a spring-on build reverse manual and mouse yaw;
     // `manual_orbit_preserves_direction_with_each_spring_setting` fails when it creeps back. Retail's
     // separately gated actor-facing reference channel — read in
@@ -754,11 +729,6 @@ pub fn resolve_camera(
         pitch: Some(chase.pitch),
         look: Some(view_look),
         was_locked: locked,
-        release_yaw: if locked {
-            None
-        } else {
-            leash_state.release_yaw
-        },
         locked: locked_view.map(|(lock, _)| lock),
         target_rise: locked_view.and_then(|(lock, rise)| rise.map(|rise| (lock.target, rise))),
         handoff,
@@ -1586,7 +1556,7 @@ mod tests {
     }
 
     /// Same-zone reentry: a session that ended with a short eased boom (spring pulled in, or a
-    /// lock-release catch still running) must not hand that history to the next session's fresh camera.
+    /// Q/E catch still running) must not hand that history to the next session's fresh camera.
     #[test]
     fn same_zone_camera_respawn_discards_old_resolver_state() {
         use crate::view_native::{input, AppPhase};
@@ -1799,10 +1769,10 @@ mod tests {
     /// The behind-the-target case: a wide gap turns at the constant max rate,
     /// not the exponential's small first step.
     #[test]
-    fn lock_turn_uses_the_max_rate_from_a_wide_gap() {
+    fn catch_step_uses_the_max_rate_from_a_wide_gap() {
         let want = 0.4;
         let yaw = want + std::f32::consts::FRAC_PI_2;
-        let got = lock_turn(yaw, want, 1.0 / 60.0);
+        let got = yaw + catch_step(want - yaw, 1.0 / 60.0);
         let expected = want + std::f32::consts::FRAC_PI_2
             - super::super::input::LOCK_CAM_MAX_TURN_RAD_PER_SEC / 60.0;
         assert!(
@@ -1812,9 +1782,9 @@ mod tests {
     }
 
     #[test]
-    fn lock_turn_lands_exactly_with_a_long_tick() {
+    fn catch_step_lands_exactly_with_a_long_tick() {
         let want = 0.4;
-        let got = lock_turn(want + 0.5, want, 1.0);
+        let got = want + 0.5 + catch_step(-0.5, 1.0);
         assert!(
             (continuous_yaw(want, got) - want).abs() < 1e-5,
             "a tick longer than the gap must land on the bearing, not overshoot"
@@ -1822,10 +1792,10 @@ mod tests {
     }
 
     #[test]
-    fn lock_turn_settles_through_the_exponential_inside_the_arrival_gap() {
+    fn catch_step_settles_through_the_exponential_inside_the_arrival_gap() {
         let want = 0.4;
         let gap = super::super::input::LOCK_CAM_ARRIVAL_GAP_RAD * 0.5;
-        let got = lock_turn(want + gap, want, 1.0 / 60.0);
+        let got = want + gap + catch_step(-gap, 1.0 / 60.0);
         let remaining = gap * (-(LOCK_TURN_RATE / 60.0)).exp();
         assert!(
             (continuous_yaw(want, got) - want - remaining).abs() < 1e-5,
@@ -2136,108 +2106,41 @@ mod tests {
         );
     }
 
-    /// A lock is laid over the free camera, never written into it: after locking on a target off to the
-    /// side and letting go, the free camera ends exactly where it stood going in, at the same distance
-    /// and pitch, looking at the player from behind the body.
+    /// Lock release: the free eye starts at the locked eye and stays there while the player stands, and
+    /// the yaw keeps the locked bearing, as the reference's one camera does.
     #[test]
-    fn a_lock_leaves_the_free_camera_as_it_found_it() {
-        let player = Vec3::new(0.0, 1.0, 0.0);
-        let (mut app, _me, cam) = lock_app(true, player, Vec3::new(5.0, 1.0, 2.0));
-        for _ in 0..10 {
-            app.update();
-        }
-        let before = camera_of(&app, cam);
-        let pitch_before = app.world().resource::<ChaseCamera>().pitch;
-
-        lock(&mut app, true);
-        for _ in 0..240 {
-            app.update();
-        }
-        let locked = camera_of(&app, cam);
-        assert!(
-            (locked.translation - before.translation).length() > 1.0,
-            "the lock frames the pair from its own eye: {:?} -> {:?}",
-            before.translation,
-            locked.translation
-        );
-        assert_eq!(
-            app.world().resource::<ChaseCamera>().pitch,
-            pitch_before,
-            "the lock leaves the chase pitch alone"
-        );
-
-        lock(&mut app, false);
-        for _ in 0..120 {
-            app.update();
-        }
-        let after = camera_of(&app, cam);
-        // The release catch stops inside its own settle gap, a thousandth of a radian.
-        assert!(
-            (after.translation - before.translation).length() < 1e-2,
-            "the free camera is back where it was: {:?} -> {:?}",
-            before.translation,
-            after.translation
-        );
-        assert!(
-            (after.translation.y - before.translation.y).abs() < 1e-4,
-            "at the same height, so the same distance and pitch: {} -> {}",
-            before.translation.y,
-            after.translation.y
-        );
-        assert!(
-            after.forward().angle_between(*before.forward()) < 2e-3,
-            "and looks where it looked"
-        );
-    }
-
-    /// Lock release: the eye is not teleported - the view eases from the
-    /// locked eye back onto the chase rig - and the yaw eases back behind the
-    /// body's heading in well under a second instead of parking where the
-    /// lock left it.
-    #[test]
-    fn lock_release_keeps_the_eye_and_eases_the_yaw_home() {
+    fn lock_release_keeps_the_locked_eye_and_bearing() {
         let player = Vec3::new(0.0, 1.0, 0.0);
         let (mut app, _me, cam) = lock_app(false, player, Vec3::new(5.0, 1.0, 0.0));
         // The free camera places the eye first, as it has before any lock in play.
         for _ in 0..10 {
             app.update();
         }
+        let eye_free = camera_of(&app, cam).translation;
         lock(&mut app, true);
         for _ in 0..240 {
             app.update();
         }
         let eye_locked = camera_of(&app, cam).translation;
+        let yaw_locked = app.world().resource::<ChaseCamera>().yaw;
+        assert!(
+            (eye_locked - eye_free).length() > 0.5,
+            "the lock moved the eye: {eye_free:?} -> {eye_locked:?}"
+        );
 
         lock(&mut app, false);
-        app.update();
+        for _ in 0..240 {
+            app.update();
+        }
         let eye_released = camera_of(&app, cam).translation;
         assert!(
-            (eye_released - eye_locked).length() < 1.0,
-            "the release frame must not teleport the eye: {eye_locked:?} -> {eye_released:?}"
+            (eye_released - eye_locked).length() < 0.03,
+            "the released eye stays at the locked eye: {eye_locked:?} -> {eye_released:?}"
         );
-
-        let home = yaw_for_heading(
-            app.world()
-                .resource::<SceneState>()
-                .snapshot
-                .self_pos
-                .heading,
-        );
-        let t0 = app.world().resource::<Time>().elapsed_secs();
-        for _ in 0..20_000 {
-            app.update();
-            let chase = app.world().resource::<ChaseCamera>();
-            if (continuous_yaw(home, chase.yaw) - home).abs() < 0.05 {
-                break;
-            }
-        }
-        let elapsed = app.world().resource::<Time>().elapsed_secs() - t0;
-        let chase = app.world().resource::<ChaseCamera>();
-        let gap = (continuous_yaw(home, chase.yaw) - home).abs();
-        assert!(gap < 0.05, "the released camera must ease home, gap {gap}");
+        let yaw = app.world().resource::<ChaseCamera>().yaw;
         assert!(
-            elapsed < 1.0,
-            "the ease home must close in well under a second, took {elapsed}s"
+            (continuous_yaw(yaw_locked, yaw) - yaw_locked).abs() < 0.01,
+            "the released yaw keeps the locked bearing: {yaw_locked} -> {yaw}"
         );
     }
 
@@ -2328,40 +2231,6 @@ mod tests {
             app.world().resource::<ChaseCamera>().turn_owed,
             0.0,
             "a manual turn takes the camera"
-        );
-    }
-
-    /// A Q/E turn while a released camera eases home turns its home with it, so the camera still comes
-    /// to rest behind the turned body.
-    #[test]
-    fn a_rotate_turn_during_the_release_ease_carries_its_home_round() {
-        const TURN: f32 = 0.3;
-        let player = Vec3::new(0.0, 1.0, 0.0);
-        let (mut app, _me, _cam) = lock_app(false, player, Vec3::new(5.0, 1.0, 0.0));
-        for _ in 0..10 {
-            app.update();
-        }
-        lock(&mut app, true);
-        for _ in 0..240 {
-            app.update();
-        }
-        lock(&mut app, false);
-        app.update();
-        owe(&mut app, TURN);
-        for _ in 0..120 {
-            app.update();
-        }
-        let home = yaw_for_heading(
-            app.world()
-                .resource::<SceneState>()
-                .snapshot
-                .self_pos
-                .heading,
-        ) + TURN;
-        let yaw = app.world().resource::<ChaseCamera>().yaw;
-        assert!(
-            (continuous_yaw(home, yaw) - home).abs() < 2e-3,
-            "the camera came to rest at {yaw} rad, want {home} rad"
         );
     }
 }
