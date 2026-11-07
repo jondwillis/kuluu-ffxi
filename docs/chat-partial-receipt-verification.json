@@ -1,0 +1,376 @@
+{
+  "scope": "Bounded Chat partial-inventory metadata correction and host-only published-source query.",
+  "status": "Matched synthetic receipt acceptance passed; both owned clients exited normally and cleanup completed.",
+  "implementation_commits": {
+    "metadata": "c57a4c5",
+    "host_query": "10ef615"
+  },
+  "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+  "reference_binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+  "native_binary_sha256": "5e4a40d6088973555dbc875b1ab77fec02f74d4a8c74f7bc9223b51bc7b38ee1",
+  "native_build": "Isolated ce6ae14 source with sealed owned Chat corrections; unfinished Blue changes excluded.",
+  "protocol_version": 62,
+  "game_identities": {
+    "FFXi.dll": "760f8245173c85976ddf2b0828f90a11db6a2987e96982efc58df812dff5b2a4",
+    "FFXiMain.dll": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "FFXiResource.dll": "78fbf2493cdd1ae4fe5b6328e14f285947d647aafe766777fabb1a8a06ba8010",
+    "FTABLE.DAT": "15e834b6a0b6f9dc8ed05bd476650c6466fd61faec3834f9956047b80cbce10a",
+    "VTABLE.DAT": "58f2976f55f12a66e059f5672583e9820746ece8ef9e5f4e351ae9ca53dffde6"
+  },
+  "server": {
+    "image": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+    "revision": "73e015192696e3208d0e3af46215db8fc79fb49c"
+  },
+  "settings": "Isolated baseline reference settings and empty overrides; all36 effective getter expectations passed. Private USER and settings paths preserve stock data.",
+  "fixture": "Sequential account1003/Readability6 trials in Northern San d Oria. Only intentional database fixture change was chars.gmlevel0 to1 by UPDATE.",
+  "stimulus": "Nine private packets sent once through the existing server GM inject command. No canonical inventory or equipment writes.",
+  "exact_tolerance": "Equal slot references, item identity and all24 qualified metadata bytes after each receipt. Native origin and semantic revision checks are additional contracts.",
+  "scenarios": [
+    {
+      "index": 0,
+      "scenario": "slot1",
+      "result": "matched",
+      "native_revision": 5,
+      "native_metadata": [
+        "InitializedZero",
+        "InitializedZero"
+      ]
+    },
+    {
+      "index": 1,
+      "scenario": "slot2",
+      "result": "matched",
+      "native_revision": 6,
+      "native_metadata": [
+        "InitializedZero",
+        "InitializedZero"
+      ]
+    },
+    {
+      "index": 2,
+      "scenario": "control-full",
+      "result": "matched",
+      "native_revision": 7,
+      "native_metadata": [
+        "InitializedZero",
+        "Received24"
+      ]
+    },
+    {
+      "index": 3,
+      "scenario": "full-A",
+      "result": "matched",
+      "native_revision": 8,
+      "native_metadata": [
+        "Received24",
+        "Received24"
+      ]
+    },
+    {
+      "index": 4,
+      "scenario": "same-base",
+      "result": "matched",
+      "native_revision": 8,
+      "native_metadata": [
+        "Received24",
+        "Received24"
+      ]
+    },
+    {
+      "index": 5,
+      "scenario": "changed-base-zero-quantity",
+      "result": "matched",
+      "native_revision": 9,
+      "native_metadata": [
+        "ClearedZero",
+        "Received24"
+      ]
+    },
+    {
+      "index": 6,
+      "scenario": "quantity-positive",
+      "result": "matched",
+      "native_revision": 9,
+      "native_metadata": [
+        "ClearedZero",
+        "Received24"
+      ]
+    },
+    {
+      "index": 7,
+      "scenario": "quantity-zero",
+      "result": "matched",
+      "native_revision": 10,
+      "native_metadata": [
+        "ClearedZero",
+        "Received24"
+      ]
+    },
+    {
+      "index": 8,
+      "scenario": "quantity-after-clear",
+      "result": "matched",
+      "native_revision": 10,
+      "native_metadata": [
+        "ClearedZero",
+        "Received24"
+      ]
+    }
+  ],
+  "rendered_check": "Root inspected each current full World frame before acknowledging the next packet or normal close. This checks readiness, not positive Chat appearance.",
+  "host_query": "Optional existing key-drive listener queues a bounded read of published SceneState. It is not a packet-fold barrier and has no original counterpart.",
+  "checks": {
+    "session": "759 passed,2 ignored",
+    "snapshot": "34 passed",
+    "installed_DAT_world_commands": "19 passed",
+    "key_drive": "27 passed",
+    "strict_clippy": "passed",
+    "full_native_build": "passed; existing macOS compact-unwind warning retained"
+  },
+  "cleanup": {
+    "reference": "PID28352 normal in-game shutdown, exit0; all31 database scopes and38 private USER records restored exactly.",
+    "native": "PID46910 normal host window close, exit0. The initial60s account-offline guard timed out without restoring anything.",
+    "recovery": "After natural reservation expiry, recovery-v1 restored all31 database scopes and38 private USER records exactly. All9 owned packet files were removed.",
+    "preservation": "Initial timeout remains in native-v2/cleanup.json. Recovery results are separate. Foreign Claude Code clients were preserved."
+  },
+  "limits": [
+    "Synthetic S2C receipt state only; natural inventory emission, ordering and timing remain unverified.",
+    "Positive Chat presentation, actor label lifetime, pearl material conversion and Blue selection behavior remain separate open work.",
+    "Quantity and stored-index fields are original-record evidence; the passive native Chat DTO deliberately omits them.",
+    "Mapped readback and stable pointer checks do not prove arbitrary object liveness or exclude concurrent writes and ABA allocation.",
+    "Inert SDL controller configuration does not prove Bevy/Gilrs physical-controller isolation.",
+    "Earlier failed attempts and cleanup diagnostics remain preserved; they do not count as successful trials."
+  ],
+  "source_contracts": [
+    "docs/chat-inventory-partial-observations.json",
+    "docs/chat-slot-wire-index-observations.json",
+    "docs/chat-slot-owner-readback-observations.json",
+    "docs/chat-inventory-bookkeeping-index-observations.json"
+  ],
+  "evidence": [
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/plan.v4.root-reviewed.json",
+      "sha256": "a254a3c7efecd4ecd529cedbb10a6f6c0e3b8d26b2b8ff48edd90246dbd832d7"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-correction-checkpoint-2.json",
+      "sha256": "766c8f167cbbd91dee052db206fb68c2ab1892b52755295a33b03075f24f518c"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-c1-check-results.json",
+      "sha256": "aa78dfe3433ac28d4c6e165c82045a0789899189b923c30cfba3fd0c99b29374"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-c2-check-results.json",
+      "sha256": "495bf0ac021173af949ea101a09b1b670bfc1206d47565347c2de487ee8f7b8e"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-c2-build-identity.json",
+      "sha256": "ee918073cda9bab9f4f9b0853192253e61d6fc3e9afd96337c0541c4af6f8807"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/reference-v2/provenance.json",
+      "sha256": "1df1a72301efcaf5d62f4981370430f404e4f098a3707a410d49989d319475e2"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/reference-v2/packet-manifest.json",
+      "sha256": "90040541755e241b897c5c58da728fc765cfbbb065660b9d30987a5b7d9cca89"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/reference-v2/steps.json",
+      "sha256": "491530a236cdde6fd13fc81a43d60885d9c799ba2471e016c2a29f8b9b649861"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/reference-v2/exit.json",
+      "sha256": "9bd44604f400a8b69a78fafc33faeae65749affa0437f768e5281ec17a94774b"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/reference-v2/baseline-records.json",
+      "sha256": "e6c96af352ff9f9784324e2194079cf431a6f4226bd8bf0ff020333d3b20d4b5"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/reference-v2/shutdown-path.json",
+      "sha256": "44d3ebd21e79e9461b071bba2cbb7b9ab0159b59fb17de69b507a488b95b0b74"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/reference-v2/cleanup.json",
+      "sha256": "79eddf7adb4ba3eb62b9b98cf180e31cdaabce9d300d289e8a0de87092202a66"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/reference-v2/all-character-after.json",
+      "sha256": "b54e784458acb1c1f42f1a060d955708aeca2c6e15e06a946345731a48f92078"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/reference-v2/all-character-restored.json",
+      "sha256": "ebb78dfdf5ec4f66b9efcd6b8dd22a9b409d5a18e810334ec0f7145f543eab90"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/reference-v2/user-after.json",
+      "sha256": "40c66899d7b5a7e53b3d52c4bf4a6e9773e30d0af8a6e67a9ec84ed075b2ddab"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/reference-v2/user-restored.json",
+      "sha256": "79bb124f54ba9b0b14e94db6a45767c0563710345a580d35ceab8cd4420fd2be"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/reference-v2/sys-after.json",
+      "sha256": "a9d3b3449d3cc9ff79fa6f76bc4e94947b77b326189aaa259ee1ee2ca1cc6b8b"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/reference-v2/settings-after.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/reference-v2/world-ready-00-01.png",
+      "sha256": "b58b6cfa7bdb8a6c2befa58beaa31e40d2bee0aa1602421c1b241925b4773d59"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/reference-v2/world-ready-00-02.png",
+      "sha256": "f2e17481a3916e7a3e89918dbbbaf82c803ec0035c92b5134ef9e21264ac895f"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/reference-v2/world-ready-01-03.png",
+      "sha256": "08c9e53d891f5272b4623a4d4ba71a5e7d9308a9c9f07783ecc4ef9e56c8a0b9"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/reference-v2/world-ready-02-04.png",
+      "sha256": "413dbc88add160c01f76e08dbcfae3b95f0d1bee17f30b8584b3e8445c052d96"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/reference-v2/world-ready-03-05.png",
+      "sha256": "914a16149a1a1a3811372d7251cb1ff8408ae0e041f9f8f5002dc15fc48e9959"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/reference-v2/world-ready-04-06.png",
+      "sha256": "e03727b8bcf831d1925d4c391a2f86b8ad1e996785349a75fcf9132accea5164"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/reference-v2/world-ready-05-07.png",
+      "sha256": "e3831d3cbde6a91b457116e2d3d37ebd7ef2600b98e6585ba8b1a2321535a7f7"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/reference-v2/world-ready-06-08.png",
+      "sha256": "e68bf04a105ee5d8c2b5006f605119765fd7ad9c72a7220d54df4c0b4401e26b"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/reference-v2/world-ready-07-09.png",
+      "sha256": "aab9511f863b4152e0c593a01a9e841bc9350318c7c50a7c60064e41f215f8c9"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/reference-v2/world-ready-08-10.png",
+      "sha256": "2d639d0337d8d3325f8b25cc634cad58c78160351f1ea00817450f7e6ed55395"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/reference-v2/world-ready-09-11.png",
+      "sha256": "cdfc9cdf87c2f95c486702216489169a5d5edc78ee40e43f1033066f9813d668"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/native-v2/provenance.json",
+      "sha256": "9316588a8da0382b7b969e1fee0d827a40ace58351091271fc366b407d14a207"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/native-v2/packet-manifest.json",
+      "sha256": "e22ec7a0f62facab4f2b8954d171b5f73b5447f04bc2b1d1dad2b465f2d1cbf2"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/native-v2/steps.json",
+      "sha256": "bbadbac4467b334fb638d941952bc54e79b0b83c88d2cffad8f4c66afe0e6493"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/native-v2/exit.json",
+      "sha256": "123ebf416ae099e20780e507c08766f1370c94fc3a23d0dad03e8d4973d37124"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/native-v2/baseline-published.json",
+      "sha256": "1a0b13d2aaaa9fcdffc80788824629fa58e9ade1825d48340b9a43ee71b3aaae"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/native-v2/shutdown-path.json",
+      "sha256": "c76afcec66b5ac33a72c2197b7fec4788f04aabf370c652410816e7a149e6baa"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/native-v2/recovery-v1/cleanup.json",
+      "sha256": "657f603793ca65e61271cceaa3b98c249d821cf6773a9b7eb5cc95514160c3e3"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/native-v2/recovery-v1/all-character-after.json",
+      "sha256": "75f90ff8479850d2b27a797cc6c1e44e4cf8e0bddbdaa75786d7a9ca3252bd98"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/native-v2/recovery-v1/all-character-restored.json",
+      "sha256": "ebb78dfdf5ec4f66b9efcd6b8dd22a9b409d5a18e810334ec0f7145f543eab90"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/native-v2/recovery-v1/user-after.json",
+      "sha256": "6a241a718af29381610c4763e8a849a23da15d8992f261d43d9219e13af68d8e"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/native-v2/recovery-v1/user-restored.json",
+      "sha256": "79bb124f54ba9b0b14e94db6a45767c0563710345a580d35ceab8cd4420fd2be"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/native-v2/recovery-v1/sys-after.json",
+      "sha256": "38e0b9de817f645c4bec37c0d4a3e58baecccb040f5718dc069a72c7385a0bed"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/native-v2/recovery-v1/settings-after.json",
+      "sha256": "c91e2c55aef5b842ca0a528811cb2ca56235d332f8c6a9663a4003df0422b7dc"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/native-v2/world-ready-00-01.png",
+      "sha256": "e05c77f95b6b6c44f4a6bc2439ff2be7ff399248ab21313a4355db18cd79e852"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/native-v2/world-ready-00-02.png",
+      "sha256": "443041df57e726c22f812d03a8e7c3038577f2a0d807a94ab5c7019399f4c363"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/native-v2/world-ready-01-03.png",
+      "sha256": "56d7c9f54d2b52658ac957a65e90b4377bfcfc5daafdf3705f09bd86bdc728f1"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/native-v2/world-ready-02-04.png",
+      "sha256": "3793795602c00931086f86f8d489a6bedc1c64112561a79fa96e03e06cf49334"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/native-v2/world-ready-03-05.png",
+      "sha256": "0aa84e746095da3cff441bb45d7c9df4d48e2dbfa9d7add6b84e8a39ff0166ce"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/native-v2/world-ready-04-06.png",
+      "sha256": "1c2b4523d43a4d4818bb4892770614631fa82ebc49cd43580abc3afddb1328a4"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/native-v2/world-ready-05-07.png",
+      "sha256": "f1d1fe302611e73c7bb372fd0f216b214982d5487f5c7b477be2edd618689600"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/native-v2/world-ready-06-08.png",
+      "sha256": "0690199d49040e91d0fb1cf4f1605736805000dc5ed84b35ffa39f027845a9fb"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/native-v2/world-ready-07-09.png",
+      "sha256": "dfd209e36ecc947b6460b3761bc72ad2874f3caf553cb3dd419c2c41c23e3c38"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/native-v2/world-ready-08-10.png",
+      "sha256": "22264699d0e36e25f7395fc956ff3703d7fd8693dd0dd29a2184d053e64fd987"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/native-v2/world-ready-09-11.png",
+      "sha256": "30d546c2501d48f01b00499bfea3c227e758b2edd734a35f2328000b14763224"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/reference-v2/effective-getters.json",
+      "sha256": "886cbb48f935c1da0ec7ad91ab6e3499753efbdab6883305014f49e54bc7f482"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/native-v2/cleanup.json",
+      "sha256": "d3310ed3b655b2c125fce22d7fe82b46672462dffad681b1d424954f96755f0e"
+    },
+    {
+      "path": "artifacts/catalogue-ui-20261107/chat13-trial-plan/native-v2/recovery-v1/recovery-provenance.json",
+      "sha256": "3b4f1e1c0e526466b550ef5c587e860afde188b82ec9a6f3e7a8d079ffba15f4"
+    }
+  ]
+}

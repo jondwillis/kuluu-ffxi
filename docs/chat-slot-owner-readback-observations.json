@@ -1,0 +1,24 @@
+{
+  "scope": "Read-only host adapter for current Chat slot references; no source behavior changes.",
+  "status": "Proposed adapter qualified by source inspection; runtime readback remains pending.",
+  "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+  "owner": "Use the current character-owner base. The inventory base is a derived pointer into that owner and cannot index owner-relative slot arrays.",
+  "mapped_reads": "Use existing memory.read_bytes for the complete qualified span. It returns nil if the span is not mapped. Scalar integer reads return zero on mapping failure and cannot establish known absence.",
+  "pinned_binding": "Compare the owner base against a separately mapped read of the pinned original owner pointer before and after the array read. Require an unchanged nonzero owner.",
+  "array_read": "One bounded read covers both three-byte array prefixes. Original array index1 supplies the first displayed LS row; index2 supplies the second.",
+  "indexing": "Each extracted three-byte Lua string uses byte2/3 for displayed rows. Array index0 is retained only for diagnostics. A wrong type, short span or owner mismatch is unavailable evidence.",
+  "item_bridge": "The pinned item descriptor exposes Index asU16, Flags asU32 and Extra as28 binary bytes. Require these actual descriptor widths. The original packet status updates only the low status byte; do not assign semantics to the other flag bytes.",
+  "metadata": "Only the first24 Extra bytes belong to the qualified incoming Chat extdata contract. Retain all28 bytes as raw record evidence if requested.",
+  "limits": [
+    "Source inspection only; no Lua execution or runtime owner witness.",
+    "Mapped memory is not proof of object liveness. Stable pointer checks cannot exclude concurrent writes or an ABA allocation.",
+    "No guest function call, hook, FFI cast or memory write is required.",
+    "No assumption that arbitrary game.inventory fields return these owner arrays."
+  ],
+  "evidence": {
+    "manifest": "artifacts/chat-slot-owner-readback-32-13/manifest.json",
+    "sha256": "1169e34fe8140fe7943686a93244968ad7617ef7a6879645486799d7ff365736",
+    "files": 7,
+    "proposal": "artifacts/chat-slot-owner-readback-32-13/readback.lua"
+  }
+}

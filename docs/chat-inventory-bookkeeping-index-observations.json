@@ -1,0 +1,67 @@
+{
+  "scope": "Stored item-record bookkeeping index, separately from Chat item identity and metadata.",
+  "status": "Source-qualified truth table plus retained baseline readback. No new runtime or production changes.",
+  "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+  "unpacked_original_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+  "initialization": "The reviewed initializer bulk-clears storage, then writes each record index sequentially0..80 across18 container loops. The per-record Index lower byte is written after clearing; its upper byte remains zero.",
+  "precision": "Initialized item number, quantity and metadata can be zero while stored Index equals the record index. Do not infer the complete final44-byte record is zero.",
+  "observed_baseline": "The retained failed-step0 readback shows unused records7/8 with item0, quantity0,24-zero extdata and stored Index7/8. This agrees with the initializer. It does not prove every intervening producer was absent.",
+  "truth_table": [
+    {
+      "event": "Reviewed inventory initialization",
+      "stored_index": "Record index0..80",
+      "metadata": "Known initialized zero"
+    },
+    {
+      "event": "Slot reference0x0E0",
+      "stored_index": "Preserve current item record",
+      "metadata": "Preserve current item record",
+      "scope": "Direct record effects of the inspected callback and its helper. A helper can queue a follow-up request; later incoming packets retain their own effects."
+    },
+    {
+      "event": "Full item0x020",
+      "stored_index": "Write incoming record index",
+      "metadata": "Replace with full received24 bytes"
+    },
+    {
+      "event": "Base item0x01F, same item number",
+      "stored_index": "Write incoming record index",
+      "metadata": "Preserve current bytes"
+    },
+    {
+      "event": "Base item0x01F, changed item number",
+      "stored_index": "Clear, then write incoming record index",
+      "metadata": "Known cleared24-zero bytes"
+    },
+    {
+      "event": "Quantity0x01E, positive",
+      "stored_index": "Preserve current value",
+      "metadata": "Preserve current bytes"
+    },
+    {
+      "event": "Quantity0x01E, zero",
+      "stored_index": "Clear to zero with entire record",
+      "metadata": "Known cleared24-zero bytes"
+    },
+    {
+      "event": "Positive quantity after zero-quantity clear",
+      "stored_index": "Remain zero unless another producer writes it",
+      "metadata": "Retain cleared zero; item identity also remains zero"
+    }
+  ],
+  "adapter_type": "The host item Index descriptor isU16. The reviewed full/base handlers write its lower byte; on clear paths the upper byte is zero. No broader upper-byte semantics are assigned.",
+  "native_limit": "The passive Chat DTO does not expose stored Index. Its current initialized-zero metadata witness remains valid; this is a harness expectation correction.",
+  "unqualified": [
+    "Other initializers or malformed/out-of-range container paths.",
+    "All inventory producers and transfer/sort behavior.",
+    "Upper-byte behavior outside the reviewed clear and write paths.",
+    "New runtime, UI fidelity or native lifecycle equivalence."
+  ],
+  "evidence": {
+    "manifest": "artifacts/chat-inventory-index-32-13/manifest.json",
+    "sha256": "34132aa37dfa0bd72a893beaec113ce93b19cde8c02b306cfe2f68f321adb940",
+    "files": 11,
+    "checks": 5,
+    "prior_readback_document_unchanged_sha256": "0bdc4920b9f89718625ce20cb26eeae383d76c96fce7c7d93e1d93700d0217f4"
+  }
+}
