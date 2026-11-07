@@ -1,0 +1,287 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-yr78",
+  "classification": "Host-only installation prerequisite; no native behavior or original validation policy change.",
+  "result": "pass_bounded_private_installation_workflow",
+  "implementation": {
+    "helper": "scripts/prepare-reference-viewer.py",
+    "helper_sha256": "3bd73a386afdea479d64007c5fd85210d7eb9ee7ceba4e5559672fb22e8724f0",
+    "tests": "scripts/test_prepare_reference_viewer.py",
+    "tests_sha256": "014ef7bff23ee28f7dc93697409491ced6637ad7003803d1b1405f196a6ea483",
+    "source_reuse": "Independent Python orchestration; no reference binary-derived implementation or imported source.",
+    "selection": "Explicit CLI. Existing launcher consumes emitted game path through --game; defaults remain unchanged.",
+    "contracts": [
+      "Require the qualified October DLL pair and identified original dictionary.",
+      "Create a new real game directory and private Viewer sibling.",
+      "Copy root files and mutable directories; start TEMP empty.",
+      "Link only known ROM, sound and movie asset directories.",
+      "Refuse unknown directories, unsafe symlinks, overlap and preexisting output.",
+      "Restrict failure cleanup to the newly owned output.",
+      "Keep runtime settings, registry, cache and account ownership separately isolated."
+    ]
+  },
+  "usage": {
+    "prepare": "python3 scripts/prepare-reference-viewer.py --game build/game-installs/30261006_0 --viewer ORIGINAL_VIEWER_PATH --output NEW_PRIVATE_DIRECTORY",
+    "launch": "python3 scripts/run-reference.py --game NEW_PRIVATE_DIRECTORY/game --reference-profile baseline --credentials PRIVATE_CREDENTIAL_FILE",
+    "runtime_note": "The existing launcher writes runtime state under its reference root. Coordinate that state or use an isolated trial launcher."
+  },
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "reference_worktree": "build/reference-october; clean before trial",
+    "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game_version": "30261006_0",
+    "dictionary_sha256": "c807401866087a60ec5a1bb2d70b0a2964a605ad9fb031c5ddd716ec95d3edf5",
+    "dictionary_bytes": 626608,
+    "game_dlls": {
+      "FFXiMain.dll": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "FFXi.dll": "760f8245173c85976ddf2b0828f90a11db6a2987e96982efc58df812dff5b2a4"
+    }
+  },
+  "direct_checks": {
+    "synthetic_tests": {
+      "command": "python3 -m unittest discover -s scripts -p test_prepare_reference_viewer.py -v",
+      "passed": 10,
+      "failed": 0
+    },
+    "cli_help": "pass",
+    "existing_output_cli": "exit1; refused without replacing manifest",
+    "original_readonly_probe_offline_test": "pass",
+    "prepared_independent_files": 245,
+    "immutable_links": 17,
+    "source_after": {
+      "source_game_private_file_hashes_unchanged": 245,
+      "source_dictionary_hash_unchanged": true,
+      "shared_viewer_still_absent": true,
+      "game_source_changes": [],
+      "helper_game_not_symlink": true,
+      "checked_at_unix": 1794088714.085999
+    }
+  },
+  "runtime": {
+    "owner": "impl-01a19adb; survey runtime handoff acknowledged",
+    "account_id": 1003,
+    "character_id": 6,
+    "pid": 70908,
+    "port": 54379,
+    "settings": "36 effective baseline values verified; original fonts; empty texture/DAT overrides;1280x720; muted; private USER/registry/cache/HOME/settings",
+    "scenario": "Hume female,Face2,HairB,Medium,White Mage,Kuluobs,Nameless,Gold World Pass Not specified.",
+    "dictionary_readiness": "Valid dictionary object; handle and resource buffer present and equal at name/pass checkpoints.",
+    "committed_fields": "Exact Kuluobs and Nameless booleans true and nonempty at pass.",
+    "observed_nation_order": [
+      "San d'Oria",
+      "Bastok",
+      "Windurst"
+    ],
+    "rendered_review": "Root inspected every saved action frame and refreshed loading/fade frames. Settled nation labels, crests and city scenes appeared.",
+    "cancellation": "Escape from Windurst returned to race with Hume female/Face2/HairB/Medium. Escape returned to settled title at Create Character.",
+    "forbidden_operations_absent": "No Enter on a nation, registration, deletion or character world entry.",
+    "normal_exit_code": 0,
+    "foreign_clients": "PIDs25944 and42454 remained running; no input or rebuild.",
+    "cleanup": {
+      "complete": true,
+      "owned_pid_absent": true,
+      "exit_code": 0,
+      "account_offline": true,
+      "roster_unchanged": true,
+      "content_ids_unchanged": true,
+      "database_scopes_unchanged": 31,
+      "owned_private_USER_restored": 38,
+      "other_private_USER_restored": 129,
+      "changed_access_times": [
+        "6/timestamp.dat",
+        "3/timestamp.dat",
+        "4/timestamp.dat",
+        "5/timestamp.dat"
+      ],
+      "content_or_mode_or_mtime_changes": [],
+      "database_writes": false,
+      "source_installation_writes": false,
+      "errors": [],
+      "finished_at_unix": 1794088671.941313,
+      "canonical_cleanup_failure_retained": "/Users/jon/src/kuluu/artifacts/reference-viewer-yr78/runtime/reference/cleanup.json"
+    },
+    "cleanup_note": "Initial guard failure remains unchanged. Its unexpected private USER differences were access times only. Separate reviewed recovery restored these timestamps after fresh account, roster, database and file checks.",
+    "resources_released": true
+  },
+  "limits": [
+    "The default launcher installation path is unchanged; use the emitted private --game path.",
+    "Runtime settings isolation is independent of installation preparation.",
+    "No claim about the replacement name predicate, original dictionary matching, all FFXI-3322 causes, registration, spawn or cutscene fidelity.",
+    "No new UI geometry or timing tolerance claim.",
+    "Linked game assets remain shared read-only inputs by contract; this helper does not change their permissions."
+  ],
+  "artifact_seals": [
+    {
+      "path": "artifacts/reference-viewer-yr78/plan.json",
+      "sha256": "018c2476e9f11c00204192fb55091bfd6c020e387fd3ec3be4daa55f8d2f5675"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/setup-check.json",
+      "sha256": "cdbe6ec74669c4c6f902665a69d6b5cb66e0711441091e091022b328ae00faaf"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/install/manifest.json",
+      "sha256": "64556e37010c17d747a53a7a32beda4565b81ec9aee3cd6028e1b1defbeb1266"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/source-after-check.json",
+      "sha256": "f836e013a9eb7280dcef0559d6d76faa923ba1806e94edb1c692d51ea83e7d7c"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/harness-plan.root-reviewed.json",
+      "sha256": "39d7cfdbec061b6caecd4aec9f150812ebb301d66515e845a3bd136f99f8c1e4"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/harness-review.json",
+      "sha256": "82ec18e99167ed5590182d6b998b9511864678cb2f6535cff25bedd4ec7a34cb"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/run.py",
+      "sha256": "ae1163c4681167277fc1993baeda4cdd5e758da069dbe78bc987806dae550038"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/launch.py",
+      "sha256": "ec8888b5d1fbb0c8f6a2d8df5254d0260bd73709dd2a1d42ee526b4c2ae1be60"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/isolated-launch.py",
+      "sha256": "9aad9d1a44bd77bfd530ca33032fbc010e140aa4f4d7e5e329a8bf55894e64c2"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/step.py",
+      "sha256": "eb4fc680d4165c091f1b61093ebd564ed61b569e876336f7561f1d9c5807d220"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/reference/launch-status.json",
+      "sha256": "96c9462ec8cfadfe53483be0b6a4a6612271f69376453af962746ec1aa779ad9"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/reference/profile.json",
+      "sha256": "e7433a86838ee8b3aa553feb2392b2c274c8825ac34ecc5a2799df78c7855f80"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/reference/effective-settings.json",
+      "sha256": "f4414c9a25771afc76e27827d83bd5ea694da68a754da9ef6d065bdd3ba044c6"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/reference/provenance.json",
+      "sha256": "44dad415cdd34f2675f5eb348142c17615cc1aafa1c88752ad58e88f6c574cac"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/reference/probe-name.json",
+      "sha256": "c350bdcd5b5c2a8f118b9aec8f57c11b213bf41c2abe2e5de6dccbf7a4c02173"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/reference/probe-pass.json",
+      "sha256": "e41bec152b03abb0f24ab392ce0f46c07d5eabea5f9588f1ca4b7984ddd69f8c"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/reference/steps.json",
+      "sha256": "374bd965f9cb63bd9d6cad387bd84ee6e72f215c5217eefc3f7d68a75503d71d"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/reference/current-frame.json",
+      "sha256": "8265daa9e0c38575df498cc0ff7983d9ef02afd8515f13b60ef1a7501418f09a"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/reference/exit.json",
+      "sha256": "66e74237d45372c1f827b820339ff839b98d84ebb6a36e8faefb2a262552bbe9"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/reference/cleanup.json",
+      "sha256": "b665107a9e93f924af516db374d37101a971bb5705577b54020b367413cd0a10"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/reference/all-character-before.json",
+      "sha256": "9cccbd648cb6d2795d8d2287a98278b43fac40cfab77edcd240ed9779e4edc81"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/reference/all-character-after.json",
+      "sha256": "ebb78dfdf5ec4f66b9efcd6b8dd22a9b409d5a18e810334ec0f7145f543eab90"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/reference/roster-before.tsv",
+      "sha256": "b2e3a80f9e0382543385e4fd31d9144e74e766a85b0eeba978be1cb4130693da"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/reference/roster-after.tsv",
+      "sha256": "b2e3a80f9e0382543385e4fd31d9144e74e766a85b0eeba978be1cb4130693da"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/reference/content-ids-before.tsv",
+      "sha256": "e6c21e8d260fe71882debdb339d2402a2ca7648529bc2303f48649bce0380017"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/reference/content-ids-after.tsv",
+      "sha256": "e6c21e8d260fe71882debdb339d2402a2ca7648529bc2303f48649bce0380017"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/reference/user-manifest.json",
+      "sha256": "95a7809daacc85e15e0d2a86438adb17b6b2ce4a94612e2a06e9203f77d6eb41"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/reference/user-after.json",
+      "sha256": "257d59d25577dc1b3b6099ca6a66649f86a01e7251b021836920b87e4d65eeda"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/reference/other-private-user-before.json",
+      "sha256": "ab140d7e997fce0f192dbbc056e456fd57e45a0a5c60d52815d8dfb7e6fc6146"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/reference/other-private-user-after.json",
+      "sha256": "c00bc8f4f8975084b94d06be17c9714c2183d73b28418bdd192e983e6c00bcac"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/reference/sys-before.json",
+      "sha256": "148c6dad4aa5c2e39bbd4f911cbed5221ae819435f7ef62694de2f8316ee75a4"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/reference/sys-after.json",
+      "sha256": "307c58b3583ddb4cf6b11c17427397c5d22e5147749220ea5374bf316f30524e"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/recover-private-times.py",
+      "sha256": "d075ee308cddeeef146f05429f3a24ef8b26b116e94a8f441bfcd0d0b49c1eab"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/recovery/cleanup.json",
+      "sha256": "e3390d8fec3a56c5ac0509f218695c4adcf0eba2890fd3c180b334701474a630"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/recovery/private-user-restored.json",
+      "sha256": "9d088a6e3928ff2ace99c45992903d6be136d9f6efcc1ffd2cb3abb70b02ff12"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/recovery/all-character-confirmed.json",
+      "sha256": "ebb78dfdf5ec4f66b9efcd6b8dd22a9b409d5a18e810334ec0f7145f543eab90"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/reference/frame-14-17.png",
+      "sha256": "268531a18bd0347a036a02699147608143bb6b28fd0c3f41bffd6ef720b3ca79"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/reference/frame-18-21.png",
+      "sha256": "486e66227b6caf1f7aa0cf2f7eee489be76fddd818e3fc5c3aa86046c47815f0"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/reference/frame-19-23.png",
+      "sha256": "cc6704e7ed5ac01361ff2d0611a1168eb8f75cfe4d1b554b623e2e4995ed556e"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/reference/frame-20-25.png",
+      "sha256": "0da77699d95a29597c4b9147b9fa1e91e3ba251664a338a35e8dc1a79b943fd0"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/reference/frame-21-27.png",
+      "sha256": "8c13e10c1793536a8a1df5d15f5d31048ce44ad056009c987ece55469d07b773"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/reference/frame-22-28.png",
+      "sha256": "48f2ac859e06f23328fe1d009fa30ccf4318e3f6806084936e486a8dc6ca3818"
+    },
+    {
+      "path": "artifacts/reference-viewer-yr78/runtime/reference/frame-23-30.png",
+      "sha256": "4b8caef3e520784ddaca4cab0dd2caa6c7ab7c96599c2acddd6dae11ad28a31a"
+    }
+  ]
+}
