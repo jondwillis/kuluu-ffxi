@@ -451,5 +451,24 @@
       ],
       "limit": "Use the resulting first corner directly. Qualified for White Magic in first slot. Second-slot list pointer lacks an identified matched draw in this batch."
     }
+  },
+  "cursor_asset_geometry": {
+    "source": "ROM/119/51.DAT, file 39542, SHA256 04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d",
+    "group": "anc     anc_s",
+    "frames": "0 through 5, one axis-aligned quad each, flip mode zero",
+    "first_corner": [
+      -32,
+      -2
+    ],
+    "opposite_corner": [
+      0,
+      18
+    ],
+    "frame_relative_displacement": [
+      0,
+      0
+    ],
+    "appearance": "Each frame selects a different 32x20 source tile from anc     anc. Preserve the tile selection. Per-frame first-corner normalization and frame-zero normalization give the same translation for these six frames.",
+    "scope": "Authored geometry only. Frame timing and transitions remain unmeasured."
   }
 }
