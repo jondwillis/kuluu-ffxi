@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.32.9",
+  "status": "Root reviewed the original producer, separate job cache, getter and all 48 evidence seals. Native implementation and matched runtime remain open.",
+  "scope": "Received main/sub Blue selected-spell inputs for contextual construction. Timer and action admission remain separate.",
+  "identity": {
+    "game_version": "30261006_0",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "installed_original_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_original_dll_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "verification": "Rehashed original files. Source pin reused from accepted32.6. No executable was launched or copied."
+  },
+  "authority": "Identified original opcode registrations, incoming copy, job-source copies, getter, owner initialization and teardown. Local native/vendor sources establish integration facts only.",
+  "reused_specifications": {
+    "docs/contextual-spell-filter-observations.json": "54d2dc42a5104c9b9d398412e8fbcd44341f636bfdd51cdec8c8da19e3b21216",
+    "docs/spell-admission-receipt-schema-observations.json": "d9dff9bccd4f5b02bae97e925cfcbb98419a27f85292c966a45fabbdf65a2ba1",
+    "docs/spell-admission-receipts-verification.json": "066593d5c979c073865eabe6cdddb16e40f5f5e328517707bccda38d8891ff6a",
+    "docs/ordinary-spell-admission-observations.json": "d3e66154a8edca47cea9636dc9df48eebf37270f5c3b4bfef48a1a72693b95b0",
+    "docs/spell-admission-actor-lifecycle-addendum.json": "dce16f80b7b76417d1c41f1acb1999b56c1cf75e8b203b65fef99244f46ba2a8"
+  },
+  "producer": {
+    "name": "EXTENDED_JOB",
+    "direction": "server_to_client",
+    "opcode": 68,
+    "transport": "One already-framed decrypted map subrecord. Existing framer owns record extent and sequence validation.",
+    "complete_body_bytes": 156,
+    "complete_record_bytes": 160,
+    "fields": {
+      "record_job": "rawu8",
+      "table": "Main0 or Sub1; other unsigned byte values rejected",
+      "selected_indices": "Exactly20rawu8 values in the Blue record; not full SpellIDs"
+    },
+    "source_extent": "The original handler copies the complete156-byte body. A24-byte field prefix is not a complete receipt.",
+    "other_fields": "Unlisted source bytes remain opaque. No zero requirement or timer semantics are assigned.",
+    "acceptance_order": [
+      "Require an available receiver owner.",
+      "Reject table selectors outside0/1.",
+      "Select the current main/sub job from the separate LOGIN/JOB_INFO cache.",
+      "Reject unless incoming record_job equals that selected current job.",
+      "Copy the complete record into only that table. The other table remains unchanged."
+    ],
+    "wrong_source": "Rejected updates preserve the prior record. No buffering or later retroactive qualification is established.",
+    "self_identity": "This record has no actor identifier in the qualified fields. Self/map binding belongs to its receiving connection owner, not a guessed payload actor.",
+    "length_guard_limit": "The native complete-receipt model requires156body bytes from the original copy extent. The original callback has no separate length guard; malformed/truncated original execution is unqualified."
+  },
+  "current_job_source": {
+    "type": "Source-coherent pair of rawu8 main_job/sub_job values.",
+    "origins": [
+      "LOGIN initializes the job cache from its embedded job-info block.",
+      "JOB_INFO0x01B overwrites that same job-info cache."
+    ],
+    "selection": "Table0 reads cached main_job. Table1 reads cached sub_job.",
+    "namespace": "This producer does not use the separate CLISTATUS current-job tuple. Equality of values does not establish source equivalence.",
+    "bounds": "The job pair field prefix, existing native JobInfo gate and original complete JOB_INFO handler extent differ. Exact spans are isolated in the adapter contract.",
+    "native_gap": "JobInfo exposes both values through a shared legacy event. LOGIN currently has no typed job-pair projection in the inspected native owner.",
+    "ordering_limit": "No cross-packet timestamp or server revision exists in the qualified fields. Preserve receive order and source identity."
+  },
+  "blue_consumer": {
+    "qualified_job_marker": 16,
+    "tables": [
+      "Main",
+      "Sub"
+    ],
+    "slot_count": 20,
+    "slot_indices_inclusive": [
+      0,
+      19
+    ],
+    "request": "The existing construction caller requests the Blue selected-index collection, then compares each raw byte with SpellID minus512.",
+    "getter_guards": [
+      "An active owner must exist.",
+      "The table must be0/1.",
+      "The record job marker must match the requested Blue collection and equal16.",
+      "The collection variant must be0.",
+      "The slot index must be below20."
+    ],
+    "value": "Return the unmodified unsigned byte for the selected slot. Preserve every value0..255.",
+    "fallback": "Invalid getter contexts return0 in the original. This return does not define an empty-slot sentinel.",
+    "precedence": "Reuse accepted32.6 construction: main job16 selects Main; otherwise subjob16 selects Sub. Main wins when both are16.",
+    "zero": "A complete20zero array is present source data. Do not discard0, normalize255 or convert relative indices into full SpellIDs.",
+    "other_job_records": "The generic producer accepts matching non-Blue job records too. Their corresponding bytes are not automatically a Blue selection collection."
+  },
+  "original_lifetime": {
+    "initialization": "Connection-owner initialization zeroes a region containing both complete table records before use.",
+    "initialized_absence": "The zero marker is not job16, so the Blue getter returns0. The reviewed record stores no separate received-ready flag.",
+    "replacement": "A qualifying full receipt replaces the chosen table, including its job marker. A matching non-Blue record can replace a former Blue record.",
+    "readiness": "Getter availability follows owner, marker, collection and index checks. Complete ability-recast readiness remains a separate construction prerequisite.",
+    "job_change": "The producer checks current jobs at receipt. The getter checks its retained marker. No independent source revision or age check is present in these paths.",
+    "teardown": "Owner teardown removes the active pointer; subsequent getter calls return0. Later owner initialization clears both records.",
+    "local_edit": "The reviewed Blue setup path builds a separate outgoing buffer. It does not replace this received table in that path.",
+    "unknowns": [
+      "Exact zone-transition retention beyond the reviewed owner lifecycle is not qualified here.",
+      "No positive Blue runtime trial or packet-order experiment was performed.",
+      "The presence of a matching retained job marker alone does not establish native freshness after an unqualified epoch change."
+    ]
+  },
+  "native_boundary": {
+    "existing_owners": "Reuse ffxi-proto framing/decoding, serial map-session fold, reducer, wire bridge and Snapshot. Existing menu provider consumes semantic facts.",
+    "missing": "No0x044 decoder/event/typed selected20 receipt or source-bound LOGIN job pair was identified in the inspected native files.",
+    "local_server": "The local vendor sender already emits job16, a main/sub selector and20raw bytes. It is an interoperability input, not a correctness authority.",
+    "typed_proposal": {
+      "jobs": "Optional source-qualified ActiveJobPair with LOGIN or JOB_INFO provenance. Do not populate it from CLISTATUS.",
+      "tables": "Two independently optional complete selected records, each carrying table identity, job marker and20raw bytes for a qualified Blue record.",
+      "unknown": "No qualified receipt or unresolved required job provenance remains unavailable. It must not manufacture20zero slots.",
+      "other_job": "A qualifying non-Blue replacement invalidates Blue availability for that table; it does not retain stale Blue bytes as current."
+    },
+    "host_policy": [
+      "Bind anonymous receipts to the active self/map context and a monotonic local receipt revision. These are host contracts, not original wire fields.",
+      "Reset on actor/session/map epoch loss and contradictory job-source changes. Match accepted36 conservative lifecycle; do not claim original timing equivalence.",
+      "Publish a changed record atomically, independent from UI suppression. A duplicate may retain the same semantic revision.",
+      "Preserve legacy JobInfo, CLISTATUS, learned, ability-recast and supplementary sources. Do not merge their provenance.",
+      "Unknown sources suppress only the required Blue construction path; generic WHM construction remains independent."
+    ],
+    "before_implementation": "The independent implementation must preserve the selected gates and recorded source lifetimes. The separate legacy and CLISTATUS sources remain unchanged.",
+    "selected_job_pair_gate": {
+      "LOGIN": "Require normal accepted self LOGIN binding and the complete job-pair field span in the isolated adapter contract. This qualifies those fields only.",
+      "JOB_INFO": "Require the original complete handler read span for this new typed source. Preserve the existing shorter legacy decoder and its consumers.",
+      "independence": "Never populate this pair from CLISTATUS. Keep source identity and receive ordering explicit.",
+      "scope": "These are explicit host completeness checks. They do not establish original behavior for malformed or truncated callbacks."
+    }
+  },
+  "checks": {
+    "original_byte_assertions": 31,
+    "modeled_cases": 8,
+    "partial_lengths": 156,
+    "invalid_selector_values": 254,
+    "full_byte_slot_checks": 10240,
+    "model_limit": "Static original byte assertions and source-derived models. Incomplete and SourceUnavailable classify native safety boundaries, not additional original callback return codes. No original CPU execution, Cargo or new runtime."
+  },
+  "validation": {
+    "path": "artifacts/blue-selected-slots-20261107/validation.json",
+    "sha256": "ecd010cdd1d6900645cf29609b47266d14e6d3b1669c2c5133a4e87732408754"
+  },
+  "models": {
+    "path": "artifacts/blue-selected-slots-20261107/models.json",
+    "sha256": "0be9c71a78124ccd4db14d6d6bdb6b9bc4db2cf1847a3a80c8b4943494fe3b88"
+  },
+  "adapter_contract": {
+    "path": "artifacts/blue-selected-slots-20261107/protocol-adapter-contract.json",
+    "sha256": "15ea3d96136b2a2d7f6a0a9d16241256fe96c8f92d84c25fe991770e5a0c4d62",
+    "boundary": "Only protocol adapters receive these isolated wire spans. Guest addresses and original memory layouts remain ignored."
+  },
+  "native_inventory": {
+    "path": "artifacts/blue-selected-slots-20261107/native-source-inventory.json",
+    "sha256": "f2109e74f69694f50fa6d02302e8d32a151399eca07da9d0d5494846b1f3cb45",
+    "limit": "Snapshot of inspected native files; concurrent edits require source-hash reconciliation before implementation."
+  },
+  "research_manifest": {
+    "path": "artifacts/blue-selected-slots-20261107/evidence-manifest.json",
+    "sha256": "b7046d796f4485b3ad40da63d73188bbdd0e231ed0e6ed1550d2d550eace9218"
+  },
+  "implementation_prerequisite": "kuluu-next-zdd.32.17",
+  "separate_work": [
+    "Action admission35 and Blue set-change timer semantics.",
+    "Matched Blue source, construction and native runtime verification."
+  ],
+  "resource_ownership": "No client launch, account, server write, Cargo/GPU, private source/build output or Git operation. Chat provider source remains frozen.",
+  "review": "Root verified 48 seals and reviewed the full-record copy, job equality guard, selected-byte getter and native completeness choices. No runtime fidelity is claimed."
+}
