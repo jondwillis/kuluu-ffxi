@@ -1,0 +1,46 @@
+{
+  "scope": "Bounded original Chat linkshell slot selector clarification.",
+  "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+  "unpacked_original_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+  "wire_opcode": "0x0E0",
+  "mapping": [
+    {
+      "wire_selector": 1,
+      "displayed_slot": "Linkshell1",
+      "native_zero_based_slot": 0
+    },
+    {
+      "wire_selector": 2,
+      "displayed_slot": "Linkshell2",
+      "native_zero_based_slot": 1
+    }
+  ],
+  "proof": "The Chat initializer and confirmation branches pass selectors1 and2 as the getter fourth argument. The getter uses that value directly for slot-index/container arrays. Incoming0x0E0 uses its raw selector directly for the same arrays. Neither side decrements the original array index.",
+  "zero": "Wire selector0 addresses array index0. It does not update either inspected Chat row. No broader validity or purpose for that entry is inferred.",
+  "native_verdict": "The current native checked_sub(1) mapping from wire1/2 to zero-based slots0/1 matches these inspected consumers. A wire0/1 first/second fixture is off by one.",
+  "limits": [
+    "No universal valid selector range or behavior for malformed values.",
+    "No new runtime or positive UI comparison.",
+    "This is a fixture qualification finding, not a native off-by-one defect."
+  ],
+  "evidence": {
+    "manifest": "artifacts/chat-slot-wire-32-13/manifest.json",
+    "sha256": "53e45525df1dae7c7a170b35602840d80e9554bacce18987ecffacd7c23f77eb",
+    "files": 9,
+    "exact_byte_checks": 10
+  },
+  "adapter_readback": {
+    "required_base": "The returned buffer must begin at original array index0. Do not assume this for a sliced buffer.",
+    "minimum_available_bytes": 3,
+    "lua_binary_string": "Require type(value)==string and #value>=3. string.byte(value,2) and string.byte(value,3) select the first/second displayed slots. Embedded zero bytes count normally.",
+    "ffi_byte_buffer": "Require qualified uint8_t element type and known available count>=3. value[1] and value[2] select the first/second displayed slots.",
+    "lua_numeric_array": "The inspected bridge exposes XI_V_ARRAY as a1-based Lua table. If this actual return type is selected, values[2]/[3] correspond to original indices1/2; qualify the descriptor/count first.",
+    "host_bridge_limit": "game.inventory return type depends on the requested field descriptor. Inspected XI_T_BYTES whole-field reads produce binary strings; scalar sub-index reads produce numbers. No blanket cdata return claim.",
+    "failure": "Wrong type, missing data or insufficient count is unavailable evidence. Do not zero-fill or read byte1/2 as displayed slots.",
+    "evidence": {
+      "path": "artifacts/chat-slot-wire-32-13/readback-addendum.json",
+      "sha256": "a258880a2e1e7ed3343dfb027505bf00088f94702ad545d1c1ce75e660f4d92b",
+      "files": 4
+    }
+  }
+}
