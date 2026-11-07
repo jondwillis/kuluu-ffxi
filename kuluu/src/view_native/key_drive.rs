@@ -147,6 +147,7 @@ impl KeyMsg {
         }
         let (kc, lk) = match n.as_str() {
             "enter" | "return" => (KeyCode::Enter, Key::Enter),
+            "numpadenter" => (KeyCode::NumpadEnter, Key::Enter),
             "escape" | "esc" => (KeyCode::Escape, Key::Escape),
             "tab" => (KeyCode::Tab, Key::Tab),
             "space" => (KeyCode::Space, Key::Space),
@@ -615,6 +616,46 @@ fn typed_key_parts(c: char) -> (KeyCode, Key) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn enter_taps_keep_physical_identity_and_release_after_one_frame() {
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, bevy::input::InputPlugin))
+            .insert_resource(KeyDriveQueue::default())
+            .add_systems(First, key_drive_system);
+        app.world_mut().spawn(PrimaryWindow);
+        for (name, physical, other) in [
+            ("Enter", KeyCode::Enter, KeyCode::NumpadEnter),
+            ("Return", KeyCode::Enter, KeyCode::NumpadEnter),
+            ("NumpadEnter", KeyCode::NumpadEnter, KeyCode::Enter),
+        ] {
+            assert_eq!(KeyMsg::resolve(name), Some((physical, Key::Enter)));
+            app.world()
+                .resource::<KeyDriveQueue>()
+                .0
+                .lock()
+                .unwrap()
+                .push(KeyMsg::from_json_line(&format!(r#"{{"key":"{name}"}}"#)).unwrap());
+            app.update();
+            let keys = app.world().resource::<ButtonInput<KeyCode>>();
+            assert!(keys.just_pressed(physical));
+            assert!(keys.pressed(physical));
+            assert!(!keys.pressed(other));
+            app.update();
+            let keys = app.world().resource::<ButtonInput<KeyCode>>();
+            assert!(keys.just_released(physical));
+            assert!(!keys.pressed(physical));
+            assert!(!keys.pressed(other));
+            assert!(app
+                .world()
+                .resource::<KeyDriveQueue>()
+                .0
+                .lock()
+                .unwrap()
+                .is_empty());
+        }
+        assert!(KeyMsg::resolve("numpadunknown").is_none());
+    }
 
     #[test]
     fn mouse_driver_reaches_gesture_collection_and_releases_cleanly() {
