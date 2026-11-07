@@ -38,6 +38,7 @@ fn cpu_pixel(
     std::array::from_fn(|channel| {
         let value = match blend {
             ByteSpaceUiBlend::Opaque => source[channel],
+            ByteSpaceUiBlend::Additive => source[channel] + f64::from(destination[channel]) / 255.0,
             ByteSpaceUiBlend::SourceAlphaOver => {
                 source[channel] * source[3]
                     + f64::from(destination[channel]) / 255.0 * (1.0 - source[3])
@@ -103,6 +104,36 @@ fn source_alpha_over_preserves_transparent_texels_and_weights_the_destination() 
             assert_eq!(partial[channel], expected);
         }
     }
+}
+
+#[test]
+fn additive_keeps_zero_alpha_rgb_and_sums_alpha_without_squaring() {
+    let add = ByteSpaceUiBlend::Additive;
+    let destination = [17, 23, 31, 42];
+    assert_eq!(
+        cpu_pixel(destination, 2, [128; 4], 0x8080_8080, add, false),
+        [77, 93, 111, 42]
+    );
+    assert_eq!(
+        cpu_pixel(destination, 4, [128, 128, 128, 64], 0x0080_8080, add, false),
+        [127, 143, 162, 42]
+    );
+    assert_eq!(
+        cpu_pixel(destination, 4, [128, 128, 128, 64], 0x8080_8080, add, false),
+        [127, 143, 162, 170]
+    );
+    assert_eq!(
+        cpu_pixel([200, 180, 160, 200], 4, [128; 4], 0x8080_8080, add, false),
+        [255; 4]
+    );
+    assert_eq!(
+        cpu_pixel(destination, 4, [128, 128, 128, 64], 0x0040_6020, add, false),
+        [72, 113, 64, 42]
+    );
+    assert_eq!(
+        cpu_pixel(destination, 3, [128, 128, 128, 64], 0x8080_8080, add, true),
+        [52, 68, 86, 106]
+    );
 }
 
 #[test]
@@ -193,6 +224,9 @@ fn metal_patch_oracle_preserves_arbitrary_destination_bytes_and_original_samplin
                 (0x8080_8080, ByteSpaceUiBlend::Opaque),
                 (0x8080_e080, ByteSpaceUiBlend::Opaque),
                 (0x8000_60b0, ByteSpaceUiBlend::SourceAlphaAdditive),
+                (0x8080_8080, ByteSpaceUiBlend::Additive),
+                (0x4080_e080, ByteSpaceUiBlend::Additive),
+                (0x0000_60b0, ByteSpaceUiBlend::Additive),
                 (0xc080_8080, ByteSpaceUiBlend::SourceAlphaOver),
                 (0x4080_8080, ByteSpaceUiBlend::SourceAlphaOver),
                 (0x8080_8080, ByteSpaceUiBlend::SourceAlphaReverseSubtract),
@@ -213,7 +247,8 @@ fn metal_patch_oracle_preserves_arbitrary_destination_bytes_and_original_samplin
                                     (255 - x * 29) as u8,
                                     if matches!(
                                         blend,
-                                        ByteSpaceUiBlend::SourceAlphaReverseSubtract
+                                        ByteSpaceUiBlend::Additive
+                                            | ByteSpaceUiBlend::SourceAlphaReverseSubtract
                                             | ByteSpaceUiBlend::SourceAlphaReplace
                                     ) {
                                         [0, 21, 64, 127, 200, 255, 93, 231][x as usize]
@@ -279,6 +314,11 @@ fn metal_patch_oracle_preserves_arbitrary_destination_bytes_and_original_samplin
                                 }
                                 if blend == ByteSpaceUiBlend::SourceAlphaAdditive {
                                     assert_eq!(actual[index], before[0]);
+                                }
+                                if blend == ByteSpaceUiBlend::Additive
+                                    && ((!minified && x < 4) || tint >> 24 == 0)
+                                {
+                                    assert_eq!(actual[index + 3], before[3]);
                                 }
                                 if blend == ByteSpaceUiBlend::SourceAlphaReplace
                                     && ((!minified && x < 4) || tint >> 24 == 0)

@@ -38,6 +38,8 @@ use crate::ui_element_atlas::{PreparedUiQuad, tint_loaded_rgba};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ByteSpaceUiBlend {
     Opaque,
+    /// Adds source and destination RGBA without weighting by source alpha.
+    Additive,
     SourceAlphaAdditive,
     SourceAlphaOver,
     /// Applies clamp(D - S * As) to RGBA, including Ad - As * As.
@@ -516,6 +518,18 @@ fn pipeline_descriptor(
                         alpha: BlendComponent {
                             src_factor: BlendFactor::SrcAlpha,
                             dst_factor: BlendFactor::OneMinusSrcAlpha,
+                            operation: BlendOperation::Add,
+                        },
+                    }),
+                    ByteSpaceUiBlend::Additive => Some(BlendState {
+                        color: BlendComponent {
+                            src_factor: BlendFactor::One,
+                            dst_factor: BlendFactor::One,
+                            operation: BlendOperation::Add,
+                        },
+                        alpha: BlendComponent {
+                            src_factor: BlendFactor::One,
+                            dst_factor: BlendFactor::One,
                             operation: BlendOperation::Add,
                         },
                     }),
@@ -1356,6 +1370,32 @@ mod tests {
             Some(TextureFormat::Bgra8Unorm)
         );
         assert_eq!(supported_format(TextureFormat::Rgba16Float), None);
+    }
+
+    #[test]
+    fn additive_maps_unweighted_rgba_sums_and_keeps_all_channel_writes() {
+        for format in [
+            TextureFormat::Rgba8Unorm,
+            TextureFormat::Rgba8UnormSrgb,
+            TextureFormat::Bgra8Unorm,
+            TextureFormat::Bgra8UnormSrgb,
+        ] {
+            let descriptor = pipeline_descriptor(
+                Handle::default(),
+                BindGroupLayoutDescriptor::new("test", &[]),
+                supported_format(format).unwrap(),
+                ByteSpaceUiBlend::Additive,
+            );
+            let target = descriptor.fragment.unwrap().targets[0].clone().unwrap();
+            assert_eq!(target.format, supported_format(format).unwrap());
+            assert_eq!(target.write_mask, ColorWrites::ALL);
+            let blend = target.blend.unwrap();
+            for component in [blend.color, blend.alpha] {
+                assert_eq!(component.src_factor, BlendFactor::One);
+                assert_eq!(component.dst_factor, BlendFactor::One);
+                assert_eq!(component.operation, BlendOperation::Add);
+            }
+        }
     }
 
     #[test]

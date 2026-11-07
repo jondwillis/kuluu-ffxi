@@ -112,6 +112,77 @@ fn actual_bevy_reverse_subtract_preserves_ui_order_surroundings_and_runner_owner
 
 #[test]
 #[ignore = "Requires the root owner's explicit Metal GPU lease"]
+fn actual_bevy_additive_keeps_zero_alpha_color_minification_and_ui_order() {
+    for (use_2d, use_hdr) in [(false, false), (true, false), (false, true)] {
+        for sampling in [
+            BlendFixtureSampling::ZeroAlpha,
+            BlendFixtureSampling::MinifiedZeroAlpha,
+        ] {
+            let mut baseline_hdr = None;
+            let mut selected_hdr = None;
+            let baseline = render_blend_sampling_fixture(
+                false,
+                use_2d,
+                use_hdr,
+                &mut baseline_hdr,
+                ByteSpaceUiBlend::Additive,
+                sampling,
+            );
+            let selected = render_blend_sampling_fixture(
+                true,
+                use_2d,
+                use_hdr,
+                &mut selected_hdr,
+                ByteSpaceUiBlend::Additive,
+                sampling,
+            );
+            for y in 0..SIZE.y {
+                for x in 0..SIZE.x {
+                    let index = ((y * SIZE.x + x) * 4) as usize;
+                    let first = (8..24).contains(&x) && (8..16).contains(&y);
+                    let second = (16..24).contains(&x) && (8..16).contains(&y);
+                    let foreground = (18..22).contains(&x) && (10..14).contains(&y);
+                    if first && !foreground {
+                        let (first_source, second_source) =
+                            if sampling == BlendFixtureSampling::MinifiedZeroAlpha {
+                                ([0, 75, 166], [0, 138, 90])
+                            } else {
+                                ([0, 192, 255], [0, 255, 192])
+                            };
+                        let mut expected: [u8; 3] = baseline[index..index + 3].try_into().unwrap();
+                        for channel in 0..3 {
+                            expected[channel] =
+                                expected[channel].saturating_add(first_source[channel]);
+                            if second {
+                                expected[channel] =
+                                    expected[channel].saturating_add(second_source[channel]);
+                            }
+                            assert!(
+                                selected[index + channel].abs_diff(expected[channel]) <= 1,
+                                "2d={use_2d} HDR={use_hdr} minified={} x={x} y={y} c={channel}: actual={} expected={}",
+                                sampling == BlendFixtureSampling::MinifiedZeroAlpha,
+                                selected[index + channel],
+                                expected[channel]
+                            );
+                        }
+                    } else {
+                        assert_eq!(&selected[index..index + 4], &baseline[index..index + 4]);
+                        if use_hdr {
+                            let offset = ((y * SIZE.x + x) * 8) as usize;
+                            assert_eq!(
+                                &selected_hdr.as_ref().unwrap()[offset..offset + 8],
+                                &baseline_hdr.as_ref().unwrap()[offset..offset + 8]
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+#[ignore = "Requires the root owner's explicit Metal GPU lease"]
 fn actual_bevy_source_alpha_replace_preserves_ui_order_and_surroundings() {
     for (use_2d, use_hdr) in [(false, false), (true, false), (false, true)] {
         let baseline = render_blend_fixture(
@@ -164,12 +235,37 @@ fn render_fixture(
     )
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum BlendFixtureSampling {
+    Existing,
+    ZeroAlpha,
+    MinifiedZeroAlpha,
+}
+
 fn render_blend_fixture(
     selected: bool,
     use_2d: bool,
     use_hdr: bool,
     hdr_bytes: &mut Option<Vec<u8>>,
     blend: ByteSpaceUiBlend,
+) -> Vec<u8> {
+    render_blend_sampling_fixture(
+        selected,
+        use_2d,
+        use_hdr,
+        hdr_bytes,
+        blend,
+        BlendFixtureSampling::Existing,
+    )
+}
+
+fn render_blend_sampling_fixture(
+    selected: bool,
+    use_2d: bool,
+    use_hdr: bool,
+    hdr_bytes: &mut Option<Vec<u8>>,
+    blend: ByteSpaceUiBlend,
+    sampling: BlendFixtureSampling,
 ) -> Vec<u8> {
     let mut app = headless_app(selected);
 
@@ -189,14 +285,32 @@ fn render_blend_fixture(
             TextureFormat::Rgba8UnormSrgb,
             RenderAssetUsages::default(),
         );
+        let (width, bytes) = match sampling {
+            BlendFixtureSampling::Existing => (1, vec![255; 4]),
+            BlendFixtureSampling::ZeroAlpha => (1, vec![255, 255, 255, 0]),
+            BlendFixtureSampling::MinifiedZeroAlpha => (
+                64,
+                [
+                    [20, 40, 60, 0],
+                    [60, 80, 100, 0],
+                    [100, 120, 140, 0],
+                    [140, 160, 180, 0],
+                ]
+                .concat()
+                .repeat(16),
+            ),
+        };
+        if sampling != BlendFixtureSampling::Existing {
+            assert!(bytes.chunks_exact(4).all(|pixel| pixel[3] == 0));
+        }
         let source = Image::new(
             Extent3d {
-                width: 1,
+                width,
                 height: 1,
                 depth_or_array_layers: 1,
             },
             TextureDimension::D2,
-            vec![255; 4],
+            bytes,
             TextureFormat::Rgba8Unorm,
             RenderAssetUsages::default(),
         );
@@ -227,7 +341,11 @@ fn render_blend_fixture(
         rect: Rect::new(0.0, 0.0, 1.0, 1.0),
         rotation: Rot2::IDENTITY,
         uvs: [Vec2::ZERO, Vec2::X, Vec2::Y, Vec2::ONE],
-        loaded_colors: [[97, 33, 33, 169]; 4],
+        loaded_colors: if sampling == BlendFixtureSampling::Existing {
+            [[97, 33, 33, 169]; 4]
+        } else {
+            [[128, 128, 128, 169]; 4]
+        },
         material: crate::ui_element_atlas::PreparedUiMaterial {
             alpha_blend_enabled: true,
             source_blend_factor: ffxi_dat::ui_element::BlendFactor::Texture,
@@ -2511,6 +2629,7 @@ fn original_numeral_shape(use_hdr: bool) {
                                 source[channel] * source[3] + destination
                             }
                             ByteSpaceUiBlend::Opaque
+                            | ByteSpaceUiBlend::Additive
                             | ByteSpaceUiBlend::SourceAlphaReverseSubtract
                             | ByteSpaceUiBlend::SourceAlphaReplace => {
                                 panic!("numeric art must use its authored blend")

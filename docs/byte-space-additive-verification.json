@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.59",
+  "status": "Root CP1 CPU, explicit Metal, actual Bevy and strict production lint checks passed on the sealed source.",
+  "scope": "Host backend capability only. No native font consumer, catalogue material mapping or reference-fidelity acceptance.",
+  "source": {
+    "kuluu-render/src/byte_space_ui.rs": "8c5eb90730988663a0364202577c55e026086e86f03e2e53be38d364cd1c1c02",
+    "kuluu-render/src/byte_space_ui/metal_oracle.rs": "be522382fb577fbf63b448253a6f3871568ff66dd51a88bf2ad56200285cc8fa",
+    "kuluu-render/src/byte_space_ui/bevy_phase_oracle.rs": "bce6db9d35bb0f4db814d32dc9ce15fe78ece81aad41348f276e4b683ae5348b"
+  },
+  "unchanged_shader": {
+    "path": "kuluu-render/src/byte_space_ui.wesl",
+    "sha256": "e40922bff201d675bffeb6639625b1bb1daafe948d17c8a9b829df474fa37c18",
+    "contract": "The existing shader performs MODULATE2X and has no alpha-test/discard. This backend addition preserves that state.",
+    "font_boundary": "Any original-font alpha-test contract requires separate qualification and consumer implementation."
+  },
+  "contract": {
+    "mode": "ByteSpaceUiBlend::Additive",
+    "source_factor": "One",
+    "destination_factor": "One",
+    "operation": "Add",
+    "channels": "Both color and alpha use the same factors. ColorWrites::ALL remains unchanged.",
+    "normalized_result": "clamp(S + D) per output channel. Existing HDR target conversion remains unchanged.",
+    "ownership": "Existing selectable ByteSpaceUiPlugin remains the sole renderer owner. All existing consumers retain their prior modes.",
+    "unchanged": [
+      "Sampler, texture stage, shader, geometry, phase ordering, runner, target conversion and lifecycle.",
+      "Existing Opaque, SourceAlphaAdditive, SourceAlphaOver, SourceAlphaReverseSubtract and SourceAlphaReplace modes."
+    ]
+  },
+  "checks": [
+    {
+      "name": "Source formatting and whitespace",
+      "status": "Scoped rustfmt and git diff --check passed."
+    },
+    {
+      "name": "Independent arithmetic",
+      "status": "Six CPU expected arrays and both minified tinted deltas matched a standalone arithmetic calculation.",
+      "limit": "This is source review support, not compiled Rust or GPU execution."
+    },
+    {
+      "name": "CPU backend tests",
+      "status": "Passed:16 tests;11 GPU tests ignored. Targeted GPU checks ran separately.",
+      "command": "python3 scripts/cargo.py test -p kuluu-render --lib byte_space_ui::",
+      "coverage": [
+        "Four normalized target views preserve One/One/Add on color and alpha and ALL writes.",
+        "Zero-alpha source with nonzero RGB, independent alpha sum, saturation, tint and minified samples.",
+        "Existing blend and plugin composition checks remain in the selected test scope."
+      ]
+    },
+    {
+      "name": "Explicit Metal oracle",
+      "status": "Host GPU retry passed:1 test. Sandbox attempt failed during adapter discovery before rendering.",
+      "command": "python3 scripts/cargo.py test -p kuluu-render --lib metal_patch_oracle_preserves_arbitrary_destination_bytes_and_original_sampling -- --ignored --nocapture --test-threads=1",
+      "coverage": "Existing four-format matrix adds three Additive tints, variable destination alpha, repeated draws and nearest/linear minification.",
+      "tolerance": "Existing per-channel two-byte tolerance remains. Zero-alpha source preserves destination alpha exactly."
+    },
+    {
+      "name": "Actual Bevy phase oracle",
+      "status": "Passed:1 test covering six target/sampling cases across2D LDR,3D LDR and3D HDR.",
+      "command": "python3 scripts/cargo.py test -p kuluu-render --lib actual_bevy_additive_keeps_zero_alpha_color_minification_and_ui_order -- --ignored --nocapture --test-threads=1",
+      "coverage": "2D LDR,3D LDR and3D HDR each compare omission and selection, zero-alpha color, patterned minification, saturation, tint and foreground order.",
+      "tolerance": "Affected RGB allows one byte of UNORM interpolation/conversion quantization. Unaffected RGBA pixels and HDR bytes remain exact."
+    },
+    {
+      "name": "Existing actual Bevy blend controls",
+      "status": "Passed:3 tests, each executed separately on the same checkpoint.",
+      "tests": [
+        "actual_bevy_phase_preserves_order_two_layers_surroundings_and_optional_ownership",
+        "actual_bevy_reverse_subtract_preserves_ui_order_surroundings_and_runner_ownership",
+        "actual_bevy_source_alpha_replace_preserves_ui_order_and_surroundings"
+      ]
+    },
+    {
+      "name": "Strict production lint",
+      "status": "Strict kuluu-render production-library Clippy passed in24.03 seconds.",
+      "command": "python3 scripts/cargo.py clippy -p kuluu-render --lib -- -D warnings"
+    }
+  ],
+  "review": "The new blend rustdoc describes native RGBA semantics without claiming original-font policy. Only owned source changes were reviewed.",
+  "execution": "Child ran no Cargo, GPU, clients, private snapshot mutation or Git mutation.",
+  "remaining": [
+    "Font raster identity, qualified font alpha-test, native font selection and whole-menu fidelity remain outside this backend capability.",
+    "Exact GPU adapter identity was not captured. Metal backend selection and assertion were verified.",
+    "Concurrent-client readbacks establish bounded correctness only; they do not establish timing or frame pacing."
+  ],
+  "evidence": {
+    "path": "artifacts/catalogue-ui-20261107/additive59-cp1-evidence.json",
+    "sha256": "d5f387e0ae64df76b581d212c82103b77c3f2e0b4a227926370735d99a6d1b2f",
+    "checkpoint": {
+      "path": "artifacts/catalogue-ui-20261107/additive59-checkpoint-1.json",
+      "sha256": "904fa246d7c942181f2ad169550df8bdf902d5ca0d815b02721d112f63fe79b1"
+    },
+    "logs": {
+      "/tmp/kuluu-drive/additive59-cp1-cpu.log": "d7dd1a32b7b29cd1d0cf5e018a5e2f24a9d88bf24ab5ba972d21cea29663589e",
+      "/tmp/kuluu-drive/additive59-cp1-metal.log": "bc3a02acf38b725ccc24efd882a436eb4d382eb2a6f4b006b536e4a9c8075e33",
+      "/tmp/kuluu-drive/additive59-cp1-metal-host.log": "3bcda2d2f5990a2b041f68c017c88da56774fabdb8d46327592cbf28a7fe3ccc",
+      "/tmp/kuluu-drive/additive59-cp1-bevy.log": "55729d5a01f8f1add0074cbfcb14f91c765687423eb5564ac41905d214ded00e",
+      "/tmp/kuluu-drive/additive59-cp1-bevy-controls.log": "4175cd50e984773d40f10efc792eb44a37bccb6981d69bf5bf17a5dfc3bb45c2",
+      "/tmp/kuluu-drive/additive59-cp1-production-clippy.log": "3e02da111d4be40b35472c766bb4ba89d86ea360a911d00ed292477138e312bc"
+    }
+  },
+  "environment": {
+    "os": {
+      "name": "macOS",
+      "version": "27.0.1",
+      "build": "26A434",
+      "architecture": "arm64",
+      "exact_adapter_name": "notcaptured;Metalbackendasserted"
+    },
+    "backend": "Metal selected explicitly and asserted by the explicit oracle. Exact adapter name was not captured.",
+    "gpu_access": "Sandbox adapter discovery failed. Root repeated the same sealed checkpoint with host GPU access.",
+    "concurrency": "A separately owned client ran concurrently under acknowledged correctness-only scope.",
+    "measurement_scope": "GPU readback correctness only. No frame pacing, latency, throughput or performance claim."
+  },
+  "failure_and_retry": {
+    "sandbox": {
+      "log": "/tmp/kuluu-drive/additive59-cp1-metal.log",
+      "sha256": "bc3a02acf38b725ccc24efd882a436eb4d382eb2a6f4b006b536e4a9c8075e33",
+      "result": "Failed before rendering:Metal adapter discovery returned NotFound/no_adapter_backends.",
+      "scope": "This environment failure does not establish GPU blend behavior."
+    },
+    "host_retry": {
+      "log": "/tmp/kuluu-drive/additive59-cp1-metal-host.log",
+      "sha256": "3bcda2d2f5990a2b041f68c017c88da56774fabdb8d46327592cbf28a7fe3ccc",
+      "result": "The same sealed checkpoint passed with host Metal access. No source or tolerance changes occurred."
+    }
+  }
+}
