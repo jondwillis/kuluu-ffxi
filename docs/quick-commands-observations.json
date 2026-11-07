@@ -141,6 +141,21 @@
     "body": "Descriptor selects menu/frames 166. Exact-name sheet in ROM/0/1.DAT has authored 112x168 body and ten pairs of fixed shadows. Live five-row panel is 112x88. Draws 856\u2013864 render the fill and procedural edges/corners. Then parts 1\u201310 supply two shadows per visible row at local (23,7+16r) and (71,7+16r). Shadow sizes 48x15 and 40x15. Duplicate framesus ownership outside these emitted components remains unproven.",
     "pointer": "Descriptor names anc/anc_s, selector 6, base frame 0. Both sampled pointers use frame 2 part 0 UV texels [0,43,32,63), not the base frame 0 raster. Drawn after captions, quad 32x20. Animation timing unmeasured.",
     "validation": "140 caption parts in the Chat and Magic draws. All texture roles, UV corners at texel precision, corner colors and translated authored geometry match. Per-part raw source corner colors and emitted material/vertices retained in art-projection.json.",
-    "trust_limit": "The descriptor contains Trust frame 505 and help ID 718. Descriptor declaration and visible rows establish an available presentation, but leave the runtime visibility condition unknown. See 1fs."
+    "trust_limit": "The descriptor contains Trust frame 505 and help ID 718. The ordinary untargeted context includes Trust without a further availability check. See membership_contract and 1fs."
+  },
+  "membership_contract": {
+    "scenario": "Stationary local player, reported reference player.status 0, no resolved target, ordinary world input, single click opens Commands. Require this context, not a job, zone, spell list or summon eligibility.",
+    "rows": [
+      "Chat",
+      "Magic",
+      "Abilities",
+      "Trust",
+      "Items"
+    ],
+    "selection": "Chat on open and reopen. No resolved target admits the ordinary Chat row. Trust passes directly when included in the selected context. Three of eight original context lists omit Trust.",
+    "native_input_limit": "The reference fixture establishes the ordinary interaction, but does not map native packet 0x037, raw value 35, or an absent current_goal to reference status 0. Preserve unknown values. Verify the ordinary menu through its actual world-click entry and independently established state. Targeted and exceptional states require their own acceptance.",
+    "body_alpha": "All 19 emitted body components use enabled GREATER 0. Chat draws 856\u2013874 and Magic draws 860\u2013878 each cover one fill, eight edges/corners and ten shadows.",
+    "source_identity": "October FFXiMain.unpacked.dll SHA-256 e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf. Local research check is retained separately under artifacts/quick-commands-32/predicate.",
+    "research_check_sha256": "abaa36729f6300924d8fe31b97cb09ffb840eb3a2d029fcbd61cd3dfdc92844d"
   }
 }
