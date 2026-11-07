@@ -1,0 +1,1879 @@
+{
+  "bead": "kuluu-next-zdd.29.51",
+  "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+  "reference_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+  "game_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+  "coordinates": "1280x720. Offsets use top-left draw vertices relative to the pane fill. Reference vertices include the same half-pixel offset on both surfaces.",
+  "list": {
+    "size": [
+      182,
+      200
+    ],
+    "order": [
+      "body fill",
+      "border templates 2,7,4,5,1,3,6,8",
+      "12 row slots",
+      "each populated row: glyphs then icon parts",
+      "list cursor when present"
+    ],
+    "nominal_row_pitch": 16,
+    "first_focused_row": {
+      "icon": [
+        15,
+        3
+      ],
+      "first_glyph": [
+        33,
+        3
+      ],
+      "cursor": [
+        -16,
+        2
+      ]
+    },
+    "second_unfocused_Cure_II": {
+      "icon": [
+        16,
+        20
+      ],
+      "first_glyph": [
+        34,
+        20
+      ],
+      "overlay": [
+        23,
+        30
+      ]
+    },
+    "limits": "Magic and ability each author twelve visible slots. For slot i (zero-based), the icon origin is (16,4+16*i). The selected, offset-enabled element moves by (-1,-1) on the witnessed catalogue draw path. Magic starts its text 18 pixels right of that origin at the same y. Mighty Strikes and Magic Def. Bonus independently exhibit the same text placement. Cursor offset (-16,2) was witnessed on slot zero only."
+  },
+  "counter": {
+    "size": [
+      112,
+      42
+    ],
+    "origin_vertex": [
+      1151.5,
+      625.5
+    ],
+    "order": [
+      "style 0 fill",
+      "border templates 2,7,1,3,6,8",
+      "MP value then label",
+      "Next value then label"
+    ],
+    "labels_left": 5,
+    "values_right": 105,
+    "line_y": [
+      8,
+      26
+    ],
+    "text": "Authored font atlas. Numeric columns align right. Positive Job Traits frame has no counter at this anchor. Mighty Strikes uses a shorter set of text draws; do not infer MP fields there.",
+    "material": "MP and Next use the static font    font atlas from English menu file 39542, 256x256 DXT3. The retained draws report min/mag 1/2. Labels use group 9 messages 230/231. The counter and Solo share the same left edge with a two-pixel gap in this fixture. General positioning across party sizes and viewport changes remains unqualified."
+  },
+  "confirmation": {
+    "size": [
+      112,
+      42
+    ],
+    "origin_vertex": [
+      1151.5,
+      123.5
+    ],
+    "gap_below_options": 18,
+    "order": [
+      "style 9 fill",
+      "six short-panel border pieces",
+      "four shadow parts",
+      "Yes row eight parts",
+      "No row six parts",
+      "Commands title eleven parts",
+      "pointer"
+    ],
+    "Yes_first_vertex": [
+      1166.5,
+      129.5
+    ],
+    "No_first_vertex": [
+      1165.5,
+      144.5
+    ],
+    "selected_No_pointer": [
+      1134.5,
+      143.5
+    ],
+    "help": "Sort list?",
+    "limits": "Single placement at this viewport. Vertical anchoring under resize is unverified.",
+    "authored_file": {
+      "file": "ROM/119/51.DAT",
+      "id": 39542,
+      "sha256": "04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d"
+    },
+    "component_inventory": [
+      {
+        "role": "body/shadows",
+        "group": "menu    comwin",
+        "frame": 1,
+        "parts": [
+          {
+            "part": 0,
+            "positions": [
+              [
+                0,
+                0
+              ],
+              [
+                112,
+                0
+              ],
+              [
+                0,
+                42
+              ],
+              [
+                112,
+                42
+              ]
+            ],
+            "source_rectangle": {
+              "width": 112,
+              "height": 42,
+              "x": 0,
+              "y": 0
+            },
+            "flip_mode": 0,
+            "colors_serialized_four_bytes_per_vertex": [
+              "7f7f7f7f",
+              "7f7f7f7f",
+              "40404040",
+              "40404040"
+            ],
+            "blend_bytes": [
+              1,
+              0,
+              1,
+              1
+            ],
+            "texture_reference": "menu    newtex",
+            "draw": 1183,
+            "material": "atest 1 func 5 ref 0 blend 1 5/6 op 1 tss0 c5(2,1) a5(2,1) tss1 c1 tex 128x128 fmt 827611204 filt 1/2 up 1",
+            "vertex_colors": [
+              "61313141",
+              "61313141",
+              "c0616180",
+              "c0616180"
+            ],
+            "vertex_origin": [
+              1151.5,
+              123.5
+            ]
+          },
+          {
+            "part": 1,
+            "positions": [
+              [
+                66,
+                8
+              ],
+              [
+                106,
+                8
+              ],
+              [
+                66,
+                24
+              ],
+              [
+                106,
+                24
+              ]
+            ],
+            "source_rectangle": {
+              "width": 40,
+              "height": 16,
+              "x": 0,
+              "y": 16
+            },
+            "flip_mode": 0,
+            "colors_serialized_four_bytes_per_vertex": [
+              "00000070",
+              "00000070",
+              "00000070",
+              "00000070"
+            ],
+            "blend_bytes": [
+              1,
+              0,
+              1,
+              1
+            ],
+            "texture_reference": "menu    buttonto",
+            "draw": 1190,
+            "material": "atest 1 func 5 ref 0 blend 1 5/6 op 1 tss0 c5(2,1) a5(2,1) tss1 c1 tex 64x64 fmt 827611204 filt 1/2 up 1",
+            "vertex_colors": [
+              "a9010101",
+              "a9010101",
+              "a9010101",
+              "a9010101"
+            ],
+            "vertex_origin": [
+              1217.5,
+              131.5
+            ]
+          },
+          {
+            "part": 2,
+            "positions": [
+              [
+                18,
+                8
+              ],
+              [
+                66,
+                8
+              ],
+              [
+                18,
+                24
+              ],
+              [
+                66,
+                24
+              ]
+            ],
+            "source_rectangle": {
+              "width": 48,
+              "height": 16,
+              "x": 16,
+              "y": 0
+            },
+            "flip_mode": 0,
+            "colors_serialized_four_bytes_per_vertex": [
+              "00000070",
+              "00000070",
+              "00000070",
+              "00000070"
+            ],
+            "blend_bytes": [
+              1,
+              0,
+              1,
+              1
+            ],
+            "texture_reference": "menu    buttonto",
+            "draw": 1191,
+            "material": "atest 1 func 5 ref 0 blend 1 5/6 op 1 tss0 c5(2,1) a5(2,1) tss1 c1 tex 64x64 fmt 827611204 filt 1/2 up 1",
+            "vertex_colors": [
+              "a9010101",
+              "a9010101",
+              "a9010101",
+              "a9010101"
+            ],
+            "vertex_origin": [
+              1169.5,
+              131.5
+            ]
+          },
+          {
+            "part": 3,
+            "positions": [
+              [
+                66,
+                24
+              ],
+              [
+                106,
+                24
+              ],
+              [
+                66,
+                40
+              ],
+              [
+                106,
+                40
+              ]
+            ],
+            "source_rectangle": {
+              "width": 40,
+              "height": 16,
+              "x": 0,
+              "y": 16
+            },
+            "flip_mode": 0,
+            "colors_serialized_four_bytes_per_vertex": [
+              "00000070",
+              "00000070",
+              "00000070",
+              "00000070"
+            ],
+            "blend_bytes": [
+              1,
+              0,
+              1,
+              1
+            ],
+            "texture_reference": "menu    buttonto",
+            "draw": 1192,
+            "material": "atest 1 func 5 ref 0 blend 1 5/6 op 1 tss0 c5(2,1) a5(2,1) tss1 c1 tex 64x64 fmt 827611204 filt 1/2 up 1",
+            "vertex_colors": [
+              "a9010101",
+              "a9010101",
+              "a9010101",
+              "a9010101"
+            ],
+            "vertex_origin": [
+              1217.5,
+              147.5
+            ]
+          },
+          {
+            "part": 4,
+            "positions": [
+              [
+                18,
+                24
+              ],
+              [
+                66,
+                24
+              ],
+              [
+                18,
+                40
+              ],
+              [
+                66,
+                40
+              ]
+            ],
+            "source_rectangle": {
+              "width": 48,
+              "height": 16,
+              "x": 16,
+              "y": 0
+            },
+            "flip_mode": 0,
+            "colors_serialized_four_bytes_per_vertex": [
+              "00000070",
+              "00000070",
+              "00000070",
+              "00000070"
+            ],
+            "blend_bytes": [
+              1,
+              0,
+              1,
+              1
+            ],
+            "texture_reference": "menu    buttonto",
+            "draw": 1193,
+            "material": "atest 1 func 5 ref 0 blend 1 5/6 op 1 tss0 c5(2,1) a5(2,1) tss1 c1 tex 64x64 fmt 827611204 filt 1/2 up 1",
+            "vertex_colors": [
+              "a9010101",
+              "a9010101",
+              "a9010101",
+              "a9010101"
+            ],
+            "vertex_origin": [
+              1169.5,
+              147.5
+            ]
+          }
+        ]
+      },
+      {
+        "role": "Yes",
+        "group": "menu    windowps",
+        "frame": 68,
+        "parts": [
+          {
+            "part": 0,
+            "positions": [
+              [
+                0,
+                0
+              ],
+              [
+                48,
+                0
+              ],
+              [
+                0,
+                15
+              ],
+              [
+                48,
+                15
+              ]
+            ],
+            "source_rectangle": {
+              "width": 48,
+              "height": 15,
+              "x": 16,
+              "y": 0
+            },
+            "flip_mode": 0,
+            "colors_serialized_four_bytes_per_vertex": [
+              "60607f70",
+              "60607f70",
+              "60607f70",
+              "60607f70"
+            ],
+            "blend_bytes": [
+              1,
+              0,
+              2,
+              1
+            ],
+            "texture_reference": "menu    buttonto",
+            "draw": 1194,
+            "material": "atest 1 func 5 ref 0 blend 1 5/2 op 1 tss0 c5(2,1) a5(2,1) tss1 c1 tex 64x64 fmt 827611204 filt 1/2 up 1",
+            "vertex_colors": [
+              "a9616180",
+              "a9616180",
+              "a9616180",
+              "a9616180"
+            ],
+            "vertex_origin": [
+              1166.5,
+              129.5
+            ]
+          },
+          {
+            "part": 1,
+            "positions": [
+              [
+                48,
+                0
+              ],
+              [
+                88,
+                0
+              ],
+              [
+                48,
+                15
+              ],
+              [
+                88,
+                15
+              ]
+            ],
+            "source_rectangle": {
+              "width": 40,
+              "height": 15,
+              "x": 0,
+              "y": 16
+            },
+            "flip_mode": 0,
+            "colors_serialized_four_bytes_per_vertex": [
+              "60607f70",
+              "60607f70",
+              "60607f70",
+              "60607f70"
+            ],
+            "blend_bytes": [
+              1,
+              0,
+              2,
+              1
+            ],
+            "texture_reference": "menu    buttonto",
+            "draw": 1195,
+            "material": "atest 1 func 5 ref 0 blend 1 5/2 op 1 tss0 c5(2,1) a5(2,1) tss1 c1 tex 64x64 fmt 827611204 filt 1/2 up 1",
+            "vertex_colors": [
+              "a9616180",
+              "a9616180",
+              "a9616180",
+              "a9616180"
+            ],
+            "vertex_origin": [
+              1214.5,
+              129.5
+            ]
+          },
+          {
+            "part": 2,
+            "positions": [
+              [
+                7,
+                3
+              ],
+              [
+                16,
+                3
+              ],
+              [
+                7,
+                14
+              ],
+              [
+                16,
+                14
+              ]
+            ],
+            "source_rectangle": {
+              "width": 9,
+              "height": 11,
+              "x": 88,
+              "y": 52
+            },
+            "flip_mode": 0,
+            "colors_serialized_four_bytes_per_vertex": [
+              "7f7f7f20",
+              "7f7f7f20",
+              "7f7f7f20",
+              "7f7f7f20"
+            ],
+            "blend_bytes": [
+              1,
+              2,
+              0,
+              1
+            ],
+            "texture_reference": "font    font",
+            "draw": 1196,
+            "material": "atest 1 func 5 ref 0 blend 1 5/2 op 3 tss0 c5(2,1) a5(2,1) tss1 c1 tex 256x256 fmt 861165636 filt 1/2 up 1",
+            "vertex_colors": [
+              "31808080",
+              "31808080",
+              "31808080",
+              "31808080"
+            ],
+            "vertex_origin": [
+              1173.5,
+              132.5
+            ]
+          },
+          {
+            "part": 3,
+            "positions": [
+              [
+                16,
+                5
+              ],
+              [
+                25,
+                5
+              ],
+              [
+                16,
+                14
+              ],
+              [
+                25,
+                14
+              ]
+            ],
+            "source_rectangle": {
+              "width": 9,
+              "height": 9,
+              "x": 89,
+              "y": 67
+            },
+            "flip_mode": 0,
+            "colors_serialized_four_bytes_per_vertex": [
+              "7f7f7f20",
+              "7f7f7f20",
+              "7f7f7f20",
+              "7f7f7f20"
+            ],
+            "blend_bytes": [
+              1,
+              2,
+              0,
+              1
+            ],
+            "texture_reference": "font    font",
+            "draw": 1197,
+            "material": "atest 1 func 5 ref 0 blend 1 5/2 op 3 tss0 c5(2,1) a5(2,1) tss1 c1 tex 256x256 fmt 861165636 filt 1/2 up 1",
+            "vertex_colors": [
+              "31808080",
+              "31808080",
+              "31808080",
+              "31808080"
+            ],
+            "vertex_origin": [
+              1182.5,
+              134.5
+            ]
+          },
+          {
+            "part": 4,
+            "positions": [
+              [
+                25,
+                5
+              ],
+              [
+                34,
+                5
+              ],
+              [
+                25,
+                14
+              ],
+              [
+                34,
+                14
+              ]
+            ],
+            "source_rectangle": {
+              "width": 9,
+              "height": 9,
+              "x": 106,
+              "y": 80
+            },
+            "flip_mode": 0,
+            "colors_serialized_four_bytes_per_vertex": [
+              "7f7f7f20",
+              "7f7f7f20",
+              "7f7f7f20",
+              "7f7f7f20"
+            ],
+            "blend_bytes": [
+              1,
+              2,
+              0,
+              1
+            ],
+            "texture_reference": "font    font",
+            "draw": 1198,
+            "material": "atest 1 func 5 ref 0 blend 1 5/2 op 3 tss0 c5(2,1) a5(2,1) tss1 c1 tex 256x256 fmt 861165636 filt 1/2 up 1",
+            "vertex_colors": [
+              "31808080",
+              "31808080",
+              "31808080",
+              "31808080"
+            ],
+            "vertex_origin": [
+              1191.5,
+              134.5
+            ]
+          },
+          {
+            "part": 5,
+            "positions": [
+              [
+                5,
+                1
+              ],
+              [
+                14,
+                1
+              ],
+              [
+                5,
+                12
+              ],
+              [
+                14,
+                12
+              ]
+            ],
+            "source_rectangle": {
+              "width": 9,
+              "height": 11,
+              "x": 88,
+              "y": 52
+            },
+            "flip_mode": 0,
+            "colors_serialized_four_bytes_per_vertex": [
+              "7f7f7f7f",
+              "7f7f7f7f",
+              "7f7f7f7f",
+              "7f7f7f7f"
+            ],
+            "blend_bytes": [
+              1,
+              0,
+              2,
+              1
+            ],
+            "texture_reference": "font    font",
+            "draw": 1199,
+            "material": "atest 1 func 5 ref 0 blend 1 5/2 op 1 tss0 c5(2,1) a5(2,1) tss1 c1 tex 256x256 fmt 861165636 filt 1/2 up 1",
+            "vertex_colors": [
+              "c0808080",
+              "c0808080",
+              "c0808080",
+              "c0808080"
+            ],
+            "vertex_origin": [
+              1171.5,
+              130.5
+            ]
+          },
+          {
+            "part": 6,
+            "positions": [
+              [
+                14,
+                3
+              ],
+              [
+                23,
+                3
+              ],
+              [
+                14,
+                12
+              ],
+              [
+                23,
+                12
+              ]
+            ],
+            "source_rectangle": {
+              "width": 9,
+              "height": 9,
+              "x": 89,
+              "y": 67
+            },
+            "flip_mode": 0,
+            "colors_serialized_four_bytes_per_vertex": [
+              "7f7f7f7f",
+              "7f7f7f7f",
+              "7f7f7f7f",
+              "7f7f7f7f"
+            ],
+            "blend_bytes": [
+              1,
+              0,
+              2,
+              1
+            ],
+            "texture_reference": "font    font",
+            "draw": 1200,
+            "material": "atest 1 func 5 ref 0 blend 1 5/2 op 1 tss0 c5(2,1) a5(2,1) tss1 c1 tex 256x256 fmt 861165636 filt 1/2 up 1",
+            "vertex_colors": [
+              "c0808080",
+              "c0808080",
+              "c0808080",
+              "c0808080"
+            ],
+            "vertex_origin": [
+              1180.5,
+              132.5
+            ]
+          },
+          {
+            "part": 7,
+            "positions": [
+              [
+                23,
+                3
+              ],
+              [
+                32,
+                3
+              ],
+              [
+                23,
+                12
+              ],
+              [
+                32,
+                12
+              ]
+            ],
+            "source_rectangle": {
+              "width": 9,
+              "height": 9,
+              "x": 106,
+              "y": 80
+            },
+            "flip_mode": 0,
+            "colors_serialized_four_bytes_per_vertex": [
+              "7f7f7f7f",
+              "7f7f7f7f",
+              "7f7f7f7f",
+              "7f7f7f7f"
+            ],
+            "blend_bytes": [
+              1,
+              0,
+              2,
+              1
+            ],
+            "texture_reference": "font    font",
+            "draw": 1201,
+            "material": "atest 1 func 5 ref 0 blend 1 5/2 op 1 tss0 c5(2,1) a5(2,1) tss1 c1 tex 256x256 fmt 861165636 filt 1/2 up 1",
+            "vertex_colors": [
+              "c0808080",
+              "c0808080",
+              "c0808080",
+              "c0808080"
+            ],
+            "vertex_origin": [
+              1189.5,
+              132.5
+            ]
+          }
+        ]
+      },
+      {
+        "role": "No",
+        "group": "menu    windowps",
+        "frame": 69,
+        "parts": [
+          {
+            "part": 0,
+            "positions": [
+              [
+                0,
+                0
+              ],
+              [
+                48,
+                0
+              ],
+              [
+                0,
+                15
+              ],
+              [
+                48,
+                15
+              ]
+            ],
+            "source_rectangle": {
+              "width": 48,
+              "height": 15,
+              "x": 16,
+              "y": 0
+            },
+            "flip_mode": 0,
+            "colors_serialized_four_bytes_per_vertex": [
+              "60607f70",
+              "60607f70",
+              "60607f70",
+              "60607f70"
+            ],
+            "blend_bytes": [
+              1,
+              0,
+              2,
+              1
+            ],
+            "texture_reference": "menu    buttonto",
+            "draw": 1202,
+            "material": "atest 1 func 5 ref 0 blend 1 5/2 op 1 tss0 c5(2,1) a5(2,1) tss1 c1 tex 64x64 fmt 827611204 filt 1/2 up 1",
+            "vertex_colors": [
+              "a9613c20",
+              "a9613c20",
+              "a9613c20",
+              "a9613c20"
+            ],
+            "vertex_origin": [
+              1165.5,
+              144.5
+            ]
+          },
+          {
+            "part": 1,
+            "positions": [
+              [
+                48,
+                0
+              ],
+              [
+                88,
+                0
+              ],
+              [
+                48,
+                15
+              ],
+              [
+                88,
+                15
+              ]
+            ],
+            "source_rectangle": {
+              "width": 40,
+              "height": 15,
+              "x": 0,
+              "y": 16
+            },
+            "flip_mode": 0,
+            "colors_serialized_four_bytes_per_vertex": [
+              "60607f70",
+              "60607f70",
+              "60607f70",
+              "60607f70"
+            ],
+            "blend_bytes": [
+              1,
+              0,
+              2,
+              1
+            ],
+            "texture_reference": "menu    buttonto",
+            "draw": 1203,
+            "material": "atest 1 func 5 ref 0 blend 1 5/2 op 1 tss0 c5(2,1) a5(2,1) tss1 c1 tex 64x64 fmt 827611204 filt 1/2 up 1",
+            "vertex_colors": [
+              "a9613c20",
+              "a9613c20",
+              "a9613c20",
+              "a9613c20"
+            ],
+            "vertex_origin": [
+              1213.5,
+              144.5
+            ]
+          },
+          {
+            "part": 2,
+            "positions": [
+              [
+                7,
+                3
+              ],
+              [
+                16,
+                3
+              ],
+              [
+                7,
+                14
+              ],
+              [
+                16,
+                14
+              ]
+            ],
+            "source_rectangle": {
+              "width": 9,
+              "height": 11,
+              "x": 91,
+              "y": 39
+            },
+            "flip_mode": 0,
+            "colors_serialized_four_bytes_per_vertex": [
+              "7f7f7f20",
+              "7f7f7f20",
+              "7f7f7f20",
+              "7f7f7f20"
+            ],
+            "blend_bytes": [
+              1,
+              2,
+              0,
+              1
+            ],
+            "texture_reference": "font    font",
+            "draw": 1204,
+            "material": "atest 1 func 5 ref 0 blend 1 5/2 op 3 tss0 c5(2,1) a5(2,1) tss1 c1 tex 256x256 fmt 861165636 filt 1/2 up 1",
+            "vertex_colors": [
+              "31805020",
+              "31805020",
+              "31805020",
+              "31805020"
+            ],
+            "vertex_origin": [
+              1172.5,
+              147.5
+            ]
+          },
+          {
+            "part": 3,
+            "positions": [
+              [
+                16,
+                5
+              ],
+              [
+                25,
+                5
+              ],
+              [
+                16,
+                14
+              ],
+              [
+                25,
+                14
+              ]
+            ],
+            "source_rectangle": {
+              "width": 9,
+              "height": 9,
+              "x": 66,
+              "y": 80
+            },
+            "flip_mode": 0,
+            "colors_serialized_four_bytes_per_vertex": [
+              "7f7f7f20",
+              "7f7f7f20",
+              "7f7f7f20",
+              "7f7f7f20"
+            ],
+            "blend_bytes": [
+              1,
+              2,
+              0,
+              1
+            ],
+            "texture_reference": "font    font",
+            "draw": 1205,
+            "material": "atest 1 func 5 ref 0 blend 1 5/2 op 3 tss0 c5(2,1) a5(2,1) tss1 c1 tex 256x256 fmt 861165636 filt 1/2 up 1",
+            "vertex_colors": [
+              "31805020",
+              "31805020",
+              "31805020",
+              "31805020"
+            ],
+            "vertex_origin": [
+              1181.5,
+              149.5
+            ]
+          },
+          {
+            "part": 4,
+            "positions": [
+              [
+                5,
+                1
+              ],
+              [
+                14,
+                1
+              ],
+              [
+                5,
+                12
+              ],
+              [
+                14,
+                12
+              ]
+            ],
+            "source_rectangle": {
+              "width": 9,
+              "height": 11,
+              "x": 91,
+              "y": 39
+            },
+            "flip_mode": 0,
+            "colors_serialized_four_bytes_per_vertex": [
+              "7f7f7f7f",
+              "7f7f7f7f",
+              "7f7f7f7f",
+              "7f7f7f7f"
+            ],
+            "blend_bytes": [
+              1,
+              0,
+              2,
+              1
+            ],
+            "texture_reference": "font    font",
+            "draw": 1206,
+            "material": "atest 1 func 5 ref 0 blend 1 5/2 op 1 tss0 c5(2,1) a5(2,1) tss1 c1 tex 256x256 fmt 861165636 filt 1/2 up 1",
+            "vertex_colors": [
+              "c0805020",
+              "c0805020",
+              "c0805020",
+              "c0805020"
+            ],
+            "vertex_origin": [
+              1170.5,
+              145.5
+            ]
+          },
+          {
+            "part": 5,
+            "positions": [
+              [
+                14,
+                3
+              ],
+              [
+                23,
+                3
+              ],
+              [
+                14,
+                12
+              ],
+              [
+                23,
+                12
+              ]
+            ],
+            "source_rectangle": {
+              "width": 9,
+              "height": 9,
+              "x": 66,
+              "y": 80
+            },
+            "flip_mode": 0,
+            "colors_serialized_four_bytes_per_vertex": [
+              "7f7f7f7f",
+              "7f7f7f7f",
+              "7f7f7f7f",
+              "7f7f7f7f"
+            ],
+            "blend_bytes": [
+              1,
+              0,
+              2,
+              1
+            ],
+            "texture_reference": "font    font",
+            "draw": 1207,
+            "material": "atest 1 func 5 ref 0 blend 1 5/2 op 1 tss0 c5(2,1) a5(2,1) tss1 c1 tex 256x256 fmt 861165636 filt 1/2 up 1",
+            "vertex_colors": [
+              "c0805020",
+              "c0805020",
+              "c0805020",
+              "c0805020"
+            ],
+            "vertex_origin": [
+              1179.5,
+              147.5
+            ]
+          }
+        ]
+      },
+      {
+        "role": "Commands",
+        "group": "menu    comwin",
+        "frame": 16,
+        "parts": [
+          {
+            "part": 0,
+            "positions": [
+              [
+                27,
+                0
+              ],
+              [
+                84,
+                0
+              ],
+              [
+                27,
+                4
+              ],
+              [
+                84,
+                4
+              ]
+            ],
+            "source_rectangle": {
+              "width": 57,
+              "height": 4,
+              "x": 0,
+              "y": 1
+            },
+            "flip_mode": 0,
+            "colors_serialized_four_bytes_per_vertex": [
+              "7f7f7f40",
+              "7f7f7f40",
+              "7f7f7f40",
+              "7f7f7f40"
+            ],
+            "blend_bytes": [
+              1,
+              2,
+              0,
+              1
+            ],
+            "texture_reference": "menu    hfr1",
+            "draw": 1208,
+            "material": "atest 1 func 5 ref 0 blend 1 5/2 op 3 tss0 c5(2,1) a5(2,1) tss1 c1 tex 32x32 fmt 827611204 filt 1/2 up 1",
+            "vertex_colors": [
+              "61808080",
+              "61808080",
+              "61808080",
+              "61808080"
+            ],
+            "vertex_origin": [
+              1178.5,
+              123.5
+            ]
+          },
+          {
+            "part": 1,
+            "positions": [
+              [
+                19,
+                0
+              ],
+              [
+                27,
+                0
+              ],
+              [
+                19,
+                4
+              ],
+              [
+                27,
+                4
+              ]
+            ],
+            "source_rectangle": {
+              "width": 8,
+              "height": 4,
+              "x": 24,
+              "y": 1
+            },
+            "flip_mode": 0,
+            "colors_serialized_four_bytes_per_vertex": [
+              "7f7f7f00",
+              "7f7f7f40",
+              "7f7f7f00",
+              "7f7f7f40"
+            ],
+            "blend_bytes": [
+              1,
+              2,
+              0,
+              1
+            ],
+            "texture_reference": "menu    hfr1",
+            "draw": 1209,
+            "material": "atest 1 func 5 ref 0 blend 1 5/2 op 3 tss0 c5(2,1) a5(2,1) tss1 c1 tex 32x32 fmt 827611204 filt 1/2 up 1",
+            "vertex_colors": [
+              "00808080",
+              "61808080",
+              "00808080",
+              "61808080"
+            ],
+            "vertex_origin": [
+              1170.5,
+              123.5
+            ]
+          },
+          {
+            "part": 2,
+            "positions": [
+              [
+                84,
+                0
+              ],
+              [
+                92,
+                0
+              ],
+              [
+                84,
+                4
+              ],
+              [
+                92,
+                4
+              ]
+            ],
+            "source_rectangle": {
+              "width": 8,
+              "height": 4,
+              "x": 0,
+              "y": 1
+            },
+            "flip_mode": 0,
+            "colors_serialized_four_bytes_per_vertex": [
+              "7f7f7f40",
+              "7f7f7f00",
+              "7f7f7f40",
+              "7f7f7f00"
+            ],
+            "blend_bytes": [
+              1,
+              2,
+              0,
+              1
+            ],
+            "texture_reference": "menu    hfr1",
+            "draw": 1210,
+            "material": "atest 1 func 5 ref 0 blend 1 5/2 op 3 tss0 c5(2,1) a5(2,1) tss1 c1 tex 32x32 fmt 827611204 filt 1/2 up 1",
+            "vertex_colors": [
+              "61808080",
+              "00808080",
+              "61808080",
+              "00808080"
+            ],
+            "vertex_origin": [
+              1235.5,
+              123.5
+            ]
+          },
+          {
+            "part": 3,
+            "positions": [
+              [
+                26,
+                -3
+              ],
+              [
+                34,
+                -3
+              ],
+              [
+                26,
+                6
+              ],
+              [
+                34,
+                6
+              ]
+            ],
+            "source_rectangle": {
+              "width": 8,
+              "height": 9,
+              "x": 24,
+              "y": 161
+            },
+            "flip_mode": 0,
+            "colors_serialized_four_bytes_per_vertex": [
+              "7f7f7f7f",
+              "7f7f7f7f",
+              "7f7f7f7f",
+              "7f7f7f7f"
+            ],
+            "blend_bytes": [
+              1,
+              0,
+              1,
+              1
+            ],
+            "texture_reference": "menu    menu2fon",
+            "draw": 1211,
+            "material": "atest 1 func 5 ref 0 blend 1 5/6 op 1 tss0 c5(2,1) a5(2,1) tss1 c1 tex 256x256 fmt 861165636 filt 1/2 up 1",
+            "vertex_colors": [
+              "c0808080",
+              "c0808080",
+              "c0808080",
+              "c0808080"
+            ],
+            "vertex_origin": [
+              1177.5,
+              120.5
+            ]
+          },
+          {
+            "part": 4,
+            "positions": [
+              [
+                34,
+                -1
+              ],
+              [
+                41,
+                -1
+              ],
+              [
+                34,
+                6
+              ],
+              [
+                41,
+                6
+              ]
+            ],
+            "source_rectangle": {
+              "width": 7,
+              "height": 7,
+              "x": 146,
+              "y": 175
+            },
+            "flip_mode": 0,
+            "colors_serialized_four_bytes_per_vertex": [
+              "7f7f7f7f",
+              "7f7f7f7f",
+              "7f7f7f7f",
+              "7f7f7f7f"
+            ],
+            "blend_bytes": [
+              1,
+              0,
+              1,
+              1
+            ],
+            "texture_reference": "menu    menu2fon",
+            "draw": 1212,
+            "material": "atest 1 func 5 ref 0 blend 1 5/6 op 1 tss0 c5(2,1) a5(2,1) tss1 c1 tex 256x256 fmt 861165636 filt 1/2 up 1",
+            "vertex_colors": [
+              "c0808080",
+              "c0808080",
+              "c0808080",
+              "c0808080"
+            ],
+            "vertex_origin": [
+              1185.5,
+              122.5
+            ]
+          },
+          {
+            "part": 5,
+            "positions": [
+              [
+                41,
+                -1
+              ],
+              [
+                51,
+                -1
+              ],
+              [
+                41,
+                6
+              ],
+              [
+                51,
+                6
+              ]
+            ],
+            "source_rectangle": {
+              "width": 10,
+              "height": 7,
+              "x": 123,
+              "y": 175
+            },
+            "flip_mode": 0,
+            "colors_serialized_four_bytes_per_vertex": [
+              "7f7f7f7f",
+              "7f7f7f7f",
+              "7f7f7f7f",
+              "7f7f7f7f"
+            ],
+            "blend_bytes": [
+              1,
+              0,
+              1,
+              1
+            ],
+            "texture_reference": "menu    menu2fon",
+            "draw": 1213,
+            "material": "atest 1 func 5 ref 0 blend 1 5/6 op 1 tss0 c5(2,1) a5(2,1) tss1 c1 tex 256x256 fmt 861165636 filt 1/2 up 1",
+            "vertex_colors": [
+              "c0808080",
+              "c0808080",
+              "c0808080",
+              "c0808080"
+            ],
+            "vertex_origin": [
+              1192.5,
+              122.5
+            ]
+          },
+          {
+            "part": 6,
+            "positions": [
+              [
+                51,
+                -1
+              ],
+              [
+                61,
+                -1
+              ],
+              [
+                51,
+                6
+              ],
+              [
+                61,
+                6
+              ]
+            ],
+            "source_rectangle": {
+              "width": 10,
+              "height": 7,
+              "x": 123,
+              "y": 175
+            },
+            "flip_mode": 0,
+            "colors_serialized_four_bytes_per_vertex": [
+              "7f7f7f7f",
+              "7f7f7f7f",
+              "7f7f7f7f",
+              "7f7f7f7f"
+            ],
+            "blend_bytes": [
+              1,
+              0,
+              1,
+              1
+            ],
+            "texture_reference": "menu    menu2fon",
+            "draw": 1214,
+            "material": "atest 1 func 5 ref 0 blend 1 5/6 op 1 tss0 c5(2,1) a5(2,1) tss1 c1 tex 256x256 fmt 861165636 filt 1/2 up 1",
+            "vertex_colors": [
+              "c0808080",
+              "c0808080",
+              "c0808080",
+              "c0808080"
+            ],
+            "vertex_origin": [
+              1202.5,
+              122.5
+            ]
+          },
+          {
+            "part": 7,
+            "positions": [
+              [
+                61,
+                -1
+              ],
+              [
+                67,
+                -1
+              ],
+              [
+                61,
+                6
+              ],
+              [
+                67,
+                6
+              ]
+            ],
+            "source_rectangle": {
+              "width": 6,
+              "height": 7,
+              "x": 23,
+              "y": 175
+            },
+            "flip_mode": 0,
+            "colors_serialized_four_bytes_per_vertex": [
+              "7f7f7f7f",
+              "7f7f7f7f",
+              "7f7f7f7f",
+              "7f7f7f7f"
+            ],
+            "blend_bytes": [
+              1,
+              0,
+              1,
+              1
+            ],
+            "texture_reference": "menu    menu2fon",
+            "draw": 1215,
+            "material": "atest 1 func 5 ref 0 blend 1 5/6 op 1 tss0 c5(2,1) a5(2,1) tss1 c1 tex 256x256 fmt 861165636 filt 1/2 up 1",
+            "vertex_colors": [
+              "c0808080",
+              "c0808080",
+              "c0808080",
+              "c0808080"
+            ],
+            "vertex_origin": [
+              1212.5,
+              122.5
+            ]
+          },
+          {
+            "part": 8,
+            "positions": [
+              [
+                67,
+                -1
+              ],
+              [
+                74,
+                -1
+              ],
+              [
+                67,
+                6
+              ],
+              [
+                74,
+                6
+              ]
+            ],
+            "source_rectangle": {
+              "width": 7,
+              "height": 7,
+              "x": 136,
+              "y": 175
+            },
+            "flip_mode": 0,
+            "colors_serialized_four_bytes_per_vertex": [
+              "7f7f7f7f",
+              "7f7f7f7f",
+              "7f7f7f7f",
+              "7f7f7f7f"
+            ],
+            "blend_bytes": [
+              1,
+              0,
+              1,
+              1
+            ],
+            "texture_reference": "menu    menu2fon",
+            "draw": 1216,
+            "material": "atest 1 func 5 ref 0 blend 1 5/6 op 1 tss0 c5(2,1) a5(2,1) tss1 c1 tex 256x256 fmt 861165636 filt 1/2 up 1",
+            "vertex_colors": [
+              "c0808080",
+              "c0808080",
+              "c0808080",
+              "c0808080"
+            ],
+            "vertex_origin": [
+              1218.5,
+              122.5
+            ]
+          },
+          {
+            "part": 9,
+            "positions": [
+              [
+                74,
+                -3
+              ],
+              [
+                80,
+                -3
+              ],
+              [
+                74,
+                6
+              ],
+              [
+                80,
+                6
+              ]
+            ],
+            "source_rectangle": {
+              "width": 6,
+              "height": 9,
+              "x": 50,
+              "y": 173
+            },
+            "flip_mode": 0,
+            "colors_serialized_four_bytes_per_vertex": [
+              "7f7f7f7f",
+              "7f7f7f7f",
+              "7f7f7f7f",
+              "7f7f7f7f"
+            ],
+            "blend_bytes": [
+              1,
+              0,
+              1,
+              1
+            ],
+            "texture_reference": "menu    menu2fon",
+            "draw": 1217,
+            "material": "atest 1 func 5 ref 0 blend 1 5/6 op 1 tss0 c5(2,1) a5(2,1) tss1 c1 tex 256x256 fmt 861165636 filt 1/2 up 1",
+            "vertex_colors": [
+              "c0808080",
+              "c0808080",
+              "c0808080",
+              "c0808080"
+            ],
+            "vertex_origin": [
+              1225.5,
+              120.5
+            ]
+          },
+          {
+            "part": 10,
+            "positions": [
+              [
+                79,
+                -1
+              ],
+              [
+                85,
+                -1
+              ],
+              [
+                79,
+                6
+              ],
+              [
+                85,
+                6
+              ]
+            ],
+            "source_rectangle": {
+              "width": 6,
+              "height": 7,
+              "x": 181,
+              "y": 175
+            },
+            "flip_mode": 0,
+            "colors_serialized_four_bytes_per_vertex": [
+              "7f7f7f7f",
+              "7f7f7f7f",
+              "7f7f7f7f",
+              "7f7f7f7f"
+            ],
+            "blend_bytes": [
+              1,
+              0,
+              1,
+              1
+            ],
+            "texture_reference": "menu    menu2fon",
+            "draw": 1218,
+            "material": "atest 1 func 5 ref 0 blend 1 5/6 op 1 tss0 c5(2,1) a5(2,1) tss1 c1 tex 256x256 fmt 861165636 filt 1/2 up 1",
+            "vertex_colors": [
+              "c0808080",
+              "c0808080",
+              "c0808080",
+              "c0808080"
+            ],
+            "vertex_origin": [
+              1230.5,
+              122.5
+            ]
+          }
+        ]
+      }
+    ],
+    "sampling": "Use docs/catalogue-caption-icon-sampling.json for authored component addressing. The procedural fill and borders use docs/catalogue-body-sampler.json. Each part below includes the witnessed filter, blend, alpha test and modulated vertex colors."
+  },
+  "binding": "Use authored +:Sort only for confirmed Standard Num+ binding. For Compact2/F or remaps, retain the actual configured hint. This is a native compatibility choice. Original remapped hint behavior remains unknown.",
+  "acceptance": "Require exact layer order, row roles, presence, and focus. Compare all anchors and row spacing within one logical pixel at matched 1280x720 settings. Compare theme only in sealed theme 0/file 14 trials. Native paired acceptance remains open.",
+  "captures": [
+    {
+      "case": "manual-destination",
+      "directory": "artifacts/catalogue-phase-trial-01/reference-self-cure/manual-destination",
+      "sha256": {
+        "draws.txt": "aeb112e223ca005933c72ce6e91b061ba04bacab0a5fa8542d794caf917ab035",
+        "before.png": "50305499f23d76f3ecb7a553a19f1b75345b85b908cccec53c00be81808a4bca",
+        "after.png": "a86e6a01f7e39876d5c5e917e3f9f48accc338845714b6af2bd45c7a7b78aa27",
+        "observation.json": "692cd61043e0b61a75b97fb8152f9198d0ee5499ad55f31ed9b3837e725881a5"
+      },
+      "theme": "0/file 14",
+      "list_origin": [
+        15.5,
+        351.5
+      ],
+      "list_draws": [
+        1185,
+        1222
+      ],
+      "counter_draws": [
+        1109,
+        1131
+      ]
+    },
+    {
+      "case": "auto-confirmation",
+      "directory": "artifacts/catalogue-phase-trial-01/reference-self-cure/auto-confirmation",
+      "sha256": {
+        "draws.txt": "94518a482ca5b9d2406c9923fa8b6828ca0e686f58b5c3976b21222bf87f6955",
+        "before.png": "c086554a137e2a5379ecca45a8d06fde1d077cd15fd2382c06b7f9981df9d9f5",
+        "after.png": "ab8ef5f06b1e80799d9cd13f03ff3d4c1a95b09e7c1fd6e6599707b597015160",
+        "observation.json": "0f8b21da92217658365cfb2e8144fef9050b3ba711e1c143ba91f5d6c0a9ebca"
+      },
+      "theme": "0/file 14",
+      "list_origin": [
+        15.5,
+        351.5
+      ],
+      "list_draws": [
+        1070,
+        1106
+      ],
+      "counter_draws": [
+        1107,
+        1129
+      ],
+      "confirmation_draws": [
+        1183,
+        1219
+      ]
+    },
+    {
+      "case": "manual-source",
+      "directory": "artifacts/catalogue-phase-trial-01/reference-self-cure/manual-source",
+      "sha256": {
+        "draws.txt": "3b1c48d4610e3b09a9a32f4b87e319325518d1375990858ac3e2fa510af50ef7",
+        "before.png": "96e21338eec667258ea075250962681c7f6d068007ee3abc150e64f42d301a13",
+        "after.png": "2605643df923828272970828125199733ff1d8e66568d83d14ef07fdacbd5be5",
+        "observation.json": "b9c003e79f04e28c005c24d60f1fec12ac6a363813d63d309fb0c1f6027545e2"
+      },
+      "theme": "0/file 14",
+      "list_origin": [
+        15.5,
+        351.5
+      ],
+      "list_draws": [
+        1177,
+        1214
+      ],
+      "counter_draws": [
+        1101,
+        1123
+      ]
+    },
+    {
+      "case": "retained-traits",
+      "directory": "artifacts/catalogue-phase-trial-01/reference-self-cure/retained-traits",
+      "sha256": {
+        "draws.txt": "0c12ac2393d61f756ea26b6609c6fed5c70e799225f328b61e215bee84439b87",
+        "before.png": "1e9aa7b3e4126f86c55b391ed14fb31da5e3889d05559c9135ddc1fe8ba3329d",
+        "after.png": "98907efc13a22ac87d7fe072c120e2a1d09245b517e2ca817d8e7ffa3d17bbdd",
+        "observation.json": "375ac932cc96a720aa93e26a9b960c604b57ff5366b86247916dd5739264c03d"
+      },
+      "theme": "0/file 14",
+      "list_origin": [
+        15.5,
+        367.5
+      ],
+      "list_draws": [
+        1238,
+        1276
+      ],
+      "counter_draws": null
+    },
+    {
+      "case": "mighty-art",
+      "directory": "artifacts/ability-art-witness/reference-war/mighty-art",
+      "sha256": {
+        "draws.txt": "27e8273deb6fb7910b125d7f88d44b6d6f22daea74fbf63d6b9a9050c2bba0da",
+        "before.png": "9666d4734267302212d8cda4bd00de797462f5732a10f7451727f0d2e5c64ec1",
+        "after.png": "d761646fd0a36943d01495b0c2a21c31a8d6cea74f941fcc4aea1508721f19e4",
+        "observation.json": "d214b0571a5908f3fe3ca5edb9b75f7b4bdf52a137c433e02ea22a1356b0eea0"
+      },
+      "theme": "unqualified for theme comparison",
+      "list_origin": [
+        15.5,
+        503.5
+      ],
+      "list_draws": [
+        764,
+        800
+      ],
+      "counter_draws": [
+        801,
+        815
+      ],
+      "attribution_limit": "Draw 799 establishes origin and one quad. Observer-supplied command 16 does not identify the selected icon. Resolve metadata and frame via kuluu-next-zdd.29.52."
+    },
+    {
+      "case": "art-list",
+      "directory": "artifacts/magic-sort-29-30/reference-self-cure/art-list",
+      "sha256": {
+        "draws.txt": "dc76020f68400d1f68e524dbeff17d9f87253b8736fd7726a01c145a23d24076",
+        "before.png": "fd54bc9489c414a7821a6639564c64d13692910095795fbad9122f41a80dd871",
+        "after.png": "a05abfd5bf1103b429b4aeed9f38401833647e6b1407c5f24c67ead88af47919",
+        "observation.json": "84fdfe71f34925c9a0f9e8b1dbacb1adb74d53b1f36783d1834daaa1507c5d7d"
+      },
+      "theme": "unqualified for theme comparison",
+      "list_origin": [
+        15.5,
+        431.5
+      ],
+      "list_draws": [
+        1083,
+        1120
+      ],
+      "counter_draws": [
+        1121,
+        1143
+      ]
+    }
+  ],
+  "body_contract": "Reuse docs/catalogue-body-bank-observations.json procedural fill, selected-theme resolver, UVs, vertex modulation and border templates. Tall list uses eight pieces. Counter and confirmation use six because height is 42. Follow docs/catalogue-phase-body-observations.json for focus-dependent fill style."
+}

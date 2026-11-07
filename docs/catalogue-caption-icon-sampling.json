@@ -19,7 +19,7 @@
   "options_rows": "Magic Auto frame 144 has ten matched parts. Magic and Ability Manual frame 145 each have fourteen. All 38 draws use the same wrapper and filters.",
   "icons": {
     "Cure86": "The selected Cure row emits two full-UV 16-pixel quads, draws 1108 and 1109. Both show the reported filters and the explicit wrap path.",
-    "Mighty593": "The option selects the authored two-part frame. The selected Mighty row shows one matching component draw, 799, with the reported sampler. The log does not verify emission or filtering of both authored parts.",
+    "Mighty_row": "Draw 799 verifies one component and its sampler. The observer supplied command 16. The selected row metadata and authored frame attribution await kuluu-next-zdd.29.52.",
     "MartialArts42": "The authored one-part frame uses the original unit-scale icon component path. Both axes wrap on dispatch. The sampled positive trait draw 1275 is Magic Def. Bonus. The filter pair for Martial Arts itself is inferred from the shared path and inherited list state."
   },
   "design": "Prepare qualified components with whole-source texture coordinates and an explicit sampler. Keep inherited filter state and per-frame emission coverage distinguishable.",
