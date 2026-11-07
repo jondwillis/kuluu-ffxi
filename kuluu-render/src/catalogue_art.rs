@@ -111,6 +111,8 @@ pub enum CatalogueKind {
 pub enum CatalogueBody {
     MagicCategories,
     AbilityCategories,
+    ContextMagicCategories,
+    ContextAbilityCategories,
     MagicOptions,
     AbilityOptions,
     List,
@@ -152,6 +154,8 @@ impl CatalogueBody {
             match self {
                 Self::MagicCategories => 138.0,
                 Self::AbilityCategories => 106.0,
+                Self::ContextMagicCategories => 120.0,
+                Self::ContextAbilityCategories => 90.0,
                 Self::MagicOptions => 58.0,
                 Self::AbilityOptions | Self::Counter | Self::Confirmation => 42.0,
                 Self::List => 200.0,
@@ -164,6 +168,8 @@ impl CatalogueBody {
         match self {
             Self::MagicCategories => ("menu    comwin", 7),
             Self::AbilityCategories => ("menu    comwin", 5),
+            Self::ContextMagicCategories => ("menu    frames", 96),
+            Self::ContextAbilityCategories => ("menu    comwin", 4),
             Self::MagicOptions => ("menu    windowps", 462),
             Self::AbilityOptions => ("menu    windowps", 463),
             Self::List | Self::Counter => ("menu    win00", 0),
@@ -311,6 +317,58 @@ impl CatalogueChatStatus {
         }
     }
 }
+/// Authored captions for the seven-row Magic and five-row Abilities context panes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum CatalogueContextCaption {
+    WhiteMagic,
+    BlackMagic,
+    Songs,
+    Ninjutsu,
+    Summoning,
+    BlueMagic,
+    Geomancy,
+    JobAbilities,
+    WeaponSkills,
+    RangedAttack,
+    Mount,
+    PetCommand,
+}
+impl CatalogueContextCaption {
+    fn binding(self) -> FrameKey {
+        let caption = match self {
+            Self::WhiteMagic => CatalogueCaption::WhiteMagic,
+            Self::BlackMagic => CatalogueCaption::BlackMagic,
+            Self::Songs => CatalogueCaption::Songs,
+            Self::Ninjutsu => CatalogueCaption::Ninjutsu,
+            Self::Summoning => CatalogueCaption::Summoning,
+            Self::BlueMagic => CatalogueCaption::BlueMagic,
+            Self::Geomancy => CatalogueCaption::Geomancy,
+            Self::JobAbilities => CatalogueCaption::JobAbilities,
+            Self::WeaponSkills => CatalogueCaption::WeaponSkills,
+            Self::RangedAttack => CatalogueCaption::RangedAttack,
+            Self::Mount => CatalogueCaption::Mount,
+            Self::PetCommand => CatalogueCaption::PetCommand,
+        };
+        caption.binding()
+    }
+}
+const CONTEXT_MAGIC_CAPTIONS: [CatalogueContextCaption; 7] = [
+    CatalogueContextCaption::WhiteMagic,
+    CatalogueContextCaption::BlackMagic,
+    CatalogueContextCaption::Songs,
+    CatalogueContextCaption::Ninjutsu,
+    CatalogueContextCaption::Summoning,
+    CatalogueContextCaption::BlueMagic,
+    CatalogueContextCaption::Geomancy,
+];
+const CONTEXT_ABILITY_CAPTIONS: [CatalogueContextCaption; 5] = [
+    CatalogueContextCaption::JobAbilities,
+    CatalogueContextCaption::WeaponSkills,
+    CatalogueContextCaption::RangedAttack,
+    CatalogueContextCaption::Mount,
+    CatalogueContextCaption::PetCommand,
+];
+
 const CHAT_STATUSES: [CatalogueChatStatus; 3] = [
     CatalogueChatStatus::NoLinkshell1,
     CatalogueChatStatus::NoLinkshell2,
@@ -588,6 +646,8 @@ pub enum CatalogueArtKey {
     ChatCaption(CatalogueChatCaption),
     ChatTellIndicator,
     ChatStatus(CatalogueChatStatus),
+    ContextCaption(CatalogueContextCaption),
+    ContextAbilityOverlay,
     Glyph(CatalogueGlyph),
     OrdinaryGlyph(CatalogueOrdinaryFace, CatalogueOrdinaryGlyph),
     Icon(CatalogueIcon),
@@ -601,6 +661,8 @@ impl CatalogueArtKey {
             Self::ChatCaption(caption) => PublicationKey::ChatCaption(caption),
             Self::ChatTellIndicator => PublicationKey::ChatTellIndicator,
             Self::ChatStatus(status) => PublicationKey::ChatStatus(status),
+            Self::ContextCaption(caption) => PublicationKey::ContextCaption(caption),
+            Self::ContextAbilityOverlay => PublicationKey::ContextAbilityOverlay,
             Self::Glyph(glyph) => PublicationKey::Frame(glyph.binding()),
             Self::OrdinaryGlyph(face, glyph) => PublicationKey::OrdinaryGlyph(face, glyph),
             Self::Icon(icon) => {
@@ -641,6 +703,8 @@ enum PublicationKey {
     ChatCaption(CatalogueChatCaption),
     ChatTellIndicator,
     ChatStatus(CatalogueChatStatus),
+    ContextCaption(CatalogueContextCaption),
+    ContextAbilityOverlay,
     OrdinaryGlyph(CatalogueOrdinaryFace, CatalogueOrdinaryGlyph),
 }
 impl PublicationKey {
@@ -651,6 +715,8 @@ impl PublicationKey {
             Self::ChatCaption(caption) => caption.binding(),
             Self::ChatTellIndicator => ("menu    frames", 26),
             Self::ChatStatus(_) => ("font    font", 0),
+            Self::ContextCaption(caption) => caption.binding(),
+            Self::ContextAbilityOverlay => ("menu    comwin", 20),
             Self::OrdinaryGlyph(_, glyph) => (ORDINARY_TEXTURE, glyph.index()),
         }
     }
@@ -874,6 +940,17 @@ impl CatalogueArt {
         status: CatalogueChatStatus,
     ) -> Result<&PreparedCatalogueElement, CatalogueArtError> {
         self.frame(PublicationKey::ChatStatus(status))
+    }
+    /// Returns complete contextual caption parts; focus shifts and tint remain consumer-owned.
+    pub fn context_caption(
+        &self,
+        caption: CatalogueContextCaption,
+    ) -> Result<&PreparedCatalogueElement, CatalogueArtError> {
+        self.frame(PublicationKey::ContextCaption(caption))
+    }
+    /// Returns the complete overlay drawn after contextual Abilities captions.
+    pub fn context_ability_overlay(&self) -> Result<&PreparedCatalogueElement, CatalogueArtError> {
+        self.frame(PublicationKey::ContextAbilityOverlay)
     }
     /// Returns the authored offset and shape unchanged, with width-minus-one spacing.
     pub fn glyph(&self, character: char) -> Result<PreparedCatalogueGlyph<'_>, CatalogueArtError> {
@@ -1327,7 +1404,9 @@ impl<'a> Preparation<'a> {
         .to_vec();
         let authored_file = if matches!(
             body,
-            CatalogueBody::QuickCommands | CatalogueBody::ChatModes
+            CatalogueBody::QuickCommands
+                | CatalogueBody::ChatModes
+                | CatalogueBody::ContextMagicCategories
         ) {
             1
         } else {
@@ -1364,6 +1443,19 @@ impl<'a> Preparation<'a> {
                     expected: 15,
                     actual: authored.parts.len(),
                 });
+            }
+            let contextual_count = match body {
+                CatalogueBody::ContextMagicCategories => Some(15),
+                CatalogueBody::ContextAbilityCategories => Some(11),
+                _ => None,
+            };
+            if let Some(expected) = contextual_count {
+                if authored.parts.len() != expected {
+                    return Err(CatalogueArtError::ComponentCount {
+                        expected,
+                        actual: authored.parts.len(),
+                    });
+                }
             }
             Some(authored)
         };
@@ -1414,7 +1506,10 @@ impl<'a> Preparation<'a> {
         let mut complete = compose_framed_body(authored, fill, borders, images)?;
         if matches!(
             body,
-            CatalogueBody::QuickCommands | CatalogueBody::ChatModes
+            CatalogueBody::QuickCommands
+                | CatalogueBody::ChatModes
+                | CatalogueBody::ContextMagicCategories
+                | CatalogueBody::ContextAbilityCategories
         ) {
             for part in &mut complete.parts {
                 part.alpha_test = Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte);
@@ -1527,6 +1622,54 @@ impl<'a> Preparation<'a> {
         images: &mut Assets<Image>,
     ) -> FrameResult {
         let mut element = self.frame(39542, caption.binding(), atlas, root, images)?;
+        for part in &mut element.parts {
+            part.alpha_test = Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte);
+        }
+        Ok(element)
+    }
+    fn context_caption(
+        &mut self,
+        caption: CatalogueContextCaption,
+        atlas: &mut UiElementAtlas,
+        root: &UiElementDatRoot,
+        images: &mut Assets<Image>,
+    ) -> FrameResult {
+        let mut element = self.frame(39542, caption.binding(), atlas, root, images)?;
+        for part in &mut element.parts {
+            part.alpha_test = Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte);
+        }
+        Ok(element)
+    }
+    fn context_ability_overlay(
+        &mut self,
+        atlas: &mut UiElementAtlas,
+        root: &UiElementDatRoot,
+        images: &mut Assets<Image>,
+    ) -> FrameResult {
+        let theme = self.skin.as_ref().map_err(Clone::clone)?.0;
+        let context = PreparedUiBindingsContext {
+            element_file_id: Some(39542),
+            texture_sources: vec![PreparedUiTextureSource {
+                file_id: theme.file_id(),
+                name: "menu    hfr1".into(),
+            }],
+            sampling: PreparedUiSampling::RepeatNearestMagLinearMin,
+        };
+        // Recorded comwin banks have equivalent parts; this source choice does not identify the original physical bank.
+        let mut element = self.frame_with_bindings(
+            39542,
+            ("menu    comwin", 20),
+            atlas,
+            root,
+            images,
+            Some(&context),
+        )?;
+        if element.parts.len() != 12 {
+            return Err(CatalogueArtError::ComponentCount {
+                expected: 12,
+                actual: element.parts.len(),
+            });
+        }
         for part in &mut element.parts {
             part.alpha_test = Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte);
         }
@@ -1982,13 +2125,20 @@ fn refresh(
         CatalogueBody::Confirmation,
         CatalogueBody::QuickCommands,
         CatalogueBody::ChatModes,
+        CatalogueBody::ContextMagicCategories,
+        CatalogueBody::ContextAbilityCategories,
     ] {
         for style in [
             CatalogueBodyStyle::Standard,
             CatalogueBodyStyle::Highlighted,
         ] {
             if (body == CatalogueBody::QuickCommands && style != CatalogueBodyStyle::Standard)
-                || (body == CatalogueBody::ChatModes && style != CatalogueBodyStyle::Highlighted)
+                || (matches!(
+                    body,
+                    CatalogueBody::ChatModes
+                        | CatalogueBody::ContextMagicCategories
+                        | CatalogueBody::ContextAbilityCategories
+                ) && style != CatalogueBodyStyle::Highlighted)
             {
                 continue;
             }
@@ -2032,6 +2182,19 @@ fn refresh(
             preparation.chat_status(status, &mut atlas, &ui, &mut images),
         ));
     }
+    for caption in CONTEXT_MAGIC_CAPTIONS
+        .into_iter()
+        .chain(CONTEXT_ABILITY_CAPTIONS)
+    {
+        entries.push((
+            CatalogueArtKey::ContextCaption(caption),
+            preparation.context_caption(caption, &mut atlas, &ui, &mut images),
+        ));
+    }
+    entries.push((
+        CatalogueArtKey::ContextAbilityOverlay,
+        preparation.context_ability_overlay(&mut atlas, &ui, &mut images),
+    ));
     for character in COUNTER_GLYPHS.chars() {
         let glyph = CatalogueGlyph::from_char(character).expect("supported counter character");
         entries.push((
@@ -2567,6 +2730,18 @@ mod tests {
         app.update();
         assert_eq!(app.world().resource::<CatalogueArt>().generation(), 2);
         assert!(matches!(
+            app.world()
+                .resource::<CatalogueArt>()
+                .context_caption(CatalogueContextCaption::WhiteMagic),
+            Err(CatalogueArtError::MismatchedSources)
+        ));
+        assert!(matches!(
+            app.world()
+                .resource::<CatalogueArt>()
+                .context_ability_overlay(),
+            Err(CatalogueArtError::MismatchedSources)
+        ));
+        assert!(matches!(
             app.world().resource::<CatalogueArt>().body(
                 CatalogueBody::MagicCategories,
                 Some(CatalogueBodyStyle::Highlighted),
@@ -2617,6 +2792,18 @@ mod tests {
                 Some(CatalogueBodyStyle::Highlighted),
                 Some(CatalogueBodyProfile::NormalFramed)
             ),
+            Err(CatalogueArtError::MissingSource)
+        ));
+        assert!(matches!(
+            app.world()
+                .resource::<CatalogueArt>()
+                .context_caption(CatalogueContextCaption::WhiteMagic),
+            Err(CatalogueArtError::MissingSource)
+        ));
+        assert!(matches!(
+            app.world()
+                .resource::<CatalogueArt>()
+                .context_ability_overlay(),
             Err(CatalogueArtError::MissingSource)
         ));
         assert!(app.world().resource::<CatalogueArt>().frames.is_empty());
@@ -2833,7 +3020,16 @@ mod tests {
             ] {
                 entries.push(make(CatalogueArtKey::Caption(caption)));
             }
+            entries.push(make(CatalogueArtKey::ContextCaption(
+                CatalogueContextCaption::WhiteMagic,
+            )));
+            entries.push(make(CatalogueArtKey::Body(
+                CatalogueBody::ContextMagicCategories,
+                CatalogueBodyStyle::Highlighted,
+                CatalogueBodyProfile::NormalFramed,
+            )));
             if include_options {
+                entries.push(make(CatalogueArtKey::ContextAbilityOverlay));
                 entries.push(make(CatalogueArtKey::Body(
                     CatalogueBody::MagicOptions,
                     CatalogueBodyStyle::Standard,
@@ -2869,6 +3065,15 @@ mod tests {
         let art = app.world().resource::<CatalogueArt>();
         assert_eq!(art.generation(), 1);
         assert_eq!(
+            art.context_caption(CatalogueContextCaption::WhiteMagic)
+                .unwrap()
+                .bounds()
+                .min
+                .x,
+            0.0
+        );
+        assert!(art.context_ability_overlay().is_ok());
+        assert_eq!(
             art.categories(
                 CatalogueKind::Magic,
                 Some(CatalogueBodyStyle::Highlighted),
@@ -2898,6 +3103,18 @@ mod tests {
         let art = app.world().resource::<CatalogueArt>();
         assert_eq!(art.generation(), 2);
         assert_eq!(
+            art.context_caption(CatalogueContextCaption::WhiteMagic)
+                .unwrap()
+                .bounds()
+                .min
+                .x,
+            20.0
+        );
+        assert!(matches!(
+            art.context_ability_overlay(),
+            Err(CatalogueArtError::MissingElement { .. })
+        ));
+        assert_eq!(
             art.categories(
                 CatalogueKind::Magic,
                 Some(CatalogueBodyStyle::Highlighted),
@@ -2925,6 +3142,14 @@ mod tests {
         app.update();
         let art = app.world().resource::<CatalogueArt>();
         assert_eq!(art.generation(), 3);
+        assert!(matches!(
+            art.context_caption(CatalogueContextCaption::WhiteMagic),
+            Err(CatalogueArtError::MissingSource)
+        ));
+        assert!(matches!(
+            art.context_ability_overlay(),
+            Err(CatalogueArtError::MissingSource)
+        ));
         assert!(matches!(
             art.categories(
                 CatalogueKind::Magic,
@@ -3492,6 +3717,17 @@ mod tests {
         dats: &[(u32, Vec<u8>)],
         images: &Assets<Image>,
     ) {
+        assert_component_sampling_full_sources_and_alpha(element, file, key, dats, images, None);
+    }
+
+    fn assert_component_sampling_full_sources_and_alpha(
+        element: &PreparedCatalogueElement,
+        file: u32,
+        key: FrameKey,
+        dats: &[(u32, Vec<u8>)],
+        images: &Assets<Image>,
+        expected_alpha: Option<ByteSpaceUiAlphaTest>,
+    ) {
         assert_eq!(
             element.sampling(),
             PreparedUiSampling::RepeatNearestMagLinearMin
@@ -3501,7 +3737,7 @@ mod tests {
         let components = &group.elements[key.1].components;
         assert_eq!(element.parts().len(), components.len());
         for (part, component) in element.parts().iter().zip(components) {
-            assert_eq!(part.alpha_test, None);
+            assert_eq!(part.alpha_test, expected_alpha);
             let center = part.prepared.rect.center();
             let corners = [
                 part.prepared.rect.min,
@@ -3584,6 +3820,100 @@ mod tests {
                 })
             );
         }
+    }
+
+    #[test]
+    fn contextual_caption_keys_are_separate_and_missing_art_stays_unavailable() {
+        assert_eq!(
+            CONTEXT_MAGIC_CAPTIONS.map(|caption| caption.binding().1),
+            [8, 9, 14, 12, 11, 15, 496]
+        );
+        assert_eq!(
+            CONTEXT_ABILITY_CAPTIONS.map(|caption| caption.binding().1),
+            [161, 160, 162, 551, 163]
+        );
+        let mut keys = std::collections::BTreeSet::new();
+        let missing = CatalogueArt::default();
+        for caption in CONTEXT_MAGIC_CAPTIONS
+            .into_iter()
+            .chain(CONTEXT_ABILITY_CAPTIONS)
+        {
+            let key = CatalogueArtKey::ContextCaption(caption).binding();
+            assert!(keys.insert(key));
+            assert_ne!(key, PublicationKey::Frame(caption.binding()));
+            assert_ne!(key, PublicationKey::QuickCaption(caption.binding()));
+            assert!(matches!(
+                missing.context_caption(caption),
+                Err(CatalogueArtError::MissingSource)
+            ));
+        }
+        assert!(keys.insert(CatalogueArtKey::ContextAbilityOverlay.binding()));
+        assert_ne!(
+            CatalogueArtKey::ContextAbilityOverlay.binding(),
+            PublicationKey::Frame(("menu    comwin", 20))
+        );
+        assert!(matches!(
+            missing.context_ability_overlay(),
+            Err(CatalogueArtError::MissingSource)
+        ));
+        let fixture = Fixture::new();
+        let mut images = Assets::<Image>::default();
+        let image = images.add(Image::default());
+        let ordinary = prepare_complete(vec![quad(image.clone(), 0.0)], &images).unwrap();
+        let mut contextual = prepare_complete(vec![quad(image, 20.0)], &images).unwrap();
+        contextual.parts[0].alpha_test = Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte);
+        let mut art = CatalogueArt::default();
+        let token = art.claim_provider::<()>().unwrap();
+        art.publish(
+            &token,
+            CatalogueArtPublication::Ready {
+                source: fixture.open(),
+                theme: None,
+                entries: vec![
+                    (
+                        CatalogueArtKey::Caption(CatalogueCaption::WhiteMagic),
+                        Ok(ordinary),
+                    ),
+                    (
+                        CatalogueArtKey::ContextCaption(CatalogueContextCaption::WhiteMagic),
+                        Ok(contextual),
+                    ),
+                ],
+                command_icons: None,
+            },
+        )
+        .unwrap();
+        assert_eq!(
+            art.caption(CatalogueCaption::WhiteMagic)
+                .unwrap()
+                .bounds()
+                .min
+                .x,
+            0.0
+        );
+        assert_eq!(
+            art.caption(CatalogueCaption::WhiteMagic).unwrap().parts()[0].alpha_test,
+            None
+        );
+        assert_eq!(
+            art.context_caption(CatalogueContextCaption::WhiteMagic)
+                .unwrap()
+                .bounds()
+                .min
+                .x,
+            20.0
+        );
+        assert_eq!(
+            art.context_caption(CatalogueContextCaption::WhiteMagic)
+                .unwrap()
+                .parts()[0]
+                .alpha_test,
+            Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte)
+        );
+        assert!(matches!(
+            art.context_ability_overlay(),
+            Err(CatalogueArtError::MissingElement { .. })
+        ));
     }
 
     #[test]
@@ -3715,6 +4045,316 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH and KULUU_QUICK32_EVIDENCE_ROOT with sealed contextual category projections"]
+    fn canonical_contextual_captions_and_overlay_match_four_focus_states() {
+        let root = Arc::new(
+            DatRoot::open(std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"))
+                .unwrap()
+                .with_overlays(Vec::new()),
+        );
+        let evidence = PathBuf::from(
+            std::env::var_os("KULUU_QUICK32_EVIDENCE_ROOT")
+                .expect("set KULUU_QUICK32_EVIDENCE_ROOT"),
+        );
+        let bytes =
+            std::fs::read(evidence.join("artifacts/quick-commands-32-category-art/matched.json"))
+                .unwrap();
+        assert_eq!(
+            ffxi_dat::resource_sha256(&bytes),
+            "21d63feaddf9bb134d13a1e7f39023bc9ca5f99aa4c5db458100a56fe2d50a1d"
+        );
+        let projection: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+        let body_bytes = std::fs::read(
+            evidence.join("artifacts/quick-commands-32-category-art/body-projection.json"),
+        )
+        .unwrap();
+        assert_eq!(
+            ffxi_dat::resource_sha256(&body_bytes),
+            "ef081b48c6a32bcb37bc983e54226d99b342b3dbf3cf9c25b2b1fcff0c43f599"
+        );
+        let bodies: serde_json::Value = serde_json::from_slice(&body_bytes).unwrap();
+        let mut app = app(root.clone());
+        app.update();
+        let art = app.world().resource::<CatalogueArt>();
+        let images = app.world().resource::<Assets<Image>>();
+        let dats = catalogue_ui_dats(&root);
+        for (body, count, size) in [
+            (
+                CatalogueBody::ContextMagicCategories,
+                23,
+                Vec2::new(112.0, 120.0),
+            ),
+            (
+                CatalogueBody::ContextAbilityCategories,
+                19,
+                Vec2::new(112.0, 90.0),
+            ),
+        ] {
+            let element = art
+                .body(
+                    body,
+                    Some(CatalogueBodyStyle::Highlighted),
+                    Some(CatalogueBodyProfile::NormalFramed),
+                )
+                .unwrap();
+            assert_eq!(element.parts().len(), count);
+            assert_eq!(element.parts()[0].prepared.rect.size(), size);
+            assert!(art
+                .body(
+                    body,
+                    Some(CatalogueBodyStyle::Standard),
+                    Some(CatalogueBodyProfile::NormalFramed)
+                )
+                .is_err());
+        }
+        let first = find_ui_element_group(
+            &dats.iter().find(|(id, _)| *id == 1).unwrap().1,
+            "menu    comwin",
+        )
+        .unwrap();
+        let second = find_ui_element_group(
+            &dats.iter().find(|(id, _)| *id == 39542).unwrap().1,
+            "menu    comwin",
+        )
+        .unwrap();
+        for (frame, count) in [(4, 11), (20, 12)] {
+            let left = &first.elements[frame].components;
+            let right = &second.elements[frame].components;
+            assert_eq!(left.len(), count);
+            assert_eq!(right.len(), count);
+            for (left, right) in left.iter().zip(right) {
+                assert_eq!(left.positions, right.positions);
+                assert_eq!(left.uv_offset_x, right.uv_offset_x);
+                assert_eq!(left.uv_offset_y, right.uv_offset_y);
+                assert_eq!(left.uv_width, right.uv_width);
+                assert_eq!(left.uv_height, right.uv_height);
+                assert_eq!(left.flip_mode, right.flip_mode);
+                assert_eq!(left.colors, right.colors);
+                assert_eq!(left.texture_ref, right.texture_ref);
+                assert_eq!(left.alpha_blend_enabled, right.alpha_blend_enabled);
+                assert_eq!(left.source_blend_factor, right.source_blend_factor);
+                assert_eq!(left.dest_blend_factor, right.dest_blend_factor);
+                assert_eq!(left.blend_operation, right.blend_operation);
+            }
+        }
+        for (captions, expected) in [
+            (&CONTEXT_MAGIC_CAPTIONS[..], 132),
+            (&CONTEXT_ABILITY_CAPTIONS[..], 96),
+        ] {
+            assert_eq!(
+                captions
+                    .iter()
+                    .map(|caption| art.context_caption(*caption).unwrap().parts().len())
+                    .sum::<usize>(),
+                expected
+            );
+            for caption in captions {
+                let context = art.context_caption(*caption).unwrap();
+                assert_component_sampling_full_sources_and_alpha(
+                    context,
+                    39542,
+                    caption.binding(),
+                    &dats,
+                    images,
+                    Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte),
+                );
+                let ordinary = art.frame(PublicationKey::Frame(caption.binding())).unwrap();
+                assert!(ordinary
+                    .parts()
+                    .iter()
+                    .all(|part| part.alpha_test.is_none()));
+            }
+        }
+        let overlay = art.context_ability_overlay().unwrap();
+        assert_eq!(overlay.parts().len(), 12);
+        let skin_bytes = std::fs::read(root.resolve(14).unwrap().path_under(&root)).unwrap();
+        let border_texture = find_texture(&skin_bytes, "menu    hfr1").unwrap();
+        let label_texture = find_texture(
+            &dats.iter().find(|(id, _)| *id == 39542).unwrap().1,
+            "menu    menu2fon",
+        )
+        .unwrap();
+        for (index, part) in overlay.parts().iter().enumerate() {
+            let expected_texture = if index < 3 {
+                &border_texture
+            } else {
+                &label_texture
+            };
+            let image = images.get(&part.prepared.image).unwrap();
+            assert_eq!(
+                image.size(),
+                UVec2::new(expected_texture.width, expected_texture.height)
+            );
+            assert_eq!(image.data.as_ref().unwrap(), &expected_texture.rgba);
+            assert_eq!(
+                part.blend,
+                if index < 3 {
+                    ByteSpaceUiBlend::SourceAlphaReverseSubtract
+                } else {
+                    ByteSpaceUiBlend::SourceAlphaOver
+                }
+            );
+        }
+        for (name, selected, captions, origin, row_origin) in [
+            (
+                "magic1",
+                0,
+                &CONTEXT_MAGIC_CAPTIONS[..],
+                Vec2::new(128.0, 512.0),
+                Vec2::new(21.0, 5.0),
+            ),
+            (
+                "magic2",
+                1,
+                &CONTEXT_MAGIC_CAPTIONS[..],
+                Vec2::new(128.0, 512.0),
+                Vec2::new(21.0, 5.0),
+            ),
+            (
+                "abilities1",
+                0,
+                &CONTEXT_ABILITY_CAPTIONS[..],
+                Vec2::new(16.0, 542.0),
+                Vec2::new(16.0, 6.0),
+            ),
+            (
+                "abilities2",
+                1,
+                &CONTEXT_ABILITY_CAPTIONS[..],
+                Vec2::new(16.0, 542.0),
+                Vec2::new(16.0, 6.0),
+            ),
+        ] {
+            let body = if name.starts_with("magic") {
+                CatalogueBody::ContextMagicCategories
+            } else {
+                CatalogueBody::ContextAbilityCategories
+            };
+            assert_eq!(bodies[name]["child"]["template"], 9);
+            assert_chat_projection(
+                name,
+                art.body(
+                    body,
+                    Some(CatalogueBodyStyle::Highlighted),
+                    Some(CatalogueBodyProfile::NormalFramed),
+                )
+                .unwrap(),
+                bodies[name]["child"]["draws"].as_array().unwrap(),
+                origin,
+                0x80808080,
+                images,
+            );
+            for (row, caption) in captions.iter().enumerate() {
+                let key = format!("menu    keytops3:{}", caption.binding().1);
+                let matches = projection[name][&key].as_array().unwrap();
+                assert_eq!(matches.len(), 1);
+                let expected_origin = origin + row_origin + Vec2::new(0.0, 16.0 * row as f32)
+                    - if row == selected {
+                        Vec2::ONE
+                    } else {
+                        Vec2::ZERO
+                    };
+                assert_eq!(
+                    matches[0]["origin"],
+                    serde_json::json!([expected_origin.x, expected_origin.y])
+                );
+                assert_chat_projection(
+                    name,
+                    art.context_caption(*caption).unwrap(),
+                    matches[0]["draws"].as_array().unwrap(),
+                    expected_origin,
+                    if row == selected {
+                        0x80805020
+                    } else {
+                        0x80808080
+                    },
+                    images,
+                );
+            }
+            if name.starts_with("abilities") {
+                let matched = &projection[name]["menu    comwin:20"][0];
+                assert_chat_projection(
+                    name,
+                    overlay,
+                    matched["draws"].as_array().unwrap(),
+                    origin,
+                    0x80808080,
+                    images,
+                );
+            }
+        }
+        app.world_mut().remove_resource::<CatalogueArtTheme>();
+        app.update();
+        let art = app.world().resource::<CatalogueArt>();
+        assert!(matches!(
+            art.context_ability_overlay(),
+            Err(CatalogueArtError::UnknownTheme)
+        ));
+        for body in [
+            CatalogueBody::ContextMagicCategories,
+            CatalogueBody::ContextAbilityCategories,
+        ] {
+            assert!(matches!(
+                art.body(
+                    body,
+                    Some(CatalogueBodyStyle::Highlighted),
+                    Some(CatalogueBodyProfile::NormalFramed)
+                ),
+                Err(CatalogueArtError::UnknownTheme)
+            ));
+        }
+        assert!(CONTEXT_MAGIC_CAPTIONS
+            .into_iter()
+            .chain(CONTEXT_ABILITY_CAPTIONS)
+            .all(|caption| art.context_caption(caption).is_ok()));
+        let generation = art.generation();
+        let prior_image = art
+            .context_caption(CatalogueContextCaption::WhiteMagic)
+            .unwrap()
+            .parts()[0]
+            .prepared
+            .image
+            .clone();
+        let replacement = Arc::new(
+            DatRoot::open(root.root())
+                .unwrap()
+                .with_overlays(Vec::new()),
+        );
+        app.insert_resource(ItemDatRoot(Some(replacement.clone())));
+        app.insert_resource(UiElementDatRoot(Some(replacement.clone())));
+        app.update();
+        let art = app.world().resource::<CatalogueArt>();
+        assert_eq!(art.generation(), generation + 1);
+        assert!(art.matches_sources(
+            &ItemDatRoot(Some(replacement.clone())),
+            &UiElementDatRoot(Some(replacement))
+        ));
+        assert!(!art.matches_sources(
+            &ItemDatRoot(Some(root.clone())),
+            &UiElementDatRoot(Some(root))
+        ));
+        assert_ne!(
+            art.context_caption(CatalogueContextCaption::WhiteMagic)
+                .unwrap()
+                .parts()[0]
+                .prepared
+                .image,
+            prior_image
+        );
+        app.world_mut().remove_resource::<UiElementDatRoot>();
+        app.update();
+        let art = app.world().resource::<CatalogueArt>();
+        assert!(matches!(
+            art.context_caption(CatalogueContextCaption::WhiteMagic),
+            Err(CatalogueArtError::MissingSource)
+        ));
+        assert!(matches!(
+            art.context_ability_overlay(),
+            Err(CatalogueArtError::MissingSource)
+        ));
     }
 
     #[test]

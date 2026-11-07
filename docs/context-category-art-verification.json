@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.32.19",
+  "scope": "Passive prepared contextual category artwork. No consumer placement, input, GPU screenshot or whole-client fidelity acceptance.",
+  "source": {
+    "path": "kuluu-render/src/catalogue_art.rs",
+    "sha256": "01ad52b393e28d8c96aea2335f7a9ec0a777a965b35424ecdfb8fb58fbf747b8"
+  },
+  "reference": {
+    "commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "specification": "docs/quick-commands-observations.json: context_category_panes and context_category_draws. Source commits: 7e8f2f1 and fb4b39b.",
+    "scenario": "Readability WHM11, untargeted, 1280x720, original fonts, and 36 effective baseline getters. USER and settings paths were isolated. Each pane has two focus states.",
+    "source_review": "Root verified 13 original artifact seals and the added body projection. Root inspected Magic and Abilities screenshots."
+  },
+  "contract": {
+    "bodies": {
+      "magic": {
+        "size": [
+          112,
+          120
+        ],
+        "parts": 23
+      },
+      "abilities": {
+        "size": [
+          112,
+          90
+        ],
+        "parts": 19
+      }
+    },
+    "body_style": "Only observed active Highlighted template 9 is published. Retained Commands uses existing Standard template 0.",
+    "captions": {
+      "magic_rows": 7,
+      "magic_parts": 132,
+      "ability_rows": 5,
+      "ability_parts": 96
+    },
+    "ability_overlay": {
+      "parts": 12,
+      "first_three": "Source-alpha reverse subtract",
+      "remaining_nine": "Source-alpha over",
+      "texture": "Theme-qualified hfr1 and original menu2fon. Canonical checks include full image bytes."
+    },
+    "all_parts": "Canonical replay checks all four states for positions, UVs, colors, alpha test, blending, sampling, and original component identity.",
+    "bank_limit": "Two recorded comwin banks have equivalent relevant components. Deterministic source selection does not identify the original physical bank.",
+    "ownership": "Existing CatalogueArtPlugin and UiElementAtlas remain the sole provider and cache owners. Distinct keys preserve ordinary catalogue, Quick Commands, and Chat APIs."
+  },
+  "checks": {
+    "art_tests": {
+      "passed": 31,
+      "failed": 0,
+      "ignored": 0
+    },
+    "strict_lint": "Production library Clippy passed with native-window and -D warnings. Checked packages include proto, snapshot, session, renderer, and client.",
+    "lifecycle": "Tests cover mismatched roots, missing sources, theme loss, source replacement, and alternate or omitted providers.",
+    "regressions": "Existing ordinary font, Quick Commands, Chat, and general catalogue artwork tests pass.",
+    "initial_failure": "CP10 compiled with 30 passing tests. One test failed because a legacy helper required alpha=None. The helper now accepts explicit expected alpha. Legacy None and contextual GreaterZero checks remain distinct. This correction changed no provider behavior."
+  },
+  "evidence_sha256": {
+    "artifacts/catalogue-ui-20261107/quick32-checkpoint-11.json": "876eab69d6ba09268b5b888d12fc1ef3d013835924cff3ff0873919cf5675dcd",
+    "artifacts/catalogue-ui-20261107/quick32-cp11-check-results.json": "40019643d14828cd4fac6a3735339a79cc743f7145c0af26cb255bd43d8e5252",
+    "artifacts/quick-commands-32-category-art/matched.json": "21d63feaddf9bb134d13a1e7f39023bc9ca5f99aa4c5db458100a56fe2d50a1d",
+    "artifacts/quick-commands-32-category-art/body-projection.json": "ef081b48c6a32bcb37bc983e54226d99b342b3dbf3cf9c25b2b1fcff0c43f599",
+    "/tmp/kuluu-drive/quick32-cp11-art.log": "22b03942aecac5fa61c2acfe2e4f57b4ee8ffcf229d3d7dd73602df709dfd47e",
+    "/tmp/kuluu-drive/quick32-cp11-clippy.log": "62d403552a9e3b385acd92d03563def6cd8a27eeffd43960f653039ddcbb863c"
+  },
+  "remaining": [
+    "Consumer adoption, painter ordering, placement, and hit regions remain separate.",
+    "Matched native/reference visible and interactive acceptance remains open under 32.3.",
+    "Positive Chat glyphs, pearl rendering, other languages, and broad actor/admission behavior are outside this provider slice."
+  ]
+}
