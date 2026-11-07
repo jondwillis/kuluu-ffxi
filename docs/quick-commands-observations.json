@@ -582,7 +582,7 @@
       "activation": "The registered magselec category callback opens a filtered spell list for the selected category. Browse is false for every actor form. The callback passes a zero exclusion mask. Sort Options is absent. Screen rows map to category IDs 1, 2, 5, 4, 3, 6, 7 in order.",
       "activation_provenance": "Direct October FFXiMain.unpacked.dll descriptor registration, callback dispatch and list opener arguments. SHA-256 e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf. The retained White Magic/Cure capture alone cannot distinguish browse from filtered construction.",
       "parent": "Commands visible",
-      "left": 130,
+      "left": 128,
       "body": "menu/frames 96, authored 112x120",
       "caption_origin": "(21, 5 + 16r) relative to body",
       "keytops3_frames": [
@@ -612,15 +612,39 @@
       "rows": "Job Abilities, Weapon Skills, Ranged Attack, Mount, Pet Command",
       "descriptor": "abiselec in ROM/119/51.DAT includes Mount. The older four-row descriptor in ROM/0/1.DAT omits Mount.",
       "descriptor_sha256": "828d84022926314a668c2a4097c17f75b53c0ab2b01e0ecc32faa3afb448f61b",
-      "bank_comparison": "Both comwin banks decode to identical components for body frame 4 (11 parts) and auxiliary frame 20 (12 parts). The physical bank remains unidentified. Frame 20 contains hfr1 artwork. Its visible role remains unresolved."
+      "bank_comparison": "Both comwin banks decode to identical components for body frame 4 (11 parts) and auxiliary frame 20 (12 parts). The physical bank remains unidentified. Frame 20 contains hfr1 artwork. Both sampled Abilities states emit all 12 parts after the captions, at panel origin."
     },
-    "limits": "Origins describe resting descriptor positions. Selected caption translations require selected-state evidence.",
+    "limits": "Origins describe resting descriptor positions. Selected captions in the first two focus states of each pane shift (-1,-1).",
     "retained_directory": "artifacts/quick-commands-32-returns/reference-self-cure",
     "retained_sha256": {
       "magic-right.png": "86cc888d97286d5e91a6512d060b4f906c9558b5ccceb252b249b30b101b0587",
       "abilities-enter.png": "955425b5bfb329ad27b95649a179f545a0958408193ba350ad136c2f598c1254",
       "identity.json": "7e771528e6d3c8c7adb2ddbd3891cd1ad971724c05932809e2e4a31b40fe74f9",
       "effective-settings.json": "66e8342ee28d095be4b41d0438f4a568d2a23e398c0a7c451aa03d99f730dd0f"
+    }
+  },
+  "context_category_draws": {
+    "bead": "kuluu-next-zdd.32.12",
+    "trial": "artifacts/quick-commands-32-category-art/reference-self-cure",
+    "settings": "October baseline, Readability WHM11, 1280x720, no target, 36 effective getters. Isolated USER, settings, cache and registry.",
+    "magic": "Measured panel [128,512,240,632), abutting Commands at x128. This supersedes the screenshot estimate x130. Body, eight edge/corner draws, then fourteen shadow parts. Resting caption x149, first y517, stride 16.",
+    "abilities": "Panel [16,542,128,632). Body, eight edge/corner draws, then ten shadows. Resting caption x32, first y548, stride 16. Pet Command draws before Mount despite appearing below it. Frame 20 overlays the pane after all captions. All twelve authored components match corner positions and UVs. Nine use source-alpha-over and three use source-alpha reverse subtraction.",
+    "focus": "Moving focus from first to second moves the newly selected caption one pixel up and left, and restores the prior caption. Exact frame membership and UVs required; compare position within two logical pixels.",
+    "part_projection": "matched.json records observed corner positions, packed tints, UVs, clip, alpha-test, blend op, texture dimensions and sampling per matched caption and frame 20. The two candidate comwin banks have equivalent authored components for these frames. Physical bank identity is undetermined.",
+    "sha256": {
+      "matched.json": "21d63feaddf9bb134d13a1e7f39023bc9ca5f99aa4c5db458100a56fe2d50a1d",
+      "authored-components.json": "075a00dff9ff47ddd4ffbd46e85f3e230b335eb9a7cc5a26eae163321dc1dc2b",
+      "reference-self-cure/abilities1.draw": "389d9123bc27cd24cde83f31f8baa7b57a339ba7640770a05c543366d524278c",
+      "reference-self-cure/abilities2.draw": "84491a763f385f6359166f65c6075d8820d9384860f711947ba6896546806b4c",
+      "reference-self-cure/magic1.draw": "f3f1ea83d860520d5f44f1af8bcb61f72d99ba209ebfbdc83f48cd77fd5695ab",
+      "reference-self-cure/magic2.draw": "9dd14fd5229be1de958d8669a8571febd9aaff477fb8722205e3012f5c4ce6c3",
+      "reference-self-cure/magic1.png": "ea22aa9ec477d49e510a80a2df549fe2dc0333bb4a3c07edf79f64b43a8c1c13",
+      "reference-self-cure/magic2.png": "5cf34a343943da6e99b02fb89affd948a8006a8a265f6d032578559651faad87",
+      "reference-self-cure/abilities1.png": "27435062a72bb018dbd56dbe6fa82545992c2ba15c67f073631d44377cc7e8bf",
+      "reference-self-cure/abilities2.png": "00267132b4210e623b2ac50b9df072cc4d1b2e4785568b3f08d6a76a93440811",
+      "reference-self-cure/identity.json": "9847bd350c347cbe003e81eaa131fbb18e7e79490962ace42034373a6620198d",
+      "reference-self-cure/effective-settings.json": "698c8ad0fe029882b7c8cf7ad6ad08aa6dac82ee3c34593272d810204599a642",
+      "reference-self-cure/cleanup.json": "b4bb9efcd132802217ce2b060a9bbb892dccbd3321f4431246fcc9f429bb4dad"
     }
   }
 }
