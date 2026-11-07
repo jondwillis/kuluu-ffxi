@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "bead": "kuluu-next-zdd.32.15",
-  "status": "Root-reviewed source-qualified partial contract. Positive runtime and effective pearl inherited-state acceptance remain open.",
+  "status": "Root reviewed the source format reconciliation and positive material evidence. Final compressed pixels and matched native rendering remain unverified.",
   "scope": "Required English chat membership labels, slot names and per-item pearl artwork. No other UI fonts, inventory lifecycle or production implementation.",
   "authority": {
     "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
@@ -837,15 +837,15 @@
       "sampling": "The scaled branch sets linear minification and magnification, then restores linear minification and nearest magnification.",
       "scaled_alpha_reference": 96,
       "restored_alpha_reference": 0,
-      "texture_stage_boundary": "RGB/alpha texture-stage operations remain inherited from the enclosing UI path. Positive retained draws must confirm their effective state with the pearl."
+      "texture_stage_boundary": "All ten positive pearl draws witness MODULATE2X for texture and diffuse in RGB and alpha, with stage1 color disabled."
     },
     "blend_and_test_boundary": {
       "confirmed_setters": "The scaled image path changes alpha reference to96 and restores0. It does not independently set blend enable, test enable or comparison function.",
       "qualified_predecessor": "A submitted recognized status glyph disables alpha blending afterward. The scaled pearl draw changes only its alpha reference and sampling states.",
-      "bounded_inference": "With the recorded ordinary UI alpha-test state and a submitted final glyph, the pearl uses blending disabled and GREATER96.",
-      "not_universal": "No universal icon material is asserted for missing glyphs, an empty string or unrelated image callers. A positive draw must confirm inherited state.",
-      "palette_limit": "Superseded by source_completion: original upload preserves raw palette alpha. No positive framebuffer or physical-device rounding claim follows.",
-      "menu_setup": "Original menu setup explicitly selects GREATER and alpha reference0. Alpha-test enable remains inherited; retained ordinary empty-label draws witness it enabled.",
+      "bounded_inference": "Superseded for the witnessed normal item513 scenario by direct positive draws: blending disabled, GREATER96, MODULATE2X RGB/alpha and linear minification/magnification.",
+      "not_universal": "The positive scenario covers two normal English slot names and item513. Empty names, missing glyphs and unrelated image callers remain outside that witness.",
+      "palette_limit": "Raw palette alpha preservation applies to the intermediate upload. The final bound DXT3 texture follows an original conversion path; its exact pixels remain unqualified.",
+      "menu_setup": "The positive trial directly witnesses enabled GREATER96 for all ten pearl draws. Earlier inherited-state source analysis remains historical context.",
       "source_preservation": "No alpha-test enable or comparison-function write occurs between a submitted status glyph and its following pearl image draw."
     }
   },
@@ -854,18 +854,17 @@
     "counter_preservation": "Existing CatalogueGlyph is a counter alphabet. Preserve its accepted API and material behavior; sharing a texture does not broaden its contract.",
     "native_item_source": "ChatLinkshellItem already retains optional raw extdata and item number. Decode semantic pearl RGB in the protocol/session adapter, then expose it through the passive facade.",
     "no_new_packet": "Pearl tint requires facade projection from retained qualified data, not a new packet producer or UI-owned binary decoder.",
-    "icon_reuse": "Reuse source identity and item lookup infrastructure. Existing decoded ItemIconCache bytes cannot be reused unchanged for the original pearl palette contract.",
-    "host_gaps": "Current icon decoding doubles palette alpha and uploads sRGB. Original pearl bytes preserve alpha; ByteSpaceUi requires UNORM and cannot yet express GREATER96.",
-    "gap_action": "Add a bounded original-palette preparation policy and compatible UNORM/material capability. Preserve existing icon consumers and avoid an independent item database/cache.",
+    "icon_reuse": "Reuse item identity and lookup infrastructure. Neither existing ItemIconCache output nor preserved staging RGBA is qualified as the final original pearl pixels.",
+    "host_gaps": "Existing icon decoding doubles palette alpha and uploads sRGB. Final compressed pixels remain unqualified; ByteSpaceUi also lacks the witnessed GREATER96 material.",
+    "gap_action": "First qualify the final compressed output or equivalent pixel projection. Then define bounded preparation and material capabilities without changing unrelated icon consumers.",
     "ownership": "The existing menu presenter owns placement and required quads. Passive providers own identity, source generation and availability. No new input, clock or sender owner."
   },
   "acceptance_remaining": [
-    "Positive observation under32.15.1 must qualify effective pearl alpha-test enable, comparison and texture-stage state. Root source/seal review is complete.",
-    "Canonical provider checks cover every56 glyph frame, offsets, UVs, loaded colors, blend, test, blank space and source replacement.",
-    "Matched positive LS names and Unity labels establish actual glyph output, clipping and placement without changing prior empty-label behavior.",
-    "A positive pearl draw confirms inherited blend/test state and the source-qualified palette projection before complete visible acceptance.",
-    "Verify the per-item icon and semantic RGB facade with source loss, replacement and independent slot changes.",
-    "Other languages, other fonts, arbitrary item types, inventory lifecycle and malformed-name policies remain outside this task."
+    "Qualify final compressed texture bytes and decoded pixel identity for the witnessed item513 pearl.",
+    "Canonical provider checks cover all56 glyph frames, offsets, UVs, loaded colors, blend, test, blank space and source replacement.",
+    "Matched native/reference positive names, Unity labels and pearls must establish rendered output and placement while preserving the empty-label behavior.",
+    "Verify per-item source and semantic RGB projection through source loss, replacement and independent slot changes.",
+    "Other item variants, empty/missing-glyph paths, languages, fonts, inventory lifecycle and malformed-name policies remain outside the positive witness."
   ],
   "checks": {
     "read_only_script": "Passed56 required glyph projections,224 retained empty-label glyph draws and3 original item records.",
@@ -873,52 +872,88 @@
     "new_runtime": false,
     "cargo_gpu_or_clients": false,
     "production_edits": false,
-    "source_vs_visual": "Source and resource projection do not establish positive matched native/reference rendering."
+    "source_vs_visual": "Source and resource projection do not establish positive matched native/reference rendering.",
+    "format_addendum": "Ten retained positive pearl draws and34 addendum seals verified; source format creation/staging/conversion/binding and port reporter operands checked."
   },
   "source_completion": {
-    "scope": "Additional original texture registration, creation and palette upload chain. No new runtime or native source edits.",
+    "scope": "Original palette staging upload is qualified. A later source trace identifies conversion into the final compressed texture; staging bytes are not final pixels.",
     "previous_document_sha256": "9c2c230fd53bc8d0f640c7d517241bbf8596adbdaa4189cf382e5df7badfaf5e",
     "previous_manifest_sha256": "bc16e8c033614e6387e682468b7eb556c4064210a2054fa85b5f7e5fe9b7ac9d",
-    "palette_result": "The original indexed32-bit palette upload preserves every BGRA byte, including alpha. It reverses source bitmap rows when writing top-down output.",
-    "source_qualification": "The original constructor clears the relevant format flags. The sampled icon header selects the8-bit indexed,32-bit palette branch and A8R8G8B8 texture output.",
-    "conversion_limit": "BGRA-to-RGBA below expresses channel naming for a host image. It is not an additional original color transform.",
+    "palette_result": "The indexed palette upload preserves each BGRA byte, including alpha, in an A8R8G8B8 intermediate. It reverses source rows into top-down staging output.",
+    "source_qualification": "The sampled header selects indexed8/32-bit palette input. Original final-texture creation separately requests DXT3, followed by conversion from the intermediate image.",
+    "conversion_limit": "The recorded raw RGBA hashes identify staging bytes. They do not identify compressed blocks, final decoded RGBA or framebuffer pixels.",
     "examples": [
       {
         "item_number": 513,
-        "original_upload_rgba_sha256": "f06d1b403398ef6c937482fd8d4f99c6bb25a2364d62a88f6d2f8eb4eaa29450",
-        "original_alpha_range": [
+        "halfscaled_candidate_rgba_sha256": "a4afe9156462d49b200d768400a73536b7c47f044b5bf8d33b6ca853bd2573cc",
+        "alpha_bytes_changed_by_halfscaled": 736,
+        "staging_rgba_sha256": "f06d1b403398ef6c937482fd8d4f99c6bb25a2364d62a88f6d2f8eb4eaa29450",
+        "staging_alpha_range": [
           0,
           128
         ],
-        "halfscaled_candidate_rgba_sha256": "a4afe9156462d49b200d768400a73536b7c47f044b5bf8d33b6ca853bd2573cc",
-        "alpha_bytes_changed_by_halfscaled": 736
+        "comparison_scope": "The HalfScaled candidate comparison concerns staging bytes only; neither candidate is established as the final DXT3 pixels."
       },
       {
         "item_number": 514,
-        "original_upload_rgba_sha256": "c83fb307b9f0f3e39c51ba4e05c9c9354a1c289198d413ad35ba7247c71ade52",
-        "original_alpha_range": [
+        "halfscaled_candidate_rgba_sha256": "d37bd254e541da27c2aa56c8e4318a8eb4437f6aa46b9341b2f33d1f257179f2",
+        "alpha_bytes_changed_by_halfscaled": 677,
+        "staging_rgba_sha256": "c83fb307b9f0f3e39c51ba4e05c9c9354a1c289198d413ad35ba7247c71ade52",
+        "staging_alpha_range": [
           0,
           128
         ],
-        "halfscaled_candidate_rgba_sha256": "d37bd254e541da27c2aa56c8e4318a8eb4437f6aa46b9341b2f33d1f257179f2",
-        "alpha_bytes_changed_by_halfscaled": 677
+        "comparison_scope": "The HalfScaled candidate comparison concerns staging bytes only; neither candidate is established as the final DXT3 pixels."
       },
       {
         "item_number": 515,
-        "original_upload_rgba_sha256": "c482a14c17fe5047b9c6caeb94dd73394d7b508c0445d450d586cee126268f86",
-        "original_alpha_range": [
+        "halfscaled_candidate_rgba_sha256": "05b0f97af01d73fd973b5b84069931f244c2642aca70ef6725c0224e6fb344c3",
+        "alpha_bytes_changed_by_halfscaled": 639,
+        "staging_rgba_sha256": "c482a14c17fe5047b9c6caeb94dd73394d7b508c0445d450d586cee126268f86",
+        "staging_alpha_range": [
           0,
           128
         ],
-        "halfscaled_candidate_rgba_sha256": "05b0f97af01d73fd973b5b84069931f244c2642aca70ef6725c0224e6fb344c3",
-        "alpha_bytes_changed_by_halfscaled": 639
+        "comparison_scope": "The HalfScaled candidate comparison concerns staging bytes only; neither candidate is established as the final DXT3 pixels."
       }
     ]
   },
   "review": {
     "source_specification": "Root reviewed the semantic specification and all56 manifest seals without mismatches.",
-    "acceptance_boundary": "This review establishes the recorded source/resource scope. It does not establish positive matched rendering or effective pearl alpha-test enable and texture-stage state.",
+    "acceptance_boundary": "Earlier Root review covered the partial source specification and its56 seals. This addendum corrects staging-versus-final texture scope; final pixel identity remains open.",
     "positive_observation_owner": "kuluu-next-zdd.32.15.1",
-    "parent_status": "kuluu-next-zdd.32.15 remains open."
+    "parent_status": "kuluu-next-zdd.32.15 remains open.",
+    "format_addendum": "Root reviewed the source reconciliation and independently verified all 34 addendum seals. No production decoder or material change follows automatically."
+  },
+  "positive_draw_reconciliation": {
+    "specification": {
+      "path": "docs/chat-positive-draw-observations.json",
+      "sha256": "38eab3bdfa79c4eb9e3defec7e5662862e81cbda1691b08fce082728ed13604f"
+    },
+    "addendum_manifest": {
+      "path": "artifacts/chat-status-art-32-15/format-addendum/manifest.json",
+      "sha256": "fecfdccc5bb6869ec99c3c0adfa5169baf9442a7ad2391a1c634ed9c52f9ba66",
+      "file_count": 34
+    },
+    "previous_canonical_snapshot": {
+      "path": "artifacts/chat-status-art-32-15/format-addendum/prior-specification.json",
+      "sha256": "cbba9ee72d8fbfcffa387d22b079bc670697a5bf17a5b2196ff398b81c30467d"
+    },
+    "observation": "Five retained baseline selections contain ten pearl draws. Both slots use item513, distinct packed tints and the same32x32 guest texture handle.",
+    "observed_material": "Enabled GREATER96; blending disabled; MODULATE2X RGB/alpha with texture and diffuse; stage1 color disabled; linear minification/magnification.",
+    "observed_format": {
+      "guest_format": "DXT3",
+      "decimal": 861165636
+    },
+    "source_reconciliation": "The original loader creates the final DXT3 texture separately from its A8R8G8B8 staging texture. Staging palette expansion precedes surface conversion into the final level.",
+    "binding": "The original image draw prefers the final texture object. It does not bind the palette staging image when that final texture exists.",
+    "reporter": "The pinned port stores the requested guest format on texture creation. Its draw log prints that bound object format directly, independently of staging data.",
+    "backend_limit": "The inspected Metal mapping assigns DXT3 to BC2_RGBA. The diagnostic field is guest format metadata, not a measurement of physical framebuffer or compressed pixel identity.",
+    "correction": "The earlier palette trace stopped at the intermediate upload. Its alpha-preservation finding remains valid there and does not establish final draw pixels.",
+    "resolved": "A8R8G8B8 staging and bound DXT3 are compatible stages of the original source path. No format-reporting defect is established.",
+    "remaining_gap": "Capture or independently qualify the exact final compressed level and its decoded RGBA. Compression quantization and final pixel hashes are not established here.",
+    "needed_witness": "Seal the uploaded final level0 blocks and bind them to the positive item513 texture handle and original source identity. Preserve effective baseline settings and material.",
+    "acceptance_limit": "No native/reference framebuffer tolerance, alternative compression encoder equivalence or unrelated icon decoder fix is inferred.",
+    "resources": "Read-only original/port source inspection and retained evidence checks. No new client, GPU, server, account, build or production edits."
   }
 }
