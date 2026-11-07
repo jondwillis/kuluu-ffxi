@@ -616,10 +616,16 @@ pub fn camera_transition_system(
         return;
     }
 
-    if matches!(transition.target_mode, CameraMode::Chase)
-        && matches!(*mode, CameraMode::FirstPerson)
-    {
+    // Leaving first person is immediate: the free camera starts from the first-person view and
+    // eases back on its own follow, so the boom does not ease out here.
+    if matches!(transition.target_mode, CameraMode::Chase) {
         *mode = CameraMode::Chase;
+        chase.distance = transition.to_dist;
+        chase.pitch = chase
+            .pitch
+            .clamp(ChaseCamera::FLOOR_PITCH, ChaseCamera::PITCH_MAX);
+        transition.active = false;
+        return;
     }
 
     transition.t = (transition.t + time.delta_secs() / transition.duration).min(1.0);
@@ -962,6 +968,30 @@ mod tests {
             *app.world().resource::<CameraMode>(),
             CameraMode::FirstPerson
         );
+        assert!(!app.world().resource::<CameraTransition>().active);
+    }
+
+    #[test]
+    fn leaving_first_person_restores_the_chase_at_once() {
+        let mut app = App::new();
+        let mut transition = CameraTransition {
+            saved_chase_dist: 7.0,
+            ..Default::default()
+        };
+        transition.begin(CameraMode::FirstPerson, 0.0);
+        app.insert_resource(Time::<()>::default())
+            .insert_resource(CameraMode::FirstPerson)
+            .insert_resource(ChaseCamera {
+                distance: 0.0,
+                ..Default::default()
+            })
+            .insert_resource(transition)
+            .init_resource::<crate::cutscene::CutsceneMode>()
+            .add_systems(Update, camera_transition_system);
+
+        app.update();
+        assert_eq!(*app.world().resource::<CameraMode>(), CameraMode::Chase);
+        assert_eq!(app.world().resource::<ChaseCamera>().distance, 7.0);
         assert!(!app.world().resource::<CameraTransition>().active);
     }
 

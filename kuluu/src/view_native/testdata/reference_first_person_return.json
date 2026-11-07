@@ -1,0 +1,249 @@
+{
+ "source": "xi-on-anything feca21f0ad3393a44d6b87f328949f805cecd60e fresh-v-out capture, FFXiMain.dll sha256 f2245d1c9d06e02c36624942483913f5120c0d40777fc1bb8703c6f4bda823e4, baseline profile, Hume Launchtwo standing still in zone 230.",
+ "capture_sha256": "c105ae6e9d9e957cfb1f8b1974c33d0df17c2a43b53b67fe284aad7d3f08d41f",
+ "channels": "offset: horizontal eye distance from the feet; height: eye height over the feet; slope: vertical over horizontal component of the view direction. Frames 0-4 are first person; frame 5 is the first free frame.",
+ "pivot_rise": 1.14,
+ "first_free_frame": 5,
+ "samples": [
+  {
+   "t": 2e-06,
+   "offset": 0.50751,
+   "height": 1.64923,
+   "slope": -0.05056
+  },
+  {
+   "t": 0.034369,
+   "offset": 0.50751,
+   "height": 1.64923,
+   "slope": -0.05056
+  },
+  {
+   "t": 0.068586,
+   "offset": 0.50751,
+   "height": 1.64923,
+   "slope": -0.05056
+  },
+  {
+   "t": 0.102148,
+   "offset": 0.50751,
+   "height": 1.64923,
+   "slope": -0.05056
+  },
+  {
+   "t": 0.137968,
+   "offset": 0.50751,
+   "height": 1.64923,
+   "slope": -0.05056
+  },
+  {
+   "t": 0.171102,
+   "offset": 0.50749,
+   "height": 1.64924,
+   "slope": -0.12031
+  },
+  {
+   "t": 0.204955,
+   "offset": 0.50753,
+   "height": 1.64923,
+   "slope": -0.22199
+  },
+  {
+   "t": 0.238728,
+   "offset": 0.50748,
+   "height": 1.64922,
+   "slope": -0.35477
+  },
+  {
+   "t": 0.272658,
+   "offset": 0.96468,
+   "height": 1.76575,
+   "slope": -0.42431
+  },
+  {
+   "t": 0.307192,
+   "offset": 1.78827,
+   "height": 1.99999,
+   "slope": -0.41426
+  },
+  {
+   "t": 0.341126,
+   "offset": 2.34055,
+   "height": 2.16066,
+   "slope": -0.40783
+  },
+  {
+   "t": 0.375701,
+   "offset": 2.61934,
+   "height": 2.23463,
+   "slope": -0.40382
+  },
+  {
+   "t": 0.410176,
+   "offset": 2.74164,
+   "height": 2.25705,
+   "slope": -0.39993
+  },
+  {
+   "t": 0.444058,
+   "offset": 2.80071,
+   "height": 2.25936,
+   "slope": -0.39558
+  },
+  {
+   "t": 0.478309,
+   "offset": 2.84409,
+   "height": 2.25935,
+   "slope": -0.39133
+  },
+  {
+   "t": 0.511818,
+   "offset": 2.87866,
+   "height": 2.25934,
+   "slope": -0.3876
+  },
+  {
+   "t": 0.546367,
+   "offset": 2.90615,
+   "height": 2.25935,
+   "slope": -0.38449
+  },
+  {
+   "t": 0.579316,
+   "offset": 2.92753,
+   "height": 2.25936,
+   "slope": -0.38197
+  },
+  {
+   "t": 0.613996,
+   "offset": 2.9442,
+   "height": 2.25937,
+   "slope": -0.37998
+  },
+  {
+   "t": 0.648538,
+   "offset": 2.95705,
+   "height": 2.25934,
+   "slope": -0.37841
+  },
+  {
+   "t": 0.681193,
+   "offset": 2.967,
+   "height": 2.25933,
+   "slope": -0.3772
+  },
+  {
+   "t": 0.72209,
+   "offset": 2.97469,
+   "height": 2.25935,
+   "slope": -0.37625
+  },
+  {
+   "t": 0.756331,
+   "offset": 2.98059,
+   "height": 2.25936,
+   "slope": -0.37552
+  },
+  {
+   "t": 0.789723,
+   "offset": 2.98511,
+   "height": 2.25935,
+   "slope": -0.37496
+  },
+  {
+   "t": 0.824799,
+   "offset": 2.98857,
+   "height": 2.25933,
+   "slope": -0.37453
+  },
+  {
+   "t": 0.859158,
+   "offset": 2.99131,
+   "height": 2.25936,
+   "slope": -0.3742
+  },
+  {
+   "t": 0.892831,
+   "offset": 2.99329,
+   "height": 2.25934,
+   "slope": -0.37395
+  },
+  {
+   "t": 0.927064,
+   "offset": 2.99484,
+   "height": 2.25934,
+   "slope": -0.37375
+  },
+  {
+   "t": 0.959596,
+   "offset": 2.99612,
+   "height": 2.25936,
+   "slope": -0.3736
+  },
+  {
+   "t": 0.99431,
+   "offset": 2.99701,
+   "height": 2.25935,
+   "slope": -0.37349
+  },
+  {
+   "t": 1.02756,
+   "offset": 2.99772,
+   "height": 2.25936,
+   "slope": -0.3734
+  },
+  {
+   "t": 1.0619,
+   "offset": 2.99822,
+   "height": 2.25934,
+   "slope": -0.37333
+  },
+  {
+   "t": 1.09651,
+   "offset": 2.99861,
+   "height": 2.25933,
+   "slope": -0.37328
+  },
+  {
+   "t": 1.13084,
+   "offset": 2.99896,
+   "height": 2.25934,
+   "slope": -0.37324
+  },
+  {
+   "t": 1.16555,
+   "offset": 2.99922,
+   "height": 2.25934,
+   "slope": -0.37321
+  },
+  {
+   "t": 1.19878,
+   "offset": 2.99935,
+   "height": 2.25933,
+   "slope": -0.37319
+  },
+  {
+   "t": 1.23321,
+   "offset": 2.99956,
+   "height": 2.25936,
+   "slope": -0.37317
+  },
+  {
+   "t": 1.26718,
+   "offset": 2.99963,
+   "height": 2.25935,
+   "slope": -0.37316
+  },
+  {
+   "t": 1.30227,
+   "offset": 2.99963,
+   "height": 2.25935,
+   "slope": -0.37316
+  },
+  {
+   "t": 1.33625,
+   "offset": 2.99963,
+   "height": 2.25935,
+   "slope": -0.37316
+  }
+ ]
+}

@@ -766,6 +766,7 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
     app.add_systems(
         Update,
         camera_collision::resolve_camera
+            .after(kuluu_render::camera::camera_transition_system)
             .before(kuluu_render::nameplate_billboard::update_nameplate_billboards_system)
             .run_if(in_state(AppPhase::InGame)),
     );
