@@ -395,5 +395,43 @@
     "manual_sort_cast_boundary": "Manual pickup/cancel only; no reorder or sort applied; no spell-casting acceptance.",
     "cleanup": "PID6228exit0/absent;accountoffline;31DBexact and38USER restored; savedatimes reapplied with unattributed prior-reader caveat.",
     "acceptance": "Bounded source/runtime/art/pointer smoke only. Ordinary fonts, paging, chat-state absolute anchors, timing, other pointer rows/general viewport and TP/unknown/oversize roles remain open."
+  },
+  "bounded_native_anchor_v5": {
+    "verification": {
+      "path": "artifacts/catalogue-ui-20261107/native-anchor-v5/verification.json",
+      "sha256": "c6d48e58637d911ab52ea1c4e3ea11843152941be21682cf29d3fcdb8d1cb3d4"
+    },
+    "source_manifest": {
+      "path": "artifacts/catalogue-ui-20261107/art-v4-source.json",
+      "sha256": "049e523c6a8d5ef493a7a484c4884e2624df85dedeb7d473b0114f0987b787f5"
+    },
+    "binary_sha256": "42b8b4bee52b3c4900ed33f60e002aeb9be4367982fcce76053118e131751c09",
+    "result": "Two Traits anchor states pass predeclared2px tolerance. Collapsed exact; exposed one-pixel upward residual retained.",
+    "collapsed_logical_edges": [
+      16,
+      504,
+      198,
+      704
+    ],
+    "exposed_logical_edges": [
+      16,
+      479,
+      198,
+      679
+    ],
+    "expected_exposed_logical_edges": [
+      16,
+      480,
+      198,
+      680
+    ],
+    "chat_bevel_logical_y": 682,
+    "body_size": [
+      182,
+      200
+    ],
+    "input_scope": "Traits local confirm only; no spell/sort input.",
+    "cleanup": "PID68632normalexit0/absent;accountoffline;31DBexact,38USER independently restored, savedatimes reapplied with unattributed-reader caveat.",
+    "limits": "Matched two-state anchor only. No general chat, viewport, font, paging, timing or whole-menu acceptance."
   }
 }
