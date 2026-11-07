@@ -732,6 +732,13 @@ pub fn run(args: NativeRunArgs) -> Result<()> {
         Update,
         input::reset_interaction_flags_on_zone_change.run_if(in_state(AppPhase::InGame)),
     );
+    app.add_systems(
+        Update,
+        input::seed_self_render_pos_system
+            .after(kuluu_render::scene::ensure_self_render_pos_system)
+            .before(camera_collision::resolve_camera)
+            .run_if(in_state(AppPhase::InGame)),
+    );
 
     app.add_systems(
         Update,

@@ -571,11 +571,13 @@ pub fn resolve_camera(
         }
         _ => player_anchor,
     };
-    // A lock looks through its own camera, so the free focus restarts on the player.
+    // A lock looks through its own camera, so the free focus restarts on the player. A snap starts
+    // the focus at the feet with the lead already on the anchor, so the focus rises at the focus
+    // stage's rate. The reference's first frame after a zone-in shows that rise two ticks in.
     let (lead_focus, followed_focus) = match (leash_state.lead_focus, leash_state.focus) {
-        (Some(lead), Some(focus)) if !chase.snap_to_anchor && lock_on.target_id.is_none() => {
-            follow_focus(lead, focus, follow_goal, dt)
-        }
+        _ if lock_on.target_id.is_some() => (player_anchor, player_anchor),
+        _ if chase.snap_to_anchor => follow_focus(player_anchor, player_pos, player_anchor, dt),
+        (Some(lead), Some(focus)) => follow_focus(lead, focus, follow_goal, dt),
         _ => (player_anchor, player_anchor),
     };
     let focus = Vec2::new(followed_focus.x, followed_focus.z);
@@ -1728,12 +1730,18 @@ mod tests {
     }
 
     /// Zone-in snap must land on frame one — no lerp from wherever the last
-    /// zone left the eye. The empty zone BVH is resolve_camera's hard
-    /// requirement: it raycasts the boom against zone MZB.
+    /// zone left the eye. The focus rises from the feet: two ticks in, it has
+    /// covered 1 - 0.75^2 of the anchor's rise. The empty zone BVH is
+    /// resolve_camera's hard requirement: it raycasts the boom against zone MZB.
     #[test]
     fn snap_to_anchor_places_eye_behind_player_without_smoothing() {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)
+            .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+                std::time::Duration::from_secs_f32(
+                    2.0 / super::super::input::RETAIL_MOVE_TICKS_PER_SEC,
+                ),
+            ))
             .insert_resource(CameraMode::Chase)
             .insert_resource(kuluu_render::GraphicsSettings {
                 camera_spring: false,
@@ -1751,6 +1759,8 @@ mod tests {
             })
             .add_systems(Update, resolve_camera);
 
+        // A first update starts the clock, so the snap frame has its two ticks.
+        app.update();
         let player_pos = Vec3::new(10.0, 1.0, -4.0);
         app.world_mut()
             .spawn((IsSelf, Transform::from_translation(player_pos)));
@@ -1775,7 +1785,7 @@ mod tests {
             "zone-in yaw follows player heading"
         );
 
-        let anchor = player_pos + Vec3::Y * third_person_anchor_y(None);
+        let anchor = player_pos + Vec3::Y * third_person_anchor_y(None) * (1.0 - 0.75 * 0.75);
         let expected_dist = chase.orbit_radius();
         let cos_p = chase.pitch.cos();
         let sin_p = chase.pitch.sin();
@@ -2157,7 +2167,10 @@ mod tests {
                 app.world_mut()
                     .resource_mut::<Time>()
                     .advance_by(std::time::Duration::from_secs_f32(1.0 / TICK_HZ));
-                app.world_mut().run_schedule(Update);
+                // The snapped focus rises from the feet before the camera holds.
+                for _ in 0..60 {
+                    app.world_mut().run_schedule(Update);
+                }
                 let initial_yaw = app.world().resource::<ChaseCamera>().yaw;
                 app.world_mut().resource_mut::<ChaseCamera>().yaw += step;
                 app.world_mut().run_schedule(Update);
@@ -2653,8 +2666,9 @@ mod tests {
             "the snapped eye sits on the boom, not the first-person spot: {landed}"
         );
         app.update();
+        // The focus still rises from the feet, so only the eye's ground position is held.
         assert!(
-            camera_of(&app, cam).translation.distance(landed) < 0.05,
+            camera_of(&app, cam).translation.xz().distance(landed.xz()) < 0.05,
             "no return follows the snap"
         );
     }

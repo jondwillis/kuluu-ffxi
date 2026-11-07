@@ -570,6 +570,8 @@ pub fn autorun_after_toggle(phantom_forward: bool, toggle_just_pressed: bool) ->
 pub struct LocalPlayerPrediction {
     pub pos: Vec3,
     pub initialized: bool,
+    /// The position jumped rather than moved, so the rendered body does not lerp across the gap.
+    teleported: bool,
     snapshot_driven: bool,
     dialog_walk: Option<DialogWalk>,
 }
@@ -1556,6 +1558,7 @@ pub fn dispatch_movement_system(
         prediction.initialized = true;
         locals.walker = super::walker::Walker::default();
         locals.ground_seed = true;
+        prediction.teleported = true;
         snap_pos
     } else {
         prediction.pos
@@ -1584,6 +1587,7 @@ pub fn dispatch_movement_system(
                 basis_pos.z = -floor;
                 // The free eye ignores drops, so the camera seats again on the floor.
                 chase.snap_to_anchor = true;
+                prediction.teleported = true;
                 let _ = cmd_tx.0.try_send(AgentCommand::Move {
                     x: basis_pos.x,
                     y: basis_pos.y,
@@ -2137,7 +2141,7 @@ fn ground_recovery_candidate(
 /// the spawn Transform), seed to this tick's target so the first render
 /// does not warp from origin.
 pub fn apply_self_prediction_system(
-    prediction: Res<LocalPlayerPrediction>,
+    mut prediction: ResMut<LocalPlayerPrediction>,
     cadence: Option<Res<kuluu_render::scene::SelfMotionCadence>>,
     mut q_self: Query<
         (
@@ -2160,7 +2164,8 @@ pub fn apply_self_prediction_system(
     };
     let target = kuluu_render::ffxi_to_bevy(wire);
 
-    if prev.0 == bevy::math::Vec3::ZERO && curr.0 == bevy::math::Vec3::ZERO {
+    let teleported = std::mem::take(&mut prediction.teleported);
+    if teleported || (prev.0 == bevy::math::Vec3::ZERO && curr.0 == bevy::math::Vec3::ZERO) {
         prev.0 = target;
         curr.0 = target;
     } else if cadence
@@ -2168,6 +2173,35 @@ pub fn apply_self_prediction_system(
         .is_none_or(|cadence| !cadence.enabled || cadence.advanced)
     {
         prev.0 = curr.0;
+        curr.0 = target;
+    }
+}
+
+/// Places a self entity that has just received its render positions at the prediction. The
+/// entity spawns at the snapshot's point, which can be a zone-in seed the prediction has already
+/// put on its floor. The camera reads the Transform the same frame.
+pub fn seed_self_render_pos_system(
+    prediction: Res<LocalPlayerPrediction>,
+    mut q_self: Query<
+        (
+            &mut Transform,
+            &mut kuluu_render::PrevRenderPos,
+            &mut kuluu_render::CurrRenderPos,
+        ),
+        (With<IsSelf>, Added<kuluu_render::CurrRenderPos>),
+    >,
+) {
+    if !prediction.initialized {
+        return;
+    }
+    let target = kuluu_render::ffxi_to_bevy(kuluu_snapshot::Vec3 {
+        x: prediction.pos.x,
+        y: prediction.pos.y,
+        z: prediction.pos.z,
+    });
+    for (mut t, mut prev, mut curr) in &mut q_self {
+        t.translation = target;
+        prev.0 = target;
         curr.0 = target;
     }
 }
@@ -2443,6 +2477,84 @@ mod tests {
             });
         assert_eq!(sent, Some(0.0));
         assert!(app.world().resource::<ChaseCamera>().snap_to_anchor);
+    }
+
+    #[test]
+    fn a_new_self_render_pos_starts_at_the_prediction() {
+        let mut app = App::new();
+        app.insert_resource(LocalPlayerPrediction {
+            pos: Vec3::new(1.0, 2.0, 0.0),
+            initialized: true,
+            ..Default::default()
+        })
+        .add_systems(Update, seed_self_render_pos_system);
+        let seed = kuluu_render::ffxi_to_bevy(kuluu_snapshot::Vec3 {
+            x: 1.0,
+            y: 2.0,
+            z: -2.25,
+        });
+        let me = app
+            .world_mut()
+            .spawn((
+                IsSelf,
+                Transform::from_translation(seed),
+                kuluu_render::PrevRenderPos(seed),
+                kuluu_render::CurrRenderPos(seed),
+            ))
+            .id();
+        app.update();
+        let floor = kuluu_render::ffxi_to_bevy(kuluu_snapshot::Vec3 {
+            x: 1.0,
+            y: 2.0,
+            z: 0.0,
+        });
+        let world = app.world();
+        assert_eq!(world.get::<Transform>(me).unwrap().translation, floor);
+        assert_eq!(
+            world.get::<kuluu_render::PrevRenderPos>(me).unwrap().0,
+            floor
+        );
+        assert_eq!(
+            world.get::<kuluu_render::CurrRenderPos>(me).unwrap().0,
+            floor
+        );
+    }
+
+    #[test]
+    fn a_teleported_prediction_moves_the_body_without_a_lerp() {
+        let mut app = App::new();
+        app.insert_resource(LocalPlayerPrediction {
+            pos: Vec3::new(1.0, 2.0, 0.0),
+            initialized: true,
+            teleported: true,
+            ..Default::default()
+        })
+        .add_systems(Update, apply_self_prediction_system);
+        let seed = Vec3::new(1.0, 2.25, -2.0);
+        let me = app
+            .world_mut()
+            .spawn((
+                IsSelf,
+                kuluu_render::PrevRenderPos(seed),
+                kuluu_render::CurrRenderPos(seed),
+            ))
+            .id();
+        app.update();
+        let floor = kuluu_render::ffxi_to_bevy(kuluu_snapshot::Vec3 {
+            x: 1.0,
+            y: 2.0,
+            z: 0.0,
+        });
+        let world = app.world();
+        assert_eq!(
+            world.get::<kuluu_render::PrevRenderPos>(me).unwrap().0,
+            floor
+        );
+        assert_eq!(
+            world.get::<kuluu_render::CurrRenderPos>(me).unwrap().0,
+            floor
+        );
+        assert!(!world.resource::<LocalPlayerPrediction>().teleported);
     }
 
     fn movement_app() -> (App, mpsc::Receiver<AgentCommand>) {
@@ -3189,6 +3301,7 @@ mod tests {
                 initialized: true,
                 snapshot_driven: true,
                 dialog_walk: Some(DialogWalk::new(Vec3::ONE)),
+                ..Default::default()
             })
             .add_systems(Update, reset_local_movement);
         app.world_mut().resource_mut::<DispatchLocals>().walker.mode =
