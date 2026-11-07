@@ -248,10 +248,15 @@ impl ChaseCamera {
     /// [`Self::MIN_XZ_STANDOFF`]. Looking up, the eye stops at [`Self::EYE_FLOOR_BELOW_ANCHOR`]
     /// and the standoff shrinks instead.
     pub fn orbit_radius(&self) -> f32 {
-        let cos_p = self.pitch.cos().abs().max(f32::EPSILON);
-        let mut standoff = self.distance;
-        if self.pitch < 0.0 {
-            standoff = standoff.min(Self::EYE_FLOOR_BELOW_ANCHOR / (-self.pitch).tan());
+        Self::orbit_radius_at(self.distance, self.pitch)
+    }
+
+    /// [`Self::orbit_radius`] for an eye at `standoff` horizontally and `pitch`.
+    pub fn orbit_radius_at(standoff: f32, pitch: f32) -> f32 {
+        let cos_p = pitch.cos().abs().max(f32::EPSILON);
+        let mut standoff = standoff;
+        if pitch < 0.0 {
+            standoff = standoff.min(Self::EYE_FLOOR_BELOW_ANCHOR / (-pitch).tan());
         }
         (standoff / cos_p)
             .max(Self::MIN_XZ_STANDOFF / cos_p)

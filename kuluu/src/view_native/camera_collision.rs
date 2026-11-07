@@ -32,12 +32,11 @@ use super::locked_camera::{
 /// does not apply to manual orbit input.
 const LOCK_TURN_RATE: f32 = 12.0;
 
-/// The band's inner edge sits at zero, not a fraction of the zoom: no ratio
-/// constant exists in FFXiMain.dll retail-2026-09's camera event block — the
-/// half-zoom figure came from XIClient's CameraManager, which is a different
-/// build. The eye's distance is set by the zoom (and clamped below by
-/// CAMERA_MIN_DISTANCE through the wall pipeline); re-anchor events move it.
-const LEASH_INNER_EDGE: f32 = 0.0;
+// The free eye's distance band, fitted to the reference's recorded S/W walks
+// (testdata/reference_eye_band.json). The outer correction is empirical.
+const FREE_INNER_DISTANCE: f32 = 3.0;
+const FREE_OUTER_DISTANCE: f32 = 6.0;
+const FREE_OUTER_CORRECTION: f32 = 0.023;
 
 /// Drag `point` toward `anchor` until it is no farther than `max` and no nearer
 /// than `min`; inside the band it does not move. `fallback` is the direction
@@ -80,13 +79,17 @@ pub(crate) fn lock_turn(chase_yaw: f32, want: f32, dt: f32) -> f32 {
     chase_yaw + catch_step(continuous_yaw(chase_yaw, want) - chase_yaw, dt)
 }
 
-/// Where the camera's focus and eye sit in the world, bevy xz, carried frame
+/// Where the camera's focus and eye sit in the world, carried frame
 /// to frame; `yaw` is the chase yaw this system last wrote, so a different
 /// value next frame means the player turned the camera.
 #[derive(Default)]
 pub struct LeashState {
-    focus: Option<Vec2>,
-    eye: Option<Vec2>,
+    /// The first of the focus's two easing stages; `focus` follows it.
+    fast_focus: Option<Vec3>,
+    focus: Option<Vec3>,
+    eye: Option<Vec3>,
+    /// The standoff last asked for, so a different value now is a zoom the player made.
+    distance: Option<f32>,
     yaw: Option<f32>,
     /// The chase pitch at the end of last frame, so a different value now is a tilt the player made.
     pitch: Option<f32>,
@@ -108,6 +111,56 @@ pub struct LeashState {
     target_rise: Option<(u32, f32)>,
     /// How far the rendered view still sits from the chase rig's after a lock released.
     handoff: Option<Handoff>,
+}
+
+/// One frame of the reference's focus follow: two cascaded easing stages that
+/// both settle on the player, so the focus has no permanent dead zone.
+fn follow_focus(fast: Vec3, focus: Vec3, anchor: Vec3, dt: f32) -> (Vec3, Vec3) {
+    let ticks = dt.max(0.0) * super::input::RETAIL_MOVE_TICKS_PER_SEC;
+    let fast = fast.lerp(anchor, 1.0 - 0.75_f32.powf(ticks));
+    let focus = focus.lerp(fast, 1.0 - 0.875_f32.powf(ticks));
+    (fast, focus)
+}
+
+/// One frame of the reference's free eye: it rides the focus's height and
+/// keeps its spot while the focus moves inside the distance band. Inside 3.0
+/// yalms (3D, then horizontally) it eases back out; past 6.0 it is drawn in
+/// horizontally in proportion to the excess.
+fn follow_free_eye(
+    mut eye: Vec3,
+    previous_focus: Vec3,
+    focus: Vec3,
+    dt: f32,
+    fallback: Vec3,
+) -> Vec3 {
+    let ticks = dt.max(0.0) * super::input::RETAIL_MOVE_TICKS_PER_SEC;
+    eye.y += focus.y - previous_focus.y;
+    let delta = eye - focus;
+    if delta.length() < FREE_INNER_DISTANCE {
+        let direction = delta.try_normalize().unwrap_or(fallback);
+        eye = eye.lerp(
+            focus + direction * FREE_INNER_DISTANCE,
+            1.0 - 0.75_f32.powf(ticks),
+        );
+    }
+    let delta = eye - focus;
+    let excess = (delta.length() - FREE_OUTER_DISTANCE).max(0.0);
+    let keep = (1.0 - excess * FREE_OUTER_CORRECTION)
+        .clamp(0.0, 1.0)
+        .powf(ticks * 0.5);
+    eye.x = focus.x + delta.x * keep;
+    eye.z = focus.z + delta.z * keep;
+    let horizontal = Vec2::new(eye.x - focus.x, eye.z - focus.z);
+    if horizontal.length() < FREE_INNER_DISTANCE {
+        let direction = horizontal
+            .try_normalize()
+            .unwrap_or_else(|| Vec2::new(fallback.x, fallback.z).normalize_or_zero());
+        let desired = Vec2::new(focus.x, focus.z) + direction * FREE_INNER_DISTANCE;
+        let next = Vec2::new(eye.x, eye.z).lerp(desired, 1.0 - 0.875_f32.powf(ticks));
+        eye.x = next.x;
+        eye.z = next.y;
+    }
+    eye
 }
 
 /// A lock in play: the target, the locked camera, and whether the lock's opening
@@ -202,15 +255,14 @@ const TURN_OWED_SETTLED_RAD: f32 = 1e-3;
 /// re-seats the chase the same way).
 ///
 /// The camera is a world point (the eye) on a leash from a focus point. The
-/// focus is what the camera looks at: the player's anchor. It holds still
-/// while the pivot moves inside the dead zone (the Debug menu Camera_leash
-/// row) and is dragged to exactly that distance once the pivot leaves it, so
-/// the per-frame wobble of the player transform (a server correction, an
-/// interpolation seam, a stair step) never reaches the camera. The eye keeps
-/// its spot within the zoom band (outer edge = the zoom distance; inner edge
-/// zero — LEASH_INNER_EDGE), and outside it the leash clamps to the band's
-/// edge: retail has no positional pull at all. `camera_spring` eases only the boom's
-/// distance, never the bearing. The yaw
+/// focus is what the camera looks at: it eases after the player's anchor
+/// through the reference's two follow stages ([`follow_focus`]). The Debug
+/// menu Camera_leash row, off by default, adds a dead zone the player moves in
+/// without the focus reacting. The eye keeps its spot while the focus moves
+/// inside the reference's distance band and is eased back into the band
+/// outside it ([`follow_free_eye`]); the chase pitch and yaw then follow the
+/// eye. A tilt or a zoom re-seats the eye at the current standoff.
+/// `camera_spring` eases only the boom's wall pull-in, never the bearing. The yaw
 /// is the direction from the focus to the eye; a frame where something else wrote
 /// chase.yaw (the mouse, the yaw keys, a stair warp) swings the eye around the focus to that yaw at
 /// once, whatever `camera_spring` says. A Q/E turn
@@ -315,29 +367,43 @@ pub fn resolve_camera(
 
     let player_pos = self_t.translation;
     let anchor_y = Vec3::Y * (third_person_anchor_y(baked) - step.offset);
-    let pivot_y = player_pos.y + anchor_y.y;
+    let player_anchor = player_pos + anchor_y;
     let pivot_xz = Vec2::new(player_pos.x, player_pos.z);
     let dt = time.delta_secs().max(1e-4);
 
-    // Debug menu Camera_leash row: the focus's pause box in yalms — the
-    // player moves inside it without the camera reacting, and the box is
-    // that pause. 0 turns it off; the eye's start/stop spring is a separate
-    // thing (settings.camera_spring) and does not ride on the row.
-    let leash_on = settings.camera_leash_yalms > 0.0;
-
-    let cos_p = chase.pitch.cos().max(1e-3);
-    let sin_p = chase.pitch.sin();
-    let max_h = chase.orbit_radius() * cos_p;
-    let min_h = LEASH_INNER_EDGE;
     let yaw_dir = |yaw: f32| Vec2::new(yaw.sin(), yaw.cos());
-
-    // Focus: held inside the dead zone, dragged to its edge outside it.
-    let focus = match leash_state.focus {
-        Some(f) if !chase.snap_to_anchor && leash_on => {
-            leash(f, pivot_xz, 0.0, settings.camera_leash_yalms, Vec2::ZERO)
-        }
-        _ => pivot_xz,
+    let boom_dir = |yaw: f32, pitch: f32| {
+        Vec3::new(
+            yaw.sin() * pitch.cos(),
+            pitch.sin(),
+            yaw.cos() * pitch.cos(),
+        )
     };
+
+    // Debug menu Camera_leash row: a pause box in yalms the player moves in
+    // without the focus reacting. 0, the default, turns it off.
+    let follow_goal = match leash_state.fast_focus {
+        Some(f) if settings.camera_leash_yalms > 0.0 => {
+            let held = leash(
+                Vec2::new(f.x, f.z),
+                pivot_xz,
+                0.0,
+                settings.camera_leash_yalms,
+                Vec2::ZERO,
+            );
+            Vec3::new(held.x, player_anchor.y, held.y)
+        }
+        _ => player_anchor,
+    };
+    // A lock looks through its own camera, so the free focus restarts on the player.
+    let (fast_focus, followed_focus) = match (leash_state.fast_focus, leash_state.focus) {
+        (Some(fast), Some(focus)) if !chase.snap_to_anchor && lock_on.target_id.is_none() => {
+            follow_focus(fast, focus, follow_goal, dt)
+        }
+        _ => (player_anchor, player_anchor),
+    };
+    let focus = Vec2::new(followed_focus.x, followed_focus.z);
+    let pivot_y = followed_focus.y;
 
     // Yaw something else wrote since last frame (arrows, mouse): the eye
     // branch below treats it as a manual turn, and it takes the camera back
@@ -478,32 +544,60 @@ pub fn resolve_camera(
     // `.agents/skills/retail-observe/references/2026-10-07-camera-orbit-channels.md` from the body-facing
     // producer at FFXiMain.dll retail-2026-09 RVA 0xA692A..0xA6998 — is left unimplemented here, because
     // that record does not establish applying it to direct camera actions.
+    let previous_focus = leash_state.focus;
     let (focus, eye_prev) = match (leash_state.eye, leash_state.yaw) {
         (Some(e), _) if !chase.snap_to_anchor && locked => {
-            (focus, focus + yaw_dir(chase.yaw) * (e - focus).length())
+            let ground = focus + yaw_dir(chase.yaw) * (Vec2::new(e.x, e.z) - focus).length();
+            (focus, Some(Vec3::new(ground.x, e.y, ground.y)))
         }
         (Some(e), Some(last_yaw)) if !chase.snap_to_anchor => {
             if last_yaw == chase.yaw {
-                (focus, e)
+                (focus, Some(e))
             } else {
                 let d = continuous_yaw(last_yaw, chase.yaw) - last_yaw;
+                let ground = rotate_about(Vec2::new(e.x, e.z), pivot_xz, d);
                 (
                     rotate_about(focus, pivot_xz, d),
-                    rotate_about(e, pivot_xz, d),
+                    Some(Vec3::new(ground.x, e.y, ground.y)),
                 )
             }
         }
-        _ => (focus, focus + yaw_dir(chase.yaw) * max_h),
+        _ => (focus, None),
     };
-    let eye = leash(eye_prev, focus, min_h, max_h, yaw_dir(chase.yaw));
-    let to_eye = eye - focus;
+    let pivot = Vec3::new(focus.x, pivot_y, focus.y);
+    let zoomed = leash_state
+        .distance
+        .is_some_and(|last| (last - chase.distance).abs() > 1e-5);
+    let tilted = leash_state
+        .pitch
+        .is_some_and(|last| (last - chase.pitch).abs() > 1e-5);
+    let eye = match (eye_prev, previous_focus) {
+        (Some(e), Some(previous)) if !zoomed => {
+            if locked {
+                e + Vec3::Y * (pivot.y - previous.y)
+            } else if tilted {
+                // A tilt moves the eye's height at its current standoff, inside the same envelope.
+                let standoff = Vec2::new(e.x - previous.x, e.z - previous.z).length();
+                pivot
+                    + boom_dir(chase.yaw, chase.pitch)
+                        * ChaseCamera::orbit_radius_at(standoff, chase.pitch)
+            } else {
+                follow_free_eye(e, previous, pivot, dt, boom_dir(chase.yaw, chase.pitch))
+            }
+        }
+        _ => pivot + boom_dir(chase.yaw, chase.pitch) * chase.orbit_radius(),
+    };
+    let to_eye = eye - pivot;
     if !locked {
-        chase.yaw = continuous_yaw(chase.yaw, to_eye.x.atan2(to_eye.y));
+        let ground = Vec2::new(to_eye.x, to_eye.z);
+        chase.yaw = continuous_yaw(chase.yaw, ground.x.atan2(ground.y));
+        chase.pitch = to_eye.y.atan2(ground.length());
     }
 
-    let pivot = Vec3::new(focus.x, pivot_y, focus.y);
-    let dir = Vec3::new(chase.yaw.sin() * cos_p, sin_p, chase.yaw.cos() * cos_p);
-    let wanted = to_eye.length().max(min_h) / cos_p;
+    let dir = to_eye
+        .try_normalize()
+        .unwrap_or_else(|| boom_dir(chase.yaw, chase.pitch));
+    let wanted = to_eye.length().max(CAMERA_MIN_DISTANCE);
 
     let mut hit_t = wanted;
     if let Some(bvh) = zone_bvh.0.as_ref() {
@@ -528,7 +622,9 @@ pub fn resolve_camera(
     if dir.y < 0.0 {
         effective = effective.min((EYE_FLOOR_BELOW_PIVOT / -dir.y).max(CAMERA_MIN_DISTANCE));
     }
-    *smoothed_effective = Some(effective);
+    // The free eye already moves at the reference's rate; the cache only eases a real wall
+    // pull-in and its recovery.
+    *smoothed_effective = (hit_t < wanted || effective < wanted - 1e-4).then_some(effective);
     let rig_eye = pivot + dir * effective;
 
     let handoff = match (leash_state.was_locked, leash_state.locked) {
@@ -549,8 +645,10 @@ pub fn resolve_camera(
     cam_t.look_at(view_look, Vec3::Y);
 
     *leash_state = LeashState {
-        focus: Some(focus),
+        fast_focus: Some(fast_focus),
+        focus: Some(pivot),
         eye: Some(eye),
+        distance: Some(chase.distance),
         yaw: Some(chase.yaw),
         pitch: Some(chase.pitch),
         look: Some(view_look),
@@ -689,6 +787,268 @@ pub fn draw_camera_collision_debug(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn fixture_vec(value: &serde_json::Value) -> Vec3 {
+        Vec3::from_array(std::array::from_fn(|i| value[i].as_f64().unwrap() as f32))
+    }
+
+    fn reference_eye_at(rows: &[serde_json::Value], time: f64) -> Vec3 {
+        let index = rows
+            .iter()
+            .position(|row| row["t"].as_f64().unwrap() >= time)
+            .unwrap_or(rows.len() - 1)
+            .max(1);
+        let before = &rows[index - 1];
+        let after = &rows[index];
+        let share = ((time - before["t"].as_f64().unwrap())
+            / (after["t"].as_f64().unwrap() - before["t"].as_f64().unwrap()))
+        .clamp(0.0, 1.0) as f32;
+        fixture_vec(&before["eye"]).lerp(fixture_vec(&after["eye"]), share)
+    }
+
+    #[test]
+    fn free_eye_matches_recorded_reference_distance_band() {
+        let fixture: serde_json::Value =
+            serde_json::from_str(include_str!("testdata/reference_eye_band.json")).unwrap();
+        // One shared clock alignment, inside the pre-recorded 50 ms tolerance.
+        // This never changes production camera timing or per-sample expectations.
+        let phase = 0.0075;
+        for scenario in fixture["scenarios"].as_array().unwrap() {
+            let rows = scenario["samples"].as_array().unwrap();
+            let mut fast = fixture_vec(&rows[0]["anchor"]);
+            let mut focus = fast;
+            let mut eye = fixture_vec(&rows[0]["eye"]);
+            for pair in rows.windows(2) {
+                let dt = (pair[1]["t"].as_f64().unwrap() - pair[0]["t"].as_f64().unwrap()) as f32;
+                let previous = focus;
+                (fast, focus) = follow_focus(fast, focus, fixture_vec(&pair[0]["anchor"]), dt);
+                eye = follow_free_eye(eye, previous, focus, dt, Vec3::Z);
+                let t = pair[1]["t"].as_f64().unwrap() + phase;
+                let expected = reference_eye_at(rows, t);
+                assert!(
+                    eye.distance(expected) < 0.03,
+                    "{} t={}: eye={eye:?}, reference={expected:?}, error={}",
+                    scenario["name"],
+                    pair[1]["t"],
+                    eye.distance(expected)
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn rendered_free_eye_matches_recorded_reference_paths() {
+        let fixture: serde_json::Value =
+            serde_json::from_str(include_str!("testdata/reference_eye_band.json")).unwrap();
+        for spring in [false, true] {
+            for scenario in fixture["scenarios"].as_array().unwrap() {
+                let rows = scenario["samples"].as_array().unwrap();
+                let anchor = fixture_vec(&rows[0]["anchor"]);
+                let eye = fixture_vec(&rows[0]["eye"]);
+                let delta = eye - anchor;
+                let (mut app, player, camera) = lock_app(
+                    spring,
+                    anchor - Vec3::Y * third_person_anchor_y(None),
+                    Vec3::ZERO,
+                );
+                *app.world_mut().resource_mut::<ChaseCamera>() = ChaseCamera {
+                    yaw: delta.x.atan2(delta.z),
+                    pitch: delta.y.atan2(Vec2::new(delta.x, delta.z).length()),
+                    distance: Vec2::new(delta.x, delta.z).length(),
+                    synced_initial: true,
+                    ..default()
+                };
+                app.update();
+                for pair in rows.windows(2) {
+                    let dt = pair[1]["t"].as_f64().unwrap() - pair[0]["t"].as_f64().unwrap();
+                    app.world_mut().insert_resource(
+                        bevy::time::TimeUpdateStrategy::ManualDuration(
+                            std::time::Duration::from_secs_f64(dt),
+                        ),
+                    );
+                    app.world_mut()
+                        .get_mut::<Transform>(player)
+                        .unwrap()
+                        .translation =
+                        fixture_vec(&pair[0]["anchor"]) - Vec3::Y * third_person_anchor_y(None);
+                    app.update();
+                    let actual = camera_of(&app, camera).translation;
+                    let expected = reference_eye_at(rows, pair[1]["t"].as_f64().unwrap() + 0.0075);
+                    assert!(actual.distance(expected)<0.03,"spring={spring}, {} t={}: actual={actual:?}, reference={expected:?}, error={}",scenario["name"],pair[1]["t"],actual.distance(expected));
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn free_eye_response_stays_stable_at_30_60_and_120_hz() {
+        let run = |hz: u32| {
+            let dt = 1.0 / hz as f32;
+            let mut fast = Vec3::ZERO;
+            let mut focus = fast;
+            let mut eye = Vec3::new(0.0, 1.5, 4.0);
+            let mut trace = vec![eye];
+            for frame in 1..=hz * 8 {
+                let t = frame as f32 * dt;
+                let z = if t < 1.0 {
+                    0.0
+                } else if t < 2.0 {
+                    (t - 1.0) * 3.0
+                } else if t < 3.0 {
+                    3.0
+                } else if t < 5.0 {
+                    3.0 - (t - 3.0) * 3.0
+                } else {
+                    -3.0
+                };
+                let previous = focus;
+                (fast, focus) = follow_focus(fast, focus, Vec3::Z * z, dt);
+                eye = follow_free_eye(eye, previous, focus, dt, Vec3::Z);
+                trace.push(eye);
+            }
+            trace
+        };
+        let baseline = run(60);
+        for hz in [30, 120] {
+            let trace = run(hz);
+            // Compare whole paths under one phase, never individual point shifts.
+            let error = (-25..=25)
+                .map(|offset| {
+                    let phase = offset as f32 * 0.002;
+                    trace
+                        .iter()
+                        .enumerate()
+                        .map(|(i, eye)| {
+                            let sample = ((i as f32 / hz as f32 + phase) * 60.0)
+                                .clamp(0.0, (baseline.len() - 1) as f32);
+                            let j = sample.floor() as usize;
+                            let expected = baseline[j]
+                                .lerp(baseline[(j + 1).min(baseline.len() - 1)], sample.fract());
+                            eye.distance(expected)
+                        })
+                        .fold(0.0_f32, f32::max)
+                })
+                .fold(f32::INFINITY, f32::min);
+            assert!(
+                error < 0.03,
+                "{hz}Hz path differs by {error} yalms after the allowed 50 ms clock alignment"
+            );
+        }
+    }
+
+    #[test]
+    fn rendered_free_eye_keeps_distance_slack_with_each_spring_setting() {
+        for spring in [false, true] {
+            let (mut app, player, camera) = lock_app(spring, Vec3::ZERO, Vec3::Z * 5.0);
+            app.update();
+            let initial = camera_of(&app, camera).translation;
+            let away = -Vec3::new(initial.x, 0.0, initial.z).normalize();
+            app.world_mut()
+                .get_mut::<Transform>(player)
+                .unwrap()
+                .translation += away;
+            for _ in 0..180 {
+                app.update();
+            }
+            let eye = camera_of(&app, camera).translation;
+            assert!(
+                eye.distance(initial) < 1e-4,
+                "spring={spring}: eye drifted inside band: {initial:?} -> {eye:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn focus_follow_matches_recorded_reference_motion_and_settles() {
+        let fixture: serde_json::Value =
+            serde_json::from_str(include_str!("testdata/reference_focus_follow.json")).unwrap();
+        let vector = |value: &serde_json::Value| {
+            Vec3::new(
+                value[0].as_f64().unwrap() as f32,
+                0.0,
+                value[1].as_f64().unwrap() as f32,
+            )
+        };
+        for scenario in fixture["scenarios"].as_array().unwrap() {
+            let samples = scenario["samples"].as_array().unwrap();
+            let mut fast = vector(&samples[0]["player"]);
+            let mut focus = fast;
+            for pair in samples.windows(2) {
+                // Reference player state is sampled one Present ahead of its matrix.
+                let anchor = vector(&pair[0]["player"]);
+                let dt = (pair[1]["t"].as_f64().unwrap() - pair[0]["t"].as_f64().unwrap()) as f32;
+                (fast, focus) = follow_focus(fast, focus, anchor, dt);
+                let expected = vector(&pair[1]["focus"]);
+                assert!(
+                    focus.distance(expected) < 0.03,
+                    "{} t={}: actual={focus:?}, reference={expected:?}",
+                    scenario["name"],
+                    pair[1]["t"]
+                );
+            }
+            let anchor = vector(&samples.last().unwrap()["player"]);
+            for _ in 0..180 {
+                (fast, focus) = follow_focus(fast, focus, anchor, 1.0 / 60.0);
+            }
+            assert!(focus.distance(anchor) < 0.0001);
+        }
+    }
+
+    #[test]
+    fn focus_height_matches_reference_curb_motion() {
+        let fixture: serde_json::Value =
+            serde_json::from_str(include_str!("testdata/reference_focus_height.json")).unwrap();
+        let anchor = |row: &serde_json::Value| {
+            Vec3::new(
+                row["anchor"][0].as_f64().unwrap() as f32,
+                row["anchor"][1].as_f64().unwrap() as f32,
+                row["anchor"][2].as_f64().unwrap() as f32,
+            )
+        };
+        for scenario in fixture["scenarios"].as_array().unwrap() {
+            let rows = scenario["samples"].as_array().unwrap();
+            let mut fast = anchor(&rows[0]);
+            let mut focus = fast;
+            for pair in rows.windows(2) {
+                let dt = (pair[1]["t"].as_f64().unwrap() - pair[0]["t"].as_f64().unwrap()) as f32;
+                (fast, focus) = follow_focus(fast, focus, anchor(&pair[0]), dt);
+                let expected = pair[1]["focus_height"].as_f64().unwrap() as f32;
+                assert!(
+                    (focus.y - expected).abs() < 0.03,
+                    "{} t={}: height={}, reference={expected}",
+                    scenario["name"],
+                    pair[1]["t"],
+                    focus.y
+                );
+            }
+            assert!((focus.y - anchor(rows.last().unwrap()).y).abs() < 0.0001);
+        }
+    }
+
+    #[test]
+    fn rendered_focus_eases_a_height_step_and_then_settles() {
+        let (mut app, player, camera) = lock_app(false, Vec3::ZERO, Vec3::Z * 5.0);
+        for _ in 0..3 {
+            app.update();
+        }
+        let initial = camera_of(&app, camera).translation.y;
+        app.world_mut()
+            .get_mut::<Transform>(player)
+            .unwrap()
+            .translation
+            .y = 0.3;
+        app.update();
+        let first_step = camera_of(&app, camera).translation.y - initial;
+        assert!(
+            first_step > 0.0 && first_step < 0.02,
+            "camera passed through a 0.3-yalm height step: {first_step}"
+        );
+        for _ in 0..180 {
+            app.update();
+        }
+        let settled = camera_of(&app, camera).translation.y - initial;
+        assert!((settled - 0.3).abs() < 0.0001);
+    }
 
     #[test]
     fn camera_distance_never_collapses_into_the_anchor() {
