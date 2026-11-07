@@ -31,7 +31,7 @@
   "positions": "Use list origin and selected displacement from .51. In the Traits fixture the help text starts at logical (136,24). Its viewport clips horizontally to x=136 through 1144 exclusive. Row text uses the full viewport. Vertex positions subtract half a pixel from logical positions.",
   "material": "Witnessed stage modulates texture and diffuse color using operation 5 for RGB and alpha. Alpha test greater than zero, additive ONE/ONE blending, nearest magnification and linear minification. All four vertices use the same ARGB. Cure selected and Magic Def. Bonus use 80803040, adjacent Cure II uses 80404040, and Traits help uses 80808080. Scope these tints to these states.",
   "validation": "Independently projected every corner, UV and tint of all 65 glyph draws from their text, first origin and original width table. All matched exactly. Draw ranges and capture seals appear in the projection.",
-  "bank_evidence": "Three installed same-name texture records examined. ROM/119/51.DAT has a distinct raster from the other two. On the retained help sentence, its red-channel correlation with screenshot pixels was 0.9952, versus 0.9307 for ROM/0/1.DAT and ROM/118/111.DAT. This supports the English raster for this fixture; live registry identity is unsealed.",
+  "bank_evidence": "Three installed same-name texture records examined. ROM/119/51.DAT has a distinct raster from the other two. On the retained help sentence, its red-channel correlation with screenshot pixels was 0.9952, versus 0.9307 for ROM/0/1.DAT and ROM/118/111.DAT. This supports the English raster for this fixture; see live_binding for the later upload witness.",
   "limits": "No complete pixel/compositing acceptance, non-ASCII mapping, unavailable-font behavior, long scrolling hints, other locale or row-color policy. Retain existing compatibility outside the measured scope.",
   "acceptance": "Match each observed cell, advance, viewport, material and tint exactly. Require projected screen vertices within one logical pixel for the matched fixtures. Compare rendered glyphs using the qualified English raster before native closure.",
   "evidence": {
@@ -48,7 +48,7 @@
     720
   ],
   "blend_requirement": "ONE/ONE adds the source RGB contribution once. A source-alpha additive mode scales that contribution again and fails this contract.",
-  "bank_comparison": "Compared the red-channel composite on both bracketing images. Among 1858 pixels where candidate predictions differ by at least 32/255, English raster mean absolute error was 2.27/255 versus 50.30\u201350.31/255 for the two matching alternative rasters. English has lowest error over all 5072 pixels as well. Background is estimated from the same toolbar scanlines. The images bracket one scenario. This identifies the matching raster among tested candidates. Live registry ownership and full pixel equivalence remain unverified.",
+  "bank_comparison": "Compared the red-channel composite on both bracketing images. Among 1858 pixels where candidate predictions differ by at least 32/255, English raster mean absolute error was 2.27/255 versus 50.30\u201350.31/255 for the two matching alternative rasters. English has lowest error over all 5072 pixels as well. Background is estimated from the same toolbar scanlines. The images bracket one scenario. This identifies the matching raster among tested candidates. See live_binding for subsequent payload identification. Full pixel equivalence remains unverified.",
   "printable_ascii_advances": {
     "range": "U+0020 through U+007E inclusive, in code point order",
     "units": "logical pixels",
@@ -160,5 +160,18 @@
     "qualification": "Draw state and shader generation establish this comparison. The capture does not measure half-step input precision or original hardware rounding.",
     "host_acceptance": "Select this test explicitly for the witnessed font material. A nonzero RGB texel with zero alpha must leave the destination unchanged. Test post-stage alpha at 0.25/255 and 0.75/255 for rejection and acceptance. Preserve existing materials when the test is omitted.",
     "provenance": "Pinned feca21f0ad3393a44d6b87f328949f805cecd60e. runtime/portable/gfx_msl.c SHA256 a5e092839373bdc5003913ce84bc5dfe8193fca71ca13780f8fdf151c08dee2b. runtime/portable/d3d8.c SHA256 ab8a98f13c0cf7db2aa1c2e117cee9d1935cd7d2c95c1e5e848ad3a0d017d6bf. See sealed draw ranges under evidence."
+  },
+  "live_binding": {
+    "scope": "Fresh October English baseline, WHM11 Readability, White Magic list. Draws 1204 through 1207 spell Cure and bind the logged level-zero texture.",
+    "result": "The 1024x2048 DXT3 upload used by these draws has FNV-1a-64 7d9fc1e8a2b894d2. Only file 39542 matches among the three candidates. Its level-zero payload SHA256 is a0ea6385b3bb44c37c6a2de9b03017f9d6feaaee21f423f85a748eb190cef4ab. Both alternative payloads have FNV-1a-64 62245557d2b60d02.",
+    "limit": "This identifies the uploaded raster for the captured list. General registry insertion order and other locales remain unverified.",
+    "evidence": {
+      "artifacts/catalogue-font-binding-57/reference-self-cure/identity.json": "e6cf0099d5739900e9fa84b96e3caeffb7dace368adf792adb87fea436c11734",
+      "artifacts/catalogue-font-binding-57/reference-self-cure/profile.json": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48",
+      "artifacts/catalogue-font-binding-57/reference-self-cure/effective-settings.json": "17006fd93a0c3e698cd69416469daeae048f3188425e8e27498d10520745bfd8",
+      "artifacts/catalogue-font-binding-57/reference-self-cure/draw.log": "ddae5bdcd5e634da4d1261c03b12f08247e80a117ac3d3fa9f94934cbbaf181b",
+      "artifacts/catalogue-font-binding-57/reference-self-cure/font-uploads.txt": "32a12b3f6f7bd06d560b8536a0ed3e840a5c908f4be900d86e12b5ae06513b82",
+      "artifacts/catalogue-font-binding-57/reference-self-cure/list.png": "ba71674b42b65d3f7e6ce9aa014f8c34246bff7835d6c9458a70946a4b784cd6"
+    }
   }
 }
