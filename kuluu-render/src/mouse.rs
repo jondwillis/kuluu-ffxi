@@ -273,9 +273,13 @@ pub fn collect_mouse_system(
     mut cursor: MessageReader<CursorMoved>,
     windows: Query<(&Window, &CursorOptions), With<PrimaryWindow>>,
     mut state: ResMut<MousePointer>,
+    mut was_focused: Local<Option<bool>>,
 ) {
-    // A release outside the window may never arrive. Cancel the gesture before any consumer runs.
-    if windows.single().is_ok_and(|(window, _)| !window.focused) {
+    // A release outside the window may never arrive. Cancel the gesture when focus goes, before any
+    // consumer runs. Input after that still counts: a press on the window focuses it again, and the
+    // key drive injects pointer input without focus.
+    let focused = windows.single().map_or(true, |(window, _)| window.focused);
+    if was_focused.replace(focused) == Some(true) && !focused {
         motion.clear();
         buttons.clear();
         wheel.clear();
@@ -451,7 +455,9 @@ pub fn mouse_camera_system(
 
                 let (lo, hi) = match mode {
                     CameraMode::Chase => (ChaseCamera::PITCH_MIN, ChaseCamera::PITCH_MAX),
-                    CameraMode::FirstPerson => (ChaseCamera::FP_PITCH_MIN, ChaseCamera::FP_PITCH_MAX),
+                    CameraMode::FirstPerson => {
+                        (ChaseCamera::FP_PITCH_MIN, ChaseCamera::FP_PITCH_MAX)
+                    }
                 };
                 chase.pitch = (chase.pitch
                     + camera_height_pitch_rate_rad_per_sec(axis.y, chase.pitch, rig)
@@ -559,6 +565,51 @@ mod tests {
         app.world_mut().get_mut::<Window>(window).unwrap().focused = true;
         app.update();
         assert_eq!(app.world().resource::<ChaseCamera>().yaw, turned);
+    }
+
+    #[test]
+    fn an_unfocused_window_still_takes_a_whole_drag() {
+        let mut app = test_app();
+        app.add_message::<MouseMotion>()
+            .add_message::<MouseButtonInput>()
+            .add_message::<MouseWheel>()
+            .add_message::<CursorMoved>()
+            .add_plugins(MousePlugin)
+            .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+                std::time::Duration::from_secs_f64(1.0 / 30.0),
+            ));
+        let window = app
+            .world_mut()
+            .spawn((
+                Window {
+                    focused: false,
+                    resolution: bevy::window::WindowResolution::new(800, 600),
+                    ..default()
+                },
+                PrimaryWindow,
+                CursorOptions::default(),
+            ))
+            .id();
+        let moved = |position: Vec2| CursorMoved {
+            window,
+            position,
+            delta: None,
+        };
+        app.world_mut()
+            .write_message(moved(Vec2::new(400.0, 300.0)));
+        app.update();
+        app.world_mut().write_message(MouseButtonInput {
+            button: MouseButton::Right,
+            state: ButtonState::Pressed,
+            window,
+        });
+        app.update();
+        app.world_mut()
+            .write_message(moved(Vec2::new(500.0, 300.0)));
+        app.update();
+        app.update();
+        assert!(app.world().resource::<MousePointer>().right_dragged);
+        assert_ne!(app.world().resource::<ChaseCamera>().yaw, 0.0);
     }
 
     #[test]
