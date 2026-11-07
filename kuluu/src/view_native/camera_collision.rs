@@ -255,6 +255,19 @@ const CAMERA_MIN_DISTANCE: f32 = 0.5;
 /// by [`ChaseCamera::orbit_radius`].
 const EYE_FLOOR_BELOW_PIVOT: f32 = ChaseCamera::EYE_FLOOR_BELOW_ANCHOR;
 
+/// A free eye that the look point's ray finds behind geometry moves to the first hit, then this
+/// much further toward the look point, yalms.
+const EYE_HIT_STANDOFF: f32 = 0.5;
+
+/// A moved free eye stays this far above the floor and below the ceiling at its spot, yalms.
+const EYE_CLEARANCE: f32 = 0.17;
+
+/// How far above and below the eye the clearance looks for a floor or ceiling, yalms.
+const EYE_CLEARANCE_REACH: f32 = 10.0;
+
+/// The clearance runs only on frames that move the eye further than this, yalms.
+const EYE_CLEARANCE_MOVED: f32 = 0.01;
+
 const OUTWARD_LERP: f32 = 0.18;
 
 const INWARD_LERP: f32 = 0.45;
@@ -603,8 +616,9 @@ pub fn resolve_camera(
             } else if tilted {
                 // A tilt lifts the eye by the rise the input system priced into its pitch step and
                 // leaves the standoff alone. Held past the 6.0 band the eye climbs on against the
-                // band's pull and eases back on release, as the reference's does. Kuluu bounds the
-                // fall by the eye floor; the reference's eye meets the ground through its wall test.
+                // band's pull and eases back on release, as the reference's does. Lowered to the
+                // ground, the eye meets it through the terrain test. Without zone collision the eye
+                // floor bounds the fall.
                 let last_pitch = leash_state.pitch.unwrap_or(chase.pitch);
                 let tilt_rate = camera_height_pitch_rate_rad_per_sec(
                     1.0,
@@ -622,13 +636,18 @@ pub fn resolve_camera(
                     true,
                 );
                 eye_holdoff = height.holdoff;
-                let mut ground = Vec2::new(eye.x - pivot.x, eye.z - pivot.z);
-                if eye.y - pivot.y < -EYE_FLOOR_BELOW_PIVOT && chase.pitch < 0.0 {
-                    // Tilted on past the floor, the eye closes in at the floor's height.
-                    ground = ground.clamp_length_max(EYE_FLOOR_BELOW_PIVOT / (-chase.pitch).tan());
+                if let Some(bvh) = zone_bvh.0.as_ref() {
+                    meet_terrain(e, eye, pivot, eye_holdoff, bvh)
+                } else {
+                    let mut ground = Vec2::new(eye.x - pivot.x, eye.z - pivot.z);
+                    if eye.y - pivot.y < -EYE_FLOOR_BELOW_PIVOT && chase.pitch < 0.0 {
+                        // Tilted on past the floor, the eye closes in at the floor's height.
+                        ground =
+                            ground.clamp_length_max(EYE_FLOOR_BELOW_PIVOT / (-chase.pitch).tan());
+                    }
+                    let height = (eye.y - pivot.y).max(-EYE_FLOOR_BELOW_PIVOT);
+                    pivot + Vec3::new(ground.x, height, ground.y)
                 }
-                let height = (eye.y - pivot.y).max(-EYE_FLOOR_BELOW_PIVOT);
-                pivot + Vec3::new(ground.x, height, ground.y)
             } else {
                 let (eye, height) = follow_free_eye(
                     e,
@@ -639,7 +658,10 @@ pub fn resolve_camera(
                     false,
                 );
                 eye_holdoff = height.holdoff;
-                eye
+                match zone_bvh.0.as_ref() {
+                    Some(bvh) => meet_terrain(e, eye, pivot, eye_holdoff, bvh),
+                    None => eye,
+                }
             }
         }
         _ => pivot + boom_dir(chase.yaw, chase.pitch) * chase.orbit_radius(),
@@ -674,9 +696,9 @@ pub fn resolve_camera(
             None => target,
         }
     };
-    // The down-tilt floor: shorten the boom so the eye never drops a full
-    // EYE_FLOOR_BELOW_PIVOT under the pivot — retail's roll-toward-the-player.
-    if dir.y < 0.0 {
+    // Without zone collision, shorten the boom so the eye never drops a full
+    // EYE_FLOOR_BELOW_PIVOT under the pivot. With it, the terrain test keeps the eye off the ground.
+    if dir.y < 0.0 && zone_bvh.0.is_none() {
         effective = effective.min((EYE_FLOOR_BELOW_PIVOT / -dir.y).max(CAMERA_MIN_DISTANCE));
     }
     // The free eye already moves at the reference's rate; the cache only eases a real wall
@@ -720,6 +742,31 @@ pub fn resolve_camera(
         handoff,
     };
     chase.snap_to_anchor = false;
+}
+
+/// The reference's terrain test on the free eye, after its band and height steps. While camera
+/// input or a band push holds (`holdoff`), an eye that the ray from `look` finds behind geometry
+/// moves to the first hit plus [`EYE_HIT_STANDOFF`] toward `look`. An eye that moved from `start`
+/// then keeps [`EYE_CLEARANCE`] off the floor and ceiling straight above and below it. Held tilt
+/// past the floor therefore closes the eye in along the ground. The reference's idle recovery,
+/// which walks an occluded eye back toward an older clear look point, is not modelled.
+fn meet_terrain(start: Vec3, mut eye: Vec3, look: Vec3, holdoff: f32, bvh: &CollisionBvh) -> Vec3 {
+    let to_eye = eye - look;
+    let reach = to_eye.length();
+    if holdoff > 0.0 && reach > 0.0 {
+        if let Some(t) = bvh.ray_cast(look, to_eye / reach, reach) {
+            eye = look + to_eye / reach * (t - EYE_HIT_STANDOFF);
+        }
+    }
+    if eye.distance(start) > EYE_CLEARANCE_MOVED {
+        if let Some(t) = bvh.ray_cast(eye, Vec3::NEG_Y, EYE_CLEARANCE_REACH) {
+            eye.y = eye.y.max(eye.y - t + EYE_CLEARANCE);
+        }
+        if let Some(t) = bvh.ray_cast(eye, Vec3::Y, EYE_CLEARANCE_REACH) {
+            eye.y = eye.y.min(eye.y + t - EYE_CLEARANCE);
+        }
+    }
+    eye
 }
 
 /// How far above `feet` the posed skeleton reference `slot` of an entity's render actor sits; None while
@@ -1194,6 +1241,63 @@ mod tests {
             let (next, held) = follow_free_eye(eye, focus, dt, Vec3::Z, height, tilted);
             eye = next;
             height = Some(held);
+            frames.push(eye);
+        }
+        for (frame, up, out) in REFERENCE {
+            let at = frames[frame];
+            let gap = Vec2::new(at.y - up, Vec2::new(at.x, at.z).length() - out).length();
+            assert!(gap < 0.05, "frame {frame}: {at:?} against ({up}, {out})");
+        }
+    }
+
+    /// Reference: Selbina, the eye's tilt held toward the ground for 1.8 s, then released (2026-11-07,
+    /// 30 FPS frames). The eye stops 0.17 over the ground, closes in along it and springs back out.
+    #[test]
+    fn a_tilt_held_past_the_floor_closes_in_along_the_ground_and_springs_back() {
+        const ANCHOR: f32 = 1.14;
+        const TILT_FRAMES: std::ops::Range<usize> = 6..60;
+        const REFERENCE: [(usize, f32, f32); 11] = [
+            (0, 6.341, 2.999),
+            (20, 3.139, 3.0),
+            (34, 0.17, 3.0),
+            (35, 0.183, 2.424),
+            (40, 0.275, 1.308),
+            (50, 0.296, 1.153),
+            (59, 0.296, 1.152),
+            (60, 0.254, 1.501),
+            (61, 0.17, 2.209),
+            (66, 0.17, 2.912),
+            (75, 0.17, 2.992),
+        ];
+        let floor = CollisionBvh::from_world_triangles(vec![
+            [
+                Vec3::new(-50.0, 0.0, -50.0),
+                Vec3::new(50.0, 0.0, -50.0),
+                Vec3::new(-50.0, 0.0, 50.0),
+            ],
+            [
+                Vec3::new(50.0, 0.0, -50.0),
+                Vec3::new(50.0, 0.0, 50.0),
+                Vec3::new(-50.0, 0.0, 50.0),
+            ],
+        ]);
+        let dt = 1.0 / 30.0;
+        let focus = Vec3::Y * ANCHOR;
+        let mut eye = Vec3::new(0.0, 6.341, 2.999);
+        let mut height = None;
+        let mut frames = vec![eye];
+        for frame in 1..=REFERENCE[REFERENCE.len() - 1].0 {
+            let tilted = TILT_FRAMES.contains(&frame);
+            let start = eye;
+            if tilted {
+                eye.y -= CAMERA_EYE_RISE_YALMS_PER_SEC * dt;
+            }
+            let (next, held) = follow_free_eye(eye, focus, dt, Vec3::Z, height, tilted);
+            eye = meet_terrain(start, next, focus, held.holdoff, &floor);
+            height = Some(EyeHeight {
+                gap: (eye.y - focus.y).abs(),
+                ..held
+            });
             frames.push(eye);
         }
         for (frame, up, out) in REFERENCE {

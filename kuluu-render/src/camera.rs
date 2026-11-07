@@ -185,14 +185,19 @@ pub struct ChaseCamera {
 }
 
 impl ChaseCamera {
-    /// The reference lowers its eye no further than this below the anchor. Tilted on past it,
-    /// kuluu's eye closes in to [`Self::MIN_XZ_STANDOFF`] at that height. The reference keeps
-    /// closing, to about 1.15 yalms at a slightly higher eye, and springs back out on release.
+    /// The reference lowers its eye no further than this below the anchor on Selbina's flat ground.
+    /// The floor is the terrain, not a constant: with zone collision, Kuluu's free eye meets the
+    /// ground as the reference's does. This height bounds the orbit rig and a zone without collision.
     pub const EYE_FLOOR_BELOW_ANCHOR: f32 = 0.978;
 
     /// `-atan(EYE_FLOOR_BELOW_ANCHOR / MIN_XZ_STANDOFF)`: the eye on its floor at the minimum
-    /// standoff, 18.05 degrees below level.
-    pub const PITCH_MIN: f32 = -0.3151;
+    /// standoff, 18.05 degrees below level. Re-entering the chase view starts no lower.
+    pub const FLOOR_PITCH: f32 = -0.3151;
+
+    /// Retail's tilt has no lower bound either. Held past the floor, the eye meets the ground through
+    /// the zone collision's terrain test and closes in along it. This bound only keeps the chase pitch
+    /// short of vertical, as [`Self::PITCH_MAX`] does.
+    pub const PITCH_MIN: f32 = -(std::f32::consts::FRAC_PI_2 - 0.05);
 
     /// Retail has no pitch clamp, because retail has no pitch: a tilt adds to the eye's height and the
     /// free eye's distance band pulls it back. Held up past the band's 6.0, the eye settles where the
@@ -238,7 +243,8 @@ impl ChaseCamera {
     /// eye's height at a fixed horizontal standoff, so a polar eye grows its radius with the tilt.
     /// Looking down, the radius stops at [`Self::DIST_MAX`] and the standoff then shrinks toward
     /// [`Self::MIN_XZ_STANDOFF`], past which the radius grows instead. Looking up, the eye stops at
-    /// [`Self::EYE_FLOOR_BELOW_ANCHOR`] and the standoff shrinks instead.
+    /// [`Self::EYE_FLOOR_BELOW_ANCHOR`] and the standoff shrinks instead, below
+    /// [`Self::MIN_XZ_STANDOFF`] once past [`Self::FLOOR_PITCH`].
     pub fn orbit_radius(&self) -> f32 {
         Self::orbit_radius_at(self.distance, self.pitch)
     }
@@ -254,6 +260,16 @@ impl ChaseCamera {
             .max(Self::MIN_XZ_STANDOFF / cos_p)
             .clamp(Self::DIST_MIN, Self::DIST_MAX)
             .max(Self::MIN_XZ_STANDOFF / cos_p)
+            .min(Self::floor_radius(pitch))
+    }
+
+    /// Up past [`Self::FLOOR_PITCH`], the radius that keeps the eye on its floor while it closes in.
+    fn floor_radius(pitch: f32) -> f32 {
+        if pitch < Self::FLOOR_PITCH {
+            Self::EYE_FLOOR_BELOW_ANCHOR / (-pitch).sin()
+        } else {
+            f32::INFINITY
+        }
     }
 }
 
@@ -625,7 +641,7 @@ pub fn camera_transition_system(
         if matches!(transition.target_mode, CameraMode::Chase) {
             chase.pitch = chase
                 .pitch
-                .clamp(ChaseCamera::PITCH_MIN, ChaseCamera::PITCH_MAX);
+                .clamp(ChaseCamera::FLOOR_PITCH, ChaseCamera::PITCH_MAX);
         }
         transition.active = false;
     }
@@ -822,7 +838,7 @@ pub fn toggle_camera_mode(mode: &mut CameraMode, chase: &mut ChaseCamera) {
         CameraMode::FirstPerson => {
             chase.pitch = chase
                 .pitch
-                .clamp(ChaseCamera::PITCH_MIN, ChaseCamera::PITCH_MAX);
+                .clamp(ChaseCamera::FLOOR_PITCH, ChaseCamera::PITCH_MAX);
             CameraMode::Chase
         }
     };
@@ -1043,7 +1059,7 @@ mod tests {
         assert_eq!(mode, CameraMode::Chase);
         assert_eq!(
             chase.pitch,
-            ChaseCamera::PITCH_MIN,
+            ChaseCamera::FLOOR_PITCH,
             "Chase re-entry clamps pitch up to the floor"
         );
 
@@ -1056,7 +1072,7 @@ mod tests {
 
     /// The reference's tilt envelope from the resting eye (Selbina, 2026-11-06): the standoff
     /// holds 4.0 while the eye moves, the radius stops at 6.0 looking down, and the eye stops
-    /// 0.978 below the anchor looking up, closing to a 3.0 standoff at the up limit.
+    /// 0.978 below the anchor looking up, closing to a 3.0 standoff at the floor pitch.
     #[test]
     fn tilting_moves_the_eye_height_at_the_resting_standoff() {
         let eye = |pitch: f32| {
@@ -1089,11 +1105,19 @@ mod tests {
         // Up past the floor the eye stays 0.978 below the anchor and closes in.
         let (h, v) = eye(-16.0_f32.to_radians());
         assert!((v + 0.978).abs() < 1e-3 && h < 4.0 && h > 3.0, "{h} {v}");
-        let (h, v) = eye(ChaseCamera::PITCH_MIN);
+        let (h, v) = eye(ChaseCamera::FLOOR_PITCH);
         assert!(
             (h - 3.0).abs() < 2e-3 && (v + 0.978).abs() < 2e-3,
             "{h} {v}"
         );
+        // On past the floor pitch the eye keeps that height and closes in under the standoff.
+        let (h, v) = eye(-60_f32.to_radians());
+        assert!(
+            (v + 0.978).abs() < 1e-3 && (h - 0.565).abs() < 1e-3,
+            "{h} {v}"
+        );
+        let (_, v) = eye(ChaseCamera::PITCH_MIN);
+        assert!((v + 0.978).abs() < 1e-3, "{v}");
     }
 
     #[test]
@@ -1104,8 +1128,8 @@ mod tests {
                 let chase = ChaseCamera {
                     distance: ChaseCamera::DIST_MIN
                         + (ChaseCamera::DIST_MAX - ChaseCamera::DIST_MIN) * d as f32 / 30.0,
-                    pitch: ChaseCamera::PITCH_MIN
-                        + (ChaseCamera::PITCH_MAX - ChaseCamera::PITCH_MIN) * p as f32 / 30.0,
+                    pitch: ChaseCamera::FLOOR_PITCH
+                        + (ChaseCamera::PITCH_MAX - ChaseCamera::FLOOR_PITCH) * p as f32 / 30.0,
                     ..Default::default()
                 };
                 let r = chase.orbit_radius();
