@@ -153,5 +153,12 @@
     "source_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
     "range_sha256": "1eb7596f9d93b733452edff7a38008f1cb3334b7da456749f623a229662e681f",
     "qualification": "Binary table values for all 95 printable ASCII characters. Retained draw projections support the fixture subset. Other printable characters lack individual draw checks. Control characters, fallback and non-ASCII behavior remain unqualified."
+  },
+  "alpha_test": {
+    "scope": "Captured ordinary catalogue glyphs on the pinned Metal fixed-function path. Stage 1 is disabled.",
+    "comparison": "Compute A = clamp(2 * sampled texture alpha * diffuse alpha, 0, 1). Accept only if rint(255 * A) > 0. Reject the entire fragment before ONE/ONE blending.",
+    "qualification": "Draw state and shader generation establish this comparison. The capture does not measure half-step input precision or original hardware rounding.",
+    "host_acceptance": "Select this test explicitly for the witnessed font material. A nonzero RGB texel with zero alpha must leave the destination unchanged. Test post-stage alpha at 0.25/255 and 0.75/255 for rejection and acceptance. Preserve existing materials when the test is omitted.",
+    "provenance": "Pinned feca21f0ad3393a44d6b87f328949f805cecd60e. runtime/portable/gfx_msl.c SHA256 a5e092839373bdc5003913ce84bc5dfe8193fca71ca13780f8fdf151c08dee2b. runtime/portable/d3d8.c SHA256 ab8a98f13c0cf7db2aa1c2e117cee9d1935cd7d2c95c1e5e848ad3a0d017d6bf. See sealed draw ranges under evidence."
   }
 }
