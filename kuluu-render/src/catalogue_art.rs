@@ -17,8 +17,9 @@ use crate::byte_space_ui::{ByteSpaceUiAlphaTest, ByteSpaceUiBlend};
 use crate::hud::item_dat_root::ItemDatRoot;
 use crate::hud::menu_navigation::MenuNavigationSet;
 use crate::ui_element_atlas::{
-    read_ui_dats, PreparedUiBindingsContext, PreparedUiElement, PreparedUiMaterial, PreparedUiQuad,
-    PreparedUiSampling, PreparedUiTextureSource, UiElementAtlas, UiElementDatRoot,
+    read_ui_dats, PreparedUiBindingsContext, PreparedUiContext, PreparedUiElement,
+    PreparedUiMaterial, PreparedUiQuad, PreparedUiSampling, PreparedUiTextureSource,
+    UiElementAtlas, UiElementDatRoot,
 };
 
 // Qualified static resource identities from the accepted complete catalogue bank.
@@ -465,6 +466,50 @@ impl CatalogueGlyph {
     }
 }
 
+const STATUS_GLYPHS: &str = " '-ABCDEFGHIJKLMNOPQRSTUVWXYZ`abcdefghijklmnopqrstuvwxyz";
+
+/// Character identity within the qualified English Chat status alphabet.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub struct CatalogueStatusGlyph(char);
+impl CatalogueStatusGlyph {
+    pub fn from_char(character: char) -> Result<Self, CatalogueArtError> {
+        if STATUS_GLYPHS.contains(character) {
+            Ok(Self(character))
+        } else {
+            Err(CatalogueArtError::UnsupportedStatusGlyph(character))
+        }
+    }
+    pub fn character(self) -> char {
+        self.0
+    }
+    pub fn frame(self) -> usize {
+        self.0 as usize - 32
+    }
+    fn binding(self) -> FrameKey {
+        ("font    fontshp", self.frame())
+    }
+}
+
+/// Qualified draw operands; selecting a membership state remains consumer-owned.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CatalogueStatusTint {
+    Normal,
+    Linkshell,
+    UnityAbsent,
+    UnityDimmed,
+}
+impl CatalogueStatusTint {
+    /// Returns the operand for the shared loaded-byte tint operation.
+    pub fn argb(self) -> u32 {
+        match self {
+            Self::Normal => 0x80808080,
+            Self::Linkshell => 0x80806060,
+            Self::UnityAbsent => 0x80803040,
+            Self::UnityDimmed => 0x80404040,
+        }
+    }
+}
+
 /// Complete glyph artwork with an advance; line layout and formatting remain consumer-owned.
 #[derive(Debug)]
 pub struct PreparedCatalogueGlyph<'a> {
@@ -537,6 +582,7 @@ pub enum CatalogueArtError {
     UnsupportedGlyph(char),
     UnknownOrdinaryFace,
     UnsupportedOrdinaryGlyph(char),
+    UnsupportedStatusGlyph(char),
     InvalidOrdinaryFont,
     CommandMetadata(String),
     MissingCommand(CommandOrdinal),
@@ -649,6 +695,7 @@ pub enum CatalogueArtKey {
     ContextCaption(CatalogueContextCaption),
     ContextAbilityOverlay,
     Glyph(CatalogueGlyph),
+    StatusGlyph(CatalogueStatusGlyph),
     OrdinaryGlyph(CatalogueOrdinaryFace, CatalogueOrdinaryGlyph),
     Icon(CatalogueIcon),
 }
@@ -664,6 +711,7 @@ impl CatalogueArtKey {
             Self::ContextCaption(caption) => PublicationKey::ContextCaption(caption),
             Self::ContextAbilityOverlay => PublicationKey::ContextAbilityOverlay,
             Self::Glyph(glyph) => PublicationKey::Frame(glyph.binding()),
+            Self::StatusGlyph(glyph) => PublicationKey::StatusGlyph(glyph),
             Self::OrdinaryGlyph(face, glyph) => PublicationKey::OrdinaryGlyph(face, glyph),
             Self::Icon(icon) => {
                 PublicationKey::Frame((icon.family.element_group(), usize::from(icon.frame)))
@@ -705,6 +753,7 @@ enum PublicationKey {
     ChatStatus(CatalogueChatStatus),
     ContextCaption(CatalogueContextCaption),
     ContextAbilityOverlay,
+    StatusGlyph(CatalogueStatusGlyph),
     OrdinaryGlyph(CatalogueOrdinaryFace, CatalogueOrdinaryGlyph),
 }
 impl PublicationKey {
@@ -717,6 +766,7 @@ impl PublicationKey {
             Self::ChatStatus(_) => ("font    font", 0),
             Self::ContextCaption(caption) => caption.binding(),
             Self::ContextAbilityOverlay => ("menu    comwin", 20),
+            Self::StatusGlyph(glyph) => glyph.binding(),
             Self::OrdinaryGlyph(_, glyph) => (ORDINARY_TEXTURE, glyph.index()),
         }
     }
@@ -956,6 +1006,19 @@ impl CatalogueArt {
     pub fn glyph(&self, character: char) -> Result<PreparedCatalogueGlyph<'_>, CatalogueArtError> {
         let glyph = CatalogueGlyph::from_char(character)?;
         let element = self.frame(PublicationKey::Frame(glyph.binding()))?;
+        let advance = element.bounds().width() - 1.0;
+        if !advance.is_finite() || advance < 0.0 {
+            return Err(CatalogueArtError::InvalidGeometry);
+        }
+        Ok(PreparedCatalogueGlyph { element, advance })
+    }
+    /// Returns unit-scale status artwork and authored width-minus-one spacing, without panel placement or draw tint.
+    pub fn status_glyph(
+        &self,
+        character: char,
+    ) -> Result<PreparedCatalogueGlyph<'_>, CatalogueArtError> {
+        let glyph = CatalogueStatusGlyph::from_char(character)?;
+        let element = self.frame(PublicationKey::StatusGlyph(glyph))?;
         let advance = element.bounds().width() - 1.0;
         if !advance.is_finite() || advance < 0.0 {
             return Err(CatalogueArtError::InvalidGeometry);
@@ -1627,6 +1690,112 @@ impl<'a> Preparation<'a> {
         }
         Ok(element)
     }
+    fn status_glyph(
+        &mut self,
+        glyph: CatalogueStatusGlyph,
+        atlas: &mut UiElementAtlas,
+        root: &UiElementDatRoot,
+        images: &mut Assets<Image>,
+    ) -> FrameResult {
+        const FILE: u32 = 39542;
+        const TEXTURE: &str = "font    font";
+        self.qualified.get(&FILE).unwrap().clone()?;
+        let key = glyph.binding();
+        // The narrow atlas lookup shares images but still selects the first matching shape group.
+        let first_source = self
+            .dats
+            .iter()
+            .find_map(|(file, bytes)| find_ui_element_group(bytes, key.0).map(|_| *file))
+            .ok_or(CatalogueArtError::MissingElement {
+                group: key.0,
+                frame: key.1,
+            })?;
+        if first_source != FILE {
+            return Err(CatalogueArtError::UnqualifiedDependency(first_source));
+        }
+        let group = self
+            .groups
+            .entry((FILE, key.0))
+            .or_insert_with(|| {
+                let (actual, group) = self
+                    .dats
+                    .iter()
+                    .find_map(|(file, bytes)| {
+                        find_ui_element_group(bytes, key.0).map(|group| (*file, group))
+                    })
+                    .ok_or(CatalogueArtError::MissingElement {
+                        group: key.0,
+                        frame: key.1,
+                    })?;
+                if actual != FILE {
+                    return Err(CatalogueArtError::UnqualifiedDependency(actual));
+                }
+                Ok(group)
+            })
+            .as_ref()
+            .map_err(Clone::clone)?;
+        let element = group
+            .elements
+            .get(key.1)
+            .ok_or(CatalogueArtError::MissingElement {
+                group: key.0,
+                frame: key.1,
+            })?;
+        if element.components.len() != 1 {
+            return Err(CatalogueArtError::ComponentCount {
+                expected: 1,
+                actual: element.components.len(),
+            });
+        }
+        if element.components[0].texture_ref != TEXTURE {
+            return Err(CatalogueArtError::MissingTexture {
+                resource: FILE,
+                texture: TEXTURE.into(),
+            });
+        }
+        let identity = self
+            .textures
+            .entry((Some(FILE), FILE, TEXTURE.into()))
+            .or_insert_with(|| {
+                let bytes = &self.dats.iter().find(|(file, _)| *file == FILE).unwrap().1;
+                find_texture(bytes, TEXTURE)
+                    .map(TextureIdentity::from_texture)
+                    .ok_or(CatalogueArtError::MissingTexture {
+                        resource: FILE,
+                        texture: TEXTURE.into(),
+                    })
+            })
+            .as_ref()
+            .map_err(Clone::clone)?;
+        let context = PreparedUiContext {
+            supplemental_texture: Some(PreparedUiTextureSource {
+                file_id: FILE,
+                name: TEXTURE.into(),
+            }),
+            sampling: PreparedUiSampling::RepeatNearestMagLinearMin,
+        };
+        let prepared = atlas
+            .ensure_prepared_element_with_context(key.0, key.1, root, &context, images)
+            .ok_or(CatalogueArtError::MissingElement {
+                group: key.0,
+                frame: key.1,
+            })?;
+        if prepared.quads.len() != 1 {
+            return Err(CatalogueArtError::ComponentCount {
+                expected: 1,
+                actual: prepared.quads.len(),
+            });
+        }
+        let image = images
+            .get(&prepared.quads[0].image)
+            .ok_or(CatalogueArtError::MissingPreparedImage)?;
+        if !identity.matches(image) {
+            return Err(CatalogueArtError::PreparedTextureMismatch);
+        }
+        let mut complete = PreparedCatalogueElement::try_from_prepared(prepared, images)?;
+        complete.parts[0].alpha_test = Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte);
+        Ok(complete)
+    }
     fn context_caption(
         &mut self,
         caption: CatalogueContextCaption,
@@ -2202,6 +2371,13 @@ fn refresh(
             preparation.frame(39542, glyph.binding(), &mut atlas, &ui, &mut images),
         ));
     }
+    for character in STATUS_GLYPHS.chars() {
+        let glyph = CatalogueStatusGlyph::from_char(character).expect("supported status character");
+        entries.push((
+            CatalogueArtKey::StatusGlyph(glyph),
+            preparation.status_glyph(glyph, &mut atlas, &ui, &mut images),
+        ));
+    }
     let ordinary = state
         .sources
         .ordinary_face
@@ -2730,6 +2906,10 @@ mod tests {
         app.update();
         assert_eq!(app.world().resource::<CatalogueArt>().generation(), 2);
         assert!(matches!(
+            app.world().resource::<CatalogueArt>().status_glyph('A'),
+            Err(CatalogueArtError::MismatchedSources)
+        ));
+        assert!(matches!(
             app.world()
                 .resource::<CatalogueArt>()
                 .context_caption(CatalogueContextCaption::WhiteMagic),
@@ -2804,6 +2984,10 @@ mod tests {
             app.world()
                 .resource::<CatalogueArt>()
                 .context_ability_overlay(),
+            Err(CatalogueArtError::MissingSource)
+        ));
+        assert!(matches!(
+            app.world().resource::<CatalogueArt>().status_glyph('A'),
             Err(CatalogueArtError::MissingSource)
         ));
         assert!(app.world().resource::<CatalogueArt>().frames.is_empty());
@@ -3023,6 +3207,9 @@ mod tests {
             entries.push(make(CatalogueArtKey::ContextCaption(
                 CatalogueContextCaption::WhiteMagic,
             )));
+            entries.push(make(CatalogueArtKey::StatusGlyph(
+                CatalogueStatusGlyph::from_char('A').unwrap(),
+            )));
             entries.push(make(CatalogueArtKey::Body(
                 CatalogueBody::ContextMagicCategories,
                 CatalogueBodyStyle::Highlighted,
@@ -3073,6 +3260,11 @@ mod tests {
             0.0
         );
         assert!(art.context_ability_overlay().is_ok());
+        assert_eq!(art.status_glyph('A').unwrap().element.bounds().min.x, 0.0);
+        assert!(matches!(
+            art.status_glyph('B'),
+            Err(CatalogueArtError::MissingElement { .. })
+        ));
         assert_eq!(
             art.categories(
                 CatalogueKind::Magic,
@@ -3102,6 +3294,7 @@ mod tests {
         app.update();
         let art = app.world().resource::<CatalogueArt>();
         assert_eq!(art.generation(), 2);
+        assert_eq!(art.status_glyph('A').unwrap().element.bounds().min.x, 20.0);
         assert_eq!(
             art.context_caption(CatalogueContextCaption::WhiteMagic)
                 .unwrap()
@@ -3142,6 +3335,10 @@ mod tests {
         app.update();
         let art = app.world().resource::<CatalogueArt>();
         assert_eq!(art.generation(), 3);
+        assert!(matches!(
+            art.status_glyph('A'),
+            Err(CatalogueArtError::MissingSource)
+        ));
         assert!(matches!(
             art.context_caption(CatalogueContextCaption::WhiteMagic),
             Err(CatalogueArtError::MissingSource)
@@ -3823,6 +4020,103 @@ mod tests {
     }
 
     #[test]
+    fn status_alphabet_tints_and_publication_do_not_change_counter_roles() {
+        let spec: serde_json::Value =
+            serde_json::from_str(include_str!("../../docs/chat-status-art-observations.json"))
+                .unwrap();
+        assert_eq!(
+            STATUS_GLYPHS,
+            spec["status_font"]["alphabet"].as_str().unwrap()
+        );
+        assert_eq!(STATUS_GLYPHS.chars().count(), 56);
+        let fixture = Fixture::new();
+        let mut images = Assets::<Image>::default();
+        let image = images.add(Image::default());
+        let mut entries = Vec::new();
+        let mut keys = std::collections::BTreeSet::new();
+        for character in STATUS_GLYPHS.chars() {
+            let glyph = CatalogueStatusGlyph::from_char(character).unwrap();
+            assert_eq!(glyph.character(), character);
+            assert_eq!(glyph.frame(), character as usize - 32);
+            let key = CatalogueArtKey::StatusGlyph(glyph);
+            assert!(keys.insert(key.binding()));
+            assert_ne!(key.binding(), PublicationKey::Frame(glyph.binding()));
+            let mut status = prepare_complete(vec![quad(image.clone(), 0.0)], &images).unwrap();
+            status.parts[0].alpha_test = Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte);
+            entries.push((key, Ok(status)));
+            if let Ok(counter) = CatalogueGlyph::from_char(character) {
+                entries.push((
+                    CatalogueArtKey::Glyph(counter),
+                    prepare_complete(vec![quad(image.clone(), 0.0)], &images),
+                ));
+            }
+        }
+        for character in (0..=255).map(char::from).chain(['界', '😀']) {
+            if !STATUS_GLYPHS.contains(character) {
+                assert_eq!(
+                    CatalogueStatusGlyph::from_char(character),
+                    Err(CatalogueArtError::UnsupportedStatusGlyph(character))
+                );
+            }
+        }
+        assert!(CatalogueGlyph::from_char('A').is_err());
+        assert!(CatalogueStatusGlyph::from_char('0').is_err());
+        assert!(CatalogueStatusGlyph::from_char(':').is_err());
+        let mut art = CatalogueArt::default();
+        assert!(matches!(
+            art.status_glyph('A'),
+            Err(CatalogueArtError::MissingSource)
+        ));
+        let token = art.claim_provider::<()>().unwrap();
+        let source = fixture.open();
+        let mut preparation = Preparation::new(&[]);
+        let mut atlas = UiElementAtlas::default();
+        assert!(matches!(
+            preparation.status_glyph(
+                CatalogueStatusGlyph::from_char('A').unwrap(),
+                &mut atlas,
+                &UiElementDatRoot(Some(source.clone())),
+                &mut images
+            ),
+            Err(CatalogueArtError::MissingResource(39542))
+        ));
+        art.publish(
+            &token,
+            CatalogueArtPublication::Ready {
+                source,
+                theme: None,
+                entries,
+                command_icons: None,
+            },
+        )
+        .unwrap();
+        for character in STATUS_GLYPHS.chars() {
+            let status = art.status_glyph(character).unwrap();
+            assert_eq!(
+                status.element.parts()[0].alpha_test,
+                Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte)
+            );
+            if CatalogueGlyph::from_char(character).is_ok() {
+                assert_eq!(
+                    art.glyph(character).unwrap().element.parts()[0].alpha_test,
+                    None
+                );
+            }
+        }
+        for (tint, expected) in [
+            (CatalogueStatusTint::Normal, [128, 128, 128, 192]),
+            (CatalogueStatusTint::Linkshell, [128, 96, 96, 192]),
+            (CatalogueStatusTint::UnityAbsent, [128, 48, 64, 192]),
+            (CatalogueStatusTint::UnityDimmed, [64, 64, 64, 192]),
+        ] {
+            assert_eq!(
+                crate::ui_element_atlas::tint_loaded_rgba([128, 128, 128, 192], tint.argb()),
+                expected
+            );
+        }
+    }
+
+    #[test]
     fn contextual_caption_keys_are_separate_and_missing_art_stays_unavailable() {
         assert_eq!(
             CONTEXT_MAGIC_CAPTIONS.map(|caption| caption.binding().1),
@@ -4045,6 +4339,287 @@ mod tests {
                 );
             }
         }
+    }
+
+    fn assert_status_line(
+        art: &CatalogueArt,
+        images: &Assets<Image>,
+        text: &str,
+        draws: &[serde_json::Value],
+        origin: Vec2,
+        tint: CatalogueStatusTint,
+    ) {
+        assert_eq!(text.chars().count(), draws.len());
+        let mut pen = origin;
+        for (character, draw) in text.chars().zip(draws) {
+            let glyph = art.status_glyph(character).unwrap();
+            assert_chat_projection(
+                text,
+                glyph.element,
+                std::slice::from_ref(draw),
+                pen,
+                tint.argb(),
+                images,
+            );
+            pen.x += glyph.advance;
+        }
+    }
+
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH and KULUU_QUICK32_EVIDENCE_ROOT with sealed status glyph projections"]
+    fn canonical_status_glyphs_share_one_image_and_replay_empty_and_positive_labels() {
+        let root = Arc::new(
+            DatRoot::open(std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"))
+                .unwrap()
+                .with_overlays(Vec::new()),
+        );
+        let evidence = PathBuf::from(
+            std::env::var_os("KULUU_QUICK32_EVIDENCE_ROOT")
+                .expect("set KULUU_QUICK32_EVIDENCE_ROOT"),
+        );
+        let read_sealed = |path: &str, expected: &str| {
+            let bytes = std::fs::read(evidence.join(path)).unwrap();
+            assert_eq!(ffxi_dat::resource_sha256(&bytes), expected);
+            serde_json::from_slice::<serde_json::Value>(&bytes).unwrap()
+        };
+        let source_projection = read_sealed(
+            "artifacts/chat-status-art-32-15/projection.json",
+            "3a618ff470a4352928c79718278da3847bda9353feba4ba3b516e38616675c67",
+        );
+        let empty_projection = read_sealed(
+            "artifacts/quick-commands-32-chat-art/reference-self-cure/mode-projection.json",
+            "a4044a5cfc8be58a4a143ff990069264cbe37b44284960ad09cf6441ba8ca1c3",
+        );
+        let positive_projection = read_sealed(
+            "artifacts/quick-commands-32-positive-chat/positive-projection.json",
+            "4eabb21483d60cfc35700ba30597bb34338d589803143c6976af09d7940edbe9",
+        );
+        let mut app = app(root.clone());
+        app.update();
+        let art = app.world().resource::<CatalogueArt>();
+        let images = app.world().resource::<Assets<Image>>();
+        let dats = catalogue_ui_dats(&root);
+        let mut handles = std::collections::HashSet::new();
+        for character in STATUS_GLYPHS.chars() {
+            let glyph = art.status_glyph(character).unwrap();
+            let identity = CatalogueStatusGlyph::from_char(character).unwrap();
+            let observed = &source_projection["glyph_projection"][character.to_string()];
+            assert_eq!(
+                observed["frame"].as_u64().unwrap() as usize,
+                identity.frame()
+            );
+            assert_eq!(glyph.advance, observed["advance"].as_f64().unwrap() as f32);
+            let bounds = observed["authored_bounds"].as_array().unwrap();
+            assert_eq!(
+                glyph.element.bounds(),
+                Rect::new(
+                    bounds[0].as_f64().unwrap() as f32,
+                    bounds[1].as_f64().unwrap() as f32,
+                    bounds[2].as_f64().unwrap() as f32,
+                    bounds[3].as_f64().unwrap() as f32
+                )
+            );
+            assert_component_sampling_full_sources_and_alpha(
+                glyph.element,
+                39542,
+                identity.binding(),
+                &dats,
+                images,
+                Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte),
+            );
+            assert_eq!(glyph.element.parts().len(), 1);
+            let part = &glyph.element.parts()[0];
+            assert_eq!(part.prepared.loaded_colors, [[128, 128, 128, 192]; 4]);
+            assert_eq!(
+                part.blend,
+                if character == ' ' {
+                    ByteSpaceUiBlend::SourceAlphaAdditive
+                } else {
+                    ByteSpaceUiBlend::SourceAlphaOver
+                }
+            );
+            handles.insert(part.prepared.image.id());
+            if CatalogueGlyph::from_char(character).is_ok() {
+                let counter = art.glyph(character).unwrap();
+                let old = &counter.element.parts()[0];
+                assert_eq!(counter.advance, glyph.advance);
+                assert_eq!(old.prepared.rect, part.prepared.rect);
+                assert_eq!(old.prepared.uvs, part.prepared.uvs);
+                assert_eq!(old.alpha_test, None);
+                assert_eq!(
+                    images.get(&old.prepared.image).unwrap().data,
+                    images.get(&part.prepared.image).unwrap().data
+                );
+            }
+        }
+        assert_eq!(handles.len(), 1);
+        let shared = &art.status_glyph(' ').unwrap().element.parts()[0]
+            .prepared
+            .image;
+        assert_eq!(
+            *shared,
+            art.chat_status(CatalogueChatStatus::NoLinkshell1)
+                .unwrap()
+                .parts()[0]
+                .prepared
+                .image
+        );
+        let image = images.get(shared).unwrap();
+        assert_eq!(image.size(), UVec2::splat(256));
+        let bytes = image.data.as_ref().unwrap();
+        for y in 0..8 {
+            for x in 0..4 {
+                assert_eq!(
+                    &bytes[(y * 256 + x) * 4..(y * 256 + x + 1) * 4],
+                    &[0, 0, 0, 0]
+                );
+            }
+        }
+        let mut empty_count = 0;
+        for name in ["say", "tell", "party", "ls1", "ls2", "unity", "shout"] {
+            let parts = empty_projection[name]["parts"].as_array().unwrap();
+            let draws = &parts[parts.len() - 33..parts.len() - 1];
+            for (text, range, origin, tint) in [
+                (
+                    "No Linkshell",
+                    0..12,
+                    Vec2::new(209.0, 518.0),
+                    CatalogueStatusTint::Normal,
+                ),
+                (
+                    "No Linkshell",
+                    12..24,
+                    Vec2::new(209.0, 534.0),
+                    CatalogueStatusTint::Normal,
+                ),
+                (
+                    "No Unity",
+                    24..32,
+                    Vec2::new(210.0, 550.0),
+                    CatalogueStatusTint::UnityAbsent,
+                ),
+            ] {
+                assert_status_line(art, images, text, &draws[range], origin, tint);
+            }
+            empty_count += draws.len();
+        }
+        assert_eq!(empty_count, 224);
+        let mut positive_count = 0;
+        for name in ["ls1", "ls2", "unity-off", "unity-on", "unity-off-repeat"] {
+            let draws = positive_projection[name]["status_glyphs"]
+                .as_array()
+                .unwrap();
+            assert_eq!(draws.len(), 25);
+            assert_status_line(
+                art,
+                images,
+                "DawnSurvey",
+                &draws[..10],
+                Vec2::new(225.0, 582.0),
+                CatalogueStatusTint::Linkshell,
+            );
+            assert_status_line(
+                art,
+                images,
+                "DuskSurvey",
+                &draws[10..20],
+                Vec2::new(225.0, 598.0),
+                CatalogueStatusTint::Linkshell,
+            );
+            assert_status_line(
+                art,
+                images,
+                "Ayame",
+                &draws[20..],
+                Vec2::new(210.0, 614.0),
+                if name == "unity-off-repeat" {
+                    CatalogueStatusTint::UnityDimmed
+                } else {
+                    CatalogueStatusTint::Normal
+                },
+            );
+            positive_count += draws.len();
+        }
+        assert_eq!(positive_count, 125);
+        let old_image = shared.clone();
+        let generation = art.generation();
+        app.world_mut()
+            .resource_scope(|world, mut atlas: Mut<UiElementAtlas>| {
+                let mut images = world.resource_mut::<Assets<Image>>();
+                let original = images.get(&old_image).unwrap().data.as_ref().unwrap()[0];
+                images.get_mut(&old_image).unwrap().data.as_mut().unwrap()[0] ^= 1;
+                let source_bytes = dats
+                    .iter()
+                    .find(|(file, _)| *file == 39542)
+                    .unwrap()
+                    .1
+                    .clone();
+                let competing = vec![(13, source_bytes.clone()), (39542, source_bytes)];
+                let mut competing_preparation = Preparation::new(&competing);
+                competing_preparation.groups.insert(
+                    (39542, "font    fontshp"),
+                    Ok(find_ui_element_group(&competing[1].1, "font    fontshp").unwrap()),
+                );
+                assert!(matches!(
+                    competing_preparation.status_glyph(
+                        CatalogueStatusGlyph::from_char('A').unwrap(),
+                        &mut atlas,
+                        &UiElementDatRoot(Some(root.clone())),
+                        &mut images
+                    ),
+                    Err(CatalogueArtError::UnqualifiedDependency(13))
+                ));
+                let mut preparation = Preparation::new(&dats);
+                assert!(matches!(
+                    preparation.status_glyph(
+                        CatalogueStatusGlyph::from_char('A').unwrap(),
+                        &mut atlas,
+                        &UiElementDatRoot(Some(root.clone())),
+                        &mut images
+                    ),
+                    Err(CatalogueArtError::PreparedTextureMismatch)
+                ));
+                images.get_mut(&old_image).unwrap().data.as_mut().unwrap()[0] = original;
+            });
+        app.world_mut().remove_resource::<CatalogueArtTheme>();
+        app.update();
+        let art = app.world().resource::<CatalogueArt>();
+        assert_eq!(art.generation(), generation + 1);
+        assert_eq!(
+            art.status_glyph('A').unwrap().element.parts()[0]
+                .prepared
+                .image,
+            old_image
+        );
+        let replacement = Arc::new(
+            DatRoot::open(root.root())
+                .unwrap()
+                .with_overlays(Vec::new()),
+        );
+        app.insert_resource(ItemDatRoot(Some(replacement.clone())));
+        app.insert_resource(UiElementDatRoot(Some(replacement.clone())));
+        app.update();
+        let art = app.world().resource::<CatalogueArt>();
+        assert!(art.matches_sources(
+            &ItemDatRoot(Some(replacement.clone())),
+            &UiElementDatRoot(Some(replacement))
+        ));
+        assert!(!art.matches_sources(
+            &ItemDatRoot(Some(root.clone())),
+            &UiElementDatRoot(Some(root))
+        ));
+        assert_ne!(
+            art.status_glyph('A').unwrap().element.parts()[0]
+                .prepared
+                .image,
+            old_image
+        );
+        app.world_mut().remove_resource::<UiElementDatRoot>();
+        app.update();
+        assert!(matches!(
+            app.world().resource::<CatalogueArt>().status_glyph('A'),
+            Err(CatalogueArtError::MissingSource)
+        ));
     }
 
     #[test]

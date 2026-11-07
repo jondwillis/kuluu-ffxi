@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.32.21",
+  "scope": "Passive bounded English Chat status-glyph publication. No presenter adoption or whole-feature fidelity acceptance.",
+  "source": {
+    "path": "kuluu-render/src/catalogue_art.rs",
+    "sha256": "ac6bd2f2f89d02a2692cf3a43f8537f3b70f2a0685a61c0698ece228a282281e"
+  },
+  "specifications": [
+    "docs/chat-status-art-observations.json at fa755e9, status_font only",
+    "docs/chat-positive-draw-observations.json at b7f8b59"
+  ],
+  "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+  "original_unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+  "contract": {
+    "alphabet": " '-ABCDEFGHIJKLMNOPQRSTUVWXYZ`abcdefghijklmnopqrstuvwxyz",
+    "glyph_count": 56,
+    "asset": "Qualified file 39542: font/fontshp shapes and font/font texture.",
+    "geometry": "Preserve authored offsets, UVs and loaded corner colors. Advance is authored width minus one.",
+    "material": "Explicit GREATER0; additive space; source-alpha-over other characters. Preserve nearest magnification and linear minification.",
+    "tints": "Normal, Linkshell, UnityAbsent and UnityDimmed expose qualified operands without selecting membership.",
+    "image_identity": "All 56 status cells and fixed Chat labels share one existing narrow-context image. Legacy counter handles remain unchanged; their qualified source pixels are equal.",
+    "ownership": "CatalogueArtPlugin and UiElementAtlas remain the sole provider and cache owners. No input, presenter, sender, packet, timer or renderer owner is added."
+  },
+  "checks": {
+    "art_tests": {
+      "passed": 33,
+      "failed": 0,
+      "ignored": 0
+    },
+    "empty_label_draws": 224,
+    "positive_label_draws": 125,
+    "strict_renderer_library_clippy": "Passed with -D warnings.",
+    "source_lifecycle": "Source loss/replacement, omitted and alternate providers, unsupported alphabet, foreign shape-group selection and cached pixel corruption are checked.",
+    "regressions": "Existing ordinary font, counter, fixed Chat, contextual category and Quick Commands artwork tests pass.",
+    "snapshot_correction": "The first renderer test compile found a missing include_str dependency in the private snapshot. CP14 adds the exact committed specification. No implementation change was required."
+  },
+  "evidence_sha256": {
+    "artifacts/catalogue-ui-20261107/quick32-checkpoint-14.json": "74f7efb83eb76022c81a98dcb2b57ec17ec362a4e2cb74a29eaeb627779e1ff8",
+    "artifacts/catalogue-ui-20261107/quick32-cp14-art-results.json": "546a5173e71656949639f50e0719a21dc3221d53bdae69ef4548803006a0a479",
+    "artifacts/chat-status-art-32-15/projection.json": "3a618ff470a4352928c79718278da3847bda9353feba4ba3b516e38616675c67",
+    "artifacts/quick-commands-32-chat-art/reference-self-cure/mode-projection.json": "a4044a5cfc8be58a4a143ff990069264cbe37b44284960ad09cf6441ba8ca1c3",
+    "artifacts/quick-commands-32-positive-chat/positive-projection.json": "4eabb21483d60cfc35700ba30597bb34338d589803143c6976af09d7940edbe9",
+    "/tmp/kuluu-drive/quick32-cp14-art.log": "bf8eb9e73b4b67d1d0ed5332c66ac2317101fba6cbf93109ef3a91ed12d05bf0",
+    "/tmp/kuluu-drive/quick32-cp14-art-clippy.log": "9af1047d1dc75f6151a30b6cbe7d7857fc31aecfc48dba46a5b4081fc30ccfa4"
+  },
+  "limits": [
+    "Prepared output does not establish matched native/reference framebuffer pixels.",
+    "Positive consumer placement, clipping, input, and membership projection remain open under 32.16.",
+    "Pearl compression and GREATER96 material are outside this glyph-only provider.",
+    "Other languages, arbitrary UI text and unrelated font roles remain unsupported."
+  ]
+}
