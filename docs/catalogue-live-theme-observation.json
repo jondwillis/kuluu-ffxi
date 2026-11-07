@@ -1,0 +1,44 @@
+{
+  "character": "Readability",
+  "zone": 231,
+  "job": "WHM11",
+  "pid": 57866,
+  "viewport": [
+    1280,
+    720
+  ],
+  "effective_settings_count": 36,
+  "theme_index": 0,
+  "file_id": 14,
+  "observed_rows": [
+    "White Magic",
+    "Job Traits"
+  ],
+  "visual_check": "Both before and after frames show the indicated label highlighted in orange beside the cursor.",
+  "scope": "Same loaded theme binding in both category menus. Applies to this trial only.",
+  "evidence_sha256": {
+    "artifacts/theme-trial-02/reference-self-cure/identity.json": "14f95b856d94ecde6f9cfa8b6d8269b09ecdb86a2fa44aee333284cd0d4feb4c",
+    "artifacts/theme-trial-02/reference-self-cure/effective-settings.json": "698c8ad0fe029882b7c8cf7ad6ad08aa6dac82ee3c34593272d810204599a642",
+    "artifacts/theme-trial-02/reference-self-cure/profile.json": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48",
+    "artifacts/theme-trial-02/reference-self-cure/settle-0.png": "73b5037fe7cc26ddb9f995e7782dfe3a0bc2a32ffac824e7514a82b3872dc833",
+    "artifacts/theme-trial-02/reference-self-cure/review.png": "cd74b12cd39e1f8ee22c05796e95144a2d1f1af71ed5a689de7ccc1ec443f587",
+    "artifacts/theme-trial-02/reference-self-cure/magic-category-menu/before.png": "2c10431296d9475e931c379be62e52e5fa26b1104b372be19d9c0acd7806a87c",
+    "artifacts/theme-trial-02/reference-self-cure/magic-category-menu/after.png": "4de69eb3efd87a44c9c8306a3eca09ffc1dd54eaa0b58c6e4eef422d41e313aa",
+    "artifacts/theme-trial-02/reference-self-cure/magic-category-menu/observation.json": "68f089b5dfc8e6354e7b5f3b7ef33c3da2d56816359a879f8a4095c119cf2250",
+    "artifacts/theme-trial-02/reference-self-cure/ability-category-menu/before.png": "c20d6b73cd37ecf8869bc4198ad588d040a339ce3a7b40fa708b22e24e4bfd30",
+    "artifacts/theme-trial-02/reference-self-cure/ability-category-menu/after.png": "55cdf09cf9258ab5c3f4ac9397c39c836daa6ba8aec310b557bbd6a8d150d681",
+    "artifacts/theme-trial-02/reference-self-cure/ability-category-menu/observation.json": "3f9d5bbb6641276d4165c2d2d9157a62b210012ab7659b402eca394690dea4e6",
+    "artifacts/active-theme-witness/v2/SHA256SUMS": "61e205cf493e48ab6e010322bf3de30d189d727c8b64833206c64cd066b2a299",
+    "artifacts/theme-trial-02/reference-self-cure/cleanup.json": "4d69ac650b50977fbb5b4df4009a7380a0d88c2719b43505c7c12daa4a1fc299",
+    "artifacts/theme-trial-02/reference-self-cure/user-restored.json": "0225cde4325f9ac0c2fa37f8e7aac0ed3286375f7c986d3dcc8b6199d4675166",
+    "artifacts/theme-trial-02/reference-self-cure/all-character-restored.json": "ebb78dfdf5ec4f66b9efcd6b8dd22a9b409d5a18e810334ec0f7145f543eab90"
+  },
+  "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+  "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+  "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+  "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2",
+  "settings_directory": "build/reference-october/build/milestone-evidence/baseline-runtime",
+  "cleanup": "Owned process reaped with exit code zero. Account offline. All 31 database scopes and 38 USER files restored.",
+  "native_comparison": "Select file ID 14 explicitly for this matched fixture. Older captures have unknown selected themes.",
+  "probe_manifest": "artifacts/active-theme-witness/v2/SHA256SUMS"
+}
