@@ -1,0 +1,72 @@
+{
+  "bead": "kuluu-next-zdd.32.16.1.1",
+  "status": "Root-reviewed bounded actor lookup, initialization and removal contract. Native lifecycle mapping and alternate writer qualification remain open.",
+  "scope": "The current-self actor variant used by positive Chat bypass labels. No universal nation or allegiance meaning.",
+  "identity": {
+    "game_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_dll_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "reference_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55"
+  },
+  "current_actor_lookup": {
+    "selection": "Each call reads the current self index, then resolves the actor table entry. The getter does not retain a previous actor pointer.",
+    "absence": "A zero index or null table entry returns no actor. The bypass label helper selects twelve hyphens for that result.",
+    "present": "A present actor supplies its current eight-bit variant. Values2,3,4 select the accepted three nation literals; all other values select twelve hyphens.",
+    "bounds_limit": "The getter assumes a valid nonzero index. It does not establish safe behavior for arbitrary corrupt or out-of-range indices."
+  },
+  "initialization": {
+    "allocation": "The actor constructor invokes the common reset routine. That routine explicitly writes zero to the variant.",
+    "self_binding": "The self-binding routine obtains the current index, constructs an actor, publishes its table entry and explicitly writes zero to the variant again.",
+    "qualified_default": "Zero is a qualified initialized value after these actual actor construction or reset operations. It is not inferred from missing packet receipt.",
+    "unqualified_handoff": "A native replay, first publication or reused session state does not independently witness original actor construction."
+  },
+  "replacement_and_removal": {
+    "identity_replacement": "An inspected actor-table update compares an existing nonzero actor identity with the incoming identity. Mismatch invokes cleanup and common reset before rebinding.",
+    "duplicate_identity": "An inspected scan resets another table entry holding the same identity at a different index. This is an additional reset path.",
+    "single_removal": "An inspected removal path destroys and frees a referenced actor, then clears its indexed table entry.",
+    "table_teardown": "The table teardown iterates entries, destroys and frees present actors, then clears each entry. The getter subsequently returns absent even if the index persists.",
+    "global_initialization": "The inspected global initialization clears the table and current index.",
+    "lifetime_limit": "These operations establish their own effects. This review does not assign every native zone, disconnect or reconnect event to an original operation."
+  },
+  "updates": {
+    "matching_self_status": "The accepted self-status handler first resolves the current actor and compares packet identity. A mismatch returns before the variant update.",
+    "additional_writer": "A separate actor-update handler also writes the same variant byte after resolving an indexed actor. Self-status is not established as the exclusive producer.",
+    "additional_writer_limit": "Opcode registration, update admission and applicability of that alternate writer to the current self remain unqualified here.",
+    "truncation": "Full self-status packet read-span qualification remains the separate discovery task. No new truncation policy follows from actor lifetime research."
+  },
+  "independent_native_expectations": [
+    "Represent actor absence separately from an unknown variant receipt.",
+    "Initialize variant zero only after a native adapter establishes a corresponding actor creation or reset witness.",
+    "Keep initialized and received origins distinct within the current actor identity and epoch.",
+    "Discard prior actor values on qualified removal or replacement; do not resurrect them on replay.",
+    "Resolve the current actor binding before applying matching-self updates.",
+    "Preserve unknown state when an adapter cannot qualify a lifecycle handoff."
+  ],
+  "acceptance_limits": [
+    "No rendered bypass-label comparison or runtime execution.",
+    "No blanket actor lifetime or all-producer completeness claim.",
+    "No mapping from actor absence to missing receipt.",
+    "No universal semantics for the variant byte.",
+    "Native lifecycle correspondence and alternate writer applicability require explicit acceptance."
+  ],
+  "evidence": {
+    "manifest": "artifacts/chat-actor-variant-32-16-1-1/manifest.json",
+    "sha256": "abf4099136c4ac16544c6c3693afdd2bae64bf72003a4fae1d22256d5e779083",
+    "files": 35,
+    "checks": "Thirteen exact byte assertions and full-function review. Current review verifies34 original seals; one advanced context document is recorded as historical drift.",
+    "source_only": true,
+    "context_review_addendum": {
+      "path": "artifacts/chat-actor-variant-32-16-1-1/context-review-addendum.json",
+      "sha256": "3c8138420cece7538e5f2501f3494201973d8211a343db966d4763b0fe799a23",
+      "matching_original_seals": 34,
+      "advanced_context_documents": 1,
+      "old_context_bytes_recovered": false
+    }
+  },
+  "ownership": "No production edits, clients, GPU, Cargo, accounts, DB or Git mutations. Discovery canonical receipt document remains unchanged.",
+  "review": {
+    "scope": "Source-only acceptance for32.16.1.1. No runtime or native behavior claim.",
+    "checks": "Root verified34 unchanged original seals, the preserved manifest and the advanced context snapshot. Root reviewed getter, constructor, reset, rebinding and removal evidence.",
+    "remaining_source_child": "kuluu-next-zdd.32.16.1.2"
+  }
+}
