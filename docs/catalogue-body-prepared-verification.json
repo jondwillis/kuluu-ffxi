@@ -1,0 +1,38 @@
+{
+  "bead": "kuluu-next-zdd.29.44",
+  "status": "accepted_prepared_adapter_only",
+  "specification": {
+    "docs/catalogue-body-sampler.json": "566e586505786bdc9e868f8a302af9bedb9ae27c1a9c232d9b2c605ff44ad3b5",
+    "docs/catalogue-caption-composition-observations.json": "e2860232f9f3025c90843d907950f0810ad76b5089e7d7f0ec75f714041b31b6"
+  },
+  "contract": {
+    "owner": "Existing UiElementAtlas; explicit prepared context only. No new renderer or legacy registration.",
+    "texture": "Caller-selected supplemental file and texture name; missing selected texture cannot fall back to static texture.",
+    "sampling": "Repeat U/V, Nearest magnification, Linear minification. Remaining fields use Bevy defaults; no mip fidelity claim.",
+    "cache": "Context-specific elements and images; all source caches cleared on source Arc replacement or omission.",
+    "legacy": "Existing four static DAT resources, bounded prepared API and legacy lookup remain unchanged."
+  },
+  "source": {
+    "kuluu-render/src/ui_element_atlas.rs": "1fd57374dab5c55f1b7965d3be5c8a82aff685f540870988fef0d3db2f0fdc31",
+    "kuluu-render/src/ui_element_atlas/prepared.rs": "5491c10675a1885428364f9d3e86978aae29397f6ccffbd3de6d30d925e15d29",
+    "kuluu-render/src/ui_element_atlas/prepared/context.rs": "62380b0e878f559534f720ad349e1b3eaa5bf43e3be30535a882f245b912394f"
+  },
+  "checkpoint": "artifacts/catalogue-body-prepared-20261106/checkpoint-1.json",
+  "checkpoint_sha256": "8e3fffb155d87976888f8b03cfe475d0bc7bb0eb37e3e534e0da1c4edf0c0ae5",
+  "verification": {
+    "atlas_suite": "24 passed;2 ignored;0 failures. Includes synthetic source/context/cache isolation, all ten wrapped rows and existing legacy tests.",
+    "explicit_canonical": "1 passed using October30261006_0 resources and explicitly selected test theme file14. Ability13parts106px; Magic17parts138px; full128px texture and V138/128 retained.",
+    "production_clippy": "kuluu-render --lib -- -D warnings passed.",
+    "comments": "Owner and root reviewed new API comments.",
+    "logs": {
+      "artifacts/catalogue-body-prepared-20261106/cp1-tests.log": "16531e2b09708c320314590bb143c0cee8cded40c1b34cfa7c4f9d12a874c2cf",
+      "artifacts/catalogue-body-prepared-20261106/cp1-canonical.log": "d4f67cb2de8be431f15b0e5f3fad037fc646862cba9cc7427b53fd48cfcfd8c9",
+      "artifacts/catalogue-body-prepared-20261106/cp1-clippy.log": "f33eb4d3d450781b6ac7b59f8e1543e6bbdd37f6a1b83d19b79531d70027c25b"
+    }
+  },
+  "limits": [
+    "Theme14 is explicit test input, not evidence of the live reference selected theme.",
+    "No catalogue provider consumption or live matched rendering acceptance. Those remain40/28.",
+    "Tests inspect uploaded image descriptors and exact UV/sample-row arithmetic. Actual GPU catalogue wrap comparison remains with visible presentation acceptance."
+  ]
+}

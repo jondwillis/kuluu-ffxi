@@ -7,7 +7,10 @@ mod layered;
 mod prepared;
 pub use alpha::UiAlphaMaterial;
 pub use layered::UiLayeredAdditiveMaterial;
-pub use prepared::{load_corner_rgba, tint_loaded_rgba, PreparedUiMaterial, PreparedUiQuad};
+pub use prepared::{
+    load_corner_rgba, tint_loaded_rgba, PreparedUiContext, PreparedUiElement, PreparedUiMaterial,
+    PreparedUiQuad, PreparedUiSampling, PreparedUiTextureSource,
+};
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -69,6 +72,9 @@ pub struct UiElementAtlas {
     regions: HashMap<(String, [u16; 4]), Option<Handle<Image>>>,
     prepared: HashMap<(String, usize), Option<Vec<PreparedUiQuad>>>,
     prepared_textures: HashMap<String, Option<Handle<Image>>>,
+    prepared_context_elements: HashMap<(PreparedUiContext, String, usize), Option<Vec<PreparedUiQuad>>>,
+    prepared_context_textures: HashMap<(PreparedUiContext, String), Option<Handle<Image>>>,
+    prepared_supplemental_dats: HashMap<u32, Option<Arc<Vec<u8>>>>,
 }
 
 #[derive(Clone)]
@@ -412,6 +418,9 @@ impl UiElementAtlas {
         self.regions.clear();
         self.prepared.clear();
         self.prepared_textures.clear();
+        self.prepared_context_elements.clear();
+        self.prepared_context_textures.clear();
+        self.prepared_supplemental_dats.clear();
     }
 }
 
@@ -696,6 +705,9 @@ mod tests {
                 )]),
                 prepared: HashMap::new(),
                 prepared_textures: HashMap::new(),
+                prepared_context_elements: HashMap::new(),
+                prepared_context_textures: HashMap::new(),
+                prepared_supplemental_dats: HashMap::new(),
             },
             handle,
         )
