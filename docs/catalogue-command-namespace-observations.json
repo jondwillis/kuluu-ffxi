@@ -1,0 +1,343 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.52",
+  "recorded_at_utc": "2026-11-07T04:12:09.443359+00:00",
+  "status": "Source qualification and provenance correction awaiting root review. No native implementation or new runtime.",
+  "scope": "Complete packet-derived Weapon, Job, and Pet membership namespaces joined to original command metadata. Existing Traits mapping is cross-checked.",
+  "identity": {
+    "game_version": "30261006_0",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_images": {
+      "build/game-installs/30261006_0/FFXiMain.dll": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "build/reference-october/generated/FFXiMain.unpacked.dll": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+      "build/reference-october/meta/FFXiMain.2026-10-05.meta.json": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46"
+    },
+    "command_metadata": {
+      "file_id": 81,
+      "path": "ROM/118/114.DAT",
+      "sha256": "cea25d834e122d1d4caa38a044cb4f68a4085129b7732edd6df19a02817d5d16",
+      "record_count": 2816
+    },
+    "english_command_names": {
+      "file_id": 55701,
+      "path": "ROM/181/72.DAT",
+      "sha256": "8cdddf5a38b7393b9fc5e02672a10bca5f1eedec1a15764d18c80be811732e3c",
+      "record_count": 5888
+    },
+    "retained_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "reference_limit": "Modified October port, not untouched retail. Source inspection does not establish other build compatibility."
+  },
+  "namespace_contract": {
+    "input": "A complete received native CommandData family bitmap, enumerated least-significant bit first. Native projections preserve these family-relative IDs without renumbering.",
+    "domains": [
+      {
+        "family": "Weapon",
+        "raw_native_id_inclusive": [
+          0,
+          511
+        ],
+        "original_metadata_ordinal_inclusive": [
+          0,
+          511
+        ],
+        "conversion": "metadata_ordinal = raw_native_id",
+        "english_text_conversion": "text_ordinal = raw_native_id"
+      },
+      {
+        "family": "Job",
+        "raw_native_id_inclusive": [
+          0,
+          511
+        ],
+        "original_metadata_ordinal_inclusive": [
+          512,
+          1023
+        ],
+        "conversion": "metadata_ordinal = 512 + raw_native_id",
+        "english_text_conversion": "text_ordinal = 512 + raw_native_id"
+      },
+      {
+        "family": "Pet",
+        "raw_native_id_inclusive": [
+          0,
+          511
+        ],
+        "original_metadata_ordinal_inclusive": [
+          1024,
+          1535
+        ],
+        "conversion": "metadata_ordinal = 1024 + raw_native_id",
+        "english_text_conversion": "text_ordinal = 1024 + raw_native_id"
+      },
+      {
+        "family": "Traits",
+        "raw_native_id_inclusive": [
+          0,
+          255
+        ],
+        "original_metadata_ordinal_inclusive": [
+          1536,
+          1791
+        ],
+        "conversion": "metadata_ordinal = 1536 + raw_native_id",
+        "english_text_conversion": "text_ordinal = 1536 + raw_native_id"
+      }
+    ],
+    "type_boundary": "Family-relative native IDs, full packet membership positions, text ordinals, metadata ordinals, and outbound IDs remain separate types.",
+    "equal_values": "The qualified converted metadata and English text ordinals have equal values. Their different purposes still require explicit namespace conversions.",
+    "bounds": "Reject input outside the stated family interval. Require the qualified source and matching metadata record ID before icon lookup.",
+    "metadata_extent": "The identified metadata has records0..2815. Packet-derived family conversion covers only0..1791; higher records do not extend packet membership.",
+    "zero": "Original reconciliation starts at command1, skipping generic command0. Metadata0 still exists. Job0 and Pet0 map to nonzero commands.",
+    "preservation": "Conversion is one-to-one and preserves numeric ordering within each family. It defines no rendered row ordering or availability policy."
+  },
+  "metadata_family_classification": {
+    "histograms": {
+      "Weapon": {
+        "3": 512
+      },
+      "Job": {
+        "1": 379,
+        "2": 30,
+        "8": 31,
+        "9": 8,
+        "11": 7,
+        "12": 8,
+        "16": 3,
+        "13": 4,
+        "14": 3,
+        "17": 3,
+        "15": 16,
+        "19": 3,
+        "23": 4,
+        "21": 8,
+        "22": 5
+      },
+      "Pet": {
+        "10": 47,
+        "6": 126,
+        "18": 339
+      },
+      "Traits": {
+        "4": 256
+      }
+    },
+    "guard_limit": "Packet family bands are not single metadata discriminator values. Do not apply Job==1 or Pet==6 as a conversion guard.",
+    "admission_limit": "The original category builder performs separate metadata-family filtering and additional conditions. This conversion does not replace those admission rules."
+  },
+  "source_proof": [
+    {
+      "step": "Complete packet receipt",
+      "result": "The original copies the complete command bitmap without bit reversal or renumbering."
+    },
+    {
+      "step": "Original reconciliation",
+      "result": "The reconciler walks full command positions, retains those ordinals, and skips generic command0."
+    },
+    {
+      "step": "Native receipt and projection",
+      "result": "The native decoder exposes separate relative family positions. Session state and snapshot projection preserve each vector."
+    },
+    {
+      "step": "List and icon lookup",
+      "result": "The row resolves to its retained command ordinal. The icon callback directly selects that metadata record and reads its selectors."
+    },
+    {
+      "step": "Names and help",
+      "result": "The English registry selects the qualified paired text resources. Row text uses the same full command ordinal without another family offset."
+    }
+  ],
+  "bounded_examples": [
+    {
+      "native_family": "Weapon",
+      "raw_family_position": 1,
+      "metadata_ordinal": 1,
+      "text_ordinal": 1,
+      "name": "Combo",
+      "family": 3,
+      "primary_selector": 46,
+      "alternate_selector": 590,
+      "original_reconciler_retains": true
+    },
+    {
+      "native_family": "Weapon",
+      "raw_family_position": 16,
+      "metadata_ordinal": 16,
+      "text_ordinal": 16,
+      "name": "Wasp Sting",
+      "family": 3,
+      "primary_selector": 45,
+      "alternate_selector": 593,
+      "original_reconciler_retains": true
+    },
+    {
+      "native_family": "Weapon",
+      "raw_family_position": 32,
+      "metadata_ordinal": 32,
+      "text_ordinal": 32,
+      "name": "Fast Blade",
+      "family": 3,
+      "primary_selector": 46,
+      "alternate_selector": 598,
+      "original_reconciler_retains": true
+    },
+    {
+      "native_family": "Job",
+      "raw_family_position": 16,
+      "metadata_ordinal": 528,
+      "text_ordinal": 528,
+      "name": "Mighty Strikes",
+      "family": 1,
+      "primary_selector": 40,
+      "alternate_selector": 66,
+      "original_reconciler_retains": true
+    },
+    {
+      "native_family": "Job",
+      "raw_family_position": 32,
+      "metadata_ordinal": 544,
+      "text_ordinal": 544,
+      "name": "Warcry",
+      "family": 1,
+      "primary_selector": 40,
+      "alternate_selector": 363,
+      "original_reconciler_retains": true
+    },
+    {
+      "native_family": "Pet",
+      "raw_family_position": 0,
+      "metadata_ordinal": 1024,
+      "text_ordinal": 1024,
+      "name": "Healing Ruby",
+      "family": 10,
+      "primary_selector": 22,
+      "alternate_selector": 340,
+      "original_reconciler_retains": true
+    },
+    {
+      "native_family": "Pet",
+      "raw_family_position": 16,
+      "metadata_ordinal": 1040,
+      "text_ordinal": 1040,
+      "name": "Moonlit Charge",
+      "family": 6,
+      "primary_selector": 23,
+      "alternate_selector": 341,
+      "original_reconciler_retains": true
+    },
+    {
+      "native_family": "Traits",
+      "raw_family_position": 0,
+      "metadata_ordinal": 1536,
+      "text_ordinal": 1536,
+      "name": ".",
+      "family": 4,
+      "primary_selector": 46,
+      "alternate_selector": 46,
+      "original_reconciler_retains": true
+    },
+    {
+      "native_family": "Traits",
+      "raw_family_position": 255,
+      "metadata_ordinal": 1791,
+      "text_ordinal": 1791,
+      "name": ".",
+      "family": 4,
+      "primary_selector": 46,
+      "alternate_selector": 46,
+      "original_reconciler_retains": true
+    }
+  ],
+  "mighty_provenance_correction": {
+    "previous_claim": "Mighty Strikes commandOrdinal16, alternate frame593.",
+    "corrected_join": {
+      "native_job_id": 16,
+      "text_ordinal": 528,
+      "metadata_ordinal": 528,
+      "primary_selector": 40,
+      "alternate_selector": 66,
+      "alternate_resource_file_id": 39551,
+      "group": "menu    magiconw"
+    },
+    "record16": {
+      "name": "Wasp Sting",
+      "native_weapon_id": 16,
+      "metadata_ordinal": 16,
+      "primary_selector": 45,
+      "alternate_selector": 593
+    },
+    "cause": "The old passive observer read the icon option but hardcoded the name, ordinal, and expected frame. It never sampled the selected list ordinal.",
+    "preserved_valid_observation": "The stable prefer_primary_icon=false observation remains applicable to the retained sample. Its hardcoded Mighty binding does not.",
+    "retained_comparison": {
+      "path": "artifacts/ability-art-witness/reference-war/mighty-art/draws.txt",
+      "sha256": "27e8273deb6fb7910b125d7f88d44b6d6f22daea74fbf63d6b9a9050c2bba0da",
+      "draw": 799,
+      "icon_quad_count": 1,
+      "box": [
+        30.5,
+        506.5,
+        46.5,
+        522.5
+      ],
+      "uv_bounds": [
+        0,
+        0,
+        0.25,
+        0.25
+      ],
+      "loaded_argb": "c0808080",
+      "record528_alternate66": "One neutral component matches the emitted composition.",
+      "record16_alternate593": "Two components, including a tinted first layer, contradict the retained single neutral draw.",
+      "limit": "Composition rejects the wrong candidate. This comparison does not establish pixel-exact texture output or general icon eligibility."
+    },
+    "affected_prior_claims": [
+      "docs/catalogue-caption-composition-observations.json sampled_icon_choice.Mighty_Strikes_commandOrdinal16",
+      "docs/catalogue-art-bindings-observations.json known Mighty label attached to record16",
+      "artifacts/catalogue-art-probe-handoff-20261106/icon-option.lua hardcoded binding"
+    ],
+    "preservation": "Prior sealed raw files remain unchanged. This document corrects the semantic label and consumer join, not the decoded record16 fields."
+  },
+  "native_comparison": {
+    "source_hashes": {
+      "ffxi-proto/src/decode/abilities.rs": "d3e5aabebb6158ba0518dff517649dabb79c7c8bf81aec3e4dbec077f426e34d",
+      "kuluu-session/src/session/mod.rs": "80ebeca8d17eec86dd2b79b4054861794bcd531f0bac359cf2fc1493ba7ad109",
+      "kuluu-session/src/state.rs": "ef1476e9234191dcde6420493d0e98129692d1acc54ee2a38a812703308fc0e1",
+      "kuluu-session/src/wire_translate.rs": "d0b3948c53445b1ef3e32158b607c025c16e58f57b3acb6232738a65c5d2c81d",
+      "kuluu/src/view_native/text_input/catalogue_menu.rs": "408ebfbf96a97b639dfca4530cdd6230702084793a18d0f2aaeaca686bedc03c",
+      "kuluu/src/view_native/text_input/mod.rs": "40f86db96918781f7209f953f4e13aadad86933cc1dd930bd39a6784175cfa82",
+      "kuluu-render/src/hud/menu.rs": "10e32fffb75126ac2ec35dbdbfcdf7066f3b27aee7c4c07da5709daecc753abe"
+    },
+    "observed_owner": "SessionBridge owns packet receipt and relative membership. The native AbilityMenuPlugin owns category projection and actions.",
+    "current_text_join": "The inspected consumer uses Job+512, Weapon identity, Traits+1536, and Pet+512. Pet+512 differs from the qualified Pet+1024 join.",
+    "change_boundary": "An independent consumer may use typed metadata conversion after root review. Do not change membership vectors or action IDs as part of icon lookup."
+  },
+  "outbound_boundary": {
+    "native_observed_source": "Current Job and Pet menu actions forward the relative ID through ActionKind::JobAbility. Weapon actions forward the relative skill ID.",
+    "serialization": "The native action serializer writes that action ID without adding the text or metadata offset.",
+    "original_status": "General original outbound transport conversion is not qualified by this research. No activation or packet injection occurred.",
+    "rule": "Do not substitute a text or metadata ordinal for an outbound ID. Preserve existing action behavior and track outbound comparison separately."
+  },
+  "validation": {
+    "original_instruction_assertions": 12,
+    "complete_metadata_record_ids": 2816,
+    "one_hot_models": 1792,
+    "model_mismatches": 0,
+    "reconciler_zero_exception": 0,
+    "classification": "Deterministic models of original instructions and native enumeration; not original CPU execution or native tests."
+  },
+  "reused_scenario": {
+    "fixture": "Restored WAR1 Readability, zone231, sole Mighty Strikes list row.",
+    "settings": "Original fonts, empty texture/DAT overlays, 36 effective baseline settings verified, 1280x720, fps divisor2, muted.",
+    "capture_limit": "Stable before/after brackets; exact screenshot-to-draw phase remains unqualified.",
+    "new_resource_use": "No runtime, account, database, USER, build, or GPU lease acquired."
+  },
+  "unknowns": [
+    "General original outbound action-ID conversion and native Pet activation correctness.",
+    "Original full-source producer readiness equivalence and lifecycle policy.",
+    "Category admission for all mixed metadata discriminators.",
+    "Multirow rendered icon output, replacements, missing sources, and other build identities."
+  ],
+  "research_manifest": {
+    "path": "artifacts/catalogue-command-namespace-20261107/evidence-manifest-v1.json",
+    "sha256": "4d597684e53c707f1deb7a0cf5436536b44f86c385e26c2d0bff6da4fbb7a4f8"
+  }
+}
