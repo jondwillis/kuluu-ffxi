@@ -372,7 +372,7 @@
     "focused_options_sha256": "3ea78bdb288c8c87ad92bcc6d1602e9fa30725cfb65318119ee0f769159581e0"
   },
   "focus_pointer_witnesses": {
-    "scope": "Two stable 1280x720 frames. Each complete draw log contains exactly one 32x20 pointer quad from the 64x64 cursor texture.",
+    "scope": "Three stable 1280x720 frames. Each complete draw log contains exactly one 32x20 pointer quad from the 64x64 cursor texture.",
     "focused_options_auto": {
       "pane_draw": 1176,
       "pointer_draw": 1229,
@@ -408,6 +408,20 @@
       "underlying_options_pointer": false,
       "underlying_list_pointer": false
     },
-    "acceptance": "Emit exactly one visible menu pointer in each matched state. Preserve list selection when focus moves. Pointer motion during transitions and positions on other rows remain unmeasured."
+    "acceptance": "Emit exactly one visible menu pointer in each matched state. Preserve list selection when focus moves. Pointer motion during transitions and positions on other rows remain unmeasured.",
+    "retained_traits": {
+      "capture": "retained-traits",
+      "pane_draw": 1238,
+      "pointer_draw": 1276,
+      "pointer_vertex": [
+        -0.5,
+        369.5
+      ],
+      "list_relative_offset": [
+        -16,
+        2
+      ],
+      "visible_result": "One pointer beside Magic Def. Bonus in left slot zero. The right Job Traits caption retains its orange highlight without a pointer."
+    }
   }
 }
