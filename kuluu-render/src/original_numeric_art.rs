@@ -138,20 +138,23 @@ impl OriginalNumericArt {
 
 // Legacy selector names identify accepted font tuples. Draw roles carry the observed blend equations.
 fn supported_glyph(quad: &PreparedUiQuad, space: bool) -> bool {
+    let Some(material) = quad.material else {
+        return false;
+    };
     quad.rect.min.is_finite()
         && quad.rect.max.is_finite()
         && quad.rect.size().cmpgt(Vec2::ZERO).all()
         && quad.rotation == Rot2::IDENTITY
         && quad.uvs.iter().all(|uv| uv.is_finite())
-        && quad.material.alpha_blend_enabled
-        && quad.material.source_blend_factor == BlendFactor::Texture
-        && quad.material.dest_blend_factor
+        && material.alpha_blend_enabled
+        && material.source_blend_factor == BlendFactor::Texture
+        && material.dest_blend_factor
             == if space {
                 BlendFactor::Zero
             } else {
                 BlendFactor::Frame
             }
-        && quad.material.blend_operation == BlendFactor::Frame
+        && material.blend_operation == BlendFactor::Frame
 }
 
 fn prepare_art(
@@ -208,7 +211,7 @@ mod tests {
             rotation: Rot2::IDENTITY,
             uvs: [Vec2::ZERO, Vec2::X, Vec2::Y, Vec2::ONE],
             loaded_colors: [[128, 128, 128, 192]; 4],
-            material: PreparedUiMaterial {
+            material: Some(PreparedUiMaterial {
                 alpha_blend_enabled: true,
                 source_blend_factor: BlendFactor::Texture,
                 dest_blend_factor: if space {
@@ -217,7 +220,7 @@ mod tests {
                     BlendFactor::Frame
                 },
                 blend_operation: BlendFactor::Frame,
-            },
+            }),
         }
     }
 
@@ -362,11 +365,11 @@ mod tests {
                 eprintln!("prepared element={element} quads={resolved:?}");
                 if let Some(quads) = resolved {
                     for (index, quad) in quads.iter().enumerate() {
-                        eprintln!("element={element} component={index} supported={} finite_min={} finite_max={} positive_size={} identity_rotation={} finite_uv={} alpha_blend={} source={:?} destination={:?} operation={:?}",
+                        eprintln!("element={element} component={index} supported={} finite_min={} finite_max={} positive_size={} identity_rotation={} finite_uv={} alpha_blend={:?} source={:?} destination={:?} operation={:?}",
                             supported_glyph(quad, element == 0), quad.rect.min.is_finite(), quad.rect.max.is_finite(),
                             quad.rect.size().cmpgt(Vec2::ZERO).all(), quad.rotation == Rot2::IDENTITY,
-                            quad.uvs.iter().all(|uv| uv.is_finite()), quad.material.alpha_blend_enabled,
-                            quad.material.source_blend_factor, quad.material.dest_blend_factor, quad.material.blend_operation);
+                            quad.uvs.iter().all(|uv| uv.is_finite()), quad.material.map(|material| material.alpha_blend_enabled),
+                            quad.material.map(|material| material.source_blend_factor), quad.material.map(|material| material.dest_blend_factor), quad.material.map(|material| material.blend_operation));
                     }
                 }
             }
@@ -421,10 +424,15 @@ mod tests {
     fn unsupported_material_or_geometry_cannot_claim_readiness() {
         assert!(supported_glyph(&glyph(false), false));
         assert!(supported_glyph(&glyph(true), true));
+        for space in [false, true] {
+            let mut direct = glyph(space);
+            direct.material = None;
+            assert!(!supported_glyph(&direct, space));
+        }
         let mut invalid = glyph(false);
-        invalid.material.dest_blend_factor = BlendFactor::Texture;
+        invalid.material.as_mut().unwrap().dest_blend_factor = BlendFactor::Texture;
         assert!(!supported_glyph(&invalid, false));
-        invalid.material.dest_blend_factor = BlendFactor::Zero;
+        invalid.material.as_mut().unwrap().dest_blend_factor = BlendFactor::Zero;
         assert!(!supported_glyph(&invalid, false));
         invalid = glyph(false);
         invalid.rect.max.x = f32::NAN;

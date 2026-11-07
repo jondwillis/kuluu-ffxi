@@ -1768,12 +1768,12 @@ mod tests {
                     rotation: Rot2::radians(0.25),
                     uvs: [Vec2::ZERO, Vec2::X, Vec2::Y, Vec2::new(1.0, 138.0 / 128.0)],
                     loaded_colors: [[91, 82, 73, 64]; 4],
-                    material: PreparedUiMaterial {
+                    material: Some(PreparedUiMaterial {
                         alpha_blend_enabled: true,
                         source_blend_factor: BlendFactor::from_raw(2).unwrap(),
                         dest_blend_factor: BlendFactor::from_raw(0).unwrap(),
                         blend_operation: BlendFactor::from_raw(1).unwrap(),
-                    },
+                    }),
                 }],
                 images,
             )
@@ -1874,9 +1874,9 @@ mod tests {
                 _ => Rect::new(0.0, 0.0, 9.0, 11.0),
             };
             quad.loaded_colors = [[128, 128, 128, 192]; 4];
-            quad.material.source_blend_factor =
+            quad.material.as_mut().unwrap().source_blend_factor =
                 ffxi_dat::ui_element::BlendFactor::from_raw(0).unwrap();
-            quad.material.dest_blend_factor =
+            quad.material.as_mut().unwrap().dest_blend_factor =
                 ffxi_dat::ui_element::BlendFactor::from_raw(if ch == ' ' { 2 } else { 1 }).unwrap();
             let glyph = PreparedCatalogueElement::try_from_quads(
                 vec![quad],

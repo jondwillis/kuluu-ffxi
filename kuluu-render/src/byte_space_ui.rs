@@ -1688,12 +1688,12 @@ mod tests {
                 rotation: Rot2::IDENTITY,
                 uvs: [Vec2::ZERO, Vec2::X, Vec2::Y, Vec2::ONE],
                 loaded_colors: [[128; 4]; 4],
-                material: PreparedUiMaterial {
+                material: Some(PreparedUiMaterial {
                     alpha_blend_enabled: false,
                     source_blend_factor: ShapeBlend::Texture,
                     dest_blend_factor: ShapeBlend::Frame,
                     blend_operation: ShapeBlend::Frame,
-                },
+                }),
             },
             tint_argb: 0x8080_8080,
             blend: ByteSpaceUiBlend::Opaque,
@@ -1702,6 +1702,10 @@ mod tests {
         let exact = world.spawn((Node::default(), quad.clone())).id();
         let ordinary = world.spawn(Node::default()).id();
         assert!(!world.get::<LayoutConfig>(exact).unwrap().use_rounding);
+        let mut direct = quad.clone();
+        direct.prepared.material = None;
+        let direct_entity = world.spawn((Node::default(), direct)).id();
+        assert!(!world.get::<LayoutConfig>(direct_entity).unwrap().use_rounding);
         assert!(world.get::<LayoutConfig>(ordinary).is_none());
         assert!(LayoutConfig::default().use_rounding);
         let explicit = world

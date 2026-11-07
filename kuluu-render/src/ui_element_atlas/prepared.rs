@@ -10,7 +10,7 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use ffxi_dat::ui_element::BlendFactor;
 
-use super::{UiElementAtlas, UiElementDatRoot, find_texture, find_ui_element_group, quad_layout};
+use super::{find_texture, find_ui_element_group, quad_layout, UiElementAtlas, UiElementDatRoot};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PreparedUiMaterial {
@@ -29,7 +29,8 @@ pub struct PreparedUiQuad {
     pub uvs: [Vec2; 4],
     /// Adjusted RGBA bytes, before per-draw tint or texture-stage operations.
     pub loaded_colors: [[u8; 4]; 4],
-    pub material: PreparedUiMaterial,
+    /// Parsed shape metadata; direct semantic quads have no authored material.
+    pub material: Option<PreparedUiMaterial>,
 }
 
 /// Applies the observed shape-loader byte adjustment once, before draw tinting.
@@ -130,12 +131,12 @@ impl UiElementAtlas {
                         rotation,
                         uvs,
                         loaded_colors: component.colors.map(load_corner_rgba),
-                        material: PreparedUiMaterial {
+                        material: Some(PreparedUiMaterial {
                             alpha_blend_enabled: component.alpha_blend_enabled,
                             source_blend_factor: component.source_blend_factor,
                             dest_blend_factor: component.dest_blend_factor,
                             blend_operation: component.blend_operation,
-                        },
+                        }),
                     })
                 })
                 .collect::<Option<Vec<_>>>()

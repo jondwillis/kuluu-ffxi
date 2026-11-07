@@ -264,6 +264,83 @@ fn actual_bevy_source_alpha_replace_preserves_ui_order_and_surroundings() {
     }
 }
 
+#[test]
+#[ignore = "Requires the root owner's explicit Metal GPU lease"]
+fn actual_bevy_direct_material_absence_preserves_full_output_order_and_surroundings() {
+    for (use_2d, use_hdr) in [(true, false), (false, false), (false, true)] {
+        let mut baseline_hdr = None;
+        let mut authored_hdr = None;
+        let mut direct_hdr = None;
+        let baseline = render_blend_sampling_material_fixture(
+            false,
+            use_2d,
+            use_hdr,
+            &mut baseline_hdr,
+            ByteSpaceUiBlend::SourceAlphaAdditive,
+            BlendFixtureSampling::Existing,
+            false,
+        );
+        let authored = render_blend_sampling_material_fixture(
+            true,
+            use_2d,
+            use_hdr,
+            &mut authored_hdr,
+            ByteSpaceUiBlend::SourceAlphaAdditive,
+            BlendFixtureSampling::Existing,
+            true,
+        );
+        let direct = render_blend_sampling_material_fixture(
+            true,
+            use_2d,
+            use_hdr,
+            &mut direct_hdr,
+            ByteSpaceUiBlend::SourceAlphaAdditive,
+            BlendFixtureSampling::Existing,
+            false,
+        );
+        assert_eq!(
+            direct, authored,
+            "complete encoded output 2d={use_2d} HDR={use_hdr}"
+        );
+        assert_ne!(direct, baseline, "direct quads must actually render");
+        if use_hdr {
+            assert_eq!(direct_hdr, authored_hdr, "complete half-float output");
+        }
+        for y in 0..SIZE.y {
+            for x in 0..SIZE.x {
+                let offset = ((y * SIZE.x + x) * 4) as usize;
+                let inside = (8..24).contains(&x) && (8..16).contains(&y);
+                let second = (16..24).contains(&x) && (8..16).contains(&y);
+                let foreground = (18..22).contains(&x) && (10..14).contains(&y);
+                let mut expected: [u8; 3] = baseline[offset..offset + 3].try_into().unwrap();
+                if inside && !foreground {
+                    expected[1] = expected[1].saturating_add(48);
+                    expected[2] = expected[2].saturating_add(90);
+                    if second {
+                        expected[1] = expected[1].saturating_add(90);
+                        expected[2] = expected[2].saturating_add(48);
+                    }
+                }
+                assert_eq!(
+                    &direct[offset..offset + 3],
+                    &expected,
+                    "direct blend/order 2d={use_2d} HDR={use_hdr} x={x} y={y}"
+                );
+                if !inside || foreground {
+                    assert_eq!(&direct[offset..offset + 4], &baseline[offset..offset + 4]);
+                    if use_hdr {
+                        let raw_offset = ((y * SIZE.x + x) * 8) as usize;
+                        assert_eq!(
+                            &direct_hdr.as_ref().unwrap()[raw_offset..raw_offset + 8],
+                            &baseline_hdr.as_ref().unwrap()[raw_offset..raw_offset + 8]
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
+
 fn render_fixture(
     selected: bool,
     use_2d: bool,
@@ -311,6 +388,20 @@ fn render_blend_sampling_fixture(
     hdr_bytes: &mut Option<Vec<u8>>,
     blend: ByteSpaceUiBlend,
     sampling: BlendFixtureSampling,
+) -> Vec<u8> {
+    render_blend_sampling_material_fixture(
+        selected, use_2d, use_hdr, hdr_bytes, blend, sampling, true,
+    )
+}
+
+fn render_blend_sampling_material_fixture(
+    selected: bool,
+    use_2d: bool,
+    use_hdr: bool,
+    hdr_bytes: &mut Option<Vec<u8>>,
+    blend: ByteSpaceUiBlend,
+    sampling: BlendFixtureSampling,
+    authored_material: bool,
 ) -> Vec<u8> {
     let mut app = headless_app(selected);
 
@@ -393,12 +484,12 @@ fn render_blend_sampling_fixture(
         } else {
             [[128, 128, 128, 169]; 4]
         },
-        material: crate::ui_element_atlas::PreparedUiMaterial {
+        material: authored_material.then_some(crate::ui_element_atlas::PreparedUiMaterial {
             alpha_blend_enabled: true,
             source_blend_factor: ffxi_dat::ui_element::BlendFactor::Texture,
             dest_blend_factor: ffxi_dat::ui_element::BlendFactor::Zero,
             blend_operation: ffxi_dat::ui_element::BlendFactor::Frame,
-        },
+        }),
     };
     let mut first_quad = None;
     app.world_mut()
@@ -1855,12 +1946,12 @@ fn exercise_catalogue_cursor_gpu_readiness(dependencies: bool) {
                         rotation: Rot2::IDENTITY,
                         uvs: [Vec2::ZERO, Vec2::X, Vec2::Y, Vec2::ONE],
                         loaded_colors: [[97, 33, 33, 169]; 4],
-                        material: crate::ui_element_atlas::PreparedUiMaterial {
+                        material: Some(crate::ui_element_atlas::PreparedUiMaterial {
                             alpha_blend_enabled: true,
                             source_blend_factor: ffxi_dat::ui_element::BlendFactor::Texture,
                             dest_blend_factor: ffxi_dat::ui_element::BlendFactor::Zero,
                             blend_operation: ffxi_dat::ui_element::BlendFactor::Frame,
-                        },
+                        }),
                     },
                     tint_argb: 0x8000_60b0,
                     blend: ByteSpaceUiBlend::SourceAlphaAdditive,
@@ -2277,12 +2368,12 @@ fn exercise_complete_panel_gate(kind: PanelGateKind) {
             rotation: Rot2::IDENTITY,
             uvs: [Vec2::ZERO, Vec2::X, Vec2::Y, Vec2::ONE],
             loaded_colors: [[97, 33, 33, 169]; 4],
-            material: crate::ui_element_atlas::PreparedUiMaterial {
+            material: Some(crate::ui_element_atlas::PreparedUiMaterial {
                 alpha_blend_enabled: true,
                 source_blend_factor: ffxi_dat::ui_element::BlendFactor::Texture,
                 dest_blend_factor: ffxi_dat::ui_element::BlendFactor::Zero,
                 blend_operation: ffxi_dat::ui_element::BlendFactor::Frame,
-            },
+            }),
         };
         let fill = app
             .world_mut()

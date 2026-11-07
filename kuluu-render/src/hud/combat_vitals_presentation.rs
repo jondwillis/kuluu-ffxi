@@ -583,12 +583,12 @@ mod tests {
                 [97, 25, 25, 145],
                 [97, 25, 25, 145],
             ],
-            material: PreparedUiMaterial {
+            material: Some(PreparedUiMaterial {
                 alpha_blend_enabled: true,
                 source_blend_factor: BlendFactor::Texture,
                 dest_blend_factor: BlendFactor::Zero,
                 blend_operation: BlendFactor::Frame,
-            },
+            }),
         }
     }
 

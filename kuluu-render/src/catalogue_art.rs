@@ -297,6 +297,7 @@ pub enum CatalogueArtError {
     MissingPreparedImage,
     PreparedTextureMismatch,
     UnsupportedMaterial([u8; 4]),
+    MissingAuthoredMaterial,
     UnknownIconOption,
     UnsupportedGlyph(char),
     CommandMetadata(String),
@@ -304,9 +305,11 @@ pub enum CatalogueArtError {
 }
 
 /// The tuple is a serialized namespace, not an API blend-factor enum.
+/// Direct semantic draws lack authored metadata and cannot use this shape decoder.
 pub fn catalogue_blend(
-    material: PreparedUiMaterial,
+    material: Option<PreparedUiMaterial>,
 ) -> Result<ByteSpaceUiBlend, CatalogueArtError> {
+    let material = material.ok_or(CatalogueArtError::MissingAuthoredMaterial)?;
     let tuple = [
         u8::from(material.alpha_blend_enabled),
         material.source_blend_factor as u8,
@@ -1483,13 +1486,13 @@ mod tests {
     use std::path::PathBuf;
     use std::sync::atomic::{AtomicU64, Ordering};
 
-    fn material(tuple: [u8; 4]) -> PreparedUiMaterial {
-        PreparedUiMaterial {
+    fn material(tuple: [u8; 4]) -> Option<PreparedUiMaterial> {
+        Some(PreparedUiMaterial {
             alpha_blend_enabled: tuple[0] != 0,
             source_blend_factor: BlendFactor::from_raw(tuple[1]).unwrap(),
             dest_blend_factor: BlendFactor::from_raw(tuple[2]).unwrap(),
             blend_operation: BlendFactor::from_raw(tuple[3]).unwrap(),
-        }
+        })
     }
     fn quad(image: Handle<Image>, offset: f32) -> PreparedUiQuad {
         PreparedUiQuad {
@@ -1655,6 +1658,22 @@ mod tests {
         assert_eq!(
             art.glyph('0').unwrap_err(),
             CatalogueArtError::MissingSource
+        );
+    }
+
+    #[test]
+    fn missing_authored_material_cannot_enter_shape_preparation() {
+        assert_eq!(
+            catalogue_blend(None),
+            Err(CatalogueArtError::MissingAuthoredMaterial)
+        );
+        let mut images = Assets::<Image>::default();
+        let image = images.add(Image::default());
+        let mut direct = quad(image, 0.0);
+        direct.material = None;
+        assert_eq!(
+            PreparedCatalogueElement::try_from_quads(vec![direct], &images).unwrap_err(),
+            CatalogueArtError::MissingAuthoredMaterial
         );
     }
 
@@ -2772,12 +2791,12 @@ mod tests {
             );
             assert_eq!(
                 part.prepared.material,
-                PreparedUiMaterial {
+                Some(PreparedUiMaterial {
                     alpha_blend_enabled: component.alpha_blend_enabled,
                     source_blend_factor: component.source_blend_factor,
                     dest_blend_factor: component.dest_blend_factor,
                     blend_operation: component.blend_operation
-                }
+                })
             );
         }
     }
@@ -3061,12 +3080,12 @@ mod tests {
                 assert_eq!(fill_image.data.as_ref().unwrap(), &fill_texture.rgba);
                 assert_eq!(
                     fill.material,
-                    PreparedUiMaterial {
+                    Some(PreparedUiMaterial {
                         alpha_blend_enabled: template.alpha_blend_enabled,
                         source_blend_factor: template.source_blend_factor,
                         dest_blend_factor: template.dest_blend_factor,
                         blend_operation: template.blend_operation,
-                    }
+                    })
                 );
                 let borders = border_rects(body.size());
                 for ((frame, rect), part) in borders.iter().zip(complete.parts().iter().skip(1)) {
@@ -3287,12 +3306,12 @@ mod tests {
                     );
                     assert_eq!(
                         part.prepared.material,
-                        PreparedUiMaterial {
+                        Some(PreparedUiMaterial {
                             alpha_blend_enabled: component.alpha_blend_enabled,
                             source_blend_factor: component.source_blend_factor,
                             dest_blend_factor: component.dest_blend_factor,
                             blend_operation: component.blend_operation,
-                        }
+                        })
                     );
                     assert_eq!(part.blend, ByteSpaceUiBlend::SourceAlphaAdditive);
                 }
@@ -3319,12 +3338,12 @@ mod tests {
                     );
                     assert_eq!(
                         part.prepared.material,
-                        PreparedUiMaterial {
+                        Some(PreparedUiMaterial {
                             alpha_blend_enabled: component.alpha_blend_enabled,
                             source_blend_factor: component.source_blend_factor,
                             dest_blend_factor: component.dest_blend_factor,
                             blend_operation: component.blend_operation,
-                        }
+                        })
                     );
                     assert_eq!(part.blend, catalogue_blend(part.prepared.material).unwrap());
                 }

@@ -152,12 +152,12 @@ impl UiElementAtlas {
                         rotation,
                         uvs,
                         loaded_colors: component.colors.map(load_corner_rgba),
-                        material: PreparedUiMaterial {
+                        material: Some(PreparedUiMaterial {
                             alpha_blend_enabled: component.alpha_blend_enabled,
                             source_blend_factor: component.source_blend_factor,
                             dest_blend_factor: component.dest_blend_factor,
                             blend_operation: component.blend_operation,
-                        },
+                        }),
                     })
                 })
                 .collect::<Option<Vec<_>>>()
@@ -274,12 +274,12 @@ impl UiElementAtlas {
                         rotation,
                         uvs,
                         loaded_colors: component.colors.map(load_corner_rgba),
-                        material: PreparedUiMaterial {
+                        material: Some(PreparedUiMaterial {
                             alpha_blend_enabled: component.alpha_blend_enabled,
                             source_blend_factor: component.source_blend_factor,
                             dest_blend_factor: component.dest_blend_factor,
                             blend_operation: component.blend_operation,
-                        },
+                        }),
                     })
                 })
                 .collect::<Option<Vec<_>>>()

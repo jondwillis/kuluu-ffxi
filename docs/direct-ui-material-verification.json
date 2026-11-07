@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.61",
+  "status": "verified_host_material_provenance_contract",
+  "scope": "Host prepared-geometry provenance contract. Direct semantic quads may omit authored shape metadata. No ordinary-font consumer, renderer owner, visual policy or observable game behavior change.",
+  "checkpoint": {
+    "path": "artifacts/catalogue-ui-20261107/material61-checkpoint-1.json",
+    "sha256": "feabc456dbb399c98b22789057a243a8bd6cebe61378d875598f28406d3b93bd",
+    "file_count": 673,
+    "committed_base": "e1a0ff520a067feda4f1d9abc89ca728d82bdfd7",
+    "private_git_base": "9bda1165e383f6e31e27aa88f464d92262a66c74",
+    "scope": "Combined frozen root source includes prior60backend changes. This record covers only61 optional material API, decoders and required fixtures."
+  },
+  "source": {
+    "kuluu-render/src/ui_element_atlas/prepared.rs": "6a89bb9950760e5194756c9b37cccc5a325b5fdb832fa24941bcdc3e4ecc7da5",
+    "kuluu-render/src/ui_element_atlas/prepared/context.rs": "1913c7f1f7c5a42fd01fcfd5efb210be3d7f1b2780ac8730a6a071bf84da33c5",
+    "kuluu-render/src/catalogue_art.rs": "c8f68a7a01dc8808f38398a682cc3dc58aec118b7facb1157a5cc78ef2b5aa13",
+    "kuluu-render/src/original_numeric_art.rs": "8c2fd970e00c0d723efebcd7b530986d461ca91965d7a533ab25e75146f36079",
+    "kuluu-render/src/hud/combat_vitals_presentation.rs": "21fa2c8f8c77c60ae193b5b7cddc444e0e12c24a45cd3f73d844934e2022ff8e",
+    "kuluu-render/src/hud/catalogue_menu.rs": "15f44be2346f78b97a5dda6acdcf84b095e108f4ab80c2974c117e6f70956e4c",
+    "kuluu-render/src/byte_space_ui.rs": "a205bc25d2cb4578f9de6ff0e9f62bc4e17e36908d22f6d964bc6dc81b0c6059",
+    "kuluu-render/src/byte_space_ui/bevy_phase_oracle.rs": "d34b876a37b315eb0c0351767754803117513bad469643bdc94aadcc1b420c35"
+  },
+  "dependencies": {
+    "previous_backend": "60 committed c3a0256 before deferred61test patches were applied. Existing explicit semantic blend and optional alpha-test contracts remain unchanged.",
+    "prior_preparation": "Existing UiElementAtlas prepared shapes and CatalogueArt/OriginalNumericArt validators."
+  },
+  "contract": {
+    "prepared_geometry": "PreparedUiQuad.material is Option<PreparedUiMaterial>. Some retains an actual authored shape tuple. None records absence rather than fabricating shape provenance.",
+    "parsed_shapes": "All three actual parsed atlas construction paths emit Some with their exact unchanged material tuples. Geometry, pixels, loaded colors, UVs, rotations, ordering and sampling remain unchanged.",
+    "shape_decoder": "catalogue_blend accepts optional material metadata and returns MissingAuthoredMaterial for None. Catalogue shape preparation propagates that error.",
+    "numeric_validator": "OriginalNumericArt shape readiness rejects absent material metadata for both space and digit roles. Existing tuple and geometry validation remain unchanged.",
+    "direct_backend": "The existing ByteSpace backend uses its explicit ByteSpaceUiBlend and optional alpha-test component. Authored metadata is not a backend permission or inferred blend. Direct None quads can use that semantic backend.",
+    "fixtures": "Required synthetic shape constructors and canonical expectations now use Some. Numeric diagnostics print optional values without inventing metadata.",
+    "ownership": "Existing atlas, passive provider and ByteSpace renderer ownership remain. No shader/readiness/input lifecycle changes in61.",
+    "compatibility": "Existing actual shape outputs remain Some. Callers constructing direct quads must choose semantic render behavior explicitly; they cannot decode None through shape adapters."
+  },
+  "verification": {
+    "executed_by": "Root owns all Cargo, canonical asset, GPU and Clippy checks. Source actor ran scoped formatting and comment review only.",
+    "checks": [
+      {
+        "name": "CP1 filtered CPU and explicit October canonical preparation tests",
+        "status": "passed",
+        "filters": [
+          "ui_element_atlas::",
+          "catalogue",
+          "original_numeric_art::",
+          "hud::combat_vitals_presentation::",
+          "byte_space_ui::"
+        ],
+        "log_path": "/tmp/kuluu-drive/material61-cp1-cpu.log",
+        "source_requirement": "FFXI_DAT_PATH explicitly selects the qualified October install.",
+        "filter_results": [
+          {
+            "filter": "ui_element_atlas::",
+            "passed": 29,
+            "failed": 0,
+            "ignored": 2
+          },
+          {
+            "filter": "catalogue",
+            "passed": 55,
+            "failed": 0,
+            "ignored": 7
+          },
+          {
+            "filter": "original_numeric_art::",
+            "passed": 4,
+            "failed": 0,
+            "ignored": 1
+          },
+          {
+            "filter": "hud::combat_vitals_presentation::",
+            "passed": 7,
+            "failed": 0,
+            "ignored": 1
+          },
+          {
+            "filter": "byte_space_ui::",
+            "passed": 18,
+            "failed": 0,
+            "ignored": 14
+          }
+        ],
+        "log": {
+          "path": "/tmp/kuluu-drive/material61-cp1-cpu.log",
+          "sha256": "ef09c84f8cdcd3c00706fe26145dabd8f88dfa4e1243540dec8c3173df571679"
+        },
+        "ignored_boundary": "Ignored asset/GPU cases remain visible in each filter result. Six canonical cases and the selected direct-material GPU oracle were run explicitly in separate logs."
+      },
+      {
+        "name": "Explicit ignored canonical original asset checks",
+        "status": "passed",
+        "executions": 6,
+        "failed": 0,
+        "ignored": 0,
+        "environment": "FFXI_DAT_PATH=build/game-installs/30261006_0; explicit theme14.",
+        "coverage": "Complete atlas bodies, catalogue art/glyphs/icons, pointer preparation, original numeric assets and combat candidate/source-race preparation. Parsed shapes retain Some exact metadata.",
+        "log": {
+          "path": "/tmp/kuluu-drive/material61-cp1-canonical.log",
+          "sha256": "8e48b3be4a1314593cbea98a9b7129acb743227e43a4aad963a611c1022df5e3"
+        }
+      },
+      {
+        "name": "Actual Bevy direct None versus Some rendering control",
+        "status": "passed",
+        "test": "actual_bevy_direct_material_absence_preserves_full_output_order_and_surroundings",
+        "coverage": "Core2dLDR,Core3dLDR,Core3dHDR; complete RGBA output equality and complete raw half-float output equality for None versus Some. Baseline omission, nonblank two-layer rendering, expected blend endpoints, ordinary foreground order and untouched pixels are checked.",
+        "executions": 1,
+        "failed": 0,
+        "ignored": 0,
+        "duration_seconds": 7.09,
+        "log": {
+          "path": "/tmp/kuluu-drive/material61-cp1-direct-gpu.log",
+          "sha256": "bd4ed3064491f4a349010ce34f1563ebe7a5bd8b9b7d7bf4a7fe7da35e5cd3a2"
+        }
+      },
+      {
+        "name": "Strict production Clippy",
+        "status": "passed",
+        "packages": [
+          "kuluu-render",
+          "kuluu"
+        ],
+        "features": [
+          "native-window"
+        ],
+        "targets": "production libraries",
+        "strictness": "-D warnings",
+        "duration": "1m35s",
+        "log": {
+          "path": "/tmp/kuluu-drive/material61-cp1-production-clippy.log",
+          "sha256": "5a2e4cfd46ff6f76d1fbadedbf7b17726f3d6f29c3f332aa9daf74f362f54014"
+        }
+      },
+      {
+        "name": "Root final source/comment/diff review",
+        "status": "passed",
+        "result": "Root independently reviewed source/comments; scope remains host preparation only."
+      }
+    ],
+    "focused_regressions": [
+      {
+        "test": "missing_authored_material_cannot_enter_shape_preparation",
+        "coverage": "Explicit decoder and complete catalogue preparation reject None despite valid image/geometry."
+      },
+      {
+        "test": "unsupported_material_or_geometry_cannot_claim_readiness",
+        "coverage": "Numeric space and digit fixtures both reject None; prior tuple/geometry checks retained."
+      },
+      {
+        "test": "byte_space_quads_require_fractional_layout_without_changing_ordinary_nodes",
+        "coverage": "Direct None quad can retain existing semantic component/layout requirements without authored metadata."
+      }
+    ],
+    "old_canonical_projection": "Six explicitly selected original-asset tests passed. Existing shape material tuples and prepared output assertions remain intact as Some.",
+    "comment_review": "Reviewed own field/decoder comments against docs/comment-policy.md. They distinguish authored shape metadata from direct semantic draws without asserting runtime fidelity.",
+    "deferred_integration": "Two deferred test patches were applied by root after60commit; the eight frozen source hashes include their constructors and actual Bevy oracle.",
+    "no_actor_execution": "No Cargo, GPU, private-tree build, client/account/DB or Git/index operation by this source actor.",
+    "environment": {
+      "os": "macOS27.0.1",
+      "build": "26A434",
+      "architecture": "arm64",
+      "gpu_backend": "Metal asserted by existing oracle",
+      "adapter_name": "not captured",
+      "lease": "Root obtained explicit non-timing GPU ACK, preserved the foreign client, and reports all root GPU/client leases released.",
+      "provenance": "Environment and lease handling reported by root. This documentation step ran no GPU or client."
+    },
+    "logs": {
+      "cpu": {
+        "path": "/tmp/kuluu-drive/material61-cp1-cpu.log",
+        "sha256": "ef09c84f8cdcd3c00706fe26145dabd8f88dfa4e1243540dec8c3173df571679"
+      },
+      "canonical": {
+        "path": "/tmp/kuluu-drive/material61-cp1-canonical.log",
+        "sha256": "8e48b3be4a1314593cbea98a9b7129acb743227e43a4aad963a611c1022df5e3"
+      },
+      "direct-gpu": {
+        "path": "/tmp/kuluu-drive/material61-cp1-direct-gpu.log",
+        "sha256": "bd4ed3064491f4a349010ce34f1563ebe7a5bd8b9b7d7bf4a7fe7da35e5cd3a2"
+      },
+      "production-clippy": {
+        "path": "/tmp/kuluu-drive/material61-cp1-production-clippy.log",
+        "sha256": "5a2e4cfd46ff6f76d1fbadedbf7b17726f3d6f29c3f332aa9daf74f362f54014"
+      }
+    }
+  },
+  "limits": [
+    "CPU, six canonical checks, selected actual Bevy direct None/Some GPU control and strict joint production Clippy passed for frozen CP1. Other ignored GPU scenarios were not rerun for61.",
+    "No complete ordinary-font implementation or rendered font acceptance.",
+    "No original game behavior, visual fidelity, timing, networking or retail-service claim.",
+    "The actual render oracle exercises host metadata independence with existing semantic blending; it is not a new reference-pixel tolerance.",
+    "Prior60blend/alpha-test acceptance remains separate from61 material provenance."
+  ]
+}
