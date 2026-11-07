@@ -1,0 +1,29 @@
+{
+  "bead": "kuluu-next-zdd.32.15.1",
+  "trial": "October 30261006_0, original DLL and reference executable per identity.json. 1280x720 verified baseline, Readability, untargeted Commands > Chat Right, Northern San d'Oria. Five stationary draws.",
+  "labels": "Equipped inventory slots 7 and 8 held item 513, named DawnSurvey and DuskSurvey. The Chat selector displayed both names and distinct pearl tints. Unity affiliation 2 displayed Ayame.",
+  "pearl": "Each pearl sampled the full 32x32 texture into a 16x16 quad. At chat pane (130,528) the first pearl begins at (209,580), the second at (209,596). Their packed ARGB corners are uniformly 80C7AD5F and 805FBAC7 respectively.",
+  "material": "All ten pearl draws enabled GREATER alpha testing at reference 96. Blending was disabled. RGB and alpha used MODULATE2X with texture and diffuse inputs. Stage 1 color was disabled. Minification and magnification were linear.",
+  "texture_identity": "Both slots referenced original file 73 item 513 graphic recepi 0513, SHA-256 8b9df160fdf69b4585cf4824204eb6f635877eb4c7902057027ad6ad18fe2e33. Both emitted the same 32x32 texture handle within this run. Reference diagnostics reported format 861165636 (DXT3). The indexed item upload contract alone cannot identify this bound texture or establish its pixel identity. The conversion or alternate texture path remains unresolved.",
+  "unity": "The first capture labeled unity-off had bright C0808080 despite the server session showing no subscribed channel. The explicit server-supported receive toggle established live membership 2, followed by membership 0. The respective draws show Ayame at C0808080 then C0404040 with Unity still selected. Treat only these explicit transitions as enabled/disabled witnesses. Toggle was a fixture input through the reference control adapter. No player chat text was sent.",
+  "acceptance": "Require exact strings, row order, corner colors, UVs and effective material. Match glyph and pearl placement within two logical pixels. Positive results cover normal English names, item 513 and affiliation 2. Native comparison and other item variants remain open.",
+  "cleanup": "Two temporary IDs allocated. First launcher failed before game startup; DB restored before retry with the same IDs. Successful trial restored all 31 DB scopes and 38 private USER files.",
+  "artifacts": "artifacts/quick-commands-32-positive-chat",
+  "sha256": {
+    "positive-projection.json": "4eabb21483d60cfc35700ba30597bb34338d589803143c6976af09d7940edbe9",
+    "reference/identity.json": "009d03e15dfe802b2dd4ed910c2dd5a2fc7a2a5a2e8792df3e0022b924ed86ad",
+    "reference/effective-settings.json": "698c8ad0fe029882b7c8cf7ad6ad08aa6dac82ee3c34593272d810204599a642",
+    "reference/cleanup.json": "8b62d9560ae77efffc28ca1d4a49a2e48bbfa65b5a81f205fd3b5c3eacd16e19",
+    "reference/owned.tsv": "8c3e5f7bb8d97dfdb32703d03b3d8385d2325c352ce12347b8e52ec4e00f9623",
+    "reference/ls1.draw": "209b79a26d7793b3a39229538f4e51ddbe9842c8414ee32be1d782dbeffbec18",
+    "reference/ls1.png": "5947ae2f36ea5c9d6db5dde48cbd40ab5a86d94cad55beb4cf2c74007a4765ec",
+    "reference/ls2.draw": "00dbf247702cd0e75ce5412e689170a68ae5e2b97ad80ed33568fcf88e34fc0f",
+    "reference/ls2.png": "d4bca73e489b10e5bef0e23454066c5c0ea0703105bf45bf6cbd09559076e4f8",
+    "reference/unity-off.draw": "e2769f0c3481dcb6a37faa2cd9c7911b62902df6ee4849abfd5a8ac8a255d547",
+    "reference/unity-off.png": "f355a0a8dfac03e7c0c2ef017c73c2903a03b0f2a8815584309e6a0ff8143059",
+    "reference/unity-on.draw": "d13ccd50c6ecd33f8d01921eb5ed7bfe23c2fe8cc402b1423c586c82e92de956",
+    "reference/unity-on.png": "5d649222351df3fe8a15f1453d0febc80619a1ebe31ff9ae44f4d2f7eff13f5a",
+    "reference/unity-off-repeat.draw": "14c38e902ae40724ece85a50621fea49771d3733337d85c441fd461ff0fe68d3",
+    "reference/unity-off-repeat.png": "28ca65e001199a912e94b97ecc89641787884aa27d49e398f6c96f92ac2de0c9"
+  }
+}
