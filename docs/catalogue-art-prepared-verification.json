@@ -1,0 +1,72 @@
+{
+  "bead": "kuluu-next-zdd.29.40",
+  "scope": "Passive source-qualified art capability. Visible presenter integration and whole-menu acceptance remain28.",
+  "source": {
+    "kuluu-render/src/catalogue_art.rs": "24efff2358e1d44328d1d4efe9e777795e12777f716848eac95d6ed43c6cf130",
+    "kuluu-render/src/lib.rs": "b69b8278ffee90d39bc240360281c062f2cff9356f648f743d523412324c3ebe",
+    "ffxi-dat/src/qualified_text.rs": "59ac0dc14ba34402878921a12a00113e9c14f7e2c9859b7aeee35e61e010d456",
+    "ffxi-dat/src/lib.rs": "d3dfa84ce2d11a4db883360726a157dd82404f2324c941d02d523b3c9e64a2ee"
+  },
+  "tested_manifest": {
+    "path": "artifacts/catalogue-art-20261106/checkpoint-5.json",
+    "sha256": "5734f5f84497d950f22f78eb165e405c36e4aa630fd71dc43e1d2eb5a3257a93",
+    "file_count": 673
+  },
+  "post_test_change": "One rustdoc sentence now describes complete ordered parts, including procedural parts. Root verified an otherwise byte-identical module against the tested source. No behavior changed.",
+  "observable_contracts": {
+    "docs/catalogue-art-bindings-observations.json": "10de8881a8204c61c6ceb974c32847f63338bd96107d83e4b154fa8f7ff3b9c4",
+    "docs/catalogue-caption-composition-observations.json": "e2860232f9f3025c90843d907950f0810ad76b5089e7d7f0ec75f714041b31b6",
+    "docs/catalogue-icon-material-observations.json": "c7ea0b854a5e645aafa55246f7cc57804a98e9232e3e12a6350f6bc76c929279",
+    "docs/catalogue-body-sampler.json": "566e586505786bdc9e868f8a302af9bedb9ae27c1a9c232d9b2c605ff44ad3b5",
+    "docs/catalogue-options-body-observations.json": "884f5a1c6a81215fce1c6d427014658f5fa117c2e9ddb2f90a83baeb8a629cd1",
+    "docs/catalogue-body-bank-observations.json": "11bef85c72413f72a89cebf4ad694e96304be917df8bac3060ec3f86233f31c2",
+    "docs/catalogue-caption-icon-sampling.json": "17b89b3002859fd2fd6238fa7ac460029eda1f0fb9d7520d47682505bae9344f"
+  },
+  "capability": {
+    "owners": "Selectable CatalogueArtPlugin/Plugins. Exclusive non-clonable publication token; alternative provider omits default source polling. Existing atlas and ByteSpace renderer remain sole owners.",
+    "inputs": "Explicit qualified UI/item source Arcs, selected theme14..21, body style0/9, NormalFramed profile and caller-qualified icon selectors/choice. Unknown inputs remain unavailable.",
+    "framed_body_counts": {
+      "AbilityCategories": 21,
+      "MagicCategories": 25,
+      "MagicOptions": 29,
+      "AbilityOptions": 24
+    },
+    "composition": "Selected Win00 fill, ordered borders2/7/4/5/1/3/6/8, then authored parts after0. Height42 omits vertical strips4/5. Options retain three reverse-subtractive authored header strips.",
+    "sampling": "Qualified original component path uses Repeat U/V, nearest magnification and linear minification. Whole-source RGBA images, out-of-unit UV spans and loaded corner colors remain intact.",
+    "materials": "Typed Over, Add, ReverseSubtract and Opaque mappings retain every required part. Unsupported tuple[1,0,2,2] stays unavailable.",
+    "lifecycle": "One complete generation published before menu providers. Source replacement/loss, missing dependencies, same-Arc errors and independent command metadata covered by tests."
+  },
+  "checks": [
+    {
+      "name": "CPU and explicit October canonical",
+      "result": "17 passed; none ignored. FFXI_DAT_PATH points to build/game-installs/30261006_0 with no overlays.",
+      "coverage": "Counts, procedural order/geometry/corners/UVs, theme14/15 fixtures, actual caption/icon image samplers, complete known2/2/1icon preparations, source/hash guards, alternate provider and ownership/omission."
+    },
+    {
+      "name": "Strict ffxi-dat and kuluu-render production library Clippy",
+      "result": "Passed."
+    },
+    {
+      "name": "Source comment and whitespace review",
+      "result": "Root reviewed module/API comments, corrected composite-part wording, and passed scoped diff check."
+    },
+    {
+      "name": "Strict renderer test-target Clippy",
+      "result": "Same19baseline diagnostic messages and source positions as gate-cp2-alltargets-clippy.log. No new diagnostics; broad lint acceptance remains10fy."
+    }
+  ],
+  "logs": {
+    "/tmp/kuluu-drive/catalogue-art-cp4-tests.log": "f5dbf631a1f723c361729199c88d7bc511d915fed72ca41561b9b1409fd9c263",
+    "/tmp/kuluu-drive/catalogue-art-cp4-canonical-test.log": "a5bc367c300a2df5c38f38200972c532e5d6c6bb0c67e6b2abf9de8b8350e10b",
+    "/tmp/kuluu-drive/catalogue-art-cp5-tests.log": "7d4ea278ea6f08bea4b1dc2d601693d038c84e56d4d3855bc02befa0e5e7c155",
+    "/tmp/kuluu-drive/catalogue-art-cp5-clippy.log": "42ea92fc8dc7549bb65407b5d6b474b751bbb1583a36671d495a950ef2035178",
+    "/tmp/kuluu-drive/catalogue-art-cp5-test-clippy.log": "68353a2c3766aaf016a9244f9f90ca424850d854aa51dbc5617a135f4e5c4c3d"
+  },
+  "limits": [
+    "No runtime or whole-menu artwork acceptance;28 presenter does not consume this capability yet.",
+    "Mighty second-part and direct Martial Arts reference emission are not established by sampler evidence. Prepared source counts are separate checks.",
+    "Mip behavior, alternative icon settings/material branches and arbitrary runtime themes remain unmeasured.",
+    "Full left-list and confirmation chrome remain separate acceptance.",
+    "No new renderer, runner, input, command sender or universal original texture-registration policy."
+  ]
+}

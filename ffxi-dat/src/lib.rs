@@ -137,3 +137,6 @@ pub enum DatError {
 pub type Result<T> = std::result::Result<T, DatError>;
 
 pub mod vehicle;
+
+/// SHA256 resource identity; callers separately select accepted source hashes.
+pub use qualified_text::digest as resource_sha256;

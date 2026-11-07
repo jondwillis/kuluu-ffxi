@@ -1,0 +1,2933 @@
+//! Passive, source-qualified catalogue compositions over the shared prepared UI atlas.
+
+use std::collections::BTreeMap;
+use std::sync::Arc;
+
+use bevy::app::PluginGroupBuilder;
+use bevy::prelude::*;
+use ffxi_dat::catalogue_icons::{
+    CatalogueIcon, CatalogueIconFamily, CatalogueIconOption, CatalogueIconSelectors,
+    OriginalCommandIconTable,
+};
+use ffxi_dat::command_text::CommandOrdinal;
+use ffxi_dat::ui_element::{find_texture, find_ui_element_group};
+use ffxi_dat::DatRoot;
+
+use crate::byte_space_ui::ByteSpaceUiBlend;
+use crate::hud::item_dat_root::ItemDatRoot;
+use crate::hud::menu_navigation::MenuNavigationSet;
+use crate::ui_element_atlas::{
+    read_ui_dats, PreparedUiBindingsContext, PreparedUiElement, PreparedUiMaterial, PreparedUiQuad,
+    PreparedUiSampling, PreparedUiTextureSource, UiElementAtlas, UiElementDatRoot,
+};
+
+// Qualified static resource identities from the accepted complete catalogue bank.
+const SOURCES: [(u32, &str); 4] = [
+    (
+        13,
+        "9d88e0990c25080ee84434e71c881743147879c43964ce7c969e2e586f08b2e2",
+    ),
+    (
+        39542,
+        "04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d",
+    ),
+    (
+        39551,
+        "ba5f943a71b9c63d5ef62a35b1a486a12a9dcd4670a4e570b98035a78e7ffa19",
+    ),
+    (
+        39560,
+        "1a8e3fe8ab5ca3cfa8f20bdb683ac815450db4939eeed84b532a160177d2e185",
+    ),
+];
+
+// Accepted category-body skin identities; the selected theme remains explicit input.
+const SKINS: [(u32, &str); 8] = [
+    (
+        14,
+        "d0d0f69dd8cedae8799482d13343baaf93a18d11e83c405f1bf95a2280260b96",
+    ),
+    (
+        15,
+        "5bb688a07900b25800fd09898d3cdbb100679d97575be28bea9bd175d3738d9d",
+    ),
+    (
+        16,
+        "6d88e4f8e6e1006c63e70ca76717d49fde2b154f363e2a417a77b6c023817c7d",
+    ),
+    (
+        17,
+        "480bf93edc505b5224e9e076fe3ef56755a1c415c8ba1286052a136040bf2906",
+    ),
+    (
+        18,
+        "89b66dcaaba5e62498c7a677b3c33c97dca5d661d4419bf84f31a373700a12b9",
+    ),
+    (
+        19,
+        "3a81a1973d802055303f9f42d5e2bb4a78a136e7ece453f3be3bfa0b691b3e03",
+    ),
+    (
+        20,
+        "5d83d4a0fe45dced950744bcfd5ea520a8997546e163de48ca237d3a708e03cc",
+    ),
+    (
+        21,
+        "880a27a35415042254e42b7df646627fffb077f5c1985cd8fb73ce7feb29b564",
+    ),
+];
+
+/// Explicit selected skin resource. No live theme is inferred from startup or capture defaults.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CatalogueTheme(u32);
+impl CatalogueTheme {
+    pub fn from_file_id(file_id: u32) -> Result<Self, CatalogueArtError> {
+        if SKINS.iter().any(|(id, _)| *id == file_id) {
+            Ok(Self(file_id))
+        } else {
+            Err(CatalogueArtError::UnsupportedTheme(file_id))
+        }
+    }
+    pub fn file_id(self) -> u32 {
+        self.0
+    }
+}
+
+/// Missing input and None both mean that the active theme is unknown.
+#[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CatalogueArtTheme(pub Option<CatalogueTheme>);
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CatalogueKind {
+    Magic,
+    Abilities,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CatalogueBody {
+    MagicCategories,
+    AbilityCategories,
+    MagicOptions,
+    AbilityOptions,
+}
+/// Explicit template choice; no native focus decision is inferred by the asset provider.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum CatalogueBodyStyle {
+    Standard,
+    Highlighted,
+}
+/// Qualified profile for the normal framed right-hand catalogue surface.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum CatalogueBodyProfile {
+    NormalFramed,
+}
+
+impl CatalogueBodyStyle {
+    fn template(self) -> usize {
+        match self {
+            Self::Standard => 0,
+            Self::Highlighted => 9,
+        }
+    }
+}
+
+impl CatalogueBody {
+    fn size(self) -> Vec2 {
+        Vec2::new(
+            112.0,
+            match self {
+                Self::MagicCategories => 138.0,
+                Self::AbilityCategories => 106.0,
+                Self::MagicOptions => 58.0,
+                Self::AbilityOptions => 42.0,
+            },
+        )
+    }
+    fn binding(self) -> (&'static str, usize) {
+        match self {
+            Self::MagicCategories => ("menu    comwin", 7),
+            Self::AbilityCategories => ("menu    comwin", 5),
+            Self::MagicOptions => ("menu    windowps", 462),
+            Self::AbilityOptions => ("menu    windowps", 463),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CatalogueCaption {
+    WhiteMagic,
+    BlackMagic,
+    Songs,
+    Ninjutsu,
+    Summoning,
+    BlueMagic,
+    Geomancy,
+    Trust,
+    JobTraits,
+    JobAbilities,
+    WeaponSkills,
+    RangedAttack,
+    Mount,
+    PetCommand,
+    Auto,
+    Manual,
+}
+impl CatalogueCaption {
+    fn binding(self) -> (&'static str, usize) {
+        let frame = match self {
+            Self::WhiteMagic => 8,
+            Self::BlackMagic => 9,
+            Self::Songs => 14,
+            Self::Ninjutsu => 12,
+            Self::Summoning => 11,
+            Self::BlueMagic => 15,
+            Self::Geomancy => 496,
+            Self::Trust => 505,
+            Self::JobTraits => 164,
+            Self::JobAbilities => 161,
+            Self::WeaponSkills => 160,
+            Self::RangedAttack => 162,
+            Self::Mount => 551,
+            Self::PetCommand => 163,
+            Self::Auto => return ("menu    windowps", 144),
+            Self::Manual => return ("menu    windowps", 145),
+        };
+        ("menu    keytops3", frame)
+    }
+}
+const MAGIC: [CatalogueCaption; 8] = [
+    CatalogueCaption::WhiteMagic,
+    CatalogueCaption::BlackMagic,
+    CatalogueCaption::Songs,
+    CatalogueCaption::Ninjutsu,
+    CatalogueCaption::Summoning,
+    CatalogueCaption::BlueMagic,
+    CatalogueCaption::Geomancy,
+    CatalogueCaption::Trust,
+];
+const ABILITIES: [CatalogueCaption; 6] = [
+    CatalogueCaption::JobTraits,
+    CatalogueCaption::JobAbilities,
+    CatalogueCaption::WeaponSkills,
+    CatalogueCaption::RangedAttack,
+    CatalogueCaption::Mount,
+    CatalogueCaption::PetCommand,
+];
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CatalogueArtError {
+    MissingSource,
+    UnknownTheme,
+    UnknownBodyStyle,
+    UnknownBodyProfile,
+    InvalidBodyTemplate {
+        resource: u32,
+        frame: usize,
+    },
+    UnsupportedTheme(u32),
+    MismatchedSources,
+    MissingAtlas,
+    MissingImages,
+    MissingResource(u32),
+    MissingTexture {
+        resource: u32,
+        texture: String,
+    },
+    DuplicatePublicationKey,
+    ProviderAlreadyClaimed {
+        owner: &'static str,
+        contender: &'static str,
+    },
+    WrongProvider,
+    UnqualifiedResource(u32),
+    UnqualifiedDependency(u32),
+    MissingElement {
+        group: &'static str,
+        frame: usize,
+    },
+    EmptyElement,
+    ComponentCount {
+        expected: usize,
+        actual: usize,
+    },
+    InvalidGeometry,
+    MissingPreparedImage,
+    PreparedTextureMismatch,
+    UnsupportedMaterial([u8; 4]),
+    UnknownIconOption,
+    CommandMetadata(String),
+    MissingCommand(CommandOrdinal),
+}
+
+/// The tuple is a serialized namespace, not an API blend-factor enum.
+pub fn catalogue_blend(
+    material: PreparedUiMaterial,
+) -> Result<ByteSpaceUiBlend, CatalogueArtError> {
+    let tuple = [
+        u8::from(material.alpha_blend_enabled),
+        material.source_blend_factor as u8,
+        material.dest_blend_factor as u8,
+        material.blend_operation as u8,
+    ];
+    match tuple {
+        [0, 0, 2, 1] => Ok(ByteSpaceUiBlend::Opaque),
+        [1, 0, 1, 1] => Ok(ByteSpaceUiBlend::SourceAlphaOver),
+        [1, 0, 2, 1] => Ok(ByteSpaceUiBlend::SourceAlphaAdditive),
+        [1, 2, 0, 1] | [1, 1, 0, 1] => Ok(ByteSpaceUiBlend::SourceAlphaReverseSubtract),
+        _ => Err(CatalogueArtError::UnsupportedMaterial(tuple)),
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct PreparedCataloguePart {
+    pub prepared: PreparedUiQuad,
+    pub blend: ByteSpaceUiBlend,
+}
+
+/// Complete ordered draw parts. Placement and tint remain consumer-owned.
+#[derive(Clone, Debug)]
+pub struct PreparedCatalogueElement {
+    parts: Vec<PreparedCataloguePart>,
+    bounds: Rect,
+    sampling: PreparedUiSampling,
+}
+impl PreparedCatalogueElement {
+    /// Validates ordinary bounded prepared parts without choosing placement, tint or source provenance.
+    /// Use try_from_prepared to retain an explicit sampling context.
+    pub fn try_from_quads(
+        parts: Vec<PreparedUiQuad>,
+        images: &Assets<Image>,
+    ) -> Result<Self, CatalogueArtError> {
+        prepare_complete(parts, images)
+    }
+    /// Preserves the shared atlas's declared sampling context with every prepared part.
+    pub fn try_from_prepared(
+        element: PreparedUiElement,
+        images: &Assets<Image>,
+    ) -> Result<Self, CatalogueArtError> {
+        let mut complete = prepare_complete(element.quads, images)?;
+        complete.sampling = element.sampling;
+        Ok(complete)
+    }
+    pub fn sampling(&self) -> PreparedUiSampling {
+        self.sampling
+    }
+    pub fn parts(&self) -> &[PreparedCataloguePart] {
+        &self.parts
+    }
+    pub fn bounds(&self) -> Rect {
+        self.bounds
+    }
+}
+
+pub struct CatalogueCaptionPlacement<'a> {
+    pub caption: CatalogueCaption,
+    pub resting_origin: Vec2,
+    pub element: &'a PreparedCatalogueElement,
+}
+pub struct PreparedCatalogueSurface<'a> {
+    pub body: &'a PreparedCatalogueElement,
+    pub captions: Vec<CatalogueCaptionPlacement<'a>>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CatalogueArtKey {
+    Body(CatalogueBody, CatalogueBodyStyle, CatalogueBodyProfile),
+    Caption(CatalogueCaption),
+    Icon(CatalogueIcon),
+}
+impl CatalogueArtKey {
+    fn binding(self) -> PublicationKey {
+        match self {
+            Self::Body(body, style, profile) => (body.binding(), Some((style, profile))),
+            Self::Caption(caption) => (caption.binding(), None),
+            Self::Icon(icon) => ((icon.family.element_group(), usize::from(icon.frame)), None),
+        }
+    }
+}
+
+pub type CatalogueCommandIcons = Option<Result<Arc<OriginalCommandIconTable>, String>>;
+
+/// One statically selected provider publishes an entire generation before menu consumers run.
+/// Command metadata can remain available while artwork dependencies are unavailable.
+/// The selected provider owns source qualification; complete surface getters retain per-frame failures.
+pub enum CatalogueArtPublication {
+    Ready {
+        source: Arc<DatRoot>,
+        theme: Option<CatalogueTheme>,
+        entries: Vec<(
+            CatalogueArtKey,
+            Result<PreparedCatalogueElement, CatalogueArtError>,
+        )>,
+        command_icons: CatalogueCommandIcons,
+    },
+    Unavailable {
+        error: CatalogueArtError,
+        command_icons: CatalogueCommandIcons,
+    },
+}
+
+type FrameKey = (&'static str, usize);
+type PublicationKey = (FrameKey, Option<(CatalogueBodyStyle, CatalogueBodyProfile)>);
+type FrameResult = Result<PreparedCatalogueElement, CatalogueArtError>;
+
+#[derive(Default)]
+struct Sources {
+    theme: Option<CatalogueTheme>,
+    item: Option<Arc<DatRoot>>,
+    ui: Option<Arc<DatRoot>>,
+    atlas: bool,
+    images: bool,
+}
+fn same_arc(left: Option<&Arc<DatRoot>>, right: Option<&Arc<DatRoot>>) -> bool {
+    match (left, right) {
+        (None, None) => true,
+        (Some(left), Some(right)) => Arc::ptr_eq(left, right),
+        _ => false,
+    }
+}
+impl Sources {
+    fn same(&self, other: &Self) -> bool {
+        self.theme == other.theme
+            && same_arc(self.item.as_ref(), other.item.as_ref())
+            && same_arc(self.ui.as_ref(), other.ui.as_ref())
+            && self.atlas == other.atlas
+            && self.images == other.images
+    }
+    fn ready(&self) -> Result<(), CatalogueArtError> {
+        match (self.item.as_ref(), self.ui.as_ref()) {
+            (Some(item), Some(ui)) if Arc::ptr_eq(item, ui) => (),
+            (Some(_), Some(_)) => return Err(CatalogueArtError::MismatchedSources),
+            _ => return Err(CatalogueArtError::MissingSource),
+        }
+        if !self.atlas {
+            return Err(CatalogueArtError::MissingAtlas);
+        }
+        if !self.images {
+            return Err(CatalogueArtError::MissingImages);
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug)]
+struct ProviderClaim {
+    name: &'static str,
+}
+
+/// Publication authority for one capability instance. Tokens cannot be cloned or constructed by callers.
+#[derive(Debug)]
+pub struct CatalogueArtProviderToken {
+    claim: Arc<ProviderClaim>,
+}
+
+/// Semantic publication shared by statically selected asset providers.
+#[derive(Resource)]
+pub struct CatalogueArt {
+    theme: Option<CatalogueTheme>,
+    owner: Option<Arc<ProviderClaim>>,
+    source: Option<Arc<DatRoot>>,
+    unavailable: Option<CatalogueArtError>,
+    generation: u64,
+    frames: BTreeMap<PublicationKey, FrameResult>,
+    command_icons: CatalogueCommandIcons,
+}
+impl Default for CatalogueArt {
+    fn default() -> Self {
+        Self {
+            theme: None,
+            owner: None,
+            source: None,
+            unavailable: Some(CatalogueArtError::MissingSource),
+            generation: 0,
+            frames: BTreeMap::new(),
+            command_icons: None,
+        }
+    }
+}
+
+#[derive(Resource, Default)]
+struct DefaultCatalogueArtState {
+    token: Option<CatalogueArtProviderToken>,
+    sources: Sources,
+    command_source: Option<Arc<DatRoot>>,
+    command_icons: CatalogueCommandIcons,
+}
+
+impl CatalogueArt {
+    /// Claims one writer for this capability's lifetime. Static composition must omit every other provider.
+    pub fn claim_provider<P: 'static>(
+        &mut self,
+    ) -> Result<CatalogueArtProviderToken, CatalogueArtError> {
+        let name = std::any::type_name::<P>();
+        if let Some(owner) = &self.owner {
+            return Err(CatalogueArtError::ProviderAlreadyClaimed {
+                owner: owner.name,
+                contender: name,
+            });
+        }
+        let claim = Arc::new(ProviderClaim { name });
+        self.owner = Some(claim.clone());
+        Ok(CatalogueArtProviderToken { claim })
+    }
+    pub fn selected_theme(&self) -> Option<CatalogueTheme> {
+        self.theme
+    }
+    pub fn generation(&self) -> u64 {
+        self.generation
+    }
+    /// Replaces one complete publication atomically; malformed duplicate keys preserve the previous generation.
+    /// Requires the token returned by this capability's exclusive claim.
+    pub fn publish(
+        &mut self,
+        token: &CatalogueArtProviderToken,
+        publication: CatalogueArtPublication,
+    ) -> Result<(), CatalogueArtError> {
+        if !self
+            .owner
+            .as_ref()
+            .is_some_and(|owner| Arc::ptr_eq(owner, &token.claim))
+        {
+            return Err(CatalogueArtError::WrongProvider);
+        }
+        let (source, theme, unavailable, frames, command_icons) = match publication {
+            CatalogueArtPublication::Ready {
+                source,
+                theme,
+                entries,
+                command_icons,
+            } => {
+                let mut frames = BTreeMap::new();
+                for (key, value) in entries {
+                    if frames.insert(key.binding(), value).is_some() {
+                        return Err(CatalogueArtError::DuplicatePublicationKey);
+                    }
+                }
+                (Some(source), theme, None, frames, command_icons)
+            }
+            CatalogueArtPublication::Unavailable {
+                error,
+                command_icons,
+            } => (None, None, Some(error), BTreeMap::new(), command_icons),
+        };
+        let generation = self
+            .generation
+            .checked_add(1)
+            .expect("catalogue art generation exhausted");
+        *self = Self {
+            owner: self.owner.clone(),
+            theme,
+            source,
+            unavailable,
+            generation,
+            frames,
+            command_icons,
+        };
+        Ok(())
+    }
+    /// Checks source identity, not readiness of every requested frame.
+    pub fn matches_sources(&self, item: &ItemDatRoot, ui: &UiElementDatRoot) -> bool {
+        self.unavailable.is_none()
+            && self.source.is_some()
+            && same_arc(self.source.as_ref(), item.0.as_ref())
+            && same_arc(self.source.as_ref(), ui.0.as_ref())
+    }
+    fn frame(&self, key: PublicationKey) -> Result<&PreparedCatalogueElement, CatalogueArtError> {
+        if let Some(error) = &self.unavailable {
+            return Err(error.clone());
+        }
+        match self.frames.get(&key) {
+            Some(Ok(frame)) => Ok(frame),
+            Some(Err(error)) => Err(error.clone()),
+            None => Err(CatalogueArtError::MissingElement {
+                group: key.0 .0,
+                frame: key.0 .1,
+            }),
+        }
+    }
+    /// Missing style remains unavailable; the provider does not select a default window state.
+    pub fn body(
+        &self,
+        body: CatalogueBody,
+        style: Option<CatalogueBodyStyle>,
+        profile: Option<CatalogueBodyProfile>,
+    ) -> Result<&PreparedCatalogueElement, CatalogueArtError> {
+        let style = style.ok_or(CatalogueArtError::UnknownBodyStyle)?;
+        let profile = profile.ok_or(CatalogueArtError::UnknownBodyProfile)?;
+        self.frame((body.binding(), Some((style, profile))))
+    }
+    pub fn caption(
+        &self,
+        caption: CatalogueCaption,
+    ) -> Result<&PreparedCatalogueElement, CatalogueArtError> {
+        self.frame((caption.binding(), None))
+    }
+    pub fn categories(
+        &self,
+        kind: CatalogueKind,
+        style: Option<CatalogueBodyStyle>,
+        profile: Option<CatalogueBodyProfile>,
+    ) -> Result<PreparedCatalogueSurface<'_>, CatalogueArtError> {
+        let (body, rows): (_, &[CatalogueCaption]) = match kind {
+            CatalogueKind::Magic => (CatalogueBody::MagicCategories, &MAGIC),
+            CatalogueKind::Abilities => (CatalogueBody::AbilityCategories, &ABILITIES),
+        };
+        let body = self.body(body, style, profile)?;
+        let captions = rows
+            .iter()
+            .copied()
+            .enumerate()
+            .map(|(row, caption)| {
+                Ok(CatalogueCaptionPlacement {
+                    caption,
+                    resting_origin: Vec2::new(16.0, 6.0 + 16.0 * row as f32),
+                    element: self.caption(caption)?,
+                })
+            })
+            .collect::<Result<_, CatalogueArtError>>()?;
+        Ok(PreparedCatalogueSurface { body, captions })
+    }
+    pub fn options(
+        &self,
+        kind: CatalogueKind,
+        style: Option<CatalogueBodyStyle>,
+        profile: Option<CatalogueBodyProfile>,
+    ) -> Result<PreparedCatalogueSurface<'_>, CatalogueArtError> {
+        let (body, rows): (_, &[CatalogueCaption]) = match kind {
+            CatalogueKind::Magic => (
+                CatalogueBody::MagicOptions,
+                &[CatalogueCaption::Auto, CatalogueCaption::Manual],
+            ),
+            CatalogueKind::Abilities => {
+                (CatalogueBody::AbilityOptions, &[CatalogueCaption::Manual])
+            }
+        };
+        let body = self.body(body, style, profile)?;
+        let captions = rows
+            .iter()
+            .copied()
+            .enumerate()
+            .map(|(row, caption)| {
+                Ok(CatalogueCaptionPlacement {
+                    caption,
+                    resting_origin: Vec2::new(16.0, 22.0 + 16.0 * row as f32),
+                    element: self.caption(caption)?,
+                })
+            })
+            .collect::<Result<_, CatalogueArtError>>()?;
+        Ok(PreparedCatalogueSurface { body, captions })
+    }
+    /// Selectors must come from the caller's qualified catalogue for this same source generation.
+    /// No choice is inferred when the original icon option is unavailable.
+    pub fn icon(
+        &self,
+        selectors: CatalogueIconSelectors,
+        option: Option<CatalogueIconOption>,
+    ) -> Result<&PreparedCatalogueElement, CatalogueArtError> {
+        let icon = selectors
+            .resolve(option)
+            .ok_or(CatalogueArtError::UnknownIconOption)?;
+        self.icon_binding(icon)
+    }
+    fn icon_binding(
+        &self,
+        icon: CatalogueIcon,
+    ) -> Result<&PreparedCatalogueElement, CatalogueArtError> {
+        self.frame(((icon.family.element_group(), usize::from(icon.frame)), None))
+    }
+    pub fn command_icon(
+        &self,
+        ordinal: CommandOrdinal,
+        option: Option<CatalogueIconOption>,
+    ) -> Result<&PreparedCatalogueElement, CatalogueArtError> {
+        if option.is_none() {
+            return Err(CatalogueArtError::UnknownIconOption);
+        }
+        let table = self
+            .command_icons
+            .as_ref()
+            .ok_or(CatalogueArtError::MissingSource)?
+            .as_ref()
+            .map_err(|error| CatalogueArtError::CommandMetadata(error.clone()))?;
+        let selectors = table
+            .entry(ordinal)
+            .ok_or(CatalogueArtError::MissingCommand(ordinal))?;
+        self.icon(selectors, option)
+    }
+    pub fn command_selectors(
+        &self,
+        ordinal: CommandOrdinal,
+    ) -> Result<CatalogueIconSelectors, CatalogueArtError> {
+        self.command_icons
+            .as_ref()
+            .ok_or(CatalogueArtError::MissingSource)?
+            .as_ref()
+            .map_err(|error| CatalogueArtError::CommandMetadata(error.clone()))?
+            .entry(ordinal)
+            .ok_or(CatalogueArtError::MissingCommand(ordinal))
+    }
+}
+
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct CatalogueArtSet;
+pub struct CatalogueArtPlugin;
+pub struct CatalogueArtPlugins;
+impl PluginGroup for CatalogueArtPlugins {
+    fn build(self) -> PluginGroupBuilder {
+        PluginGroupBuilder::start::<Self>().add(CatalogueArtPlugin)
+    }
+}
+impl Plugin for CatalogueArtPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<CatalogueArt>();
+        let token = app
+            .world_mut()
+            .resource_mut::<CatalogueArt>()
+            .claim_provider::<Self>()
+            .expect("CatalogueArt requires exactly one statically selected asset provider");
+        app.insert_resource(DefaultCatalogueArtState {
+            token: Some(token),
+            ..Default::default()
+        })
+        .configure_sets(Update, CatalogueArtSet.before(MenuNavigationSet::Providers))
+        .add_systems(Update, refresh.in_set(CatalogueArtSet));
+    }
+}
+
+fn prepare_complete(parts: Vec<PreparedUiQuad>, images: &Assets<Image>) -> FrameResult {
+    if parts.is_empty() {
+        return Err(CatalogueArtError::EmptyElement);
+    }
+    let mut bounds = Rect {
+        min: Vec2::splat(f32::INFINITY),
+        max: Vec2::splat(f32::NEG_INFINITY),
+    };
+    let mut complete = Vec::with_capacity(parts.len());
+    for prepared in parts {
+        if !prepared.rect.min.is_finite()
+            || !prepared.rect.max.is_finite()
+            || !prepared.rect.size().cmpge(Vec2::ZERO).all()
+            || !prepared.rotation.as_radians().is_finite()
+            || !prepared.uvs.iter().all(|uv| uv.is_finite())
+        {
+            return Err(CatalogueArtError::InvalidGeometry);
+        }
+        if images.get(&prepared.image).is_none() {
+            return Err(CatalogueArtError::MissingPreparedImage);
+        }
+        let blend = catalogue_blend(prepared.material)?;
+        let center = prepared.rect.center();
+        for corner in [
+            prepared.rect.min,
+            Vec2::new(prepared.rect.max.x, prepared.rect.min.y),
+            Vec2::new(prepared.rect.min.x, prepared.rect.max.y),
+            prepared.rect.max,
+        ] {
+            let position = center + prepared.rotation * (corner - center);
+            bounds.min = bounds.min.min(position);
+            bounds.max = bounds.max.max(position);
+        }
+        complete.push(PreparedCataloguePart { prepared, blend });
+    }
+    Ok(PreparedCatalogueElement {
+        parts: complete,
+        bounds,
+        sampling: PreparedUiSampling::BoundedLinearClamp,
+    })
+}
+
+fn border_rects(size: Vec2) -> Vec<(usize, Rect)> {
+    let mut result = vec![
+        (
+            2,
+            Rect::from_corners(Vec2::new(24.0, 0.0), Vec2::new(size.x - 24.0, 5.0)),
+        ),
+        (
+            7,
+            Rect::from_corners(
+                Vec2::new(24.0, size.y - 5.0),
+                Vec2::new(size.x - 24.0, size.y),
+            ),
+        ),
+    ];
+    if size.y > 48.0 {
+        result.extend([
+            (
+                4,
+                Rect::from_corners(Vec2::new(0.0, 24.0), Vec2::new(5.0, size.y - 24.0)),
+            ),
+            (
+                5,
+                Rect::from_corners(
+                    Vec2::new(size.x - 5.0, 24.0),
+                    Vec2::new(size.x, size.y - 24.0),
+                ),
+            ),
+        ]);
+    }
+    result.extend([
+        (1, Rect::from_corners(Vec2::ZERO, Vec2::splat(24.0))),
+        (
+            3,
+            Rect::from_corners(Vec2::new(size.x - 24.0, 0.0), Vec2::new(size.x, 24.0)),
+        ),
+        (
+            6,
+            Rect::from_corners(Vec2::new(0.0, size.y - 24.0), Vec2::new(24.0, size.y)),
+        ),
+        (8, Rect::from_corners(size - Vec2::splat(24.0), size)),
+    ]);
+    result
+}
+
+// Resize geometry and repeated UV extents without cropping the template's corner gradient.
+fn fit_template(
+    mut quad: PreparedUiQuad,
+    origin: UVec2,
+    flip: u8,
+    rect: Rect,
+    texture_size: UVec2,
+) -> Result<PreparedUiQuad, CatalogueArtError> {
+    if texture_size.min_element() == 0 || flip > 3 {
+        return Err(CatalogueArtError::InvalidGeometry);
+    }
+    let low = origin.as_vec2() / texture_size.as_vec2();
+    let high = (origin.as_vec2() + rect.size()) / texture_size.as_vec2();
+    let (left, right) = if flip & 1 != 0 {
+        (high.x, low.x)
+    } else {
+        (low.x, high.x)
+    };
+    let (top, bottom) = if flip & 2 != 0 {
+        (high.y, low.y)
+    } else {
+        (low.y, high.y)
+    };
+    quad.rect = rect;
+    quad.rotation = Rot2::IDENTITY;
+    quad.uvs = [
+        Vec2::new(left, top),
+        Vec2::new(right, top),
+        Vec2::new(left, bottom),
+        Vec2::new(right, bottom),
+    ];
+    Ok(quad)
+}
+
+fn compose_framed_body(
+    authored: PreparedCatalogueElement,
+    fill: PreparedUiQuad,
+    borders: Vec<PreparedUiQuad>,
+    images: &Assets<Image>,
+) -> FrameResult {
+    if authored.parts.is_empty() {
+        return Err(CatalogueArtError::EmptyElement);
+    }
+    let quads = std::iter::once(fill)
+        .chain(borders)
+        .chain(authored.parts.into_iter().skip(1).map(|part| part.prepared))
+        .collect();
+    PreparedCatalogueElement::try_from_prepared(
+        PreparedUiElement {
+            quads,
+            sampling: PreparedUiSampling::RepeatNearestMagLinearMin,
+        },
+        images,
+    )
+}
+
+fn qualify(file: u32, dats: &[(u32, Vec<u8>)]) -> Result<(), CatalogueArtError> {
+    let expected = SOURCES
+        .iter()
+        .find(|(id, _)| *id == file)
+        .ok_or(CatalogueArtError::UnqualifiedDependency(file))?
+        .1;
+    let bytes = &dats
+        .iter()
+        .find(|(id, _)| *id == file)
+        .ok_or(CatalogueArtError::MissingResource(file))?
+        .1;
+    if ffxi_dat::resource_sha256(bytes) != expected {
+        return Err(CatalogueArtError::UnqualifiedResource(file));
+    }
+    Ok(())
+}
+
+// Shared atlas texture-name caching must not substitute foreign pixels.
+struct TextureIdentity {
+    size: UVec2,
+    rgba_sha256: String,
+}
+impl TextureIdentity {
+    fn from_texture(texture: ffxi_dat::texture::DecodedTexture) -> Self {
+        Self {
+            size: UVec2::new(texture.width, texture.height),
+            rgba_sha256: ffxi_dat::resource_sha256(&texture.rgba),
+        }
+    }
+    fn matches(&self, image: &Image) -> bool {
+        image.texture_descriptor.format == bevy::render::render_resource::TextureFormat::Rgba8Unorm
+            && image.texture_descriptor.size.width == self.size.x
+            && image.texture_descriptor.size.height == self.size.y
+            && image
+                .data
+                .as_ref()
+                .is_some_and(|bytes| ffxi_dat::resource_sha256(bytes) == self.rgba_sha256)
+    }
+}
+
+struct Preparation<'a> {
+    skin: Result<(CatalogueTheme, Vec<u8>), CatalogueArtError>,
+    dats: &'a [(u32, Vec<u8>)],
+    qualified: BTreeMap<u32, Result<(), CatalogueArtError>>,
+    groups: BTreeMap<
+        (u32, &'static str),
+        Result<ffxi_dat::ui_element::UiElementGroup, CatalogueArtError>,
+    >,
+    textures: BTreeMap<(Option<u32>, u32, String), Result<TextureIdentity, CatalogueArtError>>,
+}
+impl<'a> Preparation<'a> {
+    fn new(dats: &'a [(u32, Vec<u8>)]) -> Self {
+        Self {
+            skin: Err(CatalogueArtError::UnknownTheme),
+            dats,
+            qualified: SOURCES
+                .iter()
+                .map(|(file, _)| (*file, qualify(*file, dats)))
+                .collect(),
+            groups: BTreeMap::new(),
+            textures: BTreeMap::new(),
+        }
+    }
+    fn with_theme(
+        dats: &'a [(u32, Vec<u8>)],
+        root: &DatRoot,
+        theme: Option<CatalogueTheme>,
+    ) -> Self {
+        let mut preparation = Self::new(dats);
+        preparation.skin = theme
+            .ok_or(CatalogueArtError::UnknownTheme)
+            .and_then(|theme| {
+                let location = root
+                    .resolve(theme.file_id())
+                    .map_err(|_| CatalogueArtError::MissingResource(theme.file_id()))?;
+                let bytes = std::fs::read(location.path_under(root))
+                    .map_err(|_| CatalogueArtError::MissingResource(theme.file_id()))?;
+                let expected = SKINS
+                    .iter()
+                    .find(|(id, _)| *id == theme.file_id())
+                    .unwrap()
+                    .1;
+                if ffxi_dat::resource_sha256(&bytes) != expected {
+                    return Err(CatalogueArtError::UnqualifiedResource(theme.file_id()));
+                }
+                Ok((theme, bytes))
+            });
+        preparation
+    }
+    fn body(
+        &mut self,
+        body: CatalogueBody,
+        style: CatalogueBodyStyle,
+        atlas: &mut UiElementAtlas,
+        root: &UiElementDatRoot,
+        images: &mut Assets<Image>,
+    ) -> FrameResult {
+        let theme = self.skin.as_ref().map_err(Clone::clone)?.0;
+        let textures = [
+            "menu    newtex",
+            "menu    hfr1",
+            "menu    corner",
+            "menu    vfr1",
+        ]
+        .map(|name| PreparedUiTextureSource {
+            file_id: theme.file_id(),
+            name: name.into(),
+        })
+        .to_vec();
+        let authored_context = PreparedUiBindingsContext {
+            element_file_id: Some(39542),
+            texture_sources: textures.clone(),
+            sampling: PreparedUiSampling::RepeatNearestMagLinearMin,
+        };
+        let authored = self.frame_with_bindings(
+            39542,
+            body.binding(),
+            atlas,
+            root,
+            images,
+            Some(&authored_context),
+        )?;
+        let template_context = PreparedUiBindingsContext {
+            element_file_id: Some(theme.file_id()),
+            texture_sources: textures,
+            sampling: PreparedUiSampling::RepeatNearestMagLinearMin,
+        };
+        let fill_frame = style.template();
+        let (fill, component) =
+            self.template_quad(fill_frame, &template_context, atlas, root, images)?;
+        if component.texture_ref != "menu    newtex" {
+            return Err(CatalogueArtError::InvalidBodyTemplate {
+                resource: theme.file_id(),
+                frame: fill_frame,
+            });
+        }
+        let fill = fit_template(
+            fill,
+            UVec2::ZERO,
+            component.flip_mode,
+            Rect::from_corners(Vec2::ZERO, body.size()),
+            UVec2::splat(128),
+        )?;
+        let mut borders = Vec::new();
+        for (frame, rect) in border_rects(body.size()) {
+            let (quad, component) =
+                self.template_quad(frame, &template_context, atlas, root, images)?;
+            if !["menu    hfr1", "menu    corner", "menu    vfr1"]
+                .contains(&component.texture_ref.as_str())
+            {
+                return Err(CatalogueArtError::InvalidBodyTemplate {
+                    resource: theme.file_id(),
+                    frame,
+                });
+            }
+            borders.push(fit_template(
+                quad,
+                UVec2::new(
+                    u32::from(component.uv_offset_x),
+                    u32::from(component.uv_offset_y),
+                ),
+                component.flip_mode,
+                rect,
+                UVec2::splat(32),
+            )?);
+        }
+        compose_framed_body(authored, fill, borders, images)
+    }
+    fn template_quad(
+        &mut self,
+        frame: usize,
+        context: &PreparedUiBindingsContext,
+        atlas: &mut UiElementAtlas,
+        root: &UiElementDatRoot,
+        images: &mut Assets<Image>,
+    ) -> Result<(PreparedUiQuad, ffxi_dat::ui_element::UiElementComponent), CatalogueArtError> {
+        let (theme, bytes) = self.skin.as_ref().map_err(Clone::clone)?;
+        let file_id = theme.file_id();
+        let template = find_ui_element_group(bytes, "menu    win00")
+            .and_then(|group| {
+                group.elements.get(frame).and_then(|element| {
+                    if element.components.len() == 1 {
+                        element.components.first().cloned()
+                    } else {
+                        None
+                    }
+                })
+            })
+            .ok_or(CatalogueArtError::InvalidBodyTemplate {
+                resource: file_id,
+                frame,
+            })?;
+        let texture = find_texture(bytes, &template.texture_ref).ok_or_else(|| {
+            CatalogueArtError::MissingTexture {
+                resource: file_id,
+                texture: template.texture_ref.clone(),
+            }
+        })?;
+        let expected = if frame == 0 || frame == 9 { 128 } else { 32 };
+        if texture.width != expected || texture.height != expected {
+            return Err(CatalogueArtError::InvalidBodyTemplate {
+                resource: file_id,
+                frame,
+            });
+        }
+        let prepared = self.frame_with_bindings(
+            file_id,
+            ("menu    win00", frame),
+            atlas,
+            root,
+            images,
+            Some(context),
+        )?;
+        if prepared.parts.len() != 1 {
+            return Err(CatalogueArtError::ComponentCount {
+                expected: 1,
+                actual: prepared.parts.len(),
+            });
+        }
+        Ok((
+            prepared.parts.into_iter().next().unwrap().prepared,
+            template,
+        ))
+    }
+    fn frame(
+        &mut self,
+        file: u32,
+        key: FrameKey,
+        atlas: &mut UiElementAtlas,
+        root: &UiElementDatRoot,
+        images: &mut Assets<Image>,
+    ) -> FrameResult {
+        let context = PreparedUiBindingsContext {
+            element_file_id: Some(file),
+            texture_sources: Vec::new(),
+            sampling: PreparedUiSampling::RepeatNearestMagLinearMin,
+        };
+        self.frame_with_bindings(file, key, atlas, root, images, Some(&context))
+    }
+    fn frame_with_bindings(
+        &mut self,
+        file: u32,
+        key: FrameKey,
+        atlas: &mut UiElementAtlas,
+        root: &UiElementDatRoot,
+        images: &mut Assets<Image>,
+        context: Option<&PreparedUiBindingsContext>,
+    ) -> FrameResult {
+        let selected = self
+            .skin
+            .as_ref()
+            .ok()
+            .filter(|(theme, _)| theme.file_id() == file);
+        let own_bytes = if let Some((_, bytes)) = selected {
+            bytes.as_slice()
+        } else {
+            self.qualified
+                .get(&file)
+                .ok_or(CatalogueArtError::UnqualifiedDependency(file))?
+                .clone()?;
+            self.dats
+                .iter()
+                .find(|(id, _)| *id == file)
+                .ok_or(CatalogueArtError::MissingResource(file))?
+                .1
+                .as_slice()
+        };
+        let explicit_element = context.and_then(|context| context.element_file_id);
+        if let Some(selected) = explicit_element.filter(|selected| *selected != file) {
+            return Err(CatalogueArtError::UnqualifiedDependency(selected));
+        }
+        let group = self
+            .groups
+            .entry((file, key.0))
+            .or_insert_with(|| {
+                if explicit_element.is_some() {
+                    return find_ui_element_group(own_bytes, key.0).ok_or(
+                        CatalogueArtError::MissingElement {
+                            group: key.0,
+                            frame: key.1,
+                        },
+                    );
+                }
+                let (actual, group) = self
+                    .dats
+                    .iter()
+                    .find_map(|(id, bytes)| {
+                        find_ui_element_group(bytes, key.0).map(|group| (*id, group))
+                    })
+                    .ok_or(CatalogueArtError::MissingElement {
+                        group: key.0,
+                        frame: key.1,
+                    })?;
+                if actual != file {
+                    return Err(CatalogueArtError::UnqualifiedDependency(actual));
+                }
+                Ok(group)
+            })
+            .as_ref()
+            .map_err(Clone::clone)?;
+        let element = group
+            .elements
+            .get(key.1)
+            .ok_or(CatalogueArtError::MissingElement {
+                group: key.0,
+                frame: key.1,
+            })?;
+        for component in &element.components {
+            let binding = context.and_then(|context| {
+                context
+                    .texture_sources
+                    .iter()
+                    .find(|binding| binding.name == component.texture_ref)
+            });
+            self.textures
+                .entry((
+                    binding.map(|binding| binding.file_id),
+                    file,
+                    component.texture_ref.clone(),
+                ))
+                .or_insert_with(|| {
+                    if let Some(binding) = binding {
+                        let (theme, bytes) = self.skin.as_ref().map_err(Clone::clone)?;
+                        if binding.file_id != theme.file_id() {
+                            return Err(CatalogueArtError::UnqualifiedDependency(binding.file_id));
+                        }
+                        return find_texture(bytes, &binding.name)
+                            .map(TextureIdentity::from_texture)
+                            .ok_or_else(|| CatalogueArtError::MissingTexture {
+                                resource: binding.file_id,
+                                texture: binding.name.clone(),
+                            });
+                    }
+                    if let Some(texture) = find_texture(own_bytes, &component.texture_ref) {
+                        return Ok(TextureIdentity::from_texture(texture));
+                    }
+                    let (dependency, texture) = self
+                        .dats
+                        .iter()
+                        .find_map(|(id, bytes)| {
+                            find_texture(bytes, &component.texture_ref)
+                                .map(|texture| (*id, texture))
+                        })
+                        .ok_or_else(|| CatalogueArtError::MissingTexture {
+                            resource: file,
+                            texture: component.texture_ref.clone(),
+                        })?;
+                    self.qualified
+                        .get(&dependency)
+                        .ok_or(CatalogueArtError::UnqualifiedDependency(dependency))?
+                        .clone()?;
+                    Ok(TextureIdentity::from_texture(texture))
+                })
+                .as_ref()
+                .map_err(Clone::clone)?;
+        }
+        let prepared = if let Some(context) = context {
+            atlas.ensure_prepared_element_with_bindings(key.0, key.1, root, context, images)
+        } else {
+            atlas
+                .ensure_prepared_element(key.0, key.1, root, images)
+                .map(|quads| PreparedUiElement {
+                    quads,
+                    sampling: PreparedUiSampling::BoundedLinearClamp,
+                })
+        }
+        .ok_or(CatalogueArtError::MissingElement {
+            group: key.0,
+            frame: key.1,
+        })?;
+        let parts = &prepared.quads;
+        if parts.len() != element.components.len() {
+            return Err(CatalogueArtError::ComponentCount {
+                expected: element.components.len(),
+                actual: parts.len(),
+            });
+        }
+        for (part, component) in parts.iter().zip(&element.components) {
+            let identity = self
+                .textures
+                .get(&(
+                    context
+                        .and_then(|context| {
+                            context
+                                .texture_sources
+                                .iter()
+                                .find(|binding| binding.name == component.texture_ref)
+                        })
+                        .map(|binding| binding.file_id),
+                    file,
+                    component.texture_ref.clone(),
+                ))
+                .unwrap()
+                .as_ref()
+                .map_err(Clone::clone)?;
+            let image = images
+                .get(&part.image)
+                .ok_or(CatalogueArtError::MissingPreparedImage)?;
+            if !identity.matches(image) {
+                return Err(CatalogueArtError::PreparedTextureMismatch);
+            }
+        }
+        PreparedCatalogueElement::try_from_prepared(prepared, images)
+    }
+}
+
+fn refresh(
+    theme: Option<Res<CatalogueArtTheme>>,
+    item: Option<Res<ItemDatRoot>>,
+    ui: Option<Res<UiElementDatRoot>>,
+    atlas: Option<ResMut<UiElementAtlas>>,
+    images: Option<ResMut<Assets<Image>>>,
+    mut state: ResMut<DefaultCatalogueArtState>,
+    mut art: ResMut<CatalogueArt>,
+) {
+    let sources = Sources {
+        theme: theme.as_ref().and_then(|theme| theme.0),
+        item: item.as_ref().and_then(|root| root.0.clone()),
+        ui: ui.as_ref().and_then(|root| root.0.clone()),
+        atlas: atlas.is_some(),
+        images: images.is_some(),
+    };
+    if !same_arc(state.command_source.as_ref(), sources.item.as_ref()) {
+        state.command_icons = sources.item.as_ref().map(|root| {
+            OriginalCommandIconTable::open(root)
+                .map(Arc::new)
+                .map_err(|error| error.to_string())
+        });
+        state.command_source = sources.item.clone();
+    }
+    if state.sources.same(&sources) {
+        return;
+    }
+    state.sources = sources;
+    if let Err(error) = state.sources.ready() {
+        art.publish(
+            state
+                .token
+                .as_ref()
+                .expect("default provider must claim before polling"),
+            CatalogueArtPublication::Unavailable {
+                error,
+                command_icons: state.command_icons.clone(),
+            },
+        )
+        .expect("unavailable publication has no duplicate keys");
+        return;
+    }
+    let (Some(ui), Some(mut atlas), Some(mut images)) = (ui, atlas, images) else {
+        return;
+    };
+    let source = state.sources.ui.as_ref().unwrap().clone();
+    let dats = read_ui_dats(&source);
+    let mut preparation = Preparation::with_theme(&dats, &source, state.sources.theme);
+    let mut entries = Vec::new();
+    for body in [
+        CatalogueBody::MagicCategories,
+        CatalogueBody::AbilityCategories,
+        CatalogueBody::MagicOptions,
+        CatalogueBody::AbilityOptions,
+    ] {
+        for style in [
+            CatalogueBodyStyle::Standard,
+            CatalogueBodyStyle::Highlighted,
+        ] {
+            entries.push((
+                CatalogueArtKey::Body(body, style, CatalogueBodyProfile::NormalFramed),
+                preparation.body(body, style, &mut atlas, &ui, &mut images),
+            ));
+        }
+    }
+    for caption in MAGIC
+        .into_iter()
+        .chain(ABILITIES)
+        .chain([CatalogueCaption::Auto, CatalogueCaption::Manual])
+    {
+        entries.push((
+            CatalogueArtKey::Caption(caption),
+            preparation.frame(39542, caption.binding(), &mut atlas, &ui, &mut images),
+        ));
+    }
+    for (family, count) in [
+        (CatalogueIconFamily::Magiconw, 677),
+        (CatalogueIconFamily::Magico2w, 89),
+    ] {
+        for frame in 0..count {
+            let icon = CatalogueIcon { family, frame };
+            let key = CatalogueArtKey::Icon(icon);
+            entries.push((
+                key,
+                preparation.frame(
+                    family.file_id(),
+                    (family.element_group(), usize::from(frame)),
+                    &mut atlas,
+                    &ui,
+                    &mut images,
+                ),
+            ));
+        }
+    }
+    art.publish(
+        state
+            .token
+            .as_ref()
+            .expect("default provider must claim before polling"),
+        CatalogueArtPublication::Ready {
+            source,
+            theme: state.sources.theme,
+            entries,
+            command_icons: state.command_icons.clone(),
+        },
+    )
+    .expect("static catalogue bindings are unique");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ffxi_dat::ui_element::BlendFactor;
+    use std::path::PathBuf;
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    fn material(tuple: [u8; 4]) -> PreparedUiMaterial {
+        PreparedUiMaterial {
+            alpha_blend_enabled: tuple[0] != 0,
+            source_blend_factor: BlendFactor::from_raw(tuple[1]).unwrap(),
+            dest_blend_factor: BlendFactor::from_raw(tuple[2]).unwrap(),
+            blend_operation: BlendFactor::from_raw(tuple[3]).unwrap(),
+        }
+    }
+    fn quad(image: Handle<Image>, offset: f32) -> PreparedUiQuad {
+        PreparedUiQuad {
+            image,
+            rect: Rect::new(offset, 0.0, offset + 8.0, 4.0),
+            rotation: Rot2::IDENTITY,
+            uvs: [
+                Vec2::new(0.25, 0.5),
+                Vec2::new(0.75, 0.5),
+                Vec2::new(0.25, 1.0),
+                Vec2::new(0.75, 1.0),
+            ],
+            loaded_colors: [[31, 128, 255, 73]; 4],
+            material: material([1, 0, 1, 1]),
+        }
+    }
+    struct Fixture(PathBuf);
+    impl Fixture {
+        fn new() -> Self {
+            static NEXT: AtomicU64 = AtomicU64::new(0);
+            let path = std::env::temp_dir().join(format!(
+                "kuluu-catalogue-art-{}-{}",
+                std::process::id(),
+                NEXT.fetch_add(1, Ordering::Relaxed)
+            ));
+            std::fs::create_dir(&path).unwrap();
+            std::fs::write(path.join("VTABLE.DAT"), vec![1; 39561]).unwrap();
+            std::fs::write(path.join("FTABLE.DAT"), vec![0; 39561 * 2]).unwrap();
+            Self(path)
+        }
+        fn open(&self) -> Arc<DatRoot> {
+            Arc::new(DatRoot::open(&self.0).unwrap().with_overlays(Vec::new()))
+        }
+    }
+    impl Drop for Fixture {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+    fn app(root: Arc<DatRoot>) -> App {
+        let mut app = App::new();
+        app.insert_resource(CatalogueArtTheme(Some(
+            CatalogueTheme::from_file_id(14).unwrap(),
+        )))
+        .insert_resource(ItemDatRoot(Some(root.clone())))
+        .insert_resource(UiElementDatRoot(Some(root)))
+        .init_resource::<UiElementAtlas>()
+        .init_resource::<Assets<Image>>()
+        .add_plugins(CatalogueArtPlugins);
+        app
+    }
+
+    #[test]
+    fn material_namespace_dispatch_is_exact_and_new_icon_tuple_stays_unsupported() {
+        for (tuple, blend) in [
+            ([0, 0, 2, 1], ByteSpaceUiBlend::Opaque),
+            ([1, 0, 1, 1], ByteSpaceUiBlend::SourceAlphaOver),
+            ([1, 0, 2, 1], ByteSpaceUiBlend::SourceAlphaAdditive),
+            ([1, 2, 0, 1], ByteSpaceUiBlend::SourceAlphaReverseSubtract),
+            ([1, 1, 0, 1], ByteSpaceUiBlend::SourceAlphaReverseSubtract),
+        ] {
+            assert_eq!(catalogue_blend(material(tuple)), Ok(blend));
+        }
+        for tuple in [[1, 0, 2, 2], [0, 0, 1, 1], [1, 2, 2, 1], [1, 0, 1, 0]] {
+            assert_eq!(
+                catalogue_blend(material(tuple)),
+                Err(CatalogueArtError::UnsupportedMaterial(tuple))
+            );
+        }
+    }
+
+    #[test]
+    fn complete_preparation_preserves_order_colors_uv_geometry_and_material() {
+        let mut images = Assets::<Image>::default();
+        let image = images.add(Image::default());
+        let first = quad(image.clone(), 0.0);
+        let mut second = quad(image, 10.0);
+        second.material = material([1, 2, 0, 1]);
+        second.rotation = Rot2::radians(std::f32::consts::FRAC_PI_2);
+        second.loaded_colors[2] = [1, 2, 3, 4];
+        let original = vec![first, second];
+        let complete = prepare_complete(original.clone(), &images).unwrap();
+        assert_eq!(complete.parts().len(), 2);
+        assert_eq!(complete.sampling(), PreparedUiSampling::BoundedLinearClamp);
+        let contextual = PreparedCatalogueElement::try_from_prepared(
+            PreparedUiElement {
+                quads: original.clone(),
+                sampling: PreparedUiSampling::RepeatNearestMagLinearMin,
+            },
+            &images,
+        )
+        .unwrap();
+        assert_eq!(
+            contextual.sampling(),
+            PreparedUiSampling::RepeatNearestMagLinearMin
+        );
+        assert!(complete.bounds().min.is_finite() && complete.bounds().max.is_finite());
+        for (actual, expected) in complete.parts().iter().zip(&original) {
+            assert_eq!(actual.prepared.image, expected.image);
+            assert_eq!(actual.prepared.rect, expected.rect);
+            assert_eq!(actual.prepared.rotation, expected.rotation);
+            assert_eq!(actual.prepared.uvs, expected.uvs);
+            assert_eq!(actual.prepared.loaded_colors, expected.loaded_colors);
+            assert_eq!(actual.prepared.material, expected.material);
+        }
+        assert!((complete.bounds().min - Vec2::new(0.0, -2.0)).length() < 0.00001);
+        assert!((complete.bounds().max - Vec2::new(16.0, 6.0)).length() < 0.00001);
+        let mut unsupported = original.clone();
+        unsupported[1].material = material([1, 0, 2, 2]);
+        assert_eq!(
+            prepare_complete(unsupported, &images).unwrap_err(),
+            CatalogueArtError::UnsupportedMaterial([1, 0, 2, 2])
+        );
+        assert_eq!(
+            prepare_complete(Vec::new(), &images).unwrap_err(),
+            CatalogueArtError::EmptyElement
+        );
+        let mut invalid = original.clone();
+        invalid[1].uvs[0].x = f32::NAN;
+        assert_eq!(
+            prepare_complete(invalid, &images).unwrap_err(),
+            CatalogueArtError::InvalidGeometry
+        );
+        images.remove(&original[0].image);
+        assert_eq!(
+            prepare_complete(original, &images).unwrap_err(),
+            CatalogueArtError::MissingPreparedImage
+        );
+    }
+
+    #[test]
+    fn source_replacement_dependency_loss_and_same_arc_errors_have_explicit_generations() {
+        let fixture = Fixture::new();
+        let source = fixture.open();
+        let mut app = app(source.clone());
+        app.update();
+        assert_eq!(app.world().resource::<CatalogueArt>().generation(), 1);
+        assert!(matches!(
+            app.world().resource::<CatalogueArt>().body(
+                CatalogueBody::MagicCategories,
+                Some(CatalogueBodyStyle::Highlighted),
+                Some(CatalogueBodyProfile::NormalFramed)
+            ),
+            Err(CatalogueArtError::MissingResource(14))
+        ));
+        app.world_mut()
+            .resource_mut::<DefaultCatalogueArtState>()
+            .command_icons = Some(Err("retained".into()));
+        app.world_mut().resource_mut::<CatalogueArt>().command_icons = Some(Err("retained".into()));
+        app.update();
+        assert_eq!(app.world().resource::<CatalogueArt>().generation(), 1);
+        assert!(
+            matches!(app.world().resource::<CatalogueArt>().command_selectors(CommandOrdinal(16)), Err(CatalogueArtError::CommandMetadata(error)) if error == "retained")
+        );
+        app.world_mut().resource_mut::<UiElementDatRoot>().0 = Some(fixture.open());
+        app.update();
+        assert_eq!(app.world().resource::<CatalogueArt>().generation(), 2);
+        assert!(matches!(
+            app.world().resource::<CatalogueArt>().body(
+                CatalogueBody::MagicCategories,
+                Some(CatalogueBodyStyle::Highlighted),
+                Some(CatalogueBodyProfile::NormalFramed)
+            ),
+            Err(CatalogueArtError::MismatchedSources)
+        ));
+        assert!(
+            matches!(app.world().resource::<CatalogueArt>().command_selectors(CommandOrdinal(16)), Err(CatalogueArtError::CommandMetadata(error)) if error == "retained")
+        );
+        app.world_mut().resource_mut::<UiElementDatRoot>().0 = Some(source.clone());
+        app.update();
+        assert_eq!(app.world().resource::<CatalogueArt>().generation(), 3);
+        let atlas = app.world_mut().remove_resource::<UiElementAtlas>().unwrap();
+        app.update();
+        assert_eq!(app.world().resource::<CatalogueArt>().generation(), 4);
+        assert!(matches!(
+            app.world().resource::<CatalogueArt>().body(
+                CatalogueBody::MagicCategories,
+                Some(CatalogueBodyStyle::Highlighted),
+                Some(CatalogueBodyProfile::NormalFramed)
+            ),
+            Err(CatalogueArtError::MissingAtlas)
+        ));
+        app.insert_resource(atlas);
+        app.update();
+        let images = app.world_mut().remove_resource::<Assets<Image>>().unwrap();
+        app.update();
+        assert!(matches!(
+            app.world().resource::<CatalogueArt>().body(
+                CatalogueBody::MagicCategories,
+                Some(CatalogueBodyStyle::Highlighted),
+                Some(CatalogueBodyProfile::NormalFramed)
+            ),
+            Err(CatalogueArtError::MissingImages)
+        ));
+        app.insert_resource(images);
+        app.world_mut().resource_mut::<ItemDatRoot>().0 = Some(fixture.open());
+        app.update();
+        assert!(
+            !matches!(app.world().resource::<CatalogueArt>().command_selectors(CommandOrdinal(16)), Err(CatalogueArtError::CommandMetadata(error)) if error == "retained")
+        );
+        app.world_mut().remove_resource::<ItemDatRoot>();
+        app.update();
+        assert!(matches!(
+            app.world().resource::<CatalogueArt>().body(
+                CatalogueBody::MagicCategories,
+                Some(CatalogueBodyStyle::Highlighted),
+                Some(CatalogueBodyProfile::NormalFramed)
+            ),
+            Err(CatalogueArtError::MissingSource)
+        ));
+        assert!(app.world().resource::<CatalogueArt>().frames.is_empty());
+        assert!(app
+            .world()
+            .resource::<CatalogueArt>()
+            .command_icons
+            .is_none());
+    }
+
+    #[test]
+    fn omission_and_missing_sources_do_not_install_an_atlas_images_or_runner() {
+        let mut omitted = App::new();
+        omitted.update();
+        assert!(!omitted.world().contains_resource::<CatalogueArt>());
+        let mut selected = App::new();
+        selected.add_plugins(CatalogueArtPlugins);
+        selected.update();
+        assert!(!selected.world().contains_resource::<UiElementAtlas>());
+        assert!(!selected.world().contains_resource::<Assets<Image>>());
+        assert!(!selected
+            .world()
+            .contains_resource::<crate::byte_space_ui::ByteSpaceUiAvailable>());
+        let art = selected.world().resource::<CatalogueArt>();
+        assert_eq!(art.generation(), 0);
+        assert!(matches!(
+            art.categories(
+                CatalogueKind::Magic,
+                Some(CatalogueBodyStyle::Highlighted),
+                Some(CatalogueBodyProfile::NormalFramed)
+            ),
+            Err(CatalogueArtError::MissingSource)
+        ));
+        assert_eq!(
+            art.icon(
+                CatalogueIconSelectors {
+                    primary: 42,
+                    alternate: 42
+                },
+                None
+            )
+            .unwrap_err(),
+            CatalogueArtError::UnknownIconOption
+        );
+    }
+
+    #[test]
+    fn complete_surfaces_have_authored_origins_and_reject_any_missing_caption() {
+        let fixture = Fixture::new();
+        let source = fixture.open();
+        let mut images = Assets::<Image>::default();
+        let image = images.add(Image::default());
+        let mut art = CatalogueArt::default();
+        let token = art.claim_provider::<()>().unwrap();
+        let mut entries = Vec::new();
+        for body in [
+            CatalogueBody::MagicCategories,
+            CatalogueBody::AbilityCategories,
+            CatalogueBody::MagicOptions,
+            CatalogueBody::AbilityOptions,
+        ] {
+            for style in [
+                CatalogueBodyStyle::Standard,
+                CatalogueBodyStyle::Highlighted,
+            ] {
+                entries.push((
+                    CatalogueArtKey::Body(body, style, CatalogueBodyProfile::NormalFramed),
+                    prepare_complete(vec![quad(image.clone(), 0.0)], &images),
+                ));
+            }
+        }
+        for caption in MAGIC
+            .into_iter()
+            .chain(ABILITIES)
+            .chain([CatalogueCaption::Auto, CatalogueCaption::Manual])
+        {
+            entries.push((
+                CatalogueArtKey::Caption(caption),
+                prepare_complete(vec![quad(image.clone(), 0.0)], &images),
+            ));
+        }
+        art.publish(
+            &token,
+            CatalogueArtPublication::Ready {
+                source: source.clone(),
+                theme: None,
+                entries,
+                command_icons: None,
+            },
+        )
+        .unwrap();
+        assert!(art.matches_sources(
+            &ItemDatRoot(Some(source.clone())),
+            &UiElementDatRoot(Some(source))
+        ));
+        assert!(!art.matches_sources(
+            &ItemDatRoot(Some(fixture.open())),
+            &UiElementDatRoot(Some(fixture.open()))
+        ));
+        let magic = art
+            .categories(
+                CatalogueKind::Magic,
+                Some(CatalogueBodyStyle::Highlighted),
+                Some(CatalogueBodyProfile::NormalFramed),
+            )
+            .unwrap();
+        assert_eq!(magic.captions.len(), 8);
+        assert_eq!(magic.captions[0].caption, CatalogueCaption::WhiteMagic);
+        assert_eq!(magic.captions[0].resting_origin, Vec2::new(16.0, 6.0));
+        assert_eq!(magic.captions[7].resting_origin, Vec2::new(16.0, 118.0));
+        let options = art
+            .options(
+                CatalogueKind::Magic,
+                Some(CatalogueBodyStyle::Highlighted),
+                Some(CatalogueBodyProfile::NormalFramed),
+            )
+            .unwrap();
+        assert_eq!(options.captions[0].resting_origin, Vec2::new(16.0, 22.0));
+        assert_eq!(options.captions[1].resting_origin, Vec2::new(16.0, 38.0));
+        let ability_options = art
+            .options(
+                CatalogueKind::Abilities,
+                Some(CatalogueBodyStyle::Highlighted),
+                Some(CatalogueBodyProfile::NormalFramed),
+            )
+            .unwrap();
+        assert_eq!(ability_options.captions.len(), 1);
+        assert_eq!(
+            ability_options.captions[0].caption,
+            CatalogueCaption::Manual
+        );
+        art.frames
+            .remove(&(CatalogueCaption::BlackMagic.binding(), None));
+        assert!(matches!(
+            art.categories(
+                CatalogueKind::Magic,
+                Some(CatalogueBodyStyle::Highlighted),
+                Some(CatalogueBodyProfile::NormalFramed)
+            ),
+            Err(CatalogueArtError::MissingElement { .. })
+        ));
+        assert!(art
+            .categories(
+                CatalogueKind::Abilities,
+                Some(CatalogueBodyStyle::Highlighted),
+                Some(CatalogueBodyProfile::NormalFramed)
+            )
+            .is_ok());
+    }
+
+    #[test]
+    fn alternate_provider_publishes_replaces_and_clears_without_default_owner_or_runner() {
+        #[derive(Resource)]
+        struct Request(Option<CatalogueArtPublication>);
+        #[derive(Resource)]
+        struct Unrelated(u32);
+        #[derive(Resource)]
+        struct Authority(CatalogueArtProviderToken);
+        struct AlternateArtPlugin;
+        impl Plugin for AlternateArtPlugin {
+            fn build(&self, app: &mut App) {
+                app.init_resource::<CatalogueArt>();
+                let token = app
+                    .world_mut()
+                    .resource_mut::<CatalogueArt>()
+                    .claim_provider::<Self>()
+                    .expect("CatalogueArt requires exactly one statically selected asset provider");
+                app.insert_resource(Authority(token))
+                    .configure_sets(Update, CatalogueArtSet.before(MenuNavigationSet::Providers))
+                    .add_systems(Update, publish.in_set(CatalogueArtSet));
+            }
+        }
+        fn publish(
+            mut request: ResMut<Request>,
+            authority: Res<Authority>,
+            mut art: ResMut<CatalogueArt>,
+        ) {
+            if let Some(publication) = request.0.take() {
+                art.publish(&authority.0, publication).unwrap();
+            }
+        }
+        fn replacement(
+            source: Arc<DatRoot>,
+            image: Handle<Image>,
+            images: &Assets<Image>,
+            offset: f32,
+            include_options: bool,
+        ) -> CatalogueArtPublication {
+            let make = |key| {
+                (
+                    key,
+                    Ok(PreparedCatalogueElement::try_from_quads(
+                        vec![quad(image.clone(), offset)],
+                        images,
+                    )
+                    .unwrap()),
+                )
+            };
+            let mut entries = vec![make(CatalogueArtKey::Body(
+                CatalogueBody::MagicCategories,
+                CatalogueBodyStyle::Highlighted,
+                CatalogueBodyProfile::NormalFramed,
+            ))];
+            for caption in [
+                CatalogueCaption::WhiteMagic,
+                CatalogueCaption::BlackMagic,
+                CatalogueCaption::Songs,
+                CatalogueCaption::Ninjutsu,
+                CatalogueCaption::Summoning,
+                CatalogueCaption::BlueMagic,
+                CatalogueCaption::Geomancy,
+                CatalogueCaption::Trust,
+            ] {
+                entries.push(make(CatalogueArtKey::Caption(caption)));
+            }
+            if include_options {
+                entries.push(make(CatalogueArtKey::Body(
+                    CatalogueBody::MagicOptions,
+                    CatalogueBodyStyle::Standard,
+                    CatalogueBodyProfile::NormalFramed,
+                )));
+                entries.push(make(CatalogueArtKey::Caption(CatalogueCaption::Auto)));
+                entries.push(make(CatalogueArtKey::Caption(CatalogueCaption::Manual)));
+            }
+            CatalogueArtPublication::Ready {
+                source,
+                theme: None,
+                entries,
+                command_icons: None,
+            }
+        }
+        let fixture = Fixture::new();
+        let source = fixture.open();
+        let mut images = Assets::<Image>::default();
+        let image = images.add(Image::default());
+        let initial = replacement(source.clone(), image.clone(), &images, 0.0, true);
+        let mut app = App::new();
+        app.insert_resource(images)
+            .insert_resource(Unrelated(17))
+            .insert_resource(Request(Some(initial)))
+            .add_plugins(AlternateArtPlugin);
+        app.update();
+        assert!(!app.world().contains_resource::<DefaultCatalogueArtState>());
+        assert!(!app.world().contains_resource::<UiElementAtlas>());
+        assert!(!app
+            .world()
+            .contains_resource::<crate::byte_space_ui::ByteSpaceUiAvailable>());
+        assert!(app.get_sub_app(bevy::render::RenderApp).is_none());
+        let art = app.world().resource::<CatalogueArt>();
+        assert_eq!(art.generation(), 1);
+        assert_eq!(
+            art.categories(
+                CatalogueKind::Magic,
+                Some(CatalogueBodyStyle::Highlighted),
+                Some(CatalogueBodyProfile::NormalFramed)
+            )
+            .unwrap()
+            .captions
+            .len(),
+            8
+        );
+        assert!(art
+            .options(
+                CatalogueKind::Magic,
+                Some(CatalogueBodyStyle::Standard),
+                Some(CatalogueBodyProfile::NormalFramed)
+            )
+            .is_ok());
+        let next = replacement(
+            source,
+            image,
+            app.world().resource::<Assets<Image>>(),
+            20.0,
+            false,
+        );
+        app.world_mut().resource_mut::<Request>().0 = Some(next);
+        app.update();
+        let art = app.world().resource::<CatalogueArt>();
+        assert_eq!(art.generation(), 2);
+        assert_eq!(
+            art.categories(
+                CatalogueKind::Magic,
+                Some(CatalogueBodyStyle::Highlighted),
+                Some(CatalogueBodyProfile::NormalFramed)
+            )
+            .unwrap()
+            .body
+            .bounds()
+            .min
+            .x,
+            20.0
+        );
+        assert!(matches!(
+            art.options(
+                CatalogueKind::Magic,
+                Some(CatalogueBodyStyle::Standard),
+                Some(CatalogueBodyProfile::NormalFramed)
+            ),
+            Err(CatalogueArtError::MissingElement { .. })
+        ));
+        app.world_mut().resource_mut::<Request>().0 = Some(CatalogueArtPublication::Unavailable {
+            error: CatalogueArtError::MissingSource,
+            command_icons: None,
+        });
+        app.update();
+        let art = app.world().resource::<CatalogueArt>();
+        assert_eq!(art.generation(), 3);
+        assert!(matches!(
+            art.categories(
+                CatalogueKind::Magic,
+                Some(CatalogueBodyStyle::Highlighted),
+                Some(CatalogueBodyProfile::NormalFramed)
+            ),
+            Err(CatalogueArtError::MissingSource)
+        ));
+        app.update();
+        assert_eq!(app.world().resource::<CatalogueArt>().generation(), 3);
+        assert_eq!(app.world().resource::<Unrelated>().0, 17);
+        let duplicate = CatalogueArtKey::Body(
+            CatalogueBody::MagicCategories,
+            CatalogueBodyStyle::Highlighted,
+            CatalogueBodyProfile::NormalFramed,
+        );
+        let result = app
+            .world_mut()
+            .resource_scope(|world, mut art: Mut<CatalogueArt>| {
+                art.publish(
+                    &world.resource::<Authority>().0,
+                    CatalogueArtPublication::Ready {
+                        source: fixture.open(),
+                        theme: None,
+                        entries: vec![
+                            (duplicate, Err(CatalogueArtError::EmptyElement)),
+                            (duplicate, Err(CatalogueArtError::EmptyElement)),
+                        ],
+                        command_icons: None,
+                    },
+                )
+            });
+        assert_eq!(result, Err(CatalogueArtError::DuplicatePublicationKey));
+        let art = app.world().resource::<CatalogueArt>();
+        assert_eq!(art.generation(), 3);
+        assert!(matches!(
+            art.categories(
+                CatalogueKind::Magic,
+                Some(CatalogueBodyStyle::Highlighted),
+                Some(CatalogueBodyProfile::NormalFramed)
+            ),
+            Err(CatalogueArtError::MissingSource)
+        ));
+    }
+
+    #[test]
+    fn exclusive_claim_rejects_other_owners_and_foreign_capability_tokens() {
+        struct First;
+        struct Second;
+        let mut art = CatalogueArt::default();
+        let token = art.claim_provider::<First>().unwrap();
+        for error in [
+            art.claim_provider::<First>().unwrap_err(),
+            art.claim_provider::<Second>().unwrap_err(),
+        ] {
+            assert!(
+                matches!(error, CatalogueArtError::ProviderAlreadyClaimed { owner, .. }
+                if owner == std::any::type_name::<First>())
+            );
+        }
+        let unavailable = || CatalogueArtPublication::Unavailable {
+            error: CatalogueArtError::MissingImages,
+            command_icons: None,
+        };
+        art.publish(&token, unavailable()).unwrap();
+        assert_eq!(art.generation(), 1);
+        let mut another = CatalogueArt::default();
+        let foreign = another.claim_provider::<First>().unwrap();
+        assert_eq!(
+            art.publish(&foreign, unavailable()),
+            Err(CatalogueArtError::WrongProvider)
+        );
+        assert_eq!(
+            CatalogueArt::default().publish(&token, unavailable()),
+            Err(CatalogueArtError::WrongProvider)
+        );
+        assert_eq!(art.generation(), 1);
+        assert!(matches!(
+            art.categories(
+                CatalogueKind::Magic,
+                Some(CatalogueBodyStyle::Highlighted),
+                Some(CatalogueBodyProfile::NormalFramed)
+            ),
+            Err(CatalogueArtError::MissingImages)
+        ));
+        art.publish(&token, unavailable()).unwrap();
+        assert_eq!(art.generation(), 2);
+    }
+
+    #[test]
+    fn installing_a_competing_provider_fails_with_both_owner_names() {
+        struct CompetingProvider;
+        impl Plugin for CompetingProvider {
+            fn build(&self, app: &mut App) {
+                app.init_resource::<CatalogueArt>();
+                app.world_mut()
+                    .resource_mut::<CatalogueArt>()
+                    .claim_provider::<Self>()
+                    .expect("CatalogueArt requires exactly one statically selected asset provider");
+            }
+        }
+        let mut app = App::new();
+        app.add_plugins(CatalogueArtPlugin);
+        let failure = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            app.add_plugins(CompetingProvider);
+        }))
+        .unwrap_err();
+        let message = failure
+            .downcast_ref::<String>()
+            .map(String::as_str)
+            .or_else(|| failure.downcast_ref::<&str>().copied())
+            .unwrap();
+        assert!(message.contains("exactly one statically selected asset provider"));
+        assert!(message.contains(std::any::type_name::<CatalogueArtPlugin>()));
+        assert!(message.contains(std::any::type_name::<CompetingProvider>()));
+        assert_eq!(app.world().resource::<CatalogueArt>().generation(), 0);
+    }
+
+    #[test]
+    fn explicit_theme_absence_replacement_and_invalid_inputs_do_not_invent_a_default() {
+        assert_eq!(CatalogueArtTheme::default(), CatalogueArtTheme(None));
+        for invalid in [0, 13, 22, u32::MAX] {
+            assert_eq!(
+                CatalogueTheme::from_file_id(invalid),
+                Err(CatalogueArtError::UnsupportedTheme(invalid))
+            );
+        }
+        for valid in 14..=21 {
+            assert_eq!(
+                CatalogueTheme::from_file_id(valid).unwrap().file_id(),
+                valid
+            );
+        }
+        let fixture = Fixture::new();
+        let source = fixture.open();
+        let mut app = app(source);
+        app.update();
+        app.world_mut()
+            .resource_mut::<DefaultCatalogueArtState>()
+            .command_icons = Some(Err("retained".into()));
+        app.world_mut().remove_resource::<CatalogueArtTheme>();
+        app.update();
+        let art = app.world().resource::<CatalogueArt>();
+        assert_eq!(art.generation(), 2);
+        assert_eq!(art.selected_theme(), None);
+        assert!(matches!(
+            art.body(
+                CatalogueBody::MagicCategories,
+                Some(CatalogueBodyStyle::Highlighted),
+                Some(CatalogueBodyProfile::NormalFramed)
+            ),
+            Err(CatalogueArtError::UnknownTheme)
+        ));
+        assert!(matches!(
+            art.body(
+                CatalogueBody::MagicOptions,
+                Some(CatalogueBodyStyle::Highlighted),
+                Some(CatalogueBodyProfile::NormalFramed)
+            ),
+            Err(CatalogueArtError::UnknownTheme)
+        ));
+        assert!(
+            matches!(art.command_selectors(CommandOrdinal(16)), Err(CatalogueArtError::CommandMetadata(error)) if error == "retained")
+        );
+        app.insert_resource(CatalogueArtTheme(None));
+        app.update();
+        assert_eq!(app.world().resource::<CatalogueArt>().generation(), 2);
+        app.insert_resource(CatalogueArtTheme(Some(
+            CatalogueTheme::from_file_id(15).unwrap(),
+        )));
+        app.update();
+        assert_eq!(app.world().resource::<CatalogueArt>().generation(), 3);
+        assert_eq!(
+            app.world()
+                .resource::<CatalogueArt>()
+                .selected_theme()
+                .unwrap()
+                .file_id(),
+            15
+        );
+        assert!(matches!(
+            app.world().resource::<CatalogueArt>().body(
+                CatalogueBody::AbilityCategories,
+                Some(CatalogueBodyStyle::Highlighted),
+                Some(CatalogueBodyProfile::NormalFramed)
+            ),
+            Err(CatalogueArtError::MissingResource(15))
+        ));
+        app.update();
+        assert_eq!(app.world().resource::<CatalogueArt>().generation(), 3);
+        app.insert_resource(CatalogueArtTheme(Some(
+            CatalogueTheme::from_file_id(14).unwrap(),
+        )));
+        app.update();
+        assert_eq!(app.world().resource::<CatalogueArt>().generation(), 4);
+        let replacement = fixture.open();
+        app.insert_resource(ItemDatRoot(Some(replacement.clone())))
+            .insert_resource(UiElementDatRoot(Some(replacement)));
+        app.update();
+        assert_eq!(app.world().resource::<CatalogueArt>().generation(), 5);
+        assert!(
+            !matches!(app.world().resource::<CatalogueArt>().command_selectors(CommandOrdinal(16)), Err(CatalogueArtError::CommandMetadata(error)) if error == "retained")
+        );
+    }
+
+    #[test]
+    fn selected_skin_rejects_unqualified_bytes_without_static_texture_fallback() {
+        let fixture = Fixture::new();
+        let root = fixture.open();
+        let path = root.resolve(14).unwrap().path_under(&root);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, [0]).unwrap();
+        let mut preparation =
+            Preparation::with_theme(&[], &root, Some(CatalogueTheme::from_file_id(14).unwrap()));
+        let result = preparation.body(
+            CatalogueBody::MagicCategories,
+            CatalogueBodyStyle::Highlighted,
+            &mut UiElementAtlas::default(),
+            &UiElementDatRoot(Some(root)),
+            &mut Assets::<Image>::default(),
+        );
+        assert_eq!(
+            result.unwrap_err(),
+            CatalogueArtError::UnqualifiedResource(14)
+        );
+    }
+
+    #[test]
+    fn missing_style_is_unavailable_without_inventing_standard_or_highlighted() {
+        let art = CatalogueArt::default();
+        assert_eq!(
+            art.body(
+                CatalogueBody::MagicCategories,
+                None,
+                Some(CatalogueBodyProfile::NormalFramed)
+            )
+            .unwrap_err(),
+            CatalogueArtError::UnknownBodyStyle
+        );
+        assert!(matches!(
+            art.categories(
+                CatalogueKind::Magic,
+                None,
+                Some(CatalogueBodyProfile::NormalFramed)
+            ),
+            Err(CatalogueArtError::UnknownBodyStyle)
+        ));
+        assert!(matches!(
+            art.options(
+                CatalogueKind::Abilities,
+                None,
+                Some(CatalogueBodyProfile::NormalFramed)
+            ),
+            Err(CatalogueArtError::UnknownBodyStyle)
+        ));
+        assert_ne!(
+            CatalogueArtKey::Body(
+                CatalogueBody::MagicCategories,
+                CatalogueBodyStyle::Standard,
+                CatalogueBodyProfile::NormalFramed
+            )
+            .binding(),
+            CatalogueArtKey::Body(
+                CatalogueBody::MagicCategories,
+                CatalogueBodyStyle::Highlighted,
+                CatalogueBodyProfile::NormalFramed
+            )
+            .binding()
+        );
+    }
+
+    #[test]
+    fn normal_framed_geometry_preserves_template_order_uv_spans_and_authored_tail() {
+        let mut images = Assets::<Image>::default();
+        let image = images.add(Image::default());
+        let source = vec![quad(image.clone(), 0.0), quad(image.clone(), 10.0)];
+        let colors = [
+            [49, 49, 65, 97],
+            [49, 49, 65, 97],
+            [97, 97, 128, 192],
+            [97, 97, 128, 192],
+        ];
+        for body in [
+            CatalogueBody::MagicCategories,
+            CatalogueBody::AbilityCategories,
+            CatalogueBody::MagicOptions,
+            CatalogueBody::AbilityOptions,
+        ] {
+            let size = body.size();
+            let mut fill = quad(image.clone(), 0.0);
+            fill.loaded_colors = colors;
+            let fill = fit_template(
+                fill,
+                UVec2::ZERO,
+                0,
+                Rect::from_corners(Vec2::ZERO, size),
+                UVec2::splat(128),
+            )
+            .unwrap();
+            let placements = border_rects(size);
+            let expected = if size.y > 48.0 {
+                vec![2, 7, 4, 5, 1, 3, 6, 8]
+            } else {
+                vec![2, 7, 1, 3, 6, 8]
+            };
+            assert_eq!(
+                placements
+                    .iter()
+                    .map(|(frame, _)| *frame)
+                    .collect::<Vec<_>>(),
+                expected
+            );
+            assert_eq!(placements[0].1, Rect::new(24.0, 0.0, 88.0, 5.0));
+            assert_eq!(placements[1].1, Rect::new(24.0, size.y - 5.0, 88.0, size.y));
+            let borders = placements
+                .iter()
+                .map(|(frame, rect)| {
+                    let mut prepared = quad(image.clone(), 0.0);
+                    prepared.loaded_colors = [[*frame as u8, 27, 93, 97]; 4];
+                    prepared.material = material([1, 0, 2, 1]);
+                    fit_template(prepared, UVec2::new(0, 1), 0, *rect, UVec2::splat(32)).unwrap()
+                })
+                .collect();
+            let authored =
+                PreparedCatalogueElement::try_from_quads(source.clone(), &images).unwrap();
+            let result = compose_framed_body(authored, fill, borders, &images).unwrap();
+            assert_eq!(result.parts().len(), source.len() + expected.len());
+            assert_eq!(result.parts()[0].prepared.loaded_colors, colors);
+            assert_eq!(result.parts()[0].prepared.uvs[3], size / 128.0);
+            assert_eq!(
+                result.sampling(),
+                PreparedUiSampling::RepeatNearestMagLinearMin
+            );
+            for (part, frame) in result.parts()[1..1 + expected.len()].iter().zip(&expected) {
+                assert_eq!(part.prepared.loaded_colors, [[*frame as u8, 27, 93, 97]; 4]);
+                assert_eq!(part.blend, ByteSpaceUiBlend::SourceAlphaAdditive);
+            }
+            assert_eq!(
+                result.parts()[1].prepared.uvs,
+                [
+                    Vec2::new(0.0, 1.0 / 32.0),
+                    Vec2::new(2.0, 1.0 / 32.0),
+                    Vec2::new(0.0, 6.0 / 32.0),
+                    Vec2::new(2.0, 6.0 / 32.0)
+                ]
+            );
+            let tail = &result.parts().last().unwrap().prepared;
+            assert_eq!(tail.image, source[1].image);
+            assert_eq!(tail.rect, source[1].rect);
+            assert_eq!(tail.rotation, source[1].rotation);
+            assert_eq!(tail.uvs, source[1].uvs);
+            assert_eq!(tail.loaded_colors, source[1].loaded_colors);
+            assert_eq!(tail.material, source[1].material);
+        }
+        assert_eq!(border_rects(Vec2::new(112.0, 48.0)).len(), 6);
+        let taller = border_rects(Vec2::new(112.0, 49.0));
+        assert_eq!(taller.len(), 8);
+        assert_eq!(taller[2].1, Rect::new(0.0, 24.0, 5.0, 25.0));
+        let flipped = fit_template(
+            quad(image, 0.0),
+            UVec2::new(1, 1),
+            3,
+            Rect::new(0.0, 0.0, 24.0, 24.0),
+            UVec2::splat(32),
+        )
+        .unwrap();
+        assert_eq!(flipped.uvs[0], Vec2::splat(25.0 / 32.0));
+        assert_eq!(flipped.uvs[3], Vec2::splat(1.0 / 32.0));
+    }
+
+    #[test]
+    fn missing_normal_framed_profile_cannot_select_a_body_implicitly() {
+        let art = CatalogueArt::default();
+        assert_eq!(
+            art.body(
+                CatalogueBody::MagicCategories,
+                Some(CatalogueBodyStyle::Highlighted),
+                None
+            )
+            .unwrap_err(),
+            CatalogueArtError::UnknownBodyProfile
+        );
+        assert!(matches!(
+            art.categories(
+                CatalogueKind::Magic,
+                Some(CatalogueBodyStyle::Highlighted),
+                None
+            ),
+            Err(CatalogueArtError::UnknownBodyProfile)
+        ));
+        assert!(matches!(
+            art.options(
+                CatalogueKind::Abilities,
+                Some(CatalogueBodyStyle::Standard),
+                None
+            ),
+            Err(CatalogueArtError::UnknownBodyProfile)
+        ));
+    }
+
+    #[test]
+    fn provider_boundary_runs_after_passive_generation_refresh() {
+        #[derive(Resource, Default)]
+        struct Observed(u64);
+        fn observe(art: Res<CatalogueArt>, mut observed: ResMut<Observed>) {
+            observed.0 = art.generation();
+        }
+        let fixture = Fixture::new();
+        let mut app = app(fixture.open());
+        app.init_resource::<Observed>()
+            .add_systems(Update, observe.in_set(MenuNavigationSet::Providers));
+        app.update();
+        assert_eq!(app.world().resource::<Observed>().0, 1);
+    }
+
+    #[test]
+    fn prepared_texture_identity_rejects_foreign_cached_bytes_and_formats() {
+        let mut image = Image::default();
+        image.texture_descriptor.size.width = 1;
+        image.texture_descriptor.size.height = 1;
+        image.texture_descriptor.format = bevy::render::render_resource::TextureFormat::Rgba8Unorm;
+        image.data = Some(vec![1, 2, 3, 4]);
+        let identity = TextureIdentity {
+            size: UVec2::ONE,
+            rgba_sha256: ffxi_dat::resource_sha256(&[1, 2, 3, 4]),
+        };
+        assert!(identity.matches(&image));
+        image.data.as_mut().unwrap()[0] = 5;
+        assert!(!identity.matches(&image));
+        image.data = Some(vec![1, 2, 3, 4]);
+        image.texture_descriptor.format =
+            bevy::render::render_resource::TextureFormat::Rgba8UnormSrgb;
+        assert!(!identity.matches(&image));
+    }
+
+    #[test]
+    fn exact_hash_qualification_rejects_unknown_resources_and_unrecorded_dependencies() {
+        assert_eq!(
+            ffxi_dat::resource_sha256(b""),
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        );
+        assert_eq!(
+            qualify(39542, &[]),
+            Err(CatalogueArtError::MissingResource(39542))
+        );
+        assert_eq!(
+            qualify(39542, &[(39542, vec![0])]),
+            Err(CatalogueArtError::UnqualifiedResource(39542))
+        );
+        assert_eq!(
+            qualify(13, &[(13, vec![0])]),
+            Err(CatalogueArtError::UnqualifiedResource(13))
+        );
+    }
+
+    fn assert_component_sampling_and_full_sources(
+        element: &PreparedCatalogueElement,
+        file: u32,
+        key: FrameKey,
+        dats: &[(u32, Vec<u8>)],
+        images: &Assets<Image>,
+    ) {
+        assert_eq!(
+            element.sampling(),
+            PreparedUiSampling::RepeatNearestMagLinearMin
+        );
+        let bytes = &dats.iter().find(|(id, _)| *id == file).unwrap().1;
+        let group = find_ui_element_group(bytes, key.0).unwrap();
+        let components = &group.elements[key.1].components;
+        assert_eq!(element.parts().len(), components.len());
+        for (part, component) in element.parts().iter().zip(components) {
+            let texture = find_texture(bytes, &component.texture_ref)
+                .or_else(|| {
+                    dats.iter()
+                        .find_map(|(_, bytes)| find_texture(bytes, &component.texture_ref))
+                })
+                .unwrap();
+            let image = images.get(&part.prepared.image).unwrap();
+            assert_eq!(image.size(), UVec2::new(texture.width, texture.height));
+            assert_eq!(image.data.as_ref().unwrap(), &texture.rgba);
+            let bevy::image::ImageSampler::Descriptor(sampler) = &image.sampler else {
+                panic!("explicit scoped sampler required");
+            };
+            assert_eq!(
+                sampler.address_mode_u,
+                bevy::image::ImageAddressMode::Repeat
+            );
+            assert_eq!(
+                sampler.address_mode_v,
+                bevy::image::ImageAddressMode::Repeat
+            );
+            assert_eq!(sampler.mag_filter, bevy::image::ImageFilterMode::Nearest);
+            assert_eq!(sampler.min_filter, bevy::image::ImageFilterMode::Linear);
+            let mut left = f32::from(component.uv_offset_x) / texture.width as f32;
+            let mut right = (f32::from(component.uv_offset_x) + f32::from(component.uv_width))
+                / texture.width as f32;
+            let mut top = f32::from(component.uv_offset_y) / texture.height as f32;
+            let mut bottom = (f32::from(component.uv_offset_y) + f32::from(component.uv_height))
+                / texture.height as f32;
+            if component.flip_mode & 1 != 0 {
+                std::mem::swap(&mut left, &mut right);
+            }
+            if component.flip_mode & 2 != 0 {
+                std::mem::swap(&mut top, &mut bottom);
+            }
+            assert_eq!(
+                part.prepared.uvs,
+                [
+                    Vec2::new(left, top),
+                    Vec2::new(right, top),
+                    Vec2::new(left, bottom),
+                    Vec2::new(right, bottom)
+                ]
+            );
+            assert_eq!(
+                part.prepared.loaded_colors,
+                component
+                    .colors
+                    .map(crate::ui_element_atlas::load_corner_rgba)
+            );
+            assert_eq!(
+                part.prepared.material,
+                PreparedUiMaterial {
+                    alpha_blend_enabled: component.alpha_blend_enabled,
+                    source_blend_factor: component.source_blend_factor,
+                    dest_blend_factor: component.dest_blend_factor,
+                    blend_operation: component.blend_operation
+                }
+            );
+        }
+    }
+
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified October art and metadata"]
+    fn canonical_catalogue_surfaces_and_known_icons_are_complete() {
+        let root = Arc::new(
+            DatRoot::open(std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"))
+                .unwrap()
+                .with_overlays(Vec::new()),
+        );
+        let mut app = app(root.clone());
+        app.insert_resource(CatalogueArtTheme(Some(
+            CatalogueTheme::from_file_id(14).unwrap(),
+        )));
+        app.update();
+        let art = app.world().resource::<CatalogueArt>();
+        assert_eq!(art.selected_theme().unwrap().file_id(), 14);
+        for body in [
+            CatalogueBody::MagicCategories,
+            CatalogueBody::AbilityCategories,
+            CatalogueBody::MagicOptions,
+            CatalogueBody::AbilityOptions,
+        ] {
+            assert_eq!(
+                art.body(body, None, Some(CatalogueBodyProfile::NormalFramed))
+                    .unwrap_err(),
+                CatalogueArtError::UnknownBodyStyle
+            );
+            for (style, colors) in [
+                (
+                    CatalogueBodyStyle::Standard,
+                    [
+                        [65, 65, 65, 49],
+                        [65, 65, 65, 49],
+                        [128, 128, 128, 145],
+                        [128, 128, 128, 145],
+                    ],
+                ),
+                (
+                    CatalogueBodyStyle::Highlighted,
+                    [
+                        [49, 49, 65, 97],
+                        [49, 49, 65, 97],
+                        [97, 97, 128, 192],
+                        [97, 97, 128, 192],
+                    ],
+                ),
+            ] {
+                let prepared = art
+                    .body(body, Some(style), Some(CatalogueBodyProfile::NormalFramed))
+                    .unwrap();
+                let background = &prepared.parts()[0];
+                assert_eq!(background.prepared.loaded_colors, colors);
+                assert_eq!(background.prepared.rect.size(), body.size());
+                assert_eq!(
+                    background.prepared.uvs,
+                    [
+                        Vec2::ZERO,
+                        Vec2::new(112.0 / 128.0, 0.0),
+                        Vec2::new(0.0, body.size().y / 128.0),
+                        body.size() / 128.0
+                    ]
+                );
+                assert_eq!(background.blend, ByteSpaceUiBlend::SourceAlphaOver);
+                assert_eq!(
+                    prepared.sampling(),
+                    PreparedUiSampling::RepeatNearestMagLinearMin
+                );
+            }
+            let standard = &art
+                .body(
+                    body,
+                    Some(CatalogueBodyStyle::Standard),
+                    Some(CatalogueBodyProfile::NormalFramed),
+                )
+                .unwrap()
+                .parts()[0]
+                .prepared
+                .image;
+            let highlighted = &art
+                .body(
+                    body,
+                    Some(CatalogueBodyStyle::Highlighted),
+                    Some(CatalogueBodyProfile::NormalFramed),
+                )
+                .unwrap()
+                .parts()[0]
+                .prepared
+                .image;
+            let images = app.world().resource::<Assets<Image>>();
+            assert_eq!(
+                images.get(standard).unwrap().data,
+                images.get(highlighted).unwrap().data
+            );
+        }
+        assert!(art
+            .categories(
+                CatalogueKind::Magic,
+                Some(CatalogueBodyStyle::Highlighted),
+                Some(CatalogueBodyProfile::NormalFramed)
+            )
+            .is_ok());
+        assert!(art
+            .options(
+                CatalogueKind::Magic,
+                Some(CatalogueBodyStyle::Standard),
+                Some(CatalogueBodyProfile::NormalFramed)
+            )
+            .is_ok());
+
+        for (body, count, height) in [
+            (CatalogueBody::MagicCategories, 25, 138.0),
+            (CatalogueBody::AbilityCategories, 21, 106.0),
+            (CatalogueBody::MagicOptions, 29, 58.0),
+            (CatalogueBody::AbilityOptions, 24, 42.0),
+        ] {
+            let body = art
+                .body(
+                    body,
+                    Some(CatalogueBodyStyle::Highlighted),
+                    Some(CatalogueBodyProfile::NormalFramed),
+                )
+                .unwrap();
+            assert_eq!(body.parts().len(), count);
+            assert_eq!(
+                body.sampling(),
+                PreparedUiSampling::RepeatNearestMagLinearMin
+            );
+            let background = &body.parts()[0].prepared;
+            assert_eq!(background.uvs[3].y, height / 128.0);
+            let image = app
+                .world()
+                .resource::<Assets<Image>>()
+                .get(&background.image)
+                .unwrap();
+            assert_eq!(
+                (
+                    image.texture_descriptor.size.width,
+                    image.texture_descriptor.size.height
+                ),
+                (128, 128)
+            );
+            let bevy::image::ImageSampler::Descriptor(sampler) = &image.sampler else {
+                panic!("explicit sampler required");
+            };
+            assert_eq!(
+                sampler.address_mode_u,
+                bevy::image::ImageAddressMode::Repeat
+            );
+            assert_eq!(
+                sampler.address_mode_v,
+                bevy::image::ImageAddressMode::Repeat
+            );
+            assert_eq!(sampler.mag_filter, bevy::image::ImageFilterMode::Nearest);
+            assert_eq!(sampler.min_filter, bevy::image::ImageFilterMode::Linear);
+        }
+        assert_eq!(
+            art.body(
+                CatalogueBody::MagicOptions,
+                Some(CatalogueBodyStyle::Highlighted),
+                Some(CatalogueBodyProfile::NormalFramed)
+            )
+            .unwrap()
+            .sampling(),
+            PreparedUiSampling::RepeatNearestMagLinearMin
+        );
+        assert_eq!(
+            art.caption(CatalogueCaption::WhiteMagic)
+                .unwrap()
+                .sampling(),
+            PreparedUiSampling::RepeatNearestMagLinearMin
+        );
+        let dats = read_ui_dats(&root);
+        let mut collision = dats.clone();
+        let body_bytes = dats.iter().find(|(id, _)| *id == 39542).unwrap().1.clone();
+        collision.insert(0, (13, body_bytes));
+        let mut preparation = Preparation::new(&collision);
+        let mut atlas = UiElementAtlas::default();
+        let mut images = Assets::<Image>::default();
+        assert_eq!(
+            preparation
+                .frame_with_bindings(
+                    39542,
+                    CatalogueBody::MagicCategories.binding(),
+                    &mut atlas,
+                    &UiElementDatRoot(Some(root.clone())),
+                    &mut images,
+                    None,
+                )
+                .unwrap_err(),
+            CatalogueArtError::UnqualifiedDependency(13)
+        );
+        for kind in [CatalogueKind::Magic, CatalogueKind::Abilities] {
+            let categories = art
+                .categories(
+                    kind,
+                    Some(CatalogueBodyStyle::Highlighted),
+                    Some(CatalogueBodyProfile::NormalFramed),
+                )
+                .unwrap();
+            assert_eq!(
+                categories.captions.len(),
+                if kind == CatalogueKind::Magic { 8 } else { 6 }
+            );
+            let options = art
+                .options(
+                    kind,
+                    Some(CatalogueBodyStyle::Highlighted),
+                    Some(CatalogueBodyProfile::NormalFramed),
+                )
+                .unwrap();
+            assert_eq!(
+                options.captions.len(),
+                if kind == CatalogueKind::Magic { 2 } else { 1 }
+            );
+        }
+        let skin_bytes = std::fs::read(root.resolve(14).unwrap().path_under(&root)).unwrap();
+        let templates = find_ui_element_group(&skin_bytes, "menu    win00").unwrap();
+        for body in [
+            CatalogueBody::MagicCategories,
+            CatalogueBody::AbilityCategories,
+            CatalogueBody::MagicOptions,
+            CatalogueBody::AbilityOptions,
+        ] {
+            let key = body.binding();
+            let raw =
+                find_ui_element_group(&dats.iter().find(|(id, _)| *id == 39542).unwrap().1, key.0)
+                    .unwrap();
+            let borders = border_rects(body.size());
+            for style in [
+                CatalogueBodyStyle::Standard,
+                CatalogueBodyStyle::Highlighted,
+            ] {
+                let prepared = art
+                    .body(body, Some(style), Some(CatalogueBodyProfile::NormalFramed))
+                    .unwrap();
+                assert_eq!(
+                    prepared.parts().len(),
+                    raw.elements[key.1].components.len() + borders.len()
+                );
+                for ((frame, rect), part) in borders.iter().zip(prepared.parts().iter().skip(1)) {
+                    let component = &templates.elements[*frame].components[0];
+                    assert_eq!(part.prepared.rect, *rect);
+                    assert_eq!(part.prepared.rotation, Rot2::IDENTITY);
+                    assert_eq!(
+                        part.prepared.loaded_colors,
+                        component
+                            .colors
+                            .map(crate::ui_element_atlas::load_corner_rgba)
+                    );
+                    assert_eq!(
+                        part.prepared.material,
+                        PreparedUiMaterial {
+                            alpha_blend_enabled: component.alpha_blend_enabled,
+                            source_blend_factor: component.source_blend_factor,
+                            dest_blend_factor: component.dest_blend_factor,
+                            blend_operation: component.blend_operation,
+                        }
+                    );
+                    assert_eq!(part.blend, ByteSpaceUiBlend::SourceAlphaAdditive);
+                }
+                assert_eq!(
+                    prepared.parts()[1].prepared.uvs,
+                    [
+                        Vec2::new(0.0, 1.0 / 32.0),
+                        Vec2::new(2.0, 1.0 / 32.0),
+                        Vec2::new(0.0, 6.0 / 32.0),
+                        Vec2::new(2.0, 6.0 / 32.0)
+                    ]
+                );
+                let tail = &prepared.parts()[1 + borders.len()..];
+                assert_eq!(tail.len(), raw.elements[key.1].components.len() - 1);
+                for (part, component) in tail
+                    .iter()
+                    .zip(raw.elements[key.1].components.iter().skip(1))
+                {
+                    assert_eq!(
+                        part.prepared.loaded_colors,
+                        component
+                            .colors
+                            .map(crate::ui_element_atlas::load_corner_rgba)
+                    );
+                    assert_eq!(
+                        part.prepared.material,
+                        PreparedUiMaterial {
+                            alpha_blend_enabled: component.alpha_blend_enabled,
+                            source_blend_factor: component.source_blend_factor,
+                            dest_blend_factor: component.dest_blend_factor,
+                            blend_operation: component.blend_operation,
+                        }
+                    );
+                    assert_eq!(part.blend, catalogue_blend(part.prepared.material).unwrap());
+                }
+                if matches!(
+                    body,
+                    CatalogueBody::MagicOptions | CatalogueBody::AbilityOptions
+                ) {
+                    let indices = raw.elements[key.1]
+                        .components
+                        .iter()
+                        .enumerate()
+                        .filter(|(_, component)| component.texture_ref == "menu    hfr1")
+                        .map(|(index, _)| index)
+                        .collect::<Vec<_>>();
+                    assert_eq!(indices.len(), 3);
+                    for index in indices {
+                        assert_eq!(
+                            prepared.parts()[borders.len() + index].blend,
+                            ByteSpaceUiBlend::SourceAlphaReverseSubtract
+                        );
+                    }
+                    let center = if body == CatalogueBody::MagicOptions {
+                        11
+                    } else {
+                        9
+                    };
+                    let strip = &prepared.parts()[borders.len() + center].prepared;
+                    let width = if body == CatalogueBody::MagicOptions {
+                        45.0
+                    } else {
+                        40.0
+                    };
+                    assert_eq!(strip.uvs[1].x, width / 32.0);
+                    assert_eq!(strip.uvs[3].y, 5.0 / 32.0);
+                    assert_eq!(
+                        app.world()
+                            .resource::<Assets<Image>>()
+                            .get(&strip.image)
+                            .unwrap()
+                            .size(),
+                        UVec2::splat(32)
+                    );
+                }
+            }
+        }
+        for (caption, count) in MAGIC
+            .into_iter()
+            .chain(ABILITIES)
+            .zip([22, 22, 12, 18, 20, 20, 18, 12, 20, 18, 22, 22, 12, 22])
+        {
+            assert_eq!(art.caption(caption).unwrap().parts().len(), count);
+            assert_component_sampling_and_full_sources(
+                art.caption(caption).unwrap(),
+                39542,
+                caption.binding(),
+                &dats,
+                app.world().resource::<Assets<Image>>(),
+            );
+        }
+        for (caption, count) in [(CatalogueCaption::Auto, 10), (CatalogueCaption::Manual, 14)] {
+            let prepared = art.caption(caption).unwrap();
+            assert_eq!(prepared.parts().len(), count);
+            assert_component_sampling_and_full_sources(
+                prepared,
+                39542,
+                caption.binding(),
+                &dats,
+                app.world().resource::<Assets<Image>>(),
+            );
+        }
+        let spells = ffxi_dat::spell_catalog::OriginalSpellCatalog::open(&root).unwrap();
+        let cure = art
+            .icon(
+                spells
+                    .metadata(ffxi_dat::spell_catalog::SpellId(1))
+                    .unwrap()
+                    .icon_selectors(),
+                Some(CatalogueIconOption::Alternate),
+            )
+            .unwrap();
+        assert_eq!(cure.parts().len(), 2);
+        let mighty = art
+            .command_icon(CommandOrdinal(16), Some(CatalogueIconOption::Alternate))
+            .unwrap();
+        let trait_icon = art
+            .command_icon(CommandOrdinal(1559), Some(CatalogueIconOption::Alternate))
+            .unwrap();
+        assert_eq!(mighty.parts().len(), 2);
+        assert_eq!(trait_icon.parts().len(), 1);
+        for (frame, prepared) in [(86, cure), (593, mighty), (42, trait_icon)] {
+            assert_component_sampling_and_full_sources(
+                prepared,
+                39551,
+                ("menu    magiconw", frame),
+                &dats,
+                app.world().resource::<Assets<Image>>(),
+            );
+        }
+        let unsupported = (0..89)
+            .filter(|frame| {
+                matches!(
+                    art.icon_binding(CatalogueIcon {
+                        family: CatalogueIconFamily::Magico2w,
+                        frame: *frame
+                    }),
+                    Err(CatalogueArtError::UnsupportedMaterial([1, 0, 2, 2]))
+                )
+            })
+            .count();
+        assert_eq!(unsupported, 88);
+        let generation = art.generation();
+        let selectors = art.command_selectors(CommandOrdinal(16)).unwrap();
+        let initial = &art
+            .body(
+                CatalogueBody::MagicCategories,
+                Some(CatalogueBodyStyle::Highlighted),
+                Some(CatalogueBodyProfile::NormalFramed),
+            )
+            .unwrap()
+            .parts()[0]
+            .prepared;
+        let initial_image = initial.image.clone();
+        let initial_uvs = initial.uvs;
+        app.insert_resource(CatalogueArtTheme(Some(
+            CatalogueTheme::from_file_id(15).unwrap(),
+        )));
+        app.update();
+        let art = app.world().resource::<CatalogueArt>();
+        assert_eq!(art.generation(), generation + 1);
+        assert_eq!(art.selected_theme().unwrap().file_id(), 15);
+        for body in [
+            CatalogueBody::MagicCategories,
+            CatalogueBody::AbilityCategories,
+            CatalogueBody::MagicOptions,
+            CatalogueBody::AbilityOptions,
+        ] {
+            for (style, colors) in [
+                (
+                    CatalogueBodyStyle::Standard,
+                    [
+                        [81, 81, 89, 192],
+                        [81, 89, 81, 192],
+                        [53, 49, 49, 192],
+                        [53, 49, 49, 192],
+                    ],
+                ),
+                (
+                    CatalogueBodyStyle::Highlighted,
+                    [
+                        [89, 89, 97, 192],
+                        [89, 97, 89, 192],
+                        [57, 53, 53, 192],
+                        [57, 53, 53, 192],
+                    ],
+                ),
+            ] {
+                let background = &art
+                    .body(body, Some(style), Some(CatalogueBodyProfile::NormalFramed))
+                    .unwrap()
+                    .parts()[0];
+                assert_eq!(background.blend, ByteSpaceUiBlend::Opaque);
+                assert_eq!(background.prepared.loaded_colors, colors);
+            }
+        }
+
+        assert_eq!(
+            art.command_selectors(CommandOrdinal(16)).unwrap(),
+            selectors
+        );
+        let replacement = &art
+            .body(
+                CatalogueBody::MagicCategories,
+                Some(CatalogueBodyStyle::Highlighted),
+                Some(CatalogueBodyProfile::NormalFramed),
+            )
+            .unwrap()
+            .parts()[0]
+            .prepared;
+        assert_ne!(replacement.image, initial_image);
+        assert_eq!(replacement.uvs, initial_uvs);
+        let location = root.resolve(15).unwrap();
+        let bytes = std::fs::read(location.path_under(&root)).unwrap();
+        assert_eq!(ffxi_dat::resource_sha256(&bytes), SKINS[1].1);
+        let expected_texture = find_texture(&bytes, "menu    newtex").unwrap();
+        assert_eq!(
+            app.world()
+                .resource::<Assets<Image>>()
+                .get(&replacement.image)
+                .unwrap()
+                .data
+                .as_ref()
+                .unwrap(),
+            &expected_texture.rgba
+        );
+        app.world_mut().remove_resource::<CatalogueArtTheme>();
+        app.update();
+        let art = app.world().resource::<CatalogueArt>();
+        assert_eq!(art.generation(), generation + 2);
+        assert!(matches!(
+            art.body(
+                CatalogueBody::MagicCategories,
+                Some(CatalogueBodyStyle::Highlighted),
+                Some(CatalogueBodyProfile::NormalFramed)
+            ),
+            Err(CatalogueArtError::UnknownTheme)
+        ));
+        assert!(art.caption(CatalogueCaption::WhiteMagic).is_ok());
+        assert_eq!(
+            art.command_selectors(CommandOrdinal(16)).unwrap(),
+            selectors
+        );
+        app.insert_resource(CatalogueArtTheme(Some(
+            CatalogueTheme::from_file_id(14).unwrap(),
+        )));
+        app.update();
+        let art = app.world().resource::<CatalogueArt>();
+        assert_eq!(art.generation(), generation + 3);
+        assert_eq!(
+            art.body(
+                CatalogueBody::MagicCategories,
+                Some(CatalogueBodyStyle::Highlighted),
+                Some(CatalogueBodyProfile::NormalFramed)
+            )
+            .unwrap()
+            .parts()[0]
+                .prepared
+                .image,
+            initial_image
+        );
+    }
+}

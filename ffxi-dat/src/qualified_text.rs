@@ -44,7 +44,8 @@ pub(crate) struct ResourceSpec<'a> {
     pub(crate) count: usize,
 }
 
-pub(crate) fn digest(bytes: &[u8]) -> String {
+/// SHA256 identity of resource bytes, without assigning source qualification.
+pub fn digest(bytes: &[u8]) -> String {
     Sha256::digest(bytes)
         .iter()
         .map(|byte| format!("{byte:02x}"))
