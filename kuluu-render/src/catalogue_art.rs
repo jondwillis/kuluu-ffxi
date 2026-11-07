@@ -2782,14 +2782,27 @@ mod tests {
             .unwrap();
         assert_eq!(cure.parts().len(), 2);
         let mighty = art
+            .command_icon(CommandOrdinal(528), Some(CatalogueIconOption::Alternate))
+            .unwrap();
+        let wasp_sting = art
             .command_icon(CommandOrdinal(16), Some(CatalogueIconOption::Alternate))
             .unwrap();
         let trait_icon = art
             .command_icon(CommandOrdinal(1559), Some(CatalogueIconOption::Alternate))
             .unwrap();
-        assert_eq!(mighty.parts().len(), 2);
+        assert_eq!(mighty.parts().len(), 1);
+        assert_eq!(
+            mighty.parts()[0].prepared.loaded_colors,
+            [[128, 128, 128, 192]; 4]
+        );
+        assert_eq!(wasp_sting.parts().len(), 2);
         assert_eq!(trait_icon.parts().len(), 1);
-        for (frame, prepared) in [(86, cure), (593, mighty), (42, trait_icon)] {
+        for (frame, prepared) in [
+            (86, cure),
+            (66, mighty),
+            (593, wasp_sting),
+            (42, trait_icon),
+        ] {
             assert_component_sampling_and_full_sources(
                 prepared,
                 39551,

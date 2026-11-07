@@ -20,7 +20,8 @@
     "docs/catalogue-body-sampler.json": "566e586505786bdc9e868f8a302af9bedb9ae27c1a9c232d9b2c605ff44ad3b5",
     "docs/catalogue-options-body-observations.json": "884f5a1c6a81215fce1c6d427014658f5fa117c2e9ddb2f90a83baeb8a629cd1",
     "docs/catalogue-body-bank-observations.json": "11bef85c72413f72a89cebf4ad694e96304be917df8bac3060ec3f86233f31c2",
-    "docs/catalogue-caption-icon-sampling.json": "17b89b3002859fd2fd6238fa7ac460029eda1f0fb9d7520d47682505bae9344f"
+    "docs/catalogue-caption-icon-sampling.json": "17b89b3002859fd2fd6238fa7ac460029eda1f0fb9d7520d47682505bae9344f",
+    "docs/catalogue-command-namespace-observations.json": "3e17414dbf78b1db2268b49ab69c7628168bbf223bd7ca19e345eb324f1b01ae"
   },
   "capability": {
     "owners": "Selectable CatalogueArtPlugin/Plugins. Exclusive non-clonable publication token; alternative provider omits default source polling. Existing atlas and ByteSpace renderer remain sole owners.",
@@ -40,7 +41,7 @@
     {
       "name": "CPU and explicit October canonical",
       "result": "17 passed; none ignored. FFXI_DAT_PATH points to build/game-installs/30261006_0 with no overlays.",
-      "coverage": "Counts, procedural order/geometry/corners/UVs, theme14/15 fixtures, actual caption/icon image samplers, complete known2/2/1icon preparations, source/hash guards, alternate provider and ownership/omission."
+      "coverage": "Counts, procedural order/geometry/corners/UVs, theme14/15 fixtures, actual caption/icon image samplers, Cure2/record16(Wasp Sting)2/Traits1 preparations, source/hash guards, alternate provider and ownership/omission. The prior Mighty label for record16 is superseded."
     },
     {
       "name": "Strict ffxi-dat and kuluu-render production library Clippy",
@@ -64,9 +65,33 @@
   },
   "limits": [
     "No runtime or whole-menu artwork acceptance;28 presenter does not consume this capability yet.",
-    "Mighty second-part and direct Martial Arts reference emission are not established by sampler evidence. Prepared source counts are separate checks.",
+    "Prior Mighty record16/frame593/two-part claims are superseded by52. Mighty is record528/frame66/one neutral part; record16/frame593 remains Wasp Sting. Direct Martial Arts reference emission remains unestablished by sampler evidence.",
     "Mip behavior, alternative icon settings/material branches and arbitrary runtime themes remain unmeasured.",
     "Full left-list and confirmation chrome remain separate acceptance.",
     "No new renderer, runner, input, command sender or universal original texture-registration policy."
-  ]
+  ],
+  "namespace_correction": {
+    "source_bead": "kuluu-next-zdd.29.52",
+    "source_commit": "ec314f7",
+    "source_contract": "docs/catalogue-command-namespace-observations.json",
+    "source_contract_sha256": "3e17414dbf78b1db2268b49ab69c7628168bbf223bd7ca19e345eb324f1b01ae",
+    "superseded_claim": "Mighty Strikes command ordinal16, alternate frame593, two parts.",
+    "corrected_claim": "Job-relative16 maps to command ordinal528. Its alternate selector66 prepares one neutral part. Weapon-relative16 remains Wasp Sting ordinal16/frame593/two parts.",
+    "implementation_scope": "Only canonical test inputs and assertions changed. Generic production selector lookup and outbound IDs remain unchanged.",
+    "candidate_source_sha256": "f14d34bf4f07baa2232638f7d9d7a9458063f047c240a1d1e8157ee26bef3514",
+    "verification_status": "Root compiled corrected source and passed explicit October canonical check. All43 renderer catalogue CPU checks also passed; source/manifest identities below scope this revision.",
+    "tested_manifest": {
+      "path": "artifacts/catalogue-ui-20261107/right-art-checkpoint-2.json",
+      "sha256": "79f702ff6e4f3aad5eaa3aa40965f2ac9f927d9e37f68a4693d0436c51db251c"
+    },
+    "canonical_log": {
+      "path": "/tmp/kuluu-drive/catalogue-right-art-cp2-canonical-test.log",
+      "sha256": "f32c2e07c0435305ca4dd04b35ad323bf2f6d882101fdcbc4ed500e28617c7ee"
+    },
+    "cpu_log": {
+      "path": "/tmp/kuluu-drive/catalogue-right-art-cp2-render-tests.log",
+      "sha256": "0feae5a6f0b145aeca34ebe4a12004f9c56cbc98fc998dd50f19a6041ca4cc55"
+    },
+    "production_validation": "Production code is unchanged by this semantic test correction. Previous production lint evidence remains applicable to unchanged provider code."
+  }
 }
