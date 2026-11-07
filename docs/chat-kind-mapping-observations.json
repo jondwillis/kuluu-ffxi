@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.32.18",
+  "status": "Root reviewed the registrations, dynamic Linkshell routing, submit guards and Shout confirmation. All 46 evidence seals match; implementation and runtime acceptance remain open.",
+  "scope": "Literal Linkshell1/Linkshell2/Unity dispatch and outgoing kind mappings, plus successful Shout selector binding.",
+  "authority": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "unpacked_original_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "installed_original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "method": "Direct original registration records, dispatch table, callbacks, common packet construction and selector paths. Metadata supplies candidate function bounds.",
+    "not_authority": "Native constants, raw sender permissiveness and vendor enums do not establish these mappings.",
+    "layout_boundary": "Guest addresses and byte layouts remain in ignored research and the isolated protocol-adapter contract."
+  },
+  "reused_contracts": {
+    "docs/chat-mode-positive-observations.json": "9f7efbb9eabaf67be11f04d2d4ab1f9538f1f2b1f42291a9d07e904f458c53ea",
+    "docs/chat-mode-availability-observations.json": "2f450a1dcc60f48cae24fb98ec62b46eaa17aff8ee0b48a9ef5580bf1f299e5e",
+    "docs/quick-commands-observations.json": "fff361f571e7956d5a750bed76a55e4d04f625d82a9b9a58a9f2921b61c01f74"
+  },
+  "literal_bindings": [
+    {
+      "channel": "Linkshell1",
+      "literal": "/linkshell",
+      "aliases": [
+        "/l"
+      ],
+      "normal_kind": 5,
+      "nonzero_shared_bypass_kind": 24,
+      "ordinary_slot": 1,
+      "default_composer_mode": 6,
+      "default_prefix": "/linkshell "
+    },
+    {
+      "channel": "Linkshell2",
+      "literal": "/linkshell2",
+      "aliases": [
+        "/l2"
+      ],
+      "normal_kind": 27,
+      "nonzero_shared_bypass_kind": 24,
+      "ordinary_slot": 2,
+      "default_composer_mode": 12,
+      "default_prefix": "/linkshell2 "
+    },
+    {
+      "channel": "Unity",
+      "literal": "/unity",
+      "aliases": [
+        "/u"
+      ],
+      "kind": 33,
+      "default_composer_mode": 11,
+      "default_prefix": "/unity "
+    },
+    {
+      "channel": "Shout",
+      "literal": "/shout",
+      "aliases": [
+        "/sh"
+      ],
+      "kind": 1,
+      "default_composer_mode": 3,
+      "default_prefix": "/shout "
+    }
+  ],
+  "namespace_separation": "Composer modes, literal command IDs, emitted chat kinds and local display classifications are distinct namespaces. Do not substitute one for another.",
+  "literal_scope": "The listed lowercase spellings and aliases resolve through original records to the same respective callbacks. No other aliases or case policy are qualified here.",
+  "send_time_linkshell": {
+    "shared_source": "Read the current unsigned16 shared bypass word from the accepted32.8 owner. Any nonzero value selects kind24 for either slot.",
+    "zero_source": "A zero bypass selects kind5 for Linkshell1 and kind27 for Linkshell2.",
+    "source_meaning": "No privilege, nation-channel or delivery meaning is assigned to the shared word or kind24.",
+    "revalidation": "The common emitter tests the current ordinary slot-item predicate for kind5/slot1 or kind27/slot2.",
+    "refusal": "If the selected slot predicate fails, the emitter invokes a local refusal-message path and returns1 without allocating the chat packet.",
+    "bypass": "Kind24 skips this ordinary slot predicate. It still uses the common nonempty, allocation and submit paths.",
+    "time": "Use send-time source values. A previously selected default mode does not freeze bypass or ordinary slot contents.",
+    "unknown_native": "Missing required native source remains unknown. Do not silently choose a normal kind or infer bypass from an unrelated field.",
+    "text_limit": "The exact localized refusal text is not qualified by this mapping slice."
+  },
+  "unity_send": {
+    "kind": 33,
+    "recipient": "No recipient field is supplied by this command path.",
+    "checks": "Within the qualified Unity callback and common emitter, no affiliation, preference or ordinary LS slot predicate is queried.",
+    "boundary": "This does not prove permission or delivery. Common dispatcher/modal gates, buffer conversion, allocation and transport behavior remain relevant.",
+    "selection_vs_send": "The selector availability getter remains separate from literal-command emission. Neither current composer mode nor row focus establishes successful sending."
+  },
+  "common_submit": {
+    "opcode": 181,
+    "direction": "client_to_server",
+    "kind": "The chosen rawu8 value is copied unchanged into the chat record.",
+    "auxiliary": "All four qualified command paths supply the same auxiliary byte0. No additional semantic label is inferred.",
+    "text": "The common emitter requires nonempty text bytes. It copies at most150bytes after the existing conversion path, then writes a trailing NUL.",
+    "framing": "The existing finalizer rounds the resulting record extent to four-byte words and preserves its opcode. Reuse that transport owner.",
+    "recipient": "These paths contain no Tell recipient field. Tell submission and recipient/history management are excluded.",
+    "return_value": "The same return1 can follow local refusal or the packet-buffer submit call. It does not identify emitted packets or server acknowledgement.",
+    "allocation": "A missing packet allocation returns failure. Reaching the submit call alone does not prove later network delivery.",
+    "limits": [
+      "No new Unicode, auto-translate or chat escape codec is established.",
+      "No global dispatcher restriction policy is reconstructed by this slice.",
+      "No server acceptance, subscription or recipient-delivery result was observed."
+    ]
+  },
+  "shout_confirmation": {
+    "selected_row": 7,
+    "mode_written": 3,
+    "prefix": "/shout ",
+    "ordered_effects": [
+      "The Shout confirmation branch calls the common mode setter with mode3 and no recipient.",
+      "The setter writes current mode3 and its separate internal prefix.",
+      "The selector requests the existing composer with an empty body.",
+      "The selector closes itself through the common chatctrl close path."
+    ],
+    "body": "When common composer entry is accepted, its existing reset path clears the old edit/composition storage before inserting the empty body.",
+    "modal": "The composer entry gate can refuse opening after the mode write. Do not infer unconditional input opening or draft restoration.",
+    "focus": "The selector initializer maps current composer mode3 back to Shout row7.",
+    "emission": "Confirmation selects a default and requests input. It does not call the network sender. Later explicit /shout or /sh submission uses kind1.",
+    "coverage": "This joins the exact Shout branch to the retained32.14 common setter/entry contract.32.5 supplies focus-only runtime, not successful Shout activation.",
+    "remaining": "Matched Shout confirmation, empty body, return, reopening default and later packet behavior remain runtime acceptance."
+  },
+  "implementation_direction": {
+    "owners": "Reuse the existing ChatInputPlugin, literal slash owner and sole session Chat sender. Add no alternate sender or selector input owner.",
+    "semantic_inputs": "Keep selected default mode separate from source-qualified send-time bypass and ordinary slot facts.",
+    "unknown": "Do not manufacture source values, membership or permissions from absent fields. Preserve explicit initialization and receipt provenance from32.8.",
+    "tests": [
+      "Exact aliases resolve to their qualified channel semantics.",
+      "Both LS channels select kind24 only for nonzero shared bypass.",
+      "Normal LS1/LS2 independently revalidate the correct slot and can refuse without packet emission.",
+      "Unity33 and Shout1 remain distinct from their composer mode IDs.",
+      "Shout confirmation updates mode, requests an empty composer and closes the selector without sending.",
+      "Existing Tell, recipient/history, other channels and optional plugin omission remain unaffected."
+    ]
+  },
+  "checks": {
+    "original_byte_assertions": 41,
+    "literal_bindings": 8,
+    "semantic_models": 48,
+    "unsigned16_bypass_values_checked": 65536,
+    "payload_models": 30,
+    "retained32_14_seals_rechecked": 42,
+    "limit": "Static original byte checks and derived models, not original CPU execution or live client/network acceptance."
+  },
+  "validation": {
+    "path": "artifacts/chat-kind-mappings-32-18/validation.json",
+    "sha256": "18b99e8f2027624eae38a24fc21860cb047d38481abf0875416787298cf083b4"
+  },
+  "adapter_contract": {
+    "path": "artifacts/chat-kind-mappings-32-18/protocol-adapter-contract.json",
+    "sha256": "2d3073e20651bccec24c654225385502ae4457300d9a5f4adc688724139fd03a"
+  },
+  "research_manifest": {
+    "path": "artifacts/chat-kind-mappings-32-18/evidence-manifest.json",
+    "sha256": "b59201db01c086acd954e1be58d6e6bf813877f137100e8cdf56b8c3805af2d1"
+  },
+  "native_inventory": {
+    "path": "artifacts/chat-kind-mappings-32-18/native-source-inventory.json",
+    "sha256": "9bdc38ee95de22cf2abb641ef55114a7f233858ceb4d72d280f88018a78f80cd",
+    "limit": "Concurrent source snapshot for integration planning only."
+  },
+  "resources": "No client launch, account, server write, Cargo/GPU, private source/build output or Git operation. Held production source remains untouched.",
+  "review": "Accepted source-only mapping contract. Keep composer modes, send-time kinds, local refusal and delivery distinct. Existing codecs and unqualified dispatcher policies remain separate."
+}
