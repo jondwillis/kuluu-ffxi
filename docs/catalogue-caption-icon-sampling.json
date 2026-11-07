@@ -1,0 +1,30 @@
+{
+  "bead": "kuluu-next-zdd.29.50",
+  "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+  "game_version": "30261006_0",
+  "game_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+  "scope": "Stage zero on original, unreplaced textures in the retained 1280x720 baseline menus.",
+  "sampler": {
+    "U": "Repeat",
+    "V": "Repeat",
+    "magnification": "Nearest",
+    "minification": "Linear"
+  },
+  "address_evidence": "The original caption and list-icon component wrapper explicitly sets both axes to wrap before material dispatch. It restores both to clamp after the component loop.",
+  "filter_evidence": "The logged stage values are 1 for magnification and 2 for minification. The ordinary pinned Metal path maps these to nearest and linear. The component wrapper inherits the filters.",
+  "category_rows": {
+    "draw_count": 376,
+    "coverage": "Magic with White selected, Abilities with Job Traits or Job Abil. selected. Authored geometry and UV identify the components."
+  },
+  "options_rows": "Magic Auto frame 144 has ten matched parts. Magic and Ability Manual frame 145 each have fourteen. All 38 draws use the same wrapper and filters.",
+  "icons": {
+    "Cure86": "The selected Cure row emits two full-UV 16-pixel quads, draws 1108 and 1109. Both show the reported filters and the explicit wrap path.",
+    "Mighty593": "The option selects the authored two-part frame. The selected Mighty row shows one matching component draw, 799, with the reported sampler. The log does not verify emission or filtering of both authored parts.",
+    "MartialArts42": "The authored one-part frame uses the original unit-scale icon component path. Both axes wrap on dispatch. The sampled positive trait draw 1275 is Magic Def. Bonus. The filter pair for Martial Arts itself is inferred from the shared path and inherited list state."
+  },
+  "design": "Prepare qualified components with whole-source texture coordinates and an explicit sampler. Keep inherited filter state and per-frame emission coverage distinguishable.",
+  "limits": "Mip selection, replacement textures, alternate icon choices, other material branches, and native pixel acceptance remain unmeasured. A clamp atlas or linear magnification needs a separate equivalence demonstration.",
+  "acceptance": "Require exact stage roles for the scoped draws. Match authored XY within 0.001 pixel and UV within 0.000011. Preserve source texture boundaries and independent material roles.",
+  "research_manifest": "artifacts/catalogue-sampler-50/manifest.json",
+  "research_manifest_sha256": "562265eb2d85b22320565f81334337e061cdb3ad40ee5c05346e0915f66f12ba"
+}
