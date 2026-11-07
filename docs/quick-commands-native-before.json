@@ -1,0 +1,353 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.32.2",
+  "status": "Native-before reproduction recorded. This document makes no implementation or reference-fidelity acceptance claim.",
+  "scope": "Existing quick menu under the guarded WHM11 fixture, before the new Commands provider and consumer integration.",
+  "identity": {
+    "provenance": {
+      "path": "artifacts/catalogue-ui-20261107/native-quick-before-v1/provenance.json",
+      "sha256": "40bdf8acc9f01d714749d6cefc54ba6f729d9623051380d6105816b14bc78634"
+    },
+    "preflight": {
+      "path": "artifacts/catalogue-ui-20261107/quick-before-preflight.json",
+      "sha256": "b3bb401187c79ac71ad88b018d86ba829d80ac33d9da73359a19157df81b47e0"
+    },
+    "source_manifest": {
+      "path": "artifacts/catalogue-ui-20261107/font63-full-v6-source-cp3.json",
+      "sha256": "9f3f206ad57f2c373d294098426b7ffed85e31c9dc67b058d925c09620f5d969"
+    },
+    "committed_source_base": "e1a0ff520a067feda4f1d9abc89ca728d82bdfd7",
+    "binary_sha256": "105d25ebc8e614b6f29a4ec95ab43e76a1a3cdd369a6d6218434b7b455f3c4f6",
+    "exact_pid": 54309,
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "protocol_version": 60,
+    "identity_scope": "Owner recorded the running binary identity. The source manifest hash was independently rechecked while preparing this document.",
+    "server_images": {
+      "xi-trial-connect-1": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+      "xi-trial-world-1": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+      "xi-trial-map-1": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+      "xi-trial-search-1": "sha256:3177d4f6aeffc68968a8c2405a8ccfc57068940444840f16a1d91aeb8c5d31db",
+      "xi-trial-database-1": "sha256:99c125f103f5d081ebbc9ffe064e63daf7f688ac33a5f7f29af2d7260a96debf"
+    },
+    "candidate_validation": "Root reports the same105d25eb candidate and9f3f206a source passed the existing typography CP3 checks. No new build ran for this trial."
+  },
+  "fixture": {
+    "character": "Readability",
+    "character_id": 6,
+    "account": 1003,
+    "zone_id": 231,
+    "job": "WHM11",
+    "hp": 12,
+    "mp": 12,
+    "known_spells": [
+      1,
+      2
+    ],
+    "basis": "Guarded temporary fixture and genuine spell/job source events recorded in provenance. Original WAR1 state was restored afterward.",
+    "viewport_logical": [
+      1280,
+      720
+    ],
+    "image_physical": [
+      2560,
+      1440
+    ],
+    "muted": true,
+    "menu_profile": "baseline",
+    "graphics": {
+      "path": "artifacts/catalogue-ui-20261107/native-quick-before-v1/effective-graphics.json",
+      "sha256": "ab6ae6a3f31f5c1b46af9e709da0fc3ee65c506e9a3764f735c2de255525e27d"
+    },
+    "graphics_summary": "Isolated Minimum,30FPS cap, UI scale1, render scale1. This does not establish reference scene-RGB equivalence.",
+    "controller_limit": "SDL_GAMECONTROLLERCONFIG supplied. Its effect on native Bevy/Gilrs is unverified; no physical-controller isolation is claimed.",
+    "source_boundary": "Received status and host context remain separate from original actor-state lookup. Bead35 owns that unresolved semantic bridge."
+  },
+  "reference_specification": {
+    "current_document": {
+      "path": "docs/quick-commands-observations.json",
+      "sha256": "6154d4a480eefd95c258b48759c8e7c4fe30113cf494d41e6a6e3604fa09fa7a"
+    },
+    "root_reported_reference_update_commit": "eceec3b",
+    "capture_recorded_document": {
+      "path": "docs/quick-commands-observations.json",
+      "sha256": "58b71b62f946c0f8891376db2656841cd326024a4b12c7aa86cad8338c479007"
+    },
+    "version_boundary": "Capture provenance retains its earlier document seal. The current reference specification includes later published art and membership details.",
+    "reference_evidence_seals_checked": 18,
+    "observed_reference_rows": [
+      "Chat",
+      "Magic",
+      "Abilities",
+      "Trust",
+      "Items"
+    ],
+    "reference_acceptance": "Exact row order, selection, help and indicators; two-logical-pixel panel/row/pointer geometry under a matched fixture.",
+    "claim_boundary": "Native-before differences establish the regression baseline. They do not prove the new implementation or general reference fidelity."
+  },
+  "observations": [
+    {
+      "frames": [
+        "00-readability-world.png",
+        "01-intro.png",
+        "02-later.png",
+        "03-decline.png",
+        "04-dismiss.png",
+        "05-world.png"
+      ],
+      "result": "Initial world/dialog setup precedes the designated clear step. These are context evidence, not quick-menu response acceptance."
+    },
+    {
+      "frame": "06-clear.png",
+      "input": "Escape",
+      "result": "The designated clear frame shows no target panel and no quick menu."
+    },
+    {
+      "frame": "07-world-click.png",
+      "input": {
+        "logical_click": [
+          450,
+          168
+        ],
+        "press_duration_ms": 100
+      },
+      "input_basis": "Recorded harness click coordinates; press duration is owner-reported, not a measured response-time trace.",
+      "result": "A plain three-row panel opens with Magic selected. No Commands title or quick-menu help text is visible.",
+      "rows": [
+        "Magic",
+        "Abilities",
+        "Items"
+      ],
+      "rendered_suffixes": [
+        "Magic >",
+        "Abilities >",
+        "Items  (No usable items.)"
+      ]
+    },
+    {
+      "frame": "08-down.png",
+      "input": "Down",
+      "result": "Selection moves to Abilities within the same three-row panel."
+    },
+    {
+      "frame": "09-hover-items.png",
+      "input": {
+        "motion_only_logical": [
+          200,
+          639
+        ]
+      },
+      "result": "The selection cursor moves to Items. No activation input was submitted, and the same panel remains visible."
+    },
+    {
+      "frame": "10-close-menu.png",
+      "input": "Escape",
+      "result": "The quick menu closes."
+    },
+    {
+      "frame": "11-reopen.png",
+      "input": {
+        "logical_click": [
+          450,
+          168
+        ],
+        "press_duration_ms": 100
+      },
+      "result": "The three-row menu reopens with Magic selected again."
+    },
+    {
+      "request": "12-final",
+      "input": {
+        "agent_command": "snapshot",
+        "shot": false
+      },
+      "result": "A final snapshot request was recorded. There is no frame12 image."
+    },
+    {
+      "request": "13-shutdown",
+      "input": {
+        "close": true
+      },
+      "result": "Normal owned-client close completed. Exit and restoration receipts are recorded below."
+    }
+  ],
+  "pixel_observation_limits": {
+    "target_panel": "No target panel is visible in frames06 through11. This is pixel evidence; no exact target-state telemetry assertion follows.",
+    "inspection": "Root inspected every frame00 through11. This document author independently viewed frames06 through11.",
+    "activation": "The hover request contains motion only. No full-packet or general action-count guarantee is inferred.",
+    "help": "No Commands title or contextual quick-menu help appears in the inspected open-menu frames."
+  },
+  "native_panel_measurement": {
+    "method": "Exact RGB153,176,217 border pixels within physical ROI[280,1165,780,1320). The2348pixels equal a complete two-pixel rectangular border.",
+    "coordinate_system": "Half-open physical screenshot coordinates. Divide by2 for logical coordinates; no window title-bar offset applies to these native captures.",
+    "frames": {
+      "07-world-click.png": {
+        "physical_half_open": [
+          296,
+          1177,
+          755,
+          1309
+        ],
+        "logical_half_open": [
+          148.0,
+          588.5,
+          377.5,
+          654.5
+        ],
+        "border_pixels": 2348
+      },
+      "08-down.png": {
+        "physical_half_open": [
+          296,
+          1177,
+          755,
+          1309
+        ],
+        "logical_half_open": [
+          148.0,
+          588.5,
+          377.5,
+          654.5
+        ],
+        "border_pixels": 2348
+      },
+      "09-hover-items.png": {
+        "physical_half_open": [
+          296,
+          1177,
+          755,
+          1309
+        ],
+        "logical_half_open": [
+          148.0,
+          588.5,
+          377.5,
+          654.5
+        ],
+        "border_pixels": 2348
+      },
+      "11-reopen.png": {
+        "physical_half_open": [
+          296,
+          1177,
+          755,
+          1309
+        ],
+        "logical_half_open": [
+          148.0,
+          588.5,
+          377.5,
+          654.5
+        ],
+        "border_pixels": 2348
+      }
+    },
+    "logical_size": [
+      229.5,
+      66.0
+    ],
+    "scope": "This measures the current native panel only. Matching reference geometry requires confirmed chat exposure and context."
+  },
+  "known_before_gaps": [
+    "Observed native rows omit Chat and Trust from the published five-row ordinary reference list.",
+    "Native open and reopen select Magic; the recorded ordinary reference selects Chat.",
+    "The native panel uses plain rows and lacks the recorded Commands title/help and authored row presentation.",
+    "The measured native bounds are a baseline, not a passed geometry comparison."
+  ],
+  "cleanup": {
+    "owner_receipt": {
+      "path": "artifacts/catalogue-ui-20261107/native-quick-before-v1/cleanup.json",
+      "sha256": "b9a22e7698e3ba0f85055e28c0d12121f753e509680fba47554d70d982285b27"
+    },
+    "independent_receipt": {
+      "path": "artifacts/catalogue-ui-20261107/native-quick-before-v1/independent-restoration.json",
+      "sha256": "b2b7b998e319208a026d3cfc84d47480a1b278ab609d3e6b60d590dd57255954"
+    },
+    "pid": 54309,
+    "exit_code": 0,
+    "exact_pid_absent": true,
+    "account1003_offline": true,
+    "database_scopes_exact": 31,
+    "USER_files_exact": 38,
+    "bytes_modes_mtimes_exact": true,
+    "atimes": "Original atimes were reapplied after hash validation. One timestamp.dat precheck difference has an unproven reader origin.",
+    "resources": "Root reports kie1 resources released after normal shutdown and independent restoration."
+  },
+  "unresolved": [
+    "Reference/native scene RGB, lighting and full frame equivalence remain unqualified.",
+    "Menu opening, cursor animation and response timing were not measured.",
+    "Complete packet/action behavior and exact target-state telemetry are not established by these frames.",
+    "Native selection among original context lists and broader Trust membership predicates remain unqualified. No unlock or cast-permission predicate is inferred.",
+    "Original actor lookup and restriction context remain separate Bead35 work.",
+    "The new32.2 provider/consumer and matched after-trial remain root-owned and unverified here."
+  ],
+  "artifact_seals": {
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/00-readability-world.png": "91d151d0528ea3f7a11d0e78bf8e8cf4e3f40b2abe0a019d81056155025772e1",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/01-intro.png": "539455a2f5c028ff58b84698fef1153e0dc8e98289d3cee644f71f8368f0fdf6",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/02-later.png": "6ed2df8f51d11391bc193d7870586f41f8e38e9124e6a47cda9f0e0e78589eeb",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/03-decline.png": "30520a6d8bb19c0454a6d9e482be569675413369469f6d5030aee796e10f2c54",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/04-dismiss.png": "42c4cfb7f9dae72c943bf8f97a54ce379f6db3dd9f5abac76c123e04392203f7",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/05-world.png": "7fc546b83e78caaecfaf007bf4ede4499755c0b5cf99050cabf881d1795812c5",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/06-clear.png": "4d35a0261409a1ae7aa3d99617a9180849b171c41b97e1f7a1155fb98fb73f77",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/07-world-click.png": "db7e242924f8fef884e9e265179d0bb153302bdf9c2b587452097adbced05142",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/08-down.png": "51829fd97f06ac5dac809eeabc2d695b26f3e2949fb29bb49dadc2b98465d352",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/09-hover-items.png": "d7863cad2a026f636e84ad4b63bad90f94db96d140e7dfb7d2ef12b5c6a171e3",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/10-close-menu.png": "8b679bd8708ef273217780c3a7479b939d4d5fd308cd1e4387d365d73f02aad9",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/11-reopen.png": "2b592fff623f5e9de31381c6e663bb58e9bc3ce630b89121268443d81b355a47",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/all-character-after.json": "743419f1f61d79723cec1f0252c45e9385e3fd75925eae47c023772e8a04fc31",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/all-character-before.json": "9cccbd648cb6d2795d8d2287a98278b43fac40cfab77edcd240ed9779e4edc81",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/all-character-restored.json": "ebb78dfdf5ec4f66b9efcd6b8dd22a9b409d5a18e810334ec0f7145f543eab90",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/cleanup.json": "b9a22e7698e3ba0f85055e28c0d12121f753e509680fba47554d70d982285b27",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/client.log": "1a735bbee27b384fddb05c741337674dcd3255883f4c1ce6c2b239c8bb6a78f7",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/effective-graphics.json": "ab6ae6a3f31f5c1b46af9e709da0fc3ee65c506e9a3764f735c2de255525e27d",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/events.json": "7984a0b9a4c0c541aaf9f1898a82b91fe21d71d33281c153b01f50ab4d16c3ee",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/fixture.json": "4002413700517ecdb561447ab9c53cea2d28b1f1ca5d680a54d2a834c3219bc0",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/independent-restoration.json": "b2b7b998e319208a026d3cfc84d47480a1b278ab609d3e6b60d590dd57255954",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/launch-status.json": "3f7369e017e2db8e6b2c15cae9166e84e8147e8621150bc874ebc88779759e43",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/provenance.json": "40bdf8acc9f01d714749d6cefc54ba6f729d9623051380d6105816b14bc78634",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/requests.jsonl": "9e81c6e1f715cbfd480992a2a0c535ae7d954cd2a3761c93f5e32daf310c3e44",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/state-before.tsv": "fc4850a7748fa65988869de7fe50371fdb94a4646e0f2e0847df8949a8511c62",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/steps.json": "c0d7628208d06a096c17f3e55ea36c42ff9ed6682acd0a13f306fd6ef69ad5da",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-after.json": "d96e1894bcd5b491689a265c3833c13c7923ae657201100700c0d720d9088778",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/0": "6013aecc76a88a9e4053943b9baa922ef5106d28c5ce086d2d21e205fdd5475e",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/1": "ab959bb11a5d7aa6e79f86f0390edf9af40766df58b86a18d6fd409495ee1365",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/10": "b765218d4894bf305b05b35921172c0a6bbd7f3a95dcf6fdba1bc85fa7ab3647",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/11": "81c611f35bff79491538b2f7cf201c7597a661a5c549633541c62bdc8af1613f",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/12": "10330e98007b93c3c8b79dbfcfc256bc8388e017d458bdc92653ea6884cc1f85",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/13": "8b31d3f9118ef9ad05a46145225497ab4ccdcbee83eeb51620d6693a9b3a5d2c",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/14": "673116d24267821cd8dc4165b38ec31c93e58f1732e92380c6f4a05566fc82c1",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/15": "b32fd3e25a1a89484d5b349fe556f6511f671ba3a2ccd2400caaaca6bf88ee5b",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/16": "8bc7e4efdaaf02a357a9a09aa8643df3b208652e020b7ea1b51773f52bb5751c",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/17": "1c7df1b6c0aaf4859a72ae6fa80fd5c287f68937deb3852612d981cb4771b317",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/18": "e060f6194facb5e72d9971ba37f8f8292cc9d3c0b91a3b85be20ada24ab60992",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/19": "2969d12c2cabb7715a83299a575166c98a8aed4d46f94352410642b07f5d672e",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/2": "b32fd3e25a1a89484d5b349fe556f6511f671ba3a2ccd2400caaaca6bf88ee5b",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/20": "2969d12c2cabb7715a83299a575166c98a8aed4d46f94352410642b07f5d672e",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/21": "26d69095adfa76a457ad5b305bbedeb16b82e57e71d4bb666c4ed6ba2f0c3f8e",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/22": "06ccb311f04a1a266d60af5a77510766be6110d3f8d5ae0cebbb582453676836",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/23": "5adda334a2c2cec928e5a841bc50d771a174ffd54ce97f8d2e1386d92e35f694",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/24": "656183f3637b464bc7ef997ac086acfa9744ee53895e65d6b45fcb34cc1a92a1",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/25": "b32fd3e25a1a89484d5b349fe556f6511f671ba3a2ccd2400caaaca6bf88ee5b",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/26": "b32fd3e25a1a89484d5b349fe556f6511f671ba3a2ccd2400caaaca6bf88ee5b",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/27": "b32fd3e25a1a89484d5b349fe556f6511f671ba3a2ccd2400caaaca6bf88ee5b",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/28": "4b8683ae7432bcb4d00b8ee6b9a541a40e2e4ae05dde312121323158e1a57f46",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/29": "b32fd3e25a1a89484d5b349fe556f6511f671ba3a2ccd2400caaaca6bf88ee5b",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/3": "b32fd3e25a1a89484d5b349fe556f6511f671ba3a2ccd2400caaaca6bf88ee5b",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/30": "b32fd3e25a1a89484d5b349fe556f6511f671ba3a2ccd2400caaaca6bf88ee5b",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/31": "b32fd3e25a1a89484d5b349fe556f6511f671ba3a2ccd2400caaaca6bf88ee5b",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/32": "b32fd3e25a1a89484d5b349fe556f6511f671ba3a2ccd2400caaaca6bf88ee5b",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/33": "b32fd3e25a1a89484d5b349fe556f6511f671ba3a2ccd2400caaaca6bf88ee5b",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/34": "b32fd3e25a1a89484d5b349fe556f6511f671ba3a2ccd2400caaaca6bf88ee5b",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/35": "b32fd3e25a1a89484d5b349fe556f6511f671ba3a2ccd2400caaaca6bf88ee5b",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/36": "b32fd3e25a1a89484d5b349fe556f6511f671ba3a2ccd2400caaaca6bf88ee5b",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/37": "b02200adf66c227d39d9a9b163a7e7b38fd3a490e45be76bf8cf1f540ae72b51",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/4": "b32fd3e25a1a89484d5b349fe556f6511f671ba3a2ccd2400caaaca6bf88ee5b",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/5": "b32fd3e25a1a89484d5b349fe556f6511f671ba3a2ccd2400caaaca6bf88ee5b",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/6": "4191348ca58bb92fbb4854a053870a6ba34179ca1affc2d9a8fd4c2399ada928",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/7": "492415b3b686ffa6de3920b556d0e6188db57b70117eff4417e319fca2437736",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/8": "caafa4f63b7e435ddcac5a5e258ef612f66721c258e3f4a9ca955cb97e3b901c",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-before/9": "ae0da026f9e2c0cdc755be13593171e0c237a55615ce1e6d8c845fab46dff72e",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-manifest.json": "ffac92d296f4db33155539f0e66fa0267207e07e106fbff350c3f1932c48423d",
+    "artifacts/catalogue-ui-20261107/native-quick-before-v1/user-restored.json": "0225cde4325f9ac0c2fa37f8e7aac0ed3286375f7c986d3dcc8b6199d4675166"
+  },
+  "author_execution": "Only this documentation file was created. No code, Git, Cargo, client, runtime or private-copy operation ran."
+}
