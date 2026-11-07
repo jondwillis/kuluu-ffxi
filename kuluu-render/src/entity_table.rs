@@ -10,7 +10,7 @@
 use std::collections::{HashMap, HashSet};
 
 use bevy::prelude::*;
-use kuluu_snapshot::{Entity, SceneDelta, SceneSnapshot};
+use kuluu_snapshot::{status_type, Entity, SceneDelta, SceneSnapshot};
 
 /// One wire entity plus change bookkeeping. `dirty` is set on every upsert and
 /// cleared when [`EntityTable::changed_ids`] reports the id.
@@ -18,14 +18,34 @@ use kuluu_snapshot::{Entity, SceneDelta, SceneSnapshot};
 pub struct EntityRecord {
     pub entity: Entity,
     pub dirty: bool,
+    /// Whether this spawn has carried a status other than `CUTSCENE_ONLY`.
+    revealed: bool,
 }
 
 impl EntityRecord {
+    fn new(entity: &Entity) -> Self {
+        Self {
+            entity: entity.clone(),
+            dirty: true,
+            revealed: entity.status != status_type::CUTSCENE_ONLY,
+        }
+    }
+
+    fn update(&mut self, entity: &Entity) {
+        self.entity = entity.clone();
+        self.dirty = true;
+        self.revealed |= entity.status != status_type::CUTSCENE_ONLY;
+    }
+
     /// Pass-throughs so consumers read facts through one type: the entity sync
     /// stamps Visibility from `is_invisible`/`name_hidden`, the self-dead check
     /// uses `is_dead`.
+    ///
+    /// The reference draws nothing for an entity that spawns `CUTSCENE_ONLY`,
+    /// whatever its animation or look. A later status reveals it, and a return
+    /// to `CUTSCENE_ONLY` leaves it drawn until it despawns.
     pub fn is_invisible(&self) -> bool {
-        self.entity.is_invisible()
+        self.entity.is_invisible() || !self.revealed
     }
 
     /// `Flags1.InvisFlag` (bit 29), PCs only — see [`Entity::invis_flag`] on the
@@ -59,19 +79,10 @@ impl EntityTable {
     pub fn upsert(&mut self, entity: &Entity) {
         let id = entity.id;
         match self.records.get_mut(&id) {
-            Some(rec) => {
-                rec.entity = entity.clone();
-                rec.dirty = true;
-            }
+            Some(rec) => rec.update(entity),
             None => {
                 self.live.push(id);
-                self.records.insert(
-                    id,
-                    EntityRecord {
-                        entity: entity.clone(),
-                        dirty: true,
-                    },
-                );
+                self.records.insert(id, EntityRecord::new(entity));
             }
         }
         self.removed_since_drain.remove(&id);
@@ -132,13 +143,7 @@ impl EntityTable {
         let mut records = HashMap::with_capacity(snap.entities.len());
         let mut live = Vec::with_capacity(snap.entities.len());
         for e in &snap.entities {
-            records.insert(
-                e.id,
-                EntityRecord {
-                    entity: e.clone(),
-                    dirty: true,
-                },
-            );
+            records.insert(e.id, EntityRecord::new(e));
             live.push(e.id);
         }
         self.removed_since_drain
@@ -371,5 +376,34 @@ mod tests {
 
         t.set_self_id(None);
         assert!(!t.is_self(1));
+    }
+
+    #[test]
+    fn cutscene_only_spawn_stays_hidden_until_revealed() {
+        let with_status = |id, status| Entity {
+            status,
+            ..ent(id, 0.0)
+        };
+        let mut t = EntityTable::default();
+        t.upsert(&with_status(1, status_type::CUTSCENE_ONLY));
+        assert!(t.get(1).unwrap().is_invisible());
+
+        t.upsert(&with_status(1, status_type::NORMAL));
+        assert!(!t.get(1).unwrap().is_invisible());
+        t.upsert(&with_status(1, status_type::CUTSCENE_ONLY));
+        assert!(
+            !t.get(1).unwrap().is_invisible(),
+            "a revealed spawn stays drawn"
+        );
+
+        t.remove(1);
+        t.upsert(&with_status(1, status_type::CUTSCENE_ONLY));
+        assert!(t.get(1).unwrap().is_invisible(), "a respawn hides again");
+
+        t.apply_snapshot(&SceneSnapshot {
+            entities: vec![with_status(2, status_type::CUTSCENE_ONLY)],
+            ..Default::default()
+        });
+        assert!(t.get(2).unwrap().is_invisible());
     }
 }

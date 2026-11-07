@@ -449,6 +449,9 @@ pub fn sync_entities_system(
         hp_by_id.insert(wire.id, wire.hp_pct);
         let world_pos = ffxi_to_bevy(wire.pos);
         let is_self = table.is_self(wire.id);
+        let hidden = table
+            .get(wire.id)
+            .map_or_else(|| wire.is_invisible(), |record| record.is_invisible());
 
         if !is_self
             && matches!(
@@ -506,7 +509,7 @@ pub fn sync_entities_system(
                 // Self is exempt — the server never sets INVISIBLE on players,
                 // and a stray byte must not delete our own model.
                 if let Ok(mut v) = queries.vis.get_mut(existing) {
-                    let want = if !is_self && wire.is_invisible() {
+                    let want = if !is_self && hidden {
                         Visibility::Hidden
                     } else {
                         Visibility::default()
@@ -537,7 +540,7 @@ pub fn sync_entities_system(
                     wire.look,
                     Some(EntityLook::Door { .. } | EntityLook::Transport { .. })
                 );
-                let spawn_vis = if !is_self && wire.is_invisible() {
+                let spawn_vis = if !is_self && hidden {
                     Visibility::Hidden
                 } else {
                     Visibility::default()

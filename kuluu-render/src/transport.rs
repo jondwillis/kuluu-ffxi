@@ -225,7 +225,7 @@ fn pose_transports(
             continue;
         };
         let wire = &record.entity;
-        *visibility = if wire.is_invisible() {
+        *visibility = if record.is_invisible() {
             Visibility::Hidden
         } else {
             Visibility::Inherited
