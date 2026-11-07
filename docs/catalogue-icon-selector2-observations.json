@@ -1,0 +1,290 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.41",
+  "scope": "Original dispatcher semantics for serialized material[1,0,2,2]. No native backend implementation or runtime acceptance.",
+  "reused_specs": [
+    {
+      "path": "docs/catalogue-icon-material-observations.json",
+      "sha256": "c7ea0b854a5e645aafa55246f7cc57804a98e9232e3e12a6350f6bc76c929279"
+    },
+    {
+      "path": "docs/catalogue-caption-composition-observations.json",
+      "sha256": "61c958a6a7a006447f31e8f04d15036546accc3f1f8b79abc655f121bb0e8083"
+    }
+  ],
+  "original_identity": {
+    "game_version": "30261006_0",
+    "installed_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_DLL_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf"
+  },
+  "tuple_contract": {
+    "serialized": [
+      1,
+      0,
+      2,
+      2
+    ],
+    "namespace": "The four bytes are enabled plus original material selectors. Their numeric values are not Direct3D factor or texture-stage enums.",
+    "blend_enabled": true,
+    "source_factor": {
+      "name": "SRC_ALPHA",
+      "D3D_value": 5
+    },
+    "destination_factor": {
+      "name": "ZERO",
+      "D3D_value": 1
+    },
+    "operation_direct_capability_branch": {
+      "name": "ADD",
+      "D3D_value": 1
+    },
+    "draw_count": 1,
+    "multipass": false,
+    "source_rgba_definition": "S is source RGBA after texture-stage processing. As is that source alpha. D is the preexisting destination.",
+    "written_rgb_equation": "clamp(S.rgb * As)",
+    "written_alpha_equation": "clamp(As * As)",
+    "destination_dependence": "Written channels do not depend on destination. Disabled write-mask channels retain destination.",
+    "zero_alpha": "With enabled writes, As=0 writes zero RGBA. It does not preserve destination or permit skipping the component.",
+    "comparison": "This is source-alpha replacement. It is not opaque replacement, ordinary alpha-over, or source-alpha additive blending."
+  },
+  "capability_paths": {
+    "present": "The common helper sets BLENDOP=ADD before tuple dispatch and restores ADD after drawing. Arbitrary incoming operation cannot change this direct result.",
+    "absent": "The tuple still sets blend enable, SRC_ALPHA and ZERO and submits one draw. It neither writes BLENDOP nor takes an invert fallback.",
+    "absent_condition": "With incoming ADD, the equations above apply. Other incoming operations remain inherited; no universal capability-off ADD guarantee is inferred.",
+    "correction_to_prior_precondition": "The earlier common ADD-entry requirement was conservative. The direct capability-present helper explicitly establishes ADD before dispatch.",
+    "scope": "This addendum refines that precondition without altering any prior sealed document or raw manifest."
+  },
+  "texture_stage_contract": {
+    "selector_effect": "This tuple branch writes no texture-stage ColorOp or AlphaOp. Its selector2 must not be translated to texture-stage operation2.",
+    "inheritance": "Color and alpha texture-stage inputs and operations are inherited from the enclosing UI draw state.",
+    "shared_component_path": "The shared component renderer changes sampler address modes during drawing. It does not give this tuple a distinct texture-stage setup.",
+    "qualified_menu_context": "The separately retained catalogue draws use MODULATE2X for texture and diffuse in color and alpha. This tuple does not replace that stage.",
+    "conditional_modulate2x": "When those stages are active, form S.rgb=clamp(2*T.rgb*V.rgb) and As=clamp(2*Ta*Va), then apply the frame-buffer equations.",
+    "input_ownership": "T is the texture sample. V is loaded and runtime-tinted vertex RGBA. Apply each loader/tint adjustment once.",
+    "limit": "No emitted draw using this tuple was captured in this research. Per-draw inherited texture-stage values remain separate runtime evidence."
+  },
+  "alpha_and_mask": {
+    "reference_pipeline": "Reuse the source-qualified pinned D3D8/Metal contract: identical factors and operation for RGB and alpha; no separate alpha equation.",
+    "mask": "Honor the existing RGBA write mask. This research does not sample its value for an icon draw.",
+    "limits": "Exact UNORM rounding, filtering and physical original-device alpha behavior are not newly verified."
+  },
+  "asset_coverage": [
+    {
+      "file_id": 39551,
+      "group": "menu    magiconw",
+      "path": "ROM/280/15.DAT",
+      "sha256": "ba5f943a71b9c63d5ef62a35b1a486a12a9dcd4670a4e570b98035a78e7ffa19",
+      "frames": [
+        207,
+        208,
+        571,
+        572,
+        573,
+        574,
+        658,
+        659,
+        674,
+        675
+      ],
+      "component_count": 10
+    },
+    {
+      "file_id": 39560,
+      "group": "menu    magico2w",
+      "path": "ROM/324/95.DAT",
+      "sha256": "1a8e3fe8ab5ca3cfa8f20bdb683ac815450db4939eeed84b532a160177d2e185",
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87
+      ],
+      "component_count": 88
+    }
+  ],
+  "examples": [
+    {
+      "file_id": 39551,
+      "group": "menu    magiconw",
+      "frame": 207,
+      "parts": [
+        {
+          "part": 0,
+          "serialized_material": [
+            1,
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "part": 1,
+          "serialized_material": [
+            1,
+            0,
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "file_id": 39551,
+      "group": "menu    magiconw",
+      "frame": 674,
+      "parts": [
+        {
+          "part": 0,
+          "serialized_material": [
+            1,
+            0,
+            2,
+            2
+          ]
+        },
+        {
+          "part": 1,
+          "serialized_material": [
+            1,
+            0,
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "file_id": 39560,
+      "group": "menu    magico2w",
+      "frame": 0,
+      "parts": [
+        {
+          "part": 0,
+          "serialized_material": [
+            1,
+            0,
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "file_id": 39560,
+      "group": "menu    magico2w",
+      "frame": 62,
+      "parts": [
+        {
+          "part": 0,
+          "serialized_material": [
+            1,
+            0,
+            2,
+            2
+          ]
+        }
+      ]
+    }
+  ],
+  "provider_boundary": "A later reviewed backend extension can recognize this tuple under qualified draw-state prerequisites. Keep all other unqualified tuples explicitly unsupported.",
+  "limits": [
+    "This source mapping does not establish icon eligibility, learned membership, option policy or runtime reachability.",
+    "The prior sampled Cure86/Mighty593/Traits42 mappings remain unchanged.",
+    "This audit adds no input, command sender, atlas owner, native code, client run or Cargo invocation."
+  ],
+  "validation": {
+    "original_byte_assertions": 13,
+    "asset_components": 98,
+    "prior_seals_verified_unchanged": true,
+    "runtime": false,
+    "native_edits": false
+  },
+  "research_manifest": {
+    "path": "artifacts/catalogue-icon-selector2-20261106/evidence-manifest-v1.json",
+    "sha256": "0d2bb257267586b91ab368345f9f6edaa942c958cd76684e60355d8ff276203b"
+  }
+}
