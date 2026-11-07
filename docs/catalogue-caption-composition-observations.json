@@ -931,5 +931,93 @@
       "artifacts/ability-art-witness/job-art-validation.json": "d46a491bebc69795ed7037847015a9a7f41eb2670648fddd9cd1cc4a1640f7f9",
       "artifacts/ability-art-witness/job-art-validate.py": "e0a46c1159a40620d9c5a7f9bb582b27a69dc538c0e9e04cf884fa0b3761dc4b"
     }
+  },
+  "category_body_texture": {
+    "bead": "kuluu-next-zdd.29.43",
+    "source": "October original startup passes zero to the shared menu theme loader. The settings path passes its selected index. The loader releases the previous resource and requests file ID 14 plus that index.",
+    "lookup": "Body part zero of comwin frames 5 and 7 references menu    newtex. Resolve that name in the active skin. The other parts use menu    buttonto in 39542. Category captions also use font    font in 39542.",
+    "skins": [
+      {
+        "file_id": 14,
+        "path": "ROM/0/14.DAT",
+        "sha256": "d0d0f69dd8cedae8799482d13343baaf93a18d11e83c405f1bf95a2280260b96",
+        "format_tag": 161,
+        "format_bytes": "31545844"
+      },
+      {
+        "file_id": 15,
+        "path": "ROM/0/15.DAT",
+        "sha256": "5bb688a07900b25800fd09898d3cdbb100679d97575be28bea9bd175d3738d9d",
+        "format_tag": 161,
+        "format_bytes": "31545844"
+      },
+      {
+        "file_id": 16,
+        "path": "ROM/0/16.DAT",
+        "sha256": "6d88e4f8e6e1006c63e70ca76717d49fde2b154f363e2a417a77b6c023817c7d",
+        "format_tag": 161,
+        "format_bytes": "31545844"
+      },
+      {
+        "file_id": 17,
+        "path": "ROM/0/17.DAT",
+        "sha256": "480bf93edc505b5224e9e076fe3ef56755a1c415c8ba1286052a136040bf2906",
+        "format_tag": 161,
+        "format_bytes": "31545844"
+      },
+      {
+        "file_id": 18,
+        "path": "ROM/0/18.DAT",
+        "sha256": "89b66dcaaba5e62498c7a677b3c33c97dca5d661d4419bf84f31a373700a12b9",
+        "format_tag": 161,
+        "format_bytes": "31545844"
+      },
+      {
+        "file_id": 19,
+        "path": "ROM/0/19.DAT",
+        "sha256": "3a81a1973d802055303f9f42d5e2bb4a78a136e7ece453f3be3bfa0b691b3e03",
+        "format_tag": 161,
+        "format_bytes": "31545844"
+      },
+      {
+        "file_id": 20,
+        "path": "ROM/0/20.DAT",
+        "sha256": "5d83d4a0fe45dced950744bcfd5ea520a8997546e163de48ca237d3a708e03cc",
+        "format_tag": 161,
+        "format_bytes": "31545844"
+      },
+      {
+        "file_id": 21,
+        "path": "ROM/0/21.DAT",
+        "sha256": "880a27a35415042254e42b7df646627fffb077f5c1985cd8fb73ce7feb29b564",
+        "format_tag": 161,
+        "format_bytes": "31545844"
+      }
+    ],
+    "observed_draws": [
+      {
+        "file": "artifacts/ability-art-witness/reference-war/traits-art/draws.txt",
+        "sha256": "ed31003ef41d02450c8ff31048a31185ad447e2ec6080886e9920146558b14ed",
+        "draw": "#952",
+        "height": 106
+      },
+      {
+        "file": "artifacts/magic-sort-29-30/reference-self-cure/art-white/draws.txt",
+        "sha256": "ae9d098f0f04829843aed8a0561ad481b05902a0729e15f37c69d39c1fdeb1bc",
+        "draw": "#1097",
+        "height": 138
+      }
+    ],
+    "sampling": "Both draws bind a 128x128 DXT1 texture and modulate it with authored vertex colors. Preserve UV endpoints, including Magic V=138/128. These draws establish neither exact filtering at the boundary nor which saved skin index was active.",
+    "dependencies": "Require matching active skin identity alongside category art identity. The same texture name occurs in all eight skin assets. Missing or unqualified active skin leaves the prepared body unavailable.",
+    "provenance": {
+      "ignored_loader_manifest": "artifacts/ability-art-witness/theme-loader-seals.json",
+      "sha256": "47f4778cb0bae6344e928975632c9527b3493b4fc497cdb4528f1c783528d010",
+      "prior_adjacent_beads": [
+        "kuluu-next-naj",
+        "kuluu-next-9n6",
+        "kuluu-next-tyq"
+      ]
+    }
   }
 }
