@@ -147,12 +147,53 @@ pub fn standard() -> Bindings {
         // compact-keyboard binding inherited from shared()).
         (Action::SelectActiveWindow, KeyBind::new(KeyCode::NumpadAdd)),
     ]);
-    Bindings::from_pairs(pairs)
+    let mut bindings = Bindings::from_pairs(pairs);
+    bindings.set_alternate(Action::ConfirmAction, KeyBind::new(KeyCode::NumpadEnter));
+    bindings
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn standard_only_adds_numpad_confirm_without_aliasing_other_actions() {
+        let mut keys = bevy::input::ButtonInput::default();
+        keys.press(KeyCode::NumpadEnter);
+        for preset in Preset::ALL {
+            let bindings = preset.bindings();
+            assert_eq!(
+                bindings.just_pressed(Action::ConfirmAction, &keys),
+                *preset == Preset::Standard
+            );
+            assert_eq!(
+                bindings.pressed(Action::ConfirmAction, &keys),
+                *preset == Preset::Standard
+            );
+            assert_eq!(
+                bindings.get(Action::ConfirmAction),
+                Some(KeyBind::new(KeyCode::Enter))
+            );
+            for action in [
+                Action::NavConfirm,
+                Action::ChatSubmit,
+                Action::FishingHook,
+                Action::OpenMenu,
+            ] {
+                assert!(
+                    !bindings.just_pressed(action, &keys),
+                    "{preset:?} {action:?}"
+                );
+                assert!(
+                    !bindings.matches_keycode(action, KeyCode::NumpadEnter),
+                    "{preset:?} {action:?}"
+                );
+            }
+        }
+        let bindings = Preset::Standard.bindings();
+        keys.press(KeyCode::ShiftLeft);
+        assert!(!bindings.pressed(Action::ConfirmAction, &keys));
+    }
 
     #[test]
     fn compact2_movement_uses_wasd_qe() {

@@ -170,6 +170,7 @@ impl KeyBind {
 #[derive(Resource, Debug, Clone)]
 pub struct Bindings {
     map: BTreeMap<Action, KeyBind>,
+    alternates: BTreeMap<Action, KeyBind>,
 }
 
 impl Default for Bindings {
@@ -182,20 +183,34 @@ impl Bindings {
     pub fn empty() -> Self {
         Self {
             map: BTreeMap::new(),
+            alternates: BTreeMap::new(),
         }
     }
 
     pub fn from_pairs<I: IntoIterator<Item = (Action, KeyBind)>>(iter: I) -> Self {
         Self {
             map: iter.into_iter().collect(),
+            alternates: BTreeMap::new(),
         }
     }
 
     pub fn insert(&mut self, action: Action, bind: KeyBind) {
+        self.alternates.remove(&action);
         self.map.insert(action, bind);
     }
 
+    /// Sets one alternate for an already bound action. Primary labels and synthetic pad keys remain unchanged.
+    /// Replacing or removing the primary clears this alternate, so explicit overrides remain authoritative.
+    pub fn set_alternate(&mut self, action: Action, bind: KeyBind) -> bool {
+        if !self.map.contains_key(&action) {
+            return false;
+        }
+        self.alternates.insert(action, bind);
+        true
+    }
+
     pub fn remove(&mut self, action: Action) -> Option<KeyBind> {
+        self.alternates.remove(&action);
         self.map.remove(&action)
     }
 
@@ -216,36 +231,33 @@ impl Bindings {
     }
 
     pub fn pressed(&self, action: Action, keys: &ButtonInput<KeyCode>) -> bool {
-        match self.map.get(&action) {
-            Some(b) => keys.pressed(b.key) && b.mods.matches(keys),
-            None => false,
-        }
+        self.action_binds(action)
+            .any(|b| keys.pressed(b.key) && b.mods.matches(keys))
     }
 
     pub fn just_pressed(&self, action: Action, keys: &ButtonInput<KeyCode>) -> bool {
-        match self.map.get(&action) {
-            Some(b) => keys.just_pressed(b.key) && b.mods.matches(keys),
-            None => false,
-        }
+        self.action_binds(action)
+            .any(|b| keys.just_pressed(b.key) && b.mods.matches(keys))
     }
 
     pub fn matches_logical(&self, action: Action, key: &Key) -> bool {
-        let Some(b) = self.map.get(&action) else {
-            return false;
-        };
-        if b.mods != Modifiers::NONE {
-            return false;
-        }
-        nav_keycode_for(key) == Some(b.key)
+        self.action_binds(action)
+            .any(|b| b.mods == Modifiers::NONE && nav_keycode_for(key) == Some(b.key))
     }
 
     /// Match against the physical key code of a keyboard event. Needed where a
     /// bind lives on a non-letter printable (e.g. CameraZoomIn/Out on
     /// Period/Comma), which `matches_logical` deliberately never resolves.
     pub fn matches_keycode(&self, action: Action, key_code: KeyCode) -> bool {
+        self.action_binds(action)
+            .any(|b| b.mods == Modifiers::NONE && b.key == key_code)
+    }
+
+    fn action_binds(&self, action: Action) -> impl Iterator<Item = &KeyBind> {
         self.map
             .get(&action)
-            .is_some_and(|b| b.mods == Modifiers::NONE && b.key == key_code)
+            .into_iter()
+            .chain(self.alternates.get(&action))
     }
 
     /// Short display name for the key bound to `action`, for UI hints like
@@ -425,6 +437,112 @@ mod tests {
             input.press(*k);
         }
         input
+    }
+
+    #[test]
+    fn alternate_press_hold_and_release_preserve_one_action_and_primary_api() {
+        let mut bindings =
+            Bindings::from_pairs([(Action::ConfirmAction, KeyBind::new(KeyCode::Enter))]);
+        assert!(bindings.set_alternate(Action::ConfirmAction, KeyBind::new(KeyCode::NumpadEnter)));
+        assert_eq!(
+            bindings.get(Action::ConfirmAction),
+            Some(KeyBind::new(KeyCode::Enter))
+        );
+        assert_eq!(bindings.key_label(Action::ConfirmAction), Some("Enter"));
+        assert_eq!(
+            bindings.iter().collect::<Vec<_>>(),
+            vec![(Action::ConfirmAction, KeyBind::new(KeyCode::Enter))]
+        );
+        assert_eq!(bindings.len(), 1);
+        for physical in [KeyCode::Enter, KeyCode::NumpadEnter] {
+            let mut keys = pressed_keys(&[physical]);
+            assert!(bindings.pressed(Action::ConfirmAction, &keys));
+            assert!(bindings.just_pressed(Action::ConfirmAction, &keys));
+            assert!(bindings.matches_keycode(Action::ConfirmAction, physical));
+            assert!(bindings.matches_logical(Action::ConfirmAction, &Key::Enter));
+            keys.clear();
+            assert!(bindings.pressed(Action::ConfirmAction, &keys));
+            assert!(!bindings.just_pressed(Action::ConfirmAction, &keys));
+            keys.release(physical);
+            assert!(!bindings.pressed(Action::ConfirmAction, &keys));
+        }
+        let mut keys = pressed_keys(&[KeyCode::Enter, KeyCode::NumpadEnter]);
+        assert!(bindings.just_pressed(Action::ConfirmAction, &keys));
+        keys.clear();
+        keys.release(KeyCode::Enter);
+        assert!(bindings.pressed(Action::ConfirmAction, &keys));
+        assert!(!bindings.just_pressed(Action::ConfirmAction, &keys));
+        keys.release(KeyCode::NumpadEnter);
+        assert!(!bindings.pressed(Action::ConfirmAction, &keys));
+    }
+
+    #[test]
+    fn alternate_respects_exact_modifiers_and_does_not_bind_missing_actions() {
+        let mut bindings = Bindings::empty();
+        assert!(!bindings.set_alternate(Action::ConfirmAction, KeyBind::new(KeyCode::NumpadEnter)));
+        assert!(bindings.is_empty());
+        assert!(!bindings.matches_keycode(Action::ConfirmAction, KeyCode::NumpadEnter));
+        bindings.insert(
+            Action::ConfirmAction,
+            KeyBind::with(KeyCode::KeyF, Modifiers::CTRL),
+        );
+        assert!(bindings.set_alternate(
+            Action::ConfirmAction,
+            KeyBind::with(KeyCode::NumpadEnter, Modifiers::SHIFT)
+        ));
+        for (held, expected) in [
+            (vec![KeyCode::KeyF], false),
+            (vec![KeyCode::KeyF, KeyCode::ControlLeft], true),
+            (vec![KeyCode::NumpadEnter], false),
+            (vec![KeyCode::NumpadEnter, KeyCode::ShiftRight], true),
+            (
+                vec![
+                    KeyCode::NumpadEnter,
+                    KeyCode::ShiftRight,
+                    KeyCode::ControlLeft,
+                ],
+                false,
+            ),
+        ] {
+            let keys = pressed_keys(&held);
+            assert_eq!(bindings.pressed(Action::ConfirmAction, &keys), expected);
+            assert_eq!(
+                bindings.just_pressed(Action::ConfirmAction, &keys),
+                expected
+            );
+        }
+        assert!(!bindings.matches_keycode(Action::ConfirmAction, KeyCode::NumpadEnter));
+        assert!(!bindings.matches_logical(Action::ConfirmAction, &Key::Enter));
+    }
+
+    #[test]
+    fn explicit_primary_override_and_removal_clear_alternate() {
+        let mut bindings = Preset::Standard.bindings();
+        bindings.insert(Action::ConfirmAction, KeyBind::new(KeyCode::KeyF));
+        for physical in [KeyCode::Enter, KeyCode::NumpadEnter] {
+            assert!(!bindings.just_pressed(Action::ConfirmAction, &pressed_keys(&[physical])));
+            assert!(!bindings.matches_keycode(Action::ConfirmAction, physical));
+        }
+        assert!(bindings.just_pressed(Action::ConfirmAction, &pressed_keys(&[KeyCode::KeyF])));
+        assert!(bindings.matches_logical(Action::ConfirmAction, &Key::Character("f".into())));
+        bindings = Preset::Standard.bindings();
+        bindings.insert(Action::ConfirmAction, KeyBind::new(KeyCode::Enter));
+        assert!(!bindings.just_pressed(
+            Action::ConfirmAction,
+            &pressed_keys(&[KeyCode::NumpadEnter])
+        ));
+        assert!(bindings.just_pressed(Action::ConfirmAction, &pressed_keys(&[KeyCode::Enter])));
+        assert!(bindings.set_alternate(Action::ConfirmAction, KeyBind::new(KeyCode::NumpadEnter)));
+        assert_eq!(
+            bindings.remove(Action::ConfirmAction),
+            Some(KeyBind::new(KeyCode::Enter))
+        );
+        assert!(!bindings.pressed(
+            Action::ConfirmAction,
+            &pressed_keys(&[KeyCode::Enter, KeyCode::NumpadEnter])
+        ));
+        assert!(!bindings.matches_logical(Action::ConfirmAction, &Key::Enter));
+        assert!(bindings.matches_keycode(Action::NavConfirm, KeyCode::Enter));
     }
 
     #[test]
