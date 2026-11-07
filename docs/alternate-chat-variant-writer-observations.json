@@ -1,0 +1,67 @@
+{
+  "bead": "kuluu-next-zdd.32.16.1.2",
+  "status": "Reviewed bounded source contract. Native correspondence, complete packet admission and runtime acceptance remain open.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_dll_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "reference_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55"
+  },
+  "dispatch": {
+    "opcode": "0x00E",
+    "proof": "The original setup registers this handler under opcode0x00E. Registration stores the supplied handler in the corresponding dispatch-table slot.",
+    "limit": "This review qualifies registration and handler admission, not every transport or outer dispatcher rejection."
+  },
+  "admission": {
+    "flags": "A zero update-flags byte returns without reaching actor lookup or the variant store.",
+    "index": "The helper admits indices below1024 or from1792 through2303 inclusive. It rejects1024 through1791 and indices2304 or greater.",
+    "actor": "An admitted missing entry allocates and constructs an actor. Allocation-failure behavior is not qualified as a safe fallback.",
+    "identity": "Existing identity equal to incoming identity retains the actor. A differing nonzero old identity triggers cleanup and common reset; the update subsequently rebinds the incoming index and identity.",
+    "duplicate_identity": "The accepted duplicate-identity reset scan also runs on applicable initialization paths. These reset operations can zero variants independently from the later direct store."
+  },
+  "variant_write": {
+    "update_flag": "The direct variant store requires update bit0x04. Without this bit, that direct store is skipped.",
+    "control": "The branch additionally requires the captured actor control bit to be zero. A nonzero captured bit exits before this update block. Its broader semantic meaning is unqualified.",
+    "source": "The handler copies the recorded packet variant byte directly into the indexed actor variant. No nation or allegiance interpretation occurs in this store.",
+    "earlier_branches": "Before that block, control/update branches can return or reset the actor. Therefore bit0x04 alone is not sufficient admission.",
+    "continuing_path": "With the captured control bit zero, an update containing bit0x20 follows an earlier branch that exits before the store. Otherwise an already nonzero prior-admission byte continues. A zero prior-admission byte requires the recorded type-dependent update mask; failure resets and returns.",
+    "type_mask": "Packet types1 and7 require mask0x17. Other low-three-bit type values require mask0x07. These are branch operands, not inferred game-category names.",
+    "after_entry": "Reviewed conditional branches within the admitted update-bit0x04 block reconverge before the direct variant store. No additional current-self test occurs there."
+  },
+  "self_applicability": {
+    "no_explicit_self_exclusion": "The handler contains no current-self getter or current-self-index comparison. It writes the indexed table entry.",
+    "conditional_effect": "If the current self binding resolves that admitted indexed actor and the branch reaches the store, the Chat getter subsequently reads the new variant.",
+    "excluded_interval": "A current self index in1024 through1791 is rejected by this handler index gate. This statement is conditional on the actual binding.",
+    "not_proved": "This review does not establish a universal current-self index range, a real server sending such an update for self, or outer dispatch acceptance for that scenario."
+  },
+  "ordering": {
+    "within_handler": "Allocation/reset and identity rebinding precede the direct variant store. An earlier reset can establish zero even when a subsequent branch does not store the packet byte.",
+    "between_handlers": "Both this update and the accepted matching-self status path address actor state. A later executed store is visible to the next lookup, absent an intervening reset or binding change.",
+    "limit": "No packet-arrival timing, concurrency, server emission or cross-handler priority beyond actual execution order is established."
+  },
+  "native_expectations": [
+    "Do not declare matching-self0x037 the exclusive original variant producer.",
+    "Do not publish this packet byte solely because its index matches native self; preserve qualified admission and identity handling.",
+    "Keep any native simplification explicit if its index ranges or actor control state differ.",
+    "Keep missing source distinct from actor absence and qualified initialized zero.",
+    "Do not add this producer until its required native source-state correspondence is defined."
+  ],
+  "remaining": [
+    "Exact complete malformed/truncated packet behavior remains unqualified.",
+    "Outer transport/dispatcher exclusions and real self-targeted emission remain unverified.",
+    "Native actor control and prior-admission state correspondence remains unverified.",
+    "No universal variant semantics, full lifecycle or UI parity claim."
+  ],
+  "evidence": {
+    "manifest": "artifacts/chat-variant-writer-32-16-1-2/manifest.json",
+    "sha256": "6904a02d866a3e562f514dc919ddc7d6cc3bb84368bb48ab5c1ed0e6fc860a77",
+    "files": 14,
+    "checks": "Fourteen exact original byte assertions plus full handler review. Prior context documents are sealed immutable copies.",
+    "new_runtime": false,
+    "production_edits": false
+  },
+  "review": {
+    "scope": "Independent read-only review verified14 seals and14 exact original byte assertions, then reviewed registration and branch admission.",
+    "limits": "No native producer completeness, universal self-index, server self-emission or rendered parity claim."
+  }
+}
