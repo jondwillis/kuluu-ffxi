@@ -1,0 +1,22 @@
+{
+  "scope": "Magic and Ability category body only. No quick Commands artwork attribution.",
+  "prior_spec_sha256": "e2860232f9f3025c90843d907950f0810ad76b5089e7d7f0ec75f714041b31b6",
+  "prior_spec": "docs/catalogue-caption-composition-observations.json",
+  "research_witness_sha256": {
+    "artifacts/magic-sort-binary/1011ef60.txt": "4cdae861cc5aa30584b3bbbfe63c2db2892a806ae5c70bef0a75f5bfdc24a332",
+    "artifacts/magic-sort-binary/1011f300.txt": "61ae8ad95db98581c43905695c704914111124e6dfcafe486e5227fdababb748",
+    "artifacts/magic-sort-binary/1000cd00.txt": "3cf404993daf96f02ad9872b5a86aa02c2f208bce770a834db665ee13d5a8de7",
+    "build/reference-october/runtime/portable/d3d8.c": "ab8a98f13c0cf7db2aa1c2e117cee9d1935cd7d2c95c1e5e848ad3a0d017d6bf",
+    "build/reference-october/runtime/portable/gfx_metal.m": "abf3de0f50ea36bb61c29501d6c60ec44a31738e2eb9853c03b94bb2adcefd94"
+  },
+  "stage_zero": {
+    "address_u": "repeat",
+    "address_v": "repeat",
+    "magnification": "nearest",
+    "minification": "linear"
+  },
+  "basis": "The original component wrapper sets both axes to wrap before dispatch. It sets both to clamp after dispatch. Both retained body draws report point magnification and linear minification.",
+  "limits": "Ordinary unreplaced body texture. Mip behavior and old captures’ selected theme remain unqualified. No new runtime comparison.",
+  "theme": "Startup requests index zero. Settings can replace it. Require an explicitly identified active theme for each prepared body.",
+  "acceptance": "Compare exact sampler roles. Preserve Magic V=138/128. Compare the final ten source rows against wrapped rows zero through nine at matching scale and phase."
+}
