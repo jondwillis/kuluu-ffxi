@@ -2527,6 +2527,92 @@ mod tests {
         }
     }
 
+    /// A wall behind the player cuts the return short: the band carries the eye out from the
+    /// first-person spot, and the pull-in stops it in front of the wall, where it settles. The
+    /// reference did the same with its back to a shed at Selbina.
+    #[test]
+    fn first_person_return_settles_in_front_of_a_wall_behind_the_player() {
+        const WALL_Z: f32 = -2.0;
+        let rest_offset = |wall: bool| {
+            let (mut app, _me, cam) = lock_app(false, Vec3::ZERO, Vec3::Z * 50.0);
+            if wall {
+                app.insert_resource(ZoneCollisionBvh(Some(CollisionBvh::from_world_triangles(
+                    vec![
+                        [
+                            Vec3::new(-50.0, -50.0, WALL_Z),
+                            Vec3::new(50.0, -50.0, WALL_Z),
+                            Vec3::new(-50.0, 50.0, WALL_Z),
+                        ],
+                        [
+                            Vec3::new(50.0, -50.0, WALL_Z),
+                            Vec3::new(50.0, 50.0, WALL_Z),
+                            Vec3::new(-50.0, 50.0, WALL_Z),
+                        ],
+                    ],
+                ))));
+            }
+            app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+                std::time::Duration::from_secs_f64(1.0 / 30.0),
+            ));
+            app.update();
+            let eye = Vec3::new(0.0, third_person_anchor_y(None) + 0.5, -0.5);
+            *app.world_mut().get_mut::<Transform>(cam).unwrap() =
+                Transform::from_translation(eye).looking_to(Vec3::Z, Vec3::Y);
+            *app.world_mut().resource_mut::<CameraMode>() = CameraMode::FirstPerson;
+            app.update();
+            *app.world_mut().resource_mut::<CameraMode>() = CameraMode::Chase;
+            let mut last = eye;
+            for frame in 0..90 {
+                app.update();
+                last = camera_of(&app, cam).translation;
+                assert!(
+                    !wall || last.z > WALL_Z,
+                    "frame {frame}: the eye {last} passed the wall"
+                );
+            }
+            app.update();
+            let settled = camera_of(&app, cam).translation;
+            assert!(
+                settled.distance(last) < 1e-3,
+                "wall {wall}: the eye still moves at {settled}"
+            );
+            settled.xz().length()
+        };
+        let open = rest_offset(false);
+        let walled = rest_offset(true);
+        assert!(
+            walled < open - 0.5 && walled < -WALL_Z,
+            "the wall stops the eye at {walled}; open rest {open}"
+        );
+    }
+
+    /// A zone or warp snap that arrives as first person ends drops the return: the eye lands on the
+    /// boom behind the player that frame instead of holding at the first-person spot.
+    #[test]
+    fn a_snap_as_first_person_ends_skips_the_return() {
+        let (mut app, _me, cam) = lock_app(false, Vec3::ZERO, Vec3::Z * 50.0);
+        app.update();
+        let eye = Vec3::new(0.0, third_person_anchor_y(None) + 0.5, -0.5);
+        *app.world_mut().get_mut::<Transform>(cam).unwrap() =
+            Transform::from_translation(eye).looking_to(Vec3::Z, Vec3::Y);
+        *app.world_mut().resource_mut::<CameraMode>() = CameraMode::FirstPerson;
+        app.update();
+        *app.world_mut().resource_mut::<CameraMode>() = CameraMode::Chase;
+        app.world_mut().resource_mut::<ChaseCamera>().snap_to_anchor = true;
+        app.update();
+        let landed = camera_of(&app, cam).translation;
+        let boom = app.world().resource::<ChaseCamera>().distance;
+        assert!(
+            landed.xz().length() > boom * 0.5,
+            "the snapped eye sits on the boom, not the first-person spot: {landed}"
+        );
+        app.update();
+        assert!(
+            camera_of(&app, cam).translation.distance(landed) < 0.05,
+            "no return follows the snap"
+        );
+    }
+
     /// The input system's Q/E turn: yaw the camera now owes.
     fn owe(app: &mut App, turn: f32) {
         app.world_mut().resource_mut::<ChaseCamera>().turn_owed += turn;
