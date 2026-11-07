@@ -16,6 +16,7 @@
 //!   {"close":true}           request normal primary-window closure
 //!   {"resize":[960,600]}     request integral logical dimensions, each 1..4096
 //!   {"query":"knobs"}        ask what this build can drive: one JSON reply on the connection
+//!   {"query":"chat_sources"} read published Chat sources; queued read waits at most two seconds
 //!   {"cursor":[640,360]}     move the pointer in logical window pixels
 //!   {"button":"left","down":true} press a mouse button; use `up` to release
 //!
@@ -42,10 +43,19 @@ pub enum KeyMsg {
     Screenshot(PathBuf),
     Close,
     Resize(UVec2),
+    QueryChatSources,
+    /// Internal reply capability attached by the listener, never decoded from a driver line.
+    ReadChatSources(tokio::sync::oneshot::Sender<serde_json::Value>),
     /// Internal only (never produced by [KeyMsg::from_json_line]): the
     /// deferred release half of a typed character, re-queued one frame after
     /// its press so `just_pressed` consumers see the edge.
     TypedRelease(char),
+}
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ChatSourcesQuery {
+    query: String,
 }
 
 impl KeyMsg {
@@ -54,6 +64,10 @@ impl KeyMsg {
     /// control.
     pub fn from_json_line(line: &str) -> Option<Self> {
         let v = serde_json::from_str::<serde_json::Value>(line.trim()).ok()?;
+        if v.get("query").is_some() {
+            let query: ChatSourcesQuery = serde_json::from_str(line).ok()?;
+            return (query.query == "chat_sources").then_some(Self::QueryChatSources);
+        }
         if let Some(size) = v.get("resize") {
             // Bound accidental render allocations; resize cannot share a line with another operation.
             const MAX_LOGICAL_SIZE: u64 = 4096;
@@ -234,6 +248,49 @@ impl Default for KeyDriveQueue {
 /// transcribing them from a document that may be stale.
 pub const KNOB_QUERY: &str = "knobs";
 
+fn chat_sources_response(scene: Option<&kuluu_render::SceneState>) -> serde_json::Value {
+    let snapshot = scene.map(|scene| &scene.snapshot);
+    let status = match snapshot {
+        None => "scene_unavailable",
+        Some(snapshot) if snapshot.self_chat_sources.is_none() => "source_unavailable",
+        Some(_) => "ok",
+    };
+    serde_json::json!({
+        "query": "chat_sources",
+        "status": status,
+        "source": snapshot.map(|_| "published_scene_snapshot"),
+        "protocol_version": kuluu_snapshot::PROTOCOL_VERSION,
+        "self_char_id": snapshot.and_then(|snapshot| snapshot.self_char_id),
+        "zone_id": snapshot.and_then(|snapshot| snapshot.zone_id),
+        "zone_generation": snapshot.map(|snapshot| snapshot.zone_generation),
+        "self_chat_sources": snapshot.and_then(|snapshot| snapshot.self_chat_sources.as_ref()),
+    })
+}
+
+fn failed_chat_sources_response(status: &str) -> serde_json::Value {
+    let mut response = chat_sources_response(None);
+    response["status"] = serde_json::Value::String(status.into());
+    response
+}
+
+async fn queued_chat_sources_response(
+    queue: &Arc<Mutex<Vec<KeyMsg>>>,
+    timeout: std::time::Duration,
+) -> serde_json::Value {
+    let (reply, receiver) = tokio::sync::oneshot::channel();
+    {
+        let Ok(mut queue) = queue.try_lock() else {
+            return failed_chat_sources_response("queue_unavailable");
+        };
+        queue.push(KeyMsg::ReadChatSources(reply));
+    }
+    match tokio::time::timeout(timeout, receiver).await {
+        Ok(Ok(response)) => response,
+        Ok(Err(_)) => failed_chat_sources_response("cancelled"),
+        Err(_) => failed_chat_sources_response("timeout"),
+    }
+}
+
 fn knob_query_reply(line: &str, knob_report: Option<&serde_json::Value>) -> Option<String> {
     let value = serde_json::from_str::<serde_json::Value>(line.trim()).ok()?;
     if value.get("resize").is_some() {
@@ -285,6 +342,18 @@ pub async fn serve_key_drive(
                 continue;
             }
             match KeyMsg::from_json_line(&line) {
+                Some(KeyMsg::QueryChatSources) => {
+                    let reply =
+                        queued_chat_sources_response(&queue, std::time::Duration::from_secs(2))
+                            .await;
+                    if write_half
+                        .write_all(format!("{reply}\n").as_bytes())
+                        .await
+                        .is_err()
+                    {
+                        break;
+                    }
+                }
                 Some(msg) => {
                     if let Ok(mut q) = queue.lock() {
                         q.push(msg);
@@ -331,8 +400,7 @@ pub struct HostControlRequests<'w> {
 /// Update-phase consumer (launcher screens, in-game input, text buffers) sees
 /// the same frame's synthetic presses. A tap is a press now plus its release
 /// re-queued one frame later; holds are explicit down/up messages from the
-/// driver. On the first frame the window may not exist yet; the queue is left
-/// in place.
+/// driver. Window-dependent requests wait for a primary window; preceding state queries can read without it.
 pub fn key_drive_system(
     mut events: MessageWriter<KeyboardInput>,
     queue: Res<KeyDriveQueue>,
@@ -341,10 +409,9 @@ pub fn key_drive_system(
     mut button_events: Option<ResMut<Messages<bevy::input::mouse::MouseButtonInput>>>,
     mut window_events: Option<ResMut<Messages<bevy::window::WindowEvent>>>,
     mut controls: HostControlRequests,
+    scene: Option<Res<kuluu_render::SceneState>>,
 ) {
-    let Ok((window, mut window_state)) = windows.single_mut() else {
-        return;
-    };
+    let mut primary = windows.single_mut().ok();
     let batch = match queue.0.lock() {
         Ok(mut q) => std::mem::take(&mut *q),
         Err(_) => return,
@@ -356,7 +423,21 @@ pub fn key_drive_system(
     let mut deferred: Vec<KeyMsg> = Vec::new();
     let mut batch = batch.into_iter();
     while let Some(msg) = batch.next() {
+        if let KeyMsg::ReadChatSources(reply) = msg {
+            let _ = reply.send(chat_sources_response(scene.as_deref()));
+            continue;
+        }
+        if matches!(msg, KeyMsg::QueryChatSources) {
+            continue;
+        }
+        let Some((window, window_state)) = primary.as_mut() else {
+            deferred.push(msg);
+            deferred.extend(batch.by_ref());
+            break;
+        };
+        let window = *window;
         match msg {
+            KeyMsg::QueryChatSources | KeyMsg::ReadChatSources(_) => unreachable!(),
             KeyMsg::Resize(size) => {
                 if let Some(window_state) = window_state.as_mut() {
                     window_state.resolution.set(size.x as f32, size.y as f32);
@@ -873,6 +954,207 @@ mod host_control_tests {
     use crate::view_native::{screenshot::ScreenshotRequest, AppPhase};
     use bevy::state::app::StatesPlugin;
     use bevy::window::{WindowCloseRequested, WindowPlugin};
+
+    fn query_app(messages: Vec<KeyMsg>) -> App {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .add_message::<KeyboardInput>()
+            .insert_resource(KeyDriveQueue(Arc::new(Mutex::new(messages))))
+            .add_systems(First, key_drive_system);
+        app
+    }
+
+    #[test]
+    fn chat_source_query_is_strict_and_does_not_replace_knob_queries() {
+        assert!(matches!(
+            KeyMsg::from_json_line(r#"{"query":"chat_sources"}"#),
+            Some(KeyMsg::QueryChatSources)
+        ));
+        for line in [
+            r#"{"query":"chat_sources","key":"Enter"}"#,
+            r#"{"query":"chat_sources","resize":[960,600]}"#,
+            r#"{"query":"chat_sources","close":true}"#,
+            r#"{"query":"chat_sources","screenshot":"frame.png"}"#,
+            r#"{"query":"chat_sources","text":"abc"}"#,
+            r#"{"query":"chat_sources","cursor":[1,2]}"#,
+            r#"{"query":"chat_sources","query":"chat_sources"}"#,
+            r#"{"query":["chat_sources"]}"#,
+            r#"{"query":null,"key":"Enter"}"#,
+            r#"{"query":true}"#,
+            r#"{"query":"unknown"}"#,
+        ] {
+            assert!(KeyMsg::from_json_line(line).is_none(), "{line}");
+        }
+        assert!(knob_query_reply(r#"{"query":"chat_sources"}"#, None).is_none());
+        assert!(knob_query_reply(r#"{"query":"knobs"}"#, None).is_some());
+    }
+
+    #[test]
+    fn queued_chat_query_reads_current_published_source_without_primary_window() {
+        use kuluu_snapshot::{
+            ChatItemMetadata, ChatLinkshellItem, ChatLinkshellReference, ChatLinkshellSource,
+            ChatSourceValue, SelfChatSources,
+        };
+        let (reply, mut receiver) = tokio::sync::oneshot::channel();
+        let mut app = query_app(vec![KeyMsg::ReadChatSources(reply)]);
+        app.init_resource::<kuluu_render::SceneState>();
+        let source = SelfChatSources {
+            self_id: 7,
+            zone_generation: 3,
+            epoch: 9,
+            revision: 4,
+            linkshells: std::array::from_fn(|_| ChatLinkshellSource {
+                reference: ChatSourceValue::received(ChatLinkshellReference {
+                    container: 0,
+                    index: 1,
+                }),
+                item: ChatSourceValue::received(ChatLinkshellItem {
+                    item_number: 513,
+                    name: None,
+                    metadata: ChatItemMetadata::Received([0; 24]),
+                }),
+            }),
+            linkshell_bypass: ChatSourceValue::initialized(0),
+            unity_affiliation: ChatSourceValue::received(2),
+            unity_ready: ChatSourceValue::received(true),
+        };
+        {
+            let mut scene = app.world_mut().resource_mut::<kuluu_render::SceneState>();
+            scene.snapshot.self_char_id = Some(7);
+            scene.snapshot.zone_id = Some(231);
+            scene.snapshot.zone_generation = 3;
+            scene.snapshot.self_chat_sources = Some(source.clone());
+        }
+        app.update();
+        let response = receiver.try_recv().unwrap();
+        assert_eq!(response["status"], "ok");
+        assert_eq!(response["source"], "published_scene_snapshot");
+        assert_eq!(
+            response["protocol_version"],
+            kuluu_snapshot::PROTOCOL_VERSION
+        );
+        assert_eq!(response["self_char_id"], 7);
+        assert_eq!(response["zone_id"], 231);
+        assert_eq!(response["zone_generation"], 3);
+        assert_eq!(
+            response["self_chat_sources"],
+            serde_json::to_value(&source).unwrap()
+        );
+        assert_eq!(
+            app.world()
+                .resource::<kuluu_render::SceneState>()
+                .snapshot
+                .self_chat_sources,
+            Some(source)
+        );
+        assert!(app.world().resource::<Messages<KeyboardInput>>().is_empty());
+        assert!(app
+            .world()
+            .resource::<KeyDriveQueue>()
+            .0
+            .lock()
+            .unwrap()
+            .is_empty());
+    }
+
+    #[test]
+    fn chat_query_distinguishes_missing_scene_from_missing_source() {
+        for present in [false, true] {
+            let (reply, mut receiver) = tokio::sync::oneshot::channel();
+            let mut app = query_app(vec![KeyMsg::ReadChatSources(reply)]);
+            if present {
+                app.init_resource::<kuluu_render::SceneState>();
+            }
+            app.update();
+            let response = receiver.try_recv().unwrap();
+            assert_eq!(response.as_object().unwrap().len(), 8);
+            assert_eq!(response["query"], "chat_sources");
+            assert_eq!(
+                response["status"],
+                if present {
+                    "source_unavailable"
+                } else {
+                    "scene_unavailable"
+                }
+            );
+            assert_eq!(
+                response["source"],
+                if present {
+                    serde_json::json!("published_scene_snapshot")
+                } else {
+                    serde_json::Value::Null
+                }
+            );
+            assert!(response["self_char_id"].is_null());
+            assert!(response["zone_id"].is_null());
+            assert_eq!(
+                response["zone_generation"],
+                if present {
+                    serde_json::json!(0)
+                } else {
+                    serde_json::Value::Null
+                }
+            );
+            assert!(response["self_chat_sources"].is_null());
+        }
+    }
+
+    #[test]
+    fn chat_query_keeps_fifo_when_window_or_typed_input_is_pending() {
+        let (reply, mut receiver) = tokio::sync::oneshot::channel();
+        let mut app = query_app(vec![
+            KeyMsg::Press("enter".into()),
+            KeyMsg::ReadChatSources(reply),
+        ]);
+        app.update();
+        assert!(matches!(
+            receiver.try_recv(),
+            Err(tokio::sync::oneshot::error::TryRecvError::Empty)
+        ));
+        assert_eq!(
+            app.world()
+                .resource::<KeyDriveQueue>()
+                .0
+                .lock()
+                .unwrap()
+                .len(),
+            2
+        );
+        app.world_mut().spawn(PrimaryWindow);
+        app.update();
+        assert_eq!(receiver.try_recv().unwrap()["status"], "scene_unavailable");
+        assert_eq!(app.world().resource::<Messages<KeyboardInput>>().len(), 1);
+
+        let (reply, mut receiver) = tokio::sync::oneshot::channel();
+        let mut app = query_app(vec![
+            KeyMsg::Type("ab".into()),
+            KeyMsg::ReadChatSources(reply),
+        ]);
+        app.world_mut().spawn(PrimaryWindow);
+        for _ in 0..2 {
+            app.update();
+            assert!(matches!(
+                receiver.try_recv(),
+                Err(tokio::sync::oneshot::error::TryRecvError::Empty)
+            ));
+        }
+        app.update();
+        assert_eq!(receiver.try_recv().unwrap()["status"], "scene_unavailable");
+    }
+
+    #[tokio::test]
+    async fn chat_query_wait_is_bounded_without_a_running_app() {
+        let queue = Arc::new(Mutex::new(Vec::new()));
+        let response = queued_chat_sources_response(&queue, std::time::Duration::ZERO).await;
+        assert_eq!(response["status"], "timeout");
+        assert!(response["source"].is_null());
+        assert!(response["self_chat_sources"].is_null());
+        let mut queued = queue.lock().unwrap();
+        let KeyMsg::ReadChatSources(reply) = queued.pop().unwrap() else {
+            panic!("queued read request")
+        };
+        assert!(reply.is_closed());
+    }
 
     #[test]
     fn resize_requires_a_single_bounded_integer_pair() {
