@@ -46,7 +46,15 @@ pub fn decrypt_in_place(data: &mut [u8]) -> Result<()> {
     }
 
     if data[6] == BLOCK_SWAP_MARKER && data[7] == BLOCK_SWAP_MARKER {
-        let len = data.len();
+        // The swap halves span the 24-bit length the MMB declares, not the container chunk, which
+        // pads the MMB to a 16-byte boundary. Sizing them from the padded chunk shifts the second
+        // half by 8 bytes whenever the padding crosses a 16-byte step.
+        let declared = u32::from_le_bytes([data[0], data[1], data[2], 0]) as usize;
+        let len = if (8..=data.len()).contains(&declared) {
+            declared
+        } else {
+            data.len()
+        };
         let mut key1: i32 = (data[5] ^ KEY_INDEX_XOR) as i32;
         let mut key2: i32 = keys::KEY_TABLE_2[key1 as usize] as i32;
 
@@ -1267,6 +1275,28 @@ mod tests {
                 .all(|t| t[0] != t[1] && t[1] != t[2] && t[0] != t[2]));
         }
         assert_eq!(&models[0].indices[..6], &[0, 1, 2, 2, 1, 3]);
+    }
+
+    #[test]
+    fn real_dat_padded_block_swapped_sun_dome_decodes() {
+        const BIBIKI_BAY_FILE: u32 = 104;
+        const DECLARED_LEN: usize = 4004;
+        let Some(root) = crate::archive::open_test_install() else {
+            return;
+        };
+        let location = root.resolve(BIBIKI_BAY_FILE).unwrap();
+        let bytes = std::fs::read(location.path_under(&root)).unwrap();
+        let chunk = crate::chunk::walk(&bytes)
+            .filter_map(|c| c.ok())
+            .find(|c| c.kind == crate::kind::ChunkKind::Mmb as u8 && c.name == *b"suns")
+            .unwrap();
+        assert_eq!(chunk.data[6..8], [BLOCK_SWAP_MARKER, BLOCK_SWAP_MARKER]);
+        let declared = u32::from_le_bytes([chunk.data[0], chunk.data[1], chunk.data[2], 0]);
+        assert_eq!(declared as usize, DECLARED_LEN);
+        assert!(chunk.data.len() > DECLARED_LEN);
+        let bytes = decrypt(chunk.data).unwrap();
+        assert_eq!(&bytes[16..25], b"sunsphere");
+        assert!(!parse_models(&bytes).is_empty());
     }
 
     #[test]
