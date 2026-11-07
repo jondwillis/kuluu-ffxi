@@ -220,6 +220,13 @@ impl Plugin for DatOverlayPlugin {
             .init_resource::<crate::dat_mzb::ZoneWaterMaterial>()
             .init_resource::<crate::ffxi_actor_render::ActorLoadInFlight>()
             .init_resource::<crate::ffxi_actor_render::ActorDatRoot>()
+            .init_resource::<crate::camera::SelfBodyFade>()
+            .add_systems(
+                Update,
+                crate::ffxi_actor_render::apply_self_body_fade
+                    .after(crate::camera::self_body_fade_system)
+                    .after(crate::ffxi_actor_render::poll_load_actor_tasks),
+            )
             .add_systems(
                 Update,
                 (

@@ -78,9 +78,6 @@ const FIRST_PERSON_ENTRY_KEEP: f32 = 0.875;
 /// An entering eye this close to the first-person eye lands on it. Fit to the reference's entry,
 /// which lands 0.78 seconds after the switch.
 const FIRST_PERSON_ENTRY_DONE: f32 = 0.01;
-/// The body stays drawn until the entering eye comes this close to the first-person eye. The
-/// reference fades it out instead.
-const FIRST_PERSON_BODY_HIDE: f32 = 1.0;
 const FIRST_PERSON_TICKS_PER_SEC: f32 = 60.0;
 
 /// A first-person entry still easing in from the previous view. The eye and its look point each
@@ -96,13 +93,27 @@ pub enum FirstPersonEntry {
     Done,
 }
 
-impl FirstPersonEntry {
-    /// Whether the self body still renders: it stays until the eye is close to the head.
-    pub fn shows_body(&self) -> bool {
-        match *self {
-            Self::Pending => true,
-            Self::Easing { gap, .. } => gap >= FIRST_PERSON_BODY_HIDE,
-            Self::Done => false,
+/// The share of full opacity the self body fade moves per 30 Hz frame.
+const SELF_BODY_FADE_STEP: f32 = 1.0 / 16.0;
+const SELF_BODY_FADE_FRAMES_PER_SEC: f32 = 30.0;
+
+/// The self body's opacity across camera switches. The body fades out as first person starts and
+/// fades back in as it ends. Each fade holds on the switch frame, then moves
+/// [`SELF_BODY_FADE_STEP`] per 30 Hz frame. The fade out takes one extra step on its first frame,
+/// so it ends 15 frames after the switch and the fade in ends after 16.
+#[derive(Resource, Debug, Clone, Copy, PartialEq)]
+pub struct SelfBodyFade {
+    pub opacity: f32,
+    mode: Option<CameraMode>,
+    extra_step: bool,
+}
+
+impl Default for SelfBodyFade {
+    fn default() -> Self {
+        Self {
+            opacity: 1.0,
+            mode: None,
+            extra_step: false,
         }
     }
 }
@@ -888,14 +899,45 @@ pub fn firstperson_camera_system(
     cam_t.rotation = pose.rotation;
 }
 
-pub fn self_visibility_for_camera_mode_system(
+pub fn self_body_fade_system(
+    time: Res<Time>,
     mode: Res<CameraMode>,
-    entry: Res<FirstPersonEntry>,
+    mut fade: ResMut<SelfBodyFade>,
+) {
+    let target = match *mode {
+        CameraMode::FirstPerson => 0.0,
+        CameraMode::Chase => 1.0,
+    };
+    if fade.mode != Some(*mode) {
+        // The first frame starts settled; later switches hold for their switch frame.
+        if fade.mode.is_none() {
+            fade.opacity = target;
+        }
+        fade.extra_step = fade.mode.is_some() && *mode == CameraMode::FirstPerson;
+        fade.mode = Some(*mode);
+        return;
+    }
+    let mut step = time.delta_secs() * SELF_BODY_FADE_FRAMES_PER_SEC * SELF_BODY_FADE_STEP;
+    if std::mem::take(&mut fade.extra_step) {
+        step += SELF_BODY_FADE_STEP;
+    }
+    let opacity = fade.opacity;
+    fade.opacity = if target > opacity {
+        (opacity + step).min(target)
+    } else {
+        (opacity - step).max(target)
+    };
+}
+
+/// Hides the self body once its fade reaches zero.
+pub fn self_visibility_for_camera_mode_system(
+    fade: Res<SelfBodyFade>,
     mut q_self: Query<&mut Visibility, With<IsSelf>>,
 ) {
-    let want = match *mode {
-        CameraMode::FirstPerson if !entry.shows_body() => Visibility::Hidden,
-        _ => Visibility::Inherited,
+    let want = if fade.opacity <= 0.0 {
+        Visibility::Hidden
+    } else {
+        Visibility::Inherited
     };
     for mut vis in q_self.iter_mut() {
         if *vis != want {
@@ -1075,11 +1117,13 @@ mod tests {
             .init_resource::<CameraStepSmoothing>()
             .init_resource::<Time>()
             .init_resource::<FirstPersonEntry>()
+            .init_resource::<SelfBodyFade>()
             .init_resource::<crate::cutscene::CutsceneMode>()
             .add_systems(
                 Update,
                 (
                     firstperson_camera_system,
+                    self_body_fade_system,
                     self_visibility_for_camera_mode_system,
                 )
                     .chain(),
@@ -1125,7 +1169,6 @@ mod tests {
         let start = -facing * channel(&rows[0], "offset") + Vec3::Y * channel(&rows[0], "height");
         let camera = Transform::from_translation(start).looking_at(Vec3::Y * anchor_rise, Vec3::Y);
         let (mut app, body, cam) = entry_app(anchor_rise, channel(last, "height"), camera);
-        let fp_eye = -facing * 0.5 + Vec3::Y * channel(last, "height");
         step_frame(&mut app, 1.0 / 30.0);
         *app.world_mut().resource_mut::<CameraMode>() = CameraMode::FirstPerson;
 
@@ -1142,17 +1185,53 @@ mod tests {
                 t.translation.y
             );
             let shown = *app.world().get::<Visibility>(body).unwrap() == Visibility::Inherited;
-            let gap = t.translation.distance(fp_eye);
-            assert_eq!(
-                shown,
-                frame == 0 || gap >= FIRST_PERSON_BODY_HIDE,
-                "frame {frame}"
-            );
+            assert_eq!(shown, frame < 15, "frame {frame}");
         }
         assert_eq!(
             *app.world().resource::<FirstPersonEntry>(),
             FirstPersonEntry::Done
         );
+    }
+
+    #[test]
+    fn self_body_fades_out_and_in_on_the_reference_curve() {
+        let mut app = App::new();
+        app.insert_resource(CameraMode::Chase)
+            .init_resource::<Time>()
+            .init_resource::<SelfBodyFade>()
+            .add_systems(Update, self_body_fade_system);
+        let curve = |app: &mut App, mode: CameraMode| {
+            *app.world_mut().resource_mut::<CameraMode>() = mode;
+            (0..18)
+                .map(|_| {
+                    step_frame(app, 1.0 / 30.0);
+                    app.world().resource::<SelfBodyFade>().opacity
+                })
+                .collect::<Vec<f32>>()
+        };
+        step_frame(&mut app, 1.0 / 30.0);
+        assert_eq!(app.world().resource::<SelfBodyFade>().opacity, 1.0);
+
+        let out = curve(&mut app, CameraMode::FirstPerson);
+        let back = curve(&mut app, CameraMode::Chase);
+        for frame in 0..18 {
+            let sixteenths = |n: usize| n.min(16) as f32 / 16.0;
+            let want_out = if frame == 0 {
+                1.0
+            } else {
+                1.0 - sixteenths(frame + 1)
+            };
+            assert!(
+                (out[frame] - want_out).abs() < 1e-5,
+                "out {frame}: {}",
+                out[frame]
+            );
+            assert!(
+                (back[frame] - sixteenths(frame)).abs() < 1e-5,
+                "in {frame}: {}",
+                back[frame]
+            );
+        }
     }
 
     #[test]

@@ -5543,6 +5543,132 @@ pub fn tick_cutscene_transpar(
     }
 }
 
+/// Draws the self body at the camera's [`crate::camera::SelfBodyFade`] opacity. Its parts blend
+/// while the fade is partial and return to the alpha-tested materials once it is opaque.
+pub fn apply_self_body_fade(
+    fade: Res<crate::camera::SelfBodyFade>,
+    mut applied: Local<Option<f32>>,
+    q_self: Query<&FfxiRenderRoot, With<crate::components::IsSelf>>,
+    q_children: Query<&Children>,
+    mut q_parts: Query<
+        (&FfxiInstanceSlot, &mut MeshMaterial3d<FfxiSkinnedMaterial>),
+        With<FfxiActorMeshChild>,
+    >,
+    mut registry: ResMut<FfxiSkinRegistry>,
+    mut material_cache: ResMut<FfxiSkinnedMaterialCache>,
+    mut materials: ResMut<Assets<FfxiSkinnedMaterial>>,
+) {
+    let opacity = fade.opacity;
+    // Opaque parts already match their spawn state, so only the frame that ends a fade writes.
+    if opacity >= 1.0 && applied.is_none_or(|last| last >= 1.0) {
+        *applied = Some(opacity);
+        return;
+    }
+    *applied = Some(opacity);
+    let fading = opacity < 1.0;
+    for root in &q_self {
+        let Ok(children) = q_children.get(root.0) else {
+            continue;
+        };
+        for &child in children {
+            let Ok((slot, mut material)) = q_parts.get_mut(child) else {
+                continue;
+            };
+            registry.set_instance_opacity(slot.0, opacity);
+            let Some(current) = materials.get(&material.0) else {
+                continue;
+            };
+            if current.fading != fading {
+                let texture = current.base_color_texture.clone();
+                material.0 = material_cache.get_for_phase(texture, fading, &mut materials);
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod self_body_fade_tests {
+    use super::*;
+    use bevy::asset::{AssetApp, AssetPlugin};
+
+    #[test]
+    fn a_partial_fade_blends_the_self_body_and_an_opaque_one_restores_it() {
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, AssetPlugin::default()))
+            .init_asset::<FfxiSkinnedMaterial>()
+            .init_resource::<FfxiSkinRegistry>()
+            .init_resource::<FfxiSkinnedMaterialCache>()
+            .init_resource::<crate::camera::SelfBodyFade>()
+            .add_systems(Update, apply_self_body_fade);
+        let world = app.world_mut();
+        let opaque = world.resource_scope(|world, mut cache: Mut<FfxiSkinnedMaterialCache>| {
+            cache.get_or_create(
+                None,
+                &mut world.resource_mut::<Assets<FfxiSkinnedMaterial>>(),
+            )
+        });
+        let part = |world: &mut World, root: Entity| {
+            let slot = world
+                .resource_mut::<FfxiSkinRegistry>()
+                .alloc_instance(FfxiInstance {
+                    opacity: 1.0,
+                    ..Default::default()
+                });
+            let entity = world
+                .spawn((
+                    FfxiInstanceSlot(slot),
+                    MeshMaterial3d(opaque.clone()),
+                    FfxiActorMeshChild,
+                    ChildOf(root),
+                ))
+                .id();
+            (slot, entity)
+        };
+        let self_root = world.spawn_empty().id();
+        let other_root = world.spawn_empty().id();
+        world.spawn((crate::components::IsSelf, FfxiRenderRoot(self_root)));
+        world.spawn(FfxiRenderRoot(other_root));
+        let (self_slot, self_part) = part(world, self_root);
+        let (other_slot, other_part) = part(world, other_root);
+        let state = |app: &App, slot: u32, entity: Entity| {
+            let world = app.world();
+            let handle = &world
+                .get::<MeshMaterial3d<FfxiSkinnedMaterial>>(entity)
+                .unwrap()
+                .0;
+            let fading = world
+                .resource::<Assets<FfxiSkinnedMaterial>>()
+                .get(handle)
+                .unwrap()
+                .fading;
+            (
+                world.resource::<FfxiSkinRegistry>().instance_opacity(slot),
+                fading,
+            )
+        };
+
+        app.world_mut()
+            .resource_mut::<crate::camera::SelfBodyFade>()
+            .opacity = 0.5;
+        app.update();
+        assert_eq!(state(&app, self_slot, self_part), (0.5, true));
+        assert_eq!(state(&app, other_slot, other_part), (1.0, false));
+
+        app.world_mut()
+            .resource_mut::<crate::camera::SelfBodyFade>()
+            .opacity = 1.0;
+        app.update();
+        assert_eq!(state(&app, self_slot, self_part), (1.0, false));
+        assert_eq!(
+            app.world()
+                .get::<MeshMaterial3d<FfxiSkinnedMaterial>>(self_part)
+                .unwrap()
+                .0,
+            opaque
+        );
+    }
+}
+
 // Presentation tuning for the optional enhanced reveal; baseline arrival is opaque.
 const MORPH_DURATION: f32 = 32.0 / 60.0;
 
