@@ -1,0 +1,1714 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.45",
+  "status": "Source contract ready for root review. No production or native acceptance.",
+  "scope": "Options texture, full UVs, sampling and procedural body reconstruction. The same source/log comparison also corrects category-body corner reconstruction.",
+  "identity": {
+    "game_version": "30261006_0",
+    "DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "retained_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "reference_pin": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "settings": "Retained October stock captures identify baseline36, original fonts, empty overrides, control adapter and1280x720. Each source trial retains its own identity files."
+  },
+  "reused_specs": {
+    "docs/catalogue-caption-composition-observations.json": "e2860232f9f3025c90843d907950f0810ad76b5089e7d7f0ec75f714041b31b6",
+    "docs/catalogue-body-sampler.json": "566e586505786bdc9e868f8a302af9bedb9ae27c1a9c232d9b2c605ff44ad3b5",
+    "docs/catalogue-body-prepared-verification.json": "c4909cdcaafd39748b5869e138b937e6db121d215fa59c119c310cc17ea4f833",
+    "docs/catalogue-live-theme-observation.json": "f54c29bdd2e5c66af0d4d38ee3cc4cfe96c0a01ff4422f5ebb181ea7b7e0c9d3"
+  },
+  "texture_contract": {
+    "name": "menu    newtex",
+    "lookup": "Resolve in the explicitly selected active window-theme resource. The theme loader requests file14 plus the selected index.",
+    "shared_source": "Category and Options procedural bodies use the same selected theme bank and global texture manager. Options does not own another newtex texture.",
+    "source_size": [
+      128,
+      128
+    ],
+    "format": "DXT1",
+    "full_texture": "Retain the complete128x128 texture. Do not crop or stretch a112x42/58 replacement image.",
+    "old_options_active_theme": "unknown",
+    "positive_category_theme_scope": "The later live category trial identifies index0/file14 for its own session. It does not identify older Options captures.",
+    "missing_context": "Missing or unqualified selected-theme identity leaves the procedural body unavailable. Never select file14 merely because startup can request zero."
+  },
+  "nominal_body_rectangles": [
+    {
+      "group": "menu    windowps",
+      "frame": 462,
+      "size": [
+        112,
+        58
+      ],
+      "uv_extent": [
+        0.875,
+        0.453125
+      ]
+    },
+    {
+      "group": "menu    windowps",
+      "frame": 463,
+      "size": [
+        112,
+        42
+      ],
+      "uv_extent": [
+        0.875,
+        0.328125
+      ]
+    },
+    {
+      "group": "menu    comwin",
+      "frame": 5,
+      "size": [
+        112,
+        106
+      ],
+      "uv_extent": [
+        0.875,
+        0.828125
+      ]
+    },
+    {
+      "group": "menu    comwin",
+      "frame": 7,
+      "size": [
+        112,
+        138
+      ],
+      "uv_extent": [
+        0.875,
+        1.078125
+      ]
+    }
+  ],
+  "uv_contract": "Use source offset[0,0] and extent[W/128,H/128] over the complete texture. Preserve endpoints, including category V138/128.",
+  "sampling": {
+    "stage": 0,
+    "u": "Repeat",
+    "v": "Repeat",
+    "magnification": "Nearest",
+    "minification": "Linear",
+    "basis": "Actual Options draws report point magnification/linear minification. Their stacks reach the same source-qualified wrapper that wraps both axes before dispatch.",
+    "restore": "The original wrapper restores Clamp U/V after dispatch. That does not change the sampling used during the body draw.",
+    "limits": "Mip behavior and arbitrary viewport/filter settings remain unqualified."
+  },
+  "procedural_reconstruction": {
+    "geometry_owner": "The body window owns requested dimensions and placement. Nominal descriptor geometry supplies W/H; this task adds no placement, animation or viewport policy.",
+    "texture_and_palette_owner": "The selected theme supplies menu win00 template0 or9, component0. Preserve its complete texture reference, four source corners and material selectors.",
+    "preserve_from_comwin_windowps": "Keep the nominal body rectangle and other authored components, including shadows, headings, hints and glyphs. Preserve their order and existing separate modulation.",
+    "replace_body0_draw_inputs": "The procedural fill uses the chosen theme template material and corners instead of the authored body0 corners. This applies to all four listed body frames.",
+    "geometry_and_uv_reconstruction": "Use the requested W/H rectangle. Texture UVs use W/128,H/128; template corner endpoints span the complete requested rectangle.",
+    "gradient_limit": "Do not crop the template gradient at H/128. The retained body bottom carries the template bottom corner even when H is42 or58.",
+    "loader": "Start from raw component corner bytes and apply the accepted corner loader once. Captured packed ARGB words are validation outputs, not raw inputs.",
+    "channel_order": "UI quad component colors here are serialized R,G,B,A bytes. This is distinct from BGRA texture storage and packed D3D ARGB words.",
+    "positive_conversion": [
+      {
+        "raw_rgba": [
+          48,
+          48,
+          64,
+          64
+        ],
+        "loaded_rgba": [
+          49,
+          49,
+          65,
+          97
+        ],
+        "emitted_packed_argb": "61313141"
+      },
+      {
+        "raw_rgba": [
+          96,
+          96,
+          127,
+          127
+        ],
+        "loaded_rgba": [
+          97,
+          97,
+          128,
+          192
+        ],
+        "emitted_packed_argb": "c0616180"
+      }
+    ],
+    "authored_body0_comparison": {
+      "raw_rgba": [
+        [
+          127,
+          127,
+          127,
+          127
+        ],
+        [
+          127,
+          127,
+          127,
+          127
+        ],
+        [
+          64,
+          64,
+          64,
+          64
+        ],
+        [
+          64,
+          64,
+          64,
+          64
+        ]
+      ],
+      "loaded_rgba": [
+        [
+          128,
+          128,
+          128,
+          192
+        ],
+        [
+          128,
+          128,
+          128,
+          192
+        ],
+        [
+          65,
+          65,
+          65,
+          97
+        ],
+        [
+          65,
+          65,
+          65,
+          97
+        ]
+      ],
+      "finding": "These corners differ from every retained procedural body draw. Preserving body0 corners alone does not reproduce the captured window fill.",
+      "correction": "Earlier research shorthand called these corners uniform white. The full audit shows a white-to-gray gradient; this document records the corrected values."
+    },
+    "runtime_modulation": "The body owner supplies per-draw modulation, including fade alpha. Preserve this separately; the retained settled corners match the loaded template directly.",
+    "single_owner": "Prepare both style variants explicitly when required. A category9 body and an unfocused Options0 body can coexist; no global default style is implied."
+  },
+  "style_selector": {
+    "templates": {
+      "standard": 0,
+      "highlighted": 9
+    },
+    "source_predicate": {
+      "first": "Force-standard decision true selects0. It takes precedence over the other inputs.",
+      "second": "Otherwise force-highlight decision true selects9.",
+      "third": "Otherwise compare this window identity with the preferred window reference, or fallback reference when preferred is absent. Equal selects9; unequal selects0."
+    },
+    "semantic_boundary": "These are functional names for the original decisions. They are not newly inferred Config labels or a universal native input-focus policy.",
+    "observed_histories": "Active Magic/Ability categories use9. Options beside a focused Magic/Ability list use0. Focused Ability Options use9.",
+    "unknown_native_mapping": "Native publication of the override decisions and preferred/fallback window references remains unqualified. Do not silently derive them from a generic cursor highlight.",
+    "typed_gate": "Require an explicitly qualified Standard/Highlighted body-style input. Missing style context remains typed unavailable, rather than defaulting to0 or9.",
+    "magic_focused_options": "The shared original predicate applies, but no retained emitted Magic focused-Options draw was found in this bounded audit."
+  },
+  "theme_templates": [
+    {
+      "theme_index": 0,
+      "file_id": 14,
+      "path": "ROM/0/14.DAT",
+      "sha256": "d0d0f69dd8cedae8799482d13343baaf93a18d11e83c405f1bf95a2280260b96",
+      "format_tag": 161,
+      "format_bytes": "31545844",
+      "texture_size": [
+        128,
+        128
+      ],
+      "templates": [
+        {
+          "frame": 0,
+          "component": 0,
+          "raw_corner_rgba": [
+            [
+              64,
+              64,
+              64,
+              32
+            ],
+            [
+              64,
+              64,
+              64,
+              32
+            ],
+            [
+              127,
+              127,
+              127,
+              96
+            ],
+            [
+              127,
+              127,
+              127,
+              96
+            ]
+          ],
+          "loaded_corner_rgba": [
+            [
+              65,
+              65,
+              65,
+              49
+            ],
+            [
+              65,
+              65,
+              65,
+              49
+            ],
+            [
+              128,
+              128,
+              128,
+              145
+            ],
+            [
+              128,
+              128,
+              128,
+              145
+            ]
+          ],
+          "loaded_argb": [
+            "31414141",
+            "31414141",
+            "91808080",
+            "91808080"
+          ],
+          "serialized_material": [
+            1,
+            0,
+            1,
+            1
+          ],
+          "texture_reference": "MENU    newtex"
+        },
+        {
+          "frame": 9,
+          "component": 0,
+          "raw_corner_rgba": [
+            [
+              48,
+              48,
+              64,
+              64
+            ],
+            [
+              48,
+              48,
+              64,
+              64
+            ],
+            [
+              96,
+              96,
+              127,
+              127
+            ],
+            [
+              96,
+              96,
+              127,
+              127
+            ]
+          ],
+          "loaded_corner_rgba": [
+            [
+              49,
+              49,
+              65,
+              97
+            ],
+            [
+              49,
+              49,
+              65,
+              97
+            ],
+            [
+              97,
+              97,
+              128,
+              192
+            ],
+            [
+              97,
+              97,
+              128,
+              192
+            ]
+          ],
+          "loaded_argb": [
+            "61313141",
+            "61313141",
+            "c0616180",
+            "c0616180"
+          ],
+          "serialized_material": [
+            1,
+            0,
+            1,
+            1
+          ],
+          "texture_reference": "MENU    newtex"
+        }
+      ]
+    },
+    {
+      "theme_index": 1,
+      "file_id": 15,
+      "path": "ROM/0/15.DAT",
+      "sha256": "5bb688a07900b25800fd09898d3cdbb100679d97575be28bea9bd175d3738d9d",
+      "format_tag": 161,
+      "format_bytes": "31545844",
+      "texture_size": [
+        128,
+        128
+      ],
+      "templates": [
+        {
+          "frame": 0,
+          "component": 0,
+          "raw_corner_rgba": [
+            [
+              80,
+              80,
+              88,
+              127
+            ],
+            [
+              80,
+              88,
+              80,
+              127
+            ],
+            [
+              52,
+              48,
+              48,
+              127
+            ],
+            [
+              52,
+              48,
+              48,
+              127
+            ]
+          ],
+          "loaded_corner_rgba": [
+            [
+              81,
+              81,
+              89,
+              192
+            ],
+            [
+              81,
+              89,
+              81,
+              192
+            ],
+            [
+              53,
+              49,
+              49,
+              192
+            ],
+            [
+              53,
+              49,
+              49,
+              192
+            ]
+          ],
+          "loaded_argb": [
+            "c0515159",
+            "c0515951",
+            "c0353131",
+            "c0353131"
+          ],
+          "serialized_material": [
+            0,
+            0,
+            2,
+            1
+          ],
+          "texture_reference": "menu    newtex"
+        },
+        {
+          "frame": 9,
+          "component": 0,
+          "raw_corner_rgba": [
+            [
+              88,
+              88,
+              96,
+              127
+            ],
+            [
+              88,
+              96,
+              88,
+              127
+            ],
+            [
+              56,
+              52,
+              52,
+              127
+            ],
+            [
+              56,
+              52,
+              52,
+              127
+            ]
+          ],
+          "loaded_corner_rgba": [
+            [
+              89,
+              89,
+              97,
+              192
+            ],
+            [
+              89,
+              97,
+              89,
+              192
+            ],
+            [
+              57,
+              53,
+              53,
+              192
+            ],
+            [
+              57,
+              53,
+              53,
+              192
+            ]
+          ],
+          "loaded_argb": [
+            "c0595961",
+            "c0596159",
+            "c0393535",
+            "c0393535"
+          ],
+          "serialized_material": [
+            0,
+            0,
+            2,
+            1
+          ],
+          "texture_reference": "menu    newtex"
+        }
+      ]
+    },
+    {
+      "theme_index": 2,
+      "file_id": 16,
+      "path": "ROM/0/16.DAT",
+      "sha256": "6d88e4f8e6e1006c63e70ca76717d49fde2b154f363e2a417a77b6c023817c7d",
+      "format_tag": 161,
+      "format_bytes": "31545844",
+      "texture_size": [
+        128,
+        128
+      ],
+      "templates": [
+        {
+          "frame": 0,
+          "component": 0,
+          "raw_corner_rgba": [
+            [
+              64,
+              64,
+              64,
+              32
+            ],
+            [
+              64,
+              64,
+              64,
+              32
+            ],
+            [
+              127,
+              127,
+              127,
+              96
+            ],
+            [
+              127,
+              127,
+              127,
+              96
+            ]
+          ],
+          "loaded_corner_rgba": [
+            [
+              65,
+              65,
+              65,
+              49
+            ],
+            [
+              65,
+              65,
+              65,
+              49
+            ],
+            [
+              128,
+              128,
+              128,
+              145
+            ],
+            [
+              128,
+              128,
+              128,
+              145
+            ]
+          ],
+          "loaded_argb": [
+            "31414141",
+            "31414141",
+            "91808080",
+            "91808080"
+          ],
+          "serialized_material": [
+            1,
+            0,
+            1,
+            1
+          ],
+          "texture_reference": "menu    newtex"
+        },
+        {
+          "frame": 9,
+          "component": 0,
+          "raw_corner_rgba": [
+            [
+              48,
+              48,
+              64,
+              64
+            ],
+            [
+              48,
+              48,
+              64,
+              64
+            ],
+            [
+              96,
+              96,
+              127,
+              127
+            ],
+            [
+              96,
+              96,
+              127,
+              127
+            ]
+          ],
+          "loaded_corner_rgba": [
+            [
+              49,
+              49,
+              65,
+              97
+            ],
+            [
+              49,
+              49,
+              65,
+              97
+            ],
+            [
+              97,
+              97,
+              128,
+              192
+            ],
+            [
+              97,
+              97,
+              128,
+              192
+            ]
+          ],
+          "loaded_argb": [
+            "61313141",
+            "61313141",
+            "c0616180",
+            "c0616180"
+          ],
+          "serialized_material": [
+            1,
+            0,
+            1,
+            1
+          ],
+          "texture_reference": "menu    newtex"
+        }
+      ]
+    },
+    {
+      "theme_index": 3,
+      "file_id": 17,
+      "path": "ROM/0/17.DAT",
+      "sha256": "480bf93edc505b5224e9e076fe3ef56755a1c415c8ba1286052a136040bf2906",
+      "format_tag": 161,
+      "format_bytes": "31545844",
+      "texture_size": [
+        128,
+        128
+      ],
+      "templates": [
+        {
+          "frame": 0,
+          "component": 0,
+          "raw_corner_rgba": [
+            [
+              127,
+              127,
+              127,
+              127
+            ],
+            [
+              127,
+              127,
+              127,
+              127
+            ],
+            [
+              64,
+              64,
+              64,
+              127
+            ],
+            [
+              64,
+              64,
+              64,
+              127
+            ]
+          ],
+          "loaded_corner_rgba": [
+            [
+              128,
+              128,
+              128,
+              192
+            ],
+            [
+              128,
+              128,
+              128,
+              192
+            ],
+            [
+              65,
+              65,
+              65,
+              192
+            ],
+            [
+              65,
+              65,
+              65,
+              192
+            ]
+          ],
+          "loaded_argb": [
+            "c0808080",
+            "c0808080",
+            "c0414141",
+            "c0414141"
+          ],
+          "serialized_material": [
+            0,
+            0,
+            2,
+            1
+          ],
+          "texture_reference": "menu    newtex"
+        },
+        {
+          "frame": 9,
+          "component": 0,
+          "raw_corner_rgba": [
+            [
+              96,
+              127,
+              127,
+              127
+            ],
+            [
+              96,
+              127,
+              127,
+              127
+            ],
+            [
+              48,
+              64,
+              64,
+              127
+            ],
+            [
+              48,
+              64,
+              64,
+              127
+            ]
+          ],
+          "loaded_corner_rgba": [
+            [
+              97,
+              128,
+              128,
+              192
+            ],
+            [
+              97,
+              128,
+              128,
+              192
+            ],
+            [
+              49,
+              65,
+              65,
+              192
+            ],
+            [
+              49,
+              65,
+              65,
+              192
+            ]
+          ],
+          "loaded_argb": [
+            "c0618080",
+            "c0618080",
+            "c0314141",
+            "c0314141"
+          ],
+          "serialized_material": [
+            0,
+            0,
+            2,
+            1
+          ],
+          "texture_reference": "menu    newtex"
+        }
+      ]
+    },
+    {
+      "theme_index": 4,
+      "file_id": 18,
+      "path": "ROM/0/18.DAT",
+      "sha256": "89b66dcaaba5e62498c7a677b3c33c97dca5d661d4419bf84f31a373700a12b9",
+      "format_tag": 161,
+      "format_bytes": "31545844",
+      "texture_size": [
+        128,
+        128
+      ],
+      "templates": [
+        {
+          "frame": 0,
+          "component": 0,
+          "raw_corner_rgba": [
+            [
+              48,
+              48,
+              48,
+              32
+            ],
+            [
+              48,
+              48,
+              48,
+              32
+            ],
+            [
+              96,
+              96,
+              96,
+              64
+            ],
+            [
+              96,
+              96,
+              96,
+              64
+            ]
+          ],
+          "loaded_corner_rgba": [
+            [
+              49,
+              49,
+              49,
+              49
+            ],
+            [
+              49,
+              49,
+              49,
+              49
+            ],
+            [
+              97,
+              97,
+              97,
+              97
+            ],
+            [
+              97,
+              97,
+              97,
+              97
+            ]
+          ],
+          "loaded_argb": [
+            "31313131",
+            "31313131",
+            "61616161",
+            "61616161"
+          ],
+          "serialized_material": [
+            1,
+            0,
+            1,
+            1
+          ],
+          "texture_reference": "menu    newtex"
+        },
+        {
+          "frame": 9,
+          "component": 0,
+          "raw_corner_rgba": [
+            [
+              48,
+              48,
+              64,
+              64
+            ],
+            [
+              48,
+              48,
+              64,
+              64
+            ],
+            [
+              96,
+              96,
+              127,
+              96
+            ],
+            [
+              96,
+              96,
+              127,
+              96
+            ]
+          ],
+          "loaded_corner_rgba": [
+            [
+              49,
+              49,
+              65,
+              97
+            ],
+            [
+              49,
+              49,
+              65,
+              97
+            ],
+            [
+              97,
+              97,
+              128,
+              145
+            ],
+            [
+              97,
+              97,
+              128,
+              145
+            ]
+          ],
+          "loaded_argb": [
+            "61313141",
+            "61313141",
+            "91616180",
+            "91616180"
+          ],
+          "serialized_material": [
+            1,
+            0,
+            1,
+            1
+          ],
+          "texture_reference": "menu    newtex"
+        }
+      ]
+    },
+    {
+      "theme_index": 5,
+      "file_id": 19,
+      "path": "ROM/0/19.DAT",
+      "sha256": "3a81a1973d802055303f9f42d5e2bb4a78a136e7ece453f3be3bfa0b691b3e03",
+      "format_tag": 161,
+      "format_bytes": "31545844",
+      "texture_size": [
+        128,
+        128
+      ],
+      "templates": [
+        {
+          "frame": 0,
+          "component": 0,
+          "raw_corner_rgba": [
+            [
+              96,
+              96,
+              80,
+              127
+            ],
+            [
+              96,
+              96,
+              80,
+              127
+            ],
+            [
+              64,
+              64,
+              48,
+              127
+            ],
+            [
+              64,
+              64,
+              48,
+              127
+            ]
+          ],
+          "loaded_corner_rgba": [
+            [
+              97,
+              97,
+              81,
+              192
+            ],
+            [
+              97,
+              97,
+              81,
+              192
+            ],
+            [
+              65,
+              65,
+              49,
+              192
+            ],
+            [
+              65,
+              65,
+              49,
+              192
+            ]
+          ],
+          "loaded_argb": [
+            "c0616151",
+            "c0616151",
+            "c0414131",
+            "c0414131"
+          ],
+          "serialized_material": [
+            0,
+            0,
+            2,
+            1
+          ],
+          "texture_reference": "menu    newtex"
+        },
+        {
+          "frame": 9,
+          "component": 0,
+          "raw_corner_rgba": [
+            [
+              96,
+              127,
+              96,
+              127
+            ],
+            [
+              96,
+              127,
+              96,
+              127
+            ],
+            [
+              64,
+              64,
+              64,
+              127
+            ],
+            [
+              64,
+              64,
+              64,
+              127
+            ]
+          ],
+          "loaded_corner_rgba": [
+            [
+              97,
+              128,
+              97,
+              192
+            ],
+            [
+              97,
+              128,
+              97,
+              192
+            ],
+            [
+              65,
+              65,
+              65,
+              192
+            ],
+            [
+              65,
+              65,
+              65,
+              192
+            ]
+          ],
+          "loaded_argb": [
+            "c0618061",
+            "c0618061",
+            "c0414141",
+            "c0414141"
+          ],
+          "serialized_material": [
+            0,
+            0,
+            2,
+            1
+          ],
+          "texture_reference": "menu    newtex"
+        }
+      ]
+    },
+    {
+      "theme_index": 6,
+      "file_id": 20,
+      "path": "ROM/0/20.DAT",
+      "sha256": "5d83d4a0fe45dced950744bcfd5ea520a8997546e163de48ca237d3a708e03cc",
+      "format_tag": 161,
+      "format_bytes": "31545844",
+      "texture_size": [
+        128,
+        128
+      ],
+      "templates": [
+        {
+          "frame": 0,
+          "component": 0,
+          "raw_corner_rgba": [
+            [
+              64,
+              64,
+              64,
+              96
+            ],
+            [
+              64,
+              64,
+              64,
+              96
+            ],
+            [
+              64,
+              64,
+              64,
+              112
+            ],
+            [
+              64,
+              64,
+              64,
+              112
+            ]
+          ],
+          "loaded_corner_rgba": [
+            [
+              65,
+              65,
+              65,
+              145
+            ],
+            [
+              65,
+              65,
+              65,
+              145
+            ],
+            [
+              65,
+              65,
+              65,
+              169
+            ],
+            [
+              65,
+              65,
+              65,
+              169
+            ]
+          ],
+          "loaded_argb": [
+            "91414141",
+            "91414141",
+            "a9414141",
+            "a9414141"
+          ],
+          "serialized_material": [
+            1,
+            0,
+            1,
+            1
+          ],
+          "texture_reference": "menu    newtex"
+        },
+        {
+          "frame": 9,
+          "component": 0,
+          "raw_corner_rgba": [
+            [
+              80,
+              64,
+              64,
+              96
+            ],
+            [
+              80,
+              64,
+              64,
+              96
+            ],
+            [
+              80,
+              64,
+              64,
+              127
+            ],
+            [
+              80,
+              64,
+              64,
+              127
+            ]
+          ],
+          "loaded_corner_rgba": [
+            [
+              81,
+              65,
+              65,
+              145
+            ],
+            [
+              81,
+              65,
+              65,
+              145
+            ],
+            [
+              81,
+              65,
+              65,
+              192
+            ],
+            [
+              81,
+              65,
+              65,
+              192
+            ]
+          ],
+          "loaded_argb": [
+            "91514141",
+            "91514141",
+            "c0514141",
+            "c0514141"
+          ],
+          "serialized_material": [
+            1,
+            0,
+            1,
+            1
+          ],
+          "texture_reference": "menu    newtex"
+        }
+      ]
+    },
+    {
+      "theme_index": 7,
+      "file_id": 21,
+      "path": "ROM/0/21.DAT",
+      "sha256": "880a27a35415042254e42b7df646627fffb077f5c1985cd8fb73ce7feb29b564",
+      "format_tag": 161,
+      "format_bytes": "31545844",
+      "texture_size": [
+        128,
+        128
+      ],
+      "templates": [
+        {
+          "frame": 0,
+          "component": 0,
+          "raw_corner_rgba": [
+            [
+              64,
+              64,
+              64,
+              32
+            ],
+            [
+              64,
+              64,
+              64,
+              32
+            ],
+            [
+              127,
+              127,
+              127,
+              96
+            ],
+            [
+              127,
+              127,
+              127,
+              96
+            ]
+          ],
+          "loaded_corner_rgba": [
+            [
+              65,
+              65,
+              65,
+              49
+            ],
+            [
+              65,
+              65,
+              65,
+              49
+            ],
+            [
+              128,
+              128,
+              128,
+              145
+            ],
+            [
+              128,
+              128,
+              128,
+              145
+            ]
+          ],
+          "loaded_argb": [
+            "31414141",
+            "31414141",
+            "91808080",
+            "91808080"
+          ],
+          "serialized_material": [
+            1,
+            0,
+            1,
+            1
+          ],
+          "texture_reference": "menu    newtex"
+        },
+        {
+          "frame": 9,
+          "component": 0,
+          "raw_corner_rgba": [
+            [
+              48,
+              48,
+              64,
+              64
+            ],
+            [
+              48,
+              48,
+              64,
+              64
+            ],
+            [
+              96,
+              96,
+              127,
+              127
+            ],
+            [
+              96,
+              96,
+              127,
+              127
+            ]
+          ],
+          "loaded_corner_rgba": [
+            [
+              49,
+              49,
+              65,
+              97
+            ],
+            [
+              49,
+              49,
+              65,
+              97
+            ],
+            [
+              97,
+              97,
+              128,
+              192
+            ],
+            [
+              97,
+              97,
+              128,
+              192
+            ]
+          ],
+          "loaded_argb": [
+            "61313141",
+            "61313141",
+            "c0616180",
+            "c0616180"
+          ],
+          "serialized_material": [
+            1,
+            0,
+            1,
+            1
+          ],
+          "texture_reference": "menu    newtex"
+        }
+      ]
+    }
+  ],
+  "material_and_stage": {
+    "template_material": "Use the selected theme template material. Themes0,2,4,6,7 enable alpha blending; themes1,3,5 disable it. Do not reuse authored body0 material blindly.",
+    "enabled_tuple": [
+      1,
+      0,
+      1,
+      1
+    ],
+    "enabled_result": "SRC_ALPHA / INV_SRC_ALPHA, ADD. Reuse the separately qualified identical RGB/alpha equations and write-mask contract.",
+    "disabled_tuple": [
+      0,
+      0,
+      2,
+      1
+    ],
+    "disabled_result": "The shared original helper disables frame-buffer alpha blending. Source/destination factor fields are inactive; written channels receive source RGBA.",
+    "texture_stage": "The retained body draws use MODULATE2X texture/diffuse for both color and alpha. The procedural wrapper inherits stage operations; sampling is explicitly wrapped.",
+    "limits": "This does not qualify arbitrary stage states, alpha-write masks, opening/fade cadence or exact UNORM rounding."
+  },
+  "retained_draws": [
+    {
+      "case": "ability_category",
+      "path": "artifacts/ability-art-witness/reference-war/traits-art/draws.txt",
+      "sha256": "ed31003ef41d02450c8ff31048a31185ad447e2ec6080886e9920146558b14ed",
+      "draw_index": 952,
+      "geometry": [
+        112,
+        106
+      ],
+      "uv_corners": [
+        [
+          0,
+          0
+        ],
+        [
+          0.875,
+          0
+        ],
+        [
+          0,
+          0.828125
+        ],
+        [
+          0.875,
+          0.828125
+        ]
+      ],
+      "argb_corners": [
+        "61313141",
+        "61313141",
+        "c0616180",
+        "c0616180"
+      ],
+      "matching_loaded_template_candidates": [
+        {
+          "theme_index": 0,
+          "template": 9
+        },
+        {
+          "theme_index": 2,
+          "template": 9
+        },
+        {
+          "theme_index": 7,
+          "template": 9
+        }
+      ]
+    },
+    {
+      "case": "magic_category",
+      "path": "artifacts/magic-sort-29-30/reference-self-cure/art-white/draws.txt",
+      "sha256": "ae9d098f0f04829843aed8a0561ad481b05902a0729e15f37c69d39c1fdeb1bc",
+      "draw_index": 1097,
+      "geometry": [
+        112,
+        138
+      ],
+      "uv_corners": [
+        [
+          0,
+          0
+        ],
+        [
+          0.875,
+          0
+        ],
+        [
+          0,
+          1.078125
+        ],
+        [
+          0.875,
+          1.078125
+        ]
+      ],
+      "argb_corners": [
+        "61313141",
+        "61313141",
+        "c0616180",
+        "c0616180"
+      ],
+      "matching_loaded_template_candidates": [
+        {
+          "theme_index": 0,
+          "template": 9
+        },
+        {
+          "theme_index": 2,
+          "template": 9
+        },
+        {
+          "theme_index": 7,
+          "template": 9
+        }
+      ]
+    },
+    {
+      "case": "magic_options_list_browse",
+      "path": "artifacts/magic-sort-29-30/reference-self-cure/art-list/draws.txt",
+      "sha256": "dc76020f68400d1f68e524dbeff17d9f87253b8736fd7726a01c145a23d24076",
+      "draw_index": 1030,
+      "geometry": [
+        112,
+        58
+      ],
+      "uv_corners": [
+        [
+          0,
+          0
+        ],
+        [
+          0.875,
+          0
+        ],
+        [
+          0,
+          0.453125
+        ],
+        [
+          0.875,
+          0.453125
+        ]
+      ],
+      "argb_corners": [
+        "31414141",
+        "31414141",
+        "91808080",
+        "91808080"
+      ],
+      "matching_loaded_template_candidates": [
+        {
+          "theme_index": 0,
+          "template": 0
+        },
+        {
+          "theme_index": 2,
+          "template": 0
+        },
+        {
+          "theme_index": 7,
+          "template": 0
+        }
+      ]
+    },
+    {
+      "case": "ability_options_list_browse",
+      "path": "artifacts/ability-art-witness/reference-war/mighty-art/draws.txt",
+      "sha256": "27e8273deb6fb7910b125d7f88d44b6d6f22daea74fbf63d6b9a9050c2bba0da",
+      "draw_index": 726,
+      "geometry": [
+        112,
+        42
+      ],
+      "uv_corners": [
+        [
+          0,
+          0
+        ],
+        [
+          0.875,
+          0
+        ],
+        [
+          0,
+          0.328125
+        ],
+        [
+          0.875,
+          0.328125
+        ]
+      ],
+      "argb_corners": [
+        "31414141",
+        "31414141",
+        "91808080",
+        "91808080"
+      ],
+      "matching_loaded_template_candidates": [
+        {
+          "theme_index": 0,
+          "template": 0
+        },
+        {
+          "theme_index": 2,
+          "template": 0
+        },
+        {
+          "theme_index": 7,
+          "template": 0
+        }
+      ]
+    },
+    {
+      "case": "ability_options_focused",
+      "path": "artifacts/ability-art-witness/reference-war/manual-art/draws.txt",
+      "sha256": "bf8883341943c3ee0b2fda1673d1de37e0f62a779e4f8f252c96df153251e713",
+      "draw_index": 764,
+      "geometry": [
+        112,
+        42
+      ],
+      "uv_corners": [
+        [
+          0,
+          0
+        ],
+        [
+          0.875,
+          0
+        ],
+        [
+          0,
+          0.328125
+        ],
+        [
+          0.875,
+          0.328125
+        ]
+      ],
+      "argb_corners": [
+        "61313141",
+        "61313141",
+        "c0616180",
+        "c0616180"
+      ],
+      "matching_loaded_template_candidates": [
+        {
+          "theme_index": 0,
+          "template": 9
+        },
+        {
+          "theme_index": 2,
+          "template": 9
+        },
+        {
+          "theme_index": 7,
+          "template": 9
+        }
+      ]
+    }
+  ],
+  "witness_interpretation": "The loaded palette matches identify template0 or9 for the retained states. Matching themes0,2,7 remain ambiguous; palette colors do not identify the old active texture.",
+  "remaining_acceptance": [
+    "Root must review this contract before independent implementation.",
+    "Require selected theme plus explicit qualified body style for prepared reconstruction. Other style branches remain unavailable.",
+    "Later paired Options captures must record a live theme binding and matching draw/screenshot context.",
+    "Native body geometry, corner output and rendering remain .40/.28 acceptance. No runtime or native check occurred here."
+  ],
+  "validation": {
+    "original_byte_assertions": 18,
+    "theme_assets": 8,
+    "template_components": 16,
+    "actual_body_draws": 5,
+    "matched_vertices": 20,
+    "uv_comparison_epsilon": 1.1e-05,
+    "position_comparison_epsilon": 0.001,
+    "comparison_scope": "These source/log equality thresholds do not replace native rendered tolerances.",
+    "runtime": false,
+    "native_edits": false,
+    "cargo": false
+  },
+  "research_manifest": {
+    "path": "artifacts/catalogue-options-texture-20261106/evidence-manifest-v1.json",
+    "sha256": "16b644ee6ed9dc6abe777cf8230d00d7e3540b7ac87a7a884c8aa379c5424805"
+  }
+}
