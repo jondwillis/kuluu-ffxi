@@ -17,6 +17,7 @@
 //!   {"resize":[960,600]}     request integral logical dimensions, each 1..4096
 //!   {"query":"knobs"}        ask what this build can drive: one JSON reply on the connection
 //!   {"query":"chat_sources"} read published Chat sources; queued read waits at most two seconds
+//!   {"query":"world_input"} read local target/mode and published pose through the same queue
 //!   {"cursor":[640,360]}     move the pointer in logical window pixels
 //!   {"button":"left","down":true} press a mouse button; use `up` to release
 //!
@@ -44,8 +45,11 @@ pub enum KeyMsg {
     Close,
     Resize(UVec2),
     QueryChatSources,
+    QueryWorldInput,
     /// Internal reply capability attached by the listener, never decoded from a driver line.
     ReadChatSources(tokio::sync::oneshot::Sender<serde_json::Value>),
+    /// Internal reply capability for a read of local input state and published scene data.
+    ReadWorldInput(tokio::sync::oneshot::Sender<serde_json::Value>),
     /// Internal only (never produced by [KeyMsg::from_json_line]): the
     /// deferred release half of a typed character, re-queued one frame after
     /// its press so `just_pressed` consumers see the edge.
@@ -54,7 +58,7 @@ pub enum KeyMsg {
 
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
-struct ChatSourcesQuery {
+struct StateQueryLine {
     query: String,
 }
 
@@ -65,8 +69,12 @@ impl KeyMsg {
     pub fn from_json_line(line: &str) -> Option<Self> {
         let v = serde_json::from_str::<serde_json::Value>(line.trim()).ok()?;
         if v.get("query").is_some() {
-            let query: ChatSourcesQuery = serde_json::from_str(line).ok()?;
-            return (query.query == "chat_sources").then_some(Self::QueryChatSources);
+            let query: StateQueryLine = serde_json::from_str(line).ok()?;
+            return match query.query.as_str() {
+                "chat_sources" => Some(Self::QueryChatSources),
+                "world_input" => Some(Self::QueryWorldInput),
+                _ => None,
+            };
         }
         if let Some(size) = v.get("resize") {
             // Bound accidental render allocations; resize cannot share a line with another operation.
@@ -268,8 +276,81 @@ fn chat_sources_response(scene: Option<&kuluu_render::SceneState>) -> serde_json
     })
 }
 
-fn failed_chat_sources_response(status: &str) -> serde_json::Value {
-    let mut response = chat_sources_response(None);
+fn input_mode_name(mode: &kuluu_render::InputMode) -> &'static str {
+    use kuluu_render::InputMode;
+    match mode {
+        InputMode::World => "world",
+        InputMode::Chat(_) => "chat",
+        InputMode::Menu(_) => "menu",
+        InputMode::QuickAction(_) => "quick_action",
+        InputMode::TargetAction(_) => "target_action",
+        InputMode::Dialog(_) => "dialog",
+        InputMode::PassiveCursor(_) => "passive_cursor",
+        InputMode::SubTarget(_) => "sub_target",
+        InputMode::DeliveryBox => "delivery_box",
+        InputMode::Check => "check",
+        InputMode::Bazaar => "bazaar",
+        InputMode::Auction => "auction",
+        InputMode::Shop => "shop",
+    }
+}
+
+// Queue order does not wait for Update consumers of preceding input.
+fn world_input_response(
+    scene: Option<&kuluu_render::SceneState>,
+    target: Option<&kuluu_render::Target>,
+    mode: Option<&kuluu_render::InputMode>,
+) -> serde_json::Value {
+    let snapshot = scene.map(|scene| &scene.snapshot);
+    let selected = target
+        .and_then(|target| target.id)
+        .zip(snapshot)
+        .and_then(|(id, snapshot)| snapshot.entities.iter().find(|entity| entity.id == id));
+    let selected_status = match target {
+        None => "target_unavailable",
+        Some(target) if target.id.is_none() => "no_target",
+        Some(_) if snapshot.is_none() => "scene_unavailable",
+        Some(_) if selected.is_none() => "unresolved",
+        Some(_) => "resolved",
+    };
+    serde_json::json!({
+        "query": "world_input",
+        "status": if scene.is_some() && target.is_some() && mode.is_some() { "ok" } else { "resources_unavailable" },
+        "source": {
+            "target": target.map(|_| "ecs_target"),
+            "input_mode": mode.map(|_| "ecs_input_mode"),
+            "scene": scene.map(|_| "published_scene_snapshot"),
+        },
+        "protocol_version": kuluu_snapshot::PROTOCOL_VERSION,
+        "target": target.map(|target| serde_json::json!({"id": target.id})),
+        "input_mode": mode.map(input_mode_name),
+        "selected_entity_status": selected_status,
+        "selected_entity": selected.map(|entity| serde_json::json!({
+            "id": entity.id, "act_index": entity.act_index, "name": entity.name,
+        })),
+        "self_char_id": snapshot.and_then(|snapshot| snapshot.self_char_id),
+        "zone_id": snapshot.and_then(|snapshot| snapshot.zone_id),
+        "zone_generation": snapshot.map(|snapshot| snapshot.zone_generation),
+        "published_self_pose": snapshot.map(|snapshot| snapshot.self_pos),
+    })
+}
+
+#[derive(Clone, Copy)]
+enum StateQuery {
+    ChatSources,
+    WorldInput,
+}
+
+fn failed_state_query_response(query: StateQuery, status: &str) -> serde_json::Value {
+    let mut response = match query {
+        StateQuery::ChatSources => chat_sources_response(None),
+        StateQuery::WorldInput => {
+            let mut response = world_input_response(None, None, None);
+            response["source"] = serde_json::Value::Null;
+            response["selected_entity_status"] = serde_json::Value::Null;
+            response
+        }
+    };
     response["status"] = serde_json::Value::String(status.into());
     response
 }
@@ -278,17 +359,35 @@ async fn queued_chat_sources_response(
     queue: &Arc<Mutex<Vec<KeyMsg>>>,
     timeout: std::time::Duration,
 ) -> serde_json::Value {
+    queued_state_query_response(queue, StateQuery::ChatSources, timeout).await
+}
+
+async fn queued_world_input_response(
+    queue: &Arc<Mutex<Vec<KeyMsg>>>,
+    timeout: std::time::Duration,
+) -> serde_json::Value {
+    queued_state_query_response(queue, StateQuery::WorldInput, timeout).await
+}
+
+async fn queued_state_query_response(
+    queue: &Arc<Mutex<Vec<KeyMsg>>>,
+    query: StateQuery,
+    timeout: std::time::Duration,
+) -> serde_json::Value {
     let (reply, receiver) = tokio::sync::oneshot::channel();
     {
         let Ok(mut queue) = queue.try_lock() else {
-            return failed_chat_sources_response("queue_unavailable");
+            return failed_state_query_response(query, "queue_unavailable");
         };
-        queue.push(KeyMsg::ReadChatSources(reply));
+        queue.push(match query {
+            StateQuery::ChatSources => KeyMsg::ReadChatSources(reply),
+            StateQuery::WorldInput => KeyMsg::ReadWorldInput(reply),
+        });
     }
     match tokio::time::timeout(timeout, receiver).await {
         Ok(Ok(response)) => response,
-        Ok(Err(_)) => failed_chat_sources_response("cancelled"),
-        Err(_) => failed_chat_sources_response("timeout"),
+        Ok(Err(_)) => failed_state_query_response(query, "cancelled"),
+        Err(_) => failed_state_query_response(query, "timeout"),
     }
 }
 
@@ -355,6 +454,18 @@ pub async fn serve_key_drive(
                         break;
                     }
                 }
+                Some(KeyMsg::QueryWorldInput) => {
+                    let reply =
+                        queued_world_input_response(&queue, std::time::Duration::from_secs(2))
+                            .await;
+                    if write_half
+                        .write_all(format!("{reply}\n").as_bytes())
+                        .await
+                        .is_err()
+                    {
+                        break;
+                    }
+                }
                 Some(msg) => {
                     if let Ok(mut q) = queue.lock() {
                         q.push(msg);
@@ -411,6 +522,8 @@ pub fn key_drive_system(
     mut window_events: Option<ResMut<Messages<bevy::window::WindowEvent>>>,
     mut controls: HostControlRequests,
     scene: Option<Res<kuluu_render::SceneState>>,
+    target: Option<Res<kuluu_render::Target>>,
+    mode: Option<Res<kuluu_render::InputMode>>,
 ) {
     let mut primary = windows.single_mut().ok();
     let batch = match queue.0.lock() {
@@ -428,7 +541,15 @@ pub fn key_drive_system(
             let _ = reply.send(chat_sources_response(scene.as_deref()));
             continue;
         }
-        if matches!(msg, KeyMsg::QueryChatSources) {
+        if let KeyMsg::ReadWorldInput(reply) = msg {
+            let _ = reply.send(world_input_response(
+                scene.as_deref(),
+                target.as_deref(),
+                mode.as_deref(),
+            ));
+            continue;
+        }
+        if matches!(msg, KeyMsg::QueryChatSources | KeyMsg::QueryWorldInput) {
             continue;
         }
         let Some((window, window_state)) = primary.as_mut() else {
@@ -438,7 +559,10 @@ pub fn key_drive_system(
         };
         let window = *window;
         match msg {
-            KeyMsg::QueryChatSources | KeyMsg::ReadChatSources(_) => unreachable!(),
+            KeyMsg::QueryChatSources
+            | KeyMsg::ReadChatSources(_)
+            | KeyMsg::QueryWorldInput
+            | KeyMsg::ReadWorldInput(_) => unreachable!(),
             KeyMsg::Resize(size) => {
                 if let Some(window_state) = window_state.as_mut() {
                     window_state.resolution.set(size.x as f32, size.y as f32);
@@ -1003,6 +1127,253 @@ mod host_control_tests {
             .insert_resource(KeyDriveQueue(Arc::new(Mutex::new(messages))))
             .add_systems(First, key_drive_system);
         app
+    }
+
+    #[test]
+    fn world_input_query_requires_one_strict_operation() {
+        assert!(matches!(
+            KeyMsg::from_json_line(r#"{"query":"world_input"}"#),
+            Some(KeyMsg::QueryWorldInput)
+        ));
+        for line in [
+            r#"{"query":"world_input","key":"Enter"}"#,
+            r#"{"query":"world_input","resize":[960,600]}"#,
+            r#"{"query":"world_input","close":true}"#,
+            r#"{"query":"world_input","text":"a"}"#,
+            r#"{"query":"world_input","screenshot":"x.png"}"#,
+            r#"{"query":"world_input","cursor":[1,2]}"#,
+            r#"{"query":"world_input","query":"world_input"}"#,
+            r#"{"query":["world_input"]}"#,
+            r#"{"query":"World_Input"}"#,
+        ] {
+            assert!(KeyMsg::from_json_line(line).is_none(), "{line}");
+        }
+        assert!(knob_query_reply(r#"{"query":"world_input"}"#, None).is_none());
+    }
+
+    #[test]
+    fn queued_world_input_reads_actual_target_mode_entity_and_published_pose_without_mutation() {
+        use kuluu_render::{InputMode, SceneState, Target};
+        let (reply, mut receiver) = tokio::sync::oneshot::channel();
+        let mut app = query_app(vec![KeyMsg::ReadWorldInput(reply)]);
+        app.init_resource::<SceneState>()
+            .init_resource::<Target>()
+            .insert_resource(InputMode::Menu(kuluu_render::MenuStack::root()));
+        app.world_mut().resource_mut::<Target>().id = Some(17723512);
+        *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.self_char_id = Some(6);
+            scene.snapshot.zone_id = Some(231);
+            scene.snapshot.zone_generation = 4;
+            scene.snapshot.self_pos.pos = kuluu_snapshot::Vec3 {
+                x: 12.5,
+                y: -2.0,
+                z: 33.0,
+            };
+            scene.snapshot.self_pos.heading = 99;
+            scene.snapshot.entities.push(
+                serde_json::from_value(serde_json::json!({
+                "id": 17723512, "act_index": 120, "kind": "npc", "name": "Observed NPC",
+                    "pos": {"x": 1.0, "y": 2.0, "z": 3.0}, "heading": 0,
+                    "hp_pct": null, "bt_target_id": 0,
+                }))
+                .unwrap(),
+            );
+        }
+        let before = serde_json::to_value(&app.world().resource::<SceneState>().snapshot).unwrap();
+        app.update();
+        let response = receiver.try_recv().unwrap();
+        assert_eq!(response["query"], "world_input");
+        assert_eq!(response["status"], "ok");
+        assert_eq!(
+            response["protocol_version"],
+            kuluu_snapshot::PROTOCOL_VERSION
+        );
+        assert_eq!(response["target"], serde_json::json!({"id": 17723512}));
+        assert_eq!(response["input_mode"], "world");
+        assert_eq!(response["selected_entity_status"], "resolved");
+        assert_eq!(
+            response["selected_entity"],
+            serde_json::json!({"id": 17723512, "act_index": 120, "name": "Observed NPC"})
+        );
+        assert_eq!(response["self_char_id"], 6);
+        assert_eq!(response["zone_id"], 231);
+        assert_eq!(response["zone_generation"], 4);
+        assert_eq!(response["published_self_pose"], before["self_pos"]);
+        assert_eq!(
+            response["source"],
+            serde_json::json!({"target": "ecs_target", "input_mode": "ecs_input_mode", "scene": "published_scene_snapshot"})
+        );
+        assert_eq!(
+            serde_json::to_value(&app.world().resource::<SceneState>().snapshot).unwrap(),
+            before
+        );
+        assert_eq!(app.world().resource::<Target>().id, Some(17723512));
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        assert!(app.world().resource::<Messages<KeyboardInput>>().is_empty());
+    }
+
+    #[test]
+    fn world_input_distinguishes_missing_resources_no_target_and_unresolved_entity() {
+        use kuluu_render::{InputMode, SceneState, Target};
+        for scene in [false, true] {
+            for target in [false, true] {
+                for mode in [false, true] {
+                    let (reply, mut receiver) = tokio::sync::oneshot::channel();
+                    let mut app = query_app(vec![KeyMsg::ReadWorldInput(reply)]);
+                    if scene {
+                        app.init_resource::<SceneState>();
+                    }
+                    if target {
+                        app.init_resource::<Target>();
+                    }
+                    if mode {
+                        app.insert_resource(InputMode::DeliveryBox);
+                    }
+                    app.update();
+                    let response = receiver.try_recv().unwrap();
+                    assert_eq!(
+                        response["status"],
+                        if scene && target && mode {
+                            "ok"
+                        } else {
+                            "resources_unavailable"
+                        }
+                    );
+                    assert_eq!(
+                        response["target"],
+                        if target {
+                            serde_json::json!({"id":null})
+                        } else {
+                            serde_json::Value::Null
+                        }
+                    );
+                    assert_eq!(
+                        response["input_mode"],
+                        if mode {
+                            serde_json::json!("delivery_box")
+                        } else {
+                            serde_json::Value::Null
+                        }
+                    );
+                    assert_eq!(
+                        response["selected_entity_status"],
+                        if target {
+                            "no_target"
+                        } else {
+                            "target_unavailable"
+                        }
+                    );
+                    assert!(response["selected_entity"].is_null());
+                    assert_eq!(response["published_self_pose"].is_null(), !scene);
+                    assert_eq!(response["source"]["target"].is_null(), !target);
+                    assert_eq!(response["source"]["input_mode"].is_null(), !mode);
+                    assert_eq!(response["source"]["scene"].is_null(), !scene);
+                }
+            }
+        }
+        let mode = InputMode::World;
+        let target = Target { id: Some(123) };
+        assert_eq!(
+            world_input_response(None, Some(&target), Some(&mode))["selected_entity_status"],
+            "scene_unavailable"
+        );
+        let scene = SceneState::default();
+        let response = world_input_response(Some(&scene), Some(&target), Some(&mode));
+        assert_eq!(response["status"], "ok");
+        assert_eq!(response["selected_entity_status"], "unresolved");
+        assert_eq!(response["target"]["id"], 123);
+        assert!(response["selected_entity"].is_null());
+    }
+
+    #[test]
+    fn world_and_chat_queries_preserve_fifo_behind_typed_input() {
+        let (world_reply, mut world_receiver) = tokio::sync::oneshot::channel();
+        let (chat_reply, mut chat_receiver) = tokio::sync::oneshot::channel();
+        let mut app = query_app(vec![
+            KeyMsg::Type("a".into()),
+            KeyMsg::ReadWorldInput(world_reply),
+            KeyMsg::ReadChatSources(chat_reply),
+        ]);
+        app.update();
+        assert!(matches!(
+            world_receiver.try_recv(),
+            Err(tokio::sync::oneshot::error::TryRecvError::Empty)
+        ));
+        assert_eq!(
+            app.world()
+                .resource::<KeyDriveQueue>()
+                .0
+                .lock()
+                .unwrap()
+                .len(),
+            3
+        );
+        app.world_mut().spawn(PrimaryWindow);
+        app.update();
+        assert!(matches!(
+            world_receiver.try_recv(),
+            Err(tokio::sync::oneshot::error::TryRecvError::Empty)
+        ));
+        app.update();
+        assert_eq!(world_receiver.try_recv().unwrap()["query"], "world_input");
+        assert_eq!(chat_receiver.try_recv().unwrap()["query"], "chat_sources");
+        assert!(app
+            .world()
+            .resource::<KeyDriveQueue>()
+            .0
+            .lock()
+            .unwrap()
+            .is_empty());
+    }
+
+    #[tokio::test]
+    async fn world_input_queued_wait_times_out_or_cancels_with_explicit_null_state() {
+        use std::future::Future;
+        let queue = Arc::new(Mutex::new(Vec::new()));
+        let response = queued_world_input_response(&queue, std::time::Duration::ZERO).await;
+        assert_eq!(response["status"], "timeout");
+        assert_eq!(response["query"], "world_input");
+        assert!(response["source"].is_null());
+        assert!(response["target"].is_null());
+        assert!(response["input_mode"].is_null());
+        assert!(response["selected_entity_status"].is_null());
+        assert!(response["published_self_pose"].is_null());
+        let KeyMsg::ReadWorldInput(reply) = queue.lock().unwrap().pop().unwrap() else {
+            panic!("world read queued")
+        };
+        assert!(reply.is_closed());
+        let mut waiting = std::pin::pin!(queued_world_input_response(
+            &queue,
+            std::time::Duration::from_secs(2)
+        ));
+        let mut context = std::task::Context::from_waker(std::task::Waker::noop());
+        assert!(waiting.as_mut().poll(&mut context).is_pending());
+        queue.lock().unwrap().clear();
+        assert_eq!(waiting.await["status"], "cancelled");
+    }
+
+    #[test]
+    fn world_input_queue_contention_returns_failure_without_blocking() {
+        use std::future::Future;
+        let queue = Arc::new(Mutex::new(Vec::new()));
+        let held = queue.lock().unwrap();
+        let mut request = std::pin::pin!(queued_world_input_response(
+            &queue,
+            std::time::Duration::from_secs(2)
+        ));
+        let mut context = std::task::Context::from_waker(std::task::Waker::noop());
+        let std::task::Poll::Ready(response) = request.as_mut().poll(&mut context) else {
+            panic!("queue contention must not wait");
+        };
+        assert_eq!(response["status"], "queue_unavailable");
+        assert!(response["source"].is_null());
+        assert!(response["target"].is_null());
+        assert!(held.is_empty());
     }
 
     #[test]

@@ -1,0 +1,187 @@
+{
+  "scope": "Host-only physical Numpad Enter mapping and queued local World input diagnostic readback.",
+  "status": "Diagnostic contracts verified. The matched keyboard trial found a separate Standard binding defect.",
+  "source_manifest": "artifacts/world-confirm-32-3-1/native-candidate-plan/source-checkpoint-v2.json",
+  "source_manifest_sha256": "52c9ec7eb6c881c5a46fee5425e8af1684dc6dd55568489ded50fd9468b5d805",
+  "native_binary_sha256": "3b606269607a35faf6a5b455de4274855815c3a03467ec72672466e34b8a67e8",
+  "snapshot_protocol": 62,
+  "reference_binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+  "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+  "game_identities": {
+    "FFXi.dll": "760f8245173c85976ddf2b0828f90a11db6a2987e96982efc58df812dff5b2a4",
+    "FFXiMain.dll": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "FFXiResource.dll": "78fbf2493cdd1ae4fe5b6328e14f285947d647aafe766777fabb1a8a06ba8010",
+    "FTABLE.DAT": "15e834b6a0b6f9dc8ed05bd476650c6466fd61faec3834f9956047b80cbce10a",
+    "VTABLE.DAT": "58f2976f55f12a66e059f5672583e9820746ece8ef9e5f4e351ae9ca53dffde6"
+  },
+  "query_contract": {
+    "request": {
+      "query": "world_input"
+    },
+    "sources": "Actual ECS Target and InputMode, with identity and pose from published SceneState.",
+    "absence": "Missing resources, no target and unresolved selected entity are distinct.",
+    "freshness": "The existing First queue reads current resources. It does not wait for Update consumers or establish a frame or packet barrier.",
+    "ownership": "Existing optional listener, queue and bounded reply path; no new cache, clock, sender or game-state writer."
+  },
+  "host_acceptance": {
+    "physical_keys": "Enter/Return and NumpadEnter retain distinct physical identities and shared logical Enter; tap releases on the next frame.",
+    "tests": "34 driver tests passed, including six local-state query tests and existing Chat query, input, capture and close checks.",
+    "strict_clippy": "Passed for the isolated manifest. The interrupted wrong-manifest check is excluded.",
+    "native_build": "Passed; existing macOS compact-unwind warning retained.",
+    "live": "Queried all three input outcomes and current pose. Inspected each full frame before the next input and normal closure."
+  },
+  "matched_keyboard_findings": [
+    {
+      "key": "Enter",
+      "reference": "Anieuvansand17723512/index120 selected; no menu.",
+      "native": "Same selected identity and World mode; target panel and cursor visible.",
+      "result": "matched"
+    },
+    {
+      "key": "Escape",
+      "native": "TargetNone and World mode; target panel and cursor absent.",
+      "result": "clear matched"
+    },
+    {
+      "key": "NumpadEnter",
+      "reference": "Same NPC selected; no menu.",
+      "native": "TargetNone and Menu mode; five-row Commands visible.",
+      "result": "failed; correction32.3.1.3 remains open"
+    }
+  ],
+  "pose": "Native position, heading and zone generation remained exactly equal to the Root-ACK baseline. Speed fields were recorded separately.",
+  "cross_client_pose_limit": "Raw reference float output and native u8 heading use different representations. Their equality is not claimed; the separate comparison is retained.",
+  "cleanup": "PID52458 exited normally with code0. The first60s offline guard timed out without restoration. After natural expiry, guarded recovery restored all31 DB scopes and38 USER records exactly.",
+  "preservation": "Private game/HOME/USER only. No intentional database fixture writes or test packets. Initial timeout and recovery remain separate; foreign clients were preserved.",
+  "remaining": [
+    "Standard Numpad Enter game behavior is a recorded failure, not diagnostic acceptance.",
+    "Candidate-free Commands entry, search policy, timing and unobserved keyboard presets remain open.",
+    "Plugin extraction remains tracked separately; host diagnostic success does not establish whole-client fidelity."
+  ],
+  "evidence": [
+    {
+      "path": "artifacts/world-confirm-32-3-1/native-candidate-plan/revision-v5/manifest.json",
+      "sha256": "ec366831b49f22c85a0aaa5290bf8e6ba91d3d51bea55c9f612966232ae0db08"
+    },
+    {
+      "path": "artifacts/world-confirm-32-3-1/native-candidate-plan/plan.root-reviewed-v5.json",
+      "sha256": "3f470816d4901db00853db2bed7b43391eae6f330d4994d9cf50dea09c1daa32"
+    },
+    {
+      "path": "artifacts/world-confirm-32-3-1/native-candidate-plan/source-checkpoint-v2.json",
+      "sha256": "52c9ec7eb6c881c5a46fee5425e8af1684dc6dd55568489ded50fd9468b5d805"
+    },
+    {
+      "path": "artifacts/world-confirm-32-3-1/native-candidate-plan/build-identity-v2.json",
+      "sha256": "b9873e60c229a50fe06528e18776910f04e40a31bd29e94b80c6137dcd1759cf"
+    },
+    {
+      "path": "artifacts/world-confirm-32-3-1/native-candidate-plan/check-results-v2.json",
+      "sha256": "7f85e435f799aef04584105b96c565a4ea44cf173bf51606b266dcacb0606504"
+    },
+    {
+      "path": "artifacts/world-confirm-32-3-1/native-candidate-plan/native-v1/provenance.json",
+      "sha256": "2f07b4d51e0f4c942290b09e2573e3f0bd36bf0fc6fb1d5598c931fb47d1f252"
+    },
+    {
+      "path": "artifacts/world-confirm-32-3-1/native-candidate-plan/native-v1/initial-world-input.json",
+      "sha256": "3a61c10160ece82ea126917392f223737848dcb75a1099a3fcece1d7777fc396"
+    },
+    {
+      "path": "artifacts/world-confirm-32-3-1/native-candidate-plan/native-v1/baseline-armed.json",
+      "sha256": "fe0a1079963458488d703129c13eb77c5f45acf309f7b3b5c969486f7991563f"
+    },
+    {
+      "path": "artifacts/world-confirm-32-3-1/native-candidate-plan/native-v1/native-pose-baseline.json",
+      "sha256": "ed7046b231f1f85c6e620757e818bb55f12fffad0a692395c7013da555ec9385"
+    },
+    {
+      "path": "artifacts/world-confirm-32-3-1/native-candidate-plan/native-v1/reference-pose-comparison.json",
+      "sha256": "6238d50e6fcf7c3cfc558e68907c810e07b297ce0a13a96c42d78e38c78c2ba6"
+    },
+    {
+      "path": "artifacts/world-confirm-32-3-1/native-candidate-plan/native-v1/steps.json",
+      "sha256": "a57ed0ce55599b85d2c8604c7d76c07dc689ebbf7bb4c7124da86302c8c58de5"
+    },
+    {
+      "path": "artifacts/world-confirm-32-3-1/native-candidate-plan/native-v1/result.json",
+      "sha256": "08a3e30b223edffa7c37735f0162ccd81675384381be27c9ecd51f1ea7ecd92d"
+    },
+    {
+      "path": "artifacts/world-confirm-32-3-1/native-candidate-plan/native-v1/exit.json",
+      "sha256": "2bb7f1ce11e0fb6ba02c6a39266d81cfe90d86cc13b687dac6629f343956f418"
+    },
+    {
+      "path": "artifacts/world-confirm-32-3-1/native-candidate-plan/native-v1/cleanup.json",
+      "sha256": "fd66104e32c0d44369eb77c2038b911f73811b18e40408c0b2e2249c03df54cd"
+    },
+    {
+      "path": "artifacts/world-confirm-32-3-1/native-candidate-plan/native-v1/observation-00.json",
+      "sha256": "f519aecdbc283d43782485ea8ffb484e1c11a368b503884574f7f351f64010c8"
+    },
+    {
+      "path": "artifacts/world-confirm-32-3-1/native-candidate-plan/native-v1/observation-01.json",
+      "sha256": "507f34471b2bef6959e731fca8ae787b88403845217d329a52701ae6ec1320d7"
+    },
+    {
+      "path": "artifacts/world-confirm-32-3-1/native-candidate-plan/native-v1/observation-02.json",
+      "sha256": "14deb671b4741dbea60f7f49be64d4e49b6a5d13e9c8d4be846d229af8e0ad17"
+    },
+    {
+      "path": "artifacts/world-confirm-32-3-1/native-candidate-plan/native-v1/frame-00-01.png",
+      "sha256": "dc382b1800931ec9d83e30ae1391ed70f3f65fdccd5da4a99fa4619156d6c6e7"
+    },
+    {
+      "path": "artifacts/world-confirm-32-3-1/native-candidate-plan/native-v1/frame-01-02.png",
+      "sha256": "b87285df03795f5a63313f8eb8870d9b12dd789f01e45cf4acd0fb13419cf513"
+    },
+    {
+      "path": "artifacts/world-confirm-32-3-1/native-candidate-plan/native-v1/frame-02-03.png",
+      "sha256": "93b5d8eba7b88bceba9c0b3175f80b8f8f8898c36fb6aceb102d23172613d7af"
+    },
+    {
+      "path": "artifacts/world-confirm-32-3-1/native-candidate-plan/native-v1/frame-03-04.png",
+      "sha256": "04c3711e29be84e3e8d63c779a72beaf2bdcdd69ffbad75a8acca5c132e475ff"
+    },
+    {
+      "path": "artifacts/world-confirm-32-3-1/native-candidate-plan/native-v1/recovery-v1/cleanup.json",
+      "sha256": "701e8d5c38db0a48d40d988397d549c7e551b01a5011a429afcf73b28ad2d534"
+    },
+    {
+      "path": "artifacts/world-confirm-32-3-1/native-candidate-plan/native-v1/recovery-v1/initial-cleanup.json",
+      "sha256": "fd66104e32c0d44369eb77c2038b911f73811b18e40408c0b2e2249c03df54cd"
+    },
+    {
+      "path": "artifacts/world-confirm-32-3-1/native-candidate-plan/native-v1/recovery-v1/recovery-provenance.json",
+      "sha256": "509f170a49f1bfa349ea4b90af5507174de1f9a698838518f3b002a9758cd36a"
+    },
+    {
+      "path": "artifacts/world-confirm-32-3-1/native-candidate-plan/native-v1/recovery-v1/all-character-after.json",
+      "sha256": "c56f66e2891eaaa3f6d956a7e800b813a4114c8d62452cdc4dbc6b7307545b59"
+    },
+    {
+      "path": "artifacts/world-confirm-32-3-1/native-candidate-plan/native-v1/recovery-v1/all-character-restored.json",
+      "sha256": "ebb78dfdf5ec4f66b9efcd6b8dd22a9b409d5a18e810334ec0f7145f543eab90"
+    },
+    {
+      "path": "artifacts/world-confirm-32-3-1/native-candidate-plan/native-v1/recovery-v1/user-after.json",
+      "sha256": "834d9fcd3b62f6dac8d8b77416a2437cbce83dc53de84abe8f4c56662e7f3673"
+    },
+    {
+      "path": "artifacts/world-confirm-32-3-1/native-candidate-plan/native-v1/recovery-v1/user-restored.json",
+      "sha256": "79bb124f54ba9b0b14e94db6a45767c0563710345a580d35ceab8cd4420fd2be"
+    },
+    {
+      "path": "artifacts/world-confirm-32-3-1/native-candidate-plan/native-v1/recovery-v1/sys-after.json",
+      "sha256": "38e0b9de817f645c4bec37c0d4a3e58baecccb040f5718dc069a72c7385a0bed"
+    },
+    {
+      "path": "artifacts/world-confirm-32-3-1/native-candidate-plan/native-v1/recovery-v1/settings-after.json",
+      "sha256": "c91e2c55aef5b842ca0a528811cb2ca56235d332f8c6a9663a4003df0422b7dc"
+    },
+    {
+      "path": "artifacts/world-confirm-32-3-1/runtime-observations.json",
+      "sha256": "2cae16be2992066ba2e730a4eca622b0bff5db7497e76aa50cdb4169f5137b65"
+    }
+  ]
+}
