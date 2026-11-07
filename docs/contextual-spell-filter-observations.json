@@ -1,0 +1,1299 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.32.6",
+  "status": "Root-reviewed original contextual construction contract; independent native implementation and matched acceptance remain open.",
+  "scope": "Filtered Commands Magic/Trust row construction. This is separate from ordinary root browse, row styling and action admission.",
+  "identity": {
+    "game_version": "30261006_0",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "unpacked_original_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "installed_original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "function_metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "verification": "Installed DLL, unpacked original, source81 DAT and function metadata hashes were checked. Reference wrapper identity/settings reuse accepted observations; no runtime ran.",
+    "metadata_source81_sha256": "cea25d834e122d1d4caa38a044cb4f68a4085129b7732edd6df19a02817d5d16"
+  },
+  "authority": "Original instruction bytes and identified original metadata establish predicates. Native code supplies input inventory only.",
+  "reused_specifications": {
+    "docs/root-magic-list-observations.json": "70454297c4c559d8dff952bf17b1a5c3f155c0a7b2b004719f5afd062af54abc",
+    "docs/spell-job-target-metadata-observations.json": "6ae6e41ab5a2187f25aaaefb2e55398a078f17a150488b589fc767f064977d8d",
+    "docs/ordinary-spell-admission-observations.json": "d3e66154a8edca47cea9636dc9df48eebf37270f5c3b4bfef48a1a72693b95b0",
+    "docs/spell-admission-receipt-schema-observations.json": "d9dff9bccd4f5b02bae97e925cfcbb98419a27f85292c966a45fabbdf65a2ba1",
+    "docs/spell-admission-receipts-verification.json": "066593d5c979c073865eabe6cdddb16e40f5f5e328517707bccda38d8891ff6a",
+    "docs/spell-admission-actor-context-observations.json": "52df33f512b5555a17635493a370c358a062541267240bdfd5bdf5d5ae25fcec",
+    "docs/spell-admission-actor-lifecycle-addendum.json": "dce16f80b7b76417d1c41f1acb1999b56c1cf75e8b203b65fef99244f46ba2a8",
+    "docs/spell-cost-metadata-observations.json": "0fa124c0c75fc138045ac69d4ac15fc1cdcda3909e247ed95d640fd33497f36f",
+    "docs/quick-commands-observations.json": "0fb1a061ce8d4d905f9ab55812818d9cb58fe5d4c92e7230d878c5347f3360f0"
+  },
+  "route_arguments": {
+    "Commands_Magic": {
+      "selected_category": 0,
+      "excluded_category_discriminators": [
+        8
+      ],
+      "filtered": true,
+      "sort_options": false
+    },
+    "Commands_Trust": {
+      "selected_category": 8,
+      "excluded_category_discriminators": [],
+      "filtered": true,
+      "sort_options": false
+    },
+    "ordinary_root_browse": "Selected category with no exclusion. Browse bypasses the construction filters below; preserve that distinct route.",
+    "caller_boundary": "These predicates begin after a qualified caller selects filtered construction. They do not qualify every native actor-form or context-list decision."
+  },
+  "field_namespace_reconciliation": {
+    "job_permission_mask": "A separate u32 metadata field. The current main-job bit selects a supplementary-only construction branch; it is not a universal allowed-job whitelist.",
+    "cost_restriction_flags": "A separate full u8 metadata field. Construction consumes masks8 and32 after the job helper. Its generic nonzero value selects no different helper.",
+    "Cure_and_CureII": "Both have cost_restriction_flags1 and job_permission_mask0. Therefore both use ordinary main/sub level comparisons in this construction path.",
+    "distinct_admission_helper": "Action admission calls an effects-aware job helper. Filtered construction calls a different helper that reads neither restriction byte nor active effects.",
+    "cost_scope": "Masks1/2 have qualified MP-cost consumers. This does not define universal meanings for the other byte bits."
+  },
+  "construction_inputs": [
+    {
+      "name": "learned_order",
+      "type": "Source-qualified retained ordered SpellIDs",
+      "availability": "Refresh from available learned source. Existing original refresh preserves cached order when its accessor is absent; no new clear/default is specified."
+    },
+    {
+      "name": "metadata",
+      "type": "Qualified SpellID/category, required_levels_by_job:[u16;24], job_permission_mask:u32, cost_restriction_flags:u8",
+      "availability": "Missing source/metadata remains distinct from present numeric zero or a placeholder name.",
+      "qualified_extent": "Reuse the qualified catalog extent1..1023. Do not synthesize reserved0 or arbitrary malformed retained IDs."
+    },
+    {
+      "name": "ability_source_ready",
+      "type": "Complete ABIL_RECAST received-ready fact",
+      "availability": "Original builder tests the same consumed ready bit already qualified in36. It is independent of CLISTATUS availability and nonempty timer vectors."
+    },
+    {
+      "name": "jobs",
+      "type": "Coherent main_job:u8/main_level:u8/sub_job:u8/sub_level:u8",
+      "availability": "Use the qualified coherent CLISTATUS tuple. Do not join legacy main job with unrelated levels."
+    },
+    {
+      "name": "supplementary_main_operand",
+      "type": "u16 selected by current main-job code from the24-word source",
+      "availability": "Needed only on the set main-job-mask path after its level99 guard. Native unknown is not original accessor absence."
+    },
+    {
+      "name": "blue_selected_slots",
+      "type": "Qualified main/sub job16 slot source;20 raw u8 selected indices",
+      "availability": "Needed only when the Blue interval branch selects that table. Slot source identity and job marker16 must match the chosen main/sub context."
+    }
+  ],
+  "ordered_construction": [
+    "Retain the applicable learned spell ordering and require metadata availability under the existing qualified source contract.",
+    "Reject a row when its category bit is excluded by the caller.",
+    "Reject a row when a nonzero selected category differs from its category.",
+    "Browse mode accepts the category-matching row without the remaining filtered checks.",
+    "Filtered mode requires the original complete ability-source ready predicate.",
+    "Run the construction-specific job helper below. Reject on its false result.",
+    "Apply the conditional Blue20-slot check below for IDs512..735.",
+    "If cost_restriction_flags has mask8, require primary job20.",
+    "If cost_restriction_flags has mask32, require primary job21.",
+    "Retain the surviving row in learned ordering. These steps do not grant activation permission."
+  ],
+  "job_helper": {
+    "indexing": "Required levels use direct original job codes0..23. The u32 mask bit position equals current primary job code.",
+    "main_bit_set": [
+      "Use only the supplementary route. There is no ordinary main/sub level fallback in this branch.",
+      "Require unsigned main level >=99.",
+      "Require unsigned required_levels_by_job[main_job] <= supplementary_main_operand."
+    ],
+    "main_bit_clear": [
+      "Accept when unsigned required_levels_by_job[main_job] <= main_level.",
+      "Otherwise accept when unsigned required_levels_by_job[sub_job] <= sub_level.",
+      "Otherwise reject."
+    ],
+    "comparison_widths": "Metadata requirements and supplementary operands remain u16. Main/sub levels remain u8; comparisons are unsigned.",
+    "boundaries": "Level equality accepts. Preserve0,550,1200 and65535 literally. No99 cap, sentinel removal, wrapping or job-code subtraction is authorized.",
+    "unsupported_indices": "Original arbitrary out-of-range metadata indexing is unqualified. Native unsupported job indices must not wrap or clamp.",
+    "supplementary_absence": "The reviewed original accessor returns absent when its cache-ready fact is unset; the caller then uses operand0.",
+    "native_absence_limit": "received_miscdata_job_operands=None means unknown under accepted36 host scope. It does not prove the original cache is absent.",
+    "demand": "A clear current-job bit needs no supplementary input. Main level below99 rejects the set-bit path independently of the operand."
+  },
+  "primary_job_byte_filters": {
+    "mask8": {
+      "required_primary_job": 20,
+      "subjob_does_not_satisfy": true
+    },
+    "mask32": {
+      "required_primary_job": 21,
+      "subjob_does_not_satisfy": true
+    },
+    "scope": "Other restriction-byte bits do not drive additional checks in this construction path. Keep their cost, styling and admission consumers separate.",
+    "example": "Embrava can pass required levels for job23 but fails construction mask8 because its primary job is not20."
+  },
+  "blue_construction": {
+    "interval_inclusive": [
+      512,
+      735
+    ],
+    "slot_value_comparison": "Compare SpellID minus512 to the unsigned low-byte selected slot value. This is a relative index, not full SpellID.",
+    "source_selection": [
+      "When main job is16, inspect the main table. This takes precedence if both jobs are16.",
+      "Otherwise, when subjob is16, inspect the sub table.",
+      "Otherwise this branch skips the slot scan and continues to later byte filters."
+    ],
+    "scan": "Inspect exactly20 slots, indices0..19. At least one relative-index match is required when a table is selected.",
+    "getter_contract": "The reviewed getter requires an available owner, table selector0/1, matching job marker16, matching request token and in-range slot.",
+    "getter_absence": "Unavailable or mismatched original getter paths return0. No native empty-slot sentinel or unknown-to-zero policy is established.",
+    "installed_data_consequence": "All224 installed records in this interval have job_permission_mask0 and required65535 for every job except16.",
+    "important_distinction": "Consequently qualified installed metadata rejects non-BLU jobs in the earlier level helper. The slot branch itself contains no such explicit rejection.",
+    "synthetic_counterexample": "A synthetic interval record with an allowed non-BLU level passes the helper and skips scanning. This exposes literal control flow, not supported future metadata.",
+    "upper_boundary": "IDs736..767 are outside construction slot scanning. Their separate effect-gated action status does not become a construction filter.",
+    "timer": "No Blue set-change countdown is read by the builder. The separate row/admission evaluator reads that timer."
+  },
+  "not_construction_inputs": [
+    "The original actor action-state and retained controller restriction256.",
+    "Current MP, computed MP cost and per-spell recast countdown.",
+    "Genuine active effects used by the separate job/status/target helpers.",
+    "The Blue set-change countdown, selected target relation/distance and equipment slots."
+  ],
+  "availability_and_native_boundary": {
+    "result_domain": "Keep Included, Excluded and SourceUnavailable/Unsupported distinct. An unknown required operand is not an ordinary rejection or an unfiltered fallback.",
+    "source_ready": "Native ability_recasts_received=false establishes no qualified complete receipt. It does not manufacture a received-empty learned source.",
+    "sources": "Use the accepted36 conservative self/zone lifecycle and existing metadata/source owners. This research adds no original reset/timing equivalence.",
+    "existing_native": {
+      "learned": "spells_known_received plus spells_known.",
+      "jobs": "received_clistatus_jobs:Option<CliStatusJobContext>.",
+      "ready": "ability_recasts_received:bool.",
+      "supplementary": "received_miscdata_job_operands:Option<[u16;24]>; select the coherent primary job index.",
+      "metadata": "OriginalSpellCatalog.metadata(SpellId) already exposes the three independent literal fields."
+    },
+    "missing_native": [
+      "No qualified typed main/sub Blue20-slot provider was identified in the inspected decoder/session/Snapshot sources.",
+      "No qualified Blue set-change timer provider was identified. It is not required for construction, but remains a separate admission source gap."
+    ],
+    "implementation_direction": "Later independent filtering can reuse the existing catalogue and receipt owners. Add no second cache, clock, packet sender or actor machine.",
+    "scope_guard": "Do not substitute ordinary browse or a compatible flat selector as the final contextual filter. Actor/admission35 remains separate.",
+    "classification": "SourceUnavailable is an explicit native source-safety boundary, not a third original Boolean helper return code."
+  },
+  "case_outputs": [
+    {
+      "case": "Cure_costbyte1_permissionmask0_WHM11",
+      "spell_id": 1,
+      "included": true,
+      "runtime_observed": false,
+      "semantic_inputs": {}
+    },
+    {
+      "case": "CureII_costbyte1_permissionmask0_WHM11_equal",
+      "spell_id": 2,
+      "included": true,
+      "runtime_observed": false,
+      "semantic_inputs": {}
+    },
+    {
+      "case": "CureII_WHM10_below",
+      "spell_id": 2,
+      "included": false,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          3,
+          10,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "case": "CureII_sub_WHM11_equal",
+      "spell_id": 2,
+      "included": true,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          1,
+          1,
+          3,
+          11
+        ]
+      }
+    },
+    {
+      "case": "CureII_sub_WHM10_below",
+      "spell_id": 2,
+      "included": false,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          1,
+          1,
+          3,
+          10
+        ]
+      }
+    },
+    {
+      "case": "Cure_RDM3_equal",
+      "spell_id": 1,
+      "included": true,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          5,
+          3,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "case": "Cure_RDM2_below",
+      "spell_id": 1,
+      "included": false,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          5,
+          2,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "case": "Cure_WAR1_filtered",
+      "spell_id": 1,
+      "included": false,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          1,
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "case": "Cure_WAR1_root_browse",
+      "spell_id": 1,
+      "included": true,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          1,
+          1,
+          0,
+          0
+        ],
+        "browse": true
+      }
+    },
+    {
+      "case": "missing_coherent_jobs",
+      "spell_id": 1,
+      "included": null,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": null
+      }
+    },
+    {
+      "case": "missing_ready_input",
+      "spell_id": 1,
+      "included": null,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "ready": null
+      }
+    },
+    {
+      "case": "known_original_ready_false",
+      "spell_id": 1,
+      "included": false,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "ready": false
+      }
+    },
+    {
+      "case": "not_learned",
+      "spell_id": 1,
+      "included": false,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "learned": false
+      }
+    },
+    {
+      "case": "selected_category_mismatch",
+      "spell_id": 1,
+      "included": false,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "category": 2
+      }
+    },
+    {
+      "case": "Trust_excluded_from_contextMagic",
+      "spell_id": 898,
+      "included": false,
+      "runtime_observed": false,
+      "semantic_inputs": {}
+    },
+    {
+      "case": "Trust_only_filtered_WHM11",
+      "spell_id": 898,
+      "included": true,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "category": 8,
+        "excluded": 0
+      }
+    },
+    {
+      "case": "Cure_excluded_from_Trust_only",
+      "spell_id": 1,
+      "included": false,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "category": 8,
+        "excluded": 0
+      }
+    },
+    {
+      "case": "FireV_BLM86_main_bit_clear",
+      "spell_id": 148,
+      "included": true,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          4,
+          86,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "case": "FireV_RDM99_supp100_main_bit_set",
+      "spell_id": 148,
+      "included": true,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          5,
+          99,
+          0,
+          0
+        ],
+        "supplementary": 100
+      }
+    },
+    {
+      "case": "FireV_RDM99_supp99_below",
+      "spell_id": 148,
+      "included": false,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          5,
+          99,
+          0,
+          0
+        ],
+        "supplementary": 99
+      }
+    },
+    {
+      "case": "FireV_RDM98_high_supp_fails99_gate",
+      "spell_id": 148,
+      "included": false,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          5,
+          98,
+          0,
+          0
+        ],
+        "supplementary": 65535
+      }
+    },
+    {
+      "case": "FireV_RDM100_supp_absent_unknown",
+      "spell_id": 148,
+      "included": null,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          5,
+          100,
+          4,
+          99
+        ]
+      }
+    },
+    {
+      "case": "FireV_RDM100_supp0_no_main_or_sub_fallback",
+      "spell_id": 148,
+      "included": false,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          5,
+          100,
+          4,
+          99
+        ],
+        "supplementary": 0
+      }
+    },
+    {
+      "case": "Death_BLM99_supp1200_equal",
+      "spell_id": 367,
+      "included": true,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          4,
+          99,
+          0,
+          0
+        ],
+        "supplementary": 1200
+      }
+    },
+    {
+      "case": "Death_BLM99_supp1199_below",
+      "spell_id": 367,
+      "included": false,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          4,
+          99,
+          0,
+          0
+        ],
+        "supplementary": 1199
+      }
+    },
+    {
+      "case": "Embrava_costbyte9_primary20",
+      "spell_id": 478,
+      "included": true,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          20,
+          5,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "case": "Embrava_job23_levels_pass_but_mask8_fails",
+      "spell_id": 478,
+      "included": false,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          23,
+          5,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "case": "Embrava_sub20_cannot_satisfy_primary20",
+      "spell_id": 478,
+      "included": false,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          1,
+          99,
+          20,
+          5
+        ]
+      }
+    },
+    {
+      "case": "GeoRegen_primary21",
+      "spell_id": 798,
+      "included": true,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          21,
+          19,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "case": "GeoRegen_job23_levels_pass_but_mask32_fails",
+      "spell_id": 798,
+      "included": false,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          23,
+          19,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "case": "Fira_costbyte64_not_a_generic_rejection",
+      "spell_id": 828,
+      "included": true,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          23,
+          40,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "case": "Blue513_main_slots_missing",
+      "spell_id": 513,
+      "included": null,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          16,
+          42,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "case": "Blue513_main_slot0_match_relative1",
+      "spell_id": 513,
+      "included": true,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          16,
+          42,
+          0,
+          0
+        ],
+        "slots": {
+          "0": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "case": "Blue513_main_slot19_match_relative1",
+      "spell_id": 513,
+      "included": true,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          16,
+          42,
+          0,
+          0
+        ],
+        "slots": {
+          "0": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "case": "Blue513_wrong_main_slot",
+      "spell_id": 513,
+      "included": false,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          16,
+          42,
+          0,
+          0
+        ],
+        "slots": {
+          "0": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "case": "Blue513_sub16_uses_sub_slots",
+      "spell_id": 513,
+      "included": true,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          1,
+          99,
+          16,
+          42
+        ],
+        "slots": {
+          "1": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "case": "Blue513_sub16_does_not_use_main_slots",
+      "spell_id": 513,
+      "included": false,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          1,
+          99,
+          16,
+          42
+        ],
+        "slots": {
+          "0": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "1": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "case": "Blue513_main16_takes_precedence_over_sub16",
+      "spell_id": 513,
+      "included": false,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          16,
+          42,
+          16,
+          42
+        ],
+        "slots": {
+          "0": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "1": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "case": "Blue513_no_BLU_fails_installed_levels",
+      "spell_id": 513,
+      "included": false,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          3,
+          99,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "case": "Blue736_outside_slot_interval",
+      "spell_id": 736,
+      "included": true,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          16,
+          95,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "case": "unsupported_main_code",
+      "spell_id": 1,
+      "included": null,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          24,
+          99,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "case": "present_job0_is_not_missing_but_has_sentinel_level",
+      "spell_id": 1,
+      "included": false,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "case": "synthetic_Blue_without_BLU_skips_scan_after_job_pass",
+      "spell_id": 513,
+      "included": true,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "synthetic_metadata": {
+          "category": 6,
+          "required_levels_by_job": [
+            65535,
+            65535,
+            65535,
+            1,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            42,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535
+          ],
+          "job_permission_mask": 0,
+          "cost_restriction_flags": 0
+        }
+      }
+    },
+    {
+      "case": "synthetic_mainbit_set_required0_supp0",
+      "spell_id": 1,
+      "included": true,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          3,
+          99,
+          0,
+          0
+        ],
+        "supplementary": 0,
+        "synthetic_metadata": {
+          "category": 1,
+          "required_levels_by_job": [
+            65535,
+            65535,
+            65535,
+            0,
+            65535,
+            3,
+            65535,
+            5,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            5,
+            65535,
+            65535,
+            1
+          ],
+          "job_permission_mask": 8,
+          "cost_restriction_flags": 1
+        }
+      }
+    },
+    {
+      "case": "synthetic_mainbit_set_required1_supp0",
+      "spell_id": 1,
+      "included": false,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          3,
+          99,
+          0,
+          0
+        ],
+        "supplementary": 0,
+        "synthetic_metadata": {
+          "category": 1,
+          "required_levels_by_job": [
+            65535,
+            65535,
+            65535,
+            1,
+            65535,
+            3,
+            65535,
+            5,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            5,
+            65535,
+            65535,
+            1
+          ],
+          "job_permission_mask": 8,
+          "cost_restriction_flags": 1
+        }
+      }
+    },
+    {
+      "case": "synthetic_mainbit_set_required1_supp1",
+      "spell_id": 1,
+      "included": true,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          3,
+          99,
+          0,
+          0
+        ],
+        "supplementary": 1,
+        "synthetic_metadata": {
+          "category": 1,
+          "required_levels_by_job": [
+            65535,
+            65535,
+            65535,
+            1,
+            65535,
+            3,
+            65535,
+            5,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            5,
+            65535,
+            65535,
+            1
+          ],
+          "job_permission_mask": 8,
+          "cost_restriction_flags": 1
+        }
+      }
+    },
+    {
+      "case": "synthetic_mainbit_set_required65535_supp65534",
+      "spell_id": 1,
+      "included": false,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          3,
+          99,
+          0,
+          0
+        ],
+        "supplementary": 65534,
+        "synthetic_metadata": {
+          "category": 1,
+          "required_levels_by_job": [
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            3,
+            65535,
+            5,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            5,
+            65535,
+            65535,
+            1
+          ],
+          "job_permission_mask": 8,
+          "cost_restriction_flags": 1
+        }
+      }
+    },
+    {
+      "case": "synthetic_mainbit_set_required65535_supp65535",
+      "spell_id": 1,
+      "included": true,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "jobs": [
+          3,
+          99,
+          0,
+          0
+        ],
+        "supplementary": 65535,
+        "synthetic_metadata": {
+          "category": 1,
+          "required_levels_by_job": [
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            3,
+            65535,
+            5,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            5,
+            65535,
+            65535,
+            1
+          ],
+          "job_permission_mask": 8,
+          "cost_restriction_flags": 1
+        }
+      }
+    },
+    {
+      "case": "unrelated_high_job_bit_does_not_replace_current_job_bit",
+      "spell_id": 1,
+      "included": true,
+      "runtime_observed": false,
+      "semantic_inputs": {
+        "synthetic_metadata": {
+          "category": 1,
+          "required_levels_by_job": [
+            65535,
+            65535,
+            65535,
+            1,
+            65535,
+            3,
+            65535,
+            5,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            65535,
+            5,
+            65535,
+            65535,
+            1
+          ],
+          "job_permission_mask": 2147483648,
+          "cost_restriction_flags": 1
+        }
+      }
+    }
+  ],
+  "reused_runtime": {
+    "source": "Accepted32.4 activation/return trial, commit6fa3a45. Same recorded October baseline and guarded WHM11 fixture.",
+    "evidence": [
+      {
+        "path": "artifacts/quick-commands-32-returns/reference-self-cure/identity.json",
+        "sha256": "7e771528e6d3c8c7adb2ddbd3891cd1ad971724c05932809e2e4a31b40fe74f9"
+      },
+      {
+        "path": "artifacts/quick-commands-32-returns/reference-self-cure/magic-enter.png",
+        "sha256": "fe4b0153bf8ff0b627e3d32112ff9705bcbe7bbe27868746fe6d213a3dce584d"
+      },
+      {
+        "path": "artifacts/quick-commands-32-returns/reference-self-cure/magic-enter.json",
+        "sha256": "9787afb1b03d6c30103e2c8f63033649e72e61bc42023a7ffad7aab579cb4063"
+      },
+      {
+        "path": "artifacts/quick-commands-32-returns/reference-self-cure/magic-category-list.png",
+        "sha256": "06912790b7692199e55ad4582692103824584c5275bc3c4f07463f05625796b0"
+      },
+      {
+        "path": "artifacts/quick-commands-32-returns/reference-self-cure/trust-enter.png",
+        "sha256": "1e438305d3287a88e93cef353f6cc7d760bcc43997b546896b7236653ae09872"
+      },
+      {
+        "path": "artifacts/quick-commands-32-returns/reference-self-cure/trust-enter.json",
+        "sha256": "9787afb1b03d6c30103e2c8f63033649e72e61bc42023a7ffad7aab579cb4063"
+      }
+    ],
+    "positive": "Freshly reviewed retained magic-enter image shows Cure and CureII. Its control state reports job3/level11, HP12/MP12, self6 and zone231.",
+    "limit": "This bounded positive supports two-Cure construction only. It does not execute the additional cross-job, progression, mask or Blue cases.",
+    "concurrent_document_revalidation": {
+      "prior_document_sha256": "6f6a6d07cd3394489cf2654eaee054f4dcd96616d4d44daf375f633769e0d1de",
+      "current_document_sha256": "0fb1a061ce8d4d905f9ab55812818d9cb58fe5d4c92e7230d878c5347f3360f0",
+      "checked": "Re-read the activation_contract and verified its reused32.4 capture seals against the original retained artifacts. Other current document sections are not new authority for this filter."
+    }
+  },
+  "validation": {
+    "path": "artifacts/contextual-spell-filters-20261107/validation.json",
+    "sha256": "a6a8f270dd0c21d0f851d7dbb35faf8ec0a901169dcfcf20f41493461b90824a",
+    "original_byte_assertions": 27,
+    "semantic_cases": 49,
+    "restriction_mask_vectors": 1024,
+    "historical_file_seals_rechecked": 111,
+    "limits": "Static original assertions and derived cases, not original CPU execution or new native/runtime verification."
+  },
+  "research_manifest": {
+    "path": "artifacts/contextual-spell-filters-20261107/evidence-manifest.json",
+    "sha256": "97e354146af5c3febe7f483bdc878a2def8989b37affb15b431ba6db3db70db9"
+  },
+  "resource_ownership": "Ignored offline research only. No production code, Cargo, clients, controls, DB, USER, private copies, Git or runtime resources changed.",
+  "review_and_implementation": "Root reviewed source identities, all19 manifest inputs,49 semantic cases and the distinction from action admission. Implement only from this semantic contract. Missing selected Blue-slot input remains an explicit source prerequisite; admission35 and native acceptance remain open.",
+  "bounded_WHM11_case": {
+    "jobs": {
+      "main_job": 3,
+      "main_level": 11,
+      "sub_job": 0,
+      "sub_level": 0
+    },
+    "learned_ids": [
+      1,
+      2
+    ],
+    "complete_ready": true,
+    "metadata": [
+      {
+        "spell_id": 1,
+        "job_permission_mask": 0,
+        "cost_restriction_flags": 1,
+        "required_main_level": 1
+      },
+      {
+        "spell_id": 2,
+        "job_permission_mask": 0,
+        "cost_restriction_flags": 1,
+        "required_main_level": 11
+      }
+    ],
+    "supplementary_needed": false,
+    "blue_slots_needed": false,
+    "effects_needed_for_construction": false,
+    "Commands_Magic_rows": [
+      1,
+      2
+    ],
+    "Commands_Trust_rows": [],
+    "boundary": "This follows generic literal predicates, not a hardcoded job/scene/spell exception. Admission and row styling remain separately qualified."
+  }
+}
