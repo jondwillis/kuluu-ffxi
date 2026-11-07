@@ -207,6 +207,37 @@ impl CatalogueCaption {
         ("menu    keytops3", frame)
     }
 }
+const COUNTER_GLYPHS: &str = "0123456789:MP CostNex";
+
+/// Character identity within the observed English counter alphabet.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub struct CatalogueGlyph(char);
+impl CatalogueGlyph {
+    pub fn from_char(character: char) -> Result<Self, CatalogueArtError> {
+        if COUNTER_GLYPHS.contains(character) {
+            Ok(Self(character))
+        } else {
+            Err(CatalogueArtError::UnsupportedGlyph(character))
+        }
+    }
+    pub fn character(self) -> char {
+        self.0
+    }
+    pub fn frame(self) -> usize {
+        self.0 as usize - 32
+    }
+    fn binding(self) -> FrameKey {
+        ("font    fontshp", self.frame())
+    }
+}
+
+/// Complete glyph artwork with an advance; line layout and formatting remain consumer-owned.
+#[derive(Debug)]
+pub struct PreparedCatalogueGlyph<'a> {
+    pub element: &'a PreparedCatalogueElement,
+    pub advance: f32,
+}
+
 const MAGIC: [CatalogueCaption; 8] = [
     CatalogueCaption::WhiteMagic,
     CatalogueCaption::BlackMagic,
@@ -267,6 +298,7 @@ pub enum CatalogueArtError {
     PreparedTextureMismatch,
     UnsupportedMaterial([u8; 4]),
     UnknownIconOption,
+    UnsupportedGlyph(char),
     CommandMetadata(String),
     MissingCommand(CommandOrdinal),
 }
@@ -346,6 +378,7 @@ pub struct PreparedCatalogueSurface<'a> {
 pub enum CatalogueArtKey {
     Body(CatalogueBody, CatalogueBodyStyle, CatalogueBodyProfile),
     Caption(CatalogueCaption),
+    Glyph(CatalogueGlyph),
     Icon(CatalogueIcon),
 }
 impl CatalogueArtKey {
@@ -353,6 +386,7 @@ impl CatalogueArtKey {
         match self {
             Self::Body(body, style, profile) => PublicationKey::Body(body, style, profile),
             Self::Caption(caption) => PublicationKey::Frame(caption.binding()),
+            Self::Glyph(glyph) => PublicationKey::Frame(glyph.binding()),
             Self::Icon(icon) => {
                 PublicationKey::Frame((icon.family.element_group(), usize::from(icon.frame)))
             }
@@ -588,6 +622,16 @@ impl CatalogueArt {
         caption: CatalogueCaption,
     ) -> Result<&PreparedCatalogueElement, CatalogueArtError> {
         self.frame(PublicationKey::Frame(caption.binding()))
+    }
+    /// Returns the authored offset and shape unchanged, with width-minus-one spacing.
+    pub fn glyph(&self, character: char) -> Result<PreparedCatalogueGlyph<'_>, CatalogueArtError> {
+        let glyph = CatalogueGlyph::from_char(character)?;
+        let element = self.frame(PublicationKey::Frame(glyph.binding()))?;
+        let advance = element.bounds().width() - 1.0;
+        if !advance.is_finite() || advance < 0.0 {
+            return Err(CatalogueArtError::InvalidGeometry);
+        }
+        Ok(PreparedCatalogueGlyph { element, advance })
     }
     pub fn categories(
         &self,
@@ -1391,6 +1435,13 @@ fn refresh(
             preparation.caption(caption, &mut atlas, &ui, &mut images),
         ));
     }
+    for character in COUNTER_GLYPHS.chars() {
+        let glyph = CatalogueGlyph::from_char(character).expect("supported counter character");
+        entries.push((
+            CatalogueArtKey::Glyph(glyph),
+            preparation.frame(39542, glyph.binding(), &mut atlas, &ui, &mut images),
+        ));
+    }
     for (family, count) in [
         (CatalogueIconFamily::Magiconw, 677),
         (CatalogueIconFamily::Magico2w, 89),
@@ -1489,6 +1540,122 @@ mod tests {
         .init_resource::<Assets<Image>>()
         .add_plugins(CatalogueArtPlugins);
         app
+    }
+
+    #[test]
+    fn counter_glyph_identity_advances_and_source_loss_are_explicit() {
+        let fixture = Fixture::new();
+        let source = fixture.open();
+        let mut images = Assets::<Image>::default();
+        let image = images.add(Image::default());
+        let mut art = CatalogueArt::default();
+        let token = art.claim_provider::<()>().unwrap();
+        let mut entries = Vec::new();
+        let mut identities = std::collections::BTreeSet::new();
+        for character in COUNTER_GLYPHS.chars() {
+            let glyph = CatalogueGlyph::from_char(character).unwrap();
+            assert_eq!(glyph.character(), character);
+            assert_eq!(glyph.frame(), character as usize - 32);
+            assert!(identities.insert(CatalogueArtKey::Glyph(glyph).binding()));
+            assert_ne!(
+                CatalogueArtKey::Glyph(glyph).binding(),
+                CatalogueArtKey::Caption(CatalogueCaption::Yes).binding()
+            );
+            let (width, top, height) = match character {
+                ' ' => (4.0, 0.0, 8.0),
+                ':' => (5.0, 0.0, 10.0),
+                't' => (6.0, 0.0, 11.0),
+                'x' => (9.0, 2.0, 9.0),
+                _ => (9.0, 0.0, 11.0),
+            };
+            let mut prepared = quad(image.clone(), 0.0);
+            prepared.rect = Rect::new(0.0, top, width, top + height);
+            entries.push((
+                CatalogueArtKey::Glyph(glyph),
+                prepare_complete(vec![prepared], &images),
+            ));
+        }
+        art.publish(
+            &token,
+            CatalogueArtPublication::Ready {
+                source: source.clone(),
+                theme: None,
+                entries,
+                command_icons: None,
+            },
+        )
+        .unwrap();
+        assert!(art.matches_sources(
+            &ItemDatRoot(Some(source.clone())),
+            &UiElementDatRoot(Some(source.clone()))
+        ));
+        assert!(!art.matches_sources(
+            &ItemDatRoot(Some(fixture.open())),
+            &UiElementDatRoot(Some(source.clone()))
+        ));
+        for character in COUNTER_GLYPHS.chars() {
+            let glyph = art.glyph(character).unwrap();
+            assert_eq!(glyph.element.parts().len(), 1);
+            assert_eq!(glyph.advance, glyph.element.bounds().width() - 1.0);
+        }
+        assert_eq!(art.glyph('0').unwrap().advance, 8.0);
+        assert_eq!(art.glyph(':').unwrap().advance, 4.0);
+        assert_eq!(art.glyph(' ').unwrap().advance, 3.0);
+        assert_eq!(art.glyph('x').unwrap().element.bounds().min.y, 2.0);
+        for character in ['A', '-', '\n', 'é', '９'] {
+            assert_eq!(
+                CatalogueGlyph::from_char(character),
+                Err(CatalogueArtError::UnsupportedGlyph(character))
+            );
+            assert_eq!(
+                art.glyph(character).unwrap_err(),
+                CatalogueArtError::UnsupportedGlyph(character)
+            );
+        }
+        let replacement_source = fixture.open();
+        let replacement = prepare_complete(vec![quad(image.clone(), 4.0)], &images).unwrap();
+        let generation = art.generation();
+        art.publish(
+            &token,
+            CatalogueArtPublication::Ready {
+                source: replacement_source.clone(),
+                theme: None,
+                entries: vec![(
+                    CatalogueArtKey::Glyph(CatalogueGlyph::from_char('0').unwrap()),
+                    Ok(replacement),
+                )],
+                command_icons: None,
+            },
+        )
+        .unwrap();
+        assert_eq!(art.generation(), generation + 1);
+        assert!(!art.matches_sources(
+            &ItemDatRoot(Some(source.clone())),
+            &UiElementDatRoot(Some(source))
+        ));
+        assert!(art.matches_sources(
+            &ItemDatRoot(Some(replacement_source.clone())),
+            &UiElementDatRoot(Some(replacement_source))
+        ));
+        assert_eq!(art.glyph('0').unwrap().element.bounds().min.x, 4.0);
+        assert!(matches!(
+            art.glyph('8'),
+            Err(CatalogueArtError::MissingElement { .. })
+        ));
+        let generation = art.generation();
+        art.publish(
+            &token,
+            CatalogueArtPublication::Unavailable {
+                error: CatalogueArtError::MissingSource,
+                command_icons: None,
+            },
+        )
+        .unwrap();
+        assert_eq!(art.generation(), generation + 1);
+        assert_eq!(
+            art.glyph('0').unwrap_err(),
+            CatalogueArtError::MissingSource
+        );
     }
 
     #[test]
@@ -2786,6 +2953,63 @@ mod tests {
             PreparedUiSampling::RepeatNearestMagLinearMin
         );
         let dats = read_ui_dats(&root);
+        for character in COUNTER_GLYPHS.chars() {
+            let identity = CatalogueGlyph::from_char(character).unwrap();
+            let glyph = art.glyph(character).unwrap();
+            assert_eq!(glyph.element.parts().len(), 1);
+            assert_component_sampling_and_full_sources(
+                glyph.element,
+                39542,
+                identity.binding(),
+                &dats,
+                app.world().resource::<Assets<Image>>(),
+            );
+            let expected_rect = match character {
+                ' ' => Rect::new(0.0, 0.0, 4.0, 8.0),
+                ':' => Rect::new(0.0, 0.0, 5.0, 10.0),
+                't' => Rect::new(0.0, 0.0, 6.0, 11.0),
+                'x' => Rect::new(0.0, 2.0, 9.0, 11.0),
+                _ => Rect::new(0.0, 0.0, 9.0, 11.0),
+            };
+            let part = &glyph.element.parts()[0];
+            assert_eq!(part.prepared.rect, expected_rect);
+            assert_eq!(part.prepared.rotation, Rot2::IDENTITY);
+            assert_eq!(glyph.advance, expected_rect.width() - 1.0);
+            assert_eq!(
+                part.blend,
+                if character == ' ' {
+                    ByteSpaceUiBlend::SourceAlphaAdditive
+                } else {
+                    ByteSpaceUiBlend::SourceAlphaOver
+                }
+            );
+            let source_rect = if character.is_ascii_digit() {
+                Vec2::new(19.0, 23.0)
+            } else if character == ':' {
+                Vec2::new(5.0, 10.0)
+            } else if character == ' ' {
+                Vec2::new(4.0, 8.0)
+            } else if character == 't' {
+                Vec2::new(13.0, 23.0)
+            } else if character == 'x' {
+                Vec2::new(19.0, 19.0)
+            } else {
+                Vec2::new(19.0, 23.0)
+            };
+            assert_eq!(
+                (part.prepared.uvs[3] - part.prepared.uvs[0]) * 256.0,
+                source_rect
+            );
+            assert_eq!(
+                app.world()
+                    .resource::<Assets<Image>>()
+                    .get(&part.prepared.image)
+                    .unwrap()
+                    .size(),
+                UVec2::splat(256)
+            );
+        }
+
         let skin_bytes = std::fs::read(root.resolve(14).unwrap().path_under(&root)).unwrap();
         let templates = find_ui_element_group(&skin_bytes, "menu    win00").unwrap();
         let mut preparation = Preparation::with_theme(
@@ -3321,6 +3545,9 @@ mod tests {
             Err(CatalogueArtError::UnknownTheme)
         ));
         assert!(art.caption(CatalogueCaption::WhiteMagic).is_ok());
+        for character in COUNTER_GLYPHS.chars() {
+            assert!(art.glyph(character).is_ok());
+        }
         assert!(matches!(
             art.caption(CatalogueCaption::Commands),
             Err(CatalogueArtError::UnknownTheme)

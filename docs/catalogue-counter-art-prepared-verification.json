@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.56",
+  "status": "verified_passive_capability",
+  "scope": "Passive original counter glyph preparation. Formatting, value projection, layout, timing, tint application and visible catalogue acceptance remain28.",
+  "source": {
+    "kuluu-render/src/catalogue_art.rs": "9f10f89939ac19863f863c7c6686f480ff73aedc885d14827bbe9369b7a8ebb9"
+  },
+  "dependencies": [
+    {
+      "bead": "kuluu-next-zdd.29.55",
+      "commit": "ccf80fa",
+      "role": "Recorded semantic counter glyph contract, accepted before implementation."
+    },
+    {
+      "bead": "kuluu-next-zdd.29.54",
+      "commit": "83e126e",
+      "role": "Existing passive body/caption capability and typed publication identity."
+    },
+    {
+      "bead": "kuluu-next-zdd.29.49",
+      "role": "Existing rich prepared atlas bindings; no changes to atlas source."
+    }
+  ],
+  "specifications": {
+    "docs/catalogue-counter-font-observations.json": "e2b24a5f4ff3993b3feee59e38b69c9249b1353d3141580ab5dbce95903b0bcc",
+    "docs/catalogue-secondary-chrome-observations.json": "62756c7278c8dfdd9a97ea189d7ccc01a5ac123b00636ba548e743f39af97b1a",
+    "docs/catalogue-command-namespace-observations.json": "3e17414dbf78b1db2268b49ab69c7628168bbf223bd7ca19e345eb324f1b01ae"
+  },
+  "contract": {
+    "owner": "Existing CatalogueArtPlugin and exclusive publication token. No new plugin, renderer, glyph atlas, input or text owner.",
+    "api": {
+      "identity": "CatalogueGlyph::from_char(char) validates the supported alphabet; character() and frame() expose semantic identity.",
+      "publication": "CatalogueArtKey::Glyph uses existing Frame(group,index) cache identity.",
+      "lookup": "CatalogueArt::glyph(char) returns PreparedCatalogueGlyph with complete element and authored width-minus-one advance."
+    },
+    "supported_characters": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      ":",
+      "M",
+      "P",
+      " ",
+      "C",
+      "o",
+      "s",
+      "t",
+      "N",
+      "e",
+      "x"
+    ],
+    "unknown": "Unsupported characters return CatalogueArtError::UnsupportedGlyph. No Unicode replacement or public-font fallback.",
+    "resource": {
+      "file_id": 39542,
+      "path": "ROM/119/51.DAT",
+      "sha256": "04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d",
+      "group": "font    fontshp",
+      "texture": "font    font",
+      "texture_size": [
+        256,
+        256
+      ]
+    },
+    "selection": "Supported ASCII frame equals character code minus32. Digits use16..25; colon26; space0.",
+    "preservation": "Every prepared part retains full-source pixels, geometry, rotation, authored offsets, loaded corners, UVs and material. The x offset of2 remains in the artwork.",
+    "advance": "Authored glyph width minus1. Digits8, colon4, space3. The API does not construct or position strings.",
+    "sampling": "Existing scoped Repeat U/V, nearest magnification and linear minification. No new mip policy.",
+    "material": "Original prepared material and loaded corners retained. Non-space uses SourceAlphaOver; space uses SourceAlphaAdditive. Runtime emitted c0808080 from55 does not authorize a second baked tint in this provider.",
+    "theme": "Glyph resources are static and remain available when selected skin is unknown. Body and Commands-caption theme requirements remain unchanged.",
+    "lifecycle": "Existing coherent UI/item source Arcs, source hash qualification, complete generation publication, source replacement/loss and optional provider omission remain authoritative.",
+    "unchanged": "All40/54 body, caption and icon paths; OriginalNumericArt and existing public-font behavior."
+  },
+  "verification": {
+    "executed_by": "Root owns all Cargo, asset, lint, GPU and runtime checks. Implementing actor ran only scoped rustfmt and JSON validation.",
+    "checks": [
+      {
+        "name": "Catalogue CPU and explicit October canonical checks",
+        "status": "passed",
+        "result": "51 passed; 0 failed; 0 ignored. Explicit qualified October FFXI_DAT_PATH; all21 glyphs, existing40/54 bodies/captions and Mighty/Wasp regressions.",
+        "log": "/tmp/kuluu-drive/catalogue-counter56-cp9-tests.log",
+        "sha256": "a70f437d1883b1bc6bfed4e756dfb9a232b22eb2803692c9e8804532c081ba06"
+      },
+      {
+        "name": "Strict production renderer library Clippy",
+        "status": "passed",
+        "result": "clippy -p kuluu-render --lib -- -D warnings",
+        "log": "/tmp/kuluu-drive/catalogue-counter56-cp9-clippy.log",
+        "sha256": "184da088a12a373a192cc58b6bd616fe26a2b659b53bca23e114edc6db9329c7"
+      },
+      {
+        "name": "Root source, comments and whitespace review",
+        "status": "passed",
+        "result": "Reviewed only56 delta, bounded supported identities, retained complete glyph geometry and source lifecycle, no new owner. Scoped diff check passed."
+      }
+    ],
+    "test_contracts": [
+      {
+        "name": "counter_glyph_identity_advances_and_source_loss_are_explicit",
+        "coverage": "Supported identity/frame/key isolation; complete prepared offsets and advance; unsupported ASCII/Unicode; same-path source identity; replacement, partial publication and loss."
+      },
+      {
+        "name": "canonical_catalogue_surfaces_and_known_icons_are_complete",
+        "coverage": "All21 glyphs, exact full-source texture pixels, frame UVs, geometry/rotation, x offset2, loaded corners, material, sampler and advance; unknown skin independence. Existing54 bodies/captions and corrected Mighty/Wasp icon regressions retained.",
+        "requirement": "Ignored test requires explicit qualified October FFXI_DAT_PATH with no overlays."
+      }
+    ],
+    "source_comment_review": "Reviewed only own changed comments against docs/comment-policy.md. They explain bounded identity, authored spacing and consumer layout ownership.",
+    "formatting": "rustfmt --edition2021 applied only to catalogue_art.rs.",
+    "json_parse": "passed"
+  },
+  "limits": [
+    "Only digits0 and8 were runtime-witnessed in55; all10 are asset-qualified.",
+    "No native rendered counter, GPU parity, other language or enhanced-font acceptance.",
+    "No formatting, MP/Next semantic values, category policy or source-namespace conversion.",
+    "No changes to battle numerals or source binary layouts."
+  ],
+  "tested_manifest": {
+    "path": "artifacts/catalogue-ui-20261107/right-art-checkpoint-9.json",
+    "sha256": "b5ec9eea36346b95a6c950abb3ef7ffc22bb91964ab2bf62a97cd93ac4d7015c",
+    "files": 673,
+    "scope": "Combined checkpoint includes unrelated cursor gate checks. This record accepts only56 passive counter glyph preparation."
+  }
+}
