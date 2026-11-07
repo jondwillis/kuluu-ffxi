@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.32.2",
+  "parent": "kuluu-next-zdd.32",
+  "status": "verified_passive_commands_art_preparation",
+  "scope": "Passive preparation and publication of qualified untargeted five-row Commands artwork. No renderer, menu takeover, input, help, target policy, animation clock or eligibility implementation.",
+  "source": {
+    "path": "kuluu-render/src/catalogue_art.rs",
+    "sha256": "17306bbe8026fcd4ebc6612cae854e5defc52ba0c3c1206a5b9939fe1120e6d9"
+  },
+  "checkpoint": {
+    "path": "artifacts/catalogue-ui-20261107/quick32-art-checkpoint-2.json",
+    "sha256": "4857afe6cd21b85b300456cb0c23feb7e36f156dbab34253e727d65a0eccd38a",
+    "files": 674,
+    "committed_base": "e1a0ff520a067feda4f1d9abc89ca728d82bdfd7"
+  },
+  "specification": {
+    "path": "docs/quick-commands-observations.json",
+    "sha256": "cc312e855a44786ca7d8cf5bf20dd7f6317b5590f251c3b602ebcc5a2d10ff1c",
+    "accepted_changes": [
+      "eceec3b initial artwork specification",
+      "3a9dcc0 body alpha-test addendum",
+      "d2ebe1f logical body source correction"
+    ],
+    "scope_limit": "The sealed current document also records membership/help observations. This capability implements artwork only; those behavioral contracts are not acceptance claims here."
+  },
+  "reference_evidence": {
+    "artifacts/quick-commands-32/reference-self-cure/identity.json": "64f80df9f0f5c461c01ade403cf81f162f44d8b0a28ea84e491d0069e4febb78",
+    "artifacts/quick-commands-32/reference-self-cure/profile.json": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48",
+    "artifacts/quick-commands-32/reference-self-cure/effective-settings.json": "b2b78c811327983f04c5311c81f7e1a8617f92eb1752d4818825e086b7fd3230",
+    "artifacts/quick-commands-32/reference-self-cure/bindings.json": "99c40b9eaf2e0915be18006cd6e3b06c1cc4961baeb568e6810d81e8dff3314b",
+    "artifacts/quick-commands-32/reference-self-cure/art-projection.json": "49e78040d20383ae0b478f2e7ac228d7b3d24dbb331e0ae9eab123dcd658ee24"
+  },
+  "architecture": {
+    "owner": "Existing exclusive CatalogueArtPlugin and CatalogueArtSet; existing UiElementAtlas prepared cache and source Arc lifecycle remain sole owners.",
+    "publication": "CatalogueBody::QuickCommands uses a distinct bounded body identity. CatalogueArtKey::QuickCaption and CatalogueArt::quick_caption isolate Commands-specific alpha metadata from existing category captions, including Trust.",
+    "source_scope": "Private catalogue_ui_dats appends explicitly resolved logical file1 after existing read_ui_dats sources. Global UI_DAT_FILE_IDS and shared lookup precedence are unchanged. Explicit prepared binding context selects the exact Commands element source.",
+    "lifecycle": "Existing provider generations, source replacement/loss and optional theme/profile availability apply. No new texture cache, input owner or renderer is introduced.",
+    "compatibility": "Existing catalogue bodies, counter/ordinary glyphs and captions preserve their metadata. Supported body style is explicitly Standard; no highlighted Commands body or arbitrary row-count template is published."
+  },
+  "contract": {
+    "body_source": {
+      "logical_file_id": 1,
+      "VTABLE_entry": 1,
+      "FTABLE_u16_le": 1,
+      "path": "ROM/0/1.DAT",
+      "sha256": "b3ecf0e59b9da9aa27f01bd9a2cb2aa8bf163a849506d9a30a60dff134666483",
+      "chunk_type": 49,
+      "chunk_tag": "fram",
+      "name_16_bytes": "menu    frames  ",
+      "payload_sha256": "6c84282d20ced2e218c7d2e8d3f57fad635aee88768b3de3699cdd68dff1d2f8",
+      "frame": 166,
+      "authored_parts": 21
+    },
+    "body": "Exact menu frames166 authored21parts: replace authored fill with selected-theme procedural112x88 fill and8edges/corners, then retain authoredparts1..10 only. Complete emittedbody19parts,10fixedrow shadows. No crop or inferred universal row formula.",
+    "body_shadows": "Five pairs at local(23,7+16r) and(71,7+16r), sizes48x15 and40x15. All loaded colors/materials are preserved.",
+    "body_material": "GREATER0 applies explicitly to all19parts of QuickCommands only. Existing body alpha-test metadata remains unchanged.",
+    "captions": [
+      {
+        "role": "Chat",
+        "frame": 1,
+        "parts": 12
+      },
+      {
+        "role": "Magic",
+        "frame": 7,
+        "parts": 14
+      },
+      {
+        "role": "Abilities",
+        "frame": 4,
+        "parts": 20
+      },
+      {
+        "role": "Trust",
+        "frame": 505,
+        "parts": 12
+      },
+      {
+        "role": "Items",
+        "frame": 10,
+        "parts": 12
+      }
+    ],
+    "caption_source": "Qualified file39542 menu keytops3. Chat1/Magic7/Abilities4/Trust505/Items10 preserve complete authored plates, shadows, foreground and right indicators.",
+    "caption_metadata": "Explicit GreaterZeroRoundedByte; nearest MAG/linear MIN with existing explicit host Repeat sampling context. Plates/foreground SourceAlphaAdditive; shadows SourceAlphaReverseSubtract. Preserve full prepared UVs, corners, rotation, loaded RGBA and original shape material.",
+    "placement_boundary": "Provider leaves placement and runtime tint consumer-owned. Canonical replay applies recorded resting origin panel+(21,5+16r), selectedChat/Magic(-1,-1), and recorded active/resting tints to verify prepared art.",
+    "draw_counts": "Two captured scenarios each contain70captionparts, giving140parts/560cornertints. Body shadows are separate from that140 count.",
+    "pointer_boundary": "No pointer asset or timing implementation added by this task. Existing semantic evidence records pointer separately."
+  },
+  "checks": {
+    "catalogue_art_all": {
+      "status": "passed",
+      "passed": 27,
+      "failed": 0,
+      "ignored": 0,
+      "duration_seconds": 1.71,
+      "includes_explicit_canonical": 4,
+      "log": {
+        "path": "/tmp/kuluu-drive/quick32-art-cp2-all-v2.log",
+        "sha256": "1da2eebe99325878e3b5882ab1b0a8f01284d637814d01ac4543e6e75386b94c"
+      }
+    },
+    "new_cpu_test": "quick_commands_keys_are_bounded_and_preserve_legacy_caption_identity",
+    "new_canonical_test": "canonical_quick_commands_body_and_all_140_caption_parts_match_observations",
+    "canonical_coverage": [
+      "19bodyparts and explicit alpha metadata",
+      "10shadow rectangles and original loaded material/colors",
+      "140captionparts with all560corner tints",
+      "Full translated geometry, texel-rounded UVs, blend and sampling",
+      "Legacy Trust metadata remains absent alpha-test",
+      "Wrong logical13 lacks bodygroup; logical1 qualified",
+      "Source omission/recovery and deleted cached image recovery under source Arc replacement"
+    ],
+    "canonical_environment": "Explicit qualified October FFXI_DAT_PATH; KULUU_QUICK32_EVIDENCE_ROOT=/Users/jon/src/kuluu and KULUU_FONT57_EVIDENCE_ROOT=/Users/jon/src/kuluu. Sealed projection is read at runtime, with exact SHA assertion.",
+    "strict_joint_production_clippy": {
+      "status": "passed",
+      "terminal_exit_code": 0,
+      "duration_seconds": 37.57,
+      "packages": [
+        "kuluu-render",
+        "kuluu"
+      ],
+      "features": [
+        "native-window"
+      ],
+      "targets": "production libraries",
+      "strictness": "-D warnings",
+      "log": {
+        "path": "/tmp/kuluu-drive/quick32-art-cp2-clippy.log",
+        "sha256": "0cb46e5e16ec32c546ce247cfedee34489478fb7ffbddbac1c5f4991db4c4e83"
+      },
+      "executed_by": "Root; polled owned session85641 to terminal exit0."
+    },
+    "comment_review": "Source actor reviewed changed comments; Root source-comment review completed. Scoped rustfmt and whitespace checks passed. No source comments changed during this documentation task."
+  },
+  "history": [
+    {
+      "checkpoint": {
+        "path": "artifacts/catalogue-ui-20261107/quick32-art-checkpoint-1.json",
+        "sha256": "63107d741fb4284410ccd8f48302e055c0c19f1c83a0faac2d6a7e8a4419bd0f"
+      },
+      "source_sha256": "a6c81a0d889ba20ac84ef35470f96c54f54a950f8b12d5ef4c95c72211cb389e",
+      "cpu": {
+        "passed": 23,
+        "failed": 0,
+        "ignored": 4,
+        "log": {
+          "path": "/tmp/kuluu-drive/quick32-art-cp1-cpu.log",
+          "sha256": "6a0421609e164f3d3de5a5d32f9bf5e1ce2432a42f61878e2378a94871b160d1"
+        }
+      },
+      "canonical": {
+        "passed": 0,
+        "failed": 1,
+        "log": {
+          "path": "/tmp/kuluu-drive/quick32-art-cp1-canonical.log",
+          "sha256": "d7434faa68636782dad696a41f6f997e9b64cb228c32b000b9ceda36ed6c78f2"
+        }
+      },
+      "cause": "Implementation mistook logical13 for ROM/0/1. Canonical body lookup failed MissingElement(menu frames166). Recorded correction established logical1 and exact DAT identity before provider edit. No geometry or tolerance was relaxed."
+    },
+    {
+      "checkpoint": {
+        "path": "artifacts/catalogue-ui-20261107/quick32-art-checkpoint-2.json",
+        "sha256": "4857afe6cd21b85b300456cb0c23feb7e36f156dbab34253e727d65a0eccd38a"
+      },
+      "log": {
+        "path": "/tmp/kuluu-drive/quick32-art-cp2-all.log",
+        "sha256": "0f9ff8c70f8f9e7a8b658aa2ba8a5827ea11e0abe232b4334916d65ff04f1547"
+      },
+      "passed": 26,
+      "failed": 1,
+      "cause": "Harness omitted KULUU_FONT57_EVIDENCE_ROOT for an existing explicit65projection replay. New Commands canonical test passed. Supplying the existing evidence environment produced27passes without source change."
+    }
+  ],
+  "limits": [
+    "CPU/canonical passive-provider verification only; no new GPU run or native Commands presenter acceptance.",
+    "Parent32 and consumer32.3 remain open for input, layout, help, pointer, close/reopen and matched native/reference verification.",
+    "Five-row112x88body only; no variable-row, arbitrary viewport, animation timing or general skin override policy claim.",
+    "Artwork presence is not gameplay eligibility, Trust policy, action admission or runtime source-readiness proof."
+  ],
+  "execution": "Root owns Cargo and frozen private checkpoints. Documentation/source actor ran no Cargo, GPU, client, database, private-copy or Git operation."
+}

@@ -22,7 +22,11 @@ use crate::ui_element_atlas::{
 };
 
 // Qualified static resource identities from the accepted complete catalogue bank.
-const SOURCES: [(u32, &str); 4] = [
+const SOURCES: [(u32, &str); 5] = [
+    (
+        1,
+        "b3ecf0e59b9da9aa27f01bd9a2cb2aa8bf163a849506d9a30a60dff134666483",
+    ),
     (
         13,
         "9d88e0990c25080ee84434e71c881743147879c43964ce7c969e2e586f08b2e2",
@@ -112,6 +116,7 @@ pub enum CatalogueBody {
     List,
     Counter,
     Confirmation,
+    QuickCommands,
 }
 /// Explicit template choice; no native focus decision is inferred by the asset provider.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -144,6 +149,7 @@ impl CatalogueBody {
                 Self::MagicOptions => 58.0,
                 Self::AbilityOptions | Self::Counter | Self::Confirmation => 42.0,
                 Self::List => 200.0,
+                Self::QuickCommands => 88.0,
             },
         )
     }
@@ -155,12 +161,17 @@ impl CatalogueBody {
             Self::AbilityOptions => ("menu    windowps", 463),
             Self::List | Self::Counter => ("menu    win00", 0),
             Self::Confirmation => ("menu    comwin", 1),
+            Self::QuickCommands => ("menu    frames", 166),
         }
     }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CatalogueCaption {
+    Chat,
+    Magic,
+    Abilities,
+    Items,
     WhiteMagic,
     BlackMagic,
     Songs,
@@ -184,6 +195,10 @@ pub enum CatalogueCaption {
 impl CatalogueCaption {
     fn binding(self) -> (&'static str, usize) {
         let frame = match self {
+            Self::Chat => 1,
+            Self::Magic => 7,
+            Self::Abilities => 4,
+            Self::Items => 10,
             Self::WhiteMagic => 8,
             Self::BlackMagic => 9,
             Self::Songs => 14,
@@ -207,6 +222,14 @@ impl CatalogueCaption {
         ("menu    keytops3", frame)
     }
 }
+const QUICK_CAPTIONS: [CatalogueCaption; 5] = [
+    CatalogueCaption::Chat,
+    CatalogueCaption::Magic,
+    CatalogueCaption::Abilities,
+    CatalogueCaption::Trust,
+    CatalogueCaption::Items,
+];
+
 /// The only qualified ordinary catalogue face. Selection remains explicit.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum CatalogueOrdinaryFace {
@@ -449,6 +472,7 @@ pub struct PreparedCatalogueSurface<'a> {
 pub enum CatalogueArtKey {
     Body(CatalogueBody, CatalogueBodyStyle, CatalogueBodyProfile),
     Caption(CatalogueCaption),
+    QuickCaption(CatalogueCaption),
     Glyph(CatalogueGlyph),
     OrdinaryGlyph(CatalogueOrdinaryFace, CatalogueOrdinaryGlyph),
     Icon(CatalogueIcon),
@@ -458,6 +482,7 @@ impl CatalogueArtKey {
         match self {
             Self::Body(body, style, profile) => PublicationKey::Body(body, style, profile),
             Self::Caption(caption) => PublicationKey::Frame(caption.binding()),
+            Self::QuickCaption(caption) => PublicationKey::QuickCaption(caption.binding()),
             Self::Glyph(glyph) => PublicationKey::Frame(glyph.binding()),
             Self::OrdinaryGlyph(face, glyph) => PublicationKey::OrdinaryGlyph(face, glyph),
             Self::Icon(icon) => {
@@ -494,13 +519,14 @@ type FrameKey = (&'static str, usize);
 enum PublicationKey {
     Body(CatalogueBody, CatalogueBodyStyle, CatalogueBodyProfile),
     Frame(FrameKey),
+    QuickCaption(FrameKey),
     OrdinaryGlyph(CatalogueOrdinaryFace, CatalogueOrdinaryGlyph),
 }
 impl PublicationKey {
     fn diagnostic_frame(self) -> FrameKey {
         match self {
             Self::Body(body, _, _) => body.binding(),
-            Self::Frame(frame) => frame,
+            Self::Frame(frame) | Self::QuickCaption(frame) => frame,
             Self::OrdinaryGlyph(_, glyph) => (ORDINARY_TEXTURE, glyph.index()),
         }
     }
@@ -699,6 +725,13 @@ impl CatalogueArt {
         caption: CatalogueCaption,
     ) -> Result<&PreparedCatalogueElement, CatalogueArtError> {
         self.frame(PublicationKey::Frame(caption.binding()))
+    }
+    /// Returns Commands caption metadata without changing the legacy category-caption contract.
+    pub fn quick_caption(
+        &self,
+        caption: CatalogueCaption,
+    ) -> Result<&PreparedCatalogueElement, CatalogueArtError> {
+        self.frame(PublicationKey::QuickCaption(caption.binding()))
     }
     /// Returns the authored offset and shape unchanged, with width-minus-one spacing.
     pub fn glyph(&self, character: char) -> Result<PreparedCatalogueGlyph<'_>, CatalogueArtError> {
@@ -1026,6 +1059,21 @@ fn compose_framed_body(
     )
 }
 
+// Commands uses an additional exact source without changing shared atlas fallback precedence.
+fn catalogue_ui_dats(root: &DatRoot) -> Vec<(u32, Vec<u8>)> {
+    let mut dats = read_ui_dats(root);
+    if dats.iter().any(|(id, _)| *id == 1) {
+        return dats;
+    }
+    let Ok(location) = root.resolve(1) else {
+        return dats;
+    };
+    if let Ok(bytes) = std::fs::read(location.path_under(root)) {
+        dats.push((1, bytes));
+    }
+    dats
+}
+
 fn qualify(file: u32, dats: &[(u32, Vec<u8>)]) -> Result<(), CatalogueArtError> {
     let expected = SOURCES
         .iter()
@@ -1135,22 +1183,38 @@ impl<'a> Preparation<'a> {
             name: name.into(),
         })
         .to_vec();
+        let authored_file = if body == CatalogueBody::QuickCommands {
+            1
+        } else {
+            39542
+        };
         let authored_context = PreparedUiBindingsContext {
-            element_file_id: Some(39542),
+            element_file_id: Some(authored_file),
             texture_sources: textures.clone(),
             sampling: PreparedUiSampling::RepeatNearestMagLinearMin,
         };
         let authored = if matches!(body, CatalogueBody::List | CatalogueBody::Counter) {
             None
         } else {
-            Some(self.frame_with_bindings(
-                39542,
+            let mut authored = self.frame_with_bindings(
+                authored_file,
                 body.binding(),
                 atlas,
                 root,
                 images,
                 Some(&authored_context),
-            )?)
+            )?;
+            if body == CatalogueBody::QuickCommands {
+                // Only the five witnessed shadow pairs belong to this bounded panel.
+                if authored.parts.len() != 21 {
+                    return Err(CatalogueArtError::ComponentCount {
+                        expected: 21,
+                        actual: authored.parts.len(),
+                    });
+                }
+                authored.parts.truncate(11);
+            }
+            Some(authored)
         };
         let template_context = PreparedUiBindingsContext {
             element_file_id: Some(theme.file_id()),
@@ -1196,7 +1260,13 @@ impl<'a> Preparation<'a> {
                 UVec2::splat(32),
             )?);
         }
-        compose_framed_body(authored, fill, borders, images)
+        let mut complete = compose_framed_body(authored, fill, borders, images)?;
+        if body == CatalogueBody::QuickCommands {
+            for part in &mut complete.parts {
+                part.alpha_test = Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte);
+            }
+        }
+        Ok(complete)
     }
     fn template_quad(
         &mut self,
@@ -1281,6 +1351,19 @@ impl<'a> Preparation<'a> {
             images,
             Some(&context),
         )
+    }
+    fn quick_caption(
+        &mut self,
+        caption: CatalogueCaption,
+        atlas: &mut UiElementAtlas,
+        root: &UiElementDatRoot,
+        images: &mut Assets<Image>,
+    ) -> FrameResult {
+        let mut element = self.caption(caption, atlas, root, images)?;
+        for part in &mut element.parts {
+            part.alpha_test = Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte);
+        }
+        Ok(element)
     }
     fn frame(
         &mut self,
@@ -1619,7 +1702,7 @@ fn refresh(
         return;
     };
     let source = state.sources.ui.as_ref().unwrap().clone();
-    let dats = read_ui_dats(&source);
+    let dats = catalogue_ui_dats(&source);
     let mut preparation = Preparation::with_theme(&dats, &source, state.sources.theme);
     let mut entries = Vec::new();
     for body in [
@@ -1630,11 +1713,15 @@ fn refresh(
         CatalogueBody::List,
         CatalogueBody::Counter,
         CatalogueBody::Confirmation,
+        CatalogueBody::QuickCommands,
     ] {
         for style in [
             CatalogueBodyStyle::Standard,
             CatalogueBodyStyle::Highlighted,
         ] {
+            if body == CatalogueBody::QuickCommands && style != CatalogueBodyStyle::Standard {
+                continue;
+            }
             entries.push((
                 CatalogueArtKey::Body(body, style, CatalogueBodyProfile::NormalFramed),
                 preparation.body(body, style, &mut atlas, &ui, &mut images),
@@ -1651,6 +1738,12 @@ fn refresh(
         entries.push((
             CatalogueArtKey::Caption(caption),
             preparation.caption(caption, &mut atlas, &ui, &mut images),
+        ));
+    }
+    for caption in QUICK_CAPTIONS {
+        entries.push((
+            CatalogueArtKey::QuickCaption(caption),
+            preparation.quick_caption(caption, &mut atlas, &ui, &mut images),
         ));
     }
     for character in COUNTER_GLYPHS.chars() {
@@ -3205,6 +3298,248 @@ mod tests {
                 })
             );
         }
+    }
+
+    #[test]
+    fn quick_commands_keys_are_bounded_and_preserve_legacy_caption_identity() {
+        assert_eq!(CatalogueBody::QuickCommands.size(), Vec2::new(112.0, 88.0));
+        assert_eq!(
+            CatalogueBody::QuickCommands.binding(),
+            ("menu    frames", 166)
+        );
+        assert_eq!(
+            QUICK_CAPTIONS.map(|caption| caption.binding().1),
+            [1, 7, 4, 505, 10]
+        );
+        for caption in QUICK_CAPTIONS {
+            assert_ne!(
+                CatalogueArtKey::QuickCaption(caption).binding(),
+                CatalogueArtKey::Caption(caption).binding()
+            );
+        }
+        assert_ne!(
+            CatalogueCaption::Abilities.binding(),
+            CatalogueCaption::JobAbilities.binding()
+        );
+        let fixture = Fixture::new();
+        let mut app = app(fixture.open());
+        app.update();
+        for caption in QUICK_CAPTIONS {
+            assert!(app
+                .world()
+                .resource::<CatalogueArt>()
+                .quick_caption(caption)
+                .is_err());
+        }
+        assert!(app.get_sub_app(bevy::render::RenderApp).is_none());
+    }
+
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH and KULUU_QUICK32_EVIDENCE_ROOT with sealed Commands projections"]
+    fn canonical_quick_commands_body_and_all_140_caption_parts_match_observations() {
+        let root = Arc::new(
+            DatRoot::open(std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"))
+                .unwrap()
+                .with_overlays(Vec::new()),
+        );
+        let evidence = PathBuf::from(
+            std::env::var_os("KULUU_QUICK32_EVIDENCE_ROOT")
+                .expect("set KULUU_QUICK32_EVIDENCE_ROOT"),
+        );
+        let bytes = std::fs::read(
+            evidence.join("artifacts/quick-commands-32/reference-self-cure/art-projection.json"),
+        )
+        .unwrap();
+        assert_eq!(
+            ffxi_dat::resource_sha256(&bytes),
+            "49e78040d20383ae0b478f2e7ac228d7b3d24dbb331e0ae9eab123dcd658ee24"
+        );
+        let projections: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+        let mut app = app(root.clone());
+        app.update();
+        let art = app.world().resource::<CatalogueArt>();
+        let body = art
+            .body(
+                CatalogueBody::QuickCommands,
+                Some(CatalogueBodyStyle::Standard),
+                Some(CatalogueBodyProfile::NormalFramed),
+            )
+            .unwrap();
+        assert_eq!(body.parts().len(), 19);
+        assert!(body
+            .parts()
+            .iter()
+            .all(|part| part.alpha_test == Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte)));
+        assert_eq!(
+            body.parts()[0].prepared.rect,
+            Rect::from_corners(Vec2::ZERO, Vec2::new(112.0, 88.0))
+        );
+        for (index, part) in body.parts()[9..].iter().enumerate() {
+            let row = index / 2;
+            let (x, width) = if index % 2 == 0 {
+                (23.0, 48.0)
+            } else {
+                (71.0, 40.0)
+            };
+            assert_eq!(
+                part.prepared.rect,
+                Rect::from_corners(
+                    Vec2::new(x, 7.0 + row as f32 * 16.0),
+                    Vec2::new(x + width, 22.0 + row as f32 * 16.0)
+                )
+            );
+        }
+        let dats = catalogue_ui_dats(&root);
+        let wrong_source = &dats.iter().find(|(id, _)| *id == 13).unwrap().1;
+        assert!(find_ui_element_group(wrong_source, "menu    frames").is_none());
+        assert_eq!(qualify(1, &dats), Ok(()));
+        let source = &dats.iter().find(|(id, _)| *id == 1).unwrap().1;
+        let authored = find_ui_element_group(source, "menu    frames").unwrap();
+        let original = &authored.elements[166];
+        assert_eq!(original.components.len(), 21);
+        for (part, component) in body.parts()[9..].iter().zip(&original.components[1..11]) {
+            assert_eq!(
+                part.prepared.loaded_colors,
+                component
+                    .colors
+                    .map(crate::ui_element_atlas::load_corner_rgba)
+            );
+            assert_eq!(
+                part.prepared.material,
+                Some(PreparedUiMaterial {
+                    alpha_blend_enabled: component.alpha_blend_enabled,
+                    source_blend_factor: component.source_blend_factor,
+                    dest_blend_factor: component.dest_blend_factor,
+                    blend_operation: component.blend_operation,
+                })
+            );
+        }
+        assert!(art
+            .body(
+                CatalogueBody::QuickCommands,
+                Some(CatalogueBodyStyle::Highlighted),
+                Some(CatalogueBodyProfile::NormalFramed)
+            )
+            .is_err());
+        assert!(art
+            .caption(CatalogueCaption::Trust)
+            .unwrap()
+            .parts()
+            .iter()
+            .all(|part| part.alpha_test.is_none()));
+        let images = app.world().resource::<Assets<Image>>();
+        let mut checked = 0;
+        for projection in projections.as_array().unwrap() {
+            let row = projection[1].as_u64().unwrap() as usize;
+            let caption = QUICK_CAPTIONS[row];
+            let element = art.quick_caption(caption).unwrap();
+            assert_eq!(element.parts().len(), [12, 14, 20, 12, 12][row]);
+            assert_eq!(
+                element.sampling(),
+                PreparedUiSampling::RepeatNearestMagLinearMin
+            );
+            let part = &element.parts()[projection[3].as_u64().unwrap() as usize];
+            let selected = (projection[0].as_str().unwrap() == "chat" && row == 0)
+                || (projection[0].as_str().unwrap() == "magic" && row == 1);
+            let origin = Vec2::new(37.0, 597.0 + 16.0 * row as f32)
+                - if selected { Vec2::ONE } else { Vec2::ZERO };
+            let tint = if selected { 0x80805020 } else { 0x80808080 };
+            assert_eq!(
+                part.alpha_test,
+                Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte)
+            );
+            assert_eq!(
+                part.blend,
+                if projection[6].as_str().unwrap().contains("op 3") {
+                    ByteSpaceUiBlend::SourceAlphaReverseSubtract
+                } else {
+                    ByteSpaceUiBlend::SourceAlphaAdditive
+                }
+            );
+            let quad = &part.prepared;
+            let size = images.get(&quad.image).unwrap().size().as_vec2();
+            let corners = [
+                quad.rect.min,
+                Vec2::new(quad.rect.max.x, quad.rect.min.y),
+                Vec2::new(quad.rect.min.x, quad.rect.max.y),
+                quad.rect.max,
+            ];
+            for (index, corner) in corners.into_iter().enumerate() {
+                let vertex = &projection[8][index];
+                let xy = Vec2::new(
+                    vertex[0].as_str().unwrap().parse().unwrap(),
+                    vertex[1].as_str().unwrap().parse().unwrap(),
+                );
+                let actual =
+                    quad.rect.center() + quad.rotation * (corner - quad.rect.center()) + origin
+                        - Vec2::splat(0.5);
+                assert_eq!(actual, xy);
+                let uv = Vec2::new(
+                    vertex[2].as_str().unwrap().parse().unwrap(),
+                    vertex[3].as_str().unwrap().parse().unwrap(),
+                );
+                assert_eq!((uv * size).round(), (quad.uvs[index] * size).round());
+                let expected = u32::from_str_radix(vertex[4].as_str().unwrap(), 16).unwrap();
+                let rgba =
+                    crate::ui_element_atlas::tint_loaded_rgba(quad.loaded_colors[index], tint);
+                assert_eq!(
+                    u32::from_be_bytes([rgba[3], rgba[0], rgba[1], rgba[2]]),
+                    expected
+                );
+            }
+            checked += 1;
+        }
+        assert_eq!(checked, 140);
+        let generation = art.generation();
+        app.insert_resource(UiElementDatRoot(None));
+        app.update();
+        assert!(app
+            .world()
+            .resource::<CatalogueArt>()
+            .quick_caption(CatalogueCaption::Chat)
+            .is_err());
+        app.insert_resource(UiElementDatRoot(Some(root)));
+        app.update();
+        assert!(app.world().resource::<CatalogueArt>().generation() > generation);
+        assert!(app
+            .world()
+            .resource::<CatalogueArt>()
+            .quick_caption(CatalogueCaption::Chat)
+            .is_ok());
+        let image = app
+            .world()
+            .resource::<CatalogueArt>()
+            .quick_caption(CatalogueCaption::Chat)
+            .unwrap()
+            .parts()[0]
+            .prepared
+            .image
+            .clone();
+        app.world_mut()
+            .resource_mut::<Assets<Image>>()
+            .remove(image.id());
+        app.insert_resource(UiElementDatRoot(None));
+        app.update();
+        let replacement = Arc::new(
+            DatRoot::open(std::env::var_os("FFXI_DAT_PATH").unwrap())
+                .unwrap()
+                .with_overlays(Vec::new()),
+        );
+        app.insert_resource(ItemDatRoot(Some(replacement.clone())))
+            .insert_resource(UiElementDatRoot(Some(replacement)));
+        app.update();
+        let restored = app
+            .world()
+            .resource::<CatalogueArt>()
+            .quick_caption(CatalogueCaption::Chat)
+            .unwrap();
+        let restored_image = restored.parts()[0].prepared.image.clone();
+        assert_ne!(image, restored_image);
+        assert!(app
+            .world()
+            .resource::<Assets<Image>>()
+            .get(&restored_image)
+            .is_some());
     }
 
     #[test]
