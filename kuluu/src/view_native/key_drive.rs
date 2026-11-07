@@ -14,6 +14,7 @@
 //!   {"text":"abc123"}       type literal text; one character tap per frame
 //!   {"screenshot":"frame.png"} request an asynchronous capture of this app
 //!   {"close":true}           request normal primary-window closure
+//!   {"resize":[960,600]}     request integral logical dimensions, each 1..4096
 //!   {"query":"knobs"}        ask what this build can drive: one JSON reply on the connection
 //!   {"cursor":[640,360]}     move the pointer in logical window pixels
 //!   {"button":"left","down":true} press a mouse button; use `up` to release
@@ -40,6 +41,7 @@ pub enum KeyMsg {
     MouseButton(MouseButton, ButtonState),
     Screenshot(PathBuf),
     Close,
+    Resize(UVec2),
     /// Internal only (never produced by [KeyMsg::from_json_line]): the
     /// deferred release half of a typed character, re-queued one frame after
     /// its press so `just_pressed` consumers see the edge.
@@ -52,6 +54,24 @@ impl KeyMsg {
     /// control.
     pub fn from_json_line(line: &str) -> Option<Self> {
         let v = serde_json::from_str::<serde_json::Value>(line.trim()).ok()?;
+        if let Some(size) = v.get("resize") {
+            // Bound accidental render allocations; resize cannot share a line with another operation.
+            const MAX_LOGICAL_SIZE: u64 = 4096;
+            if v.as_object()?.len() != 1 {
+                return None;
+            }
+            let size = size.as_array()?;
+            if size.len() != 2 {
+                return None;
+            }
+            let width = size[0].as_u64()?;
+            let height = size[1].as_u64()?;
+            if !(1..=MAX_LOGICAL_SIZE).contains(&width) || !(1..=MAX_LOGICAL_SIZE).contains(&height)
+            {
+                return None;
+            }
+            return Some(Self::Resize(UVec2::new(width as u32, height as u32)));
+        }
         if let Some(path) = v.get("screenshot") {
             let path = path.as_str()?;
             if path.is_empty() || path.contains('\0') {
@@ -216,6 +236,9 @@ pub const KNOB_QUERY: &str = "knobs";
 
 fn knob_query_reply(line: &str, knob_report: Option<&serde_json::Value>) -> Option<String> {
     let value = serde_json::from_str::<serde_json::Value>(line.trim()).ok()?;
+    if value.get("resize").is_some() {
+        return None;
+    }
     if value.get("query")?.as_str()? != KNOB_QUERY {
         return None;
     }
@@ -334,6 +357,11 @@ pub fn key_drive_system(
     let mut batch = batch.into_iter();
     while let Some(msg) = batch.next() {
         match msg {
+            KeyMsg::Resize(size) => {
+                if let Some(window_state) = window_state.as_mut() {
+                    window_state.resolution.set(size.x as f32, size.y as f32);
+                }
+            }
             KeyMsg::Screenshot(path) => {
                 if let Some(requests) = controls.captures.as_mut() {
                     requests.write(super::screenshot::ScreenshotRequest::automation(path));
@@ -845,6 +873,181 @@ mod host_control_tests {
     use crate::view_native::{screenshot::ScreenshotRequest, AppPhase};
     use bevy::state::app::StatesPlugin;
     use bevy::window::{WindowCloseRequested, WindowPlugin};
+
+    #[test]
+    fn resize_requires_a_single_bounded_integer_pair() {
+        for (line, size) in [
+            (r#"{"resize":[960,600]}"#, UVec2::new(960, 600)),
+            (r#"{"resize":[1280,720]}"#, UVec2::new(1280, 720)),
+            (r#"{"resize":[1,4096]}"#, UVec2::new(1, 4096)),
+            (r#"{"resize":[4096,1]}"#, UVec2::new(4096, 1)),
+        ] {
+            assert!(
+                matches!(KeyMsg::from_json_line(line), Some(KeyMsg::Resize(value)) if value == size)
+            );
+        }
+        for line in [
+            r#"{"resize":[0,600]}"#,
+            r#"{"resize":[960,0]}"#,
+            r#"{"resize":[-1,600]}"#,
+            r#"{"resize":[960,-1]}"#,
+            r#"{"resize":[4097,600]}"#,
+            r#"{"resize":[960,4097]}"#,
+            r#"{"resize":[960.0,600]}"#,
+            r#"{"resize":[960,600.5]}"#,
+            r#"{"resize":[1e100,600]}"#,
+            r#"{"resize":[NaN,600]}"#,
+            r#"{"resize":[18446744073709551616,600]}"#,
+            r#"{"resize":[960]}"#,
+            r#"{"resize":[960,600,1]}"#,
+            r#"{"resize":"960x600"}"#,
+            r#"{"resize":{"width":960,"height":600}}"#,
+            r#"{"resize":null}"#,
+            r#"{"resize":[true,600]}"#,
+            r#"{"resize":["960",600]}"#,
+            r#"{"resize":[960,600],"key":"Enter"}"#,
+            r#"{"resize":[960,600],"screenshot":"frame.png"}"#,
+            r#"{"resize":[960,600],"close":true}"#,
+            r#"{"resize":[960,600],"query":"knobs"}"#,
+        ] {
+            assert!(KeyMsg::from_json_line(line).is_none(), "{line}");
+        }
+        assert!(knob_query_reply(r#"{"resize":[960,600],"query":"knobs"}"#, None).is_none());
+    }
+
+    #[test]
+    fn resize_updates_only_primary_logical_resolution() {
+        let mut app = app(vec![KeyMsg::Resize(UVec2::new(960, 600))], true);
+        let mut window = Window::default();
+        window.resolution.set_scale_factor_override(Some(2.0));
+        let primary = app
+            .world_mut()
+            .query_filtered::<Entity, With<PrimaryWindow>>()
+            .single(app.world())
+            .unwrap();
+        app.world_mut().entity_mut(primary).insert(window);
+        let secondary = app.world_mut().spawn(Window::default()).id();
+        let secondary_size = app
+            .world()
+            .get::<Window>(secondary)
+            .unwrap()
+            .resolution
+            .size();
+        app.update();
+        let resolution = &app.world().get::<Window>(primary).unwrap().resolution;
+        assert_eq!(resolution.size(), Vec2::new(960.0, 600.0));
+        assert_eq!(resolution.physical_size(), UVec2::new(1920, 1200));
+        assert_eq!(
+            app.world()
+                .get::<Window>(secondary)
+                .unwrap()
+                .resolution
+                .size(),
+            secondary_size
+        );
+        assert!(app.world().resource::<Messages<KeyboardInput>>().is_empty());
+        assert!(app
+            .world()
+            .resource::<Messages<ScreenshotRequest>>()
+            .is_empty());
+        assert!(app
+            .world()
+            .resource::<Messages<WindowCloseRequested>>()
+            .is_empty());
+    }
+
+    #[test]
+    fn resize_without_window_is_safe_and_waits_for_primary_entity() {
+        let mut app = app(vec![KeyMsg::Resize(UVec2::new(960, 600))], false);
+        app.update();
+        assert!(app
+            .world()
+            .resource::<KeyDriveQueue>()
+            .0
+            .lock()
+            .unwrap()
+            .is_empty());
+        let primary = app
+            .world_mut()
+            .query_filtered::<Entity, With<PrimaryWindow>>()
+            .single(app.world())
+            .unwrap();
+        app.world_mut().entity_mut(primary).despawn();
+        app.world()
+            .resource::<KeyDriveQueue>()
+            .0
+            .lock()
+            .unwrap()
+            .push(KeyMsg::Resize(UVec2::new(1280, 720)));
+        app.update();
+        assert_eq!(
+            app.world()
+                .resource::<KeyDriveQueue>()
+                .0
+                .lock()
+                .unwrap()
+                .len(),
+            1
+        );
+        let primary = app
+            .world_mut()
+            .spawn((PrimaryWindow, Window::default()))
+            .id();
+        app.update();
+        assert_eq!(
+            app.world()
+                .get::<Window>(primary)
+                .unwrap()
+                .resolution
+                .size(),
+            Vec2::new(1280.0, 720.0)
+        );
+    }
+
+    #[test]
+    fn resize_waits_for_preceding_text_and_preserves_later_keyboard_delivery() {
+        let mut app = app(
+            vec![
+                KeyMsg::Type("ab".into()),
+                KeyMsg::Resize(UVec2::new(960, 600)),
+                KeyMsg::Press("enter".into()),
+            ],
+            false,
+        );
+        let primary = app
+            .world_mut()
+            .query_filtered::<Entity, With<PrimaryWindow>>()
+            .single(app.world())
+            .unwrap();
+        app.world_mut()
+            .entity_mut(primary)
+            .insert(Window::default());
+        for _ in 0..2 {
+            app.update();
+            assert_ne!(
+                app.world()
+                    .get::<Window>(primary)
+                    .unwrap()
+                    .resolution
+                    .size(),
+                Vec2::new(960.0, 600.0)
+            );
+        }
+        app.update();
+        assert_eq!(
+            app.world()
+                .get::<Window>(primary)
+                .unwrap()
+                .resolution
+                .size(),
+            Vec2::new(960.0, 600.0)
+        );
+        let messages = app.world().resource::<Messages<KeyboardInput>>();
+        let mut cursor = messages.get_cursor();
+        assert!(cursor
+            .read(messages)
+            .any(|event| event.key_code == KeyCode::Enter && event.state == ButtonState::Pressed));
+    }
 
     #[test]
     fn host_control_protocol_is_explicit_and_rejects_invalid_requests() {

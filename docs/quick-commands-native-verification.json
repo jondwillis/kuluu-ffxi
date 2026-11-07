@@ -154,7 +154,7 @@
     "Pre-fix hover step21 stayed Abilities at Items logical60,691. Row opt-in correction and regression are32.22.",
     "Native compass appears above/behind menu differently from reference; outside prepared menu art scope and unresolved.",
     "Positive Chat labels/pearls32.16, broader actor/admission35 and original partial inventory lifecycle32.13 remain open.",
-    "CP18 verifies native hover, close/reopen and direct Chat pointer handoff. Live resize, pointer-specific reference return and broader positive Chat/admission coverage remain open."
+    "CP19 proves actual Magic/Abilities resize and pointer activation. Core keyboard entry32.3 and positive Chat/admission remain open."
   ],
   "cleanup": {
     "path": "artifacts/catalogue-ui-20261107/native-quick-after-cp12-v1/cleanup.json",
@@ -162,7 +162,7 @@
     "trial_result": "Bounded queue deadline; partial diagnostic, not complete acceptance.",
     "recovery": "Initial layout audit omitted expected .kuluu-lock. Failure preserved. Exact owned PID contents checked; private after-state collected before all31 database scopes restored. PID absent and account offline."
   },
-  "status": "Partial verified evidence. Behavior tasks remain open for listed acceptance.",
+  "status": "Bounded contextual-pane and host-resize evidence complete. Core32.3 remains open for actual keyboard entry; full32parent and positive Chat remain open.",
   "hover_correction": {
     "checkpoint": {
       "path": "artifacts/catalogue-ui-20261107/quick32-checkpoint-18.json",
@@ -225,5 +225,237 @@
       "sha256": "e18666321384ecae4a5dc372f1555acfb189f11c5a6cb33868f1a1668f7149ed",
       "result": "Normal exit0, exact PID absent, account offline, all31 database scopes restored, private USER/settings afterstate preserved; stock mutable USER untouched by private layout."
     }
+  },
+  "keyboard_attempts": {
+    "trials": [
+      {
+        "path": "artifacts/catalogue-ui-20261107/native-quick-keyboard-resize-v3",
+        "cleanup_sha256": "b4f8de13b53c03f6a0e8f6d12587d89ca86a70aa3358aad9e5077bc20be6a3d2"
+      },
+      {
+        "path": "artifacts/catalogue-ui-20261107/native-quick-final-v4",
+        "cleanup_sha256": "3922395ff67801d250eb2c92fcb874ce1737034b2202cf1138fed50260232760"
+      }
+    ],
+    "result": "Unverified entry. Enter acquired an on-screen NPC through existing targeting arbitration. Escape cleared it; no NPC confirmation or talk occurred.",
+    "v4_prerequisite": "Only initial heading164-to91 changed, under guarded snapshot restoration. V toggled firstperson. The predicted angular gap did not establish a candidate-free projection; captured NPCs remained visible. Camera drag did not establish an empty view.",
+    "limits": "The artifact name07-candidate-free-view records intended setup, not a successful result. No targeting/camera defect or keyboard success is inferred. Core32.3 remains open for its actual keyboard-entry criterion.",
+    "preflight_correction": "V3 broad no-client assertion failed on transient other target/debugPID14002; batched orchestration incorrectly continued. Runner independently guarded account1003offline/9546free. OtherPID exited before attribution. V4 preflight/launch was made dependent in one script; otheridx-jw account/build clients were preserved."
+  },
+  "runtime_resize": {
+    "beads": [
+      "kuluu-next-zdd.32.20",
+      "kuluu-next-zdd.32.23"
+    ],
+    "checkpoint": {
+      "path": "artifacts/catalogue-ui-20261107/quick32-checkpoint-19.json",
+      "sha256": "74eeac0c00d950e64503d76633fba4807f16453d38811d5ec678d3491960e2dd",
+      "binary_sha256": "66d2525634dabaadf5e688dcd61ce896d4680850d2c311cca75ee5d4cebe4400"
+    },
+    "host_control": {
+      "source": "kuluu/src/view_native/key_drive.rs",
+      "sha256": "7226c289f3f3ee34567a35543293d848dac9e8bc9ec54c11732171dd43b35a7a",
+      "request": {
+        "resize": [
+          960,
+          600
+        ]
+      },
+      "contract": "Single-operation object; integer logical width/height1..4096. Existing opt-in listener/First queue updates only primary Window. Winit resize is asynchronous; wait for completed capture dimensions. No original-game counterpart or product UI change.",
+      "checks": "All22 key-drive tests pass, including four new decode/ordering/isolation/window tests; strict native production Clippy and fullbuild pass. Existing game input/menu systems unchanged.",
+      "build_warning": "macOS linker compact-unwind table exceeded16MB; build succeeded. No source warning was suppressed.",
+      "control_failure": "CUA rejected the exact existing executable path as Invalidapp. No other app was targeted; no binary copy/rename/registration was used."
+    },
+    "viewport_sequence_logical": [
+      [
+        1280,
+        720
+      ],
+      [
+        960,
+        600
+      ],
+      [
+        1280,
+        720
+      ]
+    ],
+    "physical_capture_sequence": [
+      [
+        2560,
+        1440
+      ],
+      [
+        1920,
+        1200
+      ],
+      [
+        2560,
+        1440
+      ]
+    ],
+    "measured_anchors": {
+      "magic": {
+        "1280x720": {
+          "x": 128,
+          "top": 584,
+          "bottom_exclusive": 704
+        },
+        "960x600": {
+          "x": 128,
+          "top": 464,
+          "bottom_exclusive": 584
+        }
+      },
+      "abilities": {
+        "1280x720": {
+          "x": 16,
+          "top": 614,
+          "bottom_exclusive": 704
+        },
+        "960x600": {
+          "x": 16,
+          "top": 494,
+          "bottom_exclusive": 584
+        }
+      },
+      "method": "Root inspected same-relative-position crops and probed frame entry/exit pixels at x150Magic andx40Abilities. Top/bottom move exactly120logical pixels; authored size and horizontal origin remain fixed."
+    },
+    "interaction": [
+      "Magic Black focus survived resize to960x600.",
+      "Hover at180,476 selected White at the resized location without activation.",
+      "Restore1280x720 retained White and original anchors; Escape returned Commands Magic.",
+      "Abilities JobAbilities survived resize to960x600.",
+      "Hover at60,522 selected WeaponSkills at resized location without activation.",
+      "Restore1280x720 retained WeaponSkills and original anchors; Escape returned Commands Abilities.",
+      "After reopening contextual Magic, pointer press/release at180,596 opened two-row Cure/CureII; no cast.",
+      "Escape from spell list returned Commands Magic."
+    ],
+    "captures": [
+      {
+        "path": "artifacts/catalogue-ui-20261107/native-quick-final-v4/08-world-keyboard-entry.png",
+        "sha256": "f07b2de33399d7c73fb62d89599845eb76b1e5c705bac55484ed33cb3c189c10",
+        "physical_size": [
+          2560,
+          1440
+        ]
+      },
+      {
+        "path": "artifacts/catalogue-ui-20261107/native-quick-final-v4/12-open-magic.png",
+        "sha256": "eafa1afe5f3e8653d926f02fcfb09d54b1a2ca40dd01f617ad2ebecd94c5ccf1",
+        "physical_size": [
+          2560,
+          1440
+        ]
+      },
+      {
+        "path": "artifacts/catalogue-ui-20261107/native-quick-final-v4/13-black-focus.png",
+        "sha256": "a35799dbddbc30906136e3acca8543dfd5df921fe6c3b90f773200704f59024c",
+        "physical_size": [
+          2560,
+          1440
+        ]
+      },
+      {
+        "path": "artifacts/catalogue-ui-20261107/native-quick-final-v4/14-magic-resize960.png",
+        "sha256": "fb3b2686e1c00d9e60e3313a74b4ba61488395c25c0dcf69a30b399c024746fd",
+        "physical_size": [
+          1920,
+          1200
+        ]
+      },
+      {
+        "path": "artifacts/catalogue-ui-20261107/native-quick-final-v4/15-resized-hover-white.png",
+        "sha256": "1a2c1535ad553cd181ee9ae03ac705097b4d9c8bd59aa0eaf194838a4ee1fc4c",
+        "physical_size": [
+          1920,
+          1200
+        ]
+      },
+      {
+        "path": "artifacts/catalogue-ui-20261107/native-quick-final-v4/16-magic-restore1280.png",
+        "sha256": "1bada4008c2857c6b54eada8f8a84a4c701f87c8ee88eb16b21355db40e7153d",
+        "physical_size": [
+          2560,
+          1440
+        ]
+      },
+      {
+        "path": "artifacts/catalogue-ui-20261107/native-quick-final-v4/17-magic-cancel.png",
+        "sha256": "dde89f5a32d560f361198eac1000bc64f7d6dec7a44de595703a3b98c001d7e9",
+        "physical_size": [
+          2560,
+          1440
+        ]
+      },
+      {
+        "path": "artifacts/catalogue-ui-20261107/native-quick-final-v4/19-open-abilities.png",
+        "sha256": "e69bbfa5ba2e3a174f90f79544ae723ec44de2ee4c2d4134ace60e472024a056",
+        "physical_size": [
+          2560,
+          1440
+        ]
+      },
+      {
+        "path": "artifacts/catalogue-ui-20261107/native-quick-final-v4/20-abilities-resize960.png",
+        "sha256": "70d303d50b8c1f6f131e73425702bd73fb8ed4a36d250f9666d251a73bd9f8b8",
+        "physical_size": [
+          1920,
+          1200
+        ]
+      },
+      {
+        "path": "artifacts/catalogue-ui-20261107/native-quick-final-v4/21-resized-hover-weapons.png",
+        "sha256": "b45cee609805b7f346626bb8cf76813cbb237c3bdd1d21f7b062108c7c72a3c8",
+        "physical_size": [
+          1920,
+          1200
+        ]
+      },
+      {
+        "path": "artifacts/catalogue-ui-20261107/native-quick-final-v4/22-abilities-restore1280.png",
+        "sha256": "1ff907f6d9238af2940f3aa35a0df7e45494db0ff37bacd95341ae370c94a0db",
+        "physical_size": [
+          2560,
+          1440
+        ]
+      },
+      {
+        "path": "artifacts/catalogue-ui-20261107/native-quick-final-v4/23-abilities-cancel.png",
+        "sha256": "e061b0d4df68149a1eb69154731bffaaf6723fe208556f47e2b9dc98b3b4adbb",
+        "physical_size": [
+          2560,
+          1440
+        ]
+      },
+      {
+        "path": "artifacts/catalogue-ui-20261107/native-quick-final-v4/26-pointer-white-list.png",
+        "sha256": "3e10fdb4edf9abfa7adce6bb4cdfb52661cf883d4a7530a9eca47dea5a1e5607",
+        "physical_size": [
+          2560,
+          1440
+        ]
+      },
+      {
+        "path": "artifacts/catalogue-ui-20261107/native-quick-final-v4/27-white-cancel.png",
+        "sha256": "b9aaa83e0e2563ebf6433471789ea4d1f1fe2e70d2831eb263fe4b9af1fde688",
+        "physical_size": [
+          2560,
+          1440
+        ]
+      }
+    ],
+    "additional_actions": [
+      {
+        "path": "artifacts/catalogue-ui-20261107/native-quick-final-v4/white-category-pointer-action.json",
+        "sha256": "b2b158274279819313d997475b5d5fd831973cb2c74e6a8ba36cbe8667c934f9"
+      }
+    ],
+    "cleanup": {
+      "path": "artifacts/catalogue-ui-20261107/native-quick-final-v4/cleanup.json",
+      "sha256": "3922395ff67801d250eb2c92fcb874ce1737034b2202cf1138fed50260232760",
+      "result": "Normal exit0, exactPID60318absent, account1003offline, all31 database scopes exactly restored including heading164; private USER/settings afterstate preserved. Other sessions untouched."
+    },
+    "acceptance": "Demonstrates native host resize and bounded contextual-pane behavior with source/paired-art evidence already recorded. Does not establish arbitrary resolutions, original resize behavior, pointer cadence, extra focus rows or full32parent acceptance."
   }
 }
