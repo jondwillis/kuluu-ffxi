@@ -335,6 +335,10 @@ const EYE_FLOOR_BELOW_PIVOT: f32 = ChaseCamera::EYE_FLOOR_BELOW_ANCHOR;
 /// much further toward the look point, yalms.
 const EYE_HIT_STANDOFF: f32 = 0.5;
 
+/// The last terrain test of a free frame leaves a hidden eye this far in front of the hit, toward
+/// the look point, yalms.
+const EYE_FINAL_STANDOFF: f32 = 0.2;
+
 /// A moved free eye stays this far above the floor and below the ceiling at its spot, yalms.
 const EYE_CLEARANCE: f32 = 0.17;
 
@@ -799,6 +803,10 @@ pub fn resolve_camera(
         }
         _ => pivot + boom_dir(chase.yaw, chase.pitch) * chase.orbit_radius(),
     };
+    let eye = match zone_bvh.0.as_ref() {
+        Some(bvh) if !locked && freeze <= 0.0 => hold_in_front(eye, pivot, bvh),
+        _ => eye,
+    };
     let to_eye = eye - pivot;
     if !locked {
         let ground = Vec2::new(to_eye.x, to_eye.z);
@@ -909,6 +917,21 @@ fn meet_terrain(
         }
     }
     keep_clearance(start, eye, bvh)
+}
+
+/// The reference's last terrain test on the free eye, on every unfrozen frame, recovery included.
+/// An eye that the ray from `look` finds behind geometry moves to the first hit plus
+/// [`EYE_FINAL_STANDOFF`] toward `look`, and keeps that position.
+fn hold_in_front(eye: Vec3, look: Vec3, bvh: &CollisionBvh) -> Vec3 {
+    let to_eye = eye - look;
+    let reach = to_eye.length();
+    if reach <= 0.0 {
+        return eye;
+    }
+    match bvh.ray_cast(look, to_eye / reach, reach) {
+        Some(t) => look + to_eye / reach * (t - EYE_FINAL_STANDOFF).max(0.0),
+        None => eye,
+    }
 }
 
 /// An eye that moved from `start` keeps [`EYE_CLEARANCE`] off the floor and ceiling straight above
@@ -1539,6 +1562,29 @@ mod tests {
             !far.recovering && far.count == 0,
             "a far look point ends recovery"
         );
+    }
+
+    /// The reference's last free-frame terrain test (FFXiMain 30261006_0, 0x10020a67): a hidden eye,
+    /// such as one that just armed recovery, is kept 0.2 in front of the wall toward the look point.
+    #[test]
+    fn a_hidden_eye_is_held_just_in_front_of_the_wall() {
+        let wall = CollisionBvh::from_world_triangles(vec![
+            [
+                Vec3::new(-50.0, -50.0, 1.0),
+                Vec3::new(50.0, -50.0, 1.0),
+                Vec3::new(-50.0, 50.0, 1.0),
+            ],
+            [
+                Vec3::new(50.0, -50.0, 1.0),
+                Vec3::new(50.0, 50.0, 1.0),
+                Vec3::new(-50.0, 50.0, 1.0),
+            ],
+        ]);
+        let look = Vec3::new(0.0, 1.0, 0.0);
+        let held = hold_in_front(Vec3::new(0.0, 1.0, 3.0), look, &wall);
+        assert!(held.distance(Vec3::new(0.0, 1.0, 0.8)) < 1e-4, "{held}");
+        let clear = Vec3::new(0.0, 1.0, 0.5);
+        assert_eq!(hold_in_front(clear, look, &wall), clear);
     }
 
     #[test]
