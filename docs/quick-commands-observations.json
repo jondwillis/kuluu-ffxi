@@ -35,6 +35,112 @@
     "artifacts/quick-commands-32/reference-self-cure/reopened.png": "5c6d68fa1a4685d15debb10aa400598ddf075127eac76186df4de5a69dba5e93",
     "artifacts/quick-commands-32/reference-self-cure/bindings.json": "99c40b9eaf2e0915be18006cd6e3b06c1cc4961baeb568e6810d81e8dff3314b",
     "artifacts/quick-commands-32/reference-self-cure/uploads.txt": "b8653d42514fe81a465ce57dfcf002464361577eb5a38bbde80c1365820340b9",
-    "artifacts/quick-commands-32/reference-self-cure/cleanup.json": "d603f90a86067c321ccf9ca453feb2d3611cfa45dfa1702ae00d655abcd5494d"
+    "artifacts/quick-commands-32/reference-self-cure/cleanup.json": "d603f90a86067c321ccf9ca453feb2d3611cfa45dfa1702ae00d655abcd5494d",
+    "artifacts/quick-commands-32/reference-self-cure/art-projection.json": "49e78040d20383ae0b478f2e7ac228d7b3d24dbb331e0ae9eab123dcd658ee24",
+    "artifacts/quick-commands-32/project-art.py": "9ea03219e5d211c131867931c809817be7466033cd4f964ca6e027cb379a3a37"
+  },
+  "authored_art": {
+    "descriptor": "File 39542 menu/playermo selects state 0 keytops3 frames listed below. The descriptor order differs from display order. Help IDs in display order are 105,360,359,718,26.",
+    "caption_group": "File 39542 menu/keytops3. Reuse the catalogue authored-caption projection with the Commands-specific origins.",
+    "roles": [
+      {
+        "label": "Chat",
+        "frame": 1,
+        "plate": [
+          0,
+          1
+        ],
+        "shadow_inclusive": [
+          2,
+          6
+        ],
+        "foreground_inclusive": [
+          7,
+          11
+        ],
+        "right_indicator_parts": [
+          6,
+          11
+        ]
+      },
+      {
+        "label": "Magic",
+        "frame": 7,
+        "plate": [
+          0,
+          1
+        ],
+        "shadow_inclusive": [
+          2,
+          7
+        ],
+        "foreground_inclusive": [
+          8,
+          13
+        ],
+        "right_indicator_parts": [
+          7,
+          13
+        ]
+      },
+      {
+        "label": "Abilities",
+        "frame": 4,
+        "plate": [
+          0,
+          1
+        ],
+        "shadow_inclusive": [
+          2,
+          10
+        ],
+        "foreground_inclusive": [
+          11,
+          19
+        ],
+        "right_indicator_parts": []
+      },
+      {
+        "label": "Trust",
+        "frame": 505,
+        "plate": [
+          0,
+          1
+        ],
+        "shadow_inclusive": [
+          2,
+          6
+        ],
+        "foreground_inclusive": [
+          7,
+          11
+        ],
+        "right_indicator_parts": []
+      },
+      {
+        "label": "Items",
+        "frame": 10,
+        "plate": [
+          0,
+          1
+        ],
+        "shadow_inclusive": [
+          2,
+          6
+        ],
+        "foreground_inclusive": [
+          7,
+          11
+        ],
+        "right_indicator_parts": []
+      }
+    ],
+    "placement": "Resting caption origin is panel left +21, top +5 +16*row. Selected Chat and Magic shift (-1,-1). All 140 components in both runs have one translation per quad. Use every authored corner and UV without geometric compensation.",
+    "colors": "Raw corners are RGBA. Loaded RGB = min(raw+1,255). Preserve alpha 0 and 255. Other alpha = min(255,floor(3*(raw+1)/2)). Multiply loaded channels once by 80808080 ARGB at rest or 80805020 for the sampled active selection, divide by 128, truncate and saturate. All 560 emitted corner tints match.",
+    "material": "Both draws use texture/diffuse MODULATE2X for color and alpha, alpha test GREATER 0, nearest magnification and linear minification. Caption plates and foreground use SRC_ALPHA/ONE ADD. Caption shadows use SRC_ALPHA/ONE reverse subtract. Preserve per-part UVs and materials.",
+    "body": "Descriptor selects menu/frames 166. Exact-name sheet in ROM/0/1.DAT has authored 112x168 body and ten pairs of fixed shadows. Live five-row panel is 112x88. Draws 856\u2013864 render the fill and procedural edges/corners. Then parts 1\u201310 supply two shadows per visible row at local (23,7+16r) and (71,7+16r). Shadow sizes 48x15 and 40x15. Duplicate framesus ownership outside these emitted components remains unproven.",
+    "pointer": "Descriptor names anc/anc_s, selector 6, base frame 0. Both sampled pointers use frame 2 part 0 UV texels [0,43,32,63), not the base frame 0 raster. Drawn after captions, quad 32x20. Animation timing unmeasured.",
+    "validation": "140 caption parts in the Chat and Magic draws. All texture roles, UV corners at texel precision, corner colors and translated authored geometry match. Per-part raw source corner colors and emitted material/vertices retained in art-projection.json.",
+    "trust_limit": "The descriptor contains Trust frame 505 and help ID 718. Descriptor declaration and visible rows establish an available presentation, but leave the runtime visibility condition unknown. See 1fs."
   }
 }
