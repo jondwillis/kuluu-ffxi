@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.32.8",
+  "status": "Root-reviewed source and fresh initialization contract; independent passive provider and matched native acceptance remain open.",
+  "scope": "Untargeted Commands chat-mode Linkshell1/Linkshell2 and Unity availability inputs. Source research and passive receipt design only; no native implementation or new live observation.",
+  "authority": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "original_unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "method": "Direct hash-checked original instructions and original packet dispatch. Existing metadata only locates original function boundaries. No community, server implementation or reconstructed source establishes correctness.",
+    "layout_boundary": "Guest addresses and packet byte layouts remain in ignored reference adapters, not in this semantic contract.",
+    "manifest": {
+      "path": "artifacts/chat-availability-32-8/manifest.json",
+      "sha256": "3b5d2a395f9eb45fba6085a44780775e7e5574fc8d3ea255efea6d8f3937f30e"
+    }
+  },
+  "reused_observation": {
+    "specification": {
+      "path": "docs/quick-commands-observations.json",
+      "sha256": "0fb1a061ce8d4d905f9ab55812818d9cb58fe5d4c92e7230d878c5347f3360f0"
+    },
+    "evidence_directory": "artifacts/quick-commands-32-modes/reference-self-cure",
+    "scenario": "October English1280x720 baseline, WHM11 Readability, no target and empty LS/Unity fixture. Original font, empty overlays and effective settings are sealed by32.5.",
+    "outcome": "Both LS rows and Unity accept focus but Enter does not leave the selector. No Linkshell/No Unity labels; prior Party default remains. No positive membership interaction is observed.",
+    "identity": {
+      "path": "artifacts/quick-commands-32-modes/reference-self-cure/identity.json",
+      "sha256": "bb0f59039e7b4a384dc08db465aa8746d077d50d9f585bf8abf1b791ec2fa62f"
+    },
+    "settings": {
+      "path": "artifacts/quick-commands-32-modes/reference-self-cure/effective-settings.json",
+      "sha256": "c9472775fd987804d4349663696d1386c7959a492109ecceed800683edb76301"
+    },
+    "cleanup": {
+      "path": "artifacts/quick-commands-32-modes/reference-self-cure/cleanup.json",
+      "sha256": "ec2665f470c7881ce88efea1f072cc1af8c68d97bab31eac6af42f96e6044391"
+    }
+  },
+  "prior_unity_task": "kuluu-next-zdd.9.3 concerns Unity Status submenu frames23\u201326 only. It establishes neither chat affiliation inputs nor their producers. This work does not replace that feature.",
+  "observed_source_contract": {
+    "dispatch": "Original incoming dispatch takes the subpacket header low9bits directly to registered callbacks. The packet IDs below are wire IDs, not inferred handler names.",
+    "linkshell_slots": {
+      "independent_slots": "The two chat rows query slots1 and2 independently. A single entity appearance flag cannot replace them.",
+      "producer": "Incoming0x0E0 stores a slot-specific inventory index and container. A zero received index makes the ordinary slot predicate false. A nonzero index resolves the current inventory record; a zero item number also makes it false.",
+      "present": "A referenced item with nonzero item number makes the ordinary slot predicate true. The predicate does not require the decoded name to be nonempty, and does not test a named pearl item-ID range.",
+      "item_source": "Incoming0x020 supplies the referenced record item number and24bytes of item extra data. The menu resolves the same record through the slot predicate, then decodes its packed-name subfield. Its offset and bounded source span remain in the ignored adapter layout.",
+      "name_codec": "Original self-slot display consumes MSB-first packed6bit codes:1..26 map lowercase,27..52 uppercase,62 maps space,53..61 and63 terminate; code0 maps backtick when reached. A leading zero source byte takes an early path without decoding. The destination capacity is21bytes, so at most20visible characters remain. No digit alphabet or remove-previous-character rule is established. Exact malformed/early-return destination behavior is not a policy for empty membership.",
+      "bypass": "A separate shared unsigned word, updated by incoming0x0B4, makes both LS rows available when nonzero even without a slot item. Ordinary zero behavior and this bypass are distinct. Its privilege meaning and positive presentation are unqualified; do not rename it GM status.",
+      "bypass_initialization": "Original self-state initialization sets that word to zero. A host proposal may preserve this qualified initialization separately from later received0x0B4 values; it must not fabricate a received packet.",
+      "display": "Ordinary absent slots produce the recorded No Linkshell resource path. Present slot display decodes the item name. Bypass uses a distinct special-label path, not an ordinary inferred slot name.",
+      "reset": "Original slot-state initialization clears the prefix containing both indices and containers. Inventory initialization clears referenced item records. These resets are not positive received membership."
+    },
+    "unity": {
+      "producer": "Incoming0x061 copies a packed affiliation field. The membership predicate uses its low5bits and tests nonzero.",
+      "readiness": "The original getter returns zero until a shared source-readiness bit is set. The complete incoming0x119 handler sets that bit. Readiness and the0x061 affiliation value have separate producers.",
+      "absence": "After qualified current status and readiness, affiliation0 is known absent; nonzero is membership for the initializer predicate. Unknown status must not be converted to0.",
+      "names": "The display resource selector treats values12and above as its zero-label fallback. This does not change the initializer nonzero availability test. Valid positive affiliation IDs and live positive label/input behavior remain unobserved.",
+      "chat_preference": "A separate packed flag can dim the displayed nonzero affiliation label. It is distinct from the membership predicate; dim color is not absence.",
+      "reset": "Original static-state initialization zeroes affiliation storage and the readiness bit together. Exact persistence across all zone/reconnect paths is not established by this static initializer alone."
+    },
+    "runtime_boundary": "The empty32.5 case confirms inactive rows retain focus and do not change the default mode. Static producer paths do not qualify positive LS/Unity input, send permissions or subscription transitions."
+  },
+  "native_coverage": {
+    "reusable": "Existing complete SelfAbilityRecastsReceived on0x119 can supply the readiness witness. Existing0x020 parser retains24extdata bytes locally. Reuse existing self identity/generation and session reducer boundaries.",
+    "missing": [
+      "No qualified self two-slot0x0E0 receipt or received-empty marker. Existing equipment events are separate0x050 equipment, not a substitute.",
+      "CliStatus currently discards the qualified packed affiliation.",
+      "InventoryUpdated/SceneSnapshot currently discard the raw item extra data needed by the original LS name path.",
+      "No native typed0x0B4 bypass receipt or explicit qualified initialization origin.",
+      "No source-qualified original self-slot name codec."
+    ],
+    "incorrect_substitutes": [
+      "Entity.flags.linkshell and its tint describe appearance.",
+      "Other-player0x0C9 /check name is not either self chat slot.",
+      "Missing snapshot fields, absent entity flags or empty fixture database rows are unknown, not received known absence."
+    ],
+    "existing_codec_limit": "ffxi-proto::linkshell_name is explicitly server-derived. It reads LE6bit codes, accepts digits and pops a character on zero. Those semantics differ from this original self-slot path. Preserve its existing consumers; do not silently reuse or globally replace it."
+  },
+  "proposed_passive_receipt_contract": {
+    "review_required": false,
+    "semantic_types": [
+      "SourceValue<T>{value,origin:Initialized|Received,identity,epoch,revision}",
+      "SelfChatSources{local_context:Unknown|InitializedContext,linkshell_slot_values:[SourceValue<SlotReference>;2],ls_bypass:SourceValue<u16>,unity_value:SourceValue<Affiliation>,unity_getter_ready:SourceValue<bool>,independent_receipt_flags}",
+      "ChatModeProjection{visible_getter_value,activation_available,origin,authoritative_membership:Unknown|Absent|Present}"
+    ],
+    "qualification": "A qualified explicit local initialization supplies actual current values, not received data: both LS indices/containers0, LS bypass0 and empty inventory records. The ordinary current-value predicate is false immediately. No0x0E0 packet is required to reproduce fresh-client NoLinkshell/inactive. Maintain received flags separately; a missing/legacy snapshot without an initialization witness remains Unknown.",
+    "unity_qualification": "Explicit original status initialization sets affiliation0 and getter-ready false. The visible getter returns0 while unready, so NoUnity/inactive is a qualified initialized display value. After complete119 it exposes the current affiliation, which can still be initialized0 when061has not arrived. Keep received061and119 facts independently; do not gate the baseline display on both receipts or call initialized0 a received membership answer.",
+    "availability": "Consume qualified current-value getters for the baseline UI. Both initialized zero slots plus initialized zero bypass give inactive NoLinkshell. Received nonzero bypass or current nonzero referenced item changes the predicate. Original initialized item0 can yield inactive before its item receipt; authoritative receipt completeness remains separate. Never derive local initialization from an absent snapshot field.",
+    "lifecycle": "Scope initial implementation to an explicitly owned fresh client/session initialization with the first qualified self binding. Store that witness once for its epoch; bind pending initialized values only to that fresh self. Do not recreate defaults on repeated publications, arbitrary zone events, missing providers or old actors. On unqualified identity/session handoff, expose Unknown until a separately qualified initialization or handoff contract exists. Repeated stage receipts must not erase a real initialization witness.",
+    "owner": "Protocol adapter parses qualified source fields. Existing session reducer owns receipt coherence and snapshot publication; one selectable passive native provider projects availability to the current chat-mode owner. No new sender, input loop or settings owner.",
+    "acceptance": [
+      "Explicit fresh initialization with no0x0E0,061or119 reproduces inactive NoLinkshell/NoUnity while received flags remain false; omitted/legacy snapshot remains Unknown.",
+      "Inventory-before-slot and slot-before-inventory converge; item move/delete/replace invalidates stale names.",
+      "Two slots remain independent; knownempty differs from unknown.",
+      "061before119 updates authoritative affiliation but visible getter remains0 until readiness;119before061 exposes initialized0 without inventing an affiliation receipt. Later complete updates reproduce the original getter.",
+      "Replays, self replacement, inactive stage and old epochs cannot revive stale availability.",
+      "Protocol/wire account identity remains preserved; profile omission leaves unrelated chat commands intact.",
+      "Matched native/reference empty case precedes UI closure; positive LS/Unity interactions require separate observed fixtures."
+    ],
+    "root_review": "Accepted with explicit Initialized/Received/Unknown origins and separate current getter versus authoritative receipt completeness. Original fresh initialization is required; absent snapshot fields never fabricate it. Broader zone/reset lifetime and positive member interactions remain unverified."
+  },
+  "limits": [
+    "No new reference runtime, account, USER, control-port, GPU or server resource use. Survey retains its separate art lease.",
+    "No packet capture establishes positive producer values in32.5; this source contract does not assert that every traced producer was received in that trial.",
+    "No universal privilege, chat subscription, permission, all-zone lifetime or complete Unity feature claim.",
+    "No production implementation is authorized by this document alone; Root reviews the contract and scoped passive adapter work first."
+  ],
+  "initialization_clarification": {
+    "reason": "Independent Root review found that requiring packets before any visible initialized value would prevent the original empty fixture and impose an unsupported stricter baseline.",
+    "linkshell_source_proof": "Original per-connection self-state creation zeroes the whole state, then calls shared initialization. That path clears inventory records and a prefix covering both LS indices/containers. Therefore fresh local zero is a known initialized current value, not unknown merely because0x0E0 did not arrive.",
+    "bypass_source_proof": "The accepted original0x00A login handler explicitly zeroes the shared LS bypass. This initialization is distinct from later0x0B4 received values; no universal privilege meaning is assigned.",
+    "unity_source_proof": "Original status initialization zeroes a static block covering affiliation and the shared ready bit. Its getter explicitly returns0 while that bit is clear. Four startup-state call sites invoke this initializer; their broader semantic transitions are not mapped here.",
+    "precise_lifetime_limit": "Proven initializers establish fresh current values and their reset paths. The self-state path is tied to connection state construction, not every zone transition. No blanket native zone-reset, account-switch inheritance or all-session persistence rule is qualified.",
+    "non_equivalence": "Initialized(0), Received(0), and Unknown are three distinct facts. Initialized getter availability can be known false while authoritative membership receipt is unknown.",
+    "previous_proposal_superseded": "The earlier Unknown-until-slot-receipt and061+119display gate is withdrawn. It may track authoritative receipt completeness, but must not block initialized baseline getters."
+  }
+}
