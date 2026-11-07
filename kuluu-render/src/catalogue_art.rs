@@ -117,6 +117,8 @@ pub enum CatalogueBody {
     Counter,
     Confirmation,
     QuickCommands,
+    /// Only the captured highlighted palette is qualified; focus policy remains consumer-owned.
+    ChatModes,
 }
 /// Explicit template choice; no native focus decision is inferred by the asset provider.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -142,7 +144,11 @@ impl CatalogueBodyStyle {
 impl CatalogueBody {
     fn size(self) -> Vec2 {
         Vec2::new(
-            if self == Self::List { 182.0 } else { 112.0 },
+            match self {
+                Self::List => 182.0,
+                Self::ChatModes => 252.0,
+                _ => 112.0,
+            },
             match self {
                 Self::MagicCategories => 138.0,
                 Self::AbilityCategories => 106.0,
@@ -150,6 +156,7 @@ impl CatalogueBody {
                 Self::AbilityOptions | Self::Counter | Self::Confirmation => 42.0,
                 Self::List => 200.0,
                 Self::QuickCommands => 88.0,
+                Self::ChatModes => 120.0,
             },
         )
     }
@@ -162,6 +169,7 @@ impl CatalogueBody {
             Self::List | Self::Counter => ("menu    win00", 0),
             Self::Confirmation => ("menu    comwin", 1),
             Self::QuickCommands => ("menu    frames", 166),
+            Self::ChatModes => ("menu    frames", 195),
         }
     }
 }
@@ -228,6 +236,110 @@ const QUICK_CAPTIONS: [CatalogueCaption; 5] = [
     CatalogueCaption::Abilities,
     CatalogueCaption::Trust,
     CatalogueCaption::Items,
+];
+
+/// Observed chat captions. Positive shell and Unity memberships are not qualified variants.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum CatalogueChatCaption {
+    Say,
+    Tell,
+    Party,
+    Linkshell1Unavailable,
+    Linkshell2Unavailable,
+    UnityUnavailable,
+    Shout,
+}
+impl CatalogueChatCaption {
+    fn binding(self) -> FrameKey {
+        let frame = match self {
+            Self::Say => 28,
+            Self::Tell => 31,
+            Self::Party => 34,
+            Self::Linkshell1Unavailable => 331,
+            Self::Linkshell2Unavailable => 519,
+            Self::UnityUnavailable => 521,
+            Self::Shout => 43,
+        };
+        ("menu    keytops3", frame)
+    }
+}
+const CHAT_CAPTIONS: [CatalogueChatCaption; 7] = [
+    CatalogueChatCaption::Say,
+    CatalogueChatCaption::Tell,
+    CatalogueChatCaption::Party,
+    CatalogueChatCaption::Linkshell1Unavailable,
+    CatalogueChatCaption::Linkshell2Unavailable,
+    CatalogueChatCaption::UnityUnavailable,
+    CatalogueChatCaption::Shout,
+];
+
+/// Fixed observed empty-membership labels, with panel-local placement and emitted colors.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum CatalogueChatStatus {
+    NoLinkshell1,
+    NoLinkshell2,
+    NoUnity,
+}
+impl CatalogueChatStatus {
+    fn glyphs(self) -> &'static [[u16; 8]] {
+        match self {
+            Self::NoLinkshell1 | Self::NoLinkshell2 => &NO_LINKSHELL_GLYPHS,
+            Self::NoUnity => &NO_UNITY_GLYPHS,
+        }
+    }
+    fn offset(self) -> Vec2 {
+        if self == Self::NoLinkshell2 {
+            Vec2::new(0.0, 16.0)
+        } else {
+            Vec2::ZERO
+        }
+    }
+    fn color(self) -> [u8; 4] {
+        if self == Self::NoUnity {
+            [128, 48, 64, 192]
+        } else {
+            [128, 128, 128, 192]
+        }
+    }
+    fn blend(self, glyph_index: usize) -> ByteSpaceUiBlend {
+        // The third quad uses additive blending in each fixed captured label.
+        match (self, glyph_index) {
+            (Self::NoLinkshell1 | Self::NoLinkshell2 | Self::NoUnity, 2) => {
+                ByteSpaceUiBlend::SourceAlphaAdditive
+            }
+            _ => ByteSpaceUiBlend::SourceAlphaOver,
+        }
+    }
+}
+const CHAT_STATUSES: [CatalogueChatStatus; 3] = [
+    CatalogueChatStatus::NoLinkshell1,
+    CatalogueChatStatus::NoLinkshell2,
+    CatalogueChatStatus::NoUnity,
+];
+// Each row records local x/y, width/height, and full-sheet UV pixel bounds.
+const NO_LINKSHELL_GLYPHS: [[u16; 8]; 12] = [
+    [79, 54, 9, 11, 233, 155, 252, 178],
+    [87, 54, 9, 11, 21, 227, 40, 250],
+    [95, 54, 4, 8, 0, 0, 4, 8],
+    [98, 54, 9, 11, 185, 155, 204, 178],
+    [106, 54, 5, 11, 173, 203, 184, 226],
+    [110, 54, 9, 11, 0, 227, 19, 250],
+    [118, 54, 9, 11, 200, 203, 219, 226],
+    [126, 54, 9, 11, 97, 227, 116, 250],
+    [134, 54, 9, 11, 154, 203, 173, 226],
+    [142, 54, 9, 11, 100, 203, 119, 226],
+    [150, 54, 6, 11, 219, 203, 231, 226],
+    [155, 54, 6, 11, 219, 203, 231, 226],
+];
+const NO_UNITY_GLYPHS: [[u16; 8]; 8] = [
+    [80, 86, 9, 11, 233, 155, 252, 178],
+    [88, 86, 9, 11, 21, 227, 40, 250],
+    [96, 86, 4, 8, 0, 0, 4, 8],
+    [99, 86, 9, 11, 134, 179, 153, 202],
+    [107, 86, 9, 11, 0, 227, 19, 250],
+    [115, 86, 5, 11, 173, 203, 184, 226],
+    [119, 86, 6, 11, 118, 227, 131, 250],
+    [124, 86, 9, 13, 210, 227, 229, 254],
 ];
 
 /// The only qualified ordinary catalogue face. Selection remains explicit.
@@ -473,6 +585,9 @@ pub enum CatalogueArtKey {
     Body(CatalogueBody, CatalogueBodyStyle, CatalogueBodyProfile),
     Caption(CatalogueCaption),
     QuickCaption(CatalogueCaption),
+    ChatCaption(CatalogueChatCaption),
+    ChatTellIndicator,
+    ChatStatus(CatalogueChatStatus),
     Glyph(CatalogueGlyph),
     OrdinaryGlyph(CatalogueOrdinaryFace, CatalogueOrdinaryGlyph),
     Icon(CatalogueIcon),
@@ -483,6 +598,9 @@ impl CatalogueArtKey {
             Self::Body(body, style, profile) => PublicationKey::Body(body, style, profile),
             Self::Caption(caption) => PublicationKey::Frame(caption.binding()),
             Self::QuickCaption(caption) => PublicationKey::QuickCaption(caption.binding()),
+            Self::ChatCaption(caption) => PublicationKey::ChatCaption(caption),
+            Self::ChatTellIndicator => PublicationKey::ChatTellIndicator,
+            Self::ChatStatus(status) => PublicationKey::ChatStatus(status),
             Self::Glyph(glyph) => PublicationKey::Frame(glyph.binding()),
             Self::OrdinaryGlyph(face, glyph) => PublicationKey::OrdinaryGlyph(face, glyph),
             Self::Icon(icon) => {
@@ -520,6 +638,9 @@ enum PublicationKey {
     Body(CatalogueBody, CatalogueBodyStyle, CatalogueBodyProfile),
     Frame(FrameKey),
     QuickCaption(FrameKey),
+    ChatCaption(CatalogueChatCaption),
+    ChatTellIndicator,
+    ChatStatus(CatalogueChatStatus),
     OrdinaryGlyph(CatalogueOrdinaryFace, CatalogueOrdinaryGlyph),
 }
 impl PublicationKey {
@@ -527,6 +648,9 @@ impl PublicationKey {
         match self {
             Self::Body(body, _, _) => body.binding(),
             Self::Frame(frame) | Self::QuickCaption(frame) => frame,
+            Self::ChatCaption(caption) => caption.binding(),
+            Self::ChatTellIndicator => ("menu    frames", 26),
+            Self::ChatStatus(_) => ("font    font", 0),
             Self::OrdinaryGlyph(_, glyph) => (ORDINARY_TEXTURE, glyph.index()),
         }
     }
@@ -732,6 +856,24 @@ impl CatalogueArt {
         caption: CatalogueCaption,
     ) -> Result<&PreparedCatalogueElement, CatalogueArtError> {
         self.frame(PublicationKey::QuickCaption(caption.binding()))
+    }
+    /// The unavailable variants identify artwork and do not decide membership availability.
+    pub fn chat_caption(
+        &self,
+        caption: CatalogueChatCaption,
+    ) -> Result<&PreparedCatalogueElement, CatalogueArtError> {
+        self.frame(PublicationKey::ChatCaption(caption))
+    }
+    /// Includes the captured panel-local position; it does not contain pointer animation.
+    pub fn chat_tell_indicator(&self) -> Result<&PreparedCatalogueElement, CatalogueArtError> {
+        self.frame(PublicationKey::ChatTellIndicator)
+    }
+    /// Returns only the fixed observed empty-membership labels, including their panel-local position.
+    pub fn chat_status(
+        &self,
+        status: CatalogueChatStatus,
+    ) -> Result<&PreparedCatalogueElement, CatalogueArtError> {
+        self.frame(PublicationKey::ChatStatus(status))
     }
     /// Returns the authored offset and shape unchanged, with width-minus-one spacing.
     pub fn glyph(&self, character: char) -> Result<PreparedCatalogueGlyph<'_>, CatalogueArtError> {
@@ -1183,7 +1325,10 @@ impl<'a> Preparation<'a> {
             name: name.into(),
         })
         .to_vec();
-        let authored_file = if body == CatalogueBody::QuickCommands {
+        let authored_file = if matches!(
+            body,
+            CatalogueBody::QuickCommands | CatalogueBody::ChatModes
+        ) {
             1
         } else {
             39542
@@ -1213,6 +1358,12 @@ impl<'a> Preparation<'a> {
                     });
                 }
                 authored.parts.truncate(11);
+            }
+            if body == CatalogueBody::ChatModes && authored.parts.len() != 15 {
+                return Err(CatalogueArtError::ComponentCount {
+                    expected: 15,
+                    actual: authored.parts.len(),
+                });
             }
             Some(authored)
         };
@@ -1261,7 +1412,10 @@ impl<'a> Preparation<'a> {
             )?);
         }
         let mut complete = compose_framed_body(authored, fill, borders, images)?;
-        if body == CatalogueBody::QuickCommands {
+        if matches!(
+            body,
+            CatalogueBody::QuickCommands | CatalogueBody::ChatModes
+        ) {
             for part in &mut complete.parts {
                 part.alpha_test = Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte);
             }
@@ -1364,6 +1518,119 @@ impl<'a> Preparation<'a> {
             part.alpha_test = Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte);
         }
         Ok(element)
+    }
+    fn chat_caption(
+        &mut self,
+        caption: CatalogueChatCaption,
+        atlas: &mut UiElementAtlas,
+        root: &UiElementDatRoot,
+        images: &mut Assets<Image>,
+    ) -> FrameResult {
+        let mut element = self.frame(39542, caption.binding(), atlas, root, images)?;
+        for part in &mut element.parts {
+            part.alpha_test = Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte);
+        }
+        Ok(element)
+    }
+    fn chat_tell_indicator(
+        &mut self,
+        atlas: &mut UiElementAtlas,
+        root: &UiElementDatRoot,
+        images: &mut Assets<Image>,
+    ) -> FrameResult {
+        let mut element = self.frame(1, ("menu    frames", 26), atlas, root, images)?;
+        let part = element
+            .parts
+            .first_mut()
+            .ok_or(CatalogueArtError::EmptyElement)?;
+        part.alpha_test = Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte);
+        part.prepared.rect = Rect::from_corners(Vec2::new(81.0, 25.0), Vec2::new(99.0, 34.0));
+        element.parts.truncate(1);
+        element.bounds = element.parts[0].prepared.rect;
+        Ok(element)
+    }
+    fn chat_status(
+        &mut self,
+        status: CatalogueChatStatus,
+        atlas: &mut UiElementAtlas,
+        root: &UiElementDatRoot,
+        images: &mut Assets<Image>,
+    ) -> FrameResult {
+        const NAME: &str = "font    font";
+        self.qualified.get(&39542).unwrap().clone()?;
+        let bytes = &self.dats.iter().find(|(file, _)| *file == 39542).unwrap().1;
+        let texture =
+            find_texture(bytes, NAME).ok_or_else(|| CatalogueArtError::MissingTexture {
+                resource: 39542,
+                texture: NAME.into(),
+            })?;
+        let identity = TextureIdentity::from_texture(texture);
+        if identity.size != UVec2::splat(256) {
+            return Err(CatalogueArtError::PreparedTextureMismatch);
+        }
+        let sampling = PreparedUiSampling::RepeatNearestMagLinearMin;
+        let image = atlas
+            .ensure_prepared_texture_with_source(
+                &PreparedUiTextureSource {
+                    file_id: 39542,
+                    name: NAME.into(),
+                },
+                sampling,
+                root,
+                images,
+            )
+            .ok_or_else(|| CatalogueArtError::MissingTexture {
+                resource: 39542,
+                texture: NAME.into(),
+            })?;
+        if !images
+            .get(&image)
+            .is_some_and(|image| identity.matches(image))
+        {
+            return Err(CatalogueArtError::PreparedTextureMismatch);
+        }
+        let mut parts = Vec::new();
+        let mut bounds = Rect {
+            min: Vec2::splat(f32::INFINITY),
+            max: Vec2::splat(f32::NEG_INFINITY),
+        };
+        for (glyph_index, &[x, y, width, height, left, top, right, bottom]) in
+            status.glyphs().iter().enumerate()
+        {
+            let origin = Vec2::new(f32::from(x), f32::from(y)) + status.offset();
+            let rect = Rect::from_corners(
+                origin,
+                origin + Vec2::new(f32::from(width), f32::from(height)),
+            );
+            let low = Vec2::new(f32::from(left), f32::from(top)) / 256.0;
+            let high = Vec2::new(f32::from(right), f32::from(bottom)) / 256.0;
+            let prepared = PreparedUiQuad {
+                image: image.clone(),
+                rect,
+                rotation: Rot2::IDENTITY,
+                uvs: [
+                    low,
+                    Vec2::new(high.x, low.y),
+                    Vec2::new(low.x, high.y),
+                    high,
+                ],
+                loaded_colors: [status.color(); 4],
+                material: None,
+            };
+            prepared_quad_bounds(&prepared, images)?;
+            bounds.min = bounds.min.min(rect.min);
+            bounds.max = bounds.max.max(rect.max);
+            parts.push(PreparedCataloguePart {
+                prepared,
+                blend: status.blend(glyph_index),
+                alpha_test: Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte),
+            });
+        }
+        Ok(PreparedCatalogueElement {
+            parts,
+            bounds,
+            sampling,
+        })
     }
     fn frame(
         &mut self,
@@ -1714,12 +1981,15 @@ fn refresh(
         CatalogueBody::Counter,
         CatalogueBody::Confirmation,
         CatalogueBody::QuickCommands,
+        CatalogueBody::ChatModes,
     ] {
         for style in [
             CatalogueBodyStyle::Standard,
             CatalogueBodyStyle::Highlighted,
         ] {
-            if body == CatalogueBody::QuickCommands && style != CatalogueBodyStyle::Standard {
+            if (body == CatalogueBody::QuickCommands && style != CatalogueBodyStyle::Standard)
+                || (body == CatalogueBody::ChatModes && style != CatalogueBodyStyle::Highlighted)
+            {
                 continue;
             }
             entries.push((
@@ -1744,6 +2014,22 @@ fn refresh(
         entries.push((
             CatalogueArtKey::QuickCaption(caption),
             preparation.quick_caption(caption, &mut atlas, &ui, &mut images),
+        ));
+    }
+    for caption in CHAT_CAPTIONS {
+        entries.push((
+            CatalogueArtKey::ChatCaption(caption),
+            preparation.chat_caption(caption, &mut atlas, &ui, &mut images),
+        ));
+    }
+    entries.push((
+        CatalogueArtKey::ChatTellIndicator,
+        preparation.chat_tell_indicator(&mut atlas, &ui, &mut images),
+    ));
+    for status in CHAT_STATUSES {
+        entries.push((
+            CatalogueArtKey::ChatStatus(status),
+            preparation.chat_status(status, &mut atlas, &ui, &mut images),
         ));
     }
     for character in COUNTER_GLYPHS.chars() {
@@ -3298,6 +3584,281 @@ mod tests {
                 })
             );
         }
+    }
+
+    #[test]
+    fn chat_mode_keys_preserve_existing_namespaces_and_omit_unpublished_art() {
+        assert_eq!(CatalogueBody::ChatModes.size(), Vec2::new(252.0, 120.0));
+        assert_eq!(CatalogueBody::ChatModes.binding(), ("menu    frames", 195));
+        assert_eq!(
+            CHAT_CAPTIONS.map(|caption| caption.binding().1),
+            [28, 31, 34, 331, 519, 521, 43]
+        );
+        let mut keys = std::collections::BTreeSet::new();
+        for caption in CHAT_CAPTIONS {
+            let key = CatalogueArtKey::ChatCaption(caption).binding();
+            assert!(keys.insert(key));
+            assert_ne!(key, PublicationKey::Frame(caption.binding()));
+            assert_ne!(key, PublicationKey::QuickCaption(caption.binding()));
+        }
+        for status in CHAT_STATUSES {
+            assert!(keys.insert(CatalogueArtKey::ChatStatus(status).binding()));
+            for index in 0..status.glyphs().len() {
+                assert_eq!(
+                    status.blend(index),
+                    if index == 2 {
+                        ByteSpaceUiBlend::SourceAlphaAdditive
+                    } else {
+                        ByteSpaceUiBlend::SourceAlphaOver
+                    }
+                );
+            }
+        }
+        assert!(keys.insert(CatalogueArtKey::ChatTellIndicator.binding()));
+        let art = CatalogueArt::default();
+        for caption in CHAT_CAPTIONS {
+            assert!(art.chat_caption(caption).is_err());
+        }
+        for status in CHAT_STATUSES {
+            assert!(art.chat_status(status).is_err());
+        }
+        assert!(art.chat_tell_indicator().is_err());
+        assert!(art
+            .body(
+                CatalogueBody::ChatModes,
+                None,
+                Some(CatalogueBodyProfile::NormalFramed)
+            )
+            .is_err());
+    }
+
+    fn assert_chat_projection(
+        context: &str,
+        element: &PreparedCatalogueElement,
+        draws: &[serde_json::Value],
+        origin: Vec2,
+        tint: u32,
+        images: &Assets<Image>,
+    ) {
+        assert_eq!(element.parts().len(), draws.len());
+        assert_eq!(
+            element.sampling(),
+            PreparedUiSampling::RepeatNearestMagLinearMin
+        );
+        for (part_index, (part, draw)) in element.parts().iter().zip(draws).enumerate() {
+            assert_eq!(
+                part.alpha_test,
+                Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte)
+            );
+            let state = draw["state"].as_str().unwrap();
+            assert!(state.starts_with("1 func 5 ref 0 blend 1 "));
+            assert!(state.contains("tss0 c5(2,1) a5(2,1)"));
+            assert!(state.ends_with("filt 1/2"));
+            let blend = if state.contains("5/6 op 1") {
+                ByteSpaceUiBlend::SourceAlphaOver
+            } else if state.contains("5/2 op 3") {
+                ByteSpaceUiBlend::SourceAlphaReverseSubtract
+            } else if state.contains("5/2 op 1") {
+                ByteSpaceUiBlend::SourceAlphaAdditive
+            } else {
+                panic!("unqualified chat projection material: {state}");
+            };
+            assert_eq!(part.blend, blend, "{context}: part {part_index} material");
+            let quad = &part.prepared;
+            let image = images.get(&quad.image).unwrap();
+            let bevy::image::ImageSampler::Descriptor(sampler) = &image.sampler else {
+                panic!("explicit chat sampler required");
+            };
+            assert_eq!(
+                sampler.address_mode_u,
+                bevy::image::ImageAddressMode::Repeat
+            );
+            assert_eq!(
+                sampler.address_mode_v,
+                bevy::image::ImageAddressMode::Repeat
+            );
+            assert_eq!(sampler.mag_filter, bevy::image::ImageFilterMode::Nearest);
+            assert_eq!(sampler.min_filter, bevy::image::ImageFilterMode::Linear);
+            let corners = [
+                quad.rect.min,
+                Vec2::new(quad.rect.max.x, quad.rect.min.y),
+                Vec2::new(quad.rect.min.x, quad.rect.max.y),
+                quad.rect.max,
+            ];
+            for (index, corner) in corners.into_iter().enumerate() {
+                let vertex = &draw["v"][index];
+                let xy = Vec2::new(
+                    vertex[0].as_f64().unwrap() as f32,
+                    vertex[1].as_f64().unwrap() as f32,
+                );
+                assert_eq!(
+                    quad.rect.center() + quad.rotation * (corner - quad.rect.center()) + origin,
+                    xy,
+                    "{context}: part {part_index}, corner {index} position"
+                );
+                let uv = Vec2::new(
+                    vertex[2].as_f64().unwrap() as f32,
+                    vertex[3].as_f64().unwrap() as f32,
+                );
+                assert_eq!(
+                    quad.uvs[index] * image.size().as_vec2(),
+                    uv,
+                    "{context}: part {part_index}, corner {index} UV"
+                );
+                let color =
+                    crate::ui_element_atlas::tint_loaded_rgba(quad.loaded_colors[index], tint);
+                let packed = u32::from_be_bytes([color[3], color[0], color[1], color[2]]);
+                assert_eq!(
+                    packed,
+                    u32::from_str_radix(vertex[4].as_str().unwrap(), 16).unwrap(),
+                    "{context}: part {part_index}, corner {index} ARGB"
+                );
+            }
+        }
+    }
+
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH and KULUU_QUICK32_EVIDENCE_ROOT with sealed chat-mode projections"]
+    fn canonical_chat_mode_body_captions_indicator_and_status_match_all_seven_selections() {
+        let root = Arc::new(
+            DatRoot::open(std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"))
+                .unwrap()
+                .with_overlays(Vec::new()),
+        );
+        let evidence = PathBuf::from(
+            std::env::var_os("KULUU_QUICK32_EVIDENCE_ROOT")
+                .expect("set KULUU_QUICK32_EVIDENCE_ROOT"),
+        );
+        let bytes =
+            std::fs::read(evidence.join(
+                "artifacts/quick-commands-32-chat-art/reference-self-cure/mode-projection.json",
+            ))
+            .unwrap();
+        assert_eq!(
+            ffxi_dat::resource_sha256(&bytes),
+            "a4044a5cfc8be58a4a143ff990069264cbe37b44284960ad09cf6441ba8ca1c3"
+        );
+        let projection: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+        let mut app = app(root.clone());
+        app.update();
+        let art = app.world().resource::<CatalogueArt>();
+        let images = app.world().resource::<Assets<Image>>();
+        let dats = catalogue_ui_dats(&root);
+        let font = find_texture(
+            &dats.iter().find(|(file, _)| *file == 39542).unwrap().1,
+            "font    font",
+        )
+        .unwrap();
+        assert_eq!((font.width, font.height), (256, 256));
+        let body = art
+            .body(
+                CatalogueBody::ChatModes,
+                Some(CatalogueBodyStyle::Highlighted),
+                Some(CatalogueBodyProfile::NormalFramed),
+            )
+            .unwrap();
+        assert_eq!(body.parts().len(), 23);
+        assert!(art
+            .body(
+                CatalogueBody::ChatModes,
+                Some(CatalogueBodyStyle::Standard),
+                Some(CatalogueBodyProfile::NormalFramed)
+            )
+            .is_err());
+        let mut count = 0;
+        for (selected, name) in ["say", "tell", "party", "ls1", "ls2", "unity", "shout"]
+            .into_iter()
+            .enumerate()
+        {
+            let draws = projection[name]["parts"].as_array().unwrap();
+            assert_eq!(draws.len(), 153);
+            let origin = Vec2::new(130.0, 464.0);
+            assert_chat_projection(
+                &format!("{name} body"),
+                body,
+                &draws[..23],
+                origin,
+                0x80808080,
+                images,
+            );
+            let mut cursor = 23;
+            for (row, caption) in CHAT_CAPTIONS.into_iter().enumerate() {
+                let element = art.chat_caption(caption).unwrap();
+                let len = [8, 10, 12, 20, 22, 12, 12][row];
+                assert_eq!(element.parts().len(), len);
+                let mut placement =
+                    Vec2::new(if row == 6 { 13.0 } else { 5.0 }, 5.0 + row as f32 * 16.0);
+                if selected == row {
+                    placement += if (3..=5).contains(&row) {
+                        Vec2::ONE
+                    } else {
+                        -Vec2::ONE
+                    };
+                }
+                assert_chat_projection(
+                    &format!("{name} caption {row}"),
+                    element,
+                    &draws[cursor..cursor + len],
+                    origin + placement,
+                    if selected == row {
+                        0x80805020
+                    } else {
+                        0x80808080
+                    },
+                    images,
+                );
+                cursor += len;
+            }
+            assert_eq!(cursor, 119);
+            assert_chat_projection(
+                &format!("{name} Tell indicator"),
+                art.chat_tell_indicator().unwrap(),
+                &draws[119..120],
+                origin,
+                0x80808080,
+                images,
+            );
+            for (status, range) in CHAT_STATUSES
+                .into_iter()
+                .zip([120..132, 132..144, 144..152])
+            {
+                let element = art.chat_status(status).unwrap();
+                assert_chat_projection(
+                    &format!("{name} {status:?}"),
+                    element,
+                    &draws[range],
+                    origin,
+                    0x80808080,
+                    images,
+                );
+                assert!(element
+                    .parts()
+                    .iter()
+                    .all(|part| part.prepared.material.is_none()));
+                for part in element.parts() {
+                    let image = images.get(&part.prepared.image).unwrap();
+                    assert_eq!(image.size(), UVec2::new(font.width, font.height));
+                    assert_eq!(image.data.as_ref().unwrap(), &font.rgba);
+                }
+            }
+            count += 152;
+        }
+        assert_eq!(count, 1064);
+        let generation = art.generation();
+        app.insert_resource(UiElementDatRoot(None));
+        app.update();
+        let art = app.world().resource::<CatalogueArt>();
+        assert!(art.generation() > generation);
+        assert!(art.chat_tell_indicator().is_err());
+        assert!(art.chat_caption(CatalogueChatCaption::Say).is_err());
+        assert!(art.chat_status(CatalogueChatStatus::NoLinkshell1).is_err());
+        app.insert_resource(UiElementDatRoot(Some(root)));
+        app.update();
+        assert!(app
+            .world()
+            .resource::<CatalogueArt>()
+            .chat_status(CatalogueChatStatus::NoUnity)
+            .is_ok());
     }
 
     #[test]

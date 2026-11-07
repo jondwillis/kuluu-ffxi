@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.32.11",
+  "scope": "Passive prepared Chat Modes artwork only. Consumer integration and matched UI acceptance remain open.",
+  "source": {
+    "path": "kuluu-render/src/catalogue_art.rs",
+    "sha256": "4fbd23430b20d9f8ad5cb0a6e7826a57468a23a15e517cc2728446def8844882"
+  },
+  "specification": {
+    "path": "docs/quick-commands-observations.json",
+    "sha256": "fff361f571e7956d5a750bed76a55e4d04f625d82a9b9a58a9f2921b61c01f74",
+    "reference_artifact_seals_checked": 18
+  },
+  "reference_identity": {
+    "game_version": "30261006_0",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "original_unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "settings": "Reused32.7 October baseline. No new reference trial or settings mutation."
+  },
+  "implementation": {
+    "owner": "Existing CatalogueArtPlugin, preparation cache and UiElementAtlas. No input, sender, settings or timing owner.",
+    "body": "ChatModes252x120, frame195 with23parts. Only explicit Highlighted style matches captured skin14 palette.",
+    "captions": "Seven observed variants retain all96parts. Available selected offset(-1,-1); unavailable selected offset(+1,+1) belongs to the consumer.",
+    "status": "Fixed NoLinkshell1/2 and NoUnity labels retain32quads. Third space quad in each label is additive; other glyphs use source-alpha over.",
+    "indicator": "Tell indicator retains its panel-local rectangle and source UVs.",
+    "rendering": "All new parts use the qualified rounded-byte GreaterZero test and nearest-MAG/linear-MIN sampling. Preserve per-part blend roles.",
+    "isolation": "Distinct publication keys preserve existing captions, counter glyphs, ordinary typography and QuickCommands. Global atlas input precedence remains unchanged."
+  },
+  "checkpoint": {
+    "path": "artifacts/catalogue-ui-20261107/quick32-checkpoint-9.json",
+    "sha256": "27659d59b7e51e99366d20bf7b66701b7331e3ae24c2bff5af98149e549600c1",
+    "files": 686,
+    "committed_baseline": "fdb8a2460bbc53d4a3577ed9f5b81e0c3a96555d"
+  },
+  "checks": {
+    "catalogue_art": "29 passed,0ignored. New canonical test matches1064quads across7captured selections, including all geometry,UVs,loaded corner colors,materials,sampling and decoded status image bytes.",
+    "old_art": "Existing140Commands caption parts and65ordinary glyph projections pass. Source loss/recovery and namespace checks pass.",
+    "renderer_clippy": "python3 scripts/cargo.py clippy -p kuluu-render --lib -- -D warnings passed.",
+    "supplementary_native": "280input/composition tests plus17qualified-DAT catalogue tests passed. These do not establish rendered Chat selector acceptance.",
+    "joint_native_lint": "Not passed. Current diagnostic consumer leaves passive getters unused and has a collapsible registration condition. Consumer integration owns those corrections.",
+    "comment_review": "Reviewed new and changed artwork comments for stable API contracts, source limits and blank-cell material behavior."
+  },
+  "logs": {
+    "art": {
+      "path": "/tmp/kuluu-drive/quick32-cp9-art.log",
+      "sha256": "428f348ef89aae4c3891d23e7eb2cfaa00ce6d72223b2df7ba53869cd450d5dc"
+    },
+    "renderer_clippy": {
+      "path": "/tmp/kuluu-drive/quick32-cp9-art-clippy.log",
+      "sha256": "5f9f64954a8a2b9fb1b0d5739a7bff764cef60334ca1798bc1bdd0680512108a"
+    },
+    "input": {
+      "path": "/tmp/kuluu-drive/quick32-cp9-input.log",
+      "sha256": "f1aa3b718919148f5e1b14e426c2b227a25dafca0308b5999b7c64feb53e1e99"
+    },
+    "canonical_input": {
+      "path": "/tmp/kuluu-drive/quick32-cp9-canonical-input.log",
+      "sha256": "8ce30b7b3137431e44e09cc6755a72d422c7d4b377daf2520d677a043a3c5faf"
+    },
+    "prior_palette_failure": {
+      "path": "/tmp/kuluu-drive/quick32-chat-art-cp3-all.log",
+      "sha256": "116e4448284cecee435f159d51b47f200413a48ce778b29248823aaa11b4e015"
+    },
+    "prior_space_failure": {
+      "path": "/tmp/kuluu-drive/quick32-cp7-art.log",
+      "sha256": "6b7443fa873c0b91e255c7b0ef065516c45feac59497a51fed4d2a8d584a0f60"
+    },
+    "joint_native_lint_pending": {
+      "path": "/tmp/kuluu-drive/quick32-cp9-clippy.log",
+      "sha256": "643bf09e36ef11d2c284d6273ab6681cc3014c3de6720ae75bc52bc210636e0c"
+    }
+  },
+  "retained_failures": "Initial Standard palette and uniform status blend choices failed canonical checks. Corrected actual roles without changing sealed reference projections.",
+  "limits": [
+    "Pointer animation and the153rdpointerquad are outside this artwork test.",
+    "Positive membership captions, dynamic names, pearl icons and preference/bypass label fields remain32.15/16 work.",
+    "No application executable or live native trial was built by these library checks.",
+    "Full selector behavior, GPU presentation and matched native/reference acceptance remain32.3."
+  ]
+}
