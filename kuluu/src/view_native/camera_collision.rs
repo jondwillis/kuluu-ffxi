@@ -32,11 +32,17 @@ use super::locked_camera::{
 /// does not apply to manual orbit input.
 const LOCK_TURN_RATE: f32 = 12.0;
 
-// The free eye's distance band, fitted to the reference's recorded S/W walks
-// (testdata/reference_eye_band.json). The outer correction is empirical.
+// The reference's free-eye distance band, per 60 Hz tick: past the outer distance the eye moves
+// toward the focus by this share per yalm of excess, and far past it by half the excess. Inside the
+// inner distance it moves away by this share per yalm of shortfall. Replayed against
+// testdata/reference_eye_band.json.
 const FREE_INNER_DISTANCE: f32 = 3.0;
+const FREE_INNER_PUSH: f32 = 0.125;
 const FREE_OUTER_DISTANCE: f32 = 6.0;
-const FREE_OUTER_CORRECTION: f32 = 0.023;
+const FREE_OUTER_PULL: f32 = 0.012;
+const FREE_FAR_DISTANCE: f32 = 100.0;
+/// Ticks after an inner push or a tilt before the eye's height gap is held again.
+const FREE_HEIGHT_HOLDOFF_TICKS: f32 = 10.0;
 
 /// Drag `point` toward `anchor` until it is no farther than `max` and no nearer
 /// than `min`; inside the band it does not move. `fallback` is the direction
@@ -88,6 +94,10 @@ pub struct LeashState {
     fast_focus: Option<Vec3>,
     focus: Option<Vec3>,
     eye: Option<Vec3>,
+    /// The free eye's height hold, measured from the eye this frame settled on.
+    eye_height: Option<EyeHeight>,
+    /// The anchor's rise over the feet last frame, from the body estimate then available.
+    anchor_rise: Option<f32>,
     /// The standoff last asked for, so a different value now is a zoom the player made.
     distance: Option<f32>,
     yaw: Option<f32>,
@@ -122,49 +132,74 @@ fn follow_focus(fast: Vec3, focus: Vec3, anchor: Vec3, dt: f32) -> (Vec3, Vec3) 
     (fast, focus)
 }
 
-/// One frame of the reference's free eye: it rides the focus's height and
-/// keeps its spot while the focus moves inside the distance band. Inside 3.0
-/// yalms (3D, then horizontally) it eases back out; past 6.0 it is drawn in
-/// in proportion to the excess, horizontally from above the focus and in 3D
-/// from below it.
+/// The free eye's height gap above the focus at the end of last frame, and the ticks left before
+/// it is held again.
+#[derive(Clone, Copy, Default)]
+struct EyeHeight {
+    gap: f32,
+    holdoff: f32,
+}
+
+/// One frame of the reference's free eye. It keeps its spot while the focus moves inside the
+/// distance band. Past 6.0 yalms it is drawn toward the focus in proportion to the excess. Inside
+/// 3.0 it is pushed away, in 3D and then horizontally. The eye has no height follow of its own.
+/// Above the focus, it is held at least as high over the focus as at the end of last frame. So it
+/// rides focus rises, ignores drops, and keeps its height through an outer pull. Below the focus
+/// nothing holds it, so the outer pull lifts it toward the focus. An inner push or a tilt
+/// (`tilted`) suspends the hold for [`FREE_HEIGHT_HOLDOFF_TICKS`].
 fn follow_free_eye(
     mut eye: Vec3,
-    previous_focus: Vec3,
     focus: Vec3,
     dt: f32,
     fallback: Vec3,
-) -> Vec3 {
+    height: Option<EyeHeight>,
+    tilted: bool,
+) -> (Vec3, EyeHeight) {
     let ticks = dt.max(0.0) * super::input::RETAIL_MOVE_TICKS_PER_SEC;
-    eye.y += focus.y - previous_focus.y;
-    let delta = eye - focus;
-    if delta.length() < FREE_INNER_DISTANCE {
-        let direction = delta.try_normalize().unwrap_or(fallback);
-        eye = eye.lerp(
-            focus + direction * FREE_INNER_DISTANCE,
-            1.0 - 0.75_f32.powf(ticks),
-        );
+    let mut holdoff = height.map_or(0.0, |h| (h.holdoff - ticks).max(0.0));
+    if tilted {
+        holdoff = FREE_HEIGHT_HOLDOFF_TICKS;
     }
-    let delta = eye - focus;
-    let excess = (delta.length() - FREE_OUTER_DISTANCE).max(0.0);
-    let keep = (1.0 - excess * FREE_OUTER_CORRECTION)
-        .clamp(0.0, 1.0)
-        .powf(ticks * 0.5);
-    eye.x = focus.x + delta.x * keep;
-    eye.z = focus.z + delta.z * keep;
-    if delta.y < 0.0 {
-        eye.y = focus.y + delta.y * keep;
+    // Whole ticks run as the reference runs them; a fractional frame splits into equal sub-steps.
+    let steps = ticks.ceil().clamp(0.0, 240.0);
+    let share = if steps > 0.0 { ticks / steps } else { 0.0 };
+    for _ in 0..steps as usize {
+        let to_focus = focus - eye;
+        let reach = to_focus.length();
+        if reach > FREE_FAR_DISTANCE {
+            eye += to_focus / reach * (reach - FREE_FAR_DISTANCE) * 0.5 * share;
+        } else if reach > FREE_OUTER_DISTANCE {
+            eye += to_focus * (reach - FREE_OUTER_DISTANCE) * FREE_OUTER_PULL * share;
+        }
+        if reach < FREE_INNER_DISTANCE {
+            eye -= to_focus * (FREE_INNER_DISTANCE - reach) * FREE_INNER_PUSH * share;
+            holdoff = FREE_HEIGHT_HOLDOFF_TICKS;
+        }
+        let ground = Vec2::new(eye.x - focus.x, eye.z - focus.z);
+        let span = ground.length();
+        if span < FREE_INNER_DISTANCE {
+            let direction = ground
+                .try_normalize()
+                .unwrap_or_else(|| Vec2::new(fallback.x, fallback.z).normalize_or_zero());
+            let push = direction * (FREE_INNER_DISTANCE - span) * FREE_INNER_PUSH * share;
+            eye.x += push.x;
+            eye.z += push.y;
+            holdoff = FREE_HEIGHT_HOLDOFF_TICKS;
+        }
     }
-    let horizontal = Vec2::new(eye.x - focus.x, eye.z - focus.z);
-    if horizontal.length() < FREE_INNER_DISTANCE {
-        let direction = horizontal
-            .try_normalize()
-            .unwrap_or_else(|| Vec2::new(fallback.x, fallback.z).normalize_or_zero());
-        let desired = Vec2::new(focus.x, focus.z) + direction * FREE_INNER_DISTANCE;
-        let next = Vec2::new(eye.x, eye.z).lerp(desired, 1.0 - 0.875_f32.powf(ticks));
-        eye.x = next.x;
-        eye.z = next.y;
+    if let Some(last) = height.filter(|_| holdoff <= 0.0) {
+        let gap = eye.y - focus.y;
+        if gap > 0.0 && gap < last.gap {
+            eye.y = focus.y + last.gap;
+        }
     }
-    eye
+    (
+        eye,
+        EyeHeight {
+            gap: (eye.y - focus.y).abs(),
+            holdoff,
+        },
+    )
 }
 
 /// A lock in play: the target, the locked camera, and whether the lock's opening
@@ -370,7 +405,26 @@ pub fn resolve_camera(
     }
 
     let player_pos = self_t.translation;
-    let anchor_y = Vec3::Y * (third_person_anchor_y(baked) - step.offset);
+    let anchor_rise = third_person_anchor_y(baked);
+    // A new anchor rise is a better estimate of the body, usually its skeleton arriving after a
+    // zone-in. The reference has no such estimate. So the focus and eye move with it at once,
+    // instead of the follow treating it as player motion that the eye's height hold ignores.
+    if let Some(last) = leash_state.anchor_rise {
+        let reseat = Vec3::Y * (anchor_rise - last);
+        let state = &mut *leash_state;
+        for point in [
+            &mut state.fast_focus,
+            &mut state.focus,
+            &mut state.eye,
+            &mut state.look,
+        ]
+        .into_iter()
+        .flatten()
+        {
+            *point += reseat;
+        }
+    }
+    let anchor_y = Vec3::Y * (anchor_rise - step.offset);
     let player_anchor = player_pos + anchor_y;
     let pivot_xz = Vec2::new(player_pos.x, player_pos.z);
     let dt = time.delta_secs().max(1e-4);
@@ -578,6 +632,7 @@ pub fn resolve_camera(
     let tilted = leash_state
         .pitch
         .is_some_and(|last| (last - chase.pitch).abs() > 1e-5);
+    let mut eye_holdoff = 0.0;
     let eye = match (eye_prev, previous_focus) {
         (Some(e), Some(previous)) if !zoomed => {
             if locked {
@@ -594,7 +649,15 @@ pub fn resolve_camera(
                 );
                 let rise = (chase.pitch - last_pitch) / tilt_rate * CAMERA_EYE_RISE_YALMS_PER_SEC;
                 let fallback = boom_dir(chase.yaw, chase.pitch);
-                let eye = follow_free_eye(e + Vec3::Y * rise, previous, pivot, dt, fallback);
+                let (eye, height) = follow_free_eye(
+                    e + Vec3::Y * rise,
+                    pivot,
+                    dt,
+                    fallback,
+                    leash_state.eye_height,
+                    true,
+                );
+                eye_holdoff = height.holdoff;
                 let mut ground = Vec2::new(eye.x - pivot.x, eye.z - pivot.z);
                 if eye.y - pivot.y < -EYE_FLOOR_BELOW_PIVOT && chase.pitch < 0.0 {
                     // Tilted on past the floor, the eye closes in at the floor's height.
@@ -606,7 +669,16 @@ pub fn resolve_camera(
                 let height = (eye.y - pivot.y).clamp(-EYE_FLOOR_BELOW_PIVOT, ceiling);
                 pivot + Vec3::new(ground.x, height, ground.y)
             } else {
-                follow_free_eye(e, previous, pivot, dt, boom_dir(chase.yaw, chase.pitch))
+                let (eye, height) = follow_free_eye(
+                    e,
+                    pivot,
+                    dt,
+                    boom_dir(chase.yaw, chase.pitch),
+                    leash_state.eye_height,
+                    false,
+                );
+                eye_holdoff = height.holdoff;
+                eye
             }
         }
         _ => pivot + boom_dir(chase.yaw, chase.pitch) * chase.orbit_radius(),
@@ -672,6 +744,11 @@ pub fn resolve_camera(
         fast_focus: Some(fast_focus),
         focus: Some(pivot),
         eye: Some(eye),
+        eye_height: Some(EyeHeight {
+            gap: (eye.y - pivot.y).abs(),
+            holdoff: eye_holdoff,
+        }),
+        anchor_rise: Some(anchor_rise),
         distance: Some(chase.distance),
         yaw: Some(chase.yaw),
         pitch: Some(chase.pitch),
@@ -842,11 +919,13 @@ mod tests {
             let mut fast = fixture_vec(&rows[0]["anchor"]);
             let mut focus = fast;
             let mut eye = fixture_vec(&rows[0]["eye"]);
+            let mut height = None;
             for pair in rows.windows(2) {
                 let dt = (pair[1]["t"].as_f64().unwrap() - pair[0]["t"].as_f64().unwrap()) as f32;
-                let previous = focus;
                 (fast, focus) = follow_focus(fast, focus, fixture_vec(&pair[0]["anchor"]), dt);
-                eye = follow_free_eye(eye, previous, focus, dt, Vec3::Z);
+                let held;
+                (eye, held) = follow_free_eye(eye, focus, dt, Vec3::Z, height, false);
+                height = Some(held);
                 let t = pair[1]["t"].as_f64().unwrap() + phase;
                 let expected = reference_eye_at(rows, t);
                 assert!(
@@ -869,19 +948,52 @@ mod tests {
             let mut player = Vec3::ZERO;
             let (mut fast, mut focus) = (player, player);
             let mut eye = Vec3::new(0.0, start_height, 3.0);
+            let mut height = None;
             for frame in 0..90 {
                 if frame < 32 {
                     player.z -= 5.29 / 32.0;
                 }
-                let previous = focus;
                 (fast, focus) = follow_focus(fast, focus, player, dt);
-                eye = follow_free_eye(eye, previous, focus, dt, Vec3::Z);
+                let held;
+                (eye, held) = follow_free_eye(eye, focus, dt, Vec3::Z, height, false);
+                height = Some(held);
             }
             assert!(
                 (eye.y - start_height - rise).abs() < 0.03,
                 "start={start_height}: eye={eye:?}"
             );
             assert!(((eye - focus).length() - FREE_OUTER_DISTANCE).abs() < 0.03);
+        }
+    }
+
+    #[test]
+    fn free_eye_above_the_focus_rides_rises_and_ignores_drops() {
+        // A 0.3-yalm curb under a focus 4.5 yalms ahead, inside the band. Below the focus nothing
+        // holds the eye, so it ignores the step either way.
+        let dt = 1.0 / 30.0;
+        for (start_height, step, followed) in [
+            (1.5, 0.3, 0.3),
+            (1.5, -0.3, 0.0),
+            (-0.5, 0.3, 0.0),
+            (-0.5, -0.3, 0.0),
+        ] {
+            let mut player = Vec3::ZERO;
+            let (mut fast, mut focus) = (player, player);
+            let mut eye = Vec3::new(0.0, start_height, 4.5);
+            let mut height = None;
+            for frame in 0..90 {
+                if frame == 10 {
+                    player.y += step;
+                }
+                (fast, focus) = follow_focus(fast, focus, player, dt);
+                let held;
+                (eye, held) = follow_free_eye(eye, focus, dt, Vec3::Z, height, false);
+                height = Some(held);
+            }
+            assert!(
+                (eye.y - start_height - followed).abs() < 0.01,
+                "start={start_height}, step={step}: eye={eye:?}"
+            );
         }
     }
 
@@ -936,6 +1048,7 @@ mod tests {
             let mut fast = Vec3::ZERO;
             let mut focus = fast;
             let mut eye = Vec3::new(0.0, 1.5, 4.0);
+            let mut height = None;
             let mut trace = vec![eye];
             for frame in 1..=hz * 8 {
                 let t = frame as f32 * dt;
@@ -950,9 +1063,10 @@ mod tests {
                 } else {
                     -3.0
                 };
-                let previous = focus;
                 (fast, focus) = follow_focus(fast, focus, Vec3::Z * z, dt);
-                eye = follow_free_eye(eye, previous, focus, dt, Vec3::Z);
+                let held;
+                (eye, held) = follow_free_eye(eye, focus, dt, Vec3::Z, height, false);
+                height = Some(held);
                 trace.push(eye);
             }
             trace
@@ -983,6 +1097,39 @@ mod tests {
                 "{hz}Hz path differs by {error} yalms after the allowed 50 ms clock alignment"
             );
         }
+    }
+
+    #[test]
+    fn a_body_arriving_after_zone_in_reseats_the_camera() {
+        // Until the skeleton arrives the anchor stands on the fallback height. The eye is above
+        // the focus, where a focus drop would otherwise leave it high.
+        let (mut app, player, camera) = lock_app(false, Vec3::ZERO, Vec3::Z * 5.0);
+        for _ in 0..30 {
+            app.update();
+        }
+        let before = camera_of(&app, camera).translation;
+        let span = 1.9;
+        app.world_mut().entity_mut(player).insert(BakedActor {
+            min_mesh_y: 0.0,
+            actor_height: span,
+            skeleton_span: Some(span),
+        });
+        for _ in 0..30 {
+            app.update();
+        }
+        let after = camera_of(&app, camera).translation;
+        let drop = third_person_anchor_y(None)
+            - third_person_anchor_y(Some(&BakedActor {
+                min_mesh_y: 0.0,
+                actor_height: span,
+                skeleton_span: Some(span),
+            }));
+        assert!(drop > 0.1);
+        assert!(
+            (before.y - after.y - drop).abs() < 1e-3,
+            "before={before:?}, after={after:?}, drop={drop}"
+        );
+        assert!(Vec2::new(before.x - after.x, before.z - after.z).length() < 1e-3);
     }
 
     #[test]
