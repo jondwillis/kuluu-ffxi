@@ -70,6 +70,43 @@ pub fn first_person_default_pitch() -> f32 {
     -0.25_f32.atan2(5.0)
 }
 
+/// How far ahead of the first-person eye its look point sits along the view.
+pub const FIRST_PERSON_LOOK_AHEAD: f32 = 5.0;
+
+/// The share of the gap to the first-person eye and look point that an entry keeps each tick.
+const FIRST_PERSON_ENTRY_KEEP: f32 = 0.875;
+/// An entering eye this close to the first-person eye lands on it. Fit to the reference's entry,
+/// which lands 0.78 seconds after the switch.
+const FIRST_PERSON_ENTRY_DONE: f32 = 0.01;
+/// The body stays drawn until the entering eye comes this close to the first-person eye. The
+/// reference fades it out instead.
+const FIRST_PERSON_BODY_HIDE: f32 = 1.0;
+const FIRST_PERSON_TICKS_PER_SEC: f32 = 60.0;
+
+/// A first-person entry still easing in from the previous view. The eye and its look point each
+/// close [`FIRST_PERSON_ENTRY_KEEP`] of their gap per tick, starting the frame after the switch.
+#[derive(Resource, Debug, Clone, Copy, Default, PartialEq)]
+pub enum FirstPersonEntry {
+    /// First person has not rendered since the switch.
+    #[default]
+    Pending,
+    /// The eye and the point it looks at, on their way to the first-person view.
+    Easing { eye: Vec3, look: Vec3, gap: f32 },
+    /// The camera sits on the first-person view.
+    Done,
+}
+
+impl FirstPersonEntry {
+    /// Whether the self body still renders: it stays until the eye is close to the head.
+    pub fn shows_body(&self) -> bool {
+        match *self {
+            Self::Pending => true,
+            Self::Easing { gap, .. } => gap >= FIRST_PERSON_BODY_HIDE,
+            Self::Done => false,
+        }
+    }
+}
+
 pub const FALLBACK_ACTOR_HEIGHT: f32 = 2.3;
 
 /// The pivot height over the actor's feet: from its skeleton's span, else from its measured mesh
@@ -558,10 +595,6 @@ pub struct CameraTransition {
 
     pub t: f32,
 
-    pub duration: f32,
-
-    pub from_dist: f32,
-
     pub to_dist: f32,
 
     pub target_mode: CameraMode,
@@ -574,8 +607,6 @@ impl Default for CameraTransition {
         Self {
             active: false,
             t: 0.0,
-            duration: 0.35,
-            from_dist: 0.0,
             to_dist: 0.0,
             target_mode: CameraMode::Chase,
             // What a first-person toggle restores to before the player has zoomed;
@@ -590,12 +621,10 @@ impl CameraTransition {
         match current_mode {
             CameraMode::Chase => {
                 self.saved_chase_dist = current_dist;
-                self.from_dist = current_dist;
                 self.to_dist = 0.0;
                 self.target_mode = CameraMode::FirstPerson;
             }
             CameraMode::FirstPerson => {
-                self.from_dist = 0.0;
                 self.to_dist = self.saved_chase_dist;
                 self.target_mode = CameraMode::Chase;
             }
@@ -606,7 +635,6 @@ impl CameraTransition {
 }
 
 pub fn camera_transition_system(
-    time: Res<Time>,
     cutscene: Res<crate::cutscene::CutsceneMode>,
     mut transition: ResMut<CameraTransition>,
     mut mode: ResMut<CameraMode>,
@@ -616,41 +644,18 @@ pub fn camera_transition_system(
         return;
     }
 
-    // Leaving first person is immediate: the free camera starts from the first-person view and
-    // eases back on its own follow, so the boom does not ease out here.
-    if matches!(transition.target_mode, CameraMode::Chase) {
-        *mode = CameraMode::Chase;
-        chase.distance = transition.to_dist;
-        chase.pitch = chase
+    // The switch is immediate both ways. Each camera eases in from the view it inherits: first
+    // person through FirstPersonEntry, the free camera through its own follow.
+    *mode = transition.target_mode;
+    chase.distance = transition.to_dist;
+    chase.pitch = match transition.target_mode {
+        CameraMode::FirstPerson => first_person_default_pitch(),
+        CameraMode::Chase => chase
             .pitch
-            .clamp(ChaseCamera::FLOOR_PITCH, ChaseCamera::PITCH_MAX);
-        transition.active = false;
-        return;
-    }
-
-    transition.t = (transition.t + time.delta_secs() / transition.duration).min(1.0);
-
-    let s = transition.t * transition.t * (3.0 - 2.0 * transition.t);
-    chase.distance = transition.from_dist + (transition.to_dist - transition.from_dist) * s;
-
-    if matches!(transition.target_mode, CameraMode::FirstPerson)
-        && chase.distance < 1.0
-        && matches!(*mode, CameraMode::Chase)
-    {
-        *mode = CameraMode::FirstPerson;
-        chase.pitch = first_person_default_pitch();
-    }
-
-    if transition.t >= 1.0 {
-        chase.distance = transition.to_dist;
-        *mode = transition.target_mode;
-        if matches!(transition.target_mode, CameraMode::Chase) {
-            chase.pitch = chase
-                .pitch
-                .clamp(ChaseCamera::FLOOR_PITCH, ChaseCamera::PITCH_MAX);
-        }
-        transition.active = false;
-    }
+            .clamp(ChaseCamera::FLOOR_PITCH, ChaseCamera::PITCH_MAX),
+    };
+    transition.t = 1.0;
+    transition.active = false;
 }
 
 pub fn spawn_camera(mut commands: Commands, settings: Res<GraphicsSettings>) {
@@ -794,21 +799,36 @@ pub fn snapshot_chase_camera_system(
 #[cfg(target_arch = "wasm32")]
 pub use snapshot_chase_camera_system as chase_camera_system;
 
+/// Places the first-person camera. An entry eases in from the view the switch inherited
+/// ([`FirstPersonEntry`]): the first first-person frame keeps that view, and later frames close
+/// in on the first-person eye and the point [`FIRST_PERSON_LOOK_AHEAD`] ahead of it.
 pub fn firstperson_camera_system(
     mode: Res<CameraMode>,
     cutscene: Res<crate::cutscene::CutsceneMode>,
     chase: Res<ChaseCamera>,
     step: Res<CameraStepSmoothing>,
+    time: Res<Time>,
+    mut entry: ResMut<FirstPersonEntry>,
     q_self: Query<
-        (&Transform, Option<&StandingCameraLocator>),
+        (
+            &Transform,
+            Option<&StandingCameraLocator>,
+            Option<&BakedActor>,
+        ),
         (With<IsSelf>, Without<OperatorCamera>),
     >,
     mut q_cam: Query<&mut Transform, (With<OperatorCamera>, Without<IsSelf>)>,
 ) {
-    if cutscene.camera_locked || !matches!(*mode, CameraMode::FirstPerson) {
+    if !matches!(*mode, CameraMode::FirstPerson) {
+        *entry = FirstPersonEntry::Pending;
         return;
     }
-    let Ok((self_t, locator)) = q_self.single() else {
+    // An event camera owns the view, and first person resumes on its own pose afterwards.
+    if cutscene.camera_locked {
+        *entry = FirstPersonEntry::Done;
+        return;
+    }
+    let Ok((self_t, locator, baked)) = q_self.single() else {
         return;
     };
     let Ok(mut cam_t) = q_cam.single_mut() else {
@@ -816,17 +836,55 @@ pub fn firstperson_camera_system(
     };
 
     let pose = first_person_pose(self_t, locator, step.offset, chase.yaw, chase.pitch);
+    let target_look = pose.translation + pose.forward() * FIRST_PERSON_LOOK_AHEAD;
+    match *entry {
+        FirstPersonEntry::Pending if !chase.snap_to_anchor => {
+            // The inherited view looked at the chase focus, which sits on the player's anchor at
+            // rest: its look point is where the view ray passes the anchor.
+            let eye = cam_t.translation;
+            let forward = cam_t.forward();
+            let anchor =
+                self_t.translation + Vec3::Y * (third_person_anchor_y(baked) - step.offset);
+            let reach = (anchor - eye).dot(*forward);
+            let reach = if reach > 0.0 {
+                reach
+            } else {
+                FIRST_PERSON_LOOK_AHEAD
+            };
+            *entry = FirstPersonEntry::Easing {
+                eye,
+                look: eye + forward * reach,
+                gap: eye.distance(pose.translation),
+            };
+            return;
+        }
+        FirstPersonEntry::Easing { eye, look, .. } => {
+            let keep = FIRST_PERSON_ENTRY_KEEP.powf(time.delta_secs() * FIRST_PERSON_TICKS_PER_SEC);
+            let eye = pose.translation + (eye - pose.translation) * keep;
+            let look = target_look + (look - target_look) * keep;
+            let gap = eye.distance(pose.translation);
+            if gap >= FIRST_PERSON_ENTRY_DONE {
+                *entry = FirstPersonEntry::Easing { eye, look, gap };
+                cam_t.translation = eye;
+                cam_t.look_at(look, Vec3::Y);
+                return;
+            }
+            *entry = FirstPersonEntry::Done;
+        }
+        _ => *entry = FirstPersonEntry::Done,
+    }
     cam_t.translation = pose.translation;
     cam_t.rotation = pose.rotation;
 }
 
 pub fn self_visibility_for_camera_mode_system(
     mode: Res<CameraMode>,
+    entry: Res<FirstPersonEntry>,
     mut q_self: Query<&mut Visibility, With<IsSelf>>,
 ) {
     let want = match *mode {
-        CameraMode::FirstPerson => Visibility::Hidden,
-        CameraMode::Chase => Visibility::Inherited,
+        CameraMode::FirstPerson if !entry.shows_body() => Visibility::Hidden,
+        _ => Visibility::Inherited,
     };
     for mut vis in q_self.iter_mut() {
         if *vis != want {
@@ -916,6 +974,8 @@ mod tests {
         app.insert_resource(CameraMode::FirstPerson)
             .init_resource::<ChaseCamera>()
             .init_resource::<CameraStepSmoothing>()
+            .init_resource::<Time>()
+            .init_resource::<FirstPersonEntry>()
             .insert_resource(crate::cutscene::CutsceneMode::active_locked())
             .add_systems(Update, firstperson_camera_system);
         app.world_mut().spawn((IsSelf, Transform::default()));
@@ -945,10 +1005,7 @@ mod tests {
         let distance = chase.distance;
         let mut transition = CameraTransition::default();
         transition.begin(CameraMode::Chase, distance);
-        let mut time = Time::<()>::default();
-        time.advance_by(std::time::Duration::from_secs_f32(transition.duration));
-        app.insert_resource(time)
-            .insert_resource(CameraMode::Chase)
+        app.insert_resource(CameraMode::Chase)
             .insert_resource(chase)
             .insert_resource(transition)
             .insert_resource(crate::cutscene::CutsceneMode::active_locked())
@@ -979,8 +1036,7 @@ mod tests {
             ..Default::default()
         };
         transition.begin(CameraMode::FirstPerson, 0.0);
-        app.insert_resource(Time::<()>::default())
-            .insert_resource(CameraMode::FirstPerson)
+        app.insert_resource(CameraMode::FirstPerson)
             .insert_resource(ChaseCamera {
                 distance: 0.0,
                 ..Default::default()
@@ -993,6 +1049,126 @@ mod tests {
         assert_eq!(*app.world().resource::<CameraMode>(), CameraMode::Chase);
         assert_eq!(app.world().resource::<ChaseCamera>().distance, 7.0);
         assert!(!app.world().resource::<CameraTransition>().active);
+    }
+
+    /// A camera app with the self body at the origin facing +X, its anchor `anchor_rise` above the
+    /// feet and its first-person eye `eye_rise` above them, and the camera at `camera`.
+    fn entry_app(anchor_rise: f32, eye_rise: f32, camera: Transform) -> (App, Entity, Entity) {
+        let mut app = App::new();
+        app.insert_resource(CameraMode::Chase)
+            .insert_resource(ChaseCamera {
+                yaw: yaw_for_heading(0),
+                pitch: first_person_default_pitch(),
+                ..Default::default()
+            })
+            .init_resource::<CameraStepSmoothing>()
+            .init_resource::<Time>()
+            .init_resource::<FirstPersonEntry>()
+            .init_resource::<crate::cutscene::CutsceneMode>()
+            .add_systems(
+                Update,
+                (
+                    firstperson_camera_system,
+                    self_visibility_for_camera_mode_system,
+                )
+                    .chain(),
+            );
+        let body = app
+            .world_mut()
+            .spawn((
+                IsSelf,
+                Transform::from_rotation(crate::scene::heading_to_quat(0)),
+                Visibility::Inherited,
+                StandingCameraLocator {
+                    rise: Some(eye_rise / FIRST_PERSON_EYE_SCALE),
+                },
+                BakedActor {
+                    min_mesh_y: 0.0,
+                    actor_height: anchor_rise / ANCHOR_SPAN_SCALE,
+                    skeleton_span: Some(anchor_rise / ANCHOR_SPAN_SCALE),
+                },
+            ))
+            .id();
+        let cam = app.world_mut().spawn((OperatorCamera, camera)).id();
+        (app, body, cam)
+    }
+
+    fn step_frame(app: &mut App, dt: f32) {
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(std::time::Duration::from_secs_f32(dt));
+        app.update();
+    }
+
+    #[test]
+    fn first_person_entry_matches_the_reference_ease() {
+        let fixture: serde_json::Value =
+            serde_json::from_str(include_str!("testdata/reference_first_person_entry.json"))
+                .unwrap();
+        let rows = fixture["samples"].as_array().unwrap();
+        let channel = |row: &serde_json::Value, key: &str| row[key].as_f64().unwrap() as f32;
+        let anchor_rise = fixture["anchor_rise"].as_f64().unwrap() as f32;
+        let last = rows.last().unwrap();
+        // The chase view behind the body, looking at its anchor, as the capture starts.
+        let facing = crate::scene::heading_to_quat(0) * Vec3::X;
+        let start = -facing * channel(&rows[0], "offset") + Vec3::Y * channel(&rows[0], "height");
+        let camera = Transform::from_translation(start).looking_at(Vec3::Y * anchor_rise, Vec3::Y);
+        let (mut app, body, cam) = entry_app(anchor_rise, channel(last, "height"), camera);
+        let fp_eye = -facing * 0.5 + Vec3::Y * channel(last, "height");
+        step_frame(&mut app, 1.0 / 30.0);
+        *app.world_mut().resource_mut::<CameraMode>() = CameraMode::FirstPerson;
+
+        for (frame, row) in rows.iter().enumerate() {
+            step_frame(&mut app, 1.0 / 30.0);
+            let t = *app.world().get::<Transform>(cam).unwrap();
+            let offset = Vec2::new(t.translation.x, t.translation.z).length();
+            let pitch = t.forward().y.asin();
+            assert!(
+                (offset - channel(row, "offset")).abs() < 0.03
+                    && (t.translation.y - channel(row, "height")).abs() < 0.03
+                    && (pitch - channel(row, "pitch")).abs() < 0.005,
+                "frame {frame}: offset {offset} height {} pitch {pitch} against {row}",
+                t.translation.y
+            );
+            let shown = *app.world().get::<Visibility>(body).unwrap() == Visibility::Inherited;
+            let gap = t.translation.distance(fp_eye);
+            assert_eq!(
+                shown,
+                frame == 0 || gap >= FIRST_PERSON_BODY_HIDE,
+                "frame {frame}"
+            );
+        }
+        assert_eq!(
+            *app.world().resource::<FirstPersonEntry>(),
+            FirstPersonEntry::Done
+        );
+    }
+
+    #[test]
+    fn first_person_entry_restarts_from_the_view_it_interrupts() {
+        let camera = Transform::from_xyz(-3.0, 2.2, 0.0).looking_at(Vec3::Y * 1.14, Vec3::Y);
+        let (mut app, _body, cam) = entry_app(1.14, 1.65, camera);
+        *app.world_mut().resource_mut::<CameraMode>() = CameraMode::FirstPerson;
+        step_frame(&mut app, 1.0 / 30.0);
+        step_frame(&mut app, 1.0 / 30.0);
+        let midway = app.world().get::<Transform>(cam).unwrap().translation;
+
+        // Leaving first person mid-entry and coming back eases again from wherever the view is.
+        *app.world_mut().resource_mut::<CameraMode>() = CameraMode::Chase;
+        step_frame(&mut app, 1.0 / 30.0);
+        assert_eq!(
+            *app.world().resource::<FirstPersonEntry>(),
+            FirstPersonEntry::Pending
+        );
+        *app.world_mut().resource_mut::<CameraMode>() = CameraMode::FirstPerson;
+        step_frame(&mut app, 1.0 / 30.0);
+        assert_eq!(
+            app.world().get::<Transform>(cam).unwrap().translation,
+            midway
+        );
+        step_frame(&mut app, 1.0 / 30.0);
+        let eased = app.world().get::<Transform>(cam).unwrap().translation;
+        assert!(eased.distance(midway) > 0.1 && eased.x > midway.x);
     }
 
     fn locator_skeleton(bone: usize) -> ffxi_dat::skel::Skeleton {

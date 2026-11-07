@@ -449,6 +449,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         app.init_resource::<combat_stance::WalkMode>();
         app.init_resource::<combat_stance::SelfMoveIntent>();
         app.init_resource::<camera::CameraTransition>();
+        app.init_resource::<camera::FirstPersonEntry>();
         app.init_resource::<camera::ViewFov>();
         app.add_systems(Update, camera::apply_view_fov_system);
 

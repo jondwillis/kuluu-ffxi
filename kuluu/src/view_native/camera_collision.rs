@@ -45,8 +45,6 @@ const FREE_FAR_DISTANCE: f32 = 100.0;
 const FREE_HEIGHT_HOLDOFF_TICKS: f32 = 10.0;
 /// Ticks the free eye holds still after first person ends, before the band moves it.
 const FIRST_PERSON_RETURN_FREEZE_TICKS: f32 = 8.0;
-/// How far along the view the first-person look point lies from the eye, yalms.
-const FIRST_PERSON_LOOK_AHEAD: f32 = 5.0;
 /// A freeze with less than this left counts as spent, so rounding in a frame's tick count does not
 /// hold the eye a frame longer.
 const FREEZE_SPENT_TICKS: f32 = 1e-3;
@@ -526,7 +524,7 @@ pub fn resolve_camera(
     // still for FIRST_PERSON_RETURN_FREEZE_TICKS while the focus eases back to the player.
     if std::mem::take(&mut leash_state.first_person) && !chase.snap_to_anchor {
         let eye = cam_t.translation;
-        let look = eye + cam_t.forward() * FIRST_PERSON_LOOK_AHEAD;
+        let look = eye + cam_t.forward() * kuluu_render::camera::FIRST_PERSON_LOOK_AHEAD;
         *leash_state = LeashState {
             lead_focus: Some(player_anchor),
             focus: Some(look),

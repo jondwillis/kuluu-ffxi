@@ -1,0 +1,182 @@
+{
+ "source": {
+  "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+  "ffximain_sha256_prefix": "f2245d1c",
+  "capture": "build/milestone-evidence/return-pose-20261029/fresh-v-in.json",
+  "capture_sha256": "232b6d95987c60fcf2863914b8bffedfbf460e9c6dbd43cee7e2a2dfd052c38c",
+  "profile": "baseline"
+ },
+ "channels": "offset: horizontal eye distance from the player; height: eye over the feet; pitch: view pitch, radians, negative down",
+ "switch": "sample 0 is the frame the first-person projection appears; the eye eases from sample 1",
+ "anchor_rise": 1.14,
+ "samples": [
+  {
+   "frame": 4,
+   "t": 0.0,
+   "offset": 4.00002,
+   "height": 2.63986,
+   "pitch": -0.358737
+  },
+  {
+   "frame": 5,
+   "t": 0.034323,
+   "offset": 3.1797,
+   "height": 2.40718,
+   "pitch": -0.277665
+  },
+  {
+   "frame": 6,
+   "t": 0.067837,
+   "offset": 2.55165,
+   "height": 2.22905,
+   "pitch": -0.219055
+  },
+  {
+   "frame": 7,
+   "t": 0.101283,
+   "offset": 2.07077,
+   "height": 2.09262,
+   "pitch": -0.176328
+  },
+  {
+   "frame": 8,
+   "t": 0.13599,
+   "offset": 1.70267,
+   "height": 1.98823,
+   "pitch": -0.144897
+  },
+  {
+   "frame": 9,
+   "t": 0.169554,
+   "offset": 1.42075,
+   "height": 1.90827,
+   "pitch": -0.121587
+  },
+  {
+   "frame": 10,
+   "t": 0.203088,
+   "offset": 1.20499,
+   "height": 1.84707,
+   "pitch": -0.104181
+  },
+  {
+   "frame": 11,
+   "t": 0.237539,
+   "offset": 1.03978,
+   "height": 1.80019,
+   "pitch": -0.091113
+  },
+  {
+   "frame": 12,
+   "t": 0.270534,
+   "offset": 0.91323,
+   "height": 1.76431,
+   "pitch": -0.081257
+  },
+  {
+   "frame": 13,
+   "t": 0.305854,
+   "offset": 0.81635,
+   "height": 1.73683,
+   "pitch": -0.073798
+  },
+  {
+   "frame": 14,
+   "t": 0.340713,
+   "offset": 0.74222,
+   "height": 1.71581,
+   "pitch": -0.068139
+  },
+  {
+   "frame": 15,
+   "t": 0.373403,
+   "offset": 0.68544,
+   "height": 1.6997,
+   "pitch": -0.063836
+  },
+  {
+   "frame": 16,
+   "t": 0.407615,
+   "offset": 0.642,
+   "height": 1.68738,
+   "pitch": -0.060559
+  },
+  {
+   "frame": 17,
+   "t": 0.441964,
+   "offset": 0.60876,
+   "height": 1.67794,
+   "pitch": -0.05806
+  },
+  {
+   "frame": 18,
+   "t": 0.475899,
+   "offset": 0.58322,
+   "height": 1.67071,
+   "pitch": -0.056153
+  },
+  {
+   "frame": 19,
+   "t": 0.510012,
+   "offset": 0.56375,
+   "height": 1.66518,
+   "pitch": -0.054696
+  },
+  {
+   "frame": 20,
+   "t": 0.544716,
+   "offset": 0.54874,
+   "height": 1.66094,
+   "pitch": -0.053583
+  },
+  {
+   "frame": 21,
+   "t": 0.577413,
+   "offset": 0.53738,
+   "height": 1.6577,
+   "pitch": -0.052732
+  },
+  {
+   "frame": 22,
+   "t": 0.612124,
+   "offset": 0.52863,
+   "height": 1.65521,
+   "pitch": -0.052081
+  },
+  {
+   "frame": 23,
+   "t": 0.647298,
+   "offset": 0.52196,
+   "height": 1.65331,
+   "pitch": -0.051583
+  },
+  {
+   "frame": 24,
+   "t": 0.68138,
+   "offset": 0.51677,
+   "height": 1.65186,
+   "pitch": -0.051202
+  },
+  {
+   "frame": 25,
+   "t": 0.714648,
+   "offset": 0.51279,
+   "height": 1.65074,
+   "pitch": -0.05091
+  },
+  {
+   "frame": 26,
+   "t": 0.748885,
+   "offset": 0.50978,
+   "height": 1.64988,
+   "pitch": -0.050687
+  },
+  {
+   "frame": 27,
+   "t": 0.783125,
+   "offset": 0.50751,
+   "height": 1.64923,
+   "pitch": -0.050516
+  }
+ ]
+}
