@@ -1,0 +1,259 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.32.14",
+  "status": "Root reviewed the original selection paths and all 42 evidence seals. Positive runtime and presentation acceptance remain open.",
+  "scope": "Positive Linkshell1, Linkshell2 and Unity selection in untargeted Commands > Chat. No production changes, input owner, sender or live execution.",
+  "authority": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "original_unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "method": "Direct original instructions and original resource bytes. Metadata locates functions; reconstructed sources and community implementations are not correctness authorities.",
+    "layout_boundary": "Guest addresses and packet byte layouts remain in ignored adapters.",
+    "manifest": {
+      "path": "artifacts/positive-chat-modes-32-14/manifest.json",
+      "sha256": "3207e8785adb17fa358ab7ead91b062a8bd0ff3f65b6bc04949a18731cbf81ff"
+    }
+  },
+  "reused_contracts": [
+    {
+      "path": "docs/quick-commands-observations.json",
+      "sha256": "fff361f571e7956d5a750bed76a55e4d04f625d82a9b9a58a9f2921b61c01f74"
+    },
+    {
+      "path": "docs/chat-mode-availability-observations.json",
+      "sha256": "2f450a1dcc60f48cae24fb98ec62b46eaa17aff8ee0b48a9ef5580bf1f299e5e"
+    }
+  ],
+  "prior_runtime_boundary": "32.5 records Say/Party selection and inactive empty LS/Unity;32.7 records inactive caption/status art. Their settings, identity and cleanup seals remain applicable only to those scenarios. No positive membership runtime is added here.",
+  "selection": {
+    "initializer": "Focus follows current composer mode: Say, Tell, Party, LS1, LS2, Unity or Shout. Other modes default to Say.",
+    "linkshell_recheck": "On LS1/LS2 confirmation, a nonzero shared bypass passes immediately. Otherwise the corresponding current slot-item predicate must pass before setting that mode.",
+    "unity_recheck": "Unity confirmation sets its mode without another membership query in this handler. Initial row availability uses the qualified getter. Do not invent a second source check or universal send permission.",
+    "modes": [
+      {
+        "row": 4,
+        "semantic": "Linkshell1",
+        "internal_prefix": "/linkshell "
+      },
+      {
+        "row": 5,
+        "semantic": "Linkshell2",
+        "internal_prefix": "/linkshell2 "
+      },
+      {
+        "row": 6,
+        "semantic": "Unity",
+        "internal_prefix": "/unity "
+      }
+    ],
+    "compose": "The shared setter changes the current composer mode and its internal command prefix. The selector then requests the existing composer with an empty body and closes itself.",
+    "body": "In the common input-entry path, the old edit buffer and composition storage are cleared before inserting the empty body. The internal command prefix is separate from visible body text.",
+    "modal_limit": "The existing composer entry gate may reject opening under other modal/world states after the mode setter ran. This specification does not establish unconditional input opening.",
+    "empty_inactive": "The previously witnessed inactive empty rows do not reach successful mode selection. Focusability alone does not imply activation.",
+    "return": "The selection uses the same composer owner and input path as Party. Positive Escape return and subsequent selector reopening require matched runtime observation.",
+    "persistence": "Current in-session mode is the selector focus source. No disk persistence, arbitrary draft restoration or reconnect inheritance is established.",
+    "send_boundary": "These paths select a mode and request input. They do not call the network chat sender or establish server receipt, permission, delivery or subscription.",
+    "excluded": "Tell target, recipient history and recipient-management branches remain separate and unsupported by this positive LS/Unity contract."
+  },
+  "linkshell_presentation": {
+    "normal": "Each slot resolves independently. A present ordinary item supplies the existing original self-slot name codec and pearl color. A blank decoded name is not absence.",
+    "name_codec_reuse": "Use the accepted32.8 original self-slot codec contract. Do not substitute the server-derived LE6bit codec.",
+    "absent": {
+      "literal": "No Linkshell",
+      "resource_file_id": 55653,
+      "record": 85,
+      "runtime_argb": "80808080",
+      "local_origins": [
+        [
+          79,
+          54
+        ],
+        [
+          79,
+          70
+        ]
+      ]
+    },
+    "present": {
+      "runtime_name_argb": "80806060",
+      "local_name_origins": [
+        [
+          95,
+          54
+        ],
+        [
+          95,
+          70
+        ]
+      ],
+      "pearl_local_origins": [
+        [
+          79,
+          52
+        ],
+        [
+          79,
+          68
+        ]
+      ],
+      "pearl_scale": 0.5,
+      "pearl_color": "Each of three source color nibbles becomes56+13*nibble; alpha128. Layout remains adapter-only.",
+      "pearl_source_limit": "The paint path resolves an item through its slot and invokes the existing item-icon path. Exact original icon resource/projection is not sealed here."
+    },
+    "bypass": {
+      "predicate": "Any nonzero shared bypass activates both rows independently of ordinary slot contents. No privilege meaning is assigned.",
+      "label_variant_source": "The self status producer updates the current self actor label variant after checking identity. Its semantic meaning beyond this mapping is unqualified.",
+      "variants": {
+        "2": "San d'Oria",
+        "3": "Bastok",
+        "4": "Windurst",
+        "other_or_missing_actor": "------------"
+      },
+      "runtime_argb": "80806060",
+      "local_origins": [
+        [
+          79,
+          54
+        ],
+        [
+          79,
+          70
+        ]
+      ],
+      "no_pearl": "This special-label path supplies no ordinary item pointer and does not use the normal name/pearl branch.",
+      "native_gap": "The current passive chat receipt does not publish this variant. Do not infer it from an unrelated appearance flag."
+    }
+  },
+  "unity_presentation": {
+    "availability": "The accepted getter returns zero until its independent readiness witness. The row predicate tests nonzero affiliation; it does not test the preference flag.",
+    "labels": {
+      "resource_file_id": 55653,
+      "resource_path": "ROM/165/77.DAT",
+      "resource_sha256": "4e188fbceba49f20cc67ee8b6cf388cfc1d93abdd00ccf756dd9a4e5a8dab06d",
+      "resource_count": 526,
+      "no_unity_record": 418,
+      "affiliation_records": {
+        "1": {
+          "record": 419,
+          "literal": "Pieuje"
+        },
+        "2": {
+          "record": 420,
+          "literal": "Ayame"
+        },
+        "3": {
+          "record": 421,
+          "literal": "Invincible Shield"
+        },
+        "4": {
+          "record": 422,
+          "literal": "Apururu"
+        },
+        "5": {
+          "record": 423,
+          "literal": "Maat"
+        },
+        "6": {
+          "record": 424,
+          "literal": "Aldo"
+        },
+        "7": {
+          "record": 425,
+          "literal": "Jakoh Wahcondalo"
+        },
+        "8": {
+          "record": 426,
+          "literal": "Naja Salaheem"
+        },
+        "9": {
+          "record": 427,
+          "literal": "Flaviria"
+        },
+        "10": {
+          "record": 428,
+          "literal": "Yoran-Oran"
+        },
+        "11": {
+          "record": 429,
+          "literal": "Sylvie"
+        }
+      },
+      "mapping_proof": "The original namespace lookup, language resource table and label file agree on this English resource. The chat painter selects this label family rather than the alternative None family."
+    },
+    "local_origin": [
+      80,
+      86
+    ],
+    "colors": {
+      "zero": "80803040",
+      "positive_preference_enabled": "80808080",
+      "positive_preference_disabled": "80404040"
+    },
+    "preference": "The status source supplies an independent packed preference flag. Its getter shares readiness gating. False dims a nonzero affiliation label but leaves row availability unchanged.",
+    "invalid_values": "For label lookup only, affiliations12..31 map to record418. The initializer still tests their raw nonzero value. No valid membership, localized behavior or runtime malformed-value policy is invented.",
+    "native_gap": "Current passive receipts publish affiliation and readiness but not the preference flag. A bounded source-qualified extension is required for faithful positive label color."
+  },
+  "available_caption_art": {
+    "file_id": 39542,
+    "path": "ROM/119/51.DAT",
+    "descriptor": "menu    chatctrl",
+    "descriptor_payload_sha256": "573f288b6e5f5818f5b286b14bb003b215eb99cb0d9326aad7510a028ffdea86",
+    "group": "menu    keytops3",
+    "rows": [
+      {
+        "row": "Linkshell1",
+        "available_state": 0,
+        "available_frame": 37,
+        "parts": 20,
+        "inactive_state": 4,
+        "inactive_frame": 331
+      },
+      {
+        "row": "Linkshell2",
+        "available_state": 0,
+        "available_frame": 518,
+        "parts": 22,
+        "inactive_state": 4,
+        "inactive_frame": 519
+      },
+      {
+        "row": "Unity",
+        "available_state": 0,
+        "available_frame": 520,
+        "parts": 12,
+        "inactive_state": 4,
+        "inactive_frame": 521
+      }
+    ],
+    "parts": "Preserve every authored part, source rectangle, material, corner color, flip and order. Complete available/inactive projections are sealed in ignored source-checks.json.",
+    "selection": "Reuse32.7 authored caption modulation and selected shifts. Available selected offset(-1,-1) differs from the witnessed inactive selected offset(+1,+1).",
+    "coverage": "Available descriptors and source frames are qualified. Positive live draw output is not witnessed here."
+  },
+  "font_boundary": {
+    "path": "Both ordinary positive LS names and Unity labels use the same original status-text drawing path as the witnessed No Linkshell/No Unity strings.",
+    "known": "32.7 qualifies fixed empty-label status glyphs. This is not evidence for arbitrary positive name glyphs or all positive affiliation labels.",
+    "blocker": "Qualify the dynamic status-font alphabet, source cells, advances, colors and rendering contract before a faithful positive-label presenter. Do not silently substitute the ordinary moji provider.",
+    "color_limit": "Runtime packed color operands are specified above. They are not final loaded glyph corner colors or a per-pixel RGB tolerance."
+  },
+  "architecture_recommendation": {
+    "owners": "Existing passive session receipts own source coherence. Existing ChatInputPlugin owns default mode, visible edit state and sender. The chat selector remains the only selector input owner.",
+    "extensions": "Add only the qualified Unity preference and bypass label variant receipts needed for display. Keep identity, epoch, origin and source readiness distinct. Do not reset values on arbitrary zone events.",
+    "unknown": "Missing providers, missing fields and legacy snapshots remain unknown. Preserve explicit initialized zero semantics from32.8; do not fabricate positive labels or globally disable known available modes.",
+    "unsupported": "Do not implement unqualified recipient/history or send-permission policy through this slice."
+  },
+  "acceptance_remaining": [
+    "Matched positive LS1 and LS2 fixtures: independent names/colors, caption state, confirmation, empty visible body, Escape and reopening default.",
+    "Matched bypass fixture with qualified label variant, fallback variant and no ordinary pearl branch.",
+    "Matched Unity positive fixture with preference enabled/disabled: availability unchanged, correct name/color, empty composer body and return.",
+    "Qualify dynamic status-font and pearl-icon resource projections before faithful positive presentation.",
+    "Verify current source extensions and native optional-provider/lifecycle contracts independently; no source-only UI acceptance.",
+    "Keep membership transitions and partial inventory semantics outside this bounded task unless separately qualified."
+  ],
+  "checks": {
+    "original_byte_and_resource_assertions": "Passed by ignored seal.py; prefixes, self status operand, label mapping, descriptor states and complete caption part counts checked.",
+    "new_runtime": false,
+    "cargo_or_gpu": false,
+    "production_edits": false,
+    "settings_limit": "No new executable observation. Existing baseline settings support only the reused empty and art scenarios."
+  }
+}
