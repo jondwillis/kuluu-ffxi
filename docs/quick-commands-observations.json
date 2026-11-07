@@ -335,5 +335,244 @@
       "effective-settings.json": "c9472775fd987804d4349663696d1386c7959a492109ecceed800683edb76301",
       "cleanup.json": "ec2665f470c7881ce88efea1f072cc1af8c68d97bab31eac6af42f96e6044391"
     }
+  },
+  "chat_mode_art": {
+    "bead": "kuluu-next-zdd.32.7",
+    "source": "October English file 39542, type 48 chat descriptor menu/chatctrl, payload SHA256 573f288b6e5f5818f5b286b14bb003b215eb99cb0d9326aad7510a028ffdea86. Body and Tell indicator use file 1 menu/frames. Captions use 39542 menu/keytops3.",
+    "panel": "All seven draws place the 252x120 body at (130,464). Parent Commands remains visible to its left. Body frame 195 emits the fill and eight procedural edges/corners, then all fourteen authored shadow pieces. Coordinates below are relative to the mode panel.",
+    "rows": "Say, Tell, Party, Linkshell 1, Linkshell 2, Unity, Shout. Matched caption frames 28,31,34,331,519,521,43 respectively. Last three unavailable modes use descriptor state 4. Party uses state 0 even when selected in this solo fixture. All 96 caption parts per selection matched authored geometry, UVs and colors.",
+    "placement": "Caption origins (5,5+16r) except Shout x=13. Selected available caption shifts (-1,-1); selected unavailable caption shifts (+1,+1). Selected modulation RGB=(128,80,32), normal=(128,128,128) with existing caption color conversion. Pointer local (-27,3+16r); Shout x=-19. Sampled UV starts (32,43) or (0,43), quad 32x20. Animation timing unmeasured.",
+    "indicator": "Tell indicator: frames 26, part 0 menu/colorbal, local drawn rect [81,25,99,34), UV texels [42,51,60,60). Same in every selection.",
+    "unavailable_text": "Use the caption font/font sheet, 256x256. The two No Linkshell strings and No Unity use SRC_ALPHA/INV_SRC_ALPHA ADD, enabled GREATER 0 and MODULATE2X. Packed corner color C0808080 for both slots and C0803040 for Unity in every sampled state. Glyph data below uses local x,y,width,height and UV pixel bounds [left,top,right,bottom).",
+    "header": "Chat at (20,24), Set your default chat mode. at (136,24). Reuse Commands ordinary header geometry and clip widths 104/1008.",
+    "default_selection": "Initial Say and all seven focus draws captured. The earlier .32.5 retained Party after changing the default. Focus has independent rendering from the default.",
+    "evidence_directory": "artifacts/quick-commands-32-chat-art/reference-self-cure",
+    "status_glyphs": {
+      "No Linkshell": [
+        [
+          79,
+          54,
+          9,
+          11,
+          233,
+          155,
+          252,
+          178
+        ],
+        [
+          87,
+          54,
+          9,
+          11,
+          21,
+          227,
+          40,
+          250
+        ],
+        [
+          95,
+          54,
+          4,
+          8,
+          0,
+          0,
+          4,
+          8
+        ],
+        [
+          98,
+          54,
+          9,
+          11,
+          185,
+          155,
+          204,
+          178
+        ],
+        [
+          106,
+          54,
+          5,
+          11,
+          173,
+          203,
+          184,
+          226
+        ],
+        [
+          110,
+          54,
+          9,
+          11,
+          0,
+          227,
+          19,
+          250
+        ],
+        [
+          118,
+          54,
+          9,
+          11,
+          200,
+          203,
+          219,
+          226
+        ],
+        [
+          126,
+          54,
+          9,
+          11,
+          97,
+          227,
+          116,
+          250
+        ],
+        [
+          134,
+          54,
+          9,
+          11,
+          154,
+          203,
+          173,
+          226
+        ],
+        [
+          142,
+          54,
+          9,
+          11,
+          100,
+          203,
+          119,
+          226
+        ],
+        [
+          150,
+          54,
+          6,
+          11,
+          219,
+          203,
+          231,
+          226
+        ],
+        [
+          155,
+          54,
+          6,
+          11,
+          219,
+          203,
+          231,
+          226
+        ]
+      ],
+      "No Unity": [
+        [
+          80,
+          86,
+          9,
+          11,
+          233,
+          155,
+          252,
+          178
+        ],
+        [
+          88,
+          86,
+          9,
+          11,
+          21,
+          227,
+          40,
+          250
+        ],
+        [
+          96,
+          86,
+          4,
+          8,
+          0,
+          0,
+          4,
+          8
+        ],
+        [
+          99,
+          86,
+          9,
+          11,
+          134,
+          179,
+          153,
+          202
+        ],
+        [
+          107,
+          86,
+          9,
+          11,
+          0,
+          227,
+          19,
+          250
+        ],
+        [
+          115,
+          86,
+          5,
+          11,
+          173,
+          203,
+          184,
+          226
+        ],
+        [
+          119,
+          86,
+          6,
+          11,
+          118,
+          227,
+          131,
+          250
+        ],
+        [
+          124,
+          86,
+          9,
+          13,
+          210,
+          227,
+          229,
+          254
+        ]
+      ]
+    },
+    "sha256": {
+      "say.draw": "c5c39407660dfcf415541a1a47c4f1f6ca30fed609901eb7cc910395952dbf43",
+      "say.png": "3446de372d766620897e37c297bc79dab0cec13b00c72f2017c83af7c99461b0",
+      "tell.draw": "1dd502c383795db6fb3c964c917a5791fec16a62a1cc95260d0d6971a5dd1306",
+      "tell.png": "4d8d6287351da07460fdf88454a080cb9cccd13431ed3b59ec8429c3629a0426",
+      "party.draw": "d52c07ef7eba174cad986e37ca18680174c29f22ab338119159e81cdc0107597",
+      "party.png": "57724e20e568dfa2c299a330d4446a092688de9b41dd19ce83fb1c3db3c6c38b",
+      "ls1.draw": "4784bc1e79592afed1e672428f7dc64f2443ad1a285181e9d38451b607f09946",
+      "ls1.png": "aac4908387382b37a2a2ac0bc12cdae0225f873ebde9c0d8967f38149a4cea4c",
+      "ls2.draw": "60aac17a4d55468d3c42f62ad4b9d41b5e506c22024aae70188679b224f568e0",
+      "ls2.png": "c472bd45151da8b635649536767b95348d447181dfe3bf64ede63e8f7bccd87c",
+      "unity.draw": "9fa51bb5f58db352f9a9ca6ec22e79bf4fa19e616ea17ef73850202404b0bbaa",
+      "unity.png": "c85e0bfa82ba24d3e0f81f0d8b0405d82d5560cbcf1eeb45b4d014cf656d4c1a",
+      "shout.draw": "b028dc610587202f3b4ea8722d25c7ba80333c4715a1364e7cf2dfd77c50e933",
+      "shout.png": "bd617e566047e5b70d792e7dfebdb24da57c30b81b845b571549d53c469f01c6",
+      "mode-projection.json": "a4044a5cfc8be58a4a143ff990069264cbe37b44284960ad09cf6441ba8ca1c3",
+      "identity.json": "1a0d6d4866c95202603bb19dd2ab9e78b18bf50a96cddf8516eff8315ac01370",
+      "effective-settings.json": "8962a64d72dcd7924de2616dfb4d397a9a1c21c4f9a3a93e0349b98bf0d32491",
+      "cleanup.json": "9ce43d5d2c5c6cccc07a53f8b7e3ff763e0eed2191b646b7f5f1ad913e1552f3"
+    },
+    "second_slot": "Repeat No Linkshell at +16 y."
   }
 }
