@@ -37,6 +37,16 @@
   "evidence": {
     "artifacts/catalogue-ordinary-font-57/project.py": "eb9b4cd66337f64d18638c6d2e122bde9fa0401ff0d85059d2e50399ea1e08d1",
     "artifacts/catalogue-ordinary-font-57/projection.json": "0c249c569de06254b9e1d9909b4593cff1d0d8a6199ff3387b215f2d1fd58b5c",
-    "artifacts/catalogue-ordinary-font-57/banks.py": "62edb2c8afee3f3559a320539bd5a9f164f88923d4ca1a912384576474c03a9a"
-  }
+    "artifacts/catalogue-ordinary-font-57/banks.py": "62edb2c8afee3f3559a320539bd5a9f164f88923d4ca1a912384576474c03a9a",
+    "artifacts/catalogue-ordinary-font-57/composite.py": "ecd8bfb1aea570ab14ddadce53b69e774e8fced0084982f8725094d188b0ebfe",
+    "artifacts/catalogue-ordinary-font-57/composite.json": "ed1301c154336220b5798bfef6d1b98330e9ee3cdf45af99176df5a82b905a93"
+  },
+  "help_viewport_half_open": [
+    136,
+    0,
+    1144,
+    720
+  ],
+  "blend_requirement": "ONE/ONE adds the source RGB contribution once. A source-alpha additive mode scales that contribution again and fails this contract.",
+  "bank_comparison": "Compared the red-channel composite on both bracketing images. Among 1858 pixels where candidate predictions differ by at least 32/255, English raster mean absolute error was 2.27/255 versus 50.30\u201350.31/255 for the two matching alternative rasters. English has lowest error over all 5072 pixels as well. Background is estimated from the same toolbar scanlines. The images bracket one scenario. This identifies the matching raster among tested candidates. Live registry ownership and full pixel equivalence remain unverified."
 }
