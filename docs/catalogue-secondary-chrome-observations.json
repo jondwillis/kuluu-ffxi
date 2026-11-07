@@ -372,7 +372,7 @@
     "focused_options_sha256": "3ea78bdb288c8c87ad92bcc6d1602e9fa30725cfb65318119ee0f769159581e0"
   },
   "focus_pointer_witnesses": {
-    "scope": "Three stable 1280x720 frames. Each complete draw log contains exactly one 32x20 pointer quad from the 64x64 cursor texture.",
+    "scope": "Four stable 1280x720 frames. Each complete draw log contains exactly one 32x20 pointer quad from the 64x64 cursor texture.",
     "focused_options_auto": {
       "pane_draw": 1176,
       "pointer_draw": 1229,
@@ -422,6 +422,34 @@
         2
       ],
       "visible_result": "One pointer beside Magic Def. Bonus in left slot zero. The right Job Traits caption retains its orange highlight without a pointer."
+    },
+    "magic_category_white_magic": {
+      "menu": "mgcmenu",
+      "directory": "artifacts/magic-sort-29-30/reference-self-cure/art-white",
+      "sha256": {
+        "draws.txt": "ae9d098f0f04829843aed8a0561ad481b05902a0729e15f37c69d39c1fdeb1bc",
+        "after.png": "64a95bc9bee784bec4dd666edcf88054cfbfe2f34d624921aa8d30db42c3e07f",
+        "observation.json": "055de358882eba2bb8391f456f3542c0e25fd2e55c853b7b5ab7070a434a88f0"
+      },
+      "pane_draw": 1097,
+      "pane_vertex": [
+        1151.5,
+        47.5
+      ],
+      "pointer_draw": 1280,
+      "pointer_first_vertex": [
+        1135.5,
+        51.5
+      ],
+      "pane_relative_first_corner": [
+        -16,
+        4
+      ],
+      "extent": [
+        32,
+        20
+      ],
+      "limit": "Use the resulting first corner directly. Qualified for White Magic in first slot. Second-slot list pointer lacks an identified matched draw in this batch."
     }
   }
 }
