@@ -579,6 +579,8 @@
     "bead": "kuluu-next-zdd.32.4",
     "scope": "October 30261006_0. Compare the retained self-cure Magic Right and Abilities Enter states. Use two logical pixels for placement and exact row order and parent visibility.",
     "magic_right": {
+      "activation": "The registered magselec category callback opens a filtered spell list for the selected category. Browse is false. The exclusion mask is zero. Sort Options is absent. Screen rows map to category IDs 1, 2, 5, 4, 3, 6, 7 in order.",
+      "activation_provenance": "Direct October FFXiMain.unpacked.dll descriptor registration, callback dispatch and list opener arguments. SHA-256 e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf. The retained White Magic/Cure capture alone cannot distinguish browse from filtered construction.",
       "parent": "Commands visible",
       "left": 130,
       "body": "menu/frames 96, authored 112x120",
