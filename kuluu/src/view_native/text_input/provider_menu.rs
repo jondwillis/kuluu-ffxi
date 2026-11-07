@@ -2,8 +2,8 @@ use super::*;
 use bevy::app::PluginGroupBuilder;
 use kuluu_render::combat_vitals_panel_gate::CombatVitalsPanelGatePlugin;
 use kuluu_render::hud::menu_navigation::{
-    MenuActionId, MenuNavigationSet, MenuPageId, MenuProviderHovered, MenuProviders, MenuRowAction,
-    MenuRowSelection, MenuVerticalPolicy, ProviderMenuInputAvailable,
+    MenuActionId, MenuNavigationSet, MenuPageId, MenuProviderHovered, MenuProviders, MenuRoute,
+    MenuRowAction, MenuRowSelection, MenuVerticalPolicy, ProviderMenuInputAvailable,
 };
 
 /// Feature owners validate domain effects after navigation resolves a current enabled row.
@@ -21,6 +21,10 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add_group(kuluu_render::hud::command_menu::CommandMenuPlugins)
             .add_group(kuluu_render::journal_metadata::JournalMetadataPlugins)
             .add_group(kuluu_render::command_text::OriginalCommandTextPlugins)
+            .add_group(kuluu_render::catalogue_text::OriginalCatalogueTextPlugins)
+            .add(kuluu_render::hud::catalogue_menu::CatalogueAppearancePlugin::matched_october())
+            .add_group(kuluu_render::catalogue_art::CatalogueArtPlugins)
+            .add(kuluu_render::catalogue_panel_gate::CataloguePanelGatePlugin)
             .add_group(kuluu_render::spell_catalog::OriginalSpellCatalogPlugins)
             .add(NativeProviderMenuInputPlugin)
             .add(super::engaged_action_menu::EngagedActionMenuPlugin)
@@ -39,6 +43,10 @@ impl PluginGroup for NativeCommandMenuPlugins {
             .add(super::view_house::ViewHouseMenuPlugin)
             .add(kuluu_render::hud::help_desk::HelpDeskPresentationPlugin)
             .add(super::help_desk::HelpDeskMenuPlugin)
+            .add(kuluu_render::hud::catalogue_menu::MagicMenuPresentationPlugin)
+            .add(kuluu_render::hud::catalogue_menu::AbilityMenuPresentationPlugin)
+            .add(super::catalogue_menu::MagicMenuPlugin)
+            .add(super::catalogue_menu::AbilityMenuPlugin)
     }
 }
 
@@ -109,10 +117,12 @@ impl Plugin for NativeProviderMenuInputPlugin {
 
 #[derive(SystemParam)]
 pub struct ProviderMenuBridge<'w> {
+    catalogue_memory: Option<ResMut<'w, super::catalogue_menu::CatalogueCategoryMemory>>,
     providers: Option<Res<'w, MenuProviders>>,
     boundary: Option<ResMut<'w, ProviderMenuBoundary>>,
     available: Option<Res<'w, ProviderMenuInputAvailable>>,
     actions: Option<ResMut<'w, Messages<ProviderMenuAction>>>,
+    magic_sort: Option<ResMut<'w, Messages<kuluu_render::hud::catalogue_menu::CatalogueSortRequested>>>,
 }
 
 #[derive(Clone, Copy)]
@@ -247,6 +257,87 @@ fn navigate(
 }
 
 impl ProviderMenuBridge<'_> {
+    pub(super) fn target_origin_valid(
+        &self,
+        origin: Option<&kuluu_render::input_mode::ProviderTargetOrigin>,
+        snapshot: &kuluu_snapshot::SceneSnapshot,
+    ) -> bool {
+        let Some(origin) = origin else {
+            return true;
+        };
+        self.available.is_some()
+            && snapshot.stage == kuluu_snapshot::Stage::InZone
+            && snapshot.self_char_id == Some(origin.self_id)
+            && snapshot.zone_generation == origin.zone_generation
+            && self
+                .providers
+                .as_deref()
+                .is_some_and(|providers| providers.resolve(origin.selection).is_ok())
+    }
+
+    fn remember_catalogue(&mut self, stack: &MenuStack) {
+        if let Some(memory) = self.catalogue_memory.as_deref_mut() {
+            if let Some(level) = stack.current() {
+                if let MenuKind::Provided {
+                    route: MenuRoute::Magic,
+                    page,
+                } = level.kind
+                {
+                    if let Some(focus_page) = super::catalogue_menu::magic_focus_page(page) {
+                        if let Some(row) = self
+                            .providers
+                            .as_deref()
+                            .and_then(|providers| providers.projection(MenuRoute::Magic, page))
+                            .and_then(|projection| projection.rows.get(level.cursor))
+                        {
+                            memory.magic.insert(focus_page, row.id);
+                        }
+                    }
+                }
+            }
+            if let Some(level) = stack.levels.iter().find(|level| {
+                level.kind
+                    == (MenuKind::Provided {
+                        route: MenuRoute::Abilities,
+                        page: MenuPageId::ROOT,
+                    })
+            }) {
+                memory.abilities = level.cursor;
+            }
+        }
+    }
+
+    fn restore_magic_child(&self, stack: &mut MenuStack, previous: Option<MenuKind>) {
+        let Some(level) = stack.current_mut() else {
+            return;
+        };
+        let MenuKind::Provided {
+            route: MenuRoute::Magic,
+            page,
+        } = level.kind
+        else {
+            return;
+        };
+        if super::catalogue_menu::magic_sort_page(page).is_some()
+            || page == MenuPageId::ROOT
+            || Some(level.kind) == previous
+        {
+            return;
+        }
+        let remembered = self
+            .catalogue_memory
+            .as_deref()
+            .and_then(|memory| memory.magic.get(&page));
+        if let Some(index) = remembered.and_then(|id| {
+            self.providers
+                .as_deref()
+                .and_then(|providers| providers.projection(MenuRoute::Magic, page))
+                .and_then(|projection| projection.rows.iter().position(|row| row.id == *id))
+        }) {
+            level.cursor = index;
+        }
+    }
+
     fn closing(&self) -> bool {
         self.boundary
             .as_ref()
@@ -298,6 +389,11 @@ impl ProviderMenuBridge<'_> {
                 route,
                 page: MenuPageId::ROOT,
             });
+            if route == MenuRoute::Abilities {
+                if let Some(memory) = self.catalogue_memory.as_deref() {
+                    stack.current_mut().expect("opened category page").cursor = memory.abilities;
+                }
+            }
         }
         true
     }
@@ -322,6 +418,31 @@ impl ProviderMenuBridge<'_> {
         {
             return None;
         }
+        if let Some(level) = stack.current() {
+            if let MenuKind::Provided {
+                route: MenuRoute::Magic,
+                page,
+            } = level.kind
+            {
+                let cancel = bindings.matches_logical(Action::NavCancel, key)
+                    && super::catalogue_menu::magic_sort_page(page).is_some();
+                if cancel || bindings.matches_logical(Action::SelectActiveWindow, key) {
+                    if let (Some(events), Some(projection), Some(_)) = (
+                        self.magic_sort.as_deref_mut(),
+                        self.providers
+                            .as_deref()
+                            .and_then(|providers| providers.projection(MenuRoute::Magic, page)),
+                        self.available.as_deref(),
+                    ) {
+                        events.write(kuluu_render::hud::catalogue_menu::CatalogueSortRequested {
+                            projection: projection.key,
+                            cancel,
+                        });
+                    }
+                    return Some(None);
+                }
+            }
+        }
         let input = if bindings.matches_logical(Action::NavUp, key) {
             NavigationInput::Up
         } else if bindings.matches_logical(Action::NavDown, key) {
@@ -333,12 +454,16 @@ impl ProviderMenuBridge<'_> {
         } else {
             NavigationInput::Other
         };
+        self.remember_catalogue(stack);
+        let previous = stack.current().map(|level| level.kind);
         let result = self
             .providers
             .as_deref()
             .filter(|_| self.available.is_some())
             .map(|providers| navigate(providers, stack, input))
             .unwrap_or_default();
+        self.restore_magic_child(stack, previous);
+        self.remember_catalogue(stack);
         self.emit(result.action);
         Some(result.close.then_some(InputMode::World))
     }
@@ -355,12 +480,16 @@ impl ProviderMenuBridge<'_> {
             .current()
             .is_some_and(|level| matches!(level.kind, MenuKind::Provided { .. }));
         if provided {
+            self.remember_catalogue(stack);
+            let previous = stack.current().map(|level| level.kind);
             if let (Some(providers), Some(selection), Some(_)) = (
                 self.providers.as_deref(),
                 selection,
                 self.available.as_deref(),
             ) {
                 let result = navigate(providers, stack, NavigationInput::Activate(selection));
+                self.restore_magic_child(stack, previous);
+                self.remember_catalogue(stack);
                 self.emit(result.action);
                 if result.close {
                     if let Some(boundary) = self.boundary.as_deref_mut() {
@@ -372,7 +501,7 @@ impl ProviderMenuBridge<'_> {
         provided || selection.is_some()
     }
 
-    pub(super) fn hover(&self, stack: &mut MenuStack, event: &MenuProviderHovered) {
+    pub(super) fn hover(&mut self, stack: &mut MenuStack, event: &MenuProviderHovered) {
         if self.closing() {
             return;
         }
@@ -383,6 +512,7 @@ impl ProviderMenuBridge<'_> {
         {
             navigate(providers, stack, NavigationInput::Hover(event.0));
         }
+        self.remember_catalogue(stack);
     }
 }
 
@@ -393,11 +523,37 @@ fn reconcile_provider_navigation(
     scene: Option<Res<SceneState>>,
     mut previous: Local<Option<(Option<u32>, u64)>>,
     mut boundary: ResMut<ProviderMenuBoundary>,
+    mut catalogue_memory: Option<ResMut<super::catalogue_menu::CatalogueCategoryMemory>>,
 ) {
     boundary.close = false;
-    let context = scene.map(|scene| (scene.snapshot.self_char_id, scene.snapshot.zone_generation));
+    let context = scene
+        .as_ref()
+        .map(|scene| (scene.snapshot.self_char_id, scene.snapshot.zone_generation));
     let changed = previous.is_some() && *previous != context;
     *previous = context;
+    if changed {
+        if let Some(memory) = catalogue_memory.as_deref_mut() {
+            memory.focus = None;
+        }
+    }
+    if let InputMode::SubTarget(state) = &*mode {
+        if let Some(origin) = &state.provider_origin {
+            let valid = !changed
+                && available.is_some()
+                && scene.as_ref().is_some_and(|scene| {
+                    scene.snapshot.stage == kuluu_snapshot::Stage::InZone
+                        && scene.snapshot.self_char_id == Some(origin.self_id)
+                        && scene.snapshot.zone_generation == origin.zone_generation
+                })
+                && providers
+                    .as_ref()
+                    .is_some_and(|providers| providers.resolve(origin.selection).is_ok());
+            if !valid {
+                *mode = InputMode::World;
+            }
+        }
+        return;
+    }
     let InputMode::Menu(stack) = &mut *mode else {
         return;
     };
@@ -422,6 +578,19 @@ fn reconcile_provider_navigation(
                 providers.as_ref().and_then(|p| p.projection(route, page))
             {
                 if let Some(level) = stack.current_mut() {
+                    if let Some(focus) = catalogue_memory.as_deref().and_then(|memory| memory.focus)
+                    {
+                        if focus.projection.route == route
+                            && focus.projection.page == page
+                            && focus.projection != projection.key
+                        {
+                            if let Some(index) =
+                                projection.rows.iter().position(|row| row.id == focus.row)
+                            {
+                                level.cursor = index;
+                            }
+                        }
+                    }
                     level.cursor = level.cursor.min(projection.rows.len().saturating_sub(1));
                 }
             }
@@ -446,7 +615,11 @@ fn finish_provider_handoff(
     }
 }
 
-fn settle_provider_cursor(mut mode: ResMut<InputMode>, providers: Option<Res<MenuProviders>>) {
+fn settle_provider_cursor(
+    mut mode: ResMut<InputMode>,
+    providers: Option<Res<MenuProviders>>,
+    mut catalogue_memory: Option<ResMut<super::catalogue_menu::CatalogueCategoryMemory>>,
+) {
     let InputMode::Menu(stack) = &mut *mode else {
         return;
     };
@@ -456,6 +629,142 @@ fn settle_provider_cursor(mut mode: ResMut<InputMode>, providers: Option<Res<Men
     if let MenuKind::Provided { route, page } = level.kind {
         if let Some(projection) = providers.as_ref().and_then(|p| p.projection(route, page)) {
             level.cursor = level.cursor.min(projection.rows.len().saturating_sub(1));
+            if matches!(route, MenuRoute::Magic | MenuRoute::Abilities) {
+                if let Some(memory) = catalogue_memory.as_deref_mut() {
+                    if route == MenuRoute::Magic {
+                        if let (Some(focus_page), Some(row)) = (
+                            super::catalogue_menu::magic_focus_page(page),
+                            projection.rows.get(level.cursor),
+                        ) {
+                            memory.magic.insert(focus_page, row.id);
+                        }
+                    }
+                    memory.focus = projection
+                        .rows
+                        .get(level.cursor)
+                        .map(|row| MenuRowSelection {
+                            projection: projection.key,
+                            row: row.id,
+                        });
+                }
+            }
+        }
+    }
+}
+
+pub(super) fn apply_magic_sort_navigation(
+    mut requests: MessageReader<super::catalogue_menu::MagicSortNavigation>,
+    mut mode: ResMut<InputMode>,
+    providers: Res<MenuProviders>,
+    available: Option<Res<ProviderMenuInputAvailable>>,
+) {
+    for request in requests.read() {
+        let InputMode::Menu(stack) = &mut *mode else {
+            continue;
+        };
+        if available.is_none()
+            || !stack.current().is_some_and(|level| {
+                level.kind
+                    == MenuKind::Provided {
+                        route: MenuRoute::Magic,
+                        page: request.origin.page,
+                    }
+            })
+            || !providers
+                .projection(MenuRoute::Magic, request.origin.page)
+                .is_some_and(|page| page.key == request.origin)
+        {
+            continue;
+        }
+        if !providers
+            .projection(MenuRoute::Magic, request.origin.page)
+            .is_some_and(|origin| {
+                stack
+                    .current()
+                    .is_some_and(|level| level.cursor <= origin.rows.len().saturating_sub(1))
+            })
+        {
+            continue;
+        }
+        if request.sync_list
+            && !providers
+                .projection(MenuRoute::Magic, request.category.page())
+                .is_some_and(|base| request.list_cursor <= base.rows.len().saturating_sub(1))
+        {
+            continue;
+        }
+        let Some(retained) = stack
+            .levels
+            .len()
+            .checked_sub(request.pop)
+            .filter(|count| *count > 0)
+        else {
+            continue;
+        };
+        let destination_kind = request
+            .push
+            .map_or(stack.levels[retained - 1].kind, |page| MenuKind::Provided {
+                route: MenuRoute::Magic,
+                page,
+            });
+        if destination_kind
+            != (MenuKind::Provided {
+                route: MenuRoute::Magic,
+                page: request.destination.page,
+            })
+        {
+            continue;
+        }
+        let Some(destination) = providers
+            .projection(MenuRoute::Magic, request.destination.page)
+            .filter(|page| page.key == request.destination)
+        else {
+            continue;
+        };
+        if request.cursor > destination.rows.len().saturating_sub(1) {
+            continue;
+        }
+        if request.sync_list
+            && stack.levels.iter().any(|level| {
+                if let MenuKind::Provided {
+                    route: MenuRoute::Magic,
+                    page,
+                } = level.kind
+                {
+                    if super::catalogue_menu::magic_focus_page(page)
+                        == Some(request.category.page())
+                    {
+                        return !providers.projection(MenuRoute::Magic, page).is_some_and(
+                            |projection| {
+                                request.list_cursor <= projection.rows.len().saturating_sub(1)
+                            },
+                        );
+                    }
+                }
+                false
+            })
+        {
+            continue;
+        }
+        if request.sync_list {
+            for level in &mut stack.levels {
+                if matches!(level.kind,MenuKind::Provided {route:MenuRoute::Magic,page} if super::catalogue_menu::magic_focus_page(page)==Some(request.category.page()))
+                {
+                    level.cursor = request.list_cursor;
+                }
+            }
+        }
+        for _ in 0..request.pop {
+            stack.pop();
+        }
+        if let Some(page) = request.push {
+            stack.push(MenuKind::Provided {
+                route: MenuRoute::Magic,
+                page,
+            });
+        }
+        if let Some(level) = stack.current_mut() {
+            level.cursor = request.cursor;
         }
     }
 }
@@ -467,19 +776,21 @@ fn reset_provider_navigation(
     if let Some(mut providers) = providers {
         providers.clear_projections();
     }
-    if let InputMode::Menu(stack) = &*mode {
-        if stack
+    let owned = match &*mode {
+        InputMode::Menu(stack) => stack
             .levels
             .iter()
-            .any(|level| matches!(level.kind, MenuKind::Provided { .. }))
-        {
-            *mode = InputMode::World;
-        }
+            .any(|level| matches!(level.kind, MenuKind::Provided { .. })),
+        InputMode::SubTarget(state) => state.provider_origin.is_some(),
+        _ => false,
+    };
+    if owned {
+        *mode = InputMode::World;
     }
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
     use kuluu_render::hud::menu_navigation::{
         MenuProviderId, MenuProviderRow, MenuRoute, MenuRowId,
@@ -535,6 +846,133 @@ mod tests {
             page: MenuPageId::ROOT,
         });
         (providers, stack)
+    }
+
+    #[test]
+    fn installed_sort_bridge_validates_full_transition_before_any_stack_or_cursor_mutation() {
+        use super::super::catalogue_menu::MagicSortNavigation;
+        use kuluu_render::hud::catalogue_menu::MagicCategory;
+        for invalid in 0..9 {
+            let mut providers = MenuProviders::default();
+            let owner = MenuProviderId("atomic-sort-test");
+            providers.register(MenuRoute::Magic, owner).unwrap();
+            let base = MagicCategory::White.page();
+            let options = MenuPageId(0x101);
+            let target = MenuPageId(0x401);
+            for page in [base, options, target] {
+                providers
+                    .publish(
+                        MenuRoute::Magic,
+                        owner,
+                        page,
+                        MenuVerticalPolicy::Clamp,
+                        "Sort".into(),
+                        vec![
+                            row(1, true, MenuRowAction::ReadOnly),
+                            row(2, true, MenuRowAction::ReadOnly),
+                        ],
+                    )
+                    .unwrap();
+            }
+            let mut request = MagicSortNavigation {
+                origin: providers.projection(MenuRoute::Magic, options).unwrap().key,
+                destination: providers.projection(MenuRoute::Magic, target).unwrap().key,
+                category: MagicCategory::White,
+                pop: 1,
+                push: Some(target),
+                cursor: 0,
+                sync_list: true,
+                list_cursor: 0,
+            };
+            let mut stack = MenuStack::root();
+            stack.current_mut().unwrap().cursor = 12;
+            stack.push(MenuKind::Provided {
+                route: MenuRoute::Magic,
+                page: base,
+            });
+            stack.current_mut().unwrap().cursor = 1;
+            stack.push(MenuKind::Provided {
+                route: MenuRoute::Magic,
+                page: options,
+            });
+            stack.current_mut().unwrap().cursor = 1;
+            match invalid {
+                0 => {
+                    providers.clear_page(MenuRoute::Magic, target);
+                }
+                1 => {
+                    providers
+                        .publish(
+                            MenuRoute::Magic,
+                            owner,
+                            target,
+                            MenuVerticalPolicy::Clamp,
+                            "New target".into(),
+                            vec![row(1, true, MenuRowAction::ReadOnly)],
+                        )
+                        .unwrap();
+                }
+                2 => request.cursor = 2,
+                3 => request.list_cursor = 2,
+                4 => request.pop = usize::MAX,
+                5 => {
+                    providers
+                        .publish(
+                            MenuRoute::Magic,
+                            owner,
+                            options,
+                            MenuVerticalPolicy::Clamp,
+                            "New origin".into(),
+                            vec![
+                                row(1, true, MenuRowAction::ReadOnly),
+                                row(2, true, MenuRowAction::ReadOnly),
+                            ],
+                        )
+                        .unwrap();
+                }
+                6 => {
+                    request.destination = providers.projection(MenuRoute::Magic, base).unwrap().key
+                }
+                7 => stack.current_mut().unwrap().cursor = 2,
+                _ => {}
+            }
+            let before = format!("{stack:?}");
+            let (tx, mut rx) = tokio::sync::mpsc::channel::<AgentCommand>(1);
+            let mut app = App::new();
+            app.insert_resource(providers)
+                .insert_resource(InputMode::Menu(stack))
+                .insert_resource(ProviderMenuInputAvailable)
+                .insert_resource(CommandTx(tx))
+                .add_message::<MagicSortNavigation>()
+                .add_message::<ProviderMenuAction>()
+                .add_systems(Update, apply_magic_sort_navigation);
+            app.world_mut()
+                .resource_mut::<Messages<MagicSortNavigation>>()
+                .write(request);
+            app.update();
+            let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+                panic!("mode changed");
+            };
+            if invalid < 8 {
+                assert_eq!(format!("{stack:?}"), before, "invalid case {invalid}");
+            } else {
+                assert_eq!(stack.levels.len(), 3);
+                assert_eq!(stack.levels[1].cursor, 0);
+                assert_eq!(
+                    stack.current().unwrap().kind,
+                    MenuKind::Provided {
+                        route: MenuRoute::Magic,
+                        page: target
+                    }
+                );
+                assert_eq!(stack.current().unwrap().cursor, 0);
+            }
+            assert!(rx.try_recv().is_err());
+            assert!(app
+                .world()
+                .resource::<Messages<ProviderMenuAction>>()
+                .is_empty());
+        }
     }
 
     #[test]
@@ -695,10 +1133,11 @@ mod tests {
         world.insert_resource(ProviderMenuInputAvailable);
         world.init_resource::<Messages<ProviderMenuAction>>();
         let mut state = SystemState::<ProviderMenuBridge>::new(&mut world);
-        let mut bridge = state.get_mut(&mut world).unwrap();
-        assert!(bridge.pointer(&mut stack, None));
-        assert_eq!(stack.current().unwrap().kind, before);
-        drop(bridge);
+        {
+            let mut bridge = state.get_mut(&mut world).unwrap();
+            assert!(bridge.pointer(&mut stack, None));
+            assert_eq!(stack.current().unwrap().kind, before);
+        }
         assert!(world.resource::<Messages<ProviderMenuAction>>().is_empty());
     }
 
@@ -782,7 +1221,10 @@ mod tests {
         }
     }
 
-    fn dispatch_app(providers: MenuProviders, stack: MenuStack) -> App {
+    pub(in crate::view_native::text_input) fn dispatch_app(
+        providers: MenuProviders,
+        stack: MenuStack,
+    ) -> App {
         use crate::view_native::gamepad_input::PadPressed;
         use crate::view_native::input::{
             handle_input_system, AutoRun, TabCycleStack, WorldInputClaim,
@@ -827,7 +1269,7 @@ mod tests {
         app
     }
 
-    fn enter(app: &mut App, key: Key, key_code: KeyCode) {
+    pub(in crate::view_native::text_input) fn enter(app: &mut App, key: Key, key_code: KeyCode) {
         app.world_mut()
             .resource_mut::<Messages<KeyboardInput>>()
             .write(KeyboardInput {
@@ -1130,7 +1572,7 @@ mod tests {
         use kuluu_render::hud::command_menu::{CommandMenuModelPlugin, CommandMenuProfile};
         use kuluu_render::hud::menu_navigation::MenuNavigationPlugin;
         for profile in [CommandMenuProfile::Baseline, CommandMenuProfile::Enhanced] {
-            for omitted in 0..10 {
+            for omitted in 0..14 {
                 let mut app = App::new();
                 app.add_plugins(StatesPlugin)
                     .init_state::<crate::view_native::AppPhase>()
@@ -1166,7 +1608,33 @@ mod tests {
                 if omitted == 9 {
                     group = group.disable::<kuluu_render::spell_catalog::OriginalSpellCatalogPlugin>();
                 }
+                if omitted == 10 {
+                    group = group.disable::<kuluu_render::catalogue_text::OriginalCatalogueTextPlugin>();
+                }
+                if omitted == 11 {
+                    group = group
+                        .disable::<kuluu_render::hud::catalogue_menu::CatalogueAppearancePlugin>();
+                }
+                if omitted == 12 {
+                    group = group.disable::<kuluu_render::catalogue_art::CatalogueArtPlugin>();
+                }
+                if omitted == 13 {
+                    group = group
+                        .disable::<kuluu_render::catalogue_panel_gate::CataloguePanelGatePlugin>();
+                }
                 app.add_plugins(group);
+                assert_eq!(app.world().contains_resource::<kuluu_render::hud::catalogue_menu::CatalogueAppearance>(), omitted != 11);
+                assert_eq!(
+                    app.world()
+                        .contains_resource::<kuluu_render::catalogue_art::CatalogueArt>(),
+                    omitted != 12
+                );
+                assert_eq!(app.is_plugin_added::<kuluu_render::catalogue_panel_gate::CataloguePanelGatePlugin>(), omitted != 13);
+                assert!(!app.world().contains_resource::<kuluu_render::catalogue_panel_gate::CataloguePanelGateAvailable>());
+                assert_eq!(
+                    app.world().contains_resource::<kuluu_render::catalogue_text::OriginalCatalogueText>(),
+                    omitted != 10
+                );
                 assert_eq!(
                     app.world().contains_resource::<kuluu_render::spell_catalog::OriginalSpellCatalog>(),
                     omitted != 9
@@ -1207,7 +1675,7 @@ mod tests {
                     .resource::<kuluu_render::hud::menu::DynamicMenu>();
                 assert_eq!(
                     dynamic.root_provider_route(12).is_some(),
-                    omitted == 0 || omitted == 3 || omitted == 4 || omitted == 5 || omitted == 6 || omitted == 7 || omitted == 8 || omitted == 9
+                    !matches!(omitted, 1 | 2)
                 );
                 assert_eq!(
                     kuluu_render::hud::menu::entry_label(MenuKind::Root, 8, dynamic),

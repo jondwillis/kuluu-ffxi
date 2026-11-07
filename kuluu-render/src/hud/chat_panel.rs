@@ -943,10 +943,13 @@ pub fn apply_chat_layout(
             &UiGlobalTransform,
             Option<&InheritedVisibility>,
         ),
-        Or<(
-            With<super::panel_column::ColumnPanel>,
-            With<super::menu::MainMenu>,
-        )>,
+        (
+            Or<(
+                With<super::panel_column::ColumnPanel>,
+                With<super::menu::MainMenu>,
+            )>,
+            Without<super::catalogue_layout::CataloguePanel>,
+        ),
     >,
     tools: Query<&ComputedNode, With<super::ChatTools>>,
     input: Query<&ComputedNode, With<super::chat_input::ChatInputBar>>,

@@ -1,0 +1,399 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.28",
+  "status": "bounded_native_art_v4_pointer_correction_verified_remaining_acceptance_open",
+  "scope": "Selectable Magic and Ability catalogue integration with complete original secondary art, counter glyphs and focused pointers. This record separates source checks, earlier functional reuse and pending current native artwork acceptance.",
+  "source": {
+    "checkpoint": {
+      "path": "artifacts/catalogue-ui-20261107/art-v4-source.json",
+      "sha256": "049e523c6a8d5ef493a7a484c4884e2624df85dedeb7d473b0114f0987b787f5"
+    },
+    "file_count": 673,
+    "committed_base": "e1a0ff520a067feda4f1d9abc89ca728d82bdfd7",
+    "private_git_base": "9bda1165e383f6e31e27aa88f464d92262a66c74",
+    "owned_ui_overlay": {
+      "kuluu-render/src/hud/catalogue_layout.rs": "6c2592126c6bfa2bfb28201673234b22444c94f7d5764186c6ae388a434f6ccc",
+      "kuluu-render/src/hud/catalogue_menu.rs": "605041681366b2f91943307bec2245773ee832917d506906c816f8ae05a54dc5",
+      "kuluu-render/src/hud/mod.rs": "b56f638fd6a8a3d621a087c38cc6c42730e2ce1e4a6610b0165c06155d8115dc",
+      "kuluu-render/src/hud/chat_panel.rs": "37155b9238113681ec067afed2ee84253f48493c5d5625b573fd91db2830477c",
+      "kuluu-render/src/hud/menu_navigation.rs": "1cf23ffb3aa1c34605497225bac6833c61ad115e5f11e853a99f4fe0d82d8eed",
+      "kuluu-render/src/hud/menu_help_bar.rs": "20590cec04de5b7c36db83721752218ad95d0fcefc6b00206112e4921bf8057f",
+      "kuluu-render/src/hud/typography.rs": "7f894dbc3b6f63f40a88dc67c5fe509207c73252b1485b1299435dd0363fc157",
+      "kuluu-render/src/input_mode.rs": "b116223ec147a90ea5d1e612a33f1c103aeae1aa1ef5139d747029d6391b8a05",
+      "kuluu/src/view_native/text_input/catalogue_menu.rs": "7d61ebbd9cc5422b9e3b0fa45d70f9326c044cf2ef84490e836756f2ee5fc374",
+      "kuluu/src/view_native/text_input/mod.rs": "40f86db96918781f7209f953f4e13aadad86933cc1dd930bd39a6784175cfa82",
+      "kuluu/src/view_native/text_input/provider_menu.rs": "22bfad251d3479ddfdf745ab93bba87a2d94c005df196a107bed1fe499d718df"
+    },
+    "prepared_art_dependency": {
+      "kuluu-render/src/catalogue_art.rs": "9f10f89939ac19863f863c7c6686f480ff73aedc885d14827bbe9369b7a8ebb9"
+    },
+    "production_equivalence": "CP14 changes renderer pointer normalization. Native source remains7d61ebbd; CP13native28checks reused only for unchanged native source.",
+    "native_candidate_manifest": {
+      "path": "artifacts/catalogue-ui-20261107/art-v4-source.json",
+      "sha256": "049e523c6a8d5ef493a7a484c4884e2624df85dedeb7d473b0114f0987b787f5"
+    }
+  },
+  "specifications": {
+    "docs/catalogue-secondary-chrome-observations.json": "51fe15230a14c4536a3a6559be592ffb5e3f4d23f2c97d85f73479580970a927",
+    "docs/catalogue-counter-font-observations.json": "e2b24a5f4ff3993b3feee59e38b69c9249b1353d3141580ab5dbce95903b0bcc",
+    "docs/catalogue-counter-art-prepared-verification.json": "dcf97627c9b1b4f733210945526868ddedb6923bdea864cc259de3ac9c8c76f2",
+    "docs/catalogue-secondary-art-prepared-verification.json": "cec1f8ceec91a6a9e97ce60315b92a2b8b462536943072580c4c8a1609d386ff",
+    "docs/catalogue-art-prepared-verification.json": "6580140e5f191d7363c76217500812a81c297b5d6c10c76fd6522357fe615884",
+    "docs/catalogue-bindings-prepared-verification.json": "af903f86bd639b0ee89f2e97c97edf511ac229c635ef899aa6fc4dca6941ab7f",
+    "docs/catalogue-panel-gate-verification.json": "a8615fc42a12f5b5f9fc28b3567dfad78025c4e284ec4d5dc2168b58b477ee6c",
+    "docs/catalogue-cursor-gate-verification.json": "fb298da6e97a8f21f8065d036f535064ff73f032dccd83bfd03adad05a48640e",
+    "docs/catalogue-layout-observations.json": "4f413a3b20df2dcf4623046eceeda9b615082b2f7b0ec4b3d2f6c961dc19803c",
+    "docs/catalogue-phase-body-observations.json": "312ffe2dad83f66d94a33b516ff78a9a5c94f9648d50e4a94753ca6503f110dd",
+    "docs/catalogue-command-namespace-observations.json": "3e17414dbf78b1db2268b49ab69c7628168bbf223bd7ca19e345eb324f1b01ae",
+    "docs/magic-two-row-focus-observations.json": "3ffc1dc1ec09007f27ade9bb72f8c5d9ae34bed8d31b7a1fc620ef478d5a1193",
+    "docs/spell-counter-source-observations.json": "7c28c37b2bd6f499c15aacbb8f19fb8fa1ba9fe1a80dab50120e416e3ef61bc7"
+  },
+  "architecture": {
+    "selection": "NativeCommandMenuPlugins exposes MagicMenuPlugin, AbilityMenuPlugin and their corresponding selectable presentation plugins. Existing providers and renderer capabilities remain independently owned.",
+    "navigation": "MenuProviders, Provided routes and the shared native provider coordinator own stack/input. Domain activation uses current keyed selection and existing target/command paths. Painter does not own input or transport.",
+    "root_ownership": "Installed but unready routes retain ownership instead of silently restoring legacy flat menus. Optional plugin omission preserves the retained legacy path. Unqualified contextual branches remain separately scoped.",
+    "presentation": "FeatureOwned catalogue surfaces consume typed CatalogueModels, CatalogueArtAccess, source-qualified text/art and completed-layout chat geometry. Shared help remains the header writer.",
+    "source": "UI/item source identity, explicit appearance/theme/profile/icon option, generation and available art parts qualify publication and painting. Prepared asset readiness is distinct from per-view GPU readiness.",
+    "ordering": "Existing art/cache refresh precedes Providers. Shared navigation projects and resolves inputs; native effects and continuation settle before final presentation. Cursor loading precedes Providers. Painting follows MenuNavigationSet::Presentation and precedes shared chrome.",
+    "lifecycle": "Self/session/zone/source changes invalidate affected projections, models and continuations. Art generation and source replacement reject stale pointers and target origins. Lost mandatory dependencies remove surfaces; restoration requires fresh qualification.",
+    "gate": "Every emitted ByteSpace quad joins its surface CataloguePanelRequest.required_quads. Stock cursor image subtrees join CataloguePanelImageDependencies, including hidden animation frames. No parallel gate or renderer owner."
+  },
+  "implemented_art_scope": {
+    "bodies": {
+      "MagicCategories": 25,
+      "AbilityCategories": 21,
+      "MagicOptions": 29,
+      "AbilityOptions": 24,
+      "List": 9,
+      "Counter": 7,
+      "Confirmation": 11
+    },
+    "secondary_geometry": "List182x200. Counter112x42. Confirmation112x42 with all four authored shadow parts after procedural fill/borders. Placement follows scoped completed chat/self-panel geometry and recorded confirmation anchor.",
+    "captions": "Complete authored Yes68/eight parts, No69/six and Commands comwin16/eleven. Commands hfr1 uses selected qualified skin.",
+    "confirmation": "Yes resting15,6; No resting15,22; selected No shifts to14,21 with orange modulation. Commands origin0,0 and neutral modulation. Layer order is body, shadows, Yes, No, Commands, pointer.",
+    "phase_styles": "Browse/manual list highlighted9; list under Options/confirmation standard0. Counter standard0; confirmation highlighted9. Original per-part colors, UVs, geometry and blends remain intact.",
+    "glyphs": "Accepted56 bounded original counter alphabet; known MP Cost and Next values use units-first numerals followed by labels. Pen starts105; subtract authored advance before each value glyph. Labels start5; y8 and26. Artwork retains offsets including lowercase x at local y+2. Neutral modulation preserves authored colors.",
+    "compatibility": "TP, unavailable values and glyph layouts that exceed or overlap their containers retain declared native text-fit compatibility. Missing mandatory qualified glyphs never select that fallback. Ordinary list/help/body text keeps its existing font provenance.",
+    "pointer": "Exactly one focused pane pointer in accepted stable states. Retained Traits keeps orange category highlight with no right pointer. List/options/confirmation pointers declare their stock image dependency subtrees; inactive pane buttons cannot submit active-row events.",
+    "retained_traits_correction": {
+      "accepted_reference_commit": "4f99a0a",
+      "contract": "docs/catalogue-secondary-chrome-observations.json",
+      "native_rule": "Category pointer only when page is ROOT. Retained category selection remains visible while the list owns pointer focus."
+    }
+  },
+  "checks": {
+    "executed_by": "Root in frozen private source tree; documentation actor ran no Cargo, private-tree, GPU or runtime operation.",
+    "renderer": {
+      "checkpoint": "CP14",
+      "passed": 58,
+      "failed": 0,
+      "ignored": 0,
+      "scope": "Updated catalogue renderer/canonical and pointer regression checks."
+    },
+    "native": {
+      "checkpoint": "CP13",
+      "passed": 28,
+      "failed": 0,
+      "ignored": 0,
+      "scope": "Catalogue provider/navigation/action boundaries including mandatory glyph-image loss, retained root availability, consumed Enter, stale-origin rejection and restoration.",
+      "reuse_boundary": "CP13 native source unchanged in CP14; does not substitute for fresh renderer/runtime checks."
+    },
+    "strict_joint_production_clippy": "passed for kuluu-render and kuluu production libraries.",
+    "logs": {
+      "catalogue-full-art-cp12-render-tests.log": {
+        "path": "/tmp/kuluu-drive/catalogue-full-art-cp12-render-tests.log",
+        "sha256": "4044a7101b63c18e02d8d1aff2618ab70039d53ada4bbe2d6110fb4a73d4d39e",
+        "status": "passed",
+        "passed": 57
+      },
+      "catalogue-full-art-cp13-native-tests.log": {
+        "path": "/tmp/kuluu-drive/catalogue-full-art-cp13-native-tests.log",
+        "sha256": "aa6019c00f40608d39bf6085560584f2f4c25dafd7334fff39fd47bbf681e8f2",
+        "status": "passed",
+        "passed": 28
+      },
+      "catalogue-full-art-cp13-production-clippy.log": {
+        "path": "/tmp/kuluu-drive/catalogue-full-art-cp13-production-clippy.log",
+        "sha256": "e9685d8a334ac9784e0d420d97ada16ae1a999819e3dd3ef151f36bfe0766423",
+        "status": "passed",
+        "passed": null
+      },
+      "catalogue-full-art-cp14-render-tests.log": {
+        "path": "/tmp/kuluu-drive/catalogue-full-art-cp14-render-tests.log",
+        "sha256": "c884450f52b2f778af85dbcd858b9ca234a520d375ad9fb13eec29888137b008",
+        "status": "passed",
+        "passed": 58
+      },
+      "catalogue-full-art-cp14-production-clippy.log": {
+        "path": "/tmp/kuluu-drive/catalogue-full-art-cp14-production-clippy.log",
+        "sha256": "7180d443008f72f096271628ae47589e4c31bb29e19229612cead9aae49dc4fe",
+        "status": "passed",
+        "passed": null
+      }
+    },
+    "source_comments": "Root reports source-comment review completed. This documentation task changes no source comments.",
+    "focused_review": "Complete part emission, counter order/advance/offsets, gate membership and pointer subtree declaration reviewed. Earlier retained-category pointer finding is corrected in this source. Eleven-row limitation remains explicit."
+  },
+  "earlier_functional_reuse": {
+    "verification": {
+      "path": "artifacts/catalogue-ui-20261106/native-functional-v2/verification.json",
+      "sha256": "75e3087e658ef236e8ff3beab536f8c66a4bc5cf2936b7b63b2848b5fe181b14"
+    },
+    "source_manifest": {
+      "path": "artifacts/catalogue-ui-20261106/functional-v2-source.json",
+      "sha256": "9bf410f494fcf20e998e98fad30fc1f1698a5ff222ec1cd9b9d7f768127c1301"
+    },
+    "binary_sha256": "2eab8b29d47725de0c1f4bfb59572bee4fe334a4d88d4abf114946b8186bf2ec",
+    "scope": "Native functional candidate only; excludes authored .40 art parity, full graphics, timing, and positive Next countdown acceptance.",
+    "settings": {
+      "graphics": "Minimum",
+      "fps_cap": 30,
+      "ui_scale": 1.0,
+      "render_scale": 1.0,
+      "logical_viewport": [
+        1280,
+        720
+      ],
+      "physical_capture": [
+        2560,
+        1440
+      ],
+      "menu_profile": "baseline",
+      "effective_keybinds": {
+        "preset": "Standard",
+        "overrides": {}
+      },
+      "keybind_basis": "Hashed driver writes and verifies Standard with no overrides; provenance records it; captured UI displays Num+:Sort.",
+      "controller_limit": "SDL_GAMECONTROLLERCONFIG supplied. Its effect on native Bevy/Gilrs is unverified; no physical-controller isolation is claimed."
+    },
+    "fixture": {
+      "character": "Readability",
+      "account": 1003,
+      "character_id": 6,
+      "job": "WHM11",
+      "learned_spell_ids": [
+        1,
+        2
+      ],
+      "hp": 12,
+      "mp": 12,
+      "basis": "fixture.json and recorded spell/job source events in provenance.json"
+    },
+    "execution": {
+      "steps": 45,
+      "captures": 45,
+      "pid": 65138,
+      "exit_code": 0
+    },
+    "accepted_cases": [
+      {
+        "case": "Counter anchor",
+        "observation": "MP Cost8/24/0 and zero Next appear above Solo without visible overlap. Positive Next countdown remains untested."
+      },
+      {
+        "case": "Cure II refusal",
+        "observation": "With MP12, Enter on Cure II reports refusal without target activation."
+      },
+      {
+        "case": "Cure self target cancellation",
+        "observation": "Cure opens self target selection; Escape returns to Cure in the list."
+      },
+      {
+        "case": "Standard sort entry",
+        "observation": "NumpadAdd opens Options on Auto. Down selects Manual; Enter enters source selection."
+      },
+      {
+        "case": "Manual pickup cancellation",
+        "observation": "Pickup, destination movement, Escape cancels pickup; second Escape returns to Options retaining Manual."
+      },
+      {
+        "case": "Manual commit and counter lifetime",
+        "observation": "Pick Cure, move down to Cure II, and commit. Order becomes Cure II/Cure; picked Cure remains highlighted. Cost retains24 through Options, refreshes8 on browse; Options retains Manual."
+      },
+      {
+        "case": "Auto No",
+        "observation": "Auto confirmation starts on No. Enter dismisses without changing Cure II/Cure order; Options retains Auto."
+      },
+      {
+        "case": "Auto Yes",
+        "observation": "Reopen confirmation, select Yes, and apply. Order becomes Cure/Cure II; first row Cure gains focus and cost8."
+      },
+      {
+        "case": "Category memory and empty list",
+        "observation": "After selecting Cure II, exit White, open empty Black with cost0, exit, and reopen White. Cure II focus and cost24 return."
+      }
+    ],
+    "restoration": {
+      "saved_database_comparison": {
+        "scopes": 31,
+        "equal": true
+      },
+      "saved_USER_sha256_comparison": {
+        "files": 38,
+        "equal": true
+      },
+      "guard_receipt": {
+        "started_at_unix": 1794020483.3289149,
+        "trial_error": null,
+        "launch_status": {
+          "launched": true,
+          "pid": 65138
+        },
+        "account_offline": true,
+        "owned_pid_absent": true,
+        "database": "restored",
+        "user": "restored",
+        "errors": [],
+        "database_differences": [],
+        "pending": false,
+        "complete": true,
+        "finished_at_unix": 1794020487.207146
+      },
+      "independent_receipt": {
+        "owned_pid": 65138,
+        "owned_pid_absent": true,
+        "account_offline": true,
+        "database_scopes_exactly_restored": 31,
+        "USER_files_bytes_modes_mtime_exact": 38,
+        "atime_reapplied_and_verified_at_final_stat": 38,
+        "post_cleanup_atime_only_differences": [
+          {
+            "path": "/Users/jon/src/kuluu/build/game-installs/30261006_0/USER/6/timestamp.dat",
+            "observed_atime_ns": 1794020552459561275,
+            "saved_atime_ns": 1794017853727333840
+          }
+        ],
+        "scope": "Point-in-time independent live database and USER verification. Any timestamp.dat reader origin remains unproven. No ongoing lease retained.",
+        "complete": true,
+        "at_unix": 1794020595.474135
+      },
+      "limit": "No live account, database, process, or USER state was queried in this audit. Independent restoration is point-in-time; the timestamp.dat atime-only reader origin remains unknown."
+    },
+    "reuse_limit": "These accepted functional results belong to their earlier frozen source/executable. They do not prove current authored art, glyph rendering, GPU gate, pointer changes, fresh runtime behavior or new paired fidelity. No new live state was queried for this documentation."
+  },
+  "current_native_art_v3": {
+    "verification": {
+      "path": "artifacts/catalogue-ui-20261107/native-art-v3/verification.json",
+      "sha256": "9429f53b80434c49dd83f4221ecdcf2ad01bb9d8d45c95d0294696829c5fe2e0"
+    },
+    "build": {
+      "status": "passed",
+      "record": {
+        "path": "artifacts/catalogue-ui-20261107/art-v3-build.json",
+        "sha256": "4458ffc286616f89249759392c8ad2f38424b24f68470fee1d5a3aa6201d8dc7"
+      },
+      "log": {
+        "path": "/tmp/kuluu-drive/catalogue-art-v3-build.log",
+        "sha256": "75a82e6166ca5a76b4251356ea86c978f6595e74f53c5cf941c2f7eb2ff904d7"
+      },
+      "binary_sha256": "5808bdd8d01d0607fd41e71330bd7f62f9402cb919275a81dd3e079e3a031ebf"
+    },
+    "runtime": "completed normally with saved cleanup and independent restoration",
+    "rendered_inspection": "Root all29 frames; independent eight-frame subset. Bounded art/glyph observations recorded; category and active-list pointer placement failed.",
+    "matched_original_comparison": "Qualified UI roles compared. Chat expansion differs; absolute anchors, ordinary typefaces and full-pixel acceptance remain unproven.",
+    "cleanup": "PID36292 exited0 and absent; account1003offline,31DBexact,38USERbytes/mode/mtime exact; final saved atimes reapplied with unattributed timestamp.dat reader caveat.",
+    "result": "Failed current pointer acceptance. Original art/glyph visibility does not close the current whole-menu fidelity gate.",
+    "failed_category_pointer_frames": [
+      10,
+      22,
+      27
+    ],
+    "failed_active_left_pointer_frames": [
+      11,
+      12,
+      17,
+      18,
+      19,
+      21,
+      28
+    ],
+    "visible_normalized_pointer_frames": [
+      13,
+      14,
+      15,
+      16,
+      20
+    ],
+    "filename_correction": "25-abilities-focus.png shows Synthesis.26-abilities-focus.png is the actual Abilities selection.",
+    "no_reorder_or_cast_acceptance": [
+      "Manual pickup was cancelled; no manual reorder commit was tested. Auto No returned without reorder.",
+      "No cast was planned or accepted as a test outcome."
+    ]
+  },
+  "limits": [
+    "Ordinary list names, help, empty text and compatibility roles retain their separate existing font provenance. Authored counter glyphs do not establish all UI typography parity.",
+    "TP, unknown values and oversized/overlapping glyph layouts use explicit native text-fit compatibility; they are not original font fidelity claims.",
+    "The list currently emits at most11 rows. Accepted original source authors12 slots. Twelve-row and broader paging fidelity remain open.",
+    "Pointer acceptance covers recorded stable row-zero/list and focused Options/confirmation states, plus retained Traits correction. Other rows, transitions and general timing remain unmeasured.",
+    "General viewport, resize, party-size and arbitrary scaling geometry policies are unqualified beyond recorded scenarios.",
+    "Only0 and8 were counter-digit runtime witnesses; all10digits are asset-qualified.",
+    "No new gameplay admission, packet/source namespace or universal refusal policy is established by art readiness.",
+    "Earlier functionalv2 and source tests do not close current native art or whole-menu acceptance.",
+    "Historical v3 category/list pointer failure is retained. Corrected v4 validates the requested stable pointers without closing broader geometry, timing or whole-menu fidelity."
+  ],
+  "documentation_checks": {
+    "json_parse": "passed",
+    "source_files_changed": false
+  },
+  "future_native_art_v4": {
+    "status": "completed_bounded",
+    "verification": {
+      "path": "artifacts/catalogue-ui-20261107/native-art-v4/verification.json",
+      "sha256": "c509291c0371536ffeb02145c8b03c89531cd9a9d612bec67098e3e060defb5c"
+    },
+    "prior_trial_retention": "V3 pointer failure preserved unchanged. V4 correction does not erase its failed evidence."
+  },
+  "previous_checked_source_CP13": {
+    "checkpoint": {
+      "path": "artifacts/catalogue-ui-20261107/right-art-checkpoint-13.json",
+      "sha256": "81ec4e1f81dcefe68a056fd9aefb8cafb5bbc8627903f772788b0c2911b06757"
+    },
+    "file_count": 673,
+    "committed_base": "e1a0ff520a067feda4f1d9abc89ca728d82bdfd7",
+    "private_git_base": "9bda1165e383f6e31e27aa88f464d92262a66c74",
+    "owned_ui_overlay": {
+      "kuluu-render/src/hud/catalogue_layout.rs": "6c2592126c6bfa2bfb28201673234b22444c94f7d5764186c6ae388a434f6ccc",
+      "kuluu-render/src/hud/catalogue_menu.rs": "d22cfa6e63e7ab3f9c0f3027b7b19941a71981f95c8046f17eb26180200f3d44",
+      "kuluu-render/src/hud/mod.rs": "b56f638fd6a8a3d621a087c38cc6c42730e2ce1e4a6610b0165c06155d8115dc",
+      "kuluu-render/src/hud/chat_panel.rs": "37155b9238113681ec067afed2ee84253f48493c5d5625b573fd91db2830477c",
+      "kuluu-render/src/hud/menu_navigation.rs": "1cf23ffb3aa1c34605497225bac6833c61ad115e5f11e853a99f4fe0d82d8eed",
+      "kuluu-render/src/hud/menu_help_bar.rs": "20590cec04de5b7c36db83721752218ad95d0fcefc6b00206112e4921bf8057f",
+      "kuluu-render/src/hud/typography.rs": "7f894dbc3b6f63f40a88dc67c5fe509207c73252b1485b1299435dd0363fc157",
+      "kuluu-render/src/input_mode.rs": "b116223ec147a90ea5d1e612a33f1c103aeae1aa1ef5139d747029d6391b8a05",
+      "kuluu/src/view_native/text_input/catalogue_menu.rs": "7d61ebbd9cc5422b9e3b0fa45d70f9326c044cf2ef84490e836756f2ee5fc374",
+      "kuluu/src/view_native/text_input/mod.rs": "40f86db96918781f7209f953f4e13aadad86933cc1dd930bd39a6784175cfa82",
+      "kuluu/src/view_native/text_input/provider_menu.rs": "22bfad251d3479ddfdf745ab93bba87a2d94c005df196a107bed1fe499d718df"
+    },
+    "prepared_art_dependency": {
+      "kuluu-render/src/catalogue_art.rs": "9f10f89939ac19863f863c7c6686f480ff73aedc885d14827bbe9369b7a8ebb9"
+    },
+    "production_equivalence": "Root reports CP13 production identical to CP12. CP13 changes native glyph-loss test expectations only. Renderer CP12 results apply to the frozen identical production.",
+    "native_candidate_manifest": {
+      "path": "artifacts/catalogue-ui-20261107/art-v3-source.json",
+      "sha256": "81ec4e1f81dcefe68a056fd9aefb8cafb5bbc8627903f772788b0c2911b06757"
+    }
+  },
+  "current_native_art_v4": {
+    "verification": {
+      "path": "artifacts/catalogue-ui-20261107/native-art-v4/verification.json",
+      "sha256": "c509291c0371536ffeb02145c8b03c89531cd9a9d612bec67098e3e060defb5c"
+    },
+    "build": {
+      "status": "passed",
+      "record": {
+        "path": "artifacts/catalogue-ui-20261107/art-v4-build.json",
+        "sha256": "d5f41a12794f430d798a0f2b67ed9ce39f0713d158830ade16723357cb6016ea"
+      },
+      "binary_sha256": "42b8b4bee52b3c4900ed33f60e002aeb9be4367982fcce76053118e131751c09",
+      "log": {
+        "path": "/tmp/kuluu-drive/catalogue-art-v4-build.log",
+        "sha256": "eb3c946c1b015b1d8aa63ca3768788bfc4f6102e74755a290c82258a38c124f1"
+      }
+    },
+    "runtime": "Completed normally, root all30frames and independent10requestedframes reviewed.",
+    "rendered_result": "Corrected category/list pointers visible; sole active Options/confirmation/Traits pointer. MP Cost8/24 and Next0:00 visible, expected phase bodies/captions present.",
+    "manual_sort_cast_boundary": "Manual pickup/cancel only; no reorder or sort applied; no spell-casting acceptance.",
+    "cleanup": "PID6228exit0/absent;accountoffline;31DBexact and38USER restored; savedatimes reapplied with unattributed prior-reader caveat.",
+    "acceptance": "Bounded source/runtime/art/pointer smoke only. Ordinary fonts, paging, chat-state absolute anchors, timing, other pointer rows/general viewport and TP/unknown/oversize roles remain open."
+  }
+}

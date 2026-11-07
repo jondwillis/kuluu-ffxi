@@ -74,8 +74,19 @@ pub enum SubTargetAction {
     },
 }
 
+/// A provided catalogue suspends its page while the existing target picker owns input.
+#[derive(Debug, Clone)]
+pub struct ProviderTargetOrigin {
+    pub selection: crate::hud::menu_navigation::MenuRowSelection,
+    pub self_id: u32,
+    pub zone_generation: u64,
+    /// None preserves the existing action-specific confirmation return.
+    pub confirm_to: Option<MenuStack>,
+}
+
 #[derive(Debug, Clone)]
 pub struct SubTargetState {
+    pub provider_origin: Option<ProviderTargetOrigin>,
     pub action: SubTargetAction,
 
     /// TARGETTYPE bitmask for the pending action (ffxi-proto valid_target).
@@ -105,6 +116,7 @@ impl SubTargetState {
     pub fn open(action: SubTargetAction, flags: u16, return_to: InputMode) -> Self {
         Self {
             action,
+            provider_origin: None,
             flags,
             candidate_filter: None,
             candidate: None,

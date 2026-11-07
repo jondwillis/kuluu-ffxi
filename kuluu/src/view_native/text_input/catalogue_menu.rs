@@ -1,0 +1,3650 @@
+//! Ordinary root catalogues preserve shared navigation and the existing action sender.
+
+use super::provider_menu::{NativeProviderMenuSet, ProviderMenuAction};
+use super::*;
+use crate::view_native::AppPhase;
+use ffxi_dat::command_text::CommandOrdinal;
+use ffxi_dat::spell_catalog::SpellId;
+use kuluu_render::catalogue_text::{
+    CatalogueCategoryHelp, CatalogueHeaderLiteral, OriginalCatalogueText,
+};
+use kuluu_render::command_text::OriginalCommandText;
+use kuluu_render::hud::catalogue_layout::CatalogueChatAnchor;
+use kuluu_render::hud::catalogue_menu::{
+    AbilityCategory, CatalogueArtAccess, CatalogueArtIdentity, CatalogueCommandMetadataId,
+    CatalogueCounter, CatalogueCursorReady, CatalogueModels, CatalogueOptions, CataloguePage,
+    CataloguePhase, CataloguePresentationAvailable, CatalogueSortRequested, CatalogueSortView,
+    MagicCategory,
+};
+use kuluu_render::hud::menu_navigation::{
+    MenuActionId, MenuNavigationSet, MenuPageContent, MenuPageId, MenuPresentation, MenuProviderId,
+    MenuProviderRow, MenuProviders, MenuRoute, MenuRowAction, MenuRowId, MenuRowSelection,
+    MenuSurface, MenuVerticalPolicy, ProviderMenuInputAvailable,
+};
+use kuluu_render::spell_catalog::OriginalSpellCatalog;
+use kuluu_snapshot::{SceneSnapshot, Stage};
+
+const MAGIC: MenuProviderId = MenuProviderId("native-root-magic");
+const ABILITIES: MenuProviderId = MenuProviderId("native-root-abilities");
+const RANGED: u64 = u64::MAX;
+
+pub struct MagicMenuPlugin;
+pub struct AbilityMenuPlugin;
+#[derive(Resource, Default)]
+pub(super) struct CatalogueCategoryMemory {
+    pub abilities: usize,
+    pub focus: Option<MenuRowSelection>,
+    /// Child-page focus stores row identity; projection generations remain event-validation tokens.
+    pub magic: std::collections::BTreeMap<MenuPageId, MenuRowId>,
+}
+impl CatalogueCategoryMemory {
+    fn clear_magic(&mut self) {
+        self.magic.clear();
+        if self
+            .focus
+            .is_some_and(|focus| focus.projection.route == MenuRoute::Magic)
+        {
+            self.focus = None;
+        }
+    }
+    fn clear_abilities(&mut self) {
+        self.abilities = 0;
+        if self
+            .focus
+            .is_some_and(|focus| focus.projection.route == MenuRoute::Abilities)
+        {
+            self.focus = None;
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct CatalogueContext {
+    self_id: u32,
+    zone_generation: u64,
+    content_generation: u64,
+    text_generation: u64,
+    art: CatalogueArtIdentity,
+}
+#[derive(Resource, Default)]
+struct MagicState {
+    context: Option<CatalogueContext>,
+    order: Vec<u16>,
+    sort: MagicSortState,
+}
+#[derive(Default)]
+struct MagicSortState {
+    option: usize,
+    picked: Option<u16>,
+    // Placement retains cached Cost; row changes and browse activation refresh it.
+    cost: Option<u16>,
+    cost_cursor: Option<(MenuPageId, usize)>,
+    previous_browse: bool,
+    suppress_actions: bool,
+}
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+struct MagicSortNavigationSet;
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum MagicSortPage {
+    Options,
+    Confirm,
+    Source,
+    Destination,
+}
+pub(super) fn magic_sort_page(page: MenuPageId) -> Option<(MagicCategory, MagicSortPage)> {
+    let kind = match page.0 >> 8 {
+        1 => MagicSortPage::Options,
+        2 => MagicSortPage::Confirm,
+        3 => MagicSortPage::Source,
+        4 => MagicSortPage::Destination,
+        _ => return None,
+    };
+    MagicCategory::ALL
+        .into_iter()
+        .find(|category| category.page().0 == page.0 & 255)
+        .map(|category| (category, kind))
+}
+fn sort_page(category: MagicCategory, kind: MagicSortPage) -> MenuPageId {
+    let prefix = match kind {
+        MagicSortPage::Options => 1,
+        MagicSortPage::Confirm => 2,
+        MagicSortPage::Source => 3,
+        MagicSortPage::Destination => 4,
+    };
+    MenuPageId((prefix << 8) | category.page().0)
+}
+#[derive(Message, Clone, Copy)]
+pub(super) struct MagicSortNavigation {
+    pub origin: kuluu_render::hud::menu_navigation::MenuProjectionKey,
+    pub category: MagicCategory,
+    pub destination: kuluu_render::hud::menu_navigation::MenuProjectionKey,
+    pub pop: usize,
+    pub push: Option<MenuPageId>,
+    pub cursor: usize,
+    pub sync_list: bool,
+    pub list_cursor: usize,
+}
+#[derive(Resource, Default)]
+struct AbilityState {
+    context: Option<CatalogueContext>,
+    order: std::collections::BTreeMap<MenuPageId, Vec<u16>>,
+}
+impl Plugin for MagicMenuPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<MenuProviders>()
+            .init_resource::<CatalogueModels>()
+            .init_resource::<MagicState>()
+            .init_resource::<CatalogueCategoryMemory>()
+            .add_message::<ProviderMenuAction>()
+            .add_message::<CatalogueSortRequested>()
+            .add_message::<MagicSortNavigation>();
+        app.world_mut()
+            .resource_mut::<MenuProviders>()
+            .register(MenuRoute::Magic, MAGIC)
+            .expect("Magic requires one route owner");
+        app.add_systems(
+            Update,
+            publish_magic
+                .in_set(MenuNavigationSet::Providers)
+                .run_if(in_state(AppPhase::InGame)),
+        )
+        .add_systems(
+            Update,
+            (magic_sort_actions, magic_actions)
+                .chain()
+                .in_set(NativeProviderMenuSet::Effects)
+                .run_if(in_state(AppPhase::InGame)),
+        )
+        .configure_sets(
+            Update,
+            MagicSortNavigationSet
+                .after(NativeProviderMenuSet::Effects)
+                .before(NativeProviderMenuSet::Settle),
+        )
+        .add_systems(
+            Update,
+            (
+                super::provider_menu::apply_magic_sort_navigation,
+                publish_magic,
+            )
+                .chain()
+                .in_set(MagicSortNavigationSet)
+                .run_if(in_state(AppPhase::InGame)),
+        )
+        .add_systems(OnExit(AppPhase::InGame), clear_magic);
+    }
+}
+impl Plugin for AbilityMenuPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<MenuProviders>()
+            .init_resource::<CatalogueModels>()
+            .init_resource::<AbilityState>()
+            .init_resource::<CatalogueCategoryMemory>()
+            .add_message::<ProviderMenuAction>();
+        app.world_mut()
+            .resource_mut::<MenuProviders>()
+            .register(MenuRoute::Abilities, ABILITIES)
+            .expect("Abilities requires one route owner");
+        app.add_systems(
+            Update,
+            publish_abilities
+                .in_set(MenuNavigationSet::Providers)
+                .run_if(in_state(AppPhase::InGame)),
+        )
+        .add_systems(
+            Update,
+            (ability_actions, publish_abilities)
+                .chain()
+                .in_set(NativeProviderMenuSet::Effects)
+                .run_if(in_state(AppPhase::InGame)),
+        )
+        .add_systems(OnExit(AppPhase::InGame), clear_abilities);
+    }
+}
+fn clear_magic(
+    mut providers: ResMut<MenuProviders>,
+    mut models: ResMut<CatalogueModels>,
+    mut state: ResMut<MagicState>,
+    mut memory: ResMut<CatalogueCategoryMemory>,
+) {
+    memory.focus = None;
+    memory.clear_magic();
+    providers.clear_route(MenuRoute::Magic);
+    models.magic.clear();
+    *state = MagicState::default();
+}
+fn clear_abilities(
+    mut providers: ResMut<MenuProviders>,
+    mut models: ResMut<CatalogueModels>,
+    mut state: ResMut<AbilityState>,
+    mut memory: ResMut<CatalogueCategoryMemory>,
+) {
+    providers.clear_route(MenuRoute::Abilities);
+    models.abilities.clear();
+    *state = AbilityState::default();
+    memory.clear_abilities();
+}
+fn current_context(
+    snapshot: &SceneSnapshot,
+    content_generation: u64,
+    text_generation: u64,
+    art: Option<CatalogueArtIdentity>,
+) -> Option<CatalogueContext> {
+    let art = art?;
+    (snapshot.stage == Stage::InZone)
+        .then_some(snapshot.self_char_id.filter(|id| *id != 0)?)
+        .map(|self_id| CatalogueContext {
+            self_id,
+            zone_generation: snapshot.zone_generation,
+            content_generation,
+            text_generation,
+            art,
+        })
+}
+fn magic_help(category: MagicCategory) -> CatalogueCategoryHelp {
+    match category {
+        MagicCategory::White => CatalogueCategoryHelp::WhiteMagic,
+        MagicCategory::Black => CatalogueCategoryHelp::BlackMagic,
+        MagicCategory::Songs => CatalogueCategoryHelp::Songs,
+        MagicCategory::Ninjutsu => CatalogueCategoryHelp::Ninjutsu,
+        MagicCategory::Summoning => CatalogueCategoryHelp::Summoning,
+        MagicCategory::Blue => CatalogueCategoryHelp::BlueMagic,
+        MagicCategory::Geomancy => CatalogueCategoryHelp::Geomancy,
+        MagicCategory::Trust => CatalogueCategoryHelp::Trust,
+    }
+}
+fn ability_help(category: AbilityCategory) -> CatalogueCategoryHelp {
+    match category {
+        AbilityCategory::Traits => CatalogueCategoryHelp::JobTraits,
+        AbilityCategory::Job => CatalogueCategoryHelp::JobAbilities,
+        AbilityCategory::Weapon => CatalogueCategoryHelp::WeaponSkills,
+        AbilityCategory::Ranged => CatalogueCategoryHelp::RangedAttack,
+        AbilityCategory::Mount => CatalogueCategoryHelp::Mount,
+        AbilityCategory::Pet => CatalogueCategoryHelp::PetCommand,
+    }
+}
+fn presentation_ready(
+    route: MenuRoute,
+    presenter: Option<&CataloguePresentationAvailable>,
+    cursor: Option<&CatalogueCursorReady>,
+    anchor: Option<&CatalogueChatAnchor>,
+    input: bool,
+) -> bool {
+    input
+        && presenter.is_some_and(|p| match route {
+            MenuRoute::Magic => p.magic,
+            MenuRoute::Abilities => p.abilities,
+            _ => false,
+        })
+        && cursor.is_some_and(|c| c.0)
+        && anchor.is_some_and(|a| a.geometry.is_some())
+}
+fn publish_page(
+    providers: &mut MenuProviders,
+    route: MenuRoute,
+    owner: MenuProviderId,
+    page: MenuPageId,
+    title: &str,
+    rows: Vec<MenuProviderRow>,
+) {
+    providers
+        .publish_presented(
+            route,
+            owner,
+            page,
+            MenuPageContent {
+                title: title.into(),
+                rows,
+                vertical: MenuVerticalPolicy::Wrap,
+                presentation: MenuPresentation {
+                    surface: MenuSurface::FeatureOwned,
+                    ..default()
+                },
+            },
+        )
+        .expect("one catalogue owner and unique row identities");
+}
+fn row(
+    id: u64,
+    label: impl Into<String>,
+    help: impl Into<String>,
+    action: MenuRowAction,
+) -> MenuProviderRow {
+    MenuProviderRow {
+        id: MenuRowId(id),
+        label: label.into(),
+        help: help.into(),
+        enabled: true,
+        action,
+    }
+}
+fn selected_cursor(mode: Option<&InputMode>, route: MenuRoute, page: MenuPageId) -> usize {
+    let Some(InputMode::Menu(stack)) = mode else {
+        return 0;
+    };
+    stack
+        .current()
+        .filter(|level| level.kind == MenuKind::Provided { route, page })
+        .map_or(0, |level| level.cursor)
+}
+fn self_mp(snapshot: &SceneSnapshot) -> Option<u32> {
+    snapshot
+        .self_vitals_ready
+        .then(|| {
+            snapshot
+                .party
+                .iter()
+                .find(|m| Some(m.id) == snapshot.self_char_id)
+                .map(|m| m.mp)
+        })
+        .flatten()
+}
+
+/// Unsupported overflow remains unknown; no u16 clamping policy is inferred.
+pub(super) fn current_cost(
+    base: u16,
+    category: u8,
+    flags: u8,
+    effects: &[Option<u16>; 32],
+) -> Option<u16> {
+    let has = |id| effects.contains(&Some(id));
+    if has(47) || has(229) {
+        return Some(0);
+    }
+    let percent = |v: u32, p: u32| v.checked_mul(p).map(|v| v.div_ceil(100));
+    let base = u32::from(base);
+    let value = match category {
+        1 | 2 => {
+            let (primary, other, double, half, mask) = if category == 1 {
+                ([358, 401], [359, 402], 366, 360, 1)
+            } else {
+                ([359, 402], [358, 401], 367, 361, 2)
+            };
+            if primary.into_iter().any(has) {
+                let doubled = has(double) && flags & mask != 0;
+                let value = if doubled { base.checked_mul(2)? } else { base };
+                if has(half) {
+                    percent(value, 50)?
+                } else if !doubled {
+                    percent(value, 90)?
+                } else {
+                    value
+                }
+            } else if has(377) {
+                percent(base, 90)?
+            } else if other.into_iter().any(has) {
+                percent(base, 120)?
+            } else {
+                base
+            }
+        }
+        99 if has(583) => percent(base, 150)?,
+        _ => base,
+    };
+    u16::try_from(value).ok()
+}
+fn spell_next(snapshot: &SceneSnapshot, id: u16) -> Option<u16> {
+    let recasts = snapshot.spell_recasts.as_ref()?;
+    if snapshot.stage != Stage::InZone
+        || snapshot.self_char_id != Some(recasts.actor_id)
+        || snapshot.zone_id != Some(recasts.zone_id)
+    {
+        return None;
+    }
+    recasts.state(id).next_seconds()
+}
+
+fn spell_cost(snapshot: &SceneSnapshot, catalog: &OriginalSpellCatalog, id: u16) -> Option<u16> {
+    let entry = catalog.entry(SpellId(id)).ok()?;
+    current_cost(
+        entry.base_mp_cost,
+        entry.category as u8,
+        entry.cost_restriction_flags,
+        snapshot.received_self_status_effects.as_ref()?,
+    )
+}
+fn reconcile_order(order: &mut Vec<u16>, ids: &[u16]) {
+    order.retain(|id| ids.contains(id));
+    for id in ids {
+        if !order.contains(id) {
+            order.push(*id);
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn publish_magic(
+    scene: Option<Res<SceneState>>,
+    catalog: Option<Res<OriginalSpellCatalog>>,
+    catalogue_text: Option<Res<OriginalCatalogueText>>,
+    presenter: Option<Res<CataloguePresentationAvailable>>,
+    cursor: Option<Res<CatalogueCursorReady>>,
+    anchor: Option<Res<CatalogueChatAnchor>>,
+    input: Option<Res<ProviderMenuInputAvailable>>,
+    mode: Option<Res<InputMode>>,
+    bindings: Option<Res<Bindings>>,
+    mut providers: ResMut<MenuProviders>,
+    mut models: ResMut<CatalogueModels>,
+    mut state: ResMut<MagicState>,
+    mut memory: ResMut<CatalogueCategoryMemory>,
+    art: CatalogueArtAccess,
+) {
+    if providers.owner(MenuRoute::Magic).is_none() {
+        providers
+            .register(MenuRoute::Magic, MAGIC)
+            .expect("Magic owner handback");
+    }
+    // Known filtered mode retains legacy routing independently of ordinary catalogue providers.
+    let filtered = scene.as_ref().is_some_and(|scene| {
+        let snapshot = &scene.snapshot;
+        snapshot.stage == Stage::InZone
+            && snapshot.self_char_id.is_some_and(|id| id != 0)
+            && (snapshot
+                .received_self_login_form
+                .is_some_and(|word| word != 0)
+                || snapshot.received_clistatus_main_job == Some(23))
+    });
+    if filtered {
+        providers
+            .unregister(MenuRoute::Magic, MAGIC)
+            .expect("Magic explicit legacy handback");
+        models.magic.clear();
+        memory.clear_magic();
+        state.sort = MagicSortState::default();
+        *state = MagicState::default();
+        return;
+    }
+    let qualified = scene
+        .as_ref()
+        .zip(catalog.as_ref())
+        .zip(catalogue_text.as_ref())
+        .and_then(|((scene, catalog), catalogue_text)| {
+            current_context(
+                &scene.snapshot,
+                catalog.generation(),
+                catalogue_text.generation(),
+                art.identity(),
+            )
+            .map(|context| (scene, catalog, catalogue_text, context))
+        });
+    let Some((scene, catalog, catalogue_text, context)) = qualified else {
+        providers.clear_route(MenuRoute::Magic);
+        models.magic.clear();
+        memory.clear_magic();
+        state.sort = MagicSortState::default();
+        *state = MagicState::default();
+        return;
+    };
+    let snapshot = &scene.snapshot;
+    if state.context != Some(context) {
+        providers.clear_route(MenuRoute::Magic);
+        memory.clear_magic();
+        state.sort = MagicSortState::default();
+        state.context = Some(context);
+        state.order.clear();
+    }
+    let literals = MagicCategory::ALL
+        .into_iter()
+        .map(|category| catalogue_text.help(magic_help(category)))
+        .collect::<Result<Vec<_>, _>>();
+    let (Ok(hints), Ok(title)) = (
+        literals,
+        catalogue_text.header(CatalogueHeaderLiteral::MagicList),
+    ) else {
+        providers.clear_route(MenuRoute::Magic);
+        models.magic.clear();
+        memory.clear_magic();
+        state.sort = MagicSortState::default();
+        return;
+    };
+    if snapshot.received_self_login_form != Some(0)
+        || snapshot.received_clistatus_main_job.is_none()
+        || !snapshot.spells_known_received
+        || catalog.catalog().is_err()
+        || !art.page_ready(
+            MenuRoute::Magic,
+            &CataloguePage::new(CataloguePhase::Categories),
+            &[],
+        )
+        || !presentation_ready(
+            MenuRoute::Magic,
+            presenter.as_deref(),
+            cursor.as_deref(),
+            anchor.as_deref(),
+            input.is_some(),
+        )
+    {
+        providers.clear_route(MenuRoute::Magic);
+        models.magic.clear();
+        memory.clear_magic();
+        state.sort = MagicSortState::default();
+        return;
+    }
+    reconcile_order(&mut state.order, &snapshot.spells_known);
+    if active_magic_category(mode.as_deref()).is_none() {
+        state.sort.picked = None;
+        state.sort.previous_browse = false;
+    }
+    let mut pages = Vec::new();
+    for category in MagicCategory::ALL {
+        let mut rows = Vec::new();
+        let mut dim = Vec::new();
+        let mut icons = std::collections::BTreeMap::new();
+        for &id in &state.order {
+            let Ok(entry) = catalog.entry(SpellId(id)) else {
+                providers.clear_route(MenuRoute::Magic);
+                models.magic.clear();
+                memory.clear_magic();
+                state.sort = MagicSortState::default();
+                return;
+            };
+            if entry.category as u8 != category.discriminator() {
+                continue;
+            }
+            let Some(selectors) = catalog
+                .catalog()
+                .ok()
+                .and_then(|catalog| catalog.metadata(SpellId(id)).ok())
+                .map(|metadata| metadata.icon_selectors())
+            else {
+                providers.clear_route(MenuRoute::Magic);
+                models.magic.clear();
+                memory.clear_magic();
+                state.sort = MagicSortState::default();
+                return;
+            };
+            icons.insert(MenuRowId(u64::from(id)), selectors);
+            let cost = spell_cost(snapshot, catalog, id);
+            dim.push(
+                cost.zip(self_mp(snapshot))
+                    .is_some_and(|(cost, mp)| mp < u32::from(cost))
+                    || spell_next(snapshot, id).is_some_and(|v| v > 0),
+            );
+            rows.push(row(
+                u64::from(id),
+                entry.name,
+                entry.help,
+                MenuRowAction::Domain(MenuActionId(u64::from(id))),
+            ));
+        }
+        let list_cursor = magic_list_cursor(mode.as_deref(), category);
+        let selected = rows.get(list_cursor);
+        let active = active_magic_category(mode.as_deref()) == Some(category);
+        let browse = matches!(mode.as_deref(), Some(InputMode::Menu(stack)) if stack.current().is_some_and(|level| level.kind == MenuKind::Provided { route: MenuRoute::Magic, page: category.page() }));
+        if active {
+            let marker = (category.page(), list_cursor);
+            if state.sort.cost_cursor != Some(marker) || (browse && !state.sort.previous_browse) {
+                state.sort.cost = selected
+                    .and_then(|row| spell_cost(snapshot, catalog, row.id.0 as u16))
+                    .or_else(|| rows.is_empty().then_some(0));
+                state.sort.cost_cursor = Some(marker);
+            }
+            state.sort.previous_browse = browse;
+        }
+        let counter = CatalogueCounter::Magic {
+            cost: if active {
+                state.sort.cost
+            } else {
+                selected
+                    .and_then(|row| spell_cost(snapshot, catalog, row.id.0 as u16))
+                    .or_else(|| rows.is_empty().then_some(0))
+            },
+            next: selected
+                .and_then(|row| spell_next(snapshot, row.id.0 as u16))
+                .or_else(|| rows.is_empty().then_some(0)),
+        };
+        pages.push((
+            category.page(),
+            rows,
+            CataloguePage {
+                phase: CataloguePhase::Browse,
+                sort: None,
+                manual_picked: None,
+                sort_hint: bindings
+                    .as_deref()
+                    .and_then(|bindings| bindings.key_label(Action::SelectActiveWindow))
+                    .map(|label| format!("{label}:Sort")),
+                authored_options: bindings.as_deref().is_some_and(qualified_sort_binding),
+                empty: "No spells learned.".into(),
+                dim,
+                icons: Some(icons),
+                options: CatalogueOptions::AutoManual,
+                counters: vec![counter],
+                retain_categories: false,
+            },
+        ));
+    }
+    pages.retain(|(page, rows, model)| {
+        if art.page_ready(MenuRoute::Magic, model, rows) {
+            true
+        } else {
+            providers.clear_page(MenuRoute::Magic, *page);
+            models.magic.remove(page);
+            false
+        }
+    });
+    memory.magic.retain(|page, row| {
+        pages.iter().any(|(candidate, rows, _)| {
+            candidate == page && rows.iter().any(|entry| entry.id == *row)
+        })
+    });
+    publish_page(
+        &mut providers,
+        MenuRoute::Magic,
+        MAGIC,
+        MenuPageId::ROOT,
+        title,
+        MagicCategory::ALL
+            .into_iter()
+            .enumerate()
+            .map(|(index, c)| {
+                let mut entry = row(
+                    u64::from(c.discriminator()),
+                    c.label(),
+                    hints[index],
+                    MenuRowAction::OpenPage(c.page()),
+                );
+                entry.enabled = pages.iter().any(|(page, _, _)| *page == c.page());
+                entry
+            })
+            .collect(),
+    );
+    models.magic.insert(
+        MenuPageId::ROOT,
+        CataloguePage::new(CataloguePhase::Categories),
+    );
+    for (page, rows, model) in pages {
+        publish_page(&mut providers, MenuRoute::Magic, MAGIC, page, title, rows);
+        models.magic.insert(page, model);
+    }
+    publish_magic_sort_pages(
+        &mut providers,
+        &mut models,
+        &mut state,
+        mode.as_deref(),
+        &art,
+    );
+    state.sort.suppress_actions = false;
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct CommandRowNamespaces {
+    text: CommandOrdinal,
+    metadata: CatalogueCommandMetadataId,
+}
+fn command_row_namespaces(category: AbilityCategory, raw: u16) -> Option<CommandRowNamespaces> {
+    let full = match category {
+        AbilityCategory::Weapon if raw < 512 => raw,
+        AbilityCategory::Job if raw < 512 => 512 + raw,
+        AbilityCategory::Pet if raw < 512 => 1024 + raw,
+        AbilityCategory::Traits if raw < 256 => 1536 + raw,
+        _ => return None,
+    };
+    Some(CommandRowNamespaces {
+        text: CommandOrdinal(full),
+        metadata: CatalogueCommandMetadataId(full),
+    })
+}
+
+fn qualified_sort_binding(bindings: &Bindings) -> bool {
+    bindings.matches_keycode(Action::SelectActiveWindow, KeyCode::NumpadAdd)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn publish_abilities(
+    scene: Option<Res<SceneState>>,
+    text: Option<Res<OriginalCommandText>>,
+    catalogue_text: Option<Res<OriginalCatalogueText>>,
+    presenter: Option<Res<CataloguePresentationAvailable>>,
+    cursor: Option<Res<CatalogueCursorReady>>,
+    anchor: Option<Res<CatalogueChatAnchor>>,
+    input: Option<Res<ProviderMenuInputAvailable>>,
+    mode: Option<Res<InputMode>>,
+    mut providers: ResMut<MenuProviders>,
+    mut models: ResMut<CatalogueModels>,
+    mut state: ResMut<AbilityState>,
+    mut memory: ResMut<CatalogueCategoryMemory>,
+    art: CatalogueArtAccess,
+    bindings: Option<Res<Bindings>>,
+) {
+    let qualified = scene
+        .as_ref()
+        .zip(text.as_ref())
+        .zip(catalogue_text.as_ref())
+        .and_then(|((scene, text), catalogue_text)| {
+            current_context(
+                &scene.snapshot,
+                text.generation(),
+                catalogue_text.generation(),
+                art.identity(),
+            )
+            .map(|context| (scene, text, catalogue_text, context))
+        });
+    let Some((scene, text, catalogue_text, context)) = qualified else {
+        providers.clear_route(MenuRoute::Abilities);
+        models.abilities.clear();
+        *state = AbilityState::default();
+        memory.clear_abilities();
+        return;
+    };
+    if state.context != Some(context) {
+        providers.clear_route(MenuRoute::Abilities);
+        state.context = Some(context);
+        state.order.clear();
+        memory.clear_abilities();
+    }
+    let literals = AbilityCategory::ALL
+        .into_iter()
+        .map(|category| catalogue_text.help(ability_help(category)))
+        .collect::<Result<Vec<_>, _>>();
+    let (Ok(hints), Ok(title)) = (
+        literals,
+        catalogue_text.header(CatalogueHeaderLiteral::Abilities),
+    ) else {
+        providers.clear_route(MenuRoute::Abilities);
+        models.abilities.clear();
+        return;
+    };
+    let snapshot = &scene.snapshot;
+    if !snapshot.command_data_received
+        || snapshot.job_traits_known.is_none()
+        || snapshot.mounts_known.is_none()
+        || text.table().is_err()
+        || !art.page_ready(
+            MenuRoute::Abilities,
+            &CataloguePage::new(CataloguePhase::Categories),
+            &[],
+        )
+        || !presentation_ready(
+            MenuRoute::Abilities,
+            presenter.as_deref(),
+            cursor.as_deref(),
+            anchor.as_deref(),
+            input.is_some(),
+        )
+    {
+        providers.clear_route(MenuRoute::Abilities);
+        models.abilities.clear();
+        return;
+    }
+    let now = kuluu_snapshot::recast_now_unix();
+    let mut pages = Vec::new();
+    for category in AbilityCategory::ALL {
+        if category == AbilityCategory::Ranged {
+            continue;
+        }
+        let mut rows = Vec::new();
+        let mut icons = std::collections::BTreeMap::new();
+        let mut complete = true;
+        let ids: &[u16] = match category {
+            AbilityCategory::Traits => snapshot
+                .job_traits_known
+                .as_deref()
+                .expect("received traits"),
+            AbilityCategory::Job => &snapshot.job_abilities_known,
+            AbilityCategory::Weapon => &snapshot.weaponskills_known,
+            AbilityCategory::Pet => &snapshot.pet_abilities_known,
+            _ => &[],
+        };
+        let retained = state.order.entry(category.page()).or_default();
+        reconcile_order(retained, ids);
+        let ids = retained.clone();
+        for id in ids {
+            let Some(namespaces) = command_row_namespaces(category, id) else {
+                complete = false;
+                break;
+            };
+            let Ok(entry) = text.entry(namespaces.text) else {
+                complete = false;
+                break;
+            };
+            let Some(selectors) = art.command_selectors(namespaces.metadata) else {
+                complete = false;
+                break;
+            };
+            let ordinal = namespaces.text.0;
+            icons.insert(MenuRowId(u64::from(ordinal)), selectors);
+            rows.push(row(
+                u64::from(ordinal),
+                entry.name,
+                entry.help,
+                MenuRowAction::Domain(MenuActionId(u64::from(id))),
+            ));
+        }
+        if !complete {
+            providers.clear_page(MenuRoute::Abilities, category.page());
+            models.abilities.remove(&category.page());
+            continue;
+        }
+        // Positive Mount text and activation remain a separately qualified adapter boundary.
+        if category == AbilityCategory::Mount
+            && snapshot
+                .mounts_known
+                .as_ref()
+                .is_some_and(|ids| !ids.is_empty())
+        {
+            providers.clear_page(MenuRoute::Abilities, category.page());
+            models.abilities.remove(&category.page());
+            continue;
+        }
+        let empty = if category == AbilityCategory::Mount {
+            "No mounts available."
+        } else {
+            "No abilities available."
+        };
+        let options = match category {
+            AbilityCategory::Job | AbilityCategory::Weapon | AbilityCategory::Mount => {
+                CatalogueOptions::Manual
+            }
+            _ => CatalogueOptions::None,
+        };
+        let counters = match category {
+            AbilityCategory::Traits => vec![],
+            AbilityCategory::Weapon => snapshot
+                .party
+                .iter()
+                .find(|m| Some(m.id) == snapshot.self_char_id)
+                .filter(|_| snapshot.self_vitals_ready)
+                .map(|m| vec![CatalogueCounter::Tp(m.tp)])
+                .unwrap_or_default(),
+            _ => {
+                let selected = rows.get(selected_cursor(
+                    mode.as_deref(),
+                    MenuRoute::Abilities,
+                    category.page(),
+                ));
+                let remaining = selected
+                    .and_then(|r| match r.action {
+                        MenuRowAction::Domain(id) => {
+                            Some(kuluu_render::hud::menu::DynamicMenuAction::JobAbility {
+                                ability_id: id.0 as u16,
+                            })
+                        }
+                        _ => None,
+                    })
+                    .and_then(|a| {
+                        kuluu_render::hud::menu::action_recast_remaining(
+                            &snapshot.ability_recasts,
+                            &a,
+                            now,
+                        )
+                    })
+                    .unwrap_or(0);
+                vec![CatalogueCounter::Next(remaining)]
+            }
+        };
+        let dim = rows.iter().map(|row| {
+            matches!(category, AbilityCategory::Job | AbilityCategory::Pet)
+                && matches!(row.action, MenuRowAction::Domain(id) if kuluu_render::hud::menu::action_recast_remaining(&snapshot.ability_recasts, &kuluu_render::hud::menu::DynamicMenuAction::JobAbility { ability_id: id.0 as u16 }, now).is_some())
+        }).collect();
+        pages.push((
+            category.page(),
+            rows,
+            CataloguePage {
+                phase: CataloguePhase::Browse,
+                sort: None,
+                manual_picked: None,
+                sort_hint: bindings
+                    .as_deref()
+                    .and_then(|bindings| bindings.key_label(Action::SelectActiveWindow))
+                    .map(|label| format!("{label}:Sort")),
+                authored_options: bindings.as_deref().is_some_and(qualified_sort_binding),
+                empty: empty.into(),
+                dim,
+                icons: Some(icons),
+                options,
+                counters,
+                retain_categories: category == AbilityCategory::Traits,
+            },
+        ));
+    }
+    pages.retain(|(page, rows, model)| {
+        if art.page_ready(MenuRoute::Abilities, model, rows) {
+            true
+        } else {
+            providers.clear_page(MenuRoute::Abilities, *page);
+            models.abilities.remove(page);
+            false
+        }
+    });
+    let root = AbilityCategory::ALL
+        .into_iter()
+        .enumerate()
+        .map(|(index, c)| {
+            let mut entry = row(
+                c as u64,
+                c.label(),
+                hints[index],
+                if c == AbilityCategory::Ranged {
+                    MenuRowAction::Domain(MenuActionId(RANGED))
+                } else {
+                    MenuRowAction::OpenPage(c.page())
+                },
+            );
+            entry.enabled =
+                c == AbilityCategory::Ranged || pages.iter().any(|(page, _, _)| *page == c.page());
+            entry
+        })
+        .collect();
+    publish_page(
+        &mut providers,
+        MenuRoute::Abilities,
+        ABILITIES,
+        MenuPageId::ROOT,
+        title,
+        root,
+    );
+    models.abilities.insert(
+        MenuPageId::ROOT,
+        CataloguePage::new(CataloguePhase::Categories),
+    );
+    for (page, rows, model) in pages {
+        publish_page(
+            &mut providers,
+            MenuRoute::Abilities,
+            ABILITIES,
+            page,
+            title,
+            rows,
+        );
+        models.abilities.insert(page, model);
+    }
+}
+
+fn active_action(
+    providers: &MenuProviders,
+    mode: &InputMode,
+    selection: MenuRowSelection,
+    action: MenuActionId,
+) -> bool {
+    matches!(mode,InputMode::Menu(stack) if stack.current().is_some_and(|level|level.kind==MenuKind::Provided{route:selection.projection.route,page:selection.projection.page}))
+        && providers
+            .resolve(selection)
+            .is_ok_and(|row| row.action == MenuRowAction::Domain(action))
+}
+fn open_action(
+    mode: &InputMode,
+    selection: MenuRowSelection,
+    action: kuluu_render::hud::menu::DynamicMenuAction,
+    target: Option<u32>,
+    scene: &mut SceneState,
+) -> Option<InputMode> {
+    let sub = sub_target_action_for(action)?;
+    let mut next = open_sub_target(sub, target, scene, mode.clone())?;
+    if let (InputMode::SubTarget(state), InputMode::Menu(stack)) = (&mut next, mode) {
+        let mut confirm = stack.clone();
+        confirm.pop();
+        state.provider_origin = Some(kuluu_render::input_mode::ProviderTargetOrigin {
+            selection,
+            self_id: scene.snapshot.self_char_id?,
+            zone_generation: scene.snapshot.zone_generation,
+            confirm_to: (selection.projection.route == MenuRoute::Magic).then_some(confirm),
+        });
+    }
+    Some(next)
+}
+fn active_magic_category(mode: Option<&InputMode>) -> Option<MagicCategory> {
+    let InputMode::Menu(stack) = mode? else {
+        return None;
+    };
+    let MenuKind::Provided {
+        route: MenuRoute::Magic,
+        page,
+    } = stack.current()?.kind
+    else {
+        return None;
+    };
+    magic_sort_page(page)
+        .map(|(category, _)| category)
+        .or_else(|| {
+            MagicCategory::ALL
+                .into_iter()
+                .find(|category| category.page() == page)
+        })
+}
+pub(super) fn magic_focus_page(page: MenuPageId) -> Option<MenuPageId> {
+    match magic_sort_page(page) {
+        Some((category, MagicSortPage::Source | MagicSortPage::Destination)) => {
+            Some(category.page())
+        }
+        Some(_) => None,
+        None => MagicCategory::ALL
+            .into_iter()
+            .find(|category| category.page() == page)
+            .map(|category| category.page()),
+    }
+}
+fn magic_list_cursor(mode: Option<&InputMode>, category: MagicCategory) -> usize {
+    let Some(InputMode::Menu(stack)) = mode else {
+        return 0;
+    };
+    stack.levels.iter().rev().find(|level| matches!(level.kind, MenuKind::Provided { route: MenuRoute::Magic, page } if magic_focus_page(page) == Some(category.page()))).map_or(0, |level| level.cursor)
+}
+fn publish_magic_sort_pages(
+    providers: &mut MenuProviders,
+    models: &mut CatalogueModels,
+    state: &mut MagicState,
+    mode: Option<&InputMode>,
+    art: &CatalogueArtAccess,
+) {
+    for category in MagicCategory::ALL {
+        let Some(base) = providers
+            .projection(MenuRoute::Magic, category.page())
+            .cloned()
+        else {
+            for kind in [
+                MagicSortPage::Options,
+                MagicSortPage::Confirm,
+                MagicSortPage::Source,
+                MagicSortPage::Destination,
+            ] {
+                let page = sort_page(category, kind);
+                providers.clear_page(MenuRoute::Magic, page);
+                models.magic.remove(&page);
+            }
+            continue;
+        };
+        let Some(model) = models.magic.get(&category.page()).cloned() else {
+            continue;
+        };
+        let list_cursor = magic_list_cursor(mode, category);
+        for kind in [
+            MagicSortPage::Options,
+            MagicSortPage::Confirm,
+            MagicSortPage::Source,
+            MagicSortPage::Destination,
+        ] {
+            let page = sort_page(category, kind);
+            let cursor = selected_cursor(mode, MenuRoute::Magic, page);
+            let (title, rows) = match kind {
+                MagicSortPage::Options => {
+                    if matches!(mode, Some(InputMode::Menu(stack)) if stack.current().is_some_and(|level| level.kind == MenuKind::Provided {route:MenuRoute::Magic,page}))
+                    {
+                        state.sort.option = cursor.min(1);
+                    }
+                    (
+                        if cursor == 0 {
+                            "Auto-sort"
+                        } else {
+                            "Manual Sort"
+                        },
+                        vec![
+                            row(
+                                1,
+                                "Auto",
+                                "Automatically rearrange spells and songs by type.",
+                                MenuRowAction::Domain(MenuActionId(0)),
+                            ),
+                            row(
+                                2,
+                                "Manual",
+                                "Manually rearrange items.",
+                                MenuRowAction::Domain(MenuActionId(1)),
+                            ),
+                        ],
+                    )
+                }
+                MagicSortPage::Confirm => (
+                    "",
+                    vec![
+                        row(
+                            1,
+                            "Yes",
+                            "Sort list?",
+                            MenuRowAction::Domain(MenuActionId(0)),
+                        ),
+                        row(
+                            2,
+                            "No",
+                            "Sort list?",
+                            MenuRowAction::Domain(MenuActionId(1)),
+                        ),
+                    ],
+                ),
+                MagicSortPage::Source | MagicSortPage::Destination => {
+                    let hint = if kind == MagicSortPage::Source {
+                        "Select a spell or song to move."
+                    } else {
+                        "Select a spell or song to switch places with."
+                    };
+                    let mut rows = base.rows.clone();
+                    for entry in &mut rows {
+                        entry.help = hint.into();
+                    }
+                    ("Magic List", rows)
+                }
+            };
+            let mut model = model.clone();
+            model.phase = match kind {
+                MagicSortPage::Options => CataloguePhase::SortOptions,
+                MagicSortPage::Confirm => CataloguePhase::SortConfirmation,
+                MagicSortPage::Source => CataloguePhase::ManualSource,
+                MagicSortPage::Destination => CataloguePhase::ManualDestination,
+            };
+            model.manual_picked = if kind == MagicSortPage::Destination {
+                state.sort.picked.map(|id| MenuRowId(u64::from(id)))
+            } else {
+                None
+            };
+            if matches!(kind, MagicSortPage::Options | MagicSortPage::Confirm) {
+                model.sort = Some(CatalogueSortView {
+                    list_rows: base.rows.clone(),
+                    list_cursor,
+                    controls: rows.clone(),
+                    control_cursor: cursor,
+                    confirmation: kind == MagicSortPage::Confirm,
+                });
+            }
+            if !art.page_ready(MenuRoute::Magic, &model, &rows) {
+                providers.clear_page(MenuRoute::Magic, page);
+                models.magic.remove(&page);
+                continue;
+            }
+            publish_page(providers, MenuRoute::Magic, MAGIC, page, title, rows);
+            models.magic.insert(page, model);
+        }
+    }
+}
+fn insert_magic_category(
+    order: &mut [u16],
+    category: &[u16],
+    picked: u16,
+    destination: u16,
+) -> bool {
+    let positions: Vec<_> = order
+        .iter()
+        .enumerate()
+        .filter_map(|(index, id)| category.contains(id).then_some(index))
+        .collect();
+    let mut rows: Vec<_> = positions.iter().map(|&index| order[index]).collect();
+    let (Some(from), Some(to)) = (
+        rows.iter().position(|id| *id == picked),
+        rows.iter().position(|id| *id == destination),
+    ) else {
+        return false;
+    };
+    let picked = rows.remove(from);
+    rows.insert(to, picked);
+    for (index, id) in positions.into_iter().zip(rows) {
+        order[index] = id;
+    }
+    true
+}
+// Colliding or unresolved ranks leave the native order unchanged; their original policy is unqualified.
+fn auto_magic_category(order: &mut [u16], ranks: &[(u16, u16)]) -> bool {
+    let mut sorted = ranks.to_vec();
+    sorted.sort_by_key(|(_, rank)| *rank);
+    if sorted.windows(2).any(|pair| pair[0].1 == pair[1].1) {
+        return false;
+    }
+    let positions: Vec<_> = order
+        .iter()
+        .enumerate()
+        .filter_map(|(index, id)| ranks.iter().any(|(known, _)| known == id).then_some(index))
+        .collect();
+    if positions.len() != sorted.len() {
+        return false;
+    }
+    for (index, (id, _)) in positions.into_iter().zip(sorted) {
+        order[index] = id;
+    }
+    true
+}
+fn sort_destination(
+    providers: &MenuProviders,
+    stack: &MenuStack,
+    pop: usize,
+    push: Option<MenuPageId>,
+) -> Option<kuluu_render::hud::menu_navigation::MenuProjectionKey> {
+    let retained = stack
+        .levels
+        .len()
+        .checked_sub(pop)
+        .filter(|count| *count > 0)?;
+    let kind = push.map_or(stack.levels[retained - 1].kind, |page| MenuKind::Provided {
+        route: MenuRoute::Magic,
+        page,
+    });
+    let MenuKind::Provided {
+        route: MenuRoute::Magic,
+        page,
+    } = kind
+    else {
+        return None;
+    };
+    Some(providers.projection(MenuRoute::Magic, page)?.key)
+}
+#[allow(clippy::too_many_arguments)]
+fn magic_sort_actions(
+    mut starts: MessageReader<CatalogueSortRequested>,
+    mut actions: MessageReader<ProviderMenuAction>,
+    providers: Res<MenuProviders>,
+    mut state: ResMut<MagicState>,
+    scene: Option<Res<SceneState>>,
+    catalog: Option<Res<OriginalSpellCatalog>>,
+    text: Option<Res<OriginalCatalogueText>>,
+    mode: Option<Res<InputMode>>,
+    mut navigation: MessageWriter<MagicSortNavigation>,
+    art: CatalogueArtAccess,
+) {
+    let starts: Vec<_> = starts.read().copied().collect();
+    let actions: Vec<_> = actions.read().copied().collect();
+    let (Some(scene), Some(catalog), Some(text), Some(InputMode::Menu(stack))) = (
+        scene.as_deref(),
+        catalog.as_deref(),
+        text.as_deref(),
+        mode.as_deref(),
+    ) else {
+        return;
+    };
+    if state.context.is_none()
+        || current_context(
+            &scene.snapshot,
+            catalog.generation(),
+            text.generation(),
+            art.identity(),
+        ) != state.context
+    {
+        return;
+    }
+    let Some(level) = stack.current() else {
+        return;
+    };
+    let MenuKind::Provided {
+        route: MenuRoute::Magic,
+        page,
+    } = level.kind
+    else {
+        return;
+    };
+    let Some(projection) = providers.projection(MenuRoute::Magic, page) else {
+        return;
+    };
+    let Some(category) = active_magic_category(mode.as_deref()) else {
+        return;
+    };
+    let list_cursor = magic_list_cursor(mode.as_deref(), category);
+    if magic_focus_page(page).is_some() {
+        let marker = (category.page(), list_cursor);
+        if state.sort.cost_cursor != Some(marker) {
+            state.sort.cost = projection
+                .rows
+                .get(level.cursor)
+                .and_then(|row| spell_cost(&scene.snapshot, catalog, row.id.0 as u16))
+                .or_else(|| projection.rows.is_empty().then_some(0));
+            state.sort.cost_cursor = Some(marker);
+        }
+    }
+    for request in starts {
+        if request.projection != projection.key || state.sort.suppress_actions {
+            continue;
+        }
+        let (pop, push, cursor, sync_list) = if request.cancel {
+            match magic_sort_page(page).map(|(_, kind)| kind) {
+                Some(MagicSortPage::Destination) => {
+                    state.sort.picked = None;
+                    (1, None, list_cursor, true)
+                }
+                Some(MagicSortPage::Source) => (1, None, 1, true),
+                Some(MagicSortPage::Confirm) => (1, None, 0, false),
+                Some(MagicSortPage::Options) => (1, None, list_cursor, false),
+                None => continue,
+            }
+        } else {
+            if magic_sort_page(page).is_some() {
+                continue;
+            }
+            (
+                0,
+                Some(sort_page(category, MagicSortPage::Options)),
+                state.sort.option,
+                false,
+            )
+        };
+        let Some(destination) = sort_destination(&providers, stack, pop, push) else {
+            continue;
+        };
+        state.sort.suppress_actions = true;
+        navigation.write(MagicSortNavigation {
+            origin: projection.key,
+            category,
+            destination,
+            pop,
+            push,
+            cursor,
+            sync_list,
+            list_cursor,
+        });
+    }
+    for request in actions {
+        if state.sort.suppress_actions
+            || request.selection.projection != projection.key
+            || !active_action(
+                &providers,
+                mode.as_deref().unwrap(),
+                request.selection,
+                request.action,
+            )
+        {
+            continue;
+        }
+        let Some((_, kind)) = magic_sort_page(page) else {
+            continue;
+        };
+        let base = providers
+            .projection(MenuRoute::Magic, category.page())
+            .expect("published sort base");
+        let (pop, push, cursor, sync_list) = match kind {
+            MagicSortPage::Options => {
+                if request.action.0 == 0 {
+                    (
+                        0,
+                        Some(sort_page(category, MagicSortPage::Confirm)),
+                        1,
+                        false,
+                    )
+                } else {
+                    (
+                        0,
+                        Some(sort_page(category, MagicSortPage::Source)),
+                        list_cursor,
+                        false,
+                    )
+                }
+            }
+            MagicSortPage::Confirm => {
+                if request.action.0 == 0 {
+                    let ranks: Option<Vec<_>> = base
+                        .rows
+                        .iter()
+                        .map(|row| {
+                            catalog
+                                .entry(SpellId(row.id.0 as u16))
+                                .ok()
+                                .map(|entry| (row.id.0 as u16, entry.sort_rank))
+                        })
+                        .collect();
+                    if !ranks.is_some_and(|ranks| auto_magic_category(&mut state.order, &ranks)) {
+                        continue;
+                    }
+                    (2, None, 0, true)
+                } else {
+                    (1, None, 0, false)
+                }
+            }
+            MagicSortPage::Source => {
+                state.sort.picked = Some(request.action.0 as u16);
+                (
+                    0,
+                    Some(sort_page(category, MagicSortPage::Destination)),
+                    level.cursor,
+                    false,
+                )
+            }
+            MagicSortPage::Destination => {
+                let Some(picked) = state.sort.picked.take() else {
+                    continue;
+                };
+                let ids: Vec<_> = base.rows.iter().map(|row| row.id.0 as u16).collect();
+                if !insert_magic_category(&mut state.order, &ids, picked, request.action.0 as u16) {
+                    continue;
+                }
+                (1, None, level.cursor, true)
+            }
+        };
+        let Some(destination) = sort_destination(&providers, stack, pop, push) else {
+            continue;
+        };
+        state.sort.suppress_actions = true;
+        navigation.write(MagicSortNavigation {
+            origin: projection.key,
+            category,
+            destination,
+            pop,
+            push,
+            cursor,
+            sync_list,
+            list_cursor: if kind == MagicSortPage::Confirm && request.action.0 == 0 {
+                0
+            } else {
+                list_cursor
+            },
+        });
+    }
+}
+
+/// Only the qualified ordinary MP refusal is replaced here. Other admission remains native target/session compatibility.
+#[allow(clippy::too_many_arguments)]
+fn magic_actions(
+    mut actions: MessageReader<ProviderMenuAction>,
+    providers: Res<MenuProviders>,
+    catalog: Option<Res<OriginalSpellCatalog>>,
+    catalogue_text: Option<Res<OriginalCatalogueText>>,
+    state: Res<MagicState>,
+    mode: Option<ResMut<InputMode>>,
+    scene: Option<ResMut<SceneState>>,
+    target: Option<Res<Target>>,
+    cmd: Option<Res<CommandTx>>,
+    art: CatalogueArtAccess,
+) {
+    let (Some(mut mode), Some(mut scene)) = (mode, scene) else {
+        return;
+    };
+    for request in actions
+        .read()
+        .filter(|r| r.selection.projection.route == MenuRoute::Magic)
+    {
+        if magic_sort_page(request.selection.projection.page).is_some()
+            || state.sort.suppress_actions
+            || !active_action(&providers, &mode, request.selection, request.action)
+            || catalog
+                .as_deref()
+                .zip(catalogue_text.as_deref())
+                .and_then(|(catalog, text)| {
+                    current_context(
+                        &scene.snapshot,
+                        catalog.generation(),
+                        text.generation(),
+                        art.identity(),
+                    )
+                })
+                != state.context
+            || state.context.is_none()
+        {
+            continue;
+        }
+        let id = request.action.0 as u16;
+        let cost = catalog
+            .as_deref()
+            .and_then(|catalog| spell_cost(&scene.snapshot, catalog, id));
+        if cost
+            .zip(self_mp(&scene.snapshot))
+            .is_some_and(|(cost, mp)| mp < u32::from(cost))
+        {
+            push_system_chat_line(&mut scene, "Not enough MP.".into());
+            continue;
+        }
+        let Some(target) = target.as_deref().filter(|_| cmd.is_some()) else {
+            continue;
+        };
+        if let Some(next) = open_action(
+            &mode,
+            request.selection,
+            kuluu_render::hud::menu::DynamicMenuAction::CastSpell { spell_id: id },
+            target.id,
+            &mut scene,
+        ) {
+            *mode = next;
+        }
+    }
+}
+#[allow(clippy::too_many_arguments)]
+fn ability_actions(
+    mut actions: MessageReader<ProviderMenuAction>,
+    text: Option<Res<OriginalCommandText>>,
+    catalogue_text: Option<Res<OriginalCatalogueText>>,
+    providers: Res<MenuProviders>,
+    state: Res<AbilityState>,
+    mode: Option<ResMut<InputMode>>,
+    scene: Option<ResMut<SceneState>>,
+    target: Option<Res<Target>>,
+    cmd: Option<Res<CommandTx>>,
+    art: CatalogueArtAccess,
+) {
+    let (Some(mut mode), Some(mut scene)) = (mode, scene) else {
+        return;
+    };
+    for request in actions
+        .read()
+        .filter(|r| r.selection.projection.route == MenuRoute::Abilities)
+    {
+        if !active_action(&providers, &mode, request.selection, request.action)
+            || text
+                .as_deref()
+                .zip(catalogue_text.as_deref())
+                .and_then(|(content, text)| {
+                    current_context(
+                        &scene.snapshot,
+                        content.generation(),
+                        text.generation(),
+                        art.identity(),
+                    )
+                })
+                != state.context
+            || state.context.is_none()
+        {
+            continue;
+        }
+        let page = request.selection.projection.page;
+        if page == AbilityCategory::Traits.page() {
+            push_system_chat_line(&mut scene, "Job traits are always active.".into());
+            continue;
+        }
+        let Some(target) = target.as_deref() else {
+            continue;
+        };
+        if request.action.0 == RANGED && target.id.is_none() {
+            push_system_chat_line(&mut scene, "You must specify a valid target.".into());
+            continue;
+        }
+        let action = if request.action.0 == RANGED {
+            kuluu_render::hud::menu::DynamicMenuAction::RangedAttack
+        } else if page == AbilityCategory::Weapon.page() {
+            kuluu_render::hud::menu::DynamicMenuAction::Weaponskill {
+                skill_id: request.action.0 as u16,
+            }
+        } else if page == AbilityCategory::Pet.page() {
+            kuluu_render::hud::menu::DynamicMenuAction::PetAbility {
+                ability_id: request.action.0 as u16,
+            }
+        } else {
+            kuluu_render::hud::menu::DynamicMenuAction::JobAbility {
+                ability_id: request.action.0 as u16,
+            }
+        };
+        if cmd.is_none() {
+            continue;
+        }
+        if let Some(next) = open_action(&mode, request.selection, action, target.id, &mut scene) {
+            *mode = next;
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::provider_menu::{NativeProviderMenuInputPlugin, ProviderMenuBridge};
+    use super::*;
+    use bevy::state::app::StatesPlugin;
+    use kuluu_render::hud::catalogue_layout::CatalogueChatGeometry;
+    use kuluu_render::hud::menu_navigation::MenuNavigationPlugin;
+
+    #[derive(Resource, Default)]
+    struct Probe {
+        key: Option<Key>,
+        pointer: Option<MenuRowSelection>,
+        consumed: bool,
+    }
+    fn drive(
+        mut probe: ResMut<Probe>,
+        mut bridge: ProviderMenuBridge,
+        mut mode: ResMut<InputMode>,
+        dynamic: Res<kuluu_render::hud::menu::DynamicMenu>,
+        mut scene: ResMut<SceneState>,
+        cmd: Res<CommandTx>,
+    ) {
+        probe.consumed = false;
+        if let InputMode::Menu(stack) = &mut *mode {
+            if let Some(selection) = probe.pointer.take() {
+                probe.consumed = bridge.pointer(stack, Some(selection));
+            }
+            if let Some(key) = probe.key.take() {
+                let result = bridge.key(&key, &Bindings::default(), stack, &dynamic);
+                probe.consumed = result.is_some();
+                if let Some(Some(next)) = result {
+                    *mode = next;
+                }
+            }
+        } else if let InputMode::SubTarget(state) = &mut *mode {
+            if let Some(key) = probe.key.take() {
+                assert!(bridge.target_origin_valid(state.provider_origin.as_ref(), &scene.snapshot));
+                let entities = scene.snapshot.entities.clone();
+                if let Some(next) = handle_sub_target_key(
+                    &key,
+                    &Bindings::default(),
+                    state,
+                    &mut scene,
+                    &entities,
+                    &cmd.0,
+                ) {
+                    *mode = next;
+                }
+            }
+        }
+    }
+    fn catalogue_app(
+        input: bool,
+        magic: bool,
+        abilities: bool,
+    ) -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
+        let (tx, rx) = tokio::sync::mpsc::channel(8);
+        let mut app = App::new();
+        app.add_plugins((MinimalPlugins, StatesPlugin))
+            .init_state::<AppPhase>()
+            .init_resource::<SceneState>()
+            .init_resource::<InputMode>()
+            .init_resource::<Target>()
+            .insert_resource(CommandTx(tx))
+            .init_resource::<Probe>()
+            .add_plugins(MenuNavigationPlugin);
+        if input {
+            app.add_plugins(NativeProviderMenuInputPlugin);
+        }
+        if magic {
+            app.add_plugins(MagicMenuPlugin);
+        }
+        if abilities {
+            app.add_plugins(AbilityMenuPlugin);
+        }
+        app.add_systems(
+            Update,
+            drive
+                .in_set(NativeProviderMenuSet::Dispatch)
+                .after(MenuNavigationSet::Input),
+        );
+        app.world_mut()
+            .resource_mut::<NextState<AppPhase>>()
+            .set(AppPhase::InGame);
+        app.update();
+        (app, rx)
+    }
+    fn root(app: &mut App, label: &str) {
+        let mut stack = MenuStack::root();
+        stack.current_mut().unwrap().cursor = kuluu_render::hud::menu::root_entries()
+            .iter()
+            .position(|entry| *entry == label)
+            .unwrap();
+        app.insert_resource(InputMode::Menu(stack));
+    }
+    fn press(app: &mut App, key: Key) {
+        app.world_mut().resource_mut::<Probe>().key = Some(key);
+        app.update();
+    }
+    fn kind(app: &App) -> Option<MenuKind> {
+        match app.world().resource::<InputMode>() {
+            InputMode::Menu(stack) => stack.current().map(|level| level.kind),
+            _ => None,
+        }
+    }
+    fn selection(app: &App) -> MenuRowSelection {
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            panic!("menu expected");
+        };
+        let level = stack.current().unwrap();
+        let MenuKind::Provided { route, page } = level.kind else {
+            panic!("provided page expected");
+        };
+        let projection = app
+            .world()
+            .resource::<MenuProviders>()
+            .projection(route, page)
+            .unwrap();
+        MenuRowSelection {
+            projection: projection.key,
+            row: projection.rows[level.cursor].id,
+        }
+    }
+    #[test]
+    fn packet_family_joins_are_bounded_and_keep_text_and_metadata_types_distinct() {
+        let mut count = 0;
+        for (category, limit, base) in [
+            (AbilityCategory::Weapon, 512, 0),
+            (AbilityCategory::Job, 512, 512),
+            (AbilityCategory::Pet, 512, 1024),
+            (AbilityCategory::Traits, 256, 1536),
+        ] {
+            for raw in 0..limit {
+                let joined = command_row_namespaces(category, raw).unwrap();
+                assert_eq!(joined.text, CommandOrdinal(base + raw));
+                assert_eq!(joined.metadata, CatalogueCommandMetadataId(base + raw));
+                count += 1;
+            }
+            assert!(command_row_namespaces(category, limit).is_none());
+            assert!(command_row_namespaces(category, u16::MAX).is_none());
+        }
+        assert_eq!(count, 1792);
+        assert!(command_row_namespaces(AbilityCategory::Mount, 0).is_none());
+        assert!(command_row_namespaces(AbilityCategory::Ranged, 0).is_none());
+    }
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue and UI assets"]
+    fn canonical_command_icons_use_real_namespaces_without_changing_raw_actions_or_sibling_pages() {
+        use ffxi_dat::catalogue_icons::{CatalogueIconFamily, CatalogueIconOption};
+        let (mut app, mut rx) = canonical_app();
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.job_traits_known = Some(vec![23]);
+            scene.snapshot.weaponskills_known = vec![32];
+            scene.snapshot.pet_abilities_known = vec![0, 16];
+        }
+        app.update();
+        let art = app
+            .world()
+            .resource::<kuluu_render::catalogue_art::CatalogueArt>();
+        for (category, raw, full, label) in [
+            (AbilityCategory::Job, 16, 528, "Mighty Strikes"),
+            (AbilityCategory::Weapon, 32, 32, "Fast Blade"),
+            (AbilityCategory::Pet, 0, 1024, "Healing Ruby"),
+            (AbilityCategory::Pet, 16, 1040, "Moonlit Charge"),
+        ] {
+            let row = app
+                .world()
+                .resource::<MenuProviders>()
+                .projection(MenuRoute::Abilities, category.page())
+                .unwrap()
+                .rows
+                .iter()
+                .find(|row| row.id == MenuRowId(full))
+                .unwrap();
+            assert_eq!(row.label, label);
+            assert_eq!(row.action, MenuRowAction::Domain(MenuActionId(raw)));
+            let selectors = app.world().resource::<CatalogueModels>().abilities[&category.page()]
+                .icons
+                .as_ref()
+                .unwrap()[&row.id];
+            assert_eq!(
+                selectors,
+                art.command_selectors(CommandOrdinal(full as u16)).unwrap()
+            );
+        }
+        let mighty = art.command_selectors(CommandOrdinal(528)).unwrap();
+        assert_eq!((mighty.primary, mighty.alternate), (40, 66));
+        assert_eq!(
+            mighty
+                .resolve(Some(CatalogueIconOption::Alternate))
+                .unwrap()
+                .family,
+            CatalogueIconFamily::Magiconw
+        );
+        assert_eq!(
+            art.command_icon(CommandOrdinal(528), Some(CatalogueIconOption::Alternate))
+                .unwrap()
+                .parts()
+                .len(),
+            1
+        );
+        assert_eq!(
+            app.world().resource::<CatalogueModels>().abilities[&AbilityCategory::Traits.page()]
+                .icons
+                .as_ref()
+                .unwrap()[&MenuRowId(1559)],
+            art.command_selectors(CommandOrdinal(1559)).unwrap()
+        );
+        assert_eq!(
+            app.world().resource::<CatalogueModels>().magic[&MagicCategory::White.page()]
+                .icons
+                .as_ref()
+                .unwrap()[&MenuRowId(1)],
+            app.world()
+                .resource::<OriginalSpellCatalog>()
+                .catalog()
+                .unwrap()
+                .metadata(SpellId(1))
+                .unwrap()
+                .icon_selectors()
+        );
+        let before = app
+            .world()
+            .resource::<MenuProviders>()
+            .projection(MenuRoute::Abilities, AbilityCategory::Job.page())
+            .unwrap()
+            .key;
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .job_abilities_known = vec![512];
+        app.update();
+        let providers = app.world().resource::<MenuProviders>();
+        assert!(providers
+            .projection(MenuRoute::Abilities, AbilityCategory::Job.page())
+            .is_none());
+        assert!(providers
+            .resolve(MenuRowSelection {
+                projection: before,
+                row: MenuRowId(528)
+            })
+            .is_err());
+        for category in [
+            AbilityCategory::Traits,
+            AbilityCategory::Pet,
+            AbilityCategory::Weapon,
+        ] {
+            assert!(providers
+                .projection(MenuRoute::Abilities, category.page())
+                .is_some());
+        }
+        assert!(providers
+            .projection(MenuRoute::Magic, MagicCategory::White.page())
+            .is_some());
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .job_abilities_known = vec![16];
+        app.update();
+        assert_ne!(
+            app.world()
+                .resource::<MenuProviders>()
+                .projection(MenuRoute::Abilities, AbilityCategory::Job.page())
+                .unwrap()
+                .key,
+            before
+        );
+        assert!(rx.try_recv().is_err());
+    }
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue and UI assets"]
+    fn canonical_missing_magic_icon_disables_only_its_child_and_restoration_retires_old_keys() {
+        use ffxi_dat::catalogue_icons::CatalogueIconOption;
+        let (mut app, mut rx) = canonical_app();
+        let before = app
+            .world()
+            .resource::<MenuProviders>()
+            .projection(MenuRoute::Magic, MagicCategory::White.page())
+            .unwrap()
+            .key;
+        let selectors = app
+            .world()
+            .resource::<OriginalSpellCatalog>()
+            .catalog()
+            .unwrap()
+            .metadata(SpellId(1))
+            .unwrap()
+            .icon_selectors();
+        let image = app
+            .world()
+            .resource::<kuluu_render::catalogue_art::CatalogueArt>()
+            .icon(selectors, Some(CatalogueIconOption::Alternate))
+            .unwrap()
+            .parts()[0]
+            .prepared
+            .image
+            .clone();
+        let saved = app
+            .world_mut()
+            .resource_mut::<Assets<Image>>()
+            .remove(image.id())
+            .unwrap();
+        app.update();
+        let providers = app.world().resource::<MenuProviders>();
+        assert!(providers
+            .projection(MenuRoute::Magic, MagicCategory::White.page())
+            .is_none());
+        assert!(providers
+            .projection(
+                MenuRoute::Magic,
+                sort_page(MagicCategory::White, MagicSortPage::Options)
+            )
+            .is_none());
+        let root = providers
+            .projection(MenuRoute::Magic, MenuPageId::ROOT)
+            .unwrap();
+        assert!(!root.rows[0].enabled);
+        assert!(root.rows.iter().skip(1).all(|row| row.enabled));
+        assert!(providers
+            .projection(MenuRoute::Magic, MagicCategory::Trust.page())
+            .is_some());
+        assert!(providers
+            .resolve(MenuRowSelection {
+                projection: before,
+                row: MenuRowId(1)
+            })
+            .is_err());
+        app.world_mut()
+            .resource_mut::<Assets<Image>>()
+            .insert(image.id(), saved)
+            .unwrap();
+        app.update();
+        let providers = app.world().resource::<MenuProviders>();
+        let after = providers
+            .projection(MenuRoute::Magic, MagicCategory::White.page())
+            .unwrap()
+            .key;
+        assert_ne!(before, after);
+        assert!(
+            providers
+                .projection(MenuRoute::Magic, MenuPageId::ROOT)
+                .unwrap()
+                .rows[0]
+                .enabled
+        );
+        assert!(providers
+            .resolve(MenuRowSelection {
+                projection: before,
+                row: MenuRowId(1)
+            })
+            .is_err());
+        assert!(rx.try_recv().is_err());
+    }
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue and UI assets"]
+    fn canonical_required_counter_glyph_image_loss_is_owned_unready_and_restore_rejects_stale_input(
+    ) {
+        let (mut app, mut rx) = canonical_app();
+        root(&mut app, "Magic");
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::Enter);
+        let stale = selection(&app);
+        let image = app
+            .world()
+            .resource::<kuluu_render::catalogue_art::CatalogueArt>()
+            .glyph('8')
+            .unwrap()
+            .element
+            .parts()[0]
+            .prepared
+            .image
+            .clone();
+        let saved = app
+            .world_mut()
+            .resource_mut::<Assets<Image>>()
+            .remove(image.id())
+            .unwrap();
+        app.update();
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        let providers = app.world().resource::<MenuProviders>();
+        assert_eq!(providers.owner(MenuRoute::Magic), Some(MAGIC));
+        assert!(providers
+            .projection(MenuRoute::Magic, MagicCategory::White.page())
+            .is_none());
+        assert!(providers.resolve(stale).is_err());
+        root(&mut app, "Magic");
+        press(&mut app, Key::Enter);
+        let categories = MenuKind::Provided {
+            route: MenuRoute::Magic,
+            page: MenuPageId::ROOT,
+        };
+        assert_eq!(kind(&app), Some(categories));
+        let providers = app.world().resource::<MenuProviders>();
+        let category_root = providers
+            .projection(MenuRoute::Magic, MenuPageId::ROOT)
+            .unwrap();
+        assert!(!category_root.rows[0].enabled);
+        assert!(providers
+            .projection(MenuRoute::Magic, MagicCategory::White.page())
+            .is_none());
+        press(&mut app, Key::Enter);
+        assert_eq!(kind(&app), Some(categories));
+        assert!(app.world().resource::<Probe>().consumed);
+        assert!(app
+            .world()
+            .resource::<MenuProviders>()
+            .resolve(stale)
+            .is_err());
+        assert!(rx.try_recv().is_err());
+        app.world_mut()
+            .resource_mut::<Assets<Image>>()
+            .insert(image.id(), saved)
+            .unwrap();
+        app.update();
+        root(&mut app, "Magic");
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::Enter);
+        assert_ne!(selection(&app).projection, stale.projection);
+        app.world_mut().resource_mut::<Probe>().pointer = Some(stale);
+        app.update();
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::Menu(_)
+        ));
+        assert!(rx.try_recv().is_err());
+    }
+    #[test]
+    fn authored_options_require_the_actual_qualified_binding_without_remapping_inputs() {
+        use kuluu_render::keybinds::{KeyBind, Modifiers, Preset};
+        assert!(qualified_sort_binding(&Preset::Standard.bindings()));
+        assert!(!qualified_sort_binding(&Preset::Compact2.bindings()));
+        let mut custom =
+            Bindings::from_pairs([(Action::SelectActiveWindow, KeyBind::new(KeyCode::KeyG))]);
+        assert!(!qualified_sort_binding(&custom));
+        assert_eq!(custom.key_label(Action::SelectActiveWindow), Some("G"));
+        custom.insert(
+            Action::SelectActiveWindow,
+            KeyBind {
+                key: KeyCode::NumpadAdd,
+                mods: Modifiers::CTRL,
+            },
+        );
+        assert!(!qualified_sort_binding(&custom));
+        assert!(!qualified_sort_binding(&Bindings::empty()));
+    }
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue and UI assets"]
+    fn canonical_art_capability_loss_invalidates_origins_with_qualified_icon_mappings() {
+        let (mut app, mut rx) = canonical_app();
+        let providers = app.world().resource::<MenuProviders>();
+        assert!(providers
+            .projection(MenuRoute::Abilities, AbilityCategory::Job.page())
+            .is_some());
+        assert!(
+            app.world().resource::<CatalogueModels>().abilities[&AbilityCategory::Job.page()]
+                .icons
+                .as_ref()
+                .unwrap()
+                .contains_key(&MenuRowId(528))
+        );
+        assert!(
+            app.world().resource::<CatalogueModels>().magic[&MagicCategory::White.page()]
+                .icons
+                .as_ref()
+                .unwrap()
+                .contains_key(&MenuRowId(1))
+        );
+        root(&mut app, "Magic");
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::Enter);
+        let old = selection(&app);
+        app.world_mut()
+            .resource_mut::<kuluu_render::hud::catalogue_menu::CatalogueAppearance>()
+            .icon_option = None;
+        app.update();
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        assert!(app
+            .world()
+            .resource::<MenuProviders>()
+            .owner(MenuRoute::Magic)
+            .is_some());
+        assert!(app
+            .world()
+            .resource::<MenuProviders>()
+            .resolve(old)
+            .is_err());
+        assert!(rx.try_recv().is_err());
+        app.world_mut()
+            .resource_mut::<kuluu_render::hud::catalogue_menu::CatalogueAppearance>()
+            .icon_option = Some(ffxi_dat::catalogue_icons::CatalogueIconOption::Alternate);
+        app.update();
+        assert!(app
+            .world()
+            .resource::<MenuProviders>()
+            .projection(MenuRoute::Magic, MenuPageId::ROOT)
+            .is_some());
+        app.world_mut()
+            .remove_resource::<kuluu_render::catalogue_panel_gate::CataloguePanelGateAvailable>();
+        app.update();
+        assert!(app
+            .world()
+            .resource::<MenuProviders>()
+            .projection(MenuRoute::Magic, MenuPageId::ROOT)
+            .is_none());
+        assert!(rx.try_recv().is_err());
+    }
+    #[test]
+    fn installed_unready_catalogues_consume_enter_and_omission_preserves_legacy_roots() {
+        let (mut app, mut rx) = catalogue_app(true, true, true);
+        for (route, label) in [
+            (MenuRoute::Magic, "Magic"),
+            (MenuRoute::Abilities, "Abilities"),
+        ] {
+            root(&mut app, label);
+            press(&mut app, Key::Enter);
+            assert_eq!(
+                app.world().resource::<MenuProviders>().owner(route),
+                Some(if route == MenuRoute::Magic {
+                    MAGIC
+                } else {
+                    ABILITIES
+                })
+            );
+            assert!(app
+                .world()
+                .resource::<MenuProviders>()
+                .projection(route, MenuPageId::ROOT)
+                .is_none());
+            assert_eq!(kind(&app), Some(MenuKind::Root));
+            assert!(app.world().resource::<Probe>().consumed);
+            assert!(rx.try_recv().is_err());
+        }
+        let (mut omitted, _) = catalogue_app(false, true, true);
+        root(&mut omitted, "Magic");
+        press(&mut omitted, Key::Enter);
+        assert!(!omitted.world().resource::<Probe>().consumed);
+        let (mut omitted, _) = catalogue_app(true, false, false);
+        root(&mut omitted, "Abilities");
+        press(&mut omitted, Key::Enter);
+        assert!(!omitted.world().resource::<Probe>().consumed);
+    }
+    #[test]
+    fn capabilities_and_retained_membership_do_not_synthesize_readiness() {
+        let presenter = CataloguePresentationAvailable {
+            magic: true,
+            abilities: false,
+        };
+        let cursor = CatalogueCursorReady(true);
+        let anchor = CatalogueChatAnchor {
+            revision: 1,
+            geometry: Some(CatalogueChatGeometry {
+                viewport: Vec2::new(1280.0, 720.0),
+                exposed_top: None,
+                collapsed_bottom: 704.0,
+            }),
+        };
+        assert!(presentation_ready(
+            MenuRoute::Magic,
+            Some(&presenter),
+            Some(&cursor),
+            Some(&anchor),
+            true
+        ));
+        for (p, c, a, input) in [
+            (None, Some(&cursor), Some(&anchor), true),
+            (Some(&presenter), None, Some(&anchor), true),
+            (Some(&presenter), Some(&cursor), None, true),
+            (Some(&presenter), Some(&cursor), Some(&anchor), false),
+        ] {
+            assert!(!presentation_ready(MenuRoute::Magic, p, c, a, input));
+        }
+        assert!(!presentation_ready(
+            MenuRoute::Abilities,
+            Some(&presenter),
+            Some(&cursor),
+            Some(&anchor),
+            true
+        ));
+        let mut order = vec![2, 1];
+        reconcile_order(&mut order, &[1, 2, 3]);
+        assert_eq!(order, [2, 1, 3]);
+        reconcile_order(&mut order, &[1, 3]);
+        assert_eq!(order, [1, 3]);
+    }
+    #[test]
+    fn current_cost_uses_recorded_order_rounding_and_full_effect_ids() {
+        for (base, category, flags, ids, expected) in [
+            (8, 1, 0, vec![], Some(8)),
+            (8, 1, 0, vec![47], Some(0)),
+            (8, 1, 0, vec![229], Some(0)),
+            (8, 1, 0, vec![358], Some(8)),
+            (8, 1, 0, vec![359], Some(10)),
+            (9, 1, 1, vec![358, 366], Some(18)),
+            (9, 1, 1, vec![358, 366, 360], Some(9)),
+            (9, 2, 2, vec![359, 367, 361], Some(9)),
+            (9, 2, 0, vec![359], Some(9)),
+            (9, 6, 0, vec![358], Some(9)),
+            (9, 99, 0, vec![583], Some(14)),
+            (9, 1, 0, vec![377], Some(9)),
+            (8, 1, 0, vec![401], Some(8)),
+            (u16::MAX, 1, 1, vec![358, 366], None),
+        ] {
+            let mut effects = [None; 32];
+            for (slot, id) in ids.iter().enumerate() {
+                effects[slot] = Some(*id);
+            }
+            assert_eq!(
+                current_cost(base, category, flags, &effects),
+                expected,
+                "{ids:?}"
+            );
+        }
+    }
+
+    fn canonical_app() -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
+        let (mut app, rx) = catalogue_app(true, true, true);
+        install_canonical_fixture(&mut app);
+        (app, rx)
+    }
+
+    fn install_canonical_fixture(app: &mut App) {
+        install_canonical_fixture_with_text(app, true);
+    }
+    fn install_canonical_fixture_with_text(app: &mut App, text: bool) {
+        install_canonical_fixture_sources(app, text, true);
+    }
+    fn install_canonical_fixture_sources(app: &mut App, text: bool, commands: bool) {
+        if commands {
+            app.add_plugins(kuluu_render::command_text::OriginalCommandTextPlugin);
+        }
+        if text {
+            app.add_plugins(kuluu_render::catalogue_text::OriginalCatalogueTextPlugin);
+        }
+        let root =
+            ffxi_dat::DatRoot::open(std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"))
+                .unwrap()
+                .with_overlays(Vec::new());
+        let root = std::sync::Arc::new(root);
+        app.init_resource::<Assets<Image>>()
+            .init_resource::<kuluu_render::ui_element_atlas::UiElementAtlas>()
+            .insert_resource(kuluu_render::ui_element_atlas::UiElementDatRoot(Some(
+                root.clone(),
+            )))
+            .insert_resource(kuluu_render::byte_space_ui::ByteSpaceUiAvailable {
+                core_2d: true,
+                core_3d: false,
+            })
+            .insert_resource(kuluu_render::catalogue_panel_gate::CataloguePanelGateAvailable)
+            .add_plugins((
+                kuluu_render::hud::catalogue_menu::CatalogueAppearancePlugin::matched_october(),
+                kuluu_render::catalogue_art::CatalogueArtPlugin,
+            ))
+            .insert_resource(kuluu_render::hud::item_dat_root::ItemDatRoot(Some(root)))
+            .insert_resource(CataloguePresentationAvailable {
+                magic: true,
+                abilities: true,
+            })
+            .insert_resource(CatalogueCursorReady(true))
+            .insert_resource(CatalogueChatAnchor {
+                revision: 1,
+                geometry: Some(CatalogueChatGeometry {
+                    viewport: Vec2::new(1280.0, 720.0),
+                    exposed_top: None,
+                    collapsed_bottom: 704.0,
+                }),
+            })
+            .add_plugins(kuluu_render::spell_catalog::OriginalSpellCatalogPlugin);
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            let snapshot = &mut scene.snapshot;
+            snapshot.stage = Stage::InZone;
+            snapshot.self_char_id = Some(7);
+            snapshot.zone_id = Some(231);
+            snapshot.self_vitals_ready = true;
+            snapshot.received_self_login_form = Some(0);
+            snapshot.received_clistatus_main_job = Some(3);
+            snapshot.received_self_status_effects = Some([None; 32]);
+            snapshot.spell_recasts = Some(kuluu_snapshot::SpellRecastSnapshot {
+                actor_id: 7,
+                zone_id: 231,
+                epoch: 1,
+                revision: 1,
+                source: kuluu_snapshot::SpellRecastSource::QualifiedOriginalCatalog,
+                entries: vec![],
+            });
+            snapshot.spells_known_received = true;
+            snapshot.command_data_received = true;
+            snapshot.spells_known = vec![1, 2];
+            snapshot.job_traits_known = Some(vec![]);
+            snapshot.mounts_known = Some(vec![]);
+            snapshot.job_abilities_known = vec![16];
+            snapshot.party = vec![kuluu_snapshot::PartyMember {
+                id: 7,
+                act_index: 0,
+                name: Some("Self".into()),
+                hp: 12,
+                mp: 12,
+                tp: 0,
+                hp_pct: 100,
+                mp_pct: 100,
+                zone_no: 231,
+                main_job: 3,
+                main_job_lv: 11,
+                sub_job: 0,
+                sub_job_lv: 0,
+                is_party_leader: true,
+                is_alliance_leader: false,
+                party_no: 0,
+                in_mog_house: false,
+            }];
+            snapshot.entities = vec![super::super::sub_target_pick_tests::ent(
+                7,
+                kuluu_snapshot::EntityKind::Pc,
+                0.0,
+            )];
+        }
+        app.update();
+    }
+    #[test]
+    fn known_filtered_magic_hands_back_without_text_but_unknown_context_stays_owned() {
+        for case in 0..7 {
+            let (mut app, mut rx) = catalogue_app(true, true, false);
+            {
+                let mut scene = app.world_mut().resource_mut::<SceneState>();
+                let snapshot = &mut scene.snapshot;
+                snapshot.stage = Stage::InZone;
+                snapshot.self_char_id = Some(7);
+                match case {
+                    0 => snapshot.received_self_login_form = Some(1),
+                    1 => snapshot.received_clistatus_main_job = Some(23),
+                    2 => snapshot.received_self_login_form = Some(0),
+                    3 => {}
+                    4 => {
+                        snapshot.received_self_login_form = Some(1);
+                        snapshot.self_char_id = None;
+                    }
+                    5 => {
+                        snapshot.received_clistatus_main_job = Some(23);
+                        snapshot.self_char_id = Some(0);
+                    }
+                    _ => {
+                        snapshot.received_self_login_form = Some(1);
+                        snapshot.stage = Stage::Disconnected;
+                    }
+                }
+            }
+            app.update();
+            assert!(matches!(
+                app.world().resource::<InputMode>(),
+                InputMode::World
+            ));
+            root(&mut app, "Magic");
+            press(&mut app, Key::Enter);
+            let providers = app.world().resource::<MenuProviders>();
+            assert_eq!(providers.owner(MenuRoute::Magic).is_none(), case < 2);
+            assert!(providers
+                .projection(MenuRoute::Magic, MenuPageId::ROOT)
+                .is_none());
+            assert_eq!(app.world().resource::<Probe>().consumed, case >= 2);
+            assert_eq!(kind(&app), Some(MenuKind::Root));
+            assert!(app.world().resource::<CatalogueModels>().magic.is_empty());
+            assert!(app.world().resource::<MagicState>().context.is_none());
+            assert!(rx.try_recv().is_err());
+        }
+    }
+    #[test]
+    fn manual_insertion_and_auto_rank_sort_preserve_other_categories() {
+        let mut order = vec![12, 99, 13, 93];
+        assert!(auto_magic_category(
+            &mut order,
+            &[(12, 16), (13, 17), (93, 12)]
+        ));
+        assert_eq!(order, [93, 99, 12, 13]);
+        assert!(insert_magic_category(&mut order, &[93, 12, 13], 93, 13));
+        assert_eq!(order, [12, 99, 13, 93]);
+        assert!(insert_magic_category(&mut order, &[93, 12, 13], 93, 12));
+        assert_eq!(order, [93, 99, 12, 13]);
+        assert!(insert_magic_category(&mut order, &[93, 12, 13], 12, 12));
+        assert_eq!(order, [93, 99, 12, 13]);
+        let before = order.clone();
+        assert!(!auto_magic_category(
+            &mut order,
+            &[(12, 16), (13, 16), (93, 12)]
+        ));
+        assert_eq!(order, before);
+        assert!(!auto_magic_category(&mut order, &[(12, 16), (777, 17)]));
+        assert_eq!(order, before);
+        assert!(!insert_magic_category(&mut order, &[93, 12, 13], 777, 12));
+        assert_eq!(order, before);
+    }
+    fn sort_dispatch_app() -> (App, tokio::sync::mpsc::Receiver<AgentCommand>) {
+        use super::super::provider_menu::tests::dispatch_app;
+        let mut app = dispatch_app(MenuProviders::default(), MenuStack::root());
+        let (tx, rx) = tokio::sync::mpsc::channel(8);
+        app.insert_resource(CommandTx(tx));
+        app.insert_resource(kuluu_render::keybinds::Preset::Standard.bindings());
+        app.add_plugins((MagicMenuPlugin, AbilityMenuPlugin))
+            .add_message::<kuluu_render::hud::menu::MenuRowActivated>()
+            .add_message::<kuluu_render::hud::quick_action::QuickActionActivated>()
+            .add_message::<kuluu_render::hud::target_action_menu::TargetActionActivated>()
+            .add_message::<kuluu_render::hud::item_detail::InventorySortRequested>()
+            .add_systems(
+                Update,
+                mouse_nav_dispatch_system
+                    .in_set(NativeProviderMenuSet::Dispatch)
+                    .after(text_input_system),
+            );
+        install_canonical_fixture(&mut app);
+        (app, rx)
+    }
+    fn sort_key(app: &mut App, key: Key, code: KeyCode) {
+        super::super::provider_menu::tests::enter(app, key, code);
+        app.update();
+    }
+    fn visible_magic_counter(app: &App) -> CatalogueCounter {
+        let Some(MenuKind::Provided {
+            route: MenuRoute::Magic,
+            page,
+        }) = kind(app)
+        else {
+            panic!("expected Magic page");
+        };
+        app.world().resource::<CatalogueModels>().magic[&page].counters[0].clone()
+    }
+    fn assert_magic_phase(app: &App, expected: CataloguePhase) {
+        let Some(MenuKind::Provided {
+            route: MenuRoute::Magic,
+            page,
+        }) = kind(app)
+        else {
+            panic!("expected Magic page");
+        };
+        assert_eq!(
+            app.world().resource::<CatalogueModels>().magic[&page].phase,
+            expected
+        );
+    }
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue assets"]
+    fn canonical_compact_sort_binding_and_hint_use_configured_f_and_preserve_unbound_controls() {
+        let (mut app, mut rx) = sort_dispatch_app();
+        app.insert_resource(kuluu_render::keybinds::Preset::Compact2.bindings());
+        root(&mut app, "Magic");
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        assert_eq!(
+            app.world().resource::<CatalogueModels>().magic[&MagicCategory::White.page()]
+                .sort_hint
+                .as_deref(),
+            Some("F:Sort")
+        );
+        assert!(
+            !app.world().resource::<CatalogueModels>().magic[&MagicCategory::White.page()]
+                .authored_options
+        );
+        sort_key(&mut app, Key::Character("+".into()), KeyCode::NumpadAdd);
+        assert_eq!(
+            kind(&app),
+            Some(MenuKind::Provided {
+                route: MenuRoute::Magic,
+                page: MagicCategory::White.page()
+            })
+        );
+        sort_key(&mut app, Key::Character("f".into()), KeyCode::KeyF);
+        assert_eq!(
+            kind(&app),
+            Some(MenuKind::Provided {
+                route: MenuRoute::Magic,
+                page: sort_page(MagicCategory::White, MagicSortPage::Options)
+            })
+        );
+        sort_key(&mut app, Key::Escape, KeyCode::Escape);
+        app.world_mut()
+            .resource_mut::<Bindings>()
+            .remove(Action::SelectActiveWindow);
+        app.update();
+        assert!(
+            app.world().resource::<CatalogueModels>().magic[&MagicCategory::White.page()]
+                .sort_hint
+                .is_none()
+        );
+        sort_key(&mut app, Key::Character("f".into()), KeyCode::KeyF);
+        assert_eq!(
+            kind(&app),
+            Some(MenuKind::Provided {
+                route: MenuRoute::Magic,
+                page: MagicCategory::White.page()
+            })
+        );
+        assert!(rx.try_recv().is_err());
+    }
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue assets"]
+    fn canonical_sort_cost_retains_destination_but_next_uses_moved_spell_and_never_casts() {
+        let (mut app, mut rx) = sort_dispatch_app();
+        {
+            let mut scene = app.world_mut().resource_mut::<SceneState>();
+            scene.snapshot.spell_recasts.as_mut().unwrap().entries = [(1, 11), (2, 22)]
+                .into_iter()
+                .map(
+                    |(spell_id, next_seconds)| kuluu_snapshot::SpellRecastEntry {
+                        spell_id,
+                        state: kuluu_snapshot::SpellRecastState::Received {
+                            next_seconds,
+                            basis: kuluu_snapshot::SpellRecastBasis::ReceivedDuration,
+                        },
+                    },
+                )
+                .collect();
+        }
+        root(&mut app, "Magic");
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        assert_magic_phase(&app, CataloguePhase::Browse);
+        assert_eq!(
+            visible_magic_counter(&app),
+            CatalogueCounter::Magic {
+                cost: Some(8),
+                next: Some(11)
+            }
+        );
+        sort_key(&mut app, Key::Character("+".into()), KeyCode::NumpadAdd);
+        assert_eq!(
+            kind(&app),
+            Some(MenuKind::Provided {
+                route: MenuRoute::Magic,
+                page: sort_page(MagicCategory::White, MagicSortPage::Options)
+            })
+        );
+        assert_magic_phase(&app, CataloguePhase::SortOptions);
+        sort_key(&mut app, Key::ArrowDown, KeyCode::ArrowDown);
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        assert_magic_phase(&app, CataloguePhase::ManualSource);
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        assert_magic_phase(&app, CataloguePhase::ManualDestination);
+        sort_key(&mut app, Key::ArrowDown, KeyCode::ArrowDown);
+        assert_eq!(
+            visible_magic_counter(&app),
+            CatalogueCounter::Magic {
+                cost: Some(24),
+                next: Some(22)
+            }
+        );
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        assert_eq!(selection(&app).row, MenuRowId(1));
+        assert_magic_phase(&app, CataloguePhase::ManualSource);
+        assert_eq!(app.world().resource::<MagicState>().order, [2, 1]);
+        assert_eq!(
+            visible_magic_counter(&app),
+            CatalogueCounter::Magic {
+                cost: Some(24),
+                next: Some(11)
+            }
+        );
+        sort_key(&mut app, Key::Escape, KeyCode::Escape);
+        assert_magic_phase(&app, CataloguePhase::SortOptions);
+        assert_eq!(
+            visible_magic_counter(&app),
+            CatalogueCounter::Magic {
+                cost: Some(24),
+                next: Some(11)
+            }
+        );
+        sort_key(&mut app, Key::Escape, KeyCode::Escape);
+        assert_magic_phase(&app, CataloguePhase::Browse);
+        assert_eq!(
+            visible_magic_counter(&app),
+            CatalogueCounter::Magic {
+                cost: Some(8),
+                next: Some(11)
+            }
+        );
+        sort_key(&mut app, Key::Character("+".into()), KeyCode::NumpadAdd);
+        assert_eq!(selection(&app).row, MenuRowId(2));
+        sort_key(&mut app, Key::ArrowUp, KeyCode::ArrowUp);
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        assert_eq!(selection(&app).row, MenuRowId(2));
+        {
+            let providers = app.world().resource::<MenuProviders>();
+            let confirmation = providers
+                .projection(
+                    MenuRoute::Magic,
+                    sort_page(MagicCategory::White, MagicSortPage::Confirm),
+                )
+                .unwrap();
+            assert_magic_phase(&app, CataloguePhase::SortConfirmation);
+            assert_eq!(confirmation.title, "");
+            assert!(confirmation.rows.iter().all(|row| row.help == "Sort list?"));
+        }
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        assert_eq!(selection(&app).row, MenuRowId(1));
+        assert_eq!(app.world().resource::<MagicState>().order, [2, 1]);
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        sort_key(&mut app, Key::Escape, KeyCode::Escape);
+        assert_eq!(selection(&app).row, MenuRowId(1));
+        assert_eq!(app.world().resource::<MagicState>().order, [2, 1]);
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        sort_key(&mut app, Key::ArrowUp, KeyCode::ArrowUp);
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        assert_eq!(
+            kind(&app),
+            Some(MenuKind::Provided {
+                route: MenuRoute::Magic,
+                page: MagicCategory::White.page()
+            })
+        );
+        assert_eq!(app.world().resource::<MagicState>().order, [1, 2]);
+        assert_eq!(selection(&app).row, MenuRowId(1));
+        assert!(rx.try_recv().is_err());
+    }
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue assets"]
+    fn canonical_three_row_rank_and_manual_insertions_use_real_keyboard_without_actions() {
+        let (mut app, mut rx) = sort_dispatch_app();
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .spells_known = vec![12, 13, 93];
+        app.update();
+        root(&mut app, "Magic");
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        sort_key(&mut app, Key::Character("+".into()), KeyCode::NumpadAdd);
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        sort_key(&mut app, Key::ArrowUp, KeyCode::ArrowUp);
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        assert_eq!(app.world().resource::<MagicState>().order, [93, 12, 13]);
+        assert_eq!(selection(&app).row, MenuRowId(93));
+        sort_key(&mut app, Key::Character("+".into()), KeyCode::NumpadAdd);
+        sort_key(&mut app, Key::ArrowDown, KeyCode::ArrowDown);
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        sort_key(&mut app, Key::ArrowDown, KeyCode::ArrowDown);
+        sort_key(&mut app, Key::ArrowDown, KeyCode::ArrowDown);
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        assert_eq!(app.world().resource::<MagicState>().order, [12, 13, 93]);
+        assert_eq!(selection(&app).row, MenuRowId(93));
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        sort_key(&mut app, Key::ArrowUp, KeyCode::ArrowUp);
+        sort_key(&mut app, Key::ArrowUp, KeyCode::ArrowUp);
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        assert_eq!(app.world().resource::<MagicState>().order, [93, 12, 13]);
+        assert_eq!(selection(&app).row, MenuRowId(93));
+        sort_key(&mut app, Key::Escape, KeyCode::Escape);
+        sort_key(&mut app, Key::Escape, KeyCode::Escape);
+        for _ in 0..3 {
+            sort_key(&mut app, Key::Escape, KeyCode::Escape);
+        }
+        root(&mut app, "Magic");
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        assert_eq!(app.world().resource::<MagicState>().order, [93, 12, 13]);
+        sort_key(&mut app, Key::Character("+".into()), KeyCode::NumpadAdd);
+        assert_eq!(selection(&app).row, MenuRowId(2));
+        assert!(rx.try_recv().is_err());
+    }
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with qualified October catalogue assets"]
+    fn canonical_sort_pointer_pickup_cancel_stale_request_and_source_loss_never_cast() {
+        use kuluu_render::hud::menu::MenuRowActivated;
+        let (mut app, mut rx) = sort_dispatch_app();
+        root(&mut app, "Magic");
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        sort_key(&mut app, Key::Enter, KeyCode::Enter);
+        let origin = selection(&app).projection;
+        let simultaneous_spell = selection(&app);
+        app.world_mut()
+            .resource_mut::<Messages<MenuRowActivated>>()
+            .write(MenuRowActivated {
+                slot: 0,
+                provider: Some(simultaneous_spell),
+            });
+        app.world_mut()
+            .resource_mut::<Messages<CatalogueSortRequested>>()
+            .write(CatalogueSortRequested {
+                projection: origin,
+                cancel: false,
+            });
+        app.update();
+        let manual = {
+            let providers = app.world().resource::<MenuProviders>();
+            let page = providers
+                .projection(
+                    MenuRoute::Magic,
+                    sort_page(MagicCategory::White, MagicSortPage::Options),
+                )
+                .unwrap();
+            MenuRowSelection {
+                projection: page.key,
+                row: MenuRowId(2),
+            }
+        };
+        app.world_mut()
+            .resource_mut::<Messages<MenuRowActivated>>()
+            .write(MenuRowActivated {
+                slot: 1,
+                provider: Some(manual),
+            });
+        app.update();
+        assert_eq!(
+            kind(&app),
+            Some(MenuKind::Provided {
+                route: MenuRoute::Magic,
+                page: sort_page(MagicCategory::White, MagicSortPage::Source)
+            })
+        );
+        let picked = selection(&app);
+        app.world_mut()
+            .resource_mut::<Messages<MenuRowActivated>>()
+            .write(MenuRowActivated {
+                slot: 0,
+                provider: Some(picked),
+            });
+        app.update();
+        assert_eq!(
+            app.world().resource::<CatalogueModels>().magic
+                [&sort_page(MagicCategory::White, MagicSortPage::Destination)]
+                .manual_picked,
+            Some(MenuRowId(1))
+        );
+        sort_key(&mut app, Key::ArrowDown, KeyCode::ArrowDown);
+        assert_eq!(selection(&app).row, MenuRowId(2));
+        assert_eq!(
+            app.world().resource::<CatalogueModels>().magic
+                [&sort_page(MagicCategory::White, MagicSortPage::Destination)]
+                .manual_picked,
+            Some(MenuRowId(1))
+        );
+        sort_key(&mut app, Key::Escape, KeyCode::Escape);
+        assert_eq!(
+            app.world().resource::<CatalogueModels>().magic
+                [&sort_page(MagicCategory::White, MagicSortPage::Destination)]
+                .manual_picked,
+            None
+        );
+        assert!(app.world().resource::<MagicState>().sort.picked.is_none());
+        assert_eq!(app.world().resource::<MagicState>().order, [1, 2]);
+        assert_eq!(selection(&app).row, MenuRowId(2));
+        app.world_mut()
+            .resource_mut::<Messages<CatalogueSortRequested>>()
+            .write(CatalogueSortRequested {
+                projection: origin,
+                cancel: false,
+            });
+        app.update();
+        assert_eq!(
+            kind(&app),
+            Some(MenuKind::Provided {
+                route: MenuRoute::Magic,
+                page: sort_page(MagicCategory::White, MagicSortPage::Source)
+            })
+        );
+        app.world_mut()
+            .resource_mut::<kuluu_render::hud::item_dat_root::ItemDatRoot>()
+            .0 = None;
+        app.update();
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        assert!(app.world().resource::<MagicState>().sort.picked.is_none());
+        assert!(app.world().resource::<CatalogueModels>().magic.is_empty());
+        assert!(rx.try_recv().is_err());
+    }
+    #[test]
+    fn context_distinguishes_text_and_content_epochs_without_changing_actor_or_zone() {
+        let mut snapshot = SceneSnapshot {
+            stage: Stage::InZone,
+            self_char_id: Some(7),
+            ..Default::default()
+        };
+        let initial =
+            current_context(&snapshot, 1, 2, Some(CatalogueArtIdentity::default())).unwrap();
+        assert_ne!(
+            Some(initial),
+            current_context(&snapshot, 1, 3, Some(CatalogueArtIdentity::default()))
+        );
+        assert_ne!(
+            Some(initial),
+            current_context(&snapshot, 2, 2, Some(CatalogueArtIdentity::default()))
+        );
+        assert!(current_context(&snapshot, 1, 2, None).is_none());
+        assert_ne!(
+            Some(initial),
+            current_context(
+                &snapshot,
+                1,
+                2,
+                Some(CatalogueArtIdentity {
+                    generation: 1,
+                    ..Default::default()
+                })
+            )
+        );
+        snapshot.stage = Stage::Disconnected;
+        assert!(current_context(&snapshot, 1, 2, Some(CatalogueArtIdentity::default())).is_none());
+    }
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified October catalogue, spell and command assets"]
+    fn canonical_text_omission_keeps_routes_owned_unready_without_poisoning_content() {
+        let (mut app, mut rx) = catalogue_app(true, true, true);
+        install_canonical_fixture_with_text(&mut app, false);
+        app.update();
+        assert!(app
+            .world()
+            .resource::<OriginalSpellCatalog>()
+            .catalog()
+            .is_ok());
+        assert!(app
+            .world()
+            .resource::<OriginalCommandText>()
+            .table()
+            .is_ok());
+        for (route, label) in [
+            (MenuRoute::Magic, "Magic"),
+            (MenuRoute::Abilities, "Abilities"),
+        ] {
+            root(&mut app, label);
+            press(&mut app, Key::Enter);
+            assert_eq!(kind(&app), Some(MenuKind::Root));
+            let providers = app.world().resource::<MenuProviders>();
+            assert!(providers.owner(route).is_some());
+            assert!(providers.projection(route, MenuPageId::ROOT).is_none());
+        }
+        assert!(rx.try_recv().is_err());
+    }
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified October catalogue, spell and command assets"]
+    fn canonical_text_projection_and_source_loss_retire_target_origins() {
+        let (mut app, mut rx) = canonical_app();
+        app.update();
+        for (route, title, hints) in [
+            (
+                MenuRoute::Magic,
+                CatalogueHeaderLiteral::MagicList,
+                MagicCategory::ALL
+                    .into_iter()
+                    .map(magic_help)
+                    .collect::<Vec<_>>(),
+            ),
+            (
+                MenuRoute::Abilities,
+                CatalogueHeaderLiteral::Abilities,
+                AbilityCategory::ALL
+                    .into_iter()
+                    .map(ability_help)
+                    .collect::<Vec<_>>(),
+            ),
+        ] {
+            let providers = app.world().resource::<MenuProviders>();
+            let text = app.world().resource::<OriginalCatalogueText>();
+            let page = providers.projection(route, MenuPageId::ROOT).unwrap();
+            let models = app.world().resource::<CatalogueModels>();
+            assert_eq!(
+                models.page(route, MenuPageId::ROOT).unwrap().phase,
+                CataloguePhase::Categories
+            );
+            assert_eq!(page.title, text.header(title).unwrap());
+            assert_eq!(page.rows.len(), hints.len());
+            for (row, hint) in page.rows.iter().zip(hints) {
+                assert_eq!(row.help, text.help(hint).unwrap());
+            }
+        }
+        root(&mut app, "Magic");
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::Enter);
+        let old_selection = selection(&app);
+        press(&mut app, Key::Enter);
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::SubTarget(_)
+        ));
+        let replacement = ffxi_dat::DatRoot::open(std::env::var_os("FFXI_DAT_PATH").unwrap())
+            .unwrap()
+            .with_overlays(Vec::new());
+        let source = std::sync::Arc::new(replacement);
+        app.world_mut()
+            .resource_mut::<kuluu_render::ui_element_atlas::UiElementDatRoot>()
+            .0 = Some(source.clone());
+        app.world_mut()
+            .resource_mut::<kuluu_render::hud::item_dat_root::ItemDatRoot>()
+            .0 = Some(source);
+        app.update();
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        assert!(app
+            .world()
+            .resource::<MenuProviders>()
+            .resolve(old_selection)
+            .is_err());
+        root(&mut app, "Magic");
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::Enter);
+        let replacement_selection = selection(&app);
+        press(&mut app, Key::Enter);
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::SubTarget(_)
+        ));
+        let source = app
+            .world_mut()
+            .resource_mut::<kuluu_render::hud::item_dat_root::ItemDatRoot>()
+            .0
+            .take()
+            .unwrap();
+        app.update();
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        assert!(app
+            .world()
+            .resource::<MenuProviders>()
+            .resolve(old_selection)
+            .is_err());
+        assert!(app
+            .world()
+            .resource::<MenuProviders>()
+            .resolve(replacement_selection)
+            .is_err());
+        assert!(app.world().resource::<CatalogueModels>().magic.is_empty());
+        app.world_mut()
+            .resource_mut::<kuluu_render::hud::item_dat_root::ItemDatRoot>()
+            .0 = Some(source);
+        app.update();
+        assert!(app
+            .world()
+            .resource::<MenuProviders>()
+            .resolve(old_selection)
+            .is_err());
+        assert_eq!(
+            app.world()
+                .resource::<MagicState>()
+                .context
+                .unwrap()
+                .text_generation,
+            4
+        );
+        assert!(rx.try_recv().is_err());
+    }
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified October spell and command assets"]
+    fn canonical_catalogues_project_real_rows_refuse_mp_and_preserve_target_continuations() {
+        let (mut app, mut rx) = canonical_app();
+        root(&mut app, "Magic");
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::Enter);
+        assert_eq!(
+            kind(&app),
+            Some(MenuKind::Provided {
+                route: MenuRoute::Magic,
+                page: MagicCategory::White.page()
+            })
+        );
+        let selected = selection(&app);
+        assert_eq!(selected.row, MenuRowId(1));
+        let page = app
+            .world()
+            .resource::<CatalogueModels>()
+            .magic
+            .get(&MagicCategory::White.page())
+            .unwrap();
+        assert_eq!(page.dim, [false, true]);
+        press(&mut app, Key::ArrowDown);
+        assert_eq!(selection(&app).row, MenuRowId(2));
+        press(&mut app, Key::Enter);
+        assert_eq!(selection(&app).row, MenuRowId(2));
+        assert_eq!(
+            app.world()
+                .resource::<SceneState>()
+                .local_toasts
+                .last()
+                .unwrap()
+                .text,
+            "Not enough MP."
+        );
+        assert!(rx.try_recv().is_err());
+        press(&mut app, Key::ArrowUp);
+        press(&mut app, Key::Enter);
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::SubTarget(_)
+        ));
+        press(&mut app, Key::Escape);
+        assert_eq!(selection(&app).row, MenuRowId(1));
+        assert!(rx.try_recv().is_err());
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::Enter);
+        assert!(matches!(
+            rx.try_recv().unwrap(),
+            AgentCommand::Action {
+                target_id: 7,
+                kind: ActionKind::CastMagic { spell_id: 1, .. },
+                ..
+            }
+        ));
+        assert!(rx.try_recv().is_err());
+        assert_eq!(
+            kind(&app),
+            Some(MenuKind::Provided {
+                route: MenuRoute::Magic,
+                page: MenuPageId::ROOT
+            })
+        );
+        root(&mut app, "Abilities");
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::Enter);
+        assert!(app
+            .world()
+            .resource::<MenuProviders>()
+            .projection(MenuRoute::Abilities, AbilityCategory::Traits.page())
+            .unwrap()
+            .rows
+            .is_empty());
+        press(&mut app, Key::Escape);
+        press(&mut app, Key::ArrowDown);
+        press(&mut app, Key::Enter);
+        let entry = app
+            .world()
+            .resource::<MenuProviders>()
+            .projection(MenuRoute::Abilities, AbilityCategory::Job.page())
+            .unwrap();
+        assert_eq!(entry.rows[0].label, "Mighty Strikes");
+        press(&mut app, Key::Escape);
+        press(&mut app, Key::Escape);
+        press(&mut app, Key::Enter);
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            panic!()
+        };
+        assert_eq!(stack.current().unwrap().cursor, 1);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .job_traits_known = Some(vec![23]);
+        app.update();
+        press(&mut app, Key::ArrowUp);
+        press(&mut app, Key::Enter);
+        assert_eq!(selection(&app).row, MenuRowId(1559));
+        press(&mut app, Key::Enter);
+        assert_eq!(selection(&app).row, MenuRowId(1559));
+        assert_eq!(
+            app.world()
+                .resource::<SceneState>()
+                .local_toasts
+                .last()
+                .unwrap()
+                .text,
+            "Job traits are always active."
+        );
+        assert!(rx.try_recv().is_err());
+    }
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified October spell and command assets"]
+    fn canonical_source_loss_stale_pointer_membership_and_provider_omission_are_qualified() {
+        let (mut app, mut rx) = canonical_app();
+        root(&mut app, "Magic");
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::ArrowDown);
+        let stale = selection(&app);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .spells_known = vec![2];
+        app.update();
+        assert_eq!(selection(&app).row, MenuRowId(2));
+        app.world_mut().resource_mut::<Probe>().pointer = Some(stale);
+        app.update();
+        assert!(rx.try_recv().is_err());
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::Menu(_)
+        ));
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .spells_known_received = false;
+        app.update();
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        assert!(app
+            .world()
+            .resource::<MenuProviders>()
+            .owner(MenuRoute::Magic)
+            .is_some());
+        assert!(app
+            .world()
+            .resource::<MenuProviders>()
+            .projection(MenuRoute::Magic, MagicCategory::White.page())
+            .is_none());
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .spells_known_received = true;
+        app.update();
+        root(&mut app, "Magic");
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::Enter);
+        let before = selection(&app);
+        let replacement =
+            ffxi_dat::DatRoot::open(std::env::var_os("FFXI_DAT_PATH").expect("set FFXI_DAT_PATH"))
+                .unwrap()
+                .with_overlays(Vec::new());
+        let source = std::sync::Arc::new(replacement);
+        app.world_mut()
+            .resource_mut::<kuluu_render::ui_element_atlas::UiElementDatRoot>()
+            .0 = Some(source.clone());
+        app.world_mut()
+            .resource_mut::<kuluu_render::hud::item_dat_root::ItemDatRoot>()
+            .0 = Some(source);
+        app.update();
+        assert_ne!(selection(&app).projection, before.projection);
+        app.world_mut()
+            .resource_mut::<CataloguePresentationAvailable>()
+            .magic = false;
+        app.update();
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        assert!(app
+            .world()
+            .resource::<MenuProviders>()
+            .projection(MenuRoute::Magic, MenuPageId::ROOT)
+            .is_none());
+        assert!(rx.try_recv().is_err());
+    }
+    #[test]
+    fn existing_sender_receipt_distinguishes_enqueue_and_channel_failure() {
+        let mut scene = SceneState::default();
+        scene.snapshot.self_char_id = Some(7);
+        scene.snapshot.entities = vec![super::super::sub_target_pick_tests::ent(
+            7,
+            kuluu_snapshot::EntityKind::Pc,
+            0.0,
+        )];
+        let entities = scene.snapshot.entities.clone();
+        let (tx, mut rx) = tokio::sync::mpsc::channel(1);
+        let send = |scene: &mut SceneState, tx: &tokio::sync::mpsc::Sender<AgentCommand>| {
+            dispatch_dynamic_menu_action(
+                kuluu_render::hud::menu::DynamicMenuAction::CastSpell { spell_id: 1 },
+                Some(7),
+                scene.snapshot.self_pos.pos,
+                &entities,
+                tx,
+                scene,
+            )
+        };
+        assert_eq!(send(&mut scene, &tx), DynamicActionSubmission::Submitted);
+        assert_eq!(send(&mut scene, &tx), DynamicActionSubmission::NotSubmitted);
+        assert!(matches!(
+            rx.try_recv().unwrap(),
+            AgentCommand::Action {
+                target_id: 7,
+                kind: ActionKind::CastMagic { spell_id: 1, .. },
+                ..
+            }
+        ));
+        assert!(rx.try_recv().is_err());
+        drop(rx);
+        assert_eq!(send(&mut scene, &tx), DynamicActionSubmission::NotSubmitted);
+    }
+    #[test]
+    fn shared_coordinator_clears_only_owned_stale_target_checkpoints() {
+        for loss in 0..5 {
+            let (mut app, mut rx) = catalogue_app(true, false, false);
+            {
+                let mut scene = app.world_mut().resource_mut::<SceneState>();
+                scene.snapshot.stage = Stage::InZone;
+                scene.snapshot.self_char_id = Some(7);
+            }
+            app.update();
+            let key = {
+                let mut providers = app.world_mut().resource_mut::<MenuProviders>();
+                providers.register(MenuRoute::Magic, MAGIC).unwrap();
+                providers
+                    .publish(
+                        MenuRoute::Magic,
+                        MAGIC,
+                        MagicCategory::White.page(),
+                        MenuVerticalPolicy::Wrap,
+                        "Magic List".into(),
+                        vec![row(
+                            1,
+                            "Cure",
+                            "Help",
+                            MenuRowAction::Domain(MenuActionId(1)),
+                        )],
+                    )
+                    .unwrap()
+            };
+            let mut picker = kuluu_render::input_mode::SubTargetState::open(
+                kuluu_render::input_mode::SubTargetAction::Spell(1),
+                0,
+                InputMode::World,
+            );
+            picker.provider_origin = Some(kuluu_render::input_mode::ProviderTargetOrigin {
+                selection: MenuRowSelection {
+                    projection: key,
+                    row: MenuRowId(1),
+                },
+                self_id: 7,
+                zone_generation: 0,
+                confirm_to: Some(MenuStack::root()),
+            });
+            app.insert_resource(InputMode::SubTarget(picker.clone()));
+            app.update();
+            assert!(matches!(
+                app.world().resource::<InputMode>(),
+                InputMode::SubTarget(_)
+            ));
+            match loss {
+                0 => {
+                    app.world_mut()
+                        .resource_mut::<MenuProviders>()
+                        .clear_page(MenuRoute::Magic, MagicCategory::White.page());
+                }
+                1 => {
+                    app.world_mut()
+                        .remove_resource::<ProviderMenuInputAvailable>();
+                }
+                2 => {
+                    app.world_mut()
+                        .resource_mut::<SceneState>()
+                        .snapshot
+                        .zone_generation += 1;
+                }
+                3 => {
+                    app.world_mut()
+                        .resource_mut::<SceneState>()
+                        .snapshot
+                        .self_char_id = Some(8);
+                }
+                _ => {
+                    app.world_mut().resource_mut::<SceneState>().snapshot.stage =
+                        Stage::Disconnected;
+                }
+            }
+            app.update();
+            assert!(matches!(
+                app.world().resource::<InputMode>(),
+                InputMode::World
+            ));
+            assert!(rx.try_recv().is_err());
+            picker.provider_origin = None;
+            app.insert_resource(InputMode::SubTarget(picker));
+            app.update();
+            assert!(matches!(
+                app.world().resource::<InputMode>(),
+                InputMode::SubTarget(_)
+            ));
+        }
+    }
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified October catalogue, spell and command assets"]
+    fn canonical_magic_focus_survives_real_keyboard_and_pointer_category_and_world_roundtrips() {
+        use super::super::provider_menu::tests::{dispatch_app, enter};
+        use kuluu_render::hud::menu::MenuRowActivated;
+        use kuluu_render::hud::menu_navigation::MenuProviderHovered;
+        let mut app = dispatch_app(MenuProviders::default(), MenuStack::root());
+        let (tx, mut rx) = tokio::sync::mpsc::channel(8);
+        app.insert_resource(CommandTx(tx));
+        app.add_plugins((MagicMenuPlugin, AbilityMenuPlugin))
+            .add_message::<MenuRowActivated>()
+            .add_message::<kuluu_render::hud::quick_action::QuickActionActivated>()
+            .add_message::<kuluu_render::hud::target_action_menu::TargetActionActivated>()
+            .add_message::<kuluu_render::hud::item_detail::InventorySortRequested>()
+            .add_systems(
+                Update,
+                mouse_nav_dispatch_system
+                    .in_set(NativeProviderMenuSet::Dispatch)
+                    .after(text_input_system),
+            );
+        install_canonical_fixture(&mut app);
+        let key = |app: &mut App, logical, physical| {
+            enter(app, logical, physical);
+            app.update();
+        };
+        root(&mut app, "Magic");
+        key(&mut app, Key::Enter, KeyCode::Enter);
+        key(&mut app, Key::Enter, KeyCode::Enter);
+        key(&mut app, Key::ArrowDown, KeyCode::ArrowDown);
+        assert_eq!(selection(&app).row, MenuRowId(2));
+        key(&mut app, Key::Escape, KeyCode::Escape);
+        key(&mut app, Key::ArrowDown, KeyCode::ArrowDown);
+        key(&mut app, Key::Enter, KeyCode::Enter);
+        assert_eq!(
+            kind(&app),
+            Some(MenuKind::Provided {
+                route: MenuRoute::Magic,
+                page: MagicCategory::Black.page()
+            })
+        );
+        key(&mut app, Key::Escape, KeyCode::Escape);
+        key(&mut app, Key::ArrowUp, KeyCode::ArrowUp);
+        key(&mut app, Key::Enter, KeyCode::Enter);
+        assert_eq!(selection(&app).row, MenuRowId(2));
+        for _ in 0..3 {
+            key(&mut app, Key::Escape, KeyCode::Escape);
+        }
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::World
+        ));
+        root(&mut app, "Magic");
+        key(&mut app, Key::Enter, KeyCode::Enter);
+        let white = selection(&app);
+        app.world_mut()
+            .resource_mut::<Messages<MenuRowActivated>>()
+            .write(MenuRowActivated {
+                slot: 0,
+                provider: Some(white),
+            });
+        app.update();
+        assert_eq!(selection(&app).row, MenuRowId(2));
+        let first = {
+            let providers = app.world().resource::<MenuProviders>();
+            let page = providers
+                .projection(MenuRoute::Magic, MagicCategory::White.page())
+                .unwrap();
+            MenuRowSelection {
+                projection: page.key,
+                row: MenuRowId(1),
+            }
+        };
+        app.world_mut()
+            .resource_mut::<Messages<MenuProviderHovered>>()
+            .write(MenuProviderHovered(first));
+        app.update();
+        assert_eq!(selection(&app).row, MenuRowId(1));
+        key(&mut app, Key::Escape, KeyCode::Escape);
+        let white = selection(&app);
+        app.world_mut()
+            .resource_mut::<Messages<MenuRowActivated>>()
+            .write(MenuRowActivated {
+                slot: 0,
+                provider: Some(white),
+            });
+        app.update();
+        assert_eq!(selection(&app).row, MenuRowId(1));
+        assert!(rx.try_recv().is_err());
+    }
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified October catalogue, spell and command assets"]
+    fn missing_ability_source_preserves_magic_memory_and_active_stable_focus() {
+        let (mut app, mut rx) = catalogue_app(true, true, true);
+        install_canonical_fixture_sources(&mut app, true, false);
+        assert!(!app.world().contains_resource::<OriginalCommandText>());
+        root(&mut app, "Magic");
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::ArrowDown);
+        let focused = selection(&app);
+        assert_eq!(focused.row, MenuRowId(2));
+        app.update();
+        assert_eq!(
+            app.world().resource::<CatalogueCategoryMemory>().focus,
+            Some(focused)
+        );
+        assert_eq!(
+            app.world()
+                .resource::<CatalogueCategoryMemory>()
+                .magic
+                .get(&MagicCategory::White.page()),
+            Some(&MenuRowId(2))
+        );
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .spells_known = vec![2];
+        app.update();
+        assert_eq!(selection(&app).row, MenuRowId(2));
+        assert_ne!(selection(&app).projection, focused.projection);
+        assert_eq!(
+            app.world().resource::<CatalogueCategoryMemory>().focus,
+            Some(selection(&app))
+        );
+        let InputMode::Menu(stack) = app.world().resource::<InputMode>() else {
+            panic!("Magic menu closed");
+        };
+        assert_eq!(stack.current().unwrap().cursor, 0);
+        assert!(app
+            .world()
+            .resource::<MenuProviders>()
+            .projection(MenuRoute::Abilities, MenuPageId::ROOT)
+            .is_none());
+        assert!(rx.try_recv().is_err());
+    }
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified October catalogue, spell and command assets"]
+    fn canonical_magic_focus_prunes_removed_members_and_clears_on_qualification_and_source_loss() {
+        let (mut app, mut rx) = canonical_app();
+        root(&mut app, "Magic");
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::ArrowDown);
+        assert_eq!(selection(&app).row, MenuRowId(2));
+        press(&mut app, Key::Escape);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .spells_known = vec![1];
+        app.update();
+        assert!(!app
+            .world()
+            .resource::<CatalogueCategoryMemory>()
+            .magic
+            .contains_key(&MagicCategory::White.page()));
+        press(&mut app, Key::Enter);
+        assert_eq!(selection(&app).row, MenuRowId(1));
+        press(&mut app, Key::Escape);
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .spells_known_received = false;
+        app.update();
+        assert!(app
+            .world()
+            .resource::<CatalogueCategoryMemory>()
+            .magic
+            .is_empty());
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .spells_known_received = true;
+        app.update();
+        root(&mut app, "Magic");
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::Enter);
+        press(&mut app, Key::Escape);
+        assert!(!app
+            .world()
+            .resource::<CatalogueCategoryMemory>()
+            .magic
+            .is_empty());
+        let root = ffxi_dat::DatRoot::open(std::env::var_os("FFXI_DAT_PATH").unwrap())
+            .unwrap()
+            .with_overlays(Vec::new());
+        let source = std::sync::Arc::new(root);
+        app.world_mut()
+            .resource_mut::<kuluu_render::ui_element_atlas::UiElementDatRoot>()
+            .0 = Some(source.clone());
+        app.world_mut()
+            .resource_mut::<kuluu_render::hud::item_dat_root::ItemDatRoot>()
+            .0 = Some(source);
+        app.update();
+        assert!(app
+            .world()
+            .resource::<CatalogueCategoryMemory>()
+            .magic
+            .is_empty());
+        assert!(rx.try_recv().is_err());
+    }
+    #[test]
+    #[ignore = "requires explicit FFXI_DAT_PATH with the qualified October spell and command assets"]
+    fn canonical_real_keyboard_and_mouse_dispatch_do_not_reuse_catalogue_confirmation() {
+        use super::super::provider_menu::tests::{dispatch_app, enter};
+        use kuluu_render::hud::menu::MenuRowActivated;
+        let mut app = dispatch_app(MenuProviders::default(), MenuStack::root());
+        let (tx, mut rx) = tokio::sync::mpsc::channel(8);
+        app.insert_resource(CommandTx(tx));
+        app.add_plugins((MagicMenuPlugin, AbilityMenuPlugin))
+            .add_message::<MenuRowActivated>()
+            .add_message::<kuluu_render::hud::quick_action::QuickActionActivated>()
+            .add_message::<kuluu_render::hud::target_action_menu::TargetActionActivated>()
+            .add_message::<kuluu_render::hud::item_detail::InventorySortRequested>()
+            .add_systems(
+                Update,
+                mouse_nav_dispatch_system
+                    .in_set(NativeProviderMenuSet::Dispatch)
+                    .after(text_input_system),
+            );
+        install_canonical_fixture(&mut app);
+        root(&mut app, "Magic");
+        enter(&mut app, Key::Enter, KeyCode::Enter);
+        app.update();
+        assert_eq!(
+            kind(&app),
+            Some(MenuKind::Provided {
+                route: MenuRoute::Magic,
+                page: MenuPageId::ROOT
+            })
+        );
+        assert!(rx.try_recv().is_err());
+        let category_press = selection(&app);
+        enter(&mut app, Key::Enter, KeyCode::Enter);
+        app.world_mut()
+            .resource_mut::<Messages<MenuRowActivated>>()
+            .write(MenuRowActivated {
+                slot: 0,
+                provider: Some(category_press),
+            });
+        app.update();
+        assert_eq!(
+            kind(&app),
+            Some(MenuKind::Provided {
+                route: MenuRoute::Magic,
+                page: MagicCategory::White.page()
+            })
+        );
+        assert!(rx.try_recv().is_err());
+        let stale = selection(&app);
+        let old_context = app.world().resource::<MagicState>().context.unwrap();
+        let replacement = ffxi_dat::DatRoot::open(std::env::var_os("FFXI_DAT_PATH").unwrap())
+            .unwrap()
+            .with_overlays(Vec::new());
+        let source = std::sync::Arc::new(replacement);
+        app.world_mut()
+            .resource_mut::<kuluu_render::ui_element_atlas::UiElementDatRoot>()
+            .0 = Some(source.clone());
+        app.world_mut()
+            .resource_mut::<kuluu_render::hud::item_dat_root::ItemDatRoot>()
+            .0 = Some(source);
+        app.update();
+        let new_context = app.world().resource::<MagicState>().context.unwrap();
+        assert_ne!(old_context.text_generation, new_context.text_generation);
+        assert!(app
+            .world()
+            .resource::<MenuProviders>()
+            .resolve(stale)
+            .is_err());
+        app.world_mut()
+            .resource_mut::<Messages<MenuRowActivated>>()
+            .write(MenuRowActivated {
+                slot: 0,
+                provider: Some(stale),
+            });
+        app.update();
+        assert_eq!(
+            kind(&app),
+            Some(MenuKind::Provided {
+                route: MenuRoute::Magic,
+                page: MagicCategory::White.page()
+            })
+        );
+        assert!(rx.try_recv().is_err());
+        let selected = selection(&app);
+        enter(&mut app, Key::Enter, KeyCode::Enter);
+        app.world_mut()
+            .resource_mut::<Messages<MenuRowActivated>>()
+            .write(MenuRowActivated {
+                slot: 0,
+                provider: Some(selected),
+            });
+        app.world_mut()
+            .resource_mut::<Messages<kuluu_render::hud::quick_action::QuickActionActivated>>()
+            .write(kuluu_render::hud::quick_action::QuickActionActivated { slot: 0 });
+        app.update();
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::SubTarget(_)
+        ));
+        assert!(rx.try_recv().is_err());
+        enter(&mut app, Key::Escape, KeyCode::Escape);
+        app.update();
+        assert_eq!(selection(&app).row, MenuRowId(1));
+        assert!(app.world().resource::<Target>().id.is_none());
+        assert!(rx.try_recv().is_err());
+        app.world_mut().resource_mut::<Target>().id = Some(7);
+        let selected = selection(&app);
+        app.world_mut()
+            .resource_mut::<Messages<MenuRowActivated>>()
+            .write(MenuRowActivated {
+                slot: 0,
+                provider: Some(selected),
+            });
+        app.update();
+        enter(&mut app, Key::Escape, KeyCode::Escape);
+        app.update();
+        assert_eq!(selection(&app).row, MenuRowId(1));
+        assert_eq!(app.world().resource::<Target>().id, Some(7));
+        assert!(rx.try_recv().is_err());
+        enter(&mut app, Key::Enter, KeyCode::Enter);
+        app.update();
+        assert!(matches!(
+            app.world().resource::<InputMode>(),
+            InputMode::SubTarget(_)
+        ));
+        assert!(rx.try_recv().is_err());
+        enter(&mut app, Key::Enter, KeyCode::Enter);
+        app.update();
+        assert!(matches!(
+            rx.try_recv().unwrap(),
+            AgentCommand::Action {
+                kind: ActionKind::CastMagic { spell_id: 1, .. },
+                ..
+            }
+        ));
+        assert!(rx.try_recv().is_err());
+        assert_eq!(
+            kind(&app),
+            Some(MenuKind::Provided {
+                route: MenuRoute::Magic,
+                page: MenuPageId::ROOT
+            })
+        );
+    }
+    #[test]
+    fn group_constituents_can_omit_each_native_or_render_catalogue_independently() {
+        use super::super::provider_menu::NativeCommandMenuPlugins;
+        use bevy::app::PluginGroup;
+        use kuluu_render::hud::catalogue_menu::{
+            AbilityMenuPresentationPlugin, MagicMenuPresentationPlugin,
+        };
+        for omitted in 0..7 {
+            let mut app = App::new();
+            app.add_plugins(StatesPlugin)
+                .init_state::<AppPhase>()
+                .init_resource::<InputMode>()
+                .init_resource::<Assets<Image>>();
+            let mut group = NativeCommandMenuPlugins.build();
+            match omitted {
+                0 => group = group.disable::<MagicMenuPlugin>(),
+                1 => group = group.disable::<AbilityMenuPlugin>(),
+                2 => group = group.disable::<MagicMenuPresentationPlugin>(),
+                3 => group = group.disable::<AbilityMenuPresentationPlugin>(),
+                4 => {
+                    group = group
+                        .disable::<kuluu_render::hud::catalogue_menu::CatalogueAppearancePlugin>()
+                }
+                5 => group = group.disable::<kuluu_render::catalogue_art::CatalogueArtPlugin>(),
+                _ => {
+                    group = group
+                        .disable::<kuluu_render::catalogue_panel_gate::CataloguePanelGatePlugin>()
+                }
+            };
+            app.add_plugins(group);
+            app.update();
+            let providers = app.world().resource::<MenuProviders>();
+            assert_eq!(providers.owner(MenuRoute::Magic).is_some(), omitted != 0);
+            assert_eq!(
+                providers.owner(MenuRoute::Abilities).is_some(),
+                omitted != 1
+            );
+            let available = app.world().resource::<CataloguePresentationAvailable>();
+            assert_eq!(available.magic, omitted != 2);
+            assert_eq!(available.abilities, omitted != 3);
+            assert!(providers
+                .projection(MenuRoute::Magic, MenuPageId::ROOT)
+                .is_none());
+            assert!(providers
+                .projection(MenuRoute::Abilities, MenuPageId::ROOT)
+                .is_none());
+        }
+    }
+    #[test]
+    fn sampled_next_requires_current_actor_zone_and_source_without_a_second_clock() {
+        let mut snapshot = SceneSnapshot {
+            stage: Stage::InZone,
+            self_char_id: Some(7),
+            zone_id: Some(231),
+            ..default()
+        };
+        assert_eq!(spell_next(&snapshot, 1), None);
+        snapshot.spell_recasts = Some(kuluu_snapshot::SpellRecastSnapshot {
+            actor_id: 7,
+            zone_id: 231,
+            epoch: 1,
+            revision: 1,
+            source: kuluu_snapshot::SpellRecastSource::QualifiedOriginalCatalog,
+            entries: vec![],
+        });
+        assert_eq!(spell_next(&snapshot, 1), Some(0));
+        snapshot
+            .spell_recasts
+            .as_mut()
+            .unwrap()
+            .entries
+            .push(kuluu_snapshot::SpellRecastEntry {
+                spell_id: 1,
+                state: kuluu_snapshot::SpellRecastState::Received {
+                    next_seconds: 5,
+                    basis: kuluu_snapshot::SpellRecastBasis::ReceivedDuration,
+                },
+            });
+        assert_eq!(spell_next(&snapshot, 1), Some(5));
+        snapshot.self_char_id = Some(8);
+        assert_eq!(spell_next(&snapshot, 1), None);
+        snapshot.self_char_id = Some(7);
+        snapshot.zone_id = Some(232);
+        assert_eq!(spell_next(&snapshot, 1), None);
+        snapshot.zone_id = Some(231);
+        snapshot.spell_recasts.as_mut().unwrap().source =
+            kuluu_snapshot::SpellRecastSource::MissingSource;
+        assert_eq!(spell_next(&snapshot, 1), None);
+    }
+}

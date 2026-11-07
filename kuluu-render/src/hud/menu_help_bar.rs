@@ -660,6 +660,21 @@ pub fn update_menu_help_bar(
             false,
         ),
         InputMode::SubTarget(st)
+            if st.provider_origin.as_ref().is_some_and(|origin| {
+                origin.selection.projection.route == super::menu_navigation::MenuRoute::Magic
+            }) =>
+        {
+            (
+                catalogue_spell_target_help(
+                    st,
+                    sources.providers.as_deref(),
+                    &scene.snapshot,
+                    sources.provider_input.is_some(),
+                ),
+                false,
+            )
+        }
+        InputMode::SubTarget(st)
             if matches!(st.action, crate::input_mode::SubTargetAction::Trade { .. }) =>
         {
             (
@@ -807,6 +822,8 @@ pub struct HelpBarViews<'w, 's> {
 /// parameter limit.
 #[derive(bevy::ecs::system::SystemParam)]
 pub struct HelpSources<'w> {
+    providers: Option<Res<'w, super::menu_navigation::MenuProviders>>,
+    provider_input: Option<Res<'w, super::menu_navigation::ProviderMenuInputAvailable>>,
     engaged_action: Option<Res<'w, EngagedActionMenuHelp>>,
     currency_text: Option<Res<'w, crate::hud::currencies::CurrencyText>>,
     trade: Option<Res<'w, crate::hud::trade::TradeState>>,
@@ -834,6 +851,36 @@ fn retained_action_help(
         title: "Commands".into(),
         counter: None,
         hint: hint.into(),
+    })
+}
+
+fn catalogue_spell_target_help(
+    state: &crate::input_mode::SubTargetState,
+    providers: Option<&super::menu_navigation::MenuProviders>,
+    snapshot: &kuluu_snapshot::SceneSnapshot,
+    input_available: bool,
+) -> Option<BarContent> {
+    use super::menu_navigation::{MenuActionId, MenuRoute, MenuRowAction};
+    let origin = state.provider_origin.as_ref()?;
+    if !input_available
+        || origin.selection.projection.route != MenuRoute::Magic
+        || snapshot.stage != kuluu_snapshot::Stage::InZone
+        || snapshot.self_char_id != Some(origin.self_id)
+        || snapshot.zone_generation != origin.zone_generation
+    {
+        return None;
+    }
+    let crate::input_mode::SubTargetAction::Spell(id) = state.action else {
+        return None;
+    };
+    let row = providers?.resolve(origin.selection).ok()?;
+    if row.action != MenuRowAction::Domain(MenuActionId(u64::from(id))) {
+        return None;
+    }
+    Some(BarContent {
+        title: row.label.clone(),
+        counter: None,
+        hint: "Select target of spell.".into(),
     })
 }
 
@@ -1485,5 +1532,67 @@ mod tests {
         state.dismount_confirm = false;
         state.sub = Some(SubActionStack::with(SubAction::Items));
         assert!(retained_action_help(&state, Some(&source)).is_none());
+    }
+    #[test]
+    fn owned_spell_picker_help_uses_the_current_qualified_row_only() {
+        use super::super::menu_navigation::{
+            MenuActionId, MenuPageId, MenuProviderId, MenuProviderRow, MenuProviders, MenuRoute,
+            MenuRowAction, MenuRowId, MenuRowSelection, MenuVerticalPolicy,
+        };
+        let snapshot = kuluu_snapshot::SceneSnapshot {
+            stage: kuluu_snapshot::Stage::InZone,
+            self_char_id: Some(7),
+            ..default()
+        };
+        let mut providers = MenuProviders::default();
+        let owner = MenuProviderId("target-help-test");
+        providers.register(MenuRoute::Magic, owner).unwrap();
+        let key = providers
+            .publish(
+                MenuRoute::Magic,
+                owner,
+                MenuPageId(1),
+                MenuVerticalPolicy::Wrap,
+                "Magic List".into(),
+                vec![MenuProviderRow {
+                    id: MenuRowId(1),
+                    label: "Cure".into(),
+                    help: "Restores HP.".into(),
+                    enabled: true,
+                    action: MenuRowAction::Domain(MenuActionId(1)),
+                }],
+            )
+            .unwrap();
+        let mut picker = crate::input_mode::SubTargetState::open(
+            crate::input_mode::SubTargetAction::Spell(1),
+            0,
+            InputMode::World,
+        );
+        assert!(catalogue_spell_target_help(&picker, Some(&providers), &snapshot, true).is_none());
+        picker.provider_origin = Some(crate::input_mode::ProviderTargetOrigin {
+            selection: MenuRowSelection {
+                projection: key,
+                row: MenuRowId(1),
+            },
+            self_id: 7,
+            zone_generation: 0,
+            confirm_to: None,
+        });
+        let content =
+            catalogue_spell_target_help(&picker, Some(&providers), &snapshot, true).unwrap();
+        assert_eq!(content.title, "Cure");
+        assert_eq!(content.hint, "Select target of spell.");
+        assert_eq!(content.counter, None);
+        assert!(catalogue_spell_target_help(&picker, None, &snapshot, true).is_none());
+        assert!(catalogue_spell_target_help(&picker, Some(&providers), &snapshot, false).is_none());
+        let mut replaced = snapshot.clone();
+        replaced.self_char_id = Some(8);
+        assert!(catalogue_spell_target_help(&picker, Some(&providers), &replaced, true).is_none());
+
+        picker.action = crate::input_mode::SubTargetAction::Spell(2);
+        assert!(catalogue_spell_target_help(&picker, Some(&providers), &snapshot, true).is_none());
+        picker.action = crate::input_mode::SubTargetAction::Spell(1);
+        providers.clear_page(MenuRoute::Magic, MenuPageId(1));
+        assert!(catalogue_spell_target_help(&picker, Some(&providers), &snapshot, true).is_none());
     }
 }

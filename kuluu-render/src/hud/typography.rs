@@ -14,6 +14,10 @@ pub enum HudFace {
     Oblique,
 }
 
+/// Catalogue counter cells and small section headings use the selected HUD face.
+#[derive(Component)]
+pub struct CatalogueItalic;
+
 #[derive(Resource, Default)]
 struct HudFont(Handle<Font>);
 
@@ -50,6 +54,7 @@ impl Plugin for HudTypographyPlugin {
 }
 
 type ItalicLabels = Or<(
+    With<CatalogueItalic>,
     With<party_frame::PartyTitle>,
     With<super::target_panel::TargetTitle>,
     With<network_status::NetPercentLabel>,
@@ -380,5 +385,56 @@ mod tests {
         );
         app.update();
         assert!(app.world().resource::<Seen>().0);
+    }
+    #[test]
+    fn catalogue_roles_are_oblique_without_restyling_body_or_help_siblings() {
+        let mut app = app(Some(HudFace::Oblique), None);
+        let parent = app.world_mut().spawn(Node::default()).id();
+        let role = |world: &mut World, label: &str| {
+            world
+                .spawn((
+                    CatalogueItalic,
+                    Text::new(label),
+                    TextFont::from_font_size(11.0),
+                    ChildOf(parent),
+                ))
+                .id()
+        };
+        let label = role(app.world_mut(), "Next");
+        let value = role(app.world_mut(), "1092:15");
+        let heading = role(app.world_mut(), "Options");
+        let row = app
+            .world_mut()
+            .spawn((
+                Text::new("Cure"),
+                TextFont::from_font_size(14.0),
+                ChildOf(parent),
+            ))
+            .id();
+        let help = app
+            .world_mut()
+            .spawn((
+                menu_help_bar::MenuHelpHint,
+                Text::new("Select target of spell."),
+                TextFont::from_font_size(14.0),
+                ChildOf(parent),
+            ))
+            .id();
+        app.update();
+        let italic = FontSource::Handle(app.world().resource::<HudFont>().0.clone());
+        for entity in [label, value, heading] {
+            assert_eq!(font(&app, entity), italic);
+            assert!(!app
+                .world()
+                .entity(entity)
+                .contains::<menu_help_bar::MenuHelpCounter>());
+        }
+        for entity in [row, help] {
+            assert_eq!(font(&app, entity), regular(&app));
+        }
+        assert_eq!(
+            app.world().get::<TextFont>(value).unwrap().font_size,
+            TextFont::from_font_size(11.0).font_size
+        );
     }
 }

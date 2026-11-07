@@ -13,6 +13,7 @@ use kuluu_render::{
 
 use super::debug_heights::DebugHeightsRequest;
 
+mod catalogue_menu;
 mod chat;
 pub use chat::ChatInputPlugin;
 
@@ -528,6 +529,13 @@ pub(crate) fn text_input_system(
                     kuluu_render::input_mode::SubTargetAction::Trade { .. }
                 ) => {}
             InputMode::SubTarget(state) => {
+                if !slash_writers
+                    .provider_menu
+                    .target_origin_valid(state.provider_origin.as_ref(), &scene_state.snapshot)
+                {
+                    *mode = InputMode::World;
+                    continue;
+                }
                 if let Some(next) = handle_sub_target_key(
                     &ev.logical_key,
                     &bindings,
@@ -1344,7 +1352,7 @@ fn handle_sub_target_key(
             return None;
         }
         let self_pos = scene_state.snapshot.self_pos.pos;
-        dispatch_dynamic_menu_action(
+        let submitted = dispatch_dynamic_menu_action(
             dynamic_action_for(state.action),
             Some(id),
             self_pos,
@@ -1352,6 +1360,15 @@ fn handle_sub_target_key(
             cmd_tx,
             scene_state,
         );
+        if submitted == DynamicActionSubmission::Submitted {
+            if let Some(continuation) = state
+                .provider_origin
+                .as_ref()
+                .and_then(|origin| origin.confirm_to.as_ref())
+            {
+                return Some(InputMode::Menu(continuation.clone()));
+            }
+        }
         return Some(InputMode::World);
     }
 
@@ -1359,6 +1376,12 @@ fn handle_sub_target_key(
         return Some((*state.return_to).clone());
     }
     None
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum DynamicActionSubmission {
+    Submitted,
+    NotSubmitted,
 }
 
 /// Fires a confirmed dynamic-menu action. OpenItemAction and DropItem are
@@ -1370,7 +1393,7 @@ fn dispatch_dynamic_menu_action(
     entities: &[kuluu_snapshot::Entity],
     cmd_tx: &Sender<AgentCommand>,
     scene_state: &mut SceneState,
-) {
+) -> DynamicActionSubmission {
     use kuluu_render::hud::menu::DynamicMenuAction as A;
     // Refuse an ability still on recast client-side (retail blocks it locally rather
     // than sending it and getting the server's "wait longer" reject).
@@ -1387,7 +1410,7 @@ fn dispatch_dynamic_menu_action(
                 kuluu_render::hud::format_timer(remaining)
             ),
         );
-        return;
+        return DynamicActionSubmission::NotSubmitted;
     }
     let self_char_id = scene_state.snapshot.self_char_id;
     let pick_target = |require: bool| -> Option<(u32, u16)> {
@@ -1424,7 +1447,7 @@ fn dispatch_dynamic_menu_action(
                     scene_state,
                     "[menu] cast: no target and self not resolved yet".into(),
                 );
-                return;
+                return DynamicActionSubmission::NotSubmitted;
             };
             (
                 "cast",
@@ -1450,7 +1473,7 @@ fn dispatch_dynamic_menu_action(
             };
             let Some((tid, tidx)) = resolved else {
                 push_system_chat_line(scene_state, "[menu] ability: no target".into());
-                return;
+                return DynamicActionSubmission::NotSubmitted;
             };
             (
                 "ability",
@@ -1469,7 +1492,7 @@ fn dispatch_dynamic_menu_action(
                     scene_state,
                     "[menu] weaponskill: requires a battle target".into(),
                 );
-                return;
+                return DynamicActionSubmission::NotSubmitted;
             };
             (
                 "weaponskill",
@@ -1488,7 +1511,7 @@ fn dispatch_dynamic_menu_action(
                     scene_state,
                     "[menu] ranged attack: requires a battle target".into(),
                 );
-                return;
+                return DynamicActionSubmission::NotSubmitted;
             };
             (
                 "ranged",
@@ -1502,7 +1525,7 @@ fn dispatch_dynamic_menu_action(
         A::Dismount | A::ChocoboDig => {
             let Some((tid, tidx)) = self_target() else {
                 push_system_chat_line(scene_state, "[menu] mount: self not resolved yet".into());
-                return;
+                return DynamicActionSubmission::NotSubmitted;
             };
             let (label, kind) = if matches!(action, A::Dismount) {
                 ("dismount", ActionKind::Dismount)
@@ -1566,7 +1589,7 @@ fn dispatch_dynamic_menu_action(
                         .unwrap_or(0);
                     if main_job == 0 {
                         push_system_chat_line(scene_state, "[menu] jobemote: job unknown".into());
-                        return;
+                        return DynamicActionSubmission::NotSubmitted;
                     }
                     emote::JOB_PARAM_BASE + (main_job as u16 - 1)
                 }
@@ -1583,9 +1606,13 @@ fn dispatch_dynamic_menu_action(
                 },
             )
         }
-        A::OpenItemAction { .. } | A::DropItem { .. } | A::SelectEquipmentItem { .. } => return,
+        A::OpenItemAction { .. } | A::DropItem { .. } | A::SelectEquipmentItem { .. } => {
+            return DynamicActionSubmission::NotSubmitted;
+        }
         // Handled in confirm_menu_at_cursor (they push the next menu level).
-        A::KeyItemCategory { .. } | A::KeyItem { .. } => return,
+        A::KeyItemCategory { .. } | A::KeyItem { .. } => {
+            return DynamicActionSubmission::NotSubmitted;
+        }
         A::EquipItem {
             container,
             container_index,
@@ -1637,6 +1664,9 @@ fn dispatch_dynamic_menu_action(
     };
     if let Err(e) = cmd_tx.try_send(cmd) {
         push_system_chat_line(scene_state, format!("[menu] {kind_name} dropped: {e}"));
+        DynamicActionSubmission::NotSubmitted
+    } else {
+        DynamicActionSubmission::Submitted
     }
 }
 

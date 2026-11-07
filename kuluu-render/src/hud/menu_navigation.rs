@@ -12,6 +12,8 @@ use super::menu::DynamicMenu;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum MenuRoute {
+    Magic,
+    Abilities,
     Missions,
     Quests,
     ViewHouse,
@@ -19,10 +21,19 @@ pub enum MenuRoute {
 }
 
 impl MenuRoute {
-    pub const ALL: [Self; 4] = [Self::Missions, Self::Quests, Self::ViewHouse, Self::HelpDesk];
+    pub const ALL: [Self; 6] = [
+        Self::Magic,
+        Self::Abilities,
+        Self::Missions,
+        Self::Quests,
+        Self::ViewHouse,
+        Self::HelpDesk,
+    ];
 
     pub const fn root_label(self) -> &'static str {
         match self {
+            Self::Magic => "Magic",
+            Self::Abilities => "Abilities",
             Self::Missions => "Missions",
             Self::Quests => "Quests",
             Self::ViewHouse => "View House",
@@ -299,6 +310,11 @@ impl MenuProviders {
     pub fn clear_route(&mut self, route: MenuRoute) {
         self.projections
             .retain(|(existing, _), _| *existing != route);
+    }
+
+    /// Removes one page while preserving generation monotonicity for republication.
+    pub fn clear_page(&mut self, route: MenuRoute, page: MenuPageId) {
+        self.projections.remove(&(route, page));
     }
 
     fn require_owner(
@@ -1150,5 +1166,63 @@ mod tests {
             .map(|event| event.0)
             .collect();
         assert_eq!(hovers, vec![drawn]);
+    }
+}
+
+#[cfg(test)]
+mod catalogue_page_tests {
+    use super::*;
+    #[test]
+    fn unavailable_catalogue_page_does_not_drop_its_owner_or_category_root() {
+        let mut providers = MenuProviders::default();
+        let owner = MenuProviderId("catalogue-page-test");
+        providers.register(MenuRoute::Magic, owner).unwrap();
+        providers
+            .publish(
+                MenuRoute::Magic,
+                owner,
+                MenuPageId::ROOT,
+                MenuVerticalPolicy::Wrap,
+                "Categories".into(),
+                vec![],
+            )
+            .unwrap();
+        let publish = |providers: &mut MenuProviders| {
+            providers
+                .publish(
+                    MenuRoute::Magic,
+                    owner,
+                    MenuPageId(1),
+                    MenuVerticalPolicy::Wrap,
+                    "Spells".into(),
+                    vec![MenuProviderRow {
+                        id: MenuRowId(1),
+                        label: "Cure".into(),
+                        help: String::new(),
+                        enabled: true,
+                        action: MenuRowAction::Domain(MenuActionId(1)),
+                    }],
+                )
+                .unwrap()
+        };
+        let first = publish(&mut providers);
+        let selection = MenuRowSelection {
+            projection: first,
+            row: MenuRowId(1),
+        };
+        providers.clear_page(MenuRoute::Magic, MenuPageId(1));
+        assert_eq!(providers.owner(MenuRoute::Magic), Some(owner));
+        assert!(providers
+            .projection(MenuRoute::Magic, MenuPageId::ROOT)
+            .is_some());
+        assert_eq!(
+            providers.resolve(selection),
+            Err(MenuSelectionError::MissingProjection)
+        );
+        assert_ne!(publish(&mut providers), first);
+        assert_eq!(
+            providers.resolve(selection),
+            Err(MenuSelectionError::StaleProjection)
+        );
     }
 }
