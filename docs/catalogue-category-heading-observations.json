@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.28.2.1",
+  "parent": "kuluu-next-zdd.29.28.2",
+  "scope": "Small category-side Abilities heading in existing categories and retained Traits. Source qualification only; corrected native rendering remains unverified.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "reference_executable_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+    "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "provenance": "Original October assets, stock modified reference port, baseline36/original fonts/empty overlays. Reused trial settings and identities are sealed in the research manifest. No retail-hardware claim."
+  },
+  "observable_contract": {
+    "role": "Small Abilities heading centered above the six-button category pane. It stays visible over the retained category pane in the measured Traits and confirmation states. It is distinct from the top-left screen title and larger button captions.",
+    "source": {
+      "resource_file_id": 39542,
+      "path": "ROM/119/51.DAT",
+      "sha256": "04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d",
+      "element_group": "menu    comwin",
+      "frame": 20,
+      "descriptor": "menu    abimenu explicitly selects frame20 separately from body frame5."
+    },
+    "composition": "Use the complete authored12-part element: three decorative strips, then nine glyph parts. Preserve authored order and overlapping glyph positions. This role uses sprite glyphs from menu2fon, rather than an ordinary text/font invocation.",
+    "textures": {
+      "glyphs": "Static menu menu2fon,256x256 DXT3 in file39542.",
+      "decoration": "menu hfr1,32x32 DXT1 from the selected theme. Retained witness selected theme0/file14 ROM/0/14.DAT. Reuse the existing explicit selected-bank contract; no hard-coded theme default.",
+      "resource_seals": [
+        {
+          "file_id": 39542,
+          "path": "ROM/119/51.DAT",
+          "sha256": "04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d",
+          "required_textures": [
+            {
+              "name": "menu    buttonto",
+              "format": 161,
+              "dimensions": [
+                64,
+                64
+              ],
+              "chunk_sha256": "10cb40d2cd13b43789622775c00247db266cbc8ca196b7712feae64c77bd4d66"
+            },
+            {
+              "name": "font    font",
+              "format": 161,
+              "dimensions": [
+                256,
+                256
+              ],
+              "chunk_sha256": "68027829bc8373d8340798e8fc1d32442ceb275e2d83900a0a4bec82b5981fbf"
+            },
+            {
+              "name": "menu    menu2fon",
+              "format": 161,
+              "dimensions": [
+                256,
+                256
+              ],
+              "chunk_sha256": "ec3cb7c21b73ae6bfe9d53cc6253d0f3d94b33e03de3f2948aee5fae9819d58e"
+            }
+          ]
+        },
+        {
+          "file_id": 14,
+          "path": "ROM/0/14.DAT",
+          "sha256": "d0d0f69dd8cedae8799482d13343baaf93a18d11e83c405f1bf95a2280260b96",
+          "format_tag": 161,
+          "format_bytes": "31545844",
+          "required_textures": [
+            {
+              "name": "menu    newtex",
+              "format": 161,
+              "dimensions": [
+                128,
+                128
+              ],
+              "chunk_sha256": "ca765f8762a66aadab9f22434061af197407e1e06ff954ffac2fa54494c3edd5"
+            },
+            {
+              "name": "menu    hfr1",
+              "format": 161,
+              "dimensions": [
+                32,
+                32
+              ],
+              "chunk_sha256": "1ddd9ef55fb97db41d14ec356bca7be72b289a035bc899dbf20cad40031d704e"
+            },
+            {
+              "name": "menu    corner",
+              "format": 161,
+              "dimensions": [
+                32,
+                32
+              ],
+              "chunk_sha256": "42c6e28580cee83f02724ddb60f6df9909b805f917c223fe1984c17e00b69696"
+            },
+            {
+              "name": "menu    vfr1",
+              "format": 161,
+              "dimensions": [
+                32,
+                32
+              ],
+              "chunk_sha256": "60867fb6bb54ec89b85212cdbac83c2b54cb2bf46273e7649a5bc6fdbabd585a"
+            }
+          ]
+        }
+      ]
+    },
+    "placement": {
+      "relative_to_category_body_origin": [
+        0,
+        0
+      ],
+      "authored_union": [
+        22,
+        -3,
+        92,
+        6
+      ],
+      "glyph_union": [
+        30,
+        -3,
+        84,
+        6
+      ],
+      "retained_category_body_logical_origin": [
+        1152,
+        48
+      ],
+      "retained_D3D_vertex_origin": [
+        1151.5,
+        47.5
+      ],
+      "interpretation": "The retained draw translation equals body logical origin minus the existing half-pixel vertex adjustment. Preserve negative-y extent above the pane. Do not add a new half-pixel shift to native UI coordinates.",
+      "placement_limit": "This is authored geometry and matched retained draw origin. It is not a semantic typography baseline measurement."
+    },
+    "materials": {
+      "decorative_parts": "Serialized[1,2,0,1]; emitted SRC_ALPHA/ONE REVERSE_SUBTRACT. Center strip width54 exceeds32texels and repeats. Side strips preserve alpha gradients.",
+      "glyph_parts": "Serialized[1,0,1,1]; emitted SRC_ALPHA/INV_SRC_ALPHA ADD.",
+      "texture_stage": "MODULATE2X for texture and diffuse color/alpha in retained emitted draws.",
+      "sampler": "Nearest magnification, linear minification, repeat texture axes under existing qualified element contract.",
+      "color": "Preserve source per-vertex colors, established loader conversion and runtime modulation once. Captured glyph diffuse ARGB is c0808080. Captured strip inner/outer colors are61808080/00808080. These are sampled outputs, not universal neutral inputs.",
+      "alpha_test": "Retained draws enable GREATER against0; preserve existing prepared-element behavior."
+    }
+  },
+  "implementation_direction": {
+    "owner": "Existing AbilityMenuPresentationPlugin via CataloguePresentationCorePlugin and CatalogueArt provider. No new renderer, input owner, provider owner or event policy.",
+    "integration": "Expose a semantic prepared category heading through the existing category surface, with complete authored element and source generation. Reuse the global UiElementAtlas, typed readiness and selected-theme texture binding. Publish body, heading and button captions coherently.",
+    "ordering": "Render pane/body chrome, then the authored heading with its own internal part order; preserve selected/ordinary button caption and pointer ordering.",
+    "readiness": "Require static frame20/menu2fon and selected hfr1. Missing or replaced sources must follow existing typed failure/generation invalidation. Do not silently replace the heading with TTF or a large caption.",
+    "composition": "Keep the existing selectable catalogue Plugins/PluginGroups and one presentation owner. Omission leaves unrelated Magic/Options features intact. Close/deactivation/zone/disconnect cleanup follows the same surface lifecycle."
+  },
+  "acceptance": {
+    "semantics": "Exact Abilities role, complete12 components and authored selector; never substitute large row-caption art.",
+    "geometry_tolerance_logical_px": 2,
+    "text_ink_registration_tolerance_logical_px": 1,
+    "baseline": "Semantic font baseline remains unmeasured; compare sprite geometry and same-glyph ink separately.",
+    "scenarios": [
+      "Abilities categories with Traits selected.",
+      "Retained category pane while sole Martial Arts list/help is visible.",
+      "Trait confirmation and return to categories, using matched capture timing where notice persistence is evaluated."
+    ],
+    "checks": "Inspect fresh matched1280x720 native/reference frames. Preserve pane bounds, title/help, rows, focus and input outcomes. Verify complete source readiness, generation replacement and no duplicate heading. Existing notice-timing criterion stays open.",
+    "reference_bright_core_bbox_excluding_bevel_row49": [
+      1183,
+      46,
+      1235,
+      53
+    ],
+    "bbox_definition": "Half-open bright-core bounds from the preexisting measurement; excludes bevel row49 and does not include full alpha/shadow bounds."
+  },
+  "evidence": {
+    "source_validation": "artifacts/catalogue-category-heading-20261107/qualified.json",
+    "research_manifest": {
+      "path": "artifacts/catalogue-category-heading-20261107/manifest.json",
+      "sha256": "2cd9c7af106609765d6e295e3112d474991291cbe7b573c24cbabb45580ad578"
+    },
+    "reused_draws": [
+      {
+        "path": "artifacts/catalogue-phase-trial-01/reference-self-cure/retained-traits/draws.txt",
+        "sha256": "0c12ac2393d61f756ea26b6609c6fed5c70e799225f328b61e215bee84439b87",
+        "draw_indices": [
+          1226,
+          1227,
+          1228,
+          1229,
+          1230,
+          1231,
+          1232,
+          1233,
+          1234,
+          1235,
+          1236,
+          1237
+        ]
+      },
+      {
+        "path": "artifacts/ability-art-witness/reference-war/traits-art/draws.txt",
+        "sha256": "ed31003ef41d02450c8ff31048a31185ad447e2ec6080886e9920146558b14ed",
+        "draw_indices": [
+          1089,
+          1090,
+          1091,
+          1092,
+          1093,
+          1094,
+          1095,
+          1096,
+          1097,
+          1098,
+          1099,
+          1100
+        ]
+      }
+    ],
+    "current_gap": "artifacts/catalogue-traits-20261107/native-measurement-v1/header-gap.json"
+  },
+  "uncertainty": [
+    "No new runtime or corrected native frame was collected.",
+    "Reused draw frames are not exactly synchronized to the current MNK1 reference-v4 captures. Resource/material correspondence is separate from animation phase.",
+    "Other category headers, themes and enhancement profiles need their own applicability checks.",
+    "Reference top-left header namespace13 entry68 does not establish the small sprite heading source; frame20 and retained emitted draws do."
+  ]
+}
