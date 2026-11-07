@@ -1,0 +1,40 @@
+{
+  "bead": "kuluu-next-zdd.32.1",
+  "fixture": "Readability WHM11, Northern San d\u2019Oria, October English 1280x720 baseline. Used the existing guarded ordinary-world fixture. Selbina user capture independently shows the same five rows. Zone-independent membership is unverified.",
+  "reproduction": "Start in the world with no target. CUA left click once for 100 ms on empty scenery at screenshot (900,400), on a 2560-wide 2x window with 64-pixel title bar. Approximate logical point (450,168). Target absent before opening, during navigation, after close and after reopening. An earlier synthetic SDL click did not open the menu.",
+  "rows": [
+    "Chat",
+    "Magic",
+    "Abilities",
+    "Trust",
+    "Items"
+  ],
+  "interaction": "Both clicks opened playermo with Chat selected. Down selected Magic. A motion-only input then selected Items without activation. Escape closed Commands. Repeat the same single click to reopen at Chat. Exact hover hit boundaries are unmeasured.",
+  "help": {
+    "title": "Commands",
+    "Chat": "Open input window. Press right directional button to change chat modes.",
+    "Magic": "Use magic. Press right directional button to list spells and songs by type.",
+    "Items": "Use an item."
+  },
+  "geometry": "Logical half-open panel [16,592,128,680) touches the chat top at y=680 in the retained draw. Five rows advance 16 pixels. Selected Chat button foreground [36,596,124,611). Ordinary Magic button [37,613,125,628). Chat selection pointer [5,595,37,615). Right indicator visible on Chat and Magic only. Reopen with log hidden shifts the panel downward.",
+  "asset_bindings": "Draws 856\u2013864 use the selected-theme newtex/hfr1/vfr1/corner. Body payload matches theme file 14; some frame payloads also occur in other themes. Draws 865\u2013944 use file 39542 menu/buttonto for buttons, font/font for authored labels, menu/keytop for right indicators. Draw 945 uses 39542 anc/anc for the selection pointer. Texture upload hashes and matching candidates in bindings.json.",
+  "acceptance": "Compare the same job, unlocks, inventory, language, viewport and chat exposure. Require exact row order, focus, help and indicators. Match panel, row and cursor geometry within two logical pixels. Check Down, hover without activation, Escape and reopening. Keep Trust eligibility separate.",
+  "evidence": {
+    "artifacts/quick-commands-32/reference-self-cure/identity.json": "64f80df9f0f5c461c01ade403cf81f162f44d8b0a28ea84e491d0069e4febb78",
+    "artifacts/quick-commands-32/reference-self-cure/profile.json": "ab54fcc07875df7fe3df8c8bee04b098274cd8af0637e8e29c4baa1bc4709e48",
+    "artifacts/quick-commands-32/reference-self-cure/effective-settings.json": "b2b78c811327983f04c5311c81f7e1a8617f92eb1752d4818825e086b7fd3230",
+    "artifacts/quick-commands-32/reference-self-cure/before-click.json": "699abcbefe620a9c6c7c2e09e4bcf43746662f1e448c2ecb08b49840de368814",
+    "artifacts/quick-commands-32/reference-self-cure/chat.json": "b66b2e23433b04d2a7b237c2ca23225df901b730b931042da79dc191eef669f9",
+    "artifacts/quick-commands-32/reference-self-cure/chat.png": "0b2391f614b37fefbf764ca56cbbdfa0377b5a0720688714b39f257db97375aa",
+    "artifacts/quick-commands-32/reference-self-cure/chat.draw": "07dafc02e772e3fc1239043e187818d354a6c7e03d27092b898cf84d842fb5a3",
+    "artifacts/quick-commands-32/reference-self-cure/magic.png": "933a8a24b312f7d88ecf4fffd167090c84375d664d3da447aab0e60070515d11",
+    "artifacts/quick-commands-32/reference-self-cure/magic.draw": "bcf27946d4c2ee9c1d4cf97a37bb0d76cc5d2ae81da13351eae0383c75bddcea",
+    "artifacts/quick-commands-32/reference-self-cure/hover.png": "78e67a1c70289fcfc5d832cb78b46d123d55c169fa3eec0c527772350dfa4633",
+    "artifacts/quick-commands-32/reference-self-cure/closed.json": "699abcbefe620a9c6c7c2e09e4bcf43746662f1e448c2ecb08b49840de368814",
+    "artifacts/quick-commands-32/reference-self-cure/reopened.json": "b66b2e23433b04d2a7b237c2ca23225df901b730b931042da79dc191eef669f9",
+    "artifacts/quick-commands-32/reference-self-cure/reopened.png": "5c6d68fa1a4685d15debb10aa400598ddf075127eac76186df4de5a69dba5e93",
+    "artifacts/quick-commands-32/reference-self-cure/bindings.json": "99c40b9eaf2e0915be18006cd6e3b06c1cc4961baeb568e6810d81e8dff3314b",
+    "artifacts/quick-commands-32/reference-self-cure/uploads.txt": "b8653d42514fe81a465ce57dfcf002464361577eb5a38bbde80c1365820340b9",
+    "artifacts/quick-commands-32/reference-self-cure/cleanup.json": "d603f90a86067c321ccf9ca453feb2d3611cfa45dfa1702ae00d655abcd5494d"
+  }
+}
