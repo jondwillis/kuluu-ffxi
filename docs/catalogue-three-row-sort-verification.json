@@ -1,0 +1,1060 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-zdd.29.28.1",
+  "parent": "kuluu-next-zdd.29.28",
+  "status": "Root reviewed and accepted the bounded sorting scenario. Broader catalogue acceptance remains open.",
+  "scope": "Committed three-row Magic sorting, selected focus, Cost retention, and zero displayed Next. Production source remained unchanged.",
+  "reference": {
+    "applicability": {
+      "path": "artifacts/catalogue-committed-sort-20261107/reference-applicability.json",
+      "sha256": "f92508b5f778ee83480b2d417411c4642219d3ab6b283ebb543138125c9a6594"
+    },
+    "semantic_document": {
+      "path": "docs/magic-two-row-sort-observations.json",
+      "sha256": "87e82d57d09df56e503cf863eea1dee6bec804b11a30bb8473e7fa15ea8d86c9"
+    },
+    "verified_reference_seals": 50,
+    "identity": {
+      "binary_sha256": "3aaa1b5c20848be32c542866d44f03ecb91488beb4cf56302013fcc46ad23f55",
+      "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+      "game_DLL_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "baseline": "36 getter values verified; profile.json/effective-settings.json; original fonts; empty texture/DAT overlays; no autoload; required control adapter; 1280x720; fps divisor2"
+    },
+    "fixture": "Readability, GM0, WHM56, MP12, Northern San d’Oria. Only White spells Raise (12), Raise II (13) and Cura (93) learned. HP regenerated during observation.",
+    "comparison": "Exact displayed order, selected spell, Cost, Next, and named transitions. Geometry and timing were not measured.",
+    "reused_frames": {
+      "list.png": {
+        "path": "artifacts/magic-sort-three/reference-three/list.png",
+        "sha256": "1b377c2451e5b9d6cf48c0c447b3f2d242eef61d830e09e7a41afcd9b07bc9d7"
+      },
+      "yes.png": {
+        "path": "artifacts/magic-sort-three/reference-three/yes.png",
+        "sha256": "097b15506cc9d1867a68e92ba38b19fad8863cde543c41d41a82bcf27c2bbc57"
+      },
+      "sorted.png": {
+        "path": "artifacts/magic-sort-three/reference-three/sorted.png",
+        "sha256": "e115eb311ddbcf0b6d819f376d13473a89b4f3212e57e902ba369a32e7dce131"
+      },
+      "manual.png": {
+        "path": "artifacts/magic-sort-three/reference-three/manual.png",
+        "sha256": "970f97ba3cc853f5b04788e6f3911fec9603f200208d8f941d5f1168cefcc1af"
+      },
+      "pick.png": {
+        "path": "artifacts/magic-sort-three/reference-three/pick.png",
+        "sha256": "98839fec193b59c7f9ecd9e4013b3275554738b64cb0c9dab63a01792eb57aef"
+      },
+      "dest.png": {
+        "path": "artifacts/magic-sort-three/reference-three/dest.png",
+        "sha256": "bd9bf66f6f72e00f102e11a5feb710d32edd693797f1c6cdca8ca79f321c14b6"
+      },
+      "moved.png": {
+        "path": "artifacts/magic-sort-three/reference-three/moved.png",
+        "sha256": "c4a5e8b50c89c20342c21243ebad5be0714475358f256db0a4bb020d4bcfd5e3"
+      },
+      "reversepick.png": {
+        "path": "artifacts/magic-sort-three/reference-three/reversepick.png",
+        "sha256": "bbe137075e832149fac3b1fde16aa5338a3042c35cfd1a4b51f8db8f9e5f3549"
+      },
+      "up1.png": {
+        "path": "artifacts/magic-sort-three/reference-three/up1.png",
+        "sha256": "71da65005fd23c69edcbd98db6394ad0957829e4c086e2f48d9676c06d209ded"
+      },
+      "up2.png": {
+        "path": "artifacts/magic-sort-three/reference-three/up2.png",
+        "sha256": "4db60c368d66c9946d9484daa240c5eaa7ef905f36c50fe94d1202591ed69f68"
+      },
+      "restored.png": {
+        "path": "artifacts/magic-sort-three/reference-three/restored.png",
+        "sha256": "8eee5f19d2544c25f575b4ad2f262e7021f96a29f43866448d90e65d67778186"
+      },
+      "q1.png": {
+        "path": "artifacts/magic-sort-three/reference-three/q1.png",
+        "sha256": "adffc9073cff5b8e06736525a401d820186b230abfbb1be238791ebecaef3352"
+      },
+      "q2.png": {
+        "path": "artifacts/magic-sort-three/reference-three/q2.png",
+        "sha256": "25551a1530273f6b0438389825af6c7e3185bf2da86b020452504e2d35bfeaf7"
+      }
+    },
+    "reference_traffic_scope": "Observer attached after readiness in the root menu. Zero outgoing opcode 0x01A among 191 outgoing packets through returning to world. Earlier v2 packet remains unattributed."
+  },
+  "native_identity": {
+    "provenance": {
+      "path": "artifacts/catalogue-committed-sort-20261107/native-v3/provenance.json",
+      "sha256": "793f2231acab685b7c93a370961549b877d641b6d93316c1cea316594e3d4fbd"
+    },
+    "approved_plan": {
+      "path": "artifacts/catalogue-committed-sort-20261107/plan.native-v3.root-reviewed.json",
+      "sha256": "03fa293004b4e10f9553fe1d1951eb08b2a75fc34b5145dd95d1f3724ad15f60"
+    },
+    "source_equivalence": {
+      "path": "artifacts/catalogue-committed-sort-20261107/source-equivalence.json",
+      "sha256": "8be4c0b7fdd8bb254f1df7e66485f10d372f47a39beab22623ce5ba073787626"
+    },
+    "source_manifest": {
+      "path": "artifacts/world-confirm-32-3-1/native-candidate-plan/source-checkpoint-v3.json",
+      "sha256": "7502e7ba0a260a27324e0be91018e9f390a71aa639b37549c67935d511f11f7e"
+    },
+    "build_identity": {
+      "path": "artifacts/world-confirm-32-3-1/native-candidate-plan/build-identity-v3.json",
+      "sha256": "01cc59f359f6dafb7538e876c66cab2164151efd50ea7ae4a5945b8bfef527c3"
+    },
+    "binary_sha256": "aadd29889c418649b659a653c51264b727d2cf1e4611b76af306ae12f3d9d096",
+    "protocol_version": 62,
+    "source_root": "/tmp/kuluu-world-keyboard-32-3",
+    "committed_base": "2c69fb7726a1bd14c5199bd7063c336fe41d0b62",
+    "scoped_source_hashes": {
+      "kuluu/src/view_native/text_input/catalogue_menu.rs": "a1395db962893e80f9984bf7e6f24a38d53468258649d7e08ae61bca307ebf7d",
+      "kuluu-render/src/hud/catalogue_menu.rs": "5236448d251554ac7da318b298f370180bc999afd03c386a6f19eaac1135c8ca",
+      "kuluu-render/src/hud/catalogue_layout.rs": "6c2592126c6bfa2bfb28201673234b22444c94f7d5764186c6ae388a434f6ccc",
+      "kuluu-render/src/hud/menu_navigation.rs": "980735897f1116041833f0d6ef15ea9eda6503f876d00dd8f69bfff1b1d5c65b",
+      "kuluu-render/src/catalogue_art.rs": "ac6bd2f2f89d02a2692cf3a43f8537f3b70f2a0685a61c0698ece228a282281e",
+      "kuluu-render/src/catalogue_text.rs": "75fb8b1fe97028ed290d14df5c62842c49107931e30c9ee9b0b79dafc6d1c52c",
+      "kuluu/src/view_native/text_input/provider_menu.rs": "9cc95538c42a821c4d8dfebd28f3d7c6945f909a6a80595d3fe419d330b183c8",
+      "kuluu/src/view_native/key_drive.rs": "106645905976cef97ee1c87bbd639be9011d79d2db675fe7e4e488c233ceacfb"
+    },
+    "reuse": "Existing isolated binary. No compilation or production changes were required for this trial.",
+    "settings": {
+      "record": {
+        "path": "artifacts/catalogue-committed-sort-20261107/native-v3/settings-after.json",
+        "sha256": "c91e2c55aef5b842ca0a528811cb2ca56235d332f8c6a9663a4003df0422b7dc"
+      },
+      "graphics_preset": "Minimum",
+      "fps_cap": 30,
+      "logical_window": [
+        1280,
+        720
+      ],
+      "captured_pixels": [
+        2560,
+        1440
+      ],
+      "keybinds": "Standard, without overrides.",
+      "audio": "Muted. Both native bgm and sfx mute flags are true.",
+      "menu_profile": "baseline",
+      "private_paths": "Fresh private game, HOME, and USER copies. Stock mutable paths were not used."
+    }
+  },
+  "fixture": {
+    "record": {
+      "path": "artifacts/catalogue-committed-sort-20261107/native-v3/fixture.json",
+      "sha256": "262469f1319dd0b43630768ec7e7d53b18eb2d2fcf2e36c6cd33f334a273a1fe"
+    },
+    "account_id": 1003,
+    "character_id": 6,
+    "character_name": "Readability",
+    "job": "WHM56, subjob 0, GM0.",
+    "zone_id": 231,
+    "learned_spells": [
+      {
+        "id": 12,
+        "name": "Raise"
+      },
+      {
+        "id": 13,
+        "name": "Raise II"
+      },
+      {
+        "id": 93,
+        "name": "Cura"
+      }
+    ],
+    "offline_initial_hp": 12,
+    "offline_initial_mp": 12,
+    "mutations": "Only the reviewed char_jobs, char_stats, and three char_spells rows were intentionally changed. Character rows were never deleted or replaced."
+  },
+  "architecture": "Existing Magic providers, shared navigation and cursor ownership, catalogue presentation, and sole game sender remained in place. The harness used existing key-drive and queued world_input readback.",
+  "native_result": {
+    "result_record": {
+      "path": "artifacts/catalogue-committed-sort-20261107/native-v3/result.json",
+      "sha256": "9cffca7cbec9857917ad35e86d29da807f66fe347a7e48d9e112f873755f6cf9"
+    },
+    "rendered_review": "Root inspected all fresh input/result frames in order and accepted the 25 recorded results. The harness result retained a separate pending-render-review marker.",
+    "initial_order": [
+      12,
+      13,
+      93
+    ],
+    "auto_yes": {
+      "result_order": [
+        93,
+        12,
+        13
+      ],
+      "selected_spell_id": 93,
+      "selected_row": 0,
+      "displayed_cost": 30,
+      "frame": {
+        "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-09-15.png",
+        "sha256": "9d2ff9e0f8a8feeef4e4ec4a96921f3231ff6b4e7255d9f0a38ad34107bb48bb"
+      }
+    },
+    "manual_first_to_third": {
+      "result_order": [
+        12,
+        13,
+        93
+      ],
+      "selected_spell_id": 93,
+      "selected_row": 2,
+      "displayed_cost": 150,
+      "frame": {
+        "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-16-22.png",
+        "sha256": "73f34c4075a606bd504dbca37022f34dd44dfdca1d55f931375ed822015eb5f3"
+      }
+    },
+    "manual_third_to_first": {
+      "result_order": [
+        93,
+        12,
+        13
+      ],
+      "selected_spell_id": 93,
+      "selected_row": 0,
+      "displayed_cost": 150,
+      "frame": {
+        "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-20-26.png",
+        "sha256": "9ed2ffe31a6b01a00eb69595029ff1644cae69e60a52fe73b689856bda4e07f7"
+      }
+    },
+    "counter_lifetime": "Destination navigation displayed Cost 150. Both placements and the return to Options retained 150. Returning to browse refreshed Cura to 30.",
+    "next": "Next displayed 0:00 throughout the recorded list and sorting stages. No positive countdown claim.",
+    "input_results": [
+      {
+        "index": 0,
+        "key": "-",
+        "input_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-00-06.png",
+          "sha256": "9134acc93774ad0df77b0a32e3a485d3d77a61a040ec2df009b3875f218a51b0"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-01-07.png",
+          "sha256": "4b9bd508ef99decd7af6ce28eb0b681fb8286eb1c3e284556ccff69f0b181831"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/observation-00.json",
+          "sha256": "c10726e8c47a9d759bcea82043f057631c58b468365732729603cc3be551136c"
+        },
+        "rendered_result": "Open the main menu on Status.",
+        "root_rendered_review": "Accepted. Root inspected this fresh frame in order during the completed trial.",
+        "host_context_and_action_guards": "passed",
+        "hp_recorded": 136,
+        "mp_recorded": 12
+      },
+      {
+        "index": 1,
+        "key": "Down",
+        "input_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-01-07.png",
+          "sha256": "4b9bd508ef99decd7af6ce28eb0b681fb8286eb1c3e284556ccff69f0b181831"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-02-08.png",
+          "sha256": "fb2c06911f4af3dc12d14516c77763837331cd40e624924ec192e8f0a4627225"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/observation-01.json",
+          "sha256": "1d79d4fe1a67e98f0fca4c9f794827e388cecc53914516924baff711542f39a8"
+        },
+        "rendered_result": "Move to Equipment.",
+        "root_rendered_review": "Accepted. Root inspected this fresh frame in order during the completed trial.",
+        "host_context_and_action_guards": "passed",
+        "hp_recorded": 142,
+        "mp_recorded": 12
+      },
+      {
+        "index": 2,
+        "key": "Down",
+        "input_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-02-08.png",
+          "sha256": "fb2c06911f4af3dc12d14516c77763837331cd40e624924ec192e8f0a4627225"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-03-09.png",
+          "sha256": "ab1781b1342ff529690a2d514d1e53a06a428bafa15ff15592ccee8505489da0"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/observation-02.json",
+          "sha256": "5642bc760dc24f686f8f8b04ff4488df07fa6100ed3914a6f3c3c3a264ff6be5"
+        },
+        "rendered_result": "Move to Magic.",
+        "root_rendered_review": "Accepted. Root inspected this fresh frame in order during the completed trial.",
+        "host_context_and_action_guards": "passed",
+        "hp_recorded": 149,
+        "mp_recorded": 12
+      },
+      {
+        "index": 3,
+        "key": "Enter",
+        "input_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-03-09.png",
+          "sha256": "ab1781b1342ff529690a2d514d1e53a06a428bafa15ff15592ccee8505489da0"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-04-10.png",
+          "sha256": "a1e2b3a8e5411b61583e938495ee5ed7acaea5f9c36bbf70d72c6e382f47838c"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/observation-03.json",
+          "sha256": "9f084e2a021d1261a59aa64451b543cd7d172a119dcca38f8dea48dd87ee82f8"
+        },
+        "rendered_result": "Open the eight Magic categories on White Magic.",
+        "root_rendered_review": "Accepted. Root inspected this fresh frame in order during the completed trial.",
+        "host_context_and_action_guards": "passed",
+        "hp_recorded": 156,
+        "mp_recorded": 12
+      },
+      {
+        "index": 4,
+        "key": "Enter",
+        "input_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-04-10.png",
+          "sha256": "a1e2b3a8e5411b61583e938495ee5ed7acaea5f9c36bbf70d72c6e382f47838c"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-05-11.png",
+          "sha256": "00e652269021532adc9a488966fbd727f0e8a012fafe1299a19be38b0398830d"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/observation-04.json",
+          "sha256": "865eedce6c5074f03d36bef8103de0517843bf0e45e03c7c9045a4dd53e739e4"
+        },
+        "rendered_result": "Open Raise, Raise II, Cura; focus Raise.",
+        "root_rendered_review": "Accepted. Root inspected this fresh frame in order during the completed trial.",
+        "host_context_and_action_guards": "passed",
+        "hp_recorded": 161,
+        "mp_recorded": 12,
+        "displayed_cost": 150,
+        "displayed_next": "0:00"
+      },
+      {
+        "index": 5,
+        "key": "NumpadAdd",
+        "input_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-05-11.png",
+          "sha256": "00e652269021532adc9a488966fbd727f0e8a012fafe1299a19be38b0398830d"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-06-12.png",
+          "sha256": "1e323a4ed6c6ec10e4ca06def638e82b56d338b1778418bf2f5ae2afabe108d7"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/observation-05.json",
+          "sha256": "f05dd719a157ab5f13ad390552a73e2403ebbbd6cfd17021a1ae18337c8f1de0"
+        },
+        "rendered_result": "Open Sort Options on Auto.",
+        "root_rendered_review": "Accepted. Root inspected this fresh frame in order during the completed trial.",
+        "host_context_and_action_guards": "passed",
+        "hp_recorded": 166,
+        "mp_recorded": 12,
+        "displayed_cost": 150,
+        "displayed_next": "0:00"
+      },
+      {
+        "index": 6,
+        "key": "Enter",
+        "input_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-06-12.png",
+          "sha256": "1e323a4ed6c6ec10e4ca06def638e82b56d338b1778418bf2f5ae2afabe108d7"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-07-13.png",
+          "sha256": "5d219bb9636045d5052e36b3587756b32677ab3a241e8f3a35eee7941a29bc0f"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/observation-06.json",
+          "sha256": "3c31dee588595ab70f87021aa5cb5cbe3d28bdcd35cfdb6edc0157046c248f14"
+        },
+        "rendered_result": "Open confirmation with No focused.",
+        "root_rendered_review": "Accepted. Root inspected this fresh frame in order during the completed trial.",
+        "host_context_and_action_guards": "passed",
+        "hp_recorded": 172,
+        "mp_recorded": 12,
+        "displayed_cost": 150,
+        "displayed_next": "0:00"
+      },
+      {
+        "index": 7,
+        "key": "Up",
+        "input_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-07-13.png",
+          "sha256": "5d219bb9636045d5052e36b3587756b32677ab3a241e8f3a35eee7941a29bc0f"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-08-14.png",
+          "sha256": "aeb1bc8e723b832417b671dbcd5acbaac378889ed8b8a6573e8f7812c7828c25"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/observation-07.json",
+          "sha256": "f3a74f80a38dd3e96ab24732b832f7a78589174606258056e1e9ca5510f41536"
+        },
+        "rendered_result": "Focus Yes.",
+        "root_rendered_review": "Accepted. Root inspected this fresh frame in order during the completed trial.",
+        "host_context_and_action_guards": "passed",
+        "hp_recorded": 178,
+        "mp_recorded": 12,
+        "displayed_cost": 150,
+        "displayed_next": "0:00"
+      },
+      {
+        "index": 8,
+        "key": "Enter",
+        "input_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-08-14.png",
+          "sha256": "aeb1bc8e723b832417b671dbcd5acbaac378889ed8b8a6573e8f7812c7828c25"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-09-15.png",
+          "sha256": "9d2ff9e0f8a8feeef4e4ec4a96921f3231ff6b4e7255d9f0a38ad34107bb48bb"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/observation-08.json",
+          "sha256": "eca86f6a293ffd3106e97154a2936f4b8b78892b318aba8de8b16585c7d19026"
+        },
+        "rendered_result": "Confirm Auto; browse Cura, Raise, Raise II.",
+        "root_rendered_review": "Accepted. Root inspected this fresh frame in order during the completed trial.",
+        "host_context_and_action_guards": "passed",
+        "hp_recorded": 184,
+        "mp_recorded": 12,
+        "displayed_cost": 30,
+        "displayed_next": "0:00"
+      },
+      {
+        "index": 9,
+        "key": "NumpadAdd",
+        "input_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-09-15.png",
+          "sha256": "9d2ff9e0f8a8feeef4e4ec4a96921f3231ff6b4e7255d9f0a38ad34107bb48bb"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-10-16.png",
+          "sha256": "0fbd7fc703ab15e8632e2e99e068db5172b7dc5451c90019c6f5aee5c66431ce"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/observation-09.json",
+          "sha256": "b0d5b29c88ae5ca5ad0a38e30b0b3e2e70091bded7d91ad76b781ea28a5d1592"
+        },
+        "rendered_result": "Reopen Sort Options on Auto.",
+        "root_rendered_review": "Accepted. Root inspected this fresh frame in order during the completed trial.",
+        "host_context_and_action_guards": "passed",
+        "hp_recorded": 189,
+        "mp_recorded": 12,
+        "displayed_cost": 30,
+        "displayed_next": "0:00"
+      },
+      {
+        "index": 10,
+        "key": "Down",
+        "input_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-10-16.png",
+          "sha256": "0fbd7fc703ab15e8632e2e99e068db5172b7dc5451c90019c6f5aee5c66431ce"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-11-17.png",
+          "sha256": "6ee2f33b85c273c831539d82f8dac92a0454e25eb00165ab303582836c9cc9fe"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/observation-10.json",
+          "sha256": "cec60a27056cd2b0a366d8ddb52c2c5b8aadf92c202111a2863aa3686e7ea97d"
+        },
+        "rendered_result": "Focus Manual.",
+        "root_rendered_review": "Accepted. Root inspected this fresh frame in order during the completed trial.",
+        "host_context_and_action_guards": "passed",
+        "hp_recorded": 196,
+        "mp_recorded": 12,
+        "displayed_cost": 30,
+        "displayed_next": "0:00"
+      },
+      {
+        "index": 11,
+        "key": "Enter",
+        "input_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-11-17.png",
+          "sha256": "6ee2f33b85c273c831539d82f8dac92a0454e25eb00165ab303582836c9cc9fe"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-12-18.png",
+          "sha256": "30cec17e9061a6acd89044dcb6324d12ebdaa80fd42f43a9ed94cebf21320db8"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/observation-11.json",
+          "sha256": "ea89d065e3049231d7b8a3d5bce165e53e1a81b771a6645a494383c1aac0e2f8"
+        },
+        "rendered_result": "Enter Manual source selection on Cura.",
+        "root_rendered_review": "Accepted. Root inspected this fresh frame in order during the completed trial.",
+        "host_context_and_action_guards": "passed",
+        "hp_recorded": 202,
+        "mp_recorded": 12,
+        "displayed_cost": 30,
+        "displayed_next": "0:00"
+      },
+      {
+        "index": 12,
+        "key": "Enter",
+        "input_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-12-18.png",
+          "sha256": "30cec17e9061a6acd89044dcb6324d12ebdaa80fd42f43a9ed94cebf21320db8"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-13-19.png",
+          "sha256": "5d1a5db850aed901d296852e710b96121d585b5b1a2ec0afef646b020c3ca5d3"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/observation-12.json",
+          "sha256": "884c017ce40bf81bab5c61d9eb5a2a47401782604085abdc3858e7eb5b1dfe6f"
+        },
+        "rendered_result": "Pick up Cura at the first row.",
+        "root_rendered_review": "Accepted. Root inspected this fresh frame in order during the completed trial.",
+        "host_context_and_action_guards": "passed",
+        "hp_recorded": 209,
+        "mp_recorded": 12,
+        "displayed_cost": 30,
+        "displayed_next": "0:00"
+      },
+      {
+        "index": 13,
+        "key": "Down",
+        "input_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-13-19.png",
+          "sha256": "5d1a5db850aed901d296852e710b96121d585b5b1a2ec0afef646b020c3ca5d3"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-14-20.png",
+          "sha256": "8adfb94b8362a3f1a6f731cc068e28929833535d9e2d11ddab3bd5f6610b0ea7"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/observation-13.json",
+          "sha256": "6cfec385a22eca6474cfc2267c27420d019bb9ad930f900515675d16de797125"
+        },
+        "rendered_result": "Move destination focus to Raise.",
+        "root_rendered_review": "Accepted. Root inspected this fresh frame in order during the completed trial.",
+        "host_context_and_action_guards": "passed",
+        "hp_recorded": 215,
+        "mp_recorded": 12,
+        "displayed_cost": 150,
+        "displayed_next": "0:00"
+      },
+      {
+        "index": 14,
+        "key": "Down",
+        "input_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-14-20.png",
+          "sha256": "8adfb94b8362a3f1a6f731cc068e28929833535d9e2d11ddab3bd5f6610b0ea7"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-15-21.png",
+          "sha256": "d429c88ef812d7c943c140e4542c8367286bfc0ddf159c5a708071ccfe71ca06"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/observation-14.json",
+          "sha256": "326c34c72e097f6edc9aed6cda26797f5deca6ec815917b8b750ffac13b56f64"
+        },
+        "rendered_result": "Move destination focus to Raise II.",
+        "root_rendered_review": "Accepted. Root inspected this fresh frame in order during the completed trial.",
+        "host_context_and_action_guards": "passed",
+        "hp_recorded": 222,
+        "mp_recorded": 12,
+        "displayed_cost": 150,
+        "displayed_next": "0:00"
+      },
+      {
+        "index": 15,
+        "key": "Enter",
+        "input_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-15-21.png",
+          "sha256": "d429c88ef812d7c943c140e4542c8367286bfc0ddf159c5a708071ccfe71ca06"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-16-22.png",
+          "sha256": "73f34c4075a606bd504dbca37022f34dd44dfdca1d55f931375ed822015eb5f3"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/observation-15.json",
+          "sha256": "55269a6ff625baaaad27665b355e9633e23cc7c4f4b5731d22c8fbffff396cc4"
+        },
+        "rendered_result": "Place Cura at the third row.",
+        "root_rendered_review": "Accepted. Root inspected this fresh frame in order during the completed trial.",
+        "host_context_and_action_guards": "passed",
+        "hp_recorded": 229,
+        "mp_recorded": 12,
+        "displayed_cost": 150,
+        "displayed_next": "0:00"
+      },
+      {
+        "index": 16,
+        "key": "Enter",
+        "input_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-16-22.png",
+          "sha256": "73f34c4075a606bd504dbca37022f34dd44dfdca1d55f931375ed822015eb5f3"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-17-23.png",
+          "sha256": "a09dce9da5333d7230cd77518bdaf09e47910a45d501cd4fdc9a0c9d0d369671"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/observation-16.json",
+          "sha256": "d8158d9177250b9158be0c0a48b3092ee3141977899e17d81678d0ef1a823c21"
+        },
+        "rendered_result": "Pick up Cura at the third row.",
+        "root_rendered_review": "Accepted. Root inspected this fresh frame in order during the completed trial.",
+        "host_context_and_action_guards": "passed",
+        "hp_recorded": 237,
+        "mp_recorded": 12,
+        "displayed_cost": 150,
+        "displayed_next": "0:00"
+      },
+      {
+        "index": 17,
+        "key": "Up",
+        "input_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-17-23.png",
+          "sha256": "a09dce9da5333d7230cd77518bdaf09e47910a45d501cd4fdc9a0c9d0d369671"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-18-24.png",
+          "sha256": "ed3eb5fd8296be2f04297c47e84744e4761fc594bba10bb2cde041b43d40b0e9"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/observation-17.json",
+          "sha256": "2e1fc10622a712012ea9b45ae3484dfb4fe97187dbb47e91717b3fb297d4f15e"
+        },
+        "rendered_result": "Move destination focus up to Raise II.",
+        "root_rendered_review": "Accepted. Root inspected this fresh frame in order during the completed trial.",
+        "host_context_and_action_guards": "passed",
+        "hp_recorded": 244,
+        "mp_recorded": 12,
+        "displayed_cost": 150,
+        "displayed_next": "0:00"
+      },
+      {
+        "index": 18,
+        "key": "Up",
+        "input_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-18-24.png",
+          "sha256": "ed3eb5fd8296be2f04297c47e84744e4761fc594bba10bb2cde041b43d40b0e9"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-19-25.png",
+          "sha256": "ff21f605cf4fd5c19b12c076a24522ec6b4387900b156a4970623844a97b9206"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/observation-18.json",
+          "sha256": "4950ad5ad9e9890f1975c9c03043974d3472577c72181dc9e6e63a606c112a00"
+        },
+        "rendered_result": "Move destination focus up to Raise.",
+        "root_rendered_review": "Accepted. Root inspected this fresh frame in order during the completed trial.",
+        "host_context_and_action_guards": "passed",
+        "hp_recorded": 251,
+        "mp_recorded": 12,
+        "displayed_cost": 150,
+        "displayed_next": "0:00"
+      },
+      {
+        "index": 19,
+        "key": "Enter",
+        "input_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-19-25.png",
+          "sha256": "ff21f605cf4fd5c19b12c076a24522ec6b4387900b156a4970623844a97b9206"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-20-26.png",
+          "sha256": "9ed2ffe31a6b01a00eb69595029ff1644cae69e60a52fe73b689856bda4e07f7"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/observation-19.json",
+          "sha256": "7d2800528526823939eefa504b3145c9ce5b98c07340bd4014f8a7b2a514d441"
+        },
+        "rendered_result": "Place Cura at the first row.",
+        "root_rendered_review": "Accepted. Root inspected this fresh frame in order during the completed trial.",
+        "host_context_and_action_guards": "passed",
+        "hp_recorded": 259,
+        "mp_recorded": 12,
+        "displayed_cost": 150,
+        "displayed_next": "0:00"
+      },
+      {
+        "index": 20,
+        "key": "Escape",
+        "input_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-20-26.png",
+          "sha256": "9ed2ffe31a6b01a00eb69595029ff1644cae69e60a52fe73b689856bda4e07f7"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-21-27.png",
+          "sha256": "79f7c8a7ff8dbac44b77f58805ce5125ca352cfec70da1d0d4d54627f430916f"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/observation-20.json",
+          "sha256": "f2d565e88005e596907bf45708c41e693645b2412ad4dfd8f2aa8196454830dc"
+        },
+        "rendered_result": "Return to Sort Options on Manual.",
+        "root_rendered_review": "Accepted. Root inspected this fresh frame in order during the completed trial.",
+        "host_context_and_action_guards": "passed",
+        "hp_recorded": 267,
+        "mp_recorded": 12,
+        "displayed_cost": 150,
+        "displayed_next": "0:00"
+      },
+      {
+        "index": 21,
+        "key": "Escape",
+        "input_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-21-27.png",
+          "sha256": "79f7c8a7ff8dbac44b77f58805ce5125ca352cfec70da1d0d4d54627f430916f"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-22-28.png",
+          "sha256": "f5194042a0c17b66b6527cee564cf5bf01f34562edffdd14c9fa5eb24ebd41d0"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/observation-21.json",
+          "sha256": "cc8f8f25838d3025865bea8a7affb0320fcb8be7aaa96a4eba2900d43e6c6331"
+        },
+        "rendered_result": "Return to browsing on Cura.",
+        "root_rendered_review": "Accepted. Root inspected this fresh frame in order during the completed trial.",
+        "host_context_and_action_guards": "passed",
+        "hp_recorded": 277,
+        "mp_recorded": 12,
+        "displayed_cost": 30,
+        "displayed_next": "0:00"
+      },
+      {
+        "index": 22,
+        "key": "Escape",
+        "input_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-22-28.png",
+          "sha256": "f5194042a0c17b66b6527cee564cf5bf01f34562edffdd14c9fa5eb24ebd41d0"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-23-29.png",
+          "sha256": "0e869b3ec086236fdb95dabd01ceb97088c736aa5130686c191a4f23cd3d0056"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/observation-22.json",
+          "sha256": "95d8054a5c3dc2b6c41c7ca32f61b5295449bda31f3e68310dea34b4e8e08854"
+        },
+        "rendered_result": "Return to the White Magic category.",
+        "root_rendered_review": "Accepted. Root inspected this fresh frame in order during the completed trial.",
+        "host_context_and_action_guards": "passed",
+        "hp_recorded": 285,
+        "mp_recorded": 12
+      },
+      {
+        "index": 23,
+        "key": "Escape",
+        "input_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-23-29.png",
+          "sha256": "0e869b3ec086236fdb95dabd01ceb97088c736aa5130686c191a4f23cd3d0056"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-24-30.png",
+          "sha256": "7621b46e42fa49f97197ef2fee66debe984423acab877c6b44299af2b2d3437b"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/observation-23.json",
+          "sha256": "f28a73a0f1d59f9d112db002a20ae1acc9af60f3a8e9575f3184c8ec7558acdf"
+        },
+        "rendered_result": "Return to the main menu on Magic.",
+        "root_rendered_review": "Accepted. Root inspected this fresh frame in order during the completed trial.",
+        "host_context_and_action_guards": "passed",
+        "hp_recorded": 294,
+        "mp_recorded": 12
+      },
+      {
+        "index": 24,
+        "key": "Escape",
+        "input_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-24-30.png",
+          "sha256": "7621b46e42fa49f97197ef2fee66debe984423acab877c6b44299af2b2d3437b"
+        },
+        "result_frame": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/frame-25-31.png",
+          "sha256": "9ddcd77084a6863c1a915cb2de4b6400ed15ce3c05522f4b5fd8a4b53958518a"
+        },
+        "observation": {
+          "path": "artifacts/catalogue-committed-sort-20261107/native-v3/observation-24.json",
+          "sha256": "24ec45dd76a543832b0639a48eb9b7b61b5408a2fd7c83c651cfae972f3b011a"
+        },
+        "rendered_result": "Return to World with no target.",
+        "root_rendered_review": "Accepted. Root inspected this fresh frame in order during the completed trial.",
+        "host_context_and_action_guards": "passed",
+        "hp_recorded": 302,
+        "mp_recorded": 12
+      }
+    ]
+  },
+  "invariants": {
+    "baseline": {
+      "path": "artifacts/catalogue-committed-sort-20261107/native-v3/baseline-armed.json",
+      "sha256": "24a381306f9d04b9c3ca4e8406702bdecaa62a388701b9065137d44a7b5c76c9"
+    },
+    "checked_saved_query_responses": 100,
+    "query_sources": {
+      "target": "ecs_target",
+      "input_mode": "ecs_input_mode",
+      "scene": "published_scene_snapshot"
+    },
+    "boundary": "Queued reads are not frame or packet barriers. Each action also required a fresh Root-reviewed frame.",
+    "self_char_id": 6,
+    "zone_id": 231,
+    "zone_generation": 2,
+    "published_native_position": {
+      "x": -17.57699966430664,
+      "y": 82.55899810791016,
+      "z": -0.19900000095367432
+    },
+    "published_native_heading": 164,
+    "stationarity": "Position, heading, and zone generation stayed exactly equal to the armed native baseline. Speed fields were recorded separately.",
+    "target": "None throughout all guarded sorting observations.",
+    "mp": 12,
+    "hp_by_action": [
+      136,
+      142,
+      149,
+      156,
+      161,
+      166,
+      172,
+      178,
+      184,
+      189,
+      196,
+      202,
+      209,
+      215,
+      222,
+      229,
+      237,
+      244,
+      251,
+      259,
+      267,
+      277,
+      285,
+      294,
+      302
+    ],
+    "hp_scope": "Idle HP regeneration was allowed and recorded. HP was not held constant; all recorded HP values stayed positive.",
+    "cross_client_limit": "No exact cross-client raw-coordinate or heading conversion is inferred from native stationarity."
+  },
+  "zero_actions": {
+    "client_log": {
+      "path": "artifacts/catalogue-committed-sort-20261107/native-v3/client.log",
+      "sha256": "d097729251020b466fbb4400a1eb8c42517827efbf4aaef3e273ee3db4a9e47d"
+    },
+    "events": {
+      "path": "artifacts/catalogue-committed-sort-20261107/native-v3/events.json",
+      "sha256": "97f49c92ab8828733374a81ac5b4646314d2d51c2a978ce23eef48d55256dd89"
+    },
+    "baseline_event_index": 2128,
+    "startup_action": {
+      "opcode": 26,
+      "action_id": 20,
+      "kind": "SendResRdy",
+      "self_id": 6,
+      "act_index": 1024,
+      "log_line": "2026-11-07T22:46:01.855608Z DEBUG c2s_action: sent 0x01A ACTION opcode=26 action_id=20 kind=SendResRdy unique_no=6 act_index=1024"
+    },
+    "postarm_c2s_action_lines": 0,
+    "postarm_self_game_action_events": 0,
+    "basis": "Enabled c2s_action log lines and selected self action/cast/fishing events were checked after arming. No cast, ability, or attack input was planned.",
+    "limits": "This is not a complete packet capture or a claim of zero network traffic. No-staged-packet metadata is not action evidence."
+  },
+  "setup_prelude": {
+    "record": {
+      "path": "artifacts/catalogue-committed-sort-20261107/native-v3/prelude.json",
+      "sha256": "b83a6ef4edaf92ca90ff0b84885f0cf3ff39c148c9951bbd4fa1e3dcb547f37e"
+    },
+    "readiness_applicability": {
+      "path": "artifacts/catalogue-committed-sort-20261107/readiness-applicability.json",
+      "sha256": "574103e9b3f4dd28a720507830a5a574a109ccf527b22587c3952e0ded517265"
+    },
+    "event_id": 423251,
+    "npc_id": 6,
+    "inputs": [
+      {
+        "key": "Enter",
+        "root_selected_choice_attestation": null,
+        "prompt": "You are now able to enjoy a new storyline, Rhapsodies of Vana'diel."
+      },
+      {
+        "key": "Down",
+        "root_selected_choice_attestation": "Yes (View cutscene).",
+        "prompt": "Start Rhapsodies of Vana'diel?"
+      },
+      {
+        "key": "Enter",
+        "root_selected_choice_attestation": "Maybe later.",
+        "prompt": "Start Rhapsodies of Vana'diel?"
+      },
+      {
+        "key": "Enter",
+        "root_selected_choice_attestation": null,
+        "prompt": "Examine the Tales' Beginning in the three nations when you wish to start Rhapsodies of Vana'diel."
+      }
+    ],
+    "classification": "Root-ACKed setup only. Sorting armed after idle World readiness. The original reference prelude input history was unrecorded.",
+    "limit": "No exact prelude key-count, callback, or whole event-VM fidelity claim."
+  },
+  "preserved_failures": {
+    "native_v1": {
+      "classification": "Readiness gate failed during automatic Rhapsodies dialogue. No sorting key was emitted.",
+      "error": {
+        "path": "artifacts/catalogue-committed-sort-20261107/native-v1/driver-error.json",
+        "sha256": "d5ac37ecac356c705fe4bd7d64a475887c517f08d174670b8cd14a6c87e5c80c"
+      },
+      "initial_exit_record": {
+        "path": "artifacts/catalogue-committed-sort-20261107/native-v1/exit.json",
+        "sha256": "4c8a656b2031e9080862a804e998481e57f38bbf09578f273305306032dceb19"
+      },
+      "initial_cleanup": {
+        "path": "artifacts/catalogue-committed-sort-20261107/native-v1/cleanup.json",
+        "sha256": "ec454cfec0f5a93a510322cecf5da2a25df52e301a8a0a053d25aba6de163896"
+      },
+      "root_normal_close": {
+        "path": "artifacts/catalogue-committed-sort-20261107/native-v1/root-readiness-close.json",
+        "sha256": "c3c3955be3f1013abb7b0ed0476a557d1e024ba37febc095f0904d5c8f0cce66"
+      },
+      "recovery_cleanup": {
+        "path": "artifacts/catalogue-committed-sort-20261107/native-v1/recovery-v1/cleanup.json",
+        "sha256": "71390ae25f34f170c9b36351cb70db69f99faa7b5eceae01eaa6e381a68cf5fd"
+      },
+      "limit": "The initial 75-second wait expired. Its pending exit/cleanup records were preserved rather than relabeled successful."
+    },
+    "native_v2": {
+      "classification": "Host guard falsely rejected identical dialogue echoes. The requested Down was not emitted; no native key-response failure was established.",
+      "diagnosis": {
+        "path": "artifacts/catalogue-committed-sort-20261107/native-v2-guard-diagnosis.json",
+        "sha256": "b98c2ef69a4fde835820bc7d7915bc4ee5091a48e2eab13d288f5cda2863e386"
+      },
+      "refusal": {
+        "path": "artifacts/catalogue-committed-sort-20261107/native-v2/prelude-refused-02.json",
+        "sha256": "120ba3eb8266eb19b10de9d1071d1e8e9167fc08a21f99c35c23bd31e2d76fe6"
+      },
+      "cleanup": {
+        "path": "artifacts/catalogue-committed-sort-20261107/native-v2/cleanup.json",
+        "sha256": "9892a47016824abfacb8800e22749e9aafb10abda346d90205e4bf1c8c27d4d9"
+      },
+      "exit": {
+        "path": "artifacts/catalogue-committed-sort-20261107/native-v2/exit.json",
+        "sha256": "cc845cd4611173618878e3b2352a488d349c13c99f40b056c13d75c47fcde266"
+      }
+    },
+    "source_history_manifests": [
+      {
+        "path": "artifacts/catalogue-committed-sort-20261107/revision-native-v1/manifest.json",
+        "sha256": "494cf3c73f710b644f40b70f2fc50c72ac6900d7e8e9aac6b08b86dde751a115"
+      },
+      {
+        "path": "artifacts/catalogue-committed-sort-20261107/revision-native-v2/manifest.json",
+        "sha256": "cf64aff34fecafce8324b1193f143118828e2276917a5936441d1178ee2a6308"
+      }
+    ]
+  },
+  "host_guard_correction": {
+    "bead": "kuluu-next-zdd.29.28.1.1",
+    "checks": {
+      "path": "artifacts/catalogue-committed-sort-20261107/host-guard-checks.json",
+      "sha256": "c48b8215956ad23198d55c3715fa197db2bbc789e7c7992232e0dbf6eb7ba05f"
+    },
+    "test_command": "python3 artifacts/catalogue-committed-sort-20261107/prelude_guard_v3_test.py -v",
+    "tests_passed": 8,
+    "tests_failed": 0,
+    "sources": {
+      "/tmp/kuluu-drive/magic-committed-sort-v3-run.py": "3631e1235d2febfe4218d5a5ed5429f462ad1e6700cb2f12e024e922f7144ce8",
+      "/tmp/kuluu-drive/magic-committed-sort-v3-driver.py": "e68ef90b98f51ec57805f6d82af3162499864d8cd666ecaeec726bcf4236d678",
+      "/tmp/kuluu-drive/magic-committed-sort-v3-step.py": "5bf65c66903a67c197f5c790dec679cd09d8f955d8acca22b722a719abc4ed7d",
+      "artifacts/catalogue-committed-sort-20261107/prelude_guard_v3.py": "fffd9b9a7bbc2212602111117d5fbc90b21accaaf67926f60f30583adaf8100e",
+      "artifacts/catalogue-committed-sort-20261107/prelude_guard_v3_test.py": "18f2422c14bc6903a7c9391061333b9ac77540b504cb5a82401795826a9dcd10"
+    },
+    "semantic_contract": "Accept identical complete dialogue republishing with valid source witnesses and unchanged qualified context. Reject changed or reverted payloads and intervening lifecycle boundaries.",
+    "regression": "Actual saved event indexes 421 and 755 carried identical full payloads. Tests also cover source/index errors and emitted/refused reporting.",
+    "input_report_scope": "Each captured frame records whether a key request was written or refused. Emission alone does not prove guest consumption.",
+    "historical_record_note": "The host check record predates the successful runtime. Its pending-runtime field remains historical.",
+    "production_change": false
+  },
+  "cleanup": {
+    "record": {
+      "path": "artifacts/catalogue-committed-sort-20261107/native-v3/cleanup.json",
+      "sha256": "568e60dab924ffe82e7268ca58dcc61ea5bad35ead952a459aaa666de3f39b6e"
+    },
+    "exit": {
+      "path": "artifacts/catalogue-committed-sort-20261107/native-v3/exit.json",
+      "sha256": "02ab61a07fb04f15ba5c98c4636927af6ef10c1556e66e2466ced8758503c8ee"
+    },
+    "shutdown_path": {
+      "path": "artifacts/catalogue-committed-sort-20261107/native-v3/shutdown-path.json",
+      "sha256": "e4c85c03e626364b76c1373c72756fd61b05b2bb95ed7df66a4552327beaf90e"
+    },
+    "pid": 92444,
+    "normal_exit_code": 0,
+    "exact_pid_absent": true,
+    "account_offline": true,
+    "offline_wait_seconds": 120,
+    "database_scopes": 31,
+    "database_exact_before_equals_restored": true,
+    "private_USER_files": 38,
+    "USER_exact_fields": [
+      "sha256",
+      "size",
+      "mode",
+      "atime_ns",
+      "mtime_ns"
+    ],
+    "USER_exact_before_equals_restored": true,
+    "errors": [],
+    "records": {
+      "all-character-before": {
+        "path": "artifacts/catalogue-committed-sort-20261107/native-v3/all-character-before.json",
+        "sha256": "9cccbd648cb6d2795d8d2287a98278b43fac40cfab77edcd240ed9779e4edc81"
+      },
+      "all-character-after": {
+        "path": "artifacts/catalogue-committed-sort-20261107/native-v3/all-character-after.json",
+        "sha256": "134716d87b92d6dc3a6e29a7469f552d17fda2f6fc76c8ca145479437805ba59"
+      },
+      "all-character-restored": {
+        "path": "artifacts/catalogue-committed-sort-20261107/native-v3/all-character-restored.json",
+        "sha256": "ebb78dfdf5ec4f66b9efcd6b8dd22a9b409d5a18e810334ec0f7145f543eab90"
+      },
+      "user-before": {
+        "path": "artifacts/catalogue-committed-sort-20261107/native-v3/user-before.json",
+        "sha256": "79bb124f54ba9b0b14e94db6a45767c0563710345a580d35ceab8cd4420fd2be"
+      },
+      "user-after": {
+        "path": "artifacts/catalogue-committed-sort-20261107/native-v3/user-after.json",
+        "sha256": "e82315538f7cac38d12581abf83c5107cbd89b9a1113b938d77da77f4c13bac1"
+      },
+      "user-restored": {
+        "path": "artifacts/catalogue-committed-sort-20261107/native-v3/user-restored.json",
+        "sha256": "79bb124f54ba9b0b14e94db6a45767c0563710345a580d35ceab8cd4420fd2be"
+      },
+      "sys-after": {
+        "path": "artifacts/catalogue-committed-sort-20261107/native-v3/sys-after.json",
+        "sha256": "38e0b9de817f645c4bec37c0d4a3e58baecccb040f5718dc069a72c7385a0bed"
+      },
+      "settings-after": {
+        "path": "artifacts/catalogue-committed-sort-20261107/native-v3/settings-after.json",
+        "sha256": "c91e2c55aef5b842ca0a528811cb2ca56235d332f8c6a9663a4003df0422b7dc"
+      }
+    },
+    "ordering": "All after snapshots were captured before either restoration. The keyed flow retained chars UPDATE-only and read-only watch/effect safeguards.",
+    "no_packets_staged": "No synthetic test packets were staged. This statement is separate from the action-log acceptance."
+  },
+  "limits": [
+    "world_input reports the mode kind. Order, cursor, Cost, and Next acceptance came from rendered frames, not a direct page-state query.",
+    "No geometry, pixel-color, animation cadence, or timing tolerance was measured.",
+    "No twelfth-row, paging, rank-collision, malformed-source, or general sorting policy acceptance.",
+    "No cross-login order persistence, other categories, locales, or arbitrary viewport acceptance.",
+    "No casts, gameplay admission, Blue filtering, or full Magic/Abilities acceptance.",
+    "No whole cutscene/event-VM parity, retail-service compatibility, or unknown source-policy claim.",
+    "Parent28 and parent29 remain open outside this bounded committed-sort scenario."
+  ],
+  "document_checks": {
+    "reference_and_native_seals": "Verified against the saved files during document preparation.",
+    "input_result_pairs": 25,
+    "restoration_comparison": "Independently compared saved31 DB scopes and38 USER records for exact equality.",
+    "runtime_operations_by_document_author": "None. No artifacts, production sources, Beads, index, or commits were modified.",
+    "checked_MP_and_positive_HP_states": 100,
+    "after_snapshots_precede_restoration_records": true
+  }
+}
