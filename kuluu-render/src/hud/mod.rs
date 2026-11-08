@@ -50,6 +50,7 @@ pub mod mesh_debug;
 pub mod network_status;
 pub mod overlay;
 pub mod panel_column;
+pub mod preparation_gauge;
 pub mod quick_action;
 pub mod stair_debug;
 // (roster mockup deleted — real party/self HUD is party_frame.rs)

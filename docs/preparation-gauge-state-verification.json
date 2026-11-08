@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-7m8.9.18.6",
+  "scope": "Positive-budget preparation state and ordered Bevy consumer. Baseline UI, action mapping and host clock integration remain open.",
+  "source_base": "81f13643b99f04e56b81cd3a098817ef30bfca77",
+  "source_files": [
+    {
+      "path": "kuluu-render/src/hud/preparation_gauge.rs",
+      "sha256": "8797989f52f94c6775c0185e2dc165cd37facc066a32a81978b88a621341a643"
+    },
+    {
+      "path": "kuluu-render/src/hud/preparation_gauge/tests.rs",
+      "sha256": "18a20ee3393e50d017de516cc917df36b171fbe2aa907431669ec9421cf7512e"
+    },
+    {
+      "path": "kuluu-render/src/hud/preparation_gauge/o7-semantic-traces.json",
+      "sha256": "d1462fee59a99a23a5aec5b262349d89fd8eb2b1b14cf7bd184ba4a2cb0276bb"
+    },
+    {
+      "path": "kuluu-render/src/hud/preparation_gauge/o9-visible-percentages.json",
+      "sha256": "db39353c274c6c08cb715a0259958537cc37a5ea3ec8d9c2c8de591cfc977ad0"
+    }
+  ],
+  "dependency_lock": {
+    "path": "Cargo.lock",
+    "sha256": "3aba70f2a069346bb1fd9c8f3be02bfdf7283c6418adf4e2b3ee78b3fa530b4b"
+  },
+  "semantic_specifications": [
+    {
+      "path": "docs/casting-time-producer-observations.json",
+      "sha256": "9eb7dd9bad4820e994c82b413c1f2b0a8c1531cf3d4eb6cb64680aec4fd22c00"
+    },
+    {
+      "path": "docs/casting-time-runtime-producer-observations.json",
+      "sha256": "5594eb28d8b33e695fd60e07386872d9da9c1573247494e4794725f8da18a772"
+    },
+    {
+      "path": "docs/spell-preparation-budget-observations.json",
+      "sha256": "edfc397c75ddc6c8133b9737ddb935d14d2381e6415150b0667a6631882214c7"
+    },
+    {
+      "path": "docs/casting-time-positive-potion-observations.json",
+      "sha256": "14ede996f2faf75d27c172f2d2e2a35d3de6ad7382efb7b76ac2029cab4f21b4"
+    }
+  ],
+  "reference_identity": {
+    "original": {
+      "path": "build/game-installs/30261006_0/FFXiMain.dll",
+      "sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872"
+    },
+    "unpacked": {
+      "path": "build/reference-october/generated/FFXiMain.unpacked.dll",
+      "sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf"
+    },
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "patch_manifest": {
+      "path": "build/reference-october/generated/patches.json",
+      "sha256": "6fa89863e914b362782696949349b25997119e96e20c9146661684b7a05a20bc"
+    },
+    "spell_asset": {
+      "path": "build/game-installs/30261006_0/ROM/118/114.DAT",
+      "sha256": "cea25d834e122d1d4caa38a044cb4f68a4085129b7732edd6df19a02817d5d16"
+    },
+    "status_names_asset": {
+      "path": "build/game-installs/30261006_0/ROM/180/102.DAT",
+      "sha256": "d09721730c9a2b7d0f7afa426c4bb9db7a69172123a2da6d703218c24cdbf984"
+    },
+    "file_tables": [
+      {
+        "path": "build/game-installs/30261006_0/VTABLE.DAT",
+        "sha256": "58f2976f55f12a66e059f5672583e9820746ece8ef9e5f4e351ae9ca53dffde6"
+      },
+      {
+        "path": "build/game-installs/30261006_0/FTABLE.DAT",
+        "sha256": "15e834b6a0b6f9dc8ed05bd476650c6466fd61faec3834f9956047b80cbce10a"
+      }
+    ]
+  },
+  "contract": [
+    "Qualified starts provide a positive integer budget. The state stores total and remaining as binary32 values.",
+    "Each distinct increasing clock ordinal subtracts at least one unit. Remaining time clamps to zero.",
+    "An update reaching zero stays active. A later callback or matching explicit end removes activation.",
+    "Initialization and removal retain the last stored fraction. A session boundary clears the projection.",
+    "Calculate the binary32 fraction from total minus remaining, divided by total.",
+    "Promote the stored fraction before multiplying by 100 and truncating. Binary32 multiplication alone changes observed boundary percentages."
+  ],
+  "native_safety_contract": [
+    "Providers publish an authoritative scope and ordered messages before PreparationGaugeSet::Apply. Presentation reads afterward.",
+    "Missing scope clears state and rejects starts. Fresh scope generations reject prior-session messages.",
+    "Increasing action identities reject duplicate starts and stale terminal inputs. Clock ordinals remain increasing across actions.",
+    "These identity guards are native integration policies. They do not qualify original competing-action behavior.",
+    "The plugin is optional and not registered in the current HUD composition. It owns no entities, game commands or pacing."
+  ],
+  "replay": {
+    "o7_retained_rows": 600,
+    "active_rows": 576,
+    "computed_progress_rows": 572,
+    "initial_retained_fraction_rows": 4,
+    "o7_percent_basis": "Observer diagnostic, independently labeled; not a rendered percentage readback.",
+    "o9_visible_values": 28,
+    "o9_pixel_basis": {
+      "path": "artifacts/feature-census-o7-dense/o9-potion/roi/all.png",
+      "sha256": "d129a5a877f39b2619d01a4ef8dc6935a2039ecee448355855e17e5e785520e8"
+    },
+    "o9_pixel_review": "Inspected the saved contact sheet. Boundary values include 34,44,64,69,89 and94.",
+    "precision_failure": "Initial binary32-only percent multiplication mismatched 56 O7 computed diagnostics. Independent O9 pixels supported promotion before multiplication."
+  },
+  "verification": {
+    "tests": {
+      "command": "python3 scripts/cargo.py test -p kuluu-render --lib hud::preparation_gauge::tests -- --nocapture",
+      "result": "passed: 9 tests",
+      "log": {
+        "path": "artifacts/preparation-gauge-state-20261107/tests.log",
+        "sha256": "3a463f61f21895bff9824a66453951d4bb586c6ad9fe66976d7f3332c5a23e27"
+      }
+    },
+    "clippy": {
+      "command": "python3 scripts/cargo.py clippy -p kuluu-render --lib -- -D warnings",
+      "result": "passed: warnings denied",
+      "log": {
+        "path": "artifacts/preparation-gauge-state-20261107/clippy.log",
+        "sha256": "06570a23e055a203c882f484c475041d1d64fe2407d08b59fc44b6152c63c7cb"
+      }
+    },
+    "fixture_sources": "Revalidated 41 identified artifacts from the prior producer specifications, all 600 O7 semantic rows and all O9 source hashes.",
+    "composition": "Headless checks cover ordered publication/application/presentation, repeated callbacks, missing scope, plugin omission and unrelated state.",
+    "comment_review": "Reviewed this implementation and documentation against docs/comment-policy.md."
+  },
+  "remaining_acceptance": [
+    "Connect qualified spell and item producers, including admission and authoritative terminal mapping.",
+    "Establish shared preparation-clock sampling and action-to-frame phase. Preserve separate clock acceptance.",
+    "Integrate the baseline CastingTimePlugin presentation and selectable HUD group with one active presentation owner.",
+    "Compare native and reference pixels, command/refusal/interruption outcomes and timing at matched settings.",
+    "Zero-budget starts, competing actions, alternate pacing and arbitrary modifiers remain outside this implementation slice."
+  ],
+  "runtime_resources": "No client launch, input, account reservation, server mutation or reference settings change occurred."
+}

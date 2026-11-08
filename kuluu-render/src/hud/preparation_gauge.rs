@@ -1,0 +1,150 @@
+//! Deterministic preparation state, separate from action admission, host pacing, and presentation.
+
+use std::num::NonZeroU32;
+
+use bevy::prelude::*;
+
+/// Providers publish scope and ordered inputs before application; presenters read afterward.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum PreparationGaugeSet {
+    Publish,
+    Apply,
+    Present,
+}
+
+/// Installs a single state consumer without sampling time or submitting game commands.
+/// Baseline presentation must select this owner explicitly when its qualified providers are available.
+pub struct PreparationGaugePlugin;
+
+impl Plugin for PreparationGaugePlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<PreparationScope>()
+            .init_resource::<PreparationGauge>()
+            .add_message::<PreparationGaugeInput>()
+            .configure_sets(
+                Update,
+                (
+                    PreparationGaugeSet::Publish,
+                    PreparationGaugeSet::Apply,
+                    PreparationGaugeSet::Present,
+                )
+                    .chain(),
+            )
+            .add_systems(Update, apply_inputs.in_set(PreparationGaugeSet::Apply));
+    }
+}
+
+/// Authoritative session generation; absence disables the consumer and clears its state.
+/// Providers must use a fresh generation after reconnecting or zoning.
+#[derive(Resource, Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct PreparationScope(pub Option<u64>);
+
+/// Ordered semantic input from a qualified action or game-clock provider.
+#[derive(Message, Debug, Clone, Copy)]
+pub struct PreparationGaugeInput {
+    pub scope: u64,
+    pub event: PreparationEvent,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub enum PreparationEvent {
+    /// Action identities increase within a scope; duplicate or older starts are ignored.
+    /// This positive-budget contract does not admit unqualified zero-duration actions.
+    Begin { action: u64, budget: NonZeroU32 },
+    /// Removes only the matching action, preserving the last calculated progress.
+    End { action: u64 },
+    /// Ordinals increase across actions; each callback is consumed at most once.
+    /// The provider supplies the qualified factor, including its own upper bound.
+    Step { ordinal: u64, factor: i32 },
+}
+
+/// Stored producer state, which can remain populated after the gauge becomes inactive.
+#[derive(Debug, Default, Clone, Copy, PartialEq)]
+pub struct PreparationSample {
+    pub action: Option<u64>,
+    pub total: f32,
+    pub remaining: f32,
+    pub fraction: f32,
+}
+
+impl PreparationSample {
+    /// Promotes the stored binary32 fraction before multiplication to preserve observed boundary truncation.
+    pub fn percent(self) -> u32 {
+        (f64::from(self.fraction) * 100.0).trunc() as u32
+    }
+}
+
+/// Exclusive gauge state; only the ordered input consumer mutates its projection.
+#[derive(Resource, Debug, Default)]
+pub struct PreparationGauge {
+    scope: Option<u64>,
+    last_action: Option<u64>,
+    last_ordinal: Option<u64>,
+    sample: PreparationSample,
+}
+
+impl PreparationGauge {
+    pub fn sample(&self) -> PreparationSample {
+        self.sample
+    }
+
+    fn reconcile_scope(&mut self, scope: Option<u64>) {
+        if self.scope != scope {
+            *self = Self { scope, ..default() };
+        }
+    }
+
+    fn apply(&mut self, input: PreparationGaugeInput) {
+        if self.scope != Some(input.scope) {
+            return;
+        }
+        match input.event {
+            PreparationEvent::Begin { action, budget } => {
+                if self.last_action.is_some_and(|last| action <= last) {
+                    return;
+                }
+                self.last_action = Some(action);
+                self.sample.action = Some(action);
+                self.sample.total = budget.get() as f32;
+                self.sample.remaining = self.sample.total;
+                // Initialization retains the previous fraction until a clock callback updates it.
+            }
+            PreparationEvent::End { action } => {
+                if self.sample.action == Some(action) {
+                    self.sample.action = None;
+                }
+            }
+            PreparationEvent::Step { ordinal, factor } => {
+                if self.last_ordinal.is_some_and(|last| ordinal <= last) {
+                    return;
+                }
+                self.last_ordinal = Some(ordinal);
+                if self.sample.action.is_none() {
+                    return;
+                }
+                // Reaching zero remains active until the following callback or explicit removal.
+                if self.sample.remaining <= 0.0 {
+                    self.sample.action = None;
+                    return;
+                }
+                self.sample.remaining = (self.sample.remaining - factor.max(1) as f32).max(0.0);
+                self.sample.fraction =
+                    (self.sample.total - self.sample.remaining) / self.sample.total;
+            }
+        }
+    }
+}
+
+fn apply_inputs(
+    scope: Res<PreparationScope>,
+    mut inputs: MessageReader<PreparationGaugeInput>,
+    mut gauge: ResMut<PreparationGauge>,
+) {
+    gauge.reconcile_scope(scope.0);
+    for input in inputs.read() {
+        gauge.apply(*input);
+    }
+}
+
+#[cfg(test)]
+mod tests;
