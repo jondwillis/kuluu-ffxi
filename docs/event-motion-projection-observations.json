@@ -1,0 +1,233 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.11.8.6.1",
+  "parent": "kuluu-next-f6s0.18.11.8.6",
+  "scope": "Bounded original actor-work/model projection and conditional pinned host clock-helper behavior. Research only; no production behavior changes.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "game_version": "30261006_0",
+    "original_path": "build/game-installs/30261006_0/FFXiMain.dll",
+    "local_reference_changes": "none",
+    "text_check": "Installed text independently decompressed and compared with the unpacked image.",
+    "settings": "Synthetic original actor/model storage and controlled host helper inputs. No effective live settings, fonts, addons, overlays, account, server or rendered baseline."
+  },
+  "original_method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/event-motion-projection-20261108/verify.py",
+    "verifier_sha256": "956228b967dbfc4dc7a27db2c6b96feb3d2e317ed276fa8362e41ed668e15c4d",
+    "interpreter_sha256": "1e8adaa135c9e85d5c88b39684f3cb90b9a69eb9f804180469e9b592b1c2570c",
+    "report_sha256": "f6305eca6bb28a829cdf374999d132f595ac8423e3f884ac94e755a36ac6e42c",
+    "instruction_spans": {
+      "task_stop": "85163ad3e056fb22644031065961d441b9e1c59430cd2056bc74dca223c8504d",
+      "return": "a78aae15408bc274ba224ad35e3a8563bb226fd2a47e83c4bf5846bae05645f4",
+      "execution_end": "782822e8a62ce04545eca3f37a8272c62fe1631d98b39618a96632ebe4187e27",
+      "dispatch": "6941e17b9bc6d7478be35566fd159ec26ef2616611e82f025bc22d2b2ff1bc88",
+      "loop": "d672f3dcd10e59b91a6b8a287a83351b1666e17de26a091877adbd1026276aac",
+      "scheduler": "1590f87cd420ec8f1f10fdd7f50d84a09f7d3e405331baf056b6468c6ad3c769",
+      "outer_driver": "d71c504e0d8cca0e0a65efa5e16ad8f1b37d72d7152ccf7bdeabd1e38f2ae6a8",
+      "phase_one_reset_restore": "9118a205133d51b39a7c71e1c38d07eebc51e0a55ea49f3ee10cbb456c22fb95",
+      "phase_two_status": "4972c319740b009f25750f02ac36d7a89019054862ae203919a69da596a772b7",
+      "reset_tasks": "feffd0ec26791827fc936539ef02371df0045ec8a3de9c6a46fef479b684d2d2",
+      "completion_actions": "7e8b5e2a7a457411f5d939ecdd0f800d049c7930d178a9f39fe4bd4c36314d71",
+      "packet_builder": "1c3c8ad9abef4afc3c861d52a436139a23fd2e386c60c5c794e7379426e695be",
+      "completion_field": "a6e3be9de60a7038119078f16b506b3b883fdb19b9c21cfae7fecc18ed0c2782",
+      "continuation_field": "40fdb42756157d0ef757b8fd6e11d21affbe31cbcadcd147a443842f3cbeddc0",
+      "entity_update": "5f8fae65d99185cfd64470ed7e0246353689adad59d79d21a6e7b2548dbd9331",
+      "deferred_create": "0f0421e631736cd8e2da833886971c284ae6334fabcba975a1ea38a8ea9deb03",
+      "deferred_clear": "37f96ccddfe55ea4c588b334f959611355a8c31ff1ca1bfa1864b303d8040ee1",
+      "deferred_resolve": "06fbe047e31c3c2bbdbe4980fda44617988a48f9264c1a95ea1ec9d712460cee",
+      "opcode_7a": "bb768042044bcdcbf78ec525996490b1622ddcb17098168ab260a2841faafcd2",
+      "call_opcode": "6737ce1b6b7c1ce277cfa3bee466ea7e386fd4164a0c3361c933eea52e654dda",
+      "call_push": "8869833e261be7b9446d71cf7780b4193dcf7cc6bdd85ed573aeac5a78a4e982",
+      "request_insert": "51807153336b976fb0323507ae9af5b59cb39ca0641bf8f2e5db79b469d65a77",
+      "yield_pass": "01b5f764910665a18c61944d2fe0552d5903ca85221279c6461b1d91c97657a1",
+      "completion_followup": "6d3f113bd17f80bbb1aa2366f6744275acb62a9c6bc327acc1352a44a9c74a45",
+      "actor_followup": "30e1a50267def83cdf6609a52f5bf4e37dad78f8611cc3b0b2a0c1b0390c8177",
+      "operand_word": "2ece0a659748de18e8fb4a7650af3d1061d17c58c1ea0cd17ada5ae51bff1439",
+      "operand_dword": "6f43a0af59d715a3fee1216ff9d23567691f58652d26c3be7df83d33e0cca6e5",
+      "actor_selector": "aefda05e2a5a8b9f04524aaa112c984d0c613ce2e34caa3bf68de360b5c68622",
+      "actor_identity": "effcc1a833990f3829876ebfe1c1615aa0f27cf71ba0e635f7cd6e600c0891bc",
+      "actor_search": "8982f4f2280f4518bac562af302039b2536f83d7e07e7c7badbe9a1414bdd512",
+      "work_setter": "eb49b0c582eca5b3d48ab5f97eea192a95017d55ebe29fba2c2168aec404dd6a",
+      "diagnostic": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "completion_cleanup": "e7a95c0d75434634b92a9384ee8e06ae09695b15c00998b20b0a39bb24a223f9",
+      "trigger_registration": "52f8e2e62b589ae9b88e8e75529753a040e5583e70c2b6bdd2997f2ff02077a8",
+      "trigger_32": "e39bb5569b702b8ffb87d730fbee9602b34c88740e0c4036fb1e6c1c629ee906",
+      "trigger_34": "69dd7ed06e53a28515686966dca19a086d9bce0c7c87d48662b7f338a3f52f8f",
+      "trigger_33": "4bd1d3cae754ee1e7f80607f175dc35c455d05405a412dfc8dd132db34085e2e",
+      "owner_initialize": "7f6735cd984a79c6e2ac7ff85238afd9f28f7a8c107fa080f8107301da67b792",
+      "enqueue_wait_start": "90db80200e5cb358d11dab7c340eddea698696cb06b992483c3b01c792dbe55e",
+      "enqueue_wait_absent": "206b67ed81019fba049cfa7552d092ba8ff1c9f62745807cb695f3725c3a82ca",
+      "priority_wait": "26c3a250e036c200a480c3bb78859efdb43641c3ad3099199ac25f64f4eceafe",
+      "tag_status": "d58ec6b9c1507245cc1126f040d5a09f8ad4e48f9c2bf1543bf3256d50f447f0",
+      "priority_status": "71fa4c56aa6829bafe832025594e09dc7f94ff50d95a1f51072250111901e17f",
+      "ordinary_enqueue": "00079fa56ad094fba51cf8f0f35799a3258a528c06e85db9a29e62efb344277c",
+      "ordinary_resolve": "81b60760e71be3f48d1e31357db6fbdd38cfea865172b1863e2f49bb97af3c2e",
+      "absolute_branch": "7e640a7689ff69d1660728d9479293b62cb8d9c278fb2da3a811c588290f12b0",
+      "wait": "1a9b1610181f2e01404acb15814f26638d5c770a1942715c3c4c77bbdf341ec3",
+      "sleep": "5ab0f27a43cd8502e18c430d1d487a3d294d5a85e9bd78e05e6d385320e55510",
+      "speed": "8ba6322ac5dedf826a4fa0f6d938b3f43e297253e5e730643e71730c53c3fa5a",
+      "move": "d72359541670423959af97b6ee6d6203709097699bf0da3ec4c873fe431cd75f",
+      "move_three_axis": "bd40b29ca831576ef42977cea71608923b12d93b7b3fdc6c7a48c12aa8949eee",
+      "smove": "25bf80b9fd5cdcece9129b011dcf091840db4ac1474be9d21f8e8f1ebeaf5f18",
+      "frame_delay": "5c2c793729be3838f6665fd292862cbb9a96f32b2fe95145bc872ba065c44383",
+      "work_read": "25ff1d2e65952c621d80adbc66334424e627bee46dbbacc712b21e1a09cfdb6d",
+      "work_read_indexed": "750820bd4003c11844a5b1f2797c07a31fc18f8a84697f377c047a363c555f5c",
+      "movement_prepare": "208ae3686bb8ba36855bc41617db664dde5857fecef060d76d9e5b7cb308e276",
+      "detach_context": "1ddd7fd3f32673fdad1dfc60756cd6090d826a52e1833d483f45125148f8b7b2",
+      "destroy_context": "b120de521ebc163e623659ae6fab1a415e83864d7d28daba345eadaa34156259",
+      "truncate_float": "d0a2aca68648a0ae9d5cbfae1b276d4a64d4f797fc0c60f28b64096cdfa3148c",
+      "actor_model_update": "eb94d35b0221266a4f472028d41babf54304d67420df9179459529edda8e9f68",
+      "projection_driver": "97beaedc1da2eacb2c27f4a4a9d0e39b801cdd7514e752fc80786e59561a1c96",
+      "copy_transform_vector": "c8494e2ea8f463ff02cffae02565e0ff384cd2932fa8caa758a7dac6b66ffd39",
+      "wait_scheduler": "52c04228961d77066ab20bf34da5aa92ffef837796ef128079bb20963761bb2d",
+      "wait_resource_scheduler": "1d974c2d946a1e2f51fe133d3e7e94eab77fd9a03483488649f133c46d73fe1c"
+    },
+    "data_regions": {
+      "opcode_dispatch": "f9a824119671e2c7dcdba1d6b48583745ac3f7c63d1f3ee923ade131e44b94cc",
+      "opcode_7a_cases": "3faca551dd47583e7d3df15a8dd2b599dac7cca9bab263c8f75a1884bbd2b3d4",
+      "selector_jump_table": "c13374973b08b22752bd888415498cbd7e1b501d1350975b909d5d60912d6251",
+      "selector_case_table": "2218abd9f5c0d480f59691969b02c86b4e208a9e26214f318d3f99983e5eb3c4",
+      "zero": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "one": "e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c",
+      "speed_scale": "fb360f7241a770dc32cade9a1d1273c92b13bd4959b1c130931312b7fe95e63f",
+      "seconds_per_unit": "8b28d83cb5ddc0a51f24f23094cbfa145fee5d22bd205753291d42ccfef0ccc9",
+      "coordinate_scale": "0835a5c87ba00a93f8d84fb3bdf20866024a13fc710fc1225e3d67073543bba0",
+      "angle_upper": "aa08341991b7a2bcb495d6da8660f878ba71bdf2508e87aaa6d944c2e4d0bb09",
+      "angle_lower": "e9a33aeebce61e37b911fdab5eead5e3c78bd4b37d6b89cdaaefcf3da14ce842",
+      "angle_period": "013e31fde4f3ce61a937c1a36dba1305216eb1352f6ff475aaf8bb5328e8f8c2"
+    },
+    "positive_vectors": 530,
+    "categories": {
+      "projection_gates": 16,
+      "orientation_adjustment": 500,
+      "alternate_projection_guards": 4,
+      "task_independent_projection": 6,
+      "separate_projection_traversal": 4
+    },
+    "mutation_controls": [
+      "Inverting the dispatch-readiness branch copies event work into the model while the readiness gate is closed."
+    ],
+    "adapter_overlap": "Selected model/projection/copy spans have no declared generated patch, hook or wrapper overlap. The inherited original frame getter retains its documented frame_dt wrapper.",
+    "execution_limits": [
+      "Projection executes identified interior stages of complete validated functions, not the whole model pipeline.",
+      "The original first traversal uses controlled eligibility helpers and a bounded model-update callback.",
+      "No external animation progression, packet submission/acknowledgement, live settings, account or rendered scene was executed.",
+      "Floating-point adapter limits remain binary64 intermediates and binary32 stores, with finite scalar tolerance 0.000001."
+    ],
+    "coverage": "Complete selected functions are hashed. Interior projection stages and the first eligible traversal execute; whole model-update and complete frame paths do not.",
+    "unexecuted_identification": "Scheduler-wait query helpers are identified and hashed, but their runtime queries and external clock progression are not executed."
+  },
+  "projection_contract": {
+    "position": "The covered path copies current actor work coordinates into model transform storage without scaling or sign conversion in that stage.",
+    "orientation": "Three orientation components are copied and adjusted independently using the examined angle bounds and period.",
+    "auxiliary_values": "Adjacent auxiliary vector values are preserved by the original copy helper. Their complete semantic roles remain unqualified.",
+    "gates": "The covered direct path requires script participation, dispatch readiness and a zero direct-projection control value.",
+    "alternate_work": "When active and backing work differ, a later path resolves the context-owning entity and model before copying active work.",
+    "missing_alternate_owner": "The covered alternate path skips the copy when the owning entity or model is absent.",
+    "source_preservation": "Orientation adjustment changes model output while leaving the shared actor-work source unchanged.",
+    "angle_limit": "The path performs one upper adjustment followed by one lower adjustment. It does not generally reduce arbitrarily large angles into range.",
+    "task_independence": "Covered projection does not inspect active task count, selected slot or task priority. It can publish the last actor-work transform without an active task.",
+    "provider_limit": "Earlier model eligibility, control-state producers, redirected-work producers and model validity remain explicit prerequisites."
+  },
+  "projection_pass": {
+    "outer_owner": "The identified outer driver invokes a separate model-projection driver after its examined interpreter-actor traversal.",
+    "covered_iteration": "The first eligible projection traversal visits its model lists and calls actor model update, subject to the controlled visibility/budget prerequisites.",
+    "multiple_actors": "Two linked actors project independent shared work values during the covered pass, regardless of whether a task record is active.",
+    "cadence_limit": "This establishes ordering and covered traversal behavior, not measured frame duration or every later fallback pass.",
+    "consumer_limit": "Model-memory writes do not prove rendered pixels, transport submission or acknowledgement."
+  },
+  "host_clock_probe": {
+    "command": "python3 artifacts/event-motion-projection-20261108/clock_probe.py",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "host_source_path": "reference/xi-on-anything/host/frame.c",
+    "host_source_sha256": "2a890ee5d0d1ec7eff7bb927edf50c4e42482f535fb14aebb70a4c0448094437",
+    "matched_generated_header_path": "build/reference-october/generated/build.h",
+    "matched_generated_header_sha256": "032336faef17d73c53bc4dd40a3d21adc4e317e0abb6a45ac2daf3fe0a04fe65",
+    "helper_sha256": {
+      "int_site": "ed024fb15dea4648c13c54993a118ba1680b195c3124382613e0aead757af6af",
+      "flipped": "1557f6717d6c77e78e685bfcdf143f274591bfdf78caa07d77bea3390d43c668",
+      "frame_dt_value": "3d737d02cf8c95d738c21c6185e627a074c9440cf04c2ef6e83c20beec906728"
+    },
+    "probe_sha256": "a99633547654dd7dde56a965846c3b8fdbebbbdd7087107bd686a4a00cbab764",
+    "recipe_sha256": "8ff06403ec7a09100ebf432b19cd0ea0504bdf34d55b92e1836d3d91f3e42138",
+    "compiler_command": [
+      "clang",
+      "-std=c11",
+      "-O0",
+      "-Wall",
+      "-Wextra",
+      "-Werror"
+    ],
+    "compiler_version": "Apple clang version 21.0.0 (clang-2100.3.34.2)",
+    "compile_scope": "Three exact pinned helper functions. Guest stack, floating output and original delegation are explicit stubs. The pacer and effective runtime mode are not exercised.",
+    "log_sha256": {
+      "clock-positive.log": "28e093d4454b86e1f97ec4a64fd53870c8ee378b00fd684fc8d8d0825c43c8c6",
+      "clock-mutation.log": "60f2a04d1d69b55e7e6d30d640ccc0f3b1bf2d4cc0cd3d99aa6ba38cd341a716"
+    },
+    "positive_vectors": 2016,
+    "mutation_controls": [
+      "Inverting integer-site classification changes split-mode event callers between fractional and whole deltas."
+    ],
+    "source_reuse": "Exact helper copies remain in the private attributed probe. No pinned host code is imported into production implementation.",
+    "caller_classification": {
+      "wait": "fractional",
+      "sleep": "fractional",
+      "smove_budget_conversion": "whole",
+      "planar_move": "fractional",
+      "three_axis_move": "fractional"
+    },
+    "conditional_behavior": [
+      "An inactive uncapped-clock adapter or original mode delegates to the original function.",
+      "In uncapped split mode, WAIT, SLEEP and movement callers use fractional deltas; the SMOVE budget-conversion caller uses whole deltas.",
+      "Float and whole modes select their corresponding supplied delta, with configured flips able to invert that selection.",
+      "The split-mode camera override supplies one and precedes caller flips."
+    ],
+    "limits": [
+      "These classifications select whole deltas only in uncapped split mode. Disabled wrapper or original mode delegates.",
+      "Configured flips can invert float/whole selection. Split camera override stays one even when flipped.",
+      "No current frame mode, frame duration, baseline runtime setting or rendered game was measured."
+    ]
+  },
+  "build_provenance": {
+    "matched_app_build": "2026-10-05",
+    "primary_checkout_app_build": "2026-09-03",
+    "primary_generated_header_sha256": "3adae7f9f189a4b637e945ad8e1480c1ac44de6104945ea9b366faccf0f803d4",
+    "distinction": "Both source checkouts have the pinned commit, but generated caller tables and built applications are build-specific.",
+    "collection": "The helper probe uses the October generated table matched to the identified original image. No existing client process was reused.",
+    "launcher_limit": "Current workspace configuration selects the October reference root, but this research did not launch or verify a runtime profile."
+  },
+  "native_source_audit": {
+    "commit": "acb54f6df5e66a191b94ee5c4dfdf028ab8d4b9d",
+    "source_sha256": {
+      "kuluu-session/src/event_dialog.rs": "e89673daa8f4c8645f2c87861a5e1f745dff1f12a888ef10cf94df8aeca4dac3",
+      "kuluu-render/src/scheduler_runtime.rs": "82988bdfda1d9fbeedb559b9b8b30f133bb2a6620d5312ba0933b8358fc5bbd2"
+    },
+    "current_owners": [
+      "event_dialog::arm_move_holds predicts arrival duration and immediately replaces its cached entity position with the goal.",
+      "SchedulerRuntimePlugin registers apply_cutscene_actor_cues, which starts an autonomous NPC walk.",
+      "advance_cutscene_walks advances that walk independently using the render host clock."
+    ],
+    "evidence_limit": "These are source-audit findings. No new native rendered or packet reproduction was executed in this research session.",
+    "followup": "kuluu-next-f6s0.18.11.8.2.1"
+  },
+  "architecture": {
+    "controller": "One pure event controller owns selected-task goals and current actor transforms.",
+    "projection": "Publish typed current transforms through the session/cutscene boundary before one ordered SchedulerRuntimePlugin consumer applies them.",
+    "migration": "Deactivate autonomous walks for actors using canonical projection before enabling replacement effects.",
+    "freshness": "Keep actual actor position separate from predicted arrival metadata. Do not make an unvisited goal the current-position provider.",
+    "composition": "Preserve optional presentation omission, unrelated scheduler/audio/camera consumers and explicit stop/zone/disconnect cleanup.",
+    "clock_separation": "Keep interpreter timing, model projection and external resource clocks separate until their qualified contracts support integration."
+  },
+  "remaining_acceptance": [
+    "Qualify actual external animation/resource clock progression and the scheduler-wait provider implementations.",
+    "Follow complete model projection, redirected-work/permission producers, movement submission and acknowledgement paths.",
+    "Verify the effective baseline port mode and supplied frame deltas in a coordinated live session.",
+    "Implement independently in a later session from the address-free specification.",
+    "Pair reached native/reference motion, preemption, rendered output and cleanup with matched settings before fidelity closure.",
+    "No complete actor pipeline, live timing, external-clock lifetime, transport or numerical whole-client fidelity claim is made."
+  ]
+}
