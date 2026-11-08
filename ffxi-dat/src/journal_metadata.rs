@@ -411,18 +411,99 @@ mod tests {
         }
     }
 
+    fn canonical_mission_tables(
+        explicit_install: bool,
+        mut open: impl FnMut(u32) -> Result<MissionMetadataTable, JournalMetadataError>,
+    ) -> Result<Option<Vec<MissionMetadataTable>>, JournalMetadataError> {
+        let mut tables = Vec::with_capacity(MISSION_METADATA_ASSETS.len());
+        for asset in MISSION_METADATA_ASSETS {
+            match open(asset.file_id) {
+                Ok(table) => tables.push(table),
+                Err(
+                    error @ (JournalMetadataError::Resolve { .. }
+                    | JournalMetadataError::Read { .. }
+                    | JournalMetadataError::WrongResource { .. }),
+                ) if !explicit_install => {
+                    eprintln!("SKIP canonical mission resources: default install is not the observed resource set ({error})");
+                    return Ok(None);
+                }
+                Err(error) => return Err(error),
+            }
+        }
+        Ok(Some(tables))
+    }
+
+    #[test]
+    fn canonical_preflight_retains_the_complete_qualified_set() {
+        for explicit_install in [false, true] {
+            let tables = canonical_mission_tables(explicit_install, |file_id| {
+                parse_mission_metadata(file_id, &table(&[(1, "Qualified fixture")], false))
+            })
+            .unwrap()
+            .unwrap();
+            assert_eq!(
+                tables
+                    .iter()
+                    .map(|table| table.file_id())
+                    .collect::<Vec<_>>(),
+                MISSION_METADATA_ASSETS.map(|asset| asset.file_id)
+            );
+        }
+    }
+
+    #[test]
+    fn canonical_preflight_skips_default_mismatches_but_rejects_explicit_ones() {
+        for failed_asset in MISSION_METADATA_ASSETS {
+            for explicit_install in [false, true] {
+                let result = canonical_mission_tables(explicit_install, |file_id| {
+                    if file_id == failed_asset.file_id {
+                        validate_resource(file_id, b"unqualified fixture")?;
+                    }
+                    parse_mission_metadata(file_id, &table(&[(1, "Qualified fixture")], false))
+                });
+                if explicit_install {
+                    assert!(
+                        matches!(result, Err(JournalMetadataError::WrongResource { file_id, .. })
+                        if file_id == failed_asset.file_id)
+                    );
+                } else {
+                    assert!(result.unwrap().is_none());
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn canonical_preflight_does_not_skip_parser_failures() {
+        for explicit_install in [false, true] {
+            for invalid_row in [false, true] {
+                let result = canonical_mission_tables(explicit_install, |_| {
+                    Err(if invalid_row {
+                        JournalMetadataError::InvalidRow(1)
+                    } else {
+                        JournalMetadataError::InvalidTable
+                    })
+                });
+                assert!(matches!(
+                    result,
+                    Err(JournalMetadataError::InvalidTable | JournalMetadataError::InvalidRow(1))
+                ));
+            }
+        }
+    }
+
     #[test]
     fn canonical_installed_mission_resources_match_observed_rows_and_title_hashes() {
         let Some(root) = crate::archive::open_test_install() else {
             return;
         };
-        if std::env::var_os(crate::archive::DAT_PATH_ENV).is_none() {
-            let first = MISSION_METADATA_ASSETS[0].file_id;
-            if let Err(error) = MissionMetadataTable::open(&root, first) {
-                eprintln!("SKIP canonical mission resources: default install is not the observed resource set ({error})");
-                return;
-            }
-        }
+        let Some(tables) = canonical_mission_tables(
+            std::env::var_os(crate::archive::DAT_PATH_ENV).is_some(),
+            |file_id| MissionMetadataTable::open(&root, file_id),
+        )
+        .expect("canonical resources open and match their hashes") else {
+            return;
+        };
         let title_hashes = [
             (
                 55715,
@@ -485,10 +566,11 @@ mod tests {
                 "dad23a4cd5e987ebd3d6699b09501e9fbf5b14d36058eeeea91ee24c0329663f",
             ),
         ];
-        for (expected, (file_id, title_hash)) in MISSION_METADATA_ASSETS.iter().zip(title_hashes) {
+        for ((expected, (file_id, title_hash)), parsed) in
+            MISSION_METADATA_ASSETS.iter().zip(title_hashes).zip(tables)
+        {
             assert_eq!(expected.file_id, file_id);
-            let parsed = MissionMetadataTable::open(&root, file_id)
-                .expect("canonical resource opens and matches its hash");
+            assert_eq!(parsed.file_id(), file_id);
             assert!(!parsed.rows().is_empty());
             let mut hasher = Sha256::new();
             for (index, row) in parsed.rows().iter().enumerate() {
