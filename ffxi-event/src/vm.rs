@@ -593,6 +593,7 @@ struct ActorExecutionState {
     work_local: [u32; WORK_LOCAL_LEN],
     jump_table: [u16; JUMP_STACK_LEN],
     jump_index: usize,
+    requests: Vec<std::sync::Weak<scene::RequestIdentity>>,
 }
 
 impl Default for ActorExecutionState {
@@ -601,6 +602,7 @@ impl Default for ActorExecutionState {
             work_local: [0; WORK_LOCAL_LEN],
             jump_table: [0; JUMP_STACK_LEN],
             jump_index: 0,
+            requests: Vec::new(),
         }
     }
 }
@@ -7215,11 +7217,9 @@ mod tests {
         );
     }
 
-    /// An NPC block with 17 placeholder entries, all starting at offset 0 of a
-    /// one-second wait; the master REQSETs tags 1..16 (sixteen pushes fill the
-    /// stack) and then tag 0, which yields on the full stack — the tag-0
-    /// no-op only applies while some slot is still zeroed
-    /// (research/XiEvents/OpCodes/0x0028.md).
+    /// Fill sixteen active requests, then retry a new tag-zero request.
+    /// The full queue yields without advancing the requesting opcode.
+    /// Historical fixture: research/XiEvents/OpCodes/0x0028.md.
     #[test]
     fn stack_full_makes_reqset_yield() {
         let mut dat = ffxi_dat::event_dat::EventDat {
@@ -7256,34 +7256,69 @@ mod tests {
         );
     }
 
-    /// Retail's ReqSet walks all 16 ReqStack slots and returns 0 on any
-    /// matching TagNum, including the zeroed TagNum of unused slots, so a
-    /// REQSET of tag 0 spawns no child while the target's stack is not full.
-    /// The master REQSETs tag 0 on an idle NPC and runs straight through to
-    /// its END (research/XiEvents/OpCodes/0x0027.md).
+    /// Entry zero on an idle actor executes once and publishes its cue.
+    /// Historical fixture: research/XiEvents/OpCodes/0x0027.md.
     #[test]
-    fn reqset_tag_zero_is_always_a_noop_on_a_non_full_stack() {
-        let mut master = vec![OP_REQSET];
-        master.extend_from_slice(&reqset_operands(0, NPC_SERVER_ID, 0));
-        master.push(OP_END);
-        let mut npc = vec![OP_EVENTHIDE, 1];
-        npc.extend_from_slice(&NPC_SERVER_ID.to_le_bytes());
-        npc.push(OP_END);
+    fn reqset_tag_zero_executes_on_an_idle_actor() {
+        for opcode in [OP_REQSET, OP_REQSET_CHECKED] {
+            let mut master = vec![opcode];
+            master.extend_from_slice(&reqset_operands(0, NPC_SERVER_ID, 0));
+            master.push(OP_END);
+            let mut npc = vec![OP_EVENTHIDE, 1];
+            npc.extend_from_slice(&NPC_SERVER_ID.to_le_bytes());
+            npc.push(OP_END);
+            let mut e = scene_vm(master, npc);
+            assert_eq!(e.step(), StepResult::Waiting);
+            assert!(e.scene_waiting());
+            assert!(e.take_cues().is_empty());
+            assert_eq!(e.step(), StepResult::Done);
+            assert!(!e.scene_waiting());
+            assert_eq!(
+                e.take_cues(),
+                [EventCue::ActorHide {
+                    target: ActorLookup(NPC_SERVER_ID),
+                    hide: true,
+                }]
+            );
+            assert_eq!(e.step(), StepResult::Done);
+            assert!(e.take_cues().is_empty());
+        }
+    }
 
-        let mut e = scene_vm(master, npc);
-        assert_eq!(
-            e.step(),
-            StepResult::Done,
-            "the tag-0 REQSET is a no-op and the master's END finishes the event"
-        );
-        assert!(
-            !e.scene_waiting(),
-            "no child was queued, so no stack holds work"
-        );
-        assert!(
-            e.take_cues().is_empty(),
-            "no child ran, so no cue may surface"
-        );
+    #[test]
+    fn tag_zero_waiting_callers_release_when_the_request_finishes() {
+        for enqueue_and_wait in [false, true] {
+            let mut master = vec![if enqueue_and_wait {
+                OP_REQSET_PRIORITY
+            } else {
+                OP_REQSET
+            }];
+            master.extend_from_slice(&reqset_operands(8, NPC_SERVER_ID, 0));
+            if !enqueue_and_wait {
+                master.push(OP_REQWAIT);
+                master.extend_from_slice(&reqwait_operands(8, NPC_SERVER_ID));
+            }
+            master.push(OP_END);
+            let mut npc = vec![OP_WAIT, REF0[0], REF0[1], OP_EVENTHIDE, 1];
+            npc.extend_from_slice(&NPC_SERVER_ID.to_le_bytes());
+            npc.push(OP_END);
+            let mut e = scene_vm_refs(master, npc, vec![WAIT_UNITS_PER_SEC as u32]);
+            assert_eq!(e.step(), StepResult::Waiting);
+            assert_eq!(e.exec_pointer(), if enqueue_and_wait { 0 } else { 7 });
+            assert_eq!(e.step(), StepResult::Waiting);
+            assert!(e.take_cues().is_empty());
+            e.tick(1.1);
+            assert_eq!(e.step(), StepResult::Done);
+            assert!(e.req_wait.is_none());
+            assert!(!e.scene_waiting());
+            assert_eq!(
+                e.take_cues(),
+                [EventCue::ActorHide {
+                    target: ActorLookup(NPC_SERVER_ID),
+                    hide: true,
+                }]
+            );
+        }
     }
 
     /// The NPC block's second entry carries the placeholder event id; REQSET

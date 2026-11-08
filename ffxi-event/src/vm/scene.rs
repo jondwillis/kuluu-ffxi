@@ -89,9 +89,14 @@ const OWNER_REQUEST_PRIORITY: u8 = 16;
 /// number preempts, and the preempted child resumes where it stopped because
 /// it keeps its own exec pointer (research/XiEvents/Event VM Functions.md
 /// XiEvent::ReqSet; Event VM Structures.md RunPos).
-struct ActorRequest {
+#[derive(Debug, Clone, Copy)]
+pub(super) struct RequestIdentity {
     priority: u8,
     tag: u8,
+}
+
+struct ActorRequest {
+    identity: Arc<RequestIdentity>,
     vm: Box<EventVm>,
 }
 
@@ -333,7 +338,7 @@ impl EventVm {
             stack
                 .requests
                 .iter()
-                .min_by_key(|request| request.priority)
+                .min_by_key(|request| request.identity.priority)
                 .is_some_and(|request| request.vm.park() == super::Park::CallStackFull)
         })
     }
@@ -372,7 +377,7 @@ impl EventVm {
                     .requests
                     .iter()
                     .enumerate()
-                    .min_by_key(|(_, r)| r.priority)
+                    .min_by_key(|(_, r)| r.identity.priority)
                     .map(|(i, _)| (stack.actor, i))
             })
             .collect::<Vec<_>>();
@@ -594,43 +599,58 @@ impl EventVm {
         }
     }
 
-    /// True when `tag` is already queued or running on the actor's stack.
-    /// Tag 0 is retail's "no tag" sentinel: `XiEvent::ReqSet` walks all 16
-    /// ReqStack slots and returns 0 on any matching TagNum, including the
-    /// zeroed TagNum of unused and completed slots (research/XiEvents/Event VM
-    /// Functions.md ReqSet), so REQSET(tag=0) is a no-op at any actor whose
-    /// stack is not full; only a full stack defers to the yield path.
+    /// True when the actor has a queued or running request with `tag`.
+    /// Unused and retired slots do not synthesize membership for tag zero.
+    /// The previous unused-slot interpretation came from
+    /// research/XiEvents/Event VM Functions.md. Qualified admission is recorded
+    /// in docs/event-lifecycle-mapping-observations.json.
     fn request_queued(&self, actor: u32, tag: u8) -> bool {
-        if tag == 0 && !self.request_stack_full(actor) {
-            return true;
-        }
-        self.scene.as_ref().is_some_and(|s| {
-            s.stacks
-                .iter()
-                .any(|st| st.actor == actor && st.requests.iter().any(|r| r.tag == tag))
-        })
+        self.actor_requests(actor).iter().any(|r| r.tag == tag)
+    }
+
+    /// Queue records own request identities. This index observes them across
+    /// nested scenes without retaining completed tasks or owning another queue.
+    fn actor_requests(&self, actor: u32) -> Vec<RequestIdentity> {
+        let context = self
+            .scene
+            .as_ref()
+            .and_then(|scene| scene.actor_contexts.lock().unwrap().get(&actor).cloned());
+        let Some(context) = context else {
+            return Vec::new();
+        };
+        let mut context = context.lock().unwrap();
+        context
+            .requests
+            .retain(|request| request.strong_count() != 0);
+        context
+            .requests
+            .iter()
+            .filter_map(|request| request.upgrade().map(|identity| *identity))
+            .collect()
+    }
+
+    fn register_request(&self, priority: u8, tag: u8) -> Arc<RequestIdentity> {
+        let identity = Arc::new(RequestIdentity { priority, tag });
+        let mut context = self.actor_state.lock().unwrap();
+        context
+            .requests
+            .retain(|request| request.strong_count() != 0);
+        context.requests.push(Arc::downgrade(&identity));
+        identity
     }
 
     /// True when the actor's stack holds `REQUEST_STACK_LIMIT` requests.
     fn request_stack_full(&self, actor: u32) -> bool {
-        self.scene.as_ref().is_some_and(|s| {
-            s.stacks
-                .iter()
-                .find(|st| st.actor == actor)
-                .is_some_and(|st| st.requests.len() >= REQUEST_STACK_LIMIT)
-        })
+        self.actor_requests(actor).len() >= REQUEST_STACK_LIMIT
     }
 
     /// True while the target's stack holds any request at priority <= `priority`
     /// (research/XiEvents/Event VM Functions.md XiEvent::GetReqLevel returns 1
     /// only when every slot is numerically above it).
     fn request_at_or_below(&self, actor: u32, priority: u8) -> bool {
-        self.scene.as_ref().is_some_and(|s| {
-            s.stacks
-                .iter()
-                .find(|st| st.actor == actor)
-                .is_some_and(|st| st.requests.iter().any(|r| r.priority <= priority))
-        })
+        self.actor_requests(actor)
+            .iter()
+            .any(|r| r.priority <= priority)
     }
 
     /// Push `tag` onto the actor's stack, starting a child at that tag index of
@@ -688,18 +708,17 @@ impl EventVm {
         child.dat_root = self.dat_root.clone();
         child.shared_player = self.shared_player.clone();
         child.attach_scene_with_contexts(dat, actor, player, Arc::clone(&scene.actor_contexts));
+        let identity = child.register_request(priority, tag);
         let stacks = &mut self.scene.as_mut().unwrap().stacks;
         match stacks.iter_mut().find(|s| s.actor == actor) {
             Some(stack) => stack.requests.push(ActorRequest {
-                priority,
-                tag,
+                identity,
                 vm: Box::new(child),
             }),
             None => stacks.push(ActorStack {
                 actor,
                 requests: vec![ActorRequest {
-                    priority,
-                    tag,
+                    identity,
                     vm: Box::new(child),
                 }],
             }),
@@ -712,9 +731,8 @@ impl EventVm {
     /// The task reuses that actor's event-scoped integer work and return stack.
     /// No-op without an attached scene.
     ///
-    /// Owner requests use tag zero. The current membership helper suppresses
-    /// later zero-tag requests even after the owner drains. This differs from
-    /// the qualified active-record duplicate check and remains a tracked limitation.
+    /// A queued owner suppresses duplicate tag-zero requests in its queue.
+    /// Draining that request makes tag zero eligible again.
     /// Historical initialization and priority assumptions originate in
     /// research/XiEvents/Event VM Functions.md and research/XiEvents/OpCodes/0x0000.md;
     /// those initialization and priority assumptions remain unqualified.
@@ -744,18 +762,17 @@ impl EventVm {
         child.dat_root = self.dat_root.clone();
         child.shared_player = self.shared_player.clone();
         child.attach_scene_with_contexts(dat, actor, player, Arc::clone(&scene.actor_contexts));
+        let identity = child.register_request(OWNER_REQUEST_PRIORITY, 0);
         let stacks = &mut self.scene.as_mut().unwrap().stacks;
         match stacks.iter_mut().find(|s| s.actor == actor) {
             Some(stack) => stack.requests.push(ActorRequest {
-                priority: OWNER_REQUEST_PRIORITY,
-                tag: 0,
+                identity,
                 vm: Box::new(child),
             }),
             None => stacks.push(ActorStack {
                 actor,
                 requests: vec![ActorRequest {
-                    priority: OWNER_REQUEST_PRIORITY,
-                    tag: 0,
+                    identity,
                     vm: Box::new(child),
                 }],
             }),
@@ -1281,5 +1298,158 @@ mod actor_state_tests {
         vm.actor_state.lock().unwrap().jump_index = 1;
         assert_ne!(before, vm.progress_stamp());
         assert_eq!(vm.step(), StepResult::Waiting);
+    }
+}
+
+#[cfg(test)]
+mod request_admission_tests {
+    use super::super::{OP_END, OP_REQSET, OP_YIELD_FOREVER};
+    use super::*;
+
+    const ACTOR: u32 = 0x0100_0001;
+
+    fn actor_block(data: Vec<u8>) -> EventBlock {
+        EventBlock {
+            actor: ACTOR,
+            event_ids: vec![7; 17],
+            event_offsets: vec![0; 17],
+            references: Vec::new(),
+            event_data: data,
+        }
+    }
+
+    fn controller(master: Vec<u8>, actor: EventBlock) -> EventVm {
+        let block = EventBlock {
+            actor: ZONE_PLAYER_ACTOR,
+            event_ids: vec![7],
+            event_offsets: vec![0],
+            references: Vec::new(),
+            event_data: master,
+        };
+        let mut vm = EventVm::start(&block, 7, 5, vec![]).unwrap();
+        vm.attach_scene(
+            Arc::new(EventDat {
+                blocks: vec![actor],
+            }),
+            ZONE_PLAYER_ACTOR,
+            Default::default(),
+        );
+        vm
+    }
+
+    #[test]
+    fn unused_slots_never_suppress_zero_and_active_zero_is_a_duplicate() {
+        for occupied in 0..REQUEST_STACK_LIMIT {
+            let mut vm = controller(vec![OP_YIELD_FOREVER], actor_block(vec![OP_YIELD_FOREVER]));
+            for tag in 1..=occupied {
+                assert!(vm.push_request(ACTOR, 8, tag as u8));
+            }
+            assert!(!vm.request_queued(ACTOR, 0));
+            assert!(vm.push_request(ACTOR, 8, 0));
+            assert!(vm.request_queued(ACTOR, 0));
+            assert!(!vm.push_request(ACTOR, 8, 0));
+            assert_eq!(
+                vm.scene.as_ref().unwrap().stacks[0].requests.len(),
+                occupied + 1
+            );
+        }
+    }
+
+    #[test]
+    fn owner_zero_can_be_reinserted_after_retirement() {
+        let owner = actor_block(vec![OP_END]);
+        let mut vm = controller(vec![OP_YIELD_FOREVER], owner.clone());
+        vm.spawn_owner(&owner, 0);
+        assert!(vm.request_queued(ACTOR, 0));
+        assert!(!vm.push_request(ACTOR, 8, 0));
+        assert_eq!(vm.step(), StepResult::Waiting);
+        assert!(!vm.request_queued(ACTOR, 0));
+        assert!(vm.push_request(ACTOR, 8, 0));
+        assert_eq!(vm.step(), StepResult::Waiting);
+        assert!(!vm.request_queued(ACTOR, 0));
+        assert!(vm.scene.as_ref().unwrap().stacks.is_empty());
+        vm.force_cancel();
+        assert_eq!(vm.step(), StepResult::Cancelled);
+    }
+
+    #[test]
+    fn nested_membership_is_visible_to_siblings_and_expires_with_the_queue_record() {
+        let owner = actor_block(vec![OP_YIELD_FOREVER]);
+        let mut other = owner.clone();
+        other.actor = ACTOR + 1;
+        let mut vm = controller(vec![OP_YIELD_FOREVER], owner.clone());
+        vm.scene.as_mut().unwrap().dat = Arc::new(EventDat {
+            blocks: vec![owner.clone(), other.clone()],
+        });
+        vm.spawn_owner(&owner, 0);
+        vm.spawn_owner(&other, 0);
+        assert!(vm.child_mut(ACTOR + 1, 0).push_request(ACTOR, 8, 1));
+        assert!(vm.request_queued(ACTOR, 1));
+        assert!(vm.request_at_or_below(ACTOR, 8));
+        assert!(!vm.child_mut(ACTOR, 0).push_request(ACTOR, 8, 1));
+        let identity = Arc::downgrade(
+            &vm.child_mut(ACTOR + 1, 0).scene.as_ref().unwrap().stacks[0].requests[0].identity,
+        );
+        let snapshot = vm.actor_requests(ACTOR);
+        vm.child_mut(ACTOR + 1, 0).remove_request(ACTOR, 0);
+        assert!(!vm.request_queued(ACTOR, 1));
+        assert!(!vm.request_at_or_below(ACTOR, 8));
+        assert!(identity.upgrade().is_none());
+        assert!(snapshot.iter().any(|request| request.tag == 1));
+    }
+
+    #[test]
+    fn ordinary_capacity_checks_include_requests_in_descendant_queues() {
+        let owner = actor_block(vec![OP_YIELD_FOREVER]);
+        let mut other = owner.clone();
+        other.actor = ACTOR + 1;
+        let mut program = vec![OP_REQSET, 8];
+        program.extend_from_slice(&ACTOR.to_le_bytes());
+        program.extend_from_slice(&[16, OP_END]);
+        let mut vm = controller(program, owner.clone());
+        vm.scene.as_mut().unwrap().dat = Arc::new(EventDat {
+            blocks: vec![owner.clone(), other.clone()],
+        });
+        vm.spawn_owner(&owner, 0);
+        vm.spawn_owner(&other, 0);
+        for tag in 1..REQUEST_STACK_LIMIT as u8 {
+            assert!(vm.child_mut(ACTOR + 1, 0).push_request(ACTOR, 8, tag));
+        }
+        assert!(vm.request_stack_full(ACTOR));
+        assert_eq!(vm.step(), StepResult::Waiting);
+        assert_eq!(vm.exec_pointer(), 0);
+        assert_eq!(vm.actor_requests(ACTOR).len(), REQUEST_STACK_LIMIT);
+        assert!(!vm.request_queued(ACTOR, 16));
+    }
+
+    #[test]
+    fn a_running_zero_request_cannot_reenter_through_its_nested_scene() {
+        let mut program = vec![OP_REQSET, 8];
+        program.extend_from_slice(&ACTOR.to_le_bytes());
+        program.extend_from_slice(&[0, OP_END]);
+        let mut vm = controller(program.clone(), actor_block(program));
+        assert_eq!(vm.step(), StepResult::Waiting);
+        assert_eq!(vm.step(), StepResult::Done);
+        assert!(vm.scene.as_ref().unwrap().stacks.is_empty());
+    }
+
+    #[test]
+    fn full_queue_accepts_an_existing_zero_duplicate_without_stalling() {
+        let mut master = Vec::new();
+        for tag in (0..REQUEST_STACK_LIMIT as u8).chain(std::iter::once(0)) {
+            master.extend_from_slice(&[OP_REQSET, 8]);
+            master.extend_from_slice(&ACTOR.to_le_bytes());
+            master.push(tag);
+        }
+        let end = master.len();
+        master.push(OP_END);
+        let mut vm = controller(master, actor_block(vec![OP_YIELD_FOREVER]));
+        assert_eq!(vm.step(), StepResult::Waiting);
+        assert_eq!(vm.exec_pointer(), end);
+        assert_eq!(
+            vm.scene.as_ref().unwrap().stacks[0].requests.len(),
+            REQUEST_STACK_LIMIT
+        );
+        assert_eq!(vm.child_mut(ACTOR, 0).exec_pointer(), 0);
     }
 }

@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.8.1",
+  "fidelity_parent": "kuluu-next-f6s0.18.8",
+  "scope": "Native tag-zero eligibility and actor-context membership. High-tag caller policy, global queue dispatch and paired live fidelity remain open.",
+  "provenance": {
+    "base_commit": "8b00aa6b8d17286694b3a3f8e587204ac0385f16",
+    "specification_sha256": "855e4291785347c3c622d41e924b36ef3f7cb951903d14f126f81e861639d044",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_changes": "none",
+    "base_files_clean": true,
+    "specification": "docs/event-lifecycle-mapping-observations.json",
+    "separation": "Original behavior research completed in an earlier session. This implementation uses the address-free specification and native regression evidence.",
+    "reuse": "No original instructions, guest layout, reconstructed implementation or generated game code was imported.",
+    "settings": "No live client, account, rendering, font, addon or overlay configuration was exercised."
+  },
+  "implementation": {
+    "eligibility": "Unused or retired records no longer synthesize membership for tag zero. Actual queued zero requests still suppress duplicates.",
+    "execution": "A tag-zero request on an idle actor reaches entry zero and publishes its cue once.",
+    "membership": "Membership, capacity inspection and priority-wait queries observe actual requests throughout the actor context, including ancestor and sibling scenes.",
+    "ownership": "Each queued ActorRequest owns immutable RequestIdentity metadata. The existing actor state keeps a weak index of those records.",
+    "retirement": "Removing the queue record releases its metadata. Lookups prune dead weak entries; completed tasks cannot remain phantom duplicates.",
+    "snapshots": "Queries return copied metadata. A retained snapshot does not keep the retired record alive or preserve stale membership.",
+    "reentry": "An active zero-tag child cannot enqueue the same tag through its separate nested Scene.",
+    "context_state": "Return-stack and integer-work sharing from 8b00aa6 remain intact. The index contains neither task VMs nor another queue.",
+    "lifecycle": "Owner retirement permits zero reinsertion. Existing cancellation, controller disposal and consecutive-event checks still pass.",
+    "architecture": "Reuse pure EventVm/Scene/ActorStack and actor-context state. CutscenePlugin/DialogUiPlugin retain client integration through 7m8.25.",
+    "composition": "No scheduler, cue producer, completion sender, plugin registration, profile switch or renderer dependency was added."
+  },
+  "verification": {
+    "commands": [
+      "python3 scripts/cargo.py test -p ffxi-event -p kuluu-session --lib",
+      "python3 scripts/cargo.py clippy -p ffxi-event -p kuluu-session --lib -- -D warnings -A clippy::disallowed_methods",
+      "rustfmt --check --edition 2021 ffxi-event/src/vm.rs ffxi-event/src/vm/scene.rs"
+    ],
+    "test_results": {
+      "ffxi-event": {
+        "passed": 223,
+        "failed": 0,
+        "ignored": 0
+      },
+      "kuluu-session": {
+        "passed": 787,
+        "failed": 0,
+        "ignored": 2
+      }
+    },
+    "environment": "Existing session transport tests used local socket access and the shared Cargo target.",
+    "lint": "Strict production Clippy passed with the existing CI disallowed_methods exception.",
+    "reentry_reproduction": "The initial candidate removed only the unused-slot shortcut. The nested zero-request test returned Waiting instead of Done; that candidate was not committed.",
+    "regressions": [
+      "Zero insertion with zero through fifteen other active requests; actual zero duplicates remain suppressed.",
+      "Owner zero retirement and reinsertion, followed by explicit cancellation.",
+      "Ordinary and checked insertion execute entry zero and emit exactly one actor cue.",
+      "Normal-capacity REQEW and REQWAIT release after the zero-tag request finishes.",
+      "An existing zero duplicate does not stall a full ordinary-insertion queue.",
+      "Ordinary capacity inspection includes requests held in descendant queues.",
+      "Nested and sibling queries see active metadata; removal releases membership even while a copied snapshot is retained.",
+      "An active zero request cannot recursively re-enter through its nested scene.",
+      "Existing actor-state, full-call-stack, installed-content, watchdog and session transport tests pass."
+    ],
+    "candidate_failure_log_sha256": "7e6dd7943d6653572e75ccaf823d913119d7d24d74988edf173e085b2d3d000f",
+    "test_log_sha256": "bd350df3ab1f99aacc97bbea931af2eb13bad243781073e86ccf01b9a0653bca",
+    "clippy_log_sha256": "c0edb4d75e908e73c90afa642ce165418eecaa14413e175b50c2baf0a086eb05",
+    "source_sha256": {
+      "ffxi-event/src/vm.rs": "accc5e909135ca09083a399b5f4c6c7d8b3ef70645b4a1dbbd05f16f7794b264",
+      "ffxi-event/src/vm/scene.rs": "11e6a00f40bf4ee71565f66cba956955b653539e999e0cf5a573b8cb92130b54"
+    },
+    "workspace_scope": "Checks used the current shared worktree, including preserved unrelated edits. Committed event-source hashes are recorded separately."
+  },
+  "remaining_acceptance": [
+    {
+      "bead": "kuluu-next-f6s0.18.8.2",
+      "scope": "Qualify original high-tag status comparisons, full-queue retry and host liveness policy before changing those callers."
+    },
+    {
+      "bead": "kuluu-next-f6s0.18.12",
+      "scope": "REQEW can bypass the insertion-capacity guard. Global capacity inspection alone does not fix that requesting caller."
+    },
+    {
+      "bead": "kuluu-next-f6s0.18.13",
+      "scope": "Priority 255 currently publishes a native task although the original scheduler treats that record as unused."
+    },
+    {
+      "bead": "kuluu-next-f6s0.18.11",
+      "scope": "Consolidate nested dispatch, model the root initial task and qualify actor update timing. The weak index is not scheduler consolidation."
+    },
+    {
+      "bead": "kuluu-next-f6s0.18.8",
+      "scope": "Keep matched reference/native request and cleanup fidelity open. No rendered cutscene, live packet trace or whole-client fidelity ratio was measured."
+    }
+  ]
+}
