@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-7m8.9.18.10.1.1",
+  "parent": "kuluu-next-7m8.9.18.10.1",
+  "scope": "Bounded original received-action admission branches and a provisional native receipt-boundary design. No production implementation or live trial.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_path": "build/game-installs/30261006_0/FFXiMain.dll",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "original_text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "local_reference_changes": "none",
+    "adapter_overlap": "No selected instruction span overlaps a generated patch, declared hook or wrapper.",
+    "game_version": "30261006_0",
+    "settings": "Static original-instruction research only. No rendering, font, addon, overlay or timing configuration was exercised."
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/preparation-admission-20261108/verify.py",
+    "verifier_sha256": "3c2468e87ed11152fdac64bdd58235a161cf66688a36ef7c4a38d77dacc22070",
+    "report_sha256": "11866b129176ac207e96dc543e3afa3a89c106e657732c0dd7ead74e5c0d8592",
+    "source_manifest_sha256": "3486f655aae4d4ce3aa9165fa84074fc81844951e1dd0c2fa6e47493ccedb376",
+    "original_spans": 11,
+    "active_state_cases": 260,
+    "dispatch_cases": 16412,
+    "mutable_helper_controls": 3,
+    "wide_filter_operand_cases": 8,
+    "private_branch_mutation_controls": 1,
+    "execution_limit": "The verifier interprets bounded decoded original instructions with synthetic objects and explicit helper outcomes. It is not live reference execution.",
+    "mutation_limit": "The negative control flips a private instruction copy. Original files are unchanged."
+  },
+  "original_sequential_contract": [
+    "Allocation and packet decoding must succeed before the examined admission segment.",
+    "The acting reference must resolve through a current actor slot with matching identity and its required validity marker.",
+    "The selected decoded target reference must independently resolve through a current matching slot. A packet identifier alone is insufficient.",
+    "Both resolved entity records must retain their required validity markers before dispatch.",
+    "When the current self entry identifies the acting entity, the original active-state predicate can reject the receipt.",
+    "The active operand is unsigned32. It is not the last received status byte or the pending state.",
+    "For a receipt targeting self, a selection-related branch can request the acting entity through the selection controller.",
+    "The request requires the examined mode byte to be clear and the selection controller to exist. Missing controller does not directly reject dispatch.",
+    "A set mode byte bypasses the selection request and reaches the separate conditional actor-flag filter.",
+    "Existing selection and the examined menu-mask query suppress that request. Their direct branches continue toward action dispatch.",
+    "A separate enabled filter rejects when either resolved actor has the examined flag and the combined filter operands enable that condition.",
+    "Filter operands are read after the selection-related branch. Preserve that order rather than freezing earlier values across helper calls.",
+    "Only after these gates does the existing category dispatch reach the separately qualified local category8 start or end helpers."
+  ],
+  "blocked_active_state_values": [
+    6,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    50,
+    51,
+    52,
+    53,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62
+  ],
+  "active_state_limit": "These are exact encoded predicate values. Names for unqualified states and their complete native lifecycle are not supplied.",
+  "selection_limit": "The menu query is not a direct gauge rejection. Nested selection-helper effects remain unqualified; this does not prove menus never affect later operands.",
+  "native_source_findings": [
+    {
+      "owner": "kuluu-session::session packet handler",
+      "finding": "BATTLE2 publishes ActionStarted immediately after decoding. It does not attach a scoped admission witness or same-boundary status facts."
+    },
+    {
+      "owner": "kuluu-session::event_bus::EventSender",
+      "finding": "Folders receive each event before its observer broadcast. The fold lane is lossless; observer broadcasts can lag."
+    },
+    {
+      "owner": "kuluu-session::session::run_event_folder",
+      "finding": "The fold serializes state application. ActionStarted itself returns no state mutation, so a watch change is not a receipt trigger."
+    },
+    {
+      "owner": "SessionState::received_self_status_effects",
+      "finding": "The optional complete32-slot self receipt distinguishes unknown from known empty. Capture it at the action fold boundary, before later effects arrive."
+    },
+    {
+      "owner": "NativeSource::drain_events and relay event forwarding",
+      "finding": "Current observer lag can discard events before renderer indexing. Native logs the gap; relay skips it. Neither supplies a preparation-source invalidation record."
+    },
+    {
+      "owner": "ViewerCorePlugin and snapshot::ingest_system",
+      "finding": "Snapshot and delta ingestion precede separately drained events. The latest SceneSnapshot can describe a later or earlier state than a queued action."
+    },
+    {
+      "owner": "EventLog",
+      "finding": "Its indexes identify events after bridge delivery. Ring counters cannot recover events lost in the upstream observer lane."
+    }
+  ],
+  "provisional_native_handoff": {
+    "status": "Design only. No qualified complete admission producer exists.",
+    "source_owner": "Reuse the authoritative session fold for immutable action receipts. Keep packet decoding and state folding outside Bevy.",
+    "identity": "Stamp source connection epoch, self and zone generation, and an ordered source sequence on every fold receipt, including non-mutating actions.",
+    "facts": "Bind actor and target identity witnesses, the complete optional self effect array, original active-state admission and conditional filter outcomes to that source boundary.",
+    "unknown": "Missing original context or an unqualified native mapping must produce unknown or explicit rejection. It must not become admitted.",
+    "delivery": "Deliver action and witness together. Associate their source identity with the exact EventLog index during ingestion, rather than joining independent latest snapshots.",
+    "loss": "Every source gap must invalidate the scope before later receipts. Observer recovery cannot replay pre-gap action edges from a fresh snapshot.",
+    "reset": "Disconnect, reconnect, zone transition, self removal or replacement, translator restart and source loss end the scope. Same character and zone identifiers do not preserve it.",
+    "metadata": "A renderer catalog generation change ends eligibility for older receipts. New metadata cannot retroactively admit queued actions.",
+    "plugin_target": "A future optional PreparationReceiptSourcePlugin may adapt these receipts into PreparationAdmissionSource. This name is proposed, not implemented.",
+    "ordering": "Ingest paired receipts first. Then publish witnesses after OriginalSpellCatalogSet and before PreparationLifecycleSet, gauge application and presentation.",
+    "ownership": "Keep one admission producer and the existing optional PreparationLifecyclePlugin. Omission leaves other SceneSource consumers unchanged.",
+    "cleanup": "Drop pending witnesses and only this provider owned projection when its source ends. Preserve unrelated preparation owners.",
+    "profile": "Activate the baseline composition only after actor/filter mapping, clock and matched runtime acceptance are qualified."
+  },
+  "required_later_acceptance": [
+    "A status update before an action is captured; a later status update cannot alter that action witness.",
+    "Non-mutating actions still produce exactly one receipt without relying on a watch update.",
+    "Delayed bridge delivery preserves source order and same-boundary facts despite snapshot or delta lag.",
+    "Source loss invalidates before later actions, even when the renderer ring has not overflowed.",
+    "Zone and same-zone reconnect, self replacement and metadata reload reject earlier-scope receipts without replay.",
+    "One exact EventLog index maps to one source receipt. Optional omission preserves generic action consumers.",
+    "Qualify the original active-state and filter facts before any native admission equivalence claim.",
+    "Complete the actual received-action, gauge-state and visible-frame join tracked in .18.12."
+  ],
+  "remaining_gaps": {
+    "active_state": "Existing zdd.29.35 research has no complete native bridge for guarded active-state promotion, local alternatives and reversion.",
+    "identity_and_filters": "Native entity existence, last server status and latest UI state do not yet qualify the original actor markers and conditional filter operands.",
+    "selection_helpers": "Nested side effects and their runtime timing remain unqualified.",
+    "live_evidence": "Success, interruption, refusal and category4 indirect removal still need the .18.12 receipt/frame join.",
+    "parent_acceptance": "The parent and baseline lifecycle integration remain open. This bounded original-branch qualification does not enable the provider."
+  },
+  "reused_specs": {
+    "docs/spell-preparation-lifecycle-observations.json": "65fea69db5f3ed74f157d69f4d49820e1bcc3896a594f41ec79b55a8087e23de",
+    "docs/self-status-effect-source-observations.json": "4f8f9bfbb6e3596bd3631f18de376f35a95a9c182cec5335f6bd4eb4ce688983",
+    "docs/spell-admission-actor-context-observations.json": "52df33f512b5555a17635493a370c358a062541267240bdfd5bdf5d5ae25fcec",
+    "docs/spell-admission-actor-lifecycle-addendum.json": "dce16f80b7b76417d1c41f1acb1999b56c1cf75e8b203b65fef99244f46ba2a8"
+  },
+  "resource_ownership": "No account, game process, control port, USER/settings directory, build output, server mutation or GPU lease acquired. Pending discovery ownership was preserved.",
+  "null_context_limit": "An absent current-self entry skips its identity, active-state and selection tests. That original null branch does not qualify unknown native context as admitted."
+}
