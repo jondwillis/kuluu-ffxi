@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "bead": "kuluu-next-7m8.9.18.7",
-  "scope": "Static October Casting Time resources and examined paint operations. Complete draw participation and paired presentation acceptance remain open.",
+  "scope": "October settled Casting Time composition: original resources, paint operations and two qualified full-health X-Potion draw frames. Parent gameplay fidelity remains open.",
   "identities": {
     "original": {
       "path": "build/game-installs/30261006_0/FFXiMain.dll",
@@ -37,10 +37,10 @@
     "command": "reference/xi-on-anything/build/venv/bin/python artifacts/casting-time-art-20261107/verify.py",
     "verifier": {
       "path": "artifacts/casting-time-art-20261107/verify.py",
-      "sha256": "661bc1cbea12e20e2da08ce0229e7ed25bca85a9750e8ca70b54394bebec1e66"
+      "sha256": "9486a4c630da69322b20e253577a8f618ceed1b5a01c5753f4382a6ea6303414"
     },
     "private_report": "artifacts/casting-time-art-20261107/report.json",
-    "original_spans_checked": 18,
+    "original_spans_checked": 19,
     "patch_overlap": false,
     "original_text_reconstructed": true,
     "common_renderer_proof": {
@@ -50,7 +50,13 @@
     "geometry_spec": {
       "path": "docs/casting-time-geometry-observations.json",
       "sha256": "075ad21e79d791b024e2c7f8f10b86ec56bb91f63a90263e26660da7bbfa8be3"
-    }
+    },
+    "live_command": "python3 artifacts/casting-time-art-20261107/verify-live.py",
+    "live_verifier": {
+      "path": "/Users/jon/src/kuluu/artifacts/casting-time-art-20261107/verify-live.py",
+      "sha256": "bc35cea6284c37f0ed49c78fe16531f84e8105d35c4bf4e0c610d8943ad37fd9"
+    },
+    "live_private_report": "artifacts/casting-time-art-20261107/live-qualified.json"
   },
   "main_art": {
     "descriptor": "menu    casttime",
@@ -61,7 +67,7 @@
       128,
       24
     ],
-    "composition": "Fifteen authored parts: body, three decorative strips and eleven caption glyphs. Preserve part order and overlapping positions.",
+    "composition": "Fifteen authored parts become21 settled draws. Replace part0 with the selected procedural fill and six borders, then draw parts1 through14.",
     "caption": "Casting Time",
     "caption_source": "Sprite glyphs from menu2fon; this role is not an ordinary text invocation.",
     "parts": [
@@ -575,7 +581,29 @@
           "operation_selector": 1
         }
       }
-    ]
+    ],
+    "procedural_body": {
+      "shared_contract": {
+        "path": "docs/catalogue-body-bank-observations.json",
+        "sha256": "11bef85c72413f72a89cebf4ad694e96304be917df8bac3060ec3f86233f31c2"
+      },
+      "observed_template": 0,
+      "body_draw_count": 7,
+      "caption_draw_count": 14,
+      "order": [
+        "selected-template fill",
+        "top strip",
+        "bottom strip",
+        "top-left corner",
+        "top-right corner",
+        "bottom-left corner",
+        "bottom-right corner",
+        "three authored caption strips",
+        "eleven authored caption glyphs"
+      ],
+      "small_height": "The24-pixel body omits vertical strips. Its24x24 corner quads overlap vertically; preserve the observed geometry.",
+      "limit": "Template0 is qualified for these settled frames. Other focus states and animation transforms remain outside this batch."
+    }
   },
   "dynamic_gauge": {
     "group": "menu    windowps",
@@ -727,7 +755,18 @@
     "paint_order": "The examined dynamic helper submits the filled segment before the outline element and its three components.",
     "ordinary_tint": "Filled segment and nonzero outline receive neutral per-channel128 modulation before common component/color processing.",
     "zero_path": "The helper omits a fill whose rounded percentage is zero. An exactly zero fraction selects outline modulation RGB80, alpha48.",
-    "limits": "The zero path is statically qualified. Its legible first-frame appearance was not observed."
+    "limits": "The zero path is statically qualified. Its legible first-frame appearance was not observed.",
+    "effective_materials": {
+      "fill": "Opaque replacement; blending disabled despite the authored enabled flag.",
+      "caps": "Opaque replacement; blending disabled.",
+      "inner_track": "Source alpha plus destination, ADD. This translucent layer is submitted after the fill.",
+      "numeric_and_percent": "Source alpha over destination, ADD.",
+      "caption_strips": "Source alpha and zero destination, reverse subtract.",
+      "procedural_borders": "Source alpha plus destination, ADD.",
+      "procedural_fill": "Source alpha over destination, ADD.",
+      "shared_state": "All captured pane draws use alpha-test GREATER0, MODULATE2X color/alpha, nearest magnification and linear minification.",
+      "scope": "These are emitted states in the captured frames. Do not infer effective blending from authored metadata alone."
+    }
   },
   "numeric": {
     "group": "font    fontshp",
@@ -1317,8 +1356,8 @@
     "group": "menu    framesus",
     "scope": "The casttime descriptor also references frame59; a separate castbar descriptor names it as its first frame.",
     "composition": "Four components: track, two caps and percent sign. Its authored origins differ from the examined dynamic gauge.",
-    "limit": "The examined dynamic paint path selects windowps38/97 and fontshp5. It does not establish frame59 generic draw participation or suppression.",
-    "required_evidence": "Obtain a matched original draw trace before selecting or omitting frame59 in the complete presentation."
+    "limit": "Neither qualified settled frame emits an additional frame59 track. The complete28-draw sequence accounts for the body, caption, dynamic gauge and numerals.",
+    "required_evidence": "Do not emit frame59 in this qualified settled composition. Unobserved focus or animation states require separate evidence."
   },
   "texture_provenance": {
     "static_archive_textures": [
@@ -1352,28 +1391,1856 @@
     ],
     "theme_textures": [
       "menu    newtex",
-      "menu    hfr1"
+      "menu    hfr1",
+      "menu    corner"
     ],
     "theme_policy": "Resolve these from the effective selected theme. Do not replace them with the static archive or hard-code a theme bank.",
-    "limit": "This batch did not qualify the historical casting trials selected theme bank."
+    "limit": "File14 applies to the new v2 matched fixture. Do not infer another trial bank from similar colors.",
+    "selected_theme": {
+      "file_id": 14,
+      "theme_index": 0,
+      "resource": {
+        "path": "build/game-installs/30261006_0/ROM/0/14.DAT",
+        "sha256": "d0d0f69dd8cedae8799482d13343baaf93a18d11e83c405f1bf95a2280260b96"
+      },
+      "probe": {
+        "path": "artifacts/active-theme-witness/v2/theme.lua",
+        "sha256": "65dbc52a4aba0346a746cb4a0f717a97f0f7e2c2182befa0733e00b793c285f1"
+      },
+      "before": {
+        "path": "/Users/jon/src/kuluu/artifacts/casting-time-art-20261107/live-reference-v2/theme-before.json",
+        "sha256": "ff0c6c502cfada41db2083b804e91654175bdadec784d7186d98b6884c87aaad"
+      },
+      "during": {
+        "path": "/Users/jon/src/kuluu/artifacts/casting-time-art-20261107/live-reference-v2/theme-during.json",
+        "sha256": "89e508aeaf5c0b5e8596032513ebac627ae36b19acf387ba6f274695b63b963a"
+      },
+      "scope": "The v2 binding was identical before and during preparation. Older casting trials retain their theme uncertainty."
+    }
   },
   "implementation_handoff": [
-    "Implement independently in a later session after resolving required draw participation and theme provenance.",
+    "Implement independently in a later session from this qualified settled composition and the existing semantic gauge state.",
+    "Reuse the existing procedural body compositor. An authored-element sprite alone omits six emitted borders and uses the wrong fill colors.",
     "Reuse shared UI atlas, authored materials, numeric art and byte-space rendering providers. Preserve source identities and component colors.",
     "Consume PreparationGauge after its Apply set. Keep one selected baseline pane owner and a separately explicit enhanced widget.",
     "Use the existing two-logical-pixel pane-edge tolerance at matched viewport, scale, font and theme.",
     "Compare exact glyph identity, percentage and synchronized fill endpoints. Keep unsynchronized timing comparisons open."
   ],
   "remaining_acceptance": [
-    "Trace generic frame58/59 participation and complete paint order in one identified original frame.",
-    "Qualify the selected theme bank and actual frame/component draw states for the retained or new matched scenario.",
-    "Opening/closing transforms, common-pass modulation, nondefault scale and resized anchors need separate matched evidence.",
+    "Implement the settled baseline presentation with the effective materials and selected-theme providers, then compare matched native frames.",
+    "Opening/closing transforms, nondefault scale, resized anchors and unobserved focus variants need separate matched evidence.",
     "Parent clock mapping, authoritative lifecycle integration and paired native gameplay remain open."
   ],
-  "resources_used": "Offline original image and retained artifacts only. No client, account, settings, server or GPU reservation was acquired.",
+  "resources_used": "Two isolated reference trials completed and released. No production implementation or binary rebuild occurred; private artifacts retain raw layouts and traces.",
   "shared_component_policy": [
     "Preserve every authored corner color through the qualified common component loader.",
     "Preserve literal authored material selectors through the common adapter. Actual draw-state correspondence requires the missing trace.",
     "The semantic component lists contain extracted geometry and selectors. Serialized layouts and guest addresses remain in ignored research artifacts."
+  ],
+  "live_scenario": {
+    "character": "Cleanup",
+    "character_id": 3,
+    "account_id": 1001,
+    "job": "WAR1",
+    "gm_level": 0,
+    "zone": 231,
+    "command": "/item \"X-Potion\" <me>",
+    "item_id": 4120,
+    "slot": 8,
+    "fixture": "One temporary X-Potion in an empty main slot. No job, spell, GM, pose or server-clock changes.",
+    "outcome": "Full-health item refusal appears in chat while the preparation gauge remains visible. This is art evidence, not successful item consumption.",
+    "profile": "Original fonts, empty texture/DAT overrides, control adapter plus read-only theme probe,1280x720, divisor2,36 effective settings verified.",
+    "trials": [
+      {
+        "case": "live-reference",
+        "identity": {
+          "path": "/Users/jon/src/kuluu/artifacts/casting-time-art-20261107/live-reference/identity.json",
+          "sha256": "5a1029d7e3194c405d417e4e7c4d58c5c1538dfcd582f7ebb5b78021af7b8a2f"
+        },
+        "settings": {
+          "path": "/Users/jon/src/kuluu/artifacts/casting-time-art-20261107/live-reference/effective-settings.json",
+          "sha256": "a419f54afd7ad2379736d9ba5d5155a91778b1b1c61269d69f2effe63201eab1"
+        },
+        "draw_log": {
+          "path": "/Users/jon/src/kuluu/artifacts/casting-time-art-20261107/live-reference/draws.txt",
+          "sha256": "29ac18113f60c7159fb04aac4809b1bde706dcc91d197a553c2b04a771bfcf9e"
+        },
+        "draw_range": [
+          1352,
+          1379
+        ],
+        "draw_count": 28,
+        "drawn_percent": 26,
+        "drawn_fill_width": 17.200000000000003,
+        "source_pixels": {
+          "path": "/Users/jon/src/kuluu/artifacts/casting-time-art-20261107/live-reference/01-preparation.png",
+          "sha256": "b714b8205d5d1b0769dc619b55848386b5d79739899aefec088c1cd7a269158f"
+        },
+        "cleanup": {
+          "path": "/Users/jon/src/kuluu/artifacts/casting-time-art-20261107/live-reference/cleanup.json",
+          "sha256": "416c88a6ddc5c5647309b581893419fd8b7be12bbdcbbee745de538db9e199a3"
+        },
+        "before": {
+          "path": "/Users/jon/src/kuluu/artifacts/casting-time-art-20261107/live-reference/before.json",
+          "sha256": "c8997caad28e4dad5c5d1fd65f16a0aa7d3e0df8bcf7ebb214eef844017975df"
+        },
+        "restored": {
+          "path": "/Users/jon/src/kuluu/artifacts/casting-time-art-20261107/live-reference/restored.json",
+          "sha256": "e185879d900b063d797443a6e1bbeddbd5b317336a336dab0f393772758adcf4"
+        }
+      },
+      {
+        "case": "live-reference-v2",
+        "identity": {
+          "path": "/Users/jon/src/kuluu/artifacts/casting-time-art-20261107/live-reference-v2/identity.json",
+          "sha256": "86617b0bfe2597289b9b7640b17aad71800510a122add3a2788664199943165a"
+        },
+        "settings": {
+          "path": "/Users/jon/src/kuluu/artifacts/casting-time-art-20261107/live-reference-v2/effective-settings.json",
+          "sha256": "a419f54afd7ad2379736d9ba5d5155a91778b1b1c61269d69f2effe63201eab1"
+        },
+        "draw_log": {
+          "path": "/Users/jon/src/kuluu/artifacts/casting-time-art-20261107/live-reference-v2/draws.txt",
+          "sha256": "10039397c4698ee1563ff6a6b2bbb111a06b911f27031935849f3cb4d1fb3ac6"
+        },
+        "draw_range": [
+          1355,
+          1382
+        ],
+        "draw_count": 28,
+        "drawn_percent": 26,
+        "drawn_fill_width": 17.200000000000003,
+        "source_pixels": {
+          "path": "/Users/jon/src/kuluu/artifacts/casting-time-art-20261107/live-reference-v2/01-preparation.png",
+          "sha256": "79cf7ba28129cd09b339e1376be1cf5643d91677e634095d6e71a8cd433ffcee"
+        },
+        "cleanup": {
+          "path": "/Users/jon/src/kuluu/artifacts/casting-time-art-20261107/live-reference-v2/cleanup.json",
+          "sha256": "416c88a6ddc5c5647309b581893419fd8b7be12bbdcbbee745de538db9e199a3"
+        },
+        "before": {
+          "path": "/Users/jon/src/kuluu/artifacts/casting-time-art-20261107/live-reference-v2/before.json",
+          "sha256": "c8997caad28e4dad5c5d1fd65f16a0aa7d3e0df8bcf7ebb214eef844017975df"
+        },
+        "restored": {
+          "path": "/Users/jon/src/kuluu/artifacts/casting-time-art-20261107/live-reference-v2/restored.json",
+          "sha256": "e185879d900b063d797443a6e1bbeddbd5b317336a336dab0f393772758adcf4"
+        }
+      }
+    ],
+    "timing_limit": "Each draw trace shows26%; returned PNGs show28%. They are separate frames and must not be paired numerically.",
+    "cleanup": "Both owned processes exited normally0. Account offline, control port absent and all31 sealed database scopes equal after committed restoration.",
+    "private_files": "Each trial used private USER/game/settings/cache directories. Shared USER/tig files were not accessed.",
+    "logging_side_effect": "V1 overwrote global host64.log through the bundled app fallback. Prior contents are unproven;6j57 tracks isolation. V2 used a verified private PTY."
+  },
+  "settled_emitted_plan": [
+    {
+      "order": 0,
+      "role": "procedural-body",
+      "logical_positions": [
+        [
+          16.0,
+          47.0
+        ],
+        [
+          144.0,
+          47.0
+        ],
+        [
+          16.0,
+          71.0
+        ],
+        [
+          144.0,
+          71.0
+        ]
+      ],
+      "uvs": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.1875
+        ],
+        [
+          1.0,
+          0.1875
+        ]
+      ],
+      "argb_corners": [
+        "31414141",
+        "31414141",
+        "91808080",
+        "91808080"
+      ],
+      "texture_dimensions": [
+        128,
+        128
+      ],
+      "alpha_test": {
+        "enabled": true,
+        "comparison": 5,
+        "reference": 0
+      },
+      "blend": {
+        "enabled": true,
+        "source": 5,
+        "destination": 6,
+        "operation": 1
+      }
+    },
+    {
+      "order": 1,
+      "role": "procedural-body",
+      "logical_positions": [
+        [
+          40.0,
+          47.0
+        ],
+        [
+          120.0,
+          47.0
+        ],
+        [
+          40.0,
+          52.0
+        ],
+        [
+          120.0,
+          52.0
+        ]
+      ],
+      "uvs": [
+        [
+          0.0,
+          0.03125
+        ],
+        [
+          2.5,
+          0.03125
+        ],
+        [
+          0.0,
+          0.1875
+        ],
+        [
+          2.5,
+          0.1875
+        ]
+      ],
+      "argb_corners": [
+        "61808080",
+        "61808080",
+        "61808080",
+        "61808080"
+      ],
+      "texture_dimensions": [
+        32,
+        32
+      ],
+      "alpha_test": {
+        "enabled": true,
+        "comparison": 5,
+        "reference": 0
+      },
+      "blend": {
+        "enabled": true,
+        "source": 5,
+        "destination": 2,
+        "operation": 1
+      }
+    },
+    {
+      "order": 2,
+      "role": "procedural-body",
+      "logical_positions": [
+        [
+          40.0,
+          66.0
+        ],
+        [
+          120.0,
+          66.0
+        ],
+        [
+          40.0,
+          71.0
+        ],
+        [
+          120.0,
+          71.0
+        ]
+      ],
+      "uvs": [
+        [
+          0.0,
+          0.8125
+        ],
+        [
+          2.5,
+          0.8125
+        ],
+        [
+          0.0,
+          0.96875
+        ],
+        [
+          2.5,
+          0.96875
+        ]
+      ],
+      "argb_corners": [
+        "61808080",
+        "61808080",
+        "61808080",
+        "61808080"
+      ],
+      "texture_dimensions": [
+        32,
+        32
+      ],
+      "alpha_test": {
+        "enabled": true,
+        "comparison": 5,
+        "reference": 0
+      },
+      "blend": {
+        "enabled": true,
+        "source": 5,
+        "destination": 2,
+        "operation": 1
+      }
+    },
+    {
+      "order": 3,
+      "role": "procedural-body",
+      "logical_positions": [
+        [
+          16.0,
+          47.0
+        ],
+        [
+          40.0,
+          47.0
+        ],
+        [
+          16.0,
+          71.0
+        ],
+        [
+          40.0,
+          71.0
+        ]
+      ],
+      "uvs": [
+        [
+          0.03125,
+          0.03125
+        ],
+        [
+          0.78125,
+          0.03125
+        ],
+        [
+          0.03125,
+          0.78125
+        ],
+        [
+          0.78125,
+          0.78125
+        ]
+      ],
+      "argb_corners": [
+        "00808080",
+        "61808080",
+        "00808080",
+        "00808080"
+      ],
+      "texture_dimensions": [
+        32,
+        32
+      ],
+      "alpha_test": {
+        "enabled": true,
+        "comparison": 5,
+        "reference": 0
+      },
+      "blend": {
+        "enabled": true,
+        "source": 5,
+        "destination": 2,
+        "operation": 1
+      }
+    },
+    {
+      "order": 4,
+      "role": "procedural-body",
+      "logical_positions": [
+        [
+          120.0,
+          47.0
+        ],
+        [
+          144.0,
+          47.0
+        ],
+        [
+          120.0,
+          71.0
+        ],
+        [
+          144.0,
+          71.0
+        ]
+      ],
+      "uvs": [
+        [
+          0.21875,
+          0.03125
+        ],
+        [
+          0.96875,
+          0.03125
+        ],
+        [
+          0.21875,
+          0.78125
+        ],
+        [
+          0.96875,
+          0.78125
+        ]
+      ],
+      "argb_corners": [
+        "61808080",
+        "00808080",
+        "00808080",
+        "00808080"
+      ],
+      "texture_dimensions": [
+        32,
+        32
+      ],
+      "alpha_test": {
+        "enabled": true,
+        "comparison": 5,
+        "reference": 0
+      },
+      "blend": {
+        "enabled": true,
+        "source": 5,
+        "destination": 2,
+        "operation": 1
+      }
+    },
+    {
+      "order": 5,
+      "role": "procedural-body",
+      "logical_positions": [
+        [
+          16.0,
+          47.0
+        ],
+        [
+          40.0,
+          47.0
+        ],
+        [
+          16.0,
+          71.0
+        ],
+        [
+          40.0,
+          71.0
+        ]
+      ],
+      "uvs": [
+        [
+          0.03125,
+          0.21875
+        ],
+        [
+          0.78125,
+          0.21875
+        ],
+        [
+          0.03125,
+          0.96875
+        ],
+        [
+          0.78125,
+          0.96875
+        ]
+      ],
+      "argb_corners": [
+        "00808080",
+        "00808080",
+        "00808080",
+        "61808080"
+      ],
+      "texture_dimensions": [
+        32,
+        32
+      ],
+      "alpha_test": {
+        "enabled": true,
+        "comparison": 5,
+        "reference": 0
+      },
+      "blend": {
+        "enabled": true,
+        "source": 5,
+        "destination": 2,
+        "operation": 1
+      }
+    },
+    {
+      "order": 6,
+      "role": "procedural-body",
+      "logical_positions": [
+        [
+          120.0,
+          47.0
+        ],
+        [
+          144.0,
+          47.0
+        ],
+        [
+          120.0,
+          71.0
+        ],
+        [
+          144.0,
+          71.0
+        ]
+      ],
+      "uvs": [
+        [
+          0.21875,
+          0.21875
+        ],
+        [
+          0.96875,
+          0.21875
+        ],
+        [
+          0.21875,
+          0.96875
+        ],
+        [
+          0.96875,
+          0.96875
+        ]
+      ],
+      "argb_corners": [
+        "00808080",
+        "00808080",
+        "61808080",
+        "00808080"
+      ],
+      "texture_dimensions": [
+        32,
+        32
+      ],
+      "alpha_test": {
+        "enabled": true,
+        "comparison": 5,
+        "reference": 0
+      },
+      "blend": {
+        "enabled": true,
+        "source": 5,
+        "destination": 2,
+        "operation": 1
+      }
+    },
+    {
+      "order": 7,
+      "role": "caption",
+      "logical_positions": [
+        [
+          44.0,
+          47.0
+        ],
+        [
+          115.0,
+          47.0
+        ],
+        [
+          44.0,
+          51.0
+        ],
+        [
+          115.0,
+          51.0
+        ]
+      ],
+      "uvs": [
+        [
+          0.0,
+          0.03125
+        ],
+        [
+          2.21875,
+          0.03125
+        ],
+        [
+          0.0,
+          0.15625
+        ],
+        [
+          2.21875,
+          0.15625
+        ]
+      ],
+      "argb_corners": [
+        "61808080",
+        "61808080",
+        "61808080",
+        "61808080"
+      ],
+      "texture_dimensions": [
+        32,
+        32
+      ],
+      "alpha_test": {
+        "enabled": true,
+        "comparison": 5,
+        "reference": 0
+      },
+      "blend": {
+        "enabled": true,
+        "source": 5,
+        "destination": 2,
+        "operation": 3
+      }
+    },
+    {
+      "order": 8,
+      "role": "caption",
+      "logical_positions": [
+        [
+          36.0,
+          47.0
+        ],
+        [
+          44.0,
+          47.0
+        ],
+        [
+          36.0,
+          51.0
+        ],
+        [
+          44.0,
+          51.0
+        ]
+      ],
+      "uvs": [
+        [
+          0.71875,
+          0.03125
+        ],
+        [
+          0.96875,
+          0.03125
+        ],
+        [
+          0.71875,
+          0.15625
+        ],
+        [
+          0.96875,
+          0.15625
+        ]
+      ],
+      "argb_corners": [
+        "00808080",
+        "61808080",
+        "00808080",
+        "61808080"
+      ],
+      "texture_dimensions": [
+        32,
+        32
+      ],
+      "alpha_test": {
+        "enabled": true,
+        "comparison": 5,
+        "reference": 0
+      },
+      "blend": {
+        "enabled": true,
+        "source": 5,
+        "destination": 2,
+        "operation": 3
+      }
+    },
+    {
+      "order": 9,
+      "role": "caption",
+      "logical_positions": [
+        [
+          115.0,
+          47.0
+        ],
+        [
+          123.0,
+          47.0
+        ],
+        [
+          115.0,
+          51.0
+        ],
+        [
+          123.0,
+          51.0
+        ]
+      ],
+      "uvs": [
+        [
+          0.0,
+          0.03125
+        ],
+        [
+          0.25,
+          0.03125
+        ],
+        [
+          0.0,
+          0.15625
+        ],
+        [
+          0.25,
+          0.15625
+        ]
+      ],
+      "argb_corners": [
+        "61808080",
+        "00808080",
+        "61808080",
+        "00808080"
+      ],
+      "texture_dimensions": [
+        32,
+        32
+      ],
+      "alpha_test": {
+        "enabled": true,
+        "comparison": 5,
+        "reference": 0
+      },
+      "blend": {
+        "enabled": true,
+        "source": 5,
+        "destination": 2,
+        "operation": 3
+      }
+    },
+    {
+      "order": 10,
+      "role": "caption",
+      "logical_positions": [
+        [
+          43.0,
+          44.0
+        ],
+        [
+          51.0,
+          44.0
+        ],
+        [
+          43.0,
+          53.0
+        ],
+        [
+          51.0,
+          53.0
+        ]
+      ],
+      "uvs": [
+        [
+          0.09375,
+          0.62891
+        ],
+        [
+          0.125,
+          0.62891
+        ],
+        [
+          0.09375,
+          0.66406
+        ],
+        [
+          0.125,
+          0.66406
+        ]
+      ],
+      "argb_corners": [
+        "c0808080",
+        "c0808080",
+        "c0808080",
+        "c0808080"
+      ],
+      "texture_dimensions": [
+        256,
+        256
+      ],
+      "alpha_test": {
+        "enabled": true,
+        "comparison": 5,
+        "reference": 0
+      },
+      "blend": {
+        "enabled": true,
+        "source": 5,
+        "destination": 6,
+        "operation": 1
+      }
+    },
+    {
+      "order": 11,
+      "role": "caption",
+      "logical_positions": [
+        [
+          50.0,
+          46.0
+        ],
+        [
+          57.0,
+          46.0
+        ],
+        [
+          50.0,
+          53.0
+        ],
+        [
+          57.0,
+          53.0
+        ]
+      ],
+      "uvs": [
+        [
+          0.08594,
+          0.68359
+        ],
+        [
+          0.11328,
+          0.68359
+        ],
+        [
+          0.08594,
+          0.71094
+        ],
+        [
+          0.11328,
+          0.71094
+        ]
+      ],
+      "argb_corners": [
+        "c0808080",
+        "c0808080",
+        "c0808080",
+        "c0808080"
+      ],
+      "texture_dimensions": [
+        256,
+        256
+      ],
+      "alpha_test": {
+        "enabled": true,
+        "comparison": 5,
+        "reference": 0
+      },
+      "blend": {
+        "enabled": true,
+        "source": 5,
+        "destination": 6,
+        "operation": 1
+      }
+    },
+    {
+      "order": 12,
+      "role": "caption",
+      "logical_positions": [
+        [
+          56.0,
+          46.0
+        ],
+        [
+          62.0,
+          46.0
+        ],
+        [
+          56.0,
+          53.0
+        ],
+        [
+          62.0,
+          53.0
+        ]
+      ],
+      "uvs": [
+        [
+          0.70703,
+          0.68359
+        ],
+        [
+          0.73047,
+          0.68359
+        ],
+        [
+          0.70703,
+          0.71094
+        ],
+        [
+          0.73047,
+          0.71094
+        ]
+      ],
+      "argb_corners": [
+        "c0808080",
+        "c0808080",
+        "c0808080",
+        "c0808080"
+      ],
+      "texture_dimensions": [
+        256,
+        256
+      ],
+      "alpha_test": {
+        "enabled": true,
+        "comparison": 5,
+        "reference": 0
+      },
+      "blend": {
+        "enabled": true,
+        "source": 5,
+        "destination": 6,
+        "operation": 1
+      }
+    },
+    {
+      "order": 13,
+      "role": "caption",
+      "logical_positions": [
+        [
+          61.0,
+          45.0
+        ],
+        [
+          67.0,
+          45.0
+        ],
+        [
+          61.0,
+          53.0
+        ],
+        [
+          67.0,
+          53.0
+        ]
+      ],
+      "uvs": [
+        [
+          0.74219,
+          0.67969
+        ],
+        [
+          0.76562,
+          0.67969
+        ],
+        [
+          0.74219,
+          0.71094
+        ],
+        [
+          0.76562,
+          0.71094
+        ]
+      ],
+      "argb_corners": [
+        "c0808080",
+        "c0808080",
+        "c0808080",
+        "c0808080"
+      ],
+      "texture_dimensions": [
+        256,
+        256
+      ],
+      "alpha_test": {
+        "enabled": true,
+        "comparison": 5,
+        "reference": 0
+      },
+      "blend": {
+        "enabled": true,
+        "source": 5,
+        "destination": 6,
+        "operation": 1
+      }
+    },
+    {
+      "order": 14,
+      "role": "caption",
+      "logical_positions": [
+        [
+          66.0,
+          44.0
+        ],
+        [
+          71.0,
+          44.0
+        ],
+        [
+          66.0,
+          53.0
+        ],
+        [
+          71.0,
+          53.0
+        ]
+      ],
+      "uvs": [
+        [
+          0.36328,
+          0.67578
+        ],
+        [
+          0.38281,
+          0.67578
+        ],
+        [
+          0.36328,
+          0.71094
+        ],
+        [
+          0.38281,
+          0.71094
+        ]
+      ],
+      "argb_corners": [
+        "c0808080",
+        "c0808080",
+        "c0808080",
+        "c0808080"
+      ],
+      "texture_dimensions": [
+        256,
+        256
+      ],
+      "alpha_test": {
+        "enabled": true,
+        "comparison": 5,
+        "reference": 0
+      },
+      "blend": {
+        "enabled": true,
+        "source": 5,
+        "destination": 6,
+        "operation": 1
+      }
+    },
+    {
+      "order": 15,
+      "role": "caption",
+      "logical_positions": [
+        [
+          70.0,
+          46.0
+        ],
+        [
+          77.0,
+          46.0
+        ],
+        [
+          70.0,
+          53.0
+        ],
+        [
+          77.0,
+          53.0
+        ]
+      ],
+      "uvs": [
+        [
+          0.53125,
+          0.68359
+        ],
+        [
+          0.55859,
+          0.68359
+        ],
+        [
+          0.53125,
+          0.71094
+        ],
+        [
+          0.55859,
+          0.71094
+        ]
+      ],
+      "argb_corners": [
+        "c0808080",
+        "c0808080",
+        "c0808080",
+        "c0808080"
+      ],
+      "texture_dimensions": [
+        256,
+        256
+      ],
+      "alpha_test": {
+        "enabled": true,
+        "comparison": 5,
+        "reference": 0
+      },
+      "blend": {
+        "enabled": true,
+        "source": 5,
+        "destination": 6,
+        "operation": 1
+      }
+    },
+    {
+      "order": 16,
+      "role": "caption",
+      "logical_positions": [
+        [
+          76.0,
+          46.0
+        ],
+        [
+          84.0,
+          46.0
+        ],
+        [
+          76.0,
+          55.0
+        ],
+        [
+          84.0,
+          55.0
+        ]
+      ],
+      "uvs": [
+        [
+          0.28906,
+          0.68359
+        ],
+        [
+          0.32031,
+          0.68359
+        ],
+        [
+          0.28906,
+          0.71875
+        ],
+        [
+          0.32031,
+          0.71875
+        ]
+      ],
+      "argb_corners": [
+        "c0808080",
+        "c0808080",
+        "c0808080",
+        "c0808080"
+      ],
+      "texture_dimensions": [
+        256,
+        256
+      ],
+      "alpha_test": {
+        "enabled": true,
+        "comparison": 5,
+        "reference": 0
+      },
+      "blend": {
+        "enabled": true,
+        "source": 5,
+        "destination": 6,
+        "operation": 1
+      }
+    },
+    {
+      "order": 17,
+      "role": "caption",
+      "logical_positions": [
+        [
+          87.0,
+          44.0
+        ],
+        [
+          96.0,
+          44.0
+        ],
+        [
+          87.0,
+          53.0
+        ],
+        [
+          96.0,
+          53.0
+        ]
+      ],
+      "uvs": [
+        [
+          0.78125,
+          0.62891
+        ],
+        [
+          0.81641,
+          0.62891
+        ],
+        [
+          0.78125,
+          0.66406
+        ],
+        [
+          0.81641,
+          0.66406
+        ]
+      ],
+      "argb_corners": [
+        "c0808080",
+        "c0808080",
+        "c0808080",
+        "c0808080"
+      ],
+      "texture_dimensions": [
+        256,
+        256
+      ],
+      "alpha_test": {
+        "enabled": true,
+        "comparison": 5,
+        "reference": 0
+      },
+      "blend": {
+        "enabled": true,
+        "source": 5,
+        "destination": 6,
+        "operation": 1
+      }
+    },
+    {
+      "order": 18,
+      "role": "caption",
+      "logical_positions": [
+        [
+          94.0,
+          44.0
+        ],
+        [
+          99.0,
+          44.0
+        ],
+        [
+          94.0,
+          53.0
+        ],
+        [
+          99.0,
+          53.0
+        ]
+      ],
+      "uvs": [
+        [
+          0.36328,
+          0.67578
+        ],
+        [
+          0.38281,
+          0.67578
+        ],
+        [
+          0.36328,
+          0.71094
+        ],
+        [
+          0.38281,
+          0.71094
+        ]
+      ],
+      "argb_corners": [
+        "c0808080",
+        "c0808080",
+        "c0808080",
+        "c0808080"
+      ],
+      "texture_dimensions": [
+        256,
+        256
+      ],
+      "alpha_test": {
+        "enabled": true,
+        "comparison": 5,
+        "reference": 0
+      },
+      "blend": {
+        "enabled": true,
+        "source": 5,
+        "destination": 6,
+        "operation": 1
+      }
+    },
+    {
+      "order": 19,
+      "role": "caption",
+      "logical_positions": [
+        [
+          99.0,
+          46.0
+        ],
+        [
+          109.0,
+          46.0
+        ],
+        [
+          99.0,
+          53.0
+        ],
+        [
+          109.0,
+          53.0
+        ]
+      ],
+      "uvs": [
+        [
+          0.48047,
+          0.68359
+        ],
+        [
+          0.51953,
+          0.68359
+        ],
+        [
+          0.48047,
+          0.71094
+        ],
+        [
+          0.51953,
+          0.71094
+        ]
+      ],
+      "argb_corners": [
+        "c0808080",
+        "c0808080",
+        "c0808080",
+        "c0808080"
+      ],
+      "texture_dimensions": [
+        256,
+        256
+      ],
+      "alpha_test": {
+        "enabled": true,
+        "comparison": 5,
+        "reference": 0
+      },
+      "blend": {
+        "enabled": true,
+        "source": 5,
+        "destination": 6,
+        "operation": 1
+      }
+    },
+    {
+      "order": 20,
+      "role": "caption",
+      "logical_positions": [
+        [
+          109.0,
+          46.0
+        ],
+        [
+          116.0,
+          46.0
+        ],
+        [
+          109.0,
+          53.0
+        ],
+        [
+          116.0,
+          53.0
+        ]
+      ],
+      "uvs": [
+        [
+          0.23047,
+          0.68359
+        ],
+        [
+          0.25781,
+          0.68359
+        ],
+        [
+          0.23047,
+          0.71094
+        ],
+        [
+          0.25781,
+          0.71094
+        ]
+      ],
+      "argb_corners": [
+        "c0808080",
+        "c0808080",
+        "c0808080",
+        "c0808080"
+      ],
+      "texture_dimensions": [
+        256,
+        256
+      ],
+      "alpha_test": {
+        "enabled": true,
+        "comparison": 5,
+        "reference": 0
+      },
+      "blend": {
+        "enabled": true,
+        "source": 5,
+        "destination": 6,
+        "operation": 1
+      }
+    },
+    {
+      "order": 21,
+      "role": "fill",
+      "logical_positions": [
+        [
+          28.0,
+          57.0
+        ],
+        [
+          45.2,
+          57.0
+        ],
+        [
+          28.0,
+          63.0
+        ],
+        [
+          45.2,
+          63.0
+        ]
+      ],
+      "uvs": [
+        [
+          0.0,
+          0.01562
+        ],
+        [
+          1.0,
+          0.01562
+        ],
+        [
+          0.0,
+          0.10938
+        ],
+        [
+          1.0,
+          0.10938
+        ]
+      ],
+      "argb_corners": [
+        "a9612121",
+        "a9612121",
+        "91611919",
+        "91611919"
+      ],
+      "texture_dimensions": [
+        64,
+        64
+      ],
+      "alpha_test": {
+        "enabled": true,
+        "comparison": 5,
+        "reference": 0
+      },
+      "blend": {
+        "enabled": false,
+        "source": 5,
+        "destination": 6,
+        "operation": 1
+      }
+    },
+    {
+      "order": 22,
+      "role": "outline",
+      "logical_positions": [
+        [
+          24.0,
+          56.0
+        ],
+        [
+          28.0,
+          56.0
+        ],
+        [
+          24.0,
+          64.0
+        ],
+        [
+          28.0,
+          64.0
+        ]
+      ],
+      "uvs": [
+        [
+          0.0,
+          0.125
+        ],
+        [
+          0.0625,
+          0.125
+        ],
+        [
+          0.0,
+          0.25
+        ],
+        [
+          0.0625,
+          0.25
+        ]
+      ],
+      "argb_corners": [
+        "c0808080",
+        "c0808080",
+        "c0808080",
+        "c0808080"
+      ],
+      "texture_dimensions": [
+        64,
+        64
+      ],
+      "alpha_test": {
+        "enabled": true,
+        "comparison": 5,
+        "reference": 0
+      },
+      "blend": {
+        "enabled": false,
+        "source": 5,
+        "destination": 6,
+        "operation": 1
+      }
+    },
+    {
+      "order": 23,
+      "role": "outline",
+      "logical_positions": [
+        [
+          92.0,
+          56.0
+        ],
+        [
+          96.0,
+          56.0
+        ],
+        [
+          92.0,
+          64.0
+        ],
+        [
+          96.0,
+          64.0
+        ]
+      ],
+      "uvs": [
+        [
+          0.0625,
+          0.125
+        ],
+        [
+          0.125,
+          0.125
+        ],
+        [
+          0.0625,
+          0.25
+        ],
+        [
+          0.125,
+          0.25
+        ]
+      ],
+      "argb_corners": [
+        "c0808080",
+        "c0808080",
+        "c0808080",
+        "c0808080"
+      ],
+      "texture_dimensions": [
+        64,
+        64
+      ],
+      "alpha_test": {
+        "enabled": true,
+        "comparison": 5,
+        "reference": 0
+      },
+      "blend": {
+        "enabled": false,
+        "source": 5,
+        "destination": 6,
+        "operation": 1
+      }
+    },
+    {
+      "order": 24,
+      "role": "outline",
+      "logical_positions": [
+        [
+          28.0,
+          56.0
+        ],
+        [
+          92.0,
+          56.0
+        ],
+        [
+          28.0,
+          64.0
+        ],
+        [
+          92.0,
+          64.0
+        ]
+      ],
+      "uvs": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.125
+        ],
+        [
+          1.0,
+          0.125
+        ]
+      ],
+      "argb_corners": [
+        "31808080",
+        "31808080",
+        "31808080",
+        "31808080"
+      ],
+      "texture_dimensions": [
+        64,
+        64
+      ],
+      "alpha_test": {
+        "enabled": true,
+        "comparison": 5,
+        "reference": 0
+      },
+      "blend": {
+        "enabled": true,
+        "source": 5,
+        "destination": 2,
+        "operation": 1
+      }
+    },
+    {
+      "order": 25,
+      "role": "number",
+      "logical_positions": [
+        [
+          114.0,
+          54.0
+        ],
+        [
+          123.0,
+          54.0
+        ],
+        [
+          114.0,
+          65.0
+        ],
+        [
+          123.0,
+          65.0
+        ]
+      ],
+      "uvs": [
+        [
+          0.51953,
+          0.51172
+        ],
+        [
+          0.59375,
+          0.51172
+        ],
+        [
+          0.51953,
+          0.60156
+        ],
+        [
+          0.59375,
+          0.60156
+        ]
+      ],
+      "argb_corners": [
+        "c0808080",
+        "c0808080",
+        "c0808080",
+        "c0808080"
+      ],
+      "texture_dimensions": [
+        256,
+        256
+      ],
+      "alpha_test": {
+        "enabled": true,
+        "comparison": 5,
+        "reference": 0
+      },
+      "blend": {
+        "enabled": true,
+        "source": 5,
+        "destination": 6,
+        "operation": 1
+      }
+    },
+    {
+      "order": 26,
+      "role": "number",
+      "logical_positions": [
+        [
+          106.0,
+          54.0
+        ],
+        [
+          115.0,
+          54.0
+        ],
+        [
+          106.0,
+          65.0
+        ],
+        [
+          115.0,
+          65.0
+        ]
+      ],
+      "uvs": [
+        [
+          0.21094,
+          0.51172
+        ],
+        [
+          0.28516,
+          0.51172
+        ],
+        [
+          0.21094,
+          0.60156
+        ],
+        [
+          0.28516,
+          0.60156
+        ]
+      ],
+      "argb_corners": [
+        "c0808080",
+        "c0808080",
+        "c0808080",
+        "c0808080"
+      ],
+      "texture_dimensions": [
+        256,
+        256
+      ],
+      "alpha_test": {
+        "enabled": true,
+        "comparison": 5,
+        "reference": 0
+      },
+      "blend": {
+        "enabled": true,
+        "source": 5,
+        "destination": 6,
+        "operation": 1
+      }
+    },
+    {
+      "order": 27,
+      "role": "percent",
+      "logical_positions": [
+        [
+          128.0,
+          54.0
+        ],
+        [
+          138.0,
+          54.0
+        ],
+        [
+          128.0,
+          65.0
+        ],
+        [
+          138.0,
+          65.0
+        ]
+      ],
+      "uvs": [
+        [
+          0.19531,
+          0.0
+        ],
+        [
+          0.23438,
+          0.0
+        ],
+        [
+          0.19531,
+          0.04297
+        ],
+        [
+          0.23438,
+          0.04297
+        ]
+      ],
+      "argb_corners": [
+        "c0808080",
+        "c0808080",
+        "c0808080",
+        "c0808080"
+      ],
+      "texture_dimensions": [
+        256,
+        256
+      ],
+      "alpha_test": {
+        "enabled": true,
+        "comparison": 5,
+        "reference": 0
+      },
+      "blend": {
+        "enabled": true,
+        "source": 5,
+        "destination": 6,
+        "operation": 1
+      }
+    }
   ]
 }
