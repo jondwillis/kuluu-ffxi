@@ -614,6 +614,7 @@ impl DialogSession {
         let reason = match park {
             ffxi_event::Park::None
             | ffxi_event::Park::Frame
+            | ffxi_event::Park::Yield
             | ffxi_event::Park::CallStackFull
             | ffxi_event::Park::RequestWait => return advance,
             ffxi_event::Park::TimedWait => {
@@ -3846,6 +3847,36 @@ pub(crate) mod tests {
                 assert!(session.active_end().is_none());
             }
         }
+    }
+
+    #[test]
+    fn actor_early_exit_resumes_after_an_aged_update_yield_without_a_clock() {
+        let mut program = vec![0x56];
+        program.extend(0x010E_6032u32.to_le_bytes());
+        program.push(0x21);
+        let mut session = schedulor_session(program);
+        assert!(matches!(
+            session.begin(schedulor_trigger()).unwrap(),
+            Begin::Waiting
+        ));
+        assert_eq!(
+            session.runner.as_ref().unwrap().park(),
+            ffxi_event::Park::Yield
+        );
+        assert!(matches!(
+            session.check_liveness(Advance::Waiting),
+            Advance::Waiting
+        ));
+        session.age_liveness_for_test(std::time::Duration::from_secs(3600));
+        assert!(matches!(
+            session.check_liveness(Advance::Waiting),
+            Advance::Waiting
+        ));
+        assert!(matches!(
+            session.tick(0.0),
+            Advance::Ended { error: None, .. }
+        ));
+        assert!(session.runner.is_none());
     }
 
     /// A 0x26 yield-forever parks the VM with nothing that can move it: past

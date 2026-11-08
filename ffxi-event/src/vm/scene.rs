@@ -1564,3 +1564,6 @@ mod movement_state_tests;
 
 #[cfg(test)]
 mod wait_clock_tests;
+
+#[cfg(test)]
+mod actor_exit_tests;

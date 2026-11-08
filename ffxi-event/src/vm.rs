@@ -142,8 +142,10 @@ pub enum Park {
     None,
     /// A frame is displayed and waits on the player; never stale.
     Frame,
-    /// A timed wait or its final yield, driven by host updates.
+    /// A timed wait driven by host updates.
     TimedWait,
+    /// A completed interpreter update; the next dispatch can continue without a clock.
+    Yield,
     /// A scheduler/move hold the host must release when the action finishes.
     Hold,
     /// A pending tag awaiting the s2c ack.
@@ -676,7 +678,7 @@ pub struct EventVm {
     wait: Option<Wait>,
     standalone_wait_remaining: f32,
     step_elapsed: Option<f32>,
-    timer_yielded: bool,
+    update_yielded: bool,
     /// A tag sent to the server mid-event (retail's `RecPendingFlag` and its
     /// position-tag counterpart), held until [`Self::ack_server`]. While set,
     /// execution stays parked on the sending opcode's case-1 poll.
@@ -920,7 +922,7 @@ impl EventVm {
             wait: None,
             standalone_wait_remaining: -1.0,
             step_elapsed: None,
-            timer_yielded: false,
+            update_yielded: false,
             pending_ack: None,
             a7_result: 0,
             a6_submap_num: 0,
@@ -1036,11 +1038,9 @@ impl EventVm {
         self.scene_move_units().max(holds)
     }
 
-    /// Why the VM is not advancing right now, for the host's liveness check:
-    /// a frame and a moving timed wait are never stale, a hold and a pending
-    /// tag are stale when their release does not arrive, and a yield with
-    /// nothing armed behind it is stale immediately. A full call stack instead
-    /// preserves its task across updates.
+    /// Classify completed updates and remaining holds for the host's liveness check.
+    /// Completed updates resume without a clock. Timed waits require ticking, and external holds require release.
+    /// A nonadvancing yield with no release source is stale immediately.
     pub fn park(&self) -> Park {
         if self.force_cancelled {
             return Park::None;
@@ -1048,8 +1048,11 @@ impl EventVm {
         if self.frame_displayed() {
             return Park::Frame;
         }
-        if self.wait.is_some() || self.timer_yielded {
+        if self.wait.is_some() {
             return Park::TimedWait;
+        }
+        if self.update_yielded {
+            return Park::Yield;
         }
         if self.parked_on_action_hold || self.parked_on_move_hold {
             return Park::Hold;
@@ -1514,7 +1517,7 @@ impl EventVm {
             remaining -= elapsed * WAIT_UNITS_PER_SEC;
         }
         self.set_task_wait_remaining(remaining);
-        self.timer_yielded = true;
+        self.update_yielded = true;
         if remaining < 0.0 {
             self.exec_pointer += advance;
             self.wait = None;
@@ -1575,7 +1578,7 @@ impl EventVm {
 
     pub fn is_waiting(&self) -> bool {
         self.wait.is_some()
-            || self.timer_yielded
+            || self.update_yielded
             || self.scene_waiting()
             || self.parked_on_action_hold
             || self.parked_on_move_hold
@@ -1678,6 +1681,7 @@ impl EventVm {
 
     /// Run one admitted-actor dispatch pass or one standalone interpreter yield.
     pub fn step(&mut self) -> StepResult {
+        self.update_yielded = false;
         let result = if self.owns_scheduler() {
             self.step_scene()
         } else {
@@ -1690,7 +1694,7 @@ impl EventVm {
 
     /// The yield loop [`step`](Self::step) runs.
     fn step_inner(&mut self) -> StepResult {
-        self.timer_yielded = false;
+        self.update_yielded = false;
         if self.force_cancelled {
             return StepResult::Cancelled;
         }
@@ -2209,12 +2213,12 @@ impl EventVm {
                     self.parked_on_action_hold = false;
                     self.exec_pointer += OPCODE_META[op as usize].size as usize;
                 }
-                // 0x56 reads an actor and does nothing with it: a deprecated
-                // yield (research/XiEvents/OpCodes/0x0056.md). The zero-length
-                // wait spends the frame retail's RetFlag spends.
+                // Actor early-exit advances before yielding and does not consume record time.
                 OP_ACTOR_NOP => {
                     self.eventgetcode2(ACTOR_NOP_ACTOR_OFS);
-                    return self.arm_host_wait(0.0, OPCODE_META[op as usize].size as usize);
+                    self.advance(op);
+                    self.update_yielded = true;
+                    return StepResult::Waiting;
                 }
                 // 0xC1 kills the named entity's last action and returns it to
                 // idle, then yields (research/XiEvents/OpCodes/0x00C1.md): the
@@ -4081,7 +4085,7 @@ mod tests {
     }
 
     #[test]
-    fn actor_nop_yields_a_frame_then_advances() {
+    fn actor_nop_advances_before_yielding() {
         let mut data = vec![OP_ACTOR_NOP];
         data.extend_from_slice(&NPC_SERVER_ID.to_le_bytes());
         data.push(OP_END);
@@ -4091,8 +4095,9 @@ mod tests {
             StepResult::Waiting,
             "the deprecated yield holds the frame"
         );
-        e.tick(1.0 / 60.0);
-        assert_eq!(e.step(), StepResult::Done, "the next frame runs past it");
+        assert_eq!(e.exec_pointer(), 5);
+        assert_eq!(e.park(), Park::Yield);
+        assert_eq!(e.step(), StepResult::Done, "the next dispatch runs past it");
         assert_eq!(e.exec_pointer(), 5);
         assert!(e.take_cues().is_empty());
     }

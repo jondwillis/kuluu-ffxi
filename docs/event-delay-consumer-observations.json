@@ -97,11 +97,11 @@
       "opcode_7a_cases": "3faca551dd47583e7d3df15a8dd2b599dac7cca9bab263c8f75a1884bbd2b3d4",
       "selector_jump_table": "c13374973b08b22752bd888415498cbd7e1b501d1350975b909d5d60912d6251",
       "selector_case_table": "2218abd9f5c0d480f59691969b02c86b4e208a9e26214f318d3f99983e5eb3c4",
-      "constant_0x103295d8": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
-      "constant_0x1032961c": "e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c",
-      "constant_0x1032a378": "fb360f7241a770dc32cade9a1d1273c92b13bd4959b1c130931312b7fe95e63f",
-      "constant_0x1032b160": "8b28d83cb5ddc0a51f24f23094cbfa145fee5d22bd205753291d42ccfef0ccc9",
-      "constant_0x1032a22c": "0835a5c87ba00a93f8d84fb3bdf20866024a13fc710fc1225e3d67073543bba0"
+      "zero": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "one": "e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c",
+      "speed_scale": "fb360f7241a770dc32cade9a1d1273c92b13bd4959b1c130931312b7fe95e63f",
+      "seconds_per_unit": "8b28d83cb5ddc0a51f24f23094cbfa145fee5d22bd205753291d42ccfef0ccc9",
+      "coordinate_scale": "0835a5c87ba00a93f8d84fb3bdf20866024a13fc710fc1225e3d67073543bba0"
     },
     "positive_vectors": 210,
     "categories": {

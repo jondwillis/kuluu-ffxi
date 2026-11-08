@@ -36,7 +36,7 @@ fn wait_release_yields_before_the_following_opcode() {
     assert_eq!(vm.exec_pointer(), 0);
     assert_eq!(vm.step(), StepResult::Waiting);
     assert_eq!(vm.exec_pointer(), 3);
-    assert_eq!(vm.park(), Park::TimedWait);
+    assert_eq!(vm.park(), Park::Yield);
     assert_eq!(vm.step(), StepResult::Done);
 }
 
