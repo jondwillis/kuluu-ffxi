@@ -86,10 +86,6 @@ const OWNER_REQUEST_PRIORITY: u8 = 16;
 pub(super) struct Scene {
     dat: Arc<EventDat>,
     pub(super) actor: u32,
-    player: EventPosition,
-    /// The MainSpeed work-slot operand as authored; yalms/sec is
-    /// `speed as f32 * EVENT_SPEED_SCALE`.
-    speed: i32,
     motion: Option<EventPosition>,
     pending_position: bool,
     pending_event: bool,
@@ -107,15 +103,15 @@ impl Scene {
     /// never arrives, and the host's liveness check reads a constant as a
     /// stall. The lerp in [`EventVm::tick_scene`] travels
     /// `speed * EVENT_SPEED_SCALE * EVENT_COORD_UNITS` event units per second.
-    fn motion_units_remaining(&self) -> f32 {
+    fn motion_units_remaining(&self, player: EventPosition, speed: i32) -> f32 {
         if !self.held {
             return 0.0;
         }
         let Some(goal) = self.motion else { return 0.0 };
-        let dx = (goal.x - self.player.x) as f32;
-        let dz = (goal.z - self.player.z) as f32;
+        let dx = (goal.x - player.x) as f32;
+        let dz = (goal.z - player.z) as f32;
         let distance = dx.hypot(dz);
-        let travel_per_sec = self.speed as f32 * EVENT_SPEED_SCALE * EVENT_COORD_UNITS;
+        let travel_per_sec = speed as f32 * EVENT_SPEED_SCALE * EVENT_COORD_UNITS;
         if travel_per_sec <= 0.0 {
             return 0.0;
         }
@@ -134,7 +130,16 @@ impl EventVm {
             actor.work_local.hash(&mut state);
             actor.jump_table.hash(&mut state);
             actor.jump_index.hash(&mut state);
+            actor.movement.speed.hash(&mut state);
+            actor
+                .movement
+                .position
+                .map(|p| (p.x, p.y, p.z, p.heading))
+                .hash(&mut state);
         }
+        self.shared_player_position()
+            .map(|p| (p.x, p.y, p.z, p.heading))
+            .hash(&mut state);
         self.work_zone.lock().unwrap().hash(&mut state);
         self.wait
             .as_ref()
@@ -147,7 +152,6 @@ impl EventVm {
             hold.remaining_units.to_bits().hash(&mut state);
         }
         if let Some(scene) = &self.scene {
-            (scene.player.x, scene.player.y, scene.player.z).hash(&mut state);
             if scene.scheduler.is_owner() {
                 let scheduler = scene.scheduler.get().unwrap();
                 let scheduler = scheduler.lock().unwrap();
@@ -169,6 +173,13 @@ impl EventVm {
 
     pub fn attach_scene(&mut self, dat: Arc<EventDat>, actor: u32, player: EventPosition) {
         let (scheduler, task) = Scheduler::new(actor, self.actor_state.clone());
+        let player_state = if actor == ZONE_PLAYER_ACTOR {
+            self.actor_state.clone()
+        } else {
+            Arc::new(Mutex::new(Default::default()))
+        };
+        player_state.lock().unwrap().movement.position = Some(player);
+        self.shared_player = Some(player_state);
         self.attach_task_scene(dat, actor, player, SchedulerLink::Owner(scheduler), task);
     }
 
@@ -180,15 +191,30 @@ impl EventVm {
         scheduler: SchedulerLink,
         task: TaskKey,
     ) {
-        self.actor_state = scheduler.get().unwrap().lock().unwrap().context(actor);
-        if self.shared_player.is_none() {
-            self.shared_player = Some(Arc::new(Mutex::new(player)));
+        self.actor_state = {
+            let scheduler = scheduler.get().unwrap();
+            let mut scheduler = scheduler.lock().unwrap();
+            if actor == ZONE_PLAYER_ACTOR {
+                // Admitted player tasks alias the event's existing player state.
+                let state = self.shared_player.as_ref().unwrap().clone();
+                scheduler.context(actor);
+                scheduler.actors.get_mut(&actor).unwrap().state = state.clone();
+                state
+            } else {
+                scheduler.context(actor)
+            }
+        };
+        if self.actor_state.lock().unwrap().movement.position.is_none() {
+            let position = if actor == ZONE_PLAYER_ACTOR {
+                Some(player)
+            } else {
+                self.entity_positions.get(&actor).copied()
+            };
+            self.actor_state.lock().unwrap().movement.position = position;
         }
         self.scene = Some(Scene {
             dat,
             actor,
-            player,
-            speed: 0,
             motion: None,
             pending_position: false,
             pending_event: false,
@@ -214,6 +240,26 @@ impl EventVm {
         scheduler.actors.get_mut(&actor).unwrap().dispatch = dispatch;
     }
 
+    /// Advance interpreter clocks only for the actor's selected active record.
+    pub(super) fn interpreter_clock_selected(&self) -> bool {
+        let Some(scene) = &self.scene else {
+            return true;
+        };
+        let Some(scheduler) = scene.scheduler.get() else {
+            return false;
+        };
+        let scheduler = scheduler.lock().unwrap();
+        let Some(queue) = scheduler.actors.get(&scene.actor) else {
+            return false;
+        };
+        let slot = queue.minimum_slot();
+        let record = &queue.records[slot];
+        queue.dispatch.ready
+            && record.priority != u8::MAX
+            && slot == scene.task.slot
+            && record.generation == scene.task.generation
+    }
+
     pub(super) fn owns_scheduler(&self) -> bool {
         self.scene
             .as_ref()
@@ -223,7 +269,9 @@ impl EventVm {
     /// The local player's shared position, or None when this event carries no
     /// zone-block scene to own it.
     pub(super) fn shared_player_position(&self) -> Option<EventPosition> {
-        self.shared_player.as_ref().map(|p| *p.lock().unwrap())
+        self.shared_player
+            .as_ref()
+            .and_then(|p| p.lock().unwrap().movement.position)
     }
 
     /// Update the shared local-player cell: the zone block's 0x37/0x39 snaps
@@ -231,8 +279,16 @@ impl EventVm {
     /// sees the new position.
     pub(super) fn set_shared_player_position(&mut self, position: EventPosition) {
         if let Some(p) = &self.shared_player {
-            *p.lock().unwrap() = position;
+            p.lock().unwrap().movement.position = Some(position);
         }
+    }
+
+    pub(super) fn movement_speed(&self) -> i32 {
+        self.actor_state.lock().unwrap().movement.speed
+    }
+
+    pub(super) fn set_movement_speed(&mut self, speed: i32) {
+        self.actor_state.lock().unwrap().movement.speed = speed;
     }
 
     pub fn controls_player_position(&self) -> bool {
@@ -243,14 +299,14 @@ impl EventVm {
         self.scene
             .as_ref()
             .filter(|_| self.controls_player_position())
-            .map(|scene| self.shared_player_position().unwrap_or(scene.player))
+            .and_then(|_| self.shared_player_position())
     }
 
     // research/XiEvents/OpCodes/0x0082.md reads the event actor in native RID coordinates.
     pub(super) fn event_entity_rid_position(&self) -> Option<[f32; 3]> {
         let scene = self.scene.as_ref()?;
         let p = if scene.actor == ZONE_PLAYER_ACTOR {
-            self.shared_player_position().unwrap_or(scene.player)
+            self.shared_player_position().unwrap_or_default()
         } else {
             *self.entity_positions.get(&scene.actor)?
         };
@@ -268,7 +324,6 @@ impl EventVm {
     pub fn acknowledge_position(&mut self, position: EventPosition) {
         self.set_shared_player_position(position);
         if let Some(scene) = &mut self.scene {
-            scene.player = position;
             if scene.pending_position {
                 self.scene_actions
                     .push(SceneAction::PlayerPosition(position));
@@ -279,8 +334,8 @@ impl EventVm {
     }
 
     pub fn reject_position(&mut self) {
-        if let Some(scene) = &self.scene {
-            self.acknowledge_position(scene.player);
+        if let Some(position) = self.shared_player_position() {
+            self.acknowledge_position(position);
         }
     }
 
@@ -437,11 +492,6 @@ impl EventVm {
                     self.param_len = vm.param_len;
                     if let Some(scene) = &mut self.scene {
                         scene.controls_position |= vm.controls_player_position();
-                        if key.actor == ZONE_PLAYER_ACTOR {
-                            if let Some(child) = &vm.scene {
-                                scene.player = child.player;
-                            }
-                        }
                     }
                     (result, vm.finished)
                 }
@@ -520,30 +570,36 @@ impl EventVm {
             return;
         }
         let Some(goal) = scene.motion else { return };
-        let dx = (goal.x - scene.player.x) as f32;
-        let dz = (goal.z - scene.player.z) as f32;
-        let distance = dx.hypot(dz);
-        let travel = scene.speed as f32 * EVENT_SPEED_SCALE * dt * EVENT_COORD_UNITS;
-        scene.player.heading =
-            ((-dz).atan2(dx) / std::f32::consts::TAU * EVENT_HEADING_UNITS) as i32;
-        if distance <= travel {
-            scene.player.x = goal.x;
-            scene.player.z = goal.z;
-            scene.motion = None;
-        } else if distance > 0.0 {
-            scene.player.x += (dx / distance * travel) as i32;
-            scene.player.z += (dz / distance * travel) as i32;
-        }
-        scene.player.y = goal.y;
+        let position = {
+            let mut actor = self.actor_state.lock().unwrap();
+            let speed = actor.movement.speed;
+            let player = actor.movement.position.get_or_insert_default();
+            let dx = (goal.x - player.x) as f32;
+            let dz = (goal.z - player.z) as f32;
+            let distance = dx.hypot(dz);
+            let travel = speed as f32 * EVENT_SPEED_SCALE * dt * EVENT_COORD_UNITS;
+            player.heading = ((-dz).atan2(dx) / std::f32::consts::TAU * EVENT_HEADING_UNITS) as i32;
+            if distance <= travel {
+                player.x = goal.x;
+                player.z = goal.z;
+                scene.motion = None;
+            } else if distance > 0.0 {
+                player.x += (dx / distance * travel) as i32;
+                player.z += (dz / distance * travel) as i32;
+            }
+            player.y = goal.y;
+            *player
+        };
         self.scene_actions
-            .push(SceneAction::PlayerPosition(scene.player));
-        let position = scene.player;
-        self.set_shared_player_position(position);
+            .push(SceneAction::PlayerPosition(position));
     }
 
     pub(super) fn scene_move_units(&self) -> f32 {
         let Some(scene) = &self.scene else { return 0.0 };
-        let mut maximum = scene.motion_units_remaining();
+        let mut maximum = scene.motion_units_remaining(
+            self.shared_player_position().unwrap_or_default(),
+            self.movement_speed(),
+        );
         if scene.scheduler.is_owner() {
             let scheduler = scene.scheduler.get().unwrap();
             for queue in scheduler.lock().unwrap().actors.values() {
@@ -710,7 +766,7 @@ impl EventVm {
             return Enqueue::Missing;
         };
         let player = if actor == ZONE_PLAYER_ACTOR {
-            self.shared_player_position().unwrap_or(scene.player)
+            self.shared_player_position().unwrap_or_default()
         } else {
             EventPosition::default()
         };
@@ -819,14 +875,8 @@ impl EventVm {
         } else {
             return None;
         };
-        Some(
-            [
-                scene.player.x,
-                scene.player.y,
-                scene.player.z,
-                scene.player.heading,
-            ][index as usize],
-        )
+        let player = self.shared_player_position()?;
+        Some([player.x, player.y, player.z, player.heading][index as usize])
     }
 
     pub(super) fn scene_opcode(&mut self, op: u8) -> Option<StepResult> {
@@ -898,19 +948,14 @@ impl EventVm {
             }
             OP_SPEED => {
                 let speed = self.getworkofs(1, 0);
-                // The default-arm 0x1F/0x31 move cues for non-player actors read
-                // the VM's own speed, which only this arm writes while a scene is
-                // attached; a cue that carries 0 drops its hold and the walk is
-                // skipped (research/XiEvents/OpCodes/0x0032.md: MainSpeed is the
-                // event entity's single speed).
-                self.move_speed = speed;
-                self.scene.as_mut().unwrap().speed = speed;
+                // Requested tasks share the actor's previous speed setters.
+                self.set_movement_speed(speed);
                 self.advance(op);
             }
             OP_GET_POSITION => {
                 let target = ActorLookup(self.eventgetcode2(1));
                 if target.is_local_player() {
-                    let p = self.scene.as_ref().unwrap().player;
+                    let p = self.shared_player_position().unwrap_or_default();
                     self.setworkofs(5, p.x, 0);
                     self.setworkofs(7, p.y, 0);
                     self.setworkofs(9, p.z, 0);
@@ -942,7 +987,7 @@ impl EventVm {
             OP_MOVE | OP_CODE_MOVE2 => {
                 if self.byte_at(1) == 0 {
                     let goal = self.position_operands(MOVE_GOAL_OFS, false);
-                    let speed = self.scene.as_ref().unwrap().speed;
+                    let speed = self.movement_speed();
                     self.cues.push(EventCue::ActorMove {
                         actor: ActorLookup::EVENT_ENTITY,
                         goal,
@@ -1010,7 +1055,6 @@ impl EventVm {
                 // VM that walks or reads the local player sees it.
                 self.set_shared_player_position(position);
                 let scene = self.scene.as_mut().unwrap();
-                scene.player = position;
                 scene.controls_position = true;
                 self.scene_actions
                     .push(SceneAction::PlayerPosition(position));
@@ -1031,16 +1075,9 @@ impl EventVm {
             // turns onto it (the body's yaw follows the snapshot heading).
             OP_SET_FACING => {
                 let heading = self.getworkofs(SET_FACING_OFS, 0);
-                let position = self.shared_player_position();
-                let updated = {
-                    let scene = self.scene.as_mut().unwrap();
-                    scene.player = position.unwrap_or(scene.player);
-                    scene.player.heading = heading;
-                    scene.controls_position = true;
-                    scene.player
-                };
-                // The turn moves the shared cell's heading too, so a sibling
-                // VM that walks from here faces the authored direction.
+                let mut updated = self.shared_player_position().unwrap_or_default();
+                updated.heading = heading;
+                self.scene.as_mut().unwrap().controls_position = true;
                 self.set_shared_player_position(updated);
                 self.scene_actions
                     .push(SceneAction::PlayerPosition(updated));
@@ -1478,3 +1515,6 @@ mod canonical_tests;
 
 #[cfg(test)]
 mod selector_tests;
+
+#[cfg(test)]
+mod movement_state_tests;

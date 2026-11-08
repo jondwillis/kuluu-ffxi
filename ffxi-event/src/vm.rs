@@ -595,6 +595,7 @@ struct ActorExecutionState {
     work_local: [u32; WORK_LOCAL_LEN],
     jump_table: [u16; JUMP_STACK_LEN],
     jump_index: usize,
+    movement: ActorMovement,
 }
 
 impl Default for ActorExecutionState {
@@ -603,8 +604,17 @@ impl Default for ActorExecutionState {
             work_local: [0; WORK_LOCAL_LEN],
             jump_table: [0; JUMP_STACK_LEN],
             jump_index: 0,
+            movement: ActorMovement::default(),
         }
     }
+}
+
+/// Actor movement persists while task-local goals are preempted or retired.
+#[derive(Debug, Default)]
+struct ActorMovement {
+    position: Option<scene::EventPosition>,
+    /// Authored MainSpeed units; movement converts these with EVENT_SPEED_SCALE.
+    speed: i32,
 }
 
 type SharedActorState = Arc<Mutex<ActorExecutionState>>;
@@ -626,13 +636,8 @@ pub struct EventVm {
     /// 0x00B4.md).
     pending_strings: [[u8; 16]; 4],
     work_zone: SharedWorkZone,
-    /// The local player's position, one shared cell across every VM in the
-    /// event: retail keeps a single position for the zone block's entity, and
-    /// every VM that walks or reads the local player references it
-    /// (research/XiEvents/Event VM Functions.md). Set on the zone block's
-    /// scene and shared to owner and request children, so a walk child starts
-    /// from the snapped position rather than a sibling's zeroed scene.
-    shared_player: Option<std::sync::Arc<std::sync::Mutex<scene::EventPosition>>>,
+    /// Alias the local player's canonical actor state, including from non-player tasks.
+    shared_player: Option<SharedActorState>,
     exec_pointer: usize,
     speaker_index: u16,
     param_len: usize,
@@ -688,10 +693,6 @@ pub struct EventVm {
     /// Host-armed move holds a non-player MOVE case 1 parks on; see
     /// [`MoveHold`].
     move_holds: Vec<MoveHold>,
-    /// The MainSpeed operand (0x32) the non-scene path arms its `OP_MOVE`
-    /// `ActorMove` cue with; the scene path tracks the same value on its own
-    /// `Scene` (research/XiEvents/OpCodes/0x0032.md).
-    move_speed: i32,
     /// The retail entity Type byte of the actors this VM's
     /// `OP_LOADEXTSCHEDULER`/`OP_LOADEXTSCHEDULER2` opcodes name, keyed by the
     /// actor's server id and target index: the gate both motion resource
@@ -922,7 +923,6 @@ impl EventVm {
             parked_on_request: false,
             action_holds: Vec::new(),
             move_holds: Vec::new(),
-            move_speed: 0,
             actor_types: std::collections::HashMap::new(),
             entity_positions: std::collections::HashMap::new(),
             pending_action_starts: Vec::new(),
@@ -1509,12 +1509,14 @@ impl EventVm {
         StepResult::Waiting
     }
 
-    /// Run the host's clock into the wait. Retail decrements once per frame and
-    /// steps the pointer on the frame the timer goes negative, so a zero-length
-    /// wait still costs a tick — which is what keeps a scene's cues from all
-    /// landing together.
+    /// Advance host clocks and the selected task's wait and player walk.
+    /// A wait completes only after its remaining time becomes negative.
+    /// External action and move holds keep their independent host-clock lifetime.
     pub fn tick(&mut self, dt_secs: f32) {
-        self.tick_scene(dt_secs);
+        let selected = self.interpreter_clock_selected();
+        if selected {
+            self.tick_scene(dt_secs);
+        }
         self.tick_tasks(dt_secs);
         let hold_dt = dt_secs * WAIT_UNITS_PER_SEC;
         for hold in &mut self.action_holds {
@@ -1525,6 +1527,9 @@ impl EventVm {
             hold.remaining_units -= hold_dt;
         }
         self.move_holds.retain(|h| h.remaining_units > 0.0);
+        if !selected {
+            return;
+        }
         let Some(wait) = self.wait.as_mut() else {
             return;
         };
@@ -2374,11 +2379,9 @@ impl EventVm {
                     });
                     self.advance(op);
                 }
-                // 0x32 MainSpeed: arm the speed the non-scene `OP_MOVE` case 0
-                // carries; the scene path keeps the same value on its `Scene`
-                // (research/XiEvents/OpCodes/0x0032.md).
+                // Scene and non-scene movement read the same actor-owned speed.
                 OP_MAIN_SPEED => {
-                    self.move_speed = self.getworkofs(MAIN_SPEED_OFS, 0);
+                    self.set_movement_speed(self.getworkofs(MAIN_SPEED_OFS, 0));
                     self.advance(op);
                 }
                 OP_SMOVE => return StepResult::Unimplemented(op),
@@ -2850,7 +2853,7 @@ impl EventVm {
                             self.cues.push(EventCue::ActorMove {
                                 actor: ActorLookup::EVENT_ENTITY,
                                 goal,
-                                speed: self.move_speed,
+                                speed: self.movement_speed(),
                             });
                         }
                         (OP_MOVE, 0x01) => {

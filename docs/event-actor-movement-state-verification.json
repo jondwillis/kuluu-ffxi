@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.11.8.3.1",
+  "parent": "kuluu-next-f6s0.18.11.8.3",
+  "scope": "Native shared actor speed, canonical player transform and exclusive interpreter-clock correction. Broader motion integration remains open.",
+  "native_base": "41c1c3955f1ede41c75966e57dcc70bb310b80a3",
+  "specification": {
+    "path": "docs/event-motion-ownership-observations.json",
+    "commit": "41c1c3955f1ede41c75966e57dcc70bb310b80a3",
+    "sha256": "663956eeb76bda258163786ac7b012d911ed2c95f951cfc86a3fa2db5d51ab5d"
+  },
+  "reference_identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "game_version": "30261006_0",
+    "original_path": "build/game-installs/30261006_0/FFXiMain.dll",
+    "local_reference_changes": "none",
+    "text_check": "Independently decompress installed original text and compare with the unpacked image.",
+    "settings": "Static original-instruction trials with synthetic actor and clock storage. No rendered profile, fonts, addons, overlays, account, server or measured frame cadence."
+  },
+  "architecture": {
+    "owner": "ActorExecutionState owns movement speed and current transform. Scene retains task-local goals and hold state.",
+    "player_alias": "All tasks reference one player state. A player script context joins the scheduler only when admitted.",
+    "migration": "Removed Scene.player, Scene.speed and EventVm.move_speed as separate authoritative copies.",
+    "clock": "Only the active minimum-priority record advances interpreter wait/player-walk clocks. Existing external action and move-hold clocks retain their policy.",
+    "locks": "Do not hold queue locks across task callbacks or host output. Shared movement writes release actor locks before publishing actions.",
+    "integration": "Existing pure EventVm and session projection remain in place. CutscenePlugin/DialogUiPlugin and World integration continue through 7m8.25.",
+    "cleanup": "Root owns the scheduler; children hold weak links. Event-scope disposal releases actor and player state."
+  },
+  "verified_native_behavior": [
+    "Requested movement inherits the speed previously set by its actor.",
+    "Different actors retain separate speeds. Speed survives request drain and recreation.",
+    "An overriding player task can set speed and position. A resumed goal uses the latest shared values.",
+    "Reading the local-player provider does not create an idle script participant.",
+    "An admitted player task binds to the existing player state, preserving prior position and liveness tracking.",
+    "Competing player goals publish one selected position action per host tick.",
+    "Suspended wait time remains unchanged and resumes after selection returns.",
+    "Dispatch readiness stops only that actor interpreter clock; a different selected actor continues.",
+    "Cancellation and scope disposal release shared state. A fresh event starts with fresh movement state."
+  ],
+  "verification": {
+    "isolation": "Owned temporary checkout at the recorded native base. Existing shared Cargo target; concurrent protocol/session edits excluded.",
+    "commands": [
+      "python3 scripts/cargo.py test -p ffxi-event -p kuluu-session --lib",
+      "python3 scripts/cargo.py clippy -p ffxi-event -p kuluu-session --lib -- -D warnings -A clippy::disallowed_methods",
+      "rustfmt --check --edition 2021 ffxi-event/src/vm.rs ffxi-event/src/vm/scene.rs ffxi-event/src/vm/scene/movement_state_tests.rs",
+      "git diff --check"
+    ],
+    "event_tests": 258,
+    "session_tests": 783,
+    "existing_ignored_session_tests": 2,
+    "new_regressions": 8,
+    "clippy": "Strict production libraries passed with the existing CI disallowed_methods exception.",
+    "before_evidence": "The prior committed research records six native diagnostic probes. Both owning source files matched those probes before this implementation.",
+    "provenance_recheck": "Original image, unpacked image, metadata and clean pinned reference hashes matched. No original instructions executed during this implementation session.",
+    "validated_source_sha256": {
+      "ffxi-event/src/vm.rs": "c2d5430fba74c772ee576b1cde781f351c2a0d9ae950ea8caceeafb295bc8f66",
+      "ffxi-event/src/vm/scene.rs": "d76c57ce48ae77fa3f212f399ce5a6bd38329ecb85702c2bacfad89d85fd703b",
+      "ffxi-event/src/vm/scene/movement_state_tests.rs": "d16b3d2a8318365478b5f37bc6ae747da4c2a3f0d45cb71cb2b83246eb21d726"
+    },
+    "final_source_sha256": {
+      "ffxi-event/src/vm.rs": "6aa73099cd9214382030ae366bd137cab36b72fd76a23047dce4cb1370809c8c",
+      "ffxi-event/src/vm/scene.rs": "d76c57ce48ae77fa3f212f399ce5a6bd38329ecb85702c2bacfad89d85fd703b",
+      "ffxi-event/src/vm/scene/movement_state_tests.rs": "d16b3d2a8318365478b5f37bc6ae747da4c2a3f0d45cb71cb2b83246eb21d726"
+    },
+    "post_validation_edit": "Only two comment blocks changed after executable validation. Model review confirmed no code change; formatting and diff checks passed.",
+    "post_validation_comment_patch_sha256": "752ec79d1b6fcb28bcccd8da5273cc3d471ce526b705a9512e0aea242e0e42d1",
+    "comment_review": "Reviewed this session's changed comments and rustdoc against docs/comment-policy.md. Corrected obsolete Scene speed ownership wording.",
+    "logs": {
+      "tests.log": "54076ade220dc8e90881de8995da2fdbad03dfe6414937e5f29729a3e2509145",
+      "clippy.log": "0e57026b1f6dfacb198a6da651c1280c51d8339daae8f65ef59fe70636e1f99f",
+      "identity-check.json": "7e520d7bdc74625cf3bc11081bacc8f7d14d4a2c70471688b74fe0de0fa704e8",
+      "storage.json": "e9df08c85e37bf2567108e62f21d41b1ab09b55d44f3b5f6ecfdc7fbccff0a24"
+    }
+  },
+  "remaining_acceptance": [
+    "Parent 11.8.3 remains open for complete actor transform/projection integration and paired fidelity.",
+    "11.8.2 retains original handler invocation/advance timing, initial-frame behavior and full movement-clock acceptance.",
+    "11.8.6 retains external animation clocks, entity/model projection, movement submission/acknowledgement and effective port frame-delta qualification.",
+    "SMOVE budgets and MOVE2 three-axis geometry remain in 11.8.4 and 11.8.5.",
+    "No rendered frame, live account, server, actual packet-delivery comparison or measured cadence was exercised.",
+    "No whole-client or numerical fidelity claim follows from these native checks."
+  ]
+}
