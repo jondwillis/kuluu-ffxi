@@ -1340,3 +1340,39 @@ fn s12_worm_special_cycle_hides_only_on_status() {
         pose_clip(app.world(), child)
     );
 }
+
+#[test]
+fn bee_hit_and_miss_packets_reach_attack_poses_and_return_to_idle() {
+    let (Some(bee), Some(humem)) = (load_model(1572), load_humem()) else {
+        return;
+    };
+    let mut app = build_app();
+    let (_, child) = spawn_actor(&mut app, RARAB_W, EntityKind::Mob, &bee);
+    spawn_actor(&mut app, HUMEM_W, EntityKind::Pc, &humem);
+    step_n(&mut app, 10);
+    for resolution in [0, 1] {
+        push_battle2(
+            &mut app,
+            RARAB_W,
+            1,
+            Some(HUMEM_W),
+            Some((resolution, 0, 0, 0, 0)),
+        );
+        let (attack_at, _) = watch(&mut app, 30, |_, world| {
+            active_clip(world, child).is_some_and(|clip| clip.starts_with("at"))
+                && pose_clip(world, child).is_some_and(|clip| clip.starts_with("at"))
+        });
+        assert!(
+            attack_at.is_some(),
+            "bee resolution {resolution} must reach an attack pose"
+        );
+        let (idle_at, _) = watch(&mut app, 180, |_, world| {
+            active_clip(world, child).is_none()
+                && pose_clip(world, child).is_some_and(|clip| clip.starts_with("idl"))
+        });
+        assert!(
+            idle_at.is_some(),
+            "bee resolution {resolution} must return to idle"
+        );
+    }
+}
