@@ -1376,3 +1376,67 @@ fn bee_hit_and_miss_packets_reach_attack_poses_and_return_to_idle() {
         );
     }
 }
+
+#[test]
+fn bee_defeated_plays_the_authored_collapse_before_the_corpse() {
+    let Some(bee) = load_model(1572) else {
+        return;
+    };
+    let mut app = build_app();
+    spawn_actor(&mut app, RARAB_W, EntityKind::Mob, &bee);
+    let (_, child) = spawn_actor(&mut app, RARAB2_W, EntityKind::Mob, &bee);
+    step_n(&mut app, 10);
+    push_battle2(&mut app, RARAB_W, 1, Some(RARAB2_W), Some((0, 0, 1, 0, 0)));
+    let mut collapse_seen = false;
+    for _ in 0..12 {
+        step(&mut app);
+        assert!(
+            !pose_clip(app.world(), child).is_some_and(|clip| clip.starts_with("cor")),
+            "corpse replaced the bee collapse before it could play"
+        );
+        collapse_seen |= pose_clip(app.world(), child).is_some_and(|clip| clip.starts_with("ded"));
+    }
+    assert!(
+        collapse_seen,
+        "Defeated must start the authored bee collapse"
+    );
+    let (corpse_at, _) = watch(&mut app, 240, |_, world| {
+        pose_clip(world, child).is_some_and(|clip| clip.starts_with("cor"))
+    });
+    assert!(
+        corpse_at.is_some(),
+        "bee collapse must reach a stable corpse"
+    );
+}
+
+#[test]
+fn bee_snapshot_death_and_revival_reach_stable_poses() {
+    let Some(bee) = load_model(1572) else {
+        return;
+    };
+    let mut app = build_app();
+    let (_, child) = spawn_actor(&mut app, RARAB_W, EntityKind::Mob, &bee);
+    let set_hp = |app: &mut App, hp| {
+        app.world_mut()
+            .resource_mut::<SceneState>()
+            .snapshot
+            .entities
+            .iter_mut()
+            .find(|entity| entity.id == RARAB_W)
+            .unwrap()
+            .hp_pct = Some(hp);
+    };
+    set_hp(&mut app, 0);
+    let (corpse_at, _) = watch(&mut app, 240, |_, world| {
+        pose_clip(world, child).is_some_and(|clip| clip.starts_with("cor"))
+    });
+    assert!(
+        corpse_at.is_some(),
+        "initial dead arrival must settle into corpse"
+    );
+    set_hp(&mut app, 100);
+    let (idle_at, _) = watch(&mut app, 180, |_, world| {
+        pose_clip(world, child).is_some_and(|clip| clip.starts_with("idl"))
+    });
+    assert!(idle_at.is_some(), "revival must release the corpse pose");
+}

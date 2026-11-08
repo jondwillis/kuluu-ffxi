@@ -17,16 +17,33 @@ use bevy::prelude::*;
 use ffxi_actor::actor_state;
 use ffxi_dat::generator::Generator;
 use ffxi_dat::kind::ChunkKind;
+use ffxi_dat::scheduler::{ModelVisibility, Scheduler, StageKind, TimedStage};
+#[cfg(test)]
 use ffxi_dat::scheduler::{
-    is_control_flow_opcode, ModelVisibility, Scheduler, StageKind, TimedStage, CF_COMPARE_VALUE_OP,
-    CF_FIELD_SELECTOR_OP, CF_MASK_TEST_OP, CONTROL_FLOW_BLOCK_CLOSE, CONTROL_FLOW_BLOCK_OPEN,
-    CONTROL_FLOW_BRANCH_FALSE, CONTROL_FLOW_BRANCH_TRUE, CONTROL_FLOW_CONDITION,
+    CF_COMPARE_VALUE_OP, CF_FIELD_SELECTOR_OP, CF_MASK_TEST_OP, CONTROL_FLOW_BLOCK_CLOSE,
+    CONTROL_FLOW_BLOCK_OPEN, CONTROL_FLOW_BRANCH_FALSE, CONTROL_FLOW_BRANCH_TRUE,
+    CONTROL_FLOW_CONDITION,
 };
 use ffxi_dat::sep::Sep;
 #[cfg(not(target_arch = "wasm32"))]
 use ffxi_event::vm::scene::{EVENT_COORD_UNITS, EVENT_HEADING_UNITS, EVENT_SPEED_SCALE};
 #[cfg(not(target_arch = "wasm32"))]
 use kuluu_snapshot::{CutsceneCue, ExtSchedulerMotion};
+
+mod control_flow;
+use control_flow::{Branches, Guard};
+
+/// Model state already published by the actor pose owner, rather than a pending wire request.
+#[derive(Clone, Copy, Debug, Default)]
+struct ModelRoutineContext {
+    displayed_mode: u8,
+}
+
+impl ModelRoutineContext {
+    fn field(self, selector: u32) -> Option<u32> {
+        (selector == 0x3a).then_some(u32::from(self.displayed_mode & 3))
+    }
+}
 
 // research/xim util/Fps.kt — `internalFps = 60.0` is the clock every effect routine and
 // particle generator is authored against (poc/MainTool.kt internalLoop feeds the raw elapsed frames to
@@ -168,6 +185,8 @@ pub struct ActiveScheduler {
     /// Set once the finish report went out: the routine lingers past its last
     /// stage for the post-finish TTL, so the report fires exactly once.
     pub done_reported: bool,
+
+    branches: Branches,
 }
 
 impl ActiveScheduler {
@@ -181,8 +200,19 @@ impl ActiveScheduler {
     }
 
     pub fn from_scheduler(s: &Scheduler) -> Self {
-        let mut stages = s.stages.clone();
-        stages.sort_by_key(|t| t.frame);
+        let mut branches = Branches::default();
+        let mut compiled = if s.has_control_flow() {
+            branches.parse(selected_stages(s).copied())
+        } else {
+            s.stages
+                .iter()
+                .copied()
+                .map(|stage| (stage, Vec::new()))
+                .collect()
+        };
+        compiled.sort_by_key(|(stage, _)| stage.frame);
+        let (stages, guards) = compiled.into_iter().unzip();
+        branches.stage_guards = guards;
         Self {
             instance: NEXT_ROUTINE_INSTANCE.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
             stages,
@@ -192,6 +222,7 @@ impl ActiveScheduler {
             target: None,
             cutscene_motion_actor: None,
             done_reported: false,
+            branches,
         }
     }
 
@@ -216,19 +247,20 @@ impl ActiveScheduler {
     // name - the value PendingHitReaction arms with.
     pub fn effects_only_merged(lookup: &RoutineLookup, names: &[[u8; 4]]) -> Option<Self> {
         let first = *names.iter().find(|n| lookup.get(n).is_some())?;
-        let mut stages = Vec::new();
+        let mut branches = Branches::default();
+        let mut compiled = Vec::new();
         for name in names {
-            let mut path = Vec::new();
-            flatten_routine(
+            compile_root(
                 lookup,
                 name,
-                0,
                 MotionStages::Suppress,
-                &mut path,
-                &mut stages,
+                &mut branches,
+                &mut compiled,
             );
         }
-        stages.sort_by_key(|t| t.frame);
+        compiled.sort_by_key(|(stage, _)| stage.frame);
+        let (stages, guards) = compiled.into_iter().unzip();
+        branches.stage_guards = guards;
         Some(Self {
             instance: NEXT_ROUTINE_INSTANCE.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
             stages,
@@ -238,15 +270,18 @@ impl ActiveScheduler {
             target: None,
             cutscene_motion_actor: None,
             done_reported: false,
+            branches,
         })
     }
 
     fn flatten(lookup: &RoutineLookup, name: &[u8; 4], motion: MotionStages) -> Option<Self> {
         lookup.get(name)?;
-        let mut stages = Vec::new();
-        let mut path = Vec::new();
-        flatten_routine(lookup, name, 0, motion, &mut path, &mut stages);
-        stages.sort_by_key(|t| t.frame);
+        let mut branches = Branches::default();
+        let mut compiled = Vec::new();
+        compile_root(lookup, name, motion, &mut branches, &mut compiled);
+        compiled.sort_by_key(|(stage, _)| stage.frame);
+        let (stages, guards) = compiled.into_iter().unzip();
+        branches.stage_guards = guards;
         Some(Self {
             instance: NEXT_ROUTINE_INSTANCE.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
             stages,
@@ -256,6 +291,7 @@ impl ActiveScheduler {
             target: None,
             cutscene_motion_actor: None,
             done_reported: false,
+            branches,
         })
     }
 
@@ -269,7 +305,7 @@ impl ActiveScheduler {
     }
 
     pub fn finished(&self) -> bool {
-        self.cursor >= self.stages.len()
+        self.cursor >= self.stages.len() && !self.branches.pending()
     }
 
     pub fn current_frame(&self) -> u32 {
@@ -280,8 +316,9 @@ impl ActiveScheduler {
     /// `stage.frame <= frame < stage.frame + duration_frames`. A routine with no
     /// lock stage locks nothing.
     pub fn locks_at(&self, frame: u32) -> bool {
-        self.stages.iter().any(|t| {
-            t.stage.kind == StageKind::AnimationLock
+        self.stages.iter().enumerate().any(|(index, t)| {
+            self.branches.stage_admitted(index) == Some(true)
+                && t.stage.kind == StageKind::AnimationLock
                 && t.frame <= frame
                 && frame < t.frame + t.stage.duration_frames as u32
         })
@@ -292,8 +329,9 @@ impl ActiveScheduler {
     /// .agents/skills/retail-observe/references/2026-09-21-action-confirm-and-locks.md,
     /// "Players are never movement-locked by a cast or a ranged aim").
     pub fn movement_locks_at(&self, frame: u32) -> bool {
-        self.stages.iter().any(|t| {
-            t.stage.kind == StageKind::MovementLock
+        self.stages.iter().enumerate().any(|(index, t)| {
+            self.branches.stage_admitted(index) == Some(true)
+                && t.stage.kind == StageKind::MovementLock
                 && t.frame <= frame
                 && frame < t.frame + t.stage.duration_frames as u32
         })
@@ -310,8 +348,9 @@ impl ActiveScheduler {
         self.stages
             .iter()
             .enumerate()
-            .filter(move |(_, t)| {
-                t.stage.kind == StageKind::LockLookAt
+            .filter(move |(index, t)| {
+                self.branches.stage_admitted(*index) == Some(true)
+                    && t.stage.kind == StageKind::LockLookAt
                     && t.frame <= frame
                     && frame < t.frame + t.stage.duration_frames as u32
             })
@@ -332,8 +371,9 @@ impl ActiveScheduler {
         self.stages
             .iter()
             .enumerate()
-            .filter(move |(_, t)| {
-                t.stage.kind == StageKind::ActorRotation
+            .filter(move |(index, t)| {
+                self.branches.stage_admitted(*index) == Some(true)
+                    && t.stage.kind == StageKind::ActorRotation
                     && t.frame <= frame
                     && frame < t.frame + t.stage.duration_frames as u32
             })
@@ -355,8 +395,9 @@ impl ActiveScheduler {
     /// handleSetModelVisibilityRoutine: each stage sets one model slot's visibility for the
     /// stage's duration).
     pub fn for_each_visibility_override_at(&self, frame: u32, mut f: impl FnMut(&ModelVisibility)) {
-        for t in &self.stages {
-            if t.stage.kind == StageKind::SetModelVisibility
+        for (index, t) in self.stages.iter().enumerate() {
+            if self.branches.stage_admitted(index) == Some(true)
+                && t.stage.kind == StageKind::SetModelVisibility
                 && t.frame <= frame
                 && frame < t.frame + t.stage.duration_frames as u32
             {
@@ -380,7 +421,14 @@ impl ActiveScheduler {
     /// lock early (the post-finish TTL then counts from the wrong start). Measured over this
     /// entry's flattened stages, so inlined sub-routine calls count toward it.
     pub fn end_frame(&self) -> u32 {
-        Scheduler::end_frame_for(&self.stages)
+        self.stages
+            .iter()
+            .enumerate()
+            .filter(|(index, _)| self.branches.stage_admitted(*index) != Some(false))
+            .map(|(_, stage)| stage.frame + u32::from(stage.stage.duration_frames))
+            .max()
+            .unwrap_or(0)
+            .max(self.branches.last_decision_frame())
     }
 }
 
@@ -541,17 +589,36 @@ pub fn tick_active_schedulers(
     mut writer: MessageWriter<SchedulerStageEvent>,
     mut motion_done: MessageWriter<CutsceneMotionDone>,
     mut commands: Commands,
+    #[cfg(not(target_arch = "wasm32"))] q_children: Query<&Children>,
+    #[cfg(not(target_arch = "wasm32"))] q_render: Query<&crate::ffxi_actor_render::FfxiRenderActor>,
 ) {
     let dt = time.delta_secs();
     for (entity, mut scheds) in &mut q {
+        #[cfg(not(target_arch = "wasm32"))]
+        let context = q_children
+            .get(entity)
+            .ok()
+            .and_then(|children| children.iter().find_map(|child| q_render.get(child).ok()))
+            .map_or_else(ModelRoutineContext::default, |actor| ModelRoutineContext {
+                displayed_mode: actor.inputs.special.sub,
+            });
+        #[cfg(target_arch = "wasm32")]
+        let context = ModelRoutineContext::default();
         for sched in &mut scheds.routines {
             sched.elapsed += dt;
             let frame_now = sched.current_frame();
+            sched.branches.decide_with(frame_now, |test| {
+                context.field(test.field).map(|value| test.matches(value))
+            });
 
             let scheduler_name = sched.name;
             while sched.cursor < sched.stages.len() {
+                if sched.branches.stage_admitted(sched.cursor) == Some(false) {
+                    sched.cursor += 1;
+                    continue;
+                }
                 let next = sched.stages[sched.cursor];
-                if next.frame > frame_now {
+                if sched.branches.stage_admitted(sched.cursor).is_none() || next.frame > frame_now {
                     break;
                 }
                 writer.write(SchedulerStageEvent {
@@ -816,6 +883,72 @@ fn next_random_pick(len: usize) -> usize {
     }
 }
 
+fn selected_stages(s: &Scheduler) -> impl Iterator<Item = &TimedStage> {
+    let mut chosen: HashMap<u16, usize> = HashMap::new();
+    let mut seen_in_group: HashMap<u16, usize> = HashMap::new();
+    for t in &s.stages {
+        if let Some(g) = t.stage.random_group {
+            *seen_in_group.entry(g).or_insert(0) += 1;
+        }
+    }
+    for (&g, &count) in &seen_in_group {
+        chosen.insert(g, next_random_pick(count));
+    }
+    let mut index_in_group: HashMap<u16, usize> = HashMap::new();
+
+    s.stages.iter().filter(move |t| {
+        let Some(group) = t.stage.random_group else {
+            return true;
+        };
+        let index = index_in_group.entry(group).or_insert(0);
+        let selected = chosen.get(&group) == Some(&*index);
+        *index += 1;
+        selected
+    })
+}
+
+fn compile_root(
+    lookup: &RoutineLookup,
+    name: &[u8; 4],
+    motion: MotionStages,
+    branches: &mut Branches,
+    out: &mut Vec<(TimedStage, Vec<Guard>)>,
+) {
+    let Some(root) = lookup.get(name) else {
+        return;
+    };
+    if !root.has_control_flow() {
+        let mut stages = Vec::new();
+        flatten_routine(lookup, name, 0, motion, &mut Vec::new(), &mut stages);
+        out.extend(stages.into_iter().map(|stage| (stage, Vec::new())));
+        return;
+    }
+    for (timed, guards) in branches.parse(selected_stages(root).copied()) {
+        match timed.stage.kind {
+            StageKind::SubRoutine | StageKind::BlockingSubRoutine => {
+                match lookup.get(&timed.stage.id) {
+                    Some(child) if child.has_control_flow() => out.push((timed, guards)),
+                    None if timed.stage.id == DADA_IMPACT_MARKER => out.push((timed, guards)),
+                    _ => {
+                        let mut stages = Vec::new();
+                        flatten_routine(
+                            lookup,
+                            &timed.stage.id,
+                            timed.frame,
+                            motion,
+                            &mut vec![*name],
+                            &mut stages,
+                        );
+                        out.extend(stages.into_iter().map(|stage| (stage, guards.clone())));
+                    }
+                }
+            }
+            StageKind::Motion if motion == MotionStages::Suppress => {}
+            _ => out.push((timed, guards)),
+        }
+    }
+}
+
 fn flatten_routine(
     lookup: &RoutineLookup,
     name: &[u8; 4],
@@ -830,28 +963,8 @@ fn flatten_routine(
     let Some(s) = lookup.get(name) else {
         return;
     };
-    let mut chosen: HashMap<u16, usize> = HashMap::new();
-    let mut seen_in_group: HashMap<u16, usize> = HashMap::new();
-    for t in &s.stages {
-        if let Some(g) = t.stage.random_group {
-            *seen_in_group.entry(g).or_insert(0) += 1;
-        }
-    }
-    for (&g, &count) in &seen_in_group {
-        chosen.insert(g, next_random_pick(count));
-    }
-    let mut index_in_group: HashMap<u16, usize> = HashMap::new();
-
     path.push(*name);
-    for t in &s.stages {
-        if let Some(g) = t.stage.random_group {
-            let i = index_in_group.entry(g).or_insert(0);
-            let is_pick = chosen.get(&g) == Some(&*i);
-            *i += 1;
-            if !is_pick {
-                continue;
-            }
-        }
+    for t in selected_stages(s) {
         let frame = base_frame + t.frame;
         match t.stage.kind {
             StageKind::SubRoutine | StageKind::BlockingSubRoutine => {
@@ -4132,112 +4245,34 @@ pub fn evaluate_switch(
         return Vec::new();
     };
 
-    struct Frame {
-        pass: bool,
-        opened: bool,
-        inner_closed: bool,
-        last_inner: bool,
-        is_test: bool,
-    }
-
-    let mut frames: Vec<Frame> = Vec::new();
-    let mut pending_field: Option<u32> = None;
-    let mut pending_value: Option<Option<u32>> = None;
-    let mut pending_mask = false;
+    let mut branches = Branches::default();
+    let content = branches.parse(sched.stages.iter().copied());
+    branches.decide_all_with(|test| {
+        Some(match ctx.field(test.field) {
+            Some(value) => test.matches(value),
+            None => match unknown_fields {
+                UnknownFieldPolicy::Match => true,
+                UnknownFieldPolicy::Random => {
+                    let want = test
+                        .value
+                        .map(|value| value as usize)
+                        .unwrap_or_else(|| next_random_pick(2));
+                    next_random_pick(4) == want
+                }
+            },
+        })
+    });
     let mut out = Vec::new();
-
-    for t in &sched.stages {
-        match t.stage.raw_type {
-            CONTROL_FLOW_CONDITION => {
-                if let Some(cf) = t.stage.control_flow {
-                    match cf.op {
-                        CF_FIELD_SELECTOR_OP => pending_field = cf.operand,
-                        CF_COMPARE_VALUE_OP => pending_value = Some(cf.operand),
-                        CF_MASK_TEST_OP => pending_mask = true,
-                        _ => {} // terminator word
-                    }
-                }
-            }
-            // BranchTrue: the test just completed - push its frame; its body is this same
-            // frame, opened by the next BlockOpen. The compare value word is optional: crtl's
-            // nested test carries only the field word (a non-zero test on a client register).
-            CONTROL_FLOW_BRANCH_TRUE => {
-                if let Some(field) = pending_field.take() {
-                    let value = pending_value.take().flatten();
-                    let mask = std::mem::take(&mut pending_mask);
-                    let matched = match (ctx.field(field), value) {
-                        (Some(x), Some(want)) if mask => x & want != 0,
-                        (Some(x), Some(want)) => x == want,
-                        (Some(x), None) => x != 0,
-                        (None, _) => match unknown_fields {
-                            UnknownFieldPolicy::Match => true,
-                            UnknownFieldPolicy::Random => {
-                                let want = value
-                                    .map(|v| v as usize)
-                                    .unwrap_or_else(|| next_random_pick(2));
-                                next_random_pick(4) == want
-                            }
-                        },
-                    };
-                    frames.push(Frame {
-                        pass: matched,
-                        opened: false,
-                        inner_closed: false,
-                        last_inner: false,
-                        is_test: true,
-                    });
-                }
-            }
-            // BlockOpen: the just-pushed test's own body, that test's ELSE after an inner
-            // close (inverted result), or a plain wrapper block.
-            CONTROL_FLOW_BLOCK_OPEN => {
-                let new_frame_pass = match frames.last_mut() {
-                    Some(f) if !f.opened => {
-                        f.opened = true;
-                        None
-                    }
-                    Some(f) if f.inner_closed => Some(!f.last_inner),
-                    _ => Some(true),
-                };
-                if let Some(pass) = new_frame_pass {
-                    frames.push(Frame {
-                        pass,
-                        opened: true,
-                        inner_closed: false,
-                        last_inner: false,
-                        is_test: false,
-                    });
-                }
-            }
-            // BlockClose: pop one frame; closing a test flags its parent for ELSE. The
-            // compiled switch over-closes, so popping an empty stack no-ops.
-            CONTROL_FLOW_BLOCK_CLOSE => {
-                if let Some(popped) = frames.pop() {
-                    if popped.is_test {
-                        if let Some(top) = frames.last_mut() {
-                            top.inner_closed = true;
-                            top.last_inner = popped.pass;
-                        }
-                    }
-                }
-            }
-            // BranchFalse (EndMark): no pop - the structural marker between an inner close and its ELSE.
-            CONTROL_FLOW_BRANCH_FALSE => {}
-            _ => {}
-        }
-
-        // Content stage inside an all-passing frame chain: collect the sub-routine it calls.
-        let is_control_flow = is_control_flow_opcode(t.stage.raw_type);
-        if !is_control_flow
-            && frames.iter().all(|f| f.pass)
+    for (timed, guards) in content {
+        if branches.admitted(&guards) == Some(true)
             && matches!(
-                t.stage.kind,
+                timed.stage.kind,
                 StageKind::SubRoutine
                     | StageKind::BlockingSubRoutine
                     | StageKind::SubRoutineOnTarget
             )
         {
-            out.push(t.stage.id);
+            out.push(timed.stage.id);
         }
     }
     out
@@ -5350,7 +5385,7 @@ impl Plugin for SchedulerRuntimePlugin {
                     // Chained after the inserter half so every stage is consumed the same
                     // frame it is written. StopRoutine removal runs right after the tick that
                     // emits its StopRoutine stage (ffxi-dat/src/scheduler.rs StageKind).
-                    tick_active_schedulers,
+                    tick_active_schedulers.after(crate::ffxi_actor_render::tick_live_ffxi_actors),
                     dispatch_stop_routine_stages,
                     crate::particle_sim::spawn_actor_auto_run_particles,
                     crate::particle_sim::spawn_particle_generators,
@@ -10688,5 +10723,161 @@ mod tests {
             "the named generator's field is force-expired; another generator's survives"
         );
         assert_eq!(fields[0].owned_by.map(|h| h.owner), Some(other_actor));
+    }
+    fn model_branch_root(field: u32, at: u32, yes: [u8; 4], no: [u8; 4]) -> Scheduler {
+        let mut stages = vec![cf_stage(at, CONTROL_FLOW_BLOCK_OPEN, None, None)];
+        let mut case = switch_case(field, 0, EQUALITY_TERMINATOR, yes);
+        for stage in &mut case {
+            stage.frame = at;
+        }
+        stages.extend(case);
+        stages.extend([
+            cf_stage(at, CONTROL_FLOW_BLOCK_OPEN, None, None),
+            stage(at, StageKind::SubRoutine, 3, no),
+            cf_stage(at, CONTROL_FLOW_BLOCK_CLOSE, None, None),
+            cf_stage(at, CONTROL_FLOW_BLOCK_CLOSE, None, None),
+        ]);
+        make_scheduler(*b"root", stages)
+    }
+
+    fn decide_model(routine: &mut ActiveScheduler, frame: u32, mode: u8) {
+        let context = ModelRoutineContext {
+            displayed_mode: mode,
+        };
+        routine.branches.decide_with(frame, |test| {
+            context.field(test.field).map(|value| test.matches(value))
+        });
+    }
+
+    fn admitted_ids(routine: &ActiveScheduler) -> Vec<[u8; 4]> {
+        routine
+            .stages
+            .iter()
+            .enumerate()
+            .filter(|(index, _)| routine.branches.stage_admitted(*index) == Some(true))
+            .map(|(_, stage)| stage.stage.id)
+            .collect()
+    }
+
+    #[test]
+    fn model_root_decides_at_its_frame_and_preserves_delayed_child_admission() {
+        let root = model_branch_root(0x3a, 7, *b"yes0", *b"no00");
+        let schedulers = [
+            root,
+            make_scheduler(
+                *b"yes0",
+                vec![
+                    stage(0, StageKind::Motion, 5, *b"ded?"),
+                    stage(104, StageKind::Motion, 5, *b"cor?"),
+                ],
+            ),
+            make_scheduler(*b"no00", vec![stage(0, StageKind::Motion, 5, *b"old?")]),
+        ];
+        let lookup = RoutineLookup::new().with_dat(&schedulers);
+        let mut routine = ActiveScheduler::from_routine(&lookup, b"root").unwrap();
+        decide_model(&mut routine, 6, 0);
+        assert!(admitted_ids(&routine).is_empty());
+        decide_model(&mut routine, 7, 8);
+        assert_eq!(admitted_ids(&routine), vec![*b"ded?", *b"cor?"]);
+        assert_eq!(
+            routine
+                .stages
+                .iter()
+                .find(|s| s.stage.id == *b"cor?")
+                .unwrap()
+                .frame,
+            111
+        );
+        decide_model(&mut routine, 111, 1);
+        assert_eq!(admitted_ids(&routine), vec![*b"ded?", *b"cor?"]);
+        let mut replay = ActiveScheduler::from_routine(&lookup, b"root").unwrap();
+        decide_model(&mut replay, 7, 1);
+        assert_eq!(admitted_ids(&replay), vec![*b"old?"]);
+        assert_eq!(replay.end_frame(), 7);
+    }
+
+    #[test]
+    fn model_root_unknown_or_unsupported_conditions_reject_both_arms() {
+        for (field, operator) in [(0xffff, EQUALITY_TERMINATOR), (0x3a, 0xdead)] {
+            let mut root = model_branch_root(field, 0, *b"yes0", *b"no00");
+            root.stages
+                .iter_mut()
+                .find(|s| {
+                    s.stage
+                        .control_flow
+                        .is_some_and(|arg| arg.op == EQUALITY_TERMINATOR)
+                })
+                .unwrap()
+                .stage
+                .control_flow
+                .as_mut()
+                .unwrap()
+                .op = operator;
+            let mut routine = ActiveScheduler::from_scheduler(&root);
+            decide_model(&mut routine, 0, 0);
+            assert!(admitted_ids(&routine).is_empty());
+            assert!(!routine.branches.pending());
+        }
+    }
+
+    #[test]
+    fn model_root_intervals_and_merged_roots_share_branch_admission() {
+        let root = model_branch_root(0x3a, 0, *b"yes0", *b"no00");
+        let mut lock = stage(0, StageKind::AnimationLock, 0x2d, *b"lock");
+        lock.stage.duration_frames = 20;
+        let mut movement = lock;
+        movement.stage.kind = StageKind::MovementLock;
+        let schedulers = [
+            root,
+            make_scheduler(*b"yes0", vec![lock, movement]),
+            make_scheduler(*b"no00", vec![stage(0, StageKind::Motion, 5, *b"cor?")]),
+        ];
+        let lookup = RoutineLookup::new().with_dat(&schedulers);
+        for mode in [0, 1] {
+            let mut routine =
+                ActiveScheduler::effects_only_merged(&lookup, &[*b"root", *b"root"]).unwrap();
+            assert!(!routine.locks_at(0));
+            decide_model(&mut routine, 0, mode);
+            assert_eq!(routine.locks_at(0), mode == 0);
+            assert_eq!(routine.movement_locks_at(19), mode == 0);
+            assert!(!routine.locks_at(20));
+            assert_eq!(admitted_ids(&routine).len(), if mode == 0 { 4 } else { 0 });
+        }
+    }
+    #[test]
+    fn model_root_dispatches_once_per_instance_and_cleans_up_rejected_future_stages() {
+        let root = model_branch_root(0x3a, 7, *b"yes0", *b"no00");
+        let mut app = App::new();
+        app.add_message::<SchedulerStageEvent>()
+            .add_message::<CutsceneMotionDone>()
+            .init_resource::<Time>()
+            .init_resource::<CapturedStages>()
+            .add_systems(Update, (tick_active_schedulers, capture_stages).chain());
+        let active = ActiveScheduler::from_scheduler(&root);
+        let entity = app
+            .world_mut()
+            .spawn(ActiveSchedulers::many(vec![active.clone(), active]))
+            .id();
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(std::time::Duration::from_secs_f32(6.0 / ROUTINE_FPS));
+        app.update();
+        assert!(app.world().resource::<CapturedStages>().0.is_empty());
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(std::time::Duration::from_secs_f32(2.0 / ROUTINE_FPS));
+        app.update();
+        app.update();
+        let events = &app.world().resource::<CapturedStages>().0;
+        assert_eq!(events.len(), 2);
+        assert!(events.iter().all(|event| event.stage.stage.id == *b"yes0"));
+        assert_ne!(events[0].identity, events[1].identity);
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(std::time::Duration::from_secs_f32(
+                POST_FINISH_TTL_SECS + 1.0,
+            ));
+        app.update();
+        assert!(!app.world().entity(entity).contains::<ActiveSchedulers>());
     }
 }
