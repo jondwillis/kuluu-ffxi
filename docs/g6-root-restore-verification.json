@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-6asw.1.1",
+  "parent": "kuluu-next-6asw.1",
+  "scope": "Harness-only root restoration correction and a bounded historical G6 evidence audit. No live account data was changed.",
+  "finding": "The prior corrective helper used a duplicate-key upsert for chars. Current MariaDB runs its BEFORE INSERT creation trigger before resolving the duplicate parent key.",
+  "authoritative_schema": {
+    "server_version": "12.3.3-MariaDB-ubu2404",
+    "image": "sha256:99c125f103f5d081ebbc9ffe064e63daf7f688ac33a5f7f29af2d7260a96debf",
+    "root_triggers": [
+      "BEFORE INSERT creates dependent defaults.",
+      "BEFORE DELETE removes character children and untracked data, resets character IP references and outgoing delivery flags."
+    ],
+    "foreign_keys": "Both inviter and invitee references in char_world_passes cascade on character deletion.",
+    "scope": "Current deployed schema. Historical trigger identity at G6 execution is not independently reconstructed."
+  },
+  "correction": {
+    "helper": "scripts/fixture_restore_sql.py::character_update_from_dump",
+    "behavior": "Parse exactly one column-listed captured chars row and generate one identity-scoped UPDATE. Exclude character and account keys from assignments.",
+    "literals": "Keep numeric, NULL and hexadecimal values. Convert captured UTF-8 strings into explicit UTF-8 expressions with hexadecimal bytes.",
+    "rejections": "Reject extra rows, duplicate columns, scope mismatches, invalid identifiers, expressions, malformed quoting and unsupported escapes.",
+    "caller_contract": "The caller owns offline checks, row locks, schema and trigger audits, transaction cleanup and exact readback. Missing rows are never recreated.",
+    "archive": "The historical G6 entry remains disabled before any subprocess or SQL call. Original and prior-correction source bytes remain separately preserved.",
+    "snapshot_order": "All after-images are captured before the first restore operation.",
+    "live_execution": "The corrected restore was executed only in an isolated disposable database."
+  },
+  "validation": {
+    "python_safety_checks": 17,
+    "isolated_schema_tables": 31,
+    "original_root_columns": 45,
+    "isolated_checks": [
+      "Legacy upsert invoked deployed BEFORE INSERT creation trigger and failed on existing child primary key; all fixture rows remained unchanged.",
+      "UPDATE-only SQL restored every captured parent field, including blobs, floats and timestamps, under different session quoting and connection charset.",
+      "Full31-table dump, synthetic untracked markers and the separate character remained byte-identical.",
+      "DELETE negative control reproduced deployed trigger effects and world-pass FK cascade; rollback restored the complete fixture.",
+      "UPDATE cannot recreate a missing parent; rollback and exact readback retained all fixture rows.",
+      "UTF-8 string expressions transcode correctly into a different column character set."
+    ],
+    "full_fixture_before_sha256": "ddb42ab08f675df6824f664ddf7bcf9f37e361dd781523342a14f9bd5493c4a2",
+    "full_fixture_restored_sha256": "ddb42ab08f675df6824f664ddf7bcf9f37e361dd781523342a14f9bd5493c4a2",
+    "isolation": "Existing image, no network, no published ports, temporary database storage and a uniquely owned container.",
+    "cleanup": "Owned container stopped, removed and confirmed absent. Initial failed fixture containers are also absent.",
+    "archive_entry_subprocess_calls": 0,
+    "archive_root_sql_matches_tested_sql": true,
+    "ci": "Pure SQL safety tests are included in the format job. YAML parses locally; no GitHub run or remote publication is claimed."
+  },
+  "historical_audit": {
+    "original_snapshot_files_verified": 26,
+    "recorded_historical_recheck": "The existing recheck reports equality for26 tracked tables after the original restore. It does not prove untracked-row preservation.",
+    "current_offline_comparison": {
+      "equal_tables": 20,
+      "total_tables": 26,
+      "different_tables": [
+        "chars",
+        "char_equip",
+        "char_flags",
+        "char_look",
+        "char_recast",
+        "char_stats"
+      ],
+      "account_sessions_before": 0,
+      "account_sessions_after": 0,
+      "action": "No restoration. Later legitimate trials may explain current differences."
+    },
+    "current_untracked_rows": "Relevant blacklist, auction, owned or sent delivery, character IP, account IP and world-pass counts are zero. Present emptiness does not prove earlier emptiness.",
+    "current_binary_logging": false,
+    "artifact_search": {
+      "candidate_files": 739,
+      "structured_five_target_snapshots": 378,
+      "dated_seals_verified": 173,
+      "earliest_embedded_capture": "2026-11-05T21:22:24.511944+00:00",
+      "g6_recorded_action_window": [
+        "2026-11-05T20:05:55.053151+00:00",
+        "2026-11-05T20:15:00.931406+00:00"
+      ],
+      "undated_snapshots": 205,
+      "conclusion": "No exact pre-G6 recoverable record was identified. Undated snapshots and later empty rows do not establish the missing prior state.",
+      "limits": "This was a bounded project-artifact search, not proof that no external backup or archived log exists."
+    },
+    "parent_status": "Historical recovery acceptance remains open. No missing values were invented and no old baseline was applied to current account data."
+  },
+  "source_identities": {
+    "scripts/fixture_restore_sql.py": "95ec26bc11d7243eed721115588948a2adb46f41b28eb8d4ad9d131cfd171f99",
+    "scripts/test_fixture_restore_sql.py": "84fadd2b3b616a0c4554a11b9465623119e2864d70184bb3145cfc188ca2c8ef",
+    "artifacts/gameplay-breadth-20261105/G6-reference/run.py": "94378f65b8761f3f152eba42c8f5f0506654b8116a0a43fa372c85cf2152cdbc",
+    "artifacts/gameplay-breadth-20261105/G6-reference/run-executed.py": "fe0c48b4c20c1328ec8f6bd83dd52239258d8204bfbff3284eca94e2b00d0893",
+    "artifacts/gameplay-breadth-20261105/G6-reference/run-upsert-correction.py": "c9a76974c8d709413a3ba22c6573e22ebdb367b8fad8184cdbbeed226ca607e2",
+    "artifacts/gameplay-breadth-20261105/G6-reference/snapshot-manifest.json": "25f0ac6eaa1fee6bdd7e3a41b4ab085101972fb5ab4440d3f710b0cd2a02eb7b",
+    "artifacts/gameplay-breadth-20261105/G6-reference/restoration-correction.json": "73aab398b4da723916a72b711e223b8b2ed00ea73a77f9c73dd2749460024a49",
+    "artifacts/gameplay-breadth-20261105/G6-reference/tracked-restoration-recheck.json": "7d1e44a5d7d1dee8479eea026116ca69936e9e3f6f96fd5a162bda1b7ee78f85"
+  },
+  "artifacts": {
+    "root": "/Users/jon/src/kuluu/artifacts/g6-restore-audit-20261108",
+    "hashes": {
+      "read-schema.sql": "bd5bdfe57a81ed5b9231adbd74f59228609985351f049bfac65d9d924285298b",
+      "schema.tsv": "8de0c953157cf6d2902a40f8187cdca8b81ba0e2ad64d3da665dfa10f0892272",
+      "deployed-schema.sql": "9d9874aaaa5059663916f9811c9873911a487a9c6758f1241ce2364419025ead",
+      "deployed-triggers.json": "191c20d0af12ed07391a01d27667bff05e130c5f7e9d02650bcb0ab2fe31516a",
+      "deployed-identity.json": "84150c7e287573d84f36a48c897350ac021ce28304501dccd9c815084cd47952",
+      "fixture-report.json": "530b48e9f9cdda9f3d50ed701498d80f39f6d1e2a6c7bfef3de316217eedf3df",
+      "archive-verification.json": "c8fcfe266925e9ea9da17a071b6ddf64106df3de0b81d13dcbf8841bf1a683e6",
+      "current-tracked-comparison.json": "5a14d621aefdccb29e5f67970be7700ce9780d3ed10bb2b9cf8a26387fd1c8e8",
+      "structured-snapshot-inventory.json": "3af90dedea919d1986c1b694a9167b7804c98156a3d1d61bf608726fdb0f9084",
+      "unit-tests.log": "6f621301abc7e4b8a4b377ee8951ced48d407c9d2ded228287e307cabb3288df",
+      "isolated_fixture.py": "b61a28124b902503d8562ad013df85ae847251345c89571138f6840e9eb09325",
+      "verify_archive.py": "f5a86eda0e02254e83aa184cd6c61965e13fef30ac59a27541345530d9393236"
+    }
+  },
+  "primary_sql_documentation": {
+    "title": "MariaDB Trigger Overview",
+    "url": "https://mariadb.com/docs/server/server-usage/triggers-events/triggers/trigger-overview",
+    "relevance": "Duplicate-key UPDATE follows BEFORE INSERT, BEFORE UPDATE and AFTER UPDATE trigger processing."
+  },
+  "game_behavior": "No client behavior, reference binary, game asset, UI profile or application identity changed."
+}
