@@ -6743,3 +6743,105 @@ async fn first_admission_receipt_publishes_once_without_entity_changes() {
         assert!(changes_rx.try_recv().is_err());
     }
 }
+
+#[test]
+fn received_preparation_value_survives_publication_and_truncation_without_using_animation() {
+    for value in [0_u32, 1, 144, 65537, 131071] {
+        let mut w = BattleBitWriter::new(8);
+        for (number, bits) in [
+            (3_u64, 32),
+            (1, 6),
+            (1, 4),
+            (8, 4),
+            (u64::from(u32::from_le_bytes(*b"cawh")), 32),
+            (0, 32),
+            (3, 32),
+            (1, 4),
+            (0, 3),
+            (0, 2),
+            (987, 12),
+            (0, 5),
+            (0, 2),
+            (0, 3),
+            (u64::from(value), 17),
+        ] {
+            w.write(number, bits);
+        }
+        let body = w.into_bytes();
+        let header = decode_battle2_header(&body).unwrap();
+        assert_eq!(header.animation, Some(987));
+        assert_eq!(header.first_value, Some(value));
+        let events = sub_packet_events(ffxi_proto::map::s2c::BATTLE2, &body);
+        let receipt = events
+            .into_iter()
+            .find(|event| matches!(event, AgentEvent::ActionStarted { .. }))
+            .unwrap();
+        let wire = crate::wire_translate::event_to_viewer_event(receipt).unwrap();
+        assert!(
+            matches!(wire, kuluu_snapshot::ViewerEvent::ActionStarted { first_value: Some(received), animation: Some(987), .. } if received == value)
+        );
+        let encoded = serde_json::to_value(&wire).unwrap();
+        let decoded: kuluu_snapshot::ViewerEvent = serde_json::from_value(encoded.clone()).unwrap();
+        assert!(
+            matches!(decoded, kuluu_snapshot::ViewerEvent::ActionStarted { first_value: Some(received), .. } if received == value)
+        );
+        let mut legacy = encoded;
+        legacy
+            .as_object_mut()
+            .unwrap()
+            .get_mut("ActionStarted")
+            .unwrap()
+            .as_object_mut()
+            .unwrap()
+            .remove("first_value");
+        let decoded: kuluu_snapshot::ViewerEvent = serde_json::from_value(legacy).unwrap();
+        assert!(matches!(
+            decoded,
+            kuluu_snapshot::ViewerEvent::ActionStarted {
+                first_value: None,
+                ..
+            }
+        ));
+        for length in 0..body.len() {
+            assert!(decode_battle2_header(&body[..length])
+                .is_none_or(|header| header.first_value.is_none()));
+        }
+        let prefix = decode_battle2_header(&body[..body.len() - 1]).unwrap();
+        assert_eq!(prefix.animation, Some(987));
+        assert!(prefix.first_outcome.is_some());
+    }
+}
+
+#[test]
+fn battle_bit_reader_accepts_exact_spans_and_matches_independent_bitwise_oracle() {
+    let bytes = [0x81_u8, 0x7e, 0xa5, 0x03, 0xfc, 0x49, 0x92, 0x6d];
+    for start in 0..8 {
+        for bits in 0..=32 {
+            for length in 0..=bytes.len() {
+                let expected = if bits == 0 || start + bits <= length * 8 {
+                    Some((0..bits).fold(0_u64, |value, bit| {
+                        value
+                            | (u64::from((bytes[(start + bit) / 8] >> ((start + bit) % 8)) & 1)
+                                << bit)
+                    }))
+                } else {
+                    None
+                };
+                let mut reader = BattleBitReader::new(&bytes[..length], start);
+                assert_eq!(
+                    reader.read(bits as u32),
+                    expected,
+                    "start={start} bits={bits} length={length}"
+                );
+                assert_eq!(
+                    reader.pos,
+                    if expected.is_some() {
+                        start + bits
+                    } else {
+                        start
+                    }
+                );
+            }
+        }
+    }
+}

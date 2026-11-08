@@ -117,6 +117,8 @@ pub struct SpellStatic {
     pub primary_icon_selector: u16,
     /// Full literal word, including the 65535 fallback marker.
     pub alternate_icon_selector: u16,
+    /// Literal preparation scalar, separate from the enhanced duration conversion.
+    pub preparation_scalar: u8,
     pub cast_time_ms: u32,
     pub recast_ms: u32,
 }
@@ -232,6 +234,7 @@ pub fn parse_spell_table(dat_bytes: &[u8]) -> Result<BTreeMap<u16, SpellStatic>,
                     block[OFF_ALTERNATE_ICON_SELECTOR],
                     block[OFF_ALTERNATE_ICON_SELECTOR + 1],
                 ]),
+                preparation_scalar: block[OFF_CAST_TIME],
                 cast_time_ms,
                 recast_ms,
             },
@@ -366,6 +369,23 @@ mod tests {
         out.extend_from_slice(body);
         out.extend(std::iter::repeat_n(0u8, padded_total - total));
         out
+    }
+
+    #[test]
+    fn preparation_scalar_preserves_every_literal_byte_without_changing_duration_conversion() {
+        for scalar in 0..=u8::MAX {
+            let data = synth_spell_list(&[
+                encode_spell(0, 0, 0, 0),
+                encode_spell(1, 1, scalar, 8),
+                encode_spell(2, 1, 8, 8),
+                encode_spell(3, 1, 2, 8),
+            ]);
+            let table = parse_spell_table(&data).unwrap();
+            assert_eq!(table[&1].preparation_scalar, scalar);
+            assert_eq!(table[&1].cast_time_ms, u32::from(scalar) * CAST_UNIT_MS);
+            assert_eq!(table[&2].preparation_scalar, 8);
+            assert_eq!(table[&3].preparation_scalar, 2);
+        }
     }
 
     fn encode_spell(position: u16, magic_type: u8, cast: u8, recast: u8) -> Vec<u8> {

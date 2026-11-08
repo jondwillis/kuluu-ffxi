@@ -1934,6 +1934,7 @@ mod tests {
             sort_rank: 0,
             primary_icon_selector: 0,
             alternate_icon_selector: 65535,
+            preparation_scalar: 0,
             cast_time_ms: 0,
             recast_ms: 0,
         }

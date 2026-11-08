@@ -133,7 +133,8 @@ pub use self_chat::*;
 // v60: Coherent CLISTATUS jobs, complete ability-cache readiness, and subtype-five words.
 // v61: Optional origin-tagged current self chat getter sources.
 // v62: Chat item metadata distinguishes unknown, initialized, cleared and received bytes.
-pub const PROTOCOL_VERSION: u32 = 62;
+// v64: Optional complete first-result action values.
+pub const PROTOCOL_VERSION: u32 = 64;
 
 /// Longest countdown `SceneSnapshot::status_icon_expiries` can carry. The
 /// producer rejects anything beyond it as a corrupt 0x063 timestamp, and the HUD
@@ -2206,6 +2207,9 @@ pub enum ViewerEvent {
         /// read for every category; absent when the body carries no result block. `info` is
         /// only meaningful for a basic attack (vendor/server/src/map/enums/action/info.h).
         outcome: Option<(u8, u8, u8)>,
+        /// Complete received first-result value; zero is present and absence is unknown.
+        #[serde(default)]
+        first_value: Option<u32>,
     },
 
     /// Every target of one 0x028 whose result landed with a knockback level:
@@ -2843,7 +2847,7 @@ mod tests {
 
     #[test]
     fn current_protocol_preserves_transport_and_voyage_fields() {
-        const VERSION: u32 = 62;
+        const VERSION: u32 = 64;
         const STAMP: u32 = 0x1200_3400;
         assert_eq!(PROTOCOL_VERSION, VERSION);
         let mut snapshot = sample_snapshot();
@@ -3751,4 +3755,30 @@ pub struct Voyage {
     pub duration: u16,
     pub reverse: bool,
     pub route: u8,
+}
+
+#[cfg(test)]
+mod preparation_receipt_tests {
+    use super::*;
+
+    #[test]
+    fn complete_action_values_roundtrip_in_the_current_binary_wire_format() {
+        for value in [None, Some(0_u32), Some(1), Some(131071)] {
+            let event = ViewerEvent::ActionStarted {
+                actor_id: 3,
+                action_id: u32::from_le_bytes(*b"cawh"),
+                action_kind: 8,
+                target_id: Some(3),
+                result: None,
+                animation: Some(987),
+                outcome: None,
+                first_value: value,
+            };
+            let encoded = postcard::to_allocvec(&event).unwrap();
+            let decoded: ViewerEvent = postcard::from_bytes(&encoded).unwrap();
+            assert!(
+                matches!(decoded, ViewerEvent::ActionStarted { first_value, animation: Some(987), .. } if first_value == value)
+            );
+        }
+    }
 }

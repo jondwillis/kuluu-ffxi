@@ -327,6 +327,7 @@ pub(super) fn synthetic_metadata(recast_ms: u32) -> SpellMetadata {
         sort_rank: 0,
         primary_icon_selector: 0,
         alternate_icon_selector: 0,
+        preparation_scalar: 8,
         cast_time_ms: 2000,
         recast_ms,
     };

@@ -12299,6 +12299,7 @@ mod pose_resolution_tests {
             result: None,
             animation,
             outcome: None,
+            first_value: None,
         };
 
         // The aim start arms the looping pose.
@@ -12377,6 +12378,7 @@ mod pose_resolution_tests {
             result: None,
             animation: None,
             outcome: None,
+            first_value: None,
         };
 
         world
@@ -12449,6 +12451,7 @@ mod pose_resolution_tests {
                     result: None,
                     animation: Some(ffxi_proto::melee::AttackAnimation::RightAttack.to_wire()),
                     outcome: None,
+                    first_value: None,
                 },
             );
             world
@@ -12557,6 +12560,7 @@ mod pose_resolution_tests {
                     result: None,
                     animation: Some(ffxi_proto::melee::AttackAnimation::RightAttack.to_wire()),
                     outcome: None,
+                    first_value: None,
                 },
             );
             world

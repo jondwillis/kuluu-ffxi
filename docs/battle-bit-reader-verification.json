@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-wuxq",
+  "scope": "Native BattleBitReader exact-span correction. No live malformed-packet or whole-client fidelity claim.",
+  "reproduction": "A complete25-byte synthetic action body contains the terminal17-bit value. The old reader incorrectly requires a fourth fetch byte.",
+  "before": {
+    "path": "artifacts/preparation-receipts-20261108/session-targeted.log",
+    "sha256": "ebcccb1e32c7dab1630201f7d734b5acb24927ebd21b9b22dfe37212175a82a9"
+  },
+  "before_result": "Present zero is returned as missing because fetch padding is absent.",
+  "implementation": "Read only the bytes covering the requested bits, preserve bit order and advance only on successful reads. Zero-width reads return zero.",
+  "acceptance": {
+    "oracle": "Independent bitwise oracle covers widths0through32, all8bit alignments and all tail lengths0through8. Missing bits preserve the cursor.",
+    "publication": "Received values0,1,144,65537and131071 survive decoder, event translation and JSON roundtrip. Missing legacy JSON values stay unknown.",
+    "wire": "Current postcard event roundtrips preserve absent, zero and complete values independently of animation.",
+    "session_suite": "761passed,2ignored in the final default suite.",
+    "strict_clippy": "Passed for affected libraries with warnings denied."
+  },
+  "full_verification": {
+    "path": "docs/preparation-receipts-verification.json",
+    "sha256": "1a7576e8fd9a54ce98bfeb7f47c161ba28b79ee6f3eb0ade0d676f4bc005c902"
+  },
+  "remaining": "Separate October install-profile failures and pending live preparation acceptance remain open."
+}

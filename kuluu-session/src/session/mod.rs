@@ -1661,6 +1661,7 @@ fn handle_sub_packet(
                     target_id: h.primary_target_id,
                     result: h.first_result,
                     animation: h.animation,
+                    first_value: h.first_value,
                     outcome: h.first_outcome,
                 });
                 spell_recasts.finish(
@@ -6188,33 +6189,20 @@ impl<'a> BattleBitReader<'a> {
 
     fn read(&mut self, bits: u32) -> Option<u64> {
         debug_assert!(bits <= 32);
+        if bits == 0 {
+            return Some(0);
+        }
         let byte_offset = self.pos / 8;
         let bit_in_byte = self.pos % 8;
         let total_bits = bits as usize + bit_in_byte;
-        let value: u64 = if total_bits <= 8 {
-            *self.data.get(byte_offset)? as u64
-        } else if total_bits <= 16 {
-            if byte_offset + 2 > self.data.len() {
-                return None;
-            }
-            u16::from_le_bytes(self.data[byte_offset..byte_offset + 2].try_into().ok()?) as u64
-        } else if total_bits <= 32 {
-            if byte_offset + 4 > self.data.len() {
-                return None;
-            }
-            u32::from_le_bytes(self.data[byte_offset..byte_offset + 4].try_into().ok()?) as u64
-        } else {
-            // A read starting mid-byte spans at most five bytes (32 bits at bit 7), so bound
-            // on that span: exact-length packets end right after the last result block, and
-            // a wider fetch would reject reads that fit.
-            let span = total_bits.div_ceil(8);
-            if byte_offset + span > self.data.len() {
-                return None;
-            }
-            let mut buf = [0u8; 8];
-            buf[..span].copy_from_slice(&self.data[byte_offset..byte_offset + span]);
-            u64::from_le_bytes(buf)
-        };
+        // Bound reads to covered bytes so complete terminal fields do not require packet padding.
+        let span = total_bits.div_ceil(8);
+        if byte_offset.checked_add(span)? > self.data.len() {
+            return None;
+        }
+        let mut bytes = [0u8; 8];
+        bytes[..span].copy_from_slice(&self.data[byte_offset..byte_offset + span]);
+        let value = u64::from_le_bytes(bytes);
         let mask = if bits == 64 {
             u64::MAX
         } else {
@@ -6238,6 +6226,8 @@ pub struct Battle2Header {
     pub action_id: u32,
     pub action_kind: u8,
     pub primary_target_id: Option<u32>,
+    /// Complete first-result value; absence preserves missing or truncated input.
+    pub first_value: Option<u32>,
 
     // 0x028_battle2.cpp GP_SERV_COMMAND_BATTLE2::pack — the first result block's resolution(3), kind(2, skipped), and
     // animation(12). Decoded only for `CATEGORY_BASIC_ATTACK`: there `animation` is the swing
@@ -6331,6 +6321,7 @@ pub fn decode_battle2_header(data: &[u8]) -> Option<Battle2Header> {
                 ffxi_proto::melee::ResultOutcome::from_wire(info, hit_distortion, knockback);
             Some((resolution, animation, outcome))
         });
+    let first_value = first.and_then(|_| br.read(17)).map(|value| value as u32);
     let first_result = first
         .filter(|_| action_kind == ffxi_proto::melee::CATEGORY_BASIC_ATTACK)
         .and_then(|(resolution, animation, outcome)| {
@@ -6349,6 +6340,7 @@ pub fn decode_battle2_header(data: &[u8]) -> Option<Battle2Header> {
         action_kind,
         primary_target_id,
         first_result,
+        first_value,
         animation: first.map(|(_, animation, _)| animation),
         first_outcome: first.map(|(_, _, outcome)| outcome),
     })

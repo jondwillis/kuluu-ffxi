@@ -1,0 +1,227 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-7m8.9.18.10",
+  "status": "Implementation delivered; live admission, shared clock, profile selection and paired gameplay acceptance remain open.",
+  "source_base": "f8669b3",
+  "source_sha256": {
+    "ffxi-dat/src/spell_info.rs": "d30c2fa334eaeccba173a497f230a69774a0f88c70c7c29ae0e0412b792241eb",
+    "kuluu-render/src/ffxi_actor_render.rs": "a2c20cf38e953245f93647c984105973dc713585e7e5cf74cce4d07ca794fc7a",
+    "kuluu-render/src/hud/casting_time.rs": "01fe4f0557439ab4c8789adbbbd69198532dbe45833fd5873e2b16dd7beadb53",
+    "kuluu-render/src/hud/mod.rs": "1cec3ae9481705dcf41c27db8998ab884573295f99c0348a26b91b87962df006",
+    "kuluu-render/src/scheduler_runtime.rs": "82988bdfda1d9fbeedb559b9b8b30f133bb2a6620d5312ba0933b8358fc5bbd2",
+    "kuluu-render/tests/rabbit_tester.rs": "81c70a981dd5d53c485d9f20df0a86c1194a7e9aa52e9dd66c3386204e90d02d",
+    "kuluu-session/src/session/mod.rs": "44f0f08178e198f6439db9df6d7012d3accc586bcd5b175487a7b5940bbdb434",
+    "kuluu-session/src/session/spell_recasts.rs": "20986ccfd04efa0e2a3c687e5aaf454ca9ab383553554563c06311754ba6140f",
+    "kuluu-session/src/session/tests.rs": "1e0518dfdd9ac0dd50c9283c5b6383b870f6988d5b18d0a2b4ac24675e9175b6",
+    "kuluu-session/src/state.rs": "d520de5917a13d5e3965df2f8b2afc6cf7e6c0c0f2c26a97cbdf62287fb4b9ed",
+    "kuluu-session/src/wire_translate.rs": "6aed2287ead4506d47685e6892bc25c07523f395271f2f9a5d9a3cf4fd85f98d",
+    "kuluu-snapshot/src/lib.rs": "dcf0522d073542808b6695a400c7019c7c349c1f9b6f3f74c15f388dcefb7b4d",
+    "kuluu/src/view_native/text_input/catalogue_menu.rs": "646630826ab40bfbd63059ff1e2f5a703aa1d1a3f059ecad0349f579d2ed27f4",
+    "kuluu-render/src/hud/preparation_lifecycle.rs": "658adf1eefcf3bd15ce4ca6bd000c7c5d5d4a027fcf7e55ec158a5feef7398ce",
+    "kuluu-render/src/hud/preparation_lifecycle/tests.rs": "efe4664b0c1cb056157592744ebe7887a93f796681eab4c1a1eb1f0d4ac9955a"
+  },
+  "implementation": [
+    "Preserve the complete first result value through transport decoding, AgentEvent publication and ViewerEvent serialization. Missing data stays distinct from zero.",
+    "Expose the literal preparation scalar in SpellStatic. Reuse the qualified OriginalSpellCatalog metadata and compute positive budgets as20times that scalar.",
+    "PreparationLifecyclePlugin is an independently selectable CastingTimePlugins constituent. It publishes inputs before gauge application and exposes a receipt-before-clock system set.",
+    "An explicit provider supplies scoped, event-indexed admission witnesses. Each receipt retains its own admitted target and complete status facts.",
+    "The admitted local category8 ca-prefix branch starts preparation. Chainspell48 suppresses initialization; non-ca requests removal of the current shared pane.",
+    "Unknown admission, missing providers, source changes and detected EventLog gaps clear only owned projection. Known rejection leaves existing preparation unchanged.",
+    "No commands, elapsed timer, optimistic request state or latest-snapshot admission inference are used. Default gameplay installation remains disabled."
+  ],
+  "specifications": [
+    {
+      "path": "docs/spell-preparation-lifecycle-observations.json",
+      "sha256": "65fea69db5f3ed74f157d69f4d49820e1bcc3896a594f41ec79b55a8087e23de"
+    },
+    {
+      "path": "docs/spell-preparation-budget-observations.json",
+      "sha256": "edfc397c75ddc6c8133b9737ddb935d14d2381e6415150b0667a6631882214c7"
+    },
+    {
+      "path": "docs/preparation-gauge-state-verification.json",
+      "sha256": "670b04fc31d42fef748ed33dde51b727e67590ab38aa33039a7357727c6f0271"
+    }
+  ],
+  "identity_check": {
+    "path": "artifacts/preparation-receipts-20261108/reference-identity.json",
+    "sha256": "4937e3034631944d849a614c28a5d3fd766eee8cf0d0bc171907b0a4ce5a8c04"
+  },
+  "checks": [
+    {
+      "stage": "final-tests",
+      "code": 0,
+      "args": [
+        "test",
+        "-p",
+        "ffxi-dat",
+        "-p",
+        "kuluu-snapshot",
+        "-p",
+        "kuluu-session",
+        "-p",
+        "kuluu-render",
+        "--lib"
+      ],
+      "explicit_october_assets": false,
+      "log": {
+        "path": "artifacts/preparation-receipts-20261108/final-tests.log",
+        "sha256": "7bcb4e727d1e75c7f3e877feed9197aeb4eb0ee271b5b286a0274be741ff68bc"
+      },
+      "reported_results": [
+        "test result: ok. 738 passed; 0 failed; 9 ignored; 0 measured; 0 filtered out; finished in 1.09s",
+        "test result: ok. 2141 passed; 0 failed; 44 ignored; 0 measured; 0 filtered out; finished in 2.56s",
+        "test result: ok. 761 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 12.89s",
+        "test result: ok. 35 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+      ]
+    },
+    {
+      "stage": "final-lifecycle",
+      "code": 0,
+      "args": [
+        "test",
+        "-p",
+        "kuluu-render",
+        "--lib",
+        "hud::preparation_lifecycle::tests",
+        "--",
+        "--include-ignored"
+      ],
+      "explicit_october_assets": true,
+      "log": {
+        "path": "artifacts/preparation-receipts-20261108/final-lifecycle.log",
+        "sha256": "df7edb406832f9e1688458fb6d69d32f17cce91057aae3372e89aa3e17492a67"
+      },
+      "reported_results": [
+        "test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 2179 filtered out; finished in 0.09s"
+      ]
+    },
+    {
+      "stage": "final-pane",
+      "code": 0,
+      "args": [
+        "test",
+        "-p",
+        "kuluu-render",
+        "--lib",
+        "canonical_plan_matches_all_twenty_eight_original_draws_and_cleanup",
+        "--",
+        "--include-ignored"
+      ],
+      "explicit_october_assets": true,
+      "log": {
+        "path": "artifacts/preparation-receipts-20261108/final-pane.log",
+        "sha256": "76e8626859272ad252d3444e7758ce8bfc2e02e30cf903dc1392a4b931271a37"
+      },
+      "reported_results": [
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2184 filtered out; finished in 0.88s"
+      ]
+    },
+    {
+      "stage": "clippy",
+      "code": 0,
+      "args": [
+        "clippy",
+        "-p",
+        "ffxi-dat",
+        "-p",
+        "kuluu-snapshot",
+        "-p",
+        "kuluu-session",
+        "-p",
+        "kuluu-render",
+        "--lib",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "explicit_october_assets": false,
+      "log": {
+        "path": "artifacts/preparation-receipts-20261108/clippy.log",
+        "sha256": "8004606769c69da736d082ed47d1545e7b1931764ccb5cd003fd47e100571af1"
+      },
+      "reported_results": []
+    },
+    {
+      "stage": "native-check",
+      "code": 0,
+      "args": [
+        "check",
+        "-p",
+        "kuluu",
+        "--features",
+        "native-window"
+      ],
+      "explicit_october_assets": false,
+      "log": {
+        "path": "artifacts/preparation-receipts-20261108/native-check.log",
+        "sha256": "7b7a00ca00b5022e3df0dc7877af4fc6363aa94cd72df2192c711ada73996505"
+      },
+      "reported_results": []
+    }
+  ],
+  "test_scope": {
+    "default_suite": "Reports738 DAT,2141 renderer,761 session and35 wire tests passed;55ignored. Real-install guards can return early without an installed fixture.",
+    "asset_selection": "The default suite ran without FFXI_DAT_PATH. Targeted lifecycle and pane checks explicitly selected October assets.",
+    "canonical_lifecycle": "All6 tests passed, including5 explicit asset cases. They cover gates, per-receipt status, end-current, ordering, omission and cleanup.",
+    "canonical_pane": "The existing28-draw plan and cleanup regression passed with the optional publisher installed but admission absent.",
+    "actual_gameplay": "Not run. The selected baseline pane remains unavailable until live admission and clock providers are qualified."
+  },
+  "known_explicit_october_failures": {
+    "task": "kuluu-next-m305",
+    "result": "DAT suite reports736 passed,2failed,9ignored with explicit October assets. The identified install remains unknown in KNOWN_CLIENTS.",
+    "tests": [
+      "client_profile::tests::vendored_install_is_a_known_client",
+      "ui_element::tests::real_dat_framesus_blend_factor_counts"
+    ],
+    "log": {
+      "path": "artifacts/preparation-receipts-20261108/final-tests-october-profile-failures.log",
+      "sha256": "eaf26bb30af4d21a4851d35de94c04f85c11e70dfcf8be057aa7ef049d7d029f"
+    },
+    "scope": "These install-profile guards were preserved. This implementation does not register or qualify a new client profile."
+  },
+  "shared_tree_integration": {
+    "policy": "Commit only clean-checkout owned changes. Preserve concurrent Blue and other foreign source hunks.",
+    "canonical_wire_version": 64,
+    "pending_combined_wire_version": 65,
+    "version_reason": "The uncommitted Blue layout already reserves63. Canonical preparation layout64 and pending combined layout65 retain distinct identities.",
+    "shared_wire_tests": {
+      "path": "artifacts/preparation-receipts-20261108/shared-wire-tests.log",
+      "sha256": "0e88812013b2d9e858d575b82c3af219d8ac7694e0b174841a0d29f1e445d08a"
+    },
+    "shared_wire_result": "37passed, including the pending combined schema.",
+    "shared_native_initial": {
+      "path": "artifacts/preparation-receipts-20261108/shared-native-check.log",
+      "sha256": "7a7d0cbb7122aa7d6b1de83258825475a6897d867d36ae8cbbbdf5949c30641d"
+    },
+    "shared_native_result": {
+      "path": "artifacts/preparation-receipts-20261108/shared-native-check-refreshed.log",
+      "sha256": "978fddefa4d38cdcbf9ce92496cb2f5aa77fc80d6d156360fbee1e1dc3e4e1d0"
+    },
+    "cache_follow_up": "kuluu-next-jqpp",
+    "cache_observation": {
+      "path": "artifacts/preparation-receipts-20261108/proto-cache-refresh.json",
+      "sha256": "80bc9e0e3418ea7626e94a8cb582e738adf927de9f2ed4f8e26435e878513314"
+    },
+    "cache_limit": "An unchanged existing proto export was absent from reused metadata. A content-preserving timestamp refresh forced its rebuild; native compilation then passed.",
+    "index_policy": "Only this session staged blobs are committed. The combined65 resolution remains uncommitted with the pending Blue schema."
+  },
+  "storage": {
+    "inspection": {
+      "path": "artifacts/preparation-receipts-20261108/storage.json",
+      "sha256": "65a4d4ff317b2fdf3d19cdc7a84b7b5c2ea12d154fe1dd6cd50159b4d89eea3b"
+    },
+    "limits_unmet": false,
+    "target": "Shared existing target. No new Cargo target or cargo clean was used.",
+    "maintenance": "The clean checkout wrapper skipped maintenance because the target resides outside that checkout. Primary inspection and shared-wrapper cleanup handled storage."
+  },
+  "comment_review": "Reviewed only this session comments and documentation against docs/comment-policy.md.",
+  "remaining_acceptance": [
+    "Qualify and implement the per-receipt actor/UI/status admission and continuity provider under .18.10.1.",
+    "Upstream broadcast loss is separate from detected EventLog ring loss. The live provider must cover both.",
+    "Qualify original category4 indirect/script removal and receipt-to-visible sequencing under .18.12.",
+    "Complete shared native clock mapping under .18.3, select one presentation owner and run matched native/reference gameplay under .18.8.",
+    "Item/script ownership arbitration, zero-budget spells, unsupported contexts and additional modifiers remain unverified."
+  ],
+  "runtime_resources": "No game client, account, server state, shared reference settings or existing application executable changed during this implementation."
+}

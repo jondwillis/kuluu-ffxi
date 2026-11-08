@@ -175,6 +175,7 @@ fn action_event(bytes: &[u8]) -> ViewerEvent {
             .map(|r| (r.resolution.to_wire(), r.animation.to_wire())),
         animation: h.animation,
         outcome: h.first_outcome.map(|o| o.to_wire()),
+        first_value: None,
     }
 }
 

@@ -3576,6 +3576,8 @@ pub enum AgentEvent {
         /// First result's outcome bits, read for every category; absent when the body carries
         /// no result block.
         outcome: Option<ffxi_proto::melee::ResultOutcome>,
+        /// Complete received first-result value, independent from animation and outcome.
+        first_value: Option<u32>,
     },
 
     /// The self player began casting a spell (optimistic, on send). Drives the

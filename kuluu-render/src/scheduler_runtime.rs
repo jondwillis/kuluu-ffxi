@@ -9274,6 +9274,7 @@ mod tests {
                     result: None,
                     animation: None,
                     outcome: None,
+                    first_value: None,
                 });
             }
             assert_eq!(events.recent.len(), EVENT_LOG_CAP);
