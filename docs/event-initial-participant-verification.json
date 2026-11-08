@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.11.4.1",
+  "parent": "kuluu-next-f6s0.18.11.4",
+  "scope": "Native participant admission and initial task-directory identity. Bootstrap execution and readiness are still unimplemented acceptance.",
+  "native_base": "e2288f49ca330a497b95fc2709a03c752d23cd40",
+  "specifications": [
+    {
+      "path": "docs/event-scheduler-request-observations.json",
+      "commit": "417ff7d9dd1b441b90b8cad932756eb73b1da381",
+      "sha256": "83d96ea69f3f248372e5201e7b73ab83192cee0321fc806960da27a1bdda0314"
+    },
+    {
+      "path": "docs/event-global-init-observations.json",
+      "commit": "bba0635d74e90da65ed3f5b0d4368c758a4d43f8",
+      "sha256": "9ab0de5fba74ddef3e5127303ac656486a00f363939cbd4503d54727fb639a0c"
+    }
+  ],
+  "reference_identity": {
+    "game_version": "30261006_0",
+    "original_path": "build/game-installs/30261006_0/FFXiMain.dll",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "local_reference_changes": "none",
+    "text_check": "Independently decompress the installed DLL and compare all text bytes with the unpacked image.",
+    "adapter_overlap": "No selected instruction span or dispatch-data byte overlaps a declared generated patch, hook or wrapper.",
+    "settings": "Static original-instruction research. No rendering, fonts, addons, overlays, account, server or measured update timing was exercised."
+  },
+  "architecture": {
+    "lookup": "EventBlock exposes exact and fallback directory ordinals. Offset accessors reuse those lookups; duplicate and fallback precedence remain unchanged.",
+    "identity": "EventVm start resolves the full ordinal before indexing its offset. The canonical root stores the ordinal low byte instead of forcing tag zero.",
+    "participants": "Owner planning retains every exact or wildcard match in DAT order, including selected-END blocks. The plan carries full ordinals rather than ambiguous offsets.",
+    "seeding": "Owner seeding indexes the offset with the full ordinal and stores its low tag byte. Directory ordinal 256 therefore uses its own offset and tag zero.",
+    "ownership": "The existing canonical pure scheduler remains the single task/context owner. No alternate dispatcher or shadow engine was introduced.",
+    "integration": "DialogSession uses the same participant plan and seeds all matching owners before first dispatch. CutscenePlugin/DialogUiPlugin integration remains through 7m8.25.",
+    "lifecycle": "Retirement drops the task body but retains actor context until scope disposal. Context creation remains lazy during complete owner planning, before execution.",
+    "bootstrap_boundary": "Current seeding still starts selected event bodies directly. Entry-zero execution, priority-128 setup, incoming-request preservation and the readiness handoff require the parent implementation."
+  },
+  "verified_native_behavior": [
+    "Wildcard-only and selected-END participants remain in owner planning; a nonmatching block is excluded.",
+    "Exact selection outranks wildcard selection, and duplicate IDs select the first matching directory ordinal.",
+    "Aliased bytecode offsets do not collapse distinct ordinals or force tag zero.",
+    "A nonzero root ordinal becomes its canonical active tag and retains the correct selected PC.",
+    "Directory ordinal 256 selects its own offset and stores tag zero on the owner record.",
+    "A wildcard-selected END task retires while its actor context survives until event disposal.",
+    "An unpaired exact directory entry preserves the prior missing-offset fallback behavior.",
+    "The real DialogSession path emits the newly admitted wildcard participant cue and clears its runner during scope cleanup."
+  ],
+  "verification": {
+    "isolation": "Owned temporary checkout at native_base, using the existing shared Cargo target. Concurrent source changes excluded.",
+    "commands": [
+      "python3 scripts/cargo.py test -p ffxi-dat -p ffxi-event -p kuluu-session --lib",
+      "python3 scripts/cargo.py clippy -p ffxi-dat -p ffxi-event -p kuluu-session --lib -- -D warnings -A clippy::disallowed_methods",
+      "rustfmt --check --edition 2021 <owned Rust paths>",
+      "git diff --check"
+    ],
+    "dat_tests": 748,
+    "event_tests": 275,
+    "session_tests": 785,
+    "existing_ignored_dat_tests": 9,
+    "existing_ignored_session_tests": 2,
+    "new_dat_tests": 2,
+    "new_event_regressions": 5,
+    "new_session_regressions": 1,
+    "before": "All five event regressions failed against unchanged baseline production code: filtering, root tags, aliased ordinals, ordinal 256 and wildcard context lifetime.",
+    "clippy": "Strict production libraries passed with the existing CI disallowed_methods exception.",
+    "comment_review": "Reviewed owned comments and rustdoc against docs/comment-policy.md before final validation. Replaced obsolete exact-only and tag-zero owner descriptions.",
+    "source_sha256": {
+      "ffxi-dat/src/event_dat.rs": "34b5651a4eb3c2d61cb9e8be38be785ba85f349789d5534541ca471da5b3b5b7",
+      "ffxi-event/src/vm.rs": "8b32deb1f660fe9ee759d4942c5143954ae6e46ad65a07ad011eee10df9d8b5e",
+      "ffxi-event/src/vm/scene.rs": "08fa7f88f5bbb5657c8d63a737cf42558f06e6c44fda1e90a8a462395f205763",
+      "ffxi-event/src/vm/scene/scheduler.rs": "8459b75d66fe81a0a1b8ad965349d53a6a57f20748a4a4dee9799244ee5311af",
+      "ffxi-event/src/runner.rs": "59b9283f3e4f55e04e8af15016ea219114b1400b024c276b536d714afc712c6a",
+      "kuluu-session/src/event_dialog.rs": "81734037db8f290cc1bf6ac3a679180404d31729d7c329605382763394cf6aee",
+      "ffxi-event/src/vm/scene/initial_participant_tests.rs": "3f690499a797559833c20e222ed50acac70acbca04ff9235533ad0b6478d4c87"
+    },
+    "provenance_recheck": "Installed original, unpacked image, metadata and clean pinned reference hashes matched. No original instructions executed during implementation.",
+    "logs": {
+      "before.log": "6f5551e1e6231ac705c580306342e3c41c8da88000f27175e50b199a37d53750",
+      "tests.log": "34772923d87055278b5601a3dc8d228ffe6f85052c344b51e13331b4ef0e5b87",
+      "clippy.log": "ce74ebcf19d2bec8e043ec297c394d7b15c6f2f360e23004849cd0ed733b00d6",
+      "identity-check.json": "b937fb8a1249382cfbed7cf8af709e2a04fdf42ae048fb62953e6320baa69aa7",
+      "storage.json": "d6ba0e3042f6c529769712dacbd9d099712842cfbe3d00161b2e7ec7db4e27c5"
+    }
+  },
+  "remaining_acceptance": [
+    "11.4 retains entry-zero bootstrap execution, selected event reseeding, initial priority, missing-entry continuation and global readiness.",
+    "11.5 retains bootstrap request visibility to earlier/later/self actors and context-first ordering against the initialized marker.",
+    "11.7 retains special block identity providers, invoking-peer integration and complete live readiness.",
+    "11.6 retains the existing native event-ID 65535 restriction; this change deliberately preserves that separate policy.",
+    "No rendered client, live account, measured cadence, server packet delivery or whole-client numerical fidelity was verified.",
+    "Matched live reference/native comparisons remain open in the parents."
+  ]
+}

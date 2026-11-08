@@ -71,26 +71,35 @@ impl EventBlock {
     /// the bytecode (which may jump anywhere within `event_data`), so callers run
     /// over the whole `event_data` from this offset rather than a fixed slice.
     pub fn event_entry(&self, event_id: u16) -> Option<usize> {
-        // The placeholder is not a requestable id, so it must not reach the
-        // wildcard either — a catch-all is for ids that could have been real.
+        self.event_ordinal(event_id)
+            .map(|ordinal| usize::from(self.event_offsets[ordinal]))
+    }
+
+    /// Select the first exact directory ordinal, then the first wildcard ordinal.
+    /// The ordinal remains distinct from its offset when multiple entries share bytecode.
+    pub fn event_ordinal(&self, event_id: u16) -> Option<usize> {
         if event_id == EVENT_ID_PLACEHOLDER {
             return None;
         }
-        self.event_entry_exact(event_id)
-            .or_else(|| self.event_entry_exact(EVENT_ID_WILDCARD))
+        self.event_ordinal_exact(event_id)
+            .or_else(|| self.event_ordinal_exact(EVENT_ID_WILDCARD))
     }
 
-    /// [`Self::event_entry`] without the [`EVENT_ID_WILDCARD`] fallback, so a
-    /// caller searching several blocks can prefer a real entry in a later block
-    /// over an earlier block's catch-all.
+    /// Return an exact entry's offset without wildcard fallback.
     pub fn event_entry_exact(&self, event_id: u16) -> Option<usize> {
+        self.event_ordinal_exact(event_id)
+            .map(|ordinal| usize::from(self.event_offsets[ordinal]))
+    }
+
+    /// Return the first exact ordinal only when its paired offset exists.
+    pub fn event_ordinal_exact(&self, event_id: u16) -> Option<usize> {
         if event_id == EVENT_ID_PLACEHOLDER {
             return None;
         }
         self.event_ids
             .iter()
-            .position(|&e| e == event_id)
-            .and_then(|i| self.event_offsets.get(i).map(|&o| o as usize))
+            .position(|&id| id == event_id)
+            .filter(|&ordinal| self.event_offsets.get(ordinal).is_some())
     }
 }
 
@@ -468,6 +477,36 @@ mod tests {
         // With no exact owner at all, the wildcard is still the last resort.
         let (_, src) = dat.block_for_event(0x0100_000A, 4242).expect("wildcard");
         assert_eq!(src, EventBlockSource::ZoneMasterBlock);
+    }
+
+    #[test]
+    fn directory_ordinals_preserve_exact_precedence_and_aliased_offsets() {
+        let block = EventBlock {
+            actor: ZONE_PLAYER_ACTOR,
+            event_ids: vec![EVENT_ID_WILDCARD, 7, 7],
+            event_offsets: vec![4, 4, 9],
+            references: vec![],
+            event_data: vec![0; 10],
+        };
+        assert_eq!(block.event_ordinal(7), Some(1));
+        assert_eq!(block.event_ordinal_exact(7), Some(1));
+        assert_eq!(block.event_entry(7), Some(4));
+        assert_eq!(block.event_ordinal(8), Some(0));
+        assert_eq!(block.event_ordinal_exact(8), None);
+    }
+
+    #[test]
+    fn an_unpaired_first_match_does_not_select_a_later_duplicate() {
+        let block = EventBlock {
+            actor: ZONE_PLAYER_ACTOR,
+            event_ids: vec![EVENT_ID_WILDCARD, 7, 7],
+            event_offsets: vec![4],
+            references: vec![],
+            event_data: vec![0; 5],
+        };
+        assert_eq!(block.event_ordinal_exact(7), None);
+        assert_eq!(block.event_ordinal(7), Some(0));
+        assert_eq!(block.event_entry(7), Some(4));
     }
 
     #[test]

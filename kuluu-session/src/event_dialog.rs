@@ -439,14 +439,10 @@ impl DialogSession {
         runner.set_dat_root(self.dat_root.clone());
         if let Some(position) = self.player_position {
             runner.attach_scene(dat.clone(), block.actor, position);
-            // Multi-entity events run every owner block in parallel from event
-            // start (retail's per-entity event instances, research/XiEvents/
-            // Event VM Functions.md InitEvent2/XiEventInit): spawn a child for
-            // each owner block the master does not already drive. The children
-            // keep the event alive until they all drain; their cues bubble up.
-            for (owner, entry) in ffxi_event::EventVm::owner_blocks(dat, event_id) {
+            // Plan every admitted context before dispatch, including wildcard and initially empty participants.
+            for (owner, ordinal) in ffxi_event::EventVm::owner_blocks(dat, event_id) {
                 if owner.actor != block.actor {
-                    runner.spawn_owner(owner, entry);
+                    runner.spawn_owner(owner, ordinal);
                 }
             }
             for (&actor, &table_position) in &self.actor_table_positions {
@@ -3847,6 +3843,60 @@ pub(crate) mod tests {
                 assert!(session.active_end().is_none());
             }
         }
+    }
+
+    #[test]
+    fn session_plans_wildcard_participants_before_driving_the_scene() {
+        const NPC: u32 = 0x010E_6032;
+        let mut hide = vec![0x4E, 1];
+        hide.extend((NPC + 1).to_le_bytes());
+        hide.push(0);
+        let mut session = contract_session(
+            EventDat {
+                blocks: vec![
+                    ffxi_dat::event_dat::EventBlock {
+                        actor: NPC,
+                        event_ids: vec![221],
+                        event_offsets: vec![0],
+                        references: vec![],
+                        event_data: vec![0x26],
+                    },
+                    ffxi_dat::event_dat::EventBlock {
+                        actor: NPC + 1,
+                        event_ids: vec![65534],
+                        event_offsets: vec![0],
+                        references: vec![],
+                        event_data: hide,
+                    },
+                ],
+            },
+            248,
+            248,
+        );
+        session.set_player_position(Default::default());
+        assert!(matches!(
+            session
+                .begin(EventTrigger {
+                    event_zone: 248,
+                    text_zone: 248,
+                    unique_no: NPC,
+                    act_index: 50,
+                    event_id: 221,
+                    params: vec![],
+                    npc_name: None,
+                })
+                .unwrap(),
+            Begin::Waiting
+        ));
+        assert!(
+            matches!(session.take_cues().as_slice(), [ResolvedCue::Scene(CutsceneCue::ActorHide {
+            target: CutsceneActor::Entity { server_id }, hide: true,
+        })] if *server_id == NPC + 1)
+        );
+        assert!(session.active_end().is_some());
+        session.clear();
+        assert!(session.runner.is_none());
+        assert!(session.take_cues().is_empty());
     }
 
     #[test]

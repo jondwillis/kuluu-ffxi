@@ -114,7 +114,11 @@ pub(super) struct Scheduler {
 }
 
 impl Scheduler {
-    pub fn new(actor: u32, state: SharedActorState) -> (Arc<Mutex<Self>>, TaskKey) {
+    pub fn new(
+        actor: u32,
+        state: SharedActorState,
+        initial_tag: u8,
+    ) -> (Arc<Mutex<Self>>, TaskKey) {
         let mut scheduler = Self {
             actors: BTreeMap::new(),
             generation: 1,
@@ -126,7 +130,7 @@ impl Scheduler {
             .or_insert_with(|| ActorQueue::new(actor, state));
         queue.records[0] = TaskRecord {
             priority: 16,
-            tag: 0,
+            tag: initial_tag,
             phase: RequestPhase::New,
             wait_remaining: -1.0,
             generation: 1,

@@ -173,7 +173,7 @@ impl EventVm {
     }
 
     pub fn attach_scene(&mut self, dat: Arc<EventDat>, actor: u32, player: EventPosition) {
-        let (scheduler, task) = Scheduler::new(actor, self.actor_state.clone());
+        let (scheduler, task) = Scheduler::new(actor, self.actor_state.clone(), self.initial_tag);
         let player_state = if actor == ZONE_PLAYER_ACTOR {
             self.actor_state.clone()
         } else {
@@ -851,10 +851,17 @@ impl EventVm {
         self.enqueue_request(actor, priority, tag, None) == Enqueue::Inserted
     }
 
-    /// Queue an initial owner task in the canonical actor records.
-    /// Initial tags retain zero until bootstrap initialization selects their directory ordinals.
-    pub fn spawn_owner(&mut self, block: &EventBlock, entry: usize) {
-        self.enqueue_request(block.actor, OWNER_REQUEST_PRIORITY, 0, Some(entry));
+    /// Seed an owner from its full directory ordinal; store only its low tag byte.
+    pub fn spawn_owner(&mut self, block: &EventBlock, ordinal: usize) {
+        let Some(&entry) = block.event_offsets.get(ordinal) else {
+            return;
+        };
+        self.enqueue_request(
+            block.actor,
+            OWNER_REQUEST_PRIORITY,
+            ordinal as u8,
+            Some(usize::from(entry)),
+        );
     }
 
     pub(super) fn request_phase(&self) -> RequestPhase {
@@ -1567,3 +1574,6 @@ mod wait_clock_tests;
 
 #[cfg(test)]
 mod actor_exit_tests;
+
+#[cfg(test)]
+mod initial_participant_tests;

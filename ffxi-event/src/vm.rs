@@ -676,6 +676,7 @@ pub struct EventVm {
     oob_reads: std::cell::Cell<u32>,
     /// Wait liveness and legacy host delays; canonical scene records own WAIT/SLEEP time.
     wait: Option<Wait>,
+    initial_tag: u8,
     standalone_wait_remaining: f32,
     step_elapsed: Option<f32>,
     update_yielded: bool,
@@ -801,8 +802,11 @@ impl EventVm {
         speaker_index: u16,
         params: Vec<i32>,
     ) -> Option<Self> {
-        let exec_pointer = block.event_entry(event_id)?;
-        Some(Self::start_at(block, exec_pointer, speaker_index, params))
+        let ordinal = block.event_ordinal(event_id)?;
+        let exec_pointer = usize::from(block.event_offsets[ordinal]);
+        let mut vm = Self::start_at(block, exec_pointer, speaker_index, params);
+        vm.initial_tag = ordinal as u8;
+        Some(vm)
     }
 
     pub fn driving_block(
@@ -842,13 +846,8 @@ impl EventVm {
         )
     }
 
-    /// Every block that holds a non-END exact entry for `event_id`: the owner
-    /// blocks of a multi-entity event. Retail's InitEvent2 prepares each valid
-    /// entity and XiEventInit starts its own block on its own ReqStack
-    /// (research/XiEvents/Event VM Functions.md), so all of these run in
-    /// parallel when the event starts; [`EventVm::spawn_owner`] is the
-    /// event-start half of that. `event_entry_exact` is positional, so the
-    /// entry is the block's own, not the master's.
+    /// Plan matching participants in DAT order, retaining their full directory ordinals.
+    /// Wildcard and selected-END entries still require actor contexts and initialization.
     pub fn owner_blocks(
         dat: &ffxi_dat::event_dat::EventDat,
         event_id: u16,
@@ -856,8 +855,9 @@ impl EventVm {
         dat.blocks
             .iter()
             .filter_map(|block| {
-                let entry = block.event_entry_exact(event_id)?;
-                (block.event_data.get(entry) != Some(&OP_END)).then_some((block, entry))
+                block
+                    .event_ordinal(event_id)
+                    .map(|ordinal| (block, ordinal))
             })
             .collect()
     }
@@ -920,6 +920,7 @@ impl EventVm {
             force_cancelled: false,
             ran_past_end: false,
             wait: None,
+            initial_tag: 0,
             standalone_wait_remaining: -1.0,
             step_elapsed: None,
             update_yielded: false,
@@ -3279,7 +3280,7 @@ mod tests {
     }
 
     #[test]
-    fn owner_blocks_lists_every_non_end_exact_owner() {
+    fn owner_blocks_lists_every_matching_participant() {
         let master = block(vec![OP_END], vec![]);
         let mut owner_a = block(vec![OP_EVENTHIDE, 1, 0, 0, 0, 0, OP_END], vec![]);
         owner_a.actor = NPC_SERVER_ID;
@@ -3299,12 +3300,18 @@ mod tests {
         let owners = EventVm::owner_blocks(&dat, 7);
         assert_eq!(
             owners.iter().map(|(b, _)| b.actor).collect::<Vec<_>>(),
-            [NPC_SERVER_ID, NPC_SERVER_ID + 1]
+            [
+                ffxi_dat::event_dat::ZONE_PLAYER_ACTOR,
+                NPC_SERVER_ID,
+                NPC_SERVER_ID + 1,
+                NPC_SERVER_ID + 2,
+                NPC_SERVER_ID + 3
+            ]
         );
         assert_eq!(
             owners.iter().map(|(_, entry)| *entry).collect::<Vec<_>>(),
-            [0, 1],
-            "entries are positional within each owner's own bytecode"
+            [0, 0, 1, 0, 0],
+            "ordinals are positional within each participant directory"
         );
     }
 
