@@ -124,6 +124,10 @@ impl EventVm {
         use std::hash::{Hash, Hasher};
         let mut state = std::collections::hash_map::DefaultHasher::new();
         self.exec_pointer.hash(&mut state);
+        {
+            let signals = self.event_signals.lock().unwrap();
+            (signals.message_open, signals.send_tag_pending).hash(&mut state);
+        }
         self.move_units_remaining().to_bits().hash(&mut state);
         {
             let actor = self.actor_state.lock().unwrap();
@@ -173,7 +177,12 @@ impl EventVm {
     }
 
     pub fn attach_scene(&mut self, dat: Arc<EventDat>, actor: u32, player: EventPosition) {
-        let (scheduler, task) = Scheduler::new(actor, self.actor_state.clone(), self.initial_tag);
+        let (scheduler, task) = Scheduler::new(
+            actor,
+            self.actor_state.clone(),
+            self.initial_tag,
+            self.event_signals.clone(),
+        );
         let player_state = if actor == ZONE_PLAYER_ACTOR {
             self.actor_state.clone()
         } else {
@@ -195,6 +204,7 @@ impl EventVm {
         self.actor_state = {
             let scheduler = scheduler.get().unwrap();
             let mut scheduler = scheduler.lock().unwrap();
+            self.event_signals = scheduler.event_signals.clone();
             if actor == ZONE_PLAYER_ACTOR {
                 // Admitted player tasks alias the event's existing player state.
                 let state = self.shared_player.as_ref().unwrap().clone();
@@ -1577,3 +1587,6 @@ mod actor_exit_tests;
 
 #[cfg(test)]
 mod initial_participant_tests;
+
+#[cfg(test)]
+mod instruction_gate_tests;

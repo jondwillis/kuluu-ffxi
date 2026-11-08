@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.11.4.3.1",
+  "parent": "kuluu-next-f6s0.18.11.4.3",
+  "scope": "Native opcode-scoped message/SENDTAG gates and controller-owned shared markers. Complete bootstrap, presentation and transport ownership remain open.",
+  "native_base": "615fe3c3350c213fdbefa74adfc9dcac9087af53",
+  "specification": {
+    "path": "docs/event-bootstrap-handoff-observations.json",
+    "commit": "615fe3c3350c213fdbefa74adfc9dcac9087af53",
+    "sha256": "23694a5b227ee384d442731dc8487462f160d5ab31857f48bb44ebea1fc0136a"
+  },
+  "reference_identity": {
+    "game_version": "30261006_0",
+    "original_path": "build/game-installs/30261006_0/FFXiMain.dll",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "local_reference_changes": "none",
+    "text_check": "Independently decompress the installed DLL and compare all text bytes with the unpacked image.",
+    "adapter_overlap": "No selected instruction span or dispatch-data byte overlaps a declared generated patch, hook or wrapper.",
+    "settings": "Static original-instruction research. No rendering, fonts, addons, overlays, account, server or measured update timing was exercised."
+  },
+  "architecture": {
+    "owner": "The pure canonical scheduler retains one shared EventSignals resource. Root and requested bodies alias its message-open and SENDTAG-pending markers.",
+    "attachment": "Task-scene attachment binds the controller signals automatically, including replacement bodies. It does not require copying flags from the prior task snapshot.",
+    "message_gate": "The existing repeated-frame guard applies only at MESWAIT. An unrelated selected instruction can execute while the message stays open.",
+    "nonowner_poll": "Another actor can wait on the shared message marker without a local frame payload. That poll cannot automatically dismiss the displayed frame.",
+    "presentation": "Frame payloads, choice state and stable response keys retain their existing presentation owners. This change does not redesign concurrent frame replacement.",
+    "pending_gate": "SENDTAG mode one reads the event marker. A nonsending actor can hold on that marker without constructing another pending payload.",
+    "acknowledgement": "Acknowledgement clears SENDTAG state without advancing any SENDTAG task PC. The next selected cleared poll advances two bytes and yields before subsequent work.",
+    "legacy_workflows": "Other pending service workflows retain their existing acknowledgement advancement and submission bridge pending separate qualification.",
+    "clock": "An open message keeps interpreter updates eligible; it does not become a task-wide execution gate. Record timers and actor return state remain separately owned.",
+    "cleanup": "Force cancellation clears the shared markers. Controller and body disposal release the signal resource without a scheduler reference cycle.",
+    "integration": "Existing CutscenePlugin/DialogUiPlugin integration remains through 7m8.25. No extra plugin registration, dispatcher or completion sender was added."
+  },
+  "verified_native_behavior": [
+    "A synthetic reseed with an open message advances the unrelated actor early-exit instruction while preserving frame data, record time and actor return depth.",
+    "A synthetic reseed with pending SENDTAG metadata advances unrelated code while preserving the outstanding payload.",
+    "Acknowledgement on unrelated reseeded code leaves its PC unchanged. Poll execution owns subsequent advancement and the final yield.",
+    "Another actor MESWAIT holds at its own PC until the shared frame closes, without dismissing a frame it does not own.",
+    "Another actor SENDTAG poll observes the shared pending marker and retains no second local payload. Both cleared polls yield after release.",
+    "New replacement task bodies inherit controller signals during attachment and wait on an existing shared message.",
+    "Cancellation closes the shared message and pending state. Scope disposal releases the shared allocation.",
+    "The real DialogSession path keeps its displayed frame while a following nonpoll instruction executes, then waits at MESWAIT until dismissal.",
+    "Session request contracts preserve an empty packet bundle during SENDTAG release before showing the next frame."
+  ],
+  "verification": {
+    "isolation": "Owned temporary checkout at native_base, using the existing shared Cargo target. Concurrent source changes excluded.",
+    "commands": [
+      "python3 scripts/cargo.py test -p ffxi-event -p kuluu-session --lib",
+      "python3 scripts/cargo.py clippy -p ffxi-event -p kuluu-session --lib -- -D warnings -A clippy::disallowed_methods",
+      "rustfmt --check --edition 2021 <owned Rust paths>",
+      "git diff --check"
+    ],
+    "event_tests": 282,
+    "session_tests": 786,
+    "existing_ignored_session_tests": 2,
+    "new_event_regressions": 7,
+    "new_session_regressions": 1,
+    "before_evidence": "Reused both prior native synthetic-reseed diagnostics. The owning source hash matched the committed diagnostic before-state.",
+    "expectation_changes": "Five existing event tests and two session continuation contracts now assert the qualified SENDTAG release yield.",
+    "clippy": "Strict production libraries passed with the existing CI disallowed_methods exception.",
+    "comment_review": "Reviewed owned comments and rustdoc against docs/comment-policy.md before final validation. Removed obsolete task-wide gate and presentation-yield equivalence wording.",
+    "source_sha256": {
+      "ffxi-event/src/vm.rs": "ce2bf54d1343ff6f372b8cc2f405d6fb02fd93c4d0ff34fbec83499e17931348",
+      "ffxi-event/src/vm/scene.rs": "80e8d408fd41c68be931dec3d7b3da346fdc34db930dee7aa2c80f18524050c9",
+      "ffxi-event/src/vm/scene/instruction_gate_tests.rs": "cd39d717a7f9ae3b8cf52d5a8d09c6350211a02f600935b5b26ce27021943d31",
+      "kuluu-session/src/event_dialog.rs": "0707573136c4994c8f882442fb60d6435c195c690ce1b4c8e78f0837b461b1f7",
+      "ffxi-event/src/vm/scene/scheduler.rs": "d717f21836a30f06a12b901a266400c8a9585901ce3e8155a9e20e99c0d62581",
+      "kuluu-session/src/session/event_transport/contracts.rs": "9791ba8283e6e92622bf323f0099a57312b4adb77094ea0ecc7e994bb897077a"
+    },
+    "provenance_recheck": "Installed original, unpacked image, metadata and clean pinned reference matched the committed specification. No binary research executed during implementation.",
+    "logs": {
+      "tests.log": "c801253066f4caeb2b4af3c72bbfa3d9e8fd68a366b7d046667180ef45d800da",
+      "clippy.log": "6976b2138eadee5d3bfde4c6810b0d8b45e7985309ca5b5738784c25e178300d",
+      "identity-check.json": "6ef334fd71005e9b9eadaac3a8999a1da922b8ac45d889b9447c6aad0ad581f7",
+      "storage.json": "1e55c288099cbdffc0d388cb7976e7fb895f078ac831552ccfbac1e42ff9fc00"
+    }
+  },
+  "followups": {
+    "message": "kuluu-next-f6s0.18.11.4.4",
+    "transport": "kuluu-next-f6s0.18.18"
+  },
+  "remaining_acceptance": [
+    "Parent 11.4.3 retains complete presentation/pending payload ownership and bootstrap integration.",
+    "11.4.4 retains native message publication yields versus original until-yield execution. This correction preserves that existing bridge.",
+    "18.18 retains command publication independent of poll results, submission deduplication, packet ordering and failure/retry ownership.",
+    "Per-task pending metadata equality and empty release bundles do not prove exactly-once wire submission or delivery.",
+    "Legacy position, registration, submap and delivery acknowledgement advancement remain separately unqualified by this change.",
+    "Concurrent frame replacement, arbitrary presentation-body disposal, input release and rendered UI acceptance remain open.",
+    "No live account, rendered client, actual server acknowledgement, measured cadence or whole-client numerical fidelity was verified."
+  ]
+}

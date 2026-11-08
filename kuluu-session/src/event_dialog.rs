@@ -3900,6 +3900,29 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn an_open_message_preserves_its_frame_while_an_unrelated_instruction_runs() {
+        let mut program = vec![0x1D, 0, 0, 0x56];
+        program.extend(0x010E_6032u32.to_le_bytes());
+        program.extend([0x23, 0x21]);
+        let mut session = schedulor_session(program);
+        assert!(matches!(
+            session.begin(schedulor_trigger()).unwrap(),
+            Begin::Frame(_)
+        ));
+        assert_eq!(session.runner.as_ref().unwrap().exec_pointer(), 3);
+        assert!(matches!(session.tick(0.0), Advance::Waiting));
+        assert_eq!(session.runner.as_ref().unwrap().exec_pointer(), 8);
+        assert!(session.runner.as_ref().unwrap().frame_displayed());
+        assert!(!session.take_frame_closed());
+        assert!(matches!(session.tick(0.0), Advance::Waiting));
+        assert_eq!(session.runner.as_ref().unwrap().exec_pointer(), 8);
+        assert!(matches!(
+            session.advance(None),
+            Advance::Ended { error: None, .. }
+        ));
+    }
+
+    #[test]
     fn actor_early_exit_resumes_after_an_aged_update_yield_without_a_clock() {
         let mut program = vec![0x56];
         program.extend(0x010E_6032u32.to_le_bytes());

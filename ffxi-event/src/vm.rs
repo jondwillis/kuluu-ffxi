@@ -643,8 +643,8 @@ pub struct EventVm {
     exec_pointer: usize,
     speaker_index: u16,
     param_len: usize,
-    /// `CliEventMessOpenFlag`: 0 none, 1 awaiting dismissal, 2 invalid.
-    message_open: u8,
+    /// Event-wide instruction signals; frame payloads retain their presentation owner.
+    event_signals: Arc<Mutex<EventSignals>>,
     pending_message: Option<EventMessage>,
     pending_choice: Option<EventChoice>,
     selection_made: bool,
@@ -680,9 +680,7 @@ pub struct EventVm {
     standalone_wait_remaining: f32,
     step_elapsed: Option<f32>,
     update_yielded: bool,
-    /// A tag sent to the server mid-event (retail's `RecPendingFlag` and its
-    /// position-tag counterpart), held until [`Self::ack_server`]. While set,
-    /// execution stays parked on the sending opcode's case-1 poll.
+    /// Transport payload metadata; the shared SENDTAG marker owns its instruction gate.
     pending_ack: Option<PendingTag>,
     // research/XiPackets/world/server/0x00BF Result.
     a7_result: u32,
@@ -752,6 +750,12 @@ pub struct EventVm {
     /// "play the authored timing" while any other value IS the total frame
     /// count, so the same `(dat_id, tag)` can measure two different lengths.
     routine_lengths: std::collections::HashMap<(u32, FourCc, u16), Option<u32>>,
+}
+
+#[derive(Default)]
+struct EventSignals {
+    message_open: u8,
+    send_tag_pending: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -909,7 +913,7 @@ impl EventVm {
             exec_pointer,
             speaker_index,
             param_len: params.len().min(EVENT_PARAM_COUNT),
-            message_open: MESSAGE_OPEN_NONE,
+            event_signals: Arc::new(Mutex::new(EventSignals::default())),
             pending_message: None,
             pending_choice: None,
             selection_made: false,
@@ -964,20 +968,23 @@ impl EventVm {
     /// CliEventMessOpenFlag is one global flag shared by every entity's VM
     /// (research/XiEvents/OpCodes/0x001D.md, 0x0023.md).
     pub fn dismiss_message(&mut self) {
+        self.event_signals.lock().unwrap().message_open = MESSAGE_OPEN_NONE;
+        self.pending_message = None;
         if let Some(key) = self.open_frame_holder() {
             self.with_task_vm(key, |vm| vm.dismiss_message());
             self.clear_frame_holder();
-            return;
         }
-        self.message_open = MESSAGE_OPEN_NONE;
-        self.pending_message = None;
+    }
+
+    fn message_open(&self) -> u8 {
+        self.event_signals.lock().unwrap().message_open
     }
 
     /// A message frame the host has not dismissed yet: retail's
     /// `PTR_TalkWinFlag` for the message half of the talk window. The menu
     /// half is `pending_choice`, checked by the QUERYWAIT arms themselves.
     fn message_frame_open(&self) -> bool {
-        self.pending_message.is_some() || self.message_open == MESSAGE_OPEN_AWAITING
+        self.pending_message.is_some() || self.message_open() == MESSAGE_OPEN_AWAITING
     }
 
     /// Mark the open message invalid so the next MESWAIT force-cancels the
@@ -988,7 +995,7 @@ impl EventVm {
             self.scene_actions.clear();
             self.scene_cancelled = true;
         }
-        self.message_open = MESSAGE_OPEN_INVALID;
+        self.event_signals.lock().unwrap().message_open = MESSAGE_OPEN_INVALID;
     }
 
     /// Record the player's menu selection (0-based, or [`u32::MAX`] to cancel)
@@ -1094,6 +1101,7 @@ impl EventVm {
         self.force_cancelled = true;
         self.finished = true;
         self.pending_ack = None;
+        self.event_signals.lock().unwrap().send_tag_pending = false;
         self.wait = None;
         self.action_holds.clear();
         self.move_holds.clear();
@@ -1103,7 +1111,7 @@ impl EventVm {
         self.pending_message = None;
         self.pending_choice = None;
         self.selection_made = false;
-        self.message_open = MESSAGE_OPEN_NONE;
+        self.event_signals.lock().unwrap().message_open = MESSAGE_OPEN_NONE;
         let mut cancel = |child: &mut EventVm| child.force_cancel();
         self.for_each_child_vm(&mut cancel);
     }
@@ -1579,6 +1587,7 @@ impl EventVm {
 
     pub fn is_waiting(&self) -> bool {
         self.wait.is_some()
+            || self.message_open() == MESSAGE_OPEN_AWAITING
             || self.update_yielded
             || self.scene_waiting()
             || self.parked_on_action_hold
@@ -1600,14 +1609,18 @@ impl EventVm {
     /// one global flag is shared by every entity's VM).
     pub fn frame_displayed(&self) -> bool {
         self.open_frame_holder().is_some()
-            || self.message_open == MESSAGE_OPEN_AWAITING
+            || self.message_open() == MESSAGE_OPEN_AWAITING
             || (self.pending_choice.is_some() && !self.selection_made)
     }
 
-    // research/XiEvents/OpCodes/0x0043.md, 0x0047.md: release the shared pending flag.
+    /// Clear SENDTAG state; its selected poll owns advancement and the final yield.
+    /// Other service workflows retain their legacy acknowledgement advancement.
     pub fn ack_server(&mut self) {
-        if self.pending_ack.take().is_some() {
-            self.exec_pointer += 2;
+        self.event_signals.lock().unwrap().send_tag_pending = false;
+        if let Some(tag) = self.pending_ack.take() {
+            if !matches!(tag, PendingTag::SendTag { .. }) {
+                self.exec_pointer += 2;
+            }
         }
         let mut release = |child: &mut EventVm| child.ack_server();
         self.for_each_child_vm(&mut release);
@@ -1715,7 +1728,10 @@ impl EventVm {
         // retail yields every tick with the open flag up and runs nothing else,
         // so re-stepping here must not reach the opcode again
         // (research/XiEvents/OpCodes/0x0023.md).
-        if self.message_open == MESSAGE_OPEN_AWAITING && self.pending_message.is_some() {
+        if self.current_opcode() == OP_MESWAIT
+            && self.message_open() == MESSAGE_OPEN_AWAITING
+            && self.pending_message.is_some()
+        {
             return StepResult::Waiting;
         }
         if self
@@ -1724,9 +1740,6 @@ impl EventVm {
             .is_some_and(|wait| wait.host_advance.is_some())
         {
             return StepResult::Waiting;
-        }
-        if let Some(tag) = &self.pending_ack {
-            return StepResult::AwaitServerAck(tag.clone());
         }
         self.resume_scene();
         let mut budget = OPCODE_BUDGET_PER_STEP;
@@ -1890,19 +1903,27 @@ impl EventVm {
                 // Case 0 sends the pending EVENTEND tag (EndPara = Work_Zone[1])
                 // and sets RecPendingFlag; execution continues into the following
                 // case-1 poll, which yields until the server acks. Case 1 with no
-                // outstanding tag skips past (+2); retail spins on any other case
+                // outstanding tag advances and yields; retail spins on any other case
                 // byte, so authored data cannot hold one (research/XiEvents/OpCodes/0x0043.md).
                 OP_SENDTAG => match self.byte_at(1) {
                     0 => {
+                        self.event_signals.lock().unwrap().send_tag_pending = true;
                         self.pending_ack = Some(PendingTag::SendTag {
                             end_para: self.work_zone(1) as u32,
                         });
                         self.exec_pointer += 2;
                     }
-                    1 => match &self.pending_ack {
-                        Some(tag) => return StepResult::AwaitServerAck(tag.clone()),
-                        None => self.exec_pointer += 2,
-                    },
+                    1 => {
+                        if self.event_signals.lock().unwrap().send_tag_pending {
+                            return match &self.pending_ack {
+                                Some(tag) => StepResult::AwaitServerAck(tag.clone()),
+                                None => StepResult::Waiting,
+                            };
+                        }
+                        self.exec_pointer += 2;
+                        self.update_yielded = true;
+                        return StepResult::Waiting;
+                    }
                     _ => self.exec_pointer += 2,
                 },
                 // Case 0 sends the position tag: c2s EVENTENDXZY with x/y/z
@@ -2068,20 +2089,18 @@ impl EventVm {
                     self.advance(op);
                     return self.emit_open_message();
                 }
-                OP_MESWAIT => match self.message_open {
+                OP_MESWAIT => match self.message_open() {
                     MESSAGE_OPEN_NONE => self.exec_pointer += 1,
                     MESSAGE_OPEN_INVALID => {
                         self.finished = true;
                         return StepResult::Cancelled;
                     }
                     _ => {
-                        // The frame is up (message_open AWAITING): emit it and
-                        // keep it pending so re-steps park at the top of
-                        // [`Self::step`] until dismissal; [`Self::dismiss_message`]
-                        // clears both (research/XiEvents/OpCodes/0x0023.md).
+                        // The shared frame stays open; only this poll holds its selected instruction.
+                        // Another actor can wait without owning the frame payload.
                         return match self.pending_message.clone() {
                             Some(msg) => StepResult::AwaitMessage(msg),
-                            None => StepResult::AwaitMessageAck,
+                            None => StepResult::Waiting,
                         };
                     }
                 },
@@ -2949,10 +2968,8 @@ impl EventVm {
         self.exec_pointer += self.op_width(op, fixed) as usize;
     }
 
-    /// Yield on the frame [`Self::open_message`] just opened. Retail prints the
-    /// line at the EventMess opcode (CliEventMessOpenFlag goes up there) and only
-    /// parks at MESWAIT, so a yield between the two must not hold the frame back
-    /// (research/XiEvents/OpCodes/0x001D.md, 0x0023.md).
+    /// Publish the opened frame through the current single-outcome host bridge.
+    /// The original MESSAGE opcode continues until an actual interpreter yield.
     fn emit_open_message(&self) -> StepResult {
         match self.pending_message.clone() {
             Some(msg) => StepResult::AwaitMessage(msg),
@@ -2960,10 +2977,9 @@ impl EventVm {
         }
     }
 
-    /// Set `CliEventMessOpenFlag` and hold the message for the MESWAIT (0x23)
-    /// that yields it — the shape every message opcode shares.
+    /// Open the event-wide message marker and retain this task's frame payload.
     fn open_message(&mut self, message_id: u32, speaker_index: Option<u16>) {
-        self.message_open = MESSAGE_OPEN_AWAITING;
+        self.event_signals.lock().unwrap().message_open = MESSAGE_OPEN_AWAITING;
         self.pending_message = Some(EventMessage {
             message_id,
             speaker_index,
@@ -3409,6 +3425,7 @@ mod tests {
             "the master must see the child's held tag"
         );
         e.ack_server();
+        assert_eq!(e.step(), StepResult::Waiting, "SENDTAG release yields");
         assert!(
             e.pending_tag().is_none(),
             "the release must reach the child"
@@ -3468,6 +3485,7 @@ mod tests {
         );
         e.apply_pending_num(&[11, 22, 33, 44, 55, 66, 77, 88]);
         e.ack_server();
+        assert_eq!(e.step(), StepResult::Waiting, "SENDTAG release yields");
         assert_eq!(
             e.step(),
             StepResult::Waiting,
@@ -6838,15 +6856,17 @@ mod tests {
         );
 
         e.ack_server();
+        assert_eq!(e.step(), StepResult::Waiting, "SENDTAG release yields");
         assert_eq!(e.step(), StepResult::Done);
     }
 
-    /// A bare case-1 poll of the send-tag opcode with no outstanding tag takes
-    /// retail's acknowledged path: skip past and run on.
+    /// A cleared SENDTAG poll advances and yields before the following opcode.
     #[test]
     fn sendtag_poll_without_pending_tag_skips() {
         let data = vec![OP_SENDTAG, 0x01, OP_END];
         let mut e = vm(data, vec![]);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), 2);
         assert_eq!(e.step(), StepResult::Done);
     }
 
@@ -7034,6 +7054,7 @@ mod tests {
         );
 
         e.ack_server();
+        assert_eq!(e.step(), StepResult::Waiting, "SENDTAG release yields");
         assert_eq!(e.step(), StepResult::Done);
         assert_eq!(e.exec_pointer(), 23, "must land on END past the SET_ONE");
         assert_eq!(

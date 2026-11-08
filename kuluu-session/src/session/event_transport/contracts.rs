@@ -774,7 +774,10 @@ async fn registration_reply_contract() {
         ));
         assert!(!server_ack_matches(&mut host.dialog, &result_packet));
         assert!(server_ack_matches(&mut host.dialog, &generic_packet));
-        let step = host.step(Drive::ServerAck);
+        let release = host.step(Drive::ServerAck);
+        assert!(matches!(release.advance, Advance::Waiting));
+        assert!(release.payload.is_empty());
+        let step = host.step(Drive::Tick(0.0));
         let Advance::Frame(frame) = step.advance else {
             panic!("second request did not resume")
         };
@@ -840,7 +843,10 @@ async fn owner_child_server_acknowledgement_contract() {
             data: &generic_ack,
         }
     ));
-    let step = host.step(Drive::ServerAck);
+    let release = host.step(Drive::ServerAck);
+    assert!(matches!(release.advance, Advance::Waiting));
+    assert!(packets(&release).is_empty());
+    let step = host.step(Drive::Tick(0.0));
     assert!(matches!(step.advance, Advance::Frame(_)));
     let step = host.step(Drive::Choice(0));
     assert!(matches!(step.advance, Advance::Ended { .. }));

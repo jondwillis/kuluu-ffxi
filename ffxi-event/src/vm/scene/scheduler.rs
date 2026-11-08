@@ -2,6 +2,7 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, Weak};
 
 use super::{ActorLookup, EventVm, SharedActorState, REQUEST_STACK_LIMIT};
+use crate::vm::EventSignals;
 
 /// Host-provided actor order and admission for one dispatch pass.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -111,6 +112,7 @@ pub(super) struct Scheduler {
     pub actors: BTreeMap<u32, ActorQueue>,
     generation: u64,
     pub elapsed: Option<f32>,
+    pub event_signals: Arc<Mutex<EventSignals>>,
 }
 
 impl Scheduler {
@@ -118,11 +120,13 @@ impl Scheduler {
         actor: u32,
         state: SharedActorState,
         initial_tag: u8,
+        event_signals: Arc<Mutex<EventSignals>>,
     ) -> (Arc<Mutex<Self>>, TaskKey) {
         let mut scheduler = Self {
             actors: BTreeMap::new(),
             generation: 1,
             elapsed: None,
+            event_signals,
         };
         let queue = scheduler
             .actors
