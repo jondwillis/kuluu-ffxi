@@ -560,10 +560,12 @@ fn answered_frames_close_while_their_root_or_child_task_is_preempted() {
                 vm
             };
             let result = vm.step();
-            assert!(matches!(
-                result,
-                StepResult::AwaitMessage(_) | StepResult::AwaitChoice(_)
-            ));
+            if menu {
+                assert!(matches!(result, StepResult::AwaitChoice(_)));
+            } else {
+                assert_eq!(result, StepResult::Waiting);
+                assert_eq!(vm.take_message_publications().len(), 1);
+            }
             assert!(vm.frame_displayed());
             assert!(vm.push_request(FIRST, 0, 1));
             assert_eq!(vm.step(), StepResult::Waiting);
@@ -606,7 +608,8 @@ fn frame_response_keys_survive_retirement_and_reuse_of_another_record() {
     let mut vm = waiting_root(vec![owner]);
     assert!(vm.push_request(FIRST, 32, 0));
     assert!(vm.push_request(FIRST, 16, 1));
-    assert!(matches!(vm.step(), StepResult::AwaitMessage(_)));
+    assert_eq!(vm.step(), StepResult::Waiting);
+    assert_eq!(vm.take_message_publications().len(), 1);
     retire(&mut vm, FIRST, 0);
     assert!(vm.push_request(FIRST, 0, 2));
     assert_eq!(vm.step(), StepResult::Waiting);

@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "beads": {
+    "sequencing": "kuluu-next-f6s0.18.11.4.4",
+    "actor_retention": "kuluu-next-f6s0.18.11.4.4.2",
+    "native_background_input": "kuluu-next-f6s0.18.11.4.4.3"
+  },
+  "scope": "Qualified MESSAGE opcode 0x1D execution and ordered publication, plus an independent native background-input correction. Paired fidelity remains open.",
+  "base_commit": "2a9436f587aedee6e98daf7010c528f3ebfdf1aa",
+  "observable_specification": {
+    "path": "docs/event-message-publication-observations.json",
+    "sha256": "713a8367cf5697c43b8b75b53847dfe1b8b26dd2621ffdbef0bdcb80a1fde5d9",
+    "research_commit": "2a9436f587aedee6e98daf7010c528f3ebfdf1aa",
+    "coverage": "Sixteen original-instruction cases and one mutation control. Implementation performed independently in this later session.",
+    "identity": {
+      "game_version": "30261006_0",
+      "original_path": "build/game-installs/30261006_0/FFXiMain.dll",
+      "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+      "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+      "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+      "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+      "local_reference_changes": "none",
+      "text_check": "Independently decompress the installed DLL and compare all text bytes with the unpacked image.",
+      "adapter_overlap": "No selected instruction span or dispatch-data byte overlaps a declared generated patch, hook or wrapper.",
+      "settings": "Static original-instruction research. No rendering, fonts, addons, overlays, account, server or measured update timing was exercised."
+    },
+    "current_validation": "Installed original image, unpacked image and metadata hashes match. Both pinned source checkouts remain clean at the recorded commit. No original instructions executed during implementation."
+  },
+  "source_sha256": {
+    "ffxi-event/src/runner.rs": "91ee653fdfe1d6b3127af6a53767a7cc2749b9d22b4a5589c0dad38b8b3f2fd8",
+    "ffxi-event/src/vm.rs": "94af624e79c45313af497a65bebf64c6dec71f2a1c72a0af61f492d983b9fef1",
+    "ffxi-event/src/vm/scene.rs": "c6db7bf75a8088ea38265227804a6dfcabbbc2a06eb03f625b63bdd995140f1c",
+    "ffxi-event/src/vm/scene/canonical_tests.rs": "6a7fe758763f2dc7d77a691432c84fe28326d3b4696ecebaed26e0210235d5e8",
+    "ffxi-event/src/vm/scene/instruction_gate_tests.rs": "ade138913fd0f84f7b778ca3643f774217e9210f4dae959ed7e71aa70b947c70",
+    "ffxi-event/tests/transport.rs": "738ff3bf0d3982d0dca5d000ca0152e4d896efd8713c5e54ea6ae2a5d468cb48",
+    "kuluu-session/src/event_dialog.rs": "a8258ddb432df20cc37b49bf256cfff199a63f12d1f8483702ec6f5a65af0446",
+    "kuluu-session/src/session/event_transport.rs": "c0e2a2c19303920bfe007bfe8d375eaa65e302e423d57cf1ce0a8ba2a8d929c8",
+    "kuluu-session/src/session/event_transport/contracts.rs": "665572ee026eacd4db3210745443308bb8d45e3a15231c80c76401b57ce05c63",
+    "kuluu-session/src/session/mod.rs": "659e35389a09c12601a9b18f2884218da6b4b2e0a24dfc9dc81eb5b68f390151"
+  },
+  "concurrent_source_overlay": {
+    "before": "4254b801dd08482915f3b38904aadd65ccdb12be7fe07080434caf5c911dcc1e",
+    "after": "756432e59c9b47bfe5fd0e33b3f49cf3deac52548cf742ebba0cc91ea857f459",
+    "patch_sha256": "43bdc65ed720d6cde1300665419636e7c8a88c449d24c6f20147faa79b78bfa0"
+  },
+  "architecture": {
+    "domain_owner": "EventVm executes until a real yield and publishes each qualified MESSAGE into an ordered typed outbox. StepResult remains an execution outcome.",
+    "actor_owner": "Scene dispatch gathers child publications before retirement. Qualified MESSAGE actors no longer enter the legacy competing-frame retirement branch.",
+    "speaker": "Qualified MESSAGE resolves the current scene actor target index. Reserved or unresolved actors retain the existing injected speaker fallback.",
+    "runner": "DialogRunner decodes every publication. Earlier frames are drained before its returned outcome; the final ordinary frame uses the established scalar Frame bridge. Terminal outcomes retain preceding publications.",
+    "session": "DialogSession carries preceding frames independently from lifecycle outcomes. PreparedStep withholds them until packet submission succeeds. Initial submission failure clears the complete batch.",
+    "presentation": "One helper uses the existing speaker attribution, chat mirroring and EventDialog event path. Initial batches emit one EventStart before all frames.",
+    "native_input": "Background QUERYWAIT acknowledgement while a message is displayed remains Waiting. Explicit player advance still dismisses it. No-frame acknowledgement cleanup retains its previous path.",
+    "cleanup": "Force cancellation clears queued VM/runner output. Session clear discards queued dialogs; normal finish preserves preceding output until its transport owner drains it.",
+    "plugin_boundary": "Preserve pure protocol/controller ownership and existing CutscenePlugin/DialogUiPlugin integration through kuluu-next-7m8.25. No second scheduler or presentation provider.",
+    "profiles": "The current native event controller is shared by existing baseline/enhanced compositions. No optional replacement is added.",
+    "transport_order_limit": "The existing native bridge submits packets before exposing prepared UI output. Message order is preserved within the presentation stream. Cross-stream rendered cue, frame and network timing is not verified as original-equivalent."
+  },
+  "verification": {
+    "event_library_passed": 293,
+    "session_library_passed": 798,
+    "existing_session_ignored": 2,
+    "new_tests": {
+      "event_vm": 8,
+      "dialog_runner": 3,
+      "session_transport": 4
+    },
+    "october_dat_integration": {
+      "passed": 4,
+      "install": "build/game-installs/30261006_0",
+      "profile": "retail-2026-10",
+      "overlays": [],
+      "skip_guard": "Explicit install output contains no SKIP.",
+      "harness_change": "Consume and acknowledge the new independent message outbox while preserving existing content, choices, packet and movement assertions."
+    },
+    "strict_clippy": "Event/session production libraries pass -D warnings with the existing disallowed_methods allowance.",
+    "native_before_after": {
+      "baseline": {
+        "base": "2a9436f587aedee6e98daf7010c528f3ebfdf1aa",
+        "source_sha256": "59b9283f3e4f55e04e8af15016ea219114b1400b024c276b536d714afc712c6a",
+        "probe_sha256": "dd282d257236e3543bb219dc2fd6b3aaf9bd3e72728417ff5268330bc1e0e8eb",
+        "candidate_sha256": "ff58fed1028a1550ac0eafbfed4c02669e4b2ec2eecdd55e21d9451d37cab80a"
+      },
+      "baseline_result": "One background tick ended MESSAGE/QUERYWAIT without player input.",
+      "candidate_result": "Three background ticks preserve the frame; explicit player advance releases the event.",
+      "baseline_tests_passed": 1
+    },
+    "format": "Owned standalone files pass rustfmt. The shared session module retains baseline formatting outside authored hunks.",
+    "comment_review": "Reviewed only authored or changed comments against docs/comment-policy.md. Preserved existing source-history and uncertainty comments.",
+    "storage": "Shared cache cap, cleanup target and free reserve are satisfied. No cleanup required.",
+    "artifacts": "artifacts/event-message-implementation-20261108",
+    "logs_sha256": {
+      "querywait-before.log": "2e369ff098fd0f5e103398527dc0a611a7b9906d58b1a744ee108b76571ba2c0",
+      "tests.log": "3575d4f6ea3022073e28221bc0e63f6c9cd4fbb95d2b395ef16db1a7f7f1b335",
+      "transport.log": "7152272c6523e3c1357b5af6ee5d9b538fca22cd14305d3636d1bf8def811ca9",
+      "clippy.log": "8f791af69736dd797aef8f0f572d0a17e7856c825051b02f7f329e62631751e3"
+    }
+  },
+  "remaining_acceptance": [
+    "MESSAGE sequencing and competing-actor Beads remain open for paired baseline/reference verification.",
+    "Complete bootstrap initialization and selected-entry integration remain in the parent bootstrap task.",
+    "Global task retirement versus event completion remains in the existing completion-phase task.",
+    "Actual rendered frame replacement, input cadence, text/display service failures and cross-stream timing remain unverified.",
+    "Legacy message families retain their previous behavior; opcode 0x1D evidence does not qualify them.",
+    "No client, real account or server was used. No numerical whole-client fidelity score is established."
+  ]
+}

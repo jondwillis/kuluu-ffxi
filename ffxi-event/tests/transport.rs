@@ -37,6 +37,16 @@ fn lucia(dat: Arc<EventDat>, gil: i32) -> EventVm {
     vm
 }
 
+fn step_with_message_input(vm: &mut EventVm, messages: &mut Vec<u32>) -> StepResult {
+    let result = vm.step();
+    let published = vm.take_message_publications();
+    if !published.is_empty() {
+        messages.extend(published.into_iter().map(|message| message.message_id));
+        vm.dismiss_message();
+    }
+    result
+}
+
 #[test]
 fn retail_lucia_checks_balance_and_crosses_dock_only_on_purchase() {
     let Some(dat) = dat(SELBINA) else {
@@ -54,7 +64,7 @@ fn retail_lucia_checks_balance_and_crosses_dock_only_on_purchase() {
         let mut ended = false;
         let mut messages = Vec::new();
         for _ in 0..MAX_STEPS {
-            match vm.step() {
+            match step_with_message_input(&mut vm, &mut messages) {
                 StepResult::AwaitMessage(message) => {
                     messages.push(message.message_id);
                     vm.dismiss_message();
@@ -104,7 +114,7 @@ fn cancel_during_dock_walk_discards_child_and_movement() {
     };
     let mut vm = lucia(dat, WEALTHY_GIL);
     for _ in 0..MAX_STEPS {
-        match vm.step() {
+        match step_with_message_input(&mut vm, &mut Vec::new()) {
             StepResult::AwaitMessage(_) | StepResult::AwaitMessageAck => vm.dismiss_message(),
             StepResult::AwaitChoice(_) => vm.select_choice(Some(0)),
             StepResult::Waiting => vm.tick(TICK_SECONDS),
@@ -224,7 +234,7 @@ fn retail_mhaura_purchase_returns_the_servers_ticket_option() {
     );
     let mut crossed = false;
     for _ in 0..MAX_STEPS {
-        match vm.step() {
+        match step_with_message_input(&mut vm, &mut Vec::new()) {
             StepResult::AwaitMessage(_) | StepResult::AwaitMessageAck => vm.dismiss_message(),
             StepResult::AwaitChoice(_) => vm.select_choice(Some(0)),
             StepResult::Waiting => vm.tick(TICK_SECONDS),

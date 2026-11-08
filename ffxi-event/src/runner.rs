@@ -52,14 +52,11 @@ pub enum DialogStep {
     /// Hit an opcode the VM can't run; the session falls back (EVENT_END) rather
     /// than render a wrong frame. `op` is the opcode value.
     Stopped(u8),
-    /// The scene is holding on a timed wait. The host keeps the event open and
-    /// drives [`DialogRunner::tick`] until it yields something else; there is no
-    /// frame to show and nothing for the player to answer.
+    /// No new scalar frame; the event remains active and the host drives [`DialogRunner::tick`].
+    /// Earlier frames can still be available through [`DialogRunner::take_frames`].
     Waiting,
-    /// A mid-event tag was sent to the server (the send-tag or position-tag
-    /// opcode) and execution is held on its case-1 poll. The host
-    /// sends the matching c2s packet, then calls [`DialogRunner::ack_server`]
-    /// when the s2c ack (PENDINGNUM/PENDINGSTR) arrives.
+    /// Execution is waiting for pending-request acknowledgement.
+    /// Commands use [`DialogRunner::take_scene_actions`]; this result must not trigger submission.
     AwaitServerAck(PendingTag),
 }
 
@@ -72,11 +69,13 @@ enum Pending {
 
 /// Long-lived per-event driver. The `StringDat` is passed to [`advance`] rather
 /// than owned so the session can keep one zone string table cached and shared.
+/// Drain [`Self::take_frames`] after each drive, including terminal outcomes, before consuming the returned outcome.
 ///
 /// [`advance`]: Self::advance
 pub struct DialogRunner {
     vm: EventVm,
     pending: Pending,
+    published_frames: Vec<DialogFrame>,
 }
 
 impl DialogRunner {
@@ -92,6 +91,7 @@ impl DialogRunner {
         Some(Self {
             vm: EventVm::start(block, event_id, speaker_index, params)?,
             pending: Pending::Start,
+            published_frames: Vec::new(),
         })
     }
 
@@ -335,6 +335,7 @@ impl DialogRunner {
     /// [`DialogStep::Ended`] with [`EVENT_CANCELLED_END_PARA`].
     pub fn force_cancel(&mut self) {
         self.vm.force_cancel();
+        self.published_frames.clear();
     }
 
     /// Whether ESC may cancel this event right now (retail's `CliEventCancelFlag`;
@@ -366,9 +367,39 @@ impl DialogRunner {
         self.run(strings)
     }
 
+    /// Drain frames published before the returned outcome, in interpreter order.
+    pub fn take_frames(&mut self) -> Vec<DialogFrame> {
+        std::mem::take(&mut self.published_frames)
+    }
+
     fn run(&mut self, strings: &StringDat) -> DialogStep {
         loop {
-            match self.vm.step() {
+            let result = self.vm.step();
+            let messages = self.vm.take_message_publications();
+            let published = !messages.is_empty();
+            self.published_frames.extend(messages.into_iter().map(|m| {
+                DialogFrame {
+                    speaker_index: m.speaker_index,
+                    text: message_text(strings, m.message_id, &m.params),
+                    choices: Vec::new(),
+                    prompt: strings
+                        .prompt(m.message_id as usize)
+                        .unwrap_or(DialogPrompt::Manual),
+                    params: m.params,
+                }
+            }));
+            if published {
+                self.pending = Pending::Message;
+                if matches!(
+                    result,
+                    StepResult::Waiting
+                        | StepResult::AwaitServerAck(_)
+                        | StepResult::AwaitMessageAck
+                ) {
+                    return DialogStep::Frame(self.published_frames.pop().unwrap());
+                }
+            }
+            match result {
                 StepResult::AwaitMessage(m) => {
                     self.pending = Pending::Message;
                     return DialogStep::Frame(DialogFrame {
@@ -380,6 +411,11 @@ impl DialogRunner {
                             .prompt(m.message_id as usize)
                             .unwrap_or(DialogPrompt::Manual),
                     });
+                }
+                StepResult::AwaitMessageAck
+                    if self.pending == Pending::Message && self.vm.frame_displayed() =>
+                {
+                    return DialogStep::Waiting;
                 }
                 StepResult::AwaitMessageAck => self.vm.dismiss_message(),
                 StepResult::AwaitChoice(c) => {
@@ -1349,5 +1385,60 @@ mod tests {
         // does not carry, measure nothing: the WAIT* hold falls through.
         assert_eq!(runner.routine_length(30_834, *b"zzzz", 0), None);
         assert_eq!(runner.routine_length(0xDEAD_0001, *b"s082", 0), None);
+    }
+    #[test]
+    fn message_publication_decodes_all_frames_without_extra_dispatches() {
+        let strings = strings_with(&[b"first\x00", b"second\x00"]);
+        let block = one_event_block(
+            vec![OP_MESSAGE, 0, 0x80, OP_MESSAGE, 1, 0x80, OP_MESWAIT, OP_END],
+            vec![0, 1],
+        );
+        let mut runner = DialogRunner::start(&block, 1, 5, vec![]).unwrap();
+        let DialogStep::Frame(last) = runner.advance(None, &strings) else {
+            panic!("missing final frame");
+        };
+        assert_eq!(last.text, "second");
+        let earlier = runner.take_frames();
+        assert_eq!(
+            earlier.iter().map(|f| f.text.as_str()).collect::<Vec<_>>(),
+            ["first"]
+        );
+        assert_eq!(runner.tick(0.0, &strings), DialogStep::Waiting);
+        assert!(runner.take_frames().is_empty());
+        assert!(matches!(
+            runner.advance(None, &strings),
+            DialogStep::Ended { .. }
+        ));
+    }
+
+    #[test]
+    fn message_publication_is_available_alongside_task_retirement() {
+        let strings = strings_with(&[b"last words\x00"]);
+        let block = one_event_block(vec![OP_MESSAGE, 0, 0x80, OP_END], vec![0]);
+        let mut runner = DialogRunner::start(&block, 1, 5, vec![]).unwrap();
+        assert!(matches!(
+            runner.advance(None, &strings),
+            DialogStep::Ended { .. }
+        ));
+        assert_eq!(runner.take_frames()[0].text, "last words");
+        assert!(runner.take_frames().is_empty());
+    }
+    #[test]
+    fn message_publication_querywait_keeps_the_frame_until_user_input() {
+        let strings = strings_with(&[b"hold for input\x00"]);
+        let block = one_event_block(vec![OP_MESSAGE, 0, 0x80, 0x25, OP_END], vec![0]);
+        let mut runner = DialogRunner::start(&block, 1, 5, vec![]).unwrap();
+        assert!(matches!(
+            runner.advance(None, &strings),
+            DialogStep::Frame(_)
+        ));
+        for _ in 0..3 {
+            assert_eq!(runner.tick(1.0, &strings), DialogStep::Waiting);
+            assert!(runner.frame_displayed());
+        }
+        assert!(matches!(
+            runner.advance(None, &strings),
+            DialogStep::Ended { .. }
+        ));
     }
 }

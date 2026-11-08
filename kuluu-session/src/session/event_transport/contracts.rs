@@ -902,6 +902,7 @@ async fn pending_tag_wire_contract(host: &mut Host) {
     PreparedStep {
         advance: Advance::Waiting,
         cues: Vec::new(),
+        dialogs: Vec::new(),
         payload,
         datagram_id: super::super::datagram_header_id(sequence),
     }
@@ -1474,7 +1475,7 @@ async fn pending_outbox_submits_once_across_repeated_polls() {
     for _ in 0..3 {
         let step = host.step(Drive::Tick(0.0));
         assert!(step.payload.is_empty());
-        let (advance, _) = step.send(&mut host.map, 0).await.unwrap();
+        let (advance, _, _) = step.send(&mut host.map, 0).await.unwrap();
         assert!(matches!(advance, Advance::Waiting));
         pending_outbox_no_datagram(&listener);
     }
@@ -1713,4 +1714,134 @@ fn pending_outbox_clear_discards_unsubmitted_commands() {
     )
     .payload
     .is_empty());
+}
+
+fn publication_message(program: &mut Vec<u8>, index: u16) {
+    program.push(OP_MESSAGE);
+    operand(program, REFERENCE + index);
+}
+
+async fn publication_begin(host: &mut Host) -> Vec<(u32, u16, u16, u32)> {
+    let mut automatic = vec![];
+    host.dialog.set_player_position(event_position(INITIAL));
+    super::super::begin_server_event(
+        &mut host.map,
+        &mut host.sequence,
+        0,
+        ZONE,
+        &mut host.position,
+        &mut host.dialog,
+        trigger(FARE),
+        &host.events,
+        &mut crate::event_dialog::CutsceneScope::default(),
+        &mut host.pending,
+        &mut automatic,
+        &std::collections::HashMap::new(),
+        &std::collections::HashMap::new(),
+    )
+    .await;
+    automatic
+}
+
+#[tokio::test]
+async fn message_publication_begin_emits_every_frame_after_one_start() {
+    let mut program = vec![];
+    publication_message(&mut program, 0);
+    publication_message(&mut program, 1);
+    program.extend([0x23, OP_END]);
+    let (mut host, _listener) = pending_outbox_host(EventDat {
+        blocks: vec![block(program, vec![0, 1])],
+    });
+    let _automatic = publication_begin(&mut host).await;
+    let mut order = Vec::new();
+    while let Ok(event) = host.receiver.try_recv() {
+        match event {
+            AgentEvent::EventStart { .. } => order.push("start"),
+            AgentEvent::EventDialog { .. } => order.push("dialog"),
+            _ => {}
+        }
+    }
+    assert_eq!(order, ["start", "dialog", "dialog"]);
+    let step = host.step(Drive::Tick(0.0));
+    assert!(step.dialogs.is_empty());
+    assert!(matches!(step.advance, Advance::Waiting));
+}
+
+#[tokio::test]
+async fn message_publication_survives_initial_event_retirement() {
+    let mut program = vec![];
+    publication_message(&mut program, 0);
+    program.push(OP_END);
+    let (mut host, _listener) = pending_outbox_host(EventDat {
+        blocks: vec![block(program, vec![0])],
+    });
+    let _automatic = publication_begin(&mut host).await;
+    let mut order = Vec::new();
+    while let Ok(event) = host.receiver.try_recv() {
+        match event {
+            AgentEvent::EventStart { .. } => order.push("start"),
+            AgentEvent::EventDialog { .. } => order.push("dialog"),
+            _ => {}
+        }
+    }
+    assert_eq!(order, ["start", "dialog"]);
+    assert!(host.dialog.active_end().is_none());
+    assert!(host.dialog.take_published_dialogs().is_empty());
+}
+
+#[tokio::test]
+async fn message_publication_failure_withholds_the_complete_frame_batch() {
+    let mut program = vec![];
+    publication_message(&mut program, 0);
+    publication_message(&mut program, 1);
+    program.extend([0x43, 0, 0x43, 1, OP_END]);
+    let (mut host, _listener) = pending_outbox_host(EventDat {
+        blocks: vec![block(program, vec![0, 1])],
+    });
+    host.map =
+        MapClient::connect_with_local_sync("[::1]:9".parse().unwrap(), [0u8; 20], "127.0.0.1:0")
+            .unwrap();
+    let _automatic = publication_begin(&mut host).await;
+    assert!(host.dialog.active_end().is_none());
+    assert!(host.dialog.take_published_dialogs().is_empty());
+    while let Ok(event) = host.receiver.try_recv() {
+        assert!(!matches!(event, AgentEvent::EventDialog { .. }));
+    }
+}
+
+#[tokio::test]
+async fn message_publication_prepared_step_keeps_earlier_frames_before_the_final_frame() {
+    let mut program = vec![0x1c];
+    operand(&mut program, REFERENCE + 2);
+    publication_message(&mut program, 0);
+    publication_message(&mut program, 1);
+    program.extend([OP_MESSAGE_WAIT, OP_END]);
+    let (mut host, _listener) = pending_outbox_host(EventDat {
+        blocks: vec![block(program, vec![0, 1, 1])],
+    });
+    host.begin(FARE).await;
+    let release = host.step(Drive::Tick(1.0));
+    assert!(matches!(release.advance, Advance::Waiting));
+    assert!(release.dialogs.is_empty());
+    let step = host.step(Drive::Tick(0.0));
+    assert_eq!(step.dialogs.len(), 1);
+    assert!(matches!(step.advance, Advance::Frame(_)));
+    let (advance, _cues, dialogs) = step.send(&mut host.map, 0).await.unwrap();
+    let Advance::Frame(last) = advance else {
+        panic!("missing final frame");
+    };
+    let mut targets = std::collections::HashMap::new();
+    targets.insert(INDEX, NPC);
+    let mut names = std::collections::HashMap::new();
+    names.insert(NPC, "Test speaker".to_string());
+    super::super::publish_event_dialogs(dialogs, &host.events, &targets, &names);
+    let _ = host.events.send(AgentEvent::EventDialog { dialog: last });
+    let mut frames = 0;
+    while let Ok(event) = host.receiver.try_recv() {
+        if let AgentEvent::EventDialog { .. } = event {
+            frames += 1;
+        }
+    }
+    assert_eq!(frames, 2);
+    assert!(host.step(Drive::Tick(0.0)).dialogs.is_empty());
 }

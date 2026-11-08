@@ -2648,6 +2648,13 @@ async fn begin_server_event(
         return;
     }
     let cues = dialog_session.take_cues();
+    let dialogs = dialog_session.take_published_dialogs();
+    let published_start = !dialogs.is_empty();
+    if published_start {
+        let id = crate::event_dialog::agent_event_id(unique_no, event_id);
+        cutscene.start(id, event_tx);
+        let _ = event_tx.send(AgentEvent::EventStart { event_id: id });
+    }
     if dialog_session.take_frame_closed() {
         let _ = event_tx.send(AgentEvent::DialogDismissed);
     }
@@ -2663,12 +2670,13 @@ async fn begin_server_event(
             cutscene.push(cue, event_tx);
         }
     }
+    publish_event_dialogs(dialogs, event_tx, target_cache, name_cache);
     match outcome {
         crate::event_dialog::Begin::Frame(mut dialog) => {
             cutscene.start(dialog.event_id, event_tx);
-            let _ = event_tx.send(AgentEvent::EventStart {
-                event_id: dialog.event_id,
-            });
+            if !published_start {
+                let _ = event_tx.send(AgentEvent::EventStart { event_id: dialog.event_id });
+            }
             attribute_event_speaker(&mut dialog, target_cache, name_cache);
             emit_event_speech_to_chat(event_tx, &dialog);
             let _ = event_tx.send(AgentEvent::EventDialog { dialog });
@@ -2681,7 +2689,9 @@ async fn begin_server_event(
         crate::event_dialog::Begin::Waiting => {
             let id = crate::event_dialog::agent_event_id(unique_no, event_id);
             cutscene.start(id, event_tx);
-            let _ = event_tx.send(AgentEvent::EventStart { event_id: id });
+            if !published_start {
+                let _ = event_tx.send(AgentEvent::EventStart { event_id: id });
+            }
             pending_event_end.push((unique_no, act_index, event_id));
         }
         crate::event_dialog::Begin::Undriveable { stopped_op, reason } => {
@@ -3051,10 +3061,11 @@ async fn keepalive_loop(
                                 &mut dialog_session, event_transport::Drive::Cancel, current_zone_id,
                                 &mut pending_event_end, &mut sub_seq, &mut self_pos, &event_tx,
                             ) {
-                            let (advance, cues) = step.send(map, server_last_seq).await?;
+                            let (advance, cues, dialogs) = step.send(map, server_last_seq).await?;
                             for cue in cues {
                                 cutscene.push(cue, &event_tx);
                             }
+                            publish_event_dialogs(dialogs, &event_tx, &target_cache, &name_cache);
                             if dialog_session.take_frame_closed() {
                                 let _ = event_tx.send(AgentEvent::DialogDismissed);
                             }
@@ -3231,10 +3242,11 @@ async fn keepalive_loop(
                                 &mut dialog_session, event_transport::Drive::Choice(choice), current_zone_id,
                                 &mut pending_event_end, &mut sub_seq, &mut self_pos, &event_tx,
                             ) {
-                            let (advance, cues) = step.send(map, server_last_seq).await?;
+                            let (advance, cues, dialogs) = step.send(map, server_last_seq).await?;
                             for cue in cues {
                                 cutscene.push(cue, &event_tx);
                             }
+                            publish_event_dialogs(dialogs, &event_tx, &target_cache, &name_cache);
                             if dialog_session.take_frame_closed() {
                                 let _ = event_tx.send(AgentEvent::DialogDismissed);
                             }
@@ -4649,10 +4661,11 @@ async fn keepalive_loop(
                         &mut dialog_session, event_transport::Drive::Tick(SESSION_TICK_PERIOD.as_secs_f32()), current_zone_id,
                         &mut pending_event_end, &mut sub_seq, &mut self_pos, &event_tx,
                     ) {
-                    let (advance, cues) = step.send(map, server_last_seq).await?;
+                    let (advance, cues, dialogs) = step.send(map, server_last_seq).await?;
                     for cue in cues {
                         cutscene.push(cue, &event_tx);
                     }
+                    publish_event_dialogs(dialogs, &event_tx, &target_cache, &name_cache);
                     if dialog_session.take_frame_closed() {
                         let _ = event_tx.send(AgentEvent::DialogDismissed);
                     }
@@ -5121,7 +5134,7 @@ async fn keepalive_loop(
                                     current_zone_id, &mut pending_event_end, &mut sub_seq,
                                     &mut self_pos, &event_tx,
                                 ) else { continue; };
-                                let (advance, cues) = match step.send(map, server_last_seq).await {
+                                let (advance, cues, dialogs) = match step.send(map, server_last_seq).await {
                                     Ok(outcome) => outcome,
                                     Err(error) => {
                                         tracing::warn!(%error, "event acknowledgement send failed");
@@ -5131,6 +5144,7 @@ async fn keepalive_loop(
                                 for cue in cues {
                                     cutscene.push(cue, &event_tx);
                                 }
+                                publish_event_dialogs(dialogs, &event_tx, &target_cache, &name_cache);
                                 if dialog_session.take_frame_closed() {
                                     let _ = event_tx.send(AgentEvent::DialogDismissed);
                                 }
@@ -7493,6 +7507,19 @@ fn attribute_event_speaker(
             None => String::new(),
         }),
     };
+}
+
+fn publish_event_dialogs(
+    dialogs: Vec<crate::state::DialogState>,
+    events: &EventSender,
+    targets: &std::collections::HashMap<u16, u32>,
+    names: &std::collections::HashMap<u32, String>,
+) {
+    for mut dialog in dialogs {
+        attribute_event_speaker(&mut dialog, targets, names);
+        emit_event_speech_to_chat(events, &dialog);
+        let _ = events.send(AgentEvent::EventDialog { dialog });
+    }
 }
 
 /// Copy an NPC's event *speech* (a VM message frame — `prompt` set, no `choices`)

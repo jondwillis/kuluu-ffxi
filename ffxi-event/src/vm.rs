@@ -47,10 +47,9 @@ pub struct EventChoice {
     pub params: Vec<i32>,
 }
 
-/// A mid-event tag the VM has sent to the server and holds execution on until
-/// the s2c ack (PENDINGNUM/PENDINGSTR) arrives. The two shapes are the c2s
-/// packets retail's pending-tag functions build: EVENTEND for a send-tag,
-/// EVENTENDXZY for a position tag (research/XiPackets/world/client/0x005B, 0x005C).
+/// Native request metadata retained until acknowledgement.
+/// Submission belongs to the scene-action transport bridge.
+/// Existing wire history: research/XiPackets/world/client/0x005B and 0x005C.
 #[derive(Debug, Clone, PartialEq)]
 pub enum PendingTag {
     /// `FUNC_SendPendingTag`: the client returns `Work_Zone[1]` as the 0x05B
@@ -98,8 +97,9 @@ pub enum PendingTag {
 /// carries floats.
 #[derive(Debug, Clone, PartialEq)]
 pub enum StepResult {
-    /// A message was shown (0x1D/0x2B/0x48/0x49/0xB0) and the VM is blocked on
-    /// MESWAIT (0x23). The host displays it, then calls
+    /// A legacy message family opened a frame or reached its message poll.
+    /// MESSAGE publications use [`EventVm::take_message_publications`] independently of this result.
+    /// The host displays the frame, then calls
     /// [`EventVm::dismiss_message`] + [`EventVm::step`].
     AwaitMessage(EventMessage),
     /// MESWAIT reached with no fresh message (a dialog is still open).
@@ -129,9 +129,8 @@ pub enum StepResult {
     /// while a host-armed, DAT-bounded action still has frames left; those holds
     /// are bounded by the routine's authored length, so they cannot hang.
     Waiting,
-    /// A mid-event tag was sent to the server (the send-tag or position-tag
-    /// opcode) and execution is held on its case-1 poll until the s2c ack
-    /// arrives; the host calls [`EventVm::ack_server`] when it does.
+    /// Execution is waiting for pending-request acknowledgement.
+    /// Commands use [`EventVm::take_scene_actions`]; this result must not trigger submission.
     AwaitServerAck(PendingTag),
 }
 
@@ -646,6 +645,9 @@ pub struct EventVm {
     /// Event-wide instruction signals; frame payloads retain their presentation owner.
     event_signals: Arc<Mutex<EventSignals>>,
     pending_message: Option<EventMessage>,
+    message_publications: Vec<EventMessage>,
+    /// Qualified MESSAGE publishes independently; other message families retain their existing bridge.
+    message_uses_outbox: bool,
     pending_choice: Option<EventChoice>,
     selection_made: bool,
     /// Retail's `CliEventCancelFlag`: whether ESC may cancel this event. Armed
@@ -915,6 +917,8 @@ impl EventVm {
             param_len: params.len().min(EVENT_PARAM_COUNT),
             event_signals: Arc::new(Mutex::new(EventSignals::default())),
             pending_message: None,
+            message_publications: Vec::new(),
+            message_uses_outbox: false,
             pending_choice: None,
             selection_made: false,
             cancel_armed: true,
@@ -960,13 +964,15 @@ impl EventVm {
             .collect()
     }
 
-    /// Clear the open-dialog flag after the player dismisses a message, so the
-    /// next [`step`](Self::step) advances past MESWAIT. The frame is dropped with
-    /// it: while it stays up, MESWAIT re-emits it instead of acking (retail
-    /// yields every frame until dismissal). When a child request holds the open
-    /// frame (`Scene::dialog_child`), the dismissal reaches that child: retail's
-    /// CliEventMessOpenFlag is one global flag shared by every entity's VM
-    /// (research/XiEvents/OpCodes/0x001D.md, 0x0023.md).
+    /// Drain MESSAGE publications without running or retaining their producing tasks.
+    pub fn take_message_publications(&mut self) -> Vec<EventMessage> {
+        std::mem::take(&mut self.message_publications)
+    }
+
+    /// Clear the shared message marker and this task's retained payload after dismissal.
+    /// Legacy frame-holder routing also delivers dismissal to its producing child.
+    /// Shared-marker evidence: docs/event-message-publication-observations.json.
+    /// Legacy notes: research/XiEvents/OpCodes/0x001D.md and 0x0023.md.
     pub fn dismiss_message(&mut self) {
         self.event_signals.lock().unwrap().message_open = MESSAGE_OPEN_NONE;
         self.pending_message = None;
@@ -984,7 +990,8 @@ impl EventVm {
     /// `PTR_TalkWinFlag` for the message half of the talk window. The menu
     /// half is `pending_choice`, checked by the QUERYWAIT arms themselves.
     fn message_frame_open(&self) -> bool {
-        self.pending_message.is_some() || self.message_open() == MESSAGE_OPEN_AWAITING
+        (!self.message_uses_outbox && self.pending_message.is_some())
+            || self.message_open() == MESSAGE_OPEN_AWAITING
     }
 
     /// Mark the open message invalid so the next MESWAIT force-cancels the
@@ -1102,6 +1109,7 @@ impl EventVm {
         self.finished = true;
         self.pending_ack = None;
         self.scene_actions.clear();
+        self.message_publications.clear();
         self.event_signals.lock().unwrap().send_tag_pending = false;
         self.wait = None;
         self.action_holds.clear();
@@ -1701,6 +1709,7 @@ impl EventVm {
     }
 
     /// Run one admitted-actor dispatch pass or one standalone interpreter yield.
+    /// Drain [`Self::take_message_publications`] after every pass, including terminal results.
     pub fn step(&mut self) -> StepResult {
         self.update_yielded = false;
         let result = if self.owns_scheduler() {
@@ -2056,9 +2065,16 @@ impl EventVm {
                 }
                 OP_MESSAGE => {
                     let message_id = self.getworkofs(MESSAGE_ID_OFS, 0) as u32;
-                    self.open_message(message_id, Some(self.speaker_index));
+                    let speaker = self
+                        .scene
+                        .as_ref()
+                        .and_then(|scene| ActorLookup(scene.actor).target_index())
+                        .unwrap_or(self.speaker_index);
+                    self.open_message(message_id, Some(speaker));
+                    self.message_uses_outbox = true;
+                    self.message_publications
+                        .push(self.pending_message.clone().unwrap());
                     self.advance(op);
-                    return self.emit_open_message();
                 }
                 OP_MESSAGE_ACTOR => {
                     let speaker = self.actor_index(self.eventgetcode2(ACTOR_LOOKUP_OFS));
@@ -2106,8 +2122,8 @@ impl EventVm {
                         // The shared frame stays open; only this poll holds its selected instruction.
                         // Another actor can wait without owning the frame payload.
                         return match self.pending_message.clone() {
-                            Some(msg) => StepResult::AwaitMessage(msg),
-                            None => StepResult::Waiting,
+                            Some(msg) if !self.message_uses_outbox => StepResult::AwaitMessage(msg),
+                            _ => StepResult::Waiting,
                         };
                     }
                 },
@@ -2975,8 +2991,7 @@ impl EventVm {
         self.exec_pointer += self.op_width(op, fixed) as usize;
     }
 
-    /// Publish the opened frame through the current single-outcome host bridge.
-    /// The original MESSAGE opcode continues until an actual interpreter yield.
+    /// Preserve the legacy frame-result bridge for message families awaiting separate qualification.
     fn emit_open_message(&self) -> StepResult {
         match self.pending_message.clone() {
             Some(msg) => StepResult::AwaitMessage(msg),
@@ -2986,6 +3001,7 @@ impl EventVm {
 
     /// Open the event-wide message marker and retain this task's frame payload.
     fn open_message(&mut self, message_id: u32, speaker_index: Option<u16>) {
+        self.message_uses_outbox = false;
         self.event_signals.lock().unwrap().message_open = MESSAGE_OPEN_AWAITING;
         self.pending_message = Some(EventMessage {
             message_id,
@@ -4207,7 +4223,8 @@ mod tests {
         assert_eq!(e.park(), Park::None, "an ended VM is not parked");
 
         let mut e = vm(vec![OP_MESSAGE, 0x00, 0x80, OP_MESWAIT, OP_END], vec![100]);
-        assert!(matches!(e.step(), StepResult::AwaitMessage(_)));
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.take_message_publications().len(), 1);
         assert_eq!(
             e.park(),
             Park::Frame,
@@ -4706,13 +4723,14 @@ mod tests {
     #[test]
     fn message_then_meswait_yields_then_resumes() {
         let mut e = vm(vec![OP_MESSAGE, 0x00, 0x80, OP_MESWAIT, OP_END], vec![900]);
+        assert_eq!(e.step(), StepResult::Waiting);
         assert_eq!(
-            e.step(),
-            StepResult::AwaitMessage(EventMessage {
+            e.take_message_publications(),
+            [EventMessage {
                 message_id: 900,
                 speaker_index: Some(5),
                 params: vec![],
-            })
+            }]
         );
         // Still parked on MESWAIT until dismissed: retail yields every tick
         // with the open flag up, so a re-step reports Waiting rather than an
@@ -4743,13 +4761,14 @@ mod tests {
             OP_END,
         ];
         let mut e = EventVm::start(&block(data, vec![900, 0]), 7, 5, params.clone()).unwrap();
+        assert_eq!(e.step(), StepResult::Waiting);
         assert_eq!(
-            e.step(),
-            StepResult::AwaitMessage(EventMessage {
+            e.take_message_publications(),
+            [EventMessage {
                 message_id: 900,
                 speaker_index: Some(5),
                 params: params.clone(),
-            })
+            }]
         );
         e.dismiss_message();
         assert_eq!(
@@ -4767,13 +4786,14 @@ mod tests {
     fn message_id_from_work_local_zero_until_set() {
         // ref index 5 (a WorkLocal slot, unset) -> message_id 0.
         let mut e = vm(vec![OP_MESSAGE, 5, 0, OP_MESWAIT, OP_END], vec![]);
+        assert_eq!(e.step(), StepResult::Waiting);
         assert_eq!(
-            e.step(),
-            StepResult::AwaitMessage(EventMessage {
+            e.take_message_publications(),
+            [EventMessage {
                 message_id: 0,
                 speaker_index: Some(5),
                 params: vec![],
-            })
+            }]
         );
     }
 
@@ -5272,7 +5292,8 @@ mod tests {
     fn op_25_querywait_after_a_dismissed_message_skips() {
         let data = vec![OP_MESSAGE, 0x00, 0x80, OP_QUERYWAIT, OP_END];
         let mut e = vm(data, vec![900]);
-        assert!(matches!(e.step(), StepResult::AwaitMessage(_)));
+        assert_eq!(e.step(), StepResult::AwaitMessageAck);
+        assert_eq!(e.take_message_publications().len(), 1);
         e.dismiss_message();
         assert_eq!(e.step(), StepResult::Done);
         assert_eq!(e.exec_pointer(), 4);
@@ -5455,7 +5476,8 @@ mod tests {
     #[test]
     fn cancelled_message_ends_event_at_meswait() {
         let mut e = vm(vec![OP_MESSAGE, 0x00, 0x80, OP_MESWAIT, OP_END], vec![900]);
-        assert!(matches!(e.step(), StepResult::AwaitMessage(_)));
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.take_message_publications().len(), 1);
         e.cancel_message();
         assert_eq!(e.step(), StepResult::Cancelled);
     }
@@ -5495,13 +5517,14 @@ mod tests {
             OP_END,
         ];
         let mut e = vm(data, vec![55]);
+        assert_eq!(e.step(), StepResult::Waiting);
         assert_eq!(
-            e.step(),
-            StepResult::AwaitMessage(EventMessage {
+            e.take_message_publications(),
+            [EventMessage {
                 message_id: 55,
                 speaker_index: Some(5),
                 params: vec![],
-            })
+            }]
         );
     }
 
@@ -5551,13 +5574,14 @@ mod tests {
             OP_END,
         ];
         let mut e = vm(data, vec![0, 0, 15, 8]);
+        assert_eq!(e.step(), StepResult::Waiting);
         assert_eq!(
-            e.step(),
-            StepResult::AwaitMessage(EventMessage {
+            e.take_message_publications(),
+            [EventMessage {
                 message_id: 8,
                 speaker_index: Some(5),
                 params: vec![],
-            })
+            }]
         );
     }
 
@@ -6478,13 +6502,14 @@ mod tests {
         data.push(OP_CLOSE_MAP);
         data.push(OP_END);
         let mut e = vm(data, vec![900, 230, 0, 7]);
+        assert_eq!(e.step(), StepResult::Waiting);
         assert_eq!(
-            e.step(),
-            StepResult::AwaitMessage(EventMessage {
+            e.take_message_publications(),
+            [EventMessage {
                 message_id: 900,
                 speaker_index: Some(5),
                 params: vec![],
-            })
+            }]
         );
         let cues = e.take_cues();
         assert!(
@@ -7836,8 +7861,15 @@ mod tests {
         ] {
             let data = message_program(op, &operands);
             let mut e = EventVm::start(&block(data, vec![MSG_ID]), 7, 5, params.clone()).unwrap();
-            let StepResult::AwaitMessage(m) = e.step() else {
-                panic!("op 0x{op:02X} produced no message");
+            let result = e.step();
+            let m = if op == OP_MESSAGE {
+                assert_eq!(result, StepResult::Waiting);
+                e.take_message_publications().pop().unwrap()
+            } else {
+                let StepResult::AwaitMessage(m) = result else {
+                    panic!("missing legacy message");
+                };
+                m
             };
             assert_eq!(m.params, params, "op 0x{op:02X} dropped event params");
         }
@@ -8216,5 +8248,150 @@ mod tests {
             [crate::vm::scene::SceneAction::PlayerPosition(expected)]
         );
         assert_eq!(e.controlled_position(), Some(expected));
+    }
+    #[test]
+    fn message_publication_runs_timer_in_the_opening_pass() {
+        for units in [0, 1, 2, 60] {
+            let mut e = vm(
+                vec![OP_MESSAGE, 0, 0x80, OP_WAIT, 1, 0x80, OP_END],
+                vec![123, units],
+            );
+            e.tick(1.0 / 60.0);
+            assert_eq!(e.step(), StepResult::Waiting);
+            assert_eq!(e.exec_pointer(), if units == 0 { 6 } else { 3 });
+            assert_eq!(e.task_wait_remaining(), units as f32 - 1.0);
+            assert_eq!(
+                e.take_message_publications()
+                    .iter()
+                    .map(|m| m.message_id)
+                    .collect::<Vec<_>>(),
+                [123]
+            );
+        }
+    }
+
+    #[test]
+    fn message_publication_reaches_actor_early_exit_before_returning() {
+        let mut program = vec![OP_MESSAGE, 0, 0x80, 0x56];
+        program.extend_from_slice(&NPC_SERVER_ID.to_le_bytes());
+        program.push(OP_END);
+        let mut e = vm(program, vec![123]);
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), 8);
+        assert_eq!(e.take_message_publications().len(), 1);
+        assert!(e.frame_displayed());
+    }
+
+    #[test]
+    fn message_publication_and_pending_command_share_an_execution_pass() {
+        let mut e = vm(
+            vec![OP_MESSAGE, 0, 0x80, OP_SENDTAG, 0, OP_SENDTAG, 1, OP_END],
+            vec![123],
+        );
+        e.work_zone.lock().unwrap()[1] = 42;
+        assert_eq!(
+            e.step(),
+            StepResult::AwaitServerAck(PendingTag::SendTag { end_para: 42 })
+        );
+        assert_eq!(e.take_message_publications().len(), 1);
+        assert_eq!(
+            e.take_scene_actions(),
+            [scene::SceneAction::PendingTag(PendingTag::SendTag {
+                end_para: 42
+            })]
+        );
+        assert!(matches!(e.step(), StepResult::AwaitServerAck(_)));
+        assert!(e.take_message_publications().is_empty());
+        assert!(e.take_scene_actions().is_empty());
+    }
+
+    #[test]
+    fn message_publication_keeps_consecutive_calls_in_instruction_order() {
+        let mut e = vm(
+            vec![OP_MESSAGE, 0, 0x80, OP_MESSAGE, 1, 0x80, OP_MESWAIT, OP_END],
+            vec![123, 456],
+        );
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), 6);
+        assert_eq!(
+            e.take_message_publications()
+                .iter()
+                .map(|m| m.message_id)
+                .collect::<Vec<_>>(),
+            [123, 456]
+        );
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert!(e.take_message_publications().is_empty());
+        e.dismiss_message();
+        assert_eq!(e.step(), StepResult::Done);
+    }
+
+    #[test]
+    fn message_publication_survives_its_producing_task_retirement() {
+        let mut e = vm(vec![OP_MESSAGE, 0, 0x80, OP_END], vec![123]);
+        assert_eq!(e.step(), StepResult::Done);
+        assert_eq!(e.take_message_publications().len(), 1);
+        assert!(e.frame_displayed());
+    }
+
+    #[test]
+    fn message_publication_preserves_shared_state_during_selected_entry_reseed() {
+        let mut program = vec![OP_MESSAGE, 0, 0x80, OP_MESWAIT];
+        program.resize(16, OP_END);
+        program.extend([OP_MESWAIT, OP_END]);
+        let mut e = vm(program, vec![123]);
+        assert_eq!(e.step(), StepResult::Waiting);
+        e.exec_pointer = 16;
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert_eq!(e.exec_pointer(), 16);
+        assert_eq!(e.take_message_publications().len(), 1);
+        e.dismiss_message();
+        assert_eq!(e.step(), StepResult::Done);
+    }
+
+    #[test]
+    fn message_publication_force_cancel_discards_unsubmitted_output() {
+        let mut e = vm(vec![OP_MESSAGE, 0, 0x80, OP_MESWAIT, OP_END], vec![123]);
+        assert_eq!(e.step(), StepResult::Waiting);
+        e.force_cancel();
+        assert!(e.take_message_publications().is_empty());
+        assert_eq!(e.step(), StepResult::Cancelled);
+    }
+
+    #[test]
+    fn message_publication_keeps_both_actor_tasks_until_shared_dismissal() {
+        let root = block(vec![OP_END], vec![]);
+        let mut first = block(vec![OP_MESSAGE, 0, 0x80, OP_MESWAIT, OP_END], vec![123]);
+        first.actor = NPC_SERVER_ID;
+        let mut second = first.clone();
+        second.actor += 1;
+        second.references = vec![456];
+        let mut e = vm(vec![OP_END], vec![]);
+        e.attach_scene(
+            std::sync::Arc::new(ffxi_dat::event_dat::EventDat {
+                blocks: vec![root, first.clone(), second.clone()],
+            }),
+            ffxi_dat::event_dat::ZONE_PLAYER_ACTOR,
+            scene::EventPosition::default(),
+        );
+        e.spawn_owner(&first, 0);
+        e.spawn_owner(&second, 0);
+        assert_eq!(e.step(), StepResult::Waiting);
+        let messages = e.take_message_publications();
+        assert_eq!(
+            messages.iter().map(|m| m.message_id).collect::<Vec<_>>(),
+            [123, 456]
+        );
+        assert_eq!(
+            messages.iter().map(|m| m.speaker_index).collect::<Vec<_>>(),
+            [
+                ActorLookup(first.actor).target_index(),
+                ActorLookup(second.actor).target_index()
+            ]
+        );
+        assert_eq!(e.step(), StepResult::Waiting);
+        assert!(e.take_message_publications().is_empty());
+        e.dismiss_message();
+        assert_eq!(e.step(), StepResult::Done);
     }
 }

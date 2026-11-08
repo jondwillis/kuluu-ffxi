@@ -42,7 +42,8 @@ fn message_reseeding_preserves_the_frame_without_blocking_an_unrelated_instructi
         vec![OP_MESSAGE, 0, 0x80, OP_MESWAIT],
         vec![OP_MESWAIT, OP_END],
     );
-    assert!(matches!(vm.step(), StepResult::AwaitMessage(_)));
+    assert_eq!(vm.step(), StepResult::Waiting);
+    assert_eq!(vm.take_message_publications().len(), 1);
     let message = vm.pending_message.clone();
     vm.set_task_wait_remaining(19.0);
     vm.actor_state.lock().unwrap().jump_index = 1;
@@ -88,7 +89,8 @@ fn a_message_poll_in_another_actor_waits_on_the_shared_marker() {
     let other = block(OTHER, vec![OP_MESWAIT, OP_END], vec![0, 0]);
     let mut vm = controller(root, vec![other]);
     assert!(vm.push_request(OTHER, 8, 1));
-    assert!(matches!(vm.step(), StepResult::AwaitMessage(_)));
+    assert_eq!(vm.step(), StepResult::Waiting);
+    assert_eq!(vm.take_message_publications().len(), 1);
     assert_eq!(vm.with_child_vm(OTHER, 0, |child| child.exec_pointer()), 0);
     assert_eq!(vm.step(), StepResult::Waiting);
     assert_eq!(vm.with_child_vm(OTHER, 0, |child| child.exec_pointer()), 0);
@@ -139,7 +141,8 @@ fn cancellation_clears_shared_signals_and_scope_disposal_releases_them() {
     let mut vm = controller(root, vec![other]);
     assert!(vm.push_request(OTHER, 8, 1));
     let weak = Arc::downgrade(&vm.event_signals);
-    assert!(matches!(vm.step(), StepResult::AwaitMessage(_)));
+    assert!(matches!(vm.step(), StepResult::AwaitServerAck(_)));
+    assert_eq!(vm.take_message_publications().len(), 1);
     assert!(vm.with_child_vm(OTHER, 0, |child| Arc::ptr_eq(
         &child.event_signals,
         &weak.upgrade().unwrap()
@@ -159,7 +162,8 @@ fn replacement_bodies_bind_to_the_controller_signal_owner() {
     let root = block(ROOT, vec![OP_MESSAGE, 0, 0x80, OP_MESWAIT, OP_END], vec![0]);
     let other = block(OTHER, vec![OP_MESWAIT, OP_END], vec![0, 0]);
     let mut vm = controller(root, vec![other.clone()]);
-    assert!(matches!(vm.step(), StepResult::AwaitMessage(_)));
+    assert_eq!(vm.step(), StepResult::Waiting);
+    assert_eq!(vm.take_message_publications().len(), 1);
     assert!(vm.push_request(OTHER, 8, 1));
     let scene = vm.scene.as_ref().unwrap();
     let scheduler = scene.scheduler.get().unwrap();

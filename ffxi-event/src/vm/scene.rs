@@ -543,6 +543,8 @@ impl EventVm {
                             .push(cue.resolve_event_actor(ActorLookup(key.actor)));
                     }
                     self.scene_actions.extend(vm.take_scene_actions());
+                    self.message_publications
+                        .extend(vm.take_message_publications());
                     self.param_len = vm.param_len;
                     if let Some(scene) = &mut self.scene {
                         scene.controls_position |= vm.controls_player_position();

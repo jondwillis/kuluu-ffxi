@@ -19,6 +19,7 @@ pub(crate) struct DrivePermit(());
 pub(super) struct PreparedStep {
     advance: Advance,
     cues: Vec<ResolvedCue>,
+    dialogs: Vec<crate::state::DialogState>,
     payload: Vec<u8>,
     datagram_id: u16,
 }
@@ -28,12 +29,12 @@ impl PreparedStep {
         self,
         map: &mut MapClient,
         server_last_seq: u16,
-    ) -> anyhow::Result<(Advance, Vec<ResolvedCue>)> {
+    ) -> anyhow::Result<(Advance, Vec<ResolvedCue>, Vec<crate::state::DialogState>)> {
         if !self.payload.is_empty() {
             map.send_encrypted(&self.payload, self.datagram_id, server_last_seq)
                 .await?;
         }
-        Ok((self.advance, self.cues))
+        Ok((self.advance, self.cues, self.dialogs))
     }
 }
 
@@ -109,6 +110,7 @@ pub(super) fn prepare_initial(
     PreparedStep {
         advance: Advance::Waiting,
         cues: Vec::new(),
+        dialogs: Vec::new(),
         payload,
         datagram_id: super::datagram_header_id(*sequence),
     }
@@ -161,9 +163,11 @@ pub(super) fn prepare(
             *sequence = sequence.wrapping_add(1);
         }
     }
+    let dialogs = dialog.take_published_dialogs();
     Some(PreparedStep {
         advance,
         cues,
+        dialogs,
         payload,
         datagram_id: super::datagram_header_id(*sequence),
     })

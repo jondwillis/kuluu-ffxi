@@ -166,6 +166,8 @@ pub struct EventTrigger {
 }
 
 pub struct DialogSession {
+    /// Frames ordered before the scalar outcome, including after normal event finish.
+    published_dialogs: Vec<DialogState>,
     dat_root: Option<Arc<DatRoot>>,
     /// Logged-in character name, substituted for the `{PlayerName}` dialog marker.
     player_name: String,
@@ -246,6 +248,7 @@ pub struct DialogSession {
 impl DialogSession {
     pub fn new(dat_root: Option<Arc<DatRoot>>, player_name: String) -> Self {
         Self {
+            published_dialogs: Vec::new(),
             dat_root,
             player_name,
             player_id: 0,
@@ -480,6 +483,10 @@ impl DialogSession {
             agent_event_id: agent_event_id(unique_no, event_id),
             npc_name,
         };
+        self.published_dialogs
+            .extend(runner.take_frames().into_iter().map(|frame| {
+                frame_to_dialog(&active, frame, &self.player_name, runner.cancel_armed())
+            }));
         match step {
             DialogStep::Frame(frame) => {
                 let dialog =
@@ -821,6 +828,11 @@ impl DialogSession {
         runner.set_dat_root(self.dat_root.clone());
         runner.set_entity_positions(&self.entity_positions);
         let outcome = step(runner, strings);
+        self.published_dialogs.extend(
+            runner.take_frames().into_iter().map(|frame| {
+                frame_to_dialog(active, frame, &self.player_name, runner.cancel_armed())
+            }),
+        );
         let final_position = runner.controlled_position();
         self.scene_actions.extend(runner.take_scene_actions());
         let raw_cues = runner.take_cues();
@@ -969,7 +981,12 @@ impl DialogSession {
         }
     }
 
+    pub(super) fn take_published_dialogs(&mut self) -> Vec<DialogState> {
+        std::mem::take(&mut self.published_dialogs)
+    }
+
     pub fn clear(&mut self) {
+        self.published_dialogs.clear();
         self.cues.clear();
         self.scene_actions.clear();
         self.finish();
@@ -3894,7 +3911,7 @@ pub(crate) mod tests {
             session.begin(schedulor_trigger()).unwrap(),
             Begin::Frame(_)
         ));
-        assert_eq!(session.runner.as_ref().unwrap().exec_pointer(), 3);
+        assert_eq!(session.runner.as_ref().unwrap().exec_pointer(), 8);
         assert!(matches!(session.tick(0.0), Advance::Waiting));
         assert_eq!(session.runner.as_ref().unwrap().exec_pointer(), 8);
         assert!(session.runner.as_ref().unwrap().frame_displayed());
