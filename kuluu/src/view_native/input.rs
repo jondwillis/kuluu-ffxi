@@ -1225,13 +1225,22 @@ pub fn dispatch_movement_system(
     let pitch_up = camera_keys && bindings.pressed(Action::CameraPitchUp, keys);
     let pitch_down = camera_keys && bindings.pressed(Action::CameraPitchDown, keys);
     let aim_rig = matches!(*camera_mode, CameraMode::Chase).then_some(chase.orbit_radius());
-    if matches!(*camera_mode, CameraMode::FirstPerson) && env.first_person_aim.is_some() {
+    // The right stick shares the camera keys' axis choices: stick right acts as the right key and
+    // stick up as the up key, so each Mouse/Cam. axis reverses both together.
+    let first_person_aim =
+        matches!(*camera_mode, CameraMode::FirstPerson) && env.first_person_aim.is_some();
+    let signs = if first_person_aim {
+        Vec2::new(axes.first_person_x.sign(), axes.first_person_y.sign())
+    } else {
+        Vec2::new(axes.third_person_x.sign(), axes.third_person_y.sign())
+    };
+    let pad_cam_signed = pad_cam * signs;
+    if first_person_aim {
         let left = camera_keys && bindings.pressed(Action::CameraYawLeft, keys);
         let right = camera_keys && bindings.pressed(Action::CameraYawRight, keys);
-        let signs = Vec2::new(axes.first_person_x.sign(), axes.first_person_y.sign());
         env.first_person_aim.as_deref_mut().unwrap().keyboard_pad = Vec2::new(
-            (i32::from(left) - i32::from(right)) as f32 * signs.x - pad_cam.x,
-            (i32::from(pitch_up) - i32::from(pitch_down)) as f32 * signs.y + pad_cam.y,
+            (i32::from(left) - i32::from(right)) as f32 * signs.x - pad_cam_signed.x,
+            (i32::from(pitch_up) - i32::from(pitch_down)) as f32 * signs.y + pad_cam_signed.y,
         );
     } else {
         if pitch_up && pitch_down {
@@ -1241,9 +1250,8 @@ pub fn dispatch_movement_system(
                 + (PITCH_BOTH_KEYS_TARGET - chase.pitch) * PITCH_BOTH_KEYS_DECAY)
                 .clamp(pitch_lo, pitch_hi);
         } else {
-            let height_axis = (i32::from(pitch_up) - i32::from(pitch_down)) as f32
-                * axes.third_person_y.sign()
-                + pad_cam.y;
+            let height_axis =
+                (i32::from(pitch_up) - i32::from(pitch_down)) as f32 * signs.y + pad_cam_signed.y;
             let height_d = camera_height_pitch_rate_rad_per_sec(height_axis, chase.pitch, aim_rig);
             if height_d != 0.0 {
                 chase.pitch = (chase.pitch + height_d * time.delta_secs()).clamp(pitch_lo, pitch_hi);
@@ -1255,9 +1263,8 @@ pub fn dispatch_movement_system(
         // The eye orbits toward +yaw, which turns the view left: a normal left key turns it right.
         let yaw_left = camera_keys && bindings.pressed(Action::CameraYawLeft, keys);
         let yaw_right = camera_keys && bindings.pressed(Action::CameraYawRight, keys);
-        let key_yaw =
-            (i32::from(yaw_right) - i32::from(yaw_left)) as f32 * axes.third_person_x.sign();
-        let yaw_d = (key_yaw + pad_cam.x) * yaw_step;
+        let key_yaw = (i32::from(yaw_right) - i32::from(yaw_left)) as f32 * signs.x;
+        let yaw_d = (key_yaw + pad_cam_signed.x) * yaw_step;
         if yaw_d != 0.0 {
             chase.yaw += yaw_d;
         }
@@ -4615,6 +4622,157 @@ mod tests {
             turn(default, KeyCode::ArrowUp).1 < 0.0,
             "inverted up lowers the eye"
         );
+    }
+
+    /// Every Normal/Inverted combination of one view's axes, after the defaults.
+    fn axis_choice_cases(first_person: bool) -> Vec<kuluu_render::camera::CameraAxes> {
+        use kuluu_render::camera::{AxisSense, CameraAxes};
+        let senses = [AxisSense::Normal, AxisSense::Inverted];
+        let mut cases = vec![CameraAxes::default()];
+        for x in senses {
+            for y in senses {
+                cases.push(if first_person {
+                    CameraAxes {
+                        first_person_x: x,
+                        first_person_y: y,
+                        ..CameraAxes::default()
+                    }
+                } else {
+                    CameraAxes {
+                        third_person_x: x,
+                        third_person_y: y,
+                        ..CameraAxes::default()
+                    }
+                });
+            }
+        }
+        cases
+    }
+
+    /// The right stick turns the chase camera as the equivalent camera key does under every
+    /// third-person axis choice: stick right as the right key, stick up as the up key.
+    #[test]
+    fn chase_pad_stick_follows_the_camera_key_axes() {
+        use super::super::gamepad_input::PadStickIntent;
+        use kuluu_render::camera::AxisSense;
+        let aim = |drive: &MoveDrive| {
+            let chase = drive.app.world().resource::<ChaseCamera>();
+            (chase.yaw, chase.pitch)
+        };
+        let by_key = |axes, key: KeyCode| {
+            let mut drive = MoveDrive::new();
+            drive.app.world_mut().insert_resource(axes);
+            let before = aim(&drive);
+            drive.press(key);
+            drive.tick();
+            drive.tick();
+            drive.release(key);
+            drive.tick();
+            let after = aim(&drive);
+            (after.0 - before.0, after.1 - before.1)
+        };
+        let by_stick = |axes, stick: Vec2| {
+            let mut drive = MoveDrive::new();
+            drive.app.world_mut().insert_resource(axes);
+            let before = aim(&drive);
+            drive
+                .app
+                .world_mut()
+                .resource_mut::<PadStickIntent>()
+                .camera = stick;
+            drive.tick();
+            drive.tick();
+            drive
+                .app
+                .world_mut()
+                .resource_mut::<PadStickIntent>()
+                .camera = Vec2::ZERO;
+            drive.tick();
+            let after = aim(&drive);
+            (after.0 - before.0, after.1 - before.1)
+        };
+        for axes in axis_choice_cases(false) {
+            let yaw = by_stick(axes, Vec2::X).0;
+            let pitch = by_stick(axes, Vec2::Y).1;
+            assert!(
+                yaw != 0.0 && pitch != 0.0,
+                "{axes:?}: the stick turns the camera"
+            );
+            assert_eq!(
+                yaw.signum(),
+                by_key(axes, KeyCode::ArrowRight).0.signum(),
+                "{axes:?}: stick right turns as the right key"
+            );
+            assert_eq!(
+                pitch.signum(),
+                by_key(axes, KeyCode::ArrowUp).1.signum(),
+                "{axes:?}: stick up tilts as the up key"
+            );
+            // The eye orbits toward +yaw, which turns the view left; a lowered eye tilts it up.
+            assert_eq!(yaw < 0.0, axes.third_person_x == AxisSense::Inverted);
+            assert_eq!(pitch < 0.0, axes.third_person_y == AxisSense::Inverted);
+        }
+    }
+
+    /// In first person the right stick feeds the aim as the equivalent camera key does under every
+    /// first-person axis choice.
+    #[test]
+    fn first_person_pad_stick_follows_the_camera_key_axes() {
+        use super::super::gamepad_input::PadStickIntent;
+        use kuluu_render::camera::AxisSense;
+        use kuluu_render::first_person_aim::FirstPersonAimInput;
+        let drive_in = |axes| {
+            let mut drive = MoveDrive::new();
+            drive
+                .app
+                .insert_resource(axes)
+                .insert_resource(CameraMode::FirstPerson)
+                .init_resource::<FirstPersonAimInput>();
+            drive
+        };
+        let aim_input = |drive: &MoveDrive| {
+            drive
+                .app
+                .world()
+                .resource::<FirstPersonAimInput>()
+                .keyboard_pad
+        };
+        let by_key = |axes, key: KeyCode| {
+            let mut drive = drive_in(axes);
+            drive.press(key);
+            drive.tick();
+            aim_input(&drive)
+        };
+        let by_stick = |axes, stick: Vec2| {
+            let mut drive = drive_in(axes);
+            drive
+                .app
+                .world_mut()
+                .resource_mut::<PadStickIntent>()
+                .camera = stick;
+            drive.tick();
+            aim_input(&drive)
+        };
+        for axes in axis_choice_cases(true) {
+            let right = by_stick(axes, Vec2::X);
+            let up = by_stick(axes, Vec2::Y);
+            assert_eq!(
+                right,
+                by_key(axes, KeyCode::ArrowRight),
+                "{axes:?}: stick right"
+            );
+            assert_eq!(up, by_key(axes, KeyCode::ArrowUp), "{axes:?}: stick up");
+            let x = match axes.first_person_x {
+                AxisSense::Normal => -1.0,
+                AxisSense::Inverted => 1.0,
+            };
+            let y = match axes.first_person_y {
+                AxisSense::Normal => 1.0,
+                AxisSense::Inverted => -1.0,
+            };
+            assert_eq!(right, Vec2::new(x, 0.0), "{axes:?}: stick right aim input");
+            assert_eq!(up, Vec2::new(0.0, y), "{axes:?}: stick up aim input");
+        }
     }
 
     #[test]

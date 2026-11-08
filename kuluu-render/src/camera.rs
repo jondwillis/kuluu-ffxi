@@ -339,10 +339,11 @@ impl AxisSense {
     }
 }
 
-/// The Mouse/Cam. camera axis choices, read by the keyboard camera keys and the mouse drag in
-/// each view. Under third-person `Normal`, the left key turns the view right and the up key
-/// tilts it down; a drag right or down does the same. The reference reverses an axis's keys and
-/// drag together when it is inverted. A fresh reference character starts with both third-person
+/// The Mouse/Cam. camera axis choices, read by the keyboard camera keys, the pad right stick and
+/// the mouse drag in each view. Under third-person `Normal`, the left key turns the view right and
+/// the up key tilts it down; a drag right or down does the same. The stick acts as the keys: right
+/// as the right key, up as the up key. The reference reverses an axis's keys, stick and drag
+/// together when it is inverted. A fresh reference character starts with both third-person
 /// axes inverted and both first-person axes normal.
 #[derive(Resource, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CameraAxes {
