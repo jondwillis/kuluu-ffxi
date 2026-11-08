@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "scope": "Host-only Cargo correctness. No game behavior, reference executable, plugin composition or fidelity acceptance changes.",
+  "owner": "scripts/cargo.py and scripts/cargo_provenance.py",
+  "reproduction": {
+    "artifacts": "artifacts/cargo-provenance-20261108",
+    "transition": "Two independent roots share one Cargo target. Return to the first root after adding an invalid module and restoring older timestamps.",
+    "before": "The previous wrapper reports Fresh and exits zero despite the invalid module.",
+    "after": "The guarded wrapper compiles the current source and exits 101 for the invalid module.",
+    "negative_control": "negative-control.log and negative-a-older-broken.log",
+    "guarded_control": "guarded-control.log and a-older-broken.log"
+  },
+  "contract": {
+    "source_identity": "Absolute source root and content hashes of Git-listed tracked and unignored files, including dirty and newly added files. Beads bookkeeping is excluded. Cargo target/build output roots are excluded even when unignored.",
+    "fallback": "Non-Git source trees hash regular files outside .git, .beads and target-prefixed directories.",
+    "invalidation": "Changed identity removes local-package fingerprint markers under Cargo profile locks. Compiled outputs, runtime libraries, source bytes and source timestamps are preserved.",
+    "ownership": "Shared target/build-root advisory locks cover invalidation, the Cargo process and receipt publication. All participating builds must use the wrapper. Profile discovery is bounded and skips nested target roots with their own provenance lock or Cargo rustc-info marker.",
+    "storage": "One replaceable receipt and lock per output root. No per-source output copies or additional routine targets. Existing storage maintenance remains independent and nonblocking.",
+    "arguments": "The Cargo command, arguments and feature selection are forwarded unchanged. Metadata honors manifest, config, toolchain and resolution flags. Runtime arguments after -- are excluded from option parsing.",
+    "failures": "Guard errors prevent Cargo execution. Source changes detected across the command invalidate receipts and return status 2. A new workspace may create its first Cargo.lock.",
+    "portability": "The correctness guard requires POSIX advisory locks and canonical nonsymlinked output roots. Help and version commands need no guard."
+  },
+  "acceptance": [
+    "Git source identity distinguishes tracked edits with old timestamps, added modules and deletions.",
+    "Real Cargo checks reject old-timestamp invalid modules across roots and within one dirty root.",
+    "Unchanged current sources retain Fresh cache reuse.",
+    "An A-to-B-to-A executable trial prints each root's own value with older timestamps.",
+    "Changed old-timestamp build scripts are recompiled.",
+    "Feature selection, exact test filters, runtime help and Cargo exit status are preserved.",
+    "A second wrapper waits for the shared-root owner. Profile lock ownership delays fingerprint invalidation.",
+    "Only matching local-package fingerprint markers are removed; dependency fingerprints and final outputs survive.",
+    "Symlinked fingerprint paths and source changes during a command fail closed.",
+    "Nested wrapper-owned and legacy target roots are excluded. Cross-target profile discovery accepts CACHEDIR.TAG without mistaking it for independent ownership."
+  ],
+  "limitations": [
+    "This is not a general content-addressed Cargo cache or a whole-client fidelity claim.",
+    "Ignored inputs, external path dependencies and submodule contents beyond Git-listed files retain Cargo's own freshness contracts.",
+    "Direct Cargo invocations bypass the guard and cannot participate safely in its shared-target guarantee.",
+    "Source checks detect differences before and after the command; they do not freeze source files during compilation.",
+    "The conservative digest includes repository documentation and other Git-listed files. Such edits can trigger local-package rebuilds."
+  ],
+  "validation": {
+    "focused_tests": 17,
+    "storage_and_hygiene_tests": 39,
+    "combined_tests": 56,
+    "combined_log": "combined-tests.log",
+    "clean_native_check": "clean-native-check.log",
+    "dirty_native_check": "dirty-native-check.log",
+    "native_command": "python3 scripts/cargo.py check -p kuluu --lib",
+    "source_base": "6c4307f",
+    "clean_wire_version": 64,
+    "combined_dirty_wire_version": 65,
+    "reference_counterpart": "Absent. This is host build correctness.",
+    "production_source_timestamps_changed_by_fix": false,
+    "clean_native_seconds": 23.69,
+    "dirty_native_seconds": 24.47
+  },
+  "follow_ups": {
+    "kuluu-next-6856": "Route existing verification/CI entry points through the wrapper. Direct Cargo remains outside this guarantee.",
+    "kuluu-next-0xn7": "Qualify ignored and external build inputs before extending source coverage."
+  }
+}
