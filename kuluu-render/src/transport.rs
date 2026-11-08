@@ -8,7 +8,7 @@ use bevy::prelude::*;
 use bevy::tasks::{futures_lite::future, AsyncComputeTaskPool, Task};
 use ffxi_dat::{
     scheduler::Scheduler,
-    vehicle::{transport_file_id, PointList, Spline, POINT_LIST_KIND},
+    vehicle::{size4_model, PointList, Size4Model, Spline, POINT_LIST_KIND},
     walk, ChunkKind, DatRoot,
 };
 use kuluu_snapshot::EntityLook;
@@ -62,6 +62,20 @@ fn load_transport(root: &DatRoot, file_id: u32) -> Option<TransportAsset> {
     Some(asset)
 }
 
+/// The model source for a look size 4 entity, or `None` for any other look.
+/// The transport loader and the static look model loader both route through
+/// this, so each entity has one model owner.
+pub(crate) fn size4_route(look: Option<&EntityLook>, animation: u8) -> Option<Size4Model> {
+    match look? {
+        EntityLook::Transport {
+            size: MODEL_SHIP,
+            model_id: Some(word),
+            ..
+        } => Some(size4_model(*word, animation)),
+        _ => None,
+    }
+}
+
 fn load_transport_models(
     mut commands: Commands,
     entities: Res<EntityTable>,
@@ -77,15 +91,9 @@ fn load_transport_models(
         let Some(record) = entities.get(world.id) else {
             continue;
         };
-        let Some(EntityLook::Transport {
-            size: MODEL_SHIP,
-            model_id: Some(selector),
-            ..
-        }) = record.entity.look
+        let Some(Size4Model::Transport(Some(file_id))) =
+            size4_route(record.entity.look.as_ref(), record.entity.animation)
         else {
-            continue;
-        };
-        let Some(file_id) = transport_file_id(selector) else {
             continue;
         };
         commands.entity(entity).insert(LoadingTransport {
@@ -236,7 +244,7 @@ fn pose_transports(
         else {
             continue;
         };
-        let native = Vec3::new(wire.pos.x, wire.pos.z, wire.pos.y);
+        let native = wire_native_position(wire.pos);
         let elapsed = animation_start.map(|start| {
             (clock.earth_unix_now() - crate::vana_time::EARTH_EPOCH_UNIX as f64 - start as f64)
                 .max(0.0) as f32
@@ -251,13 +259,27 @@ fn pose_transports(
                 )
             })
             .unwrap_or((native, None));
-        let yaw = yaw.unwrap_or(wire.heading as f32 * std::f32::consts::TAU / 256.0);
-        *transform = Transform::from_matrix(crate::dat_mzb::placement_bevy_transform(
-            Vec3::ONE,
-            Vec3::new(0.0, yaw, 0.0),
-            position,
-        ));
+        let yaw = yaw.unwrap_or_else(|| heading_yaw(wire.heading));
+        *transform = native_model_transform(position, yaw);
     }
+}
+
+/// The wire position in the DAT model space that entity-attached models use.
+pub(crate) fn wire_native_position(pos: kuluu_snapshot::Vec3) -> Vec3 {
+    Vec3::new(pos.x, pos.z, pos.y)
+}
+
+pub(crate) fn heading_yaw(heading: u8) -> f32 {
+    heading as f32 * std::f32::consts::TAU / 256.0
+}
+
+/// The entity transform that places a DAT-space model at `position` with `yaw`.
+pub(crate) fn native_model_transform(position: Vec3, yaw: f32) -> Transform {
+    Transform::from_matrix(crate::dat_mzb::placement_bevy_transform(
+        Vec3::ONE,
+        Vec3::new(0.0, yaw, 0.0),
+        position,
+    ))
 }
 
 pub struct TransportPlugin;
@@ -405,6 +427,43 @@ mod tests {
                 local_dir: [0; 4],
             },
         }
+    }
+
+    #[test]
+    fn size4_route_sends_animation_55_to_the_static_model_path() {
+        let ship = |word| EntityLook::Transport {
+            size: MODEL_SHIP,
+            model_id: Some(word),
+            animation_start: None,
+            travel_secs: None,
+        };
+        assert_eq!(
+            size4_route(Some(&ship(0x13B)), 55),
+            Some(Size4Model::Static(Some(0xC92A)))
+        );
+        assert_eq!(
+            size4_route(Some(&ship(0x13B)), FIRST_SHIP_ANIMATION),
+            Some(Size4Model::Transport(Some(0x791C + 0x13B)))
+        );
+        assert_eq!(
+            size4_route(Some(&ship(0x13B)), 0),
+            Some(Size4Model::Transport(Some(0x791C + 0x13B)))
+        );
+        let lift = EntityLook::Transport {
+            size: ffxi_vocab::transport::MODEL_ELEVATOR,
+            model_id: Some(0x13B),
+            animation_start: None,
+            travel_secs: None,
+        };
+        assert_eq!(size4_route(Some(&lift), 55), None);
+        let unknown_word = EntityLook::Transport {
+            size: MODEL_SHIP,
+            model_id: None,
+            animation_start: None,
+            travel_secs: None,
+        };
+        assert_eq!(size4_route(Some(&unknown_word), 55), None);
+        assert_eq!(size4_route(None, 55), None);
     }
 
     #[test]

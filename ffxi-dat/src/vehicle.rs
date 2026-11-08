@@ -52,6 +52,44 @@ pub fn transport_file_id(selector: u32) -> Option<u32> {
     TRANSPORT_FILE_BASE.checked_add(selector)
 }
 
+/// The entity animation that makes the reference build a look size 4
+/// entity from [`static_model_file_id`] instead of the transport loader.
+pub const STATIC_MODEL_ANIMATION: u8 = 55;
+
+/// The model source the reference selects for a look size 4 entity.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Size4Model {
+    /// A static model drawn at the entity's position and heading, with no
+    /// path playback. `None` means the reference loads no file and draws nothing.
+    Static(Option<u32>),
+    /// The transport loader's file, posed by its authored path routines.
+    Transport(Option<u32>),
+}
+
+/// Selects the size 4 model source from the packet 0x34 model word and the
+/// entity animation. The reference reads the animation once per model build,
+/// so a caller makes this choice when it builds the model.
+pub fn size4_model(model_word: u32, animation: u8) -> Size4Model {
+    if animation == STATIC_MODEL_ANIMATION {
+        Size4Model::Static(static_model_file_id(model_word))
+    } else {
+        Size4Model::Transport(transport_file_id(model_word))
+    }
+}
+
+/// The reference's static-model file map for a size 4 model word. Words in
+/// `0x200..0xE00` map to no file. Words from `0x1000` all share the first
+/// file of the low range.
+pub fn static_model_file_id(model_word: u32) -> Option<u32> {
+    match model_word {
+        0..0x100 => Some(0x809F + model_word),
+        0x100..0x200 => Some(0xC7EF + model_word),
+        0x200..0xE00 => None,
+        0xE00..0x1000 => Some(0xE75B + model_word),
+        _ => Some(0x809F),
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct PointList(pub Vec<[f32; 3]>);
 
@@ -221,6 +259,57 @@ impl VoyageRoute {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn static_model_file_map_matches_observed_furniture() {
+        // Zone 230 furniture entities observed in the reference with animation 55.
+        for (word, file) in [
+            (0x13B, 0xC92A),
+            (0x17B, 0xC96A),
+            (0x186, 0xC975),
+            (0x187, 0xC976),
+            (0x15, 0x80B4),
+        ] {
+            assert_eq!(static_model_file_id(word), Some(file), "word {word:#x}");
+        }
+    }
+
+    #[test]
+    fn static_model_file_map_range_edges() {
+        assert_eq!(static_model_file_id(0), Some(0x809F));
+        assert_eq!(static_model_file_id(0xFF), Some(0x819E));
+        assert_eq!(static_model_file_id(0x100), Some(0xC8EF));
+        assert_eq!(static_model_file_id(0x1FF), Some(0xC9EE));
+        assert_eq!(static_model_file_id(0x200), None);
+        assert_eq!(static_model_file_id(0xDFF), None);
+        assert_eq!(static_model_file_id(0xE00), Some(0xF55B));
+        assert_eq!(static_model_file_id(0xFFF), Some(0xF75A));
+        assert_eq!(static_model_file_id(0x1000), Some(0x809F));
+        assert_eq!(static_model_file_id(u32::MAX), Some(0x809F));
+    }
+
+    #[test]
+    fn size4_model_routes_only_animation_55_to_the_static_map() {
+        assert_eq!(size4_model(0x13B, 55), Size4Model::Static(Some(0xC92A)));
+        assert_eq!(size4_model(0x300, 55), Size4Model::Static(None));
+        assert_eq!(
+            size4_model(0x13B, 0),
+            Size4Model::Transport(Some(0x791C + 0x13B))
+        );
+        assert_eq!(
+            size4_model(0x13B, 18),
+            Size4Model::Transport(Some(0x791C + 0x13B))
+        );
+        assert_eq!(
+            size4_model(0x13B, 54),
+            Size4Model::Transport(Some(0x791C + 0x13B))
+        );
+        assert_eq!(
+            size4_model(0x13B, 56),
+            Size4Model::Transport(Some(0x791C + 0x13B))
+        );
+        assert_eq!(size4_model(u32::MAX, 0), Size4Model::Transport(None));
+    }
 
     const EPSILON: f32 = 0.00001;
     const CHUNK_HEADER_BYTES: usize = 16;
