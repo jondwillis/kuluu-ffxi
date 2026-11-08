@@ -148,8 +148,8 @@ fn character_menu(chars: &[CharSlot]) -> Result<CharSlot> {
     if chars.is_empty() {
         println!("No characters on this account.");
         bail!(
-            "no characters available (create flow not yet implemented — \
-             use direct INSERT or wait for Stage B)"
+            "no characters available; create one with the graphical launcher \
+             or the `kuluu create-char` command"
         );
     }
     loop {
@@ -162,17 +162,15 @@ fn character_menu(chars: &[CharSlot]) -> Result<CharSlot> {
         match lower.as_str() {
             "c" | "create" => {
                 println!(
-                    "create: not yet implemented — `lobby_client::create_character` \
-                     ships a broken wire format (opcode 0x01 instead of 0x21, plus \
-                     hangs on a chr_info2 read). Stage B will fix this."
+                    "Character creation is unavailable in this menu. \
+                     Use the graphical launcher or the `kuluu create-char` command."
                 );
                 continue;
             }
             "d" | "delete" => {
                 println!(
-                    "delete: not yet implemented — server supports view-port \
-                     opcode 0x14, but the client has no builder for `lpkt_deletechr` \
-                     yet. Stage B will add it."
+                    "Character deletion is unavailable in this menu. \
+                     Use the graphical launcher."
                 );
                 continue;
             }
