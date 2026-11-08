@@ -86,9 +86,38 @@ impl OriginalNumericArt {
 
     /// Emits no fallback. Each returned quad belongs in the complete panel's required draw list.
     pub fn emit(&self, value: u32, right_anchor: Vec2) -> Option<Vec<NumericArtDraw>> {
+        self.emit_placements(numeric_placements(value), right_anchor, NUMERIC_TINT)
+    }
+
+    /// Emits only decimal digits, with caller-selected modulation and the shared original advances.
+    pub fn emit_unpadded(
+        &self,
+        value: u32,
+        right_anchor: Vec2,
+        tint_argb: u32,
+    ) -> Option<Vec<NumericArtDraw>> {
+        let placements = value
+            .to_string()
+            .bytes()
+            .rev()
+            .enumerate()
+            .map(|(index, ch)| NumericGlyphPlacement {
+                element: 16 + usize::from(ch - b'0'),
+                offset: Vec2::new(-8.0 * (index + 1) as f32, 0.0),
+            })
+            .collect::<Vec<_>>();
+        self.emit_placements(placements, right_anchor, tint_argb)
+    }
+
+    fn emit_placements(
+        &self,
+        placements: Vec<NumericGlyphPlacement>,
+        right_anchor: Vec2,
+        tint_argb: u32,
+    ) -> Option<Vec<NumericArtDraw>> {
         let glyphs = self.glyphs.as_ref()?;
         Some(
-            numeric_placements(value)
+            placements
                 .into_iter()
                 .map(|placement| {
                     let slot = if placement.element == 0 {
@@ -106,7 +135,7 @@ impl OriginalNumericArt {
                         ),
                         quad: ByteSpaceUiQuad {
                             prepared,
-                            tint_argb: NUMERIC_TINT,
+                            tint_argb,
                             blend: if placement.element == 0 {
                                 ByteSpaceUiBlend::SourceAlphaAdditive
                             } else {
@@ -437,5 +466,33 @@ mod tests {
         invalid = glyph(false);
         invalid.rect.max.x = f32::NAN;
         assert!(!supported_glyph(&invalid, false));
+    }
+    #[test]
+    fn unpadded_fields_reuse_digit_art_without_spaces_or_battle_tint() {
+        let art = OriginalNumericArt {
+            glyphs: Some(
+                std::iter::once(glyph(true))
+                    .chain((0..10).map(|_| glyph(false)))
+                    .collect(),
+            ),
+            ..default()
+        };
+        let draws = art
+            .emit_unpadded(26, Vec2::new(122.0, 54.0), 0x8080_8080)
+            .unwrap();
+        assert_eq!(
+            draws.iter().map(|draw| draw.element).collect::<Vec<_>>(),
+            vec![22, 18]
+        );
+        assert_eq!(
+            draws.iter().map(|draw| draw.rect.min.x).collect::<Vec<_>>(),
+            vec![114.0, 106.0]
+        );
+        assert!(draws.iter().all(|draw| draw.quad.tint_argb == 0x8080_8080));
+        assert_eq!(
+            art.emit_unpadded(0, Vec2::ZERO, 0x8080_8080).unwrap().len(),
+            1
+        );
+        assert_eq!(art.emit(26, Vec2::ZERO).unwrap().len(), 4);
     }
 }

@@ -5,6 +5,7 @@ pub mod bazaar_view;
 mod capture_harness;
 #[cfg(feature = "enhanced-cast-bar")]
 pub mod cast_bar;
+pub mod casting_time;
 pub mod catalogue_layout;
 pub mod catalogue_menu;
 pub mod chat_input;

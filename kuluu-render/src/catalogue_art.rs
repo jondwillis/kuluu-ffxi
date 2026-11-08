@@ -119,6 +119,7 @@ pub enum CatalogueBody {
     List,
     Counter,
     Confirmation,
+    CastingTime,
     QuickCommands,
     /// Only the captured highlighted palette is qualified; focus policy remains consumer-owned.
     ChatModes,
@@ -149,6 +150,7 @@ impl CatalogueBody {
         Vec2::new(
             match self {
                 Self::List => 182.0,
+                Self::CastingTime => 128.0,
                 Self::ChatModes => 252.0,
                 _ => 112.0,
             },
@@ -160,6 +162,7 @@ impl CatalogueBody {
                 Self::MagicOptions => 58.0,
                 Self::AbilityOptions | Self::Counter | Self::Confirmation => 42.0,
                 Self::List => 200.0,
+                Self::CastingTime => 24.0,
                 Self::QuickCommands => 88.0,
                 Self::ChatModes => 120.0,
             },
@@ -175,6 +178,7 @@ impl CatalogueBody {
             Self::AbilityOptions => ("menu    windowps", 463),
             Self::List | Self::Counter => ("menu    win00", 0),
             Self::Confirmation => ("menu    comwin", 1),
+            Self::CastingTime => ("menu    framesus", 58),
             Self::QuickCommands => ("menu    frames", 166),
             Self::ChatModes => ("menu    frames", 195),
         }
@@ -1508,7 +1512,7 @@ impl<'a> Preparation<'a> {
                 });
             }
             let contextual_count = match body {
-                CatalogueBody::ContextMagicCategories => Some(15),
+                CatalogueBody::CastingTime | CatalogueBody::ContextMagicCategories => Some(15),
                 CatalogueBody::ContextAbilityCategories => Some(11),
                 _ => None,
             };
@@ -1573,6 +1577,7 @@ impl<'a> Preparation<'a> {
                 | CatalogueBody::ChatModes
                 | CatalogueBody::ContextMagicCategories
                 | CatalogueBody::ContextAbilityCategories
+                | CatalogueBody::CastingTime
         ) {
             for part in &mut complete.parts {
                 part.alpha_test = Some(ByteSpaceUiAlphaTest::GreaterZeroRoundedByte);
@@ -2292,6 +2297,7 @@ fn refresh(
         CatalogueBody::List,
         CatalogueBody::Counter,
         CatalogueBody::Confirmation,
+        CatalogueBody::CastingTime,
         CatalogueBody::QuickCommands,
         CatalogueBody::ChatModes,
         CatalogueBody::ContextMagicCategories,
@@ -2301,7 +2307,8 @@ fn refresh(
             CatalogueBodyStyle::Standard,
             CatalogueBodyStyle::Highlighted,
         ] {
-            if (body == CatalogueBody::QuickCommands && style != CatalogueBodyStyle::Standard)
+            if (matches!(body, CatalogueBody::QuickCommands | CatalogueBody::CastingTime)
+                && style != CatalogueBodyStyle::Standard)
                 || (matches!(
                     body,
                     CatalogueBody::ChatModes

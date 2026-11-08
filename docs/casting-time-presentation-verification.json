@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-7m8.9.18.8",
+  "scope": "Settled baseline presentation implementation and offscreen replay. Gameplay installation, clock mapping and authoritative action integration remain open.",
+  "source_base": "1b529f8a392f82e1e36444c5841cb11542acf6d5",
+  "clean_checkout_source_sha256": {
+    "kuluu-render/src/catalogue_art.rs": "03bdd59f41bb032c17a8fa976a0b8850733deab136535de4f7eba2fe6094c25b",
+    "kuluu-render/src/original_numeric_art.rs": "b5f55b11110448d7900f4c835284d329050eb6c4cb429826c58589c2b799c3a2",
+    "kuluu-render/src/hud/mod.rs": "22a2c80ca934136cc421a0b90536ad335f86a169b57f872b04c3303d931d6266",
+    "kuluu-render/src/hud/casting_time.rs": "851d2e4dbedc8ac56975c6744c07ad5a29536fcfedfbadc28561688023229990",
+    "kuluu-render/src/hud/casting_time/tests.rs": "d89a810df15d30ba33c1f528fb0dcdbf9e15894d31d0d3e4c64a6a2be6749d52"
+  },
+  "source_boundary": "The isolated checkout contains only these implementation changes. All concurrent working-tree changes were excluded.",
+  "shared_file_policy": "Only this session hunks in catalogue_art.rs are committed. The unrelated category-heading method and test assertion remain in the shared tree.",
+  "reference_specification": {
+    "path": "docs/casting-time-art-observations.json",
+    "sha256": "c097cac80df4e0eb7dd6bd59fdb6008985ca1cefa0948b0098a870b1ffb480ad"
+  },
+  "architecture": [
+    "CastingTimePlugins exposes the state consumer and presentation as independently selectable constituents.",
+    "The presenter consumes typed state after PreparationGaugeSet::Apply and shared asset publication. It submits no game commands and samples no clock.",
+    "CatalogueArt prepares the128x24 standard body through its existing procedural template compositor. OriginalNumericArt supplies unpadded digits with explicit modulation.",
+    "One surface owns complete ordered quads. Scope, action, asset generation and numeric revision govern replacement and cleanup.",
+    "Missing providers, stale source identity or missing images remove the surface. Omitting either constituent preserves unrelated state."
+  ],
+  "implementation": {
+    "body": "Seven procedural draws plus14 authored caption parts.",
+    "gauge": "Opaque scaled fill and caps, then additive inner track. Original authored metadata remains intact.",
+    "readout": "Unpadded source-over digits and percent glyph; neutral modulation and GREATER0 alpha testing.",
+    "default_client_composition": "Not installed. Qualified runtime publishers and exclusive baseline/enhanced profile selection are still required."
+  },
+  "verification": {
+    "renderer_suite": {
+      "result": "passed:2140 tests;39 ignored",
+      "command": "python3 scripts/cargo.py test -p kuluu-render --lib",
+      "log": {
+        "path": "artifacts/casting-time-presentation-20261107/checks/renderer.log",
+        "sha256": "27ac5d032cc31e0a9af1735ddaba6c2f251aaf21f9a45be7fc1ca07a7f6547fc"
+      }
+    },
+    "clippy": {
+      "result": "passed: warnings denied",
+      "command": "python3 scripts/cargo.py clippy -p kuluu-render --lib -- -D warnings",
+      "log": {
+        "path": "artifacts/casting-time-presentation-20261107/checks/clippy.log",
+        "sha256": "6fd5895cc7e1656b8d9937b0142b272883e2b112b03269c2eb232e482a671ea5"
+      }
+    },
+    "native_check": {
+      "result": "passed",
+      "command": "python3 scripts/cargo.py check -p kuluu --features native-window",
+      "log": {
+        "path": "artifacts/casting-time-presentation-20261107/checks/native-check.log",
+        "sha256": "01e859ee3c299bb194020cc7a10931db3d128bf4576c2ad20bcbace0f954b5af"
+      }
+    },
+    "canonical_and_gpu": {
+      "result": "passed:3 tests, including both explicit asset/GPU checks",
+      "command": "python3 scripts/cargo.py test -p kuluu-render --lib hud::casting_time::tests -- --include-ignored --nocapture",
+      "environment": {
+        "FFXI_DAT_PATH": "/Users/jon/src/kuluu/build/game-installs/30261006_0",
+        "CARGO_TARGET_DIR": "/Users/jon/src/kuluu/target",
+        "KULUU_CAPTURE_BACKGROUND": "/Users/jon/src/kuluu/artifacts/casting-time-art-20261107/live-reference-v2/02-settled.png"
+      },
+      "input_policy": "Replay valid two-unit callbacks with increasing ordinals to each selected frame; hold that frame without further clock publication.",
+      "scope": "All28 recorded draw geometries, UVs, loaded corners and effective blends. Scope/source-loss cleanup removes all owned quads and retains unrelated HUD.",
+      "log": {
+        "path": "artifacts/casting-time-presentation-20261107/checks/gpu.log",
+        "sha256": "6638bc1aa5fc7dc613e1bdc8f08c29dac5e816f71b9a59a8d9384e6a7bc1e967"
+      }
+    },
+    "comment_review": "Reviewed only this session comments and documentation against docs/comment-policy.md.",
+    "ignored_scope": "The broad suite ignores39 existing or explicit checks. The two new asset/GPU tests were executed separately; unrelated ignored checks were not claimed.",
+    "storage": "Primary shared-storage inspection reported limits_unmet=false. The clean checkout used the shared existing target; no auxiliary target was created."
+  },
+  "render_comparison": {
+    "viewport": [
+      1280,
+      720
+    ],
+    "native_changed_bounds": [
+      16,
+      44,
+      144,
+      71
+    ],
+    "expected_bounds": [
+      16,
+      44,
+      144,
+      71
+    ],
+    "reference_native_fill_row60": {
+      "reference": [
+        28,
+        46
+      ],
+      "native": [
+        28,
+        46
+      ]
+    },
+    "color_outliers_above_control_uncertainty_plus_one": [
+      {
+        "xy": [
+          34,
+          57
+        ],
+        "maximum_channel_error": 11
+      },
+      {
+        "xy": [
+          40,
+          58
+        ],
+        "maximum_channel_error": 12
+      },
+      {
+        "xy": [
+          43,
+          58
+        ],
+        "maximum_channel_error": 8
+      },
+      {
+        "xy": [
+          39,
+          62
+        ],
+        "maximum_channel_error": 7
+      },
+      {
+        "xy": [
+          44,
+          62
+        ],
+        "maximum_channel_error": 18
+      }
+    ],
+    "color_status": "Unverified exact fractional sampling. Trace26% and returned reference PNG28% are separate frames; do not infer their exact shared fraction.",
+    "background_control_maximum_delta": 5,
+    "material_plan": "All28 complete original trace operands matched by canonical CPU test.",
+    "scope": "Offscreen production presentation; no actor action or native host clock integration."
+  },
+  "capture_provenance": {
+    "background": {
+      "path": "artifacts/casting-time-art-20261107/live-reference-v2/02-settled.png",
+      "sha256": "75fdaa7371e6f6321cc21db6e4933eeb77e186d0a5a674090acc05a26938ce84"
+    },
+    "policy": "The world and other HUD pixels are a fixed reference bitmap. Only the Casting Time pane is rendered by this production implementation.",
+    "inspected_readouts": [
+      26,
+      28,
+      34,
+      44,
+      64,
+      69
+    ],
+    "contact_sheet": {
+      "path": "artifacts/casting-time-presentation-20261107/review/contact.png",
+      "sha256": "2839b354caf324544ac83d683160b7bebcae372161a255fa6662ad597353a054"
+    },
+    "clean_shared_equivalence": "All seven initial clean-checkout captures were pixel-identical to the shared-tree captures.",
+    "final_captures": [
+      {
+        "path": "artifacts/casting-time-presentation-20261107/final/before.png",
+        "sha256": "214ce361b47aebc175f66c62669301a4b017f207ca07cdcf7c92c99a3574c66f"
+      },
+      {
+        "path": "artifacts/casting-time-presentation-20261107/final/casting-26.png",
+        "sha256": "d5addcb426fd2ad891e6fcddc00fba08c874690c6971a4f789a9903cfff5c391"
+      },
+      {
+        "path": "artifacts/casting-time-presentation-20261107/final/casting-28.png",
+        "sha256": "2865c64183315909d9333ea0a8dbeb22f92dfcf8b155e675ca1906e48ec14f3c"
+      },
+      {
+        "path": "artifacts/casting-time-presentation-20261107/final/casting-34.png",
+        "sha256": "11fcf8f7ef0d9ae0999ed9dcfe36b5839b49cb8d25527a369270eec2416f8611"
+      },
+      {
+        "path": "artifacts/casting-time-presentation-20261107/final/casting-44.png",
+        "sha256": "edc0e6309b9fca48a2bc2525668f3f5ebdc5e9dab839454640c08c597819ab2e"
+      },
+      {
+        "path": "artifacts/casting-time-presentation-20261107/final/casting-64.png",
+        "sha256": "1673f51838c54428b314ee8a4cc04fc31b47571a8458de2d9a30aadf1c3f4d1c"
+      },
+      {
+        "path": "artifacts/casting-time-presentation-20261107/final/casting-69.png",
+        "sha256": "1a61fd5a9852be741e2d4e87e2ce344b72df31222b042e2e926fd32b3265c2d6"
+      }
+    ],
+    "final_equivalence": "All seven final valid-callback captures are pixel-identical to the first clean-checkout captures."
+  },
+  "remaining_acceptance": [
+    "Provide qualified authoritative spell/item lifecycle events and shared native clock ordinals, preserving separate source qualification tasks.",
+    "Install the baseline HUD composition and select exactly one equivalent baseline/enhanced presentation owner.",
+    "Compare real native/reference action, targeting, refusal, interruption and terminal behavior at matched settings.",
+    "Obtain synchronized reference framebuffer/fraction evidence before accepting exact interior fill sampling. Five unmatched pixels remain within the fill.",
+    "Opening/closing animation, other scales, resized anchors and additional focus variants remain unverified."
+  ],
+  "runtime_resources": "No game client, account, server state, reference settings or original binary was changed during implementation. Offscreen GPU tests completed locally."
+}
