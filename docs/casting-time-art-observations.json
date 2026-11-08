@@ -1,0 +1,1379 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-7m8.9.18.7",
+  "scope": "Static October Casting Time resources and examined paint operations. Complete draw participation and paired presentation acceptance remain open.",
+  "identities": {
+    "original": {
+      "path": "build/game-installs/30261006_0/FFXiMain.dll",
+      "sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872"
+    },
+    "unpacked": {
+      "path": "build/reference-october/generated/FFXiMain.unpacked.dll",
+      "sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf"
+    },
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "patch_manifest": {
+      "path": "build/reference-october/generated/patches.json",
+      "sha256": "6fa89863e914b362782696949349b25997119e96e20c9146661684b7a05a20bc"
+    },
+    "resource": {
+      "file_id": 39542,
+      "path": "build/game-installs/30261006_0/ROM/119/51.DAT",
+      "sha256": "04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d"
+    },
+    "file_tables": [
+      {
+        "path": "build/game-installs/30261006_0/VTABLE.DAT",
+        "sha256": "58f2976f55f12a66e059f5672583e9820746ece8ef9e5f4e351ae9ca53dffde6"
+      },
+      {
+        "path": "build/game-installs/30261006_0/FTABLE.DAT",
+        "sha256": "15e834b6a0b6f9dc8ed05bd476650c6466fd61faec3834f9956047b80cbce10a"
+      }
+    ]
+  },
+  "verification": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/casting-time-art-20261107/verify.py",
+    "verifier": {
+      "path": "artifacts/casting-time-art-20261107/verify.py",
+      "sha256": "661bc1cbea12e20e2da08ce0229e7ed25bca85a9750e8ca70b54394bebec1e66"
+    },
+    "private_report": "artifacts/casting-time-art-20261107/report.json",
+    "original_spans_checked": 18,
+    "patch_overlap": false,
+    "original_text_reconstructed": true,
+    "common_renderer_proof": {
+      "path": "artifacts/combat-vitals-numeral-audit/proof-v2.json",
+      "sha256": "283cbbfd9bdbfc060aed1670f601a55534d0732f3cbe9e2656c1d0280d7a4874"
+    },
+    "geometry_spec": {
+      "path": "docs/casting-time-geometry-observations.json",
+      "sha256": "075ad21e79d791b024e2c7f8f10b86ec56bb91f63a90263e26660da7bbfa8be3"
+    }
+  },
+  "main_art": {
+    "descriptor": "menu    casttime",
+    "descriptor_primary_frame": 58,
+    "descriptor_group": "menu    frames",
+    "english_group": "menu    framesus",
+    "dimensions": [
+      128,
+      24
+    ],
+    "composition": "Fifteen authored parts: body, three decorative strips and eleven caption glyphs. Preserve part order and overlapping positions.",
+    "caption": "Casting Time",
+    "caption_source": "Sprite glyphs from menu2fon; this role is not an ordinary text invocation.",
+    "parts": [
+      {
+        "part": 0,
+        "positions": [
+          [
+            0,
+            0
+          ],
+          [
+            128,
+            0
+          ],
+          [
+            0,
+            24
+          ],
+          [
+            128,
+            24
+          ]
+        ],
+        "source_rectangle": [
+          0,
+          0,
+          128,
+          24
+        ],
+        "texture": "menu    newtex",
+        "material": {
+          "blend_enabled": true,
+          "source_selector": 0,
+          "destination_selector": 1,
+          "operation_selector": 1
+        }
+      },
+      {
+        "part": 1,
+        "positions": [
+          [
+            28,
+            0
+          ],
+          [
+            99,
+            0
+          ],
+          [
+            28,
+            4
+          ],
+          [
+            99,
+            4
+          ]
+        ],
+        "source_rectangle": [
+          0,
+          1,
+          71,
+          4
+        ],
+        "texture": "menu    hfr1",
+        "material": {
+          "blend_enabled": true,
+          "source_selector": 2,
+          "destination_selector": 0,
+          "operation_selector": 1
+        }
+      },
+      {
+        "part": 2,
+        "positions": [
+          [
+            20,
+            0
+          ],
+          [
+            28,
+            0
+          ],
+          [
+            20,
+            4
+          ],
+          [
+            28,
+            4
+          ]
+        ],
+        "source_rectangle": [
+          23,
+          1,
+          8,
+          4
+        ],
+        "texture": "menu    hfr1",
+        "material": {
+          "blend_enabled": true,
+          "source_selector": 2,
+          "destination_selector": 0,
+          "operation_selector": 1
+        }
+      },
+      {
+        "part": 3,
+        "positions": [
+          [
+            99,
+            0
+          ],
+          [
+            107,
+            0
+          ],
+          [
+            99,
+            4
+          ],
+          [
+            107,
+            4
+          ]
+        ],
+        "source_rectangle": [
+          0,
+          1,
+          8,
+          4
+        ],
+        "texture": "menu    hfr1",
+        "material": {
+          "blend_enabled": true,
+          "source_selector": 2,
+          "destination_selector": 0,
+          "operation_selector": 1
+        }
+      },
+      {
+        "part": 4,
+        "positions": [
+          [
+            27,
+            -3
+          ],
+          [
+            35,
+            -3
+          ],
+          [
+            27,
+            6
+          ],
+          [
+            35,
+            6
+          ]
+        ],
+        "source_rectangle": [
+          24,
+          161,
+          8,
+          9
+        ],
+        "texture": "menu    menu2fon",
+        "material": {
+          "blend_enabled": true,
+          "source_selector": 0,
+          "destination_selector": 1,
+          "operation_selector": 1
+        }
+      },
+      {
+        "part": 5,
+        "positions": [
+          [
+            34,
+            -1
+          ],
+          [
+            41,
+            -1
+          ],
+          [
+            34,
+            6
+          ],
+          [
+            41,
+            6
+          ]
+        ],
+        "source_rectangle": [
+          22,
+          175,
+          7,
+          7
+        ],
+        "texture": "menu    menu2fon",
+        "material": {
+          "blend_enabled": true,
+          "source_selector": 0,
+          "destination_selector": 1,
+          "operation_selector": 1
+        }
+      },
+      {
+        "part": 6,
+        "positions": [
+          [
+            40,
+            -1
+          ],
+          [
+            46,
+            -1
+          ],
+          [
+            40,
+            6
+          ],
+          [
+            46,
+            6
+          ]
+        ],
+        "source_rectangle": [
+          181,
+          175,
+          6,
+          7
+        ],
+        "texture": "menu    menu2fon",
+        "material": {
+          "blend_enabled": true,
+          "source_selector": 0,
+          "destination_selector": 1,
+          "operation_selector": 1
+        }
+      },
+      {
+        "part": 7,
+        "positions": [
+          [
+            45,
+            -2
+          ],
+          [
+            51,
+            -2
+          ],
+          [
+            45,
+            6
+          ],
+          [
+            51,
+            6
+          ]
+        ],
+        "source_rectangle": [
+          190,
+          174,
+          6,
+          8
+        ],
+        "texture": "menu    menu2fon",
+        "material": {
+          "blend_enabled": true,
+          "source_selector": 0,
+          "destination_selector": 1,
+          "operation_selector": 1
+        }
+      },
+      {
+        "part": 8,
+        "positions": [
+          [
+            50,
+            -3
+          ],
+          [
+            55,
+            -3
+          ],
+          [
+            50,
+            6
+          ],
+          [
+            55,
+            6
+          ]
+        ],
+        "source_rectangle": [
+          93,
+          173,
+          5,
+          9
+        ],
+        "texture": "menu    menu2fon",
+        "material": {
+          "blend_enabled": true,
+          "source_selector": 0,
+          "destination_selector": 1,
+          "operation_selector": 1
+        }
+      },
+      {
+        "part": 9,
+        "positions": [
+          [
+            54,
+            -1
+          ],
+          [
+            61,
+            -1
+          ],
+          [
+            54,
+            6
+          ],
+          [
+            61,
+            6
+          ]
+        ],
+        "source_rectangle": [
+          136,
+          175,
+          7,
+          7
+        ],
+        "texture": "menu    menu2fon",
+        "material": {
+          "blend_enabled": true,
+          "source_selector": 0,
+          "destination_selector": 1,
+          "operation_selector": 1
+        }
+      },
+      {
+        "part": 10,
+        "positions": [
+          [
+            60,
+            -1
+          ],
+          [
+            68,
+            -1
+          ],
+          [
+            60,
+            8
+          ],
+          [
+            68,
+            8
+          ]
+        ],
+        "source_rectangle": [
+          74,
+          175,
+          8,
+          9
+        ],
+        "texture": "menu    menu2fon",
+        "material": {
+          "blend_enabled": true,
+          "source_selector": 0,
+          "destination_selector": 1,
+          "operation_selector": 1
+        }
+      },
+      {
+        "part": 11,
+        "positions": [
+          [
+            71,
+            -3
+          ],
+          [
+            80,
+            -3
+          ],
+          [
+            71,
+            6
+          ],
+          [
+            80,
+            6
+          ]
+        ],
+        "source_rectangle": [
+          200,
+          161,
+          9,
+          9
+        ],
+        "texture": "menu    menu2fon",
+        "material": {
+          "blend_enabled": true,
+          "source_selector": 0,
+          "destination_selector": 1,
+          "operation_selector": 1
+        }
+      },
+      {
+        "part": 12,
+        "positions": [
+          [
+            78,
+            -3
+          ],
+          [
+            83,
+            -3
+          ],
+          [
+            78,
+            6
+          ],
+          [
+            83,
+            6
+          ]
+        ],
+        "source_rectangle": [
+          93,
+          173,
+          5,
+          9
+        ],
+        "texture": "menu    menu2fon",
+        "material": {
+          "blend_enabled": true,
+          "source_selector": 0,
+          "destination_selector": 1,
+          "operation_selector": 1
+        }
+      },
+      {
+        "part": 13,
+        "positions": [
+          [
+            83,
+            -1
+          ],
+          [
+            93,
+            -1
+          ],
+          [
+            83,
+            6
+          ],
+          [
+            93,
+            6
+          ]
+        ],
+        "source_rectangle": [
+          123,
+          175,
+          10,
+          7
+        ],
+        "texture": "menu    menu2fon",
+        "material": {
+          "blend_enabled": true,
+          "source_selector": 0,
+          "destination_selector": 1,
+          "operation_selector": 1
+        }
+      },
+      {
+        "part": 14,
+        "positions": [
+          [
+            93,
+            -1
+          ],
+          [
+            100,
+            -1
+          ],
+          [
+            93,
+            6
+          ],
+          [
+            100,
+            6
+          ]
+        ],
+        "source_rectangle": [
+          59,
+          175,
+          7,
+          7
+        ],
+        "texture": "menu    menu2fon",
+        "material": {
+          "blend_enabled": true,
+          "source_selector": 0,
+          "destination_selector": 1,
+          "operation_selector": 1
+        }
+      }
+    ]
+  },
+  "dynamic_gauge": {
+    "group": "menu    windowps",
+    "outline_frame": 38,
+    "fill_frame": 97,
+    "resource_binding": "The examined original resource slot explicitly binds windowps. It selects outline38 and fill97.",
+    "outline_parts": [
+      {
+        "part": 0,
+        "positions": [
+          [
+            0,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            0,
+            8
+          ],
+          [
+            4,
+            8
+          ]
+        ],
+        "source_rectangle": [
+          0,
+          8,
+          4,
+          8
+        ],
+        "texture": "menu    gauge",
+        "material": {
+          "blend_enabled": false,
+          "source_selector": 0,
+          "destination_selector": 2,
+          "operation_selector": 1
+        }
+      },
+      {
+        "part": 1,
+        "positions": [
+          [
+            68,
+            0
+          ],
+          [
+            72,
+            0
+          ],
+          [
+            68,
+            8
+          ],
+          [
+            72,
+            8
+          ]
+        ],
+        "source_rectangle": [
+          4,
+          8,
+          4,
+          8
+        ],
+        "texture": "menu    gauge",
+        "material": {
+          "blend_enabled": false,
+          "source_selector": 0,
+          "destination_selector": 2,
+          "operation_selector": 1
+        }
+      },
+      {
+        "part": 2,
+        "positions": [
+          [
+            4,
+            0
+          ],
+          [
+            68,
+            0
+          ],
+          [
+            4,
+            8
+          ],
+          [
+            68,
+            8
+          ]
+        ],
+        "source_rectangle": [
+          0,
+          0,
+          64,
+          8
+        ],
+        "texture": "menu    gauge",
+        "material": {
+          "blend_enabled": true,
+          "source_selector": 0,
+          "destination_selector": 2,
+          "operation_selector": 1
+        }
+      }
+    ],
+    "fill_parts": [
+      {
+        "part": 0,
+        "positions": [
+          [
+            0,
+            0
+          ],
+          [
+            64,
+            0
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            64,
+            6
+          ]
+        ],
+        "source_rectangle": [
+          0,
+          1,
+          64,
+          6
+        ],
+        "texture": "menu    gauge",
+        "material": {
+          "blend_enabled": true,
+          "source_selector": 0,
+          "destination_selector": 2,
+          "operation_selector": 1
+        }
+      }
+    ],
+    "coordinates": "Use the paint rectangle origin. Gauge origin is plus8,+9; fill origin is gauge plus4,+1.",
+    "fill_transform": "Scale fill geometry horizontally by the stored progress fraction, retaining its authored source rectangle. Vertical scale is one.",
+    "paint_order": "The examined dynamic helper submits the filled segment before the outline element and its three components.",
+    "ordinary_tint": "Filled segment and nonzero outline receive neutral per-channel128 modulation before common component/color processing.",
+    "zero_path": "The helper omits a fill whose rounded percentage is zero. An exactly zero fraction selects outline modulation RGB80, alpha48.",
+    "limits": "The zero path is statically qualified. Its legible first-frame appearance was not observed."
+  },
+  "numeric": {
+    "group": "font    fontshp",
+    "format": "Unpadded decimal integer, rendered right to left.",
+    "digit_elements": [
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25
+    ],
+    "percent_element": 5,
+    "digit_advance": 8,
+    "digit_quad_dimensions": [
+      9,
+      11
+    ],
+    "percent_quad_dimensions": [
+      10,
+      11
+    ],
+    "digit_right_anchor_offset": [
+      106,
+      7
+    ],
+    "percent_origin_offset": [
+      112,
+      7
+    ],
+    "modulation": "Digits and percent receive neutral per-channel128 modulation with unit X/Y scale.",
+    "fraction": "Promote the stored binary32 fraction before multiplying by100 and truncating. The original paint path keeps the product in its floating-point register.",
+    "digit_sources": {
+      "0": [
+        {
+          "part": 0,
+          "positions": [
+            [
+              0,
+              0
+            ],
+            [
+              9,
+              0
+            ],
+            [
+              0,
+              11
+            ],
+            [
+              9,
+              11
+            ]
+          ],
+          "source_rectangle": [
+            16,
+            131,
+            19,
+            23
+          ],
+          "texture": "font    font",
+          "material": {
+            "blend_enabled": true,
+            "source_selector": 0,
+            "destination_selector": 1,
+            "operation_selector": 1
+          }
+        }
+      ],
+      "1": [
+        {
+          "part": 0,
+          "positions": [
+            [
+              0,
+              0
+            ],
+            [
+              9,
+              0
+            ],
+            [
+              0,
+              11
+            ],
+            [
+              9,
+              11
+            ]
+          ],
+          "source_rectangle": [
+            34,
+            131,
+            19,
+            23
+          ],
+          "texture": "font    font",
+          "material": {
+            "blend_enabled": true,
+            "source_selector": 0,
+            "destination_selector": 1,
+            "operation_selector": 1
+          }
+        }
+      ],
+      "2": [
+        {
+          "part": 0,
+          "positions": [
+            [
+              0,
+              0
+            ],
+            [
+              9,
+              0
+            ],
+            [
+              0,
+              11
+            ],
+            [
+              9,
+              11
+            ]
+          ],
+          "source_rectangle": [
+            54,
+            131,
+            19,
+            23
+          ],
+          "texture": "font    font",
+          "material": {
+            "blend_enabled": true,
+            "source_selector": 0,
+            "destination_selector": 1,
+            "operation_selector": 1
+          }
+        }
+      ],
+      "3": [
+        {
+          "part": 0,
+          "positions": [
+            [
+              0,
+              0
+            ],
+            [
+              9,
+              0
+            ],
+            [
+              0,
+              11
+            ],
+            [
+              9,
+              11
+            ]
+          ],
+          "source_rectangle": [
+            75,
+            131,
+            19,
+            23
+          ],
+          "texture": "font    font",
+          "material": {
+            "blend_enabled": true,
+            "source_selector": 0,
+            "destination_selector": 1,
+            "operation_selector": 1
+          }
+        }
+      ],
+      "4": [
+        {
+          "part": 0,
+          "positions": [
+            [
+              0,
+              0
+            ],
+            [
+              9,
+              0
+            ],
+            [
+              0,
+              11
+            ],
+            [
+              9,
+              11
+            ]
+          ],
+          "source_rectangle": [
+            94,
+            131,
+            19,
+            23
+          ],
+          "texture": "font    font",
+          "material": {
+            "blend_enabled": true,
+            "source_selector": 0,
+            "destination_selector": 1,
+            "operation_selector": 1
+          }
+        }
+      ],
+      "5": [
+        {
+          "part": 0,
+          "positions": [
+            [
+              0,
+              0
+            ],
+            [
+              9,
+              0
+            ],
+            [
+              0,
+              11
+            ],
+            [
+              9,
+              11
+            ]
+          ],
+          "source_rectangle": [
+            114,
+            131,
+            19,
+            23
+          ],
+          "texture": "font    font",
+          "material": {
+            "blend_enabled": true,
+            "source_selector": 0,
+            "destination_selector": 1,
+            "operation_selector": 1
+          }
+        }
+      ],
+      "6": [
+        {
+          "part": 0,
+          "positions": [
+            [
+              0,
+              0
+            ],
+            [
+              9,
+              0
+            ],
+            [
+              0,
+              11
+            ],
+            [
+              9,
+              11
+            ]
+          ],
+          "source_rectangle": [
+            133,
+            131,
+            19,
+            23
+          ],
+          "texture": "font    font",
+          "material": {
+            "blend_enabled": true,
+            "source_selector": 0,
+            "destination_selector": 1,
+            "operation_selector": 1
+          }
+        }
+      ],
+      "7": [
+        {
+          "part": 0,
+          "positions": [
+            [
+              0,
+              0
+            ],
+            [
+              9,
+              0
+            ],
+            [
+              0,
+              11
+            ],
+            [
+              9,
+              11
+            ]
+          ],
+          "source_rectangle": [
+            154,
+            131,
+            19,
+            23
+          ],
+          "texture": "font    font",
+          "material": {
+            "blend_enabled": true,
+            "source_selector": 0,
+            "destination_selector": 1,
+            "operation_selector": 1
+          }
+        }
+      ],
+      "8": [
+        {
+          "part": 0,
+          "positions": [
+            [
+              0,
+              0
+            ],
+            [
+              9,
+              0
+            ],
+            [
+              0,
+              11
+            ],
+            [
+              9,
+              11
+            ]
+          ],
+          "source_rectangle": [
+            173,
+            131,
+            19,
+            23
+          ],
+          "texture": "font    font",
+          "material": {
+            "blend_enabled": true,
+            "source_selector": 0,
+            "destination_selector": 1,
+            "operation_selector": 1
+          }
+        }
+      ],
+      "9": [
+        {
+          "part": 0,
+          "positions": [
+            [
+              0,
+              0
+            ],
+            [
+              9,
+              0
+            ],
+            [
+              0,
+              11
+            ],
+            [
+              9,
+              11
+            ]
+          ],
+          "source_rectangle": [
+            192,
+            131,
+            19,
+            23
+          ],
+          "texture": "font    font",
+          "material": {
+            "blend_enabled": true,
+            "source_selector": 0,
+            "destination_selector": 1,
+            "operation_selector": 1
+          }
+        }
+      ]
+    },
+    "percent_parts": [
+      {
+        "part": 0,
+        "positions": [
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ],
+          [
+            0,
+            11
+          ],
+          [
+            10,
+            11
+          ]
+        ],
+        "source_rectangle": [
+          50,
+          0,
+          10,
+          11
+        ],
+        "texture": "font    font",
+        "material": {
+          "blend_enabled": true,
+          "source_selector": 0,
+          "destination_selector": 1,
+          "operation_selector": 1
+        }
+      }
+    ]
+  },
+  "measured_coordinate_corroboration": {
+    "scope": "Five retained qualified1280x720 samples. These validate sampled pixels, not arbitrary frame timing.",
+    "pane_body": [
+      16,
+      47,
+      144,
+      71
+    ],
+    "gauge_origin": [
+      24,
+      56
+    ],
+    "usable_track": [
+      28,
+      56,
+      92,
+      64
+    ],
+    "fill_origin": [
+      28,
+      57
+    ],
+    "percent_origin": [
+      128,
+      54
+    ],
+    "twenty_percent_digit_origins": {
+      "2": [
+        106,
+        54
+      ],
+      "0": [
+        114,
+        54
+      ]
+    },
+    "sample_sources": [
+      {
+        "scenario": "O4",
+        "frame": {
+          "path": "artifacts/feature-census-o4/09-casting.png",
+          "sha256": "fca993336c02aaf19b92dbb011e61bc075735fdf2ea603736f13590a9eb23b46"
+        },
+        "state": {
+          "path": "artifacts/feature-census-o4/09-casting.json",
+          "sha256": "ba5e4c59ee61b093cf59e0c88a88978033bdf1a0951c75dc5356a5c1ad4e72b7"
+        },
+        "read_percentage": 36,
+        "fill_extent_at_y60": [
+          28,
+          51
+        ],
+        "fill_width_px": 23,
+        "fill_center_rgb_at_x28": [
+          255,
+          155,
+          155
+        ]
+      },
+      {
+        "scenario": "O4",
+        "frame": {
+          "path": "artifacts/feature-census-o4/17-movement.png",
+          "sha256": "c6e198aa82204adc89f7c682f67d7b7260ded16c434899a68de6d68ae85bed34"
+        },
+        "state": {
+          "path": "artifacts/feature-census-o4/17-movement.json",
+          "sha256": "f79fbd514adc59fb307d6ba63d8c7ef9fb0a7ce4f38b8b7dddbe6ce88f5e7e36"
+        },
+        "read_percentage": 56,
+        "fill_extent_at_y60": [
+          28,
+          64
+        ],
+        "fill_width_px": 36,
+        "fill_center_rgb_at_x28": [
+          255,
+          155,
+          155
+        ]
+      },
+      {
+        "scenario": "O4",
+        "frame": {
+          "path": "artifacts/feature-census-o4/20-stationary-progress.png",
+          "sha256": "09fd8df7a3d030e334dea0f5b403ac175516e1cfdae04ebaa7699171b58b4b98"
+        },
+        "state": {
+          "path": "artifacts/feature-census-o4/20-stationary-progress.json",
+          "sha256": "271f0a984316211fcf1faf4b84197e50b8539d752b7e6a5930e65fb89c8a96f0"
+        },
+        "read_percentage": 20,
+        "fill_extent_at_y60": [
+          28,
+          41
+        ],
+        "fill_width_px": 13,
+        "fill_center_rgb_at_x28": [
+          255,
+          155,
+          155
+        ]
+      },
+      {
+        "scenario": "O5",
+        "frame": {
+          "path": "artifacts/feature-census-o5/10-confirm.png",
+          "sha256": "892de4f88d2ab714ae675399c0be5b97f32f554815a65e90507ab2184516a251"
+        },
+        "state": {
+          "path": "artifacts/feature-census-o5/10-confirm.json",
+          "sha256": "0e879bbf45a9b3aa6a0d3980afb6bd2f31bfc1be3e8b27a0a8d99da430575388"
+        },
+        "read_percentage": 37,
+        "fill_extent_at_y60": [
+          28,
+          52
+        ],
+        "fill_width_px": 24,
+        "fill_center_rgb_at_x28": [
+          255,
+          155,
+          155
+        ]
+      },
+      {
+        "scenario": "O5",
+        "frame": {
+          "path": "artifacts/feature-census-o5/11-using.png",
+          "sha256": "9a3a93a0dcb9c73ab98f60af1d625b63f8a539fd0443a227701d02bd851f54cd"
+        },
+        "state": {
+          "path": "artifacts/feature-census-o5/11-using.json",
+          "sha256": "de50571c4305a3cdc43e784c7b3df4dda088359c2f8ee17888b45d810cf8df26"
+        },
+        "read_percentage": 82,
+        "fill_extent_at_y60": [
+          28,
+          81
+        ],
+        "fill_width_px": 53,
+        "fill_center_rgb_at_x28": [
+          255,
+          155,
+          155
+        ]
+      }
+    ]
+  },
+  "descriptor_caution": {
+    "additional_static_frame": 59,
+    "group": "menu    framesus",
+    "scope": "The casttime descriptor also references frame59; a separate castbar descriptor names it as its first frame.",
+    "composition": "Four components: track, two caps and percent sign. Its authored origins differ from the examined dynamic gauge.",
+    "limit": "The examined dynamic paint path selects windowps38/97 and fontshp5. It does not establish frame59 generic draw participation or suppression.",
+    "required_evidence": "Obtain a matched original draw trace before selecting or omitting frame59 in the complete presentation."
+  },
+  "texture_provenance": {
+    "static_archive_textures": [
+      {
+        "name": "menu    gauge",
+        "format": 161,
+        "dimensions": [
+          64,
+          64
+        ],
+        "body_sha256": "33185e17edde45eb1ba35cf28efe7baa81aeba6e004fdde047bdd1eafbbc3b1c"
+      },
+      {
+        "name": "font    font",
+        "format": 161,
+        "dimensions": [
+          256,
+          256
+        ],
+        "body_sha256": "68027829bc8373d8340798e8fc1d32442ceb275e2d83900a0a4bec82b5981fbf"
+      },
+      {
+        "name": "menu    menu2fon",
+        "format": 161,
+        "dimensions": [
+          256,
+          256
+        ],
+        "body_sha256": "ec3cb7c21b73ae6bfe9d53cc6253d0f3d94b33e03de3f2948aee5fae9819d58e"
+      }
+    ],
+    "theme_textures": [
+      "menu    newtex",
+      "menu    hfr1"
+    ],
+    "theme_policy": "Resolve these from the effective selected theme. Do not replace them with the static archive or hard-code a theme bank.",
+    "limit": "This batch did not qualify the historical casting trials selected theme bank."
+  },
+  "implementation_handoff": [
+    "Implement independently in a later session after resolving required draw participation and theme provenance.",
+    "Reuse shared UI atlas, authored materials, numeric art and byte-space rendering providers. Preserve source identities and component colors.",
+    "Consume PreparationGauge after its Apply set. Keep one selected baseline pane owner and a separately explicit enhanced widget.",
+    "Use the existing two-logical-pixel pane-edge tolerance at matched viewport, scale, font and theme.",
+    "Compare exact glyph identity, percentage and synchronized fill endpoints. Keep unsynchronized timing comparisons open."
+  ],
+  "remaining_acceptance": [
+    "Trace generic frame58/59 participation and complete paint order in one identified original frame.",
+    "Qualify the selected theme bank and actual frame/component draw states for the retained or new matched scenario.",
+    "Opening/closing transforms, common-pass modulation, nondefault scale and resized anchors need separate matched evidence.",
+    "Parent clock mapping, authoritative lifecycle integration and paired native gameplay remain open."
+  ],
+  "resources_used": "Offline original image and retained artifacts only. No client, account, settings, server or GPU reservation was acquired.",
+  "shared_component_policy": [
+    "Preserve every authored corner color through the qualified common component loader.",
+    "Preserve literal authored material selectors through the common adapter. Actual draw-state correspondence requires the missing trace.",
+    "The semantic component lists contain extracted geometry and selectors. Serialized layouts and guest addresses remain in ignored research artifacts."
+  ]
+}
