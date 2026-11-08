@@ -62,9 +62,22 @@ fn load_transport(root: &DatRoot, file_id: u32) -> Option<TransportAsset> {
     Some(asset)
 }
 
+/// The loader that owns the model of a look size 4 entity.
+///
+/// A loader inserts this when it claims an entity, before its load task
+/// finishes. Both loaders skip entities that already carry it, so a later
+/// animation change cannot attach a second model. The first route is kept for
+/// the entity's lifetime; whether the reference rebuilds the model after an
+/// animation change is not established.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Size4ModelOwner {
+    Transport,
+    Static,
+}
+
 /// The model source for a look size 4 entity, or `None` for any other look.
 /// The transport loader and the static look model loader both route through
-/// this, so each entity has one model owner.
+/// this. [`Size4ModelOwner`] keeps the first route an entity takes.
 pub(crate) fn size4_route(look: Option<&EntityLook>, animation: u8) -> Option<Size4Model> {
     match look? {
         EntityLook::Transport {
@@ -79,7 +92,7 @@ pub(crate) fn size4_route(look: Option<&EntityLook>, animation: u8) -> Option<Si
 fn load_transport_models(
     mut commands: Commands,
     entities: Res<EntityTable>,
-    candidates: Query<(Entity, &WorldEntity), (Without<TransportAsset>, Without<LoadingTransport>)>,
+    candidates: Query<(Entity, &WorldEntity), Without<Size4ModelOwner>>,
     mut loading: Query<(Entity, &WorldEntity, &mut LoadingTransport)>,
     mut models: MessageWriter<LoadMmbRequest>,
     dat_root: Res<crate::dat_root::SharedDatRoot>,
@@ -96,13 +109,16 @@ fn load_transport_models(
         else {
             continue;
         };
-        commands.entity(entity).insert(LoadingTransport {
-            file_id,
-            task: {
-                let root = root.clone();
-                AsyncComputeTaskPool::get().spawn(async move { load_transport(&root, file_id) })
+        commands.entity(entity).insert((
+            Size4ModelOwner::Transport,
+            LoadingTransport {
+                file_id,
+                task: {
+                    let root = root.clone();
+                    AsyncComputeTaskPool::get().spawn(async move { load_transport(&root, file_id) })
+                },
             },
-        });
+        ));
     }
     for (entity, world, mut pending) in &mut loading {
         let Some(result) = future::block_on(future::poll_once(&mut pending.task)) else {
@@ -464,6 +480,200 @@ mod tests {
         };
         assert_eq!(size4_route(Some(&unknown_word), 55), None);
         assert_eq!(size4_route(None, 55), None);
+    }
+
+    /// A DAT root with one empty file entry. No model file resolves, so each
+    /// loader claims and finishes without reading model data.
+    struct EmptyRoot(std::path::PathBuf);
+
+    impl EmptyRoot {
+        fn new(label: &str) -> Self {
+            let path = std::env::temp_dir().join(format!(
+                "kuluu-size4-{label}-{}-{}",
+                std::process::id(),
+                std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .unwrap()
+                    .as_nanos()
+            ));
+            std::fs::create_dir(&path).unwrap();
+            std::fs::write(path.join("VTABLE.DAT"), [1]).unwrap();
+            std::fs::write(path.join("FTABLE.DAT"), [0, 0]).unwrap();
+            Self(path)
+        }
+
+        fn shared(&self) -> crate::dat_root::SharedDatRoot {
+            crate::dat_root::SharedDatRoot(Some(std::sync::Arc::new(
+                DatRoot::open(&self.0).unwrap().with_overlays(Vec::new()),
+            )))
+        }
+    }
+
+    impl Drop for EmptyRoot {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    const SIZE4_ID: u32 = 0x0100_0001;
+
+    fn size4_entity(animation: u8) -> kuluu_snapshot::Entity {
+        kuluu_snapshot::Entity {
+            id: SIZE4_ID,
+            act_index: 1,
+            kind: kuluu_snapshot::EntityKind::Npc,
+            name: None,
+            pos: kuluu_snapshot::Vec3 {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0,
+            },
+            heading: 0,
+            hp_pct: None,
+            bt_target_id: 0,
+            face_target: 0,
+            position_update: None,
+            name_vis: None,
+            claim_id: 0,
+            speed: 0,
+            speed_base: 0,
+            look: Some(EntityLook::Transport {
+                size: MODEL_SHIP,
+                model_id: Some(0x13B),
+                animation_start: None,
+                travel_secs: None,
+            }),
+            animation,
+            animationsub: 0,
+            mount: None,
+            status: 0,
+            char_flags: Default::default(),
+            monstrosity: false,
+        }
+    }
+
+    /// An app with the transport loader and, optionally, the static look
+    /// model loader, holding one look size 4 entity.
+    fn size4_app(root: &EmptyRoot, with_static: bool, animation: u8) -> (App, Entity) {
+        AsyncComputeTaskPool::get_or_init(bevy::tasks::TaskPool::new);
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .add_message::<LoadMmbRequest>()
+            .insert_resource(root.shared())
+            .insert_resource(VanaClock::anchored_at_hour(6.0))
+            .init_resource::<crate::snapshot::SceneState>()
+            .init_resource::<EntityTable>()
+            .add_plugins(TransportPlugin);
+        if with_static {
+            app.add_plugins(crate::static_look_model::StaticLookModelPlugin);
+        }
+        app.world_mut()
+            .resource_mut::<EntityTable>()
+            .upsert(&size4_entity(animation));
+        let entity = app
+            .world_mut()
+            .spawn((
+                WorldEntity {
+                    id: SIZE4_ID,
+                    act_index: 1,
+                    kind: kuluu_snapshot::EntityKind::Npc,
+                },
+                Transform::default(),
+                Visibility::default(),
+            ))
+            .id();
+        (app, entity)
+    }
+
+    fn set_animation(app: &mut App, animation: u8) {
+        app.world_mut()
+            .resource_mut::<EntityTable>()
+            .upsert(&size4_entity(animation));
+    }
+
+    /// Updates until `done` holds, so the async load task can finish.
+    fn update_until(app: &mut App, done: impl Fn(&World) -> bool) {
+        for _ in 0..1000 {
+            app.update();
+            if done(app.world()) {
+                return;
+            }
+            std::thread::yield_now();
+        }
+        panic!("the load did not finish");
+    }
+
+    fn has_transport_model(world: &World, entity: Entity) -> bool {
+        world.get::<LoadingTransport>(entity).is_some()
+            || world.get::<TransportAsset>(entity).is_some()
+    }
+
+    fn has_static_model(world: &World, entity: Entity) -> bool {
+        use crate::static_look_model::{LoadingStaticLookModel, StaticLookModel};
+        world.get::<LoadingStaticLookModel>(entity).is_some()
+            || world.get::<StaticLookModel>(entity).is_some()
+    }
+
+    #[test]
+    fn a_built_static_model_keeps_its_owner_after_the_animation_leaves_55() {
+        let root = EmptyRoot::new("static");
+        let (mut app, entity) = size4_app(&root, true, 55);
+        update_until(&mut app, |world| {
+            world
+                .get::<crate::static_look_model::StaticLookModel>(entity)
+                .is_some()
+        });
+        assert!(!has_transport_model(app.world(), entity));
+        set_animation(&mut app, 0);
+        for _ in 0..5 {
+            app.update();
+        }
+        assert!(!has_transport_model(app.world(), entity));
+        assert!(has_static_model(app.world(), entity));
+        assert_eq!(
+            app.world().get::<Size4ModelOwner>(entity),
+            Some(&Size4ModelOwner::Static)
+        );
+    }
+
+    #[test]
+    fn a_built_transport_keeps_its_owner_after_the_animation_becomes_55() {
+        let root = EmptyRoot::new("transport");
+        let (mut app, entity) = size4_app(&root, true, 0);
+        update_until(&mut app, |world| {
+            world.get::<TransportAsset>(entity).is_some()
+        });
+        assert!(!has_static_model(app.world(), entity));
+        set_animation(&mut app, 55);
+        for _ in 0..5 {
+            app.update();
+        }
+        assert!(!has_static_model(app.world(), entity));
+        assert!(has_transport_model(app.world(), entity));
+        assert_eq!(
+            app.world().get::<Size4ModelOwner>(entity),
+            Some(&Size4ModelOwner::Transport)
+        );
+    }
+
+    #[test]
+    fn without_the_static_plugin_transports_load_and_animation_55_is_ignored() {
+        let root = EmptyRoot::new("omitted");
+        let (mut app, furniture) = size4_app(&root, false, 55);
+        for _ in 0..5 {
+            app.update();
+        }
+        assert!(!has_transport_model(app.world(), furniture));
+        assert!(app.world().get::<Size4ModelOwner>(furniture).is_none());
+
+        let (mut app, ship) = size4_app(&root, false, FIRST_SHIP_ANIMATION);
+        update_until(&mut app, |world| {
+            world.get::<TransportAsset>(ship).is_some()
+        });
+        assert_eq!(
+            app.world().get::<Size4ModelOwner>(ship),
+            Some(&Size4ModelOwner::Transport)
+        );
     }
 
     #[test]

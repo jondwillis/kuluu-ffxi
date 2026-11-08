@@ -9,10 +9,11 @@
 //! heading with no path playback. [`crate::transport::size4_route`] makes the
 //! choice for both loaders, so the transport plugin ignores these entities.
 //!
-//! The route is chosen once, when the model is built. The reference also reads
+//! The route is chosen once, when a loader claims the entity, and
+//! [`Size4ModelOwner`] records it for both loaders. The reference also reads
 //! the animation once per model build. Whether a later animation change
-//! rebuilds the model in the reference is not established, so this plugin
-//! keeps the first choice for the entity's lifetime.
+//! rebuilds the model in the reference is not established, so neither loader
+//! revisits an entity it or the other loader has claimed.
 //!
 //! [`STATIC_MODEL_ANIMATION`]: ffxi_dat::vehicle::STATIC_MODEL_ANIMATION
 
@@ -20,7 +21,9 @@ use crate::{
     components::WorldEntity,
     dat_mmb::LoadMmbRequest,
     entity_table::EntityTable,
-    transport::{heading_yaw, native_model_transform, size4_route, wire_native_position},
+    transport::{
+        heading_yaw, native_model_transform, size4_route, wire_native_position, Size4ModelOwner,
+    },
 };
 use bevy::prelude::*;
 use bevy::tasks::{futures_lite::future, AsyncComputeTaskPool, Task};
@@ -29,10 +32,10 @@ use ffxi_dat::{vehicle::Size4Model, walk, ChunkKind, DatRoot};
 /// Marks an entity whose static model has been built. Its MMB children, if
 /// any, are spawned under the entity and despawn with it.
 #[derive(Component)]
-struct StaticLookModel;
+pub(crate) struct StaticLookModel;
 
 #[derive(Component)]
-struct LoadingStaticLookModel {
+pub(crate) struct LoadingStaticLookModel {
     file_id: u32,
     task: Task<Vec<usize>>,
 }
@@ -56,10 +59,7 @@ fn mmb_chunks(root: &DatRoot, file_id: u32) -> Vec<usize> {
 fn load_static_look_models(
     mut commands: Commands,
     entities: Res<EntityTable>,
-    candidates: Query<
-        (Entity, &WorldEntity),
-        (Without<StaticLookModel>, Without<LoadingStaticLookModel>),
-    >,
+    candidates: Query<(Entity, &WorldEntity), Without<Size4ModelOwner>>,
     mut loading: Query<(Entity, &WorldEntity, &mut LoadingStaticLookModel)>,
     mut models: MessageWriter<LoadMmbRequest>,
     dat_root: Res<crate::dat_root::SharedDatRoot>,
@@ -78,14 +78,19 @@ fn load_static_look_models(
         };
         let Some(file_id) = file_id else {
             // The reference maps this model word to no file and draws nothing.
-            commands.entity(entity).insert(StaticLookModel);
+            commands
+                .entity(entity)
+                .insert((Size4ModelOwner::Static, StaticLookModel));
             continue;
         };
         let root = root.clone();
-        commands.entity(entity).insert(LoadingStaticLookModel {
-            file_id,
-            task: AsyncComputeTaskPool::get().spawn(async move { mmb_chunks(&root, file_id) }),
-        });
+        commands.entity(entity).insert((
+            Size4ModelOwner::Static,
+            LoadingStaticLookModel {
+                file_id,
+                task: AsyncComputeTaskPool::get().spawn(async move { mmb_chunks(&root, file_id) }),
+            },
+        ));
     }
     for (entity, world, mut pending) in &mut loading {
         let Some(chunks) = future::block_on(future::poll_once(&mut pending.task)) else {
