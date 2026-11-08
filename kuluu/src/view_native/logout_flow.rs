@@ -108,15 +108,13 @@ fn return_to_launcher_on_disconnect(
         return;
     }
 
-    let kind = events
-        .as_ref()
-        .and_then(|log| {
-            log.recent.iter().rev().find_map(|e| match e {
-                ViewerEvent::Disconnected { reason } => Some(classify_disconnect_reason(reason)),
-                _ => None,
-            })
+    let reason = events.as_ref().and_then(|log| {
+        log.recent.iter().rev().find_map(|e| match e {
+            ViewerEvent::Disconnected { reason } => Some(reason.as_str()),
+            _ => None,
         })
-        .unwrap_or(DisconnectKind::Forced);
+    });
+    let kind = reason.map_or(DisconnectKind::Forced, classify_disconnect_reason);
 
     if matches!(kind, DisconnectKind::Forced) && err.0.is_empty() {
         err.0 = "Disconnected from server. Press Esc to return to login.".into();
@@ -130,7 +128,11 @@ fn return_to_launcher_on_disconnect(
         }
         DisconnectKind::Forced => {}
     }
-    tracing::info!(?kind, "disconnect-watcher: returning AppPhase to Launcher");
+    tracing::info!(
+        ?kind,
+        ?reason,
+        "disconnect-watcher: returning AppPhase to Launcher"
+    );
     next_phase.set(AppPhase::Launcher);
 }
 
