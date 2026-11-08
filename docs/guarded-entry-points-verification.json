@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "scope": "Host-only build verification. No game behavior, reference executable or client plugin composition changes.",
+  "source_base": "e5176e69fd1b2fe30b45b926db86e032d565d12f",
+  "owner": "scripts/cargo.py owns provenance and per-command maintenance. Verification runners invoke it with the current Python interpreter.",
+  "changes": [
+    "Contract discovery and exact contract execution use the wrapper.",
+    "Install discovery and per-install conformance commands use the wrapper.",
+    "Redundant outer maintenance scopes were removed; children own the complete guarded Cargo lifecycle.",
+    "Five Ubuntu CI compilation commands and three POSIX release compilation commands use the wrapper.",
+    "CI runs the existing Cargo provenance safety suite."
+  ],
+  "validation": {
+    "safeguard_and_provenance_tests": 27,
+    "required_contracts_passed": [
+      "session::event_transport::contracts::event_state_contract",
+      "session::event_transport::contracts::ferry_and_bootstrap_contracts_hold",
+      "transport::tests::transport_state_contract",
+      "elevators::tests::elevator_state_contract",
+      "view_native::input::tests::scripted_walk_render_contract",
+      "view_native::walker::obstacles::tests::transport_dock_collision_contract",
+      "view_native::grounding::tests::remote_passenger_keeps_reported_height_under_unloaded_interior_shell",
+      "zone_point_lights::tests::active_interior_lights_join_main_and_leave_on_deactivation_or_disconnect",
+      "mmb::tests::legacy_mmb_static_canopy_preserves_strip_connectivity_and_winding",
+      "vehicle::tests::nonuniform_spline_matches_retail_weighted_basis_and_endpoint_extension"
+    ],
+    "registry_discovery": "Three existing registered installs resolved through a real guarded Cargo example.",
+    "install_help": "Passed without invoking Cargo.",
+    "workflows": "Both YAML files parse. All ten compilation command argument lists match their previous Cargo invocations.",
+    "artifacts": "artifacts/guarded-entry-points-20261108",
+    "failure_control": "The sandbox-denied UDP fixture failed with Cargo status 101 and propagated through the runner. A permitted local-socket rerun passed all contracts."
+  },
+  "preserved_contracts": [
+    "Cargo package and feature flags, exact named test filters and ignored-test selection.",
+    "Per-install FFXI_DAT_PATH, overlay exclusion, root validation, deduplication and early failures.",
+    "Compiler executable names, release output paths and runtime library identities.",
+    "Concurrent staged source edits and the unrelated shared-storage CI test addition."
+  ],
+  "audit_exceptions": {
+    "Windows": "Two release compilation commands remain direct Cargo calls. The guard requires POSIX locking; Windows verification runners fail closed. Native lock support and release adoption remain open in kuluu-next-p4j0.",
+    "isolated_fixture": "check-blocking-policy.py owns a fresh temporary manifest and target for each invocation. It does not share project outputs.",
+    "formatting": "cargo fmt performs no compilation.",
+    "reference": "Reference checkout scripts and its separate build system are outside native Cargo provenance ownership."
+  },
+  "limitations": [
+    "GitHub jobs were not run or published. Workflow validation was local.",
+    "Full install conformance was not rerun. Command selection and per-root environments are covered by safeguard tests; discovery was exercised directly.",
+    "Ignored and external input coverage remains scoped by kuluu-next-0xn7.",
+    "These checks do not establish game behavior or whole-client fidelity."
+  ]
+}

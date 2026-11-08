@@ -7,15 +7,13 @@ from pathlib import Path
 import subprocess
 import sys
 
-from target_hygiene import managed_session
-
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def install_roots(explicit):
     print("Discover registered installs", flush=True)
     listing = subprocess.run(
-        ["cargo", "run", "--quiet", "--locked", "-p", "ffxi-dat",
+        [sys.executable, str(ROOT / "scripts/cargo.py"), "run", "--quiet", "--locked", "-p", "ffxi-dat",
          "--example", "dat-installs", "--", "--roots"],
         cwd=ROOT, check=True, stdout=subprocess.PIPE, encoding="utf-8",
     )
@@ -56,11 +54,10 @@ def main():
         environment["FFXI_DAT_PATH"] = str(root)
         for suite in suites:
             subprocess.run(
-                ["cargo", "test", "--locked", *suite, "--", "--nocapture"],
+                [sys.executable, str(ROOT / "scripts/cargo.py"), "test", "--locked", *suite, "--", "--nocapture"],
                 cwd=ROOT, env=environment, check=True,
             )
 
 
 if __name__ == "__main__":
-    with managed_session(enabled=not any(arg in ("--help", "-h") for arg in sys.argv[1:])):
-        main()
+    main()

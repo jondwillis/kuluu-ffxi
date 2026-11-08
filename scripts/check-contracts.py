@@ -3,8 +3,7 @@
 
 from pathlib import Path
 import subprocess
-
-from target_hygiene import managed_session
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 FEATURES = ["--no-default-features", "--features", "native-window"]
@@ -34,7 +33,7 @@ def main():
     groups = []
     for packages, features, contracts in CONTRACTS:
         print("Discover mandatory contracts: " + ", ".join(packages), flush=True)
-        command = ["cargo", "test", "--lib", "--locked"]
+        command = [sys.executable, str(ROOT / "scripts/cargo.py"), "test", "--lib", "--locked"]
         for package in packages:
             command.extend(["-p", package])
         command.extend(features)
@@ -57,5 +56,4 @@ def main():
 
 
 if __name__ == "__main__":
-    with managed_session():
-        main()
+    main()

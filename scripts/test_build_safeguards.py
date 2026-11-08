@@ -6,6 +6,7 @@ import io
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -29,6 +30,8 @@ class Contracts(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "Missing mandatory contracts"):
                 self.module.main()
         self.assertEqual(run.call_count, 1)
+        self.assertEqual(run.call_args.args[0][:5], [sys.executable,
+                         str(self.module.ROOT / "scripts/cargo.py"), "test", "--lib", "--locked"])
 
     def test_ignored_contract_is_selected_exactly_and_failure_propagates(self):
         listing = subprocess.CompletedProcess([], 0, stdout="tests::required: test\n")
@@ -42,6 +45,17 @@ class Contracts(unittest.TestCase):
         with patch.object(self.module.subprocess, "run", side_effect=subprocess.CalledProcessError(101, ["cargo"])):
             with self.assertRaises(subprocess.CalledProcessError):
                 self.module.main()
+
+    def test_feature_selection_and_exact_contract_arguments_are_preserved(self):
+        features = ["--no-default-features", "--features", "native-window"]
+        self.module.CONTRACTS = [(["fixture", "second"], features, ["tests::required"])]
+        listing = subprocess.CompletedProcess([], 0, stdout="tests::required: test\n")
+        with patch.object(self.module.subprocess, "run", return_value=listing) as run:
+            self.module.main()
+        prefix = [sys.executable, str(self.module.ROOT / "scripts/cargo.py"), "test", "--lib", "--locked",
+                  "-p", "fixture", "-p", "second", *features]
+        self.assertEqual(run.call_args_list[0].args[0], prefix + ["--", "--list"])
+        self.assertEqual(run.call_args_list[1].args[0], prefix + ["tests::required", "--", "--exact", "--include-ignored"])
 
 
 class Installs(unittest.TestCase):
@@ -58,8 +72,10 @@ class Installs(unittest.TestCase):
         link = Path(self.temp.name) / "alias"
         link.symlink_to(self.root, target_is_directory=True)
         listing = subprocess.CompletedProcess([], 0, stdout=str(self.root) + "\n")
-        with patch.object(self.module.subprocess, "run", return_value=listing):
+        with patch.object(self.module.subprocess, "run", return_value=listing) as run:
             self.assertEqual(self.module.install_roots([str(link)]), [self.root.resolve()])
+        self.assertEqual(run.call_args.args[0], [sys.executable, str(self.module.ROOT / "scripts/cargo.py"),
+                         "run", "--quiet", "--locked", "-p", "ffxi-dat", "--example", "dat-installs", "--", "--roots"])
 
     def test_invalid_explicit_root_cannot_silently_skip(self):
         (self.root / "VTABLE.DAT").unlink()
@@ -106,7 +122,10 @@ class Installs(unittest.TestCase):
                 with patch.object(self.module.subprocess, "run", side_effect=record):
                     self.module.main()
         self.assertEqual([env["FFXI_DAT_PATH"] for _, env in calls], [str(self.root)] * 3 + [str(second)] * 3)
-        self.assertEqual(calls[0][0][4], "ffxi-dat")
+        for command, _ in calls:
+            self.assertEqual(command[:4], [sys.executable, str(self.module.ROOT / "scripts/cargo.py"), "test", "--locked"])
+            self.assertEqual(command[-2:], ["--", "--nocapture"])
+        self.assertEqual(calls[0][0][5], "ffxi-dat")
         self.assertIn("install_conformance", calls[1][0])
         self.assertIn("fishing_pose_clips", calls[2][0])
 

@@ -93,7 +93,7 @@ jobs:
           cache-key: release-linux
 
       - name: Build binary
-        run: cargo build --release --locked -p kuluu --no-default-features --features native-window
+        run: python3 scripts/cargo.py build --release --locked -p kuluu --no-default-features --features native-window
 
       - name: Package
         env:
@@ -123,7 +123,7 @@ jobs:
           cache-key: release-linux-arm
 
       - name: Build binary
-        run: cargo build --release --locked -p kuluu --no-default-features --features native-window
+        run: python3 scripts/cargo.py build --release --locked -p kuluu --no-default-features --features native-window
 
       - name: Package
         env:
@@ -165,7 +165,7 @@ jobs:
           cache-key: release-macos
 
       - name: Build binary
-        run: cargo build --release --locked -p kuluu --no-default-features --features native-window
+        run: python3 scripts/cargo.py build --release --locked -p kuluu --no-default-features --features native-window
 
       - name: Package
         env:
