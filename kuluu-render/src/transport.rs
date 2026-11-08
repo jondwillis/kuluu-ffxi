@@ -101,7 +101,9 @@ fn load_transport_models(
         return;
     };
     for (entity, world) in &candidates {
-        let Some(record) = entities.get(world.id) else {
+        // The reference builds no actor for a hidden spawn, so the route
+        // reads the animation the entity carries when it is revealed.
+        let Some(record) = entities.get(world.id).filter(|r| r.is_revealed()) else {
             continue;
         };
         let Some(Size4Model::Transport(Some(file_id))) =
@@ -407,6 +409,7 @@ fn pose_voyage(
 mod tests {
     use super::*;
     use ffxi_dat::scheduler::{FollowPoints, SchedulerStage, StageKind, TimedStage};
+    use kuluu_snapshot::status_type;
 
     fn stage(frame: u32, id: [u8; 4], flags: u32, easing: u32) -> TimedStage {
         TimedStage {
@@ -517,7 +520,7 @@ mod tests {
 
     const SIZE4_ID: u32 = 0x0100_0001;
 
-    fn size4_entity(animation: u8) -> kuluu_snapshot::Entity {
+    fn size4_entity(animation: u8, status: u8) -> kuluu_snapshot::Entity {
         kuluu_snapshot::Entity {
             id: SIZE4_ID,
             act_index: 1,
@@ -546,7 +549,7 @@ mod tests {
             animation,
             animationsub: 0,
             mount: None,
-            status: 0,
+            status,
             char_flags: Default::default(),
             monstrosity: false,
         }
@@ -554,7 +557,7 @@ mod tests {
 
     /// An app with the transport loader and, optionally, the static look
     /// model loader, holding one look size 4 entity.
-    fn size4_app(root: &EmptyRoot, with_static: bool, animation: u8) -> (App, Entity) {
+    fn size4_app(root: &EmptyRoot, with_static: bool, animation: u8, status: u8) -> (App, Entity) {
         AsyncComputeTaskPool::get_or_init(bevy::tasks::TaskPool::new);
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)
@@ -569,7 +572,7 @@ mod tests {
         }
         app.world_mut()
             .resource_mut::<EntityTable>()
-            .upsert(&size4_entity(animation));
+            .upsert(&size4_entity(animation, status));
         let entity = app
             .world_mut()
             .spawn((
@@ -586,9 +589,13 @@ mod tests {
     }
 
     fn set_animation(app: &mut App, animation: u8) {
+        set_state(app, animation, 0);
+    }
+
+    fn set_state(app: &mut App, animation: u8, status: u8) {
         app.world_mut()
             .resource_mut::<EntityTable>()
-            .upsert(&size4_entity(animation));
+            .upsert(&size4_entity(animation, status));
     }
 
     /// Updates until `done` holds, so the async load task can finish.
@@ -617,7 +624,7 @@ mod tests {
     #[test]
     fn a_built_static_model_keeps_its_owner_after_the_animation_leaves_55() {
         let root = EmptyRoot::new("static");
-        let (mut app, entity) = size4_app(&root, true, 55);
+        let (mut app, entity) = size4_app(&root, true, 55, 0);
         update_until(&mut app, |world| {
             world
                 .get::<crate::static_look_model::StaticLookModel>(entity)
@@ -639,7 +646,7 @@ mod tests {
     #[test]
     fn a_built_transport_keeps_its_owner_after_the_animation_becomes_55() {
         let root = EmptyRoot::new("transport");
-        let (mut app, entity) = size4_app(&root, true, 0);
+        let (mut app, entity) = size4_app(&root, true, 0, 0);
         update_until(&mut app, |world| {
             world.get::<TransportAsset>(entity).is_some()
         });
@@ -659,14 +666,14 @@ mod tests {
     #[test]
     fn without_the_static_plugin_transports_load_and_animation_55_is_ignored() {
         let root = EmptyRoot::new("omitted");
-        let (mut app, furniture) = size4_app(&root, false, 55);
+        let (mut app, furniture) = size4_app(&root, false, 55, 0);
         for _ in 0..5 {
             app.update();
         }
         assert!(!has_transport_model(app.world(), furniture));
         assert!(app.world().get::<Size4ModelOwner>(furniture).is_none());
 
-        let (mut app, ship) = size4_app(&root, false, FIRST_SHIP_ANIMATION);
+        let (mut app, ship) = size4_app(&root, false, FIRST_SHIP_ANIMATION, 0);
         update_until(&mut app, |world| {
             world.get::<TransportAsset>(ship).is_some()
         });
@@ -674,6 +681,64 @@ mod tests {
             app.world().get::<Size4ModelOwner>(ship),
             Some(&Size4ModelOwner::Transport)
         );
+    }
+
+    #[test]
+    fn a_hidden_size4_entity_has_no_model_owner() {
+        let root = EmptyRoot::new("hidden");
+        for with_static in [true, false] {
+            for animation in [0, 55] {
+                let (mut app, entity) =
+                    size4_app(&root, with_static, animation, status_type::CUTSCENE_ONLY);
+                for _ in 0..5 {
+                    app.update();
+                }
+                assert!(app.world().get::<Size4ModelOwner>(entity).is_none());
+                assert!(!has_transport_model(app.world(), entity));
+                assert!(!has_static_model(app.world(), entity));
+            }
+        }
+    }
+
+    #[test]
+    fn a_hidden_spawn_routes_by_its_animation_at_reveal() {
+        let root = EmptyRoot::new("reveal");
+        for (spawned, revealed, owner) in [
+            (0, 55, Size4ModelOwner::Static),
+            (55, 0, Size4ModelOwner::Transport),
+        ] {
+            let (mut app, entity) = size4_app(&root, true, spawned, status_type::CUTSCENE_ONLY);
+            for _ in 0..5 {
+                app.update();
+            }
+            set_state(&mut app, revealed, 0);
+            update_until(&mut app, |world| {
+                world.get::<TransportAsset>(entity).is_some()
+                    || world
+                        .get::<crate::static_look_model::StaticLookModel>(entity)
+                        .is_some()
+            });
+            assert_eq!(app.world().get::<Size4ModelOwner>(entity), Some(&owner));
+        }
+    }
+
+    #[test]
+    fn without_the_static_plugin_a_revealed_ship_loads() {
+        let root = EmptyRoot::new("omitted-reveal");
+        let (mut app, ship) = size4_app(
+            &root,
+            false,
+            FIRST_SHIP_ANIMATION,
+            status_type::CUTSCENE_ONLY,
+        );
+        for _ in 0..5 {
+            app.update();
+        }
+        assert!(app.world().get::<Size4ModelOwner>(ship).is_none());
+        set_state(&mut app, FIRST_SHIP_ANIMATION, 0);
+        update_until(&mut app, |world| {
+            world.get::<TransportAsset>(ship).is_some()
+        });
     }
 
     #[test]

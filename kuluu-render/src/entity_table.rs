@@ -58,6 +58,11 @@ impl EntityRecord {
         self.entity.name_hidden()
     }
 
+    /// Whether this spawn has carried a status other than `CUTSCENE_ONLY`.
+    pub(crate) fn is_revealed(&self) -> bool {
+        self.revealed
+    }
+
     pub fn is_dead(&self) -> bool {
         self.entity.is_dead()
     }

@@ -68,7 +68,9 @@ fn load_static_look_models(
         return;
     };
     for (entity, world) in &candidates {
-        let Some(record) = entities.get(world.id) else {
+        // The reference builds no actor for a hidden spawn, so the route
+        // reads the animation the entity carries when it is revealed.
+        let Some(record) = entities.get(world.id).filter(|r| r.is_revealed()) else {
             continue;
         };
         let Some(Size4Model::Static(file_id)) =
