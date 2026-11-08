@@ -1423,6 +1423,7 @@ fn spawn_ffxi_actor(
             opacity: 1.0,
             texture_alpha_test: 1.0,
             ambient_from_material: 0.0,
+            composite_gain: 0.0,
         });
         out_slots.push(instance_slot);
 

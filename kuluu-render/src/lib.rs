@@ -3,6 +3,8 @@
 #![allow(clippy::type_complexity, clippy::too_many_arguments)]
 
 #[cfg(not(target_arch = "wasm32"))]
+pub mod actor_arrival;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod actor_diag;
 pub mod atmosphere;
 #[cfg(not(target_arch = "wasm32"))]
@@ -262,6 +264,7 @@ impl<S: SceneSource + Resource + Component<Mutability = bevy::ecs::component::Mu
         #[cfg(not(target_arch = "wasm32"))]
         app.add_plugins((
             dat_mmb::DatOverlayPlugin,
+            actor_arrival::ActorArrivalPlugins,
             transport::TransportPlugin,
             static_look_model::StaticLookModelPlugin,
         ));

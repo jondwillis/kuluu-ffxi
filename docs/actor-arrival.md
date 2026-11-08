@@ -4,9 +4,15 @@
 
 `PendingActorSpawn` retains the complete prepared look and its asset handles during that wait. The previous render root stays visible until replacement publication. A newer look request cancels every pending stage for that entity. Owner changes and despawns cancel pending work before publication.
 
-All children use the ordinary depth-writing, alpha-tested material at publication. Baseline instances start with opacity and reveal equal to one. No arrival alpha blend or backface policy substitutes for asset readiness. Material preparation uses the same pipeline layout and shared skin buffers for every part.
+All children use the ordinary depth-writing, alpha-tested material at publication. Instances start with opacity and reveal equal to one. No arrival alpha blend or backface policy substitutes for asset readiness. Material preparation uses the same pipeline layout and shared skin buffers for every part.
 
-`enhanced_actor_arrival` explicitly selects the optional reveal. Its `MorphIn` timer changes reveal coverage while retaining the ordinary material. Completion restores reveal coverage only. Cutscene `TRANSPAR` owns opacity independently. Authored particle generators retain their own timing and blending.
+Publication writes `ActorLookPublished` after the root and its parts spawn. `ActorArrivalPlugins` holds the two exclusive arrival owners. Each publication cancels the previous arrival effect on that wire entity and starts one owner. Without either plugin, a published look draws opaque.
+
+`BaselineActorFadePlugin` owns arrival unless the enhanced owner is selected. It presents the observed composite ramp below as a per-actor depth prepass. Each part gets a depth-only child draw, then draws blended where its surface is nearest. A render-world pass sorts all draws of one actor at its root position, depth draws first. The part's instance `composite_gain` carries the doubled composite vertex alpha. The publication frame uses vertex alpha 8, and each 1/30 s of elapsed time adds 8. After 15 steps the parts return to the opaque material and the depth draws despawn. Removal, replacement, and wire despawn perform the same cleanup.
+
+This approximation differs from an intermediate target. The actor's depth enters scene depth during the ramp. Other transparent draws order against the actor as one unit. Coplanar surfaces of one actor can blend twice. The second first-frame composite is not implemented. The ramp follows elapsed time, not counted frames; the reference basis is unresolved at other frame rates.
+
+`EnhancedActorArrivalPlugin` owns arrival while it is present and `enhanced_actor_arrival` is set. Its `MorphIn` timer changes reveal coverage while retaining the ordinary material. Completion restores reveal coverage only. Cutscene `TRANSPAR` owns opacity independently. Authored particle generators retain their own timing and blending.
 
 ## Observed scope
 
@@ -26,7 +32,7 @@ The Home Point capture exercised a non-humanoid model with authored additive gen
 
 Equipment changes also switched all matched raw model calls together and repeated the same composited fade. The observed replacement was absent for 26 or 23 frames before the complete new draw set appeared.
 
-Native publication currently starts directly opaque. The correction establishes readiness and occlusion safety; it does not implement the reference's whole-actor compositor. Startup and equipment-transition presentation remain separate fidelity acceptance. This contract does not claim matched transition timing or all DAT rendering behavior.
+The native baseline approximates the whole-actor compositor as described above. Matched startup and equipment-transition presentation remain open fidelity acceptance. This contract does not claim matched transition timing or all DAT rendering behavior.
 
 Native replacement also retains the previous render root while the new look becomes ready. The recorded reference replacement instead contains an interval without matched actor draws. Retaining the previous look is therefore not established baseline fidelity. A compositor must define this handoff separately from atomic asset publication.
 

@@ -866,6 +866,7 @@ fn s8_info_chunk_scale_and_movement_reach_the_live_actor() {
         install().map(Arc::new),
     ));
     app.add_message::<LoadActorRequest>();
+    app.add_message::<kuluu_render::ffxi_actor_render::ActorLookPublished>();
     app.insert_resource(EntityMesh {
         default: bevy::asset::Handle::default(),
         pc: bevy::asset::Handle::default(),

@@ -70,6 +70,7 @@ struct FfxiInstance {
     opacity: f32,
     texture_alpha_test: f32,
     ambient_from_material: f32,
+    composite_gain: f32,
 };
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(0) var<storage, read> skins: array<FfxiSkin>;

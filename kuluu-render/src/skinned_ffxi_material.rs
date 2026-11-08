@@ -10,7 +10,7 @@ use bevy::prelude::*;
 use bevy::render::render_asset::RenderAssets;
 use bevy::render::render_resource::{
     encase, AsBindGroup, AsBindGroupError, BindGroupBuilder, BindGroupLayout, BindGroupLayoutEntry,
-    BindingType, Buffer, BufferBindingType, BufferDescriptor, BufferUsages,
+    BindingType, Buffer, BufferBindingType, BufferDescriptor, BufferUsages, ColorWrites,
     RenderPipelineDescriptor, SamplerBindingType, ShaderStages, ShaderType,
     SpecializedMeshPipelineError, TextureSampleType, TextureViewDimension,
     UnpreparedBindingResource,
@@ -169,6 +169,10 @@ pub struct FfxiInstance {
     /// colour stands in for the material diffuse only, and ambient uses the material
     /// ambient of 1.0. At 0.0 the vertex colour scales both ambient and diffuse.
     pub ambient_from_material: f32,
+    /// Whole-actor composite gain, or zero outside a composite. When positive, a blended
+    /// draw outputs `saturate(gain * saturate(2 * texel.a * tfactor.a))` times `opacity`.
+    /// The gain carries the composite quad's MODULATE2X doubling of its vertex alpha.
+    pub composite_gain: f32,
 }
 
 impl Default for FfxiInstance {
@@ -181,6 +185,7 @@ impl Default for FfxiInstance {
             opacity: 1.0,
             texture_alpha_test: 1.0,
             ambient_from_material: 0.0,
+            composite_gain: 0.0,
         }
     }
 }
@@ -434,6 +439,13 @@ impl FfxiSkinRegistry {
         }
     }
 
+    pub fn set_instance_composite_gain(&mut self, slot: u32, gain: f32) {
+        if self.instances[slot as usize].composite_gain != gain {
+            self.instances[slot as usize].composite_gain = gain;
+            self.instance_meta[slot as usize].epoch = self.next_epoch();
+        }
+    }
+
     pub fn set_instance_reveal(&mut self, slot: u32, reveal: f32) {
         if self.instances[slot as usize].reveal != reveal {
             self.instances[slot as usize].reveal = reveal;
@@ -521,11 +533,21 @@ pub fn free_instance_slot_on_remove(
 pub struct FfxiSkinnedMaterial {
     pub base_color_texture: Option<Handle<Image>>,
     pub fading: bool,
+    /// Writes only depth from the transparent phase, with the same coverage as the colour
+    /// draw. A whole-actor composite draws this before its blended parts, so each pixel
+    /// blends only the nearest actor surface.
+    pub depth_only: bool,
+}
+
+/// Pipeline variant selected by [`FfxiSkinnedMaterial::depth_only`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default)]
+pub struct FfxiSkinnedMaterialKey {
+    pub depth_only: bool,
 }
 
 #[derive(Resource, Default)]
 pub struct FfxiSkinnedMaterialCache {
-    by_texture: HashMap<(Option<AssetId<Image>>, bool), Handle<FfxiSkinnedMaterial>>,
+    by_texture: HashMap<(Option<AssetId<Image>>, bool, bool), Handle<FfxiSkinnedMaterial>>,
 }
 
 impl FfxiSkinnedMaterialCache {
@@ -543,7 +565,26 @@ impl FfxiSkinnedMaterialCache {
         fading: bool,
         materials: &mut Assets<FfxiSkinnedMaterial>,
     ) -> Handle<FfxiSkinnedMaterial> {
-        let key = (texture.as_ref().map(Handle::id), fading);
+        self.get_variant(texture, fading, false, materials)
+    }
+
+    /// The depth-only variant drawn beneath a whole-actor composite.
+    pub fn get_depth_only(
+        &mut self,
+        texture: Option<Handle<Image>>,
+        materials: &mut Assets<FfxiSkinnedMaterial>,
+    ) -> Handle<FfxiSkinnedMaterial> {
+        self.get_variant(texture, false, true, materials)
+    }
+
+    fn get_variant(
+        &mut self,
+        texture: Option<Handle<Image>>,
+        fading: bool,
+        depth_only: bool,
+        materials: &mut Assets<FfxiSkinnedMaterial>,
+    ) -> Handle<FfxiSkinnedMaterial> {
+        let key = (texture.as_ref().map(Handle::id), fading, depth_only);
         if let Some(h) = self.by_texture.get(&key) {
             if materials.contains(h) {
                 return h.clone();
@@ -552,6 +593,7 @@ impl FfxiSkinnedMaterialCache {
         let h = materials.add(FfxiSkinnedMaterial {
             base_color_texture: texture,
             fading,
+            depth_only,
         });
         self.by_texture.insert(key, h.clone());
         h
@@ -586,7 +628,7 @@ fn prune_ffxi_material_cache(
         .collect();
     cache
         .by_texture
-        .retain(|(texture, _), _| live.contains(texture));
+        .retain(|(texture, _, _), _| live.contains(texture));
 }
 
 /// Render-world owner of the two shared storage buffers every
@@ -729,7 +771,7 @@ impl FfxiSharedBuffers {
 }
 
 impl AsBindGroup for FfxiSkinnedMaterial {
-    type Data = ();
+    type Data = FfxiSkinnedMaterialKey;
     type Param = (
         SRes<FfxiSharedBuffers>,
         SRes<RenderAssets<GpuImage>>,
@@ -740,7 +782,11 @@ impl AsBindGroup for FfxiSkinnedMaterial {
         "ffxi_skinned_material"
     }
 
-    fn bind_group_data(&self) -> Self::Data {}
+    fn bind_group_data(&self) -> Self::Data {
+        FfxiSkinnedMaterialKey {
+            depth_only: self.depth_only,
+        }
+    }
 
     fn build_bind_group(
         &self,
@@ -828,7 +874,7 @@ impl Material for FfxiSkinnedMaterial {
     }
 
     fn alpha_mode(&self) -> AlphaMode {
-        if self.fading {
+        if self.fading || self.depth_only {
             AlphaMode::Blend
         } else {
             AlphaMode::Mask(SKINNED_ALPHA_DISCARD)
@@ -855,7 +901,7 @@ impl Material for FfxiSkinnedMaterial {
         _pipeline: &MaterialPipeline,
         descriptor: &mut RenderPipelineDescriptor,
         layout: &MeshVertexBufferLayoutRef,
-        _key: MaterialPipelineKey<Self>,
+        key: MaterialPipelineKey<Self>,
     ) -> Result<(), SpecializedMeshPipelineError> {
         let vertex_layout = layout.0.get_layout(&[
             ATTR_POSITION0.at_shader_location(0),
@@ -872,7 +918,34 @@ impl Material for FfxiSkinnedMaterial {
 
         descriptor.primitive.cull_mode = None;
 
+        if key.bind_group_data.depth_only {
+            make_depth_only_main_pass(descriptor);
+        }
+
         Ok(())
+    }
+}
+
+/// Turns the blended main-pass pipeline into a depth-only draw. Prepass and shadow
+/// pipelines use the same specializer; their targets carry no blend state and stay
+/// unchanged.
+fn make_depth_only_main_pass(descriptor: &mut RenderPipelineDescriptor) {
+    let Some(fragment) = descriptor.fragment.as_mut() else {
+        return;
+    };
+    let mut main_pass = false;
+    for target in fragment.targets.iter_mut().flatten() {
+        if target.blend.is_some() {
+            main_pass = true;
+            target.blend = None;
+            target.write_mask = ColorWrites::empty();
+        }
+    }
+    if !main_pass {
+        return;
+    }
+    if let Some(depth) = descriptor.depth_stencil.as_mut() {
+        depth.depth_write_enabled = Some(true);
     }
 }
 
@@ -1570,6 +1643,7 @@ mod tests {
                     .add(FfxiSkinnedMaterial {
                         base_color_texture: None,
                         fading,
+                        depth_only: false,
                     })
             })
             .collect();

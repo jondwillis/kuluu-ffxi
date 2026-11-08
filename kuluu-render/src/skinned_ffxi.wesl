@@ -90,6 +90,7 @@ struct FfxiInstance {
     opacity: f32,
     texture_alpha_test: f32,
     ambient_from_material: f32,
+    composite_gain: f32,
 };
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(0) var<storage, read> skins: array<FfxiSkin>;
@@ -261,6 +262,20 @@ fn apply_distance_fog(color: vec4<f32>, world_pos: vec3<f32>) -> vec4<f32> {
     return color;
 }
 
+// TFACTOR alpha per unit of `tint.a`: tint is normalised to 0x80, D3D colour bytes to 0xFF.
+const T_FACTOR_ALPHA_UNIT: f32 = 128.0 / 255.0;
+
+// Output alpha for blended draws. Outside a whole-actor composite this is the instance opacity.
+// During a composite, the actor's intermediate image holds MODULATE2X(texel.a, TFACTOR.a), and
+// the composite quad applies MODULATE2X with its vertex alpha, carried here as `composite_gain`.
+fn presented_alpha(rec: FfxiInstance, texel_alpha: f32) -> f32 {
+    if (rec.composite_gain <= 0.0) {
+        return rec.opacity;
+    }
+    let image_alpha = saturate(D3D_MODULATE_2X * texel_alpha * rec.tint.a * T_FACTOR_ALPHA_UNIT);
+    return rec.opacity * saturate(rec.composite_gain * image_alpha);
+}
+
 @fragment
 fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     let rec = instances[in.inst_idx];
@@ -321,7 +336,7 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
         let irr = skins[si].lighting.ambient.rgb
             + scene_light(si, n, in.world_position, 0.3, shadow_scale, receive_shadows, in.clip_position.xy);
         let rgb = albedo * (irr * EXPOSURE + vec3<f32>(AMBIENT_FLOOR));
-        return apply_distance_fog(vec4<f32>(rgb + highlight + arrival_light, rec.opacity), in.world_position);
+        return apply_distance_fog(vec4<f32>(rgb + highlight + arrival_light, presented_alpha(rec, texel.a)), in.world_position);
     }
 
     // FFXI-faithful: the fixed-function lit colour (`faithful_lit`) through the single
@@ -338,7 +353,7 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     }
     // The stage runs on the gamma-encoded texel, as zone_ffxi.wesl's chain does.
     let rgb = decode_srgb(saturate(D3D_MODULATE_2X * lit * encode_srgb(texel.rgb) * rec.tint.rgb));
-    return apply_distance_fog(vec4<f32>(rgb + highlight + arrival_light, rec.opacity), in.world_position);
+    return apply_distance_fog(vec4<f32>(rgb + highlight + arrival_light, presented_alpha(rec, texel.a)), in.world_position);
 }
 
 fn encode_srgb(l: vec3<f32>) -> vec3<f32> {

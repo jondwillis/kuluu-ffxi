@@ -195,10 +195,10 @@ pub struct DatOverlayPlugin;
 impl Plugin for DatOverlayPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(crate::gpu_assets::GpuAssetResidencyPlugin);
-        app.add_observer(crate::ffxi_actor_render::finish_actor_reveal);
         app.add_message::<LoadMmbRequest>()
             .add_message::<crate::dat_vos2::LoadVos2Request>()
             .add_message::<crate::ffxi_actor_render::LoadActorRequest>()
+            .add_message::<crate::ffxi_actor_render::ActorLookPublished>()
             .add_message::<crate::dat_mzb::LoadMzbRequest>()
             .add_message::<crate::sub_area_activation::SubAreaChanged>()
             .add_message::<crate::sub_area_activation::SetSubArea>()
@@ -236,7 +236,6 @@ impl Plugin for DatOverlayPlugin {
                     process_load_mmb_requests,
                     crate::ffxi_actor_render::kick_load_actor_tasks,
                     crate::ffxi_actor_render::poll_load_actor_tasks,
-                    crate::ffxi_actor_render::tick_morph_in,
                 )
                     .chain(),
             )

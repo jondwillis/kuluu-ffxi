@@ -92,6 +92,15 @@ pub struct LoadActorRequest {
 #[derive(Component, Debug, Clone, Copy)]
 pub struct FfxiRenderRoot(pub Entity);
 
+/// A complete look became the visible render root of a live actor. Written in the frame of
+/// publication, after the root and its parts are spawned. Arrival presentation plugins
+/// read it to start their effect before the first rendered frame.
+#[derive(Message, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ActorLookPublished {
+    pub wire_entity: Entity,
+    pub actor_root: Entity,
+}
+
 // The skeleton domain ticks at half the routine clock (research/xim poc/ActorManager.kt updateAll);
 // every `half_frames()`/`* 0.5` conversion in this module is that same 2:1 bridge.
 pub const FRAME_RATE: f32 =
@@ -2548,7 +2557,6 @@ pub fn spawn_loaded_actor(
         &parts,
         actor_root,
         skin_slot,
-        false,
     );
 
     commands.entity(actor_root).insert(make_render_actor(
@@ -2598,7 +2606,6 @@ fn build_actor_children(
     parts: &PreparedParts,
     actor_root: Entity,
     skin_slot: u32,
-    enhanced_arrival: bool,
 ) -> Vec<u32> {
     let mut by_full: std::collections::HashMap<String, Handle<Image>> =
         std::collections::HashMap::with_capacity(image_handles.len());
@@ -2648,7 +2655,7 @@ fn build_actor_children(
             flags: Vec4::new(has_texture, 0.0, 0.0, 0.0),
             tint: built.tint,
             skin_slot,
-            reveal: if enhanced_arrival { 0.0 } else { 1.0 },
+            reveal: 1.0,
             opacity: 1.0,
             texture_alpha_test: if built.texture_alpha_test { 1.0 } else { 0.0 },
             ambient_from_material: if built.ambient_from_material {
@@ -2656,6 +2663,7 @@ fn build_actor_children(
             } else {
                 0.0
             },
+            composite_gain: 0.0,
         });
         instance_slots.push(instance_slot);
 
@@ -2930,7 +2938,6 @@ pub fn spawn_live_actor(
     wire_entity: Entity,
     world_id: u32,
     scale: f32,
-    enhanced_arrival: bool,
 ) -> Entity {
     commands.entity(wire_entity).insert((
         crate::scene::NameplateLocator::from_skeleton(&prepared.loaded.skeleton, scale),
@@ -2965,7 +2972,6 @@ pub fn spawn_live_actor(
         &prepared.parts,
         actor_root,
         skin_slot,
-        enhanced_arrival,
     );
 
     commands.entity(actor_root).insert(make_render_actor(
@@ -5346,7 +5352,7 @@ pub fn poll_load_actor_tasks(
     mut in_flight: ResMut<ActorLoadInFlight>,
     q_existing: Query<&FfxiRenderRoot>,
     gpu_assets: Option<Res<crate::gpu_assets::GpuAssetResidency>>,
-    settings: Res<crate::graphics_settings::GraphicsSettings>,
+    mut published: MessageWriter<ActorLookPublished>,
 ) {
     if in_flight.tasks.is_empty() && in_flight.ready.is_empty() && in_flight.uploads.is_empty() {
         return;
@@ -5476,24 +5482,16 @@ pub fn poll_load_actor_tasks(
             wire_entity,
             entity_id,
             prepared.scale,
-            settings.enhanced_actor_arrival,
         );
 
         commands.entity(wire_entity).remove::<Mesh3d>();
         commands
             .entity(wire_entity)
             .try_insert(FfxiRenderRoot(root));
-        commands
-            .entity(wire_entity)
-            .remove::<crate::components::MorphIn>();
-        if settings.enhanced_actor_arrival {
-            commands
-                .entity(wire_entity)
-                .try_insert(crate::components::MorphIn {
-                    elapsed: 0.0,
-                    actor_root: root,
-                });
-        }
+        published.write(ActorLookPublished {
+            wire_entity,
+            actor_root: root,
+        });
 
         // Animated mob extents need their own camera/picking policy (BakedActor, scene.rs);
         // locator metadata is independent.
@@ -5578,7 +5576,11 @@ pub fn apply_self_body_fade(
     q_self: Query<&FfxiRenderRoot, With<crate::components::IsSelf>>,
     q_children: Query<&Children>,
     mut q_parts: Query<
-        (&FfxiInstanceSlot, &mut MeshMaterial3d<FfxiSkinnedMaterial>),
+        (
+            &FfxiInstanceSlot,
+            &mut MeshMaterial3d<FfxiSkinnedMaterial>,
+            Has<crate::actor_arrival::WholeActorFadePart>,
+        ),
         With<FfxiActorMeshChild>,
     >,
     mut registry: ResMut<FfxiSkinRegistry>,
@@ -5598,10 +5600,12 @@ pub fn apply_self_body_fade(
             continue;
         };
         for &child in children {
-            let Ok((slot, mut material)) = q_parts.get_mut(child) else {
+            let Ok((slot, mut material, composited)) = q_parts.get_mut(child) else {
                 continue;
             };
             registry.set_instance_opacity(slot.0, opacity);
+            // An arrival composite keeps the part blended; its end restores the phase.
+            let fading = fading || composited;
             let Some(current) = materials.get(&material.0) else {
                 continue;
             };
@@ -5696,7 +5700,7 @@ mod self_body_fade_tests {
     }
 }
 
-// Presentation tuning for the optional enhanced reveal; baseline arrival is opaque.
+// Presentation tuning for the optional enhanced reveal. It is not a reference timing.
 const MORPH_DURATION: f32 = 32.0 / 60.0;
 
 pub fn tick_morph_in(
@@ -7211,7 +7215,6 @@ mod actor_texture_tests {
             &parts,
             actor_root,
             skin_slot,
-            false,
         );
         state.apply(&mut world);
 
@@ -7441,7 +7444,6 @@ mod actor_texture_tests {
                 &hit.parts,
                 root,
                 skin_slot,
-                false,
             );
             state.apply(&mut world);
             spawned_handles.push(image_handles);
@@ -7497,6 +7499,7 @@ mod mesh_dedup_tests {
                 mob: default(),
                 pet: default(),
             })
+            .add_message::<ActorLookPublished>()
             .add_systems(Update, poll_load_actor_tasks);
         let wire = app.world_mut().spawn_empty().id();
         app.world_mut()
@@ -7517,40 +7520,86 @@ mod mesh_dedup_tests {
     }
 
     #[test]
-    fn baseline_and_enhanced_arrivals_publish_every_part_with_depth_writing_materials() {
+    fn publication_spawns_opaque_parts_and_announces_the_look() {
+        let (mut app, wire) = arrival_app(false);
+        app.update();
+        let root = app.world().get::<FfxiRenderRoot>(wire).unwrap().0;
+        let published: Vec<_> = app
+            .world_mut()
+            .resource_mut::<Messages<ActorLookPublished>>()
+            .drain()
+            .collect();
+        assert_eq!(
+            published,
+            [ActorLookPublished {
+                wire_entity: wire,
+                actor_root: root,
+            }]
+        );
+        let actor = app.world().get::<FfxiRenderActor>(root).unwrap();
+        assert_eq!(actor.instance_slots().len(), 2);
+        let slots = actor.instance_slots().to_vec();
+        let mut registry = app.world_mut().resource_mut::<FfxiSkinRegistry>();
+        for slot in slots {
+            let instance = registry.instance_mut(slot);
+            assert_eq!(instance.opacity, 1.0);
+            assert_eq!(instance.reveal, 1.0);
+            assert_eq!(instance.composite_gain, 0.0);
+        }
+        let children = app.world().get::<Children>(root).unwrap();
+        assert_eq!(children.len(), 2);
+        let materials = app.world().resource::<Assets<FfxiSkinnedMaterial>>();
+        for child in children {
+            let handle = app
+                .world()
+                .get::<MeshMaterial3d<FfxiSkinnedMaterial>>(*child)
+                .unwrap();
+            assert!(matches!(
+                materials.get(&handle.0).unwrap().alpha_mode(),
+                AlphaMode::Mask(_)
+            ));
+        }
+        assert!(app
+            .world()
+            .get::<crate::components::MorphIn>(wire)
+            .is_none());
+    }
+
+    #[test]
+    fn each_arrival_profile_starts_one_owner_in_the_publication_frame() {
         for enhanced in [false, true] {
             let (mut app, wire) = arrival_app(enhanced);
+            app.init_resource::<Time>()
+                .add_plugins(crate::actor_arrival::ActorArrivalPlugins);
             app.update();
             let root = app.world().get::<FfxiRenderRoot>(wire).unwrap().0;
-            let actor = app.world().get::<FfxiRenderActor>(root).unwrap();
-            assert_eq!(actor.instance_slots().len(), 2);
-            let slots = actor.instance_slots().to_vec();
+            let morph = app
+                .world()
+                .get::<crate::components::MorphIn>(wire)
+                .is_some();
+            let fade = app
+                .world()
+                .get::<crate::actor_arrival::WholeActorFade>(wire)
+                .is_some();
+            assert_eq!((morph, fade), (enhanced, !enhanced));
+            let slots = app
+                .world()
+                .get::<FfxiRenderActor>(root)
+                .unwrap()
+                .instance_slots()
+                .to_vec();
             let mut registry = app.world_mut().resource_mut::<FfxiSkinRegistry>();
             for slot in slots {
                 let instance = registry.instance_mut(slot);
-                assert_eq!(instance.opacity, 1.0);
-                assert_eq!(instance.reveal, if enhanced { 0.0 } else { 1.0 });
+                if enhanced {
+                    assert_eq!((instance.reveal, instance.composite_gain), (0.0, 0.0));
+                } else {
+                    assert_eq!(
+                        (instance.reveal, instance.composite_gain),
+                        (1.0, crate::actor_arrival::composite_gain(8))
+                    );
+                }
             }
-            drop(registry);
-            let children = app.world().get::<Children>(root).unwrap();
-            assert_eq!(children.len(), 2);
-            let materials = app.world().resource::<Assets<FfxiSkinnedMaterial>>();
-            for child in children {
-                let handle = app
-                    .world()
-                    .get::<MeshMaterial3d<FfxiSkinnedMaterial>>(*child)
-                    .unwrap();
-                assert!(matches!(
-                    materials.get(&handle.0).unwrap().alpha_mode(),
-                    AlphaMode::Mask(_)
-                ));
-            }
-            assert_eq!(
-                app.world()
-                    .get::<crate::components::MorphIn>(wire)
-                    .is_some(),
-                enhanced
-            );
         }
     }
 
@@ -14130,7 +14179,6 @@ mod actor_bounds_tests {
             &parts,
             root,
             skin_slot,
-            false,
         );
         state.apply(&mut world);
 

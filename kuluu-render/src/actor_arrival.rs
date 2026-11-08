@@ -1,0 +1,849 @@
+//! Arrival presentation for published actor looks.
+//!
+//! [`ActorArrivalPlugins`] holds two exclusive owners of the arrival effect:
+//!
+//! * [`BaselineActorFadePlugin`] presents the observed whole-actor composite fade.
+//! * [`EnhancedActorArrivalPlugin`] presents the optional dissolve reveal ([`MorphIn`]).
+//!
+//! Each [`ActorLookPublished`] starts the effect of one owner and cancels the previous effect
+//! on that wire entity. The enhanced owner takes publications only while it is present and
+//! `enhanced_actor_arrival` is set. Otherwise the baseline owner takes them. Without either
+//! plugin, a published look draws opaque from its first frame.
+//!
+//! # Baseline composite approximation
+//!
+//! The reference renders the opaque actor into an intermediate target. It composites that image
+//! once per frame with source-alpha blending, at composite vertex alpha 8, 16, .. 120 on 15
+//! consecutive frames at 30 FPS. The next frame draws the actor directly and opaquely.
+//!
+//! This renderer has no per-actor intermediate target. It approximates the composite with a
+//! per-actor depth prepass in the sorted transparent phase:
+//!
+//! 1. A depth-only sibling of each part writes the actor's nearest surface into scene depth.
+//! 2. Each part then draws blended, and only its nearest surface passes the depth test.
+//!
+//! A render-world pass pins every draw of one actor to the actor's anchor distance, with depth
+//! draws first. The result matches one composite of the opaque image for each covered pixel.
+//! Known differences:
+//!
+//! * The actor's depth enters scene depth during the ramp. Later transparent draws test
+//!   against it.
+//! * Other transparent draws order against the actor as one unit at its anchor distance.
+//! * Coplanar surfaces of the same actor can blend twice where both pass the depth test.
+
+use std::collections::HashMap;
+
+use bevy::camera::visibility::{NoFrustumCulling, RenderLayers};
+use bevy::core_pipeline::core_3d::{Transparent3d, TransparentSortingInfo3d};
+use bevy::ecs::lifecycle::Discard;
+use bevy::light::NotShadowCaster;
+use bevy::mesh::MeshTag;
+use bevy::prelude::*;
+use bevy::render::render_phase::{sort_phase_system, ViewSortedRenderPhases};
+use bevy::render::sync_world::MainEntity;
+use bevy::render::{Extract, ExtractSchedule, Render, RenderApp, RenderSystems};
+
+use crate::components::{IsSelf, MorphIn};
+use crate::ffxi_actor_render::{
+    finish_actor_reveal, poll_load_actor_tasks, tick_morph_in, ActorLookPublished,
+    FfxiActorMeshChild, FfxiRenderActor,
+};
+use crate::graphics_settings::GraphicsSettings;
+use crate::skinned_ffxi_material::{
+    FfxiInstanceSlot, FfxiSkinRegistry, FfxiSkinnedMaterial, FfxiSkinnedMaterialCache,
+};
+
+/// Frames per second of the observed composite ramp.
+const COMPOSITE_FRAME_RATE: f32 = 30.0;
+/// Composite frames before the actor draws directly.
+const COMPOSITE_FRAMES: u32 = 15;
+/// Composite vertex alpha added on each frame.
+const COMPOSITE_ALPHA_STEP: u32 = 8;
+/// Absorbs float error in accumulated frame deltas at exact frame boundaries.
+const FRAME_EPSILON: f32 = 1e-3;
+/// Sort distance that places an actor's depth draws before its colour draws.
+const DEPTH_FIRST_BIAS: f32 = -1e-3;
+
+/// Registers both arrival owners. Omit a member to remove that owner.
+pub struct ActorArrivalPlugins;
+
+impl PluginGroup for ActorArrivalPlugins {
+    fn build(self) -> bevy::app::PluginGroupBuilder {
+        bevy::app::PluginGroupBuilder::start::<Self>()
+            .add(BaselineActorFadePlugin)
+            .add(EnhancedActorArrivalPlugin)
+    }
+}
+
+/// Arrival systems. They run after look publication in the same frame.
+#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
+pub struct ActorArrivalSystems;
+
+fn configure_arrival_set(app: &mut App) {
+    app.add_message::<ActorLookPublished>()
+        .configure_sets(Update, ActorArrivalSystems.after(poll_load_actor_tasks));
+}
+
+/// Present while [`EnhancedActorArrivalPlugin`] is registered.
+#[derive(Resource, Debug, Default)]
+pub struct EnhancedActorArrivalAvailable;
+
+fn enhanced_selected(
+    available: Option<&EnhancedActorArrivalAvailable>,
+    settings: Option<&GraphicsSettings>,
+) -> bool {
+    available.is_some() && settings.is_some_and(|s| s.enhanced_actor_arrival)
+}
+
+/// The composite vertex alpha for a fade `elapsed` seconds after publication. `None` after
+/// the last composite frame, when the actor draws directly.
+pub fn composite_vertex_alpha(elapsed: f32) -> Option<u8> {
+    let frame = (elapsed.max(0.0) * COMPOSITE_FRAME_RATE + FRAME_EPSILON).floor() as u32;
+    (frame < COMPOSITE_FRAMES).then(|| (COMPOSITE_ALPHA_STEP * (frame + 1)) as u8)
+}
+
+/// The shader gain for a composite vertex alpha. The composite stage doubles it (MODULATE2X).
+pub fn composite_gain(vertex_alpha: u8) -> f32 {
+    2.0 * f32::from(vertex_alpha) / 255.0
+}
+
+/// Baseline whole-actor composite fade.
+pub struct BaselineActorFadePlugin;
+
+impl Plugin for BaselineActorFadePlugin {
+    fn build(&self, app: &mut App) {
+        configure_arrival_set(app);
+        app.add_observer(begin_whole_actor_fade)
+            .add_observer(end_whole_actor_fade)
+            .add_systems(
+                Update,
+                // Running fades advance before publications replace them. A fade started
+                // this frame is not ticked, so the publication frame presents the first
+                // composite alpha.
+                (tick_whole_actor_fade, start_whole_actor_fade)
+                    .chain_ignore_deferred()
+                    .in_set(ActorArrivalSystems),
+            );
+        let Some(render) = app.get_sub_app_mut(RenderApp) else {
+            return;
+        };
+        render
+            .init_resource::<WholeActorFadeSortKeys>()
+            .add_systems(ExtractSchedule, extract_whole_actor_fade_sort_keys)
+            .add_systems(
+                Render,
+                pin_whole_actor_fade_sort
+                    .in_set(RenderSystems::PhaseSort)
+                    .before(sort_phase_system::<Transparent3d>),
+            );
+    }
+}
+
+/// A running baseline fade on a wire entity. Removal or replacement restores the parts.
+#[derive(Component, Debug, Clone, Copy, PartialEq)]
+pub struct WholeActorFade {
+    pub elapsed: f32,
+    pub actor_root: Entity,
+}
+
+/// A part that draws blended into the composite of its actor.
+#[derive(Component, Debug)]
+pub struct WholeActorFadePart;
+
+/// The depth-only sibling of a [`WholeActorFadePart`], spawned as its child.
+#[derive(Component, Debug)]
+pub struct WholeActorFadeDepth;
+
+/// Transparent sort anchor of a composite draw.
+#[derive(Component, Debug, Clone, Copy)]
+struct WholeActorFadeSort {
+    anchor: Entity,
+    depth: bool,
+}
+
+fn start_whole_actor_fade(
+    mut commands: Commands,
+    mut published: MessageReader<ActorLookPublished>,
+    available: Option<Res<EnhancedActorArrivalAvailable>>,
+    settings: Option<Res<GraphicsSettings>>,
+) {
+    let baseline = !enhanced_selected(available.as_deref(), settings.as_deref());
+    for look in published.read() {
+        let mut wire = commands.entity(look.wire_entity);
+        wire.try_remove::<WholeActorFade>();
+        if baseline {
+            wire.try_insert(WholeActorFade {
+                elapsed: 0.0,
+                actor_root: look.actor_root,
+            });
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn begin_whole_actor_fade(
+    trigger: On<Insert<WholeActorFade>>,
+    mut commands: Commands,
+    fades: Query<&WholeActorFade>,
+    children: Query<&Children>,
+    parts: Query<
+        (
+            &FfxiInstanceSlot,
+            &Mesh3d,
+            &MeshMaterial3d<FfxiSkinnedMaterial>,
+        ),
+        With<FfxiActorMeshChild>,
+    >,
+    mut registry: ResMut<FfxiSkinRegistry>,
+    mut material_cache: ResMut<FfxiSkinnedMaterialCache>,
+    mut materials: ResMut<Assets<FfxiSkinnedMaterial>>,
+) {
+    let Ok(fade) = fades.get(trigger.event().event_target()) else {
+        return;
+    };
+    let gain = composite_gain(composite_vertex_alpha(0.0).unwrap_or(0));
+    let Ok(root_children) = children.get(fade.actor_root) else {
+        return;
+    };
+    for &part in root_children {
+        let Ok((slot, mesh, material)) = parts.get(part) else {
+            continue;
+        };
+        let texture = materials
+            .get(&material.0)
+            .and_then(|m| m.base_color_texture.clone());
+        let blended = material_cache.get_for_phase(texture.clone(), true, &mut materials);
+        let depth = material_cache.get_depth_only(texture, &mut materials);
+        registry.set_instance_composite_gain(slot.0, gain);
+        commands.entity(part).insert((
+            MeshMaterial3d(blended),
+            WholeActorFadePart,
+            WholeActorFadeSort {
+                anchor: fade.actor_root,
+                depth: false,
+            },
+        ));
+        // The sibling shares the part's instance record through its tag. It carries no
+        // FfxiInstanceSlot, so its despawn leaves the part's slot allocated.
+        commands.spawn((
+            Mesh3d(mesh.0.clone()),
+            MeshMaterial3d(depth),
+            MeshTag::new(slot.0),
+            Transform::IDENTITY,
+            NotShadowCaster,
+            NoFrustumCulling,
+            WholeActorFadeDepth,
+            WholeActorFadeSort {
+                anchor: fade.actor_root,
+                depth: true,
+            },
+            ChildOf(part),
+        ));
+    }
+}
+
+#[allow(clippy::type_complexity)]
+fn tick_whole_actor_fade(
+    time: Res<Time>,
+    mut commands: Commands,
+    mut fades: Query<(Entity, &mut WholeActorFade)>,
+    children: Query<&Children>,
+    parts: Query<(&FfxiInstanceSlot, Option<&RenderLayers>), With<WholeActorFadePart>>,
+    depth_layers: Query<Option<&RenderLayers>, With<WholeActorFadeDepth>>,
+    mut registry: ResMut<FfxiSkinRegistry>,
+) {
+    for (wire, mut fade) in &mut fades {
+        let Ok(root_children) = children.get(fade.actor_root) else {
+            commands.entity(wire).remove::<WholeActorFade>();
+            continue;
+        };
+        fade.elapsed += time.delta_secs();
+        let Some(alpha) = composite_vertex_alpha(fade.elapsed) else {
+            commands.entity(wire).remove::<WholeActorFade>();
+            continue;
+        };
+        let gain = composite_gain(alpha);
+        for &part in root_children {
+            let Ok((slot, layers)) = parts.get(part) else {
+                continue;
+            };
+            registry.set_instance_composite_gain(slot.0, gain);
+            // Views that draw the part, such as the self silhouette, also need its depth.
+            for &sibling in children.get(part).into_iter().flatten() {
+                let Ok(current) = depth_layers.get(sibling) else {
+                    continue;
+                };
+                if current != layers {
+                    match layers {
+                        Some(layers) => commands.entity(sibling).insert(layers.clone()),
+                        None => commands.entity(sibling).remove::<RenderLayers>(),
+                    };
+                }
+            }
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn end_whole_actor_fade(
+    trigger: On<Discard<WholeActorFade>>,
+    mut commands: Commands,
+    fades: Query<(&WholeActorFade, Has<IsSelf>)>,
+    children: Query<&Children>,
+    parts: Query<
+        (&FfxiInstanceSlot, &MeshMaterial3d<FfxiSkinnedMaterial>),
+        With<WholeActorFadePart>,
+    >,
+    depth: Query<(), With<WholeActorFadeDepth>>,
+    self_fade: Option<Res<crate::camera::SelfBodyFade>>,
+    mut registry: ResMut<FfxiSkinRegistry>,
+    mut material_cache: ResMut<FfxiSkinnedMaterialCache>,
+    mut materials: ResMut<Assets<FfxiSkinnedMaterial>>,
+) {
+    let Ok((fade, is_self)) = fades.get(trigger.event().event_target()) else {
+        return;
+    };
+    let Ok(root_children) = children.get(fade.actor_root) else {
+        return;
+    };
+    // The self body keeps blending while the camera fades it.
+    let fading = is_self && self_fade.is_some_and(|f| f.opacity < 1.0);
+    for &part in root_children {
+        let Ok((slot, material)) = parts.get(part) else {
+            continue;
+        };
+        registry.set_instance_composite_gain(slot.0, 0.0);
+        let texture = materials
+            .get(&material.0)
+            .and_then(|m| m.base_color_texture.clone());
+        let restored = material_cache.get_for_phase(texture, fading, &mut materials);
+        commands
+            .entity(part)
+            .try_insert(MeshMaterial3d(restored))
+            .try_remove::<(WholeActorFadePart, WholeActorFadeSort)>();
+        for &sibling in children.get(part).into_iter().flatten() {
+            if depth.contains(sibling) {
+                commands.entity(sibling).try_despawn();
+            }
+        }
+    }
+}
+
+/// Render-world sort anchors of composite draws: anchor position and depth-draw flag.
+#[derive(Resource, Default)]
+struct WholeActorFadeSortKeys(HashMap<MainEntity, (Vec3, bool)>);
+
+fn extract_whole_actor_fade_sort_keys(
+    mut keys: ResMut<WholeActorFadeSortKeys>,
+    draws: Extract<Query<(Entity, &WholeActorFadeSort)>>,
+    anchors: Extract<Query<&GlobalTransform>>,
+) {
+    keys.0.clear();
+    for (entity, sort) in &draws {
+        let Ok(anchor) = anchors.get(sort.anchor) else {
+            continue;
+        };
+        keys.0
+            .insert(MainEntity::from(entity), (anchor.translation(), sort.depth));
+    }
+}
+
+/// Places every draw of one actor at its anchor distance, with its depth draws first.
+fn pin_whole_actor_fade_sort(
+    keys: Res<WholeActorFadeSortKeys>,
+    mut phases: ResMut<ViewSortedRenderPhases<Transparent3d>>,
+) {
+    if keys.0.is_empty() {
+        return;
+    }
+    for phase in phases.values_mut() {
+        for item in phase.items.values_mut() {
+            if let Some(&(anchor, depth)) = keys.0.get(&item.entity.1) {
+                item.sorting_info = sorting_info(anchor, depth);
+            }
+        }
+    }
+}
+
+fn sorting_info(anchor: Vec3, depth: bool) -> TransparentSortingInfo3d {
+    TransparentSortingInfo3d::Sorted {
+        mesh_center: anchor,
+        depth_bias: if depth { DEPTH_FIRST_BIAS } else { 0.0 },
+    }
+}
+
+/// Optional enhanced dissolve reveal. Selected by `enhanced_actor_arrival`.
+pub struct EnhancedActorArrivalPlugin;
+
+impl Plugin for EnhancedActorArrivalPlugin {
+    fn build(&self, app: &mut App) {
+        configure_arrival_set(app);
+        app.init_resource::<EnhancedActorArrivalAvailable>()
+            .add_observer(finish_actor_reveal)
+            .add_systems(
+                Update,
+                (start_morph_in, tick_morph_in)
+                    .chain()
+                    .in_set(ActorArrivalSystems),
+            );
+    }
+}
+
+fn start_morph_in(
+    mut commands: Commands,
+    mut published: MessageReader<ActorLookPublished>,
+    settings: Option<Res<GraphicsSettings>>,
+    actors: Query<&FfxiRenderActor>,
+    mut registry: ResMut<FfxiSkinRegistry>,
+) {
+    let enhanced = settings.is_some_and(|s| s.enhanced_actor_arrival);
+    for look in published.read() {
+        let mut wire = commands.entity(look.wire_entity);
+        wire.try_remove::<MorphIn>();
+        if !enhanced {
+            continue;
+        }
+        wire.try_insert(MorphIn {
+            elapsed: 0.0,
+            actor_root: look.actor_root,
+        });
+        if let Ok(actor) = actors.get(look.actor_root) {
+            for &slot in actor.instance_slots() {
+                registry.set_instance_reveal(slot, 0.0);
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::Duration;
+
+    use bevy::ecs::schedule::ScheduleLabel;
+    use bevy::math::Affine3A;
+    use bevy::pbr::Material;
+    use bevy::render::extract_plugin::ExtractPlugin;
+    use bevy::render::render_phase::{
+        DrawFunctionId, PhaseItemExtraIndex, SortedRenderPhase, ViewRangefinder3d,
+    };
+    use bevy::render::render_resource::{CachedRenderPipelineId, TextureFormat};
+    use bevy::render::view::{ExtractedView, RetainedViewEntity};
+
+    use super::*;
+    use crate::skinned_ffxi_material::FfxiInstance;
+
+    const FRAME: Duration = Duration::from_nanos(1_000_000_000 / 30);
+
+    fn arrival_app<M>(plugins: impl bevy::app::Plugins<M>, enhanced: bool) -> App {
+        arrival_app_from(App::new(), plugins, enhanced)
+    }
+
+    fn arrival_app_from<M>(
+        mut app: App,
+        plugins: impl bevy::app::Plugins<M>,
+        enhanced: bool,
+    ) -> App {
+        app.init_resource::<Assets<FfxiSkinnedMaterial>>()
+            .init_resource::<FfxiSkinnedMaterialCache>()
+            .init_resource::<FfxiSkinRegistry>()
+            .init_resource::<Time>()
+            .insert_resource(GraphicsSettings {
+                enhanced_actor_arrival: enhanced,
+                ..default()
+            })
+            .add_message::<ActorLookPublished>()
+            .add_plugins(plugins);
+        app
+    }
+
+    /// Spawns an actor root with two opaque parts. Returns the root and each part with its slot.
+    fn spawn_actor(app: &mut App) -> (Entity, Vec<(Entity, u32)>) {
+        let world = app.world_mut();
+        let opaque = world.resource_scope(|world, mut cache: Mut<FfxiSkinnedMaterialCache>| {
+            cache.get_or_create(
+                None,
+                &mut world.resource_mut::<Assets<FfxiSkinnedMaterial>>(),
+            )
+        });
+        let root = world.spawn(Transform::default()).id();
+        let parts = (0..2)
+            .map(|_| {
+                let slot = world
+                    .resource_mut::<FfxiSkinRegistry>()
+                    .alloc_instance(FfxiInstance::default());
+                let part = world
+                    .spawn((
+                        Mesh3d(Handle::default()),
+                        MeshMaterial3d(opaque.clone()),
+                        MeshTag::new(slot),
+                        FfxiInstanceSlot(slot),
+                        FfxiActorMeshChild,
+                        ChildOf(root),
+                    ))
+                    .id();
+                (part, slot)
+            })
+            .collect();
+        (root, parts)
+    }
+
+    fn publish(app: &mut App, wire_entity: Entity, actor_root: Entity) {
+        app.world_mut().write_message(ActorLookPublished {
+            wire_entity,
+            actor_root,
+        });
+        app.update();
+    }
+
+    fn next_frame(app: &mut App) {
+        app.world_mut().resource_mut::<Time>().advance_by(FRAME);
+        app.update();
+    }
+
+    fn gain(app: &mut App, slot: u32) -> f32 {
+        app.world_mut()
+            .resource_mut::<FfxiSkinRegistry>()
+            .instance_mut(slot)
+            .composite_gain
+    }
+
+    fn blended(app: &App, part: Entity) -> bool {
+        let handle = &app
+            .world()
+            .get::<MeshMaterial3d<FfxiSkinnedMaterial>>(part)
+            .unwrap()
+            .0;
+        let material = app
+            .world()
+            .resource::<Assets<FfxiSkinnedMaterial>>()
+            .get(handle)
+            .unwrap();
+        matches!(material.alpha_mode(), AlphaMode::Blend)
+    }
+
+    fn depth_draws(app: &mut App) -> Vec<(Entity, u32)> {
+        let mut q = app
+            .world_mut()
+            .query_filtered::<(&ChildOf, &MeshTag), With<WholeActorFadeDepth>>();
+        let mut draws: Vec<_> = q
+            .iter(app.world())
+            .map(|(p, t)| (p.parent(), t.value))
+            .collect();
+        draws.sort();
+        draws
+    }
+
+    fn assert_opaque(app: &mut App, parts: &[(Entity, u32)]) {
+        for &(part, slot) in parts {
+            assert_eq!(gain(app, slot), 0.0);
+            assert!(!blended(app, part));
+            assert!(app.world().get::<WholeActorFadePart>(part).is_none());
+        }
+        assert!(depth_draws(app).is_empty());
+    }
+
+    #[test]
+    fn the_composite_ramp_steps_by_eight_over_fifteen_frames() {
+        let alphas: Vec<u8> = (0..16)
+            .filter_map(|frame| composite_vertex_alpha(frame as f32 / 30.0))
+            .collect();
+        assert_eq!(alphas, (1..=15).map(|k| 8 * k).collect::<Vec<u8>>());
+        // Accumulated frame deltas can land just below exact frame boundaries.
+        let mut elapsed = 0.0f32;
+        for frame in 1..15u8 {
+            elapsed += FRAME.as_secs_f32();
+            assert_eq!(composite_vertex_alpha(elapsed), Some(8 * (frame + 1)));
+        }
+        elapsed += FRAME.as_secs_f32();
+        assert_eq!(composite_vertex_alpha(elapsed), None);
+        assert_eq!(composite_gain(120), 240.0 / 255.0);
+    }
+
+    #[test]
+    fn a_baseline_arrival_composites_for_fifteen_frames_then_draws_opaque() {
+        let mut app = arrival_app(ActorArrivalPlugins, false);
+        let wire = app.world_mut().spawn_empty().id();
+        let (root, mut parts) = spawn_actor(&mut app);
+        parts.sort();
+        publish(&mut app, wire, root);
+
+        assert_eq!(
+            depth_draws(&mut app),
+            parts,
+            "each part has one depth draw sharing its instance record"
+        );
+        for frame in 0..15u8 {
+            if frame > 0 {
+                next_frame(&mut app);
+            }
+            for &(part, slot) in &parts {
+                assert_eq!(gain(&mut app, slot), composite_gain(8 * (frame + 1)));
+                assert!(blended(&app, part));
+            }
+        }
+        next_frame(&mut app);
+        assert!(app.world().get::<WholeActorFade>(wire).is_none());
+        assert_opaque(&mut app, &parts);
+        for &(_, slot) in &parts {
+            assert_eq!(
+                app.world()
+                    .resource::<FfxiSkinRegistry>()
+                    .instance_opacity(slot),
+                1.0
+            );
+        }
+    }
+
+    #[test]
+    fn a_look_change_restarts_the_ramp_on_the_new_root() {
+        let mut app = arrival_app(ActorArrivalPlugins, false);
+        let wire = app.world_mut().spawn_empty().id();
+        let (old_root, _) = spawn_actor(&mut app);
+        publish(&mut app, wire, old_root);
+        for _ in 0..5 {
+            next_frame(&mut app);
+        }
+        let (new_root, mut parts) = spawn_actor(&mut app);
+        parts.sort();
+        app.world_mut().entity_mut(old_root).despawn();
+        publish(&mut app, wire, new_root);
+
+        let fade = *app.world().get::<WholeActorFade>(wire).unwrap();
+        assert_eq!(fade.actor_root, new_root);
+        assert_eq!(fade.elapsed, 0.0);
+        for &(_, slot) in &parts {
+            assert_eq!(gain(&mut app, slot), composite_gain(8));
+        }
+        assert_eq!(depth_draws(&mut app), parts);
+    }
+
+    #[test]
+    fn cancelling_a_fade_restores_opaque_parts_and_removes_depth_draws() {
+        let mut app = arrival_app(ActorArrivalPlugins, false);
+        let wire = app.world_mut().spawn_empty().id();
+        let (root, parts) = spawn_actor(&mut app);
+        publish(&mut app, wire, root);
+        next_frame(&mut app);
+        app.world_mut().entity_mut(wire).remove::<WholeActorFade>();
+        app.update();
+        assert_opaque(&mut app, &parts);
+    }
+
+    #[test]
+    fn despawning_the_wire_entity_restores_its_surviving_parts() {
+        let mut app = arrival_app(ActorArrivalPlugins, false);
+        let wire = app.world_mut().spawn_empty().id();
+        let (root, parts) = spawn_actor(&mut app);
+        publish(&mut app, wire, root);
+        app.world_mut().entity_mut(wire).despawn();
+        app.update();
+        assert_opaque(&mut app, &parts);
+    }
+
+    #[test]
+    fn despawning_the_actor_root_ends_the_fade_and_its_depth_draws() {
+        let mut app = arrival_app(ActorArrivalPlugins, false);
+        let wire = app.world_mut().spawn_empty().id();
+        let (root, _) = spawn_actor(&mut app);
+        publish(&mut app, wire, root);
+        app.world_mut().entity_mut(root).despawn();
+        next_frame(&mut app);
+        assert!(app.world().get::<WholeActorFade>(wire).is_none());
+        assert!(depth_draws(&mut app).is_empty());
+    }
+
+    #[test]
+    fn the_self_body_stays_blended_after_the_fade_while_the_camera_fades_it() {
+        let mut app = arrival_app(ActorArrivalPlugins, false);
+        app.init_resource::<crate::camera::SelfBodyFade>();
+        app.world_mut()
+            .resource_mut::<crate::camera::SelfBodyFade>()
+            .opacity = 0.5;
+        let wire = app.world_mut().spawn(IsSelf).id();
+        let (root, parts) = spawn_actor(&mut app);
+        publish(&mut app, wire, root);
+        app.world_mut().entity_mut(wire).remove::<WholeActorFade>();
+        app.update();
+        for &(part, slot) in &parts {
+            assert_eq!(gain(&mut app, slot), 0.0);
+            assert!(blended(&app, part));
+        }
+        assert!(depth_draws(&mut app).is_empty());
+    }
+
+    #[test]
+    fn the_enhanced_selection_owns_arrival_alone() {
+        let mut app = arrival_app(ActorArrivalPlugins, true);
+        let wire = app.world_mut().spawn_empty().id();
+        let (root, parts) = spawn_actor(&mut app);
+        publish(&mut app, wire, root);
+        assert!(app.world().get::<MorphIn>(wire).is_some());
+        assert!(app.world().get::<WholeActorFade>(wire).is_none());
+        assert_opaque(&mut app, &parts);
+
+        // A later publication under the baseline selection replaces the enhanced reveal.
+        app.world_mut()
+            .resource_mut::<GraphicsSettings>()
+            .enhanced_actor_arrival = false;
+        let (next_root, next_parts) = spawn_actor(&mut app);
+        publish(&mut app, wire, next_root);
+        assert!(app.world().get::<MorphIn>(wire).is_none());
+        assert!(app.world().get::<WholeActorFade>(wire).is_some());
+        assert!(blended(&app, next_parts[0].0));
+    }
+
+    #[test]
+    fn omitting_the_enhanced_plugin_leaves_the_baseline_owner() {
+        let mut app = arrival_app(BaselineActorFadePlugin, true);
+        let wire = app.world_mut().spawn_empty().id();
+        let (root, _) = spawn_actor(&mut app);
+        publish(&mut app, wire, root);
+        assert!(app.world().get::<WholeActorFade>(wire).is_some());
+        assert!(app.world().get::<MorphIn>(wire).is_none());
+    }
+
+    #[test]
+    fn omitting_the_baseline_plugin_publishes_opaque_looks() {
+        let mut app = arrival_app(EnhancedActorArrivalPlugin, false);
+        let wire = app.world_mut().spawn_empty().id();
+        let (root, parts) = spawn_actor(&mut app);
+        publish(&mut app, wire, root);
+        assert!(app.world().get::<WholeActorFade>(wire).is_none());
+        assert!(app.world().get::<MorphIn>(wire).is_none());
+        assert_opaque(&mut app, &parts);
+    }
+
+    #[test]
+    fn depth_draws_sort_before_colour_draws_of_the_same_actor() {
+        let view = ViewRangefinder3d::from_world_from_view(&Affine3A::from_translation(Vec3::new(
+            0.0, 1.5, 300.0,
+        )));
+        let near = Vec3::new(0.5, 0.0, 10.0);
+        let far = Vec3::new(-0.5, 0.0, -40.0);
+        let order = |anchor: Vec3, depth: bool| sorting_info(anchor, depth).sort_distance(&view);
+        assert!(order(near, true) < order(near, false));
+        assert!(order(far, false) < order(near, true));
+    }
+
+    /// Builds a baseline app with a GPU-free render sub-app. The sub-app uses Bevy's render
+    /// extraction and `Render` schedule, plus the transparent sort system of the core pipeline.
+    fn baseline_render_app() -> App {
+        let mut app = App::new();
+        app.add_plugins(ExtractPlugin::<RenderApp>::new(
+            |_, _| {},
+            Render::base_schedule,
+            Render.intern(),
+            RenderSystems::ExtractCommands.intern(),
+            RenderSystems::PostCleanup.intern(),
+        ));
+        let render = app.sub_app_mut(RenderApp);
+        render.update_schedule = Some(Render.intern());
+        render
+            .init_resource::<ViewSortedRenderPhases<Transparent3d>>()
+            .add_systems(
+                Render,
+                sort_phase_system::<Transparent3d>.in_set(RenderSystems::PhaseSort),
+            );
+        arrival_app_from(app, BaselineActorFadePlugin, false)
+    }
+
+    fn transparent_item(render: &mut World, main: Entity, mesh_center: Vec3) -> Transparent3d {
+        Transparent3d {
+            sorting_info: TransparentSortingInfo3d::Sorted {
+                mesh_center,
+                depth_bias: 0.0,
+            },
+            distance: 0.0,
+            pipeline: CachedRenderPipelineId::INVALID,
+            entity: (render.spawn_empty().id(), MainEntity::from(main)),
+            draw_function: DrawFunctionId(0),
+            batch_range: 0..1,
+            extra_index: PhaseItemExtraIndex::None,
+            indexed: false,
+        }
+    }
+
+    #[test]
+    fn the_sorted_phase_groups_each_fading_actor_with_its_depth_draws_first() {
+        #[derive(Debug, Clone, Copy, PartialEq)]
+        enum Draw {
+            Depth(usize),
+            Colour(usize),
+            Unrelated,
+        }
+
+        let mut app = baseline_render_app();
+        let anchors = [Vec3::new(0.5, 0.0, 10.0), Vec3::new(-0.5, 0.0, -40.0)];
+        let mut draws = Vec::new();
+        for (actor, &anchor) in anchors.iter().enumerate() {
+            let wire = app.world_mut().spawn_empty().id();
+            let (root, parts) = spawn_actor(&mut app);
+            app.world_mut()
+                .entity_mut(root)
+                .insert(GlobalTransform::from_translation(anchor));
+            publish(&mut app, wire, root);
+            // Stale centres put each colour draw at the other actor and each depth draw in
+            // front of its own actor, so only the pinned keys produce the expected order.
+            let other = anchors[1 - actor];
+            for (part, _) in parts {
+                let depth = app.world().get::<Children>(part).unwrap()[0];
+                assert!(app.world().get::<WholeActorFadeDepth>(depth).is_some());
+                draws.push((part, other, Draw::Colour(actor)));
+                draws.push((depth, anchor + Vec3::Z * 5.0, Draw::Depth(actor)));
+            }
+        }
+        let unrelated = app.world_mut().spawn_empty().id();
+        draws.push((unrelated, Vec3::new(0.0, 0.0, -15.0), Draw::Unrelated));
+        let camera = app.world_mut().spawn_empty().id();
+
+        let render = app.sub_app_mut(RenderApp).world_mut();
+        let view = RetainedViewEntity::new(MainEntity::from(camera), None, 0);
+        render.spawn(ExtractedView {
+            retained_view_entity: view,
+            clip_from_view: Mat4::IDENTITY,
+            world_from_view: GlobalTransform::from_translation(Vec3::new(0.0, 1.5, 300.0)),
+            clip_from_world: None,
+            target_format: TextureFormat::Rgba8UnormSrgb,
+            viewport: UVec4::ZERO,
+            color_grading: default(),
+            invert_culling: false,
+        });
+        let mut phase = SortedRenderPhase::default();
+        for &(main, centre, _) in &draws {
+            phase.add_retained(transparent_item(render, main, centre));
+        }
+        render
+            .resource_mut::<ViewSortedRenderPhases<Transparent3d>>()
+            .insert(view, phase);
+
+        next_frame(&mut app);
+
+        let render = app.sub_app(RenderApp).world();
+        let sorted: Vec<Draw> = render.resource::<ViewSortedRenderPhases<Transparent3d>>()[&view]
+            .items
+            .values()
+            .map(|item| {
+                draws
+                    .iter()
+                    .find(|&&(main, _, _)| MainEntity::from(main) == item.entity.1)
+                    .unwrap()
+                    .2
+            })
+            .collect();
+        use Draw::*;
+        assert_eq!(
+            sorted,
+            [
+                Depth(1),
+                Depth(1),
+                Colour(1),
+                Colour(1),
+                Unrelated,
+                Depth(0),
+                Depth(0),
+                Colour(0),
+                Colour(0),
+            ]
+        );
+    }
+}
