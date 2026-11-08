@@ -1,0 +1,245 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-m305",
+  "scope": "Native install identity, passive metadata and diagnostic guard coverage. No original gameplay behavior implementation.",
+  "source_base": "61c8329",
+  "source_sha256": {
+    "ffxi-dat/src/client_profile.rs": "951feb43d2c97ff13c92a37925ada6fc4f7fb1ad004b98aafb9d459385370f8d",
+    "ffxi-dat/src/ui_element.rs": "66a22195f48d68d58c3dab534423368e12c22042d6f309a325566c7e5e3e3018"
+  },
+  "registry_name": "retail-2026-10",
+  "identity": {
+    "original_dll_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "patch_version": "30261006_0",
+    "code_text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "code_text_bytes": 3307054,
+    "header_identity": "Native POL1 output matches independent PE header measurements. Entry-point metadata remains in the low-level profile adapter.",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "measurement": {
+      "path": "artifacts/october-client-profile-20261108/identity.json",
+      "sha256": "b87c3c0b1987965f488b9f9b44055aea3e7c57fbe047887ae00dd04f0a7b7863"
+    },
+    "migration_provenance": {
+      "path": "artifacts/october-client-profile-20261108/migration-sources.json",
+      "sha256": "e8e9edc9cbb37eb02d0b5545fabc7572c8f1a18df19e9834721e8ee03bc9f655"
+    },
+    "official_install_verification": {
+      "path": "build/october-install-verification.log",
+      "sha256": "42f33869ac1eb1ab704dc20909ddd60fe59961192a3147f9dcbc947ab3a7b102"
+    },
+    "lineage_limit": "Retail identifies the official install lineage. It does not verify retail-service login or complete compatibility."
+  },
+  "measurements": {
+    "artifact": {
+      "path": "artifacts/october-client-profile-20261108/measurements.json",
+      "sha256": "e095c66cd74da5ee4c30a36fcef5a3ba26d1933fc80722603b975ef2f734d701"
+    },
+    "item_resources": 11,
+    "item_blocks": 31248,
+    "item_empty_padding_blocks": 15,
+    "native_layout": "All11 resources detect the existing Retail2026 layout, with0x1400-byte strides and no unexpected block trailers.",
+    "layout_limit": "This establishes the native stride contract and preserves the existing probe result. It does not independently qualify every item field.",
+    "ledgers": {
+      "patch.txt": {
+        "entry_count": 63479,
+        "sha256": "a7de9da8517666008b8b130ef353034a44a4c3daf77dbb502270abfe3dc04bb7"
+      },
+      "file.txt": {
+        "entry_count": 61651,
+        "sha256": "a947aaabf9f812fad2e3ebd060d33cd99c514245763991f2160a8effc1df9480"
+      }
+    },
+    "ledger_policy": "Record the measured PatchTxt source. Do not hard-code mutable entry counts into the registry contract.",
+    "framesus": {
+      "file_id": 39542,
+      "sha256": "04101ec2bfb642ee6d99a9946796c2c3e424fc1a5c45c69a6b8a73ea992d925d",
+      "elements": 210,
+      "components": 2464,
+      "zero_source_components": 163
+    },
+    "framesus_limit": "Authored component counts are resource measurements, without proving executable draw order or visible composition."
+  },
+  "before_after": {
+    "before": "profile\tunknown ffximain=042884888eea patch=30261006_0 ledger=patch.txt(63479) items=retail-2026-0x1400",
+    "after": "profile\tretail-2026-10 ffximain=042884888eea patch=30261006_0 ledger=patch.txt(63479) items=retail-2026-0x1400",
+    "before_probe": {
+      "path": "artifacts/october-client-profile-20261108/native-before.tsv",
+      "sha256": "036e82a17e809e28a4a52787e95b62b50d1fb66d31d3bf5466e2972ea9be32c1"
+    },
+    "after_probe": {
+      "path": "artifacts/october-client-profile-20261108/native-after.tsv",
+      "sha256": "33d62e2e43b9723d5b5726cf1a60870703b7fda8ad40262e06eea06df634f78c"
+    },
+    "unchanged_measurements": true,
+    "native_probe_source": {
+      "path": "artifacts/october-client-profile-20261108/native-probe.rs",
+      "sha256": "7e8108fca6824134d3c6c848cdb2fb83194ff4b7423798f5ecfa9a91bc159bb3"
+    },
+    "probe_scope": "The temporary native diagnostic example was removed from the checkout. Its ignored source remains reproducible evidence."
+  },
+  "behavior_boundary": {
+    "reference_counterpart": "The native install registry has no original in-game profile-registry counterpart. Identity and asset measurements validate this host capability.",
+    "owners": "ClientProfile remains the passive owner. No Bevy plugin, system ordering, command path or renderer policy changed.",
+    "offhand": "The new row keeps offhand_model_rule=None. Existing actor and scheduler fallback selection remains unchanged.",
+    "offhand_follow_up": "kuluu-next-f6s0.19.1",
+    "older_clients": "All previous profile rows and classifications remain unchanged.",
+    "unknown_clients": "Recognition still requires exact DLL hash equality. Unmatched builds retain the existing independent probes and unknown safeguards."
+  },
+  "validation": {
+    "dat_suite": {
+      "command": "python3 scripts/cargo.py test -p ffxi-dat",
+      "environment": "Explicit FFXI_DAT_PATH selects build/game-installs/30261006_0.",
+      "log": {
+        "path": "artifacts/october-client-profile-20261108/dat-tests.log",
+        "sha256": "2f73173c49fc83200d697a167a04db766ef27e769e60cf2f6509a90204d2f584"
+      },
+      "reported_passes": 785,
+      "ignored": 9,
+      "result": "Passed all reported library, integration and documentation targets. Build-specific assertions can still report unmeasured skips."
+    },
+    "focused": [
+      {
+        "stage": "pol1",
+        "code": 0,
+        "args": [
+          "test",
+          "-p",
+          "ffxi-dat",
+          "--test",
+          "pol1_text",
+          "--",
+          "--nocapture"
+        ],
+        "log": {
+          "path": "artifacts/october-client-profile-20261108/pol1.log",
+          "sha256": "12df53ca00fec9c5ea0ccc072d7bcb71645fefefe479b1d7b515a6a130390c7e"
+        }
+      },
+      {
+        "stage": "framesus",
+        "code": 0,
+        "args": [
+          "test",
+          "-p",
+          "ffxi-dat",
+          "--lib",
+          "real_dat_framesus_blend_factor_counts",
+          "--",
+          "--nocapture"
+        ],
+        "log": {
+          "path": "artifacts/october-client-profile-20261108/framesus.log",
+          "sha256": "a642056d895ca1c280f8e9c1878fd3d02a4631a5bc2f0a0953d0b791cbd70bce"
+        }
+      },
+      {
+        "stage": "install-conformance",
+        "code": 0,
+        "args": [
+          "test",
+          "-p",
+          "kuluu-session",
+          "--test",
+          "install_conformance",
+          "--",
+          "--nocapture"
+        ],
+        "log": {
+          "path": "artifacts/october-client-profile-20261108/install-conformance.log",
+          "sha256": "da2b57054470907954795639b6afd55c728e25ff8a3ce7a63351411226d26f71"
+        }
+      },
+      {
+        "stage": "clippy",
+        "code": 0,
+        "args": [
+          "clippy",
+          "-p",
+          "ffxi-dat",
+          "--lib",
+          "--",
+          "-D",
+          "warnings"
+        ],
+        "log": {
+          "path": "artifacts/october-client-profile-20261108/clippy.log",
+          "sha256": "3cf50a3b42f0a19c9e5fbf02c9d0eda9d3eabc749989c308ccbcbb7c7899c8ef"
+        }
+      },
+      {
+        "stage": "native-check",
+        "code": 0,
+        "args": [
+          "check",
+          "-p",
+          "kuluu",
+          "--features",
+          "native-window"
+        ],
+        "log": {
+          "path": "artifacts/october-client-profile-20261108/native-check.log",
+          "sha256": "ebfa3f3c1f6f2ef60c5af6311044983006c4329ad898efe81bf14ab3d3408511"
+        }
+      }
+    ],
+    "launcher_binary_attempt": {
+      "log": {
+        "path": "artifacts/october-client-profile-20261108/launcher.log",
+        "sha256": "b6ae039deaaa059147c98375ff207b780bcffa21cfdefda7c89cc8c969aa2ccb"
+      },
+      "result": "Zero matching tests. This invocation does not count as validation."
+    },
+    "launcher_library": {
+      "command": "python3 scripts/cargo.py test -p kuluu --features native-window --lib client_era_check::tests -- --nocapture",
+      "log": {
+        "path": "artifacts/october-client-profile-20261108/launcher-lib.log",
+        "sha256": "4a035562bfb3e038dac2ffc68564052e72583b76aa809a16b748df598b870af0"
+      },
+      "result": "11passed."
+    },
+    "shared_native": {
+      "log": {
+        "path": "artifacts/october-client-profile-20261108/shared-native-check.log",
+        "sha256": "1a8d29c5c10781cc2943a96f229487f60c2316ff8fb89cddccb044387db8e3d2"
+      },
+      "result": "Passed with concurrent source edits preserved."
+    },
+    "cache_transition": {
+      "artifact": {
+        "path": "artifacts/october-client-profile-20261108/cache-transition-workaround.json",
+        "sha256": "97fddf19724453d13e5a7889396a262a6dbd501a47e1e7c42b8d947387ac6bd9"
+      },
+      "policy": "Refresh only source timestamps without changing content for the two known divergent dependency entry points. jqpp remains open for a durable remedy."
+    },
+    "comment_review": "Reviewed only this turn comments and documentation against docs/comment-policy.md."
+  },
+  "coverage_limits": {
+    "follow_up": "kuluu-next-m305.1",
+    "remaining_pins": [
+      "October ZoneInVoyage code citation.",
+      "Port San d Oria fishing base.",
+      "KEYITEM_OBTAINED dialog index."
+    ],
+    "interpretation": "The verifier reports these as unmeasured skips. Existing September and Horizon citations were preserved, without copying them to October.",
+    "gameplay": "No matched gameplay or timing trial was performed. The original reference source, game state, settings and existing application identities remain unchanged."
+  },
+  "storage": {
+    "inspection": {
+      "path": "artifacts/october-client-profile-20261108/storage.json",
+      "sha256": "ddeab2fffc78ff469710040a67b4d526c1c4e097564696c3faa6102f8e676194"
+    },
+    "limits_unmet": false,
+    "target": "Existing shared Cargo target only. No cargo clean or separate routine target was used."
+  },
+  "resolution_of": {
+    "previous_evidence": {
+      "path": "artifacts/preparation-receipts-20261108/final-tests-october-profile-failures.log",
+      "sha256": "eaf26bb30af4d21a4851d35de94c04f85c11e70dfcf8be057aa7ef049d7d029f"
+    },
+    "fixed_guards": [
+      "client_profile::tests::vendored_install_is_a_known_client",
+      "ui_element::tests::real_dat_framesus_blend_factor_counts"
+    ],
+    "historical_record": "Prior preparation-receipt verification remains an immutable record of its earlier source version."
+  }
+}

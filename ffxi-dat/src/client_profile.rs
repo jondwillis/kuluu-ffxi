@@ -203,8 +203,8 @@ pub struct UnpackedText {
     pub pol1_stub_rva: u32,
 }
 
-/// A client build this tree has been verified against. Add a row when a new
-/// install is measured; disassembly citations name the row's `name`.
+/// Measured build identity and install facts; behavioral classifications require separate evidence.
+/// Disassembly citations name the row's `name`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct KnownClient {
     pub name: &'static str,
@@ -300,6 +300,21 @@ pub const KNOWN_CLIENTS: &[KnownClient] = &[
         item_layout: ItemBlockLayout::Retail2026,
         retail: true,
         offhand_model_rule: Some(OffhandModelRule::Retail2026),
+    },
+    KnownClient {
+        name: "retail-2026-10",
+        ffximain_sha256: "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+        unpacked_text: Some(UnpackedText {
+            sha256: "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+            virtual_size: 0x0032_762E,
+            pol1_stub_rva: 0x00BE_4A10,
+        }),
+        patch_version: Some("30261006_0"),
+        ledger: LedgerExpectation::Present(ContentLedger::PatchTxt),
+        item_layout: ItemBlockLayout::Retail2026,
+        retail: true,
+        // This executable has no independently qualified offhand rule yet.
+        offhand_model_rule: None,
     },
     // Square Enix retail PlayOnline install (polboot.exe + patch.txt, no
     // patch.cfg stamp): the developer's Phoenix bundle, measured in place.
