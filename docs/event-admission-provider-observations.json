@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-f6s0.18.11.7.1",
+  "parent": "kuluu-next-f6s0.18.11.7",
+  "scope": "Original request identity selection, source/destination admission, local-player getters, mapped-member lookup, peer writes and dispatch gates. Research only.",
+  "identity": {
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "game_version": "30261006_0",
+    "original_path": "build/game-installs/30261006_0/FFXiMain.dll",
+    "local_reference_changes": "none",
+    "settings": "Static original-instruction research. No rendering, fonts, texture packs, addons, overlays, accounts, servers or measured frame timing.",
+    "text_check": "Installed text independently decompressed and compared with the unpacked image before execution."
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/event-admission-provider-20261108/verify.py",
+    "verifier_sha256": "e70081e8a89a2ec1043591b0025def1b33962f1b1a0f15b078d5e17e2f044fa2",
+    "interpreter_sha256": "2e9747e256c76df6341b9cb26be0d558e3a9a5e6cc516b8320dec6ab74c97f91",
+    "report_sha256": "f984618e65a350fff43f5847d96a50bf0352de3ff2c7738eda129f755fbda870",
+    "instruction_spans": {
+      "task_stop": "85163ad3e056fb22644031065961d441b9e1c59430cd2056bc74dca223c8504d",
+      "return": "a78aae15408bc274ba224ad35e3a8563bb226fd2a47e83c4bf5846bae05645f4",
+      "execution_end": "782822e8a62ce04545eca3f37a8272c62fe1631d98b39618a96632ebe4187e27",
+      "dispatch": "6941e17b9bc6d7478be35566fd159ec26ef2616611e82f025bc22d2b2ff1bc88",
+      "loop": "d672f3dcd10e59b91a6b8a287a83351b1666e17de26a091877adbd1026276aac",
+      "scheduler": "1590f87cd420ec8f1f10fdd7f50d84a09f7d3e405331baf056b6468c6ad3c769",
+      "outer_driver": "d71c504e0d8cca0e0a65efa5e16ad8f1b37d72d7152ccf7bdeabd1e38f2ae6a8",
+      "phase_one_reset_restore": "9118a205133d51b39a7c71e1c38d07eebc51e0a55ea49f3ee10cbb456c22fb95",
+      "phase_two_status": "4972c319740b009f25750f02ac36d7a89019054862ae203919a69da596a772b7",
+      "reset_tasks": "feffd0ec26791827fc936539ef02371df0045ec8a3de9c6a46fef479b684d2d2",
+      "completion_actions": "7e8b5e2a7a457411f5d939ecdd0f800d049c7930d178a9f39fe4bd4c36314d71",
+      "packet_builder": "1c3c8ad9abef4afc3c861d52a436139a23fd2e386c60c5c794e7379426e695be",
+      "completion_field": "a6e3be9de60a7038119078f16b506b3b883fdb19b9c21cfae7fecc18ed0c2782",
+      "continuation_field": "40fdb42756157d0ef757b8fd6e11d21affbe31cbcadcd147a443842f3cbeddc0",
+      "entity_update": "5f8fae65d99185cfd64470ed7e0246353689adad59d79d21a6e7b2548dbd9331",
+      "deferred_create": "0f0421e631736cd8e2da833886971c284ae6334fabcba975a1ea38a8ea9deb03",
+      "deferred_clear": "37f96ccddfe55ea4c588b334f959611355a8c31ff1ca1bfa1864b303d8040ee1",
+      "deferred_resolve": "06fbe047e31c3c2bbdbe4980fda44617988a48f9264c1a95ea1ec9d712460cee",
+      "opcode_7a": "bb768042044bcdcbf78ec525996490b1622ddcb17098168ab260a2841faafcd2",
+      "call_opcode": "6737ce1b6b7c1ce277cfa3bee466ea7e386fd4164a0c3361c933eea52e654dda",
+      "call_push": "8869833e261be7b9446d71cf7780b4193dcf7cc6bdd85ed573aeac5a78a4e982",
+      "request_insert": "51807153336b976fb0323507ae9af5b59cb39ca0641bf8f2e5db79b469d65a77",
+      "yield_pass": "01b5f764910665a18c61944d2fe0552d5903ca85221279c6461b1d91c97657a1",
+      "completion_followup": "6d3f113bd17f80bbb1aa2366f6744275acb62a9c6bc327acc1352a44a9c74a45",
+      "actor_followup": "30e1a50267def83cdf6609a52f5bf4e37dad78f8611cc3b0b2a0c1b0390c8177",
+      "operand_word": "2ece0a659748de18e8fb4a7650af3d1061d17c58c1ea0cd17ada5ae51bff1439",
+      "operand_dword": "6f43a0af59d715a3fee1216ff9d23567691f58652d26c3be7df83d33e0cca6e5",
+      "actor_selector": "aefda05e2a5a8b9f04524aaa112c984d0c613ce2e34caa3bf68de360b5c68622",
+      "actor_identity": "effcc1a833990f3829876ebfe1c1615aa0f27cf71ba0e635f7cd6e600c0891bc",
+      "actor_search": "8982f4f2280f4518bac562af302039b2536f83d7e07e7c7badbe9a1414bdd512",
+      "work_setter": "eb49b0c582eca5b3d48ab5f97eea192a95017d55ebe29fba2c2168aec404dd6a",
+      "diagnostic": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "completion_cleanup": "e7a95c0d75434634b92a9384ee8e06ae09695b15c00998b20b0a39bb24a223f9",
+      "trigger_registration": "52f8e2e62b589ae9b88e8e75529753a040e5583e70c2b6bdd2997f2ff02077a8",
+      "trigger_32": "e39bb5569b702b8ffb87d730fbee9602b34c88740e0c4036fb1e6c1c629ee906",
+      "trigger_34": "69dd7ed06e53a28515686966dca19a086d9bce0c7c87d48662b7f338a3f52f8f",
+      "trigger_33": "4bd1d3cae754ee1e7f80607f175dc35c455d05405a412dfc8dd132db34085e2e",
+      "owner_initialize": "7f6735cd984a79c6e2ac7ff85238afd9f28f7a8c107fa080f8107301da67b792",
+      "enqueue_wait_start": "90db80200e5cb358d11dab7c340eddea698696cb06b992483c3b01c792dbe55e",
+      "enqueue_wait_absent": "206b67ed81019fba049cfa7552d092ba8ff1c9f62745807cb695f3725c3a82ca",
+      "priority_wait": "26c3a250e036c200a480c3bb78859efdb43641c3ad3099199ac25f64f4eceafe",
+      "tag_status": "d58ec6b9c1507245cc1126f040d5a09f8ad4e48f9c2bf1543bf3256d50f447f0",
+      "priority_status": "71fa4c56aa6829bafe832025594e09dc7f94ff50d95a1f51072250111901e17f",
+      "ordinary_enqueue": "00079fa56ad094fba51cf8f0f35799a3258a528c06e85db9a29e62efb344277c",
+      "ordinary_resolve": "81b60760e71be3f48d1e31357db6fbdd38cfea865172b1863e2f49bb97af3c2e",
+      "absolute_branch": "7e640a7689ff69d1660728d9479293b62cb8d9c278fb2da3a811c588290f12b0",
+      "local_identity": "79cd2e8ed8bd470977283872eccb94639270c6b93f7381da1f34f0eb46b6b5f0",
+      "local_index": "ee6287339763e3dde97b5abbc0b50b9499b94345d84ffd36d58430bf508747f1",
+      "member_identity": "9ef5997adde9b7c68c979185c652823be5ad265e16724872b9b7a2097ad03c58"
+    },
+    "data_regions": {
+      "opcode_dispatch": "f9a824119671e2c7dcdba1d6b48583745ac3f7c63d1f3ee923ade131e44b94cc",
+      "opcode_7a_cases": "3faca551dd47583e7d3df15a8dd2b599dac7cca9bab263c8f75a1884bbd2b3d4",
+      "selector_jump_table": "c13374973b08b22752bd888415498cbd7e1b501d1350975b909d5d60912d6251",
+      "selector_case_table": "2218abd9f5c0d480f59691969b02c86b4e208a9e26214f318d3f99983e5eb3c4"
+    },
+    "adapter_overlap": "No selected instruction span or dispatch-data byte overlaps a declared generated patch, hook or wrapper.",
+    "positive_vectors": 1242,
+    "categories": {
+      "local_getters": 16,
+      "null_local_getters": 1,
+      "identity_scan": 24,
+      "identity_scan_first_match": 1,
+      "selectors": 156,
+      "member_lookup": 72,
+      "mapped_member_selectors": 68,
+      "request_admission": 432,
+      "poll_admission_recheck": 432,
+      "descendant_peer_identity": 3,
+      "embedded_position_reload": 8,
+      "dispatch_gate": 18,
+      "request_peer_identity": 8,
+      "initial_peer_identity": 3
+    },
+    "mutation_controls": [
+      "Inverting identity mismatch accepts a different identity with the same low target index.",
+      "Inverting suppression gating runs a suppressed actor task."
+    ],
+    "private_artifacts": "artifacts/event-admission-provider-20261108",
+    "execution_limits": [
+      "Synthetic entity and session storage; original instructions supply identity, local getters, member lookup, request admission, peer writes and dispatch gating.",
+      "Dispatch starts at its complete identified scheduling admission slice; earlier entity update callbacks and later rendering are not executed.",
+      "Direct member lookup is covered. The separate enumerated-party getter and asynchronous membership updates are not executed.",
+      "No live account, server, rendered output, transport delivery, measured cadence or whole-client fidelity comparison."
+    ],
+    "prior_specifications": {
+      "docs/event-scheduler-request-observations.json": "83d96ea69f3f248372e5201e7b73ab83192cee0321fc806960da27a1bdda0314",
+      "docs/event-global-init-observations.json": "9ab0de5fba74ddef3e5127303ac656486a00f363939cbd4503d54727fb639a0c"
+    }
+  },
+  "identity_contract": {
+    "literal": "Outside mapped special cases, a nonzero high byte selects a literal identity. Its low ten bits supply the table position.",
+    "implicit_owner": "A default operand with zero high byte selects the script context identity and its stored table position.",
+    "event_entity": "The explicit event-entity selector also selects the script context identity, independent of the selected task peer.",
+    "local_player": "The three examined local-player selectors read current local identity and table position from actual original session getters.",
+    "validation": "The operand selector requires a populated table position whose complete identity equals the requested identity.",
+    "collision_control": "Matching low target bits do not permit a different complete identity.",
+    "lookup_scan": "Request wrappers scan all 2304 table positions for the first complete identity match, then reload the embedded table position.",
+    "reload_limit": "The reload assumes embedded positions remain valid and consistent. Synthetic inconsistent-position fixtures show no second identity comparison.",
+    "native_safety": "Do not copy unchecked pointer or out-of-range access. Preserve checked native storage and explicit unavailable outcomes."
+  },
+  "local_player_getters": {
+    "contract": "With session storage present, the identity getter copies current table position and identity into its returned pair. The index getter reads the current position.",
+    "missing_session": "The identity getter returns null; the index getter returns zero in its result word.",
+    "limit": "The combined local selector assumes a valid getter result. Its missing-session dereference was not executed or approved for native replication."
+  },
+  "mapped_member_getter": {
+    "contract": "Scan twenty mapped records. Require a nonzero stored identity before matching the requested member byte.",
+    "zero_member": "Requested member zero instead selects a record matching the current local-player identity.",
+    "selectors": "The examined seventeen mapped-member selectors execute this actual getter, then validate the returned full identity against the entity table.",
+    "missing": "A missing or zero-identity member returns failure without replacing selector output values.",
+    "replacement": "An identity replacement at the returned position fails validation. Output values may already contain the stale member identity.",
+    "reserved_gaps": "Unmapped gaps inside the special-selector interval use the default literal-identity path. They do not imply the script owner.",
+    "limits": "The separate enumerated-party getter and asynchronous membership producers remain unqualified. No live party or alliance completeness is claimed."
+  },
+  "request_admission": {
+    "initial": "Ordinary, checked and enqueue-wait requests require both destination and source complete identities to resolve to populated participating entities.",
+    "dispatch_independence": "Global ordinary-dispatch readiness and the examined actor suppression marker do not block request insertion.",
+    "polls": "Checked and enqueue-wait later phases repeat source/destination identity and participation checks.",
+    "disappearance": "A later admission miss clears the caller request phase and advances. It does not retire the already inserted destination task.",
+    "capacity": "Existing qualified duplicate and full outcomes remain separate. This research does not redefine the sixteen-record insertion policy."
+  },
+  "peer_identity": {
+    "context": "The destination context identity remains its owning actor during request insertion and execution selection.",
+    "requested": "An inserted task stores the requesting script context identity as its peer, independent of the requester selected record peer.",
+    "descendant": "In an A-to-B-to-C chain, B stores A as its peer; C stores B rather than forwarding A.",
+    "deferred": "The examined deferred request likewise stores the source context identity.",
+    "initial": "The initializer tail stores its context identity for both bootstrap and selected event records.",
+    "limits": "These trials qualify peer writes and context-based resolution. They do not establish every later peer consumer or permission relationship."
+  },
+  "ordinary_dispatch_gate": {
+    "conditions": "The examined scheduling slice requires the actor participation marker, nonzero global dispatch readiness and no actor suppression marker.",
+    "ordering": "Request admission and ordinary task dispatch are separate contracts. Suppressed or unready tasks can remain queued.",
+    "scope": "The slice begins after earlier entity-update helpers. Their complete marker transitions, presentation effects and live packet relationships remain unqualified."
+  },
+  "native_findings": [
+    {
+      "bead": "kuluu-next-f6s0.18.11.7.2",
+      "finding": "Native unresolved member requests and reserved selector gaps fall back to the owner, manufacturing self-requests."
+    },
+    {
+      "bead": "kuluu-next-f6s0.18.11.7",
+      "finding": "DAT block availability alone does not establish live source/destination identity and participation. Keep admission separate from dispatch readiness."
+    }
+  ],
+  "architecture": {
+    "owner": "One pure event controller owns canonical actor records, request outcomes and task peers. No additional dispatcher is needed.",
+    "contracts": "Keep owning context identity, destination resolution, stored peer, participation and dispatch admission distinct typed values.",
+    "provider": "Resolve current identities through explicit session providers. Define unavailable and replaced identities without inventing actor ownership.",
+    "integration": "Reuse CutscenePlugin/DialogUiPlugin through kuluu-next-7m8.25. Keep guest addresses and layouts inside ignored research adapters.",
+    "cleanup": "Discard event-scoped records and providers on interruption, zone change and disconnect. Verify no stale identity survives a later event."
+  },
+  "remaining_acceptance": [
+    "Implement independently in a later session. This session changes no production behavior.",
+    "Correct false owner fallback and qualify complete live provider integration, marker producers and enumerated-party lookup before broader fidelity closure.",
+    "Preserve original provider assumptions as evidence limits rather than reproducing unsafe malformed-storage behavior.",
+    "Replay matched reference/native reached scenarios with qualified settings, packet evidence and account ownership.",
+    "Keep rendered output, transport delivery, measured cadence and whole-client fidelity unverified."
+  ]
+}
