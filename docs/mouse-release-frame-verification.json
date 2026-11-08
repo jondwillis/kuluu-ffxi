@@ -1,0 +1,179 @@
+{
+  "scope": "Verified native host-input correction; no original-binary or whole-client fidelity claim.",
+  "source": {
+    "canonical_check_base": "964a11fa2a3b48a844f1f3cb8e2ec89fd5741ad3",
+    "resolved_bevy": "0.20.0",
+    "changed_sources_sha256": {
+      "kuluu-render/src/mouse.rs": "515a1e92f5f7f6f612277b760b4cd23cadb15c12ff04cf732155df39301f51ad",
+      "kuluu-render/src/picking.rs": "2aac01882c1a4224d0582e5bab7a5ef5e7800967f4e3121eb6e36c93e6e43f03",
+      "kuluu-render/src/hud/target_action_menu.rs": "74c759103367c74c90954e6954c4567adb470871217b5960671fdcd3d68a8b54"
+    },
+    "shared_tree": "Behavior tests and offscreen renders include concurrent uncommitted dependencies. Canonical Clippy checks only these source changes over the recorded base."
+  },
+  "reproduction": {
+    "trigger": "An established left press receives9px cursor displacement before release in one frame. Separate typed queues discard final drag classification before click routing.",
+    "red_test": "picking::tests::release_frame_motion_is_consumed_before_context_click_routing fails before correction.",
+    "recording_limit": "The supplied10.323s recording shows a persistent popup during world motion. Its button transitions are invisible; this defect is not its proven cause."
+  },
+  "contract": {
+    "owner": "Existing MousePlugin exclusively owns MousePointer. Existing click_to_target_system consumes its one-frame release witness.",
+    "order": "collect_mouse_system runs in PreUpdate after InputSystems; click routing runs in Update. Consume ordered WindowEvent mouse input before clearing mirrored typed readers.",
+    "sampling": "Sample final displacement at release with zero elapsed time. Advance ongoing hold clocks once per frame.",
+    "compatibility": "Retain typed-only frame batching when ordered pointer events are absent. Camera axes, thresholds and rates remain unchanged.",
+    "cleanup": "Focus loss clears owned reader cursors and pointer state. Release witness resets next frame.",
+    "profile": "Native correctness fix in existing plugin; no replacement provider or enhancement selection."
+  },
+  "acceptance": {
+    "tests": {
+      "mouse": 29,
+      "picking": 21
+    },
+    "coverage": [
+      "release-frame absolute displacement",
+      "motion-only release",
+      "exact8px and above9px boundary",
+      "post-release movement",
+      "approach motion",
+      "drag between frames",
+      "locked mirrored queues without duplicate motion",
+      "one hold-clock increment per frame",
+      "focus loss and regain",
+      "one-frame release witness and subsequent click rearming"
+    ],
+    "render": {
+      "method": "Offscreen640x360 production MousePlugin, collector, click routing and generic TargetAction menu presenter. Injected PointerClick; no actual OS input or live game client.",
+      "before_context_open": [
+        true,
+        true,
+        true
+      ],
+      "after_context_open": [
+        false,
+        true,
+        true
+      ],
+      "scenario_order": [
+        "motion-before-release",
+        "motion-after-release",
+        "threshold-click"
+      ],
+      "comparison": {
+        "motion-before-release": {
+          "difference_bounds": [
+            32,
+            56,
+            261,
+            122
+          ],
+          "outside_popup_difference_bounds": null,
+          "changed_pixels": 15114
+        },
+        "motion-after-release": {
+          "difference_bounds": null,
+          "outside_popup_difference_bounds": null,
+          "changed_pixels": 0
+        },
+        "threshold-click": {
+          "difference_bounds": null,
+          "outside_popup_difference_bounds": null,
+          "changed_pixels": 0
+        }
+      },
+      "contract": "visual-contract.json declared before after-capture. Popup bounds measured from baseline only.",
+      "inspection": "Baseline popup visible; corrected drag frame inspected without popup. Control frames have identical RGB pixels.",
+      "limitations": "No game assets, server, character account or reference renderer. Before test executable hash was not retained; before source and captures are preserved.",
+      "source_note": "After rendering, two test-only Window initializations were rewritten as struct initializers for Clippy. Runtime code and capture fixture are unchanged."
+    },
+    "clippy": {
+      "production": "Pass: scripts/cargo.py clippy -p kuluu-render --lib -- -D warnings -A clippy::disallowed_methods. The exception matches CI.",
+      "initial_test_target": "Failed with21 findings: two new test initializer warnings were fixed. Remaining preexisting warnings tracked by jd3h.",
+      "log": "artifacts/mouse-release-frame-20261108/canonical-lib-clippy.log",
+      "test_target_after_correction": {
+        "exit_code": 0,
+        "new_warnings_in_owned_files": 0,
+        "existing_warning_count": 12,
+        "scope": "Advisory test-target Clippy with the CI disallowed_methods exception. Strict production Clippy passes; strict test warnings remain tracked by jd3h."
+      }
+    },
+    "canonical_tests": {
+      "mouse": 29,
+      "picking": 21,
+      "result": "Pass on canonical964a11f plus only the three Rust files, using the Cargo provenance guard and existing shared target."
+    }
+  },
+  "framework_authority": [
+    "Resolved bevy_winit0.20.0 state.rs publishes ordered WindowEvent batches and mirrors typed messages.",
+    "Resolved bevy_picking0.20.0 input.rs consumes mouse events in order.",
+    "Existing native key_drive.rs mirrors ordered and typed cursor/button inputs. These sources establish framework ordering, not retail game behavior."
+  ],
+  "remaining": "Parent lg9 retains Mouse/Cam settings, exact user-recording diagnosis and matched reference acceptance. Pending account ownership prevents live reference login.",
+  "artifacts": {
+    "artifacts/mouse-release-frame-20261108/mouse-before.rs": {
+      "sha256": "34d27a8564b5ec3f3d2451799f77a2acd0079d95425b7f141c92f9940cdd0a52"
+    },
+    "artifacts/mouse-release-frame-20261108/red-test.log": {
+      "sha256": "0a24cf762cfb77c2608f3202a7454cab72d3954c01096ede2a0b56a5187cdc9e"
+    },
+    "artifacts/mouse-release-frame-20261108/mouse-tests-final.log": {
+      "sha256": "f6b6b08982336e1f16831964da65801606eac3dbc4c9f4b205432430bc55ffb6"
+    },
+    "artifacts/mouse-release-frame-20261108/picking-tests-final.log": {
+      "sha256": "df312b90cd581cc26a61fdaba487354d308e64e2eafbc51db1aedce0060e91f3"
+    },
+    "artifacts/mouse-release-frame-20261108/before-capture-gpu.log": {
+      "sha256": "4cc5af015a27461beb25b50e80eb6c077c678cbee2e501191d8533137dbb07bd"
+    },
+    "artifacts/mouse-release-frame-20261108/after-capture.log": {
+      "sha256": "ae8a322116c251f358d8614d47cf9930906526aedf9abf6f2a41aba1adb80c49"
+    },
+    "artifacts/mouse-release-frame-20261108/visual-contract.json": {
+      "sha256": "1e23e604a273018c797ebc54784a8349adf50e632c23739a59b3d02b089581dc"
+    },
+    "artifacts/mouse-release-frame-20261108/visual-comparison.json": {
+      "sha256": "1f31707bae5c4bfd16f9510326a0e6d433569fb32048ca793b60ef3a24e177ba"
+    },
+    "artifacts/mouse-release-frame-20261108/before/observations.json": {
+      "sha256": "9cf53e88f086391d52978b94e02189949adfcab64a291fe66b2bd3736a5b9f61"
+    },
+    "artifacts/mouse-release-frame-20261108/before/motion-before-release.png": {
+      "sha256": "23087eb2aae3b9665b6c687cb3740891e36e52b1fe6c2d8f0af71141d12e38b6"
+    },
+    "artifacts/mouse-release-frame-20261108/before/motion-after-release.png": {
+      "sha256": "23087eb2aae3b9665b6c687cb3740891e36e52b1fe6c2d8f0af71141d12e38b6"
+    },
+    "artifacts/mouse-release-frame-20261108/before/threshold-click.png": {
+      "sha256": "23087eb2aae3b9665b6c687cb3740891e36e52b1fe6c2d8f0af71141d12e38b6"
+    },
+    "artifacts/mouse-release-frame-20261108/after/observations.json": {
+      "sha256": "8b8ab229652d02bf9aff540baf5c9e02739ffe671a2499b275e680482ab9b36f"
+    },
+    "artifacts/mouse-release-frame-20261108/after/motion-before-release.png": {
+      "sha256": "49395f8a8a87ca6b19579a66fdfb08bf6dcca11b8a59abaf79f7dfdf67ba9221"
+    },
+    "artifacts/mouse-release-frame-20261108/after/motion-after-release.png": {
+      "sha256": "23087eb2aae3b9665b6c687cb3740891e36e52b1fe6c2d8f0af71141d12e38b6"
+    },
+    "artifacts/mouse-release-frame-20261108/after/threshold-click.png": {
+      "sha256": "23087eb2aae3b9665b6c687cb3740891e36e52b1fe6c2d8f0af71141d12e38b6"
+    },
+    "artifacts/mouse-release-frame-20261108/canonical-lib-clippy.log": {
+      "sha256": "81a29295c3719114d4646f3d400c4f0ac8172aa5b50c143917720d04589e440d"
+    },
+    "artifacts/mouse-release-frame-20261108/canonical-mouse-tests.log": {
+      "sha256": "844e261051a925521709ec18c235c5e0db7db10a155cfb8a45457653a1cd479a"
+    },
+    "artifacts/mouse-release-frame-20261108/canonical-picking-tests.log": {
+      "sha256": "244173dfe227a1eb50a74fd8dd9b344796bb97e6f44cb28500c5faaa58a0b077"
+    },
+    "artifacts/mouse-release-frame-20261108/canonical-test-clippy.jsonl": {
+      "sha256": "e6b323ea221afe4fcad1d2e936de1d2e71f0c5e94be5debb2dd95280067c0c6c"
+    },
+    "artifacts/mouse-release-frame-20261108/canonical-test-clippy.log": {
+      "sha256": "1faa51ef925074dfce12c30f850526ddc2987e7cafbc2075f7b1c95b26ab26c0"
+    },
+    "artifacts/mouse-release-frame-20261108/canonical-test-clippy-summary.json": {
+      "sha256": "2623a9d8ed8915dfaa44f28716949a97628bbb8aeff77350c4a49c367753a27f"
+    }
+  },
+  "comment_review": "Reviewed the five new comments against docs/comment-policy.md. They describe queue ordering, release sampling, mirrored reader ownership and the typed-only compatibility boundary."
+}

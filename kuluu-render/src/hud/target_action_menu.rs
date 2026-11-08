@@ -436,6 +436,163 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "requires GPU and KULUU_CAPTURE_DIR; records the pointer/context composition"]
+    fn pointer_release_capture() {
+        use bevy::camera::NormalizedRenderTarget;
+        use bevy::input::{mouse::MouseButtonInput, ButtonState};
+        use bevy::picking::{
+            backend::HitData,
+            events::Pointer,
+            pointer::{Location, PointerButton, PointerId},
+        };
+        use bevy::window::{CursorMoved, WindowEvent};
+        let output = std::env::var("KULUU_CAPTURE_DIR").expect("set KULUU_CAPTURE_DIR");
+        std::fs::create_dir_all(&output).unwrap();
+        let mut app = App::new();
+        app.add_plugins(
+            DefaultPlugins
+                .set(WindowPlugin {
+                    primary_window: None,
+                    exit_condition: bevy::window::ExitCondition::DontExit,
+                    ..default()
+                })
+                .disable::<bevy::winit::WinitPlugin>()
+                .disable::<bevy::render::pipelined_rendering::PipelinedRenderingPlugin>(),
+        );
+        let mut scene = crate::snapshot::SceneState::default();
+        scene.snapshot.self_char_id = Some(7);
+        let mut table = crate::entity_table::EntityTable::default();
+        table.set_self_id(Some(7));
+        app.insert_resource(scene)
+            .insert_resource(table)
+            .init_resource::<crate::scene::Target>()
+            .init_resource::<crate::picking::WorldPickingEnabled>()
+            .init_resource::<crate::lock_on::LockOn>()
+            .init_resource::<crate::fishing_spot::FishingSpot>()
+            .init_resource::<bevy::picking::hover::HoverMap>()
+            .init_resource::<crate::picking::PickBridgePointer>()
+            .init_resource::<ActiveOverlay>()
+            .init_resource::<InputMode>()
+            .add_plugins(crate::mouse::MousePlugin)
+            .add_message::<PointerClick>()
+            .add_systems(
+                Update,
+                (
+                    crate::picking::click_to_target_system,
+                    update_target_action_menu,
+                )
+                    .chain(),
+            );
+        app.insert_resource(ClearColor(Color::srgb(0.28, 0.23, 0.18)));
+        app.finish();
+        app.cleanup();
+        let mut image = Image::new_target_texture(
+            640,
+            360,
+            bevy::render::render_resource::TextureFormat::Rgba8UnormSrgb,
+            None,
+        );
+        image.texture_descriptor.usage |= bevy::render::render_resource::TextureUsages::COPY_SRC;
+        let target = app.world_mut().resource_mut::<Assets<Image>>().add(image);
+        app.world_mut().spawn((
+            Camera2d,
+            IsDefaultUiCamera,
+            bevy::camera::RenderTarget::Image(target.clone().into()),
+        ));
+        app.world_mut().spawn((
+            Node {
+                position_type: PositionType::Absolute,
+                left: Val::Px(16.0),
+                top: Val::Px(12.0),
+                ..default()
+            },
+            Text::new("Pointer capture fixture"),
+            style::text_font(16.0),
+        ));
+        app.add_systems(Startup, |mut commands: Commands| {
+            commands
+                .spawn(Node {
+                    position_type: PositionType::Absolute,
+                    left: Val::Px(32.0),
+                    top: Val::Px(56.0),
+                    ..default()
+                })
+                .with_children(spawn_target_action_menu_as_child);
+        });
+        let background = app.world_mut().spawn_empty().id();
+        let cursor = |x| CursorMoved {
+            window: Entity::PLACEHOLDER,
+            position: Vec2::new(x, 100.0),
+            delta: None,
+        };
+        let button = |state| MouseButtonInput {
+            window: Entity::PLACEHOLDER,
+            button: MouseButton::Left,
+            state,
+        };
+        let mut observations = Vec::new();
+        for (name, before_release, distance) in [
+            ("motion-before-release", true, 9.0),
+            ("motion-after-release", false, 9.0),
+            ("threshold-click", true, 8.0),
+        ] {
+            *app.world_mut().resource_mut::<InputMode>() = InputMode::World;
+            *app.world_mut().resource_mut::<crate::mouse::MousePointer>() = default();
+            app.world_mut().write_message(cursor(100.0));
+            app.world_mut()
+                .write_message(WindowEvent::CursorMoved(cursor(100.0)));
+            app.world_mut().write_message(button(ButtonState::Pressed));
+            app.world_mut()
+                .write_message(WindowEvent::MouseButtonInput(button(ButtonState::Pressed)));
+            app.update();
+            let motion = WindowEvent::CursorMoved(cursor(100.0 + distance));
+            let release = WindowEvent::MouseButtonInput(button(ButtonState::Released));
+            app.world_mut().write_message(cursor(100.0 + distance));
+            app.world_mut().write_message(button(ButtonState::Released));
+            for event in if before_release {
+                [motion, release]
+            } else {
+                [release, motion]
+            } {
+                app.world_mut().write_message(event);
+            }
+            app.world_mut().write_message(PointerClick {
+                entity: background,
+                pointer: Pointer::new(
+                    PointerId::Mouse,
+                    Location {
+                        target: NormalizedRenderTarget::None {
+                            width: 640,
+                            height: 360,
+                        },
+                        position: Vec2::new(100.0, 100.0),
+                    },
+                ),
+                button: PointerButton::Primary,
+                hit: HitData::new(Entity::PLACEHOLDER, 1.0, None, None),
+                duration: std::time::Duration::from_millis(16),
+                count: 1,
+            });
+            app.update();
+            let context = matches!(
+                app.world().resource::<InputMode>(),
+                InputMode::TargetAction(_)
+            );
+            observations.push(serde_json::json!({"scenario": name, "context_open": context}));
+            super::super::quantity_capture::capture(
+                &mut app,
+                &target,
+                &format!("{output}/{name}.png"),
+            );
+        }
+        std::fs::write(
+            format!("{output}/observations.json"),
+            serde_json::to_vec_pretty(&observations).unwrap(),
+        )
+        .unwrap();
+    }
+
+    #[test]
     fn modern_mount_menu_closes_when_server_mount_disappears() {
         let mut app = App::new();
         app.init_resource::<crate::snapshot::SceneState>()

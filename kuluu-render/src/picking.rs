@@ -509,7 +509,11 @@ pub fn click_to_target_system(
                 .is_empty()
             {
                 let mut state = TargetActionState::open(ctx);
-                state.witness_world_entry(target.id, table.self_id(), scene.snapshot.zone_generation);
+                state.witness_world_entry(
+                    target.id,
+                    table.self_id(),
+                    scene.snapshot.zone_generation,
+                );
                 *input_mode = InputMode::TargetAction(state);
             }
         }
@@ -712,6 +716,71 @@ mod tests {
                 world.resource::<InputMode>(),
                 InputMode::TargetAction(_)
             ));
+        }
+    }
+
+    #[test]
+    fn release_frame_motion_is_consumed_before_context_click_routing() {
+        use bevy::input::{mouse::MouseButtonInput, ButtonState};
+        use bevy::window::{CursorMoved, WindowEvent};
+        for motion_before_release in [true, false] {
+            for distance in [8.0, 9.0] {
+                let mut world = click_world();
+                world.init_resource::<Time>();
+                world.init_resource::<Messages<MouseButtonInput>>();
+                world.init_resource::<Messages<bevy::input::mouse::MouseMotion>>();
+                world.init_resource::<Messages<bevy::input::mouse::MouseWheel>>();
+                world.init_resource::<Messages<CursorMoved>>();
+                world.init_resource::<Messages<WindowEvent>>();
+                let collector = world.register_system(crate::mouse::collect_mouse_system);
+                let cursor = |x| CursorMoved {
+                    window: Entity::PLACEHOLDER,
+                    position: Vec2::new(x, 0.0),
+                    delta: None,
+                };
+                let button = |state| MouseButtonInput {
+                    window: Entity::PLACEHOLDER,
+                    button: MouseButton::Left,
+                    state,
+                };
+                world.write_message(cursor(0.0));
+                world.write_message(WindowEvent::CursorMoved(cursor(0.0)));
+                world.write_message(button(ButtonState::Pressed));
+                world.write_message(WindowEvent::MouseButtonInput(button(ButtonState::Pressed)));
+                world.run_system(collector).unwrap();
+                assert!(!world.resource::<crate::mouse::MousePointer>().left_dragged);
+                let movement = WindowEvent::CursorMoved(cursor(distance));
+                let release = WindowEvent::MouseButtonInput(button(ButtonState::Released));
+                world.write_message(cursor(distance));
+                world.write_message(button(ButtonState::Released));
+                for event in if motion_before_release {
+                    [movement, release]
+                } else {
+                    [release, movement]
+                } {
+                    world.write_message(event);
+                }
+                world.run_system(collector).unwrap();
+                let background = world.spawn_empty().id();
+                send_click(&mut world, background);
+                world.run_system_once(click_to_target_system).unwrap();
+                let dragged = motion_before_release && distance > 8.0;
+                assert_eq!(
+                    matches!(world.resource::<InputMode>(), InputMode::World),
+                    dragged,
+                    "before_release={motion_before_release}, distance={distance}"
+                );
+                if dragged {
+                    world.resource_mut::<Messages<PointerClick>>().clear();
+                    world.run_system(collector).unwrap();
+                    send_click(&mut world, background);
+                    world.run_system_once(click_to_target_system).unwrap();
+                    assert!(matches!(
+                        world.resource::<InputMode>(),
+                        InputMode::TargetAction(_)
+                    ));
+                }
+            }
         }
     }
 

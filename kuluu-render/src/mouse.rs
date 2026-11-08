@@ -1,7 +1,8 @@
+use bevy::ecs::message::MessageCursor;
 use bevy::input::mouse::{MouseButtonInput, MouseMotion, MouseWheel};
 use bevy::input::ButtonState;
 use bevy::prelude::*;
-use bevy::window::{CursorGrabMode, CursorOptions, PrimaryWindow};
+use bevy::window::{CursorGrabMode, CursorOptions, PrimaryWindow, WindowEvent};
 
 use crate::camera::{yaw_for_heading, CameraMode, ChaseCamera, ViewFov, WheelZoom};
 use crate::input_mode::InputMode;
@@ -264,6 +265,120 @@ fn update_drag_engagement(
     }
 }
 
+fn apply_mouse_button(pointer: &mut MousePointer, event: &MouseButtonInput) {
+    let pressed = event.state == ButtonState::Pressed;
+    match event.button {
+        MouseButton::Left => {
+            if pressed {
+                pointer.left_dragged = false;
+                pointer.left_track = DragTrack {
+                    press_pos: pointer.cursor_pos,
+                    ..default()
+                };
+                pointer.delta = Vec2::ZERO;
+            } else {
+                pointer.left_released_after_drag |= pointer.left_dragged;
+            }
+            pointer.left = pressed;
+        }
+        MouseButton::Right => {
+            if pressed {
+                pointer.right_dragged = false;
+                pointer.right_track = DragTrack {
+                    press_pos: pointer.cursor_pos,
+                    ..default()
+                };
+                pointer.delta = Vec2::ZERO;
+            }
+            pointer.right = pressed;
+        }
+        MouseButton::Middle => pointer.middle = pressed,
+        _ => {}
+    }
+}
+
+/// Window events preserve cursor/button order, unlike the separate typed queues.
+/// Return per-button motion still owed to this frame's held-gesture sample.
+fn collect_window_mouse(
+    events: &Messages<WindowEvent>,
+    reader: &mut MessageCursor<WindowEvent>,
+    pointer: &mut MousePointer,
+    locked: bool,
+) -> Option<[Vec2; 2]> {
+    let mut used = false;
+    let mut motion = [Vec2::ZERO; 2];
+    for event in reader.read(events) {
+        match event {
+            WindowEvent::MouseMotion(event) => {
+                used = true;
+                tracing::trace!(target: "input_trace", delta = ?event.delta, "Raw mouse motion");
+                pointer.delta += event.delta;
+                if pointer.left {
+                    motion[0] += event.delta;
+                }
+                if pointer.right {
+                    motion[1] += event.delta;
+                }
+                if locked && (pointer.left || pointer.right) {
+                    if let Some(position) = pointer.cursor_pos.as_mut() {
+                        *position += event.delta;
+                    }
+                }
+            }
+            WindowEvent::CursorMoved(event) => {
+                used = true;
+                tracing::trace!(target: "input_trace", position = ?event.position, locked, "Logical cursor position");
+                if !locked || !(pointer.left || pointer.right) {
+                    pointer.cursor_pos = Some(event.position);
+                }
+            }
+            WindowEvent::MouseWheel(event) => {
+                used = true;
+                tracing::trace!(target: "input_trace", unit = ?event.unit, y = event.y, "Mouse wheel input");
+                pointer.wheel += event.y;
+            }
+            WindowEvent::MouseButtonInput(event) => {
+                used = true;
+                let slot = match event.button {
+                    MouseButton::Left => Some(0),
+                    MouseButton::Right => Some(1),
+                    _ => None,
+                };
+                if let Some(slot) = slot {
+                    if event.state == ButtonState::Released {
+                        // Sample at release, before later cursor events can change its position.
+                        let (held, dragged, track) = if slot == 0 {
+                            (
+                                pointer.left,
+                                &mut pointer.left_dragged,
+                                &mut pointer.left_track,
+                            )
+                        } else {
+                            (
+                                pointer.right,
+                                &mut pointer.right_dragged,
+                                &mut pointer.right_track,
+                            )
+                        };
+                        update_drag_engagement(
+                            held,
+                            dragged,
+                            track,
+                            pointer.cursor_pos,
+                            motion[slot],
+                            0.0,
+                        );
+                    }
+                    motion[slot] = Vec2::ZERO;
+                }
+                apply_mouse_button(pointer, event);
+            }
+            _ => {}
+        }
+    }
+    used.then_some(motion)
+}
+
 pub fn collect_mouse_system(
     mode: Res<InputMode>,
     time: Res<Time>,
@@ -274,6 +389,8 @@ pub fn collect_mouse_system(
     windows: Query<(&Window, &CursorOptions), With<PrimaryWindow>>,
     mut state: ResMut<MousePointer>,
     mut was_focused: Local<Option<bool>>,
+    window_events: Option<Res<Messages<WindowEvent>>>,
+    mut window_cursor: Local<MessageCursor<WindowEvent>>,
 ) {
     // A release outside the window may never arrive. Cancel the gesture when focus goes, before any
     // consumer runs. Input after that still counts: a press on the window focuses it again, and the
@@ -284,6 +401,9 @@ pub fn collect_mouse_system(
         buttons.clear();
         wheel.clear();
         cursor.clear();
+        if let Some(events) = window_events.as_deref() {
+            window_cursor.clear(events);
+        }
         *state = MousePointer::default();
         return;
     }
@@ -292,72 +412,53 @@ pub fn collect_mouse_system(
     state.wheel = 0.0;
     state.left_released_after_drag = false;
 
-    for ev in motion.read() {
-        tracing::trace!(target: "input_trace", delta = ?ev.delta, "Raw mouse motion");
-        state.delta += ev.delta;
-    }
-    let motion_delta = state.delta;
     let locked = windows.single().is_ok_and(|(window, options)| {
         window.focused && options.grab_mode == CursorGrabMode::Locked
     });
-    if locked && (state.left || state.right) {
-        for ev in cursor.read() {
-            tracing::trace!(target: "input_trace", position = ?ev.position, locked, "Logical cursor position");
-        }
+    let ordered_motion = window_events
+        .as_deref()
+        .and_then(|events| collect_window_mouse(events, &mut window_cursor, &mut state, locked));
+    if ordered_motion.is_some() {
+        // Winit and the key driver mirror these events into both queue forms.
+        motion.clear();
+        buttons.clear();
+        wheel.clear();
         cursor.clear();
-        if let Some(position) = state.cursor_pos.as_mut() {
-            *position += motion_delta;
-        }
-    } else {
-        for ev in cursor.read() {
-            tracing::trace!(target: "input_trace", position = ?ev.position, locked, "Logical cursor position");
-            state.cursor_pos = Some(ev.position);
-        }
-    }
-    for ev in wheel.read() {
-        tracing::trace!(target: "input_trace", unit = ?ev.unit, y = ev.y, "Mouse wheel input");
-        state.wheel += ev.y;
-    }
-    if motion_delta != Vec2::ZERO || state.wheel != 0.0 {
         if let Ok((window, options)) = windows.single() {
             tracing::trace!(target: "input_trace", scale = window.scale_factor(), focused = window.focused, grab_mode = ?options.grab_mode, "Mouse window state");
         }
-    }
-    for ev in buttons.read() {
-        let pressed = ev.state == ButtonState::Pressed;
-        match ev.button {
-            MouseButton::Left => {
-                if pressed {
-                    // The anchor is the cursor as it stands now: this frame's motion has already been
-                    // folded into `cursor_pos`, which is retail's ordering too — its press handler
-                    // stores the position from move messages that arrived earlier in the same frame.
-                    state.left_dragged = false;
-                    state.left_track = DragTrack {
-                        press_pos: state.cursor_pos,
-                        ..default()
-                    };
-                    // Winit coalesces the approach motion into the press's
-                    // frame on long frames; that movement predates the hold
-                    // and must not count as travel for this one.
-                    state.delta = Vec2::ZERO;
-                } else {
-                    state.left_released_after_drag |= state.left_dragged;
-                }
-                state.left = pressed;
+    } else {
+        // Callers publishing only typed messages retain frame batching.
+        for ev in motion.read() {
+            tracing::trace!(target: "input_trace", delta = ?ev.delta, "Raw mouse motion");
+            state.delta += ev.delta;
+        }
+        let motion_delta = state.delta;
+        if locked && (state.left || state.right) {
+            for ev in cursor.read() {
+                tracing::trace!(target: "input_trace", position = ?ev.position, locked, "Logical cursor position");
             }
-            MouseButton::Right => {
-                if pressed {
-                    state.right_dragged = false;
-                    state.right_track = DragTrack {
-                        press_pos: state.cursor_pos,
-                        ..default()
-                    };
-                    state.delta = Vec2::ZERO;
-                }
-                state.right = pressed;
+            cursor.clear();
+            if let Some(position) = state.cursor_pos.as_mut() {
+                *position += motion_delta;
             }
-            MouseButton::Middle => state.middle = pressed,
-            _ => {}
+        } else {
+            for ev in cursor.read() {
+                tracing::trace!(target: "input_trace", position = ?ev.position, locked, "Logical cursor position");
+                state.cursor_pos = Some(ev.position);
+            }
+        }
+        for ev in wheel.read() {
+            tracing::trace!(target: "input_trace", unit = ?ev.unit, y = ev.y, "Mouse wheel input");
+            state.wheel += ev.y;
+        }
+        if motion_delta != Vec2::ZERO || state.wheel != 0.0 {
+            if let Ok((window, options)) = windows.single() {
+                tracing::trace!(target: "input_trace", scale = window.scale_factor(), focused = window.focused, grab_mode = ?options.grab_mode, "Mouse window state");
+            }
+        }
+        for event in buttons.read() {
+            apply_mouse_button(&mut state, event);
         }
     }
 
@@ -367,13 +468,13 @@ pub fn collect_mouse_system(
     // Read after the button pass on purpose: a press zeroes this frame's motion, and travel since
     // that press must not include what happened before it.
     let cursor_pos = pointer.cursor_pos;
-    let frame_motion = pointer.delta;
+    let frame_motion = ordered_motion.unwrap_or([pointer.delta; 2]);
     update_drag_engagement(
         pointer.left,
         &mut pointer.left_dragged,
         &mut pointer.left_track,
         cursor_pos,
-        frame_motion,
+        frame_motion[0],
         delta_secs,
     );
     update_drag_engagement(
@@ -381,7 +482,7 @@ pub fn collect_mouse_system(
         &mut pointer.right_dragged,
         &mut pointer.right_track,
         cursor_pos,
-        frame_motion,
+        frame_motion[1],
         delta_secs,
     );
 
@@ -1084,6 +1185,181 @@ mod tests {
                 "wheel {wheel} moved the chase distance in {mode:?}"
             );
         }
+    }
+
+    fn ordered_app() -> App {
+        let mut app = test_app();
+        app.add_message::<MouseMotion>()
+            .add_message::<MouseButtonInput>()
+            .add_message::<MouseWheel>()
+            .add_message::<CursorMoved>()
+            .add_message::<WindowEvent>()
+            .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+                std::time::Duration::from_millis(10),
+            ))
+            .add_plugins(MousePlugin);
+        app
+    }
+
+    fn ordered_event(app: &mut App, event: WindowEvent) {
+        app.world_mut().write_message(event.clone());
+        match event {
+            WindowEvent::MouseMotion(event) => {
+                app.world_mut().write_message(event);
+            }
+            WindowEvent::MouseButtonInput(event) => {
+                app.world_mut().write_message(event);
+            }
+            WindowEvent::CursorMoved(event) => {
+                app.world_mut().write_message(event);
+            }
+            WindowEvent::MouseWheel(event) => {
+                app.world_mut().write_message(event);
+            }
+            _ => panic!("unsupported ordered pointer fixture"),
+        }
+    }
+
+    fn ordered_button(state: ButtonState) -> WindowEvent {
+        WindowEvent::MouseButtonInput(MouseButtonInput {
+            button: MouseButton::Left,
+            state,
+            window: Entity::PLACEHOLDER,
+        })
+    }
+
+    fn ordered_cursor(position: Vec2) -> WindowEvent {
+        WindowEvent::CursorMoved(CursorMoved {
+            position,
+            delta: None,
+            window: Entity::PLACEHOLDER,
+        })
+    }
+
+    #[test]
+    fn ordered_release_uses_motion_only_input_and_clears_its_witness_next_frame() {
+        let mut app = ordered_app();
+        ordered_event(&mut app, ordered_button(ButtonState::Pressed));
+        app.update();
+        ordered_event(
+            &mut app,
+            WindowEvent::MouseMotion(MouseMotion {
+                delta: Vec2::new(9.0, 0.0),
+            }),
+        );
+        ordered_event(&mut app, ordered_button(ButtonState::Released));
+        app.update();
+        let pointer = app.world().resource::<MousePointer>();
+        assert!(!pointer.left && !pointer.left_dragged);
+        assert!(pointer.left_released_after_drag);
+        assert_eq!(pointer.left_track.press_pos, None);
+        app.update();
+        assert!(
+            !app.world()
+                .resource::<MousePointer>()
+                .left_released_after_drag
+        );
+    }
+
+    #[test]
+    fn ordered_press_and_release_ignore_approach_and_later_motion() {
+        let mut app = ordered_app();
+        ordered_event(&mut app, ordered_cursor(Vec2::new(200.0, 100.0)));
+        ordered_event(&mut app, ordered_button(ButtonState::Pressed));
+        ordered_event(&mut app, ordered_button(ButtonState::Released));
+        ordered_event(&mut app, ordered_cursor(Vec2::new(500.0, 100.0)));
+        app.update();
+        let pointer = app.world().resource::<MousePointer>();
+        assert!(!pointer.left_released_after_drag);
+        assert_eq!(pointer.cursor_pos, Some(Vec2::new(500.0, 100.0)));
+    }
+
+    #[test]
+    fn ordered_drag_can_begin_and_end_between_frames() {
+        let mut app = ordered_app();
+        ordered_event(&mut app, ordered_cursor(Vec2::ZERO));
+        ordered_event(&mut app, ordered_button(ButtonState::Pressed));
+        ordered_event(&mut app, ordered_cursor(Vec2::new(9.0, 0.0)));
+        ordered_event(&mut app, ordered_button(ButtonState::Released));
+        app.update();
+        assert!(
+            app.world()
+                .resource::<MousePointer>()
+                .left_released_after_drag
+        );
+    }
+
+    #[test]
+    fn ordered_locked_motion_is_not_applied_twice_from_mirrored_queues() {
+        for distance in [5.0, 9.0] {
+            let mut app = ordered_app();
+            let window = Window {
+                focused: true,
+                ..default()
+            };
+            app.world_mut().spawn((
+                window,
+                PrimaryWindow,
+                CursorOptions {
+                    grab_mode: CursorGrabMode::Locked,
+                    ..default()
+                },
+            ));
+            app.world_mut().resource_mut::<MousePointer>().cursor_pos = Some(Vec2::ZERO);
+            ordered_event(&mut app, ordered_button(ButtonState::Pressed));
+            app.update();
+            ordered_event(
+                &mut app,
+                WindowEvent::MouseMotion(MouseMotion {
+                    delta: Vec2::new(distance, 0.0),
+                }),
+            );
+            ordered_event(&mut app, ordered_cursor(Vec2::ZERO));
+            ordered_event(&mut app, ordered_button(ButtonState::Released));
+            ordered_event(&mut app, ordered_cursor(Vec2::new(500.0, 100.0)));
+            app.update();
+            let pointer = app.world().resource::<MousePointer>();
+            assert_eq!(pointer.left_released_after_drag, distance > 8.0);
+            assert_eq!(pointer.delta, Vec2::new(distance, 0.0));
+            assert_eq!(pointer.cursor_pos, Some(Vec2::new(500.0, 100.0)));
+        }
+    }
+
+    #[test]
+    fn ordered_batches_advance_the_hold_clock_once_per_frame() {
+        let mut app = ordered_app();
+        ordered_event(&mut app, ordered_button(ButtonState::Pressed));
+        app.update();
+        let before = app.world().resource::<MousePointer>().left_track.held_secs;
+        for _ in 0..30 {
+            ordered_event(
+                &mut app,
+                WindowEvent::MouseMotion(MouseMotion { delta: Vec2::ZERO }),
+            );
+        }
+        app.update();
+        let after = app.world().resource::<MousePointer>().left_track.held_secs;
+        assert!((after - before - app.world().resource::<Time>().delta_secs()).abs() < 1e-6);
+    }
+
+    #[test]
+    fn focus_loss_discards_ordered_input_without_replay_on_regain() {
+        let mut app = ordered_app();
+        let window = Window {
+            focused: true,
+            ..default()
+        };
+        let window = app.world_mut().spawn((window, PrimaryWindow)).id();
+        app.update();
+        app.world_mut().get_mut::<Window>(window).unwrap().focused = false;
+        ordered_event(&mut app, ordered_button(ButtonState::Pressed));
+        ordered_event(&mut app, ordered_cursor(Vec2::new(500.0, 100.0)));
+        app.update();
+        app.world_mut().get_mut::<Window>(window).unwrap().focused = true;
+        app.update();
+        let pointer = app.world().resource::<MousePointer>();
+        assert!(!pointer.left && !pointer.left_dragged);
+        assert_eq!(pointer.cursor_pos, None);
     }
 
     fn test_app() -> App {
