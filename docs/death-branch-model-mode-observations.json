@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "bead": "kuluu-next-gyh8.1",
+  "scope": "Original death-branch model-mode input, selected publication/reset paths and bounded resource-stage dispatch. Research only.",
+  "identity": {
+    "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+    "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+    "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+    "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+    "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+    "game_version": "30261006_0",
+    "local_reference_changes": "none",
+    "settings": "Static original-instruction execution with synthetic initialized contexts. No account, server, rendered frame, font, addon or overlay was exercised."
+  },
+  "method": {
+    "command": "reference/xi-on-anything/build/venv/bin/python artifacts/death-branch-original-20261108/verify.py",
+    "verifier_sha256": "be902b5753d63c5c0481f5a1ce1e5a6fbc8e56334da2fe4b54685062d755bf1c",
+    "interpreter_sha256": "a44b839d185ea20c141b6e856c50ff6788faa72311b2ff57a6a941a236ba1183",
+    "report_sha256": "dded9a892362de6e2cafadeae6c8eaea26112d8599c582689dc110138a385499",
+    "instruction_span_sha256": {
+      "field_value": "e656cdc36b217f2ce20f2a3852107e3a12b92350fb630a1a0e238a1ed4767e45",
+      "handle": "448125e2688309ad9dcb4b6cc8cf25cbb2b27d7e54cab6d6fbe7881650bbaef5",
+      "mode_get": "e06c101e6b0b4ac4c42554e24d344ebc50432489d8a33875860078edbcc8e3e4",
+      "mode_set": "2213864859aa996a2475b1d8e773a76918b00ee65e85d5b5503514a7aa698da1",
+      "unsigned_result": "2c12a01f810b3b8aea92e3125953b539ece498450b240fc9a1bc995df8a1de54",
+      "unsigned_read": "4064e30684a58839af6449ec301bbb0e06c3eed6e39d5655ea11d9550f5cd1ba",
+      "integer_result": "01c8460db6b64e40754a357d3954e08093a0263a4d3b443fd9348e46cb4276ed",
+      "integer_compare": "e2c2547f0ce676894a07efd3bf0f5fef6461b5caf35f60417278ed3e377b17ba",
+      "integer_read": "4e8aee1ad656bc04b503e2e6ff0a66d0929f687b08e32e3c83fd42c47e33aff0",
+      "mode_update": "28244dac2d4118ab0e8a62e12549cbf154d55d0c3c12bf5aa9f3c589b9980bda",
+      "stage_dispatch": "9bb1405a903de960695dae8fdbb69cbce18735e0ad54cb0c6442e2c6683c9fba",
+      "routine_actor": "409f15d9d0926b23e5bcc0ae2fed3f95b21ffe7ae0e3f2aba9e883cea056c804",
+      "parameter_one": "e9630712bcfeba8c4eeacb45dffada2089ef52f9a0e53c082f870f989907a205",
+      "parameter_two": "40f518adf73e5660633d24102126d80bf89392d6a9208918208ad13bef16b5dc",
+      "resource_resolve": "8b5f48e80063e48565fa1d21ee082c669ed3678c257032badb190a0f480f7f7f",
+      "model_initial_mode": "a71a5892b53f33bbede2184bae3fa2a572252d241d796702a5a70bb3bd9b01a3"
+    },
+    "data_span_sha256": {
+      "unsigned_conversion_dispatch": "a46c13612c590ec27462148579d18ae16d413695ec56f3e7cdb7e97f7771a8ab",
+      "integer_conversion_dispatch": "9944f744af784e55f3781d4fa7c90c97b0483f199b226dd90c5dc84698fa1fbe",
+      "stage_opcode_dispatch": "00b571e10960536592e92cf24370c1f8dcb24e6402af2f9a6966976094f54d1c",
+      "actor_mode_methods_0": "36c751a78c996e252370260f3fb03cd0157a77604a525c74fb73e832a7a68d2d",
+      "actor_position_method_0": "e2de258c02cfb17fd16cb07f9d3cd8e29d3f294a1d06db564bc27502ba94089e",
+      "actor_mode_methods_1": "36c751a78c996e252370260f3fb03cd0157a77604a525c74fb73e832a7a68d2d",
+      "actor_position_method_1": "e2de258c02cfb17fd16cb07f9d3cd8e29d3f294a1d06db564bc27502ba94089e",
+      "actor_mode_methods_2": "36c751a78c996e252370260f3fb03cd0157a77604a525c74fb73e832a7a68d2d",
+      "actor_position_method_2": "e2de258c02cfb17fd16cb07f9d3cd8e29d3f294a1d06db564bc27502ba94089e",
+      "actor_mode_methods_3": "36c751a78c996e252370260f3fb03cd0157a77604a525c74fb73e832a7a68d2d",
+      "actor_position_method_3": "e2de258c02cfb17fd16cb07f9d3cd8e29d3f294a1d06db564bc27502ba94089e",
+      "actor_mode_methods_4": "36c751a78c996e252370260f3fb03cd0157a77604a525c74fb73e832a7a68d2d",
+      "actor_position_method_4": "e2de258c02cfb17fd16cb07f9d3cd8e29d3f294a1d06db564bc27502ba94089e",
+      "actor_mode_methods_5": "36c751a78c996e252370260f3fb03cd0157a77604a525c74fb73e832a7a68d2d",
+      "actor_position_method_5": "e2de258c02cfb17fd16cb07f9d3cd8e29d3f294a1d06db564bc27502ba94089e",
+      "actor_mode_methods_6": "36c751a78c996e252370260f3fb03cd0157a77604a525c74fb73e832a7a68d2d",
+      "actor_position_method_6": "e2de258c02cfb17fd16cb07f9d3cd8e29d3f294a1d06db564bc27502ba94089e"
+    },
+    "adapter_exclusions": "Covered original instruction and dispatch-data spans avoid declared patches, hooks and wrappers.",
+    "case_counts": {
+      "field_values": 1792,
+      "initialization": 7,
+      "mode_publication": 2048,
+      "resource_stage": 32,
+      "missing_actor": 1
+    },
+    "private_mutation_controls": 3
+  },
+  "asset_context": {
+    "model_file_id": 1572,
+    "relative_path": "ROM/172/70.DAT",
+    "sha256": "8e47d1510957a0f9cbdbe2def8a5bffa086f51801f255f006b358a405f19d392",
+    "native_decoded_routines": [
+      "dead",
+      "ded0",
+      "corp"
+    ],
+    "native_reproduction": "artifacts/flying-death-20261108/reproduction.json",
+    "limits": "Native decoded asset stages locate the tested operation. This experiment does not execute the complete asset branch program."
+  },
+  "observations": [
+    {
+      "name": "death_branch_input",
+      "contract": "The mode-test field used by the death root reads the displayed model mode and returns its low two bits. It is not established as an already-dead boolean.",
+      "coverage": "Every byte value through seven original getter/setter method-table pairs."
+    },
+    {
+      "name": "comparison",
+      "contract": "The tested unsigned equality operation matches zero exactly when those two mode bits are zero.",
+      "coverage": "Original field-result construction, unsigned conversion and equality execute for every tested mode value."
+    },
+    {
+      "name": "model_setup",
+      "contract": "The covered model setup writes displayed mode eight. Its queried two-bit value is therefore zero.",
+      "coverage": "Seven previous mode values, including zero, nonzero and the maximum byte value."
+    },
+    {
+      "name": "publication",
+      "contract": "Covered entity-mode updates publish desired modes zero through four through the original setter. With tested readiness flags clear, higher desired modes retain the previous value.",
+      "coverage": "Every previous byte value and eight desired modes. Other higher-mode readiness branches remain unexecuted."
+    },
+    {
+      "name": "missing_actor",
+      "contract": "A missing actor with the tested absent fallback context produces unsigned zero.",
+      "coverage": "One explicit missing-handle case; other fallback contexts are not qualified."
+    },
+    {
+      "name": "resource_stage",
+      "contract": "The stage labelled DisplayDead by native code derives a resource identifier from two model parameters and requests a resource-backed playback operation.",
+      "coverage": "Thirty-two bounded original-dispatch cases vary parameters and resource availability. Resource providers and playback are explicit host outcomes."
+    },
+    {
+      "name": "resource_stage_guards",
+      "contract": "Negative signed parameters or an unavailable scope suppress the request. An unavailable requested resource suppresses playback. Covered dispatch leaves actor bytes unchanged.",
+      "coverage": "Successful and rejected cases. These observations do not establish asynchronous task behavior or a death-state mutation."
+    },
+    {
+      "name": "mutation_controls",
+      "contract": "Private changes to the field mask, mode setter and resource-stage dispatch table each produce a discriminating result.",
+      "coverage": "Three private mutations; original files remain unchanged."
+    }
+  ],
+  "implementation_contract": {
+    "branch_context": "Supply displayed model mode as typed routine context. Preserve the distinction between displayed mode and a requested mode awaiting publication.",
+    "branch_execution": "Use the queried two-bit value for the covered death-root comparison. Do not replace it with a guessed death-latch boolean.",
+    "stage_lifecycle": "Do not infer a death-state producer from the native DisplayDead label. Unqualified resource playback belongs to separate work.",
+    "ownership": "SchedulerRuntimePlugin owns routine admission, clocks and stage dispatch. The existing actor coordinator remains the sole pose owner.",
+    "separation": "Implement independently from this semantic contract in a later session."
+  },
+  "remaining_work": {
+    "root_control_flow": "kuluu-next-gyh8.2",
+    "resource_playback": "kuluu-next-3njr"
+  },
+  "limits": [
+    "The complete asset branch VM and its stage-time expression stack were not executed.",
+    "The complete model constructor, packet decoding and wire-to-mode publication timing remain unqualified.",
+    "Higher-mode readiness and routine start/stop callbacks remain unexecuted.",
+    "Resource lookup and playback providers are host outcomes; asynchronous task effects and audio are not qualified.",
+    "The original recording model, live HorizonXI timing, grounding transition and rendered correction remain open."
+  ]
+}
