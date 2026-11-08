@@ -164,6 +164,13 @@ pub(super) fn receive(
     use ffxi_proto::{decode, map};
     dialog.note_player_id(player);
     match sub.opcode {
+        map::s2c::LOGIN => {
+            if let Ok(login) = decode::ServerLogin::decode(sub.data) {
+                if login.unique_no == player {
+                    dialog.note_actor_table_position(player, login.act_index);
+                }
+            }
+        }
         map::s2c::WPOS2 => {
             if let Ok(movement) = decode::ForcedMove::decode(sub.data) {
                 if movement.unique_no == player
@@ -191,6 +198,7 @@ pub(super) fn receive(
         }
         map::s2c::CHAR_PC | map::s2c::CHAR_NPC => {
             if let Ok(head) = decode::PosHead::decode(sub.data) {
+                dialog.note_actor_table_position(head.unique_no, head.act_index);
                 dialog.note_entity_position(
                     head.unique_no,
                     event_position(Position {

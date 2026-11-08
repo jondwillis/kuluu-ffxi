@@ -470,9 +470,18 @@ async fn timed_prompt_nested_movement_contract() {
         .iter()
         .any(|packet| packet.opcode == map::c2s::POS));
     let step = host.step(Drive::Tick(4.0));
-    let Advance::Frame(frame) = step.advance else {
-        panic!("countdown must reach next manual frame")
-    };
+    assert!(matches!(step.advance, Advance::Waiting));
+    // The higher-priority player task preempts the root until its walk finishes.
+    let frame = (0..15)
+        .find_map(|_| {
+            let step = host.step(Drive::Tick(1.0));
+            match step.advance {
+                Advance::Frame(frame) => Some(frame),
+                Advance::Waiting => None,
+                _ => panic!("the root must resume after the player task retires"),
+            }
+        })
+        .expect("the bounded walk must release the root dialog task");
     assert_eq!(frame.auto_advance, None);
     assert!(matches!(
         host.step(Drive::Tick(1.0)).advance,
@@ -518,6 +527,16 @@ async fn acknowledgement_contract() {
                     host.position_ack(PLAYER, mode);
                 }
                 let step = host.step(Drive::Tick(TICK));
+                let step = if child {
+                    // The caller polls absence after the child retires on this pass.
+                    assert!(matches!(step.advance, Advance::Waiting));
+                    assert!(packets(&step)
+                        .iter()
+                        .all(|packet| packet.opcode != map::c2s::EVENT_END));
+                    host.step(Drive::Tick(TICK))
+                } else {
+                    step
+                };
                 assert!(matches!(step.advance, Advance::Ended { .. }));
                 let packets = packets(&step);
                 assert_eq!(
@@ -1337,4 +1356,42 @@ async fn rejected_trigger_does_not_drain_existing_cues_or_send_another_tag() {
         ));
         assert!(host.dialog.take_cues().is_empty());
     }
+}
+
+#[tokio::test]
+async fn actor_placement_packets_supply_dispatch_order_before_the_next_pass() {
+    let mut source = vec![0x6F, 0x27, 8];
+    source.extend((NPC + 1).to_le_bytes());
+    source.extend([1, OP_END]);
+    let mut child = vec![OP_END, 0x67, 0, 0, 0, 0, OP_END];
+    let mut target = block(std::mem::take(&mut child), vec![]);
+    target.actor = NPC + 1;
+    target.event_ids = vec![0xffff, 0xffff];
+    target.event_offsets = vec![0, 1];
+    let mut host = Host::new(
+        EventDat {
+            blocks: vec![block(source, vec![]), target],
+        },
+        FARE,
+    )
+    .await;
+    while host.receiver.try_recv().is_ok() {}
+    let mut body = [0; 40];
+    body[..4].copy_from_slice(&(NPC + 1).to_le_bytes());
+    body[4..6].copy_from_slice(&1u16.to_le_bytes());
+    host.packet(map::s2c::CHAR_NPC, &body);
+    let first = host.step(Drive::Tick(1.0));
+    assert!(matches!(first.advance, Advance::Waiting));
+    assert!(
+        first.cues.is_empty(),
+        "the earlier target waits for another pass"
+    );
+    let second = host.step(Drive::Tick(TICK));
+    assert!(matches!(second.advance, Advance::Ended { .. }));
+    assert!(matches!(
+        second.cues.as_slice(),
+        [ResolvedCue::Scene(crate::state::CutsceneCue::HudHide {
+            hide: true
+        })]
+    ));
 }

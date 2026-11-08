@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "beads": [
+    "kuluu-next-f6s0.18.11.2",
+    "kuluu-next-f6s0.18.12",
+    "kuluu-next-f6s0.18.11.2.1",
+    "kuluu-next-f6s0.18.13.1",
+    "kuluu-next-f6s0.18.14.1",
+    "kuluu-next-f6s0.18.15.1"
+  ],
+  "fidelity_parents": [
+    "kuluu-next-f6s0.18.11",
+    "kuluu-next-f6s0.18.13",
+    "kuluu-next-f6s0.18.14",
+    "kuluu-next-f6s0.18.15",
+    "kuluu-next-f6s0.18"
+  ],
+  "scope": "Canonical native actor task records, exclusive ordered interpreter dispatch, request admission/status phases and response ownership during preemption. No whole-event or whole-client fidelity closure.",
+  "provenance": {
+    "implementation_base": "bba0635d74e90da65ed3f5b0d4368c758a4d43f8",
+    "parent_audit": {
+      "verified_parent": "894a164faeb2ff97caefc2aea75a4c91b92c47ae",
+      "commit_parent": "894a164faeb2ff97caefc2aea75a4c91b92c47ae",
+      "later_unrelated_paths": [],
+      "later_relevant_paths": []
+    },
+    "specifications": {
+      "docs/event-scheduler-request-observations.json": "83d96ea69f3f248372e5201e7b73ab83192cee0321fc806960da27a1bdda0314",
+      "docs/event-global-init-observations.json": "9ab0de5fba74ddef3e5127303ac656486a00f363939cbd4503d54727fb639a0c"
+    },
+    "reference_identity": {
+      "game_version": "30261006_0",
+      "original_path": "build/game-installs/30261006_0/FFXiMain.dll",
+      "original_sha256": "042884888eea4fadac183e520f2ae9f8c4fa267860e685048e1880efd358e872",
+      "unpacked_sha256": "e53eb32def76ed80d73629e04bcca7702f026c51cf93b25aedce33de6cc7d2cf",
+      "text_sha256": "cf50a24a748458ea57a876958cd0e0c1bfe94dbb70efbd686ac8dc0ae1f35e8d",
+      "metadata_sha256": "250a16cb455aa600dbbb4bdf3c0b2b28ae018d29f6e670c7c6f063f1f026de46",
+      "reference_commit": "feca21f0ad3393a44d6b87f328949f805cecd60e",
+      "local_reference_changes": "none",
+      "text_check": "Independently decompress the installed DLL and compare all text bytes with the unpacked image.",
+      "adapter_overlap": "No selected instruction span or dispatch-data byte overlaps a declared generated patch, hook or wrapper.",
+      "settings": "Static original-instruction research. No rendering, fonts, addons, overlays, account, server or measured update timing was exercised."
+    },
+    "eligibility": "Installed DLL, unpacked image, metadata and clean pinned reference identities match the prior specifications.",
+    "separation": "Original behavior research finished in earlier sessions. This session implemented from address-free specifications and native regression evidence.",
+    "source_reuse": "The scheduler is independent Rust. Existing native choreography and decoding remain in use; their broader legacy source provenance was not reaudited.",
+    "no_import": "No original instructions, guest layouts, generated game code, game assets or executable copies were imported.",
+    "settings": "No live client, account, rendering, font, addon or overlay configuration was exercised."
+  },
+  "implementation": {
+    "owner": "One root-owned Scheduler stores all actor records and task bodies. Child task scenes retain weak scheduler links.",
+    "root": "The root occupies a real canonical record and participates in duplicate admission, queue capacity, priority selection and preemption.",
+    "records": "Each actor retains sixteen physical records and a selected cursor after tasks retire. Unused priority 255 does not erase tag/status observability.",
+    "insertion": "All callers share one bounded insertion owner and Inserted/Duplicate/Full/Missing outcomes. Insert at the highest free slot.",
+    "selection": "Choose the lowest priority and highest equal-priority slot. Idle selection still updates the cursor to slot fifteen.",
+    "dispatch": "Visit ready actors in increasing supplied table order, selecting each at most once. Later-actor inserts can run this pass; earlier/self inserts wait.",
+    "locking": "Take bodies out of records before interpreter execution or host callbacks. Keep their active reservation and restore by stable generation.",
+    "actor_state": "All task bodies on an actor reuse its existing integer work and return stack. Record retirement does not dispose the actor context.",
+    "status": "Duplicate admission excludes unused records. Current/Other/Absent polling includes them and preserves the qualified signed-tag comparison.",
+    "phases": "Typed New/AwaitSelection/AwaitAbsence phases belong to persistent records and survive record retirement/reuse.",
+    "checked_request": "Opcode 0x28 inserts and yields, then waits for selection or disappearance. A stale absence phase is cleaned without another insertion.",
+    "enqueue_wait": "Opcode 0x29 separately waits for selection and absence. Full admission retries without PC advance or a seventeenth active request.",
+    "unused_priority": "Priority 255 can publish an inactive tagged record. Its body does not execute or consume active capacity, while status polling can observe it.",
+    "liveness": "RequestWait is separate from generic holds. Qualified repeated request waits do not silently become watchdog cancellations.",
+    "root_liveness": "Root occupancy keeps the scheduler ticking but does not masquerade as a separate hold or hide server-ack/dead classifications.",
+    "responses": "Stable task keys route responses across preemption and record reuse. Consuming a response closes frame presentation before its continuation resumes.",
+    "snapshots": "Pending-tag queries return owned snapshots, so callers do not borrow queued bodies through a locked scheduler.",
+    "host_order": "LOGIN and actor placement feeds supply table positions, including the local-player alias. Trigger identity supplies its owning actor position.",
+    "provider_limit": "Without host positions, literal actor IDs retain encoded order and reserved owners sort last. Full live admission, suppression and peer mapping remain open.",
+    "integration": "Reuse the existing DialogSession, CutscenePlugin/DialogUiPlugin integration and transport completion owner. No parallel scheduler or sender remains.",
+    "composition": "The event core stays independent of Bevy/rendering. Existing UI and movement consumers retain their interfaces and optionality."
+  },
+  "verification": {
+    "commands": [
+      "python3 scripts/cargo.py test -p ffxi-event enqueue_wait_cannot_publish_a_seventeenth_request --lib",
+      "CARGO_TARGET_DIR=/Users/jon/src/kuluu/target python3 scripts/cargo.py test -p ffxi-event -p kuluu-session --lib",
+      "CARGO_TARGET_DIR=/Users/jon/src/kuluu/target python3 scripts/cargo.py clippy -p ffxi-event -p kuluu-session --lib -- -D warnings -A clippy::disallowed_methods",
+      "rustfmt --check --edition 2021 on the eight owned source files",
+      "git diff --check"
+    ],
+    "results": {
+      "ffxi-event": {
+        "passed": 244,
+        "failed": 0,
+        "ignored": 0
+      },
+      "kuluu-session": {
+        "passed": 783,
+        "failed": 0,
+        "ignored": 2
+      }
+    },
+    "lint": "Strict production Clippy passed with the existing CI disallowed_methods exception.",
+    "baseline_capacity_failure": "A clean native baseline plus the capacity probe admitted seventeen requests. The expected bound of sixteen failed before the correction.",
+    "frame_failure": "The pre-fix response regression kept a dismissed child frame open while preempted. The corrected root/child message/menu cases all pass.",
+    "native_matrix": "Eighty initial-call cases cover checked/wait opcodes, priorities 8/255, tags 0/1/127/128/255, duplicates and full capacity.",
+    "scenario_groups": [
+      "Root membership, root capacity and prevention of duplicate self entry.",
+      "Earlier/later/self insertion visibility, explicit host order/readiness, priority preemption and recycled-slot equal-priority ordering.",
+      "Inactive record tags, idle selected cursor, later active insertion and priority-threshold polling.",
+      "Checked selection waits, all enqueue-wait phases, disappearance before selection, invalid checked-phase cleanup and missing native data blocks.",
+      "Full retries preserve caller PC, target records, actor integer work and return depth; existing duplicates advance on a full queue.",
+      "Signed high-tag comparison and retired tag-zero persistence are preserved as build-scoped observations.",
+      "Frame responses close immediately under root/child preemption, preserve choices and remain routed across other-slot retirement/reuse.",
+      "A root opcode refusal stays observable on retry. Controller disposal releases the weak-linked graph.",
+      "Packet-fed actor placement changes dispatch order before the next pass. Aged request waits stay open until explicit cleanup.",
+      "Existing call-stack, dialogue, movement, position acknowledgements, completion packet construction, cancellation and session transport regressions pass."
+    ],
+    "intentional_expectation_changes": [
+      "The old tag-zero completion test conflated active membership with physical status. It now distinguishes priority-wait release from persistent presence waiting.",
+      "A higher-priority player movement task delays the root dialog continuation until retirement, rather than executing both interpreters on one actor.",
+      "Position acknowledgement with a requested child requires the caller to poll absence on the next actor pass before completion."
+    ],
+    "isolation": "Final checks used a detached checkout with exactly the intended patch on the recorded verified parent. All owned source hashes matched.",
+    "concurrency": "One earlier shared-tree run reported source drift. Its result is excluded; isolated checks were repeated on the newer shared-branch parent.",
+    "source_sha256": {
+      "ffxi-event/src/runner.rs": "30250f7225078663dab8dc047820af6d4b8ed2bc40508849b1eff0ba573e3947",
+      "ffxi-event/src/vm.rs": "b02289b9300b610485693a6b97b458d152c5f98549d1508a458c01315e3382fe",
+      "ffxi-event/src/vm/scene.rs": "15e3611a5ddf19524c373505435f156aac3b2fb298432ff6de84600366de1b73",
+      "ffxi-event/src/vm/scene/scheduler.rs": "24c16e7df85409e19808ba3905535f68fed12800ec10939eb1289d01c4620b57",
+      "ffxi-event/src/vm/scene/canonical_tests.rs": "9c6517c34c7c51ff30fb8c15c1290fe633ddc20a5d362542940b53004b97de4b",
+      "kuluu-session/src/event_dialog.rs": "e89673daa8f4c8645f2c87861a5e1f745dff1f12a888ef10cf94df8aeca4dac3",
+      "kuluu-session/src/session/event_transport.rs": "fafd8cd5bfa5f5e86a58dc8e543789d2cf93a6b9edfc2f64e33c412d08ebd076",
+      "kuluu-session/src/session/event_transport/contracts.rs": "9b8c82bae99cbfe4fe2d81a10e79b4e901e07b3df02f77ee8b6b733e6a24f230"
+    },
+    "log_sha256": {
+      "before-capacity.log": "c26f3c117887958be6180c396889fc8a309192bf624f189fe008f525ded3edec",
+      "frame-before.log": "f4d0e22718d4d7a332881f68c621aafac8bae90bcfb54277f4b16c76077b728d",
+      "current-parent-tests.log": "51a0818078417dd1a61f57de33655ed7c23ab5a12a13cbbc7ad15547d4b9af06",
+      "current-parent-clippy.log": "3794a6b8a501813b57e810c809dd52492e8f1839dacaaa67b71e035e491f274e"
+    },
+    "private_artifacts": "artifacts/event-canonical-scheduler-20261108",
+    "storage": {
+      "shared_target": "/Users/jon/src/kuluu/target",
+      "new_target_created": false,
+      "applied_report_sha256": "d223eb93daf39b556f5c354e215accf56d1a90904059ab9faff15507e28f042e",
+      "bytes_after": 65435779072,
+      "free_after": 179697721344,
+      "protected_outputs": "Final executables, runtime libraries, symlinks and protected source paths were preserved."
+    },
+    "limits": "Headless engine/session checks establish native contracts and local packet construction, not rendered parity, server delivery or reached-content fidelity."
+  },
+  "remaining_acceptance": [
+    {
+      "bead": "kuluu-next-f6s0.18.11.4",
+      "scope": "Integrate bootstrap entries, directory-ordinal task identity and global initialization readiness. Initial task tags still retain the legacy zero policy."
+    },
+    {
+      "bead": "kuluu-next-f6s0.18.11.5",
+      "scope": "Admit wildcard and selected-END participants through the qualified global participant lifecycle."
+    },
+    {
+      "bead": "kuluu-next-f6s0.18.11.7",
+      "scope": "Qualify and integrate complete live actor admission, suppression and invoking-peer/source identity. Native missing-block checks do not prove those contracts."
+    },
+    {
+      "bead": "kuluu-next-f6s0.18.11.8",
+      "scope": "Qualify motion and timer ownership across preemption. Existing all-body clock fan-out remains; one interpreter selection does not establish all physical timing behavior."
+    },
+    {
+      "bead": "kuluu-next-f6s0.18.4.3",
+      "scope": "Implement original task retirement versus global completion phases and successful-submission gating. Existing native completion policy is retained."
+    },
+    {
+      "bead": "kuluu-next-f6s0.18.13",
+      "scope": "Complete matched original/native crafted unused-priority acceptance. Native implementation is recorded separately in 13.1."
+    },
+    {
+      "bead": "kuluu-next-f6s0.18.14",
+      "scope": "Complete source/entity provider and paired fidelity acceptance. Native selection-wait implementation is recorded in 14.1."
+    },
+    {
+      "bead": "kuluu-next-f6s0.18.15",
+      "scope": "Complete source/peer miss and paired fidelity acceptance. Native phase implementation is recorded in 15.1."
+    },
+    {
+      "bead": "kuluu-next-f6s0.18",
+      "scope": "Replay reached reference/native content with qualified settings, inspected presentation, timing, packets and cleanup before fidelity closure."
+    }
+  ]
+}

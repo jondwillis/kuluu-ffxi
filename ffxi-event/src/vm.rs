@@ -151,6 +151,8 @@ pub enum Park {
     /// A full return stack yields without ending the task or advancing its PC.
     /// Repeated updates must not turn this baseline yield into a timeout.
     CallStackFull,
+    /// Request admission and status waits preserve their state across repeated updates.
+    RequestWait,
     /// Parked with nothing that can move it (a yield-forever, an unmodelled poll).
     Dead,
 }
@@ -593,7 +595,6 @@ struct ActorExecutionState {
     work_local: [u32; WORK_LOCAL_LEN],
     jump_table: [u16; JUMP_STACK_LEN],
     jump_index: usize,
-    requests: Vec<std::sync::Weak<scene::RequestIdentity>>,
 }
 
 impl Default for ActorExecutionState {
@@ -602,17 +603,13 @@ impl Default for ActorExecutionState {
             work_local: [0; WORK_LOCAL_LEN],
             jump_table: [0; JUMP_STACK_LEN],
             jump_index: 0,
-            requests: Vec::new(),
         }
     }
 }
 
 type SharedActorState = Arc<Mutex<ActorExecutionState>>;
 
-/// `XiEvent` runtime for a single event, simplified to the linear+jump+message
-/// flow plus the per-actor request stacks a scene fans out onto (research/
-/// XiEvents/Event VM Structures.md xievent_t::ReqStack). Mirrors the fields the
-/// implemented opcodes touch.
+/// Event interpreter with actor-local work and one scene task scheduler.
 pub struct EventVm {
     scene: Option<scene::Scene>,
     scene_cancelled: bool,
@@ -684,14 +681,8 @@ pub struct EventVm {
     /// writes into its work slot
     /// (research/XiEvents/OpCodes/0x00A6.md).
     a6_submap_num: u32,
-    /// The request this VM queued via REQEW and is still tracking, as (actor,
-    /// tag): retail keeps that wait in `ReqStack[RunPos].ReqFlag` across ticks
-    /// (research/XiEvents/Event VM Structures.md ReqFlag;
-    /// research/XiEvents/OpCodes/0x0029.md).
-    /// Set when the opcode queues its tag, cleared when that request leaves the
-    /// target's stack so the re-run of the parked opcode advances instead of
-    /// queueing a second child.
-    req_wait: Option<(u32, u8)>,
+    /// The selected task yielded on request admission or status, without a host timeout.
+    parked_on_request: bool,
     /// Host-armed action holds the WAIT* family parks on; see [`ActionHold`].
     action_holds: Vec<ActionHold>,
     /// Host-armed move holds a non-player MOVE case 1 parks on; see
@@ -928,7 +919,7 @@ impl EventVm {
             pending_ack: None,
             a7_result: 0,
             a6_submap_num: 0,
-            req_wait: None,
+            parked_on_request: false,
             action_holds: Vec::new(),
             move_holds: Vec::new(),
             move_speed: 0,
@@ -966,8 +957,9 @@ impl EventVm {
     /// CliEventMessOpenFlag is one global flag shared by every entity's VM
     /// (research/XiEvents/OpCodes/0x001D.md, 0x0023.md).
     pub fn dismiss_message(&mut self) {
-        if let Some((actor, index)) = self.open_frame_holder() {
-            self.child_mut(actor, index).dismiss_message();
+        if let Some(key) = self.open_frame_holder() {
+            self.with_task_vm(key, |vm| vm.dismiss_message());
+            self.clear_frame_holder();
             return;
         }
         self.message_open = MESSAGE_OPEN_NONE;
@@ -998,9 +990,11 @@ impl EventVm {
     /// QUERYWAIT. When a child request holds the open menu frame, the selection
     /// lands in that child's Work_Zone instead (see
     /// [`Self::dismiss_message`]).
+    /// The answer closes presentation even when task preemption delays QUERYWAIT.
     pub fn select_choice(&mut self, index: Option<u32>) {
-        if let Some((actor, i)) = self.open_frame_holder() {
-            self.child_mut(actor, i).select_choice(index);
+        if let Some(key) = self.open_frame_holder() {
+            self.with_task_vm(key, |vm| vm.select_choice(index));
+            self.clear_frame_holder();
             return;
         }
         self.work_zone.lock().unwrap()[0] = index.unwrap_or(CHOICE_CANCELLED);
@@ -1060,9 +1054,14 @@ impl EventVm {
             && !self.finished
             && self.actor_state.lock().unwrap().jump_index == JUMP_STACK_LEN
             && self.current_opcode() == OP_JUMP;
-        if self.scene_waiting() {
+        if self.parked_on_request && !self.owns_scheduler() {
+            return Park::RequestWait;
+        }
+        if self.scene_holding() {
             return if self.scene_requests_call_stack_full(full_stack_yield) {
                 Park::CallStackFull
+            } else if self.scene_requests_waiting() {
+                Park::RequestWait
             } else {
                 Park::Hold
             };
@@ -1516,7 +1515,7 @@ impl EventVm {
     /// landing together.
     pub fn tick(&mut self, dt_secs: f32) {
         self.tick_scene(dt_secs);
-        self.tick_stacks(dt_secs);
+        self.tick_tasks(dt_secs);
         let hold_dt = dt_secs * WAIT_UNITS_PER_SEC;
         for hold in &mut self.action_holds {
             hold.remaining_units -= hold_dt;
@@ -1541,7 +1540,7 @@ impl EventVm {
             || self.scene_waiting()
             || self.parked_on_action_hold
             || self.parked_on_move_hold
-            || self.park() == Park::CallStackFull
+            || matches!(self.park(), Park::CallStackFull | Park::RequestWait)
     }
 
     /// Whether ESC may cancel this event right now (retail's `CliEventCancelFlag`).
@@ -1559,7 +1558,7 @@ impl EventVm {
     pub fn frame_displayed(&self) -> bool {
         self.open_frame_holder().is_some()
             || self.message_open == MESSAGE_OPEN_AWAITING
-            || self.pending_choice.is_some()
+            || (self.pending_choice.is_some() && !self.selection_made)
     }
 
     // research/XiEvents/OpCodes/0x0043.md, 0x0047.md: release the shared pending flag.
@@ -1620,18 +1619,16 @@ impl EventVm {
         self.for_each_child_vm(&mut land);
     }
 
-    /// The tag held on its case-1 poll, if any: this VM's own, else the first
-    /// one held by a child (the tag is one global per event in retail, so an
-    /// owner child can be the holder the host must gate on).
-    pub fn pending_tag(&self) -> Option<&PendingTag> {
+    /// Snapshot a pending server tag without retaining a queued task.
+    /// The host owns transport submission and acknowledgement.
+    pub fn pending_tag(&self) -> Option<PendingTag> {
         self.pending_ack
-            .as_ref()
+            .clone()
             .or_else(|| self.child_pending_tag())
     }
 
-    /// The result a finished master reports: while actor request stacks still
-    /// hold work, retail keeps ticking those actors and the event only ends
-    /// when they all drain.
+    /// Report native completion when no scene work remains.
+    /// Original global completion phases and submission gating need separate integration.
     fn finish_result(&self) -> StepResult {
         if self.scene_waiting() {
             StepResult::Waiting
@@ -1640,9 +1637,13 @@ impl EventVm {
         }
     }
 
-    /// Run opcodes until the VM yields (one `EventIdle` tick).
+    /// Run one admitted-actor dispatch pass or one standalone interpreter yield.
     pub fn step(&mut self) -> StepResult {
-        let result = self.step_inner();
+        let result = if self.owns_scheduler() {
+            self.step_scene()
+        } else {
+            self.step_inner()
+        };
         self.last_waiting = matches!(result, StepResult::Waiting);
         result
     }
@@ -1660,14 +1661,7 @@ impl EventVm {
         // yet armed by the host) spans only the pass that emitted them
         // (research/XiEvents/OpCodes/0x0053.md).
         self.pending_action_starts.clear();
-        // The actor request stacks run on this frame before the master's own
-        // opcodes, the way retail's RunPos ticks every actor each EventIdle. A
-        // child that parked on a dialog frame surfaces it to the host instead of
-        // running further: retail yields with its global open flag up until the
-        // player answers (research/XiEvents/OpCodes/0x0023.md).
-        if let Some(frame) = self.step_stacks() {
-            return frame;
-        }
+        self.parked_on_request = false;
         if self.finished {
             return self.finish_result();
         }
@@ -3511,17 +3505,17 @@ mod tests {
             "the master sees owner A's write"
         );
         assert_eq!(
-            e.child_mut(NPC_SERVER_ID, 0).work_zone.lock().unwrap()[3],
+            e.with_child_vm(NPC_SERVER_ID, 0, |vm| vm.work_zone.lock().unwrap()[3]),
             0xDEAD,
             "owner A sees its own write"
         );
         assert_eq!(
-            e.child_mut(NPC2, 0).work_zone.lock().unwrap()[3],
+            e.with_child_vm(NPC2, 0, |vm| vm.work_zone.lock().unwrap()[3]),
             0xDEAD,
             "owner B sees owner A's write"
         );
         assert_eq!(
-            e.child_mut(NPC2, 0).actor_state.lock().unwrap().work_local[0],
+            e.with_child_vm(NPC2, 0, |vm| vm.actor_state.lock().unwrap().work_local[0]),
             0xDEAD,
             "owner B's read went through the shared cell"
         );
@@ -7286,7 +7280,7 @@ mod tests {
     }
 
     #[test]
-    fn tag_zero_waiting_callers_release_when_the_request_finishes() {
+    fn tag_zero_priority_waits_release_but_presence_waits_retain_retired_tags() {
         for enqueue_and_wait in [false, true] {
             let mut master = vec![if enqueue_and_wait {
                 OP_REQSET_PRIORITY
@@ -7308,9 +7302,18 @@ mod tests {
             assert_eq!(e.step(), StepResult::Waiting);
             assert!(e.take_cues().is_empty());
             e.tick(1.1);
-            assert_eq!(e.step(), StepResult::Done);
-            assert!(e.req_wait.is_none());
-            assert!(!e.scene_waiting());
+            if enqueue_and_wait {
+                assert_eq!(e.step(), StepResult::Waiting);
+                assert_eq!(e.request_phase(), scene::RequestPhase::AwaitAbsence);
+                assert_eq!(e.park(), Park::RequestWait);
+                for _ in 0..3 {
+                    assert_eq!(e.step(), StepResult::Waiting);
+                }
+            } else {
+                assert_eq!(e.step(), StepResult::Done);
+                assert_eq!(e.request_phase(), scene::RequestPhase::New);
+                assert!(!e.scene_waiting());
+            }
             assert_eq!(
                 e.take_cues(),
                 [EventCue::ActorHide {

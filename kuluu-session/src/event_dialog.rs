@@ -211,6 +211,7 @@ pub struct DialogSession {
     /// [`crate::session::event_transport::receive`]; an absent entry is Type 0.
     /// research/XiEvents/OpCodes/0x005B.md
     entity_types: std::collections::HashMap<u32, u8>,
+    actor_table_positions: std::collections::HashMap<u32, u16>,
     /// The global weather forecast table 0x72 GETWEATHER reads, loaded once
     /// from the install's forecast DATs and shared across every runner
     /// (research/XiEvents/OpCodes/0x0072.md). `None` until the first event
@@ -272,6 +273,7 @@ impl DialogSession {
 
             entity_positions: std::collections::HashMap::new(),
             entity_types: std::collections::HashMap::new(),
+            actor_table_positions: std::collections::HashMap::new(),
             weather_forecast: None,
             pending_motion_holds: std::collections::HashMap::new(),
             frame_was_up: false,
@@ -391,6 +393,7 @@ impl DialogSession {
             params,
             npc_name,
         } = trigger;
+        self.actor_table_positions.insert(unique_no, act_index);
         self.ensure_event_dat(event_zone);
         self.ensure_strings(text_zone);
         self.ensure_weather_forecast();
@@ -445,6 +448,15 @@ impl DialogSession {
                 if owner.actor != block.actor {
                     runner.spawn_owner(owner, entry);
                 }
+            }
+            for (&actor, &table_position) in &self.actor_table_positions {
+                runner.set_actor_dispatch(
+                    actor,
+                    ffxi_event::vm::scene::ActorDispatch {
+                        table_position,
+                        ready: true,
+                    },
+                );
             }
         }
         let step = runner.advance(None, strings);
@@ -600,9 +612,10 @@ impl DialogSession {
         }
         let since = self.liveness.as_ref().expect("set above").3;
         let reason = match park {
-            ffxi_event::Park::None | ffxi_event::Park::Frame | ffxi_event::Park::CallStackFull => {
-                return advance
-            }
+            ffxi_event::Park::None
+            | ffxi_event::Park::Frame
+            | ffxi_event::Park::CallStackFull
+            | ffxi_event::Park::RequestWait => return advance,
             ffxi_event::Park::TimedWait => {
                 if since.elapsed() > WAIT_TICK_GRACE {
                     Some(StallReason::WaitNotTicking)
@@ -766,7 +779,7 @@ impl DialogSession {
     /// The pending tag held by any VM in the event, if one: a clone, so the
     /// caller can match on the variant without borrowing the runner.
     pub fn pending_tag(&self) -> Option<PendingTag> {
-        self.runner.as_ref().and_then(|r| r.pending_tag().cloned())
+        self.runner.as_ref().and_then(|r| r.pending_tag())
     }
 
     pub(crate) fn trace_step(&self, advance: &Advance) {
@@ -897,6 +910,27 @@ impl DialogSession {
     /// resolves to.
     pub fn note_player_id(&mut self, id: u32) {
         self.player_id = id;
+        if let Some(&index) = self.actor_table_positions.get(&id) {
+            self.note_actor_table_position(ffxi_dat::event_dat::ZONE_PLAYER_ACTOR, index);
+        }
+    }
+
+    pub(crate) fn note_actor_table_position(&mut self, actor: u32, table_position: u16) {
+        self.actor_table_positions.insert(actor, table_position);
+        if actor == self.player_id {
+            self.actor_table_positions
+                .insert(ffxi_dat::event_dat::ZONE_PLAYER_ACTOR, table_position);
+        }
+        if let Some(runner) = &mut self.runner {
+            let dispatch = ffxi_event::vm::scene::ActorDispatch {
+                table_position,
+                ready: true,
+            };
+            runner.set_actor_dispatch(actor, dispatch);
+            if actor == self.player_id {
+                runner.set_actor_dispatch(ffxi_dat::event_dat::ZONE_PLAYER_ACTOR, dispatch);
+            }
+        }
     }
 
     /// Remember where the server placed an entity, in event coordinates:
@@ -914,6 +948,7 @@ impl DialogSession {
     /// resolves a named actor to one of those keys (retail's GetActorIndex,
     /// research/XiEvents/Event VM Functions.md).
     pub fn note_entity_type(&mut self, unique_no: u32, act_index: u16, type_: u8) {
+        self.note_actor_table_position(unique_no, act_index);
         self.entity_types.insert(unique_no, type_);
         self.entity_types.insert(act_index as u32, type_);
     }
@@ -3677,6 +3712,56 @@ pub(crate) mod tests {
             } if final_position == *position
         ));
         assert!(session.active_end().is_none());
+    }
+
+    #[test]
+    fn request_status_waits_do_not_acquire_a_generic_hold_timeout() {
+        let mut program = vec![0x29, 8];
+        program.extend((NPC + 1).to_le_bytes());
+        program.extend([0, 0x21]);
+        let root = ffxi_dat::event_dat::EventBlock {
+            actor: NPC,
+            event_ids: vec![221],
+            event_offsets: vec![0],
+            references: vec![],
+            event_data: program,
+        };
+        let target = ffxi_dat::event_dat::EventBlock {
+            actor: NPC + 1,
+            event_ids: vec![65535],
+            event_offsets: vec![0],
+            references: vec![],
+            event_data: vec![0],
+        };
+        let mut session = contract_session(
+            EventDat {
+                blocks: vec![root, target],
+            },
+            248,
+            248,
+        );
+        session.set_player_position(Default::default());
+        let trigger = EventTrigger {
+            event_zone: 248,
+            text_zone: 248,
+            unique_no: NPC,
+            act_index: 54,
+            event_id: 221,
+            params: vec![],
+            npc_name: None,
+        };
+        assert!(matches!(session.begin(trigger).unwrap(), Begin::Waiting));
+        for _ in 0..10 {
+            assert!(matches!(session.tick(1.0), Advance::Waiting));
+            assert_eq!(
+                session.runner.as_ref().unwrap().park(),
+                ffxi_event::Park::RequestWait
+            );
+            session.age_liveness_for_test(std::time::Duration::from_secs(3600));
+        }
+        assert!(session.active_end().is_some());
+        session.clear();
+        assert!(session.runner.is_none());
     }
 
     #[test]

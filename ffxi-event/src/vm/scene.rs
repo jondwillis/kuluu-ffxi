@@ -1,4 +1,3 @@
-use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 use ffxi_dat::event_dat::{EventBlock, EventDat, ZONE_PLAYER_ACTOR};
@@ -7,14 +6,17 @@ use crate::cue::EventCue;
 
 use super::{ActorLookup, EventVm, PendingTag, SharedActorState, StepResult, WAIT_UNITS_PER_SEC};
 
+mod scheduler;
+pub use scheduler::ActorDispatch;
+pub(super) use scheduler::RequestPhase;
+use scheduler::{Enqueue, Scheduler, SchedulerLink, TagStatus, TaskBody, TaskKey};
+
 // research/XiEvents/OpCodes/0x001F.md CodeMOVE; 0x005A.md CodeMOVE2;
 // 0x0032.md MainSpeed; 0x0047.md FUNC_XiEvent_OpCode_0x0047.
 pub const EVENT_COORD_UNITS: f32 = 1000.0;
 pub const EVENT_HEADING_UNITS: f32 = 4096.0;
 pub const EVENT_SPEED_SCALE: f32 = 0.1;
-/// Retail's ReqStack holds 16 requests per actor (research/XiEvents/Event VM
-/// Structures.md xievent_t::ReqStack); a push onto a full stack is the "no free
-/// slot" case that makes REQSET yield.
+/// Persistent task slots per actor, including unused records.
 const REQUEST_STACK_LIMIT: usize = 16;
 const OP_SPEED: u8 = 0x32;
 const OP_GET_POSITION: u8 = 0x3B;
@@ -79,37 +81,7 @@ pub enum SceneAction {
     },
 }
 
-/// The priority retail's XiEventInit gives the initial run of an entity's own
-/// block (research/XiEvents/Event VM Functions.md); the owner-block children
-/// spawned at event start use it.
 const OWNER_REQUEST_PRIORITY: u8 = 16;
-
-/// One queued request on an actor's ReqStack: the child VM that runs it and
-/// the priority its requester gave it. Lower is more important; a fresh lower
-/// number preempts, and the preempted child resumes where it stopped because
-/// it keeps its own exec pointer (research/XiEvents/Event VM Functions.md
-/// XiEvent::ReqSet; Event VM Structures.md RunPos).
-#[derive(Debug, Clone, Copy)]
-pub(super) struct RequestIdentity {
-    priority: u8,
-    tag: u8,
-}
-
-struct ActorRequest {
-    identity: Arc<RequestIdentity>,
-    vm: Box<EventVm>,
-}
-
-/// An actor's ReqStack. Retail keeps 16 slots per actor and runs the
-/// lowest-numbered pending request each tick (research/XiEvents/Event VM
-/// Structures.md RunPos).
-struct ActorStack {
-    actor: u32,
-    requests: Vec<ActorRequest>,
-}
-
-/// Keep actor state after its last task drains, until the event scope is dropped.
-type ActorContexts = Arc<Mutex<HashMap<u32, SharedActorState>>>;
 
 pub(super) struct Scene {
     dat: Arc<EventDat>,
@@ -123,14 +95,10 @@ pub(super) struct Scene {
     pending_event: bool,
     controls_position: bool,
     held: bool,
-    stacks: Vec<ActorStack>,
-    actor_contexts: ActorContexts,
-    /// The (actor, request index) of the child holding the open dialog frame:
-    /// retail's CliEventMessOpenFlag is one global flag shared by every
-    /// entity's VM (research/XiEvents/OpCodes/0x001D.md, 0x0023.md), so a
-    /// child's PRINT_MSG parks the whole event and the player's response must
-    /// reach that child.
-    dialog_child: Option<(u32, usize)>,
+    scheduler: SchedulerLink,
+    task: TaskKey,
+    /// Stable slot identity keeps dialog responses attached across preemption.
+    dialog_child: Option<TaskKey>,
 }
 
 impl Scene {
@@ -180,10 +148,19 @@ impl EventVm {
         }
         if let Some(scene) = &self.scene {
             (scene.player.x, scene.player.y, scene.player.z).hash(&mut state);
-            for stack in &scene.stacks {
-                stack.actor.hash(&mut state);
-                for request in &stack.requests {
-                    request.vm.progress_stamp().hash(&mut state);
+            if scene.scheduler.is_owner() {
+                let scheduler = scene.scheduler.get().unwrap();
+                let scheduler = scheduler.lock().unwrap();
+                for (&actor, queue) in &scheduler.actors {
+                    actor.hash(&mut state);
+                    queue.selected.hash(&mut state);
+                    for record in &queue.records {
+                        (record.priority, record.tag, record.phase, record.generation)
+                            .hash(&mut state);
+                        if let Some(TaskBody::Vm(vm)) = &record.body {
+                            vm.progress_stamp().hash(&mut state);
+                        }
+                    }
                 }
             }
         }
@@ -191,25 +168,21 @@ impl EventVm {
     }
 
     pub fn attach_scene(&mut self, dat: Arc<EventDat>, actor: u32, player: EventPosition) {
-        self.attach_scene_with_contexts(dat, actor, player, Arc::new(Mutex::new(HashMap::new())));
+        let (scheduler, task) = Scheduler::new(actor, self.actor_state.clone());
+        self.attach_task_scene(dat, actor, player, SchedulerLink::Owner(scheduler), task);
     }
 
-    fn attach_scene_with_contexts(
+    fn attach_task_scene(
         &mut self,
         dat: Arc<EventDat>,
         actor: u32,
         player: EventPosition,
-        contexts: ActorContexts,
+        scheduler: SchedulerLink,
+        task: TaskKey,
     ) {
-        let actor_state = contexts
-            .lock()
-            .unwrap()
-            .entry(actor)
-            .or_insert_with(|| Arc::clone(&self.actor_state))
-            .clone();
-        self.actor_state = actor_state;
+        self.actor_state = scheduler.get().unwrap().lock().unwrap().context(actor);
         if self.shared_player.is_none() {
-            self.shared_player = Some(Arc::new(std::sync::Mutex::new(player)));
+            self.shared_player = Some(Arc::new(Mutex::new(player)));
         }
         self.scene = Some(Scene {
             dat,
@@ -221,10 +194,30 @@ impl EventVm {
             pending_event: false,
             controls_position: false,
             held: false,
-            stacks: Vec::new(),
-            actor_contexts: contexts,
+            scheduler,
+            task,
             dialog_child: None,
         });
+    }
+
+    /// Set host actor admission and order before the next dispatch pass.
+    pub fn set_actor_dispatch(&mut self, actor: u32, dispatch: ActorDispatch) {
+        let Some(scene) = &self.scene else { return };
+        if scene.dat.block_for_actor(actor).is_none() && scene.actor != actor {
+            return;
+        }
+        let Some(scheduler) = scene.scheduler.get() else {
+            return;
+        };
+        let mut scheduler = scheduler.lock().unwrap();
+        scheduler.context(actor);
+        scheduler.actors.get_mut(&actor).unwrap().dispatch = dispatch;
+    }
+
+    pub(super) fn owns_scheduler(&self) -> bool {
+        self.scene
+            .as_ref()
+            .is_some_and(|scene| scene.scheduler.is_owner())
     }
 
     /// The local player's shared position, or None when this event carries no
@@ -281,14 +274,8 @@ impl EventVm {
                     .push(SceneAction::PlayerPosition(position));
             }
             scene.pending_position = false;
-            // A child parked on its own 0x47 round-trip releases against the
-            // same server ack (research/XiEvents/OpCodes/0x0047.md).
-            for stack in &mut scene.stacks {
-                for request in &mut stack.requests {
-                    request.vm.acknowledge_position(position);
-                }
-            }
         }
+        self.for_each_child_vm(&mut |vm| vm.acknowledge_position(position));
     }
 
     pub fn reject_position(&mut self) {
@@ -300,30 +287,58 @@ impl EventVm {
     pub fn acknowledge_event(&mut self) {
         if let Some(scene) = &mut self.scene {
             scene.pending_event = false;
-            for stack in &mut scene.stacks {
-                for request in &mut stack.requests {
-                    request.vm.acknowledge_event();
-                }
-            }
         }
+        self.for_each_child_vm(&mut |vm| vm.acknowledge_event());
     }
 
-    /// True while the host must keep driving this VM: parked on a scene hold,
-    /// or any actor request stack still holds work. A fresh un-stepped child
-    /// reports no wait of its own, so "any request" (not "any waiting request")
-    /// is what keeps the first frame from deadlocking.
     pub(super) fn scene_waiting(&self) -> bool {
-        self.scene
-            .as_ref()
-            .is_some_and(|s| s.held || !s.stacks.is_empty())
+        let Some(scene) = &self.scene else {
+            return false;
+        };
+        scene.held
+            || (scene.scheduler.is_owner()
+                && scene.scheduler.get().is_some_and(|scheduler| {
+                    scheduler
+                        .lock()
+                        .unwrap()
+                        .actors
+                        .values()
+                        .any(|queue| queue.active())
+                }))
     }
 
-    /// Ignore queued requests behind the active priority, but preserve unrelated
-    /// hold classifications when any active request needs another kind of release.
+    /// Root occupancy keeps dispatch ticking without becoming a separate liveness hold.
+    pub(super) fn scene_holding(&self) -> bool {
+        let Some(scene) = &self.scene else {
+            return false;
+        };
+        if scene.held {
+            return true;
+        }
+        if !scene.scheduler.is_owner() {
+            return false;
+        }
+        scene.scheduler.get().is_some_and(|scheduler| {
+            scheduler
+                .lock()
+                .unwrap()
+                .actors
+                .iter()
+                .any(|(&actor, queue)| {
+                    queue.records.iter().enumerate().any(|(slot, record)| {
+                        record.priority != u8::MAX
+                            && !(actor == scene.task.actor
+                                && slot == scene.task.slot
+                                && record.generation == scene.task.generation)
+                    })
+                })
+        })
+    }
+
     pub(super) fn scene_requests_call_stack_full(&self, own_full_stack: bool) -> bool {
         if !(own_full_stack
             || self.finished
-            || self.req_wait.is_some()
+            || self.parked_on_request
             || self.current_opcode() == OP_REQWAIT)
         {
             return false;
@@ -331,16 +346,51 @@ impl EventVm {
         let Some(scene) = &self.scene else {
             return false;
         };
-        if scene.stacks.is_empty() || (scene.held && scene.motion.is_some()) {
+        if !scene.scheduler.is_owner() || (scene.held && scene.motion.is_some()) {
             return false;
         }
-        scene.stacks.iter().all(|stack| {
-            stack
-                .requests
-                .iter()
-                .min_by_key(|request| request.identity.priority)
-                .is_some_and(|request| request.vm.park() == super::Park::CallStackFull)
-        })
+        let scheduler = scene.scheduler.get().unwrap();
+        let scheduler = scheduler.lock().unwrap();
+        let mut found = false;
+        for queue in scheduler
+            .actors
+            .values()
+            .filter(|queue| queue.active() && queue.dispatch.ready)
+        {
+            match &queue.records[queue.minimum_slot()].body {
+                Some(TaskBody::Root) if own_full_stack => {
+                    found = true;
+                }
+                Some(TaskBody::Root) if self.parked_on_request => {
+                    continue;
+                }
+                Some(TaskBody::Vm(vm)) if vm.park() == super::Park::CallStackFull => {
+                    found = true;
+                }
+                _ => return false,
+            }
+        }
+        found
+    }
+
+    pub(super) fn scene_requests_waiting(&self) -> bool {
+        let Some(scene) = &self.scene else {
+            return false;
+        };
+        if !scene.scheduler.is_owner() || !(self.finished || self.parked_on_request) {
+            return false;
+        }
+        let scheduler = scene.scheduler.get().unwrap();
+        let scheduler = scheduler.lock().unwrap();
+        scheduler
+            .actors
+            .values()
+            .filter(|queue| queue.active() && queue.dispatch.ready)
+            .any(|queue| match &queue.records[queue.minimum_slot()].body {
+                Some(TaskBody::Root) => self.parked_on_request,
+                Some(TaskBody::Vm(vm)) => vm.park() == super::Park::RequestWait,
+                None => false,
+            })
     }
 
     pub(super) fn resume_scene(&mut self) {
@@ -349,99 +399,117 @@ impl EventVm {
         }
     }
 
-    /// Run one frame of every actor request stack: each stack steps its
-    /// lowest-priority-number request once, cues and scene actions bubble up
-    /// with the child's actor as the event entity for cue resolution. The
-    /// Work_Zone writes are visible to every VM in the event without copying.
-    /// Integer work and return stacks belong to the actor context.
-    /// A child that parks on a dialog frame
-    /// surfaces it to the host via [`Scene::dialog_child`] instead of being
-    /// dropped, because retail's single global CliEventMessOpenFlag
-    /// (research/XiEvents/OpCodes/0x001D.md) keeps the whole event parked
-    /// until the player answers that child; a second parker while a frame is
-    /// open is dropped rather than stalling the stack behind it, since
-    /// authored events sequence around the flag with REQWAIT/MESWAIT. Requests
-    /// that stop on an unrunnable opcode are still dropped, and the drop is
-    /// real: a zombie left on the stack would keep REQWAIT/REQEW parked on it
-    /// forever. The active (actor, request index) pairs are collected under
-    /// one immutable borrow, since each step below needs &mut self.
-    pub(super) fn step_stacks(&mut self) -> Option<StepResult> {
-        let Some(scene) = &self.scene else {
-            return None;
-        };
-        let active = scene
-            .stacks
-            .iter()
-            .filter_map(|stack| {
-                stack
-                    .requests
-                    .iter()
-                    .enumerate()
-                    .min_by_key(|(_, r)| r.identity.priority)
-                    .map(|(i, _)| (stack.actor, i))
-            })
-            .collect::<Vec<_>>();
-        let mut surfaced: Option<StepResult> = None;
-        for (actor, index) in active {
-            let result = self.child_step(actor, index);
-            match result {
-                StepResult::Done => self.remove_request(actor, index),
+    /// Select each admitted actor once, observing synchronous insertions before its turn.
+    pub(super) fn step_scene(&mut self) -> StepResult {
+        if self.force_cancelled || self.scene_cancelled {
+            return StepResult::Cancelled;
+        }
+        let scheduler = self.scene.as_ref().unwrap().scheduler.get().unwrap();
+        let mut after = None;
+        let mut surfaced = None;
+        loop {
+            let next = scheduler.lock().unwrap().next_actor(after);
+            let Some(next) = next else { break };
+            after = Some(next);
+            let key = scheduler.lock().unwrap().select(next.1);
+            let Some(key) = key else { continue };
+            let body = scheduler
+                .lock()
+                .unwrap()
+                .record_mut(key)
+                .and_then(|record| record.body.take());
+            let Some(mut body) = body else { continue };
+            let root = matches!(body, TaskBody::Root);
+            let (result, finished) = match &mut body {
+                TaskBody::Root => {
+                    let result = self.step_inner();
+                    (result, self.finished)
+                }
+                TaskBody::Vm(vm) => {
+                    vm.action_holds = self.action_holds.clone();
+                    vm.move_holds = self.move_holds.clone();
+                    let result = vm.step();
+                    for cue in vm.take_cues() {
+                        self.cues
+                            .push(cue.resolve_event_actor(ActorLookup(key.actor)));
+                    }
+                    self.scene_actions.extend(vm.take_scene_actions());
+                    self.param_len = vm.param_len;
+                    if let Some(scene) = &mut self.scene {
+                        scene.controls_position |= vm.controls_player_position();
+                        if key.actor == ZONE_PLAYER_ACTOR {
+                            if let Some(child) = &vm.scene {
+                                scene.player = child.player;
+                            }
+                        }
+                    }
+                    (result, vm.finished)
+                }
+            };
+            let mut retire = finished
+                || matches!(
+                    result,
+                    StepResult::Done | StepResult::Spun(_) | StepResult::Cancelled
+                )
+                || (!root && matches!(result, StepResult::Unimplemented(_)));
+            match &result {
                 StepResult::AwaitMessage(_) | StepResult::AwaitChoice(_) => {
-                    if self.pending_message.is_some()
-                        || self.pending_choice.is_some()
-                        || surfaced.is_some()
-                    {
-                        tracing::warn!(
-                            target: "ffxi_event::vm",
-                            actor,
-                            ?result,
-                            "dropping a child request that parked on a dialog \
-                             while another frame is open"
-                        );
-                        self.remove_request(actor, index);
+                    if !root {
+                        if self.pending_message.is_some()
+                            || self.pending_choice.is_some()
+                            || surfaced.is_some()
+                        {
+                            tracing::warn!(
+                                actor = key.actor,
+                                "dropping a competing event dialog task"
+                            );
+                            retire = true;
+                        } else {
+                            self.scene.as_mut().unwrap().dialog_child = Some(key);
+                            surfaced = Some(result.clone());
+                        }
                     } else {
-                        self.scene.as_mut().unwrap().dialog_child = Some((actor, index));
-                        surfaced = Some(result);
+                        surfaced = Some(result.clone());
                     }
                 }
-                StepResult::AwaitServerAck(tag) => {
-                    if surfaced.is_none() {
-                        surfaced = Some(StepResult::AwaitServerAck(tag));
+                StepResult::AwaitServerAck(_) if surfaced.is_none() => {
+                    surfaced = Some(result.clone())
+                }
+                StepResult::Cancelled => surfaced = Some(result.clone()),
+                StepResult::Unimplemented(_) | StepResult::Spun(_) if root => {
+                    surfaced = Some(result.clone())
+                }
+                _ => {}
+            }
+            let mut queue = scheduler.lock().unwrap();
+            if retire {
+                queue.retire(key);
+                if let Some(scene) = &mut self.scene {
+                    if scene.dialog_child == Some(key) {
+                        scene.dialog_child = None;
                     }
                 }
-                StepResult::AwaitMessageAck => {
-                    tracing::debug!(
-                        target: "ffxi_event::vm",
-                        actor,
-                        ?result,
-                        "a child request parked on a server round-trip this \
-                         scene does not author"
-                    );
-                }
-                StepResult::Unimplemented(op) | StepResult::Spun(op) => {
-                    tracing::debug!(
-                        target: "ffxi_event::vm",
-                        actor,
-                        op = format!("0x{op:02X}"),
-                        "dropping a child request that stopped on an opcode \
-                         this VM does not run"
-                    );
-                    self.remove_request(actor, index);
-                }
-                StepResult::Waiting | StepResult::Cancelled => {}
+            } else if let Some(record) = queue.record_mut(key) {
+                record.body = Some(body);
             }
         }
-        surfaced
+        surfaced.unwrap_or_else(|| {
+            if scheduler
+                .lock()
+                .unwrap()
+                .actors
+                .values()
+                .any(|queue| queue.active())
+            {
+                StepResult::Waiting
+            } else {
+                StepResult::Done
+            }
+        })
     }
 
-    /// Tick every actor request stack with the host clock.
-    pub(super) fn tick_stacks(&mut self, dt: f32) {
-        let Some(scene) = &mut self.scene else { return };
-        for stack in &mut scene.stacks {
-            for request in &mut stack.requests {
-                request.vm.tick(dt);
-            }
-        }
+    pub(super) fn tick_tasks(&mut self, dt: f32) {
+        self.for_each_child_vm(&mut |vm| vm.tick(dt));
     }
 
     /// Run the host clock into the player's MOVE lerp while a scene hold is
@@ -473,116 +541,111 @@ impl EventVm {
         self.set_shared_player_position(position);
     }
 
-    /// The remaining units (1/60 s, the [`EventVm::tick`] clock) of the moves
-    /// this VM's scene tree is parked on: the scene-latched player walk plus
-    /// every descendant child's own moves. 0 when nothing is running.
     pub(super) fn scene_move_units(&self) -> f32 {
         let Some(scene) = &self.scene else { return 0.0 };
-        let mut max = scene.motion_units_remaining();
-        for stack in &scene.stacks {
-            for request in &stack.requests {
-                max = max.max(request.vm.move_units_remaining());
+        let mut maximum = scene.motion_units_remaining();
+        if scene.scheduler.is_owner() {
+            let scheduler = scene.scheduler.get().unwrap();
+            for queue in scheduler.lock().unwrap().actors.values() {
+                for record in &queue.records {
+                    if let Some(TaskBody::Vm(vm)) = &record.body {
+                        maximum = maximum.max(vm.move_units_remaining());
+                    }
+                }
             }
         }
-        max
+        maximum
     }
 
-    /// Step one child once and bubble its cues, scene actions and zone writes.
-    /// The child is reached through the `scene` field alone so the cue and
-    /// zone bubbling can borrow the sibling fields while it lives. Host-armed
-    /// holds live on the VM that published the cue (the master); a child's
-    /// WAIT* and MOVE case 1 park against them too.
-    fn child_step(&mut self, actor: u32, index: usize) -> StepResult {
-        let vm = &mut self
-            .scene
-            .as_mut()
-            .unwrap()
-            .stacks
-            .iter_mut()
-            .find(|s| s.actor == actor)
-            .unwrap()
-            .requests[index]
-            .vm;
-        vm.action_holds = self.action_holds.clone();
-        vm.move_holds = self.move_holds.clone();
-        let result = vm.step();
-        tracing::trace!(
-            target: "event_trace",
-            actor,
-            request_index = index,
-            ?result,
-            park = ?vm.park(),
-            exec_pointer = vm.exec_pointer,
-            pending_tag = ?vm.pending_tag(),
-            progress = vm.progress_stamp(),
-            action_holds = ?vm.action_holds.iter().map(|hold| (hold.actor, hold.key, hold.remaining_units)).collect::<Vec<_>>(),
-            pending_action_holds = ?vm.pending_action_holds,
-            pending_action_starts = ?vm.pending_action_starts,
-            cue_count = vm.cues.len(),
-            "child event step"
-        );
-        for cue in vm.take_cues() {
-            self.cues.push(cue.resolve_event_actor(ActorLookup(actor)));
+    /// Release the queue lock before invoking task code, including host callbacks.
+    pub(super) fn with_task_vm<T>(
+        &mut self,
+        key: TaskKey,
+        f: impl FnOnce(&mut EventVm) -> T,
+    ) -> Option<T> {
+        let scheduler = self.scene.as_ref()?.scheduler.get()?;
+        let body = scheduler.lock().unwrap().record_mut(key)?.body.take()?;
+        let TaskBody::Vm(mut vm) = body else {
+            scheduler.lock().unwrap().record_mut(key)?.body = Some(body);
+            return None;
+        };
+        let result = f(&mut vm);
+        if let Some(record) = scheduler.lock().unwrap().record_mut(key) {
+            record.body = Some(TaskBody::Vm(vm));
         }
-        self.scene_actions.extend(vm.take_scene_actions());
-        self.param_len = vm.param_len;
-        let controls = vm.controls_player_position();
-        let player = (actor == ZONE_PLAYER_ACTOR)
-            .then(|| vm.scene.as_ref().map(|scene| scene.player))
-            .flatten();
-        let scene = self.scene.as_mut().unwrap();
-        scene.controls_position |= controls;
-        if let Some(player) = player {
-            scene.player = player;
-        }
-        result
+        Some(result)
     }
 
-    pub(super) fn child_mut(&mut self, actor: u32, index: usize) -> &mut EventVm {
-        &mut self
-            .scene
-            .as_mut()
-            .unwrap()
-            .stacks
-            .iter_mut()
-            .find(|s| s.actor == actor)
-            .unwrap()
-            .requests[index]
-            .vm
-    }
-
-    /// Run `f` over the request VMs on this scene's actor stacks (this VM's
-    /// direct children). Recursion into a child's own children is the
-    /// closure's job: the fan-out closures in [`EventVm::ack_server`],
-    /// [`EventVm::apply_pending_num`] and [`EventVm::apply_pending_str`]
-    /// recurse by calling the same fan-out on each child.
     pub(super) fn for_each_child_vm(&mut self, f: &mut impl FnMut(&mut EventVm)) {
-        let Some(scene) = &mut self.scene else { return };
-        for stack in &mut scene.stacks {
-            for request in &mut stack.requests {
-                f(&mut request.vm);
-            }
+        if !self.owns_scheduler() {
+            return;
+        }
+        let scheduler = self.scene.as_ref().unwrap().scheduler.get().unwrap();
+        let keys = scheduler.lock().unwrap().child_keys();
+        for key in keys {
+            self.with_task_vm(key, &mut *f);
         }
     }
 
-    /// The pending tag held on any descendant request VM, if any: each
-    /// request's own [`EventVm::pending_tag`] looks into its children, so
-    /// this reaches the whole tree. The tag is one global per event in
-    /// retail, so the holder can be a child.
-    pub(super) fn child_pending_tag(&self) -> Option<&PendingTag> {
+    pub(super) fn child_pending_tag(&self) -> Option<PendingTag> {
         let scene = self.scene.as_ref()?;
-        scene.stacks.iter().find_map(|stack| {
-            stack
-                .requests
-                .iter()
-                .find_map(|request| request.vm.pending_tag())
+        if !scene.scheduler.is_owner() {
+            return None;
+        }
+        let scheduler = scene.scheduler.get()?;
+        let scheduler = scheduler.lock().unwrap();
+        scheduler.actors.values().find_map(|queue| {
+            queue.records.iter().find_map(|record| {
+                if let Some(TaskBody::Vm(vm)) = &record.body {
+                    vm.pending_tag()
+                } else {
+                    None
+                }
+            })
         })
     }
 
-    /// The (actor, request index) of the child holding the open dialog frame,
-    /// if one is parked on it; see [`Scene::dialog_child`].
-    pub(super) fn open_frame_holder(&self) -> Option<(u32, usize)> {
-        self.scene.as_ref().and_then(|s| s.dialog_child)
+    pub(super) fn clear_frame_holder(&mut self) {
+        if let Some(scene) = &mut self.scene {
+            scene.dialog_child = None;
+        }
+    }
+
+    pub(super) fn open_frame_holder(&self) -> Option<TaskKey> {
+        self.scene.as_ref().and_then(|scene| scene.dialog_child)
+    }
+
+    #[cfg(test)]
+    fn active_requests(&self, actor: u32) -> Vec<(u8, u8)> {
+        let scheduler = self.scene.as_ref().unwrap().scheduler.get().unwrap();
+        let scheduler = scheduler.lock().unwrap();
+        scheduler.actors.get(&actor).map_or_else(Vec::new, |queue| {
+            queue
+                .records
+                .iter()
+                .filter(|record| record.priority != u8::MAX)
+                .map(|record| (record.priority, record.tag))
+                .collect()
+        })
+    }
+
+    #[cfg(test)]
+    pub(super) fn with_child_vm<T>(
+        &mut self,
+        actor: u32,
+        index: usize,
+        f: impl FnOnce(&mut EventVm) -> T,
+    ) -> T {
+        let scheduler = self.scene.as_ref().unwrap().scheduler.get().unwrap();
+        let mut keys = scheduler
+            .lock()
+            .unwrap()
+            .child_keys()
+            .into_iter()
+            .filter(|key| key.actor == actor)
+            .collect::<Vec<_>>();
+        keys.sort_by_key(|key| key.generation);
+        self.with_task_vm(keys[index], f).unwrap()
     }
 
     /// The target actor a REQSET-family opcode names: the local player maps to
@@ -599,149 +662,54 @@ impl EventVm {
         }
     }
 
-    /// True when the actor has a queued or running request with `tag`.
-    /// Unused and retired slots do not synthesize membership for tag zero.
-    /// The previous unused-slot interpretation came from
-    /// research/XiEvents/Event VM Functions.md. Qualified admission is recorded
-    /// in docs/event-lifecycle-mapping-observations.json.
+    #[cfg(test)]
     fn request_queued(&self, actor: u32, tag: u8) -> bool {
-        self.actor_requests(actor).iter().any(|r| r.tag == tag)
-    }
-
-    /// Queue records own request identities. This index observes them across
-    /// nested scenes without retaining completed tasks or owning another queue.
-    fn actor_requests(&self, actor: u32) -> Vec<RequestIdentity> {
-        let context = self
-            .scene
+        self.scene
             .as_ref()
-            .and_then(|scene| scene.actor_contexts.lock().unwrap().get(&actor).cloned());
-        let Some(context) = context else {
-            return Vec::new();
-        };
-        let mut context = context.lock().unwrap();
-        context
-            .requests
-            .retain(|request| request.strong_count() != 0);
-        context
-            .requests
-            .iter()
-            .filter_map(|request| request.upgrade().map(|identity| *identity))
-            .collect()
+            .and_then(|scene| scene.scheduler.get())
+            .is_some_and(|scheduler| scheduler.lock().unwrap().contains(actor, tag))
     }
 
-    fn register_request(&self, priority: u8, tag: u8) -> Arc<RequestIdentity> {
-        let identity = Arc::new(RequestIdentity { priority, tag });
-        let mut context = self.actor_state.lock().unwrap();
-        context
-            .requests
-            .retain(|request| request.strong_count() != 0);
-        context.requests.push(Arc::downgrade(&identity));
-        identity
-    }
-
-    /// True when the actor's stack holds `REQUEST_STACK_LIMIT` requests.
+    #[cfg(test)]
     fn request_stack_full(&self, actor: u32) -> bool {
-        self.actor_requests(actor).len() >= REQUEST_STACK_LIMIT
+        self.scene
+            .as_ref()
+            .and_then(|scene| scene.scheduler.get())
+            .is_some_and(|scheduler| scheduler.lock().unwrap().full(actor))
     }
 
-    /// True while the target's stack holds any request at priority <= `priority`
-    /// (research/XiEvents/Event VM Functions.md XiEvent::GetReqLevel returns 1
-    /// only when every slot is numerically above it).
     fn request_at_or_below(&self, actor: u32, priority: u8) -> bool {
-        self.actor_requests(actor)
-            .iter()
-            .any(|r| r.priority <= priority)
+        self.scene
+            .as_ref()
+            .and_then(|scene| scene.scheduler.get())
+            .is_some_and(|scheduler| scheduler.lock().unwrap().at_or_below(actor, priority))
     }
 
-    /// Push `tag` onto the actor's stack, starting a child at that tag index of
-    /// the actor's own block. Returns false when nothing was pushed: the tag is
-    /// already queued there (ReqSet returns 0), or the actor has no block or no
-    /// entry at that index. A child for the local player starts from the
-    /// shared player cell (the zone block's live position, which a 0x37 snap
-    /// may have moved); NPC children start at zero and their ActorMove cues
-    /// carry the goal only, so the renderer walks from where the entity stands.
-    fn push_request(&mut self, actor: u32, priority: u8, tag: u8) -> bool {
-        if self.request_queued(actor, tag) {
-            return false;
-        }
-        let scene = match &self.scene {
-            Some(s) => s,
-            None => return false,
+    fn enqueue_request(
+        &mut self,
+        actor: u32,
+        priority: u8,
+        tag: u8,
+        entry: Option<usize>,
+    ) -> Enqueue {
+        let Some(scene) = &self.scene else {
+            return Enqueue::Missing;
         };
-        let block = match scene.dat.block_for_actor(actor) {
-            Some(b) => b,
-            None => {
-                tracing::debug!(target: "ffxi_event::vm", actor, tag, "REQSET target has no event block");
-                return false;
-            }
+        let Some(scheduler) = scene.scheduler.get() else {
+            return Enqueue::Missing;
         };
-        // research/XiEvents/Event VM Functions.md XiEvent::ReqSet indexes
-        // TagOffset by the tag byte, including entries whose event id is a
-        // placeholder.
-        let entry = match block.event_offsets.get(tag as usize).copied() {
-            Some(e) => e,
-            None => {
-                tracing::debug!(target: "ffxi_event::vm", actor, tag, "REQSET tag index out of range");
-                return false;
-            }
+        let Some(block) = scene.dat.block_for_actor(actor) else {
+            return Enqueue::Missing;
         };
-        let dat = scene.dat.clone();
-        // A player child reads the shared cell (the zone block's live
-        // position); an NPC child keeps its own zeroed origin.
-        let player = if actor == ZONE_PLAYER_ACTOR {
-            self.shared_player_position().unwrap_or(scene.player)
-        } else {
-            EventPosition::default()
+        let owner = entry.is_some();
+        let Some(entry) = entry.or_else(|| {
+            block
+                .event_offsets
+                .get(usize::from(tag))
+                .map(|&entry| usize::from(entry))
+        }) else {
+            return Enqueue::Missing;
         };
-        let mut child = EventVm::start_at_shared(
-            block,
-            entry as usize,
-            self.speaker_index,
-            self.params(),
-            Arc::clone(&self.work_zone),
-        );
-        child.actor_types = self.actor_types.clone();
-        child.entity_positions = self.entity_positions.clone();
-        child.weather_forecast = self.weather_forecast.clone();
-        child.zone_rects = self.zone_rects.clone();
-        child.current_zone = self.current_zone;
-        child.dat_root = self.dat_root.clone();
-        child.shared_player = self.shared_player.clone();
-        child.attach_scene_with_contexts(dat, actor, player, Arc::clone(&scene.actor_contexts));
-        let identity = child.register_request(priority, tag);
-        let stacks = &mut self.scene.as_mut().unwrap().stacks;
-        match stacks.iter_mut().find(|s| s.actor == actor) {
-            Some(stack) => stack.requests.push(ActorRequest {
-                identity,
-                vm: Box::new(child),
-            }),
-            None => stacks.push(ActorStack {
-                actor,
-                requests: vec![ActorRequest {
-                    identity,
-                    vm: Box::new(child),
-                }],
-            }),
-        }
-        true
-    }
-
-    /// Enqueue an owner-block program at `entry`, using the existing owner priority.
-    /// Its cues use the block actor; event completion waits for outstanding requests.
-    /// The task reuses that actor's event-scoped integer work and return stack.
-    /// No-op without an attached scene.
-    ///
-    /// A queued owner suppresses duplicate tag-zero requests in its queue.
-    /// Draining that request makes tag zero eligible again.
-    /// Historical initialization and priority assumptions originate in
-    /// research/XiEvents/Event VM Functions.md and research/XiEvents/OpCodes/0x0000.md;
-    /// those initialization and priority assumptions remain unqualified.
-    pub fn spawn_owner(&mut self, block: &EventBlock, entry: usize) {
-        let Some(scene) = &self.scene else { return };
-        let actor = block.actor;
-        let dat = scene.dat.clone();
-        // A player owner reads the shared cell (the zone block's live
-        // position); an NPC owner keeps its own zeroed origin.
         let player = if actor == ZONE_PLAYER_ACTOR {
             self.shared_player_position().unwrap_or(scene.player)
         } else {
@@ -752,7 +720,7 @@ impl EventVm {
             entry,
             self.speaker_index,
             self.params(),
-            Arc::clone(&self.work_zone),
+            self.work_zone.clone(),
         );
         child.actor_types = self.actor_types.clone();
         child.entity_positions = self.entity_positions.clone();
@@ -761,22 +729,80 @@ impl EventVm {
         child.current_zone = self.current_zone;
         child.dat_root = self.dat_root.clone();
         child.shared_player = self.shared_player.clone();
-        child.attach_scene_with_contexts(dat, actor, player, Arc::clone(&scene.actor_contexts));
-        let identity = child.register_request(OWNER_REQUEST_PRIORITY, 0);
-        let stacks = &mut self.scene.as_mut().unwrap().stacks;
-        match stacks.iter_mut().find(|s| s.actor == actor) {
-            Some(stack) => stack.requests.push(ActorRequest {
-                identity,
-                vm: Box::new(child),
-            }),
-            None => stacks.push(ActorStack {
+        child.attach_task_scene(
+            scene.dat.clone(),
+            actor,
+            player,
+            SchedulerLink::Task(Arc::downgrade(&scheduler)),
+            TaskKey {
                 actor,
-                requests: vec![ActorRequest {
-                    identity,
-                    vm: Box::new(child),
-                }],
-            }),
+                slot: 0,
+                generation: 0,
+            },
+        );
+        let result =
+            scheduler
+                .lock()
+                .unwrap()
+                .enqueue(actor, priority, tag, Box::new(child), owner);
+        result
+    }
+
+    #[cfg(test)]
+    fn push_request(&mut self, actor: u32, priority: u8, tag: u8) -> bool {
+        self.enqueue_request(actor, priority, tag, None) == Enqueue::Inserted
+    }
+
+    /// Queue an initial owner task in the canonical actor records.
+    /// Initial tags retain zero until bootstrap initialization selects their directory ordinals.
+    pub fn spawn_owner(&mut self, block: &EventBlock, entry: usize) {
+        self.enqueue_request(block.actor, OWNER_REQUEST_PRIORITY, 0, Some(entry));
+    }
+
+    pub(super) fn request_phase(&self) -> RequestPhase {
+        let Some(scene) = &self.scene else {
+            return RequestPhase::New;
+        };
+        scene
+            .scheduler
+            .get()
+            .and_then(|scheduler| {
+                scheduler
+                    .lock()
+                    .unwrap()
+                    .record(scene.task)
+                    .map(|record| record.phase)
+            })
+            .unwrap_or_default()
+    }
+
+    fn set_request_phase(&mut self, phase: RequestPhase) {
+        let Some(scene) = &self.scene else { return };
+        if let Some(scheduler) = scene.scheduler.get() {
+            if let Some(record) = scheduler.lock().unwrap().record_mut(scene.task) {
+                record.phase = phase;
+            }
         }
+    }
+
+    fn request_target_present(&self, actor: u32) -> bool {
+        let Some(scene) = &self.scene else {
+            return false;
+        };
+        scene.dat.block_for_actor(actor).is_some()
+            && scene
+                .scheduler
+                .get()
+                .is_some_and(|scheduler| scheduler.lock().unwrap().actors.contains_key(&actor))
+    }
+
+    fn tag_status(&self, actor: u32, tag: u8) -> TagStatus {
+        self.scene
+            .as_ref()
+            .and_then(|scene| scene.scheduler.get())
+            .map_or(TagStatus::Absent, |scheduler| {
+                scheduler.lock().unwrap().tag_status(actor, tag)
+            })
     }
 
     /// The entity/player position accessor a `getworkofs` value selects, when a
@@ -804,74 +830,60 @@ impl EventVm {
         )
     }
 
-    /// Remove a finished request from its stack; an actor whose last request
-    /// leaves is pruned so `scene_waiting` sees no remaining work. A child that
-    /// held the open dialog frame releases it with its slot.
-    fn remove_request(&mut self, actor: u32, index: usize) {
-        let scene = self.scene.as_mut().unwrap();
-        if scene.dialog_child == Some((actor, index)) {
-            scene.dialog_child = None;
-        }
-        if let Some(stack) = scene.stacks.iter_mut().find(|s| s.actor == actor) {
-            stack.requests.remove(index);
-        }
-        scene.stacks.retain(|s| !s.requests.is_empty());
-    }
-
     pub(super) fn scene_opcode(&mut self, op: u8) -> Option<StepResult> {
         match op {
-            // XiEvent ReqSet family (research/XiEvents/OpCodes/0x0027.md,
-            // 0x0028.md): push the tag onto the target actor's stack and run on.
-            // Only a full stack yields (ReqSet returns "no free slot"); an
-            // already-queued tag is a no-op that advances.
-            OP_REQSET | OP_REQSET_CHECKED => {
+            OP_REQSET | OP_REQSET_CHECKED | OP_REQUEST_WAIT => {
                 let priority = self.byte_at(REQSET_PRIORITY_OFS);
                 let actor = self.reqset_actor(ActorLookup(self.eventgetcode2(REQSET_ACTOR_OFS)));
                 let tag = self.byte_at(REQSET_TAG_OFS);
-                if !self.request_queued(actor, tag) && self.request_stack_full(actor) {
-                    tracing::debug!(target: "ffxi_event::vm", actor, tag, "REQSET stack is full; yielding");
-                    self.scene.as_mut().unwrap().held = true;
-                    return Some(StepResult::Waiting);
+                let phase = if op == OP_REQSET {
+                    RequestPhase::New
+                } else {
+                    self.request_phase()
+                };
+                if phase != RequestPhase::New && !self.request_target_present(actor) {
+                    self.set_request_phase(RequestPhase::New);
+                    self.advance(op);
+                    return None;
                 }
-                let _ = self.push_request(actor, priority, tag);
-                self.advance(op);
-            }
-            // XiEvent REQEW (research/XiEvents/OpCodes/0x0029.md): push the tag
-            // if it is not queued yet, then hold while that tag still sits on
-            // the target's stack (GetReqStatus != -1). Retail keeps the wait in
-            // ReqStack[RunPos].ReqFlag across ticks; this re-evaluates fresh each
-            // step because resume_scene clears the hold before re-running this,
-            // so `req_wait` records the request already issued instead of
-            // queueing a second child when the first completes.
-            OP_REQUEST_WAIT => {
-                let priority = self.byte_at(REQSET_PRIORITY_OFS);
-                let actor = self.reqset_actor(ActorLookup(self.eventgetcode2(REQSET_ACTOR_OFS)));
-                let tag = self.byte_at(REQSET_TAG_OFS);
-                if self.req_wait == Some((actor, tag)) {
-                    if !self.request_queued(actor, tag) {
-                        self.req_wait = None;
+                let wait = if phase == RequestPhase::New {
+                    match self.enqueue_request(actor, priority, tag, None) {
+                        Enqueue::Inserted if op != OP_REQSET => {
+                            self.set_request_phase(RequestPhase::AwaitSelection);
+                            true
+                        }
+                        Enqueue::Full => true,
+                        _ => false,
                     }
-                } else if !self.request_queued(actor, tag)
-                    && self.push_request(actor, priority, tag)
-                {
-                    // Retail's ReqSet returns 0 for an already-queued tag and the
-                    // opcode advances without waiting (research/XiEvents/OpCodes/
-                    // 0x0029.md).
-                    self.req_wait = Some((actor, tag));
-                }
-                if self.req_wait == Some((actor, tag)) {
+                } else if phase == RequestPhase::AwaitSelection {
+                    match self.tag_status(actor, tag) {
+                        TagStatus::Other => true,
+                        _ if op == OP_REQUEST_WAIT => {
+                            self.set_request_phase(RequestPhase::AwaitAbsence);
+                            true
+                        }
+                        _ => false,
+                    }
+                } else if phase == RequestPhase::AwaitAbsence && op == OP_REQUEST_WAIT {
+                    self.tag_status(actor, tag) != TagStatus::Absent
+                } else {
+                    false
+                };
+                if wait {
+                    self.parked_on_request = true;
                     self.scene.as_mut().unwrap().held = true;
                     return Some(StepResult::Waiting);
                 }
+                if op != OP_REQSET {
+                    self.set_request_phase(RequestPhase::New);
+                }
                 self.advance(op);
             }
-            // XiEvent REQWAIT (research/XiEvents/OpCodes/0x002A.md): hold while
-            // the target's stack holds any request at priority <= the given
-            // byte.
             OP_REQWAIT => {
                 let priority = self.byte_at(REQWAIT_PRIORITY_OFS);
                 let actor = self.reqset_actor(ActorLookup(self.eventgetcode2(REQSET_ACTOR_OFS)));
                 if self.request_at_or_below(actor, priority) {
+                    self.parked_on_request = true;
                     self.scene.as_mut().unwrap().held = true;
                     return Some(StepResult::Waiting);
                 }
@@ -1182,16 +1194,19 @@ mod actor_state_tests {
         let mut vm = controller(vec![owner.clone()], ZONE_PLAYER_ACTOR);
         vm.spawn_owner(&owner, 0);
         assert_eq!(vm.step(), StepResult::Waiting);
-        let context = Arc::clone(&vm.child_mut(ACTOR, 0).actor_state);
+        let context = vm.with_child_vm(ACTOR, 0, |vm| vm.actor_state.clone());
         assert_eq!(context.lock().unwrap().jump_index, 1);
         assert_eq!(context.lock().unwrap().work_local[0], 7);
         assert!(vm.push_request(ACTOR, 8, 1));
-        assert!(Arc::ptr_eq(&context, &vm.child_mut(ACTOR, 1).actor_state));
+        assert!(Arc::ptr_eq(
+            &context,
+            &vm.with_child_vm(ACTOR, 1, |vm| vm.actor_state.clone())
+        ));
         assert_eq!(vm.step(), StepResult::Waiting);
         assert_eq!(context.lock().unwrap().jump_index, 0);
         assert_eq!(context.lock().unwrap().work_local[0], 9);
-        assert_eq!(vm.child_mut(ACTOR, 0).exec_pointer, 16);
-        assert_eq!(vm.scene.as_ref().unwrap().stacks[0].requests.len(), 1);
+        assert_eq!(vm.with_child_vm(ACTOR, 0, |vm| vm.exec_pointer), 16);
+        assert_eq!(vm.active_requests(ACTOR).len(), 1);
     }
 
     #[test]
@@ -1199,13 +1214,16 @@ mod actor_state_tests {
         let owner = block(ACTOR, vec![OP_GET_STORE, 0, 0, 0, 0x80, OP_END], vec![0, 0]);
         let mut vm = controller(vec![owner.clone()], ZONE_PLAYER_ACTOR);
         vm.spawn_owner(&owner, 0);
-        let state = Arc::downgrade(&vm.child_mut(ACTOR, 0).actor_state);
+        let state = vm.with_child_vm(ACTOR, 0, |vm| Arc::downgrade(&vm.actor_state));
         assert_eq!(vm.step(), StepResult::Waiting);
-        assert!(vm.scene.as_ref().unwrap().stacks.is_empty());
+        assert!(vm.active_requests(ACTOR).is_empty());
         assert_eq!(state.upgrade().unwrap().lock().unwrap().work_local[0], 7);
         assert!(vm.push_request(ACTOR, 8, 1));
         let retained = state.upgrade().unwrap();
-        assert!(Arc::ptr_eq(&retained, &vm.child_mut(ACTOR, 0).actor_state));
+        assert!(Arc::ptr_eq(
+            &retained,
+            &vm.with_child_vm(ACTOR, 0, |vm| vm.actor_state.clone())
+        ));
         drop(retained);
         vm.force_cancel();
         assert_eq!(vm.step(), StepResult::Cancelled);
@@ -1214,19 +1232,11 @@ mod actor_state_tests {
         let mut next = controller(vec![owner.clone()], ZONE_PLAYER_ACTOR);
         next.spawn_owner(&owner, 0);
         assert_eq!(
-            next.child_mut(ACTOR, 0)
-                .actor_state
-                .lock()
-                .unwrap()
-                .work_local[0],
+            next.with_child_vm(ACTOR, 0, |vm| vm.actor_state.lock().unwrap().work_local[0]),
             0
         );
         assert_eq!(
-            next.child_mut(ACTOR, 0)
-                .actor_state
-                .lock()
-                .unwrap()
-                .jump_index,
+            next.with_child_vm(ACTOR, 0, |vm| vm.actor_state.lock().unwrap().jump_index),
             0
         );
     }
@@ -1238,16 +1248,16 @@ mod actor_state_tests {
         let mut vm = controller(vec![first.clone(), second.clone()], ZONE_PLAYER_ACTOR);
         vm.spawn_owner(&first, 0);
         vm.spawn_owner(&second, 0);
-        let a = Arc::clone(&vm.child_mut(ACTOR, 0).actor_state);
-        let b = Arc::clone(&vm.child_mut(ACTOR + 1, 0).actor_state);
+        let a = vm.with_child_vm(ACTOR, 0, |vm| vm.actor_state.clone());
+        let b = vm.with_child_vm(ACTOR + 1, 0, |vm| vm.actor_state.clone());
         assert!(!Arc::ptr_eq(&a, &b));
         a.lock().unwrap().work_local[0] = 123;
         a.lock().unwrap().jump_index = 1;
         assert_eq!(b.lock().unwrap().work_local[0], 0);
         assert_eq!(b.lock().unwrap().jump_index, 0);
         vm.work_zone.lock().unwrap()[1] = 456;
-        assert_eq!(vm.child_mut(ACTOR, 0).work_zone(1), 456);
-        assert_eq!(vm.child_mut(ACTOR + 1, 0).work_zone(1), 456);
+        assert_eq!(vm.with_child_vm(ACTOR, 0, |vm| vm.work_zone(1)), 456);
+        assert_eq!(vm.with_child_vm(ACTOR + 1, 0, |vm| vm.work_zone(1)), 456);
     }
 
     #[test]
@@ -1256,11 +1266,12 @@ mod actor_state_tests {
         let child = block(ACTOR + 1, vec![OP_YIELD_FOREVER], vec![0]);
         let mut vm = controller(vec![root, child.clone()], ACTOR);
         vm.spawn_owner(&child, 0);
-        assert!(vm.child_mut(ACTOR + 1, 0).push_request(ACTOR, 8, 1));
+        assert!(vm.with_child_vm(ACTOR + 1, 0, |vm| vm.push_request(ACTOR, 8, 1)));
         let state = Arc::clone(&vm.actor_state);
-        let nested = vm.child_mut(ACTOR + 1, 0).child_mut(ACTOR, 0);
-        assert!(Arc::ptr_eq(&state, &nested.actor_state));
-        nested.actor_state.lock().unwrap().work_local[0] = 123;
+        vm.with_child_vm(ACTOR, 0, |nested| {
+            assert!(Arc::ptr_eq(&state, &nested.actor_state));
+            nested.actor_state.lock().unwrap().work_local[0] = 123;
+        });
         assert_eq!(vm.actor_state.lock().unwrap().work_local[0], 123);
     }
 
@@ -1273,27 +1284,26 @@ mod actor_state_tests {
         let owner = block(ACTOR, data, vec![0, 8]);
         let mut vm = controller(vec![owner.clone()], ZONE_PLAYER_ACTOR);
         vm.spawn_owner(&owner, 0);
-        let state = Arc::clone(&vm.child_mut(ACTOR, 0).actor_state);
+        let state = vm.with_child_vm(ACTOR, 0, |vm| vm.actor_state.clone());
         state.lock().unwrap().jump_index = super::super::JUMP_STACK_LEN;
         state.lock().unwrap().jump_table[super::super::JUMP_STACK_LEN - 1] = 3;
         assert_eq!(vm.step(), StepResult::Waiting);
         assert_eq!(
-            vm.child_mut(ACTOR, 0).park(),
+            vm.with_child_vm(ACTOR, 0, |vm| vm.park()),
             super::super::Park::CallStackFull
         );
         assert!(vm.push_request(ACTOR, 8, 1));
         assert_eq!(vm.step(), StepResult::Waiting);
         assert_eq!(state.lock().unwrap().jump_index, 7);
         assert_eq!(vm.step(), StepResult::Waiting);
-        assert_eq!(vm.child_mut(ACTOR, 0).exec_pointer, 6);
+        assert_eq!(vm.with_child_vm(ACTOR, 0, |vm| vm.exec_pointer), 6);
         assert_eq!(state.lock().unwrap().jump_index, 8);
     }
 
     #[test]
     fn progress_stamp_tracks_actor_return_state_without_holding_recursive_locks() {
         let child = block(ACTOR, vec![OP_YIELD_FOREVER], vec![0]);
-        let mut vm = controller(vec![child.clone()], ACTOR);
-        vm.spawn_owner(&child, 0);
+        let mut vm = controller(vec![child], ACTOR);
         let before = vm.progress_stamp();
         vm.actor_state.lock().unwrap().jump_index = 1;
         assert_ne!(before, vm.progress_stamp());
@@ -1348,10 +1358,7 @@ mod request_admission_tests {
             assert!(vm.push_request(ACTOR, 8, 0));
             assert!(vm.request_queued(ACTOR, 0));
             assert!(!vm.push_request(ACTOR, 8, 0));
-            assert_eq!(
-                vm.scene.as_ref().unwrap().stacks[0].requests.len(),
-                occupied + 1
-            );
+            assert_eq!(vm.active_requests(ACTOR).len(), occupied + 1);
         }
     }
 
@@ -1367,13 +1374,13 @@ mod request_admission_tests {
         assert!(vm.push_request(ACTOR, 8, 0));
         assert_eq!(vm.step(), StepResult::Waiting);
         assert!(!vm.request_queued(ACTOR, 0));
-        assert!(vm.scene.as_ref().unwrap().stacks.is_empty());
+        assert!(vm.active_requests(ACTOR).is_empty());
         vm.force_cancel();
         assert_eq!(vm.step(), StepResult::Cancelled);
     }
 
     #[test]
-    fn nested_membership_is_visible_to_siblings_and_expires_with_the_queue_record() {
+    fn shared_membership_is_visible_to_siblings_and_expires_with_the_record() {
         let owner = actor_block(vec![OP_YIELD_FOREVER]);
         let mut other = owner.clone();
         other.actor = ACTOR + 1;
@@ -1383,23 +1390,31 @@ mod request_admission_tests {
         });
         vm.spawn_owner(&owner, 0);
         vm.spawn_owner(&other, 0);
-        assert!(vm.child_mut(ACTOR + 1, 0).push_request(ACTOR, 8, 1));
+        assert!(vm.with_child_vm(ACTOR + 1, 0, |vm| vm.push_request(ACTOR, 8, 1)));
         assert!(vm.request_queued(ACTOR, 1));
         assert!(vm.request_at_or_below(ACTOR, 8));
-        assert!(!vm.child_mut(ACTOR, 0).push_request(ACTOR, 8, 1));
-        let identity = Arc::downgrade(
-            &vm.child_mut(ACTOR + 1, 0).scene.as_ref().unwrap().stacks[0].requests[0].identity,
-        );
-        let snapshot = vm.actor_requests(ACTOR);
-        vm.child_mut(ACTOR + 1, 0).remove_request(ACTOR, 0);
+        assert!(!vm.with_child_vm(ACTOR, 0, |vm| vm.push_request(ACTOR, 8, 1)));
+        let snapshot = vm.active_requests(ACTOR);
+        let scheduler = vm.scene.as_ref().unwrap().scheduler.get().unwrap();
+        let keys = scheduler.lock().unwrap().child_keys();
+        let key = keys
+            .into_iter()
+            .find(|key| {
+                scheduler
+                    .lock()
+                    .unwrap()
+                    .record(*key)
+                    .is_some_and(|record| key.actor == ACTOR && record.tag == 1)
+            })
+            .unwrap();
+        scheduler.lock().unwrap().retire(key);
         assert!(!vm.request_queued(ACTOR, 1));
         assert!(!vm.request_at_or_below(ACTOR, 8));
-        assert!(identity.upgrade().is_none());
-        assert!(snapshot.iter().any(|request| request.tag == 1));
+        assert!(snapshot.iter().any(|(_, tag)| *tag == 1));
     }
 
     #[test]
-    fn ordinary_capacity_checks_include_requests_in_descendant_queues() {
+    fn capacity_counts_requests_issued_by_sibling_tasks() {
         let owner = actor_block(vec![OP_YIELD_FOREVER]);
         let mut other = owner.clone();
         other.actor = ACTOR + 1;
@@ -1413,24 +1428,24 @@ mod request_admission_tests {
         vm.spawn_owner(&owner, 0);
         vm.spawn_owner(&other, 0);
         for tag in 1..REQUEST_STACK_LIMIT as u8 {
-            assert!(vm.child_mut(ACTOR + 1, 0).push_request(ACTOR, 8, tag));
+            assert!(vm.with_child_vm(ACTOR + 1, 0, |vm| vm.push_request(ACTOR, 8, tag)));
         }
         assert!(vm.request_stack_full(ACTOR));
         assert_eq!(vm.step(), StepResult::Waiting);
         assert_eq!(vm.exec_pointer(), 0);
-        assert_eq!(vm.actor_requests(ACTOR).len(), REQUEST_STACK_LIMIT);
+        assert_eq!(vm.active_requests(ACTOR).len(), REQUEST_STACK_LIMIT);
         assert!(!vm.request_queued(ACTOR, 16));
     }
 
     #[test]
-    fn a_running_zero_request_cannot_reenter_through_its_nested_scene() {
+    fn a_running_zero_tag_cannot_reenter_the_actor_queue() {
         let mut program = vec![OP_REQSET, 8];
         program.extend_from_slice(&ACTOR.to_le_bytes());
         program.extend_from_slice(&[0, OP_END]);
         let mut vm = controller(program.clone(), actor_block(program));
         assert_eq!(vm.step(), StepResult::Waiting);
         assert_eq!(vm.step(), StepResult::Done);
-        assert!(vm.scene.as_ref().unwrap().stacks.is_empty());
+        assert!(vm.active_requests(ACTOR).is_empty());
     }
 
     #[test]
@@ -1446,10 +1461,10 @@ mod request_admission_tests {
         let mut vm = controller(master, actor_block(vec![OP_YIELD_FOREVER]));
         assert_eq!(vm.step(), StepResult::Waiting);
         assert_eq!(vm.exec_pointer(), end);
-        assert_eq!(
-            vm.scene.as_ref().unwrap().stacks[0].requests.len(),
-            REQUEST_STACK_LIMIT
-        );
-        assert_eq!(vm.child_mut(ACTOR, 0).exec_pointer(), 0);
+        assert_eq!(vm.active_requests(ACTOR).len(), REQUEST_STACK_LIMIT);
+        assert_eq!(vm.with_child_vm(ACTOR, 0, |vm| vm.exec_pointer()), 0);
     }
 }
+
+#[cfg(test)]
+mod canonical_tests;

@@ -95,6 +95,11 @@ impl DialogRunner {
         })
     }
 
+    /// Apply the host actor-table order and dispatch admission.
+    pub fn set_actor_dispatch(&mut self, actor: u32, dispatch: crate::vm::scene::ActorDispatch) {
+        self.vm.set_actor_dispatch(actor, dispatch);
+    }
+
     pub fn attach_scene(
         &mut self,
         dat: std::sync::Arc<ffxi_dat::event_dat::EventDat>,
@@ -291,7 +296,7 @@ impl DialogRunner {
     }
 
     /// The pending tag the VM holds on its case-1 poll, if any.
-    pub fn pending_tag(&self) -> Option<&PendingTag> {
+    pub fn pending_tag(&self) -> Option<PendingTag> {
         self.vm.pending_tag()
     }
 
